@@ -1,7 +1,7 @@
 import { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
 import { Editor, useCreateEditor } from '@decipad/editor';
 import { useDocSync } from '@decipad/editor-plugins';
-import { Computer } from '@decipad/language';
+import { Computer } from '@decipad/computer';
 import {
   ComputerContextProvider,
   EditorReadOnlyContext,
@@ -12,14 +12,13 @@ import { NotebookPage } from '@decipad/ui';
 import { captureException } from '@sentry/browser';
 import { PlateEditor } from '@udecode/plate';
 import { useSession } from 'next-auth/client';
-import { ReactNode, useCallback, useEffect, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 
 const LOAD_REMOTELY_TIMEOUT_MS = 5_000;
 
 export interface NotebookProps {
   notebookId: string;
   readOnly: boolean;
-  isWriter: boolean;
   icon: ReactNode;
   topbar: ReactNode;
   secret?: string;
@@ -30,7 +29,6 @@ export interface NotebookProps {
 export const Notebook = ({
   notebookId,
   readOnly,
-  isWriter,
   icon,
   secret,
   topbar,
@@ -44,7 +42,7 @@ export const Notebook = ({
   const editor = useCreateEditor({
     notebookId,
     computer,
-    isWriter,
+    readOnly,
   });
 
   useEffect(() => {
@@ -125,10 +123,15 @@ export const Notebook = ({
     }
   }, [editor, hasLocalChanges, loaded, toast, toastedWarning, warning]);
 
+  const computerObservable = useMemo(
+    () => computer.results.asObservable(),
+    [computer.results]
+  );
+
   return (
     <ComputerContextProvider computer={computer}>
-      <EditorReadOnlyContext.Provider value={false}>
-        <ResultsContext.Provider value={computer.results.asObservable()}>
+      <EditorReadOnlyContext.Provider value={readOnly}>
+        <ResultsContext.Provider value={computerObservable}>
           <NotebookPage
             notebook={
               <Editor

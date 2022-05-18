@@ -1,24 +1,23 @@
 import { useNotebookTitlePlugin } from '@decipad/editor-plugins';
-import { Computer } from '@decipad/language';
+import { Computer } from '@decipad/computer';
 import { createPlateEditor, PlateEditor } from '@udecode/plate';
 import { useMemo } from 'react';
 import * as configuration from './configuration';
 
 export interface CreateEditorProps {
   notebookId: string;
-  readOnly?: boolean;
-  isWriter: boolean;
+  readOnly: boolean;
   computer: Computer;
 }
 
 export const useCreateEditor = ({
   notebookId,
-  isWriter = true,
+  readOnly = false,
   computer,
 }: CreateEditorProps): PlateEditor => {
   const notebookTitlePlugin = useNotebookTitlePlugin({
     notebookId,
-    isWriter,
+    readOnly,
   });
 
   const editorPlugins = useMemo(
