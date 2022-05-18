@@ -12,7 +12,6 @@ export const layoutPower = (
   columnData: Result.ColumnLike<Result.Comparable>[],
   columnTypes: SerializedType[]
 ): PowerTableDataLayout => {
-  console.log({ columnData });
   if (columnData.length !== columnTypes.length) {
     throw new Error(
       `number of columns differs from number of types: ${columnData.length} and ${columnTypes.length}`
@@ -31,13 +30,12 @@ export const layoutPower = (
     ResultTransforms.applyMap(column, sortMap)
   );
 
-  return slices.map((slice): RowLayout => {
-    const value = sortedColumn.atIndex(slice[0]);
+  return slices.map(([start, end]): RowLayout => {
+    const value = sortedColumn.atIndex(start);
     const restDataSlice = sortedRestOfColumns.map((column) =>
-      ResultTransforms.slice(column, ...slice)
+      ResultTransforms.slice(column, start, end + 1)
     );
     const rest = layoutPower(restDataSlice, restOfTypes);
-    console.log('rest:', rest);
     return {
       value,
       type,
