@@ -24,7 +24,7 @@
     "typecheck:watch": "yarn typecheck -w",
     "test": "yarn build:backend && TZ=America/Los_Angeles nx run-many --target=test --all",
     "test:coverage": "yarn build:backend && TZ=America/Los_Angeles nx run-many --target=test --all --exclude ui,backend --code-coverage",
-    "test:coverage:flaky": "yarn build:backend && TZ=America/Los_Angeles nx test nx run-many --target=test --projects backend,ui --code-coverage",
+    "test:coverage:slower-tests": "yarn build:backend && TZ=America/Los_Angeles nx test run-many --target=test --projects backend,ui --code-coverage",
     "e2e": "nx run client-e2e:e2e",
     "deploy": "./scripts/deploy.sh",
     "deploy:private": "./scripts/deploy-private.sh",

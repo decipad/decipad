@@ -124,6 +124,9 @@ jobs:
       - name: Install
         run: yarn install
 
+      - name: Run postinstall scripts
+        run: yarn postinstall
+
       - name: Install playwright stuff
         run: npx playwright install
 
@@ -135,7 +138,7 @@ jobs:
           aws-region: eu-west-2
 
       - name: Run UI and backend tests
-        run: yarn test:coverage:flaky || yarn test:coverage:flaky
+        run: yarn test:coverage:slower-tests || yarn test:coverage:slower-tests
 
   # jobs:
   notify:
