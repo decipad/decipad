@@ -14,10 +14,12 @@ export const PowerTableData: FC<PowerTableDataProps> = ({
 }) => {
   const layoutData = usePowerTableLayoutData(data, columnTypes);
 
+  console.log('layoutData:', layoutData);
+
   return (
     <>
-      {layoutData.map((row) => (
-        <PowerRow row={row} />
+      {layoutData.map((row, index) => (
+        <PowerRow key={index} row={row} />
       ))}
     </>
   );
