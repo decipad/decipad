@@ -9,8 +9,8 @@ export class ColumnSlice<T = Comparable> implements ColumnLike<T> {
   rowCount: number;
 
   constructor(col: ColumnLike<T>, begin: number, end: number) {
-    if (end > begin) {
-      throw new RuntimeError('end > begin');
+    if (end < begin) {
+      throw new RuntimeError('end < begin');
     }
     this.begin = begin;
     this.end = end;

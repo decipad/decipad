@@ -1,10 +1,13 @@
-import { F } from '../utils';
+import { F as FF } from '../utils';
 import { Column } from './Column';
 import { sort, unique, slice } from './ResultTransforms';
+
+const F = (n: number) => FF(n);
 
 describe('column value', () => {
   it('can be constructed from values', () => {
     const column = Column.fromValues([1, 2, 3].map(F));
+    expect(column.rowCount).toBe(3);
     expect(column.getData()).toMatchInlineSnapshot(`
       Array [
         Fraction(1),

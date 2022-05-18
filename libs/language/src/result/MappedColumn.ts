@@ -10,7 +10,7 @@ export class MappedColumn<T = Comparable> implements ColumnLike<T> {
     this.map = map;
   }
   getData(): T[] {
-    throw new Error('Method not implemented.');
+    return this.values;
   }
 
   get values(): T[] {
