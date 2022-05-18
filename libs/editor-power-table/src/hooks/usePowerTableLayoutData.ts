@@ -22,7 +22,7 @@ export const layoutPower = (
   }
   const [firstColumn, ...restOfColumns] = columnData;
   console.log('restOfColumns:', restOfColumns);
-  const [firstType, ...restOfTypes] = columnTypes;
+  const [type, ...restOfTypes] = columnTypes;
 
   const sortMap = ResultTransforms.sortMap(firstColumn);
   const sortedColumn = ResultTransforms.applyMap(firstColumn, sortMap);
@@ -37,9 +37,10 @@ export const layoutPower = (
       ResultTransforms.slice(column, ...slice)
     );
     const rest = layoutPower(restDataSlice, restOfTypes);
+    console.log('rest:', rest);
     return {
       value,
-      type: firstType,
+      type,
       rest,
       rowSpan: 1 + rest.reduce(sumRowSpan, 0),
     };

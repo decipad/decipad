@@ -1,3 +1,4 @@
+import { isElement } from '@udecode/plate';
 import {
   BaseElement,
   ELEMENT_FETCH,
@@ -123,4 +124,5 @@ export const interactiveElementKinds: ReadonlyArray<
 ] as const;
 
 export const isInteractiveElement = (node: Node): node is InteractiveElement =>
-  'type' in node && interactiveElementKinds.includes(node.type);
+  isElement(node) &&
+  interactiveElementKinds.includes(node.type as InteractiveElement['type']);
