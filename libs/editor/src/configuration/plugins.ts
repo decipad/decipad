@@ -111,7 +111,7 @@ export const plugins = (computer: Computer) =>
       createVariableDefPlugin(computer),
 
       // tables
-      createTablePlugin(),
+      createTablePlugin(computer),
 
       // plots
       createPlotPlugin(),

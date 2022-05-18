@@ -3,6 +3,7 @@ import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { normalizeIdentifierElement } from '@decipad/editor-utils';
 import {
   deleteText,
+  getChildren,
   insertText,
   isElement,
   isText,
@@ -37,7 +38,8 @@ const normalize =
       return true;
     }
 
-    return normalizeIdentifierElement(editor, [node, path]);
+    const [text] = getChildren(entry);
+    return normalizeIdentifierElement(editor, text);
   };
 
 export const createNormalizeCaptionPlugin = createNormalizerPluginFactory({

@@ -1,7 +1,10 @@
 import { useUploadDataPlugin } from '@decipad/editor-plugins';
+import { EditorChangeContextProvider } from '@decipad/react-contexts';
 import { EditorPlaceholder } from '@decipad/ui';
+import { useCallback, useState } from 'react';
 import { Plate } from '@udecode/plate';
 import { MyEditor, MyValue } from '@decipad/editor-types';
+import { Subject } from 'rxjs';
 import * as components from './components';
 
 export interface EditorProps {
@@ -40,13 +43,20 @@ export const Editor = (props: EditorProps) => {
   // Cursor remote presence
   // useCursors(editor);
 
+  const [changeSubject] = useState(() => new Subject<undefined>());
+  const onChange = useCallback(() => {
+    changeSubject.next(undefined);
+  }, [changeSubject]);
+
   if (!loaded || !editor) {
     return <EditorPlaceholder />;
   }
 
   return (
-    <Plate<MyValue> editor={editor}>
-      <InsidePlate {...props} />
-    </Plate>
+    <EditorChangeContextProvider changeSubject={changeSubject}>
+      <Plate<MyValue> editor={editor} onChange={onChange}>
+        <InsidePlate {...props} />
+      </Plate>
+    </EditorChangeContextProvider>
   );
 };

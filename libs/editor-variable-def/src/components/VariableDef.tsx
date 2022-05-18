@@ -1,29 +1,19 @@
 import { useCallback, useState } from 'react';
 import { organisms } from '@decipad/ui';
 import {
-  CodeLineElement,
-  ELEMENT_CAPTION,
-  ELEMENT_CODE_LINE,
-  ELEMENT_EXPRESSION,
-  ELEMENT_VARIABLE_DEF,
   PlateComponent,
+  ELEMENT_VARIABLE_DEF,
+  ELEMENT_CAPTION,
+  ELEMENT_EXPRESSION,
   useTEditorState,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
-import {
-  deleteText,
-  findNodePath,
-  getNodeString,
-  insertNodes,
-  PlateEditor,
-  serializeHtml,
-} from '@udecode/plate';
 import copy from 'copy-to-clipboard';
+import { findNodePath, PlateEditor, serializeHtml } from '@udecode/plate';
 import { insertNodeIntoColumns, safeDelete } from '@decipad/editor-utils';
 import { DraggableBlock } from '@decipad/editor-components';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { getValueAsTextFromElement } from '../utils/getValueAsTextFromElement';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -37,27 +27,6 @@ export const VariableDef: PlateComponent = ({
 
   const editor = useTEditorState();
   const readOnly = useIsEditorReadOnly();
-  const onConvert = useCallback(() => {
-    const path = findNodePath(editor, element);
-    if (path) {
-      deleteText(editor, { at: path });
-      const varName = getNodeString(element.children[0]);
-      const expression = getValueAsTextFromElement(element);
-      insertNodes<CodeLineElement>(
-        editor,
-        {
-          id: element.id,
-          type: ELEMENT_CODE_LINE,
-          children: [
-            {
-              text: `${varName} = ${expression}`,
-            },
-          ],
-        },
-        { at: path }
-      );
-    }
-  }, [editor, element]);
 
   const onDelete = useCallback(() => {
     const path = findNodePath(editor, element);
@@ -111,7 +80,6 @@ export const VariableDef: PlateComponent = ({
         onDelete={onDelete}
       >
         <organisms.VariableEditor
-          onConvert={onConvert}
           onDelete={onDelete}
           onCopy={onCopy}
           onAdd={onAdd}

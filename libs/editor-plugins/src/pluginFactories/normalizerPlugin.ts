@@ -21,7 +21,7 @@ interface NormalizerPluginProps {
 
 type NormalizerOverrideProps = Omit<NormalizerPluginProps, 'name'>;
 
-const EXPECTED_ELEMENT_PROPERTIES = ['type', 'id', 'children'];
+const EXPECTED_ELEMENT_PROPERTIES = ['type', 'id', 'children', 'text'];
 
 const withRemoveUnacceptableElementProperties = (
   editor: MyEditor,

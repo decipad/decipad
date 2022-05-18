@@ -1,17 +1,16 @@
 import { identifierRegExpGlobal } from '@decipad/computer';
-import { getNodeString, insertText } from '@udecode/plate';
-import { MyEditor, MyElementEntry } from '@decipad/editor-types';
+import { getNodeString, insertText, TNodeEntry } from '@udecode/plate';
+import { MyEditor } from '@decipad/editor-types';
 
 export const normalizeIdentifierElement = (
   editor: MyEditor,
-  [element, path]: MyElementEntry
+  [node, path]: TNodeEntry
 ): boolean => {
-  const leaf = element.children[0];
-  const text = getNodeString(leaf);
+  const text = getNodeString(node);
   const replacement =
     text.match(new RegExp(identifierRegExpGlobal))?.join('') || '';
   if (replacement !== text) {
-    insertText(editor, replacement, { at: [...path, 0] });
+    insertText(editor, replacement, { at: path });
     return true;
   }
   return false;

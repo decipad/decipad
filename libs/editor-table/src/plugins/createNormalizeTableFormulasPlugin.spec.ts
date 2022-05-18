@@ -1,18 +1,17 @@
 import {
-  createTPlateEditor,
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
 } from '@decipad/editor-types';
-import { normalizeEditor, TEditor } from '@udecode/plate';
-import { createNormalizeTableFormulasPlugin } from './createNormalizeTableFormulasPlugin';
+import { createPlateEditor, normalizeEditor, TEditor } from '@udecode/plate';
+import { createNormalizeTableFormulaCellsPlugin } from './createNormalizeTableFormulaCellsPlugin';
 
 let editor: TEditor;
 beforeEach(() => {
-  editor = createTPlateEditor({
-    plugins: [createNormalizeTableFormulasPlugin()],
+  editor = createPlateEditor({
+    plugins: [createNormalizeTableFormulaCellsPlugin()],
   });
 });
 
@@ -36,7 +35,6 @@ it('cleans existing text in table formula cells', () => {
               type: ELEMENT_TH,
               cellType: {
                 kind: 'table-formula',
-                source: '1 + 1',
               },
               children: [{ text: '' }],
             },

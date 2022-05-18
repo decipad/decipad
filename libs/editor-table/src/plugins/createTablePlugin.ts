@@ -1,26 +1,31 @@
 import {
-  createTPluginFactory,
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
+  ELEMENT_TABLE_COLUMN_FORMULA,
+  MyPlatePlugin,
 } from '@decipad/editor-types';
+import { Computer } from '@decipad/computer';
+import { decorateTextSyntax } from '@decipad/editor-utils';
 import {
   Table,
-  TableCaption,
   TableCell,
   TableHeaderCell,
   TableRow,
+  TableCaption,
+  TableColumnFormula,
 } from '../components';
 import { createArrowCellNavigationPlugin } from './createArrowCellNavigationPlugin';
 import {
   createDecorateTableCellUnitsPlugin,
   decorateTableCellUnits,
 } from './createDecorateTableCellUnitsPlugin';
+import { createNormalizeTableFormulaPlugin } from './createNormalizeTableFormulaPlugin';
 // import { createExtraColumnPlaceholderPlugin } from './createExtraColumnPlaceholderPlugin';
 // import { createExtraRowPlaceholderPlugin } from './createExtraRowPlaceholderPlugin';
-import { createNormalizeTableFormulasPlugin } from './createNormalizeTableFormulasPlugin';
+import { createNormalizeTableFormulaCellsPlugin } from './createNormalizeTableFormulaCellsPlugin';
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 
@@ -31,7 +36,7 @@ type Attributes =
     }
   | undefined;
 
-export const createTablePlugin = createTPluginFactory({
+export const createTablePlugin = (computer: Computer): MyPlatePlugin => ({
   key: ELEMENT_TABLE,
   isElement: true,
   component: Table,
@@ -42,13 +47,14 @@ export const createTablePlugin = createTPluginFactory({
   plugins: [
     createPreventEnterToCreateCellPlugin(),
     createNormalizeTablesPlugin(),
-    createNormalizeTableFormulasPlugin(),
+    createNormalizeTableFormulaCellsPlugin(),
     createDecorateTableCellUnitsPlugin(),
     createArrowCellNavigationPlugin(),
     // TODO: enable this
     // createExtraColumnPlaceholderPlugin(),
     // TODO: enable this
     // createExtraRowPlaceholderPlugin(),
+    createNormalizeTableFormulaPlugin(),
     {
       key: ELEMENT_TABLE_CAPTION,
       isElement: true,
@@ -91,6 +97,12 @@ export const createTablePlugin = createTPluginFactory({
           rowSpan: (element?.attributes as Attributes)?.rowspan,
         },
       }),
+    },
+    {
+      key: ELEMENT_TABLE_COLUMN_FORMULA,
+      isElement: true,
+      component: TableColumnFormula,
+      decorate: decorateTextSyntax(computer, ELEMENT_TABLE_COLUMN_FORMULA),
     },
   ],
 });

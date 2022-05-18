@@ -3,18 +3,22 @@ import {
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
+  ELEMENT_TABLE_COLUMN_FORMULA,
+  ELEMENT_TABLE_VARIABLE_NAME,
   MyEditor,
   TableCaptionElement,
   TableCellElement,
   TableElement,
   TableHeaderElement,
   TableRowElement,
+  TableVariableNameElement,
+  TableColumnFormulaElement,
 } from '@decipad/editor-types';
 import { normalizeIdentifierElement } from '@decipad/editor-utils';
-import { Path } from 'slate';
 import {
   ChildOf,
   deleteText,
+  getChildren,
   getNodeChildren,
   hasNode,
   insertNodes,
@@ -25,6 +29,9 @@ import {
   unwrapNodes,
   wrapNodes,
 } from '@udecode/plate';
+import { enumerate } from '@decipad/utils';
+import { nanoid } from 'nanoid';
+import { Path } from 'slate';
 
 const normalizeTableStructure = (
   editor: MyEditor,
@@ -39,7 +46,13 @@ const normalizeTableStructure = (
       {
         id: node.id,
         type: ELEMENT_TABLE_CAPTION,
-        children: [{ text: '' }],
+        children: [
+          {
+            id: nanoid(),
+            type: ELEMENT_TABLE_VARIABLE_NAME,
+            children: [{ text: '' }],
+          },
+        ],
       },
       { at: [...path, 0] }
     );
@@ -92,22 +105,30 @@ const normalizeTableCaption = (
   editor: MyEditor,
   entry: TNodeEntry<TableElement>
 ): boolean => {
-  const [caption, path] = entry;
-  if (isText(caption)) {
-    wrapNodes(
-      editor,
-      {
-        type: ELEMENT_TABLE_CAPTION,
-        children: [caption],
-      } as unknown as TableCaptionElement,
-      {
-        at: path,
-      }
-    );
-    return true;
+  const [caption] = getChildren(entry);
+  for (const [captionChildIndex, captionChild] of enumerate(
+    getChildren(caption)
+  )) {
+    if (isText(captionChild[0])) {
+      wrapNodes<TableVariableNameElement | TableColumnFormulaElement>(
+        editor,
+        {
+          id: nanoid(),
+          type:
+            captionChildIndex === 0
+              ? ELEMENT_TABLE_VARIABLE_NAME
+              : ELEMENT_TABLE_COLUMN_FORMULA,
+          children: [captionChild[0]],
+        } as TableVariableNameElement,
+        { at: captionChild[1] }
+      );
+      return true;
+    }
   }
 
-  return normalizeIdentifierElement(editor, entry);
+  const [varName] = getChildren(caption);
+  const [varNameText] = getChildren(varName);
+  return normalizeIdentifierElement(editor, varNameText);
 };
 
 const normalizeTableHeaderCell = (
@@ -116,11 +137,14 @@ const normalizeTableHeaderCell = (
   th: TableHeaderElement
 ): boolean => {
   if (isText(th)) {
-    wrapNodes<TableCaptionElement>(
+    wrapNodes<TableHeaderElement>(
       editor,
       {
         id: th.id,
-        type: ELEMENT_TABLE_CAPTION,
+        type: ELEMENT_TH,
+        cellType: {
+          kind: 'string',
+        },
         children: [th],
       },
       {
@@ -153,13 +177,17 @@ const normalizeTableHeaderCell = (
   let childIndex = -1;
   for (const el of th.children || []) {
     childIndex += 1;
+    if (isElement(el) && el.type === ELEMENT_TABLE_COLUMN_FORMULA) {
+      break;
+    }
     if (!isText(el)) {
       unwrapNodes(editor, { at: [...path, childIndex] });
       return true;
     }
   }
 
-  return normalizeIdentifierElement(editor, [th, path]);
+  const [text] = getChildren([th, path]);
+  return normalizeIdentifierElement(editor, text);
 };
 
 const normalizeTableHeaderRow = (

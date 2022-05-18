@@ -1,4 +1,5 @@
 import { ELEMENT_TABLE_CAPTION, PlateComponent } from '@decipad/editor-types';
+import { assertElementType } from '@decipad/editor-utils';
 import { molecules } from '@decipad/ui';
 import { getNodeString } from '@udecode/plate';
 
@@ -7,15 +8,11 @@ export const TableCaption: PlateComponent = ({
   attributes,
   children,
 }) => {
-  if (!element || element?.type !== ELEMENT_TABLE_CAPTION) {
-    throw new Error(
-      `TableCell is meant to render table cells, not ${element?.type}`
-    );
-  }
+  assertElementType(element, ELEMENT_TABLE_CAPTION);
   return (
     <div {...attributes}>
       <molecules.EditableTableCaption
-        empty={getNodeString(element).length === 0}
+        empty={getNodeString(element.children[0]).length === 0}
       >
         {children}
       </molecules.EditableTableCaption>

@@ -32,6 +32,8 @@ import {
   TableHeaderRowElement,
   TableInputElement,
   TableRowElement,
+  TableColumnFormulaElement,
+  TableVariableNameElement,
 } from './table';
 import { ELEMENT_VARIABLE_DEF } from './element-kinds';
 import {
@@ -156,17 +158,20 @@ export type BlockElement =
   | ColumnsElement
   // Special elements
   | InteractiveElement
+  | InteractiveElement
   // Table elements
   | TableInputElement
   | TableElement
   | TableCaptionElement
+  | TableVariableNameElement
   | TableRowElement
   | TableHeaderRowElement
   | TableHeaderElement
   | TableCellElement
   | ExpressionElement
   | CaptionElement
-  | SliderElement;
+  | SliderElement
+  | TableColumnFormulaElement;
 type InlineElement = LinkElement;
 
 export type MyValue = [
