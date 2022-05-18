@@ -300,7 +300,6 @@ export class Computer {
         return this.previouslyParsed.find((p) => {
           if (p.type === 'identified-block' && p.block.args.length > 0) {
             const symbol = getDefinedSymbol(p.block.args[0]);
-            console.log(p, mainIdentifier, varName, symbol);
             return symbol === `var:${mainIdentifier}`;
           } else {
             return false;
