@@ -1,24 +1,24 @@
-import { useCallback, useState } from 'react';
-import { organisms } from '@decipad/ui';
+import { DraggableBlock } from '@decipad/editor-components';
 import {
-  PlateComponent,
-  ELEMENT_VARIABLE_DEF,
-  ELEMENT_CODE_LINE,
   ELEMENT_CAPTION,
+  ELEMENT_CODE_LINE,
   ELEMENT_EXPRESSION,
+  ELEMENT_VARIABLE_DEF,
+  PlateComponent,
 } from '@decipad/editor-types';
-import { ReactEditor, useSlate } from 'slate-react';
-import { PlateEditor, serializeHtml } from '@udecode/plate';
-import copy from 'copy-to-clipboard';
-import { Node, Transforms } from 'slate';
 import {
   findPath,
   insertNodeIntoColumns,
   safeDelete,
 } from '@decipad/editor-utils';
-import { DraggableBlock } from '@decipad/editor-components';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { organisms } from '@decipad/ui';
+import { PlateEditor, serializeHtml } from '@udecode/plate';
+import copy from 'copy-to-clipboard';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
+import { useCallback, useState } from 'react';
+import { Node, Transforms } from 'slate';
+import { ReactEditor, useSlate } from 'slate-react';
 import { getValueAsTextFromElement } from '../utils/getValueAsTextFromElement';
 
 export const VariableDef: PlateComponent = ({
@@ -100,7 +100,7 @@ export const VariableDef: PlateComponent = ({
   const { color } = element.children[0];
 
   return (
-    <div {...attributes} contentEditable={true}>
+    <div {...attributes} contentEditable={true} id={element.id}>
       <DraggableBlock
         blockKind="interactive"
         element={element}

@@ -5,11 +5,11 @@ import { organisms } from '@decipad/ui';
 import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
 import { useMemo, useState } from 'react';
 import { ReactEditor, useSlate } from 'slate-react';
-import { useTableActions } from '../../hooks';
 import {
   EditorTableContext,
   EditorTableContextValue,
 } from '../../contexts/EditorTableContext';
+import { useTableActions } from '../../hooks';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   if (element?.type !== ELEMENT_TABLE) {
@@ -42,7 +42,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   );
 
   return (
-    <div {...attributes} contentEditable={true}>
+    <div {...attributes} contentEditable={true} id={blockId}>
       {!deleted && (
         <DraggableBlock
           element={element}

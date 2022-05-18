@@ -4,6 +4,7 @@ import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { atoms } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
+import { useObservable } from 'rxjs-hooks';
 
 export const MagicNumber: PlateComponent = ({ attributes, text, children }) => {
   const computer = useComputer();
@@ -15,20 +16,22 @@ export const MagicNumber: PlateComponent = ({ attributes, text, children }) => {
   }, [computer, varName]);
 
   const readOnly = useIsEditorReadOnly();
-  const hash = `#var-${varName}`;
+
+  const defBlockId = useObservable(() => computer.getBlockId$(varName));
 
   return (
     <span {...attributes}>
-      <a
-        href={hash}
-        onClick={(ev) => {
-          const element = document.getElementById(hash);
-          element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          ev.stopPropagation();
+      <atoms.MagicNumber
+        onClick={() => {
+          if (typeof defBlockId === 'string') {
+            const el = document.getElementById(defBlockId);
+            el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el?.focus();
+          }
         }}
-      >
-        <atoms.MagicNumber result={result} readOnly={readOnly} />
-      </a>
+        result={result}
+        readOnly={readOnly}
+      />
       <span contentEditable={false} css={css({ display: 'none' })}>
         {children}
       </span>

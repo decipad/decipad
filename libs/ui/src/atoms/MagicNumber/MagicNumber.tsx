@@ -1,4 +1,5 @@
 import { Result } from '@decipad/computer';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
@@ -7,6 +8,8 @@ import { cssVar } from '../../primitives';
 type MagicNumberProps = {
   readonly result?: Result | null;
   readOnly?: boolean;
+  readonly onClick?: () => void;
+  readonly setPointyStyles?: boolean;
 };
 
 const wrapperStyles = css({
@@ -21,9 +24,13 @@ const baseCreatorStyles = css({
 export const MagicNumber = ({
   result,
   readOnly = false,
+  onClick = noop,
 }: MagicNumberProps): ReturnType<React.FC> => {
   return (
-    <span css={[wrapperStyles, !readOnly && baseCreatorStyles]}>
+    <span
+      onClick={onClick}
+      css={[wrapperStyles, !readOnly && baseCreatorStyles]}
+    >
       <span
         title={result ? result.value?.toString() : 'Loading'}
         contentEditable={false}
