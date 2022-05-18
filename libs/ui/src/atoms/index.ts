@@ -36,6 +36,7 @@ export { NumberResult } from './NumberResult/NumberResult';
 export { Overlay } from './Overlay/Overlay';
 export { Paragraph } from './Paragraph/Paragraph';
 export { Placeholder } from './Placeholder/Placeholder';
+export { PowerTableHeader } from './PowerTableHeader/PowerTableHeader';
 export { SlashCommandsMenuItem } from './SlashCommandsMenuItem/SlashCommandsMenuItem';
 export { Slider } from './Slider/Slider';
 export { AutoCompleteMenuItem } from './AutoCompleteMenuItem/AutoCompleteMenuItem';

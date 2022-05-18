@@ -14,8 +14,6 @@ export const PowerTableData: FC<PowerTableDataProps> = ({
 }) => {
   const layoutData = usePowerTableLayoutData(data, columnTypes);
 
-  console.log('layoutData:', layoutData);
-
   return (
     <>
       {layoutData.map((row, index) => (

@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { organisms } from '@decipad/ui';
+import { atoms, molecules, organisms } from '@decipad/ui';
 import { Result } from '@decipad/computer';
 import { RowLayout } from '../../types';
 
@@ -9,15 +9,15 @@ interface PowerRowProps {
 
 export const PowerRow: FC<PowerRowProps> = ({ row }: PowerRowProps) => (
   <>
-    <tr>
-      <th rowSpan={row.rowSpan}>
+    <molecules.PowerTableRow>
+      <atoms.PowerTableHeader rowSpan={row.rowSpan}>
         <organisms.CodeResult
           value={row.value as Result.Result['value']}
           variant="inline"
           type={row.type}
         />
-      </th>
-    </tr>
+      </atoms.PowerTableHeader>
+    </molecules.PowerTableRow>
     {row.rest.map((r) => (
       <PowerRow row={r}></PowerRow>
     ))}

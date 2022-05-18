@@ -51,7 +51,6 @@ export const PowerTable: PlateComponent = ({
   const result = useExpressionResult(expression);
 
   const data = result?.value as Interpreter.ResultTable | undefined;
-  console.log('data:', data);
 
   return (
     <div {...attributes}>
