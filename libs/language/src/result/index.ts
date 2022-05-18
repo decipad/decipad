@@ -38,7 +38,7 @@ export interface Result<T extends SerializedTypeKind = SerializedTypeKind> {
 
 export * as ResultTransforms from './ResultTransforms';
 export { Column } from './Column';
-export type { Comparable } from './Column';
+export type { ColumnLike, Comparable } from './Column';
 
 export function serializeResult<T extends SerializedTypeKind>(
   type: Type,

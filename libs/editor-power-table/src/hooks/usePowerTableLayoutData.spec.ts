@@ -3,6 +3,17 @@ import { F } from '@decipad/editor-utils';
 import { layoutPowerData } from './usePowerTableLayoutData';
 
 describe('layoutPowerData', () => {
+  it('throws on mismatched values and types', () => {
+    const columnValues: Interpreter.ResultTable = [[F(1)]];
+    const columnTypes: SerializedType[] = [];
+
+    const table = {
+      value: columnValues,
+      type: columnTypes,
+    };
+    expect(() => layoutPowerData(table.value, table.type)).toThrow();
+  });
+
   it('lays out an empty table', () => {
     const columnValues: Interpreter.ResultTable = [];
     const columnTypes: SerializedType[] = [];
@@ -11,7 +22,7 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toMatchObject([]);
+    expect(layoutPowerData(table.value, table.type)).toEqual([]);
   });
 
   it('lays out empty a one-column one-cell table', () => {
@@ -22,7 +33,7 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toMatchObject([
+    expect(layoutPowerData(table.value, table.type)).toEqual([
       {
         rest: [],
         rowSpan: 1,
@@ -43,7 +54,7 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toMatchObject([
+    expect(layoutPowerData(table.value, table.type)).toEqual([
       {
         value: F(1),
         rowSpan: 1,
@@ -82,35 +93,70 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "rest": Array [],
-          "rowSpan": 1,
-          "type": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "value": Object {
-            "d": 1n,
-            "n": 1n,
-            "s": 1n,
-          },
+    expect(layoutPowerData(table.value, table.type)).toEqual([
+      {
+        rest: [],
+        rowSpan: 1,
+        type: {
+          kind: 'number',
+          unit: null,
         },
-        Object {
-          "rest": Array [],
-          "rowSpan": 1,
-          "type": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "value": Object {
-            "d": 1n,
-            "n": 1n,
-            "s": 1n,
-          },
+        value: F(1),
+      },
+      {
+        rest: [],
+        rowSpan: 1,
+        type: {
+          kind: 'number',
+          unit: null,
         },
-      ]
-    `);
+        value: F(2),
+      },
+    ]);
+  });
+
+  it.only('lays out a un-groupable two-column multi-cell table', () => {
+    const columnValues: Interpreter.ResultTable = [
+      [F(1), F(2), F(3)],
+      [F(4), F(5), F(6)],
+    ];
+    const columnTypes: SerializedType[] = [
+      { kind: 'number', unit: null },
+      { kind: 'number', unit: null },
+    ];
+
+    const table = {
+      value: columnValues,
+      type: columnTypes,
+    };
+    expect(layoutPowerData(table.value, table.type)).toEqual([
+      {
+        rest: [],
+        rowSpan: 1,
+        type: {
+          kind: 'number',
+          unit: null,
+        },
+        value: F(1),
+      },
+      {
+        rest: [],
+        rowSpan: 1,
+        type: {
+          kind: 'number',
+          unit: null,
+        },
+        value: F(2),
+      },
+      {
+        rest: [],
+        rowSpan: 1,
+        type: {
+          kind: 'number',
+          unit: null,
+        },
+        value: F(3),
+      },
+    ]);
   });
 });

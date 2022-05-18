@@ -6,7 +6,6 @@ import { FilteredColumn } from './FilteredColumn';
 import { MappedColumn } from './MappedColumn';
 
 export function sortMap(col: ColumnLike): number[] {
-  console.log('sortMap', col);
   const unsortedIndexes = Array.from({ length: col.rowCount }, (_, i) => i);
   return unsortedIndexes.sort((aIndex, bIndex) => {
     return CompareValues.compare(col.atIndex(aIndex), col.atIndex(bIndex));

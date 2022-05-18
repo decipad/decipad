@@ -9,24 +9,37 @@ const sumRowSpan = (sum: number, row: RowLayout): number => {
 };
 
 export const layoutPower = (
-  columnData: Column<Result.Comparable>,
+  columnData: Result.ColumnLike<Result.Comparable>[],
   columnTypes: SerializedType[]
 ): PowerTableDataLayout => {
+  if (columnData.length !== columnTypes.length) {
+    throw new Error(
+      `number of columns differs from number of types: ${columnData.length} and ${columnTypes.length}`
+    );
+  }
   if (columnData.length < 1) {
     return [];
   }
-  const sortMap = ResultTransforms.sortMap(
-    firstCol as Result.Column<Result.Comparable>
-  );
-  const sortedColumn = ResultTransforms.applyMap(firstCol, sortMap);
-  const slices = ResultTransforms.contiguousSlices(sortedColumn);
+  const [firstColumn, ...restOfColumns] = columnData;
+  console.log('restOfColumns:', restOfColumns);
+  const [firstType, ...restOfTypes] = columnTypes;
 
-  slices.map((slice) => {
-    const value = sortedColumn.atIndex(sliceBegin);
-    const rest = layoutPowerData(slice, columnTypes.slice(1));
+  const sortMap = ResultTransforms.sortMap(firstColumn);
+  const sortedColumn = ResultTransforms.applyMap(firstColumn, sortMap);
+  const slices = ResultTransforms.contiguousSlices(sortedColumn);
+  const sortedRestOfColumns = restOfColumns.map((column) =>
+    ResultTransforms.applyMap(column, sortMap)
+  );
+
+  return slices.map((slice): RowLayout => {
+    const value = sortedColumn.atIndex(slice[0]);
+    const restDataSlice = sortedRestOfColumns.map((column) =>
+      ResultTransforms.slice(column, ...slice)
+    );
+    const rest = layoutPower(restDataSlice, restOfTypes);
     return {
       value,
-      type: columnTypes[0],
+      type: firstType,
       rest,
       rowSpan: 1 + rest.reduce(sumRowSpan, 0),
     };
@@ -37,10 +50,10 @@ export const layoutPowerData = (
   columns: Interpreter.ResultTable,
   columnTypes: SerializedType[]
 ) => {
-  const cols = columns.map(
+  const columnColumns = columns.map(
     (column) => new Column<Result.Comparable>(column as Result.Comparable[])
   );
-  return layoutPower(cols, columnTypes);
+  return layoutPower(columnColumns, columnTypes);
 };
 
 export const usePowerTableLayoutData = (

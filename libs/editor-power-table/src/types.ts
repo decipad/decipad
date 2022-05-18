@@ -1,6 +1,6 @@
 import { Result, SerializedType } from '@decipad/computer';
 
-export type ValueCell = Result.OneResult;
+export type ValueCell = Result.Comparable;
 
 export interface RowLayout {
   value: ValueCell;
