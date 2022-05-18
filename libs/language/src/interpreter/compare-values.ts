@@ -1,5 +1,4 @@
-import FFraction from '@decipad/fraction';
-import Fraction, { isFractionLike } from '@decipad/fraction';
+import FFraction, { FractionLike, isFractionLike } from '@decipad/fraction';
 import { zip } from '@decipad/utils';
 import { DeepReadonly } from 'utility-types';
 import { RuntimeError } from './RuntimeError';
@@ -20,14 +19,12 @@ export type Comparable =
   | boolean
   | number
   | BigInt
-  | Fraction
+  | FFraction
+  | FractionLike
   | ReadonlyArray<Comparable>;
 
 /** Returns the sign of a comparison between two things, whatever they may be */
 function compareToNumber(a: Comparable, b: Comparable): number | bigint {
-  if (a instanceof Fraction && b instanceof Fraction) {
-    return a.compare(b);
-  }
   if (isFractionLike(a) && isFractionLike(b)) {
     if (a instanceof FFraction && b instanceof FFraction) {
       return a.compare(b);
