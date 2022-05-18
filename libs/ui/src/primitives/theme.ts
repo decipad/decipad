@@ -10,6 +10,8 @@ import {
   red500,
   white,
   yellow500,
+  brand100,
+  teal500,
 } from './color';
 import { cssVar, CssVariableKey, CssVariables, setCssVar } from './var';
 
@@ -35,4 +37,9 @@ export const darkTheme: Record<
   ...setCssVar('strongTextColor', white.rgb),
 
   ...setCssVar('currentTextColor', cssVar('normalTextColor')),
+
+  ...setCssVar('variableHighlightColor', brand100.rgb),
+  ...setCssVar('variableHighlightTextColor', teal500.rgb),
+  ...setCssVar('unknownIdentifierHighlightColor', grey200.rgb),
+  ...setCssVar('unknownIdentifierHighlightTextColor', offBlack.rgb),
 };

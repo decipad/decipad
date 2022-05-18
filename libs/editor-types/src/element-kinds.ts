@@ -15,7 +15,7 @@ export {
   // Text blocks
   ELEMENT_PARAGRAPH,
   // Lists
-  ELEMENT_UL, // Images
+  ELEMENT_UL,
 } from '@udecode/plate';
 
 // Layout
