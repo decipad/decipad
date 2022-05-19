@@ -32,10 +32,14 @@ export default {
       { id }: { id: ID },
       context: GraphqlContext
     ): Promise<WorkspaceRecord | undefined> {
-      const resource = `/workspaces/${id}`;
-
       const data = await tables();
-      return data.workspaces.get({ id });
+      const workspace = await data.workspaces.get({ id });
+      if (!workspace?.isPublic) {
+        const resource = `/workspaces/${id}`;
+        await isAuthenticatedAndAuthorized(resource, context, 'READ');
+      }
+
+      return workspace;
     },
 
     async workspaces(
