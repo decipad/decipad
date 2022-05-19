@@ -84,4 +84,23 @@ describe('pad navigation', () => {
       page.locator(`span[title="300500"] >> visible=false`)
     ).toBeTruthy();
   });
+
+  it('works even when the variable is re-declared', async () => {
+    const allDraggable = await page.$$('div[draggable="true"] button');
+    const nrDraggable = allDraggable.length;
+    const toDelete = allDraggable[nrDraggable - 3];
+    await toDelete.click();
+    const deleteButton = page.locator(`:nth-match(:text("Delete"), 2)`);
+    await deleteButton.click();
+    await keyPress('Enter');
+    await page.keyboard.type('Price = 4200 gbp');
+    await keyPress('Enter');
+    expect((await page.textContent('text=is 4,200 £'))!.trim()).not.toBeNull();
+    const magic = await page.locator('span[title="4200"]');
+    await magic.scrollIntoViewIfNeeded();
+    await magic.click();
+    await expect(
+      page.locator(`span[title="4200"] >> visible=false`)
+    ).toBeTruthy();
+  });
 });
