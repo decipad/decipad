@@ -7,18 +7,23 @@ import { useEffect, useState } from 'react';
 
 export const MagicNumber: PlateComponent = ({ attributes, text, children }) => {
   const computer = useComputer();
-  const expression = text?.text ?? '';
+  const exp = text?.text ?? '';
   const [result, setResult] = useState<Result | null>(null);
   useEffect(() => {
-    const sub = computer
-      .expressionResultFromText$(expression)
-      .subscribe(setResult);
+    const sub = computer.expressionResultFromText$(exp).subscribe(setResult);
     return () => sub.unsubscribe();
-  }, [computer, expression]);
+  }, [computer, exp]);
+
+  const loadingState =
+    result?.type?.kind === 'type-error' ||
+    result?.type?.unit?.args[0].unit === exp;
 
   return (
     <span {...attributes}>
-      <atoms.MagicNumber result={result}></atoms.MagicNumber>
+      <atoms.MagicNumber
+        loadingState={loadingState}
+        result={result}
+      ></atoms.MagicNumber>
       <span contentEditable={false} css={css({ display: 'none' })}>
         {children}
       </span>

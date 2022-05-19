@@ -303,7 +303,6 @@ export class Computer {
     const computerExpression = this.expressionResult$(
       parseOneExpression(decilang)
     );
-    computerExpression.subscribe(console.log);
     return computerExpression;
   }
 
@@ -315,15 +314,28 @@ export class Computer {
           expression
         );
 
-        const value = await evaluateStatement(
-          this.computationRealm.interpreterRealm,
-          expression
-        );
+        try {
+          const value = await evaluateStatement(
+            this.computationRealm.interpreterRealm,
+            expression
+          );
 
-        return {
-          value: value.getData(),
-          type: serializeType(type),
-        };
+          return {
+            value: value.getData(),
+            type: serializeType(type),
+          };
+        } catch (err) {
+          return {
+            value: null,
+            type: {
+              kind: 'type-error',
+              errorCause: {
+                errType: 'free-form',
+                message: 'Magic does not believe in errors',
+              },
+            },
+          };
+        }
       }),
       distinctUntilChanged(dequal)
     );

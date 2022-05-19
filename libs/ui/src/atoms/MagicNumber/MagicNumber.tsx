@@ -5,10 +5,12 @@ import { CodeResult } from '../../organisms';
 
 type MagicNumberProps = {
   readonly result?: Result | null;
+  readonly loadingState?: boolean;
 };
 
 export const MagicNumber = ({
   result,
+  loadingState = false,
 }: MagicNumberProps): ReturnType<React.FC> => {
   return (
     <span
@@ -20,7 +22,7 @@ export const MagicNumber = ({
         title={result ? result.value?.toString() : 'Loading'}
         contentEditable={false}
       >
-        {result && result.type?.kind !== 'type-error' ? (
+        {result && !loadingState ? (
           <CodeResult variant="inline" {...result} />
         ) : (
           <span
