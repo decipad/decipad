@@ -5,7 +5,12 @@ var url = function (url) {
   return BASE_URL + url;
 };
 
-var urlsToScan = ['/', '/playground'];
+var urlsToScan = [
+  '/',
+  '/playground',
+  '/w/5d0d7b7f-8e9f-4b9f-b8f8-f8f8b9f8b9f8',
+  '/n/fd0d7b7f-8e9f-4b9f-b8f8-f8f8b9f8b9f8?secret=secret',
+];
 
 module.exports = {
   ci: {
