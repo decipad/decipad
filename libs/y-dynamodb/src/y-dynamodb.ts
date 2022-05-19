@@ -71,9 +71,16 @@ export class DynamodbPersistence extends Observable<string> {
       this.doc.transact(() =>
         updates
           .filter(Boolean) // make sure we don't have any sneaky undefineds
-          .forEach((val) =>
-            applyUpdate(this.doc, val, DYNAMODB_PERSISTENCE_ORIGIN)
-          )
+          .filter((buf) => Buffer.isBuffer(buf)) // make sure we only have buffers
+          .filter((buf) => buf.length > 0) // make sure we only have non-empty
+          .forEach((val) => {
+            try {
+              applyUpdate(this.doc, val, DYNAMODB_PERSISTENCE_ORIGIN);
+            } catch (err) {
+              // eslint-disable-next-line no-console
+              console.error(`Error applying update ${val}`, err);
+            }
+          })
       );
 
       this.emit('fetched', [this]);
