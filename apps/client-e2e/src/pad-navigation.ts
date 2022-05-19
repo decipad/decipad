@@ -77,9 +77,11 @@ describe('pad navigation', () => {
     expect(
       (await page.textContent('text=is 300,500 £'))!.trim()
     ).not.toBeNull();
-    const magic = await page.locator('text=is 300,500 £');
+    const magic = await page.locator('span[title="300500"]');
     await magic.scrollIntoViewIfNeeded();
     await magic.click();
-    expect(await magic.isVisible()).toBeFalsy();
+    await expect(
+      page.locator(`span[title="300500"] >> visible=false`)
+    ).toBeTruthy();
   });
 });
