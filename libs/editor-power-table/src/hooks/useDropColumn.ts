@@ -1,14 +1,19 @@
-import { Element, PowerTableElement } from '@decipad/editor-types';
-import { findPath } from '@decipad/editor-utils';
+import { MyEditor, MyElement, PowerTableElement } from '@decipad/editor-types';
 import { useCallback, useEffect, useState } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
-import { Editor, Node, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 import {
   getHoverDirection,
   ColumnDndDirection,
   DragColumnItem,
 } from '@decipad/editor-table';
+import {
+  findNodePath,
+  getChildren,
+  getStartPoint,
+  hasNode,
+  setSelection,
+} from '@udecode/plate';
 import { usePowerTableActions } from './powerTableActions';
 
 interface CollectedProps {
@@ -18,9 +23,9 @@ interface CollectedProps {
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 export const useDropColumn = (
-  editor: ReactEditor,
+  editor: MyEditor,
   table: PowerTableElement,
-  column: Element
+  column: MyElement
 ) => {
   const { onMoveColumn } = usePowerTableActions(editor, table);
   const [timer, setTimer] = useState(0);
@@ -39,17 +44,17 @@ export const useDropColumn = (
       columnItem: DragColumnItem,
       monitor: DropTargetMonitor
     ): [number, number] | void => {
-      const path = findPath(editor, table);
+      const path = findNodePath(editor, table);
       if (path) {
-        const children = Array.from(Node.children(editor, path));
+        const children = getChildren([table, path]);
         const firstRow = children[1];
         if (firstRow) {
-          const columns = Array.from(Node.children(editor, firstRow[1]));
+          const columns = getChildren(firstRow);
           const sourceColumnIndex = columns.findIndex(
-            (col) => columnItem.id === (col[0] as Element).id
+            (col) => columnItem.id === col[0].id
           );
           const targetColumnIndex = columns.findIndex(
-            (col) => column.id === (col[0] as Element).id
+            (col) => column.id === col[0].id
           );
           if (sourceColumnIndex >= 0 && targetColumnIndex >= 0) {
             const direction = getHoverDirection(editor, monitor, column);
@@ -79,13 +84,13 @@ export const useDropColumn = (
       hover: (columnItem, monitor) => {
         const columns = findSwappableColumns(columnItem, monitor);
         if (columns) {
-          ReactEditor.focus(editor);
-          const tablePath = findPath(editor, table);
+          ReactEditor.focus(editor as ReactEditor);
+          const tablePath = findNodePath(editor, table);
           if (tablePath) {
             const thPath = [...tablePath, 1, columns[1]];
-            if (Editor.hasPath(editor, thPath)) {
-              const newFocus = Editor.start(editor, thPath);
-              Transforms.setSelection(editor, {
+            if (hasNode(editor, thPath)) {
+              const newFocus = getStartPoint(editor, thPath);
+              setSelection(editor, {
                 focus: newFocus,
                 anchor: newFocus,
               });

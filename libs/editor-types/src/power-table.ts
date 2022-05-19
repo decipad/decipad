@@ -4,7 +4,7 @@ import {
   ELEMENT_POWER_TR,
   ELEMENT_POWER_TH,
 } from './element-kinds';
-import type { BaseElement } from './elements';
+import type { BaseElement } from '.';
 import { TableCaptionElement } from './table';
 import { TableCellType } from './tables-legacy';
 

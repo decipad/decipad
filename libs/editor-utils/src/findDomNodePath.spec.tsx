@@ -1,14 +1,18 @@
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
-import { createEditor } from 'slate';
-import { Editable, Slate, ReactEditor, withReact } from 'slate-react';
+import { Editable, Slate } from 'slate-react';
+import { createTEditor, withTReact } from '@udecode/plate';
 import { findDomNodePath } from './findDomNodePath';
 
 describe('findDomNodePath', () => {
   it('finds the Slate Node for a DOM Node', () => {
-    const editor = withReact(createEditor() as ReactEditor);
+    const editor = withTReact(createTEditor());
     const { getByText } = render(
-      <Slate editor={editor} value={[{ text: 'text' }]} onChange={noop}>
+      <Slate
+        editor={editor as never}
+        value={[{ text: 'text' }]}
+        onChange={noop}
+      >
         <Editable />
       </Slate>
     );
@@ -17,7 +21,7 @@ describe('findDomNodePath', () => {
   });
 
   it('throws if given DOM Node is not part of the editor', () => {
-    const editor = withReact(createEditor() as ReactEditor);
-    expect(() => findDomNodePath(editor, document.body)).toThrow(/node/i);
+    const editor = withTReact(createTEditor());
+    expect(findDomNodePath(editor, document.body)).toBeUndefined();
   });
 });

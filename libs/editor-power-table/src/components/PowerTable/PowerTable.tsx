@@ -1,8 +1,12 @@
 import { useMemo, useState } from 'react';
-import { usePlateEditorRef } from '@udecode/plate';
 import { DraggableBlock } from '@decipad/editor-components';
-import { ELEMENT_POWER_TABLE, PlateComponent } from '@decipad/editor-types';
 import {
+  ELEMENT_POWER_TABLE,
+  PlateComponent,
+  useTEditorRef,
+} from '@decipad/editor-types';
+import {
+  assertElementType,
   useElementMutatorCallback,
   useNamesDefinedBefore,
 } from '@decipad/editor-utils';
@@ -20,11 +24,9 @@ export const PowerTable: PlateComponent = ({
   children,
   element,
 }) => {
-  if (element?.type !== ELEMENT_POWER_TABLE) {
-    throw new Error('Table is meant to render table elements');
-  }
+  assertElementType(element, ELEMENT_POWER_TABLE);
   const [deleted, setDeleted] = useState(false);
-  const editor = usePlateEditorRef();
+  const editor = useTEditorRef();
 
   const saveVariableName = useElementMutatorCallback(
     editor,

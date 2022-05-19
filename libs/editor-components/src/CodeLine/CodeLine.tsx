@@ -21,7 +21,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const computer = useComputer();
   const selected = useSelected();
 
-  const { id: lineId } = element;
+  const lineId = element.id as string;
   const line = useResult(lineId);
 
   const lineResult = line?.results[0];

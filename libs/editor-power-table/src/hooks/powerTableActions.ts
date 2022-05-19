@@ -1,19 +1,26 @@
 /* eslint-disable no-underscore-dangle */
 import {
+  ELEMENT_TABLE,
   ELEMENT_TD,
   ELEMENT_TH,
+  ELEMENT_TR,
+  MyEditor,
   PowerTableElement,
-  TableCellElement,
-  TableHeaderElement,
-  TableHeaderRowElement,
-  TableRowElement,
 } from '@decipad/editor-types';
-import { withPath } from '@decipad/editor-utils';
+import { assertElementType, withPath } from '@decipad/editor-utils';
 import { getColumnName } from '@decipad/editor-table';
-import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
-import { Editor, Node, Transforms } from 'slate';
-import { ReactEditor } from 'slate-react';
+import { Node } from 'slate';
+import {
+  deleteText,
+  getChildren,
+  getNode,
+  getNodeEntry,
+  hasNode,
+  insertNodes,
+  moveNodes,
+  withoutNormalizing,
+} from '@udecode/plate';
 
 export interface TableActions {
   onDelete: () => void;
@@ -23,49 +30,53 @@ export interface TableActions {
 }
 
 export const usePowerTableActions = (
-  editor: ReactEditor,
+  editor: MyEditor,
   element: PowerTableElement
 ): TableActions => {
   const onDelete = useCallback(() => {
     withPath(editor, element, (path) => {
-      Transforms.delete(editor, { at: path });
+      deleteText(editor, { at: path });
     });
   }, [editor, element]);
 
   const onAddColumn = useCallback(() => {
     withPath(editor, element, (path) => {
       const headerRowPath = [...path, 1];
-      const headerRowEntry = Editor.node(editor, headerRowPath);
-      const headerRow = headerRowEntry[0] as TableHeaderRowElement;
+      const headerRow = getNode(editor, headerRowPath);
+      if (!headerRow) {
+        return;
+      }
+      assertElementType(headerRow, ELEMENT_TR);
       const columnCount = headerRow.children.length;
 
-      const tableEntry = Editor.node(editor, path);
-      const table = tableEntry[0] as TableRowElement;
-      const [, , ...body] = table.children;
+      const table = getNodeEntry(editor, path);
+      if (!table) {
+        return;
+      }
+      assertElementType(table[0], ELEMENT_TABLE);
+      const [, , ...body] = getChildren(table);
       const columnName = getColumnName(editor, path, columnCount + 1);
-      Editor.withoutNormalizing(editor, () => {
-        Transforms.insertNodes<TableHeaderElement>(
+      withoutNormalizing(editor, () => {
+        insertNodes(
           editor,
           {
-            id: nanoid(),
             type: ELEMENT_TH,
             cellType: { kind: 'string' },
             children: [{ text: columnName }],
-          } as Node,
+          },
           {
             at: [...path, 1, columnCount],
           }
         );
 
         body.forEach((_row, rowIndex) => {
-          Transforms.insertNodes<TableCellElement>(
+          insertNodes(
             editor,
             {
-              id: nanoid(),
               type: ELEMENT_TD,
               cellType: { kind: 'string' },
               children: [{ text: '' }],
-            } as TableCellElement,
+            },
             {
               at: [...path, rowIndex + 2, columnCount],
             }
@@ -86,7 +97,7 @@ export const usePowerTableActions = (
         );
 
         if (columnIndex >= 0) {
-          Editor.withoutNormalizing(editor, () => {
+          withoutNormalizing(editor, () => {
             const children = Array.from(Node.children(editor, path));
             children.forEach(([, childPath], childIndex) => {
               if (childIndex === 0) {
@@ -94,7 +105,7 @@ export const usePowerTableActions = (
                 return;
               }
               const cellToDeletePath = [...childPath, columnIndex];
-              Transforms.delete(editor, {
+              deleteText(editor, {
                 at: cellToDeletePath,
               });
             });
@@ -108,7 +119,7 @@ export const usePowerTableActions = (
   const onMoveColumn = useCallback(
     (fromIndex: number, toIndex: number) => {
       withPath(editor, element, (path) => {
-        Editor.withoutNormalizing(editor, () => {
+        withoutNormalizing(editor, () => {
           let childIndex = -1;
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
           for (const _row of Node.children(editor, path)) {
@@ -119,11 +130,8 @@ export const usePowerTableActions = (
             }
             const sourcePath = [...path, childIndex, fromIndex];
             const targetPath = [...path, childIndex, toIndex];
-            if (
-              Editor.hasPath(editor, sourcePath) &&
-              Editor.hasPath(editor, targetPath)
-            ) {
-              Transforms.moveNodes(editor, { at: sourcePath, to: targetPath });
+            if (hasNode(editor, sourcePath) && hasNode(editor, targetPath)) {
+              moveNodes(editor, { at: sourcePath, to: targetPath });
             }
           }
         });
