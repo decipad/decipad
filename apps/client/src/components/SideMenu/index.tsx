@@ -18,12 +18,11 @@ export const SideMenu = (): ReturnType<FC> => {
   }
 
   const currentWorkspace = data?.workspaces.find((w) => w.id === workspaceId);
-  if (!currentWorkspace) {
-    throw new Error(`Cannot find workspace ${workspaceId}`);
-  }
-  const currentWorkspaceRoute = workspaces({}).workspace({
-    workspaceId: currentWorkspace.id,
-  });
+  const currentWorkspaceRoute =
+    currentWorkspace &&
+    workspaces({}).workspace({
+      workspaceId: currentWorkspace.id,
+    });
 
   const allOtherWorkspaces = data?.workspaces.filter(
     (w) => w.id !== workspaceId
@@ -31,27 +30,31 @@ export const SideMenu = (): ReturnType<FC> => {
 
   return (
     <>
-      <DashboardSidebar
-        Heading="h1"
-        activeWorkspace={{
-          ...currentWorkspace,
-          href: currentWorkspaceRoute.$,
-          numberOfMembers: 1,
-        }}
-        otherWorkspaces={
-          allOtherWorkspaces?.map((workspace) => ({
-            ...workspace,
-            href: workspaces({}).workspace({ workspaceId: workspace.id }).$,
-            numberOfMembers: 1,
-          })) ?? []
-        }
-        allNotebooksHref={url}
-        preferencesHref={currentWorkspaceRoute.edit({}).$}
-        onCreateWorkspace={() =>
-          history.push(currentWorkspaceRoute.createNew({}).$)
-        }
-      />
-      <WorkspacePreferences />
+      {currentWorkspaceRoute && (
+        <>
+          <DashboardSidebar
+            Heading="h1"
+            activeWorkspace={{
+              ...currentWorkspace,
+              href: currentWorkspaceRoute.$,
+              numberOfMembers: 1,
+            }}
+            otherWorkspaces={
+              allOtherWorkspaces?.map((workspace) => ({
+                ...workspace,
+                href: workspaces({}).workspace({ workspaceId: workspace.id }).$,
+                numberOfMembers: 1,
+              })) ?? []
+            }
+            allNotebooksHref={url}
+            preferencesHref={currentWorkspaceRoute.edit({}).$}
+            onCreateWorkspace={() =>
+              history.push(currentWorkspaceRoute.createNew({}).$)
+            }
+          />
+          <WorkspacePreferences />
+        </>
+      )}
       <CreateWorkspace Heading="h2" />
     </>
   );

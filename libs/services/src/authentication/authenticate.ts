@@ -55,6 +55,7 @@ export async function authenticateOneToken({
   gotFromSecProtocolHeader?: boolean;
 }): Promise<AuthResult> {
   if (await secretExists(token)) {
+    console.log('SECRET EXISTS');
     return {
       secret: token,
       user: undefined,

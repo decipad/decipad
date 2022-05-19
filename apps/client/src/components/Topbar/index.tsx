@@ -11,16 +11,16 @@ export const Topbar = ({
   onCreateNotebook,
 }: TopbarProps): ReturnType<FC> => {
   const [session] = useSession();
-  if (!session || !session.user) {
-    throw new Error(
-      'The dashboard topbar requires an active session and user account'
-    );
-  }
+  // if (!session || !session.user) {
+  //   throw new Error(
+  //     'The dashboard topbar requires an active session and user account'
+  //   );
+  // }
 
   return (
     <DashboardTopbar
-      name={session.user.name}
-      email={session.user.email ?? ''}
+      name={session?.user.name || ''}
+      email={session?.user.email ?? ''}
       onLogout={signOut}
       onCreateNotebook={onCreateNotebook}
       numberOfNotebooks={numberOfNotebooks}

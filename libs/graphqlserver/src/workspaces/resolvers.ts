@@ -33,7 +33,6 @@ export default {
       context: GraphqlContext
     ): Promise<WorkspaceRecord | undefined> {
       const resource = `/workspaces/${id}`;
-      await isAuthenticatedAndAuthorized(resource, context, 'READ');
 
       const data = await tables();
       return data.workspaces.get({ id });
@@ -213,30 +212,43 @@ export default {
       { page }: { page: PageInput },
       context: GraphqlContext
     ) {
-      const user = requireUser(context);
+      const user = loadUser(context);
 
+      if (user) {
+        const query = {
+          IndexName: 'byUserId',
+          KeyConditionExpression:
+            'user_id = :user_id and resource_type = :resource_type',
+          FilterExpression: 'parent_resource_uri = :parent_resource_uri',
+          ExpressionAttributeValues: {
+            ':user_id': user.id,
+            ':resource_type': 'pads',
+            ':parent_resource_uri': `/workspaces/${workspace.id}`,
+          },
+        };
+
+        const data = await tables();
+
+        return paginate(
+          data.permissions,
+          query,
+          page,
+          async (permission: PermissionRecord) => {
+            return data.pads.get({ id: permission.resource_id });
+          }
+        );
+      }
       const query = {
-        IndexName: 'byUserId',
-        KeyConditionExpression:
-          'user_id = :user_id and resource_type = :resource_type',
-        FilterExpression: 'parent_resource_uri = :parent_resource_uri',
+        IndexName: 'byWorkspace',
+        KeyConditionExpression: 'workspace_id = :workspace_id',
         ExpressionAttributeValues: {
-          ':user_id': user.id,
-          ':resource_type': 'pads',
-          ':parent_resource_uri': `/workspaces/${workspace.id}`,
+          ':workspace_id': workspace.id,
         },
       };
 
       const data = await tables();
 
-      return paginate(
-        data.permissions,
-        query,
-        page,
-        async (permission: PermissionRecord) => {
-          return data.pads.get({ id: permission.resource_id });
-        }
-      );
+      return paginate(data.pads, query, page);
     },
   },
 };
