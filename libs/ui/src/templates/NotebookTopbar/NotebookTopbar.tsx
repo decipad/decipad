@@ -111,16 +111,16 @@ export const NotebookTopbar = ({
           <div css={linksStyles}>
             <em css={helpLinkStyles}>
               <Anchor
-                href={docs({}).page({ name: 'templates' }).$}
+                href={docs({}).page({ name: 'get-inspiration' }).$}
                 // Analytics
                 onClick={() =>
                   clientEvent({
                     type: 'action',
-                    action: 'notebook templates link clicked',
+                    action: 'notebook get inspiration link clicked',
                   })
                 }
               >
-                Templates
+                Gallery
               </Anchor>
             </em>
             <em css={helpLinkStyles}>

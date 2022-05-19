@@ -99,9 +99,9 @@ const config = {
           },
           {
             type: 'doc',
-            docId: 'templates',
+            docId: 'get-inspiration',
             position: 'left',
-            label: 'Templates',
+            label: 'Get Inspiration',
           },
           {
             type: 'doc',
