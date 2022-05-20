@@ -307,8 +307,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         a.multiplyUnit(b.unit)
       ),
   },
-  // this is added when we use implicit multiplication instead of *
-  // there is a separate function because this way we can tell it's implicit multiplication from the ''
+  // this is added when we use implicit multiplication instead of '*'
+  // there is a separate function because this way we can tell it apart from '*'
   'implicit*': {
     aliasFor: '*',
   },
