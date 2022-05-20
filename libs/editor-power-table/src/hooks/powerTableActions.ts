@@ -13,10 +13,12 @@ import {
   getNode,
   insertNodes,
   isText,
+  setNodes,
   withoutNormalizing,
 } from '@udecode/plate';
 import { SerializedType } from '@decipad/computer';
 import { nanoid } from 'nanoid';
+import { dequal } from 'dequal';
 
 interface Column {
   name: string;
@@ -98,6 +100,15 @@ export const usePowerTableActions = (
             };
             insertNodes(editor, newHeader, { at: headerPath });
             nextColumnIndex += 1;
+          } else if (!dequal(matchingExistingColumn.cellType, column.type)) {
+            const headerPath = findNodePath(editor, matchingExistingColumn);
+            if (headerPath) {
+              setNodes<PowerTableHeader>(
+                editor,
+                { cellType: column.type },
+                { at: headerPath }
+              );
+            }
           }
         }
       });
