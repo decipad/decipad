@@ -56,7 +56,7 @@ export const execute = ({
       insertTableBelow(editor, path, getAvailableIdentifier);
       break;
     case 'power-table':
-      insertPowerTableBelow(editor, path);
+      insertPowerTableBelow(editor, path, getAvailableIdentifier);
       break;
     case 'plot':
       insertPlotBelow(editor, path);

@@ -10,6 +10,7 @@ import { insertNodes, TEditor } from '@udecode/plate';
 import { clone } from 'lodash';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import { GetAvailableIdentifier } from './slashCommands';
 
 const initialPowerTableElement = {
   type: ELEMENT_POWER_TABLE,
@@ -30,9 +31,17 @@ const initialPowerTableElement = {
   ],
 } as const;
 
-export const insertPowerTableBelow = (editor: TEditor, path: Path): void => {
+export const insertPowerTableBelow = (
+  editor: TEditor,
+  path: Path,
+  getAvailableIdentifier: GetAvailableIdentifier
+): void => {
   const table = clone(initialPowerTableElement) as unknown as PowerTableElement;
   table.id = nanoid();
+  table.children[0].children[0].children[0].text = getAvailableIdentifier(
+    'PowerTable',
+    1
+  );
   insertNodes(editor, table, {
     at: requirePathBelowBlock(editor, path),
   });
