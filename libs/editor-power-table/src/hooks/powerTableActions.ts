@@ -56,7 +56,6 @@ export const usePowerTableActions = (
       const existingColumns: PowerTableHeader[] = headerRow.children.filter(
         (node) => !isText(node)
       );
-      console.log({ columns });
 
       const maybeRemoveFirstText = () => {
         const firstHeaderRowPath = [...headerRowPath, 0];
@@ -64,7 +63,6 @@ export const usePowerTableActions = (
         if (firstHeaderRowChild && isText(firstHeaderRowChild)) {
           deleteText(editor, { at: firstHeaderRowPath });
         }
-        console.log({ editorChildren1: editor.children });
       };
 
       withoutNormalizing(editor, () => {
@@ -89,7 +87,6 @@ export const usePowerTableActions = (
           const matchingExistingColumn = existingColumns.find(
             (existingColumn) => column.name === existingColumn.name
           );
-          console.log({ columnName: column.name, matchingExistingColumn });
           if (!matchingExistingColumn) {
             const headerPath = [...headerRowPath, nextColumnIndex];
             const newHeader: PowerTableHeader = {
@@ -99,17 +96,11 @@ export const usePowerTableActions = (
               name: column.name,
               children: [{ text: '' }],
             };
-            console.log('inserting', { headerPath, newHeader });
             insertNodes(editor, newHeader, { at: headerPath });
             nextColumnIndex += 1;
-            console.log({ editorChildren2: editor.children });
           }
         }
-        console.log('1-------');
-        console.log({ editorChildren: editor.children });
       });
-      console.log('2-------');
-      console.log({ editorChildren: editor.children });
     },
     [editor, element.children]
   );
