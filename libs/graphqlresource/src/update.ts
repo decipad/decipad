@@ -7,7 +7,7 @@ import {
 } from '@decipad/backendtypes';
 import { notifyAllWithAccessTo } from '@decipad/services/pubsub';
 import { expectAuthenticatedAndAuthorized } from './authorization';
-import { Resource } from './';
+import { Resource } from '.';
 
 export type UpdateArgs<T> = T & {
   id: ID;
@@ -44,7 +44,7 @@ export function update<
     }
 
     const updatedRecord = resourceType.updateRecordFrom(oldRecord, input);
-    await data.put(updatedRecord);
+    await data.update(updatedRecord);
     const graphqlReturn = resourceType.toGraphql(updatedRecord);
 
     if (resourceType.pubSubChangeTopic) {

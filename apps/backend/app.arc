@@ -50,11 +50,6 @@ users
   secret String
   encrypt true
 
-userprofiles
-  user_id *String
-  github_login String
-  encrypt true
-
 userkeys
   id *String
   user_id String
