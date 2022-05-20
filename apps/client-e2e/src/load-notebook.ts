@@ -1,3 +1,13 @@
+import {
+  BatchInfo,
+  BrowserType,
+  Configuration,
+  DeviceName,
+  Eyes,
+  ScreenOrientation,
+  Target,
+  VisualGridRunner,
+} from '@applitools/eyes-playwright';
 import { Pad, User, WorkspaceRecord } from '@decipad/backendtypes';
 import {
   createNotebook,
@@ -9,10 +19,17 @@ import {
 } from './page-utils/Pad';
 import notebookSource from './__fixtures__/001-notebook';
 
+jest.setTimeout(120_000);
+
 describe('load notebook', () => {
   let user: User;
   let workspace: WorkspaceRecord;
   let notebook: Pad;
+  // damn linter shut up
+  let runner = new VisualGridRunner({
+    testConcurrency: 5,
+  });
+  let eyes = new Eyes(runner);
 
   beforeAll(async () => {
     const userCreationResult = await setUp({
@@ -28,6 +45,30 @@ describe('load notebook', () => {
       user,
       workspace,
     });
+  });
+
+  beforeEach(async () => {
+    runner = new VisualGridRunner({
+      testConcurrency: 1,
+    });
+    eyes = new Eyes(runner);
+    const configuration = new Configuration();
+    configuration.setBatch(new BatchInfo('Notebook'));
+    configuration.addBrowser(1024, 768, BrowserType.CHROME);
+    configuration.addBrowser(800, 600, BrowserType.SAFARI);
+    configuration.addDeviceEmulation(
+      DeviceName.Pixel_2,
+      ScreenOrientation.PORTRAIT
+    );
+    eyes.setConfiguration(configuration);
+  });
+
+  afterEach(async () => {
+    await eyes.abort();
+    const results = await runner.getAllTestResults(false);
+    expect(
+      results.getAllResults().every((t) => t.getTestResults().isPassed)
+    ).toBe(true);
   });
 
   it('navigates to notebook and loads it', async () => {
@@ -53,5 +94,8 @@ describe('load notebook', () => {
     await waitForEditorToLoad();
     expect(await getPadName()).toBe('Everything, everywhere, all at once');
     expect(new URL(page.url()).searchParams.get('searchParam')).toEqual('foo');
+    await eyes.open(page, 'Decipad', 'Notebook - All things');
+    await eyes.check('Full Notebook', Target.window().fully());
+    await eyes.close(false);
   });
 });
