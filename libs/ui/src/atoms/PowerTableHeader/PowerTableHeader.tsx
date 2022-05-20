@@ -10,11 +10,18 @@ import {
 
 const columnStyles = css(p13Medium, {
   alignItems: 'center',
-
-  minHeight: table.thMinHeight,
   paddingLeft: table.cellSidePadding,
   paddingRight: '8px',
   verticalAlign: 'middle',
+});
+
+const headerWrapperStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'left',
+  gap: '6px',
+  position: 'relative',
+  minHeight: table.thMinHeight,
 });
 
 const childrenWrapperStyles = css({
@@ -60,7 +67,9 @@ export const PowerTableHeader = ({
       ]}
       rowSpan={rowSpan}
     >
-      <div css={childrenWrapperStyles}>{children}</div>
+      <div css={headerWrapperStyles}>
+        <div css={childrenWrapperStyles}>{children}</div>
+      </div>
     </th>
   );
 };

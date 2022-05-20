@@ -7,6 +7,7 @@ import { table } from '../../styles';
 import {
   AvailableSwatchColor,
   baseSwatches,
+  getTypeIcon,
   TableStyleContext,
 } from '../../utils';
 
@@ -19,6 +20,28 @@ const columnStyles = css(p13Medium, {
   verticalAlign: 'middle',
 });
 
+const headerWrapperStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'left',
+  gap: '6px',
+  minHeight: '100%',
+  position: 'relative',
+});
+
+const columnTypeStyles = css({
+  display: 'grid',
+  alignItems: 'center',
+  width: '12px',
+  height: '12px',
+});
+
+const childrenWrapperStyles = css({
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textAlign: 'left',
+});
+
 export interface PowerTableColumnHeaderProps {
   name: string;
   type: SerializedType;
@@ -28,10 +51,12 @@ export interface PowerTableColumnHeaderProps {
 
 export const PowerTableColumnHeader = ({
   name,
+  type,
   attributes,
   children,
 }: PowerTableColumnHeaderProps): ReturnType<FC> => {
   const { color } = useContext(TableStyleContext);
+  const Icon = getTypeIcon(type);
 
   return (
     <th
@@ -59,8 +84,13 @@ export const PowerTableColumnHeader = ({
         }),
       ]}
     >
-      {name}
-      {children}
+      <div css={headerWrapperStyles}>
+        <span contentEditable={false} css={columnTypeStyles}>
+          <Icon />
+        </span>
+        {name}
+        <div css={childrenWrapperStyles}>{children}</div>
+      </div>
     </th>
   );
 };

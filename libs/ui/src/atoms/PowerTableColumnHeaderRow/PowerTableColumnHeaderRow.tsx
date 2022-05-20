@@ -1,4 +1,4 @@
-import { FC, ReactNode, useContext } from 'react';
+import { Children, FC, ReactNode, useContext } from 'react';
 import { css } from '@emotion/react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { strongOpacity, transparency } from '../../primitives';
@@ -7,6 +7,7 @@ import {
   baseSwatches,
   TableStyleContext,
 } from '../../utils';
+import { table } from '../../styles';
 
 export interface PowerTableColumnHeaderRowProps {
   attributes?: PlateComponentAttributes;
@@ -24,6 +25,13 @@ export const PowerTableColumnHeaderRow = ({
       {...attributes}
       contentEditable={false}
       css={[
+        css({
+          display: 'grid',
+          gridTemplate: table.rowTemplate(
+            Children.toArray(children).length,
+            true
+          ),
+        }),
         css({
           backgroundColor:
             color &&
