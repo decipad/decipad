@@ -9,6 +9,7 @@ import {
   VisualGridRunner,
 } from '@applitools/eyes-playwright';
 import { Pad, User, WorkspaceRecord } from '@decipad/backendtypes';
+import { Page } from 'playwright';
 import {
   createNotebook,
   getPadName,
@@ -17,12 +18,15 @@ import {
   setUp,
   waitForEditorToLoad,
 } from './page-utils/Pad';
+import { withNewUser } from './utils';
 import notebookSource from './__fixtures__/001-notebook';
 
 jest.setTimeout(120_000);
 
 describe('load notebook', () => {
   let user: User;
+  let sharedNotebookLink: string;
+  let sharedNotebookPage: Page;
   let workspace: WorkspaceRecord;
   let notebook: Pad;
   // damn linter shut up
@@ -97,5 +101,32 @@ describe('load notebook', () => {
     await eyes.open(page, 'Decipad', 'Notebook - All things');
     await eyes.check('Full Notebook', Target.window().fully());
     await eyes.close(false);
+  });
+
+  it('navigates to shared notebook link', async () => {
+    const linkSelector = 'text=//n/Everything-everywhere-all-at-once/';
+    await page.click('text=share');
+    await page.click('[aria-checked="false"]');
+    await page.waitForSelector(linkSelector);
+
+    sharedNotebookLink = await page.innerText(linkSelector);
+    expect(sharedNotebookLink.length).toBeGreaterThan(0);
+    const newContext = await browser.newContext();
+    sharedNotebookPage = await newContext.newPage();
+
+    await withNewUser(newContext);
+
+    await sharedNotebookPage.goto(sharedNotebookLink);
+    await waitForEditorToLoad(sharedNotebookPage);
+
+    await eyes.open(
+      sharedNotebookPage,
+      'Decipad',
+      'Shared Everything, everywhere, all at once'
+    );
+    await eyes.check('Full Shared Notebook', Target.window().fully());
+    await eyes.close(false);
+
+    expect(true).toBeTruthy();
   });
 });
