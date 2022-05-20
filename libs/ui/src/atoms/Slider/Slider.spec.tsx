@@ -12,7 +12,7 @@ describe('onChange prop', () => {
     const { getByRole } = render(<Slider onChange={onChange} value="10" />);
     fireEvent.change(getByRole('slider'), { target: { value: '23' } });
     expect(onChange).toHaveBeenCalled();
-    expect(onChange).toHaveBeenCalledWith(23);
+    expect(onChange).toHaveBeenCalledWith('23');
   });
 });
 
