@@ -97,6 +97,7 @@ export const createVariableDefPlugin = (computer: Computer): MyPlatePlugin => ({
     },
     {
       key: ELEMENT_SLIDER,
+      isVoid: true,
       isElement: true,
       component: Slider,
       deserializeHtml: {
