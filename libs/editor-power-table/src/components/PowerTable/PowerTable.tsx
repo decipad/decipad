@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DraggableBlock } from '@decipad/editor-components';
 import {
   ELEMENT_POWER_TABLE,
@@ -12,7 +12,12 @@ import {
 } from '@decipad/editor-utils';
 import { organisms, AvailableSwatchColor, UserIconKey } from '@decipad/ui';
 import { useExpressionResult } from '@decipad/react-contexts';
-import { AST, AutocompleteName, Interpreter } from '@decipad/computer';
+import {
+  AST,
+  AutocompleteName,
+  Interpreter,
+  SerializedType,
+} from '@decipad/computer';
 import { usePowerTableActions } from '../../hooks';
 import { PowerTableData } from '../PowerTableData';
 
@@ -28,15 +33,11 @@ export const PowerTable: PlateComponent = ({
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorRef();
 
-  const saveVariableName = useElementMutatorCallback(
-    editor,
-    element,
-    'varName'
-  );
   const saveIcon = useElementMutatorCallback(editor, element, 'icon');
   const saveColor = useElementMutatorCallback(editor, element, 'color');
 
-  const { onDelete } = usePowerTableActions(editor, element);
+  const { onDelete, onVariableNameChange, setDataColumns } =
+    usePowerTableActions(editor, element);
 
   const variableNames = useNamesDefinedBefore(element.id, false);
   const expression: AST.Expression | undefined = useMemo(
@@ -52,7 +53,33 @@ export const PowerTable: PlateComponent = ({
 
   const result = useExpressionResult(expression);
 
-  const data = result?.value as Interpreter.ResultTable | undefined;
+  let data: Interpreter.ResultTable | undefined;
+  let columnNames: string[] | undefined;
+  let columnTypes: SerializedType[] | undefined;
+
+  if (result?.type.kind === 'table' && result.value) {
+    data = result.value as Interpreter.ResultTable;
+    columnNames = result?.type.columnNames;
+    columnTypes = result?.type.columnTypes;
+  }
+
+  useEffect(() => {
+    if (columnTypes && columnNames) {
+      const types = columnTypes;
+      const names = columnNames;
+      if (types.length !== names.length) {
+        throw new Error(
+          'Expected column types and names to be of the same length'
+        );
+      }
+      setDataColumns(
+        types.map((type, index) => ({
+          type,
+          name: names[index],
+        }))
+      );
+    }
+  }, [columnNames, columnTypes, setDataColumns]);
 
   return (
     <div {...attributes}>
@@ -68,7 +95,7 @@ export const PowerTable: PlateComponent = ({
           <organisms.PowerTable
             availableVariableNames={variableNames.filter(isTable).map(varName)}
             variableName={element.varName || ''}
-            onChangeVariableName={saveVariableName}
+            onChangeVariableName={onVariableNameChange}
             onChangeIcon={saveIcon}
             onChangeColor={saveColor}
             icon={(element.icon ?? 'Table') as UserIconKey}

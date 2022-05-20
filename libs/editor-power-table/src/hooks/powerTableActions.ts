@@ -1,32 +1,32 @@
 /* eslint-disable no-underscore-dangle */
 import {
-  ELEMENT_TABLE,
-  ELEMENT_TD,
-  ELEMENT_TH,
-  ELEMENT_TR,
+  ELEMENT_POWER_TH,
   MyEditor,
   PowerTableElement,
+  PowerTableHeader,
 } from '@decipad/editor-types';
-import { assertElementType, withPath } from '@decipad/editor-utils';
-import { getColumnName } from '@decipad/editor-table';
+import { useElementMutatorCallback, withPath } from '@decipad/editor-utils';
 import { useCallback } from 'react';
-import { Node } from 'slate';
 import {
   deleteText,
-  getChildren,
-  getNode,
-  getNodeEntry,
-  hasNode,
+  findNodePath,
   insertNodes,
-  moveNodes,
+  isText,
   withoutNormalizing,
 } from '@udecode/plate';
+import { SerializedType } from '@decipad/computer';
+import { nanoid } from 'nanoid';
+
+interface Column {
+  name: string;
+  type: SerializedType;
+}
 
 export interface TableActions {
   onDelete: () => void;
-  onAddColumn: () => void;
-  onRemoveColumn: (columnId: string) => void;
-  onMoveColumn: (fromColumnIndex: number, toColumnIndex: number) => void;
+  onVariableNameChange: (newName: string) => void;
+  setDataColumns: (columns: Column[]) => void;
+  onMoveColumn: (colIndex: number, newColIndex: number) => void;
 }
 
 export const usePowerTableActions = (
@@ -39,111 +39,77 @@ export const usePowerTableActions = (
     });
   }, [editor, element]);
 
-  const onAddColumn = useCallback(() => {
-    withPath(editor, element, (path) => {
-      const headerRowPath = [...path, 1];
-      const headerRow = getNode(editor, headerRowPath);
-      if (!headerRow) {
-        return;
-      }
-      assertElementType(headerRow, ELEMENT_TR);
-      const columnCount = headerRow.children.length;
+  const onVariableNameChange = useElementMutatorCallback(
+    editor,
+    element,
+    'varName'
+  );
 
-      const table = getNodeEntry(editor, path);
-      if (!table) {
+  const setDataColumns = useCallback(
+    (columns: Column[]) => {
+      const headerRow = element.children[1];
+      const headerRowPath = findNodePath(editor, headerRow);
+      if (!headerRowPath) {
         return;
       }
-      assertElementType(table[0], ELEMENT_TABLE);
-      const [, , ...body] = getChildren(table);
-      const columnName = getColumnName(editor, path, columnCount + 1);
+      const existingColumns: PowerTableHeader[] = headerRow.children.filter(
+        (node) => !isText(node)
+      );
+      let needsTextRemoval = isText(headerRow.children[0]);
+
       withoutNormalizing(editor, () => {
-        insertNodes(
-          editor,
-          {
-            type: ELEMENT_TH,
-            cellType: { kind: 'string' },
-            children: [{ text: columnName }],
-          },
-          {
-            at: [...path, 1, columnCount],
-          }
-        );
-
-        body.forEach((_row, rowIndex) => {
-          insertNodes(
-            editor,
-            {
-              type: ELEMENT_TD,
-              cellType: { kind: 'string' },
-              children: [{ text: '' }],
-            },
-            {
-              at: [...path, rowIndex + 2, columnCount],
-            }
+        // remove columns not present
+        for (const existingColumn of existingColumns) {
+          const matchingDataColumn = columns.find(
+            (column) => column.name === existingColumn.name
           );
-        });
-      });
-    });
-  }, [editor, element]);
+          if (!matchingDataColumn) {
+            const columnPath = findNodePath(editor, existingColumn);
+            if (columnPath) {
+              deleteText(editor, { at: columnPath });
+            }
+          }
+        }
 
-  const onRemoveColumn = useCallback(
-    (columnHeaderId: string) => {
-      withPath(editor, element, (path) => {
-        const headerRowPath = [...path, 1];
-
-        const columns = Array.from(Node.children(editor, headerRowPath));
-        const columnIndex = columns.findIndex(
-          ([column]) => (column as unknown as Element).id === columnHeaderId
-        );
-
-        if (columnIndex >= 0) {
-          withoutNormalizing(editor, () => {
-            const children = Array.from(Node.children(editor, path));
-            children.forEach(([, childPath], childIndex) => {
-              if (childIndex === 0) {
-                // caption
-                return;
-              }
-              const cellToDeletePath = [...childPath, columnIndex];
-              deleteText(editor, {
-                at: cellToDeletePath,
-              });
-            });
-          });
+        // add missing columns
+        let nextColumnIndex = existingColumns.length;
+        for (const column of columns) {
+          if (needsTextRemoval) {
+            needsTextRemoval = false;
+            deleteText(editor, { at: [...headerRowPath, 0] });
+          }
+          const matchingExistingColumn = existingColumns.find(
+            (existingColumn) => column.name === existingColumn.name
+          );
+          if (!matchingExistingColumn) {
+            const headerPath = [...headerRowPath, nextColumnIndex];
+            const newNode: PowerTableHeader = {
+              id: nanoid(),
+              type: ELEMENT_POWER_TH,
+              cellType: column.type,
+              name: column.name,
+              children: [{ text: '' }],
+            };
+            insertNodes(editor, [newNode], { at: headerPath });
+            nextColumnIndex += 1;
+          }
         }
       });
     },
-    [editor, element]
+    [editor, element.children]
   );
 
   const onMoveColumn = useCallback(
-    (fromIndex: number, toIndex: number) => {
-      withPath(editor, element, (path) => {
-        withoutNormalizing(editor, () => {
-          let childIndex = -1;
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
-          for (const _row of Node.children(editor, path)) {
-            childIndex += 1;
-            if (childIndex < 1) {
-              // skip caption element
-              continue;
-            }
-            const sourcePath = [...path, childIndex, fromIndex];
-            const targetPath = [...path, childIndex, toIndex];
-            if (hasNode(editor, sourcePath) && hasNode(editor, targetPath)) {
-              moveNodes(editor, { at: sourcePath, to: targetPath });
-            }
-          }
-        });
-      });
+    (_fromColumnIndex: number, _toColumnIndex: number) => {
+      throw new Error('Not implemented!');
     },
-    [editor, element]
+    []
   );
 
   return {
     onDelete,
-    onAddColumn,
-    onRemoveColumn,
+    onVariableNameChange,
+    setDataColumns,
     onMoveColumn,
   };
 };

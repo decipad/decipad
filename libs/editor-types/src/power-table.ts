@@ -1,3 +1,4 @@
+import type { SerializedType } from '@decipad/language';
 import { EmptyText } from '.';
 import {
   ELEMENT_POWER_TABLE,
@@ -6,14 +7,15 @@ import {
 } from './element-kinds';
 import type { BaseElement } from '.';
 import { TableCaptionElement } from './table';
-import { TableCellType } from './tables-legacy';
 
 export interface PowerTableHeaderRowElement extends BaseElement {
   type: typeof ELEMENT_POWER_TR;
+  children: Array<PowerTableHeader>;
 }
 export interface PowerTableHeader extends BaseElement {
   type: typeof ELEMENT_POWER_TH;
-  cellType: TableCellType;
+  cellType: SerializedType;
+  name: string;
   children: [EmptyText];
 }
 

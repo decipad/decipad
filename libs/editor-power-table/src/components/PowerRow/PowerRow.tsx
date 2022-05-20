@@ -18,8 +18,8 @@ export const PowerRow: FC<PowerRowProps> = ({ row }: PowerRowProps) => (
         />
       </atoms.PowerTableHeader>
     </molecules.PowerTableRow>
-    {row.rest.map((r) => (
-      <PowerRow row={r}></PowerRow>
+    {row.rest.map((r, index) => (
+      <PowerRow key={index} row={r}></PowerRow>
     ))}
   </>
 );
