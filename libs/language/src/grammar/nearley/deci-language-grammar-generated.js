@@ -253,10 +253,13 @@ const implicitMultHandler = (d, _l, reject) => {
     {
       type: 'function-call',
       args: [
-        {
-          type: 'funcref',
-          args: ['*'],
-        },
+        addArrayLoc(
+          {
+            type: 'funcref',
+            args: ['implicit*'],
+          },
+          d
+        ),
         addArrayLoc(
           {
             type: 'argument-list',

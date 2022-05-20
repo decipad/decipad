@@ -130,7 +130,7 @@ runTests({
         args: [
           {
             type: 'funcref',
-            args: ['*'],
+            args: ['implicit*'],
           },
           {
             type: 'argument-list',
