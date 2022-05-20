@@ -3,17 +3,15 @@ import { organisms } from '@decipad/ui';
 import {
   PlateComponent,
   ELEMENT_VARIABLE_DEF,
-  ELEMENT_CODE_LINE,
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
+  useTEditorState,
+  VariableDefinitionElement,
   VariableSliderElement,
 } from '@decipad/editor-types';
-import { ReactEditor } from 'slate-react';
-import { PlateEditor, serializeHtml, useEditorState } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
-import { Node, Transforms } from 'slate';
+import { findNodePath, PlateEditor, serializeHtml } from '@udecode/plate';
 import {
-  findPath,
   insertNodeIntoColumns,
   safeDelete,
   useElementMutatorCallback,
@@ -21,7 +19,6 @@ import {
 import { DraggableBlock } from '@decipad/editor-components';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { getValueAsTextFromElement } from '../utils/getValueAsTextFromElement';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -33,32 +30,11 @@ export const VariableDef: PlateComponent = ({
     throw new Error(`VariableDef is meant to render variable def elements`);
   }
 
-  const editor = useEditorState();
+  const editor = useTEditorState();
   const readOnly = useIsEditorReadOnly();
-  const onConvert = useCallback(() => {
-    const path = findPath(editor as ReactEditor, element);
-    if (path) {
-      Transforms.delete(editor, { at: path });
-      const varName = Node.string(element.children[0]);
-      const expression = getValueAsTextFromElement(element);
-      Transforms.insertNodes(
-        editor,
-        {
-          id: element.id,
-          type: ELEMENT_CODE_LINE,
-          children: [
-            {
-              text: `${varName} = ${expression}`,
-            },
-          ],
-        } as Node,
-        { at: path }
-      );
-    }
-  }, [editor, element]);
 
   const onDelete = useCallback(() => {
-    const path = findPath(editor as ReactEditor, element);
+    const path = findNodePath(editor, element);
     if (path) {
       setDeleted(true);
       safeDelete(editor, path);
@@ -72,7 +48,7 @@ export const VariableDef: PlateComponent = ({
   }, [editor, element]);
 
   const onAdd = useCallback(() => {
-    const at = findPath(editor as ReactEditor, element);
+    const at = findNodePath(editor, element);
     if (at) {
       insertNodeIntoColumns(
         editor,
@@ -89,7 +65,7 @@ export const VariableDef: PlateComponent = ({
               children: [{ text: '' }],
             },
           ],
-        },
+        } as VariableDefinitionElement,
         at
       );
     }
@@ -127,7 +103,6 @@ export const VariableDef: PlateComponent = ({
       >
         <organisms.VariableEditor
           variant={element.variant}
-          onConvert={onConvert}
           onDelete={onDelete}
           onCopy={onCopy}
           onAdd={onAdd}

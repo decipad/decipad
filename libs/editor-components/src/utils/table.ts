@@ -1,16 +1,18 @@
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
+  ELEMENT_TABLE_VARIABLE_NAME,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
+  MyEditor,
   TableElement,
 } from '@decipad/editor-types';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
-import { TEditor } from '@udecode/plate';
+import { insertNodes } from '@udecode/plate';
 import { clone } from 'lodash';
 import { nanoid } from 'nanoid';
-import { Path, Transforms } from 'slate';
+import { Path } from 'slate';
 import { GetAvailableIdentifier } from './slashCommands';
 
 const initialTableElement = {
@@ -18,7 +20,12 @@ const initialTableElement = {
   children: [
     {
       type: ELEMENT_TABLE_CAPTION,
-      children: [{ text: '' }],
+      children: [
+        {
+          type: ELEMENT_TABLE_VARIABLE_NAME,
+          children: [{ text: '' }],
+        },
+      ],
     },
     {
       type: ELEMENT_TR,
@@ -68,17 +75,20 @@ const initialTableElement = {
       ],
     },
   ],
-} as const;
+} as unknown as TableElement;
 
 export const insertTableBelow = (
-  editor: TEditor,
+  editor: MyEditor,
   path: Path,
   getAvailableIdentifier: GetAvailableIdentifier
 ): void => {
-  const table = clone(initialTableElement) as unknown as TableElement;
-  table.children[0].children[0].text = getAvailableIdentifier('Table', 1);
+  const table = clone(initialTableElement);
+  table.children[0].children[0].children[0].text = getAvailableIdentifier(
+    'Table',
+    1
+  );
   table.id = nanoid();
-  Transforms.insertNodes(editor, table, {
+  insertNodes(editor, table, {
     at: requirePathBelowBlock(editor, path),
   });
 };

@@ -1,14 +1,12 @@
 name: Run E2E Tests
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches:
-      - main
+  pull_request_review:
+    types: [submitted]
 
 jobs:
   build:
+    if: github.event.review.state == 'approved'
     runs-on: ubuntu-latest
 
     strategy:
@@ -35,6 +33,8 @@ jobs:
           aws-region: eu-west-2
 
       - name: Run end-to-end tests
+        env:
+          APPLITOOLS_API_KEY: '${{ secrets.APPLITOOLS_API_KEY }}'
         run: ./scripts/e2e.sh || ./scripts/e2e.sh || ./scripts/e2e.sh
 
   notify:
