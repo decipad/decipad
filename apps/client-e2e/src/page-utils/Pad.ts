@@ -1,7 +1,6 @@
 import { Pad, User, WorkspaceRecord } from '@decipad/backendtypes';
+import { MyValue } from '@decipad/editor-types';
 import { pads } from '@decipad/services';
-import tables from '@decipad/tables';
-import { nanoid } from 'nanoid';
 import retry from 'p-retry';
 import { timeout, withNewUser } from '../utils';
 import { navigateToPlayground } from './Playground';
@@ -106,22 +105,18 @@ export async function navigateToNotebookWithClassicUrl(
   );
 }
 
-export async function createPadFromUpdates(
-  updates: string[],
-  user: User,
-  workspace: WorkspaceRecord
-): Promise<Pad> {
-  const newPad = await pads.create(workspace.id, { name: 'test pad' }, user);
-  const data = await tables();
-  await Promise.all(
-    updates.map((update) =>
-      data.docsyncupdates.put({
-        id: `/pads/${newPad.id}`,
-        seq: `${Date.now()}:${nanoid()}`,
-        data: update,
-      })
-    )
-  );
-
-  return newPad;
+export function createNotebook({
+  doc,
+  user,
+  workspace,
+}: {
+  doc: MyValue;
+  user: User;
+  workspace: WorkspaceRecord;
+}): Promise<Pad> {
+  return pads.importDoc({
+    workspaceId: workspace.id,
+    source: doc,
+    user,
+  });
 }

@@ -1,13 +1,13 @@
 import { Pad, User, WorkspaceRecord } from '@decipad/backendtypes';
 import {
-  createPadFromUpdates,
+  createNotebook,
   getPadName,
   navigateToNotebook,
   navigateToNotebookWithClassicUrl,
   setUp,
   waitForEditorToLoad,
 } from './page-utils/Pad';
-import docUpdateData from './__fixtures__/001-notebook-encoded-update.json';
+import notebookSource from './__fixtures__/001-notebook';
 
 describe('load notebook', () => {
   let user: User;
@@ -23,7 +23,11 @@ describe('load notebook', () => {
   });
 
   beforeAll(async () => {
-    notebook = await createPadFromUpdates([docUpdateData], user, workspace);
+    notebook = await createNotebook({
+      doc: notebookSource.children,
+      user,
+      workspace,
+    });
   });
 
   it('navigates to notebook and loads it', async () => {
@@ -31,9 +35,7 @@ describe('load notebook', () => {
     // some time for the notebook to render
     await page.waitForTimeout(1000);
     await waitForEditorToLoad();
-    expect(await getPadName()).toBe(
-      'Negotiating your VC first priced round as a founder'
-    );
+    expect(await getPadName()).toBe('Everything, everywhere, all at once');
 
     expect(
       await page.$(
@@ -49,9 +51,7 @@ describe('load notebook', () => {
     // some time for the notebook to render
     await page.waitForTimeout(1000);
     await waitForEditorToLoad();
-    expect(await getPadName()).toBe(
-      'Negotiating your VC first priced round as a founder'
-    );
+    expect(await getPadName()).toBe('Everything, everywhere, all at once');
     expect(new URL(page.url()).searchParams.get('searchParam')).toEqual('foo');
   });
 });
