@@ -229,7 +229,7 @@ Formula MyFormula() cannot use MyFormula()
 You are trying to call a formula inside the definition for the formula.
 
 ```deci live
-MyFormula(Arg) => MyFormula(Arg) + 1
+MyFormula(Arg) = MyFormula(Arg) + 1
 MyFormula(0)
 ==> Formula MyFormula() cannot use MyFormula()
 ```
