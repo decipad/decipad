@@ -22,6 +22,7 @@ export const PowerTableColumnHeaderRow = ({
   return (
     <tr
       {...attributes}
+      contentEditable={false}
       css={[
         css({
           backgroundColor:

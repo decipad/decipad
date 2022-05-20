@@ -61,7 +61,7 @@ export const PowerTable: FC<PowerTableProps> = ({
             selectedVariableName={variableName}
             onChangeVariableName={onChangeVariableName}
           />
-          <div css={tableStyles}>
+          <div contentEditable={false} css={tableStyles}>
             <Table>
               <thead>{thead}</thead>
               <tbody>{data}</tbody>

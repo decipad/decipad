@@ -2,6 +2,7 @@ import {
   ELEMENT_POWER_TABLE,
   ELEMENT_POWER_TR,
   ELEMENT_TABLE_CAPTION,
+  ELEMENT_TABLE_VARIABLE_NAME,
   PowerTableElement,
 } from '@decipad/editor-types';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
@@ -15,7 +16,12 @@ const initialPowerTableElement = {
   children: [
     {
       type: ELEMENT_TABLE_CAPTION,
-      children: [{ text: '' }],
+      children: [
+        {
+          type: ELEMENT_TABLE_VARIABLE_NAME,
+          children: [{ text: '' }],
+        },
+      ],
     },
     {
       type: ELEMENT_POWER_TR,

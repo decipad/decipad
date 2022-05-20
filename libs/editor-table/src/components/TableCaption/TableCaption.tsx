@@ -12,6 +12,7 @@ export const TableCaption: PlateComponent = ({
   return (
     <div {...attributes}>
       <molecules.EditableTableCaption
+        formulaEditor={false}
         empty={getNodeString(element.children[0]).length === 0}
       >
         {children}

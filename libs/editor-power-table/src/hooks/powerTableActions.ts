@@ -10,6 +10,7 @@ import { useCallback } from 'react';
 import {
   deleteText,
   findNodePath,
+  getNode,
   insertNodes,
   isText,
   withoutNormalizing,
@@ -55,9 +56,16 @@ export const usePowerTableActions = (
       const existingColumns: PowerTableHeader[] = headerRow.children.filter(
         (node) => !isText(node)
       );
-      let needsTextRemoval = isText(headerRow.children[0]);
-
       console.log({ columns });
+
+      const maybeRemoveFirstText = () => {
+        const firstHeaderRowPath = [...headerRowPath, 0];
+        const firstHeaderRowChild = getNode(editor, firstHeaderRowPath);
+        if (firstHeaderRowChild && isText(firstHeaderRowChild)) {
+          deleteText(editor, { at: firstHeaderRowPath });
+        }
+        console.log({ editorChildren1: editor.children });
+      };
 
       withoutNormalizing(editor, () => {
         // remove columns not present
@@ -76,13 +84,8 @@ export const usePowerTableActions = (
         // add missing columns
         let nextColumnIndex = existingColumns.length;
         for (const column of columns) {
-          if (needsTextRemoval) {
-            needsTextRemoval = false;
-            const removeAt = [...headerRowPath, 0];
-            console.log({ removeAt });
-            deleteText(editor, { at: removeAt });
-          }
-          console.log({ editorChildren1: editor.children });
+          maybeRemoveFirstText();
+
           const matchingExistingColumn = existingColumns.find(
             (existingColumn) => column.name === existingColumn.name
           );
