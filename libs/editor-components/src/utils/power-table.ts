@@ -39,7 +39,7 @@ export const insertPowerTableBelow = (
   const table = clone(initialPowerTableElement) as unknown as PowerTableElement;
   table.id = nanoid();
   table.children[0].children[0].children[0].text = getAvailableIdentifier(
-    'PowerTable',
+    'Power Table ',
     1
   );
   insertNodes(editor, table, {
