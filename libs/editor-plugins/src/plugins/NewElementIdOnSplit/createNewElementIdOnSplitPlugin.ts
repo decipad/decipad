@@ -35,6 +35,7 @@ export const createNewElementIdOnSplitPlugin = createOverrideApplyPluginFactory(
           },
         });
       }
+      return apply(op);
     },
   }
 );
