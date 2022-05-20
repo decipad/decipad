@@ -9,14 +9,8 @@ export const createNewElementIdOnSplitPlugin = createOverrideApplyPluginFactory(
       if (op.type === 'split_node') {
         const node = op.properties as TNode;
 
-        // only for elements (node with a type) or all nodes if `filterText=false`
         let { id } = node;
 
-        /**
-         * Create a new id if:
-         * - the id in the new node is already being used in the editor or,
-         * - the node has no id
-         */
         if (
           id == null ||
           someNode(editor, {
