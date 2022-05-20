@@ -44,6 +44,9 @@ const wrap =
     return linkToAST(ctx, thing, type);
   };
 
+/** set while calling a function to avoid infinite recursion */
+let isCurrentlyCallingFunction: string | null;
+
 /*
  Walk depth-first into an expanded AST.Expression, collecting the type of things beneath and checking it against the current iteration's constraints.
 
@@ -205,7 +208,15 @@ export const inferExpression = wrap(
         const functionDefinition = ctx.functionDefinitions.get(fName);
 
         if (functionDefinition != null) {
-          return inferFunction(ctx, functionDefinition, givenArguments);
+          if (isCurrentlyCallingFunction === fName) {
+            return t.impossible(InferError.formulaCannotCallItself(fName));
+          }
+          try {
+            isCurrentlyCallingFunction = fName;
+            return await inferFunction(ctx, functionDefinition, givenArguments);
+          } finally {
+            isCurrentlyCallingFunction = null;
+          }
         } else {
           return callBuiltinFunctor(ctx, fName, givenArguments, fArgs);
         }

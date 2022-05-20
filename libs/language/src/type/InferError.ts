@@ -52,6 +52,10 @@ export type ErrSpec =
       toUnit: Units;
     }
   | {
+      errType: 'formula-cannot-call-itself';
+      fname: string;
+    }
+  | {
       errType: 'cannot-convert-to-unit';
       toUnit: Units;
     }
@@ -153,6 +157,9 @@ function specToString(spec: ErrSpec): string {
       return `Don't know how to convert between units ${stringifyUnits(
         spec.fromUnit
       )} and ${stringifyUnits(spec.toUnit)}`;
+    }
+    case 'formula-cannot-call-itself': {
+      return `Formula ${spec.fname}() cannot use ${spec.fname}()`;
     }
     case 'cannot-convert-to-unit': {
       return `Cannot convert to unit ${stringifyUnits(spec.toUnit)}`;
@@ -296,6 +303,10 @@ export class InferError {
       fromUnit,
       toUnit,
     });
+  }
+
+  static formulaCannotCallItself(fname: string): string | InferError {
+    return new InferError({ errType: 'formula-cannot-call-itself', fname });
   }
 
   static cannotConvertToUnit(toUnit: Units) {

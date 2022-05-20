@@ -220,6 +220,22 @@ Date + 1 year
 ==> year 2026
 ```
 
+## Formula Cannot Call Itself
+
+:::caution `formula-cannot-call-itself`
+Formula MyFormula() cannot use MyFormula()
+:::
+
+You are trying to call a formula inside the definition for the formula.
+
+```deci live
+MyFormula(Arg) => MyFormula(Arg) + 1
+MyFormula(0)
+==> Formula MyFormula() cannot use MyFormula()
+```
+
+This is not supported.
+
 ## Expected table and associated column
 
 :::caution `expected-table-and-associated-column`
