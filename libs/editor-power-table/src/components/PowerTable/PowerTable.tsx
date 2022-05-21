@@ -18,18 +18,18 @@ import {
   AST,
   AutocompleteName,
   Interpreter,
-  Result,
   SerializedType,
 } from '@decipad/computer';
 import { findNode, findNodePath } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
 import { dequal } from 'dequal';
-import { usePowerTableActions } from '../../hooks';
+import {
+  usePowerTableActions,
+  useSortColumns,
+  noSortChange,
+} from '../../hooks';
 import { PowerTableData } from '../PowerTableData';
-
-type ColumnNames = string[];
-type ColumnTypes = SerializedType[];
-type Columns = [ColumnNames, ColumnTypes, Interpreter.ResultTable];
+import { Columns } from '../../types';
 
 const isTable = (name: AutocompleteName): boolean => name.type.kind === 'table';
 const varName = (name: AutocompleteName): string => name.name;
@@ -96,39 +96,27 @@ export const PowerTable: PlateComponent = ({
 
   const [sortedColumns, setSortedColumns] = useState<Columns | undefined>();
 
+  const sortColumns = useSortColumns(
+    columnNames,
+    columnTypes,
+    data,
+    sortedColumns
+  );
+
   useEditorChange(
-    useCallback(
-      (columnMap: number[] | undefined) => {
-        if (!columnMap || !columnNames || !columnTypes || !data) {
-          setSortedColumns(undefined);
-          return;
-        }
-        const sortedColumnNames = Result.ResultTransforms.applyMap(
-          Result.Column.fromValues(columnNames),
-          columnMap
-        ).getData() as ColumnNames;
-
-        const sortedColumnTypes = Result.ResultTransforms.applyMap(
-          Result.Column.fromValues(
-            columnTypes as unknown as Result.Comparable[]
-          ),
-          columnMap
-        ).getData() as unknown as ColumnTypes;
-
-        if (sortedColumns && dequal(sortedColumns[0], sortedColumnNames)) {
-          return;
-        }
-
-        const sortedData = Result.ResultTransforms.applyMap(
-          Result.Column.fromValues(data as Result.Comparable[]),
-          columnMap
-        ).getData() as Interpreter.ResultTable;
-
-        setSortedColumns([sortedColumnNames, sortedColumnTypes, sortedData]);
-      },
-      [columnNames, columnTypes, data, sortedColumns]
-    ),
-
+    (columnMap: number[] | undefined) => {
+      const newSortedColumns = sortColumns(columnMap);
+      if (newSortedColumns === noSortChange) {
+        return;
+      }
+      if (
+        !newSortedColumns ||
+        !sortedColumns ||
+        !dequal(newSortedColumns[0], sortedColumns[0])
+      ) {
+        setSortedColumns(newSortedColumns);
+      }
+    },
     useCallback((): number[] | undefined => {
       if (!columnTypes || !columnNames) {
         return;

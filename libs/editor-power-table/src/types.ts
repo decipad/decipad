@@ -1,4 +1,4 @@
-import { Result, SerializedType } from '@decipad/computer';
+import { Result, SerializedType, Interpreter } from '@decipad/computer';
 
 export type ValueCell = Result.Comparable;
 
@@ -10,3 +10,7 @@ export interface RowLayout {
 }
 
 export type PowerTableDataLayout = RowLayout[];
+
+export type ColumnNames = string[];
+export type ColumnTypes = SerializedType[];
+export type Columns = [ColumnNames, ColumnTypes, Interpreter.ResultTable];
