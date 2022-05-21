@@ -363,3 +363,24 @@ Coffee = 5 $
 LeftoverCashAfterCoffee = PocketCash - Coffee
 ==> 95 $
 ```
+
+## Missing formula
+
+:::caution `missing-formula`
+The formula MyFormula() does not exist
+:::
+
+You attempted to call a formula that isn't available. It might be just a typo, or you forgot to add a custom formula of your own.
+
+```deci live
+MyFormula(1)
+==> The formula MyFormula() does not exist
+```
+
+You can fix it by creating the formula:
+
+```deci live
+MyFormula(X) = X + 1
+MyFormula(1)
+==> 2
+```

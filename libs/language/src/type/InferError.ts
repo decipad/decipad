@@ -11,6 +11,10 @@ export type ErrSpec =
       missingVariable: [name: string];
     }
   | {
+      errType: 'missing-formula';
+      formulaName: string;
+    }
+  | {
       errType: 'expected-but-got';
       expectedButGot: [Type | string, Type | string];
     }
@@ -109,6 +113,9 @@ function specToString(spec: ErrSpec): string {
     case 'missing-variable': {
       const [name] = spec.missingVariable;
       return `The variable ${name} is missing`;
+    }
+    case 'missing-formula': {
+      return `The formula ${spec.formulaName}() does not exist`;
     }
     case 'expected-but-got': {
       const [expected, got] = spec.expectedButGot.map((t) =>
@@ -217,6 +224,13 @@ export class InferError {
     return new InferError({
       errType: 'missing-variable',
       missingVariable: [varName],
+    });
+  }
+
+  static missingFormula(formulaName: string) {
+    return new InferError({
+      errType: 'missing-formula',
+      formulaName,
     });
   }
 
