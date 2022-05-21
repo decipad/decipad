@@ -22,7 +22,6 @@ import {
 } from '@decipad/computer';
 import { findNode, findNodePath } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
-import { dequal } from 'dequal';
 import {
   usePowerTableActions,
   useSortColumns,
@@ -109,13 +108,7 @@ export const PowerTable: PlateComponent = ({
       if (newSortedColumns === NO_SORT_CHANGE) {
         return;
       }
-      if (
-        !newSortedColumns ||
-        !sortedColumns ||
-        !dequal(newSortedColumns[0], sortedColumns[0])
-      ) {
-        setSortedColumns(newSortedColumns);
-      }
+      setSortedColumns(newSortedColumns);
     },
     useCallback((): number[] | undefined => {
       if (!columnTypes || !columnNames) {

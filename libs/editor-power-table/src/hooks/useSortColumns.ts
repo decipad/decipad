@@ -30,14 +30,19 @@ export const useSortColumns = (
         columnMap
       ).getData() as unknown as ColumnTypes;
 
-      if (sortedColumns && dequal(sortedColumns[0], sortedColumnNames)) {
-        return NO_SORT_CHANGE;
-      }
-
       const sortedData = Result.ResultTransforms.applyMap(
         Result.Column.fromValues(data as Result.Comparable[]),
         columnMap
       ).getData() as Interpreter.ResultTable;
+
+      if (
+        sortedColumns &&
+        dequal(sortedColumns[0], sortedColumnNames) &&
+        dequal(sortedColumns[1], sortedColumnTypes) &&
+        dequal(sortedColumns[2], sortedData)
+      ) {
+        return NO_SORT_CHANGE;
+      }
 
       return [sortedColumnNames, sortedColumnTypes, sortedData];
     },
