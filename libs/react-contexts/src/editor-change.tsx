@@ -1,5 +1,5 @@
 import { createContext, FC, ReactNode, useContext, useEffect } from 'react';
-import { distinctUntilChanged, map, Observable } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, Observable } from 'rxjs';
 import { dequal } from 'dequal';
 import { PlateEditor, usePlateEditorRef } from '@udecode/plate';
 import type { MyValue } from '@decipad/editor-types';
@@ -20,13 +20,15 @@ export const EditorChangeContextProvider: FC<{
 };
 export function useEditorChange<T>(
   callback: (val: T) => void,
-  selector: (editor: PlateEditor<MyValue>) => T
+  selector: (editor: PlateEditor<MyValue>) => T,
+  debounceTimeMs = 100
 ): void {
   const editor = getDefined(usePlateEditorRef<MyValue>());
   const observable = useContext(EditorChangeContext);
   useEffect(() => {
     const subscription = observable
       .pipe(
+        debounceTime(debounceTimeMs),
         map(() => selector(editor)),
         distinctUntilChanged(dequal)
       )
@@ -34,5 +36,5 @@ export function useEditorChange<T>(
     return () => {
       subscription.unsubscribe();
     };
-  }, [callback, selector, observable, editor]);
+  }, [callback, selector, observable, editor, debounceTimeMs]);
 }

@@ -1,12 +1,12 @@
 import { MyEditor, MyElement, PowerTableElement } from '@decipad/editor-types';
-import { useCallback, useEffect, useState } from 'react';
-import { DropTargetMonitor, useDrop } from 'react-dnd';
+import { useEffect, useState } from 'react';
+import { useDrop } from 'react-dnd';
 import {
   getHoverDirection,
   ColumnDndDirection,
   DragColumnItem,
+  useFindSwappableColumns,
 } from '@decipad/editor-table';
-import { findNodePath, getChildren } from '@udecode/plate';
 import { usePowerTableActions } from './powerTableActions';
 
 interface CollectedProps {
@@ -32,39 +32,7 @@ export const useDropColumn = (
     };
   }, [timer]);
 
-  const findSwappableColumns = useCallback(
-    (
-      columnItem: DragColumnItem,
-      monitor: DropTargetMonitor
-    ): [number, number] | null => {
-      const path = findNodePath(editor, table);
-      if (path) {
-        const children = getChildren([table, path]);
-        const firstRow = children[1];
-        if (firstRow) {
-          const columns = getChildren(firstRow);
-          const sourceColumnIndex = columns.findIndex(
-            (col) => columnItem.id === col[0].id
-          );
-          const targetColumnIndex = columns.findIndex(
-            (col) => column.id === col[0].id
-          );
-          if (sourceColumnIndex >= 0 && targetColumnIndex >= 0) {
-            const direction = getHoverDirection(editor, monitor, column);
-            const swappableColumns: [number, number] = [
-              sourceColumnIndex,
-              direction === 'right'
-                ? Math.min(targetColumnIndex, columns.length - 1)
-                : Math.max(targetColumnIndex - 1, 0),
-            ];
-            return swappableColumns;
-          }
-        }
-      }
-      return null;
-    },
-    [column, editor, table]
-  );
+  const findSwappableColumns = useFindSwappableColumns(editor, table, column);
 
   return useDrop<DragColumnItem, void, CollectedProps>(
     {

@@ -18,28 +18,28 @@ export const PowerTableColumnHeader: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_POWER_TH);
   const editor = useTEditorRef();
-  const [{ isDragging }, connectDragSource, connectDragPreview] = useDragColumn(
+  const [, connectDragSource, connectDragPreview] = useDragColumn(
     editor,
     element.id
   );
   const path = getDefined(findNodePath(editor, element));
   const tablePath = Path.parent(Path.parent(path));
   const [table] = getNodeEntry<PowerTableElement>(editor, tablePath);
-  const [{ isOver, overDirection }, connectDropTarget] = useDropColumn(
+  const [{ overDirection }, connectDropTarget] = useDropColumn(
     editor,
     table,
     element
   );
-  console.log({ isDragging, isOver, overDirection });
 
   return (
     <atoms.PowerTableColumnHeader
-      connectDragSource={connectDragSource}
-      connectDragPreview={connectDragPreview}
-      connectDropTarget={connectDropTarget}
       name={element.name}
       type={element.cellType}
       attributes={attributes}
+      connectDragSource={connectDragSource}
+      connectDragPreview={connectDragPreview}
+      connectDropTarget={connectDropTarget}
+      overDirection={overDirection}
     >
       {children}
     </atoms.PowerTableColumnHeader>

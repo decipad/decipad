@@ -18,6 +18,7 @@ export * from './hasTarget';
 export * from './serializeDocument';
 export * from './useNamesDefinedBefore';
 export * from './assertElementType';
+export * from './matchNodeType';
 
 export * from './useElementMutatorCallback';
 export * from './useSelection';
