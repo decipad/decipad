@@ -5,7 +5,6 @@ import { atoms } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useObservable } from 'rxjs-hooks';
-import { MathJax, MathJaxContext } from 'better-react-mathjax';
 
 export const MagicNumber: PlateComponent = ({ attributes, text, children }) => {
   const computer = useComputer();

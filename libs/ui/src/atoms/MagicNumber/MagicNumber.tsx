@@ -1,10 +1,10 @@
 import { Result } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import { MathJax, MathJaxContext } from 'better-react-mathjax';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
-import { MathJax, MathJaxContext } from 'better-react-mathjax';
 
 type MagicNumberProps = {
   readonly result?: Result | null;
