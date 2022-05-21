@@ -108,6 +108,7 @@ export const PowerTable: FC<PowerTableProps> = ({
         <div css={wrapperStyles}>
           {caption}
           <VariableNameSelector
+            label="table"
             variableNames={availableVariableNames}
             selectedVariableName={variableName}
             onChangeVariableName={onChangeVariableName}

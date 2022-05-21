@@ -43,12 +43,14 @@ const SelectInput = ({
 };
 
 interface VariableNameProps {
+  label?: string;
   variableNames: string[];
   selectedVariableName?: string;
   onChangeVariableName: (varName: string) => void;
 }
 
 export const VariableNameSelector: FC<VariableNameProps> = ({
+  label = 'Variable name',
   variableNames,
   selectedVariableName,
   onChangeVariableName,
@@ -56,7 +58,7 @@ export const VariableNameSelector: FC<VariableNameProps> = ({
   return (
     <div contentEditable={false}>
       <SelectInput
-        labelText="Variable name"
+        labelText={label}
         value={selectedVariableName || ''}
         setValue={onChangeVariableName}
       >
