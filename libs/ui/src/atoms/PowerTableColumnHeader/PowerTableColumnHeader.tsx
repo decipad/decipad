@@ -10,6 +10,11 @@ import {
   getTypeIcon,
   TableStyleContext,
 } from '../../utils';
+import {
+  ConnectDragPreview,
+  ConnectDragSource,
+  ConnectDropTarget,
+} from 'react-dnd';
 
 const columnStyles = css(p13Medium, {
   alignItems: 'center',
@@ -46,6 +51,9 @@ export interface PowerTableColumnHeaderProps {
   type: SerializedType;
   attributes?: PlateComponentAttributes;
   children?: ReactNode;
+  connectDragSource?: ConnectDragSource;
+  connectDragPreview?: ConnectDragPreview;
+  connectDropTarget?: ConnectDropTarget;
 }
 
 export const PowerTableColumnHeader = ({
@@ -53,6 +61,9 @@ export const PowerTableColumnHeader = ({
   type,
   attributes,
   children,
+  connectDragSource,
+  connectDragPreview,
+  connectDropTarget,
 }: PowerTableColumnHeaderProps): ReturnType<FC> => {
   const { color } = useContext(TableStyleContext);
   const Icon = getTypeIcon(type);
@@ -83,12 +94,14 @@ export const PowerTableColumnHeader = ({
         }),
       ]}
     >
-      <div css={headerWrapperStyles}>
-        <span contentEditable={false} css={columnTypeStyles}>
-          <Icon />
-        </span>
-        {name}
-        <div css={childrenWrapperStyles}>{children}</div>
+      <div ref={connectDropTarget}>
+        <div css={headerWrapperStyles} ref={connectDragSource}>
+          <span contentEditable={false} css={columnTypeStyles}>
+            <Icon />
+          </span>
+          {name}
+          <div css={childrenWrapperStyles}>{children}</div>
+        </div>
       </div>
     </th>
   );

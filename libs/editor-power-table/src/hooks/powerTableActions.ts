@@ -15,6 +15,8 @@ import {
   isText,
   setNodes,
   withoutNormalizing,
+  moveChildren,
+  hasNode,
 } from '@udecode/plate';
 import { SerializedType } from '@decipad/computer';
 import { nanoid } from 'nanoid';
@@ -117,10 +119,20 @@ export const usePowerTableActions = (
   );
 
   const onMoveColumn = useCallback(
-    (_fromColumnIndex: number, _toColumnIndex: number) => {
-      throw new Error('Not implemented!');
+    (fromColIndex: number, toColIndex: number) => {
+      const headerRow = element.children[1];
+      const headerRowPath = findNodePath(editor, headerRow);
+      if (headerRowPath) {
+        const fromPath = [...headerRowPath, fromColIndex];
+        const toPath = [...headerRowPath, toColIndex];
+        if (hasNode(editor, fromPath) && hasNode(editor, toPath)) {
+          withoutNormalizing(editor, () => {
+            moveChildren(editor, { at: fromPath, to: toPath });
+          });
+        }
+      }
     },
-    []
+    [editor, element.children]
   );
 
   return {
