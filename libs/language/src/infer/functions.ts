@@ -2,46 +2,9 @@ import pSeries from 'p-series';
 import { inferExpression, inferStatement } from '.';
 import { AST } from '..';
 import { callBuiltinFunctor } from '../builtins';
-import { getOperatorByName } from '../builtins/operators';
 import { build as t, InferError, Type } from '../type';
-import {
-  getDefined,
-  getIdentifierString,
-  getOfType,
-  walkAst,
-  zip,
-} from '../utils';
+import { getDefined, getIdentifierString, getOfType, zip } from '../utils';
 import { Context } from './context';
-
-/** Check that the function doesn't call any non-existing function */
-function validateCallsInFuncDef(ctx: Context, funcDef: AST.FunctionDefinition) {
-  let foundError: Type | undefined;
-
-  const ownName = getIdentifierString(funcDef.args[0]);
-  const body = funcDef.args[2];
-
-  walkAst(body, (node) => {
-    if (foundError) return;
-
-    if (node.type === 'function-call') {
-      const fName = getIdentifierString(node.args[0]);
-
-      if (fName === ownName) {
-        // Unwanted recursion is handled during calls.
-        return;
-      }
-
-      const functionExists =
-        ctx.functionDefinitions.has(fName) || getOperatorByName(fName) != null;
-
-      if (!functionExists) {
-        foundError = t.impossible(InferError.missingFormula(fName));
-      }
-    }
-  });
-
-  return foundError ?? t.functionPlaceholder();
-}
 
 export function inferFunctionDefinition(
   ctx: Context,
@@ -49,13 +12,9 @@ export function inferFunctionDefinition(
 ): Type | PromiseLike<Type> {
   const fName = getIdentifierString(statement.args[0]);
 
-  const funcType = validateCallsInFuncDef(ctx, statement);
+  ctx.functionDefinitions.set(fName, statement);
 
-  if (!funcType.errorCause) {
-    ctx.functionDefinitions.set(fName, statement);
-  }
-
-  return funcType;
+  return t.functionPlaceholder();
 }
 
 export const inferFunction = async (
