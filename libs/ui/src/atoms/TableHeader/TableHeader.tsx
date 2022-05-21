@@ -202,7 +202,6 @@ export interface TableHeaderProps {
   dropTarget?: ConnectDropTarget;
   dropDirection?: 'left' | 'right';
   dragPreview?: ConnectDragPreview;
-  rowSpan?: number;
 }
 
 export const TableHeader = ({
@@ -219,7 +218,6 @@ export const TableHeader = ({
   dropTarget,
   dropDirection,
   dragPreview,
-  rowSpan = 1,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   const { color } = useContext(TableStyleContext);
@@ -250,7 +248,6 @@ export const TableHeader = ({
         }),
       ]}
       data-highlight={highlight}
-      rowSpan={rowSpan}
     >
       <div css={headerWrapperStyles} ref={dragPreview}>
         {isEditable && draggingOver && dropDirection === 'left' && (
