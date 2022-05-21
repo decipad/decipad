@@ -26,7 +26,7 @@ import { dequal } from 'dequal';
 import {
   usePowerTableActions,
   useSortColumns,
-  noSortChange,
+  NO_SORT_CHANGE,
 } from '../../hooks';
 import { PowerTableData } from '../PowerTableData';
 import { Columns } from '../../types';
@@ -106,7 +106,7 @@ export const PowerTable: PlateComponent = ({
   useEditorChange(
     (columnMap: number[] | undefined) => {
       const newSortedColumns = sortColumns(columnMap);
-      if (newSortedColumns === noSortChange) {
+      if (newSortedColumns === NO_SORT_CHANGE) {
         return;
       }
       if (
