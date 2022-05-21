@@ -1,18 +1,26 @@
-import { FC, useContext } from 'react';
+import { FC } from 'react';
 import { css } from '@emotion/react';
-import { p13Medium, strongOpacity, transparency } from '../../primitives';
+import { cssVar, p13Medium } from '../../primitives';
 import { table } from '../../styles';
-import {
-  AvailableSwatchColor,
-  baseSwatches,
-  TableStyleContext,
-} from '../../utils';
 
-const columnStyles = css(p13Medium, {
+const headerStyles = css(p13Medium, {
   alignItems: 'center',
   paddingLeft: table.cellSidePadding,
   paddingRight: '8px',
   verticalAlign: 'middle',
+  backgroundColor: cssVar('backgroundColor'),
+});
+
+const border = `1px solid ${cssVar('strongHighlightColor')}`;
+const borderRadius = '6px';
+
+const lastHeaderStyles = css({
+  borderRight: border,
+  borderBottom: border,
+});
+
+const bottomLeftHeaderStyles = css({
+  borderBottomLeftRadius: borderRadius,
 });
 
 const headerWrapperStyles = css({
@@ -33,37 +41,22 @@ const childrenWrapperStyles = css({
 export interface TableHeaderProps {
   children?: React.ReactNode;
   rowSpan?: number;
+  isLastHeader?: boolean;
+  isBottomLeftHeader?: boolean;
 }
 
 export const PowerTableHeader = ({
   children,
   rowSpan = 1,
+  isLastHeader = false,
+  isBottomLeftHeader = false,
 }: TableHeaderProps): ReturnType<FC> => {
-  const { color } = useContext(TableStyleContext);
-
   return (
     <th
       css={[
-        columnStyles,
-        css({
-          backgroundColor:
-            color &&
-            transparency(
-              baseSwatches[color as AvailableSwatchColor],
-              strongOpacity
-            ).rgba,
-          // Keep hover effect when hovered, focused or the dropdown menu is opened.
-          '&:hover, &:focus-within, &[data-highlight="true"]': {
-            backgroundColor:
-              color && baseSwatches[color as AvailableSwatchColor].rgb,
-          },
-
-          boxShadow:
-            color &&
-            `inset 0px -2px 0px ${
-              baseSwatches[color as AvailableSwatchColor].rgb
-            }`,
-        }),
+        headerStyles,
+        isLastHeader && lastHeaderStyles,
+        isBottomLeftHeader && bottomLeftHeaderStyles,
       ]}
       rowSpan={rowSpan}
     >

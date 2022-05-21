@@ -3,7 +3,7 @@ import { PlateComponentAttributes } from '@decipad/editor-types';
 
 interface TableRowProps {
   readonly attributes?: PlateComponentAttributes;
-  readonly children: ReactNode;
+  readonly children?: ReactNode;
 }
 
 export const PowerTableRow = ({

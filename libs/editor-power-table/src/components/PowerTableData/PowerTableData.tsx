@@ -17,7 +17,11 @@ export const PowerTableData: FC<PowerTableDataProps> = ({
   return (
     <>
       {layoutData.map((row, index) => (
-        <PowerRow key={index} row={row} />
+        <PowerRow
+          key={index}
+          row={row}
+          isLastRow={index === layoutData.length - 1}
+        />
       ))}
     </>
   );

@@ -2,7 +2,7 @@ import { FC, ReactNode, useContext } from 'react';
 import { css } from '@emotion/react';
 import type { SerializedType } from '@decipad/computer';
 import { PlateComponentAttributes } from '@decipad/editor-types';
-import { p13Medium, strongOpacity, transparency } from '../../primitives';
+import { normalOpacity, p13Medium, transparency } from '../../primitives';
 import { table } from '../../styles';
 import {
   AvailableSwatchColor,
@@ -14,7 +14,6 @@ import {
 const columnStyles = css(p13Medium, {
   alignItems: 'center',
 
-  minHeight: table.thMinHeight,
   paddingLeft: table.cellSidePadding,
   paddingRight: '8px',
   verticalAlign: 'middle',
@@ -25,7 +24,7 @@ const headerWrapperStyles = css({
   alignItems: 'center',
   justifyContent: 'left',
   gap: '6px',
-  minHeight: '100%',
+  minHeight: table.thMinHeight,
   position: 'relative',
 });
 
@@ -68,7 +67,7 @@ export const PowerTableColumnHeader = ({
             color &&
             transparency(
               baseSwatches[color as AvailableSwatchColor],
-              strongOpacity
+              normalOpacity
             ).rgba,
           // Keep hover effect when hovered, focused or the dropdown menu is opened.
           '&:hover, &:focus-within, &[data-highlight="true"]': {

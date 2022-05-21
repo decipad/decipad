@@ -5,12 +5,20 @@ import { RowLayout } from '../../types';
 
 interface PowerRowProps {
   row: RowLayout;
+  isLastRow?: boolean;
 }
 
-export const PowerRow: FC<PowerRowProps> = ({ row }: PowerRowProps) => (
+export const PowerRow: FC<PowerRowProps> = ({
+  row,
+  isLastRow = false,
+}: PowerRowProps) => (
   <>
     <molecules.PowerTableRow>
-      <atoms.PowerTableHeader rowSpan={row.rowSpan}>
+      <atoms.PowerTableHeader
+        rowSpan={row.rowSpan}
+        isBottomLeftHeader={isLastRow}
+        isLastHeader={row.rest.length === 0}
+      >
         <organisms.CodeResult
           value={row.value as Result.Result['value']}
           variant="inline"
