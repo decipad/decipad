@@ -45,7 +45,7 @@ const wrap =
   };
 
 /** set while calling a function to avoid infinite recursion */
-let isCurrentlyCallingFunction: string | null;
+const isCurrentlyCallingFunctions = new Set<string>();
 
 /*
  Walk depth-first into an expanded AST.Expression, collecting the type of things beneath and checking it against the current iteration's constraints.
@@ -208,14 +208,14 @@ export const inferExpression = wrap(
         const functionDefinition = ctx.functionDefinitions.get(fName);
 
         if (functionDefinition != null) {
-          if (isCurrentlyCallingFunction === fName) {
+          if (isCurrentlyCallingFunctions.has(fName)) {
             return t.impossible(InferError.formulaCannotCallItself(fName));
           }
           try {
-            isCurrentlyCallingFunction = fName;
+            isCurrentlyCallingFunctions.add(fName);
             return await inferFunction(ctx, functionDefinition, givenArguments);
           } finally {
-            isCurrentlyCallingFunction = null;
+            isCurrentlyCallingFunctions.delete(fName);
           }
         } else {
           return callBuiltinFunctor(ctx, fName, givenArguments, fArgs);

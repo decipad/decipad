@@ -539,10 +539,12 @@ describe('inferFunction', () => {
   });
 
   it('cannot infinitely recurse', async () => {
-    const selfReferringFunc = funcDef('Fn', ['A'], c('Fn', l(true)));
-    const context = await inferProgram([
-      block(selfReferringFunc, assign('Error', c('Fn', l(true)))),
-    ]);
+    const selfReferringProgram = [
+      block(funcDef('Fn', ['A'], c('Fn2', l(true)))),
+      block(funcDef('Fn2', ['A'], c('Fn', l(true)))),
+      block(assign('Error', c('Fn', l(true)))),
+    ];
+    const context = await inferProgram(selfReferringProgram);
 
     expect(context.stack.get('Error')?.errorCause?.spec.errType).toEqual(
       'formula-cannot-call-itself'
