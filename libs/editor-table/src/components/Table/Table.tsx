@@ -10,11 +10,11 @@ import {
 } from '@decipad/editor-utils';
 import { organisms, AvailableSwatchColor, UserIconKey } from '@decipad/ui';
 import { useMemo, useState } from 'react';
-import { useTableActions } from '../../hooks';
 import {
   EditorTableContext,
   EditorTableContextValue,
 } from '../../contexts/EditorTableContext';
+import { useTableActions } from '../../hooks';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
@@ -44,7 +44,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   );
 
   return (
-    <div {...attributes} contentEditable={true}>
+    <div {...attributes} contentEditable={true} id={blockId}>
       {!deleted && (
         <DraggableBlock
           element={element}
