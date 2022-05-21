@@ -2,7 +2,6 @@ import { CompareValues } from '../interpreter';
 import { SlicesMap } from '../interpreter/Value';
 import { ColumnLike } from './Column';
 import { ColumnSlice } from './ColumnSlice';
-import { FilteredColumn } from './FilteredColumn';
 import { MappedColumn } from './MappedColumn';
 
 export function sortMap(col: ColumnLike): number[] {
@@ -37,10 +36,6 @@ export function slice(col: ColumnLike, begin: number, end: number): ColumnLike {
 
 export function applyMap(col: ColumnLike, map: number[]): ColumnLike {
   return MappedColumn.fromColumnAndMap(col, map);
-}
-
-export function applyFilterMap(col: ColumnLike, map: boolean[]): ColumnLike {
-  return FilteredColumn.fromColumnAndMap(col, map);
 }
 
 export function contiguousSlices(column: ColumnLike): SlicesMap {
