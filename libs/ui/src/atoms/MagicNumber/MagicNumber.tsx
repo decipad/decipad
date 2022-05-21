@@ -4,6 +4,7 @@ import { css } from '@emotion/react';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
+import { MathJax, MathJaxContext } from 'better-react-mathjax';
 
 type MagicNumberProps = {
   readonly result?: Result | null;
@@ -26,6 +27,9 @@ export const MagicNumber = ({
   readOnly = false,
   onClick = noop,
 }: MagicNumberProps): ReturnType<React.FC> => {
+  const config = {
+    loader: { load: ['input/asciimath'] },
+  };
   return (
     <span
       onClick={onClick}
@@ -36,7 +40,23 @@ export const MagicNumber = ({
         contentEditable={false}
       >
         {result && result.type?.kind !== 'type-error' ? (
-          <CodeResult variant="inline" {...result} />
+          <>
+            {result.value?.toString().includes('expression:') ? (
+              <MathJaxContext config={config}>
+                <MathJax>
+                  {'`'}
+                  {result.value
+                    ?.toString()
+                    .split('expression:')
+                    .pop()
+                    ?.toString()}{' '}
+                  {'`'}
+                </MathJax>
+              </MathJaxContext>
+            ) : (
+              <CodeResult variant="inline" {...result} />
+            )}
+          </>
         ) : (
           <span
             css={css({
