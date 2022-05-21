@@ -14,14 +14,16 @@ import {
 } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { deleteText, insertNodes, setNodes } from '@udecode/plate';
-import { assertElementType } from '@decipad/editor-utils';
+import { isElementOfType } from '@decipad/editor-utils';
 
 const allowableVariant = new Set(['expression', 'slider']);
 
 const normalize =
   (editor: MyEditor) =>
   ([node, path]: MyNodeEntry): boolean => {
-    assertElementType(node, ELEMENT_VARIABLE_DEF);
+    if (!isElementOfType(node, ELEMENT_VARIABLE_DEF)) {
+      return false;
+    }
     if (!('variant' in node) || !allowableVariant.has(node.variant)) {
       setNodes(editor, { variant: 'expression' } as Partial<MyNode>, {
         at: path,
