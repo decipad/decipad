@@ -6,7 +6,7 @@ import {
   PowerTableHeader,
 } from '@decipad/editor-types';
 import { useElementMutatorCallback, withPath } from '@decipad/editor-utils';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
   deleteText,
   findNodePath,
@@ -21,6 +21,7 @@ import {
 import { SerializedType } from '@decipad/computer';
 import { nanoid } from 'nanoid';
 import { dequal } from 'dequal';
+import { Observable, Subject } from 'rxjs';
 
 interface Column {
   name: string;
@@ -32,6 +33,7 @@ export interface TableActions {
   onVariableNameChange: (newName: string) => void;
   setDataColumns: (columns: Column[]) => void;
   onMoveColumn: (colIndex: number, newColIndex: number) => void;
+  columnChanges$: Observable<undefined>;
 }
 
 export const usePowerTableActions = (
@@ -43,6 +45,12 @@ export const usePowerTableActions = (
       deleteText(editor, { at: path });
     });
   }, [editor, element]);
+
+  const columnChanges$ = useMemo(
+    () => new Subject<undefined>(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [editor, element]
+  );
 
   const onVariableNameChange = useElementMutatorCallback(
     editor,
@@ -102,20 +110,26 @@ export const usePowerTableActions = (
             };
             insertNodes(editor, newHeader, { at: headerPath });
             nextColumnIndex += 1;
+            columnChanges$.next(undefined);
           } else if (!dequal(matchingExistingColumn.cellType, column.type)) {
             const headerPath = findNodePath(editor, matchingExistingColumn);
             if (headerPath) {
-              setNodes<PowerTableHeader>(
-                editor,
-                { cellType: column.type },
-                { at: headerPath }
-              );
+              try {
+                setNodes<PowerTableHeader>(
+                  editor,
+                  { cellType: column.type },
+                  { at: headerPath }
+                );
+              } catch (err) {
+                console.error('Error caught while switching columns:', err);
+              }
+              columnChanges$.next(undefined);
             }
           }
         }
       });
     },
-    [editor, element.children]
+    [columnChanges$, editor, element.children]
   );
 
   const onMoveColumn = useCallback(
@@ -132,10 +146,11 @@ export const usePowerTableActions = (
           withoutNormalizing(editor, () => {
             moveNodes(editor, { at: fromPath, to: toPath });
           });
+          columnChanges$.next(undefined);
         }
       }
     },
-    [editor, element.children]
+    [columnChanges$, editor, element.children]
   );
 
   return {
@@ -143,5 +158,6 @@ export const usePowerTableActions = (
     onVariableNameChange,
     setDataColumns,
     onMoveColumn,
+    columnChanges$: columnChanges$.asObservable(),
   };
 };

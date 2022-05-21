@@ -23,6 +23,7 @@ import {
 } from '@decipad/computer';
 import { findNode, findNodePath } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
+import { dequal } from 'dequal';
 import { usePowerTableActions } from '../../hooks';
 import { PowerTableData } from '../PowerTableData';
 
@@ -45,7 +46,7 @@ export const PowerTable: PlateComponent = ({
   const saveIcon = useElementMutatorCallback(editor, element, 'icon');
   const saveColor = useElementMutatorCallback(editor, element, 'color');
 
-  const { onDelete, onVariableNameChange, setDataColumns } =
+  const { onDelete, onVariableNameChange, setDataColumns, columnChanges$ } =
     usePowerTableActions(editor, element);
 
   const variableNames = useNamesDefinedBefore(element.id, false);
@@ -114,6 +115,10 @@ export const PowerTable: PlateComponent = ({
           columnMap
         ).getData() as unknown as ColumnTypes;
 
+        if (sortedColumns && dequal(sortedColumns[0], sortedColumnNames)) {
+          return;
+        }
+
         const sortedData = Result.ResultTransforms.applyMap(
           Result.Column.fromValues(data as Result.Comparable[]),
           columnMap
@@ -121,7 +126,7 @@ export const PowerTable: PlateComponent = ({
 
         setSortedColumns([sortedColumnNames, sortedColumnTypes, sortedData]);
       },
-      [columnNames, columnTypes, data]
+      [columnNames, columnTypes, data, sortedColumns]
     ),
 
     useCallback((): number[] | undefined => {
@@ -144,7 +149,10 @@ export const PowerTable: PlateComponent = ({
         }
       }
       return undefined;
-    }, [columnNames, columnTypes, editor, element])
+    }, [columnNames, columnTypes, editor, element]),
+    {
+      injectObservable: columnChanges$,
+    }
   );
 
   return (
