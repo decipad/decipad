@@ -22,11 +22,7 @@ import {
 } from '@decipad/computer';
 import { findNode, findNodePath } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
-import {
-  usePowerTableActions,
-  useSortColumns,
-  NO_SORT_CHANGE,
-} from '../../hooks';
+import { usePowerTableActions, useSortColumns } from '../../hooks';
 import { PowerTableData } from '../PowerTableData';
 import { Columns } from '../../types';
 
@@ -95,46 +91,39 @@ export const PowerTable: PlateComponent = ({
 
   const [sortedColumns, setSortedColumns] = useState<Columns | undefined>();
 
-  const sortColumns = useSortColumns(
+  const sortColumns = useSortColumns({
     columnNames,
     columnTypes,
     data,
-    sortedColumns
-  );
+    sortedColumns,
+    setSortedColumns,
+  });
 
-  useEditorChange(
-    (columnMap: number[] | undefined) => {
-      const newSortedColumns = sortColumns(columnMap);
-      if (newSortedColumns === NO_SORT_CHANGE) {
-        return;
-      }
-      setSortedColumns(newSortedColumns);
-    },
-    useCallback((): number[] | undefined => {
-      if (!columnTypes || !columnNames) {
-        return;
-      }
-      const tablePath = findNodePath(editor, element);
-      if (tablePath) {
-        const columnRowEntry = findNode(editor, {
-          at: tablePath,
-          match: matchNodeType(ELEMENT_POWER_TR),
-        });
-        if (columnRowEntry) {
-          const [columnRow] = columnRowEntry;
-          assertElementType(columnRow, ELEMENT_POWER_TR);
-          const columnHeaders = columnRow.children;
-          return columnHeaders.map((column) =>
-            getDefined(columnNames).indexOf(column.name)
-          );
-        }
-      }
-      return undefined;
-    }, [columnNames, columnTypes, editor, element]),
-    {
-      injectObservable: columnChanges$,
+  const editorSelector = useCallback((): number[] | undefined => {
+    if (!columnTypes || !columnNames) {
+      return;
     }
-  );
+    const tablePath = findNodePath(editor, element);
+    if (tablePath) {
+      const columnRowEntry = findNode(editor, {
+        at: tablePath,
+        match: matchNodeType(ELEMENT_POWER_TR),
+      });
+      if (columnRowEntry) {
+        const [columnRow] = columnRowEntry;
+        assertElementType(columnRow, ELEMENT_POWER_TR);
+        const columnHeaders = columnRow.children;
+        return columnHeaders.map((column) =>
+          getDefined(columnNames).indexOf(column.name)
+        );
+      }
+    }
+    return undefined;
+  }, [columnNames, columnTypes, editor, element]);
+
+  useEditorChange(sortColumns, editorSelector, {
+    injectObservable: columnChanges$,
+  });
 
   return (
     <div {...attributes}>

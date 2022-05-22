@@ -3,18 +3,23 @@ import { dequal } from 'dequal';
 import { useCallback } from 'react';
 import type { ColumnNames, Columns, ColumnTypes } from '../types';
 
-export const NO_SORT_CHANGE = Symbol('NO_CHANGE');
+interface UseSortColumnsProps {
+  columnNames: ColumnNames | undefined;
+  columnTypes: ColumnTypes | undefined;
+  data: Interpreter.ResultTable | undefined;
+  sortedColumns: Columns | undefined;
+  setSortedColumns: (columns: Columns | undefined) => void;
+}
 
-type UseSortColumnsResult = (
-  columnMap: number[] | undefined
-) => typeof NO_SORT_CHANGE | undefined | Columns;
+type UseSortColumnsReturn = (columnMap: number[] | undefined) => void;
 
-export const useSortColumns = (
-  columnNames: ColumnNames | undefined,
-  columnTypes: ColumnTypes | undefined,
-  data: Interpreter.ResultTable | undefined,
-  sortedColumns: Columns | undefined
-): UseSortColumnsResult => {
+export const useSortColumns = ({
+  columnNames,
+  columnTypes,
+  data,
+  sortedColumns,
+  setSortedColumns,
+}: UseSortColumnsProps): UseSortColumnsReturn => {
   return useCallback(
     (columnMap) => {
       if (!columnMap || !columnNames || !columnTypes || !data) {
@@ -41,11 +46,11 @@ export const useSortColumns = (
         dequal(sortedColumns[1], sortedColumnTypes) &&
         dequal(sortedColumns[2], sortedData)
       ) {
-        return NO_SORT_CHANGE;
+        return;
       }
 
-      return [sortedColumnNames, sortedColumnTypes, sortedData];
+      setSortedColumns([sortedColumnNames, sortedColumnTypes, sortedData]);
     },
-    [columnNames, columnTypes, data, sortedColumns]
+    [columnNames, columnTypes, data, setSortedColumns, sortedColumns]
   );
 };
