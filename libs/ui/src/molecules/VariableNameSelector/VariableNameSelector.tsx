@@ -59,10 +59,10 @@ export const VariableNameSelector: FC<VariableNameProps> = ({
     <div contentEditable={false}>
       <SelectInput
         labelText={label}
-        value={selectedVariableName || ''}
+        value={selectedVariableName}
         setValue={onChangeVariableName}
       >
-        <option key="empty" value="">
+        <option key="empty" value={undefined}>
           -
         </option>
         {variableNames.map((varName, index) => (
