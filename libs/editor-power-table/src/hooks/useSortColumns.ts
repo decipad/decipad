@@ -23,6 +23,9 @@ export const useSortColumns = ({
   return useCallback(
     (columnMap) => {
       if (!columnMap || !columnNames || !columnTypes || !data) {
+        if (sortedColumns?.[0]) {
+          setSortedColumns(undefined);
+        }
         return;
       }
       const sortedColumnNames = Result.ResultTransforms.applyMap(
