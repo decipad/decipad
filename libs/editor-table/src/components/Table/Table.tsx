@@ -11,13 +11,12 @@ import {
 import { organisms } from '@decipad/ui';
 import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
 import { useMemo, useState } from 'react';
+import { WIDE_MIN_COL_COUNT } from '../../constants';
 import {
   EditorTableContext,
   EditorTableContextValue,
 } from '../../contexts/EditorTableContext';
 import { useTableActions } from '../../hooks';
-
-const WIDE_MIN_COL_COUNT = 4;
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);

@@ -4,9 +4,17 @@ import { Children, FC, PropsWithChildren, useContext } from 'react';
 import * as icons from '../../icons';
 import { CodeBlock } from '../../organisms';
 import { cssVar, display, p16Bold, setCssVar } from '../../primitives';
-import { blockAlignment } from '../../styles';
+import { blockAlignment, editorLayout } from '../../styles';
 import { TableStyleContext } from '../../utils';
 import { IconPopover } from '../IconPopover/IconPopover';
+
+const tableCaptionWideStyles = css({
+  paddingLeft: `${Math.round(
+    (editorLayout.wideBlockWidth - editorLayout.slimBlockWidth) / 2
+  )}px`,
+});
+
+const tableCaptionSlimStyles = css({});
 
 const tableTitleWrapper = css({
   alignItems: 'center',
@@ -43,18 +51,20 @@ const placeholderStyles = css(p16Bold, {
 
 const editableTableCaptionStyles = css(p16Bold);
 type EditableTableCaptionProps = PropsWithChildren<{
+  isForWideTable?: boolean;
   empty?: boolean;
 }>;
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
+  isForWideTable = false,
   children,
 }) => {
   const { color, icon, setIcon, setColor } = useContext(TableStyleContext);
   const Icon = icons[icon];
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
   return (
-    <div>
+    <div css={isForWideTable ? tableCaptionWideStyles : tableCaptionSlimStyles}>
       <div css={tableTitleWrapper}>
         <div contentEditable={false} css={tableIconSizeStyles}>
           {useIsEditorReadOnly() ? (
