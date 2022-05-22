@@ -19,7 +19,6 @@ const wrapperStyles = css({
 
 const tableStyles = css({
   display: 'grid',
-  overflowX: 'auto',
 });
 
 interface Column {
