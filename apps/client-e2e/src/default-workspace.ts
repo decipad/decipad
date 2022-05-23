@@ -13,7 +13,6 @@ describe('Default workspace', () => {
   test('should display the initial notebooks', async () => {
     await waitForExpect(async () => {
       const pads = await (await getPadList()).sort(byName);
-      await percySnapshot(page, 'Dashboard: Initial Notebooks');
       expect(pads).toMatchObject(
         initialWorkspace.notebooks
           .map((notebook) => ({
@@ -22,5 +21,6 @@ describe('Default workspace', () => {
           .sort(byName)
       );
     });
+    await percySnapshot(page, 'Dashboard: Initial Notebooks');
   });
 });
