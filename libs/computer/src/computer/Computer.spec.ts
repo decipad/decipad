@@ -396,3 +396,39 @@ it('can get a expression from text in streaming mode', async () => {
 
   expect(firstTime?.value?.toString()).toBe('2');
 });
+
+it('can get a variable in streaming', async () => {
+  await computeOnTestComputer({
+    program: getUnparsed('Foo = 420'),
+  });
+
+  const fooStream = computer.getVariable$('Foo');
+
+  const firstFoo = await firstValueFrom(fooStream);
+
+  expect(firstFoo?.value?.toString()).toBe('420');
+});
+
+it('can get a variable block id in streaming', async () => {
+  await computeOnTestComputer({
+    program: getUnparsed('Foo = 420'),
+  });
+
+  const fooStream = computer.getBlockId$('Foo');
+
+  const firstFoo = await firstValueFrom(fooStream);
+
+  expect(firstFoo).toBe('block-0');
+});
+
+it('can get a variable block id from a table in streaming', async () => {
+  await computeOnTestComputer({
+    program: getUnparsed('C = 1', 'A = { B = 420 } '),
+  });
+
+  const fooStream = computer.getBlockId$('A.B');
+
+  const firstFoo = await firstValueFrom(fooStream);
+
+  expect(firstFoo).toBe('block-1');
+});

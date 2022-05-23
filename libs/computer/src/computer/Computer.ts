@@ -292,6 +292,25 @@ export class Computer {
       : null;
   }
 
+  getBlockId$(varName: string): Observable<string | undefined> {
+    const mainIdentifier = varName.includes('.') // table.name
+      ? varName.split('.')[0]
+      : varName;
+    return this.results.pipe(
+      map(() => {
+        return this.previouslyParsed.find((p) => {
+          if (p.type === 'identified-block' && p.block.args.length > 0) {
+            const symbol = getDefinedSymbol(p.block.args[0]);
+            return symbol === `var:${mainIdentifier}`;
+          } else {
+            return false;
+          }
+        })?.id;
+      }),
+      distinctUntilChanged()
+    );
+  }
+
   getVariable$(varName: string): Observable<Result | null> {
     return this.results.pipe(
       map(() => this.getVariable(varName)),
