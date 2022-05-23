@@ -8,19 +8,19 @@ const selectStyles = css({
   backgroundColor: cssVar('highlightColor'),
 });
 
-interface LabeledSelectProps {
+interface LabeledSelectProps<T extends string> {
   label: string;
-  options: string[];
-  value?: string;
-  onChange: (newSelected: string) => void;
+  options: T[];
+  value?: T;
+  onChange: (newSelected: T) => void;
 }
 
-export const LabeledSelect = ({
+export function LabeledSelect<T extends string>({
   label,
   options,
   value,
   onChange,
-}: LabeledSelectProps) => {
+}: LabeledSelectProps<T>) {
   return (
     <Label
       renderContent={(id) => (
@@ -28,7 +28,7 @@ export const LabeledSelect = ({
           css={[selectFontStyles, selectStyles]}
           id={id}
           onChange={(ev) => {
-            onChange(ev.target.value);
+            onChange(ev.target.value as T);
           }}
           value={value}
         >
@@ -41,4 +41,4 @@ export const LabeledSelect = ({
       <span css={selectFontStyles}>{label}:</span>
     </Label>
   );
-};
+}

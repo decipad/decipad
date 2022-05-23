@@ -29,3 +29,5 @@ export type AggregationKind =
   | 'sum'
   | 'span'
   | 'frequency';
+
+export type Aggregator = (input: Result.Result) => Result.Result;

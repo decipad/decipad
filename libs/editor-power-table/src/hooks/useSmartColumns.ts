@@ -40,7 +40,7 @@ const useSmartColumnAggregation = (
     selectedAggregationType:
       selectedAggregationType || defaultAggregationTypeForColumnOf(column.type),
     onChangeAggregationType: setSelectedAggregationType,
-    ...maybeAggregate(column),
+    ...maybeAggregate(column, selectedAggregationType),
   };
 };
 

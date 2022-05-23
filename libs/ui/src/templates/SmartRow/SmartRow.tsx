@@ -2,21 +2,21 @@ import { FC } from 'react';
 import type { Result } from '@decipad/computer';
 import { molecules, organisms } from '../..';
 
-export interface ColumnAggregation {
-  availableAggregationTypes: string[];
-  selectedAggregationType: string;
-  onChangeAggregationType: (aggregationType: string) => void;
+export interface ColumnAggregation<T extends string> {
+  availableAggregationTypes: T[];
+  selectedAggregationType?: T;
+  onChangeAggregationType: (aggregationType: T) => void;
   type?: Result.Result['type'];
   value?: Result.Result['value'];
 }
 
-export interface SmartRowProps {
-  columnAggregations: ColumnAggregation[];
+export interface SmartRowProps<T extends string> {
+  columnAggregations: ColumnAggregation<T>[];
 }
 
-export function SmartRow({
+export function SmartRow<T extends string = string>({
   columnAggregations,
-}: SmartRowProps): ReturnType<FC> {
+}: SmartRowProps<T>): ReturnType<FC> {
   return (
     <>
       {columnAggregations.map((aggregation) => {
