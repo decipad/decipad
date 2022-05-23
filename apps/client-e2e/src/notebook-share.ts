@@ -57,8 +57,6 @@ describe('Share pad', () => {
     await waitForEditorToLoad(otherUserPage);
     await otherUserPage.waitForSelector('text=hello world');
 
-    await percySnapshot(page, 'Notebook: Duplicated by Bob');
-
     expect(await otherUserPage.$$('[contenteditable] p')).toHaveLength(2);
   }, 60000);
 
