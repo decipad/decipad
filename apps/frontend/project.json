@@ -6,14 +6,17 @@
     "serve": {
       "executor": "@nrwl/workspace:run-commands",
       "options": {
-        "command": "yarn start",
+        "commands": [
+          "yarn nx serve backend",
+          "DISABLE_ESLINT_PLUGIN=true TSC_COMPILE_ON_ERROR=true craco start"
+        ],
         "cwd": "apps/frontend"
       }
     },
     "build": {
       "executor": "@nrwl/workspace:run-commands",
       "options": {
-        "command": "yarn build",
+        "command": "BUILD_PATH='../../dist/apps/frontend' craco build",
         "cwd": "apps/frontend"
       }
     },

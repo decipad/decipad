@@ -1,9 +1,4 @@
 {
   "name": "@decipad/frontend",
-  "private": true,
-  "version": "0.1.0",
-  "scripts": {
-    "start": "DISABLE_ESLINT_PLUGIN=true TSC_COMPILE_ON_ERROR=true craco start",
-    "build": "craco build"
-  }
+  "version": "0.1.0"
 }
