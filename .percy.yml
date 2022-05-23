@@ -12,7 +12,3 @@ discovery:
   launch-options:
     headless: true
     timeout: 30000
-upload:
-  files: '**/*.{png,jpg,jpeg}'
-  ignore: ''
-  stripExtensions: false
