@@ -27,7 +27,6 @@ import {
   Bold,
   Callout,
   Code,
-  CodeBlock,
   CodeLine,
   Divider,
   Heading1,
