@@ -99,7 +99,6 @@ export async function createTable() {
   await keyPress('ArrowDown');
   await keyPress('Enter');
   await typeSlowly('/');
-  await keyPress('ArrowRight');
   await typeSlowly('table');
   await keyPress('Tab');
   await keyPress('Enter');
