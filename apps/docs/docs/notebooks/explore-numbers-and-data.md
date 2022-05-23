@@ -2,7 +2,7 @@
 sidebar_position: 10
 ---
 
-# Explore Numbers and Data
+# Exploring Numbers and Data
 
 ## Calculations
 
