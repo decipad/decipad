@@ -1,8 +1,8 @@
 ---
-sidebar_position: 10
+sidebar_position: 5
 ---
 
-# Notebooks 101
+# Notebooks
 
 Decipad notebooks bring together thoughts, data and calculations.
 
@@ -59,4 +59,4 @@ You've done it! You created your first notebook and now you can share it with th
 
 # Learn More:
 
-- [Explore Numbers and Data](/notebook/explore-numbers-and-data)
+- [Explore Numbers and Data](/notebooks/explore-numbers-and-data)
