@@ -20,6 +20,11 @@ You can then use this data point on your model and calculations by simply using 
 
 Check this Cashflow Notebook to understand how it works:
 
+- [Simple Cashflow](https://alpha.decipad.com/n/Simple-Cashflow%3Ak1Zw0l2QmvbU5DIJ_XWxu?secret=vgzyDwDdJhTNN1SccetIe)
+
+1. Update the _InitialInvestment_ input widget from 100£ to 200£;
+2. Check how the loan amount that you need to quick-start your business changes from 500£ to 400£ at the end of the notebook;
+
 ## Slider Widget
 
 :::caution `Experimental Feature`
