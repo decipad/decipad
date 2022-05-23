@@ -45,12 +45,7 @@ export const MagicNumber = ({
               <MathJaxContext config={config}>
                 <MathJax>
                   {'`'}
-                  {result.value
-                    ?.toString()
-                    .split('expression:')
-                    .pop()
-                    ?.toString()}{' '}
-                  {'`'}
+                  {result.value?.toString().split('expression:').pop()} {'`'}
                 </MathJax>
               </MathJaxContext>
             ) : (
