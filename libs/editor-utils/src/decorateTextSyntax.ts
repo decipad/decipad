@@ -21,7 +21,8 @@ export const decorateTextSyntax =
   (computer: Computer, elementType: MyElement['type']): MyDecorate =>
   (editor: MyEditor): MyDecorateEntry => {
     const syntaxErrorDecorations = ([node, path]: MyElementEntry): TRange[] => {
-      const lineResult = computer.results.getValue().blockResults[node.id];
+      const lineResult =
+        computer.results.getValue().blockResults[node.id as string];
       if (!lineResult) {
         return [];
       }
@@ -45,7 +46,7 @@ export const decorateTextSyntax =
       if (node.type !== elementType) {
         return [];
       }
-      let nodeId = node.id;
+      let nodeId = node.id as string;
       if (node.type === ELEMENT_TABLE_COLUMN_FORMULA) {
         const table = getAboveNode<TableElement>(editor, {
           at: path,

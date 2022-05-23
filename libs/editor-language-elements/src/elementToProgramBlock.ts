@@ -40,10 +40,10 @@ export const elementToLanguageBlock = (
     return [
       {
         type: 'parsed-block',
-        id: element.id,
+        id: element.id as string,
         block: {
           type: 'block',
-          id: element.id,
+          id: element.id as string,
           args: [exp],
         },
       },
@@ -61,8 +61,8 @@ export const elementToLanguageBlock = (
     return [
       {
         type: 'parsed-block',
-        id: element.id,
-        block: getAssignmentBlock(element.id, name, expression),
+        id: element.id as string,
+        block: getAssignmentBlock(element.id as string, name, expression),
       },
     ];
   }

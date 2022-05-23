@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import {
   ELEMENT_TH,
+  ELEMENT_TABLE,
   PlateComponent,
   TableElement,
   useTPlateEditorRef,
@@ -10,6 +11,7 @@ import { organisms } from '@decipad/ui';
 import { findNodePath, getNodeEntry, getNodeString } from '@udecode/plate';
 import { Path } from 'slate';
 import { useSelected } from 'slate-react';
+import { assertElementType } from '@decipad/editor-utils';
 import { useDragColumn, useDropColumn, useTableActions } from '../../hooks';
 
 export const TableHeaderCell: PlateComponent = ({
@@ -17,9 +19,7 @@ export const TableHeaderCell: PlateComponent = ({
   children,
   element,
 }) => {
-  if (element?.type !== ELEMENT_TH) {
-    throw new Error('TableHeaderCell is meant to render table header cells');
-  }
+  assertElementType(element, ELEMENT_TH);
   const computer = useComputer();
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   const editor = useTPlateEditorRef()!;
@@ -30,11 +30,12 @@ export const TableHeaderCell: PlateComponent = ({
   const nThChild = path[path.length - 1];
   const tablePath = Path.parent(Path.parent(path));
   const [table] = getNodeEntry<TableElement>(editor, tablePath);
+  assertElementType(table, ELEMENT_TABLE);
   const { onChangeColumnType, onRemoveColumn } = useTableActions(editor, table);
   const focused = useSelected();
   const [{ isDragging }, dragSource, dragPreview] = useDragColumn(
     editor,
-    element.id
+    element.id as string
   );
   const [{ isOver, overDirection }, dropTarget] = useDropColumn(
     editor,
@@ -55,7 +56,7 @@ export const TableHeaderCell: PlateComponent = ({
       focused={focused}
       isFirst={nThChild === 0}
       onChangeColumnType={(type) => onChangeColumnType(nThChild, type)}
-      onRemoveColumn={() => onRemoveColumn(element.id)}
+      onRemoveColumn={() => onRemoveColumn(element.id as string)}
       parseUnit={parseUnit}
       type={element.cellType}
       draggable={true}

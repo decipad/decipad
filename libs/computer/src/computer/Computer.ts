@@ -259,7 +259,7 @@ export class Computer {
         // Debounce to give React an easier time
         debounceTime(this.requestDebounceMs),
         // Make sure the new request is actually different
-        distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
+        distinctUntilChanged(dequal),
         // Compute me some computes!
         concatMap((req) => this.computeRequest(req)),
         map((res): ResultsContextItem => {
@@ -282,7 +282,7 @@ export class Computer {
       .subscribe(this.results);
   }
 
-  getVariable(varName: string): Result | null {
+  getVariable(varName: string): Result.Result | null {
     const { inferContext, interpreterRealm } = this.computationRealm;
     const type = inferContext.stack.top.get(varName);
     const value = interpreterRealm.stack.top.get(varName);
@@ -310,10 +310,32 @@ export class Computer {
     );
   }
 
-  getVariable$(varName: string): Observable<Result | null> {
+  getVariable$(varName: string): Observable<Result.Result | null> {
     return this.results.pipe(
       map(() => this.getVariable(varName)),
-      distinctUntilChanged()
+      distinctUntilChanged(dequal)
+    );
+  }
+
+  expressionResult$(expression: AST.Expression): Observable<Result.Result> {
+    return this.results.pipe(
+      concatMap(async (): Promise<Result.Result> => {
+        const type = await inferExpression(
+          this.computationRealm.inferContext,
+          expression
+        );
+
+        const value = await evaluateStatement(
+          this.computationRealm.interpreterRealm,
+          expression
+        );
+
+        return {
+          value: value.getData(),
+          type: serializeType(type),
+        };
+      }),
+      distinctUntilChanged(dequal)
     );
   }
 
@@ -415,6 +437,16 @@ export class Computer {
     const program = getGoodBlocks(this.previouslyParsed);
     return Array.from(
       findNames(this.computationRealm, program, location, stopIfNotFound)
+    );
+  }
+
+  getNamesDefinedBefore$(
+    location: ValueLocation,
+    stopIfNotFound = true
+  ): Observable<AutocompleteName[]> {
+    return this.results.pipe(
+      map(() => this.getNamesDefinedBefore(location, stopIfNotFound)),
+      distinctUntilChanged(dequal)
     );
   }
 

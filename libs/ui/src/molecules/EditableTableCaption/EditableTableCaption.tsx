@@ -44,10 +44,12 @@ const placeholderStyles = css(p16Bold, {
 const editableTableCaptionStyles = css(p16Bold);
 type EditableTableCaptionProps = PropsWithChildren<{
   empty?: boolean;
+  formulaEditor?: boolean;
 }>;
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
+  formulaEditor = true,
   children,
 }) => {
   const { color, icon, setIcon, setColor } = useContext(TableStyleContext);
@@ -79,7 +81,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           {caption}
         </div>
       </div>
-      <CodeBlock>{tableFormulaEditors}</CodeBlock>
+      {formulaEditor && <CodeBlock>{tableFormulaEditors}</CodeBlock>}
     </div>
   );
 };

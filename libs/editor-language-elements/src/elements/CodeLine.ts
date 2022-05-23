@@ -9,7 +9,7 @@ export const getUnparsedBlockFromCodeLine = (
   if (block.type === ELEMENT_CODE_LINE) {
     return {
       type: 'unparsed-block',
-      id: block.id,
+      id: block.id as string,
       source: getNodeString(block),
     };
   }

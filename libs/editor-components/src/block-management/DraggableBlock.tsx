@@ -23,6 +23,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { BlockErrorBoundary } from '../BlockErrorBoundary';
 
 const InDraggableBlock = createContext(false);
 
@@ -74,7 +75,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   const editor = useTEditorState();
   const readOnly = useIsEditorReadOnly();
   const isInDraggableBlock = useContext(InDraggableBlock);
-  const { id } = element;
+  const id = element.id as string;
 
   const blockRef = useRef<HTMLDivElement>(null);
   const { dragRef, dropLine, isDragging } = useDndBlock({
@@ -97,9 +98,11 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
           !readOnly || alwaysWritableElementTypes.includes(element.type)
         }
       >
-        <atoms.EditorBlock blockKind={props.blockKind}>
-          {children}
-        </atoms.EditorBlock>
+        <BlockErrorBoundary>
+          <atoms.EditorBlock blockKind={props.blockKind}>
+            {children}
+          </atoms.EditorBlock>
+        </BlockErrorBoundary>
       </div>
     );
   }
@@ -117,7 +120,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
       onDelete={parentOnDelete === false ? false : onDelete}
     >
       <InDraggableBlock.Provider value={true}>
-        {children}
+        <BlockErrorBoundary>{children}</BlockErrorBoundary>
       </InDraggableBlock.Provider>
     </organisms.DraggableBlock>
   );
