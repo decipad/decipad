@@ -12,10 +12,10 @@ Charts are the best way for you to convey data relations visually.
 
 ## Working with charts
 
-To add a chart to you notebook type `/` and select **Chart**.
+1. Type `/` on any paragraph and select **Chart**.
+2. Make sure you have the data you want to plot represented on table with at least 2 columns.
+3. Connect you chart block to your table data by selecting the table name and by choosing one of the columns for the horizontal values another for the vertical's.
 
-To plot your data into a chart, you will need to have that data represented on table with at least 2 columns. Then you will be able to connect you chart block to your table data.
-
-Each table your table is updated, the chart will be automatically refreshed.
+Each time your table is updated, the chart will be automatically refreshed.
 
 ## Example with charts
