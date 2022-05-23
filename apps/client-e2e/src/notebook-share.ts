@@ -50,18 +50,6 @@ describe('Share pad', () => {
     expect(await otherUserPage.$$('[contenteditable] p')).toHaveLength(2);
   });
 
-  let incognitoUserPage: Page;
-  test('incognito browser given link', async () => {
-    const newContext = await browser.newContext();
-    otherUserPage = await newContext.newPage();
-
-    await incognitoUserPage.goto(link);
-    await waitForEditorToLoad(otherUserPage);
-
-    await otherUserPage.waitForSelector('text=hello world');
-    expect(await otherUserPage.$$('[contenteditable] p')).toHaveLength(2);
-  });
-
   test('the other user can duplicate', async () => {
     await otherUserPage.click('text=Duplicate notebook');
     await otherUserPage.click('text=Copy of hello world');
@@ -73,4 +61,16 @@ describe('Share pad', () => {
 
     expect(await otherUserPage.$$('[contenteditable] p')).toHaveLength(2);
   }, 60000);
+
+  let incognitoUserPage: Page;
+  test('incognito browser given link', async () => {
+    const newContext = await browser.newContext();
+    incognitoUserPage = await newContext.newPage();
+
+    await incognitoUserPage.goto(link);
+    await waitForEditorToLoad(incognitoUserPage);
+
+    await incognitoUserPage.waitForSelector('text=hello world');
+    expect(await incognitoUserPage.$$('[contenteditable] p')).toHaveLength(2);
+  });
 });
