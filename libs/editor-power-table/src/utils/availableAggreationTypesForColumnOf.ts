@@ -1,0 +1,18 @@
+import { Result } from '@decipad/computer';
+import { AggregationKind } from '../types';
+
+export const availableAggreationTypesForColumnOf = (
+  columnType: Result.Result['type']
+): AggregationKind[] => {
+  switch (columnType.kind) {
+    case 'boolean':
+      return ['frequency'];
+    case 'date':
+    case 'number':
+      return ['average', 'min', 'max', 'median', 'span', 'frequency'];
+    case 'string':
+      return ['frequency'];
+    default:
+      return [];
+  }
+};

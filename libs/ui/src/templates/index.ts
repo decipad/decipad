@@ -10,3 +10,4 @@ export { NotebookListPlaceholder } from './NotebookListPlaceholder/NotebookListP
 export { NotebookTopbar } from './NotebookTopbar/NotebookTopbar';
 export { ToastDisplay } from './ToastDisplay/ToastDisplay';
 export { EditorPlaceholder } from './EditorPlaceholder/EditorPlaceholder';
+export { SmartRow } from './SmartRow/SmartRow';
