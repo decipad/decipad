@@ -6,6 +6,8 @@ sidebar_position: 5
 
 Widgets are no code blocks you can place on your notebooks so that everyone will be able to interact with your model when you publish it. They also help you establish a place for inputting data and adapting your own notebook models.
 
+![image](https://user-images.githubusercontent.com/12210180/169853064-46c2603a-36b7-4b51-900f-eccb788a5210.png)
+
 ## Input Widget
 
 Input widgets are the best way for you to designate a place on your notebook where anyone can introduce a single data point. You can also define variables on calculation blocks, but those cannot be changed by anyone reading your notebook model. These allow anyone to adapt you model to their unique situation.
