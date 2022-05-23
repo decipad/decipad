@@ -46,7 +46,17 @@ describe('Share pad', () => {
     await otherUserPage.goto(link);
     await waitForEditorToLoad(otherUserPage);
 
-    await percySnapshot(page, 'Notebook: Shared with Bob');
+    await otherUserPage.waitForSelector('text=hello world');
+    expect(await otherUserPage.$$('[contenteditable] p')).toHaveLength(2);
+  });
+
+  let incognitoUserPage: Page;
+  test('incognito browser given link', async () => {
+    const newContext = await browser.newContext();
+    otherUserPage = await newContext.newPage();
+
+    await incognitoUserPage.goto(link);
+    await waitForEditorToLoad(otherUserPage);
 
     await otherUserPage.waitForSelector('text=hello world');
     expect(await otherUserPage.$$('[contenteditable] p')).toHaveLength(2);

@@ -48,6 +48,8 @@ describe('load notebook', () => {
       )
     ).toBeDefined();
 
+    await percySnapshot(page, 'Notebook: All elements');
+
     expect(await page.$('text=756,869,701')).toBeDefined();
   });
 
@@ -75,6 +77,19 @@ describe('load notebook', () => {
 
     await sharedNotebookPage.goto(sharedNotebookLink);
     await waitForEditorToLoad(sharedNotebookPage);
-    await percySnapshot(page, 'Notebook: All elements');
+    await percySnapshot(page, 'Notebook: Shared with a user');
+    // make sure screenshot is captured
+    await expect(page).toBeDefined();
+  });
+
+  it('navigates to shared notebook link incognito', async () => {
+    const newContext = await browser.newContext();
+    sharedNotebookPage = await newContext.newPage();
+
+    await sharedNotebookPage.goto(sharedNotebookLink);
+    await waitForEditorToLoad(sharedNotebookPage);
+    await percySnapshot(page, 'Notebook: Published mode (incognito)');
+    // make sure screenshot is captured
+    await expect(page).toBeDefined();
   });
 });
