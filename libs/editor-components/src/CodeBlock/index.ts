@@ -1,1 +1,1 @@
-export { CodeBlock } from './CodeBlock';
+export { FormulasDrawer as CodeBlock } from './CodeBlock';

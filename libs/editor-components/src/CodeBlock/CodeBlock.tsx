@@ -2,7 +2,7 @@ import { ELEMENT_CODE_BLOCK, PlateComponent } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
 import { DraggableBlock } from '@decipad/editor-components';
 
-export const CodeBlock: PlateComponent = ({
+export const FormulasDrawer: PlateComponent = ({
   attributes,
   children,
   element,
@@ -17,7 +17,7 @@ export const CodeBlock: PlateComponent = ({
   return (
     <div {...attributes}>
       <DraggableBlock blockKind="codeBlock" element={element}>
-        <organisms.CodeBlock>{children}</organisms.CodeBlock>
+        <organisms.FormulasDrawer>{children}</organisms.FormulasDrawer>
       </DraggableBlock>
     </div>
   );

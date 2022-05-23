@@ -1,11 +1,11 @@
 import { render } from '@testing-library/react';
-import { CodeBlock } from './CodeBlock';
+import { FormulasDrawer } from './FormulasDrawer';
 
 it('renders children', async () => {
   const { getByText } = render(
-    <CodeBlock>
+    <FormulasDrawer>
       <span>Code</span>
-    </CodeBlock>
+    </FormulasDrawer>
   );
 
   expect(getByText('Code')).toBeVisible();

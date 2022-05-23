@@ -2,21 +2,23 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { cssVar } from '../../primitives';
 
-const codeBlockStyles = css({
+const formulasDrawerStyles = css({
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '10px',
   backgroundColor: cssVar('highlightColor'),
 });
 
-interface CodeBlockProps {
+interface FormulasDrawerProps {
   readonly blockId?: string;
   readonly children?: ReactNode;
 }
 
-export const CodeBlock = ({ children }: CodeBlockProps): ReturnType<FC> => {
+export const FormulasDrawer = ({
+  children,
+}: FormulasDrawerProps): ReturnType<FC> => {
   return (
     <div>
-      <section css={codeBlockStyles} spellCheck={false}>
+      <section css={formulasDrawerStyles} spellCheck={false}>
         <pre>{children}</pre>
       </section>
     </div>
