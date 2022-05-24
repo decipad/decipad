@@ -2,11 +2,19 @@ import { FC } from 'react';
 import { atoms, molecules, organisms } from '@decipad/ui';
 import { Result } from '@decipad/computer';
 import { RowLayout } from '../../types';
+import { SmartRow } from '../SmartRow';
 
 interface PowerRowProps {
   row: RowLayout;
   isLastRow?: boolean;
 }
+
+const layoutToColumns = (layout: RowLayout): Result.Result[] => {
+  const restColumns: Result.Result[] = layout.rest.map((l) =>
+    layoutToColumns(l)
+  );
+  return [layout as Result.Result, ...restColumns];
+};
 
 export const PowerRow: FC<PowerRowProps> = ({
   row,
@@ -29,5 +37,6 @@ export const PowerRow: FC<PowerRowProps> = ({
     {row.rest.map((r, index) => (
       <PowerRow key={index} row={r}></PowerRow>
     ))}
+    <SmartRow columns={layoutToColumns(row)}></SmartRow>
   </>
 );

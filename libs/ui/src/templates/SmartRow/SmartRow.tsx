@@ -18,7 +18,7 @@ export function SmartRow<T extends string = string>({
   columnAggregations,
 }: SmartRowProps<T>): ReturnType<FC> {
   return (
-    <>
+    <tr>
       {columnAggregations.map((aggregation) => {
         const {
           availableAggregationTypes,
@@ -45,6 +45,6 @@ export function SmartRow<T extends string = string>({
           </td>
         );
       })}
-    </>
+    </tr>
   );
 }
