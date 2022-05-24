@@ -1,12 +1,13 @@
 import {
-  focusOnBody,
-  waitForEditorToLoad,
   createTable,
-  writeInTable,
+  focusOnBody,
   goToPlayground,
+  keyPress,
+  waitForEditorToLoad,
+  writeInTable,
 } from './page-utils/Pad';
 
-describe('pad table', () => {
+describe('notebook table', () => {
   beforeAll(goToPlayground);
   beforeAll(() => waitForEditorToLoad());
 
@@ -14,6 +15,8 @@ describe('pad table', () => {
     expect(await page.$('[contenteditable] table')).toBe(null);
 
     await focusOnBody();
+    await page.keyboard.insertText('This is some text.');
+    await keyPress('Enter');
     await createTable();
 
     expect(await page.waitForSelector('[contenteditable] table')).not.toBe(

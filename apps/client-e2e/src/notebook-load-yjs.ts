@@ -7,13 +7,12 @@ import {
   setUp,
   waitForEditorToLoad,
 } from './page-utils/Pad';
-import docUpdateData from './__fixtures__/001-notebook-encoded-update.json';
+import docUpdateData from './__fixtures__/002-notebook-encoded-update.json';
 
-describe('load notebook', () => {
+describe('notebook load yjs', () => {
   let user: User;
   let workspace: WorkspaceRecord;
   let notebook: Pad;
-
   beforeAll(async () => {
     const userCreationResult = await setUp({
       createAndNavigateToNewPad: false,
@@ -40,10 +39,8 @@ describe('load notebook', () => {
         'text=You can change the participation and multiplier above, and it will be reflected in the calculation below'
       )
     ).toBeDefined();
-
     expect(await page.$('text=756,869,701')).toBeDefined();
   });
-
   it('old-style URLs work and pass on search params', async () => {
     await navigateToNotebookWithClassicUrl(notebook.id, '?searchParam=foo');
     // some time for the notebook to render
