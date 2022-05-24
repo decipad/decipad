@@ -5,7 +5,6 @@ import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
 import retry from 'p-retry';
 import { timeout, withNewUser } from '../utils';
-import typeSlowly from '../utils/type-slowly';
 import { navigateToPlayground } from './Playground';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
@@ -97,9 +96,7 @@ export async function keyPress(k: string) {
 
 export async function createTable() {
   await keyPress('ArrowDown');
-  await keyPress('Enter');
-  await typeSlowly('/');
-  await typeSlowly('table');
+  await page.keyboard.insertText('/table');
   await keyPress('Tab');
   await keyPress('Enter');
 }
