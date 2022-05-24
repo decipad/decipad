@@ -2,6 +2,7 @@ import { timeout } from '@decipad/utils';
 import { ElementHandle } from 'playwright';
 import waitForExpect from 'wait-for-expect';
 import typeSlowly from '../utils/type-slowly';
+import { keyPress } from './Pad';
 
 interface CalculationBlockLine {
   code: string;
@@ -16,7 +17,10 @@ interface CalculationBlock {
 export async function createInputBelow(identifier: string, value: number) {
   await page.click('[contenteditable] p >> nth=-1');
 
-  await typeSlowly('/input');
+  await typeSlowly('/');
+  // TODO: fix the real problem, which is the cursor moving left
+  await keyPress('ArrowRight');
+  await typeSlowly('input');
 
   await waitForExpect(async () =>
     expect(
