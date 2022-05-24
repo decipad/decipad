@@ -36,6 +36,10 @@ export type ErrSpec =
   | { errType: 'unexpected-empty-column' }
   | { errType: 'unexpected-empty-table' }
   | {
+      errType: 'forbidden-inside-function';
+      forbiddenThing: 'table' | 'category';
+    }
+  | {
       errType: 'mismatched-specificity';
       expectedSpecificity: Time.Specificity;
       gotSpecificity: Time.Specificity;
@@ -145,6 +149,12 @@ function specToString(spec: ErrSpec): string {
     case 'unexpected-empty-table': {
       return `Unexpected empty table`;
     }
+    case 'forbidden-inside-function': {
+      const opType = { table: 'Table', category: 'Category' }[
+        spec.forbiddenThing
+      ];
+      return `${opType} operations are forbidden inside functions`;
+    }
     case 'mismatched-specificity': {
       const { expectedSpecificity, gotSpecificity } = spec;
       return `Expected time specific up to the ${expectedSpecificity}, but got ${gotSpecificity}`;
@@ -165,7 +175,7 @@ function specToString(spec: ErrSpec): string {
       )} and ${stringifyUnits(spec.toUnit)}`;
     }
     case 'formula-cannot-call-itself': {
-      return `Formula ${spec.fname}() cannot use ${spec.fname}()`;
+      return `${spec.fname}() cannot be used in its own definition`;
     }
     case 'cannot-convert-to-unit': {
       return `Cannot convert to unit ${stringifyUnits(spec.toUnit)}`;
@@ -280,6 +290,13 @@ export class InferError {
   static unexpectedEmptyTable() {
     return new InferError({
       errType: 'unexpected-empty-table',
+    });
+  }
+
+  static forbiddenInsideFunction(forbiddenThing: 'table' | 'category') {
+    return new InferError({
+      errType: 'forbidden-inside-function',
+      forbiddenThing,
     });
   }
 

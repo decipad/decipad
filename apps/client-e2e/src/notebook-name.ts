@@ -1,7 +1,7 @@
 import { timeout } from '@decipad/utils';
 import { getPadName, setUp, waitForEditorToLoad } from './page-utils/Pad';
 
-describe('Pad name', () => {
+describe('notebook name', () => {
   beforeAll(() => setUp());
 
   test('starts empty', async () => {
