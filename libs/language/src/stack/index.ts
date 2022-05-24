@@ -95,8 +95,6 @@ export class Stack<T> {
         return;
       }
     }
-
-    throw new Error(`panic: deleting an undefined variable ${varName}`);
   }
 
   async withPush<T>(wrapper: () => Promise<T>): Promise<T> {

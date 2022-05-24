@@ -14,8 +14,6 @@ it('can push and pop contexts', async () => {
 it('can delete variables', async () => {
   const stack = new Stack();
 
-  expect(() => stack.delete('missing')).toThrow();
-
   stack.set('someVar', 1);
   stack.delete('someVar');
 
