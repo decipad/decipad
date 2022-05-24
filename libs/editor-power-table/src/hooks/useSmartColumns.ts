@@ -16,6 +16,10 @@ export interface ColumnAggregation {
 const useSmartColumnAggregation = (
   column: Result.Result
 ): ColumnAggregation => {
+  if (column.type.kind !== 'column') {
+    throw new Error('Expected column to be of type column');
+  }
+  const columnCellType = column.type.cellType;
   const [selectedAggregationType, setSelectedAggregationType] = useState<
     AggregationKind | undefined
   >();
@@ -24,23 +28,27 @@ const useSmartColumnAggregation = (
     if (selectedAggregationType) {
       // if the column type does not suport the current aggregation,
       // switch to the default aggregation for that column type
-      const allowedAggregationTypes = availableAggreationTypesForColumnOf(
-        column.type
-      );
+      const allowedAggregationTypes =
+        availableAggreationTypesForColumnOf(columnCellType);
       if (!allowedAggregationTypes.includes(selectedAggregationType)) {
         setSelectedAggregationType(
-          defaultAggregationTypeForColumnOf(column.type)
+          defaultAggregationTypeForColumnOf(columnCellType)
         );
       }
     }
-  }, [column.type, selectedAggregationType]);
+  }, [columnCellType, selectedAggregationType]);
 
   return {
-    availableAggregationTypes: availableAggreationTypesForColumnOf(column.type),
+    availableAggregationTypes:
+      availableAggreationTypesForColumnOf(columnCellType),
     selectedAggregationType:
-      selectedAggregationType || defaultAggregationTypeForColumnOf(column.type),
+      selectedAggregationType ||
+      defaultAggregationTypeForColumnOf(columnCellType),
     onChangeAggregationType: setSelectedAggregationType,
-    ...maybeAggregate(column, selectedAggregationType),
+    ...maybeAggregate(
+      column as Result.Result<'column'>,
+      selectedAggregationType
+    ),
   };
 };
 

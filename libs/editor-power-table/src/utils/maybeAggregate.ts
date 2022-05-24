@@ -3,7 +3,7 @@ import aggregations from '../aggregators';
 import { AggregationKind } from '../types';
 
 export const maybeAggregate = (
-  input: Result.Result,
+  input: Result.Result<'column'>,
   aggregation: AggregationKind | undefined
 ): Result.Result | undefined => {
   if (!aggregation) {
