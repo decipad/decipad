@@ -5,7 +5,7 @@ import {
   waitForSaveFlush,
 } from './page-utils/Pad';
 
-describe('pad reload', () => {
+describe('notebook reload', () => {
   beforeAll(() => setUp());
 
   beforeAll(() => waitForEditorToLoad());
