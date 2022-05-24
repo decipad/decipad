@@ -4,6 +4,8 @@ sidebar_position: 5
 
 # Telling Stories
 
+Decipad notebooks are not just for numbers, you can use it as a plain text document or incorporate both. Here are some of tools you can use to build your story.
+
 ## Notebook Title
 
 You can name every notebook by picking a title. At Decipad we like to use emojis. Be creative!
