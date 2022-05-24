@@ -22,7 +22,7 @@ On calculation blocks most operations are intuitive and natural to do since they
 ==> 4
 ```
 
-As you would expect, operators work as in any other mathematical context.
+As you would expect, [operators](../language/numbers/arithmetic-functions) work as in any other mathematical context.
 
 Each calculation block will also resume the operation result on the right for you or anyone reading to follow.
 
@@ -65,6 +65,24 @@ SimpleTable = {
   columnB = [ 4, 5, 6 ]
 }
 ```
+
+## Connect Data and Narrative: Data Links
+
+:::caution `Experimental Feature`
+Data Links are currently being developed. This new feature allows you to embed any value from your model directly into your notebook text.
+:::
+
+Data Links are the glue between your data and your notebook. If you want to incorporate a result into a paragraph, you can do so by writing the variable name between `%` on any paragraph.
+
+### Here's an example
+
+Firstly, you need to have a variable defined, in our case we have an input widget called `Variable`.
+
+Then, you can add a data link to a paragraph using `%`the-variable-you-previously-defined`%`. This will create a reference to the original variable, in this example the input widget.
+
+![ezgif-5-d38e916afb](https://user-images.githubusercontent.com/12210180/166690768-26c0d9a8-e08d-4666-9243-eecc8f8f095b.gif)
+
+Check how every time the variable value changes, the data link updates. Each time you or someone adjusts the notebook model, the data links will be updated.
 
 # Learn More:
 
