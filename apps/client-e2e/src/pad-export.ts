@@ -9,7 +9,7 @@ import {
   getPadList,
 } from './page-utils/Workspace';
 
-describe('Duplicate pad', () => {
+describe('Export pad', () => {
   let padToCopyIndex = -1;
   beforeAll(() => setUp());
 
@@ -35,51 +35,49 @@ describe('Duplicate pad', () => {
 
   test('exports pad', async () => {
     expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
-    expect(JSON.parse(await exportPad(padToCopyIndex))).toMatchInlineSnapshot(`
-    Object {
-      "children": Array [
-        Object {
-          "children": Array [
-            Object {
-              "text": "pad title here",
+    expect(JSON.parse(await exportPad(padToCopyIndex))).toMatchObject({
+      children: [
+        {
+          children: [
+            {
+              text: 'pad title here',
             },
           ],
-          "type": "h1",
+          type: 'h1',
         },
-        Object {
-          "children": Array [
-            Object {
-              "text": "this is the first paragraph",
+        {
+          children: [
+            {
+              text: 'this is the first paragraph',
             },
           ],
-          "type": "p",
+          type: 'p',
         },
-        Object {
-          "children": Array [
-            Object {
-              "text": "this is the second paragraph",
+        {
+          children: [
+            {
+              text: 'this is the second paragraph',
             },
           ],
-          "type": "p",
+          type: 'p',
         },
-        Object {
-          "children": Array [
-            Object {
-              "text": "this is the third paragraph",
+        {
+          children: [
+            {
+              text: 'this is the third paragraph',
             },
           ],
-          "type": "p",
+          type: 'p',
         },
-        Object {
-          "children": Array [
-            Object {
-              "text": "",
+        {
+          children: [
+            {
+              text: '',
             },
           ],
-          "type": "p",
+          type: 'p',
         },
       ],
-    }
-    `);
+    });
   });
 });
