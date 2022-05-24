@@ -4,24 +4,35 @@ sidebar_position: 10
 
 # Exploring Numbers and Data
 
-## Calculations
+Currently, there is just one way of manipulating data on your notebook, and that is with calculations blocks.
 
-If what you are looking for is to play with numbers, then you'll have fun with the `/calculation block`. To add one, write `/` in a new paragraph and select **Calculations**.
+Other blocks such as tables and widgets are useful for data inputting and display.
 
-The calculation blocks are the place where you can work with numbers by performing operations in a natural way, powered by the [Decipad language](../language).
+## Play with data: Calculation Block
+
+To add a calculation block to your notebook:
+
+1. Write `/` in a new paragraph;
+2. Select **Calculations**.
+
+On calculation blocks most operations are intuitive and natural to do since they powered by the [Decipad language](../language). Here's an example:
 
 ```deci live
 2 + 2
 ==> 4
 ```
 
+As you would expect, operators work as in any other mathematical context.
+
+Each calculation block will also resume the operation result on the right for you or anyone reading to follow.
+
 ## Name your data: Variables
 
-In a calculation block, assign names to data by using the `=` sign - we call it creating [variables](/docs/language/variables).
+In a calculation block, you are able to assign names to your data using the `=` sign - we call it creating [variables](/docs/language/variables). Naming your data is very useful since it allows you to reference that data point on other blocks just by using its name.
 
-For now, variables can't have spaces, but you can use symbols or emojis. Don't forget that [variables](/docs/language/variables) are case-sensitive.
+For now, variables can't have spaces on their names, but you can use symbols or emojis. Don't forget that [variables](/docs/language/variables) are case-sensitive, meaning that _myvariable_ is different that _MYVARIABLE_.
 
-Call these variables throughout your notebook to reference your data on calculations.
+Here are some examples on declaring a variable, where we use names or emojis as names.
 
 ```deci live
 NameSomethingInDecipad = 300
@@ -54,10 +65,6 @@ SimpleTable = {
   columnB = [ 4, 5, 6 ]
 }
 ```
-
-## Share your model!
-
-You just created your first model on a notebook. Click the `Share` button on the right corner of your notebook to generate a public link.
 
 # Learn More:
 
