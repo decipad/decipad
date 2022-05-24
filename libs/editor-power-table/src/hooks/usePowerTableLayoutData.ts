@@ -1,17 +1,21 @@
 import { useMemo } from 'react';
 import { Interpreter, SerializedType, Result } from '@decipad/computer';
+import { zip } from 'lodash';
 import { PowerTableDataLayout, RowLayout } from '../types';
 
 interface UsePowerTableLayoutDataReturnType {
   layout: PowerTableDataLayout;
-  restColumns: Result.Result[];
 }
 
 const { Column, ResultTransforms } = Result;
 
-const sumRowSpan = (sum: number, row: RowLayout): number => {
-  return sum + row.rowSpan;
+const sumRowSpans = (sum: number, row: RowLayout): number => {
+  return sum + row.headerRowSpan + row.smartRowRowSpan;
 };
+
+function toData<T>(column: Result.ColumnLike<T>): T[] {
+  return column.values;
+}
 
 export const layoutPower = (
   columnData: Result.ColumnLike<Result.Comparable>[],
@@ -23,7 +27,7 @@ export const layoutPower = (
     );
   }
   if (columnData.length < 1) {
-    return { layout: [], restColumns: [] };
+    return { layout: [] };
   }
   const [firstColumn, ...restOfColumns] = columnData;
   const [type, ...restOfTypes] = columnTypes;
@@ -41,21 +45,21 @@ export const layoutPower = (
       const restDataSlice = sortedRestOfColumns.map((column) =>
         ResultTransforms.slice(column, start, end + 1)
       );
-      const { layout: rest, restColumns } = layoutPower(
-        restDataSlice,
-        restOfTypes
-      );
+      const { layout: rest } = layoutPower(restDataSlice, restOfTypes);
+      const subordinateRowSpan = rest.reduce(sumRowSpans, 0);
+      const smartRowRowSpan = subordinateRowSpan + 1;
+      const headerRowSpan = subordinateRowSpan + smartRowRowSpan + 1;
       return {
+        headerRowSpan,
+        smartRowRowSpan,
         value,
         type,
         rest,
-        rowSpan: 1 + rest.reduce(sumRowSpan, 0),
-        restColumns,
-      } as UsePowerTableLayoutDataReturnType;
+        restColumns: zip(restOfTypes, restDataSlice.map(toData)).map(
+          ([t, v]) => ({ type: t, value: v })
+        ) as Array<Result.Result>,
+      };
     }),
-    restColumns: sortedRestOfColumns.map(
-      (col) => col.values as Result.Result<'column'>
-    ) as Result.Result[],
   };
 };
 

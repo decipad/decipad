@@ -12,10 +12,12 @@ export interface ColumnAggregation<T extends string> {
 
 export interface SmartRowProps<T extends string> {
   columnAggregations: ColumnAggregation<T>[];
+  rowSpan?: number;
 }
 
 export function SmartRow<T extends string = string>({
   columnAggregations,
+  rowSpan = 1,
 }: SmartRowProps<T>): ReturnType<FC> {
   return (
     <tr>
@@ -26,7 +28,7 @@ export function SmartRow<T extends string = string>({
           onChangeAggregationType,
         } = aggregation;
         return (
-          <td key={index}>
+          <td rowSpan={rowSpan} key={index}>
             <>
               <molecules.LabeledSelect
                 label="choose"

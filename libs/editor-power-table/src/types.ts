@@ -5,10 +5,12 @@ import { Result, SerializedType, Interpreter } from '@decipad/computer';
 export type ValueCell = Result.Comparable;
 
 export interface RowLayout {
+  headerRowSpan: number;
+  smartRowRowSpan: number;
   value: ValueCell;
   type: SerializedType;
   rest: RowLayout[];
-  rowSpan: number;
+  restColumns: Result.Result[];
 }
 
 export type PowerTableDataLayout = RowLayout[];
