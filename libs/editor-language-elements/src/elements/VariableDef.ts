@@ -34,7 +34,7 @@ export const VariableDef = {
       } else if (element.variant === 'slider') {
         return {
           name: variableName,
-          expression: parseOneExpression(element.children[1].value.toString()),
+          expression: parseOneExpression(element.children[2].value.toString()),
         };
       }
 

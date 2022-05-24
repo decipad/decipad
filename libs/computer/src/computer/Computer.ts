@@ -29,6 +29,7 @@ import {
   evaluateStatement,
   RuntimeError,
   Value,
+  inferNumberWithUnit,
 } from '@decipad/language';
 
 import { captureException } from '../reporting';
@@ -453,5 +454,12 @@ export class Computer {
 
   isExpression(statement: AST.Statement): statement is AST.Expression {
     return isExpression(statement);
+  }
+
+  parseNumberWithUnit(blockId: string, source: string) {
+    return parseNumberWithUnit(
+      source,
+      this.getNamesDefinedBefore([blockId, 0])
+    );
   }
 }
