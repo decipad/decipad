@@ -11,7 +11,7 @@ import {
 } from './page-utils/Pad';
 
 // eslint-disable-next-line jest/no-disabled-tests
-describe('pad calculation block', () => {
+describe.skip('notebook calculation block', () => {
   beforeAll(() => setUp());
   beforeAll(() => waitForEditorToLoad());
 

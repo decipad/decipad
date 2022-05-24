@@ -1,10 +1,9 @@
 import waitForExpect from 'wait-for-expect';
-import typeSlowly from '../utils/type-slowly';
 
 export async function createInputBelow(identifier: string, value: number) {
   await page.click('[contenteditable] p >> nth=-1');
 
-  await typeSlowly('/input');
+  await page.keyboard.insertText('/input');
 
   await waitForExpect(async () =>
     expect(
