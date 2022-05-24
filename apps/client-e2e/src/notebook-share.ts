@@ -7,7 +7,7 @@ import { withNewUser } from './utils';
 waitForExpect.defaults.interval = 1000;
 let link: string;
 
-describe('Share pad', () => {
+describe('notebook share', () => {
   beforeAll(() => setUp());
 
   test('screenshots the slash commands', async () => {

@@ -9,7 +9,7 @@ import {
   navigateToWorkspacePage,
 } from './page-utils/Workspace';
 
-describe('Duplicate pad', () => {
+describe('notebook export', () => {
   let padToCopyIndex = -1;
   beforeAll(() => setUp());
 

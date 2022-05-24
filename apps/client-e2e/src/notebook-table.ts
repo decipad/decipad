@@ -7,7 +7,7 @@ import {
   writeInTable,
 } from './page-utils/Pad';
 
-describe('pad table', () => {
+describe('notebook table', () => {
   beforeAll(goToPlayground);
   beforeAll(() => waitForEditorToLoad());
 

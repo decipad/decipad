@@ -1,7 +1,7 @@
 import percySnapshot from '@percy/playwright';
 import { setUp } from './page-utils/Pad';
 
-describe('Notebook Icon', () => {
+describe('notebook icon', () => {
   beforeAll(() => setUp());
 
   it('renders the initial color and icon', async () => {

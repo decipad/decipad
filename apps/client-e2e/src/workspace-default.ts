@@ -7,7 +7,7 @@ const byName = (a: { name: string }, b: { name: string }): number => {
   return a.name.localeCompare(b.name);
 };
 
-describe('Default workspace', () => {
+describe('workspace default', () => {
   beforeEach(setUp);
 
   test('should display the initial notebooks', async () => {

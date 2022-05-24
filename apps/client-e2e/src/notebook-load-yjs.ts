@@ -9,7 +9,7 @@ import {
 } from './page-utils/Pad';
 import docUpdateData from './__fixtures__/002-notebook-encoded-update.json';
 
-describe('load notebook', () => {
+describe('notebook load yjs', () => {
   let user: User;
   let workspace: WorkspaceRecord;
   let notebook: Pad;

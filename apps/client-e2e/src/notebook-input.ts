@@ -8,7 +8,7 @@ import {
 
 jest.setTimeout(60_000);
 
-describe('pad calculation block', () => {
+describe('notebook input', () => {
   beforeAll(() => setUp());
   beforeAll(() => waitForEditorToLoad());
 

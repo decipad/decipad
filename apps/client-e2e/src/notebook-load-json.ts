@@ -12,7 +12,7 @@ import {
 import { withNewUser } from './utils';
 import notebookSource from './__fixtures__/001-notebook';
 
-describe('load notebook', () => {
+describe('notebook load json', () => {
   let user: User;
   let sharedNotebookLink: string;
   let sharedNotebookPage: Page;

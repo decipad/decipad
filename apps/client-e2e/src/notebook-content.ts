@@ -6,7 +6,7 @@ import {
   waitForEditorToLoad,
 } from './page-utils/Pad';
 
-describe('pad content', () => {
+describe('notebook content', () => {
   beforeAll(() => setUp());
   beforeAll(() => waitForEditorToLoad());
 
