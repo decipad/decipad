@@ -35,7 +35,7 @@ describe('notebook export', () => {
 
   test('exports pad', async () => {
     expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
-    expect(JSON.parse(await exportPad(padToCopyIndex))).toMatchSnapshot({
+    expect(JSON.parse(await exportPad(padToCopyIndex))).toMatchObject({
       children: [
         {
           children: [
