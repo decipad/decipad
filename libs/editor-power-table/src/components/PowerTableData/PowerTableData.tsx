@@ -12,15 +12,16 @@ export const PowerTableData: FC<PowerTableDataProps> = ({
   data,
   columnTypes,
 }) => {
-  const layoutData = usePowerTableLayoutData(data, columnTypes);
+  const { layout } = usePowerTableLayoutData(data, columnTypes);
+  const lastIndex = layout.length - 1;
 
   return (
     <>
-      {layoutData.map((row, index) => (
+      {layout.map((rowLayout, index) => (
         <PowerRow
           key={index}
-          row={row}
-          isLastRow={index === layoutData.length - 1}
+          layout={rowLayout}
+          isLastRow={index === lastIndex}
         />
       ))}
     </>

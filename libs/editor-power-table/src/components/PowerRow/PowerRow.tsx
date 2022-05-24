@@ -2,41 +2,32 @@ import { FC } from 'react';
 import { atoms, molecules, organisms } from '@decipad/ui';
 import { Result } from '@decipad/computer';
 import { RowLayout } from '../../types';
-import { SmartRow } from '../SmartRow';
 
 interface PowerRowProps {
-  row: RowLayout;
+  layout: RowLayout;
   isLastRow?: boolean;
 }
 
-const layoutToColumns = (layout: RowLayout): Result.Result[] => {
-  const restColumns: Result.Result[] = layout.rest.map((l) =>
-    layoutToColumns(l)
-  );
-  return [layout as Result.Result, ...restColumns];
-};
-
 export const PowerRow: FC<PowerRowProps> = ({
-  row,
+  layout,
   isLastRow = false,
 }: PowerRowProps) => (
   <>
     <molecules.PowerTableRow>
       <atoms.PowerTableHeader
-        rowSpan={row.rowSpan}
+        rowSpan={layout.rowSpan}
         isBottomLeftHeader={isLastRow}
-        isLastHeader={row.rest.length === 0}
+        isLastHeader={layout.rest.length === 0}
       >
         <organisms.CodeResult
-          value={row.value as Result.Result['value']}
+          value={layout.value as Result.Result['value']}
           variant="inline"
-          type={row.type}
+          type={layout.type}
         />
       </atoms.PowerTableHeader>
     </molecules.PowerTableRow>
-    {row.rest.map((r, index) => (
-      <PowerRow key={index} row={r}></PowerRow>
+    {layout.rest.map((r, index) => (
+      <PowerRow key={index} layout={r}></PowerRow>
     ))}
-    <SmartRow columns={layoutToColumns(row)}></SmartRow>
   </>
 );

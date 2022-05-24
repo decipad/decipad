@@ -2,6 +2,11 @@ import { useMemo } from 'react';
 import { Interpreter, SerializedType, Result } from '@decipad/computer';
 import { PowerTableDataLayout, RowLayout } from '../types';
 
+interface UsePowerTableLayoutDataReturnType {
+  layout: PowerTableDataLayout;
+  restColumns: Result.Result[];
+}
+
 const { Column, ResultTransforms } = Result;
 
 const sumRowSpan = (sum: number, row: RowLayout): number => {
@@ -11,14 +16,14 @@ const sumRowSpan = (sum: number, row: RowLayout): number => {
 export const layoutPower = (
   columnData: Result.ColumnLike<Result.Comparable>[],
   columnTypes: SerializedType[]
-): PowerTableDataLayout => {
+): UsePowerTableLayoutDataReturnType => {
   if (columnData.length !== columnTypes.length) {
     throw new Error(
       `number of columns differs from number of types: ${columnData.length} and ${columnTypes.length}`
     );
   }
   if (columnData.length < 1) {
-    return [];
+    return { layout: [], restColumns: [] };
   }
   const [firstColumn, ...restOfColumns] = columnData;
   const [type, ...restOfTypes] = columnTypes;
@@ -30,19 +35,28 @@ export const layoutPower = (
     ResultTransforms.applyMap(column, sortMap)
   );
 
-  return slices.map(([start, end]): RowLayout => {
-    const value = sortedColumn.atIndex(start);
-    const restDataSlice = sortedRestOfColumns.map((column) =>
-      ResultTransforms.slice(column, start, end + 1)
-    );
-    const rest = layoutPower(restDataSlice, restOfTypes);
-    return {
-      value,
-      type,
-      rest,
-      rowSpan: 1 + rest.reduce(sumRowSpan, 0),
-    };
-  });
+  return {
+    layout: slices.map(([start, end]): RowLayout => {
+      const value = sortedColumn.atIndex(start);
+      const restDataSlice = sortedRestOfColumns.map((column) =>
+        ResultTransforms.slice(column, start, end + 1)
+      );
+      const { layout: rest, restColumns } = layoutPower(
+        restDataSlice,
+        restOfTypes
+      );
+      return {
+        value,
+        type,
+        rest,
+        rowSpan: 1 + rest.reduce(sumRowSpan, 0),
+        restColumns,
+      } as UsePowerTableLayoutDataReturnType;
+    }),
+    restColumns: sortedRestOfColumns.map(
+      (col) => col.values as Result.Result<'column'>
+    ) as Result.Result[],
+  };
 };
 
 export const layoutPowerData = (
@@ -58,6 +72,6 @@ export const layoutPowerData = (
 export const usePowerTableLayoutData = (
   data: Interpreter.ResultTable,
   columnTypes: SerializedType[]
-): PowerTableDataLayout => {
+): UsePowerTableLayoutDataReturnType => {
   return useMemo(() => layoutPowerData(data, columnTypes), [data, columnTypes]);
 };

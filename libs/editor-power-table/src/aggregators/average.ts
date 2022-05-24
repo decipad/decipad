@@ -1,11 +1,10 @@
 import { Result } from '@decipad/computer';
 import { from as fractionFrom } from '@decipad/fraction';
 import { Aggregator } from '../types';
-import { cellType } from '../utils/cellType';
 import { sum } from './sum';
 
 export const average: Aggregator = (input) => {
-  switch (cellType(input.type).kind) {
+  switch (input.type.kind) {
     case 'number':
       const { type, value } = sum(input) as Result.Result<'number'>;
       return {

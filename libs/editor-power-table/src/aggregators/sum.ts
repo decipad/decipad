@@ -10,11 +10,10 @@ const sumReducerForNumbers = (input: Interpreter.ResultNumber[]): Fraction =>
   input.map(fractionFrom).reduce(rawSumReducer, F(0));
 
 export const sum: Aggregator = (input) => {
-  const cType = cellType(input.type);
-  switch (cType.kind) {
+  switch (input.type.kind) {
     case 'number': {
       return {
-        type: cType,
+        type: input.type,
         value: sumReducerForNumbers(input.value as Interpreter.ResultNumber[]),
       };
     }

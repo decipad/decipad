@@ -27,8 +27,7 @@ const maxReducerForNumbers = (
 };
 
 export const max: Aggregator = (input) => {
-  const cType = cellType(input.type);
-  switch (cType.kind) {
+  switch (input.type.kind) {
     case 'number':
       const value = maxReducerForNumbers(
         input.value as Interpreter.ResultNumber[]
@@ -37,7 +36,7 @@ export const max: Aggregator = (input) => {
         return undefined;
       }
       return {
-        type: cType,
+        type: input.type,
         value,
       };
   }

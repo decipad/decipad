@@ -30,6 +30,4 @@ export type AggregationKind =
   | 'span'
   | 'frequency';
 
-export type Aggregator = (
-  input: Result.Result<'column'>
-) => Result.Result | undefined;
+export type Aggregator = (input: Result.Result) => Result.Result | undefined;

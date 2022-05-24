@@ -33,7 +33,9 @@ export function LabeledSelect<T extends string>({
           value={value}
         >
           {options.map((text, index) => (
-            <option key={index} value={text} />
+            <option key={index} value={text}>
+              {text}
+            </option>
           ))}
         </select>
       )}

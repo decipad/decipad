@@ -19,14 +19,14 @@ export function SmartRow<T extends string = string>({
 }: SmartRowProps<T>): ReturnType<FC> {
   return (
     <tr>
-      {columnAggregations.map((aggregation) => {
+      {columnAggregations.map((aggregation, index) => {
         const {
           availableAggregationTypes,
           selectedAggregationType,
           onChangeAggregationType,
         } = aggregation;
         return (
-          <td>
+          <td key={index}>
             <>
               <molecules.LabeledSelect
                 label="choose"
