@@ -12,6 +12,7 @@
     "camelcase",
     "colspan",
     "customerservice",
+    "datepicker",
     "DECI",
     "dequal",
     "docsync",
@@ -32,6 +33,9 @@
     "Swappable",
     "testutils",
     "Topbar",
-    "udecode"
+    "typecheck",
+    "udecode",
+    "wsconnected",
+    "wsconnecting"
   ]
 }

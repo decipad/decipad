@@ -17,7 +17,7 @@ const markTypes = [
 ] as const;
 type MarkType = typeof markTypes[number];
 
-interface PlotParamsProps {
+export interface PlotParamsProps {
   readonly sourceVarName: string;
   readonly sourceVarNameOptions: ReadonlyArray<string>;
   readonly setSourceVarName: StringSetter;
@@ -171,14 +171,14 @@ export const PlotParams = ({
       {markType !== 'arc' && (
         <>
           <SelectInput
-            labelText="x"
+            labelText="horizontal"
             setValue={setXColumnName}
             value={xColumnName}
           >
             {columnOptions}
           </SelectInput>
           <SelectInput
-            labelText="y"
+            labelText="vertical"
             setValue={setYColumnName}
             value={yColumnName}
           >
