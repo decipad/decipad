@@ -15,7 +15,7 @@ To add a calculation block to your notebook:
 1. Write `/` in a new paragraph;
 2. Select **Calculations**.
 
-On calculation blocks most operations are intuitive and natural to do since they powered by the [Decipad language](../language). Here's an example:
+On calculation blocks, most operations are intuitive and natural to do since they powered by the [Decipad language](../language). Here's an example:
 
 ```deci live
 2 + 2
