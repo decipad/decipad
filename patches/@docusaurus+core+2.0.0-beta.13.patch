@@ -1,0 +1,14 @@
+diff --git a/node_modules/@docusaurus/core/lib/server/brokenLinks.js b/node_modules/@docusaurus/core/lib/server/brokenLinks.js
+index 0d8890d..0f98353 100644
+--- a/node_modules/@docusaurus/core/lib/server/brokenLinks.js
++++ b/node_modules/@docusaurus/core/lib/server/brokenLinks.js
+@@ -38,7 +38,8 @@ function getPageBrokenLinks({ pagePath, pageLinks, routes, }) {
+             .reduce((prev, cur) => prev.concat(cur));
+         return matchedRoutes.length === 0;
+     }
+-    return pageLinks.map(resolveLink).filter((l) => isBrokenLink(l.resolvedLink));
++    const links = Array.from(pageLinks).map((l) => Array.from(l)).flat(Infinity);
++    return links.map(resolveLink).filter((l) => (typeof l === 'string') && isBrokenLink(l.resolvedLink));
+ }
+ // The route defs can be recursive, and have a parent match-all route
+ // We don't want to match broken links like /docs/brokenLink against /docs/*

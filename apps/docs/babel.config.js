@@ -9,4 +9,5 @@ module.exports = {
     '@emotion/babel-preset-css-prop',
   ],
   plugins: [require.resolve('@emotion/babel-plugin')],
+  sourceType: 'unambiguous',
 };
