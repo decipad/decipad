@@ -1,5 +1,5 @@
 import { Interpreter } from '@decipad/computer';
-import Fraction, { from as fractionFrom, F } from '@decipad/fraction';
+import Fraction, { from as fractionFrom } from '@decipad/fraction';
 import { Aggregator } from '../types';
 import { cellType } from '../utils/cellType';
 

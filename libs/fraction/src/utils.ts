@@ -35,7 +35,7 @@ export const isFractionLike = (f: unknown): f is FractionLike => {
   );
 };
 
-export const F = (n: number): Fraction => {
+export const F = (n: number | bigint): Fraction => {
   return new Fraction(n);
 };
 
