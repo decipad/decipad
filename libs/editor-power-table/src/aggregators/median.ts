@@ -1,19 +1,18 @@
-import { Interpreter, Result } from '@decipad/computer';
 import { Aggregator } from '../types';
-import { cellType } from '../utils/cellType';
-
-const medianOf = (
-  input: Interpreter.ResultColumn
-): Interpreter.OneResult | undefined => {};
+import { average } from './average';
 
 export const median: Aggregator = (input) => {
-  const cType = cellType(input.type);
-  const value = medianOf(input.value);
-  if (value == null) {
+  const { type, value } = input;
+  const elementCount = value.length;
+  if (elementCount < 1) {
     return undefined;
   }
-  return {
-    type: cType,
-    value: medianOf(input.value),
-  };
+  const halfLength = (value.length - 1) / 2;
+  if (elementCount % 2 === 1) {
+    // odd, just return the element in the middle
+    return { type, value: value[Math.floor(halfLength)] };
+  }
+  const centerLeftIndex = Math.floor(halfLength);
+  const centerElements = [value[centerLeftIndex], value[centerLeftIndex + 1]];
+  return average({ type, value: centerElements });
 };
