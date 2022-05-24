@@ -9,6 +9,7 @@ import {
   isExpression,
   parseBlock,
   parseOneBlock,
+  parseOneExpression,
   Result,
   RuntimeError,
   SerializedUnits,
@@ -284,8 +285,8 @@ export class Computer {
 
   getVariable(varName: string): Result.Result | null {
     const { inferContext, interpreterRealm } = this.computationRealm;
-    const type = inferContext.stack.top.get(varName);
-    const value = interpreterRealm.stack.top.get(varName);
+    const type = inferContext.stack.get(varName, 'global');
+    const value = interpreterRealm.stack.get(varName, 'global');
     return type && value
       ? { type: serializeType(type), value: value.getData() }
       : null;
@@ -317,6 +318,15 @@ export class Computer {
     );
   }
 
+  expressionResultFromText$(
+    decilang: string
+  ): Observable<Result.Result | null> {
+    const computerExpression = this.expressionResult$(
+      parseOneExpression(decilang)
+    );
+    return computerExpression;
+  }
+
   expressionResult$(expression: AST.Expression): Observable<Result.Result> {
     return this.results.pipe(
       concatMap(async (): Promise<Result.Result> => {
@@ -325,15 +335,28 @@ export class Computer {
           expression
         );
 
-        const value = await evaluateStatement(
-          this.computationRealm.interpreterRealm,
-          expression
-        );
+        try {
+          const value = await evaluateStatement(
+            this.computationRealm.interpreterRealm,
+            expression
+          );
 
-        return {
-          value: value.getData(),
-          type: serializeType(type),
-        };
+          return {
+            value: value.getData(),
+            type: serializeType(type),
+          };
+        } catch (err) {
+          return {
+            value: null,
+            type: {
+              kind: 'type-error',
+              errorCause: {
+                errType: 'free-form',
+                message: 'Magic does not believe in errors',
+              },
+            },
+          };
+        }
       }),
       distinctUntilChanged(dequal)
     );

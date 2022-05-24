@@ -1,8 +1,14 @@
 import { createInputBelow } from './page-utils/Block';
-import { focusOnBody, setUp, waitForEditorToLoad } from './page-utils/Pad';
+import {
+  focusOnBody,
+  keyPress,
+  setUp,
+  waitForEditorToLoad,
+} from './page-utils/Pad';
 
-// eslint-disable-next-line jest/no-disabled-tests
-describe('pad calculation block', () => {
+jest.setTimeout(60_000);
+
+describe('notebook input', () => {
   beforeAll(() => setUp());
   beforeAll(() => waitForEditorToLoad());
 
@@ -14,12 +20,14 @@ describe('pad calculation block', () => {
   it('can create an input', async () => {
     await focusOnBody();
     await createInputBelow('Foo', 1337);
+    await keyPress('Enter');
     expect((await page.textContent('text=1337'))!.trim()).toBe('1337');
   });
 
   it('can retrieve the value of an interactive input', async () => {
-    await focusOnBody();
     await page.keyboard.type('That foo is %Foo% .');
-    expect((await page.textContent('text=1,337'))!.trim()).toBe('1,337');
+    await keyPress('Enter');
+    const elem = await page.textContent('text=1,337');
+    expect(elem!.trim()).toBe('1,337');
   });
 });

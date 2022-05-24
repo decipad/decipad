@@ -81,7 +81,9 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           {caption}
         </div>
       </div>
-      {formulaEditor && <CodeBlock>{tableFormulaEditors}</CodeBlock>}
+      {formulaEditor && tableFormulaEditors.length > 0 && (
+        <CodeBlock>{tableFormulaEditors}</CodeBlock>
+      )}
     </div>
   );
 };

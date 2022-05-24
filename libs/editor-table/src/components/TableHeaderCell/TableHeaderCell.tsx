@@ -8,10 +8,10 @@ import {
 } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
+import { assertElementType } from '@decipad/editor-utils';
 import { findNodePath, getNodeEntry, getNodeString } from '@udecode/plate';
 import { Path } from 'slate';
 import { useSelected } from 'slate-react';
-import { assertElementType } from '@decipad/editor-utils';
 import { useDragColumn, useDropColumn, useTableActions } from '../../hooks';
 
 export const TableHeaderCell: PlateComponent = ({
