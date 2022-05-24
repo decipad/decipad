@@ -10,7 +10,7 @@ interface UsePowerTableLayoutDataReturnType {
 const { Column, ResultTransforms } = Result;
 
 const sumRowSpans = (sum: number, row: RowLayout): number => {
-  return sum + row.headerRowSpan + row.smartRowRowSpan;
+  return sum + row.headerRowSpan;
 };
 
 function toData<T>(column: Result.ColumnLike<T>): T[] {
@@ -47,8 +47,8 @@ export const layoutPower = (
       );
       const { layout: rest } = layoutPower(restDataSlice, restOfTypes);
       const subordinateRowSpan = rest.reduce(sumRowSpans, 0);
-      const smartRowRowSpan = subordinateRowSpan + 1;
-      const headerRowSpan = subordinateRowSpan + smartRowRowSpan + 1;
+      const smartRowRowSpan = subordinateRowSpan || 1 + 1;
+      const headerRowSpan = subordinateRowSpan + smartRowRowSpan;
       return {
         headerRowSpan,
         smartRowRowSpan,

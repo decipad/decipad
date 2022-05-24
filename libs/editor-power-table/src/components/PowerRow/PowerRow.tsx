@@ -18,7 +18,7 @@ export const PowerRow: FC<PowerRowProps> = ({
     <>
       <molecules.PowerTableRow>
         <atoms.PowerTableHeader
-          rowSpan={layout.headerRowSpan || 1}
+          rowSpan={layout.headerRowSpan}
           isBottomLeftHeader={isLastRow}
           isLastHeader={layout.rest.length === 0}
         >
@@ -32,7 +32,7 @@ export const PowerRow: FC<PowerRowProps> = ({
       {layout.rest.map((r, index) => {
         return <PowerRow key={index} layout={r}></PowerRow>;
       })}
-      {smartRowColSpan > 0 && layout.smartRowRowSpan > 0 && (
+      {layout.smartRowRowSpan > 0 && (
         <tr>
           <th
             colSpan={layout.restColumns.length}
