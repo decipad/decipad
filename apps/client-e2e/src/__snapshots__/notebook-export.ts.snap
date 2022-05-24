@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`Duplicate pad exports pad 1`] = `
+exports[`notebook export exports pad 1`] = `
 Object {
   "children": Array [
     Object {
