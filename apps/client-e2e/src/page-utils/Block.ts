@@ -15,7 +15,7 @@ interface CalculationBlock {
 export async function createInputBelow(identifier: string, value: number) {
   await page.click('[contenteditable] p >> nth=-1');
 
-  await page.keyboard.type('/input');
+  await page.keyboard.insertText('/input');
 
   await waitForExpect(async () =>
     expect(

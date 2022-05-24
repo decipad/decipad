@@ -9,7 +9,7 @@ import {
   setUp,
 } from './page-utils/Workspace';
 
-describe('Workspace', () => {
+describe('workspace modifications', () => {
   beforeAll(async () => {
     await setUp();
   });

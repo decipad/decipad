@@ -1,16 +1,16 @@
 /* eslint-disable jest/expect-expect */
-import { timeout } from '@decipad/utils';
 import { initialWorkspace } from '@decipad/initial-workspace';
+import { timeout } from '@decipad/utils';
 import waitForExpect from 'wait-for-expect';
 import { setUp, waitForEditorToLoad } from './page-utils/Pad';
 import {
-  navigateToWorkspacePage,
   duplicatePad,
-  getPadList,
   followPad,
+  getPadList,
+  navigateToWorkspacePage,
 } from './page-utils/Workspace';
 
-describe('Duplicate pad', () => {
+describe('notebook duplicate', () => {
   let padToCopyIndex = -1;
   let padCopyIndex = -1;
   beforeAll(() => setUp());
