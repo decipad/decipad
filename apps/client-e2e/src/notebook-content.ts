@@ -1,3 +1,4 @@
+import percySnapshot from '@percy/playwright';
 import {
   focusOnBody,
   keyPress,
@@ -5,7 +6,7 @@ import {
   waitForEditorToLoad,
 } from './page-utils/Pad';
 
-describe('pad content', () => {
+describe('notebook content', () => {
   beforeAll(() => setUp());
   beforeAll(() => waitForEditorToLoad());
 
@@ -27,6 +28,9 @@ describe('pad content', () => {
       'text=this is the content for the first paragraph'
     );
     await p.selectText();
+
+    await percySnapshot(page, 'Notebook: Text Toolbar');
+
     await page.click('button:has-text("code")');
     expect(await page.$$('code')).toHaveLength(1);
     await page.click('button:has-text("code")');
