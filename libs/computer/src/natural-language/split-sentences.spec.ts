@@ -1,4 +1,4 @@
-import { splitSentences } from './nlp-utils';
+import { splitSentences } from './split-sentences';
 
 it('Returns empty array if text is empty', () => {
   expect(splitSentences('')).toMatchInlineSnapshot(`Array []`);
