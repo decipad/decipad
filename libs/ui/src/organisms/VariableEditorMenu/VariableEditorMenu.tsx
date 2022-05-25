@@ -45,6 +45,11 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
   <MenuList root dropdown trigger={trigger}>
     {variant === 'slider' && [
       <InputMenuItem
+        error={
+          max != null && min != null && Number(max) < Number(min)
+            ? `Must be bigger than ${min}`
+            : undefined
+        }
         key="max"
         label="Maximum value"
         onChange={onChangeMax}
@@ -52,6 +57,11 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
         value={max}
       />,
       <InputMenuItem
+        error={
+          max != null && min != null && Number(min) > Number(max)
+            ? `Must be lower than ${max}`
+            : undefined
+        }
         key="min"
         label="Minimim value"
         onChange={onChangeMin}
@@ -59,6 +69,15 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
         value={min}
       />,
       <InputMenuItem
+        error={
+          max != null && min != null && step != null
+            ? Math.abs(Number(min) - Number(max)) < Number(step)
+              ? `Must be lower than ${Math.abs(Number(min) - Number(max))}`
+              : Number(step) === 0
+              ? 'Must be bigger than 0'
+              : undefined
+            : undefined
+        }
         key="step"
         label="Step"
         onChange={onChangeStep}

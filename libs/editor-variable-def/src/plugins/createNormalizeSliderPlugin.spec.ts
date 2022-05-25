@@ -77,3 +77,68 @@ it('normalizes value to be between min and max', () => {
     expectedSliderElement({ min: '5', max: '10', value: '10' }),
   ]);
 });
+
+it('normalizes value to a multiple of step', () => {
+  editor.children = [
+    expectedSliderElement({
+      value: '4',
+      step: '2',
+    }) as never,
+  ];
+  normalizeEditor(editor, { force: true });
+  expect(editor.children).toMatchObject([
+    expectedSliderElement({ value: '4', step: '2' }),
+  ]);
+
+  editor.children = [
+    expectedSliderElement({
+      value: '3',
+      step: '2',
+    }) as never,
+  ];
+  normalizeEditor(editor, { force: true });
+  expect(editor.children).toMatchObject([
+    expectedSliderElement({ value: '2', step: '2' }),
+  ]);
+});
+
+it('does not normalize switched min and max', () => {
+  editor.children = [
+    expectedSliderElement({
+      min: '10',
+      max: '0',
+      value: '-5',
+      step: '2',
+    }) as never,
+  ];
+  normalizeEditor(editor, { force: true });
+  expect(editor.children).toMatchObject([
+    expectedSliderElement({ min: '10', max: '0', value: '-5', step: '2' }),
+  ]);
+
+  editor.children = [
+    expectedSliderElement({
+      min: '10',
+      max: '0',
+      value: '11',
+      step: '12',
+    }) as never,
+  ];
+  normalizeEditor(editor, { force: true });
+  expect(editor.children).toMatchObject([
+    expectedSliderElement({ min: '10', max: '0', value: '11', step: '12' }),
+  ]);
+});
+
+it('does not normalize step bigger than max', () => {
+  editor.children = [
+    expectedSliderElement({
+      max: '10',
+      step: '12',
+    }) as never,
+  ];
+  normalizeEditor(editor, { force: true });
+  expect(editor.children).toMatchObject([
+    expectedSliderElement({ max: '10', step: '12' }),
+  ]);
+});

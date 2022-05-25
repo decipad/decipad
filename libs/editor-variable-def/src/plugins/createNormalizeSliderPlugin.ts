@@ -37,7 +37,7 @@ const normalize =
 
     if (
       Number(node.value) > Number(node.max) &&
-      Number(node.value) > Number(node.min)
+      Number(node.min) < Number(node.max)
     ) {
       setNodes(editor, { value: node.max }, { at: path });
       return true;
@@ -45,9 +45,18 @@ const normalize =
 
     if (
       Number(node.value) < Number(node.min) &&
-      Number(node.value) < Number(node.max)
+      Number(node.min) < Number(node.max)
     ) {
       setNodes(editor, { value: node.min }, { at: path });
+      return true;
+    }
+
+    if (
+      Number(node.value) % Number(node.step) !== 0 &&
+      Number(node.step) < Number(node.max)
+    ) {
+      setNodes(editor, { value: node.step }, { at: path });
+      return true;
     }
 
     return false;
