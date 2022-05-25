@@ -1,9 +1,9 @@
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Slider } from './Slider';
 
 it('renders a slider', () => {
-  const { getByRole } = render(<Slider />);
-  expect(getByRole('slider')).toBeVisible();
+  render(<Slider />);
+  expect(screen.getByRole('slider')).toBeVisible();
 });
 
 describe('onChange prop', () => {
