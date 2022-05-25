@@ -1,4 +1,4 @@
-import { enumerate } from '../utils';
+import { enumerate } from '@decipad/utils';
 import type { Type } from '../type';
 
 const getDimensionId = (type: Type, index: number) => type.indexedBy ?? index;
@@ -15,5 +15,9 @@ export function groupTypesByDimension(...args: Type[][]) {
       allDimensions.set(dimensionId, array);
     }
   }
-  return [...allDimensions.values()];
+  const values = [];
+  for (const value of allDimensions.values()) {
+    values.push(value);
+  }
+  return values;
 }
