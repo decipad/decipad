@@ -28,9 +28,9 @@ const knownAbbrvsRE = new RegExp(
   ].join('|') + finalPunct
 );
 
-interface SentenceOffsets {
-  start: number;
-  end: number;
+export interface TextRange {
+  offset: number;
+  length: number;
   text: string;
 }
 
@@ -39,24 +39,27 @@ export const splitSentences = (text: string) => {
     return [];
   }
   let lastIndex = 0;
-  const splits: SentenceOffsets[] = [];
+  const splits: TextRange[] = [];
   const matches = text.match(sentRE);
   if (!matches?.length) {
-    return [{ start: 0, end: text.length, text }];
+    return [{ offset: 0, length: text.length, text }];
   }
   for (const match of matches) {
-    const start = lastIndex;
-    const end = start + match.length;
-    splits.push({ start, end, text: match });
-    lastIndex = end + 1;
+    const offset = lastIndex;
+    splits.push({ offset, length: match.length, text: match });
+    lastIndex = offset + match.length + 1;
   }
-  const sentences: SentenceOffsets[] = [];
+  const sentences: TextRange[] = [];
   for (let i = 0; i < splits.length; i++) {
     const s = splits[i];
     if (knownAbbrvsRE.test(s.text)) {
-      const { start } = s;
-      const { end } = splits[i + 1];
-      sentences.push({ start, end, text: text.slice(start, end) });
+      const { offset } = s;
+      const length = s.length + splits[i + 1].length;
+      sentences.push({
+        offset,
+        length,
+        text: text.slice(offset, offset + length),
+      });
       i++;
       continue;
     }
