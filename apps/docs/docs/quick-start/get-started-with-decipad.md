@@ -2,7 +2,7 @@
 sidebar_position: 5
 ---
 
-# Get started with Decipad!
+# Meet Decipad
 
 ![image](https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png)
 

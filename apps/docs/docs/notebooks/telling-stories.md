@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Telling Stories
 
-Decipad notebooks are not just for numbers, you can use it as a plain text document or incorporate both. Here are some of tools you can use to build your story.
+Decipad notebooks are not just for numbers, you can create plain text documents or incorporate data and narratives. Here are some of the tools you can use to build your story.
 
 ## Notebook Title
 
