@@ -73,7 +73,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
           max != null && min != null && step != null
             ? Math.abs(Number(min) - Number(max)) < Number(step)
               ? `Must be lower than ${Math.abs(Number(min) - Number(max))}`
-              : Number(step) === 0
+              : Number(step) <= 0
               ? 'Must be bigger than 0'
               : undefined
             : undefined
