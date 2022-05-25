@@ -5,159 +5,100 @@ beforeEach(() => {
   computer = new Computer();
 });
 
-const people = [
-  'jr',
-  'mr',
-  'mrs',
-  'ms',
-  'dr',
-  'prof',
-  'sr',
-  'sens?',
-  'reps?',
-  'gov',
-  'attys?',
-  'supt',
-  'det',
-  'rev',
-];
+const openSymbols = '["\'‘“\'"[({⟨]';
+const closeSymbols = '["\'’”\'"\\])}⟩]';
+const finalPunct = '[.?!]';
+const enclosedSent = `(?<=\\s+|^)${openSymbols}?(.*?${finalPunct})(\\s${finalPunct})*${closeSymbols}?(?=\\s+|$)`;
+const simpleSent = `(?<=\\s+|^)\\S(.*?${finalPunct})(\\s${finalPunct})*(?=\\s+|$)`;
 
-const army = ['col', 'gen', 'lt', 'cmdr', 'adm', 'capt', 'sgt', 'cpl', 'maj'];
-const institutes = ['dept', 'univ', 'assn', 'bros'];
-const companies = ['inc', 'ltd', 'co', 'corp'];
-const places = [
-  'arc',
-  'al',
-  'ave',
-  'blv?d',
-  'cl',
-  'ct',
-  'cres',
-  'dr',
-  'expy?',
-  'dist',
-  'mt',
-  'ft',
-  'fw?y',
-  'hwa?y',
-  'la',
-  'pde?',
-  'pl',
-  'plz',
-  'rd',
-  'st',
-  'tce',
-  'ala',
-  'ariz',
-  'ark',
-  'cal',
-  'calif',
-  'col',
-  'colo',
-  'conn',
-  'del',
-  'fed',
-  'fla',
-  'ga',
-  'ida',
-  'id',
-  'ill',
-  'ind',
-  'ia',
-  'kan',
-  'kans',
-  'ken',
-  'ky',
-  'la',
-  'me',
-  'md',
-  'is',
-  'mass',
-  'mich',
-  'minn',
-  'miss',
-  'mo',
-  'mont',
-  'neb',
-  'nebr',
-  'nev',
-  'mex',
-  'okla',
-  'ok',
-  'ore',
-  'penna',
-  'penn',
-  'pa',
-  'dak',
-  'tenn',
-  'tex',
-  'ut',
-  'vt',
-  'va',
-  'wash',
-  'wis',
-  'wisc',
-  'wy',
-  'wyo',
-  'usafa',
-  'alta',
-  'man',
-  'ont',
-  'qué',
-  'sask',
-  'yuk',
-];
-const months = [
-  'jan',
-  'feb',
-  'mar',
-  'apr',
-  'may',
-  'jun',
-  'jul',
-  'aug',
-  'sep',
-  'oct',
-  'nov',
-  'dec',
-  'sept',
-];
-const misc = ['vs', 'etc', 'no', 'esp'];
-
-
-const abbrv = [...people, ...army, ...institutes, ...companies, ...places, ...misc, ...months].join('|');
+// copied from natural.js SentenceTokenizer
+const sentRE = new RegExp(`${enclosedSent}|${simpleSent}`, 'gs');
 
 
 const splitSentences = (text: string) => {
-  //return text.split(/[.!?]/).filter((s) => !!s);
-  //return text.split(superRE).filter((s) => !!s);
-  const superRE = /?.!(?:\s|$)/gi;
-  let lastIndex = 0;
-  console.log(superRE)
-  const sents = [];
-  for(const match of text.matchAll(superRE)){
-    const start = lastIndex+1;
-    const end = match.index;
-    offsets.push({
-      start, 
-      end, 
-      text: text.slice(start, end)
-    })
+  if (!text) {
+    return [];
   }
-  return offsets;
+  let lastIndex = 0;
+  const sentences = [];
+  const matches = text.match(sentRE);
+  if (!matches?.length) {
+    return [{ start: 0, end: text.length, text }];
+  }
+  for (const match of matches) {
+    const start = lastIndex;
+    const end = start + match.length;
+    sentences.push({ start, end, text: match });
+    lastIndex = end + 1;
+  }
+  return sentences;
 };
 
-it('Split super basic period ended sentences', () => {
-  expect(splitSentences('Hello world! Boring shit.')).toMatchInlineSnapshot(`
+it('Returns empty array if text is empty', () => {
+  expect(splitSentences('')).toMatchInlineSnapshot(`Array []`);
+});
+it('Returns whole string if it cannot be split', () => {
+  expect(splitSentences("There's no punctiation here")).toMatchInlineSnapshot(`
     Array [
-      "Hello world",
-      " Boring shit",
+      Object {
+        "end": 27,
+        "start": 0,
+        "text": "There's no punctiation here",
+      },
     ]
   `);
 });
 
-it.todo('multiline strings work')
+it('Split super basic period ended sentences', () => {
+  expect(splitSentences('Hello world! Boring shit.')).toMatchInlineSnapshot(`
+    Array [
+      Object {
+        "end": 12,
+        "start": 0,
+        "text": "Hello world!",
+      },
+      Object {
+        "end": 25,
+        "start": 13,
+        "text": "Boring shit.",
+      },
+    ]
+  `);
+});
 
+it('Works on multiline strings', () => {
+  expect(
+    splitSentences(
+      'This string.\nHas a lot. Of sentences.\nDistributed in\nmultiple lines.'
+    )
+  ).toMatchInlineSnapshot(`
+    Array [
+      Object {
+        "end": 12,
+        "start": 0,
+        "text": "This string.",
+      },
+      Object {
+        "end": 23,
+        "start": 13,
+        "text": "Has a lot.",
+      },
+      Object {
+        "end": 37,
+        "start": 24,
+        "text": "Of sentences.",
+      },
+      Object {
+        "end": 68,
+        "start": 38,
+        "text": "Distributed in
+    multiple lines.",
+      },
+    ]
+  `);
+});
+
+it.todo('multiline strings work');
 
 // expect.addSnapshotSerializer[{
 //   test: [] => // is result from thing
