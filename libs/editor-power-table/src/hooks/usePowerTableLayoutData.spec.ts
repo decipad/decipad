@@ -22,7 +22,7 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toEqual([]);
+    expect(layoutPowerData(table.value, table.type)).toEqual({ layout: [] });
   });
 
   it('lays out empty a one-column one-cell table', () => {
@@ -33,17 +33,23 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toEqual([
-      {
-        rest: [],
-        rowSpan: 1,
-        type: {
-          kind: 'number',
-          unit: null,
+    expect(layoutPowerData(table.value, table.type)).toEqual({
+      layout: [
+        {
+          headerRowSpan: 1,
+          smartRowRowSpan: 0,
+          firstRow: 0,
+          lastRow: 0,
+          rest: [],
+          restColumns: [],
+          type: {
+            kind: 'number',
+            unit: null,
+          },
+          value: F(1),
         },
-        value: F(1),
-      },
-    ]);
+      ],
+    });
   });
 
   it('lays out an un-groupable one-column multi-cell table', () => {
@@ -54,35 +60,49 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toEqual([
-      {
-        value: F(1),
-        rowSpan: 1,
-        type: {
-          kind: 'number',
-          unit: null,
+    expect(layoutPowerData(table.value, table.type)).toEqual({
+      layout: [
+        {
+          headerRowSpan: 1,
+          smartRowRowSpan: 0,
+          firstRow: 0,
+          lastRow: 0,
+          value: F(1),
+          type: {
+            kind: 'number',
+            unit: null,
+          },
+          rest: [],
+          restColumns: [],
         },
-        rest: [],
-      },
-      {
-        value: F(2),
-        rowSpan: 1,
-        type: {
-          kind: 'number',
-          unit: null,
+        {
+          headerRowSpan: 1,
+          smartRowRowSpan: 0,
+          firstRow: 1,
+          lastRow: 1,
+          value: F(2),
+          type: {
+            kind: 'number',
+            unit: null,
+          },
+          rest: [],
+          restColumns: [],
         },
-        rest: [],
-      },
-      {
-        value: F(3),
-        rowSpan: 1,
-        type: {
-          kind: 'number',
-          unit: null,
+        {
+          headerRowSpan: 1,
+          smartRowRowSpan: 0,
+          firstRow: 2,
+          lastRow: 2,
+          value: F(3),
+          type: {
+            kind: 'number',
+            unit: null,
+          },
+          rest: [],
+          restColumns: [],
         },
-        rest: [],
-      },
-    ]);
+      ],
+    });
   });
 
   it('lays out a groupable one-column multi-cell table', () => {
@@ -93,26 +113,36 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toEqual([
-      {
-        rest: [],
-        rowSpan: 1,
-        type: {
-          kind: 'number',
-          unit: null,
+    expect(layoutPowerData(table.value, table.type)).toEqual({
+      layout: [
+        {
+          headerRowSpan: 1,
+          smartRowRowSpan: 0,
+          firstRow: 0,
+          lastRow: 0,
+          type: {
+            kind: 'number',
+            unit: null,
+          },
+          value: F(1),
+          rest: [],
+          restColumns: [],
         },
-        value: F(1),
-      },
-      {
-        rest: [],
-        rowSpan: 1,
-        type: {
-          kind: 'number',
-          unit: null,
+        {
+          headerRowSpan: 1,
+          smartRowRowSpan: 0,
+          firstRow: 1,
+          lastRow: 1,
+          value: F(2),
+          type: {
+            kind: 'number',
+            unit: null,
+          },
+          rest: [],
+          restColumns: [],
         },
-        value: F(2),
-      },
-    ]);
+      ],
+    });
   });
 
   it('lays out a un-groupable two-column multi-cell table', () => {
@@ -129,65 +159,116 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toEqual([
-      {
-        value: F(1),
-        rowSpan: 2,
-        type: {
-          kind: 'number',
-          unit: null,
-        },
-        rest: [
-          {
-            rest: [],
-            rowSpan: 1,
-            type: {
-              kind: 'number',
-              unit: null,
-            },
-            value: F(4),
+
+    expect(layoutPowerData(table.value, table.type)).toEqual({
+      layout: [
+        {
+          headerRowSpan: 2,
+          smartRowRowSpan: 1,
+          firstRow: 0,
+          lastRow: 1,
+          value: F(1),
+          type: {
+            kind: 'number',
+            unit: null,
           },
-        ],
-      },
-      {
-        value: F(2),
-        rowSpan: 2,
-        type: {
-          kind: 'number',
-          unit: null,
-        },
-        rest: [
-          {
-            rest: [],
-            rowSpan: 1,
-            type: {
-              kind: 'number',
-              unit: null,
+          rest: [
+            {
+              headerRowSpan: 1,
+              smartRowRowSpan: 0,
+              firstRow: 0,
+              lastRow: 0,
+              value: F(4),
+              type: {
+                kind: 'number',
+                unit: null,
+              },
+              rest: [],
+              restColumns: [],
             },
-            value: F(5),
-          },
-        ],
-      },
-      {
-        value: F(3),
-        rowSpan: 2,
-        type: {
-          kind: 'number',
-          unit: null,
-        },
-        rest: [
-          {
-            rest: [],
-            rowSpan: 1,
-            type: {
-              kind: 'number',
-              unit: null,
+          ],
+          restColumns: [
+            {
+              type: {
+                kind: 'number',
+                unit: null,
+              },
+              value: [F(4)],
             },
-            value: F(6),
+          ],
+        },
+        {
+          headerRowSpan: 2,
+          smartRowRowSpan: 1,
+          firstRow: 2,
+          lastRow: 3,
+          value: F(2),
+          type: {
+            kind: 'number',
+            unit: null,
           },
-        ],
-      },
-    ]);
+          rest: [
+            {
+              headerRowSpan: 1,
+              smartRowRowSpan: 0,
+              firstRow: 2,
+              lastRow: 2,
+              value: F(5),
+              type: {
+                kind: 'number',
+                unit: null,
+              },
+              rest: [],
+              restColumns: [],
+            },
+          ],
+          restColumns: [
+            {
+              type: {
+                kind: 'number',
+                unit: null,
+              },
+              value: [F(5)],
+            },
+          ],
+        },
+        {
+          headerRowSpan: 2,
+          smartRowRowSpan: 1,
+          firstRow: 4,
+          lastRow: 5,
+          value: F(3),
+          type: {
+            kind: 'number',
+            unit: null,
+          },
+          rest: [
+            {
+              headerRowSpan: 1,
+              smartRowRowSpan: 0,
+              firstRow: 4,
+              lastRow: 4,
+              value: F(6),
+              type: {
+                kind: 'number',
+                unit: null,
+              },
+              rest: [],
+              restColumns: [],
+            },
+          ],
+          restColumns: [
+            {
+              type: {
+                kind: 'number',
+                unit: null,
+              },
+              value: [F(6)],
+            },
+          ],
+        },
+      ],
+    });
   });
 
   it('lays out a groupable two-column multi-cell table', () => {
@@ -204,54 +285,93 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toEqual([
-      {
-        rest: [
-          {
-            rest: [],
-            rowSpan: 1,
-            type: {
-              kind: 'number',
-              unit: null,
-            },
-            value: F(4),
+
+    expect(layoutPowerData(table.value, table.type)).toEqual({
+      layout: [
+        {
+          headerRowSpan: 3,
+          smartRowRowSpan: 1,
+          firstRow: 0,
+          lastRow: 2,
+          value: F(1),
+          type: {
+            kind: 'number',
+            unit: null,
           },
-          {
-            rest: [],
-            rowSpan: 1,
-            type: {
-              kind: 'number',
-              unit: null,
+          rest: [
+            {
+              headerRowSpan: 1,
+              smartRowRowSpan: 0,
+              value: F(4),
+              type: {
+                kind: 'number',
+                unit: null,
+              },
+              rest: [],
+              restColumns: [],
+              firstRow: 0,
+              lastRow: 0,
             },
-            value: F(6),
-          },
-        ],
-        rowSpan: 3,
-        type: {
-          kind: 'number',
-          unit: null,
+            {
+              headerRowSpan: 1,
+              smartRowRowSpan: 0,
+              value: F(6),
+              type: {
+                kind: 'number',
+                unit: null,
+              },
+              rest: [],
+              restColumns: [],
+              firstRow: 1,
+              lastRow: 1,
+            },
+          ],
+          restColumns: [
+            {
+              type: {
+                kind: 'number',
+                unit: null,
+              },
+              value: [F(4), F(6)],
+            },
+          ],
         },
-        value: F(1),
-      },
-      {
-        rest: [
-          {
-            rest: [],
-            rowSpan: 1,
-            type: {
-              kind: 'number',
-              unit: null,
-            },
-            value: F(5),
+        {
+          headerRowSpan: 2,
+          smartRowRowSpan: 1,
+          firstRow: 3,
+          lastRow: 4,
+          value: F(2),
+          type: {
+            kind: 'number',
+            unit: null,
           },
-        ],
-        rowSpan: 2,
-        type: {
-          kind: 'number',
-          unit: null,
+          rest: [
+            {
+              headerRowSpan: 1,
+              smartRowRowSpan: 0,
+              firstRow: 3,
+              lastRow: 3,
+              value: F(5),
+              type: {
+                kind: 'number',
+                unit: null,
+              },
+              rest: [],
+              restColumns: [],
+            },
+          ],
+          restColumns: [
+            {
+              type: {
+                kind: 'number',
+                unit: null,
+              },
+              value: [F(5)],
+            },
+          ],
         },
-        value: F(2),
-      },
-    ]);
+      ],
+    });
   });
 });

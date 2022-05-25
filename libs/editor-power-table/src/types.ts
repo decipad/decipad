@@ -11,6 +11,8 @@ export interface RowLayout {
   type: SerializedType;
   rest: RowLayout[];
   restColumns: Result.Result[];
+  firstRow?: number;
+  lastRow?: number;
 }
 
 export type PowerTableDataLayout = RowLayout[];

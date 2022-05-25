@@ -15,24 +15,22 @@ export const PowerRow: FC<PowerRowProps> = ({
 }: PowerRowProps) => {
   const smartRowColSpan = layout.restColumns.length;
   return (
-    <>
-      <molecules.PowerTableRow>
-        <atoms.PowerTableHeader
-          rowSpan={layout.headerRowSpan}
-          isBottomLeftHeader={isLastRow}
-          isLastHeader={layout.rest.length === 0}
-        >
-          <organisms.CodeResult
-            value={layout.value as Result.Result['value']}
-            variant="inline"
-            type={layout.type}
-          />
-        </atoms.PowerTableHeader>
-      </molecules.PowerTableRow>
+    <molecules.PowerTableRow>
+      <atoms.PowerTableHeader
+        rowSpan={layout.headerRowSpan}
+        isBottomLeftHeader={isLastRow}
+        isLastHeader={layout.rest.length === 0}
+      >
+        <organisms.CodeResult
+          value={layout.value as Result.Result['value']}
+          variant="inline"
+          type={layout.type}
+        />
+      </atoms.PowerTableHeader>
       {layout.rest.map((r, index) => {
         return <PowerRow key={index} layout={r}></PowerRow>;
       })}
-      {layout.smartRowRowSpan > 0 && (
+      {layout.smartRowRowSpan > 0 && layout.restColumns.length > 0 && (
         <tr>
           <th
             colSpan={layout.restColumns.length}
@@ -42,6 +40,6 @@ export const PowerRow: FC<PowerRowProps> = ({
           </th>
         </tr>
       )}
-    </>
+    </molecules.PowerTableRow>
   );
 };
