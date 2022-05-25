@@ -1,7 +1,7 @@
 import { FC } from 'react';
 import { SerializedType, Interpreter } from '@decipad/computer';
 import { usePowerTableLayoutData } from '../../hooks';
-import { PowerRow } from '../PowerRow';
+import { PowerHeader, PowerTableDataLayout, SmartRow } from '..';
 
 interface PowerTableDataProps {
   data: Interpreter.ResultTable;
@@ -13,17 +13,12 @@ export const PowerTableData: FC<PowerTableDataProps> = ({
   columnTypes,
 }) => {
   const { layout } = usePowerTableLayoutData(data, columnTypes);
-  const lastIndex = layout.length - 1;
 
   return (
-    <>
-      {layout.map((rowLayout, index) => (
-        <PowerRow
-          key={index}
-          layout={rowLayout}
-          isLastRow={index === lastIndex}
-        />
-      ))}
-    </>
+    <PowerTableDataLayout
+      layout={layout}
+      Header={PowerHeader}
+      Smart={SmartRow}
+    />
   );
 };

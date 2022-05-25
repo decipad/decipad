@@ -7,17 +7,12 @@ type SmartColumn = Result.Result;
 
 interface SmartRowProps {
   columns: SmartColumn[];
-  rowSpan: number;
 }
 
-export const SmartRow: FC<SmartRowProps> = ({
-  columns,
-  rowSpan,
-}: SmartRowProps) => {
+export const SmartRow: FC<SmartRowProps> = ({ columns }: SmartRowProps) => {
   const { columnAggregations } = useSmartColumns(columns);
   return (
     <templates.SmartRow
-      rowSpan={rowSpan}
       columnAggregations={columnAggregations}
     ></templates.SmartRow>
   );

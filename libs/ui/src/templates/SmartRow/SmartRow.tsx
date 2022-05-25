@@ -12,41 +12,37 @@ export interface ColumnAggregation<T extends string> {
 
 export interface SmartRowProps<T extends string> {
   columnAggregations: ColumnAggregation<T>[];
-  rowSpan?: number;
 }
 
 export function SmartRow<T extends string = string>({
   columnAggregations,
-  rowSpan = 1,
 }: SmartRowProps<T>): ReturnType<FC> {
   return (
-    <tr>
-      {columnAggregations.map((aggregation, index) => {
+    <>
+      {columnAggregations.map((aggregation) => {
         const {
           availableAggregationTypes,
           selectedAggregationType,
           onChangeAggregationType,
         } = aggregation;
         return (
-          <td rowSpan={rowSpan} key={index}>
-            <>
-              <molecules.LabeledSelect
-                label="choose"
-                options={availableAggregationTypes}
-                value={selectedAggregationType}
-                onChange={onChangeAggregationType}
-              ></molecules.LabeledSelect>
-              {aggregation.type && aggregation.value && (
-                <organisms.CodeResult
-                  variant="inline"
-                  type={aggregation.type}
-                  value={aggregation.value}
-                />
-              )}
-            </>
-          </td>
+          <>
+            <molecules.LabeledSelect
+              label="choose"
+              options={availableAggregationTypes}
+              value={selectedAggregationType}
+              onChange={onChangeAggregationType}
+            ></molecules.LabeledSelect>
+            {aggregation.type && aggregation.value && (
+              <organisms.CodeResult
+                variant="inline"
+                type={aggregation.type}
+                value={aggregation.value}
+              />
+            )}
+          </>
         );
       })}
-    </tr>
+    </>
   );
 }

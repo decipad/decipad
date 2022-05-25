@@ -125,6 +125,8 @@ export const PowerTable: PlateComponent = ({
     injectObservable: columnChanges$,
   });
 
+  console.log(editor.children);
+
   return (
     <div {...attributes}>
       {!deleted && (

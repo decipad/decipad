@@ -47,7 +47,7 @@ export const layoutPower = (
     const rest = layoutPower(restDataSlice, restOfTypes);
     const subordinateRowSpan = rest.reduce(sumRowSpans, 0);
     const smartRowRowSpan = restDataSlice.length > 0 ? 1 : 0;
-    const headerRowSpan = subordinateRowSpan + smartRowRowSpan || 1;
+    const headerRowSpan = subordinateRowSpan + smartRowRowSpan + 1;
     return {
       headerRowSpan,
       smartRowRowSpan,
