@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
 import type { Image, Root } from 'mdast';
 import remarkParse from 'remark-parse';
 import unified from 'unified';
