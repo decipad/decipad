@@ -95,6 +95,7 @@ export interface ImageElement extends BaseElement {
   children: [EmptyText];
   url: string;
   alt?: string;
+  desc?: string;
 }
 
 // Code
