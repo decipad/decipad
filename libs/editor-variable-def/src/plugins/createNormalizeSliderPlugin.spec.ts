@@ -78,30 +78,6 @@ it('normalizes value to be between min and max', () => {
   ]);
 });
 
-it('normalizes value to a multiple of step', () => {
-  editor.children = [
-    expectedSliderElement({
-      value: '4',
-      step: '2',
-    }) as never,
-  ];
-  normalizeEditor(editor, { force: true });
-  expect(editor.children).toMatchObject([
-    expectedSliderElement({ value: '4', step: '2' }),
-  ]);
-
-  editor.children = [
-    expectedSliderElement({
-      value: '3',
-      step: '2',
-    }) as never,
-  ];
-  normalizeEditor(editor, { force: true });
-  expect(editor.children).toMatchObject([
-    expectedSliderElement({ value: '2', step: '2' }),
-  ]);
-});
-
 it('does not normalize switched min and max', () => {
   editor.children = [
     expectedSliderElement({

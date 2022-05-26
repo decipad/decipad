@@ -51,14 +51,6 @@ const normalize =
       return true;
     }
 
-    if (
-      Number(node.value) % Number(node.step) !== 0 &&
-      Number(node.step) < Number(node.max)
-    ) {
-      setNodes(editor, { value: node.step }, { at: path });
-      return true;
-    }
-
     return false;
   };
 
