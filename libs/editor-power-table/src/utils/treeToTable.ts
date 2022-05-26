@@ -1,73 +1,108 @@
-function traversalRowSpan<TLeaf, TElement extends Element>(
-  tree: Tree<TLeaf, TElement>
-) {
-  // [widths,depth]
-  if (typeof tree == 'string') {
+/* eslint-disable no-param-reassign */
+type BaseNode = {
+  rowspan?: number;
+  colspan?: number;
+  depth?: number;
+};
+
+type Leaf<TLeaf = Record<string, unknown>> = BaseNode & TLeaf;
+
+type Element<TLeaf, TElement> = BaseNode & {
+  children: Array<Node<TLeaf, TElement>>;
+};
+
+type Node<TLeaf, TElement> = Element<TLeaf, TElement> | Leaf<TLeaf>;
+
+type Trace<TLeaf, TElement> = {
+  trace: number;
+  colspan: number;
+  rowspan: number;
+};
+
+function isElement<
+  TLeaf extends BaseNode,
+  TElement extends Element<TLeaf, TElement>
+>(n: Node<TLeaf, TElement>): n is Element<TLeaf, TElement> {
+  return (
+    'children' in n && Array.isArray((n as Element<TLeaf, TElement>).children)
+  );
+}
+
+function traversalRowSpan<
+  TLeaf extends Leaf,
+  TElement extends Element<TLeaf, TElement>
+>(tree: Node<TLeaf, TElement>): Node<TLeaf, TElement> {
+  if (!isElement(tree)) {
     return {
+      ...tree,
       rowspan: 1,
       depth: 1,
     };
   }
   const res = {
+    ...tree,
     rowspan: 0,
     depth: 0,
-    child: {},
-  };
-  for (const index in tree) {
-    const node = tree[index];
+    children: [],
+  } as unknown as TElement;
+  for (const node of tree.children) {
     const nSpan = traversalRowSpan(node);
-    res.child[index] = nSpan;
-    res.rowspan += nSpan.rowspan;
-    res.depth = Math.max(res.depth, nSpan.depth + 1); // parentNode - current
+    res.children.push(nSpan);
+    res.rowspan = (res.rowspan || 0) + (nSpan.rowspan || 0);
+    res.depth = Math.max(res.depth || 0, (nSpan.depth || 0) + 1); // parentNode - current
   }
   return res;
 }
 
-function traversalColSpan(tree, pDepth) {
+function traversalColSpan<TLeaf, TElement>(
+  tree: Node<TLeaf, TElement>,
+  pDepth = 0
+): Node<TLeaf, TElement> {
   if (!pDepth) {
     tree.colspan = 1;
   } else {
-    tree.colspan = pDepth - tree.depth;
+    tree.colspan = pDepth - (tree.depth || 0);
   }
-  if (tree.child) {
-    for (const index in tree.child) {
-      tree.child[index] = traversalColSpan(tree.child[index], tree.depth);
-    }
+  if (isElement(tree)) {
+    tree.children.forEach((child, index) => {
+      tree.children[index] = traversalColSpan(child, tree.depth || 0);
+    });
   }
   return tree;
 }
-function traversalToTable(tree) {
-  const res = [];
-  var toArray = (tree, i, p) => {
-    if (p) {
-      for (let j = 0; j < tree.rowspan; j++) {
-        res[i + j] = res[i + j] || [];
+
+function traversalToTable<TLeaf, TElement>(
+  root: Node<TLeaf, TElement>
+): Array<Trace<TLeaf, TElement>>[] {
+  if (!isElement(root)) {
+    throw new Error('Expected root to be element with children');
+  }
+  const res: Array<Trace<TLeaf, TElement>[]> = [];
+  const toArray = (tree: Node<TLeaf, TElement>, i: number, p = 0) => {
+    if (p > 0) {
+      for (let j = 0; j < (tree.rowspan || 0); j += 1) {
+        const index = i + j;
+        res[index] = res[index] || [];
       }
       res[i].push({
         trace: p,
-        colspan: tree.colspan,
-        rowspan: tree.rowspan,
+        colspan: tree.colspan || 0,
+        rowspan: tree.rowspan || 0,
       });
     }
-    for (const q in tree.child) {
-      toArray(tree.child[q], i, q);
-      i += tree.child[q].rowspan;
+    if (isElement(tree)) {
+      tree.children.forEach((child, q) => {
+        toArray(child, i, q);
+        i += tree.children[q]?.rowspan || 0;
+      });
     }
   };
-  toArray(tree, 0);
+  toArray(root, 0);
   return res;
 }
 
-interface Element {
-  children: Array<Element>;
-}
-
-type Node<TLeaf, TElement> = TElement | TLeaf;
-
-type Tree<TLeaf, TElement> = Array<Node<TLeaf, TElement>>;
-
-export function treeToTable<TLeaf, TElement extends Element = Element>(
-  tree: Tree<TLeaf, TElement>
-) {
-  return traversalToTable(traversalColSpan(traversalRowSpan(tree)));
+export function treeToTable<TLeaf, TElement>(
+  root: Element<TLeaf, TElement>
+): Array<Trace<TLeaf, TElement>>[] {
+  return traversalToTable(traversalColSpan(traversalRowSpan(root)));
 }
