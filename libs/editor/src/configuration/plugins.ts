@@ -30,7 +30,12 @@ import {
   createUpdateComputerPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
-import { ELEMENT_IMAGE, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import {
+  ELEMENT_IMAGE,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_TABLE,
+  ELEMENT_VARIABLE_DEF,
+} from '@decipad/editor-types';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import {
   createAutoformatPlugin,
@@ -92,7 +97,11 @@ export const plugins = (computer: Computer): ReturnType<typeof createPlugins> =>
       // media elements
       createImagePlugin(),
       createSelectOnBackspacePlugin({
-        options: { query: { allow: [ELEMENT_IMAGE] } },
+        options: {
+          query: {
+            allow: [ELEMENT_IMAGE, ELEMENT_TABLE, ELEMENT_VARIABLE_DEF],
+          },
+        },
       }),
 
       // creating elements

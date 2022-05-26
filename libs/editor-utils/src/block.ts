@@ -1,8 +1,9 @@
 import {
   ElementKind,
+  ELEMENT_BLOCKQUOTE,
+  ELEMENT_IMAGE,
   ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
-  ELEMENT_BLOCKQUOTE,
 } from '@decipad/editor-types';
 import { getNode, insertNodes, TEditor, TElement } from '@udecode/plate';
 import { Editor, Path, Transforms } from 'slate';
@@ -65,6 +66,19 @@ export const insertBlockOfTypeBelow = (
   insertNodes<TElement>(
     editor,
     { type, children: [{ text: '' }] },
+    { at: requirePathBelowBlock(editor, path) }
+  );
+};
+
+export const insertImageBelow = (
+  editor: Editor,
+  path: Path,
+  url: string,
+  alt?: string
+): void => {
+  insertNodes<TElement>(
+    editor,
+    { type: ELEMENT_IMAGE, children: [{ text: '' }], url, alt },
     { at: requirePathBelowBlock(editor, path) }
   );
 };

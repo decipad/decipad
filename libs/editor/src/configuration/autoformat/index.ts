@@ -9,6 +9,7 @@ export const autoformatRules = [
   ...autoformatLists,
   ...autoformatMarks,
   ...autoformatLinks,
+  //...autoformatImages,
   ...autoformatPunctuation,
   ...autoformatArrow,
 ];
