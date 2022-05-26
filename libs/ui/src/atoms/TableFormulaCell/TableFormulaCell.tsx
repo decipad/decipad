@@ -1,13 +1,7 @@
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import {
-  cssVar,
-  grey50,
-  p12Medium,
-  p14Medium,
-  setCssVar,
-} from '../../primitives';
+import { cssVar, p12Medium, p14Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
 
@@ -17,8 +11,7 @@ const tdBaseStyles = css(p14Medium, {
   display: 'grid',
   overflowX: 'hidden',
   alignItems: 'center',
-  backgroundColor: grey50.rgb,
-
+  backgroundColor: cssVar('tintedBackgroundColor'),
   minHeight: table.tdMinHeight,
   verticalAlign: 'middle',
 
