@@ -63,7 +63,6 @@ export function useChangedEditorElement() {
     ) => {
       const subscription = observable
         .pipe(
-          map((v) => v),
           map(() => selector(editor)),
           catchError(() => {
             subscription.unsubscribe();
