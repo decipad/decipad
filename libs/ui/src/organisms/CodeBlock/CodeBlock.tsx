@@ -6,7 +6,6 @@ const codeBlockStyles = css({
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '10px',
   backgroundColor: cssVar('highlightColor'),
-  marginBottom: '8px',
 });
 
 interface CodeBlockProps {
