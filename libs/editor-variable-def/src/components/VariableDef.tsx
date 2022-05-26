@@ -1,25 +1,19 @@
-import { useCallback, useState } from 'react';
-import { organisms } from '@decipad/ui';
+import { DraggableBlock } from '@decipad/editor-components';
 import {
-  PlateComponent,
-  ELEMENT_VARIABLE_DEF,
-  ELEMENT_CODE_LINE,
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
+  ELEMENT_VARIABLE_DEF,
+  PlateComponent,
+  useTEditorState,
+  VariableDefinitionElement,
 } from '@decipad/editor-types';
-import { ReactEditor, useSlate } from 'slate-react';
-import { PlateEditor, serializeHtml } from '@udecode/plate';
-import copy from 'copy-to-clipboard';
-import { Node, Transforms } from 'slate';
-import {
-  findPath,
-  insertNodeIntoColumns,
-  safeDelete,
-} from '@decipad/editor-utils';
-import { DraggableBlock } from '@decipad/editor-components';
+import { insertNodeIntoColumns, safeDelete } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { organisms } from '@decipad/ui';
+import { findNodePath, PlateEditor, serializeHtml } from '@udecode/plate';
+import copy from 'copy-to-clipboard';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { getValueAsTextFromElement } from '../utils/getValueAsTextFromElement';
+import { useCallback, useState } from 'react';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -31,32 +25,11 @@ export const VariableDef: PlateComponent = ({
     throw new Error(`VariableDef is meant to render variable def elements`);
   }
 
-  const editor = useSlate();
+  const editor = useTEditorState();
   const readOnly = useIsEditorReadOnly();
-  const onConvert = useCallback(() => {
-    const path = findPath(editor as ReactEditor, element);
-    if (path) {
-      Transforms.delete(editor, { at: path });
-      const varName = Node.string(element.children[0]);
-      const expression = getValueAsTextFromElement(element);
-      Transforms.insertNodes(
-        editor,
-        {
-          id: element.id,
-          type: ELEMENT_CODE_LINE,
-          children: [
-            {
-              text: `${varName} = ${expression}`,
-            },
-          ],
-        } as Node,
-        { at: path }
-      );
-    }
-  }, [editor, element]);
 
   const onDelete = useCallback(() => {
-    const path = findPath(editor as ReactEditor, element);
+    const path = findNodePath(editor, element);
     if (path) {
       setDeleted(true);
       safeDelete(editor, path);
@@ -70,7 +43,7 @@ export const VariableDef: PlateComponent = ({
   }, [editor, element]);
 
   const onAdd = useCallback(() => {
-    const at = findPath(editor as ReactEditor, element);
+    const at = findNodePath(editor, element);
     if (at) {
       insertNodeIntoColumns(
         editor,
@@ -87,7 +60,7 @@ export const VariableDef: PlateComponent = ({
               children: [{ text: '' }],
             },
           ],
-        },
+        } as VariableDefinitionElement,
         at
       );
     }
@@ -100,14 +73,13 @@ export const VariableDef: PlateComponent = ({
   const { color } = element.children[0];
 
   return (
-    <div {...attributes} contentEditable={true}>
+    <div {...attributes} contentEditable={true} id={element.id}>
       <DraggableBlock
         blockKind="interactive"
         element={element}
         onDelete={onDelete}
       >
         <organisms.VariableEditor
-          onConvert={onConvert}
           onDelete={onDelete}
           onCopy={onCopy}
           onAdd={onAdd}

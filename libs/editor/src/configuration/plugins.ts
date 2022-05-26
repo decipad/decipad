@@ -12,6 +12,7 @@ import {
   createLayoutColumnsPlugin,
   createLinkPlugin,
   createMarksPlugins,
+  createNewElementIdOnSplitPlugin,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
   createNormalizeColumnsPlugin,
@@ -31,35 +32,35 @@ import {
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
+  createTAutoformatPlugin,
   ELEMENT_IMAGE,
   ELEMENT_PARAGRAPH,
   ELEMENT_TABLE,
   ELEMENT_VARIABLE_DEF,
+  MyEditor,
+  MyValue,
 } from '@decipad/editor-types';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import {
-  createAutoformatPlugin,
   createBlockquotePlugin,
   createDndPlugin,
   createExitBreakPlugin,
   createHeadingPlugin,
   createImagePlugin,
   createListPlugin,
-  createNodeIdPlugin,
   createParagraphPlugin,
   createPlugins,
   createResetNodePlugin,
   createSelectOnBackspacePlugin,
   createTrailingBlockPlugin,
 } from '@udecode/plate';
-import { nanoid } from 'nanoid';
 import { autoformatRules } from './autoformat';
 import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
-export const plugins = (computer: Computer): ReturnType<typeof createPlugins> =>
-  createPlugins(
+export const plugins = (computer: Computer) =>
+  createPlugins<MyValue, MyEditor>(
     [
       // basic blocks
       createParagraphPlugin(),
@@ -73,7 +74,7 @@ export const plugins = (computer: Computer): ReturnType<typeof createPlugins> =>
       createLayoutColumnsPlugin(),
 
       // structure enforcement
-      createNodeIdPlugin({ options: { idCreator: nanoid } }),
+      createNewElementIdOnSplitPlugin(),
       createNormalizeEditorPlugin(),
       createNormalizeVoidPlugin(),
       createNormalizeRichTextBlockPlugin(),
@@ -105,9 +106,12 @@ export const plugins = (computer: Computer): ReturnType<typeof createPlugins> =>
       }),
 
       // creating elements
-      ...createMarksPlugins(),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ...(createMarksPlugins() as any[]),
       createLinkPlugin(),
-      createAutoformatPlugin({ options: { rules: autoformatRules } }),
+      createTAutoformatPlugin({
+        options: { rules: autoformatRules },
+      }),
       createAutoFormatCodeBlockPlugin(),
 
       // code editing
@@ -123,7 +127,7 @@ export const plugins = (computer: Computer): ReturnType<typeof createPlugins> =>
       createVariableDefPlugin(computer),
 
       // tables
-      createTablePlugin(),
+      createTablePlugin(computer),
 
       // plots
       createPlotPlugin(),
