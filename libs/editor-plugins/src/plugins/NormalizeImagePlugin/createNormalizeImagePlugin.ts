@@ -1,28 +1,32 @@
 /* eslint-disable no-param-reassign */
-import { ELEMENT_IMAGE } from '@decipad/editor-types';
-import { isElement, TNode } from '@udecode/plate';
-import { Editor, Node, NodeEntry, Transforms } from 'slate';
+import { ELEMENT_IMAGE, MyEditor, MyNodeEntry } from '@decipad/editor-types';
+import {
+  getNodeChildren,
+  getNodeString,
+  isElement,
+  unwrapNodes,
+} from '@udecode/plate';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
-const normalizeImage = (editor: Editor) => (entry: NodeEntry) => {
-  const [node, path] = entry as NodeEntry<TNode>;
+const normalizeImage = (editor: MyEditor) => (entry: MyNodeEntry) => {
+  const [node, path] = entry;
 
-  if (node.type === ELEMENT_IMAGE) {
+  if (isElement(node) && node.type === ELEMENT_IMAGE) {
     if (normalizeExcessProperties(editor, entry, ['url', 'alt', 'desc'])) {
       return true;
     }
 
-    if (!('url' in node) || Node.string(node) === '') {
-      Transforms.unwrapNodes(editor, { at: path });
+    if (!('url' in node) || getNodeString(node) === '') {
+      unwrapNodes(editor, { at: path });
       return true;
     }
 
-    for (const childEntry of Node.children(editor, path)) {
-      const [childNode, childPath] = childEntry as NodeEntry<TNode>;
+    for (const childEntry of getNodeChildren(editor, path)) {
+      const [childNode, childPath] = childEntry;
 
       if (isElement(childNode)) {
-        Transforms.unwrapNodes(editor, { at: childPath });
+        unwrapNodes(editor, { at: childPath });
         return true;
       }
     }

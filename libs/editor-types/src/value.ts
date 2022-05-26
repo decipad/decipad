@@ -196,6 +196,7 @@ export type MyValue = [
     | BlockquoteElement
     | CalloutElement
     | DividerElement
+    | ImageElement
     | CodeBlockElement
     | UnorderedListElement
     | OrderedListElement

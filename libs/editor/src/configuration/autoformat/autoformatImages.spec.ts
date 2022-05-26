@@ -1,27 +1,27 @@
+import { Image } from '@decipad/editor-components';
 import {
+  createTAutoformatPlugin,
+  createTPlateEditor,
   ELEMENT_H1,
   ELEMENT_IMAGE,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
 import {
-  createAutoformatPlugin,
   createImagePlugin,
-  createPlateEditor,
   createPlugins,
-  TDescendant,
+  select,
   TEditor,
 } from '@udecode/plate';
-import { Transforms } from 'slate';
 import { autoformatImages } from './autoformatImages';
 
 describe('autoformatting images from markdown', () => {
   let editor: TEditor;
   beforeEach(() => {
-    editor = createPlateEditor({
+    editor = createTPlateEditor({
       plugins: createPlugins(
         [
           createImagePlugin(),
-          createAutoformatPlugin({ options: { rules: autoformatImages } }),
+          createTAutoformatPlugin({ options: { rules: autoformatImages } }),
         ],
         {
           components: {
@@ -31,7 +31,7 @@ describe('autoformatting images from markdown', () => {
       ),
     });
     editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }];
-    Transforms.select(editor, [0, 0]);
+    select(editor, [0, 0]);
   });
 
   it('ignores input that is not a valid image', () => {
@@ -58,8 +58,8 @@ describe('autoformatting images from markdown', () => {
           { type: ELEMENT_IMAGE, url: 'href', children: [{ text: '' }] },
         ],
       },
-    ] as TDescendant[];
-    Transforms.select(editor, { path: [0, 0, 0], offset: 2 });
+    ];
+    select(editor, { path: [0, 0, 0], offset: 2 });
     editor.insertText('![a](b)');
     expect(editor.children).toEqual([
       {
@@ -111,7 +111,7 @@ describe('autoformatting images from markdown', () => {
 
   it('splits off a image at the start', () => {
     editor.insertText('c');
-    Transforms.select(editor, { path: [0, 0], offset: 0 });
+    select(editor, { path: [0, 0], offset: 0 });
     editor.insertText('![a](b');
     editor.insertText(')');
     expect(editor.children).toEqual([

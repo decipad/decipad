@@ -1,15 +1,14 @@
 import {
-  Element,
+  createTPlateEditor,
   ELEMENT_IMAGE,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import { createPlateEditor, TElement } from '@udecode/plate';
-import { Editor } from 'slate';
+import { normalizeEditor, TEditor } from '@udecode/plate';
 import { createNormalizeImagePlugin } from './createNormalizeImagePlugin';
 
-let editor: Editor;
+let editor: TEditor;
 beforeEach(() => {
-  editor = createPlateEditor({
+  editor = createTPlateEditor({
     plugins: [createNormalizeImagePlugin()],
   });
 });
@@ -24,15 +23,15 @@ it('is not a image without a url', () => {
           children: [{ text: 'text' }],
         },
       ],
-    } as TElement,
+    },
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
     {
       type: ELEMENT_PARAGRAPH,
       children: [{ text: 'text' }],
     },
-  ] as Element[]);
+  ]);
 });
 it('is not a image with empty text', () => {
   editor.children = [
@@ -44,9 +43,9 @@ it('is not a image with empty text', () => {
           children: [{ text: '' }],
         },
       ],
-    } as TElement,
+    },
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
     { type: ELEMENT_PARAGRAPH, children: [{ text: '' }] },
   ]);
@@ -61,9 +60,9 @@ it('extra properties get stripped', () => {
       desc: 'bar',
       children: [{ text: 'text' }],
       extra: true,
-    } as TElement,
+    },
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
     {
       type: ELEMENT_IMAGE,
@@ -73,5 +72,5 @@ it('extra properties get stripped', () => {
       url: 'https://http.cat/100.jpg',
       children: expect.anything(),
     },
-  ] as Element[]);
+  ]);
 });
