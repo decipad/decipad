@@ -20,18 +20,20 @@ export const tokenize = (text: string) => {
   const tokens: TextRange[] = [];
   let i = 0;
   while (i < tokenCandidates.length) {
-    console.debug('XXXXXXx i', i);
     const tok = tokenCandidates[i];
-    for (let j = i + 1; j < tokenCandidates.length; j++) {
-      console.debug('XXXXXXx j', j);
-      const nextTok = tokenCandidates[j];
-      if (!/^[\d]/.test(nextTok.text)) {
-        i++;
-        break;
+    if (/[\d]$/.test(tok.text)) {
+      for (let j = i + 1; j < tokenCandidates.length; j++) {
+        const nextTok = tokenCandidates[j];
+        if (!/^[\d]/.test(nextTok.text)) {
+          i = j;
+          break;
+        }
+        tok.text = text.slice(tok.offset, nextTok.offset + nextTok.length);
+        tok.length = tok.text.length;
       }
-      tok.text = text.slice(tok.offset, nextTok.offset + nextTok.length);
-      tok.length = tok.text.length;
     }
+    i++;
     tokens.push(tok);
   }
+  return tokens;
 };
