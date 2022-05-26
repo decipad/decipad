@@ -15,7 +15,7 @@ teardown () {
 }
 
 trap "teardown" EXIT
-npm run build:backend:watch&
+yarn build:backend:watch&
 SERVICE_PIDS="${SERVICE_PIDS} ${!}"
 cd apps/backend
 NEXTAUTH_URL=http://localhost:4200 ../../node_modules/.bin/sandbox
