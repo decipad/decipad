@@ -1,26 +1,18 @@
 import { useMemo } from 'react';
 import { Interpreter, SerializedType, Result } from '@decipad/computer';
 import { zip } from 'lodash';
-import { PowerTableDataLayout, RowLayout } from '../types';
-
-interface UsePowerTableLayoutDataReturnType {
-  layout: PowerTableDataLayout;
-}
+import { DataGroup } from '../types';
 
 const { Column, ResultTransforms } = Result;
-
-const sumRowSpans = (sum: number, row: RowLayout): number => {
-  return sum + row.headerRowSpan + row.smartRowRowSpan;
-};
 
 function toData<T>(column: Result.ColumnLike<T>): T[] {
   return column.values;
 }
 
-export const layoutPower = (
+export const group = (
   columnData: Result.ColumnLike<Result.Comparable>[],
   columnTypes: SerializedType[]
-): PowerTableDataLayout => {
+): DataGroup[] => {
   if (columnData.length !== columnTypes.length) {
     throw new Error(
       `number of columns differs from number of types: ${columnData.length} and ${columnTypes.length}`
@@ -33,61 +25,41 @@ export const layoutPower = (
   const [type, ...restOfTypes] = columnTypes;
 
   const sortMap = ResultTransforms.sortMap(firstColumn);
-  const sortedColumn = ResultTransforms.applyMap(firstColumn, sortMap);
-  const slices = ResultTransforms.contiguousSlices(sortedColumn);
+  const sortedFirstColumn = ResultTransforms.applyMap(firstColumn, sortMap);
   const sortedRestOfColumns = restOfColumns.map((column) =>
     ResultTransforms.applyMap(column, sortMap)
   );
+  const slices = ResultTransforms.contiguousSlices(sortedFirstColumn);
 
-  return slices.map(([start, end]): RowLayout => {
-    const value = sortedColumn.atIndex(start);
+  return slices.map(([start, end]): DataGroup => {
+    const value = sortedFirstColumn.atIndex(start);
     const restDataSlice = sortedRestOfColumns.map((column) =>
       ResultTransforms.slice(column, start, end + 1)
     );
-    const rest = layoutPower(restDataSlice, restOfTypes);
-    const smartRowRowSpan = restDataSlice.length > 0 ? 1 : 0;
-    const subordinateRowSpan = rest.reduce(sumRowSpans, 0);
-    const headerRowSpan = subordinateRowSpan + smartRowRowSpan + 1;
     return {
-      headerRowSpan,
-      smartRowRowSpan,
       value,
       type,
-      rest,
+      children: group(restDataSlice, restOfTypes),
       restColumns: zip(restOfTypes, restDataSlice.map(toData)).map(
-        ([t, v]) => ({ type: t, value: v })
-      ) as Array<Result.Result>,
+        ([t, v]) => ({ type: t, value: v } as Result.Result)
+      ),
     };
   });
-};
-
-const sliceLayout = (
-  layout: PowerTableDataLayout,
-  rowOffset = 0
-): PowerTableDataLayout => {
-  for (const row of layout) {
-    sliceLayout(row.rest, rowOffset);
-    row.firstRow = rowOffset;
-    // eslint-disable-next-line no-param-reassign
-    rowOffset += row.headerRowSpan;
-    row.lastRow = rowOffset - 1;
-  }
-  return layout;
 };
 
 export const layoutPowerData = (
   columns: Interpreter.ResultTable,
   columnTypes: SerializedType[]
 ) => {
-  const columnColumns = columns.map(
-    (column) => new Column<Result.Comparable>(column as Result.Comparable[])
+  const sortableColumns = columns.map((column) =>
+    Column.fromValues(column as Result.Comparable[])
   );
-  return { layout: sliceLayout(layoutPower(columnColumns, columnTypes)) };
+  return group(sortableColumns, columnTypes);
 };
 
 export const usePowerTableLayoutData = (
   data: Interpreter.ResultTable,
   columnTypes: SerializedType[]
-): UsePowerTableLayoutDataReturnType => {
+): DataGroup[] => {
   return useMemo(() => layoutPowerData(data, columnTypes), [data, columnTypes]);
 };

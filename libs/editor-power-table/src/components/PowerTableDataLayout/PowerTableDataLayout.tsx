@@ -1,14 +1,16 @@
-import { FC } from 'react';
-import { Result, SerializedType } from '@decipad/computer';
-import {
-  PowerTableDataLayout as TPowerTableDataLayout,
-  RowLayout,
-  ValueCell,
-} from '../../types';
+import { FC, useMemo } from 'react';
+import { Interpreter, Result, SerializedType } from '@decipad/computer';
+import { molecules } from '@decipad/ui';
+import { DataGroup, ValueCell } from '../../types';
+import { PowerHeader } from '..';
+import { treeToTable, Element as GroupElement } from '../../utils/treeToTable';
+import { usePowerTableLayoutData } from '../../hooks';
 
 export interface HeaderProps {
-  type: SerializedType;
-  value: ValueCell;
+  type?: SerializedType;
+  value?: ValueCell;
+  rowSpan?: number;
+  colSpan?: number;
 }
 
 export interface SmartProps {
@@ -16,55 +18,54 @@ export interface SmartProps {
 }
 
 interface PowerTableDataGroupProps {
-  group: RowLayout;
-  Header: FC<HeaderProps>;
-  Smart: FC<SmartProps>;
-}
-
-const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
-  group,
-  Header,
-  Smart,
-}: PowerTableDataGroupProps) => {
-  return (
-    <>
-      <tr key="h" data-type="header">
-        <th rowSpan={group.headerRowSpan}>
-          <Header type={group.type} value={group.value} />
-        </th>
-      </tr>
-      {group.rest.map((child) => (
-        <PowerTableDataGroup group={child} Header={Header} Smart={Smart} />
-      ))}
-      {group.smartRowRowSpan > 0 && (
-        <tr key="s" data-type="smartrow">
-          <th rowSpan={group.smartRowRowSpan} colSpan={group.rest.length}>
-            <Smart columns={group.restColumns}></Smart>
-          </th>
-        </tr>
-      )}
-    </>
-  );
-};
-
-export interface PowerTableLayoutProps {
-  layout: TPowerTableDataLayout;
+  group: GroupElement<DataGroup>[][];
   Header: FC<HeaderProps>;
   Smart: FC<SmartProps>;
 }
 
 const FakeSmart = () => <span>hey</span>;
 
-export const PowerTableDataLayout: FC<PowerTableLayoutProps> = ({
-  layout,
+const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
+  group,
   Header,
-  Smart,
-}: PowerTableLayoutProps) => {
-  console.log({ layout });
+}: PowerTableDataGroupProps) => {
   return (
     <>
-      {layout.map((row) => (
-        <PowerTableDataGroup group={row} Header={Header} Smart={FakeSmart} />
+      {group.map((rowElements) => (
+        <molecules.PowerTableRow>
+          {rowElements.map((element) => (
+            <Header
+              type={element.type}
+              value={element.value}
+              rowSpan={element.rowspan}
+              colSpan={element.colspan}
+            />
+          ))}
+        </molecules.PowerTableRow>
+      ))}
+    </>
+  );
+};
+
+export interface PowerTableLayoutProps {
+  values: Interpreter.ResultTable;
+  types: SerializedType[];
+}
+
+export const PowerTableDataLayout: FC<PowerTableLayoutProps> = ({
+  values,
+  types,
+}: PowerTableLayoutProps) => {
+  const groups = usePowerTableLayoutData(values, types);
+  const table = useMemo(() => groups.map(treeToTable), [groups]);
+  return (
+    <>
+      {table.map((row) => (
+        <PowerTableDataGroup
+          group={row}
+          Header={PowerHeader}
+          Smart={FakeSmart}
+        />
       ))}
     </>
   );

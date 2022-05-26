@@ -125,8 +125,6 @@ export const PowerTable: PlateComponent = ({
     injectObservable: columnChanges$,
   });
 
-  console.log(editor.children);
-
   return (
     <div {...attributes}>
       {!deleted && (
@@ -149,8 +147,8 @@ export const PowerTable: PlateComponent = ({
             data={
               (sortedColumns && (
                 <PowerTableData
-                  data={sortedColumns[2]}
-                  columnTypes={sortedColumns[1]}
+                  values={sortedColumns[2]}
+                  types={sortedColumns[1]}
                 />
               )) || <span>Please select a table name</span>
             }
