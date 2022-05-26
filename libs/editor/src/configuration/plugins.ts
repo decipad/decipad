@@ -35,8 +35,6 @@ import {
   createTAutoformatPlugin,
   ELEMENT_IMAGE,
   ELEMENT_PARAGRAPH,
-  ELEMENT_TABLE,
-  ELEMENT_VARIABLE_DEF,
   MyEditor,
   MyValue,
 } from '@decipad/editor-types';
@@ -100,7 +98,7 @@ export const plugins = (computer: Computer) =>
       createSelectOnBackspacePlugin({
         options: {
           query: {
-            allow: [ELEMENT_IMAGE, ELEMENT_TABLE, ELEMENT_VARIABLE_DEF],
+            allow: [ELEMENT_IMAGE],
           },
         },
       }),
