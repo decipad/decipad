@@ -9,5 +9,5 @@ it('renders children', async () => {
     </FormulasDrawer>
   );
 
-  expect(getByText('Code')).toBeVisible();
+  expect(getByText('42 + 1337')).toBeVisible();
 });
