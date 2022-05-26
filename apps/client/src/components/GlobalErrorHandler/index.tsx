@@ -1,22 +1,40 @@
+import { FC, useEffect, useMemo } from 'react';
 import { ErrorBoundary } from '@sentry/react';
-import { FC } from 'react';
+import { atoms } from '@decipad/ui';
 
-function Fallback() {
-  return <div>An error has occurred</div>;
+interface FallbackProps {
+  error: Error;
+  componentStack: string | null;
 }
 
-const fallback = Fallback();
+const Fallback: FC<FallbackProps> = ({
+  error,
+  componentStack,
+}: FallbackProps) => {
+  const message = useMemo<string>(
+    () =>
+      `Unexpected error: ${error.message} in ${
+        componentStack?.split('\n').filter(Boolean)[0]
+      }`,
+    [componentStack, error.message]
+  );
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+  return <atoms.ErrorMessage message={message}></atoms.ErrorMessage>;
+};
 
 export function GlobalErrorHandler({
   children,
 }: {
   children: JSX.Element;
 }): ReturnType<FC> {
-  return process.env.NODE_ENV === 'production' ? (
-    <ErrorBoundary fallback={fallback} showDialog>
+  return (
+    <ErrorBoundary
+      fallback={(props) => <Fallback {...props} />}
+      showDialog={process.env.NODE_ENV === 'production'}
+    >
       {children}
     </ErrorBoundary>
-  ) : (
-    children
   );
 }
