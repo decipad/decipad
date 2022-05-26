@@ -9,19 +9,9 @@ it('splits on spaces', () => {
         "text": "one",
       },
       Object {
-        "length": 1,
-        "offset": 3,
-        "text": " ",
-      },
-      Object {
         "length": 3,
         "offset": 4,
         "text": "two",
-      },
-      Object {
-        "length": 1,
-        "offset": 7,
-        "text": " ",
       },
       Object {
         "length": 5,
