@@ -1,3 +1,4 @@
+import { Computer } from '@decipad/computer';
 import {
   createAutoFormatCodeBlockPlugin,
   createAutoPairsPlugin,
@@ -30,25 +31,27 @@ import {
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
+  ELEMENT_MEDIA_EMBED,
   ELEMENT_PARAGRAPH,
   MyEditor,
   MyValue,
 } from '@decipad/editor-types';
+import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import {
   createBlockquotePlugin,
   createDndPlugin,
   createExitBreakPlugin,
   createHeadingPlugin,
   createListPlugin,
+  createMediaEmbedPlugin,
   createParagraphPlugin,
   createPlugins,
   createResetNodePlugin,
+  createSelectOnBackspacePlugin,
   createTrailingBlockPlugin,
 } from '@udecode/plate';
-import { Computer } from '@decipad/computer';
-import { createVariableDefPlugin } from '@decipad/editor-variable-def';
-import { components } from './components';
 import { autoformatRules } from './autoformat';
+import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
@@ -81,6 +84,8 @@ export const plugins = (computer: Computer) =>
       createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
       createNormalizeColumnsPlugin(),
 
+      createMediaEmbedPlugin(),
+
       // block manipulation
       createExitBreakPlugin({ options: exitBreakOptions }),
       createSoftBreakPlugin(),
@@ -112,6 +117,14 @@ export const plugins = (computer: Computer) =>
 
       // plots
       createPlotPlugin(),
+
+      createSelectOnBackspacePlugin({
+        options: {
+          query: {
+            allow: [ELEMENT_MEDIA_EMBED],
+          },
+        },
+      }),
 
       // error handling
       createEditorApplyErrorReporterPlugin(),

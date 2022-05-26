@@ -68,6 +68,10 @@ export const plot: StyleData = {
   paddingTop: '16px',
   desiredWidth: wideBlockWidth,
 };
+export const embed: StyleData = {
+  paddingTop: '16px',
+  desiredWidth: slimBlockWidth,
+};
 export const interactive: StyleData = {
   paddingTop: '40px',
   desiredWidth: wideBlockWidth,

@@ -1,5 +1,6 @@
 import { TElement } from '@udecode/plate';
 import {
+  ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
   ELEMENT_CODE_BLOCK,
@@ -13,34 +14,34 @@ import {
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_LINK,
+  ELEMENT_MEDIA_EMBED,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
   ELEMENT_TABLE,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
-  ElementKind,
   InputElement,
   InteractiveElement,
   MarkKind,
 } from '.';
-import {
-  TableCaptionElement,
-  TableCellElement,
-  TableElement,
-  TableHeaderElement,
-  TableHeaderRowElement,
-  TableInputElement,
-  TableRowElement,
-  TableColumnFormulaElement,
-  TableVariableNameElement,
-} from './table';
 import { ELEMENT_VARIABLE_DEF } from './element-kinds';
 import {
   CaptionElement,
   ExpressionElement,
   SliderElement,
 } from './interactive-elements';
+import {
+  TableCaptionElement,
+  TableCellElement,
+  TableColumnFormulaElement,
+  TableElement,
+  TableHeaderElement,
+  TableHeaderRowElement,
+  TableInputElement,
+  TableRowElement,
+  TableVariableNameElement,
+} from './table';
 
 // Defining specific elements
 
@@ -83,6 +84,11 @@ export interface DividerElement extends BaseElement {
   children: [EmptyText];
 }
 
+export interface EmbedElement extends BaseElement {
+  type: typeof ELEMENT_MEDIA_EMBED;
+  children: [EmptyText];
+  url: string;
+}
 // Code
 export interface CodeLineElement extends BaseElement {
   type: typeof ELEMENT_CODE_LINE;
@@ -146,6 +152,7 @@ export type BlockElement =
   | BlockquoteElement
   | CalloutElement
   | DividerElement
+  | EmbedElement
   // Code
   | CodeBlockElement
   | CodeLineElement
@@ -181,6 +188,7 @@ export type MyValue = [
     | H2Element
     | H3Element
     | ParagraphElement
+    | EmbedElement
     | BlockquoteElement
     | CalloutElement
     | DividerElement
@@ -213,6 +221,7 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_CODE_LINE,
   ELEMENT_UL,
   ELEMENT_OL,
+  ELEMENT_MEDIA_EMBED,
   ELEMENT_TABLE_INPUT,
   ELEMENT_TABLE,
   ELEMENT_FETCH,

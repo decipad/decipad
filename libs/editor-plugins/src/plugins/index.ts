@@ -1,8 +1,8 @@
 export * from './AutoFormatCodeBlock/createAutoFormatCodeBlockPlugin';
 export * from './AutoPairs/createAutoPairsPlugin';
-export * from './CodeVariableHighlight';
 export * from './Callout';
 export * from './CodeLine';
+export * from './CodeVariableHighlight';
 export * from './Cursors';
 export * from './Divider';
 export * from './DocSync';
@@ -10,7 +10,6 @@ export * from './EditorApplyErrorReporter';
 export * from './ExternalData';
 export * from './LayoutColumns';
 export * from './Link';
-export * from './Marks';
 export * from './Marks';
 export * from './NewElementIdOnSplit';
 export * from './NormalizeCodeBlock';

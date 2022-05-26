@@ -10,6 +10,7 @@ export {
   ELEMENT_LIC,
   // Inline
   ELEMENT_LINK,
+  ELEMENT_MEDIA_EMBED,
   ELEMENT_OL,
   // Text blocks
   ELEMENT_PARAGRAPH,
