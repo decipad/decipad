@@ -16,9 +16,9 @@ import {
   take,
 } from 'rxjs';
 import { dequal } from 'dequal';
-import type { MyEditor } from '@decipad/editor-types';
+import { PlateEditor, usePlateEditorRef } from '@udecode/plate';
+import type { MyValue } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
-import { useTPlateEditorRef } from '@decipad/editor-types';
 
 export const EditorChangeContext = createContext<Observable<undefined>>(
   new Observable<undefined>()
@@ -35,9 +35,9 @@ export const EditorChangeContextProvider: FC<{
 };
 export function useEditorChange<T>(
   callback: (val: T) => void,
-  selector: (editor: MyEditor) => T
+  selector: (editor: PlateEditor<MyValue>) => T
 ): void {
-  const editor = getDefined(useTPlateEditorRef());
+  const editor = getDefined(usePlateEditorRef<MyValue>());
   const observable = useContext(EditorChangeContext);
   useEffect(() => {
     const subscription = observable
@@ -53,11 +53,14 @@ export function useEditorChange<T>(
 }
 
 export function useChangedEditorElement() {
-  const editor = getDefined(useTPlateEditorRef());
+  const editor = getDefined(usePlateEditorRef<MyValue>());
   const observable = useContext(EditorChangeContext);
 
   return useCallback(
-    <T,>(selector: (e: MyEditor) => T | null, cb: (e: T) => void) => {
+    <T,>(
+      selector: (e: PlateEditor<MyValue>) => T | null,
+      cb: (e: T) => void
+    ) => {
       const subscription = observable
         .pipe(
           map(() => selector(editor)),
