@@ -108,23 +108,4 @@ describe('autoformatting images from markdown', () => {
       },
     ]);
   });
-
-  it('splits off a image at the start', () => {
-    editor.insertText('c');
-    select(editor, { path: [0, 0], offset: 0 });
-    editor.insertText('![a](b');
-    editor.insertText(')');
-    expect(editor.children).toEqual([
-      {
-        type: ELEMENT_IMAGE,
-        url: 'c',
-        children: [{ text: '' }],
-        alt: 'b',
-      },
-      {
-        type: ELEMENT_PARAGRAPH,
-        children: [{ text: 'a' }],
-      },
-    ]);
-  });
 });
