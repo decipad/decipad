@@ -1,5 +1,5 @@
-import { createTable, writeInTable } from './page-utils/Block';
 import waitForExpect from 'wait-for-expect';
+import { createTable, writeInTable } from './page-utils/Block';
 import {
   focusOnBody,
   goToPlayground,
