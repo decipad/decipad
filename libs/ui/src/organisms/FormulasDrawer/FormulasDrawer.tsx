@@ -5,7 +5,8 @@ import { cssVar } from '../../primitives';
 const formulasDrawerStyles = css({
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '10px',
-  backgroundColor: cssVar('highlightColor'),
+  margin: '4px 0 16px',
+  padding: '6px 0',
 });
 
 interface FormulasDrawerProps {
@@ -18,7 +19,7 @@ export const FormulasDrawer = ({
 }: FormulasDrawerProps): ReturnType<FC> => {
   return (
     <div>
-      <section css={formulasDrawerStyles} spellCheck={false}>
+      <section css={css(formulasDrawerStyles)} spellCheck={false}>
         <pre>{children}</pre>
       </section>
     </div>
