@@ -1,18 +1,19 @@
 import {
   brand500,
+  brand900,
   grey100,
   grey200,
   grey300,
   grey400,
   grey500,
   grey600,
+  grey700,
   offBlack,
+  offWhite,
   red500,
+  teal500,
   white,
   yellow500,
-  brand100,
-  teal500,
-  grey700,
 } from './color';
 import { cssVar, CssVariableKey, CssVariables, setCssVar } from './var';
 
@@ -40,8 +41,8 @@ export const darkTheme: Record<
 
   ...setCssVar('currentTextColor', cssVar('normalTextColor')),
 
-  ...setCssVar('variableHighlightColor', brand100.rgb),
+  ...setCssVar('variableHighlightColor', brand900.rgb),
   ...setCssVar('variableHighlightTextColor', teal500.rgb),
-  ...setCssVar('unknownIdentifierHighlightColor', grey200.rgb),
-  ...setCssVar('unknownIdentifierHighlightTextColor', offBlack.rgb),
+  ...setCssVar('unknownIdentifierHighlightColor', grey700.rgb),
+  ...setCssVar('unknownIdentifierHighlightTextColor', offWhite.rgb),
 };

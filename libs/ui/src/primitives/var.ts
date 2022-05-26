@@ -5,15 +5,15 @@ import {
   grey200,
   grey300,
   grey400,
+  grey50,
   grey500,
   grey600,
   offBlack,
   offWhite,
   red500,
+  teal600,
   white,
   yellow600,
-  teal600,
-  grey50,
 } from './color';
 
 export interface CssVariables {
@@ -74,7 +74,7 @@ const defaults: CssVariables = {
     return cssVar('normalTextColor');
   },
 
-  variableHighlightColor: grey200.rgb,
+  variableHighlightColor: brand300.rgb,
   variableHighlightTextColor: teal600.rgb,
   unknownIdentifierHighlightColor: grey300.rgb,
   unknownIdentifierHighlightTextColor: offBlack.rgb,

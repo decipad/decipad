@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { noop } from 'lodash';
 import { ReactNode } from 'react';
-import { cssVar, grey400, grey500 } from '../../primitives';
+import { cssVar } from '../../primitives';
 import { codeBlock } from '../../styles';
 import { TableCellType } from '../../types';
 import { getTypeIcon } from '../../utils';
@@ -22,12 +22,12 @@ const iconStyles = css({
 const typeStyles = css({
   borderWidth: '1px',
   borderStyle: 'solid',
-  borderColor: grey400.rgb,
-  color: grey500.rgb,
+  borderColor: cssVar('weakerTextColor'),
+  color: cssVar('weakTextColor'),
 });
 
 const localStyles = css({
-  color: grey500.rgb,
+  color: cssVar('weakTextColor'),
 });
 
 const missingStyles = css({
