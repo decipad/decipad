@@ -1,15 +1,5 @@
 import waitForExpect from 'wait-for-expect';
 
-interface CalculationBlockLine {
-  code: string;
-  result: string;
-}
-
-interface CalculationBlock {
-  lines: CalculationBlockLine[];
-  result: ElementHandle | null;
-}
-
 export async function createTable() {
   await page.click('[contenteditable] p >> nth=-1');
 
