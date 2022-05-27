@@ -26,8 +26,7 @@
           "test",
           "e2e",
           "build-storybook"
-        ],
-        "accessToken": "MGIwZTRiNzQtYWYwYi00NzMzLTljZDgtYjU1MmU3ZGQ4NjE2fHJlYWQtd3JpdGU="
+        ]
       }
     }
   },
