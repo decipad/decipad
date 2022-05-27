@@ -51,6 +51,9 @@ jobs:
           restore-keys: |
             nx-node-modules-cache-
 
+      - name: Build backend
+        run: yarn build:backend
+
       - name: Nx workspace lint
         env:
           NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
