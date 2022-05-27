@@ -2,6 +2,19 @@
 
 set -euo pipefail
 
+deploy_only_lambdas () {
+  ../../node_modules/.bin/arc deploy --direct --no-hydrate --name "$DEPLOY_NAME"
+}
+
+deploy_only_static () {
+  ../../node_modules/.bin/arc deploy --static --no-hydrate --name "$DEPLOY_NAME"
+}
+
+deploy_all () {
+  ../../node_modules/.bin/arc deploy --no-hydrate --name "$DEPLOY_NAME"
+}
+
+
 echo "Preparing the public files folder...";
 rm -rf apps/backend/public
 mkdir apps/backend/public
@@ -36,4 +49,4 @@ yarn build:backend
 echo "Deploying \"$DEPLOY_NAME\"..."
 mkdir -p tmp/deploy
 cd apps/backend
-../../node_modules/.bin/arc deploy --no-hydrate --name "$DEPLOY_NAME"
+deploy_only_lambdas && deploy_only_static || deploy_all
