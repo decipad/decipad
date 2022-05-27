@@ -4,6 +4,7 @@ import {
   MyEditor,
   PowerTableElement,
   PowerTableHeader,
+  PowerTableHeaderRowElement,
 } from '@decipad/editor-types';
 import { useElementMutatorCallback, withPath } from '@decipad/editor-utils';
 import { useCallback, useMemo } from 'react';
@@ -17,6 +18,7 @@ import {
   withoutNormalizing,
   hasNode,
   moveNodes,
+  removeNodes,
 } from '@udecode/plate';
 import { SerializedType } from '@decipad/computer';
 import { nanoid } from 'nanoid';
@@ -60,70 +62,76 @@ export const usePowerTableActions = (
 
   const setDataColumns = useCallback(
     (columns: Column[]) => {
-      const headerRow = element.children[1];
+      let headerRow: PowerTableHeaderRowElement | null = element.children[1];
       const headerRowPath = findNodePath(editor, headerRow);
       if (!headerRowPath) {
         return;
       }
-      const existingColumns: PowerTableHeader[] = headerRow.children.filter(
-        (node) => !isText(node)
-      );
+      let existingColumns: PowerTableHeader[] | undefined =
+        headerRow.children.filter((node) => !isText(node));
 
       const maybeRemoveFirstText = () => {
         const firstHeaderRowPath = [...headerRowPath, 0];
         const firstHeaderRowChild = getNode(editor, firstHeaderRowPath);
         if (firstHeaderRowChild && isText(firstHeaderRowChild)) {
-          deleteText(editor, { at: firstHeaderRowPath });
+          removeNodes(editor, { at: firstHeaderRowPath });
         }
       };
 
       withoutNormalizing(editor, () => {
         // remove columns not present
+        if (!existingColumns) {
+          return;
+        }
         for (const existingColumn of existingColumns) {
           const matchingDataColumn = columns.find(
             (column) => column.name === existingColumn.name
           );
           if (!matchingDataColumn) {
             const columnPath = findNodePath(editor, existingColumn);
-            if (columnPath) {
-              deleteText(editor, { at: columnPath });
+            if (columnPath && hasNode(editor, columnPath)) {
+              removeNodes(editor, { at: columnPath });
             }
           }
         }
 
         // add missing columns
-        let nextColumnIndex = existingColumns.length;
-        for (const column of columns) {
-          maybeRemoveFirstText();
+        headerRow = getNode(editor, headerRowPath);
+        existingColumns = headerRow?.children;
+        if (existingColumns) {
+          let nextColumnIndex = existingColumns.length;
+          for (const column of columns) {
+            maybeRemoveFirstText();
 
-          const matchingExistingColumn = existingColumns.find(
-            (existingColumn) => column.name === existingColumn.name
-          );
-          if (!matchingExistingColumn) {
-            const headerPath = [...headerRowPath, nextColumnIndex];
-            const newHeader: PowerTableHeader = {
-              id: nanoid(),
-              type: ELEMENT_POWER_TH,
-              cellType: column.type,
-              name: column.name,
-              children: [{ text: '' }],
-            };
-            insertNodes(editor, newHeader, { at: headerPath });
-            nextColumnIndex += 1;
-            columnChanges$.next(undefined);
-          } else if (!dequal(matchingExistingColumn.cellType, column.type)) {
-            const headerPath = findNodePath(editor, matchingExistingColumn);
-            if (headerPath) {
-              try {
-                setNodes<PowerTableHeader>(
-                  editor,
-                  { cellType: column.type },
-                  { at: headerPath }
-                );
-              } catch (err) {
-                console.error('Error caught while switching columns:', err);
-              }
+            const matchingExistingColumn = existingColumns.find(
+              (existingColumn) => column.name === existingColumn.name
+            );
+            if (!matchingExistingColumn) {
+              const headerPath = [...headerRowPath, nextColumnIndex];
+              const newHeader: PowerTableHeader = {
+                id: nanoid(),
+                type: ELEMENT_POWER_TH,
+                cellType: column.type,
+                name: column.name,
+                children: [{ text: '' }],
+              };
+              insertNodes(editor, newHeader, { at: headerPath });
+              nextColumnIndex += 1;
               columnChanges$.next(undefined);
+            } else if (!dequal(matchingExistingColumn.cellType, column.type)) {
+              const headerPath = findNodePath(editor, matchingExistingColumn);
+              if (headerPath) {
+                try {
+                  setNodes<PowerTableHeader>(
+                    editor,
+                    { cellType: column.type },
+                    { at: headerPath }
+                  );
+                } catch (err) {
+                  console.error('Error caught while switching columns:', err);
+                }
+                columnChanges$.next(undefined);
+              }
             }
           }
         }
