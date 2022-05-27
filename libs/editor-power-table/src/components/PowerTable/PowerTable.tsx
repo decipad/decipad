@@ -145,12 +145,12 @@ export const PowerTable: PlateComponent = ({
             icon={(element.icon ?? 'Table') as UserIconKey}
             color={(element.color ?? 'Catskill') as AvailableSwatchColor}
             data={
-              (sortedColumns && (
+              sortedColumns && (
                 <PowerTableData
                   data={sortedColumns[2]}
                   columnTypes={sortedColumns[1]}
                 />
-              )) || <span>Please select a table name</span>
+              )
             }
           >
             {children}
