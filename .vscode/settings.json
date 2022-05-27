@@ -33,6 +33,7 @@
     "testutils",
     "Topbar",
     "typecheck",
-    "udecode"
+    "udecode",
+    "urql"
   ]
 }

@@ -1,8 +1,9 @@
-import { FC, lazy, useMemo } from 'react';
+import { useRouteParams, workspaces } from '@decipad/routing';
 import { Dashboard, NotebookListPlaceholder } from '@decipad/ui';
-import { workspaces, useRouteParams } from '@decipad/routing';
-import { useQuery } from 'urql';
 import { sortBy } from 'lodash';
+import { signOut, useSession } from 'next-auth/client';
+import { FC, lazy, useMemo } from 'react';
+import { useQuery } from 'urql';
 import { ErrorPage, Frame } from '../../meta';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
 
@@ -19,6 +20,7 @@ loadTopbar().then(loadNotebookList).then(loadSidebar);
 
 const Workspace: FC = () => {
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
+  const [session] = useSession();
   const [result] = useQuery({
     query: `
       query GetWorkspaces {
@@ -100,17 +102,14 @@ const Workspace: FC = () => {
           <Frame Heading="h1" title={null}>
             {/* TODO: user info */}
             <Topbar
-              name="Me"
-              email="me@example.com"
+              name={session?.user?.name || 'Me'}
+              email={session?.user?.email || 'me@example.com'}
               numberOfNotebooks={currentWorkspace.pads.items.length}
               onCreateNotebook={
                 // TODO: create new notebook
                 () => null
               }
-              onLogout={
-                // TODO: logout
-                () => null
-              }
+              onLogout={signOut}
             />
           </Frame>
         }
