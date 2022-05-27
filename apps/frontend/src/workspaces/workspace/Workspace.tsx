@@ -3,13 +3,16 @@ import { Dashboard, NotebookListPlaceholder } from '@decipad/ui';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/client';
 import { FC, lazy, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from 'urql';
 import { ErrorPage, Frame } from '../../meta';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
 import {
   CreateNotebookMutation,
   DeleteNotebookMutation,
+  DuplicateNotebookMutation,
   GetWorkspacesQuery,
+  ImportNotebookMutation,
 } from './queries';
 
 const loadTopbar = () => import(/* webpackChunkName: "topbar" */ './Topbar');
@@ -25,6 +28,7 @@ loadTopbar().then(loadNotebookList).then(loadSidebar);
 
 const Workspace: FC = () => {
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
+  const history = useNavigate();
   const [session] = useSession();
   const [result] = useQuery({
     query: GetWorkspacesQuery,
@@ -32,6 +36,8 @@ const Workspace: FC = () => {
 
   const createNotebook = useMutation(CreateNotebookMutation)[1];
   const deleteNotebook = useMutation(DeleteNotebookMutation)[1];
+  const duplicateNotebook = useMutation(DuplicateNotebookMutation)[1];
+  const importNotebook = useMutation(ImportNotebookMutation)[1];
 
   const { data } = result;
 
@@ -42,6 +48,10 @@ const Workspace: FC = () => {
   if (!currentWorkspace) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
   }
+
+  const currentWorkspaceRoute = workspaces({}).workspace({
+    workspaceId,
+  });
 
   const notebooks = sortBy(
     currentWorkspace?.pads?.items,
@@ -85,9 +95,8 @@ const Workspace: FC = () => {
                   numberOfMembers: 1, // TODO
                 })) ?? []
               }
-              onCreateWorkspace={
-                // TODO: create new workspace
-                () => null
+              onCreateWorkspace={() =>
+                history(currentWorkspaceRoute.createNew({}).$)
               }
             />
           </Frame>
@@ -114,14 +123,8 @@ const Workspace: FC = () => {
               notebooks={notebooks}
               onCreateNotebook={() => createNotebook({ workspaceId, name: '' })}
               onDelete={(id) => deleteNotebook({ id })}
-              onDuplicate={
-                // TODO: duplicate
-                () => null
-              }
-              onImport={
-                // TODO: import
-                () => null
-              }
+              onDuplicate={(id) => duplicateNotebook({ id })}
+              onImport={(source) => importNotebook({ workspaceId, source })}
             />
           </Frame>
         }

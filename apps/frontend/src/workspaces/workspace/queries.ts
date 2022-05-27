@@ -28,3 +28,25 @@ mutation RemovePad($id: ID!) {
   removePad(id: $id)
 }
 `;
+
+export const DuplicateNotebookMutation = `
+mutation DuplicatePad($id: ID!, $targetWorkspace: ID, $document: String) {
+  duplicatePad(
+    id: $id
+    targetWorkspace: $targetWorkspace
+    document: $document
+  ) {
+    id
+    name
+  }
+}
+`;
+
+export const ImportNotebookMutation = `
+mutation ImportPad($workspaceId: ID!, $source: String!) {
+  importPad(workspaceId: $workspaceId, source: $source) {
+    id
+    name
+  }
+}
+`;
