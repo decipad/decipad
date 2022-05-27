@@ -11,10 +11,6 @@ export const split = (text: string) => {
   return tokens;
 };
 
-console.log = (s) => {
-  process.stdout.write(`${s}\n`);
-};
-
 export const tokenize = (text: string) => {
   const tokenCandidates = split(text).filter((s) => /\S/.test(s.text));
   let tokens = mergeNumbers(tokenCandidates, text);
