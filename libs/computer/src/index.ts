@@ -35,4 +35,4 @@ export * from './computer';
 
 export * from './reporting';
 
-//export * from './natural-language';
+export * from './natural-language';
