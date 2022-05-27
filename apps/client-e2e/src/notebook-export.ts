@@ -44,6 +44,7 @@ describe('notebook export', () => {
             },
           ],
           type: 'h1',
+          id: expect.any(String),
         },
         {
           children: [
@@ -52,6 +53,7 @@ describe('notebook export', () => {
             },
           ],
           type: 'p',
+          id: expect.any(String),
         },
         {
           children: [
@@ -60,6 +62,7 @@ describe('notebook export', () => {
             },
           ],
           type: 'p',
+          id: expect.any(String),
         },
         {
           children: [
@@ -68,6 +71,7 @@ describe('notebook export', () => {
             },
           ],
           type: 'p',
+          id: expect.any(String),
         },
         {
           children: [
@@ -76,6 +80,7 @@ describe('notebook export', () => {
             },
           ],
           type: 'p',
+          id: expect.any(String),
         },
       ],
     });
