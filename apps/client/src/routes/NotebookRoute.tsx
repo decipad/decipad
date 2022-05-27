@@ -3,7 +3,6 @@
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { useMutation } from '@apollo/client';
 import {
-  GET_PAD_BY_ID,
   PermissionType,
   UPDATE_NOTEBOOK_ICON,
   UpdateNotebookIcon,
@@ -87,7 +86,7 @@ export const NotebookRoute = (): ReturnType<FC> => {
   const [updateNotebookIcon] = useMutation<
     UpdateNotebookIcon,
     UpdateNotebookIconVariables
-  >(UPDATE_NOTEBOOK_ICON, { refetchQueries: [GET_PAD_BY_ID] });
+  >(UPDATE_NOTEBOOK_ICON);
 
   const onIconChange = useCallback(
     (newIcon: string) => {
