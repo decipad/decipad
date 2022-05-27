@@ -58,7 +58,7 @@ it('extra properties get stripped', () => {
       url: 'https://http.cat/100.jpg',
       alt: 'foo',
       desc: 'bar',
-      children: [{ text: 'text' }],
+      children: [{ text: 'alt' }],
       extra: true,
     },
   ];
@@ -67,10 +67,8 @@ it('extra properties get stripped', () => {
     {
       type: ELEMENT_IMAGE,
       id: '1',
-      alt: 'foo',
-      desc: 'bar',
       url: 'https://http.cat/100.jpg',
-      children: expect.anything(),
+      children: [{ text: 'alt' }],
     },
   ]);
 });

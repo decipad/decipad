@@ -22,7 +22,6 @@ export { Heading1 } from './Heading1/Heading1';
 export { Heading2 } from './Heading2/Heading2';
 export { Highlight } from './Highlight/Highlight';
 export { IconButton } from './IconButton/IconButton';
-export { Image } from './Image/Image';
 export { InlineCode } from './InlineCode/InlineCode';
 export { InputField } from './InputField/InputField';
 export { Italic } from './Italic/Italic';

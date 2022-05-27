@@ -54,7 +54,7 @@ const convertPrecedingTextWithTriggerToImage = (editor: MyEditor): void => {
     {
       type: ELEMENT_IMAGE,
       url: image.url,
-      children: [],
+      children: [image.alt],
     } as unknown as ImageElement,
     {
       at: {

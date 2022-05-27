@@ -55,7 +55,7 @@ describe('autoformatting images from markdown', () => {
       {
         type: ELEMENT_PARAGRAPH,
         children: [
-          { type: ELEMENT_IMAGE, url: 'href', children: [{ text: '' }] },
+          { type: ELEMENT_IMAGE, url: 'href', children: [{ text: 'b' }] },
         ],
       },
     ];
@@ -68,7 +68,7 @@ describe('autoformatting images from markdown', () => {
           {
             type: ELEMENT_IMAGE,
             url: 'href',
-            children: [{ text: '' }],
+            children: [{ text: 'b' }],
           },
         ],
       },
@@ -86,8 +86,7 @@ describe('autoformatting images from markdown', () => {
       {
         type: ELEMENT_IMAGE,
         url: 'c',
-        children: [{ text: '' }],
-        alt: 'b',
+        children: [{ text: 'b' }],
       },
     ]);
   });
@@ -103,8 +102,7 @@ describe('autoformatting images from markdown', () => {
       {
         type: ELEMENT_IMAGE,
         url: 'e',
-        children: [{ text: '' }],
-        alt: 'c d',
+        children: [{ text: 'c d' }],
       },
     ]);
   });

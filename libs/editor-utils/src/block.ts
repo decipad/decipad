@@ -13,6 +13,7 @@ import {
   getNode,
   insertNodes,
   setSelection,
+  TDescendant,
   TElement,
 } from '@udecode/plate';
 import { Path } from 'slate';
@@ -87,7 +88,7 @@ export const insertImageBelow = (
 ): void => {
   insertNodes<TElement>(
     editor,
-    { type: ELEMENT_IMAGE, children: [{ text: '' }], url, alt },
+    { type: ELEMENT_IMAGE, children: [{ text: alt } as TDescendant], url },
     { at: requirePathBelowBlock(editor, path) }
   );
 };

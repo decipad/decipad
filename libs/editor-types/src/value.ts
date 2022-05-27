@@ -87,10 +87,8 @@ export interface DividerElement extends BaseElement {
 // Media Blocks
 export interface ImageElement extends BaseElement {
   type: typeof ELEMENT_IMAGE;
-  children: [EmptyText];
+  children: PlainTextChildren; // description
   url: string;
-  alt?: string;
-  desc?: string;
 }
 
 // Code

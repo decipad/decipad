@@ -3,7 +3,6 @@ export { Callout } from './Callout';
 export { Divider } from './Divider';
 export { Heading1 } from './Heading1';
 export { Heading2 } from './Heading2';
-export { Image } from './Image';
 export * from './inline';
 export { ListItem } from './ListItem';
 export { ListItemContent } from './ListItemContent';
