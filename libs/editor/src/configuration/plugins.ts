@@ -5,6 +5,7 @@ import {
   createCodeLinePlugin,
   createCodeVariableHighlightPlugin,
   createCursorsPlugin,
+  createNaturalLanguagePlugin,
   createDividerPlugin,
   createEditorApplyErrorReporterPlugin,
   createLayoutColumnsPlugin,
@@ -111,6 +112,7 @@ export const plugins = (computer: Computer) =>
       createCursorsPlugin(computer),
       createUpdateComputerPlugin(computer),
       createVariableDefPlugin(computer),
+      createNaturalLanguagePlugin(computer),
 
       // tables
       createTablePlugin(computer),

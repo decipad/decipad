@@ -11,6 +11,7 @@ export interface Context {
   previous?: Type;
   inAssignment: string | null;
   nodeTypes: Map<AST.Node, Type>;
+  usedUnits: Set<string>;
   fetch: ExternalData.FetchFunction;
   externalData: ExternalDataMap;
   previousStatement?: SerializedType;
@@ -33,6 +34,7 @@ export const makeContext = ({
     stack: new Stack(initialGlobalScope),
     functionDefinitions: new Map(),
     inAssignment,
+    usedUnits: new Set(),
     nodeTypes: new Map(),
     fetch,
     externalData: anyMappingToMap(externalData),

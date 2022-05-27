@@ -34,3 +34,5 @@ export type { AutocompleteName } from '@decipad/language';
 export * from './computer';
 
 export * from './reporting';
+
+//export * from './natural-language';
