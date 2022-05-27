@@ -15,9 +15,5 @@ export function groupTypesByDimension(...args: Type[][]) {
       allDimensions.set(dimensionId, array);
     }
   }
-  const values = [];
-  for (const value of allDimensions.values()) {
-    values.push(value);
-  }
-  return values;
+  return [...allDimensions.values()];
 }
