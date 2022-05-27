@@ -1,5 +1,5 @@
+import { enumerate } from '@decipad/utils';
 import { Type } from '../type';
-import { enumerate } from '../utils';
 import { getCardinality, IndexNames } from './common';
 
 const isColumn = (arg: Type) => arg.cellType != null;
