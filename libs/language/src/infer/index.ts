@@ -7,7 +7,7 @@ import { getDefined, getIdentifierString } from '../utils';
 import { getDateFromAstForm } from '../date';
 import { resolve as resolveData } from '../data';
 import { expandDirectiveToType } from '../directives';
-import { parseUnit } from '../units';
+import { normalizeUnitName, parseUnit } from '../units';
 import { inferTable } from '../tables/inference';
 import { inferColumnAssign } from '../tables/column-assign';
 
@@ -75,7 +75,11 @@ export const inferExpression = wrap(
           return c.type;
         }
         const value = ctx.stack.get(name);
-        return value ?? t.number([parseUnit(name)]);
+        if(value){
+          return value;
+        }
+        ctx.usedUnits.add(normalizeUnitName(name));
+        return t.number([parseUnit(name)]);
       }
       case 'externalref': {
         const [id] = expr.args;

@@ -479,6 +479,11 @@ export class Computer {
     return Array.from(findNames(this.computationRealm, program));
   }
 
+  getUsedUnits(){
+    return this.computationRealm;
+
+  }
+
   getStatement(blockId: string, statementIndex: number): AST.Statement | null {
     const block = (
       this.previouslyParsed.find(
