@@ -1,7 +1,7 @@
 import { TextRange } from './split-sentences';
 
 export const findNumberCandidates = (text: string): TextRange[] => {
-  const numberRE = /(?:\d+[-.,+'])*\d+(?:[-.,+']\d+)*(?:[\w])*/g;
+  const numberRE = /(?:[-+])?(?:\d+[-./,+'])*\d+(?:[-.,+']\d+)*(?:[\w])*/g;
   const matches = text.match(numberRE);
   if (!matches?.length) {
     return [];
