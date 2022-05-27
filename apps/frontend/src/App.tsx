@@ -1,12 +1,15 @@
 import { FC, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { workspaces } from '@decipad/routing';
+import { notebooks, workspaces } from '@decipad/routing';
 import { ErrorPage, Frame } from './meta';
 import { NotebookRedirect, WorkspaceRedirect } from './url-compat';
 
 const loadWorkspaces = () =>
   import(/* webpackChunkName: "workspaces" */ './workspaces/Workspaces');
 const Workspaces = lazy(loadWorkspaces);
+const loadNotebooks = () =>
+  import(/* webpackChunkName: "notebook" */ './notebooks/Notebooks');
+const Notebooks = lazy(loadNotebooks);
 
 // prefetch
 loadWorkspaces();
@@ -25,6 +28,14 @@ export const App: FC = () => {
         element={
           <Frame Heading="h1" title={null}>
             <Workspaces />
+          </Frame>
+        }
+      />
+      <Route
+        path={`${notebooks.template}/*`}
+        element={
+          <Frame Heading="h1" title={null}>
+            <Notebooks />
           </Frame>
         }
       />
