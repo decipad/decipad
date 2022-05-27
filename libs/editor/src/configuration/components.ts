@@ -4,7 +4,6 @@ import {
   Bold,
   Callout,
   Code,
-  CodeBlock,
   CodeLine,
   Divider,
   Heading1,
@@ -25,7 +24,6 @@ import {
   ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
-  ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_H1,
   ELEMENT_H2,
@@ -67,7 +65,6 @@ export const components = (computer: Computer): PlateComponents => ({
   [ELEMENT_IMAGE]: Image,
 
   // Code
-  [ELEMENT_CODE_BLOCK]: CodeBlock,
   [ELEMENT_CODE_LINE]: CodeLine,
 
   // Lists
