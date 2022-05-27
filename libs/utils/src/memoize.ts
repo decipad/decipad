@@ -14,9 +14,7 @@ export function memoize<Args extends unknown[], Ret>(
     if (key == null || typeof key !== 'object') {
       throw new Error(`memoize: invalid cache key ${key}`);
     } else if (cache.has(key)) {
-      const value = getDefined(cache.get(key));
-
-      return value;
+      return cache.get(key) as Ret;
     } else {
       const value = func(...args);
 
