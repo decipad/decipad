@@ -1,7 +1,7 @@
 import { TextRange } from './split-sentences';
 
-const split = (text: string) => {
-  const tokenRE = /([A-zÀ-ÿ-]+|[0-9,'._]+|.|!|\?|'|"|:|;|-)/gi;
+export const split = (text: string) => {
+  const tokenRE = /([A-zÀ-ÿ-]+|[-0-9,'./_()]+|.|!|\?|'|"|:|;|-)/gi;
   let match;
   const tokens: TextRange[] = [];
   while ((match = tokenRE.exec(text))) {
@@ -17,23 +17,29 @@ console.log = (s) => {
 
 export const tokenize = (text: string) => {
   const tokenCandidates = split(text).filter((s) => /\S/.test(s.text));
-  const tokens: TextRange[] = [];
+  let tokens = mergeNumbers(tokenCandidates, text);
+  return tokens;
+};
+
+const mergeNumbers = (tokens: TextRange[], text: string) => {
+  const newTokens: TextRange[] = [];
   let i = 0;
-  while (i < tokenCandidates.length) {
-    const tok = tokenCandidates[i];
+  while (i < tokens.length) {
+    const tok = tokens[i];
     if (/[\d]$/.test(tok.text)) {
-      for (let j = i + 1; j < tokenCandidates.length; j++) {
-        const nextTok = tokenCandidates[j];
+      for (let j = i + 1; j < tokens.length; j++) {
+        const nextTok = tokens[j];
         if (!/^[\d]/.test(nextTok.text)) {
-          i = j;
           break;
         }
         tok.text = text.slice(tok.offset, nextTok.offset + nextTok.length);
         tok.length = tok.text.length;
+        i=j;
       }
     }
     i++;
-    tokens.push(tok);
+    newTokens.push(tok);
   }
-  return tokens;
+  return newTokens;
 };
+
