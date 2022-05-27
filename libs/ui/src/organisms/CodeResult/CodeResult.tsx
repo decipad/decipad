@@ -7,7 +7,12 @@ import {
   RowResult,
   TableResult,
 } from '..';
-import { BooleanResult, DateResult, NumberResult } from '../../atoms';
+import {
+  BooleanResult,
+  DateResult,
+  FunctionResult,
+  NumberResult,
+} from '../../atoms';
 import { InlineCodeError } from '../../molecules';
 import { CodeResultProps } from '../../types';
 
@@ -20,9 +25,6 @@ type CodeResultComponentType<T extends SerializedTypeKind> = (
 const DefaultResult: CodeResultComponentType<SerializedTypeKind> = ({
   value,
 }) => <span>{String(value ?? '')}</span>;
-const FunctionResult: CodeResultComponentType<'function'> = () => (
-  <span>ƒ</span>
-);
 const InlineTableResult: CodeResultComponentType<'table'> = () => (
   <span>Table</span>
 );

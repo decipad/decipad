@@ -107,9 +107,9 @@ export const column = (
   }
 };
 
-export const functionPlaceholder = () =>
+export const functionPlaceholder = (node: AST.FunctionDefinition) =>
   produce(new Type(), (fType) => {
-    fType.functionness = true;
+    fType.functionness = node;
   });
 
 export const impossible = (

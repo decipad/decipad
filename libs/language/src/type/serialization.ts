@@ -1,5 +1,6 @@
 import { buildType as t, Type } from '..';
 import { Time } from '../date';
+import { AST } from '../parser';
 import { F } from '../utils';
 import { ErrSpec, InferError } from './InferError';
 import { TUnit, TUnits, Units } from './unit-type';
@@ -33,7 +34,7 @@ export type SerializedType = Readonly<
       columnNames: string[];
     }
   | { kind: 'row'; rowCellTypes: SerializedType[]; rowCellNames: string[] }
-  | { kind: 'function' }
+  | { kind: 'function'; ast: AST.FunctionDefinition }
   | { kind: 'type-error'; errorCause: ErrSpec }
 >;
 
@@ -76,7 +77,7 @@ export function serializeType(type: Type): SerializedType {
       rowCellNames: type.rowCellNames,
     };
   } else if (type.functionness) {
-    return { kind: 'function' };
+    return { kind: 'function', ast: type.functionness };
   } else if (type.errorCause) {
     return { kind: 'type-error', errorCause: type.errorCause.spec };
   }
@@ -131,7 +132,7 @@ export function deserializeType(type: SerializedType): Type {
         type.rowCellNames
       );
     case 'function':
-      return t.functionPlaceholder();
+      return t.functionPlaceholder(type.ast);
     case 'type-error':
       return t.impossible(new InferError(type.errorCause));
   }

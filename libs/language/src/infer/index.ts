@@ -300,7 +300,7 @@ export const inferStatement = wrap(
 
         ctx.functionDefinitions.set(fName, statement);
 
-        return t.functionPlaceholder();
+        return t.functionPlaceholder(statement);
       }
       default: {
         return inferExpression(ctx, statement);

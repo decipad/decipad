@@ -71,6 +71,7 @@ export type {
 export { isExpression, walkAst, n as astNode } from './utils';
 export { units };
 export type { Unit, Units };
+export * as ASTFormatting from './ast-formatting';
 
 export interface InjectableExternalData {
   type: Type;
@@ -90,7 +91,7 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
   if (!cachedBuiltins) {
     cachedBuiltins = builtinsForAutocomplete.map((name) => ({
       kind: 'function',
-      type: serializeType(t.functionPlaceholder()),
+      type: serializeType(t.functionPlaceholder(null as never)),
       name,
     }));
   }

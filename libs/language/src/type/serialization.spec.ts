@@ -1,5 +1,5 @@
 import { buildType as t, Unit } from '..';
-import { F } from '../utils';
+import { F, funcDef } from '../utils';
 import { InferError } from './InferError';
 import {
   deserializeType,
@@ -125,7 +125,8 @@ it('can stringify a type', () => {
       "kind": "date",
     }
   `);
-  expect(serializeType(t.functionPlaceholder())).toMatchInlineSnapshot(`
+  expect(serializeType(t.functionPlaceholder(funcDef('a', []))))
+    .toMatchInlineSnapshot(`
     Object {
       "kind": "function",
     }
@@ -200,7 +201,9 @@ it('can parse a type', () => {
     })
   ).toMatchInlineSnapshot(`"table (123) { Hi = <number>, Hi2 = <number> }"`);
 
-  expect(deserializeType({ kind: 'function' })).toMatchObject({
+  expect(
+    deserializeType({ kind: 'function', ast: funcDef('a', []) })
+  ).toMatchObject({
     functionness: true,
   });
 

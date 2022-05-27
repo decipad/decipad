@@ -13,6 +13,8 @@ import { captureException } from '@sentry/browser';
 import { useSession } from 'next-auth/client';
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { MyEditor } from '@decipad/editor-types';
+import { MathJaxContext } from 'better-react-mathjax';
+import mathJaxConfig from './mathJaxConfig.json';
 
 const LOAD_REMOTELY_TIMEOUT_MS = 5_000;
 
@@ -132,18 +134,20 @@ export const Notebook = ({
     <ComputerContextProvider computer={computer}>
       <EditorReadOnlyContext.Provider value={readOnly}>
         <ResultsContext.Provider value={computerObservable}>
-          <NotebookPage
-            notebook={
-              <Editor
-                notebookId={notebookId}
-                loaded={loaded}
-                editor={editor}
-                readOnly={readOnly}
-              />
-            }
-            notebookIcon={icon}
-            topbar={topbar}
-          />
+          <MathJaxContext config={mathJaxConfig}>
+            <NotebookPage
+              notebook={
+                <Editor
+                  notebookId={notebookId}
+                  loaded={loaded}
+                  editor={editor}
+                  readOnly={readOnly}
+                />
+              }
+              notebookIcon={icon}
+              topbar={topbar}
+            />
+          </MathJaxContext>
         </ResultsContext.Provider>
       </EditorReadOnlyContext.Provider>
     </ComputerContextProvider>

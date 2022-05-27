@@ -27,6 +27,7 @@ export {
   normalizeUnitsOf,
   serializeResult,
   tokenize,
+  ASTFormatting,
 } from '@decipad/language';
 
 export * from './computer';

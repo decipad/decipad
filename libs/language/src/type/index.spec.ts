@@ -1,7 +1,7 @@
 import Fraction from '@decipad/fraction';
 import produce from 'immer';
 
-import { F, l, u, U } from '../utils';
+import { F, funcDef, l, u, U } from '../utils';
 import { InferError } from './InferError';
 import { inverseExponent, setExponent } from './units';
 import { Type, build as t } from './index';
@@ -154,7 +154,9 @@ it('can be stringified', () => {
 });
 
 it('can be stringified in basic form', () => {
-  expect(t.functionPlaceholder().toBasicString()).toEqual('function');
+  expect(t.functionPlaceholder(funcDef('a', [])).toBasicString()).toEqual(
+    'function'
+  );
   expect(t.number().toBasicString()).toEqual('number');
   expect(t.number([meter]).toBasicString()).toEqual('meters');
   expect(t.number(units(meter, second)).toBasicString()).toEqual(

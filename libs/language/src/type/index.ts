@@ -79,7 +79,7 @@ export class Type {
   rowCellNames: string[] | null = null;
 
   // Functions are impossible types with functionness = true
-  functionness = false;
+  functionness: AST.FunctionDefinition | null = null;
 
   // Return the first type that has an error, or the last one.
   static combine(initialType: Type, ...types: CombineArg[]): Type {
