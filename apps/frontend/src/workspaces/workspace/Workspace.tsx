@@ -3,9 +3,14 @@ import { Dashboard, NotebookListPlaceholder } from '@decipad/ui';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/client';
 import { FC, lazy, useMemo } from 'react';
-import { useQuery } from 'urql';
+import { useMutation, useQuery } from 'urql';
 import { ErrorPage, Frame } from '../../meta';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
+import {
+  CreateNotebookMutation,
+  DeleteNotebookMutation,
+  GetWorkspacesQuery,
+} from './queries';
 
 const loadTopbar = () => import(/* webpackChunkName: "topbar" */ './Topbar');
 const Topbar = lazy(loadTopbar);
@@ -22,22 +27,11 @@ const Workspace: FC = () => {
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
   const [session] = useSession();
   const [result] = useQuery({
-    query: `
-      query GetWorkspaces {
-        workspaces {
-          id
-          name
-          pads(page: { maxItems: 10000 }) {
-            items {
-              id
-              name
-              createdAt
-            }
-          }
-        }
-      }
-    `,
+    query: GetWorkspacesQuery,
   });
+
+  const createNotebook = useMutation(CreateNotebookMutation)[1];
+  const deleteNotebook = useMutation(DeleteNotebookMutation)[1];
 
   const { data } = result;
 
@@ -100,15 +94,11 @@ const Workspace: FC = () => {
         }
         topbar={
           <Frame Heading="h1" title={null}>
-            {/* TODO: user info */}
             <Topbar
               name={session?.user?.name || 'Me'}
               email={session?.user?.email || 'me@example.com'}
               numberOfNotebooks={currentWorkspace.pads.items.length}
-              onCreateNotebook={
-                // TODO: create new notebook
-                () => null
-              }
+              onCreateNotebook={() => createNotebook({ workspaceId, name: '' })}
               onLogout={signOut}
             />
           </Frame>
@@ -122,14 +112,8 @@ const Workspace: FC = () => {
             <NotebookList
               Heading="h1"
               notebooks={notebooks}
-              onCreateNotebook={
-                // TODO: create new notebook
-                () => null
-              }
-              onDelete={
-                // TODO: delete
-                () => null
-              }
+              onCreateNotebook={() => createNotebook({ workspaceId, name: '' })}
+              onDelete={(id) => deleteNotebook({ id })}
               onDuplicate={
                 // TODO: duplicate
                 () => null
