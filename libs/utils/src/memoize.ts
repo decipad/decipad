@@ -1,5 +1,3 @@
-import { getDefined } from './get-defined';
-
 /**
  * Memoize a function using a WeakMap
  *
