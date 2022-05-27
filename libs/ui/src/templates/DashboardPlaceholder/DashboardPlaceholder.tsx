@@ -6,7 +6,7 @@ import {
 
 export const DashboardPlaceholder: React.FC = () => (
   <Dashboard
-    topbar={<DashboardTopbar name="" numberOfNotebooks={0} email="" />}
+    topbar={<DashboardTopbar name="" email="" />}
     sidebar={<></>}
     notebookList={<NotebookListPlaceholder />}
   />
