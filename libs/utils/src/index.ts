@@ -10,3 +10,4 @@ export * from './thro';
 export * from './timeout';
 export * from './unzip';
 export * from './zip';
+export * from './assert';

@@ -1,3 +1,7 @@
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+
+import { assert } from '@decipad/utils';
+
 /* eslint-disable no-param-reassign */
 type BaseNode = {
   rowspan?: number;
@@ -8,10 +12,15 @@ type BaseNode = {
 export type Element<TElement> = BaseNode &
   TElement & {
     children: Array<Element<TElement>>;
+    tempChildren?: Array<Element<TElement>>;
   };
 
 function hasChildren<TElement>(n: Element<TElement>): boolean {
   return n.children.length > 0;
+}
+
+function hasTempChildren<TElement>(n: Element<TElement>): boolean {
+  return (n.tempChildren && n.tempChildren.length > 0) || false;
 }
 
 function traversalRowSpan<TElement>(
@@ -22,19 +31,21 @@ function traversalRowSpan<TElement>(
       ...tree,
       rowspan: 1,
       depth: 1,
+      tempChildren: [],
     };
   }
-  const res = {
+  const res: Element<TElement> = {
     ...tree,
     rowspan: 0,
     depth: 0,
-    children: [],
-  } as Element<TElement>;
+    tempChildren: [],
+  };
   for (const node of tree.children) {
     const nSpan = traversalRowSpan(node);
-    res.children.push(nSpan);
+    assert(res.tempChildren);
+    res.tempChildren.push(nSpan);
     res.rowspan = (res.rowspan || 0) + (nSpan.rowspan || 0);
-    res.depth = Math.max(res.depth || 0, (nSpan.depth || 0) + 1); // parentNode - current
+    res.depth = Math.max(res.depth || 0, (nSpan.depth || 0) + 1);
   }
   return res;
 }
@@ -48,9 +59,10 @@ function traversalColSpan<TElement>(
   } else {
     tree.colspan = pDepth - (tree.depth || 0);
   }
-  if (hasChildren(tree)) {
-    tree.children.forEach((child, index) => {
-      tree.children[index] = traversalColSpan(child, tree.depth || 0);
+  if (hasTempChildren(tree)) {
+    tree.tempChildren?.forEach((child, index) => {
+      assert(tree.tempChildren);
+      tree.tempChildren[index] = traversalColSpan(child, tree.depth || 0);
     });
   }
   return tree;
@@ -59,26 +71,23 @@ function traversalColSpan<TElement>(
 function traversalToTable<TElement>(
   root: Element<TElement>
 ): Array<Element<TElement>>[] {
-  if (!hasChildren(root)) {
-    throw new Error('Expected root to be element with children');
-  }
   const res: Array<Element<TElement>[]> = [];
-  const toArray = (tree: Element<TElement>, i: number, p = 0) => {
-    if (p > 0) {
+  const toArray = (tree: Element<TElement>, i: number, p = '') => {
+    if (p) {
       for (let j = 0; j < (tree.rowspan || 0); j += 1) {
         const index = i + j;
-        res[index] = res[index] || [];
+        if (!res[index]) {
+          res[index] = [];
+        }
       }
-      res[i].push({
-        ...tree,
-        colspan: tree.colspan || 0,
-        rowspan: tree.rowspan || 0,
-      });
+      res[i].push(tree);
     }
-    if (hasChildren(tree)) {
-      tree.children.forEach((child, q) => {
-        toArray(child, i, q);
-        i += child.rowspan || 0;
+    if (hasTempChildren(tree)) {
+      assert(tree.tempChildren);
+      tree.tempChildren.forEach((child, q) => {
+        toArray(child, i, q.toString());
+        assert(tree.tempChildren);
+        i += tree.tempChildren[q].rowspan || 0;
       });
     }
   };

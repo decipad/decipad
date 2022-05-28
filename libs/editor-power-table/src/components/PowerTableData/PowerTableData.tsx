@@ -8,5 +8,5 @@ interface PowerTableDataProps {
 }
 
 export const PowerTableData: FC<PowerTableDataProps> = ({ values, types }) => {
-  return <PowerTableDataLayout values={data} types={types} />;
+  return <PowerTableDataLayout values={values} types={types} />;
 };

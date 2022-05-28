@@ -18,7 +18,7 @@ export interface SmartProps {
 }
 
 interface PowerTableDataGroupProps {
-  group: GroupElement<DataGroup>[][];
+  group: GroupElement<DataGroup>[];
   Header: FC<HeaderProps>;
   Smart: FC<SmartProps>;
 }
@@ -31,17 +31,13 @@ const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
 }: PowerTableDataGroupProps) => {
   return (
     <>
-      {group.map((rowElements) => (
-        <molecules.PowerTableRow>
-          {rowElements.map((element) => (
-            <Header
-              type={element.type}
-              value={element.value}
-              rowSpan={element.rowspan}
-              colSpan={element.colspan}
-            />
-          ))}
-        </molecules.PowerTableRow>
+      {group.map((element) => (
+        <Header
+          type={element.type}
+          value={element.value}
+          rowSpan={element.rowspan}
+          colSpan={element.colspan}
+        />
       ))}
     </>
   );
@@ -57,15 +53,21 @@ export const PowerTableDataLayout: FC<PowerTableLayoutProps> = ({
   types,
 }: PowerTableLayoutProps) => {
   const groups = usePowerTableLayoutData(values, types);
-  const table = useMemo(() => groups.map(treeToTable), [groups]);
+  const table = useMemo(
+    () => treeToTable({ children: groups } as DataGroup),
+    [groups]
+  );
   return (
     <>
-      {table.map((row) => (
-        <PowerTableDataGroup
-          group={row}
-          Header={PowerHeader}
-          Smart={FakeSmart}
-        />
+      {table.map((row, index) => (
+        <molecules.PowerTableRow key={index}>
+          <PowerTableDataGroup
+            key={index}
+            group={row}
+            Header={PowerHeader}
+            Smart={FakeSmart}
+          />
+        </molecules.PowerTableRow>
       ))}
     </>
   );
