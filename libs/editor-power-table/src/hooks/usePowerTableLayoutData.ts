@@ -1,13 +1,8 @@
 import { useMemo } from 'react';
 import { Interpreter, SerializedType, Result } from '@decipad/computer';
-import { zip } from 'lodash';
 import { DataGroup } from '../types';
 
 const { Column, ResultTransforms } = Result;
-
-function toData<T>(column: Result.ColumnLike<T>): T[] {
-  return column.values;
-}
 
 export const group = (
   columnData: Result.ColumnLike<Result.Comparable>[],
@@ -37,12 +32,13 @@ export const group = (
       ResultTransforms.slice(column, start, end + 1)
     );
     return {
+      elementType: 'group',
       value,
       type,
-      children: group(restDataSlice, restOfTypes),
-      restColumns: zip(restOfTypes, restDataSlice.map(toData)).map(
-        ([t, v]) => ({ type: t, value: v } as Result.Result)
-      ),
+      children: [
+        ...group(restDataSlice, restOfTypes),
+        { elementType: 'smartrow', children: [] },
+      ],
     };
   });
 };

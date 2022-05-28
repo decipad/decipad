@@ -19,28 +19,32 @@ export function SmartRow<T extends string = string>({
 }: SmartRowProps<T>): ReturnType<FC> {
   return (
     <>
-      {columnAggregations.map((aggregation) => {
+      {columnAggregations.map((aggregation, index) => {
         const {
           availableAggregationTypes,
           selectedAggregationType,
           onChangeAggregationType,
         } = aggregation;
         return (
-          <>
-            <molecules.LabeledSelect
-              label="choose"
-              options={availableAggregationTypes}
-              value={selectedAggregationType}
-              onChange={onChangeAggregationType}
-            ></molecules.LabeledSelect>
-            {aggregation.type && aggregation.value && (
-              <organisms.CodeResult
-                variant="inline"
-                type={aggregation.type}
-                value={aggregation.value}
-              />
-            )}
-          </>
+          <td key={index}>
+            <>
+              <molecules.LabeledSelect
+                key={`ls-${index}`}
+                label="choose"
+                options={availableAggregationTypes}
+                value={selectedAggregationType}
+                onChange={onChangeAggregationType}
+              ></molecules.LabeledSelect>
+              {aggregation.type && aggregation.value && (
+                <organisms.CodeResult
+                  key={`cr-${index}`}
+                  variant="inline"
+                  type={aggregation.type}
+                  value={aggregation.value}
+                />
+              )}
+            </>
+          </td>
         );
       })}
     </>

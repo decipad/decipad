@@ -4,12 +4,21 @@ import { Result, SerializedType, Interpreter } from '@decipad/computer';
 
 export type ValueCell = Result.Comparable;
 
-export interface DataGroup {
+export interface SmartRowElement {
+  elementType: 'smartrow';
+  children: [];
+  type?: never;
+  value?: never;
+}
+
+export interface DataGroupElement {
+  elementType: 'group';
   value?: ValueCell;
   type?: SerializedType;
   children: DataGroup[];
-  restColumns?: Result.Result[];
 }
+
+export type DataGroup = DataGroupElement | SmartRowElement;
 
 export type PowerTableDataLayout = DataGroup[];
 

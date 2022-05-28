@@ -1,10 +1,12 @@
 import { FC, useMemo } from 'react';
 import { Interpreter, Result, SerializedType } from '@decipad/computer';
 import { molecules } from '@decipad/ui';
-import { DataGroup, ValueCell } from '../../types';
+import { ValueCell } from '../../types';
 import { PowerHeader } from '..';
-import { treeToTable, Element as GroupElement } from '../../utils/treeToTable';
+import { treeToTable } from '../../utils/treeToTable';
 import { usePowerTableLayoutData } from '../../hooks';
+import { SmartRow } from '../SmartRow';
+import { PowerTableDataGroup } from '../PowerTableDataGroup';
 
 export interface HeaderProps {
   type?: SerializedType;
@@ -17,32 +19,6 @@ export interface SmartProps {
   columns: Result.Result[];
 }
 
-interface PowerTableDataGroupProps {
-  group: GroupElement<DataGroup>[];
-  Header: FC<HeaderProps>;
-  Smart: FC<SmartProps>;
-}
-
-const FakeSmart = () => <span>hey</span>;
-
-const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
-  group,
-  Header,
-}: PowerTableDataGroupProps) => {
-  return (
-    <>
-      {group.map((element) => (
-        <Header
-          type={element.type}
-          value={element.value}
-          rowSpan={element.rowspan}
-          colSpan={element.colspan}
-        />
-      ))}
-    </>
-  );
-};
-
 export interface PowerTableLayoutProps {
   values: Interpreter.ResultTable;
   types: SerializedType[];
@@ -54,7 +30,11 @@ export const PowerTableDataLayout: FC<PowerTableLayoutProps> = ({
 }: PowerTableLayoutProps) => {
   const groups = usePowerTableLayoutData(values, types);
   const table = useMemo(
-    () => treeToTable({ children: groups } as DataGroup),
+    () =>
+      treeToTable({
+        elementType: 'group',
+        children: groups,
+      }),
     [groups]
   );
   return (
@@ -65,7 +45,7 @@ export const PowerTableDataLayout: FC<PowerTableLayoutProps> = ({
             key={index}
             group={row}
             Header={PowerHeader}
-            Smart={FakeSmart}
+            Smart={SmartRow}
           />
         </molecules.PowerTableRow>
       ))}
