@@ -25,12 +25,14 @@ export const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
           colSpan={element.colspan}
         />
       ) : (
-        <SmartCell
-          rowSpan={element.rowspan}
-          colSpan={element.colspan}
-          key={index}
-          column={element.column}
-        />
+        element.column && (
+          <SmartCell
+            rowSpan={element.rowspan}
+            colSpan={element.colspan}
+            key={index}
+            column={element.column}
+          />
+        )
       )
     )}
   </>

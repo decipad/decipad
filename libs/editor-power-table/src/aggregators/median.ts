@@ -13,7 +13,10 @@ export const median: Aggregator = (input) => {
   const halfLength = (elementCount - 1) / 2;
   if (elementCount % 2 === 1) {
     // odd, just return the element in the middle
-    return { type, value: value.atIndex(Math.floor(halfLength)) };
+    return {
+      type,
+      value: value.atIndex(Math.floor(halfLength)),
+    } as Result.Result;
   }
   const centerLeftIndex = Math.floor(halfLength);
   const centerElements = [

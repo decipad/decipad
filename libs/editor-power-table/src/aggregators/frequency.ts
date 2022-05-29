@@ -46,7 +46,7 @@ function computeFrequencies<T>(input: Array<T>): [Array<T>, Array<Fraction>] {
 }
 
 export const frequency: Aggregator = (input) => {
-  const frequencies = computeFrequencies(input.value);
+  const frequencies = computeFrequencies(input.value.values);
   if (frequencies[0].length !== frequencies[1].length) {
     throw new Error(
       `frequency table columns have different lengths: ${frequencies[0].length} and ${frequencies[1].length}`
@@ -60,6 +60,6 @@ export const frequency: Aggregator = (input) => {
       indexName: 'value',
       tableLength: frequencies[0].length,
     },
-    value: frequencies,
+    value: frequencies as Result.Result<'table'>['value'],
   };
 };

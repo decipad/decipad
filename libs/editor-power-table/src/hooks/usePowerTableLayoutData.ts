@@ -12,7 +12,7 @@ const smartRow = (columns: SmartColumnInput[]): DataGroup => {
   return {
     elementType: 'smartrow',
     children: rest.length > 0 ? [smartRow(rest)] : [],
-    column: {
+    column: column && {
       type: column[0],
       value: column[1],
     },
