@@ -5,7 +5,7 @@ import { ValueCell } from '../../types';
 import { PowerHeader } from '..';
 import { treeToTable } from '../../utils/treeToTable';
 import { usePowerTableLayoutData } from '../../hooks';
-import { SmartRow } from '../SmartRow';
+import { SmartCell } from '../SmartCell';
 import { PowerTableDataGroup } from '../PowerTableDataGroup';
 
 export interface HeaderProps {
@@ -16,7 +16,12 @@ export interface HeaderProps {
 }
 
 export interface SmartProps {
-  columns: Result.Result[];
+  column: {
+    type: SerializedType;
+    value: Result.ColumnLike<Result.Comparable>;
+  };
+  rowSpan?: number;
+  colSpan?: number;
 }
 
 export interface PowerTableLayoutProps {
@@ -45,7 +50,7 @@ export const PowerTableDataLayout: FC<PowerTableLayoutProps> = ({
             key={index}
             group={row}
             Header={PowerHeader}
-            Smart={SmartRow}
+            SmartCell={SmartCell}
           />
         </molecules.PowerTableRow>
       ))}

@@ -6,29 +6,32 @@ import { HeaderProps, SmartProps } from '../PowerTableDataLayout';
 interface PowerTableDataGroupProps {
   group: GroupElement<DataGroup>[];
   Header: FC<HeaderProps>;
-  Smart: FC<SmartProps>;
+  SmartCell: FC<SmartProps>;
 }
 
 export const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
   group,
   Header,
-  Smart,
-}: PowerTableDataGroupProps) => {
-  return (
-    <>
-      {group.map((element, index) =>
-        element.elementType === 'group' ? (
-          <Header
-            key={index}
-            type={element.type}
-            value={element.value}
-            rowSpan={element.rowspan}
-            colSpan={element.colspan}
-          />
-        ) : (
-          <Smart columns={element.children} />
-        )
-      )}
-    </>
-  );
-};
+  SmartCell,
+}: PowerTableDataGroupProps) => (
+  <>
+    {group.map((element, index) =>
+      element.elementType === 'group' ? (
+        <Header
+          key={index}
+          type={element.type}
+          value={element.value}
+          rowSpan={element.rowspan}
+          colSpan={element.colspan}
+        />
+      ) : (
+        <SmartCell
+          rowSpan={element.rowspan}
+          colSpan={element.colspan}
+          key={index}
+          column={element.column}
+        />
+      )
+    )}
+  </>
+);

@@ -30,7 +30,7 @@ export const min: Aggregator = (input) => {
   switch (type.kind) {
     case 'number':
       const value = minReducerForNumbers(
-        input.value as Interpreter.ResultNumber[]
+        input.value.values as Interpreter.ResultNumber[]
       );
       if (value == null) {
         return undefined;

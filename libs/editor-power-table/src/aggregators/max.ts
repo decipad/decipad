@@ -1,7 +1,6 @@
 import { Interpreter } from '@decipad/computer';
 import Fraction, { from as fractionFrom } from '@decipad/fraction';
 import { Aggregator } from '../types';
-import { cellType } from '../utils/cellType';
 
 const rawMaxReducer = (
   previousMax: Fraction | number,
@@ -30,7 +29,7 @@ export const max: Aggregator = (input) => {
   switch (input.type.kind) {
     case 'number':
       const value = maxReducerForNumbers(
-        input.value as Interpreter.ResultNumber[]
+        input.value.values as Interpreter.ResultNumber[]
       );
       if (value == null) {
         return undefined;

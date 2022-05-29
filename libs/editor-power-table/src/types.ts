@@ -3,19 +3,25 @@ import { Result, SerializedType, Interpreter } from '@decipad/computer';
 // Row layout
 
 export type ValueCell = Result.Comparable;
+export interface SmartRowColumn {
+  type: SerializedType;
+  value: Result.ColumnLike<Result.Comparable>;
+}
 
 export interface SmartRowElement {
   elementType: 'smartrow';
-  children: [];
   type?: never;
   value?: never;
+  children: DataGroup[];
+  column: SmartRowColumn;
 }
 
 export interface DataGroupElement {
   elementType: 'group';
-  value?: ValueCell;
   type?: SerializedType;
+  value?: ValueCell;
   children: DataGroup[];
+  column?: never;
 }
 
 export type DataGroup = DataGroupElement | SmartRowElement;
@@ -39,4 +45,4 @@ export type AggregationKind =
   | 'span'
   | 'frequency';
 
-export type Aggregator = (input: Result.Result) => Result.Result | undefined;
+export type Aggregator = (input: SmartRowColumn) => Result.Result | undefined;

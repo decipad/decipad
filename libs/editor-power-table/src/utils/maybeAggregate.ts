@@ -1,9 +1,9 @@
 import { Result } from '@decipad/computer';
 import aggregations from '../aggregators';
-import { AggregationKind } from '../types';
+import { AggregationKind, SmartRowElement } from '../types';
 
 export const maybeAggregate = (
-  input: Result.Result<'column'>,
+  input: SmartRowElement['column'],
   aggregation: AggregationKind | undefined
 ): Result.Result | undefined => {
   if (!aggregation) {

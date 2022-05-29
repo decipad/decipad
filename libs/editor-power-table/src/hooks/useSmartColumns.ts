@@ -1,6 +1,7 @@
 import { Result } from '@decipad/computer';
 import { useEffect, useState } from 'react';
-import { AggregationKind } from '../types';
+import { SmartProps } from '../components';
+import { AggregationKind, SmartRowElement } from '../types';
 import { availableAggreationTypesForColumnOf } from '../utils/availableAggreationTypesForColumnOf';
 import { defaultAggregationTypeForColumnOf } from '../utils/defaultAggregationTypeForColumnOf';
 import { maybeAggregate } from '../utils/maybeAggregate';
@@ -14,7 +15,7 @@ export interface ColumnAggregation {
 }
 
 const useSmartColumnAggregation = (
-  column: Result.Result
+  column: SmartProps['column']
 ): ColumnAggregation => {
   const { type } = column;
   if (!type) {
@@ -40,21 +41,18 @@ const useSmartColumnAggregation = (
     selectedAggregationType:
       selectedAggregationType || defaultAggregationTypeForColumnOf(type),
     onChangeAggregationType: setSelectedAggregationType,
-    ...maybeAggregate(
-      column as Result.Result<'column'>,
-      selectedAggregationType
-    ),
+    ...maybeAggregate(column, selectedAggregationType),
   };
 };
 
 export interface UseSmartColumnReturn {
-  columnAggregations: ColumnAggregation[];
+  columnAggregation: ColumnAggregation;
 }
 
-export const useSmartColumns = (
-  columns: Result.Result[]
+export const useSmartColumn = (
+  column: SmartRowElement['column']
 ): UseSmartColumnReturn => {
   return {
-    columnAggregations: columns.map(useSmartColumnAggregation),
+    columnAggregation: useSmartColumnAggregation(column),
   };
 };

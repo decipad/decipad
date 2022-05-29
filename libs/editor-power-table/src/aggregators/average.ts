@@ -9,7 +9,7 @@ export const average: Aggregator = (input) => {
       const { type, value } = sum(input) as Result.Result<'number'>;
       return {
         type,
-        value: fractionFrom(value).div(input.value.length),
+        value: fractionFrom(value).div(input.value.rowCount),
       };
   }
   throw new Error(`Don't know how to average input of type ${input.type.kind}`);

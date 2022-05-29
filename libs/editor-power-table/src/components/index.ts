@@ -4,4 +4,4 @@ export * from './PowerTableColumnHeader';
 export * from './PowerTableColumnHeaderRow';
 export * from './PowerTableData';
 export * from './PowerTableDataLayout';
-export * from './SmartRow';
+export * from './SmartCell';

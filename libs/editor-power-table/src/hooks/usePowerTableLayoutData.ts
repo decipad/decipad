@@ -1,8 +1,23 @@
 import { useMemo } from 'react';
 import { Interpreter, SerializedType, Result } from '@decipad/computer';
+import { zip } from '@decipad/utils';
 import { DataGroup } from '../types';
 
 const { Column, ResultTransforms } = Result;
+
+type SmartColumnInput = [SerializedType, Result.ColumnLike<Result.Comparable>];
+
+const smartRow = (columns: SmartColumnInput[]): DataGroup => {
+  const [column, ...rest] = columns;
+  return {
+    elementType: 'smartrow',
+    children: rest.length > 0 ? [smartRow(rest)] : [],
+    column: {
+      type: column[0],
+      value: column[1],
+    },
+  };
+};
 
 export const group = (
   columnData: Result.ColumnLike<Result.Comparable>[],
@@ -37,7 +52,7 @@ export const group = (
       type,
       children: [
         ...group(restDataSlice, restOfTypes),
-        { elementType: 'smartrow', children: [] },
+        smartRow(zip(restOfTypes, restDataSlice)),
       ],
     };
   });

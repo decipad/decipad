@@ -1,7 +1,6 @@
 import { Interpreter } from '@decipad/computer';
 import Fraction, { F, from as fractionFrom } from '@decipad/fraction';
 import { Aggregator } from '../types';
-import { cellType } from '../utils/cellType';
 
 const rawSumReducer = (sum: Fraction, element: Fraction): Fraction =>
   sum.add(element);
@@ -14,7 +13,9 @@ export const sum: Aggregator = (input) => {
     case 'number': {
       return {
         type: input.type,
-        value: sumReducerForNumbers(input.value as Interpreter.ResultNumber[]),
+        value: sumReducerForNumbers(
+          input.value.values as Interpreter.ResultNumber[]
+        ),
       };
     }
   }
