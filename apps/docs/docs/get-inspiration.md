@@ -4,6 +4,8 @@ sidebar_position: 300
 
 # Gallery
 
+![image](https://user-images.githubusercontent.com/12210180/170889141-ae11636b-6c06-4fc4-8740-53c21e16f013.png)
+
 Check out these examples for inspiration. Duplicate any notebook to quick-start your own model.
 
 ## Finance
