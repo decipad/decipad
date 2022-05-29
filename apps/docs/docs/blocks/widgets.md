@@ -4,9 +4,9 @@ sidebar_position: 5
 
 # Widgets
 
-Widgets are no code blocks you place on your notebooks that allow everyone to interact with your model locally. They also help you establish a place for inputting data and updating your own notebooks.
+![image](https://user-images.githubusercontent.com/12210180/170889164-87c8d1cd-59d8-42b1-86e5-11ca0730f964.png)
 
-![image](https://user-images.githubusercontent.com/12210180/169853064-46c2603a-36b7-4b51-900f-eccb788a5210.png)
+Widgets are no code blocks you place on your notebooks that allow everyone to interact with your model locally. They also help you establish a place for inputting data and updating your own notebooks.
 
 ## Input Widget
 
