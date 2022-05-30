@@ -72,7 +72,7 @@ function traversalToTable<TElement>(
   root: Element<TElement>
 ): Array<Element<TElement>>[] {
   const res: Array<Element<TElement>[]> = [];
-  const toArray = (tree: Element<TElement>, i: number, p = '') => {
+  const toArray = (tree: Element<TElement>, i: number, p = false) => {
     if (p) {
       for (let j = 0; j < (tree.rowspan || 0); j += 1) {
         const index = i + j;
@@ -85,7 +85,7 @@ function traversalToTable<TElement>(
     if (hasTempChildren(tree)) {
       assert(tree.tempChildren);
       tree.tempChildren.forEach((child, q) => {
-        toArray(child, i, q.toString());
+        toArray(child, i, true);
         assert(tree.tempChildren);
         i += tree.tempChildren[q].rowspan || 0;
       });
