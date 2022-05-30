@@ -15,9 +15,8 @@ import {
   getTypeIcon,
   TableStyleContext,
 } from '../../utils';
-
 import { DropLine } from '../DropLine/DropLine';
-import { LabeledSelect } from '../../molecules';
+import { Select } from '../Select/Select';
 
 const columnStyles = css(p13Medium, {
   alignItems: 'center',
@@ -130,11 +129,11 @@ export function PowerTableColumnHeader<TAggregation extends string>({
           <div css={childrenWrapperStyles}>{children}</div>
         </div>
         <div>
-          <LabeledSelect
+          <Select
             options={availableAggregations}
             value={selectedAggregation}
             onChange={onAggregationChange}
-          ></LabeledSelect>
+          ></Select>
         </div>
       </div>
       {overDirection === 'right' && (

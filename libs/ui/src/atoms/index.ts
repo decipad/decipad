@@ -39,6 +39,7 @@ export { Placeholder } from './Placeholder/Placeholder';
 export { PowerTableHeader } from './PowerTableHeader/PowerTableHeader';
 export { PowerTableColumnHeader } from './PowerTableColumnHeader/PowerTableColumnHeader';
 export { PowerTableColumnHeaderRow } from './PowerTableColumnHeaderRow/PowerTableColumnHeaderRow';
+export { Select } from './Select/Select';
 export { SlashCommandsMenuItem } from './SlashCommandsMenuItem/SlashCommandsMenuItem';
 export { Slider } from './Slider/Slider';
 export { AutoCompleteMenuItem } from './AutoCompleteMenuItem/AutoCompleteMenuItem';

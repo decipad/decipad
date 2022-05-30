@@ -8,8 +8,8 @@ const rawMinReducer = (
 ): Fraction | number => {
   if (previousMax instanceof Fraction) {
     const diff = previousMax.compare(element);
-    if (diff > 0) {
-      return element;
+    if (diff < 0) {
+      return previousMax;
     }
   }
   return element;

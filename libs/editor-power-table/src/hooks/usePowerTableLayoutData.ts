@@ -52,7 +52,8 @@ export const group = (
       ResultTransforms.slice(column, start, end + 1)
     );
     const sRow =
-      !restDataSlice || !restDataSlice[0] || restDataSlice[0].rowCount < 1
+      columnIndex > 0 &&
+      (!restDataSlice || !restDataSlice[0] || restDataSlice[0].rowCount < 2)
         ? undefined
         : smartRow(zip(restOfTypes, restDataSlice), columnIndex + 1);
     return {

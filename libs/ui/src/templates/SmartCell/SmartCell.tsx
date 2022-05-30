@@ -3,12 +3,13 @@ import type { Result } from '@decipad/computer';
 import { css } from '@emotion/react';
 import { organisms } from '../..';
 import { ErrorMessage } from '../../atoms';
-import { cssVar } from '../../primitives';
+import { Opacity } from '../../primitives';
+
+const smartCellOpacity: Opacity = 0.8;
 
 const smartCellStyles = css({
-  backgroundColor: cssVar('offColor'),
-  borderLeft: 'none',
-  borderRight: 'none',
+  fontSize: '75%',
+  opacity: smartCellOpacity,
 });
 
 const labelStyles = css({

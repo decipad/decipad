@@ -47,32 +47,41 @@ const borderRadiusStyles = css({
     {
       borderBottomRightRadius: borderRadius,
     },
+  '> tbody > tr:last-of-type > td:first-child': {
+    borderBottomLeftRadius: borderRadius,
+  },
 });
 
 const innerBorderStyles = css({
-  '> thead > tr > th, > tbody > tr:not(:last-child) > th': {
-    borderBottom: border,
+  '> thead > tr > th:not(:last-child), > tfoot > tr > td:not(:last-child)': {
+    borderRight: border,
   },
-  '> thead > tr > th:not(:last-child), > tbody > tr > td:not(:last-child), > tfoot > tr > td:not(:last-child)':
-    {
-      borderRight: border,
-    },
 });
 
 const allBorderStyles = css(innerBorderStyles, {
-  '> thead > tr > th, > tbody > tr > td': {
-    borderRight: border,
-    borderBottom: border,
-  },
-  '> tbody > tr > th': {
-    borderRight: border,
-  },
-  '> thead > tr > th, > tbody:not(thead + tbody) > tr:first-of-type > td': {
-    borderTop: border,
-  },
-  '> thead > tr > th:first-of-type, > tbody > tr > th:first-of-type': {
+  '> thead > tr > th': {
     borderLeft: border,
   },
+  '> thead > tr > th:last-of-type': {
+    borderRight: border,
+  },
+  '> tbody > tr > th': {
+    borderLeft: border,
+    borderTop: border,
+  },
+  '> tbody > tr > td': {
+    borderTop: border,
+  },
+  '> tbody > tr:last-of-type > td:first-child': {
+    borderLeft: border,
+  },
+  '> tbody > tr:last-of-type > td': {
+    borderBottom: border,
+  },
+  '> thead > tr > th:first-of-type, > tbody > tr > th:last-of-type, > tbody > tr > td:last-of-type':
+    {
+      borderRight: border,
+    },
 });
 
 interface PowerTableProps {
