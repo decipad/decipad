@@ -22,6 +22,7 @@ import { SerializedType } from '@decipad/computer';
 import { nanoid } from 'nanoid';
 import { dequal } from 'dequal';
 import { Observable, Subject } from 'rxjs';
+import { defaultAggregationTypeForColumnOf } from '../utils/defaultAggregationTypeForColumnOf';
 
 interface Column {
   name: string;
@@ -107,6 +108,7 @@ export const usePowerTableActions = (
               cellType: column.type,
               name: column.name,
               children: [{ text: '' }],
+              aggregation: defaultAggregationTypeForColumnOf(column.type),
             };
             insertNodes(editor, newHeader, { at: headerPath });
             nextColumnIndex += 1;

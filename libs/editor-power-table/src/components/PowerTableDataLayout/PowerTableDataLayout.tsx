@@ -1,7 +1,7 @@
 import { FC, useMemo } from 'react';
 import { Interpreter, Result, SerializedType } from '@decipad/computer';
 import { molecules } from '@decipad/ui';
-import { ValueCell } from '../../types';
+import { AggregationKind, ValueCell } from '../../types';
 import { PowerHeader } from '..';
 import { treeToTable } from '../../utils/treeToTable';
 import { usePowerTableLayoutData } from '../../hooks';
@@ -20,6 +20,7 @@ export interface SmartProps {
     type: SerializedType;
     value: Result.ColumnLike<Result.Comparable>;
   };
+  selectedAggregationType: AggregationKind | undefined;
   rowSpan?: number;
   colSpan?: number;
 }
@@ -27,11 +28,13 @@ export interface SmartProps {
 export interface PowerTableLayoutProps {
   values: Interpreter.ResultTable;
   types: SerializedType[];
+  aggregationTypes: Array<AggregationKind | undefined>;
 }
 
 export const PowerTableDataLayout: FC<PowerTableLayoutProps> = ({
   values,
   types,
+  aggregationTypes,
 }: PowerTableLayoutProps) => {
   const groups = usePowerTableLayoutData(values, types);
   const table = useMemo(
@@ -51,6 +54,7 @@ export const PowerTableDataLayout: FC<PowerTableLayoutProps> = ({
             group={row}
             Header={PowerHeader}
             SmartCell={SmartCell}
+            selectedAggregationType={aggregationTypes[index]}
           />
         </molecules.PowerTableRow>
       ))}

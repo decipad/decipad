@@ -1,7 +1,7 @@
 import { Result } from '@decipad/computer';
 import { AggregationKind } from '../types';
 
-export const availableAggreationTypesForColumnOf = (
+export const availableAggregationTypesForColumnOf = (
   columnType: Result.Result['type']
 ): AggregationKind[] => {
   switch (columnType.kind) {

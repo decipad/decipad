@@ -1,16 +1,18 @@
 import { FC } from 'react';
-import { DataGroup } from '../../types';
+import { AggregationKind, DataGroup } from '../../types';
 import { Element as GroupElement } from '../../utils/treeToTable';
 import { HeaderProps, SmartProps } from '../PowerTableDataLayout';
 
 interface PowerTableDataGroupProps {
   group: GroupElement<DataGroup>[];
+  selectedAggregationType: AggregationKind | undefined;
   Header: FC<HeaderProps>;
   SmartCell: FC<SmartProps>;
 }
 
 export const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
   group,
+  selectedAggregationType,
   Header,
   SmartCell,
 }: PowerTableDataGroupProps) => (
@@ -31,6 +33,7 @@ export const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
             colSpan={element.colspan}
             key={index}
             column={element.column}
+            selectedAggregationType={selectedAggregationType}
           />
         )
       )
