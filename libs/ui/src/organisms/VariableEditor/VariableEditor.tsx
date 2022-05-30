@@ -56,6 +56,9 @@ const widgetWrapperStyles = css({
 const headerWrapperStyles = css({
   display: 'inline-flex',
   gridAutoColumns: 'auto',
+  overflow: 'hidden',
+  minWidth: 0,
+  gap: '4px',
 });
 
 const iconWrapperStyles = css(
@@ -64,11 +67,13 @@ const iconWrapperStyles = css(
     display: 'grid',
     height: '20px',
     width: '20px',
+    flexShrink: 0,
   }
 );
 
 const buttonWrapperStyles = css({
   padding: '2px',
+  flexShrink: 0,
   ':hover': {
     backgroundColor: cssVar('highlightColor'),
     borderRadius: '50%',
@@ -103,7 +108,7 @@ export const VariableEditor = ({
       <div css={wrapperStyles(baseSwatches[color].rgb)}>
         <div css={widgetWrapperStyles}>
           <div css={headerWrapperStyles}>
-            <div css={{ alignSelf: 'start', flexGrow: 2 }}>
+            <div css={{ alignSelf: 'start', flexGrow: 2, minWidth: 0 }}>
               {childrenArray[0]}
             </div>
             <div contentEditable={false} css={iconWrapperStyles}>
@@ -132,5 +137,3 @@ export const VariableEditor = ({
     </div>
   );
 };
-
-<VariableEditor variant="expression" />;
