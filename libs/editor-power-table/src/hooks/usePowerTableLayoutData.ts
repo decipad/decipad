@@ -51,14 +51,18 @@ export const group = (
     const restDataSlice = sortedRestOfColumns.map((column) =>
       ResultTransforms.slice(column, start, end + 1)
     );
+    const sRow =
+      !restDataSlice || !restDataSlice[0] || restDataSlice[0].rowCount < 1
+        ? undefined
+        : smartRow(zip(restOfTypes, restDataSlice), columnIndex + 1);
     return {
       elementType: 'group',
       value,
       type,
       children: [
         ...group(restDataSlice, restOfTypes, columnIndex + 1),
-        smartRow(zip(restOfTypes, restDataSlice), columnIndex + 1),
-      ],
+        sRow,
+      ].filter(Boolean) as DataGroup[],
       columnIndex,
     };
   });
@@ -71,7 +75,9 @@ export const layoutPowerData = (
   const sortableColumns = columns.map((column) =>
     Column.fromValues(column as Result.Comparable[])
   );
-  return group(sortableColumns, columnTypes, 0);
+  return group(sortableColumns, columnTypes, 0).concat(
+    smartRow(zip(columnTypes, sortableColumns), 0)
+  );
 };
 
 export const usePowerTableLayoutData = (
