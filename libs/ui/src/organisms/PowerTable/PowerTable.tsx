@@ -35,17 +35,18 @@ const tableBaseStyles = css({
 // Top border and border-radius, applied to table headers if they exist or to the first table row.
 // Bottom border-radius, applied to the last table row, whether it's inside the tfoot or tbody.
 const borderRadiusStyles = css({
-  '> thead > tr > th:first-of-type, > tbody:not(thead + tbody) > tr:first-of-type > td:first-of-type':
+  '> thead > tr > th:first-of-type, > tbody:not(thead + tbody) > tr:first-of-type > th:first-of-type':
     {
       borderTopLeftRadius: borderRadius,
     },
-  '> thead > tr > th:last-of-type, > tbody:not(thead + tbody) > tr:first-of-type > td:last-of-type':
+  '> thead > tr > th:last-of-type, > tbody:not(thead + tbody) > tr:first-of-type > th:last-of-type':
     {
       borderTopRightRadius: borderRadius,
     },
-  '> tbody > tr:last-of-type > th:last-of-type': {
-    borderBottomRightRadius: borderRadius,
-  },
+  '> tbody > tr:last-of-type > th:last-of-type, > tbody > tr:last-of-type > td:last-of-type':
+    {
+      borderBottomRightRadius: borderRadius,
+    },
 });
 
 const innerBorderStyles = css({
@@ -59,9 +60,12 @@ const innerBorderStyles = css({
 });
 
 const allBorderStyles = css(innerBorderStyles, {
-  '> thead > tr > th, > tbody > tr > td, > tfoot > tr > td': {
+  '> thead > tr > th, > tbody > tr > td': {
     borderRight: border,
     borderBottom: border,
+  },
+  '> tbody > tr > th': {
+    borderRight: border,
   },
   '> thead > tr > th, > tbody:not(thead + tbody) > tr:first-of-type > td': {
     borderTop: border,

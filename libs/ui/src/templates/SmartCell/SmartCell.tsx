@@ -3,6 +3,13 @@ import type { Result } from '@decipad/computer';
 import { css } from '@emotion/react';
 import { organisms } from '../..';
 import { ErrorMessage } from '../../atoms';
+import { cssVar } from '../../primitives';
+
+const smartCellStyles = css({
+  backgroundColor: cssVar('offColor'),
+  borderLeft: 'none',
+  borderRight: 'none',
+});
 
 const labelStyles = css({
   marginLeft: '1rem',
@@ -31,7 +38,7 @@ export function SmartCell({
   }
   const { type, value } = aggregation;
   return (
-    <td>
+    <td css={smartCellStyles}>
       <>
         <span css={labelStyles}>
           {(aggregationType && `${aggregationType}: `) || null}
