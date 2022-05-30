@@ -10,7 +10,7 @@ export interface ColumnAggregation {
 const useSmartColumnAggregation = maybeAggregate;
 
 export interface UseSmartColumnReturn {
-  columnAggregation: ColumnAggregation | undefined;
+  columnAggregation: ColumnAggregation | Error | undefined;
 }
 
 export const useSmartColumn = (

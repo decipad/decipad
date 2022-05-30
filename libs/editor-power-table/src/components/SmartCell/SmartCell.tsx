@@ -9,6 +9,9 @@ export const SmartCell: FC<SmartProps> = ({
 }: SmartProps) => {
   const { columnAggregation } = useSmartColumn(column, selectedAggregationType);
   return (
-    <templates.SmartCell aggregation={columnAggregation}></templates.SmartCell>
+    <templates.SmartCell
+      aggregationType={selectedAggregationType}
+      aggregation={columnAggregation}
+    ></templates.SmartCell>
   );
 };
