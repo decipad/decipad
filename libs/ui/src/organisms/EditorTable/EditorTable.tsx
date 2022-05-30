@@ -11,6 +11,7 @@ import {
   TableStyleContext,
   UserIconKey,
 } from '../../utils';
+import { TableWidth } from '../Table/Table';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = '100vw';
@@ -51,6 +52,7 @@ interface EditorTableProps {
   readonly children?: ReactNode;
   readonly dropRef?: ConnectDropTarget;
   readonly onAddRow?: () => void;
+  readonly tableWidth?: TableWidth;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
@@ -60,6 +62,7 @@ export const EditorTable: FC<EditorTableProps> = ({
   dropRef,
   icon,
   color,
+  tableWidth,
   onChangeIcon = noop,
   onChangeColor = noop,
 }: EditorTableProps): ReturnType<FC> => {
@@ -77,7 +80,7 @@ export const EditorTable: FC<EditorTableProps> = ({
       <div css={wrapperStyles}>
         {caption}
         <div css={tableWrapperStyles}>
-          <Table dropRef={dropRef}>
+          <Table dropRef={dropRef} tableWidth={tableWidth}>
             <thead>{thead}</thead>
             <tbody>{tbody}</tbody>
             <tfoot contentEditable={false}>
