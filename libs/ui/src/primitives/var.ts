@@ -13,6 +13,7 @@ import {
   white,
   yellow600,
   teal600,
+  grey50,
 } from './color';
 
 export interface CssVariables {
@@ -25,6 +26,7 @@ export interface CssVariables {
   // Fill
 
   readonly backgroundColor: Property.Color;
+  readonly tintedBackgroundColor: Property.Color;
   readonly iconBackgroundColor: Property.Color;
   readonly offColor: Property.Color;
 
@@ -45,8 +47,6 @@ export interface CssVariables {
   // Code
   readonly variableHighlightTextColor: Property.Color;
   readonly variableHighlightColor: Property.Color;
-  readonly unknownIdentifierHighlightColor: Property.Color;
-  readonly unknownIdentifierHighlightTextColor: Property.Color;
 }
 
 const defaults: CssVariables = {
@@ -55,6 +55,7 @@ const defaults: CssVariables = {
   warningColor: yellow600.rgb,
 
   backgroundColor: white.rgb,
+  tintedBackgroundColor: grey50.rgb,
   iconBackgroundColor: grey200.rgb,
   offColor: offWhite.rgb,
 
@@ -73,8 +74,6 @@ const defaults: CssVariables = {
 
   variableHighlightColor: grey200.rgb,
   variableHighlightTextColor: teal600.rgb,
-  unknownIdentifierHighlightColor: grey300.rgb,
-  unknownIdentifierHighlightTextColor: offBlack.rgb,
 };
 
 const cssVariablePrefix = '--deci-';
