@@ -4,19 +4,19 @@ import { Result, SerializedType } from '@decipad/computer';
 import { ValueCell } from '../../types';
 // import { SmartRow } from '../SmartRow';
 
-interface PowerRowProps {
+interface PowerHeaderProps {
   type?: SerializedType;
   value?: ValueCell;
   rowSpan?: number;
   colSpan?: number;
 }
 
-export const PowerHeader: FC<PowerRowProps> = ({
+export const PowerHeader: FC<PowerHeaderProps> = ({
   type,
   value,
   rowSpan = 1,
   colSpan = 1,
-}: PowerRowProps) => {
+}) => {
   if (!type || !value) {
     return null;
   }

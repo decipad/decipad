@@ -98,11 +98,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
           !readOnly || alwaysWritableElementTypes.includes(element.type)
         }
       >
-        <BlockErrorBoundary>
-          <atoms.EditorBlock blockKind={props.blockKind}>
-            {children}
-          </atoms.EditorBlock>
-        </BlockErrorBoundary>
+        <atoms.EditorBlock blockKind={props.blockKind}>
+          <BlockErrorBoundary>{children}</BlockErrorBoundary>
+        </atoms.EditorBlock>
       </div>
     );
   }

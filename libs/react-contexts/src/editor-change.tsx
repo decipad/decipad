@@ -1,12 +1,23 @@
-import { createContext, FC, ReactNode, useContext, useEffect } from 'react';
 import {
-  concat,
-  debounceTime,
+  createContext,
+  FC,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+} from 'react';
+import {
+  catchError,
   distinctUntilChanged,
-  from,
+  EMPTY,
+  filter,
   map,
-  merge,
   Observable,
+  take,
+  concat,
+  from,
+  merge,
+  debounceTime,
 } from 'rxjs';
 import { dequal } from 'dequal';
 import { PlateEditor, usePlateEditorRef } from '@udecode/plate';
@@ -66,4 +77,29 @@ export function useEditorChange<T>(
     injectObservable,
     editorChanges$,
   ]);
+}
+
+export function useChangedEditorElement() {
+  const editor = getDefined(usePlateEditorRef<MyValue>());
+  const observable = useContext(EditorChangeContext);
+
+  return useCallback(
+    <T,>(
+      selector: (e: PlateEditor<MyValue>) => T | null,
+      cb: (e: T) => void
+    ) => {
+      const subscription = observable
+        .pipe(
+          map(() => selector(editor)),
+          catchError(() => {
+            subscription.unsubscribe();
+            return EMPTY;
+          }),
+          filter((v): v is Exclude<T, null> => v != null),
+          take(1)
+        )
+        .subscribe(cb);
+    },
+    [observable, editor]
+  );
 }

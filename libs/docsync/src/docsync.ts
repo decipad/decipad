@@ -12,11 +12,11 @@ import {
   TWebSocketProvider,
   createWebsocketProvider,
 } from '@decipad/y-websocket';
-import { TEditor } from '@udecode/plate';
 import EventEmitter from 'events';
 import { Awareness } from 'y-protocols/awareness';
 import { Array as YArray, Doc as YDoc, Map as YMap, Text as YText } from 'yjs';
 import { BehaviorSubject } from 'rxjs';
+import { MyEditor } from '@decipad/editor-types';
 import * as DocTypes from './types';
 
 interface Options {
@@ -40,7 +40,7 @@ export type OnSavedCallback = (source: Source) => void;
 export type OnConnectedCallback = () => void;
 export type OnDisconnectedCallback = () => void;
 
-export type DocSyncEditor = TEditor &
+export type DocSyncEditor = MyEditor &
   YjsEditor &
   CursorEditor & {
     onLoaded: (cb: OnLoadedCallback) => void;
@@ -83,7 +83,7 @@ function ensureInitialDocument(doc: YDoc, root: DocTypes.Doc) {
   });
 }
 
-function docSyncEditor<E extends TEditor>(
+function docSyncEditor<E extends MyEditor>(
   editor: E & YjsEditor & CursorEditor,
   shared: YArray<SyncElement>,
   doc: YDoc,
@@ -96,9 +96,13 @@ function docSyncEditor<E extends TEditor>(
   store.on('synced', function onStoreSynced() {
     events.emit('loaded', 'local');
   });
-  store.on('saved', function onStoreSaved() {
-    events.emit('saved', 'local');
-  });
+  store.on(
+    'saved',
+    function onStoreSaved(_provider: IndexeddbPersistence, isLocal?: boolean) {
+      const source: Source = isLocal ? 'local' : 'remote';
+      events.emit('saved', source);
+    }
+  );
 
   if (ws) {
     ws.on('synced', function onWsSynced(synced: boolean) {
@@ -128,11 +132,11 @@ function docSyncEditor<E extends TEditor>(
 
   store.once('synced', () => {
     let savedCount = 0;
-    events.on('saved', () => {
+    events.on('saved', (ev: Source) => {
       savedCount += 1;
       if (savedCount > 1) {
         savedCount = 1;
-        hasLocalChanges.next(true);
+        if (ev === 'local') hasLocalChanges.next(true);
       }
     });
   });
@@ -214,7 +218,7 @@ async function wsAddress(docId: string): Promise<string> {
 }
 
 export function createDocSyncEditor(
-  editor: TEditor,
+  editor: MyEditor,
   docId: string,
   options: Options = {}
 ): DocSyncEditor {
