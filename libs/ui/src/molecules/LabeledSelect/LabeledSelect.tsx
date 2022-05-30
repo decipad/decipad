@@ -9,7 +9,7 @@ const selectStyles = css({
 });
 
 interface LabeledSelectProps<T extends string> {
-  label: string;
+  label?: string;
   options: T[];
   value?: T;
   onChange: (newSelected: T) => void;
@@ -40,7 +40,7 @@ export function LabeledSelect<T extends string>({
         </select>
       )}
     >
-      <span css={selectFontStyles}>{label}:</span>
+      {label && <span css={selectFontStyles}>{label}:</span>}
     </Label>
   );
 }

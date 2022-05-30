@@ -47,8 +47,8 @@ export const PowerTableColumnHeader: PlateComponent = ({
       type={element.cellType}
       attributes={attributes}
       selectedAggregation={element.aggregation}
-      availableAggregations={availableAggregationTypesForColumnOf(
-        element.cellType
+      availableAggregations={[''].concat(
+        availableAggregationTypesForColumnOf(element.cellType)
       )}
       onAggregationChange={onAggregationChange}
       connectDragSource={connectDragSource}

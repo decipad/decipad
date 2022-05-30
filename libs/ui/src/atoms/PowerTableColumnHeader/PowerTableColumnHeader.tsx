@@ -67,7 +67,7 @@ export interface PowerTableColumnHeaderProps<TAggregation extends string> {
   attributes?: PlateComponentAttributes;
   children?: ReactNode;
   selectedAggregation?: TAggregation;
-  availableAggregations: TAggregation[];
+  availableAggregations: Array<TAggregation>;
   onAggregationChange: (aggregation: TAggregation) => void;
   connectDragSource?: ConnectDragSource;
   connectDragPreview?: ConnectDragPreview;
@@ -131,7 +131,6 @@ export function PowerTableColumnHeader<TAggregation extends string>({
         </div>
         <div>
           <LabeledSelect
-            label="aggregation"
             options={availableAggregations}
             value={selectedAggregation}
             onChange={onAggregationChange}
