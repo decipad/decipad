@@ -1,4 +1,4 @@
-export * from './powerTableActions';
+export * from './usePowerTableActions';
 export * from './useDragColumn';
 export * from './useDropColumn';
 export * from './usePowerTable';

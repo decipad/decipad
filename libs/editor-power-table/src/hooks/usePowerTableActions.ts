@@ -71,12 +71,19 @@ export const usePowerTableActions = (
       let existingColumns: PowerTableHeader[] | undefined =
         headerRow.children.filter((node) => !isText(node));
 
+      const refreshHeaderRow = () => {
+        headerRow = getNode(editor, headerRowPath);
+        existingColumns = headerRow?.children;
+      };
+
       const maybeRemoveFirstText = () => {
         const firstHeaderRowPath = [...headerRowPath, 0];
         const firstHeaderRowChild = getNode(editor, firstHeaderRowPath);
         if (firstHeaderRowChild && isText(firstHeaderRowChild)) {
           removeNodes(editor, { at: firstHeaderRowPath });
+          return true;
         }
+        return false;
       };
 
       withoutNormalizing(editor, () => {
@@ -97,12 +104,14 @@ export const usePowerTableActions = (
         }
 
         // add missing columns
-        headerRow = getNode(editor, headerRowPath);
-        existingColumns = headerRow?.children;
+        refreshHeaderRow();
         if (existingColumns) {
           let nextColumnIndex = existingColumns.length;
           for (const column of columns) {
-            maybeRemoveFirstText();
+            if (maybeRemoveFirstText()) {
+              refreshHeaderRow();
+              nextColumnIndex = existingColumns.length;
+            }
 
             const matchingExistingColumn = existingColumns.find(
               (existingColumn) => column.name === existingColumn.name
