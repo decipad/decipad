@@ -13,7 +13,7 @@
 
 ## Set up
 
-For you to be able to run Deci locally, you need to have Node.js version 14.x installed.
+For you to be able to run Deci locally, you need to have Node.js version 16.x installed.
 
 If you don't already, you can go to [the Node.js official website](https://nodejs.org/en/) to download and run the installer.
 

@@ -3,6 +3,9 @@
   "name": "decipad",
   "version": "0.2.3-alpha",
   "license": "UNLICENSED",
+  "engines": {
+    "node": "=16"
+  },
   "scripts": {
     "start": "nx serve",
     "serve:all": "nx run-many --target=serve --projects=client,backend --parallel",
