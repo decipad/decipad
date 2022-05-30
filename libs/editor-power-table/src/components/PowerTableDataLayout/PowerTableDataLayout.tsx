@@ -56,7 +56,7 @@ export const PowerTableDataLayout: FC<PowerTableLayoutProps> = ({
             group={row}
             Header={PowerHeader}
             SmartCell={SmartCell}
-            selectedAggregationType={aggregationTypes[index]}
+            selectedAggregationTypes={aggregationTypes}
           />
         </molecules.PowerTableRow>
       ))}

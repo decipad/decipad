@@ -5,14 +5,14 @@ import { HeaderProps, SmartProps } from '../PowerTableDataLayout';
 
 interface PowerTableDataGroupProps {
   group: GroupElement<DataGroup>[];
-  selectedAggregationType: AggregationKind | undefined;
+  selectedAggregationTypes: Array<AggregationKind | undefined>;
   Header: FC<HeaderProps>;
   SmartCell: FC<SmartProps>;
 }
 
 export const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
   group,
-  selectedAggregationType,
+  selectedAggregationTypes,
   Header,
   SmartCell,
 }: PowerTableDataGroupProps) => (
@@ -33,7 +33,9 @@ export const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
             colSpan={element.colspan}
             key={index}
             column={element.column}
-            selectedAggregationType={selectedAggregationType}
+            selectedAggregationType={
+              selectedAggregationTypes[element.columnIndex]
+            }
           />
         )
       )
