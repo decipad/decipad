@@ -21,18 +21,25 @@ const wideToSlimBlockWidthDifference = `${
 }px`;
 const gutterWidth = '60px';
 const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
-const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth})`;
+const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
 
 const wrapperStyles = css({
+  position: 'absolute',
   margin: '0',
   marginBottom: '8px',
   paddingBottom: '6px',
 });
 
+const tableCaptionWrapperStyles = css({
+  width: '100%',
+  minWidth: editorLayout.slimBlockWidth,
+  maxWidth: restWidthBlock,
+  overflowX: 'scroll',
+});
+
 const tableWrapperStyles = css({
-  // display: 'grid',
-  position: 'relative',
-  width: restWidthBlock,
+  minWidth: editorLayout.slimBlockWidth,
+  maxWidth: restWidthBlock,
   overflowX: 'scroll',
 });
 
@@ -78,7 +85,7 @@ export const EditorTable: FC<EditorTableProps> = ({
       }}
     >
       <div css={wrapperStyles}>
-        {caption}
+        <div css={tableCaptionWrapperStyles}>{caption}</div>
         <div css={tableWrapperStyles}>
           <Table dropRef={dropRef} tableWidth={tableWidth}>
             <thead>{thead}</thead>
