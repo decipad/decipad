@@ -14,6 +14,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - uses: nrwl/nx-set-shas@v2
 
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v3
@@ -22,9 +25,6 @@ jobs:
 
       - name: Install
         run: yarn install
-
-      - name: Install Percy
-        run: npm install -g @percy/cli
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v1
@@ -36,7 +36,7 @@ jobs:
       - name: Run end-to-end tests
         env:
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
-        run: percy exec -- ./scripts/e2e.sh
+        run: ./node_modules/.bin/percy exec -- ./scripts/e2e.sh
 
   notify:
     name: Discord Notification
