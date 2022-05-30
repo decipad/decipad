@@ -1,7 +1,12 @@
 import { FC } from 'react';
 import type { Result } from '@decipad/computer';
+import { css } from '@emotion/react';
 import { organisms } from '../..';
 import { ErrorMessage } from '../../atoms';
+
+const labelStyles = css({
+  marginLeft: '1rem',
+});
 
 export interface ColumnAggregation {
   type?: Result.Result['type'];
@@ -28,7 +33,9 @@ export function SmartCell({
   return (
     <td>
       <>
-        {(aggregationType && `${aggregationType}: `) || null}
+        <span css={labelStyles}>
+          {(aggregationType && `${aggregationType}: `) || null}
+        </span>
         {type && value && (
           <organisms.CodeResult variant="inline" type={type} value={value} />
         )}
