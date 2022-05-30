@@ -14,6 +14,7 @@ export interface SmartRowElement {
   value?: never;
   children: DataGroup[];
   column: SmartRowColumn;
+  columnIndex: number;
 }
 
 export interface DataGroupElement {
@@ -22,6 +23,7 @@ export interface DataGroupElement {
   value?: ValueCell;
   children: DataGroup[];
   column?: never;
+  columnIndex: number;
 }
 
 export type DataGroup = DataGroupElement | SmartRowElement;

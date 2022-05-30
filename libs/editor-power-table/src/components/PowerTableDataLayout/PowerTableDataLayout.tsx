@@ -20,6 +20,7 @@ export interface SmartProps {
     type: SerializedType;
     value: Result.ColumnLike<Result.Comparable>;
   };
+  columnIndex?: number;
   selectedAggregationType: AggregationKind | undefined;
   rowSpan?: number;
   colSpan?: number;
@@ -42,6 +43,7 @@ export const PowerTableDataLayout: FC<PowerTableLayoutProps> = ({
       treeToTable({
         elementType: 'group',
         children: groups,
+        columnIndex: -1,
       }),
     [groups]
   );

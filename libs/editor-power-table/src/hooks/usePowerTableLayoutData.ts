@@ -7,21 +7,26 @@ const { Column, ResultTransforms } = Result;
 
 type SmartColumnInput = [SerializedType, Result.ColumnLike<Result.Comparable>];
 
-const smartRow = (columns: SmartColumnInput[]): DataGroup => {
+const smartRow = (
+  columns: SmartColumnInput[],
+  columnIndex: number
+): DataGroup => {
   const [column, ...rest] = columns;
   return {
     elementType: 'smartrow',
-    children: rest.length > 0 ? [smartRow(rest)] : [],
+    children: rest.length > 0 ? [smartRow(rest, columnIndex + 1)] : [],
     column: column && {
       type: column[0],
       value: column[1],
     },
+    columnIndex,
   };
 };
 
 export const group = (
   columnData: Result.ColumnLike<Result.Comparable>[],
-  columnTypes: SerializedType[]
+  columnTypes: SerializedType[],
+  columnIndex: number
 ): DataGroup[] => {
   if (columnData.length !== columnTypes.length) {
     throw new Error(
@@ -51,9 +56,10 @@ export const group = (
       value,
       type,
       children: [
-        ...group(restDataSlice, restOfTypes),
-        smartRow(zip(restOfTypes, restDataSlice)),
+        ...group(restDataSlice, restOfTypes, columnIndex + 1),
+        smartRow(zip(restOfTypes, restDataSlice), columnIndex + 1),
       ],
+      columnIndex,
     };
   });
 };
@@ -65,7 +71,7 @@ export const layoutPowerData = (
   const sortableColumns = columns.map((column) =>
     Column.fromValues(column as Result.Comparable[])
   );
-  return group(sortableColumns, columnTypes);
+  return group(sortableColumns, columnTypes, 0);
 };
 
 export const usePowerTableLayoutData = (

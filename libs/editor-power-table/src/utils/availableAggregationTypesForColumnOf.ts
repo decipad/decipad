@@ -9,7 +9,7 @@ export const availableAggregationTypesForColumnOf = (
       return ['frequency'];
     case 'date':
     case 'number':
-      return ['average', 'min', 'max', 'median', 'span', 'frequency'];
+      return ['sum', 'average', 'min', 'max', 'median', 'span', 'frequency'];
     case 'string':
       return ['frequency'];
     default:
