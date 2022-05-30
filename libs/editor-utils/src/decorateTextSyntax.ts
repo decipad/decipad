@@ -21,8 +21,7 @@ export const decorateTextSyntax =
   (computer: Computer, elementType: MyElement['type']): MyDecorate =>
   (editor: MyEditor): MyDecorateEntry => {
     const syntaxErrorDecorations = ([node, path]: MyElementEntry): TRange[] => {
-      const lineResult =
-        computer.results.getValue().blockResults[node.id as string];
+      const lineResult = computer.results.getValue().blockResults[node.id];
       if (!lineResult) {
         return [];
       }

@@ -35,7 +35,7 @@ export const TableHeaderCell: PlateComponent = ({
   const focused = useSelected();
   const [{ isDragging }, dragSource, dragPreview] = useDragColumn(
     editor,
-    element.id as string
+    element.id
   );
   const [{ isOver, overDirection }, dropTarget] = useDropColumn(
     editor,
@@ -56,7 +56,7 @@ export const TableHeaderCell: PlateComponent = ({
       focused={focused}
       isFirst={nThChild === 0}
       onChangeColumnType={(type) => onChangeColumnType(nThChild, type)}
-      onRemoveColumn={() => onRemoveColumn(element.id as string)}
+      onRemoveColumn={() => onRemoveColumn(element.id)}
       parseUnit={parseUnit}
       type={element.cellType}
       draggable={true}

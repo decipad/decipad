@@ -75,7 +75,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   const editor = useTEditorState();
   const readOnly = useIsEditorReadOnly();
   const isInDraggableBlock = useContext(InDraggableBlock);
-  const id = element.id as string;
+  const { id } = element;
 
   const blockRef = useRef<HTMLDivElement>(null);
   const { dragRef, dropLine, isDragging } = useDndBlock({
