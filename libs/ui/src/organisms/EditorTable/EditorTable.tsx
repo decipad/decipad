@@ -24,10 +24,13 @@ const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSli
 const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
 
 const wrapperStyles = css({
-  position: 'absolute',
   margin: '0',
   marginBottom: '8px',
   paddingBottom: '6px',
+});
+
+const wrapperInnerStyles = css({
+  width: 'min-content',
 });
 
 const tableCaptionWrapperStyles = css({
@@ -35,12 +38,15 @@ const tableCaptionWrapperStyles = css({
   minWidth: editorLayout.slimBlockWidth,
   maxWidth: restWidthBlock,
   overflowX: 'scroll',
+  display: 'inline-block',
 });
 
 const tableWrapperStyles = css({
+  width: 'min-content',
   minWidth: editorLayout.slimBlockWidth,
   maxWidth: restWidthBlock,
   overflowX: 'scroll',
+  display: 'inline-block',
 });
 
 interface Column {
@@ -85,18 +91,20 @@ export const EditorTable: FC<EditorTableProps> = ({
       }}
     >
       <div css={wrapperStyles}>
-        <div css={tableCaptionWrapperStyles}>{caption}</div>
-        <div css={tableWrapperStyles}>
-          <Table dropRef={dropRef} tableWidth={tableWidth}>
-            <thead>{thead}</thead>
-            <tbody>{tbody}</tbody>
-            <tfoot contentEditable={false}>
-              <AddTableRowButton
-                colSpan={columns.length + 1}
-                onAddRow={onAddRow}
-              />
-            </tfoot>
-          </Table>
+        <div css={wrapperInnerStyles}>
+          <div css={tableCaptionWrapperStyles}>{caption}</div>
+          <div css={tableWrapperStyles}>
+            <Table dropRef={dropRef} tableWidth={tableWidth}>
+              <thead>{thead}</thead>
+              <tbody>{tbody}</tbody>
+              <tfoot contentEditable={false}>
+                <AddTableRowButton
+                  colSpan={columns.length + 1}
+                  onAddRow={onAddRow}
+                />
+              </tfoot>
+            </Table>
+          </div>
         </div>
       </div>
     </TableStyleContext.Provider>
