@@ -4,11 +4,16 @@ sidebar_position: 0
 
 # Blocks
 
-Super-power notebooks with no/low code blocks.
+Blocks are components of you notebook that help you tell better stories or work with numbers.
 
-Access the block menu on a notebook by typing `/` on a new paragraph.
+## Add Blocks
 
-## Introduction to blocks
+Type `/` on a new paragraph and access a menu of different blocks.
+Select any block by typing its name or scrolling and pressing `enter`.
+
+![heading](https://user-images.githubusercontent.com/76447845/149759719-390e3a33-da96-4cad-af83-df375249b47f.gif)
+
+## Data blocks
 
 Each block unlocks new modeling possibilities:
 
@@ -16,3 +21,8 @@ Each block unlocks new modeling possibilities:
 - [Calculations](calculations)
 - [Tables](tables)
 - [Charts](charts)
+
+## Narrative blocks
+
+- Callouts
+- Dividers
