@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import {
   ELEMENT_TH,
-  ELEMENT_TABLE,
   PlateComponent,
   TableElement,
   useTPlateEditorRef,
@@ -30,7 +29,6 @@ export const TableHeaderCell: PlateComponent = ({
   const nThChild = path[path.length - 1];
   const tablePath = Path.parent(Path.parent(path));
   const [table] = getNodeEntry<TableElement>(editor, tablePath);
-  assertElementType(table, ELEMENT_TABLE);
   const { onChangeColumnType, onRemoveColumn } = useTableActions(editor, table);
   const focused = useSelected();
   const [{ isDragging }, dragSource, dragPreview] = useDragColumn(

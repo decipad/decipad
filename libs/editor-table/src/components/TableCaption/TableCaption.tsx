@@ -16,7 +16,6 @@ export const TableCaption: PlateComponent = ({
   return (
     <div {...attributes}>
       <molecules.EditableTableCaption
-        formulaEditor={false}
         isForWideTable={
           (columnCount && columnCount >= WIDE_MIN_COL_COUNT) || false
         }
