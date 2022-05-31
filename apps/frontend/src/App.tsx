@@ -8,7 +8,7 @@ const loadWorkspaces = () =>
   import(/* webpackChunkName: "workspaces" */ './workspaces/Workspaces');
 const Workspaces = lazy(loadWorkspaces);
 const loadNotebooks = () =>
-  import(/* webpackChunkName: "notebook" */ './notebooks/Notebooks');
+  import(/* webpackChunkName: "notebooks" */ './notebooks/Notebooks');
 const Notebooks = lazy(loadNotebooks);
 
 // prefetch

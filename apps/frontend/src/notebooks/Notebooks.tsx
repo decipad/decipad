@@ -4,7 +4,7 @@ import { Routes, Route } from 'react-router-dom';
 import { ErrorPage, Frame, RequireSession } from '../meta';
 
 const loadNotebook = () =>
-  import(/* webpackChunkName: "workspace" */ './notebook/Notebook');
+  import(/* webpackChunkName: "notebook" */ './notebook/Notebook');
 const Notebook = lazy(loadNotebook);
 
 // prefetch
