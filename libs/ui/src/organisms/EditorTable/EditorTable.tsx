@@ -1,4 +1,5 @@
 import { noop } from '@decipad/utils';
+import type { TableColumn } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
@@ -7,13 +8,13 @@ import { selectedCellsAtom } from '@udecode/plate';
 import { Table } from '..';
 import { AddTableRowButton } from '../../molecules';
 import { editorLayout } from '../../styles';
-import { TableColumn } from '../../types';
 import {
   AvailableSwatchColor,
   TableStyleContext,
   UserIconKey,
 } from '../../utils';
 import { TableWidth } from '../Table/Table';
+import { smallestDesktop } from '../../primitives';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = '100vw';
@@ -24,6 +25,8 @@ const wideToSlimBlockWidthDifference = `${
 const gutterWidth = '60px';
 const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
 const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
+
+const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 const wrapperStyles = css({
   margin: '0',
@@ -41,6 +44,10 @@ const tableCaptionWrapperStyles = css({
   maxWidth: restWidthBlock,
   overflowX: 'scroll',
   display: 'inline-block',
+  [smallScreenQuery]: {
+    maxWidth: `calc(100vw - ${gutterWidth})`,
+    minWidth: '0',
+  },
 });
 
 const tableWrapperStyles = css({
@@ -49,6 +56,10 @@ const tableWrapperStyles = css({
   maxWidth: restWidthBlock,
   overflowX: 'scroll',
   display: 'inline-block',
+  [smallScreenQuery]: {
+    maxWidth: `calc(100vw - ${gutterWidth})`,
+    minWidth: '0',
+  },
 });
 
 interface Column {
