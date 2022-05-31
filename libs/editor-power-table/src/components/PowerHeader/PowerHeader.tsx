@@ -2,7 +2,6 @@ import { FC } from 'react';
 import { organisms } from '@decipad/ui';
 import { Result, SerializedType } from '@decipad/computer';
 import { ValueCell } from '../../types';
-// import { SmartRow } from '../SmartRow';
 
 interface PowerHeaderProps {
   type?: SerializedType;
