@@ -103,8 +103,15 @@ export const Expression = ({
         { gridTemplateColumns: error ? '1fr 24px' : '1fr' },
       ]}
     >
-      <div
-        css={[{ position: 'absolute', marginLeft: '-45px', marginTop: '15px' }]}
+      <span
+        css={[
+          {
+            position: 'absolute',
+            marginLeft: '-45px',
+            marginTop: '15px',
+            contentEditable: 'false',
+          },
+        ]}
       >
         <Toggle
           active={booleanValue}
@@ -112,19 +119,16 @@ export const Expression = ({
             handleBooleanUpdate();
           }}
         />
-      </div>
+      </span>
       <div
         css={[
           expressionInputStyles,
           placeholderStyles,
           focused && focusedExpressionInputStyles,
+          { contentEditable: 'false' },
         ]}
-        aria-placeholder={placeholder}
-      >
-        <span css={lineStyles} ref={inputRef}>
-          {children}
-        </span>
-      </div>
+        aria-placeholder={booleanValue.toString()}
+      ></div>
       {error && (
         <div contentEditable={false} css={errorContainerStyles}>
           <CodeError {...error} />
