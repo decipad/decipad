@@ -6,10 +6,7 @@
     "serve": {
       "executor": "@nrwl/workspace:run-commands",
       "options": {
-        "commands": [
-          "yarn nx serve backend",
-          "DISABLE_ESLINT_PLUGIN=true TSC_COMPILE_ON_ERROR=true craco start"
-        ],
+        "command": "DISABLE_ESLINT_PLUGIN=true TSC_COMPILE_ON_ERROR=true craco start",
         "cwd": "apps/frontend"
       }
     },
