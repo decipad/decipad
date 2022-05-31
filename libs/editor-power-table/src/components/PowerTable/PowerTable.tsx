@@ -66,7 +66,8 @@ export const PowerTable: PlateComponent = ({
                   types={sortedColumns[1]}
                   selectedAggregationTypes={selectedAggregationTypes}
                 />
-              )) || <span>Please select a table name</span>
+              )) ||
+              null
             }
           >
             {children}
