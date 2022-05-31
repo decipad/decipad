@@ -1,6 +1,15 @@
 import { css } from '@emotion/react';
-import { FC, ReactNode, ComponentProps, useEffect, useRef } from 'react';
+import {
+  FC,
+  ReactNode,
+  ComponentProps,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { CodeError } from '../../atoms';
+import { Toggle } from '../../atoms/Toggle/Toggle';
+
 import {
   cssVar,
   display,
@@ -10,7 +19,8 @@ import {
 } from '../../primitives';
 
 const baseWrapperStyles = css({
-  width: '100%',
+  width: '60%',
+  marginLeft: '60px',
   display: 'grid',
   overflow: 'hidden',
 });
@@ -80,6 +90,12 @@ export const Expression = ({
     }
   }, [focused]);
 
+  const [booleanValue, setBooleanValue] = useState(false);
+
+  const handleBooleanUpdate = () => {
+    setBooleanValue(!booleanValue);
+  };
+
   return (
     <div
       css={[
@@ -87,6 +103,16 @@ export const Expression = ({
         { gridTemplateColumns: error ? '1fr 24px' : '1fr' },
       ]}
     >
+      <div
+        css={[{ position: 'absolute', marginLeft: '-45px', marginTop: '15px' }]}
+      >
+        <Toggle
+          active={booleanValue}
+          onChange={() => {
+            handleBooleanUpdate();
+          }}
+        />
+      </div>
       <div
         css={[
           expressionInputStyles,

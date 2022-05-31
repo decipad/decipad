@@ -13,6 +13,7 @@ import {
 } from '../../primitives';
 import { VariableEditorMenu } from '..';
 import { AvailableSwatchColor, baseSwatches } from '../../utils';
+import { Toggle } from '../../atoms/Toggle/Toggle';
 
 const leftBarSize = 6;
 
@@ -134,6 +135,7 @@ export const VariableEditor = ({
                 // is being used at any given moment but we're using these type definitions on
                 // VariableEditor's typings, so we know things will be ok in the end, we just need
                 // TS to shut up.
+
                 <VariableEditorMenu
                   {...(menuProps as unknown)}
                   trigger={

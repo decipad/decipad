@@ -1,10 +1,11 @@
 import { Result } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { MathJax, MathJaxContext } from 'better-react-mathjax';
+import { FC, useContext, useState } from 'react';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
+import { Toggle } from '../Toggle/Toggle';
 
 type MagicNumberProps = {
   readonly result?: Result.Result | null;
@@ -29,9 +30,12 @@ export const MagicNumber = ({
   readOnly = false,
   onClick = noop,
 }: MagicNumberProps): ReturnType<React.FC> => {
-  const config = {
-    loader: { load: ['input/asciimath'] },
+  const [booleanValue, setBooleanValue] = useState(false);
+
+  const handleBooleanUpdate = () => {
+    setBooleanValue(!booleanValue);
   };
+
   return (
     <span
       onClick={onClick}
@@ -43,15 +47,20 @@ export const MagicNumber = ({
       >
         {result && !loadingState ? (
           <>
-            {result.value?.toString().includes('expression:') ? (
-              <MathJaxContext config={config}>
-                <MathJax>
-                  {'`'}
-                  {result.value?.toString().split('expression:').pop()} {'`'}
-                </MathJax>
-              </MathJaxContext>
+            {result.value?.toString().includes('boolean:') ? (
+              <>
+                <Toggle
+                  //active={result.value?.toString().includes('true')}
+                  active={booleanValue}
+                  onChange={() => {
+                    handleBooleanUpdate();
+                  }}
+                />
+              </>
             ) : (
-              <CodeResult variant="inline" {...result} />
+              <>
+                <CodeResult variant="inline" {...result} />
+              </>
             )}
           </>
         ) : (
