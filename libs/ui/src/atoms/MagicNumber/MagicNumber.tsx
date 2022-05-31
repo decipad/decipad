@@ -1,6 +1,7 @@
 import { Result } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import { MathJax, MathJaxContext } from 'better-react-mathjax';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
@@ -28,6 +29,9 @@ export const MagicNumber = ({
   readOnly = false,
   onClick = noop,
 }: MagicNumberProps): ReturnType<React.FC> => {
+  const config = {
+    loader: { load: ['input/asciimath'] },
+  };
   return (
     <span
       onClick={onClick}
@@ -38,7 +42,18 @@ export const MagicNumber = ({
         contentEditable={false}
       >
         {result && !loadingState ? (
-          <CodeResult variant="inline" {...result} />
+          <>
+            {result.value?.toString().includes('expression:') ? (
+              <MathJaxContext config={config}>
+                <MathJax>
+                  {'`'}
+                  {result.value?.toString().split('expression:').pop()} {'`'}
+                </MathJax>
+              </MathJaxContext>
+            ) : (
+              <CodeResult variant="inline" {...result} />
+            )}
+          </>
         ) : (
           <span
             css={css({
