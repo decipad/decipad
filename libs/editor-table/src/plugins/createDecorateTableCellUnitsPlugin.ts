@@ -7,7 +7,6 @@ import {
   MyDecorate,
 } from '@decipad/editor-types';
 import { stringifyUnits } from '@decipad/computer';
-import { assertElementType } from '@decipad/editor-utils';
 import { DECORATION_CELL_UNIT } from '../constants';
 import { TableCellUnitLeaf } from '../components';
 import { DecorationCellUnit } from '../types';
@@ -43,7 +42,6 @@ export const decorateTableCellUnits: MyDecorate =
       return undefined;
     }
     const firstRow = table.children[1];
-    assertElementType(firstRow, ELEMENT_TR);
     const columnHeader = firstRow.children[columnIndex];
     if (!columnHeader) {
       return undefined;

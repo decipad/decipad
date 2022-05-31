@@ -20,7 +20,6 @@ import {
 } from '@decipad/editor-types';
 import { enumerate } from '@decipad/utils';
 import { nanoid } from 'nanoid';
-import { isElementOfType } from '@decipad/editor-utils';
 
 const tableIsSquare = ({
   children: [, headerRow, ...dataRows],
@@ -110,7 +109,7 @@ export const normalizeTableFormulas =
     if (!isElement(node) || node.type !== ELEMENT_TABLE) {
       return false;
     }
-    if (isElementOfType(node, ELEMENT_TABLE)) {
+    if (node.type === ELEMENT_TABLE) {
       return normalizeFormulaColumns(editor, [node, path]);
     }
     return false;

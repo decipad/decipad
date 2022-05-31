@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import {
   ELEMENT_TH,
-  ELEMENT_TABLE,
   PlateComponent,
   TableElement,
   useTPlateEditorRef,
@@ -30,12 +29,11 @@ export const TableHeaderCell: PlateComponent = ({
   const nThChild = path[path.length - 1];
   const tablePath = Path.parent(Path.parent(path));
   const [table] = getNodeEntry<TableElement>(editor, tablePath);
-  assertElementType(table, ELEMENT_TABLE);
   const { onChangeColumnType, onRemoveColumn } = useTableActions(editor, table);
   const focused = useSelected();
   const [{ isDragging }, dragSource, dragPreview] = useDragColumn(
     editor,
-    element.id as string
+    element.id
   );
   const [{ isOver, overDirection }, dropTarget] = useDropColumn(
     editor,
@@ -56,7 +54,7 @@ export const TableHeaderCell: PlateComponent = ({
       focused={focused}
       isFirst={nThChild === 0}
       onChangeColumnType={(type) => onChangeColumnType(nThChild, type)}
-      onRemoveColumn={() => onRemoveColumn(element.id as string)}
+      onRemoveColumn={() => onRemoveColumn(element.id)}
       parseUnit={parseUnit}
       type={element.cellType}
       draggable={true}

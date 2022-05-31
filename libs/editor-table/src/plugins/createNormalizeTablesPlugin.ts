@@ -7,7 +7,6 @@ import {
   TableInputElement,
 } from '@decipad/editor-types';
 import { deleteText, insertNodes, isElement, TNodeEntry } from '@udecode/plate';
-import { isElementOfType } from '@decipad/editor-utils';
 import { tableFromLegacyTableInputElement } from '../utils/tableFromLegacyTableInputElement';
 import { normalizeTable } from '../utils/normalizeTable';
 
@@ -31,11 +30,11 @@ export const normalizeTables =
     ) {
       return false;
     }
-    if (isElementOfType(node, ELEMENT_TABLE_INPUT)) {
+    if (node.type === ELEMENT_TABLE_INPUT) {
       normalizeTableInput(editor, [node, path]);
       return true;
     }
-    if (isElementOfType(node, ELEMENT_TABLE)) {
+    if (node.type === ELEMENT_TABLE) {
       return normalizeTable(editor, [node, path]);
     }
     return false;
