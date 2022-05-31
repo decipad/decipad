@@ -8,7 +8,7 @@ Decipad notebooks aren't just for numbers, you can create plain text documents o
 
 ## Notebook Name
 
-You can name every notebook by picking a title. At Decipad we like to use emojis. Be creative!
+To organize your notebooks and help tell your story, pick a name for you notebook by defining a title. At Decipad we like to use emojis. Be creative!
 
 ## Writing and styling
 
@@ -24,9 +24,9 @@ To transform your paragraphs you can select the text you wish to change and use 
 
 ## Markdown Support
 
-Besides the menu styling menu that pops up when you select text, Decipad supports a number of markdown style shortcuts to make editing and writing faster for those of you who prefer these. Supported elements are:
+Besides the styling menu that pops up when you select text, Decipad supports a number of markdown style shortcuts to make editing and writing faster for those of you who prefer. Take a look at the supported shortcuts:
 
-### Full Block Commands
+### Block Shortcuts
 
 - `#` followed by a `space` to create an **Heading**
 - `##` followed by a `space` to create an **Sub-heading**
