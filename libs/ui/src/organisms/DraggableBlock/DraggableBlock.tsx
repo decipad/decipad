@@ -45,41 +45,47 @@ export const DraggableBlock = ({
   const { paddingTop, typography } = blockAlignment[blockKind];
 
   return (
-    <EditorBlock blockKind={blockKind}>
-      <div
-        css={{
-          display: 'grid',
-          gridTemplateColumns: `${handleAndMenuReservedSpace}px minmax(0, 1fr)`,
-          gridColumnGap: `${editorLayout.gutterGap}px`,
+    <div ref={blockRef}>
+      {dropLine === 'top' && (
+        <div contentEditable={false}>
+          <DropLine />
+        </div>
+      )}
+      <EditorBlock blockKind={blockKind}>
+        <div
+          css={{
+            display: 'grid',
+            gridTemplateColumns: `${handleAndMenuReservedSpace}px minmax(0, 1fr)`,
+            gridColumnGap: `${editorLayout.gutterGap}px`,
 
-          marginLeft: menuOpen
-            ? // -totalSpaceWithGap when the free space on the left ((100vw - 100%) / 2)
-              // is greater than totalSpaceWithGap (e.g. desktop); only -gutterGap otherwise
-              `clamp(
+            marginLeft: menuOpen
+              ? // -totalSpaceWithGap when the free space on the left ((100vw - 100%) / 2)
+                // is greater than totalSpaceWithGap (e.g. desktop); only -gutterGap otherwise
+                `clamp(
               -${totalSpaceWithGap}px,
               (
                 (100vw - 100%) / 2 - ${totalSpaceWithGap}px
               ) * -9999,
               -${editorLayout.gutterGap}px
             )`
-            : `-${totalSpaceWithGap}px`,
-          justifyContent: 'end',
-          transition: `margin-left ${shortAnimationDuration} ease-out`,
-        }}
-      >
-        <div
-          contentEditable={false}
-          ref={dragSource}
-          css={{
-            opacity: menuOpen ? 'unset' : 0,
-            '*:hover > &': {
-              opacity: 'unset',
-            },
-            transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
+              : `-${totalSpaceWithGap}px`,
+            justifyContent: 'end',
+            transition: `margin-left ${shortAnimationDuration} ease-out`,
+          }}
+        >
+          <div
+            contentEditable={false}
+            ref={dragSource}
+            css={{
+              opacity: menuOpen ? 'unset' : 0,
+              '*:hover > &': {
+                opacity: 'unset',
+              },
+              transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
 
-            paddingTop: typography
-              ? // Align with first line of text in addition to paddingTop
-                `calc(
+              paddingTop: typography
+                ? // Align with first line of text in addition to paddingTop
+                  `calc(
                 ${paddingTop}
                 +
                 (
@@ -88,35 +94,28 @@ export const DraggableBlock = ({
                   ${editorLayout.gutterHandleHeight()}
                 ) / 2
               )`
-              : paddingTop,
+                : paddingTop,
 
-            // Draw over following blocks instead of increasing the current block's height
-            height: 0,
-          }}
-        >
-          <BlockDragHandle
-            menuOpen={menuOpen}
-            onChangeMenuOpen={setMenuOpen}
-            onDelete={onDelete}
-          />
+              // Draw over following blocks instead of increasing the current block's height
+              height: 0,
+            }}
+          >
+            <BlockDragHandle
+              menuOpen={menuOpen}
+              onChangeMenuOpen={setMenuOpen}
+              onDelete={onDelete}
+            />
+          </div>
+          <div css={{ opacity: isBeingDragged ? draggingOpacity : 'unset' }}>
+            <BlockActiveProvider>{children}</BlockActiveProvider>
+          </div>
         </div>
-        <div
-          ref={blockRef}
-          css={{ opacity: isBeingDragged ? draggingOpacity : 'unset' }}
-        >
-          {dropLine === 'top' && (
-            <div contentEditable={false}>
-              <DropLine />
-            </div>
-          )}
-          <BlockActiveProvider>{children}</BlockActiveProvider>
-          {dropLine === 'bottom' && (
-            <div contentEditable={false}>
-              <DropLine />
-            </div>
-          )}
+      </EditorBlock>
+      {dropLine === 'bottom' && (
+        <div contentEditable={false}>
+          <DropLine />
         </div>
-      </div>
-    </EditorBlock>
+      )}
+    </div>
   );
 };
