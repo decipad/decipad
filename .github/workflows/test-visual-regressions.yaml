@@ -1,6 +1,10 @@
 name: Run Visual Regression Tests
 
 on:
+  push:
+    # Since Percy will auto-approve main, it'll become the new baseline for
+    # future PRs.
+    branches: [main]
   pull_request_review:
     types: [submitted]
 
@@ -10,7 +14,7 @@ jobs:
     if: github.event.review.state == 'approved'
     strategy:
       matrix:
-        node-version: [14.x]
+        node-version: [16.x]
 
     steps:
       - uses: actions/checkout@v3
