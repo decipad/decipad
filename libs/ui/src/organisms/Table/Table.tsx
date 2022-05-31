@@ -5,7 +5,6 @@ import { cssVar } from '../../primitives';
 import { tableRowCounter } from '../../utils';
 import { slimBlockWidth } from '../../styles/editor-layout';
 
-
 const border = `1px solid ${cssVar('strongHighlightColor')}`;
 const borderRadius = '6px';
 
