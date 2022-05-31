@@ -6,6 +6,7 @@ import {
 } from '@udecode/plate';
 import { useAtom } from 'jotai';
 import { useEffect } from 'react';
+import { dequal } from 'dequal';
 
 export const useSelectedCells = () => {
   const readOnly = useReadOnly();
@@ -25,7 +26,7 @@ export const useSelectedCells = () => {
     if (cellEntries.length > 1) {
       const cells = cellEntries.map((entry) => entry[0]);
 
-      if (JSON.stringify(cells) !== JSON.stringify(selectedCells)) {
+      if (!dequal(cells, selectedCells)) {
         setSelectedCells(cells);
       }
     } else if (selectedCells) {

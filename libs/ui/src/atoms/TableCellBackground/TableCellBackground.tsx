@@ -1,4 +1,5 @@
 import { css } from '@emotion/react';
+import { cssVar } from '../../primitives/index';
 
 const selectedStyles = css({
   position: 'absolute',
@@ -8,7 +9,7 @@ const selectedStyles = css({
   height: '100%',
   pointerEvents: 'none',
   zIndex: 1,
-  backgroundColor: 'rgb(255, 220, 66)',
+  backgroundColor: cssVar('tableSelectionBackgroundColor'),
   opacity: 0.3,
 });
 
