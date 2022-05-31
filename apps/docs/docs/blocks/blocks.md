@@ -4,7 +4,7 @@ sidebar_position: 0
 
 # Blocks
 
-Blocks are components of you notebook that help you tell better stories or work with numbers.
+Blocks are components of your notebook that help you tell better stories or work with numbers.
 
 ## Add Blocks
 
@@ -15,7 +15,7 @@ Select any block by typing its name or scrolling and pressing `enter`.
 
 ## Data blocks
 
-Each block unlocks new modeling possibilities:
+Data blocks allow you to play with numbers and data:
 
 - [Widgets](widgets)
 - [Calculations](calculations)
@@ -24,5 +24,9 @@ Each block unlocks new modeling possibilities:
 
 ## Narrative blocks
 
+Narrative blocks help you tell a story:
+
+- Headings
 - Callouts
 - Dividers
+- Quotes

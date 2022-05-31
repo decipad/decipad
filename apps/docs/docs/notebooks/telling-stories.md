@@ -6,19 +6,21 @@ sidebar_position: 5
 
 Decipad notebooks aren't just for numbers, you can create plain text documents or incorporate data and narratives. Here are some of the tools you can use to build your story.
 
-## Notebook Title
+## Notebook Name
 
 You can name every notebook by picking a title. At Decipad we like to use emojis. Be creative!
 
 ## Writing and styling
 
-### Titles
+### Placing Titles
 
-To place a title or sub-title use '\#' followed by "Your Title" or '\#\#' followed by "Your Sub-Title" on any paragraph.
+Add headings to you notebook with the '/' command in any paragraph by selecting 'Heading' or 'Sub-heading'.
 
-### Paragraphs
+In alternative, you can use the markdown notation. '\#' followed by "Your Title" or '\#\#' followed by "Your Sub-Title" to insert them into any paragraph.
 
-To style yours paragraphs you can select the text and use the menu to pick a style. Currently, the notebook support bold, italics, underline as well as some custom text decorations as highlighting and code line.
+### Styling Paragraphs
+
+To transform your paragraphs you can select the text you wish to change and use the tool menu to pick a style. Currently, the notebook supports bold, italics, underline as well as some custom text decorations as highlighting and code.
 
 ## Markdown Support
 
