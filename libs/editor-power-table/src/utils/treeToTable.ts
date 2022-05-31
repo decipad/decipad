@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 
-import { assert } from '@decipad/utils';
+import { assertDefined } from '@decipad/utils';
 
 /* eslint-disable no-param-reassign */
 type BaseNode = {
@@ -42,7 +42,7 @@ function traversalRowSpan<TElement>(
   };
   for (const node of tree.children) {
     const nSpan = traversalRowSpan(node);
-    assert(res.tempChildren);
+    assertDefined(res.tempChildren);
     res.tempChildren.push(nSpan);
     res.rowspan = (res.rowspan || 0) + (nSpan.rowspan || 0);
     res.depth = Math.max(res.depth || 0, (nSpan.depth || 0) + 1);
@@ -61,7 +61,7 @@ function traversalColSpan<TElement>(
   }
   if (hasTempChildren(tree)) {
     tree.tempChildren?.forEach((child, index) => {
-      assert(tree.tempChildren);
+      assertDefined(tree.tempChildren);
       tree.tempChildren[index] = traversalColSpan(child, tree.depth || 0);
     });
   }
@@ -83,10 +83,10 @@ function traversalToTable<TElement>(
       res[i].push(tree);
     }
     if (hasTempChildren(tree)) {
-      assert(tree.tempChildren);
+      assertDefined(tree.tempChildren);
       tree.tempChildren.forEach((child, q) => {
         toArray(child, i, true);
-        assert(tree.tempChildren);
+        assertDefined(tree.tempChildren);
         i += tree.tempChildren[q].rowspan || 0;
       });
     }

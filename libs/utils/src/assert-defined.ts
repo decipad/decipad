@@ -1,4 +1,4 @@
-export function assert<T>(
+export function assertDefined<T>(
   value: T | null | undefined | false,
   message?: string
 ): asserts value is NonNullable<T> {
