@@ -61,18 +61,26 @@ const allBorderStyles = css(innerBorderStyles, {
     },
 });
 
+const hiddenSelectionStyles = css({
+  '*::selection': {
+    background: 'none',
+  },
+});
+
 type Border = 'all' | 'inner';
 
 interface TableProps {
   readonly border?: Border;
   readonly children?: ReactNode;
   readonly dropRef?: ConnectDropTarget;
+  readonly isSelectingCell?: boolean;
 }
 
 export const Table = ({
   border: b = 'all',
   children,
   dropRef,
+  isSelectingCell,
 }: TableProps): ReturnType<FC> => (
   <table
     ref={dropRef}
@@ -80,6 +88,7 @@ export const Table = ({
       tableBaseStyles,
       b === 'all' && [borderRadiusStyles, allBorderStyles],
       b === 'inner' && innerBorderStyles,
+      isSelectingCell && hiddenSelectionStyles,
     ]}
   >
     {children}

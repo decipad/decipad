@@ -9,6 +9,7 @@ import {
   getBlockAbove,
   getEndPoint,
   hasNode,
+  moveSelectionFromCell,
   setSelection,
 } from '@udecode/plate';
 import { Path } from 'slate';
@@ -50,6 +51,23 @@ const move = (editor: MyEditor, path: Path, direction: 1 | -1): boolean => {
 export const createArrowCellNavigationPlugin = createOnKeyDownPluginFactory({
   name: 'ARROW_CELL_NAVIGATION_PLUGIN',
   plugin: (editor: MyEditor) => (event) => {
+    if (event.shiftKey) {
+      const edges: Record<string, 'top' | 'left' | 'bottom' | 'right'> = {
+        ArrowLeft: 'left',
+        ArrowRight: 'right',
+        ArrowUp: 'top',
+        ArrowDown: 'bottom',
+      };
+
+      const edge = edges[event.key];
+      if (edge) {
+        if (moveSelectionFromCell(editor, { edge })) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }
+    }
+
     const entry = getBlockAbove<BlockElement>(editor);
     if (!entry) return false;
     const [node, path] = entry;

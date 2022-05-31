@@ -2,6 +2,8 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
+import { useAtom } from 'jotai';
+import { selectedCellsAtom } from '@udecode/plate';
 import { Table } from '..';
 import { AddTableRowButton } from '../../molecules';
 import { editorLayout } from '../../styles';
@@ -64,6 +66,7 @@ export const EditorTable: FC<EditorTableProps> = ({
   onChangeColor = noop,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
+  const [selectedCells] = useAtom(selectedCellsAtom);
 
   return (
     <TableStyleContext.Provider
@@ -77,7 +80,7 @@ export const EditorTable: FC<EditorTableProps> = ({
       <div css={wrapperStyles}>
         {caption}
         <div css={tableWrapperStyles}>
-          <Table dropRef={dropRef}>
+          <Table dropRef={dropRef} isSelectingCell={!!selectedCells}>
             <thead>{thead}</thead>
             <tbody>{tbody}</tbody>
             <tfoot contentEditable={false}>

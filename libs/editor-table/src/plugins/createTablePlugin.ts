@@ -6,9 +6,11 @@ import {
   ELEMENT_TR,
   ELEMENT_TABLE_COLUMN_FORMULA,
   MyPlatePlugin,
+  MyWithOverride,
 } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
 import { decorateTextSyntax } from '@decipad/editor-utils';
+import { withTable } from '@udecode/plate';
 import {
   Table,
   TableCell,
@@ -45,6 +47,7 @@ export const createTablePlugin = (computer: Computer): MyPlatePlugin => ({
   deserializeHtml: {
     rules: [{ validNodeName: 'TABLE' }],
   },
+  withOverrides: withTable as MyWithOverride,
   plugins: [
     createPreventEnterToCreateCellPlugin(),
     createPreventDeleteTableFromCaptionPlugin(),
