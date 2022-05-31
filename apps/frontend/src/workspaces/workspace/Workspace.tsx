@@ -28,8 +28,9 @@ loadTopbar().then(loadNotebookList).then(loadSidebar);
 
 const Workspace: FC = () => {
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
-  const history = useNavigate();
+  const navigate = useNavigate();
   const [session] = useSession();
+  // TODO why any
   const [result] = useQuery({
     query: GetWorkspacesQuery,
   });
@@ -42,7 +43,7 @@ const Workspace: FC = () => {
   const { data } = result;
 
   const currentWorkspace = useMemo(
-    () => data?.workspaces.find((w: any) => w.id === workspaceId),
+    () => data?.workspaces.find((w) => w.id === workspaceId),
     [data?.workspaces, workspaceId]
   );
   if (!currentWorkspace) {
@@ -73,7 +74,7 @@ const Workspace: FC = () => {
   });
 
   const allOtherWorkspaces = data?.workspaces.filter(
-    (w: any) => w.id !== workspaceId
+    (w) => w.id !== workspaceId
   );
 
   return (
@@ -88,15 +89,13 @@ const Workspace: FC = () => {
                 numberOfMembers: 1, // TODO
               }}
               otherWorkspaces={
-                allOtherWorkspaces?.map((workspace: any) => ({
+                allOtherWorkspaces?.map((workspace) => ({
                   ...workspace,
-                  href: workspaces({}).workspace({ workspaceId: workspace.id })
-                    .$,
                   numberOfMembers: 1, // TODO
                 })) ?? []
               }
               onCreateWorkspace={() =>
-                history(currentWorkspaceRoute.createNew({}).$)
+                navigate(currentWorkspaceRoute.createNew({}).$)
               }
             />
           </Frame>
@@ -104,6 +103,7 @@ const Workspace: FC = () => {
         topbar={
           <Frame Heading="h1" title={null}>
             <Topbar
+              // TODO probably we expect session?.user to be defined and should have thrown otherwise?
               name={session?.user?.name || 'Me'}
               email={session?.user?.email || 'me@example.com'}
               numberOfNotebooks={currentWorkspace.pads.items.length}
