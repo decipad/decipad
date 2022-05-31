@@ -1,5 +1,6 @@
 import { ELEMENT_TD, ELEMENT_TH, PlateComponent } from '@decipad/editor-types';
 import { atoms, molecules, organisms } from '@decipad/ui';
+import { isEnabled } from '@decipad/feature-flags';
 import { useFormulaResult } from './useFormulaResult';
 import { useIsCellSelected } from './useIsCellSelected';
 
@@ -39,7 +40,9 @@ export const TableCell: PlateComponent = ({
   return (
     <atoms.TableData as="td" attributes={attributes} isEditable>
       {children}
-      <atoms.TableCellBackground selected={selected} />
+      {isEnabled('TABLE_CELL_SELECTION') && (
+        <atoms.TableCellBackground selected={selected} />
+      )}
     </atoms.TableData>
   );
 };

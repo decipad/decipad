@@ -43,5 +43,5 @@ export const darkTheme: Record<
   ...setCssVar('variableHighlightColor', brand100.rgb),
   ...setCssVar('variableHighlightTextColor', teal500.rgb),
 
-  ...setCssVar('tableSelectionBackgroundColor', yellow500.rgb),
+  ...setCssVar('tableSelectionBackgroundColor', grey400.rgb),
 };

@@ -13,7 +13,6 @@ import {
   red500,
   teal600,
   white,
-  yellow500,
   yellow600,
 } from './color';
 
@@ -79,7 +78,7 @@ const defaults: CssVariables = {
   variableHighlightColor: grey200.rgb,
   variableHighlightTextColor: teal600.rgb,
 
-  tableSelectionBackgroundColor: yellow500.rgb,
+  tableSelectionBackgroundColor: grey400.rgb,
 };
 
 const cssVariablePrefix = '--deci-';
