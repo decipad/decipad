@@ -87,7 +87,6 @@ export const usePowerTableActions = (
       };
 
       withoutNormalizing(editor, () => {
-        // remove columns not present
         if (!existingColumns) {
           return;
         }
@@ -95,10 +94,24 @@ export const usePowerTableActions = (
           const matchingDataColumn = columns.find(
             (column) => column.name === existingColumn.name
           );
+          const columnPath = findNodePath(editor, existingColumn);
+          // remove columns not present
           if (!matchingDataColumn) {
-            const columnPath = findNodePath(editor, existingColumn);
             if (columnPath && hasNode(editor, columnPath)) {
               removeNodes(editor, { at: columnPath });
+            }
+          } else if (columnPath && hasNode(editor, columnPath)) {
+            if (!dequal(existingColumn.cellType, matchingDataColumn.type)) {
+              setNodes<PowerTableHeader>(
+                editor,
+                {
+                  cellType: matchingDataColumn.type,
+                  aggregation: defaultAggregationTypeForColumnOf(
+                    matchingDataColumn.type
+                  ),
+                },
+                { at: columnPath }
+              );
             }
           }
         }
