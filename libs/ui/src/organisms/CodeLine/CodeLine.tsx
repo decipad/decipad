@@ -1,6 +1,7 @@
 import { Result } from '@decipad/computer';
 import { css } from '@emotion/react';
 import React, { ComponentProps, ReactNode } from 'react';
+import { CodeLineElement, useTEditorRef } from '@decipad/editor-types';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
 import {
@@ -12,6 +13,7 @@ import {
 } from '../../primitives';
 import { blockAlignment, codeBlock } from '../../styles';
 import { isTabularType } from '../../utils/results';
+import { onDragStartCodeLine } from './onDragStartCodeLine';
 
 const { lineHeight } = codeBlock;
 
@@ -58,7 +60,7 @@ const inlineStyles = css({
   justifySelf: 'end',
   alignSelf: 'center',
 
-  userSelect: 'none',
+  userSelect: 'all',
 });
 
 const codeStyles = (variant: CodeLineProps['variant']) =>
@@ -90,6 +92,7 @@ const expandedResultStyles = css(p14Medium, {
 });
 
 interface CodeLineProps {
+  readonly element: CodeLineElement;
   readonly variant?: 'table' | 'standalone';
   readonly children: ReactNode;
   readonly displayInline?: boolean;
@@ -99,6 +102,7 @@ interface CodeLineProps {
 }
 
 export const CodeLine = ({
+  element,
   variant = 'standalone',
   children,
   displayInline = false,
@@ -106,6 +110,7 @@ export const CodeLine = ({
   result,
   syntaxError,
 }: CodeLineProps): ReturnType<React.FC> => {
+  const editor = useTEditorRef();
   const hasResult = result != null;
   const hasTypeError = result != null && result.type.kind === 'type-error';
   const hasSyntaxError = syntaxError != null;
@@ -122,7 +127,12 @@ export const CodeLine = ({
     <div css={spacingStyles(variant)} spellCheck={false}>
       <div css={[codeLineStyles(variant), highlight && highlightedLineStyles]}>
         <code css={codeStyles(variant)}>{children}</code>
-        <div css={inlineStyles} contentEditable={false}>
+        <div
+          css={inlineStyles}
+          contentEditable={false}
+          draggable
+          onDragStart={onDragStartCodeLine(editor, { element })}
+        >
           {renderInlineResult &&
             !hasSyntaxError &&
             result && ( // The typescript gods demand me to this

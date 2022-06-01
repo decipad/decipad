@@ -1,20 +1,19 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
 import {
-  stringifyUnits,
   convertToMultiplierUnit,
   normalizeUnitsOf,
+  stringifyUnits,
 } from '@decipad/computer';
 import Fraction from '@decipad/fraction';
 import { CodeResultProps } from '../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
 
-const commaStyles = css({
-  userSelect: 'none',
-});
+const commaStyles = css({});
 
 const numberResultStyles = css({
   wordBreak: 'break-all',
+  userSelect: 'all',
 });
 
 const DECIMAL_PLACES_TEST_JUMP = 10;
