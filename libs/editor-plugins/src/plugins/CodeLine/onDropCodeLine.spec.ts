@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-empty-function */
+/* eslint-disable import/no-extraneous-dependencies */
 import {
   CodeLineElement,
   createTPlateEditor,
@@ -109,7 +111,7 @@ describe('onDropCodeLine', () => {
 
   describe('when dragging a code line into a code line just before a character', () => {
     it('should insert variable name + whitespace', () => {
-      const codeLine2: CodeLineElement = {
+      codeLine2 = {
         id: '2',
         type: ELEMENT_CODE_LINE,
         children: [
@@ -143,7 +145,7 @@ describe('onDropCodeLine', () => {
 
   describe('when dragging a code line into a code line just after a character', () => {
     it('should insert whitespace + variable name', () => {
-      const codeLine2: CodeLineElement = {
+      codeLine2 = {
         id: '2',
         type: ELEMENT_CODE_LINE,
         children: [
