@@ -8,6 +8,7 @@ on:
 jobs:
   undeploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     concurrency:
       group: deploy-stack
     steps:
@@ -31,7 +32,7 @@ jobs:
         run: |
           export SAM_LOCATION="s3://decipad-backend-sam/${{ github.event.pull_request.number }}.dev.decipad.com"
 
-          yarn undeploy:pr --app decipad-backend --name ${{ github.event.pull_request.number }} --force || yarn undeploy:pr --app decipad-backend --name ${{ github.event.pull_request.number }} --force || yarn undeploy:pr --app decipad-backend --name ${{ github.event.pull_request.number }} --force
+          yarn undeploy:pr --app decipad-backend --name ${{ github.event.pull_request.number }} --force --no-timeout
           scripts/destroy-sam.sh
 
   #### Notify
