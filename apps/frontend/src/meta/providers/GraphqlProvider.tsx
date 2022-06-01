@@ -1,5 +1,5 @@
 import { FC, ReactNode } from 'react';
-import { createClient, Provider } from 'urql';
+import { createClient, Provider as UrqlProvider } from 'urql';
 
 const ORIGIN =
   typeof window !== 'undefined'
@@ -14,10 +14,10 @@ const client = createClient({
   suspense: true, // React Suspense
 });
 
-interface GraphQLProviderProps {
+interface GraphqlProviderProps {
   readonly children: ReactNode;
 }
 
-export const GraphQLProvider: FC<GraphQLProviderProps> = ({ children }) => {
-  return <Provider value={client}>{children}</Provider>;
+export const GraphqlProvider: FC<GraphqlProviderProps> = ({ children }) => {
+  return <UrqlProvider value={client}>{children}</UrqlProvider>;
 };

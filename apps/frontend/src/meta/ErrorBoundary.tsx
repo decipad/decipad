@@ -1,5 +1,6 @@
 import { ComponentProps, FC, ReactNode } from 'react';
 import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary';
+import * as Sentry from '@sentry/react';
 import { ErrorPage } from './ErrorPage';
 
 interface ErrorBoundaryProps {
@@ -12,7 +13,10 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({
   Heading,
 }) => {
   return (
-    <ReactErrorBoundary fallback={<ErrorPage Heading={Heading} />}>
+    <ReactErrorBoundary
+      onError={(error) => Sentry.captureException(error)}
+      fallback={<ErrorPage Heading={Heading} />}
+    >
       {children}
     </ReactErrorBoundary>
   );

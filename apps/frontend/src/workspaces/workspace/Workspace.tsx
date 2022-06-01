@@ -117,7 +117,7 @@ const Workspace: FC = () => {
           <Frame
             Heading="h1"
             title={null}
-            fallback={<NotebookListPlaceholder />}
+            suspenseFallback={<NotebookListPlaceholder />}
           >
             <NotebookList
               Heading="h1"

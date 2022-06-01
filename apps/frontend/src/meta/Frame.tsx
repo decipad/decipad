@@ -6,13 +6,13 @@ import { ErrorBoundary } from './ErrorBoundary';
 type FrameProps = {
   readonly title: string | null; // explicit null, omitting prop not allowed to make sure title is not forgotten when adding a page
   readonly children: ReactNode;
-  readonly fallback?: ReactNode;
+  readonly suspenseFallback?: ReactNode;
 } & ComponentProps<typeof ErrorBoundary>;
 
 export const Frame: React.FC<FrameProps> = ({
   children,
   title,
-  fallback = <Loading />,
+  suspenseFallback = <Loading />,
   ...props
 }) => (
   <ErrorBoundary {...props}>
@@ -25,7 +25,7 @@ export const Frame: React.FC<FrameProps> = ({
           : parentTitle
       }
     >
-      <Suspense fallback={fallback}>{children}</Suspense>
+      <Suspense fallback={suspenseFallback}>{children}</Suspense>
     </Titled>
   </ErrorBoundary>
 );

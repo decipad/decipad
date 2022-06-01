@@ -1,7 +1,7 @@
 import { FC, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { notebooks, workspaces } from '@decipad/routing';
-import { ErrorPage, Frame } from './meta';
+import { ErrorPage, Frame, RouteEvents } from './meta';
 import { NotebookRedirect, WorkspaceRedirect } from './url-compat';
 
 const loadWorkspaces = () =>
@@ -26,9 +26,11 @@ export const App: FC = () => {
       <Route
         path={`${workspaces.template}/*`}
         element={
-          <Frame Heading="h1" title={null}>
-            <Workspaces />
-          </Frame>
+          <RouteEvents category="workspace">
+            <Frame Heading="h1" title={null}>
+              <Workspaces />
+            </Frame>
+          </RouteEvents>
         }
       />
       <Route
