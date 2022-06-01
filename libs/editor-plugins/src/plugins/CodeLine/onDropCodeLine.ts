@@ -26,6 +26,9 @@ import { getVariableRanges } from '@decipad/editor-utils';
 export const onDropCodeLine =
   (editor: MyEditor) => (event: React.DragEvent) => {
     if (editor.dragging) {
+      // eslint-disable-next-line no-param-reassign
+      editor.dragging = false;
+
       event.preventDefault();
       event.stopPropagation();
 
@@ -115,8 +118,5 @@ export const onDropCodeLine =
       if (!isEditorFocused(editor)) {
         focusEditor(editor);
       }
-
-      // eslint-disable-next-line no-param-reassign
-      editor.dragging = false;
     }
   };
