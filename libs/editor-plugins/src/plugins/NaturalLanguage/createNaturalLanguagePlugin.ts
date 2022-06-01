@@ -55,4 +55,5 @@ export const findImplicitVarDef = (sentence: TextSentence) => {
 
 
 
-
+type TokenMatch = {text: RegExp} | {type: 'number' | 'unit' | 'variable'} | { wildcard: true};
+type VarDefPattern = TokenMatch[];
