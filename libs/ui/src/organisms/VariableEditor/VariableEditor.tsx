@@ -100,8 +100,12 @@ const variableNameStyles = css({
     right: 0,
     top: 0,
     position: 'absolute',
-    background: 'linear-gradient(90deg, #ffffff00, #ffffff)',
     pointerEvents: 'none',
+    background: `linear-gradient(
+      90deg,
+      transparent,
+      ${cssVar('backgroundColor')}
+    )`,
   },
 });
 
@@ -148,7 +152,7 @@ export const VariableEditor = ({
           {childrenArray[1]}
         </div>
       </div>
-      <div css={addNewWrapperStyles}>
+      <div css={addNewWrapperStyles} contentEditable={false}>
         {!readOnly && <AddNew onAdd={onAdd}></AddNew>}
       </div>
     </div>
