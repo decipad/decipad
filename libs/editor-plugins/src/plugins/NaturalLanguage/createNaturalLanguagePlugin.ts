@@ -64,6 +64,7 @@ export const boostConfidence = (sentence: AnnotatedToken[], dispatch: {[name: st
     const matches = matchPattern(sentence, pattern);
     if(matches.length){
       for(const m of matches){
+        console.log(m.tokens.map(t => `${t.text} ${t.annotation.confidence}`))
         action(m.tokens)
       }
     }
@@ -82,7 +83,7 @@ export const tagNumber = (token: TextRange): AnnotatedToken => {
   return res;
 }
 
-export const tagUnit = (token: TextRange): TextRange | UnitAnnotation => {
+export const tagUnit = (token: TextRange): AnnotatedToken => {
   const res = token as AnnotatedToken;
   const unit = parseUnit(token.text);
   if(unit.known){
@@ -94,7 +95,7 @@ export const tagUnit = (token: TextRange): TextRange | UnitAnnotation => {
   }
   return res;
 }
-export const tagVariable = (token: TextRange, variables: Set<string>): TextRange | VariableAnnotation => {
+export const tagVariable = (token: TextRange, variables: Set<string>): AnnotatedToken => {
   const res = token as AnnotatedToken;
   if(token.text in variables){
     res.annotation = {
@@ -155,28 +156,31 @@ const confidenceBoostPatterns: {[name: string]: PatternDispatch} = {
 
 export const matchPattern = (sentence: AnnotatedToken[], pattern: PatternMatch): PatternMatchResults[] => {
   let sPos=0;
-  let matchFailed=false;
   let res: PatternMatchResults[] = [];
 
-  while(sPos<sentence.length && !matchFailed){
+  while(sPos<sentence.length){
     let mPos=0;
-    const token = sentence[sPos];
+    let matchFailed=false;
     const matchedTokens: AnnotatedToken[] = [];
 
     while(mPos<pattern.length && !matchFailed){
+      const token = sentence[sPos+mPos];
       const match = pattern[mPos];
       if(tokenMatches(token, match)){
         matchedTokens.push(token);
-      } else { matchFailed = true; }
+      }
+      else { matchFailed = true; }
+      mPos++;
     }
 
-    if(!matchFailed){
+    if(!matchFailed && matchedTokens.length === pattern.length){
       res.push({
         matched: true,
         pattern,
         tokens: matchedTokens
       })
     }
+    sPos++;
   }
   return res;
 }
@@ -205,7 +209,7 @@ type PatternMatch = TokenMatch[];
 const tokenMatches = (token: AnnotatedToken, match: TokenMatch) => {
   let matched = true;
   if(match.type === 'text' && !match?.text.test(token.text)){ matched = false; }
-  if(match.type === 'type' && match.tokenType !== token.annotation.type){ matched = false; }
+  if(match.type === 'type' && match.tokenType !== token?.annotation?.type){ matched = false; }
   if(match.type === 'wildcard'){}
   return matched;
 }
