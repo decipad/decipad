@@ -13,6 +13,7 @@ import { organisms, AvailableSwatchColor, UserIconKey } from '@decipad/ui';
 import { AutocompleteName } from '@decipad/computer';
 import { PowerTableData } from '../PowerTableData';
 import { usePowerTable } from '../../hooks';
+import { WIDE_MIN_COL_COUNT } from '../../constants';
 
 const isTable = (name: AutocompleteName): boolean => name.type.kind === 'table';
 const varName = (name: AutocompleteName): string => name.name;
@@ -40,12 +41,14 @@ export const PowerTable: PlateComponent = ({
     element,
   });
 
+  const wideTable = (sortedColumns?.[0].length || 0) >= WIDE_MIN_COL_COUNT;
+
   return (
     <div {...attributes}>
       {!deleted && (
         <DraggableBlock
           element={element}
-          blockKind="editorTable"
+          blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
           onDelete={() => {
             setDeleted(true);
             onDelete();

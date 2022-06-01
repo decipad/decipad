@@ -7,7 +7,7 @@ import {
   UserIconKey,
 } from '../../utils';
 import { VariableNameSelector } from '../../molecules';
-import { cssVar } from '../../primitives';
+import { cssVar, smallestDesktop } from '../../primitives';
 import { editorLayout } from '../../styles';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
@@ -20,6 +20,8 @@ const gutterWidth = '60px';
 const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
 const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
 
+const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
+
 const wrapperStyles = css({
   margin: '0',
   marginBottom: '8px',
@@ -30,20 +32,28 @@ const wrapperInnerStyles = css({
   width: 'min-content',
 });
 
-const tableWrapperStyles = css({
-  width: 'min-content',
-  minWidth: editorLayout.slimBlockWidth,
-  maxWidth: restWidthBlock,
-  overflowX: 'scroll',
-  display: 'inline-block',
-});
-
 const tableCaptionWrapperStyles = css({
   width: '100%',
   minWidth: editorLayout.slimBlockWidth,
   maxWidth: restWidthBlock,
   overflowX: 'scroll',
   display: 'inline-block',
+  [smallScreenQuery]: {
+    maxWidth: `calc(100vw - ${gutterWidth})`,
+    minWidth: '0',
+  },
+});
+
+const tableWrapperStyles = css({
+  width: 'min-content',
+  minWidth: editorLayout.slimBlockWidth,
+  maxWidth: restWidthBlock,
+  overflowX: 'scroll',
+  display: 'inline-block',
+  [smallScreenQuery]: {
+    maxWidth: `calc(100vw - ${gutterWidth})`,
+    minWidth: '0',
+  },
 });
 
 const border = `1px solid ${cssVar('strongHighlightColor')}`;
