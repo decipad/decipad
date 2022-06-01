@@ -6,19 +6,9 @@ import { AggregationKind } from '../../types';
 interface PowerTableDataProps {
   values: Interpreter.ResultTable;
   types: SerializedType[];
-  selectedAggregationTypes: Array<AggregationKind | undefined>;
+  aggregationTypes: Array<AggregationKind | undefined>;
 }
 
-export const PowerTableData: FC<PowerTableDataProps> = ({
-  values,
-  types,
-  selectedAggregationTypes,
-}) => {
-  return (
-    <PowerTableDataLayout
-      values={values}
-      types={types}
-      aggregationTypes={selectedAggregationTypes}
-    />
-  );
+export const PowerTableData: FC<PowerTableDataProps> = (props) => {
+  return <PowerTableDataLayout {...props} />;
 };

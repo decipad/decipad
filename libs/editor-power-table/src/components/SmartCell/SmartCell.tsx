@@ -5,13 +5,21 @@ import { SmartProps } from '../PowerTableDataLayout';
 
 export const SmartCell: FC<SmartProps> = ({
   column,
-  selectedAggregationType,
+  aggregationType,
+  rowSpan,
+  colSpan,
+  onHover,
+  hover,
 }: SmartProps) => {
-  const { columnAggregation } = useSmartColumn(column, selectedAggregationType);
+  const { columnAggregation } = useSmartColumn(column, aggregationType);
   return (
     <templates.SmartCell
-      aggregationType={selectedAggregationType}
+      aggregationType={aggregationType}
       aggregation={columnAggregation}
+      rowSpan={rowSpan}
+      colSpan={colSpan}
+      onHover={onHover}
+      hover={hover}
     ></templates.SmartCell>
   );
 };

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Interpreter, SerializedType, Result } from '@decipad/computer';
 import { zip } from '@decipad/utils';
+import { BehaviorSubject } from 'rxjs';
 import { DataGroup } from '../types';
 
 const { Column, ResultTransforms } = Result;
@@ -9,24 +10,30 @@ type SmartColumnInput = [SerializedType, Result.ColumnLike<Result.Comparable>];
 
 const smartRow = (
   columns: SmartColumnInput[],
-  columnIndex: number
+  columnIndex: number,
+  parentHighlight$?: BehaviorSubject<boolean>
 ): DataGroup => {
   const [column, ...rest] = columns;
   return {
     elementType: 'smartrow',
-    children: rest.length > 0 ? [smartRow(rest, columnIndex + 1)] : [],
+    children:
+      rest.length > 0
+        ? [smartRow(rest, columnIndex + 1, parentHighlight$)]
+        : [],
     column: column && {
       type: column[0],
       value: column[1],
     },
     columnIndex,
+    parentHighlight$,
   };
 };
 
 export const group = (
   columnData: Result.ColumnLike<Result.Comparable>[],
   columnTypes: SerializedType[],
-  columnIndex: number
+  columnIndex: number,
+  parentHighlight$?: BehaviorSubject<boolean>
 ): DataGroup[] => {
   if (columnData.length !== columnTypes.length) {
     throw new Error(
@@ -51,20 +58,28 @@ export const group = (
     const restDataSlice = sortedRestOfColumns.map((column) =>
       ResultTransforms.slice(column, start, end + 1)
     );
+    const selfHighlight$ = new BehaviorSubject<boolean>(false);
     const sRow =
       columnIndex > 0 &&
       (!restDataSlice || !restDataSlice[0] || restDataSlice[0].rowCount < 2)
         ? undefined
-        : smartRow(zip(restOfTypes, restDataSlice), columnIndex + 1);
+        : smartRow(
+            zip(restOfTypes, restDataSlice),
+            columnIndex + 1,
+            selfHighlight$
+          );
+
     return {
       elementType: 'group',
       value,
       type,
       children: [
-        ...group(restDataSlice, restOfTypes, columnIndex + 1),
+        ...group(restDataSlice, restOfTypes, columnIndex + 1, selfHighlight$),
         sRow,
       ].filter(Boolean) as DataGroup[],
       columnIndex,
+      selfHighlight$,
+      parentHighlight$,
     };
   });
 };

@@ -1,4 +1,5 @@
 import { Result, SerializedType, Interpreter } from '@decipad/computer';
+import { Subject } from 'rxjs';
 
 // Row layout
 
@@ -8,7 +9,13 @@ export interface SmartRowColumn {
   value: Result.ColumnLike<Result.Comparable>;
 }
 
-export interface SmartRowElement {
+interface BaseElement {
+  columnIndex: number;
+  parentHighlight$?: Subject<boolean>;
+  selfHighlight$?: Subject<boolean>;
+}
+
+export interface SmartRowElement extends BaseElement {
   elementType: 'smartrow';
   type?: never;
   value?: never;
@@ -17,13 +24,12 @@ export interface SmartRowElement {
   columnIndex: number;
 }
 
-export interface DataGroupElement {
+export interface DataGroupElement extends BaseElement {
   elementType: 'group';
   type?: SerializedType;
   value?: ValueCell;
   children: DataGroup[];
   column?: never;
-  columnIndex: number;
 }
 
 export type DataGroup = DataGroupElement | SmartRowElement;

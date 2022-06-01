@@ -13,6 +13,8 @@ export interface HeaderProps {
   value?: ValueCell;
   rowSpan?: number;
   colSpan?: number;
+  onHover: (hover: boolean) => void;
+  hover: boolean;
 }
 
 export interface SmartProps {
@@ -21,9 +23,11 @@ export interface SmartProps {
     value: Result.ColumnLike<Result.Comparable>;
   };
   columnIndex?: number;
-  selectedAggregationType: AggregationKind | undefined;
+  aggregationType: AggregationKind | undefined;
   rowSpan?: number;
   colSpan?: number;
+  onHover: (hover: boolean) => void;
+  hover: boolean;
 }
 
 export interface PowerTableLayoutProps {

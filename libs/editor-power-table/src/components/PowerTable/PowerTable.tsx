@@ -67,7 +67,7 @@ export const PowerTable: PlateComponent = ({
                 <PowerTableData
                   values={sortedColumns[2]}
                   types={sortedColumns[1]}
-                  selectedAggregationTypes={selectedAggregationTypes}
+                  aggregationTypes={selectedAggregationTypes}
                 />
               )) ||
               null
