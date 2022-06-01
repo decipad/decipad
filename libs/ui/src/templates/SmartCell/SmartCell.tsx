@@ -10,6 +10,7 @@ const smartCellOpacity: Opacity = 0.8;
 const smartCellStyles = css({
   fontSize: '75%',
   opacity: smartCellOpacity,
+  whiteSpace: 'nowrap',
 });
 
 const labelStyles = css({

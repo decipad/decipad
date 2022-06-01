@@ -8,6 +8,17 @@ import {
 } from '../../utils';
 import { VariableNameSelector } from '../../molecules';
 import { cssVar } from '../../primitives';
+import { editorLayout } from '../../styles';
+
+const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
+const totalWidth = '100vw';
+const halfTotalWidth = '50vw';
+const wideToSlimBlockWidthDifference = `${
+  editorLayout.wideBlockWidth - editorLayout.slimBlockWidth
+}px`;
+const gutterWidth = '60px';
+const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
+const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
 
 const wrapperStyles = css({
   margin: '0',
@@ -15,9 +26,24 @@ const wrapperStyles = css({
   paddingBottom: '6px',
 });
 
+const wrapperInnerStyles = css({
+  width: 'min-content',
+});
+
 const tableWrapperStyles = css({
-  display: 'grid',
-  overflowX: 'auto',
+  width: 'min-content',
+  minWidth: editorLayout.slimBlockWidth,
+  maxWidth: restWidthBlock,
+  overflowX: 'scroll',
+  display: 'inline-block',
+});
+
+const tableCaptionWrapperStyles = css({
+  width: '100%',
+  minWidth: editorLayout.slimBlockWidth,
+  maxWidth: restWidthBlock,
+  overflowX: 'scroll',
+  display: 'inline-block',
 });
 
 const border = `1px solid ${cssVar('strongHighlightColor')}`;
@@ -119,18 +145,22 @@ export const PowerTable: FC<PowerTableProps> = ({
         }}
       >
         <div css={wrapperStyles}>
-          {caption}
-          <VariableNameSelector
-            label="table"
-            variableNames={availableVariableNames}
-            selectedVariableName={variableName}
-            onChangeVariableName={onChangeVariableName}
-          />
-          <div contentEditable={false} css={tableWrapperStyles}>
-            <table css={[tableBaseStyles, borderRadiusStyles, allBorderStyles]}>
-              <thead>{thead}</thead>
-              <tbody>{data}</tbody>
-            </table>
+          <div css={wrapperInnerStyles}>
+            <div css={tableCaptionWrapperStyles}>{caption}</div>
+            <VariableNameSelector
+              label="table"
+              variableNames={availableVariableNames}
+              selectedVariableName={variableName}
+              onChangeVariableName={onChangeVariableName}
+            />
+            <div contentEditable={false} css={tableWrapperStyles}>
+              <table
+                css={[tableBaseStyles, borderRadiusStyles, allBorderStyles]}
+              >
+                <thead>{thead}</thead>
+                <tbody>{data}</tbody>
+              </table>
+            </div>
           </div>
         </div>
       </TableStyleContext.Provider>
