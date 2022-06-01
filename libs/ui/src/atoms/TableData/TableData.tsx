@@ -8,10 +8,13 @@ import { tableRowCounter } from '../../utils';
 import { useMergedRef } from '../../hooks';
 
 const lineNumberWidth = '22px';
+const minTdWidth = '80px';
 
 const tdBaseStyles = css(p14Medium, {
   overflow: 'visible',
   alignItems: 'center',
+  whiteSpace: 'nowrap',
+  minWidth: minTdWidth,
 
   background: cssVar('backgroundColor'),
 

@@ -4,7 +4,9 @@ import { CheckboxSelected, CheckboxUnselected } from '../../icons';
 import { CodeResultProps } from '../../types';
 
 const numberResultStyles = css({
-  wordBreak: 'break-all',
+  textOverflow: 'ellipsis',
+  overflow: 'hidden',
+
   '> svg': {
     width: '16px',
     height: '16px',
