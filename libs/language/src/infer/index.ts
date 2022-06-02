@@ -20,6 +20,7 @@ import { inferCategories } from '../categories';
 import { inferFunctionDefinition, inferFunctionCall } from './functions';
 
 export { makeContext };
+export { normalizeUnitName };
 export type { Context };
 
 export const linkToAST = (ctx: Context, node: AST.Node, type: Type) => {
