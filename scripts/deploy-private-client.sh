@@ -13,7 +13,7 @@ mkdir apps/backend/public
 
 echo "Building frontend..."
 yarn build:frontend
-cp -r dist/apps/client/exported/. apps/backend/public
+cp -r dist/apps/frontend/ apps/backend/public
 
 echo "Building storybook..."
 yarn build:storybook
