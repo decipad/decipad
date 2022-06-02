@@ -1,7 +1,7 @@
 import { Path } from 'slate';
 import { Unit } from "@decipad/language";
 import { TextRange } from './split-sentences';
-import { parseUnit } from 'libs/language/src/units';
+import { normalizeUnitName, parseUnit } from 'libs/language/src/units';
 import { tokenize } from './tokenize';
 
 export interface TextSentence {
@@ -10,6 +10,9 @@ export interface TextSentence {
   length: number;
   text: string;
 }
+
+export type TokenizedSentence = AnnotatedToken[];
+
 export interface BaseAnnotation {
   type: string;
   confidence: number;
@@ -37,7 +40,6 @@ export const boostConfidence = (sentence: AnnotatedToken[], dispatch: {[name: st
     const matches = matchPattern(sentence, pattern);
     if(matches.length){
       for(const m of matches){
-        console.log(m.tokens.map(t => `${t.text} ${t.annotation.confidence}`))
         action(m.tokens)
       }
     }
@@ -56,10 +58,10 @@ export const tagNumber = (token: TextRange): AnnotatedToken => {
   return res;
 }
 
-export const tagUnit = (token: TextRange): AnnotatedToken => {
+export const tagUnit = (token: TextRange, usedUnits: Set<string>): AnnotatedToken => {
   const res = token as AnnotatedToken;
-  const unit = parseUnit(token.text);
-  if(unit.known){
+  const unit = parseUnit(normalizeUnitName(token.text));
+  if(unit.known || usedUnits?.has(unit.unit)){
     res.annotation = {
       type: 'unit',
       unit: unit,
@@ -136,7 +138,7 @@ export const matchPattern = (sentence: AnnotatedToken[], pattern: PatternMatch):
     let matchFailed=false;
     const matchedTokens: AnnotatedToken[] = [];
 
-    while(mPos<pattern.length && !matchFailed){
+    while(mPos<pattern.length && !matchFailed && (sPos+mPos)<sentence.length){
       const token = sentence[sPos+mPos];
       const match = pattern[mPos];
       if(tokenMatches(token, match)){
@@ -187,18 +189,63 @@ export const tokenMatches = (token: AnnotatedToken, match: TokenMatch) => {
   return matched;
 }
 
-export const annotateTokens = (sentence: TextSentence) => {
+export const annotateTokens = (sentence: TextSentence, usedUnits: Set<string>) => {
   return tokenize(sentence.text)
                  .map(tagNumber)
-                 .map(tagUnit)
+                 .map(t=> tagUnit(t, usedUnits))
                  //.map(t => tagVariable(t, new Set(existing.variables)));
 };
 
-export const findImplicitVarDef = (sentence: TextSentence) => {
-  let tokens = tokenize(sentence.text)
-                 .map(tagNumber)
-                 .map(tagUnit)
-                 //.map(t => tagVariable(t, new Set(existing.variables)));
-  console.log(tokens);
+
+export const varDefPatterns: {[name: string]: PatternDispatch} = {
+  varNameIsNumberUnit: {
+    pattern: [
+      {type: 'wildcard'},
+      {type: 'text', text: /is|of/},
+      {type: 'type', tokenType: 'number'},
+      {type: 'type', tokenType: 'unit'}
+    ],
+    action: (tokens: AnnotatedToken[]) => ({
+      type: 'varDef',
+      varType: 'number',
+      varName: tokens[0].text,
+      number: tokens[2].text,
+      unit: tokens[3].text
+    })
+  },
+  varNameIsBetweenNumbers: {
+    pattern: [
+      {type: 'wildcard'},
+      {type: 'text', text: /is/},
+      {type: 'text', text: /between/},
+      {type: 'type', tokenType: 'number'},
+      {type: 'text', text: /to|and/},
+      {type: 'type', tokenType: 'number'},
+      {type: 'type', tokenType: 'unit'}
+    ],
+    action: (tokens: AnnotatedToken[]) => ({
+      type: 'varDef',
+      varType: 'numberRange',
+      varName: tokens[0].text,
+      lowerLimit: tokens[3].text,
+      upperLimit: tokens[5].text,
+      unit: tokens[6].text
+    })
+  },
 };
+
+
+export const findImplicitVarDef = (sentence: AnnotatedToken[], dispatch: {[name: string]: PatternDispatch}) => {
+  let res = [];
+  for(const [_, {pattern, action}] of Object.entries(dispatch)){
+    const matches = matchPattern(sentence, pattern);
+    if(matches.length){
+      for(const m of matches){
+        res.push(action(m.tokens));
+      }
+    }
+  }
+  return res;
+};
+
 

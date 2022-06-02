@@ -21,6 +21,7 @@ import { inferFunctionDefinition, inferFunctionCall } from './functions';
 import { getConstantByName } from '../builtins';
 
 export { makeContext };
+export { normalizeUnitName };
 export type { Context };
 
 export const linkToAST = (ctx: Context, node: AST.Node, type: Type) => {
