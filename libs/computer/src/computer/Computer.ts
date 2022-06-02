@@ -477,8 +477,7 @@ export class Computer {
   }
 
   getUsedUnits(){
-    return this.computationRealm;
-
+    return this.computationRealm.inferContext.usedUnits;
   }
 
   getStatement(blockId: string, statementIndex: number): AST.Statement | null {
