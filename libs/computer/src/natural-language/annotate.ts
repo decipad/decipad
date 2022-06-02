@@ -201,7 +201,7 @@ export const varDefPatterns: {[name: string]: PatternDispatch} = {
   varNameIsNumberUnit: {
     pattern: [
       {type: 'wildcard'},
-      {type: 'text', text: /is|of/},
+      {type: 'text', text: /was|is|of/},
       {type: 'type', tokenType: 'number'},
       {type: 'type', tokenType: 'unit'}
     ],
