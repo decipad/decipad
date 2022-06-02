@@ -86,7 +86,7 @@ const NotebookPage: FC = () => {
 
   // Set the share toggle button to be active if the notebook has secrets
   useEffect(() => {
-    if (notebook && notebook.access.secrets[0].secret) {
+    if (notebook && notebook.access.secrets[0]?.secret) {
       setSharingSecret(notebook.access.secrets[0].secret);
     } else {
       setSharingSecret('');
