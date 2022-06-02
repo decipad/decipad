@@ -32,6 +32,7 @@ import { createNormalizeTableFormulaCellsPlugin } from './createNormalizeTableFo
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 import { createPreventDeleteTableFromCaptionPlugin } from './createPreventDeleteTableFromCaptionPlugin';
+import { createCellFormulaShortcutPlugin } from './createCellFormulaShortcutPlugin';
 
 type Attributes =
   | {
@@ -63,6 +64,7 @@ export const createTablePlugin = (computer: Computer): MyPlatePlugin => ({
     // TODO: enable this
     // createExtraRowPlaceholderPlugin(),
     createNormalizeTableFormulaPlugin(),
+    createCellFormulaShortcutPlugin(),
     {
       key: ELEMENT_TABLE_CAPTION,
       isElement: true,

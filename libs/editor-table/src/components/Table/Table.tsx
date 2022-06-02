@@ -10,7 +10,7 @@ import {
 } from '@decipad/editor-utils';
 import { organisms } from '@decipad/ui';
 import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import {
   EditorTableContext,
@@ -18,6 +18,7 @@ import {
 } from '../../contexts/EditorTableContext';
 import { useTableActions } from '../../hooks';
 import { useSelectedCells } from './useSelectedCells';
+import type { FormulaInputAttemptEvent } from '../../plugins/createCellFormulaShortcutPlugin';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
@@ -27,7 +28,10 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   const saveIcon = useElementMutatorCallback(editor, element, 'icon');
   const saveColor = useElementMutatorCallback(editor, element, 'color');
 
-  const { onDelete, onAddRow } = useTableActions(editor, element);
+  const { onDelete, onAddRow, onChangeColumnType } = useTableActions(
+    editor,
+    element
+  );
 
   useSelectedCells();
 
@@ -49,10 +53,27 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
     [blockId, columns]
   );
 
+  const ref = useRef<HTMLDivElement>(null);
   const wideTable = columns.length >= WIDE_MIN_COL_COUNT;
 
+  useEffect(() => {
+    const wrapper = ref.current;
+    if (!wrapper) return;
+
+    const onBuild = (ev: Event) => {
+      const custom = ev as FormulaInputAttemptEvent;
+      const { rowNumber } = custom.detail;
+
+      onChangeColumnType(rowNumber, { kind: 'table-formula' });
+    };
+
+    wrapper.addEventListener('table:formulaInputAttempt', onBuild);
+
+    return () => wrapper.removeEventListener('build', onBuild);
+  }, [ref, onChangeColumnType]);
+
   return (
-    <div {...attributes} contentEditable={true} id={blockId}>
+    <div {...attributes} contentEditable={true} id={blockId} ref={ref}>
       {!deleted && (
         <DraggableBlock
           element={element}
