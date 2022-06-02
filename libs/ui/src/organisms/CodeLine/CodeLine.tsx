@@ -92,7 +92,7 @@ const expandedResultStyles = css(p14Medium, {
 });
 
 interface CodeLineProps {
-  readonly element: CodeLineElement;
+  readonly element?: CodeLineElement;
   readonly variant?: 'table' | 'standalone';
   readonly children: ReactNode;
   readonly displayInline?: boolean;
@@ -131,7 +131,8 @@ export const CodeLine = ({
           css={inlineStyles}
           contentEditable={false}
           draggable
-          onDragStart={onDragStartCodeLine(editor, { element })}
+          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          onDragStart={onDragStartCodeLine(editor, { element: element! })}
         >
           {renderInlineResult &&
             !hasSyntaxError &&
