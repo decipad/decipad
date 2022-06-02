@@ -12,19 +12,26 @@ loadNotebook();
 
 const Notebooks: React.FC = () => {
   return (
-    <RequireSession>
-      <Routes>
-        <Route
-          path={notebooks({}).notebook.template}
-          element={
+    <Routes>
+      <Route
+        path={notebooks({}).notebook.template}
+        element={
+          <RequireSession allowSecret>
             <Frame Heading="h1" title={null}>
               <Notebook />
             </Frame>
-          }
-        />
-        <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
-      </Routes>
-    </RequireSession>
+          </RequireSession>
+        }
+      />
+      <Route
+        path="*"
+        element={
+          <RequireSession>
+            <ErrorPage Heading="h1" wellKnown="404" />
+          </RequireSession>
+        }
+      />
+    </Routes>
   );
 };
 export default Notebooks;

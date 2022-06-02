@@ -1,6 +1,13 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
-import { ComponentProps, FC, lazy, useCallback, useState } from 'react';
+import {
+  ComponentProps,
+  FC,
+  lazy,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { Notebook } from '@decipad/notebook';
 import { useMutation, useQuery } from 'urql';
@@ -13,6 +20,7 @@ import {
   UNSHARE_NOTEBOOK_WITH_SECRET,
   UPDATE_NOTEBOOK_ICON,
 } from './queries';
+import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
 
 const loadTopbar = () =>
   import(/* webpackChunkName: "editor-topbar" */ './Topbar');
@@ -76,14 +84,45 @@ const NotebookPage: FC = () => {
   const unshareNotebook = useMutation(UNSHARE_NOTEBOOK_WITH_SECRET)[1];
   const shareNotebook = useMutation(SHARE_NOTEBOOK_WITH_SECRET)[1];
 
+  // Set the share toggle button to be active if the notebook has secrets
+  useEffect(() => {
+    if (notebook && notebook.access.secrets[0].secret) {
+      setSharingSecret(notebook.access.secrets[0].secret);
+    } else {
+      setSharingSecret('');
+    }
+
+    const { newIcon, newIconColor, ok } = parseIconColorFromIdentifier(
+      notebook?.icon
+    );
+
+    if (ok && newIcon && newIconColor) {
+      setIcon(newIcon as Icon);
+      setIconColor(newIconColor as IconColor);
+    }
+  }, [notebook]);
+
   const onShareToggleClick = useCallback(async () => {
     if (sharingSecret) {
-      unshareNotebook();
+      unshareNotebook({
+        id: notebookId,
+        secret: sharingSecret,
+      });
       setSharingSecret('');
     } else {
-      await shareNotebook();
+      await shareNotebook({
+        id: notebookId,
+        permissionType: notebook.myPermissionType,
+        canComment: false,
+      });
     }
-  }, [shareNotebook, sharingSecret, unshareNotebook]);
+  }, [
+    shareNotebook,
+    sharingSecret,
+    unshareNotebook,
+    notebookId,
+    notebook.myPermissionType,
+  ]);
 
   const [workspaces] = useQuery({
     query: GET_WORKSPACES,

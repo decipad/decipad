@@ -1,13 +1,6 @@
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation, useQuery } from 'urql';
 import { useToast } from '@decipad/toast';
-import {
-  GET_PAD_BY_ID,
-  GetPadById,
-  GetPadByIdVariables,
-  RENAME_PAD,
-  RenamePad,
-  RenamePadVariables,
-} from '@decipad/queries';
+import { GET_PAD_BY_ID, RENAME_PAD } from '@decipad/queries';
 import {
   getNodeEntry,
   getNodeString,
@@ -32,12 +25,13 @@ export const useNotebookTitlePlugin = ({
   const [editorTitle, setEditorTitle] = useState<string | undefined>(undefined);
 
   // Getting the current pad's name
-  const { data, loading: remoteTitleLoading } = useQuery<
-    GetPadById,
-    GetPadByIdVariables
-  >(GET_PAD_BY_ID, {
-    variables: { id: notebookId },
+  const [result] = useQuery({
+    query: GET_PAD_BY_ID,
+    variables: {
+      id: notebookId,
+    },
   });
+  const { data, fetching: remoteTitleLoading } = result;
   const [remoteTitleNeedsUpdate, setRemoteTitleNeedsUpdate] = useState(false);
   useEffect(() => {
     if (!remoteTitleLoading) {
@@ -48,9 +42,7 @@ export const useNotebookTitlePlugin = ({
     }
   }, [data?.getPadById?.name, editorTitle, remoteTitleLoading]);
 
-  const [renameNotebook] = useMutation<RenamePad, RenamePadVariables>(
-    RENAME_PAD
-  );
+  const renameNotebook = useMutation(RENAME_PAD)[1];
 
   // setting the new remote title
   const setRemoteTitle = useCallback(
