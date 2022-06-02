@@ -1,4 +1,4 @@
-import { Path } from 'slate';
+import { Path, Node } from 'slate';
 import { getBlockAbove } from '@udecode/plate';
 import { last } from '@decipad/utils';
 import {
@@ -28,8 +28,8 @@ export const createCellFormulaShortcutPlugin = createOnKeyDownPluginFactory({
     if (event.key !== TRIGGER_KEY) return false;
     if (element.type !== ELEMENT_TD) return false;
 
-    const domElement = element.children[0];
-    const content = domElement.text.trim();
+    const content = Node.string(element).trim();
+
     if (content) return false;
 
     const tablePath = getTablePathFromCell(path);
