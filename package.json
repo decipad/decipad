@@ -12,7 +12,7 @@
     "node": "=16"
   },
   "scripts": {
-    "start": "nx serve:all",
+    "start": "yarn serve:all",
     "serve:all": "run-p serve:backend serve:frontend",
     "serve:backend": "nx serve backend",
     "serve:frontend": "nx serve frontend",
