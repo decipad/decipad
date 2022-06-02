@@ -11,7 +11,7 @@ import {
 import * as plate from '@udecode/plate-core';
 import { DragEvent } from 'react';
 import { onDropCodeLine } from './onDropCodeLine';
-import { onDragStartCodeLine } from '../../../../ui/src/organisms/CodeLine/onDragStartCodeLine';
+import { onDragStartCodeLine } from '../../../../editor-components/src/CodeLine/onDragStartCodeLine';
 
 const testStorage = new Map();
 

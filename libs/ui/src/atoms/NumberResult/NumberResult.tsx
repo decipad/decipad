@@ -9,8 +9,6 @@ import Fraction from '@decipad/fraction';
 import { CodeResultProps } from '../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
 
-const commaStyles = css({});
-
 const numberResultStyles = css({
   wordBreak: 'break-all',
   userSelect: 'all',
@@ -30,11 +28,7 @@ const commatizeEveryThreeDigits = (digits: string) => {
   for (let i = numLeadingDigits; i < digits.length; i += 3) {
     const threeDigits = digits.slice(i, i + 3);
 
-    segments.push(
-      <span key={i} css={commaStyles}>
-        ,
-      </span>
-    );
+    segments.push(<span key={i}>,</span>);
     segments.push(threeDigits);
   }
 

@@ -1,7 +1,6 @@
 import { Result } from '@decipad/computer';
 import { css } from '@emotion/react';
 import React, { ComponentProps, ReactNode } from 'react';
-import { CodeLineElement, useTEditorRef } from '@decipad/editor-types';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
 import {
@@ -13,7 +12,6 @@ import {
 } from '../../primitives';
 import { blockAlignment, codeBlock } from '../../styles';
 import { isTabularType } from '../../utils/results';
-import { onDragStartCodeLine } from './onDragStartCodeLine';
 
 const { lineHeight } = codeBlock;
 
@@ -92,25 +90,24 @@ const expandedResultStyles = css(p14Medium, {
 });
 
 interface CodeLineProps {
-  readonly element?: CodeLineElement;
   readonly variant?: 'table' | 'standalone';
   readonly children: ReactNode;
   readonly displayInline?: boolean;
   readonly highlight?: boolean;
   readonly result?: Result.Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
+  readonly onDragStart?: (e: React.DragEvent) => void;
 }
 
 export const CodeLine = ({
-  element,
   variant = 'standalone',
   children,
   displayInline = false,
   highlight = false,
   result,
   syntaxError,
+  onDragStart,
 }: CodeLineProps): ReturnType<React.FC> => {
-  const editor = useTEditorRef();
   const hasResult = result != null;
   const hasTypeError = result != null && result.type.kind === 'type-error';
   const hasSyntaxError = syntaxError != null;
@@ -131,8 +128,7 @@ export const CodeLine = ({
           css={inlineStyles}
           contentEditable={false}
           draggable
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-          onDragStart={onDragStartCodeLine(editor, { element: element! })}
+          onDragStart={onDragStart}
         >
           {renderInlineResult &&
             !hasSyntaxError &&
