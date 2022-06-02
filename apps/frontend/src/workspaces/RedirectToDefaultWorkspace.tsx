@@ -9,14 +9,6 @@ const RedirectToDefaultWorkspace: FC = () => {
       query GetWorkspaces {
         workspaces {
           id
-          name
-          pads(page: { maxItems: 10000 }) {
-            items {
-              id
-              name
-              createdAt
-            }
-          }
         }
       }
     `,

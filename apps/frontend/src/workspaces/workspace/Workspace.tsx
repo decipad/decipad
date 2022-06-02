@@ -15,7 +15,8 @@ import {
   ImportNotebookMutation,
 } from './queries';
 
-const loadTopbar = () => import(/* webpackChunkName: "topbar" */ './Topbar');
+const loadTopbar = () =>
+  import(/* webpackChunkName: "workspace-topbar" */ './Topbar');
 const Topbar = lazy(loadTopbar);
 const loadSidebar = () => import(/* webpackChunkName: "sidebar" */ './Sidebar');
 const Sidebar = lazy(loadSidebar);

@@ -10,6 +10,7 @@
     { "path": "../../libs/ui" },
     { "path": "../../libs/routing" },
     { "path": "../../libs/client-events" },
-    { "path": "../../libs/toast" }
+    { "path": "../../libs/toast" },
+    { "path": "../../libs/notebook" }
   ]
 }
