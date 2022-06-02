@@ -8,12 +8,15 @@ import {
 } from '@decipad/slate-yjs';
 import { getDefined } from '@decipad/utils';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
-import { WebsocketProvider } from '@decipad/y-websocket';
-import { TEditor } from '@udecode/plate';
+import {
+  TWebSocketProvider,
+  createWebsocketProvider,
+} from '@decipad/y-websocket';
 import EventEmitter from 'events';
 import { Awareness } from 'y-protocols/awareness';
 import { Array as YArray, Doc as YDoc, Map as YMap, Text as YText } from 'yjs';
 import { BehaviorSubject } from 'rxjs';
+import { MyEditor } from '@decipad/editor-types';
 import * as DocTypes from './types';
 
 interface Options {
@@ -37,7 +40,7 @@ export type OnSavedCallback = (source: Source) => void;
 export type OnConnectedCallback = () => void;
 export type OnDisconnectedCallback = () => void;
 
-export type DocSyncEditor = TEditor &
+export type DocSyncEditor = MyEditor &
   YjsEditor &
   CursorEditor & {
     onLoaded: (cb: OnLoadedCallback) => void;
@@ -80,12 +83,12 @@ function ensureInitialDocument(doc: YDoc, root: DocTypes.Doc) {
   });
 }
 
-function docSyncEditor<E extends TEditor>(
+function docSyncEditor<E extends MyEditor>(
   editor: E & YjsEditor & CursorEditor,
   shared: YArray<SyncElement>,
   doc: YDoc,
   store: IndexeddbPersistence,
-  ws?: WebsocketProvider
+  ws?: TWebSocketProvider
 ): E & DocSyncEditor {
   const events = new EventEmitter();
   let isConnected = false;
@@ -93,9 +96,13 @@ function docSyncEditor<E extends TEditor>(
   store.on('synced', function onStoreSynced() {
     events.emit('loaded', 'local');
   });
-  store.on('saved', function onStoreSaved() {
-    events.emit('saved', 'local');
-  });
+  store.on(
+    'saved',
+    function onStoreSaved(_provider: IndexeddbPersistence, isLocal?: boolean) {
+      const source: Source = isLocal ? 'local' : 'remote';
+      events.emit('saved', source);
+    }
+  );
 
   if (ws) {
     ws.on('synced', function onWsSynced(synced: boolean) {
@@ -125,11 +132,11 @@ function docSyncEditor<E extends TEditor>(
 
   store.once('synced', () => {
     let savedCount = 0;
-    events.on('saved', () => {
+    events.on('saved', (ev: Source) => {
       savedCount += 1;
       if (savedCount > 1) {
         savedCount = 1;
-        hasLocalChanges.next(true);
+        if (ev === 'local') hasLocalChanges.next(true);
       }
     });
   });
@@ -139,25 +146,25 @@ function docSyncEditor<E extends TEditor>(
       events.on('loaded', cb);
     },
     offLoaded(cb: OnLoadedCallback) {
-      events.off('loaded', cb);
+      events.removeListener('loaded', cb);
     },
     onSaved(cb: OnSavedCallback) {
       events.on('saved', cb);
     },
     offSaved(cb: OnSavedCallback) {
-      events.off('saved', cb);
+      events.removeListener('saved', cb);
     },
     onConnected(cb: OnLoadedCallback) {
       events.on('connected', cb);
     },
     offConnected(cb: OnLoadedCallback) {
-      events.off('connected', cb);
+      events.removeListener('connected', cb);
     },
     onDisconnected(cb: OnLoadedCallback) {
       events.on('disconnected', cb);
     },
     offDisconnected(cb: OnLoadedCallback) {
-      events.off('disconnected', cb);
+      events.removeListener('disconnected', cb);
     },
     destroy() {
       events.removeAllListeners();
@@ -211,10 +218,10 @@ async function wsAddress(docId: string): Promise<string> {
 }
 
 export function createDocSyncEditor(
-  editor: TEditor,
+  editor: MyEditor,
   docId: string,
   options: Options = {}
-): TEditor & DocSyncEditor {
+): DocSyncEditor {
   const {
     readOnly = false,
     authSecret,
@@ -228,7 +235,7 @@ export function createDocSyncEditor(
   const doc = new YDoc();
   const store = new IndexeddbPersistence(docId, doc);
 
-  const beforeConnect = async (provider: WebsocketProvider) => {
+  const beforeConnect = async (provider: TWebSocketProvider) => {
     try {
       provider.serverUrl = await wsAddress(docId);
       provider.protocol = authSecret || (await fetchToken());
@@ -238,10 +245,10 @@ export function createDocSyncEditor(
     }
   };
 
-  let wsp: WebsocketProvider | undefined;
+  let wsp: TWebSocketProvider | undefined;
   let awareness: Awareness | undefined;
   if (ws) {
-    wsp = new WebsocketProvider(doc, {
+    wsp = createWebsocketProvider(doc, {
       WebSocketPolyfill,
       readOnly,
       connect,

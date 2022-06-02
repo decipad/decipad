@@ -1,8 +1,10 @@
 export type Flag =
-  | 'PERSISTENT_EXAMPLE'
-  | 'PLOT_ELEMENTS'
+  | 'FORMULA_COLUMNS'
   | 'INPUT_COPY'
-  | 'FORMULA_COLUMNS';
+  | 'PERSISTENT_EXAMPLE'
+  | 'POWER_TABLE'
+  | 'SLIDER_ELEMENT'
+  | 'TABLE_CELL_SELECTION';
 
 export type Flags = Partial<Record<Flag, boolean>>;
 let overrides: Flags = {

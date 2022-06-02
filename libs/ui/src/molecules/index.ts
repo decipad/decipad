@@ -23,6 +23,7 @@ export { NotebookListItemPlaceholder } from './NotebookListItemPlaceholder/Noteb
 export { NotebookPath } from './NotebookPath/NotebookPath';
 export { OrderedList } from './OrderedList/OrderedList';
 export { SlashCommandsMenuGroup } from './SlashCommandsMenuGroup/SlashCommandsMenuGroup';
+export { AutoCompleteMenuGroup } from './AutoCompleteMenuGroup/AutoCompleteMenuGroup';
 export { TableHeaderRow } from './TableHeaderRow/TableHeaderRow';
 export { TableRow } from './TableRow/TableRow';
 export { UnitMenuItem } from './UnitMenuItem/UnitMenuItem';
@@ -30,3 +31,5 @@ export { UnorderedList } from './UnorderedList/UnorderedList';
 export { VariableSlider } from './VariableSlider/VariableSlider';
 export { WorkspaceItem } from './WorkspaceItem/WorkspaceItem';
 export { ParagraphPlaceholder } from './ParagraphPlaceholder/ParagraphPlaceholder';
+export { VariableNameSelector } from './VariableNameSelector/VariableNameSelector';
+export { PowerTableRow } from './PowerTableRow/PowerTableRow';

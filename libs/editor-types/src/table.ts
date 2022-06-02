@@ -1,18 +1,49 @@
-import type { EmptyText } from '.';
-import {
+import type { SerializedTypes } from '@decipad/computer';
+
+import type { EmptyText, Text } from '.';
+import type {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
+  ELEMENT_TABLE_COLUMN_FORMULA,
+  ELEMENT_TABLE_VARIABLE_NAME,
   ELEMENT_TABLE_INPUT,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
 } from './element-kinds';
-import type { BaseElement, Text } from './elements';
-import type { TableCellType, TableData } from './tables-legacy';
+import type { BaseElement } from './value';
 
+export type TableCellType =
+  | SerializedTypes.Number
+  | SerializedTypes.String
+  | SerializedTypes.Boolean
+  | SerializedTypes.Date
+  | Readonly<{ kind: 'table-formula' }>;
+
+export interface TableColumn {
+  columnName: string;
+  cells: string[];
+  cellType: TableCellType;
+}
+
+export interface TableData {
+  variableName: string;
+  columns: TableColumn[];
+}
+
+export interface TableColumnFormulaElement extends BaseElement {
+  type: typeof ELEMENT_TABLE_COLUMN_FORMULA;
+  columnId: string;
+  children: [Text];
+}
+
+export interface TableVariableNameElement extends BaseElement {
+  type: typeof ELEMENT_TABLE_VARIABLE_NAME;
+  children: [Text];
+}
 export interface TableCaptionElement extends BaseElement {
   type: typeof ELEMENT_TABLE_CAPTION;
-  children: [Text];
+  children: [TableVariableNameElement, ...TableColumnFormulaElement[]];
 }
 export interface TableCellElement extends BaseElement {
   type: typeof ELEMENT_TD;
@@ -27,9 +58,8 @@ export interface TableRowElement extends BaseElement {
 
 export interface TableHeaderElement extends BaseElement {
   type: typeof ELEMENT_TH;
-  columnWidth?: number;
-  autoCreated?: boolean;
   cellType: TableCellType;
+  autoCreated?: boolean;
   children: [Text];
 }
 

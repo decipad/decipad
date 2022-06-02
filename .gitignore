@@ -272,3 +272,9 @@ apps/docs/build
 
 # Lighthouse CI
 .lighthouseci
+
+# Intellij
+.idea
+
+# We don't use npm
+package-lock.json

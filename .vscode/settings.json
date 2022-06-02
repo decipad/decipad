@@ -12,6 +12,7 @@
     "camelcase",
     "colspan",
     "customerservice",
+    "datepicker",
     "DECI",
     "dequal",
     "docsync",
@@ -23,6 +24,7 @@
     "GOOGLESHEETS",
     "graphqlresource",
     "graphqlserver",
+    "groupable",
     "indexeddb",
     "lambdawebsocket",
     "NEXTAUTH",
@@ -35,6 +37,8 @@
     "Topbar",
     "typecheck",
     "udecode",
-    "urql"
+    "urql",
+    "wsconnected",
+    "wsconnecting"
   ]
 }

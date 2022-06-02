@@ -1,4 +1,4 @@
-import { Computer } from '@decipad/language';
+import { Computer } from '@decipad/computer';
 import Fraction from '@decipad/fraction';
 import { expressionFromEditorSource } from './expressionFromEditorSource';
 
@@ -12,7 +12,7 @@ it('turns an editor node into an expression', () => {
       args: [
         {
           type: 'funcref',
-          args: ['*'],
+          args: ['implicit*'],
         },
         {
           type: 'argument-list',

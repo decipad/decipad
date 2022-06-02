@@ -11,6 +11,10 @@ export type ErrSpec =
       missingVariable: [name: string];
     }
   | {
+      errType: 'missing-formula';
+      formulaName: string;
+    }
+  | {
       errType: 'expected-but-got';
       expectedButGot: [Type | string, Type | string];
     }
@@ -26,11 +30,12 @@ export type ErrSpec =
       errType: 'expected-unit';
       expectedUnit: [Units | null, Units | null];
     }
-  | {
-      errType: 'expected-column-contained';
-    }
   | { errType: 'unexpected-empty-column' }
   | { errType: 'unexpected-empty-table' }
+  | {
+      errType: 'forbidden-inside-function';
+      forbiddenThing: 'table' | 'category';
+    }
   | {
       errType: 'mismatched-specificity';
       expectedSpecificity: Time.Specificity;
@@ -52,6 +57,10 @@ export type ErrSpec =
       toUnit: Units;
     }
   | {
+      errType: 'formula-cannot-call-itself';
+      fname: string;
+    }
+  | {
       errType: 'cannot-convert-to-unit';
       toUnit: Units;
     }
@@ -65,16 +74,12 @@ export type ErrSpec =
     }
   | {
       errType: 'expected-table-and-associated-column';
-      gotTable: Type;
-      gotColumn: Type;
+      gotTable?: Type;
+      gotColumn?: Type;
     }
   | {
       errType: 'duplicated-name';
       duplicatedName: string;
-    }
-  | {
-      errType: 'expected-associated-column';
-      gotColumn: Type;
     }
   | {
       errType: 'complex-expression-exponent';
@@ -96,7 +101,6 @@ export type ErrSpec =
     };
 
 // exhaustive switch
-// eslint-disable-next-line consistent-return
 function specToString(spec: ErrSpec): string {
   switch (spec.errType) {
     case 'free-form': {
@@ -105,6 +109,9 @@ function specToString(spec: ErrSpec): string {
     case 'missing-variable': {
       const [name] = spec.missingVariable;
       return `The variable ${name} is missing`;
+    }
+    case 'missing-formula': {
+      return `The formula ${spec.formulaName}() does not exist`;
     }
     case 'expected-but-got': {
       const [expected, got] = spec.expectedButGot.map((t) =>
@@ -126,14 +133,17 @@ function specToString(spec: ErrSpec): string {
 
       return `The function ${fname} requires ${expected} parameters and ${got} parameters were entered`;
     }
-    case 'expected-column-contained': {
-      return `expected column to belong to table`;
-    }
     case 'unexpected-empty-column': {
       return `Unexpected empty column`;
     }
     case 'unexpected-empty-table': {
       return `Unexpected empty table`;
+    }
+    case 'forbidden-inside-function': {
+      const opType = { table: 'Table', category: 'Category' }[
+        spec.forbiddenThing
+      ];
+      return `${opType} operations are forbidden inside functions`;
     }
     case 'mismatched-specificity': {
       const { expectedSpecificity, gotSpecificity } = spec;
@@ -154,6 +164,9 @@ function specToString(spec: ErrSpec): string {
         spec.fromUnit
       )} and ${stringifyUnits(spec.toUnit)}`;
     }
+    case 'formula-cannot-call-itself': {
+      return `${spec.fname}() cannot be used in its own definition`;
+    }
     case 'cannot-convert-to-unit': {
       return `Cannot convert to unit ${stringifyUnits(spec.toUnit)}`;
     }
@@ -168,9 +181,6 @@ function specToString(spec: ErrSpec): string {
     }
     case 'duplicated-name': {
       return `The name ${spec.duplicatedName} is already being used. You cannot have duplicate names`;
-    }
-    case 'expected-associated-column': {
-      return `Expected a column associated to a table`;
     }
     case 'complex-expression-exponent': {
       return `Complex expressions not supported in exponents`;
@@ -213,6 +223,13 @@ export class InferError {
     });
   }
 
+  static missingFormula(formulaName: string) {
+    return new InferError({
+      errType: 'missing-formula',
+      formulaName,
+    });
+  }
+
   static expectedButGot(
     expected: Type | string,
     got: Type | string
@@ -238,12 +255,6 @@ export class InferError {
     });
   }
 
-  static expectedColumnContained() {
-    return new InferError({
-      errType: 'expected-column-contained',
-    });
-  }
-
   static expectedUnit(expected: Units | null, got: Units | null) {
     return new InferError({
       errType: 'expected-unit',
@@ -260,6 +271,13 @@ export class InferError {
   static unexpectedEmptyTable() {
     return new InferError({
       errType: 'unexpected-empty-table',
+    });
+  }
+
+  static forbiddenInsideFunction(forbiddenThing: 'table' | 'category') {
+    return new InferError({
+      errType: 'forbidden-inside-function',
+      forbiddenThing,
     });
   }
 
@@ -298,6 +316,10 @@ export class InferError {
     });
   }
 
+  static formulaCannotCallItself(fname: string): string | InferError {
+    return new InferError({ errType: 'formula-cannot-call-itself', fname });
+  }
+
   static cannotConvertToUnit(toUnit: Units) {
     return new InferError({
       errType: 'cannot-convert-to-unit',
@@ -319,11 +341,14 @@ export class InferError {
     });
   }
 
-  static expectedTableAndAssociatedColumn(gotTable: Type, gotColumn: Type) {
+  static expectedTableAndAssociatedColumn(
+    gotTable?: Type | null,
+    gotColumn?: Type | null
+  ) {
     return new InferError({
       errType: 'expected-table-and-associated-column',
-      gotTable,
-      gotColumn,
+      gotTable: gotTable ?? undefined,
+      gotColumn: gotColumn ?? undefined,
     });
   }
 
@@ -331,13 +356,6 @@ export class InferError {
     return new InferError({
       errType: 'duplicated-name',
       duplicatedName,
-    });
-  }
-
-  static expectedAssociatedColumn(gotColumn: Type) {
-    return new InferError({
-      errType: 'expected-associated-column',
-      gotColumn,
     });
   }
 

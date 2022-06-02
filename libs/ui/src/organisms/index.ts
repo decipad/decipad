@@ -1,7 +1,7 @@
 export { AccountMenu } from './AccountMenu/AccountMenu';
 export { BlockDragHandle } from './BlockDragHandle/BlockDragHandle';
 export { ClosableModal } from './ClosableModal/ClosableModal';
-export { CodeBlock } from './CodeBlock/CodeBlock';
+export { FormulasDrawer } from './FormulasDrawer/FormulasDrawer';
 export { CodeLine } from './CodeLine/CodeLine';
 export { CodeResult } from './CodeResult/CodeResult';
 export { ColumnResult } from './ColumnResult/ColumnResult';
@@ -16,9 +16,11 @@ export { NotebookSharingPopUp } from './NotebookSharingPopUp/NotebookSharingPopU
 export { PlotBlock } from './PlotBlock/PlotBlock';
 export { PlotParams } from './PlotParams/PlotParams';
 export { PlotResult } from './PlotResult/PlotResult';
+export { PowerTable } from './PowerTable/PowerTable';
 export { RangeResult } from './RangeResult/RangeResult';
 export { RowResult } from './RowResult/RowResult';
 export { SlashCommandsMenu } from './SlashCommandsMenu/SlashCommandsMenu';
+export { AutoCompleteMenu } from './AutoCompleteMenu/AutoCompleteMenu';
 export { Table } from './Table/Table';
 export { TableColumnHeader } from './TableColumnHeader/TableColumnHeader';
 export { TableColumnMenu } from './TableColumnMenu/TableColumnMenu';

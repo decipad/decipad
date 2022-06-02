@@ -3,7 +3,12 @@ import { produce } from 'immer';
 
 import type { AST } from '..';
 import { Type, build as t, InferError } from '../type';
-import { equalOrUnknown, getIdentifierString, getOfType, walk } from '../utils';
+import {
+  equalOrUnknown,
+  getIdentifierString,
+  getOfType,
+  walkAst,
+} from '../utils';
 import { inferExpression, linkToAST } from '../infer';
 import { Context, pushStackAndPrevious } from '../infer/context';
 import { linearizeType } from '../dimtools/common';
@@ -55,6 +60,10 @@ export const findTableSize = async (ctx: Context, table: AST.Table) => {
 };
 
 export const inferTable = async (ctx: Context, table: AST.Table) => {
+  if (!ctx.stack.isInGlobalScope) {
+    return t.impossible(InferError.forbiddenInsideFunction('table'));
+  }
+
   const [indexName, tableLength] = await findTableSize(ctx, table);
 
   return pushStackAndPrevious(ctx, async () => {
@@ -160,7 +169,7 @@ export async function inferTableColumnPerCell(
   const cellType = await pushStackAndPrevious(ctx, async () => {
     // Make other cells in this row available
     for (const [otherColumnName, otherColumn] of otherColumns.entries()) {
-      ctx.stack.top.set(otherColumnName, otherColumn.reduced());
+      ctx.stack.set(otherColumnName, otherColumn.reduced());
     }
 
     return inferExpression(ctx, columnAst);
@@ -175,7 +184,7 @@ export function refersToOtherColumnsByName(
 ) {
   let isReferringToOtherColumnByName = false;
 
-  walk(expr, (node) => {
+  walkAst(expr, (node) => {
     if (node.type === 'ref') {
       const name = getIdentifierString(node);
 

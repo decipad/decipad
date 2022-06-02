@@ -11,7 +11,7 @@ import {
 } from '../interpreter/Value';
 import { mapWithPrevious } from '../interpreter/previous';
 import {
-  walk,
+  walkAst,
   getIdentifierString,
   isExpression,
   getInstanceof,
@@ -25,7 +25,7 @@ const isRecursiveReference = (expr: AST.Expression) =>
 export const usesRecursion = (expr: AST.Expression) => {
   let result = false;
 
-  walk(expr, (expr) => {
+  walkAst(expr, (expr) => {
     if (isExpression(expr) && isRecursiveReference(expr)) {
       result = true;
     }
@@ -67,7 +67,7 @@ export const evaluateTableColumnIteratively = async (
       for (let index = 0; index < rowCount; index++) {
         // Make other cells available
         for (const [otherColName, otherCol] of otherColumns) {
-          realm.stack.top.set(otherColName, otherCol.atIndex(index));
+          realm.stack.set(otherColName, otherCol.atIndex(index));
         }
         // eslint-disable-next-line no-await-in-loop
         yield evaluate(realm, column);

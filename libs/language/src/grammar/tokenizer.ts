@@ -17,6 +17,8 @@ const keywordStrings = [
   'through',
   'fetch',
   'categories',
+  'mod',
+  'modulo',
 ];
 const keywords = moo.keywords(
   Object.fromEntries(keywordStrings.map((kw) => [`${kw} keyword`, kw]))
@@ -47,6 +49,7 @@ export const tokenRules = {
     arrow: '=>',
     twoStars: '**',
     threeDots: '...',
+    threeDotsEllipsis: '…',
     twoDots: '..',
 
     dot: '.',

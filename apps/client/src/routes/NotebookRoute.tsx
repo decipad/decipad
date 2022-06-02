@@ -4,9 +4,9 @@ import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { useMutation } from '@apollo/client';
 import {
   PermissionType,
+  UPDATE_NOTEBOOK_ICON,
   UpdateNotebookIcon,
   UpdateNotebookIconVariables,
-  UPDATE_NOTEBOOK_ICON,
   useDuplicateNotebook,
   useGetNotebookById,
   useGetWorkspaces,
@@ -29,16 +29,17 @@ import {
 import Head from 'next/head';
 import { useHistory } from 'react-router-dom';
 import { Notebook } from '@decipad/notebook';
-import { PlateEditor } from '@udecode/plate';
 import { serializeDocument } from '@decipad/editor-utils';
 import { DocSyncEditor } from '@decipad/docsync';
+import { MyEditor } from '@decipad/editor-types';
 import { parseIconColorFromIdentifier } from '../lib/parseIconColorFromIdentifier';
+import { GlobalErrorHandler } from '../components/GlobalErrorHandler';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
 
 export const NotebookRoute = (): ReturnType<FC> => {
-  const [editor, setEditor] = useState<PlateEditor | undefined>();
+  const [editor, setEditor] = useState<MyEditor | undefined>();
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
 
   const history = useHistory();
@@ -194,40 +195,42 @@ export const NotebookRoute = (): ReturnType<FC> => {
           {notebook.name ? notebook.name : 'Make sense of numbers'} — Decipad
         </title>
       </Head>
-      <ToastDisplay>
-        <Notebook
-          notebookId={notebookId}
-          readOnly={readOnly}
-          isWriter={!readOnly}
-          secret={secret}
-          onEditor={setEditor}
-          onDocsync={setDocsync}
-          icon={
-            <EditorIcon
-              color={iconColor}
-              icon={icon}
-              onChangeIcon={(newIcon) => {
-                setIcon(newIcon as Icon);
-                onIconChange(`${newIcon}-${iconColor}`);
-              }}
-              onChangeColor={onIconColorChange}
-            />
-          }
-          topbar={
-            <NotebookTopbar
-              workspace={notebook.workspace}
-              notebook={notebook}
-              usersWithAccess={notebook.access.users}
-              permission={notebook.myPermissionType}
-              sharingSecret={sharingSecret}
-              onToggleShare={onShareToggleClick}
-              onDuplicateNotebook={onDuplicateNotebook}
-              hasLocalChanges={docsync?.hasLocalChanges()}
-              onRevertChanges={onRevertChanges}
-            />
-          }
-        ></Notebook>
-      </ToastDisplay>
+      <GlobalErrorHandler>
+        <ToastDisplay>
+          <Notebook
+            notebookId={notebookId}
+            readOnly={readOnly}
+            secret={secret}
+            onEditor={setEditor}
+            onDocsync={setDocsync}
+            icon={
+              <EditorIcon
+                readOnly={readOnly}
+                color={iconColor}
+                icon={icon}
+                onChangeIcon={(newIcon) => {
+                  setIcon(newIcon as Icon);
+                  onIconChange(`${newIcon}-${iconColor}`);
+                }}
+                onChangeColor={onIconColorChange}
+              />
+            }
+            topbar={
+              <NotebookTopbar
+                workspace={notebook.workspace}
+                notebook={notebook}
+                usersWithAccess={notebook.access.users}
+                permission={notebook.myPermissionType}
+                sharingSecret={sharingSecret}
+                onToggleShare={onShareToggleClick}
+                onDuplicateNotebook={onDuplicateNotebook}
+                hasLocalChanges={docsync?.hasLocalChanges()}
+                onRevertChanges={onRevertChanges}
+              />
+            }
+          ></Notebook>
+        </ToastDisplay>
+      </GlobalErrorHandler>
     </>
   );
 };

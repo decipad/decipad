@@ -1,24 +1,26 @@
-import {
-  BaseElement,
-  ELEMENT_TABLE_CAPTION,
-  PlateComponent,
-} from '@decipad/editor-types';
+import { ELEMENT_TABLE_CAPTION, PlateComponent } from '@decipad/editor-types';
+import { assertElementType } from '@decipad/editor-utils';
 import { molecules } from '@decipad/ui';
-import { Node } from 'slate';
+import { getNodeString } from '@udecode/plate';
+import { WIDE_MIN_COL_COUNT } from '../../constants';
+import { useTableColumnCount } from '../../hooks';
 
 export const TableCaption: PlateComponent = ({
   element,
   attributes,
   children,
 }) => {
-  if (!element || (element as BaseElement)?.type !== ELEMENT_TABLE_CAPTION) {
-    throw new Error(
-      `TableCell is meant to render table cells, not ${element?.type}`
-    );
-  }
+  assertElementType(element, ELEMENT_TABLE_CAPTION);
+  const columnCount = useTableColumnCount(element);
+
   return (
     <div {...attributes}>
-      <molecules.EditableTableCaption empty={Node.string(element).length === 0}>
+      <molecules.EditableTableCaption
+        isForWideTable={
+          (columnCount && columnCount >= WIDE_MIN_COL_COUNT) || false
+        }
+        empty={getNodeString(element.children[0]).length === 0}
+      >
         {children}
       </molecules.EditableTableCaption>
     </div>

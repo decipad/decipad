@@ -1,24 +1,24 @@
-import { useCallback, useState } from 'react';
-import { organisms } from '@decipad/ui';
+import { DraggableBlock } from '@decipad/editor-components';
 import {
-  PlateComponent,
-  ELEMENT_VARIABLE_DEF,
-  ELEMENT_CODE_LINE,
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
+  ELEMENT_VARIABLE_DEF,
+  PlateComponent,
+  useTEditorState,
+  VariableDefinitionElement,
+  VariableSliderElement,
 } from '@decipad/editor-types';
-import { ReactEditor, useSlate } from 'slate-react';
-import { PlateEditor, serializeHtml } from '@udecode/plate';
-import copy from 'copy-to-clipboard';
-import { Node, Transforms } from 'slate';
 import {
-  findPath,
   insertNodeIntoColumns,
   safeDelete,
+  useElementMutatorCallback,
 } from '@decipad/editor-utils';
-import { DraggableBlock } from '@decipad/editor-components';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { organisms } from '@decipad/ui';
+import { findNodePath, PlateEditor, serializeHtml } from '@udecode/plate';
+import copy from 'copy-to-clipboard';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { getValueAsTextFromElement } from '../utils/getValueAsTextFromElement';
+import { useCallback, useState } from 'react';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -30,31 +30,11 @@ export const VariableDef: PlateComponent = ({
     throw new Error(`VariableDef is meant to render variable def elements`);
   }
 
-  const editor = useSlate();
-  const onConvert = useCallback(() => {
-    const path = findPath(editor as ReactEditor, element);
-    if (path) {
-      Transforms.delete(editor, { at: path });
-      const varName = Node.string(element.children[0]);
-      const expression = getValueAsTextFromElement(element);
-      Transforms.insertNodes(
-        editor,
-        {
-          id: element.id,
-          type: ELEMENT_CODE_LINE,
-          children: [
-            {
-              text: `${varName} = ${expression}`,
-            },
-          ],
-        } as Node,
-        { at: path }
-      );
-    }
-  }, [editor, element]);
+  const editor = useTEditorState();
+  const readOnly = useIsEditorReadOnly();
 
   const onDelete = useCallback(() => {
-    const path = findPath(editor as ReactEditor, element);
+    const path = findNodePath(editor, element);
     if (path) {
       setDeleted(true);
       safeDelete(editor, path);
@@ -68,12 +48,13 @@ export const VariableDef: PlateComponent = ({
   }, [editor, element]);
 
   const onAdd = useCallback(() => {
-    const at = findPath(editor as ReactEditor, element);
+    const at = findNodePath(editor, element);
     if (at) {
       insertNodeIntoColumns(
         editor,
         {
           type: ELEMENT_VARIABLE_DEF,
+          variant: element.variant,
           children: [
             {
               type: ELEMENT_CAPTION,
@@ -84,11 +65,28 @@ export const VariableDef: PlateComponent = ({
               children: [{ text: '' }],
             },
           ],
-        },
+        } as VariableDefinitionElement,
         at
       );
     }
   }, [editor, element]);
+
+  // Slider
+  const onChangeMax = useElementMutatorCallback(
+    editor,
+    (element as VariableSliderElement).children[1],
+    'max'
+  );
+  const onChangeMin = useElementMutatorCallback(
+    editor,
+    (element as VariableSliderElement).children[1],
+    'min'
+  );
+  const onChangeStep = useElementMutatorCallback(
+    editor,
+    (element as VariableSliderElement).children[1],
+    'step'
+  );
 
   if (deleted) {
     return <></>;
@@ -97,18 +95,25 @@ export const VariableDef: PlateComponent = ({
   const { color } = element.children[0];
 
   return (
-    <div {...attributes}>
+    <div {...attributes} contentEditable={true} id={element.id}>
       <DraggableBlock
         blockKind="interactive"
         element={element}
         onDelete={onDelete}
       >
         <organisms.VariableEditor
-          onConvert={onConvert}
+          variant={element.variant}
           onDelete={onDelete}
           onCopy={onCopy}
           onAdd={onAdd}
+          onChangeMax={onChangeMax}
+          onChangeMin={onChangeMin}
+          onChangeStep={onChangeStep}
+          max={(element as VariableSliderElement).children[1].max}
+          min={(element as VariableSliderElement).children[1].min}
+          step={(element as VariableSliderElement).children[1].step}
           color={color as AvailableSwatchColor}
+          readOnly={readOnly}
         >
           {children}
         </organisms.VariableEditor>

@@ -1,27 +1,35 @@
 import { DraggableBlock } from '@decipad/editor-components';
-import { ELEMENT_TABLE, PlateComponent } from '@decipad/editor-types';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import {
+  ELEMENT_TABLE,
+  PlateComponent,
+  useTEditorState,
+} from '@decipad/editor-types';
+import {
+  assertElementType,
+  useElementMutatorCallback,
+} from '@decipad/editor-utils';
 import { organisms } from '@decipad/ui';
 import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
 import { useMemo, useState } from 'react';
-import { ReactEditor, useSlate } from 'slate-react';
-import { useTableActions } from '../../hooks';
+import { WIDE_MIN_COL_COUNT } from '../../constants';
 import {
   EditorTableContext,
   EditorTableContextValue,
 } from '../../contexts/EditorTableContext';
+import { useTableActions } from '../../hooks';
+import { useSelectedCells } from './useSelectedCells';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
-  if (element?.type !== ELEMENT_TABLE) {
-    throw new Error('Table is meant to render table elements');
-  }
+  assertElementType(element, ELEMENT_TABLE);
   const [deleted, setDeleted] = useState(false);
-  const editor = useSlate() as ReactEditor;
+  const editor = useTEditorState();
 
   const saveIcon = useElementMutatorCallback(editor, element, 'icon');
   const saveColor = useElementMutatorCallback(editor, element, 'color');
 
   const { onDelete, onAddRow } = useTableActions(editor, element);
+
+  useSelectedCells();
 
   const tableHeaders = element.children[1].children;
 
@@ -41,12 +49,14 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
     [blockId, columns]
   );
 
+  const wideTable = columns.length >= WIDE_MIN_COL_COUNT;
+
   return (
-    <div {...attributes}>
+    <div {...attributes} contentEditable={true} id={blockId}>
       {!deleted && (
         <DraggableBlock
           element={element}
-          blockKind="editorTable"
+          blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
           onDelete={() => {
             setDeleted(true);
             onDelete();
@@ -60,6 +70,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
               color={(element.color ?? 'Catskill') as AvailableSwatchColor}
               onAddRow={onAddRow}
               columns={columns}
+              tableWidth={wideTable ? 'WIDE' : 'SLIM'}
             >
               {children}
             </organisms.EditorTable>

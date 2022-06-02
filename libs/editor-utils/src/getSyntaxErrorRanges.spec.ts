@@ -1,4 +1,4 @@
-import { IdentifiedResult } from '@decipad/language';
+import { IdentifiedResult } from '@decipad/computer';
 import { DECORATE_SYNTAX_ERROR } from '@decipad/editor-types';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 
@@ -41,9 +41,7 @@ describe('when it is a syntax error', () => {
         error: {
           blockId: '123',
           message: 'some error',
-          token: {
-            offset,
-          },
+          token: { offset },
         },
       } as IdentifiedResult)
     ).toEqual([

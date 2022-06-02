@@ -1,4 +1,5 @@
 import { Pad, User, WorkspaceRecord } from '@decipad/backendtypes';
+import { MyValue } from '@decipad/editor-types';
 import { pads } from '@decipad/services';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
@@ -23,6 +24,26 @@ export async function waitForEditorToLoad(browserPage = page) {
       timeout: 20_000,
     });
   }
+}
+
+export async function createPadFromUpdates(
+  updates: string[],
+  user: User,
+  workspace: WorkspaceRecord
+): Promise<Pad> {
+  const newPad = await pads.create(workspace.id, { name: 'test pad' }, user);
+  const data = await tables();
+  await Promise.all(
+    updates.map((update) =>
+      data.docsyncupdates.put({
+        id: `/pads/${newPad.id}`,
+        seq: `${Date.now()}:${nanoid()}`,
+        data: update,
+      })
+    )
+  );
+
+  return newPad;
 }
 
 export async function setUp(options: SetupOptions = {}) {
@@ -73,26 +94,6 @@ export async function keyPress(k: string) {
   await timeout(200);
 }
 
-export async function createTable() {
-  await keyPress('ArrowDown');
-  await keyPress('Enter'); // And make a new line
-  await page.keyboard.type('/table');
-  await keyPress('Tab');
-  await keyPress('Enter');
-}
-
-export async function writeInTable(text: string, line: number, col = 0) {
-  const parentType = line === 0 ? 'thead' : 'tbody';
-  const cellType = line === 0 ? 'th' : 'td';
-  const lineNumber = line > 0 ? line - 1 : line;
-  const locator = `table > ${parentType} > tr:nth-child(${
-    lineNumber + 1
-  }) > ${cellType}:nth-child(${col + 1})`;
-  const cell = await page.locator(locator);
-  await cell.click();
-  await page.keyboard.type(text);
-}
-
 export async function navigateToNotebook(notebookId: string) {
   await page.goto(`/n/pad-title:${notebookId}`);
 }
@@ -106,22 +107,18 @@ export async function navigateToNotebookWithClassicUrl(
   );
 }
 
-export async function createPadFromUpdates(
-  updates: string[],
-  user: User,
-  workspace: WorkspaceRecord
-): Promise<Pad> {
-  const newPad = await pads.create(workspace.id, { name: 'test pad' }, user);
-  const data = await tables();
-  await Promise.all(
-    updates.map((update) =>
-      data.docsyncupdates.put({
-        id: `/pads/${newPad.id}`,
-        seq: `${Date.now()}:${nanoid()}`,
-        data: update,
-      })
-    )
-  );
-
-  return newPad;
+export function createNotebook({
+  doc,
+  user,
+  workspace,
+}: {
+  doc: MyValue;
+  user: User;
+  workspace: WorkspaceRecord;
+}): Promise<Pad> {
+  return pads.importDoc({
+    workspaceId: workspace.id,
+    source: doc,
+    user,
+  });
 }

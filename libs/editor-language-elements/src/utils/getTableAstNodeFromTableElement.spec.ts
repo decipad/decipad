@@ -5,9 +5,11 @@ import {
   ELEMENT_TD,
   TableElement,
   ELEMENT_TABLE_CAPTION,
+  ELEMENT_TABLE_VARIABLE_NAME,
+  ELEMENT_TABLE_COLUMN_FORMULA,
 } from '@decipad/editor-types';
 import { F } from '@decipad/editor-utils';
-import { prettyPrintAST } from '@decipad/language';
+import { prettyPrintAST } from '@decipad/computer';
 import {
   formulaSourceToColumn,
   getTableAstNodeFromTableElement,
@@ -27,7 +29,13 @@ describe('getTableAstNodeFromTableElement', () => {
         {
           id: 'caption',
           type: ELEMENT_TABLE_CAPTION,
-          children: [{ text: 'tableVariableName' }],
+          children: [
+            {
+              id: 'varname',
+              type: ELEMENT_TABLE_VARIABLE_NAME,
+              children: [{ text: 'tableVariableName' }],
+            },
+          ],
         },
         // header row
         {
@@ -137,7 +145,7 @@ describe('getTableAstNodeFromTableElement', () => {
     expect(getTableAstNodeFromTableElement(node).expression)
       .toMatchInlineSnapshot(`
         (table
-          column1 (column (* 1 (ref banana)) (* 2 (ref banana)) (* 3 (ref banana)))
+          column1 (column (implicit* 1 (ref banana)) (implicit* 2 (ref banana)) (implicit* 3 (ref banana)))
           column2 (column "string 1" "string 2" "string 3")
           column3 (column (date year 2020 month 1 day 1) (date year 2020 month 1 day 1) (date year 2020 month 1 day 1)))
       `);
@@ -151,7 +159,19 @@ describe('getTableAstNodeFromTableElement', () => {
         {
           id: 'caption',
           type: ELEMENT_TABLE_CAPTION,
-          children: [{ text: 'tableVariableName' }],
+          children: [
+            {
+              id: 'varname',
+              type: ELEMENT_TABLE_VARIABLE_NAME,
+              children: [{ text: 'tableVariableName' }],
+            },
+            {
+              id: 'formula',
+              type: ELEMENT_TABLE_COLUMN_FORMULA,
+              columnId: 'th2',
+              children: [{ text: '1 + 1' }],
+            },
+          ],
         },
         // header row
         {
@@ -167,7 +187,7 @@ describe('getTableAstNodeFromTableElement', () => {
             {
               id: 'th2',
               type: ELEMENT_TH,
-              cellType: { kind: 'table-formula', source: '1 + 1' },
+              cellType: { kind: 'table-formula' },
               children: [{ text: 'column2' }],
             },
           ],
