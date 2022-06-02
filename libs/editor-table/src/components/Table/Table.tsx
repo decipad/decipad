@@ -52,7 +52,12 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   const wideTable = columns.length >= WIDE_MIN_COL_COUNT;
 
   return (
-    <div {...attributes} contentEditable={true} id={blockId}>
+    <div
+      {...attributes}
+      contentEditable={true}
+      suppressContentEditableWarning
+      id={blockId}
+    >
       {!deleted && (
         <DraggableBlock
           element={element}
