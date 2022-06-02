@@ -1,13 +1,8 @@
 import { FC, ReactNode } from 'react';
 import { createClient, Provider as UrqlProvider } from 'urql';
 
-const ORIGIN =
-  typeof window !== 'undefined'
-    ? window.location.origin
-    : 'http://localhost:4200';
-
 const client = createClient({
-  url: `${ORIGIN}/graphql`,
+  url: new URL(`/graphql`, window.location.origin).toString(),
   fetchOptions: () => ({
     credentials: 'same-origin',
   }),
