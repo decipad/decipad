@@ -1,5 +1,5 @@
-import { PlateEditor } from '@udecode/plate';
 import { DocSyncEditor } from '@decipad/docsync';
+import { MyEditor } from '@decipad/editor-types';
 import { ComponentProps, FC, lazy, useCallback, useState } from 'react';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { Notebook } from '@decipad/notebook';
@@ -26,7 +26,7 @@ type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
 
 const NotebookPage: FC = () => {
-  const [editor, setEditor] = useState<PlateEditor | undefined>();
+  const [editor, setEditor] = useState<MyEditor | undefined>();
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
   const [sharingSecret, setSharingSecret] = useState('');
   const [icon, setIcon] = useState<Icon>('Rocket');
@@ -116,7 +116,6 @@ const NotebookPage: FC = () => {
       <Notebook
         notebookId={notebookId}
         readOnly={isReadOnly}
-        isWriter={!isReadOnly}
         secret={secret}
         onEditor={setEditor}
         onDocsync={setDocsync}

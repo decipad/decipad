@@ -76,8 +76,7 @@
         "lambdas",
         "utils",
         "interfaces",
-        "backendtypes",
-        "client"
+        "backendtypes"
       ]
     },
     "backend-test-sandbox": {

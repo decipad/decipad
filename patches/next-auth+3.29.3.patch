@@ -1,5 +1,5 @@
 diff --git a/node_modules/next-auth/dist/lib/logger.js b/node_modules/next-auth/dist/lib/logger.js
-index a68ba27..41bd351 100644
+index 8123563..079bdd9 100644
 --- a/node_modules/next-auth/dist/lib/logger.js
 +++ b/node_modules/next-auth/dist/lib/logger.js
 @@ -66,13 +66,13 @@ function proxyLogger(logger = _logger, basePath) {
