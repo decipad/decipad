@@ -55,8 +55,24 @@ const normalize =
       return true;
     }
 
-    if (node.children.length < 2) {
-      if (!node.variant || node.variant === 'expression') {
+    if (
+      node.children.length < 2 &&
+      (!node.variant || node.variant === 'expression')
+    ) {
+      insertNodes<ExpressionElement>(
+        editor,
+        {
+          id: nanoid(),
+          type: ELEMENT_EXPRESSION,
+          children: [{ text: '' }],
+        },
+        { at: [...path, 1] }
+      );
+      return true;
+    }
+
+    if (node.variant === 'slider') {
+      if (node.children.length < 2) {
         insertNodes<ExpressionElement>(
           editor,
           {
@@ -68,7 +84,7 @@ const normalize =
         );
         return true;
       }
-      if (node.variant === 'slider') {
+      if (node.children.length < 3) {
         insertNodes<SliderElement>(
           editor,
           {
@@ -87,15 +103,28 @@ const normalize =
     }
 
     if (
-      (node.variant === 'expression' &&
-        (node.children[1] as MyElement).type !== ELEMENT_EXPRESSION) ||
-      (node.variant === 'slider' &&
-        (node.children[1] as MyElement).type !== ELEMENT_SLIDER)
+      node.variant === 'expression' &&
+      (node.children[1] as MyElement).type !== ELEMENT_EXPRESSION
     ) {
       deleteText(editor, {
         at: [...path, 1],
       });
       return true;
+    }
+
+    if (node.variant === 'slider') {
+      if ((node.children[1] as MyElement).type !== ELEMENT_EXPRESSION) {
+        deleteText(editor, {
+          at: [...path, 1],
+        });
+        return true;
+      }
+      if ((node.children[2] as MyElement).type !== ELEMENT_SLIDER) {
+        deleteText(editor, {
+          at: [...path, 2],
+        });
+        return true;
+      }
     }
 
     return false;
