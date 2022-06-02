@@ -55,6 +55,7 @@ export interface TableDataProps {
   as?: ElementType;
   isEditable?: boolean;
   className?: string;
+  contentEditable?: boolean;
   attributes?: PlateComponentAttributes;
   children?: ReactNode;
   showPlaceholder?: boolean;
@@ -64,6 +65,7 @@ export const TableData = ({
   as = 'div',
   className,
   isEditable = false,
+  contentEditable,
   attributes,
   children,
   showPlaceholder = true,
@@ -71,6 +73,7 @@ export const TableData = ({
   return jsx(
     as,
     {
+      contentEditable,
       ...(attributes || {}),
       css: [
         isEditable && editableStyles,
