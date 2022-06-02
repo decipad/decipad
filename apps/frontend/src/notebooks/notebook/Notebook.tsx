@@ -111,39 +111,38 @@ const NotebookPage: FC = () => {
     window.location.reload();
   }, [docsync]);
 
+  // TODO lazy load Notebook
   return (
-    <div>
-      <Notebook
-        notebookId={notebookId}
-        readOnly={isReadOnly}
-        secret={secret}
-        onEditor={setEditor}
-        onDocsync={setDocsync}
-        icon={
-          <EditorIcon
-            color={iconColor}
-            icon={icon}
-            onChangeIcon={(newIcon) => {
-              setIcon(newIcon as Icon);
-              onIconChange(`${newIcon}-${iconColor}`);
-            }}
-            onChangeColor={onIconColorChange}
-          />
-        }
-        topbar={
-          <Topbar
-            workspace={notebook}
-            notebook={notebook}
-            usersWithAccess={notebook.access.users}
-            permission={notebook.myPermissionType}
-            sharingSecret={sharingSecret}
-            onToggleShare={onShareToggleClick}
-            onRevertChanges={onRevertChanges}
-            onDuplicateNotebook={onDuplicateNotebook}
-          />
-        }
-      />
-    </div>
+    <Notebook
+      notebookId={notebookId}
+      readOnly={isReadOnly}
+      secret={secret}
+      onEditor={setEditor}
+      onDocsync={setDocsync}
+      icon={
+        <EditorIcon
+          color={iconColor}
+          icon={icon}
+          onChangeIcon={(newIcon) => {
+            setIcon(newIcon as Icon);
+            onIconChange(`${newIcon}-${iconColor}`);
+          }}
+          onChangeColor={onIconColorChange}
+        />
+      }
+      topbar={
+        <Topbar
+          workspace={notebook}
+          notebook={notebook}
+          usersWithAccess={notebook.access.users}
+          permission={notebook.myPermissionType}
+          sharingSecret={sharingSecret}
+          onToggleShare={onShareToggleClick}
+          onRevertChanges={onRevertChanges}
+          onDuplicateNotebook={onDuplicateNotebook}
+        />
+      }
+    />
   );
 };
 
