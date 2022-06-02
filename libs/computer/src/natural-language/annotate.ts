@@ -36,7 +36,7 @@ export interface AnnotatedToken extends TextRange {
 };
 
 export const boostConfidence = (sentence: AnnotatedToken[], dispatch: {[name: string]: PatternDispatch}) => {
-  for(const [_, {pattern, action}] of Object.entries(dispatch)){
+  for(const [, {pattern, action}] of Object.entries(dispatch)){
     const matches = matchPattern(sentence, pattern);
     if(matches.length){
       for(const m of matches){
@@ -108,7 +108,7 @@ export const confidenceBoostPatterns: {[name: string]: PatternDispatch} = {
       {type: 'type', tokenType: 'variable'},
       {type: 'type', tokenType: 'number'}
     ],
-    action: (tokens: AnnotatedToken[]) => tokens[0].annotation.confidence += 1
+    action: (tokens: AnnotatedToken[]) => { tokens[0].annotation.confidence += 1; }
   },
   varNameIsNumber: {
     pattern: [
@@ -116,14 +116,14 @@ export const confidenceBoostPatterns: {[name: string]: PatternDispatch} = {
       {type: 'text', text: /is/},
       {type: 'type', tokenType: 'number'}
     ],
-    action: (tokens: AnnotatedToken[]) => tokens[0].annotation.confidence += 3
+    action: (tokens: AnnotatedToken[]) => { tokens[0].annotation.confidence += 3; }
   },
   numberUnit: {
     pattern: [
       {type: 'type', tokenType: 'number'},
       {type: 'type', tokenType: 'unit'}
     ],
-    action:  (tokens: AnnotatedToken[]) => tokens[1].annotation.confidence += 1
+    action:  (tokens: AnnotatedToken[]) => { tokens[1].annotation.confidence += 1; }
   }
 };
 
@@ -183,8 +183,8 @@ type PatternMatch = TokenMatch[];
 
 export const tokenMatches = (token: AnnotatedToken, match: TokenMatch) => {
   let matched = true;
-  if(match.type === 'text' && !match?.text.test(token.text)){ matched = false; }
-  if(match.type === 'type' && match.tokenType !== token?.annotation?.type){ matched = false; }
+  if(match.type === 'text' && !match?.text.test(token.text)){ return false; }
+  if(match.type === 'type' && match.tokenType !== token?.annotation?.type){ return false; }
   if(match.type === 'wildcard'){}
   return matched;
 }
@@ -195,7 +195,6 @@ export const annotateTokens = (sentence: TextSentence, usedUnits: Set<string>) =
                  .map(t=> tagUnit(t, usedUnits))
                  //.map(t => tagVariable(t, new Set(existing.variables)));
 };
-
 
 export const varDefPatterns: {[name: string]: PatternDispatch} = {
   varNameIsNumberUnit: {
@@ -217,9 +216,9 @@ export const varDefPatterns: {[name: string]: PatternDispatch} = {
     pattern: [
       {type: 'wildcard'},
       {type: 'text', text: /is/},
-      {type: 'text', text: /between/},
+      {type: 'text', text: /between|from/},
       {type: 'type', tokenType: 'number'},
-      {type: 'text', text: /to|and/},
+      {type: 'text', text: /and|to/},
       {type: 'type', tokenType: 'number'},
       {type: 'type', tokenType: 'unit'}
     ],
@@ -230,6 +229,21 @@ export const varDefPatterns: {[name: string]: PatternDispatch} = {
       lowerLimit: tokens[3].text,
       upperLimit: tokens[5].text,
       unit: tokens[6].text
+    }),
+  },
+  numberUnitOfVariable: {
+    pattern: [
+      {type: 'type', tokenType: 'number'},
+      {type: 'type', tokenType: 'unit'},
+      {type: 'text', text: /of/},
+      {type: 'wildcard'},
+    ],
+    action: (tokens: AnnotatedToken[]) => ({
+      type: 'varDef',
+      varType: 'number',
+      varName: tokens[3].text,
+      number: tokens[0].text,
+      unit: tokens[1].text
     })
   },
 };
