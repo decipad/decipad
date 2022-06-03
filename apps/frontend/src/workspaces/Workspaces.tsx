@@ -24,7 +24,7 @@ const Workspaces: React.FC = () => {
           }
         />
         <Route
-          path={workspaces({}).workspace.template}
+          path={`${workspaces({}).workspace.template}/*`}
           element={
             <Frame Heading="h1" title={null}>
               <Workspace />

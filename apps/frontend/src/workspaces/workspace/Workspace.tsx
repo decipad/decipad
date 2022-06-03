@@ -1,9 +1,15 @@
 import { useRouteParams, workspaces } from '@decipad/routing';
-import { Dashboard, NotebookListPlaceholder } from '@decipad/ui';
+import { useToast } from '@decipad/toast';
+import {
+  CreateWorkspaceModal,
+  Dashboard,
+  EditWorkspaceModal,
+  NotebookListPlaceholder,
+} from '@decipad/ui';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/client';
 import { FC, lazy, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from 'urql';
 import { ErrorPage, Frame } from '../../meta';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
@@ -13,6 +19,9 @@ import {
   DuplicateNotebookMutation,
   GetWorkspacesQuery,
   ImportNotebookMutation,
+  CreateWorkspace,
+  RenameWorkspace,
+  DeleteWorkspace,
 } from './queries';
 
 const loadTopbar = () =>
@@ -31,6 +40,7 @@ const Workspace: FC = () => {
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
   const navigate = useNavigate();
   const [session] = useSession();
+  const toast = useToast();
   // TODO why any
   const [result] = useQuery({
     query: GetWorkspacesQuery,
@@ -40,6 +50,9 @@ const Workspace: FC = () => {
   const deleteNotebook = useMutation(DeleteNotebookMutation)[1];
   const duplicateNotebook = useMutation(DuplicateNotebookMutation)[1];
   const importNotebook = useMutation(ImportNotebookMutation)[1];
+  const createWorkspace = useMutation(CreateWorkspace)[1];
+  const renameWorkspace = useMutation(RenameWorkspace)[1];
+  const deleteWorkspace = useMutation(DeleteWorkspace)[1];
 
   const { data } = result;
 
@@ -47,7 +60,7 @@ const Workspace: FC = () => {
     () => data?.workspaces.find((w) => w.id === workspaceId),
     [data?.workspaces, workspaceId]
   );
-  if (!currentWorkspace) {
+  if (!currentWorkspace || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
   }
 
@@ -79,58 +92,145 @@ const Workspace: FC = () => {
   );
 
   return (
-    <Frame Heading="h1" title={currentWorkspace.name}>
-      <Dashboard
-        sidebar={
-          <Frame Heading="h1" title={null}>
-            <Sidebar
-              Heading="h1"
-              activeWorkspace={{
-                ...currentWorkspace,
-                numberOfMembers: 1, // TODO
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <Frame Heading="h1" title={currentWorkspace.name}>
+            <Dashboard
+              sidebar={
+                <Frame Heading="h1" title={null}>
+                  <Sidebar
+                    Heading="h1"
+                    activeWorkspace={{
+                      ...currentWorkspace,
+                      numberOfMembers: 1,
+                    }}
+                    otherWorkspaces={
+                      allOtherWorkspaces?.map((workspace) => ({
+                        ...workspace,
+                        href: workspaces({}).workspace({
+                          workspaceId: workspace.id,
+                        }).$,
+                        numberOfMembers: 1,
+                      })) ?? []
+                    }
+                    onCreateWorkspace={() =>
+                      navigate(currentWorkspaceRoute.createNew({}).$)
+                    }
+                  />
+                </Frame>
+              }
+              topbar={
+                <Frame Heading="h1" title={null}>
+                  <Topbar
+                    name={session.user.name || 'Me'}
+                    email={session.user.email || 'me@example.com'}
+                    numberOfNotebooks={currentWorkspace.pads.items.length}
+                    onCreateNotebook={() =>
+                      createNotebook({ workspaceId, name: '' })
+                    }
+                    onLogout={signOut}
+                  />
+                </Frame>
+              }
+              notebookList={
+                <Frame
+                  Heading="h1"
+                  title={null}
+                  suspenseFallback={<NotebookListPlaceholder />}
+                >
+                  <NotebookList
+                    Heading="h1"
+                    notebooks={notebooks}
+                    onCreateNotebook={() =>
+                      createNotebook({ workspaceId, name: '' })
+                    }
+                    onDelete={(id) => deleteNotebook({ id })}
+                    onDuplicate={(id) => duplicateNotebook({ id })}
+                    onImport={(source) =>
+                      importNotebook({ workspaceId, source })
+                    }
+                  />
+                  <Outlet />
+                </Frame>
+              }
+            />
+          </Frame>
+        }
+      >
+        <Route
+          path={currentWorkspaceRoute.createNew.template}
+          element={
+            <CreateWorkspaceModal
+              Heading="h2"
+              closeHref={currentWorkspaceRoute.$}
+              onCreate={(name) => {
+                createWorkspace({ name })
+                  .then((res) => {
+                    if (res.data) {
+                      navigate(
+                        workspaces({}).workspace({
+                          workspaceId: res.data.createWorkspace.id,
+                        }).$
+                      );
+                    } else {
+                      console.error(
+                        'Missing created workspace data in response',
+                        res
+                      );
+                      toast(
+                        'An error occurred while creating the workspace',
+                        'error'
+                      );
+                    }
+                  })
+                  .catch((err) => {
+                    console.error(err);
+                    toast(
+                      'An error occurred while creating the workspace',
+                      'error'
+                    );
+                  });
               }}
-              otherWorkspaces={
-                allOtherWorkspaces?.map((workspace) => ({
-                  ...workspace,
-                  numberOfMembers: 1, // TODO
-                })) ?? []
-              }
-              onCreateWorkspace={() =>
-                navigate(currentWorkspaceRoute.createNew({}).$)
-              }
             />
-          </Frame>
-        }
-        topbar={
-          <Frame Heading="h1" title={null}>
-            <Topbar
-              // TODO probably we expect session?.user to be defined and should have thrown otherwise?
-              name={session?.user?.name || 'Me'}
-              email={session?.user?.email || 'me@example.com'}
-              numberOfNotebooks={currentWorkspace.pads.items.length}
-              onCreateNotebook={() => createNotebook({ workspaceId, name: '' })}
-              onLogout={signOut}
-            />
-          </Frame>
-        }
-        notebookList={
-          <Frame
-            Heading="h1"
-            title={null}
-            suspenseFallback={<NotebookListPlaceholder />}
-          >
-            <NotebookList
+          }
+        />
+        <Route
+          path={currentWorkspaceRoute.edit.template}
+          element={
+            <EditWorkspaceModal
               Heading="h1"
-              notebooks={notebooks}
-              onCreateNotebook={() => createNotebook({ workspaceId, name: '' })}
-              onDelete={(id) => deleteNotebook({ id })}
-              onDuplicate={(id) => duplicateNotebook({ id })}
-              onImport={(source) => importNotebook({ workspaceId, source })}
+              name={currentWorkspace.name}
+              allowDelete={data?.workspaces.length > 1}
+              closeHref={currentWorkspaceRoute.$}
+              onRename={(newName) =>
+                renameWorkspace({ id: currentWorkspace.id, name: newName })
+                  .then(() => {
+                    navigate(currentWorkspaceRoute.$);
+                  })
+                  .catch((err) => {
+                    console.error('Failed to rename workspace. Error:', err);
+                    toast('Failed to rename workspace.', 'error');
+                  })
+              }
+              onDelete={() => {
+                navigate('/');
+                return deleteWorkspace({ id: currentWorkspace.id })
+                  .then(() => {
+                    toast('Workspace deleted.', 'success');
+                  })
+                  .catch((err) => {
+                    console.error('Failed to delete workspace. Error:', err);
+                    toast('Failed to delete workspace.', 'error');
+                  });
+              }}
             />
-          </Frame>
-        }
-      />
-    </Frame>
+          }
+        />
+      </Route>
+      <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
+    </Routes>
   );
 };
 export default Workspace;

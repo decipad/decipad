@@ -50,3 +50,27 @@ mutation ImportPad($workspaceId: ID!, $source: String!) {
   }
 }
 `;
+
+export const CreateWorkspace = `
+  mutation CreateWorkspace($name: String!) {
+    createWorkspace(workspace: { name: $name }) {
+      id
+      name
+    }
+  }
+`;
+
+export const RenameWorkspace = `
+  mutation RenameWorkspace($id: ID!, $name: String!) {
+    updateWorkspace(id: $id, workspace: { name: $name }) {
+      id
+      name
+    }
+  }
+`;
+
+export const DeleteWorkspace = `
+  mutation DeleteWorkspace($id: ID!) {
+    removeWorkspace(id: $id)
+  }
+`;
