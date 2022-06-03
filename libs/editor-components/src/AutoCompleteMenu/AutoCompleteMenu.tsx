@@ -1,18 +1,19 @@
 import { useComputer } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { useSelected, useFocused } from 'slate-react';
-import { useEditorState } from '@udecode/plate';
 import { findWordStart, useSelection } from '@decipad/editor-utils';
 import { useCallback, useEffect, useState } from 'react';
 import { useWindowListener } from '@decipad/react-utils';
-import { Element, PlateComponent } from '@decipad/editor-types';
-import { Editor } from 'slate';
+import { PlateComponent, useTEditorState } from '@decipad/editor-types';
 
-export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
+export const AutoCompleteMenu: PlateComponent = ({ attributes, element }) => {
+  if (!element || !element.id) {
+    throw new Error('AutoCompleteMenu needs an element with id');
+  }
   const computer = useComputer();
   const selected = useSelected();
   const focused = useFocused();
-  const editor = useEditorState();
+  const editor = useTEditorState();
   const selection = useSelection();
 
   const [menuSuppressed, setMenuSuppressed] = useState(false);
@@ -44,8 +45,7 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
   }, [editor, selection, selection?.focus]);
 
   if (selection) {
-    const [element] = Editor.node(editor, [selection.focus.path[0]]);
-    const lineId = (element as Element).id;
+    const { id: lineId } = element;
     const identifiers = computer
       .getNamesDefinedBefore([lineId, 0], false)
       .filter((n) => n.kind === 'variable')

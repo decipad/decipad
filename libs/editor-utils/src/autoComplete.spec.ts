@@ -1,12 +1,15 @@
-import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
-import { createPlateEditor } from '@udecode/plate';
+import { ELEMENT_CODE_LINE, MyEditor } from '@decipad/editor-types';
+import { createTEditor } from '@udecode/plate';
 import { findWordStart, nextIsWordChar } from './autoComplete';
 
 describe('findWordStart', () => {
   it('returns start location when cursor in on a [a-zA-Z0-9] word', () => {
-    const editor = createPlateEditor();
+    const editor = createTEditor() as MyEditor;
     editor.children = [
-      { type: ELEMENT_CODE_LINE, children: [{ text: 'word' }] },
+      {
+        type: ELEMENT_CODE_LINE,
+        children: [{ text: 'word' }],
+      } as never,
     ];
     expect(findWordStart(editor, { path: [0, 0], offset: 3 })).toEqual({
       start: {
@@ -18,9 +21,9 @@ describe('findWordStart', () => {
   });
 
   it('returns current location when cursor in on punctuation', () => {
-    const editor = createPlateEditor();
+    const editor = createTEditor() as MyEditor;
     editor.children = [
-      { type: ELEMENT_CODE_LINE, children: [{ text: 'var = 3 +' }] },
+      { type: ELEMENT_CODE_LINE, children: [{ text: 'var = 3 +' }] } as never,
     ];
     expect(findWordStart(editor, { path: [0, 0], offset: 9 })).toEqual({
       start: {
@@ -34,25 +37,25 @@ describe('findWordStart', () => {
 
 describe('nextIsWordChar', () => {
   it('returns true if next char is [a-zA-Z0-9]', () => {
-    const editor = createPlateEditor();
+    const editor = createTEditor() as MyEditor;
     editor.children = [
-      { type: ELEMENT_CODE_LINE, children: [{ text: 'word' }] },
+      { type: ELEMENT_CODE_LINE, children: [{ text: 'word' }] } as never,
     ];
     expect(nextIsWordChar(editor, { path: [0, 0], offset: 3 })).toBe(true);
   });
 
   it('returns false if next char is not [a-zA-Z0-9]', () => {
-    const editor = createPlateEditor();
+    const editor = createTEditor() as MyEditor;
     editor.children = [
-      { type: ELEMENT_CODE_LINE, children: [{ text: 'var = 3 +' }] },
+      { type: ELEMENT_CODE_LINE, children: [{ text: 'var = 3 +' }] } as never,
     ];
     expect(nextIsWordChar(editor, { path: [0, 0], offset: 9 })).toBe(false);
   });
 
   it('returns false if there is no next char', () => {
-    const editor = createPlateEditor();
+    const editor = createTEditor() as MyEditor;
     editor.children = [
-      { type: ELEMENT_CODE_LINE, children: [{ text: 'var' }] },
+      { type: ELEMENT_CODE_LINE, children: [{ text: 'var' }] } as never,
     ];
     expect(nextIsWordChar(editor, { path: [0, 0], offset: 3 })).toBe(false);
   });

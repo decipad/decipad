@@ -1,14 +1,6 @@
 import waitForExpect from 'wait-for-expect';
-import {
-  createCalculationBlockBelow,
-  getCalculationBlocks,
-} from './page-utils/Block';
-import {
-  focusOnBody,
-  keyPress,
-  setUp,
-  waitForEditorToLoad,
-} from './page-utils/Pad';
+import { createCalculationBlockBelow } from './page-utils/Block';
+import { setUp, waitForEditorToLoad } from './page-utils/Pad';
 
 // eslint-disable-next-line jest/no-disabled-tests
 describe('auto complete menu', () => {
@@ -27,13 +19,17 @@ describe('auto complete menu', () => {
   it('opens menu when cursor is at the end of a word', async () => {
     await createCalculationBlockBelow('MyV');
     await waitForExpect(async () => {
-      expect(await page.$(".test-auto-complete-menu")).not.toBeNull();
+      expect(await page.$('.test-auto-complete-menu')).not.toBeNull();
     });
   });
 
   it('filters menu based on word before cursor', async () => {
     await waitForExpect(async () => {
-      expect(await page.$(".test-auto-complete-menu button:has-text('MyVar'):first-child:last-child")).not.toBeNull();
+      expect(
+        await page.$(
+          ".test-auto-complete-menu button:has-text('MyVar'):first-child:last-child"
+        )
+      ).not.toBeNull();
     });
   });
 
@@ -42,7 +38,7 @@ describe('auto complete menu', () => {
     // focus
     // profit
     await waitForExpect(async () => {
-      expect(await page.$(".test-auto-complete-menu")).toBeNull();
+      expect(await page.$('.test-auto-complete-menu')).toBeNull();
       (await expect(await page.$$("code:has-text('MyVar')"))).toHaveLength(2);
     });
   });
