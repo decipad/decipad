@@ -1,9 +1,17 @@
 import { SERVER_SIDE_ROUTES } from '@decipad/routing';
 import { SerializedStyles } from '@emotion/react';
 import { AnchorHTMLAttributes, ComponentProps, ReactNode } from 'react';
-import { matchPath } from 'react-router-dom';
+import { matchRoutes, RouteObject } from 'react-router-dom';
 import { HashLink, NavHashLink } from '@xzar90/react-router-hash-link';
 import { useHasRouter } from './routing';
+
+const SERVER_SIDE_ROUTE_OBJECTS: Array<RouteObject> =
+  SERVER_SIDE_ROUTES.flatMap((route) => [
+    // server side if it's a server side route ...
+    route.template,
+    // ... or any sub route of a server side route
+    `${route.template}/*`,
+  ]).map((path) => ({ path }));
 
 export const resolveHref = (
   href: string
@@ -89,9 +97,7 @@ export const Anchor: React.FC<AnchorProps> = ({
   const sameApp =
     resolved &&
     internal &&
-    SERVER_SIDE_ROUTES.every(
-      (route) => matchPath(resolved, route.template) == null
-    );
+    matchRoutes(SERVER_SIDE_ROUTE_OBJECTS, resolved) == null;
 
   if (hasRouter && resolved && sameApp) {
     const children = (
