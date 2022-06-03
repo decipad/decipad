@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { getEmptyImage } from 'react-dnd-html5-backend';
+// eslint-disable-next-line import/no-extraneous-dependencies
 import { useEditorRef } from '@udecode/plate-core';
 import { useDragBlock, useDropBlockOnEditor } from '@udecode/plate';
 

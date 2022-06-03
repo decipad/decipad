@@ -49,7 +49,6 @@ export const DraggableBlock = ({
   const editorBlock = (
     <EditorBlock blockKind={blockKind}>
       <div
-        ref={previewRef}
         css={{
           display: 'grid',
           gridTemplateColumns: `${handleAndMenuReservedSpace}px minmax(0, 1fr)`,
@@ -103,7 +102,10 @@ export const DraggableBlock = ({
             onDelete={onDelete}
           />
         </div>
-        <div css={{ opacity: isBeingDragged ? draggingOpacity : 'unset' }}>
+        <div
+          css={{ opacity: isBeingDragged ? draggingOpacity : 'unset' }}
+          ref={previewRef}
+        >
           <BlockActiveProvider>{children}</BlockActiveProvider>
         </div>
       </div>
