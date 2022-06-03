@@ -18,7 +18,7 @@ do
       status=`aws cloudformation describe-stacks --stack-name "$stack" | jqn  'property("Stacks") | head | property("StackStatus")'`
       if [ "$status" == "DELETED" ]; then
         echo "deleted"
-        exit
+        break
       fi
       if [ "$status" == "DELETE_FAILED" ]; then
         echo "delete failed"
@@ -27,8 +27,8 @@ do
         if [ "$pending_resource_count" == "1" ]; then
           echo "only static bucket missing"
           bucket_name=`aws cloudformation list-stack-resources --stack-name "$stack" | jqn --color=false 'property("StackResourceSummaries") | filter((r) => r.LogicalResourceId == "StaticBucket") | map((r) => r.PhysicalResourceId) | head'`
-          ./scripts/aws-s3-remove-bucket.sh "$bucket_name"
           aws cloudformation delete-stack --stack-name  "$stack" --retain-resources "StaticBucket"
+          ./scripts/aws-s3-remove-bucket.sh "$bucket_name"
           echo "stack ${stack} removed"
           break
         fi
