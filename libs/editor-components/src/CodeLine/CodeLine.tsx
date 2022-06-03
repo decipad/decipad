@@ -14,6 +14,7 @@ import { organisms } from '@decipad/ui';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { onDragStartCodeLine } from './onDragStartCodeLine';
+import { onDragStartCell } from './onDragStartCell';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   if (!element || element.type !== ELEMENT_CODE_LINE) {
@@ -42,7 +43,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           highlight={selected}
           result={lineResult}
           syntaxError={syntaxError}
-          onDragStart={onDragStartCodeLine(editor, { element })}
+          onDragStartInlineResult={onDragStartCodeLine(editor, { element })}
+          onDragStartCell={onDragStartCell(editor)}
         >
           {children}
         </organisms.CodeLine>

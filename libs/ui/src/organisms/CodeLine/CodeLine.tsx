@@ -12,6 +12,7 @@ import {
 } from '../../primitives';
 import { blockAlignment, codeBlock } from '../../styles';
 import { isTabularType } from '../../utils/results';
+import { CodeResultProps } from '../../types/index';
 
 const { lineHeight } = codeBlock;
 
@@ -96,7 +97,8 @@ interface CodeLineProps {
   readonly highlight?: boolean;
   readonly result?: Result.Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
-  readonly onDragStart?: (e: React.DragEvent) => void;
+  readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
+  readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
 }
 
 export const CodeLine = ({
@@ -106,7 +108,8 @@ export const CodeLine = ({
   highlight = false,
   result,
   syntaxError,
-  onDragStart,
+  onDragStartInlineResult,
+  onDragStartCell,
 }: CodeLineProps): ReturnType<React.FC> => {
   const hasResult = result != null;
   const hasTypeError = result != null && result.type.kind === 'type-error';
@@ -128,7 +131,7 @@ export const CodeLine = ({
           css={inlineStyles}
           contentEditable={false}
           draggable
-          onDragStart={onDragStart}
+          onDragStart={onDragStartInlineResult}
         >
           {renderInlineResult &&
             !hasSyntaxError &&
@@ -145,7 +148,11 @@ export const CodeLine = ({
         </div>
         {renderExpandedResult && result && (
           <output css={expandedResultStyles} contentEditable={false}>
-            <CodeResult {...result} variant="block" />
+            <CodeResult
+              {...result}
+              variant="block"
+              onDragStartCell={onDragStartCell}
+            />
           </output>
         )}
       </div>

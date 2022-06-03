@@ -10,8 +10,8 @@ import {
 } from '@decipad/editor-types';
 import * as plate from '@udecode/plate-core';
 import { DragEvent } from 'react';
+import { onDragStartCodeLine } from '@decipad/editor-components';
 import { onDropCodeLine } from './onDropCodeLine';
-import { onDragStartCodeLine } from '../../../../editor-components/src/CodeLine/onDragStartCodeLine';
 
 const testStorage = new Map();
 

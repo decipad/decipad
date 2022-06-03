@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
+import { SerializedTypes } from '@decipad/language';
 import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
@@ -11,6 +12,7 @@ export const TableResult = ({
   parentType,
   type,
   value,
+  onDragStartCell,
 }: CodeResultProps<'table'>): ReturnType<FC> => {
   const { columnNames, columnTypes } = type;
   if (!columnNames.length) {
@@ -43,28 +45,38 @@ export const TableResult = ({
       <tbody>
         {Array.from({ length: tableLength }, (_, rowIndex) => (
           <TableRow key={rowIndex} readOnly>
-            {value.map((column, colIndex) => (
-              <TableData
-                key={colIndex}
-                as="td"
-                isEditable={false}
-                showPlaceholder={false}
-              >
-                <div
-                  css={[
-                    css(table.getCellWrapperStyles(columnTypes[colIndex])),
-                    colIndex === 0 && table.cellLeftPaddingStyles,
-                  ]}
+            {value.map((column, colIndex) => {
+              console.log(column[colIndex]);
+              return (
+                <TableData
+                  key={colIndex}
+                  as="td"
+                  isEditable={false}
+                  showPlaceholder={false}
+                  draggable
+                  onDragStart={onDragStartCell?.({
+                    tableName: (type as SerializedTypes.Table)
+                      .indexName as string,
+                    columnName: columnNames[colIndex],
+                    cell: column[colIndex] as string,
+                  })}
                 >
-                  <CodeResult
-                    parentType={type}
-                    type={columnTypes[colIndex]}
-                    value={column[rowIndex]}
-                    variant="block"
-                  />
-                </div>
-              </TableData>
-            ))}
+                  <div
+                    css={[
+                      css(table.getCellWrapperStyles(columnTypes[colIndex])),
+                      colIndex === 0 && table.cellLeftPaddingStyles,
+                    ]}
+                  >
+                    <CodeResult
+                      parentType={type}
+                      type={columnTypes[colIndex]}
+                      value={column[rowIndex]}
+                      variant="block"
+                    />
+                  </div>
+                </TableData>
+              );
+            })}
           </TableRow>
         ))}
       </tbody>

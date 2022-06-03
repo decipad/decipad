@@ -7,7 +7,6 @@ import {
 } from '@decipad/editor-types';
 import React from 'react';
 import {
-  findEventRange,
   findNode,
   focusEditor,
   getBlockAbove,
@@ -17,101 +16,94 @@ import {
   getPointBefore,
   isDefined,
   isEditorFocused,
-  select,
-  TDescendant,
   TElement,
 } from '@udecode/plate';
-import { getVariableRanges } from '@decipad/editor-utils';
+import {
+  getSlateFragment,
+  getVariableRanges,
+  selectEventRange,
+} from '@decipad/editor-utils';
+import { DRAG_INLINE_RESULT } from '@decipad/editor-components';
 
 export const onDropCodeLine =
   (editor: MyEditor) => (event: React.DragEvent) => {
-    if (editor.dragging) {
+    if (editor.dragging === DRAG_INLINE_RESULT) {
       // eslint-disable-next-line no-param-reassign
-      editor.dragging = false;
+      editor.dragging = null;
 
       event.preventDefault();
       event.stopPropagation();
 
-      // Find the range where the drop happened
-      const range = findEventRange(editor, event);
-      if (!range) return;
+      selectEventRange(editor)(event);
 
-      const { dataTransfer } = event;
+      const fragment = getSlateFragment(event.dataTransfer);
+      if (!fragment) return;
 
-      select(editor, range);
+      const filteredFragment: MyText[] = [];
 
-      const data = dataTransfer.getData('application/x-slate-fragment');
+      fragment.forEach((node) => {
+        if (node.type === ELEMENT_CODE_LINE) {
+          const entry = findNode(editor, {
+            at: [],
+            match: (n) => (n as TElement).id === node.id,
+          });
+          if (!entry) return;
 
-      if (data) {
-        const decoded = decodeURIComponent(window.atob(data));
-        const fragment = JSON.parse(decoded) as TDescendant[];
+          const [, path] = entry;
 
-        const filteredFragment: MyText[] = [];
+          const blockAbove = getBlockAbove(editor) ?? [];
+          const [block] = blockAbove;
+          if (!block) return;
 
-        fragment.forEach((node) => {
-          if (node.type === ELEMENT_CODE_LINE) {
-            const entry = findNode(editor, {
-              at: [],
-              match: (n) => (n as TElement).id === node.id,
-            });
-            if (!entry) return;
+          const variableRanges = getVariableRanges(
+            getNodeString(node),
+            path,
+            node.id as string
+          );
 
-            const [, path] = entry;
+          const variable = variableRanges.find((item) => item.isDeclaration);
+          if (variable && isDefined(variable.variableName)) {
+            if (block.type === ELEMENT_CODE_LINE) {
+              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+              const selection = editor.selection!;
+              const pointBefore = getPointBefore(editor, selection);
 
-            const blockAbove = getBlockAbove(editor) ?? [];
-            const [block] = blockAbove;
-            if (!block) return;
-
-            const variableRanges = getVariableRanges(
-              getNodeString(node),
-              path,
-              node.id as string
-            );
-
-            const variable = variableRanges.find((item) => item.isDeclaration);
-            if (variable && isDefined(variable.variableName)) {
-              if (block.type === ELEMENT_CODE_LINE) {
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-                const selection = editor.selection!;
-                const pointBefore = getPointBefore(editor, selection);
-
-                if (pointBefore) {
-                  const lastChar = getEditorString(editor, {
-                    anchor: pointBefore,
-                    focus: selection.focus,
-                  });
-                  if (lastChar.trim().length) {
-                    filteredFragment.push({ text: ' ' });
-                  }
-                }
-
-                filteredFragment.push({ text: variable.variableName });
-
-                const pointAfter = getPointAfter(editor, selection);
-
-                if (pointAfter) {
-                  const lastChar = getEditorString(editor, {
-                    anchor: selection.focus,
-                    focus: pointAfter,
-                  });
-                  if (lastChar.trim().length) {
-                    filteredFragment.push({ text: ' ' });
-                  }
+              if (pointBefore) {
+                const lastChar = getEditorString(editor, {
+                  anchor: pointBefore,
+                  focus: selection.focus,
+                });
+                if (lastChar.trim().length) {
+                  filteredFragment.push({ text: ' ' });
                 }
               }
 
-              if (block.type === ELEMENT_PARAGRAPH) {
-                filteredFragment.push({
-                  text: variable.variableName,
-                  [MARK_MAGICNUMBER]: true,
+              filteredFragment.push({ text: variable.variableName });
+
+              const pointAfter = getPointAfter(editor, selection);
+
+              if (pointAfter) {
+                const lastChar = getEditorString(editor, {
+                  anchor: selection.focus,
+                  focus: pointAfter,
                 });
+                if (lastChar.trim().length) {
+                  filteredFragment.push({ text: ' ' });
+                }
               }
             }
-          }
-        });
 
-        editor.insertFragment(filteredFragment);
-      }
+            if (block.type === ELEMENT_PARAGRAPH) {
+              filteredFragment.push({
+                text: variable.variableName,
+                [MARK_MAGICNUMBER]: true,
+              });
+            }
+          }
+        }
+      });
+
+      editor.insertFragment(filteredFragment);
 
       // When dragging from another source into the editor, it's possible
       // that the current editor does not have focus.
