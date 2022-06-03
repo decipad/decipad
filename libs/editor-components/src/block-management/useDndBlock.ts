@@ -2,7 +2,7 @@
  * This is a copypaste from
  * @see https://github.com/udecode/plate/blob/27228226801327665f27647585d20bc99adf1111/packages/ui/dnd/src/hooks/useDndBlock.ts
  */
-import { useState } from 'react';
+import { RefObject, useState } from 'react';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { useEditorRef } from '@udecode/plate-core';
@@ -15,8 +15,8 @@ export const useDndBlock = ({
   removePreview,
 }: {
   id: string;
-  blockRef: any;
-  previewRef?: any;
+  blockRef: RefObject<Element>;
+  previewRef?: RefObject<Element>;
   removePreview?: boolean;
 }) => {
   const editor = useEditorRef();
