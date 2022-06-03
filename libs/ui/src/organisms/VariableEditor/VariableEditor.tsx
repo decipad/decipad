@@ -103,7 +103,7 @@ const variableNameStyles = css({
     pointerEvents: 'none',
     background: `linear-gradient(
       90deg,
-      transparent,
+      rgba(255, 255, 255, 0),
       ${cssVar('backgroundColor')}
     )`,
   },
