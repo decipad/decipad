@@ -1,5 +1,7 @@
 import { StrictMode, useEffect } from 'react';
-import { createRoot } from 'react-dom/client';
+// React 18
+// import { createRoot } from 'react-dom/client';
+import { render } from 'react-dom';
 import * as Sentry from '@sentry/react';
 import { BrowserTracing } from '@sentry/tracing';
 import {
@@ -32,15 +34,18 @@ Sentry.init({
 const container = document.getElementById('root');
 
 if (container) {
-  const root = createRoot(container);
-  root.render(
+  // React 18
+  // const root = createRoot(container);
+  // root.render(
+  render(
     <StrictMode>
       <Providers>
         <Frame Heading="h1" title="Decipad — Make sense of numbers">
           <App />
         </Frame>
       </Providers>
-    </StrictMode>
+    </StrictMode>,
+    container
   );
 } else {
   document.body.innerHTML = 'Fatal error: Cannot find root container element.';
