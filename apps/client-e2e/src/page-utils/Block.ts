@@ -57,10 +57,12 @@ export async function createCalculationBlockBelow(decilang: string) {
 
   await page.keyboard.type('=');
 
-  await waitForExpect(async () =>
-    expect(await page.$$('[contenteditable] code')).toHaveLength(
-      numCodeElements + 1
-    ), 10_000
+  await waitForExpect(
+    async () =>
+      expect(await page.$$('[contenteditable] code')).toHaveLength(
+        numCodeElements + 1
+      ),
+    10_000
   );
 
   await page.keyboard.type(decilang);
