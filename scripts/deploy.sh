@@ -19,7 +19,7 @@ echo "REACT_APP_ANALYTICS_WRITE_KEY=${REACT_APP_ANALYTICS_WRITE_KEY:-}" >> apps/
 
 echo "Building frontend..."
 yarn build:frontend
-cp -r dist/apps/frontend/ apps/backend/public
+cp -rT dist/apps/frontend/. apps/backend/public
 
 echo "Building storybook..."
 yarn build:storybook
