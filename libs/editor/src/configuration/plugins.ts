@@ -2,7 +2,6 @@ import {
   createAutoFormatCodeBlockPlugin,
   createAutoPairsPlugin,
   createCalloutPlugin,
-  createCodeBlockPlugin,
   createCodeLinePlugin,
   createCodeVariableHighlightPlugin,
   createCursorsPlugin,
@@ -11,7 +10,6 @@ import {
   createLayoutColumnsPlugin,
   createLinkPlugin,
   createMarksPlugins,
-  createNewElementIdOnSplitPlugin,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
   createNormalizeColumnsPlugin,
@@ -41,13 +39,16 @@ import {
   createExitBreakPlugin,
   createHeadingPlugin,
   createListPlugin,
+  createNodeIdPlugin,
   createParagraphPlugin,
   createPlugins,
   createResetNodePlugin,
   createTrailingBlockPlugin,
 } from '@udecode/plate';
+import { nanoid } from 'nanoid';
 import { Computer } from '@decipad/computer';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
+import { createPowerTablePlugin } from '@decipad/editor-power-table';
 import { components } from './components';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
@@ -68,7 +69,7 @@ export const plugins = (computer: Computer) =>
       createLayoutColumnsPlugin(),
 
       // structure enforcement
-      createNewElementIdOnSplitPlugin(),
+      createNodeIdPlugin({ options: { idCreator: nanoid } }),
       createNormalizeEditorPlugin(),
       createNormalizeVoidPlugin(),
       createNormalizeRichTextBlockPlugin(),
@@ -98,7 +99,6 @@ export const plugins = (computer: Computer) =>
       createAutoFormatCodeBlockPlugin(),
 
       // code editing
-      createCodeBlockPlugin(),
       createCodeVariableHighlightPlugin(),
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
@@ -111,6 +111,7 @@ export const plugins = (computer: Computer) =>
 
       // tables
       createTablePlugin(computer),
+      createPowerTablePlugin(),
 
       // plots
       createPlotPlugin(),

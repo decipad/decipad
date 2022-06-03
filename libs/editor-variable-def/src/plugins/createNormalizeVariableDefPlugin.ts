@@ -13,21 +13,17 @@ import {
   SliderElement,
 } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
-import { deleteText, insertNodes, isElement, setNodes } from '@udecode/plate';
+import { deleteText, insertNodes, setNodes } from '@udecode/plate';
+import { isElementOfType } from '@decipad/editor-utils';
 
 const allowableVariant = new Set(['expression', 'slider']);
 
 const normalize =
   (editor: MyEditor) =>
   ([node, path]: MyNodeEntry): boolean => {
-    if (!isElement(node) || node.type !== ELEMENT_VARIABLE_DEF) {
+    if (!isElementOfType(node, ELEMENT_VARIABLE_DEF)) {
       return false;
     }
-
-    if (!isElement(node)) {
-      return false;
-    }
-
     if (!('variant' in node) || !allowableVariant.has(node.variant)) {
       setNodes(editor, { variant: 'expression' } as Partial<MyNode>, {
         at: path,
@@ -74,10 +70,10 @@ const normalize =
           {
             id: nanoid(),
             type: ELEMENT_SLIDER,
-            max: 10,
-            min: 0,
-            step: 0.1,
-            value: 0,
+            max: '10',
+            min: '0',
+            step: '0.1',
+            value: '0',
             children: [{ text: '' }],
           },
           { at: [...path, 1] }

@@ -2,10 +2,9 @@ export type {
   AST,
   BracketError,
   Interpreter,
-  OneResult,
   Parser,
-  Result,
   SerializedType,
+  SerializedTypes,
   SerializedTypeKind,
   SerializedUnits,
   Time,
@@ -21,6 +20,7 @@ export {
   parseOneBlock,
   parseOneExpression,
   runCode,
+  Result,
   STATEMENT_SEP_TOKEN_TYPE,
   prettyPrintAST,
   stringifyUnits,
@@ -29,6 +29,7 @@ export {
   tokenize,
 } from '@decipad/language';
 
+export type { AutocompleteName } from '@decipad/language';
 export * from './computer';
 
 export * from './reporting';

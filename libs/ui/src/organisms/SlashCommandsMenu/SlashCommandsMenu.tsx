@@ -1,7 +1,8 @@
 import { useWindowListener } from '@decipad/react-utils';
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
+import { noop } from '@decipad/utils';
+import { isEnabled } from '@decipad/feature-flags';
 import { SlashCommandsMenuItem } from '../../atoms';
 import {
   Blockquote,
@@ -29,6 +30,7 @@ const SLASH_COMMANDS = [
   'calculation-block',
   'input',
   'table',
+  'power-table',
   'plot',
   'heading1',
   'heading2',
@@ -79,6 +81,14 @@ const dataItems = [
     extraSearchTerms: [],
   },
   {
+    command: 'power-table',
+    title: 'Power Table',
+    description: 'Analyze, sort and group data using a table',
+    icon: <TableSlash />,
+    enabled: isEnabled('POWER_TABLE'),
+    extraSearchTerms: ['group', 'sort', 'analyze'],
+  },
+  {
     command: 'plot',
     title: 'Chart',
     description: 'Chart some of your data',
@@ -117,7 +127,7 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
         title: 'Slider',
         description: 'Let users interact with your notebook with a slider',
         icon: <Slider />,
-        enabled: false,
+        enabled: isEnabled('SLIDER_ELEMENT'),
         extraSearchTerms: ['input', 'number', 'slider', 'publish'],
       },
     ],

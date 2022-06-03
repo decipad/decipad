@@ -94,7 +94,7 @@ interface CodeLineProps {
   readonly children: ReactNode;
   readonly displayInline?: boolean;
   readonly highlight?: boolean;
-  readonly result?: Result;
+  readonly result?: Result.Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
 }
 
@@ -131,9 +131,9 @@ export const CodeLine = ({
               </output>
             )}
           {syntaxError && ( // The typescript gods punish me for using hasSyntaxError here
-            <div css={inlineResultStyles}>
+            <output css={inlineResultStyles}>
               <CodeError {...syntaxError} />
-            </div>
+            </output>
           )}
         </div>
         {renderExpandedResult && result && (
