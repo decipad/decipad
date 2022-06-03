@@ -1,0 +1,38 @@
+#!/bin/bash
+
+set -euo pipefail
+
+for stack in "${@:-}"
+do
+  if [[ -z "$stack" ]]; then
+    echo "please tell me a stack name"
+  else
+    echo "removing stack \"$stack\"..."
+
+    aws cloudformation delete-stack --stack-name  "$stack" # --retain-resources "StaticBucket"
+
+    while :
+    do
+      echo -n "."
+      sleep 10
+      status=`aws cloudformation describe-stacks --stack-name "$stack" | jqn  'property("Stacks") | head | property("StackStatus")'`
+      if [ "$status" == "DELETED" ]; then
+        echo "deleted"
+        exit
+      fi
+      if [ "$status" == "DELETE_FAILED" ]; then
+        echo "delete failed"
+        pending_resource_count=`aws cloudformation list-stack-resources --stack-name "$stack" | jqn --color=false 'property("StackResourceSummaries") | filter((r) => r.ResourceStatus != "DELETE_COMPLETE") | map((r) => r.LogicalResourceId) | property("length")'`
+        echo "pending resource count: $pending_resource_count";
+        if [ "$pending_resource_count" == "1" ]; then
+          echo "only static bucket missing"
+          bucket_name=`aws cloudformation list-stack-resources --stack-name "$stack" | jqn --color=false 'property("StackResourceSummaries") | filter((r) => r.LogicalResourceId == "StaticBucket") | map((r) => r.PhysicalResourceId) | head'`
+          ./scripts/aws-s3-remove-bucket.sh "$bucket_name"
+          aws cloudformation delete-stack --stack-name  "$stack" --retain-resources "StaticBucket"
+          echo "stack ${stack} removed"
+          break
+        fi
+      fi
+    done
+  fi
+done
