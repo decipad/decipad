@@ -4,12 +4,14 @@ import { useSelected, useFocused } from 'slate-react';
 import { findWordStart, useSelection } from '@decipad/editor-utils';
 import { useCallback, useEffect, useState } from 'react';
 import { useWindowListener } from '@decipad/react-utils';
-import { PlateComponent, useTEditorState } from '@decipad/editor-types';
+import {
+  MyElement,
+  PlateComponent,
+  useTEditorState,
+} from '@decipad/editor-types';
+import { getNode } from '@udecode/plate';
 
-export const AutoCompleteMenu: PlateComponent = ({ attributes, element }) => {
-  if (!element || !element.id) {
-    throw new Error('AutoCompleteMenu needs an element with id');
-  }
+export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
   const computer = useComputer();
   const selected = useSelected();
   const focused = useFocused();
@@ -18,7 +20,6 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes, element }) => {
 
   const [menuSuppressed, setMenuSuppressed] = useState(false);
   const [word, setWord] = useState('');
-
   const showAutoComplete = selected && focused && word && !menuSuppressed;
 
   const onKeyDown = useCallback(
@@ -45,7 +46,8 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes, element }) => {
   }, [editor, selection, selection?.focus]);
 
   if (selection) {
-    const { id: lineId } = element;
+    const element = getNode<MyElement>(editor, [selection.focus.path[0]]);
+    const lineId = (element as MyElement).id;
     const identifiers = computer
       .getNamesDefinedBefore([lineId, 0], false)
       .filter((n) => n.kind === 'variable')
