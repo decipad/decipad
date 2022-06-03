@@ -14,7 +14,7 @@ const wrapConsoleMethodWithSuppress =
     if (!suppress(message)) printFn.call(console, message, ...rest);
   };
 
-console.warn = wrapConsoleMethodWithSuppress(warn);
-console.error = wrapConsoleMethodWithSuppress(error);
-
-export {};
+export default function suppressWarnings() {
+  console.warn = wrapConsoleMethodWithSuppress(warn);
+  console.error = wrapConsoleMethodWithSuppress(error);
+}

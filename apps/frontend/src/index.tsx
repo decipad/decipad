@@ -13,6 +13,7 @@ import {
 import { App } from './App';
 import { Frame, Providers } from './meta';
 import reportWebVitals from './reportWebVitals';
+import suppressWarnings from './suppressWarnings';
 
 const sentryDsn = process.env.REACT_APP_SENTRY_DSN;
 Sentry.init({
@@ -30,6 +31,8 @@ Sentry.init({
   ],
   tracesSampleRate: 0.01,
 });
+
+suppressWarnings();
 
 const container = document.getElementById('root');
 
