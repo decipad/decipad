@@ -9,7 +9,7 @@ import {
   MyWithOverride,
 } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
-import { decorateTextSyntax } from '@decipad/editor-utils';
+import { decorateCode } from '@decipad/editor-utils';
 import { withTable } from '@udecode/plate';
 import { isEnabled } from '@decipad/feature-flags';
 import {
@@ -110,7 +110,7 @@ export const createTablePlugin = (computer: Computer): MyPlatePlugin => ({
       key: ELEMENT_TABLE_COLUMN_FORMULA,
       isElement: true,
       component: TableColumnFormula,
-      decorate: decorateTextSyntax(computer, ELEMENT_TABLE_COLUMN_FORMULA),
+      decorate: decorateCode(computer, ELEMENT_TABLE_COLUMN_FORMULA),
     },
   ],
 });
