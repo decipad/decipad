@@ -104,6 +104,7 @@ export const Expression = ({
       ]}
     >
       <span
+        contentEditable="false"
         css={[
           {
             position: 'absolute',
@@ -121,11 +122,11 @@ export const Expression = ({
         />
       </span>
       <div
+        contentEditable="false"
         css={[
           expressionInputStyles,
           placeholderStyles,
           focused && focusedExpressionInputStyles,
-          { contentEditable: 'false' },
         ]}
         aria-placeholder={booleanValue.toString()}
       ></div>
