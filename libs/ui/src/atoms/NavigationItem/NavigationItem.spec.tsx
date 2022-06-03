@@ -75,7 +75,7 @@ describe('with a router', () => {
         const navigate = useNavigate();
         return <button onClick={() => navigate('child')}>child</button>;
       };
-       render(
+      render(
         <MemoryRouter initialEntries={['/page']}>
           <NavigationItem exact href="/page">
             Text

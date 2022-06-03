@@ -3,5 +3,5 @@ import { LoadingIndicator } from './LoadingIndicator';
 
 it('renders a loading indicator', () => {
   const { getByTitle } = render(<LoadingIndicator />);
-  expect(getByTitle(/loading/i));
+  expect(getByTitle(/loading/i)).toBeInTheDocument();
 });
