@@ -43,7 +43,7 @@ services_setup () {
     echo " ✅ ~ frontend is already up ~ "
   else
     echo " ⌛ ~ frontend is down, let me start it ~ "
-    nx serve client &
+    nx serve frontend &
     SERVICE_PIDS="${SERVICE_PIDS} ${!}"
   fi
 
