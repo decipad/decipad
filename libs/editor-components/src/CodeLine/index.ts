@@ -1,3 +1,3 @@
 export * from './CodeLine';
-export * from './onDragStartCell';
-export * from './onDragStartCodeLine';
+export * from './onDragStartTableCellResult';
+export * from './onDragStartInlineResult';

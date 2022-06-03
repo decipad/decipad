@@ -1,9 +1,10 @@
 import { Result, SerializedType, SerializedTypeKind } from '@decipad/computer';
+import { DragEvent } from 'react';
 
 export interface DragCellData {
   tableName: string;
   columnName: string;
-  cell: string;
+  cellValue: string;
 }
 
 export interface CodeResultProps<T extends SerializedTypeKind>
@@ -12,5 +13,5 @@ export interface CodeResultProps<T extends SerializedTypeKind>
   readonly variant?: 'block' | 'inline';
   readonly onDragStartCell?: (
     data: DragCellData
-  ) => (e: React.DragEvent<HTMLDivElement>) => void;
+  ) => (e: DragEvent<HTMLDivElement>) => void;
 }

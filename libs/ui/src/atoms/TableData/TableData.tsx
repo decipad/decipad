@@ -18,6 +18,7 @@ const tdBaseStyles = css(p14Medium, {
 
   lineHeight: table.cellLineHeight,
   userSelect: 'all',
+  cursor: 'grab',
 });
 
 const tdPlaceholderStyles = css({
@@ -52,11 +53,16 @@ const editableStyles = css({
   paddingRight: '12px',
 });
 
+const grabbingStyles = css({
+  cursor: 'grabbing',
+});
+
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   as?: ElementType;
   isEditable?: boolean;
   attributes?: PlateComponentAttributes;
   showPlaceholder?: boolean;
+  grabbing?: boolean;
 }
 
 export const TableData = ({
@@ -66,6 +72,7 @@ export const TableData = ({
   attributes,
   children,
   showPlaceholder = true,
+  grabbing,
   ...props
 }: TableDataProps): ReturnType<FC> => {
   return jsx(
@@ -76,6 +83,7 @@ export const TableData = ({
         isEditable && editableStyles,
         tdBaseStyles,
         tdGridStyles,
+        grabbing && grabbingStyles,
         showPlaceholder && tdPlaceholderStyles,
       ],
       className,

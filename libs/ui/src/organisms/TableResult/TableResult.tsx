@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { SerializedTypes } from '@decipad/language';
 import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
@@ -24,6 +24,8 @@ export const TableResult = ({
     );
   }
 
+  const [grabbing, setGrabbing] = useState(false);
+
   const tableLength = value[0].length;
 
   return (
@@ -45,38 +47,41 @@ export const TableResult = ({
       <tbody>
         {Array.from({ length: tableLength }, (_, rowIndex) => (
           <TableRow key={rowIndex} readOnly>
-            {value.map((column, colIndex) => {
-              console.log(column[colIndex]);
-              return (
-                <TableData
-                  key={colIndex}
-                  as="td"
-                  isEditable={false}
-                  showPlaceholder={false}
-                  draggable
-                  onDragStart={onDragStartCell?.({
+            {value.map((column, colIndex) => (
+              <TableData
+                key={colIndex}
+                as="td"
+                isEditable={false}
+                showPlaceholder={false}
+                draggable
+                grabbing={grabbing}
+                onDragStart={(e) => {
+                  onDragStartCell?.({
                     tableName: (type as SerializedTypes.Table)
                       .indexName as string,
                     columnName: columnNames[colIndex],
-                    cell: column[colIndex] as string,
-                  })}
+                    cellValue: value[0][rowIndex] as string,
+                  })(e);
+
+                  setGrabbing(true);
+                }}
+                onDragEnd={() => setGrabbing(false)}
+              >
+                <div
+                  css={[
+                    css(table.getCellWrapperStyles(columnTypes[colIndex])),
+                    colIndex === 0 && table.cellLeftPaddingStyles,
+                  ]}
                 >
-                  <div
-                    css={[
-                      css(table.getCellWrapperStyles(columnTypes[colIndex])),
-                      colIndex === 0 && table.cellLeftPaddingStyles,
-                    ]}
-                  >
-                    <CodeResult
-                      parentType={type}
-                      type={columnTypes[colIndex]}
-                      value={column[rowIndex]}
-                      variant="block"
-                    />
-                  </div>
-                </TableData>
-              );
-            })}
+                  <CodeResult
+                    parentType={type}
+                    type={columnTypes[colIndex]}
+                    value={column[rowIndex]}
+                    variant="block"
+                  />
+                </div>
+              </TableData>
+            ))}
           </TableRow>
         ))}
       </tbody>

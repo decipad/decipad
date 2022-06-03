@@ -4,7 +4,7 @@ import { setSlateFragment } from '@decipad/editor-utils';
 
 export const DRAG_INLINE_RESULT = 'inline-result';
 
-export const onDragStartCodeLine =
+export const onDragStartInlineResult =
   (editor: MyEditor, { element }: { element: CodeLineElement }) =>
   (e: React.DragEvent) => {
     // eslint-disable-next-line no-param-reassign

@@ -1,6 +1,6 @@
 import { Result } from '@decipad/computer';
 import { css } from '@emotion/react';
-import React, { ComponentProps, ReactNode } from 'react';
+import React, { ComponentProps, ReactNode, useState } from 'react';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
 import {
@@ -60,6 +60,7 @@ const inlineStyles = css({
   alignSelf: 'center',
 
   userSelect: 'all',
+  cursor: 'grab',
 });
 
 const codeStyles = (variant: CodeLineProps['variant']) =>
@@ -90,6 +91,10 @@ const expandedResultStyles = css(p14Medium, {
   marginTop: '4px',
 });
 
+const grabbingStyles = css({
+  cursor: 'grabbing',
+});
+
 interface CodeLineProps {
   readonly variant?: 'table' | 'standalone';
   readonly children: ReactNode;
@@ -111,6 +116,8 @@ export const CodeLine = ({
   onDragStartInlineResult,
   onDragStartCell,
 }: CodeLineProps): ReturnType<React.FC> => {
+  const [grabbing, setGrabbing] = useState(false);
+
   const hasResult = result != null;
   const hasTypeError = result != null && result.type.kind === 'type-error';
   const hasSyntaxError = syntaxError != null;
@@ -128,10 +135,14 @@ export const CodeLine = ({
       <div css={[codeLineStyles(variant), highlight && highlightedLineStyles]}>
         <code css={codeStyles(variant)}>{children}</code>
         <div
-          css={inlineStyles}
+          css={[inlineStyles, grabbing && grabbingStyles]}
           contentEditable={false}
           draggable
-          onDragStart={onDragStartInlineResult}
+          onDragStart={(e) => {
+            onDragStartInlineResult?.(e);
+            setGrabbing(true);
+          }}
+          onDragEnd={() => setGrabbing(false)}
         >
           {renderInlineResult &&
             !hasSyntaxError &&
