@@ -42,11 +42,9 @@ export const decorateCode =
       );
     };
 
-    const autoCompleteMenuDecoration = (
-      [node, path]: MyNodeEntry
-    ): Range[] => {
+    const autoCompleteMenuDecoration = ([node, path]: MyNodeEntry): Range[] => {
       const { selection } = editor;
-    
+
       if (
         // Slate seems to have an issue with decorators on empty lines so we're skipping them.
         getNodeString(node).length > 0 &&
@@ -55,7 +53,7 @@ export const decorateCode =
         !nextIsWordChar(editor, selection.focus)
       ) {
         const { start } = findWordStart(editor, selection.focus);
-    
+
         const r = [
           {
             anchor: start,
@@ -85,8 +83,8 @@ export const decorateCode =
       }
 
       const decorations: TRange[] = syntaxErrorDecorations(entry)
-                          .concat(variableDecorations(nodeId, entry))
-                          .concat(autoCompleteMenuDecoration(entry));
+        .concat(variableDecorations(nodeId, entry))
+        .concat(autoCompleteMenuDecoration(entry));
 
       return decorations;
     };

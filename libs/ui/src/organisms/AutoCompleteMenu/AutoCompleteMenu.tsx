@@ -1,6 +1,13 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ComponentProps,
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import {
@@ -78,27 +85,33 @@ export const AutoCompleteMenu = ({
   identifiers,
   onExecuteItem,
 }: AutoCompleteMenuProps): ReturnType<FC> => {
-  const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(() => [
-    {
-      title: 'Variables',
-      items: identifiers
-        .filter((i) => i.kind === 'variable')
-        .map((i) => ({
-          identifier: i.identifier,
-          kind: 'variable' as const,
-          type: i.type,
-        })),
-    },
-  ], [identifiers]);
-  const groupsWithItemsFiltered = useMemo(() => groups.map(({ items, ...group }) => {
-    const matchingItems = items.filter(({ identifier }) =>
-      [identifier].some((term) => {
-        return term.toLowerCase().includes(search.toLowerCase());
-        }
-      )
-    );
-    return { ...group, matchingItems };
-  }), [groups, search]);
+  const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(
+    () => [
+      {
+        title: 'Variables',
+        items: identifiers
+          .filter((i) => i.kind === 'variable')
+          .map((i) => ({
+            identifier: i.identifier,
+            kind: 'variable' as const,
+            type: i.type,
+          })),
+      },
+    ],
+    [identifiers]
+  );
+  const groupsWithItemsFiltered = useMemo(
+    () =>
+      groups.map(({ items, ...group }) => {
+        const matchingItems = items.filter(({ identifier }) =>
+          [identifier].some((term) => {
+            return term.toLowerCase().includes(search.toLowerCase());
+          })
+        );
+        return { ...group, matchingItems };
+      }),
+    [groups, search]
+  );
 
   const [matchingIdentifiers] = useState<string[]>(
     groupsWithItemsFiltered
