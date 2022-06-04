@@ -1,4 +1,5 @@
 {
+  "root": "libs/graphqlresource",
   "sourceRoot": "libs/graphqlresource/src",
   "projectType": "library",
   "targets": {
@@ -14,6 +15,5 @@
         "command": "yarn tsc -b libs/graphqlresource"
       }
     }
-  },
-  "tags": []
+  }
 }

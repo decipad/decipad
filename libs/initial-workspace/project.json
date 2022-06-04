@@ -1,4 +1,5 @@
 {
+  "root": "libs/initial-workspace",
   "sourceRoot": "libs/initial-workspace/src",
   "projectType": "library",
   "targets": {
@@ -15,6 +16,5 @@
         "command": "yarn tsc -b libs/client-events"
       }
     }
-  },
-  "tags": []
+  }
 }

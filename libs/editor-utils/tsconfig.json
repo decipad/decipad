@@ -6,14 +6,8 @@
   },
   "include": ["src"],
   "references": [
-    {
-      "path": "../computer"
-    },
-    {
-      "path": "../editor-types"
-    },
-    {
-      "path": "../react-contexts"
-    }
+    { "path": "../computer" },
+    { "path": "../editor-types" },
+    { "path": "../react-contexts" }
   ]
 }

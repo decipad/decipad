@@ -1,4 +1,5 @@
 {
+  "root": "libs/editor-table",
   "sourceRoot": "libs/editor-table/src",
   "projectType": "library",
   "targets": {
@@ -19,9 +20,8 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/editor-table"],
       "options": {
-        "jestConfig": "libs/editor-table/jest.config.ts"
+        "jestConfig": "libs/editor-table/jest.config.js"
       }
     }
-  },
-  "tags": []
+  }
 }

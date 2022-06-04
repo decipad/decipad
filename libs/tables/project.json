@@ -1,4 +1,5 @@
 {
+  "root": "libs/tables",
   "sourceRoot": "libs/tables/src",
   "projectType": "library",
   "targets": {

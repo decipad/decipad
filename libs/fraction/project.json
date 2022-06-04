@@ -1,4 +1,5 @@
 {
+  "root": "libs/fraction",
   "sourceRoot": "libs/fraction/src",
   "projectType": "library",
   "targets": {
@@ -19,9 +20,8 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/fraction"],
       "options": {
-        "jestConfig": "libs/fraction/jest.config.ts"
+        "jestConfig": "libs/fraction/jest.config.js"
       }
     }
-  },
-  "tags": []
+  }
 }

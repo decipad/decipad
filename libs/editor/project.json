@@ -1,4 +1,5 @@
 {
+  "root": "libs/editor",
   "sourceRoot": "libs/editor/src",
   "projectType": "library",
   "targets": {
@@ -13,7 +14,7 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/editor"],
       "options": {
-        "jestConfig": "libs/editor/jest.config.ts"
+        "jestConfig": "libs/editor/jest.config.js"
       }
     },
     "typecheck": {
@@ -22,6 +23,5 @@
         "command": "yarn tsc -b libs/editor"
       }
     }
-  },
-  "tags": []
+  }
 }

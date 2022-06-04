@@ -1,4 +1,5 @@
 {
+  "root": "libs/language",
   "sourceRoot": "libs/language/src",
   "projectType": "library",
   "targets": {
@@ -13,7 +14,7 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/language"],
       "options": {
-        "jestConfig": "libs/language/jest.config.ts"
+        "jestConfig": "libs/language/jest.config.js"
       }
     },
     "typecheck": {
@@ -22,6 +23,5 @@
         "command": "yarn tsc -b libs/language"
       }
     }
-  },
-  "tags": []
+  }
 }

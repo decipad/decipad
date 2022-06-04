@@ -7,41 +7,17 @@
   },
   "include": ["src", "storybook"],
   "references": [
-    {
-      "path": "../ui"
-    },
-    {
-      "path": "../computer"
-    },
-    {
-      "path": "../utils"
-    },
-    {
-      "path": "../react-contexts"
-    },
-    {
-      "path": "../utils"
-    },
-    {
-      "path": "../editor-types"
-    },
-    {
-      "path": "../editor-plugins"
-    },
-    {
-      "path": "../client-events"
-    },
-    {
-      "path": "../editor-components"
-    },
-    {
-      "path": "../editor-table"
-    },
-    {
-      "path": "../editor-variable-def"
-    },
-    {
-      "path": "../editor-power-table"
-    }
+    { "path": "../ui" },
+    { "path": "../computer" },
+    { "path": "../utils" },
+    { "path": "../react-contexts" },
+    { "path": "../utils" },
+    { "path": "../editor-types" },
+    { "path": "../editor-plugins" },
+    { "path": "../client-events" },
+    { "path": "../editor-components" },
+    { "path": "../editor-table" },
+    { "path": "../editor-variable-def" },
+    { "path": "../editor-power-table" }
   ]
 }

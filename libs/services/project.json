@@ -1,4 +1,5 @@
 {
+  "root": "libs/services",
   "sourceRoot": "libs/services/src",
   "projectType": "library",
   "targets": {
@@ -19,9 +20,8 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/services"],
       "options": {
-        "jestConfig": "libs/services/jest.config.ts"
+        "jestConfig": "libs/services/jest.config.js"
       }
     }
-  },
-  "tags": []
+  }
 }

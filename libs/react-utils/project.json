@@ -1,4 +1,5 @@
 {
+  "root": "libs/react-utils",
   "sourceRoot": "libs/react-utils/src",
   "projectType": "library",
   "targets": {
@@ -19,9 +20,8 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/react-utils"],
       "options": {
-        "jestConfig": "libs/react-utils/jest.config.ts"
+        "jestConfig": "libs/react-utils/jest.config.js"
       }
     }
-  },
-  "tags": []
+  }
 }

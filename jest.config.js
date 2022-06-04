@@ -1,4 +1,4 @@
-export default {
+module.exports = {
   testRegex: '^$',
   projects: [
     '<rootDir>/apps/client',

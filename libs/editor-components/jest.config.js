@@ -1,9 +1,6 @@
-/* eslint-disable */
-/* eslint-disable */
-/* eslint-disable */
 const domConfig = require('../../jest-dom.config');
 
-export default {
+module.exports = {
   ...domConfig,
   rootDir: __dirname,
   displayName: 'editor-components',

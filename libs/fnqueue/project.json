@@ -1,4 +1,5 @@
 {
+  "root": "libs/fnqueue",
   "sourceRoot": "libs/fnqueue/src",
   "projectType": "library",
   "targets": {
@@ -19,9 +20,8 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/fnqueue"],
       "options": {
-        "jestConfig": "libs/fnqueue/jest.config.ts"
+        "jestConfig": "libs/fnqueue/jest.config.js"
       }
     }
-  },
-  "tags": []
+  }
 }

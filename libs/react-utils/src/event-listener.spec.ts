@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/reacts';
+import { renderHook } from '@testing-library/react-hooks';
 import { useWindowListener } from './event-listener';
 
 describe('useWindowListener', () => {

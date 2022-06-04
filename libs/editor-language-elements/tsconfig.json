@@ -7,14 +7,8 @@
   },
   "include": ["src", "storybook"],
   "references": [
-    {
-      "path": "../editor-types"
-    },
-    {
-      "path": "../editor-utils"
-    },
-    {
-      "path": "../computer"
-    }
+    { "path": "../editor-types" },
+    { "path": "../editor-utils" },
+    { "path": "../computer" }
   ]
 }

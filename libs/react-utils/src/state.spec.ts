@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { renderHook, act } from '@testing-library/reacts';
+import { renderHook, act } from '@testing-library/react-hooks';
 import { mockConsoleError } from '@decipad/testutils';
 import { useMounted, useSafeState } from './state';
 

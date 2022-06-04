@@ -1,9 +1,6 @@
-/* eslint-disable */
-/* eslint-disable */
-/* eslint-disable */
 const baseConfig = require('../../jest-dom.config');
 
-export default {
+module.exports = {
   ...baseConfig,
   rootDir: __dirname,
   displayName: 'react-utils',

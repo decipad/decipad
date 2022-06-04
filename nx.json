@@ -10,9 +10,7 @@
     "libs/eslint-config-decipad/index.js": "*",
     "libs/eslint-config-decipad/react.js": "*",
     "nx.json": "*",
-    "storybook/**": [
-      "ui"
-    ]
+    "storybook/**": ["ui"]
   },
   "affected": {
     "defaultBase": "main"
@@ -70,6 +68,5 @@
         "parallel": 3
       }
     }
-  },
-  "defaultProject": "client"
+  }
 }

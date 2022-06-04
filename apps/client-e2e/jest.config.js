@@ -1,6 +1,3 @@
-/* eslint-disable */
-/* eslint-disable */
-/* eslint-disable */
 const {
   setupFilesAfterEnv = [],
   ...baseConfig
@@ -9,7 +6,7 @@ const { baseUrl } = require('./testConfig');
 
 const debug = process.env.DEBUG === 'true';
 
-export default {
+module.exports = {
   ...baseConfig,
   rootDir: __dirname,
   displayName: 'client-e2e',

@@ -3,6 +3,5 @@
   "compilerOptions": {
     "lib": ["esnext", "dom"]
   },
-  "include": ["src"],
-  "exclude": ["jest.config.ts"]
+  "include": ["src"]
 }

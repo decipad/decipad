@@ -1,12 +1,9 @@
-/* eslint-disable */
-/* eslint-disable */
-/* eslint-disable */
 const {
   coveragePathIgnorePatterns,
   ...domConfig
 } = require('../../jest-dom.config');
 
-export default {
+module.exports = {
   projects: [
     {
       ...domConfig,

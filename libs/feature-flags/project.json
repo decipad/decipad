@@ -1,4 +1,5 @@
 {
+  "root": "libs/feature-flags",
   "sourceRoot": "libs/feature-flags/src",
   "projectType": "library",
   "targets": {
@@ -19,9 +20,8 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/feature-flags"],
       "options": {
-        "jestConfig": "libs/feature-flags/jest.config.ts"
+        "jestConfig": "libs/feature-flags/jest.config.js"
       }
     }
-  },
-  "tags": []
+  }
 }

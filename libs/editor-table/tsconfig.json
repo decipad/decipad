@@ -7,20 +7,10 @@
   },
   "include": ["src"],
   "references": [
-    {
-      "path": "../editor-types"
-    },
-    {
-      "path": "../editor-components"
-    },
-    {
-      "path": "../editor-plugins"
-    },
-    {
-      "path": "../editor-utils"
-    },
-    {
-      "path": "../computer"
-    }
+    { "path": "../editor-types" },
+    { "path": "../editor-components" },
+    { "path": "../editor-plugins" },
+    { "path": "../editor-utils" },
+    { "path": "../computer" }
   ]
 }

@@ -1,4 +1,5 @@
 {
+  "root": "libs/dynamodb-lock",
   "sourceRoot": "libs/dynamodb-lock/src",
   "projectType": "library",
   "targets": {
@@ -13,7 +14,7 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/dynamodb-lock"],
       "options": {
-        "jestConfig": "libs/dynamodb-lock/jest.config.ts"
+        "jestConfig": "libs/dynamodb-lock/jest.config.js"
       }
     },
     "typecheck": {
@@ -22,6 +23,5 @@
         "command": "yarn tsc -b libs/dynamodb-lock"
       }
     }
-  },
-  "tags": []
+  }
 }
