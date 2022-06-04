@@ -1,5 +1,4 @@
 {
-  "root": "libs/y-indexeddb",
   "sourceRoot": "libs/y-indexeddb/src",
   "projectType": "library",
   "targets": {
@@ -16,5 +15,6 @@
         }
       }
     }
-  }
+  },
+  "tags": []
 }

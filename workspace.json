@@ -54,6 +54,5 @@
     "y-indexeddb": "libs/y-indexeddb",
     "y-lambdawebsocket": "libs/y-lambdawebsocket",
     "y-websocket": "libs/y-websocket"
-  },
-  "defaultProject": "client"
+  }
 }

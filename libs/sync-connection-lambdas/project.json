@@ -1,5 +1,4 @@
 {
-  "root": "libs/sync-connection-lambdas",
   "sourceRoot": "libs/sync-connection-lambdas/src",
   "projectType": "library",
   "targets": {
@@ -14,7 +13,7 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/sync-connection-lambdas"],
       "options": {
-        "jestConfig": "libs/sync-connection-lambdas/jest.config.js"
+        "jestConfig": "libs/sync-connection-lambdas/jest.config.ts"
       }
     },
     "typecheck": {

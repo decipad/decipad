@@ -1,5 +1,4 @@
 {
-  "root": "libs/queries",
   "sourceRoot": "libs/queries/src",
   "projectType": "library",
   "targets": {
@@ -10,5 +9,6 @@
         "maxWarnings": 0
       }
     }
-  }
+  },
+  "tags": []
 }

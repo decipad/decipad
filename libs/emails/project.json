@@ -1,5 +1,4 @@
 {
-  "root": "libs/emails",
   "sourceRoot": "libs/emails/src",
   "projectType": "library",
   "targets": {
@@ -16,5 +15,6 @@
         "command": "yarn tsc -b libs/emails"
       }
     }
-  }
+  },
+  "tags": []
 }

@@ -1,5 +1,4 @@
 {
-  "root": "apps/backend",
   "sourceRoot": "apps/backend/src",
   "projectType": "application",
   "prefix": "backend",
@@ -22,7 +21,7 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/apps/backend"],
       "options": {
-        "jestConfig": "apps/backend/jest.config.js",
+        "jestConfig": "apps/backend/jest.config.ts",
         "codeCoverage": false
       }
     },
@@ -39,5 +38,14 @@
         "command": "../../node_modules/.bin/arc deploy --no-hydrate --name \"$DEPLOY_NAME\""
       }
     }
-  }
+  },
+  "tags": [],
+  "implicitDependencies": [
+    "nodelambda",
+    "lambdas",
+    "utils",
+    "interfaces",
+    "backendtypes",
+    "client"
+  ]
 }

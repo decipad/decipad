@@ -1,5 +1,4 @@
 {
-  "root": "libs/computer",
   "sourceRoot": "libs/computer/src",
   "projectType": "library",
   "targets": {
@@ -14,7 +13,7 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/computer"],
       "options": {
-        "jestConfig": "libs/computer/jest.config.js"
+        "jestConfig": "libs/computer/jest.config.ts"
       }
     },
     "typecheck": {

@@ -7,16 +7,38 @@
   },
   "include": ["src", "storybook"],
   "references": [
-    { "path": "../dom-test-utils" },
-    { "path": "../computer" },
-    { "path": "../react-contexts" },
-    { "path": "../react-utils" },
-    { "path": "../routing" },
-    { "path": "../testutils" },
-    { "path": "../utils" },
-    { "path": "../feature-flags" },
-    { "path": "../client-events" },
-    { "path": "../editor-types" },
-    { "path": "../toast" }
+    {
+      "path": "../dom-test-utils"
+    },
+    {
+      "path": "../computer"
+    },
+    {
+      "path": "../react-contexts"
+    },
+    {
+      "path": "../react-utils"
+    },
+    {
+      "path": "../routing"
+    },
+    {
+      "path": "../testutils"
+    },
+    {
+      "path": "../utils"
+    },
+    {
+      "path": "../feature-flags"
+    },
+    {
+      "path": "../client-events"
+    },
+    {
+      "path": "../editor-types"
+    },
+    {
+      "path": "../toast"
+    }
   ]
 }

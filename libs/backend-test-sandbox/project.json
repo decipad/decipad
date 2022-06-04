@@ -1,5 +1,4 @@
 {
-  "root": "libs/backend-test-sandbox",
   "sourceRoot": "libs/backend-test-sandbox/src",
   "projectType": "library",
   "targets": {
@@ -16,5 +15,6 @@
         "command": "yarn tsc -b libs/backend-test-sandbox"
       }
     }
-  }
+  },
+  "tags": []
 }

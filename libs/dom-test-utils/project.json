@@ -1,5 +1,4 @@
 {
-  "root": "libs/dom-test-utils",
   "sourceRoot": "libs/dom-test-utils/src",
   "projectType": "library",
   "targets": {
@@ -16,5 +15,6 @@
         "command": "yarn tsc -b libs/dom-test-utils"
       }
     }
-  }
+  },
+  "tags": []
 }

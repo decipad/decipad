@@ -1,5 +1,4 @@
 {
-  "root": "libs/slate-yjs",
   "sourceRoot": "libs/slate-yjs/src",
   "projectType": "library",
   "targets": {
@@ -16,5 +15,6 @@
         "command": "yarn tsc -b libs/slate-yjs"
       }
     }
-  }
+  },
+  "tags": []
 }

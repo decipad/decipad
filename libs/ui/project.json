@@ -1,5 +1,4 @@
 {
-  "root": "libs/ui",
   "sourceRoot": "libs/ui/src",
   "projectType": "library",
   "targets": {
@@ -14,7 +13,7 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/ui"],
       "options": {
-        "jestConfig": "libs/ui/jest.config.js"
+        "jestConfig": "libs/ui/jest.config.ts"
       }
     },
     "typecheck": {
@@ -54,5 +53,6 @@
         }
       }
     }
-  }
+  },
+  "tags": []
 }

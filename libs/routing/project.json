@@ -1,5 +1,4 @@
 {
-  "root": "libs/routing",
   "sourceRoot": "libs/routing/src",
   "projectType": "library",
   "targets": {
@@ -20,8 +19,9 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/routing"],
       "options": {
-        "jestConfig": "libs/routing/jest.config.js"
+        "jestConfig": "libs/routing/jest.config.ts"
       }
     }
-  }
+  },
+  "tags": []
 }

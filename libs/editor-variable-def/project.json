@@ -1,5 +1,4 @@
 {
-  "root": "libs/editor-variable-def",
   "sourceRoot": "libs/editor-variable-def/src",
   "projectType": "library",
   "targets": {
@@ -20,8 +19,9 @@
       "executor": "@nrwl/jest:jest",
       "outputs": ["coverage/libs/editor-variable-def"],
       "options": {
-        "jestConfig": "libs/editor-variable-def/jest.config.js"
+        "jestConfig": "libs/editor-variable-def/jest.config.ts"
       }
     }
-  }
+  },
+  "tags": []
 }

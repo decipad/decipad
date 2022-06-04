@@ -10,7 +10,9 @@
     "libs/eslint-config-decipad/index.js": "*",
     "libs/eslint-config-decipad/react.js": "*",
     "nx.json": "*",
-    "storybook/**": ["ui"]
+    "storybook/**": [
+      "ui"
+    ]
   },
   "affected": {
     "defaultBase": "main"
@@ -64,167 +66,10 @@
           "echo DISCORD_PUBLIC_KEY=$DISCORD_PUBLIC_KEY",
           "echo DISCORD_APP_ID=$DISCORD_APP_ID",
           "echo ARC_STATIC_SPA=$ARC_STATIC_SPA"
-        ]
+        ],
+        "parallel": 3
       }
     }
   },
-  "projects": {
-    "backend": {
-      "tags": [],
-      "implicitDependencies": [
-        "nodelambda",
-        "lambdas",
-        "utils",
-        "interfaces",
-        "backendtypes",
-        "client"
-      ]
-    },
-    "backend-test-sandbox": {
-      "tags": []
-    },
-    "backendtypes": {
-      "tags": []
-    },
-    "client": {
-      "tags": [],
-      "implicitDependencies": ["backend"]
-    },
-    "client-e2e": {
-      "tags": [],
-      "implicitDependencies": ["client", "backend"]
-    },
-    "client-events": {
-      "tags": []
-    },
-    "config": {
-      "tags": []
-    },
-    "discord-customerservice-lambda": {
-      "tags": []
-    },
-    "docsync": {
-      "tags": []
-    },
-    "dom-test-utils": {
-      "tags": []
-    },
-    "dynamodb-lock": {
-      "tags": []
-    },
-    "editor": {
-      "tags": []
-    },
-    "editor-components": {
-      "tags": []
-    },
-    "editor-language-elements": {
-      "tags": []
-    },
-    "editor-plugins": {
-      "tags": []
-    },
-    "editor-table": {
-      "tags": []
-    },
-    "editor-types": {
-      "tags": []
-    },
-    "editor-utils": {
-      "tags": []
-    },
-    "editor-variable-def": {
-      "tags": []
-    },
-    "emails": {
-      "tags": []
-    },
-    "eslint-config-decipad": {
-      "tags": []
-    },
-    "externaldata": {
-      "tags": []
-    },
-    "feature-flags": {
-      "tags": []
-    },
-    "fetch": {
-      "tags": []
-    },
-    "fnqueue": {
-      "tags": []
-    },
-    "fraction": {
-      "tags": []
-    },
-    "graphqlresource": {
-      "tags": []
-    },
-    "graphqlserver": {
-      "tags": []
-    },
-    "initial-workspace": {
-      "tags": []
-    },
-    "interfaces": {
-      "tags": []
-    },
-    "lambdas": {
-      "tags": []
-    },
-    "language": {
-      "tags": []
-    },
-    "meta": {
-      "tags": []
-    },
-    "nodelambda": {
-      "tags": []
-    },
-    "notebook": {
-      "tags": []
-    },
-    "queries": {
-      "tags": []
-    },
-    "react-contexts": {
-      "tags": []
-    },
-    "react-utils": {
-      "tags": []
-    },
-    "routing": {
-      "tags": []
-    },
-    "services": {
-      "tags": []
-    },
-    "slate-yjs": {
-      "tags": []
-    },
-    "testutils": {
-      "tags": []
-    },
-    "toast": {
-      "tags": []
-    },
-    "ui": {
-      "tags": []
-    },
-    "utils": {
-      "tags": []
-    },
-    "y-dynamodb": {
-      "tags": []
-    },
-    "y-indexeddb": {
-      "tags": []
-    },
-    "y-lambdawebsocket": {
-      "tags": []
-    },
-    "y-websocket": {
-      "tags": []
-    }
-  }
+  "defaultProject": "client"
 }

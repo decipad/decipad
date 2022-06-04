@@ -1,3 +1,6 @@
+/* eslint-disable */
+/* eslint-disable */
+/* eslint-disable */
 const {
   setupFilesAfterEnv = [],
   collectCoverageFrom,
@@ -5,7 +8,7 @@ const {
   ...baseConfig
 } = require('../../jest-base.config');
 
-module.exports = {
+export default {
   ...baseConfig,
   rootDir: __dirname,
   displayName: 'language',

@@ -1,5 +1,4 @@
 {
-  "root": "libs/lambdas",
   "sourceRoot": "libs/lambdas/src",
   "projectType": "library",
   "targets": {
@@ -23,5 +22,6 @@
         "command": "../../node_modules/.bin/arc deploy --no-hydrate --name \"$DEPLOY_NAME\""
       }
     }
-  }
+  },
+  "tags": []
 }

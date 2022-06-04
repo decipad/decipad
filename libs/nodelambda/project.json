@@ -1,5 +1,4 @@
 {
-  "root": "libs/nodelambda",
   "sourceRoot": "libs/nodelambda/src",
   "projectType": "library",
   "targets": {
@@ -10,5 +9,6 @@
         "maxWarnings": 0
       }
     }
-  }
+  },
+  "tags": []
 }

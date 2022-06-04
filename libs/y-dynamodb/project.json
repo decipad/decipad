@@ -1,5 +1,4 @@
 {
-  "root": "libs/y-dynamodb",
   "sourceRoot": "libs/y-dynamodb/src",
   "projectType": "library",
   "targets": {
@@ -16,5 +15,6 @@
         }
       }
     }
-  }
+  },
+  "tags": []
 }

@@ -1,5 +1,4 @@
 {
-  "root": "apps/docs",
   "sourceRoot": "apps/docs/src",
   "projectType": "application",
   "prefix": "docs",

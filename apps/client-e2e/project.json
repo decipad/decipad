@@ -1,12 +1,11 @@
 {
-  "root": "apps/client-e2e",
   "sourceRoot": "apps/client-e2e/src",
   "projectType": "application",
   "targets": {
     "e2e": {
       "executor": "@nrwl/jest:jest",
       "options": {
-        "jestConfig": "apps/client-e2e/jest.config.js"
+        "jestConfig": "apps/client-e2e/jest.config.ts"
       }
     },
     "lint": {
@@ -22,5 +21,7 @@
         "command": "yarn tsc -b apps/client-e2e"
       }
     }
-  }
+  },
+  "tags": [],
+  "implicitDependencies": ["client", "backend"]
 }
