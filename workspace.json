@@ -19,6 +19,7 @@
     "editor-language-elements": "libs/editor-language-elements",
     "editor-plugins": "libs/editor-plugins",
     "editor-table": "libs/editor-table",
+    "editor-power-table": "libs/editor-power-table",
     "editor-types": "libs/editor-types",
     "editor-utils": "libs/editor-utils",
     "editor-variable-def": "libs/editor-variable-def",
