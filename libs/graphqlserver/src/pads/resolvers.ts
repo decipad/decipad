@@ -127,10 +127,8 @@ const resolvers = {
       return {
         // TODO: this ad-hoc sorting is a hack, to get stabler outputs for tests
         // TODO: the sorting should come directly from the database
+        ...pads,
         items: pads.items.sort(byPadCreationDateDesc),
-        count: pads.count,
-        hasNextPage: pads.hasNextPage,
-        cursor: pads.cursor,
       };
     },
   },
