@@ -28,7 +28,7 @@ export async function signInEmail(
       email: metadata.email as string,
     };
     if (!existingUser.name) {
-      userInput.name = userInput.email;
+      userInput.name = userInput.email as string | undefined;
     }
     existingUser = await maybeEnrichUser(existingUser, userInput);
   } else {

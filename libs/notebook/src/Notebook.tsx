@@ -10,7 +10,7 @@ import {
 import { useToast } from '@decipad/toast';
 import { NotebookPage } from '@decipad/ui';
 import { captureException } from '@sentry/browser';
-import { useSession } from 'next-auth/client';
+import { useSession } from 'next-auth/react';
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { MyEditor } from '@decipad/editor-types';
 import { createEditor } from 'slate';
@@ -98,7 +98,7 @@ export const Notebook = ({
   // User warning
 
   const toast = useToast();
-  const [session] = useSession();
+  const { data: session } = useSession();
   const warning: string | false =
     readOnly &&
     `Changes to this notebook are not saved${

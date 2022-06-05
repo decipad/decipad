@@ -5,18 +5,24 @@ import { jwt } from '@decipad/services/authentication';
 import tables from '@decipad/tables';
 import NextAuth, { TokenSet } from 'next-auth';
 import adaptReqRes from './adapt-req-res';
-import createDbAdapter from './db-adapter';
-import { Email, Github } from './providers';
+import { adapter } from './db-adapter';
+import {
+  Email,
+  // Github // uncommment this when enabling Github logins
+} from './providers';
 import { signInEmail } from './email';
-import { signInGithub } from './github';
+// import { signInGithub } from './github'; // uncommment this when enabling Github logins
 
 const {
-  providers: { github: githubConfig },
+  // providers: { github: githubConfig }, // uncommment this when enabling Github logins
   jwt: jwtConfig,
 } = authConfig();
 
 export default function createAuthHandler(): HttpHandler {
-  const providers = [Github(githubConfig), Email()];
+  const providers = [
+    // Github(githubConfig), // uncommment this when enabling Github logins
+    Email(),
+  ];
 
   const callbacks = {
     async signIn(
@@ -24,9 +30,10 @@ export default function createAuthHandler(): HttpHandler {
       account: any,
       metadata: any
     ): Promise<boolean> {
-      if (account.provider === 'github' && metadata && metadata.id) {
-        return signInGithub(user, account, metadata);
-      }
+      // uncommment this when enabling Github logins
+      // if (account.provider === 'github' && metadata && metadata.id) {
+      //   return signInGithub(user, account, metadata);
+      // }
       if (account.type === 'email') {
         return signInEmail(user, account, metadata);
       }
@@ -45,17 +52,19 @@ export default function createAuthHandler(): HttpHandler {
       session: Record<string, any>,
       token: TokenSet
     ): Promise<Record<string, any> | null> {
-      session.accessToken = token.accessToken;
-      const user = await findUserByAccessToken(token.accessToken);
+      session.accessToken = token.access_token;
+      if (token.access_token) {
+        const user = await findUserByAccessToken(token.access_token);
 
-      if (user) {
-        Object.assign(session.user, {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          image: user.image,
-        });
-        return session;
+        if (user) {
+          Object.assign(session.user, {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            image: user.image,
+          });
+          return session;
+        }
       }
       return null;
     },
@@ -69,7 +78,7 @@ export default function createAuthHandler(): HttpHandler {
     providers,
     callbacks,
     jwt,
-    adapter: createDbAdapter(),
+    adapter,
     debug: !!process.env.DEBUG,
     pages: {
       verifyRequest: '/verifyEmail',

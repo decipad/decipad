@@ -2,7 +2,7 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { mockConsoleError } from '@decipad/testutils';
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
-import { Provider as SessionProvider } from 'next-auth/client';
+import { SessionProvider } from 'next-auth/react';
 import { ComponentProps, FC } from 'react';
 import { NotebookTopbar } from './NotebookTopbar';
 
@@ -23,7 +23,14 @@ const props: ComponentProps<typeof NotebookTopbar> = {
 
 const WithProviders: FC<React.PropsWithChildren<unknown>> = ({ children }) => (
   <ClientEventsContext.Provider value={noop}>
-    <SessionProvider session={{ user: {} }}>{children}</SessionProvider>
+    <SessionProvider
+      session={{
+        user: {},
+        expires: new Date(Date.now() + 100000000).toISOString(),
+      }}
+    >
+      {children}
+    </SessionProvider>
   </ClientEventsContext.Provider>
 );
 

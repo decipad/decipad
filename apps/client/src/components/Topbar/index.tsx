@@ -1,5 +1,5 @@
 import { DashboardTopbar } from '@decipad/ui';
-import { signOut, useSession } from 'next-auth/client';
+import { signOut, useSession } from 'next-auth/react';
 import { ComponentProps, FC } from 'react';
 
 type TopbarProps = {
@@ -10,7 +10,7 @@ export const Topbar = ({
   numberOfNotebooks,
   onCreateNotebook,
 }: TopbarProps): ReturnType<FC> => {
-  const [session] = useSession();
+  const { data: session } = useSession();
   if (!session || !session.user) {
     throw new Error(
       'The dashboard topbar requires an active session and user account'

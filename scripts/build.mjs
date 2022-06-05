@@ -3,7 +3,6 @@ import { globby } from 'globby';
 import esbuild from 'esbuild';
 
 const envVarNames = [
-  'JWT_SIGNING_PRIVATE_KEY',
   'NEXTAUTH_URL',
   'NEXT_PUBLIC_ANALYTICS_WRITE_KEY',
   'NEXT_PUBLIC_HOTJAR_SITE_ID',
