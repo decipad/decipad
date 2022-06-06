@@ -1,5 +1,8 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
+import { serializeDocument } from '@decipad/editor-utils';
+import { Notebook } from '@decipad/notebook';
+import { notebooks, useRouteParams } from '@decipad/routing';
 import {
   ComponentProps,
   FC,
@@ -8,10 +11,8 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { notebooks, useRouteParams } from '@decipad/routing';
-import { Notebook } from '@decipad/notebook';
 import { useMutation, useQuery } from 'urql';
-import { serializeDocument } from '@decipad/editor-utils';
+import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
 import {
   DUPLICATE_NOTEBOOK,
   GET_NOTEBOOK_BY_ID,
@@ -20,7 +21,6 @@ import {
   UNSHARE_NOTEBOOK_WITH_SECRET,
   UPDATE_NOTEBOOK_ICON,
 } from './queries';
-import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
 
 const loadTopbar = () =>
   import(/* webpackChunkName: "editor-topbar" */ './Topbar');
@@ -171,7 +171,7 @@ const NotebookPage: FC = () => {
       }
       topbar={
         <Topbar
-          workspace={notebook}
+          workspace={workspaces.data.workspaces[0]}
           notebook={notebook}
           usersWithAccess={notebook.access.users}
           permission={notebook.myPermissionType}
