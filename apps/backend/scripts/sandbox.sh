@@ -15,13 +15,7 @@ teardown () {
 }
 
 trap "teardown" EXIT
-
-if [[ -z "${CI:-}" ]]; then
-  yarn build:backend:watch&
-  SERVICE_PIDS="${SERVICE_PIDS} ${!}"
-else
-  yarn build:backend
-fi
-
+yarn build:backend:watch&
+SERVICE_PIDS="${SERVICE_PIDS} ${!}"
 cd apps/backend
 NEXTAUTH_URL=http://localhost:4200 ../../node_modules/.bin/sandbox

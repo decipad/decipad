@@ -1,3 +1,3 @@
 @aws
 timeout 60
-runtime nodejs16.x
+runtime nodejs14.x

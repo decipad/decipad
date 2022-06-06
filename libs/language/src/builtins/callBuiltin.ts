@@ -97,9 +97,10 @@ export function callBuiltin(
       args = args.map((value, index) => {
         const type = argTypes[index];
         if (type.type === 'number') {
-          const data = value.getData();
+          let data = value.getData();
           if (data instanceof FFraction) {
-            return fromJS(convertToMultiplierUnit(data, type.unit));
+            data = convertToMultiplierUnit(data, type.unit);
+            return fromJS(data);
           }
         }
         return value;

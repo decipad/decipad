@@ -8,7 +8,7 @@ const args = {
     errorCause: { errType: 'missing-variable', missingVariable: ['foo'] },
   },
   value: null,
-} as Result.Result<'type-error'>;
+} as Result<'type-error'>;
 
 export default {
   title: 'Atoms / Editor / Results / Inline / Error',

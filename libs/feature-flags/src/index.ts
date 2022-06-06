@@ -1,6 +1,6 @@
 export type Flag =
   | 'PERSISTENT_EXAMPLE'
-  | 'POWER_TABLE'
+  | 'PLOT_ELEMENTS'
   | 'INPUT_COPY'
   | 'FORMULA_COLUMNS'
   | 'SLIDER_ELEMENT';

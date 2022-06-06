@@ -94,7 +94,7 @@ interface CodeLineProps {
   readonly children: ReactNode;
   readonly displayInline?: boolean;
   readonly highlight?: boolean;
-  readonly result?: Result.Result;
+  readonly result?: Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
 }
 

@@ -5,7 +5,6 @@ import {
   parseOneExpression,
 } from '@decipad/computer';
 import { getNodeString } from '@udecode/plate';
-import { assertElementType } from '@decipad/editor-utils';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 
 export const VariableDef = {
@@ -13,7 +12,9 @@ export const VariableDef = {
   resultsInNameAndExpression: true,
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
     (element: MyElement) => {
-      assertElementType(element, ELEMENT_VARIABLE_DEF);
+      if (element.type !== ELEMENT_VARIABLE_DEF) {
+        throw new Error('element should be a variable def element');
+      }
       if (element.children.length < 2) {
         return null;
       }

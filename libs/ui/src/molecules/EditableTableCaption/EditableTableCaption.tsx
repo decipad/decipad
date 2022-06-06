@@ -4,11 +4,34 @@ import { Children, FC, PropsWithChildren, useContext } from 'react';
 import * as icons from '../../icons';
 import { FormulasDrawer } from '../../organisms';
 import { cssVar, display, p16Bold, setCssVar } from '../../primitives';
-import { blockAlignment } from '../../styles';
+import {
+  blockAlignment,
+  editorLayout,
+  editorViewportBreakpoints,
+} from '../../styles';
 import { TableStyleContext } from '../../utils';
 import { IconPopover } from '../IconPopover/IconPopover';
 
-const tableCaptionWideStyles = css({});
+const halfFullWidth = '50vw';
+const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
+const doubleGutterGap = `${editorLayout.gutterGap * 2}px`;
+const slimMarginLeft = `calc(${halfFullWidth} - ${halfSlimBlockWidth})`;
+const halfDiffBetweenWideAndSlim = `${Math.round(
+  (editorLayout.wideBlockWidth - editorLayout.slimBlockWidth) / 2
+)}px`;
+
+const screenContainingWideBlockMediaQuery = `@media (min-width: ${editorViewportBreakpoints.minWideWidth}px)`;
+const screenContainingBetweenWideAndSlimBlockMediaQuery = `@media (max-width: ${editorViewportBreakpoints.minWideWidth}px) and (min-width: ${editorViewportBreakpoints.minSlimWidth}px)`;
+
+const tableCaptionWideStyles = css({
+  paddingLeft: 0,
+  [screenContainingBetweenWideAndSlimBlockMediaQuery]: {
+    paddingLeft: `calc(${slimMarginLeft} - ${doubleGutterGap})`,
+  },
+  [screenContainingWideBlockMediaQuery]: {
+    paddingLeft: halfDiffBetweenWideAndSlim,
+  },
+});
 
 const tableCaptionSlimStyles = css({});
 
@@ -49,12 +72,10 @@ const editableTableCaptionStyles = css(p16Bold);
 type EditableTableCaptionProps = PropsWithChildren<{
   isForWideTable?: boolean;
   empty?: boolean;
-  formulaEditor?: boolean;
 }>;
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
-  formulaEditor = true,
   isForWideTable = false,
   children,
 }) => {
@@ -87,7 +108,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           {caption}
         </div>
       </div>
-      {formulaEditor && tableFormulaEditors.length > 0 && (
+      {tableFormulaEditors.length > 0 && (
         <FormulasDrawer>{tableFormulaEditors}</FormulasDrawer>
       )}
     </div>

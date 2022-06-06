@@ -3,6 +3,5 @@
   "compilerOptions": {
     "lib": ["esnext"]
   },
-  "include": ["src"],
-  "references": [{ "path": "../computer" }]
+  "include": ["src"]
 }

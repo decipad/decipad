@@ -50,7 +50,7 @@ describe('displayInline prop', () => {
   });
 
   it('always renders type errors inline', async () => {
-    const result: Result.Result = {
+    const result: Result = {
       value: null,
       type: {
         kind: 'type-error',
