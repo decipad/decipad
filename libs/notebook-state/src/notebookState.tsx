@@ -5,6 +5,7 @@ import create from 'zustand';
 import createContext from 'zustand/context';
 import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
+import { Computer } from '@decipad/computer';
 import { NotebookState } from './state';
 
 interface NotebookStateProviderProps {
@@ -19,16 +20,13 @@ const createStore = () =>
   create<NotebookState>((set, get) => ({
     syncClientState: 'idle',
     docSyncEditor: undefined,
+    computer: undefined,
     connected: false,
     loadedFromLocal: false,
     loadedFromRemote: false,
     timedOutLoadingFromRemote: false,
     hasLocalChanges: false,
-    initDocSync: (
-      editor: MyEditor,
-      notebookId: string,
-      options: DocSyncOptions
-    ) => {
+    init: (editor: MyEditor, notebookId: string, options: DocSyncOptions) => {
       if (get().syncClientState === 'idle') {
         const loadTimeout = setTimeout(() => {
           set({ timedOutLoadingFromRemote: true });
@@ -60,10 +58,11 @@ const createStore = () =>
         set({
           docSyncEditor,
           syncClientState: 'created',
+          computer: new Computer(),
         });
       }
     },
-    destroyDocSync: () => {
+    destroy: () => {
       const { syncClientState, docSyncEditor } = get();
       if (syncClientState === 'created') {
         docSyncEditor?.disconnect();
@@ -71,6 +70,7 @@ const createStore = () =>
         set({
           syncClientState: 'idle',
           docSyncEditor: undefined,
+          computer: undefined,
         });
       }
     },

@@ -1,6 +1,5 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { Editor, useCreateEditor } from '@decipad/editor';
-import { Computer } from '@decipad/computer';
 import {
   ComputerContextProvider,
   EditorReadOnlyContext,
@@ -17,6 +16,7 @@ import {
   useNotebookState,
 } from '@decipad/notebook-state';
 import { useHistory } from 'react-router-dom';
+import { EMPTY } from 'rxjs';
 
 export interface NotebookProps {
   notebookId: string;
@@ -38,41 +38,32 @@ const InsideNotebookState = ({
   onDocsync,
 }: NotebookProps) => {
   // Computer
-  const [computer] = useState(() => new Computer());
-
   const slateBaseEditor = useMemo(createEditor, [notebookId]);
 
   // User warning
 
   const toast = useToast();
   const [session] = useSession();
-  const warning: string | false =
-    readOnly &&
-    `Changes to this notebook are not saved${
-      (session?.user &&
-        '. Please duplicate to customize and make it your own.') ||
-      ''
-    }`;
-  const [toastedWarning, setToastedWarning] = useState(false);
 
   // DocSync
 
   const {
     syncClientState,
     docSyncEditor,
-    initDocSync,
+    computer,
+    init,
     loadedFromRemote,
     timedOutLoadingFromRemote,
     hasLocalChanges,
-    destroyDocSync,
+    destroy,
   } = useNotebookState();
   useEffect(() => {
     if (syncClientState === 'idle') {
-      initDocSync(slateBaseEditor as MyEditor, notebookId, {
+      init(slateBaseEditor as MyEditor, notebookId, {
         authSecret: secret,
       });
     }
-  }, [initDocSync, notebookId, secret, slateBaseEditor, syncClientState]);
+  }, [init, notebookId, secret, slateBaseEditor, syncClientState]);
 
   // Editor
   // Needs to be created last so other editor (e.g. docsync editor) wrapping editor functions
@@ -91,11 +82,29 @@ const InsideNotebookState = ({
     }
   }, [editor, onEditor]);
 
+  // docSync
+
   useEffect(() => {
     if (docSyncEditor) {
       onDocsync(docSyncEditor);
     }
   }, [docSyncEditor, onDocsync]);
+
+  const history = useHistory();
+  useEffect(() => {
+    return history.listen(destroy);
+  }, [destroy, history]);
+
+  // changes warning
+
+  const warning: string | false =
+    readOnly &&
+    `Changes to this notebook are not saved${
+      (session?.user &&
+        '. Please duplicate to customize and make it your own.') ||
+      ''
+    }`;
+  const [toastedWarning, setToastedWarning] = useState(false);
 
   useEffect(() => {
     if (warning && hasLocalChanges && !toastedWarning) {
@@ -104,21 +113,18 @@ const InsideNotebookState = ({
     }
   }, [editor, hasLocalChanges, toast, toastedWarning, warning]);
 
-  const computerObservable = useMemo(
-    () => computer.results.asObservable(),
-    [computer.results]
-  );
+  // computer
 
-  const history = useHistory();
-  useEffect(() => {
-    return history.listen(destroyDocSync);
-  }, [destroyDocSync, history]);
+  const computerObservable = useMemo(
+    () => computer?.results.asObservable(),
+    [computer?.results]
+  );
 
   return (
     (editor && (
       <ComputerContextProvider computer={computer}>
         <EditorReadOnlyContext.Provider value={readOnly}>
-          <ResultsContext.Provider value={computerObservable}>
+          <ResultsContext.Provider value={computerObservable || EMPTY}>
             <NotebookPage
               notebook={
                 <Editor
