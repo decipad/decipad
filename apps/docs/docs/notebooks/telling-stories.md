@@ -12,11 +12,11 @@ To organize your notebooks and help tell your story, pick a name for you noteboo
 
 ## Writing & Styling
 
-### Titles & Sub-Titles
+### Heading & Sub-Headings
 
 Add headings to you notebook with the '/' command in any paragraph by selecting 'Heading' or 'Sub-heading'.
 
-In alternative, you can use the markdown notation. '\#' followed by "Your Title" or '\#\#' followed by "Your Sub-Title" to insert them into any paragraph.
+In alternative, you can use the markdown notation. '\#' followed by "Your Heading" or '\#\#' followed by "Your Sub-Heading" to insert them into any paragraph.
 
 ### Styling Paragraphs
 
