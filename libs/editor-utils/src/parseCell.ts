@@ -30,7 +30,7 @@ export function parseCell(
 
       return astNode(
         'function-call',
-        astNode('funcref', 'implicit*'),
+        astNode('funcref', '*'),
         astNode('argument-list', literal, unit)
       );
     }
