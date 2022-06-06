@@ -17,7 +17,7 @@ import {
   CreateNotebookMutation,
   DeleteNotebookMutation,
   DuplicateNotebookMutation,
-  GetWorkspacesQuery,
+  GetWorkspacesWithPadsQuery,
   ImportNotebookMutation,
   CreateWorkspace,
   RenameWorkspace,
@@ -43,7 +43,7 @@ const Workspace: FC = () => {
   const toast = useToast();
   // TODO why any
   const [result] = useQuery({
-    query: GetWorkspacesQuery,
+    query: GetWorkspacesWithPadsQuery,
   });
 
   const createNotebook = useMutation(CreateNotebookMutation)[1];

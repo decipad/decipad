@@ -1,4 +1,4 @@
-export const GetWorkspacesQuery = `
+export const GetWorkspacesWithPadsQuery = `
 query GetWorkspaces {
   workspaces {
     id
@@ -51,9 +51,10 @@ mutation ImportPad($workspaceId: ID!, $source: String!) {
 }
 `;
 
+export const CREATE_WORKSPACE = 'createWorkspace';
 export const CreateWorkspace = `
   mutation CreateWorkspace($name: String!) {
-    createWorkspace(workspace: { name: $name }) {
+    ${CREATE_WORKSPACE}(workspace: { name: $name }) {
       id
       name
     }
@@ -69,6 +70,7 @@ export const RenameWorkspace = `
   }
 `;
 
+export const REMOVE_WORKSPACE = 'removeWorkspace';
 export const DeleteWorkspace = `
   mutation DeleteWorkspace($id: ID!) {
     removeWorkspace(id: $id)
