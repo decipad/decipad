@@ -90,7 +90,7 @@ it('can timeout', (done) => {
 
   const nums: number[] = [];
 
-  timeout(2).then(() => {
+  timeout(20).then(() => {
     nums.push(1);
 
     expect(nums).toEqual([0, 1]);
@@ -98,5 +98,5 @@ it('can timeout', (done) => {
   });
   setTimeout(() => {
     nums.push(0);
-  }, 1);
+  }, 10);
 });
