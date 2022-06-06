@@ -98,5 +98,5 @@ it('can timeout', (done) => {
   });
   setTimeout(() => {
     nums.push(0);
-  }, 10);
+  }, 1);
 });
