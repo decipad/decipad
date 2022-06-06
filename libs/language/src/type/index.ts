@@ -244,11 +244,11 @@ export class Type {
     return withColumnSize(this, columnSize);
   }
 
-  withAtParentIndex(): Type {
-    return withAtParentIndex(this);
+  withAtParentIndex(parentIndex?: number): Type {
+    return withAtParentIndex(this, parentIndex);
   }
 
-  withMinimumColumnCount(columnSize = 1): Type {
+  withMinimumColumnCount(columnSize: number | 'unknown' | null): Type {
     return withMinimumColumnCount(this, columnSize);
   }
 

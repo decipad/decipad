@@ -17,12 +17,7 @@ export const inferVariable = (
   if (!variable) {
     return t.impossible(InferError.missingVariable(refName(varName)));
   } else if (expectedDim && getIndexName(variable) !== expectedDim) {
-    const expectedTable = expectedDim
-      ? context.stack.get(expectedDim)
-      : undefined;
-    return t.impossible(
-      InferError.expectedTableAndAssociatedColumn(expectedTable, variable)
-    );
+    return t.impossible(InferError.expectedAssociatedColumn(variable));
   } else {
     return variable.isColumn();
   }

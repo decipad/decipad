@@ -1,6 +1,6 @@
 import { Result } from '@decipad/computer';
 import { css } from '@emotion/react';
-import React, { ComponentProps, ReactNode, useState } from 'react';
+import React, { ComponentProps, ReactNode } from 'react';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
 import {
@@ -12,7 +12,6 @@ import {
 } from '../../primitives';
 import { blockAlignment, codeBlock } from '../../styles';
 import { isTabularType } from '../../utils/results';
-import { CodeResultProps } from '../../types/index';
 
 const { lineHeight } = codeBlock;
 
@@ -59,8 +58,7 @@ const inlineStyles = css({
   justifySelf: 'end',
   alignSelf: 'center',
 
-  userSelect: 'all',
-  cursor: 'grab',
+  userSelect: 'none',
 });
 
 const codeStyles = (variant: CodeLineProps['variant']) =>
@@ -91,10 +89,6 @@ const expandedResultStyles = css(p14Medium, {
   marginTop: '4px',
 });
 
-const grabbingStyles = css({
-  cursor: 'grabbing',
-});
-
 interface CodeLineProps {
   readonly variant?: 'table' | 'standalone';
   readonly children: ReactNode;
@@ -102,8 +96,6 @@ interface CodeLineProps {
   readonly highlight?: boolean;
   readonly result?: Result.Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
-  readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
-  readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
 }
 
 export const CodeLine = ({
@@ -113,11 +105,7 @@ export const CodeLine = ({
   highlight = false,
   result,
   syntaxError,
-  onDragStartInlineResult,
-  onDragStartCell,
 }: CodeLineProps): ReturnType<React.FC> => {
-  const [grabbing, setGrabbing] = useState(false);
-
   const hasResult = result != null;
   const hasTypeError = result != null && result.type.kind === 'type-error';
   const hasSyntaxError = syntaxError != null;
@@ -134,16 +122,7 @@ export const CodeLine = ({
     <div css={spacingStyles(variant)} spellCheck={false}>
       <div css={[codeLineStyles(variant), highlight && highlightedLineStyles]}>
         <code css={codeStyles(variant)}>{children}</code>
-        <div
-          css={[inlineStyles, grabbing && grabbingStyles]}
-          contentEditable={false}
-          draggable
-          onDragStart={(e) => {
-            onDragStartInlineResult?.(e);
-            setGrabbing(true);
-          }}
-          onDragEnd={() => setGrabbing(false)}
-        >
+        <div css={inlineStyles} contentEditable={false}>
           {renderInlineResult &&
             !hasSyntaxError &&
             result && ( // The typescript gods demand me to this
@@ -159,11 +138,7 @@ export const CodeLine = ({
         </div>
         {renderExpandedResult && result && (
           <output css={expandedResultStyles} contentEditable={false}>
-            <CodeResult
-              {...result}
-              variant="block"
-              onDragStartCell={onDragStartCell}
-            />
+            <CodeResult {...result} variant="block" />
           </output>
         )}
       </div>

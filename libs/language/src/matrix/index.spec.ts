@@ -179,7 +179,7 @@ describe('matrix op inference', () => {
     ).toMatchObject({
       errorCause: {
         spec: {
-          errType: 'expected-table-and-associated-column',
+          errType: 'expected-associated-column',
         },
       },
     });
@@ -196,7 +196,7 @@ describe('matrix op inference', () => {
     ).toMatchObject({
       errorCause: {
         spec: {
-          errType: 'expected-table-and-associated-column',
+          errType: 'expected-associated-column',
         },
       },
     });

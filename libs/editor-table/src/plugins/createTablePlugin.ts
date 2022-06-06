@@ -1,24 +1,21 @@
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
-  ELEMENT_TABLE_COLUMN_FORMULA,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
+  ELEMENT_TABLE_COLUMN_FORMULA,
   MyPlatePlugin,
-  MyWithOverride,
 } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
 import { decorateTextSyntax } from '@decipad/editor-utils';
-import { withTable } from '@udecode/plate';
-import { isEnabled } from '@decipad/feature-flags';
 import {
   Table,
-  TableCaption,
   TableCell,
-  TableColumnFormula,
   TableHeaderCell,
   TableRow,
+  TableCaption,
+  TableColumnFormula,
 } from '../components';
 import { createArrowCellNavigationPlugin } from './createArrowCellNavigationPlugin';
 import {
@@ -32,8 +29,6 @@ import { createNormalizeTableFormulaCellsPlugin } from './createNormalizeTableFo
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 import { createPreventDeleteTableFromCaptionPlugin } from './createPreventDeleteTableFromCaptionPlugin';
-import { createCellFormulaShortcutPlugin } from './createCellFormulaShortcutPlugin';
-import { createCursorFocusPlugin } from './createCursorFocusPlugin';
 
 type Attributes =
   | {
@@ -50,9 +45,6 @@ export const createTablePlugin = (computer: Computer): MyPlatePlugin => ({
   deserializeHtml: {
     rules: [{ validNodeName: 'TABLE' }],
   },
-  withOverrides: isEnabled('TABLE_CELL_SELECTION')
-    ? (withTable as MyWithOverride)
-    : undefined,
   plugins: [
     createPreventEnterToCreateCellPlugin(),
     createPreventDeleteTableFromCaptionPlugin(),
@@ -60,13 +52,11 @@ export const createTablePlugin = (computer: Computer): MyPlatePlugin => ({
     createNormalizeTableFormulaCellsPlugin(),
     createDecorateTableCellUnitsPlugin(),
     createArrowCellNavigationPlugin(),
-    createCursorFocusPlugin(),
     // TODO: enable this
     // createExtraColumnPlaceholderPlugin(),
     // TODO: enable this
     // createExtraRowPlaceholderPlugin(),
     createNormalizeTableFormulaPlugin(),
-    createCellFormulaShortcutPlugin(),
     {
       key: ELEMENT_TABLE_CAPTION,
       isElement: true,

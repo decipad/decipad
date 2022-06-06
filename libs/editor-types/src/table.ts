@@ -1,7 +1,6 @@
-import type { SerializedTypes } from '@decipad/computer';
-
-import type { EmptyText, Text } from '.';
-import type {
+import type { EmptyText } from '.';
+import { Text } from '.';
+import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TABLE_COLUMN_FORMULA,
@@ -12,24 +11,7 @@ import type {
   ELEMENT_TR,
 } from './element-kinds';
 import type { BaseElement } from './value';
-
-export type TableCellType =
-  | SerializedTypes.Number
-  | SerializedTypes.String
-  | SerializedTypes.Boolean
-  | SerializedTypes.Date
-  | Readonly<{ kind: 'table-formula' }>;
-
-export interface TableColumn {
-  columnName: string;
-  cells: string[];
-  cellType: TableCellType;
-}
-
-export interface TableData {
-  variableName: string;
-  columns: TableColumn[];
-}
+import type { TableCellType, TableData } from './tables-legacy';
 
 export interface TableColumnFormulaElement extends BaseElement {
   type: typeof ELEMENT_TABLE_COLUMN_FORMULA;

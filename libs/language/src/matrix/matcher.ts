@@ -74,9 +74,7 @@ export const inferMatchers = async (
   }
 
   if (getCardinality(dimension) !== 2 && !getIndexName(dimension)) {
-    return t.impossible(
-      InferError.expectedTableAndAssociatedColumn(dimension, undefined)
-    );
+    return t.impossible(InferError.expectedAssociatedColumn(dimension));
   }
 
   if (needleExp == null) {

@@ -147,28 +147,32 @@ export const withColumnSize = checker(
   }
 );
 
-export const withMinimumColumnCount = checker(
-  (me: Type, minColumns: number) => {
-    const columnCount = (me.columnTypes ?? []).length;
-    if (columnCount >= minColumns) {
-      return me;
-    } else {
-      return me.withErrorCause(
-        `Expected table with at least ${minColumns} column${
-          minColumns === 1 ? '' : 's'
-        }`
-      );
-    }
-  }
-);
-
-export const withAtParentIndex = checker((me: Type) => {
-  if (me.atParentIndex != null) {
+export const withMinimumColumnCount = (
+  me: Type,
+  minimumColumnSize: number | 'unknown' | null
+) => {
+  const columnCount = (me.columnTypes ?? []).length;
+  if (
+    minimumColumnSize === 'unknown' ||
+    minimumColumnSize === null ||
+    (minimumColumnSize !== null && columnCount >= minimumColumnSize)
+  ) {
     return me;
   } else {
     return me.withErrorCause(
-      InferError.expectedTableAndAssociatedColumn(null, me)
+      `Incompatible minimum column count: ${columnCount} and ${minimumColumnSize}`
     );
+  }
+};
+
+export const withAtParentIndex = checker((me: Type, atParentIndex?: number) => {
+  if (
+    (atParentIndex == null && me.atParentIndex != null) ||
+    (atParentIndex != null && me.atParentIndex === atParentIndex)
+  ) {
+    return me;
+  } else {
+    return me.withErrorCause(InferError.expectedColumnContained());
   }
 });
 

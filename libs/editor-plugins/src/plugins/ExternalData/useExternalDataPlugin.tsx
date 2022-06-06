@@ -58,9 +58,7 @@ export const useExternalDataPlugin = ({
           const dataImport = externalDataImports.find(
             (i) => i.blockId === blockId
           );
-          if (dataImport) {
-            Object.assign(dataImport, changes);
-          }
+          Object.assign(dataImport, changes);
         })
       );
     },

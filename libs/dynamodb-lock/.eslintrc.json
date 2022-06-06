@@ -1,7 +1,4 @@
 {
   "extends": ["../../libs/eslint-config-decipad"],
-  "ignorePatterns": ["!**/*"],
-  "rules": {
-    "jest/no-standalone-expect": "off"
-  }
+  "ignorePatterns": ["!**/*"]
 }

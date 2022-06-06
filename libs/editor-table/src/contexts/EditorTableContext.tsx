@@ -1,7 +1,8 @@
 import { TableCellType } from '@decipad/editor-types';
 import { createContext, useContext } from 'react';
+import { DeepReadonly } from 'utility-types';
 
-export type EditorTableContextValue = Readonly<{
+export type EditorTableContextValue = DeepReadonly<{
   blockId: string;
   cellTypes: TableCellType[];
 }>;
