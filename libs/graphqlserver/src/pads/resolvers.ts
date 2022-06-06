@@ -250,7 +250,21 @@ const resolvers = {
 
   Pad: {
     access: padResource.access,
-    myPermissionType: padResource.myPermissionType,
+    myPermissionType: async (
+      parent: PadRecord,
+      params: unknown,
+      context: GraphqlContext
+    ) => {
+      const permissionType = await padResource.myPermissionType(
+        parent,
+        params,
+        context
+      );
+      if (permissionType == null && parent.isPublic) {
+        return 'READ';
+      }
+      return permissionType;
+    },
 
     async workspace(pad: PadRecord): Promise<WorkspaceRecord | undefined> {
       const data = await tables();
