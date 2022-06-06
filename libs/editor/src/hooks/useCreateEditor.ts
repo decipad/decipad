@@ -1,10 +1,11 @@
 import { useNotebookTitlePlugin } from '@decipad/editor-plugins';
 import { Computer } from '@decipad/computer';
 import { useMemo } from 'react';
-import { createTPlateEditor, MyEditor } from '@decipad/editor-types';
-import * as configuration from './configuration';
+import { MyEditor } from '@decipad/editor-types';
+import * as configuration from '../configuration';
+import { createEditor } from '../utils/createEditor';
 
-export interface CreateEditorProps {
+export interface UseCreateEditorProps {
   editor?: MyEditor;
   notebookId: string;
   readOnly: boolean;
@@ -16,7 +17,7 @@ export const useCreateEditor = ({
   notebookId,
   readOnly = false,
   computer,
-}: CreateEditorProps) => {
+}: UseCreateEditorProps) => {
   const notebookTitlePlugin = useNotebookTitlePlugin({
     notebookId,
     readOnly,
@@ -29,8 +30,8 @@ export const useCreateEditor = ({
 
   const editor = useMemo(
     () =>
-      createTPlateEditor({
-        id: notebookId,
+      createEditor({
+        notebookId,
         editor: slateEditor,
         plugins: editorPlugins,
       }),

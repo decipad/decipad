@@ -31,6 +31,7 @@ import {
   createTAutoformatPlugin,
   ELEMENT_PARAGRAPH,
   MyEditor,
+  MyPlatePlugin,
   MyValue,
 } from '@decipad/editor-types';
 import {
@@ -54,7 +55,7 @@ import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
-export const plugins = (computer: Computer) =>
+export const plugins = (computer: Computer): MyPlatePlugin[] =>
   createPlugins<MyValue, MyEditor>(
     [
       // basic blocks
