@@ -20,7 +20,7 @@ export const PowerHeader: FC<PowerHeaderProps> = ({
   onHover,
   hover,
 }) => {
-  if (!type || !value) {
+  if (type == null || value == null) {
     return null;
   }
 
