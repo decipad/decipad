@@ -11,16 +11,18 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { useMutation, useQuery } from 'urql';
-import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
 import {
-  DUPLICATE_NOTEBOOK,
-  GET_NOTEBOOK_BY_ID,
-  GET_WORKSPACES,
-  SHARE_NOTEBOOK_WITH_SECRET,
-  UNSHARE_NOTEBOOK_WITH_SECRET,
-  UPDATE_NOTEBOOK_ICON,
-} from './queries';
+  PermissionType,
+  useDuplicateNotebookMutation,
+  useGetNotebookByIdQuery,
+  useGetWorkspacesIDsQuery,
+  useShareNotebookWithSecretMutation,
+  useUnshareNotebookWithSecretMutation,
+  useUpdateNotebookIconMutation,
+} from '../../graphql/generated';
+import { ErrorPage } from '../../meta';
+import { Loading } from '../../meta/Loading';
+import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
 
 const loadTopbar = () =>
   import(/* webpackChunkName: "editor-topbar" */ './Topbar');
@@ -45,24 +47,18 @@ const NotebookPage: FC = () => {
     secret,
   } = useRouteParams(notebooks({}).notebook);
 
-  const [result] = useQuery({
-    query: GET_NOTEBOOK_BY_ID,
-    variables: { id: notebookId },
-  });
-  const updateNotebookIcon = useMutation(UPDATE_NOTEBOOK_ICON)[1];
+  const [result] = useGetNotebookByIdQuery({ variables: { id: notebookId } });
+  const updateNotebookIcon = useUpdateNotebookIconMutation()[1];
 
-  const { data } = result;
-  const { getPadById: notebook } = data;
+  const { data, error, fetching } = result;
 
-  const isReadOnly = notebook.myPermissionType === 'READ';
+  const isReadOnly = data?.getPadById?.myPermissionType === 'READ';
 
   const onIconChange = useCallback(
     (newIcon: string) => {
       updateNotebookIcon({
-        variables: {
-          id: notebookId,
-          icon: newIcon,
-        },
+        id: notebookId,
+        icon: newIcon,
       });
     },
     [notebookId, updateNotebookIcon]
@@ -72,35 +68,33 @@ const NotebookPage: FC = () => {
     (newIconColor: string) => {
       setIconColor(newIconColor as IconColor);
       updateNotebookIcon({
-        variables: {
-          id: notebookId,
-          icon: `${icon}-${newIconColor}`,
-        },
+        id: notebookId,
+        icon: `${icon}-${newIconColor}`,
       });
     },
     [icon, notebookId, updateNotebookIcon]
   );
 
-  const unshareNotebook = useMutation(UNSHARE_NOTEBOOK_WITH_SECRET)[1];
-  const shareNotebook = useMutation(SHARE_NOTEBOOK_WITH_SECRET)[1];
+  const unshareNotebook = useUnshareNotebookWithSecretMutation()[1];
+  const shareNotebook = useShareNotebookWithSecretMutation()[1];
 
   // Set the share toggle button to be active if the notebook has secrets
   useEffect(() => {
-    if (notebook && notebook.access.secrets[0]?.secret) {
-      setSharingSecret(notebook.access.secrets[0].secret);
+    if (data?.getPadById && data.getPadById?.access.secrets[0]?.secret) {
+      setSharingSecret(data.getPadById.access.secrets[0].secret);
     } else {
       setSharingSecret('');
     }
 
     const { newIcon, newIconColor, ok } = parseIconColorFromIdentifier(
-      notebook?.icon
+      data?.getPadById?.icon
     );
 
     if (ok && newIcon && newIconColor) {
       setIcon(newIcon as Icon);
       setIconColor(newIconColor as IconColor);
     }
-  }, [notebook]);
+  }, [data]);
 
   const onShareToggleClick = useCallback(async () => {
     if (sharingSecret) {
@@ -112,43 +106,42 @@ const NotebookPage: FC = () => {
     } else {
       await shareNotebook({
         id: notebookId,
-        permissionType: notebook.myPermissionType,
+        permissionType: data?.getPadById?.myPermissionType as PermissionType,
         canComment: false,
       });
     }
-  }, [
-    shareNotebook,
-    sharingSecret,
-    unshareNotebook,
-    notebookId,
-    notebook.myPermissionType,
-  ]);
+  }, [shareNotebook, sharingSecret, unshareNotebook, notebookId, data]);
 
-  const [workspaces] = useQuery({
-    query: GET_WORKSPACES,
-  });
-  const duplicateNotebook = useMutation(DUPLICATE_NOTEBOOK)[1];
+  const [workspaces] = useGetWorkspacesIDsQuery();
+  const duplicateNotebook = useDuplicateNotebookMutation()[1];
 
   const onDuplicateNotebook = useCallback(async () => {
-    const [firstWorkspace] = workspaces.data.workspaces;
+    if (workspaces.data) {
+      const [firstWorkspace] = workspaces.data.workspaces;
 
-    if (!editor) {
-      return;
+      if (!editor) {
+        return;
+      }
+      duplicateNotebook({
+        id: notebookId,
+        targetWorkspace: firstWorkspace.id,
+        document: serializeDocument(editor),
+      });
     }
-    const duplicateParams = {
-      id: notebookId,
-      targetWorkspace: firstWorkspace.id,
-      document: serializeDocument(editor),
-    };
-    duplicateNotebook({
-      variables: duplicateParams,
-    });
   }, [duplicateNotebook, editor, notebookId, workspaces]);
 
   const onRevertChanges = useCallback(async () => {
     await docsync?.removeLocalChanges();
     window.location.reload();
   }, [docsync]);
+
+  if (error) {
+    return <ErrorPage Heading="h1" wellKnown="404" />;
+  }
+
+  if (fetching) {
+    return <Loading />;
+  }
 
   // TODO lazy load Notebook
   return (
@@ -170,16 +163,20 @@ const NotebookPage: FC = () => {
         />
       }
       topbar={
-        <Topbar
-          workspace={workspaces.data.workspaces[0]}
-          notebook={notebook}
-          usersWithAccess={notebook.access.users}
-          permission={notebook.myPermissionType}
-          sharingSecret={sharingSecret}
-          onToggleShare={onShareToggleClick}
-          onRevertChanges={onRevertChanges}
-          onDuplicateNotebook={onDuplicateNotebook}
-        />
+        <>
+          {data?.getPadById && workspaces.data && (
+            <Topbar
+              workspace={workspaces.data.workspaces[0]}
+              notebook={data.getPadById}
+              usersWithAccess={data.getPadById?.access.users}
+              permission={data.getPadById?.myPermissionType}
+              sharingSecret={sharingSecret}
+              onToggleShare={onShareToggleClick}
+              onRevertChanges={onRevertChanges}
+              onDuplicateNotebook={onDuplicateNotebook}
+            />
+          )}
+        </>
       }
     />
   );

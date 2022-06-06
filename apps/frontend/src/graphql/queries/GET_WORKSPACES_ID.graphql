@@ -1,0 +1,6 @@
+query GetWorkspacesIDs {
+  workspaces {
+    id
+    name
+  }
+}

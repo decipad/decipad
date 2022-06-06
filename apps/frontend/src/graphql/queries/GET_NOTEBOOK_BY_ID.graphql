@@ -1,0 +1,25 @@
+query GetNotebookById($id: ID!) {
+  getPadById(id: $id) {
+    id
+    name
+    myPermissionType
+    icon
+    access {
+      users {
+        user {
+          id
+          name
+        }
+        permission
+      }
+      secrets {
+        permission
+        secret
+      }
+    }
+    workspace {
+      id
+      name
+    }
+  }
+}
