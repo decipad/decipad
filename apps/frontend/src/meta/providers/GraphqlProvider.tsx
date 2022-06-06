@@ -1,3 +1,4 @@
+import { cacheExchange } from '@urql/exchange-graphcache';
 import { FC, ReactNode } from 'react';
 import {
   createClient,
@@ -5,12 +6,14 @@ import {
   fetchExchange,
   Provider as UrqlProvider,
 } from 'urql';
-import { cacheExchange } from '@urql/exchange-graphcache';
 import {
-  CREATE_WORKSPACE,
-  GetWorkspacesWithPadsQuery,
-  REMOVE_WORKSPACE,
-} from '../../workspaces/workspace/queries';
+  CreateWorkspaceMutation,
+  GetWorkspacesDocument,
+} from '../../graphql/generated';
+
+type CreateWorkspaceData = {
+  workspaces: CreateWorkspaceMutation[];
+};
 
 const client = createClient({
   url: new URL(`/graphql`, window.location.origin).toString(),
@@ -23,13 +26,16 @@ const client = createClient({
     cacheExchange({
       updates: {
         Mutation: {
-          [CREATE_WORKSPACE](result, _args, cache) {
-            cache.updateQuery({ query: GetWorkspacesWithPadsQuery }, (data) => {
-              data.workspaces.push(result.createWorkspace);
-              return data;
-            });
+          createWorkspace(result, _args, cache) {
+            cache.updateQuery(
+              { query: GetWorkspacesDocument },
+              (data: CreateWorkspaceData | null) => {
+                data?.workspaces.push(result.createWorkspace as any);
+                return data;
+              }
+            );
           },
-          [REMOVE_WORKSPACE](_result, args, cache) {
+          removeWorkspace(_result, args, cache: any) {
             cache.invalidate({
               __typename: 'Workspace',
               id: args.id,

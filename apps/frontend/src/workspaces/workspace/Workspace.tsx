@@ -10,19 +10,18 @@ import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/client';
 import { FC, lazy, useMemo } from 'react';
 import { Outlet, Route, Routes, useNavigate } from 'react-router-dom';
-import { useMutation, useQuery } from 'urql';
+import {
+  useCreateNotebookMutation,
+  useCreateWorkspaceMutation,
+  useDeleteNotebookMutation,
+  useDeleteWorkspaceMutation,
+  useDuplicateNotebookMutation,
+  useGetWorkspacesQuery,
+  useImportNotebookMutation,
+  useRenameWorkspaceMutation,
+} from '../../graphql/generated';
 import { ErrorPage, Frame } from '../../meta';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
-import {
-  CreateNotebookMutation,
-  DeleteNotebookMutation,
-  DuplicateNotebookMutation,
-  GetWorkspacesWithPadsQuery,
-  ImportNotebookMutation,
-  CreateWorkspace,
-  RenameWorkspace,
-  DeleteWorkspace,
-} from './queries';
 
 const loadTopbar = () =>
   import(/* webpackChunkName: "workspace-topbar" */ './Topbar');
@@ -42,17 +41,15 @@ const Workspace: FC = () => {
   const [session] = useSession();
   const toast = useToast();
   // TODO why any
-  const [result] = useQuery({
-    query: GetWorkspacesWithPadsQuery,
-  });
+  const [result] = useGetWorkspacesQuery();
 
-  const createNotebook = useMutation(CreateNotebookMutation)[1];
-  const deleteNotebook = useMutation(DeleteNotebookMutation)[1];
-  const duplicateNotebook = useMutation(DuplicateNotebookMutation)[1];
-  const importNotebook = useMutation(ImportNotebookMutation)[1];
-  const createWorkspace = useMutation(CreateWorkspace)[1];
-  const renameWorkspace = useMutation(RenameWorkspace)[1];
-  const deleteWorkspace = useMutation(DeleteWorkspace)[1];
+  const createNotebook = useCreateNotebookMutation()[1];
+  const deleteNotebook = useDeleteNotebookMutation()[1];
+  const duplicateNotebook = useDuplicateNotebookMutation()[1];
+  const importNotebook = useImportNotebookMutation()[1];
+  const createWorkspace = useCreateWorkspaceMutation()[1];
+  const renameWorkspace = useRenameWorkspaceMutation()[1];
+  const deleteWorkspace = useDeleteWorkspaceMutation()[1];
 
   const { data } = result;
 
@@ -202,7 +199,7 @@ const Workspace: FC = () => {
             <EditWorkspaceModal
               Heading="h1"
               name={currentWorkspace.name}
-              allowDelete={data?.workspaces.length > 1}
+              allowDelete={data?.workspaces && data?.workspaces?.length > 1}
               closeHref={currentWorkspaceRoute.$}
               onRename={(newName) =>
                 renameWorkspace({ id: currentWorkspace.id, name: newName })

@@ -628,6 +628,35 @@ export type WorkspacesChanges = {
   updated: Array<Workspace>;
 };
 
+export type CreateNotebookMutationVariables = Exact<{
+  workspaceId: Scalars['ID'];
+  name: Scalars['String'];
+}>;
+
+
+export type CreateNotebookMutation = { __typename?: 'Mutation', createPad: { __typename?: 'Pad', id: string, name: string } };
+
+export type CreateWorkspaceMutationVariables = Exact<{
+  name: Scalars['String'];
+}>;
+
+
+export type CreateWorkspaceMutation = { __typename?: 'Mutation', createWorkspace: { __typename?: 'Workspace', id: string, name: string } };
+
+export type DeleteNotebookMutationVariables = Exact<{
+  id: Scalars['ID'];
+}>;
+
+
+export type DeleteNotebookMutation = { __typename?: 'Mutation', removePad?: boolean | null };
+
+export type DeleteWorkspaceMutationVariables = Exact<{
+  id: Scalars['ID'];
+}>;
+
+
+export type DeleteWorkspaceMutation = { __typename?: 'Mutation', removeWorkspace?: boolean | null };
+
 export type DuplicateNotebookMutationVariables = Exact<{
   id: Scalars['ID'];
   targetWorkspace?: InputMaybe<Scalars['ID']>;
@@ -636,6 +665,22 @@ export type DuplicateNotebookMutationVariables = Exact<{
 
 
 export type DuplicateNotebookMutation = { __typename?: 'Mutation', duplicatePad: { __typename?: 'Pad', id: string, name: string } };
+
+export type ImportNotebookMutationVariables = Exact<{
+  workspaceId: Scalars['ID'];
+  source: Scalars['String'];
+}>;
+
+
+export type ImportNotebookMutation = { __typename?: 'Mutation', importPad: { __typename?: 'Pad', id: string, name: string } };
+
+export type RenameWorkspaceMutationVariables = Exact<{
+  id: Scalars['ID'];
+  name: Scalars['String'];
+}>;
+
+
+export type RenameWorkspaceMutation = { __typename?: 'Mutation', updateWorkspace: { __typename?: 'Workspace', id: string, name: string } };
 
 export type ShareNotebookWithSecretMutationVariables = Exact<{
   id: Scalars['ID'];
@@ -674,7 +719,54 @@ export type GetWorkspacesIDsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetWorkspacesIDsQuery = { __typename?: 'Query', workspaces: Array<{ __typename?: 'Workspace', id: string, name: string }> };
 
+export type GetWorkspacesQueryVariables = Exact<{ [key: string]: never; }>;
 
+
+export type GetWorkspacesQuery = { __typename?: 'Query', workspaces: Array<{ __typename?: 'Workspace', id: string, name: string, pads: { __typename?: 'PagedPadResult', items: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, createdAt?: any | null }> } }> };
+
+
+export const CreateNotebookDocument = gql`
+    mutation CreateNotebook($workspaceId: ID!, $name: String!) {
+  createPad(workspaceId: $workspaceId, pad: {name: $name}) {
+    id
+    name
+  }
+}
+    `;
+
+export function useCreateNotebookMutation() {
+  return Urql.useMutation<CreateNotebookMutation, CreateNotebookMutationVariables>(CreateNotebookDocument);
+};
+export const CreateWorkspaceDocument = gql`
+    mutation CreateWorkspace($name: String!) {
+  createWorkspace(workspace: {name: $name}) {
+    id
+    name
+  }
+}
+    `;
+
+export function useCreateWorkspaceMutation() {
+  return Urql.useMutation<CreateWorkspaceMutation, CreateWorkspaceMutationVariables>(CreateWorkspaceDocument);
+};
+export const DeleteNotebookDocument = gql`
+    mutation DeleteNotebook($id: ID!) {
+  removePad(id: $id)
+}
+    `;
+
+export function useDeleteNotebookMutation() {
+  return Urql.useMutation<DeleteNotebookMutation, DeleteNotebookMutationVariables>(DeleteNotebookDocument);
+};
+export const DeleteWorkspaceDocument = gql`
+    mutation DeleteWorkspace($id: ID!) {
+  removeWorkspace(id: $id)
+}
+    `;
+
+export function useDeleteWorkspaceMutation() {
+  return Urql.useMutation<DeleteWorkspaceMutation, DeleteWorkspaceMutationVariables>(DeleteWorkspaceDocument);
+};
 export const DuplicateNotebookDocument = gql`
     mutation DuplicateNotebook($id: ID!, $targetWorkspace: ID, $document: String) {
   duplicatePad(id: $id, targetWorkspace: $targetWorkspace, document: $document) {
@@ -686,6 +778,30 @@ export const DuplicateNotebookDocument = gql`
 
 export function useDuplicateNotebookMutation() {
   return Urql.useMutation<DuplicateNotebookMutation, DuplicateNotebookMutationVariables>(DuplicateNotebookDocument);
+};
+export const ImportNotebookDocument = gql`
+    mutation ImportNotebook($workspaceId: ID!, $source: String!) {
+  importPad(workspaceId: $workspaceId, source: $source) {
+    id
+    name
+  }
+}
+    `;
+
+export function useImportNotebookMutation() {
+  return Urql.useMutation<ImportNotebookMutation, ImportNotebookMutationVariables>(ImportNotebookDocument);
+};
+export const RenameWorkspaceDocument = gql`
+    mutation RenameWorkspace($id: ID!, $name: String!) {
+  updateWorkspace(id: $id, workspace: {name: $name}) {
+    id
+    name
+  }
+}
+    `;
+
+export function useRenameWorkspaceMutation() {
+  return Urql.useMutation<RenameWorkspaceMutation, RenameWorkspaceMutationVariables>(RenameWorkspaceDocument);
 };
 export const ShareNotebookWithSecretDocument = gql`
     mutation ShareNotebookWithSecret($id: ID!, $permissionType: PermissionType!, $canComment: Boolean!) {
@@ -762,4 +878,24 @@ export const GetWorkspacesIDsDocument = gql`
 
 export function useGetWorkspacesIDsQuery(options?: Omit<Urql.UseQueryArgs<GetWorkspacesIDsQueryVariables>, 'query'>) {
   return Urql.useQuery<GetWorkspacesIDsQuery>({ query: GetWorkspacesIDsDocument, ...options });
+};
+export const GetWorkspacesDocument = gql`
+    query GetWorkspaces {
+  workspaces {
+    id
+    name
+    pads(page: {maxItems: 10000}) {
+      items {
+        id
+        name
+        icon
+        createdAt
+      }
+    }
+  }
+}
+    `;
+
+export function useGetWorkspacesQuery(options?: Omit<Urql.UseQueryArgs<GetWorkspacesQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetWorkspacesQuery>({ query: GetWorkspacesDocument, ...options });
 };
