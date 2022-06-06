@@ -16,6 +16,7 @@ import {
   NotebookStateProvider,
   useNotebookState,
 } from '@decipad/notebook-state';
+import { useHistory } from 'react-router-dom';
 
 export interface NotebookProps {
   notebookId: string;
@@ -63,6 +64,7 @@ const InsideNotebookState = ({
     loadedFromRemote,
     timedOutLoadingFromRemote,
     hasLocalChanges,
+    destroyDocSync,
   } = useNotebookState();
   useEffect(() => {
     if (syncClientState === 'idle') {
@@ -106,6 +108,11 @@ const InsideNotebookState = ({
     () => computer.results.asObservable(),
     [computer.results]
   );
+
+  const history = useHistory();
+  useEffect(() => {
+    return history.listen(destroyDocSync);
+  }, [destroyDocSync, history]);
 
   return (
     (editor && (

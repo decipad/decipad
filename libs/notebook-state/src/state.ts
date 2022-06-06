@@ -10,6 +10,7 @@ export interface NotebookState {
     notebookId: string,
     options: DocSyncOptions
   ) => void;
+  destroyDocSync: () => void;
   connected: boolean;
   loadedFromLocal: boolean;
   loadedFromRemote: boolean;
