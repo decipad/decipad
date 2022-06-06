@@ -21,19 +21,25 @@ const caretRightWrapper = css({
 interface TriggerMenuItemProps {
   readonly children: ReactNode;
   readonly icon?: ReactNode;
+  readonly isSub?: boolean;
 }
 
 export const TriggerMenuItem: FC<TriggerMenuItemProps> = ({
   children,
   icon,
+  isSub,
 }) => {
+  const DropdownMenuTriggerElement = isSub
+    ? RadixDropdownMenu.SubTrigger
+    : RadixDropdownMenu.Trigger;
+
   return (
-    <RadixDropdownMenu.TriggerItem css={menu.itemStyles}>
+    <DropdownMenuTriggerElement css={menu.itemStyles}>
       {icon != null && <span css={iconWrapperStyles}>{icon}</span>}
       <span css={childrenWrapperStyles}>{children}</span>
       <span css={caretRightWrapper}>
         <Caret variant="right" />
       </span>
-    </RadixDropdownMenu.TriggerItem>
+    </DropdownMenuTriggerElement>
   );
 };

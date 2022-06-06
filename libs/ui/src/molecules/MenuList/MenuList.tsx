@@ -57,7 +57,27 @@ type MenuListProps = (
   readonly children: ReactNode;
   readonly open?: boolean;
   readonly onChangeOpen?: (newOpen: boolean) => void;
+  readonly isSub?: boolean;
 };
+
+function getSubElementType(isSub: boolean | undefined) {
+  const DropdownMenuTopElement = isSub
+    ? RadixDropdownMenu.Sub
+    : RadixDropdownMenu.Root;
+
+  const DropdownMenuContentElement = isSub
+    ? RadixDropdownMenu.SubContent
+    : RadixDropdownMenu.Content;
+
+  const DropdownMenuTriggerElement = isSub
+    ? RadixDropdownMenu.SubTrigger
+    : RadixDropdownMenu.Trigger;
+  return {
+    DropdownMenuTriggerElement,
+    DropdownMenuTopElement,
+    DropdownMenuContentElement,
+  };
+}
 
 export const MenuList = ({
   children,
@@ -69,6 +89,7 @@ export const MenuList = ({
 
   open,
   onChangeOpen,
+  isSub,
 
   dropdown = !root,
 }: MenuListProps): ReturnType<FC> => {
@@ -81,10 +102,16 @@ export const MenuList = ({
     throw new Error('Non-root MenuList must be nested in another MenuList');
   }
 
+  const {
+    DropdownMenuTriggerElement,
+    DropdownMenuTopElement,
+    DropdownMenuContentElement,
+  } = getSubElementType(isSub);
+
   let triggerNode: ReactNode;
   if (root) {
     triggerNode = (
-      <RadixDropdownMenu.Trigger asChild>{trigger}</RadixDropdownMenu.Trigger>
+      <DropdownMenuTriggerElement asChild>{trigger}</DropdownMenuTriggerElement>
     );
   } else if (isElement(itemTrigger) && itemTrigger.type === TriggerMenuItem) {
     triggerNode = itemTrigger;
@@ -94,14 +121,14 @@ export const MenuList = ({
 
   return (
     <Depth.Provider value={depth}>
-      <RadixDropdownMenu.Root
+      <DropdownMenuTopElement
         open={open}
         onOpenChange={onChangeOpen}
         modal={dropdown}
       >
         {triggerNode}
         <div css={dropdown || undropdownifyContentStyles}>
-          <RadixDropdownMenu.Content
+          <DropdownMenuContentElement
             css={styles}
             align="start"
             portalled={dropdown}
@@ -128,9 +155,9 @@ export const MenuList = ({
                 'Expected all children to be menu lists or menu items'
               );
             })}
-          </RadixDropdownMenu.Content>
+          </DropdownMenuContentElement>
         </div>
-      </RadixDropdownMenu.Root>
+      </DropdownMenuTopElement>
     </Depth.Provider>
   );
 };
