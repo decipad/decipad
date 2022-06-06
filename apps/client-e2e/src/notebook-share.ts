@@ -27,7 +27,9 @@ describe('notebook share', () => {
   test('click share button and extract text', async () => {
     const linkSelector = 'text=//n/hello-world/';
     await page.click('text=share');
-    await page.click('[aria-checked="false"]');
+    const checkboxes = await page.$$('[aria-checked="false"]');
+    expect(checkboxes).toHaveLength(2);
+    await checkboxes[1].click();
     await percySnapshot(page, 'Notebook: Share Popover');
     await page.waitForSelector(linkSelector);
 

@@ -17,14 +17,12 @@ export const DUPLICATE_PAD = gql`
 export const useDuplicateNotebook = (
   notebookId: string,
   targetWorkspaceId: string,
-  document?: string,
   secret?: string
 ): MutationTuple<DuplicatePad, DuplicatePadVariables> =>
   useMutation<DuplicatePad, DuplicatePadVariables>(DUPLICATE_PAD, {
     variables: {
       id: notebookId,
       targetWorkspace: targetWorkspaceId,
-      document,
     },
     context: {
       headers: {

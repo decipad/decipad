@@ -155,13 +155,15 @@ const resolvers = {
       context: GraphqlContext
     ): Promise<Pad> {
       const resource = `/pads/${id}`;
-      await isAuthenticatedAndAuthorized(resource, context, 'READ');
-
       const data = await tables();
       const previousPad = await data.pads.get({ id });
 
       if (!previousPad) {
         throw new UserInputError('No such pad');
+      }
+
+      if (!previousPad.isPublic) {
+        await isAuthenticatedAndAuthorized(resource, context, 'READ');
       }
 
       previousPad.name = `Copy of ${previousPad.name}`;

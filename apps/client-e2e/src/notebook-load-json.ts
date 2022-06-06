@@ -65,7 +65,10 @@ describe('notebook load json', () => {
   it('navigates to shared notebook link', async () => {
     const linkSelector = 'text=//n/Everything-everywhere-all-at-once/';
     await page.click('text=share');
-    await page.click('[aria-checked="false"]');
+    const checkboxes = await page.$$('[aria-checked="false"]');
+    expect(checkboxes).toHaveLength(2);
+    await checkboxes[1].click();
+
     await page.waitForSelector(linkSelector);
 
     sharedNotebookLink = await page.innerText(linkSelector);
