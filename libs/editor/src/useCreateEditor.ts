@@ -29,6 +29,7 @@ export const useCreateEditor = ({
 
   const editor = useMemo(
     () =>
+      slateEditor &&
       createTPlateEditor({
         id: notebookId,
         editor: slateEditor,
