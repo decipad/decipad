@@ -100,8 +100,12 @@ const variableNameStyles = css({
     right: 0,
     top: 0,
     position: 'absolute',
-    background: 'linear-gradient(90deg, #ffffff00, #ffffff)',
     pointerEvents: 'none',
+    background: `linear-gradient(
+      90deg,
+      transparent,
+      ${cssVar('backgroundColor')}
+    )`,
   },
 });
 
@@ -135,7 +139,7 @@ export const VariableEditor = ({
                 // VariableEditor's typings, so we know things will be ok in the end, we just need
                 // TS to shut up.
                 <VariableEditorMenu
-                  {...(menuProps as unknown)}
+                  {...(menuProps as ComponentProps<typeof VariableEditorMenu>)}
                   trigger={
                     <button css={buttonWrapperStyles}>
                       <Ellipsis />
@@ -148,7 +152,7 @@ export const VariableEditor = ({
           {childrenArray[1]}
         </div>
       </div>
-      <div css={addNewWrapperStyles}>
+      <div css={addNewWrapperStyles} contentEditable={false}>
         {!readOnly && <AddNew onAdd={onAdd}></AddNew>}
       </div>
     </div>
