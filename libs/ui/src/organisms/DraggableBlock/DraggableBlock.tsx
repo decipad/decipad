@@ -1,6 +1,7 @@
 import { BlockIsActiveProvider } from '@decipad/react-contexts';
 import { FC, Fragment, ReactNode, RefObject, useState } from 'react';
 import { ConnectDragSource } from 'react-dnd';
+import { css } from '@emotion/react';
 import { BlockDragHandle } from '..';
 import { DropLine, EditorBlock } from '../../atoms';
 import {
@@ -14,6 +15,15 @@ const handleAndMenuReservedSpace = 172;
 const totalSpaceWithGap = handleAndMenuReservedSpace + editorLayout.gutterGap;
 
 const draggingOpacity: Opacity = 0.4;
+
+const blockWrapperStyle = css({ position: 'relative' });
+const dropLineStyle = css({ position: 'absolute', width: '100%' });
+
+const dropLineEl = (
+  <div contentEditable={false} css={dropLineStyle}>
+    <DropLine />
+  </div>
+);
 
 interface DraggableBlockProps {
   readonly isBeingDragged?: boolean;
@@ -113,18 +123,10 @@ export const DraggableBlock = ({
   );
 
   return (
-    <div ref={blockRef}>
-      {dropLine === 'top' && (
-        <div contentEditable={false}>
-          <DropLine />
-        </div>
-      )}
+    <div ref={blockRef} css={blockWrapperStyle}>
+      {dropLine === 'top' && dropLineEl}
       {editorBlock}
-      {dropLine === 'bottom' && (
-        <div contentEditable={false}>
-          <DropLine />
-        </div>
-      )}
+      {dropLine === 'bottom' && dropLineEl}
     </div>
   );
 };
