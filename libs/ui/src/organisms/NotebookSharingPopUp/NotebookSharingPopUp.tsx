@@ -127,13 +127,13 @@ interface NotebookSharingPopUpProps {
  */
 export const NotebookSharingPopUp = ({
   notebook,
-  sharingSecret,
-  onToggleSecretShare = noop,
+  // sharingSecret,
+  // onToggleSecretShare = noop,
   isPublic = false,
   onToggleMakePublic = noop,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
-  const [copiedSecretStatusVisible, setCopiedSecretStatusVisible] =
-    useState(false);
+  // const [copiedSecretStatusVisible, setCopiedSecretStatusVisible] =
+  //   useState(false);
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
     useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
@@ -149,10 +149,10 @@ export const NotebookSharingPopUp = ({
     window.location.origin
   ).toString();
 
-  const secretLink = new URL(
-    notebooks({}).notebook({ notebook, secret: sharingSecret }).$,
-    window.location.origin
-  ).toString();
+  // const secretLink = new URL(
+  //   notebooks({}).notebook({ notebook, secret: sharingSecret }).$,
+  //   window.location.origin
+  // ).toString();
 
   return (
     <div css={wrapperStyles} onClick={(e) => e.stopPropagation()}>
@@ -218,6 +218,9 @@ export const NotebookSharingPopUp = ({
               </div>
             )}
 
+            {/* This is still left here to possibly enable
+                when, in the future, we want to re-enable "sharing with a secret"
+
             <div css={innerPopUpStyles}>
               <div>
                 <p css={css(p14Medium)}>Share secret link</p>
@@ -268,7 +271,7 @@ export const NotebookSharingPopUp = ({
                 </Tooltip>
                 <p css={padLinkTextStyles}>{secretLink}</p>
               </div>
-            )}
+            )} */}
           </div>
         )}
       </div>
