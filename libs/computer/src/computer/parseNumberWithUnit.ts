@@ -4,9 +4,7 @@ const captureNumberAndExpression = new RegExp(
   `^(${tokenRules.main.number.source})(.+)?$`
 );
 
-export function parseNumberWithUnit(
-  source: string
-): [number, string | null] | null {
+export function parseNumberWithUnit(source: string): [number, string] | null {
   const match = source.match(captureNumberAndExpression);
   if (!match) {
     return null;
