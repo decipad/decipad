@@ -3,6 +3,7 @@ import { NextAuthOptions, User } from 'next-auth';
 import { UserInput } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { create as createUser } from '@decipad/services/users';
+import { isAllowedToLogIn } from './is-allowed';
 
 // Next-Auth does not expose some types
 // So we have to help here.
@@ -50,11 +51,11 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
       const data = await tables();
       const keyId = `email:${email}`;
       const key = await data.userkeys.get({ id: keyId });
-      let user: User | undefined;
+      let user: User | null = null;
       if (key) {
         user = (await data.users.get({ id: key.user_id })) as User;
       }
-      if (!user) {
+      if (!user && (await isAllowedToLogIn(email))) {
         user = (
           await createUser({
             name: email,

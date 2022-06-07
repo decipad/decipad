@@ -45,6 +45,7 @@ export default {
       context: GraphqlContext
     ): Promise<WorkspaceRecord[]> {
       const user = loadUser(context);
+      console.log('context:', context);
       if (!user) {
         return [];
       }

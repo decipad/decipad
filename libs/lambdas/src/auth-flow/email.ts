@@ -9,26 +9,35 @@ import { isAllowedToLogIn } from './is-allowed';
 
 export async function signInEmail(user: UserWithSecret, account: Account) {
   console.log('signInEmail', user, account);
-  if (!(await isAllowedToLogIn(account.userId))) {
+  const { email } = user;
+  if (!email || !(await isAllowedToLogIn(email))) {
     return false;
   }
+  console.log('--A');
 
   let existingUser;
   const data = await tables();
-  const userKeyId = `email:${account.userId}`;
+  const userKeyId = `email:${email}`;
+  console.log('userKeyId:', userKeyId);
   const userKey = await data.userkeys.get({ id: userKeyId });
+  console.log('--B');
 
   if (userKey) {
+    console.log('-- userKey:', userKey);
     existingUser = await data.users.get({ id: userKey.user_id });
   }
   if (existingUser) {
+    console.log('--C');
     const userInput: Partial<UserInput> = {
       email: account.userId,
     };
+    console.log('--D');
     if (!existingUser.name) {
       userInput.name = userInput.email as string | undefined;
     }
+    console.log('--E');
     existingUser = await maybeEnrichUser(existingUser, userInput);
+    console.log('--F');
   } else {
     // If the user does not exist, we just create a new one.
     // In the future, we might want to redirect the user
@@ -42,6 +51,7 @@ export async function signInEmail(user: UserWithSecret, account: Account) {
       })
     ).user;
   }
+  console.log('--D');
 
   user.accessToken = existingUser.secret;
 

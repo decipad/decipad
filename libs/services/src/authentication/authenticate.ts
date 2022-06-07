@@ -71,11 +71,13 @@ export async function authenticateOneToken({
         ...jwtConf,
         token,
       });
+      console.log('authenticateOneToken', decoded);
 
       if (decoded?.accessToken) {
         const userWithSecret = await findUserByAccessToken(
           decoded.accessToken as string
         );
+        console.log('userWithSecret', userWithSecret);
         if (userWithSecret) {
           const { secret: _secret, ...userWithoutSecret } = userWithSecret;
           secret = _secret;

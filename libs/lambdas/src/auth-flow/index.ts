@@ -1,6 +1,6 @@
 import { HttpHandler } from '@architect/functions';
 import { UserWithSecret } from '@decipad/backendtypes';
-import { auth as authConfig } from '@decipad/config';
+import { auth as authConfig, app } from '@decipad/config';
 import { jwt } from '@decipad/services/authentication';
 import NextAuth, { NextAuthOptions } from 'next-auth';
 import adaptReqRes from './adapt-req-res';
@@ -38,6 +38,9 @@ export default function createAuthHandler(): HttpHandler {
     async jwt({ token, user }) {
       if (user) {
         token.accessToken = user.secret;
+        if (!token.accessToken) {
+          throw new Error('no secret for user');
+        }
       }
 
       return token;
@@ -46,9 +49,7 @@ export default function createAuthHandler(): HttpHandler {
 
   const adapterOptions = {
     secret: jwtConfig.secret,
-    baseUrl: process.env.DECI_CUSTOM_DOMAIN
-      ? `https://${process.env.DECI_CUSTOM_DOMAIN}`
-      : 'http://localhost>4200',
+    baseUrl: app().urlBase,
   };
 
   const options: NextAuthOptions = {
