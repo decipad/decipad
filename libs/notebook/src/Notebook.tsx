@@ -15,7 +15,6 @@ import {
   NotebookStateProvider,
   useNotebookState,
 } from '@decipad/notebook-state';
-import { useHistory } from 'react-router-dom';
 import { EMPTY } from 'rxjs';
 
 export interface NotebookProps {
@@ -90,10 +89,9 @@ const InsideNotebookState = ({
     }
   }, [docSyncEditor, onDocsync]);
 
-  const history = useHistory();
   useEffect(() => {
-    return history.listen(destroy);
-  }, [destroy, history]);
+    return destroy;
+  }, [destroy]);
 
   // changes warning
 

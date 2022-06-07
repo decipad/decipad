@@ -30,4 +30,3 @@ export const RequireSession: FC<RequireSessionProps> = ({
 
   return <Login />;
 };
-// TODO test
