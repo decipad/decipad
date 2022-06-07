@@ -1,9 +1,8 @@
 import { HttpHandler } from '@architect/functions';
-import { User, UserWithSecret } from '@decipad/backendtypes';
+import { UserWithSecret } from '@decipad/backendtypes';
 import { auth as authConfig } from '@decipad/config';
 import { jwt } from '@decipad/services/authentication';
-import tables from '@decipad/tables';
-import NextAuth, { TokenSet } from 'next-auth';
+import NextAuth, { NextAuthOptions } from 'next-auth';
 import adaptReqRes from './adapt-req-res';
 import { adapter } from './db-adapter';
 import {
@@ -24,83 +23,54 @@ export default function createAuthHandler(): HttpHandler {
     Email(),
   ];
 
-  const callbacks = {
-    async signIn(
-      user: UserWithSecret,
-      account: any,
-      metadata: any
-    ): Promise<boolean> {
+  const callbacks: NextAuthOptions['callbacks'] = {
+    async signIn({ user, account, profile }) {
       // uncommment this when enabling Github logins
       // if (account.provider === 'github' && metadata && metadata.id) {
       //   return signInGithub(user, account, metadata);
       // }
       if (account.type === 'email') {
-        return signInEmail(user, account, metadata);
+        return signInEmail(user as UserWithSecret, account, profile);
       }
       return false;
     },
 
-    async jwt(token: TokenSet, user: UserWithSecret): Promise<TokenSet> {
+    async jwt({ token, user }) {
       if (user) {
         token.accessToken = user.secret;
       }
 
       return token;
     },
-
-    async session(
-      session: Record<string, any>,
-      token: TokenSet
-    ): Promise<Record<string, any> | null> {
-      session.accessToken = token.access_token;
-      if (token.access_token) {
-        const user = await findUserByAccessToken(token.access_token);
-
-        if (user) {
-          Object.assign(session.user, {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            image: user.image,
-          });
-          return session;
-        }
-      }
-      return null;
-    },
   };
 
-  const options = {
+  const adapterOptions = {
+    secret: jwtConfig.secret,
+    baseUrl: process.env.DECI_CUSTOM_DOMAIN
+      ? `https://${process.env.DECI_CUSTOM_DOMAIN}`
+      : 'http://localhost>4200',
+  };
+
+  const options: NextAuthOptions = {
     session: {
-      jwt: true,
-      secret: jwtConfig.secret,
+      strategy: 'jwt',
+      maxAge: jwtConfig.maxAge,
     },
     providers,
     callbacks,
     jwt,
-    adapter,
+    adapter: adapter(adapterOptions),
     debug: !!process.env.DEBUG,
     pages: {
       verifyRequest: '/verifyEmail',
+    },
+    theme: {
+      colorScheme: 'light',
+      logo: '/docs/img/deci-logo-brand.png',
+      brandColor: 'rgb(243, 254, 225)',
     },
   };
 
   // @ts-expect-error Because next-auth types are apparently mistaken
   return adaptReqRes(NextAuth(options));
-}
-
-async function findUserByAccessToken(
-  accessToken: string
-): Promise<User | undefined> {
-  const data = await tables();
-
-  const foundUsers = await data.users.query({
-    IndexName: 'bySecret',
-    KeyConditionExpression: 'secret = :secret',
-    ExpressionAttributeValues: {
-      ':secret': accessToken,
-    },
-  });
-
-  return foundUsers.Items[0];
 }

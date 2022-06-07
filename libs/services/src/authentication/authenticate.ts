@@ -132,7 +132,7 @@ async function findUserByAccessToken(
     },
   });
 
-  return foundUsers.Items[0];
+  return foundUsers.Items[0] as UserWithSecret;
 }
 
 async function secretExists(secret: string): Promise<boolean> {

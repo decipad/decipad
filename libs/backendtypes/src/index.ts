@@ -11,8 +11,8 @@ export type ID = string;
 export type User = {
   id: ID;
   name: string;
-  email?: string;
-  image?: string;
+  email?: string | null;
+  image?: string | null;
   createdAt?: number | Date;
 };
 

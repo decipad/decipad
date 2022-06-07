@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "nx serve",
-    "serve:all": "nx run-many --target=serve --projects=client,backend --parallel",
+    "serve:all": "DEBUG=1 nx run-many --target=serve --projects=client,backend --parallel",
     "serve:storybook": "nx run ui:storybook",
     "serve:docs": "nx run docs:serve",
     "build": "nx build",
@@ -18,7 +18,7 @@
     "build:storybook": "nx run ui:build-storybook",
     "build:backend:dev": "node scripts/build.mjs",
     "build:backend": "MINIFY=true yarn build:backend:dev",
-    "build:backend:watch": "WATCH=true yarn build:backend",
+    "build:backend:watch": "WATCH=true yarn build:backend:dev",
     "build:graphql:schema": "npx apollo schema:download --endpoint=http://localhost:4200/graphql graphql-schema.json",
     "build:graphql:queries": "cd libs/queries && npx apollo codegen:generate --localSchemaFile=../../graphql-schema.json --target=typescript --tagName=gql",
     "build:docs": "nx build docs",
