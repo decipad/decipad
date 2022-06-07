@@ -5,6 +5,7 @@ import { PlateComponentAttributes } from '@decipad/editor-types';
 import { TableData } from '../../atoms';
 import { Minus } from '../../icons';
 import { table } from '../../styles';
+import { BlockDragHandle } from '../../organisms/index';
 
 const buttonStyles = css({
   display: 'flex',
@@ -39,12 +40,23 @@ export const TableRow = ({
       {...attributes}
       css={css({
         display: 'grid',
+        position: 'relative',
         gridTemplate: table.rowTemplate(
           Children.toArray(children).length,
           readOnly
         ),
       })}
     >
+      <div
+        contentEditable={false}
+        css={css({
+          position: 'absolute',
+          left: -20,
+          zIndex: 1000,
+        })}
+      >
+        <BlockDragHandle />
+      </div>
       {children}
       {!readOnly && (
         <TableData as="td">
