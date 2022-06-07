@@ -5,7 +5,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "@emotion/react"
   },
-  "include": ["src", "storybook"],
+  "include": ["src"],
   "references": [
     { "path": "../ui" },
     { "path": "../react-contexts" },
@@ -13,6 +13,7 @@
     { "path": "../editor-plugins" },
     { "path": "../toast" },
     { "path": "../docsync" },
-    { "path": "../toast" }
+    { "path": "../toast" },
+    { "path": "../notebook-state" }
   ]
 }
