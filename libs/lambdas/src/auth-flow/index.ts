@@ -35,7 +35,8 @@ export default function createAuthHandler(): HttpHandler {
       return false;
     },
 
-    async jwt({ token, user }) {
+    async jwt(params) {
+      const { user, token } = params;
       if (user) {
         token.accessToken = user.secret;
         if (!token.accessToken) {

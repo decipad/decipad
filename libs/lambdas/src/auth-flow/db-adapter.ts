@@ -1,5 +1,5 @@
 import { createHash } from 'crypto';
-import { NextAuthOptions, User } from 'next-auth';
+import { Account, NextAuthOptions, User } from 'next-auth';
 import { UserInput } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { create as createUser } from '@decipad/services/users';
@@ -7,10 +7,10 @@ import { isAllowedToLogIn } from './is-allowed';
 
 // Next-Auth does not expose some types
 // So we have to help here.
-type AdapterOptions = {
+interface AdapterOptions {
   secret: string;
   baseUrl: string;
-};
+}
 
 type SendVerificationRequest = (params: {
   identifier: string;
@@ -26,6 +26,11 @@ type EmailConfig = {
 
 type Adapter = NonNullable<NextAuthOptions['adapter']>;
 type AdapterUser = User & { id: string; emailVerified: boolean };
+
+interface VerificationRequest {
+  identifier: string;
+  token: string;
+}
 
 export const adapter = ({ secret }: AdapterOptions): Adapter => {
   function hashToken(token: string): string {
@@ -102,10 +107,10 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
         }
       }
 
-      const previousUser = data.users.get({ id: user.id });
-      const newUser = Object.assign(previousUser, user) as User;
-      const name = user.name || 'unknown';
-      await data.users.put({ ...user, name });
+      const previousUser = await data.users.get({ id: user.id });
+      const name = user.name || previousUser?.name || 'unknown';
+      const newUser = { ...previousUser, ...user, name };
+      await data.users.put(newUser);
       return newUser;
     },
 
@@ -113,12 +118,12 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
       return null;
     },
 
-    async linkAccount(account) {
+    async linkAccount(account: Account) {
       // already linked, you don't have to do a thing
       console.log('linkAccount', account);
     },
 
-    async unlinkAccount(account) {
+    async unlinkAccount(account: Account) {
       console.log('unlinkAccount', account);
     },
 
@@ -157,7 +162,9 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
 
     /* e-mail / passwordless verification request  */
 
-    async createVerificationToken(verification) {
+    async createVerificationToken(
+      verification: VerificationRequest & { expires: Date }
+    ) {
       const { identifier, expires, token } = verification;
       const data = await tables();
       const hashedToken = hashToken(token);
@@ -177,7 +184,7 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
       return verification;
     },
 
-    async useVerificationToken(verification) {
+    async useVerificationToken(verification: VerificationRequest) {
       const { identifier, token } = verification;
       const data = await tables();
       const hashedToken = hashToken(token);
@@ -206,5 +213,5 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
       const id = hashToken(`${identifier}:${hashedToken}:${secret2}`);
       await data.verificationrequests.delete({ id });
     },
-  };
+  } as unknown as Adapter;
 };
