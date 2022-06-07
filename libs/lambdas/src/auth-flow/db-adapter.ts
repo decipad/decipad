@@ -39,20 +39,17 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
 
   return {
     async createUser(profile: Omit<User, 'id'>): Promise<AdapterUser> {
-      console.log('createUser', profile);
       const name = profile.name || 'unknown';
       return (await createUser({ ...profile, name } as UserInput))
         .user as unknown as AdapterUser;
     },
 
     async getUser(id: string): Promise<User | undefined> {
-      console.log('getUser', id);
       const data = await tables();
       return (await data.users.get({ id })) as User | undefined;
     },
 
     async getUserByEmail(email: string): Promise<User | null> {
-      console.log('getUserByEmail', email);
       const data = await tables();
       const keyId = `email:${email}`;
       const key = await data.userkeys.get({ id: keyId });
@@ -78,7 +75,6 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
       providerId: string,
       providerAccountId: string
     ): Promise<User | undefined> {
-      console.log('getUserByAccount', providerId, providerAccountId);
       const data = await tables();
       const userkey = await data.userkeys.get({
         id: `${providerId}:${providerAccountId}`,
@@ -92,7 +88,6 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
     },
 
     async updateUser(user: User & { emailVerified?: Date }) {
-      console.log('updateUser', user);
       const data = await tables();
       if (user.emailVerified) {
         const verifiedAt = new Date(user.emailVerified);
@@ -175,10 +170,6 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
         token: hashedToken,
         expires: Math.round(expires.getTime() / 1000),
       };
-      console.log(
-        'going to create verification request with id',
-        newVerificationRequest.id
-      );
 
       await data.verificationrequests.put(newVerificationRequest);
       return verification;
@@ -189,12 +180,10 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
       const data = await tables();
       const hashedToken = hashToken(token);
       const id = hashToken(`${identifier}:${hashedToken}`);
-      console.log('going to try to get verification with id', id);
       const verificationRequest = await data.verificationrequests.get({ id });
       if (verificationRequest) {
         await data.verificationrequests.delete({ id });
         const expirationDate = new Date(verificationRequest.expires * 1000);
-        console.log('expiration date is', expirationDate);
         return {
           ...verificationRequest,
           expires: expirationDate,
