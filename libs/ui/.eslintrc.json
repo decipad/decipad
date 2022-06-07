@@ -23,12 +23,6 @@
           // { "devDependencies": true }
         ]
       }
-    }, // TODO remove when everything is migrated out of src/lib
-    {
-      "files": ["src/lib/**"],
-      "rules": {
-        "@typescript-eslint/explicit-module-boundary-types": "off"
-      }
     }
   ]
 }

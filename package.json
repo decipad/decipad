@@ -275,7 +275,7 @@
     "@types/prismjs": "^1.16.5",
     "@types/proper-lockfile": "^4.1.2",
     "@types/ramda": "^0.28.0",
-    "@types/react": "17",
+    "@types/react": "18",
     "@types/react-copy-to-clipboard": "^5.0.2",
     "@types/react-dom": "17",
     "@types/react-is": "17",

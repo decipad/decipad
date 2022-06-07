@@ -9,7 +9,6 @@ import { AnalyticsProvider } from './AnalyticsProvider';
 import { FeedbackProvider } from './FeedbackProvider';
 
 export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
-  // TODO route events, sentry
   return (
     <NextAuthProvider>
       <BrowserRouter>
