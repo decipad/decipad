@@ -4,19 +4,19 @@ export const useIsDragging = () => {
   const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
-    const onDragEnter = () => {
+    const onDragStart = () => {
       setIsDragging(true);
     };
-    const onDragLeave = () => {
+    const onDragEnd = () => {
       setIsDragging(false);
     };
 
-    document.addEventListener('dragstart', onDragEnter);
-    document.addEventListener('dragend', onDragLeave);
+    document.addEventListener('dragstart', onDragStart);
+    document.addEventListener('dragend', onDragEnd);
 
     return () => {
-      document.removeEventListener('dragstart', onDragEnter);
-      document.removeEventListener('dragend', onDragLeave);
+      document.removeEventListener('dragstart', onDragStart);
+      document.removeEventListener('dragend', onDragEnd);
     };
   }, [setIsDragging]);
 
