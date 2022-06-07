@@ -19,7 +19,7 @@ export const Topbar = ({
 
   return (
     <DashboardTopbar
-      name={session.user.name}
+      name={session.user.name ?? ''}
       email={session.user.email ?? ''}
       onLogout={signOut}
       onCreateNotebook={onCreateNotebook}
