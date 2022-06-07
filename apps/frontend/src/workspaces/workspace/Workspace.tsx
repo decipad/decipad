@@ -40,7 +40,6 @@ const Workspace: FC = () => {
   const navigate = useNavigate();
   const [session] = useSession();
   const toast = useToast();
-  // TODO why any
   const [result] = useGetWorkspacesQuery();
 
   const createNotebook = useCreateNotebookMutation()[1];

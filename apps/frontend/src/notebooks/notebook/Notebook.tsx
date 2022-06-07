@@ -21,7 +21,6 @@ import {
   useUpdateNotebookIconMutation,
 } from '../../graphql/generated';
 import { ErrorPage } from '../../meta';
-import { Loading } from '../../meta/Loading';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
 
 const loadTopbar = () =>
@@ -50,7 +49,7 @@ const NotebookPage: FC = () => {
   const [result] = useGetNotebookByIdQuery({ variables: { id: notebookId } });
   const updateNotebookIcon = useUpdateNotebookIconMutation()[1];
 
-  const { data, error, fetching } = result;
+  const { data, error } = result;
 
   const isReadOnly = data?.getPadById?.myPermissionType === 'READ';
 
@@ -136,11 +135,12 @@ const NotebookPage: FC = () => {
   }, [docsync]);
 
   if (error) {
-    return <ErrorPage Heading="h1" wellKnown="404" />;
+    if (/no such/i.test(error?.message))
+      return <ErrorPage Heading="h1" wellKnown="404" />;
+    throw error;
   }
-
-  if (fetching) {
-    return <Loading />;
+  if (!data?.getPadById) {
+    throw new Error('Missing getPadById');
   }
 
   // TODO lazy load Notebook
@@ -163,20 +163,16 @@ const NotebookPage: FC = () => {
         />
       }
       topbar={
-        <>
-          {data?.getPadById && workspaces.data && (
-            <Topbar
-              workspace={workspaces.data.workspaces[0]}
-              notebook={data.getPadById}
-              usersWithAccess={data.getPadById?.access.users}
-              permission={data.getPadById?.myPermissionType}
-              sharingSecret={sharingSecret}
-              onToggleShare={onShareToggleClick}
-              onRevertChanges={onRevertChanges}
-              onDuplicateNotebook={onDuplicateNotebook}
-            />
-          )}
-        </>
+        <Topbar
+          workspace={data.getPadById.workspace}
+          notebook={data.getPadById}
+          usersWithAccess={data.getPadById.access.users}
+          permission={data.getPadById.myPermissionType}
+          sharingSecret={sharingSecret}
+          onToggleShare={onShareToggleClick}
+          onRevertChanges={onRevertChanges}
+          onDuplicateNotebook={onDuplicateNotebook}
+        />
       }
     />
   );
