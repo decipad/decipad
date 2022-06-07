@@ -1,23 +1,7 @@
-const lightCodeTheme = require('prism-react-renderer/themes/github').default;
-const darkCodeTheme = require('prism-react-renderer/themes/dracula').default;
+const lightCodeTheme = require('prism-react-renderer/themes/github');
+const darkCodeTheme = require('prism-react-renderer/themes/dracula');
 
-const plugins = [
-  () => ({
-    /* eslint-disable no-param-reassign */
-    configureWebpack(config) {
-      // workaround while react-dnd@^15 is still in our transitive dependency tree
-      // https://github.com/react-dnd/react-dnd/issues/3433#issuecomment-1102144912
-      config.resolve.alias = {
-        ...config.resolve.alias,
-        'react/jsx-runtime.js': 'react/jsx-runtime',
-        'react/jsx-dev-runtime.js': 'react/jsx-dev-runtime',
-      };
-
-      return config;
-    },
-    /* eslint-enable no-param-reassign */
-  }),
-];
+const plugins = [];
 
 // Reverse the sidebar items ordering (including nested category items)
 function removeAcceptanceTests(items) {

@@ -5,6 +5,7 @@
   "license": "UNLICENSED",
   "workspaces": [
     "apps/backend",
+    "apps/docs",
     "apps/frontend",
     "libs/ui"
   ],
