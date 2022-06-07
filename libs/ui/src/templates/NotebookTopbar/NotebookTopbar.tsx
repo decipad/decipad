@@ -78,7 +78,7 @@ export const NotebookTopbar = ({
   hasLocalChanges: hasLocalChanges$,
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
-  const { data: session } = useSession();
+  const { status: sessionStatus } = useSession();
   const isWriter = permission === 'ADMIN' || permission === 'WRITE';
   const clientEvent = useContext(ClientEventsContext);
   const [hasLocalChanges, setHasLocalChanges] = useState(false);
@@ -145,7 +145,7 @@ export const NotebookTopbar = ({
           <Button onClick={() => onRevertChanges()}>Revert changes</Button>
         )}
 
-        {session?.user ? (
+        {sessionStatus === 'authenticated' ? (
           isWriter ? (
             <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
           ) : (
