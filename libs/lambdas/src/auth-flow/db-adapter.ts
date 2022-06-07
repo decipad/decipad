@@ -1,9 +1,8 @@
 import { createHash } from 'crypto';
 import { NextAuthOptions, User } from 'next-auth';
-import { UserInput, VerificationRequestRecord } from '@decipad/backendtypes';
+import { UserInput } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
-import { create as createUser2 } from '@decipad/services/users';
-import timestamp from '../common/timestamp';
+import { create as createUser } from '@decipad/services/users';
 
 // Next-Auth does not expose some types
 // So we have to help here.
@@ -27,9 +26,7 @@ type EmailConfig = {
 type Adapter = NonNullable<NextAuthOptions['adapter']>;
 type AdapterUser = User & { id: string; emailVerified: boolean };
 
-export const adapter = (options: AdapterOptions): Adapter => {
-  const { secret, ...appOptions } = options;
-
+export const adapter = ({ secret }: AdapterOptions): Adapter => {
   function hashToken(token: string): string {
     return createHash('sha256').update(`${token}${secret}`).digest('hex');
   }
@@ -38,7 +35,7 @@ export const adapter = (options: AdapterOptions): Adapter => {
     async createUser(profile: Omit<User, 'id'>): Promise<AdapterUser> {
       console.log('createUser', profile);
       const name = profile.name || 'unknown';
-      return (await createUser2({ ...profile, name } as UserInput))
+      return (await createUser({ ...profile, name } as UserInput))
         .user as unknown as AdapterUser;
     },
 
@@ -51,13 +48,24 @@ export const adapter = (options: AdapterOptions): Adapter => {
     async getUserByEmail(email: string): Promise<User | null> {
       console.log('getUserByEmail', email);
       const data = await tables();
-      const key = await data.userkeys.get({ id: `email:${email}` });
-      let user;
+      const keyId = `email:${email}`;
+      const key = await data.userkeys.get({ id: keyId });
+      let user: User | undefined;
       if (key) {
-        user = await data.users.get({ id: key.user_id });
+        user = (await data.users.get({ id: key.user_id })) as User;
+      }
+      if (!user) {
+        user = (
+          await createUser({
+            name: email,
+            email,
+            provider: 'email',
+            providerId: email,
+          })
+        ).user;
       }
 
-      return (user as User) || null;
+      return user;
     },
 
     async getUserByAccount(
@@ -148,45 +156,43 @@ export const adapter = (options: AdapterOptions): Adapter => {
 
     /* e-mail / passwordless verification request  */
 
-    async createVerificationRequest(
-      identifier: string,
-      url: string,
-      token: string,
-      secret2: string,
-      provider: EmailConfig
-    ) {
+    async createVerificationToken(verification) {
+      const { identifier, expires, token } = verification;
       const data = await tables();
       const hashedToken = hashToken(token);
 
       const newVerificationRequest = {
-        id: hashToken(`${identifier}:${hashedToken}:${secret2}`),
+        id: hashToken(`${identifier}:${hashedToken}`),
         identifier,
         token: hashedToken,
-        expires:
-          timestamp() +
-          Number(process.env.DECI_VERIFICATION_EXPIRES_SECONDS || 86400),
+        expires: Math.round(expires.getTime() / 1000),
       };
+      console.log(
+        'going to create verification request with id',
+        newVerificationRequest.id
+      );
 
       await data.verificationrequests.put(newVerificationRequest);
-
-      await provider.sendVerificationRequest({
-        identifier,
-        url,
-        token,
-        baseUrl: appOptions.baseUrl,
-        provider,
-      });
+      return verification;
     },
 
-    async getVerificationRequest(
-      identifier: string,
-      token: string,
-      secret2: string
-    ): Promise<VerificationRequestRecord | undefined> {
+    async useVerificationToken(verification) {
+      const { identifier, token } = verification;
       const data = await tables();
       const hashedToken = hashToken(token);
-      const id = hashToken(`${identifier}:${hashedToken}:${secret2}`);
-      return data.verificationrequests.get({ id });
+      const id = hashToken(`${identifier}:${hashedToken}`);
+      console.log('going to try to get verification with id', id);
+      const verificationRequest = await data.verificationrequests.get({ id });
+      if (verificationRequest) {
+        await data.verificationrequests.delete({ id });
+        const expirationDate = new Date(verificationRequest.expires * 1000);
+        console.log('expiration date is', expirationDate);
+        return {
+          ...verificationRequest,
+          expires: expirationDate,
+        };
+      }
+      return null;
     },
 
     async deleteVerificationRequest(

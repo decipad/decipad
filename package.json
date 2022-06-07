@@ -18,7 +18,7 @@
     "build:storybook": "nx run ui:build-storybook",
     "build:backend:dev": "node scripts/build.mjs",
     "build:backend": "MINIFY=true yarn build:backend:dev",
-    "build:backend:watch": "WATCH=true yarn build:backend:dev",
+    "build:backend:watch": "WATCH=true yarn build:backend",
     "build:graphql:schema": "npx apollo schema:download --endpoint=http://localhost:4200/graphql graphql-schema.json",
     "build:graphql:queries": "cd libs/queries && npx apollo codegen:generate --localSchemaFile=../../graphql-schema.json --target=typescript --tagName=gql",
     "build:docs": "nx build docs",

@@ -24,13 +24,13 @@ export default function createAuthHandler(): HttpHandler {
   ];
 
   const callbacks: NextAuthOptions['callbacks'] = {
-    async signIn({ user, account, profile }) {
+    async signIn({ user, account }) {
       // uncommment this when enabling Github logins
       // if (account.provider === 'github' && metadata && metadata.id) {
       //   return signInGithub(user, account, metadata);
       // }
       if (account.type === 'email') {
-        return signInEmail(user as UserWithSecret, account, profile);
+        return signInEmail(user as UserWithSecret, account);
       }
       return false;
     },

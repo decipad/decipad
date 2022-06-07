@@ -91,7 +91,7 @@ async function esBuildOptions(env) {
     outdir: 'apps/backend/src',
     keepNames: true,
     define: envVarDefines(env),
-    minify: !!process.env.MINIFY,
+    minify: !process.env.DEBUG && !!process.env.MINIFY,
     watch,
   };
 }
