@@ -5,6 +5,7 @@ import {
   PadInput,
   PadRecord,
   PageInput,
+  PermissionRecord,
   RoleRecord,
   User,
   WorkspaceRecord,
@@ -22,7 +23,7 @@ import {
   ensurePublicWorkspaceForUser,
 } from '@decipad/services/workspaces';
 import tables from '@decipad/tables';
-import { identity } from '@decipad/utils';
+import { getDefined, identity } from '@decipad/utils';
 import { UserInputError } from 'apollo-server-lambda';
 import assert from 'assert';
 import { nanoid } from 'nanoid';
@@ -76,6 +77,20 @@ const padResource = Resource({
     `/workspaces/${workspace_id}`,
 });
 
+const byPadCreationDateDesc = (a: PadRecord, b: PadRecord): number => {
+  const diff = (b.createdAt || 0) - (a.createdAt || 0);
+  if (!diff) {
+    if (a.name > b.name) {
+      return -1;
+    }
+    if (a.name === b.name) {
+      return 0;
+    }
+    return 1;
+  }
+  return diff;
+};
+
 const resolvers = {
   Query: {
     getPadById: padResource.getById,
@@ -92,24 +107,51 @@ const resolvers = {
         throw new UserInputError(`Unknown workspace with id ${workspaceId}`);
       }
 
-      if (!workspace.isPublic) {
-        const user = loadUser(context);
-        await expectAuthorized({
-          resource: `/workspaces/${workspaceId}`,
-          user,
-          permissionType: 'READ',
-        });
+      const user = loadUser(context);
+      if (workspace.isPublic) {
+        const query = {
+          IndexName: 'byWorkspace',
+          KeyConditionExpression: 'workspace_id = :workspace_id',
+          ExpressionAttributeValues: {
+            ':workspace_id': workspaceId,
+          },
+        };
+
+        return paginate<PadRecord, PadRecord>(data.pads, query, page);
       }
+      await expectAuthorized({
+        resource: `/workspaces/${workspaceId}`,
+        user,
+        permissionType: 'READ',
+      });
 
       const query = {
-        IndexName: 'byWorkspace',
-        KeyConditionExpression: 'workspace_id = :workspace_id',
+        IndexName: 'byUserId',
+        KeyConditionExpression:
+          'user_id = :user_id and resource_type = :resource_type',
+        FilterExpression: 'parent_resource_uri = :parent_resource_uri',
         ExpressionAttributeValues: {
-          ':workspace_id': workspaceId,
+          ':user_id': getDefined(user).id,
+          ':resource_type': 'pads',
+          ':parent_resource_uri': `/workspaces/${workspace.id}`,
         },
       };
 
-      return paginate(data.pads, query, page);
+      const pads = await paginate(
+        data.permissions,
+        query,
+        page,
+        async (permission: PermissionRecord) => {
+          return data.pads.get({ id: permission.resource_id });
+        }
+      );
+
+      return {
+        // TODO: this ad-hoc sorting is a hack, to get stabler outputs for tests
+        // TODO: the sorting should come directly from the database
+        ...pads,
+        items: pads.items.sort(byPadCreationDateDesc),
+      };
     },
   },
 

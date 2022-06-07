@@ -1,4 +1,4 @@
-import { ElementType, FC, ReactNode } from 'react';
+import { ElementType, FC, HTMLAttributes } from 'react';
 import { css, jsx } from '@emotion/react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { cssVar, p12Medium, p14Medium, setCssVar } from '../../primitives';
@@ -51,13 +51,21 @@ const editableStyles = css({
   paddingRight: '12px',
 });
 
-export interface TableDataProps {
+const draggableStyles = css({
+  userSelect: 'all',
+  cursor: 'grab',
+});
+
+const grabbingStyles = css({
+  cursor: 'grabbing',
+});
+
+export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   as?: ElementType;
   isEditable?: boolean;
-  className?: string;
   attributes?: PlateComponentAttributes;
-  children?: ReactNode;
   showPlaceholder?: boolean;
+  grabbing?: boolean;
 }
 
 export const TableData = ({
@@ -67,6 +75,9 @@ export const TableData = ({
   attributes,
   children,
   showPlaceholder = true,
+  draggable,
+  grabbing,
+  ...props
 }: TableDataProps): ReturnType<FC> => {
   return jsx(
     as,
@@ -76,9 +87,12 @@ export const TableData = ({
         isEditable && editableStyles,
         tdBaseStyles,
         tdGridStyles,
+        draggable && draggableStyles,
+        grabbing && grabbingStyles,
         showPlaceholder && tdPlaceholderStyles,
       ],
       className,
+      ...props,
     },
     children
   );
