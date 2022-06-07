@@ -63,7 +63,9 @@ export const handler = handle(
         return firstCompleteCredential.secret;
       }
     }
-    return 'guest';
+    return {
+      statusCode: 403,
+    };
   }
 );
 

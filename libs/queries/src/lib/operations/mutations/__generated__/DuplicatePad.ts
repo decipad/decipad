@@ -8,7 +8,7 @@
 // ====================================================
 
 export interface DuplicatePad_duplicatePad {
-  __typename: 'Pad';
+  __typename: "Pad";
   id: string;
   name: string;
 }
@@ -19,6 +19,5 @@ export interface DuplicatePad {
 
 export interface DuplicatePadVariables {
   id: string;
-  targetWorkspace: string;
-  document?: string | null;
+  targetWorkspace?: string | null;
 }

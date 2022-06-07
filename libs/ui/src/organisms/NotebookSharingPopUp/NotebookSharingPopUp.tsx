@@ -115,9 +115,7 @@ const padLinkTextStyles = css(
 interface NotebookSharingPopUpProps {
   notebook: { id: string; name: string };
   sharingSecret?: string;
-  onToggleSecretShare?: () => void;
-  isPublic?: boolean;
-  onToggleMakePublic?: (newIsPublic: boolean) => void;
+  onToggleShare?: () => void;
 }
 
 /**
@@ -128,14 +126,9 @@ interface NotebookSharingPopUpProps {
 export const NotebookSharingPopUp = ({
   notebook,
   sharingSecret,
-  onToggleSecretShare = noop,
-  isPublic = false,
-  onToggleMakePublic = noop,
+  onToggleShare = noop,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
-  const [copiedSecretStatusVisible, setCopiedSecretStatusVisible] =
-    useState(false);
-  const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
-    useState(false);
+  const [copiedStatusVisible, setCopiedStatusVisible] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const clientEvent = useContext(ClientEventsContext);
 
@@ -145,11 +138,6 @@ export const NotebookSharingPopUp = ({
   useWindowListener('click', handleClickOutside);
 
   const link = new URL(
-    notebooks({}).notebook({ notebook }).$,
-    window.location.origin
-  ).toString();
-
-  const secretLink = new URL(
     notebooks({}).notebook({ notebook, secret: sharingSecret }).$,
     window.location.origin
   ).toString();
@@ -170,30 +158,30 @@ export const NotebookSharingPopUp = ({
               <div>
                 <p css={css(p14Medium)}>Share public link</p>
                 <p css={descriptionStyles}>
-                  Enable to share a the notebook to the world
+                  Enable to share links with the public
                 </p>
               </div>
               <Toggle
-                active={isPublic}
-                onChange={(newIsPublic) => {
-                  onToggleMakePublic(newIsPublic);
+                active={!!sharingSecret}
+                onChange={() => {
+                  onToggleShare();
                 }}
               />
             </div>
 
-            {isPublic && (
+            {!!sharingSecret && (
               <div css={clipboardWrapperStyles}>
                 <Tooltip
                   variant="small"
-                  open={copiedPublicStatusVisible}
+                  open={copiedStatusVisible}
                   trigger={
                     <div>
                       <CopyToClipboard
                         text={link}
                         onCopy={() => {
-                          setCopiedPublicStatusVisible(true);
+                          setCopiedStatusVisible(true);
                           setTimeout(() => {
-                            setCopiedPublicStatusVisible(false);
+                            setCopiedStatusVisible(false);
                           }, 1000);
                           // Analytics
                           clientEvent({
@@ -215,58 +203,6 @@ export const NotebookSharingPopUp = ({
                   <p>Copied!</p>
                 </Tooltip>
                 <p css={padLinkTextStyles}>{link}</p>
-              </div>
-            )}
-
-            <div css={innerPopUpStyles}>
-              <div>
-                <p css={css(p14Medium)}>Share secret link</p>
-                <p css={descriptionStyles}>
-                  Enable to share a link with a secret
-                </p>
-              </div>
-              <Toggle
-                active={!!sharingSecret}
-                onChange={() => {
-                  onToggleSecretShare();
-                }}
-              />
-            </div>
-
-            {!!sharingSecret && (
-              <div css={clipboardWrapperStyles}>
-                <Tooltip
-                  variant="small"
-                  open={copiedSecretStatusVisible}
-                  trigger={
-                    <div>
-                      <CopyToClipboard
-                        text={secretLink}
-                        onCopy={() => {
-                          setCopiedSecretStatusVisible(true);
-                          setTimeout(() => {
-                            setCopiedSecretStatusVisible(false);
-                          }, 1000);
-                          // Analytics
-                          clientEvent({
-                            type: 'action',
-                            action: 'notebook share link copied',
-                          });
-                        }}
-                      >
-                        <button css={copyButtonStyles}>
-                          <span css={copyButtonIconStyles}>
-                            <Link />
-                          </span>{' '}
-                          Copy
-                        </button>
-                      </CopyToClipboard>
-                    </div>
-                  }
-                >
-                  <p>Copied!</p>
-                </Tooltip>
-                <p css={padLinkTextStyles}>{secretLink}</p>
               </div>
             )}
           </div>

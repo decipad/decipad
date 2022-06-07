@@ -6,10 +6,10 @@ import {
   GraphqlObjectType,
 } from '@decipad/backendtypes';
 import { expectAuthenticatedAndAuthorized } from './authorization';
-import { Resource } from '.';
+import { Resource } from './';
 
 export type GetByIdFunction<GraphqlT extends GraphqlObjectType> = (
-  _: unknown,
+  _: any,
   { id }: { id: ID },
   context: GraphqlContext
 ) => Promise<GraphqlT>;
@@ -22,23 +22,19 @@ export function getById<
 >(
   resource: Resource<RecordT, GraphqlT, CreateT, UpdateT>
 ): GetByIdFunction<GraphqlT> {
-  return async (_: unknown, args, context: GraphqlContext) => {
+  return async function (_: any, args, context: GraphqlContext) {
     const { id } = args;
     const data = await resource.dataTable();
     const record = await data.get({ id });
-    if (record == null) {
+    if (record == undefined) {
       throw new UserInputError(`No such ${resource.humanName}`);
     }
-    console.log('record', record);
-    if (!resource.isPublic || !resource.isPublic(record)) {
-      console.log('NOT');
+    if (!resource.isPublic?.(record)) {
       await expectAuthenticatedAndAuthorized(
         `/${resource.resourceTypeName}/${id}`,
         context,
         'READ'
       );
-    } else {
-      console.log('is public');
     }
 
     return resource.toGraphql(record);

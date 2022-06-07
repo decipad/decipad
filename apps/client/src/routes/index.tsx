@@ -41,7 +41,9 @@ export function Router(): ReturnType<FC> {
         </Switch>
       </Route>
       <Route path={notebooks.template + notebooks({}).notebook.template}>
-        <NotebookRoute />
+        <RequireSession allowSecret>
+          <NotebookRoute />
+        </RequireSession>
       </Route>
       <Route exact path={playground.template}>
         <RouteEvents category="playground">
