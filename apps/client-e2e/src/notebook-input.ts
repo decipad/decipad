@@ -25,6 +25,8 @@ describe('notebook input', () => {
   });
 
   it('can retrieve the value of an interactive input', async () => {
+    await keyPress('Enter');
+    await keyPress('ArrowDown');
     await page.keyboard.type('That foo is %Foo% .');
     await keyPress('Enter');
     const elem = await page.textContent('text=1,337');
