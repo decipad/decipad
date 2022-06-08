@@ -60,20 +60,18 @@ type MenuListProps = (
   readonly isSub?: boolean;
 };
 
-function getSubElementType(depth: number) {
-  const rootElement = depth === 0;
+function getSubElementType(isRoot: boolean) {
+  const DropdownMenuTopElement = isRoot
+    ? RadixDropdownMenu.Root
+    : RadixDropdownMenu.Sub;
 
-  const DropdownMenuTopElement = rootElement
-    ? RadixDropdownMenu.Sub
-    : RadixDropdownMenu.Root;
+  const DropdownMenuContentElement = isRoot
+    ? RadixDropdownMenu.Content
+    : RadixDropdownMenu.SubContent;
 
-  const DropdownMenuContentElement = rootElement
-    ? RadixDropdownMenu.SubContent
-    : RadixDropdownMenu.Content;
-
-  const DropdownMenuTriggerElement = rootElement
-    ? RadixDropdownMenu.SubTrigger
-    : RadixDropdownMenu.Trigger;
+  const DropdownMenuTriggerElement = isRoot
+    ? RadixDropdownMenu.Trigger
+    : RadixDropdownMenu.SubTrigger;
   return {
     DropdownMenuTriggerElement,
     DropdownMenuTopElement,
@@ -107,7 +105,7 @@ export const MenuList = ({
     DropdownMenuTriggerElement,
     DropdownMenuTopElement,
     DropdownMenuContentElement,
-  } = getSubElementType(depth);
+  } = getSubElementType(root);
 
   let triggerNode: ReactNode;
   if (root) {
