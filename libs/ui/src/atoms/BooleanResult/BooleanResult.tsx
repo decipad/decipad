@@ -3,7 +3,7 @@ import { FC } from 'react';
 import { CheckboxSelected, CheckboxUnselected } from '../../icons';
 import { CodeResultProps } from '../../types';
 
-const numberResultStyles = css({
+const booleanResultStyles = css({
   textOverflow: 'ellipsis',
   overflow: 'hidden',
 
@@ -17,7 +17,7 @@ export const BooleanResult = ({
   value,
 }: CodeResultProps<'boolean'>): ReturnType<FC> => {
   return (
-    <span css={numberResultStyles} contentEditable={false}>
+    <span css={booleanResultStyles} contentEditable={false}>
       {value ? <CheckboxSelected /> : <CheckboxUnselected />}
     </span>
   );
