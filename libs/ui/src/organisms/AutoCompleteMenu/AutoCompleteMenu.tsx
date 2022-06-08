@@ -89,7 +89,7 @@ export const AutoCompleteMenu = ({
           ? { ...group, matchingItems }
           : { ...group, title, matchingItems };
       }),
-    [search]
+    [search, groups]
   );
 
   const [matchingIdentifiers, setMathingIdentifiers] = useState(
@@ -104,7 +104,7 @@ export const AutoCompleteMenu = ({
         .flatMap(({ matchingItems }) => matchingItems)
         .map(({ identifier }) => identifier)
     );
-  }, [search]);
+  }, [search, groupsWithItemsFiltered]);
 
   // AutoCompleteMenuItems do not use real browser focus, see their docs
   const [focusedItem, setFocusedItem] = useState<string>(
