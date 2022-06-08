@@ -50,11 +50,11 @@ const Workspace: FC = () => {
   const renameWorkspace = useRenameWorkspaceMutation()[1];
   const deleteWorkspace = useDeleteWorkspaceMutation()[1];
 
-  const { data } = result;
+  const { data: workspaceData } = result;
 
   const currentWorkspace = useMemo(
-    () => data?.workspaces.find((w) => w.id === workspaceId),
-    [data?.workspaces, workspaceId]
+    () => workspaceData?.workspaces.find((w) => w.id === workspaceId),
+    [workspaceData?.workspaces, workspaceId]
   );
   if (!currentWorkspace || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
@@ -83,24 +83,26 @@ const Workspace: FC = () => {
     };
   });
 
-  const allOtherWorkspaces = data?.workspaces.filter(
+  const allOtherWorkspaces = workspaceData?.workspaces.filter(
     (w) => w.id !== workspaceId
   );
 
   const handleCreateNotebook = async () => {
     try {
-      const { data, error } = await createNotebook({
+      const { data: createdNotebookData, error } = await createNotebook({
         workspaceId,
         name: '',
       });
       if (error) {
         console.error('Failed to create notebook. Error:', error);
         toast('Failed to create notebook.', 'error');
-      } else if (!data) {
+      } else if (!createdNotebookData) {
         console.error('Failed to create notebook. Received empty response.');
         toast('Failed to create notebook.', 'error');
       } else {
-        navigate(notebooks({}).notebook({ notebook: data.createPad }).$);
+        navigate(
+          notebooks({}).notebook({ notebook: createdNotebookData.createPad }).$
+        );
       }
     } catch (err) {
       console.error('Failed to create notebook. Error:', err);
@@ -217,7 +219,10 @@ const Workspace: FC = () => {
             <EditWorkspaceModal
               Heading="h1"
               name={currentWorkspace.name}
-              allowDelete={data?.workspaces && data?.workspaces?.length > 1}
+              allowDelete={
+                workspaceData?.workspaces &&
+                workspaceData?.workspaces?.length > 1
+              }
               closeHref={currentWorkspaceRoute.$}
               onRename={(newName) =>
                 renameWorkspace({ id: currentWorkspace.id, name: newName })
