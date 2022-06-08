@@ -20,7 +20,7 @@ const itemsStyles = css({
 });
 
 interface AutoCompleteMenuGroupProps {
-  readonly title: string;
+  readonly title?: string;
   readonly children?: ReactNode;
 }
 export const AutoCompleteMenuGroup = ({
