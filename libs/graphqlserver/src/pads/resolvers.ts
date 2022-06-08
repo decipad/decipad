@@ -18,10 +18,6 @@ import {
   importDoc,
 } from '@decipad/services/pads';
 import { subscribe } from '@decipad/services/pubsub';
-import {
-  ensurePrivateWorkspaceForUser,
-  ensurePublicWorkspaceForUser,
-} from '@decipad/services/workspaces';
 import tables from '@decipad/tables';
 import { getDefined, identity } from '@decipad/utils';
 import { UserInputError } from 'apollo-server-lambda';
@@ -214,13 +210,7 @@ const resolvers = {
       if (!pad) {
         throw new UserInputError('No such pad');
       }
-      const user = requireUser(context);
-      const targetWorkspace = await (isPublic
-        ? ensurePublicWorkspaceForUser(user)
-        : ensurePrivateWorkspaceForUser(user));
-
       pad.isPublic = isPublic;
-      pad.workspace_id = targetWorkspace.id;
       await data.pads.put(pad);
       return pad;
     },

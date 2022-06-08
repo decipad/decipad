@@ -28,14 +28,6 @@ export async function isAuthorized({
   minimumPermissionType: PermissionType;
 }): Promise<PermissionType | null> {
   const data = await tables();
-  if (secret === 'guest' && resource.match(/^\/pads\/.*/)) {
-    // shortcut for when pad is public
-    const padId = resource.split('/')[2];
-    const pad = await data.pads.get({ id: padId });
-    if (pad?.isPublic && minimumPermissionType === 'READ') {
-      return 'READ';
-    }
-  }
   const userPermissions: PermissionRecord[] = user
     ? (
         await data.permissions.query({
@@ -62,6 +54,19 @@ export async function isAuthorized({
         })
       ).Items
     : [];
+
+  if (
+    !userPermissions.length &&
+    !secretPermissions.length &&
+    resource.match(/^\/pads\/.*/)
+  ) {
+    // shortcut for when pad is public
+    const padId = resource.split('/')[2];
+    const pad = await data.pads.get({ id: padId });
+    if (pad?.isPublic && minimumPermissionType === 'READ') {
+      return 'READ';
+    }
+  }
 
   const verify = hasMinimumPermission(minimumPermissionType);
   const allUserPermissions = [...userPermissions, ...secretPermissions];
