@@ -77,8 +77,7 @@ export const AutoCompleteMenu = ({
     ],
     [identifiers]
   );
-  const groupsWithItemsFiltered = useMemo(
-    () =>
+  const groupsWithItemsFiltered = useMemo(() =>
       groups.map(({ items, title, ...group }) => {
         const matchingItems = items.filter(({ identifier }) =>
           [identifier].some((term) => {
@@ -88,29 +87,33 @@ export const AutoCompleteMenu = ({
         return groups.length === 1
           ? { ...group, matchingItems }
           : { ...group, title, matchingItems };
-      }),
-    [groups, search]
-  );
+      }), [search]);
 
-  const matchingIdentifiers = groupsWithItemsFiltered
+  const [matchingIdentifiers, setMathingIdentifiers] = useState(groupsWithItemsFiltered
     .flatMap(({ matchingItems }) => matchingItems)
-    .map(({ identifier }) => identifier);
+    .map(({ identifier }) => identifier))
+
+  useEffect(() => {
+    setMathingIdentifiers(groupsWithItemsFiltered
+    .flatMap(({ matchingItems }) => matchingItems)
+    .map(({ identifier }) => identifier))
+
+  }, [search])
 
   // AutoCompleteMenuItems do not use real browser focus, see their docs
-  const [focusedItem, setFocusedItem] = useState<string>();
+  const [focusedItem, setFocusedItem] = useState<string>(matchingIdentifiers?.[0]);
   useEffect(() => {
     setFocusedItem(matchingIdentifiers?.[0]);
-  }, [search, matchingIdentifiers]);
+  }, [matchingIdentifiers]);
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
       switch (true) {
         case event.key === 'ArrowDown' && !event.shiftKey:
-          setFocusedItem(
-            matchingIdentifiers[
+          const newFocusedItem = matchingIdentifiers[
               (focusedItem ? matchingIdentifiers.indexOf(focusedItem) : -1) + 1
-            ] ?? matchingIdentifiers[0]
-          );
+            ] ?? matchingIdentifiers[0];
+          setFocusedItem(newFocusedItem);
           event.stopPropagation();
           event.preventDefault();
           break;
