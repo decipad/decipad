@@ -2,17 +2,17 @@ import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { css } from '@emotion/react';
 import { AutoCompleteMenuItem } from '../../atoms';
-// import { grey400, p13Medium } from '../../primitives';
+import { grey400, p13Medium } from '../../primitives';
 
 const styles = css({
   display: 'grid',
   gap: '4px',
 });
 
-// const titleStyles = css(p13Medium, {
-//  padding: '8px 8px 0px',
-//  color: grey400.rgb,
-// });
+const titleStyles = css(p13Medium, {
+  padding: '8px 8px 0px',
+  color: grey400.rgb,
+});
 
 const itemsStyles = css({
   padding: '0px 4px',
@@ -24,12 +24,12 @@ interface AutoCompleteMenuGroupProps {
   readonly children?: ReactNode;
 }
 export const AutoCompleteMenuGroup = ({
-  // title,
+  title,
   children,
 }: AutoCompleteMenuGroupProps): ReturnType<FC> => {
   return (
     <div css={styles} role="group">
-      {/* <div css={titleStyles}>{title}</div> */}
+      {title && <div css={titleStyles}>{title}</div>}
       <div css={itemsStyles}>
         {Children.map(children, (child) => {
           if (child == null) {

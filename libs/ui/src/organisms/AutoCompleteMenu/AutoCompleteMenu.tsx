@@ -10,14 +10,7 @@ import {
 } from 'react';
 import { AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
-import {
-  cssVar,
-  // grey100,
-  mediumShadow,
-  // p13Medium,
-  // setCssVar,
-  white,
-} from '../../primitives';
+import { cssVar, mediumShadow, white } from '../../primitives';
 
 type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
@@ -50,23 +43,7 @@ const styles = css({
 const mainStyles = css({
   padding: '8px',
   width: '100%',
-  // marginBottom: '32px',
 });
-
-// const footerStyles = css(
-//  p13Medium,
-//  {
-//    padding: '6px 0px 8px 16px',
-//    position: 'absolute',
-//    width: '100%',
-//    bottom: '0px',
-//    height: '32px',
-//    background: grey100.rgb,
-//    boxShadow: `0px -1px 0px ${cssVar('strongHighlightColor')}`,
-//    margin: '0px 0px',
-//  },
-//  setCssVar('currentTextColor', cssVar('weakTextColor'))
-// );
 
 export type Identifier = {
   kind: 'variable';
@@ -102,20 +79,22 @@ export const AutoCompleteMenu = ({
   );
   const groupsWithItemsFiltered = useMemo(
     () =>
-      groups.map(({ items, ...group }) => {
+      groups.map(({ items, title, ...group }) => {
         const matchingItems = items.filter(({ identifier }) =>
           [identifier].some((term) => {
             return term.toLowerCase().includes(search.toLowerCase());
           })
         );
-        return { ...group, matchingItems };
+        return groups.length === 1
+          ? { ...group, matchingItems }
+          : { ...group, title, matchingItems };
       }),
     [groups, search]
   );
 
   const matchingIdentifiers = groupsWithItemsFiltered
-      .flatMap(({ matchingItems }) => matchingItems)
-      .map(({ identifier }) => identifier);
+    .flatMap(({ matchingItems }) => matchingItems)
+    .map(({ identifier }) => identifier);
 
   // AutoCompleteMenuItems do not use real browser focus, see their docs
   const [focusedItem, setFocusedItem] = useState<string>();
@@ -178,9 +157,6 @@ export const AutoCompleteMenu = ({
             ) : null
           )}
         </div>
-        {
-          // <div css={footerStyles}>Start typing for suggestions</div>
-        }
       </div>
     </span>
   ) : null;
