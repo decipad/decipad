@@ -21,7 +21,6 @@ export default function EmailProvider() {
 async function sendVerificationRequest(
   verificationRequest: EmailVerificationRequest
 ) {
-  console.log('sendVerificationRequest', verificationRequest);
   const { identifier: email, url, token } = verificationRequest;
 
   if (process.env.ARC_ENV !== 'production') {

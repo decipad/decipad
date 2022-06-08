@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "nx serve",
-    "serve:all": "DEBUG=1 nx run-many --target=serve --projects=client,backend --parallel",
+    "serve:all": "nx run-many --target=serve --projects=client,backend --parallel",
     "serve:storybook": "nx run ui:storybook",
     "serve:docs": "nx run docs:serve",
     "build": "nx build",
