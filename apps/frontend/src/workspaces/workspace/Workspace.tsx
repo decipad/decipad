@@ -1,4 +1,4 @@
-import { useRouteParams, workspaces } from '@decipad/routing';
+import { useRouteParams, workspaces, notebooks } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
   CreateWorkspaceModal,
@@ -64,7 +64,7 @@ const Workspace: FC = () => {
     workspaceId,
   });
 
-  const notebooks = sortBy(
+  const allNotebooks = sortBy(
     currentWorkspace?.pads?.items,
     (item) => -Date.parse(item.createdAt)
   ).map((notebook) => {
@@ -86,6 +86,27 @@ const Workspace: FC = () => {
   const allOtherWorkspaces = data?.workspaces.filter(
     (w) => w.id !== workspaceId
   );
+
+  const handleCreateNotebook = async () => {
+    try {
+      const { data, error } = await createNotebook({
+        workspaceId,
+        name: '',
+      });
+      if (error) {
+        console.error('Failed to create notebook. Error:', error);
+        toast('Failed to create notebook.', 'error');
+      } else if (!data) {
+        console.error('Failed to create notebook. Received empty response.');
+        toast('Failed to create notebook.', 'error');
+      } else {
+        navigate(notebooks({}).notebook({ notebook: data.createPad }).$);
+      }
+    } catch (err) {
+      console.error('Failed to create notebook. Error:', err);
+      toast('Failed to create notebook.', 'error');
+    }
+  };
 
   return (
     <Routes>
@@ -123,9 +144,7 @@ const Workspace: FC = () => {
                     name={session.user.name || 'Me'}
                     email={session.user.email || 'me@example.com'}
                     numberOfNotebooks={currentWorkspace.pads.items.length}
-                    onCreateNotebook={() =>
-                      createNotebook({ workspaceId, name: '' })
-                    }
+                    onCreateNotebook={handleCreateNotebook}
                     onLogout={signOut}
                   />
                 </Frame>
@@ -138,10 +157,8 @@ const Workspace: FC = () => {
                 >
                   <NotebookList
                     Heading="h1"
-                    notebooks={notebooks}
-                    onCreateNotebook={() =>
-                      createNotebook({ workspaceId, name: '' })
-                    }
+                    notebooks={allNotebooks}
+                    onCreateNotebook={handleCreateNotebook}
                     onDelete={(id) => deleteNotebook({ id })}
                     onDuplicate={(id) =>
                       duplicateNotebook({ id, targetWorkspace: workspaceId })
