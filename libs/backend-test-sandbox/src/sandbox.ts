@@ -57,6 +57,7 @@ function start(env: Env, config: Config): Promise<void> {
         }
       );
 
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       child!.once('exit', (code) => {
         started = false;
         if (stoppedResolve) {
@@ -74,6 +75,7 @@ function start(env: Env, config: Config): Promise<void> {
         child = undefined;
       });
 
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       child!.on('error', (err) => {
         console.error('sandbox errored:', err);
         reject(err);

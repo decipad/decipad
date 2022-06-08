@@ -100,7 +100,7 @@ const NotebookPage: FC = () => {
       setIcon(newIcon as Icon);
       setIconColor(newIconColor as IconColor);
     }
-  }, [data]);
+  }, [notebook]);
 
   const handleToggleSecretShare = useCallback(async () => {
     if (sharingSecret) {
@@ -121,11 +121,11 @@ const NotebookPage: FC = () => {
     sharingSecret,
     unshareNotebookWithSecret,
     notebookId,
-    data,
+    notebook?.myPermissionType,
   ]);
 
   const handleToggleMakePublic = useCallback(
-    (isPublic: boolean) => setIsPublic(isPublic),
+    (newIsPublic: boolean) => setIsPublic(newIsPublic),
     []
   );
 
