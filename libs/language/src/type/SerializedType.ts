@@ -26,7 +26,7 @@ export type SerializedType =
   | SerializedTypes.Range
 
   // Oddball
-  | SerializedTypes.Nothing
+  | SerializedTypes.Nothing    // No-op
   | SerializedTypes.Function
   | SerializedTypes.TypeError;
 
