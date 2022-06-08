@@ -52,8 +52,8 @@ const NotebookPage: FC = () => {
   const [result] = useGetNotebookByIdQuery({ variables: { id: notebookId } });
   const updateNotebookIcon = useUpdateNotebookIconMutation()[1];
 
-  const { data, error } = result;
-  const notebook = data?.getPadById;
+  const { data: notebookData, error: notebookError } = result;
+  const notebook = notebookData?.getPadById;
 
   const isReadOnly = notebook?.myPermissionType === 'READ';
 
@@ -173,7 +173,7 @@ const NotebookPage: FC = () => {
         toast('Failed to duplicate notebook.', 'error');
       }
     }
-  }, [duplicateNotebook, editor, notebookId, workspaces]);
+  }, [navigate, toast, duplicateNotebook, editor, notebookId, workspaces]);
 
   const handleRevertChanges = useCallback(async () => {
     await docsync?.removeLocalChanges();
@@ -190,10 +190,10 @@ const NotebookPage: FC = () => {
     }
   }, [isPublic, notebook, setNotebookPublic]);
 
-  if (error) {
-    if (/no such/i.test(error?.message))
+  if (notebookError) {
+    if (/no such/i.test(notebookError?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
-    throw error;
+    throw notebookError;
   }
   if (!notebook) {
     throw new Error('Missing notebook');
