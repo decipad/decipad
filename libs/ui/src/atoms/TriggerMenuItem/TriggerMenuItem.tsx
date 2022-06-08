@@ -1,8 +1,9 @@
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useContext } from 'react';
 import { css } from '@emotion/react';
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Caret } from '../../icons';
 import { menu } from '../../styles';
+import { Depth } from '../../molecules/MenuList/MenuList';
 
 const iconWrapperStyles = css({
   height: '16px',
@@ -21,17 +22,15 @@ const caretRightWrapper = css({
 interface TriggerMenuItemProps {
   readonly children: ReactNode;
   readonly icon?: ReactNode;
-  readonly isSub?: boolean;
 }
 
 export const TriggerMenuItem: FC<TriggerMenuItemProps> = ({
   children,
   icon,
-  isSub,
 }) => {
-  const DropdownMenuTriggerElement = isSub
-    ? RadixDropdownMenu.SubTrigger
-    : RadixDropdownMenu.Trigger;
+  const depth = useContext(Depth);
+  const DropdownMenuTriggerElement =
+    depth === 0 ? RadixDropdownMenu.Trigger : RadixDropdownMenu.SubTrigger;
 
   return (
     <DropdownMenuTriggerElement css={menu.itemStyles}>

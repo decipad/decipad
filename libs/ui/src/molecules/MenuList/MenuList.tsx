@@ -7,7 +7,7 @@ import { MenuItem, MenuSeparator, TriggerMenuItem } from '../../atoms';
 import { InputMenuItem, UnitMenuItem } from '..';
 import { cssVar, grey500, transparency } from '../../primitives';
 
-const Depth = createContext(0);
+export const Depth = createContext(0);
 
 const shadow1 = transparency(grey500, 0.02).rgba;
 const shadow2 = transparency(grey500, 0.08).rgba;
@@ -57,10 +57,9 @@ type MenuListProps = (
   readonly children: ReactNode;
   readonly open?: boolean;
   readonly onChangeOpen?: (newOpen: boolean) => void;
-  readonly isSub?: boolean;
 };
 
-function getSubElementType(isRoot: boolean) {
+function getSubElementType(isRoot: boolean | undefined) {
   const DropdownMenuTopElement = isRoot
     ? RadixDropdownMenu.Root
     : RadixDropdownMenu.Sub;

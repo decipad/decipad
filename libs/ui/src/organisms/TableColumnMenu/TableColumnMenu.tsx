@@ -59,11 +59,10 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
     >
       <MenuList
         itemTrigger={
-          <TriggerMenuItem icon={<Shapes />} isSub>
+          <TriggerMenuItem icon={<Shapes />}>
             <div css={{ minWidth: '132px' }}>Change type</div>
           </TriggerMenuItem>
         }
-        isSub
       >
         <UnitMenuItem
           onSelect={(unit) => {
@@ -108,11 +107,10 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
         </MenuItem>
         <MenuList
           itemTrigger={
-            <TriggerMenuItem icon={<Calendar />} isSub>
+            <TriggerMenuItem icon={<Calendar />}>
               <div css={{ minWidth: '116px' }}>Date</div>
             </TriggerMenuItem>
           }
-          isSub
         >
           <MenuItem
             icon={<Calendar />}
