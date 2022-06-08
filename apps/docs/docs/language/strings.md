@@ -17,7 +17,7 @@ A
 ==> 'Hello world!'
 ```
 
-The variable `A` is declared with the string "Hello world!". From now on, each time you use the variable A, you will be using "Hello world!" behind the scenes.
+The variable `A` is declared with the string "Hello world!". From now on, each time you use the variable `A`, you will be using "Hello world!" behind the scenes.
 
 ## Joining two strings
 
