@@ -11,7 +11,6 @@ import {
 } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
 import { decorateCode } from '@decipad/editor-utils';
-import { withTable } from '@udecode/plate';
 import { isEnabled } from '@decipad/feature-flags';
 import { TablePlugin, withTable } from '@udecode/plate';
 import {
