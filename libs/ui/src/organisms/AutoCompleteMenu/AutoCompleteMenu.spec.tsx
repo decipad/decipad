@@ -78,6 +78,45 @@ describe('search', () => {
     expect(getByText(/OneVar/)).toBeInTheDocument();
   });
 
+  it('updates pre-selected first option', async () => {
+    const handleExecute = jest.fn();
+    const { rerender, getAllByRole } = render(
+      <AutoCompleteMenu
+        identifiers={identifiers}
+        search="O"
+        onExecuteItem={handleExecute}
+      />
+    );
+    expect(getAllByRole('menuitem')).toHaveLength(3);
+    expect(getAllByRole('menuitem')[0].textContent).toMatchInlineSnapshot(
+      `"NumberOneVar"`
+    );
+
+    rerender(
+      <AutoCompleteMenu
+        identifiers={identifiers}
+        search="Other"
+        onExecuteItem={handleExecute}
+      />
+    );
+    expect(getAllByRole('menuitem')).toHaveLength(2);
+    expect(getAllByRole('menuitem')[0].textContent).toMatchInlineSnapshot(
+      `"NumberOtherVar"`
+    );
+
+    rerender(
+      <AutoCompleteMenu
+        identifiers={identifiers}
+        search="O"
+        onExecuteItem={handleExecute}
+      />
+    );
+    expect(getAllByRole('menuitem')).toHaveLength(3);
+    expect(getAllByRole('menuitem')[0].textContent).toMatchInlineSnapshot(
+      `"NumberOneVar"`
+    );
+  });
+
   it('affects arrow key selection', async () => {
     const handleExecute = jest.fn();
     const { getAllByRole } = render(

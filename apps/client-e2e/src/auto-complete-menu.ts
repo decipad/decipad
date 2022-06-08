@@ -11,9 +11,9 @@ describe('auto complete menu', () => {
   it('creates a variable', async () => {
     await createCalculationBlockBelow('MyVar = 68 + 1');
     await page.keyboard.press('Enter');
-    await createCalculationBlockBelow('OtherVar = 419 + 1');
+    await createCalculationBlockBelow('OtherVare = 419 + 1');
     await waitForExpect(async () => {
-      (await expect(await page.$("span:has-text('69')"))).not.toBeNull();
+      expect(await page.$("span:has-text('69')")).not.toBeNull();
     });
   });
 
@@ -45,7 +45,7 @@ describe('auto complete menu', () => {
     // profit
     await waitForExpect(async () => {
       expect(await page.$('.test-auto-complete-menu')).toBeNull();
-      (await expect(await page.$$("code:has-text('MyVar')"))).toHaveLength(2);
+      expect(await page.$$("code:has-text('MyVar')")).toHaveLength(2);
     });
   });
 });
