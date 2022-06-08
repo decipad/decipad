@@ -1,21 +1,23 @@
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { mockConsoleError } from '@decipad/testutils';
-import { signIn } from 'next-auth/client';
+import { signIn, SignInResponse } from 'next-auth/react';
 import { Login } from './Login';
 
-jest.mock('next-auth/client');
-let resolveSignIn!: () => void;
+jest.mock('next-auth/react');
+let resolveSignIn!: (resp: SignInResponse) => void;
 let rejectSignIn!: (error: Error) => void;
 beforeEach(() => {
   (signIn as jest.MockedFunction<typeof signIn>).mockReturnValue(
-    new Promise<void>((resolve, reject) => {
+    new Promise<SignInResponse>((resolve, reject) => {
       resolveSignIn = resolve;
       rejectSignIn = reject;
     })
   );
 });
-afterEach(() => resolveSignIn());
+afterEach(() =>
+  resolveSignIn({ ok: true, error: undefined, status: 200, url: null })
+);
 
 it('disables the login button while the signin request is processed', async () => {
   const { findByText, findByPlaceholderText } = render(<Login />);
@@ -36,7 +38,7 @@ it('shows a message when the signin request is processed', async () => {
   );
   await userEvent.click(await findByText(/continue/i));
 
-  resolveSignIn();
+  resolveSignIn({ ok: true, error: undefined, status: 200, url: null });
   expect(await findByText(/confirmation.+link/i)).toBeVisible();
 });
 

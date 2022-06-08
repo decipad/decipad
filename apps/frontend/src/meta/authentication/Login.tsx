@@ -1,5 +1,5 @@
 import { FC, useState } from 'react';
-import { signIn } from 'next-auth/client';
+import { signIn } from 'next-auth/react';
 import { ErrorPage, LoginPage, VerifyEmail } from '@decipad/ui';
 
 export const Login: FC = () => {

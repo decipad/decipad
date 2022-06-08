@@ -7,7 +7,7 @@ import {
   NotebookListPlaceholder,
 } from '@decipad/ui';
 import { sortBy } from 'lodash';
-import { signOut, useSession } from 'next-auth/client';
+import { signOut, useSession } from 'next-auth/react';
 import { FC, lazy, useMemo } from 'react';
 import { Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import {
@@ -38,7 +38,7 @@ loadTopbar().then(loadNotebookList).then(loadSidebar);
 const Workspace: FC = () => {
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
   const navigate = useNavigate();
-  const [session] = useSession();
+  const { data: session } = useSession();
   const toast = useToast();
   const [result] = useGetWorkspacesQuery();
 

@@ -1,4 +1,4 @@
-import { useSession } from 'next-auth/client';
+import { useSession } from 'next-auth/react';
 import { FC, ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { SECRET_URL_PARAM } from '@decipad/routing';
@@ -15,7 +15,7 @@ export const RequireSession: FC<RequireSessionProps> = ({
   allowSecret = false,
   children,
 }: RequireSessionProps): ReturnType<FC> => {
-  const [session, sessionLoading] = useSession();
+  const { status, data: session } = useSession();
 
   const { search } = useLocation();
   const secret = new URLSearchParams(search).get(SECRET_URL_PARAM);
@@ -24,7 +24,7 @@ export const RequireSession: FC<RequireSessionProps> = ({
     return <>{children}</>;
   }
 
-  if (sessionLoading) {
+  if (status === 'loading') {
     return <Loading />;
   }
 

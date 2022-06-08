@@ -1,6 +1,6 @@
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 import { Analytics, AnalyticsBrowser } from '@segment/analytics-next';
-import { useSession } from 'next-auth/client';
+import { useSession } from 'next-auth/react';
 import { ReactNode, useEffect, useState } from 'react';
 
 const writeKey = process.env.REACT_APP_ANALYTICS_WRITE_KEY;
@@ -34,7 +34,7 @@ const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const analytics = useAnalytics();
-  const [session] = useSession();
+  const { data: session } = useSession();
   const [userId, setUserId] = useState<string | undefined>();
   const [userEmail, setUserEmail] = useState<string | undefined>();
 

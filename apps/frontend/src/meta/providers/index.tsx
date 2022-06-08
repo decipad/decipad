@@ -1,6 +1,6 @@
 import { FC, ReactNode } from 'react';
 import { BrowserRouter } from 'react-router-dom';
-import { Provider as NextAuthProvider } from 'next-auth/client';
+import { SessionProvider } from 'next-auth/react';
 import { GlobalStyles, ToastDisplay } from '@decipad/ui';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -10,7 +10,7 @@ import { FeedbackProvider } from './FeedbackProvider';
 
 export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
   return (
-    <NextAuthProvider>
+    <SessionProvider>
       <BrowserRouter>
         <GraphqlProvider>
           <AnalyticsProvider>
@@ -24,6 +24,6 @@ export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
           </AnalyticsProvider>
         </GraphqlProvider>
       </BrowserRouter>
-    </NextAuthProvider>
+    </SessionProvider>
   );
 };
