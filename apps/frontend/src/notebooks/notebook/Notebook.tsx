@@ -63,7 +63,7 @@ const NotebookPage: FC = () => {
   const unshareNotebookWithSecret = useUnshareNotebookWithSecretMutation()[1];
   const shareNotebook = useShareNotebookWithSecretMutation()[1];
 
-  const onIconChange = useCallback(
+  const handleIconChange = useCallback(
     (newIcon: string) => {
       updateNotebookIcon({
         id: notebookId,
@@ -73,7 +73,7 @@ const NotebookPage: FC = () => {
     [notebookId, updateNotebookIcon]
   );
 
-  const onIconColorChange = useCallback(
+  const handleIconColorChange = useCallback(
     (newIconColor: string) => {
       setIconColor(newIconColor as IconColor);
       updateNotebookIcon({
@@ -102,7 +102,7 @@ const NotebookPage: FC = () => {
     }
   }, [data]);
 
-  const onToggleSecretShare = useCallback(async () => {
+  const handleToggleSecretShare = useCallback(async () => {
     if (sharingSecret) {
       unshareNotebookWithSecret({
         id: notebookId,
@@ -124,7 +124,7 @@ const NotebookPage: FC = () => {
     data,
   ]);
 
-  const onToggleMakePublic = useCallback(
+  const handleToggleMakePublic = useCallback(
     (isPublic: boolean) => setIsPublic(isPublic),
     []
   );
@@ -132,7 +132,7 @@ const NotebookPage: FC = () => {
   const [workspaces] = useGetWorkspacesIDsQuery();
   const duplicateNotebook = useDuplicateNotebookMutation()[1];
 
-  const onDuplicateNotebook = useCallback(async () => {
+  const handleDuplicateNotebook = useCallback(async () => {
     if (workspaces.data) {
       const [firstWorkspace] = workspaces.data.workspaces;
 
@@ -147,7 +147,7 @@ const NotebookPage: FC = () => {
     }
   }, [duplicateNotebook, editor, notebookId, workspaces]);
 
-  const onRevertChanges = useCallback(async () => {
+  const handleRevertChanges = useCallback(async () => {
     await docsync?.removeLocalChanges();
     window.location.reload();
   }, [docsync]);
@@ -185,9 +185,9 @@ const NotebookPage: FC = () => {
           icon={icon}
           onChangeIcon={(newIcon) => {
             setIcon(newIcon as Icon);
-            onIconChange(`${newIcon}-${iconColor}`);
+            handleIconChange(`${newIcon}-${iconColor}`);
           }}
-          onChangeColor={onIconColorChange}
+          onChangeColor={handleIconColorChange}
         />
       }
       topbar={
@@ -197,11 +197,11 @@ const NotebookPage: FC = () => {
           usersWithAccess={notebook.access.users}
           permission={notebook.myPermissionType}
           sharingSecret={sharingSecret}
-          onToggleSecretShare={onToggleSecretShare}
-          onToggleMakePublic={onToggleMakePublic}
+          onToggleSecretShare={handleToggleSecretShare}
+          onToggleMakePublic={handleToggleMakePublic}
           isPublic={notebook.isPublic || undefined}
-          onRevertChanges={onRevertChanges}
-          onDuplicateNotebook={onDuplicateNotebook}
+          onRevertChanges={handleRevertChanges}
+          onDuplicateNotebook={handleDuplicateNotebook}
         />
       }
     />
