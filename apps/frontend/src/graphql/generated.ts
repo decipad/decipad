@@ -168,7 +168,7 @@ export type MutationCreateWorkspaceArgs = {
 export type MutationDuplicatePadArgs = {
   document?: InputMaybe<Scalars['String']>;
   id: Scalars['ID'];
-  targetWorkspace?: InputMaybe<Scalars['ID']>;
+  targetWorkspace: Scalars['ID'];
 };
 
 
@@ -355,17 +355,17 @@ export type Pad = {
   icon?: Maybe<Scalars['String']>;
   id: Scalars['ID'];
   isPublic?: Maybe<Scalars['Boolean']>;
-  myPermissionType: PermissionType;
+  myPermissionType?: Maybe<PermissionType>;
   name: Scalars['String'];
   tags: Array<Scalars['String']>;
-  workspace: Workspace;
+  workspace?: Maybe<Workspace>;
 };
 
 export type PadAccess = {
   __typename?: 'PadAccess';
-  roles: Array<RoleAccess>;
-  secrets: Array<SecretAccess>;
-  users: Array<UserAccess>;
+  roles?: Maybe<Array<RoleAccess>>;
+  secrets?: Maybe<Array<SecretAccess>>;
+  users?: Maybe<Array<UserAccess>>;
 };
 
 export type PadChanges = {
@@ -659,7 +659,7 @@ export type DeleteWorkspaceMutation = { __typename?: 'Mutation', removeWorkspace
 
 export type DuplicateNotebookMutationVariables = Exact<{
   id: Scalars['ID'];
-  targetWorkspace?: InputMaybe<Scalars['ID']>;
+  targetWorkspace: Scalars['ID'];
   document?: InputMaybe<Scalars['String']>;
 }>;
 
@@ -681,6 +681,14 @@ export type RenameWorkspaceMutationVariables = Exact<{
 
 
 export type RenameWorkspaceMutation = { __typename?: 'Mutation', updateWorkspace: { __typename?: 'Workspace', id: string, name: string } };
+
+export type SetNotebookPublicMutationVariables = Exact<{
+  id: Scalars['ID'];
+  isPublic: Scalars['Boolean'];
+}>;
+
+
+export type SetNotebookPublicMutation = { __typename?: 'Mutation', setPadPublic: { __typename?: 'Pad', id: string, isPublic?: boolean | null } };
 
 export type ShareNotebookWithSecretMutationVariables = Exact<{
   id: Scalars['ID'];
@@ -712,7 +720,7 @@ export type GetNotebookByIdQueryVariables = Exact<{
 }>;
 
 
-export type GetNotebookByIdQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, myPermissionType: PermissionType, icon?: string | null, access: { __typename?: 'PadAccess', users: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string } }>, secrets: Array<{ __typename?: 'SecretAccess', permission: PermissionType, secret: string }> }, workspace: { __typename?: 'Workspace', id: string, name: string } } | null };
+export type GetNotebookByIdQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, isPublic?: boolean | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string } }> | null, secrets?: Array<{ __typename?: 'SecretAccess', permission: PermissionType, secret: string }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null } | null };
 
 export type GetWorkspacesIDsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -768,7 +776,7 @@ export function useDeleteWorkspaceMutation() {
   return Urql.useMutation<DeleteWorkspaceMutation, DeleteWorkspaceMutationVariables>(DeleteWorkspaceDocument);
 };
 export const DuplicateNotebookDocument = gql`
-    mutation DuplicateNotebook($id: ID!, $targetWorkspace: ID, $document: String) {
+    mutation DuplicateNotebook($id: ID!, $targetWorkspace: ID!, $document: String) {
   duplicatePad(id: $id, targetWorkspace: $targetWorkspace, document: $document) {
     id
     name
@@ -802,6 +810,18 @@ export const RenameWorkspaceDocument = gql`
 
 export function useRenameWorkspaceMutation() {
   return Urql.useMutation<RenameWorkspaceMutation, RenameWorkspaceMutationVariables>(RenameWorkspaceDocument);
+};
+export const SetNotebookPublicDocument = gql`
+    mutation setNotebookPublic($id: ID!, $isPublic: Boolean!) {
+  setPadPublic(id: $id, isPublic: $isPublic) {
+    id
+    isPublic
+  }
+}
+    `;
+
+export function useSetNotebookPublicMutation() {
+  return Urql.useMutation<SetNotebookPublicMutation, SetNotebookPublicMutationVariables>(SetNotebookPublicDocument);
 };
 export const ShareNotebookWithSecretDocument = gql`
     mutation ShareNotebookWithSecret($id: ID!, $permissionType: PermissionType!, $canComment: Boolean!) {
@@ -843,6 +863,7 @@ export const GetNotebookByIdDocument = gql`
     name
     myPermissionType
     icon
+    isPublic
     access {
       users {
         user {

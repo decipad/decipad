@@ -4,6 +4,7 @@ query GetNotebookById($id: ID!) {
     name
     myPermissionType
     icon
+    isPublic
     access {
       users {
         user {

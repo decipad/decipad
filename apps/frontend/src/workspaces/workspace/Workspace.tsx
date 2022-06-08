@@ -143,7 +143,9 @@ const Workspace: FC = () => {
                       createNotebook({ workspaceId, name: '' })
                     }
                     onDelete={(id) => deleteNotebook({ id })}
-                    onDuplicate={(id) => duplicateNotebook({ id })}
+                    onDuplicate={(id) =>
+                      duplicateNotebook({ id, targetWorkspace: workspaceId })
+                    }
                     onImport={(source) =>
                       importNotebook({ workspaceId, source })
                     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import globby from 'globby';
+import { globby } from 'globby';
 import esbuild from 'esbuild';
 
 const envVarNames = [

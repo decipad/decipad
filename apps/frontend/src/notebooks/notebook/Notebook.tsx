@@ -19,6 +19,7 @@ import {
   useShareNotebookWithSecretMutation,
   useUnshareNotebookWithSecretMutation,
   useUpdateNotebookIconMutation,
+  useSetNotebookPublicMutation,
 } from '../../graphql/generated';
 import { ErrorPage } from '../../meta';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
@@ -37,9 +38,6 @@ type IconColor = ComponentProps<typeof EditorIcon>['color'];
 const NotebookPage: FC = () => {
   const [editor, setEditor] = useState<MyEditor | undefined>();
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
-  const [sharingSecret, setSharingSecret] = useState('');
-  const [icon, setIcon] = useState<Icon>('Rocket');
-  const [iconColor, setIconColor] = useState<IconColor>('Catskill');
 
   const {
     notebook: { id: notebookId },
@@ -50,8 +48,20 @@ const NotebookPage: FC = () => {
   const updateNotebookIcon = useUpdateNotebookIconMutation()[1];
 
   const { data, error } = result;
+  const notebook = data?.getPadById;
 
-  const isReadOnly = data?.getPadById?.myPermissionType === 'READ';
+  const isReadOnly = notebook?.myPermissionType === 'READ';
+
+  // State
+  const [sharingSecret, setSharingSecret] = useState('');
+  const [isPublic, setIsPublic] = useState(notebook?.isPublic || false);
+  const [icon, setIcon] = useState<Icon>('Rocket');
+  const [iconColor, setIconColor] = useState<IconColor>('Catskill');
+
+  const [, setNotebookPublic] = useSetNotebookPublicMutation();
+
+  const unshareNotebookWithSecret = useUnshareNotebookWithSecretMutation()[1];
+  const shareNotebook = useShareNotebookWithSecretMutation()[1];
 
   const onIconChange = useCallback(
     (newIcon: string) => {
@@ -74,19 +84,16 @@ const NotebookPage: FC = () => {
     [icon, notebookId, updateNotebookIcon]
   );
 
-  const unshareNotebook = useUnshareNotebookWithSecretMutation()[1];
-  const shareNotebook = useShareNotebookWithSecretMutation()[1];
-
   // Set the share toggle button to be active if the notebook has secrets
   useEffect(() => {
-    if (data?.getPadById && data.getPadById?.access.secrets[0]?.secret) {
-      setSharingSecret(data.getPadById.access.secrets[0].secret);
+    if (notebook && notebook?.access.secrets?.[0]?.secret) {
+      setSharingSecret(notebook.access.secrets[0].secret);
     } else {
       setSharingSecret('');
     }
 
     const { newIcon, newIconColor, ok } = parseIconColorFromIdentifier(
-      data?.getPadById?.icon
+      notebook?.icon
     );
 
     if (ok && newIcon && newIconColor) {
@@ -95,9 +102,9 @@ const NotebookPage: FC = () => {
     }
   }, [data]);
 
-  const onShareToggleClick = useCallback(async () => {
+  const onToggleSecretShare = useCallback(async () => {
     if (sharingSecret) {
-      unshareNotebook({
+      unshareNotebookWithSecret({
         id: notebookId,
         secret: sharingSecret,
       });
@@ -105,11 +112,22 @@ const NotebookPage: FC = () => {
     } else {
       await shareNotebook({
         id: notebookId,
-        permissionType: data?.getPadById?.myPermissionType as PermissionType,
+        permissionType: notebook?.myPermissionType as PermissionType,
         canComment: false,
       });
     }
-  }, [shareNotebook, sharingSecret, unshareNotebook, notebookId, data]);
+  }, [
+    shareNotebook,
+    sharingSecret,
+    unshareNotebookWithSecret,
+    notebookId,
+    data,
+  ]);
+
+  const onToggleMakePublic = useCallback(
+    (isPublic: boolean) => setIsPublic(isPublic),
+    []
+  );
 
   const [workspaces] = useGetWorkspacesIDsQuery();
   const duplicateNotebook = useDuplicateNotebookMutation()[1];
@@ -134,13 +152,23 @@ const NotebookPage: FC = () => {
     window.location.reload();
   }, [docsync]);
 
+  useEffect(() => {
+    if (
+      notebook != null &&
+      notebook.isPublic !== isPublic &&
+      notebook.myPermissionType !== 'READ'
+    ) {
+      setNotebookPublic({ id: notebook.id, isPublic });
+    }
+  }, [isPublic, notebook, setNotebookPublic]);
+
   if (error) {
     if (/no such/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
     throw error;
   }
-  if (!data?.getPadById) {
-    throw new Error('Missing getPadById');
+  if (!notebook) {
+    throw new Error('Missing notebook');
   }
 
   // TODO lazy load Notebook
@@ -164,12 +192,14 @@ const NotebookPage: FC = () => {
       }
       topbar={
         <Topbar
-          workspace={data.getPadById.workspace}
-          notebook={data.getPadById}
-          usersWithAccess={data.getPadById.access.users}
-          permission={data.getPadById.myPermissionType}
+          notebook={notebook}
+          workspace={notebook.workspace}
+          usersWithAccess={notebook.access.users}
+          permission={notebook.myPermissionType}
           sharingSecret={sharingSecret}
-          onToggleShare={onShareToggleClick}
+          onToggleSecretShare={onToggleSecretShare}
+          onToggleMakePublic={onToggleMakePublic}
+          isPublic={notebook.isPublic || undefined}
           onRevertChanges={onRevertChanges}
           onDuplicateNotebook={onDuplicateNotebook}
         />

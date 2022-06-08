@@ -16,11 +16,9 @@ const Notebooks: React.FC = () => {
       <Route
         path={notebooks({}).notebook.template}
         element={
-          <RequireSession allowSecret>
-            <Frame Heading="h1" title={null}>
-              <Notebook />
-            </Frame>
-          </RequireSession>
+          <Frame Heading="h1" title={null}>
+            <Notebook />
+          </Frame>
         }
       />
       <Route

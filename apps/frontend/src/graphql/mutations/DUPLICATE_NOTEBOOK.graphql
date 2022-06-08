@@ -1,4 +1,4 @@
-mutation DuplicateNotebook($id: ID!, $targetWorkspace: ID, $document: String) {
+mutation DuplicateNotebook($id: ID!, $targetWorkspace: ID!, $document: String) {
   duplicatePad(
     id: $id
     targetWorkspace: $targetWorkspace
