@@ -5,6 +5,7 @@ import {
   PadInput,
   PadRecord,
   PageInput,
+  PermissionRecord,
   RoleRecord,
   User,
   WorkspaceRecord,
@@ -17,12 +18,8 @@ import {
   importDoc,
 } from '@decipad/services/pads';
 import { subscribe } from '@decipad/services/pubsub';
-import {
-  ensurePrivateWorkspaceForUser,
-  ensurePublicWorkspaceForUser,
-} from '@decipad/services/workspaces';
 import tables from '@decipad/tables';
-import { identity } from '@decipad/utils';
+import { getDefined, identity } from '@decipad/utils';
 import { UserInputError } from 'apollo-server-lambda';
 import assert from 'assert';
 import { nanoid } from 'nanoid';
@@ -106,24 +103,35 @@ const resolvers = {
         throw new UserInputError(`Unknown workspace with id ${workspaceId}`);
       }
 
-      if (!workspace.isPublic) {
-        const user = loadUser(context);
-        await expectAuthorized({
-          resource: `/workspaces/${workspaceId}`,
-          user,
-          permissionType: 'READ',
-        });
-      }
+      const user = loadUser(context);
+
+      await expectAuthorized({
+        resource: `/workspaces/${workspaceId}`,
+        user,
+        permissionType: 'READ',
+      });
 
       const query = {
-        IndexName: 'byWorkspace',
-        KeyConditionExpression: 'workspace_id = :workspace_id',
+        IndexName: 'byUserId',
+        KeyConditionExpression:
+          'user_id = :user_id and resource_type = :resource_type',
+        FilterExpression: 'parent_resource_uri = :parent_resource_uri',
         ExpressionAttributeValues: {
-          ':workspace_id': workspaceId,
+          ':user_id': getDefined(user).id,
+          ':resource_type': 'pads',
+          ':parent_resource_uri': `/workspaces/${workspace.id}`,
         },
       };
 
-      const pads = await paginate<PadRecord, PadRecord>(data.pads, query, page);
+      const pads = await paginate(
+        data.permissions,
+        query,
+        page,
+        async (permission: PermissionRecord) => {
+          return data.pads.get({ id: permission.resource_id });
+        }
+      );
+
       return {
         // TODO: this ad-hoc sorting is a hack, to get stabler outputs for tests
         // TODO: the sorting should come directly from the database
@@ -155,13 +163,15 @@ const resolvers = {
       context: GraphqlContext
     ): Promise<Pad> {
       const resource = `/pads/${id}`;
-      await isAuthenticatedAndAuthorized(resource, context, 'READ');
-
       const data = await tables();
       const previousPad = await data.pads.get({ id });
 
       if (!previousPad) {
         throw new UserInputError('No such pad');
+      }
+
+      if (!previousPad.isPublic) {
+        await isAuthenticatedAndAuthorized(resource, context, 'READ');
       }
 
       previousPad.name = `Copy of ${previousPad.name}`;
@@ -200,13 +210,7 @@ const resolvers = {
       if (!pad) {
         throw new UserInputError('No such pad');
       }
-      const user = requireUser(context);
-      const targetWorkspace = await (isPublic
-        ? ensurePublicWorkspaceForUser(user)
-        : ensurePrivateWorkspaceForUser(user));
-
       pad.isPublic = isPublic;
-      pad.workspace_id = targetWorkspace.id;
       await data.pads.put(pad);
       return pad;
     },
@@ -250,7 +254,21 @@ const resolvers = {
 
   Pad: {
     access: padResource.access,
-    myPermissionType: padResource.myPermissionType,
+    myPermissionType: async (
+      parent: PadRecord,
+      params: unknown,
+      context: GraphqlContext
+    ) => {
+      const permissionType = await padResource.myPermissionType(
+        parent,
+        params,
+        context
+      );
+      if (permissionType == null && parent.isPublic) {
+        return 'READ';
+      }
+      return permissionType;
+    },
 
     async workspace(pad: PadRecord): Promise<WorkspaceRecord | undefined> {
       const data = await tables();
