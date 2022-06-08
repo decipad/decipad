@@ -111,7 +111,7 @@
     "apollo-server-lambda": "^3.6.7",
     "aws-lambda": "^1.0.7",
     "aws-sdk": "^2.1111.0",
-    "camelcase": "^6.2.0",
+    "camelcase": "^7.0.0",
     "caniuse-lite": "^1.0.30001342",
     "chalk": "^4.1.2",
     "copy-to-clipboard": "^3.3.1",
