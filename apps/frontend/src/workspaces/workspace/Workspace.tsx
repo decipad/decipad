@@ -161,12 +161,29 @@ const Workspace: FC = () => {
                     Heading="h1"
                     notebooks={allNotebooks}
                     onCreateNotebook={handleCreateNotebook}
-                    onDelete={(id) => deleteNotebook({ id })}
+                    onDelete={(id) =>
+                      deleteNotebook({ id }).catch((err) => {
+                        console.error('Failed to delete notebook. Error:', err);
+                        toast('Failed to delete notebook.', 'error');
+                      })
+                    }
                     onDuplicate={(id) =>
-                      duplicateNotebook({ id, targetWorkspace: workspaceId })
+                      duplicateNotebook({
+                        id,
+                        targetWorkspace: workspaceId,
+                      }).catch((err) => {
+                        console.error(
+                          'Failed to duplicate notebook. Error:',
+                          err
+                        );
+                        toast('Failed to duplicate notebook.', 'error');
+                      })
                     }
                     onImport={(source) =>
-                      importNotebook({ workspaceId, source })
+                      importNotebook({ workspaceId, source }).catch((err) => {
+                        console.error('Failed to import notebook. Error:', err);
+                        toast('Failed to import notebook.', 'error');
+                      })
                     }
                   />
                   <Outlet />
@@ -193,21 +210,15 @@ const Workspace: FC = () => {
                       );
                     } else {
                       console.error(
-                        'Missing created workspace data in response',
+                        'Failed to create workspace. Received empty response.',
                         res
                       );
-                      toast(
-                        'An error occurred while creating the workspace',
-                        'error'
-                      );
+                      toast('Failed to create workspace.', 'error');
                     }
                   })
                   .catch((err) => {
-                    console.error(err);
-                    toast(
-                      'An error occurred while creating the workspace',
-                      'error'
-                    );
+                    console.error('Failed to create workspace. Error:', err);
+                    toast('Failed to create workspace.', 'error');
                   });
               }}
             />
@@ -235,7 +246,7 @@ const Workspace: FC = () => {
                   })
               }
               onDelete={() => {
-                navigate('/');
+                navigate(workspaces({}).$);
                 return deleteWorkspace({ id: currentWorkspace.id })
                   .then(() => {
                     toast('Workspace deleted.', 'success');
