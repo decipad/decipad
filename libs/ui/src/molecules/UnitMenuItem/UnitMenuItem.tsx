@@ -1,4 +1,4 @@
-import { FC, useEffect, useReducer } from 'react';
+import { FC, useEffect, useReducer, useRef, useState } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { SerializedUnits } from '@decipad/computer';
@@ -78,6 +78,7 @@ export const UnitMenuItem = ({
   parseUnit = () => Promise.resolve(null),
 }: UnitMenuItemProps): ReturnType<FC> => {
   const [state, dispatch] = useReducer(reducer, initialState);
+  const [isFocussed, setIsFocussed] = useState(false);
   useEffect(() => {
     if (state.text.length > 0) {
       (async () => {
@@ -90,8 +91,26 @@ export const UnitMenuItem = ({
       })();
     }
   }, [state.text, parseUnit]);
+
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    };
+    if (isFocussed) {
+      document.addEventListener('pointermove', onPointerMove, true);
+    }
+    return document.removeEventListener('pointermove', onPointerMove, true);
+  }, [isFocussed]);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+
   return (
-    <MenuItem onSelect={() => onSelect(state.unit)}>
+    <MenuItem
+      onSelect={() => onSelect(state.unit)}
+      onFocus={() => inputRef.current?.focus()}
+    >
       <div css={menuItemStyles}>
         <input
           css={inputStyles}
@@ -101,6 +120,9 @@ export const UnitMenuItem = ({
             // as an option and close the dropdown
             e.stopPropagation();
           }}
+          ref={inputRef}
+          onFocus={() => setIsFocussed(true)}
+          onBlur={() => setIsFocussed(false)}
           onChange={(e) => {
             dispatch({ type: 'text', value: e.target.value });
           }}

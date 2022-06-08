@@ -18,6 +18,7 @@ export interface MenuItemProps {
   readonly onPointerMove?: ComponentProps<
     typeof RadixDropdownMenu.Item
   >['onPointerMove'];
+  readonly onFocus?: ComponentProps<typeof RadixDropdownMenu.Item>['onFocus'];
   readonly onSelect?: () => void;
   readonly selected?: boolean;
 }
@@ -26,6 +27,7 @@ export const MenuItem: FC<MenuItemProps> = ({
   children,
   icon,
   onPointerMove,
+  onFocus,
   onSelect,
   selected,
 }) => {
@@ -35,6 +37,7 @@ export const MenuItem: FC<MenuItemProps> = ({
       onSelect={onSelect}
       data-selected={selected}
       onPointerMove={onPointerMove}
+      onFocus={onFocus}
     >
       {icon != null && <span css={iconWrapperStyles}>{icon}</span>}
       <span css={childrenWrapperStyles}>{children}</span>
