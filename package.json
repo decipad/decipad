@@ -177,7 +177,7 @@
     "react-toast-notifications": "^2.4.4",
     "react-vega": "^7.4.4",
     "reflect-metadata": "^0.1.13",
-    "remark-parse": "^9.0.0",
+    "remark-parse": "^10.0.0",
     "rxjs": "^7.1.0",
     "rxjs-hooks": "^0.7.0",
     "simple-cookie": "^1.0.13",
