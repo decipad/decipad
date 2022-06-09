@@ -10,3 +10,6 @@ generates:
       - 'typescript-urql-graphcache'
     config:
       withHooks: true
+  apps/frontend/src/graphql/schema.generated.json:
+    plugins:
+      - 'introspection'

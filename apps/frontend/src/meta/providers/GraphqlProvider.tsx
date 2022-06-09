@@ -11,6 +11,7 @@ import {
   GetWorkspacesQuery,
   GraphCacheConfig,
 } from '../../graphql/generated';
+import * as schema from '../../graphql/schema.generated.json';
 
 const client = createClient({
   url: new URL(`/graphql`, window.location.origin).toString(),
@@ -21,6 +22,18 @@ const client = createClient({
   exchanges: [
     dedupExchange,
     cacheExchange<GraphCacheConfig>({
+      schema: schema as any,
+      keys: {
+        PagedPadResult() {
+          return null;
+        },
+        PadAccess() {
+          return null;
+        },
+        UserAccess() {
+          return null;
+        },
+      },
       updates: {
         Mutation: {
           createWorkspace(result, _args, cache) {
@@ -37,6 +50,17 @@ const client = createClient({
               __typename: 'Workspace',
               id: args.id,
             });
+          },
+          createPad(result, _args, cache) {
+            cache.updateQuery<GetWorkspacesQuery>(
+              { query: GetWorkspacesDocument },
+              (data) => {
+                data?.workspaces
+                  .find(({ id }) => result.createPad.workspace?.id === id)
+                  ?.pads.items.push(result.createPad);
+                return data;
+              }
+            );
           },
         },
       },
