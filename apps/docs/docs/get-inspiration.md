@@ -24,7 +24,6 @@ export const Card =({children,title,description,img,notebook}) => (
 
 ## Finance
 
-<div>
 <gridContainer style= {{  
 display: "flex",
 flex: "0 1 calc(25% - 1em)",
@@ -46,16 +45,35 @@ flex: "0 1 calc(25% - 1em)",
 <Card title="Simple Cashflow" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://alpha.decipad.com/n/Simple-Cashflow%3Ak1Zw0l2QmvbU5DIJ_XWxu?secret=vgzyDwDdJhTNN1SccetIe"></Card>
 
 </gridContainer>
-</div>
 
 ## Hobbies
 
-- [⛷ What size skis do I need?](https://alpha.decipad.com/n/-What-size-skis-do-I-need-%3AHAxnPfO0e4H9MHoig3zFG?secret=VDoYnnowEi8imsPqvUyWT)
+
+<gridContainer style= {{  
+display: "flex",
+flex: "0 1 calc(25% - 1em)",
+   justifyContent: "space-between",
+   flexWrap: "wrap",
+  }}>
+
+<Card title="What size skis do I need?" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://alpha.decipad.com/n/-What-size-skis-do-I-need-%3AHAxnPfO0e4H9MHoig3zFG?secret=VDoYnnowEi8imsPqvUyWT"></Card>
+
+</gridContainer>
 
 ## Random
 
-- [🤒 Giving Calpol to a child older than 6 years old](https://alpha.decipad.com/n/VlKVyJVuK1rKveg7YLzpK?secret=JkHVzPOQKxmsSga-BObkK)
-- [🍏 The Pulling Force](https://alpha.decipad.com/n/Q5sDRcpQ4lYSg84Hrs3gf?secret=Bf2nWPe5ZAuDJL9MEWP1L)
+<gridContainer style= {{  
+display: "flex",
+flex: "0 1 calc(25% - 1em)",
+   justifyContent: "space-between",
+   flexWrap: "wrap",
+  }}>
+
+<Card title="Giving Calpol to a child older than 6 years old" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://alpha.decipad.com/n/Q5sDRcpQ4lYSg84Hrs3gf?secret=Bf2nWPe5ZAuDJL9MEWP1L"></Card>
+
+<Card title="The Pulling Force" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://alpha.decipad.com/n/Q5sDRcpQ4lYSg84Hrs3gf?secret=Bf2nWPe5ZAuDJL9MEWP1L"></Card>
+
+</gridContainer>
 
 ---
 
