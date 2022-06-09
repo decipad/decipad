@@ -31,13 +31,13 @@ describe('notebook table', () => {
     await writeInTable('3', 3);
 
     const row1 = await page
-      .locator('table > tbody > tr:nth-child(1) > td:nth-child(1)')
-      .textContent();
-    const row2 = await page
       .locator('table > tbody > tr:nth-child(2) > td:nth-child(1)')
       .textContent();
-    const row3 = await page
+    const row2 = await page
       .locator('table > tbody > tr:nth-child(3) > td:nth-child(1)')
+      .textContent();
+    const row3 = await page
+      .locator('table > tbody > tr:nth-child(4) > td:nth-child(1)')
       .textContent();
 
     expect(row1).toBe('1');
@@ -50,10 +50,10 @@ describe('notebook table', () => {
     await delete3?.click();
 
     const row1 = await page
-      .locator('table > tbody > tr:nth-child(1) > td:nth-child(1)')
+      .locator('table > tbody > tr:nth-child(2) > td:nth-child(1)')
       .textContent();
     const row2 = await page
-      .locator('table > tbody > tr:nth-child(2) > td:nth-child(1)')
+      .locator('table > tbody > tr:nth-child(3) > td:nth-child(1)')
       .textContent();
 
     expect(row1).toBe('1');
@@ -64,12 +64,12 @@ describe('notebook table', () => {
     await page.click('text=CreateAdd row');
     await page.waitForTimeout(2000);
     await page
-      .locator('table > tbody > tr:nth-child(3) > td:nth-child(1)')
+      .locator('table > tbody > tr:nth-child(4) > td:nth-child(1)')
       .click();
     await writeInTable('7', 3, 0);
 
     const row3 = await page
-      .locator('table > tbody > tr:nth-child(3) > td:nth-child(1)')
+      .locator('table > tbody > tr:nth-child(4) > td:nth-child(1)')
       .textContent();
 
     expect(row3).toBe('7');
@@ -85,13 +85,13 @@ describe('notebook table', () => {
     await writeInTable('2020-03-01', 3, 1);
 
     const row1 = await page
-      .locator('table > tbody > tr:nth-child(1) > td:nth-child(2)')
-      .textContent();
-    const row2 = await page
       .locator('table > tbody > tr:nth-child(2) > td:nth-child(2)')
       .textContent();
-    const row3 = await page
+    const row2 = await page
       .locator('table > tbody > tr:nth-child(3) > td:nth-child(2)')
+      .textContent();
+    const row3 = await page
+      .locator('table > tbody > tr:nth-child(4) > td:nth-child(2)')
       .textContent();
 
     expect(row1).toBe('2020-01-01');
@@ -107,7 +107,7 @@ describe('notebook table', () => {
     const codeBlock = await page.waitForSelector('section:has-text("=")');
     const codeBlockText = await codeBlock.innerText();
 
-    expect(codeBlockText).toContain('Column4 =');
+    expect(codeBlockText).toContain('Column3 =');
   });
 
   it('focused on formula', async () => {
@@ -125,11 +125,11 @@ describe('notebook table', () => {
 
     const codeBlock = await page.waitForSelector('section:has-text("=")');
     const codeBlockText = await codeBlock.innerText();
-    expect(codeBlockText).toBe('Column4 = 1 + 1');
+    expect(codeBlockText).toBe('Column3 = 1 + 1');
 
     await waitForExpect(async () => {
       const cell = await page
-        .locator('table > tbody > tr:nth-child(1) > td:nth-child(4)')
+        .locator('table > tbody > tr:nth-child(2) > td:nth-child(4)')
         .textContent();
 
       expect(cell?.trim()).toBe('2');
