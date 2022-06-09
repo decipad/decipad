@@ -3,8 +3,6 @@ import type { TableColumn } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
-import { useAtom } from 'jotai';
-import { selectedCellsAtom } from '@udecode/plate';
 import { Table } from '..';
 import { AddTableRowButton } from '../../molecules';
 import { editorLayout } from '../../styles';
@@ -78,6 +76,7 @@ interface EditorTableProps {
   readonly dropRef?: ConnectDropTarget;
   readonly onAddRow?: () => void;
   readonly tableWidth?: TableWidth;
+  readonly isSelectingCell?: boolean;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
@@ -88,11 +87,11 @@ export const EditorTable: FC<EditorTableProps> = ({
   icon,
   color,
   tableWidth,
+  isSelectingCell,
   onChangeIcon = noop,
   onChangeColor = noop,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
-  const [selectedCells] = useAtom(selectedCellsAtom);
 
   return (
     <TableStyleContext.Provider
@@ -110,7 +109,7 @@ export const EditorTable: FC<EditorTableProps> = ({
             <Table
               dropRef={dropRef}
               tableWidth={tableWidth}
-              isSelectingCell={!!selectedCells}
+              isSelectingCell={isSelectingCell}
             >
               <thead>{thead}</thead>
               <tbody>{tbody}</tbody>

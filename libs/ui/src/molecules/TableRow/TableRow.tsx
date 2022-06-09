@@ -1,11 +1,20 @@
-import { Children, FC, ReactNode } from 'react';
+import { Children, FC, ReactNode, RefObject } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { PlateComponentAttributes } from '@decipad/editor-types';
+
+import { ConnectDragSource } from 'react-dnd';
+import { DropLineDirection } from '@udecode/plate';
 import { TableData } from '../../atoms';
-import { Minus } from '../../icons';
+import { DragHandle, Minus } from '../../icons';
 import { table } from '../../styles';
-import { BlockDragHandle } from '../../organisms/index';
+import {
+  mouseMovingOverTransitionDelay,
+  shortAnimationDuration,
+} from '../../primitives/index';
+import { useMergedRef } from '../../hooks/index';
+import { draggingOpacity } from '../../organisms/DraggableBlock/DraggableBlock';
+import { tableControlWidth } from '../../styles/table';
 
 const buttonStyles = css({
   display: 'flex',
@@ -27,6 +36,13 @@ interface TableRowProps {
   readonly children: ReactNode;
   readonly onRemove?: () => void;
   readonly readOnly?: boolean;
+
+  readonly isBeingDragged?: boolean;
+  readonly dropLine?: DropLineDirection;
+
+  readonly dragSource?: ConnectDragSource;
+  readonly blockRef?: RefObject<HTMLDivElement>;
+  readonly previewRef?: RefObject<HTMLDivElement>;
 }
 
 export const TableRow = ({
@@ -34,29 +50,52 @@ export const TableRow = ({
   children,
   onRemove = noop,
   readOnly = false,
+  dragSource,
+  blockRef,
+  previewRef,
+  isBeingDragged,
 }: TableRowProps): ReturnType<FC> => {
+  const trRef = useMergedRef(attributes?.ref, blockRef);
+  const dragRef = useMergedRef(previewRef, dragSource);
+
   return (
     <tr
       {...attributes}
+      ref={trRef}
       css={css({
-        display: 'grid',
         position: 'relative',
+        display: 'grid',
         gridTemplate: table.rowTemplate(
           Children.toArray(children).length,
-          readOnly
+          !!readOnly
         ),
+        opacity: isBeingDragged ? draggingOpacity : 'unset',
       })}
     >
-      <div
+      <th
         contentEditable={false}
-        css={css({
-          position: 'absolute',
-          left: -20,
-          zIndex: 1000,
-        })}
+        ref={dragRef}
+        css={{
+          position: 'sticky',
+          left: `-${tableControlWidth}`,
+          zIndex: 1,
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+
+          opacity: 0,
+          '*:hover > &': {
+            opacity: 'unset',
+          },
+          transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
+        }}
       >
-        <BlockDragHandle />
-      </div>
+        {!readOnly && (
+          <button css={{ gridArea: 'handle', width: 16 }}>
+            <DragHandle />
+          </button>
+        )}
+      </th>
       {children}
       {!readOnly && (
         <TableData as="td">

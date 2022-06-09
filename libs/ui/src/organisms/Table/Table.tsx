@@ -29,15 +29,15 @@ const wideTableStyles = css({
 // Top border and border-radius, applied to table headers if they exist or to the first table row.
 // Bottom border-radius, applied to the last table row, whether it's inside the tfoot or tbody.
 const borderRadiusStyles = css({
-  '> thead > tr > th:first-of-type, > tbody:not(thead + tbody) > tr:first-of-type > td:first-of-type':
+  '> thead > tr > th:nth-of-type(2), > tbody:not(thead + tbody) > tr:nth-of-type(2) > td:nth-of-type(2)':
     {
       borderTopLeftRadius: borderRadius,
     },
-  '> thead > tr > th:last-of-type, > tbody:not(thead + tbody) > tr:first-of-type > td:last-of-type':
+  '> thead > tr > th:last-of-type, > tbody:not(thead + tbody) > tr:nth-of-type(2) > td:last-of-type':
     {
       borderTopRightRadius: borderRadius,
     },
-  '> :last-child > tr:last-of-type > td:first-of-type': {
+  '> :last-child > tr:last-of-type > td:nth-of-type(2)': {
     borderBottomLeftRadius: borderRadius,
   },
   '> :last-child > tr:last-of-type > td:last-of-type': {
@@ -61,10 +61,10 @@ const allBorderStyles = css(innerBorderStyles, {
     borderRight: border,
     borderBottom: border,
   },
-  '> thead > tr > th, > tbody:not(thead + tbody) > tr:first-of-type > td': {
+  '> thead > tr > th, > tbody:not(thead + tbody) > tr:nth-of-type(2) > td': {
     borderTop: border,
   },
-  '> thead > tr > th:first-of-type, > tbody > tr > td:first-of-type, > tfoot > tr > td:first-of-type':
+  '> thead > tr > th:nth-of-type(2), > tbody > tr > td:nth-of-type(1), > tfoot > tr > td:nth-of-type(2)':
     {
       borderLeft: border,
     },
