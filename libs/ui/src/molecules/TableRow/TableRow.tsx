@@ -1,20 +1,14 @@
-import { Children, FC, ReactNode, RefObject } from 'react';
+import { Children, FC, forwardRef, ReactNode, RefCallback } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
-import { PlateComponentAttributes } from '@decipad/editor-types';
-
-import { ConnectDragSource } from 'react-dnd';
+import { ElementAttributes } from '@decipad/editor-types';
 import { DropLineDirection } from '@udecode/plate';
 import { TableData } from '../../atoms';
-import { DragHandle, Minus } from '../../icons';
+import { Minus } from '../../icons';
 import { table } from '../../styles';
-import {
-  mouseMovingOverTransitionDelay,
-  shortAnimationDuration,
-} from '../../primitives/index';
 import { useMergedRef } from '../../hooks/index';
 import { draggingOpacity } from '../../organisms/DraggableBlock/DraggableBlock';
-import { tableControlWidth } from '../../styles/table';
+import { TableCellControls } from '../TableCellControls/TableCellControls';
 
 const buttonStyles = css({
   display: 'flex',
@@ -32,7 +26,7 @@ const iconWrapperStyles = css({
 });
 
 interface TableRowProps {
-  readonly attributes?: PlateComponentAttributes;
+  readonly attributes?: ElementAttributes;
   readonly children: ReactNode;
   readonly onRemove?: () => void;
   readonly readOnly?: boolean;
@@ -40,72 +34,52 @@ interface TableRowProps {
   readonly isBeingDragged?: boolean;
   readonly dropLine?: DropLineDirection;
 
-  readonly dragSource?: ConnectDragSource;
-  readonly blockRef?: RefObject<HTMLDivElement>;
-  readonly previewRef?: RefObject<HTMLDivElement>;
+  /**
+   * Table cell controls ref
+   */
+  readonly dragRef?: RefCallback<HTMLDivElement>;
 }
 
-export const TableRow = ({
-  attributes,
-  children,
-  onRemove = noop,
-  readOnly = false,
-  dragSource,
-  blockRef,
-  previewRef,
-  isBeingDragged,
-}: TableRowProps): ReturnType<FC> => {
-  const trRef = useMergedRef(attributes?.ref, blockRef);
-  const dragRef = useMergedRef(previewRef, dragSource);
+export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
+  (
+    {
+      attributes,
+      children,
+      onRemove = noop,
+      readOnly = false,
+      dragRef,
+      isBeingDragged,
+    },
+    ref
+  ): ReturnType<FC> => {
+    const trRef = useMergedRef(attributes?.ref, ref);
 
-  return (
-    <tr
-      {...attributes}
-      ref={trRef}
-      css={css({
-        position: 'relative',
-        display: 'grid',
-        gridTemplate: table.rowTemplate(
-          Children.toArray(children).length,
-          !!readOnly
-        ),
-        opacity: isBeingDragged ? draggingOpacity : 'unset',
-      })}
-    >
-      <th
-        contentEditable={false}
-        ref={dragRef}
-        css={{
-          position: 'sticky',
-          left: `-${tableControlWidth}`,
-          zIndex: 1,
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-
-          opacity: 0,
-          '*:hover > &': {
-            opacity: 'unset',
-          },
-          transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
-        }}
+    return (
+      <tr
+        {...attributes}
+        ref={trRef}
+        css={css({
+          position: 'relative',
+          display: 'grid',
+          gridTemplate: table.rowTemplate(
+            Children.toArray(children).length,
+            !!readOnly
+          ),
+          opacity: isBeingDragged ? draggingOpacity : 'unset',
+        })}
       >
+        <TableCellControls ref={dragRef} />
+        {children}
         {!readOnly && (
-          <button css={{ gridArea: 'handle', width: 16 }}>
-            <DragHandle />
-          </button>
+          <TableData as="td">
+            <button css={buttonStyles} onClick={onRemove}>
+              <span css={iconWrapperStyles}>
+                <Minus />
+              </span>
+            </button>
+          </TableData>
         )}
-      </th>
-      {children}
-      {!readOnly && (
-        <TableData as="td">
-          <button css={buttonStyles} onClick={onRemove}>
-            <span css={iconWrapperStyles}>
-              <Minus />
-            </span>
-          </button>
-        </TableData>
-      )}
-    </tr>
-  );
-};
+      </tr>
+    );
+  }
+);

@@ -5,7 +5,7 @@ import {
   withProviders,
 } from '@udecode/plate';
 import { Path } from 'slate';
-import { molecules } from '@decipad/ui';
+import { molecules, useMergedRef } from '@decipad/ui';
 import {
   ELEMENT_TR,
   PlateComponent,
@@ -33,16 +33,22 @@ export const TableRow: PlateComponent = withProviders([
   const { onAddColumn, onRemoveRow } = useTableActions(editor, table);
 
   const { id } = element;
-  const blockRef = useRef<HTMLDivElement>(null);
+  const trRef = useRef<HTMLTableRowElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
-  const { dragRef, dropLine, isDragging } = useDndNode({
+  const {
+    dragRef: dragSource,
+    dropLine,
+    isDragging,
+  } = useDndNode({
     type: DRAG_ITEM_ROW,
     id,
-    nodeRef: blockRef,
+    nodeRef: trRef,
     preview: {
       ref: previewRef,
     },
   });
+
+  const dragRef = useMergedRef<HTMLDivElement>(previewRef, dragSource);
 
   const [, setDropLine] = useAtom(dropLineAtom, trScope);
 
@@ -68,9 +74,8 @@ export const TableRow: PlateComponent = withProviders([
       attributes={attributes}
       readOnly={false}
       onRemove={() => onRemoveRow(element.id)}
-      dragSource={dragRef}
-      blockRef={blockRef}
-      previewRef={previewRef}
+      dragRef={dragRef}
+      ref={trRef}
       isBeingDragged={isDragging}
     >
       {children}
