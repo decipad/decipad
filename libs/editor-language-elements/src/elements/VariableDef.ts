@@ -1,6 +1,7 @@
 import { MyElement, ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
 import {
   isExpression,
+  parseNumberWithUnit,
   parseOneBlock,
   parseOneExpression,
 } from '@decipad/computer';
@@ -32,9 +33,14 @@ export const VariableDef = {
           console.error(err);
         }
       } else if (element.variant === 'slider') {
+        const expression = getNodeString(element.children[1]);
+        // We disregard the expression number as the slider number is always guaranteed to be
+        // between the min/max/step bounds of the slider.
+        const number = element.children[2].value;
+        const [, rest] = parseNumberWithUnit(expression) ?? [];
         return {
           name: variableName,
-          expression: parseOneExpression(element.children[2].value.toString()),
+          expression: parseOneExpression(`${number}${rest ?? ''}`),
         };
       }
 
