@@ -2,6 +2,7 @@ import { ELEMENT_TD, ELEMENT_TH, PlateComponent } from '@decipad/editor-types';
 import { atoms, molecules, organisms } from '@decipad/ui';
 import { useAtom } from 'jotai';
 import { DropLineDirection } from '@udecode/plate';
+import { isEnabled } from '@decipad/feature-flags';
 import { useFormulaResult } from './useFormulaResult';
 import { useIsCellSelected } from './useIsCellSelected';
 import { DropLine } from '../../../../ui/src/atoms/index';
@@ -64,9 +65,9 @@ export const TableCell: PlateComponent = ({
     <atoms.TableData as="td" attributes={attributes} isEditable>
       {dropLine === 'top' && <RowDropLine dropLine={dropLine} />}
       {children}
-      {/* {isEnabled('TABLE_CELL_SELECTION') && ( */}
-      <atoms.TableCellBackground selected={selected} />
-      {/* )} */}
+      {isEnabled('TABLE_CELL_SELECTION') && (
+        <atoms.TableCellBackground selected={selected} />
+      )}
       {dropLine === 'bottom' && <RowDropLine dropLine={dropLine} />}
     </atoms.TableData>
   );
