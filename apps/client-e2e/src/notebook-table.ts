@@ -85,13 +85,13 @@ describe('notebook table', () => {
     await writeInTable('2020-03-01', 3, 1);
 
     const row1 = await page
-      .locator('table > tbody > tr:nth-child(1) > td:nth-child(2)')
+      .locator('table > tbody > tr:nth-child(1) > td:nth-child(3)')
       .textContent();
     const row2 = await page
-      .locator('table > tbody > tr:nth-child(2) > td:nth-child(2)')
+      .locator('table > tbody > tr:nth-child(2) > td:nth-child(3)')
       .textContent();
     const row3 = await page
-      .locator('table > tbody > tr:nth-child(3) > td:nth-child(2)')
+      .locator('table > tbody > tr:nth-child(3) > td:nth-child(3)')
       .textContent();
 
     expect(row1).toBe('2020-01-01');
