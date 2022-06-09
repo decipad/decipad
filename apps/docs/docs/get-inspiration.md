@@ -58,7 +58,7 @@ flex: "0 1 calc(25% - 1em)",
    flexWrap: "wrap",
   }}>
 
-<Card title="What size skis do I need?" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://alpha.decipad.com/n/-What-size-skis-do-I-need-%3AHAxnPfO0e4H9MHoig3zFG?secret=VDoYnnowEi8imsPqvUyWT" description="This model helps you pick the perfect size for you skis"></Card>
+<Card title="What size skis do I need?" img="https://user-images.githubusercontent.com/12210180/172910684-8a5af739-dc6d-4904-980e-52aa651e01ae.png" notebook="https://alpha.decipad.com/n/-What-size-skis-do-I-need-%3AHAxnPfO0e4H9MHoig3zFG?secret=VDoYnnowEi8imsPqvUyWT" description="This model helps you pick the perfect size for you skis"></Card>
 
 </gridContainer>
 
