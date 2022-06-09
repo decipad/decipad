@@ -13,7 +13,6 @@ interface ElementAttributes {
 }
 interface LeafAttributes {
   'data-slate-leaf': true;
-  ref: any;
 }
 
 export type PlateComponentAttributes = ElementAttributes | LeafAttributes;
