@@ -237,6 +237,7 @@
     "@graphql-codegen/typescript": "2.4.11",
     "@graphql-codegen/typescript-operations": "2.4.0",
     "@graphql-codegen/typescript-urql": "^3.5.10",
+    "@graphql-codegen/typescript-urql-graphcache": "^2.2.14",
     "@graphql-codegen/urql-introspection": "2.1.1",
     "@nrwl/cli": "12.9.0",
     "@nrwl/eslint-plugin-nx": "12.9.0",

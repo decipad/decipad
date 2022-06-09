@@ -1,6 +1,10 @@
+fragment WorkspaceSwitcherWorkspace on Workspace {
+  id
+  name
+}
+
 query GetWorkspacesIDs {
   workspaces {
-    id
-    name
+    ...WorkspaceSwitcherWorkspace
   }
 }

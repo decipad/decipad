@@ -7,13 +7,10 @@ import {
   Provider as UrqlProvider,
 } from 'urql';
 import {
-  CreateWorkspaceMutation,
   GetWorkspacesDocument,
+  GetWorkspacesQuery,
+  GraphCacheConfig,
 } from '../../graphql/generated';
-
-type CreateWorkspaceData = {
-  workspaces: CreateWorkspaceMutation[];
-};
 
 const client = createClient({
   url: new URL(`/graphql`, window.location.origin).toString(),
@@ -23,14 +20,14 @@ const client = createClient({
   suspense: true, // React Suspense
   exchanges: [
     dedupExchange,
-    cacheExchange({
+    cacheExchange<GraphCacheConfig>({
       updates: {
         Mutation: {
           createWorkspace(result, _args, cache) {
-            cache.updateQuery(
+            cache.updateQuery<GetWorkspacesQuery>(
               { query: GetWorkspacesDocument },
-              (data: CreateWorkspaceData | null) => {
-                data?.workspaces.push(result.createWorkspace as any);
+              (data) => {
+                data?.workspaces.push(result.createWorkspace);
                 return data;
               }
             );

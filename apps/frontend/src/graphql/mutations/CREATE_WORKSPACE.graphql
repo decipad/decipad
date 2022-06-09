@@ -1,6 +1,5 @@
 mutation CreateWorkspace($name: String!) {
   createWorkspace(workspace: { name: $name }) {
-    id
-    name
+    ...DashboardWorkspace
   }
 }
