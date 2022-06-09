@@ -22,6 +22,7 @@ import {
   createNormalizeTextPlugin,
   createNormalizeVoidPlugin,
   createPlotPlugin,
+  createOperationsBlackboxPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createUpdateComputerPlugin,
@@ -69,7 +70,6 @@ export const plugins = (computer: Computer) =>
       createLayoutColumnsPlugin(),
 
       // structure enforcement
-      createNodeIdPlugin({ options: { idCreator: nanoid } }),
       createNormalizeEditorPlugin(),
       createNormalizeVoidPlugin(),
       createNormalizeRichTextBlockPlugin(),
@@ -82,6 +82,7 @@ export const plugins = (computer: Computer) =>
       createNormalizeTextPlugin(),
       createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
       createNormalizeColumnsPlugin(),
+      createNodeIdPlugin({ options: { idCreator: nanoid } }),
 
       // block manipulation
       createExitBreakPlugin({ options: exitBreakOptions }),
@@ -118,6 +119,7 @@ export const plugins = (computer: Computer) =>
 
       // error handling
       createEditorApplyErrorReporterPlugin(),
+      createOperationsBlackboxPlugin(),
     ],
     {
       components: components(computer),
