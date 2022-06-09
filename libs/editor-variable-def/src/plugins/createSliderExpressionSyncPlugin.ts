@@ -7,17 +7,24 @@ import {
   SliderElement,
   VariableDefinitionElement,
   MyEditor,
+  ExpressionElement,
 } from '@decipad/editor-types';
 import {
   getAboveNode,
+  getNextNode,
   getNode,
+  getNodeEntry,
   getNodeString,
+  getParentNode,
+  getPreviousNode,
   insertText,
   isElement,
+  isText,
   setNodes,
 } from '@udecode/plate';
 import { Path } from 'slate';
 import { parseNumberWithUnit } from '@decipad/computer';
+import { clamp } from 'lodash';
 
 const getAboveSliderVariableDef = (editor: MyEditor, at: Path) =>
   getAboveNode<VariableDefinitionElement>(editor, {
@@ -33,70 +40,75 @@ export const createSliderExpressionSyncPlugin =
     name: 'SLIDER_EXPRESSION_SYNC_PLUGIN',
     plugin: (editor, apply) => {
       return (op) => {
-        console.log(op);
         apply(op);
 
-        if (op.type === 'set_selection') {
+        if (op.type !== 'set_node' && op.type !== 'insert_text') {
           return;
         }
 
-        const node = isElement(getNode<MyElement>(editor, op.path))
-          ? getNode<MyElement>(editor, op.path)
-          : getAboveNode<MyElement>(editor, {
-              at: op.path,
-              match: isElement,
-            })?.[0];
-        if (!node) {
+        const entry = isText(getNode<MyElement>(editor, op.path))
+          ? getParentNode<MyElement>(editor, op.path)
+          : getNodeEntry<MyElement>(editor, op.path);
+        if (!entry) {
           return;
         }
 
-        console.log({ node });
+        const [node] = entry;
 
         if (
           op.type === 'set_node' &&
-          getNode<MyElement>(editor, op.path)?.type === ELEMENT_SLIDER &&
+          node.type === ELEMENT_SLIDER &&
           'value' in op.newProperties
         ) {
-          const widgetEntry = getAboveSliderVariableDef(editor, op.path);
-          if (!widgetEntry) {
+          const [sliderNode, sliderPath] = entry;
+          const expressionEntry = getPreviousNode<ExpressionElement>(editor, {
+            at: sliderPath,
+          });
+          if (!expressionEntry) {
             return;
           }
 
-          const [widgetNode, widgetPath] = widgetEntry;
-          const [, rest] =
-            parseNumberWithUnit(getNodeString(widgetNode.children[1])) ?? [];
+          const [expressionNode, expressionPath] = expressionEntry;
+          const [value, rest] =
+            parseNumberWithUnit(getNodeString(expressionNode)) ?? [];
 
-          const { value } =
-            op.newProperties as unknown as Partial<SliderElement>;
-          insertText(editor, `${value}${rest ?? ''}`, {
-            at: [...widgetPath, 1],
+          if (Number(sliderNode.value) === value) {
+            return;
+          }
+
+          insertText(editor, `${sliderNode.value}${rest ?? ''}`, {
+            at: expressionPath,
           });
         }
 
         if (op.type === 'insert_text' && node.type === ELEMENT_EXPRESSION) {
-          const widgetEntry = getAboveSliderVariableDef(editor, op.path);
-          console.log({ widgetEntry });
-          if (!widgetEntry) {
+          const [expressionNode, expressionPath] = entry;
+          const sliderEntry = getNextNode<SliderElement>(editor, {
+            at: expressionPath,
+          });
+          if (!sliderEntry) {
             return;
           }
 
-          const [widgetNode, widgetPath] = widgetEntry;
-          const slider = widgetNode.children[2]!;
-          const [number] = parseNumberWithUnit(getNodeString(node)) ?? [];
-          console.log(getNodeString(node), number, slider.min, slider.max);
-          if (
-            number != null &&
-            Number(slider.min) <= number &&
-            number >= Number(slider.max)
-          ) {
-            setNodes(
-              editor,
-              { value: `${number}` },
-              { at: [...widgetPath, 2] }
-            );
-          } else {
-            setNodes(editor, { value: slider.min }, { at: [...widgetPath, 2] });
+          const [sliderNode, sliderPath] = sliderEntry;
+          const [value] =
+            parseNumberWithUnit(getNodeString(expressionNode)) ?? [];
+
+          if (value == null || Number(sliderNode.value) === value) {
+            return;
           }
+
+          setNodes(
+            editor,
+            {
+              value: `${clamp(
+                value,
+                Number(sliderNode.min),
+                Number(sliderNode.max)
+              )}`,
+            },
+            { at: sliderPath }
+          );
         }
       };
     },

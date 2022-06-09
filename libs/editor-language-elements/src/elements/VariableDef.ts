@@ -34,14 +34,20 @@ export const VariableDef = {
         }
       } else if (element.variant === 'slider') {
         const expression = getNodeString(element.children[1]);
-        // We disregard the expression number as the slider number is always guaranteed to be
-        // between the min/max/step bounds of the slider.
-        const number = element.children[2].value;
-        const [, rest] = parseNumberWithUnit(expression) ?? [];
-        return {
-          name: variableName,
-          expression: parseOneExpression(`${number}${rest ?? ''}`),
-        };
+        try {
+          // We disregard the expression number as the slider number is always guaranteed to be
+          // between the min/max/step bounds of the slider.
+          const number = element.children[2].value;
+          const [parsedNumber, rest] = parseNumberWithUnit(expression) ?? [];
+          return {
+            name: variableName,
+            expression: parseOneExpression(
+              `${parsedNumber ?? number}${rest ?? ''}`
+            ),
+          };
+        } catch (err) {
+          console.error(err);
+        }
       }
 
       return null;
