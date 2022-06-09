@@ -1,5 +1,5 @@
 mutation UpdateNotebookIcon($id: ID!, $icon: String!) {
   updatePad(id: $id, pad: { icon: $icon }) {
-    __typename
+    ...EditorNotebook
   }
 }
