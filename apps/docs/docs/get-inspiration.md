@@ -6,6 +6,36 @@ sidebar_position: 300
 
 Check out these examples for inspiration. Duplicate any notebook to quick-start your own model.
 
+export const Card =({children,title,description,img,notebook}) => (
+  <a href={notebook}> <div style={{  backgroundColor: "rgba(255, 255, 255, 0.8)",
+  fontSize: "30px",
+  textAlign: "center",}}>
+  <div >
+<img src={img} />
+  <div >
+<p></p>
+    <p>{title}</p>
+    <p>{description}</p>
+  </div>
+</div>
+</div>
+</a>
+);
+
+<div>
+<gridContainer style= {{  display: "grid",
+  gridTemplateColumns: "1fr 1fr",
+  gridGap: "15px",
+  }}>
+
+<Card title="🔥 Decode F.I.R.E." img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://google.pt"></Card>
+
+
+<Card title="💎 Subscription Tracker" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://google.pt"></Card>
+
+</gridContainer>
+</div>
+
 ## Finance
 
 - [🔥 Decode F.I.R.E.](https://alpha.decipad.com/n/-Decode-F-I-R-E-%3AD8PUgXa8VQxoCIWi7Tq4A?secret=JTq7qfP3q_qbNGsYAm_Uu)
