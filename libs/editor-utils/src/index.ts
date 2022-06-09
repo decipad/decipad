@@ -16,9 +16,16 @@ export * from './withPath';
 export * from './normalizeIdentifierElement';
 export * from './isDOMNode';
 export * from './hasTarget';
+export * from './setSlateFragment';
 export * from './serializeDocument';
+export * from './useNamesDefinedBefore';
 export * from './assertElementType';
+export * from './getVariableRanges';
+export * from './matchNodeType';
+export * from './isElementOfType';
 
 export * from './useElementMutatorCallback';
 export * from './useSelection';
 export * from './useElementAbove';
+export * from './getSlateFragment';
+export * from './selectEventRange';

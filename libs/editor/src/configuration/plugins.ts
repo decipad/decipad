@@ -11,7 +11,6 @@ import {
   createLayoutColumnsPlugin,
   createLinkPlugin,
   createMarksPlugins,
-  createNewElementIdOnSplitPlugin,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
   createNormalizeColumnsPlugin,
@@ -24,11 +23,13 @@ import {
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
   createNormalizeVoidPlugin,
+  createOperationsBlackboxPlugin,
   createPlotPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createUpdateComputerPlugin,
 } from '@decipad/editor-plugins';
+import { createPowerTablePlugin } from '@decipad/editor-power-table';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
@@ -45,12 +46,14 @@ import {
   createHeadingPlugin,
   createImagePlugin,
   createListPlugin,
+  createNodeIdPlugin,
   createParagraphPlugin,
   createPlugins,
   createResetNodePlugin,
   createSelectOnBackspacePlugin,
   createTrailingBlockPlugin,
 } from '@udecode/plate';
+import { nanoid } from 'nanoid';
 import { autoformatRules } from './autoformat';
 import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
@@ -71,7 +74,6 @@ export const plugins = (computer: Computer) =>
       createLayoutColumnsPlugin(),
 
       // structure enforcement
-      createNewElementIdOnSplitPlugin(),
       createNormalizeEditorPlugin(),
       createNormalizeVoidPlugin(),
       createNormalizeRichTextBlockPlugin(),
@@ -85,6 +87,7 @@ export const plugins = (computer: Computer) =>
       createNormalizeTextPlugin(),
       createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
       createNormalizeColumnsPlugin(),
+      createNodeIdPlugin({ options: { idCreator: nanoid } }),
 
       // block manipulation
       createExitBreakPlugin({ options: exitBreakOptions }),
@@ -124,12 +127,14 @@ export const plugins = (computer: Computer) =>
 
       // tables
       createTablePlugin(computer),
+      createPowerTablePlugin(),
 
       // plots
       createPlotPlugin(),
 
       // error handling
       createEditorApplyErrorReporterPlugin(),
+      createOperationsBlackboxPlugin(),
     ],
     {
       components: components(computer),

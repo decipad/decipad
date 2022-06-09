@@ -8,8 +8,7 @@ import {
   assertElementType,
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
-import { organisms } from '@decipad/ui';
-import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
+import { organisms, AvailableSwatchColor, UserIconKey } from '@decipad/ui';
 import { useMemo, useState } from 'react';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import {
@@ -17,6 +16,7 @@ import {
   EditorTableContextValue,
 } from '../../contexts/EditorTableContext';
 import { useTableActions } from '../../hooks';
+import { useSelectedCells } from './useSelectedCells';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
@@ -28,12 +28,13 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   const { onDelete, onAddRow } = useTableActions(editor, element);
 
+  useSelectedCells();
+
   const tableHeaders = element.children[1].children;
 
   const columns = useMemo(
     () =>
       tableHeaders.map((th) => ({
-        width: th.columnWidth,
         name: th.children[0].text,
         cellType: th.cellType,
       })),
@@ -67,6 +68,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
               color={(element.color ?? 'Catskill') as AvailableSwatchColor}
               onAddRow={onAddRow}
               columns={columns}
+              tableWidth={wideTable ? 'WIDE' : 'SLIM'}
             >
               {children}
             </organisms.EditorTable>

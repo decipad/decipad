@@ -20,7 +20,7 @@ type VariableEditorMenuProps = {
       readonly step?: never;
     }
   | {
-      readonly variant: 'slider';
+      readonly variant?: 'slider';
       readonly onChangeMax?: ComponentProps<typeof InputMenuItem>['onChange'];
       readonly onChangeMin?: ComponentProps<typeof InputMenuItem>['onChange'];
       readonly onChangeStep?: ComponentProps<typeof InputMenuItem>['onChange'];
@@ -63,7 +63,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
             : undefined
         }
         key="min"
-        label="Minimim value"
+        label="Minimum value"
         onChange={onChangeMin}
         type="number"
         value={min}

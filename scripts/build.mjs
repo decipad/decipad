@@ -3,7 +3,6 @@ import { globby } from 'globby';
 import esbuild from 'esbuild';
 
 const envVarNames = [
-  'JWT_SIGNING_PRIVATE_KEY',
   'NEXTAUTH_URL',
   'NEXT_PUBLIC_ANALYTICS_WRITE_KEY',
   'NEXT_PUBLIC_HOTJAR_SITE_ID',
@@ -83,7 +82,7 @@ async function esBuildOptions(env) {
       'libs/lambdas/src/queues/*/index.ts',
       'libs/lambdas/src/ws/*/index.ts',
     ]),
-    target: 'node14',
+    target: 'node16',
     platform: 'node',
     format: 'cjs',
     external: ['aws-sdk', '@vue/compiler-sfc'],
@@ -92,7 +91,7 @@ async function esBuildOptions(env) {
     outdir: 'apps/backend/src',
     keepNames: true,
     define: envVarDefines(env),
-    minify: !!process.env.MINIFY,
+    minify: !process.env.DEBUG && !!process.env.MINIFY,
     watch,
   };
 }

@@ -25,12 +25,17 @@ import {
   InteractiveElement,
   MarkKind,
 } from '.';
-import { ELEMENT_VARIABLE_DEF } from './element-kinds';
+import { ELEMENT_POWER_TABLE, ELEMENT_VARIABLE_DEF } from './element-kinds';
 import {
   CaptionElement,
   ExpressionElement,
   SliderElement,
 } from './interactive-elements';
+import {
+  PowerTableElement,
+  PowerTableHeader,
+  PowerTableHeaderRowElement,
+} from './power-table';
 import {
   TableCaptionElement,
   TableCellElement,
@@ -181,6 +186,10 @@ export type BlockElement =
   | ExpressionElement
   | CaptionElement
   | SliderElement
+  | InteractiveElement
+  | PowerTableElement
+  | PowerTableHeaderRowElement
+  | PowerTableHeader
   | TableColumnFormulaElement;
 type InlineElement = LinkElement;
 
@@ -200,6 +209,7 @@ export type MyValue = [
     | OrderedListElement
     | ColumnsElement
     | InteractiveElement
+    | PowerTableElement
   >
 ];
 
@@ -227,6 +237,7 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_OL,
   ELEMENT_TABLE_INPUT,
   ELEMENT_TABLE,
+  ELEMENT_POWER_TABLE,
   ELEMENT_FETCH,
   ELEMENT_PLOT,
   ELEMENT_COLUMNS,

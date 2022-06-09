@@ -1,16 +1,20 @@
 import { noop } from '@decipad/utils';
+import type { TableColumn } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
+import { useAtom } from 'jotai';
+import { selectedCellsAtom } from '@udecode/plate';
 import { Table } from '..';
 import { AddTableRowButton } from '../../molecules';
 import { editorLayout } from '../../styles';
-import { TableColumn } from '../../types';
 import {
   AvailableSwatchColor,
   TableStyleContext,
   UserIconKey,
 } from '../../utils';
+import { TableWidth } from '../Table/Table';
+import { smallestDesktop } from '../../primitives';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = '100vw';
@@ -20,7 +24,9 @@ const wideToSlimBlockWidthDifference = `${
 }px`;
 const gutterWidth = '60px';
 const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
-const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth})`;
+const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
+
+const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 const wrapperStyles = css({
   margin: '0',
@@ -28,15 +34,35 @@ const wrapperStyles = css({
   paddingBottom: '6px',
 });
 
-const tableWrapperStyles = css({
-  // display: 'grid',
-  position: 'relative',
-  width: restWidthBlock,
+const wrapperInnerStyles = css({
+  width: 'min-content',
+});
+
+const tableCaptionWrapperStyles = css({
+  width: '100%',
+  minWidth: editorLayout.slimBlockWidth,
+  maxWidth: restWidthBlock,
   overflowX: 'scroll',
+  display: 'inline-block',
+  [smallScreenQuery]: {
+    maxWidth: `calc(100vw - ${gutterWidth})`,
+    minWidth: '0',
+  },
+});
+
+const tableWrapperStyles = css({
+  width: 'min-content',
+  minWidth: editorLayout.slimBlockWidth,
+  maxWidth: restWidthBlock,
+  overflowX: 'scroll',
+  display: 'inline-block',
+  [smallScreenQuery]: {
+    maxWidth: `calc(100vw - ${gutterWidth})`,
+    minWidth: '0',
+  },
 });
 
 interface Column {
-  width: number | undefined;
   name: string;
   cellType: TableColumn['cellType'];
 }
@@ -51,6 +77,7 @@ interface EditorTableProps {
   readonly children?: ReactNode;
   readonly dropRef?: ConnectDropTarget;
   readonly onAddRow?: () => void;
+  readonly tableWidth?: TableWidth;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
@@ -60,10 +87,12 @@ export const EditorTable: FC<EditorTableProps> = ({
   dropRef,
   icon,
   color,
+  tableWidth,
   onChangeIcon = noop,
   onChangeColor = noop,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
+  const [selectedCells] = useAtom(selectedCellsAtom);
 
   return (
     <TableStyleContext.Provider
@@ -75,18 +104,24 @@ export const EditorTable: FC<EditorTableProps> = ({
       }}
     >
       <div css={wrapperStyles}>
-        {caption}
-        <div css={tableWrapperStyles}>
-          <Table dropRef={dropRef}>
-            <thead>{thead}</thead>
-            <tbody>{tbody}</tbody>
-            <tfoot contentEditable={false}>
-              <AddTableRowButton
-                colSpan={columns.length + 1}
-                onAddRow={onAddRow}
-              />
-            </tfoot>
-          </Table>
+        <div css={wrapperInnerStyles}>
+          <div css={tableCaptionWrapperStyles}>{caption}</div>
+          <div css={tableWrapperStyles}>
+            <Table
+              dropRef={dropRef}
+              tableWidth={tableWidth}
+              isSelectingCell={!!selectedCells}
+            >
+              <thead>{thead}</thead>
+              <tbody>{tbody}</tbody>
+              <tfoot contentEditable={false}>
+                <AddTableRowButton
+                  colSpan={columns.length + 1}
+                  onAddRow={onAddRow}
+                />
+              </tfoot>
+            </Table>
+          </div>
         </div>
       </div>
     </TableStyleContext.Provider>

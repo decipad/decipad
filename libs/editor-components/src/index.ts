@@ -1,4 +1,5 @@
 export * from './block-management';
+export * from './BlockErrorBoundary';
 export * from './CodeErrorHighlight';
 export * from './CodeLine';
 export * from './CodeVariable';
