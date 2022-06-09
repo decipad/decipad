@@ -7,20 +7,22 @@ sidebar_position: 300
 Check out these examples for inspiration. Duplicate any notebook to quick-start your own model.
 
 export const Card =({children,title,description,img,notebook}) => (
-  <a href={notebook}> <div style={{  backgroundColor: "rgba(255, 255, 255, 0.8)",
-  fontSize: "30px",
-  textAlign: "center",}}>
+  <a href={notebook} style={{textDecoration: "none", height: "auto"}}> <div class="card" style={{
+  textAlign: "center",
+  borderRadius: "3px",
+  height: "100%"}
+  }>
   <div >
 <img src={img} />
-  <div >
-<p></p>
-    <p>{title}</p>
-    <p>{description}</p>
+  <div style={{padding: "20px 20px"}}>
+    {title}
   </div>
 </div>
 </div>
 </a>
 );
+
+## Finance
 
 <div>
 <gridContainer style= {{  display: "grid",
@@ -28,22 +30,21 @@ export const Card =({children,title,description,img,notebook}) => (
   gridGap: "15px",
   }}>
 
-<Card title="🔥 Decode F.I.R.E." img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://google.pt"></Card>
+<Card title="Decode F.I.R.E." img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://alpha.decipad.com/n/-Decode-F-I-R-E-%3AD8PUgXa8VQxoCIWi7Tq4A?secret=JTq7qfP3q_qbNGsYAm_Uu"></Card>
 
 
-<Card title="💎 Subscription Tracker" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://google.pt"></Card>
+<Card title="Subscription Tracker" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://alpha.decipad.com/n/-Subscription-Tracker%3Awy0DuDrADXjoUOsW59iTc?secret=DpImmwlNWuLdw4XYUhldd"></Card>
+
+<Card title="Should I buy an electric car?" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://alpha.decipad.com/n/bxTv4RqJC_DCPv3xXLuLX?secret=RFmB4s_xKJQo-K3RMHDnY"></Card>
+
+<Card title="Fee Estimate for Consulting Projects" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://alpha.decipad.com/n/-Consulting-Projects-Fee-Estimation%3A8Kx9X0612rXUElUSVFl0S?secret=qdQBEsgCdMvnh-D6_JGxp"></Card>
+
+<Card title="Emily in Paris" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://alpha.decipad.com/n/Emily-in-Paris%3AmCTaRvBPOskMxCEKeKKxt?secret=Zhm1ToqvarE6ZzXHJU2Cn"></Card>
+
+<Card title="Simple Cashflow" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://alpha.decipad.com/n/Simple-Cashflow%3Ak1Zw0l2QmvbU5DIJ_XWxu?secret=vgzyDwDdJhTNN1SccetIe"></Card>
 
 </gridContainer>
 </div>
-
-## Finance
-
-- [🔥 Decode F.I.R.E.](https://alpha.decipad.com/n/-Decode-F-I-R-E-%3AD8PUgXa8VQxoCIWi7Tq4A?secret=JTq7qfP3q_qbNGsYAm_Uu)
-- [💎 Subscription Tracker](https://alpha.decipad.com/n/-Subscription-Tracker%3Awy0DuDrADXjoUOsW59iTc?secret=DpImmwlNWuLdw4XYUhldd)
-- [🚙 Should I buy an electric car?](https://alpha.decipad.com/n/bxTv4RqJC_DCPv3xXLuLX?secret=RFmB4s_xKJQo-K3RMHDnY)
-- [💰 Fee Estimate for Consulting Projects](https://alpha.decipad.com/n/-Consulting-Projects-Fee-Estimation%3A8Kx9X0612rXUElUSVFl0S?secret=qdQBEsgCdMvnh-D6_JGxp)
-- [👗 Emily in Paris](https://alpha.decipad.com/n/Emily-in-Paris%3AmCTaRvBPOskMxCEKeKKxt?secret=Zhm1ToqvarE6ZzXHJU2Cn)
-- [💸 Simple Cashflow](https://alpha.decipad.com/n/Simple-Cashflow%3Ak1Zw0l2QmvbU5DIJ_XWxu?secret=vgzyDwDdJhTNN1SccetIe)
 
 ## Hobbies
 
