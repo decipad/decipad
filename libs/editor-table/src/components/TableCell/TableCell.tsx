@@ -4,7 +4,7 @@ import { useAtom } from 'jotai';
 import { isEnabled } from '@decipad/feature-flags';
 import { useFormulaResult } from './useFormulaResult';
 import { useIsCellSelected } from './useIsCellSelected';
-import { dropLineAtom, trScope } from '../TableRow/index';
+import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 
 export const TableCell: PlateComponent = ({
   attributes,
