@@ -74,7 +74,7 @@ export const TableRow: PlateComponent = withProviders([
   return (
     <molecules.TableRow
       attributes={attributes}
-      readOnly={readOnly}
+      readOnly={false}
       onRemove={() => onRemoveRow(element.id)}
       dragRef={dragRef}
       ref={trRef}
