@@ -35,6 +35,7 @@ export const getNotebooks = async ({
   );
   const { items: notebookIds } = paged;
   const items = await data.pads.batchGet(notebookIds);
+  console.log('ITEMS:', items);
   return {
     ...paged,
     items,

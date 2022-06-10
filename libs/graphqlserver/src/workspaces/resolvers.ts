@@ -215,7 +215,7 @@ export default {
       { page }: { page: PageInput },
       context: GraphqlContext
     ): Promise<PagedResult<PadRecord>> {
-      const user = await loadUser(context);
+      const user = loadUser(context);
 
       await expectAuthorized({
         resource: `/workspaces/${workspace.id}`,
