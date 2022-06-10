@@ -71,7 +71,7 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
         <TableCellControls ref={dragRef} readOnly={readOnly} />
         {children}
         {!readOnly && (
-          <TableData as="td">
+          <TableData contentEditable={false} as="td">
             <button css={buttonStyles} onClick={onRemove}>
               <span css={iconWrapperStyles}>
                 <Minus />
