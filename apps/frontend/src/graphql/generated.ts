@@ -676,6 +676,14 @@ export type ImportNotebookMutationVariables = Exact<{
 
 export type ImportNotebookMutation = { __typename?: 'Mutation', importPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, isPublic?: boolean | null, createdAt?: any | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string } }> | null, secrets?: Array<{ __typename?: 'SecretAccess', permission: PermissionType, secret: string }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null } };
 
+export type RenameNotebookMutationVariables = Exact<{
+  id: Scalars['ID'];
+  name: Scalars['String'];
+}>;
+
+
+export type RenameNotebookMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string } };
+
 export type RenameWorkspaceMutationVariables = Exact<{
   id: Scalars['ID'];
   name: Scalars['String'];
@@ -860,6 +868,18 @@ ${WorkspaceNotebookFragmentDoc}`;
 
 export function useImportNotebookMutation() {
   return Urql.useMutation<ImportNotebookMutation, ImportNotebookMutationVariables>(ImportNotebookDocument);
+};
+export const RenameNotebookDocument = gql`
+    mutation RenameNotebook($id: ID!, $name: String!) {
+  updatePad(id: $id, pad: {name: $name}) {
+    id
+    name
+  }
+}
+    `;
+
+export function useRenameNotebookMutation() {
+  return Urql.useMutation<RenameNotebookMutation, RenameNotebookMutationVariables>(RenameNotebookDocument);
 };
 export const RenameWorkspaceDocument = gql`
     mutation RenameWorkspace($id: ID!, $name: String!) {

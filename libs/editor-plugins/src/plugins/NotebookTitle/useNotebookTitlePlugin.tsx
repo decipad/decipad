@@ -1,92 +1,37 @@
-import { useMutation, useQuery } from 'urql';
-import { useToast } from '@decipad/toast';
-import { GET_PAD_BY_ID, RENAME_PAD } from '@decipad/queries';
-import {
-  getNodeEntry,
-  getNodeString,
-  hasNode,
-  isCollapsed,
-} from '@udecode/plate';
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import { MyOnChange, MyPlatePlugin } from '@decipad/editor-types';
+import { getNodeEntry, getNodeString, isCollapsed } from '@udecode/plate';
+import { useCallback, useMemo } from 'react';
+import { useDebouncedCallback } from 'use-debounce';
 
 export interface UseNotebookTitlePluginProps {
-  notebookId: string;
   readOnly: boolean;
+  notebookTitle: string;
+  onNotebookTitleChange: (newValue: string) => void;
 }
 
-const DEBOUNCE_TITLE_UPDATE_MS = 1000;
-
 export const useNotebookTitlePlugin = ({
-  notebookId,
   readOnly,
+  notebookTitle,
+  onNotebookTitleChange,
 }: UseNotebookTitlePluginProps): MyPlatePlugin => {
-  const toast = useToast();
-  const [editorTitle, setEditorTitle] = useState<string | undefined>(undefined);
-
-  // Getting the current pad's name
-  const [result] = useQuery({
-    query: GET_PAD_BY_ID,
-    variables: {
-      id: notebookId,
-    },
-  });
-  const { data, fetching: remoteTitleLoading } = result;
-  const [remoteTitleNeedsUpdate, setRemoteTitleNeedsUpdate] = useState(false);
-  useEffect(() => {
-    if (!remoteTitleLoading) {
-      const remoteTitle = data?.getPadById?.name;
-      setRemoteTitleNeedsUpdate(
-        remoteTitle !== undefined && remoteTitle !== editorTitle
-      );
-    }
-  }, [data?.getPadById?.name, editorTitle, remoteTitleLoading]);
-
-  const renameNotebook = useMutation(RENAME_PAD)[1];
-
-  // setting the new remote title
-  const setRemoteTitle = useCallback(
-    (newTitle: string) =>
-      renameNotebook({
-        variables: { padId: notebookId, name: newTitle },
-      }).then(() => {
-        toast('Notebook title updated', 'info');
-      }),
-    [notebookId, renameNotebook, toast]
+  const onNotebookTitleChangeDebounced = useDebouncedCallback(
+    onNotebookTitleChange,
+    1000
   );
 
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (remoteTitleNeedsUpdate && editorTitle !== undefined) {
-        setRemoteTitle(editorTitle).catch((err) => {
-          console.error(err);
-          toast('Error updating title', 'error');
-        });
-      }
-    }, DEBOUNCE_TITLE_UPDATE_MS);
-    return () => clearTimeout(timeout);
-  }, [editorTitle, remoteTitleNeedsUpdate, setRemoteTitle, toast]);
-
-  // Get the first node's text value, if it is not the same as the current pad's name, then i set the newTitle state
   const onChangeNotebookTitle: MyOnChange = useCallback(
     (editor) => () => {
-      if (!readOnly) {
-        const { selection } = editor;
-        if (!selection || !isCollapsed(selection)) {
-          return; // early
-        }
-        const titlePath = [0, 0];
-        if (hasNode(editor, titlePath)) {
-          const [node] = getNodeEntry(editor, titlePath);
-          const editableTitle = getNodeString(node);
+      const { selection } = editor;
+      if (!readOnly && selection && isCollapsed(selection)) {
+        const [node] = getNodeEntry(editor, [0, 0]);
+        const text = getNodeString(node);
 
-          if (editableTitle) {
-            setEditorTitle(editableTitle);
-          }
+        if (text !== notebookTitle) {
+          onNotebookTitleChangeDebounced(text);
         }
       }
     },
-    [readOnly]
+    [readOnly, onNotebookTitleChangeDebounced, notebookTitle]
   );
 
   // return a slate plugin

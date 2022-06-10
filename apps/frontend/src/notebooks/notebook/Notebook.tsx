@@ -18,10 +18,11 @@ import {
   useDuplicateNotebookMutation,
   useGetNotebookByIdQuery,
   useGetWorkspacesIDsQuery,
+  useRenameNotebookMutation,
+  useSetNotebookPublicMutation,
   useShareNotebookWithSecretMutation,
   useUnshareNotebookWithSecretMutation,
   useUpdateNotebookIconMutation,
-  useSetNotebookPublicMutation,
 } from '../../graphql';
 import { ErrorPage } from '../../meta';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
@@ -190,6 +191,8 @@ const NotebookPage: FC = () => {
     }
   }, [isPublic, notebook, setNotebookPublic]);
 
+  const [, renameNotebook] = useRenameNotebookMutation();
+
   if (notebookError) {
     if (/no such/i.test(notebookError?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
@@ -202,6 +205,13 @@ const NotebookPage: FC = () => {
   // TODO lazy load Notebook
   return (
     <Notebook
+      notebookTitle={notebook.name}
+      onNotebookTitleChange={(newValue) => {
+        renameNotebook({
+          id: notebook.id,
+          name: newValue,
+        });
+      }}
       notebookId={notebookId}
       readOnly={isReadOnly}
       secret={secret}
