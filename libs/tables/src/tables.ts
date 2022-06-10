@@ -194,11 +194,16 @@ function enhance(
   };
 
   table.batchGet = async function batchGet(ids: string[]) {
+    const uniqueIds = unique(ids);
+    if (uniqueIds.length < 1) {
+      return [];
+    }
     const query = {
       RequestItems: {
-        [realTableName]: { Keys: unique(ids).map((id) => ({ id })) },
+        [realTableName]: { Keys: uniqueIds.map((id) => ({ id })) },
       },
     };
+    console.log('query:', query);
     return db
       .batchGet(query)
       .promise()
