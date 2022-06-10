@@ -16,6 +16,7 @@ import { assertElementType } from '@decipad/editor-utils';
 import { getDefined } from '@decipad/utils';
 import { useEffect, useRef } from 'react';
 import { Provider, useAtom } from 'jotai';
+import { useReadOnly } from 'slate-react';
 import { useTableActions } from '../../hooks';
 import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 
@@ -31,6 +32,7 @@ export const TableRow: PlateComponent = withProviders([
   const tablePath = Path.parent(path);
   const [table] = getNodeEntry<TableElement>(editor, tablePath);
   const { onAddColumn, onRemoveRow } = useTableActions(editor, table);
+  const readOnly = useReadOnly();
 
   const { id } = element;
   const trRef = useRef<HTMLTableRowElement>(null);
@@ -72,7 +74,7 @@ export const TableRow: PlateComponent = withProviders([
   return (
     <molecules.TableRow
       attributes={attributes}
-      readOnly={false}
+      readOnly={readOnly}
       onRemove={() => onRemoveRow(element.id)}
       dragRef={dragRef}
       ref={trRef}
