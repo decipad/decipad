@@ -19,13 +19,13 @@ import tables from '@decipad/tables';
 import { UserInputError } from 'apollo-server-lambda';
 import assert from 'assert';
 import { expectAuthorized } from '@decipad/services/authorization';
+import { byDesc } from '@decipad/utils';
 import {
   isAuthenticatedAndAuthorized,
   isAuthorized,
   loadUser,
   requireUser,
 } from '../authorization';
-import by from '../utils/by';
 
 export default {
   Query: {
@@ -77,7 +77,7 @@ export default {
         }
       }
 
-      return workspaces.sort(by('name'));
+      return workspaces.sort(byDesc('name'));
     },
   },
 
@@ -207,7 +207,7 @@ export default {
         }
       }
 
-      return roles.sort(by('name'));
+      return roles.sort(byDesc('name'));
     },
 
     async pads(
@@ -223,7 +223,12 @@ export default {
         permissionType: 'READ',
       });
 
-      return getNotebooks({ workspaceId: workspace.id, user, page });
+      const notebooks = await getNotebooks({
+        workspaceId: workspace.id,
+        user,
+        page,
+      });
+      return notebooks;
     },
   },
 };

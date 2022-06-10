@@ -13,11 +13,20 @@ import {
   VersionedDataTable,
   VersionedTableRecord,
   VersionedDataTables,
+  TableName,
 } from '@decipad/backendtypes';
 import { withLock, WithLockUserFunction } from '@decipad/dynamodb-lock';
 import assert from 'assert';
 import { timestamp } from './timestamp';
 import { unique } from '@decipad/utils';
+
+interface ArcServices {
+  tables: Record<TableName, string>;
+}
+
+type Arc = typeof arc & {
+  services: () => Promise<ArcServices>;
+};
 
 const enhancedTables: (keyof EnhancedDataTables)[] = [
   'users',
@@ -53,12 +62,16 @@ export default async function tables(userId?: string): Promise<DataTables> {
   }
 
   const p = new Promise<DataTables>((resolve, reject) => {
-    arc
-      .tables()
-      .then((_tables) => {
+    Promise.all([(arc as Arc).services(), arc.tables()])
+      .then(([services, _tables]) => {
         const tables = _tables as unknown as DataTables;
         for (const enhancedTableName of enhancedTables) {
-          enhance(tables, enhancedTableName, tables._doc);
+          enhance(
+            tables,
+            enhancedTableName as TableName,
+            tables._doc,
+            services
+          );
         }
         for (const observedTable of observedTables) {
           observe(tables, observedTable, userId);
@@ -151,12 +164,19 @@ function deleteReplacer<T extends ConcreteRecord>(
 
 function enhance(
   dataTables: DataTables,
-  tableName: keyof DataTables,
-  db: DocumentClient
+  tableName: TableName,
+  db: DocumentClient,
+  services: ArcServices
 ): EnhancedDataTable<any> {
-  const table = dataTables[tableName] as unknown as EnhancedDataTable<any>;
+  const table = dataTables[
+    tableName as keyof DataTables
+  ] as unknown as EnhancedDataTable<any>;
   if (!table) {
     throw new Error(`No table named ${tableName}`);
+  }
+  const realTableName = services.tables[tableName];
+  if (!realTableName) {
+    throw new Error(`could not find real table name for table ${tableName}`);
   }
 
   if (typeof (table as unknown as DataTable<any>).create === 'function') {
@@ -174,14 +194,15 @@ function enhance(
   };
 
   table.batchGet = async function batchGet(ids: string[]) {
+    const query = {
+      RequestItems: {
+        [realTableName]: { Keys: unique(ids).map((id) => ({ id })) },
+      },
+    };
     return db
-      .batchGet({
-        RequestItems: {
-          [tableName]: { Keys: [unique(ids).map((id) => ({ id }))] },
-        },
-      })
+      .batchGet(query)
       .promise()
-      .then((data) => data.Responses?.[tableName] ?? []);
+      .then((data) => data.Responses?.[realTableName] ?? []);
   };
 
   return table;

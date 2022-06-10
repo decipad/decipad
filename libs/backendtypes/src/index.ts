@@ -273,6 +273,7 @@ export interface PadRecord extends TableRecordBase {
   workspace_id: ID;
   isPublic?: boolean;
   icon?: string;
+  createdAt: number;
 }
 
 export interface WorkspaceRecord extends TableRecordBase {
@@ -479,6 +480,8 @@ export type ConcreteRecord =
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
 export type ConcreteDataTable = DataTable<ConcreteRecord>;
+
+export type TableName = keyof ConcreteDataTable;
 
 /* DynamoDB */
 

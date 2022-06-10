@@ -1,5 +1,6 @@
 import { PadRecord, PagedResult, PageInput, User } from '@decipad/backendtypes';
 import tables, { paginate } from '@decipad/tables';
+import { byDesc } from '@decipad/utils';
 
 interface GetNotebooksProps {
   user?: User;
@@ -14,7 +15,6 @@ export const getNotebooks = async ({
 }: GetNotebooksProps): Promise<PagedResult<PadRecord>> => {
   const data = await tables();
 
-  // if (user) {
   const query = {
     IndexName: 'byUserId',
     KeyConditionExpression:
@@ -34,11 +34,11 @@ export const getNotebooks = async ({
     (perm) => perm.resource_id
   );
   const { items: notebookIds } = paged;
-  const items = await data.pads.batchGet(notebookIds);
-  console.log('ITEMS:', items);
+  const items = (await data.pads.batchGet(notebookIds)).sort(
+    byDesc('createdAt')
+  );
   return {
     ...paged,
     items,
   };
-  // }
 };

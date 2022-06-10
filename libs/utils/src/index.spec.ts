@@ -13,6 +13,7 @@ import { unzip } from './unzip';
 import { zip } from './zip';
 import { assertDefined } from './assert-defined';
 import { unique } from './unique';
+import { byDesc } from './byDesc';
 
 it('turns a mapping-like into a map', () => {
   expect(anyMappingToMap([['key', 1]])).toEqual(new Map([['key', 1]]));
@@ -109,5 +110,13 @@ it('asserts defined', () => {
 });
 
 it('unique', () => {
-  expect(unique([1, 2, 1, 2, 3])).toEqual(new Set([1, 2, 3]));
+  expect(unique([1, 2, 1, 2, 3])).toEqual([1, 2, 3]);
+});
+
+it('byDesc', () => {
+  expect([{ a: 1 }, { c: 1, a: 3 }, { b: 2, a: 2 }].sort(byDesc('a'))).toEqual([
+    { c: 1, a: 3 },
+    { b: 2, a: 2 },
+    { a: 1 },
+  ]);
 });
