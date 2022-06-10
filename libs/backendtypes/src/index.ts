@@ -423,6 +423,7 @@ export interface DataTable<T extends TableRecordBase> {
 export interface EnhancedDataTable<T extends TableRecordBase>
   extends DataTable<T> {
   create(doc: T): Promise<void>;
+  batchGet(ids: string[]): Promise<T[]>;
 }
 
 export interface EnhancedDataTables {

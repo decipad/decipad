@@ -1,8 +1,9 @@
 import {
   GraphqlContext,
   ID,
+  PadRecord,
+  PagedResult,
   PageInput,
-  PermissionRecord,
   Workspace,
   WorkspaceInput,
   WorkspaceRecord,
@@ -13,9 +14,11 @@ import {
 } from '@decipad/services/permissions';
 import { notifyAllWithAccessTo, subscribe } from '@decipad/services/pubsub';
 import { create as createWorkspace2 } from '@decipad/services/workspaces';
+import { getNotebooks } from '@decipad/services/notebooks';
 import tables from '@decipad/tables';
 import { UserInputError } from 'apollo-server-lambda';
 import assert from 'assert';
+import { expectAuthorized } from '@decipad/services/authorization';
 import {
   isAuthenticatedAndAuthorized,
   isAuthorized,
@@ -23,7 +26,6 @@ import {
   requireUser,
 } from '../authorization';
 import by from '../utils/by';
-import paginate from '../utils/paginate';
 
 export default {
   Query: {
@@ -212,31 +214,16 @@ export default {
       workspace: Workspace,
       { page }: { page: PageInput },
       context: GraphqlContext
-    ) {
-      const user = requireUser(context);
+    ): Promise<PagedResult<PadRecord>> {
+      const user = await loadUser(context);
 
-      const query = {
-        IndexName: 'byUserId',
-        KeyConditionExpression:
-          'user_id = :user_id and resource_type = :resource_type',
-        FilterExpression: 'parent_resource_uri = :parent_resource_uri',
-        ExpressionAttributeValues: {
-          ':user_id': user.id,
-          ':resource_type': 'pads',
-          ':parent_resource_uri': `/workspaces/${workspace.id}`,
-        },
-      };
+      await expectAuthorized({
+        resource: `/workspaces/${workspace.id}`,
+        user,
+        permissionType: 'READ',
+      });
 
-      const data = await tables();
-
-      return paginate(
-        data.permissions,
-        query,
-        page,
-        async (permission: PermissionRecord) => {
-          return data.pads.get({ id: permission.resource_id });
-        }
-      );
+      return getNotebooks({ workspaceId: workspace.id, user, page });
     },
   },
 };

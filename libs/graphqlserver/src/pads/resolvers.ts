@@ -16,9 +16,9 @@ import {
   create as createPad2,
   duplicate as duplicateSharedDoc,
   importDoc,
-} from '@decipad/services/pads';
+} from 'libs/services/src/notebooks';
 import { subscribe } from '@decipad/services/pubsub';
-import tables from '@decipad/tables';
+import tables, { paginate } from '@decipad/tables';
 import { getDefined, identity } from '@decipad/utils';
 import { UserInputError } from 'apollo-server-lambda';
 import assert from 'assert';
@@ -28,7 +28,6 @@ import {
   loadUser,
   requireUser,
 } from '../authorization';
-import paginate from '../utils/paginate';
 
 const padResource = Resource({
   resourceTypeName: 'pads',

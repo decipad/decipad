@@ -12,6 +12,7 @@ import { timeout } from './timeout';
 import { unzip } from './unzip';
 import { zip } from './zip';
 import { assertDefined } from './assert-defined';
+import { unique } from './unique';
 
 it('turns a mapping-like into a map', () => {
   expect(anyMappingToMap([['key', 1]])).toEqual(new Map([['key', 1]]));
@@ -105,4 +106,8 @@ it('can timeout', (done) => {
 it('asserts defined', () => {
   expect(() => assertDefined(true)).not.toThrow();
   expect(() => assertDefined(null)).toThrowError();
+});
+
+it('unique', () => {
+  expect(unique([1, 2, 1, 2, 3])).toEqual(new Set([1, 2, 3]));
 });
