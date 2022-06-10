@@ -114,9 +114,7 @@ it('unique', () => {
 });
 
 it('byDesc', () => {
-  expect([{ a: 1 }, { c: 1, a: 3 }, { b: 2, a: 2 }].sort(byDesc('a'))).toEqual([
-    { c: 1, a: 3 },
-    { b: 2, a: 2 },
-    { a: 1 },
-  ]);
+  expect(
+    [{ a: 1 }, { c: 1, a: 3 }, { b: 2, a: 2 }, { c: 1, a: 3 }].sort(byDesc('a'))
+  ).toEqual([{ c: 1, a: 3 }, { c: 1, a: 3 }, { b: 2, a: 2 }, { a: 1 }]);
 });
