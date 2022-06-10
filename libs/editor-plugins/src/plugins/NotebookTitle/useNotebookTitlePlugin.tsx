@@ -1,6 +1,6 @@
 import { MyOnChange, MyPlatePlugin } from '@decipad/editor-types';
-import { getNodeEntry, getNodeString, isCollapsed } from '@udecode/plate';
-import { useCallback, useMemo } from 'react';
+import { getNodeEntry, getNodeString } from '@udecode/plate';
+import { useCallback, useMemo, useRef } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 
 export interface UseNotebookTitlePluginProps {
@@ -14,6 +14,7 @@ export const useNotebookTitlePlugin = ({
   notebookTitle,
   onNotebookTitleChange,
 }: UseNotebookTitlePluginProps): MyPlatePlugin => {
+  const lastNotebookTitle = useRef(notebookTitle);
   const onNotebookTitleChangeDebounced = useDebouncedCallback(
     onNotebookTitleChange,
     1000
@@ -21,17 +22,17 @@ export const useNotebookTitlePlugin = ({
 
   const onChangeNotebookTitle: MyOnChange = useCallback(
     (editor) => () => {
-      const { selection } = editor;
-      if (!readOnly && selection && isCollapsed(selection)) {
+      if (!readOnly) {
         const [node] = getNodeEntry(editor, [0, 0]);
-        const text = getNodeString(node);
+        const newTitle = getNodeString(node);
 
-        if (text !== notebookTitle) {
-          onNotebookTitleChangeDebounced(text);
+        if (newTitle !== lastNotebookTitle.current) {
+          lastNotebookTitle.current = newTitle;
+          onNotebookTitleChangeDebounced(newTitle);
         }
       }
     },
-    [readOnly, onNotebookTitleChangeDebounced, notebookTitle]
+    [readOnly, onNotebookTitleChangeDebounced]
   );
 
   // return a slate plugin
