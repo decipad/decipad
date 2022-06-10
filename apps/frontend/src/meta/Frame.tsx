@@ -20,7 +20,7 @@ export const Frame: React.FC<FrameProps> = ({
       title={(parentTitle) =>
         title
           ? parentTitle
-            ? `${title} | ${parentTitle}`
+            ? `${title} — ${parentTitle}`
             : title
           : parentTitle
       }

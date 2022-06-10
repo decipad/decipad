@@ -24,7 +24,7 @@ import {
   useUnshareNotebookWithSecretMutation,
   useUpdateNotebookIconMutation,
 } from '../../graphql';
-import { ErrorPage } from '../../meta';
+import { ErrorPage, Frame } from '../../meta';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
 
 const loadTopbar = () =>
@@ -51,7 +51,6 @@ const NotebookPage: FC = () => {
   } = useRouteParams(notebooks({}).notebook);
 
   const [result] = useGetNotebookByIdQuery({ variables: { id: notebookId } });
-  const updateNotebookIcon = useUpdateNotebookIconMutation()[1];
 
   const { data: notebookData, error: notebookError } = result;
   const notebook = notebookData?.getPadById;
@@ -64,10 +63,12 @@ const NotebookPage: FC = () => {
   const [icon, setIcon] = useState<Icon>('Rocket');
   const [iconColor, setIconColor] = useState<IconColor>('Catskill');
 
+  const [, renameNotebook] = useRenameNotebookMutation();
+  const [, updateNotebookIcon] = useUpdateNotebookIconMutation();
   const [, setNotebookPublic] = useSetNotebookPublicMutation();
 
-  const unshareNotebookWithSecret = useUnshareNotebookWithSecretMutation()[1];
-  const shareNotebook = useShareNotebookWithSecretMutation()[1];
+  const [, unshareNotebookWithSecret] = useUnshareNotebookWithSecretMutation();
+  const [, shareNotebook] = useShareNotebookWithSecretMutation();
 
   const handleIconChange = useCallback(
     (newIcon: string) => {
@@ -191,8 +192,6 @@ const NotebookPage: FC = () => {
     }
   }, [isPublic, notebook, setNotebookPublic]);
 
-  const [, renameNotebook] = useRenameNotebookMutation();
-
   if (notebookError) {
     if (/no such/i.test(notebookError?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
@@ -204,45 +203,49 @@ const NotebookPage: FC = () => {
 
   // TODO lazy load Notebook
   return (
-    <Notebook
-      notebookTitle={notebook.name}
-      onNotebookTitleChange={(newValue) => {
-        renameNotebook({
-          id: notebook.id,
-          name: newValue,
-        });
-      }}
-      notebookId={notebookId}
-      readOnly={isReadOnly}
-      secret={secret}
-      onEditor={setEditor}
-      onDocsync={setDocsync}
-      icon={
-        <EditorIcon
-          color={iconColor}
-          icon={icon}
-          onChangeIcon={(newIcon) => {
-            setIcon(newIcon as Icon);
-            handleIconChange(`${newIcon}-${iconColor}`);
-          }}
-          onChangeColor={handleIconColorChange}
-        />
-      }
-      topbar={
-        <Topbar
-          notebook={notebook}
-          workspace={notebook.workspace}
-          usersWithAccess={notebook.access.users}
-          permission={notebook.myPermissionType}
-          sharingSecret={sharingSecret}
-          onToggleSecretShare={handleToggleSecretShare}
-          onToggleMakePublic={handleToggleMakePublic}
-          isPublic={notebook.isPublic || undefined}
-          onRevertChanges={handleRevertChanges}
-          onDuplicateNotebook={handleDuplicateNotebook}
-        />
-      }
-    />
+    <Frame Heading="h1" title={notebook.name}>
+      <Notebook
+        notebookTitle={notebook.name}
+        onNotebookTitleChange={(newName) => {
+          renameNotebook({
+            id: notebook.id,
+            name: newName,
+          });
+        }}
+        notebookId={notebookId}
+        readOnly={isReadOnly}
+        secret={secret}
+        onEditor={setEditor}
+        onDocsync={setDocsync}
+        icon={
+          <EditorIcon
+            color={iconColor}
+            icon={icon}
+            onChangeIcon={(newIcon) => {
+              setIcon(newIcon as Icon);
+              handleIconChange(`${newIcon}-${iconColor}`);
+            }}
+            onChangeColor={handleIconColorChange}
+          />
+        }
+        topbar={
+          <Frame Heading="h1" title={null}>
+            <Topbar
+              notebook={notebook}
+              workspace={notebook.workspace}
+              usersWithAccess={notebook.access.users}
+              permission={notebook.myPermissionType}
+              sharingSecret={sharingSecret}
+              onToggleSecretShare={handleToggleSecretShare}
+              onToggleMakePublic={handleToggleMakePublic}
+              isPublic={notebook.isPublic || undefined}
+              onRevertChanges={handleRevertChanges}
+              onDuplicateNotebook={handleDuplicateNotebook}
+            />
+          </Frame>
+        }
+      />
+    </Frame>
   );
 };
 
