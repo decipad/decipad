@@ -674,7 +674,7 @@ export type ImportNotebookMutationVariables = Exact<{
 }>;
 
 
-export type ImportNotebookMutation = { __typename?: 'Mutation', importPad: { __typename?: 'Pad', id: string, name: string } };
+export type ImportNotebookMutation = { __typename?: 'Mutation', importPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, isPublic?: boolean | null, createdAt?: any | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string } }> | null, secrets?: Array<{ __typename?: 'SecretAccess', permission: PermissionType, secret: string }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null } };
 
 export type RenameWorkspaceMutationVariables = Exact<{
   id: Scalars['ID'];
@@ -851,11 +851,12 @@ export function useDuplicateNotebookMutation() {
 export const ImportNotebookDocument = gql`
     mutation ImportNotebook($workspaceId: ID!, $source: String!) {
   importPad(workspaceId: $workspaceId, source: $source) {
-    id
-    name
+    ...EditorNotebook
+    ...WorkspaceNotebook
   }
 }
-    `;
+    ${EditorNotebookFragmentDoc}
+${WorkspaceNotebookFragmentDoc}`;
 
 export function useImportNotebookMutation() {
   return Urql.useMutation<ImportNotebookMutation, ImportNotebookMutationVariables>(ImportNotebookDocument);

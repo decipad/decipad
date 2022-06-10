@@ -19,7 +19,7 @@ import {
   useGetWorkspacesQuery,
   useImportNotebookMutation,
   useRenameWorkspaceMutation,
-} from '../../graphql/generated';
+} from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
 

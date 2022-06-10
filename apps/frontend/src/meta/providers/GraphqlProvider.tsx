@@ -6,12 +6,7 @@ import {
   fetchExchange,
   Provider as UrqlProvider,
 } from 'urql';
-import {
-  GetWorkspacesDocument,
-  GetWorkspacesQuery,
-  GraphCacheConfig,
-} from '../../graphql/generated';
-import * as schema from '../../graphql/schema.generated.json';
+import { graphCacheConfig } from '../../graphql/cacheConfig';
 
 const client = createClient({
   url: new URL(`/graphql`, window.location.origin).toString(),
@@ -19,54 +14,7 @@ const client = createClient({
     credentials: 'same-origin',
   }),
   suspense: true, // React Suspense
-  exchanges: [
-    dedupExchange,
-    cacheExchange<GraphCacheConfig>({
-      schema: schema as any,
-      keys: {
-        PagedPadResult() {
-          return null;
-        },
-        PadAccess() {
-          return null;
-        },
-        UserAccess() {
-          return null;
-        },
-      },
-      updates: {
-        Mutation: {
-          createWorkspace(result, _args, cache) {
-            cache.updateQuery<GetWorkspacesQuery>(
-              { query: GetWorkspacesDocument },
-              (data) => {
-                data?.workspaces.push(result.createWorkspace);
-                return data;
-              }
-            );
-          },
-          removeWorkspace(_result, args, cache: any) {
-            cache.invalidate({
-              __typename: 'Workspace',
-              id: args.id,
-            });
-          },
-          createPad(result, _args, cache) {
-            cache.updateQuery<GetWorkspacesQuery>(
-              { query: GetWorkspacesDocument },
-              (data) => {
-                data?.workspaces
-                  .find(({ id }) => result.createPad.workspace?.id === id)
-                  ?.pads.items.push(result.createPad);
-                return data;
-              }
-            );
-          },
-        },
-      },
-    }),
-    fetchExchange,
-  ],
+  exchanges: [dedupExchange, cacheExchange(graphCacheConfig), fetchExchange],
 });
 
 interface GraphqlProviderProps {

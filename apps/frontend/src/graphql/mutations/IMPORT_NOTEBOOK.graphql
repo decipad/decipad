@@ -1,6 +1,6 @@
 mutation ImportNotebook($workspaceId: ID!, $source: String!) {
   importPad(workspaceId: $workspaceId, source: $source) {
-    id
-    name
+    ...EditorNotebook
+    ...WorkspaceNotebook
   }
 }

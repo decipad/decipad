@@ -22,7 +22,7 @@ import {
   useUnshareNotebookWithSecretMutation,
   useUpdateNotebookIconMutation,
   useSetNotebookPublicMutation,
-} from '../../graphql/generated';
+} from '../../graphql';
 import { ErrorPage } from '../../meta';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
 
