@@ -13,6 +13,7 @@ import {
 } from '../../utils';
 import { TableWidth } from '../Table/Table';
 import { smallestDesktop } from '../../primitives';
+import { tableControlWidth } from '../../styles/table';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = '100vw';
@@ -49,6 +50,7 @@ const tableCaptionWrapperStyles = css({
 });
 
 const tableWrapperStyles = css({
+  transform: `translateX(-${tableControlWidth})`,
   width: 'min-content',
   minWidth: editorLayout.slimBlockWidth,
   maxWidth: restWidthBlock,

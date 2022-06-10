@@ -47,7 +47,7 @@ export const AddTableRowButton = ({
       contentEditable={false}
       css={{
         display: 'grid',
-        gridTemplate: table.rowTemplate(1, false),
+        gridTemplate: table.rowTemplate(1, true),
       }}
     >
       <th css={{}} />

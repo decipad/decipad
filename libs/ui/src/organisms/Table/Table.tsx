@@ -4,6 +4,7 @@ import { ConnectDropTarget } from 'react-dnd';
 import { cssVar } from '../../primitives';
 import { tableRowCounter } from '../../utils';
 import { slimBlockWidth } from '../../styles/editor-layout';
+import { tableControlWidth } from '../../styles/table';
 
 const border = `1px solid ${cssVar('strongHighlightColor')}`;
 const borderRadius = '6px';
@@ -64,7 +65,7 @@ const allBorderStyles = css(innerBorderStyles, {
   '> thead > tr > th, > tbody:not(thead + tbody) > tr:nth-of-type(2) > td': {
     borderTop: border,
   },
-  '> thead > tr > th:nth-of-type(2), > tbody > tr > td:nth-of-type(1), > tfoot > tr > td:nth-of-type(2)':
+  '> thead > tr > th:nth-of-type(2), > tbody > tr > td:nth-of-type(1), > tfoot > tr > td:nth-of-type(1)':
     {
       borderLeft: border,
     },
@@ -76,6 +77,10 @@ const hiddenSelectionStyles = css({
   },
 });
 
+const translateStyles = css({
+  transform: `translateX(-${tableControlWidth})`,
+});
+
 type Border = 'all' | 'inner';
 export type TableWidth = 'SLIM' | 'WIDE';
 
@@ -85,6 +90,7 @@ interface TableProps {
   readonly dropRef?: ConnectDropTarget;
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
+  readonly translateX?: boolean;
 }
 
 export const Table = ({
@@ -93,6 +99,7 @@ export const Table = ({
   dropRef,
   tableWidth,
   isSelectingCell,
+  translateX,
 }: TableProps): ReturnType<FC> => (
   <table
     ref={dropRef}
@@ -102,6 +109,7 @@ export const Table = ({
       b === 'inner' && innerBorderStyles,
       tableWidth === 'WIDE' && wideTableStyles,
       isSelectingCell && hiddenSelectionStyles,
+      translateX && translateStyles,
     ]}
   >
     {children}

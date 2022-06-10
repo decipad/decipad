@@ -68,7 +68,7 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
           opacity: isBeingDragged ? draggingOpacity : 'unset',
         })}
       >
-        <TableCellControls ref={dragRef} />
+        <TableCellControls ref={dragRef} readOnly={readOnly} />
         {children}
         {!readOnly && (
           <TableData as="td">
