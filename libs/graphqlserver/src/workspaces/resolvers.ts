@@ -18,7 +18,6 @@ import { getNotebooks } from '@decipad/services/notebooks';
 import tables from '@decipad/tables';
 import { UserInputError } from 'apollo-server-lambda';
 import assert from 'assert';
-import { expectAuthorized } from '@decipad/services/authorization';
 import { byDesc } from '@decipad/utils';
 import {
   isAuthenticatedAndAuthorized,
@@ -215,17 +214,9 @@ export default {
       { page }: { page: PageInput },
       context: GraphqlContext
     ): Promise<PagedResult<PadRecord>> {
-      const user = loadUser(context);
-
-      await expectAuthorized({
-        resource: `/workspaces/${workspace.id}`,
-        user,
-        permissionType: 'READ',
-      });
-
       const notebooks = await getNotebooks({
+        user: loadUser(context),
         workspaceId: workspace.id,
-        user,
         page,
       });
       return notebooks;

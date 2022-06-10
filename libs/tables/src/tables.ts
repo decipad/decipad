@@ -203,7 +203,6 @@ function enhance(
         [realTableName]: { Keys: uniqueIds.map((id) => ({ id })) },
       },
     };
-    console.log('query:', query);
     return db
       .batchGet(query)
       .promise()

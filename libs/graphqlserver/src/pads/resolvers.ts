@@ -84,8 +84,8 @@ const resolvers = {
     ) {
       return getNotebooks({
         user: loadUser(context),
-        page,
         workspaceId,
+        page,
       });
     },
   },
