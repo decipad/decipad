@@ -10,7 +10,6 @@ import {
   createLayoutColumnsPlugin,
   createLinkPlugin,
   createMarksPlugins,
-  createNewElementIdOnSplitPlugin,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
   createNormalizeColumnsPlugin,
@@ -21,8 +20,10 @@ import {
   createNormalizePlainTextBlockPlugin,
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
+  createAutoCompleteMenuPlugin,
   createNormalizeVoidPlugin,
   createPlotPlugin,
+  createOperationsBlackboxPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createUpdateComputerPlugin,
@@ -40,13 +41,16 @@ import {
   createExitBreakPlugin,
   createHeadingPlugin,
   createListPlugin,
+  createNodeIdPlugin,
   createParagraphPlugin,
   createPlugins,
   createResetNodePlugin,
   createTrailingBlockPlugin,
 } from '@udecode/plate';
+import { nanoid } from 'nanoid';
 import { Computer } from '@decipad/computer';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
+import { createPowerTablePlugin } from '@decipad/editor-power-table';
 import { components } from './components';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
@@ -67,7 +71,6 @@ export const plugins = (computer: Computer) =>
       createLayoutColumnsPlugin(),
 
       // structure enforcement
-      createNewElementIdOnSplitPlugin(),
       createNormalizeEditorPlugin(),
       createNormalizeVoidPlugin(),
       createNormalizeRichTextBlockPlugin(),
@@ -80,6 +83,7 @@ export const plugins = (computer: Computer) =>
       createNormalizeTextPlugin(),
       createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
       createNormalizeColumnsPlugin(),
+      createNodeIdPlugin({ options: { idCreator: nanoid } }),
 
       // block manipulation
       createExitBreakPlugin({ options: exitBreakOptions }),
@@ -98,6 +102,7 @@ export const plugins = (computer: Computer) =>
 
       // code editing
       createCodeVariableHighlightPlugin(),
+      createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
 
@@ -109,12 +114,14 @@ export const plugins = (computer: Computer) =>
 
       // tables
       createTablePlugin(computer),
+      createPowerTablePlugin(),
 
       // plots
       createPlotPlugin(),
 
       // error handling
       createEditorApplyErrorReporterPlugin(),
+      createOperationsBlackboxPlugin(),
     ],
     {
       components: components(computer),

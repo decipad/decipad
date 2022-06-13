@@ -11,25 +11,22 @@ import {
   TableHeaderRowElement,
   TableRowElement,
 } from '@decipad/editor-types';
-import { focusAndSetSelection, withPath } from '@decipad/editor-utils';
+import { withPath } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
 import {
   deleteText,
-  getNode,
   getNodeChildren,
   getNodeEntry,
   hasNode,
   insertNodes,
   insertText,
   moveNodes,
-  setNodes,
   withoutNormalizing,
 } from '@udecode/plate';
-import { useChangedEditorElement } from '@decipad/react-contexts';
-import { getDefined } from '@decipad/utils';
-import { getColumnName } from '../utils/getColumnName';
-import { findTableFormulaPath } from '../utils/findTableFormulaPath';
+import { Path } from 'slate';
+import { getColumnName } from '../utils';
+import { changeColumnType } from '../utils/changeColumnType';
 
 export interface TableActions {
   onDelete: () => void;
@@ -45,12 +42,79 @@ export interface TableActions {
   onMoveColumn: (fromColumnIndex: number, toColumnIndex: number) => void;
 }
 
+export const addColumn = (editor: MyEditor, tablePath: Path) => {
+  const headerRowPath = [...tablePath, 1];
+  const headerRowEntry = getNodeEntry<TableHeaderRowElement>(
+    editor,
+    headerRowPath
+  );
+  const headerRow = headerRowEntry[0];
+  const columnCount = headerRow.children.length;
+
+  const tableEntry = getNodeEntry<TableRowElement>(editor, tablePath);
+  const table = tableEntry[0];
+  const [, , ...body] = table.children;
+  const columnName = getColumnName(editor, tablePath, columnCount + 1);
+  withoutNormalizing(editor, () => {
+    insertNodes<TableHeaderElement>(
+      editor,
+      {
+        id: nanoid(),
+        type: ELEMENT_TH,
+        cellType: { kind: 'string' },
+        children: [{ text: columnName }],
+      },
+      {
+        at: [...tablePath, 1, columnCount],
+      }
+    );
+
+    body.forEach((_row, rowIndex) => {
+      insertNodes<TableCellElement>(
+        editor,
+        {
+          id: nanoid(),
+          type: ELEMENT_TD,
+          cellType: { kind: 'string' },
+          children: [{ text: '' }],
+        },
+        {
+          at: [...tablePath, rowIndex + 2, columnCount],
+        }
+      );
+    });
+  });
+};
+
+export const addRow = (editor: MyEditor, tablePath: Path) => {
+  const headerRowPath = [...tablePath, 1];
+  const [table] = getNodeEntry(editor, tablePath);
+  const elementCount = (table as TableElement).children.length;
+  const headerRowEntry = getNodeEntry(editor, headerRowPath);
+  const headerRow = headerRowEntry[0] as TableHeaderRowElement;
+  const columnCount = headerRow.children.length;
+  const emptyCells: TableCellElement[] = Array.from(
+    { length: columnCount },
+    (): TableCellElement => ({
+      id: nanoid(),
+      type: ELEMENT_TD,
+      children: [{ text: '' }],
+    })
+  );
+  const newRow: TableRowElement = {
+    id: nanoid(),
+    type: ELEMENT_TR,
+    children: emptyCells,
+  };
+  insertNodes<TableRowElement>(editor, newRow, {
+    at: [...tablePath, elementCount],
+  });
+};
+
 export const useTableActions = (
   editor: MyEditor,
   element: TableElement
 ): TableActions => {
-  const waitForElement = useChangedEditorElement();
-
   const onDelete = useCallback(() => {
     withPath(editor, element, (path) => {
       deleteText(editor, { at: path });
@@ -74,74 +138,15 @@ export const useTableActions = (
   const onChangeColumnType = useCallback(
     (columnIndex: number, cellType: TableCellType) => {
       withPath(editor, element, (path) => {
-        if (cellType.kind === 'table-formula') {
-          waitForElement(
-            () => {
-              const table = getDefined(getNode<TableElement>(editor, path));
-              return findTableFormulaPath(table, path, columnIndex);
-            },
-            (formulaPath) => focusAndSetSelection(editor, formulaPath)
-          );
-        }
-
-        const columnHeaderPath = [...path, 1, columnIndex];
-        if (hasNode(editor, columnHeaderPath)) {
-          setNodes<TableHeaderElement>(
-            editor,
-            { cellType },
-            {
-              at: columnHeaderPath,
-            }
-          );
-        }
+        changeColumnType(editor, path, cellType, columnIndex);
       });
     },
-    [editor, element, waitForElement]
+    [editor, element]
   );
 
   const onAddColumn = useCallback(() => {
     withPath(editor, element, (path) => {
-      const headerRowPath = [...path, 1];
-      const headerRowEntry = getNodeEntry<TableHeaderRowElement>(
-        editor,
-        headerRowPath
-      );
-      const headerRow = headerRowEntry[0];
-      const columnCount = headerRow.children.length;
-
-      const tableEntry = getNodeEntry<TableRowElement>(editor, path);
-      const table = tableEntry[0];
-      const [, , ...body] = table.children;
-      const columnName = getColumnName(editor, path, columnCount + 1);
-      withoutNormalizing(editor, () => {
-        insertNodes<TableHeaderElement>(
-          editor,
-          {
-            id: nanoid(),
-            type: ELEMENT_TH,
-            cellType: { kind: 'string' },
-            children: [{ text: columnName }],
-          },
-          {
-            at: [...path, 1, columnCount],
-          }
-        );
-
-        body.forEach((_row, rowIndex) => {
-          insertNodes<TableCellElement>(
-            editor,
-            {
-              id: nanoid(),
-              type: ELEMENT_TD,
-              cellType: { kind: 'string' },
-              children: [{ text: '' }],
-            },
-            {
-              at: [...path, rowIndex + 2, columnCount],
-            }
-          );
-        });
-      });
+      addColumn(editor, path);
     });
   }, [editor, element]);
 
@@ -177,28 +182,7 @@ export const useTableActions = (
 
   const onAddRow = useCallback(() => {
     withPath(editor, element, (path) => {
-      const headerRowPath = [...path, 1];
-      const [table] = getNodeEntry(editor, path);
-      const elementCount = (table as TableElement).children.length;
-      const headerRowEntry = getNodeEntry(editor, headerRowPath);
-      const headerRow = headerRowEntry[0] as TableHeaderRowElement;
-      const columnCount = headerRow.children.length;
-      const emptyCells: TableCellElement[] = Array.from(
-        { length: columnCount },
-        (): TableCellElement => ({
-          id: nanoid(),
-          type: ELEMENT_TD,
-          children: [{ text: '' }],
-        })
-      );
-      const newRow: TableRowElement = {
-        id: nanoid(),
-        type: ELEMENT_TR,
-        children: emptyCells,
-      };
-      insertNodes<TableRowElement>(editor, newRow, {
-        at: [...path, elementCount],
-      });
+      addRow(editor, path);
     });
   }, [editor, element]);
 

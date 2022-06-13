@@ -1,21 +1,25 @@
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
+  ELEMENT_TABLE_COLUMN_FORMULA,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
-  ELEMENT_TABLE_COLUMN_FORMULA,
   MyPlatePlugin,
+  MyValue,
+  MyWithOverride,
 } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
-import { decorateTextSyntax } from '@decipad/editor-utils';
+import { decorateCode } from '@decipad/editor-utils';
+import { isEnabled } from '@decipad/feature-flags';
+import { TablePlugin, withTable } from '@udecode/plate';
 import {
   Table,
+  TableCaption,
   TableCell,
+  TableColumnFormula,
   TableHeaderCell,
   TableRow,
-  TableCaption,
-  TableColumnFormula,
 } from '../components';
 import { createArrowCellNavigationPlugin } from './createArrowCellNavigationPlugin';
 import {
@@ -29,6 +33,9 @@ import { createNormalizeTableFormulaCellsPlugin } from './createNormalizeTableFo
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 import { createPreventDeleteTableFromCaptionPlugin } from './createPreventDeleteTableFromCaptionPlugin';
+import { createCellFormulaShortcutPlugin } from './createCellFormulaShortcutPlugin';
+import { createCursorFocusPlugin } from './createCursorFocusPlugin';
+import { addColumn, addRow } from '../hooks/index';
 
 type Attributes =
   | {
@@ -37,7 +44,9 @@ type Attributes =
     }
   | undefined;
 
-export const createTablePlugin = (computer: Computer): MyPlatePlugin => ({
+export const createTablePlugin = (
+  computer: Computer
+): MyPlatePlugin<TablePlugin<MyValue>> => ({
   key: ELEMENT_TABLE,
   isElement: true,
   component: Table,
@@ -45,18 +54,33 @@ export const createTablePlugin = (computer: Computer): MyPlatePlugin => ({
   deserializeHtml: {
     rules: [{ validNodeName: 'TABLE' }],
   },
+  options: {
+    insertColumn: (editor, { fromCell }) => {
+      const tablePath = fromCell.slice(0, -2);
+      addColumn(editor, tablePath);
+    },
+    insertRow: (editor, { fromRow }) => {
+      const tablePath = fromRow.slice(0, -1);
+      addRow(editor, tablePath);
+    },
+  },
+  withOverrides: isEnabled('TABLE_CELL_SELECTION')
+    ? (withTable as MyWithOverride)
+    : undefined,
   plugins: [
     createPreventEnterToCreateCellPlugin(),
     createPreventDeleteTableFromCaptionPlugin(),
-    createNormalizeTablesPlugin(),
-    createNormalizeTableFormulaCellsPlugin(),
     createDecorateTableCellUnitsPlugin(),
     createArrowCellNavigationPlugin(),
+    createCursorFocusPlugin(),
     // TODO: enable this
     // createExtraColumnPlaceholderPlugin(),
     // TODO: enable this
     // createExtraRowPlaceholderPlugin(),
+    createCellFormulaShortcutPlugin(),
     createNormalizeTableFormulaPlugin(),
+    createNormalizeTableFormulaCellsPlugin(),
+    createNormalizeTablesPlugin(),
     {
       key: ELEMENT_TABLE_CAPTION,
       isElement: true,
@@ -104,7 +128,7 @@ export const createTablePlugin = (computer: Computer): MyPlatePlugin => ({
       key: ELEMENT_TABLE_COLUMN_FORMULA,
       isElement: true,
       component: TableColumnFormula,
-      decorate: decorateTextSyntax(computer, ELEMENT_TABLE_COLUMN_FORMULA),
+      decorate: decorateCode(computer, ELEMENT_TABLE_COLUMN_FORMULA),
     },
   ],
 });

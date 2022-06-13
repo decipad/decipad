@@ -42,9 +42,7 @@ export * from './convert-to-multiplier-unit';
 export { setUnit, stringifyUnits, normalizeUnits, normalizeUnitsOf, units };
 export { InferError, inverseExponent, t as build };
 
-export const scalarTypeNames = ['number', 'string', 'boolean'];
-
-export type TypeName = typeof scalarTypeNames[number];
+export type PrimitiveTypeName = 'number' | 'string' | 'boolean';
 
 type CombineArg = Type | ((t: Type) => Type);
 
@@ -54,7 +52,7 @@ export class Type {
   node: AST.Node | null = null;
   errorCause: InferError | null = null;
 
-  type: string | null = null;
+  type: PrimitiveTypeName | null = null;
   unit: Units | null = null;
 
   date: Time.Specificity | null = null;
@@ -80,6 +78,9 @@ export class Type {
 
   // Functions are impossible types with functionness = true
   functionness = false;
+
+  // Set to true when no data will be present. Used for empty blocks
+  nothingness = false;
 
   // Return the first type that has an error, or the last one.
   static combine(initialType: Type, ...types: CombineArg[]): Type {
@@ -206,7 +207,7 @@ export class Type {
     return sameAs(this, other);
   }
 
-  isScalar(type: TypeName): Type {
+  isScalar(type: PrimitiveTypeName): Type {
     return isScalar(this, type);
   }
 
@@ -246,11 +247,11 @@ export class Type {
     return withColumnSize(this, columnSize);
   }
 
-  withAtParentIndex(parentIndex?: number): Type {
-    return withAtParentIndex(this, parentIndex);
+  withAtParentIndex(): Type {
+    return withAtParentIndex(this);
   }
 
-  withMinimumColumnCount(columnSize: number | 'unknown' | null): Type {
+  withMinimumColumnCount(columnSize = 1): Type {
     return withMinimumColumnCount(this, columnSize);
   }
 

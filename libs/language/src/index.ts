@@ -37,6 +37,7 @@ export {
   RuntimeError,
   Realm,
   isColumnLike,
+  CompareValues,
 } from './interpreter';
 export {
   Column,
@@ -49,8 +50,8 @@ export {
 } from './interpreter/Value';
 export { AST, parse, Parser, parseBlock, SyntaxError } from './parser';
 export { prettyPrintAST } from './parser/utils';
-export type { OneResult, Result } from './result';
 export { serializeResult, stringifyResult, validateResult } from './result';
+export * as Result from './result';
 export * from './run';
 export {
   build as buildType,
@@ -66,6 +67,7 @@ export {
 } from './type';
 export type {
   SerializedType,
+  SerializedTypes,
   SerializedTypeKind,
   SerializedUnits,
 } from './type';

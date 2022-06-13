@@ -20,6 +20,7 @@ type CodeResultComponentType<T extends SerializedTypeKind> = (
 const DefaultResult: CodeResultComponentType<SerializedTypeKind> = ({
   value,
 }) => <span>{String(value ?? '')}</span>;
+const NothingResult: CodeResultComponentType<'nothing'> = () => null;
 const FunctionResult: CodeResultComponentType<'function'> = () => (
   <span>ƒ</span>
 );
@@ -73,6 +74,10 @@ const getResultMatchers = (): ResultMatcher[] => [
     match: ({ type, variant }) => type.kind === 'row' && variant === 'inline',
   },
   {
+    component: NothingResult,
+    match: ({ type }) => type.kind === 'nothing',
+  },
+  {
     component: FunctionResult,
     match: ({ type }) => type.kind === 'function',
   },
@@ -101,6 +106,7 @@ export function CodeResult<T extends SerializedTypeKind>({
   type,
   value,
   variant = 'block',
+  onDragStartCell,
 }: CodeResultProps<T>): ReturnType<React.FC> {
   const ResultComponent = getResultComponent({ value, variant, type });
 
@@ -115,6 +121,7 @@ export function CodeResult<T extends SerializedTypeKind>({
       type={type}
       value={value}
       variant={variant}
+      onDragStartCell={onDragStartCell}
     />
   );
 }

@@ -78,9 +78,13 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   const { id } = element;
 
   const blockRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
   const { dragRef, dropLine, isDragging } = useDndBlock({
     id,
-    blockRef,
+    nodeRef: blockRef,
+    preview: {
+      ref: previewRef,
+    },
   });
 
   const onDelete = useCallback(() => {
@@ -113,6 +117,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
       {...props}
       dragSource={dragRef}
       blockRef={blockRef}
+      previewRef={previewRef}
       dropLine={dropLine || undefined}
       isBeingDragged={isDragging}
       onDelete={parentOnDelete === false ? false : onDelete}
