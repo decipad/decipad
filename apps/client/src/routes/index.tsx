@@ -8,6 +8,7 @@ import { Home } from './Home';
 import { NotebookRoute } from './NotebookRoute';
 import { PlaygroundRoute } from './PlaygroundRoute';
 import { WorkspaceRoute } from './WorkspaceRoute';
+import { AuthErrorRoute } from './AuthErrorRoute';
 
 export function Router(): ReturnType<FC> {
   return (
@@ -51,6 +52,11 @@ export function Router(): ReturnType<FC> {
       <Route exact path="/verifyEmail">
         <GlobalStyles>
           <VerifyEmail />
+        </GlobalStyles>
+      </Route>
+      <Route exact path="/api/auth/error">
+        <GlobalStyles>
+          <AuthErrorRoute />
         </GlobalStyles>
       </Route>
       <Route render={() => <>Not Found</>} />
