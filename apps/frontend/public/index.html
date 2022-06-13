@@ -47,16 +47,77 @@
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
-
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
-
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
+    <div id="root">
+      <!-- Manually adapted from the UI library loading indicator, because a renderToStaticMarkup build process is too expensive to build right now -->
+      <style>
+        html,
+        body,
+        #root {
+          margin: 0;
+          padding: 0;
+          width: 100%;
+          height: 100%;
+        }
+      </style>
+      <div
+        style="
+          width: 100%;
+          height: 100%;
+          display: grid;
+          grid-template-rows: 60px;
+          grid-template-columns: 60px;
+          place-content: center;
+        "
+      >
+        <style>
+          @keyframes dot-keyframes {
+            0% {
+              opacity: 0;
+            }
+            33% {
+              opacity: 1;
+            }
+            67% {
+              opacity: 0;
+            }
+          }
+        </style>
+        <svg
+          version="1.1"
+          xmlns="http://www.w3.org/2000/svg"
+          xmlns-xlink="http://www.w3.org/1999/xlink"
+          x="0px"
+          fill="none"
+          y="0px"
+          viewBox="0 0 16 16"
+        >
+          <title>Loading</title>
+          <circle
+            fill="rgb(77, 86, 100)"
+            stroke="none"
+            cx="4"
+            cy="8"
+            r="1"
+            style="animation: dot-keyframes linear 1s 0.1s infinite"
+          />
+          <circle
+            fill="rgb(77, 86, 100)"
+            stroke="none"
+            cx="8"
+            cy="8"
+            r="1"
+            style="animation: dot-keyframes linear 1s 0.2s infinite"
+          />
+          <circle
+            fill="rgb(77, 86, 100)"
+            stroke="none"
+            cx="12"
+            cy="8"
+            r="1"
+            style="animation: dot-keyframes linear 1s 0.3s infinite"
+          />
+        </svg>
+      </div>
+    </div>
   </body>
 </html>

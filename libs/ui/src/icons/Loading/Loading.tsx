@@ -16,18 +16,17 @@ const dotKeyframes = keyframes`
   }
 `;
 
+// If you update this file, also update the manual copy of this icon in frontend/index.html
+
 export const Loading = (): ReturnType<FC> => (
   <svg
     version="1.1"
-    id="L4"
     xmlns="http://www.w3.org/2000/svg"
     xmlnsXlink="http://www.w3.org/1999/xlink"
     x="0px"
     fill="none"
     y="0px"
     viewBox="0 0 16 16"
-    enableBackground="new 0 0 0 0"
-    xmlSpace="preserve"
   >
     <title>Loading</title>
     <circle
