@@ -1,52 +1,36 @@
-import { StrictMode, useEffect } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 // React 18
 // import { createRoot } from 'react-dom/client';
 import { render } from 'react-dom';
-import * as Sentry from '@sentry/react';
-import { BrowserTracing } from '@sentry/tracing';
-import {
-  createRoutesFromChildren,
-  matchRoutes,
-  useLocation,
-  useNavigationType,
-} from 'react-router-dom';
-import { App } from './App';
-import { Frame, Providers } from './meta';
+import { GlobalStyles } from '@decipad/ui';
+import { Loading } from './meta/Loading';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
 
-const sentryDsn = process.env.REACT_APP_SENTRY_DSN;
-Sentry.init({
-  dsn: sentryDsn,
-  integrations: [
-    new BrowserTracing({
-      routingInstrumentation: Sentry.reactRouterV6Instrumentation(
-        useEffect,
-        useLocation,
-        useNavigationType,
-        createRoutesFromChildren,
-        matchRoutes
-      ),
-    }),
-  ],
-  tracesSampleRate: 0.01,
-});
-
 suppressWarnings();
 
-const container = document.getElementById('root');
+const AppWithMeta = lazy(
+  () => import(/* webpackChunkName: "app-with-meta" */ './AppWithMeta')
+);
 
+const AppLoader: React.FC = () => {
+  return (
+    <GlobalStyles>
+      <Suspense fallback={<Loading />}>
+        <AppWithMeta />
+      </Suspense>
+    </GlobalStyles>
+  );
+};
+
+const container = document.getElementById('root');
 if (container) {
   // React 18
   // const root = createRoot(container);
   // root.render(
   render(
     <StrictMode>
-      <Providers>
-        <Frame Heading="h1" title="Decipad — Make sense of numbers">
-          <App />
-        </Frame>
-      </Providers>
+      <AppLoader />
     </StrictMode>,
     container
   );
