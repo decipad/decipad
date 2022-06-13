@@ -106,15 +106,18 @@ export const VariableDef: PlateComponent = ({
           onDelete={onDelete}
           onCopy={onCopy}
           onAdd={onAdd}
-          onChangeMax={(v) => {
-            console.log(v);
-            onChangeMax(v);
-          }}
+          onChangeMax={onChangeMax}
           onChangeMin={onChangeMin}
           onChangeStep={onChangeStep}
-          max={(element as VariableSliderElement).children[2].max}
-          min={(element as VariableSliderElement).children[2].min}
-          step={(element as VariableSliderElement).children[2].step}
+          max={
+            element.variant === 'slider' ? element.children[2].max : undefined
+          }
+          min={
+            element.variant === 'slider' ? element.children[2].min : undefined
+          }
+          step={
+            element.variant === 'slider' ? element.children[2].step : undefined
+          }
           color={color as AvailableSwatchColor}
           readOnly={readOnly}
         >
