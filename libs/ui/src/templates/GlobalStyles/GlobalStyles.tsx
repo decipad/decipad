@@ -44,6 +44,11 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
           height: '100%',
           margin: '0 !important',
           padding: '0 !important',
+
+          // A grid that aligns to the top like a block layout, but children can still control their alignSelf
+          display: 'grid',
+          alignItems: 'start',
+
           backgroundColor: cssVar('backgroundColor'),
         },
         'button, [type="button"], [type="reset"], [type="submit"]': {
