@@ -3,10 +3,6 @@ import { FC, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { atoms } from '@decipad/ui';
 
-const defaultErrorMessage = [
-  "Sorry, some error happened, we're not sure why. Please contact support. Sorry again!",
-];
-
 const messageWrapperStyles = css({
   textAlign: 'center',
   lineHeight: '2rem',
@@ -24,6 +20,12 @@ const messages: Record<string, string[]> = {
     'Perhaps you were using a validation e-mail that has already been used?',
   ],
 };
+
+const defaultErrorMessage = [
+  "Sorry, some error happened, we're not sure why.",
+  'Please contact support.',
+  'Sorry again!',
+];
 
 export function AuthErrorRoute(): ReturnType<FC> {
   const { search } = useLocation();
