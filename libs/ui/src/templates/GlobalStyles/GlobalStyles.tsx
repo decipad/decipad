@@ -39,7 +39,7 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
         '*': {
           boxSizing: 'border-box',
         },
-        'html, body, #root, #__next': {
+        'html, body, #root': {
           width: '100%',
           height: '100%',
           margin: '0 !important',
@@ -48,6 +48,7 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
           // A grid that aligns to the top like a block layout, but children can still control their alignSelf
           display: 'grid',
           alignItems: 'start',
+          overflowX: 'hidden',
 
           backgroundColor: cssVar('backgroundColor'),
         },
