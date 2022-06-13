@@ -20,7 +20,7 @@ const logoStyles = css({
 
 const messages: Record<string, string[]> = {
   Verification: [
-    "We're sotty, but we couldn't verify your identity.",
+    "We're sorry, but we couldn't verify your identity.",
     'Perhaps you were using a validation e-mail that has already been used?',
   ],
 };
