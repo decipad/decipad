@@ -2,15 +2,11 @@ import { createOverrideApplyPluginFactory } from '@decipad/editor-plugins';
 import {
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
-  ELEMENT_VARIABLE_DEF,
   MyElement,
   SliderElement,
-  VariableDefinitionElement,
-  MyEditor,
   ExpressionElement,
 } from '@decipad/editor-types';
 import {
-  getAboveNode,
   getNextNode,
   getNode,
   getNodeEntry,
@@ -18,22 +14,10 @@ import {
   getParentNode,
   getPreviousNode,
   insertText,
-  isElement,
   isText,
-  setNodes,
 } from '@udecode/plate';
-import { Path } from 'slate';
 import { parseNumberWithUnit } from '@decipad/computer';
 import { clamp } from 'lodash';
-
-const getAboveSliderVariableDef = (editor: MyEditor, at: Path) =>
-  getAboveNode<VariableDefinitionElement>(editor, {
-    at,
-    match: (node) =>
-      isElement(node) &&
-      node.type === ELEMENT_VARIABLE_DEF &&
-      node.variant === 'slider',
-  });
 
 export const createSliderExpressionSyncPlugin =
   createOverrideApplyPluginFactory({
@@ -98,17 +82,22 @@ export const createSliderExpressionSyncPlugin =
             return;
           }
 
-          setNodes(
-            editor,
-            {
+          // Calling `apply` directly instead of `setNodes` at this stage will prevent this plugin
+          // from being called again, preventing the expression to change to the clamped value.
+          apply({
+            type: 'set_node',
+            path: sliderPath,
+            properties: { value: sliderNode.value },
+            newProperties: {
+              // Clamping value here prevents triggering the slider's normalization, preventing the
+              // expression to change to the clamped value.
               value: `${clamp(
                 value,
                 Number(sliderNode.min),
                 Number(sliderNode.max)
               )}`,
             },
-            { at: sliderPath }
-          );
+          });
         }
       };
     },
