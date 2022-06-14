@@ -23,9 +23,9 @@ import { columnDropLineAtom } from '../../contexts/tableAtoms';
 import { tableScope } from '../Table/index';
 import { ColumnDndDirection } from '../../types';
 import { useColumnDropDirection } from '../../hooks/useColumnDropDirection';
+import { selectColumn } from '../../utils/selectColumn';
 
 export const DRAG_ITEM_COLUMN = 'column';
-import { useDragColumn, useDropColumn, useTableActions } from '../../hooks';
 
 export const TableHeaderCell: PlateComponent = ({
   attributes,

@@ -187,9 +187,14 @@ export const TableHeader = ({
       {isEditable && dropDirection === 'left' && (
         <ColumnDropLine dropDirection={dropDirection} />
       )}
+
       <div css={headerWrapperStyles} ref={dragPreview}>
         {isEditable && draggable && dragSource && (
-          <DropSourceAndTarget ref={dragSource} draggingOver={draggingOver} onSelectColumn={onSelectColumn} />
+          <DropSourceAndTarget
+            ref={dragSource}
+            draggingOver={draggingOver}
+            onSelectColumn={onSelectColumn}
+          />
         )}
 
         {showIcon && (
@@ -207,6 +212,7 @@ export const TableHeader = ({
         </div>
         {menu}
       </div>
+
       {isEditable && dropDirection === 'right' && (
         <ColumnDropLine dropDirection={dropDirection} />
       )}
