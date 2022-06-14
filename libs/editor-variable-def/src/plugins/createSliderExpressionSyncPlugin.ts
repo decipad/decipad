@@ -14,10 +14,16 @@ import {
   getParentNode,
   getPreviousNode,
   insertText,
+  isElement,
   isText,
+  setNodes,
+  TNode,
 } from '@udecode/plate';
 import { parseNumberWithUnit } from '@decipad/computer';
-import { clamp } from 'lodash';
+
+const isExpression = (n: TNode) =>
+  isElement(n) && n.type === ELEMENT_EXPRESSION;
+const isSlider = (n: TNode) => isElement(n) && n.type === ELEMENT_SLIDER;
 
 export const createSliderExpressionSyncPlugin =
   createOverrideApplyPluginFactory({
@@ -47,20 +53,21 @@ export const createSliderExpressionSyncPlugin =
           const [sliderNode, sliderPath] = entry;
           const expressionEntry = getPreviousNode<ExpressionElement>(editor, {
             at: sliderPath,
+            match: isExpression,
           });
           if (!expressionEntry) {
             return;
           }
 
           const [expressionNode, expressionPath] = expressionEntry;
-          const [value, rest] =
-            parseNumberWithUnit(getNodeString(expressionNode)) ?? [];
+          const expression = getNodeString(expressionNode);
+          const [value, rest] = parseNumberWithUnit(expression) ?? [];
 
           if (Number(sliderNode.value) === value) {
             return;
           }
 
-          insertText(editor, `${sliderNode.value}${rest ?? ''}`, {
+          insertText(editor, `${sliderNode.value}${rest ?? expression ?? ''}`, {
             at: expressionPath,
           });
         }
@@ -69,6 +76,7 @@ export const createSliderExpressionSyncPlugin =
           const [expressionNode, expressionPath] = entry;
           const sliderEntry = getNextNode<SliderElement>(editor, {
             at: expressionPath,
+            match: isSlider,
           });
           if (!sliderEntry) {
             return;
@@ -82,22 +90,11 @@ export const createSliderExpressionSyncPlugin =
             return;
           }
 
-          // Calling `apply` directly instead of `setNodes` at this stage will prevent this plugin
-          // from being called again, preventing the expression to change to the clamped value.
-          apply({
-            type: 'set_node',
-            path: sliderPath,
-            properties: { value: sliderNode.value },
-            newProperties: {
-              // Clamping value here prevents triggering the slider's normalization, preventing the
-              // expression to change to the clamped value.
-              value: `${clamp(
-                value,
-                Number(sliderNode.min),
-                Number(sliderNode.max)
-              )}`,
-            },
-          });
+          setNodes(
+            editor,
+            { value: value.toString() },
+            { at: sliderPath, match: isSlider }
+          );
         }
       };
     },
