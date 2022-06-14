@@ -1,9 +1,7 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
-import { serializeDocument } from '@decipad/editor-utils';
 import { Notebook } from '@decipad/notebook';
 import { notebooks, useRouteParams } from '@decipad/routing';
-import { useToast } from '@decipad/toast';
 import {
   ComponentProps,
   FC,
@@ -12,13 +10,9 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
-  useDuplicateNotebookMutation,
   useGetNotebookByIdQuery,
-  useGetWorkspacesIDsQuery,
   useRenameNotebookMutation,
-  useSetNotebookPublicMutation,
   useUpdateNotebookIconMutation,
 } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
@@ -36,9 +30,6 @@ type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
 
 const NotebookPage: FC = () => {
-  const toast = useToast();
-  const navigate = useNavigate();
-
   const [editor, setEditor] = useState<MyEditor | undefined>();
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
 
@@ -54,14 +45,11 @@ const NotebookPage: FC = () => {
 
   const isReadOnly = notebook?.myPermissionType === 'READ';
 
-  // State
-  const [isPublic, setIsPublic] = useState(notebook?.isPublic || false);
   const [icon, setIcon] = useState<Icon>('Rocket');
   const [iconColor, setIconColor] = useState<IconColor>('Catskill');
 
   const [, renameNotebook] = useRenameNotebookMutation();
   const [, updateNotebookIcon] = useUpdateNotebookIconMutation();
-  const [, setNotebookPublic] = useSetNotebookPublicMutation();
 
   const handleIconChange = useCallback(
     (newIcon: string) => {
@@ -95,67 +83,6 @@ const NotebookPage: FC = () => {
       setIconColor(newIconColor as IconColor);
     }
   }, [notebook]);
-
-  const handleToggleMakePublic = useCallback(
-    (newIsPublic: boolean) => setIsPublic(newIsPublic),
-    []
-  );
-
-  const [workspaces] = useGetWorkspacesIDsQuery();
-  const duplicateNotebook = useDuplicateNotebookMutation()[1];
-
-  const handleDuplicateNotebook = useCallback(async () => {
-    if (workspaces.data) {
-      const [firstWorkspace] = workspaces.data.workspaces;
-
-      if (!editor) {
-        return;
-      }
-      try {
-        const { data: duplicatedNotebookData, error } = await duplicateNotebook(
-          {
-            id: notebookId,
-            targetWorkspace: firstWorkspace.id,
-            document: serializeDocument(editor),
-          }
-        );
-        if (error) {
-          console.error('Failed to duplicate notebook. Error:', error);
-          toast('Failed to duplicate notebook.', 'error');
-        } else if (!duplicatedNotebookData) {
-          console.error(
-            'Failed to duplicate notebook. Received empty response.',
-            error
-          );
-          toast('Failed to duplicate notebook.', 'error');
-        } else {
-          navigate(
-            notebooks({}).notebook({
-              notebook: duplicatedNotebookData.duplicatePad,
-            }).$
-          );
-        }
-      } catch (err) {
-        console.error('Failed to duplicate notebook. Error:', err);
-        toast('Failed to duplicate notebook.', 'error');
-      }
-    }
-  }, [navigate, toast, duplicateNotebook, editor, notebookId, workspaces]);
-
-  const handleRevertChanges = useCallback(async () => {
-    await docsync?.removeLocalChanges();
-    window.location.reload();
-  }, [docsync]);
-
-  useEffect(() => {
-    if (
-      notebook != null &&
-      notebook.isPublic !== isPublic &&
-      notebook.myPermissionType !== 'READ'
-    ) {
-      setNotebookPublic({ id: notebook.id, isPublic });
-    }
-  }, [isPublic, notebook, setNotebookPublic]);
 
   if (notebookError) {
     if (/no such/i.test(notebookError?.message))
@@ -195,16 +122,7 @@ const NotebookPage: FC = () => {
         }
         topbar={
           <Frame Heading="h1" title={null}>
-            <Topbar
-              notebook={notebook}
-              workspace={notebook.workspace}
-              usersWithAccess={notebook.access.users}
-              permission={notebook.myPermissionType}
-              onToggleMakePublic={handleToggleMakePublic}
-              isPublic={notebook.isPublic || undefined}
-              onRevertChanges={handleRevertChanges}
-              onDuplicateNotebook={handleDuplicateNotebook}
-            />
+            <Topbar notebookId={notebookId} docsync={docsync} editor={editor} />
           </Frame>
         }
       />

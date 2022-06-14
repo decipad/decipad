@@ -734,6 +734,13 @@ export type GetNotebookByIdQueryVariables = Exact<{
 
 export type GetNotebookByIdQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, isPublic?: boolean | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string } }> | null, secrets?: Array<{ __typename?: 'SecretAccess', permission: PermissionType, secret: string }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null } | null };
 
+export type GetNotebookTopbarQueryVariables = Exact<{
+  id: Scalars['ID'];
+}>;
+
+
+export type GetNotebookTopbarQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', name: string, myPermissionType?: PermissionType | null, isPublic?: boolean | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string } }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null } | null };
+
 export type WorkspaceSwitcherWorkspaceFragment = { __typename?: 'Workspace', id: string, name: string };
 
 export type GetWorkspacesIDsQueryVariables = Exact<{ [key: string]: never; }>;
@@ -948,6 +955,32 @@ export const GetNotebookByIdDocument = gql`
 
 export function useGetNotebookByIdQuery(options: Omit<Urql.UseQueryArgs<GetNotebookByIdQueryVariables>, 'query'>) {
   return Urql.useQuery<GetNotebookByIdQuery>({ query: GetNotebookByIdDocument, ...options });
+};
+export const GetNotebookTopbarDocument = gql`
+    query GetNotebookTopbar($id: ID!) {
+  getPadById(id: $id) {
+    name
+    myPermissionType
+    isPublic
+    access {
+      users {
+        user {
+          id
+          name
+        }
+        permission
+      }
+    }
+    workspace {
+      id
+      name
+    }
+  }
+}
+    `;
+
+export function useGetNotebookTopbarQuery(options: Omit<Urql.UseQueryArgs<GetNotebookTopbarQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetNotebookTopbarQuery>({ query: GetNotebookTopbarDocument, ...options });
 };
 export const GetWorkspacesIDsDocument = gql`
     query GetWorkspacesIDs {
