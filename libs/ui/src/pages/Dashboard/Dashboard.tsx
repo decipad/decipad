@@ -4,8 +4,6 @@ import { cssVar, smallestDesktop } from '../../primitives';
 
 const crossBarsQuery = `@media (min-width: ${smallestDesktop.portrait.width}px)`;
 const styles = css({
-  height: '100%',
-
   position: 'relative',
   display: 'grid',
   gridTemplate: `
