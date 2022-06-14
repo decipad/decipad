@@ -14,14 +14,11 @@ import {
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  PermissionType,
   useDuplicateNotebookMutation,
   useGetNotebookByIdQuery,
   useGetWorkspacesIDsQuery,
   useRenameNotebookMutation,
   useSetNotebookPublicMutation,
-  useShareNotebookWithSecretMutation,
-  useUnshareNotebookWithSecretMutation,
   useUpdateNotebookIconMutation,
 } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
@@ -58,7 +55,6 @@ const NotebookPage: FC = () => {
   const isReadOnly = notebook?.myPermissionType === 'READ';
 
   // State
-  const [sharingSecret, setSharingSecret] = useState('');
   const [isPublic, setIsPublic] = useState(notebook?.isPublic || false);
   const [icon, setIcon] = useState<Icon>('Rocket');
   const [iconColor, setIconColor] = useState<IconColor>('Catskill');
@@ -66,9 +62,6 @@ const NotebookPage: FC = () => {
   const [, renameNotebook] = useRenameNotebookMutation();
   const [, updateNotebookIcon] = useUpdateNotebookIconMutation();
   const [, setNotebookPublic] = useSetNotebookPublicMutation();
-
-  const [, unshareNotebookWithSecret] = useUnshareNotebookWithSecretMutation();
-  const [, shareNotebook] = useShareNotebookWithSecretMutation();
 
   const handleIconChange = useCallback(
     (newIcon: string) => {
@@ -93,12 +86,6 @@ const NotebookPage: FC = () => {
 
   // Set the share toggle button to be active if the notebook has secrets
   useEffect(() => {
-    if (notebook && notebook?.access.secrets?.[0]?.secret) {
-      setSharingSecret(notebook.access.secrets[0].secret);
-    } else {
-      setSharingSecret('');
-    }
-
     const { newIcon, newIconColor, ok } = parseIconColorFromIdentifier(
       notebook?.icon
     );
@@ -108,28 +95,6 @@ const NotebookPage: FC = () => {
       setIconColor(newIconColor as IconColor);
     }
   }, [notebook]);
-
-  const handleToggleSecretShare = useCallback(async () => {
-    if (sharingSecret) {
-      unshareNotebookWithSecret({
-        id: notebookId,
-        secret: sharingSecret,
-      });
-      setSharingSecret('');
-    } else {
-      await shareNotebook({
-        id: notebookId,
-        permissionType: notebook?.myPermissionType as PermissionType,
-        canComment: false,
-      });
-    }
-  }, [
-    shareNotebook,
-    sharingSecret,
-    unshareNotebookWithSecret,
-    notebookId,
-    notebook?.myPermissionType,
-  ]);
 
   const handleToggleMakePublic = useCallback(
     (newIsPublic: boolean) => setIsPublic(newIsPublic),
@@ -235,8 +200,6 @@ const NotebookPage: FC = () => {
               workspace={notebook.workspace}
               usersWithAccess={notebook.access.users}
               permission={notebook.myPermissionType}
-              sharingSecret={sharingSecret}
-              onToggleSecretShare={handleToggleSecretShare}
               onToggleMakePublic={handleToggleMakePublic}
               isPublic={notebook.isPublic || undefined}
               onRevertChanges={handleRevertChanges}
