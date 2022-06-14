@@ -53,7 +53,6 @@ import { defaultComputerResults } from './defaultComputerResults';
 import { getDelayedBlockId } from './delayErrors';
 import { getVisibleVariables } from './getVisibleVariables';
 import { ParseRet, updateParse } from './parse';
-import { parseNumberWithUnit } from './parseNumberWithUnit';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 
@@ -529,12 +528,5 @@ export class Computer {
 
   isExpression(statement: AST.Statement): statement is AST.Expression {
     return isExpression(statement);
-  }
-
-  parseNumberWithUnit(blockId: string, source: string) {
-    return parseNumberWithUnit(
-      source,
-      this.getNamesDefinedBefore([blockId, 0])
-    );
   }
 }
