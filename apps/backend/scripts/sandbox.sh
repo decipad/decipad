@@ -6,6 +6,10 @@ cd ../..
 
 SERVICE_PIDS=""
 
+# Each sandbox start generates a different JWT secret
+# so that previous JWTs are no longer valid
+export JWT_SECRET=$RANDOM
+
 teardown () {
   if [ -n "$SERVICE_PIDS" ]; then
     echo "Killing these PIDEs:" $SERVICE_PIDS
