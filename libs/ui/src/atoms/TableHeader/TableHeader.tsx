@@ -88,12 +88,13 @@ const DragHandle = () => {
 
 interface DropSourceAndTargetProps {
   draggingOver: boolean;
+  onSelectColumn?: () => void;
 }
 
 const DropSourceAndTarget = forwardRef<
   HTMLDivElement,
   DropSourceAndTargetProps
->(({ draggingOver }, ref) => {
+>(({ draggingOver, onSelectColumn }, ref) => {
   return (
     <div
       css={css([
@@ -110,13 +111,14 @@ const DropSourceAndTarget = forwardRef<
       ])}
       ref={ref}
       contentEditable={false}
+      onClick={onSelectColumn}
     >
       <DragHandle />
     </div>
   );
 });
 
-export interface TableHeaderProps {
+export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   children?: React.ReactNode;
   highlight?: boolean;
   type?: TableCellType;
@@ -126,12 +128,11 @@ export interface TableHeaderProps {
   showIcon?: boolean;
   // drag
   draggable?: boolean;
-  draggingOver?: boolean;
   dragSource?: ConnectDragSource;
+  dragPreview?: ConnectDragPreview;
   // drop
   dropTarget?: ConnectDropTarget;
   dropDirection?: 'left' | 'right';
-  dragPreview?: ConnectDragPreview;
 }
 
 export const TableHeader = ({
@@ -148,6 +149,7 @@ export const TableHeader = ({
   dropTarget,
   dropDirection,
   dragPreview,
+  onSelectColumn,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   const { color } = useContext(TableStyleContext);
@@ -187,7 +189,7 @@ export const TableHeader = ({
       )}
       <div css={headerWrapperStyles} ref={dragPreview}>
         {isEditable && draggable && dragSource && (
-          <DropSourceAndTarget ref={dragSource} draggingOver={draggingOver} />
+          <DropSourceAndTarget ref={dragSource} draggingOver={draggingOver} onSelectColumn={onSelectColumn} />
         )}
 
         {showIcon && (

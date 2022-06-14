@@ -25,6 +25,7 @@ import { ColumnDndDirection } from '../../types';
 import { useColumnDropDirection } from '../../hooks/useColumnDropDirection';
 
 export const DRAG_ITEM_COLUMN = 'column';
+import { useDragColumn, useDropColumn, useTableActions } from '../../hooks';
 
 export const TableHeaderCell: PlateComponent = ({
   attributes,
@@ -97,6 +98,7 @@ export const TableHeaderCell: PlateComponent = ({
       isFirst={nThChild === 0}
       onChangeColumnType={(type) => onChangeColumnType(nThChild, type)}
       onRemoveColumn={() => onRemoveColumn(element.id)}
+      onSelectColumn={() => selectColumn(editor, path)}
       parseUnit={parseUnit}
       type={element.cellType}
       draggable={true}
