@@ -46,6 +46,7 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
           padding: '0 !important',
 
           display: 'grid',
+          gridTemplateRows: '100%',
           overflowX: 'hidden',
 
           backgroundColor: cssVar('backgroundColor'),
