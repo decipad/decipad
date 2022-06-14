@@ -28,7 +28,6 @@ export {
   inferProgram,
   inferExpression,
   inferStatement,
-  inferNumberWithUnit,
 } from './infer';
 export type { Context } from './infer';
 export type { Interpreter, Value, ColumnLike } from './interpreter';
