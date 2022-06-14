@@ -2,7 +2,7 @@
 sidebar_position: 300
 ---
 
-# Finance Notebooks
+# Business Notebooks
 
 export const Card =({children,title,description,img,notebook}) => (
   <a href={notebook} style={{textDecoration: "none", height: "auto", width: "49%", marginBottom: "15px"}}> <div class="card" style={{

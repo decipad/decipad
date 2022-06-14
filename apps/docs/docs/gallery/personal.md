@@ -2,8 +2,9 @@
 sidebar_position: 300
 ---
 
-# Hobbies Notebooks
+# Personal Notebooks
 
+## Hobbies
 
 export const Card =({children,title,description,img,notebook}) => (
   <a href={notebook} style={{textDecoration: "none", height: "auto", width: "49%", marginBottom: "15px"}}> <div class="card" style={{
@@ -34,6 +35,20 @@ flex: "0 1 calc(25% - 1em)",
 
 </gridContainer>
 
+## Random
+
+<gridContainer style= {{  
+display: "flex",
+flex: "0 1 calc(25% - 1em)",
+   justifyContent: "space-between",
+   flexWrap: "wrap",
+  }}>
+
+<Card title="What is the right medicine dosage for a child?" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://alpha.decipad.com/n/VlKVyJVuK1rKveg7YLzpK?secret=JkHVzPOQKxmsSga-BObkK" description="How does the NHS calculate the right paracetamol dosage for a child under 6? Use this model to find out"></Card>
+
+<Card title="How does gravity work? " img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="https://alpha.decipad.com/n/Q5sDRcpQ4lYSg84Hrs3gf?secret=Bf2nWPe5ZAuDJL9MEWP1L" description="How much force do you exert on earth? Use this model to learn some physics fundamentals!"></Card>
+
+</gridContainer>
 
 ---
 
