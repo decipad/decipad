@@ -22,6 +22,10 @@ const labelStyles = css({
   marginLeft: '1rem',
 });
 
+const draggableStyles = css({
+  cursor: 'grab',
+});
+
 export interface ColumnAggregation {
   type?: Result.Result['type'];
   value?: Result.Result['value'];
@@ -34,6 +38,9 @@ export interface SmartRowProps {
   colSpan?: number;
   onHover?: (hover: boolean) => void;
   hover?: boolean;
+  draggable?: boolean;
+  onDragStart?: () => void;
+  onDragEnd?: () => void;
 }
 
 export function SmartCell({
@@ -43,6 +50,9 @@ export function SmartCell({
   colSpan = 1,
   onHover = noop,
   hover = false,
+  draggable = false,
+  onDragStart = noop,
+  onDragEnd = noop,
 }: SmartRowProps): ReturnType<FC> {
   const onMouseOver = useCallback(() => onHover(true), [onHover]);
   const onMouseOut = useCallback(() => onHover(false), [onHover]);
@@ -57,11 +67,18 @@ export function SmartCell({
   const { type, value } = aggregation;
   return (
     <td
-      css={[smartCellStyles, hover && hoverCellStyles]}
+      css={[
+        smartCellStyles,
+        hover && hoverCellStyles,
+        draggable && draggableStyles,
+      ]}
       rowSpan={rowSpan}
       colSpan={colSpan}
       onMouseOver={onMouseOver}
       onMouseOut={onMouseOut}
+      draggable={draggable}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
     >
       <>
         <span css={labelStyles}>

@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, useCallback } from 'react';
 import { templates } from '@decipad/ui';
 import { useSmartColumn } from '../../hooks';
 import { SmartProps } from '../PowerTableDataLayout';
@@ -20,6 +20,7 @@ export const SmartCell: FC<SmartProps> = ({
       colSpan={colSpan}
       onHover={onHover}
       hover={hover}
+      draggable
     ></templates.SmartCell>
   );
 };
