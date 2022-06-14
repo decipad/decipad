@@ -77,6 +77,7 @@ const dragHandleStyles = css({
 const dropStyles = css({
   position: 'absolute',
   top: 0,
+  zIndex: 1,
 });
 
 const leftDropStyles = css({
@@ -254,7 +255,7 @@ export const TableHeader = ({
       <div css={headerWrapperStyles} ref={dragPreview}>
         {isEditable && draggingOver && dropDirection === 'left' && (
           <div css={[dropStyles, leftDropStyles]} contentEditable={false}>
-            <DropLine variant="inline" />
+            <DropLine variant="table-col" />
           </div>
         )}
         {isEditable && draggable && dragSource && dropTarget && (
@@ -281,7 +282,7 @@ export const TableHeader = ({
         {menu}
         {isEditable && draggingOver && dropDirection === 'right' && (
           <div css={[dropStyles, rightDropStyles]} contentEditable={false}>
-            <DropLine variant="inline" />
+            <DropLine variant="table-col" />
           </div>
         )}
       </div>
