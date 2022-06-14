@@ -2,7 +2,6 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { parse as parseDotEnv } from 'dotenv';
 import AWS from 'aws-sdk';
-import { nanoid } from 'nanoid';
 import { Config } from './config';
 import baseUrl from './base-url';
 import getPorts from './get-ports';
