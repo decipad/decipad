@@ -7,6 +7,7 @@ import {
   useGetWorkspacesIDsQuery,
   useSetNotebookPublicMutation,
 } from '../../graphql';
+import { ErrorPage } from '../../meta';
 import { useDuplicateNotebook } from './hooks/useDuplicateNotebook';
 
 type TopbarProps = {
@@ -25,19 +26,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync, editor }) => {
   const [, setNotebookPublic] = useSetNotebookPublicMutation();
   const { data, error } = result;
   const { data: workspacesData, error: workspacesError } = workspacesResult;
-
-  if (
-    !data ||
-    !data.getPadById ||
-    error ||
-    !workspacesData ||
-    workspacesError
-  ) {
-    throw new Error('could not fetch the notebook topbar details');
-  }
-
-  const notebook = data.getPadById;
-
+  const [duplicateNotebook] = useDuplicateNotebook({ id: notebookId, editor });
   const handleToggleMakePublic = () => {
     setNotebookPublic({
       id: notebookId,
@@ -50,7 +39,25 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync, editor }) => {
     window.location.reload();
   };
 
-  const [duplicateNotebook] = useDuplicateNotebook({ id: notebookId, editor });
+  if (error) {
+    if (/no such/i.test(error?.message))
+      return <ErrorPage Heading="h1" wellKnown="404" />;
+    throw error;
+  }
+
+  if (!data || !data.getPadById) {
+    throw new Error('Missing notebook');
+  }
+
+  if (workspacesError) {
+    throw new Error(workspacesError.message);
+  }
+
+  if (!workspacesData) {
+    throw new Error('Missing workspaces');
+  }
+
+  const notebook = data.getPadById;
 
   return (
     <NotebookTopbar
