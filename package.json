@@ -113,6 +113,7 @@
     "@types/apache-arrow": "npm:@apache-arrow/ts@^8.0.0",
     "@types/lodash": "^4.14.182",
     "@udecode/plate": "^12.0.0",
+    "@urql/devtools": "^2.0.3",
     "@urql/exchange-graphcache": "^4.4.2",
     "@xzar90/react-router-hash-link": "^6",
     "apache-arrow": "^8.0.0",
