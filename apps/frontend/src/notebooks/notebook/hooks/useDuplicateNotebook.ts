@@ -30,6 +30,8 @@ export const useDuplicateNotebook = ({
 
   const mutate = async () => {
     if (!editor) {
+      console.error('could not get editor');
+      toast('Could not get editor', 'error');
       return;
     }
 
