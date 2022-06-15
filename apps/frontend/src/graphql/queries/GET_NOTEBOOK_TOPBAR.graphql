@@ -1,20 +1,24 @@
+fragment TopbarNotebook on Pad {
+  name
+  myPermissionType
+  isPublic
+  access {
+    users {
+      user {
+        id
+        name
+      }
+      permission
+    }
+  }
+  workspace {
+    id
+    name
+  }
+}
+
 query GetNotebookTopbar($id: ID!) {
   getPadById(id: $id) {
-    name
-    myPermissionType
-    isPublic
-    access {
-      users {
-        user {
-          id
-          name
-        }
-        permission
-      }
-    }
-    workspace {
-      id
-      name
-    }
+    ...TopbarNotebook
   }
 }
