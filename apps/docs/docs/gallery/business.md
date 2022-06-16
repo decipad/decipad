@@ -4,15 +4,16 @@ sidebar_position: 300
 
 # Business Notebooks
 
-export const Card =({children,title,description,img,notebook}) => (
-  <a href={notebook} style={{textDecoration: "none", height: "auto", width: "49%", marginBottom: "15px"}}> <div class="card" style={{
+export const Card =({children,title,description,notebook}) => (
+  <a href={notebook} style={{textDecoration: "none", height: "auto", width: "49%", marginBottom: "15px"}}> 
+  <div class="card" style={{
   borderRadius: "3px",
   height: "100%",
   backgroundColor: "var(--ifm-code-background)"}
   }>
   <div >
-<img src={img} />
-  <div style={{padding: "5px 25px 20px 25px"}}>
+<></>
+  <div style={{padding: "20px 25px 20px 25px"}}>
     <b>{title}</b>
     <br></br>
       <span style={{marginTop: "5px", display: "block", fontSize: "0.8em", lineHeight: "1.5em"}} >{description}</span>
