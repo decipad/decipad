@@ -28,11 +28,11 @@ flex: "0 1 calc(25% - 1em)",
    justifyContent: "space-between",
    flexWrap: "wrap",
   }}>
+  
+<Card title="" img="https://user-images.githubusercontent.com/12210180/174125641-c3561433-51fa-4d66-825e-df9dfb28811d.png" notebook="personal" description=""></Card>
 
-<Card title="" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="personal" description=""></Card>
 
-
-<Card title="" img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png" notebook="business" description=""></Card>
+<Card title="" img="https://user-images.githubusercontent.com/12210180/174125641-c3561433-51fa-4d66-825e-df9dfb28811d.png" notebook="business" description=""></Card>
 
 </gridContainer>
 
