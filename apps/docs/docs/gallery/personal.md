@@ -13,8 +13,8 @@ export const Card =({children,title,description,img,notebook}) => (
   backgroundColor: "var(--ifm-code-background)"}
   }>
   <div >
-<img src={img} />
-  <div style={{padding: "5px 25px 20px 25px"}}>
+<></>
+  <div style={{padding: "20px 25px 20px 25px"}}>
     <b>{title}</b>
     <br></br>
       <span style={{marginTop: "5px", display: "block", fontSize: "0.8em", lineHeight: "1.5em"}} >{description}</span>
