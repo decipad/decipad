@@ -4,14 +4,16 @@ import { cssVar, smallestDesktop } from '../../primitives';
 
 const crossBarsQuery = `@media (min-width: ${smallestDesktop.portrait.width}px)`;
 const styles = css({
-  height: '100%',
+  // Do not scroll as a whole. The notebook list will scroll individually.
+  height: 0,
+  minHeight: '100%',
 
   position: 'relative',
   display: 'grid',
   gridTemplate: `
-    "sidebar      " auto
-    "topbar       " auto
-    "notebook-list" auto
+    "sidebar      " max-content
+    "topbar       " max-content
+    "notebook-list" minmax(200px, auto)
     /1fr
   `,
   [crossBarsQuery]: {
