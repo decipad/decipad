@@ -1,4 +1,5 @@
 fragment TopbarNotebook on Pad {
+  id
   name
   myPermissionType
   isPublic

@@ -25,13 +25,13 @@ export const useDuplicateNotebook = ({
   const { data, error } = result;
 
   if (error || !data) {
-    throw new Error('could not fetch workspaces');
+    throw new Error('Could not fetch workspaces');
   }
 
   const mutate = async () => {
     if (!editor) {
-      console.error('could not get editor');
-      toast('Could not get editor', 'error');
+      console.error('Failed to duplicate notebook. Missing editor.');
+      toast('Failed to duplicate notebook', 'error');
       return;
     }
 
@@ -44,10 +44,7 @@ export const useDuplicateNotebook = ({
         });
 
       if (duplicateError) {
-        console.error(
-          'Failed to duplicate notebook with error:',
-          duplicateError
-        );
+        console.error('Failed to duplicate notebook. Error:', duplicateError);
         toast('Failed to duplicate notebook', 'error');
       } else if (!duplicateData) {
         console.error(

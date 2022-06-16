@@ -1,4 +1,5 @@
 fragment EditorNotebook on Pad {
+  id
   name
   myPermissionType
   icon

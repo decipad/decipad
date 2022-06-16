@@ -44,15 +44,13 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync, editor }) => {
       return <ErrorPage Heading="h1" wellKnown="404" />;
     throw error;
   }
-
   if (!data || !data.getPadById) {
     throw new Error('Missing notebook');
   }
 
   if (workspacesError) {
-    throw new Error(workspacesError.message);
+    throw workspacesError;
   }
-
   if (!workspacesData) {
     throw new Error('Missing workspaces');
   }
