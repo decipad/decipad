@@ -13,9 +13,7 @@ export const Card =({children,title,description,img,notebook}) => (
   borderRadius: "3px",
   backgroundColor: "var(--ifm-code-background)"}
   }>
-  <div >
 <img src={img} />
-</div>
 </div>
 </a>
 );
