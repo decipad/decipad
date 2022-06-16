@@ -6,7 +6,7 @@ import { useLocation } from 'react-router-dom';
 const messagesFromError: Record<string, string[]> = {
   Verification: [
     "We're sorry, but we couldn't verify your identity.",
-    'Perhaps you were using a validation e-mail that has already been used?',
+    "Perhaps you're using a validation e-mail that has already been used?",
   ],
 };
 

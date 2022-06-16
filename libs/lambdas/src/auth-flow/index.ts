@@ -67,6 +67,7 @@ export default function createAuthHandler(): HttpHandler {
       verifyRequest: '/verifyEmail',
       signIn: '/',
       newUser: '/',
+      error: '/error',
     },
     theme: {
       colorScheme: 'light',
