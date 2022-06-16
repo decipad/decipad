@@ -1,4 +1,4 @@
-import { FC, useCallback } from 'react';
+import { DragEventHandler, FC, useCallback } from 'react';
 import { css } from '@emotion/react';
 import type { AST, Result } from '@decipad/computer';
 import { noop } from '@decipad/utils';
@@ -35,14 +35,13 @@ export interface ColumnAggregation {
 export interface SmartRowProps {
   aggregationType?: string;
   aggregation?: ColumnAggregation | Error;
-  aggregationExpression?: AST.Expression;
   rowSpan?: number;
   colSpan?: number;
   onHover?: (hover: boolean) => void;
   hover?: boolean;
   draggable?: boolean;
   // TODO: should be an AST expression node
-  onDragStartExpression?: (expression: AST.Expression) => void;
+  onDragStartExpression?: DragEventHandler;
 }
 
 export function SmartCell({
@@ -52,16 +51,11 @@ export function SmartCell({
   colSpan = 1,
   hover = false,
   draggable = false,
-  aggregationExpression,
   onHover = noop,
   onDragStartExpression = noop,
 }: SmartRowProps): ReturnType<FC> {
   const onMouseOver = useCallback(() => onHover(true), [onHover]);
   const onMouseOut = useCallback(() => onHover(false), [onHover]);
-  const onDragStartExpressionCallback = useCallback(
-    () => aggregationExpression && onDragStartExpression(aggregationExpression),
-    [aggregationExpression, onDragStartExpression]
-  );
 
   if (aggregation instanceof Error) {
     return (
@@ -83,7 +77,7 @@ export function SmartCell({
       onMouseOver={onMouseOver}
       onMouseOut={onMouseOut}
       draggable={draggable}
-      onDragStart={(draggable && onDragStartExpressionCallback) || false}
+      onDragStart={(draggable && onDragStartExpression) || undefined}
     >
       <>
         <span css={labelStyles}>

@@ -9,6 +9,7 @@ import {
   PowerTableColumnHeader,
   PowerTableColumnHeaderRow,
 } from '../components';
+import { onPowerTableDrop } from './onPowerTableDrop';
 
 export const createPowerTablePlugin = createPluginFactory({
   key: ELEMENT_POWER_TABLE,
@@ -26,4 +27,7 @@ export const createPowerTablePlugin = createPluginFactory({
       component: PowerTableColumnHeader,
     },
   ],
+  handlers: {
+    onDrop: onPowerTableDrop,
+  },
 });

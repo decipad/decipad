@@ -1,5 +1,5 @@
 import { FC, useMemo } from 'react';
-import { Interpreter, Result, SerializedType } from '@decipad/computer';
+import { AST, Interpreter, Result, SerializedType } from '@decipad/computer';
 import { molecules } from '@decipad/ui';
 import { AggregationKind, ValueCell } from '../../types';
 import { PowerHeader } from '..';
@@ -24,6 +24,7 @@ export interface SmartProps {
   };
   columnIndex?: number;
   aggregationType: AggregationKind | undefined;
+  aggregationExpression: AST.Expression;
   rowSpan?: number;
   colSpan?: number;
   onHover: (hover: boolean) => void;
