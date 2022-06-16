@@ -1,6 +1,6 @@
 import { FC, useCallback } from 'react';
 import { css } from '@emotion/react';
-import type { Result } from '@decipad/computer';
+import type { AST, Result } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { organisms } from '../..';
 import { ErrorMessage } from '../../atoms';
@@ -22,6 +22,11 @@ const labelStyles = css({
   marginLeft: '1rem',
 });
 
+const draggableCellStyles = css({
+  userSelect: 'all',
+  cursor: 'grab',
+});
+
 export interface ColumnAggregation {
   type?: Result.Result['type'];
   value?: Result.Result['value'];
@@ -30,10 +35,14 @@ export interface ColumnAggregation {
 export interface SmartRowProps {
   aggregationType?: string;
   aggregation?: ColumnAggregation | Error;
+  aggregationExpression?: AST.Expression;
   rowSpan?: number;
   colSpan?: number;
   onHover?: (hover: boolean) => void;
   hover?: boolean;
+  draggable?: boolean;
+  // TODO: should be an AST expression node
+  onDragStartExpression?: (expression: AST.Expression) => void;
 }
 
 export function SmartCell({
@@ -41,11 +50,18 @@ export function SmartCell({
   aggregationType,
   rowSpan = 1,
   colSpan = 1,
-  onHover = noop,
   hover = false,
+  draggable = false,
+  aggregationExpression,
+  onHover = noop,
+  onDragStartExpression = noop,
 }: SmartRowProps): ReturnType<FC> {
   const onMouseOver = useCallback(() => onHover(true), [onHover]);
   const onMouseOut = useCallback(() => onHover(false), [onHover]);
+  const onDragStartExpressionCallback = useCallback(
+    () => aggregationExpression && onDragStartExpression(aggregationExpression),
+    [aggregationExpression, onDragStartExpression]
+  );
 
   if (aggregation instanceof Error) {
     return (
@@ -57,11 +73,17 @@ export function SmartCell({
   const { type, value } = aggregation;
   return (
     <td
-      css={[smartCellStyles, hover && hoverCellStyles]}
+      css={[
+        smartCellStyles,
+        hover && hoverCellStyles,
+        draggable && draggableCellStyles,
+      ]}
       rowSpan={rowSpan}
       colSpan={colSpan}
       onMouseOver={onMouseOver}
       onMouseOut={onMouseOut}
+      draggable={draggable}
+      onDragStart={(draggable && onDragStartExpressionCallback) || false}
     >
       <>
         <span css={labelStyles}>
