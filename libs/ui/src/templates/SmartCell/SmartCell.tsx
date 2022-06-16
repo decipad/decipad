@@ -1,6 +1,6 @@
 import { DragEventHandler, FC, useCallback } from 'react';
 import { css } from '@emotion/react';
-import type { AST, Result } from '@decipad/computer';
+import type { Result } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { organisms } from '../..';
 import { ErrorMessage } from '../../atoms';
