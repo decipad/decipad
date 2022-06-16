@@ -62,6 +62,7 @@ const PowerTableDataGroupElement: FC<PowerTableDataGroupElementProps> = ({
         colSpan={element.colspan}
         column={element.column}
         aggregationType={aggregationType}
+        aggregationExpression={element} // TODO
         onHover={onHover}
         hover={parentHover || selfHover}
       />

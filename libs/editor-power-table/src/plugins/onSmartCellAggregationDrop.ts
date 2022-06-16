@@ -27,7 +27,7 @@ import { DRAG_SMART_CELL_AGGREGATION } from '../types';
 
 export const onSmartCellAggregationDrop = (
   editor: MyEditor,
-  event: DragEvent<HTMLElement>
+  event: DragEvent<Element>
 ) => {
   if (editor.dragging === DRAG_SMART_CELL_AGGREGATION) {
     // eslint-disable-next-line no-param-reassign
