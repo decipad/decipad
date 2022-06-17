@@ -20,7 +20,7 @@ export async function writeInTable(text: string, line: number, col = 0) {
   const lineNumber = line > 0 ? line - 1 : line;
   const locator = `table > ${parentType} > tr:nth-child(${
     lineNumber + 1
-  }) > ${cellType}:nth-child(${col + 1})`;
+  }) > ${cellType}:nth-child(${col + 2})`;
   const cell = await page.locator(locator);
   await cell.click();
   await page.keyboard.type(text);
@@ -55,19 +55,22 @@ export async function createCalculationBlockBelow(decilang: string) {
 
   const { length: numCodeElements } = await page.$$('[contenteditable] code');
 
+  await page.waitForTimeout(100);
   await page.keyboard.type('=');
 
-  await waitForExpect(async () =>
-    expect(await page.$$('[contenteditable] code')).toHaveLength(
-      numCodeElements + 1
-    )
+  await waitForExpect(
+    async () =>
+      expect(await page.$$('[contenteditable] code')).toHaveLength(
+        numCodeElements + 1
+      ),
+    10_000
   );
 
   await page.keyboard.type(decilang);
 
   await waitForExpect(async () => {
     const lastCode = await page.$('[contenteditable] code >> nth=-1');
-    expect(await lastCode?.textContent()).toEqual(decilang);
+    expect((await lastCode?.textContent())?.includes(decilang)).toBeTruthy();
   });
 }
 

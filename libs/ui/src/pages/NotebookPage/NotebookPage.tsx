@@ -9,6 +9,7 @@ const styles = css({
   padding: '0 32px',
   display: 'grid',
   gridTemplateColumns: '100%',
+  alignContent: 'start',
 });
 
 const notebookStyles = css({
@@ -29,7 +30,6 @@ interface NotebookPageProps {
   readonly topbar?: ReactNode;
   readonly notebookIcon: ReactNode;
   readonly notebook: ReactNode;
-  readonly warning?: string | false;
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = ({

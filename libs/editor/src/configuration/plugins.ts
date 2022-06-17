@@ -22,6 +22,7 @@ import {
   createNormalizePlainTextBlockPlugin,
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
+  createAutoCompleteMenuPlugin,
   createNormalizeVoidPlugin,
   createOperationsBlackboxPlugin,
   createPlotPlugin,
@@ -116,6 +117,7 @@ export const plugins = (computer: Computer) =>
 
       // code editing
       createCodeVariableHighlightPlugin(),
+      createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
 

@@ -1,6 +1,6 @@
 {
   "index_name": "docs.dev.decipad.com",
-  "start_urls": ["https://dev.decipad.com/docs"],
+  "sitemap_urls": ["https://dev.decipad.com/docs/sitemap.xml"],
   "selectors": {
     "default": {
       "lvl0": {
@@ -18,7 +18,7 @@
         "selector": "/html/@lang",
         "type": "xpath",
         "global": true,
-        "default_value": "en-US"
+        "default_value": "en"
       }
     },
     "language": {
@@ -33,7 +33,7 @@
         "selector": "/html/@lang",
         "type": "xpath",
         "global": true,
-        "default_value": "en-US"
+        "default_value": "en"
       }
     }
   }
