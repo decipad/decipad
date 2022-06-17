@@ -106,7 +106,7 @@ export const ErrorPage = ({
         <Button
           type="primaryBrand"
           size="extraLarge"
-          href={authenticated ? '/' : 'https://decipad.com'}
+          href={backUrl || (authenticated ? '/' : 'https://decipad.com')}
         >
           {backCall ||
             (authenticated ? 'Back to workspace' : 'Back to our website')}
