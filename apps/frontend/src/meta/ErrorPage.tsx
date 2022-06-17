@@ -10,6 +10,14 @@ const messagesFromError: Record<string, string[]> = {
   ],
 };
 
+const backUrlFromError: Record<string, string> = {
+  Verification: '/',
+};
+
+const backCallFromError: Record<string, string> = {
+  Verification: 'Click here to try to log in again',
+};
+
 const defaultErrorMessage = [
   "Sorry, some error happened, we're not sure why.",
   'Please contact support.',
@@ -21,14 +29,21 @@ export const ErrorPage: FC<
 > = (props) => {
   const { search } = useLocation();
   const params = useMemo(() => new URLSearchParams(search), [search]);
+  const errorCode = params.get('error') as keyof (typeof messagesFromError &
+    typeof backUrlFromError &
+    typeof backCallFromError);
 
-  const messages =
-    messagesFromError[params.get('error') as keyof typeof messagesFromError] ||
-    defaultErrorMessage;
+  const messages = messagesFromError[errorCode] || defaultErrorMessage;
 
   const { data: session } = useSession();
 
   return (
-    <ErrorPageUi {...props} authenticated={!!session} messages={messages} />
+    <ErrorPageUi
+      {...props}
+      authenticated={!!session}
+      messages={messages}
+      backUrl={backUrlFromError[errorCode]}
+      backCall={backCallFromError[errorCode]}
+    />
   );
 };

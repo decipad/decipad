@@ -57,6 +57,8 @@ interface ErrorPageProps {
   readonly messages?: string[];
   readonly wellKnown?: '404' | '500';
   readonly authenticated?: boolean;
+  readonly backUrl?: string;
+  readonly backCall?: string;
 }
 
 export const ErrorPage = ({
@@ -64,6 +66,8 @@ export const ErrorPage = ({
   wellKnown,
   messages = [],
   authenticated = false,
+  backUrl,
+  backCall,
 }: ErrorPageProps): ReturnType<FC> => {
   return (
     <main css={styles}>
@@ -104,7 +108,8 @@ export const ErrorPage = ({
           size="extraLarge"
           href={authenticated ? '/' : 'https://decipad.com'}
         >
-          {authenticated ? 'Back to workspace' : 'Back to our website'}
+          {backCall ||
+            (authenticated ? 'Back to workspace' : 'Back to our website')}
         </Button>
       </div>
     </main>
