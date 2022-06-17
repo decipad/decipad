@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
 
 import {
-  findColumnByCell,
   findSwappableColumns,
   getHoverDirection,
   useTableActions,
@@ -12,17 +11,12 @@ import {
   TableHeaderElement,
 } from '@decipad/editor-types';
 import {
-  findNodePath,
-  focusEditor,
-  getStartPoint,
-  hasNode,
-  setSelection,
-} from '@udecode/plate';
-import {
   CellDndProps,
   ColumnDropLine,
   TableDndContext,
 } from '../../contexts/TableDndContext';
+import { findColumnAndDragItem } from '../../utils/findColumnAndDragItem';
+import { focusEditorForColumnDnd } from '../../utils/focusEditorForColumnDnd';
 
 export const TableDndProvider = ({
   editor,
@@ -39,65 +33,43 @@ export const TableDndProvider = ({
   const dropLine = columnDropLine?.direction;
 
   const onCellHover = useCallback(
-    ({ dragItem: dragItemCell, monitor, cell }: CellDndProps) => {
-      const column = findColumnByCell(editor, table, cell);
-      const dragItem = findColumnByCell(editor, table, dragItemCell);
-
-      if (!column) return;
-      if (!dragItem) return;
+    (props: CellDndProps) => {
+      const dnd = findColumnAndDragItem(editor, table, props);
+      if (!dnd) return;
 
       const direction = getHoverDirection(editor, {
-        monitor,
-        element: cell,
-        dragItem,
+        monitor: props.monitor,
+        element: props.cell,
+        dragItem: props.dragItem,
       });
 
       if (dropLine !== direction) {
-        const element = cell as TableHeaderElement;
+        const element = props.cell as TableHeaderElement;
         setColumnDropLine(direction ? { direction, element } : null);
       }
 
-      const swapCtx = {
-        editor,
-        table,
-        column,
-      };
-
-      const columns = findSwappableColumns(swapCtx, dragItem, monitor);
+      const columns = findSwappableColumns(
+        dnd.swapCtx,
+        dnd.dragItem,
+        props.monitor
+      );
       if (!columns) return;
 
-      focusEditor(editor);
-
-      const tablePath = findNodePath(editor, table);
-      if (!tablePath) return;
-
-      const thPath = [...tablePath, 1, columns[1]];
-      if (hasNode(editor, thPath)) {
-        const newFocus = getStartPoint(editor, thPath);
-        setSelection(editor, {
-          focus: newFocus,
-          anchor: newFocus,
-        });
-      }
+      focusEditorForColumnDnd(editor, table, columns);
     },
     [dropLine, editor, table]
   );
 
   const onCellDrop = useCallback(
-    ({ dragItem: dragItemCell, monitor, cell }: CellDndProps) => {
-      const column = findColumnByCell(editor, table, cell);
-      const dragItem = findColumnByCell(editor, table, dragItemCell);
+    (props: CellDndProps) => {
+      const dnd = findColumnAndDragItem(editor, table, props);
+      if (!dnd) return;
 
-      if (!column) return;
-      if (!dragItem) return;
-
-      const swapCtx = {
-        editor,
-        table,
-        column,
-      };
-
-      const columns = findSwappableColumns(swapCtx, dragItem, monitor);
+      const columns = findSwappableColumns(
+        dnd.swapCtx,
+        dnd.dragItem,
+        props.monitor
+      );
 
       if (columns) {
         onMoveColumn(...columns);
