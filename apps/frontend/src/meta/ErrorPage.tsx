@@ -5,8 +5,8 @@ import { useLocation } from 'react-router-dom';
 
 const messagesFromError: Record<string, string[]> = {
   Verification: [
-    "We're sorry, but we couldn't verify your identity.",
-    "Perhaps you're using a validation e-mail that has already been used?",
+    'It looks like your login link has expired. ',
+    "You'll need to request a new login link",
   ],
 };
 
@@ -15,7 +15,7 @@ const backUrlFromError: Record<string, string> = {
 };
 
 const backCallFromError: Record<string, string> = {
-  Verification: 'Click here to try to log in again',
+  Verification: 'Click here to request a new one',
 };
 
 const defaultErrorMessage = [
