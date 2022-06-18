@@ -32,6 +32,16 @@ number       -> "-" unsignedNumber                      {%
                                                           return makeNumber(d, new Fraction(d[1].n).neg())
                                                         }
                                                         %}
+percentage -> "-" decimal "%"                           {%
+                                                        (d) => {
+                                                          return makeNumber(d, new Fraction((d[1].n).neg()).div(new Fraction(100)))
+                                                        }
+                                                        %}
+percentage -> decimal "%"                               {%
+                                                        (d) => {
+                                                          return makeNumber(d, new Fraction((d[0].n)).div(new Fraction(100)))
+                                                        }
+                                                        %}
 unsignedNumber -> %number                               {%
                                                         ([number]) => {
                                                           return addLoc({
@@ -39,7 +49,6 @@ unsignedNumber -> %number                               {%
                                                           }, number)
                                                         }
                                                         %}
-
 int -> %number                                          {%
                                                         ([number], _l, reject) => {
                                                           if (/[.eE]/.test(number.value)) {
