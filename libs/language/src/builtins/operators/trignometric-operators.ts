@@ -21,25 +21,25 @@ const angleOpFunctor = ([n]: Type[]) =>
 export const trignometricOperators: Record<string, BuiltinSpec> = {
   sin: {
     argCount: 1,
-    noAutoconvert: true,
+    autoConvertArgs: true,
     fn: ([n]) => Math.sin(new Fraction(n).valueOf()),
     functor: angleOpFunctor,
   },
   cos: {
     argCount: 1,
-    noAutoconvert: true,
+    autoConvertArgs: true,
     fn: ([n]) => Math.cos(new Fraction(n).valueOf()),
     functor: angleOpFunctor,
   },
   tan: {
     argCount: 1,
-    noAutoconvert: true,
+    autoConvertArgs: true,
     fn: ([n]) => Math.tan(new Fraction(n).valueOf()),
     functor: angleOpFunctor,
   },
   atan: {
     argCount: 1,
-    noAutoconvert: true,
+    autoConvertArgs: true,
     fn: ([n]) => Math.atan(new Fraction(n).valueOf()),
     functor: angleOpFunctor,
   },
