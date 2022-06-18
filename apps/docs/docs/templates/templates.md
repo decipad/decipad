@@ -2,7 +2,7 @@
 sidebar_position: 7
 ---
 
-# Gallery
+# Templates
 
 We've created a collection of example notebooks to inspire your imagination. 
 
