@@ -16,6 +16,10 @@ const builtinConstants: Record<string, Constant> = {
     type: t.number(),
     value: fromJS(new Fraction(Math.PI)),
   },
+  '%': {
+    type: t.number(),
+    value: fromJS(new Fraction(1, 100)),
+  },
 };
 
 export const getConstantByName = (name: string): undefined | Constant => {

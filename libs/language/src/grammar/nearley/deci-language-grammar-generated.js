@@ -560,7 +560,6 @@ let ParserRules = [
   { name: 'literal', symbols: ['boolean'], postprocess: id },
   { name: 'literal', symbols: ['string'], postprocess: id },
   { name: 'literal', symbols: ['number'], postprocess: id },
-  { name: 'literal', symbols: ['percentage'], postprocess: id },
   { name: 'literal', symbols: ['column'], postprocess: id },
   { name: 'literal', symbols: ['date'], postprocess: id },
   { name: 'literal', symbols: ['range'], postprocess: id },
@@ -601,20 +600,6 @@ let ParserRules = [
     symbols: [{ literal: '-' }, 'unsignedNumber'],
     postprocess: (d) => {
       return makeNumber(d, new Fraction(d[1].n).neg());
-    },
-  },
-  {
-    name: 'percentage',
-    symbols: [{ literal: '-' }, 'decimal', { literal: '%' }],
-    postprocess: (d) => {
-      return makeNumber(d, new Fraction(d[1].n.neg()).div(new Fraction(100)));
-    },
-  },
-  {
-    name: 'percentage',
-    symbols: ['decimal', { literal: '%' }],
-    postprocess: (d) => {
-      return makeNumber(d, new Fraction(d[0].n).div(new Fraction(100)));
     },
   },
   {

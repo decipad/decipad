@@ -239,9 +239,10 @@ export const inferStatement = wrap(
 
         ctx.inAssignment = varName;
         const constant = getConstantByName(varName);
-        const type = await (!ctx.stack.has(varName, 'function') && !constant
-          ? inferExpression(ctx, nValue)
-          : t.impossible(InferError.duplicatedName(varName)));
+        if (constant || ctx.stack.has(varName, 'function')) {
+          return t.impossible(InferError.duplicatedName(varName));
+        }
+        const type = await inferExpression(ctx, nValue);
         ctx.inAssignment = null;
 
         ctx.stack.set(varName, type, 'function');
