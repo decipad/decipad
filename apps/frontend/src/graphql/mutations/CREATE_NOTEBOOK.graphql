@@ -1,0 +1,7 @@
+mutation CreateNotebook($workspaceId: ID!, $name: String!) {
+  createPad(workspaceId: $workspaceId, pad: { name: $name }) {
+    ...TopbarNotebook
+    ...EditorNotebook
+    ...WorkspaceNotebook
+  }
+}

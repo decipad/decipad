@@ -1,28 +1,26 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { Editor, useCreateEditor } from '@decipad/editor';
+import { MyEditor } from '@decipad/editor-types';
+import {
+  NotebookStateProvider,
+  useNotebookState,
+} from '@decipad/notebook-state';
 import {
   ComputerContextProvider,
   EditorReadOnlyContext,
   ResultsContext,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
-import { NotebookPage } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
-import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
-import { MyEditor } from '@decipad/editor-types';
-import { createEditor } from 'slate';
-import {
-  NotebookStateProvider,
-  useNotebookState,
-} from '@decipad/notebook-state';
-import { useHistory } from 'react-router-dom';
+import { FC, useEffect, useMemo, useState } from 'react';
 import { EMPTY } from 'rxjs';
+import { createEditor } from 'slate';
 
 export interface NotebookProps {
   notebookId: string;
+  notebookTitle: string;
+  onNotebookTitleChange: (newValue: string) => void;
   readOnly: boolean;
-  icon: ReactNode;
-  topbar: ReactNode;
   secret?: string;
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
@@ -30,10 +28,10 @@ export interface NotebookProps {
 
 const InsideNotebookState = ({
   notebookId,
+  notebookTitle,
+  onNotebookTitleChange,
   readOnly,
-  icon,
   secret,
-  topbar,
   onEditor,
   onDocsync,
 }: NotebookProps) => {
@@ -74,6 +72,8 @@ const InsideNotebookState = ({
     notebookId,
     computer,
     readOnly,
+    notebookTitle,
+    onNotebookTitleChange,
   });
 
   useEffect(() => {
@@ -90,10 +90,9 @@ const InsideNotebookState = ({
     }
   }, [docSyncEditor, onDocsync]);
 
-  const history = useHistory();
   useEffect(() => {
-    return history.listen(destroy);
-  }, [destroy, history]);
+    return destroy;
+  }, [destroy]);
 
   // changes warning
 
@@ -125,17 +124,11 @@ const InsideNotebookState = ({
       <ComputerContextProvider computer={computer}>
         <EditorReadOnlyContext.Provider value={readOnly}>
           <ResultsContext.Provider value={computerObservable || EMPTY}>
-            <NotebookPage
-              notebook={
-                <Editor
-                  notebookId={notebookId}
-                  loaded={loadedFromRemote || timedOutLoadingFromRemote}
-                  editor={editor}
-                  readOnly={readOnly}
-                />
-              }
-              notebookIcon={icon}
-              topbar={topbar}
+            <Editor
+              notebookId={notebookId}
+              loaded={loadedFromRemote || timedOutLoadingFromRemote}
+              editor={editor}
+              readOnly={readOnly}
             />
           </ResultsContext.Provider>
         </EditorReadOnlyContext.Provider>

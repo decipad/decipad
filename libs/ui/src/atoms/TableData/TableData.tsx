@@ -1,14 +1,16 @@
 import { ElementType, FC, HTMLAttributes } from 'react';
-import { css, jsx } from '@emotion/react';
+import { ConnectDropTarget } from 'react-dnd';
+import { css } from '@emotion/react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { cssVar, p12Medium, p14Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
+import { useMergedRef } from '../../hooks';
 
 const lineNumberWidth = '22px';
 
 const tdBaseStyles = css(p14Medium, {
-  overflowX: 'hidden',
+  overflow: 'visible',
   alignItems: 'center',
 
   background: cssVar('backgroundColor'),
@@ -67,36 +69,36 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   attributes?: PlateComponentAttributes;
   showPlaceholder?: boolean;
   grabbing?: boolean;
+  dropTarget?: ConnectDropTarget;
 }
 
 export const TableData = ({
-  as = 'div',
-  className,
+  as: Component = 'div',
   isEditable = false,
-  contentEditable,
   attributes,
-  children,
   showPlaceholder = true,
   draggable,
   grabbing,
+  dropTarget,
   ...props
 }: TableDataProps): ReturnType<FC> => {
-  return jsx(
-    as,
-    {
-      contentEditable,
-      ...(attributes || {}),
-      css: [
+  const existingRef =
+    attributes && 'ref' in attributes ? attributes.ref : undefined;
+  const tdRef = useMergedRef(existingRef, dropTarget);
+
+  return (
+    <Component
+      {...attributes}
+      ref={tdRef}
+      css={[
         isEditable && editableStyles,
         tdBaseStyles,
         tdGridStyles,
         draggable && draggableStyles,
         grabbing && grabbingStyles,
         showPlaceholder && tdPlaceholderStyles,
-      ],
-      className,
-      ...props,
-    },
-    children
+      ]}
+      {...props}
+    />
   );
 };

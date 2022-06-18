@@ -3,36 +3,48 @@ import { blue300 } from '../../primitives';
 
 const dropLineCommonStyles = css({
   backgroundColor: blue300.rgb,
+  zIndex: 1,
 });
 
+export const dropLineWidth = 2;
+
 const dropLineBlockStyles = css({
-  height: '2px',
+  height: `${dropLineWidth}px`,
+  border: 'none',
   borderRadius: '4px',
   backgroundColor: blue300.rgb,
 });
 
+const dropLineTableStyles = css({
+  borderRadius: 'unset',
+});
+
 const dropLineVerticalStyles = css({
   position: 'absolute',
-  height: '32px',
-  width: '2px',
+  height: '100%',
+  width: `${dropLineWidth}px`,
 });
 
 export type DropLineProps =
   | undefined
   | {
-      variant?: 'block' | 'inline';
+      variant?: 'block' | 'table' | 'inline';
     };
 
 export const DropLine = ({
   variant = 'block',
 }: DropLineProps = {}): ReturnType<React.FC> => {
-  if (variant === 'block') {
+  if (['block', 'table'].includes(variant)) {
     return (
       <hr
         contentEditable={false}
         role="presentation"
         aria-label="Drop Line"
-        css={[dropLineCommonStyles, dropLineBlockStyles]}
+        css={[
+          dropLineCommonStyles,
+          dropLineBlockStyles,
+          variant === 'table' && dropLineTableStyles,
+        ]}
       />
     );
   }

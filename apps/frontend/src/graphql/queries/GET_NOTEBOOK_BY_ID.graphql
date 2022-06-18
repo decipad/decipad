@@ -1,0 +1,12 @@
+fragment EditorNotebook on Pad {
+  id
+  name
+  myPermissionType
+  icon
+}
+
+query GetNotebookById($id: ID!) {
+  getPadById(id: $id) {
+    ...EditorNotebook
+  }
+}

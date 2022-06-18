@@ -8,8 +8,10 @@ import {
   assertElementType,
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
-import { organisms, AvailableSwatchColor, UserIconKey } from '@decipad/ui';
+import { AvailableSwatchColor, organisms, UserIconKey } from '@decipad/ui';
 import { useMemo, useState } from 'react';
+import { selectedCellsAtom, withProviders } from '@udecode/plate';
+import { Provider, useAtom } from 'jotai';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import {
   EditorTableContext,
@@ -17,8 +19,14 @@ import {
 } from '../../contexts/EditorTableContext';
 import { useTableActions } from '../../hooks';
 import { useSelectedCells } from './useSelectedCells';
+import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
 
-export const Table: PlateComponent = ({ attributes, children, element }) => {
+export const tableScope = Symbol('table');
+
+export const Table: PlateComponent = withProviders([
+  Provider,
+  { scope: tableScope },
+])(({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorState();
@@ -27,6 +35,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   const saveColor = useElementMutatorCallback(editor, element, 'color');
 
   const { onDelete, onAddRow } = useTableActions(editor, element);
+  const [selectedCells] = useAtom(selectedCellsAtom, tableScope);
 
   useSelectedCells();
 
@@ -50,7 +59,12 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   const wideTable = columns.length >= WIDE_MIN_COL_COUNT;
 
   return (
-    <div {...attributes} contentEditable={true} id={blockId}>
+    <div
+      {...attributes}
+      contentEditable={true}
+      suppressContentEditableWarning
+      id={blockId}
+    >
       {!deleted && (
         <DraggableBlock
           element={element}
@@ -61,20 +75,23 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
           }}
         >
           <EditorTableContext.Provider value={contextValue}>
-            <organisms.EditorTable
-              onChangeIcon={saveIcon}
-              onChangeColor={saveColor}
-              icon={(element.icon ?? 'Table') as UserIconKey}
-              color={(element.color ?? 'Catskill') as AvailableSwatchColor}
-              onAddRow={onAddRow}
-              columns={columns}
-              tableWidth={wideTable ? 'WIDE' : 'SLIM'}
-            >
-              {children}
-            </organisms.EditorTable>
+            <TableDndProvider editor={editor} table={element}>
+              <organisms.EditorTable
+                onChangeIcon={saveIcon}
+                onChangeColor={saveColor}
+                icon={(element.icon ?? 'Table') as UserIconKey}
+                color={(element.color ?? 'Catskill') as AvailableSwatchColor}
+                onAddRow={onAddRow}
+                columns={columns}
+                tableWidth={wideTable ? 'WIDE' : 'SLIM'}
+                isSelectingCell={!!selectedCells}
+              >
+                {children}
+              </organisms.EditorTable>
+            </TableDndProvider>
           </EditorTableContext.Provider>
         </DraggableBlock>
       )}
     </div>
   );
-};
+});
