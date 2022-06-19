@@ -1,24 +1,28 @@
 import Fraction from '@decipad/fraction';
+import { once } from 'ramda';
 import { Type, build as t } from '../../type';
 import { F } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
 
-const radian = t.number([
-  {
-    unit: 'radian',
-    exp: F(1),
-    multiplier: F(1),
-    known: true,
-  },
-]);
+const radian = once(() =>
+  t.number([
+    {
+      unit: 'radian',
+      exp: F(1),
+      multiplier: F(1),
+      known: true,
+    },
+  ])
+);
 
 const angleOpFunctor = ([n]: Type[]) =>
   n
     .isScalar('number')
-    .noUnitsOrSameUnitsAs(radian)
+    .noUnitsOrSameUnitsAs(radian())
     .mapType(() => t.number());
 
-const arcFunctor = ([n]: Type[]) => n.isScalar('number').mapType(() => radian);
+const arcFunctor = ([n]: Type[]) =>
+  n.isScalar('number').mapType(() => radian());
 
 export const trignometricOperators: Record<string, BuiltinSpec> = {
   sin: {
