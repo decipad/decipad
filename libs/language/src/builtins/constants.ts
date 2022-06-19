@@ -18,10 +18,6 @@ const builtinConstants = once(
       type: T.number(),
       value: fromJS(new Fraction(Math.PI)),
     },
-    '%': {
-      type: T.number(),
-      value: fromJS(new Fraction(1, 100)),
-    },
   })
 );
 
