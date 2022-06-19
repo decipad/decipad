@@ -1567,6 +1567,7 @@ let ParserRules = [
     symbols: ['divMulOperator$subexpression$1'],
     postprocess: simpleOperator,
   },
+  { name: 'divMulOperator$subexpression$2', symbols: [{ literal: '%' }] },
   { name: 'divMulOperator$subexpression$2', symbols: [{ literal: 'mod' }] },
   { name: 'divMulOperator$subexpression$2', symbols: [{ literal: 'modulo' }] },
   {

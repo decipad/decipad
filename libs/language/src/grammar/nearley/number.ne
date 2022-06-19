@@ -42,6 +42,7 @@ percentage -> decimal "%"                               {%
                                                           return makeNumber(d, new Fraction((d[0].n)).div(new Fraction(100)))
                                                         }
                                                         %}
+
 unsignedNumber -> %number                               {%
                                                         ([number]) => {
                                                           return addLoc({
@@ -49,6 +50,7 @@ unsignedNumber -> %number                               {%
                                                           }, number)
                                                         }
                                                         %}
+
 int -> %number                                          {%
                                                         ([number], _l, reject) => {
                                                           if (/[.eE]/.test(number.value)) {

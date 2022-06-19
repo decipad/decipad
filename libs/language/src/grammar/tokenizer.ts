@@ -30,10 +30,10 @@ const regexHack = (text: string, flags = 'u') => {
   return new RegExp(text, flags);
 };
 const identifierRegExp = regexHack(
-  '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°%][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*'
+  '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*'
 );
 export const identifierRegExpGlobal = regexHack(
-  '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°%][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*',
+  '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*',
   'gu'
 );
 

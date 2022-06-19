@@ -218,7 +218,7 @@ cmpOperator        -> (">" | "<" | "<=" | ">=")         {% simpleOperator %}
 smoothOperator     -> ("smooth")                        {% simpleOperator %}
 additiveOperator   -> ("-" | "+")                       {% simpleOperator %}
 divMulOperator     -> ("*" | "/" | "contains")          {% simpleOperator %}
-divMulOperator     -> __ ("mod" | "modulo")             {%
+divMulOperator     -> __ ("%" | "mod" | "modulo")       {%
                                                         (d) => {
                                                           return addArrayLoc({ name: '%' }, d)
                                                         }
