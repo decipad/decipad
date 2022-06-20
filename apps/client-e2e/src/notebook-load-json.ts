@@ -9,7 +9,7 @@ import {
   setUp,
   waitForEditorToLoad,
 } from './page-utils/Pad';
-import { withNewUser } from './utils';
+import { withTestUser } from './utils';
 import notebookSource from './__fixtures__/001-notebook';
 
 describe('notebook load json', () => {
@@ -74,7 +74,7 @@ describe('notebook load json', () => {
     const newContext = await browser.newContext();
     sharedNotebookPage = await newContext.newPage();
 
-    await withNewUser(newContext);
+    await withTestUser({ ctx: newContext });
 
     await sharedNotebookPage.goto(sharedNotebookLink);
     await waitForEditorToLoad(sharedNotebookPage);

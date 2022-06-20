@@ -4,7 +4,7 @@ import { pads } from '@decipad/services';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
 import retry from 'p-retry';
-import { timeout, withNewUser } from '../utils';
+import { timeout, withTestUser } from '../utils';
 import { navigateToPlayground } from './Playground';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
@@ -48,7 +48,7 @@ export async function createPadFromUpdates(
 
 export async function setUp(options: SetupOptions = {}) {
   const { createAndNavigateToNewPad = true } = options;
-  const newUser = await withNewUser();
+  const newUser = await withTestUser();
   await retry(
     async () => {
       await navigateToWorkspacePage();
