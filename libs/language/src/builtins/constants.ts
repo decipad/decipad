@@ -8,21 +8,20 @@ export interface Constant {
   value: Value;
 }
 
-const pi = {
-  type: T.number(),
-  value: fromJS(new Fraction(Math.PI)),
-};
-
-const builtinConstants = once(
-  (): Record<string, Constant> => ({
+const builtinConstants = once((): Record<string, Constant> => {
+  const pi = {
+    type: T.number(),
+    value: fromJS(new Fraction(Math.PI)),
+  };
+  return {
     e: {
       type: T.number(),
       value: fromJS(new Fraction(Math.E)),
     },
     pi,
     π: pi,
-  })
-);
+  };
+});
 
 export const getConstantByName = (name: string): undefined | Constant => {
   return builtinConstants()[name.toLowerCase()];
