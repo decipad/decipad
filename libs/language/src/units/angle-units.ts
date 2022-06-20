@@ -18,7 +18,7 @@ export const units: UnitOfMeasure[] = [
     symbols: ['°'],
     pretty: '°',
     baseQuantity: 'angle',
-    doesNotScaleOnConversion: true,
+    doesNotScaleOnConversion: false,
     toBaseQuantity: degreeToRadian,
     fromBaseQuantity: invert(degreeToRadian),
   },
