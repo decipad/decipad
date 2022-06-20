@@ -7,12 +7,8 @@
   "include": ["src", "src/__fixtures__/*.json"],
   "files": ["./testConfig.js"],
   "references": [
-    { "path": "../../libs/services" },
     { "path": "../../libs/config" },
-    { "path": "../../libs/tables" },
-    { "path": "../../libs/backendtypes" },
     { "path": "../../libs/utils" },
-    { "path": "../../libs/services" },
     { "path": "../../libs/initial-workspace" }
   ]
 }
