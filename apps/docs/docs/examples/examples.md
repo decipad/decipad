@@ -19,7 +19,7 @@ export const Card =({children,title,description,img,notebook}) => (
 </a>
 );
 
-## Subjects
+## Topics
 
 <gridContainer style= {{  
 display: "flex",
