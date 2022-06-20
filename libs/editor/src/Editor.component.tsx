@@ -12,10 +12,15 @@ export interface EditorProps {
   loaded: boolean;
   readOnly: boolean;
   editor: MyEditor;
-  containerRef: RefObject<HTMLElement>;
 }
 
-const InsidePlate = ({ notebookId, editor, containerRef }: EditorProps) => {
+const InsidePlate = ({
+  notebookId,
+  editor,
+  containerRef,
+}: EditorProps & {
+  containerRef: RefObject<HTMLDivElement>;
+}) => {
   // upload / fetch data
   const {
     startUpload,
