@@ -71,7 +71,7 @@ describe('notebook load json', () => {
     const newContext = await browser.newContext();
     sharedNotebookPage = await newContext.newPage();
 
-    await withTestUser({ ctx: newContext });
+    await withTestUser({ ctx: newContext, p: sharedNotebookPage });
 
     await sharedNotebookPage.goto(sharedNotebookLink);
     await waitForEditorToLoad(sharedNotebookPage);
