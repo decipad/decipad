@@ -39,5 +39,5 @@ export const max: Aggregator = (input) => {
         value,
       };
   }
-  throw new Error(`Don't know how to average input of type ${input.type.kind}`);
+  throw new Error(`Don't know how to max input of type ${input.type.kind}`);
 };

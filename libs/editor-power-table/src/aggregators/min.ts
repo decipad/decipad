@@ -40,5 +40,5 @@ export const min: Aggregator = (input) => {
         value,
       };
   }
-  throw new Error(`Don't know how to average input of type ${input.type.kind}`);
+  throw new Error(`Don't know how to min input of type ${input.type.kind}`);
 };

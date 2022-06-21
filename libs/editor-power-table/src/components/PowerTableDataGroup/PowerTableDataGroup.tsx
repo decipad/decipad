@@ -1,4 +1,6 @@
-import { FC, useCallback, useEffect, useState } from 'react';
+import { AST } from '@decipad/computer';
+import { once } from 'ramda';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { Subscription } from 'rxjs';
 import { AggregationKind, DataGroup } from '../../types';
 import { Element as GroupElement } from '../../utils/treeToTable';
@@ -6,6 +8,8 @@ import { HeaderProps, SmartProps } from '../PowerTableDataLayout';
 
 interface PowerTableDataGroupElementProps {
   element: GroupElement<DataGroup>;
+  sourceVariableName: string;
+  columnName: string;
   Header: FC<HeaderProps>;
   SmartCell: FC<SmartProps>;
   aggregationType: AggregationKind | undefined;
@@ -13,6 +17,8 @@ interface PowerTableDataGroupElementProps {
 
 const PowerTableDataGroupElement: FC<PowerTableDataGroupElementProps> = ({
   element,
+  sourceVariableName,
+  columnName,
   Header,
   SmartCell,
   aggregationType,
@@ -46,6 +52,40 @@ const PowerTableDataGroupElement: FC<PowerTableDataGroupElementProps> = ({
     [element.selfHighlight$, selfHover]
   );
 
+  const aggregationExpression = useMemo(():
+    | undefined
+    | (() => AST.Expression) => {
+    if (!aggregationType) {
+      return;
+    }
+    return once((): AST.Expression => {
+      return {
+        type: 'function-call',
+        args: [
+          {
+            type: 'funcref',
+            args: [aggregationType],
+          },
+          {
+            type: 'argument-list',
+            args: [
+              {
+                type: 'property-access',
+                args: [
+                  {
+                    type: 'ref',
+                    args: [sourceVariableName],
+                  },
+                  columnName,
+                ],
+              },
+            ],
+          },
+        ],
+      };
+    });
+  }, [aggregationType, columnName, sourceVariableName]);
+
   return element.elementType === 'group' ? (
     <Header
       type={element.type}
@@ -56,13 +96,13 @@ const PowerTableDataGroupElement: FC<PowerTableDataGroupElementProps> = ({
       hover={parentHover || selfHover}
     />
   ) : (
-    element.column && (
+    element.column && aggregationExpression && (
       <SmartCell
         rowSpan={element.rowspan}
         colSpan={element.colspan}
         column={element.column}
         aggregationType={aggregationType}
-        aggregationExpression={element} // TODO
+        aggregationExpression={aggregationExpression()}
         onHover={onHover}
         hover={parentHover || selfHover}
       />
@@ -71,6 +111,8 @@ const PowerTableDataGroupElement: FC<PowerTableDataGroupElementProps> = ({
 };
 
 interface PowerTableDataGroupProps {
+  sourceVariableName: string;
+  columnName: string;
   group: GroupElement<DataGroup>[];
   selectedAggregationTypes: Array<AggregationKind | undefined>;
   Header: FC<HeaderProps>;
@@ -78,6 +120,8 @@ interface PowerTableDataGroupProps {
 }
 
 export const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
+  sourceVariableName,
+  columnName,
   group,
   selectedAggregationTypes,
   Header,
@@ -90,6 +134,8 @@ export const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
           key={index}
           element={element}
           aggregationType={selectedAggregationTypes[element.columnIndex]}
+          sourceVariableName={sourceVariableName}
+          columnName={columnName}
           Header={Header}
           SmartCell={SmartCell}
         />

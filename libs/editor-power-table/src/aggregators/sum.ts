@@ -19,5 +19,5 @@ export const sum: Aggregator = (input) => {
       };
     }
   }
-  throw new Error(`Don't know how to average input of type ${input.type.kind}`);
+  throw new Error(`Don't know how to sum input of type ${input.type.kind}`);
 };
