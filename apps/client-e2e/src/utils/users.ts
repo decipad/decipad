@@ -3,5 +3,5 @@ function randomNumber(max = 100000) {
 }
 
 export function randomEmail(): string {
-  return `${randomNumber()}-${Date.now()}@decipadusers.test`;
+  return `T${randomNumber()}-${Date.now()}@decipadusers.test`;
 }
