@@ -112,8 +112,10 @@
     "@tippyjs/react": "^4.2.5",
     "@types/apache-arrow": "npm:@apache-arrow/ts@^8.0.0",
     "@types/lodash": "^4.14.182",
+    "@udecode/plate": "^13.3.0",
+    "@udecode/plate-juice": "^13.1.0",
+    "@udecode/zustood": "^1.1.1",
     "@urql/devtools": "^2.0.3",
-    "@udecode/plate": "^13.0.0",
     "@urql/exchange-graphcache": "^4.4.2",
     "@xzar90/react-router-hash-link": "^6",
     "apache-arrow": "^8.0.0",
@@ -287,8 +289,8 @@
     "@types/slug": "^5.0.0",
     "@types/uuid": "^8.3.0",
     "@types/webpack": "5.28.0",
-    "@typescript-eslint/eslint-plugin": "5.28.0",
-    "@typescript-eslint/parser": "5.28.0",
+    "@typescript-eslint/eslint-plugin": "5.29.0",
+    "@typescript-eslint/parser": "5.29.0",
     "@udecode/plate-test-utils": "^10.0.0",
     "apollo-server-plugin-base": "^3.0.0",
     "babel-eslint": "^10.1.0",
@@ -363,6 +365,6 @@
     "@types/react": "^18.0.0",
     "react-dnd": "^15.0.0",
     "react-dnd-html5-backend": "^15.0.0",
-    "@typescript-eslint/eslint-plugin": "5.28.0"
+    "@typescript-eslint/eslint-plugin": "5.29.0"
   }
 }
