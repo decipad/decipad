@@ -1,4 +1,5 @@
 import {
+  createAutoCompleteMenuPlugin,
   createAutoFormatCodeBlockPlugin,
   createAutoPairsPlugin,
   createCalloutPlugin,
@@ -6,6 +7,7 @@ import {
   createCodeVariableHighlightPlugin,
   createCursorsPlugin,
   createDividerPlugin,
+  createDragOverCursorPlugin,
   createEditorApplyErrorReporterPlugin,
   createLayoutColumnsPlugin,
   createLinkPlugin,
@@ -20,10 +22,9 @@ import {
   createNormalizePlainTextBlockPlugin,
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
-  createAutoCompleteMenuPlugin,
   createNormalizeVoidPlugin,
-  createPlotPlugin,
   createOperationsBlackboxPlugin,
+  createPlotPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createUpdateComputerPlugin,
@@ -37,6 +38,7 @@ import {
 } from '@decipad/editor-types';
 import {
   createBlockquotePlugin,
+  createDeserializeDocxPlugin,
   createDndPlugin,
   createExitBreakPlugin,
   createHeadingPlugin,
@@ -51,6 +53,7 @@ import { nanoid } from 'nanoid';
 import { Computer } from '@decipad/computer';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import { createPowerTablePlugin } from '@decipad/editor-power-table';
+import { createJuicePlugin } from '@udecode/plate-juice';
 import { components } from './components';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
@@ -90,6 +93,7 @@ export const plugins = (computer: Computer) =>
       createSoftBreakPlugin(),
       createResetNodePlugin({ options: resetBlockTypeOptions }),
       createDndPlugin(),
+      createDragOverCursorPlugin(),
 
       // creating elements
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -122,6 +126,10 @@ export const plugins = (computer: Computer) =>
       // error handling
       createEditorApplyErrorReporterPlugin(),
       createOperationsBlackboxPlugin(),
+
+      // deserializers
+      createDeserializeDocxPlugin(),
+      createJuicePlugin(),
     ],
     {
       components: components(computer),
