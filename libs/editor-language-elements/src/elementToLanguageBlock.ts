@@ -1,4 +1,4 @@
-import { MyElement, MyNode } from '@decipad/editor-types';
+import { MyEditor, MyElement, MyNode } from '@decipad/editor-types';
 import { AST, ProgramBlock } from '@decipad/computer';
 import { astNode } from '@decipad/editor-utils';
 import { interactiveElementsByElementType } from './interactiveElements';
@@ -15,9 +15,11 @@ const getAssignmentBlock = (
   };
 };
 
-const mapChildAsElement = (e: MyNode) => elementToLanguageBlock(e as MyElement);
+const mapChildAsElement = (editor: MyEditor) => (e: MyNode) =>
+  elementToLanguageBlock(editor, e as MyElement);
 
 export const elementToLanguageBlock = (
+  editor: MyEditor,
   element: MyElement
 ): ProgramBlock[] | null => {
   const interactiveElement = interactiveElementsByElementType[element.type];
@@ -27,13 +29,13 @@ export const elementToLanguageBlock = (
 
   if (interactiveElement.isStructural) {
     return element.children
-      .map(mapChildAsElement)
+      .map(mapChildAsElement(editor))
       .filter(Boolean)
       .flat() as ProgramBlock[];
   }
 
   if (interactiveElement.resultsInExpression) {
-    const exp = interactiveElement.getExpressionFromElement(element);
+    const exp = interactiveElement.getExpressionFromElement(editor, element);
     if (!exp) {
       return null;
     }
@@ -53,7 +55,7 @@ export const elementToLanguageBlock = (
   // blocks that return (name, element) pairs:
   if (interactiveElement.resultsInNameAndExpression) {
     const nameAndExpression =
-      interactiveElement.getNameAndExpressionFromElement(element);
+      interactiveElement.getNameAndExpressionFromElement(editor, element);
     if (!nameAndExpression) {
       return null;
     }
@@ -69,8 +71,10 @@ export const elementToLanguageBlock = (
 
   // blocks that return unparsed code:
   if (interactiveElement.resultsInUnparsedBlock) {
-    const unparsedBlock =
-      interactiveElement.getUnparsedBlockFromElement(element);
+    const unparsedBlock = interactiveElement.getUnparsedBlockFromElement(
+      editor,
+      element
+    );
     if (!unparsedBlock) {
       return null;
     }

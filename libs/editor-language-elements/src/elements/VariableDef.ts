@@ -1,4 +1,8 @@
-import { MyElement, ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
+import {
+  MyElement,
+  ELEMENT_VARIABLE_DEF,
+  MyEditor,
+} from '@decipad/editor-types';
 import {
   isExpression,
   parseOneBlock,
@@ -12,7 +16,7 @@ export const VariableDef = {
   type: ELEMENT_VARIABLE_DEF,
   resultsInNameAndExpression: true,
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
-    (element: MyElement) => {
+    (_: MyEditor, element: MyElement) => {
       assertElementType(element, ELEMENT_VARIABLE_DEF);
       if (element.children.length < 2) {
         return null;

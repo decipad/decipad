@@ -1,4 +1,4 @@
-import { MyElement } from '@decipad/editor-types';
+import { MyEditor, MyElement } from '@decipad/editor-types';
 import { AST, UnparsedBlock } from '@decipad/computer';
 
 interface NameAndExpression {
@@ -15,7 +15,10 @@ type ExpressionInteractiveLanguageElement = InteractiveLanguageElementBase & {
   resultsInNameAndExpression?: false;
   resultsInUnparsedBlock?: false;
   isStructural?: false;
-  getExpressionFromElement: (element: MyElement) => AST.Expression | null;
+  getExpressionFromElement: (
+    editor: MyEditor,
+    element: MyElement
+  ) => AST.Expression | null;
 };
 
 type NameAndExpressionInteractiveLanguageElement =
@@ -25,6 +28,7 @@ type NameAndExpressionInteractiveLanguageElement =
     resultsInUnparsedBlock?: false;
     isStructural?: false;
     getNameAndExpressionFromElement: (
+      editor: MyEditor,
       element: MyElement
     ) => NameAndExpression | null;
   };
@@ -35,7 +39,10 @@ type UnparsedBlockInteractiveLanguageElement =
     resultsInNameAndExpression?: false;
     resultsInUnparsedBlock: true;
     isStructural?: false;
-    getUnparsedBlockFromElement: (element: MyElement) => UnparsedBlock | null;
+    getUnparsedBlockFromElement: (
+      editor: MyEditor,
+      element: MyElement
+    ) => UnparsedBlock | null;
   };
 
 type StructuralElement = InteractiveLanguageElementBase & {

@@ -1,5 +1,7 @@
 import {
+  DECORATE_SYNTAX_ERROR,
   ELEMENT_TABLE_COLUMN_FORMULA,
+  MyEditor,
   TableElement,
 } from '@decipad/editor-types';
 import { AST, parseOneExpression } from '@decipad/computer';
@@ -10,9 +12,10 @@ import {
   parseCell,
 } from '@decipad/editor-utils';
 import Fraction from '@decipad/fraction';
-import { getNodeString } from '@udecode/plate';
+import { findNodePath, getNodeString, setNodes } from '@udecode/plate';
 
 export const getTableAstNodeFromTableElement = (
+  editor: MyEditor,
   table: TableElement
 ): { name: string; expression: AST.Table } => {
   const [caption, headerRow, ...dataRows] = table.children;
@@ -35,10 +38,37 @@ export const getTableAstNodeFromTableElement = (
       }
       const items = dataRows.map((tr) => {
         const td = tr.children[columnIndex];
-        return (
-          (td && parseCell(cellType, getNodeString(td))) ??
-          getNullReplacementValue(cellType)
-        );
+        if (td) {
+          const text = getNodeString(td);
+          const parsed = parseCell(cellType, text);
+          const path = findNodePath(editor, td);
+          if (parsed) {
+            if (path && td.children[0][DECORATE_SYNTAX_ERROR]) {
+              console.log('UNsetting the error');
+              setNodes(
+                editor,
+                {
+                  [DECORATE_SYNTAX_ERROR]: true,
+                },
+                { at: [...path, 0] }
+              );
+            }
+            return parsed;
+          }
+
+          if (!td.children[0][DECORATE_SYNTAX_ERROR] && path) {
+            console.log('setting the error');
+            console.log(td);
+            setNodes(
+              editor,
+              {
+                [DECORATE_SYNTAX_ERROR]: true,
+              },
+              { at: [...path, 0] }
+            );
+          }
+        }
+        return getNullReplacementValue(cellType);
       });
       return astColumn(...items);
     })();
