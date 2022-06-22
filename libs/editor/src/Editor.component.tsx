@@ -10,6 +10,7 @@ import { MyEditor, MyValue } from '@decipad/editor-types';
 import { Subject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
 import * as components from './components';
+import { useWriteLock } from './utils/useWriteLock';
 
 export interface EditorProps {
   notebookId: string;
@@ -55,24 +56,6 @@ const InsidePlate = ({
 export const Editor = (props: EditorProps) => {
   const { loaded, editor, readOnly } = props;
 
-  const [writeLockCount, setWriteLockCount] = useState(0);
-  const lockWriting = useCallback(() => {
-    setWriteLockCount((prevCount) => prevCount + 1);
-    let locked = true;
-    return () => {
-      if (locked) {
-        locked = false;
-        setWriteLockCount((prevCount) => {
-          const newCount = prevCount - 1;
-          if (newCount === 0) {
-            setTimeout(() => ReactEditor.focus(editor as ReactEditor), 0);
-          }
-          return newCount;
-        });
-      }
-    };
-  }, [editor]);
-
   // Cursor remote presence
   // useCursors(editor);
 
@@ -82,16 +65,18 @@ export const Editor = (props: EditorProps) => {
     changeSubject.next(undefined);
   }, [changeSubject]);
 
+  const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
+
   if (!loaded || !editor) {
     return <EditorPlaceholder />;
   }
 
   return (
     <EditorReadOnlyContext.Provider
-      value={{ readOnly: readOnly || writeLockCount > 0, lockWriting }}
+      value={{ readOnly: readOnly || isWritingLocked, lockWriting }}
     >
       <EditorChangeContextProvider changeSubject={changeSubject}>
-        <LoadingFilter loading={writeLockCount > 0}>
+        <LoadingFilter loading={isWritingLocked}>
           <div ref={containerRef} style={{ position: 'relative' }}>
             <Plate<MyValue>
               editor={editor}
@@ -101,7 +86,7 @@ export const Editor = (props: EditorProps) => {
                 // Only respect write locks here and not the readOnly prop.
                 // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
                 // The rest are controlled via EditorReadOnlyContext.
-                readOnly: writeLockCount > 0,
+                readOnly: isWritingLocked,
               }}
             >
               <InsidePlate {...props} containerRef={containerRef} />
