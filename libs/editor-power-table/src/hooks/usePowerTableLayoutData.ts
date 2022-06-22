@@ -10,22 +10,31 @@ const smartRow = (
   columnIndex: number,
   parentHighlight$?: BehaviorSubject<boolean>
 ): DataGroup => {
-  const [restTypes, restValues, restNames] = columns;
+  const [types, values, names] = columns;
+  const [type, ...restTypes] = types;
+  const [value, ...restValues] = values;
+  const [columnName, ...restNames] = names;
   const column = {
-    type: restTypes.shift() as SerializedType,
-    value: restValues.shift() as Result.ColumnLike<Result.Comparable>,
+    type,
+    value,
   };
 
   return {
     elementType: 'smartrow',
     children:
       restTypes.length && restValues.length && restNames.length
-        ? [smartRow(columns, columnIndex + 1, parentHighlight$)]
+        ? [
+            smartRow(
+              [restTypes, restValues, restNames],
+              columnIndex + 1,
+              parentHighlight$
+            ),
+          ]
         : [],
     column,
     columnIndex,
     parentHighlight$,
-    columnName: restNames.shift() as string,
+    columnName,
   };
 };
 
