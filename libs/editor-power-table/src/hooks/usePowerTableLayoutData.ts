@@ -1,37 +1,38 @@
 import { useMemo } from 'react';
 import { Interpreter, SerializedType, Result } from '@decipad/computer';
-import { zip } from '@decipad/utils';
 import { BehaviorSubject } from 'rxjs';
 import { DataGroup } from '../types';
 
 const { Column, ResultTransforms } = Result;
 
-type SmartColumnInput = [SerializedType, Result.ColumnLike<Result.Comparable>];
-
 const smartRow = (
-  columns: SmartColumnInput[],
+  columns: [SerializedType[], Result.ColumnLike<Result.Comparable>[], string[]],
   columnIndex: number,
   parentHighlight$?: BehaviorSubject<boolean>
 ): DataGroup => {
-  const [column, ...rest] = columns;
+  const [restTypes, restValues, restNames] = columns;
+  const column = {
+    type: restTypes.shift() as SerializedType,
+    value: restValues.shift() as Result.ColumnLike<Result.Comparable>,
+  };
+
   return {
     elementType: 'smartrow',
     children:
-      rest.length > 0
-        ? [smartRow(rest, columnIndex + 1, parentHighlight$)]
+      restTypes.length && restValues.length && restNames.length
+        ? [smartRow(columns, columnIndex + 1, parentHighlight$)]
         : [],
-    column: column && {
-      type: column[0],
-      value: column[1],
-    },
+    column,
     columnIndex,
     parentHighlight$,
+    columnName: restNames.shift() as string,
   };
 };
 
 export const group = (
   columnData: Result.ColumnLike<Result.Comparable>[],
   columnTypes: SerializedType[],
+  columnNames: string[],
   columnIndex: number,
   parentHighlight$?: BehaviorSubject<boolean>
 ): DataGroup[] => {
@@ -64,7 +65,7 @@ export const group = (
       (!restDataSlice || !restDataSlice[0] || restDataSlice[0].rowCount < 2)
         ? undefined
         : smartRow(
-            zip(restOfTypes, restDataSlice),
+            [restOfTypes, restDataSlice, columnNames.slice(1)],
             columnIndex + 1,
             selfHighlight$
           );
@@ -74,7 +75,13 @@ export const group = (
       value,
       type,
       children: [
-        ...group(restDataSlice, restOfTypes, columnIndex + 1, selfHighlight$),
+        ...group(
+          restDataSlice,
+          restOfTypes,
+          columnNames.slice(1),
+          columnIndex + 1,
+          selfHighlight$
+        ),
         sRow,
       ].filter(Boolean) as DataGroup[],
       columnIndex,
@@ -86,19 +93,24 @@ export const group = (
 
 export const layoutPowerData = (
   columns: Interpreter.ResultTable,
-  columnTypes: SerializedType[]
+  columnTypes: SerializedType[],
+  columnNames: string[]
 ) => {
   const sortableColumns = columns.map((column) =>
     Column.fromValues(column as Result.Comparable[])
   );
-  return group(sortableColumns, columnTypes, 0).concat(
-    smartRow(zip(columnTypes, sortableColumns), 0)
+  return group(sortableColumns, columnTypes, columnNames, 0).concat(
+    smartRow([columnTypes, sortableColumns, columnNames], 0)
   );
 };
 
 export const usePowerTableLayoutData = (
   data: Interpreter.ResultTable,
-  columnTypes: SerializedType[]
+  columnTypes: SerializedType[],
+  columnNames: string[] = []
 ): DataGroup[] => {
-  return useMemo(() => layoutPowerData(data, columnTypes), [data, columnTypes]);
+  return useMemo(
+    () => layoutPowerData(data, columnTypes, columnNames),
+    [data, columnTypes, columnNames]
+  );
 };

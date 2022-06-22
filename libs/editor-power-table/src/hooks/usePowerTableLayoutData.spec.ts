@@ -11,7 +11,9 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(() => layoutPowerData(table.value, table.type)).toThrow();
+    expect(() =>
+      layoutPowerData(table.value, table.type, ['colName'])
+    ).toThrow();
   });
 
   it('lays out an empty table', () => {
@@ -22,7 +24,7 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toEqual([]);
+    expect(layoutPowerData(table.value, table.type, ['colName'])).toEqual([]);
   });
 
   it('lays out empty a one-column one-cell table', () => {
@@ -33,7 +35,7 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toEqual([
+    expect(layoutPowerData(table.value, table.type, ['colName'])).toEqual([
       {
         rest: [],
         rowSpan: 1,
@@ -54,7 +56,7 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toEqual([
+    expect(layoutPowerData(table.value, table.type, ['colName'])).toEqual([
       {
         value: F(1),
         rowSpan: 1,
@@ -93,7 +95,7 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toEqual([
+    expect(layoutPowerData(table.value, table.type, ['colName'])).toEqual([
       {
         rest: [],
         rowSpan: 1,
@@ -129,7 +131,7 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toEqual([
+    expect(layoutPowerData(table.value, table.type, ['colName'])).toEqual([
       {
         value: F(1),
         rowSpan: 2,
@@ -204,7 +206,7 @@ describe('layoutPowerData', () => {
       value: columnValues,
       type: columnTypes,
     };
-    expect(layoutPowerData(table.value, table.type)).toEqual([
+    expect(layoutPowerData(table.value, table.type, ['colName'])).toEqual([
       {
         rest: [
           {

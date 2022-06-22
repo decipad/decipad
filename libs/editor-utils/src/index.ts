@@ -30,3 +30,5 @@ export * from './useSelection';
 export * from './useElementAbove';
 export * from './getSlateFragment';
 export * from './selectEventRange';
+
+export * from './onDragExpression';

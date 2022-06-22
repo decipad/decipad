@@ -22,6 +22,7 @@ export interface SmartRowElement extends BaseElement {
   children: DataGroup[];
   column: SmartRowColumn;
   columnIndex: number;
+  columnName: string;
 }
 
 export interface DataGroupElement extends BaseElement {
@@ -54,7 +55,3 @@ export type AggregationKind =
   | 'frequency';
 
 export type Aggregator = (input: SmartRowColumn) => Result.Result | undefined;
-
-// constants
-
-export const DRAG_SMART_CELL_AGGREGATION = 'drag-smart-cell-aggregation';

@@ -36,6 +36,7 @@ export const PowerTable: PlateComponent = ({
     onVariableNameChange,
     sortedColumns,
     selectedAggregationTypes,
+    columnNames,
   } = usePowerTable({
     editor,
     element,
@@ -68,6 +69,8 @@ export const PowerTable: PlateComponent = ({
                   values={sortedColumns[2]}
                   types={sortedColumns[1]}
                   aggregationTypes={selectedAggregationTypes}
+                  sourceVariableName={element.varName || ''}
+                  columnNames={columnNames}
                 />
               )) ||
               null

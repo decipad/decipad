@@ -35,14 +35,18 @@ export interface PowerTableLayoutProps {
   values: Interpreter.ResultTable;
   types: SerializedType[];
   aggregationTypes: Array<AggregationKind | undefined>;
+  sourceVariableName?: string;
+  columnNames?: string[];
 }
 
 export const PowerTableDataLayout: FC<PowerTableLayoutProps> = ({
   values,
   types,
   aggregationTypes,
+  sourceVariableName,
+  columnNames,
 }: PowerTableLayoutProps) => {
-  const groups = usePowerTableLayoutData(values, types);
+  const groups = usePowerTableLayoutData(values, types, columnNames);
   const table = useMemo(
     () =>
       treeToTable({
@@ -62,6 +66,7 @@ export const PowerTableDataLayout: FC<PowerTableLayoutProps> = ({
             Header={PowerHeader}
             SmartCell={SmartCell}
             selectedAggregationTypes={aggregationTypes}
+            sourceVariableName={sourceVariableName}
           />
         </molecules.PowerTableRow>
       ))}

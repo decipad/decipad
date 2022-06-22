@@ -32,6 +32,7 @@ interface UsePowerTableReturnType {
   onVariableNameChange: (newName: string) => void;
   sortedColumns: Columns | undefined;
   selectedAggregationTypes: Array<AggregationKind | undefined>;
+  columnNames?: string[];
 }
 
 export const usePowerTable = ({
@@ -132,5 +133,6 @@ export const usePowerTable = ({
     onVariableNameChange,
     sortedColumns,
     selectedAggregationTypes,
+    columnNames,
   };
 };

@@ -8,8 +8,7 @@ import { HeaderProps, SmartProps } from '../PowerTableDataLayout';
 
 interface PowerTableDataGroupElementProps {
   element: GroupElement<DataGroup>;
-  sourceVariableName: string;
-  columnName: string;
+  sourceVariableName?: string;
   Header: FC<HeaderProps>;
   SmartCell: FC<SmartProps>;
   aggregationType: AggregationKind | undefined;
@@ -18,7 +17,6 @@ interface PowerTableDataGroupElementProps {
 const PowerTableDataGroupElement: FC<PowerTableDataGroupElementProps> = ({
   element,
   sourceVariableName,
-  columnName,
   Header,
   SmartCell,
   aggregationType,
@@ -52,10 +50,13 @@ const PowerTableDataGroupElement: FC<PowerTableDataGroupElementProps> = ({
     [element.selfHighlight$, selfHover]
   );
 
+  const columnName =
+    element.elementType === 'smartrow' ? element.columnName : undefined;
+
   const aggregationExpression = useMemo(():
     | undefined
     | (() => AST.Expression) => {
-    if (!aggregationType) {
+    if (columnName == null || !aggregationType || sourceVariableName == null) {
       return;
     }
     return once((): AST.Expression => {
@@ -96,7 +97,7 @@ const PowerTableDataGroupElement: FC<PowerTableDataGroupElementProps> = ({
       hover={parentHover || selfHover}
     />
   ) : (
-    element.column && aggregationExpression && (
+    (element.column && aggregationExpression && (
       <SmartCell
         rowSpan={element.rowspan}
         colSpan={element.colspan}
@@ -106,13 +107,13 @@ const PowerTableDataGroupElement: FC<PowerTableDataGroupElementProps> = ({
         onHover={onHover}
         hover={parentHover || selfHover}
       />
-    )
+    )) ||
+      null
   );
 };
 
 interface PowerTableDataGroupProps {
-  sourceVariableName: string;
-  columnName: string;
+  sourceVariableName?: string;
   group: GroupElement<DataGroup>[];
   selectedAggregationTypes: Array<AggregationKind | undefined>;
   Header: FC<HeaderProps>;
@@ -121,7 +122,6 @@ interface PowerTableDataGroupProps {
 
 export const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
   sourceVariableName,
-  columnName,
   group,
   selectedAggregationTypes,
   Header,
@@ -135,7 +135,6 @@ export const PowerTableDataGroup: FC<PowerTableDataGroupProps> = ({
           element={element}
           aggregationType={selectedAggregationTypes[element.columnIndex]}
           sourceVariableName={sourceVariableName}
-          columnName={columnName}
           Header={Header}
           SmartCell={SmartCell}
         />
