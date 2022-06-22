@@ -27,6 +27,7 @@ const tdBaseStyles = css(p14Medium, {
 const tdPlaceholderStyles = css({
   // Show line numbers on the first cell of each row.
   position: 'relative',
+  minWidth: '0',
 
   '&:first-of-type': {
     paddingLeft: '34px',
