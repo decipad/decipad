@@ -111,7 +111,7 @@ export const NotebookTopbar = ({
           <div css={linksStyles}>
             <em css={helpLinkStyles}>
               <Anchor
-                href={docs({}).page({ name: 'get-inspiration' }).$}
+                href={docs({}).page({ name: 'examples' }).$}
                 // Analytics
                 onClick={() =>
                   clientEvent({
@@ -139,7 +139,10 @@ export const NotebookTopbar = ({
             </em>
           </div>
         )}
-        <NotebookAvatars usersWithAccess={usersWithAccess} />
+        <NotebookAvatars
+          isWriter={isWriter}
+          usersWithAccess={usersWithAccess}
+        />
 
         {!isWriter && hasLocalChanges && (
           <Button onClick={() => onRevertChanges()}>Revert changes</Button>
