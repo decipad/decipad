@@ -3,7 +3,7 @@ import {
   EditorChangeContextProvider,
   EditorReadOnlyContext,
 } from '@decipad/react-contexts';
-import { EditorPlaceholder } from '@decipad/ui';
+import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { RefObject, useCallback, useRef, useState } from 'react';
 import { Plate } from '@udecode/plate';
 import { MyEditor, MyValue } from '@decipad/editor-types';
@@ -91,21 +91,23 @@ export const Editor = (props: EditorProps) => {
       value={{ readOnly: readOnly || writeLockCount > 0, lockWriting }}
     >
       <EditorChangeContextProvider changeSubject={changeSubject}>
-        <div ref={containerRef} style={{ position: 'relative' }}>
-          <Plate<MyValue>
-            editor={editor}
-            id={editor.id}
-            onChange={onChange}
-            editableProps={{
-              // Only respect write locks here and not the readOnly prop.
-              // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
-              // The rest are controlled via EditorReadOnlyContext.
-              readOnly: writeLockCount > 0,
-            }}
-          >
-            <InsidePlate {...props} containerRef={containerRef} />
-          </Plate>
-        </div>
+        <LoadingFilter loading={writeLockCount > 0}>
+          <div ref={containerRef} style={{ position: 'relative' }}>
+            <Plate<MyValue>
+              editor={editor}
+              id={editor.id}
+              onChange={onChange}
+              editableProps={{
+                // Only respect write locks here and not the readOnly prop.
+                // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
+                // The rest are controlled via EditorReadOnlyContext.
+                readOnly: writeLockCount > 0,
+              }}
+            >
+              <InsidePlate {...props} containerRef={containerRef} />
+            </Plate>
+          </div>
+        </LoadingFilter>
       </EditorChangeContextProvider>
     </EditorReadOnlyContext.Provider>
   );
