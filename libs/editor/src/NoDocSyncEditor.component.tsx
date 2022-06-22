@@ -30,6 +30,8 @@ export const NoDocSyncEditorInternal = (
     changeSubject.next(undefined);
   }, [changeSubject]);
 
+  // TODO editor write locking
+
   return (
     <ResultsContext.Provider value={computer.results.asObservable()}>
       <EditorChangeContextProvider changeSubject={changeSubject}>

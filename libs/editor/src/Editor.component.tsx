@@ -8,6 +8,7 @@ import { RefObject, useCallback, useRef, useState } from 'react';
 import { Plate } from '@udecode/plate';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import { Subject } from 'rxjs';
+import { ReactEditor } from 'slate-react';
 import * as components from './components';
 
 export interface EditorProps {
@@ -61,10 +62,16 @@ export const Editor = (props: EditorProps) => {
     return () => {
       if (locked) {
         locked = false;
-        setWriteLockCount((prevCount) => prevCount - 1);
+        setWriteLockCount((prevCount) => {
+          const newCount = prevCount - 1;
+          if (newCount === 0) {
+            setTimeout(() => ReactEditor.focus(editor as ReactEditor), 0);
+          }
+          return newCount;
+        });
       }
     };
-  }, []);
+  }, [editor]);
 
   // Cursor remote presence
   // useCursors(editor);
