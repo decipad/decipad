@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { Dashboard } from './Dashboard';
 
@@ -10,21 +10,23 @@ const props: ComponentProps<typeof Dashboard> = {
 
 /* eslint-disable no-bitwise */
 it('renders the top bar (which may have popups) stacked above the notebook list', () => {
-  const { getByText } = render(
-    <Dashboard {...props} topbar="topbar" notebookList="notebook list" />
-  );
+  render(<Dashboard {...props} topbar="topbar" notebookList="notebook list" />);
   expect(
-    getByText('notebook list').compareDocumentPosition(getByText('topbar')) &
+    screen
+      .getByText('notebook list')
+      .compareDocumentPosition(screen.getByText('topbar')) &
       Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy();
 });
 
 it('renders the side bar (which may have popups) stacked above the notebook list', () => {
-  const { getByText } = render(
+  render(
     <Dashboard {...props} sidebar="sidebar" notebookList="notebook list" />
   );
   expect(
-    getByText('notebook list').compareDocumentPosition(getByText('sidebar')) &
+    screen
+      .getByText('notebook list')
+      .compareDocumentPosition(screen.getByText('sidebar')) &
       Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy();
 });

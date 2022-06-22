@@ -1,5 +1,5 @@
 import { mockConsoleWarn } from '@decipad/testutils';
-import { render, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { PlotResult } from './PlotResult';
 
@@ -36,18 +36,18 @@ const props: ComponentProps<typeof PlotResult> = {
 };
 
 it('renders a plot', async () => {
-  const { findByRole } = render(<PlotResult {...props} />);
-  expect(await findByRole('graphics-document')).toBeVisible();
+  render(<PlotResult {...props} />);
+  expect(await screen.findByRole('graphics-document')).toBeVisible();
 });
 
 it('respects the given spec', async () => {
-  const { findAllByText } = render(<PlotResult {...props} />);
-  expect(await findAllByText('aa')).not.toHaveLength(0);
+  render(<PlotResult {...props} />);
+  expect(await screen.findAllByText('aa')).not.toHaveLength(0);
 });
 
 it('respects the given data', async () => {
-  const { findAllByText } = render(<PlotResult {...props} />);
-  expect(await findAllByText('label 1')).not.toHaveLength(0);
+  render(<PlotResult {...props} />);
+  expect(await screen.findAllByText('label 1')).not.toHaveLength(0);
 });
 
 describe('given invalid input', () => {

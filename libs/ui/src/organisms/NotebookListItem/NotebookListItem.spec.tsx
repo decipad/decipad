@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { NotebookListItem } from './NotebookListItem';
 
@@ -12,21 +12,19 @@ const props: ComponentProps<typeof NotebookListItem> = {
 };
 
 it('links to the notebook with its name', () => {
-  const { getByText } = render(
-    <NotebookListItem {...props} name="My Notebook" id="my-notebook" />
-  );
-  expect(getByText('My Notebook').closest('a')).toHaveAttribute(
+  render(<NotebookListItem {...props} name="My Notebook" id="my-notebook" />);
+  expect(screen.getByText('My Notebook').closest('a')).toHaveAttribute(
     'href',
     expect.stringContaining('my-notebook')
   );
 });
 
 it('renders a placeholder for an empty name', () => {
-  const { getByText } = render(<NotebookListItem {...props} name="" />);
-  expect(getByText(/my note(book|pad)/i)).toBeVisible();
+  render(<NotebookListItem {...props} name="" />);
+  expect(screen.getByText(/my note(book|pad)/i)).toBeVisible();
 });
 
 it('renders the default icon', () => {
-  const { getByTitle } = render(<NotebookListItem {...props} />);
-  expect(getByTitle(/rocket/i)).toBeInTheDocument();
+  render(<NotebookListItem {...props} />);
+  expect(screen.getByTitle(/rocket/i)).toBeInTheDocument();
 });

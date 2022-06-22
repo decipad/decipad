@@ -1,10 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 
 export const getSvgAspectRatio = (element: React.ReactElement): number => {
-  const markup = renderToStaticMarkup(element);
+  const view = renderToStaticMarkup(element);
 
   const container = document.createElement('div');
-  container.innerHTML = markup;
+  container.innerHTML = view;
 
   const svg = container.querySelector('svg');
   if (!svg) {

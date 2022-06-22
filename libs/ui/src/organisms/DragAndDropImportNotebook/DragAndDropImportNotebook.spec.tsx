@@ -1,6 +1,6 @@
 import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { mockConsoleWarn } from '@decipad/testutils';
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { DragAndDropImportNotebook } from './DragAndDropImportNotebook';
@@ -79,22 +79,22 @@ const tooLargeFile = new File(
 );
 
 it('renders the children', async () => {
-  const { getByText } = render(
+  render(
     <DndProvider backend={HTML5Backend}>
       <DragAndDropImportNotebook>child here</DragAndDropImportNotebook>
     </DndProvider>
   );
-  expect(getByText('child here')).toBeVisible();
+  expect(screen.getByText('child here')).toBeVisible();
 });
 
 it('shows a drop effect when dragging at least one JSON file over', async () => {
-  const { getByText } = render(
+  render(
     <DndProvider backend={HTML5Backend}>
       <DragAndDropImportNotebook>drop here</DragAndDropImportNotebook>
     </DndProvider>
   );
 
-  const dropElement = getByText('drop here');
+  const dropElement = screen.getByText('drop here');
   const files = [textFile, validFile];
   const normalBackgroundColor = findParentWithStyle(
     dropElement,
@@ -114,13 +114,13 @@ it('shows a drop effect when dragging at least one JSON file over', async () => 
 });
 
 it('does not show a drop effect when dragging only a text file over', async () => {
-  const { getByText } = render(
+  render(
     <DndProvider backend={HTML5Backend}>
       <DragAndDropImportNotebook>drop here</DragAndDropImportNotebook>
     </DndProvider>
   );
 
-  const dropElement = getByText('drop here');
+  const dropElement = screen.getByText('drop here');
   const normalBackgroundColor = findParentWithStyle(
     dropElement,
     'backgroundColor'
@@ -139,13 +139,13 @@ it('does not show a drop effect when dragging only a text file over', async () =
 });
 
 it('does not show a drop effect when dragging only a non-file item over', async () => {
-  const { getByText } = render(
+  render(
     <DndProvider backend={HTML5Backend}>
       <DragAndDropImportNotebook>drop here</DragAndDropImportNotebook>
     </DndProvider>
   );
 
-  const dropElement = getByText('drop here');
+  const dropElement = screen.getByText('drop here');
   const normalBackgroundColor = findParentWithStyle(
     dropElement,
     'backgroundColor'
@@ -164,13 +164,13 @@ it('does not show a drop effect when dragging only a non-file item over', async 
 });
 
 it('does not show a drop effect when dragging only a file that is too large over', async () => {
-  const { getByText } = render(
+  render(
     <DndProvider backend={HTML5Backend}>
       <DragAndDropImportNotebook>drop here</DragAndDropImportNotebook>
     </DndProvider>
   );
 
-  const dropElement = getByText('drop here');
+  const dropElement = screen.getByText('drop here');
   const files = [tooLargeFile];
   const normalBackgroundColor = findParentWithStyle(
     dropElement,
@@ -191,7 +191,7 @@ it('does not show a drop effect when dragging only a file that is too large over
 
 it('emits an import event when dropping for only the acceptable file', async () => {
   const handleImport = jest.fn();
-  const { getByText } = render(
+  render(
     <DndProvider backend={HTML5Backend}>
       <DragAndDropImportNotebook onImport={handleImport}>
         drop here
@@ -199,7 +199,7 @@ it('emits an import event when dropping for only the acceptable file', async () 
     </DndProvider>
   );
 
-  const dropElement = getByText('drop here');
+  const dropElement = screen.getByText('drop here');
   const files = [textFile, tooLargeFile, validFile];
   fireEvent.dragEnter(dropElement, fileDragEventProps(files));
   fireEvent.dragOver(dropElement, fileDragEventProps(files));
@@ -207,6 +207,9 @@ it('emits an import event when dropping for only the acceptable file', async () 
 
   await waitFor(() => {
     expect(handleImport).toHaveBeenCalledTimes(1);
+  });
+
+  await waitFor(() => {
     expect(handleImport).toHaveBeenCalledWith('42');
   });
 });

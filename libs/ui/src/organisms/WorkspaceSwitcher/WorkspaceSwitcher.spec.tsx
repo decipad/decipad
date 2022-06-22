@@ -1,6 +1,6 @@
-import { ComponentProps } from 'react';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ComponentProps } from 'react';
 
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 
@@ -15,26 +15,26 @@ const props: ComponentProps<typeof WorkspaceSwitcher> = {
 };
 
 it('shows the active workspace name', () => {
-  const { getByText } = render(
+  render(
     <WorkspaceSwitcher
       {...props}
       activeWorkspace={{ ...props.activeWorkspace, name: 'My WS' }}
     />
   );
-  expect(getByText('My WS')).toBeVisible();
+  expect(screen.getByText('My WS')).toBeVisible();
 });
 
 it('opens and closes a workspace menu', async () => {
-  const { getByText, queryByText, getByTitle } = render(
+  render(
     <WorkspaceSwitcher
       {...props}
       otherWorkspaces={[{ name: 'Other WS', id: '0', numberOfMembers: 1 }]}
     />
   );
 
-  await userEvent.click(getByTitle(/expand/i));
-  expect(getByText('Other WS')).toBeVisible();
+  await userEvent.click(screen.getByTitle(/expand/i));
+  expect(screen.getByText('Other WS')).toBeVisible();
 
-  await userEvent.click(getByTitle(/collapse/i));
-  expect(queryByText('Other WS')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByTitle(/collapse/i));
+  expect(screen.queryByText('Other WS')).not.toBeInTheDocument();
 });

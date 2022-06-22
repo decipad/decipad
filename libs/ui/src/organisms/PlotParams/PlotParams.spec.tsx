@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { PlotParams } from './PlotParams';
 
@@ -45,39 +45,41 @@ describe('PlotParams', () => {
   };
 
   it('has right selectors when mark type is bar', () => {
-    const { getByLabelText } = render(
-      <PlotParams {...params} markType="bar" />
-    );
-    expect(getByLabelText(expectedPropToLabelName.xColumnName)).toBeVisible();
-    expect(getByLabelText(expectedPropToLabelName.yColumnName)).toBeVisible();
+    render(<PlotParams {...params} markType="bar" />);
     expect(
-      getByLabelText(expectedPropToLabelName.sizeColumnName)
+      screen.getByLabelText(expectedPropToLabelName.xColumnName)
     ).toBeVisible();
     expect(
-      getByLabelText(expectedPropToLabelName.colorColumnName)
+      screen.getByLabelText(expectedPropToLabelName.yColumnName)
+    ).toBeVisible();
+    expect(
+      screen.getByLabelText(expectedPropToLabelName.sizeColumnName)
+    ).toBeVisible();
+    expect(
+      screen.getByLabelText(expectedPropToLabelName.colorColumnName)
     ).toBeVisible();
   });
 
   it('has right selectors when mark type is arc', () => {
-    const { getByLabelText } = render(
-      <PlotParams {...params} markType="arc" />
-    );
+    render(<PlotParams {...params} markType="arc" />);
     expect(
-      getByLabelText(expectedPropToLabelName.sizeColumnName)
+      screen.getByLabelText(expectedPropToLabelName.sizeColumnName)
     ).toBeVisible();
     expect(
-      getByLabelText(expectedPropToLabelName.thetaColumnName)
+      screen.getByLabelText(expectedPropToLabelName.thetaColumnName)
     ).toBeVisible();
     expect(
-      getByLabelText(expectedPropToLabelName.colorSchemeColumnName)
+      screen.getByLabelText(expectedPropToLabelName.colorSchemeColumnName)
     ).toBeVisible();
   });
 
   it('has right selectors when mark type is anything else', () => {
-    const { getByLabelText } = render(
-      <PlotParams {...params} markType="line" />
-    );
-    expect(getByLabelText(expectedPropToLabelName.xColumnName)).toBeVisible();
-    expect(getByLabelText(expectedPropToLabelName.yColumnName)).toBeVisible();
+    render(<PlotParams {...params} markType="line" />);
+    expect(
+      screen.getByLabelText(expectedPropToLabelName.xColumnName)
+    ).toBeVisible();
+    expect(
+      screen.getByLabelText(expectedPropToLabelName.yColumnName)
+    ).toBeVisible();
   });
 });

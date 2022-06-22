@@ -1,17 +1,17 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SlashCommandsMenu } from './SlashCommandsMenu';
 
 it('renders menuitems triggering different commands', async () => {
   const handleExecute = jest.fn();
-  const { getByText } = render(<SlashCommandsMenu onExecute={handleExecute} />);
+  render(<SlashCommandsMenu onExecute={handleExecute} />);
 
-  await userEvent.click(getByText(/calculation/i));
+  await userEvent.click(screen.getByText(/calculation/i));
   expect(handleExecute).toHaveBeenLastCalledWith(
     expect.stringContaining('calculation')
   );
 
-  await userEvent.click(getByText(/main.+heading/));
+  await userEvent.click(screen.getByText(/main.+heading/));
   expect(handleExecute).toHaveBeenLastCalledWith(
     expect.stringContaining('heading')
   );
@@ -68,35 +68,29 @@ it('focuses menuitems using tab and shift+tab', async () => {
 
 describe('search', () => {
   it('filters out non-matching groups and items', () => {
-    const { getByText, getAllByRole } = render(
-      <SlashCommandsMenu search="secondary" />
-    );
+    render(<SlashCommandsMenu search="secondary" />);
 
-    expect(getAllByRole('group')).toHaveLength(1);
-    expect(getAllByRole('menuitem')).toHaveLength(1);
+    expect(screen.getAllByRole('group')).toHaveLength(1);
+    expect(screen.getAllByRole('menuitem')).toHaveLength(1);
 
-    expect(getByText(/secondary.+heading/i)).toBeInTheDocument();
+    expect(screen.getByText(/secondary.+heading/i)).toBeInTheDocument();
   });
 
   it('shows all group items if the group matches', () => {
-    const { getByText, getAllByRole } = render(
-      <SlashCommandsMenu search="text" />
-    );
+    render(<SlashCommandsMenu search="text" />);
 
-    expect(getAllByRole('group')).toHaveLength(1);
-    expect(getAllByRole('menuitem')).toHaveLength(5);
+    expect(screen.getAllByRole('group')).toHaveLength(1);
+    expect(screen.getAllByRole('menuitem')).toHaveLength(5);
 
-    expect(getByText(/main.+heading/)).toBeInTheDocument();
-    expect(getByText(/secondary.+heading/)).toBeInTheDocument();
+    expect(screen.getByText(/main.+heading/)).toBeInTheDocument();
+    expect(screen.getByText(/secondary.+heading/)).toBeInTheDocument();
   });
 
   it('affects arrow key selection', async () => {
     const handleExecute = jest.fn();
-    const { getAllByRole } = render(
-      <SlashCommandsMenu search="calc" onExecute={handleExecute} />
-    );
+    render(<SlashCommandsMenu search="calc" onExecute={handleExecute} />);
 
-    expect(getAllByRole('menuitem')).toHaveLength(1);
+    expect(screen.getAllByRole('menuitem')).toHaveLength(1);
 
     await userEvent.keyboard('{arrowdown}{enter}');
     expect(handleExecute).toHaveBeenCalledTimes(1);

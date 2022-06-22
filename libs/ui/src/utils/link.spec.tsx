@@ -1,10 +1,10 @@
-import { FC } from 'react';
-import { useLocation, MemoryRouter, useNavigate } from 'react-router-dom';
-import { css } from '@emotion/react';
-import { render, fireEvent, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { docs } from '@decipad/routing';
 import { mockConsoleError } from '@decipad/testutils';
+import { css } from '@emotion/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { FC } from 'react';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { Anchor, resolveHref } from './link';
 
 describe('resolveHref', () => {
@@ -52,8 +52,8 @@ describe('resolveHref', () => {
 
 describe('Anchor', () => {
   it('renders the text in an anchor', () => {
-    const { getByText } = render(<Anchor href="/">text</Anchor>);
-    expect(getByText('text').tagName).toBe('A');
+    render(<Anchor href="/">text</Anchor>);
+    expect(screen.getByText('text').tagName).toBe('A');
   });
 
   describe.each`
@@ -69,10 +69,10 @@ describe('Anchor', () => {
       ${'internal link'}             | ${'/'}
     `("for an $linkDescription to '$href'", ({ href }) => {
       it('applies the href to the anchor', () => {
-        const { getByRole } = render(<Anchor href={href}>text</Anchor>, {
+        render(<Anchor href={href}>text</Anchor>, {
           wrapper,
         });
-        const anchor = getByRole('link') as HTMLAnchorElement;
+        const anchor = screen.getByRole('link') as HTMLAnchorElement;
         expect(new URL(anchor.href, window.location.href).href).toBe(
           new URL(href, window.location.href).href
         );
@@ -80,10 +80,12 @@ describe('Anchor', () => {
     });
 
     it('renders an inactive link without an href', () => {
-      const { getByText } = render(<Anchor href={undefined}>text</Anchor>, {
+      render(<Anchor href={undefined}>text</Anchor>, {
         wrapper,
       });
-      expect(getByText('text', { selector: 'a' })).not.toHaveAttribute('href');
+      expect(screen.getByText('text', { selector: 'a' })).not.toHaveAttribute(
+        'href'
+      );
     });
   });
 
@@ -94,32 +96,30 @@ describe('Anchor', () => {
     ${'internal server-side link'} | ${docs({}).page({ name: 'example' }).$}
   `('for an $linkDescription to $href', ({ href }) => {
     it('sets the anchor target to open in a new page', () => {
-      const { getByRole } = render(<Anchor href={href}>text</Anchor>);
-      const { target } = getByRole('link') as HTMLAnchorElement;
+      render(<Anchor href={href}>text</Anchor>);
+      const { target } = screen.getByRole('link') as HTMLAnchorElement;
       expect(target).toBe('_blank');
     });
 
     mockConsoleError();
     it('triggers a full page navigation on click', () => {
-      const { getByRole } = render(<Anchor href={href}>text</Anchor>);
-      const anchor = getByRole('link') as HTMLAnchorElement;
+      render(<Anchor href={href}>text</Anchor>);
+      const anchor = screen.getByRole('link') as HTMLAnchorElement;
       expect(fireEvent.click(anchor)).toBe(true);
     });
   });
   describe('for an external link', () => {
     it('secures the link against third parties', () => {
-      const { getByRole } = render(
-        <Anchor href="https://example.com">text</Anchor>
-      );
-      const { relList } = getByRole('link') as HTMLAnchorElement;
+      render(<Anchor href="https://example.com">text</Anchor>);
+      const { relList } = screen.getByRole('link') as HTMLAnchorElement;
       expect(relList).toContain('noreferrer');
       expect(relList).toContain('noopener');
     });
   });
   describe('for an internal serer-side link', () => {
     it('does not secure the link against third parties', () => {
-      const { getByRole } = render(<Anchor href={docs({}).$}>text</Anchor>);
-      const { relList } = getByRole('link') as HTMLAnchorElement;
+      render(<Anchor href={docs({}).$}>text</Anchor>);
+      const { relList } = screen.getByRole('link') as HTMLAnchorElement;
       expect(relList).not.toContain('noreferrer');
       expect(relList).not.toContain('noopener');
     });
@@ -131,16 +131,16 @@ describe('Anchor', () => {
     ${'without a router'} | ${undefined}
   `('for an internal link $description', ({ wrapper }) => {
     it('does not set the anchor target', () => {
-      const { getByRole } = render(<Anchor href="/">text</Anchor>, {
+      render(<Anchor href="/">text</Anchor>, {
         wrapper,
       });
-      const { target } = getByRole('link') as HTMLAnchorElement;
+      const { target } = screen.getByRole('link') as HTMLAnchorElement;
       expect(target).toBe('');
     });
 
     it('does not secure the link against third parties', () => {
-      const { getByRole } = render(<Anchor href="/">text</Anchor>, { wrapper });
-      const { relList } = getByRole('link') as HTMLAnchorElement;
+      render(<Anchor href="/">text</Anchor>, { wrapper });
+      const { relList } = screen.getByRole('link') as HTMLAnchorElement;
       expect(relList).not.toContain('noreferrer');
       expect(relList).not.toContain('noopener');
     });
@@ -149,7 +149,7 @@ describe('Anchor', () => {
   describe('for an internal link with a router', () => {
     mockConsoleError();
     it('does not trigger a full page navigation on click', () => {
-      const { getByRole } = render(
+      render(
         <Anchor
           href={`${window.location.protocol}//${window.location.host}/page?query#fragment`}
         >
@@ -157,22 +157,22 @@ describe('Anchor', () => {
         </Anchor>,
         { wrapper: MemoryRouter }
       );
-      const anchor = getByRole('link') as HTMLAnchorElement;
+      const anchor = screen.getByRole('link') as HTMLAnchorElement;
       expect(fireEvent.click(anchor)).toBe(false);
     });
 
     it('smoothly scrolls the anchor referenced by the fragment into view', async () => {
-      const { getByRole } = render(
+      render(
         <>
           <Anchor href={`#fragment`}>text</Anchor>
           <main id="fragment">text</main>
         </>,
         { wrapper: MemoryRouter }
       );
-      const main = getByRole('main');
+      const main = screen.getByRole('main');
       const spyScrollIntoView = jest.spyOn(main, 'scrollIntoView');
 
-      await userEvent.click(getByRole('link'));
+      await userEvent.click(screen.getByRole('link'));
       await waitFor(() =>
         expect(spyScrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' })
       );
@@ -180,17 +180,19 @@ describe('Anchor', () => {
 
     describe('and active styles', () => {
       it('applies the active styles only when on the right page', async () => {
-        const { getByText } = render(
+        render(
           <MemoryRouter>
             <Anchor href="/page" activeStyles={css({ color: 'red' })}>
               text
             </Anchor>
           </MemoryRouter>
         );
-        expect(getComputedStyle(getByText('text')).color).not.toBe('red');
+        expect(getComputedStyle(screen.getByText('text')).color).not.toBe(
+          'red'
+        );
 
-        await userEvent.click(getByText('text'));
-        expect(getComputedStyle(getByText('text')).color).toBe('red');
+        await userEvent.click(screen.getByText('text'));
+        expect(getComputedStyle(screen.getByText('text')).color).toBe('red');
       });
 
       it('does not apply the active styles when on a sub page and exact is set', async () => {
@@ -199,7 +201,7 @@ describe('Anchor', () => {
           console.error(useLocation());
           return <button onClick={() => navigate('child')}>child</button>;
         };
-        const { getByText } = render(
+        render(
           <MemoryRouter initialEntries={['/page']}>
             <Anchor exact href="/page" activeStyles={css({ color: 'red' })}>
               text
@@ -207,10 +209,12 @@ describe('Anchor', () => {
             <NavigateToChild />
           </MemoryRouter>
         );
-        expect(getComputedStyle(getByText('text')).color).toBe('red');
+        expect(getComputedStyle(screen.getByText('text')).color).toBe('red');
 
-        await userEvent.click(getByText('child'));
-        expect(getComputedStyle(getByText('text')).color).not.toBe('red');
+        await userEvent.click(screen.getByText('child'));
+        expect(getComputedStyle(screen.getByText('text')).color).not.toBe(
+          'red'
+        );
       });
     });
   });

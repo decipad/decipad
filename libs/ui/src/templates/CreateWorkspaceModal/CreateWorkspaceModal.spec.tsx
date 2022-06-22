@@ -1,4 +1,4 @@
-import { act, render, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { CreateWorkspaceModal } from './CreateWorkspaceModal';
@@ -9,23 +9,22 @@ const props: ComponentProps<typeof CreateWorkspaceModal> = {
 };
 
 it('cannot create a workspace in its initial state', () => {
-  const { getByRole } = render(<CreateWorkspaceModal {...props} />);
-  expect(getByRole('button')).toBeDisabled();
+  render(<CreateWorkspaceModal {...props} />);
+  expect(screen.getByRole('button')).toBeDisabled();
 });
 
 it('emits a create event when typings a workspace name and submitting', async () => {
   const handleCreate = jest.fn();
-  const { getByRole, getByPlaceholderText } = render(
-    <CreateWorkspaceModal {...props} onCreate={handleCreate} />
-  );
+  render(<CreateWorkspaceModal {...props} onCreate={handleCreate} />);
 
-  await userEvent.type(getByPlaceholderText(/workspace/i), 'My Workspace');
-  await userEvent.click(getByRole('button'));
-  await act(async () => {
-    await waitFor(() =>
-      expect(handleCreate).toHaveBeenCalledWith('My Workspace')
-    );
-  });
+  await userEvent.type(
+    screen.getByPlaceholderText(/workspace/i),
+    'My Workspace'
+  );
+  await userEvent.click(screen.getByRole('button'));
+  await waitFor(() =>
+    expect(handleCreate).toHaveBeenCalledWith('My Workspace')
+  );
 });
 
 it('disables workspace creation while already submitting', async () => {
@@ -35,20 +34,22 @@ it('disables workspace creation while already submitting', async () => {
       resolveCreation = resolve;
     })
   );
-  const { getByRole, getByPlaceholderText } = render(
-    <CreateWorkspaceModal {...props} onCreate={handleCreate} />
-  );
+  render(<CreateWorkspaceModal {...props} onCreate={handleCreate} />);
 
   try {
-    await userEvent.type(getByPlaceholderText(/workspace/i), 'My Workspace');
-    await userEvent.click(getByRole('button'));
-    expect(getByRole('button')).toBeDisabled();
+    await userEvent.type(
+      screen.getByPlaceholderText(/workspace/i),
+      'My Workspace'
+    );
+    await userEvent.click(screen.getByRole('button'));
+    expect(screen.getByRole('button')).toBeDisabled();
   } finally {
     await act(async () => {
       resolveCreation();
-      await waitFor(() => {
-        expect(getByRole('button')).not.toBeDisabled();
-      });
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button')).not.toBeDisabled();
     });
   }
 });

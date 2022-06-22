@@ -1,26 +1,22 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { ErrorPage } from './ErrorPage';
 
 const props: ComponentProps<typeof ErrorPage> = { Heading: 'h1' };
 
 it('changes the back link if the user is authenticated', () => {
-  const { getByRole, rerender } = render(
-    <ErrorPage {...props} authenticated={false} />
-  );
-  const unauthenticatedBackLink = getByRole('link').getAttribute('href');
+  const { rerender } = render(<ErrorPage {...props} authenticated={false} />);
+  const unauthenticatedBackLink = screen.getByRole('link').getAttribute('href');
 
   rerender(<ErrorPage {...props} authenticated />);
-  const authenticatedBackLink = getByRole('link').getAttribute('href');
+  const authenticatedBackLink = screen.getByRole('link').getAttribute('href');
 
   expect(authenticatedBackLink).not.toEqual(unauthenticatedBackLink);
 });
 
 it('shows default text for an unknown error', () => {
-  const { getAllByText } = render(
-    <ErrorPage {...props} wellKnown={undefined} />
-  );
-  expect(getAllByText(/.+/).map(({ textContent }) => textContent))
+  render(<ErrorPage {...props} wellKnown={undefined} />);
+  expect(screen.getAllByText(/.+/).map(({ textContent }) => textContent))
     .toMatchInlineSnapshot(`
     Array [
       "Sorry, we did something wrong",
@@ -30,8 +26,8 @@ it('shows default text for an unknown error', () => {
 });
 
 it('shows explanatory text for a 404 error', () => {
-  const { getAllByText } = render(<ErrorPage {...props} wellKnown="404" />);
-  expect(getAllByText(/.+/).map(({ textContent }) => textContent))
+  render(<ErrorPage {...props} wellKnown="404" />);
+  expect(screen.getAllByText(/.+/).map(({ textContent }) => textContent))
     .toMatchInlineSnapshot(`
     Array [
       "Something went wrong",
@@ -43,8 +39,8 @@ it('shows explanatory text for a 404 error', () => {
 });
 
 it('shows explanatory text for a 500 error', () => {
-  const { getAllByText } = render(<ErrorPage {...props} wellKnown="500" />);
-  expect(getAllByText(/.+/).map(({ textContent }) => textContent))
+  render(<ErrorPage {...props} wellKnown="500" />);
+  expect(screen.getAllByText(/.+/).map(({ textContent }) => textContent))
     .toMatchInlineSnapshot(`
     Array [
       "Sorry, we did something wrong",

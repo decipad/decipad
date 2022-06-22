@@ -1,16 +1,16 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { VerifyEmail } from './VerifyEmail';
 
 describe('Email confirmation page', () => {
   it('renders the correct title', () => {
-    const { getByText } = render(<VerifyEmail />);
+    render(<VerifyEmail />);
 
-    expect(getByText(/check.+email/i)).toBeInTheDocument();
+    expect(screen.getByText(/check.+email/i)).toBeInTheDocument();
   });
 
   it('renders a back to login page button', () => {
-    const { getByRole } = render(<VerifyEmail />);
+    render(<VerifyEmail />);
 
-    expect(getByRole('link')).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/');
   });
 });

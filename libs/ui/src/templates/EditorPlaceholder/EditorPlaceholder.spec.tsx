@@ -1,12 +1,12 @@
 import { findParentWithStyle } from '@decipad/dom-test-utils';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { EditorPlaceholder } from './EditorPlaceholder';
 
 describe('Editor placeholder template', () => {
   it('renders the heading placeholder', () => {
-    const { getAllByRole } = render(<EditorPlaceholder />);
+    render(<EditorPlaceholder />);
 
-    const placeholders = getAllByRole('presentation');
+    const placeholders = screen.getAllByRole('presentation');
 
     const header = placeholders[0];
 
@@ -20,8 +20,8 @@ describe('Editor placeholder template', () => {
   });
 
   it('renders 8 total placeholders', () => {
-    const { getAllByRole } = render(<EditorPlaceholder />);
+    render(<EditorPlaceholder />);
 
-    expect(getAllByRole('presentation').length).toBe(8);
+    expect(screen.getAllByRole('presentation').length).toBe(8);
   });
 });

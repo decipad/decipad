@@ -1,13 +1,13 @@
-import { act, render } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LoginPage } from './LoginPage';
 
 describe('Login page', () => {
   it('disables the button when the input value is not a valid email', async () => {
-    const { getByRole } = render(<LoginPage onSubmit={jest.fn()} />);
+    render(<LoginPage onSubmit={jest.fn()} />);
 
-    const input = getByRole('textbox');
-    const submitButton = getByRole('button');
+    const input = screen.getByRole('textbox');
+    const submitButton = screen.getByRole('button');
 
     expect(submitButton).toHaveAttribute('disabled');
 
@@ -19,13 +19,13 @@ describe('Login page', () => {
   });
 
   it('emits a submit event when typing an email and clicking continue', async () => {
-    const { getByText, getByRole } = render(<LoginPage onSubmit={jest.fn()} />);
+    render(<LoginPage onSubmit={jest.fn()} />);
 
-    const input = getByRole('textbox');
+    const input = screen.getByRole('textbox');
     expect(input).toHaveAttribute('type', 'email');
 
     await userEvent.type(input, 'johndoe@example.com');
-    await userEvent.click(getByText(/continue/i));
+    await userEvent.click(screen.getByText(/continue/i));
   });
 
   it('disables the button while submitting', async () => {
@@ -35,21 +35,19 @@ describe('Login page', () => {
         resolveSubmit = resolve;
       })
     );
-    const { findByText, getByRole } = render(
-      <LoginPage onSubmit={handleSubmit} />
-    );
+    render(<LoginPage onSubmit={handleSubmit} />);
 
-    const input = getByRole('textbox');
+    const input = screen.getByRole('textbox');
     expect(input).toHaveAttribute('type', 'email');
 
     await userEvent.type(input, 'johndoe@example.com');
-    await userEvent.click(await findByText(/continue/i));
+    await userEvent.click(await screen.findByText(/continue/i));
 
-    expect(await findByText(/continue/i)).toBeDisabled();
+    expect(await screen.findByText(/continue/i)).toBeDisabled();
 
     await act(async () => {
       resolveSubmit();
     });
-    expect(await findByText(/continue/i)).not.toBeDisabled();
+    expect(await screen.findByText(/continue/i)).not.toBeDisabled();
   });
 });

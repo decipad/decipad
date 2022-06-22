@@ -1,5 +1,5 @@
 import { findParentWithStyle } from '@decipad/dom-test-utils';
-import { getByTitle, render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { DndProvider } from 'react-dnd';
@@ -12,15 +12,15 @@ const props: ComponentProps<typeof NotebookList> = {
 };
 
 it('renders a CTA to create a notebook if there are none', () => {
-  const { getByText } = render(
+  render(
     <DndProvider backend={HTML5Backend}>
       <NotebookList {...props} notebooks={[]} />
     </DndProvider>
   );
-  expect(getByText(/create/i)).toBeVisible();
+  expect(screen.getByText(/create/i)).toBeVisible();
 });
 it('renders a list of notebooks', () => {
-  const { getAllByRole } = render(
+  render(
     <DndProvider backend={HTML5Backend}>
       <NotebookList
         {...props}
@@ -46,7 +46,7 @@ it('renders a list of notebooks', () => {
     </DndProvider>
   );
   expect(
-    getAllByRole('listitem').map(({ textContent }) => textContent)
+    screen.getAllByRole('listitem').map(({ textContent }) => textContent)
   ).toEqual([
     expect.stringContaining('First'),
     expect.stringContaining('Second'),
@@ -54,7 +54,7 @@ it('renders a list of notebooks', () => {
 });
 
 it('renders an item with actions open on top', async () => {
-  const { getByText } = render(
+  render(
     <DndProvider backend={HTML5Backend}>
       <NotebookList
         {...props}
@@ -79,19 +79,18 @@ it('renders an item with actions open on top', async () => {
       />
     </DndProvider>
   );
-  await userEvent.click(
-    getByTitle(getByText('First').closest('li')!, /ellipsis/i)
-  );
+  const [first] = screen.getAllByTitle(/ellipsis/i);
+  await userEvent.click(first);
 
   expect(
-    Number(findParentWithStyle(getByText('First'), 'zIndex')!.zIndex)
+    Number(findParentWithStyle(screen.getByText('First'), 'zIndex')!.zIndex)
   ).toBeGreaterThan(
-    Number(findParentWithStyle(getByText('Second'), 'zIndex')!.zIndex)
+    Number(findParentWithStyle(screen.getByText('Second'), 'zIndex')!.zIndex)
   );
 });
 
 it('only allows one open actions menu at a time', async () => {
-  const { getByText } = render(
+  render(
     <DndProvider backend={HTML5Backend}>
       <NotebookList
         {...props}
@@ -116,19 +115,18 @@ it('only allows one open actions menu at a time', async () => {
       />
     </DndProvider>
   );
-  await userEvent.click(
-    getByTitle(getByText('Second').closest('li')!, /ellipsis/i)
-  );
-  await userEvent.click(
-    getByTitle(getByText('First').closest('li')!, /ellipsis/i)
-  );
+  const [first, second] = screen.getAllByTitle(/ellipsis/i);
+  await userEvent.click(second);
+  await userEvent.click(first);
 
-  expect(getByText('First').closest('li')).toContainElement(getByText(/dup/i));
+  expect(screen.getByText('First').closest('li')).toContainElement(
+    screen.getByText(/dup/i)
+  );
 });
 
 it('emits duplicate events', async () => {
   const handleDuplicate = jest.fn();
-  const { getByText } = render(
+  render(
     <DndProvider backend={HTML5Backend}>
       <NotebookList
         {...props}
@@ -155,15 +153,15 @@ it('emits duplicate events', async () => {
     </DndProvider>
   );
 
-  await userEvent.click(
-    getByTitle(getByText('Second').closest('li')!, /ellipsis/i)
-  );
-  await userEvent.click(getByText(/dup/i, { selector: 'button' }));
+  const [, second] = screen.getAllByTitle(/ellipsis/i);
+
+  await userEvent.click(second);
+  await userEvent.click(screen.getByText(/dup/i, { selector: 'button' }));
   expect(handleDuplicate).toHaveBeenCalledWith('1');
 });
 it('emits delete events', async () => {
   const handleDelete = jest.fn();
-  const { getByText } = render(
+  render(
     <DndProvider backend={HTML5Backend}>
       <NotebookList
         {...props}
@@ -190,9 +188,11 @@ it('emits delete events', async () => {
     </DndProvider>
   );
 
+  const [, second] = screen.getAllByTitle(/ellipsis/i);
+
+  await userEvent.click(second);
   await userEvent.click(
-    getByTitle(getByText('Second').closest('li')!, /ellipsis/i)
+    screen.getByText(/delete|remove/i, { selector: 'button' })
   );
-  await userEvent.click(getByText(/delete|remove/i, { selector: 'button' }));
   expect(handleDelete).toHaveBeenCalledWith('1');
 });

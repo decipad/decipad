@@ -44,6 +44,7 @@ describe.each(iconExports)('the %s icon', (_name, Icon) => {
         variant="down"
       />
     );
+    // eslint-disable-next-line testing-library/no-container
     const svg = container.querySelector('svg');
     expect(svg).not.toHaveAttribute('width');
     expect(svg).not.toHaveAttribute('height');

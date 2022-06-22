@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { TableData } from '../../atoms';
 import { TableRow } from '../../molecules';
 import { Table } from './Table';
@@ -25,10 +25,10 @@ const body = (
 );
 
 it('renders children', () => {
-  const { getAllByRole } = render(<Table>{body}</Table>);
+  render(<Table>{body}</Table>);
 
-  const rows = getAllByRole('row');
-  const cells = getAllByRole('cell');
+  const rows = screen.getAllByRole('row');
+  const cells = screen.getAllByRole('cell');
 
   expect(rows).toHaveLength(2);
   expect(cells).toHaveLength(4);

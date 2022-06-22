@@ -1,13 +1,14 @@
-import { FC } from 'react';
-import {
-  render,
-  getAllByRole as getAllDescendantsByRole,
-} from '@testing-library/react';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
 import {
   ResultsContextItem,
   TestResultsProvider,
 } from '@decipad/react-contexts';
+import {
+  getAllByRole as getAllDescendantsByRole,
+  render,
+  screen,
+} from '@testing-library/react';
+import { FC } from 'react';
 import { runCode } from '../../test-utils';
 
 import { ColumnResult } from '..';
@@ -21,12 +22,10 @@ function withResultContextWrapper(
 }
 
 it('renders a single column table', async () => {
-  const { getAllByRole } = render(
-    <ColumnResult {...await runCode('[1, 2, 3]')} />
-  );
+  render(<ColumnResult {...await runCode('[1, 2, 3]')} />);
 
-  const rows = getAllByRole('row');
-  const cells = getAllByRole('cell');
+  const rows = screen.getAllByRole('row');
+  const cells = screen.getAllByRole('cell');
 
   expect(rows).toHaveLength(3);
   expect(cells).toHaveLength(3);
@@ -34,12 +33,10 @@ it('renders a single column table', async () => {
 });
 
 it('renders padding on cells contents', async () => {
-  const { getByText } = render(
-    <ColumnResult {...await runCode('[1, 2, 3]')} />
-  );
+  render(<ColumnResult {...await runCode('[1, 2, 3]')} />);
 
   const cellPaddings = ['1', '2', '3']
-    .map((text) => getByText(text))
+    .map((text) => screen.getByText(text))
     .map((cell) => findParentWithStyle(cell, 'paddingLeft')!.paddingLeft);
   expect(cellPaddings).toEqual([
     expect.stringMatching(/.+/),
@@ -60,28 +57,25 @@ describe('dimensions', () => {
   const indexLabels = new Map([['table', ['A', 'B', 'C']]]);
 
   it('renders a bidimensional column', async () => {
-    const { container } = render(<ColumnResult {...await runCode(code)} />, {
+    render(<ColumnResult {...await runCode(code)} />, {
       wrapper: withResultContextWrapper({ indexLabels }),
     });
 
     const dimensions = getAllDescendantsByRole(
-      container.querySelector('table')!,
+      screen.getAllByRole('table')[0],
       'table'
     );
 
     expect(dimensions).toHaveLength(3);
   });
 
-  it('renders labelsz', async () => {
-    const { container, getAllByRole } = render(
-      <ColumnResult {...await runCode(code)} />,
-      {
-        wrapper: withResultContextWrapper({ indexLabels }),
-      }
-    );
+  it('renders labels', async () => {
+    render(<ColumnResult {...await runCode(code)} />, {
+      wrapper: withResultContextWrapper({ indexLabels }),
+    });
 
-    const topLevelTable = container.querySelector('table')!;
-    const cells = getAllByRole(
+    const topLevelTable = screen.getAllByRole('table')[0];
+    const cells = screen.getAllByRole(
       (role, element) =>
         role === 'cell' &&
         element?.parentElement?.closest('table') === topLevelTable
@@ -101,12 +95,12 @@ describe('dimensions', () => {
   });
 
   it('renders left padding on cells of an unlabelled dimension containing another dimension', async () => {
-    const { container } = render(<ColumnResult {...await runCode(code)} />, {
+    render(<ColumnResult {...await runCode(code)} />, {
       wrapper: withResultContextWrapper({ indexLabels }),
     });
 
     const dimensions = getAllDescendantsByRole(
-      container.querySelector('table')!,
+      screen.getAllByRole('table')[0],
       'table'
     );
 
@@ -129,12 +123,12 @@ describe('dimensions', () => {
       list = [1, 2, 3]
       table.H2 + list
     `;
-    const { container } = render(<ColumnResult {...await runCode(newCode)} />, {
+    render(<ColumnResult {...await runCode(newCode)} />, {
       wrapper: withResultContextWrapper({ indexLabels }),
     });
 
     const dimensions = getAllDescendantsByRole(
-      container.querySelector('table')!,
+      screen.getAllByRole('table')[0],
       'table'
     );
 

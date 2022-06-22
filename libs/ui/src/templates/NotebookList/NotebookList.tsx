@@ -65,6 +65,7 @@ export const NotebookList = ({
               {notebooks.map(({ id, ...notebook }, i) => (
                 <li
                   key={id}
+                  data-testid={notebook.name}
                   css={{
                     position: 'relative',
                     zIndex: openActionsId === id ? 1 : 0,

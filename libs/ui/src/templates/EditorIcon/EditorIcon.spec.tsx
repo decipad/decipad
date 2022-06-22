@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { EditorIcon } from '..';
 
@@ -8,12 +8,12 @@ const props: ComponentProps<typeof EditorIcon> = {
 };
 
 it('renders the initial icon', () => {
-  const { getByTitle } = render(<EditorIcon {...props} icon="Spider" />);
+  render(<EditorIcon {...props} icon="Spider" />);
 
-  expect(getByTitle(/spider/i)).toBeInTheDocument();
+  expect(screen.getByTitle(/spider/i)).toBeInTheDocument();
 });
 
 it('has a popup', () => {
-  const { queryByRole } = render(<EditorIcon {...props} readOnly={false} />);
-  expect(queryByRole('button')).toBeInTheDocument();
+  render(<EditorIcon {...props} readOnly={false} />);
+  expect(screen.getByRole('button')).toBeInTheDocument();
 });

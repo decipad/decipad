@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import domToPlaywright from 'dom-to-playwright';
 import { TableData } from '../../atoms';
 import { TableRow } from '../../molecules';
@@ -21,11 +21,11 @@ const body = (
 
 describe('border prop', () => {
   it('displays the inner borders', async () => {
-    const { getAllByRole } = render(<Table border="inner">{body}</Table>);
+    render(<Table border="inner">{body}</Table>);
 
     const { select } = await domToPlaywright(page, document);
 
-    const cells = getAllByRole('cell');
+    const cells = screen.getAllByRole('cell');
     const cellStyles = await Promise.all(
       cells.map((cell) =>
         page.$eval(select(cell), (elem) => getComputedStyle(elem))
@@ -54,11 +54,11 @@ describe('border prop', () => {
   });
 
   it('displays all borders by default', async () => {
-    const { getAllByRole } = render(<Table>{body}</Table>);
+    render(<Table>{body}</Table>);
 
     const { select } = await domToPlaywright(page, document);
 
-    const cells = getAllByRole('cell');
+    const cells = screen.getAllByRole('cell');
     const cellStyles = await Promise.all(
       cells.map((cell) =>
         page.$eval(select(cell), (elem) => getComputedStyle(elem))

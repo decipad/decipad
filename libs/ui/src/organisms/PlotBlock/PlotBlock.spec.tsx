@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { PlotBlock } from './PlotBlock';
 
@@ -69,23 +69,19 @@ const plotProps: ComponentProps<typeof PlotBlock> = {
 };
 
 it('displays the plot params unless readonly', () => {
-  const { getByLabelText, queryByLabelText, rerender } = render(
-    <PlotBlock {...plotProps} readOnly={false} />
-  );
-  expect(getByLabelText(/table/i)).toBeVisible();
+  const { rerender } = render(<PlotBlock {...plotProps} readOnly={false} />);
+  expect(screen.getByLabelText(/table/i)).toBeVisible();
 
   rerender(<PlotBlock {...plotProps} readOnly />);
-  expect(queryByLabelText(/table/i)).not.toBeInTheDocument();
+  expect(screen.queryByLabelText(/table/i)).not.toBeInTheDocument();
 });
 
 it('shows a given error message', () => {
-  const { getByText } = render(
-    <PlotBlock {...plotProps} errorMessage="Oopsie whoopsie." />
-  );
-  expect(getByText('Oopsie whoopsie.')).toBeVisible();
+  render(<PlotBlock {...plotProps} errorMessage="Oopsie whoopsie." />);
+  expect(screen.getByText('Oopsie whoopsie.')).toBeVisible();
 });
 
 it('renders a plot with the given result', async () => {
-  const { findAllByText } = render(<PlotBlock {...plotProps} />);
-  expect(await findAllByText(firstDataLabel)).not.toHaveLength(0);
+  render(<PlotBlock {...plotProps} />);
+  expect(await screen.findAllByText(firstDataLabel)).not.toHaveLength(0);
 });

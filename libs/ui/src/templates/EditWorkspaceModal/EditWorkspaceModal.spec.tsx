@@ -1,4 +1,4 @@
-import { act, render, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { EditWorkspaceModal } from './EditWorkspaceModal';
@@ -10,61 +10,55 @@ const props: ComponentProps<typeof EditWorkspaceModal> = {
 };
 
 it('prepopulates the rename field with the old name', () => {
-  const { getByPlaceholderText } = render(
-    <EditWorkspaceModal {...props} name="Example Workspace" />
+  render(<EditWorkspaceModal {...props} name="Example Workspace" />);
+  expect(screen.getByPlaceholderText(/renamed/i)).toHaveValue(
+    'Example Workspace'
   );
-  expect(getByPlaceholderText(/renamed/i)).toHaveValue('Example Workspace');
 });
 
 it('cannot rename to the old name', () => {
-  const { getByText } = render(<EditWorkspaceModal {...props} />);
-  expect(getByText(/rename/i, { selector: 'button' })).toBeDisabled();
+  render(<EditWorkspaceModal {...props} />);
+  expect(screen.getByText(/rename/i, { selector: 'button' })).toBeDisabled();
 });
 
 it('cannot rename to an empty name', async () => {
-  const { getByText, getByPlaceholderText } = render(
-    <EditWorkspaceModal {...props} />
-  );
-  await userEvent.clear(getByPlaceholderText(/renamed/i));
-  expect(getByText(/rename/i, { selector: 'button' })).toBeDisabled();
+  render(<EditWorkspaceModal {...props} />);
+  await userEvent.clear(screen.getByPlaceholderText(/renamed/i));
+  expect(screen.getByText(/rename/i, { selector: 'button' })).toBeDisabled();
 });
 
 it('emits a rename event when typing a new workspace name and submitting', async () => {
   const handleRename = jest.fn();
-  const { getByText, getByPlaceholderText } = render(
-    <EditWorkspaceModal {...props} onRename={handleRename} />
-  );
+  render(<EditWorkspaceModal {...props} onRename={handleRename} />);
 
-  await userEvent.type(getByPlaceholderText(/renamed/i), 'new');
-  await userEvent.click(getByText(/rename/i, { selector: 'button' }));
-  await act(async () => {
-    await waitFor(() =>
-      expect(handleRename).toHaveBeenCalledWith(expect.stringMatching(/new$/))
-    );
-  });
+  await userEvent.type(screen.getByPlaceholderText(/renamed/i), 'new');
+  await userEvent.click(screen.getByText(/rename/i, { selector: 'button' }));
+  await waitFor(() =>
+    expect(handleRename).toHaveBeenCalledWith(expect.stringMatching(/new$/))
+  );
 });
 
 describe('with allowDelete', () => {
   it('shows a delete button', () => {
-    const { getByText, queryByText, rerender } = render(
+    const { rerender } = render(
       <EditWorkspaceModal {...props} allowDelete={false} />
     );
     expect(
-      queryByText(/delete/i, { selector: 'button' })
+      screen.queryByText(/delete/i, { selector: 'button' })
     ).not.toBeInTheDocument();
 
     rerender(<EditWorkspaceModal {...props} allowDelete />);
-    expect(getByText(/delete/i, { selector: 'button' })).toBeVisible();
+    expect(screen.getByText(/delete/i, { selector: 'button' })).toBeVisible();
   });
 
   it('cannot delete without typing the confirmation prompt', () => {
-    const { getByText } = render(<EditWorkspaceModal {...props} allowDelete />);
-    expect(getByText(/delete/i, { selector: 'button' })).toBeDisabled();
+    render(<EditWorkspaceModal {...props} allowDelete />);
+    expect(screen.getByText(/delete/i, { selector: 'button' })).toBeDisabled();
   });
 
   it('emits a delete event when typing the workspace name into the confirmation prompt and submitting', async () => {
     const handleDelete = jest.fn();
-    const { getByText, getByPlaceholderText } = render(
+    render(
       <EditWorkspaceModal
         {...props}
         name="The Name"
@@ -73,11 +67,12 @@ describe('with allowDelete', () => {
       />
     );
 
-    await userEvent.type(getByPlaceholderText(/workspace name/i), 'The Name');
-    await userEvent.click(getByText(/delete/i, { selector: 'button' }));
-    await act(async () => {
-      await waitFor(() => expect(handleDelete).toHaveBeenCalled());
-    });
+    await userEvent.type(
+      screen.getByPlaceholderText(/workspace name/i),
+      'The Name'
+    );
+    await userEvent.click(screen.getByText(/delete/i, { selector: 'button' }));
+    await waitFor(() => expect(handleDelete).toHaveBeenCalled());
   });
 
   it('disables all buttons while deleting', async () => {
@@ -87,7 +82,7 @@ describe('with allowDelete', () => {
         resolveDeletion = resolve;
       })
     );
-    const { getByText, getByPlaceholderText } = render(
+    render(
       <EditWorkspaceModal
         {...props}
         name="The Name"
@@ -97,18 +92,25 @@ describe('with allowDelete', () => {
     );
 
     try {
-      await userEvent.type(getByPlaceholderText(/workspace name/i), 'The Name');
-      await userEvent.click(getByText(/delete/i, { selector: 'button' }));
-      expect(getByText(/rename/i, { selector: 'button' })).toBeDisabled();
-      expect(getByText(/delete/i, { selector: 'button' })).toBeDisabled();
+      await userEvent.type(
+        screen.getByPlaceholderText(/workspace name/i),
+        'The Name'
+      );
+      await userEvent.click(
+        screen.getByText(/delete/i, { selector: 'button' })
+      );
+      expect(
+        screen.getByText(/rename/i, { selector: 'button' })
+      ).toBeDisabled();
+      expect(
+        screen.getByText(/delete/i, { selector: 'button' })
+      ).toBeDisabled();
     } finally {
-      await act(async () => {
-        resolveDeletion();
-        await waitFor(() => {
-          expect(
-            getByText(/delete/i, { selector: 'button' })
-          ).not.toBeDisabled();
-        });
+      resolveDeletion();
+      await waitFor(() => {
+        expect(
+          screen.getByText(/delete/i, { selector: 'button' })
+        ).not.toBeDisabled();
       });
     }
   });

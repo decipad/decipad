@@ -1,7 +1,7 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { LoadingIndicator } from './LoadingIndicator';
 
 it('renders a loading indicator', () => {
-  const { getByTitle } = render(<LoadingIndicator />);
-  expect(getByTitle(/loading/i)).toBeInTheDocument();
+  render(<LoadingIndicator />);
+  expect(screen.getByTitle(/loading/i)).toBeInTheDocument();
 });

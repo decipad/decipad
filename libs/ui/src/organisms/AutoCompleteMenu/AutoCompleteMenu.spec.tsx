@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AutoCompleteMenu } from './AutoCompleteMenu';
 
@@ -10,16 +10,16 @@ const identifiers = ['OneVar', 'OtherVar', 'AnotherVar'].map((n) => ({
 
 it('renders menuitems triggering different commands', async () => {
   const handleExecute = jest.fn();
-  const { getByText } = render(
+  render(
     <AutoCompleteMenu onExecuteItem={handleExecute} identifiers={identifiers} />
   );
 
-  await userEvent.click(getByText(/One/i));
+  await userEvent.click(screen.getByText(/One/i));
   expect(handleExecute).toHaveBeenLastCalledWith(
     expect.objectContaining({ kind: 'variable', identifier: 'OneVar' })
   );
 
-  await userEvent.click(getByText(/Another/));
+  await userEvent.click(screen.getByText(/Another/));
   expect(handleExecute).toHaveBeenLastCalledWith(
     expect.objectContaining({ kind: 'variable', identifier: 'AnotherVar' })
   );
@@ -68,29 +68,27 @@ it('does not focus menuitems when holding shift', async () => {
 
 describe('search', () => {
   it('filters out non-matching groups and items', async () => {
-    const { getByText, getAllByRole } = render(
-      <AutoCompleteMenu search="One" identifiers={identifiers} />
-    );
+    render(<AutoCompleteMenu search="One" identifiers={identifiers} />);
 
-    expect(getAllByRole('group')).toHaveLength(1);
-    expect(getAllByRole('menuitem')).toHaveLength(1);
+    expect(screen.getAllByRole('group')).toHaveLength(1);
+    expect(screen.getAllByRole('menuitem')).toHaveLength(1);
 
-    expect(getByText(/OneVar/)).toBeInTheDocument();
+    expect(screen.getByText(/OneVar/)).toBeInTheDocument();
   });
 
   it('updates pre-selected first option', async () => {
     const handleExecute = jest.fn();
-    const { rerender, getAllByRole } = render(
+    const { rerender } = render(
       <AutoCompleteMenu
         identifiers={identifiers}
         search="O"
         onExecuteItem={handleExecute}
       />
     );
-    expect(getAllByRole('menuitem')).toHaveLength(3);
-    expect(getAllByRole('menuitem')[0].textContent).toMatchInlineSnapshot(
-      `"NumberOneVar"`
-    );
+    expect(screen.getAllByRole('menuitem')).toHaveLength(3);
+    expect(
+      screen.getAllByRole('menuitem')[0].textContent
+    ).toMatchInlineSnapshot(`"NumberOneVar"`);
 
     rerender(
       <AutoCompleteMenu
@@ -99,10 +97,10 @@ describe('search', () => {
         onExecuteItem={handleExecute}
       />
     );
-    expect(getAllByRole('menuitem')).toHaveLength(2);
-    expect(getAllByRole('menuitem')[0].textContent).toMatchInlineSnapshot(
-      `"NumberOtherVar"`
-    );
+    expect(screen.getAllByRole('menuitem')).toHaveLength(2);
+    expect(
+      screen.getAllByRole('menuitem')[0].textContent
+    ).toMatchInlineSnapshot(`"NumberOtherVar"`);
 
     rerender(
       <AutoCompleteMenu
@@ -111,15 +109,15 @@ describe('search', () => {
         onExecuteItem={handleExecute}
       />
     );
-    expect(getAllByRole('menuitem')).toHaveLength(3);
-    expect(getAllByRole('menuitem')[0].textContent).toMatchInlineSnapshot(
-      `"NumberOneVar"`
-    );
+    expect(screen.getAllByRole('menuitem')).toHaveLength(3);
+    expect(
+      screen.getAllByRole('menuitem')[0].textContent
+    ).toMatchInlineSnapshot(`"NumberOneVar"`);
   });
 
   it('affects arrow key selection', async () => {
     const handleExecute = jest.fn();
-    const { getAllByRole } = render(
+    render(
       <AutoCompleteMenu
         identifiers={identifiers}
         search="One"
@@ -127,7 +125,7 @@ describe('search', () => {
       />
     );
 
-    expect(getAllByRole('menuitem')).toHaveLength(1);
+    expect(screen.getAllByRole('menuitem')).toHaveLength(1);
 
     await userEvent.keyboard('{arrowdown}{enter}');
     expect(handleExecute).toHaveBeenCalledTimes(1);

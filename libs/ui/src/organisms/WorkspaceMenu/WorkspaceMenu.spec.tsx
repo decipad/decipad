@@ -1,6 +1,6 @@
-import { ComponentProps } from 'react';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ComponentProps } from 'react';
 
 import { WorkspaceMenu } from './WorkspaceMenu';
 
@@ -15,22 +15,22 @@ const props: ComponentProps<typeof WorkspaceMenu> = {
 };
 
 it('renders a heading at given level', () => {
-  const { getByRole } = render(<WorkspaceMenu {...props} Heading="h1" />);
-  expect(getByRole('heading').tagName).toBe('H1');
+  render(<WorkspaceMenu {...props} Heading="h1" />);
+  expect(screen.getByRole('heading').tagName).toBe('H1');
 });
 
 it('renders a button to create a workspace', async () => {
   const handleCreateWorkspace = jest.fn();
-  const { getByTitle } = render(
+  render(
     <WorkspaceMenu {...props} onCreateWorkspace={handleCreateWorkspace} />
   );
 
-  await userEvent.click(getByTitle(/create/i));
+  await userEvent.click(screen.getByTitle(/create/i));
   expect(handleCreateWorkspace).toHaveBeenCalled();
 });
 
 it('links to the active workspace', () => {
-  const { getByText } = render(
+  render(
     <WorkspaceMenu
       {...props}
       activeWorkspace={{
@@ -40,13 +40,13 @@ it('links to the active workspace', () => {
       }}
     />
   );
-  expect(getByText('Some Workspace').closest('a')).toHaveAttribute(
+  expect(screen.getByText('Some Workspace').closest('a')).toHaveAttribute(
     'href',
     expect.stringContaining('42')
   );
 });
 it('links to the other workspaces', () => {
-  const { getByText } = render(
+  render(
     <WorkspaceMenu
       {...props}
       otherWorkspaces={[
@@ -63,21 +63,21 @@ it('links to the other workspaces', () => {
       ]}
     />
   );
-  expect(getByText('Some Workspace').closest('a')).toHaveAttribute(
+  expect(screen.getByText('Some Workspace').closest('a')).toHaveAttribute(
     'href',
     expect.stringContaining('42')
   );
-  expect(getByText('Other Workspace').closest('a')).toHaveAttribute(
+  expect(screen.getByText('Other Workspace').closest('a')).toHaveAttribute(
     'href',
     expect.stringContaining('1337')
   );
 });
 
 it('shows a separator if there are other workspaces', () => {
-  const { getByRole, queryByRole, rerender } = render(
+  const { rerender } = render(
     <WorkspaceMenu {...props} otherWorkspaces={[]} />
   );
-  expect(queryByRole('separator')).not.toBeInTheDocument();
+  expect(screen.queryByRole('separator')).not.toBeInTheDocument();
 
   rerender(
     <WorkspaceMenu
@@ -91,5 +91,5 @@ it('shows a separator if there are other workspaces', () => {
       ]}
     />
   );
-  expect(getByRole('separator')).toBeVisible();
+  expect(screen.getByRole('separator')).toBeVisible();
 });

@@ -1,5 +1,5 @@
+import { render, screen } from '@testing-library/react';
 import { ComponentProps } from 'react';
-import { render } from '@testing-library/react';
 import { TableColumnHeader } from './TableColumnHeader';
 
 const defaultProps: ComponentProps<typeof TableColumnHeader> = {
@@ -9,7 +9,7 @@ const defaultProps: ComponentProps<typeof TableColumnHeader> = {
 };
 
 it('renders the children', () => {
-  const { getByText } = render(
+  render(
     <table>
       <tbody>
         <tr>
@@ -19,11 +19,11 @@ it('renders the children', () => {
     </table>
   );
 
-  expect(getByText('children')).toBeVisible();
+  expect(screen.getByText('children')).toBeVisible();
 });
 
 it('renders the trigger for the dropdown menu', () => {
-  const { getByTitle } = render(
+  render(
     <table>
       <thead>
         <tr>
@@ -33,12 +33,12 @@ it('renders the trigger for the dropdown menu', () => {
     </table>
   );
 
-  expect(getByTitle(/text/i)).toBeInTheDocument();
+  expect(screen.getByTitle(/text/i)).toBeInTheDocument();
 });
 
 describe('readOnly prop', () => {
   it('does not render the column menu', () => {
-    const { queryAllByRole, rerender } = render(
+    const { rerender } = render(
       <table>
         <thead>
           <tr>
@@ -48,7 +48,7 @@ describe('readOnly prop', () => {
       </table>
     );
     const getPopupButton = () =>
-      queryAllByRole(
+      screen.queryAllByRole(
         (content, element) =>
           content === 'button' && element?.getAttribute('aria-haspopup')
       );

@@ -5,6 +5,7 @@ module.exports = {
     './base',
     'eslint-config-react-app', // includes the TypeScript plugin
     'eslint-config-prettier',
+    'plugin:testing-library/react',
   ],
   rules: {
     '@typescript-eslint/explicit-function-return-type': 'off',
@@ -17,6 +18,8 @@ module.exports = {
     // false positives from testing-lib matchers
     'playwright/missing-playwright-await': 'off',
     'array-callback-return': 'off',
+
+    'testing-library/no-node-access': 'off',
   },
   overrides: [
     ...overrides,

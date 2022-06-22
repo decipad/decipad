@@ -1,14 +1,14 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { ErrorModal } from './ErrorModal';
 
 it('renders a dialog', () => {
-  const { getByRole } = render(<ErrorModal Heading="h1" wellKnown="404" />);
-  expect(getByRole('dialog')).toBeVisible();
+  render(<ErrorModal Heading="h1" wellKnown="404" />);
+  expect(screen.getByRole('dialog')).toBeVisible();
 });
 
 it('shows explanatory text for a 404', () => {
-  const { getAllByText } = render(<ErrorModal Heading="h1" wellKnown="404" />);
-  expect(getAllByText(/.+/).map(({ textContent }) => textContent))
+  render(<ErrorModal Heading="h1" wellKnown="404" />);
+  expect(screen.getAllByText(/.+/).map(({ textContent }) => textContent))
     .toMatchInlineSnapshot(`
     Array [
       "Something went wrong",

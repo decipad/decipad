@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { getNumberType, getStringType } from '../../utils';
 import { EditorTable } from './EditorTable';
@@ -19,7 +19,7 @@ const defaultProps: ComponentProps<typeof EditorTable> = {
 };
 
 it('renders the children', () => {
-  const { getByText } = render(
+  render(
     <EditorTable {...defaultProps}>
       <span>Caption</span>
       <tr>
@@ -30,12 +30,12 @@ it('renders the children', () => {
       </tr>
     </EditorTable>
   );
-  expect(getByText('children th')).toBeVisible();
-  expect(getByText('children td')).toBeVisible();
+  expect(screen.getByText('children th')).toBeVisible();
+  expect(screen.getByText('children td')).toBeVisible();
 });
 
 it('renders the add row button', () => {
-  const { getByText } = render(
+  render(
     <EditorTable {...defaultProps}>
       <span>Caption</span>
       <tr>
@@ -46,5 +46,5 @@ it('renders the add row button', () => {
       </tr>
     </EditorTable>
   );
-  expect(getByText(/add.+row/i)).toBeVisible();
+  expect(screen.getByText(/add.+row/i)).toBeVisible();
 });

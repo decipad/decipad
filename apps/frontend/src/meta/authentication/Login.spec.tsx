@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { mockConsoleError } from '@decipad/testutils';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { signIn, SignInResponse } from 'next-auth/react';
 import { Login } from './Login';
 
@@ -20,40 +20,40 @@ afterEach(() =>
 );
 
 it('disables the login button while the signin request is processed', async () => {
-  const { findByText, findByPlaceholderText } = render(<Login />);
+  render(<Login />);
   await userEvent.type(
-    await findByPlaceholderText(/e-?mail/i),
+    await screen.findByPlaceholderText(/e-?mail/i),
     'me@example.com'
   );
 
-  await userEvent.click(await findByText(/continue/i));
-  expect(await findByText(/continue/i)).toBeDisabled();
+  await userEvent.click(await screen.findByText(/continue/i));
+  expect(await screen.findByText(/continue/i)).toBeDisabled();
 });
 
 it('shows a message when the signin request is processed', async () => {
-  const { findByText, findByPlaceholderText } = render(<Login />);
+  render(<Login />);
   await userEvent.type(
-    await findByPlaceholderText(/e-?mail/i),
+    await screen.findByPlaceholderText(/e-?mail/i),
     'me@example.com'
   );
-  await userEvent.click(await findByText(/continue/i));
+  await userEvent.click(await screen.findByText(/continue/i));
 
   resolveSignIn({ ok: true, error: undefined, status: 200, url: null });
-  expect(await findByText(/confirmation.+link/i)).toBeVisible();
+  expect(await screen.findByText(/confirmation.+link/i)).toBeVisible();
 });
 
 describe('if the signin request fails', () => {
   mockConsoleError();
 
   it('shows an error message if the signin request fails', async () => {
-    const { findByText, findByPlaceholderText } = render(<Login />);
+    render(<Login />);
     await userEvent.type(
-      await findByPlaceholderText(/e-?mail/i),
+      await screen.findByPlaceholderText(/e-?mail/i),
       'me@example.com'
     );
-    await userEvent.click(await findByText(/continue/i));
+    await userEvent.click(await screen.findByText(/continue/i));
 
     rejectSignIn(new Error('oopsie'));
-    expect(await findByText(/sorry.+wrong/i)).toBeVisible();
+    expect(await screen.findByText(/sorry.+wrong/i)).toBeVisible();
   });
 });

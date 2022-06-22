@@ -1,13 +1,13 @@
-import { act, render, waitFor } from '@testing-library/react';
 import {
   applyPrefersColorScheme,
   findParentWithStyle,
 } from '@decipad/dom-test-utils';
 import { mockConsoleWarn } from '@decipad/testutils';
+import { render, waitFor } from '@testing-library/react';
 
 import { noop } from '@decipad/utils';
-import { GlobalStyles } from './GlobalStyles';
 import { offBlack } from '../../primitives';
+import { GlobalStyles } from './GlobalStyles';
 
 mockConsoleWarn();
 
@@ -45,12 +45,10 @@ it('applies the dark theme when enabled manually and preferred by the user agent
 });
 it('applies the dark theme when preferred by the user agent *once* enabled manually', async () => {
   const { container } = render(<GlobalStyles />);
-  await act(async () => {
-    window.localStorage.setItem('deciAllowDarkTheme', 'true');
-    await waitFor(() =>
-      expect(document.head.innerHTML).toContain('prefers-color-scheme')
-    );
-  });
+  window.localStorage.setItem('deciAllowDarkTheme', 'true');
+  await waitFor(() =>
+    expect(document.head.innerHTML).toContain('prefers-color-scheme')
+  );
 
   cleanup = await applyPrefersColorScheme('dark');
   expect(

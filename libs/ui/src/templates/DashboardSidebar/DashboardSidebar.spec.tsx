@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { DashboardSidebar } from './DashboardSidebar';
 
@@ -13,7 +13,7 @@ const props: ComponentProps<typeof DashboardSidebar> = {
 };
 
 it('renders the workspace switcher (which has a popup) stacked above the sidebar', () => {
-  const { getByText } = render(
+  render(
     <DashboardSidebar
       {...props}
       activeWorkspace={{ ...props.activeWorkspace, name: 'WS' }}
@@ -21,7 +21,9 @@ it('renders the workspace switcher (which has a popup) stacked above the sidebar
   );
   expect(
     // eslint-disable-next-line no-bitwise
-    getByText(/preference/i).compareDocumentPosition(getByText('WS')) &
+    screen
+      .getByText(/preference/i)
+      .compareDocumentPosition(screen.getByText('WS')) &
       Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy();
 });

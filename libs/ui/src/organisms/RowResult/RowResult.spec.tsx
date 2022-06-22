@@ -1,8 +1,9 @@
-import {
-  render,
-  getAllByRole as getAllDescendantsByRole,
-} from '@testing-library/react';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
+import {
+  getAllByRole as getAllDescendantsByRole,
+  render,
+  screen,
+} from '@testing-library/react';
 import { runCode } from '../../test-utils';
 
 import { RowResult } from '..';
@@ -17,9 +18,9 @@ const code = `
   lookup(Table, Table.Dates == date(2030))
 `;
 it('renders a single body row table', async () => {
-  const { getAllByRole } = render(<RowResult {...await runCode(code)} />);
+  render(<RowResult {...await runCode(code)} />);
 
-  const rows = getAllByRole('row');
+  const rows = screen.getAllByRole('row');
 
   expect(rows.map((row) => row.parentElement?.tagName)).toEqual([
     'THEAD',
@@ -28,10 +29,10 @@ it('renders a single body row table', async () => {
 });
 
 it('render side padding on cells with non-tabular content', async () => {
-  const { getByText } = render(<RowResult {...await runCode(code)} />);
+  render(<RowResult {...await runCode(code)} />);
 
   const cellPaddings = ['Adam', '2030']
-    .map((text) => getByText(text))
+    .map((text) => screen.getByText(text))
     .map((cell) => findParentWithStyle(cell, 'padding')!.padding);
 
   expect(cellPaddings).toEqual(Array(2).fill(expect.stringMatching(/.+/)));
@@ -45,17 +46,15 @@ describe('dimensions', () => {
       Names = ["Adam", "Eve"]
     }
     Table
-    
-    lookup(Table, Table.Names == "Adam")  
+
+    lookup(Table, Table.Names == "Adam")
   `;
 
   it('renders tables inside tables', async () => {
-    const { container } = render(
-      <RowResult {...await runCode(dimensionalCode)} />
-    );
+    render(<RowResult {...await runCode(dimensionalCode)} />);
 
     const dimensions = getAllDescendantsByRole(
-      container.querySelector('table')!,
+      screen.getAllByRole('table')[0],
       'table'
     );
 
@@ -63,12 +62,10 @@ describe('dimensions', () => {
   });
 
   it('renders left padding on first column cells containing another dimension', async () => {
-    const { container } = render(
-      <RowResult {...await runCode(dimensionalCode)} />
-    );
+    render(<RowResult {...await runCode(dimensionalCode)} />);
 
     const dimensions = getAllDescendantsByRole(
-      container.querySelector('table')!,
+      screen.getAllByRole('table')[0],
       'table'
     );
 

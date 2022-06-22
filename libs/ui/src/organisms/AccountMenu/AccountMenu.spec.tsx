@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 
@@ -22,10 +22,10 @@ it('shows the email', () => {
 
 it('allows logging out', async () => {
   const handleLogout = jest.fn();
-  const { getByText } = render(
-    <AccountMenu {...props} onLogout={handleLogout} />
-  );
+  render(<AccountMenu {...props} onLogout={handleLogout} />);
 
-  await userEvent.click(getByText(/log.*out/i, { selector: 'nav li button' }));
+  await userEvent.click(
+    screen.getByText(/log.*out/i, { selector: 'nav li button' })
+  );
   expect(handleLogout).toHaveBeenCalled();
 });
