@@ -8,7 +8,6 @@ import { NotebookListItemActions } from '../../molecules';
 import {
   offBlack,
   cssVar,
-  p13Regular,
   p14Medium,
   setCssVar,
   shortAnimationDuration,
