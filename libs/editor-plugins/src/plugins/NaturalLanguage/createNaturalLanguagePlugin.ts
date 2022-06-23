@@ -1,37 +1,75 @@
-import { annotateTokens, boostConfidence, TokenizedSentence, Computer, confidenceBoostPatterns, findImplicitVarDef, splitSentences, varDefPatterns } from '@decipad/computer';
-import { MyPlatePlugin } from '@decipad/editor-types';
-import {findNodePath, getNodeString} from '@udecode/plate';
+import {
+  annotateTokens,
+  boostConfidence,
+  TokenizedSentence,
+  Computer,
+  confidenceBoostPatterns,
+  findImplicitVarDef,
+  splitSentences,
+  varDefPatterns,
+} from '@decipad/computer';
+import { DECORATE_INLINE_NUMBER, InlineNumberDecoration, MyPlatePlugin } from '@decipad/editor-types';
+import { getNodeString, isBlock } from '@udecode/plate';
+import { BaseRange } from 'slate';
 
 export interface NaturalLanguagePluginProps {
   //cursorBlockIdRef: MutableRefObject<string | null>;
 }
 
-export const createNaturalLanguagePlugin = (computer: Computer): MyPlatePlugin => ({
-  key: 'NATURAL_LANGUAGE_PLUGIN',
-  handlers: {
-    onChange: (editor) => () => {
-      const paragraphs = editor.children.filter(c => c?.type === 'p')
-                                        .flatMap(p => ({
-                                          path: findNodePath(editor, p),
-                                          text: getNodeString(p)
-                                        }));
-      const sentences = paragraphs.flatMap(p => splitSentences(p.text).map(s => ({paragraphPath: p.path!, ...s})));
+export interface InlineNumberRange extends BaseRange {
+  decorate_inline_number: InlineNumberDecoration
+}
+
+export const createNaturalLanguagePlugin = (
+  computer: Computer
+): MyPlatePlugin => ({
+  key: 'number',
+  decorate(editor) {
+    return ([node, path]) => {
+      if (
+        !(isBlock(editor, node) && node.type === 'p') ||
+        getNodeString(node).length < 10
+      ) {
+        return;
+      }
+
+      path = [...path, 0]
+
+      const sentences = splitSentences(getNodeString(node)).map((s) => ({
+        paragraphPath: path,
+        ...s,
+      }));
       const tokenizedSents: TokenizedSentence[] = [];
-      for(const s of sentences){
+      for (const s of sentences) {
         const tokens = annotateTokens(s, computer.getUsedUnits());
         tokenizedSents.push(tokens);
         boostConfidence(tokens, confidenceBoostPatterns);
       }
-      //console.log(tokenizedSents.forEach(s => {
-      //  console.log('Sentence:');
-      //  s.filter(t => !!t.annotation)
-      //   .forEach(t => console.log(`\t[${t.annotation.type}] '${t.text}' (confidence: ${t.annotation.confidence})`));
-      //}));
-      const defs = tokenizedSents.map(s => findImplicitVarDef(s, varDefPatterns))
-                                 .filter(d => !!d.length);
-      console.log(defs);
-    },
+
+      const defs: InlineNumberRange[] = tokenizedSents
+        .flatMap((s) => findImplicitVarDef(s, varDefPatterns))
+        .flatMap((value) => {
+          if (value.type === 'varDef') {
+            const { start, end } = value
+            const anchorFocus = {anchor: {
+              offset: start.offset,
+              path,
+            },
+            focus: {
+              offset: end.offset + end.length,
+              path,
+            }};
+            const range: InlineNumberRange = {
+              ...anchorFocus,
+              [DECORATE_INLINE_NUMBER]: {...value, ...anchorFocus, path},
+            };
+            return [range];
+          } else {
+            return [];
+          }
+        });
+
+      return defs;
+    };
   },
 });
-
-
