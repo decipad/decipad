@@ -97,6 +97,12 @@ export const ErrorPage = ({
               right now
             </p>
           )}
+          {wellKnown !== '404' && wellKnown !== '500' && (
+            <p css={subHeadingStyles}>
+              This page isn't accessible right now. We're probably fixing this
+              right now
+            </p>
+          )}
           {wellKnown && (
             <p css={errorCodeStyles}>The geeks call this a {wellKnown} error</p>
           )}
