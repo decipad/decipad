@@ -28,6 +28,8 @@ import {
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createUpdateComputerPlugin,
+  naturalLanguageComponentsPlugin,
+  createInlineNumberHighlightPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -38,6 +40,7 @@ import {
 } from '@decipad/editor-types';
 import {
   createBlockquotePlugin,
+  createComboboxPlugin,
   createDndPlugin,
   createExitBreakPlugin,
   createHeadingPlugin,
@@ -47,6 +50,7 @@ import {
   createPlugins,
   createResetNodePlugin,
   createTrailingBlockPlugin,
+  MentionElement,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Computer } from '@decipad/computer';
@@ -112,7 +116,9 @@ export const plugins = (computer: Computer) =>
       createCursorsPlugin(computer),
       createUpdateComputerPlugin(computer),
       createVariableDefPlugin(computer),
+      createComboboxPlugin(),
       createNaturalLanguagePlugin(computer),
+      createInlineNumberHighlightPlugin(),
 
       // tables
       createTablePlugin(computer),
