@@ -1,6 +1,7 @@
 import { ComponentProps, ReactNode } from 'react';
 import { noop } from '@decipad/utils';
 import { isEnabled } from '@decipad/feature-flags';
+import { tokenRules } from '@decipad/language';
 import { MenuItem, MenuSeparator } from '../../atoms';
 import { InputMenuItem, MenuList } from '../../molecules';
 
@@ -51,9 +52,9 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
             : undefined
         }
         key="max"
-        label="Maximum value"
+        label="Maximum"
         onChange={onChangeMax}
-        type="number"
+        pattern={tokenRules.main.number.source}
         value={max}
       />,
       <InputMenuItem
@@ -63,9 +64,9 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
             : undefined
         }
         key="min"
-        label="Minimum value"
+        label="Minimum"
         onChange={onChangeMin}
-        type="number"
+        pattern={tokenRules.main.number.source}
         value={min}
       />,
       <InputMenuItem
@@ -81,7 +82,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
         key="step"
         label="Step"
         onChange={onChangeStep}
-        type="number"
+        pattern={tokenRules.main.number.source}
         value={step}
       />,
       <MenuSeparator key="sep" />,
