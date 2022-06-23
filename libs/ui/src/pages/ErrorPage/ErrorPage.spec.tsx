@@ -24,6 +24,8 @@ it('shows default text for an unknown error', () => {
     .toMatchInlineSnapshot(`
     Array [
       "Sorry, we did something wrong",
+      "This page isn't accessible right now. We're probably fixing this
+      right now",
       "Back to our website",
     ]
   `);
