@@ -10,7 +10,8 @@ const genericInvite: EmailGenerator<{
   inviteAcceptLink: string;
 }> = ({ from, to, resource, resourceName, inviteAcceptLink }) => ({
   subject: `${from.name} invites you to a ${resource.type}`,
-  body: `<!doctype html>
+  body: `
+  <!doctype html>
   <html>
     <head>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
