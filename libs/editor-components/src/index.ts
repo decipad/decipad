@@ -8,3 +8,4 @@ export * from './text';
 export * from './layout';
 export * from './BlockErrorBoundary';
 export * from './AutoCompleteMenu';
+export * from './InlineNumber';
