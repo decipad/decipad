@@ -1,15 +1,20 @@
 import { ElementType, FC, HTMLAttributes } from 'react';
+import { ConnectDropTarget } from 'react-dnd';
 import { css } from '@emotion/react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { cssVar, p12Medium, p14Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
+import { useMergedRef } from '../../hooks';
 
 const lineNumberWidth = '22px';
+const minTdWidth = '80px';
 
 const tdBaseStyles = css(p14Medium, {
   overflow: 'visible',
   alignItems: 'center',
+  whiteSpace: 'nowrap',
+  minWidth: minTdWidth,
 
   background: cssVar('backgroundColor'),
 
@@ -22,6 +27,7 @@ const tdBaseStyles = css(p14Medium, {
 const tdPlaceholderStyles = css({
   // Show line numbers on the first cell of each row.
   position: 'relative',
+  minWidth: '0',
 
   '&:first-of-type': {
     paddingLeft: '34px',
@@ -67,6 +73,7 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   attributes?: PlateComponentAttributes;
   showPlaceholder?: boolean;
   grabbing?: boolean;
+  dropTarget?: ConnectDropTarget;
 }
 
 export const TableData = ({
@@ -76,11 +83,17 @@ export const TableData = ({
   showPlaceholder = true,
   draggable,
   grabbing,
+  dropTarget,
   ...props
 }: TableDataProps): ReturnType<FC> => {
+  const existingRef =
+    attributes && 'ref' in attributes ? attributes.ref : undefined;
+  const tdRef = useMergedRef(existingRef, dropTarget);
+
   return (
     <Component
       {...attributes}
+      ref={tdRef}
       css={[
         isEditable && editableStyles,
         tdBaseStyles,

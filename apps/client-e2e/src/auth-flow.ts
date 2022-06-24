@@ -1,17 +1,17 @@
 import percySnapshot from '@percy/playwright';
 import waitForExpect from 'wait-for-expect';
 import { setUp } from './page-utils/Home';
-import { withNewUser } from './utils/with-new-user';
+import { withTestUser } from './utils/with-test-user';
 
 beforeAll(async () => {
   await setUp();
 });
 
 test('Should display welcome message', async () => {
-  await percySnapshot(page, 'Auth: Login Window');
   await waitForExpect(async () =>
     expect(await page.isVisible('text=/make/i')).toBe(true)
   );
+  await percySnapshot(page, 'Auth: Login Window');
 });
 
 test('should allow the user to type their email for login', async () => {
@@ -28,7 +28,7 @@ test('should show confirmation email on login attempt', async () => {
 });
 
 test('should redirect to workspace if authenticated', async () => {
-  await withNewUser();
+  await withTestUser();
   await page.goto('/');
   await waitForExpect(async () =>
     expect(await page.isVisible('text=/Workspace/i')).toBe(true)

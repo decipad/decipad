@@ -1,26 +1,26 @@
-import { useDrag } from 'react-dnd';
-import { MyEditor } from '@decipad/editor-types';
-import { DragColumnItem } from '../types';
+import { useContext, useMemo } from 'react';
+import { useDragNode } from '@udecode/plate';
+import {
+  MyEditor,
+  TableCellElement,
+  TableHeaderElement,
+} from '@decipad/editor-types';
+import { DRAG_ITEM_COLUMN, TableDndContext } from '../contexts/TableDndContext';
 
-interface CollectedProps {
-  isDragging: boolean;
-}
+export const useDragColumn = (
+  editor: MyEditor,
+  element: TableHeaderElement | TableCellElement
+) => {
+  const tableDnd = useContext(TableDndContext);
 
-// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-export const useDragColumn = (_editor: MyEditor, id: string) => {
-  return useDrag<DragColumnItem, void, CollectedProps>(
-    () => ({
-      type: 'column',
-      item() {
-        return { id };
-      },
-      collect: (monitor): CollectedProps => ({
-        isDragging: monitor.isDragging(),
-      }),
-      end: () => {
-        // do nothing for now
-      },
-    }),
-    []
+  const [{ isDragging }, dragSource, dragPreview] = useDragNode(editor, {
+    id: element.id,
+    type: DRAG_ITEM_COLUMN,
+    end: tableDnd.onCellDragEnd,
+  });
+
+  return useMemo(
+    () => ({ isDragging, dragSource, dragPreview }),
+    [isDragging, dragSource, dragPreview]
   );
 };

@@ -6,7 +6,7 @@ import path from 'path';
 import { ElementHandle, Page } from 'playwright';
 import { URL } from 'url';
 import waitForExpect from 'wait-for-expect';
-import { withNewUser } from '../utils';
+import { withTestUser } from '../utils';
 
 interface Pad {
   anchor: ElementHandle;
@@ -33,7 +33,7 @@ export async function navigateToWorkspacePage() {
 }
 
 export async function setUp() {
-  await withNewUser();
+  await withTestUser();
   await navigateToWorkspacePage();
 }
 
@@ -75,9 +75,7 @@ function waitForDownload(): Promise<Buffer> {
 }
 
 export async function clickNewPadButton() {
-  const createNewPadButton = await page.$('text=create notebook');
-  expect(createNewPadButton).not.toBeNull();
-  await createNewPadButton!.click();
+  await page.locator('text=/create notebook/i').click();
 }
 
 export async function removePad(index = 0) {

@@ -1,8 +1,23 @@
 import { HttpRequest } from '@architect/functions';
-import Auth from '../../auth-flow';
+import { app, auth as authConfig } from '@decipad/config';
+import { createAuthHandler, testUserAuth } from '../../auth-flow';
 
-const auth = Auth();
+const auth = createAuthHandler();
+const testUserPath = `/api/auth/${authConfig().testUserSecret}`;
 
-export const handler = async (req: HttpRequest) => {
+type RequestWithRawPath = HttpRequest & {
+  rawPath?: string;
+  rawQueryString?: string;
+};
+
+export const handler = async (req: RequestWithRawPath) => {
+  const url = new URL(
+    `${req.rawPath || ''}?${req.rawQueryString || ''}`,
+    app().urlBase
+  );
+  if (url.pathname === testUserPath) {
+    return testUserAuth(url);
+  }
+
   return auth(req);
 };
