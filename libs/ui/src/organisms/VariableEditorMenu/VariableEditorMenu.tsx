@@ -47,18 +47,6 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
     {variant === 'slider' && [
       <InputMenuItem
         error={
-          max != null && min != null && Number(max) < Number(min)
-            ? `Must be bigger than ${min}`
-            : undefined
-        }
-        key="max"
-        label="Maximum"
-        onChange={onChangeMax}
-        pattern={tokenRules.main.number.source}
-        value={max}
-      />,
-      <InputMenuItem
-        error={
           max != null && min != null && Number(min) > Number(max)
             ? `Must be lower than ${max}`
             : undefined
@@ -68,6 +56,18 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
         onChange={onChangeMin}
         pattern={tokenRules.main.number.source}
         value={min}
+      />,
+      <InputMenuItem
+        error={
+          max != null && min != null && Number(max) < Number(min)
+            ? `Must be bigger than ${min}`
+            : undefined
+        }
+        key="max"
+        label="Maximum"
+        onChange={onChangeMax}
+        pattern={tokenRules.main.number.source}
+        value={max}
       />,
       <InputMenuItem
         error={
