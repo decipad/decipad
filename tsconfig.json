@@ -38,6 +38,7 @@
     "noErrorTruncation": true,
 
     "paths": {
+      "@decipad/frontend": ["apps/frontend/src/index.tsx"],
       "@decipad/backend-test-sandbox": [
         "libs/backend-test-sandbox/src/index.ts"
       ],

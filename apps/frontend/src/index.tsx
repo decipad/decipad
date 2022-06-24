@@ -9,7 +9,7 @@ import suppressWarnings from './suppressWarnings';
 
 suppressWarnings();
 
-const AppWithMeta = lazy(
+export const AppWithMeta = lazy(
   () => import(/* webpackChunkName: "app-with-meta" */ './AppWithMeta')
 );
 

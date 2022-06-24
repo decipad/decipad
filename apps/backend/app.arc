@@ -35,6 +35,8 @@ get /api/pads/:padid/export
 post /api/discord
 get /api/ws
 
+get /n/*
+
 @static
 folder public
 
