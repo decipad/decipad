@@ -59,11 +59,7 @@ export function heightenValueDimensionsIfNecessary(
   argValues: Value[],
   expectedCardinalities: number[]
 ): [raised: Type[], raisedValues: Value[]] {
-  const heightenOne = (
-    type: Type,
-    value: Value,
-    expected: number
-  ): [Type, Value] => {
+  const heightenOne = (type: Type, value: Value, expected: number): [Type, Value] => {
     if (getCardinality(type) < expected) {
       return heightenOne(
         t.column(type, 1),
