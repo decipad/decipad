@@ -65,6 +65,7 @@ export interface Point {
   offset: number;
 }
 export interface ParseError {
+  elementId: string;
   focus: Point;
   anchor: Point;
   error: string;

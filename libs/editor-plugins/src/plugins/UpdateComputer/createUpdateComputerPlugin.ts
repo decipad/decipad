@@ -13,9 +13,7 @@ export const createUpdateComputerPlugin = (
   key: 'UPDATE_COMPUTER_PLUGIN',
   handlers: {
     onChange: (editor) => () => {
-      computer.pushCompute({
-        program: documentToProgram(editor),
-      });
+      computer.pushCompute(documentToProgram(editor));
     },
   },
 });

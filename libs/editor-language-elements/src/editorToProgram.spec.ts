@@ -51,7 +51,7 @@ describe('documentToProgram', () => {
         ],
       } as ColumnsElement,
     ];
-    const program = documentToProgram(editor);
+    const { program } = documentToProgram(editor);
 
     expect(program.length).toBe(4);
 
