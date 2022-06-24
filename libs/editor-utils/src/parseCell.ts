@@ -21,7 +21,12 @@ export function parseCell(
         return null;
       }
 
-      const literal = astNode('literal', 'number' as const, new Fraction(n));
+      const literal = astNode(
+        'literal',
+        undefined,
+        'number' as const,
+        new Fraction(n)
+      );
       const unit = unitToAST(cellType.unit);
 
       if (unit == null) {
@@ -30,8 +35,9 @@ export function parseCell(
 
       return astNode(
         'function-call',
-        astNode('funcref', 'implicit*'),
-        astNode('argument-list', literal, unit)
+        undefined,
+        astNode('funcref', undefined, 'implicit*'),
+        astNode('argument-list', undefined, literal, unit)
       );
     }
     case 'date': {
@@ -44,7 +50,7 @@ export function parseCell(
     case 'boolean': {
       const n = text === 'true';
 
-      return astNode('literal', 'boolean' as const, n);
+      return astNode('literal', undefined, 'boolean' as const, n);
     }
     case 'table-formula': {
       return null;
@@ -52,7 +58,7 @@ export function parseCell(
     default: {
       // NOTE: Defaulting to string catches string values but it also catches legacy iterations of
       // cell types without breaking the whole notebook.
-      return astNode('literal', 'string' as const, text);
+      return astNode('literal', undefined, 'string' as const, text);
     }
   }
 }
@@ -110,7 +116,7 @@ function dateToAST(cellType: TableCellType, asDate: Date) {
     parts.push('minute', BigInt(asDate.getUTCMinutes()));
   })();
 
-  return astNode('date', ...parts);
+  return astNode('date', undefined, ...parts);
 }
 
 const dateFormats = (text: string, formatStrings: string[]) => {

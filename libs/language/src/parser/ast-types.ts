@@ -1,6 +1,22 @@
 import Fraction from '@decipad/fraction';
 import { Time } from '..';
 
+export type Path = Array<number>;
+export interface Point {
+  path: Path;
+  offset: number;
+}
+
+export type ParseErrors = ParseError[] | undefined;
+export interface ParseError {
+  anchor: Point;
+  focus: Point;
+}
+
+export interface BaseNode {
+  parseErrors?: ParseErrors;
+}
+
 export interface Pos {
   line: number;
   column: number;
@@ -14,7 +30,7 @@ export interface Noop {
   end?: Pos;
 }
 
-export interface Def {
+export interface Def extends BaseNode {
   type: 'def';
   args: [varName: string];
   start?: Pos;
@@ -22,49 +38,49 @@ export interface Def {
 }
 
 /** The table part of a table column definition */
-export interface TablePartialDef {
+export interface TablePartialDef extends BaseNode {
   type: 'tablepartialdef';
   args: [tableName: string];
   start?: Pos;
   end?: Pos;
 }
 
-export interface CatDef {
+export interface CatDef extends BaseNode {
   type: 'catdef';
   args: [varName: string];
   start?: Pos;
   end?: Pos;
 }
 
-export interface Ref {
+export interface Ref extends BaseNode {
   type: 'ref';
   args: [varName: string];
   start?: Pos;
   end?: Pos;
 }
 
-export interface ExternalRef {
+export interface ExternalRef extends BaseNode {
   type: 'externalref';
   args: [randomId: string];
   start?: Pos;
   end?: Pos;
 }
 
-export interface FuncRef {
+export interface FuncRef extends BaseNode {
   type: 'funcref';
   args: [functionName: string];
   start?: Pos;
   end?: Pos;
 }
 
-export interface FuncDef {
+export interface FuncDef extends BaseNode {
   type: 'funcdef';
   args: [functionName: string];
   start?: Pos;
   end?: Pos;
 }
 
-export interface ColDef {
+export interface ColDef extends BaseNode {
   type: 'coldef';
   args: [colName: string];
   start?: Pos;
@@ -86,14 +102,14 @@ export type Identifier =
 
 type LitArgs = ['number', Fraction] | ['boolean', boolean] | ['string', string];
 
-export interface Literal {
+export interface Literal extends BaseNode {
   type: 'literal';
   args: LitArgs;
   start?: Pos;
   end?: Pos;
 }
 
-export interface Range {
+export interface Range extends BaseNode {
   type: 'range';
   args: [start: Expression, end: Expression];
   start?: Pos;
@@ -104,7 +120,7 @@ type SequenceArgs =
   | [start: Expression, end: Expression, by: Expression]
   | [start: Expression, end: Expression];
 
-export interface Sequence {
+export interface Sequence extends BaseNode {
   type: 'sequence';
   args: SequenceArgs;
   start?: Pos;
@@ -116,7 +132,7 @@ export interface TZInfo {
   minutes: number;
 }
 
-export interface Date {
+export interface Date extends BaseNode {
   type: 'date';
   args: (Time.Unit | bigint | TZInfo)[];
   start?: Pos;
@@ -125,7 +141,7 @@ export interface Date {
 
 // Directives
 
-export interface Directive {
+export interface Directive extends BaseNode {
   type: 'directive';
   args: [string, ...Node[]];
   start?: Pos;
@@ -133,49 +149,50 @@ export interface Directive {
 }
 
 // Columns, tables
-export interface ColumnItems {
+export interface ColumnItems extends BaseNode {
   type: 'column-items';
+  parseErrors?: ParseErrors;
   args: Expression[];
   start?: Pos;
   end?: Pos;
 }
 
-export interface Column {
+export interface Column extends BaseNode {
   type: 'column';
   args: [items: ColumnItems, indexName?: GenericIdentifier];
   start?: Pos;
   end?: Pos;
 }
 
-export interface TableColumn {
+export interface TableColumn extends BaseNode {
   type: 'table-column';
   args: [name: ColDef, column: Expression];
   start?: Pos;
   end?: Pos;
 }
 
-export interface TableSpread {
+export interface TableSpread extends BaseNode {
   type: 'table-spread';
   args: [spreadTableRef: Ref];
   start?: Pos;
   end?: Pos;
 }
 
-export interface Table {
+export interface Table extends BaseNode {
   type: 'table';
   args: (TableColumn | TableSpread)[];
   start?: Pos;
   end?: Pos;
 }
 
-export interface PropertyAccess {
+export interface PropertyAccess extends BaseNode {
   type: 'property-access';
   args: [Expression, string];
   start?: Pos;
   end?: Pos;
 }
 
-export interface TableColumnAssign {
+export interface TableColumnAssign extends BaseNode {
   type: 'table-column-assign';
   args: [tableName: TablePartialDef, columnName: ColDef, value: Expression];
   start?: Pos;
@@ -184,21 +201,21 @@ export interface TableColumnAssign {
 
 // Matrix stuff
 
-export interface MatrixAssign {
+export interface MatrixAssign extends BaseNode {
   type: 'matrix-assign';
   args: [def: Def, where: MatrixMatchers, assignee: Expression];
   start?: Pos;
   end?: Pos;
 }
 
-export interface MatrixRef {
+export interface MatrixRef extends BaseNode {
   type: 'matrix-ref';
   args: [ref: Ref, where: MatrixMatchers];
   start?: Pos;
   end?: Pos;
 }
 
-export interface MatrixMatchers {
+export interface MatrixMatchers extends BaseNode {
   type: 'matrix-matchers';
   args: Expression[];
   start?: Pos;
@@ -207,7 +224,7 @@ export interface MatrixMatchers {
 
 // Sets
 
-export interface Categories {
+export interface Categories extends BaseNode {
   type: 'categories';
   args: [setName: CatDef, setContents: Expression];
   start?: Pos;
@@ -216,14 +233,14 @@ export interface Categories {
 
 // Generic stuff
 
-export interface GenericIdentifier {
+export interface GenericIdentifier extends BaseNode {
   type: 'generic-identifier';
   args: [name: string];
   start?: Pos;
   end?: Pos;
 }
 
-export interface GenericList {
+export interface GenericList extends BaseNode {
   type: 'generic-list';
   args: Node[];
   start?: Pos;
@@ -232,7 +249,7 @@ export interface GenericList {
 
 // Imported data
 
-export interface FetchData {
+export interface FetchData extends BaseNode {
   type: 'fetch-data';
   args: [string, string?];
   start?: Pos;
@@ -241,14 +258,14 @@ export interface FetchData {
 
 // Function calls and operators
 
-export interface ArgList {
+export interface ArgList extends BaseNode {
   type: 'argument-list';
   args: Expression[];
   start?: Pos;
   end?: Pos;
 }
 
-export interface FunctionCall {
+export interface FunctionCall extends BaseNode {
   type: 'function-call';
   args: [FuncRef, ArgList];
   start?: Pos;
@@ -257,21 +274,21 @@ export interface FunctionCall {
 
 // Definitions
 
-export interface Assign {
+export interface Assign extends BaseNode {
   type: 'assign';
   args: [def: Def, assignee: Expression];
   start?: Pos;
   end?: Pos;
 }
 
-export interface FunctionArgumentNames {
+export interface FunctionArgumentNames extends BaseNode {
   type: 'argument-names';
   args: Def[];
   start?: Pos;
   end?: Pos;
 }
 
-export interface FunctionDefinition {
+export interface FunctionDefinition extends BaseNode {
   type: 'function-definition';
   args: [name: FuncDef, arguments: FunctionArgumentNames, body: Block];
   start?: Pos;

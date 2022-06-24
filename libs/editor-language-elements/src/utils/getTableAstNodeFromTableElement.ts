@@ -1,5 +1,4 @@
 import {
-  DECORATE_SYNTAX_ERROR,
   ELEMENT_TABLE_COLUMN_FORMULA,
   MyEditor,
   TableElement,
@@ -12,7 +11,13 @@ import {
   parseCell,
 } from '@decipad/editor-utils';
 import Fraction from '@decipad/fraction';
-import { findNodePath, getNodeString, setNodes } from '@udecode/plate';
+import {
+  findNodePath,
+  getEndPoint,
+  getNodeString,
+  getStartPoint,
+} from '@udecode/plate';
+import { getDefined } from '@decipad/utils';
 
 export const getTableAstNodeFromTableElement = (
   editor: MyEditor,
@@ -38,47 +43,41 @@ export const getTableAstNodeFromTableElement = (
       }
       const items = dataRows.map((tr) => {
         const td = tr.children[columnIndex];
+        let parseErrors: AST.ParseErrors;
+        let parsed: AST.Expression | null = null;
         if (td) {
           const text = getNodeString(td);
-          const parsed = parseCell(cellType, text);
-          const path = findNodePath(editor, td);
-          if (parsed) {
-            if (path && td.children[0][DECORATE_SYNTAX_ERROR]) {
-              console.log('UNsetting the error');
-              setNodes(
-                editor,
-                {
-                  [DECORATE_SYNTAX_ERROR]: true,
-                },
-                { at: [...path, 0] }
-              );
-            }
-            return parsed;
-          }
-
-          if (!td.children[0][DECORATE_SYNTAX_ERROR] && path) {
-            console.log('setting the error');
-            console.log(td);
-            setNodes(
-              editor,
+          parsed = parseCell(cellType, text);
+          if (!parsed) {
+            const path = getDefined(findNodePath(editor, td));
+            parseErrors = [
               {
-                [DECORATE_SYNTAX_ERROR]: true,
+                anchor: getStartPoint(editor, path),
+                focus: getEndPoint(editor, path),
               },
-              { at: [...path, 0] }
-            );
+            ];
           }
         }
-        return getNullReplacementValue(cellType);
+        if (!parsed) {
+          parsed = getNullReplacementValue(cellType);
+        }
+        parsed.parseErrors = parseErrors;
+        return parsed;
       });
-      return astColumn(...items);
+      return astColumn(items);
     })();
 
-    return astNode('table-column', astNode('coldef', columnName), column);
+    return astNode(
+      'table-column',
+      undefined,
+      astNode('coldef', undefined, columnName),
+      column
+    );
   });
 
   return {
     name: getNodeString(caption.children[0]),
-    expression: astNode('table', ...columns),
+    expression: astNode('table', undefined, ...columns),
   };
 };
 
@@ -90,8 +89,8 @@ export function formulaSourceToColumn(
     return parseOneExpression(source);
   } catch (e) {
     const items = Array.from({ length: dataRowCount }, () =>
-      astNode('literal', 'number', new Fraction(0))
+      astNode('literal', undefined, 'number', new Fraction(0))
     );
-    return astColumn(...items);
+    return astColumn(items);
   }
 }

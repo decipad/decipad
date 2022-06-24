@@ -14,7 +14,7 @@ const astNode = <T extends string, A extends unknown[]>(
 export const Plot: InteractiveLanguageElement = {
   type: ELEMENT_PLOT,
   resultsInExpression: true,
-  getExpressionFromElement: (_: MyEditor, element: MyElement) => {
+  getExpressionFromElement: (_editor: MyEditor, element: MyElement) => {
     const { sourceVarName } = element as PlotElement;
     if (!sourceVarName) {
       return null;

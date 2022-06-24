@@ -16,7 +16,7 @@ export const weakMapMemoizeInteractiveElementOutput = <T extends MyElement>(
 ): TransformerFn<T> => {
   const cache = new WeakMap<T, OutputNode | null>();
 
-  return (editor, arg: T) => {
+  return (editor: MyEditor, arg: T) => {
     const cached = cache.get(arg) ?? fn(editor, arg);
     cache.set(arg, cached);
     return cached;

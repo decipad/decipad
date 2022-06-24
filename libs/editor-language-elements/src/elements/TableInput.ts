@@ -23,20 +23,25 @@ const getTableNodeFromTableData = (tableData: TableData): AST.Table => {
 
       return astNode(
         'table-column',
-        astNode('coldef', columnName),
-        astNode('column', astNode('column-items', ...cellNodes))
+        undefined,
+        astNode('coldef', undefined, columnName),
+        astNode(
+          'column',
+          undefined,
+          astNode('column-items', undefined, ...cellNodes)
+        )
       );
     }
   );
 
-  return astNode('table', ...cols);
+  return astNode('table', undefined, ...cols);
 };
 
 export const TableInput: InteractiveLanguageElement = {
   type: ELEMENT_TABLE_INPUT,
   resultsInNameAndExpression: true,
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
-    (_: MyEditor, element: MyElement) => {
+    (_editor: MyEditor, element: MyElement) => {
       const { tableData } = element as TableInputElement;
       if (!tableData || !tableData.variableName) return null;
       const expression = getTableNodeFromTableData(tableData);

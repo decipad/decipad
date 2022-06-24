@@ -8,8 +8,12 @@ export const astNode = <
   RetNode extends Extract<AST.Node, { type: T }>
 >(
   type: T,
+  parseErrors: AST.ParseErrors,
   ...args: RetNode['args']
-) => ({ type, args } as RetNode);
+) => ({ type, args, parseErrors } as RetNode);
 
-export const astColumn = (...items: AST.Expression[]): AST.Column =>
-  astNode('column', astNode('column-items', ...items));
+export const astColumn = (
+  items: AST.Expression[],
+  parseErrors?: AST.ParseErrors
+): AST.Column =>
+  astNode('column', undefined, astNode('column-items', parseErrors, ...items));

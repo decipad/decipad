@@ -11,7 +11,9 @@ const getAssignmentBlock = (
   return {
     type: 'block',
     id,
-    args: [astNode('assign', astNode('def', name), value)],
+    args: [
+      astNode('assign', undefined, astNode('def', undefined, name), value),
+    ],
   };
 };
 

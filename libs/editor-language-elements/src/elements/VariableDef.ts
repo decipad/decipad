@@ -16,7 +16,7 @@ export const VariableDef = {
   type: ELEMENT_VARIABLE_DEF,
   resultsInNameAndExpression: true,
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
-    (_: MyEditor, element: MyElement) => {
+    (_editor: MyEditor, element: MyElement) => {
       assertElementType(element, ELEMENT_VARIABLE_DEF);
       if (element.children.length < 2) {
         return null;

@@ -4,7 +4,7 @@ import { getNodeString } from '@udecode/plate';
 import { InteractiveLanguageElement } from '../types';
 
 export const getUnparsedBlockFromCodeLine = (
-  _: MyEditor,
+  _editor: MyEditor,
   block: MyElement
 ): UnparsedBlock | null => {
   if (block.type === ELEMENT_CODE_LINE) {
