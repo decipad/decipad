@@ -1,22 +1,38 @@
 import { MyEditor } from '@decipad/editor-types';
 import { Program } from '@decipad/computer';
 import { elementToLanguageBlock } from './elementToLanguageBlock';
+import { ParseError } from './types';
 
-export const documentToProgram = (editor: MyEditor): Program => {
+export interface DocumentToProgramReturn {
+  program: Program;
+  parseErrors: ParseError[];
+}
+
+export const documentToProgram = (
+  editor: MyEditor
+): DocumentToProgramReturn => {
   let program: Program = [];
+  let parseErrors: ParseError[] = [];
 
   for (const element of editor.children) {
     if (!('type' in element) || !('id' in element)) {
       continue;
     }
 
-    const languageBlocks = elementToLanguageBlock(editor, element);
-    if (languageBlocks == null) {
+    const blockResult = elementToLanguageBlock(editor, element);
+    if (!blockResult) {
       continue;
     }
 
-    program = program.concat(languageBlocks);
+    const { program: elementProgram, parseErrors: elementParseErrors } =
+      blockResult;
+    if (elementProgram != null) {
+      program = program.concat(elementProgram);
+    }
+    if (elementParseErrors) {
+      parseErrors = parseErrors.concat(elementParseErrors);
+    }
   }
 
-  return program;
+  return { program, parseErrors };
 };

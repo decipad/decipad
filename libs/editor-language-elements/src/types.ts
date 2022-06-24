@@ -4,6 +4,7 @@ import { AST, UnparsedBlock } from '@decipad/computer';
 interface NameAndExpression {
   name: string;
   expression: AST.Expression;
+  parseErrors?: ParseError[];
 }
 
 interface InteractiveLanguageElementBase {
@@ -18,7 +19,7 @@ type ExpressionInteractiveLanguageElement = InteractiveLanguageElementBase & {
   getExpressionFromElement: (
     editor: MyEditor,
     element: MyElement
-  ) => AST.Expression | null;
+  ) => { expression: AST.Expression; parseErrors?: ParseError[] } | null;
 };
 
 type NameAndExpressionInteractiveLanguageElement =
@@ -57,3 +58,14 @@ export type InteractiveLanguageElement =
   | NameAndExpressionInteractiveLanguageElement
   | UnparsedBlockInteractiveLanguageElement
   | StructuralElement;
+
+export type Path = number[];
+export interface Point {
+  path: Path;
+  offset: number;
+}
+export interface ParseError {
+  focus: Point;
+  anchor: Point;
+  error: string;
+}
