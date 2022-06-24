@@ -82,6 +82,21 @@ yarn nx test ui
 yarn nx test ui --testFile=Button
 ```
 
+An example of writing a unit test for a component looks like this:
+
+```javascript
+import { render, screen } from '@testing-library/react';
+import { Button } from './Button';
+
+describe('Button atom', () => {
+  it('should render the children', () => {
+    render(<Button>Hello World</Button>);
+
+    expect(screen.getByText(/hello world/i)).toBeInTheDocument();
+  });
+});
+```
+
 ### Common folder locations
 
 - Atoms -> `libs/ui/src/atoms`
