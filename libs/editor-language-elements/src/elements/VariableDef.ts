@@ -15,7 +15,6 @@ import {
   getStartPoint,
 } from '@udecode/plate';
 import { assertElementType } from '@decipad/editor-utils';
-import { getDefined } from '@decipad/utils';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { ParseError } from '../types';
 
@@ -40,13 +39,15 @@ export const VariableDef = {
           }
           // eslint-disable-next-line no-empty
         } catch (err) {
-          const path = getDefined(findNodePath(editor, element));
-          parseErrors.push({
-            anchor: getStartPoint(editor, path),
-            focus: getEndPoint(editor, path),
-            error: (err as Error).message,
-            elementId: element.id,
-          });
+          const path = findNodePath(editor, element);
+          if (path) {
+            parseErrors.push({
+              anchor: getStartPoint(editor, path),
+              focus: getEndPoint(editor, path),
+              error: (err as Error).message,
+              elementId: element.id,
+            });
+          }
         }
       } else if (element.variant === 'slider') {
         const expression = getNodeString(element.children[1]);
