@@ -1,4 +1,4 @@
-import { getAllByRole, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { UnorderedList } from './UnorderedList';
 
 it('renders a list with an item for each child', () => {
@@ -10,8 +10,9 @@ it('renders a list with an item for each child', () => {
   );
   expect(screen.getByRole('list')).toBeVisible();
 
-  // eslint-disable-next-line testing-library/prefer-screen-queries
-  expect(getAllByRole(screen.getByRole('list'), 'listitem')).toEqual([
+  const list = screen.getAllByRole('listitem');
+
+  expect(list).toEqual([
     expect.objectContaining({ textContent: expect.stringContaining('Item 1') }),
     expect.objectContaining({ textContent: expect.stringContaining('Item 2') }),
   ]);

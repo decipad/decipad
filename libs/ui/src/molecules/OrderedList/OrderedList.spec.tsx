@@ -1,4 +1,4 @@
-import { getAllByRole, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { OrderedList } from './OrderedList';
 
 it('renders a list with an item for each child', () => {
@@ -10,8 +10,9 @@ it('renders a list with an item for each child', () => {
   );
   expect(screen.getByRole('list')).toBeVisible();
 
+  const list = screen.getAllByRole('listitem');
   // eslint-disable-next-line testing-library/prefer-screen-queries
-  expect(getAllByRole(screen.getByRole('list'), 'listitem')).toEqual([
+  expect(list).toEqual([
     expect.objectContaining({ textContent: 'Item 1' }),
     expect.objectContaining({ textContent: 'Item 2' }),
   ]);
