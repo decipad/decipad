@@ -115,13 +115,13 @@ export const VariableDef: PlateComponent = ({
           onChangeMin={onChangeMin}
           onChangeStep={onChangeStep}
           max={
-            element.variant === 'slider' ? element.children[2].max : undefined
+            element.variant === 'slider' ? element.children[2]?.max : undefined
           }
           min={
-            element.variant === 'slider' ? element.children[2].min : undefined
+            element.variant === 'slider' ? element.children[2]?.min : undefined
           }
           step={
-            element.variant === 'slider' ? element.children[2].step : undefined
+            element.variant === 'slider' ? element.children[2]?.step : undefined
           }
           color={color as AvailableSwatchColor}
           readOnly={readOnly}
