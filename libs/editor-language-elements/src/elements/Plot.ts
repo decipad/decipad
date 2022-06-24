@@ -19,6 +19,6 @@ export const Plot: InteractiveLanguageElement = {
     if (!sourceVarName) {
       return null;
     }
-    return astNode('ref', sourceVarName);
+    return { expression: astNode('ref', sourceVarName) };
   },
 };

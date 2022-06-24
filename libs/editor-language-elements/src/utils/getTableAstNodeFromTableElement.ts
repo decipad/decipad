@@ -18,12 +18,14 @@ import {
   getStartPoint,
 } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
+import { ParseError } from '../types';
 
 export const getTableAstNodeFromTableElement = (
   editor: MyEditor,
   table: TableElement
-): { name: string; expression: AST.Table } => {
+): { name: string; expression: AST.Table; parseErrors: ParseError[] } => {
   const [caption, headerRow, ...dataRows] = table.children;
+  const parseErrors: ParseError[] = [];
   const columns = headerRow.children.map((th, columnIndex) => {
     const { cellType } = th;
     const columnName = getNodeString(th);
@@ -43,25 +45,22 @@ export const getTableAstNodeFromTableElement = (
       }
       const items = dataRows.map((tr) => {
         const td = tr.children[columnIndex];
-        let parseErrors: AST.ParseErrors;
         let parsed: AST.Expression | null = null;
         if (td) {
           const text = getNodeString(td);
           parsed = parseCell(cellType, text);
           if (!parsed) {
             const path = getDefined(findNodePath(editor, td));
-            parseErrors = [
-              {
-                anchor: getStartPoint(editor, path),
-                focus: getEndPoint(editor, path),
-              },
-            ];
+            parseErrors.push({
+              anchor: getStartPoint(editor, path),
+              focus: getEndPoint(editor, path),
+              error: `Invalid ${cellType.kind}`,
+            });
           }
         }
         if (!parsed) {
           parsed = getNullReplacementValue(cellType);
         }
-        parsed.parseErrors = parseErrors;
         return parsed;
       });
       return astColumn(items);
@@ -78,6 +77,7 @@ export const getTableAstNodeFromTableElement = (
   return {
     name: getNodeString(caption.children[0]),
     expression: astNode('table', undefined, ...columns),
+    parseErrors,
   };
 };
 

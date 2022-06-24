@@ -32,12 +32,13 @@ export const VariableDef = {
           }
           // eslint-disable-next-line no-empty
         } catch (err) {
-          console.error(err);
+          if (err) console.error(err);
         }
       } else if (element.variant === 'slider') {
+        const expression = getNodeString(element.children[1]);
         return {
           name: variableName,
-          expression: parseOneExpression(element.children[1].value.toString()),
+          expression: parseOneExpression(expression),
         };
       }
 
