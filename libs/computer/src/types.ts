@@ -32,15 +32,8 @@ export type ParsedBlock = {
 export type ProgramBlock = UnparsedBlock | ParsedBlock;
 export type Program = ProgramBlock[];
 
-interface UserDocumentPoint {
-  path: number[];
-  offset: number;
-}
-
 export interface UserParseError {
   elementId: string;
-  anchor: UserDocumentPoint;
-  focus: UserDocumentPoint;
   error: string;
 }
 export interface ComputeRequest {

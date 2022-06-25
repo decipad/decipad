@@ -1,20 +1,34 @@
 import { Computer } from '@decipad/computer';
-import { MyEditor } from '@decipad/editor-types';
-import { TElement, isElement } from '@udecode/plate';
-import { NodeEntry, Range } from 'slate';
+import { DECORATE_SYNTAX_ERROR, MyEditor } from '@decipad/editor-types';
+import {
+  TElement,
+  isElement,
+  getStartPoint,
+  getEndPoint,
+} from '@udecode/plate';
+import { NodeEntry } from 'slate';
+import { SyntaxErrorAnnotation } from '../../types';
 
 type ElementWithId = TElement & { id: string };
 
 export const decorateUserParseErrors =
   (computer: Computer) =>
-  (_editor: MyEditor) =>
-  ([node]: NodeEntry): Range[] | undefined => {
+  (editor: MyEditor) =>
+  ([node, path]: NodeEntry): SyntaxErrorAnnotation[] | undefined => {
     if (isElement(node)) {
       const error = computer.getParseErrorForElement(
         (node as ElementWithId).id
       );
       if (error) {
-        return [error];
+        return [
+          {
+            [DECORATE_SYNTAX_ERROR]: true,
+            error: error.error,
+            variant: 'custom',
+            anchor: getStartPoint(editor, path),
+            focus: getEndPoint(editor, path),
+          },
+        ];
       }
     }
     return undefined;

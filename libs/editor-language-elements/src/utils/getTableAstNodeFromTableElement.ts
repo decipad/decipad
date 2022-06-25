@@ -11,16 +11,11 @@ import {
   parseCell,
 } from '@decipad/editor-utils';
 import Fraction from '@decipad/fraction';
-import {
-  findNodePath,
-  getEndPoint,
-  getNodeString,
-  getStartPoint,
-} from '@udecode/plate';
+import { getNodeString } from '@udecode/plate';
 import { ParseError } from '../types';
 
 export const getTableAstNodeFromTableElement = (
-  editor: MyEditor,
+  _editor: MyEditor,
   table: TableElement
 ): { name: string; expression: AST.Table; parseErrors: ParseError[] } => {
   const [caption, headerRow, ...dataRows] = table.children;
@@ -49,18 +44,10 @@ export const getTableAstNodeFromTableElement = (
           const text = getNodeString(td);
           parsed = parseCell(cellType, text);
           if (!parsed) {
-            const path = findNodePath(editor, td);
-            if (path) {
-              console.log('HAVE PATH AND WILL USE IT!');
-              parseErrors.push({
-                anchor: getStartPoint(editor, path),
-                focus: getEndPoint(editor, path),
-                error: `Invalid ${cellType.kind}`,
-                elementId: td.id,
-              });
-            } else {
-              console.log('DO NOT HAVE PATH AND WILl not use it', td);
-            }
+            parseErrors.push({
+              error: `Invalid ${cellType.kind}`,
+              elementId: td.id,
+            });
           }
         }
         if (!parsed) {

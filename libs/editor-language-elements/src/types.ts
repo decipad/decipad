@@ -59,14 +59,7 @@ export type InteractiveLanguageElement =
   | UnparsedBlockInteractiveLanguageElement
   | StructuralElement;
 
-export type Path = number[];
-export interface Point {
-  path: Path;
-  offset: number;
-}
 export interface ParseError {
   elementId: string;
-  focus: Point;
-  anchor: Point;
   error: string;
 }

@@ -8,12 +8,7 @@ import {
   parseOneBlock,
   parseOneExpression,
 } from '@decipad/computer';
-import {
-  findNodePath,
-  getEndPoint,
-  getNodeString,
-  getStartPoint,
-} from '@udecode/plate';
+import { findNodePath, getNodeString } from '@udecode/plate';
 import { assertElementType } from '@decipad/editor-utils';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { ParseError } from '../types';
@@ -42,8 +37,6 @@ export const VariableDef = {
           const path = findNodePath(editor, element);
           if (path) {
             parseErrors.push({
-              anchor: getStartPoint(editor, path),
-              focus: getEndPoint(editor, path),
               error: (err as Error).message,
               elementId: element.id,
             });
