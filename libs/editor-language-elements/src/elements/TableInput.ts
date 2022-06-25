@@ -23,18 +23,13 @@ const getTableNodeFromTableData = (tableData: TableData): AST.Table => {
 
       return astNode(
         'table-column',
-        undefined,
-        astNode('coldef', undefined, columnName),
-        astNode(
-          'column',
-          undefined,
-          astNode('column-items', undefined, ...cellNodes)
-        )
+        astNode('coldef', columnName),
+        astNode('column', astNode('column-items', ...cellNodes))
       );
     }
   );
 
-  return astNode('table', undefined, ...cols);
+  return astNode('table', ...cols);
 };
 
 export const TableInput: InteractiveLanguageElement = {

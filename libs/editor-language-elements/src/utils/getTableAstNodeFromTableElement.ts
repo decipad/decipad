@@ -55,20 +55,15 @@ export const getTableAstNodeFromTableElement = (
         }
         return parsed;
       });
-      return astColumn(items);
+      return astColumn(...items);
     })();
 
-    return astNode(
-      'table-column',
-      undefined,
-      astNode('coldef', undefined, columnName),
-      column
-    );
+    return astNode('table-column', astNode('coldef', columnName), column);
   });
 
   return {
     name: getNodeString(caption.children[0]),
-    expression: astNode('table', undefined, ...columns),
+    expression: astNode('table', ...columns),
     parseErrors,
   };
 };
@@ -81,8 +76,8 @@ export function formulaSourceToColumn(
     return parseOneExpression(source);
   } catch (e) {
     const items = Array.from({ length: dataRowCount }, () =>
-      astNode('literal', undefined, 'number', new Fraction(0))
+      astNode('literal', 'number', new Fraction(0))
     );
-    return astColumn(items);
+    return astColumn(...items);
   }
 }
