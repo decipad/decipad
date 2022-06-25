@@ -1,3 +1,4 @@
+import { noop } from '@decipad/utils';
 import { createContext, useContext, useEffect } from 'react';
 
 export const EditorReadOnlyContext = createContext<{
@@ -5,9 +6,7 @@ export const EditorReadOnlyContext = createContext<{
   lockWriting: () => () => void;
 }>({
   readOnly: false,
-  lockWriting: () => {
-    throw new Error('No way to lock writing provided.');
-  },
+  lockWriting: () => noop,
 });
 export const useIsEditorReadOnly = (): boolean =>
   useContext(EditorReadOnlyContext).readOnly;
