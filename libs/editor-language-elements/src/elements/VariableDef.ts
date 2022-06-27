@@ -1,22 +1,28 @@
-import { MyElement, ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
+import {
+  MyElement,
+  ELEMENT_VARIABLE_DEF,
+  MyEditor,
+} from '@decipad/editor-types';
 import {
   isExpression,
   parseOneBlock,
   parseOneExpression,
 } from '@decipad/computer';
-import { getNodeString } from '@udecode/plate';
+import { findNodePath, getNodeString } from '@udecode/plate';
 import { assertElementType } from '@decipad/editor-utils';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
+import { ParseError } from '../types';
 
 export const VariableDef = {
   type: ELEMENT_VARIABLE_DEF,
   resultsInNameAndExpression: true,
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
-    (element: MyElement) => {
+    (editor: MyEditor, element: MyElement) => {
       assertElementType(element, ELEMENT_VARIABLE_DEF);
       if (element.children.length < 2) {
         return null;
       }
+      const parseErrors: ParseError[] = [];
       const variableName = getNodeString(element.children[0]);
 
       if (element.variant === 'expression') {
@@ -28,12 +34,20 @@ export const VariableDef = {
           }
           // eslint-disable-next-line no-empty
         } catch (err) {
-          console.error(err);
+          const path = findNodePath(editor, element);
+          if (path) {
+            parseErrors.push({
+              error: (err as Error).message,
+              elementId: element.id,
+            });
+          }
         }
       } else if (element.variant === 'slider') {
+        const expression = getNodeString(element.children[1]);
         return {
           name: variableName,
-          expression: parseOneExpression(element.children[1].value.toString()),
+          expression: parseOneExpression(expression),
+          parseErrors,
         };
       }
 
