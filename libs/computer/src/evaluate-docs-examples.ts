@@ -1,7 +1,7 @@
 /* istanbul ignore file */
 import { nanoid } from 'nanoid';
 
-import { getDefined, identity } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 import {
   deserializeType,
   InferError,

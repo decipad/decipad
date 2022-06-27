@@ -156,7 +156,7 @@ export class Type {
     }
 
     if (this.nothingness) {
-      return `nothing${symbol}`
+      return `nothing`;
     }
 
     const unitString = this.unit && stringifyUnits(this.unit);

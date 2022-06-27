@@ -57,12 +57,12 @@ export const table = ({
   columnTypes,
   columnNames,
 }: BuildTableArgs) => {
-  const tableT = produce(new Type(), t => {
+  const tableT = produce(new Type(), (t) => {
     t.indexName = indexName ?? null;
     t.tableLength = length;
     t.columnTypes = columnTypes;
     t.columnNames = columnNames;
-  })
+  });
 
   const errored = tableT.columnTypes?.find((t) => t.errorCause != null);
   if (errored != null) {
@@ -73,12 +73,10 @@ export const table = ({
 };
 
 export const row = (cells: Type[], cellNames: string[]) => {
-
-  const rowT = produce(new Type(), t => {
-  t.rowCellTypes = cells;
-  t.rowCellNames = cellNames;
-
-})
+  const rowT = produce(new Type(), (t) => {
+    t.rowCellTypes = cells;
+    t.rowCellNames = cellNames;
+  });
 
   const errored = rowT.rowCellTypes?.find((t) => t.errorCause != null);
 
@@ -87,8 +85,7 @@ export const row = (cells: Type[], cellNames: string[]) => {
   } else {
     return rowT;
   }
-
-;}
+};
 
 export const column = (
   cellType: Type,
@@ -96,12 +93,12 @@ export const column = (
   indexedBy?: string | null,
   atParentIndex?: number | null
 ) => {
-  const colT = produce(new Type(), t => {
-  t.indexedBy = indexedBy ?? null;
-  t.cellType = cellType;
-  t.columnSize = columnSize;
-  t.atParentIndex = atParentIndex ?? null;
-  })
+  const colT = produce(new Type(), (t) => {
+    t.indexedBy = indexedBy ?? null;
+    t.cellType = cellType;
+    t.columnSize = columnSize;
+    t.atParentIndex = atParentIndex ?? null;
+  });
 
   if (cellType.errorCause != null) {
     return colT.withErrorCause(cellType.errorCause);
