@@ -6,7 +6,7 @@ sidebar_position: 8
 
 Currently, there is just one way of manipulating data on your notebook, and that is with calculations blocks.
 
-On the calculation block you can play with numbers and data using the [Decipad language](../language).
+On the calculation block you can play with numbers and data using the [Decipad language](/language).
 
 Other blocks such as tables and widgets are useful for data inputting and display.
 
@@ -46,7 +46,7 @@ NameSomethingInDecipad = 300
 
 ## Language Tables
 
-If you are looking to create complex tables, you can always build your own table on a calculation block using the [Decipad language](/docs/data-organization/tables).
+If you are looking to create complex tables, you can always build your own table on a calculation block using the [Decipad language](/docs/tables).
 
 Take a look at this example:
 
