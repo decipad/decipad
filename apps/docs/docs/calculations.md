@@ -22,7 +22,7 @@ Here's an example:
 ==> 4
 ```
 
-As you would expect, [operators](../language/numbers/arithmetic-functions) work as in any other mathematical context.
+As you would expect, [operators](/language/numbers/arithmetic-functions) work as in any other mathematical context.
 
 Each calculation block will also resume the operation result on the right for you or anyone reading to follow.
 
