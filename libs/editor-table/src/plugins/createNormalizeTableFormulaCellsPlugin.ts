@@ -6,7 +6,10 @@ import {
   isElement,
   TNodeEntry,
 } from '@udecode/plate';
-import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
+import {
+  createNormalizerPlugin,
+  createNormalizerPluginFactory,
+} from '@decipad/editor-plugins';
 import {
   ELEMENT_TABLE,
   ELEMENT_TD,
@@ -115,8 +118,7 @@ export const normalizeTableFormulas =
     return false;
   };
 
-export const createNormalizeTableFormulaCellsPlugin =
-  createNormalizerPluginFactory({
-    name: 'NORMALIZE_TABLE_FORMULA_CELLS_PLUGIN',
-    plugin: normalizeTableFormulas,
-  });
+export const createNormalizeTableFormulaCellsPlugin = createNormalizerPlugin({
+  name: 'NORMALIZE_TABLE_FORMULA_CELLS_PLUGIN',
+  plugin: normalizeTableFormulas,
+});

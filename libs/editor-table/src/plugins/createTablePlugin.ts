@@ -76,7 +76,7 @@ export const createTablePlugin = (
     // createExtraRowPlaceholderPlugin(),
     createCellFormulaShortcutPlugin(),
     createNormalizeTableFormulaPlugin(),
-    createNormalizeTableFormulaCellsPlugin(),
+    createNormalizeTableFormulaCellsPlugin(computer),
     createNormalizeTablesPlugin(),
     {
       key: ELEMENT_TABLE_CAPTION,
