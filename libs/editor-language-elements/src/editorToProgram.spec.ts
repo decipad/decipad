@@ -5,10 +5,10 @@ import {
 } from '@decipad/editor-types';
 import { ParsedBlock, prettyPrintAST } from '@decipad/computer';
 import { createPlateEditor } from '@udecode/plate';
-import { documentToProgram } from './editorToProgram';
+import { editorToProgram } from './editorToProgram';
 
-describe('documentToProgram', () => {
-  it('creates a program out of a document', () => {
+describe('editorToProgram', () => {
+  it('creates a program out of an editor', () => {
     const editor = createPlateEditor() as MyEditor;
     editor.children = [
       { type: 'h1', id: '1', children: [{ text: '' }] },
@@ -51,7 +51,7 @@ describe('documentToProgram', () => {
         ],
       } as ColumnsElement,
     ];
-    const { program } = documentToProgram(editor);
+    const { program } = editorToProgram(editor);
 
     expect(program.length).toBe(4);
 

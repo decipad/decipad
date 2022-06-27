@@ -8,9 +8,7 @@ export interface DocumentToProgramReturn {
   parseErrors: ParseError[];
 }
 
-export const documentToProgram = (
-  editor: MyEditor
-): DocumentToProgramReturn => {
+export const editorToProgram = (editor: MyEditor): DocumentToProgramReturn => {
   let program: Program = [];
   let parseErrors: ParseError[] = [];
 
