@@ -29,6 +29,8 @@ export function getTypeIcon(
       return type.unit == null ? Number : All;
     case 'table-formula':
       return Formula;
+    case 'series':
+      return Calendar; // only calendar for now
     default:
       return Text;
   }

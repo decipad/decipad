@@ -24,6 +24,8 @@ export * from './assertElementType';
 export * from './getVariableRanges';
 export * from './matchNodeType';
 export * from './isElementOfType';
+export * from './parseSeriesStart';
+export * from './seriesIterator';
 
 export * from './useElementMutatorCallback';
 export * from './useSelection';
