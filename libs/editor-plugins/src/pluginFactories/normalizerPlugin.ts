@@ -1,4 +1,4 @@
-import { deleteText, isElement, PlatePlugin, unsetNodes } from '@udecode/plate';
+import { deleteText, isElement, unsetNodes } from '@udecode/plate';
 import {
   createTPluginFactory,
   getMyEditor,

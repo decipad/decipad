@@ -5,6 +5,7 @@ import {
   insertNodes,
   insertText,
   isElement,
+  setSelection,
   TNodeEntry,
 } from '@udecode/plate';
 import { createNormalizerPlugin } from '@decipad/editor-plugins';
@@ -21,11 +22,13 @@ import {
   TableHeaderRowElement,
   TableRowElement,
 } from '@decipad/editor-types';
-import { enumerate } from '@decipad/utils';
+import { enumerate, getDefined } from '@decipad/utils';
 import { nanoid } from 'nanoid';
 import { NodeEntry } from 'slate';
 import { Computer } from '@decipad/computer';
+import { dequal } from 'dequal';
 import { parseSeriesStart } from '../utils/parseSeriesStart';
+import { seriesIterator } from '../utils/seriesIterator';
 
 const tableIsSquare = ({
   children: [, headerRow, ...dataRows],
@@ -130,13 +133,13 @@ const normalizeSeriesColumn = (
   if (!firstCellContent) {
     return false;
   }
-  const { type, granularity, value, error } = parseSeriesStart(
+  const { type, granularity, error } = parseSeriesStart(
     th.cellType.seriesType,
     firstCellContent
   );
   const cellId = firstCell[0].id;
   if (error) {
-    computer.setParseError(cellId, error);
+    computer.setParseError(cellId, { elementId: cellId, error });
     return false;
   }
   // no parse error
@@ -145,9 +148,24 @@ const normalizeSeriesColumn = (
   }
 
   // now we need to ensure all the remaining cells have the expected from the next in the series
-  const series = seriesIterator(comnputer, type, granularity, firstCellContent);
+  const series = seriesIterator(
+    type,
+    getDefined(granularity),
+    firstCellContent
+  );
   for (const row of restRows) {
+    const existingText = getNodeString(row[0]).trim();
+    const expectedText = series.next().value;
+    if (existingText !== expectedText) {
+      const selectionBefore = editor.selection;
+      insertText(editor, expectedText, { at: row[1] });
+      if (selectionBefore && !dequal(selectionBefore, editor.selection)) {
+        setSelection(editor, selectionBefore);
+      }
+      return true;
+    }
   }
+  return false;
 };
 
 const normalizeSeriesColumns = (

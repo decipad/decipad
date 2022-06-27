@@ -155,9 +155,9 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             onSelect={() => onChangeColumnType(getSeriesType('date'))}
             selected={type.kind === 'series' && type.seriesType === 'date'}
           >
-            Year
+            Date
           </MenuItem>
-
+        </MenuList>
       </MenuList>
       <MenuItem icon={<Trash />} onSelect={() => onRemoveColumn()}>
         Remove column

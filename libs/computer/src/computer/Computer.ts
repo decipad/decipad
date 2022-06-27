@@ -22,7 +22,6 @@ import {
 import { anyMappingToMap, getDefined } from '@decipad/utils';
 import assert from 'assert';
 import { dequal } from 'dequal';
-import { OneResult } from 'libs/language/src/result';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import {
   concatMap,
@@ -41,6 +40,7 @@ import {
   IdentifiedResult,
   InBlockResult,
   ResultsContextItem,
+  UserParseError,
   ValueLocation,
 } from '../types';
 import {
@@ -246,7 +246,7 @@ export class Computer {
   private computing = false;
   private cursorBlockId: string | null = null;
   private requestDebounceMs: number;
-  private parseErrors: Map<string, string> = new Map();
+  private parseErrors: Map<string, UserParseError> = new Map();
 
   // streams
   private readonly computeRequests = new Subject<ComputeRequest>();
@@ -377,7 +377,11 @@ export class Computer {
     );
   }
 
-  private ingestComputeRequest({ program, externalData }: ComputeRequest) {
+  private ingestComputeRequest({
+    program,
+    externalData,
+    parseErrors,
+  }: ComputeRequest) {
     const newExternalData = anyMappingToMap(externalData ?? new Map());
     const newParse = updateParse(program, this.previouslyParsed);
 
@@ -391,6 +395,12 @@ export class Computer {
     this.computationRealm.setExternalData(newExternalData);
     this.previousExternalData = newExternalData;
     this.previouslyParsed = newParse;
+
+    if (parseErrors) {
+      this.parseErrors = new Map(
+        parseErrors.map((parseError) => [parseError.elementId, parseError])
+      );
+    }
 
     return newParse;
   }
@@ -534,13 +544,19 @@ export class Computer {
 
   // User parse errors
 
-  setParseError(id: string, error: string): void {
+  setParseError(id: string, error: UserParseError): void {
     this.parseErrors.set(id, error);
   }
+
   unsetParseError(id: string): void {
     this.parseErrors.delete(id);
   }
+
   hasParseError(id: string): boolean {
     return this.parseErrors.has(id);
+  }
+
+  getParseError(elementId: string): UserParseError | undefined {
+    return this.parseErrors.get(elementId);
   }
 }

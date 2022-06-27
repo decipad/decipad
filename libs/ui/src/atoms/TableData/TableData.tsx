@@ -69,6 +69,7 @@ const grabbingStyles = css({
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   as?: ElementType;
   isEditable?: boolean;
+  isUserContent?: boolean;
   contentEditable?: boolean;
   attributes?: PlateComponentAttributes;
   showPlaceholder?: boolean;
@@ -79,6 +80,7 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
 export const TableData = ({
   as: Component = 'div',
   isEditable = false,
+  isUserContent = false,
   attributes,
   showPlaceholder = true,
   draggable,
@@ -90,12 +92,15 @@ export const TableData = ({
     attributes && 'ref' in attributes ? attributes.ref : undefined;
   const tdRef = useMergedRef(existingRef, dropTarget);
 
+  const additionalProps = isEditable ? {} : { contentEditable: false };
+
   return (
     <Component
       {...attributes}
+      {...additionalProps}
       ref={tdRef}
       css={[
-        isEditable && editableStyles,
+        isUserContent && editableStyles,
         tdBaseStyles,
         tdGridStyles,
         draggable && draggableStyles,
