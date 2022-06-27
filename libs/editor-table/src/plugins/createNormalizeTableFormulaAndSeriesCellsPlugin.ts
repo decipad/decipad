@@ -154,15 +154,19 @@ const normalizeSeriesColumn = (
     firstCellContent
   );
   for (const row of restRows) {
-    const existingText = getNodeString(row[0]).trim();
-    const expectedText = series.next().value;
-    if (existingText !== expectedText) {
-      const selectionBefore = editor.selection;
-      insertText(editor, expectedText, { at: row[1] });
-      if (selectionBefore && !dequal(selectionBefore, editor.selection)) {
-        setSelection(editor, selectionBefore);
+    const cell = getChildren(row)[columnIndex];
+    if (cell) {
+      const [cellEl, cellPath] = cell;
+      const existingText = getNodeString(cellEl).trim();
+      const expectedText = series.next().value;
+      if (existingText !== expectedText) {
+        const selectionBefore = editor.selection;
+        insertText(editor, expectedText, { at: cellPath });
+        if (selectionBefore && !dequal(selectionBefore, editor.selection)) {
+          setSelection(editor, selectionBefore);
+        }
+        return true;
       }
-      return true;
     }
   }
   return false;
