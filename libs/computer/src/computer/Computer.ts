@@ -22,6 +22,7 @@ import {
 import { anyMappingToMap, getDefined } from '@decipad/utils';
 import assert from 'assert';
 import { dequal } from 'dequal';
+import { OneResult } from 'libs/language/src/result';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import {
   concatMap,
@@ -245,6 +246,7 @@ export class Computer {
   private computing = false;
   private cursorBlockId: string | null = null;
   private requestDebounceMs: number;
+  private parseErrors: Map<string, string> = new Map();
 
   // streams
   private readonly computeRequests = new Subject<ComputeRequest>();
@@ -528,5 +530,17 @@ export class Computer {
 
   isExpression(statement: AST.Statement): statement is AST.Expression {
     return isExpression(statement);
+  }
+
+  // User parse errors
+
+  setParseError(id: string, error: string): void {
+    this.parseErrors.set(id, error);
+  }
+  unsetParseError(id: string): void {
+    this.parseErrors.delete(id);
+  }
+  hasParseError(id: string): boolean {
+    return this.parseErrors.has(id);
   }
 }

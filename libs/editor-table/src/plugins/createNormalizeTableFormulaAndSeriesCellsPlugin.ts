@@ -1,4 +1,5 @@
 import {
+  getChildren,
   getNodeString,
   hasNode,
   insertNodes,
@@ -6,10 +7,7 @@ import {
   isElement,
   TNodeEntry,
 } from '@udecode/plate';
-import {
-  createNormalizerPlugin,
-  createNormalizerPluginFactory,
-} from '@decipad/editor-plugins';
+import { createNormalizerPlugin } from '@decipad/editor-plugins';
 import {
   ELEMENT_TABLE,
   ELEMENT_TD,
@@ -20,9 +18,14 @@ import {
   TableCellElement,
   TableElement,
   TableHeaderElement,
+  TableHeaderRowElement,
+  TableRowElement,
 } from '@decipad/editor-types';
 import { enumerate } from '@decipad/utils';
 import { nanoid } from 'nanoid';
+import { NodeEntry } from 'slate';
+import { Computer } from '@decipad/computer';
+import { parseSeriesStart } from '../utils/parseSeriesStart';
 
 const tableIsSquare = ({
   children: [, headerRow, ...dataRows],
@@ -45,6 +48,7 @@ const getBlankCell = (isHeader: boolean) => {
 };
 
 const normalizeFormulaColumns = (
+  _computer: Computer,
   editor: MyEditor,
   [table, tablePath]: TNodeEntry<TableElement>
 ) => {
@@ -105,7 +109,64 @@ const normalizeFormulaColumns = (
   return false;
 };
 
-export const normalizeTableFormulas =
+const normalizeSeriesColumn = (
+  computer: Computer,
+  editor: MyEditor,
+  tableEntry: TNodeEntry<TableElement>,
+  [th]: NodeEntry<TableHeaderElement>,
+  columnIndex: number
+): boolean => {
+  if (th.cellType.kind !== 'series') {
+    return false;
+  }
+
+  const rows = getChildren(tableEntry).slice(2) as NodeEntry<TableRowElement>[];
+  const [firstRow, ...restRows] = rows;
+  const firstCell = getChildren(firstRow)[columnIndex];
+  if (!firstCell) {
+    return false;
+  }
+  const firstCellContent = getNodeString(firstCell[0]).trim();
+  if (!firstCellContent) {
+    return false;
+  }
+  const { type, granularity, value, error } = parseSeriesStart(
+    th.cellType.seriesType,
+    firstCellContent
+  );
+  const cellId = firstCell[0].id;
+  if (error) {
+    computer.setParseError(cellId, error);
+    return false;
+  }
+  // no parse error
+  if (computer.hasParseError(cellId)) {
+    computer.unsetParseError(cellId);
+  }
+
+  // now we need to ensure all the remaining cells have the expected from the next in the series
+  const series = seriesIterator(comnputer, type, granularity, firstCellContent);
+  for (const row of restRows) {
+  }
+};
+
+const normalizeSeriesColumns = (
+  computer: Computer,
+  editor: MyEditor,
+  tableEntry: TNodeEntry<TableElement>
+) => {
+  const [, _ths] = getChildren(tableEntry); // second element of a table is a header table row
+  const ths = _ths as NodeEntry<TableHeaderRowElement>;
+  for (const [index, th] of enumerate(getChildren(ths))) {
+    if (normalizeSeriesColumn(computer, editor, tableEntry, th, index)) {
+      return true;
+    }
+  }
+  return false;
+};
+
+export const normalizeTableFormulaAndSeries =
+  (computer: Computer) =>
   (editor: MyEditor) =>
   (entry: MyNodeEntry): boolean => {
     const [node, path] = entry;
@@ -113,12 +174,18 @@ export const normalizeTableFormulas =
       return false;
     }
     if (node.type === ELEMENT_TABLE) {
-      return normalizeFormulaColumns(editor, [node, path]);
+      return (
+        normalizeFormulaColumns(computer, editor, [node, path]) ||
+        normalizeSeriesColumns(computer, editor, [node, path])
+      );
     }
     return false;
   };
 
-export const createNormalizeTableFormulaCellsPlugin = createNormalizerPlugin({
-  name: 'NORMALIZE_TABLE_FORMULA_CELLS_PLUGIN',
-  plugin: normalizeTableFormulas,
-});
+export const createNormalizeTableFormulaAndSeriesCellsPlugin = (
+  computer: Computer
+) =>
+  createNormalizerPlugin({
+    name: 'NORMALIZE_TABLE_FORMULA_AND_SERIES_CELLS_PLUGIN',
+    plugin: normalizeTableFormulaAndSeries(computer),
+  });

@@ -23,6 +23,7 @@ import {
   getDateType,
   getNumberType,
   getStringType,
+  getSeriesType,
 } from '../../utils';
 import { getFormulaType } from '../../utils/table';
 

@@ -6,7 +6,7 @@ import {
   ELEMENT_TR,
 } from '@decipad/editor-types';
 import { createPlateEditor, normalizeEditor, TEditor } from '@udecode/plate';
-import { createNormalizeTableFormulaCellsPlugin } from './createNormalizeTableFormulaCellsPlugin';
+import { createNormalizeTableFormulaCellsPlugin } from './createNormalizeTableFormulaAndSeriesCellsPlugin';
 
 let editor: TEditor;
 beforeEach(() => {
