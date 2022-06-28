@@ -17,9 +17,9 @@ import {
 } from '@decipad/editor-utils';
 import { usePlot } from '../utils/usePlot';
 
-type PlotParamsProps = ComponentProps<typeof organisms.PlotBlock>['plotParams'];
-
 const DEFAULT_TITLE = 'Plot';
+
+type PlotParamsProps = ComponentProps<typeof organisms.PlotBlock>['plotParams'];
 
 export const Plot: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_PLOT);
