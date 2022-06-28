@@ -22,7 +22,7 @@ module.exports = {
             name: 'slate-react',
             importNames: ['useReadOnly'],
             message:
-              'We never set the entire editor to readOnly. Import useIsEditorReadOnly instead.',
+              'We do not usually set the entire editor to readOnly. Import useIsEditorReadOnly instead.',
           },
         ],
       },
