@@ -29,6 +29,7 @@ import {
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createUpdateComputerPlugin,
+  createUniqueElementIdPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -87,6 +88,7 @@ export const plugins = (computer: Computer) =>
       createNormalizeTextPlugin(),
       createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
       createNormalizeColumnsPlugin(),
+      createUniqueElementIdPlugin(),
       createNodeIdPlugin({ options: { idCreator: nanoid } }),
 
       // block manipulation
