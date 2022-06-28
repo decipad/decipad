@@ -54,6 +54,11 @@ export const createUniqueElementIdPlugin = createTPluginFactory({
           // eslint-disable-next-line no-param-reassign
           op.node.id = nanoid();
         }
+      } else if (op.type === 'remove_node') {
+        const { id } = op.node as NodeWithId;
+        if (id && store.has(id)) {
+          store.delete(id);
+        }
       }
       apply(op);
     };
