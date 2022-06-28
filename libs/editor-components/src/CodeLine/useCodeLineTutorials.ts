@@ -17,7 +17,7 @@ const TUTORIALS: CodeLineTutorial[] = [
   {
     id: 'use-a-variable',
     tips: 'Tip: use this name in calculations',
-    placeholder: 'Distance_x2 = 2 * Distance',
+    placeholder: 'Distance_twice = 2 * Distance',
   },
   {
     id: 'add-same-units',
