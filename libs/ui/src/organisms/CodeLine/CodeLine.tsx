@@ -164,14 +164,14 @@ export const CodeLine = ({
       <div css={[codeLineStyles(variant), highlight && highlightedLineStyles]}>
         <code css={codeStyles(variant)}>{children}</code>
         {placeholder && isEmpty && (
-          <code css={placeholderStyles} contentEditable={false}>
+          <span css={placeholderStyles} contentEditable={false}>
             {placeholder}
-          </code>
+          </span>
         )}
         {tip && (
-          <div contentEditable={false} css={tipsStyles}>
+          <span css={tipsStyles} contentEditable={false}>
             {tip}
-          </div>
+          </span>
         )}
         <div
           css={[inlineStyles, grabbing && grabbingStyles]}
