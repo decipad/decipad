@@ -88,7 +88,6 @@ export const plugins = (computer: Computer) =>
       createNormalizeTextPlugin(),
       createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
       createNormalizeColumnsPlugin(),
-      createUniqueElementIdPlugin(),
       createNodeIdPlugin({ options: { idCreator: nanoid } }),
 
       // block manipulation
@@ -136,6 +135,9 @@ export const plugins = (computer: Computer) =>
       // deserializers
       createDeserializeDocxPlugin(),
       createJuicePlugin(),
+
+      // id uniqueness
+      createUniqueElementIdPlugin(),
     ],
     {
       components: components(computer),
