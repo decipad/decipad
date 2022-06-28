@@ -9,7 +9,7 @@ module.exports = {
     global: {
       functions: 65,
       statements: 68,
-      branches: 56,
+      branches: 55,
     },
   },
 };
