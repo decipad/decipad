@@ -1,5 +1,5 @@
 import { getDefined } from '@decipad/utils';
-import { isAssignment } from 'libs/language/src/utils';
+import { isAssignment } from '@decipad/language';
 import { IdentifiedBlock, IdentifiedError } from '../types';
 import { getIdentifierString } from '../utils';
 import { dependencies } from './dependencies';
