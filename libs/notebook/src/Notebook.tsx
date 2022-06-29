@@ -7,7 +7,6 @@ import {
 } from '@decipad/notebook-state';
 import {
   ComputerContextProvider,
-  EditorReadOnlyContext,
   ResultsContext,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
@@ -46,7 +45,6 @@ const InsideNotebookState = ({
   // DocSync
 
   const {
-    syncClientState,
     docSyncEditor,
     computer,
     init,
@@ -56,12 +54,11 @@ const InsideNotebookState = ({
     destroy,
   } = useNotebookState();
   useEffect(() => {
-    if (syncClientState === 'idle') {
-      init(slateBaseEditor as MyEditor, notebookId, {
-        authSecret: secret,
-      });
-    }
-  }, [init, notebookId, secret, slateBaseEditor, syncClientState]);
+    init(slateBaseEditor as MyEditor, notebookId, {
+      authSecret: secret,
+    });
+    return destroy;
+  }, [init, destroy, notebookId, secret, slateBaseEditor]);
 
   // Editor
   // Needs to be created last so other editor (e.g. docsync editor) wrapping editor functions
@@ -89,10 +86,6 @@ const InsideNotebookState = ({
       onDocsync(docSyncEditor);
     }
   }, [docSyncEditor, onDocsync]);
-
-  useEffect(() => {
-    return destroy;
-  }, [destroy]);
 
   // changes warning
 
@@ -122,16 +115,14 @@ const InsideNotebookState = ({
   return (
     (editor && (
       <ComputerContextProvider computer={computer}>
-        <EditorReadOnlyContext.Provider value={readOnly}>
-          <ResultsContext.Provider value={computerObservable || EMPTY}>
-            <Editor
-              notebookId={notebookId}
-              loaded={loadedFromRemote || timedOutLoadingFromRemote}
-              editor={editor}
-              readOnly={readOnly}
-            />
-          </ResultsContext.Provider>
-        </EditorReadOnlyContext.Provider>
+        <ResultsContext.Provider value={computerObservable || EMPTY}>
+          <Editor
+            notebookId={notebookId}
+            loaded={loadedFromRemote || timedOutLoadingFromRemote}
+            editor={editor}
+            readOnly={readOnly}
+          />
+        </ResultsContext.Provider>
       </ComputerContextProvider>
     )) ||
     null
