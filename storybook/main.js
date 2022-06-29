@@ -34,8 +34,7 @@ module.exports = {
             resourceQuery: /raw/,
             type: 'asset/source',
           },
-          // eslint-disable-next-line no-unsafe-optional-chaining
-          ...config.module?.rules,
+          ...(config.module?.rules ?? []),
         ],
       },
     ];
