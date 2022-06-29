@@ -54,6 +54,7 @@ import { defaultComputerResults } from './defaultComputerResults';
 import { getDelayedBlockId } from './delayErrors';
 import { getVisibleVariables } from './getVisibleVariables';
 import { ParseRet, updateParse } from './parse';
+import { topologicalSort } from './topologicalSort';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 
@@ -384,17 +385,18 @@ export class Computer {
   }: ComputeRequest) {
     const newExternalData = anyMappingToMap(externalData ?? new Map());
     const newParse = updateParse(program, this.previouslyParsed);
+    const sortedParse = topologicalSort(newParse);
 
     this.computationRealm.evictCache({
       oldBlocks: getGoodBlocks(this.previouslyParsed),
-      newBlocks: getGoodBlocks(newParse),
+      newBlocks: getGoodBlocks(sortedParse),
       oldExternalData: this.previousExternalData,
       newExternalData,
     });
 
     this.computationRealm.setExternalData(newExternalData);
     this.previousExternalData = newExternalData;
-    this.previouslyParsed = newParse;
+    this.previouslyParsed = sortedParse;
 
     if (parseErrors) {
       this.parseErrors = new Map(
@@ -402,7 +404,7 @@ export class Computer {
       );
     }
 
-    return newParse;
+    return sortedParse;
   }
 
   public async computeRequest(
