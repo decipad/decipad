@@ -287,7 +287,7 @@ describe('tooling data', () => {
       program: getUnparsed('A = 1', 'f(x) = 1\nC = 3'),
     });
 
-    const names = await computer.getNamesDefinedBefore(['block-1', 1]);
+    const names = await computer.getNamesDefined();
     expect(names).toMatchObject([
       {
         kind: 'variable',
