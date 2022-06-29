@@ -18,7 +18,6 @@ const lineNumberWidth = '22px';
 
 const tdBaseStyles = css(p14Medium, {
   alignItems: 'center',
-  whiteSpace: 'nowrap',
 
   background: cssVar('backgroundColor'),
 
