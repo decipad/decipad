@@ -7,7 +7,7 @@ type CodeLineTutorial = {
 };
 
 const LOCALSTORAGE_KEY = 'codeLineTutorials';
-const DEFAULT_TIP = 'Distance_x5 = 5 * 42km';
+const DEFAULT_PLACEHOLDER = 'Distance = 5 hours * 80 km / hour';
 const TUTORIALS: CodeLineTutorial[] = [
   {
     id: 'name-a-number',
@@ -43,7 +43,7 @@ export const useCodeLineTutorials = (isFocused: boolean, isEmpty: boolean) => {
     saveDisplayedTutorial(newTutorial);
   }, [startedEmpty]);
 
-  if (!tutorial) return { tips: undefined, placeholder: DEFAULT_TIP };
+  if (!tutorial) return { tips: undefined, placeholder: DEFAULT_PLACEHOLDER };
   if (!isFocused) return { tips: undefined, placeholder: tutorial.placeholder };
 
   return { tips: tutorial.tips, placeholder: tutorial.placeholder };
