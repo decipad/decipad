@@ -87,7 +87,8 @@ export const topologicalSort = (blocks: ParseRet[]): ParseRet[] => {
       // Circular dep
       const error = new TypeError('Circular dependency detected');
       const errorNode = identifiedErrorFromNode(n, error.message);
-      if (errored.findIndex((e) => e.id !== n.value.id)) {
+      if (!n.permanentMark) {
+        n.permanentMark = true;
         errored.push(errorNode);
       }
 
@@ -98,7 +99,8 @@ export const topologicalSort = (blocks: ParseRet[]): ParseRet[] => {
     for (const edge of getDefined(n.edges)) {
       const error = visit(edge);
       if (error) {
-        if (errored.findIndex((e) => e.id !== edge.value.id)) {
+        if (!n.permanentMark) {
+          n.permanentMark = true;
           errored.push(identifiedErrorFromNode(n, error.message));
         }
         return error;
