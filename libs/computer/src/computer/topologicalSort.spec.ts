@@ -66,7 +66,6 @@ it('detects circular dependencies', () => {
   const parsed = program.map(wrappedParse);
   const sorted = topologicalSort(parsed);
   expect(sorted).toHaveLength(program.length);
-  console.log(sorted);
   expect(sorted).toMatchObject([
     {
       id: 'block-C',
