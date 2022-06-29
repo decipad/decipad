@@ -7,21 +7,21 @@ type CodeLineTutorial = {
 };
 
 const LOCALSTORAGE_KEY = 'codeLineTutorials';
-const DEFAULT_PLACEHOLDER = 'Distance = 5 hours * 80 km / hour';
+const DEFAULT_PLACEHOLDER = 'income = 1000 USD';
 const TUTORIALS: CodeLineTutorial[] = [
   {
     id: 'name-a-number',
-    tips: 'Tip: you can name a number',
+    tips: 'Pro tip: you can name a number',
     placeholder: 'Distance = 42 km',
   },
   {
     id: 'use-a-variable',
-    tips: 'Tip: use this name in calculations',
+    tips: 'Pro tip: use this name in calculations',
     placeholder: 'Distance_twice = 2 * Distance',
   },
   {
     id: 'add-same-units',
-    tips: 'Tip: you can add units of the same type',
+    tips: 'Pro tip: you can add units of the same type',
     placeholder: 'TwoMarathons = 26 miles + 42 km',
   },
 ];

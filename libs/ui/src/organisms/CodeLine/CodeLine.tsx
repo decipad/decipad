@@ -81,14 +81,14 @@ const placeholderStyles = css(codeStyles('standalone'), {
 
 const tipsStyles = css(variableStyles, {
   position: 'absolute',
-  top: 0,
+  bottom: 0,
   left: 0,
-  transform: 'translate(2px, -50%)',
+  transform: 'translate(2px, 100%)',
   paddingLeft: '8px',
   paddingRight: '8px',
   borderRadius: '6px',
-  color: cssVar('normalTextColor'),
-  backgroundColor: cssVar('tintedBackgroundColor'),
+  color: cssVar('weakTextColor'),
+  backgroundColor: 'transparent',
   pointerEvents: 'none',
   userSelect: 'none',
 });
