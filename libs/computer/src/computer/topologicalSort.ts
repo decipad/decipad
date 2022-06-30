@@ -25,15 +25,16 @@ const goodBlock = (block: ParseRet): boolean => {
 
 const blockEntity = (_block: IdentifiedBlock): string | null => {
   const { block } = _block;
-  if (block.args.length !== 1) {
-    throw new TypeError('Expected block arg length to be 1');
+  if (block.args.length < 1) {
+    return null;
   }
   const statement = block.args[0];
-  if (!isAssignment(statement)) {
+  if (!statement || !isAssignment(statement)) {
     return null;
   }
   // we have a statement
-  return getIdentifierString(statement.args[0]);
+  const arg0 = statement.args[0];
+  return getIdentifierString(arg0);
 };
 
 const blockToNode = (block: IdentifiedBlock): Node => {
