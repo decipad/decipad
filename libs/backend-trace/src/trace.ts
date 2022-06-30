@@ -5,7 +5,6 @@ import { boomify } from '@hapi/boom';
 import { WSRequest } from '@decipad/backendtypes';
 import { monitor as monitorConfig } from '@decipad/config';
 import meta from '@decipad/meta';
-import { noop } from '@decipad/utils';
 
 type TraceOptions = Partial<{
   tracesSampleRate: number;
@@ -22,7 +21,7 @@ const sentryInitOptions = {
   release: meta().version,
 };
 
-const sentryInitialized = false;
+let sentryInitialized = false;
 
 const lastHandlerOptions = {
   rethrowAfterCapture: !!sentryDSN,
@@ -34,11 +33,24 @@ function handleErrors(handle: Handler): Handler {
   return SentryAWSLambda.wrapHandler(
     async (event: WSRequest, context: Context): Promise<HttpResponse> => {
       try {
-        const returnValue = await handle(event, context, noop);
-        if (!returnValue) {
-          return { statusCode: 200 };
-        }
-        return returnValue;
+        return new Promise((resolve, reject) => {
+          const callback = (
+            err: Error | null | string | undefined,
+            response: HttpResponse
+          ) => {
+            if (err) {
+              return reject(err);
+            }
+            resolve(response);
+          };
+          const r = handle(event, context, callback);
+          if (r && r.then)
+            r.then((result) => {
+              if (result) {
+                callback(null, result);
+              }
+            }).catch((err) => reject(err));
+        });
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error('Error caught', err);
@@ -58,6 +70,7 @@ function handleErrors(handle: Handler): Handler {
 export const trace = (handle: Handler, options: TraceOptions = {}): Handler => {
   if (sentryDSN && !sentryInitialized) {
     SentryAWSLambda.init({ ...sentryInitOptions, ...options });
+    sentryInitialized = true;
   }
   return handleErrors(handle);
 };
