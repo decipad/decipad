@@ -93,4 +93,17 @@ export const parameters: Parameters = {
     ),
     defaultViewport: 'Smallest Mobile',
   },
+  options: {
+    storySort: {
+      order: [
+        'Primitives',
+        'Atoms',
+        'Molecules',
+        'Organisms',
+        'Templates',
+        'Pages',
+        '*',
+      ],
+    },
+  },
 };
