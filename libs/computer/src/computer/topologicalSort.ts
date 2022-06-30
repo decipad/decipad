@@ -46,9 +46,17 @@ const blockToNode = (block: IdentifiedBlock): Node => {
   };
 };
 
+const notSelf = (entity: string) => (node: Node | undefined) =>
+  !node || node.entity !== entity;
+
 const drawEdges = (node: Node, allNodes: EntityNodeMap): void => {
   const deps = dependencies(node.value.block);
-  node.edges = deps.map((dep) => allNodes.get(dep)).filter(Boolean) as Node[];
+  let edges = deps.map((dep) => allNodes.get(dep)).filter(Boolean);
+  const { entity } = node;
+  if (entity != null) {
+    edges = edges.filter(notSelf(entity)) as Node[];
+  }
+  node.edges = edges as Node[];
 };
 
 const identifiedErrorFromNode = (
