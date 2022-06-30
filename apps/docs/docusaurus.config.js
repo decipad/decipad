@@ -68,7 +68,27 @@ const config = {
     ],
   ],
 
-  plugins,
+  plugins: [
+    [
+      '@docusaurus/plugin-content-blog',
+      {
+        id: 'release-notes',
+        routeBasePath: '/release-notes',
+        path: './relese-notes',
+        postsPerPage: 3,
+        feedOptions: {
+          type: 'all',
+          title: 'Docusaurus Tests Blog',
+          copyright: `Copyright © ${new Date().getFullYear()} Facebook, Inc.`,
+        },
+        readingTime: ({content, frontMatter, defaultReadingTime}) =>
+          frontMatter.hide_reading_time
+            ? undefined
+            : defaultReadingTime({content, options: {wordsPerMinute: 5}}),
+        sortPosts: 'ascending',
+      },
+    ],
+],
 
   themes: ['./src/lib/deci-language-live-codeblock'],
 
