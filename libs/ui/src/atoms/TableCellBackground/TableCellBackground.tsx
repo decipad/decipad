@@ -16,10 +16,19 @@ const selectedStyles = css({
 
 export interface TableCellBackgroundProps {
   selected?: boolean;
+  left?: number;
 }
 
-export const TableCellBackground = (props: TableCellBackgroundProps) => {
-  if (!props.selected) return null;
+export const TableCellBackground = ({
+  selected,
+  left,
+}: TableCellBackgroundProps) => {
+  if (!selected) return null;
 
-  return <div contentEditable={false} css={selectedStyles} />;
+  return (
+    <div
+      contentEditable={false}
+      css={[selectedStyles, left && css({ marginLeft: `${left}px` })]}
+    />
+  );
 };
