@@ -6,6 +6,7 @@ import {
   createCodeLinePlugin,
   createCodeVariableHighlightPlugin,
   createCursorsPlugin,
+  createDecorateUserParseErrorsPlugin,
   createDividerPlugin,
   createDragOverCursorPlugin,
   createEditorApplyErrorReporterPlugin,
@@ -28,6 +29,7 @@ import {
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createUpdateComputerPlugin,
+  createUniqueElementIdPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -110,6 +112,9 @@ export const plugins = (computer: Computer) =>
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
 
+      // user parse errors
+      createDecorateUserParseErrorsPlugin(computer),
+
       // language
       createCodeLinePlugin(computer),
       createCursorsPlugin(computer),
@@ -130,6 +135,9 @@ export const plugins = (computer: Computer) =>
       // deserializers
       createDeserializeDocxPlugin(),
       createJuicePlugin(),
+
+      // id uniqueness
+      createUniqueElementIdPlugin(),
     ],
     {
       components: components(computer),

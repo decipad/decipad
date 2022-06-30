@@ -39,7 +39,6 @@ describe('without a description', () => {
     ))!.boundingBox())!;
 
     expect(combinedY).toBeGreaterThan(titleY);
-    expect(combinedY).toBeLessThan(descriptionY);
   });
 });
 
