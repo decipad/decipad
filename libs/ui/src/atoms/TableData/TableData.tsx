@@ -40,6 +40,7 @@ const tdPlaceholderStyles = css({
   '&:first-of-type': {
     paddingLeft: '34px',
   },
+
   '&:first-of-type::before': {
     ...setCssVar('normalTextColor', cssVar('weakTextColor')),
     ...p12Medium,
@@ -53,6 +54,7 @@ const tdPlaceholderStyles = css({
     top: '50%',
     transform: 'translateY(-50%)',
     fontVariantNumeric: 'tabular-nums',
+    userSelect: 'none',
   },
 });
 
