@@ -4,160 +4,200 @@ const authMagiclink: EmailGenerator<{ url: string }> = ({ url }) => ({
   subject: `Decipad: Sign in`,
   body: `
 <!doctype html>
-<html>
-  <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>Decipad Login Email</title>
-    <style>
-@media only screen and (max-width: 620px) {
-  table.body h1 {
-    font-size: 14px !important;
-    margin-bottom: 10px !important;
-  }
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 
-  table.body p,
-table.body ul,
-table.body ol,
-table.body td,
-table.body span,
-table.body a {
-    font-size: 14px !important;
-  }
+<head>
+  <title>
+  </title>
+  <!--[if !mso]><!-->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <!--<![endif]-->
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style type="text/css">
+    #outlook a {
+      padding: 0;
+    }
 
-  table.body .wrapper,
-table.body .article {
-    padding: 10px !important;
-  }
+    body {
+      margin: 0;
+      padding: 0;
+      -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+    }
 
-  table.body .content {
-    padding: 0 !important;
-  }
+    table,
+    td {
+      border-collapse: collapse;
+      mso-table-lspace: 0pt;
+      mso-table-rspace: 0pt;
+    }
 
-  table.body .container {
-    padding: 0 !important;
-    width: 100% !important;
-  }
+    img {
+      border: 0;
+      height: auto;
+      line-height: 100%;
+      outline: none;
+      text-decoration: none;
+      -ms-interpolation-mode: bicubic;
+    }
 
-  table.body .main {
-    border-left-width: 0 !important;
-    border-radius: 0 !important;
-    border-right-width: 0 !important;
-  }
+    p {
+      display: block;
+      margin: 13px 0;
+    }
+  </style>
+  <!--[if mso]>
+        <noscript>
+        <xml>
+        <o:OfficeDocumentSettings>
+          <o:AllowPNG/>
+          <o:PixelsPerInch>96</o:PixelsPerInch>
+        </o:OfficeDocumentSettings>
+        </xml>
+        </noscript>
+        <![endif]-->
+  <!--[if lte mso 11]>
+        <style type="text/css">
+          .mj-outlook-group-fix { width:100% !important; }
+        </style>
+        <![endif]-->
+  <style type="text/css">
+    @media only screen and (min-width:480px) {
+      .mj-column-per-100 {
+        width: 100% !important;
+        max-width: 100%;
+      }
+    }
+  </style>
+  <style media="screen and (min-width:480px)">
+    .moz-text-html .mj-column-per-100 {
+      width: 100% !important;
+      max-width: 100%;
+    }
+  </style>
+  <style type="text/css">
+  </style>
+</head>
 
-  table.body .btn table {
-    width: 100% !important;
-  }
-
-  table.body .btn a {
-    width: 100% !important;
-  }
-
-  table.body .img-responsive {
-    height: auto !important;
-    max-width: 100% !important;
-    width: auto !important;
-  }
-}
-@media all {
-  .ExternalClass {
-    width: 100%;
-  }
-
-  .ExternalClass,
-.ExternalClass p,
-.ExternalClass span,
-.ExternalClass font,
-.ExternalClass td,
-.ExternalClass div {
-    line-height: 100%;
-  }
-
-  .apple-link a {
-    color: inherit !important;
-    font-family: inherit !important;
-    font-size: inherit !important;
-    font-weight: inherit !important;
-    line-height: inherit !important;
-    text-decoration: none !important;
-  }
-
-  #MessageViewBody a {
-    color: inherit;
-    text-decoration: none;
-    font-size: inherit;
-    font-family: inherit;
-    font-weight: inherit;
-    line-height: inherit;
-  }
-
-  .btn-primary table td:hover {
-    background-color: #dafca6 !important;
-  }
-
-  .btn-primary a:hover {
-    background-color: #dafca6 !important;
-    border-color: #dafca6 !important;
-  }
-}
-</style>
-  </head>
-  <body style="background-color: #f6f6f6; font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.4; margin: 0; padding: 0; -ms-text-size-adjust: 100%; -webkit-text-size-adjust: 100%; color: #4d5664; word-break:break-all;">
-    <span class="preheader" style="color: transparent; display: none; height: 0; max-height: 0; max-width: 0; opacity: 0; overflow: hidden; mso-hide: all; visibility: hidden; width: 0;">This is preheader text. Some clients will show this text as a preview.</span>
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="body" style="border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #f6f6f6; width: 100%;" width="100%" bgcolor="#f6f6f6">
-      <tr>
-        <td style="font-family: Inter, sans-serif; font-size: 14px; vertical-align: top;" valign="top">&nbsp;</td>
-        <td class="container" style="font-family: Inter, sans-serif; font-size: 14px; vertical-align: top; display: block; max-width: 580px; padding: 10px; width: 580px; margin: 0 auto;" width="580" valign="top">
-          <div class="content" style="box-sizing: border-box; display: block; margin: 0 auto; max-width: 580px; padding: 10px;">
-
-            <!-- START CENTERED WHITE CONTAINER -->
-            <table role="presentation" class="main" style="border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; background: #ffffff; border-radius: 3px; width: 100%;" width="100%">
-
-              <!-- START MAIN CONTENT AREA -->
-              <tr>
-                <td class="wrapper" style="font-family: sans-serif; font-size: 14px; vertical-align: top; box-sizing: border-box; padding: 20px;" valign="top">
-                  <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; width: 100%;" width="100%">
+<body style="word-spacing:normal;background-color:#f6f6f6;">
+  <div style="background-color:#f6f6f6;">
+    <!--[if mso | IE]><table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:600px;" width="600" bgcolor="#f6f6f6" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
+    <div style="background:#f6f6f6;background-color:#f6f6f6;margin:0px auto;border-radius:8px;max-width:600px;">
+      <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#f6f6f6;background-color:#f6f6f6;width:100%;border-radius:8px;">
+        <tbody>
+          <tr>
+            <td style="border:none;direction:ltr;font-size:0px;padding:20px 20px 20px 20px;text-align:center;">
+              <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr><td class="" width="600px" ><table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:560px;" width="560" bgcolor="#f6f6f6" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
+              <div style="background:#f6f6f6;background-color:#f6f6f6;margin:0px auto;max-width:560px;">
+                <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#f6f6f6;background-color:#f6f6f6;width:100%;">
+                  <tbody>
                     <tr>
-                      <td style="font-family: Inter, sans-serif; font-size: 14px; vertical-align: top;" valign="top">
-                        <p style="font-family: Inter, sans-serif; font-size: 14px; font-weight: normal; margin: 0; margin-bottom: 15px;">Hi there,</p>
-                        <p style="font-family: Inter, sans-serif; font-size: 14px; font-weight: normal; margin: 0; margin-bottom: 15px;">Trying to access Decipad?</p>
-                        <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="btn btn-primary" style="border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; box-sizing: border-box; width: 100%;" width="100%">
-                          <tbody>
-                            <tr>
-                              <td align="left" style="font-family: Inter, sans-serif; font-size: 14px; vertical-align: top;" valign="top">
-                                <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; width: auto;">
-                                  <tbody>
-                                    <tr>
-                                      <td style="font-family: Inter, sans-serif; font-size: 14px; vertical-align: top; border-radius: 5px; text-align: center; background-color: #c1fa6b;" valign="top" align="center" bgcolor="#3498db"> <a href="${url}" target="_blank" style="border: solid 1px #c1fa6b; border-radius: 5px; box-sizing: border-box; cursor: pointer; display: inline-block; font-size: 12px; font-weight: bold; margin: 0; padding: 7px 15px; text-decoration: none; text-transform: capitalize; background-color: #c1fa6b; border-color: #c1fa6b; color: #161f2c;">Sign-in</a> </td>
-                                    </tr>
-                                  </tbody>
-                                </table>
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-
-                        <p style="font-family: Inter, sans-serif; font-size: 12px; font-weight: normal; margin: 0; margin-bottom: 15px; color: #b9b9b9"><br><i>In alternative, you may use this link</i></p>
-                        <a style="font-family: Inter, sans-serif; font-size: 12px; font-weight: normal; margin: 0; margin-bottom: 15px; color: #b9b9b9;" href="${url}">${url}</a>
-
-                        <p style="font-family: Inter, sans-serif; font-size: 12px; font-weight: normal; margin: 0; margin-bottom: 15px; color: #b9b9b9"><br><i>If you didn't make the request, please ignore this e-mail <br> For your safety, please do not forward this e-mail.</i></p>
-                        <p style="font-family: Inter, sans-serif; font-size: 14px; font-weight: normal; margin: 0; margin-bottom: 15px;">The Decipad team</p>
+                      <td style="border:none;direction:ltr;font-size:0px;padding:20px 0px 20px 0px;text-align:center;">
+                        <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr><td class="" style="vertical-align:top;width:560px;" ><![endif]-->
+                        <div class="mj-column-per-100 mj-outlook-group-fix" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
+                          <table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%">
+                            <tbody>
+                              <tr>
+                                <td style="border:none;vertical-align:top;padding:0px 0px 0px 0px;">
+                                  <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="" width="100%">
+                                    <tbody>
+                                      <tr>
+                                        <td align="center" style="font-size:0px;padding:0px 25px 0px 25px;word-break:break-word;">
+                                          <div style="font-family:Arial;font-size:15px;line-height:1.8;text-align:center;color:#807878;">
+                                            <div><img src="https://user-images.githubusercontent.com/12210180/162798827-fd60eab3-907c-4ca1-a0dc-12ef34acb518.png" width="50" style="word-spacing: normal; caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); max-width: 100%;"><br></div>
+                                          </div>
+                                        </td>
+                                      </tr>
+                                    </tbody>
+                                  </table>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                        <!--[if mso | IE]></td></tr></table><![endif]-->
                       </td>
                     </tr>
-                  </table>
-                </td>
-              </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!--[if mso | IE]></td></tr></table></td></tr><tr><td class="" width="600px" ><table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:560px;" width="560" bgcolor="#ffffff" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
+              <div style="background:#ffffff;background-color:#ffffff;margin:0px auto;border-radius:5px;max-width:560px;">
+                <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#ffffff;background-color:#ffffff;width:100%;border-radius:5px;">
+                  <tbody>
+                    <tr>
+                      <td style="border:none;direction:ltr;font-size:0px;padding:20px 0px 20px 0px;text-align:center;">
+                        <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr><td class="" style="vertical-align:top;width:560px;" ><![endif]-->
+                        <div class="mj-column-per-100 mj-outlook-group-fix" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
+                          <table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%">
+                            <tbody>
+                              <tr>
+                                <td style="border:none;vertical-align:top;padding:0px 0px 0px 0px;">
+                                  <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="" width="100%">
+                                    <tbody>
+                                      <tr>
+                                        <td align="left" style="font-size:0px;padding:10px 25px 10px 25px;word-break:break-word;">
+                                          <div style="font-family:Arial;font-size:15px;line-height:1.8;text-align:left;color:#757575;">
+                                            <div>Hi there,</div>
+                                            <div>Trying to access Decipad?&nbsp;</div>
+                                          </div>
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td align="left" vertical-align="middle" style="font-size:0px;padding:10px 25px 10px 25px;word-break:break-word;">
+                                          <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;line-height:100%;">
+                                            <tr>
+                                              <td align="center" bgcolor="#C1FA6B" role="presentation" style="border:none;border-radius:3px;cursor:auto;font-style:normal;mso-padding-alt:10px 25px 10px 25px;text-align:center;background:#C1FA6B;" valign="middle">
+                                                <a href="${url}" style="display:inline-block;background:#C1FA6B;color:#000000;font-family:Arial;font-size:14px;font-style:normal;font-weight:bold;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:10px 25px 10px 25px;mso-padding-alt:0px;border-radius:3px;" target="_blank"> Sign-in </a>
+                                              </td>
+                                            </tr>
+                                          </table>
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td align="left" style="font-size:0px;padding:10px 25px 5px 25px;word-break:break-word;">
+                                          <div style="font-family:&#x27;Inter&#x27;, sans-serif;font-size:12px;font-style:italic;line-height:1.8;text-align:left;color:#c9c9c9;">In alternative, you may use this link&nbsp;<br></div>
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td align="left" style="font-size:0px;padding:0px 25px 5px 25px;word-break:break-word;">
+                                          <div style="font-family:&#x27;Inter&#x27;, sans-serif;font-size:12px;line-height:1.8;text-align:left;color:#c9c9c9;"> <a style="font-family: Inter, sans-serif; font-size: 12px; font-weight: normal; margin: 0; margin-bottom: 15px; color: #b9b9b9;" href="${url}">${url}</a> <br></div>
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td align="left" style="font-size:0px;padding:0px 25px 5px 25px;word-break:break-word;">
+                                          <div style="font-family:&#x27;Inter&#x27;, sans-serif;font-size:12px;font-style:italic;line-height:1.8;text-align:left;color:#c9c9c9;">If you didn&#x27;t make the request, please ignore this e-mail &nbsp;For your safety, please do not forward this e-mail.&nbsp;<br></div>
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td align="left" style="font-size:0px;padding:10px 25px 10px 25px;word-break:break-word;">
+                                          <div style="font-family:&#x27;Inter&#x27;, sans-serif;font-size:15px;line-height:1.8;text-align:left;color:#757575;">The Decipad team<br></div>
+                                        </td>
+                                      </tr>
+                                    </tbody>
+                                  </table>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                        <!--[if mso | IE]></td></tr></table><![endif]-->
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!--[if mso | IE]></td></tr></table></td></tr></table><![endif]-->
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <!--[if mso | IE]></td></tr></table><![endif]-->
+  </div>
+</body>
 
-            <!-- END MAIN CONTENT AREA -->
-            </table>
-            <!-- END CENTERED WHITE CONTAINER -->
-
-          </div>
-        </td>
-        <td style="font-family: sans-serif; font-size: 14px; vertical-align: top;" valign="top">&nbsp;</td>
-      </tr>
-    </table>
-  </body>
 </html>
 `,
 });
