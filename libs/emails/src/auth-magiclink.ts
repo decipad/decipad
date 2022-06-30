@@ -167,7 +167,12 @@ const authMagiclink: EmailGenerator<{ url: string }> = ({ url }) => ({
                                       </tr>
                                       <tr>
                                         <td align="left" style="font-size:0px;padding:0px 25px 5px 25px;word-break:break-word;">
-                                          <div style="font-family:&#x27;Inter&#x27;, sans-serif;font-size:12px;font-style:italic;line-height:1.8;text-align:left;color:#c9c9c9;">If you didn&#x27;t make the request, please ignore this e-mail &nbsp;For your safety, please do not forward this e-mail.&nbsp;<br></div>
+                                          <div style="font-family:&#x27;Inter&#x27;, sans-serif;font-size:12px;font-style:italic;line-height:1.8;text-align:left;color:#c9c9c9;">If you didn&#x27;t make the request, please ignore this e-mail &nbsp;<br></div>
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td align="left" style="font-size:0px;padding:0px 25px 5px 25px;word-break:break-word;">
+                                          <div style="font-family:&#x27;Inter&#x27;, sans-serif;font-size:12px;font-style:italic;line-height:1.8;text-align:left;color:#c9c9c9;">For your safety, please do not forward this e-mail.&nbsp;<br></div>
                                         </td>
                                       </tr>
                                       <tr>
