@@ -30,24 +30,29 @@ const lastHandlerOptions = {
   captureTimeoutWarning: true,
 };
 
-function handleErrors(_handle: Handler): Handler {
-  const handle = SentryAWSLambda.wrapHandler(_handle, lastHandlerOptions);
-  return async (event: WSRequest, context: Context): Promise<HttpResponse> => {
-    try {
-      const returnValue = await handle(event, context, noop);
-      if (!returnValue) {
-        return { statusCode: 200 };
+function handleErrors(handle: Handler): Handler {
+  return SentryAWSLambda.wrapHandler(
+    async (event: WSRequest, context: Context): Promise<HttpResponse> => {
+      try {
+        const returnValue = await handle(event, context, noop);
+        if (!returnValue) {
+          return { statusCode: 200 };
+        }
+        return returnValue;
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.error('Error caught', err);
+        const error = boomify(err as Error);
+        if (error.isServer) {
+          SentryAWSLambda.captureException(error);
+        }
+        return {
+          statusCode: error.output.statusCode,
+        };
       }
-      return returnValue;
-    } catch (err) {
-      const error = boomify(err as Error);
-      // eslint-disable-next-line no-console
-      console.error('Error caught', err);
-      return {
-        statusCode: error.output.statusCode,
-      };
-    }
-  };
+    },
+    lastHandlerOptions
+  );
 }
 
 export const trace = (handle: Handler, options: TraceOptions = {}): Handler => {
