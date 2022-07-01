@@ -96,19 +96,26 @@ export interface PatternMatchResults {
 //  }
 //};
 
-export interface PatternDispatch {
+export interface AnnotationPatternDispatch {
   pattern: PatternMatch;
-  action: (tokens: AnnotatedToken[]) => void;
+  action: (tokens: AnnotatedToken[]) => AnnotatedToken[];
+};
+export interface VarDefPatternDispatch {
+  pattern: PatternMatch;
+  action: (tokens: AnnotatedToken[]) => VarDef;
 };
 
 
-export const confidenceBoostPatterns: {[name: string]: PatternDispatch} = {
+export const confidenceBoostPatterns: {[name: string]: AnnotationPatternDispatch} = {
   varNameNumber: {
     pattern: [
       {type: 'type', tokenType: 'variable'},
       {type: 'type', tokenType: 'number'}
     ],
-    action: (tokens: AnnotatedToken[]) => { tokens[0].annotation.confidence += 1; }
+    action: (tokens: AnnotatedToken[]) => {
+      tokens[0].annotation.confidence += 1;
+      return tokens;
+    }
   },
   varNameIsNumber: {
     pattern: [
@@ -116,14 +123,20 @@ export const confidenceBoostPatterns: {[name: string]: PatternDispatch} = {
       {type: 'text', text: /is/},
       {type: 'type', tokenType: 'number'}
     ],
-    action: (tokens: AnnotatedToken[]) => { tokens[0].annotation.confidence += 3; }
+    action: (tokens: AnnotatedToken[]) => {
+      tokens[0].annotation.confidence += 3;
+      return tokens;
+    }
   },
   numberUnit: {
     pattern: [
       {type: 'type', tokenType: 'number'},
       {type: 'type', tokenType: 'unit'}
     ],
-    action:  (tokens: AnnotatedToken[]) => { tokens[1].annotation.confidence += 1; }
+    action:  (tokens: AnnotatedToken[]) => {
+      tokens[1].annotation.confidence += 1;
+      return tokens;
+    }
   }
 };
 
@@ -196,7 +209,7 @@ export const annotateTokens = (sentence: TextSentence, usedUnits: Set<string>) =
                  //.map(t => tagVariable(t, new Set(existing.variables)));
 };
 
-export const varDefPatterns: {[name: string]: PatternDispatch} = {
+export const varDefPatterns: {[name: string]: VarDefPatternDispatch} = {
   varNameIsNumberUnit: {
     pattern: [
       {type: 'wildcard'},
@@ -248,8 +261,25 @@ export const varDefPatterns: {[name: string]: PatternDispatch} = {
   },
 };
 
+interface BaseVarDef {
+  type: 'varDef',
+  varType: 'number' | 'numberRange',
+  varName: string,
+  unit: string
+};
+interface NumberVarDef extends BaseVarDef {
+  varType: 'number',
+  number: string
+};
+interface NumberRangeVarDef extends BaseVarDef {
+  varType: 'numberRange',
+  lowerLimit: string,
+  upperLimit: string,
+};
+export type VarDef = NumberVarDef | NumberRangeVarDef;
 
-export const findImplicitVarDef = (sentence: AnnotatedToken[], dispatch: {[name: string]: PatternDispatch}) => {
+
+export const findImplicitVarDef = (sentence: AnnotatedToken[], dispatch: {[name: string]: VarDefPatternDispatch}): VarDef[] => {
   let res = [];
   for(const [_, {pattern, action}] of Object.entries(dispatch)){
     const matches = matchPattern(sentence, pattern);
