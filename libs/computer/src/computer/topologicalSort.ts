@@ -15,7 +15,7 @@ interface Node {
 
 type EntityNodeMap = Map<string, Node>;
 
-const badBlock = (block: ParseRet): boolean => {
+const badBlock = (block: ParseRet): block is IdentifiedError => {
   return block.type === 'identified-error';
 };
 
