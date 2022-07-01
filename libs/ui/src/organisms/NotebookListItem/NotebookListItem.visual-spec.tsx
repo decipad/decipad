@@ -29,6 +29,9 @@ describe('without a description', () => {
     const { y: descriptionY } = (await (await page.$(
       select(screen.getByText('The Description'))
     ))!.boundingBox())!;
+    const { y: descriptionY } = (await (await page.$(
+      select(getByText('The Description'))
+    ))!.boundingBox())!;
 
     rerender(
       <NotebookListItem {...props} name="My Notebook" description={undefined} />
@@ -39,6 +42,7 @@ describe('without a description', () => {
     ))!.boundingBox())!;
 
     expect(combinedY).toBeGreaterThan(titleY);
+    expect(combinedY).toBeLessThan(descriptionY);
   });
 });
 
