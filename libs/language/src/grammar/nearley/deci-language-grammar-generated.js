@@ -1408,6 +1408,11 @@ let ParserRules = [
   },
   {
     name: 'divMulOp',
+    symbols: ['ref', 'number'],
+    postprocess: implicitMultHandler,
+  },
+  {
+    name: 'divMulOp',
     symbols: ['divMulOp', 'ref'],
     postprocess: implicitMultHandler,
   },

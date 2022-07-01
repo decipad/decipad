@@ -134,6 +134,7 @@ addSubOp      -> addSubOp _ additiveOperator _ divMulOp {%
 
 divMulOp           -> ofExp                             {% id %}
 divMulOp           -> divMulOp _ divMulOperator _ ofExp {% basicBinop %}
+divMulOp           -> ref number                        {% implicitMultHandler %}
 divMulOp           -> divMulOp ref                      {% implicitMultHandler %}
 divMulOp           -> divMulOp __  ofExp                {% implicitMultHandler %}
 

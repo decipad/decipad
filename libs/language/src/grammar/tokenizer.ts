@@ -29,12 +29,17 @@ const keywords = moo.keywords(
 const regexHack = (text: string, flags = 'u') => {
   return new RegExp(text, flags);
 };
-const identifierRegExp = regexHack(
-  '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*'
-);
+
+const identifierRegExp = (() => {
+  const excludeCurrencyStarts = String.raw`[\$€£]|(?![\$€£])`;
+  const startChars = String.raw`\p{L}\p{Sc}\p{Emoji_Presentation}_μ°`;
+  const contChars = String.raw`${startChars}\p{Nd}`;
+
+  return regexHack(`${excludeCurrencyStarts}[${startChars}][${contChars}]*`);
+})();
 export const identifierRegExpGlobal = regexHack(
-  '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*',
-  'gu'
+  identifierRegExp.source,
+  `${identifierRegExp.flags}g`
 );
 
 export const tokenRules = {
@@ -84,11 +89,14 @@ export const tokenRules = {
       push: 'date',
     },
 
+    number: {
+      match: regexHack('[0-9]+(?:[ _]*[0-9]+)*(?:\\.[0-9]+)?'),
+      value: (splitUp: string) => splitUp.replace(/[_ ]+/g, ''),
+    },
     identifier: {
       match: identifierRegExp,
       type: keywords,
     },
-    number: regexHack('[0-9]+(?:\\.[0-9]+)?'),
     string: {
       // Adding control characters to comply with https://json.org
       /* eslint-disable-next-line no-control-regex */
