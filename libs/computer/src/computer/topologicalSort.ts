@@ -19,7 +19,7 @@ const badBlock = (block: ParseRet): block is IdentifiedError => {
   return block.type === 'identified-error';
 };
 
-const goodBlock = (block: ParseRet): boolean => {
+const goodBlock = (block: ParseRet): block is IdentifiedBlock => {
   return block.type !== 'identified-error';
 };
 
@@ -71,14 +71,10 @@ const identifiedErrorFromNode = (
 });
 
 export const topologicalSort = (blocks: ParseRet[]): ParseRet[] => {
-  const errored: IdentifiedError[] = blocks.filter(
-    badBlock
-  ) as IdentifiedError[];
+  const errored = blocks.filter(badBlock);
   const sorted: IdentifiedBlock[] = [];
 
-  const nodes = (blocks.filter(goodBlock) as IdentifiedBlock[]).map(
-    blockToNode
-  );
+  const nodes = blocks.filter(goodBlock).map(blockToNode);
 
   const identifiersToNode: EntityNodeMap = nodes.reduce((map, node) => {
     if (node.entity !== null) {
