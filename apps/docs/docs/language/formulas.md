@@ -2,7 +2,7 @@
 sidebar_position: 80
 ---
 
-# Formula
+# Formulas
 
 A formula is a block of reusable Decipad language used to perform a set of operations.
 
@@ -36,4 +36,4 @@ even(10)
 
 ## Formulas on numbers
 
-[Here you can see some of the supported built-in functions](/docs/built-in-formulas/formulas-for-numbers).
+[Here you can see some of the supported built-in functions](/docs/language/built-in-formulas/formulas-for-numbers).

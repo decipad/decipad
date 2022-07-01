@@ -1,10 +1,30 @@
-import { Computer } from '@decipad/computer';
+import {
+  ElementKind,
+  ELEMENT_BLOCKQUOTE,
+  ELEMENT_CALLOUT,
+  ELEMENT_H1,
+  ELEMENT_H2,
+  ELEMENT_H3,
+  ELEMENT_LI,
+  ELEMENT_LIC,
+  ELEMENT_HR,
+  ELEMENT_OL,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_UL,
+  MarkKind,
+  MARK_BOLD,
+  MARK_CODE,
+  MARK_ITALIC,
+  MARK_STRIKETHROUGH,
+  MARK_HIGHLIGHT,
+  MARK_UNDERLINE,
+  PlateComponent,
+} from '@decipad/editor-types';
 import {
   Blockquote,
   Bold,
   Callout,
   Code,
-  CodeLine,
   Divider,
   Heading1,
   Heading2,
@@ -20,30 +40,7 @@ import {
   Underline,
   UnorderedList,
 } from '@decipad/editor-components';
-import {
-  ElementKind,
-  ELEMENT_BLOCKQUOTE,
-  ELEMENT_CALLOUT,
-  ELEMENT_CODE_LINE,
-  ELEMENT_H1,
-  ELEMENT_H2,
-  ELEMENT_H3,
-  ELEMENT_HR,
-  ELEMENT_IMAGE,
-  ELEMENT_LI,
-  ELEMENT_LIC,
-  ELEMENT_OL,
-  ELEMENT_PARAGRAPH,
-  ELEMENT_UL,
-  MarkKind,
-  MARK_BOLD,
-  MARK_CODE,
-  MARK_HIGHLIGHT,
-  MARK_ITALIC,
-  MARK_STRIKETHROUGH,
-  MARK_UNDERLINE,
-  PlateComponent,
-} from '@decipad/editor-types';
+import { Computer } from '@decipad/computer';
 
 export type PlateComponents = Partial<
   Record<ElementKind | MarkKind, PlateComponent>

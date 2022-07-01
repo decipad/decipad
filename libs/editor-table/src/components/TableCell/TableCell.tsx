@@ -5,13 +5,14 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
+import { useSelection } from '@decipad/editor-utils';
 import { atoms, molecules, organisms } from '@decipad/ui';
+import { isCollapsed } from '@udecode/plate';
 import { useAtom } from 'jotai';
-import { isEnabled } from '@decipad/feature-flags';
+import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
+import { useColumnDropDirection, useDropColumn } from '../../hooks';
 import { useFormulaResult } from './useFormulaResult';
 import { useIsCellSelected } from './useIsCellSelected';
-import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
-import { useColumnDropDirection } from '../../hooks/useColumnDropDirection';
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -20,9 +21,10 @@ export const TableCell: PlateComponent = ({
 }) => {
   const editor = useTEditorRef();
   const selected = useIsCellSelected(element!);
-
+  const collapsed = isCollapsed(useSelection());
   const [dropLine] = useAtom(dropLineAtom, trScope);
 
+  const [, dropTarget] = useDropColumn(editor, element!);
   const direction = useColumnDropDirection(editor, element!);
 
   const type = element?.type;
@@ -51,15 +53,20 @@ export const TableCell: PlateComponent = ({
   }
 
   return (
-    <atoms.TableData as="td" attributes={attributes} isEditable>
+    <atoms.TableData
+      isEditable
+      as="td"
+      attributes={attributes}
+      dropTarget={dropTarget}
+      selected={selected}
+      collapsed={collapsed}
+    >
       {dropLine === 'top' && <atoms.RowDropLine dropLine={dropLine} />}
       {direction === 'left' && (
         <atoms.ColumnDropLine dropDirection={direction} />
       )}
       {children}
-      {isEnabled('TABLE_CELL_SELECTION') && (
-        <atoms.TableCellBackground selected={selected} />
-      )}
+      {<atoms.TableCellBackground selected={selected} />}
       {direction === 'right' && (
         <atoms.ColumnDropLine dropDirection={direction} />
       )}

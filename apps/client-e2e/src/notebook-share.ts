@@ -2,7 +2,7 @@ import percySnapshot from '@percy/playwright';
 import type { Page } from 'playwright';
 import waitForExpect from 'wait-for-expect';
 import { setUp, waitForEditorToLoad } from './page-utils/Pad';
-import { withNewUser } from './utils';
+import { withTestUser } from './utils';
 
 waitForExpect.defaults.interval = 1000;
 let link: string;
@@ -15,11 +15,11 @@ describe('notebook share', () => {
     await page.keyboard.press('Enter');
     await page.keyboard.type('/');
 
-    await percySnapshot(page, 'Notebook: Slash Command');
-
     const linkSelector = 'text=Calculations';
     const calculations = await page.$(linkSelector);
     expect(calculations).toBeTruthy();
+
+    await percySnapshot(page, 'Notebook: Slash Command');
 
     await page.keyboard.press('Backspace');
   });
@@ -41,7 +41,7 @@ describe('notebook share', () => {
     otherUserPage = await newContext.newPage();
 
     // Meet Bob, a new user. Bob, go do your thing.
-    await withNewUser(newContext);
+    await withTestUser({ ctx: newContext, p: otherUserPage });
 
     await otherUserPage.goto(link);
     await waitForEditorToLoad(otherUserPage);

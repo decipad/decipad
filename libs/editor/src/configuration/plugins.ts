@@ -1,12 +1,14 @@
-import { Computer } from '@decipad/computer';
 import {
+  createAutoCompleteMenuPlugin,
   createAutoFormatCodeBlockPlugin,
   createAutoPairsPlugin,
   createCalloutPlugin,
   createCodeLinePlugin,
   createCodeVariableHighlightPlugin,
   createCursorsPlugin,
+  createDecorateUserParseErrorsPlugin,
   createDividerPlugin,
+  createDragOverCursorPlugin,
   createEditorApplyErrorReporterPlugin,
   createLayoutColumnsPlugin,
   createLinkPlugin,
@@ -22,15 +24,14 @@ import {
   createNormalizePlainTextBlockPlugin,
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
-  createAutoCompleteMenuPlugin,
   createNormalizeVoidPlugin,
   createOperationsBlackboxPlugin,
   createPlotPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createUpdateComputerPlugin,
+  createUniqueElementIdPlugin,
 } from '@decipad/editor-plugins';
-import { createPowerTablePlugin } from '@decipad/editor-power-table';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
@@ -39,9 +40,9 @@ import {
   MyEditor,
   MyValue,
 } from '@decipad/editor-types';
-import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import {
   createBlockquotePlugin,
+  createDeserializeDocxPlugin,
   createDndPlugin,
   createExitBreakPlugin,
   createHeadingPlugin,
@@ -55,8 +56,12 @@ import {
   createTrailingBlockPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { autoformatRules } from './autoformat';
+import { Computer } from '@decipad/computer';
+import { createVariableDefPlugin } from '@decipad/editor-variable-def';
+import { createPowerTablePlugin } from '@decipad/editor-power-table';
+import { createJuicePlugin } from '@udecode/plate-juice';
 import { components } from './components';
+import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
@@ -95,6 +100,7 @@ export const plugins = (computer: Computer) =>
       createSoftBreakPlugin(),
       createResetNodePlugin({ options: resetBlockTypeOptions }),
       createDndPlugin(),
+      createDragOverCursorPlugin(),
 
       // media elements
       createImagePlugin(),
@@ -121,6 +127,9 @@ export const plugins = (computer: Computer) =>
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
 
+      // user parse errors
+      createDecorateUserParseErrorsPlugin(computer),
+
       // language
       createCodeLinePlugin(computer),
       createCursorsPlugin(computer),
@@ -137,6 +146,13 @@ export const plugins = (computer: Computer) =>
       // error handling
       createEditorApplyErrorReporterPlugin(),
       createOperationsBlackboxPlugin(),
+
+      // deserializers
+      createDeserializeDocxPlugin(),
+      createJuicePlugin(),
+
+      // id uniqueness
+      createUniqueElementIdPlugin(),
     ],
     {
       components: components(computer),

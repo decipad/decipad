@@ -99,7 +99,7 @@ const config = {
           },
           {
             type: 'doc',
-            docId: 'get-inspiration',
+            docId: 'examples/examples',
             position: 'left',
             label: 'Get Inspiration',
           },
