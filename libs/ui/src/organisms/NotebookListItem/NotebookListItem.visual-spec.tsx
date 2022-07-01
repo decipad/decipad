@@ -29,9 +29,6 @@ describe('without a description', () => {
     const { y: descriptionY } = (await (await page.$(
       select(screen.getByText('The Description'))
     ))!.boundingBox())!;
-    const { y: descriptionY } = (await (await page.$(
-      select(getByText('The Description'))
-    ))!.boundingBox())!;
 
     rerender(
       <NotebookListItem {...props} name="My Notebook" description={undefined} />
