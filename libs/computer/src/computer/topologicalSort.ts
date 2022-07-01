@@ -23,8 +23,7 @@ const goodBlock = (block: ParseRet): boolean => {
   return block.type !== 'identified-error';
 };
 
-const blockEntity = (_block: IdentifiedBlock): string | null => {
-  const { block } = _block;
+const blockEntity = ({ block }: IdentifiedBlock): string | null => {
   if (block.args.length < 1) {
     return null;
   }
