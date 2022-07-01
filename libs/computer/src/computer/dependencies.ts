@@ -64,7 +64,7 @@ export const dependencies = (node: AST.Node): string[] => {
       return unique([...dependencies(where), ...dependencies(assignee)]);
     }
     case 'matrix-ref': {
-      return unique(node.args.map(dependencies).flat());
+      return unique(node.args.flatMap(dependencies));
     }
     case 'ref':
     case 'tablepartialdef': {
