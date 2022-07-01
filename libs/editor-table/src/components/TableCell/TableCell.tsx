@@ -4,26 +4,17 @@ import {
   ELEMENT_TD,
   ELEMENT_TH,
   PlateComponent,
-  TableElement,
-  TableHeaderElement,
-  TableHeaderRowElement,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { useSelection } from '@decipad/editor-utils';
 import { atoms, molecules, organisms } from '@decipad/ui';
 import { useAtom } from 'jotai';
-import {
-  isCollapsed,
-  findNodePath,
-  getChildren,
-  getParentNode,
-} from '@udecode/plate';
-import { NodeEntry } from 'slate';
-import { getDefined } from '@decipad/utils';
+import { isCollapsed, findNodePath } from '@udecode/plate';
 import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 import { useColumnDropDirection, useDropColumn } from '../../hooks';
 import { useFormulaResult } from './useFormulaResult';
 import { useIsCellSelected } from './useIsCellSelected';
+import { useCellType } from '../../hooks/useCellType';
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -48,33 +39,20 @@ export const TableCell: PlateComponent = ({
   const result = useFormulaResult(element);
 
   // series
+  const cellType = useCellType(element);
   const additionalProps = useMemo(() => {
     const path = findNodePath(editor, element);
-    if (path) {
-      const columnIndex = path[path.length - 1];
-      const tr = getParentNode(editor, path);
-      if (tr) {
-        const [, trPath] = tr;
-        if (trPath[trPath.length - 1] === 2) {
-          // first data row
-          return { isEditable: true };
-        }
-        const table = getDefined(getParentNode<TableElement>(editor, tr[1]));
-        const headerRow = getChildren(
-          table
-        )[1] as NodeEntry<TableHeaderRowElement>;
-        if (headerRow) {
-          const [header] = getChildren(headerRow)[
-            columnIndex
-          ] as NodeEntry<TableHeaderElement>;
-          if (header && header.cellType.kind === 'series') {
-            return { isEditable: false };
-          }
-        }
-      }
+    if (
+      path &&
+      path[path.length - 2] !== 2 &&
+      cellType &&
+      cellType.kind === 'series'
+    ) {
+      // first data row
+      return { isEditable: false };
     }
     return { isEditable: true };
-  }, [editor, element]);
+  }, [cellType, editor, element]);
 
   if (result != null) {
     // IMPORTANT NOTE: do not remove the children elements from rendering.
