@@ -76,6 +76,10 @@ const grabbingStyles = css({
   cursor: 'grabbing',
 });
 
+const tdDisabledStyles = css({
+  ...setCssVar('normalTextColor', cssVar('weakerTextColor')),
+});
+
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   as?: ElementType;
   isEditable?: boolean;
@@ -86,6 +90,7 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   grabbing?: boolean;
   selected?: boolean;
   collapsed?: boolean;
+  disabled?: boolean;
   dropTarget?: ConnectDropTarget;
 }
 
@@ -99,6 +104,7 @@ export const TableData = ({
   grabbing,
   selected,
   collapsed,
+  disabled = false,
   dropTarget,
   ...props
 }: TableDataProps): ReturnType<FC> => {
@@ -128,6 +134,7 @@ export const TableData = ({
             boxShadow: `inset 0 0 0 2px ${blue300.rgb}`,
           }),
         showPlaceholder && tdPlaceholderStyles,
+        disabled && tdDisabledStyles,
       ]}
       {...props}
     />

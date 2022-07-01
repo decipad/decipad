@@ -26,19 +26,23 @@ export const useCellType = (
       if (path) {
         const columnIndex = path[path.length - 1];
         const tr = getParentNode(editor, path);
-        if (tr) {
+        if (tr && columnIndex != null) {
           const table = getDefined(getParentNode<TableElement>(editor, tr[1]));
           const headerRow = getChildren(
             table
           )[1] as NodeEntry<TableHeaderRowElement>;
           if (headerRow) {
-            const [header] = getChildren(headerRow)[
-              columnIndex
-            ] as NodeEntry<TableHeaderElement>;
-            if (header) {
-              setCellType((cType) =>
-                dequal(cType, header.cellType) ? cType : header.cellType
-              );
+            const columns = getChildren(headerRow);
+            if (columns) {
+              const headerEntry = columns[columnIndex];
+              if (headerEntry) {
+                const [header] = headerEntry;
+                if (header) {
+                  setCellType((cType) =>
+                    dequal(cType, header.cellType) ? cType : header.cellType
+                  );
+                }
+              }
             }
           }
         }
