@@ -19,6 +19,7 @@ import {
   getParentNode,
 } from '@udecode/plate';
 import { NodeEntry } from 'slate';
+import { getDefined } from '@decipad/utils';
 import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 import { useColumnDropDirection, useDropColumn } from '../../hooks';
 import { useFormulaResult } from './useFormulaResult';
@@ -58,7 +59,7 @@ export const TableCell: PlateComponent = ({
           // first data row
           return { isEditable: true };
         }
-        const table = getParentNode(editor, tr[1]) as NodeEntry<TableElement>;
+        const table = getDefined(getParentNode<TableElement>(editor, tr[1]));
         const headerRow = getChildren(
           table
         )[1] as NodeEntry<TableHeaderRowElement>;
