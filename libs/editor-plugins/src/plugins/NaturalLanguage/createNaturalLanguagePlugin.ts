@@ -1,17 +1,22 @@
 import { annotateTokens, boostConfidence, TokenizedSentence, Computer, confidenceBoostPatterns, findImplicitVarDef, splitSentences, varDefPatterns, VarDef } from '@decipad/computer';
-import { MyDecorate, MyDecorateEntry, MyEditor, MyPlatePlugin } from '@decipad/editor-types';
-import {findNodePath, getNodeString} from '@udecode/plate';
+import { MyDecorate, MyDecorateEntry, MyEditor, MyElementEntry, MyPlatePlugin } from '@decipad/editor-types';
+import {findNodePath, getNodeString, TRange} from '@udecode/plate';
 
 export interface NaturalLanguagePluginProps {
   //cursorBlockIdRef: MutableRefObject<string | null>;
 }
 
 //export const decorateImplicitVarDefs =
-//  (): MyDecorate =>
-//  (editor: MyEditor): MyDecorateEntry => {
-//
+//  (defs: VarDef[]): MyDecorate =>
+//  (): MyDecorateEntry => {
 //    const decorate = (entry: MyElementEntry): Range[] => {
-//      const decorations: TRange[] 
+//      const decorations: TRange[] = defs.flatMap(d => {
+//        return {
+//          anchor: d.name.offset,
+//          focus: d.name.offset + d.name.length,
+//        };
+//      });
+//      return decorations;
 //    };
 //
 //    return decorate as MyDecorateEntry;
@@ -31,6 +36,7 @@ export const createNaturalLanguagePlugin = (computer: Computer): MyPlatePlugin =
                                             text: getNodeString(p)
                                           }));
         const sentences = paragraphs.flatMap(p => splitSentences(p.text).map(s => ({paragraphPath: p.path!, ...s})));
+        console.log('XXXXXXXXXXx', {sentences})
         const tokenizedSents: TokenizedSentence[] = [];
         for(const s of sentences){
           const tokens = annotateTokens(s, computer.getUsedUnits());

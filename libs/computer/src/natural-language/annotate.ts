@@ -204,6 +204,11 @@ export const tokenMatches = (token: AnnotatedToken, match: TokenMatch) => {
 
 export const annotateTokens = (sentence: TextSentence, usedUnits: Set<string>) => {
   return tokenize(sentence.text)
+                 .map(t => ({
+                   offset: t.offset + sentence.offset,
+                   length: t.length,
+                   text: t.text
+                 }))
                  .map(tagNumber)
                  .map(t=> tagUnit(t, usedUnits))
                  //.map(t => tagVariable(t, new Set(existing.variables)));
