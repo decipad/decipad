@@ -25,11 +25,11 @@ export const dependencies = (node: AST.Node): string[] => {
     case 'table':
     case 'table-column-assign':
     case 'table-spread': {
-      return unique(node.args.map(dependencies).flat());
+      return unique(node.args.flatMap(dependencies));
     }
     case 'assign':
     case 'categories': {
-      return unique(node.args.slice(1).map(dependencies).flat());
+      return unique(node.args.slice(1).flatMap(dependencies));
     }
     case 'column':
     case 'property-access':
@@ -38,7 +38,7 @@ export const dependencies = (node: AST.Node): string[] => {
     }
     case 'directive': {
       const [, ...args] = node.args;
-      return unique(args.map(dependencies).flat());
+      return unique(args.flatMap(dependencies));
     }
     case 'funcref': {
       return node.args;
@@ -47,7 +47,7 @@ export const dependencies = (node: AST.Node): string[] => {
       const [funcName, argList] = node.args;
       return [
         ...dependencies(funcName),
-        ...unique(argList.args.map(dependencies).flat()),
+        ...unique(argList.args.flatMap(dependencies)),
       ];
     }
     case 'function-definition': {
