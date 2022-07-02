@@ -1,6 +1,5 @@
 import { User } from '@decipad/interfaces';
 import { EmailGenerator } from './types';
-import salutation from './utils/salutation';
 
 const genericInvite: EmailGenerator<{
   from: User;
@@ -8,7 +7,7 @@ const genericInvite: EmailGenerator<{
   resource: { type: string };
   resourceName: string;
   inviteAcceptLink: string;
-}> = ({ from, to, resource, resourceName, inviteAcceptLink }) => ({
+}> = ({ from, resource, resourceName, inviteAcceptLink }) => ({
   subject: `Decipad: ${from.name} invites you to a ${resource.type}`,
   body: `
   <!doctype html>

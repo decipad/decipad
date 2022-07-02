@@ -3,7 +3,7 @@ import { EmailGenerator } from './types';
 const emailValidation: EmailGenerator<{
   name: string;
   validationLink: string;
-}> = ({ name, validationLink }) => ({
+}> = ({ validationLink }) => ({
   subject: `Decipad: Confirm your email`,
   body: `
   <!doctype html>

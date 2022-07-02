@@ -6,7 +6,7 @@ const teamInvite: EmailGenerator<{
   to: User;
   team: { name: string };
   inviteAcceptLink: string;
-}> = ({ from, to, team, inviteAcceptLink }) => ({
+}> = ({ from, team, inviteAcceptLink }) => ({
   subject: `Decipad: ${from.name} invites you to team ${team.name}`,
   body: `
   <!doctype html>

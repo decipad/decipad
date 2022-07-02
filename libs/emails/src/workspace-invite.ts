@@ -1,13 +1,12 @@
 import { User } from '@decipad/interfaces';
 import { EmailGenerator } from './types';
-import salutation from './utils/salutation';
 
 const workspaceInvite: EmailGenerator<{
   from: User;
   to: User;
   workspace: { name: string };
   inviteAcceptLink: string;
-}> = ({ from, to, workspace, inviteAcceptLink }) => ({
+}> = ({ from, workspace, inviteAcceptLink }) => ({
   subject: `Decipad: ${from.name} invites you to workspace "${workspace.name}"`,
   body: `
   <!doctype html>
