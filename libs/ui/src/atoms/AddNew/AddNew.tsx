@@ -20,14 +20,12 @@ const addButtonStyles = css(
   {
     alignSelf: 'center',
 
-    backgroundColor: cssVar('strongHighlightColor'),
+    backgroundColor: 'transparent',
     borderRadius: '8px',
     padding: `${buttonPadding}px`,
 
-    // Visible when parent is hovered.
-    visibility: 'hidden',
     '*:hover > &': {
-      visibility: 'unset',
+      backgroundColor: cssVar('strongHighlightColor'),
     },
 
     // Icon sizing
