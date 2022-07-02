@@ -8,10 +8,6 @@ import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
 
 const rootStyles = css({
   padding: '10px 10px',
-
-  // dnd
-  maxWidth: 580,
-  margin: '0 auto',
 });
 
 const resizableStyles = css({
