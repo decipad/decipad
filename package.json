@@ -113,7 +113,7 @@
     "@types/apache-arrow": "npm:@apache-arrow/ts@^8.0.0",
     "@types/lodash": "^4.14.182",
     "@udecode/plate": "^13.3.0",
-    "@udecode/plate-juice": "^13.1.0",
+    "@udecode/plate-juice": "^14.0.0",
     "@udecode/zustood": "^1.1.1",
     "@urql/devtools": "^2.0.3",
     "@urql/exchange-graphcache": "^4.4.2",
@@ -292,8 +292,8 @@
     "@types/slug": "^5.0.0",
     "@types/uuid": "^8.3.0",
     "@types/webpack": "5.28.0",
-    "@typescript-eslint/eslint-plugin": "5.30.0",
-    "@typescript-eslint/parser": "5.30.0",
+    "@typescript-eslint/eslint-plugin": "5.30.3",
+    "@typescript-eslint/parser": "5.30.3",
     "@udecode/plate-test-utils": "^13.0.0",
     "apollo-server-plugin-base": "^3.0.0",
     "babel-eslint": "^10.1.0",
@@ -309,7 +309,7 @@
     "dom-to-playwright": "^0.1.2",
     "domhandler": "^5.0.0",
     "esbuild": "^0.14.34",
-    "eslint": "8.18.0",
+    "eslint": "8.19.0",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-config-prettier": "8.5.0",
     "eslint-config-react-app": "^7.0.1",
@@ -368,6 +368,6 @@
     "@types/react": "^18.0.0",
     "react-dnd": "^15.0.0",
     "react-dnd-html5-backend": "^15.0.0",
-    "@typescript-eslint/eslint-plugin": "5.30.0"
+    "@typescript-eslint/eslint-plugin": "5.30.3"
   }
 }
