@@ -1,6 +1,5 @@
-import { TElement } from '@udecode/plate';
+import { TElement, TImageElement } from '@udecode/plate';
 import {
-  ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
   ELEMENT_CODE_BLOCK,
@@ -21,6 +20,7 @@ import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
+  ElementKind,
   InputElement,
   InteractiveElement,
   MarkKind,
@@ -90,10 +90,9 @@ export interface DividerElement extends BaseElement {
 }
 
 // Media Blocks
-export interface ImageElement extends BaseElement {
+export interface ImageElement extends TImageElement, BaseElement {
   type: typeof ELEMENT_IMAGE;
-  children: PlainTextChildren; // description
-  url: string;
+  children: [EmptyText];
 }
 
 // Code
