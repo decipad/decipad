@@ -1,11 +1,21 @@
 import { annotateTokens, boostConfidence, TokenizedSentence, Computer, confidenceBoostPatterns, findImplicitVarDef, splitSentences, varDefPatterns, VarDef } from '@decipad/computer';
-import { MyPlatePlugin } from '@decipad/editor-types';
+import { MyDecorate, MyDecorateEntry, MyEditor, MyPlatePlugin } from '@decipad/editor-types';
 import {findNodePath, getNodeString} from '@udecode/plate';
-import { useState } from 'react';
 
 export interface NaturalLanguagePluginProps {
   //cursorBlockIdRef: MutableRefObject<string | null>;
 }
+
+//export const decorateImplicitVarDefs =
+//  (): MyDecorate =>
+//  (editor: MyEditor): MyDecorateEntry => {
+//
+//    const decorate = (entry: MyElementEntry): Range[] => {
+//      const decorations: TRange[] 
+//    };
+//
+//    return decorate as MyDecorateEntry;
+//  };
 
 
 export const createNaturalLanguagePlugin = (computer: Computer): MyPlatePlugin => {

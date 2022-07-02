@@ -35,7 +35,7 @@ export interface AnnotatedToken extends TextRange {
   annotation: TokenAnnotation
 };
 
-export const boostConfidence = (sentence: AnnotatedToken[], dispatch: {[name: string]: PatternDispatch}) => {
+export const boostConfidence = (sentence: AnnotatedToken[], dispatch: {[name: string]: AnnotationPatternDispatch}) => {
   for(const [, {pattern, action}] of Object.entries(dispatch)){
     const matches = matchPattern(sentence, pattern);
     if(matches.length){
@@ -220,9 +220,21 @@ export const varDefPatterns: {[name: string]: VarDefPatternDispatch} = {
     action: (tokens: AnnotatedToken[]) => ({
       type: 'varDef',
       varType: 'number',
-      varName: tokens[0].text,
-      number: tokens[2].text,
-      unit: tokens[3].text
+      name: {
+        text: tokens[0].text,
+        offset: tokens[0].offset,
+        length: tokens[0].length
+      },
+      number: {
+        text: tokens[2].text,
+        offset: tokens[2].offset,
+        length: tokens[2].length
+      },
+      unit:{
+        text: tokens[3].text,
+        offset: tokens[3].offset,
+        length: tokens[3].length
+      } 
     })
   },
   varNameIsBetweenNumbers: {
@@ -238,10 +250,26 @@ export const varDefPatterns: {[name: string]: VarDefPatternDispatch} = {
     action: (tokens: AnnotatedToken[]) => ({
       type: 'varDef',
       varType: 'numberRange',
-      varName: tokens[0].text,
-      lowerLimit: tokens[3].text,
-      upperLimit: tokens[5].text,
-      unit: tokens[6].text
+      name: {
+        text: tokens[0].text,
+        offset: tokens[0].offset,
+        length: tokens[0].length,
+      },
+      lowerLimit: {
+        text: tokens[3].text,
+        offset: tokens[3].offset,
+        length: tokens[3].length,
+      },
+      upperLimit: {
+        text: tokens[5].text,
+        offset: tokens[5].offset,
+        length: tokens[5].length,
+      },
+      unit: {
+        text: tokens[6].text,
+        offset: tokens[6].offset,
+        length: tokens[6].length,
+      },
     }),
   },
   numberUnitOfVariable: {
@@ -254,9 +282,21 @@ export const varDefPatterns: {[name: string]: VarDefPatternDispatch} = {
     action: (tokens: AnnotatedToken[]) => ({
       type: 'varDef',
       varType: 'number',
-      varName: tokens[3].text,
-      number: tokens[0].text,
-      unit: tokens[1].text
+      name: {
+        text: tokens[3].text,
+        offset: tokens[3].offset,
+        length: tokens[3].length
+      },
+      number: {
+        text: tokens[0].text,
+        offset: tokens[0].offset,
+        length: tokens[0].length
+      },
+      unit:{
+        text: tokens[1].text,
+        offset: tokens[1].offset,
+        length: tokens[1].length
+      } 
     })
   },
 };
@@ -264,17 +304,37 @@ export const varDefPatterns: {[name: string]: VarDefPatternDispatch} = {
 interface BaseVarDef {
   type: 'varDef',
   varType: 'number' | 'numberRange',
-  varName: string,
-  unit: string
+  name: {
+    text: string,
+    offset: number,
+    length: number
+  },
+  unit: {
+    text: string,
+    offset: number,
+    length: number
+  }
 };
 interface NumberVarDef extends BaseVarDef {
   varType: 'number',
-  number: string
+  number: {
+    text: string,
+    offset: number,
+    length: number
+  } 
 };
 interface NumberRangeVarDef extends BaseVarDef {
   varType: 'numberRange',
-  lowerLimit: string,
-  upperLimit: string,
+  lowerLimit: {
+    text: string,
+    offset: number,
+    length: number
+  },
+  upperLimit: {
+    text: string,
+    offset: number,
+    length: number
+  }
 };
 export type VarDef = NumberVarDef | NumberRangeVarDef;
 
