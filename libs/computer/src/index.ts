@@ -23,7 +23,6 @@ export {
   Result,
   STATEMENT_SEP_TOKEN_TYPE,
   prettyPrintAST,
-  stringifyUnits,
   normalizeUnitsOf,
   serializeResult,
   tokenize,

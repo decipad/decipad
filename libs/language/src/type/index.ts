@@ -33,11 +33,11 @@ import {
   simplifyUnits,
   pluralizeUnit,
 } from './units';
-import { Unit, Units, units, FUnit, FUnits } from './unit-type';
+import { Unit, Units, units, FUnit, FUnits, TUnit, TUnits } from './unit-type';
 
 export { simplifyUnits, pluralizeUnit };
 
-export type { ErrSpec, Unit, Units, FUnit, FUnits };
+export type { ErrSpec, Unit, Units, FUnit, FUnits, TUnit, TUnits };
 
 export * from './serialization';
 export * from './convert-to-multiplier-unit';

@@ -73,6 +73,8 @@ export type {
   SerializedUnits,
   FUnit,
   FUnits,
+  TUnit,
+  TUnits,
   ErrSpec,
 } from './type';
 export { isExpression, walkAst, n as astNode } from './utils';

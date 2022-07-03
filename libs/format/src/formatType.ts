@@ -32,13 +32,15 @@ export const formatType = (
     }
     case 'row': {
       const rowCellStrings = zip(type.rowCellNames, type.rowCellTypes).map(
-        ([name, cell]) => `${name} = ${cell.toString()}`
+        ([name, cell]) => `${name} = ${formatType(locale, cell)}`
       );
 
       return `row [ ${rowCellStrings.join(', ')} ]`;
     }
     case 'column': {
-      const columnStr = `${type.cellType.toString()} x ${type.columnSize}`;
+      const columnStr = `${formatType(locale, type.cellType)} x ${
+        type.columnSize
+      }`;
 
       if (!isTableColumn && type.indexedBy) {
         return `${columnStr} (${type.indexedBy})`;
@@ -60,7 +62,7 @@ export const formatTypeToBasicString = (
     case 'number':
       return type.unit ? formatUnit(locale, type.unit) : 'number';
     case 'date':
-      return 'time quantity';
+      return `date(${type.date})`;
     default:
       return type.kind;
   }

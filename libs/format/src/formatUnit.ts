@@ -11,7 +11,7 @@ import FFraction, { F, FractionLike } from '@decipad/fraction';
 import produce from 'immer';
 import { TUnits } from 'libs/language/src/type/unit-type';
 
-const ONE = new FFraction(1);
+const TWO = new FFraction(2);
 
 const numberToSubOrSuperscript: Record<string, string[]> = {
   '0': ['₀', '⁰'], // subscript not used for now
@@ -177,11 +177,11 @@ export const formatUnitArgs = (
 export function formatUnit<TF extends FractionLike = FFraction>(
   _locale: string,
   units: TUnits<TF>,
-  value: FFraction = ONE,
+  value: FFraction = TWO,
   prettify = true
 ): string {
   if (units == null || units.args.length === 0) {
-    return 'unitless';
+    return '';
   }
   const simplified = simplifyUnits(units) || units;
   const sortedUnits = produce(simplified, (u) => {

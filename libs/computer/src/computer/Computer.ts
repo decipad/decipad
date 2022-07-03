@@ -1,4 +1,4 @@
-import FFraction from '@decipad/fraction';
+import FFraction, { FractionLike } from '@decipad/fraction';
 import {
   AST,
   AutocompleteName,
@@ -20,6 +20,7 @@ import {
   FUnits,
   validateResult,
   Value,
+  ErrSpec,
 } from '@decipad/language';
 import { anyMappingToMap, getDefined } from '@decipad/utils';
 import assert from 'assert';
@@ -32,7 +33,7 @@ import {
   map,
   shareReplay,
 } from 'rxjs/operators';
-import { formatNumber } from '@decipad/format';
+import { formatError, formatNumber, formatUnit } from '@decipad/format';
 import { captureException } from '../reporting';
 import {
   ComputePanic,
@@ -556,7 +557,19 @@ export class Computer {
     this.locale = locale;
   }
 
-  formatNumber(unit: FUnits, value: FFraction): string {
-    return formatNumber(this.locale, unit, value);
+  formatNumber(
+    unit: FUnits | null,
+    value: FractionLike,
+    decimalPlaces?: number
+  ): string {
+    return formatNumber(this.locale, unit, value, decimalPlaces);
+  }
+
+  formatUnit(unit: FUnits, value?: FFraction): string {
+    return formatUnit(this.locale, unit, value);
+  }
+
+  formatError(error: ErrSpec): string {
+    return formatError(this.locale, error);
   }
 }
