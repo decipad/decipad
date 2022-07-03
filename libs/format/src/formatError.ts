@@ -1,4 +1,5 @@
-import { ErrSpec } from '@decipad/language';
+import { ErrSpec, serializeType } from '@decipad/language';
+import { formatTypeToBasicString } from './formatType';
 import { formatUnit } from './formatUnit';
 
 export const formatError = (locale: string, spec: ErrSpec): string => {
@@ -15,13 +16,15 @@ export const formatError = (locale: string, spec: ErrSpec): string => {
     }
     case 'expected-but-got': {
       const [expected, got] = spec.expectedButGot.map((t) =>
-        typeof t === 'string' ? t : t.toBasicString()
+        typeof t === 'string'
+          ? t
+          : formatTypeToBasicString(locale, serializeType(t))
       );
 
       return `This operation requires a ${expected} and a ${got} was entered`;
     }
     case 'expected-primitive': {
-      const got = spec.butGot.toBasicString();
+      const got = formatTypeToBasicString(locale, serializeType(spec.butGot));
 
       return `This operation requires a primitive value (string, number, boolean or date) and a ${got} was entered`;
     }
@@ -51,11 +54,16 @@ export const formatError = (locale: string, spec: ErrSpec): string => {
     }
     case 'column-contains-inconsistent-type': {
       const { cellType, got } = spec;
-      return `Column cannot contain both ${cellType.toBasicString()} and ${got.toBasicString()}`;
+      return `Column cannot contain both ${formatTypeToBasicString(
+        locale,
+        serializeType(cellType)
+      )} and ${formatTypeToBasicString(locale, serializeType(got))}`;
     }
     case 'bad-overloaded-builtin-call': {
       const gotArgTypes = spec.gotArgTypes
-        .map((argType) => argType.toBasicString())
+        .map((argType) =>
+          formatTypeToBasicString(locale, serializeType(argType))
+        )
         .join(', ');
       return `The function ${spec.functionName} cannot be called with (${gotArgTypes})`;
     }

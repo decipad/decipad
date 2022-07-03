@@ -1,7 +1,6 @@
 import { immerable, produce } from 'immer';
 import { Time } from '..';
 import * as AST from '../parser/ast-types';
-import { zip } from '../utils';
 import * as t from './build';
 import {
   divideUnit,

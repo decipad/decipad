@@ -1,7 +1,6 @@
 /* eslint-disable no-param-reassign */
 import {
   FUnit,
-  FUnits,
   prettyForSymbol,
   simplifyUnits,
   singular,
@@ -10,6 +9,7 @@ import {
 } from '@decipad/language';
 import FFraction, { F, FractionLike } from '@decipad/fraction';
 import produce from 'immer';
+import { TUnits } from 'libs/language/src/type/unit-type';
 
 const ONE = new FFraction(1);
 
@@ -174,12 +174,12 @@ export const formatUnitArgs = (
     .join('');
 };
 
-export const formatUnit = (
-  locale: string,
-  units: FUnits,
+export function formatUnit<TF extends FractionLike = FFraction>(
+  _locale: string,
+  units: TUnits<TF>,
   value: FFraction = ONE,
   prettify = true
-): string => {
+): string {
   if (units == null || units.args.length === 0) {
     return 'unitless';
   }
@@ -188,4 +188,4 @@ export const formatUnit = (
     u.args.sort(byExp);
   });
   return formatUnitArgs(sortedUnits.args, value, prettify);
-};
+}

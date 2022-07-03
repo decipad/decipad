@@ -64,6 +64,7 @@ export {
   simplifyUnits,
   Type,
   pluralizeUnit,
+  inverseExponent,
 } from './type';
 export type {
   SerializedType,
