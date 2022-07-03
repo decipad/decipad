@@ -18,11 +18,7 @@ describe('common functions', () => {
     expect(
       dateAndTimeQuantityFunctor([t.date('month'), t.timeQuantity(['day'])])
         .errorCause
-    ).toMatchInlineSnapshot(`
-      InferError {
-        "spec": ErrSpec:mismatched-specificity("expectedSpecificity" => "month", "gotSpecificity" => "day"),
-      }
-    `);
+    ).toMatchInlineSnapshot(`[Error: Inference Error: mismatched-specificity]`);
 
     expect(
       dateAndTimeQuantityFunctor([t.date('day'), t.timeQuantity(['quarter'])])

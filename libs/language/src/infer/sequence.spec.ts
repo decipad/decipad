@@ -65,11 +65,7 @@ describe('sequences of dates', () => {
           )
         )
       ).errorCause
-    ).toMatchInlineSnapshot(`
-      InferError {
-        "spec": ErrSpec:free-form("message" => "An increment clause of year is too broad"),
-      }
-    `);
+    ).toMatchInlineSnapshot(`[Error: Inference Error: free-form]`);
   });
 
   it('ensures start and end have the same specificity', async () => {
