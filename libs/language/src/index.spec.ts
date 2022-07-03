@@ -53,7 +53,10 @@ describe('basic code', () => {
   it('boolean ops support dates', async () => {
     const eq = c('==', date('2021-01', 'month'), date('2021-01', 'month'));
 
-    expect(await runAST(block(eq))).toMatchInlineSnapshot(`Result(true)`);
+    expect(await runAST(block(eq))).toMatchObject({
+      type: { type: 'boolean' },
+      value: true,
+    });
   });
 
   it('boolean ops support booleans', async () => {
@@ -65,7 +68,10 @@ describe('basic code', () => {
           false == false
         ]
       `)
-    ).toMatchInlineSnapshot(`Result([ true, true, true ])`);
+    ).toMatchObject({
+      type: { cellType: { type: 'boolean' } },
+      value: [true, true, true],
+    });
   });
 
   it('has correct operator precedence', async () => {
@@ -111,7 +117,10 @@ describe('basic code', () => {
 
         [Variable == "expect this", OnceRemoved("do not expect this")]
       `)
-    ).toMatchInlineSnapshot(`Result([ true, true ])`);
+    ).toMatchObject({
+      type: { cellType: { type: 'boolean' } },
+      value: [true, true],
+    });
   });
 
   it('Can perform operations between columns', async () => {
@@ -223,11 +232,13 @@ describe('basic code', () => {
         TableWrong = { Correct = [false] }
         if 1 < 3 then TableCorrect else TableWrong
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Correct = [ true ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Correct'],
+        columnTypes: [{ type: 'boolean' }],
+      },
+      value: [[true]],
+    });
   });
 });
 
@@ -272,14 +283,29 @@ describe('Multidimensional operations', () => {
         X = { Nums = [1, 2, 3] }
         total([100, 1000] * X.Nums)
       `)
-    ).toMatchInlineSnapshot(`Result([ 600, 6000 ])`);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          type: 'number',
+        },
+      },
+      value: [F(600), F(6000)],
+    });
 
     expect(
       await runCode(`
         X = { Nums = [1, 2, 3] }
         total(([100, 1000] * X.Nums) over X)
       `)
-    ).toMatchInlineSnapshot(`Result([ 1100, 2200, 3300 ])`);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          type: 'number',
+        },
+        columnSize: 3,
+      },
+      value: [F(1100), F(2200), F(3300)],
+    });
   });
 });
 
@@ -329,12 +355,13 @@ describe('Tables', () => {
           Cell = max([Index, 2])
         }
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Index = [ 1, 2, 3, 4 ],
-        Cell = [ 2, 2, 3, 4 ]
-      })
-    `);
+    ).toMatchObject({
+      type: { columnNames: ['Index', 'Cell'], tableLength: 4 },
+      value: [
+        [F(1), F(2), F(3), F(4)],
+        [F(2), F(2), F(3), F(4)],
+      ],
+    });
   });
 
   it('can perform calculations between columns', async () => {
@@ -414,13 +441,22 @@ describe('Tables', () => {
           MoneyInTheBank = stepgrowth(Growth.Profit)
         }
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Period = [ 1, 2, 3 ],
-        Profit = [ 1, 1, 1 ],
-        MoneyInTheBank = [ 1, 0, 0 ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Period', 'Profit', 'MoneyInTheBank'],
+        columnTypes: [
+          { type: 'number' },
+          { type: 'number' },
+          { type: 'number' },
+        ],
+        tableLength: 3,
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [F(1), F(1), F(1)],
+        [F(1), F(0), F(0)],
+      ],
+    });
   });
 
   it('can be splitby() a 2d column', async () => {
@@ -435,16 +471,22 @@ describe('Tables', () => {
 
         splitby(Table, Table.Numbers)
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Numbers = [ [ 3, 4 ], [ 6, 8 ] ],
-        Values = [ {
-        Names = [ 'First' ]
-      }, {
-        Names = [ 'Second' ]
-      } ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Numbers', 'Values'],
+        columnTypes: [
+          { cellType: { type: 'number' }, columnSize: 2 },
+          { columnNames: ['Names'], columnTypes: [{ type: 'string' }] },
+        ],
+      },
+      value: [
+        [
+          [F(3), F(4)],
+          [F(6), F(8)],
+        ],
+        [[['First']], [['Second']]],
+      ],
+    });
   });
 
   it('Regression: tables inside tables', async () => {
@@ -454,11 +496,16 @@ describe('Tables', () => {
         C = { A = A }
         C.A
       `)
-    ).toMatchInlineSnapshot(`
-      Result([ {
-        B = [ 1, 2, 3 ]
-      } ])
-    `);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          columnNames: ['B'],
+          columnTypes: [{ type: 'number' }],
+        },
+        indexedBy: 'C',
+      },
+      value: [[[F(1), F(2), F(3)]]],
+    });
   });
 
   it('can call functions with auto-expanded columns as arguments (2)', async () => {
