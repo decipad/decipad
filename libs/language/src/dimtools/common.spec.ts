@@ -1,5 +1,6 @@
 import { buildType as t } from '..';
 import { fromJS, Column } from '../interpreter/Value';
+import { F } from '../utils';
 import {
   getCardinality,
   heightenValueDimensionsIfNecessary,
@@ -34,12 +35,12 @@ it('can get cardinality', () => {
 
 describe('heightenValueDimensionsIfNecessary', () => {
   it('can heightenValueDimensionsIfNecessary', () => {
-    expect(heightenValueDimensionsIfNecessary([t.number()], [fromJS(1)], [2]))
-      .toMatchInlineSnapshot(`
-      Array [
-        "[ 1 ]",
-      ]
-    `);
+    expect(
+      heightenValueDimensionsIfNecessary([t.number()], [fromJS(1)], [2])
+    ).toMatchObject([
+      [{ cellType: { type: 'number' }, columnSize: 1 }],
+      [new Column([fromJS(1)])],
+    ]);
   });
 
   it('base case (do ñothing)', () => {
@@ -49,22 +50,20 @@ describe('heightenValueDimensionsIfNecessary', () => {
         [fromJS([1])],
         [2]
       )
-    ).toMatchInlineSnapshot(`
-        Array [
-          "[ 1 ]",
-        ]
-      `);
+    ).toMatchObject([
+      [{ cellType: { type: 'number' }, columnSize: 1 }],
+      [new Column([fromJS(1)])],
+    ]);
     expect(
       heightenValueDimensionsIfNecessary(
         [t.column(t.column(t.number(), 1), 2)],
         [Column.fromValues([Column.fromValues([fromJS(1)])])],
         [2]
       )
-    ).toMatchInlineSnapshot(`
-      Array [
-        "[ [ 1 ] ]",
-      ]
-    `);
+    ).toMatchObject([
+      [{ cellType: { type: null }, columnSize: 2 }],
+      [new Column([new Column([fromJS(1)])])],
+    ]);
   });
 
   it.todo('errors with mismatched dimensions in arguments');

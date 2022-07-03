@@ -100,18 +100,18 @@ export type ErrSpec =
     };
 
 // exhaustive switch
-export class InferError {
+export class InferError extends Error {
   spec: ErrSpec;
 
   constructor(spec: string | ErrSpec) {
     if (typeof spec === 'string') {
-      this.spec = {
+      spec = {
         errType: 'free-form',
         message: spec,
       };
-    } else {
-      this.spec = spec;
     }
+    super(`Inference Error: ${spec.errType}`);
+    this.spec = spec;
   }
 
   static missingVariable(varName: string) {
