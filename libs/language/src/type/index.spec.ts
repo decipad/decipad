@@ -136,11 +136,21 @@ describe('new columns and tables', () => {
 
   it('can have unknown lengths', () => {
     expect(
-      t.column(t.string(), 'unknown').sameAs(t.column(t.string(), 3)).toString()
-    ).toMatchInlineSnapshot(`"<string> x unknown"`);
+      t.column(t.string(), 'unknown').sameAs(t.column(t.string(), 3))
+    ).toMatchObject({
+      columnSize: 'unknown',
+      cellType: {
+        type: 'string',
+      },
+    });
     expect(
-      t.column(t.string(), 3).sameAs(t.column(t.string(), 'unknown')).toString()
-    ).toMatchInlineSnapshot(`"<string> x 3"`);
+      t.column(t.string(), 3).sameAs(t.column(t.string(), 'unknown'))
+    ).toMatchObject({
+      columnSize: 3,
+      cellType: {
+        type: 'string',
+      },
+    });
 
     const fixedTable = t.table({
       length: 3,
