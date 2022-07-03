@@ -30,7 +30,7 @@ export {
   CompareValues,
 } from '@decipad/language';
 
-export type { AutocompleteName } from '@decipad/language';
+export type { AutocompleteName, FUnit, FUnits } from '@decipad/language';
 export * from './computer';
 
 export * from './reporting';

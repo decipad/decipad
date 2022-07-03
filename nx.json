@@ -232,6 +232,9 @@
     },
     "backend-trace": {
       "tags": []
+    },
+    "format": {
+      "tags": []
     }
   }
 }

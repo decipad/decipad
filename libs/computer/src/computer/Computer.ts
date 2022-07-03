@@ -16,6 +16,7 @@ import {
   serializeResult,
   serializeType,
   serializeUnit,
+  FUnits,
   validateResult,
   Value,
 } from '@decipad/language';
@@ -240,6 +241,7 @@ interface ComputerOpts {
 }
 
 export class Computer {
+  private locale = 'en-US';
   private previouslyParsed: ParseRet[] = [];
   private previousExternalData: ExternalDataMap = new Map();
   private computationRealm = new ComputationRealm();
@@ -545,4 +547,12 @@ export class Computer {
   getParseErrorForElement(elementId: string): UserParseError | undefined {
     return this.parseErrors.get(elementId);
   }
+
+  // locale
+
+  setLocale(locale: string) {
+    this.locale = locale;
+  }
+
+  format(unit: FUnits);
 }

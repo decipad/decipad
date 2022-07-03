@@ -33,9 +33,9 @@ import {
   setUnit,
   stringifyUnits,
 } from './units';
-import { Unit, Units, units } from './unit-type';
+import { Unit, Units, units, FUnit, FUnits } from './unit-type';
 
-export type { Unit, Units };
+export type { Unit, Units, FUnit, FUnits };
 
 export * from './serialization';
 export * from './convert-to-multiplier-unit';

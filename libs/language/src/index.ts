@@ -69,6 +69,8 @@ export type {
   SerializedTypes,
   SerializedTypeKind,
   SerializedUnits,
+  FUnit,
+  FUnits,
 } from './type';
 export { isExpression, walkAst, n as astNode } from './utils';
 export { units };
