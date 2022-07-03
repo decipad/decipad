@@ -78,35 +78,40 @@ describe('heightenValueDimensionsIfNecessary', () => {
 });
 
 describe('heightenDimensionsIfNecessary', () => {
-  const testNecessary = (
-    ...args: Parameters<typeof heightenDimensionsIfNecessary>
-  ) => {
-    const types = heightenDimensionsIfNecessary(...args);
-
-    return types.map((type) => type.toString());
-  };
-
   it('can heightenValueDimensionsIfNecessary', () => {
-    expect(testNecessary([t.number()], [2])).toMatchInlineSnapshot(`
-      Array [
-        "<number> x 1",
-      ]
-    `);
+    expect(heightenDimensionsIfNecessary([t.number()], [2])).toMatchObject([
+      {
+        columnSize: 1,
+        cellType: {
+          type: 'number',
+        },
+      },
+    ]);
   });
 
   it('base case (do ñothing)', () => {
-    expect(testNecessary([t.column(t.number(), 1)], [2]))
-      .toMatchInlineSnapshot(`
-      Array [
-        "<number> x 1",
-      ]
-    `);
-    expect(testNecessary([t.column(t.column(t.number(), 1), 2)], [2]))
-      .toMatchInlineSnapshot(`
-      Array [
-        "<number> x 1 x 2",
-      ]
-    `);
+    expect(
+      heightenDimensionsIfNecessary([t.column(t.number(), 1)], [2])
+    ).toMatchObject([
+      {
+        columnSize: 1,
+        cellType: {
+          type: 'number',
+        },
+      },
+    ]);
+    expect(
+      heightenDimensionsIfNecessary([t.column(t.column(t.number(), 1), 2)], [2])
+    ).toMatchObject([
+      {
+        columnSize: 2,
+        cellType: {
+          cellType: {
+            type: 'number',
+          },
+        },
+      },
+    ]);
   });
 
   it.todo('errors with mismatched dimensions in arguments');
