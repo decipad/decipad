@@ -30,5 +30,6 @@ module.exports = {
     '<rootDir>/libs/editor-power-table',
     '<rootDir>/libs/y-websocket',
     '<rootDir>/libs/format',
+    '<rootDir>/libs/repl',
   ],
 };

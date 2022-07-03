@@ -1,12 +1,19 @@
+/* eslint-disable no-console */
 /* eslint-disable import/no-import-module-exports */
 import repl from 'repl';
 import chalk from 'chalk';
 
-import { AST } from '.';
-import { parseBlock } from './parser';
-import { Realm, runBlock } from './interpreter';
-import { inferBlock, makeContext as makeInferContext } from './infer';
-import { stringifyResult } from './result';
+import {
+  AST,
+  parseBlock,
+  Realm,
+  runBlock,
+  inferBlock,
+  makeContext as makeInferContext,
+  Result,
+} from '@decipad/language';
+
+const { stringifyResult } = Result;
 
 const wrappedParse = (source: string): AST.Block | null => {
   const parsed = parseBlock({ id: '<repl>', source });

@@ -37,6 +37,7 @@ export {
   Realm,
   isColumnLike,
   CompareValues,
+  runBlock,
 } from './interpreter';
 export {
   Column,

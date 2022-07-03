@@ -41,7 +41,7 @@
     "deploy:pr": "./scripts/deploy-pr.sh",
     "deploy:alpha": "./scripts/deploy-alpha.sh",
     "deploy:discord-customer-support-bot": "./scripts/deploy-discord-customer-support-bot-commands.mjs",
-    "repl": "babel-node --inspect --extensions=.js,.jsx,.ts,.tsx libs/language/src/repl.ts",
+    "repl": "babel-node --inspect --extensions=.js,.jsx,.ts,.tsx libs/repl/src/repl.ts",
     "nx": "nx",
     "affected:apps": "nx affected:apps",
     "affected:libs": "nx affected:libs",
