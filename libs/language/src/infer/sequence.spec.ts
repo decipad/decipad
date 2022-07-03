@@ -37,7 +37,7 @@ it('catches multiple errors', async () => {
   });
   expect(await msg(1, 10, 0)).toMatchObject({
     spec: {
-      errType: 'invalid-sequence-step',
+      errType: 'sequence-step-zero',
     },
   });
 });
