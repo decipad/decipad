@@ -15,11 +15,9 @@ import {
   r,
 } from '../utils';
 import { parseUTCDate } from '../date';
-import { runAST, resultSnapshotSerializer } from '../testUtils';
+import { runAST } from '../testUtils';
 
 import { run, runOne } from './index';
-
-expect.addSnapshotSerializer(resultSnapshotSerializer);
 
 it('evaluates and returns', async () => {
   const basicProgram = [

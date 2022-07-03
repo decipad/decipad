@@ -6,15 +6,12 @@ import {
   runCodeForVariables,
   objectToTableType,
   objectToTableValue,
-  resultSnapshotSerializer,
   runAST,
 } from './testUtils';
 import { date, parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
 import { block, n, F, U, u, c } from './utils';
 import { number } from './type/build';
-
-expect.addSnapshotSerializer(resultSnapshotSerializer);
 
 describe('basic code', () => {
   it('runs basic operations', async () => {

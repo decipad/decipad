@@ -2,13 +2,9 @@
 import { nanoid } from 'nanoid';
 
 import { getDefined } from '@decipad/utils';
-import {
-  deserializeType,
-  RuntimeError,
-  stringifyResult,
-} from '@decipad/language';
+import { deserializeType, RuntimeError } from '@decipad/language';
 
-import { formatError } from '@decipad/format';
+import { formatError, formatResult } from '@decipad/format';
 import { Computer, ComputeResponse } from '.';
 
 type EvaluatedDoc = string | { crash: string };
@@ -31,10 +27,7 @@ function resultFromComputerResult(
         return formatError(DEFAULT_LOCALE, lastResult.type.errorCause);
       }
 
-      return stringifyResult(
-        lastResult.value,
-        deserializeType(lastResult.type)
-      );
+      return formatResult(lastResult.value, deserializeType(lastResult.type));
     }
   }
   throw new Error(`could not find a result in block ${blockId}`);

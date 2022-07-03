@@ -44,6 +44,7 @@
     "queries": "libs/queries",
     "react-contexts": "libs/react-contexts",
     "react-utils": "libs/react-utils",
+    "repl": "libs/repl",
     "routing": "libs/routing",
     "services": "libs/services",
     "slate-yjs": "libs/slate-yjs",

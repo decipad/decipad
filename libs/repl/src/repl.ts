@@ -2,7 +2,6 @@
 /* eslint-disable import/no-import-module-exports */
 import repl from 'repl';
 import chalk from 'chalk';
-
 import {
   AST,
   parseBlock,
@@ -10,10 +9,8 @@ import {
   runBlock,
   inferBlock,
   makeContext as makeInferContext,
-  Result,
 } from '@decipad/language';
-
-const { stringifyResult } = Result;
+import { formatResult } from '@decipad/format';
 
 const wrappedParse = (source: string): AST.Block | null => {
   const parsed = parseBlock({ id: '<repl>', source });
@@ -41,7 +38,7 @@ async function execDeci(ast: AST.Block) {
 
     const value = await runBlock(ast, realm);
 
-    return stringifyResult(value, type, chalk.blue);
+    return formatResult(value, type, chalk.blue);
   } catch (error) {
     console.error(error);
     return '< Crashed >';

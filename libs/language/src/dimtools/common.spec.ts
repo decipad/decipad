@@ -1,6 +1,4 @@
-import { zip } from '@decipad/utils';
 import { buildType as t } from '..';
-import { stringifyResult } from '../result';
 import { fromJS, Column } from '../interpreter/Value';
 import {
   getCardinality,
@@ -35,18 +33,8 @@ it('can get cardinality', () => {
 });
 
 describe('heightenValueDimensionsIfNecessary', () => {
-  const testNecessary = (
-    ...args: Parameters<typeof heightenValueDimensionsIfNecessary>
-  ) => {
-    const [type, value] = heightenValueDimensionsIfNecessary(...args);
-
-    return zip(type, value).map(([type, value]) =>
-      stringifyResult(value.getData(), type)
-    );
-  };
-
   it('can heightenValueDimensionsIfNecessary', () => {
-    expect(testNecessary([t.number()], [fromJS(1)], [2]))
+    expect(heightenValueDimensionsIfNecessary([t.number()], [fromJS(1)], [2]))
       .toMatchInlineSnapshot(`
       Array [
         "[ 1 ]",
@@ -55,14 +43,19 @@ describe('heightenValueDimensionsIfNecessary', () => {
   });
 
   it('base case (do ñothing)', () => {
-    expect(testNecessary([t.column(t.number(), 1)], [fromJS([1])], [2]))
-      .toMatchInlineSnapshot(`
+    expect(
+      heightenValueDimensionsIfNecessary(
+        [t.column(t.number(), 1)],
+        [fromJS([1])],
+        [2]
+      )
+    ).toMatchInlineSnapshot(`
         Array [
           "[ 1 ]",
         ]
       `);
     expect(
-      testNecessary(
+      heightenValueDimensionsIfNecessary(
         [t.column(t.column(t.number(), 1), 2)],
         [Column.fromValues([Column.fromValues([fromJS(1)])])],
         [2]

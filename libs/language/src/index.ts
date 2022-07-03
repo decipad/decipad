@@ -50,7 +50,7 @@ export {
 } from './interpreter/Value';
 export { AST, parse, Parser, parseBlock, SyntaxError } from './parser';
 export { prettyPrintAST } from './parser/utils';
-export { serializeResult, stringifyResult, validateResult } from './result';
+export { serializeResult, validateResult } from './result';
 export * as Result from './result';
 export * from './run';
 export {
