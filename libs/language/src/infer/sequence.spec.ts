@@ -24,16 +24,16 @@ it('infers sequences of numbers', async () => {
 
 it('catches multiple errors', async () => {
   const msg = async (start: number, end: number, by: number) =>
-    (await inferSequence(nilCtx, seq(l(start), l(end), l(by)))).errorCause
-      ?.message;
-
-  expect(await msg(10, 1, 1)).toEqual(
-    'Invalid step in sequence: sequence is descending but step is positive'
-  );
-  expect(await msg(1, 10, -1)).toEqual(
-    'Invalid step in sequence: sequence is ascending but step is negative'
-  );
-  expect(await msg(1, 10, 0)).toEqual('Sequence step must not be zero');
+    (await inferSequence(nilCtx, seq(l(start), l(end), l(by)))).errorCause;
+  expect(await msg(10, 1, 1)).toMatchObject({
+    errType: 'invalid-sequence-step',
+  });
+  expect(await msg(1, 10, -1)).toMatchObject({
+    errType: 'invalid-sequence-step',
+  });
+  expect(await msg(1, 10, 0)).toMatchObject({
+    errType: 'invalid-sequence-step',
+  });
 });
 
 describe('sequences of dates', () => {

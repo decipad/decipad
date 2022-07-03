@@ -1,4 +1,4 @@
-import { FUnits } from '@decipad/computer';
+import { FUnits } from '@decipad/language';
 import FFraction from '@decipad/fraction';
 
 export const formatNumber = (

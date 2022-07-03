@@ -61,8 +61,9 @@ export {
   InferError,
   serializeType,
   serializeUnit,
-  stringifyUnits,
+  simplifyUnits,
   Type,
+  pluralizeUnit,
 } from './type';
 export type {
   SerializedType,
@@ -71,10 +72,14 @@ export type {
   SerializedUnits,
   FUnit,
   FUnits,
+  ErrSpec,
 } from './type';
 export { isExpression, walkAst, n as astNode } from './utils';
 export { units };
 export type { Unit, Units };
+export * from './units';
+
+export * from './pluralize';
 
 export interface InjectableExternalData {
   type: Type;

@@ -1,3 +1,4 @@
+import FFraction from '@decipad/fraction';
 import {
   AST,
   AutocompleteName,
@@ -31,6 +32,7 @@ import {
   map,
   shareReplay,
 } from 'rxjs/operators';
+import { formatNumber } from '@decipad/format';
 import { captureException } from '../reporting';
 import {
   ComputePanic,
@@ -554,5 +556,7 @@ export class Computer {
     this.locale = locale;
   }
 
-  format(unit: FUnits);
+  formatNumber(unit: FUnits, value: FFraction): string {
+    return formatNumber(this.locale, unit, value);
+  }
 }

@@ -344,8 +344,8 @@ describe('tables', () => {
             Col1: prop(r('MissingVar'), 'nosuchprop'),
           })
         )
-      ).errorCause?.message
-    ).toMatch(/MissingVar/);
+      ).errorCause?.spec.errType
+    ).toBe('missing-variable');
   });
 
   it('tracks the index through columns', async () => {
