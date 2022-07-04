@@ -9,8 +9,10 @@ export interface TUnit<TNumberType = Fraction> {
   aliasFor?: TUnits<TNumberType>;
   enforceMultiplier?: boolean;
   quality?: string;
+  isPrefix?: boolean;
   baseQuantity?: BaseQuantity;
   baseSuperQuantity?: BaseQuantity | 'currency';
+  hasNoSpaceBetweenUnitAndNumber?: boolean;
 }
 
 export interface TUnits<TNumberType = Fraction> {

@@ -100,6 +100,8 @@ export type UnitOfMeasure = {
   toBaseQuantity: (n: Fraction) => Fraction;
   fromBaseQuantity: (n: Fraction) => Fraction;
   superBaseQuantity?: 'currency';
+  isPrefix?: boolean;
+  hasNoSpaceBetweenUnitAndNumber?: boolean;
 };
 
 const allUnitPackages = [

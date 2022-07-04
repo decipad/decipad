@@ -51,5 +51,12 @@ export function formatCurrency<TF extends FractionLike = FFraction>(
     1
   );
 
-  return `${currencyFormatted}${numberAsString} ${restUnitFormated}`.trim();
+  const sep = currencyUnit.hasNoSpaceBetweenUnitAndNumber ? '' : ' ';
+  const currencyAndNumber = (
+    currencyUnit.isPrefix
+      ? [currencyFormatted, sep, numberAsString]
+      : [numberAsString, sep, currencyFormatted]
+  ).join('');
+
+  return `${currencyAndNumber} ${restUnitFormated}`.trim();
 }
