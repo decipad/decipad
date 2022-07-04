@@ -1,11 +1,11 @@
+import FFraction, { FractionLike } from '@decipad/fraction';
 import {
   convertToMultiplierUnit,
-  TUnits,
   normalizeUnitsOf,
+  TUnits,
 } from '@decipad/language';
-import FFraction, { FractionLike } from '@decipad/fraction';
-import { formatUnit } from './formatUnit';
 import { formatCurrency, isCurrency } from './formatCurrency';
+import { formatUnit } from './formatUnit';
 
 const DECIMAL_PLACES_TEST_JUMP = 10;
 
@@ -44,7 +44,7 @@ const roundIfNeeded = (f: FFraction, decimalPlaces: number): string => {
       const lastNumber = Number(s[s.length - 1]) + 1;
       s = s.slice(0, s.length - 1) + lastNumber;
     }
-    return `${s}(...)`;
+    return `${s}…`;
   }
   return s;
 };
@@ -110,18 +110,15 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     }
   }
   const asString = formatFraction(locale, fraction, decimalPlaces);
-
   // Numbers' toString isn't always formatted like [-]####.###
   const basicNumberMatch = asString.match(/^(-?)(\d+)(\.\d+)?$/);
   const unitPart = unit ? ` ${formatUnit(locale, unit, fraction)}` : '';
   if (basicNumberMatch != null) {
     const [, sign, integerPart, decimalPart = ''] = basicNumberMatch;
-
     const formattedIntegerPart =
       integerPart.length > 3
         ? commatizeEveryThreeDigits(integerPart, thousandsSep)
         : integerPart;
-
     const decimalSep = thousandsSep === ',' ? '.' : ',';
     const commatizedDecimalPart =
       (decimalPart && `${decimalSep}${decimalPart.slice(1)}`) || '';
@@ -129,7 +126,6 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       `${sign}${formattedIntegerPart}${commatizedDecimalPart} ${unitPart}`
     );
   }
-
   return removeExtraSpaces(`${asString} ${unitPart}`);
 }
 
