@@ -62,9 +62,8 @@ function unitToAST(
   try {
     // NOTE: seems more error prone to generate an AST from the Units object than to stringify the
     // units back to the language and parse the AST.
-    const ast = parseOneBlock(
-      formatUnit('en-US', unit, new Fraction(1), false)
-    );
+    const formattedUnit = formatUnit('en-US', unit, new Fraction(1), false);
+    const ast = parseOneBlock(formattedUnit);
     return ast.args.length > 0 ? (ast.args[0] as AST.Expression) : null;
   } catch {
     return null;

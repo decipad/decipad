@@ -7,7 +7,7 @@ import {
   unitIsSymbol,
   pluralizeUnit,
 } from '@decipad/language';
-import FFraction, { F, FractionLike } from '@decipad/fraction';
+import FFraction, { F, FractionLike, ONE } from '@decipad/fraction';
 import produce from 'immer';
 import { TUnits } from 'libs/language/src/type/unit-type';
 
@@ -108,8 +108,9 @@ const stringifyUnit = (unit: FUnit, prettify = true) => {
     prettify && pretty ? pretty : unit.unit,
   ];
 
-  const { exp } = unit;
-  if (F(exp).compare(F(1)) !== 0) {
+  const { exp: _exp } = unit;
+  const exp = F(_exp);
+  if (exp.compare(ONE) !== 0) {
     const strExp = isInteger(exp)
       ? exp.toString()
       : `${[Math.sign(Number(exp.s)) === -1 && '-', exp.n, '/', exp.d]
