@@ -17,6 +17,11 @@ runTests({
     sourceMap: false,
     ast: [c('*', r('Var'), c('implicit*', r('$'), l(2)))],
   },
+  'combined with multiplication (2)': {
+    source: '$2 * Var',
+    sourceMap: false,
+    ast: [c('*', c('implicit*', r('$'), l(2)), r('Var'))],
+  },
   'space thousands separation': {
     source: '100 000',
     sourceMap: false,
