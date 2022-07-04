@@ -79,11 +79,16 @@ const formatFraction = (
     }
     const backToTheOven = `${parts[0]}.${decimalPart}`;
     return roundIfNeeded(
-      new FFraction(backToTheOven).round(decimalPlaces),
+      new FFraction(backToTheOven).round(decimalPlaces + 1),
       decimalPlaces
     );
   }
   return roundIfNeeded(f, decimalPlaces);
+};
+
+const removeExtraSpaces = (s: string) => {
+  const result = s.replaceAll('  ', ' ').trim();
+  return result;
 };
 
 export function formatNumber<TF extends FractionLike = FFraction>(
@@ -113,10 +118,12 @@ export function formatNumber<TF extends FractionLike = FFraction>(
         ? commatizeEveryThreeDigits(integerPart)
         : integerPart;
 
-    return `${sign}${formattedIntegerPart}${decimalPart} ${unitPart}`.trim();
+    return removeExtraSpaces(
+      `${sign}${formattedIntegerPart}${decimalPart} ${unitPart}`
+    );
   }
 
-  return `${asString} ${unitPart}`.trim();
+  return removeExtraSpaces(`${asString} ${unitPart}`);
 }
 
 export type FormatNumber = typeof formatNumber;
