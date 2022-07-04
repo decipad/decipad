@@ -102,7 +102,11 @@ const Notebook: FC = () => {
     <Frame Heading="h1" title={notebook.name}>
       <NotebookPage
         notebook={
-          <Frame Heading="h1" title={null}>
+          <Frame
+            Heading="h1"
+            title={null}
+            suspenseFallback={<placeholders.EditorPlaceholder />}
+          >
             <Editor
               notebookTitle={notebook.name}
               onNotebookTitleChange={(newName) => {
