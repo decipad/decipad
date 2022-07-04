@@ -91,8 +91,6 @@ export const formatResult = (
     return `{\n${cols}\n}`;
   }
 
-  console.log({ type });
-
   return [
     color(util.inspect(result)),
     type && formatType(locale, serializeType(type)),
