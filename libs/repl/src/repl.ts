@@ -10,7 +10,7 @@ import {
   inferBlock,
   makeContext as makeInferContext,
 } from '@decipad/language';
-import { formatResult } from '@decipad/format';
+import { formatError, formatResult } from '@decipad/format';
 
 const DEFAULT_LOCALE = 'en-US';
 
@@ -35,7 +35,7 @@ async function execDeci(ast: AST.Block) {
     const type = await inferBlock(ast, inferContext);
 
     if (type.errorCause != null) {
-      return type.toString();
+      return `Error: ${formatError(DEFAULT_LOCALE, type.errorCause.spec)}`;
     }
 
     const value = await runBlock(ast, realm);
