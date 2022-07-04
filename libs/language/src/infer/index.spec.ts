@@ -608,7 +608,7 @@ describe('Data', () => {
 });
 
 it('expands directives such as `as`', async () => {
-  expect(await inferExpression(nilCtx, as(l(3), ne(1, 'celsius')))).toEqual(
-    t.number([degC])
-  );
+  expect(
+    await inferExpression(nilCtx, as(l(3), ne(1, 'celsius')))
+  ).toMatchObject(t.number([degC]));
 });
