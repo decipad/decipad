@@ -37,7 +37,7 @@ export const formatResult = (
       type.unit
     ).toString(4);
     if (type.unit == null) return color(numStr);
-    return [color(numStr), type.toString()].join(' ');
+    return [color(numStr), formatType(locale, serializeType(type))].join(' ');
   }
 
   if (type.type === 'string' || type.type === 'boolean') {
