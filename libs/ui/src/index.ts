@@ -7,6 +7,7 @@ export * as atoms from './atoms';
 export * as molecules from './molecules';
 export * as organisms from './organisms';
 export * as templates from './templates';
+export * as placeholders from './placeholders';
 
 // TODO temporary while some visual components are not in `ui`
 export * as icons from './icons';
