@@ -17,7 +17,7 @@ import {
 import { parseUTCDate } from '../date';
 import { runAST } from '../testUtils';
 
-import { fromJS, run, runOne } from './index';
+import { run, runOne } from './index';
 
 it('evaluates and returns', async () => {
   const basicProgram = [

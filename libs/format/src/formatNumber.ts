@@ -24,7 +24,7 @@ const commatizeEveryThreeDigits = (digits: string): string => {
     segments.push(threeDigits);
   }
 
-  return segments.join();
+  return segments.join('');
 };
 
 const firstIndexOfNonZero = (n: string): number => {
@@ -80,14 +80,14 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   const basicNumberMatch = asString.match(/^(-?)(\d+)(\.\d+)?$/);
   const unitPart = unit ? ` ${formatUnit(locale, unit, fraction)}` : '';
   if (basicNumberMatch != null) {
-    const [, sign, integerPart, decimalPart] = basicNumberMatch;
+    const [, sign, integerPart, decimalPart = ''] = basicNumberMatch;
 
     const formattedIntegerPart =
       integerPart.length > 3
         ? commatizeEveryThreeDigits(integerPart)
         : integerPart;
 
-    return `${sign} ${formattedIntegerPart}.${decimalPart} ${unitPart}`.trim();
+    return `${sign}${formattedIntegerPart}${decimalPart} ${unitPart}`.trim();
   }
 
   return `${asString} ${unitPart}`.trim();

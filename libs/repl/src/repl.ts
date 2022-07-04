@@ -12,6 +12,8 @@ import {
 } from '@decipad/language';
 import { formatResult } from '@decipad/format';
 
+const DEFAULT_LOCALE = 'en-US';
+
 const wrappedParse = (source: string): AST.Block | null => {
   const parsed = parseBlock({ id: '<repl>', source });
 
@@ -38,7 +40,7 @@ async function execDeci(ast: AST.Block) {
 
     const value = await runBlock(ast, realm);
 
-    return formatResult(value, type, chalk.blue);
+    return formatResult(DEFAULT_LOCALE, value, type, chalk.blue);
   } catch (error) {
     console.error(error);
     return '< Crashed >';

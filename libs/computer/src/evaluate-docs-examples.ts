@@ -27,7 +27,11 @@ function resultFromComputerResult(
         return formatError(DEFAULT_LOCALE, lastResult.type.errorCause);
       }
 
-      return formatResult(lastResult.value, deserializeType(lastResult.type));
+      return formatResult(
+        DEFAULT_LOCALE,
+        lastResult.value,
+        deserializeType(lastResult.type)
+      );
     }
   }
   throw new Error(`could not find a result in block ${blockId}`);

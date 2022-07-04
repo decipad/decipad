@@ -1,6 +1,5 @@
 import { buildType as t } from '..';
 import { fromJS, Column } from '../interpreter/Value';
-import { F } from '../utils';
 import {
   getCardinality,
   heightenValueDimensionsIfNecessary,

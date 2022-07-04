@@ -1410,7 +1410,7 @@ describe('number units work together', () => {
         type: 'number',
         unit: U('year', { known: true }),
       },
-      value: Fraction(317),
+      value: F(317),
     });
   });
 
