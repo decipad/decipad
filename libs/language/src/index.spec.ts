@@ -517,13 +517,22 @@ describe('Tables', () => {
           MoneyInTheBank = stepgrowth(Growth.Profit)
         }
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Period = [ 1, 2, 3 ],
-        Profit = [ 500 $, 1000 $, 1500 $ ],
-        MoneyInTheBank = [ 500 $, 500 $, 500 $ ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Period', 'Profit', 'MoneyInTheBank'],
+        columnTypes: [
+          { type: 'number' },
+          { type: 'number', unit: U('USD', { known: true }) },
+          { type: 'number', unit: U('USD', { known: true }) },
+        ],
+        tableLength: 3,
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [F(500), F(1000), F(1500)],
+        [F(500), F(500), F(500)],
+      ],
+    });
   });
 
   it('can create per-cell formulae', async () => {
@@ -534,12 +543,17 @@ describe('Tables', () => {
           CumulativeSum = Column + previous(0)
         }
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Column = [ 1, 2, 0, 0, 3, -3, -3 ],
-        CumulativeSum = [ 1, 3, 3, 3, 6, 3, 0 ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Column', 'CumulativeSum'],
+        columnTypes: [{ type: 'number' }, { type: 'number' }],
+        tableLength: 7,
+      },
+      value: [
+        [F(1), F(2), F(0), F(0), F(3), F(-3), F(-3)],
+        [F(1), F(3), F(3), F(3), F(6), F(3), F(0)],
+      ],
+    });
 
     await expect(
       runCode(`
@@ -586,11 +600,14 @@ describe('Tables', () => {
 
         select(SourceTable, ThisOne)
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        ThisOne = [ 1 ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['ThisOne'],
+        columnTypes: [{ type: 'number' }],
+        tableLength: 1,
+      },
+      value: [[F(1)]],
+    });
   });
 
   it('Can use a spread table to dictate the tables length', async () => {
@@ -605,12 +622,17 @@ describe('Tables', () => {
           Item = 1
         }
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Col = [ 1, 2, 3 ],
-        Item = [ 1, 1, 1 ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Col', 'Item'],
+        columnTypes: [{ type: 'number' }, { type: 'number' }],
+        tableLength: 3,
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [F(1), F(1), F(1)],
+      ],
+    });
   });
 
   it('can have multidimensional columns', async () => {
@@ -624,54 +646,116 @@ describe('Tables', () => {
     `;
 
     const result = await runCode(fuelTable('Fuel.Years * Cars.Num'));
-    expect(result).toMatchInlineSnapshot(`
-      Result({
-        Years = [ 1, 2, 3 ],
-        Cost = [ [ 100, 200 ], [ 200, 400 ], [ 300, 600 ] ]
-      })
-    `);
-    expect(result.type.toString()).toMatchInlineSnapshot(
-      `"table (3) { Years = <number>, Cost = <number> x 2 }"`
-    );
+    expect(result).toMatchObject({
+      type: {
+        columnNames: ['Years', 'Cost'],
+        columnTypes: [
+          { type: 'number' },
+          { cellType: { type: 'number' }, columnSize: 2 },
+        ],
+        tableLength: 3,
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [
+          [F(100), F(200)],
+          [F(200), F(400)],
+          [F(300), F(600)],
+        ],
+      ],
+    });
 
     const resultInvertedDims = await runCode(
       fuelTable('Cars.Num * Fuel.Years')
     );
-    expect(resultInvertedDims).toMatchInlineSnapshot(`
-      Result({
-        Years = [ 1, 2, 3 ],
-        Cost = [ [ 100, 200, 300 ], [ 200, 400, 600 ] ]
-      })
-    `);
-    expect(resultInvertedDims.type.toString()).toMatchInlineSnapshot(
-      `"table (3) { Years = <number>, Cost = <number> x 3 }"`
-    );
+    expect(resultInvertedDims).toMatchObject({
+      type: {
+        columnNames: ['Years', 'Cost'],
+        columnTypes: [
+          {
+            type: 'number',
+          },
+          {
+            cellType: {
+              type: 'number',
+            },
+            columnSize: 3,
+          },
+        ],
+        indexName: 'Fuel',
+        tableLength: 3,
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [
+          [F(100), F(200), F(300)],
+          [F(200), F(400), F(600)],
+        ],
+      ],
+    });
 
     const resultExtraDim = await runCode(
       fuelTable('Cars.Num * Fuel.Years * [1]')
     );
-    expect(resultExtraDim).toMatchInlineSnapshot(`
-      Result({
-        Years = [ 1, 2, 3 ],
-        Cost = [ [ [ 100 ], [ 200 ], [ 300 ] ], [ [ 200 ], [ 400 ], [ 600 ] ] ]
-      })
-    `);
-    expect(resultExtraDim.type.toString()).toMatchInlineSnapshot(
-      `"table (3) { Years = <number>, Cost = <number> x 1 x 3 }"`
-    );
+    expect(resultExtraDim).toMatchObject({
+      type: {
+        columnNames: ['Years', 'Cost'],
+        columnTypes: [
+          {
+            type: 'number',
+          },
+          {
+            cellType: {
+              cellType: {
+                type: 'number',
+              },
+              columnSize: 1,
+            },
+            columnSize: 3,
+            indexedBy: 'Fuel',
+          },
+        ],
+        indexName: 'Fuel',
+        tableLength: 3,
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [
+          [[F(100)], [F(200)], [F(300)]],
+          [[F(200)], [F(400)], [F(600)]],
+        ],
+      ],
+    });
 
     const resultExtraDim2 = await runCode(
       fuelTable('Cars.Num * [1] * Fuel.Years')
     );
-    expect(resultExtraDim2).toMatchInlineSnapshot(`
-      Result({
-        Years = [ 1, 2, 3 ],
-        Cost = [ [ [ 100, 200, 300 ] ], [ [ 200, 400, 600 ] ] ]
-      })
-    `);
-    expect(resultExtraDim2.type.toString()).toMatchInlineSnapshot(
-      `"table (3) { Years = <number>, Cost = <number> x 3 (Fuel) x 1 }"`
-    );
+    expect(resultExtraDim2).toMatchObject({
+      type: {
+        columnNames: ['Years', 'Cost'],
+        columnTypes: [
+          {
+            type: 'number',
+          },
+          {
+            cellType: {
+              cellType: {
+                type: 'number',
+              },
+              columnSize: 3,
+              indexedBy: 'Fuel',
+            },
+            columnSize: 1,
+          },
+        ],
+        indexName: 'Fuel',
+        tableLength: 3,
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [[[F(100), F(200), F(300)]], [[F(200), F(400), F(600)]]],
+      ],
+    });
   });
 
   it('Regression: splitby + lookup issue', async () => {
