@@ -29,14 +29,9 @@ const keywords = moo.keywords(
 const regexHack = (text: string, flags = 'u') => {
   return new RegExp(text, flags);
 };
-
-const identifierRegExp = (() => {
-  const excludeCurrencyStarts = String.raw`[\$€£]|(?![\$€£])`;
-  const startChars = String.raw`\p{L}\p{Sc}\p{Emoji_Presentation}_μ°`;
-  const contChars = String.raw`${startChars}\p{Nd}`;
-
-  return regexHack(`${excludeCurrencyStarts}[${startChars}][${contChars}]*`);
-})();
+const identifierRegExp = regexHack(
+  '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*'
+);
 const currencies = ['r$', 'R$', '$', '£', '€'];
 export const identifierRegExpGlobal = regexHack(
   identifierRegExp.source,
