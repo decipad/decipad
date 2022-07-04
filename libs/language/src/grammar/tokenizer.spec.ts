@@ -42,7 +42,10 @@ it('can find numbers with basic thousands separators', () => {
 
 it('accepts some currencies', () => {
   expect(testTokenizer('$100 £100 €100')).toMatchInlineSnapshot(
-    `"identifier($) number(100) ws( ) identifier(£) number(100) ws( ) identifier(€) number(100)"`
+    `"currency($) number(100) ws( ) currency(£) number(100) ws( ) currency(€) number(100)"`
+  );
+  expect(testTokenizer('r$10 R$10')).toMatchInlineSnapshot(
+    `"currency(r$) number(10) ws( ) currency(R$) number(10)"`
   );
 });
 
@@ -58,7 +61,7 @@ it('finds identifiers and keywords', () => {
     `"identifier(helloif)"`
   );
   expect(testTokenizer('$ident')).toMatchInlineSnapshot(
-    `"identifier($) identifier(ident)"`
+    `"currency($) identifier(ident)"`
   );
   expect(testTokenizer('ident2With3Numbers4')).toMatchInlineSnapshot(
     `"identifier(ident2With3Numbers4)"`

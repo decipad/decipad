@@ -37,6 +37,7 @@ const identifierRegExp = (() => {
 
   return regexHack(`${excludeCurrencyStarts}[${startChars}][${contChars}]*`);
 })();
+const currencies = ['r$', 'R$', '$', '£', '€'];
 export const identifierRegExpGlobal = regexHack(
   identifierRegExp.source,
   `${identifierRegExp.flags}g`
@@ -93,6 +94,7 @@ export const tokenRules = {
       match: regexHack('[0-9]+(?:[ _]*[0-9]+)*(?:\\.[0-9]+)?'),
       value: (splitUp: string) => splitUp.replace(/[_ ]+/g, ''),
     },
+    currency: currencies,
     identifier: {
       match: identifierRegExp,
       type: keywords,

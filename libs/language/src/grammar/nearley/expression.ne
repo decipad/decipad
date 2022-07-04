@@ -134,7 +134,6 @@ addSubOp      -> addSubOp _ additiveOperator _ divMulOp {%
 
 divMulOp           -> ofExp                             {% id %}
 divMulOp           -> divMulOp _ divMulOperator _ ofExp {% basicBinop %}
-divMulOp           -> ref number                        {% implicitMultHandler %}
 divMulOp           -> divMulOp ref                      {% implicitMultHandler %}
 divMulOp           -> divMulOp __  ofExp                {% implicitMultHandler %}
 
@@ -157,6 +156,7 @@ primary            -> functionCall                      {% id %}
 primary            -> select                            {% id %}
 primary            -> matrixRef                         {% id %}
 primary            -> ref                               {% id %}
+primary            -> currency                          {% id %}
 primary            -> parenthesizedExpression           {% id %}
 
 primary            -> "-" _ parenthesizedExpression     {% unaryMinusHandler %}
