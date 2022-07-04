@@ -13,6 +13,7 @@ export interface TUnit<TNumberType = Fraction> {
   baseQuantity?: BaseQuantity;
   baseSuperQuantity?: BaseQuantity | 'currency';
   hasNoSpaceBetweenUnitAndNumber?: boolean;
+  thousandsSeparator?: ',' | '.';
 }
 
 export interface TUnits<TNumberType = Fraction> {

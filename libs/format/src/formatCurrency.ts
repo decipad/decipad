@@ -42,7 +42,13 @@ export function formatCurrency<TF extends FractionLike = FFraction>(
   };
 
   const currencyFormatted = formatUnit(locale, currencyFullUnit);
-  const numberAsString = formatNumber(locale, null, number, 2);
+  const numberAsString = formatNumber(
+    locale,
+    null,
+    number,
+    2,
+    currencyUnit.thousandsSeparator
+  );
   const restUnitFormated = formatUnit(
     locale,
     unitWithoutCurrency,

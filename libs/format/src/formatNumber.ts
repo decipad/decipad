@@ -9,7 +9,10 @@ import { formatCurrency, isCurrency } from './formatCurrency';
 
 const DECIMAL_PLACES_TEST_JUMP = 10;
 
-const commatizeEveryThreeDigits = (digits: string): string => {
+const commatizeEveryThreeDigits = (
+  digits: string,
+  thousandsSep = ','
+): string => {
   const numLeadingDigits = digits.length % 3 || 3;
 
   const segments = [];
@@ -21,7 +24,7 @@ const commatizeEveryThreeDigits = (digits: string): string => {
   for (let i = numLeadingDigits; i < digits.length; i += 3) {
     const threeDigits = digits.slice(i, i + 3);
 
-    segments.push(',');
+    segments.push(thousandsSep);
     segments.push(threeDigits);
   }
 
@@ -95,7 +98,8 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   locale: string,
   unit: TUnits<TF> | null | undefined,
   number: FractionLike,
-  decimalPlaces = 5
+  decimalPlaces = 5,
+  thousandsSep = ','
 ): string {
   let fraction = new FFraction(number);
   if (unit) {
@@ -115,11 +119,14 @@ export function formatNumber<TF extends FractionLike = FFraction>(
 
     const formattedIntegerPart =
       integerPart.length > 3
-        ? commatizeEveryThreeDigits(integerPart)
+        ? commatizeEveryThreeDigits(integerPart, thousandsSep)
         : integerPart;
 
+    const decimalSep = thousandsSep === ',' ? '.' : ',';
+    const commatizedDecimalPart =
+      decimalPart && `${decimalSep}${decimalPart.slice(1)}`;
     return removeExtraSpaces(
-      `${sign}${formattedIntegerPart}${decimalPart} ${unitPart}`
+      `${sign}${formattedIntegerPart}${commatizedDecimalPart} ${unitPart}`
     );
   }
 

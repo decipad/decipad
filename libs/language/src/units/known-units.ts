@@ -102,6 +102,7 @@ export type UnitOfMeasure = {
   superBaseQuantity?: 'currency';
   isPrefix?: boolean;
   hasNoSpaceBetweenUnitAndNumber?: boolean;
+  thousandsSeparator?: '.' | ',';
 };
 
 const allUnitPackages = [

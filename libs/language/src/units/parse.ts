@@ -89,6 +89,7 @@ export function parseUnit(unitString: string): Unit {
       baseQuantity: knownUnit.baseQuantity,
       baseSuperQuantity: knownUnit.superBaseQuantity ?? knownUnit.baseQuantity,
       hasNoSpaceBetweenUnitAndNumber: knownUnit.hasNoSpaceBetweenUnitAndNumber,
+      thousandsSeparator: knownUnit.thousandsSeparator ?? ',',
     };
   } else {
     const trimResult = trimPrefix(unitString);

@@ -13,6 +13,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: '.',
   },
   {
     name: 'usdollar',
@@ -25,6 +26,7 @@ export const units: UnitOfMeasure[] = [
     superBaseQuantity,
     isPrefix: true,
     hasNoSpaceBetweenUnitAndNumber: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'britishpound',
@@ -36,6 +38,7 @@ export const units: UnitOfMeasure[] = [
     superBaseQuantity,
     isPrefix: true,
     hasNoSpaceBetweenUnitAndNumber: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'swedishkrona',
@@ -45,6 +48,7 @@ export const units: UnitOfMeasure[] = [
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
     superBaseQuantity,
+    thousandsSeparator: '.',
   },
   {
     name: 'scarab',
@@ -64,6 +68,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'japanyen',
@@ -74,6 +79,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'chinayuan',
@@ -84,6 +90,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'philippinepeso',
@@ -94,6 +101,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'indianrupee',
@@ -104,6 +112,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'russianruble',
@@ -113,6 +122,7 @@ export const units: UnitOfMeasure[] = [
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
     superBaseQuantity,
+    thousandsSeparator: '.',
   },
   {
     name: 'turkishlira',
@@ -132,6 +142,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'thaibaht',
@@ -141,6 +152,7 @@ export const units: UnitOfMeasure[] = [
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
     superBaseQuantity,
+    thousandsSeparator: ',',
   },
   {
     name: 'polishzłoty',
@@ -150,6 +162,7 @@ export const units: UnitOfMeasure[] = [
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
     superBaseQuantity,
+    thousandsSeparator: '.',
   },
   {
     name: 'israelinewshekel',
@@ -160,6 +173,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: '.',
   },
   {
     name: 'UAEdirham',
@@ -177,6 +191,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '﷼',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    thousandsSeparator: ',',
   },
   {
     name: 'australiandollar',
@@ -187,6 +202,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'canadiandollar',
@@ -197,6 +213,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'swissfranc',
@@ -207,6 +224,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: '.',
   },
   {
     name: 'hongkongdollar',
@@ -216,6 +234,8 @@ export const units: UnitOfMeasure[] = [
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
     superBaseQuantity,
+    isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'newzealanddollar',
@@ -226,6 +246,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'singaporedollar',
@@ -237,6 +258,7 @@ export const units: UnitOfMeasure[] = [
     superBaseQuantity,
     isPrefix: true,
     hasNoSpaceBetweenUnitAndNumber: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'southafricanrand',
@@ -247,6 +269,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'brazilianreal',
@@ -257,6 +280,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'newtaiwandollar',
@@ -267,6 +291,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'danishkrone',
@@ -294,6 +319,7 @@ export const units: UnitOfMeasure[] = [
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
     superBaseQuantity,
+    thousandsSeparator: '.',
   },
   {
     name: 'czechkoruna',
@@ -303,6 +329,7 @@ export const units: UnitOfMeasure[] = [
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
     superBaseQuantity,
+    thousandsSeparator: '.',
   },
   {
     name: 'chileanpeso',
@@ -313,6 +340,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'colombianpeso',
@@ -323,6 +351,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'malaysianringgit',
@@ -333,6 +362,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     superBaseQuantity,
     isPrefix: true,
+    thousandsSeparator: ',',
   },
   {
     name: 'romanianleu',
