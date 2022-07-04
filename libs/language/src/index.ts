@@ -78,7 +78,7 @@ export type {
   TUnits,
   ErrSpec,
 } from './type';
-export { isExpression, walkAst, n as astNode } from './utils';
+export { isExpression, walkAst, n as astNode, isAssignment } from './utils';
 export { units };
 export type { Unit, Units };
 export * from './units';

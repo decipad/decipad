@@ -31,5 +31,6 @@ module.exports = {
     '<rootDir>/libs/y-websocket',
     '<rootDir>/libs/format',
     '<rootDir>/libs/repl',
+    '<rootDir>/libs/computer',
   ],
 };
