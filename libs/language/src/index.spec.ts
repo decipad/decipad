@@ -1,6 +1,6 @@
 // E2e tests
 import Fraction from '@decipad/fraction';
-import { build as t, units } from './type';
+import { build as t, InferError, units } from './type';
 import { runCode } from './run';
 import {
   runCodeForVariables,
@@ -768,14 +768,28 @@ describe('Tables', () => {
         Countries = splitby(Table, Table.Country)
         lookup(Countries, Countries.Country == "🇬🇧")
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Country = '🇬🇧',
-        Values = {
-        Name = [ 'Eva', 'Adam' ]
-      }
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        rowCellNames: ['Country', 'Values'],
+        rowCellTypes: [
+          {
+            type: 'string',
+          },
+          {
+            columnNames: ['Name'],
+            columnSize: null,
+            columnTypes: [
+              {
+                type: 'string',
+              },
+            ],
+            indexName: 'Table',
+            tableLength: 3,
+          },
+        ],
+      },
+      value: ['🇬🇧', [['Eva', 'Adam']]],
+    });
   });
 
   it('looked-up rows can be accessed', async () => {
@@ -787,7 +801,12 @@ describe('Tables', () => {
         }
         lookup(Table, Table.Names == "World").Numbers
       `)
-    ).toMatchInlineSnapshot(`Result(1)`);
+    ).toMatchObject({
+      type: {
+        type: 'number',
+      },
+      value: F(1),
+    });
   });
 });
 
@@ -802,7 +821,17 @@ describe('Matrices', () => {
         ${createVars}
         CoffeePrice[Cities] = 1.20 EUR
       `)
-    ).toMatchInlineSnapshot(`Result([ 1.2 €, 1.2 € ])`);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          type: 'number',
+          unit: U('EUR', { known: true }),
+        },
+        columnSize: 2,
+        indexedBy: 'Cities',
+      },
+      value: [F(12, 10), F(12, 10)],
+    });
   });
 
   it('can assign partial contents', async () => {
@@ -811,7 +840,16 @@ describe('Matrices', () => {
         ${createVars}
         CoffeePrice[Cities == "Faro"] = 1.20 EUR
       `)
-    ).toMatchInlineSnapshot(`Result([ 0.7 €, 1.2 € ])`);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          type: 'number',
+          unit: U('EUR', { known: true }),
+        },
+        columnSize: 2,
+      },
+      value: [F(7, 10), F(12, 10)],
+    });
   });
 
   it('can read contents', async () => {
@@ -821,7 +859,17 @@ describe('Matrices', () => {
         CoffeePrice[Cities == "Faro"] = 1.20 EUR
         CoffeePrice[Cities]
       `)
-    ).toMatchInlineSnapshot(`Result([ 0.7 €, 1.2 € ])`);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          type: 'number',
+          unit: U('EUR', { known: true }),
+        },
+        columnSize: 'unknown',
+        indexedBy: 'Cities',
+      },
+      value: [F(7, 10), F(12, 10)],
+    });
   });
 
   it('can read partial contents', async () => {
@@ -831,7 +879,17 @@ describe('Matrices', () => {
         CoffeePrice[Cities == "Faro"] = 1.2
         CoffeePrice[Cities == "Faro"]
       `)
-    ).toMatchInlineSnapshot(`Result([ 1.2 € ])`);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          type: 'number',
+          unit: U('EUR', { known: true }),
+        },
+        columnSize: 'unknown',
+        indexedBy: 'Cities',
+      },
+      value: [F(12, 10)],
+    });
   });
 });
 
@@ -935,7 +993,13 @@ describe('Units', () => {
     const { type, value } = await runCode(
       '(120 meter^2) * (50 USD/meter^2/month)'
     );
-    expect(type.toString()).toEqual('$ per month');
+    expect(type).toMatchObject({
+      type: 'number',
+      unit: U([
+        u('USD', { known: true }),
+        u('months', { known: true, exp: F(-1) }),
+      ]),
+    });
     expect(value.valueOf()).toEqual(6000);
   });
 });
@@ -985,53 +1049,117 @@ describe('Dates', () => {
           Days = Months == MaybeEqualMonths
         }
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Months = [ month 2020-09, month 2020-10, month 2020-11 ],
-        MaybeEqualMonths = [ month 2020-09, month 2020-11, month 2020-10 ],
-        Days = [ true, false, false ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Months', 'MaybeEqualMonths', 'Days'],
+        columnTypes: [
+          {
+            date: 'month',
+          },
+          {
+            date: 'month',
+          },
+          {
+            type: 'boolean',
+          },
+        ],
+        tableLength: 3,
+      },
+      value: [
+        [1598918400000n, 1601510400000n, 1604188800000n],
+        [1598918400000n, 1604188800000n, 1601510400000n],
+        [true, false, false],
+      ],
+    });
   });
 
   it('can get the max of a list of dates', async () => {
     expect(
       await runCode(`max([date(2050-Jan-01), date(2025-Jun-01)])`)
-    ).toMatchInlineSnapshot(`Result(day 2050-01-01)`);
+    ).toMatchObject({
+      type: {
+        date: 'day',
+      },
+      value: 2524608000000n,
+    });
   });
 
   it('can operate between dates', async () => {
-    expect(await runCode(`date(2020) - date(2010)`)).toMatchInlineSnapshot(
-      `Result(10 years)`
-    );
-    expect(
-      await runCode(`date(2020-01) - date(2010-01)`)
-    ).toMatchInlineSnapshot(`Result(120 months)`);
-    expect(
-      await runCode(`date(2020-01-01) - date(2010-01-01)`)
-    ).toMatchInlineSnapshot(`Result(3652 days)`);
+    expect(await runCode(`date(2020) - date(2010)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('year', { known: true }),
+      },
+      value: F(10),
+    });
+    expect(await runCode(`date(2020-01) - date(2010-01)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('month', { known: true }),
+      },
+      value: F(120),
+    });
+    expect(await runCode(`date(2020-01-01) - date(2010-01-01)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('day', { known: true }),
+      },
+      value: F(3652),
+    });
     expect(
       await runCode(`date(2020-01-01T10:30) - date(2020-01-01T09:30)`)
-    ).toMatchInlineSnapshot(`Result(60 minutes)`);
+    ).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('minute', { known: true }),
+      },
+      value: F(60),
+    });
     expect(
       await runCode(`date(2020-01-01T10:30:16) - date(2020-01-01T10:30:00)`)
-    ).toMatchInlineSnapshot(`Result(16 seconds)`);
+    ).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('second', { known: true }),
+      },
+      value: F(16),
+    });
 
-    expect(await runCode(`1 year + date(2020)`)).toMatchInlineSnapshot(
-      `Result(year 2021)`
-    );
-    expect(await runCode(`date(2020-01) + 12 months`)).toMatchInlineSnapshot(
-      `Result(month 2021-01)`
-    );
-    expect(await runCode(`date(2020-01) + 1 year`)).toMatchInlineSnapshot(
-      `Result(month 2021-01)`
-    );
-    expect(
-      await runCode(`[ date(2020-01) ] + [ 1 year ]`)
-    ).toMatchInlineSnapshot(`Result([ month 2021-01 ])`);
+    expect(await runCode(`1 year + date(2020)`)).toMatchObject({
+      type: {
+        date: 'year',
+      },
+      value: 1609459200000n,
+    });
+    expect(await runCode(`date(2020-01) + 12 months`)).toMatchObject({
+      type: {
+        date: 'month',
+      },
+      value: 1609459200000n,
+    });
+    expect(await runCode(`date(2020-01) + 1 year`)).toMatchObject({
+      type: {
+        date: 'month',
+      },
+      value: 1609459200000n,
+    });
+    expect(await runCode(`[ date(2020-01) ] + [ 1 year ]`)).toMatchObject({
+      type: {
+        cellType: {
+          date: 'month',
+        },
+        columnSize: 1,
+      },
+      value: [1609459200000n],
+    });
     expect(
       await runCode(`date(2020-01-01T10:30:16) - 16 seconds`)
-    ).toMatchInlineSnapshot(`Result(second 2020-01-01 10:30)`);
+    ).toMatchObject({
+      type: {
+        date: 'second',
+      },
+      value: 1577874600000n,
+    });
   });
 });
 
@@ -1256,18 +1384,34 @@ describe('number units work together', () => {
   });
 
   it('(historical dates regression): can subtract dates', async () => {
-    expect(
-      await runCode(`date(1883-12) - date(1883-10)`)
-    ).toMatchInlineSnapshot(`Result(2 months)`);
-    expect(
-      await runCode(`date(1884-01) - date(1883-01)`)
-    ).toMatchInlineSnapshot(`Result(12 months)`);
-    expect(await runCode(`date(1900) - date(1883)`)).toMatchInlineSnapshot(
-      `Result(17 years)`
-    );
-    expect(await runCode(`date(2200) - date(1883)`)).toMatchInlineSnapshot(
-      `Result(317 years)`
-    );
+    expect(await runCode(`date(1883-12) - date(1883-10)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('month', { known: true }),
+      },
+      value: F(2),
+    });
+    expect(await runCode(`date(1884-01) - date(1883-01)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('month', { known: true }),
+      },
+      value: F(12),
+    });
+    expect(await runCode(`date(1900) - date(1883)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('year', { known: true }),
+      },
+      value: F(17),
+    });
+    expect(await runCode(`date(2200) - date(1883)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('year', { known: true }),
+      },
+      value: Fraction(317),
+    });
   });
 
   it('calculates number from time quantity decade', async () => {
@@ -1748,9 +1892,24 @@ describe('unit conversion', () => {
 
         [Hours, Hours2, Hours3]
     `)
-    ).toMatchInlineSnapshot(
-      `Result([ [ 1.68 hours, 0.83 hours ], [ 1.68 hours, 0.83 hours ], [ 1.68 hours, 0.83 hours ] ])`
-    );
+    ).toMatchObject({
+      type: {
+        cellType: {
+          cellType: {
+            type: 'number',
+            unit: U('hours', { known: true }),
+          },
+          columnSize: 2,
+          indexedBy: 'Animals',
+        },
+        columnSize: 3,
+      },
+      value: [
+        [F(168, 100), F(83, 100)],
+        [F(168, 100), F(83, 100)],
+        [F(168, 100), F(83, 100)],
+      ],
+    });
   });
 
   it('converts autoexpanding units correctly', async () => {
@@ -1847,12 +2006,30 @@ describe('math operators', () => {
 
 describe('len', () => {
   it('len a column', async () => {
-    expect(await runCode('len([1])')).toMatchInlineSnapshot(`Result(1)`);
-    expect(await runCode('len(1)')).toMatchInlineSnapshot(`Result(1)`);
-    expect(await runCode('len("contents")')).toMatchInlineSnapshot(`Result(1)`);
-    expect(await runCode('len(["contents"])')).toMatchInlineSnapshot(
-      `Result(1)`
-    );
+    expect(await runCode('len([1])')).toMatchObject({
+      type: {
+        type: 'number',
+      },
+      value: F(1),
+    });
+    expect(await runCode('len(1)')).toMatchObject({
+      type: {
+        type: 'number',
+      },
+      value: F(1),
+    });
+    expect(await runCode('len("contents")')).toMatchObject({
+      type: {
+        type: 'number',
+      },
+      value: F(1),
+    });
+    expect(await runCode('len(["contents"])')).toMatchObject({
+      type: {
+        type: 'number',
+      },
+      value: F(1),
+    });
   });
   it('len a column of dates', async () => {
     expect(await runCode(`len([date(2020), date(2021)])`)).toMatchObject({
@@ -1885,9 +2062,12 @@ describe('type cohercion', () => {
 
 describe('unit qualities', () => {
   it('cannot be applied to numbers without units', async () => {
-    expect(await runCode('3 of sugar')).toMatchInlineSnapshot(
-      `Result(Fraction { 3 } Error: Need one and only one unit)`
-    );
+    expect(await runCode('3 of sugar')).toMatchObject({
+      type: {
+        errorCause: InferError.needOneAndOnlyOneUnit(),
+      },
+      value: F(3),
+    });
   });
 
   it('applies to numbers with single unit', async () => {
