@@ -1,5 +1,5 @@
 import Fraction from '@decipad/fraction';
-import { knowsUnit, unitUsesPrefixes } from '.';
+import { knowsUnit, unitUsesPrefixes, getUnitByName } from '.';
 import { Unit } from '..';
 import { F } from '../utils';
 
@@ -78,12 +78,15 @@ function trimPrefix(unitName: string): [Fraction, string] {
 }
 
 export function parseUnit(unitString: string): Unit {
-  if (knowsUnit(unitString)) {
+  const knownUnit = getUnitByName(unitString);
+  if (knownUnit) {
     return {
       unit: unitString,
       exp: F(1),
       multiplier: F(1),
       known: true,
+      baseQuantity: knownUnit.baseQuantity,
+      baseSuperQuantity: knownUnit.superBaseQuantity ?? knownUnit.baseQuantity,
     };
   } else {
     const trimResult = trimPrefix(unitString);

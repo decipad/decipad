@@ -1,6 +1,8 @@
 import { UnitOfMeasure } from './known-units';
 import { identity } from '../utils';
 
+const superBaseQuantity = 'currency';
+
 export const units: UnitOfMeasure[] = [
   {
     name: 'euro',
@@ -9,6 +11,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '€',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'usdollar',
@@ -18,6 +21,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '$',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'britishpound',
@@ -26,6 +30,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '£',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'swedishkrona',
@@ -34,6 +39,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'kr',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'scarab',
@@ -42,6 +48,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '¤',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'norwegiankrona',
@@ -50,6 +57,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'kr',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'japanyen',
@@ -58,6 +66,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '¥',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'chinayuan',
@@ -66,6 +75,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '¥',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'philippinepeso',
@@ -74,6 +84,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '₱',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'indianrupee',
@@ -82,6 +93,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '₹',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'russianruble',
@@ -90,6 +102,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '₽',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'turkishlira',
@@ -98,6 +111,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '₺',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'southkoreanwon',
@@ -106,6 +120,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '₩',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'thaibaht',
@@ -114,6 +129,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '฿',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'polishzłoty',
@@ -122,6 +138,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'zł',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'israelinewshekel',
@@ -130,6 +147,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '₪',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'UAEdirham',
@@ -137,6 +155,7 @@ export const units: UnitOfMeasure[] = [
     baseQuantity: 'AED',
     pretty: 'د.إ',
     toBaseQuantity: identity,
+    superBaseQuantity,
     fromBaseQuantity: identity,
   },
   {
@@ -154,6 +173,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'A$',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'canadiandollar',
@@ -162,6 +182,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'C$',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'swissfranc',
@@ -170,6 +191,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'chf',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'hongkongdollar',
@@ -178,6 +200,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'HK$',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'newzealanddollar',
@@ -186,6 +209,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'NZ$',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'singaporedollar',
@@ -194,6 +218,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'S$',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'southafricanrand',
@@ -202,6 +227,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'R',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'brazilianreal',
@@ -210,6 +236,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'R$',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'newtaiwandollar',
@@ -218,6 +245,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'NT$',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'danishkrone',
@@ -226,6 +254,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'kr',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'indonesianrupiah',
@@ -234,6 +263,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'rp',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'hungarianforint',
@@ -242,6 +272,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'ft',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'czechkoruna',
@@ -250,6 +281,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'Kč',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'chileanpeso',
@@ -258,6 +290,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'CLP$',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'colombianpeso',
@@ -266,6 +299,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'COL$',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'malaysianringgit',
@@ -274,6 +308,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'RM',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'romanianleu',
@@ -282,6 +317,7 @@ export const units: UnitOfMeasure[] = [
     pretty: 'L',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'cryptobitcoin',
@@ -290,6 +326,7 @@ export const units: UnitOfMeasure[] = [
     pretty: '₿',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
   {
     name: 'cryptoethereum',
@@ -298,5 +335,6 @@ export const units: UnitOfMeasure[] = [
     pretty: 'Ξ',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
 ];

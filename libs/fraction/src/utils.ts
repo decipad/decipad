@@ -45,3 +45,6 @@ export const F = (n: number | bigint | FractionLike): FFraction => {
 export const from = (f: FractionLike): Fraction => {
   return f instanceof Fraction ? f : new Fraction(f);
 };
+
+export const ZERO = F(0);
+export const ONE = F(1);

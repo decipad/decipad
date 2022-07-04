@@ -134,8 +134,10 @@ const stringifyUnit = (unit: FUnit, prettify = true) => {
 export const formatUnitArgs = (
   units: FUnit[] | null,
   value?: FFraction,
-  prettify = true
+  prettify = true,
+  previousLength = 0
 ): string => {
+  const unitsLength = units?.length ?? 0 + previousLength;
   return (units ?? [])
     .reduce((parts: string[], unit: FUnit): string[] => {
       if (parts.length > 0) {
@@ -143,10 +145,10 @@ export const formatUnitArgs = (
         //
         // when you have two units you show
         // meter per second
-        // but when you have more
+        // but when you have morpreviousLength = 0e
         // you use international system like `m.s-1`
         //
-        if (units?.length === 2 && F(unit.exp).compare(F(-1)) === 0) {
+        if (unitsLength === 2 && F(unit.exp).compare(F(-1)) === 0) {
           prefix = prettify ? (unitIsSymbol(unit.unit) ? '/' : ' per ') : '/';
           parts.push(prefix);
           parts.push(stringifyUnit(produceExp(unit, true), prettify));
@@ -163,7 +165,7 @@ export const formatUnitArgs = (
           stringifyUnit(
             pluralizeUnit(
               unit,
-              units && units.length > 2 ? 2 : value?.valueOf() || 2
+              units && unitsLength > 2 ? 2 : value?.valueOf() || 2
             ),
             prettify
           )
@@ -178,7 +180,8 @@ export function formatUnit<TF extends FractionLike = FFraction>(
   _locale: string,
   units: TUnits<TF>,
   value: FFraction = TWO,
-  prettify = true
+  prettify = true,
+  previousLength = 0
 ): string {
   if (units == null || units.args.length === 0) {
     return '';
@@ -187,5 +190,5 @@ export function formatUnit<TF extends FractionLike = FFraction>(
   const sortedUnits = produce(simplified, (u) => {
     u.args.sort(byExp);
   });
-  return formatUnitArgs(sortedUnits.args, value, prettify);
+  return formatUnitArgs(sortedUnits.args, value, prettify, previousLength);
 }

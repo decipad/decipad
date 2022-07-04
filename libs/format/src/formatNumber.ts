@@ -5,6 +5,7 @@ import {
 } from '@decipad/language';
 import FFraction, { FractionLike } from '@decipad/fraction';
 import { formatUnit } from './formatUnit';
+import { formatCurrency, isCurrency } from './formatCurrency';
 
 const DECIMAL_PLACES_TEST_JUMP = 10;
 
@@ -45,20 +46,42 @@ const roundIfNeeded = (f: FFraction, decimalPlaces: number): string => {
   return s;
 };
 
-const formatFraction = (f: FFraction, decimalPlaces: number): string => {
+const formatFraction = (
+  locale: string,
+  f: FFraction,
+  decimalPlaces: number
+): string => {
   const s = f.toString(decimalPlaces);
   if (s === '0') {
     return s;
   }
   if (firstIndexOfNonZero(s) < 0) {
-    return formatFraction(f, decimalPlaces + DECIMAL_PLACES_TEST_JUMP);
+    return formatFraction(locale, f, decimalPlaces + DECIMAL_PLACES_TEST_JUMP);
   }
-  const decimalPart = s.split('.').pop() as string;
-  if (decimalPart.length > decimalPlaces && decimalPart.includes('(')) {
+  const parts = s.split('.');
+  let decimalPart = parts[1] as string;
+  if (
+    decimalPart &&
+    decimalPart.length > decimalPlaces &&
+    decimalPart.includes('(')
+  ) {
     // There's a big repeating 0.(123456789) indicator
     // We remove the parens to force Fraction to un-repeat it, then round.
-    const noParens = s.replace(/\((\d+)\)$/, '$1');
-    return roundIfNeeded(new FFraction(noParens), decimalPlaces);
+    const insideParensDecimalPart = decimalPart.match(/\((\d+)\)$/);
+    if (insideParensDecimalPart) {
+      const parensIndex = decimalPart.indexOf(
+        `(${insideParensDecimalPart[1]})`
+      );
+      decimalPart = decimalPart.slice(0, parensIndex);
+      while (decimalPart.length < decimalPlaces + 1) {
+        decimalPart += insideParensDecimalPart[1];
+      }
+    }
+    const backToTheOven = `${parts[0]}.${decimalPart}`;
+    return roundIfNeeded(
+      new FFraction(backToTheOven).round(decimalPlaces),
+      decimalPlaces
+    );
   }
   return roundIfNeeded(f, decimalPlaces);
 };
@@ -73,8 +96,11 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   if (unit) {
     const units = normalizeUnitsOf(unit);
     fraction = convertToMultiplierUnit(fraction, units);
+    if (isCurrency(units)) {
+      return formatCurrency(locale, unit, fraction, formatNumber);
+    }
   }
-  const asString = formatFraction(fraction, decimalPlaces);
+  const asString = formatFraction(locale, fraction, decimalPlaces);
 
   // Numbers' toString isn't always formatted like [-]####.###
   const basicNumberMatch = asString.match(/^(-?)(\d+)(\.\d+)?$/);
@@ -92,3 +118,5 @@ export function formatNumber<TF extends FractionLike = FFraction>(
 
   return `${asString} ${unitPart}`.trim();
 }
+
+export type FormatNumber = typeof formatNumber;
