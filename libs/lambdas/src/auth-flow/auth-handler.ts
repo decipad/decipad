@@ -4,6 +4,7 @@ import { app, auth as authConfig } from '@decipad/config';
 import { jwt } from '@decipad/services/authentication';
 import { identify, track } from '@decipad/backend-analytics';
 import NextAuth, { NextAuthOptions } from 'next-auth';
+import tables from '@decipad/tables';
 import adaptReqRes from './adapt-req-res';
 import { adapter } from './db-adapter';
 import {
@@ -35,8 +36,8 @@ export function createAuthHandler(): HttpHandler {
       return false;
     },
 
-    async jwt(params) {
-      const { user, token } = params;
+    async jwt({ user, token }) {
+      console.log('auth: jwt', { user, token });
       if (user) {
         token.accessToken = user.secret;
         if (!token.accessToken) {
@@ -45,6 +46,18 @@ export function createAuthHandler(): HttpHandler {
       }
 
       return token;
+    },
+
+    async session({ session, user, token }) {
+      console.log('auth: session', { session, user, token });
+      if (!user && token.email && session.user) {
+        const data = await tables();
+        const userKey = await data.userkeys.get({ id: `email:${token.email}` });
+        if (userKey) {
+          (session.user as { id?: string }).id = userKey.user_id;
+        }
+      }
+      return session;
     },
   };
 
@@ -67,7 +80,7 @@ export function createAuthHandler(): HttpHandler {
       await track({
         event: 'sign out',
         properties: {
-          email: message.session.user?.email,
+          email: message.session?.user?.email,
         },
       });
     },
