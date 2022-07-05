@@ -229,6 +229,15 @@
     },
     "y-websocket": {
       "tags": []
+    },
+    "backend-trace": {
+      "tags": []
+    },
+    "format": {
+      "tags": []
+    },
+    "repl": {
+      "tags": []
     }
   }
 }
