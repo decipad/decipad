@@ -12,6 +12,7 @@ const rootStyles = css({
 
 const resizableStyles = css({
   margin: '0 auto',
+  height: 'auto !important',
   padding: 8,
   borderRadius: 8,
 });
@@ -117,10 +118,12 @@ type ImageComponent = PlateComponent<{
       readonly children: ReactNode;
     }
   >;
+  readOnly?: boolean;
 }>;
 
 export const Image: ImageComponent = ({
   draggableBlock: Draggable,
+  readOnly,
   ..._props
 }) => {
   const props = _props as unknown as ImageProps;
@@ -128,7 +131,7 @@ export const Image: ImageComponent = ({
 
   const focused = useFocused();
   const selected = useSelected();
-  const isSelected = focused && selected;
+  const isSelected = !readOnly && focused && selected;
 
   return (
     <PlateImage.Root css={rootStyles} {...props}>
@@ -152,6 +155,7 @@ export const Image: ImageComponent = ({
                 />
               ),
             }}
+            readOnly={readOnly}
             minWidth={150}
           >
             <PlateImage.Img css={imgStyles} />
@@ -159,6 +163,7 @@ export const Image: ImageComponent = ({
 
           <PlateImage.Caption css={captionStyles}>
             <PlateImage.CaptionTextarea
+              readOnly={readOnly}
               css={captionTextareaStyles}
               placeholder="Description of your image..."
             />
