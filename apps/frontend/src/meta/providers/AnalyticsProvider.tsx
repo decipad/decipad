@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 import { Analytics, AnalyticsBrowser } from '@segment/analytics-next';
 import { useSession } from 'next-auth/react';
@@ -46,6 +47,7 @@ const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
     ) {
       setUserId(session.user.id);
       setUserEmail(session.user.email);
+      console.debug('analytics: identifying user with id', session.user.id);
       analytics.identify(session.user.id, {
         email: session.user.email,
       });
