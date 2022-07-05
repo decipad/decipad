@@ -2,6 +2,7 @@ import { HttpHandler } from '@architect/functions';
 import { UserWithSecret } from '@decipad/backendtypes';
 import { app, auth as authConfig } from '@decipad/config';
 import { jwt } from '@decipad/services/authentication';
+import { track } from '@decipad/backend-analytics';
 import NextAuth, { NextAuthOptions } from 'next-auth';
 import adaptReqRes from './adapt-req-res';
 import { adapter } from './db-adapter';
@@ -47,6 +48,27 @@ export function createAuthHandler(): HttpHandler {
     },
   };
 
+  const events: NextAuthOptions['events'] = {
+    signIn: (message) => {
+      track({
+        event: 'sign in',
+        userId: message.user.id,
+        properties: {
+          isNewUser: message.isNewUser,
+        },
+      });
+    },
+
+    signOut(message) {
+      track({
+        event: 'sign out',
+        properties: {
+          email: message.session.user?.email,
+        },
+      });
+    },
+  };
+
   const adapterOptions = {
     secret: jwtConfig.secret,
     baseUrl: app().urlBase,
@@ -59,6 +81,7 @@ export function createAuthHandler(): HttpHandler {
     },
     providers,
     callbacks,
+    events,
     jwt,
     adapter: adapter(adapterOptions),
     debug: !!process.env.DEBUG,
