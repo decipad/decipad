@@ -13,11 +13,14 @@ export interface AnalyticsEvent {
 
 export const track = (event: AnalyticsEvent, context?: unknown): void => {
   if (client) {
-    client.track({
+    const consumeEvent = {
       ...event,
       anonymousId: event.userId ? undefined : event.anonymousUserId || 'guest',
       context,
       properties: { ...event.properties, source: 'backend' },
-    });
+    };
+    // eslint-disable-next-line no-console
+    console.log('analytics tracking', consumeEvent);
+    client.track(consumeEvent);
   }
 };
