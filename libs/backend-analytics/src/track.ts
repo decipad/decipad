@@ -1,5 +1,6 @@
 /* eslint-disable no-console */
 import AnalyticsClient from 'analytics-node';
+import { nanoid } from 'nanoid';
 import { analytics } from '@decipad/config';
 
 const { secretKey } = analytics();
@@ -9,7 +10,6 @@ const client =
 export interface AnalyticsEvent {
   event: string;
   userId?: string;
-  anonymousUserId?: string | null | undefined;
   properties?: Record<string, string | boolean | undefined | null>;
 }
 
@@ -17,7 +17,7 @@ export const track = (event: AnalyticsEvent, context?: unknown): void => {
   if (client) {
     const consumeEvent = {
       ...event,
-      anonymousId: event.userId ? undefined : event.anonymousUserId || 'guest',
+      anonymousId: nanoid(),
       context,
       properties: { ...event.properties, source: 'backend' },
     };

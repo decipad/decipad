@@ -62,7 +62,6 @@ export function update<
     track(
       {
         userId: context.user?.id,
-        anonymousUserId: context.user?.id || '',
         event: `${resourceType.humanName} updated`,
       },
       context
