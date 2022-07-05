@@ -13,7 +13,7 @@ const normalizeImage = (editor: MyEditor) => (entry: MyNodeEntry) => {
   const [node, path] = entry;
 
   if (isElement(node) && node.type === ELEMENT_IMAGE) {
-    if (normalizeExcessProperties(editor, entry, ['url'])) {
+    if (normalizeExcessProperties(editor, entry, ['url', 'width', 'caption'])) {
       return true;
     }
 
