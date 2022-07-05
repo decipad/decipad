@@ -2,7 +2,7 @@ import { HttpHandler } from '@architect/functions';
 import { UserWithSecret } from '@decipad/backendtypes';
 import { app, auth as authConfig } from '@decipad/config';
 import { jwt } from '@decipad/services/authentication';
-import { track } from '@decipad/backend-analytics';
+import { identify, track } from '@decipad/backend-analytics';
 import NextAuth, { NextAuthOptions } from 'next-auth';
 import adaptReqRes from './adapt-req-res';
 import { adapter } from './db-adapter';
@@ -50,6 +50,10 @@ export function createAuthHandler(): HttpHandler {
 
   const events: NextAuthOptions['events'] = {
     signIn: async (message) => {
+      await identify(message.user.id, {
+        email: message.user.email,
+        fullName: message.user.name,
+      });
       await track({
         event: 'sign in',
         userId: message.user.id,

@@ -1,11 +1,6 @@
 /* eslint-disable no-console */
-import AnalyticsClient from 'analytics-node';
 import { nanoid } from 'nanoid';
-import { analytics } from '@decipad/config';
-
-const { secretKey } = analytics();
-const client =
-  secretKey && new AnalyticsClient(secretKey, { flushAt: 1, enable: true });
+import { analyticsClient } from './client';
 
 export interface AnalyticsEvent {
   event: string;
@@ -17,6 +12,7 @@ export const track = (
   event: AnalyticsEvent,
   context?: unknown
 ): Promise<void> | void => {
+  const client = analyticsClient();
   if (client) {
     const consumeEvent = {
       ...event,
