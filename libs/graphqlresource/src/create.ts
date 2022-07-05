@@ -53,7 +53,7 @@ export function create<
     }
     await createPermission(permission);
 
-    track(
+    await track(
       { userId: user.id, event: `${resourceType.humanName} created` },
       context
     );

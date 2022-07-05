@@ -95,7 +95,7 @@ export async function create(user: UserInput): Promise<UserCreationResult> {
     newUser
   );
 
-  track({
+  await track({
     event: 'user created',
     properties: { email: user.email, firstName },
   });

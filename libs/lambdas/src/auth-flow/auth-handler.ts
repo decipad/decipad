@@ -49,8 +49,8 @@ export function createAuthHandler(): HttpHandler {
   };
 
   const events: NextAuthOptions['events'] = {
-    signIn: (message) => {
-      track({
+    signIn: async (message) => {
+      await track({
         event: 'sign in',
         userId: message.user.id,
         properties: {
@@ -59,8 +59,8 @@ export function createAuthHandler(): HttpHandler {
       });
     },
 
-    signOut(message) {
-      track({
+    signOut: async (message) => {
+      await track({
         event: 'sign out',
         properties: {
           email: message.session.user?.email,

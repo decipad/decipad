@@ -36,7 +36,7 @@ export function remove<
       removeAllPermissionsFor(resource),
     ]);
 
-    track(
+    await track(
       {
         userId: context.user?.id,
         event: `${resourceType.humanName} removed`,

@@ -59,7 +59,7 @@ export function update<
       });
     }
 
-    track(
+    await track(
       {
         userId: context.user?.id,
         event: `${resourceType.humanName} updated`,
@@ -71,7 +71,7 @@ export function update<
       (oldRecord as MaybePublic).isPublic &&
       !(updatedRecord as MaybePublic).isPublic
     ) {
-      track(
+      await track(
         {
           userId: context.user?.id,
           event: `${resourceType.humanName} made private`,
@@ -82,7 +82,7 @@ export function update<
       !(oldRecord as MaybePublic).isPublic &&
       (updatedRecord as MaybePublic).isPublic
     ) {
-      track(
+      await track(
         {
           userId: context.user?.id,
           event: `${resourceType.humanName} made public`,

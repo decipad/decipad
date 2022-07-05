@@ -13,7 +13,10 @@ export interface AnalyticsEvent {
   properties?: Record<string, string | boolean | undefined | null>;
 }
 
-export const track = (event: AnalyticsEvent, context?: unknown): void => {
+export const track = (
+  event: AnalyticsEvent,
+  context?: unknown
+): Promise<void> | void => {
   if (client) {
     const consumeEvent = {
       ...event,
@@ -23,12 +26,15 @@ export const track = (event: AnalyticsEvent, context?: unknown): void => {
     };
     // eslint-disable-next-line no-console
     console.log('analytics tracking', consumeEvent);
-    client.track(consumeEvent, (err) => {
-      if (err) {
-        console.error('Error tracking event:', err);
-      } else {
-        console.log('Tracked successfully');
-      }
+    return new Promise((resolve) => {
+      client.track(consumeEvent, (err) => {
+        if (err) {
+          console.error('Error tracking event:', err);
+        } else {
+          console.log('Tracked successfully');
+        }
+        resolve();
+      });
     });
   }
 };
