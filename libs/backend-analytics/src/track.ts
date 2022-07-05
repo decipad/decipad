@@ -16,7 +16,7 @@ export const track = (
   if (client) {
     const consumeEvent = {
       ...event,
-      anonymousId: nanoid(),
+      anonymousId: event.userId ? undefined : nanoid(),
       context,
       properties: { ...event.properties, source: 'backend' },
     };
