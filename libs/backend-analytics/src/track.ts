@@ -3,7 +3,8 @@ import AnalyticsClient from 'analytics-node';
 import { analytics } from '@decipad/config';
 
 const { secretKey } = analytics();
-const client = secretKey && new AnalyticsClient(secretKey);
+const client =
+  secretKey && new AnalyticsClient(secretKey, { flushAt: 1, enable: true });
 
 export interface AnalyticsEvent {
   event: string;
