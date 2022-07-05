@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import AnalyticsClient from 'analytics-node';
 import { analytics } from '@decipad/config';
 
@@ -21,6 +22,12 @@ export const track = (event: AnalyticsEvent, context?: unknown): void => {
     };
     // eslint-disable-next-line no-console
     console.log('analytics tracking', consumeEvent);
-    client.track(consumeEvent);
+    client.track(consumeEvent, (err) => {
+      if (err) {
+        console.error('Error tracking event:', err);
+      } else {
+        console.log('Tracked successfully');
+      }
+    });
   }
 };
