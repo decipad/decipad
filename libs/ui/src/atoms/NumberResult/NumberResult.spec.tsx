@@ -52,7 +52,7 @@ it('rounds fraction', async () => {
     <NumberResult {...await runCode(`1/27932716234532345672234567`)} />
   );
   expect(container.textContent).toMatchInlineSnapshot(
-    `"0.00000000000000000000000003580031357(...)"`
+    `"0.00000000000000000000000003580031357…"`
   );
 });
 
@@ -73,7 +73,7 @@ it('shows approximation of long decimal', async () => {
     const { container } = render(
       <NumberResult {...await runCode(`5.81 / 41248.20`)} />
     );
-    expect(container.textContent).toMatchInlineSnapshot(`"0.00014(...)"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"0.00014…"`);
   }
   {
     const { container } = render(
