@@ -62,6 +62,7 @@ export function createAuthHandler(): HttpHandler {
     signOut(message) {
       track({
         event: 'sign out',
+        anonymousUserId: message.session.user?.email,
         properties: {
           email: message.session.user?.email,
         },

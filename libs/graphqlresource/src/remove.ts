@@ -37,7 +37,11 @@ export function remove<
     ]);
 
     track(
-      { userId: context.user?.id, event: `${resourceType.humanName} removed` },
+      {
+        userId: context.user?.id,
+        anonymousUserId: context.connectionId || '',
+        event: `${resourceType.humanName} removed`,
+      },
       context
     );
   };
