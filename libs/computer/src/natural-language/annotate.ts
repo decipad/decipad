@@ -1,7 +1,7 @@
 import { Path } from 'slate';
 import { Unit } from "@decipad/language";
 import { TextRange } from './split-sentences';
-import { normalizeUnitName, parseUnit } from 'libs/language/src/units';
+import { normalizeUnitName, parseUnit } from '@decipad/language';
 import { tokenize } from './tokenize';
 
 export interface TextSentence {
@@ -11,7 +11,9 @@ export interface TextSentence {
   text: string;
 }
 
-export type TokenizedSentence = AnnotatedToken[];
+export interface AnnotatedSentence extends TextSentence {
+  tokens: AnnotatedToken[]
+};
 
 export interface BaseAnnotation {
   type: string;
@@ -35,9 +37,9 @@ export interface AnnotatedToken extends TextRange {
   annotation: TokenAnnotation
 };
 
-export const boostConfidence = (sentence: AnnotatedToken[], dispatch: {[name: string]: AnnotationPatternDispatch}) => {
+export const boostConfidence = ({tokens}: {tokens: AnnotatedToken[]}, dispatch: {[name: string]: AnnotationPatternDispatch}) => {
   for(const [, {pattern, action}] of Object.entries(dispatch)){
-    const matches = matchPattern(sentence, pattern);
+    const matches = matchPattern(tokens, pattern);
     if(matches.length){
       for(const m of matches){
         action(m.tokens)
@@ -203,15 +205,16 @@ export const tokenMatches = (token: AnnotatedToken, match: TokenMatch) => {
 }
 
 export const annotateTokens = (sentence: TextSentence, usedUnits: Set<string>) => {
-  return tokenize(sentence.text)
+  const tokens = tokenize(sentence.text)
                  .map(t => ({
                    offset: t.offset + sentence.offset,
                    length: t.length,
                    text: t.text
                  }))
                  .map(tagNumber)
-                 .map(t=> tagUnit(t, usedUnits))
+                 .map(t=> tagUnit(t, usedUnits));
                  //.map(t => tagVariable(t, new Set(existing.variables)));
+  return {...sentence, tokens};
 };
 
 export const varDefPatterns: {[name: string]: VarDefPatternDispatch} = {
@@ -344,10 +347,10 @@ interface NumberRangeVarDef extends BaseVarDef {
 export type VarDef = NumberVarDef | NumberRangeVarDef;
 
 
-export const findImplicitVarDef = (sentence: AnnotatedToken[], dispatch: {[name: string]: VarDefPatternDispatch}): VarDef[] => {
+export const findImplicitVarDef = ({tokens}: {tokens: AnnotatedToken[]}, dispatch: {[name: string]: VarDefPatternDispatch}): VarDef[] => {
   let res = [];
   for(const [_, {pattern, action}] of Object.entries(dispatch)){
-    const matches = matchPattern(sentence, pattern);
+    const matches = matchPattern(tokens, pattern);
     if(matches.length){
       for(const m of matches){
         res.push(action(m.tokens));
