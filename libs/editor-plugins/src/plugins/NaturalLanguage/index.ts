@@ -1,2 +1,2 @@
 export * from './createNaturalLanguagePlugin';
-export * from './createInlineNumberPlugin';
+export * from './createInlineVariablePlugin';

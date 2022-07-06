@@ -37,16 +37,51 @@ export interface AnnotatedToken extends TextRange {
   annotation: TokenAnnotation
 };
 
-export const boostConfidence = ({tokens}: {tokens: AnnotatedToken[]}, dispatch: {[name: string]: AnnotationPatternDispatch}) => {
+export const boostConfidence = (s: AnnotatedSentence, dispatch: {[name: string]: AnnotationPatternDispatch}) => {
   for(const [, {pattern, action}] of Object.entries(dispatch)){
-    const matches = matchPattern(tokens, pattern);
+    const matches = matchPattern(s, pattern);
     if(matches.length){
       for(const m of matches){
-        action(m.tokens)
+        action(m)
       }
     }
   }
 };
+
+export const confidenceBoostPatterns: {[name: string]: AnnotationPatternDispatch} = {
+  varNameNumber: {
+    pattern: [
+      {type: 'type', tokenType: 'variable'},
+      {type: 'type', tokenType: 'number'}
+    ],
+    action: (s: PatternMatchResults) => {
+      s.tokens[0].annotation.confidence += 1;
+      return s.tokens;
+    }
+  },
+  varNameIsNumber: {
+    pattern: [
+      {type: 'type', tokenType: 'variable'},
+      {type: 'text', text: /is/},
+      {type: 'type', tokenType: 'number'}
+    ],
+    action: (s: PatternMatchResults) => {
+      s.tokens[0].annotation.confidence += 3;
+      return s.tokens;
+    }
+  },
+  numberUnit: {
+    pattern: [
+      {type: 'type', tokenType: 'number'},
+      {type: 'type', tokenType: 'unit'}
+    ],
+    action:  (s: PatternMatchResults) => {
+      s.tokens[1].annotation.confidence += 1;
+      return s.tokens;
+    }
+  }
+};
+
 
 
 export const tagNumber = (token: TextRange): AnnotatedToken => {
@@ -86,7 +121,9 @@ export const tagVariable = (token: TextRange, variables: Set<string>): Annotated
 export interface PatternMatchResults {
   matched: boolean;
   tokens: AnnotatedToken[],
-  pattern: PatternMatch 
+  pattern: PatternMatch,
+  sentenceOffset: number,
+  paragraphPath: Path
 }
 
 //export const matchPatterns = (sentence: AnnotatedToken[], patterns: PatternMatch[]): PatternMatchResults => {
@@ -100,61 +137,27 @@ export interface PatternMatchResults {
 
 export interface AnnotationPatternDispatch {
   pattern: PatternMatch;
-  action: (tokens: AnnotatedToken[]) => AnnotatedToken[];
+  action: (m: PatternMatchResults) => AnnotatedToken[];
 };
-export interface VarDefPatternDispatch {
+export interface InlineVarPatternDispatch {
   pattern: PatternMatch;
-  action: (tokens: AnnotatedToken[]) => VarDef;
-};
-
-
-export const confidenceBoostPatterns: {[name: string]: AnnotationPatternDispatch} = {
-  varNameNumber: {
-    pattern: [
-      {type: 'type', tokenType: 'variable'},
-      {type: 'type', tokenType: 'number'}
-    ],
-    action: (tokens: AnnotatedToken[]) => {
-      tokens[0].annotation.confidence += 1;
-      return tokens;
-    }
-  },
-  varNameIsNumber: {
-    pattern: [
-      {type: 'type', tokenType: 'variable'},
-      {type: 'text', text: /is/},
-      {type: 'type', tokenType: 'number'}
-    ],
-    action: (tokens: AnnotatedToken[]) => {
-      tokens[0].annotation.confidence += 3;
-      return tokens;
-    }
-  },
-  numberUnit: {
-    pattern: [
-      {type: 'type', tokenType: 'number'},
-      {type: 'type', tokenType: 'unit'}
-    ],
-    action:  (tokens: AnnotatedToken[]) => {
-      tokens[1].annotation.confidence += 1;
-      return tokens;
-    }
-  }
+  action: (m: PatternMatchResults) => InlineVariable;
 };
 
 
 
-export const matchPattern = (sentence: AnnotatedToken[], pattern: PatternMatch): PatternMatchResults[] => {
+
+export const matchPattern = (s: AnnotatedSentence, pattern: PatternMatch): PatternMatchResults[] => {
   let sPos=0;
   let res: PatternMatchResults[] = [];
 
-  while(sPos<sentence.length){
+  while(sPos<s.tokens.length){
     let mPos=0;
     let matchFailed=false;
     const matchedTokens: AnnotatedToken[] = [];
 
-    while(mPos<pattern.length && !matchFailed && (sPos+mPos)<sentence.length){
-      const token = sentence[sPos+mPos];
+    while(mPos<pattern.length && !matchFailed && (sPos+mPos)<s.tokens.length){
+      const token = s.tokens[sPos+mPos];
       const match = pattern[mPos];
       if(tokenMatches(token, match)){
         matchedTokens.push(token);
@@ -167,7 +170,9 @@ export const matchPattern = (sentence: AnnotatedToken[], pattern: PatternMatch):
       res.push({
         matched: true,
         pattern,
-        tokens: matchedTokens
+        sentenceOffset: s.offset,
+        tokens: matchedTokens,
+        paragraphPath: s.paragraphPath
       })
     }
     sPos++;
@@ -217,7 +222,7 @@ export const annotateTokens = (sentence: TextSentence, usedUnits: Set<string>) =
   return {...sentence, tokens};
 };
 
-export const varDefPatterns: {[name: string]: VarDefPatternDispatch} = {
+export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
   varNameIsNumberUnit: {
     pattern: [
       {type: 'wildcard'},
@@ -225,23 +230,24 @@ export const varDefPatterns: {[name: string]: VarDefPatternDispatch} = {
       {type: 'type', tokenType: 'number'},
       {type: 'type', tokenType: 'unit'}
     ],
-    action: (tokens: AnnotatedToken[]) => ({
-      type: 'varDef',
+    action: (s: PatternMatchResults) => ({
+      type: 'inlineVariable',
+      paragraphPath: s.paragraphPath,
       varType: 'number',
       name: {
-        text: tokens[0].text,
-        offset: tokens[0].offset,
-        length: tokens[0].length
+        text: s.tokens[0].text,
+        offset: s.tokens[0].offset+s.sentenceOffset,
+        length: s.tokens[0].length
       },
       number: {
-        text: tokens[2].text,
-        offset: tokens[2].offset,
-        length: tokens[2].length
+        text: s.tokens[2].text,
+        offset: s.tokens[2].offset+s.sentenceOffset,
+        length: s.tokens[2].length
       },
       unit:{
-        text: tokens[3].text,
-        offset: tokens[3].offset,
-        length: tokens[3].length
+        text: s.tokens[3].text,
+        offset: s.tokens[3].offset+s.sentenceOffset,
+        length: s.tokens[3].length
       } 
     })
   },
@@ -255,28 +261,29 @@ export const varDefPatterns: {[name: string]: VarDefPatternDispatch} = {
       {type: 'type', tokenType: 'number'},
       {type: 'type', tokenType: 'unit'}
     ],
-    action: (tokens: AnnotatedToken[]) => ({
-      type: 'varDef',
+    action: (s: PatternMatchResults) => ({
+      type: 'inlineVariable',
       varType: 'numberRange',
+      paragraphPath: s.paragraphPath,
       name: {
-        text: tokens[0].text,
-        offset: tokens[0].offset,
-        length: tokens[0].length,
+        text: s.tokens[0].text,
+        offset: s.tokens[0].offset+s.sentenceOffset,
+        length: s.tokens[0].length,
       },
       lowerLimit: {
-        text: tokens[3].text,
-        offset: tokens[3].offset,
-        length: tokens[3].length,
+        text: s.tokens[3].text,
+        offset: s.tokens[3].offset+s.sentenceOffset,
+        length: s.tokens[3].length,
       },
       upperLimit: {
-        text: tokens[5].text,
-        offset: tokens[5].offset,
-        length: tokens[5].length,
+        text: s.tokens[5].text,
+        offset: s.tokens[5].offset+s.sentenceOffset,
+        length: s.tokens[5].length,
       },
       unit: {
-        text: tokens[6].text,
-        offset: tokens[6].offset,
-        length: tokens[6].length,
+        text: s.tokens[6].text,
+        offset: s.tokens[6].offset+s.sentenceOffset,
+        length: s.tokens[6].length,
       },
     }),
   },
@@ -287,77 +294,95 @@ export const varDefPatterns: {[name: string]: VarDefPatternDispatch} = {
       {type: 'text', text: /of/},
       {type: 'wildcard'},
     ],
-    action: (tokens: AnnotatedToken[]) => ({
-      type: 'varDef',
+    action: (s: PatternMatchResults) => ({
+      type: 'inlineVariable',
       varType: 'number',
+      paragraphPath: s.paragraphPath,
       name: {
-        text: tokens[3].text,
-        offset: tokens[3].offset,
-        length: tokens[3].length
+        text: s.tokens[3].text,
+        offset: s.tokens[3].offset+s.sentenceOffset,
+        length: s.tokens[3].length
       },
       number: {
-        text: tokens[0].text,
-        offset: tokens[0].offset,
-        length: tokens[0].length
+        text: s.tokens[0].text,
+        offset: s.tokens[0].offset+s.sentenceOffset,
+        length: s.tokens[0].length
       },
       unit:{
-        text: tokens[1].text,
-        offset: tokens[1].offset,
-        length: tokens[1].length
+        text: s.tokens[1].text,
+        offset: s.tokens[1].offset+s.sentenceOffset,
+        length: s.tokens[1].length
       } 
     })
   },
-};
-
-interface BaseVarDef {
-  type: 'varDef',
-  varType: 'number' | 'numberRange',
-  name: {
-    text: string,
-    offset: number,
-    length: number
+  numberVariable: {
+    pattern: [
+      {type: 'type', tokenType: 'number'},
+      {type: 'type', tokenType: 'unit'},
+    ],
+    action: (s: PatternMatchResults) => ({
+      type: 'inlineVariable',
+      varType: 'number',
+      paragraphPath: s.paragraphPath,
+      number: {
+        text: s.tokens[0].text,
+        offset: s.tokens[0].offset+s.sentenceOffset,
+        length: s.tokens[0].length
+      },
+      unit:{
+        text: s.tokens[1].text,
+        offset: s.tokens[1].offset+s.sentenceOffset,
+        length: s.tokens[1].length
+      } 
+    })
   },
-  unit: {
-    text: string,
-    offset: number,
-    length: number
-  }
-};
-interface NumberVarDef extends BaseVarDef {
-  varType: 'number',
   number: {
-    text: string,
-    offset: number,
-    length: number
-  } 
-};
-interface NumberRangeVarDef extends BaseVarDef {
-  varType: 'numberRange',
-  lowerLimit: {
-    text: string,
-    offset: number,
-    length: number
-  },
-  upperLimit: {
-    text: string,
-    offset: number,
-    length: number
+    pattern: [
+      {type: 'type', tokenType: 'number'},
+    ],
+    action: (s: PatternMatchResults) => ({
+      type: 'inlineVariable',
+      varType: 'number',
+      paragraphPath: s.paragraphPath,
+      number: {
+        text: s.tokens[0].text,
+        offset: s.tokens[0].offset+s.sentenceOffset,
+        length: s.tokens[0].length
+      },
+    })
   }
 };
-export type VarDef = NumberVarDef | NumberRangeVarDef;
 
+interface BaseInlineVariable {
+  type: 'inlineVariable',
+  varType: 'number' | 'numberRange',
+  paragraphPath: Path,
+  name?: TextRange,
+  unit?: TextRange,
+};
+interface InlineNumber extends BaseInlineVariable {
+  varType: 'number',
+  number: TextRange 
+};
+interface InlineNumberRange extends BaseInlineVariable {
+  varType: 'numberRange',
+  lowerLimit: TextRange,
+  upperLimit: TextRange
+};
+export type InlineVariable = InlineNumber | InlineNumberRange;
 
-export const findImplicitVarDef = ({tokens}: {tokens: AnnotatedToken[]}, dispatch: {[name: string]: VarDefPatternDispatch}): VarDef[] => {
+export const findInlineVariables = (s: AnnotatedSentence, dispatch: {[name: string]: InlineVarPatternDispatch}): InlineVariable[] => {
   let res = [];
   for(const [_, {pattern, action}] of Object.entries(dispatch)){
-    const matches = matchPattern(tokens, pattern);
+    const matches = matchPattern(s, pattern);
     if(matches.length){
       for(const m of matches){
-        res.push(action(m.tokens));
+        res.push({
+          ...action(m),
+         paragraphPath: s.paragraphPath
+        });
       }
     }
   }
   return res;
-};
-
-
+}
