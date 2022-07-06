@@ -49,19 +49,21 @@ const decorateInlineVariables =
       return [];
     }
     const p = {path, text: getNodeString(node)}
-    const sentences = splitSentences(p.text).map((s) => ({ paragraphPath: p.path!, ...s })
-    );
+    console.log('=====================================================')
+    console.log('XXXXXXXXXXXXX', {p})
+    const sentences = splitSentences(p.text).map((s) => ({ paragraphPath: p.path!, ...s }));
+    console.log('XXXXXXXXXXXX', {sentences})
     let annotatedSents: AnnotatedSentence[] = [];
     for (const s of sentences) {
       const as = annotateTokens(s, computer.getUsedUnits());
       annotatedSents.push(as);
       boostConfidence(as, confidenceBoostPatterns);
     }
-    //console.log('XXXXXXXXXXXXxx', { annotatedSents });
+    console.log('XXXXXXXXXXXXxx', { annotatedSents });
     const inlineVars = annotatedSents.flatMap((s) =>
       findInlineVariables(s, varDefPatterns)
     );
-    //console.log('XXXXXXXXXXXXxx', { inlineVars });
+    console.log('XXXXXXXXXXXXxx', { inlineVars });
     const decorations: RangeWithInlineVariableComponentType[] =
       inlineVars.flatMap((iv) => {
         let res = [];
@@ -120,18 +122,9 @@ const decorateInlineVariables =
         }
         return res;
       });
-    //console.log('XXXXXXXXXXXXxx', { decorations });
+    console.log('XXXXXXXXXXXXxx', { decorations });
     const decs = removeOverlapingDecorations(decorations);
-    //console.log('XXXXXXXXXXXXxx', { decs });
-    //const decorations = annotatedSents.flatMap(as => as.tokens.flatMap(t => {
-    //  if(!t.annotation){ return []; }
-    //  const type = t.annotation.type === 'number' ? DECORATE_INLINE_NUMBER : DECORATE_INLINE_UNIT;
-    //  return {
-    //    anchor: {path: as.paragraphPath, offset: as.offset+t.offset},
-    //    focus: {path: as.paragraphPath, offset: as.offset+t.offset+t.length},
-    //    [DECORATE_INLINE_NUMBER]: true
-    //  };
-    //}));
+    console.log('XXXXXXXXXXXXxx', { decs });
     return decs;
   };
 
