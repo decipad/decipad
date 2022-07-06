@@ -1,9 +1,9 @@
 import {
-  ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_IMAGE,
   ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
+  ElementKind,
   MyEditor,
   MyElement,
 } from '@decipad/editor-types';
@@ -84,7 +84,7 @@ export const insertImageBelow = (
   editor: MyEditor,
   path: Path,
   url: string,
-  alt?: string
+  alt = ''
 ): void => {
   insertNodes<TElement>(
     editor,
