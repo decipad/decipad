@@ -44,6 +44,7 @@ export const decorateCode =
     };
 
     const autoCompleteMenuDecoration = ([node, path]: MyNodeEntry): Range[] => {
+    console.log('XXXXXXXXXXX autoCompleteMenuDecoration')
       const { selection } = editor;
 
       if (
