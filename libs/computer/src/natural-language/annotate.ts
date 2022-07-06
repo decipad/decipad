@@ -252,106 +252,106 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
       } 
     })
   },
-  //varNameIsBetweenNumbers: {
-  //  pattern: [
-  //    {type: 'wildcard'},
-  //    {type: 'text', text: /is/},
-  //    {type: 'text', text: /between|from/},
-  //    {type: 'type', tokenType: 'number'},
-  //    {type: 'text', text: /and|to/},
-  //    {type: 'type', tokenType: 'number'},
-  //    {type: 'type', tokenType: 'unit'}
-  //  ],
-  //  action: (s: PatternMatchResults) => ({
-  //    type: 'inlineVariable',
-  //    varType: 'numberRange',
-  //    paragraphPath: s.paragraphPath,
-  //    name: {
-  //      text: s.tokens[0].text,
-  //      offset: s.tokens[0].offset,
-  //      length: s.tokens[0].length,
-  //    },
-  //    lowerLimit: {
-  //      text: s.tokens[3].text,
-  //      offset: s.tokens[3].offset,
-  //      length: s.tokens[3].length,
-  //    },
-  //    upperLimit: {
-  //      text: s.tokens[5].text,
-  //      offset: s.tokens[5].offset,
-  //      length: s.tokens[5].length,
-  //    },
-  //    unit: {
-  //      text: s.tokens[6].text,
-  //      offset: s.tokens[6].offset,
-  //      length: s.tokens[6].length,
-  //    },
-  //  }),
-  //},
-  //numberUnitOfVariable: {
-  //  pattern: [
-  //    {type: 'type', tokenType: 'number'},
-  //    {type: 'type', tokenType: 'unit'},
-  //    {type: 'text', text: /of/},
-  //    {type: 'wildcard'},
-  //  ],
-  //  action: (s: PatternMatchResults) => ({
-  //    type: 'inlineVariable',
-  //    varType: 'number',
-  //    paragraphPath: s.paragraphPath,
-  //    name: {
-  //      text: s.tokens[3].text,
-  //      offset: s.tokens[3].offset,
-  //      length: s.tokens[3].length
-  //    },
-  //    number: {
-  //      text: s.tokens[0].text,
-  //      offset: s.tokens[0].offset,
-  //      length: s.tokens[0].length
-  //    },
-  //    unit:{
-  //      text: s.tokens[1].text,
-  //      offset: s.tokens[1].offset,
-  //      length: s.tokens[1].length
-  //    } 
-  //  })
-  //},
-  //numberVariable: {
-  //  pattern: [
-  //    {type: 'type', tokenType: 'number'},
-  //    {type: 'type', tokenType: 'unit'},
-  //  ],
-  //  action: (s: PatternMatchResults) => ({
-  //    type: 'inlineVariable',
-  //    varType: 'number',
-  //    paragraphPath: s.paragraphPath,
-  //    number: {
-  //      text: s.tokens[0].text,
-  //      offset: s.tokens[0].offset,
-  //      length: s.tokens[0].length
-  //    },
-  //    unit:{
-  //      text: s.tokens[1].text,
-  //      offset: s.tokens[1].offset,
-  //      length: s.tokens[1].length
-  //    } 
-  //  })
-  //},
-  //number: {
-  //  pattern: [
-  //    {type: 'type', tokenType: 'number'},
-  //  ],
-  //  action: (s: PatternMatchResults) => ({
-  //    type: 'inlineVariable',
-  //    varType: 'number',
-  //    paragraphPath: s.paragraphPath,
-  //    number: {
-  //      text: s.tokens[0].text,
-  //      offset: s.tokens[0].offset,
-  //      length: s.tokens[0].length
-  //    },
-  //  })
-  //}
+  varNameIsBetweenNumbers: {
+    pattern: [
+      {type: 'wildcard'},
+      {type: 'text', text: /is/},
+      {type: 'text', text: /between|from/},
+      {type: 'type', tokenType: 'number'},
+      {type: 'text', text: /and|to/},
+      {type: 'type', tokenType: 'number'},
+      {type: 'type', tokenType: 'unit'}
+    ],
+    action: (s: PatternMatchResults) => ({
+      type: 'inlineVariable',
+      varType: 'numberRange',
+      paragraphPath: s.paragraphPath,
+      name: {
+        text: s.tokens[0].text,
+        offset: s.tokens[0].offset,
+        length: s.tokens[0].length,
+      },
+      lowerLimit: {
+        text: s.tokens[3].text,
+        offset: s.tokens[3].offset,
+        length: s.tokens[3].length,
+      },
+      upperLimit: {
+        text: s.tokens[5].text,
+        offset: s.tokens[5].offset,
+        length: s.tokens[5].length,
+      },
+      unit: {
+        text: s.tokens[6].text,
+        offset: s.tokens[6].offset,
+        length: s.tokens[6].length,
+      },
+    }),
+  },
+  numberUnitOfVariable: {
+    pattern: [
+      {type: 'type', tokenType: 'number'},
+      {type: 'type', tokenType: 'unit'},
+      {type: 'text', text: /of/},
+      {type: 'wildcard'},
+    ],
+    action: (s: PatternMatchResults) => ({
+      type: 'inlineVariable',
+      varType: 'number',
+      paragraphPath: s.paragraphPath,
+      name: {
+        text: s.tokens[3].text,
+        offset: s.tokens[3].offset,
+        length: s.tokens[3].length
+      },
+      number: {
+        text: s.tokens[0].text,
+        offset: s.tokens[0].offset,
+        length: s.tokens[0].length
+      },
+      unit:{
+        text: s.tokens[1].text,
+        offset: s.tokens[1].offset,
+        length: s.tokens[1].length
+      } 
+    })
+  },
+  numberVariable: {
+    pattern: [
+      {type: 'type', tokenType: 'number'},
+      {type: 'type', tokenType: 'unit'},
+    ],
+    action: (s: PatternMatchResults) => ({
+      type: 'inlineVariable',
+      varType: 'number',
+      paragraphPath: s.paragraphPath,
+      number: {
+        text: s.tokens[0].text,
+        offset: s.tokens[0].offset,
+        length: s.tokens[0].length
+      },
+      unit:{
+        text: s.tokens[1].text,
+        offset: s.tokens[1].offset,
+        length: s.tokens[1].length
+      } 
+    })
+  },
+  number: {
+    pattern: [
+      {type: 'type', tokenType: 'number'},
+    ],
+    action: (s: PatternMatchResults) => ({
+      type: 'inlineVariable',
+      varType: 'number',
+      paragraphPath: s.paragraphPath,
+      number: {
+        text: s.tokens[0].text,
+        offset: s.tokens[0].offset,
+        length: s.tokens[0].length
+      },
+    })
+  }
 };
 
 interface BaseInlineVariable {
