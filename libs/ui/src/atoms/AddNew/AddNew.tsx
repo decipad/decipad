@@ -20,7 +20,7 @@ const addButtonStyles = css(
   {
     alignSelf: 'center',
 
-    backgroundColor: 'transparent',
+    backgroundColor: cssVar('highlightColor'),
     borderRadius: '8px',
     padding: `${buttonPadding}px`,
 
