@@ -1,6 +1,7 @@
 import { ComponentProps, FC, ReactNode, useCallback } from 'react';
 import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary';
 import * as Sentry from '@sentry/react';
+import { useLocation } from 'react-router-dom';
 import { ErrorPage } from './ErrorPage';
 import { useAnalytics } from './providers/AnalyticsProvider';
 
@@ -14,6 +15,7 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({
   Heading,
 }) => {
   const analytics = useAnalytics();
+  const location = useLocation();
   const onError = useCallback(
     (error: Error) => {
       try {
@@ -22,12 +24,13 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({
           name: error.name,
           message: error.message,
           stack: error.stack,
+          url: location.pathname,
         });
       } catch (err) {
         console.error(err);
       }
     },
-    [analytics]
+    [analytics, location]
   );
   return (
     <ReactErrorBoundary
