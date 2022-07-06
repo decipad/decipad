@@ -6,16 +6,13 @@ import {
   splitSentences,
   varDefPatterns,
   findInlineVariables,
-  InlineVariable,
   AnnotatedSentence,
 } from '@decipad/computer';
 import {
   MyDecorate,
   MyDecorateEntry,
-  MyEditor,
   MyElement,
   MyPlatePlugin,
-  ParagraphElement,
 } from '@decipad/editor-types';
 import {
   ELEMENT_PARAGRAPH,
