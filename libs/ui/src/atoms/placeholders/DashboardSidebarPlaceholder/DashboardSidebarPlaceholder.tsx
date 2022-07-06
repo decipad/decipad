@@ -1,6 +1,6 @@
 import React from 'react';
 import { css } from '@emotion/react';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 
 const containerStyle = css({
   width: '100%',

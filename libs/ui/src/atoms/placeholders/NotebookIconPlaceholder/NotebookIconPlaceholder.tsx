@@ -1,7 +1,7 @@
 import React from 'react';
 import { css } from '@emotion/react';
-import { cssVar, shortAnimationDuration } from '../../primitives';
-import { editorLayout } from '../../styles';
+import { cssVar, shortAnimationDuration } from '../../../primitives';
+import { editorLayout } from '../../../styles';
 
 const blockStyles = css({
   display: 'grid',

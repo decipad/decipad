@@ -1,7 +1,7 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { notebooks, useRouteParams } from '@decipad/routing';
-import { LoadingLogo, NotebookPage, placeholders } from '@decipad/ui';
+import { LoadingLogo, NotebookPage, atoms } from '@decipad/ui';
 import {
   ComponentProps,
   FC,
@@ -109,7 +109,7 @@ const Notebook: FC = () => {
           <Frame
             Heading="h1"
             title={null}
-            suspenseFallback={<placeholders.EditorPlaceholder />}
+            suspenseFallback={<atoms.EditorPlaceholder />}
           >
             <Editor
               notebookTitle={notebook.name}
@@ -131,7 +131,7 @@ const Notebook: FC = () => {
           <Frame
             Heading="h1"
             title={null}
-            suspenseFallback={<placeholders.NotebookIconPlaceholder />}
+            suspenseFallback={<atoms.NotebookIconPlaceholder />}
           >
             <EditorIcon
               color={iconColor}
@@ -149,7 +149,7 @@ const Notebook: FC = () => {
           <Frame
             Heading="h1"
             title={null}
-            suspenseFallback={<placeholders.TopbarPlaceholder />}
+            suspenseFallback={<atoms.TopbarPlaceholder />}
           >
             <Topbar notebookId={notebookId} docsync={docsync} editor={editor} />
           </Frame>

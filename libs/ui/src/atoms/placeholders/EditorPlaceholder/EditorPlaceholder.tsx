@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { ParagraphPlaceholder } from '..';
-import { Divider, Placeholder } from '../../atoms';
-import { slimBlockWidth } from '../../styles/editor-layout';
+import { ParagraphPlaceholder } from '../index';
+import { Divider, Placeholder } from '../../index';
+import { slimBlockWidth } from '../../../styles/editor-layout';
 
 const wrapperStyles = css({
   paddingTop: '24px',

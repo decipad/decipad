@@ -1,6 +1,6 @@
 import { useRouteParams, workspaces, notebooks } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
-import { Dashboard, placeholders, NotebookListPlaceholder } from '@decipad/ui';
+import { Dashboard, atoms, NotebookListPlaceholder } from '@decipad/ui';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
 import { FC, lazy, useMemo } from 'react';
@@ -125,9 +125,7 @@ const Workspace: FC = () => {
                 <Frame
                   Heading="h1"
                   title={null}
-                  suspenseFallback={
-                    <placeholders.DashboardSidebarPlaceholder />
-                  }
+                  suspenseFallback={<atoms.DashboardSidebarPlaceholder />}
                 >
                   <Sidebar
                     Heading="h1"
@@ -157,7 +155,7 @@ const Workspace: FC = () => {
                 <Frame
                   Heading="h1"
                   title={null}
-                  suspenseFallback={<placeholders.TopbarPlaceholder />}
+                  suspenseFallback={<atoms.TopbarPlaceholder />}
                 >
                   <Topbar
                     name={session.user.name || 'Me'}

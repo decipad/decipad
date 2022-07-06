@@ -1,4 +1,4 @@
-import { NotebookPage, placeholders } from '@decipad/ui';
+import { NotebookPage, atoms } from '@decipad/ui';
 import { useState, ComponentProps, lazy } from 'react';
 import { Frame } from '../meta';
 
@@ -24,7 +24,7 @@ const Playground: React.FC = () => {
         <Frame
           Heading="h1"
           title={null}
-          suspenseFallback={<placeholders.EditorPlaceholder />}
+          suspenseFallback={<atoms.EditorPlaceholder />}
         >
           <Editor />
         </Frame>
@@ -33,7 +33,7 @@ const Playground: React.FC = () => {
         <Frame
           Heading="h1"
           title={null}
-          suspenseFallback={<placeholders.NotebookIconPlaceholder />}
+          suspenseFallback={<atoms.NotebookIconPlaceholder />}
         >
           <EditorIcon
             icon={icon}
