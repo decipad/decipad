@@ -236,17 +236,17 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
       varType: 'number',
       name: {
         text: s.tokens[0].text,
-        offset: s.tokens[0].offset+s.sentenceOffset,
+        offset: s.tokens[0].offset,
         length: s.tokens[0].length
       },
       number: {
         text: s.tokens[2].text,
-        offset: s.tokens[2].offset+s.sentenceOffset,
+        offset: s.tokens[2].offset,
         length: s.tokens[2].length
       },
       unit:{
         text: s.tokens[3].text,
-        offset: s.tokens[3].offset+s.sentenceOffset,
+        offset: s.tokens[3].offset,
         length: s.tokens[3].length
       } 
     })
@@ -267,22 +267,22 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
       paragraphPath: s.paragraphPath,
       name: {
         text: s.tokens[0].text,
-        offset: s.tokens[0].offset+s.sentenceOffset,
+        offset: s.tokens[0].offset,
         length: s.tokens[0].length,
       },
       lowerLimit: {
         text: s.tokens[3].text,
-        offset: s.tokens[3].offset+s.sentenceOffset,
+        offset: s.tokens[3].offset,
         length: s.tokens[3].length,
       },
       upperLimit: {
         text: s.tokens[5].text,
-        offset: s.tokens[5].offset+s.sentenceOffset,
+        offset: s.tokens[5].offset,
         length: s.tokens[5].length,
       },
       unit: {
         text: s.tokens[6].text,
-        offset: s.tokens[6].offset+s.sentenceOffset,
+        offset: s.tokens[6].offset,
         length: s.tokens[6].length,
       },
     }),
@@ -300,17 +300,17 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
       paragraphPath: s.paragraphPath,
       name: {
         text: s.tokens[3].text,
-        offset: s.tokens[3].offset+s.sentenceOffset,
+        offset: s.tokens[3].offset,
         length: s.tokens[3].length
       },
       number: {
         text: s.tokens[0].text,
-        offset: s.tokens[0].offset+s.sentenceOffset,
+        offset: s.tokens[0].offset,
         length: s.tokens[0].length
       },
       unit:{
         text: s.tokens[1].text,
-        offset: s.tokens[1].offset+s.sentenceOffset,
+        offset: s.tokens[1].offset,
         length: s.tokens[1].length
       } 
     })
@@ -326,12 +326,12 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
       paragraphPath: s.paragraphPath,
       number: {
         text: s.tokens[0].text,
-        offset: s.tokens[0].offset+s.sentenceOffset,
+        offset: s.tokens[0].offset,
         length: s.tokens[0].length
       },
       unit:{
         text: s.tokens[1].text,
-        offset: s.tokens[1].offset+s.sentenceOffset,
+        offset: s.tokens[1].offset,
         length: s.tokens[1].length
       } 
     })
@@ -346,7 +346,7 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
       paragraphPath: s.paragraphPath,
       number: {
         text: s.tokens[0].text,
-        offset: s.tokens[0].offset+s.sentenceOffset,
+        offset: s.tokens[0].offset,
         length: s.tokens[0].length
       },
     })

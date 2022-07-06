@@ -34,15 +34,15 @@ export interface TextRange {
   text: string;
 }
 
-export const splitSentences = (text: string) => {
-  if (!text) {
+export const splitSentences = (paragraphText: string) => {
+  if (!paragraphText) {
     return [];
   }
   let lastIndex = 0;
   const splits: TextRange[] = [];
-  const matches = text.match(sentRE);
+  const matches = paragraphText.match(sentRE);
   if (!matches?.length) {
-    return [{ offset: 0, length: text.length, text }];
+    return [{ offset: 0, length: paragraphText.length, paragraphText }];
   }
   for (const match of matches) {
     const offset = lastIndex;
@@ -58,7 +58,7 @@ export const splitSentences = (text: string) => {
       sentences.push({
         offset,
         length,
-        text: text.slice(offset, offset + length),
+        text: paragraphText.slice(offset, offset + length),
       });
       i++;
       continue;
