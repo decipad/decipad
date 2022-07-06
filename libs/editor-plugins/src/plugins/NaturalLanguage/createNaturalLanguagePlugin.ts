@@ -10,49 +10,83 @@ import {
   AnnotatedSentence,
 } from '@decipad/computer';
 import {
+  MyDecorate,
+  MyDecorateEntry,
+  MyEditor,
+  MyElement,
   MyPlatePlugin,
   ParagraphElement,
-  useTEditorState,
 } from '@decipad/editor-types';
-import { ELEMENT_PARAGRAPH, findNodePath, getNodeString } from '@udecode/plate';
 import {
-  DECORATE_INLINE_VARIABLE,
-} from '@decipad/editor-types';
+  ELEMENT_PARAGRAPH,
+  findNodePath,
+  getNodeString,
+  isElement,
+} from '@udecode/plate';
+import { DECORATE_INLINE_VARIABLE } from '@decipad/editor-types';
 import { BaseRange } from 'slate';
 
 export const createNaturalLanguagePlugin = (
   computer: Computer
 ): MyPlatePlugin => {
-  let inlineVars: InlineVariable[] = [];
   let parElems: ParagraphElement[] = [];
   return {
-    key: 'NATURAL_LANGUAGE_PLUGIN',
-    decorate: () => () => {
-      const editor = useTEditorState();
-      const paragraphs = parElems.flatMap((p) => {
-        const path = findNodePath(editor, p);
-        return path
-          ? {
-              path,
-              text: getNodeString(p),
-            }
-          : [];
-      });
-      const sentences = paragraphs.flatMap((p) =>
-        splitSentences(p.text).map((s) => ({ paragraphPath: p.path!, ...s }))
-      );
-      let annotatedSents: AnnotatedSentence[] = [];
-      for (const s of sentences) {
-        const as = annotateTokens(s, computer.getUsedUnits());
-        annotatedSents.push(as);
-        boostConfidence(as, confidenceBoostPatterns);
-      }
-      console.log('XXXXXXXXXXXXxx', {annotatedSents})
-      inlineVars = annotatedSents.flatMap((s) =>
-        findInlineVariables(s, varDefPatterns)
-      );
-      console.log('XXXXXXXXXXXXxx', {inlineVars})
-      const decorations: RangeWithInlineVariableComponentType[] = inlineVars.flatMap((iv) => {
+    key: ELEMENT_PARAGRAPH,
+    isElement: true,
+    decorate: decorateInlineVariables(
+      computer,
+      ELEMENT_PARAGRAPH,
+      parElems
+    ),
+    handlers: {
+      onChange: (editor) => () => {
+        parElems = editor.children.filter(
+          (c) => c?.type === ELEMENT_PARAGRAPH
+        ) as ParagraphElement[];
+      },
+    },
+  };
+};
+
+const decorateInlineVariables =
+  (
+    computer: Computer,
+    elementType: MyElement['type'],
+    parElems: ParagraphElement[]
+  ): MyDecorate =>
+  (editor: MyEditor): MyDecorateEntry =>
+  ([node, path]) => {
+    if (isElement(node) && node.type !== elementType) {
+      return [];
+    }
+    console.log('XXXXXXXXXXX', { parElems });
+    console.log('XXXXXXXXXXX', { node, path });
+    const paragraphs = parElems.flatMap((p) => {
+      console.log('XXXXXXXXXXXX', { p });
+      const path = findNodePath(editor, p);
+      return path
+        ? {
+            path,
+            text: getNodeString(p),
+          }
+        : [];
+    });
+    const sentences = paragraphs.flatMap((p) =>
+      splitSentences(p.text).map((s) => ({ paragraphPath: p.path!, ...s }))
+    );
+    let annotatedSents: AnnotatedSentence[] = [];
+    for (const s of sentences) {
+      const as = annotateTokens(s, computer.getUsedUnits());
+      annotatedSents.push(as);
+      boostConfidence(as, confidenceBoostPatterns);
+    }
+    console.log('XXXXXXXXXXXXxx', { annotatedSents });
+    const inlineVars = annotatedSents.flatMap((s) =>
+      findInlineVariables(s, varDefPatterns)
+    );
+    console.log('XXXXXXXXXXXXxx', { inlineVars });
+    const decorations: RangeWithInlineVariableComponentType[] =
+      inlineVars.flatMap((iv) => {
         let res = [];
         if (iv.name) {
           res.push({
@@ -109,54 +143,60 @@ export const createNaturalLanguagePlugin = (
         }
         return res;
       });
-      console.log('XXXXXXXXXXXXxx', {decorations})
-      const decs = removeOverlapingDecorations(decorations);
-      console.log('XXXXXXXXXXXXxx', {decs})
-      //const decorations = annotatedSents.flatMap(as => as.tokens.flatMap(t => {
-      //  if(!t.annotation){ return []; }
-      //  const type = t.annotation.type === 'number' ? DECORATE_INLINE_NUMBER : DECORATE_INLINE_UNIT;
-      //  return {
-      //    anchor: {path: as.paragraphPath, offset: as.offset+t.offset},
-      //    focus: {path: as.paragraphPath, offset: as.offset+t.offset+t.length},
-      //    [DECORATE_INLINE_NUMBER]: true
-      //  };
-      //}));
-      return decs;
-    },
-    handlers: {
-      onChange: (editor) => () => {
-        parElems = editor.children.filter(
-          (c) => c?.type === ELEMENT_PARAGRAPH
-        ) as ParagraphElement[];
-      },
-    },
+    console.log('XXXXXXXXXXXXxx', { decorations });
+    const decs = removeOverlapingDecorations(decorations);
+    console.log('XXXXXXXXXXXXxx', { decs });
+    //const decorations = annotatedSents.flatMap(as => as.tokens.flatMap(t => {
+    //  if(!t.annotation){ return []; }
+    //  const type = t.annotation.type === 'number' ? DECORATE_INLINE_NUMBER : DECORATE_INLINE_UNIT;
+    //  return {
+    //    anchor: {path: as.paragraphPath, offset: as.offset+t.offset},
+    //    focus: {path: as.paragraphPath, offset: as.offset+t.offset+t.length},
+    //    [DECORATE_INLINE_NUMBER]: true
+    //  };
+    //}));
+    return decs;
   };
-};
 
-const removeOverlapingDecorations = (decorations: RangeWithInlineVariableComponentType[]) => {
+const removeOverlapingDecorations = (
+  decorations: RangeWithInlineVariableComponentType[]
+) => {
   const res = [];
-  const decs = decorations.sort((a, b) => (b.focus.offset-b.anchor.offset) - (a.focus.offset-a.anchor.offset));
-  for(const d of decs){
-    if(!res.length){ res.push(d); }
-    if(!decorationsOverlap(d, res[res.length-1])){
-      res.push(d)
+  const decs = decorations.sort(
+    (a, b) =>
+      b.focus.offset - b.anchor.offset - (a.focus.offset - a.anchor.offset)
+  );
+  for (const d of decs) {
+    if (!res.length) {
+      res.push(d);
+    }
+    if (!decorationsOverlap(d, res[res.length - 1])) {
+      res.push(d);
     }
   }
   return res;
 };
 
-const decorationsOverlap = (d1:RangeWithInlineVariableComponentType, d2: RangeWithInlineVariableComponentType) => {
-  if(d2.anchor.offset >= d1.anchor.offset && d2.anchor.offset <= d1.focus.offset){
-    return true
+const decorationsOverlap = (
+  d1: RangeWithInlineVariableComponentType,
+  d2: RangeWithInlineVariableComponentType
+) => {
+  if (
+    d2.anchor.offset >= d1.anchor.offset &&
+    d2.anchor.offset <= d1.focus.offset
+  ) {
+    return true;
   }
-  if(d2.focus.offset >= d1.anchor.offset && d2.focus.offset <= d1.focus.offset){
-    return true
+  if (
+    d2.focus.offset >= d1.anchor.offset &&
+    d2.focus.offset <= d1.focus.offset
+  ) {
+    return true;
   }
-  return false
-}
-
+  return false;
+};
 
 type RangeWithInlineVariableComponentType = BaseRange & {
-  type: 'number' | 'name' | 'unit' | 'lowerLimit' | 'upperLimit',
-  [DECORATE_INLINE_VARIABLE]: true
+  type: 'number' | 'name' | 'unit' | 'lowerLimit' | 'upperLimit';
+  [DECORATE_INLINE_VARIABLE]: true;
 };
