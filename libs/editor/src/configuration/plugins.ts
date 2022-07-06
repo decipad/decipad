@@ -29,8 +29,8 @@ import {
   createPlotPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
-  createUpdateComputerPlugin,
   createUniqueElementIdPlugin,
+  createUpdateComputerPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -103,7 +103,9 @@ export const plugins = (computer: Computer) =>
       createDragOverCursorPlugin(),
 
       // media elements
-      createImagePlugin(),
+      createImagePlugin({
+        withOverrides: null,
+      }),
       createSelectOnBackspacePlugin({
         options: {
           query: {
