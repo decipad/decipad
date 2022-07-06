@@ -102,31 +102,69 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   thousandsSep = ','
 ): string {
   let fraction = new FFraction(number);
+  console.log(`fraction=${fraction}`);
   if (unit) {
+    console.log(`  unit=true`);
     const units = normalizeUnitsOf(unit);
+    console.log(`  units=${units}`);
     fraction = convertToMultiplierUnit(fraction, units);
+    console.log(`  fraction=${fraction}`);
     if (isCurrency(units)) {
+      console.log(`    currency=true`);
+      console.log(
+        `    returned(1)->${formatCurrency(
+          locale,
+          unit,
+          fraction,
+          formatNumber
+        )}`
+      );
       return formatCurrency(locale, unit, fraction, formatNumber);
     }
+    console.log(`  continued`);
   }
+  console.log(`continued || unit=false`);
+
   const asString = formatFraction(locale, fraction, decimalPlaces);
+  console.log(`asString=${asString}`);
+
   // Numbers' toString isn't always formatted like [-]####.###
   const basicNumberMatch = asString.match(/^(-?)(\d+)(\.\d+)?$/);
+  console.log(`basicNumberMatch=${basicNumberMatch}`);
   const unitPart = unit ? ` ${formatUnit(locale, unit, fraction)}` : '';
+  console.log(`unitPart=${unitPart}`);
   if (basicNumberMatch != null) {
+    console.log(`  basicNumberMatch is not null`);
     const [, sign, integerPart, decimalPart = ''] = basicNumberMatch;
+    console.log(`  sign=${sign}`);
+    console.log(`  integerPart=${integerPart}`);
+    console.log(`  decimalPart=${decimalPart}`);
     const formattedIntegerPart =
       integerPart.length > 3
         ? commatizeEveryThreeDigits(integerPart, thousandsSep)
         : integerPart;
+
+    console.log(`  formattedIntegerPart=${formattedIntegerPart}`);
     const decimalSep = thousandsSep === ',' ? '.' : ',';
+    console.log(`  decimalSep=${decimalSep}`);
+
     const commatizedDecimalPart =
       (decimalPart && `${decimalSep}${decimalPart.slice(1)}`) || '';
+    console.log(`  commatizedDecimalPart=${commatizedDecimalPart}`);
+    console.log(
+      `  returned(2)->${removeExtraSpaces(
+        `${sign}${formattedIntegerPart}${commatizedDecimalPart} ${unitPart}`
+      )}`
+    );
     return removeExtraSpaces(
       `${sign}${formattedIntegerPart}${commatizedDecimalPart} ${unitPart}`
     );
   }
+  console.log(`continued || basicNumberMatch is null`);
   return removeExtraSpaces(`${asString} ${unitPart}`);
+  console.log(
+    `    returned(3)->${removeExtraSpaces(`${asString} ${unitPart}`)}`
+  );
 }
 
 export type FormatNumber = typeof formatNumber;

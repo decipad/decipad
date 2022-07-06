@@ -41,7 +41,6 @@ export interface DisplayNumberSignal {
 
 export type DisplayNumberToken =
   | DisplayNumberSignal
-  | DisplayNumberSignal
   | DisplayNumberDecimalPart
   | DisplayNumberIntegerPart
   | DisplayNumberMultiplier
