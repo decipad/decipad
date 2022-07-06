@@ -19,7 +19,6 @@ import {
 } from '@decipad/editor-types';
 import {
   ELEMENT_PARAGRAPH,
-  findNodePath,
   getNodeString,
   isElement,
 } from '@udecode/plate';
@@ -29,22 +28,13 @@ import { BaseRange } from 'slate';
 export const createNaturalLanguagePlugin = (
   computer: Computer
 ): MyPlatePlugin => {
-  let parElems: ParagraphElement[] = [];
   return {
     key: ELEMENT_PARAGRAPH,
     isElement: true,
     decorate: decorateInlineVariables(
       computer,
       ELEMENT_PARAGRAPH,
-      parElems
     ),
-    handlers: {
-      onChange: (editor) => () => {
-        parElems = editor.children.filter(
-          (c) => c?.type === ELEMENT_PARAGRAPH
-        ) as ParagraphElement[];
-      },
-    },
   };
 };
 
@@ -52,27 +42,14 @@ const decorateInlineVariables =
   (
     computer: Computer,
     elementType: MyElement['type'],
-    parElems: ParagraphElement[]
   ): MyDecorate =>
-  (editor: MyEditor): MyDecorateEntry =>
+  (): MyDecorateEntry =>
   ([node, path]) => {
     if (isElement(node) && node.type !== elementType) {
       return [];
     }
-    console.log('XXXXXXXXXXX', { parElems });
-    console.log('XXXXXXXXXXX', { node, path });
-    const paragraphs = parElems.flatMap((p) => {
-      console.log('XXXXXXXXXXXX', { p });
-      const path = findNodePath(editor, p);
-      return path
-        ? {
-            path,
-            text: getNodeString(p),
-          }
-        : [];
-    });
-    const sentences = paragraphs.flatMap((p) =>
-      splitSentences(p.text).map((s) => ({ paragraphPath: p.path!, ...s }))
+    const p = {path, text: getNodeString(node)}
+    const sentences = splitSentences(p.text).map((s) => ({ paragraphPath: p.path!, ...s })
     );
     let annotatedSents: AnnotatedSentence[] = [];
     for (const s of sentences) {
@@ -80,11 +57,11 @@ const decorateInlineVariables =
       annotatedSents.push(as);
       boostConfidence(as, confidenceBoostPatterns);
     }
-    console.log('XXXXXXXXXXXXxx', { annotatedSents });
+    //console.log('XXXXXXXXXXXXxx', { annotatedSents });
     const inlineVars = annotatedSents.flatMap((s) =>
       findInlineVariables(s, varDefPatterns)
     );
-    console.log('XXXXXXXXXXXXxx', { inlineVars });
+    //console.log('XXXXXXXXXXXXxx', { inlineVars });
     const decorations: RangeWithInlineVariableComponentType[] =
       inlineVars.flatMap((iv) => {
         let res = [];
@@ -143,9 +120,9 @@ const decorateInlineVariables =
         }
         return res;
       });
-    console.log('XXXXXXXXXXXXxx', { decorations });
+    //console.log('XXXXXXXXXXXXxx', { decorations });
     const decs = removeOverlapingDecorations(decorations);
-    console.log('XXXXXXXXXXXXxx', { decs });
+    //console.log('XXXXXXXXXXXXxx', { decs });
     //const decorations = annotatedSents.flatMap(as => as.tokens.flatMap(t => {
     //  if(!t.annotation){ return []; }
     //  const type = t.annotation.type === 'number' ? DECORATE_INLINE_NUMBER : DECORATE_INLINE_UNIT;
