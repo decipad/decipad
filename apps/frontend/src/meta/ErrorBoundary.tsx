@@ -16,8 +16,16 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({
   const analytics = useAnalytics();
   const onError = useCallback(
     (error: Error) => {
-      Sentry.captureException(error);
-      analytics?.track('error', error);
+      try {
+        Sentry.captureException(error);
+        analytics?.track('error', {
+          name: error.name,
+          message: error.message,
+          stack: error.stack,
+        });
+      } catch (err) {
+        console.error(err);
+      }
     },
     [analytics]
   );
