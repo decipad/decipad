@@ -9263,10 +9263,10 @@
   dependencies:
     "@udecode/plate-core" "14.0.0"
 
-"@udecode/plate-headless@14.0.0":
-  version "14.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-headless/-/plate-headless-14.0.0.tgz#66a664258f7d15f2a35b8b0c2629f2bb3d513ed2"
-  integrity sha512-iJiTOttefv1BhFzN/XmlI5+/0CijNCRnP9ay/9uadY7h1zv/+qGONENQeE5WewoYD7DIvzpgraBXoIalvW/KZQ==
+"@udecode/plate-headless@14.0.1":
+  version "14.0.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-headless/-/plate-headless-14.0.1.tgz#fc4c32e9996f0a6fcc7827fc0b0a2dd805f1bde7"
+  integrity sha512-K1aEZ0cFhNq4wPxFm+Ed4M9MrHh6mnASf1GGqAzrUXVZVHH4+nZE9Oiayfw/v/4F1/m3/mzZfoFPy+LKIQ0IKg==
   dependencies:
     "@udecode/plate-alignment" "14.0.0"
     "@udecode/plate-autoformat" "14.0.0"
@@ -9282,7 +9282,7 @@
     "@udecode/plate-heading" "14.0.0"
     "@udecode/plate-highlight" "14.0.0"
     "@udecode/plate-horizontal-rule" "14.0.0"
-    "@udecode/plate-image" "14.0.0"
+    "@udecode/plate-image" "14.0.1"
     "@udecode/plate-indent" "14.0.0"
     "@udecode/plate-indent-list" "14.0.0"
     "@udecode/plate-kbd" "14.0.0"
@@ -9297,7 +9297,7 @@
     "@udecode/plate-reset-node" "14.0.0"
     "@udecode/plate-select" "14.0.0"
     "@udecode/plate-serializer-csv" "14.0.0"
-    "@udecode/plate-serializer-docx" "14.0.0"
+    "@udecode/plate-serializer-docx" "14.0.1"
     "@udecode/plate-serializer-html" "14.0.0"
     "@udecode/plate-serializer-md" "14.0.0"
     "@udecode/plate-table" "14.0.0"
@@ -9317,10 +9317,10 @@
   dependencies:
     "@udecode/plate-core" "14.0.0"
 
-"@udecode/plate-image@14.0.0":
-  version "14.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-image/-/plate-image-14.0.0.tgz#c6af57c57b2c8c0618ae479b8f3c6399a29e6056"
-  integrity sha512-y4LNd344zgAaQqWtUTd5h71IsHHCFSaY2UkZVpBdoWuz6xJerQ57JEKf2nAg7YHKtXSk+BdfYlUTstRinJ/jag==
+"@udecode/plate-image@14.0.1":
+  version "14.0.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-image/-/plate-image-14.0.1.tgz#005b1e9f03f9450a51ca1fad68aed6ed91a75a8c"
+  integrity sha512-2dhjlr9QiwZFoPz5VecMIfKhPCxwl5HHMMGstKUrBt1fcQ+DaFiFhWSxsbW8bJb0ogReJhPRmwTmZyAgXKlgKA==
   dependencies:
     "@udecode/plate-core" "14.0.0"
     re-resizable "^6.9.9"
@@ -9439,14 +9439,14 @@
     "@udecode/plate-table" "14.0.0"
     papaparse "^5.3.2"
 
-"@udecode/plate-serializer-docx@14.0.0":
-  version "14.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-docx/-/plate-serializer-docx-14.0.0.tgz#bb1ea5e33d649861d3e1f01a63fc9a5a4315f390"
-  integrity sha512-dqWuIxIgbGjzsp54P/HUqDa/6rs6VAZAZc3kuTxOYbzEyjOp7vB3rdM4AY5PkIoXbhDeVyrcLim57rHvCJjXHw==
+"@udecode/plate-serializer-docx@14.0.1":
+  version "14.0.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-docx/-/plate-serializer-docx-14.0.1.tgz#d4254af4110aa7171da707d8c46b94afabd5948e"
+  integrity sha512-mPefoekT2OwST/ojFBRTW7qZs0vbSCLzca4mbqhDlYSlBniBUm2iyqFtATGgMmlrdCq6LSPy/KDoBQ60C7gGiQ==
   dependencies:
     "@udecode/plate-core" "14.0.0"
     "@udecode/plate-heading" "14.0.0"
-    "@udecode/plate-image" "14.0.0"
+    "@udecode/plate-image" "14.0.1"
     "@udecode/plate-indent" "14.0.0"
     "@udecode/plate-indent-list" "14.0.0"
     "@udecode/plate-paragraph" "14.0.0"
@@ -9590,13 +9590,13 @@
     "@udecode/plate-ui-button" "14.0.0"
     "@udecode/plate-ui-toolbar" "14.0.0"
 
-"@udecode/plate-ui-image@14.0.0":
-  version "14.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-image/-/plate-ui-image-14.0.0.tgz#69974d055e32b3439f4b8c324a07363f4d2046ac"
-  integrity sha512-J52h2tNyB8hgPj0gbfPsp/2ph12s1Rao9AT1F48Iv92Nrbb9tATcYpWJSbae7kz3IUO2r+cFLaefn6XoBDnMjA==
+"@udecode/plate-ui-image@14.0.1":
+  version "14.0.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-image/-/plate-ui-image-14.0.1.tgz#69dfa6acd2a58cfde8cbe957bd526eebfa16492c"
+  integrity sha512-Wc6gV6kXOdeKZlEuBIQ6q3b9KUaaF1J32RBOxjmKEaxHTcl/PjNQF0fguB2KuwQIYikl+wPF+iZsDWzdoutDTA==
   dependencies:
     "@udecode/plate-core" "14.0.0"
-    "@udecode/plate-image" "14.0.0"
+    "@udecode/plate-image" "14.0.1"
     "@udecode/plate-styled-components" "14.0.0"
     "@udecode/plate-ui-toolbar" "14.0.0"
 
@@ -9703,12 +9703,12 @@
     react-popper "^2.3.0"
     react-use "^17.3.2"
 
-"@udecode/plate-ui@14.0.0":
-  version "14.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui/-/plate-ui-14.0.0.tgz#39fb2a51a1ea391811873e59141ba175243db065"
-  integrity sha512-3Zo/TOGCW+KZsIRqSHGvtJpfhlGSwVFpZaowqjposj0mr5AbV+qyauNXtiFsEXQWueyCbXDFXq/Roi4brNIWLQ==
+"@udecode/plate-ui@14.0.1":
+  version "14.0.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui/-/plate-ui-14.0.1.tgz#dd9c1ac16681e50298bfc5c1f0e2a567063d6839"
+  integrity sha512-7ToQQb7/XkJeRtOTDNrNOT51hhfDrdscWkGmyOLDFKgWXf5HHfTdnBS8cnKMtbqEhfUzhhWWgChrxkKrWmXkLw==
   dependencies:
-    "@udecode/plate-headless" "14.0.0"
+    "@udecode/plate-headless" "14.0.1"
     "@udecode/plate-styled-components" "14.0.0"
     "@udecode/plate-ui-alignment" "14.0.0"
     "@udecode/plate-ui-block-quote" "14.0.0"
@@ -9719,7 +9719,7 @@
     "@udecode/plate-ui-dnd" "14.0.0"
     "@udecode/plate-ui-find-replace" "14.0.0"
     "@udecode/plate-ui-font" "14.0.0"
-    "@udecode/plate-ui-image" "14.0.0"
+    "@udecode/plate-ui-image" "14.0.1"
     "@udecode/plate-ui-line-height" "14.0.0"
     "@udecode/plate-ui-link" "14.0.0"
     "@udecode/plate-ui-list" "14.0.0"
@@ -9731,13 +9731,13 @@
     "@udecode/plate-ui-table" "14.0.0"
     "@udecode/plate-ui-toolbar" "14.0.0"
 
-"@udecode/plate@^14.0.0":
-  version "14.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate/-/plate-14.0.0.tgz#b8cb345a2c58d1f6e8bb5b80be361313712a3911"
-  integrity sha512-PF0qnBe7RTBHOvZVCPNCacEzMsiCNCE0uEqZcs1qEId7ZR+Ar30wv/loTCA0ck8yO/tK0vuLuhktCOdPX/LPoQ==
+"@udecode/plate@^14.0.1":
+  version "14.0.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate/-/plate-14.0.1.tgz#a32f946ea795e7003a75b3cf4d4315ddc744a34a"
+  integrity sha512-NGy5SezbUIGKlf3PEce/6ttDrCzi5R26IXpDjdTssz9MtQuz4JE3wjcUnpz6wjJzR9k3TiwqVQFJweBGLSNzSg==
   dependencies:
-    "@udecode/plate-headless" "14.0.0"
-    "@udecode/plate-ui" "14.0.0"
+    "@udecode/plate-headless" "14.0.1"
+    "@udecode/plate-ui" "14.0.1"
 
 "@udecode/zustood@^1.1.1":
   version "1.1.1"

@@ -161,7 +161,7 @@ export const Image: ImageComponent = ({
             <PlateImage.Img css={imgStyles} />
           </PlateImage.Resizable>
 
-          <PlateImage.Caption css={captionStyles}>
+          <PlateImage.Caption css={captionStyles} readOnly={readOnly}>
             <PlateImage.CaptionTextarea
               readOnly={readOnly}
               css={captionTextareaStyles}
