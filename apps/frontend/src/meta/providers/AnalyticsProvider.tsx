@@ -4,7 +4,7 @@ import { AnalyticsBrowser } from '@segment/analytics-next';
 import { useSession } from 'next-auth/react';
 import { ReactNode, useEffect, useState } from 'react';
 
-const useAnalytics = (): AnalyticsBrowser | undefined => {
+export const useAnalytics = (): AnalyticsBrowser | undefined => {
   const [analytics] = useState<AnalyticsBrowser | undefined>(() => {
     const writeKey = process.env.REACT_APP_ANALYTICS_WRITE_KEY;
     if (writeKey) {
