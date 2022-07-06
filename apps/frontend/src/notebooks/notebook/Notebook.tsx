@@ -1,7 +1,7 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { notebooks, useRouteParams } from '@decipad/routing';
-import { NotebookPage, placeholders } from '@decipad/ui';
+import { LoadingLogo, NotebookPage, placeholders } from '@decipad/ui';
 import {
   ComponentProps,
   FC,
@@ -99,7 +99,11 @@ const Notebook: FC = () => {
   }
 
   return (
-    <Frame Heading="h1" title={notebook.name}>
+    <Frame
+      Heading="h1"
+      title={notebook.name}
+      suspenseFallback={<LoadingLogo />}
+    >
       <NotebookPage
         notebook={
           <Frame

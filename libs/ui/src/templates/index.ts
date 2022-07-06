@@ -8,6 +8,7 @@ export { ErrorModal } from './ErrorModal/ErrorModal';
 export { GlobalStyles } from './GlobalStyles/GlobalStyles';
 export { LoadingIndicator } from './LoadingIndicator/LoadingIndicator';
 export { LoadingFilter } from './LoadingFilter/LoadingFilter';
+export { LoadingLogo } from './LoadingLogo/LoadingLogo';
 export { NotebookList } from './NotebookList/NotebookList';
 export { NotebookListPlaceholder } from './NotebookListPlaceholder/NotebookListPlaceholder';
 export { NotebookTopbar } from './NotebookTopbar/NotebookTopbar';
