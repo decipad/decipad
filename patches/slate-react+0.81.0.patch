@@ -1,0 +1,18 @@
+diff --git a/node_modules/slate-react/dist/slate-react.js b/node_modules/slate-react/dist/slate-react.js
+index 56afe28..86f160a 100644
+--- a/node_modules/slate-react/dist/slate-react.js
++++ b/node_modules/slate-react/dist/slate-react.js
+@@ -2302,9 +2302,11 @@
+ 	      if (anchorNodeSelectable && focusNodeSelectable) {
+ 	        var range = ReactEditor.toSlateRange(editor, domSelection, {
+ 	          exactMatch: false,
+-	          suppressThrow: false
++	          suppressThrow: true
+ 	        });
+-	        slate.Transforms.select(editor, range);
++                if (range) {
++	          slate.Transforms.select(editor, range);
++                }
+ 	      }
+ 	    }
+ 	  }, 100), [readOnly]);
