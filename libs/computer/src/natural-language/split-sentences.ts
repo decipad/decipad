@@ -42,7 +42,7 @@ export const splitSentences = (paragraphText: string) => {
   const splits: TextRange[] = [];
   const matches = paragraphText.match(sentRE);
   if (!matches?.length) {
-    return [{ offset: 0, length: paragraphText.length, paragraphText }];
+    return [{ offset: 0, length: paragraphText.length, text: paragraphText }];
   }
   for (const match of matches) {
     const offset = lastIndex;

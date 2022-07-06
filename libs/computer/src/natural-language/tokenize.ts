@@ -1,7 +1,11 @@
 import { TextRange } from './split-sentences';
 
+const wordRE = '[A-zÀ-ÿ-]+';
+const numberRE = '[-0-9,\'./_()]+';
+const punctRE = '[.!\?\'":;-]';
+
 export const split = (text: string) => {
-  const tokenRE = /([A-zÀ-ÿ-]+|[-0-9,'./_()]+|.|!|\?|'|"|:|;|-)/gi;
+  const tokenRE = new RegExp(`${wordRE}|${numberRE}|${punctRE}|.`, 'gi');
   let match;
   const tokens: TextRange[] = [];
   while ((match = tokenRE.exec(text))) {

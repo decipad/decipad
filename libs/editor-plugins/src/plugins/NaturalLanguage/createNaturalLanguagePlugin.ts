@@ -7,6 +7,7 @@ import {
   varDefPatterns,
   findInlineVariables,
   InlineVariable,
+  AnnotatedSentence,
 } from '@decipad/computer';
 import {
   MyPlatePlugin,
@@ -39,7 +40,7 @@ export const createNaturalLanguagePlugin = (
       const sentences = paragraphs.flatMap((p) =>
         splitSentences(p.text).map((s) => ({ paragraphPath: p.path!, ...s }))
       );
-      let annotatedSents = [];
+      let annotatedSents: AnnotatedSentence[] = [];
       for (const s of sentences) {
         const as = annotateTokens(s, computer.getUsedUnits());
         annotatedSents.push(as);
