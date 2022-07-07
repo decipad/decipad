@@ -16,7 +16,7 @@ export type TypographyStyles = Readonly<
       | 'fontFeatureSettings'
     > & {
       lineHeight: number;
-    }
+    } & Pick<CSSObject, 'fontVariantNumeric'>
   >
 >;
 
@@ -27,7 +27,7 @@ const usualRemPxs = 16;
 const hFontFamily: TypographyStyles['fontFamily'] =
   'Inter, "Neue Haas Grotesk Display Pro", Helvetica, "Open Sans", sans-serif';
 
-const hDefault: TypographyStyles = {
+const hDefault = {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   color: cssVar('currentTextColor'),
   fontFamily: hFontFamily,
@@ -37,39 +37,39 @@ const hDefault: TypographyStyles = {
   lineHeight: 1.3,
   letterSpacing: '0.01em',
   fontFeatureSettings: 'unset',
-};
+} as TypographyStyles;
 
-export const banner: TypographyStyles = {
+export const banner = {
   ...hDefault,
   fontFamily: allianceNo1Medium.name,
   fontSize: `${56 / usualRemPxs}rem`,
   fontWeight: 400,
   letterSpacing: '-0.01em',
   lineHeight: 1.05,
-};
-export const display: TypographyStyles = {
+} as TypographyStyles;
+export const display = {
   ...hDefault,
   fontSize: `${32 / usualRemPxs}rem`,
   fontWeight: 500,
   letterSpacing: '-0.01em',
   lineHeight: 1.21,
   fontFeatureSettings: "'ss04' on, 'ss08' on, 'ss06' on",
-};
-export const h1: TypographyStyles = {
+} as TypographyStyles;
+export const h1 = {
   ...hDefault,
   fontSize: `${24 / usualRemPxs}rem`,
   fontFeatureSettings: "'ss04' on, 'ss02' on",
-};
-export const h2: TypographyStyles = {
+} as TypographyStyles;
+export const h2 = {
   ...hDefault,
   fontSize: `${20 / usualRemPxs}rem`,
-};
+} as TypographyStyles;
 
 // paragraph
 
 const pFontFamily: TypographyStyles['fontFamily'] = 'Inter, sans-serif';
 
-const pDefault: TypographyStyles = {
+const pDefault = {
   ...setCssVar('currentTextColor', cssVar('normalTextColor')),
   color: cssVar('currentTextColor'),
   fontFamily: pFontFamily,
@@ -79,7 +79,7 @@ const pDefault: TypographyStyles = {
   lineHeight: 1,
   letterSpacing: 'unset',
   fontFeatureSettings: 'unset',
-};
+} as TypographyStyles;
 
 export const p8Regular: TypographyStyles = {
   ...pDefault,
@@ -205,6 +205,7 @@ export const code: TypographyStyles = {
   lineHeight: 1.4,
   letterSpacing: '-0.8%',
   fontFeatureSettings: 'unset',
+  fontVariantNumeric: 'tabular-nums lining-nums',
 };
 
 // global
