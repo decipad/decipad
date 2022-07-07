@@ -162,6 +162,21 @@ it('findSeparators', () => {
     decimal: '.',
     thousands: ' ',
   });
+  expect(findSeparators('123 456')).toMatchObject({
+      thousands: ' ',
+  });
+  expect(findSeparators('123 456 789')).toMatchObject({
+      thousands: ' ',
+  });
+  expect(findSeparators('123,456')).toMatchObject({
+      unknown: ',',
+  });
+  expect(findSeparators('123,456,789')).toMatchObject({
+      thousands: ',',
+  });
+  expect(findSeparators('1 123,456.789')).toMatchObject({
+      tooManySepChars: true,
+  });
 });
 
 describe('normalizeNumber', () => {

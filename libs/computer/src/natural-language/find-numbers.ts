@@ -32,8 +32,8 @@ type FindSeparatorsResult =
   | { noSepChars: true };
 
 export const findSeparators = (str: string): FindSeparatorsResult => {
-  const thouChars = ["'", ',', '.', '_', ' ', '\t'];
-  const decChars = ["'", ',', '.', '·'];
+  const thouChars = new Set(["'", ',', '.', '_', ' ', '\\t']);
+  const decChars = new Set(["'", ',', '.', '·']);
   const chars = new Set([...thouChars, ...decChars]);
   const charsRE = new RegExp(`[${Array.from(chars).join('')}]`, 'g');
 
@@ -43,7 +43,17 @@ export const findSeparators = (str: string): FindSeparatorsResult => {
     return {noSepChars: true};
   }
   if (matches.length === 1) {
-    return {unknown: matches[0]};
+    const char = matches[0];
+    // char can only be thousands separator
+    if(thouChars.has(char) && !decChars.has(char)){
+      return {thousands: char};
+    }
+    // char can only be decimal separator
+    if(!thouChars.has(char) && decChars.has(char)){
+      return {decimal: char};
+    }
+    // char can be either one
+    return {unknown: char};
     // BUT IF ONLY 1 DIGIT TO THE RIGHT, SHOULD PROBABLY BE DEC
   }
   const charsInStr = new Set(matches);
@@ -73,32 +83,6 @@ export const normalizeNumber = (text: string): string => {
 
 // Your bonus payout for this half is 14,411.81 $
 
-// export const normalizeNumber = (number: string) => {
-//  let decSep = '';
-//  let thouSep = '';
-//
-//  // 10 000 -> thouSep = ' '
-//  if(/^\d{1,3}( \d{3})+/){}
-//
-//  // 10'000 -> thouSep = '
-//  if(/(['‘’])/.test(number)){
-//    thouSep = RegExp.$1;
-//  }
-//
-//  // 10,000.1 -> thouSep = ,  decSep = .
-//  if(!thouSep && /\d+(?:,\d+)+\.\d+/){
-//    decSep = '.';
-//    thouSep = ',';
-//  }
-//
-//  // 10,000.1 -> thouSep = .  decSep = ,
-//  if(!thouSep && /\d+(?:\.\d+)+,\d+/){
-//    decSep = ',';
-//    thouSep = '.';
-//  }
-//
-//  const normalized = number.replace(new RegExp(thouSep, 'g'), '')
-//                           .replace(new RegExp(decSep))
 //
 //  return {
 //    original: number,
