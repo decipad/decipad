@@ -85,6 +85,9 @@
     "backend-test-sandbox": {
       "tags": []
     },
+    "backend-analytics": {
+      "tags": []
+    },
     "backendtypes": {
       "tags": []
     },
@@ -231,6 +234,12 @@
       "tags": []
     },
     "backend-trace": {
+      "tags": []
+    },
+    "format": {
+      "tags": []
+    },
+    "repl": {
       "tags": []
     }
   }

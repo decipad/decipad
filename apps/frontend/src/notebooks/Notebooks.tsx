@@ -1,7 +1,7 @@
 import { notebooks } from '@decipad/routing';
 import { lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import { ErrorPage, LazyRoute, RequireSession } from '../meta';
+import { ErrorPage, LazyRoute, RequireSession, RouteEvents } from '../meta';
 
 const loadNotebook = () =>
   import(/* webpackChunkName: "notebook" */ './notebook/Notebook');
@@ -16,9 +16,11 @@ const Notebooks: React.FC = () => {
       <Route
         path={notebooks({}).notebook.template}
         element={
-          <LazyRoute>
-            <Notebook />
-          </LazyRoute>
+          <RouteEvents category="notebook">
+            <LazyRoute>
+              <Notebook />
+            </LazyRoute>
+          </RouteEvents>
         }
       />
       <Route
