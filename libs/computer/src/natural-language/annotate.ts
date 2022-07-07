@@ -211,7 +211,6 @@ export const tokenMatches = (token: AnnotatedToken, match: TokenMatch) => {
 
 export const annotateTokens = (sentence: TextSentence, usedUnits: Set<string>) => {
   let tokens = tokenize(sentence.text);
-  console.log('XXXXXXXXXXXX', {tokens})
   tokens = tokens.map(t => ({
                    offset: t.offset + sentence.offset,
                    length: t.length,

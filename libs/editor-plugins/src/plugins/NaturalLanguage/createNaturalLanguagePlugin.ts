@@ -35,26 +35,21 @@ const decorateInlineVariables =
     if (!isElement(node) || node.type !== elementType) {
       return [];
     }
-    console.log('XXXXXXX', path, node, Node.string(node))
     const p = { path, text: getNodeString(node) };
     console.log('=====================================================');
-    console.log('XXXXXXXXXXXXX', { p });
     const sentences = splitSentences(p.text).map((s) => ({
       paragraphPath: p.path!,
       ...s,
     }));
-    console.log('XXXXXXXXXXXX', { sentences });
     let annotatedSents: AnnotatedSentence[] = [];
     for (const s of sentences) {
       const as = annotateTokens(s, computer.getUsedUnits());
       annotatedSents.push(as);
       boostConfidence(as, confidenceBoostPatterns);
     }
-    console.log('XXXXXXXXXXXXxx', { annotatedSents });
     const inlineVars = annotatedSents.flatMap((s) =>
       findInlineVariables(s, varDefPatterns)
     );
-    console.log('XXXXXXXXXXXXxx', { inlineVars });
     const decorations: RangeWithInlineVariableComponentType[] =
       inlineVars.flatMap((iv) => {
         let res = [];
@@ -113,9 +108,7 @@ const decorateInlineVariables =
         }
         return res;
       });
-    console.log('XXXXXXXXXXXXxx', { decorations });
     const decs = removeOverlapingDecorations(decorations);
-    console.log('XXXXXXXXXXXXxx', { decs });
     return decs;
   };
 
