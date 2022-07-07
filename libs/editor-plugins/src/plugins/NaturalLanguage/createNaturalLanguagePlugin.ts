@@ -14,13 +14,9 @@ import {
   MyElement,
   MyPlatePlugin,
 } from '@decipad/editor-types';
-import {
-  ELEMENT_PARAGRAPH,
-  getNodeString,
-  isElement,
-} from '@udecode/plate';
+import { ELEMENT_PARAGRAPH, getNodeString, isElement } from '@udecode/plate';
 import { DECORATE_INLINE_VARIABLE } from '@decipad/editor-types';
-import { BaseRange } from 'slate';
+import { BaseRange, Node } from 'slate';
 
 export const createNaturalLanguagePlugin = (
   computer: Computer
@@ -28,28 +24,26 @@ export const createNaturalLanguagePlugin = (
   return {
     key: ELEMENT_PARAGRAPH,
     isElement: true,
-    decorate: decorateInlineVariables(
-      computer,
-      ELEMENT_PARAGRAPH,
-    ),
+    decorate: decorateInlineVariables(computer, ELEMENT_PARAGRAPH),
   };
 };
 
 const decorateInlineVariables =
-  (
-    computer: Computer,
-    elementType: MyElement['type'],
-  ): MyDecorate =>
+  (computer: Computer, elementType: MyElement['type']): MyDecorate =>
   (): MyDecorateEntry =>
   ([node, path]) => {
-    if (isElement(node) && node.type !== elementType) {
+    if (!isElement(node) || node.type !== elementType) {
       return [];
     }
-    const p = {path, text: getNodeString(node)}
-    console.log('=====================================================')
-    console.log('XXXXXXXXXXXXX', {p})
-    const sentences = splitSentences(p.text).map((s) => ({ paragraphPath: p.path!, ...s }));
-    console.log('XXXXXXXXXXXX', {sentences})
+    console.log('XXXXXXX', path, node, Node.string(node))
+    const p = { path, text: getNodeString(node) };
+    console.log('=====================================================');
+    console.log('XXXXXXXXXXXXX', { p });
+    const sentences = splitSentences(p.text).map((s) => ({
+      paragraphPath: p.path!,
+      ...s,
+    }));
+    console.log('XXXXXXXXXXXX', { sentences });
     let annotatedSents: AnnotatedSentence[] = [];
     for (const s of sentences) {
       const as = annotateTokens(s, computer.getUsedUnits());
