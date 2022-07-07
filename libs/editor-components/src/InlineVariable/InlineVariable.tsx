@@ -1,5 +1,5 @@
 import { PlateComponent, RichText } from '@decipad/editor-types';
-import { brand600, orange600, purple600, teal600 } from '@decipad/ui';
+import { brand600, orange600, purple400, teal600 } from '@decipad/ui';
 import { css } from '@emotion/react';
 
 const numberStyles = css({
@@ -9,7 +9,7 @@ const unitStyles = css({
   color: orange600.rgb
 });
 const varNameStyles = css({
-  color: purple600.rgb
+  color: purple400.rgb
 });
 const limitStyles = css({
   color: teal600.rgb

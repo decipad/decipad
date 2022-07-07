@@ -16,7 +16,7 @@ import {
 } from '@decipad/editor-types';
 import { ELEMENT_PARAGRAPH, getNodeString, isElement } from '@udecode/plate';
 import { DECORATE_INLINE_VARIABLE } from '@decipad/editor-types';
-import { BaseRange, Node } from 'slate';
+import { BaseRange } from 'slate';
 
 export const createNaturalLanguagePlugin = (
   computer: Computer
@@ -36,7 +36,6 @@ const decorateInlineVariables =
       return [];
     }
     const p = { path, text: getNodeString(node) };
-    console.log('=====================================================');
     const sentences = splitSentences(p.text).map((s) => ({
       paragraphPath: p.path!,
       ...s,
@@ -137,12 +136,12 @@ const decorationsOverlap = (
 ) => {
   if (
     d2.anchor.offset >= d1.anchor.offset &&
-    d2.anchor.offset <= d1.focus.offset
+    d2.anchor.offset < d1.focus.offset
   ) {
     return true;
   }
   if (
-    d2.focus.offset >= d1.anchor.offset &&
+    d2.focus.offset > d1.anchor.offset &&
     d2.focus.offset <= d1.focus.offset
   ) {
     return true;
