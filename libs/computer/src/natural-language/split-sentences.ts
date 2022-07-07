@@ -3,9 +3,10 @@ const closeSymbols = '["\'’”\'"\\])}⟩]';
 const finalPunct = '[.?!]';
 const enclosedSent = `(?<=\\s+|^)${openSymbols}?(.*?${finalPunct})(\\s${finalPunct})*${closeSymbols}?(?=\\s+|$)`;
 const simpleSent = `(?<=\\s+|^)\\S(.*?${finalPunct})(\\s${finalPunct})*(?=\\s+|$)`;
+const remainder = '.*$';
 
 // copied from natural.js SentenceTokenizer
-const sentRE = new RegExp(`${enclosedSent}|${simpleSent}`, 'gs');
+const sentRE = new RegExp(`${enclosedSent}|${simpleSent}|${remainder}`, 'gs');
 const knownAbbrvsRE = new RegExp(
   [
     '[A-Z].[A-Z](?:.[A-Z])*',
