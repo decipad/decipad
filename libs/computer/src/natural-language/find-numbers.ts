@@ -15,6 +15,62 @@ export const findNumberCandidates = (text: string): TextRange[] => {
   return numbers;
 };
 
+// TDB
+// thousands candidates [',._ ]
+// decimal candidates [',.·]
+
+//   a. it can appear only once
+//   b. if there are no more chars, return {unknown: char}
+// 3 if there are more, decimal is fixed
+//   d. check whether there is only one other, possibly repeated multiple times
+
+type FindSeparatorsResult =
+  | { unknown: string }
+  | { decimal: string }
+  | { thousands: string }
+  | { tooManySepChars: true }
+  | { noSepChars: true };
+
+export const findSeparators = (str: string): FindSeparatorsResult => {
+  const thouChars = ["'", ',', '.', '_', ' ', '\t'];
+  const decChars = ["'", ',', '.', '·'];
+  const chars = new Set([...thouChars, ...decChars]);
+  const charsRE = new RegExp(`[${Array.from(chars).join('')}]`, 'g');
+
+  // check which chars candidates are present
+  const matches = str.match(charsRE);
+  if (!matches || !matches.length) {
+    return {noSepChars: true};
+  }
+  if (matches.length === 1) {
+    return {unknown: matches[0]};
+    // BUT IF ONLY 1 DIGIT TO THE RIGHT, SHOULD PROBABLY BE DEC
+  }
+  const charsInStr = new Set(matches);
+  if (charsInStr.size === 1) {
+    return { thousands: matches[0] };
+  }
+  if (charsInStr.size === 2) {
+    return {
+      decimal: matches[matches.length-1],
+      thousands: matches[0]
+    };
+  }
+  // charsInStr.size > 2
+  return {tooManySepChars: true};
+};
+
+export const normalizeNumber = (text: string): string => {
+  let res = text;
+
+  // remove spaces or underscores at the start, end or between digits
+  res = res.replace(/^[_ ]+(\d)/g, '$1');
+  res = res.replace(/(\d)[_ ]+$/g, '$1');
+  res = res.replace(/(\d)[_ ]+(\d)/g, '$1$2');
+
+  return res;
+};
+
 // Your bonus payout for this half is 14,411.81 $
 
 // export const normalizeNumber = (number: string) => {
