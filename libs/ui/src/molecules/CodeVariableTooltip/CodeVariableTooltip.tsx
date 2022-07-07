@@ -1,14 +1,7 @@
-import { FC, ReactNode, useCallback } from 'react';
+import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import type { SerializedType, Result } from '@decipad/computer';
-import {
-  findNodePath,
-  focusEditor,
-  getEndPoint,
-  setSelection,
-  toSlateNode,
-} from '@udecode/plate';
-import { useTEditorState } from '@decipad/editor-types';
+import { noop } from '@decipad/utils';
 import { Tooltip } from '../../atoms';
 import { p8Regular, red600 } from '../../primitives';
 import { CodeResult } from '../../organisms';
@@ -26,6 +19,7 @@ interface CodeVariableTooltipProps {
   children: ReactNode;
   defBlockId?: string | null;
   provideDefinitionLink: boolean;
+  onGoToDefinition?: () => void;
 }
 
 export const CodeVariableTooltip: FC<CodeVariableTooltipProps> = ({
@@ -34,30 +28,17 @@ export const CodeVariableTooltip: FC<CodeVariableTooltipProps> = ({
   children,
   defBlockId,
   provideDefinitionLink,
+  onGoToDefinition = noop,
 }): ReturnType<FC> => {
-  const editor = useTEditorState();
-  const goToDefinition = useCallback(() => {
-    if (provideDefinitionLink && defBlockId) {
-      const el = document.getElementById(defBlockId);
-      if (el) {
-        const slateNode = toSlateNode(editor, el);
-        if (slateNode) {
-          const path = findNodePath(editor, slateNode);
-          if (path) {
-            focusEditor(editor);
-            const anchor = getEndPoint(editor, path);
-            setSelection(editor, { anchor, focus: anchor });
-          }
-        }
-      }
-    }
-  }, [defBlockId, editor, provideDefinitionLink]);
-
   return (
     <Tooltip trigger={<span css={highlightStyles}>{children}</span>}>
       <CodeResult type={type} value={value} variant="inline" tooltip={false} />
       {provideDefinitionLink && defBlockId && (
-        <a css={goToDefStyles} href={`#${defBlockId}`} onClick={goToDefinition}>
+        <a
+          css={goToDefStyles}
+          href={`#${defBlockId}`}
+          onClick={onGoToDefinition}
+        >
           Go to definition &rarr;
         </a>
       )}

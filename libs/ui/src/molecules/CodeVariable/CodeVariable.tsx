@@ -41,6 +41,7 @@ interface CodeVariableProps {
   readonly variableType?: SerializedType;
   readonly variableValue?: Result.OneResult;
   readonly defBlockId?: string | null;
+  onGoToDefinition?: () => void;
 }
 
 export type VariableScope = 'global' | 'local' | 'undefined';
@@ -54,6 +55,7 @@ export const CodeVariable = ({
   variableValue,
   variableScope = 'global',
   defBlockId,
+  onGoToDefinition,
 }: CodeVariableProps): ReturnType<React.FC> => {
   const Icon = getTypeIcon(type || { kind: 'string' });
   const decoration = (
@@ -85,6 +87,7 @@ export const CodeVariable = ({
         value={variableValue}
         defBlockId={defBlockId}
         provideDefinitionLink={provideVariableDefLink}
+        onGoToDefinition={onGoToDefinition}
       >
         {decoration}
       </CodeVariableTooltip>
