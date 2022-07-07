@@ -3,7 +3,7 @@ const closeSymbols = '["\'’”\'"\\])}⟩]';
 const finalPunct = '[.?!]';
 const enclosedSent = `(?<=\\s+|^)${openSymbols}?(.*?${finalPunct})(\\s${finalPunct})*${closeSymbols}?(?=\\s+|$)`;
 const simpleSent = `(?<=\\s+|^)\\S(.*?${finalPunct})(\\s${finalPunct})*(?=\\s+|$)`;
-const remainder = '.*$';
+const remainder = '(?<=\\s*)\\S.*?(?=\\s*$)';
 
 // copied from natural.js SentenceTokenizer
 const sentRE = new RegExp(`${enclosedSent}|${simpleSent}|${remainder}`, 'gs');
@@ -64,7 +64,9 @@ export const splitSentences = (paragraphText: string) => {
       i++;
       continue;
     }
-    sentences.push(s);
+    if(s.length){
+      sentences.push(s);
+    }
   }
   return sentences;
 };
