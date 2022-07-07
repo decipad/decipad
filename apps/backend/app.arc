@@ -8,6 +8,9 @@ no-hydrate true
 @sandbox-startup
 node scripts/sandbox_seed_db.js
 
+@html
+get /n/:notebook
+
 @http
 any /*
 any /docs

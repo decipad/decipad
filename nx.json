@@ -82,6 +82,9 @@
       "tags": [],
       "implicitDependencies": ["ui", "language", "computer", "react-contexts"]
     },
+    "app": {
+      "tags": []
+    },
     "backend-test-sandbox": {
       "tags": []
     },

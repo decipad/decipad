@@ -1,11 +1,14 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "lib": ["esnext", "dom"],
-    "isolatedModules": false
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "isolatedModules": false,
+    "jsx": "react-jsx",
+    "jsxImportSource": "@emotion/react"
   },
   "include": ["src"],
   "references": [
+    { "path": "../app" },
     { "path": "../interfaces" },
     { "path": "../emails" },
     { "path": "../meta" },

@@ -5,12 +5,5 @@
     "jsx": "react-jsx"
   },
   "include": ["src", "src/**/*.json"],
-  "references": [
-    { "path": "../../libs/editor" },
-    { "path": "../../libs/ui" },
-    { "path": "../../libs/routing" },
-    { "path": "../../libs/client-events" },
-    { "path": "../../libs/toast" },
-    { "path": "../../libs/notebook" }
-  ]
+  "references": [{ "path": "../../libs/app" }]
 }

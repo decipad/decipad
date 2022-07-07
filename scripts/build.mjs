@@ -77,6 +77,7 @@ async function esBuildOptions(env) {
   return {
     bundle: true,
     entryPoints: await globby([
+      'libs/lambdas/src/html/*/index.ts',
       'libs/lambdas/src/http/*/index.ts',
       'libs/lambdas/src/http/*/index.js',
       'libs/lambdas/src/queues/*/index.ts',

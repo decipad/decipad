@@ -117,7 +117,11 @@
       "@decipad/notebook-state": ["libs/notebook-state/src/index.ts"],
       "@decipad/backend-trace": ["libs/backend-trace/src/index.ts"],
       "@decipad/format": ["libs/format/src/index.ts"],
-      "@decipad/backend-analytics": ["libs/backend-analytics/src/index.ts"]
+      "@decipad/backend-analytics": ["libs/backend-analytics/src/index.ts"],
+      "@decipad/app": ["libs/app/src/index.tsx"],
+      "@decipad/app/notebooks/notebook/Notebook": [
+        "libs/app/src/notebooks/notebook/Notebook.tsx"
+      ]
     }
   },
   "files": [],
