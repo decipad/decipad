@@ -51,23 +51,17 @@ export const CodeVariable: CodeLeaf = ({
   const computer = useComputer();
   const defBlockId = useObservable(() => computer.getBlockId$(variableName));
 
-  const pointyStylesToBeUsed =
+  const provideVariableDefLink =
     !isDeclaration && !variableMissing && typeof defBlockId === 'string';
 
   return (
     <span ref={rootRef} {...attributes}>
       <molecules.CodeVariable
-        setPointyStyles={pointyStylesToBeUsed}
+        provideVariableDefLink={provideVariableDefLink}
         variableScope={variableScope}
         variableType={type}
         variableValue={value}
-        onClick={() => {
-          if (pointyStylesToBeUsed) {
-            const el = document.getElementById(defBlockId);
-            el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            el?.focus();
-          }
-        }}
+        defBlockId={defBlockId}
       >
         {children}
       </molecules.CodeVariable>
