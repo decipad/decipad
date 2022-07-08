@@ -479,7 +479,7 @@ export class Computer {
     return Array.from(findNames(this.computationRealm, program));
   }
 
-  getUsedUnits(){
+  getUsedUnits() {
     return this.computationRealm.inferContext.usedUnits;
   }
 

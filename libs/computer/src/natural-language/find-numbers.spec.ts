@@ -23,7 +23,7 @@ describe('findNumberCandidates', () => {
     `);
   });
 
-  it('finds decimals', () => {});
+  it.todo('finds decimals');
 
   it('finds ordinals', () => {
     expect(findNumberCandidates('Christmas is on the 25th.'))
@@ -129,7 +129,7 @@ it('findSeparators', () => {
     decimal: '·',
     thousands: ',',
   });
-  //expect(findSeparators("1,234.567,89")).toMatchObject({decimal: '', thousands: ''})
+  // expect(findSeparators("1,234.567,89")).toMatchObject({decimal: '', thousands: ''})
   expect(findSeparators('1.234.567,89')).toMatchObject({
     decimal: ',',
     thousands: '.',
@@ -163,19 +163,19 @@ it('findSeparators', () => {
     thousands: ' ',
   });
   expect(findSeparators('123 456')).toMatchObject({
-      thousands: ' ',
+    thousands: ' ',
   });
   expect(findSeparators('123 456 789')).toMatchObject({
-      thousands: ' ',
+    thousands: ' ',
   });
   expect(findSeparators('123,456')).toMatchObject({
-      unknown: ',',
+    unknown: ',',
   });
   expect(findSeparators('123,456,789')).toMatchObject({
-      thousands: ',',
+    thousands: ',',
   });
   expect(findSeparators('1 123,456.789')).toMatchObject({
-      tooManySepChars: true,
+    tooManySepChars: true,
   });
 });
 

@@ -26,12 +26,12 @@ export const findNumberCandidates = (text: string): TextRange[] => {
 //   d. check whether there is only one other, possibly repeated multiple times
 
 export interface NumberSeparators {
-  unknown?: string,
-  decimal?: string,
-  thousands?: string,
-  tooManySepChars?: true,
-  noSepChars?: true
-};
+  unknown?: string;
+  decimal?: string;
+  thousands?: string;
+  tooManySepChars?: true;
+  noSepChars?: true;
+}
 
 export const findSeparators = (str: string): NumberSeparators => {
   const thouChars = new Set(["'", ',', '.', '_', ' ', '\\t']);
@@ -42,20 +42,20 @@ export const findSeparators = (str: string): NumberSeparators => {
   // check which chars candidates are present
   const matches = str.match(charsRE);
   if (!matches || !matches.length) {
-    return {noSepChars: true};
+    return { noSepChars: true };
   }
   if (matches.length === 1) {
     const char = matches[0];
     // char can only be thousands separator
-    if(thouChars.has(char) && !decChars.has(char)){
-      return {thousands: char};
+    if (thouChars.has(char) && !decChars.has(char)) {
+      return { thousands: char };
     }
     // char can only be decimal separator
-    if(!thouChars.has(char) && decChars.has(char)){
-      return {decimal: char};
+    if (!thouChars.has(char) && decChars.has(char)) {
+      return { decimal: char };
     }
     // char can be either one
-    return {unknown: char};
+    return { unknown: char };
     // BUT IF ONLY 1 DIGIT TO THE RIGHT, SHOULD PROBABLY BE DEC
   }
   const charsInStr = new Set(matches);
@@ -64,30 +64,30 @@ export const findSeparators = (str: string): NumberSeparators => {
   }
   if (charsInStr.size === 2) {
     return {
-      decimal: matches[matches.length-1],
-      thousands: matches[0]
+      decimal: matches[matches.length - 1],
+      thousands: matches[0],
     };
   }
   // charsInStr.size > 2
-  return {tooManySepChars: true};
+  return { tooManySepChars: true };
 };
 
 export interface NormalizedNumber {
-  original?: string,
-  normalized: string,
-  parsed?: AST.Expression,
-  value?: string,
-  separators: NumberSeparators
+  original?: string;
+  normalized: string;
+  parsed?: AST.Expression;
+  value?: string;
+  separators: NumberSeparators;
 }
 export const normalizeNumber = (text: string): NormalizedNumber => {
   let res = text;
 
   const seps = findSeparators(text);
 
-  if(seps.thousands){
+  if (seps.thousands) {
     res = res.replaceAll(seps.thousands, '');
   }
-  if(seps.decimal && seps.decimal !== '.'){
+  if (seps.decimal && seps.decimal !== '.') {
     res = res.replaceAll(seps.decimal, '.');
   }
 
@@ -99,7 +99,7 @@ export const normalizeNumber = (text: string): NormalizedNumber => {
   return {
     original: text,
     normalized: res,
-    separators: seps
+    separators: seps,
   };
 };
 

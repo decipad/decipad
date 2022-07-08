@@ -53,7 +53,7 @@ export const splitSentences = (paragraphText: string) => {
   const sentences: TextRange[] = [];
   for (let i = 0; i < splits.length; i++) {
     const s = splits[i];
-    if (knownAbbrvsRE.test(s.text) && i+1 < splits.length) {
+    if (knownAbbrvsRE.test(s.text) && i + 1 < splits.length) {
       const { offset } = s;
       const length = s.length + splits[i + 1].length;
       sentences.push({
@@ -64,7 +64,7 @@ export const splitSentences = (paragraphText: string) => {
       i++;
       continue;
     }
-    if(s.length){
+    if (s.length) {
       sentences.push(s);
     }
   }

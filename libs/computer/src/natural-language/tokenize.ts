@@ -2,11 +2,13 @@ import { TextRange } from './split-sentences';
 
 const wordRE = '[A-zÀ-ÿ-]+';
 const endNumberRE = '[0-9)]';
-const middleNumberRE = '[0-9,\'./_()]';
+const middleNumberRE = "[0-9,'./_()]";
 const startNumberRE = '[-0-9]';
-const numberRE = `${startNumberRE}${middleNumberRE}+${endNumberRE}` +
-           `|` + `${startNumberRE}?${endNumberRE}` ;
-const punctRE = '[.!\?\'":;-]';
+const numberRE =
+  `${startNumberRE}${middleNumberRE}+${endNumberRE}` +
+  `|` +
+  `${startNumberRE}?${endNumberRE}`;
+const punctRE = '[.!?\'":;-]';
 
 export const split = (text: string) => {
   const tokenRE = new RegExp(`${wordRE}|${numberRE}|${punctRE}|.`, 'gi');
@@ -38,7 +40,7 @@ const mergeNumbers = (tokens: TextRange[], text: string) => {
         }
         tok.text = text.slice(tok.offset, nextTok.offset + nextTok.length);
         tok.length = tok.text.length;
-        i=j;
+        i = j;
       }
     }
     i++;
@@ -46,4 +48,3 @@ const mergeNumbers = (tokens: TextRange[], text: string) => {
   }
   return newTokens;
 };
-
