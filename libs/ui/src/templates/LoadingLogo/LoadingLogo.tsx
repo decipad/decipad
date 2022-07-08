@@ -1,14 +1,62 @@
 import { FC, SVGProps } from 'react';
+import { css, keyframes } from '@emotion/react';
 
-export const LoadingLogo: FC = () => {
-  return (
-    <div css={{ display: 'grid', placeItems: 'center' }}>
-      <div css={{ width: 'min(100%, 60px)', height: 'min(100%, 60px)' }}>
-        <DeciBoxLogo />
-      </div>
+const breathing = keyframes`
+      0% {
+        -webkit-transform: scale(0.9);
+        transform: scale(0.9);
+      }
+
+      25% {
+        -webkit-transform: scale(1);
+        transform: scale(1);
+      }
+
+      60% {
+        -webkit-transform: scale(0.9);
+        transform: scale(0.9);
+      }
+
+      100% {
+        -webkit-transform: scale(0.9);
+        transform: scale(0.9);
+      }
+`;
+
+const pulse = keyframes`
+  0% {
+    box-shadow: 0 0 0 0px rgba(4, 135, 13, 0.05);
+  }
+  80% {
+    box-shadow: 0 0 0 35px rgba(59, 237, 72, 0.00005);
+  }
+  100% {
+    box-shadow: 0 0 0 35px rgba(59, 237, 72, 0);
+  }
+}
+`;
+
+export const LoadingLogo: FC = () => (
+  <div
+    css={css`
+        display: grid;
+        place-items: center;
+        animation: ${breathing} 3s ease infinite;
+      `}
+  >
+    <div
+      css={css`
+        width: min(100%, 60px);
+        height: min(100%, 60px);
+        border-radius: 12px;
+        box-shadow: 0px 0px 1px 1px #04870d;
+        animation: ${pulse} 3s ease-in infinite;
+      `}
+    >
+      <DeciBoxLogo/>
     </div>
-  );
-};
+  </div>
+);
 
 export const DeciBoxLogo = (props: SVGProps<SVGSVGElement>) => (
   <svg
