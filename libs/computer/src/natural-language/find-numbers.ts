@@ -24,12 +24,13 @@ export const findNumberCandidates = (text: string): TextRange[] => {
 // 3 if there are more, decimal is fixed
 //   d. check whether there is only one other, possibly repeated multiple times
 
-type FindSeparatorsResult =
-  | { unknown: string }
-  | { decimal: string }
-  | { thousands: string }
-  | { tooManySepChars: true }
-  | { noSepChars: true };
+interface FindSeparatorsResult {
+  unknown?: string,
+  decimal?: string,
+  thousands?: string,
+  tooManySepChars?: true,
+  noSepChars?: true
+};
 
 export const findSeparators = (str: string): FindSeparatorsResult => {
   const thouChars = new Set(["'", ',', '.', '_', ' ', '\\t']);
@@ -70,15 +71,34 @@ export const findSeparators = (str: string): FindSeparatorsResult => {
   return {tooManySepChars: true};
 };
 
-export const normalizeNumber = (text: string): string => {
+interface NormalizedNumber {
+  original: string,
+  normalized: string,
+  value?: number,
+  separators: FindSeparatorsResult
+}
+export const normalizeNumber = (text: string): NormalizedNumber => {
   let res = text;
+
+  const seps = findSeparators(text);
+
+  if(seps.thousands){
+    res = res.replaceAll(seps.thousands, '');
+  }
+  if(seps.decimal && seps.decimal !== '.'){
+    res = res.replaceAll(seps.decimal, '.');
+  }
 
   // remove spaces or underscores at the start, end or between digits
   res = res.replace(/^[_ ]+(\d)/g, '$1');
   res = res.replace(/(\d)[_ ]+$/g, '$1');
   res = res.replace(/(\d)[_ ]+(\d)/g, '$1$2');
 
-  return res;
+  return {
+    original: text,
+    normalized: res,
+    separators: seps
+  };
 };
 
 // Your bonus payout for this half is 14,411.81 $

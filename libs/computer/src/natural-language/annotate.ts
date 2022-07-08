@@ -3,6 +3,7 @@ import { Unit } from "@decipad/language";
 import { TextRange } from './split-sentences';
 import { normalizeUnitName, parseUnit } from '@decipad/language';
 import { tokenize } from './tokenize';
+import { normalizeNumber } from './find-numbers';
 
 export interface TextSentence {
   paragraphPath: Path,
@@ -87,9 +88,11 @@ export const confidenceBoostPatterns: {[name: string]: AnnotationPatternDispatch
 export const tagNumber = (token: TextRange): AnnotatedToken => {
   const res = token as AnnotatedToken;
   if(/\d/.test(token.text)){
+    //const norm = normalizeNumber(token.text);
     res.annotation = {
       type: 'number',
-      confidence: 1
+      confidence: 1,
+      //...norm
     };
   }
   return res;
@@ -222,6 +225,13 @@ export const annotateTokens = (sentence: TextSentence, usedUnits: Set<string>) =
   return {...sentence, tokens};
 };
 
+const numberToken = (token: AnnotatedToken) => ({
+  text: token.text,
+  offset: token.offset,
+  length: token.length,
+  ...normalizeNumber(token.text)
+});
+
 export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
   varNameIsNumberUnit: {
     pattern: [
@@ -239,11 +249,7 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
         offset: s.tokens[0].offset,
         length: s.tokens[0].length
       },
-      number: {
-        text: s.tokens[2].text,
-        offset: s.tokens[2].offset,
-        length: s.tokens[2].length
-      },
+      number: numberToken(s.tokens[2]),
       unit:{
         text: s.tokens[3].text,
         offset: s.tokens[3].offset,
@@ -270,16 +276,8 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
         offset: s.tokens[0].offset,
         length: s.tokens[0].length,
       },
-      lowerLimit: {
-        text: s.tokens[3].text,
-        offset: s.tokens[3].offset,
-        length: s.tokens[3].length,
-      },
-      upperLimit: {
-        text: s.tokens[5].text,
-        offset: s.tokens[5].offset,
-        length: s.tokens[5].length,
-      },
+      lowerLimit: numberToken(s.tokens[3]),
+      upperLimit: numberToken(s.tokens[5]),
       unit: {
         text: s.tokens[6].text,
         offset: s.tokens[6].offset,
@@ -303,11 +301,7 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
         offset: s.tokens[3].offset,
         length: s.tokens[3].length
       },
-      number: {
-        text: s.tokens[0].text,
-        offset: s.tokens[0].offset,
-        length: s.tokens[0].length
-      },
+      number: numberToken(s.tokens[0]),
       unit:{
         text: s.tokens[1].text,
         offset: s.tokens[1].offset,
@@ -324,11 +318,7 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
       type: 'inlineVariable',
       varType: 'number',
       paragraphPath: s.paragraphPath,
-      number: {
-        text: s.tokens[0].text,
-        offset: s.tokens[0].offset,
-        length: s.tokens[0].length
-      },
+      number: numberToken(s.tokens[0]),
       unit:{
         text: s.tokens[1].text,
         offset: s.tokens[1].offset,
@@ -344,11 +334,7 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
       type: 'inlineVariable',
       varType: 'number',
       paragraphPath: s.paragraphPath,
-      number: {
-        text: s.tokens[0].text,
-        offset: s.tokens[0].offset,
-        length: s.tokens[0].length
-      },
+      number: numberToken(s.tokens[0]),
     })
   }
 };
