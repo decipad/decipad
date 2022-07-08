@@ -1,4 +1,5 @@
 import pSeries from 'p-series';
+import { FractionLike } from '@decipad/fraction';
 import { AST, buildType } from '..';
 import { callBuiltin, getConstantByName } from '../builtins';
 import {
@@ -22,19 +23,13 @@ import { isPreviousRef } from '../previous-ref';
 import { evaluateMatrixRef, evaluateMatrixAssign } from '../matrix';
 import { evaluateCategories } from '../categories';
 import { evaluateColumnAssign } from '../tables/column-assign';
-import { FractionLike } from '@decipad/fraction';
 
-export const evaluateLiteral = (
-  realm: Realm,
-  node: AST.Literal
-) => {
+export const evaluateLiteral = (realm: Realm, node: AST.Literal) => {
   switch (node.args[0]) {
     case 'number': {
       const type = realm.maybeGetTypeAt(node);
       if (type && type.unit) {
-        return Scalar.fromValue(
-          multiplyMultipliers(type.unit, node.args[1])
-        );
+        return Scalar.fromValue(multiplyMultipliers(type.unit, node.args[1]));
       }
       return Scalar.fromValue(node.args[1]);
     }
@@ -43,36 +38,33 @@ export const evaluateLiteral = (
       return Scalar.fromValue(node.args[1]);
     }
     default: {
-      throw new Error(
-        `not implemented: literals with type ${node.args[0]}`
-      );
+      throw new Error(`not implemented: literals with type ${node.args[0]}`);
     }
   }
 };
 
 export type SimpleFraction = AST.FunctionCall & {
   args: [
-    AST.FuncRef & {args: ['/']},
+    AST.FuncRef & { args: ['/'] },
     AST.ArgList & {
-    args: [
-      AST.Literal & {args: ['number', FractionLike]},
-      AST.Literal & {args: ['number', FractionLike]}
-    ]
-  }]
-}
+      args: [
+        AST.Literal & { args: ['number', FractionLike] },
+        AST.Literal & { args: ['number', FractionLike] }
+      ];
+    }
+  ];
+};
 
-export const evaluateSimpleFraction = (
-  node: SimpleFraction
-) => {
-  let inferContext = makeContext();
+export const evaluateSimpleFraction = (node: SimpleFraction) => {
+  const inferContext = makeContext();
   const realm = new Realm(inferContext);
   const funcName = '/';
   const funcArgs = node.args[1].args;
-  const args = funcArgs.map((n) => evaluateLiteral(realm, n as AST.Literal))
-  
+  const args = funcArgs.map((n) => evaluateLiteral(realm, n as AST.Literal));
+
   const argTypes = funcArgs.map(() => buildType.number());
   return callBuiltin(realm, funcName, args, argTypes, buildType.number());
-}
+};
 
 // Gets a single value from an expanded AST.
 

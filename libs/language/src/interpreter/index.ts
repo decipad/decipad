@@ -12,7 +12,7 @@ import type { Value } from './Value';
 
 export * as CompareValues from './compare-values';
 export * from './Value';
-export { evaluateLiteral, evaluateSimpleFraction} from './evaluate';
+export { evaluateLiteral, evaluateSimpleFraction } from './evaluate';
 export type { Value };
 export { RuntimeError } from './RuntimeError';
 export { Realm, Interpreter, evaluate, evaluateStatement };

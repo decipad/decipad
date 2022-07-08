@@ -76,7 +76,7 @@ export const inferExpression = wrap(
           return c.type;
         }
         const value = ctx.stack.get(name);
-        if(value){
+        if (value) {
           return value;
         }
         ctx.usedUnits.add(normalizeUnitName(name));
