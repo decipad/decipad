@@ -1,11 +1,12 @@
 import pSeries from 'p-series';
-import { AST } from '..';
+import { AST, buildType } from '..';
 import { callBuiltin, getConstantByName } from '../builtins';
 import {
   getOfType,
   getDefined,
   getIdentifierString,
   multiplyMultipliers,
+  block,
 } from '../utils';
 import { dateNodeToTimeUnit, getDateFromAstForm } from '../date';
 import { resolve as resolveData } from '../data';
@@ -16,11 +17,63 @@ import { Scalar, Range, Date, Column, Value, UnknownValue } from './Value';
 import { evaluateTable, getProperty } from '../tables/evaluate';
 import { evaluateData } from './data';
 import { getDateSequenceIncrement } from '../infer/sequence';
+import { inferProgram, makeContext } from '../infer';
 import { RuntimeError } from '.';
 import { isPreviousRef } from '../previous-ref';
 import { evaluateMatrixRef, evaluateMatrixAssign } from '../matrix';
 import { evaluateCategories } from '../categories';
 import { evaluateColumnAssign } from '../tables/column-assign';
+import { FractionLike } from '@decipad/fraction';
+
+export const evaluateLiteral = (
+  realm: Realm,
+  node: AST.Literal
+) => {
+  switch (node.args[0]) {
+    case 'number': {
+      const type = realm.maybeGetTypeAt(node);
+      if (type && type.unit) {
+        return Scalar.fromValue(
+          multiplyMultipliers(type.unit, node.args[1])
+        );
+      }
+      return Scalar.fromValue(node.args[1]);
+    }
+    case 'string':
+    case 'boolean': {
+      return Scalar.fromValue(node.args[1]);
+    }
+    default: {
+      throw new Error(
+        `not implemented: literals with type ${node.args[0]}`
+      );
+    }
+  }
+};
+
+export type SimpleFraction = AST.FunctionCall & {
+  args: [
+    AST.FuncRef & {args: ['/']},
+    AST.ArgList & {
+    args: [
+      AST.Literal & {args: ['number', FractionLike]},
+      AST.Literal & {args: ['number', FractionLike]}
+    ]
+  }]
+}
+
+export const evaluateSimpleFraction = (
+  node: SimpleFraction
+) => {
+  let inferContext = makeContext();
+  const realm = new Realm(inferContext);
+  const funcName = '/';
+  const funcArgs = node.args[1].args;
+  const args = funcArgs.map((n) => evaluateLiteral(realm, n as AST.Literal))
+  
+  const argTypes = funcArgs.map(() => buildType.number());
+  return callBuiltin(realm, funcName, args, argTypes, buildType.number());
+}
 
 // Gets a single value from an expanded AST.
 
@@ -35,26 +88,7 @@ export async function evaluate(
       return UnknownValue;
     }
     case 'literal': {
-      switch (node.args[0]) {
-        case 'number': {
-          const type = realm.maybeGetTypeAt(node);
-          if (type && type.unit) {
-            return Scalar.fromValue(
-              multiplyMultipliers(type.unit, node.args[1])
-            );
-          }
-          return Scalar.fromValue(node.args[1]);
-        }
-        case 'string':
-        case 'boolean': {
-          return Scalar.fromValue(node.args[1]);
-        }
-        default: {
-          throw new Error(
-            `not implemented: literals with type ${node.args[0]}`
-          );
-        }
-      }
+      return evaluateLiteral(realm, node);
     }
     case 'assign': {
       const varName = getIdentifierString(node.args[0]);
