@@ -1,7 +1,7 @@
 import { TextRange } from './split-sentences';
 
 const wordRE = '[A-zÀ-ÿ-]+';
-const endNumberRE = '[0-9]';
+const endNumberRE = '[0-9)]';
 const middleNumberRE = '[0-9,\'./_()]';
 const startNumberRE = '[-0-9]';
 const numberRE = `${startNumberRE}${middleNumberRE}+${endNumberRE}` +

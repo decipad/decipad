@@ -118,9 +118,14 @@ it('splits non-number text with parens', () => {
         "text": "parens",
       },
       Object {
-        "length": 2,
+        "length": 1,
         "offset": 23,
-        "text": ").",
+        "text": ")",
+      },
+      Object {
+        "length": 1,
+        "offset": 24,
+        "text": ".",
       },
     ]
   `);

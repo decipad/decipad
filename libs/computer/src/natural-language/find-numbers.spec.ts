@@ -181,9 +181,9 @@ it('findSeparators', () => {
 
 describe('normalizeNumber', () => {
   it('removes underscores', () => {
-    expect(normalizeNumber('_3_4_')).toBe('34');
+    expect(normalizeNumber('_3_4_').normalized).toBe('34');
   });
   it('removes spaces', () => {
-    expect(normalizeNumber('4 000 000')).toBe('4000000');
+    expect(normalizeNumber('4 000 000').normalized).toBe('4000000');
   });
 });
