@@ -1,9 +1,9 @@
-import { Path } from 'slate';
+import { BaseRange, Path } from 'slate';
 import { Unit } from "@decipad/language";
 import { TextRange } from './split-sentences';
 import { normalizeUnitName, parseUnit } from '@decipad/language';
 import { tokenize } from './tokenize';
-import { normalizeNumber } from './find-numbers';
+import { normalizeNumber, NumberSeparators } from './find-numbers';
 
 export interface TextSentence {
   paragraphPath: Path,
@@ -346,14 +346,19 @@ interface BaseInlineVariable {
   name?: TextRange,
   unit?: TextRange,
 };
+type NumberTextRange = TextRange & {
+  normalized: string,
+  value?: number,
+  separators: NumberSeparators
+}
 interface InlineNumber extends BaseInlineVariable {
   varType: 'number',
-  number: TextRange 
+  number: NumberTextRange
 };
 interface InlineNumberRange extends BaseInlineVariable {
   varType: 'numberRange',
-  lowerLimit: TextRange,
-  upperLimit: TextRange
+  lowerLimit: NumberTextRange,
+  upperLimit: NumberTextRange
 };
 export type InlineVariable = InlineNumber | InlineNumberRange;
 
@@ -372,3 +377,4 @@ export const findInlineVariables = (s: AnnotatedSentence, dispatch: {[name: stri
   }
   return res;
 }
+

@@ -24,7 +24,7 @@ export const findNumberCandidates = (text: string): TextRange[] => {
 // 3 if there are more, decimal is fixed
 //   d. check whether there is only one other, possibly repeated multiple times
 
-interface FindSeparatorsResult {
+export interface NumberSeparators {
   unknown?: string,
   decimal?: string,
   thousands?: string,
@@ -32,7 +32,7 @@ interface FindSeparatorsResult {
   noSepChars?: true
 };
 
-export const findSeparators = (str: string): FindSeparatorsResult => {
+export const findSeparators = (str: string): NumberSeparators => {
   const thouChars = new Set(["'", ',', '.', '_', ' ', '\\t']);
   const decChars = new Set(["'", ',', '.', '·']);
   const chars = new Set([...thouChars, ...decChars]);
@@ -71,11 +71,11 @@ export const findSeparators = (str: string): FindSeparatorsResult => {
   return {tooManySepChars: true};
 };
 
-interface NormalizedNumber {
+export interface NormalizedNumber {
   original: string,
   normalized: string,
   value?: number,
-  separators: FindSeparatorsResult
+  separators: NumberSeparators
 }
 export const normalizeNumber = (text: string): NormalizedNumber => {
   let res = text;

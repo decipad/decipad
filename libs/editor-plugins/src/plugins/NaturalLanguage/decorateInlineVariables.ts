@@ -7,6 +7,7 @@ import {
   findInlineVariables,
   AnnotatedSentence,
   Computer,
+  NormalizedNumber,
 } from '@decipad/computer';
 
 import { MyDecorate, MyDecorateEntry, MyElement } from '@decipad/editor-types';
@@ -36,7 +37,7 @@ export const decorateInlineVariables =
       findInlineVariables(s, varDefPatterns)
     );
     console.log('XXXXXXXXXXx', {inlineVars})
-    const decorations: RangeWithInlineVariableComponentType[] =
+    const decorations: RangeWithInlineVariable[] =
       inlineVars.flatMap((iv) => {
         let res = [];
         if (iv.name) {
@@ -69,6 +70,9 @@ export const decorateInlineVariables =
               offset: iv.number.offset + iv.number.length,
             },
             type: 'number' as const,
+            normalized: iv.number.normalized,
+            separators: iv.number.separators,
+            value: iv.number.value,
             [DECORATE_INLINE_VARIABLE]: true as const,
           });
         }
@@ -79,6 +83,9 @@ export const decorateInlineVariables =
               path: iv.paragraphPath,
               offset: iv.lowerLimit.offset + iv.lowerLimit.length,
             },
+            normalized: iv.lowerLimit.normalized,
+            separators: iv.lowerLimit.separators,
+            value:      iv.lowerLimit.value,
             type: 'lowerLimit' as const,
             [DECORATE_INLINE_VARIABLE]: true as const,
           });
@@ -89,6 +96,9 @@ export const decorateInlineVariables =
               offset: iv.upperLimit.offset + iv.upperLimit.length,
             },
             type: 'upperLimit' as const,
+            normalized: iv.upperLimit.normalized,
+            separators: iv.upperLimit.separators,
+            value:      iv.upperLimit.value,
             [DECORATE_INLINE_VARIABLE]: true as const,
           });
         }
@@ -99,7 +109,7 @@ export const decorateInlineVariables =
   };
 
 const removeOverlapingDecorations = (
-  decorations: RangeWithInlineVariableComponentType[]
+  decorations: RangeWithInlineVariable[]
 ) => {
   const res = [];
   const decs = decorations.sort(
@@ -122,8 +132,8 @@ const removeOverlapingDecorations = (
 // sorting by length is not enough
 // must take into account ranges already taken
 const decorationsOverlap = (
-  d1: RangeWithInlineVariableComponentType,
-  d2: RangeWithInlineVariableComponentType
+  d1: RangeWithInlineVariable,
+  d2: RangeWithInlineVariable
 ) => {
   if (
     d2.anchor.offset >= d1.anchor.offset &&
@@ -140,7 +150,12 @@ const decorationsOverlap = (
   return false;
 };
 
+type RangeWithInlineNumber = BaseRange & Omit<NormalizedNumber, 'original'> & {
+  type: 'number' | 'lowerLimit' | 'upperLimit',
+  [DECORATE_INLINE_VARIABLE]: true;
+}
 type RangeWithInlineVariableComponentType = BaseRange & {
-  type: 'number' | 'name' | 'unit' | 'lowerLimit' | 'upperLimit';
+  type: | 'name' | 'unit' 
   [DECORATE_INLINE_VARIABLE]: true;
 };
+export type RangeWithInlineVariable = RangeWithInlineNumber | RangeWithInlineVariableComponentType;
