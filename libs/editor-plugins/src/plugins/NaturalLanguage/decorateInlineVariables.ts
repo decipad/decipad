@@ -10,8 +10,12 @@ import {
   NormalizedNumber,
 } from '@decipad/computer';
 
-import { MyDecorate, MyDecorateEntry, MyElement } from '@decipad/editor-types';
-import { DECORATE_INLINE_VARIABLE } from '@decipad/editor-types';
+import {
+  DECORATE_INLINE_VARIABLE,
+  MyDecorate,
+  MyDecorateEntry,
+  MyElement,
+} from '@decipad/editor-types';
 import { BaseRange } from 'slate';
 import { getNodeString, isElement } from '@udecode/plate';
 import { evaluateSimpleFraction } from 'libs/language/src/interpreter';
@@ -30,7 +34,7 @@ export const decorateInlineVariables =
       paragraphPath: p.path!,
       ...s,
     }));
-    let annotatedSents: AnnotatedSentence[] = [];
+    const annotatedSents: AnnotatedSentence[] = [];
     for (const s of sentences) {
       const as = annotateTokens(s, computer.getUsedUnits());
       annotatedSents.push(as);
@@ -40,7 +44,7 @@ export const decorateInlineVariables =
       findInlineVariables(s, varDefPatterns)
     );
     const decorations: RangeWithInlineVariable[] = inlineVars.flatMap((iv) => {
-      let res = [];
+      const res = [];
       if (iv.name) {
         res.push({
           anchor: { path: iv.paragraphPath, offset: iv.name.offset },
@@ -73,10 +77,17 @@ export const decorateInlineVariables =
           type: 'number' as const,
           ...iv.number,
           value:
-            iv.number.parsed?.type === 'literal' && iv.number.parsed.args[0] === 'number'
+            iv.number.parsed?.type === 'literal' &&
+            iv.number.parsed.args[0] === 'number'
               ? computer.formatNumber(null, iv.number.parsed.args[1], 10)
               : iv.number?.parsed?.type === 'function-call'
-              ? computer.formatNumber(null, evaluateSimpleFraction(iv.number.parsed as SimpleFraction).getData() as FractionLike, 10)
+              ? computer.formatNumber(
+                  null,
+                  evaluateSimpleFraction(
+                    iv.number.parsed as SimpleFraction
+                  ).getData() as FractionLike,
+                  10
+                )
               : undefined,
           [DECORATE_INLINE_VARIABLE]: true as const,
         });
