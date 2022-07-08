@@ -40,10 +40,12 @@ expect.addSnapshotSerializer(typeSnapshotSerializer);
 
 afterEach(() => {
   nilCtx.nodeTypes = new Map();
+  nilCtx.usedUnits = new Set();
   const newContext = makeContext();
   if (!dequal(nilCtx, newContext)) {
     newContext.previous = nilCtx.previous;
     if (!dequal(nilCtx, newContext)) {
+      console.log('XXXXXXXXXXX', {nilCtx, newContext})
       // Restore to avoid failing further stillEmpty checks
       nilCtx = makeContext();
       throw new Error('sanity check failed: nilCtx was modified');
