@@ -23,7 +23,7 @@ export const split = (text: string) => {
 
 export const tokenize = (text: string) => {
   const tokenCandidates = split(text).filter((s) => /\S/.test(s.text));
-  let tokens = mergeNumbers(tokenCandidates, text);
+  const tokens = mergeNumbers(tokenCandidates, text);
   return tokens;
 };
 

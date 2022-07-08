@@ -68,7 +68,9 @@ export const confidenceBoostPatterns: {
       { type: 'type', tokenType: 'number' },
     ],
     action: (s: PatternMatchResults) => {
-      s.tokens[0].annotation!.confidence += 1;
+      if (s.tokens[0].annotation) {
+        s.tokens[0].annotation.confidence += 1;
+      }
       return s.tokens;
     },
   },
@@ -79,7 +81,9 @@ export const confidenceBoostPatterns: {
       { type: 'type', tokenType: 'number' },
     ],
     action: (s: PatternMatchResults) => {
-      s.tokens[0].annotation!.confidence += 3;
+      if (s.tokens[0].annotation) {
+        s.tokens[0].annotation.confidence += 3;
+      }
       return s.tokens;
     },
   },
@@ -89,7 +93,9 @@ export const confidenceBoostPatterns: {
       { type: 'type', tokenType: 'unit' },
     ],
     action: (s: PatternMatchResults) => {
-      s.tokens[1].annotation!.confidence += 1;
+      if (s.tokens[1].annotation) {
+        s.tokens[1].annotation.confidence += 1;
+      }
       return s.tokens;
     },
   },
@@ -222,6 +228,7 @@ export const tokenMatches = (token: AnnotatedToken, match: TokenMatch) => {
     return false;
   }
   if (match.type === 'wildcard') {
+    // PASS
   }
   return true;
 };

@@ -6,7 +6,6 @@ import {
   getDefined,
   getIdentifierString,
   multiplyMultipliers,
-  block,
 } from '../utils';
 import { dateNodeToTimeUnit, getDateFromAstForm } from '../date';
 import { resolve as resolveData } from '../data';
@@ -17,7 +16,7 @@ import { Scalar, Range, Date, Column, Value, UnknownValue } from './Value';
 import { evaluateTable, getProperty } from '../tables/evaluate';
 import { evaluateData } from './data';
 import { getDateSequenceIncrement } from '../infer/sequence';
-import { inferProgram, makeContext } from '../infer';
+import { makeContext } from '../infer';
 import { RuntimeError } from '.';
 import { isPreviousRef } from '../previous-ref';
 import { evaluateMatrixRef, evaluateMatrixAssign } from '../matrix';
