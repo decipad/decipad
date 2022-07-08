@@ -1,9 +1,10 @@
-import { BaseRange, Path } from 'slate';
-import { Unit } from "@decipad/language";
+import { Path } from 'slate';
+import { parseOneExpression, Unit } from "@decipad/language";
 import { TextRange } from './split-sentences';
 import { normalizeUnitName, parseUnit } from '@decipad/language';
 import { tokenize } from './tokenize';
-import { normalizeNumber, NumberSeparators } from './find-numbers';
+import { NormalizedNumber, normalizeNumber } from './find-numbers';
+import { Computer } from '../computer';
 
 export interface TextSentence {
   paragraphPath: Path,
@@ -225,12 +226,27 @@ export const annotateTokens = (sentence: TextSentence, usedUnits: Set<string>) =
   return {...sentence, tokens};
 };
 
-const numberToken = (token: AnnotatedToken) => ({
+const tokenRange = (token: AnnotatedToken) => ({
   text: token.text,
   offset: token.offset,
   length: token.length,
-  ...normalizeNumber(token.text)
 });
+
+
+const numberToken = (token: AnnotatedToken) => {
+  const tR = tokenRange(token);
+  const nN = normalizeNumber(token.text);
+  let parsed;
+  try {
+    parsed = parseOneExpression(nN.normalized);
+  } catch (e) { }
+  return {
+    ...tR,
+    ...nN,
+    parsed
+  };
+};
+
 
 export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
   varNameIsNumberUnit: {
@@ -244,17 +260,9 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
       type: 'inlineVariable',
       paragraphPath: s.paragraphPath,
       varType: 'number',
-      name: {
-        text: s.tokens[0].text,
-        offset: s.tokens[0].offset,
-        length: s.tokens[0].length
-      },
+      name: tokenRange(s.tokens[0]),
       number: numberToken(s.tokens[2]),
-      unit:{
-        text: s.tokens[3].text,
-        offset: s.tokens[3].offset,
-        length: s.tokens[3].length
-      } 
+      unit: tokenRange(s.tokens[3]),
     })
   },
   varNameIsBetweenNumbers: {
@@ -271,18 +279,10 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
       type: 'inlineVariable',
       varType: 'numberRange',
       paragraphPath: s.paragraphPath,
-      name: {
-        text: s.tokens[0].text,
-        offset: s.tokens[0].offset,
-        length: s.tokens[0].length,
-      },
+      name: tokenRange(s.tokens[0]),
       lowerLimit: numberToken(s.tokens[3]),
       upperLimit: numberToken(s.tokens[5]),
-      unit: {
-        text: s.tokens[6].text,
-        offset: s.tokens[6].offset,
-        length: s.tokens[6].length,
-      },
+      unit: tokenRange(s.tokens[6]),
     }),
   },
   numberUnitOfVariable: {
@@ -296,17 +296,9 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
       type: 'inlineVariable',
       varType: 'number',
       paragraphPath: s.paragraphPath,
-      name: {
-        text: s.tokens[3].text,
-        offset: s.tokens[3].offset,
-        length: s.tokens[3].length
-      },
+      name: tokenRange(s.tokens[3]),
       number: numberToken(s.tokens[0]),
-      unit:{
-        text: s.tokens[1].text,
-        offset: s.tokens[1].offset,
-        length: s.tokens[1].length
-      } 
+      unit: tokenRange(s.tokens[1]),
     })
   },
   numberVariable: {
@@ -319,11 +311,7 @@ export const varDefPatterns: {[name: string]: InlineVarPatternDispatch} = {
       varType: 'number',
       paragraphPath: s.paragraphPath,
       number: numberToken(s.tokens[0]),
-      unit:{
-        text: s.tokens[1].text,
-        offset: s.tokens[1].offset,
-        length: s.tokens[1].length
-      } 
+      unit: tokenRange(s.tokens[1]),
     })
   },
   number: {
@@ -346,11 +334,7 @@ interface BaseInlineVariable {
   name?: TextRange,
   unit?: TextRange,
 };
-type NumberTextRange = TextRange & {
-  normalized: string,
-  value?: number,
-  separators: NumberSeparators
-}
+type NumberTextRange = TextRange & NormalizedNumber;
 interface InlineNumber extends BaseInlineVariable {
   varType: 'number',
   number: NumberTextRange

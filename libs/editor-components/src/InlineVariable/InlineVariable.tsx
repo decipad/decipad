@@ -1,5 +1,5 @@
 import { PlateComponent, RichText } from '@decipad/editor-types';
-import { brand600, orange600, purple400, red600, teal600 } from '@decipad/ui';
+import { brand600, orange600, purple400, teal600 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { NormalizedNumber } from '@decipad/computer';
 import { atoms } from '@decipad/ui';
@@ -17,10 +17,6 @@ const limitStyles = css({
   color: teal600.rgb,
 });
 
-const highlightStyles = css({
-  borderBottom: `1px dotted ${red600.rgb}`,
-  color: red600.rgb,
-});
 
 type NumberComponent = {
   type: 'number' | 'lowerLimit' | 'upperLimit';

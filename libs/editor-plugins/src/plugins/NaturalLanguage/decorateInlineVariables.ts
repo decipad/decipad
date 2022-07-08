@@ -36,7 +36,6 @@ export const decorateInlineVariables =
     const inlineVars = annotatedSents.flatMap((s) =>
       findInlineVariables(s, varDefPatterns)
     );
-    console.log('XXXXXXXXXXx', {inlineVars})
     const decorations: RangeWithInlineVariable[] =
       inlineVars.flatMap((iv) => {
         let res = [];
@@ -70,9 +69,10 @@ export const decorateInlineVariables =
               offset: iv.number.offset + iv.number.length,
             },
             type: 'number' as const,
-            normalized: iv.number.normalized,
-            separators: iv.number.separators,
-            value: iv.number.value,
+            ...iv.number,
+            value: iv.number.parsed?.type === 'literal' && iv.number.parsed.args[0] === 'number' ?
+                    computer.formatNumber(null, iv.number.parsed.args[1], 10) :
+                    null,
             [DECORATE_INLINE_VARIABLE]: true as const,
           });
         }
@@ -83,10 +83,7 @@ export const decorateInlineVariables =
               path: iv.paragraphPath,
               offset: iv.lowerLimit.offset + iv.lowerLimit.length,
             },
-            normalized: iv.lowerLimit.normalized,
-            separators: iv.lowerLimit.separators,
-            value:      iv.lowerLimit.value,
-            type: 'lowerLimit' as const,
+            ...iv.lowerLimit,
             [DECORATE_INLINE_VARIABLE]: true as const,
           });
           res.push({
@@ -96,9 +93,7 @@ export const decorateInlineVariables =
               offset: iv.upperLimit.offset + iv.upperLimit.length,
             },
             type: 'upperLimit' as const,
-            normalized: iv.upperLimit.normalized,
-            separators: iv.upperLimit.separators,
-            value:      iv.upperLimit.value,
+            ...iv.upperLimit,
             [DECORATE_INLINE_VARIABLE]: true as const,
           });
         }

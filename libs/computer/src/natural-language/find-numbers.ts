@@ -1,3 +1,4 @@
+import { AST } from '..';
 import { TextRange } from './split-sentences';
 
 export const findNumberCandidates = (text: string): TextRange[] => {
@@ -72,9 +73,9 @@ export const findSeparators = (str: string): NumberSeparators => {
 };
 
 export interface NormalizedNumber {
-  original: string,
+  original?: string,
   normalized: string,
-  value?: number,
+  parsed?: AST.Expression,
   separators: NumberSeparators
 }
 export const normalizeNumber = (text: string): NormalizedNumber => {
