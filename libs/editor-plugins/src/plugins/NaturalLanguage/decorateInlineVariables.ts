@@ -84,6 +84,7 @@ export const decorateInlineVariables =
               offset: iv.lowerLimit.offset + iv.lowerLimit.length,
             },
             ...iv.lowerLimit,
+            type: 'lowerLimit' as const,
             [DECORATE_INLINE_VARIABLE]: true as const,
           });
           res.push({
@@ -103,6 +104,10 @@ export const decorateInlineVariables =
     return decs;
   };
 
+// FIXME
+// this does not prevent overlapping decorations
+// sorting by length is not enough
+// must take into account ranges already taken
 const removeOverlapingDecorations = (
   decorations: RangeWithInlineVariable[]
 ) => {
@@ -115,17 +120,17 @@ const removeOverlapingDecorations = (
     if (!res.length) {
       res.push(d);
     }
-    if (!decorationsOverlap(d, res[res.length - 1])) {
+    let overlap = false;
+    for(const r of res){
+      if(decorationsOverlap(d, r)){ overlap = true; }
+    }
+    if(!overlap){
       res.push(d);
     }
   }
   return res;
 };
 
-// FIXME
-// this does not prevent overlapping decorations
-// sorting by length is not enough
-// must take into account ranges already taken
 const decorationsOverlap = (
   d1: RangeWithInlineVariable,
   d2: RangeWithInlineVariable

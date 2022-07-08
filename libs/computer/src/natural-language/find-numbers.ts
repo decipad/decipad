@@ -76,6 +76,7 @@ export interface NormalizedNumber {
   original?: string,
   normalized: string,
   parsed?: AST.Expression,
+  value?: string,
   separators: NumberSeparators
 }
 export const normalizeNumber = (text: string): NormalizedNumber => {

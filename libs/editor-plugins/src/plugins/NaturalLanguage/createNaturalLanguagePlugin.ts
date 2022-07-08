@@ -9,7 +9,6 @@ export const createNaturalLanguagePlugin = (
 ): MyPlatePlugin => {
   return {
     key: ELEMENT_PARAGRAPH,
-    isElement: true,
     decorate: decorateInlineVariables(computer, ELEMENT_PARAGRAPH),
   };
 };
