@@ -2,6 +2,7 @@
   "version": 2,
   "projects": {
     "backend": "apps/backend",
+    "web": "apps/web",
     "backend-analytics": "libs/backend-analytics",
     "backend-test-sandbox": "libs/backend-test-sandbox",
     "backend-trace": "libs/backend-trace",
