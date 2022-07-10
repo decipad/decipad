@@ -6,7 +6,7 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useSelection } from '@decipad/editor-utils';
+import { isElementOfType, useSelection } from '@decipad/editor-utils';
 import { atoms, molecules, organisms } from '@decipad/ui';
 import { useAtom } from 'jotai';
 import { isCollapsed, findNodePath } from '@udecode/plate';
@@ -33,14 +33,16 @@ export const TableCell: PlateComponent = ({
   const [, dropTarget] = useDropColumn(editor, element!);
   const direction = useColumnDropDirection(editor, element!);
 
-  const type = element?.type;
-  if (!element || (type !== ELEMENT_TH && type !== ELEMENT_TD)) {
+  if (
+    !isElementOfType(element, ELEMENT_TH) &&
+    !isElementOfType(element, ELEMENT_TD)
+  ) {
     throw new Error(
       `TableCell is meant to render table cells, not ${element?.type}`
     );
   }
 
-  const result = useTableColumnFormulaResult(element);
+  const formulaResult = useTableColumnFormulaResult(element);
 
   // series
   const cellType = useCellType(element);
@@ -65,7 +67,7 @@ export const TableCell: PlateComponent = ({
     );
   }, [editor, element, isColumnSelected, isSeriesColumn]);
 
-  if (result != null) {
+  if (formulaResult != null) {
     // IMPORTANT NOTE: do not remove the children elements from rendering.
     // Even though they're one element with an empty text property, their absence triggers
     // an uncaught exception in slate-react.
@@ -73,7 +75,7 @@ export const TableCell: PlateComponent = ({
     // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
     return (
       <molecules.FormulaTableData
-        result={<organisms.CodeResult {...result} />}
+        result={<organisms.CodeResult {...formulaResult} />}
         {...attributes}
       >
         {children}

@@ -66,6 +66,7 @@ function cellFormulaResult$(
       if (table) {
         const type = table.type.columnTypes[columnIndex];
         const value = table.value[columnIndex]?.[rowIndex];
+
         if (type && value) {
           return { type, value };
         }
@@ -120,9 +121,10 @@ export function useTableColumnFormulaResult(
           : columnFormulaResult$(computer, tableContext.blockId, colIndex)
       ) as Observable<Result.Result<'table' | 'column'> | null>;
       sub = obs.subscribe(setResult);
+    } else {
+      setResult(null);
     }
     // When switching away from the "formula" type, remove the CodeResult element.
-    setResult(null);
 
     return () => sub?.unsubscribe();
   }, [computer, element, tableContext, coordinates]);

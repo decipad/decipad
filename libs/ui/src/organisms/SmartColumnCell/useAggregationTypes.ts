@@ -35,15 +35,15 @@ export const useAggregationTypes = ({
     return undefined;
   }, [columnIndex, editor, tablePath]);
 
-  // const formulaResult = useTableColumnFormulaResult(headerElement);
-  // console.log({ formulaResult });
-  // if (formulaResult) {
-  //   // it's a forumla, so we must infer the column type
-  //   return columnAggregationTypes({
-  //     ...column,
-  //     cellType: formulaResult.type as unknown as TableColumn['cellType'],
-  //   });
-  // }
+  const formulaResult = useTableColumnFormulaResult(headerElement);
+  console.log({ formulaResult });
+  if (formulaResult) {
+    // it's a forumla, so we must infer the column type
+    return columnAggregationTypes({
+      ...column,
+      cellType: formulaResult.type as unknown as TableColumn['cellType'],
+    });
+  }
 
   return columnAggregationTypes(column);
 };
