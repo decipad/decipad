@@ -42,7 +42,7 @@ export const columnAggregationTypes = (column: Column): AggregationType[] => {
         {
           name: `Latest ${cellType.date}`,
           shortName: 'Latest',
-          expression: (colRef) => `min(${colRef})`,
+          expression: (colRef) => `max(${colRef})`,
         },
         {
           name: `Time span`,
