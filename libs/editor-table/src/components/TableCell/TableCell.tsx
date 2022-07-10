@@ -10,7 +10,7 @@ import { isElementOfType, useSelection } from '@decipad/editor-utils';
 import { atoms, molecules, organisms } from '@decipad/ui';
 import { useAtom } from 'jotai';
 import { isCollapsed, findNodePath } from '@udecode/plate';
-import { useTableColumnFormulaResult } from '@decipad/react-contexts';
+import { useTableColumnFormulaResultForElement } from '@decipad/react-contexts';
 import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 import {
   useColumnDropDirection,
@@ -42,7 +42,7 @@ export const TableCell: PlateComponent = ({
     );
   }
 
-  const formulaResult = useTableColumnFormulaResult(element);
+  const formulaResult = useTableColumnFormulaResultForElement(element);
 
   // series
   const cellType = useCellType(element);

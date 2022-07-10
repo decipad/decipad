@@ -7,18 +7,16 @@ import {
 import {
   assertElementType,
   useElementMutatorCallback,
+  useNodePath,
 } from '@decipad/editor-utils';
 import { AvailableSwatchColor, organisms, UserIconKey } from '@decipad/ui';
 import { useMemo, useState } from 'react';
-import { findNodePath, selectedCellsAtom, withProviders } from '@udecode/plate';
+import { selectedCellsAtom, withProviders } from '@udecode/plate';
 import { Provider, useAtom } from 'jotai';
 import {
   EditorTableContext,
   EditorTableContextValue,
-  useEditorChange,
 } from '@decipad/react-contexts';
-import { Path } from 'slate';
-import { dequal } from 'dequal';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTable, useTableActions } from '../../hooks';
 import { useSelectedCells } from './useSelectedCells';
@@ -50,15 +48,7 @@ export const Table: PlateComponent = withProviders([
     [blockId, columns]
   );
 
-  const [tablePath, setTablePath] = useState<Path | undefined>();
-  useEditorChange(
-    (p) => {
-      setTablePath((previousPath) =>
-        dequal(previousPath, p) ? previousPath : p
-      );
-    },
-    () => findNodePath(editor, element)
-  );
+  const tablePath = useNodePath(element);
 
   const wideTable = columns.length >= WIDE_MIN_COL_COUNT;
 

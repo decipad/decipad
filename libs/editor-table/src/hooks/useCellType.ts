@@ -4,10 +4,12 @@ import {
   TableHeaderElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useEditorChange } from '@decipad/react-contexts';
+import {
+  useEditorChange,
+  useEditorTableContext,
+} from '@decipad/react-contexts';
 import { findNodePath } from '@udecode/plate';
 import { useEffect, useState } from 'react';
-import { useEditorTableContext } from '../contexts/EditorTableContext';
 
 export const useCellType = (
   element: TableCellElement | TableHeaderElement

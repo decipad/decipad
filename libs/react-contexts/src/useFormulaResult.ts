@@ -8,7 +8,6 @@ import {
   TableCellElement,
   TableHeaderElement,
   useTEditorRef,
-  ELEMENT_TD,
 } from '@decipad/editor-types';
 import { Computer, Result } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
@@ -91,14 +90,12 @@ const findFormulaCoordinates = (
   return [rowIndex, colIndex];
 };
 
-export function useTableColumnFormulaResult(
-  element: TableCellElement | TableHeaderElement | undefined
-): Result.Result<'table' | 'column'> | null {
+export function useTableColumnFormulaResultForElement(
+  element: TableCellElement | TableHeaderElement
+): Result.Result<'table'> | null {
   const editor = useTEditorRef();
   const computer = useComputer();
-  const [result, setResult] = useState<Result.Result<
-    'table' | 'column'
-  > | null>(null);
+  const [result, setResult] = useState<Result.Result<'table'> | null>(null);
   const tableContext = useEditorTableContext();
 
   const coordinates = findFormulaCoordinates(editor, element);
@@ -110,24 +107,45 @@ export function useTableColumnFormulaResult(
     const [rowIndex, colIndex] = coordinates;
     let sub: Subscription;
     if (tableContext.cellTypes[colIndex]?.kind === 'table-formula') {
-      const obs = (
-        element.type === ELEMENT_TD
-          ? cellFormulaResult$(
-              computer,
-              tableContext.blockId,
-              rowIndex,
-              colIndex
-            )
-          : columnFormulaResult$(computer, tableContext.blockId, colIndex)
-      ) as Observable<Result.Result<'table' | 'column'> | null>;
-      sub = obs.subscribe(setResult);
+      sub = cellFormulaResult$(
+        computer,
+        tableContext.blockId,
+        rowIndex,
+        colIndex
+      ).subscribe(setResult);
     } else {
+      // When switching away from the "formula" type, remove the CodeResult element.
       setResult(null);
     }
-    // When switching away from the "formula" type, remove the CodeResult element.
 
     return () => sub?.unsubscribe();
   }, [computer, element, tableContext, coordinates]);
+
+  return result;
+}
+
+export function useTableColumnFormulaResultForColumn(
+  colIndex: number
+): Result.Result<'column'> | null {
+  const computer = useComputer();
+  const [result, setResult] = useState<Result.Result<'column'> | null>(null);
+  const tableContext = useEditorTableContext();
+
+  useEffect(() => {
+    let sub: Subscription;
+    if (tableContext.cellTypes[colIndex]?.kind === 'table-formula') {
+      sub = columnFormulaResult$(
+        computer,
+        tableContext.blockId,
+        colIndex
+      ).subscribe(setResult);
+    } else {
+      // When switching away from the "formula" type, remove the CodeResult element.
+      setResult(null);
+    }
+
+    return () => sub?.unsubscribe();
+  }, [computer, tableContext, colIndex]);
 
   return result;
 }

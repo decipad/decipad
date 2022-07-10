@@ -7,7 +7,7 @@ import { Select } from '../../atoms';
 import { Column } from '../../types';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { AggregationType } from './columnAggregationTypes';
-import { useAggregationTypes } from './useAggregationTypes';
+import { useColumnAggregationTypes } from './useColumnAggregationTypes';
 
 interface SmartColumnCellProps {
   tableName: string;
@@ -29,7 +29,7 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
   const [selectedAggregationType, setSelectedAggregationType] = useState<
     AggregationType | undefined
   >();
-  const availableAggregationTypes = useAggregationTypes({
+  const availableAggregationTypes = useColumnAggregationTypes({
     column,
     tablePath,
     columnIndex,
