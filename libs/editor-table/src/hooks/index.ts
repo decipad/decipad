@@ -7,3 +7,4 @@ export * from './useFormulaResult';
 export * from './useIsCellSelected';
 export * from './useCellType';
 export * from './useIsColumnSelected';
+export * from './useTable';

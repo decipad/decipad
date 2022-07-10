@@ -78,6 +78,11 @@ export const columnAggregationTypes = (column: Column): AggregationType[] => {
           name: 'Span',
           expression: (colRef) => `max(${colRef}) - min(${colRef})`,
         },
+        {
+          name: 'Count unique values',
+          shortName: 'unique',
+          expression: (colRef) => `count(unique(${colRef}))`,
+        },
       ];
     case 'string':
       return [

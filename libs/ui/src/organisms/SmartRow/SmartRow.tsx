@@ -4,10 +4,6 @@ import { table } from '../../styles';
 import { Column } from '../../types';
 import { SmartColumnCell } from '../SmartColumnCell/SmartColumnCell';
 
-interface SmartRowProps {
-  columns: Column[];
-}
-
 const smartRowStyles = css({
   border: 0,
 });
@@ -16,7 +12,12 @@ const smartRowCellStyles = css({
   border: 0,
 });
 
-export const SmartRow: FC<SmartRowProps> = ({ columns }) => {
+interface SmartRowProps {
+  tableName: string;
+  columns: Column[];
+}
+
+export const SmartRow: FC<SmartRowProps> = ({ tableName, columns }) => {
   return (
     <tr
       css={[
@@ -28,10 +29,13 @@ export const SmartRow: FC<SmartRowProps> = ({ columns }) => {
         }),
       ]}
     >
-      <th colSpan={1}></th>
+      <th></th>
       {columns.map((column, index) => (
         <th css={smartRowCellStyles} key={index}>
-          <SmartColumnCell column={column}></SmartColumnCell>
+          <SmartColumnCell
+            tableName={tableName}
+            column={column}
+          ></SmartColumnCell>
         </th>
       ))}
     </tr>

@@ -17,7 +17,7 @@ import {
   EditorTableContext,
   EditorTableContextValue,
 } from '../../contexts/EditorTableContext';
-import { useTableActions } from '../../hooks';
+import { useTable, useTableActions } from '../../hooks';
 import { useSelectedCells } from './useSelectedCells';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
 
@@ -39,16 +39,7 @@ export const Table: PlateComponent = withProviders([
 
   useSelectedCells();
 
-  const tableHeaders = element.children[1].children;
-
-  const columns = useMemo(
-    () =>
-      tableHeaders.map((th) => ({
-        name: th.children[0].text,
-        cellType: th.cellType,
-      })),
-    [tableHeaders]
-  );
+  const { name, columns } = useTable(element);
 
   const blockId = element.id;
   const contextValue: EditorTableContextValue = useMemo(
@@ -77,6 +68,7 @@ export const Table: PlateComponent = withProviders([
           <EditorTableContext.Provider value={contextValue}>
             <TableDndProvider editor={editor} table={element}>
               <organisms.EditorTable
+                tableName={name}
                 onChangeIcon={saveIcon}
                 onChangeColor={saveColor}
                 icon={(element.icon ?? 'Table') as UserIconKey}

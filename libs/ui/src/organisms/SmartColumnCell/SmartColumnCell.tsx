@@ -1,18 +1,27 @@
-import { FC, useCallback, useMemo, useState } from 'react';
+import { Result } from '@decipad/computer';
+import { useComputer } from '@decipad/react-contexts';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { EMPTY } from 'rxjs';
+import { useObservable } from 'rxjs-hooks';
 import { Select } from '../../atoms';
 import { Column } from '../../types';
+import { CodeResult } from '../CodeResult/CodeResult';
 import {
   AggregationType,
   columnAggregationTypes,
 } from './columnAggregationTypes';
 
 interface SmartColumnCellProps {
+  tableName: string;
   column: Column;
 }
 
 const aggregationTypeToOption = (aggType: AggregationType) => aggType.name;
 
-export const SmartColumnCell: FC<SmartColumnCellProps> = ({ column }) => {
+export const SmartColumnCell: FC<SmartColumnCellProps> = ({
+  tableName,
+  column,
+}) => {
   const availableAggregationTypes = useMemo(
     () => columnAggregationTypes(column),
     [column]
@@ -24,9 +33,8 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({ column }) => {
 
   const onSelectedAggregationChange = useCallback(
     (name: string) => {
-      const aggType = availableAggregationTypes.find(
-        (agg) => agg.name === name
-      );
+      const aggType =
+        name && availableAggregationTypes.find((agg) => agg.name === name);
       if (aggType) {
         setSelectedAggregationType(aggType);
       }
@@ -34,11 +42,33 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({ column }) => {
     [availableAggregationTypes]
   );
 
+  const computer = useComputer();
+  const expression = useMemo(() => {
+    const columnRef = `${tableName}.${column.name}`;
+    return selectedAggregationType?.expression(columnRef);
+  }, [column.name, selectedAggregationType, tableName]);
+
+  const [result, setResult] = useState<Result.Result | null>(null);
+
+  useEffect(() => {
+    const sub = (
+      (expression && computer.expressionResultFromText$(expression)) ||
+      EMPTY
+    ).subscribe(setResult);
+    return () => sub.unsubscribe();
+  }, [computer, expression]);
+
   return (
-    <Select
-      options={availableAggregationTypes?.map(aggregationTypeToOption) ?? []}
-      value={selectedAggregationType?.name}
-      onChange={onSelectedAggregationChange}
-    ></Select>
+    <div>
+      <Select
+        options={[
+          '',
+          ...(availableAggregationTypes?.map(aggregationTypeToOption) ?? []),
+        ]}
+        value={selectedAggregationType?.name}
+        onChange={onSelectedAggregationChange}
+      ></Select>
+      {result && <CodeResult variant="inline" {...result} />}
+    </div>
   );
 };
