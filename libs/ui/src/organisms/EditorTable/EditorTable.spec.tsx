@@ -4,6 +4,7 @@ import { getNumberType, getStringType } from '../../utils';
 import { EditorTable } from './EditorTable';
 
 const defaultProps: ComponentProps<typeof EditorTable> = {
+  tableName: 'TableName',
   columns: [
     {
       name: 'FirstName',

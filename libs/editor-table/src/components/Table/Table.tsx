@@ -10,13 +10,16 @@ import {
 } from '@decipad/editor-utils';
 import { AvailableSwatchColor, organisms, UserIconKey } from '@decipad/ui';
 import { useMemo, useState } from 'react';
-import { selectedCellsAtom, withProviders } from '@udecode/plate';
+import { findNodePath, selectedCellsAtom, withProviders } from '@udecode/plate';
 import { Provider, useAtom } from 'jotai';
-import { WIDE_MIN_COL_COUNT } from '../../constants';
 import {
   EditorTableContext,
   EditorTableContextValue,
-} from '../../contexts/EditorTableContext';
+  useEditorChange,
+} from '@decipad/react-contexts';
+import { Path } from 'slate';
+import { dequal } from 'dequal';
+import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTable, useTableActions } from '../../hooks';
 import { useSelectedCells } from './useSelectedCells';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
@@ -47,6 +50,16 @@ export const Table: PlateComponent = withProviders([
     [blockId, columns]
   );
 
+  const [tablePath, setTablePath] = useState<Path | undefined>();
+  useEditorChange(
+    (p) => {
+      setTablePath((previousPath) =>
+        dequal(previousPath, p) ? previousPath : p
+      );
+    },
+    () => findNodePath(editor, element)
+  );
+
   const wideTable = columns.length >= WIDE_MIN_COL_COUNT;
 
   return (
@@ -69,6 +82,7 @@ export const Table: PlateComponent = withProviders([
             <TableDndProvider editor={editor} table={element}>
               <organisms.EditorTable
                 tableName={name}
+                tablePath={tablePath}
                 onChangeIcon={saveIcon}
                 onChangeColor={saveColor}
                 icon={(element.icon ?? 'Table') as UserIconKey}

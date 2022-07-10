@@ -92,7 +92,12 @@ export const columnAggregationTypes = (column: Column): AggregationType[] => {
           expression: (colRef) => `count(unique(${colRef}))`,
         },
       ];
-    case 'series':
+    case 'series': {
+      return columnAggregationTypes({
+        ...column,
+        cellType: { ...cellType, kind: 'date', date: 'day' },
+      });
+    }
     case 'table-formula':
       return [];
   }

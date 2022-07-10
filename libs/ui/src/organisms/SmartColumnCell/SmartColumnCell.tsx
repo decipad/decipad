@@ -2,34 +2,38 @@ import { Result } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { EMPTY } from 'rxjs';
-import { useObservable } from 'rxjs-hooks';
+import { Path } from 'slate';
 import { Select } from '../../atoms';
 import { Column } from '../../types';
 import { CodeResult } from '../CodeResult/CodeResult';
-import {
-  AggregationType,
-  columnAggregationTypes,
-} from './columnAggregationTypes';
+import { AggregationType } from './columnAggregationTypes';
+import { useAggregationTypes } from './useAggregationTypes';
 
 interface SmartColumnCellProps {
   tableName: string;
+  tablePath?: Path;
   column: Column;
+  columnIndex: number;
 }
 
 const aggregationTypeToOption = (aggType: AggregationType) => aggType.name;
 
 export const SmartColumnCell: FC<SmartColumnCellProps> = ({
   tableName,
+  tablePath,
   column,
+  columnIndex,
 }) => {
-  const availableAggregationTypes = useMemo(
-    () => columnAggregationTypes(column),
-    [column]
-  );
+  const computer = useComputer();
 
   const [selectedAggregationType, setSelectedAggregationType] = useState<
     AggregationType | undefined
   >();
+  const availableAggregationTypes = useAggregationTypes({
+    column,
+    tablePath,
+    columnIndex,
+  });
 
   const onSelectedAggregationChange = useCallback(
     (name: string) => {
@@ -42,7 +46,6 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
     [availableAggregationTypes]
   );
 
-  const computer = useComputer();
   const expression = useMemo(() => {
     const columnRef = `${tableName}.${column.name}`;
     return selectedAggregationType?.expression(columnRef);

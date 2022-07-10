@@ -63,6 +63,7 @@ const tableWrapperStyles = css({
 
 interface EditorTableProps {
   readonly tableName: string;
+  readonly tablePath?: number[];
   readonly icon: UserIconKey;
   readonly color: AvailableSwatchColor;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
@@ -79,6 +80,7 @@ interface EditorTableProps {
 export const EditorTable: FC<EditorTableProps> = ({
   onAddRow,
   tableName,
+  tablePath,
   columns,
   children,
   dropRef,
@@ -116,7 +118,11 @@ export const EditorTable: FC<EditorTableProps> = ({
                   colSpan={columns.length + 1}
                   onAddRow={onAddRow}
                 />
-                <SmartRow tableName={tableName} columns={columns} />
+                <SmartRow
+                  tableName={tableName}
+                  tablePath={tablePath}
+                  columns={columns}
+                />
               </tfoot>
             </Table>
           </div>

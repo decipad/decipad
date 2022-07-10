@@ -10,11 +10,11 @@ import { useSelection } from '@decipad/editor-utils';
 import { atoms, molecules, organisms } from '@decipad/ui';
 import { useAtom } from 'jotai';
 import { isCollapsed, findNodePath } from '@udecode/plate';
+import { useTableColumnFormulaResult } from '@decipad/react-contexts';
 import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 import {
   useColumnDropDirection,
   useDropColumn,
-  useFormulaResult,
   useIsCellSelected,
   useCellType,
   useIsColumnSelected,
@@ -40,7 +40,7 @@ export const TableCell: PlateComponent = ({
     );
   }
 
-  const result = useFormulaResult(element);
+  const result = useTableColumnFormulaResult(element);
 
   // series
   const cellType = useCellType(element);
@@ -49,23 +49,20 @@ export const TableCell: PlateComponent = ({
     () => cellType && cellType.kind === 'series',
     [cellType]
   );
-  const editableProps = useMemo(() => {
+  const editable = useMemo(() => {
     const path = findNodePath(editor, element);
     if (path && path[path.length - 2] !== 2 && isSeriesColumn) {
       // first data row
-      return { isEditable: false };
+      return false;
     }
-    return { isEditable: true };
+    return true;
   }, [editor, element, isSeriesColumn]);
 
-  const disabledProps = useMemo(() => {
+  const disabled = useMemo(() => {
     const path = findNodePath(editor, element);
-    return isSeriesColumn &&
-      path &&
-      path[path.length - 2] !== 2 &&
-      isColumnSelected
-      ? { disabled: true }
-      : { disabled: false };
+    return (
+      isSeriesColumn && path && path[path.length - 2] !== 2 && isColumnSelected
+    );
   }, [editor, element, isColumnSelected, isSeriesColumn]);
 
   if (result != null) {
@@ -86,8 +83,8 @@ export const TableCell: PlateComponent = ({
 
   return (
     <atoms.TableData
-      {...editableProps}
-      {...disabledProps}
+      isEditable={editable}
+      disabled={disabled}
       isUserContent
       as="td"
       attributes={attributes}

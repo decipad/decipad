@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
+import { Path } from 'slate';
 import { table } from '../../styles';
 import { Column } from '../../types';
 import { SmartColumnCell } from '../SmartColumnCell/SmartColumnCell';
@@ -14,10 +15,15 @@ const smartRowCellStyles = css({
 
 interface SmartRowProps {
   tableName: string;
+  tablePath?: Path;
   columns: Column[];
 }
 
-export const SmartRow: FC<SmartRowProps> = ({ tableName, columns }) => {
+export const SmartRow: FC<SmartRowProps> = ({
+  tableName,
+  tablePath,
+  columns,
+}) => {
   return (
     <tr
       css={[
@@ -34,6 +40,8 @@ export const SmartRow: FC<SmartRowProps> = ({ tableName, columns }) => {
         <th css={smartRowCellStyles} key={index}>
           <SmartColumnCell
             tableName={tableName}
+            tablePath={tablePath}
+            columnIndex={index}
             column={column}
           ></SmartColumnCell>
         </th>
