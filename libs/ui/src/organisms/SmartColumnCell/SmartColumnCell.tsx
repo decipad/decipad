@@ -13,13 +13,10 @@ interface SmartColumnCellProps {
 const aggregationTypeToOption = (aggType: AggregationType) => aggType.name;
 
 export const SmartColumnCell: FC<SmartColumnCellProps> = ({ column }) => {
-  console.log({ column });
   const availableAggregationTypes = useMemo(
     () => columnAggregationTypes(column),
     [column]
   );
-
-  console.log({ availableAggregationTypes });
 
   const [selectedAggregationType, setSelectedAggregationType] = useState<
     AggregationType | undefined
@@ -39,7 +36,7 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({ column }) => {
 
   return (
     <Select
-      options={availableAggregationTypes.map(aggregationTypeToOption)}
+      options={availableAggregationTypes?.map(aggregationTypeToOption) ?? []}
       value={selectedAggregationType?.name}
       onChange={onSelectedAggregationChange}
     ></Select>
