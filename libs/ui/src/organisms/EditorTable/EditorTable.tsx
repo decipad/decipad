@@ -1,9 +1,8 @@
 import { noop } from '@decipad/utils';
-import type { TableColumn } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
-import { Table } from '..';
+import { SmartRow, Table } from '..';
 import { AddTableRowButton } from '../../molecules';
 import { editorLayout } from '../../styles';
 import {
@@ -14,6 +13,7 @@ import {
 import { TableWidth } from '../Table/Table';
 import { smallestDesktop } from '../../primitives';
 import { tableControlWidth } from '../../styles/table';
+import { Column } from '../../types';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = '100vw';
@@ -60,11 +60,6 @@ const tableWrapperStyles = css({
     minWidth: '0',
   },
 });
-
-interface Column {
-  name: string;
-  cellType: TableColumn['cellType'];
-}
 
 interface EditorTableProps {
   readonly icon: UserIconKey;
@@ -119,6 +114,7 @@ export const EditorTable: FC<EditorTableProps> = ({
                   colSpan={columns.length + 1}
                   onAddRow={onAddRow}
                 />
+                <SmartRow columns={columns} />
               </tfoot>
             </Table>
           </div>
