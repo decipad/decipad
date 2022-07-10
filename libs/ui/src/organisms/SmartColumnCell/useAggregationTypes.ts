@@ -1,7 +1,12 @@
 import { getNode, isElement } from '@udecode/plate';
 import { useMemo } from 'react';
 import { Path } from 'slate';
-import { ELEMENT_TH, useTEditorRef } from '@decipad/editor-types';
+import {
+  ELEMENT_TH,
+  TableCellType,
+  TableColumn,
+  useTEditorRef,
+} from '@decipad/editor-types';
 import { useTableColumnFormulaResult } from '@decipad/react-contexts';
 import {
   AggregationType,
@@ -30,11 +35,15 @@ export const useAggregationTypes = ({
     return undefined;
   }, [columnIndex, editor, tablePath]);
 
-  const formulaResult = useTableColumnFormulaResult(headerElement);
-  if (formulaResult) {
-    // it's a forumla, so we must infer the column type
-    return columnAggregationTypes({ ...column, cellType: formulaResult.type });
-  }
+  // const formulaResult = useTableColumnFormulaResult(headerElement);
+  // console.log({ formulaResult });
+  // if (formulaResult) {
+  //   // it's a forumla, so we must infer the column type
+  //   return columnAggregationTypes({
+  //     ...column,
+  //     cellType: formulaResult.type as unknown as TableColumn['cellType'],
+  //   });
+  // }
 
   return columnAggregationTypes(column);
 };
