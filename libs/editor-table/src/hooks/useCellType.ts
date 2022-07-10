@@ -9,6 +9,7 @@ import {
 import { getDefined } from '@decipad/utils';
 import { findNodePath, getChildren, getParentNode } from '@udecode/plate';
 import { dequal } from 'dequal';
+import { debounce } from 'lodash';
 import { useEffect, useState } from 'react';
 import { NodeEntry } from 'slate';
 
@@ -21,7 +22,7 @@ export const useCellType = (
   useEffect(() => {
     const { onChange } = editor;
 
-    const getCellType = () => {
+    const getCellType = debounce(() => {
       const path = findNodePath(editor, element);
       if (path) {
         const columnIndex = path[path.length - 1];
@@ -47,10 +48,12 @@ export const useCellType = (
           }
         }
       }
+    }, 1000);
+
+    editor.onChange = () => {
+      getCellType();
       onChange();
     };
-
-    editor.onChange = getCellType;
 
     getCellType();
 
