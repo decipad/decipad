@@ -85,7 +85,7 @@
     "@architect/destroy": "^3.0.3",
     "@architect/functions": "^5.1.0",
     "@babel/runtime": "^7.15.4",
-    "@chakra-ui/css-reset": "^1.1.3",
+    "@chakra-ui/css-reset": "^2.0.0",
     "@docusaurus/core": "2.0.0-beta.22",
     "@docusaurus/preset-classic": "2.0.0-beta.22",
     "@docusaurus/utils-validation": "2.0.0-beta.22",
