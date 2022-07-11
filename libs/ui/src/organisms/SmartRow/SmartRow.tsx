@@ -21,6 +21,11 @@ interface SmartRowProps {
   readonly onDragStartSmartCell?: (
     expression?: string | null
   ) => (e: DragEvent<HTMLDivElement>) => void;
+  readonly onSmartCellAggregationTypeChange: (
+    columnIndex: number,
+    aggType: string | undefined
+  ) => void;
+  readonly selectedSmartCellAggregationTypes?: Array<string | undefined>;
 }
 
 export const SmartRow: FC<SmartRowProps> = ({
@@ -28,6 +33,8 @@ export const SmartRow: FC<SmartRowProps> = ({
   tablePath,
   columns,
   onDragStartSmartCell = () => noop,
+  selectedSmartCellAggregationTypes = [],
+  onSmartCellAggregationTypeChange,
 }) => {
   return (
     <tr
@@ -45,6 +52,12 @@ export const SmartRow: FC<SmartRowProps> = ({
         <th css={smartRowCellStyles} key={index}>
           <SmartColumnCell
             onDragStartSmartCell={onDragStartSmartCell}
+            selectedSmartCellAggregationType={
+              selectedSmartCellAggregationTypes[index]
+            }
+            onSmartCellAggregationTypeChange={(aggType) =>
+              onSmartCellAggregationTypeChange(index, aggType?.name)
+            }
             tableName={tableName}
             tablePath={tablePath}
             columnIndex={index}

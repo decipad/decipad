@@ -79,6 +79,11 @@ interface EditorTableProps {
   readonly onDragStartSmartCell?: (
     expression?: string | null
   ) => (e: DragEvent<HTMLDivElement>) => void;
+  readonly selectedSmartCellAggregationTypes?: Array<string | undefined>;
+  readonly onSmartCellAggregationTypeChange?: (
+    columnIndex: number,
+    aggType: string | undefined
+  ) => void;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
@@ -92,9 +97,11 @@ export const EditorTable: FC<EditorTableProps> = ({
   color,
   tableWidth,
   isSelectingCell,
+  selectedSmartCellAggregationTypes,
   onChangeIcon = noop,
   onChangeColor = noop,
   onDragStartSmartCell = () => noop,
+  onSmartCellAggregationTypeChange = noop,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
 
@@ -125,6 +132,12 @@ export const EditorTable: FC<EditorTableProps> = ({
                 />
                 <SmartRow
                   onDragStartSmartCell={onDragStartSmartCell}
+                  onSmartCellAggregationTypeChange={
+                    onSmartCellAggregationTypeChange
+                  }
+                  selectedSmartCellAggregationTypes={
+                    selectedSmartCellAggregationTypes
+                  }
                   tableName={tableName}
                   tablePath={tablePath}
                   columns={columns}

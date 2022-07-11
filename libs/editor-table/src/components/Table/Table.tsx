@@ -36,12 +36,15 @@ export const Table: PlateComponent = withProviders([
   const saveIcon = useElementMutatorCallback(editor, element, 'icon');
   const saveColor = useElementMutatorCallback(editor, element, 'color');
 
-  const { onDelete, onAddRow } = useTableActions(editor, element);
+  const { onDelete, onAddRow, onChangeColumnAggregation } = useTableActions(
+    editor,
+    element
+  );
   const [selectedCells] = useAtom(selectedCellsAtom, tableScope);
 
   useSelectedCells();
 
-  const { name, columns } = useTable(element);
+  const { name, columns, headers } = useTable(element);
 
   const blockId = element.id;
   const contextValue: EditorTableContextValue = useMemo(
@@ -82,7 +85,11 @@ export const Table: PlateComponent = withProviders([
                 columns={columns}
                 tableWidth={wideTable ? 'WIDE' : 'SLIM'}
                 isSelectingCell={!!selectedCells}
+                selectedSmartCellAggregationTypes={headers.map(
+                  (h) => h.aggregation
+                )}
                 onDragStartSmartCell={onDragSmartCellResultStarted(editor)}
+                onSmartCellAggregationTypeChange={onChangeColumnAggregation}
               >
                 {children}
               </organisms.EditorTable>

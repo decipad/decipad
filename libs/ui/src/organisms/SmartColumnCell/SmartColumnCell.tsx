@@ -18,16 +18,6 @@ import { CodeResult } from '../CodeResult/CodeResult';
 import { AggregationType } from './columnAggregationTypes';
 import { useColumnAggregationTypes } from './useColumnAggregationTypes';
 
-interface SmartColumnCellProps {
-  readonly tableName: string;
-  readonly tablePath?: Path;
-  readonly column: Column;
-  readonly columnIndex: number;
-  readonly onDragStartSmartCell: (
-    expression?: string | null
-  ) => (e: DragEvent<HTMLDivElement>) => void;
-}
-
 const resultWrapperStyles = css({
   marginLeft: '1rem',
   userSelect: 'all',
@@ -46,12 +36,28 @@ const smartColumnCellStyles = css(p12Regular, {
 
 const aggregationTypeToOption = (aggType: AggregationType) => aggType.name;
 
+interface SmartColumnCellProps {
+  readonly tableName: string;
+  readonly tablePath?: Path;
+  readonly column: Column;
+  readonly columnIndex: number;
+  readonly onDragStartSmartCell: (
+    expression?: string | null
+  ) => (e: DragEvent<HTMLDivElement>) => void;
+  readonly onSmartCellAggregationTypeChange: (
+    aggType: AggregationType | undefined
+  ) => void;
+  readonly selectedSmartCellAggregationType?: string;
+}
+
 export const SmartColumnCell: FC<SmartColumnCellProps> = ({
   tableName,
   tablePath,
   column,
   columnIndex,
   onDragStartSmartCell,
+  selectedSmartCellAggregationType,
+  onSmartCellAggregationTypeChange,
 }) => {
   const computer = useComputer();
 
@@ -64,22 +70,43 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
     columnIndex,
   });
 
+  useEffect(() => {
+    if (
+      !selectedAggregationType ||
+      selectedAggregationType.name !== selectedSmartCellAggregationType
+    ) {
+      if (availableAggregationTypes) {
+        const aggType = availableAggregationTypes.find(
+          (agg) => agg.name === selectedSmartCellAggregationType
+        );
+        if (aggType) {
+          setSelectedAggregationType(aggType);
+        }
+      }
+    }
+  }, [
+    availableAggregationTypes,
+    selectedAggregationType,
+    selectedSmartCellAggregationType,
+  ]);
+
   const [result, setResult] = useState<Result.Result | null>(null);
 
   const onSelectedAggregationChange = useCallback(
     (name: string) => {
       if (!name) {
         setSelectedAggregationType(undefined);
+        onSmartCellAggregationTypeChange(undefined);
         setResult(null);
         return;
       }
       const aggType =
         name && availableAggregationTypes.find((agg) => agg.name === name);
       if (aggType) {
-        setSelectedAggregationType(aggType);
+        onSmartCellAggregationTypeChange(aggType);
       }
     },
-    [availableAggregationTypes]
+    [availableAggregationTypes, onSmartCellAggregationTypeChange]
   );
 
   const expression = useMemo(() => {
