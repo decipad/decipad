@@ -45,7 +45,7 @@ function formulaResult$(
           };
         }
 
-        if (type && value) {
+        if (type != null && value != null) {
           return { type, value };
         }
       }
@@ -92,9 +92,10 @@ export function useTableColumnFormulaResultForElement(
         tableContext.blockId,
         colIndex,
         rowIndex
-      ).subscribe((res) => {
-        console.log('setting result');
-        setResult(res);
+      ).subscribe((newResult) => {
+        if (!dequal(result, newResult)) {
+          setResult(newResult);
+        }
       });
     } else {
       // When switching away from the "formula" type, remove the CodeResult element.
@@ -102,7 +103,7 @@ export function useTableColumnFormulaResultForElement(
     }
 
     return () => sub?.unsubscribe();
-  }, [computer, element, tableContext, coordinates]);
+  }, [computer, element, tableContext, coordinates, result]);
 
   return result;
 }

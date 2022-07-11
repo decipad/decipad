@@ -1,6 +1,7 @@
 import { Path } from 'slate';
-import { TableColumn } from '@decipad/editor-types';
 import { useTableColumnFormulaResultForColumn } from '@decipad/react-contexts';
+import { useMemo } from 'react';
+import { Result } from '@decipad/language';
 import {
   AggregationType,
   columnAggregationTypes,
@@ -13,18 +14,26 @@ interface UseAggregationTypeProps {
   columnIndex: number;
 }
 
+const cellType = (column: Column, result: Result.Result): Column => {
+  if (result.type.kind === 'column') {
+    return {
+      name: column.name,
+      cellType: result.type.cellType as Column['cellType'],
+    };
+  }
+  return column;
+};
+
 export const useColumnAggregationTypes = ({
   column,
   columnIndex,
 }: UseAggregationTypeProps): AggregationType[] => {
   const formulaResult = useTableColumnFormulaResultForColumn(columnIndex);
-  if (formulaResult) {
-    // it's a forumla, so we must infer the column type
-    return columnAggregationTypes({
-      ...column,
-      cellType: formulaResult.type as unknown as TableColumn['cellType'],
-    });
-  }
-
-  return columnAggregationTypes(column);
+  return useMemo(
+    () =>
+      formulaResult
+        ? columnAggregationTypes(cellType(column, formulaResult))
+        : columnAggregationTypes(column),
+    [column, formulaResult]
+  );
 };

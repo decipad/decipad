@@ -35,13 +35,11 @@ export const columnAggregationTypes = (column: Column): AggregationType[] => {
     case 'date':
       return [
         {
-          name: `Earliest ${cellType.date}`,
-          shortName: 'Earliest',
+          name: 'Earliest',
           expression: (colRef) => `min(${colRef})`,
         },
         {
-          name: `Latest ${cellType.date}`,
-          shortName: 'Latest',
+          name: 'Latest',
           expression: (colRef) => `max(${colRef})`,
         },
         {
@@ -80,7 +78,7 @@ export const columnAggregationTypes = (column: Column): AggregationType[] => {
         },
         {
           name: 'Count unique values',
-          shortName: 'unique',
+          shortName: 'Unique',
           expression: (colRef) => `count(unique(${colRef}))`,
         },
       ];
@@ -88,7 +86,7 @@ export const columnAggregationTypes = (column: Column): AggregationType[] => {
       return [
         {
           name: 'Count unique values',
-          shortName: 'unique',
+          shortName: 'Unique',
           expression: (colRef) => `count(unique(${colRef}))`,
         },
       ];
