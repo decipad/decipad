@@ -13,6 +13,7 @@ import { EMPTY } from 'rxjs';
 import { Path } from 'slate';
 import { Select } from '../../atoms';
 import { cssVar, p12Regular } from '../../primitives';
+import { table } from '../../styles';
 import { Column } from '../../types';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { AggregationType } from './columnAggregationTypes';
@@ -22,6 +23,7 @@ const resultWrapperStyles = css({
   marginLeft: '1rem',
   userSelect: 'all',
   cursor: 'grab',
+  paddingRight: table.cellSidePadding,
 });
 
 const grabbingStyles = css({
@@ -31,7 +33,8 @@ const grabbingStyles = css({
 const smartColumnCellStyles = css(p12Regular, {
   color: cssVar('weakerTextColor'),
   whiteSpace: 'nowrap',
-  padding: '0.5rem 1rem',
+  // padding: '0.25rem 1rem',
+  lineHeight: table.cellLineHeight,
   position: 'relative',
   display: 'grid',
   gridTemplateColumns: '1fr 0.5fr 0.5fr 1fr',
