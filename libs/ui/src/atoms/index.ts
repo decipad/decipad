@@ -9,7 +9,6 @@ export { Callout } from './Callout/Callout';
 export { CellInput } from './CellInput/CellInput';
 export { CodeError } from './CodeError/CodeError';
 export { CodeSyntax } from './CodeSyntax/CodeSyntax';
-export { CodeVariable } from './CodeVariable/CodeVariable';
 export { ColorPicker } from './ColorPicker/ColorPicker';
 export { ColumnDropLine } from './DropLine/ColumnDropLine';
 export { DateResult } from './DateResult/DateResult';
@@ -57,3 +56,5 @@ export { Toggle } from './Toggle/Toggle';
 export { Tooltip } from './Tooltip/Tooltip';
 export { TriggerMenuItem } from './TriggerMenuItem/TriggerMenuItem';
 export { Underline } from './Underline/Underline';
+
+export * from './placeholders';

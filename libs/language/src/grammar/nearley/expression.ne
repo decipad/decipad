@@ -5,10 +5,6 @@ const implicitMultHandler = (d, _l, reject) => {
   const left = d[0]
   const right = d[2] || d[1]
 
-  if (right.type === 'literal') {
-    return reject;
-  }
-
   // disambiguate things like `2 - 1` <- this is not `2 * (- 1)`!
   if (right.type === 'function-call') {
     const funcRef = right.args[0];
@@ -160,6 +156,7 @@ primary            -> functionCall                      {% id %}
 primary            -> select                            {% id %}
 primary            -> matrixRef                         {% id %}
 primary            -> ref                               {% id %}
+primary            -> currency                          {% id %}
 primary            -> parenthesizedExpression           {% id %}
 
 primary            -> "-" _ parenthesizedExpression     {% unaryMinusHandler %}

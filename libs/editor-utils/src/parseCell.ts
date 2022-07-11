@@ -1,13 +1,9 @@
 import { TableCellType } from '@decipad/editor-types';
 import Fraction from '@decipad/fraction';
-import {
-  AST,
-  deserializeUnit,
-  parseOneBlock,
-  stringifyUnits,
-} from '@decipad/computer';
+import { AST, parseOneBlock, Time } from '@decipad/computer';
 import { getDefined } from '@decipad/utils';
 import { parse } from 'date-fns';
+import { formatUnit } from '@decipad/format';
 import { astNode } from './astNode';
 
 export function parseCell(
@@ -66,9 +62,8 @@ function unitToAST(
   try {
     // NOTE: seems more error prone to generate an AST from the Units object than to stringify the
     // units back to the language and parse the AST.
-    const ast = parseOneBlock(
-      stringifyUnits(deserializeUnit(unit), new Fraction(1), false)
-    );
+    const formattedUnit = formatUnit('en-US', unit, new Fraction(1), false);
+    const ast = parseOneBlock(formattedUnit);
     return ast.args.length > 0 ? (ast.args[0] as AST.Expression) : null;
   } catch {
     return null;
@@ -113,7 +108,7 @@ function dateToAST(cellType: TableCellType, asDate: Date) {
   return astNode('date', ...parts);
 }
 
-const dateFormats = (text: string, formatStrings: string[]) => {
+const parseDateStr = (text: string, formatStrings: string[]) => {
   const normalized = text
     .trim()
     .replace('T', ' ')
@@ -129,17 +124,37 @@ const dateFormats = (text: string, formatStrings: string[]) => {
   return null;
 };
 
+const combineFormats = (a: string[], b: string[]): string[] => {
+  const formats: string[] = [];
+  for (const aElem of a) {
+    for (const bElem of b) {
+      formats.push(`${aElem} ${bElem}`);
+    }
+  }
+  return formats;
+};
+
 // Format strings reference:
 // https://date-fns.org/v2.25.0/docs/format
-const yearFormats = ['yy', 'yyyy'];
-const monthFormats = ['yyyy-MM', 'MM-yyyy'];
 const dayFormats = ['dd-MM-yyyy', 'yyyy-MM-dd'];
-const timeFormats = ['HH:mm', 'HHmm', 'h:m aaa', 'hh:mm aaa', 'hhmm aaa'];
-const dateTimeFormats = [
-  ...dayFormats.flatMap((date) =>
-    timeFormats.flatMap((time) => [`${date} ${time}`, `${time} ${date}`])
+const minuteFormats = ['HH:mm', 'HHmm', 'h:m aaa', 'hh:mm aaa', 'hhmm aaa'];
+const secondFormats = ['s', 'ss'];
+const fractionSecondsFormats = ['S', 'SS', 'SSS', 'SSSS'];
+export const dateFormats: Record<Time.Specificity, string[]> = {
+  year: ['yy', 'yyyy'],
+  month: ['yyyy-MM', 'MM-yyyy'],
+  day: dayFormats,
+  hour: combineFormats(dayFormats, ['HH']),
+  minute: combineFormats(dayFormats, minuteFormats),
+  second: combineFormats(
+    combineFormats(dayFormats, minuteFormats),
+    secondFormats
   ),
-];
+  millisecond: combineFormats(
+    combineFormats(combineFormats(dayFormats, minuteFormats), secondFormats),
+    fractionSecondsFormats
+  ),
+};
 
 export function parseDate(cellType: TableCellType, text: string): Date | null {
   if (cellType.kind !== 'date') {
@@ -147,20 +162,6 @@ export function parseDate(cellType: TableCellType, text: string): Date | null {
       `Expected cell type kind 'date', received ${cellType.kind}`
     );
   }
-  switch (cellType.date) {
-    case 'year': {
-      return dateFormats(text, yearFormats);
-    }
-    case 'month': {
-      return dateFormats(text, monthFormats);
-    }
-    case 'day': {
-      return dateFormats(text, dayFormats);
-    }
-    case 'minute': {
-      return dateFormats(text, dateTimeFormats);
-    }
-    default:
-      return null;
-  }
+  const formats = dateFormats[cellType.date];
+  return parseDateStr(text, formats);
 }
