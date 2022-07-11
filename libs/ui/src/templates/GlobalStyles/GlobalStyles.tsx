@@ -1,7 +1,6 @@
 import { fromEvent } from 'rxjs';
 import { map, delay } from 'rxjs/operators';
 import { useObservable } from 'rxjs-hooks';
-import { CSSReset as ChakraCssReset } from '@chakra-ui/css-reset';
 import { Global } from '@emotion/react';
 import emotionNormalize from 'emotion-normalize';
 import emotionReset from 'emotion-reset';
@@ -33,7 +32,6 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
   <>
     <Global styles={emotionNormalize} />
     <Global styles={emotionReset} />
-    <ChakraCssReset />
     <Global
       styles={{
         '*': {
