@@ -12,7 +12,7 @@ import {
 import { EMPTY } from 'rxjs';
 import { Path } from 'slate';
 import { Select } from '../../atoms';
-import { p12Regular } from '../../primitives';
+import { cssVar, p12Regular } from '../../primitives';
 import { Column } from '../../types';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { AggregationType } from './columnAggregationTypes';
@@ -29,9 +29,12 @@ const grabbingStyles = css({
 });
 
 const smartColumnCellStyles = css(p12Regular, {
+  color: cssVar('weakerTextColor'),
+  whiteSpace: 'nowrap',
   padding: '0.5rem 1rem',
-  display: 'flex',
   position: 'relative',
+  display: 'grid',
+  gridTemplateColumns: '1fr 0.5fr 0.5fr 1fr',
 });
 
 const aggregationTypeToOption = (aggType: AggregationType) => aggType.name;
@@ -141,12 +144,14 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
 
   return (
     <div css={smartColumnCellStyles}>
+      <span>&nbsp;</span>
       <span>
         {selectedAggregationType &&
           (selectedAggregationType.shortName || selectedAggregationType.name)}
       </span>
       <Select
         variant="transparent"
+        caretColor="weak"
         options={[
           '',
           ...(availableAggregationTypes?.map(aggregationTypeToOption) ?? []),

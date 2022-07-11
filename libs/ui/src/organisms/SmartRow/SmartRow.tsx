@@ -2,16 +2,24 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { DragEvent, FC } from 'react';
 import { Path } from 'slate';
+import { cssVar } from '../../primitives';
 import { table } from '../../styles';
 import { Column } from '../../types';
 import { SmartColumnCell } from '../SmartColumnCell/SmartColumnCell';
 
-const smartRowStyles = css({
-  border: 0,
-});
+const border = `1px solid ${cssVar('strongHighlightColor')}`;
 
-const smartRowCellStyles = css({
-  border: 0,
+const tableRowStyles = css({
+  '> th:nth-of-type(2)': {
+    borderLeft: border,
+  },
+  '> th': {
+    borderRight: border,
+    borderBottom: border,
+  },
+  '> th:first-of-type': {
+    border: 'unset',
+  },
 });
 
 interface SmartRowProps {
@@ -39,32 +47,35 @@ export const SmartRow: FC<SmartRowProps> = ({
   return (
     <tr
       css={[
-        smartRowStyles,
+        tableRowStyles,
         css({
           position: 'relative',
           display: 'grid',
-          gridTemplate: table.rowTemplate(columns.length, true),
+          gridTemplate: table.rowTemplate(columns.length, false),
         }),
       ]}
     >
       <th></th>
       {columns.map((column, index) => (
-        <th css={smartRowCellStyles} key={index}>
-          <SmartColumnCell
-            onDragStartSmartCell={onDragStartSmartCell}
-            selectedSmartCellAggregationType={
-              selectedSmartCellAggregationTypes[index]
-            }
-            onSmartCellAggregationTypeChange={(aggType) =>
-              onSmartCellAggregationTypeChange(index, aggType?.name)
-            }
-            tableName={tableName}
-            tablePath={tablePath}
-            columnIndex={index}
-            column={column}
-          ></SmartColumnCell>
+        <th key={index}>
+          {index > 0 && (
+            <SmartColumnCell
+              onDragStartSmartCell={onDragStartSmartCell}
+              selectedSmartCellAggregationType={
+                selectedSmartCellAggregationTypes[index]
+              }
+              onSmartCellAggregationTypeChange={(aggType) =>
+                onSmartCellAggregationTypeChange(index, aggType?.name)
+              }
+              tableName={tableName}
+              tablePath={tablePath}
+              columnIndex={index}
+              column={column}
+            ></SmartColumnCell>
+          )}
         </th>
       ))}
+      <th></th>
     </tr>
   );
 };

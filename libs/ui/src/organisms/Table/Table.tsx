@@ -36,10 +36,10 @@ const borderRadiusStyles = css({
     {
       borderTopRightRadius: borderRadius,
     },
-  '> tfoot > tr:first-of-type > td:first-of-type': {
+  '> tfoot > tr:last-of-type > td:first-of-type': {
     borderBottomLeftRadius: borderRadius,
   },
-  '> tfoot > tr:first-of-type > td:last-of-type': {
+  '> tfoot > tr:last-of-type > td:last-of-type': {
     borderBottomRightRadius: borderRadius,
   },
 });

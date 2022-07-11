@@ -126,10 +126,6 @@ export const EditorTable: FC<EditorTableProps> = ({
               <thead>{thead}</thead>
               <tbody>{tbody}</tbody>
               <tfoot contentEditable={false}>
-                <AddTableRowButton
-                  colSpan={columns.length + 1}
-                  onAddRow={onAddRow}
-                />
                 <SmartRow
                   onDragStartSmartCell={onDragStartSmartCell}
                   onSmartCellAggregationTypeChange={
@@ -141,6 +137,10 @@ export const EditorTable: FC<EditorTableProps> = ({
                   tableName={tableName}
                   tablePath={tablePath}
                   columns={columns}
+                />
+                <AddTableRowButton
+                  colSpan={columns.length + 1}
+                  onAddRow={onAddRow}
                 />
               </tfoot>
             </Table>
