@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { useCallback, useState } from 'react';
 import { Caret } from '../../icons';
 import { MenuList } from '../../molecules';
+import { p12Regular } from '../../primitives';
 import { MenuItem } from '../MenuItem/MenuItem';
 
 const selectWrapperStyles = css({
@@ -13,7 +14,7 @@ const menuListWrapperStyles = css({
   position: 'absolute',
 });
 
-const itemStyles = css({
+const itemStyles = css(p12Regular, {
   textAlign: 'right',
   whiteSpace: 'nowrap',
 });
