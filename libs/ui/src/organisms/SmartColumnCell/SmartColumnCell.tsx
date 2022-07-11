@@ -161,6 +161,7 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
       ></Select>
       <span
         css={[resultWrapperStyles, grabbing && grabbingStyles]}
+        draggable
         onDragStart={onDragStart}
         onDragEnd={() => setGrabbing(false)}
       >
