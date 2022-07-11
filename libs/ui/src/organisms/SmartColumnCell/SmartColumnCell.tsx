@@ -1,7 +1,14 @@
 import { Result } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  DragEvent,
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { EMPTY } from 'rxjs';
 import { Path } from 'slate';
 import { Select } from '../../atoms';
@@ -12,14 +19,23 @@ import { AggregationType } from './columnAggregationTypes';
 import { useColumnAggregationTypes } from './useColumnAggregationTypes';
 
 interface SmartColumnCellProps {
-  tableName: string;
-  tablePath?: Path;
-  column: Column;
-  columnIndex: number;
+  readonly tableName: string;
+  readonly tablePath?: Path;
+  readonly column: Column;
+  readonly columnIndex: number;
+  readonly onDragStartSmartCell: (
+    expression?: string | null
+  ) => (e: DragEvent<HTMLDivElement>) => void;
 }
 
 const resultWrapperStyles = css({
   marginLeft: '1rem',
+  userSelect: 'all',
+  cursor: 'grab',
+});
+
+const grabbingStyles = css({
+  cursor: 'grabbing',
 });
 
 const smartColumnCellStyles = css(p12Regular, {
@@ -35,6 +51,7 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
   tablePath,
   column,
   columnIndex,
+  onDragStartSmartCell,
 }) => {
   const computer = useComputer();
 
@@ -78,6 +95,23 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
     return () => sub.unsubscribe();
   }, [computer, expression]);
 
+  // Drag and drop
+
+  const [grabbing, setGrabbing] = useState(false);
+
+  const onDragExpression = useMemo(
+    () => onDragStartSmartCell(expression),
+    [expression, onDragStartSmartCell]
+  );
+
+  const onDragStart = useCallback(
+    (event: DragEvent<HTMLDivElement>) => {
+      setGrabbing(true);
+      onDragExpression(event);
+    },
+    [onDragExpression]
+  );
+
   return (
     <div css={smartColumnCellStyles}>
       <span>
@@ -93,7 +127,11 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
         value={selectedAggregationType?.name}
         onChange={onSelectedAggregationChange}
       ></Select>
-      <span css={resultWrapperStyles}>
+      <span
+        css={[resultWrapperStyles, grabbing && grabbingStyles]}
+        onDragStart={onDragStart}
+        onDragEnd={() => setGrabbing(false)}
+      >
         {result && <CodeResult variant="inline" {...result} />}
       </span>
     </div>

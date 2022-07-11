@@ -1,6 +1,6 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Children, FC, ReactNode } from 'react';
+import { Children, DragEvent, FC, ReactNode } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { SmartRow, Table } from '..';
 import { AddTableRowButton } from '../../molecules';
@@ -75,6 +75,10 @@ interface EditorTableProps {
   readonly onAddRow?: () => void;
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
+
+  readonly onDragStartSmartCell?: (
+    expression?: string | null
+  ) => (e: DragEvent<HTMLDivElement>) => void;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
@@ -90,6 +94,7 @@ export const EditorTable: FC<EditorTableProps> = ({
   isSelectingCell,
   onChangeIcon = noop,
   onChangeColor = noop,
+  onDragStartSmartCell = () => noop,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
 
@@ -119,6 +124,7 @@ export const EditorTable: FC<EditorTableProps> = ({
                   onAddRow={onAddRow}
                 />
                 <SmartRow
+                  onDragStartSmartCell={onDragStartSmartCell}
                   tableName={tableName}
                   tablePath={tablePath}
                   columns={columns}

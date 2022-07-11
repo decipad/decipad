@@ -21,6 +21,7 @@ import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTable, useTableActions } from '../../hooks';
 import { useSelectedCells } from './useSelectedCells';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
+import { onDragSmartCellResultStarted } from './onDragSmartCellResultStarted';
 
 export const tableScope = Symbol('table');
 
@@ -81,6 +82,7 @@ export const Table: PlateComponent = withProviders([
                 columns={columns}
                 tableWidth={wideTable ? 'WIDE' : 'SLIM'}
                 isSelectingCell={!!selectedCells}
+                onDragStartSmartCell={onDragSmartCellResultStarted(editor)}
               >
                 {children}
               </organisms.EditorTable>

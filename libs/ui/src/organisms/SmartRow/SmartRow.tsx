@@ -1,5 +1,6 @@
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { DragEvent, FC } from 'react';
 import { Path } from 'slate';
 import { table } from '../../styles';
 import { Column } from '../../types';
@@ -14,15 +15,19 @@ const smartRowCellStyles = css({
 });
 
 interface SmartRowProps {
-  tableName: string;
-  tablePath?: Path;
-  columns: Column[];
+  readonly tableName: string;
+  readonly tablePath?: Path;
+  readonly columns: Column[];
+  readonly onDragStartSmartCell?: (
+    expression?: string | null
+  ) => (e: DragEvent<HTMLDivElement>) => void;
 }
 
 export const SmartRow: FC<SmartRowProps> = ({
   tableName,
   tablePath,
   columns,
+  onDragStartSmartCell = () => noop,
 }) => {
   return (
     <tr
@@ -39,6 +44,7 @@ export const SmartRow: FC<SmartRowProps> = ({
       {columns.map((column, index) => (
         <th css={smartRowCellStyles} key={index}>
           <SmartColumnCell
+            onDragStartSmartCell={onDragStartSmartCell}
             tableName={tableName}
             tablePath={tablePath}
             columnIndex={index}
