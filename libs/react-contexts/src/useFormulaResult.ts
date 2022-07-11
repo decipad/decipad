@@ -35,7 +35,7 @@ function formulaResult$(
       if (table) {
         let type = table.type.columnTypes[columnIndex];
         let value = table.value[columnIndex];
-        if (value && rowIndex) {
+        if (value && rowIndex != null) {
           value = value[rowIndex];
         } else {
           type = {
@@ -50,7 +50,8 @@ function formulaResult$(
         }
       }
       return null;
-    })
+    }),
+    distinctUntilChanged(dequal)
   );
 }
 
@@ -91,7 +92,10 @@ export function useTableColumnFormulaResultForElement(
         tableContext.blockId,
         colIndex,
         rowIndex
-      ).subscribe(setResult);
+      ).subscribe((res) => {
+        console.log('setting result');
+        setResult(res);
+      });
     } else {
       // When switching away from the "formula" type, remove the CodeResult element.
       setResult(null);
