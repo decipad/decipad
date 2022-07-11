@@ -36,7 +36,7 @@ export const WorkspaceNavigation = ({
           <span css={itemTextStyles}>Check the docs</span>
         </NavigationItem>
         <NavigationItem
-          href="https://discord.com/invite/YT2cuJkHkS"
+          href="https://discord.gg/tGePwuUzPb"
           icon={<Chat />}
         >
           <span css={itemTextStyles}>Join our Discord</span>
