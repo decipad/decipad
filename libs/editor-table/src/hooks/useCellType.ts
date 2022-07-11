@@ -6,7 +6,7 @@ import {
 } from '@decipad/editor-types';
 import { useEditorChange } from '@decipad/react-contexts';
 import { findNodePath } from '@udecode/plate';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useEditorTableContext } from '../contexts/EditorTableContext';
 
 export const useCellType = (
@@ -24,7 +24,6 @@ export const useCellType = (
     }
     return undefined;
   });
-
 
   return cellType;
 };
