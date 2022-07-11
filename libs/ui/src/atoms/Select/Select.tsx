@@ -22,7 +22,7 @@ const triggerStyles = css({
   display: 'grid',
   alignItems: 'center',
   width: '16px',
-  marginTop: '0.75rem',
+  marginTop: '0.55rem',
 });
 
 interface SelectProps<T extends string> {

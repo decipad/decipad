@@ -149,8 +149,10 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
     <div css={smartColumnCellStyles}>
       <span>&nbsp;</span>
       <span>
-        {selectedAggregationType &&
-          (selectedAggregationType.shortName || selectedAggregationType.name)}
+        {(selectedAggregationType &&
+          (selectedAggregationType.shortName ||
+            selectedAggregationType.name)) ||
+          'Calculate'}
       </span>
       <Select
         variant="transparent"
