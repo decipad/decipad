@@ -19,7 +19,6 @@ import {
 } from '@decipad/react-contexts';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTable, useTableActions } from '../../hooks';
-import { useSelectedCells } from './useSelectedCells';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
 
 export const tableScope = Symbol('table');
@@ -38,7 +37,7 @@ export const Table: PlateComponent = withProviders([
   const { onDelete, onAddRow } = useTableActions(editor, element);
   const [selectedCells] = useAtom(selectedCellsAtom, tableScope);
 
-  useSelectedCells();
+  // useSelectedCells();
 
   const { name, columns } = useTable(element);
 

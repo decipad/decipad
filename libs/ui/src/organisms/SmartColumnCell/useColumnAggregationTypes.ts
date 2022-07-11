@@ -18,7 +18,6 @@ export const useColumnAggregationTypes = ({
   columnIndex,
 }: UseAggregationTypeProps): AggregationType[] => {
   const formulaResult = useTableColumnFormulaResultForColumn(columnIndex);
-  console.log({ formulaResult });
   if (formulaResult) {
     // it's a forumla, so we must infer the column type
     return columnAggregationTypes({

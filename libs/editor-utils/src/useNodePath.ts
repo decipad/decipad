@@ -10,13 +10,14 @@ export const useNodePath = (node: MyNode): Path | undefined => {
   const [path, setPath] = useState<Path | undefined>(() =>
     findNodePath(editor, node)
   );
-  useEditorChange(setPath, () => {
-    const newPath = findNodePath(editor, node);
-    if (!dequal(newPath, path)) {
-      return newPath;
-    }
-    return undefined;
-  });
+  useEditorChange(
+    (newPath) => {
+      if (!dequal(path, newPath)) {
+        setPath(newPath);
+      }
+    },
+    () => findNodePath(editor, node)
+  );
 
   return path;
 };
