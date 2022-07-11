@@ -1,7 +1,36 @@
 import { unique } from '@decipad/utils';
 import { AST } from '..';
+import { getIdentifierString } from '../utils';
 
 export const dependencies = (node: AST.Node): string[] => {
+  return subtractSets(variableReferences(node), locallyScopedVariables(node));
+};
+
+const subtractSets = (s1: string[], s2: string[]) => {
+  const toRemove = new Set(s2);
+  return s1.filter((item) => !toRemove.has(item));
+};
+
+function locallyScopedVariables(node: AST.Node): string[] {
+  switch (node.type) {
+    case 'function-definition': {
+      return node.args[1].args.map((def) => getIdentifierString(def));
+    }
+    case 'table': {
+      return node.args.flatMap((colDef) => {
+        if (colDef.type === 'table-column') {
+          return getIdentifierString(colDef.args[0]);
+        } else {
+          return [];
+        }
+      });
+    }
+  }
+
+  return [];
+}
+
+function variableReferences(node: AST.Node) {
   switch (node.type) {
     case 'argument-names':
     case 'catdef':
@@ -75,4 +104,4 @@ export const dependencies = (node: AST.Node): string[] => {
       return dependencies(column);
     }
   }
-};
+}
