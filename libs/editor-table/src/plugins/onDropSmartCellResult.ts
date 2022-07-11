@@ -44,7 +44,7 @@ export const onDropSmartCellResult =
 
         const text = data;
 
-        if (block.type === ELEMENT_CODE_LINE && isElementEmpty(editor, block)) {
+        if (block.type === ELEMENT_CODE_LINE) {
           filteredFragment.push({
             text,
           });
