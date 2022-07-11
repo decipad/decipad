@@ -25,7 +25,6 @@ export const useCellType = (
     return undefined;
   });
 
-  useEffect(() => {}, [editor, element, table.cellTypes]);
 
   return cellType;
 };
