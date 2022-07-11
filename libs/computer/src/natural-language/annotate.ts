@@ -1,7 +1,7 @@
 import { Path } from 'slate';
 import {
   parseOneExpression,
-  Unit,
+Unit,
   normalizeUnitName,
   parseUnit,
 } from '@decipad/language';
