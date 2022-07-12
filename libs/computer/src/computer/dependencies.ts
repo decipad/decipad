@@ -95,13 +95,14 @@ function excludeLocalNames(
   return referencesFound.filter((item) => !localNames.has(item));
 }
 
-
 const blocksToStatements = (blocksOrStmts: AST.Node[]): AST.Node[] =>
-blocksOrStmts.flatMap(node => {
-  if (node.type === 'block') {return node.args}
-  else{return [node]}
-})
-
+  blocksOrStmts.flatMap((node) => {
+    if (node.type === 'block') {
+      return node.args;
+    } else {
+      return [node];
+    }
+  });
 
 /** Find tables, and update the namespaces available */
 export function findAllTables(nodes: AST.Node[]) {
@@ -154,17 +155,17 @@ function getLocalNames(
   nodeOrBlock: AST.Node,
   namespaces: TableNamespaces
 ): Set<string> | null {
-  const names = []
+  const names = [];
 
   for (const node of blocksToStatements([nodeOrBlock])) {
     if (node.type === 'assign' && node.args[1].type === 'table') {
-      names.push(getIdentifierString(node.args[0]))
-      names.push(...getTableColNames(node.args[1], namespaces))
+      names.push(getIdentifierString(node.args[0]));
+      names.push(...getTableColNames(node.args[1], namespaces));
     }
     if (node.type === 'table-column-assign') {
       const tableName = getIdentifierString(node.args[0]);
 
-      names.push(...namespaces.get(tableName) ?? new Set())
+      names.push(...(namespaces.get(tableName) ?? new Set()));
     }
     if (node.type === 'function-definition') {
       names.push(...node.args[1].args.map(getIdentifierString));
