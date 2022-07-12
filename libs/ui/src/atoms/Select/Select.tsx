@@ -47,7 +47,17 @@ export function Select<T extends string>({
   return (
     <div css={selectWrapperStyles}>
       <div css={menuListWrapperStyles}>
-        <MenuList root open={opened} onChangeOpen={setOpened}>
+        <MenuList
+          root
+          dropdown
+          open={opened}
+          onChangeOpen={setOpened}
+          trigger={
+            <button css={triggerStyles} onClick={onTriggerClick}>
+              <Caret color={caretColor} variant="down" />
+            </button>
+          }
+        >
           {options.map((text, index) => (
             <MenuItem
               itemAlignment="left"
@@ -60,9 +70,6 @@ export function Select<T extends string>({
           ))}
         </MenuList>
       </div>
-      <button css={triggerStyles} onClick={onTriggerClick}>
-        <Caret color={caretColor} variant="down" />
-      </button>
     </div>
   );
 }
