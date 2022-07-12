@@ -35,3 +35,4 @@ export * from './UniqueElementId';
 export * from './UpdateComputer';
 export * from './UploadData';
 export * from './WithDocSyncHistory';
+export * from './Confetti';
