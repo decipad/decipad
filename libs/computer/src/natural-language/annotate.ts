@@ -132,7 +132,7 @@ export const tagVariable = (
   variables: Set<string>
 ): AnnotatedToken => {
   const res = token as AnnotatedToken;
-  if (token.text in variables) {
+  if (variables.has(token.text)) {
     res.annotation = {
       type: 'number',
       confidence: 1,
@@ -218,7 +218,7 @@ export interface WildcardMatch extends BaseMatch {
 
 type TokenMatch = TextMatch | TypeMatch | WildcardMatch;
 
-type PatternMatch = TokenMatch[];
+export type PatternMatch = TokenMatch[];
 
 export const tokenMatches = (token: AnnotatedToken, match: TokenMatch) => {
   if (match.type === 'text' && !match?.text.test(token.text)) {
@@ -246,17 +246,17 @@ export const annotateTokens = (
     }))
     .map(tagNumber)
     .map((t) => tagUnit(t, usedUnits));
-  // .map(t => tagVariable(t, new Set(existing.variables)));
+  // .map(t => tagVariable(t, new Set(existing.variables))); // TODO
   return { ...sentence, tokens };
 };
 
-const tokenRange = (token: AnnotatedToken) => ({
+export const tokenRange = (token: AnnotatedToken) => ({
   text: token.text,
   offset: token.offset,
   length: token.length,
 });
 
-const numberToken = (token: AnnotatedToken) => {
+export const numberToken = (token: AnnotatedToken) => {
   const tR = tokenRange(token);
   const nN = normalizeNumber(token.text);
   let parsed;
