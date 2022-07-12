@@ -118,10 +118,7 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
         <atoms.Select
           variant="transparent"
           caretColor="weak"
-          options={[
-            '',
-            ...(availableAggregationTypes?.map((agg) => agg.name) ?? []),
-          ]}
+          options={availableAggregationTypes?.map((agg) => agg.name) ?? []}
           value={selectedAggregationType?.name}
           onChange={onSelectedAggregationChange}
         ></atoms.Select>,
