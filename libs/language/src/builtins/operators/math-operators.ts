@@ -148,11 +148,12 @@ const median = ([value]: Value[]): Value => {
   }
   const sortedValues = fractions.sort((f1, f2) => f1.compare(f2));
   const { length } = sortedValues;
-  const leftCenter = sortedValues[Math.floor(length / 2)];
+  const rightCenterPos = Math.floor(length / 2);
+  const rightCenter = sortedValues[rightCenterPos];
   if (length % 2 === 1) {
-    return fromJS(leftCenter);
+    return fromJS(rightCenter);
   }
-  const rightCenter = sortedValues[Math.ceil(length / 2)];
+  const leftCenter = sortedValues[rightCenterPos - 1];
   return fromJS(leftCenter.add(rightCenter).div(2));
 };
 

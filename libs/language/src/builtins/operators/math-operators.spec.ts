@@ -72,10 +72,8 @@ describe('math operators', () => {
   });
 
   it('median of a list of numbers', () => {
-    expect(operators.average.fnValues?.([fromJS([3, 4, 2])])).toEqual(
-      fromJS(3)
-    );
-    expect(operators.average.fnValues?.([fromJS([3, 4, 2, 5])])).toEqual(
+    expect(operators.median.fnValues?.([fromJS([3, 4, 2])])).toEqual(fromJS(3));
+    expect(operators.median.fnValues?.([fromJS([3, 4, 2, 5])])).toEqual(
       fromJS(3.5)
     );
   });
