@@ -1,4 +1,11 @@
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  DragEvent,
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { EMPTY } from 'rxjs';
 import { Path } from 'slate';
 import { atoms, organisms } from '@decipad/ui';
@@ -66,16 +73,16 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
     return () => sub.unsubscribe();
   }, [computer, expression]);
 
-  const onDragExpressionStart = useMemo(
-    () => onDragSmartCellResultStarted(editor),
-    [editor]
+  const onDragExpressionStart = useCallback(
+    (ev: DragEvent) => {
+      expression && onDragSmartCellResultStarted(editor)(expression)(ev);
+    },
+    [editor, expression]
   );
 
   return (
     <organisms.SmartColumnCell
-      onDragStart={() => {
-        expression && onDragExpressionStart(expression);
-      }}
+      onDragStart={onDragExpressionStart}
       result={result || undefined}
       aggregationTypeMenu={[
         <span>
