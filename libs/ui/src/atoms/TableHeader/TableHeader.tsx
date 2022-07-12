@@ -181,11 +181,6 @@ export const TableHeader = ({
         )}
         <div css={[childrenWrapperStyles]}>{children}</div>
         {menu}
-        {showIcon && (
-          <span contentEditable={false} css={columnTypeStyles}>
-            <Icon />
-          </span>
-        )}
       </div>
 
       {isEditable && dropDirection === 'right' && (
