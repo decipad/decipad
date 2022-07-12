@@ -15,6 +15,7 @@ const tableBaseStyles = css({
   borderSpacing: '0',
   tableLayout: 'auto',
   counterReset: tableRowCounter,
+  minWidth: 'max-content',
 });
 
 const wideTableStyles = css({
