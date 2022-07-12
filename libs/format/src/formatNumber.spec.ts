@@ -111,7 +111,7 @@ describe('formatNumber as string', () => {
 // decimalPart (2)
 // convert to exponents -> multiplier (money, weights)
 //
-
+// $10/sec is $10 per sec.
 // 10k usd
 // 10G usd
 // cm etc
