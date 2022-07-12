@@ -23,7 +23,7 @@ const smartColumnCellStyles = css(p12Regular, {
   lineHeight: table.cellLineHeight,
   position: 'relative',
   display: 'grid',
-  gridTemplateColumns: '1fr 1fr 1fr',
+  gridTemplateColumns: '1fr 0.5fr 0.5fr 1fr',
 });
 
 interface SmartColumnCellProps {
