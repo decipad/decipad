@@ -1,5 +1,6 @@
 import {
   AnnotatedSentence,
+  AnnotatedToken,
   annotateTokens,
   InlineVarPatternDispatch,
   matchPattern,
@@ -9,7 +10,11 @@ import {
   tagNumber,
   tagUnit,
   tagVariable,
+  TextMatch,
+  tokenMatches,
   tokenRange,
+  TypeMatch,
+  WildcardMatch,
 } from './annotate';
 
 describe('tagNumber', () => {
@@ -263,6 +268,52 @@ it('annotateTokens annotates tokens', () => {
   `);
 });
 
+describe('tokenMatches', () => {
+  it('returns true if it matches a regex in text token', () => {
+    const t: AnnotatedToken = { offset: 0, length: 5, text: 'hello' };
+    const match: TextMatch = { type: 'text' as const, text: /ll/ };
+    expect(tokenMatches(t, match)).toBeTruthy();
+  });
+
+  it('returns false if it does not match a regex in text token', () => {
+    const t: AnnotatedToken = { offset: 0, length: 5, text: 'hello' };
+    const match: TextMatch = { type: 'text' as const, text: /nomatch/ };
+    expect(tokenMatches(t, match)).toBeFalsy();
+  });
+
+  it('returns true if it matches the type of a token', () => {
+    const t: AnnotatedToken = {
+      offset: 0,
+      length: 2,
+      text: '50',
+      annotation: { confidence: 1, type: 'number' as const },
+    };
+    const match: TypeMatch = { type: 'type', tokenType: 'number' };
+    expect(tokenMatches(t, match)).toBeTruthy();
+  });
+
+  it('returns false if it does not match the type of a token', () => {
+    const t: AnnotatedToken = {
+      offset: 0,
+      length: 2,
+      text: '50',
+      annotation: { confidence: 1, type: 'number' as const },
+    };
+    const match: TypeMatch = { type: 'type', tokenType: 'unit' };
+    expect(tokenMatches(t, match)).toBeFalsy();
+  });
+
+  it('returns true with a wildcard match', () => {
+    const t: AnnotatedToken = {
+      offset: 0,
+      length: 0,
+      text: '',
+    };
+    const match: WildcardMatch = { type: 'wildcard' };
+    expect(tokenMatches(t, match)).toBeTruthy();
+  });
+});
+
 it('matchPattern matches a pattern', () => {
   const s = {
     paragraphPath: [0],
@@ -278,4 +329,45 @@ it('matchPattern matches a pattern', () => {
     { type: 'type', tokenType: 'unit' },
   ];
   expect(matchPattern(as, p)[0]).toHaveProperty('matched', true);
+});
+
+it('numberRange', () => {
+  const t: AnnotatedToken = {
+    offset: 0,
+    length: 9,
+    text: '12.345,67',
+    annotation: { confidence: 1, type: 'number' as const },
+  };
+
+  const nt = numberToken(t);
+  expect(nt.parsed).toMatchInlineSnapshot(`
+    Object {
+      "args": Array [
+        "number",
+        Object {
+          "d": 100n,
+          "n": 1234567n,
+          "s": 1n,
+        },
+      ],
+      "end": Object {
+        "char": 7,
+        "column": 8,
+        "line": 1,
+      },
+      "start": Object {
+        "char": 0,
+        "column": 1,
+        "line": 1,
+      },
+      "type": "literal",
+    }
+  `);
+  expect(nt).toHaveProperty('normalized', '12345.67');
+  expect(nt.separators).toMatchInlineSnapshot(`
+    Object {
+      "decimal": ",",
+      "thousands": ".",
+    }
+  `);
 });
