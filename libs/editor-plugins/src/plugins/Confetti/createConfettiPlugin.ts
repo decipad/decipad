@@ -15,7 +15,7 @@ const confettiPlugin =
 
     if (isElement(node) && node.type === ELEMENT_PARAGRAPH) {
       const nodeText = node.children[0].text;
-      const paosition = editor.selection?.focus.offset;
+      const position = editor.selection?.focus.offset;
       if (nodeText.slice(0, position).length >= checkedWord.length) {
         const checkWord = nodeText.slice(
           position - checkedWord.length,
