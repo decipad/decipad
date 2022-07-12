@@ -30,9 +30,13 @@ jobs:
         with:
           node-version: 16
 
+      - name: Cache yarn folder
+        uses: actions/cache@v3
+        with:
+          path: ~/.cache
+          key: ${{ hashFiles('yarn.lock') }}
+
       - name: Install
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 'true'
         run: yarn install
 
       - name: Cache NX things
