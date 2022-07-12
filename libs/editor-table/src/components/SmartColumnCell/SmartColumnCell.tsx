@@ -21,6 +21,10 @@ interface SmartColumnCellProps {
   tablePath?: Path;
   column: TableColumn;
   columnIndex: number;
+  readonly selectedAggregationTypeName: string | undefined;
+  readonly onAggregationTypeChange: (
+    aggType: AggregationType | undefined
+  ) => void;
 }
 
 export const SmartColumnCell: FC<SmartColumnCellProps> = ({
@@ -28,6 +32,8 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
   tablePath,
   column,
   columnIndex,
+  selectedAggregationTypeName,
+  onAggregationTypeChange,
 }) => {
   const editor = useTEditorRef();
   const [selectedAggregationType, setSelectedAggregationType] = useState<
@@ -46,16 +52,34 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
       if (!name) {
         setSelectedAggregationType(undefined);
         setResult(null);
+        onAggregationTypeChange(undefined);
         return;
       }
       const aggType =
         name && availableAggregationTypes.find((agg) => agg.name === name);
       if (aggType) {
         setSelectedAggregationType(aggType);
+        onAggregationTypeChange(aggType);
       }
     },
-    [availableAggregationTypes]
+    [availableAggregationTypes, onAggregationTypeChange]
   );
+
+  useEffect(() => {
+    if (selectedAggregationTypeName !== selectedAggregationType?.name) {
+      const aggType =
+        (selectedAggregationTypeName != null &&
+          availableAggregationTypes.find(
+            (agg) => agg.name === selectedAggregationTypeName
+          )) ||
+        undefined;
+      setSelectedAggregationType(aggType);
+    }
+  }, [
+    availableAggregationTypes,
+    selectedAggregationType?.name,
+    selectedAggregationTypeName,
+  ]);
 
   const expression = useMemo(() => {
     const columnRef = `${tableName}.${column.name}`;

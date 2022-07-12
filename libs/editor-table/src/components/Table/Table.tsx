@@ -85,8 +85,8 @@ export const Table: PlateComponent = withProviders([
                 isSelectingCell={!!selectedCells}
                 smartRow={
                   <SmartRow
-                    onSmartCellAggregationTypeChange={onChangeColumnAggregation}
-                    selectedSmartCellAggregationTypes={headers.map(
+                    onAggregationTypeChange={onChangeColumnAggregation}
+                    selectedAggregationTypeNames={headers.map(
                       (h) => h.aggregation
                     )}
                     tableName={name}
