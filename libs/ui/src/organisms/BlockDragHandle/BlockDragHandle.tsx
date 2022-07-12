@@ -1,9 +1,9 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { once } from 'ramda';
-import { FC } from 'react';
+import { FC, useCallback } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
-import { Delete, DragHandle } from '../../icons';
+import { Delete, Hide, Show, DragHandle } from '../../icons';
 import { MenuList } from '../../molecules';
 import { p12Bold, p12Regular } from '../../primitives';
 import { editorLayout } from '../../styles';
@@ -23,12 +23,15 @@ const gridStyles = once(() =>
 interface BlockDragHandleProps {
   readonly menuOpen?: boolean;
   readonly onChangeMenuOpen?: (newMenuOpen: boolean) => void;
-
+  readonly isHidden?: boolean;
   readonly onDelete?: (() => void) | false;
+  readonly onShowHide?: (action: 'show' | 'hide') => void;
 }
 
 export const BlockDragHandle = ({
   menuOpen = false,
+  isHidden = false,
+  onShowHide = noop,
   onChangeMenuOpen = noop,
   onDelete = noop,
 }: BlockDragHandleProps): ReturnType<FC> => {
@@ -39,6 +42,19 @@ export const BlockDragHandle = ({
     >
       <DragHandle />
     </button>
+  );
+
+  const showAction = useCallback(() => onShowHide('show'), [onShowHide]);
+  const hideAction = useCallback(() => onShowHide('hide'), [onShowHide]);
+
+  const showHideButton = isHidden ? (
+    <MenuItem icon={<Show />} onSelect={showAction}>
+      Show
+    </MenuItem>
+  ) : (
+    <MenuItem icon={<Hide />} onSelect={hideAction}>
+      Hide
+    </MenuItem>
   );
 
   return (
@@ -60,6 +76,8 @@ export const BlockDragHandle = ({
       {onDelete !== false && (
         <div css={{ gridArea: 'menu', zIndex: 1 }}>
           <MenuList root open={menuOpen} onChangeOpen={onChangeMenuOpen}>
+            {showHideButton}
+
             <MenuItem icon={<Delete />} onSelect={onDelete}>
               Delete
             </MenuItem>
