@@ -83,6 +83,8 @@ const DropSourceAndTarget = forwardRef<
         {
           pointerEvents: draggingOver ? 'all' : 'none', // IMPORTANT!
           height: '32px',
+          display: 'flex',
+          alignItems: 'center',
         },
       ])}
       ref={ref}
