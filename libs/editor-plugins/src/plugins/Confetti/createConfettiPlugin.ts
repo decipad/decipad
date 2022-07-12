@@ -1,36 +1,45 @@
+import { MyEditor } from '@decipad/editor-types';
 import {
   ELEMENT_PARAGRAPH,
-  MyEditor,
-  MyNodeEntry,
-} from '@decipad/editor-types';
-import { getNodeChildren, isElement, unwrapNodes } from '@udecode/plate';
-import { createNormalizerPluginFactory } from '../../pluginFactories';
+  getNodeString,
+  getParentNode,
+} from '@udecode/plate';
+import { isElementOfType } from '@decipad/editor-utils';
+import { Range } from 'slate';
+import { createOnKeyDownPluginFactory } from '../../pluginFactories';
+import confetti from 'canvas-confetti';
 
-// edge case: if you have the word: 'confettii' and remove the i, the plugin thinks you just typed it.
-// potential solution: make a on keydown plugin to prevent this (it cannot be backspace).
-const confettiPlugin =
-  (editor: MyEditor) =>
-  ([node, path]: MyNodeEntry) => {
+export const createConfettiPlugin = createOnKeyDownPluginFactory({
+  name: 'NORMALIZE_TEXT_CONFETTI',
+  plugin: (editor: MyEditor) => (event) => {
     const checkedWord = 'confetti';
+    const { selection } = editor;
 
-    if (isElement(node) && node.type === ELEMENT_PARAGRAPH) {
-      const nodeText = node.children[0].text;
-      const position = editor.selection?.focus.offset;
+    if (!selection) return;
+    // Gets the parent node from where the cursor is.
+    const cursor = Range.start(selection);
+    const parentNode = getParentNode(editor, cursor);
+
+    if (!parentNode) return;
+
+    const [node] = parentNode;
+    const nodeText = getNodeString(node) + event.key;
+
+    if (isElementOfType(node, ELEMENT_PARAGRAPH)) {
+      const position = cursor.offset + 1;
       if (nodeText.slice(0, position).length >= checkedWord.length) {
         const checkWord = nodeText.slice(
           position - checkedWord.length,
           position
         );
         if (checkWord === checkedWord) {
-          // eslint-disable-next-line no-console
-          console.log('Ladies and gentleman, we got him!');
+          confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 },
+          });
         }
       }
     }
-    return false;
-  };
-
-export const createConfettiPlugin = createNormalizerPluginFactory({
-  name: 'NORMALIZE_TEXT_CONFETTI',
-  plugin: confettiPlugin,
+  },
 });
