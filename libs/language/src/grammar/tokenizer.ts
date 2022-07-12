@@ -56,6 +56,8 @@ export const tokenRules = {
     dot: '.',
     bang: '!',
     percent: '%',
+    permille: '‰',
+    pertenthou: '‱',
     leftParen: '(',
     rightParen: ')',
     leftSquareBracket: '[',
