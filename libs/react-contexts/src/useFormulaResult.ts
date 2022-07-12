@@ -3,14 +3,14 @@ import { dequal } from 'dequal';
 import { useEffect, useState } from 'react';
 import { distinctUntilChanged, map, Observable, Subscription } from 'rxjs';
 
+import { Computer, Result } from '@decipad/computer';
 import {
   MyReactEditor,
   TableCellElement,
   TableHeaderElement,
   useTEditorRef,
-} from '@decipad/editor-types';
-import { Computer, Result } from '@decipad/computer';
-import { useComputer } from '@decipad/react-contexts';
+} from '../../editor-types/src';
+import { useComputer } from './computer';
 import { useEditorTableContext } from './editor-table';
 
 function formulaResult$(
