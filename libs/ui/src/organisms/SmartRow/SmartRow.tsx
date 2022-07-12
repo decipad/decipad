@@ -1,11 +1,7 @@
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { DragEvent, FC } from 'react';
-import { Path } from 'slate';
+import { FC, ReactNode } from 'react';
 import { cssVar } from '../../primitives';
 import { table } from '../../styles';
-import { Column } from '../../types';
-import { SmartColumnCell } from '../SmartColumnCell/SmartColumnCell';
 
 const border = `1px solid ${cssVar('strongHighlightColor')}`;
 
@@ -23,27 +19,10 @@ const tableRowStyles = css({
 });
 
 interface SmartRowProps {
-  readonly tableName: string;
-  readonly tablePath?: Path;
-  readonly columns: Column[];
-  readonly onDragStartSmartCell?: (
-    expression?: string | null
-  ) => (e: DragEvent<HTMLDivElement>) => void;
-  readonly onSmartCellAggregationTypeChange: (
-    columnIndex: number,
-    aggType: string | undefined
-  ) => void;
-  readonly selectedSmartCellAggregationTypes?: Array<string | undefined>;
+  readonly smartCells: ReactNode[];
 }
 
-export const SmartRow: FC<SmartRowProps> = ({
-  tableName,
-  tablePath,
-  columns,
-  onDragStartSmartCell = () => noop,
-  selectedSmartCellAggregationTypes = [],
-  onSmartCellAggregationTypeChange,
-}) => {
+export const SmartRow: FC<SmartRowProps> = ({ smartCells }) => {
   return (
     <tr
       css={[
@@ -51,29 +30,13 @@ export const SmartRow: FC<SmartRowProps> = ({
         css({
           position: 'relative',
           display: 'grid',
-          gridTemplate: table.rowTemplate(columns.length, false),
+          gridTemplate: table.rowTemplate(smartCells.length, false),
         }),
       ]}
     >
       <th></th>
-      {columns.map((column, index) => (
-        <th key={index}>
-          {index > 0 && (
-            <SmartColumnCell
-              onDragStartSmartCell={onDragStartSmartCell}
-              selectedSmartCellAggregationType={
-                selectedSmartCellAggregationTypes[index]
-              }
-              onSmartCellAggregationTypeChange={(aggType) =>
-                onSmartCellAggregationTypeChange(index, aggType?.name)
-              }
-              tableName={tableName}
-              tablePath={tablePath}
-              columnIndex={index}
-              column={column}
-            ></SmartColumnCell>
-          )}
-        </th>
+      {smartCells.map((smartCell, index) => (
+        <th key={index}>{index > 0 && smartCell}</th>
       ))}
       <th></th>
     </tr>

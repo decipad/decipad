@@ -15,7 +15,7 @@ import {
   isElementEmpty,
   removeNodes,
 } from '@udecode/plate';
-import { DRAG_SMART_CELL_RESULT } from '../components/Table/onDragSmartCellResultStarted';
+import { DRAG_SMART_CELL_RESULT } from '../components/SmartColumnCell/onDragSmartCellResultStarted';
 
 type DragCellData = string;
 

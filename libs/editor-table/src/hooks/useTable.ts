@@ -8,12 +8,12 @@ import { getNodeString } from '@udecode/plate';
 import { dequal } from 'dequal';
 import { useCallback, useMemo, useState } from 'react';
 
-interface TableColumn {
+export interface TableColumn {
   name: string;
   cellType: TableCellType;
 }
 
-interface TableInfo {
+export interface TableInfo {
   name: string;
   columns: TableColumn[];
   headers: TableHeaderElement[];

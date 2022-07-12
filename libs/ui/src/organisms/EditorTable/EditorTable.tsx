@@ -1,8 +1,8 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Children, DragEvent, FC, ReactNode } from 'react';
+import { Children, FC, ReactNode } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
-import { SmartRow, Table } from '..';
+import { Table } from '..';
 import { AddTableRowButton } from '../../molecules';
 import { editorLayout } from '../../styles';
 import {
@@ -62,8 +62,6 @@ const tableWrapperStyles = css({
 });
 
 interface EditorTableProps {
-  readonly tableName: string;
-  readonly tablePath?: number[];
   readonly icon: UserIconKey;
   readonly color: AvailableSwatchColor;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
@@ -76,20 +74,11 @@ interface EditorTableProps {
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
 
-  readonly onDragStartSmartCell?: (
-    expression?: string | null
-  ) => (e: DragEvent<HTMLDivElement>) => void;
-  readonly selectedSmartCellAggregationTypes?: Array<string | undefined>;
-  readonly onSmartCellAggregationTypeChange?: (
-    columnIndex: number,
-    aggType: string | undefined
-  ) => void;
+  readonly smartRow?: ReactNode;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
   onAddRow,
-  tableName,
-  tablePath,
   columns,
   children,
   dropRef,
@@ -97,11 +86,9 @@ export const EditorTable: FC<EditorTableProps> = ({
   color,
   tableWidth,
   isSelectingCell,
-  selectedSmartCellAggregationTypes,
   onChangeIcon = noop,
   onChangeColor = noop,
-  onDragStartSmartCell = () => noop,
-  onSmartCellAggregationTypeChange = noop,
+  smartRow,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
 
@@ -126,18 +113,7 @@ export const EditorTable: FC<EditorTableProps> = ({
               <thead>{thead}</thead>
               <tbody>{tbody}</tbody>
               <tfoot contentEditable={false}>
-                <SmartRow
-                  onDragStartSmartCell={onDragStartSmartCell}
-                  onSmartCellAggregationTypeChange={
-                    onSmartCellAggregationTypeChange
-                  }
-                  selectedSmartCellAggregationTypes={
-                    selectedSmartCellAggregationTypes
-                  }
-                  tableName={tableName}
-                  tablePath={tablePath}
-                  columns={columns}
-                />
+                {smartRow}
                 <AddTableRowButton
                   colSpan={columns.length + 1}
                   onAddRow={onAddRow}

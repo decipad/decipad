@@ -21,7 +21,7 @@ import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTable, useTableActions } from '../../hooks';
 import { useSelectedCells } from './useSelectedCells';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
-import { onDragSmartCellResultStarted } from './onDragSmartCellResultStarted';
+import { SmartRow } from '../SmartRow';
 
 export const tableScope = Symbol('table');
 
@@ -75,8 +75,6 @@ export const Table: PlateComponent = withProviders([
           <EditorTableContext.Provider value={contextValue}>
             <TableDndProvider editor={editor} table={element}>
               <organisms.EditorTable
-                tableName={name}
-                tablePath={tablePath}
                 onChangeIcon={saveIcon}
                 onChangeColor={saveColor}
                 icon={(element.icon ?? 'Table') as UserIconKey}
@@ -85,11 +83,17 @@ export const Table: PlateComponent = withProviders([
                 columns={columns}
                 tableWidth={wideTable ? 'WIDE' : 'SLIM'}
                 isSelectingCell={!!selectedCells}
-                selectedSmartCellAggregationTypes={headers.map(
-                  (h) => h.aggregation
-                )}
-                onDragStartSmartCell={onDragSmartCellResultStarted(editor)}
-                onSmartCellAggregationTypeChange={onChangeColumnAggregation}
+                smartRow={
+                  <SmartRow
+                    onSmartCellAggregationTypeChange={onChangeColumnAggregation}
+                    selectedSmartCellAggregationTypes={headers.map(
+                      (h) => h.aggregation
+                    )}
+                    tableName={name}
+                    tablePath={tablePath}
+                    columns={columns}
+                  />
+                }
               >
                 {children}
               </organisms.EditorTable>
