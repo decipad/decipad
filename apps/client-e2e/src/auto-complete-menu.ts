@@ -24,6 +24,9 @@ describe('auto complete menu', () => {
     await waitForExpect(async () => {
       expect(await page.$('.test-auto-complete-menu')).not.toBeNull();
     });
+
+    // some time for the code line to render the result
+    await page.waitForTimeout(500);
     await percySnapshot(page, 'Auto Complete Menu: Open');
   });
 
