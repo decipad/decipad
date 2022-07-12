@@ -2,6 +2,7 @@ import {
   AnnotatedSentence,
   AnnotatedToken,
   annotateTokens,
+  findInlineVariables,
   InlineVarPatternDispatch,
   matchPattern,
   numberToken,
@@ -369,5 +370,87 @@ it('numberRange', () => {
       "decimal": ",",
       "thousands": ".",
     }
+  `);
+});
+
+it('findInlineVariables', () => {
+  const s = {
+    paragraphPath: [0],
+    offset: 0,
+    length: 0,
+    text: 'My income is 40 000 $',
+  };
+  const as = annotateTokens(s, new Set());
+  expect(
+    findInlineVariables(as, {
+      varNameIsNumberUnit: {
+        pattern: [
+          { type: 'wildcard' },
+          { type: 'text', text: /was|is|of/ },
+          { type: 'type', tokenType: 'number' },
+          { type: 'type', tokenType: 'unit' },
+        ],
+
+        action: (s: PatternMatchResults) => ({
+          type: 'inlineVariable',
+          paragraphPath: s.paragraphPath,
+          varType: 'number',
+          name: tokenRange(s.tokens[0]),
+          number: numberToken(s.tokens[2]),
+          unit: tokenRange(s.tokens[3]),
+        }),
+      },
+    })
+  ).toMatchInlineSnapshot(`
+    Array [
+      Object {
+        "name": Object {
+          "length": 6,
+          "offset": 3,
+          "text": "income",
+        },
+        "number": Object {
+          "length": 6,
+          "normalized": "40000",
+          "offset": 13,
+          "original": "40 000",
+          "parsed": Object {
+            "args": Array [
+              "number",
+              Object {
+                "d": 1n,
+                "n": 40000n,
+                "s": 1n,
+              },
+            ],
+            "end": Object {
+              "char": 4,
+              "column": 5,
+              "line": 1,
+            },
+            "start": Object {
+              "char": 0,
+              "column": 1,
+              "line": 1,
+            },
+            "type": "literal",
+          },
+          "separators": Object {
+            "thousands": " ",
+          },
+          "text": "40 000",
+        },
+        "paragraphPath": Array [
+          0,
+        ],
+        "type": "inlineVariable",
+        "unit": Object {
+          "length": 1,
+          "offset": 20,
+          "text": "$",
+        },
+        "varType": "number",
+      },
+    ]
   `);
 });
