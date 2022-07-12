@@ -77,26 +77,24 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
         expression && onDragExpressionStart(expression);
       }}
       result={result || undefined}
-      aggregationTypeMenu={
-        <>
-          <span>
-            {(selectedAggregationType &&
-              (selectedAggregationType.shortName ||
-                selectedAggregationType.name)) ||
-              'Calculate'}
-          </span>
-          <atoms.Select
-            variant="transparent"
-            caretColor="weak"
-            options={[
-              '',
-              ...(availableAggregationTypes?.map((agg) => agg.name) ?? []),
-            ]}
-            value={selectedAggregationType?.name}
-            onChange={onSelectedAggregationChange}
-          ></atoms.Select>
-        </>
-      }
+      aggregationTypeMenu={[
+        <span>
+          {(selectedAggregationType &&
+            (selectedAggregationType.shortName ||
+              selectedAggregationType.name)) ||
+            'Calculate'}
+        </span>,
+        <atoms.Select
+          variant="transparent"
+          caretColor="weak"
+          options={[
+            '',
+            ...(availableAggregationTypes?.map((agg) => agg.name) ?? []),
+          ]}
+          value={selectedAggregationType?.name}
+          onChange={onSelectedAggregationChange}
+        ></atoms.Select>,
+      ]}
     />
   );
 };
