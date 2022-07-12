@@ -5,11 +5,14 @@ import { css, SerializedStyles } from '@emotion/react';
 import { BlockDragHandle } from '..';
 import { DropLine, EditorBlock } from '../../atoms';
 import {
+  cssVar,
   mouseMovingOverTransitionDelay,
   Opacity,
+  setCssVar,
   shortAnimationDuration,
 } from '../../primitives';
 import { blockAlignment, editorLayout } from '../../styles';
+import { Hide } from '../../icons';
 
 const handleAndMenuReservedSpace = 172;
 const totalSpaceWithGap = handleAndMenuReservedSpace + editorLayout.gutterGap;
@@ -140,6 +143,7 @@ export const DraggableBlock = ({
             onShowHide={onShowHide}
           />
         </div>
+        {isHidden && !isSelected && !menuOpen && <HiddenBlockMessage />}
         <div
           css={[
             isBeingDragged ? { opacity: draggingOpacity } : {},
@@ -162,3 +166,50 @@ export const DraggableBlock = ({
     </div>
   );
 };
+
+const { callout } = blockAlignment;
+
+const hiddenBlockMessageStyle = css(
+  callout.typography,
+  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  {
+    position: 'absolute',
+    maxWidth: '640px',
+
+    margin: 'auto',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: 'fit-content',
+    height: 'fit-content',
+
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+
+    opacity: 0,
+
+    '*:hover > &': {
+      opacity: 1,
+    },
+  }
+);
+
+const hiddenBlockMessageIconStyle = css({
+  height: '24px',
+  width: '24px',
+  marginRight: '8px',
+  flexShrink: 0,
+});
+
+const HiddenBlockMessage = () => (
+  <div css={hiddenBlockMessageStyle} contentEditable={false}>
+    <div css={hiddenBlockMessageIconStyle}>
+      <Hide />
+    </div>
+    <div css={{ pointerEvents: 'none' }}>
+      This block will he hidden after publishing, but you can still edit it.
+    </div>
+  </div>
+);
