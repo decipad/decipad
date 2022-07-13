@@ -1,6 +1,6 @@
 import { parseUnit } from '@decipad/language';
 import { formatNumber } from './formatNumber';
-import { F, U } from './testUtils';
+import { F, U, usd, usdPerDay } from './testUtils';
 
 const locale = 'en-US';
 
@@ -11,7 +11,7 @@ describe('formatNumber as string', () => {
 
   it('can format an infinite fraction', () => {
     expect(formatNumber(locale, null, F(1, 3))).toMatchInlineSnapshot(
-      `"0.(3)"`
+      `"0.33333…"`
     );
   });
 
@@ -102,6 +102,41 @@ describe('formatNumber as string', () => {
       `"0.01"`
     );
   });
+
+  it('formats numbers', () => {
+    expect(formatNumber('en-US', U([]), F(1.2345), 2)).toMatchInlineSnapshot(
+      `"1.23…"`
+    );
+    expect(
+      formatNumber('en-US', U([]), F(100_000_000).add(F(1).div(2)), 2)
+    ).toMatchInlineSnapshot(`"100,000,000.5"`);
+  });
+
+  it('formats numbers with infinite decimals', () => {
+    expect(formatNumber('en-US', U([]), F(1).div(3), 2)).toMatchInlineSnapshot(
+      `"0.33…"`
+    );
+
+    expect(formatNumber('en-US', U([]), F(1).div(3), 10)).toMatchInlineSnapshot(
+      `"0.3333333333…"`
+    );
+  });
+
+  it('formats numbers with units', () => {
+    expect(
+      formatNumber('en-US', U('meters/seconds'), F(10))
+    ).toMatchInlineSnapshot(`"10 meters/seconds"`);
+  });
+
+  it('uses formatCurrency when the unit is a single currency', () => {
+    expect(formatNumber('en-US', usd, F(100))).toMatchInlineSnapshot(`"100 $"`);
+  });
+
+  it('regression: does not use formatCurrency when there are more units than just the currency', () => {
+    expect(formatNumber('en-US', usdPerDay, F(100))).toMatchInlineSnapshot(
+      `"100 $ per day"`
+    );
+  });
 });
 
 // with max digits
@@ -131,3 +166,8 @@ describe('formatNumber as string', () => {
 // [{type: integerPart, n: 123, {type: dot}, }]
 // 9 digitos default, 2 decimais ( 7 integerPart, 2 decimals)
 // decoupled.join('')
+
+//
+// reminder 0.(3) we need to tell this to the ui, not decide for the ui
+// reminder 0.45.... we need to tell this to the ui?
+//

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { parseUnit } from '@decipad/language';
 import { formatCurrency } from './formatCurrency';
 import { formatNumber } from './formatNumber';
@@ -60,4 +61,15 @@ describe('formatCurrency as string', () => {
       )
     ).toMatchInlineSnapshot(`"£1785.71…"`);
   });
+=======
+import { F } from '@decipad/fraction';
+import { formatCurrency } from './formatCurrency';
+import { usd, usdShort } from './testUtils';
+
+it('formats currencies', () => {
+  expect(formatCurrency('en-US', usd, F(100))).toMatchInlineSnapshot(`"100 $"`);
+  expect(formatCurrency('en-US', usdShort, F(100))).toMatchInlineSnapshot(
+    `"100 $"`
+  );
+>>>>>>> main
 });
