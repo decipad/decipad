@@ -54,7 +54,7 @@ export const InlineVariableComponent: InlineVariableComponentLeaf = ({
         ? 'Could not understand number separators (too many)'
         : (!leaf.parsed || leaf?.formatted === null || leaf?.formatted === undefined)
         ? 'This looks like a number but we could not parse it.' 
-        : leaf.value
+        : leaf.formatted
       : '';
 
   if (tooltipText) {
