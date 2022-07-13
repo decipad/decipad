@@ -168,6 +168,20 @@ export interface Table {
   end?: Pos;
 }
 
+export interface MatchDef {
+  type: 'matchdef';
+  args: [Expression, Expression];
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface Match {
+  type: 'match';
+  args: MatchDef[];
+  start?: Pos;
+  end?: Pos;
+}
+
 export interface PropertyAccess {
   type: 'property-access';
   args: [Expression, string];
@@ -308,7 +322,8 @@ export type Expression =
   | Table
   | FetchData
   | Directive
-  | MatrixRef;
+  | MatrixRef
+  | Match;
 
 export type Statement =
   | FunctionDefinition

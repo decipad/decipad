@@ -64,6 +64,7 @@ function getLocationFromArray(locArray) {
 
 function addArrayLoc(node, locArray) {
   const [start, end] = getLocationFromArray(locArray)
+  console.log({start, end})
   node.start = start
   node.end = end
   if (typeof node.start !== 'number' || typeof node.end !== 'number') {

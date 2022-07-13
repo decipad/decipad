@@ -27,7 +27,7 @@ const initialReservedWords = new Set([
   'with',
   'when',
   'over',
-  'smooth'
+  'smooth',
 ]);
 
 const monthStrings = new Set([
