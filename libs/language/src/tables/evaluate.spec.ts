@@ -1,4 +1,5 @@
-import { AST, runAST } from '..';
+import { AST, parseOneExpression, runAST, makeContext } from '..';
+import { evaluateLiteral, evaluateSimpleFraction, Realm, SimpleFraction } from '../interpreter';
 import { n, c, l, block, assign, col, r, tableDef } from '../utils';
 
 import { usesRecursion } from './evaluate';
@@ -9,6 +10,26 @@ it('can find a previous symbol', () => {
 
   expect(usesRecursion(c('+', l(1), c('previous', l(1))))).toEqual(true);
   expect(usesRecursion(c('+', l(1), l(1)))).toEqual(false);
+});
+
+it('evaluateLiteral evaluates literal', () => {
+  const parsed = parseOneExpression('40000') as AST.Literal;
+  const inferContext = makeContext();
+  const realm = new Realm(inferContext);
+  expect(evaluateLiteral(realm, parsed)).toMatchInlineSnapshot(`
+    FractionValue {
+      "value": Fraction(40000),
+    }
+  `);
+});
+
+it('evaluateSimpleFraction evaluates simple fration', () => {
+  const parsed = parseOneExpression('1/3') as SimpleFraction;
+  expect(evaluateSimpleFraction(parsed)).toMatchInlineSnapshot(`
+    FractionValue {
+      "value": Fraction(0.(3)),
+    }
+  `);
 });
 
 describe('evaluateTableColumn', () => {

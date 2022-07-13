@@ -17,7 +17,9 @@ import {
 import { parseUTCDate } from '../date';
 import { runAST } from '../testUtils';
 
-import { run, runOne } from './index';
+import { run, runBlock, runOne } from './index';
+import FFraction from '@decipad/fraction';
+import { AST } from '../parser';
 
 it('evaluates and returns', async () => {
   const basicProgram = [
@@ -51,6 +53,29 @@ it('evaluates conditions', async () => {
   const condition = c('if', l(true), l(1), l(0));
 
   expect(await runOne(condition)).toEqual(F(1));
+});
+n;
+
+it('runBlock', async () => {
+  const block: AST.Block = n(
+    'block',
+    assign('myVar', {
+      type: 'literal',
+      args: ['number', new FFraction(5)],
+      start: {
+        line: 3,
+        column: 3,
+        char: 3,
+      },
+      end: {
+        line: 3,
+        column: 3,
+        char: 4,
+      },
+    })
+  );
+
+  expect(await runBlock(block)).toMatchInlineSnapshot(`Fraction(5)`);
 });
 
 describe('ranges', () => {
