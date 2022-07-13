@@ -346,7 +346,8 @@ export type Node =
   | Identifier
   | Lists
   | TableColumn
-  | TableSpread;
+  | TableSpread
+  | MatchDef;
 
 export interface TypeToNode {
   noop: Noop;
@@ -383,4 +384,6 @@ export interface TypeToNode {
   'function-definition': FunctionDefinition;
   block: Block;
   'fetch-data': FetchData;
+  match: Match;
+  matchdef: MatchDef;
 }
