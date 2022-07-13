@@ -4,9 +4,16 @@ import { F, U, usd, usdPerDay } from './testUtils';
 
 const locale = 'en-US';
 
+// new defaults, 7 integer part, 2 precision part
 describe('formatNumber as string', () => {
   it('can format the number 10', () => {
     expect(formatNumber(locale, null, F(10))).toMatchInlineSnapshot(`"10"`);
+  });
+
+  it('can format the number 10.005', () => {
+    expect(formatNumber(locale, null, F(1000, 999))).toMatchInlineSnapshot(
+      `"1.00100…"` // should be 1
+    );
   });
 
   it('can format an infinite fraction', () => {
@@ -103,15 +110,6 @@ describe('formatNumber as string', () => {
     );
   });
 
-  it('formats numbers', () => {
-    expect(formatNumber('en-US', U([]), F(1.2345), 2)).toMatchInlineSnapshot(
-      `"1.23…"`
-    );
-    expect(
-      formatNumber('en-US', U([]), F(100_000_000).add(F(1).div(2)), 2)
-    ).toMatchInlineSnapshot(`"100,000,000.5"`);
-  });
-
   it('formats numbers with infinite decimals', () => {
     expect(formatNumber('en-US', U([]), F(1).div(3), 2)).toMatchInlineSnapshot(
       `"0.33…"`
@@ -134,6 +132,12 @@ describe('formatNumber as string', () => {
 
   it('regression: does not use formatCurrency when there are more units than just the currency', () => {
     expect(formatNumber('en-US', usdPerDay, F(100))).toMatchInlineSnapshot(
+      `"100 $ per day"`
+    );
+  });
+
+  it('10k usd', () => {
+    expect(formatNumber('en-US', usdPerDay, F(10000))).toMatchInlineSnapshot(
       `"100 $ per day"`
     );
   });
@@ -171,3 +175,4 @@ describe('formatNumber as string', () => {
 // reminder 0.(3) we need to tell this to the ui, not decide for the ui
 // reminder 0.45.... we need to tell this to the ui?
 //
+// can be adjusted according to locale (add tests)

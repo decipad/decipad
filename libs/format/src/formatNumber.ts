@@ -6,29 +6,46 @@ import {
 } from '@decipad/language';
 import { formatCurrency, isCurrency } from './formatCurrency';
 import { formatUnit } from './formatUnit';
+import {
+  DisplayNumber,
+  DisplayNumberDecimalPart,
+  DisplayNumberDecSeparator,
+  DisplayNumberIntegerPart,
+  DisplayNumberSignal,
+  DisplayNumberThouSeparator,
+} from './types';
 
 const DECIMAL_PLACES_TEST_JUMP = 10;
 
 const commatizeEveryThreeDigits = (
   digits: string,
   thousandsSep = ','
-): string => {
+): DisplayNumber => {
   const numLeadingDigits = digits.length % 3 || 3;
 
   const segments = [];
 
   if (numLeadingDigits > 0) {
-    segments.push(digits.slice(0, numLeadingDigits));
+    segments.push({
+      type: 'int',
+      value: +digits.slice(0, numLeadingDigits),
+    } as DisplayNumberIntegerPart);
   }
 
   for (let i = numLeadingDigits; i < digits.length; i += 3) {
     const threeDigits = digits.slice(i, i + 3);
 
-    segments.push(thousandsSep);
-    segments.push(threeDigits);
+    segments.push({
+      type: 'separator',
+      value: thousandsSep,
+    } as DisplayNumberThouSeparator);
+    segments.push({
+      type: 'int',
+      value: +threeDigits,
+    } as DisplayNumberIntegerPart);
   }
 
-  return segments.join('');
+  return segments;
 };
 
 const firstIndexOfNonZero = (n: string): number => {
@@ -112,9 +129,10 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   thousandsSep = ','
 ): string {
   let fraction = new FFraction(number);
+  const numberAsObject: DisplayNumber = [];
   console.log(`fraction=${fraction}`);
   if (unit) {
-    console.log(`  unit=true`);
+    console.log(`  unit=${unit}`);
     const units = normalizeUnitsOf(unit);
     console.log(`  units=${units}`);
     fraction = convertToMultiplierUnit(fraction, units);
@@ -152,8 +170,17 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     const formattedIntegerPart =
       integerPart.length > 3
         ? commatizeEveryThreeDigits(integerPart, thousandsSep)
-        : integerPart;
-
+        : [
+            {
+              type: 'int',
+              value: +integerPart,
+            } as DisplayNumberIntegerPart,
+          ];
+    const formattedIntegerPartAsString = formattedIntegerPart
+      .map((obj) => {
+        return obj.value.toString();
+      })
+      .join('');
     console.log(`  formattedIntegerPart=${formattedIntegerPart}`);
     const decimalSep = thousandsSep === ',' ? '.' : ',';
     console.log(`  decimalSep=${decimalSep}`);
@@ -161,13 +188,29 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     const commatizedDecimalPart =
       (decimalPart && `${decimalSep}${decimalPart.slice(1)}`) || '';
     console.log(`  commatizedDecimalPart=${commatizedDecimalPart}`);
+    numberAsObject.push({
+      type: 'signal',
+      value: sign === '-' ? '-' : '+',
+    } as DisplayNumberSignal);
+    formattedIntegerPart.forEach((part) => numberAsObject.push(part));
+    if (decimalPart) {
+      numberAsObject.push({
+        type: 'decimalseparator',
+        value: decimalSep,
+      } as DisplayNumberDecSeparator);
+      numberAsObject.push({
+        type: 'dec',
+        value: +decimalPart.slice(1),
+      } as DisplayNumberDecimalPart);
+    }
+    console.log(numberAsObject);
     console.log(
       `  returned(2)->${removeExtraSpaces(
-        `${sign}${formattedIntegerPart}${commatizedDecimalPart} ${unitPart}`
+        `${sign}${formattedIntegerPartAsString}${commatizedDecimalPart} ${unitPart}`
       )}`
     );
     return removeExtraSpaces(
-      `${sign}${formattedIntegerPart}${commatizedDecimalPart} ${unitPart}`
+      `${sign}${formattedIntegerPartAsString}${commatizedDecimalPart} ${unitPart}`
     );
   }
   console.log(`continued || basicNumberMatch is null`);
