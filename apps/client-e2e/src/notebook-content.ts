@@ -29,10 +29,11 @@ describe('notebook content', () => {
     );
     await p.selectText();
 
-    await percySnapshot(page, 'Notebook: Text Toolbar');
-
     await page.click('button:has-text("code")');
     expect(await page.$$('code')).toHaveLength(1);
+
+    await percySnapshot(page, 'Notebook: Text Toolbar');
+
     await page.click('button:has-text("code")');
     await p.selectText();
     await keyPress('ArrowRight');
