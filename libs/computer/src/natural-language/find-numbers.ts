@@ -93,5 +93,3 @@ export const normalizeNumber = (text: string): NormalizedNumber => {
     separators: seps,
   };
 };
-
-

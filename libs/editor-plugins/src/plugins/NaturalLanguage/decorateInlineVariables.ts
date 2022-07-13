@@ -36,9 +36,9 @@ export const decorateInlineVariables =
   };
 
 interface Paragraph {
-  path: Path,
-  text: string
-};
+  path: Path;
+  text: string;
+}
 
 export const decorateParagraph = (p: Paragraph, computer: Computer) => {
   const sentences = splitSentences(p.text).map((s) => ({
@@ -64,7 +64,7 @@ export const decorateParagraph = (p: Paragraph, computer: Computer) => {
   );
   const decs = removeOverlapingDecorations(decorations);
   return decs;
-}
+};
 
 export const formatParsedNumber = (parsed: Expression, computer: Computer) => {
   return parsed?.type === 'literal' && parsed.args[0] === 'number'
@@ -145,7 +145,7 @@ export const inlineVarToRange = (
 // this does not prevent overlapping decorations
 // sorting by length is not enough
 // must take into account ranges already taken
-const removeOverlapingDecorations = (
+export const removeOverlapingDecorations = (
   decorations: RangeWithInlineVariable[]
 ) => {
   const res = [];
@@ -170,7 +170,7 @@ const removeOverlapingDecorations = (
   return res;
 };
 
-const decorationsOverlap = (
+export const decorationsOverlap = (
   d1: RangeWithInlineVariable,
   d2: RangeWithInlineVariable
 ) => {

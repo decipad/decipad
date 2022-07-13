@@ -1,10 +1,12 @@
 import { Computer, parseOneExpression, TextRange } from '@decipad/computer';
+import { DECORATE_INLINE_VARIABLE } from '@decipad/editor-types';
 
 import {
   decorateParagraph,
+  decorationsOverlap,
   formatParsedNumber,
-  inlineVarsToDecorations,
   inlineVarToRange,
+  RangeWithInlineVariable,
 } from './decorateInlineVariables';
 
 describe('formatParsedNumber', () => {
@@ -45,7 +47,7 @@ it('inlineVarToRange', () => {
 });
 
 describe('decorateParagraph', () => {
-  it('', () => {
+  it('generates decorations for a paragraph', () => {
     const p = {
       text: 'My income is 4 000 $',
       path: [0],
@@ -132,5 +134,39 @@ describe('decorateParagraph', () => {
         },
       ]
     `);
+  });
+});
+
+describe('decorationsOverlap', () => {
+  it('returns true if decorations overlap', () => {
+    const d1: RangeWithInlineVariable = {
+      anchor: { path: [0], offset: 10 },
+      focus: { path: [0], offset: 20 },
+      type: 'unit',
+      [DECORATE_INLINE_VARIABLE]: true,
+    };
+    const d2: RangeWithInlineVariable = {
+      anchor: { path: [0], offset: 15 },
+      focus: { path: [0], offset: 30 },
+      type: 'unit',
+      [DECORATE_INLINE_VARIABLE]: true,
+    };
+    expect(decorationsOverlap(d1, d2)).toBeTruthy();
+  });
+
+  it('returns false if decorations do not overlap', () => {
+    const d1: RangeWithInlineVariable = {
+      anchor: { path: [0], offset: 10 },
+      focus: { path: [0], offset: 20 },
+      type: 'unit',
+      [DECORATE_INLINE_VARIABLE]: true,
+    };
+    const d2: RangeWithInlineVariable = {
+      anchor: { path: [0], offset: 25 },
+      focus: { path: [0], offset: 35 },
+      type: 'unit',
+      [DECORATE_INLINE_VARIABLE]: true,
+    };
+    expect(decorationsOverlap(d1, d2)).toBeFalsy();
   });
 });
