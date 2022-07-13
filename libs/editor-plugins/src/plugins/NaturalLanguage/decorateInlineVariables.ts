@@ -36,7 +36,11 @@ export const decorateInlineVariables =
     }));
     const annotatedSents: AnnotatedSentence[] = [];
     for (const s of sentences) {
-      const as = annotateTokens(s, computer.getUsedUnits());
+      const variables = computer
+          .getNamesDefined()
+          .filter(n => n.kind === 'variable')
+          .map(n => n.name);
+      const as = annotateTokens(s, computer.getUsedUnits(), new Set(variables));
       annotatedSents.push(as);
       boostConfidence(as, confidenceBoostPatterns);
     }
