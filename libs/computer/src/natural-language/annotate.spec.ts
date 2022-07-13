@@ -1,20 +1,19 @@
 import {
-  AnnotatedSentence,
   AnnotatedToken,
   annotateTokens,
+  boostConfidence,
+  confidenceBoostPatterns,
   findInlineVariables,
-  InlineVarPatternDispatch,
   matchPattern,
   numberToken,
   PatternMatch,
-  PatternMatchResults,
   tagNumber,
   tagUnit,
   tagVariable,
   TextMatch,
   tokenMatches,
-  tokenRange,
   TypeMatch,
+  varDefPatterns,
   WildcardMatch,
 } from './annotate';
 
@@ -186,7 +185,7 @@ describe('tagVariable', () => {
       Object {
         "annotation": Object {
           "confidence": 1,
-          "type": "number",
+          "type": "variable",
         },
         "length": 6,
         "offset": 0,
@@ -203,7 +202,7 @@ it('annotateTokens annotates tokens', () => {
     length: 0,
     text: 'My income is 40 000 $',
   };
-  expect(annotateTokens(s, new Set())).toMatchInlineSnapshot(`
+  expect(annotateTokens(s, new Set(), new Set())).toMatchInlineSnapshot(`
     Object {
       "length": 0,
       "offset": 0,
@@ -322,7 +321,7 @@ it('matchPattern matches a pattern', () => {
     length: 0,
     text: 'My income is 40 000 $',
   };
-  const as = annotateTokens(s, new Set());
+  const as = annotateTokens(s, new Set(), new Set());
   const p: PatternMatch = [
     { type: 'wildcard' },
     { type: 'text', text: /was|is|of/ },
@@ -373,84 +372,126 @@ it('numberRange', () => {
   `);
 });
 
-it('findInlineVariables', () => {
-  const s = {
-    paragraphPath: [0],
-    offset: 0,
-    length: 0,
-    text: 'My income is 40 000 $',
-  };
-  const as = annotateTokens(s, new Set());
-  expect(
-    findInlineVariables(as, {
-      varNameIsNumberUnit: {
-        pattern: [
-          { type: 'wildcard' },
-          { type: 'text', text: /was|is|of/ },
-          { type: 'type', tokenType: 'number' },
-          { type: 'type', tokenType: 'unit' },
-        ],
+describe('findInlineVariables', () => {
+  it('finds the "[NUMBER] [UNIT]" pattern', () => {
+    const s = {
+      paragraphPath: [0],
+      offset: 0,
+      length: 0,
+      text: '3.123,00',
+    };
+    const as = annotateTokens(s, new Set(), new Set());
+    const ivs = findInlineVariables(as, { x: varDefPatterns.number });
+    expect(ivs[0]).toHaveProperty('varType', 'number');
+    expect(ivs[0]).toHaveProperty('number.text', '3.123,00');
+  });
 
-        action: (s: PatternMatchResults) => ({
-          type: 'inlineVariable',
-          paragraphPath: s.paragraphPath,
-          varType: 'number',
-          name: tokenRange(s.tokens[0]),
-          number: numberToken(s.tokens[2]),
-          unit: tokenRange(s.tokens[3]),
-        }),
-      },
-    })
-  ).toMatchInlineSnapshot(`
-    Array [
-      Object {
-        "name": Object {
-          "length": 6,
-          "offset": 3,
-          "text": "income",
-        },
-        "number": Object {
-          "length": 6,
-          "normalized": "40000",
-          "offset": 13,
-          "original": "40 000",
-          "parsed": Object {
-            "args": Array [
-              "number",
-              Object {
-                "d": 1n,
-                "n": 40000n,
-                "s": 1n,
-              },
-            ],
-            "end": Object {
-              "char": 4,
-              "column": 5,
-              "line": 1,
-            },
-            "start": Object {
-              "char": 0,
-              "column": 1,
-              "line": 1,
-            },
-            "type": "literal",
-          },
-          "separators": Object {
-            "thousands": " ",
-          },
-          "text": "40 000",
-        },
-        "paragraphPath": Array [
-          0,
-        ],
-        "type": "inlineVariable",
-        "unit": Object {
-          "length": 1,
-          "offset": 20,
-          "text": "$",
-        },
-        "varType": "number",
-      },
-    ]
-  `);
+  it('finds the "[NUMBER] [UNIT]" pattern', () => {
+    const s = {
+      paragraphPath: [0],
+      offset: 0,
+      length: 0,
+      text: '50,3 seconds',
+    };
+    const as = annotateTokens(s, new Set(), new Set());
+    const ivs = findInlineVariables(as, { x: varDefPatterns.numberUnit });
+    expect(ivs[0]).toHaveProperty('varType', 'number');
+    expect(ivs[0]).toHaveProperty('number.text', '50,3');
+    expect(ivs[0]).toHaveProperty('unit.text', 'seconds');
+  });
+
+  it('finds the "[NUMBER] [UNIT] of [VAR]" pattern', () => {
+    const s = {
+      paragraphPath: [0],
+      offset: 0,
+      length: 0,
+      text: 'Add 3 km of sugar.',
+    };
+    const as = annotateTokens(s, new Set(), new Set());
+    const ivs = findInlineVariables(as, {
+      x: varDefPatterns.numberUnitOfVariable,
+    });
+    expect(ivs[0]).toHaveProperty('varType', 'number');
+    expect(ivs[0]).toHaveProperty('number.text', '3');
+    expect(ivs[0]).toHaveProperty('unit.text', 'km');
+    expect(ivs[0]).toHaveProperty('name.text', 'sugar');
+  });
+
+  it('finds the "[VAR] is between [NUMBER] and [NUMBER] [UNIT]" pattern', () => {
+    const s = {
+      paragraphPath: [0],
+      offset: 0,
+      length: 0,
+      text: 'The distance is between 3 and 6 km.',
+    };
+    const as = annotateTokens(s, new Set(), new Set());
+    const ivs = findInlineVariables(as, {
+      x: varDefPatterns.varNameIsBetweenNumbers,
+    });
+    expect(ivs[0]).toHaveProperty('varType', 'numberRange');
+    expect(ivs[0]).toHaveProperty('lowerLimit.text', '3');
+    expect(ivs[0]).toHaveProperty('upperLimit.text', '6');
+    expect(ivs[0]).toHaveProperty('unit.text', 'km');
+  });
+
+  it('finds the "[VAR] is [NUMBER] [UNIT]" pattern', () => {
+    const s = {
+      paragraphPath: [0],
+      offset: 0,
+      length: 0,
+      text: 'My income is 40 000 $',
+    };
+    const as = annotateTokens(s, new Set(), new Set());
+    const ivs = findInlineVariables(as, {
+      x: varDefPatterns.varNameIsNumberUnit,
+    });
+    expect(ivs[0]).toHaveProperty('varType', 'number');
+    expect(ivs[0]).toHaveProperty('name.text', 'income');
+    expect(ivs[0]).toHaveProperty('number.text', '40 000');
+    expect(ivs[0]).toHaveProperty('unit.text', '$');
+  });
+});
+
+describe('boostConfidence', () => {
+  it('boosts var confidence on "[VAR] [NUMBER]" pattern', () => {
+    const s = {
+      paragraphPath: [0],
+      offset: 0,
+      length: 0,
+      text: 'myvar 4',
+    };
+    const as = annotateTokens(s, new Set(), new Set(['myvar']));
+    boostConfidence(as, {
+      varNameNumber: confidenceBoostPatterns.varNameNumber,
+    });
+    expect(as.tokens[0].annotation?.confidence).toBe(2);
+  });
+
+  it('boosts var confidence on "[VAR] is [NUMBER]" pattern', () => {
+    const s = {
+      paragraphPath: [0],
+      offset: 0,
+      length: 0,
+      text: 'myvar is 4',
+    };
+    const as = annotateTokens(s, new Set(), new Set(['myvar']));
+    boostConfidence(as, {
+      varNameNumber: confidenceBoostPatterns.varNameIsNumber,
+    });
+    expect(as.tokens[0].annotation?.confidence).toBe(4);
+  });
+
+  it('boosts unit confidence on "[NUMBER] [UNIT]" pattern', () => {
+    const s = {
+      paragraphPath: [0],
+      offset: 0,
+      length: 0,
+      text: '4 parsecs',
+    };
+    const as = annotateTokens(s, new Set(), new Set());
+    boostConfidence(as, {
+      varNameNumber: confidenceBoostPatterns.numberUnit,
+    });
+    expect(as.tokens[1].annotation?.confidence).toBe(2);
+  });
 });

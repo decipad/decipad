@@ -134,7 +134,7 @@ export const tagVariable = (
   const res = token as AnnotatedToken;
   if (variables.has(token.text)) {
     res.annotation = {
-      type: 'number',
+      type: 'variable',
       confidence: 1,
     };
   }
@@ -235,18 +235,19 @@ export const tokenMatches = (token: AnnotatedToken, match: TokenMatch) => {
 
 export const annotateTokens = (
   sentence: TextSentence,
-  usedUnits: Set<string>
-) => {
-  let tokens = tokenize(sentence.text);
-  tokens = tokens
+  usedUnits: Set<string>,
+  usedVariables: Set<string>
+): AnnotatedSentence => {
+  let _tokens = tokenize(sentence.text);
+  const tokens: AnnotatedToken[] = _tokens
     .map((t) => ({
       offset: t.offset + sentence.offset,
       length: t.length,
       text: t.text,
     }))
     .map(tagNumber)
-    .map((t) => tagUnit(t, usedUnits));
-  // .map(t => tagVariable(t, new Set(existing.variables))); // TODO
+    .map((t) => tagUnit(t, usedUnits))
+    .map(t => tagVariable(t, usedVariables));
   return { ...sentence, tokens };
 };
 
@@ -325,7 +326,7 @@ export const varDefPatterns: { [name: string]: InlineVarPatternDispatch } = {
       unit: tokenRange(s.tokens[1]),
     }),
   },
-  numberVariable: {
+  numberUnit: {
     pattern: [
       { type: 'type', tokenType: 'number' },
       { type: 'type', tokenType: 'unit' },
