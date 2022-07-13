@@ -75,6 +75,7 @@ export const plugins = (computer: Computer) =>
       createParagraphPlugin(),
       createBlockquotePlugin(),
       createHeadingPlugin({ options: { levels: 3 } }),
+      createListPlugin(),
 
       createCalloutPlugin(),
       createDividerPlugin(),
@@ -165,11 +166,6 @@ export const plugins = (computer: Computer) =>
       // John's Confetti Plugin
       createConfettiPlugin(),
       createTabIndentPlugin(),
-
-      // Currently, there is a bug in this plugin,
-      // which prevents other plugins from using the 'Tab' key,
-      // so for now it must be at the bottom, so it is the last one to be checked.
-      createListPlugin(),
     ],
     {
       components: components(computer),
