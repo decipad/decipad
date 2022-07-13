@@ -62,7 +62,7 @@ export const decorateParagraph = (p: Paragraph, computer: Computer) => {
     inlineVars,
     computer
   );
-  const decs = removeOverlapingDecorations(decorations);
+  const decs = removeOverlappingRanges(decorations);
   return decs;
 };
 
@@ -141,11 +141,8 @@ export const inlineVarToRange = (
   },
 });
 
-// FIXME
-// this does not prevent overlapping decorations
-// sorting by length is not enough
-// must take into account ranges already taken
-export const removeOverlapingDecorations = (
+// FIXME this should use an Interval Tree for performance
+export const removeOverlappingRanges = (
   decorations: RangeWithInlineVariable[]
 ) => {
   const res = [];
@@ -156,11 +153,13 @@ export const removeOverlapingDecorations = (
   for (const d of decs) {
     if (!res.length) {
       res.push(d);
+      continue;
     }
     let overlap = false;
     for (const r of res) {
       if (decorationsOverlap(d, r)) {
         overlap = true;
+        continue;
       }
     }
     if (!overlap) {
@@ -174,19 +173,13 @@ export const decorationsOverlap = (
   d1: RangeWithInlineVariable,
   d2: RangeWithInlineVariable
 ) => {
-  if (
-    d2.anchor.offset >= d1.anchor.offset &&
-    d2.anchor.offset < d1.focus.offset
-  ) {
-    return true;
+  if(d2.anchor.offset < d1.anchor.offset && d2.focus.offset <= d1.anchor.offset){
+    return false;
   }
-  if (
-    d2.focus.offset > d1.anchor.offset &&
-    d2.focus.offset <= d1.focus.offset
-  ) {
-    return true;
+  if(d2.anchor.offset >= d1.focus.offset && d2.focus.offset > d1.focus.offset){
+    return false;
   }
-  return false;
+  return true;
 };
 
 type RangeWithInlineNumber = BaseRange &

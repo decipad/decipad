@@ -7,6 +7,7 @@ import {
   formatParsedNumber,
   inlineVarToRange,
   RangeWithInlineVariable,
+  removeOverlappingRanges,
 } from './decorateInlineVariables';
 
 describe('formatParsedNumber', () => {
@@ -155,6 +156,12 @@ describe('decorationsOverlap', () => {
   });
 
   it('returns false if decorations do not overlap', () => {
+    const d0: RangeWithInlineVariable = {
+      anchor: { path: [0], offset: 1 },
+      focus: { path: [0], offset: 3 },
+      type: 'unit',
+      [DECORATE_INLINE_VARIABLE]: true,
+    };
     const d1: RangeWithInlineVariable = {
       anchor: { path: [0], offset: 10 },
       focus: { path: [0], offset: 20 },
@@ -167,6 +174,40 @@ describe('decorationsOverlap', () => {
       type: 'unit',
       [DECORATE_INLINE_VARIABLE]: true,
     };
+    expect(decorationsOverlap(d0, d1)).toBeFalsy();
     expect(decorationsOverlap(d1, d2)).toBeFalsy();
   });
 });
+
+describe('removeOverlappingRanges', () => {
+  it('', () => {
+    const decs: RangeWithInlineVariable[] = [{
+      anchor: { path: [0], offset: 0 },
+      focus: { path: [0], offset: 20 },
+      type: 'unit',
+      [DECORATE_INLINE_VARIABLE]: true,
+    }, {
+      anchor: { path: [0], offset: 4 },
+      focus: { path: [0], offset: 18 },
+      type: 'unit',
+      [DECORATE_INLINE_VARIABLE]: true,
+    }, {
+      anchor: { path: [0], offset: 18 },
+      focus: { path: [0], offset: 30 },
+      type: 'unit',
+      [DECORATE_INLINE_VARIABLE]: true,
+    }, {
+      anchor: { path: [0], offset: 21 },
+      focus: { path: [0], offset: 27 },
+      type: 'unit',
+      [DECORATE_INLINE_VARIABLE]: true,
+    }, {
+      anchor: { path: [0], offset: 1 },
+      focus: { path: [0], offset: 3 },
+      type: 'unit',
+      [DECORATE_INLINE_VARIABLE]: true,
+    }];
+    const nonOverlappingDecs = removeOverlappingRanges(decs);
+    expect(nonOverlappingDecs).toHaveLength(2);
+  })
+})
