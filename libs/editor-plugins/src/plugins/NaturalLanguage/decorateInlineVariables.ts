@@ -173,10 +173,16 @@ export const decorationsOverlap = (
   d1: RangeWithInlineVariable,
   d2: RangeWithInlineVariable
 ) => {
-  if(d2.anchor.offset < d1.anchor.offset && d2.focus.offset <= d1.anchor.offset){
+  if (
+    d2.anchor.offset < d1.anchor.offset &&
+    d2.focus.offset <= d1.anchor.offset
+  ) {
     return false;
   }
-  if(d2.anchor.offset >= d1.focus.offset && d2.focus.offset > d1.focus.offset){
+  if (
+    d2.anchor.offset >= d1.focus.offset &&
+    d2.focus.offset > d1.focus.offset
+  ) {
     return false;
   }
   return true;
