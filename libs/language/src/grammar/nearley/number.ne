@@ -81,22 +81,22 @@ percentage -> decimal "%"                               {%
                                                           return makeNumber(d, new Fraction((d[0].n)).div(new Fraction(100)))
                                                         }
                                                         %}
-permille -> "-" decimal "‰"                           {%
+permille -> "-" decimal "‰"                             {%
                                                         (d) => {
                                                           return makeNumber(d, new Fraction((d[1].n).neg()).div(new Fraction(1000)))
                                                         }
                                                         %}
-permille -> decimal "‰"                               {%
+permille -> decimal "‰"                                 {%
                                                         (d) => {
                                                           return makeNumber(d, new Fraction((d[0].n)).div(new Fraction(1000)))
                                                         }
                                                         %}
-pertenthou -> "-" decimal "‱"                           {%
+permyriad -> "-" decimal "‱"                            {%
                                                         (d) => {
                                                           return makeNumber(d, new Fraction((d[1].n).neg()).div(new Fraction(10000)))
                                                         }
                                                         %}
-pertenthou -> decimal "‱"                             {%
+permyriad -> decimal "‱"                                {%
                                                         (d) => {
                                                           return makeNumber(d, new Fraction((d[0].n)).div(new Fraction(10000)))
                                                         }
