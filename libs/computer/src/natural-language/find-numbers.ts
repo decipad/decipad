@@ -16,15 +16,6 @@ export const findNumberCandidates = (text: string): TextRange[] => {
   return numbers;
 };
 
-// TDB
-// thousands candidates [',._ ]
-// decimal candidates [',.·]
-
-//   a. it can appear only once
-//   b. if there are no more chars, return {unknown: char}
-// 3 if there are more, decimal is fixed
-//   d. check whether there is only one other, possibly repeated multiple times
-
 export interface NumberSeparators {
   unknown?: string;
   decimal?: string;
@@ -76,7 +67,7 @@ export interface NormalizedNumber {
   original?: string;
   normalized: string;
   parsed?: AST.Expression;
-  value?: string;
+  formatted?: string;
   separators: NumberSeparators;
 }
 export const normalizeNumber = (text: string): NormalizedNumber => {
@@ -103,14 +94,4 @@ export const normalizeNumber = (text: string): NormalizedNumber => {
   };
 };
 
-// Your bonus payout for this half is 14,411.81 $
 
-//
-//  return {
-//    original: number,
-//    normalized:
-//    // value
-//    decSep,
-//    thouSep
-//  }
-// }

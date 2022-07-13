@@ -385,7 +385,7 @@ describe('findInlineVariables', () => {
     expect(ivs).toHaveLength(0);
   });
 
-  it('finds the "[NUMBER]" pattern', () => {
+  it.only('finds the "[NUMBER]" pattern', () => {
     const s = {
       paragraphPath: [0],
       offset: 0,

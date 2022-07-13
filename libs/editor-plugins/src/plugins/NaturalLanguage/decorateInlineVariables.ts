@@ -7,7 +7,6 @@ import {
   findInlineVariables,
   InlineVariable,
   NormalizedNumber,
-  NumberTextRange,
   splitSentences,
   TextRange,
   varDefPatterns,
@@ -22,6 +21,7 @@ import { FractionLike } from '@decipad/fraction';
 import { getNodeString, isElement } from '@udecode/plate';
 import { evaluateSimpleFraction } from 'libs/language/src/interpreter';
 import { SimpleFraction } from 'libs/language/src/interpreter/evaluate';
+import { Expression } from 'libs/language/src/parser/ast-types';
 import { BaseRange, Path } from 'slate';
 
 export const decorateInlineVariables =
@@ -31,47 +31,56 @@ export const decorateInlineVariables =
     if (!isElement(node) || node.type !== elementType) {
       return [];
     }
-    const p = { path, text: getNodeString(node) };
-    const sentences = splitSentences(p.text).map((s) => ({
-      paragraphPath: p.path!,
-      ...s,
-    }));
-    const annotatedSents: AnnotatedSentence[] = [];
-    for (const s of sentences) {
-      const variables = computer
-        .getNamesDefined()
-        .filter((n) => n.kind === 'variable')
-        .map((n) => n.name);
-      const as = annotateTokens(s, computer.getUsedUnits(), new Set(variables));
-      annotatedSents.push(as);
-      boostConfidence(as, confidenceBoostPatterns);
-    }
-    const inlineVars = annotatedSents.flatMap((s) =>
-      findInlineVariables(s, varDefPatterns)
-    );
-    const decorations: RangeWithInlineVariable[] = inlineVarsToDecorations(
-      inlineVars,
-      computer
-    );
-    const decs = removeOverlapingDecorations(decorations);
-    return decs;
+    const p: Paragraph = { path, text: getNodeString(node) };
+    return decorateParagraph(p, computer);
   };
 
-const inlineNumberValue = (number: NumberTextRange, computer: Computer) => {
-  return number.parsed?.type === 'literal' && number.parsed.args[0] === 'number'
-    ? computer.formatNumber(null, number.parsed.args[1], 10)
-    : number?.parsed?.type === 'function-call'
+interface Paragraph {
+  path: Path,
+  text: string
+};
+
+export const decorateParagraph = (p: Paragraph, computer: Computer) => {
+  const sentences = splitSentences(p.text).map((s) => ({
+    paragraphPath: p.path!,
+    ...s,
+  }));
+  const annotatedSents: AnnotatedSentence[] = [];
+  for (const s of sentences) {
+    const variables = computer
+      .getNamesDefined()
+      .filter((n) => n.kind === 'variable')
+      .map((n) => n.name);
+    const as = annotateTokens(s, computer.getUsedUnits(), new Set(variables));
+    annotatedSents.push(as);
+    boostConfidence(as, confidenceBoostPatterns);
+  }
+  const inlineVars = annotatedSents.flatMap((s) =>
+    findInlineVariables(s, varDefPatterns)
+  );
+  const decorations: RangeWithInlineVariable[] = inlineVarsToDecorations(
+    inlineVars,
+    computer
+  );
+  const decs = removeOverlapingDecorations(decorations);
+  return decs;
+}
+
+export const formatParsedNumber = (parsed: Expression, computer: Computer) => {
+  return parsed?.type === 'literal' && parsed.args[0] === 'number'
+    ? computer.formatNumber(null, parsed.args[1], 10)
+    : parsed?.type === 'function-call'
     ? computer.formatNumber(
         null,
         evaluateSimpleFraction(
-          number.parsed as SimpleFraction
+          parsed as SimpleFraction
         ).getData() as FractionLike,
         10
       )
     : undefined;
 };
 
-const inlineVarsToDecorations = (
+export const inlineVarsToDecorations = (
   inlineVars: InlineVariable[],
   computer: Computer
 ) => {
@@ -96,7 +105,7 @@ const inlineVarsToDecorations = (
         ...inlineVarToRange(iv.paragraphPath, iv.number),
         type: 'number' as const,
         ...iv.number,
-        value: inlineNumberValue(iv.number, computer),
+        formatted: formatParsedNumber(iv.number.parsed!, computer),
         [DECORATE_INLINE_VARIABLE]: true as const,
       });
     }
@@ -118,7 +127,7 @@ const inlineVarsToDecorations = (
   });
 };
 
-const inlineVarToRange = (
+export const inlineVarToRange = (
   paragraphPath: Path,
   range: TextRange
 ): BaseRange => ({

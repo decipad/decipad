@@ -52,7 +52,7 @@ export const InlineVariableComponent: InlineVariableComponentLeaf = ({
         ? `Not sure what kind of separator ${leaf.separators.unknown} is.`
         : leaf.separators.tooManySepChars
         ? 'Could not understand number separators (too many)'
-        : (!leaf.parsed || leaf?.value === null || leaf?.value === undefined)
+        : (!leaf.parsed || leaf?.formatted === null || leaf?.formatted === undefined)
         ? 'This looks like a number but we could not parse it.' 
         : leaf.value
       : '';

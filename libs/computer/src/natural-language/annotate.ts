@@ -366,6 +366,7 @@ interface InlineNumberRange extends BaseInlineVariable {
   lowerLimit: NumberTextRange;
   upperLimit: NumberTextRange;
 }
+// TODO InlineDate
 export type InlineVariable = InlineNumber | InlineNumberRange;
 
 export const findInlineVariables = (
