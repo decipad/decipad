@@ -96,7 +96,7 @@ pertenthou -> "-" decimal "‱"                           {%
                                                           return makeNumber(d, new Fraction((d[1].n).neg()).div(new Fraction(10000)))
                                                         }
                                                         %}
-pertenthou -> decimal "‱"                               {%
+pertenthou -> decimal "‱"                             {%
                                                         (d) => {
                                                           return makeNumber(d, new Fraction((d[0].n)).div(new Fraction(10000)))
                                                         }
