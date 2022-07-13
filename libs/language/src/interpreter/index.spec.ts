@@ -1,3 +1,4 @@
+import FFraction from '@decipad/fraction';
 import {
   F,
   c,
@@ -18,7 +19,6 @@ import { parseUTCDate } from '../date';
 import { runAST } from '../testUtils';
 
 import { run, runBlock, runOne } from './index';
-import FFraction from '@decipad/fraction';
 import { AST } from '../parser';
 
 it('evaluates and returns', async () => {
@@ -54,7 +54,6 @@ it('evaluates conditions', async () => {
 
   expect(await runOne(condition)).toEqual(F(1));
 });
-n;
 
 it('runBlock', async () => {
   const block: AST.Block = n(

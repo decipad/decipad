@@ -1,5 +1,10 @@
 import { AST, parseOneExpression, runAST, makeContext } from '..';
-import { evaluateLiteral, evaluateSimpleFraction, Realm, SimpleFraction } from '../interpreter';
+import {
+  evaluateLiteral,
+  evaluateSimpleFraction,
+  Realm,
+  SimpleFraction,
+} from '../interpreter';
 import { n, c, l, block, assign, col, r, tableDef } from '../utils';
 
 import { usesRecursion } from './evaluate';
