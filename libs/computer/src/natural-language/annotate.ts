@@ -356,7 +356,7 @@ interface BaseInlineVariable {
   name?: TextRange;
   unit?: TextRange;
 }
-type NumberTextRange = TextRange & NormalizedNumber;
+export type NumberTextRange = TextRange & NormalizedNumber;
 interface InlineNumber extends BaseInlineVariable {
   varType: 'number';
   number: NumberTextRange;

@@ -8,6 +8,9 @@ import {
   AnnotatedSentence,
   Computer,
   NormalizedNumber,
+  InlineVariable,
+  TextRange,
+  NumberTextRange,
 } from '@decipad/computer';
 
 import {
@@ -16,7 +19,7 @@ import {
   MyDecorateEntry,
   MyElement,
 } from '@decipad/editor-types';
-import { BaseRange } from 'slate';
+import { BaseRange, Path } from 'slate';
 import { getNodeString, isElement } from '@udecode/plate';
 import { evaluateSimpleFraction } from 'libs/language/src/interpreter';
 import { SimpleFraction } from 'libs/language/src/interpreter/evaluate';
@@ -47,72 +50,61 @@ export const decorateInlineVariables =
     const inlineVars = annotatedSents.flatMap((s) =>
       findInlineVariables(s, varDefPatterns)
     );
-    const decorations: RangeWithInlineVariable[] = inlineVars.flatMap((iv) => {
+    const decorations: RangeWithInlineVariable[] = inlineVarsToDecorations(inlineVars, computer);
+    const decs = removeOverlapingDecorations(decorations);
+    return decs;
+  };
+
+const inlineNumberValue = (number: NumberTextRange, computer: Computer) => {
+  return number.parsed?.type === 'literal' &&
+  number.parsed.args[0] === 'number'
+    ? computer.formatNumber(null, number.parsed.args[1], 10)
+    : number?.parsed?.type === 'function-call'
+    ? computer.formatNumber(
+        null,
+        evaluateSimpleFraction(
+          number.parsed as SimpleFraction
+        ).getData() as FractionLike,
+        10
+      )
+    : undefined;
+}
+
+const inlineVarsToDecorations = (inlineVars: InlineVariable[], computer: Computer) => {
+  return inlineVars.flatMap((iv) => {
       const res = [];
       if (iv.name) {
         res.push({
-          anchor: { path: iv.paragraphPath, offset: iv.name.offset },
-          focus: {
-            path: iv.paragraphPath,
-            offset: iv.name.offset + iv.name.length,
-          },
+          ...inlineVarToRange(iv.paragraphPath, iv.name),
           type: 'name' as const,
           [DECORATE_INLINE_VARIABLE]: true as const,
         });
       }
       if (iv.unit) {
         res.push({
-          anchor: { path: iv.paragraphPath, offset: iv.unit.offset },
-          focus: {
-            path: iv.paragraphPath,
-            offset: iv.unit.offset + iv.unit.length,
-          },
+          ...inlineVarToRange(iv.paragraphPath, iv.unit),
           type: 'unit' as const,
           [DECORATE_INLINE_VARIABLE]: true as const,
         });
       }
       if (iv.varType === 'number') {
         res.push({
-          anchor: { path: iv.paragraphPath, offset: iv.number.offset },
-          focus: {
-            path: iv.paragraphPath,
-            offset: iv.number.offset + iv.number.length,
-          },
+          ...inlineVarToRange(iv.paragraphPath, iv.number),
           type: 'number' as const,
           ...iv.number,
-          value:
-            iv.number.parsed?.type === 'literal' &&
-            iv.number.parsed.args[0] === 'number'
-              ? computer.formatNumber(null, iv.number.parsed.args[1], 10)
-              : iv.number?.parsed?.type === 'function-call'
-              ? computer.formatNumber(
-                  null,
-                  evaluateSimpleFraction(
-                    iv.number.parsed as SimpleFraction
-                  ).getData() as FractionLike,
-                  10
-                )
-              : undefined,
+          value: inlineNumberValue(iv.number, computer),
           [DECORATE_INLINE_VARIABLE]: true as const,
         });
       }
       if (iv.varType === 'numberRange') {
         res.push({
-          anchor: { path: iv.paragraphPath, offset: iv.lowerLimit.offset },
-          focus: {
-            path: iv.paragraphPath,
-            offset: iv.lowerLimit.offset + iv.lowerLimit.length,
-          },
+          ...inlineVarToRange(iv.paragraphPath, iv.lowerLimit),
           ...iv.lowerLimit,
           type: 'lowerLimit' as const,
           [DECORATE_INLINE_VARIABLE]: true as const,
         });
         res.push({
-          anchor: { path: iv.paragraphPath, offset: iv.upperLimit.offset },
-          focus: {
-            path: iv.paragraphPath,
-            offset: iv.upperLimit.offset + iv.upperLimit.length,
-          },
+          ...inlineVarToRange(iv.paragraphPath, iv.upperLimit),
           type: 'upperLimit' as const,
           ...iv.upperLimit,
           [DECORATE_INLINE_VARIABLE]: true as const,
@@ -120,9 +112,18 @@ export const decorateInlineVariables =
       }
       return res;
     });
-    const decs = removeOverlapingDecorations(decorations);
-    return decs;
-  };
+}
+
+const inlineVarToRange = (paragraphPath: Path, range: TextRange): BaseRange => ({
+  anchor: {
+    path: paragraphPath,
+    offset: range.offset
+  },
+  focus: {
+    path: paragraphPath,
+    offset: range.offset + range.length
+  }
+});
 
 // FIXME
 // this does not prevent overlapping decorations
