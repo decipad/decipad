@@ -373,6 +373,18 @@ it('numberRange', () => {
 });
 
 describe('findInlineVariables', () => {
+  it('returns empty array if is finds nothing', () => {
+    const s = {
+      paragraphPath: [0],
+      offset: 0,
+      length: 11,
+      text: 'no hay nada',
+    };
+    const as = annotateTokens(s, new Set(), new Set());
+    const ivs = findInlineVariables(as, { x: varDefPatterns.number });
+    expect(ivs).toHaveLength(0);
+  });
+
   it('finds the "[NUMBER] [UNIT]" pattern', () => {
     const s = {
       paragraphPath: [0],
@@ -453,6 +465,21 @@ describe('findInlineVariables', () => {
 });
 
 describe('boostConfidence', () => {
+  it('does nothing if it finds no patterns', () => {
+    const s = {
+      paragraphPath: [0],
+      offset: 0,
+      length: 0,
+      text: 'no hay nada',
+    };
+    const as1 = annotateTokens(s, new Set(), new Set(['myvar']));
+    const as2 = annotateTokens(s, new Set(), new Set(['myvar']));
+
+    boostConfidence(as1, {
+      varNameNumber: confidenceBoostPatterns.varNameNumber,
+    });
+    expect(as1).toEqual(as2);
+  })
   it('boosts var confidence on "[VAR] [NUMBER]" pattern', () => {
     const s = {
       paragraphPath: [0],
