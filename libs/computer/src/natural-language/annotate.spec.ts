@@ -125,7 +125,7 @@ describe('tagUnit', () => {
     `);
   });
 
-  it('adds annotation if input is a unit defined by the user ', () => {
+  it('adds annotation if input is a unit defined by the user', () => {
     const tr = {
       offset: 0,
       length: 6,
@@ -385,7 +385,7 @@ describe('findInlineVariables', () => {
     expect(ivs).toHaveLength(0);
   });
 
-  it('finds the "[NUMBER] [UNIT]" pattern', () => {
+  it('finds the "[NUMBER]" pattern', () => {
     const s = {
       paragraphPath: [0],
       offset: 0,
@@ -479,7 +479,7 @@ describe('boostConfidence', () => {
       varNameNumber: confidenceBoostPatterns.varNameNumber,
     });
     expect(as1).toEqual(as2);
-  })
+  });
   it('boosts var confidence on "[VAR] [NUMBER]" pattern', () => {
     const s = {
       paragraphPath: [0],

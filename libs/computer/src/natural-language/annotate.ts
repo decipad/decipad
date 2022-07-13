@@ -1,7 +1,7 @@
 import { Path } from 'slate';
 import {
   parseOneExpression,
-Unit,
+  Unit,
   normalizeUnitName,
   parseUnit,
 } from '@decipad/language';
@@ -238,8 +238,7 @@ export const annotateTokens = (
   usedUnits: Set<string>,
   usedVariables: Set<string>
 ): AnnotatedSentence => {
-  let _tokens = tokenize(sentence.text);
-  const tokens: AnnotatedToken[] = _tokens
+  const tokens: AnnotatedToken[] = tokenize(sentence.text)
     .map((t) => ({
       offset: t.offset + sentence.offset,
       length: t.length,
@@ -247,7 +246,7 @@ export const annotateTokens = (
     }))
     .map(tagNumber)
     .map((t) => tagUnit(t, usedUnits))
-    .map(t => tagVariable(t, usedVariables));
+    .map((t) => tagVariable(t, usedVariables));
   return { ...sentence, tokens };
 };
 
