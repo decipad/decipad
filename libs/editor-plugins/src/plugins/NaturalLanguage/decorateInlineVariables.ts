@@ -1,29 +1,28 @@
 import {
+  AnnotatedSentence,
   annotateTokens,
   boostConfidence,
-  confidenceBoostPatterns,
-  splitSentences,
-  varDefPatterns,
-  findInlineVariables,
-  AnnotatedSentence,
   Computer,
-  NormalizedNumber,
+  confidenceBoostPatterns,
+  findInlineVariables,
   InlineVariable,
-  TextRange,
+  NormalizedNumber,
   NumberTextRange,
+  splitSentences,
+  TextRange,
+  varDefPatterns,
 } from '@decipad/computer';
-
 import {
   DECORATE_INLINE_VARIABLE,
   MyDecorate,
   MyDecorateEntry,
   MyElement,
 } from '@decipad/editor-types';
-import { BaseRange, Path } from 'slate';
+import { FractionLike } from '@decipad/fraction';
 import { getNodeString, isElement } from '@udecode/plate';
 import { evaluateSimpleFraction } from 'libs/language/src/interpreter';
 import { SimpleFraction } from 'libs/language/src/interpreter/evaluate';
-import { FractionLike } from '@decipad/fraction';
+import { BaseRange, Path } from 'slate';
 
 export const decorateInlineVariables =
   (computer: Computer, elementType: MyElement['type']): MyDecorate =>
@@ -40,9 +39,9 @@ export const decorateInlineVariables =
     const annotatedSents: AnnotatedSentence[] = [];
     for (const s of sentences) {
       const variables = computer
-          .getNamesDefined()
-          .filter(n => n.kind === 'variable')
-          .map(n => n.name);
+        .getNamesDefined()
+        .filter((n) => n.kind === 'variable')
+        .map((n) => n.name);
       const as = annotateTokens(s, computer.getUsedUnits(), new Set(variables));
       annotatedSents.push(as);
       boostConfidence(as, confidenceBoostPatterns);
@@ -50,14 +49,16 @@ export const decorateInlineVariables =
     const inlineVars = annotatedSents.flatMap((s) =>
       findInlineVariables(s, varDefPatterns)
     );
-    const decorations: RangeWithInlineVariable[] = inlineVarsToDecorations(inlineVars, computer);
+    const decorations: RangeWithInlineVariable[] = inlineVarsToDecorations(
+      inlineVars,
+      computer
+    );
     const decs = removeOverlapingDecorations(decorations);
     return decs;
   };
 
 const inlineNumberValue = (number: NumberTextRange, computer: Computer) => {
-  return number.parsed?.type === 'literal' &&
-  number.parsed.args[0] === 'number'
+  return number.parsed?.type === 'literal' && number.parsed.args[0] === 'number'
     ? computer.formatNumber(null, number.parsed.args[1], 10)
     : number?.parsed?.type === 'function-call'
     ? computer.formatNumber(
@@ -68,61 +69,67 @@ const inlineNumberValue = (number: NumberTextRange, computer: Computer) => {
         10
       )
     : undefined;
-}
+};
 
-const inlineVarsToDecorations = (inlineVars: InlineVariable[], computer: Computer) => {
+const inlineVarsToDecorations = (
+  inlineVars: InlineVariable[],
+  computer: Computer
+) => {
   return inlineVars.flatMap((iv) => {
-      const res = [];
-      if (iv.name) {
-        res.push({
-          ...inlineVarToRange(iv.paragraphPath, iv.name),
-          type: 'name' as const,
-          [DECORATE_INLINE_VARIABLE]: true as const,
-        });
-      }
-      if (iv.unit) {
-        res.push({
-          ...inlineVarToRange(iv.paragraphPath, iv.unit),
-          type: 'unit' as const,
-          [DECORATE_INLINE_VARIABLE]: true as const,
-        });
-      }
-      if (iv.varType === 'number') {
-        res.push({
-          ...inlineVarToRange(iv.paragraphPath, iv.number),
-          type: 'number' as const,
-          ...iv.number,
-          value: inlineNumberValue(iv.number, computer),
-          [DECORATE_INLINE_VARIABLE]: true as const,
-        });
-      }
-      if (iv.varType === 'numberRange') {
-        res.push({
-          ...inlineVarToRange(iv.paragraphPath, iv.lowerLimit),
-          ...iv.lowerLimit,
-          type: 'lowerLimit' as const,
-          [DECORATE_INLINE_VARIABLE]: true as const,
-        });
-        res.push({
-          ...inlineVarToRange(iv.paragraphPath, iv.upperLimit),
-          type: 'upperLimit' as const,
-          ...iv.upperLimit,
-          [DECORATE_INLINE_VARIABLE]: true as const,
-        });
-      }
-      return res;
-    });
-}
+    const res = [];
+    if (iv.name) {
+      res.push({
+        ...inlineVarToRange(iv.paragraphPath, iv.name),
+        type: 'name' as const,
+        [DECORATE_INLINE_VARIABLE]: true as const,
+      });
+    }
+    if (iv.unit) {
+      res.push({
+        ...inlineVarToRange(iv.paragraphPath, iv.unit),
+        type: 'unit' as const,
+        [DECORATE_INLINE_VARIABLE]: true as const,
+      });
+    }
+    if (iv.varType === 'number') {
+      res.push({
+        ...inlineVarToRange(iv.paragraphPath, iv.number),
+        type: 'number' as const,
+        ...iv.number,
+        value: inlineNumberValue(iv.number, computer),
+        [DECORATE_INLINE_VARIABLE]: true as const,
+      });
+    }
+    if (iv.varType === 'numberRange') {
+      res.push({
+        ...inlineVarToRange(iv.paragraphPath, iv.lowerLimit),
+        ...iv.lowerLimit,
+        type: 'lowerLimit' as const,
+        [DECORATE_INLINE_VARIABLE]: true as const,
+      });
+      res.push({
+        ...inlineVarToRange(iv.paragraphPath, iv.upperLimit),
+        type: 'upperLimit' as const,
+        ...iv.upperLimit,
+        [DECORATE_INLINE_VARIABLE]: true as const,
+      });
+    }
+    return res;
+  });
+};
 
-const inlineVarToRange = (paragraphPath: Path, range: TextRange): BaseRange => ({
+const inlineVarToRange = (
+  paragraphPath: Path,
+  range: TextRange
+): BaseRange => ({
   anchor: {
     path: paragraphPath,
-    offset: range.offset
+    offset: range.offset,
   },
   focus: {
     path: paragraphPath,
-    offset: range.offset + range.length
-  }
+    offset: range.offset + range.length,
+  },
 });
 
 // FIXME
