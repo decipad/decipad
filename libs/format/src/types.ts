@@ -1,6 +1,8 @@
+import { Units } from '@decipad/language';
+
 export interface DisplayNumberMultiplier {
   type: 'multiplier';
-  value: string;
+  args: string;
   // make type of formatUnit.ts
   // if it's more than 3 digits off max,min bounds
   // default to scientific notation
@@ -8,37 +10,37 @@ export interface DisplayNumberMultiplier {
 
 export interface DisplayNumberIntegerPart {
   type: 'int';
-  value: number;
+  args: number;
 }
 
 export interface DisplayNumberDecimalPart {
   type: 'dec';
-  value: number;
+  args: number;
 }
 
 export interface DisplayNumberThouSeparator {
   type: 'separator';
-  value: '.' | ',';
+  args: '.' | ',';
 }
 
 export interface DisplayNumberUnit {
-  type: 'unit';
-  value: string;
+  type: 'units';
+  args: Units;
 }
 
 export interface DisplayNumberSpace {
   type: 'whitespace';
-  value: ' ';
+  args: ' ';
 }
 
 export interface DisplayNumberDecSeparator {
   type: 'decimalseparator';
-  value: '.' | ',';
+  args: '.' | ',';
 }
 
 export interface DisplayNumberSignal {
   type: 'signal';
-  value: '+' | '-';
+  args: '+' | '-';
 }
 
 export type DisplayNumberToken =

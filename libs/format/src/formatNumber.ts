@@ -28,7 +28,7 @@ const commatizeEveryThreeDigits = (
   if (numLeadingDigits > 0) {
     segments.push({
       type: 'int',
-      value: +digits.slice(0, numLeadingDigits),
+      args: +digits.slice(0, numLeadingDigits),
     } as DisplayNumberIntegerPart);
   }
 
@@ -37,11 +37,11 @@ const commatizeEveryThreeDigits = (
 
     segments.push({
       type: 'separator',
-      value: thousandsSep,
+      args: thousandsSep,
     } as DisplayNumberThouSeparator);
     segments.push({
       type: 'int',
-      value: +threeDigits,
+      args: +threeDigits,
     } as DisplayNumberIntegerPart);
   }
 
@@ -121,13 +121,13 @@ const removeExtraSpaces = (s: string) => {
   return result;
 };
 
-export function formatNumber<TF extends FractionLike = FFraction>(
+export function formatNumberAsObject<TF extends FractionLike = FFraction>(
   locale: string,
   unit: TUnits<TF> | null | undefined,
   number: FractionLike,
-  decimalPlaces = 5,
-  thousandsSep = ','
-): string {
+  decimalPlaces: number,
+  thousandsSep: ',' | '.'
+): [string, DisplayNumber] {
   let fraction = new FFraction(number);
   const numberAsObject: DisplayNumber = [];
   console.log(`fraction=${fraction}`);
@@ -144,10 +144,10 @@ export function formatNumber<TF extends FractionLike = FFraction>(
           locale,
           unit,
           fraction,
-          formatNumber
+          formatNumberAsObject
         )}`
       );
-      return formatCurrency(locale, unit, fraction, formatNumber);
+      return formatCurrency(locale, unit, fraction, formatNumberAsObject);
     }
     console.log(`  continued`);
   }
@@ -173,12 +173,12 @@ export function formatNumber<TF extends FractionLike = FFraction>(
         : [
             {
               type: 'int',
-              value: +integerPart,
+              args: +integerPart,
             } as DisplayNumberIntegerPart,
           ];
     const formattedIntegerPartAsString = formattedIntegerPart
       .map((obj) => {
-        return obj.value.toString();
+        return obj.args.toString();
       })
       .join('');
     console.log(`  formattedIntegerPart=${formattedIntegerPart}`);
@@ -188,19 +188,22 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     const commatizedDecimalPart =
       (decimalPart && `${decimalSep}${decimalPart.slice(1)}`) || '';
     console.log(`  commatizedDecimalPart=${commatizedDecimalPart}`);
-    numberAsObject.push({
-      type: 'signal',
-      value: sign === '-' ? '-' : '+',
-    } as DisplayNumberSignal);
+    if (sign === '-') {
+      numberAsObject.push({
+        type: 'signal',
+        args: sign,
+      } as DisplayNumberSignal);
+    }
+
     formattedIntegerPart.forEach((part) => numberAsObject.push(part));
     if (decimalPart) {
       numberAsObject.push({
         type: 'decimalseparator',
-        value: decimalSep,
+        args: decimalSep,
       } as DisplayNumberDecSeparator);
       numberAsObject.push({
         type: 'dec',
-        value: +decimalPart.slice(1),
+        args: +decimalPart.slice(1),
       } as DisplayNumberDecimalPart);
     }
     console.log(numberAsObject);
@@ -209,15 +212,51 @@ export function formatNumber<TF extends FractionLike = FFraction>(
         `${sign}${formattedIntegerPartAsString}${commatizedDecimalPart} ${unitPart}`
       )}`
     );
-    return removeExtraSpaces(
+    const text = removeExtraSpaces(
       `${sign}${formattedIntegerPartAsString}${commatizedDecimalPart} ${unitPart}`
     );
+    return [text, numberAsObject];
   }
   console.log(`continued || basicNumberMatch is null`);
-  return removeExtraSpaces(`${asString} ${unitPart}`);
+  const text = removeExtraSpaces(`${asString} ${unitPart}`);
   console.log(
     `    returned(3)->${removeExtraSpaces(`${asString} ${unitPart}`)}`
   );
+  return [text, []];
+}
+
+export function formatNumber<TF extends FractionLike = FFraction>(
+  locale: string,
+  unit: TUnits<TF> | null | undefined,
+  number: FractionLike,
+  decimalPlaces = 5,
+  thousandsSep = ','
+): string {
+  const [text] = formatNumberAsObject(
+    locale,
+    unit,
+    number,
+    decimalPlaces,
+    thousandsSep === ',' ? ',' : '.'
+  );
+  return text;
+}
+
+export function formatNumberForReact<TF extends FractionLike = FFraction>(
+  locale: string,
+  unit: TUnits<TF> | null | undefined,
+  number: FractionLike,
+  decimalPlaces = 5,
+  thousandsSep = ','
+): DisplayNumber {
+  const [, numberArray] = formatNumberAsObject(
+    locale,
+    unit,
+    number,
+    decimalPlaces,
+    thousandsSep === ',' ? ',' : '.'
+  );
+  return numberArray;
 }
 
 export type FormatNumber = typeof formatNumber;
