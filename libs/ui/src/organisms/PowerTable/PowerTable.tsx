@@ -48,7 +48,7 @@ const tableWrapperStyles = css({
   width: 'min-content',
   minWidth: editorLayout.slimBlockWidth,
   maxWidth: restWidthBlock,
-  overflowX: 'scroll',
+  overflowX: 'auto',
   display: 'inline-block',
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,

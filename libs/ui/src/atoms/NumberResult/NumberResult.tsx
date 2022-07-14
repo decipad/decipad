@@ -7,6 +7,9 @@ import { Tooltip } from '../Tooltip/Tooltip';
 const numberResultStyles = css({
   textOverflow: 'ellipsis',
   overflow: 'hidden',
+  display: 'inline-block',
+  verticalAlign: 'middle',
+  lineHeight: 1.2,
 });
 
 export const NumberResult: FC<CodeResultProps<'number'>> = ({
