@@ -131,6 +131,7 @@ export const plugins = (computer: Computer) =>
       createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
+      createTabIndentPlugin(),
 
       // user parse errors
       createDecorateUserParseErrorsPlugin(computer),
@@ -161,8 +162,6 @@ export const plugins = (computer: Computer) =>
 
       // history
       createWithDocSyncHistoryPlugin(),
-
-      createTabIndentPlugin(),
     ],
     {
       components: components(computer),
