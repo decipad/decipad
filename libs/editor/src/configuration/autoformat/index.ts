@@ -24,18 +24,18 @@ function disableCodelineFormatting(editor: TEditor) {
   });
 }
 
-[
+const rulesForbiddenInCodeLines = [
   autoformatArrow,
   autoformatPunctuation,
   autoformatLegal,
   autoformatSmartQuotes,
   autoformatLegalHtml,
   autoformatMath,
-].forEach((ruleSet) =>
-  ruleSet.forEach((rule) => {
-    // eslint-disable-next-line no-param-reassign
-    rule.query = disableCodelineFormatting;
-  })
+].flatMap((ruleSet) =>
+  ruleSet.map((rule) => ({
+    ...rule,
+    query: disableCodelineFormatting
+  }))
 );
 
 export const autoformatRules = [
