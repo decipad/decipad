@@ -33,3 +33,12 @@ You can get the maximum date from a list of dates:
 min([date(2050-Jan-01), date(2025-Jun-01)])
 ==> day 2025-06-01
 ```
+
+## len
+
+You can use the formula `len` to find how much time exists between two dates:
+
+```deci live
+len([date(2022-01-15), date(2022-01-30)])
+==> 2
+```
