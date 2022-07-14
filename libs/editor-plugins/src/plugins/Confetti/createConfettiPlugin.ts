@@ -23,22 +23,18 @@ export const createConfettiPlugin = createOnKeyDownPluginFactory({
     if (!parentNode) return;
 
     const [node] = parentNode;
-    const nodeText = getNodeString(node) + event.key;
 
     if (isElementOfType(node, ELEMENT_PARAGRAPH)) {
-      const position = cursor.offset + 1;
-      if (nodeText.slice(0, position).length >= checkedWord.length) {
-        const checkWord = nodeText.slice(
-          position - checkedWord.length,
-          position
-        );
-        if (checkWord === checkedWord) {
-          confetti({
-            particleCount: 100,
-            spread: 70,
-            origin: { y: 0.6 },
-          });
-        }
+      const nodeText = getNodeString(node) + event.key;
+
+      // Check the last work of the nodes text.
+      const splitNodeText = nodeText.split(" ");
+      if (splitNodeText[splitNodeText.length - 1] === checkedWord) {
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 },
+        });
       }
     }
   },
