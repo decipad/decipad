@@ -28,7 +28,7 @@ export const createConfettiPlugin = createOnKeyDownPluginFactory({
       const nodeText = getNodeString(node) + event.key;
 
       // Check the last work of the nodes text.
-      const splitNodeText = nodeText.split(" ");
+      const splitNodeText = nodeText.split(' ');
       if (splitNodeText[splitNodeText.length - 1] === checkedWord) {
         confetti({
           particleCount: 100,
