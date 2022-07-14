@@ -34,7 +34,7 @@ const rulesForbiddenInCodeLines = [
 ].flatMap((ruleSet) =>
   ruleSet.map((rule) => ({
     ...rule,
-    query: disableCodelineFormatting
+    query: disableCodelineFormatting,
   }))
 );
 
