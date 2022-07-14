@@ -32,7 +32,6 @@ import {
   createUniqueElementIdPlugin,
   createUpdateComputerPlugin,
   createWithDocSyncHistoryPlugin,
-  createConfettiPlugin,
   createTabIndentPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
@@ -163,8 +162,6 @@ export const plugins = (computer: Computer) =>
       // history
       createWithDocSyncHistoryPlugin(),
 
-      // John's Confetti Plugin
-      createConfettiPlugin(),
       createTabIndentPlugin(),
     ],
     {
