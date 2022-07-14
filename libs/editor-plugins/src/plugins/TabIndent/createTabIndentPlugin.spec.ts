@@ -3,8 +3,9 @@ import {
   CodeLineElement,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
+  ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import { createPlateEditor, ELEMENT_PARAGRAPH } from '@udecode/plate';
+import { createPlateEditor } from '@udecode/plate';
 import { BaseElement } from 'slate';
 import { createTabIndentPlugin } from './createTabIndentPlugin';
 
@@ -45,11 +46,11 @@ describe('Pressing TAB indents inside codelines', () => {
     // @ts-expect-error DOM KeyboardEvent vs React event
     createTabIndentPlugin().handlers?.onKeyDown(editor)(event);
     expect(editor.children).toMatchObject([
-      { type: ELEMENT_CODE_BLOCK, children: [codeLine('\t' + codeLineText)] },
+      { type: ELEMENT_CODE_BLOCK, children: [codeLine(`\t${codeLineText}`)] },
     ]);
   });
 
-  it('adds a tab at the end  of the codeline', () => {
+  it('adds a tab at the beginning of the codeline', () => {
     const editor = createPlateEditor();
     editor.children = getNewEditorState([codeLine(codeLineText)]);
     editor.selection = {
@@ -64,11 +65,11 @@ describe('Pressing TAB indents inside codelines', () => {
     // @ts-expect-error DOM KeyboardEvent vs React event
     createTabIndentPlugin().handlers?.onKeyDown(editor)(event);
     expect(editor.children).toMatchObject([
-      { type: ELEMENT_CODE_BLOCK, children: [codeLine('\t' + codeLineText)] },
+      { type: ELEMENT_CODE_BLOCK, children: [codeLine(`\t${codeLineText}`)] },
     ]);
   });
 
-  it('adds a tab at the end  of the codeline', () => {
+  it('adds a tab at the end of the codeline', () => {
     const editor = createPlateEditor();
     editor.children = getNewEditorState([codeLine(codeLineText)]);
     editor.selection = {
@@ -83,7 +84,7 @@ describe('Pressing TAB indents inside codelines', () => {
     // @ts-expect-error DOM KeyboardEvent vs React event
     createTabIndentPlugin().handlers?.onKeyDown(editor)(event);
     expect(editor.children).toMatchObject([
-      { type: ELEMENT_CODE_BLOCK, children: [codeLine(codeLineText + '\t')] },
+      { type: ELEMENT_CODE_BLOCK, children: [codeLine(`${codeLineText}\t`)] },
     ]);
   });
 
@@ -108,9 +109,10 @@ describe('Pressing TAB indents inside codelines', () => {
         type: ELEMENT_CODE_BLOCK,
         children: [
           codeLine(
-            codeLineText.substring(0, middlePosition) +
-              '\t' +
-              codeLineText.substring(middlePosition, codeLineText.length)
+            `${codeLineText.substring(
+              0,
+              middlePosition
+            )}\t${codeLineText.substring(middlePosition, codeLineText.length)}`
           ),
         ],
       },
@@ -119,8 +121,7 @@ describe('Pressing TAB indents inside codelines', () => {
 });
 
 describe('tabs should not be added to non codelines', () => {
-
-   const paragraphElement = {
+  const paragraphElement = {
     type: ELEMENT_PARAGRAPH,
     id: 'id',
     children: [
@@ -129,7 +130,7 @@ describe('tabs should not be added to non codelines', () => {
       },
     ],
   };
-   
+
   it('shouldnt add tabs to paragraph elements', () => {
     const editor = createPlateEditor();
     editor.children = getNewEditorState([paragraphElement]);
@@ -145,8 +146,7 @@ describe('tabs should not be added to non codelines', () => {
     // @ts-expect-error DOM KeyboardEvent vs React event
     createTabIndentPlugin().handlers?.onKeyDown(editor)(event);
     expect(editor.children).toMatchObject([
-      { type: ELEMENT_CODE_BLOCK, children: [paragraphElement]},
+      { type: ELEMENT_CODE_BLOCK, children: [paragraphElement] },
     ]);
   });
-
 });

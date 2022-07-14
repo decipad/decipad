@@ -1,5 +1,5 @@
-import { MyEditor } from '@decipad/editor-types';
-import { ELEMENT_CODE_LINE, getParentNode } from '@udecode/plate';
+import { ELEMENT_CODE_LINE, MyEditor } from '@decipad/editor-types';
+import { getParentNode } from '@udecode/plate';
 import { isElementOfType } from '@decipad/editor-utils';
 import { Range } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
