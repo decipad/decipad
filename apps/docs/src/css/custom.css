@@ -184,3 +184,7 @@ table tr:nth-child(2n) {
     var(--ifm-color-emphasis-100) 100%
   );
 }
+
+.shadow:hover {
+  box-shadow: rgba(83, 83, 83, 0.2) 0px 2px 8px 0px;
+}
