@@ -47,8 +47,6 @@ describe('notebook load json', () => {
 
     expect(await page.$('text=756,869,701')).toBeDefined();
 
-    // some time for the notebook to render
-    await page.waitForTimeout(500);
     await percySnapshot(page, 'Notebook: All elements');
   });
 
