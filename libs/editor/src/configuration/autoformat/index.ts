@@ -44,10 +44,5 @@ export const autoformatRules = [
   ...autoformatMarks,
   ...autoformatLinks,
   ...autoformatImages,
-  ...autoformatMath,
-  ...autoformatPunctuation,
-  ...autoformatSmartQuotes,
-  ...autoformatLegal,
-  ...autoformatLegalHtml,
-  ...autoformatArrow,
+  ...rulesForbiddenInCodeLines,
 ] as MyAutoformatRule[];
