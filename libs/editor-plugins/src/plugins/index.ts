@@ -36,4 +36,3 @@ export * from './UpdateComputer';
 export * from './UploadData';
 export * from './WithDocSyncHistory';
 export * from './Confetti';
-export * from './TabIndent';
