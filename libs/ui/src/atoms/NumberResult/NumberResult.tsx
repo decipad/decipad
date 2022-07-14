@@ -10,6 +10,7 @@ const numberResultStyles = css({
   display: 'inline-block',
   verticalAlign: 'middle',
   lineHeight: 1.2,
+  fontFeatureSettings: '"tnum"',
 });
 
 export const NumberResult: FC<CodeResultProps<'number'>> = ({
