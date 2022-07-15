@@ -36,6 +36,24 @@ beforeEach(() => {
   editor = createPlateEditor({ plugins });
 });
 
+it('shows a placeholder when notebook empty and not selected', () => {
+  const renderedObject = render(
+    <Plate
+      {...plateProps}
+      editor={editor}
+      initialValue={[
+        { type: ELEMENT_H1, children: [{ text: 'title' }] },
+        { type: ELEMENT_PARAGRAPH, children: [{ text: '' }] },
+      ]}
+    />,
+    {
+      wrapper,
+    }
+  );
+  const paragraphElement = renderedObject.container.querySelector('p');
+  expect(paragraphElement).toHaveAttribute('aria-placeholder');
+});
+
 it('shows a placeholder when empty and selected', async () => {
   const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
     wrapper,
