@@ -8,3 +8,7 @@ export {
 } from '@udecode/plate';
 
 export const MARK_MAGICNUMBER = 'magicnumberz';
+// export const MARK_VALUE_BUBBLE = 'valuebubble';
+
+// TODO: change me
+export const MARK_VALUE_BUBBLE = 'magicnumberz';

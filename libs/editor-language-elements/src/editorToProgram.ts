@@ -30,6 +30,10 @@ export const editorToProgram = (editor: MyEditor): DocumentToProgramReturn => {
     if (elementParseErrors) {
       parseErrors = parseErrors.concat(elementParseErrors);
     }
+
+    // const marks = getMarks(editor);
+
+    console.log({ children: editor.children });
   }
 
   return { program, parseErrors };

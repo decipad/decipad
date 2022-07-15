@@ -22,7 +22,7 @@ type ExpressionInteractiveLanguageElement = InteractiveLanguageElementBase & {
   ) => { expression: AST.Expression; parseErrors?: ParseError[] } | null;
 };
 
-type NameAndExpressionInteractiveLanguageElement =
+export type NameAndExpressionInteractiveLanguageElement =
   InteractiveLanguageElementBase & {
     resultsInExpression?: false;
     resultsInNameAndExpression: true;
@@ -31,7 +31,7 @@ type NameAndExpressionInteractiveLanguageElement =
     getNameAndExpressionFromElement: (
       editor: MyEditor,
       element: MyElement
-    ) => NameAndExpression | null;
+    ) => NameAndExpression[] | null;
   };
 
 type UnparsedBlockInteractiveLanguageElement =
