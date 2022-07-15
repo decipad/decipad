@@ -1,4 +1,4 @@
-import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import { ELEMENT_H1, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { render, waitFor } from '@testing-library/react';
 import {
   createParagraphPlugin,
@@ -82,6 +82,7 @@ it('does not show a placeholder when not selected', async () => {
       {...plateProps}
       editor={editor}
       initialValue={[
+        { type: ELEMENT_H1, children: [{ text: 'title' }] },
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'other' }] },
       ]}
@@ -112,6 +113,7 @@ it('does not show a placeholder when selecting more than the paragraph', async (
       {...plateProps}
       editor={editor}
       initialValue={[
+        { type: ELEMENT_H1, children: [{ text: 'title' }] },
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'other' }] },
       ]}
