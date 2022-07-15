@@ -1,9 +1,7 @@
 import FFraction, { FractionLike, ONE } from '@decipad/fraction';
 import { TUnit, TUnits } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
-import produce from 'immer';
-import { formatUnit } from './formatUnit';
-import { formatNumber as defaultFormatNumber } from './formatNumber';
+import * as CurrencyUnits from '../../language/src/units/currency-units';
 
 function isCurrencyUnit<TF extends FractionLike = FFraction>(
   unit: TUnit<TF> | null
@@ -25,47 +23,19 @@ export function isCurrency<TF extends FractionLike = FFraction>(
 }
 
 export function formatCurrency<TF extends FractionLike = FFraction>(
-  locale: string,
-  unit: TUnits<TF>,
-  number: FFraction,
-  formatNumber = defaultFormatNumber
-): string {
+  unit: TUnits<TF>
+): TUnit<TF> {
   const currencyIndex = unit.args.findIndex(isCurrencyUnit);
   const currencyUnit = getDefined(
     (currencyIndex >= 0 && unit?.args[currencyIndex]) || undefined
   );
-  const unitWithoutCurrency = produce(unit, (u) => {
-    // eslint-disable-next-line no-param-reassign
-    u.args = u.args.filter((un) => !isCurrencyUnit(un));
-  });
 
-  const currencyFullUnit: TUnits<TF> = {
-    type: 'units',
-    args: [currencyUnit],
-  };
+  return currencyUnit;
+}
 
-  const currencyFormatted = formatUnit(locale, currencyFullUnit);
-  const numberAsString = formatNumber(
-    locale,
-    null,
-    number,
-    2,
-    currencyUnit.thousandsSeparator
-  );
-  const restUnitFormated = formatUnit(
-    locale,
-    unitWithoutCurrency,
-    undefined,
-    true,
-    1
-  );
-
-  const sep = currencyUnit.hasNoSpaceBetweenUnitAndNumber ? '' : ' ';
-  const currencyAndNumber = (
-    currencyUnit.isPrefix
-      ? [currencyFormatted, sep, numberAsString]
-      : [numberAsString, sep, currencyFormatted]
-  ).join('');
-
-  return `${currencyAndNumber} ${restUnitFormated}`.trim();
+export function getPrettyUnit(unit: string): string | undefined {
+  const unitDef = CurrencyUnits.units.filter((x) => x.baseQuantity === unit);
+  if (unitDef[0] && unitDef[0].pretty) {
+    return unitDef[0].pretty;
+  }
 }
