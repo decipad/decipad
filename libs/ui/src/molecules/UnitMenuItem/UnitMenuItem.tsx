@@ -106,6 +106,7 @@ export const UnitMenuItem = ({
           }}
           onKeyDown={(e) => {
             if (e.key !== 'Enter' && e.key !== 'Escape') {
+              console.log('ooo');
               // Prevent propagation to the MenuItem which can lead to focus/blur
               // state changes that will mess up the user writing experience.
               e.stopPropagation();

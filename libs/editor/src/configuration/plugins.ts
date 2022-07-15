@@ -32,6 +32,7 @@ import {
   createUniqueElementIdPlugin,
   createUpdateComputerPlugin,
   createWithDocSyncHistoryPlugin,
+  linkPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -118,7 +119,7 @@ export const plugins = (computer: Computer) =>
       // creating elements
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ...(createMarksPlugins() as any[]),
-      createLinkPlugin(),
+      linkPlugin,
       createTAutoformatPlugin({
         options: { rules: autoformatRules },
       }),
