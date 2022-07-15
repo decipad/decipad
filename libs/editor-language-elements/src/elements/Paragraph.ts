@@ -3,6 +3,7 @@ import {
   ELEMENT_VARIABLE_DEF,
   MyEditor,
   ELEMENT_PARAGRAPH,
+  MARK_VALUE_BUBBLE,
 } from '@decipad/editor-types';
 import {
   isExpression,
@@ -14,6 +15,8 @@ import { assertElementType } from '@decipad/editor-utils';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { NameAndExpressionInteractiveLanguageElement } from '../types';
 
+let NunoCounter = 0;
+
 export const Paragraph: NameAndExpressionInteractiveLanguageElement = {
   type: ELEMENT_PARAGRAPH,
   resultsInNameAndExpression: true,
@@ -24,9 +27,17 @@ export const Paragraph: NameAndExpressionInteractiveLanguageElement = {
         return null;
       }
 
+      const bubbles = element.children.filter(
+        (el) =>
+          MARK_VALUE_BUBBLE in el && el[MARK_VALUE_BUBBLE] === true && el.text
+      );
 
+      const exprs = bubbles.map((exp, idx) => ({
+        name: `${element.id}__${idx}`.replace('-', ''),
+        expression: parseOneExpression(exp.text),
+      }));
 
-      console.log('ELEMENT_PARAGRAPH', element);
+      return exprs || null;
 
       // const parseErrors: ParseError[] = [];
       // const variableName = getNodeString(element.children[0]);
