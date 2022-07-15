@@ -22,7 +22,6 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
       if (showAutoComplete && !event.shiftKey) {
         switch (event.key) {
           case 'Escape':
-            console.log('oops');
             setMenuSuppressed(true);
             event.stopPropagation();
             event.preventDefault();
