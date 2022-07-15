@@ -3,6 +3,7 @@ import { AST, UnparsedBlock } from '@decipad/computer';
 
 interface NameAndExpression {
   name: string;
+  id?: string;
   expression?: AST.Expression;
   parseErrors?: ParseError[];
 }
@@ -31,7 +32,7 @@ export type NameAndExpressionInteractiveLanguageElement =
     getNameAndExpressionFromElement: (
       editor: MyEditor,
       element: MyElement
-    ) => NameAndExpression[] | null;
+    ) => NameAndExpression | NameAndExpression[] | null;
   };
 
 type UnparsedBlockInteractiveLanguageElement =
