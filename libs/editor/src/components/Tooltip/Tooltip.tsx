@@ -93,9 +93,9 @@ export const Tooltip = (): ReturnType<FC> => {
   return (
     <PortalBody>
       <div ref={ref} css={wrapperStyles}>
-        {toolTipMarks.map((m) => (
-          <ToggleMarkButton key={m.type} {...m} />
-        ))}
+        {toolTipMarks.map((m) => {
+          return <ToggleMarkButton key={m.type} {...m} />;
+        })}
       </div>
     </PortalBody>
   );
