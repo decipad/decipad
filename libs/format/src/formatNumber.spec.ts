@@ -1,5 +1,5 @@
 import { parseUnit } from '@decipad/language';
-import { formatNumber } from './formatNumber';
+import { formatNumber, formatNumberForReact } from './formatNumber';
 import { F, U, usd, usdPerDay } from './testUtils';
 
 const locale = 'en-US';
@@ -7,12 +7,35 @@ const locale = 'en-US';
 // new defaults, 7 integer part, 2 precision part
 describe('formatNumber as string', () => {
   it('can format the number 10', () => {
-    expect(formatNumber(locale, null, F(10))).toMatchInlineSnapshot(`"10"`);
+    const n = F(10);
+    expect(formatNumber(locale, null, n)).toMatchInlineSnapshot(`"10"`);
+    expect(formatNumberForReact(locale, null, n)).toMatchInlineSnapshot(
+      `
+      Array [
+        Object {
+          "args": 10,
+          "type": "int",
+        },
+      ]
+    `
+    );
   });
 
   it('can format the number 10.005', () => {
-    expect(formatNumber(locale, null, F(1000, 999))).toMatchInlineSnapshot(
-      `"1.00100…"` // should be 1
+    const n = F(1000, 999);
+    expect(formatNumber(locale, null, n)).toMatchInlineSnapshot(
+      // should be 1
+      `"1.00100…"`
+    );
+    expect(formatNumberForReact(locale, null, n)).toMatchInlineSnapshot(
+      `
+      Array [
+        Object {
+          "args": 10,
+          "type": "int",
+        },
+      ]
+    `
     );
   });
 

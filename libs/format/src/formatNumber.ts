@@ -4,7 +4,11 @@ import {
   normalizeUnitsOf,
   TUnits,
 } from '@decipad/language';
-import { formatCurrency, isCurrency } from './formatCurrency';
+import {
+  formatCurrency,
+  formatCurrencyAsObject,
+  isCurrency,
+} from './formatCurrency';
 import { formatUnit } from './formatUnit';
 import {
   DisplayNumber,
@@ -147,7 +151,12 @@ export function formatNumberAsObject<TF extends FractionLike = FFraction>(
           formatNumberAsObject
         )}`
       );
-      return formatCurrency(locale, unit, fraction, formatNumberAsObject);
+      return formatCurrencyAsObject(
+        locale,
+        unit,
+        fraction,
+        formatNumberAsObject
+      );
     }
     console.log(`  continued`);
   }
