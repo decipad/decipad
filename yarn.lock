@@ -3445,6 +3445,35 @@
     minimatch "^3.1.2"
     strip-json-comments "^3.1.1"
 
+"@floating-ui/core@^0.7.3":
+  version "0.7.3"
+  resolved "https://registry.yarnpkg.com/@floating-ui/core/-/core-0.7.3.tgz#d274116678ffae87f6b60e90f88cc4083eefab86"
+  integrity sha512-buc8BXHmG9l82+OQXOFU3Kr2XQx9ys01U/Q9HMIrZ300iLc8HLMgh7dcCqgYzAzf4BkoQvDcXf5Y+CuEZ5JBYg==
+
+"@floating-ui/dom@^0.5.3":
+  version "0.5.4"
+  resolved "https://registry.yarnpkg.com/@floating-ui/dom/-/dom-0.5.4.tgz#4eae73f78bcd4bd553ae2ade30e6f1f9c73fe3f1"
+  integrity sha512-419BMceRLq0RrmTSDxn8hf9R3VCJv2K9PUfugh5JyEFmdjzDo+e8U5EdR8nzKq8Yj1htzLm3b6eQEEam3/rrtg==
+  dependencies:
+    "@floating-ui/core" "^0.7.3"
+
+"@floating-ui/react-dom-interactions@^0.6.6":
+  version "0.6.6"
+  resolved "https://registry.yarnpkg.com/@floating-ui/react-dom-interactions/-/react-dom-interactions-0.6.6.tgz#8542e8c4bcbee2cd0d512de676c6a493e0a2d168"
+  integrity sha512-qnao6UPjSZNHnXrF+u4/n92qVroQkx0Umlhy3Avk1oIebm/5ee6yvDm4xbHob0OjY7ya8WmUnV3rQlPwX3Atwg==
+  dependencies:
+    "@floating-ui/react-dom" "^0.7.2"
+    aria-hidden "^1.1.3"
+    use-isomorphic-layout-effect "^1.1.1"
+
+"@floating-ui/react-dom@^0.7.2":
+  version "0.7.2"
+  resolved "https://registry.yarnpkg.com/@floating-ui/react-dom/-/react-dom-0.7.2.tgz#0bf4ceccb777a140fc535c87eb5d6241c8e89864"
+  integrity sha512-1T0sJcpHgX/u4I1OzIEhlcrvkUN8ln39nz7fMoE/2HDHrPiMFoOGR7++GYyfUmIQHkkrTinaeQsO3XWubjSvGg==
+  dependencies:
+    "@floating-ui/dom" "^0.5.3"
+    use-isomorphic-layout-effect "^1.1.1"
+
 "@gar/promisify@^1.0.1":
   version "1.1.3"
   resolved "https://registry.yarnpkg.com/@gar/promisify/-/promisify-1.1.3.tgz#555193ab2e3bb3b6adc3d551c9c030d9e860daf6"
@@ -5371,7 +5400,7 @@
   resolved "https://registry.yarnpkg.com/@polka/url/-/url-1.0.0-next.21.tgz#5de5a2385a35309427f6011992b544514d559aa1"
   integrity sha512-a5Sab1C4/icpTZVzZc5Ghpz88yQtGOyNqYXcZgOssB2uuAr+wF/MvN6bgtW32q7HHrvBki+BsZ0OuNv6EV3K9g==
 
-"@popperjs/core@^2.11.5", "@popperjs/core@^2.9.0":
+"@popperjs/core@^2.9.0":
   version "2.11.5"
   resolved "https://registry.yarnpkg.com/@popperjs/core/-/core-2.11.5.tgz#db5a11bf66bdab39569719555b0f76e138d7bd64"
   integrity sha512-9X2obfABZuDVLCgPK9aX0a/x4jaOEweTTWE2+9sr0Qqqevj2Uv5XorvusThmc9XGYpS9yI+fhh8RTafBtGposw==
@@ -9543,66 +9572,74 @@
     "@typescript-eslint/types" "5.30.6"
     eslint-visitor-keys "^3.3.0"
 
-"@udecode/plate-alignment@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-alignment/-/plate-alignment-14.0.2.tgz#117074d67558891e7a440d35ffa6acedf93918c4"
-  integrity sha512-20zIqPvacGKAOWvRHeGOXOx7nlZM3PL85Wb8DtEHZrq2ejMn7rcIcnbbCChCWgnwsuA46NZCMKYcuYw3hVRnDg==
+"@udecode/plate-alignment@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-alignment/-/plate-alignment-15.0.0.tgz#530f592bbe873873fb4bdda6cd244fd996fbacb2"
+  integrity sha512-syZk9/gQCE4gOST+Z08/nImqlFUDxFc+XsfpRhaxm1qEw8p5AdJy/c7bzOY01i0XErYoKjwTwk37U6uYwvYbZg==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-autoformat@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-autoformat/-/plate-autoformat-14.0.2.tgz#d90f1b5a4f7cd09a6aac9b0855ae4231bae9069b"
-  integrity sha512-PKlnSPlMT/kU50xHUjfvMW+rQI94Nkg/a86lQbgWiXMd3HA+y4k5po+tBj2ofGmq0ygKh4A/+1rtFPE8GyN3Vw==
+"@udecode/plate-autoformat@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-autoformat/-/plate-autoformat-15.0.0.tgz#8a950881e59effd1f9a832cdaa42c33e9fca8d0d"
+  integrity sha512-Ge0XCCK56ckZ2mtHwtSPKJ/6trthNpsdl6EdsqHo+LAxGOdRcm1488EcWjiVObTKX3zW4htJl/EzTNGNZZxdYg==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-basic-elements@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-basic-elements/-/plate-basic-elements-14.0.2.tgz#75d598a3871751f60359c9bd1330853035d8d644"
-  integrity sha512-ddT9wMWHVe+udHqTdP7YMV1TqHVVSJY2+yncAiAtcnesMHRjz4Re497k7Vst3Czz7Zv995I88Izf2RkRkLS75g==
+"@udecode/plate-basic-elements@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-basic-elements/-/plate-basic-elements-15.0.0.tgz#30f5e9d7fc84589339e9fec206cd672920d4763d"
+  integrity sha512-QVMtwf6CSZ78XBuPxhcS4uxBfPHtfL3xvJlXb6Lbaje3uTmN8tY4pxdnHFYBvBFrp1mondHU6VYH+3+zts0DXQ==
   dependencies:
-    "@udecode/plate-block-quote" "14.0.2"
-    "@udecode/plate-code-block" "14.0.2"
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-heading" "14.0.2"
-    "@udecode/plate-paragraph" "14.0.2"
+    "@udecode/plate-block-quote" "15.0.0"
+    "@udecode/plate-code-block" "15.0.0"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-heading" "15.0.0"
+    "@udecode/plate-paragraph" "15.0.0"
 
-"@udecode/plate-basic-marks@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-basic-marks/-/plate-basic-marks-14.0.2.tgz#2baf6d0c8d2d2b96e61d6066421028af50810b07"
-  integrity sha512-Upyu0l9B2i4xOzvqnjYH94rad4cyaj90yhBvwKsdxZLjxaHvEFPX4dbb/3Z9w2NXpD+XTCjm7w5yT7Oh3NYZcQ==
+"@udecode/plate-basic-marks@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-basic-marks/-/plate-basic-marks-15.0.0.tgz#5a84da57a75aa1c4144b475b04b0fa6bb39c7245"
+  integrity sha512-Uj5deQ6txz6pKeIPzQeaxTVVgYWu6BI/YC+Je+2+F09/ju8w8KbiFvlp3DPrGa9jqQpP8N9ix0y8LirDFakRvQ==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-block-quote@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-block-quote/-/plate-block-quote-14.0.2.tgz#1b56637f652bb5132f0093602be34df57c4a78cf"
-  integrity sha512-z1qHsyA6OQmxBkOcfcC009fA16e8xsnMxGytROdmuAErlx9yK1fLwmGA478mFZKSMbTRcsHNJhfk+AsFBg4Qcg==
+"@udecode/plate-block-quote@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-block-quote/-/plate-block-quote-15.0.0.tgz#e5d90fe92af81d79ecdbb888d5740dc70a213dd3"
+  integrity sha512-zpiuH2RsBGBhnG+XI2oHZL1vDEoqAGDxZojkNXQrsTljxf8v1wRon+E4wWD8ImJrejZsTxCcyDGd8Oq3ah7SUg==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-break@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-break/-/plate-break-14.0.2.tgz#3995cf793acec9f8afb9d72d5795a842357fae83"
-  integrity sha512-tJtVNYiFKOmgOexD1JjrUCNQY2Gl//SpsyGrwrq1YEc3jlb04SIbC41Km1xZzyfiUjkHGh8PrpNqmXFblIQswA==
+"@udecode/plate-break@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-break/-/plate-break-15.0.0.tgz#545a3f62f85a7427cde7964010254a2c7d0816bb"
+  integrity sha512-g+ecQ3qyQsjeO+iB1XzXadyR/u47cF+8xwbLHrjpK62nNx+sjVkQqie9dHVSWRTtGt4UddfkNJ6a/GkMorpObQ==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-code-block@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-code-block/-/plate-code-block-14.0.2.tgz#688f49e1ffca09ec1c4e78f5e13422c38b3927fd"
-  integrity sha512-JOtDSagFZqDDPnEXS44xCEUL9+k6h8c4srCtuX/YeO3CKeTT8AA98xhmQ0lRUUFRP8s+lL3YftFdzkTUXHrf9Q==
+"@udecode/plate-button@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-button/-/plate-button-15.0.0.tgz#890b1d26d1057d2c377fd28b9eae96bede9ff18d"
+  integrity sha512-RtIniwk0weLRk1Q4HVIkypnlxWAp8+PZ9e2G8SCRFzqu86wmDPatd9xKxbn6+1pzsdZMcagimDerUxG7LUv9XQ==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+
+"@udecode/plate-code-block@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-code-block/-/plate-code-block-15.0.0.tgz#524e070fda33c59bd0a3c3e90c3fa6c98054206c"
+  integrity sha512-cGDz7261wxkVPR7GwgMAQ9Q9JtZt1rJgQiL20umI1ded0DoBmqiFg/ZAAj3gDaQcM8CNGAeowIDvZsR7Q0l+8Q==
+  dependencies:
+    "@udecode/plate-core" "15.0.0"
     prismjs "^1.25.0"
 
-"@udecode/plate-combobox@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-combobox/-/plate-combobox-14.0.2.tgz#76929b876b5c79ee3045613b12787fdcf31fb9ae"
-  integrity sha512-KEbpqSZoZM66hzY+7Hs6qwipG5PODw+37cYrk4O34gRhv51S5AVBUHG4uaLz7f2RpNgLxGT3zNTe6ZY3D8Qeug==
+"@udecode/plate-combobox@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-combobox/-/plate-combobox-15.0.0.tgz#2e77783a8a0499aea9d65b89f62669d18b230dd3"
+  integrity sha512-xmOr1ZuJpi8vSNwq+27QpSi5mkji/AwTlJU/z4twnZAMd5JIrbqlr9qEhhEpojGXAWvUtmLBTUIHG4HFoN1UFQ==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-floating" "15.0.0"
     downshift "^6.1.7"
 
 "@udecode/plate-core@14.0.0":
@@ -9618,118 +9655,129 @@
     use-deep-compare "^1.1.0"
     zustand "^3.7.2"
 
-"@udecode/plate-core@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-core/-/plate-core-14.0.2.tgz#a33cc4ca962bcc9e9e29aed44a5941c0bac8dce0"
-  integrity sha512-6tEEJ5uvgFzAVBfQ8MGmsAXxCnBbtmH9xz5xM3HwuryMuJXerXyPAZV9Qei0kKvfTQFK6OECAvVY1p8029+ljw==
+"@udecode/plate-core@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-core/-/plate-core-15.0.0.tgz#5bd925cfc4306b1c66f0f20f034b29d9b2bd3b1b"
+  integrity sha512-ipArK9gBnjyfUWz8rh14YLCE5XlISdnSr3QpgHBFi0qdd0l3LcDaK8b+C7bVTrfgzf0o8gIhzgquNg2mxkXFQQ==
   dependencies:
     "@radix-ui/react-slot" "^0.1.2"
     "@udecode/zustood" "^1.1.1"
     clsx "^1.1.1"
     jotai "^1.7.2"
     lodash "^4.17.21"
+    react-hotkeys-hook "^3.4.6"
     use-deep-compare "^1.1.0"
     zustand "^3.7.2"
 
-"@udecode/plate-find-replace@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-find-replace/-/plate-find-replace-14.0.2.tgz#f6a9fb38d2adfeacb205cb22e27b03136867ff2d"
-  integrity sha512-kOq01FY6cZ/d6vDZ3Uw3YLB5HvQ5WTGlXj+C69UkhFijpJ6F0dyh63UHJib3i3SBC/VLkiBL23XSbj2Wagtirw==
+"@udecode/plate-find-replace@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-find-replace/-/plate-find-replace-15.0.0.tgz#b1868ae7686d568d1e996520d480283d4a220190"
+  integrity sha512-i2Xfo6BJCz8B2+qOQgsXEK5tkfM+EL3JTFaWVqi2H40GpsyqbhStb4BHnfuidGNkMrM8EKbn/6YZTdvGzEjr8A==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-font@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-font/-/plate-font-14.0.2.tgz#e13162856f2df6a97fa99bb0b2614c559b2376e0"
-  integrity sha512-27YdztpLWvfrhjD64eAug60po6NDILpIWc3U3Nm4R2FRopcc/vpIYLL6R8r8Lmnwj7wlF+ZAmbnPkxpmqlD1Pg==
+"@udecode/plate-floating@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-floating/-/plate-floating-15.0.0.tgz#add6c9cec2af4248ca5032504b7d4fd82bde59da"
+  integrity sha512-Q4YoNiYzc5l7UnYvbDWN8+04XyGR+XVEkSjkG9/JueVtQUlSlVTnADkgH6YfN+l0DxS90jIy0vR4S5A0GKpXWw==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@floating-ui/react-dom-interactions" "^0.6.6"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-heading@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-heading/-/plate-heading-14.0.2.tgz#b0d5bcdcd8590eca73b0ddbe29b95eff6ed3ab24"
-  integrity sha512-FbfjV4lf1ZqbbRm8tQbGc8/agiVIFvYLzLnz1mmudkhgMTZiMbVpASNu6X7dWT0D3WEhzrpZFsR7GJHkswWjIA==
+"@udecode/plate-font@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-font/-/plate-font-15.0.0.tgz#14f778620fea69d1dbf81569391f10da2c924a91"
+  integrity sha512-9qTYTD8a/4fqQX3AonC6ZgiAzFDuMhZMmzCxoXgDA9Sl1VZNPK6GbD4oOMlwQHfeLs+MVyY4tvXA5OSV8LkDUQ==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-headless@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-headless/-/plate-headless-14.0.2.tgz#d3d25147f89eb6539f7fe7ce909a3db27935856b"
-  integrity sha512-aHeddSzDWjT/1HNGjMF8zSlXZ4qlco6y5/FABBQqhpAWBQ8mHvxETl0cTbFXS3oCzovUVQOwnkHjVoVItM2oxA==
+"@udecode/plate-heading@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-heading/-/plate-heading-15.0.0.tgz#4bf9d1268948b6dd81a11b28a74afe5733b35566"
+  integrity sha512-u0WvYVQCyuJ+y9a/97YpToZlHaW8cpdhFaQi4A0anjppbc1i4ahmlE8vpsXVhdjDwZ+p42rxGfV6ZtkQJFQVqg==
   dependencies:
-    "@udecode/plate-alignment" "14.0.2"
-    "@udecode/plate-autoformat" "14.0.2"
-    "@udecode/plate-basic-elements" "14.0.2"
-    "@udecode/plate-basic-marks" "14.0.2"
-    "@udecode/plate-block-quote" "14.0.2"
-    "@udecode/plate-break" "14.0.2"
-    "@udecode/plate-code-block" "14.0.2"
-    "@udecode/plate-combobox" "14.0.2"
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-find-replace" "14.0.2"
-    "@udecode/plate-font" "14.0.2"
-    "@udecode/plate-heading" "14.0.2"
-    "@udecode/plate-highlight" "14.0.2"
-    "@udecode/plate-horizontal-rule" "14.0.2"
-    "@udecode/plate-image" "14.0.2"
-    "@udecode/plate-indent" "14.0.2"
-    "@udecode/plate-indent-list" "14.0.2"
-    "@udecode/plate-kbd" "14.0.2"
-    "@udecode/plate-line-height" "14.0.2"
-    "@udecode/plate-link" "14.0.2"
-    "@udecode/plate-list" "14.0.2"
-    "@udecode/plate-media-embed" "14.0.2"
-    "@udecode/plate-mention" "14.0.2"
-    "@udecode/plate-node-id" "14.0.2"
-    "@udecode/plate-normalizers" "14.0.2"
-    "@udecode/plate-paragraph" "14.0.2"
-    "@udecode/plate-reset-node" "14.0.2"
-    "@udecode/plate-select" "14.0.2"
-    "@udecode/plate-serializer-csv" "14.0.2"
-    "@udecode/plate-serializer-docx" "14.0.2"
-    "@udecode/plate-serializer-html" "14.0.2"
-    "@udecode/plate-serializer-md" "14.0.2"
-    "@udecode/plate-table" "14.0.2"
-    "@udecode/plate-trailing-block" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-highlight@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-highlight/-/plate-highlight-14.0.2.tgz#90a1ceb2192fd98adce0ab82e2fb0d56467fdd9f"
-  integrity sha512-dXCzaMrM2R9phb2grUhbQ+9AwNpgFvxatLlHUd+eKTGqjrFRuSUG4qvGqXUnihXFWqUfGR9azfP8OYfosVGxyg==
+"@udecode/plate-headless@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-headless/-/plate-headless-15.0.0.tgz#701a253442819d4004ea54b6dc946680bd5fd9f5"
+  integrity sha512-TncPMrPFbDhFpIdzl7ruWmV1RUtElEBtingTa/HmD7JJk5VuSCb/j3ZTdS4f0istJMB42JhA5oq0XNtfCoKNIw==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-alignment" "15.0.0"
+    "@udecode/plate-autoformat" "15.0.0"
+    "@udecode/plate-basic-elements" "15.0.0"
+    "@udecode/plate-basic-marks" "15.0.0"
+    "@udecode/plate-block-quote" "15.0.0"
+    "@udecode/plate-break" "15.0.0"
+    "@udecode/plate-button" "15.0.0"
+    "@udecode/plate-code-block" "15.0.0"
+    "@udecode/plate-combobox" "15.0.0"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-find-replace" "15.0.0"
+    "@udecode/plate-floating" "15.0.0"
+    "@udecode/plate-font" "15.0.0"
+    "@udecode/plate-heading" "15.0.0"
+    "@udecode/plate-highlight" "15.0.0"
+    "@udecode/plate-horizontal-rule" "15.0.0"
+    "@udecode/plate-image" "15.0.0"
+    "@udecode/plate-indent" "15.0.0"
+    "@udecode/plate-indent-list" "15.0.0"
+    "@udecode/plate-kbd" "15.0.0"
+    "@udecode/plate-line-height" "15.0.0"
+    "@udecode/plate-link" "15.0.0"
+    "@udecode/plate-list" "15.0.0"
+    "@udecode/plate-media-embed" "15.0.0"
+    "@udecode/plate-mention" "15.0.0"
+    "@udecode/plate-node-id" "15.0.0"
+    "@udecode/plate-normalizers" "15.0.0"
+    "@udecode/plate-paragraph" "15.0.0"
+    "@udecode/plate-reset-node" "15.0.0"
+    "@udecode/plate-select" "15.0.0"
+    "@udecode/plate-serializer-csv" "15.0.0"
+    "@udecode/plate-serializer-docx" "15.0.0"
+    "@udecode/plate-serializer-html" "15.0.0"
+    "@udecode/plate-serializer-md" "15.0.0"
+    "@udecode/plate-table" "15.0.0"
+    "@udecode/plate-trailing-block" "15.0.0"
 
-"@udecode/plate-horizontal-rule@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-horizontal-rule/-/plate-horizontal-rule-14.0.2.tgz#2f13707f2972d9cc34a41d776c18eb5ad6cddd9f"
-  integrity sha512-uzsGZ/rwswfqBbwgRHsM6rvEtI5Q3ykKgdM98zwo/ZlvDcx15b489++Hav4IRidN7mOkK3l/3H0Y4wo65gDdfg==
+"@udecode/plate-highlight@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-highlight/-/plate-highlight-15.0.0.tgz#f3420a59fd1229c2744ed4a2a8458d6d7db8e043"
+  integrity sha512-8eK+0hiDs+XnlLFpdg0/kWKDx9pNXlbv87NFqHjnhRmNdSvpgfX+j+3OjGRvgkD2oepqXAPXUI29GUsB1Ku7nA==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-image@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-image/-/plate-image-14.0.2.tgz#c54f04c19ac52089a8b37dae966a440fa9f5f4ab"
-  integrity sha512-bWHZN/9tiVa3/OhUcvQqac4xVuR6kfCTgSSuLGVZAk9IO/sDJjFkeR8QV1rizLn/7kdueechgG6lmc7u+B4Fsw==
+"@udecode/plate-horizontal-rule@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-horizontal-rule/-/plate-horizontal-rule-15.0.0.tgz#7fcb244430bd385d5c918603f565e07c0737d229"
+  integrity sha512-D6wwqSfOeNjREhE5YLR3eM6RJ8jEf6kAwsH4yH6BL1EqlD1ZNDcwmEi/ESuDO1MNZ1RKjLr/gyh+emVB6AusjA==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+
+"@udecode/plate-image@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-image/-/plate-image-15.0.0.tgz#debe2b077fb7af5cb2412bbd867c99f897e5f748"
+  integrity sha512-wrqyvrqXp8u//iZAL+e1lMU11/xzaxDC9OmOV/MpleCB5shOay4XfffU5alD5HOtCNAVrm2Ij6/WizfVcQ7aNw==
+  dependencies:
+    "@udecode/plate-core" "15.0.0"
     re-resizable "^6.9.9"
     react-textarea-autosize "^8.3.3"
 
-"@udecode/plate-indent-list@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-indent-list/-/plate-indent-list-14.0.2.tgz#9738d07d5668403e4fd64d405aa6542b829c041c"
-  integrity sha512-e2IbleharwKOI6giSHiQE4bKWhzU5smE1jYGD50nsbIytEivY6/Pd5Q97sswUiPyKrQx4Q4EaHeywmdxeqjDqQ==
+"@udecode/plate-indent-list@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-indent-list/-/plate-indent-list-15.0.0.tgz#70f2cbeb10e603bbe031938088cae3e2e7470134"
+  integrity sha512-fhyKCAJjsm/mx8+d/n2McUDe7uOzFS8RK18SZK/heO2ujas9jB83bDZXmBEVOr6Q18c+QuF4xEdsaub42A9hNQ==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-indent" "14.0.2"
-    "@udecode/plate-list" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-indent" "15.0.0"
+    "@udecode/plate-list" "15.0.0"
 
-"@udecode/plate-indent@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-indent/-/plate-indent-14.0.2.tgz#5197d90e5efe6c1a58f2a8a25eb813fd89c6197c"
-  integrity sha512-rYlHFTxK+VgusFKBV0p93N00jqY8HeNj+U1ApqL7OQ+FTudPlALk3zis3ayWxwLTbzI+9MMcixN9rUeAXRouNw==
+"@udecode/plate-indent@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-indent/-/plate-indent-15.0.0.tgz#b1631ab6b0b987b63fbcc864204ff80679517bed"
+  integrity sha512-HJ9+NwopjsVPzr0zbnZETWQsKXj+bTL7LdoysjeHdnOQQyqP7ydjf/LhwsEiWjR5vVHIkv4qVD7NdJJcG/DWvQ==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
 "@udecode/plate-juice@^14.0.0":
   version "14.0.0"
@@ -9739,394 +9787,386 @@
     "@udecode/plate-core" "14.0.0"
     juice "^8.0.0"
 
-"@udecode/plate-kbd@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-kbd/-/plate-kbd-14.0.2.tgz#3703a1c849d3430111f73021839a7b7ae2089e47"
-  integrity sha512-TprieQDmnqnt8awPBNF6eNeK5i4hpHaWCUpbxDNYtD4xN6b6n4XJkoWAbYgcVs4NkIwiSXGULbs3SRBM64t8Qw==
+"@udecode/plate-kbd@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-kbd/-/plate-kbd-15.0.0.tgz#019347d525ff3d757556140cbea1937a48373039"
+  integrity sha512-PQ5pgGgCwiLWExypPn/JKlZRXDKnffGDUbv0IvdeN8SJRMmFoU5fUEwKgD+a+UY/jCCMttkY+KTS3A4nWXb2pg==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-line-height@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-line-height/-/plate-line-height-14.0.2.tgz#bbd5de5db44be4457ab82587cac0117ca50a4da6"
-  integrity sha512-Gh133drEwZtNQ121f76hI3HTT+tEawnjd4aHaoh08/PzHSfHHCkdXvdfjdH3DF3TK1TVExH2N0TLohxdQrIo1g==
+"@udecode/plate-line-height@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-line-height/-/plate-line-height-15.0.0.tgz#4c2a9b38900328128f4d5f97bdf40dca61322630"
+  integrity sha512-sLunY87xCQCMjB/Rj2NGhqp40fvouz/SgFzUQZmn3A64lWLBe2du3HzRc1P+Q3itV6PthZaxFnavoO2U5OZqZw==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-link@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-link/-/plate-link-14.0.2.tgz#d51234a374795105525dc6f5f88630a73bc3ef96"
-  integrity sha512-MkEbASlBG2NbONEZlMqdUH5jKPD4xfjs4fhD34rpOgsXHffZBxhMHVyNuhtIWQE4aaot2jygO51ZpZ+JwGSRYA==
+"@udecode/plate-link@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-link/-/plate-link-15.0.0.tgz#c91b0706229b36a681e92e0c8c2297a9edef8fb9"
+  integrity sha512-zLJLF+LCm5HyLnmc7JR53btjsv2fks0+Uslmgk2CwrWdFXUxieUn+eLUPupqAK/3RPuvpH1a+8AcDGiNIgwd/w==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-normalizers" "14.0.2"
+    "@udecode/plate-button" "15.0.0"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-normalizers" "15.0.0"
 
-"@udecode/plate-list@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-list/-/plate-list-14.0.2.tgz#d60d6510ce7d77765c198ebd8da7d84eabf92187"
-  integrity sha512-QUo3Sa7ETGlpgI5I8PkmbIMkqCFP+LqKs+juwgY+sc7OdTZ6M9Mdx5N3vN9/xjSWOqbpnlKQFs7bYcpRwrRQVA==
+"@udecode/plate-list@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-list/-/plate-list-15.0.0.tgz#8f8f8500d5f349302d85011a7ed859da0c58b3c1"
+  integrity sha512-542mjBg6KEUrD6mbO76kabClovUqZR4rBxz79TuiIvJw50WQX+7bNBRuHgUD2deY9Pq8/SxbrTC7YOTZg/0hhQ==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-reset-node" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-reset-node" "15.0.0"
 
-"@udecode/plate-media-embed@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-media-embed/-/plate-media-embed-14.0.2.tgz#c64b15d0a7deebfb878e52ec0405c93be6734f6e"
-  integrity sha512-5YvSQFtqiocO6e11mnuQETuOPncTvngG88jUPDVodlAQz54RAMwBScr6oA8uXA8VCOcRdOxh7OWCBbN1pmQLcg==
+"@udecode/plate-media-embed@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-media-embed/-/plate-media-embed-15.0.0.tgz#fa07a2a5565cab0be15ecde3f0894bcc5d7d6312"
+  integrity sha512-yuLiK057+le0tzQDhRoG7Qc4i1ssCbMLL2S5M1UmMHzlriwlAsf7BnrHjhOD3hdZHHdjZsZeF9BNlyMw7K4Psg==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-mention@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-mention/-/plate-mention-14.0.2.tgz#79175ed53026dcd1b8691b945f630c7de504a0bc"
-  integrity sha512-rHszVY0E5lWkJKDRo8yW284pagYNbZhtCsxzMUPWjq6blg98d4A6zImL/49UHfRp8Nls5zluw5yiyOsCwW3Wbw==
+"@udecode/plate-mention@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-mention/-/plate-mention-15.0.0.tgz#bcb47bf36cf9a64410b2bd8e5bde86a9c7d475bf"
+  integrity sha512-bFmzA3lnMFqfVqoA56rIVnG6ruocMnCsUv8KLASSxY2KLFQB60oYCVm0D1CGCStq0DY/tI/EVTv+bj5cyt0DcQ==
   dependencies:
-    "@udecode/plate-combobox" "14.0.2"
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-combobox" "15.0.0"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-node-id@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-node-id/-/plate-node-id-14.0.2.tgz#1b3c89d4af029b81074350ec1bcd0489d9ded441"
-  integrity sha512-76h1VFZVcWkSXu3sDvAs4Wm9UF5n1lygfW+SaohmNhgFW7T7gQ/icBS6M5xI4LXtjqz9/+FT9+UrNDfzN1whhA==
+"@udecode/plate-node-id@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-node-id/-/plate-node-id-15.0.0.tgz#15a137f50ba38c49ed4006f3e37b59bcb80f677c"
+  integrity sha512-Hf6wd8EXEYEHjSxXVzmwn2EtUDslQ1ZZp5giYvebUJNvRIZA37pUPGQ43ZMYtr+jTEw9HoDoGuiSIIqGZNRc3w==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-normalizers@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-normalizers/-/plate-normalizers-14.0.2.tgz#443763997fe37b90320c32c43293f707ffd9be15"
-  integrity sha512-F2nWyZ4Y/4GzpbzB5mjzcGBiOF8Rryi4BDVCBXisgqAbc7ppLcHnXK18063UE1MKqWgfIzp9UJIfyxCuxXwN5Q==
+"@udecode/plate-normalizers@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-normalizers/-/plate-normalizers-15.0.0.tgz#2e6cb1c3feed106bc39c6e72ccecc89ba128df95"
+  integrity sha512-4e0GvDJ+6+DzvMMiKxHRvVdLXn+PC1w8emyTtgzQyulGy2Kd0qGGEv+AlS5q/RKIGRbsTLxl9aEUBRkxuPdS8A==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-paragraph@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-paragraph/-/plate-paragraph-14.0.2.tgz#cd0516442dd479204ae8785bf2499a9e76a803c6"
-  integrity sha512-uTcFUq7A0oqm7N5iK4snvay7VBBFn2sWyghrzSWtFO6Wmpawv4LT7HeKDGZkLJ/psnRZJSoeX/Qe6B5Nzel6ug==
+"@udecode/plate-paragraph@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-paragraph/-/plate-paragraph-15.0.0.tgz#8883cb2afba295206210da7cdd24bf86e56df46b"
+  integrity sha512-k47oenD1r7e8dSwuutEIK+WHEBOFQRvC9887loeQEKUz1HfhO+kc3CEwuXJSs1GOyr6hcahppCN5ruuPZtN9fg==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-reset-node@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-reset-node/-/plate-reset-node-14.0.2.tgz#334622c0b05c654c05d575008a596c7304487eb2"
-  integrity sha512-ymMEsscVYwPwhrGEJ3nlf/mnC9vCohaJ0DAbWNKWhscStWA84p2tk654DpEcyitQ71JJ+G7TbAhxJQLsIQCiBw==
+"@udecode/plate-reset-node@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-reset-node/-/plate-reset-node-15.0.0.tgz#8fea1bebf7e8a84a63a563c33e4f36bf875e3662"
+  integrity sha512-yk3OAnqBGTQuQd6eavX5SJ16VUF+gUofl2w/1mcd7S7sd+r9rk8HcHTWH0IUSZlKR+8lgzCf0QjkLgq/c4z6Bw==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-select@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-select/-/plate-select-14.0.2.tgz#51990cc30fb9074e00d2064968353ab11e3ab07f"
-  integrity sha512-Xb8MYhjQic3w92hK7ouq3RuZvXkfhwTdZeBhHkjvxoXdTDgLoMKnrbQrulTXeQvuk0i8PdVsLqWjq0EvmiwVmw==
+"@udecode/plate-select@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-select/-/plate-select-15.0.0.tgz#1e545c0f5f31b299b3a0ae6060c1dee4c511282b"
+  integrity sha512-sZKO4W/1resC6cnKOdyfI0oXXw2nJT4wEpwQephwRfIUXotgVhKv2kK8ERgqhh8vMVyN++FqWEGSGUydNgDyUw==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-serializer-csv@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-csv/-/plate-serializer-csv-14.0.2.tgz#6f92baf677ef1f2d2f728df1f5eb0e77dbb163c6"
-  integrity sha512-/20Cbckqu9DfUCcRaBkpSPNf7JtbP/telLh+44Sn44+FePIpZ3zStw+rOxj+WLvXBLrbttC5GVMkDr9lwIN7UA==
+"@udecode/plate-serializer-csv@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-csv/-/plate-serializer-csv-15.0.0.tgz#b859945ec0d14fb5ebf62c69e043ef5d52052ef0"
+  integrity sha512-h0fiPuY8efm0cRj1ftLVuKsaC1kgmeM34svYSJt9TxeEJStlSknu4z7SESTFWZl4d9ylt6WUQbWDZTtuL6CcZQ==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-table" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-table" "15.0.0"
     papaparse "^5.3.2"
 
-"@udecode/plate-serializer-docx@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-docx/-/plate-serializer-docx-14.0.2.tgz#e66c40d468f1a06f7291be019d6283d853b340b1"
-  integrity sha512-IA0fQa78szG93c4bxrT5gQ6c3AY3L3FV/qvzGlgTskLA19rx/LhBn8v9MTt2U5i0SY22DTCJGRhQ6v8mdhYtkw==
+"@udecode/plate-serializer-docx@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-docx/-/plate-serializer-docx-15.0.0.tgz#b9ad134d01c12c3869c16bf46b75abdbb8a6dc32"
+  integrity sha512-L9BxPSa3hjjZb1F8sOw+k3hN5AE6jJToin3LuxrP365rAYEeRGmkL6X8kLoOqGWHM7F271KWdZHphNltKMZM2Q==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-heading" "14.0.2"
-    "@udecode/plate-image" "14.0.2"
-    "@udecode/plate-indent" "14.0.2"
-    "@udecode/plate-indent-list" "14.0.2"
-    "@udecode/plate-paragraph" "14.0.2"
-    "@udecode/plate-table" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-heading" "15.0.0"
+    "@udecode/plate-image" "15.0.0"
+    "@udecode/plate-indent" "15.0.0"
+    "@udecode/plate-indent-list" "15.0.0"
+    "@udecode/plate-paragraph" "15.0.0"
+    "@udecode/plate-table" "15.0.0"
     validator "^13.7.0"
 
-"@udecode/plate-serializer-html@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-html/-/plate-serializer-html-14.0.2.tgz#2ca9b809663850b0cee4aa1d75690e04c6780243"
-  integrity sha512-+XmK+IuZiHi6Xv02pB7mdTvWq9761mPnGekUneSKP22Os7PZ2LXe1ZpeRiTcxJjC39b0E0uN+lmoc30yORRzdA==
+"@udecode/plate-serializer-html@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-html/-/plate-serializer-html-15.0.0.tgz#2f9e83313cb5a6be87eb7f72abad466339ca038c"
+  integrity sha512-xMUy6X1a/xLicVGV7wsF7tPVVr69N3LHnSL8bALUB3ecpuTTW1ir7pouAxjfoCEiXZv7//uhxUIheYgaIbDPDA==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
     html-entities "^2.3.3"
 
-"@udecode/plate-serializer-md@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-md/-/plate-serializer-md-14.0.2.tgz#eb534c4e31fea957fcf7a8e92104525ef37f5583"
-  integrity sha512-h6z2sbJJZbEpx2kQgAdqp80ugbIdgbFTcmwuJZJ+agvEC96KlJRnu5DQXhPZHlk1GqmSwmu+9PLoEQSA+Ce0Zw==
+"@udecode/plate-serializer-md@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-md/-/plate-serializer-md-15.0.0.tgz#d3f4800e41191a3a52f292d8c617ca6938c8f5cb"
+  integrity sha512-KXAvCvgjNGopQPguL4o3WjY8Oe/CeRmP5zT/R5j2lL9b8cF5Td8PXv+ZY2WtAoOovrz7au2ibIo3MwYOFjz5cw==
   dependencies:
-    "@udecode/plate-block-quote" "14.0.2"
-    "@udecode/plate-code-block" "14.0.2"
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-heading" "14.0.2"
-    "@udecode/plate-link" "14.0.2"
-    "@udecode/plate-list" "14.0.2"
-    "@udecode/plate-paragraph" "14.0.2"
+    "@udecode/plate-block-quote" "15.0.0"
+    "@udecode/plate-code-block" "15.0.0"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-heading" "15.0.0"
+    "@udecode/plate-link" "15.0.0"
+    "@udecode/plate-list" "15.0.0"
+    "@udecode/plate-paragraph" "15.0.0"
     remark-parse "^9.0.0"
     remark-slate "^1.8.6"
     unified "^9.2.1"
 
-"@udecode/plate-styled-components@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-styled-components/-/plate-styled-components-14.0.2.tgz#9167caa13bda0d40b766b33206b0fa12aaf67861"
-  integrity sha512-gv8tJEuEz7PopbqdKIwliXBCm3N66DfmapAFcrIeTw5clBUuqANfZDD458hyvmMqhv/rQ6ZO7uqf/mLuAJbSoA==
+"@udecode/plate-styled-components@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-styled-components/-/plate-styled-components-15.0.0.tgz#070d032fec484fc07166baf9be90dcb3207059ae"
+  integrity sha512-6IwipEY/fypy6mIzr+uw2dG15W73297X4yjkq9mXoir6OdLlac0ZVCoHXj80c/T+a523LIJBTI4bjljj3h2GqQ==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
     clsx "^1.1.1"
 
-"@udecode/plate-table@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-table/-/plate-table-14.0.2.tgz#1527566e05f9d2819a185688829918b736f5063d"
-  integrity sha512-ytjFyh8ww4GqEjL1qI/F9kLdM6G5yXuFuAuy7pzDrMupFHzhOKdPjbhEeaB1ktdfTCm+BORZZBmYRNXAEJu0hg==
+"@udecode/plate-table@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-table/-/plate-table-15.0.0.tgz#e8df1693e16bfe3a0f8e83dddb3b2beb621e5d6f"
+  integrity sha512-n34LG2ICq25O8CxD0aoxAhKgnvnXnvcM8h4OxabZPlDYHgQKknOd/0ij7mEjspjsUlsGWhVbEOgcXSooKll4Yg==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
 "@udecode/plate-test-utils@^13.0.0":
   version "13.4.0"
   resolved "https://registry.yarnpkg.com/@udecode/plate-test-utils/-/plate-test-utils-13.4.0.tgz#378e7e9dce3059d64f17722d84c48f8936b7b9aa"
   integrity sha512-k/DTt+fv6i5ZXkOC/bZmAA7gwOW1vOuXvk6SCInweNxjS+jxUtszXj/Bw5SBD//Gm/KY00/Gd6elrfIUpT0ccQ==
 
-"@udecode/plate-trailing-block@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-trailing-block/-/plate-trailing-block-14.0.2.tgz#92cbd4b236190ac308c203feeabe497a5ef3f7fc"
-  integrity sha512-o3dlF7A7MvJF/iifqPe+4YqwA81BUOb6b77mH7oGhN20CAe3eR1p5FiGiLyQUlzOkxrnNMiWdaQ0S4mK0HMW7Q==
+"@udecode/plate-trailing-block@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-trailing-block/-/plate-trailing-block-15.0.0.tgz#da2805d0cbd382c88bf3ff2da03eeaf33bac7406"
+  integrity sha512-nUgGQ9yZuS7YYiRJ9XfG2QEXFxFzREzpH9ewGX/ysQanyYcrAwFUOHeoYoNdpjyIMAyKJGpnVVEDnW7v6kMb7g==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-ui-alignment@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-alignment/-/plate-ui-alignment-14.0.2.tgz#41bc96c8ffc03cb32065dec1d95bd80349357320"
-  integrity sha512-1Lfp6hoK7fPIfAyhhFx3B6n6dyl+kosJ56B4Urm4lQ2oCv4rXilvtLmCqUKANYmQrlBV1wabV8D3fjVSD552Qw==
+"@udecode/plate-ui-alignment@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-alignment/-/plate-ui-alignment-15.0.0.tgz#6900535848725d10bb354cc708ff49f9e7236ebe"
+  integrity sha512-Bv4LgzSqvIp+CS+tqRitGCLaxgm3Qlx4EzvuwhbWy10t5nLkvdwkOrWjDMR7c1aLUqsQFSVUPvAF/A1B6WsSLA==
   dependencies:
-    "@udecode/plate-alignment" "14.0.2"
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-ui-toolbar" "14.0.2"
+    "@udecode/plate-alignment" "15.0.0"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
+    "@udecode/plate-ui-toolbar" "15.0.0"
 
-"@udecode/plate-ui-block-quote@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-block-quote/-/plate-ui-block-quote-14.0.2.tgz#b07ccd8b85ac8b17d174d089a1e395eaa90b7eb7"
-  integrity sha512-5irJOpHmR7pOx+HhMJXzPnF2Z3SwljP0xqXxZP6ccwh4SCRG1cnYEnFXYAkEj0sJx7kKiDjiR6HY59NtlYEQ6w==
+"@udecode/plate-ui-block-quote@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-block-quote/-/plate-ui-block-quote-15.0.0.tgz#ed3ac4d2cee04021b44d2e2bb98ed4a3ef4ba502"
+  integrity sha512-YLWO9TSxV9/GSgYX6So+L+Ll7ZpBG6L+hnEbQz8zaNf/Io2UbtWz08g+KXvWneAPy01WNbajW9xNERzJimWAJg==
   dependencies:
-    "@udecode/plate-block-quote" "14.0.2"
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
+    "@udecode/plate-block-quote" "15.0.0"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
 
-"@udecode/plate-ui-button@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-button/-/plate-ui-button-14.0.2.tgz#c089c51d8f0619c024007970f500c995501cd986"
-  integrity sha512-3Uc5H2B69u4SMKP9zTAI3Bef8mNk5+EvoPrAYMlYCY9vW44JHcIZ5rpOFw7j7SEqjC3BEuwrQoQxIpZiIXFtlg==
+"@udecode/plate-ui-button@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-button/-/plate-ui-button-15.0.0.tgz#5cea52b40f76509bbb950d02968099215d2c416c"
+  integrity sha512-HWqK7WDt4WoekbgCItU0bWn8rAOmrRr0AdsEpL80lBVobEWLsbS1ZgVsdDzBp+IhrhOS35/sjp09wJJjdFTpxA==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
+    "@udecode/plate-button" "15.0.0"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
 
-"@udecode/plate-ui-code-block@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-code-block/-/plate-ui-code-block-14.0.2.tgz#959220cdc48845fe8f341f694df11d5baf4bd5a8"
-  integrity sha512-bdqATp1iMdUSIwiTu9dFt++Qzj/53zHmOB8ivBsyeSrAhX7XBOtSASRs56ossWopjXTkgyfCFmbcaKpw+pHCiA==
+"@udecode/plate-ui-code-block@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-code-block/-/plate-ui-code-block-15.0.0.tgz#b3dae9d2565706897236a542779cacbd14934d6d"
+  integrity sha512-Vf1GnVhDQtsa/OOds1WyhKtquTgwK2p7sf+iwNN/lPQZoldUHnU4P2xfXdCbfhjT8t/QSd3tiw23ssd0OuXdog==
   dependencies:
-    "@udecode/plate-code-block" "14.0.2"
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-ui-toolbar" "14.0.2"
+    "@udecode/plate-code-block" "15.0.0"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
+    "@udecode/plate-ui-toolbar" "15.0.0"
 
-"@udecode/plate-ui-combobox@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-combobox/-/plate-ui-combobox-14.0.2.tgz#1ba54889fb6087692fb591d8eab8b66154c2c469"
-  integrity sha512-pUa8Qg8dXtqR16bIiDkUdOQqV2INVrBqDatHoUiV8G5TkxYr+ijHlESHvOG9yrDae1y1bL8oZX1cDnvmnkEruQ==
+"@udecode/plate-ui-combobox@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-combobox/-/plate-ui-combobox-15.0.0.tgz#5937c194510c97bb8417c86fb2becd17a5b0df6f"
+  integrity sha512-/nPBBHnBT7vfTAvK3LCJSlUw+ZKXZrPmjMqfthsMmRaoLKiZ3ISm8OH9dmNt2OXA5u5+UnG11im1S1V10dDB1g==
   dependencies:
-    "@udecode/plate-combobox" "14.0.2"
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-ui-popper" "14.0.2"
+    "@udecode/plate-combobox" "15.0.0"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-floating" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
 
-"@udecode/plate-ui-cursor@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-cursor/-/plate-ui-cursor-14.0.2.tgz#fef68ac685457e8a8ecf4eef3851c0d867013df9"
-  integrity sha512-FNqdp4vBW1J8Y/emk0WEAYl3b4rUXjPRmINAxZbl+/Mch7z2cHZ2g8xTakrUYuLW754nvMVdjMLBiZ3xPdad4g==
+"@udecode/plate-ui-cursor@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-cursor/-/plate-ui-cursor-15.0.0.tgz#a676da71433c2a0528c770212dd2fac85cb1dac2"
+  integrity sha512-cKP4KNvTNVLK/Smad0hv3U00h282OZhSaa3RtvqYfBPpJz66t61Ul4NqTVDYoFApZt9YKaO3e6JhQ2uu06O67g==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
 
-"@udecode/plate-ui-dnd@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-dnd/-/plate-ui-dnd-14.0.2.tgz#96955516f6c73980e7f394dfe5c7e17108b29822"
-  integrity sha512-ezgG2W19hY+R8TH4ST7TY53ESBdFGCNOrvGs3MR8bTvcFLS0nfjV+G2WrfX9pGLrLtCqW00yQk3c0BG/z3KVaQ==
+"@udecode/plate-ui-dnd@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-dnd/-/plate-ui-dnd-15.0.0.tgz#93aa2a07efa364b0e763eb3c0d2bbd42dc499164"
+  integrity sha512-70zxOoADcP97FaBVrg9Lw67pZjlf8VVt42tCZy3zQQZtuHZLzudX/LVJacje417K07ObNaNr+fbLlSBzvKXWjw==
   dependencies:
     "@react-hook/merged-ref" "^1.3.2"
     "@tippyjs/react" "^4.2.6"
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
 
-"@udecode/plate-ui-find-replace@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-find-replace/-/plate-ui-find-replace-14.0.2.tgz#fff584be8eb8ab57304080a1b57cfe690c65d2ff"
-  integrity sha512-Qn1LepVTjGw8dJDtpnhtF4WfLdkfFv+8OuxWSEuBOCvQ8AFQAZ/fItbVVtPWOiyzgg6ZUQvzJPKrIJRzZk9+Mw==
+"@udecode/plate-ui-find-replace@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-find-replace/-/plate-ui-find-replace-15.0.0.tgz#ad221f5c9e57f6ca01f42b56fea76a9fa6dfb02d"
+  integrity sha512-gXlBk4TJzLEFFoweQEQk8E4rqIgO9ubN5no7hNcCcFjJdhxCMccMCifV88sKNxYspAk7HnwqtoZ7K/foXQfovA==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-find-replace" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-ui-toolbar" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-find-replace" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
+    "@udecode/plate-ui-toolbar" "15.0.0"
 
-"@udecode/plate-ui-font@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-font/-/plate-ui-font-14.0.2.tgz#e3db92a446812b0bdf2de8e1320fd5694a4828ff"
-  integrity sha512-7qbLaf8maGKTI+T/Ivs94Fsi1Gu8ahcgEqPX78TPUqhCPiUfXb428532GPS/ApZpjtsXCrgUet28m1IuSxnIjw==
+"@udecode/plate-ui-font@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-font/-/plate-ui-font-15.0.0.tgz#f74d5330376865baa75b251622e1dd8592bb3bdb"
+  integrity sha512-iaJ2NzZ9/lowZF717YqIFrcpoVE1vNo/A43J0vHnXyEUjaCKxinXpAXMTcY8uXuMvIDqyfGBBpHOJi5ijKDcmg==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-font" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-ui-button" "14.0.2"
-    "@udecode/plate-ui-toolbar" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-font" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
+    "@udecode/plate-ui-button" "15.0.0"
+    "@udecode/plate-ui-toolbar" "15.0.0"
 
-"@udecode/plate-ui-image@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-image/-/plate-ui-image-14.0.2.tgz#6e84af17baa23b26a9403c3d672f32a1102dbf5c"
-  integrity sha512-0OLIxJbklsAW6Xk07r4EdgSVwOYOHpbl6QrCsAkxHx4Gn54N3+6wBv3F9L5zJBvhnpubwiu+vO8RZ2/HhUG+4w==
+"@udecode/plate-ui-image@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-image/-/plate-ui-image-15.0.0.tgz#61c5ddb296316960c14ec88f3c61bae4333979dd"
+  integrity sha512-ro+Wbpr+cSi9fKco5TN/tkGiGF25IRs9D4WxQMoqhASt+Xlz5TYTJ0deVfZD8A5x+uuACQGginx3KQyM6NBktw==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-image" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-ui-toolbar" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-image" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
+    "@udecode/plate-ui-toolbar" "15.0.0"
 
-"@udecode/plate-ui-line-height@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-line-height/-/plate-ui-line-height-14.0.2.tgz#5e790ba6843261f183dac42d3a91309a9e3a13a2"
-  integrity sha512-5eX6wIkHKNVlyOkOZZ0nYBwVWf74pXy03lXN2f93MtyHLLeMxJ09VjK51QqVaxqTOSpo3JyL4utEQF1CvLrKTQ==
+"@udecode/plate-ui-line-height@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-line-height/-/plate-ui-line-height-15.0.0.tgz#13be785094718b57a03a20a9ab2776ea8761ea5d"
+  integrity sha512-3ush9/7THk/9zAH6XoiRWZcmOZujiqe2JiZR1YyuPPE1e3ofbveqIIa7aLW7hNIFFHlRp0dIQ07pp3zGrOmkJA==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-line-height" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-ui-toolbar" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-line-height" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
+    "@udecode/plate-ui-toolbar" "15.0.0"
 
-"@udecode/plate-ui-link@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-link/-/plate-ui-link-14.0.2.tgz#a68cfc5b337a3d1407b1aa37e2afb9ec4d23aab8"
-  integrity sha512-geBF0LThcgzVlQ/1Cz6O9qnllCINl9UfXudANxhXJMP5oSVZqZ5xAnUFW60XPpe4ZXcS6aoFGYSq6IdrMBUBaQ==
+"@udecode/plate-ui-link@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-link/-/plate-ui-link-15.0.0.tgz#be582beecd38b3352ac13eaf570940487cf2ef0c"
+  integrity sha512-x50uKBr12xLJEZ1nBmrxUZgjXoKF6BGdXm7Jvn4kvb7xoVMOfV/yqulbkCEDBEyWgmyT9TkH2Y4/hWs4PT95CQ==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-link" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-ui-toolbar" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-link" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
+    "@udecode/plate-ui-button" "15.0.0"
+    "@udecode/plate-ui-toolbar" "15.0.0"
 
-"@udecode/plate-ui-list@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-list/-/plate-ui-list-14.0.2.tgz#fe82f12409e153f056f02f611220654ebf0a25ce"
-  integrity sha512-AQPHMB5mb1TwxXAncsB2nK79iPi0EgoTJ7dFvL4r00uo1Y9H30j0+8IebiQ33iYHGx174Ap5W1Cjxd+IHSbzsA==
+"@udecode/plate-ui-list@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-list/-/plate-ui-list-15.0.0.tgz#21171bba77239fc93548d01a4c0686790e714ff3"
+  integrity sha512-LPt30QTLFVjrgNqrn34xGvZpJhx5e3n8+drA+EEkyIJbX7BjygFNxHqxyYU8YXQz4Jjc4sL+HgswZGwpAtaX7Q==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-list" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-ui-toolbar" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-list" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
+    "@udecode/plate-ui-toolbar" "15.0.0"
 
-"@udecode/plate-ui-media-embed@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-media-embed/-/plate-ui-media-embed-14.0.2.tgz#6ac5b0fed01348a2197f54630514aa2c51ec87e3"
-  integrity sha512-ieemXib3GY87dq0HwCMz3pnpohP+dWK7CU1CyfNw0fyPFfxCp3SdAzs5TOvxUUcRgIOKQulQQTsmfw8e0KIEMA==
+"@udecode/plate-ui-media-embed@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-media-embed/-/plate-ui-media-embed-15.0.0.tgz#70b0b58770b3a147f06974b871cfb4922f4154f6"
+  integrity sha512-Syfn1OsC2uNMpjSr0XJbzrAfy9u6etDKSZUh1hvk3SCkMJJtq1kYDv+hUPNnvyX2OieU94BiNg/Lb+SUdrYWeQ==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-media-embed" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-ui-toolbar" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-media-embed" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
+    "@udecode/plate-ui-toolbar" "15.0.0"
     js-video-url-parser "0.5.1"
 
-"@udecode/plate-ui-mention@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-mention/-/plate-ui-mention-14.0.2.tgz#a4902c5c09490a7c9c825b060de12fed6242fa2f"
-  integrity sha512-xSl71brfY676l1rB0KFev/TIin9357VpqWCN+fKcBR8VcYK7cBgzu47RRG+mpCuVRhZrO4v/RoSrN+qvOCOewg==
+"@udecode/plate-ui-mention@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-mention/-/plate-ui-mention-15.0.0.tgz#1a15e035dba6a2a763e45c981e5636dcc0e74fe7"
+  integrity sha512-bztDcMdaIttbXh8rDqdHVaf9mQmgNj6e5q/HUGGn17m2DjRDmAuNitG7hq1KbLnc3XoGoRw8+G9ePQngDDBxSg==
   dependencies:
-    "@udecode/plate-combobox" "14.0.2"
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-mention" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-ui-combobox" "14.0.2"
+    "@udecode/plate-combobox" "15.0.0"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-mention" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
+    "@udecode/plate-ui-combobox" "15.0.0"
 
-"@udecode/plate-ui-placeholder@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-placeholder/-/plate-ui-placeholder-14.0.2.tgz#1ae1d7d0ef4b2051643559cfa511c0ca636ef08d"
-  integrity sha512-EuyvZAjvKjboooaYm7PqSmD5cdSL3QXuG5xLoz7QtzChT/i/yFj8PFSJzN2Cc6bIg7+qfgtjl8yK265as/YG7g==
+"@udecode/plate-ui-placeholder@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-placeholder/-/plate-ui-placeholder-15.0.0.tgz#6a04628149766f87eb6f10b5a3ac089b69a599cb"
+  integrity sha512-X+p18Qljmm1OKlpa4wpYhDoWCzo/bFPcJi2pzz/n7nNaRhW5UjYqlz/1JxRxO/vBEmpkRZTbvKSlbU66zrmQSA==
   dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
 
-"@udecode/plate-ui-popover@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-popover/-/plate-ui-popover-14.0.2.tgz#4323f58d898cf65c4978433b7dc49bc7289c466b"
-  integrity sha512-QD+AQZ5NRdc3874T1Ki3hQ9FMOCoN8YLR07Px60DXOS9tJpIiXv8wv/NuN6Popvc6g/lXRNYLFwA8umLEoPAfA==
+"@udecode/plate-ui-popover@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-popover/-/plate-ui-popover-15.0.0.tgz#387229b29c641aed06decbd0698db19591bd89a5"
+  integrity sha512-Ux/2noyWEjq5CIbwAWX2eCDqob1b/MzXGBDHJZGQ3zwFSlDbsYe92sgqOoLZz13W2xWBaCy1Po2s126/oMMnPg==
   dependencies:
     "@tippyjs/react" "^4.2.6"
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
 
-"@udecode/plate-ui-popper@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-popper/-/plate-ui-popper-14.0.2.tgz#78fe4f0c4c0d6917f4a5e68a2d9b831c09e91735"
-  integrity sha512-QaMaZ4AsrC/tA0yBiSJZZ7qxGF5mxX2hXaYDGeZ/8tieG3sm8VoEJe3ClozbALM00MQUJpp853L9Sfcukm6J2A==
+"@udecode/plate-ui-table@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-table/-/plate-ui-table-15.0.0.tgz#7f4be185a9c96a9d774ca13da096a505b1b2977c"
+  integrity sha512-f6cA60we/7SbxvF4vtyK42a71wV35RooYylKKKcI4KDCu725cfXi9WgBbSLZ/Q1TpGVHcYu22SmqeBK7M3X5YA==
   dependencies:
-    "@popperjs/core" "^2.11.5"
-    "@udecode/plate-core" "14.0.2"
-    react-popper "^2.3.0"
-
-"@udecode/plate-ui-table@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-table/-/plate-ui-table-14.0.2.tgz#60b98b167b86bd2423b4aaf63885c691bc77a2a4"
-  integrity sha512-tN1l90I6pdr0qql/3l8xStQmJhUErjJ9pvd+lXqdLgdlxKKBHaRKMt/ToiRJvAtWZdMmyFiZ4V1eeJlKxrCpYg==
-  dependencies:
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-table" "14.0.2"
-    "@udecode/plate-ui-button" "14.0.2"
-    "@udecode/plate-ui-popover" "14.0.2"
-    "@udecode/plate-ui-toolbar" "14.0.2"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
+    "@udecode/plate-table" "15.0.0"
+    "@udecode/plate-ui-button" "15.0.0"
+    "@udecode/plate-ui-popover" "15.0.0"
+    "@udecode/plate-ui-toolbar" "15.0.0"
     re-resizable "^6.9.9"
 
-"@udecode/plate-ui-toolbar@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-toolbar/-/plate-ui-toolbar-14.0.2.tgz#dc04a7dad6d1d58ed46fcba31210f229e741606c"
-  integrity sha512-B5Z/A3rBYaIFIqc2yBZjpTwy+t+ieEhQ8mgNTplMGmYLTeObYjv2QRtPm2isjNDBsxTFLay3Tsq59Xa38Mbbkw==
+"@udecode/plate-ui-toolbar@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-toolbar/-/plate-ui-toolbar-15.0.0.tgz#45961daea9fcb256e5dbedef4931911035d3e60d"
+  integrity sha512-+2COZB1zn70Q6PFccfJfNT9OALmctICAkDrdZDUrmMr3FM0f955eNMyK6bMui4bNVyBRqgtDz0ACVP6/W8fgDg==
   dependencies:
     "@tippyjs/react" "^4.2.6"
-    "@udecode/plate-core" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-ui-popper" "14.0.2"
-    react-popper "^2.3.0"
+    "@udecode/plate-core" "15.0.0"
+    "@udecode/plate-floating" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
     react-use "^17.3.2"
 
-"@udecode/plate-ui@14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui/-/plate-ui-14.0.2.tgz#093ebae428511d292cbcb30f1edf763dcf423121"
-  integrity sha512-41Z1aJnm3YnBco/anQnnCVBMspbzY3B15x4PJqSs3MP78TqUJzIgwETTyZBF0w9X3hotqvczdAi2oCpOToqw1A==
+"@udecode/plate-ui@15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui/-/plate-ui-15.0.0.tgz#340fcd27baa81d26574db8f52be5bec42ca85f5c"
+  integrity sha512-LssA0Gsc7DbEosI3juBdA/gnxcNeQFuCxqkxq5JP828rK4lojclh5Fv5decAyiZXU7ZKXWZPNVpJC/HVtrxc5Q==
   dependencies:
-    "@udecode/plate-headless" "14.0.2"
-    "@udecode/plate-styled-components" "14.0.2"
-    "@udecode/plate-ui-alignment" "14.0.2"
-    "@udecode/plate-ui-block-quote" "14.0.2"
-    "@udecode/plate-ui-button" "14.0.2"
-    "@udecode/plate-ui-code-block" "14.0.2"
-    "@udecode/plate-ui-combobox" "14.0.2"
-    "@udecode/plate-ui-cursor" "14.0.2"
-    "@udecode/plate-ui-dnd" "14.0.2"
-    "@udecode/plate-ui-find-replace" "14.0.2"
-    "@udecode/plate-ui-font" "14.0.2"
-    "@udecode/plate-ui-image" "14.0.2"
-    "@udecode/plate-ui-line-height" "14.0.2"
-    "@udecode/plate-ui-link" "14.0.2"
-    "@udecode/plate-ui-list" "14.0.2"
-    "@udecode/plate-ui-media-embed" "14.0.2"
-    "@udecode/plate-ui-mention" "14.0.2"
-    "@udecode/plate-ui-placeholder" "14.0.2"
-    "@udecode/plate-ui-popover" "14.0.2"
-    "@udecode/plate-ui-popper" "14.0.2"
-    "@udecode/plate-ui-table" "14.0.2"
-    "@udecode/plate-ui-toolbar" "14.0.2"
+    "@udecode/plate-headless" "15.0.0"
+    "@udecode/plate-styled-components" "15.0.0"
+    "@udecode/plate-ui-alignment" "15.0.0"
+    "@udecode/plate-ui-block-quote" "15.0.0"
+    "@udecode/plate-ui-button" "15.0.0"
+    "@udecode/plate-ui-code-block" "15.0.0"
+    "@udecode/plate-ui-combobox" "15.0.0"
+    "@udecode/plate-ui-cursor" "15.0.0"
+    "@udecode/plate-ui-dnd" "15.0.0"
+    "@udecode/plate-ui-find-replace" "15.0.0"
+    "@udecode/plate-ui-font" "15.0.0"
+    "@udecode/plate-ui-image" "15.0.0"
+    "@udecode/plate-ui-line-height" "15.0.0"
+    "@udecode/plate-ui-link" "15.0.0"
+    "@udecode/plate-ui-list" "15.0.0"
+    "@udecode/plate-ui-media-embed" "15.0.0"
+    "@udecode/plate-ui-mention" "15.0.0"
+    "@udecode/plate-ui-placeholder" "15.0.0"
+    "@udecode/plate-ui-popover" "15.0.0"
+    "@udecode/plate-ui-table" "15.0.0"
+    "@udecode/plate-ui-toolbar" "15.0.0"
 
-"@udecode/plate@^14.0.2":
-  version "14.0.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate/-/plate-14.0.2.tgz#4a53c6ea0bb39457d1a41d75393fe356540a68e3"
-  integrity sha512-+fJha0nqa97G6JjkO6fO6/5JgK2NQhrd6XsEcCB/ozDb+TQe9J+WmRZ2Ml5GoL+LaZtZ3rdUgtQ0iqakQG3xvA==
+"@udecode/plate@^15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate/-/plate-15.0.0.tgz#7de86dc69481b9dfaffe6b7f1733c6f1d7e82b11"
+  integrity sha512-1vQD5383eEUypkKQmfrwj9vrlEouvaifyg2YfAKjswDdWIOIMLxd7LqMzMRn0m9Dc13mggnh/rqMvlQLulK6FQ==
   dependencies:
-    "@udecode/plate-headless" "14.0.2"
-    "@udecode/plate-ui" "14.0.2"
+    "@udecode/plate-headless" "15.0.0"
+    "@udecode/plate-ui" "15.0.0"
 
 "@udecode/zustood@^1.1.1":
   version "1.1.1"
@@ -11341,7 +11381,7 @@ argparse@^2.0.1:
   resolved "https://registry.yarnpkg.com/argparse/-/argparse-2.0.1.tgz#246f50f3ca78a3240f6c997e8a9bd1eac49e4b38"
   integrity sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==
 
-aria-hidden@^1.1.1:
+aria-hidden@^1.1.1, aria-hidden@^1.1.3:
   version "1.1.3"
   resolved "https://registry.yarnpkg.com/aria-hidden/-/aria-hidden-1.1.3.tgz#bb48de18dc84787a3c6eee113709c473c64ec254"
   integrity sha512-RhVWFtKH5BiGMycI72q2RAFMLQi8JP9bLuQXgR5a8Znp7P5KOIADSJeyfI8PCVxLEp067B2HbP5JIiI/PXIZeA==
@@ -18455,6 +18495,11 @@ hosted-git-info@^4.0.1:
   integrity sha512-kyCuEOWjJqZuDbRHzL8V93NzQhwIB71oFWSyzVo+KPZI+pnQPPxucdkrOZvkLRnrf5URsQM+IJ09Dw29cRALIA==
   dependencies:
     lru-cache "^6.0.0"
+
+hotkeys-js@3.9.3:
+  version "3.9.3"
+  resolved "https://registry.yarnpkg.com/hotkeys-js/-/hotkeys-js-3.9.3.tgz#4b755cc695b388d7f93a83aff4b0c2a45719996c"
+  integrity sha512-s+f0xyvDmf6+DyrFQ2SY+eA7lbvMbjqkqi0I0SpMgnN5tZx7DeH8nsWhkJR4KEq3pxDPHJppDUhdt1rZFW5LeQ==
 
 hpack.js@^2.1.6:
   version "2.1.6"
@@ -26177,7 +26222,7 @@ react-error-overlay@^6.0.11:
   resolved "https://registry.yarnpkg.com/react-error-overlay/-/react-error-overlay-6.0.11.tgz#92835de5841c5cf08ba00ddd2d677b6d17ff9adb"
   integrity sha512-/6UZ2qgEyH2aqzYZgQPxEnz33NJ2gNsnHA2o5+o4wW9bLM/JYQitNP9xPhsXwC08hMMovfGe/8retsdDsczPRg==
 
-react-fast-compare@^3.0.1, react-fast-compare@^3.2.0:
+react-fast-compare@^3.2.0:
   version "3.2.0"
   resolved "https://registry.yarnpkg.com/react-fast-compare/-/react-fast-compare-3.2.0.tgz#641a9da81b6a6320f270e89724fb45a0b39e43bb"
   integrity sha512-rtGImPZ0YyLrscKI9xTpV8psd6I8VAtjKCzQDlzyDvqJA8XOW78TXYQwNRNd8g8JZnDu8q9Fu/1v4HPAVwVdHA==
@@ -26202,6 +26247,13 @@ react-hotjar@^5.0.0:
   version "5.0.0"
   resolved "https://registry.yarnpkg.com/react-hotjar/-/react-hotjar-5.0.0.tgz#72beaa2e0067b407c4183dc3ace5020f68959cab"
   integrity sha512-nEKDm+O5a77C9DlheuA9tz5rwhRjeIFPLhdvynGFxEYTT1qrYC3NU12Z9/tgvN2l9Tzyn7erUQ0C8fZHZBceTw==
+
+react-hotkeys-hook@^3.4.6:
+  version "3.4.6"
+  resolved "https://registry.yarnpkg.com/react-hotkeys-hook/-/react-hotkeys-hook-3.4.6.tgz#21eda8e97121583a14056479e3eea9e51d2e2a69"
+  integrity sha512-SiGKHnauaAQglRA7qeiW5LTa0KoT2ssv8YGYKZQoM3P9v5JFEHJdXOSFml1N6K86oKQ8dLCLlxqBqGlSJWGmxQ==
+  dependencies:
+    hotkeys-js "3.9.3"
 
 react-icons@^4.2.0:
   version "4.4.0"
@@ -26253,14 +26305,6 @@ react-loadable-ssr-addon-v5-slorber@^1.0.1:
   integrity sha512-lq3Lyw1lGku8zUEJPDxsNm1AfYHBrO9Y1+olAYwpUJ2IGFBskM0DMKok97A6LWUpHm+o7IvQBOWu9MLenp9Z+A==
   dependencies:
     "@babel/runtime" "^7.10.3"
-
-react-popper@^2.3.0:
-  version "2.3.0"
-  resolved "https://registry.yarnpkg.com/react-popper/-/react-popper-2.3.0.tgz#17891c620e1320dce318bad9fede46a5f71c70ba"
-  integrity sha512-e1hj8lL3uM+sgSR4Lxzn5h1GxBlpa4CQz0XLF8kx4MDrDRWY0Ena4c97PUeSX9i5W3UAfDP0z0FXCTQkoXUl3Q==
-  dependencies:
-    react-fast-compare "^3.0.1"
-    warning "^4.0.2"
 
 react-portal@^4.2.1:
   version "4.2.2"
@@ -31503,13 +31547,6 @@ walker@^1.0.7, walker@~1.0.5:
   integrity sha512-ts/8E8l5b7kY0vlWLewOkDXMmPdLcVV4GmOQLyxuSswIJsweeFZtAsMF7k1Nszz+TYBQrlYRmzOnr398y1JemQ==
   dependencies:
     makeerror "1.0.12"
-
-warning@^4.0.2:
-  version "4.0.3"
-  resolved "https://registry.yarnpkg.com/warning/-/warning-4.0.3.tgz#16e9e077eb8a86d6af7d64aa1e05fd85b4678ca3"
-  integrity sha512-rpJyN222KWIvHJ/F53XSZv0Zl/accqHR8et1kpaMTD/fLCRxtV8iX8czMzY7sVZupTI3zcUTg8eycS2kNF9l6w==
-  dependencies:
-    loose-envify "^1.0.0"
 
 watchpack-chokidar2@^2.0.1:
   version "2.0.1"
