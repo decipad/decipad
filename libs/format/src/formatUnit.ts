@@ -1,13 +1,13 @@
 /* eslint-disable no-param-reassign */
+import FFraction, { F, FractionLike, ONE } from '@decipad/fraction';
 import {
   FUnit,
+  pluralizeUnit,
   prettyForSymbol,
   simplifyUnits,
   singular,
   unitIsSymbol,
-  pluralizeUnit,
 } from '@decipad/language';
-import FFraction, { F, FractionLike, ONE } from '@decipad/fraction';
 import produce from 'immer';
 import { TUnits } from 'libs/language/src/type/unit-type';
 
@@ -146,7 +146,7 @@ export const formatUnitArgs = (
         //
         // when you have two units you show
         // meter per second
-        // but when you have morpreviousLength = 0e
+        // but when you have more previousLength = 0
         // you use international system like `m.s-1`
         //
         if (unitsLength === 2 && F(unit.exp).compare(F(-1)) === 0) {

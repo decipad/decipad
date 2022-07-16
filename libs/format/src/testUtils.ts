@@ -41,3 +41,12 @@ export const usdPerDay: Units = {
     u('days', { exp: new FFraction(-1) }),
   ],
 };
+export const metersPerDay: Units = {
+  type: 'units',
+  args: [u('meters'), u('days', { exp: new FFraction(-1) })],
+};
+
+export const perDay: Units = {
+  type: 'units',
+  args: [u('days', { exp: new FFraction(-1) })],
+};

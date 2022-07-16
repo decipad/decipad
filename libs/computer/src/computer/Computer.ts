@@ -1,10 +1,13 @@
+import { formatError, formatNumber, formatUnit } from '@decipad/format';
 import FFraction, { FractionLike } from '@decipad/fraction';
 import {
   AST,
   AutocompleteName,
   buildType as t,
+  ErrSpec,
   evaluateStatement,
   ExternalDataMap,
+  FUnits,
   inferExpression,
   inferStatement,
   isExpression,
@@ -17,10 +20,8 @@ import {
   serializeResult,
   serializeType,
   serializeUnit,
-  FUnits,
   validateResult,
   Value,
-  ErrSpec,
 } from '@decipad/language';
 import { anyMappingToMap, getDefined } from '@decipad/utils';
 import assert from 'assert';
@@ -33,7 +34,6 @@ import {
   map,
   shareReplay,
 } from 'rxjs/operators';
-import { formatError, formatNumber, formatUnit } from '@decipad/format';
 import { captureException } from '../reporting';
 import {
   ComputePanic,
@@ -562,7 +562,9 @@ export class Computer {
     value: FractionLike,
     decimalPlaces?: number
   ): string {
-    return formatNumber(this.locale, unit, value, decimalPlaces);
+    return formatNumber(this.locale, unit, value, decimalPlaces)
+      .map((x) => x.value)
+      .join('');
   }
 
   formatUnit(unit: FUnits, value?: FFraction): string {

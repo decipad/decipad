@@ -33,9 +33,10 @@ export function formatCurrency<TF extends FractionLike = FFraction>(
   return currencyUnit;
 }
 
-export function getPrettyUnit(unit: string): string | undefined {
+export function getPrettyCurrency(unit: string): string {
   const unitDef = CurrencyUnits.units.filter((x) => x.baseQuantity === unit);
   if (unitDef[0] && unitDef[0].pretty) {
     return unitDef[0].pretty;
   }
+  return unit;
 }
