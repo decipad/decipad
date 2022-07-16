@@ -91,7 +91,13 @@ const isInteger = (f: FractionLike): boolean => {
   return Number(f.d) === 1;
 };
 
-const stringifyUnit = (unit: FUnit, prettify = true) => {
+interface UnitPart {
+  type: 'unit' | 'unit-exponent' | 'unit-quality' | 'unit-group';
+  value: string;
+  asString: string;
+}
+
+const stringifyUnit = (unit: FUnit, prettify = true): UnitPart[] => {
   const symbol = singular(unit.unit.toLowerCase());
   const pretty = prettyForSymbol[symbol];
   const isSymbol = unitIsSymbol(symbol);
@@ -99,17 +105,40 @@ const stringifyUnit = (unit: FUnit, prettify = true) => {
   const multiPrefix = unit.multiplier ? F(unit.multiplier).valueOf() : 1;
   const prefix = multipliersToPrefixes[multiPrefix as AvailablePrefixes];
 
-  const result = [
+  const result: UnitPart[] = [
     prefix != null
       ? isSymbol
-        ? prefix[0]
-        : prefix[1]
-      : multiPrefix.toString(),
-    prettify && pretty ? pretty : unit.unit,
+        ? {
+            type: 'unit',
+            value: prefix[0],
+            asString: prefix[0],
+          }
+        : {
+            type: 'unit',
+            value: prefix[1],
+            asString: prefix[1],
+          }
+      : {
+          type: 'unit',
+          value: multiPrefix.toString(),
+          asString: multiPrefix.toString(),
+        },
+    prettify && pretty
+      ? {
+          type: 'unit',
+          value: unit.unit,
+          asString: pretty,
+        }
+      : {
+          type: 'unit',
+          value: unit.unit,
+          asString: unit.unit,
+        },
   ];
 
   const { exp: _exp } = unit;
   const exp = F(_exp);
+
   if (exp.compare(ONE) !== 0) {
     const strExp = isInteger(exp)
       ? exp.toString()
@@ -119,17 +148,31 @@ const stringifyUnit = (unit: FUnit, prettify = true) => {
     const prettyExp = strExp.replace(/./g, scriptFromNumber);
 
     if (prettify) {
-      result.push(prettyExp);
+      result.push({
+        type: 'unit-exponent',
+        value: strExp,
+        asString: prettyExp,
+      });
     } else {
-      result.push('^', strExp);
+      result.push({
+        type: 'unit-exponent',
+        value: strExp,
+        asString: `^${strExp}`,
+      });
     }
   }
 
   if (unit.quality) {
-    result.push(` of ${unit.quality}`);
+    result.push({
+      type: 'unit-quality',
+      value: unit.quality,
+      asString: ` of ${unit.quality}`,
+    });
   }
 
-  return result.join('');
+  // 1 multipliers dont affect strings so we remove useless
+  // declarations
+  return result.filter((x) => x.asString !== '');
 };
 
 export const formatUnitArgs = (
@@ -137,45 +180,75 @@ export const formatUnitArgs = (
   value?: FFraction,
   prettify = true,
   previousLength = 0
-): string => {
+) => {
   const unitsLength = units?.length ?? 0 + previousLength;
-  return (units ?? [])
-    .reduce((parts: string[], unit: FUnit): string[] => {
-      if (parts.length > 0) {
-        let prefix: string;
-        //
-        // when you have two units you show
-        // meter per second
-        // but when you have more previousLength = 0
-        // you use international system like `m.s-1`
-        //
-        if (unitsLength === 2 && F(unit.exp).compare(F(-1)) === 0) {
-          prefix = prettify ? (unitIsSymbol(unit.unit) ? '/' : ' per ') : '/';
-          parts.push(prefix);
-          parts.push(stringifyUnit(produceExp(unit, true), prettify));
-        } else {
-          prefix = prettify ? '·' : '*';
-          parts.push(prefix);
-          parts.push(stringifyUnit(produceExp(unit), prettify));
-        }
-      } else {
-        //
-        // turn off pluralisation if there's more than 2 unit
-        //
-        parts.push(
-          stringifyUnit(
-            pluralizeUnit(
-              unit,
-              units && unitsLength > 2 ? 2 : value?.valueOf() || 2
-            ),
-            prettify
-          )
+  return (units ?? []).reduce((parts: UnitPart[], unit: FUnit) => {
+    if (parts.length > 0) {
+      let prefix: string;
+      //
+      // when you have two units you show
+      // meter per second
+      // but when you have more previousLength = 0
+      // you use international system like `m.s-1`
+      //
+      if (unitsLength === 2 && F(unit.exp).compare(F(-1)) === 0) {
+        prefix = prettify ? (unitIsSymbol(unit.unit) ? '/' : ' per ') : '/';
+        parts.push({
+          type: 'unit',
+          value: prefix,
+          asString: prefix,
+        });
+        stringifyUnit(produceExp(unit, true), prettify).forEach((x) =>
+          parts.push(x)
         );
+      } else {
+        prefix = prettify ? '·' : '*';
+        parts.push({
+          type: 'unit-group',
+          value: prefix,
+          asString: prefix,
+        });
+        stringifyUnit(produceExp(unit), prettify).forEach((x) => parts.push(x));
       }
-      return parts;
-    }, [])
-    .join('');
+    } else {
+      //
+      // turn off pluralisation if there's more than 2 unit
+      //
+
+      stringifyUnit(
+        pluralizeUnit(
+          unit,
+          units && unitsLength > 2 ? 2 : value?.valueOf() || 2
+        ),
+        prettify
+      ).forEach((x) => parts.push(x));
+    }
+    return parts;
+  }, []);
 };
+
+export function formatUnitAsParts<TF extends FractionLike = FFraction>(
+  _locale: string,
+  units: TUnits<TF>,
+  value: FFraction = TWO,
+  prettify = true,
+  previousLength = 0
+): UnitPart[] {
+  if (units == null || units.args.length === 0) {
+    return [];
+  }
+  const simplified = simplifyUnits(units) || units;
+  const sortedUnits = produce(simplified, (u) => {
+    u.args.sort(byExp);
+  });
+  const unitParts = formatUnitArgs(
+    sortedUnits.args,
+    value,
+    prettify,
+    previousLength
+  );
+  return unitParts;
+}
 
 export function formatUnit<TF extends FractionLike = FFraction>(
   _locale: string,
@@ -184,12 +257,7 @@ export function formatUnit<TF extends FractionLike = FFraction>(
   prettify = true,
   previousLength = 0
 ): string {
-  if (units == null || units.args.length === 0) {
-    return '';
-  }
-  const simplified = simplifyUnits(units) || units;
-  const sortedUnits = produce(simplified, (u) => {
-    u.args.sort(byExp);
-  });
-  return formatUnitArgs(sortedUnits.args, value, prettify, previousLength);
+  return formatUnitAsParts(_locale, units, value, prettify, previousLength)
+    .map((x) => x.asString)
+    .join('');
 }

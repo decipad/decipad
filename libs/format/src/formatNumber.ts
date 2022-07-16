@@ -9,7 +9,7 @@ import {
   getPrettyCurrency,
   isCurrency,
 } from './formatCurrency';
-import { formatUnit } from './formatUnit';
+import { formatUnitAsParts } from './formatUnit';
 
 export function formatNumber<TF extends FractionLike = FFraction>(
   locale: string,
@@ -45,10 +45,9 @@ export function formatNumber<TF extends FractionLike = FFraction>(
         });
     } else {
       partsOf = new Intl.NumberFormat(locale, args).formatToParts(valOf);
-      partsOf.push({
-        type: 'unit',
-        value: formatUnit(locale, unit, fraction),
-      });
+      formatUnitAsParts(locale, unit, fraction, false).forEach((x) =>
+        partsOf.push(x)
+      );
     }
   } else {
     partsOf = new Intl.NumberFormat(locale, args).formatToParts(

@@ -10,6 +10,12 @@ const kw = u('W', { multiplier: new FFraction(1000) });
 
 const locale = 'en-US';
 
+it('runs a single test', () => {
+  expect(
+    formatUnit(locale, U([u('m'), u('kg'), inverseExponent(u('s'))]))
+  ).toEqual('m·kg·s⁻¹');
+});
+
 it('can follow SI units rules and style conventions', () => {
   expect(formatUnit(locale, U('s'))).toEqual('s');
   expect(formatUnit(locale, U(second))).toEqual('seconds');
