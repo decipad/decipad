@@ -92,16 +92,25 @@ const isInteger = (f: FractionLike): boolean => {
 };
 
 interface UnitPart {
-  type: 'unit' | 'unit-exponent' | 'unit-quality' | 'unit-group';
+  type:
+    | 'unit'
+    | 'unit-exponent'
+    | 'unit-quality'
+    | 'unit-group'
+    | 'unit-prefix';
   value: string;
   asString: string;
+  base?: string;
 }
 
-const stringifyUnit = (unit: FUnit, prettify = true): UnitPart[] => {
+const stringifyUnit = (
+  unit: FUnit,
+  prettify = true,
+  ignoreExp = false
+): UnitPart[] => {
   const symbol = singular(unit.unit.toLowerCase());
   const pretty = prettyForSymbol[symbol];
   const isSymbol = unitIsSymbol(symbol);
-
   const multiPrefix = unit.multiplier ? F(unit.multiplier).valueOf() : 1;
   const prefix = multipliersToPrefixes[multiPrefix as AvailablePrefixes];
 
@@ -109,25 +118,29 @@ const stringifyUnit = (unit: FUnit, prettify = true): UnitPart[] => {
     prefix != null
       ? isSymbol
         ? {
-            type: 'unit',
+            type: 'unit-prefix',
             value: prefix[0],
             asString: prefix[0],
           }
         : {
-            type: 'unit',
+            type: 'unit-prefix',
             value: prefix[1],
             asString: prefix[1],
           }
       : {
-          type: 'unit',
+          type: 'unit-prefix',
           value: multiPrefix.toString(),
           asString: multiPrefix.toString(),
         },
     prettify && pretty
       ? {
           type: 'unit',
-          value: unit.unit,
+          value: unit.baseSuperQuantity === 'currency' ? pretty : unit.unit,
           asString: pretty,
+          base:
+            unit.baseSuperQuantity === 'currency'
+              ? 'currency'
+              : unit.baseQuantity,
         }
       : {
           type: 'unit',
@@ -147,18 +160,25 @@ const stringifyUnit = (unit: FUnit, prettify = true): UnitPart[] => {
           .join('')}`;
     const prettyExp = strExp.replace(/./g, scriptFromNumber);
 
-    if (prettify) {
-      result.push({
-        type: 'unit-exponent',
-        value: strExp,
-        asString: prettyExp,
-      });
-    } else {
-      result.push({
-        type: 'unit-exponent',
-        value: strExp,
-        asString: `^${strExp}`,
-      });
+    //
+    // when we say per kg, it means kg^-1
+    // however we already sorted this previously
+    // and dont want to show the exponent twice
+    //
+    if (!ignoreExp) {
+      if (prettify) {
+        result.push({
+          type: 'unit-exponent',
+          value: strExp,
+          asString: prettyExp,
+        });
+      } else {
+        result.push({
+          type: 'unit-exponent',
+          value: strExp,
+          asString: `^${strExp}`,
+        });
+      }
     }
   }
 
@@ -192,9 +212,9 @@ export const formatUnitArgs = (
       // you use international system like `m.s-1`
       //
       if (unitsLength === 2 && F(unit.exp).compare(F(-1)) === 0) {
-        prefix = prettify ? (unitIsSymbol(unit.unit) ? '/' : ' per ') : '/';
+        prefix = prettify ? (unitIsSymbol(unit.unit) ? '/' : 'per') : '/';
         parts.push({
-          type: 'unit',
+          type: 'unit-group',
           value: prefix,
           asString: prefix,
         });
@@ -210,11 +230,16 @@ export const formatUnitArgs = (
         });
         stringifyUnit(produceExp(unit), prettify).forEach((x) => parts.push(x));
       }
+    } else if (unitsLength === 1 && F(unit.exp).compare(F(-1)) === 0) {
+      parts.push({
+        type: 'unit-group',
+        value: 'per',
+        asString: 'per',
+      });
+      stringifyUnit(pluralizeUnit(unit, 1), prettify, true).forEach((x) =>
+        parts.push(x)
+      );
     } else {
-      //
-      // turn off pluralisation if there's more than 2 unit
-      //
-
       stringifyUnit(
         pluralizeUnit(
           unit,

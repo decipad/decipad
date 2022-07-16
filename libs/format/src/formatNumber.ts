@@ -45,9 +45,12 @@ export function formatNumber<TF extends FractionLike = FFraction>(
         });
     } else {
       partsOf = new Intl.NumberFormat(locale, args).formatToParts(valOf);
-      formatUnitAsParts(locale, unit, fraction, false).forEach((x) =>
-        partsOf.push(x)
-      );
+      const partsOfUnit = formatUnitAsParts(locale, unit, fraction);
+      partsOf.push({
+        type: 'unit',
+        value: partsOfUnit.map((x) => x.asString).join(' '),
+        partsOf: partsOfUnit,
+      });
     }
   } else {
     partsOf = new Intl.NumberFormat(locale, args).formatToParts(

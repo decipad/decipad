@@ -48,13 +48,11 @@ describe('formatNumber', () => {
 
   it('can format units with multipliers', () => {
     expect(formatNumber(locale, U('km'), F(1, 1000))).toEqual([
+      { type: 'integer', value: '0' },
       {
-        type: 'integer',
-        value: '0',
-      },
-      {
+        partsOf: [{ asString: 'kms', type: 'unit', value: 'kms' }],
         type: 'unit',
-        value: 'km',
+        value: 'kms',
       },
     ]);
   });
@@ -62,8 +60,14 @@ describe('formatNumber', () => {
   it('format a exponent -> 69 m^420', () => {
     expect(formatNumber(locale, U('m', { exp: F(420) }), F(69))).toEqual([
       { type: 'integer', value: '69' },
-      { type: 'unit', value: 'm' },
-      { type: 'exponent', value: '420' },
+      {
+        partsOf: [
+          { asString: 'm', type: 'unit', value: 'm' },
+          { asString: '⁴²⁰', type: 'unit-exponent', value: '420' },
+        ],
+        type: 'unit',
+        value: 'm ⁴²⁰',
+      },
     ]);
   });
 
@@ -293,7 +297,15 @@ describe('formatNumber', () => {
   it('formats numbers with units', () => {
     expect(formatNumber('en-US', metersPerDay, F(10))).toEqual([
       { type: 'integer', value: '10' },
-      { type: 'unit', value: 'meters per day' },
+      {
+        partsOf: [
+          { asString: 'meters', type: 'unit', value: 'meters' },
+          { asString: 'per', type: 'unit-group', value: 'per' },
+          { asString: 'day', type: 'unit', value: 'day' },
+        ],
+        type: 'unit',
+        value: 'meters per day',
+      },
     ]);
   });
 
@@ -307,22 +319,48 @@ describe('formatNumber', () => {
   it('does not format as currency when there are more units than just the currency', () => {
     expect(formatNumber('en-US', usdPerDay, F(100))).toEqual([
       { type: 'integer', value: '100' },
-      { type: 'unit', value: '$ per day' },
+      {
+        partsOf: [
+          { asString: '$', base: 'currency', type: 'unit', value: '$' },
+          { asString: 'per', type: 'unit-group', value: 'per' },
+          { asString: 'day', type: 'unit', value: 'day' },
+        ],
+        type: 'unit',
+        value: '$ per day',
+      },
     ]);
   });
 
   it('shows per day in human readable fashion', () => {
     expect(formatNumber('en-US', perDay, F(100))).toEqual([
       { type: 'integer', value: '100' },
-      { type: 'unit', value: 'per day' },
+      {
+        partsOf: [
+          { asString: 'per', type: 'unit-group', value: 'per' },
+          { asString: 'day', type: 'unit', value: 'day' },
+        ],
+        type: 'unit',
+        value: 'per day',
+      },
     ]);
   });
 
-  //it('10k usd', () => {
-  //  expect(formatNumber('en-US', usdPerDay, F(10000))).toMatchInlineSnapshot(
-  //    `"10,000 $ per day"`
-  //  );
-  //});
+  it('10k usd', () => {
+    expect(formatNumber('en-US', usdPerDay, F(10000))).toEqual([
+      { type: 'integer', value: '10' },
+      { type: 'group', value: ',' },
+      { type: 'integer', value: '000' },
+      {
+        partsOf: [
+          { asString: '$', base: 'currency', type: 'unit', value: '$' },
+          { asString: 'per', type: 'unit-group', value: 'per' },
+          { asString: 'day', type: 'unit', value: 'day' },
+        ],
+        type: 'unit',
+        value: '$ per day',
+      },
+    ]);
+  });
 });
 
 // with max digits
