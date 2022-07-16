@@ -48,7 +48,19 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       const partsOfUnit = formatUnitAsParts(locale, unit, fraction);
       partsOf.push({
         type: 'unit',
-        value: partsOfUnit.map((x) => x.asString).join(' '),
+        value: partsOfUnit
+          .reduce(
+            //
+            // we want to join strings with a space, but with expection
+            // for multipliers, e.g. `km` not `k m`
+            //
+            (p, d, i, a) =>
+              p +
+              (i > 0 && a[i - 1].type === 'unit-prefix' ? '' : ' ') +
+              d.asString,
+            ''
+          )
+          .trim(),
         partsOf: partsOfUnit,
       });
     }

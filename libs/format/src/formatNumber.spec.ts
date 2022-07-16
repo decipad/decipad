@@ -1,7 +1,8 @@
+import FFraction from '@decipad/fraction';
 import { parseUnit } from '@decipad/language';
 import * as CurrencyUnits from '../../language/src/units/currency-units';
 import { formatNumber } from './formatNumber';
-import { F, metersPerDay, perDay, U, usd, usdPerDay } from './testUtils';
+import { F, metersPerDay, perDay, u, U, usd, usdPerDay } from './testUtils';
 
 const locale = 'en-US';
 
@@ -47,12 +48,21 @@ describe('formatNumber', () => {
   });
 
   it('can format units with multipliers', () => {
-    expect(formatNumber(locale, U('km'), F(1, 1000))).toEqual([
+    expect(
+      formatNumber(
+        locale,
+        U(u('m', { multiplier: new FFraction(1000) })),
+        F(1, 1000)
+      )
+    ).toEqual([
       { type: 'integer', value: '0' },
       {
-        partsOf: [{ asString: 'kms', type: 'unit', value: 'kms' }],
+        partsOf: [
+          { asString: 'k', type: 'unit-prefix', value: 'k' },
+          { asString: 'm', type: 'unit', value: 'm' },
+        ],
         type: 'unit',
-        value: 'kms',
+        value: 'km',
       },
     ]);
   });
@@ -370,7 +380,6 @@ describe('formatNumber', () => {
 // decimalPart (2)
 // convert to exponents -> multiplier (money, weights)
 //
-// $10/sec is $10 per sec.
 // 10k usd
 // 10G usd
 // cm etc
@@ -378,23 +387,12 @@ describe('formatNumber', () => {
 //
 // integration testing
 //
-// 100k / 1000 = 100 ?
 // hours 3:30
 // feet and inches 5''9'
 // cents $10 50 cents
 // exponents
-
-// formatNumber 2
-// formatNumber 2 test
-// -> decoupling entre composicao numero, e criar a string
-// [{type: integerPart, n: 123, {type: dot}, }]
-// 9 digitos default, 2 decimais ( 7 integerPart, 2 decimals)
-// decoupled.join('')
-
-//
-// reminder 0.(3) we need to tell this to the ui, not decide for the ui
-// reminder 0.45.... we need to tell this to the ui?
 //
 // can be adjusted according to locale (add tests)
 // non standard units
+//
 // display percentages

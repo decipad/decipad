@@ -146,6 +146,10 @@ const stringifyUnit = (
           type: 'unit',
           value: unit.unit,
           asString: unit.unit,
+          base:
+            unit.baseSuperQuantity === 'currency'
+              ? 'currency'
+              : unit.baseQuantity,
         },
   ];
 
