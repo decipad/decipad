@@ -112,78 +112,71 @@ describe('formatNumber', () => {
   });
 
   it('can format a million', () => {
-    expect(formatNumber(locale, null, F(1000000))).toEqual([
+    const partsOf = formatNumber(locale, null, F(1000000));
+    expect(partsOf).toEqual([
       { type: 'integer', value: '1' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '000' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '000' },
+      { type: 'compact', value: 'M' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('1M');
   });
 
   it('can format a billion', () => {
-    expect(formatNumber(locale, null, F(1000000000))).toEqual([
+    const partsOf = formatNumber(locale, null, F(1000000000));
+    expect(partsOf).toEqual([
       { type: 'integer', value: '1' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '000' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '000' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '000' },
+      { type: 'compact', value: 'B' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('1B');
   });
 
   it('can format a trillion and one', () => {
-    expect(formatNumber(locale, null, F(1000000000001))).toEqual([
+    const partsOf = formatNumber(locale, null, F(1000000000000));
+    expect(partsOf).toEqual([
       { type: 'integer', value: '1' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '000' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '000' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '000' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '001' },
+      { type: 'compact', value: 'T' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('1T');
   });
 
   it('can format one dollar', () => {
-    expect(
-      formatNumber(locale, { type: 'units', args: [parseUnit('usd')] }, F(1))
-    ).toEqual([
+    const partsOf = formatNumber(
+      locale,
+      { type: 'units', args: [parseUnit('usd')] },
+      F(1)
+    );
+    expect(partsOf).toEqual([
       { type: 'currency', value: '$' },
       { type: 'integer', value: '1' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('$1');
   });
 
   it('can format one hundred thousand euros', () => {
-    expect(
-      formatNumber(
-        locale,
-        { type: 'units', args: [parseUnit('eur')] },
-        F(100000)
-      )
-    ).toEqual([
+    const partsOf = formatNumber(
+      locale,
+      { type: 'units', args: [parseUnit('eur')] },
+      F(100000)
+    );
+    expect(partsOf).toEqual([
       { type: 'currency', value: '€' },
       { type: 'integer', value: '100' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '000' },
+      { type: 'compact', value: 'K' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('€100K');
   });
 
   it('can format one hundred thousand Yen', () => {
-    expect(
-      formatNumber(
-        locale,
-        { type: 'units', args: [parseUnit('JPY')] },
-        F(100000)
-      )
-    ).toEqual([
+    const partsOf = formatNumber(
+      locale,
+      { type: 'units', args: [parseUnit('JPY')] },
+      F(100000)
+    );
+    expect(partsOf).toEqual([
       { type: 'currency', value: '¥' },
       { type: 'integer', value: '100' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '000' },
+      { type: 'compact', value: 'K' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('¥100K');
   });
 
   test.each(CurrencyUnits.units.map((x) => x.baseQuantity))(
@@ -216,126 +209,142 @@ describe('formatNumber', () => {
   );
 
   it('can format one hundred thousand euros with decimal points', () => {
-    expect(
-      formatNumber(
-        locale,
-        { type: 'units', args: [parseUnit('eur')] },
-        F(100000000, 13)
-      )
-    ).toEqual([
+    const partsOf = formatNumber(
+      locale,
+      { type: 'units', args: [parseUnit('eur')] },
+      F(100000000, 13)
+    );
+    expect(partsOf).toEqual([
       { type: 'currency', value: '€' },
       { type: 'integer', value: '7' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '692' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '307' },
       { type: 'decimal', value: '.' },
       { type: 'fraction', value: '69' },
+      { type: 'compact', value: 'M' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('€7.69M');
+  });
+
+  it('can format one hundred thousand euros in france', () => {
+    const partsOf = formatNumber(
+      'fr-FR',
+      { type: 'units', args: [parseUnit('eur')] },
+      F(100000)
+    );
+    expect(numberAsString(partsOf).replace(/\s/g, ' ')).toEqual(
+      '100 k €'.replace(/\s/g, ' ')
+    );
   });
 
   it('can format one hundred thousand euros in germany', () => {
-    expect(
-      encodeURIComponent(
-        formatNumber(
-          'de-DE',
-          { type: 'units', args: [parseUnit('eur')] },
-          F(100000)
-        ).join('')
-      )
-    ).toEqual(
-      encodeURIComponent(
-        [
-          { type: 'integer', value: '100' },
-          { type: 'group', value: '.' },
-          { type: 'integer', value: '000' },
-          { type: 'literal', value: ' ' },
-          { type: 'currency', value: '€' },
-        ].join('')
-      )
+    const partsOf = formatNumber(
+      'de-DE',
+      { type: 'units', args: [parseUnit('eur')] },
+      F(100000)
+    );
+    expect(numberAsString(partsOf).replace(/\s/g, ' ')).toEqual(
+      '100.000 €'.replace(/\s/g, ' ')
     );
   });
 
   it('can format one hundred thousand usd', () => {
-    expect(
-      formatNumber(
-        locale,
-        { type: 'units', args: [parseUnit('usd')] },
-        F(100000)
-      )
-    ).toEqual([
+    const partsOf = formatNumber(
+      locale,
+      { type: 'units', args: [parseUnit('usd')] },
+      F(1404000)
+    );
+    expect(partsOf).toEqual([
       { type: 'currency', value: '$' },
-      { type: 'integer', value: '100' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '000' },
+      { type: 'integer', value: '1' },
+      { type: 'decimal', value: '.' },
+      { type: 'fraction', value: '4' },
+      { type: 'compact', value: 'M' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('$1.4M');
   });
 
   it('can format one hundred thousand pounds', () => {
-    expect(
-      formatNumber(
-        locale,
-        { type: 'units', args: [parseUnit('gbp')] },
-        F(100000)
-      )
-    ).toEqual([
+    const partsOf = formatNumber(
+      locale,
+      { type: 'units', args: [parseUnit('gbp')] },
+      F(100000)
+    );
+    expect(partsOf).toEqual([
       { type: 'currency', value: '£' },
       { type: 'integer', value: '100' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '000' },
+      { type: 'compact', value: 'K' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('£100K');
+  });
+
+  it('can format one hundred thousand pounds in the island', () => {
+    const partsOf = formatNumber(
+      'en-UK',
+      { type: 'units', args: [parseUnit('gbp')] },
+      F(100000)
+    );
+    expect(partsOf).toEqual([
+      { type: 'currency', value: '£' },
+      { type: 'integer', value: '100' },
+      { type: 'compact', value: 'K' },
+    ]);
+    expect(numberAsString(partsOf)).toEqual('£100K');
   });
 
   it('shows two decimal points by default when displaying currency', () => {
-    expect(
-      formatNumber(
-        locale,
-        { type: 'units', args: [parseUnit('gbp')] },
-        F(100000, 56)
-      )
-    ).toEqual([
+    const partsOf = formatNumber(
+      locale,
+      { type: 'units', args: [parseUnit('gbp')] },
+      F(1000, 56)
+    );
+    expect(partsOf).toEqual([
       { type: 'currency', value: '£' },
-      { type: 'integer', value: '1' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '785' },
+      { type: 'integer', value: '17' },
       { type: 'decimal', value: '.' },
-      { type: 'fraction', value: '71' },
+      { type: 'fraction', value: '86' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('£17.86');
   });
 
   it('shows 2 decimal points by default', () => {
-    expect(formatNumber(locale, null, F(100000, 56))).toEqual([
-      { type: 'integer', value: '1' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '785' },
+    const partsOf = formatNumber(locale, null, F(1000, 56));
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '17' },
       { type: 'decimal', value: '.' },
-      { type: 'fraction', value: '71' },
+      { type: 'fraction', value: '86' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('17.86');
   });
 
   it('is not ambiguous displaying results', () => {
-    expect(formatNumber(locale, null, F(1, 100))).toEqual([
+    const partsOf = formatNumber(locale, null, F(1, 100));
+    expect(partsOf).toEqual([
       { type: 'integer', value: '0' },
       { type: 'decimal', value: '.' },
       { type: 'fraction', value: '01' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('0.01');
   });
 
   it('formats numbers with infinite decimals', () => {
-    expect(formatNumber('en-US', null, F(1).div(3), 2)).toEqual([
+    const partsOf2 = formatNumber('en-US', null, F(1).div(3), 2);
+    const partsOf10 = formatNumber('en-US', null, F(1).div(3), 10);
+    expect(partsOf2).toEqual([
       { type: 'integer', value: '0' },
       { type: 'decimal', value: '.' },
       { type: 'fraction', value: '33' },
     ]);
-    expect(formatNumber('en-US', null, F(1).div(3), 10)).toEqual([
+    expect(numberAsString(partsOf2)).toEqual('0.33');
+    expect(partsOf10).toEqual([
       { type: 'integer', value: '0' },
       { type: 'decimal', value: '.' },
       { type: 'fraction', value: '3333333333' },
     ]);
+    expect(numberAsString(partsOf10)).toEqual('0.3333333333');
   });
 
   it('formats numbers with units', () => {
-    expect(formatNumber('en-US', metersPerDay, F(10))).toEqual([
+    const partsOf = formatNumber('en-US', metersPerDay, F(10));
+    expect(partsOf).toEqual([
       { type: 'integer', value: '10' },
       {
         partsOf: [
@@ -347,17 +356,21 @@ describe('formatNumber', () => {
         value: 'meters per day',
       },
     ]);
+    expect(numberAsString(partsOf)).toEqual('10 meters per day');
   });
 
   it('uses formatCurrency when the unit is a single currency', () => {
-    expect(formatNumber('en-US', usd, F(100))).toEqual([
+    const partsOf = formatNumber('en-US', usd, F(100));
+    expect(partsOf).toEqual([
       { type: 'currency', value: '$' },
       { type: 'integer', value: '100' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('$100');
   });
 
   it('does not format as currency when there are more units than just the currency', () => {
-    expect(formatNumber('en-US', usdPerDay, F(100))).toEqual([
+    const partsOf = formatNumber('en-US', usdPerDay, F(100));
+    expect(partsOf).toEqual([
       { type: 'integer', value: '100' },
       {
         partsOf: [
@@ -369,10 +382,12 @@ describe('formatNumber', () => {
         value: '$ per day',
       },
     ]);
+    expect(numberAsString(partsOf)).toEqual('100 $ per day');
   });
 
   it('shows per day in human readable fashion', () => {
-    expect(formatNumber('en-US', perDay, F(100))).toEqual([
+    const partsOf = formatNumber('en-US', perDay, F(100));
+    expect(partsOf).toEqual([
       { type: 'integer', value: '100' },
       {
         partsOf: [
@@ -383,13 +398,14 @@ describe('formatNumber', () => {
         value: 'per day',
       },
     ]);
+    expect(numberAsString(partsOf)).toEqual('100 per day');
   });
 
   it('10k usd', () => {
-    expect(formatNumber('en-US', usdPerDay, F(10000))).toEqual([
+    const partsOf = formatNumber('en-US', usdPerDay, F(10000));
+    expect(partsOf).toEqual([
       { type: 'integer', value: '10' },
-      { type: 'group', value: ',' },
-      { type: 'integer', value: '000' },
+      { type: 'compact', value: 'K' },
       {
         partsOf: [
           { asString: '$', base: 'currency', type: 'unit', value: '$' },
@@ -400,5 +416,6 @@ describe('formatNumber', () => {
         value: '$ per day',
       },
     ]);
+    expect(numberAsString(partsOf)).toEqual('10K $ per day');
   });
 });

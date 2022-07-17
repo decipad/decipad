@@ -34,6 +34,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     minimumIntegerDigits: 1,
     maximumFractionDigits: decimalPlaces,
     minimumFractionDigits: 0,
+    notation: 'compact',
   };
 
   const fraction = new FFraction(number);
