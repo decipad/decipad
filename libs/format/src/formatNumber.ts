@@ -9,14 +9,18 @@ import {
   getPrettyCurrency,
   isCurrency,
 } from './formatCurrency';
-import { formatUnitAsParts } from './formatUnit';
+import { formatUnitAsParts, UnitPart } from './formatUnit';
+
+type DeciNumberFormat = Intl.NumberFormatPart & {
+  partsOf?: UnitPart[];
+};
 
 export function formatNumber<TF extends FractionLike = FFraction>(
   locale: string,
   unit: TUnits<TF> | null | undefined,
   number: FractionLike,
   decimalPlaces = 2
-) {
+): DeciNumberFormat[] {
   const args: Intl.NumberFormatOptions = {
     minimumIntegerDigits: 1,
     maximumFractionDigits: decimalPlaces,
@@ -25,7 +29,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
 
   const fraction = new FFraction(number);
 
-  let partsOf;
+  let partsOf: DeciNumberFormat[];
 
   if (unit) {
     const units = normalizeUnitsOf(unit);

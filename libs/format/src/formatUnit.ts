@@ -91,7 +91,7 @@ const isInteger = (f: FractionLike): boolean => {
   return Number(f.d) === 1;
 };
 
-interface UnitPart {
+export interface UnitPart {
   type:
     | 'unit'
     | 'unit-exponent'
