@@ -402,29 +402,3 @@ describe('formatNumber', () => {
     ]);
   });
 });
-
-// with max digits
-
-// -> 9 digits
-// integerPart (7)
-// decimalPart (2)
-// convert to exponents -> multiplier (money, weights)
-//
-// 10k usd
-// 10G usd
-// cm etc
-// things that require scientific notation
-//
-// integration testing
-//
-// hours 3:30
-// feet and inches 5''9'
-// cents $10 50 cents
-// exponents
-//
-// can be adjusted according to locale (add tests)
-// non standard units
-//
-// display percentages
-//     type ES2018NumberFormatPartType = "literal" | "nan" | "infinity" | "percent" | "integer" | "group" | "decimal" | "fraction" | "plusSign" | "minusSign" | "percentSign" | "currency" | "code" | "symbol" | "name";
-// type ES2020NumberFormatPartType = "compact" | "exponentInteger" | "exponentMinusSign" | "exponentSeparator" | "unit" | "unknown";
