@@ -22,7 +22,7 @@ export function isCurrency<TF extends FractionLike = FFraction>(
   return false;
 }
 
-export function formatCurrency<TF extends FractionLike = FFraction>(
+export function getCurrency<TF extends FractionLike = FFraction>(
   unit: TUnits<TF>
 ): TUnit<TF> {
   const currencyIndex = unit.args.findIndex(isCurrencyUnit);

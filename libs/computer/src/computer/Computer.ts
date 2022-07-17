@@ -1,4 +1,9 @@
-import { formatError, formatNumber, formatUnit } from '@decipad/format';
+import {
+  formatError,
+  formatNumber,
+  formatUnit,
+  numberAsString,
+} from '@decipad/format';
 import FFraction, { FractionLike } from '@decipad/fraction';
 import {
   AST,
@@ -562,9 +567,8 @@ export class Computer {
     value: FractionLike,
     decimalPlaces?: number
   ): string {
-    return formatNumber(this.locale, unit, value, decimalPlaces)
-      .map((x) => x.value)
-      .join('');
+    const numberParts = formatNumber(this.locale, unit, value, decimalPlaces);
+    return numberAsString(numberParts);
   }
 
   formatUnit(unit: FUnits, value?: FFraction): string {

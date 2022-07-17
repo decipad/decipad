@@ -4,16 +4,25 @@ import {
   normalizeUnitsOf,
   TUnits,
 } from '@decipad/language';
-import {
-  formatCurrency,
-  getPrettyCurrency,
-  isCurrency,
-} from './formatCurrency';
 import { formatUnitAsParts, UnitPart } from './formatUnit';
+import { getCurrency, getPrettyCurrency, isCurrency } from './getCurrency';
 
 type DeciNumberFormat = Intl.NumberFormatPart & {
   partsOf?: UnitPart[];
 };
+
+export function numberAsString(partsOf: DeciNumberFormat[]): string {
+  return partsOf
+    .reduce(
+      //
+      // we want to join strings with a space, but with expection
+      // for multipliers, e.g. `km` not `k m`
+      //
+      (p, d) => p + (d.type === 'unit' ? ' ' : '') + d.value,
+      ''
+    )
+    .trim();
+}
 
 export function formatNumber<TF extends FractionLike = FFraction>(
   locale: string,
@@ -37,7 +46,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
 
     if (isCurrency(units)) {
       args.style = 'currency';
-      const currency = formatCurrency(unit);
+      const currency = getCurrency(unit);
       args.currency = currency.unit.toLocaleUpperCase();
       partsOf = new Intl.NumberFormat(locale, args)
         .formatToParts(valOf)
@@ -60,7 +69,10 @@ export function formatNumber<TF extends FractionLike = FFraction>(
             //
             (p, d, i, a) =>
               p +
-              (i > 0 && a[i - 1].type === 'unit-prefix' ? '' : ' ') +
+              (i > 0 &&
+              (a[i - 1].type === 'unit-prefix' || d.type === 'unit-exponent')
+                ? ''
+                : ' ') +
               d.asString,
             ''
           )

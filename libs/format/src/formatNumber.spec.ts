@@ -1,32 +1,41 @@
 import FFraction from '@decipad/fraction';
 import { parseUnit } from '@decipad/language';
 import * as CurrencyUnits from '../../language/src/units/currency-units';
-import { formatNumber } from './formatNumber';
+import { formatNumber, numberAsString } from './formatNumber';
 import { F, metersPerDay, perDay, u, U, usd, usdPerDay } from './testUtils';
 
 const locale = 'en-US';
 
 describe('formatNumber', () => {
   it('can format the number 10', () => {
-    const n = F(10);
-    expect(formatNumber(locale, null, n)).toEqual([
+    const partsOf = formatNumber(locale, null, F(10));
+    expect(partsOf).toEqual([{ type: 'integer', value: '10' }]);
+    expect(numberAsString(partsOf)).toEqual('10');
+  });
+
+  it('can format the negative number', () => {
+    const partsOf = formatNumber(locale, null, F(-10));
+    expect(partsOf).toEqual([
+      { type: 'minusSign', value: '-' },
       { type: 'integer', value: '10' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('-10');
   });
 
   it('can format the number 1.001 to be 1', () => {
-    const n = F(1000, 999);
-    expect(formatNumber(locale, null, n)).toEqual([
+    const partsOf = formatNumber(locale, null, F(1000, 999));
+    expect(partsOf).toEqual([
       {
         type: 'integer',
         value: '1',
       },
     ]);
+    expect(numberAsString(partsOf)).toEqual('1');
   });
 
   it('can format the number 1.11111 to be 1.11', () => {
-    const n = F(10, 9);
-    expect(formatNumber(locale, null, n)).toEqual([
+    const partsOf = formatNumber(locale, null, F(10, 9));
+    expect(partsOf).toEqual([
       {
         type: 'integer',
         value: '1',
@@ -34,10 +43,12 @@ describe('formatNumber', () => {
       { type: 'decimal', value: '.' },
       { type: 'fraction', value: '11' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('1.11');
   });
 
   it('can format an infinite fraction', () => {
-    expect(formatNumber(locale, null, F(1, 3))).toEqual([
+    const partsOf = formatNumber(locale, null, F(1, 3));
+    expect(partsOf).toEqual([
       {
         type: 'integer',
         value: '0',
@@ -45,40 +56,59 @@ describe('formatNumber', () => {
       { type: 'decimal', value: '.' },
       { type: 'fraction', value: '33' },
     ]);
+    expect(numberAsString(partsOf)).toEqual('0.33');
   });
 
   it('can format units with multipliers', () => {
-    expect(
-      formatNumber(
-        locale,
-        U(u('m', { multiplier: new FFraction(1000) })),
-        F(1, 1000)
-      )
-    ).toEqual([
+    const partsOf = formatNumber(
+      locale,
+      U(u('m', { multiplier: new FFraction(1000) })),
+      F(1, 1000)
+    );
+    expect(partsOf).toEqual([
       { type: 'integer', value: '0' },
       {
         partsOf: [
           { asString: 'k', type: 'unit-prefix', value: 'k' },
-          { asString: 'm', type: 'unit', value: 'm' },
+          { asString: 'm', base: 'length', type: 'unit', value: 'm' },
         ],
         type: 'unit',
         value: 'km',
       },
     ]);
+    expect(numberAsString(partsOf)).toEqual('0 km');
   });
 
   it('format a exponent -> 69 m^420', () => {
-    expect(formatNumber(locale, U('m', { exp: F(420) }), F(69))).toEqual([
+    const partsOf = formatNumber(locale, U('m', { exp: F(420) }), F(69));
+    expect(partsOf).toEqual([
       { type: 'integer', value: '69' },
       {
         partsOf: [
-          { asString: 'm', type: 'unit', value: 'm' },
+          { asString: 'm', base: 'length', type: 'unit', value: 'm' },
           { asString: '⁴²⁰', type: 'unit-exponent', value: '420' },
         ],
         type: 'unit',
-        value: 'm ⁴²⁰',
+        value: 'm⁴²⁰',
       },
     ]);
+    expect(numberAsString(partsOf)).toEqual('69 m⁴²⁰');
+  });
+
+  it('format a negative exponent -> 69 m^-420', () => {
+    const partsOf = formatNumber(locale, U('m', { exp: F(-420) }), F(69));
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '69' },
+      {
+        partsOf: [
+          { asString: 'm', base: 'length', type: 'unit', value: 'm' },
+          { asString: '⁻⁴²⁰', type: 'unit-exponent', value: '-420' },
+        ],
+        type: 'unit',
+        value: 'm⁻⁴²⁰',
+      },
+    ]);
+    expect(numberAsString(partsOf)).toEqual('69 m⁻⁴²⁰');
   });
 
   it('can format a million', () => {
@@ -309,9 +339,9 @@ describe('formatNumber', () => {
       { type: 'integer', value: '10' },
       {
         partsOf: [
-          { asString: 'meters', type: 'unit', value: 'meters' },
+          { asString: 'meters', base: 'length', type: 'unit', value: 'meters' },
           { asString: 'per', type: 'unit-group', value: 'per' },
-          { asString: 'day', type: 'unit', value: 'day' },
+          { asString: 'day', base: 'second', type: 'unit', value: 'day' },
         ],
         type: 'unit',
         value: 'meters per day',
@@ -333,7 +363,7 @@ describe('formatNumber', () => {
         partsOf: [
           { asString: '$', base: 'currency', type: 'unit', value: '$' },
           { asString: 'per', type: 'unit-group', value: 'per' },
-          { asString: 'day', type: 'unit', value: 'day' },
+          { asString: 'day', base: 'second', type: 'unit', value: 'day' },
         ],
         type: 'unit',
         value: '$ per day',
@@ -347,7 +377,7 @@ describe('formatNumber', () => {
       {
         partsOf: [
           { asString: 'per', type: 'unit-group', value: 'per' },
-          { asString: 'day', type: 'unit', value: 'day' },
+          { asString: 'day', base: 'second', type: 'unit', value: 'day' },
         ],
         type: 'unit',
         value: 'per day',
@@ -364,7 +394,7 @@ describe('formatNumber', () => {
         partsOf: [
           { asString: '$', base: 'currency', type: 'unit', value: '$' },
           { asString: 'per', type: 'unit-group', value: 'per' },
-          { asString: 'day', type: 'unit', value: 'day' },
+          { asString: 'day', base: 'second', type: 'unit', value: 'day' },
         ],
         type: 'unit',
         value: '$ per day',
@@ -396,3 +426,5 @@ describe('formatNumber', () => {
 // non standard units
 //
 // display percentages
+//     type ES2018NumberFormatPartType = "literal" | "nan" | "infinity" | "percent" | "integer" | "group" | "decimal" | "fraction" | "plusSign" | "minusSign" | "percentSign" | "currency" | "code" | "symbol" | "name";
+// type ES2020NumberFormatPartType = "compact" | "exponentInteger" | "exponentMinusSign" | "exponentSeparator" | "unit" | "unknown";

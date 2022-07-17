@@ -2,6 +2,7 @@
 import FFraction, { F, FractionLike, ONE } from '@decipad/fraction';
 import {
   FUnit,
+  getUnitByName,
   pluralizeUnit,
   prettyForSymbol,
   simplifyUnits,
@@ -109,7 +110,12 @@ const stringifyUnit = (
   ignoreExp = false
 ): UnitPart[] => {
   const symbol = singular(unit.unit.toLowerCase());
+  const fullUnit = getUnitByName(symbol);
   const pretty = prettyForSymbol[symbol];
+  const base =
+    fullUnit?.superBaseQuantity === 'currency'
+      ? 'currency'
+      : fullUnit?.baseQuantity;
   const isSymbol = unitIsSymbol(symbol);
   const multiPrefix = unit.multiplier ? F(unit.multiplier).valueOf() : 1;
   const prefix = multipliersToPrefixes[multiPrefix as AvailablePrefixes];
@@ -137,19 +143,13 @@ const stringifyUnit = (
           type: 'unit',
           value: unit.baseSuperQuantity === 'currency' ? pretty : unit.unit,
           asString: pretty,
-          base:
-            unit.baseSuperQuantity === 'currency'
-              ? 'currency'
-              : unit.baseQuantity,
+          base,
         }
       : {
           type: 'unit',
           value: unit.unit,
           asString: unit.unit,
-          base:
-            unit.baseSuperQuantity === 'currency'
-              ? 'currency'
-              : unit.baseQuantity,
+          base,
         },
   ];
 
