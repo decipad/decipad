@@ -79,6 +79,41 @@ describe('formatNumber', () => {
     expect(numberAsString(partsOf)).toEqual('0 km');
   });
 
+  it('can format units but without compact', () => {
+    const partsOf = formatNumber(
+      locale,
+      // km
+      U(u('m', { multiplier: new FFraction(1000) })),
+      // 1/1000 km = 1m
+      F(1, 1000)
+    );
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '1' },
+      {
+        partsOf: [{ asString: 'm', base: 'length', type: 'unit', value: 'm' }],
+        type: 'unit',
+        value: 'm',
+      },
+    ]);
+    expect(numberAsString(partsOf)).toEqual('1 m');
+  });
+
+  it('can format units and see it needs a prefix', () => {
+    const partsOf = formatNumber(locale, U(u('m')), F(90000));
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '90' },
+      {
+        partsOf: [
+          { asString: 'k', type: 'unit-prefix', value: 'k' },
+          { asString: 'm', base: 'length', type: 'unit', value: 'm' },
+        ],
+        type: 'unit',
+        value: 'km',
+      },
+    ]);
+    expect(numberAsString(partsOf)).toEqual('90 km');
+  });
+
   it('format a exponent -> 69 m^420', () => {
     const partsOf = formatNumber(locale, U('m', { exp: F(420) }), F(69));
     expect(partsOf).toEqual([
