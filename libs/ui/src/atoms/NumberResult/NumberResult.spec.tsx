@@ -35,25 +35,19 @@ it('renders decimal value', async () => {
 
 it('renders super small decimal value', async () => {
   const { container } = render(<NumberResult {...await runCode(`10^-20`)} />);
-  expect(container.textContent).toMatchInlineSnapshot(
-    `"0.00000000000000000001"`
-  );
+  expect(container.textContent).toMatchInlineSnapshot(`"0"`);
 });
 
 it('renders super super small decimal value', async () => {
   const { container } = render(<NumberResult {...await runCode(`10^-101`)} />);
-  expect(container.textContent).toMatchInlineSnapshot(
-    `"0.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"`
-  );
+  expect(container.textContent).toMatchInlineSnapshot(`"0"`);
 });
 
 it('rounds fraction', async () => {
   const { container } = render(
     <NumberResult {...await runCode(`1/27932716234532345672234567`)} />
   );
-  expect(container.textContent).toMatchInlineSnapshot(
-    `"0.00000000000000000000000003580031357(...)"`
-  );
+  expect(container.textContent).toMatchInlineSnapshot(`"0"`);
 });
 
 it('renders huge number', async () => {
@@ -65,7 +59,7 @@ it('renders huge number', async () => {
 
 it('renders repetitive decimal', async () => {
   const { container } = render(<NumberResult {...await runCode(`1/3`)} />);
-  expect(container.textContent).toMatchInlineSnapshot(`"0.33333(...)"`);
+  expect(container.textContent).toMatchInlineSnapshot(`"0.33"`);
 });
 
 it('shows approximation of long decimal', async () => {
@@ -73,13 +67,13 @@ it('shows approximation of long decimal', async () => {
     const { container } = render(
       <NumberResult {...await runCode(`5.81 / 41248.20`)} />
     );
-    expect(container.textContent).toMatchInlineSnapshot(`"0.00014(...)"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"0"`);
   }
   {
     const { container } = render(
       <NumberResult {...await runCode(`0.000007 / 2`)} />
     );
-    expect(container.textContent).toMatchInlineSnapshot(`"0.0000035"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"0"`);
   }
 });
 
