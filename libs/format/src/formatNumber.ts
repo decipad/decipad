@@ -1,10 +1,10 @@
 import FFraction, { FractionLike } from '@decipad/fraction';
+import { normalizeUnitsOf, TUnits } from '@decipad/language';
 import {
-  convertToMultiplierUnit,
-  normalizeUnitsOf,
-  TUnits,
-} from '@decipad/language';
-import { formatUnitAsParts, UnitPart } from './formatUnit';
+  formatUnitAsParts,
+  humanizeOutputOfValueAdjustingUnit,
+  UnitPart,
+} from './formatUnit';
 import { getCurrency, getPrettyCurrency, isCurrency } from './getCurrency';
 
 type DeciNumberFormat = Intl.NumberFormatPart & {
@@ -28,14 +28,20 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   locale: string,
   unit: TUnits<TF> | null | undefined,
   number: FractionLike,
-  decimalPlaces = 2
-): DeciNumberFormat[] {
-  const args: Intl.NumberFormatOptions = {
+  formattingOptions: Intl.NumberFormatOptions = {
     minimumIntegerDigits: 1,
-    maximumFractionDigits: decimalPlaces,
+    maximumFractionDigits: 2,
     minimumFractionDigits: 0,
     notation: 'compact',
-  };
+    compactDisplay: 'long', // 18 thousand instead of 18K
+    signDisplay: 'auto',
+  },
+  currencyOptions: Intl.NumberFormatOptions = {
+    style: 'currency',
+    currencyDisplay: 'narrowSymbol',
+  }
+): DeciNumberFormat[] {
+  // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat
 
   const fraction = new FFraction(number);
 
@@ -43,14 +49,14 @@ export function formatNumber<TF extends FractionLike = FFraction>(
 
   if (unit) {
     const units = normalizeUnitsOf(unit);
-    const valOf = convertToMultiplierUnit(fraction, units).valueOf();
+    const valOf = fraction;
 
     if (isCurrency(units)) {
-      args.style = 'currency';
+      const args = { ...formattingOptions, ...currencyOptions };
       const currency = getCurrency(unit);
       args.currency = currency.unit.toLocaleUpperCase();
       partsOf = new Intl.NumberFormat(locale, args)
-        .formatToParts(valOf)
+        .formatToParts(valOf.valueOf())
         .map((u) => {
           if (u.type === 'currency') {
             return { type: 'currency', value: getPrettyCurrency(u.value) };
@@ -58,8 +64,31 @@ export function formatNumber<TF extends FractionLike = FFraction>(
           return u;
         });
     } else {
-      partsOf = new Intl.NumberFormat(locale, args).formatToParts(valOf);
-      const partsOfUnit = formatUnitAsParts(locale, unit, fraction);
+      //
+      // we currently default to our unit formatter
+      // do deprecate this code you would need to
+      // https://github.com/unicode-org/cldr/blob/main/common/validity/unit.xml
+      //
+      // this would simplify unit display code and remove the need
+      // for keeping aliases, etc in our codebase
+      //
+      const [newValOf, newUnit] = humanizeOutputOfValueAdjustingUnit(
+        valOf,
+        units
+      );
+      const args = { ...formattingOptions };
+
+      // dont show smart `thousand` instead of K if things are too big
+      if (units && units.args.length > 1) {
+        args.compactDisplay = 'short';
+      }
+
+      partsOf = new Intl.NumberFormat(locale, args).formatToParts(
+        newValOf.valueOf()
+      );
+
+      const partsOfUnit = formatUnitAsParts(locale, newUnit, fraction);
+
       partsOf.push({
         type: 'unit',
         value: partsOfUnit
@@ -71,10 +100,14 @@ export function formatNumber<TF extends FractionLike = FFraction>(
             (p, d, i, a) =>
               p +
               (i > 0 &&
-              (a[i - 1].type === 'unit-prefix' || d.type === 'unit-exponent')
+              (a[i - 1].type === 'unit-prefix' || // `km` not `k m`
+                d.type === 'unit-exponent' || // 2^420 not 2 ^420
+                d.type === 'unit-literal' ||
+                (a[i + 1] && a[i + 1].type === 'unit-literal') ||
+                a[i - 1].type === 'unit-literal') // `1 meter per second` not `1 meter  per  second`
                 ? ''
                 : ' ') +
-              d.asString,
+              d.value,
             ''
           )
           .trim(),
@@ -82,7 +115,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       });
     }
   } else {
-    partsOf = new Intl.NumberFormat(locale, args).formatToParts(
+    partsOf = new Intl.NumberFormat(locale, formattingOptions).formatToParts(
       fraction.valueOf()
     );
   }

@@ -1,7 +1,7 @@
 import FFraction from '@decipad/fraction';
 import { inverseExponent } from '@decipad/language';
-import { formatUnit } from './formatUnit';
-import { F, U, u } from './testUtils';
+import { formatUnit, humanizeOutputOfValueAdjustingUnit } from './formatUnit';
+import { F, km, kmPerSecond, metersPerSecond, U, u } from './testUtils';
 
 const meter = u('meters');
 const second = u('seconds');
@@ -91,4 +91,210 @@ it('can follow SI units rules and style conventions', () => {
   expect(formatUnit(locale, U([u('V', { multiplier: F(1) })]))).toEqual('V');
 });
 
-it.todo('support yotta and zetta');
+describe('humanizeThings', () => {
+  it('1km should be 1km', () => {
+    expect(humanizeOutputOfValueAdjustingUnit(F(1), km)).toEqual([
+      { d: 1n, n: 1n, s: 1n },
+      {
+        args: [
+          {
+            exp: { d: 1n, n: 1n, s: 1n },
+            known: true,
+            multiplier: { d: 1n, n: 1000n, s: 1n },
+            unit: 'm',
+          },
+        ],
+        type: 'units',
+      },
+    ]);
+  });
+
+  it('0km should be 0km', () => {
+    expect(humanizeOutputOfValueAdjustingUnit(F(0), km)).toEqual([
+      { d: 1n, n: 0n, s: 1n },
+      {
+        args: [
+          {
+            exp: { d: 1n, n: 1n, s: 1n },
+            known: true,
+            multiplier: { d: 1n, n: 1000n, s: 1n },
+            unit: 'm',
+          },
+        ],
+        type: 'units',
+      },
+    ]);
+  });
+
+  it('999m should be 999m', () => {
+    expect(humanizeOutputOfValueAdjustingUnit(F(999), U(meter))).toEqual([
+      { d: 1n, n: 999n, s: 1n },
+      {
+        args: [
+          {
+            exp: { d: 1n, n: 1n, s: 1n },
+            known: true,
+            multiplier: { d: 1n, n: 1n, s: 1n },
+            unit: 'meters',
+          },
+        ],
+        type: 'units',
+      },
+    ]);
+  });
+
+  it('1000m should be 1km', () => {
+    expect(humanizeOutputOfValueAdjustingUnit(F(1000), U(meter))).toEqual([
+      { d: 1n, n: 1n, s: 1n },
+      {
+        args: [
+          {
+            exp: { d: 1n, n: 1n, s: 1n },
+            known: true,
+            multiplier: { d: 1n, n: 1000n, s: 1n },
+            unit: 'meters',
+          },
+        ],
+        type: 'units',
+      },
+    ]);
+  });
+
+  it('0.001km should be 1m', () => {
+    expect(humanizeOutputOfValueAdjustingUnit(F(1, 1000), km)).toEqual([
+      { d: 1n, n: 1n, s: 1n },
+      {
+        args: [
+          {
+            exp: { d: 1n, n: 1n, s: 1n },
+            known: true,
+            multiplier: { d: 1n, n: 1n, s: 1n },
+            unit: 'm',
+          },
+        ],
+        type: 'units',
+      },
+    ]);
+  });
+
+  it('1km/s should be 1km/s', () => {
+    expect(humanizeOutputOfValueAdjustingUnit(F(1), kmPerSecond)).toEqual([
+      { d: 1n, n: 1n, s: 1n },
+      {
+        args: [
+          {
+            exp: { d: 1n, n: 1n, s: 1n },
+            known: true,
+            multiplier: { d: 1n, n: 1000n, s: 1n },
+            unit: 'm',
+          },
+          {
+            exp: { d: 1n, n: 1n, s: -1n },
+            known: true,
+            multiplier: { d: 1n, n: 1n, s: 1n },
+            unit: 'second',
+          },
+        ],
+        type: 'units',
+      },
+    ]);
+  });
+
+  it('0km/s should be 0km/s', () => {
+    expect(humanizeOutputOfValueAdjustingUnit(F(0), kmPerSecond)).toEqual([
+      { d: 1n, n: 0n, s: 1n },
+      {
+        args: [
+          {
+            exp: { d: 1n, n: 1n, s: 1n },
+            known: true,
+            multiplier: { d: 1n, n: 1000n, s: 1n },
+            unit: 'm',
+          },
+          {
+            exp: { d: 1n, n: 1n, s: -1n },
+            known: true,
+            multiplier: { d: 1n, n: 1n, s: 1n },
+            unit: 'second',
+          },
+        ],
+        type: 'units',
+      },
+    ]);
+  });
+
+  it('999m/s should be 999m/s', () => {
+    expect(humanizeOutputOfValueAdjustingUnit(F(999), metersPerSecond)).toEqual(
+      [
+        { d: 1n, n: 999n, s: 1n },
+        {
+          args: [
+            {
+              exp: { d: 1n, n: 1n, s: 1n },
+              known: true,
+              multiplier: { d: 1n, n: 1n, s: 1n },
+              unit: 'm',
+            },
+            {
+              exp: { d: 1n, n: 1n, s: -1n },
+              known: true,
+              multiplier: { d: 1n, n: 1n, s: 1n },
+              unit: 'second',
+            },
+          ],
+          type: 'units',
+        },
+      ]
+    );
+  });
+
+  it('1000m/s should be 1km/s', () => {
+    expect(
+      humanizeOutputOfValueAdjustingUnit(F(1000), metersPerSecond)
+    ).toEqual([
+      { d: 1n, n: 1000n, s: 1n },
+      {
+        args: [
+          {
+            exp: { d: 1n, n: 1n, s: 1n },
+            known: true,
+            multiplier: { d: 1n, n: 1n, s: 1n },
+            unit: 'm',
+          },
+          {
+            exp: { d: 1n, n: 1n, s: -1n },
+            known: true,
+            multiplier: { d: 1n, n: 1n, s: 1n },
+            unit: 'second',
+          },
+        ],
+        type: 'units',
+      },
+    ]);
+  });
+
+  it('0.001km/s should be 1m/s', () => {
+    expect(humanizeOutputOfValueAdjustingUnit(F(1, 1000), kmPerSecond)).toEqual(
+      [
+        { d: 1000n, n: 1n, s: 1n },
+        {
+          args: [
+            {
+              exp: { d: 1n, n: 1n, s: 1n },
+              known: true,
+              multiplier: { d: 1n, n: 1000n, s: 1n },
+              unit: 'm',
+            },
+            {
+              exp: { d: 1n, n: 1n, s: -1n },
+              known: true,
+              multiplier: { d: 1n, n: 1n, s: 1n },
+              unit: 'second',
+            },
+          ],
+          type: 'units',
+        },
+      ]
+    );
+  });
+});

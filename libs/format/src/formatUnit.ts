@@ -95,13 +95,14 @@ const isInteger = (f: FractionLike): boolean => {
 export interface UnitPart {
   type:
     | 'unit'
+    | 'unit-literal'
     | 'unit-exponent'
     | 'unit-quality'
     | 'unit-group'
     | 'unit-prefix';
   value: string;
-  asString: string;
-  base?: string;
+  originalValue?: string; // for values that are prettified
+  base?: string; // for unit conversions in the ui
 }
 
 const stringifyUnit = (
@@ -126,29 +127,26 @@ const stringifyUnit = (
         ? {
             type: 'unit-prefix',
             value: prefix[0],
-            asString: prefix[0],
           }
         : {
             type: 'unit-prefix',
             value: prefix[1],
-            asString: prefix[1],
           }
       : {
           type: 'unit-prefix',
           value: multiPrefix.toString(),
-          asString: multiPrefix.toString(),
         },
     prettify && pretty
       ? {
           type: 'unit',
-          value: unit.baseSuperQuantity === 'currency' ? pretty : unit.unit,
-          asString: pretty,
+          originalValue:
+            unit.baseSuperQuantity === 'currency' ? pretty : unit.unit,
+          value: pretty,
           base,
         }
       : {
           type: 'unit',
           value: unit.unit,
-          asString: unit.unit,
           base,
         },
   ];
@@ -173,14 +171,14 @@ const stringifyUnit = (
       if (prettify) {
         result.push({
           type: 'unit-exponent',
-          value: strExp,
-          asString: prettyExp,
+          value: prettyExp,
+          originalValue: strExp,
         });
       } else {
         result.push({
           type: 'unit-exponent',
-          value: strExp,
-          asString: `^${strExp}`,
+          originalValue: strExp,
+          value: `^${strExp}`,
         });
       }
     }
@@ -189,14 +187,14 @@ const stringifyUnit = (
   if (unit.quality) {
     result.push({
       type: 'unit-quality',
-      value: unit.quality,
-      asString: ` of ${unit.quality}`,
+      originalValue: unit.quality,
+      value: ` of ${unit.quality}`,
     });
   }
 
   // 1 multipliers dont affect strings so we remove useless
   // declarations
-  return result.filter((x) => x.asString !== '');
+  return result.filter((x) => x.value !== '');
 };
 
 export const formatUnitArgs = (
@@ -216,12 +214,21 @@ export const formatUnitArgs = (
       // you use international system like `m.s-1`
       //
       if (unitsLength === 2 && F(unit.exp).compare(F(-1)) === 0) {
-        prefix = prettify ? (unitIsSymbol(unit.unit) ? '/' : 'per') : '/';
-        parts.push({
-          type: 'unit-group',
-          value: prefix,
-          asString: prefix,
-        });
+        if (prettify) {
+          if (unitIsSymbol(unit.unit)) {
+            parts.push({
+              type: 'unit-group',
+              value: '/',
+            });
+          } else {
+            parts.push({ type: 'unit-literal', value: ' ' });
+            parts.push({
+              type: 'unit-group',
+              value: 'per',
+            });
+            parts.push({ type: 'unit-literal', value: ' ' });
+          }
+        }
         stringifyUnit(produceExp(unit, true), prettify).forEach((x) =>
           parts.push(x)
         );
@@ -230,16 +237,16 @@ export const formatUnitArgs = (
         parts.push({
           type: 'unit-group',
           value: prefix,
-          asString: prefix,
         });
         stringifyUnit(produceExp(unit), prettify).forEach((x) => parts.push(x));
       }
     } else if (unitsLength === 1 && F(unit.exp).compare(F(-1)) === 0) {
+      parts.push({ type: 'unit-literal', value: ' ' });
       parts.push({
         type: 'unit-group',
         value: 'per',
-        asString: 'per',
       });
+      parts.push({ type: 'unit-literal', value: ' ' });
       stringifyUnit(pluralizeUnit(unit, 1), prettify, true).forEach((x) =>
         parts.push(x)
       );
@@ -287,6 +294,35 @@ export function formatUnit<TF extends FractionLike = FFraction>(
   previousLength = 0
 ): string {
   return formatUnitAsParts(_locale, units, value, prettify, previousLength)
-    .map((x) => x.asString)
+    .map((x) => x.value)
     .join('');
+}
+
+function optimalOrderOfMagnitude(n: FFraction) {
+  const parts = new Intl.NumberFormat('en-US', {
+    notation: 'engineering',
+  }).formatToParts(n.valueOf());
+  const isNegative = parts.some((p) => p.type === 'exponentMinusSign');
+  const exponent = Number(
+    parts.find((p) => p.type === 'exponentInteger')?.value
+  );
+  return isNegative ? -exponent : exponent;
+}
+
+export function humanizeOutputOfValueAdjustingUnit<
+  TF extends FractionLike = FFraction
+>(x: FFraction, units: TUnits<TF> | null): [FFraction, TUnits<TF> | null] {
+  // adjust number to order of magniture in 3s (K, M, T, G etc)
+  const orderOf = optimalOrderOfMagnitude(x);
+
+  if (units?.args.length === 1) {
+    if (Math.abs(orderOf) >= 3) {
+      const multiplier = 10 ** -orderOf;
+      const newUnit = produce(units, (uns) => {
+        uns.args[0].multiplier = uns.args[0].multiplier.div(multiplier);
+      });
+      return [x.mul(multiplier), newUnit];
+    }
+  }
+  return [x, units];
 }

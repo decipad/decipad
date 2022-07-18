@@ -50,3 +50,18 @@ export const perDay: Units = {
   type: 'units',
   args: [u('days', { exp: new FFraction(-1) })],
 };
+
+export const km: Units = U(u('m', { multiplier: new FFraction(1000) }));
+
+export const kmPerSecond: Units = {
+  type: 'units',
+  args: [
+    u('m', { multiplier: new FFraction(1000) }),
+    u('second', { exp: new FFraction(-1) }),
+  ],
+};
+
+export const metersPerSecond: Units = {
+  type: 'units',
+  args: [u('m'), u('second', { exp: new FFraction(-1) })],
+};

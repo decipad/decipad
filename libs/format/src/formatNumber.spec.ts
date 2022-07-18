@@ -59,27 +59,77 @@ describe('formatNumber', () => {
     expect(numberAsString(partsOf)).toEqual('0.33');
   });
 
-  it('can format units with multipliers', () => {
+  it('1/1000 km is one meter', () => {
     const partsOf = formatNumber(
       locale,
       U(u('m', { multiplier: new FFraction(1000) })),
       F(1, 1000)
     );
     expect(partsOf).toEqual([
-      { type: 'integer', value: '0' },
+      { type: 'integer', value: '1' },
+      {
+        partsOf: [{ base: 'length', type: 'unit', value: 'm' }],
+        type: 'unit',
+        value: 'm',
+      },
+    ]);
+    expect(numberAsString(partsOf)).toEqual('1 m');
+  });
+
+  it('can format units and see it needs a prefix', () => {
+    const partsOf = formatNumber(locale, U(u('m')), F(90000));
+    expect(numberAsString(partsOf)).toEqual('90 km');
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '90' },
       {
         partsOf: [
-          { asString: 'k', type: 'unit-prefix', value: 'k' },
-          { asString: 'm', base: 'length', type: 'unit', value: 'm' },
+          { type: 'unit-prefix', value: 'k' },
+          { base: 'length', type: 'unit', value: 'm' },
         ],
         type: 'unit',
         value: 'km',
       },
     ]);
-    expect(numberAsString(partsOf)).toEqual('0 km');
   });
 
-  it('can format units but without compact', () => {
+  it('picometers', () => {
+    const partsOf = formatNumber(locale, U(u('m')), F(1, 90000));
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '11' },
+      { type: 'decimal', value: '.' },
+      { type: 'fraction', value: '11' },
+      {
+        partsOf: [
+          { type: 'unit-prefix', value: 'μ' },
+          { base: 'length', type: 'unit', value: 'm' },
+        ],
+        type: 'unit',
+        value: 'μm',
+      },
+    ]);
+    expect(numberAsString(partsOf)).toEqual('11.11 μm');
+  });
+
+  it('1/100 of 1km is 0.01km', () => {
+    const partsOf = formatNumber(
+      locale,
+      // km
+      U(u('m', { multiplier: new FFraction(1000) })),
+      // 1/100 km = 0.01km
+      F(1, 100)
+    );
+    expect(numberAsString(partsOf)).toEqual('10 m');
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '10' },
+      {
+        partsOf: [{ base: 'length', type: 'unit', value: 'm' }],
+        type: 'unit',
+        value: 'm',
+      },
+    ]);
+  });
+
+  it('1/1000 of 1km is 1m', () => {
     const partsOf = formatNumber(
       locale,
       // km
@@ -90,28 +140,12 @@ describe('formatNumber', () => {
     expect(partsOf).toEqual([
       { type: 'integer', value: '1' },
       {
-        partsOf: [{ asString: 'm', base: 'length', type: 'unit', value: 'm' }],
+        partsOf: [{ base: 'length', type: 'unit', value: 'm' }],
         type: 'unit',
         value: 'm',
       },
     ]);
     expect(numberAsString(partsOf)).toEqual('1 m');
-  });
-
-  it('can format units and see it needs a prefix', () => {
-    const partsOf = formatNumber(locale, U(u('m')), F(90000));
-    expect(partsOf).toEqual([
-      { type: 'integer', value: '90' },
-      {
-        partsOf: [
-          { asString: 'k', type: 'unit-prefix', value: 'k' },
-          { asString: 'm', base: 'length', type: 'unit', value: 'm' },
-        ],
-        type: 'unit',
-        value: 'km',
-      },
-    ]);
-    expect(numberAsString(partsOf)).toEqual('90 km');
   });
 
   it('format a exponent -> 69 m^420', () => {
@@ -120,8 +154,8 @@ describe('formatNumber', () => {
       { type: 'integer', value: '69' },
       {
         partsOf: [
-          { asString: 'm', base: 'length', type: 'unit', value: 'm' },
-          { asString: '⁴²⁰', type: 'unit-exponent', value: '420' },
+          { base: 'length', type: 'unit', value: 'm' },
+          { value: '⁴²⁰', type: 'unit-exponent', originalValue: '420' },
         ],
         type: 'unit',
         value: 'm⁴²⁰',
@@ -136,8 +170,8 @@ describe('formatNumber', () => {
       { type: 'integer', value: '69' },
       {
         partsOf: [
-          { asString: 'm', base: 'length', type: 'unit', value: 'm' },
-          { asString: '⁻⁴²⁰', type: 'unit-exponent', value: '-420' },
+          { base: 'length', type: 'unit', value: 'm' },
+          { value: '⁻⁴²⁰', type: 'unit-exponent', originalValue: '-420' },
         ],
         type: 'unit',
         value: 'm⁻⁴²⁰',
@@ -150,27 +184,30 @@ describe('formatNumber', () => {
     const partsOf = formatNumber(locale, null, F(1000000));
     expect(partsOf).toEqual([
       { type: 'integer', value: '1' },
-      { type: 'compact', value: 'M' },
+      { type: 'literal', value: ' ' },
+      { type: 'compact', value: 'million' },
     ]);
-    expect(numberAsString(partsOf)).toEqual('1M');
+    expect(numberAsString(partsOf)).toEqual('1 million');
   });
 
   it('can format a billion', () => {
     const partsOf = formatNumber(locale, null, F(1000000000));
     expect(partsOf).toEqual([
       { type: 'integer', value: '1' },
-      { type: 'compact', value: 'B' },
+      { type: 'literal', value: ' ' },
+      { type: 'compact', value: 'billion' },
     ]);
-    expect(numberAsString(partsOf)).toEqual('1B');
+    expect(numberAsString(partsOf)).toEqual('1 billion');
   });
 
   it('can format a trillion and one', () => {
     const partsOf = formatNumber(locale, null, F(1000000000000));
     expect(partsOf).toEqual([
       { type: 'integer', value: '1' },
-      { type: 'compact', value: 'T' },
+      { type: 'literal', value: ' ' },
+      { type: 'compact', value: 'trillion' },
     ]);
-    expect(numberAsString(partsOf)).toEqual('1T');
+    expect(numberAsString(partsOf)).toEqual('1 trillion');
   });
 
   it('can format one dollar', () => {
@@ -361,8 +398,12 @@ describe('formatNumber', () => {
   });
 
   it('formats numbers with infinite decimals', () => {
-    const partsOf2 = formatNumber('en-US', null, F(1).div(3), 2);
-    const partsOf10 = formatNumber('en-US', null, F(1).div(3), 10);
+    const partsOf2 = formatNumber('en-US', null, F(1).div(3), {
+      maximumFractionDigits: 2,
+    });
+    const partsOf10 = formatNumber('en-US', null, F(1).div(3), {
+      maximumFractionDigits: 10,
+    });
     expect(partsOf2).toEqual([
       { type: 'integer', value: '0' },
       { type: 'decimal', value: '.' },
@@ -383,9 +424,11 @@ describe('formatNumber', () => {
       { type: 'integer', value: '10' },
       {
         partsOf: [
-          { asString: 'meters', base: 'length', type: 'unit', value: 'meters' },
-          { asString: 'per', type: 'unit-group', value: 'per' },
-          { asString: 'day', base: 'second', type: 'unit', value: 'day' },
+          { base: 'length', type: 'unit', value: 'meters' },
+          { type: 'unit-literal', value: ' ' },
+          { type: 'unit-group', value: 'per' },
+          { type: 'unit-literal', value: ' ' },
+          { base: 'second', type: 'unit', value: 'day' },
         ],
         type: 'unit',
         value: 'meters per day',
@@ -405,35 +448,39 @@ describe('formatNumber', () => {
 
   it('does not format as currency when there are more units than just the currency', () => {
     const partsOf = formatNumber('en-US', usdPerDay, F(100));
+    expect(numberAsString(partsOf)).toEqual('100 $ per day');
     expect(partsOf).toEqual([
       { type: 'integer', value: '100' },
       {
         partsOf: [
-          { asString: '$', base: 'currency', type: 'unit', value: '$' },
-          { asString: 'per', type: 'unit-group', value: 'per' },
-          { asString: 'day', base: 'second', type: 'unit', value: 'day' },
+          { base: 'currency', originalValue: '$', type: 'unit', value: '$' },
+          { type: 'unit-literal', value: ' ' },
+          { type: 'unit-group', value: 'per' },
+          { type: 'unit-literal', value: ' ' },
+          { base: 'second', type: 'unit', value: 'day' },
         ],
         type: 'unit',
         value: '$ per day',
       },
     ]);
-    expect(numberAsString(partsOf)).toEqual('100 $ per day');
   });
 
   it('shows per day in human readable fashion', () => {
     const partsOf = formatNumber('en-US', perDay, F(100));
+    expect(numberAsString(partsOf)).toEqual('100 per day');
     expect(partsOf).toEqual([
       { type: 'integer', value: '100' },
       {
         partsOf: [
-          { asString: 'per', type: 'unit-group', value: 'per' },
-          { asString: 'day', base: 'second', type: 'unit', value: 'day' },
+          { type: 'unit-literal', value: ' ' },
+          { type: 'unit-group', value: 'per' },
+          { type: 'unit-literal', value: ' ' },
+          { base: 'second', type: 'unit', value: 'day' },
         ],
         type: 'unit',
         value: 'per day',
       },
     ]);
-    expect(numberAsString(partsOf)).toEqual('100 per day');
   });
 
   it('10k usd', () => {
@@ -443,9 +490,11 @@ describe('formatNumber', () => {
       { type: 'compact', value: 'K' },
       {
         partsOf: [
-          { asString: '$', base: 'currency', type: 'unit', value: '$' },
-          { asString: 'per', type: 'unit-group', value: 'per' },
-          { asString: 'day', base: 'second', type: 'unit', value: 'day' },
+          { base: 'currency', originalValue: '$', type: 'unit', value: '$' },
+          { type: 'unit-literal', value: ' ' },
+          { type: 'unit-group', value: 'per' },
+          { type: 'unit-literal', value: ' ' },
+          { base: 'second', type: 'unit', value: 'day' },
         ],
         type: 'unit',
         value: '$ per day',
