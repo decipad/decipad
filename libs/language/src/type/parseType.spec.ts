@@ -28,6 +28,9 @@ it('creates columns', () => {
   expect(parseType('column<number>')).toMatchInlineSnapshot(
     `{"kind":"column","indexedBy":null,"cellType":{"kind":"number","unit":null},"columnSize":"unknown"}`
   );
+  expect(parseType('column<number, unknown>')).toMatchInlineSnapshot(
+    `{"kind":"column","indexedBy":null,"cellType":{"kind":"number","unit":null},"columnSize":"unknown"}`
+  );
 });
 
 it('constructs anything', () => {
@@ -52,15 +55,30 @@ it('understands symbols', () => {
   );
 });
 
+it('understands nothing and anything', () => {
+  expect(parseType('anything')).toMatchInlineSnapshot(`{"kind":"anything"}`);
+  expect(parseType('nothing')).toMatchInlineSnapshot(`{"kind":"nothing"}`);
+});
+
 it('parses function sigs', () => {
   expect(parseFunctionSignature('number, number -> boolean'))
     .toMatchInlineSnapshot(`
-    Object {
-      "expectedArgs": Array [
-        {"kind":"number","unit":null},
-        {"kind":"number","unit":null},
-      ],
-      "returnType": {"kind":"boolean"},
-    }
-  `);
+      Object {
+        "expectedArgs": Array [
+          {"kind":"number","unit":null},
+          {"kind":"number","unit":null},
+        ],
+        "returnType": {"kind":"boolean"},
+      }
+    `);
+});
+
+it('errors', () => {
+  expect(() => parseType('number number')).toThrow(/garbage at the end/);
+
+  expect(() => parseType('column<number x')).toThrow(/expected gt/);
+
+  expect(() => parseType('>')).toThrow(/unexpected/);
+
+  expect(() => parseType('column<number, A>')).toThrow(/unexpected/);
 });

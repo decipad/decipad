@@ -1,4 +1,5 @@
-import { Type, serializeType } from '.';
+import { parseUnit } from '../units';
+import { Type, serializeType, build as t } from '.';
 import { narrowFunctionCall, narrowTypes } from './narrowing';
 import { parseFunctionSignature, parseType } from './parseType';
 
@@ -40,6 +41,32 @@ it('can narrow `anything`', () => {
   );
 });
 
+it('can narrow units', () => {
+  const meters = t.number([parseUnit('meters')]);
+  expect(narrowTypes(meters, t.number())).toMatchInlineSnapshot(
+    `{"kind":"number","unit":{"type":"units","args":[{"unit":"meters","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":true,"baseQuantity":"length","baseSuperQuantity":"length","thousandsSeparator":","}]}}`
+  );
+
+  expect(narrowTypes(meters, meters)).toMatchInlineSnapshot(
+    `{"kind":"number","unit":{"type":"units","args":[{"unit":"meters","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":true,"baseQuantity":"length","baseSuperQuantity":"length","thousandsSeparator":","}]}}`
+  );
+
+  expect(
+    narrowTypes(meters, t.number([parseUnit('seconds')])).errorCause
+  ).toMatchInlineSnapshot(
+    `[Error: Inference Error: cannot-convert-between-units]`
+  );
+});
+
+it('can narrow dates', () => {
+  expect(narrowTypes(t.date('day'), t.date('day'))).toMatchInlineSnapshot(
+    `{"kind":"date","date":"day"}`
+  );
+  expect(
+    narrowTypes(t.date('day'), t.date('hour')).errorCause
+  ).toMatchInlineSnapshot(`[Error: Inference Error: expected-but-got]`);
+});
+
 it('can narrow columns', () => {
   expect(
     narrowTypes(parseType('column<number>'), parseType('column<number, 2>'))
@@ -49,6 +76,11 @@ it('can narrow columns', () => {
     narrowTypes(parseType('column<number, 2>'), parseType('column<number>'))
       .columnSize
   ).toMatchInlineSnapshot(`2`);
+
+  expect(
+    narrowTypes(parseType('column<number, 2>'), parseType('column<number, 3>'))
+      .errorCause
+  ).toMatchInlineSnapshot(`[Error: Inference Error: free-form]`);
 });
 
 it('explains where the error came from', () => {
@@ -106,4 +138,18 @@ describe('narrow func call', () => {
       `{"kind":"column","indexedBy":null,"cellType":{"kind":"number","unit":null},"columnSize":2}`
     );
   });
+});
+
+it('cant narrow tables, rows, functions', () => {
+  const table = t.table({
+    length: 'unknown',
+    columnNames: ['X'],
+    columnTypes: [t.boolean()],
+  });
+  const row = t.row([t.boolean()], ['X']);
+  const func = t.functionPlaceholder();
+
+  expect(() => narrowTypes(table, table)).toThrow();
+  expect(() => narrowTypes(row, row)).toThrow();
+  expect(() => narrowTypes(func, func)).toThrow();
 });

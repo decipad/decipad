@@ -116,7 +116,11 @@ function parseTypeInner({ token, next, error, ensure }: TokenStream) {
       return maybeSymbol(t.anything());
     }
 
-    if (text.toUpperCase() === text) {
+    if (text === 'nothing') {
+      return maybeSymbol(t.nothing());
+    }
+
+    if (/^[A-Z]+$/.test(text)) {
       // "A" is shorthand for "anything:A"
       return produce(t.anything(), (type) => {
         type.symbol = text;
