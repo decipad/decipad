@@ -1,7 +1,6 @@
 import FFraction, { FractionLike, ONE } from '@decipad/fraction';
-import { TUnit, TUnits } from '@decipad/language';
+import { CurrencyUnits, TUnit, TUnits } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
-import * as CurrencyUnits from '../../language/src/units/currency-units';
 
 function isCurrencyUnit<TF extends FractionLike = FFraction>(
   unit: TUnit<TF> | null

@@ -246,3 +246,5 @@ export function areUnitsCompatible(
 
   return unitA.baseQuantity === unitB.baseQuantity;
 }
+
+export { CurrencyUnits };
