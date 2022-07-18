@@ -44,19 +44,26 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat
 
   const fraction = new FFraction(number);
+  const valOf = fraction.valueOf();
+  const largeNumber = Math.abs(valOf) > 1e12;
 
   let partsOf: DeciNumberFormat[];
 
   if (unit) {
     const units = normalizeUnitsOf(unit);
-    const valOf = fraction;
 
     if (isCurrency(units)) {
-      const args = { ...formattingOptions, ...currencyOptions };
+      const args = {
+        ...formattingOptions,
+        ...currencyOptions,
+      };
       const currency = getCurrency(unit);
       args.currency = currency.unit.toLocaleUpperCase();
+      if (largeNumber) {
+        args.notation = 'scientific';
+      }
       partsOf = new Intl.NumberFormat(locale, args)
-        .formatToParts(valOf.valueOf())
+        .formatToParts(valOf)
         .map((u) => {
           if (u.type === 'currency') {
             return { type: 'currency', value: getPrettyCurrency(u.value) };
@@ -73,14 +80,20 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       // for keeping aliases, etc in our codebase
       //
       const [newValOf, newUnit] = humanizeOutputOfValueAdjustingUnit(
-        valOf,
+        fraction,
         units
       );
-      const args = { ...formattingOptions };
+      const args = {
+        ...formattingOptions,
+      };
 
       // dont show smart `thousand` instead of K if things are too big
       if (units && units.args.length > 1) {
         args.compactDisplay = 'short';
+      }
+
+      if (largeNumber) {
+        args.notation = 'scientific';
       }
 
       partsOf = new Intl.NumberFormat(locale, args).formatToParts(
@@ -115,9 +128,10 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       });
     }
   } else {
-    partsOf = new Intl.NumberFormat(locale, formattingOptions).formatToParts(
-      fraction.valueOf()
-    );
+    partsOf = new Intl.NumberFormat(locale, {
+      ...formattingOptions,
+      ...(largeNumber ? { notation: 'scientific' } : {}),
+    }).formatToParts(fraction.valueOf());
   }
 
   return partsOf;

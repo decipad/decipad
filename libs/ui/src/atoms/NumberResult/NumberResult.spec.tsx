@@ -15,7 +15,7 @@ it('renders negative values', async () => {
 
 it('renders formatted value', async () => {
   const { container } = render(<NumberResult {...await runCode(`10000`)} />);
-  expect(container.textContent).toMatchInlineSnapshot(`"10,000"`);
+  expect(container.textContent).toMatchInlineSnapshot(`"10 thousand"`);
 });
 
 it('renders zero', async () => {
@@ -52,9 +52,7 @@ it('rounds fraction', async () => {
 
 it('renders huge number', async () => {
   const { container } = render(<NumberResult {...await runCode(`10^101`)} />);
-  expect(container.textContent).toMatchInlineSnapshot(
-    `"100,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000"`
-  );
+  expect(container.textContent).toMatchInlineSnapshot(`"1E101"`);
 });
 
 it('renders repetitive decimal', async () => {

@@ -210,6 +210,20 @@ describe('formatNumber', () => {
     expect(numberAsString(partsOf)).toEqual('1 trillion');
   });
 
+  it('can format an insanely large number', () => {
+    const partsOf = formatNumber(
+      locale,
+      null,
+      F(100000000000000000000000000000000000)
+    );
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '1' },
+      { type: 'exponentSeparator', value: 'E' },
+      { type: 'exponentInteger', value: '35' },
+    ]);
+    expect(numberAsString(partsOf)).toEqual('1E35');
+  });
+
   it('can format one dollar', () => {
     const partsOf = formatNumber(
       locale,
