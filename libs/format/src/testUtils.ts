@@ -46,9 +46,24 @@ export const metersPerDay: Units = {
   args: [u('meters'), u('days', { exp: new FFraction(-1) })],
 };
 
+export const bananasPerDay: Units = {
+  type: 'units',
+  args: [u('banana'), u('days', { exp: new FFraction(-1) })],
+};
+
 export const perDay: Units = {
   type: 'units',
   args: [u('days', { exp: new FFraction(-1) })],
+};
+
+export const perBanana: Units = {
+  type: 'units',
+  args: [u('banana', { exp: new FFraction(-1) })],
+};
+
+export const perEuros: Units = {
+  type: 'units',
+  args: [u('euro', { exp: new FFraction(-1) })],
 };
 
 export const km: Units = U(u('m', { multiplier: new FFraction(1000) }));

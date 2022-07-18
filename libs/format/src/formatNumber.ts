@@ -1,8 +1,10 @@
 import FFraction, { FractionLike } from '@decipad/fraction';
 import { normalizeUnitsOf, TUnits } from '@decipad/language';
+import pluralize from 'pluralize';
 import {
   formatUnitAsParts,
   humanizeOutputOfValueAdjustingUnit,
+  isUserDefined,
   UnitPart,
 } from './formatUnit';
 import { getCurrency, getPrettyCurrency, isCurrency } from './getCurrency';
@@ -18,7 +20,8 @@ export function numberAsString(partsOf: DeciNumberFormat[]): string {
       // we want to join strings with a space, but with expection
       // for multipliers, e.g. `km` not `k m`
       //
-      (p, d) => p + (d.type === 'unit' ? ' ' : '') + d.value,
+      (p, d) =>
+        (p + (d.type === 'unit' ? ' ' : '')).replace(/  +/g, ' ') + d.value,
       ''
     )
     .trim();
@@ -79,53 +82,71 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       // this would simplify unit display code and remove the need
       // for keeping aliases, etc in our codebase
       //
-      const [newValOf, newUnit] = humanizeOutputOfValueAdjustingUnit(
-        fraction,
-        units
-      );
       const args = {
         ...formattingOptions,
       };
+      if (isUserDefined(normalizeUnitsOf(unit))) {
+        if (largeNumber) {
+          args.notation = 'scientific';
+        }
+        args.style = 'unit';
+        // NumberFormat doesnt accept any unit
+        // so we need to provide one that it does, and then pluralize it
+        args.unit = 'meter';
+        partsOf = new Intl.NumberFormat(locale, args)
+          .formatToParts(fraction.valueOf())
+          .map((u) => {
+            if (u.type === 'unit') {
+              return {
+                type: 'unit',
+                value: pluralize(unit.args[0].unit, fraction.valueOf()),
+              };
+            }
+            return u;
+          });
+      } else {
+        const [newValOf, newUnit] = humanizeOutputOfValueAdjustingUnit(
+          fraction,
+          units
+        );
+        // dont show smart `thousand` instead of K if things are too big
+        if (units && units.args.length > 1) {
+          args.compactDisplay = 'short';
+        }
 
-      // dont show smart `thousand` instead of K if things are too big
-      if (units && units.args.length > 1) {
-        args.compactDisplay = 'short';
+        if (largeNumber) {
+          args.notation = 'scientific';
+        }
+
+        partsOf = new Intl.NumberFormat(locale, args).formatToParts(
+          newValOf.valueOf()
+        );
+        const partsOfUnit = formatUnitAsParts(locale, newUnit, fraction);
+        partsOf.push({
+          type: 'unit',
+          value: partsOfUnit
+            .reduce(
+              //
+              // we want to join strings with a space, but with expection
+              // for multipliers, e.g. `km` not `k m`
+              //
+              (p, d, i, a) =>
+                p +
+                (i > 0 &&
+                (a[i - 1].type === 'unit-prefix' || // `km` not `k m`
+                  d.type === 'unit-exponent' || // 2^420 not 2 ^420
+                  d.type === 'unit-literal' ||
+                  (a[i + 1] && a[i + 1].type === 'unit-literal') ||
+                  a[i - 1].type === 'unit-literal') // `1 meter per second` not `1 meter  per  second`
+                  ? ''
+                  : ' ') +
+                d.value,
+              ''
+            )
+            .trim(),
+          partsOf: partsOfUnit,
+        });
       }
-
-      if (largeNumber) {
-        args.notation = 'scientific';
-      }
-
-      partsOf = new Intl.NumberFormat(locale, args).formatToParts(
-        newValOf.valueOf()
-      );
-
-      const partsOfUnit = formatUnitAsParts(locale, newUnit, fraction);
-
-      partsOf.push({
-        type: 'unit',
-        value: partsOfUnit
-          .reduce(
-            //
-            // we want to join strings with a space, but with expection
-            // for multipliers, e.g. `km` not `k m`
-            //
-            (p, d, i, a) =>
-              p +
-              (i > 0 &&
-              (a[i - 1].type === 'unit-prefix' || // `km` not `k m`
-                d.type === 'unit-exponent' || // 2^420 not 2 ^420
-                d.type === 'unit-literal' ||
-                (a[i + 1] && a[i + 1].type === 'unit-literal') ||
-                a[i - 1].type === 'unit-literal') // `1 meter per second` not `1 meter  per  second`
-                ? ''
-                : ' ') +
-              d.value,
-            ''
-          )
-          .trim(),
-        partsOf: partsOfUnit,
-      });
     }
   } else {
     partsOf = new Intl.NumberFormat(locale, {

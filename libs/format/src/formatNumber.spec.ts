@@ -2,7 +2,18 @@ import FFraction from '@decipad/fraction';
 import { parseUnit } from '@decipad/language';
 import * as CurrencyUnits from '../../language/src/units/currency-units';
 import { formatNumber, numberAsString } from './formatNumber';
-import { F, metersPerDay, perDay, u, U, usd, usdPerDay } from './testUtils';
+import {
+  bananasPerDay,
+  F,
+  metersPerDay,
+  perBanana,
+  perDay,
+  perEuros,
+  u,
+  U,
+  usd,
+  usdPerDay,
+} from './testUtils';
 
 const locale = 'en-US';
 
@@ -65,6 +76,7 @@ describe('formatNumber', () => {
       U(u('m', { multiplier: new FFraction(1000) })),
       F(1, 1000)
     );
+    expect(numberAsString(partsOf)).toEqual('1 m');
     expect(partsOf).toEqual([
       { type: 'integer', value: '1' },
       {
@@ -73,7 +85,57 @@ describe('formatNumber', () => {
         value: 'm',
       },
     ]);
-    expect(numberAsString(partsOf)).toEqual('1 m');
+  });
+
+  it('1/1000 kbananas is one banana', () => {
+    const partsOf = formatNumber(
+      locale,
+      U(u('banana', { multiplier: new FFraction(1000) })),
+      F(1, 1000)
+    );
+    expect(numberAsString(partsOf)).toEqual('1 bananas');
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '1' },
+      {
+        partsOf: [
+          { base: 'user-defined-unit', type: 'unit', value: 'bananas' },
+        ],
+        type: 'unit',
+        value: 'bananas',
+      },
+    ]);
+  });
+
+  it('a thousand bananas', () => {
+    const partsOf = formatNumber(locale, U(u('banana')), F(1000));
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '1' },
+      { type: 'literal', value: ' ' },
+      { type: 'compact', value: 'thousand' },
+      { type: 'literal', value: ' ' },
+      { type: 'unit', value: 'bananas' },
+    ]);
+    expect(numberAsString(partsOf)).toEqual('1 thousand bananas');
+  });
+
+  it('language a thousand bananas', () => {
+    const partsOf = formatNumber(
+      locale,
+      U(u('banana', { multiplier: new FFraction(1000) })),
+      F(1)
+    );
+    expect(numberAsString(partsOf)).toEqual('1 kilobanana');
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '1' },
+      {
+        partsOf: [
+          { type: 'unit-prefix', value: 'kilo' },
+          { base: 'user-defined-unit', type: 'unit', value: 'banana' },
+        ],
+        type: 'unit',
+        value: 'kilobanana',
+      },
+    ]);
   });
 
   it('can format units and see it needs a prefix', () => {
@@ -89,6 +151,18 @@ describe('formatNumber', () => {
         type: 'unit',
         value: 'km',
       },
+    ]);
+  });
+
+  it('prefix stuff with bananas', () => {
+    const partsOf = formatNumber(locale, U(u('banana')), F(90000));
+    expect(numberAsString(partsOf)).toEqual('90 thousand bananas');
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '90' },
+      { type: 'literal', value: ' ' },
+      { type: 'compact', value: 'thousand' },
+      { type: 'literal', value: ' ' },
+      { type: 'unit', value: 'bananas' },
     ]);
   });
 
@@ -108,6 +182,28 @@ describe('formatNumber', () => {
       },
     ]);
     expect(numberAsString(partsOf)).toEqual('11.11 μm');
+  });
+
+  it('picobananas', () => {
+    const partsOf = formatNumber(locale, U(u('banana')), F(1, 90000));
+    expect(numberAsString(partsOf)).toEqual('0 bananas');
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '0' },
+      { type: 'literal', value: ' ' },
+      { type: 'unit', value: 'bananas' },
+    ]);
+  });
+
+  it('part bananas', () => {
+    const partsOf = formatNumber(locale, U(u('banana')), F(1, 100));
+    expect(numberAsString(partsOf)).toEqual('0.01 bananas');
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '0' },
+      { type: 'decimal', value: '.' },
+      { type: 'fraction', value: '01' },
+      { type: 'literal', value: ' ' },
+      { type: 'unit', value: 'bananas' },
+    ]);
   });
 
   it('1/100 of 1km is 0.01km', () => {
@@ -162,6 +258,26 @@ describe('formatNumber', () => {
       },
     ]);
     expect(numberAsString(partsOf)).toEqual('69 m⁴²⁰');
+  });
+
+  it('format a banana exponent -> 69 m^420', () => {
+    const partsOf = formatNumber(locale, U('banana', { exp: F(420) }), F(69));
+    expect(numberAsString(partsOf)).toEqual('69 bananas⁴²⁰');
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '69' },
+      {
+        partsOf: [
+          {
+            base: 'user-defined-unit',
+            type: 'unit',
+            value: 'bananas',
+          },
+          { value: '⁴²⁰', type: 'unit-exponent', originalValue: '420' },
+        ],
+        type: 'unit',
+        value: 'bananas⁴²⁰',
+      },
+    ]);
   });
 
   it('format a negative exponent -> 69 m^-420', () => {
@@ -451,6 +567,25 @@ describe('formatNumber', () => {
     expect(numberAsString(partsOf)).toEqual('10 meters per day');
   });
 
+  it('formats bananas with units', () => {
+    const partsOf = formatNumber('en-US', bananasPerDay, F(10));
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '10' },
+      {
+        partsOf: [
+          { base: 'user-defined-unit', type: 'unit', value: 'bananas' },
+          { type: 'unit-literal', value: ' ' },
+          { type: 'unit-group', value: 'per' },
+          { type: 'unit-literal', value: ' ' },
+          { base: 'second', type: 'unit', value: 'day' },
+        ],
+        type: 'unit',
+        value: 'bananas per day',
+      },
+    ]);
+    expect(numberAsString(partsOf)).toEqual('10 bananas per day');
+  });
+
   it('uses formatCurrency when the unit is a single currency', () => {
     const partsOf = formatNumber('en-US', usd, F(100));
     expect(partsOf).toEqual([
@@ -493,6 +628,47 @@ describe('formatNumber', () => {
         ],
         type: 'unit',
         value: 'per day',
+      },
+    ]);
+  });
+
+  it('shows per day in human readable for bananas', () => {
+    const partsOf = formatNumber('en-US', perBanana, F(100));
+    expect(numberAsString(partsOf)).toEqual('100 per banana');
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '100' },
+      {
+        partsOf: [
+          { type: 'unit-literal', value: ' ' },
+          { type: 'unit-group', value: 'per' },
+          { type: 'unit-literal', value: ' ' },
+          { base: 'user-defined-unit', type: 'unit', value: 'banana' },
+        ],
+        type: 'unit',
+        value: 'per banana',
+      },
+    ]);
+  });
+
+  it('shows per day in human readable for euros', () => {
+    const partsOf = formatNumber('en-US', perEuros, F(100));
+    expect(numberAsString(partsOf)).toEqual('100 per €');
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '100' },
+      {
+        partsOf: [
+          { type: 'unit-literal', value: ' ' },
+          { type: 'unit-group', value: 'per' },
+          { type: 'unit-literal', value: ' ' },
+          {
+            base: 'currency',
+            originalValue: 'euro',
+            type: 'unit',
+            value: '€',
+          },
+        ],
+        type: 'unit',
+        value: 'per €',
       },
     ]);
   });

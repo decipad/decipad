@@ -7,6 +7,7 @@ import {
   prettyForSymbol,
   simplifyUnits,
   singular,
+  TUnit,
   unitIsSymbol,
 } from '@decipad/language';
 import produce, { Draft } from 'immer';
@@ -116,7 +117,7 @@ const stringifyUnit = (
   const base =
     fullUnit?.superBaseQuantity === 'currency'
       ? 'currency'
-      : fullUnit?.baseQuantity;
+      : fullUnit?.baseQuantity || 'user-defined-unit';
   const isSymbol = unitIsSymbol(symbol);
   const multiPrefix = unit.multiplier ? F(unit.multiplier).valueOf() : 1;
   const prefix = multipliersToPrefixes[multiPrefix as AvailablePrefixes];
@@ -327,4 +328,28 @@ export function humanizeOutputOfValueAdjustingUnit<
     }
   }
   return [x, units];
+}
+
+function isUserDefinedUnit<TF extends FractionLike = FFraction>(
+  unit: TUnit<TF> | null
+): boolean {
+  if (!unit) {
+    return false;
+  }
+  const fullUnit = getUnitByName(unit.unit);
+  return (
+    unit != null &&
+    !fullUnit?.baseQuantity &&
+    new FFraction(unit.exp).equals(ONE) &&
+    new FFraction(unit.multiplier).equals(ONE)
+  );
+}
+
+export function isUserDefined<TF extends FractionLike = FFraction>(
+  unit: TUnits<TF> | null
+): boolean {
+  if (unit?.args.length === 1) {
+    return isUserDefinedUnit(unit.args[0]);
+  }
+  return false;
 }
