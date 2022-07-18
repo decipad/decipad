@@ -1,9 +1,4 @@
-import { useEffect } from 'react';
-import {
-  PlateComponent,
-  useTEditorState,
-  ELEMENT_PARAGRAPH,
-} from '@decipad/editor-types';
+import { PlateComponent, useTEditorState } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { atoms } from '@decipad/ui';
 import { isElementEmpty, isSelectionExpanded } from '@udecode/plate';
