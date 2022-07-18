@@ -1265,6 +1265,8 @@ let ParserRules = [
     symbols: [
       { literal: 'tiered' },
       '_',
+      { literal: '(' },
+      'expression',
       { literal: '{' },
       'tieredContents',
       { literal: '}' },
@@ -1307,7 +1309,7 @@ let ParserRules = [
   },
   {
     name: 'tieredDef',
-    symbols: ['expression', '_', { literal: ':' }, 'expression'],
+    symbols: ['expression', '_', { literal: ':' }, '_', 'expression'],
     postprocess: (d) =>
       addArrayLoc({
         type: 'tiered-def',
