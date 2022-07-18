@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
-import { cssVar } from '@decipad/ui';
 import { HTMLAttributes } from 'react';
+import { cssVar } from '../../primitives/index';
 
 export const floatingButtonStyles = css({
   backgroundColor: 'transparent',
