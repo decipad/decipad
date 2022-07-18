@@ -5,7 +5,7 @@ import {
 } from '@udecode/plate';
 import { FC } from 'react';
 import { MyMark, useTEditorRef } from '@decipad/editor-types';
-import { FloatingButton } from '@decipad/ui/src/atoms/FloatingButton/FloatingButton';
+import { atoms } from '@decipad/ui';
 import { dividerStyle } from '../../styles/divider';
 
 interface ToggleMarkButtonProps {
@@ -26,7 +26,7 @@ export const ToggleMarkButton = ({
   return (
     <>
       {divider && <div css={dividerStyle} />}
-      <FloatingButton
+      <atoms.FloatingButton
         className="toggle"
         isActive={isActive}
         onMouseDown={
@@ -36,7 +36,7 @@ export const ToggleMarkButton = ({
         }
       >
         {icon}
-      </FloatingButton>
+      </atoms.FloatingButton>
     </>
   );
 };
