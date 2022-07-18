@@ -1,4 +1,5 @@
 import percySnapshot from '@percy/playwright';
+import { Locator } from 'playwright-core';
 import {
   focusOnBody,
   keyPress,
@@ -23,10 +24,45 @@ describe('notebook content', () => {
     );
   });
 
-  it('can make bold using the toolbar', async () => {
-    const p = await page.locator(
-      'text=this is the content for the first paragraph'
+  // replace test to check multiple clicks.
+  // another test to check button state.
+
+  it('can make test bold, italic, underlines and strikethrough', async () => {
+    const p = page.locator('text=this is the content for the first paragraph');
+    await p.selectText();
+    await page.click('button:has-text("Bold")');
+    await page.click('button:has-text("Italic")');
+
+    // checks the actual text style.
+    const c = await p.evaluate((element) => [
+      window.getComputedStyle(element).getPropertyValue('font-weight'),
+      window.getComputedStyle(element).getPropertyValue('font-style'),
+    ]);
+
+    expect(c[0]).toBe('600');
+    expect(c[1]).toBe('italic');
+
+    // check if the bold and italic button are highlighted.
+    // by checking the stroke width on their path svgs.
+    const boldButtonPaths = page.locator(
+      'button:has-text("Bold") div svg path'
     );
+    const boldPathNums = await boldButtonPaths.count();
+
+    // I tried to use pathElements.evaluateAll but it didn't like it.
+    for (let i = 0; i < boldPathNums; i += 1) {
+      const el = boldButtonPaths.nth(i);
+
+      // eslint-disable-next-line
+      const strokeWidth = await el.evaluate((element) =>
+        window.getComputedStyle(element).getPropertyValue('stroke-width')
+      );
+      expect(strokeWidth).toBe('2px');
+    }
+  });
+
+  it('can make bold using the toolbar', async () => {
+    const p = page.locator('text=this is the content for the first paragraph');
     await p.selectText();
 
     await percySnapshot(page, 'Notebook: Text Toolbar');
