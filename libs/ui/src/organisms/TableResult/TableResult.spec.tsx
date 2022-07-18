@@ -58,4 +58,4 @@ describe('dimensions', () => {
 
     expect(dimensions).toHaveLength(2);
   });
-
+});
