@@ -9,7 +9,7 @@ import {
   singular,
   unitIsSymbol,
 } from '@decipad/language';
-import produce from 'immer';
+import produce, { Draft } from 'immer';
 import { TUnits } from 'libs/language/src/type/unit-type';
 
 const TWO = new FFraction(2);
@@ -265,7 +265,7 @@ export const formatUnitArgs = (
 
 export function formatUnitAsParts<TF extends FractionLike = FFraction>(
   _locale: string,
-  units: TUnits<TF>,
+  units: TUnits<TF> | null,
   value: FFraction = TWO,
   prettify = true,
   previousLength = 0
@@ -319,7 +319,9 @@ export function humanizeOutputOfValueAdjustingUnit<
     if (Math.abs(orderOf) >= 3) {
       const multiplier = 10 ** -orderOf;
       const newUnit = produce(units, (uns) => {
-        uns.args[0].multiplier = uns.args[0].multiplier.div(multiplier);
+        uns.args[0].multiplier = new FFraction(uns.args[0].multiplier).div(
+          multiplier
+        ) as never as Draft<TF>; // fixme: fuck, @pgte
       });
       return [x.mul(multiplier), newUnit];
     }

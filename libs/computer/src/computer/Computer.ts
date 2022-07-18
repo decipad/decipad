@@ -565,9 +565,9 @@ export class Computer {
   formatNumber(
     unit: FUnits | null,
     value: FractionLike,
-    decimalPlaces?: number
+    formatArgs?: Intl.NumberFormatOptions
   ): string {
-    const numberParts = formatNumber(this.locale, unit, value, decimalPlaces);
+    const numberParts = formatNumber(this.locale, unit, value, formatArgs);
     return numberAsString(numberParts);
   }
 

@@ -1,6 +1,6 @@
-import { FC } from 'react';
-import { css } from '@emotion/react';
 import { useComputer } from '@decipad/react-contexts';
+import { css } from '@emotion/react';
+import { FC } from 'react';
 import { CodeResultProps } from '../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
 
@@ -33,7 +33,7 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
 
   return (
     <Tooltip trigger={trigger}>
-      ~ {computer.formatNumber(type.unit, value, 10)}
+      ~ {computer.formatNumber(type.unit, value, { maximumFractionDigits: 5 })}
     </Tooltip>
   );
 };
