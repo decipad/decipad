@@ -332,13 +332,64 @@ describe('formatNumber', () => {
       null,
       F(100000000000000000000000000000000000)
     );
+    expect(numberAsString(partsOf)).toEqual('100E33');
     expect(partsOf).toEqual([
-      { type: 'integer', value: '1' },
+      { type: 'integer', value: '100' },
       { type: 'exponentSeparator', value: 'E' },
-      { type: 'exponentInteger', value: '35' },
+      { type: 'exponentInteger', value: '33' },
     ]);
-    expect(numberAsString(partsOf)).toEqual('1E35');
   });
+
+  it('can format an insanely large negative number', () => {
+    const partsOf = formatNumber(
+      locale,
+      null,
+      F(-100000000000000000000000000000000000)
+    );
+    expect(partsOf).toEqual([
+      { type: 'minusSign', value: '-' },
+      { type: 'integer', value: '100' },
+      { type: 'exponentSeparator', value: 'E' },
+      { type: 'exponentInteger', value: '33' },
+    ]);
+    expect(numberAsString(partsOf)).toEqual('-100E33');
+  });
+
+  it('can format an insanely large negative fraction', () => {
+    const partsOf = formatNumber(
+      locale,
+      null,
+      F(-1, 100000000000000000000000000000000000)
+    );
+    expect(numberAsString(partsOf)).toEqual('-10E-36');
+    expect(partsOf).toEqual([
+      { type: 'minusSign', value: '-' },
+      { type: 'integer', value: '10' },
+      { type: 'exponentSeparator', value: 'E' },
+      { type: 'exponentMinusSign', value: '-' },
+      { type: 'exponentInteger', value: '36' },
+    ]);
+  });
+
+  it('can format an insanely large fraction', () => {
+    const partsOf = formatNumber(
+      locale,
+      null,
+      F(1, 100000000000000000000000000000000000)
+    );
+    expect(partsOf).toEqual([
+      { type: 'integer', value: '10' },
+      { type: 'exponentSeparator', value: 'E' },
+      { type: 'exponentMinusSign', value: '-' },
+      { type: 'exponentInteger', value: '36' },
+    ]);
+    expect(numberAsString(partsOf)).toEqual('10E-36');
+  });
+
+  // same four tests with units, and composed units
+  // 0 usd is not a fraction of usd
+  // 0 of a unit or invented unit can be
+  // what about numbers between 0.001 and 0.0000000001 (or whatever is 12)
 
   it('can format one dollar', () => {
     const partsOf = formatNumber(

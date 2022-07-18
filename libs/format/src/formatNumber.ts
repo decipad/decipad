@@ -63,7 +63,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       const currency = getCurrency(unit);
       args.currency = currency.unit.toLocaleUpperCase();
       if (largeNumber) {
-        args.notation = 'scientific';
+        args.notation = 'engineering';
       }
       partsOf = new Intl.NumberFormat(locale, args)
         .formatToParts(valOf)
@@ -87,7 +87,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       };
       if (isUserDefined(normalizeUnitsOf(unit))) {
         if (largeNumber) {
-          args.notation = 'scientific';
+          args.notation = 'engineering';
         }
         args.style = 'unit';
         // NumberFormat doesnt accept any unit
@@ -115,7 +115,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
         }
 
         if (largeNumber) {
-          args.notation = 'scientific';
+          args.notation = 'engineering';
         }
 
         partsOf = new Intl.NumberFormat(locale, args).formatToParts(
@@ -151,7 +151,11 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   } else {
     partsOf = new Intl.NumberFormat(locale, {
       ...formattingOptions,
-      ...(largeNumber ? { notation: 'scientific' } : {}),
+      ...(largeNumber ||
+      (fraction.mod(10).compare(0) !== 0 &&
+        fraction.compare(new FFraction(0.01)) < 0)
+        ? { notation: 'engineering', maximumFractionDigits: 20 }
+        : {}),
     }).formatToParts(fraction.valueOf());
   }
 
