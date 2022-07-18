@@ -1132,7 +1132,7 @@ describe('formatNumber', () => {
       });
     });
 
-    describe('scientific notation formatting rules', () => {});
+    it.todo('scientific notation formatting rules');
   });
   describe('rules overwrite', () => {
     it('0.(3) with different fractionDigits', () => {
