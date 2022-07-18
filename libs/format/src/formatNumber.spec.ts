@@ -8,6 +8,8 @@ import {
   metersPerDay,
   metersPerSecond,
   perBanana,
+  perDay,
+  perEuros,
   u,
   U,
   usd,
@@ -214,6 +216,16 @@ describe('formatNumber', () => {
           },
         ]);
       });
+      it('90,000 m/day = 90 km/day', () => {
+        const partsOf = formatNumber(locale, metersPerDay, F(90000));
+        expect(numberAsString(partsOf)).toEqual('90K meters per day');
+      });
+
+      it('90,000 m/second = 90 km/second', () => {
+        const partsOf = formatNumber(locale, metersPerSecond, F(90000));
+        expect(numberAsString(partsOf)).toEqual('90K m per second');
+      });
+
       it('1/90000 meters = 11.11 μm', () => {
         const partsOf = formatNumber(locale, U(u('m')), F(1, 90000));
         expect(partsOf).toEqual([
@@ -293,9 +305,13 @@ describe('formatNumber', () => {
         ]);
         expect(numberAsString(partsOf)).toEqual('69 m⁻⁴²⁰');
       });
-      it('1,000,000,000 meters = 1 trillion meters', () => {
+      it('1,000,000,000 meters = 1 terameters', () => {
         const partsOf = formatNumber(locale, U(u('meters')), F(1000000000000));
-        expect(numberAsString(partsOf)).toEqual('1 trillion meters');
+        expect(numberAsString(partsOf)).toEqual('1 terameters');
+      });
+      it('1,000,000 meters = 1 gigameters', () => {
+        const partsOf = formatNumber(locale, U(u('meters')), F(1000000000));
+        expect(numberAsString(partsOf)).toEqual('1 gigameters');
       });
 
       it('1,000,000,000 meters/day = 1T meters per day', () => {
@@ -715,6 +731,35 @@ describe('formatNumber', () => {
         ]);
         expect(numberAsString(partsOf)).toEqual('10K $ per day');
       });
+      it('90,000 usd/day = 90K $ per day', () => {
+        const partsOf = formatNumber(locale, usdPerDay, F(90000));
+        expect(numberAsString(partsOf)).toEqual('90K $ per day');
+      });
+
+      it('1,000,000,000 usd = 1 T$', () => {
+        const partsOf = formatNumber(locale, U(u('usd')), F(1000000000000));
+        expect(numberAsString(partsOf)).toEqual('1 T$');
+      });
+      it('1,000,000 meters = 1 G$', () => {
+        const partsOf = formatNumber(locale, U(u('usd')), F(1000000000));
+        expect(numberAsString(partsOf)).toEqual('1 G$');
+        expect(partsOf).toEqual([
+          { type: 'integer', value: '1' },
+          {
+            partsOf: [
+              { type: 'unit-prefix', value: 'G' },
+              {
+                base: 'currency',
+                originalValue: 'usd',
+                type: 'unit',
+                value: '$',
+              },
+            ],
+            type: 'unit',
+            value: 'G$',
+          },
+        ]);
+      });
     });
     describe('user defined units', () => {
       it('1/1000 kbananas = 1 banana', () => {
@@ -905,6 +950,19 @@ describe('formatNumber', () => {
             value: 'per banana',
           },
         ]);
+      });
+      it('90,000 banana/day = 90 banana/day', () => {
+        const partsOf = formatNumber(locale, bananasPerDay, F(90000));
+        expect(numberAsString(partsOf)).toEqual('90K bananas per day');
+      });
+
+      it('1,000,000,000 meters = 1 trillion bananas', () => {
+        const partsOf = formatNumber(locale, U(u('banana')), F(1000000000000));
+        expect(numberAsString(partsOf)).toEqual('1 trillion bananas');
+      });
+      it('1,000,000 meters = 1 billion bananas', () => {
+        const partsOf = formatNumber(locale, U(u('banana')), F(1000000000));
+        expect(numberAsString(partsOf)).toEqual('1 billion bananas');
       });
     });
 

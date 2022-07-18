@@ -318,11 +318,12 @@ export function humanizeOutputOfValueAdjustingUnit<
 
   if (units?.args.length === 1) {
     if (Math.abs(orderOf) >= 3) {
-      const multiplier = 10 ** -orderOf;
+      const multiplier = new FFraction(10).pow(-orderOf);
       const newUnit = produce(units, (uns) => {
-        uns.args[0].multiplier = new FFraction(uns.args[0].multiplier).div(
+        const toFraction = new FFraction(uns.args[0].multiplier);
+        uns.args[0].multiplier = toFraction.div(
           multiplier
-        ) as never as Draft<TF>; // fixme: fuck, @pgte
+        ) as never as Draft<TF>;
       });
       return [x.mul(multiplier), newUnit];
     }
