@@ -33,4 +33,4 @@ matchDef -> expression _ ":" _ expression              {%
                                                           }, d)
                                                         %}
 
-matchDefSep -> (__n | _ "," _)                             {% id %}
+matchDefSep -> (__n | _ "," _)                         {% id %}
