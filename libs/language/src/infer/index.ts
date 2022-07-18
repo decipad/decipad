@@ -223,9 +223,8 @@ export const inferExpression = wrap(
         const [name, ...args] = expr.args;
         return expandDirectiveToType(expr, ctx, name, args);
       }
-      case 'match': {
+      case 'match':
         return inferMatch(ctx, expr);
-      }
     }
   }
 );
