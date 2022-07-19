@@ -15,21 +15,20 @@ import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
 
 const lineNumberWidth = '22px';
-const minTdWidth = '80px';
 
 const tdBaseStyles = css(p14Medium, {
-  overflow: 'visible',
   alignItems: 'center',
-  whiteSpace: 'nowrap',
-  minWidth: minTdWidth,
-  cursor: 'default',
 
   background: cssVar('backgroundColor'),
 
   minHeight: table.tdMinHeight,
-  verticalAlign: 'middle',
 
-  lineHeight: table.cellLineHeight,
+  minWidth: table.tdMinWidth,
+  maxWidth: table.tdMaxWidth,
+  cursor: 'default',
+  verticalAlign: 'middle',
+  paddingTop: '8px',
+  paddingBottom: '8px',
 });
 
 const tdPlaceholderStyles = css({
@@ -58,9 +57,7 @@ const tdPlaceholderStyles = css({
   },
 });
 
-const tdGridStyles = {
-  display: 'grid',
-};
+const tdGridStyles = {};
 
 const editableStyles = css({
   paddingLeft: '12px',
