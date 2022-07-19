@@ -23,3 +23,14 @@ export function convertToMultiplierUnit(
   const multiplier = multipliersFor(units);
   return n.div(multiplier);
 }
+
+export function fromMultiplierUnit(
+  n: Fraction,
+  units: Units | SerializedUnits | null
+): Fraction {
+  if (!units) {
+    return n;
+  }
+  const multiplier = multipliersFor(units);
+  return n.mul(multiplier);
+}

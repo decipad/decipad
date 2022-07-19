@@ -205,7 +205,7 @@ describe('formatNumber', () => {
       it('1/1000 km = 1m', () => {
         const partsOf = formatNumber(
           locale,
-          U(u('m', { multiplier: new FFraction(1000) })),
+          { type: 'units', args: [parseUnit('km')] },
           F(1, 1000)
         );
         expect(numberAsString(partsOf)).toEqual('1 m');
@@ -848,22 +848,22 @@ describe('formatNumber', () => {
           },
         ]);
       });
-      it('1 kilobananas = 1 kilobanana', () => {
+      it('1 kilobanana = 1 kilobanana', () => {
         const partsOf = formatNumber(
           locale,
-          U(u('banana', { multiplier: new FFraction(1000) })),
+          { type: 'units', args: [parseUnit('kilobanana')] },
           F(1)
         );
-        expect(numberAsString(partsOf)).toEqual('1 kilobanana');
+        expect(numberAsString(partsOf)).toEqual('1 kilobananas');
         expect(partsOf).toEqual([
           { type: 'integer', value: '1' },
           {
             partsOf: [
               { type: 'unit-prefix', value: 'kilo' },
-              { base: 'user-defined-unit', type: 'unit', value: 'banana' },
+              { base: 'user-defined-unit', type: 'unit', value: 'bananas' },
             ],
             type: 'unit',
-            value: 'kilobanana',
+            value: 'kilobananas',
           },
         ]);
       });
@@ -880,25 +880,6 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('1 thousand bananas');
       });
 
-      it('1 kilobanana = 1 kilobanana', () => {
-        const partsOf = formatNumber(
-          locale,
-          U(u('banana', { multiplier: new FFraction(1000) })),
-          F(1)
-        );
-        expect(numberAsString(partsOf)).toEqual('1 kilobanana');
-        expect(partsOf).toEqual([
-          { type: 'integer', value: '1' },
-          {
-            partsOf: [
-              { type: 'unit-prefix', value: 'kilo' },
-              { base: 'user-defined-unit', type: 'unit', value: 'banana' },
-            ],
-            type: 'unit',
-            value: 'kilobanana',
-          },
-        ]);
-      });
       it('90,000 bananas = 90 thousand bananas', () => {
         const partsOf = formatNumber(locale, U(u('banana')), F(90000));
         expect(numberAsString(partsOf)).toEqual('90 thousand bananas');

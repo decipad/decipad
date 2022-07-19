@@ -1,5 +1,9 @@
 import FFraction, { FractionLike } from '@decipad/fraction';
-import { normalizeUnitsOf, TUnits } from '@decipad/language';
+import {
+  convertToMultiplierUnit,
+  normalizeUnitsOf,
+  TUnits,
+} from '@decipad/language';
 import pluralize from 'pluralize';
 import {
   formatUnitAsParts,
@@ -48,7 +52,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
 ): DeciNumberFormat[] {
   // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat
 
-  const fraction = new FFraction(number);
+  let fraction = new FFraction(number);
   const valOf = fraction.valueOf();
   const largeNumber = Math.abs(valOf) > 1e12;
 
@@ -56,7 +60,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
 
   if (unit) {
     const units = normalizeUnitsOf(unit);
-
+    fraction = convertToMultiplierUnit(fraction, units); // why?
     if (isCurrency(units)) {
       const args = {
         ...formattingOptions,
@@ -87,6 +91,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       const args = {
         ...formattingOptions,
       };
+
       if (isUserDefined(normalizeUnitsOf(unit))) {
         if (largeNumber) {
           args.notation = 'engineering';

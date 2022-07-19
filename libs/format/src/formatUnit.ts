@@ -8,10 +8,11 @@ import {
   simplifyUnits,
   singular,
   TUnit,
+  TUnits,
   unitIsSymbol,
 } from '@decipad/language';
 import produce, { Draft } from 'immer';
-import { TUnits } from 'libs/language/src/type/unit-type';
+import { fromMultiplierUnit } from 'libs/language/src/type';
 
 const TWO = new FFraction(2);
 
@@ -337,13 +338,17 @@ export function humanizeOutputOfValueAdjustingUnit<
 >(x: FFraction, units: TUnits<TF> | null): [FFraction, TUnits<TF> | null] {
   // adjust number to order of magniture in 3s (K, M, T, G etc)
   const orderOf = optimalOrderOfMagnitude(x);
+  //
+  // because in formatNumber we do the opposite
+  //
+  //
 
   if (units?.args.length === 1) {
     if (Math.abs(orderOf) >= 3) {
       const multiplier = new FFraction(10).pow(-orderOf);
       const newUnit = produce(units, (uns) => {
         const toFraction = new FFraction(uns.args[0].multiplier);
-        uns.args[0].multiplier = toFraction.div(
+        uns.args[0].multiplier = fromMultiplierUnit(toFraction, units).div(
           multiplier
         ) as never as Draft<TF>;
       });
