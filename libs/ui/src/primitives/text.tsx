@@ -4,7 +4,7 @@ import { cssVar, setCssVar } from './var';
 
 /** When the browser is being automated by a test driver, use the fallback font */
 const simpleFontIfTesting = (font: string, fallback: string) => {
-  if ('navigator' in globalThis && navigator.webdriver) {
+  if (globalThis.navigator?.webdriver) {
     return fallback;
   }
   return `${font}, ${fallback}`;
