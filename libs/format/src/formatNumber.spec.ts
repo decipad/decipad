@@ -201,6 +201,29 @@ describe('formatNumber', () => {
           },
         ]);
       });
+
+      it('23/2 km = 11.5 km', () => {
+        const partsOf = formatNumber(
+          locale,
+          U(u('m', { multiplier: new FFraction(1000) })),
+          F(23, 2)
+        );
+        expect(numberAsString(partsOf)).toEqual('11.5 km');
+        expect(partsOf).toEqual([
+          { type: 'integer', value: '11' },
+          { type: 'decimal', value: '.' },
+          { type: 'fraction', value: '5' },
+          {
+            partsOf: [
+              { type: 'unit-prefix', value: 'k' },
+              { base: 'length', type: 'unit', value: 'm' },
+            ],
+            type: 'unit',
+            value: 'km',
+          },
+        ]);
+      });
+
       it('90,000 m = 90 km', () => {
         const partsOf = formatNumber(locale, U(u('m')), F(90000));
         expect(numberAsString(partsOf)).toEqual('90 km');
@@ -428,6 +451,20 @@ describe('formatNumber', () => {
           { type: 'integer', value: '100' },
         ]);
         expect(numberAsString(partsOf)).toEqual('-$100');
+      });
+
+      it('11.5 gbp = £11.5', () => {
+        const partsOf = formatNumber(
+          locale,
+          { type: 'units', args: [parseUnit('gbp')] },
+          F(23, 2)
+        );
+        expect(numberAsString(partsOf)).toEqual('£11.5');
+      });
+
+      it('$11.5/day = 11.5 $ per day', () => {
+        const partsOf = formatNumber(locale, usdPerDay, F(23, 2));
+        expect(numberAsString(partsOf)).toEqual('11.5 $ per day');
       });
 
       it('100 usd = $100', () => {
