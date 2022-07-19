@@ -24,5 +24,7 @@ export const evaluateMatch = async (
       return matchDefValue;
     }
   }
-  throw new RuntimeError('None of the match matchers matched');
+  throw new RuntimeError(
+    'None of the match condition were true. At least one of the conditions must be true.'
+  );
 };

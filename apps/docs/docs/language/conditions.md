@@ -37,3 +37,22 @@ Stars = if Points > 6
 ```
 
 > If you're wondering, no, you can't have an `if` without the `else`. If you did, you wouldn't be able to determine the type of an expression, and that can lead to a whole mess of programming errors that you may want to avoid.
+
+## Decision Tables (Match)
+
+Sometimes you might want to test a group of conditions and return a certain value when you found a true statement. This can be achieved using `match{}`.
+
+Take a look at the following example:
+
+```deci live
+Performance = "Exceeds"
+
+Bonus = match {
+Performance == "Meets": 0%
+Performance == "Exceeds": 2%
+Performance == "Greatly exceeds": 3%
+}
+==> 0.02
+```
+
+Here the `Bonus` is `0.02` because the `Performance` matches `Exceeds`. If `Performace` matched "Meets" the `Bonus` would be `0`.
