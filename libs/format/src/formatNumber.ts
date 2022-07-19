@@ -156,7 +156,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       ...(largeNumber ||
       (fraction.mod(10).compare(0) !== 0 &&
         fraction.compare(new FFraction(0.01)) < 0)
-        ? { notation: 'engineering', maximumFractionDigits: 20 }
+        ? { notation: 'engineering', maximumFractionDigits: 5 }
         : {}),
     }).formatToParts(fraction.valueOf());
   }

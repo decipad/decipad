@@ -73,6 +73,23 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('0.33');
       });
 
+      it('1/27.932.716.234.532.345.672.234.567 = 35.80031×10⁻²⁷', () => {
+        const partsOf = formatNumber(
+          locale,
+          null,
+          F(1n, 27932716234532345672234567n)
+        );
+        expect(partsOf).toEqual([
+          { type: 'integer', value: '35' },
+          { type: 'decimal', value: '.' },
+          { type: 'fraction', value: '80031' },
+          { originalValue: 'E', type: 'exponentSeparator', value: '×10' },
+          { originalValue: '-', type: 'exponentMinusSign', value: '⁻' },
+          { originalValue: '27', type: 'exponentInteger', value: '²⁷' },
+        ]);
+        expect(numberAsString(partsOf)).toEqual('35.80031×10⁻²⁷');
+      });
+
       it('1,000 in 56 parts = 17.86 each', () => {
         const partsOf = formatNumber(locale, null, F(1000, 56));
         expect(partsOf).toEqual([

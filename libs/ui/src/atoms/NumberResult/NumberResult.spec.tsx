@@ -35,24 +35,24 @@ it('renders decimal value', async () => {
 
 it('renders super small decimal value', async () => {
   const { container } = render(<NumberResult {...await runCode(`10^-20`)} />);
-  expect(container.textContent).toMatchInlineSnapshot(`"0"`);
+  expect(container.textContent).toMatchInlineSnapshot(`"10×10⁻²¹"`);
 });
 
 it('renders super super small decimal value', async () => {
   const { container } = render(<NumberResult {...await runCode(`10^-101`)} />);
-  expect(container.textContent).toMatchInlineSnapshot(`"0"`);
+  expect(container.textContent).toMatchInlineSnapshot(`"10×10⁻¹⁰²"`);
 });
 
 it('rounds fraction', async () => {
   const { container } = render(
     <NumberResult {...await runCode(`1/27932716234532345672234567`)} />
   );
-  expect(container.textContent).toMatchInlineSnapshot(`"0"`);
+  expect(container.textContent).toMatchInlineSnapshot(`"35.80031×10⁻²⁷"`);
 });
 
 it('renders huge number', async () => {
   const { container } = render(<NumberResult {...await runCode(`10^101`)} />);
-  expect(container.textContent).toMatchInlineSnapshot(`"1E101"`);
+  expect(container.textContent).toMatchInlineSnapshot(`"100×10⁹⁹"`);
 });
 
 it('renders repetitive decimal', async () => {
@@ -65,13 +65,13 @@ it('shows approximation of long decimal', async () => {
     const { container } = render(
       <NumberResult {...await runCode(`5.81 / 41248.20`)} />
     );
-    expect(container.textContent).toMatchInlineSnapshot(`"0"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"140.85463×10⁻⁶"`);
   }
   {
     const { container } = render(
       <NumberResult {...await runCode(`0.000007 / 2`)} />
     );
-    expect(container.textContent).toMatchInlineSnapshot(`"0"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"3.5×10⁻⁶"`);
   }
 });
 
@@ -88,5 +88,83 @@ describe('units', () => {
       <NumberResult {...await runCode('1 banana + 1 banana')} />
     );
     expect(container.textContent).toMatchInlineSnapshot(`"2 bananas"`);
+  });
+
+  it('renders in stuff', async () => {
+    const { container } = render(
+      <NumberResult {...await runCode('1 decimeter in centimeter')} />
+    );
+    expect(container.textContent).toMatchInlineSnapshot(`"10 centimeter"`);
+  });
+
+  it('can operate crazy numbers', async () => {
+    const { container } = render(
+      <NumberResult {...await runCode('69 m^420 in ft^420')} />
+    );
+    expect(container.textContent).toMatchInlineSnapshot(`"? ft⁴²⁰"`);
+  });
+
+  it('can operate crazy numbers (2)', async () => {
+    const { container } = render(
+      <NumberResult {...await runCode('69 m^100 in ft^100')} />
+    );
+    expect(container.textContent).toMatchInlineSnapshot(`"∞ ft¹⁰⁰"`);
+  });
+
+  it('knows heavy', async () => {
+    const { container } = render(
+      <NumberResult {...await runCode('1 pound in kg')} />
+    );
+    expect(container.textContent).toMatchInlineSnapshot(`"0.45 kg"`);
+  });
+
+  it('can count mississipis', async () => {
+    const { container } = render(
+      <NumberResult
+        {...await runCode(
+          '1 Mississippi 2 Mississippi 3 Mississippi 4 Mississippi 5 Mississippi 6 Mississippi 7 Mississippi 8 Mississippi 9 Mississippi 10 Mississippi'
+        )}
+      />
+    );
+    expect(container.textContent).toMatchInlineSnapshot(
+      `"3,628,800 Mississippis¹⁰"`
+    );
+  });
+
+  it('dont loose my cash', async () => {
+    const { container } = render(
+      <NumberResult {...await runCode('12.5 gbp/day')} />
+    );
+    expect(container.textContent).toMatchInlineSnapshot(`"12.5 £ per day"`);
+  });
+
+  it('my kilos', async () => {
+    const { container } = render(
+      <NumberResult {...await runCode('21.75 kg')} />
+    );
+    expect(container.textContent).toMatchInlineSnapshot(`"21.75 kg"`);
+  });
+
+  it('my liters', async () => {
+    const { container } = render(
+      <NumberResult {...await runCode('0.001 liters / km')} />
+    );
+    expect(container.textContent).toMatchInlineSnapshot(`"1 centiliters / km"`);
+  });
+
+  it('my minutes', async () => {
+    const { container } = render(
+      <NumberResult {...await runCode('5 minutes/kilometer')} />
+    );
+    expect(container.textContent).toMatchInlineSnapshot(
+      `"5 minutes per kilometer"`
+    );
+  });
+
+  it('£/kWh', async () => {
+    const { container } = render(
+      <NumberResult {...await runCode('5 £/kWh')} />
+    );
+    expect(container.textContent).toMatchInlineSnapshot(`"5 £ per kWh"`);
   });
 });
