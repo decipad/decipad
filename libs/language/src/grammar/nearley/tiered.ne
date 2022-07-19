@@ -4,7 +4,7 @@
 ### Tiered ###
 ##############
 
-tiered -> "tiered" _ "(" expression "{" tieredContents "}"             {%
+tiered -> "tiered" _ "(" expression ")" "{" tieredContents "}"             {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'tiered',
