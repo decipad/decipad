@@ -41,7 +41,7 @@ export interface ErrorBlockProps {
 
 export const ErrorBlock: React.FC<ErrorBlockProps> = ({ errorRef }) => {
   return (
-    <div css={errorBlockBlock}>
+    <div css={errorBlockBlock} contentEditable={false}>
       <div css={errorBlockWrapperStyles}>
         <div css={errorBlockRowStyles}>
           <span css={errorMessageStypes}>
