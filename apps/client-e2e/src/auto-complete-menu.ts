@@ -26,7 +26,9 @@ describe('auto complete menu', () => {
     });
     // Wait for result to appear. Avoids flaky snapshots.
     await waitForExpect(async () => {
-      expect(await page.$("span:has-text('1 MyV')")).not.toBeNull();
+      expect(
+        (await page.$$("span:has-text('1 MyV')")).length
+      ).toBeGreaterThanOrEqual(1);
     });
     await percySnapshot(page, 'Auto Complete Menu: Open');
   });
