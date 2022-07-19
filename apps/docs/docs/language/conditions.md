@@ -56,3 +56,18 @@ Performance == "Greatly exceeds": 3%
 ```
 
 Here the `Bonus` is `0.02` because the `Performance` matches `Exceeds`. If `Performace` matched "Meets" the `Bonus` would be `0`.
+
+
+You can also combine decision tables with [a custom formula](/docs/language/formulas#custom-formulas) to make them easy to reuse. Take a look at this example:
+
+```deci live
+grade(g) = match {
+  g >= 90%: "A"
+  g >= 80%: "B"
+  g >= 70%: "C"
+  g >= 60%: "D"
+  g >= 0: "F"
+}
+```
+
+Here we are defining [a custom formula](/docs/language/formulas#custom-formulas) `grade(g)` that we can use on another code block or even on a table. How cool is that?
