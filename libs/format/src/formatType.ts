@@ -20,7 +20,7 @@ export function formatType(
 export function formatTypeInner(
   locale: string,
   type: SerializedType,
-  { isTableColumn = false }: { isTableColumn?: boolean } = {}
+  { isTableColumn }: { isTableColumn: boolean }
 ): string {
   switch (type.kind) {
     case 'boolean':
