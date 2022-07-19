@@ -26,6 +26,7 @@ const numberToSubOrSuperscript: Record<string, string[]> = {
   '7': ['₇', '⁷'],
   '8': ['₈', '⁸'],
   '9': ['₉', '⁹'],
+  '+': ['₊', '⁺'], // minus
   '-': ['₋', '⁻'], // minus
   '.': ['·', '˙'], // dot
   '/': ['/', 'ᐟ'], // slash
@@ -93,6 +94,15 @@ const isInteger = (f: FractionLike): boolean => {
   return Number(f.d) === 1;
 };
 
+export function prettyENumbers(
+  exponent: string,
+  show10 = false,
+  coefficient = '1'
+): string {
+  return `${+coefficient === 1 ? '' : coefficient}${
+    show10 ? ' ×10' : ''
+  }${exponent.replace('+', '').replace(/./g, scriptFromNumber)}`.trim();
+}
 export interface UnitPart {
   type:
     | 'unit'
@@ -122,35 +132,47 @@ const stringifyUnit = (
   const multiPrefix = unit.multiplier ? F(unit.multiplier).valueOf() : 1;
   const prefix = multipliersToPrefixes[multiPrefix as AvailablePrefixes];
 
-  const result: UnitPart[] = [
-    prefix != null
-      ? isSymbol
-        ? {
-            type: 'unit-prefix',
-            value: prefix[0],
-          }
-        : {
-            type: 'unit-prefix',
-            value: prefix[1],
-          }
-      : {
-          type: 'unit-prefix',
-          value: multiPrefix.toString(),
-        },
-    prettify && pretty
-      ? {
-          type: 'unit',
-          originalValue:
-            unit.baseSuperQuantity === 'currency' ? pretty : unit.unit,
-          value: pretty,
-          base,
-        }
-      : {
-          type: 'unit',
-          value: unit.unit,
-          base,
-        },
-  ];
+  const result: UnitPart[] = [];
+
+  if (prefix != null) {
+    if (isSymbol) {
+      result.push({
+        type: 'unit-prefix',
+        value: prefix[0],
+      });
+    } else {
+      result.push({
+        type: 'unit-prefix',
+        value: prefix[1],
+      });
+    }
+  } else {
+    const [coefficient, exponent] = multiPrefix.toString().split('e');
+    result.push({
+      type: 'unit-exponent',
+      originalValue: multiPrefix.toString(),
+      value: prettyENumbers(exponent, true, coefficient),
+    });
+    result.push({
+      type: 'unit-literal',
+      value: ' ',
+    });
+  }
+
+  if (prettify && pretty) {
+    result.push({
+      type: 'unit',
+      originalValue: unit.baseSuperQuantity === 'currency' ? pretty : unit.unit,
+      value: pretty,
+      base,
+    });
+  } else {
+    result.push({
+      type: 'unit',
+      value: unit.unit,
+      base,
+    });
+  }
 
   const { exp: _exp } = unit;
   const exp = F(_exp);
@@ -161,7 +183,7 @@ const stringifyUnit = (
       : `${[Math.sign(Number(exp.s)) === -1 && '-', exp.n, '/', exp.d]
           .filter(Boolean)
           .join('')}`;
-    const prettyExp = strExp.replace(/./g, scriptFromNumber);
+    const prettyExp = prettyENumbers(strExp);
 
     //
     // when we say per kg, it means kg^-1

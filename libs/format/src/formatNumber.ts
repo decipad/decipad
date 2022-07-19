@@ -5,11 +5,13 @@ import {
   formatUnitAsParts,
   humanizeOutputOfValueAdjustingUnit,
   isUserDefined,
+  prettyENumbers,
   UnitPart,
 } from './formatUnit';
 import { getCurrency, getPrettyCurrency, isCurrency } from './getCurrency';
 
 type DeciNumberFormat = Intl.NumberFormatPart & {
+  originalValue?: string;
   partsOf?: UnitPart[];
 };
 
@@ -159,7 +161,50 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     }).formatToParts(fraction.valueOf());
   }
 
-  return partsOf;
+  const ret: DeciNumberFormat[] = [];
+  // control if we mutated the object
+  let firstExponent: number;
+  let unclean = false;
+  let iForParts = 0;
+  partsOf.map((e) => {
+    if (e.type === 'exponentSeparator' && !firstExponent) {
+      firstExponent = iForParts;
+    }
+    if (e.type === 'exponentInteger' || e.type === 'exponentMinusSign') {
+      // ignore 1E0 which is just 1.
+      if (!(e.type === 'exponentInteger' && e.value === '0')) {
+        if (e.type === 'exponentInteger') {
+          unclean = true;
+          ret.push({ type: 'exponentSeparator', value: '×10' });
+          iForParts++;
+        }
+        ret.push({
+          type: e.type,
+          originalValue: e.value,
+          value: prettyENumbers(e.value),
+        });
+        iForParts++;
+      } else {
+        // we ignored at least one item
+        unclean = true;
+      }
+    } else {
+      ret.push(e);
+      iForParts++;
+    }
+  });
+
+  return ret.filter((_, pos) => {
+    if (unclean) {
+      // remove first exponentSeparator
+      const firstExpAt = ret.findIndex(
+        (e, i) => e.type === 'exponentSeparator' && i === firstExponent
+      );
+
+      return firstExpAt !== pos;
+    }
+    return true;
+  });
 }
 
 export type FormatNumber = typeof formatNumber;

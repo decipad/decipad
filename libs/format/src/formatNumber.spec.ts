@@ -123,52 +123,52 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('1 trillion');
       });
 
-      it('100,000,000,000,000,000,000,000,000,000,000,000 = 100E33', () => {
+      it('100,000,000,000,000,000,000,000,000,000,000,000 = 100×10⁻³³', () => {
         const partsOf = formatNumber(
           locale,
           null,
           F(100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('100E33');
+        expect(numberAsString(partsOf)).toEqual('100×10³³');
         expect(partsOf).toEqual([
           { type: 'integer', value: '100' },
-          { type: 'exponentSeparator', value: 'E' },
-          { type: 'exponentInteger', value: '33' },
+          { type: 'exponentSeparator', value: '×10' },
+          { type: 'exponentInteger', originalValue: '33', value: '³³' },
         ]);
       });
 
-      it('-100,000,000,000,000,000,000,000,000,000,000,000 = -100E33', () => {
+      it('-100,000,000,000,000,000,000,000,000,000,000,000 = -100×10³³', () => {
         const partsOf = formatNumber(
           locale,
           null,
           F(-100000000000000000000000000000000000)
         );
+        expect(numberAsString(partsOf)).toEqual('-100×10³³');
         expect(partsOf).toEqual([
           { type: 'minusSign', value: '-' },
           { type: 'integer', value: '100' },
-          { type: 'exponentSeparator', value: 'E' },
-          { type: 'exponentInteger', value: '33' },
+          { type: 'exponentSeparator', value: '×10' },
+          { originalValue: '33', type: 'exponentInteger', value: '³³' },
         ]);
-        expect(numberAsString(partsOf)).toEqual('-100E33');
       });
 
-      it('-1/100,000,000,000,000,000,000,000,000,000,000,000 = -10E-36', () => {
+      it('-1/100,000,000,000,000,000,000,000,000,000,000,000 = -10×10⁻³⁶', () => {
         const partsOf = formatNumber(
           locale,
           null,
           F(-1, 100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('-10E-36');
         expect(partsOf).toEqual([
           { type: 'minusSign', value: '-' },
           { type: 'integer', value: '10' },
-          { type: 'exponentSeparator', value: 'E' },
-          { type: 'exponentMinusSign', value: '-' },
-          { type: 'exponentInteger', value: '36' },
+          { type: 'exponentSeparator', value: '×10' },
+          { type: 'exponentMinusSign', originalValue: '-', value: '⁻' },
+          { originalValue: '36', type: 'exponentInteger', value: '³⁶' },
         ]);
+        expect(numberAsString(partsOf)).toEqual('-10×10⁻³⁶');
       });
 
-      it('1/100,000,000,000,000,000,000,000,000,000,000,000 = 10E-36', () => {
+      it('1/100,000,000,000,000,000,000,000,000,000,000,000 = 10×10⁻³⁶', () => {
         const partsOf = formatNumber(
           locale,
           null,
@@ -176,11 +176,11 @@ describe('formatNumber', () => {
         );
         expect(partsOf).toEqual([
           { type: 'integer', value: '10' },
-          { type: 'exponentSeparator', value: 'E' },
-          { type: 'exponentMinusSign', value: '-' },
-          { type: 'exponentInteger', value: '36' },
+          { originalValue: '-', type: 'exponentMinusSign', value: '⁻' },
+          { type: 'exponentSeparator', value: '×10' },
+          { originalValue: '36', type: 'exponentInteger', value: '³⁶' },
         ]);
-        expect(numberAsString(partsOf)).toEqual('10E-36');
+        expect(numberAsString(partsOf)).toEqual('10×10⁻³⁶');
       });
     });
 
@@ -967,67 +967,82 @@ describe('formatNumber', () => {
     });
 
     describe('precision with units', () => {
-      it('$100,000,000,000,000,000,000,000,000,000,000,000 = $100E33', () => {
+      it('$100,000,000,000,000,000,000,000,000,000,000,000 = $100×10³³', () => {
         const partsOf = formatNumber(
           locale,
           usd,
           F(100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('$100E33');
+        expect(numberAsString(partsOf)).toEqual('$100×10³³');
       });
 
-      it('100,000,000,000,000,000,000,000,000,000,000,000 meters = 100E33 meters', () => {
+      it('100,000,000,000,000,000,000,000,000,000,000,000 meters = 100 ×10³³ meters', () => {
         const partsOf = formatNumber(
           locale,
           U(u('meter')),
           F(100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('100E33 meters');
+        expect(numberAsString(partsOf)).toEqual('100 ×10³³ meters');
       });
 
-      it('100,000,000,000,000,000,000,000,000,000,000,000 banana = 100E33 bananas', () => {
+      it('100,000,000,000,000,000,000,000,000,000,000,000 banana = 100×10³³ bananas', () => {
         const partsOf = formatNumber(
           locale,
           U(u('banana')),
           F(100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('100E33 bananas');
+        expect(numberAsString(partsOf)).toEqual('100×10³³ bananas');
       });
 
-      it('100,000,000,000,000,000,000,000,000,000,000,000 per bananas = 100E33 per bananas', () => {
+      it('100,000,000,000,000,000,000,000,000,000,000,000 per bananas = 100 per ×10³³ banana', () => {
         const partsOf = formatNumber(
           locale,
           perBanana,
           F(100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('100E33 per banana');
+        expect(partsOf).toEqual([
+          { type: 'integer', value: '100' },
+          {
+            partsOf: [
+              { type: 'unit-literal', value: ' ' },
+              { type: 'unit-group', value: 'per' },
+              { type: 'unit-literal', value: ' ' },
+              { originalValue: '1e+33', type: 'unit-exponent', value: '×10³³' },
+              { type: 'unit-literal', value: ' ' },
+              { base: 'user-defined-unit', type: 'unit', value: 'banana' },
+            ],
+            type: 'unit',
+            value: 'per ×10³³ banana',
+          },
+        ]);
+        expect(numberAsString(partsOf)).toEqual('100 per ×10³³ banana');
       });
 
-      it('100,000,000,000,000,000,000,000,000,000,000,000 banana per day = 100E33 banana/day', () => {
+      it('100,000,000,000,000,000,000,000,000,000,000,000 banana per day = 100×10³³ bananas per day', () => {
         const partsOf = formatNumber(
           locale,
           bananasPerDay,
           F(100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('100E33 bananas per day');
+        expect(numberAsString(partsOf)).toEqual('100×10³³ bananas per day');
       });
 
-      it('100,000,000,000,000,000,000,000,000,000,000,000 meters per second = 100E33 meters/second', () => {
+      it('100,000,000,000,000,000,000,000,000,000,000,000 meters per second = 100×10³³ m per second', () => {
         const partsOf = formatNumber(
           locale,
           metersPerSecond,
           F(100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('100E33 m per second');
+        expect(numberAsString(partsOf)).toEqual('100×10³³ m per second');
       });
 
-      it('100,000,000,000,000,000,000,000,000,000,000,000 $ per day = 100E33 $/day', () => {
+      it('100,000,000,000,000,000,000,000,000,000,000,000 $ per day = 100×10³³ $ per day', () => {
         const partsOf = formatNumber(
           locale,
           usdPerDay,
           F(100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('100E33 $ per day');
+        expect(numberAsString(partsOf)).toEqual('100×10³³ $ per day');
       });
 
       it('$1/100,000,000,000,000,000,000,000,000,000,000,000 = $0', () => {
@@ -1039,13 +1054,13 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('$0');
       });
 
-      it('1/100,000,000,000,000,000,000,000,000,000,000,000 meter = 10E-36 meters', () => {
+      it('1/100,000,000,000,000,000,000,000,000,000,000,000 meter = 10 ×10⁻³⁶ meters', () => {
         const partsOf = formatNumber(
           locale,
           U(u('meter')),
           F(1, 100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('10E-36 meters');
+        expect(numberAsString(partsOf)).toEqual('10 ×10⁻³⁶ meters');
       });
 
       it('1/100,000,000,000,000,000,000,000,000,000,000,000 banana = 0 bananas', () => {
@@ -1057,13 +1072,32 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('0 bananas');
       });
 
-      it('1/100,000,000,000,000,000,000,000,000,000,000,000 per banana = 10E-36 per banana', () => {
+      it('1/100,000,000,000,000,000,000,000,000,000,000,000 per banana = 10 per ×10⁻³⁶ banana', () => {
         const partsOf = formatNumber(
           locale,
           perBanana,
           F(1, 100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('10E-36 per banana');
+        expect(partsOf).toEqual([
+          { type: 'integer', value: '10' },
+          {
+            partsOf: [
+              { type: 'unit-literal', value: ' ' },
+              { type: 'unit-group', value: 'per' },
+              { type: 'unit-literal', value: ' ' },
+              {
+                originalValue: '1e-36',
+                type: 'unit-exponent',
+                value: '×10⁻³⁶',
+              },
+              { type: 'unit-literal', value: ' ' },
+              { base: 'user-defined-unit', type: 'unit', value: 'banana' },
+            ],
+            type: 'unit',
+            value: 'per ×10⁻³⁶ banana',
+          },
+        ]);
+        expect(numberAsString(partsOf)).toEqual('10 per ×10⁻³⁶ banana');
       });
 
       it('1/100,000,000,000,000,000,000,000,000,000,000,000 banana/day = 10E-36 banana per day', () => {
