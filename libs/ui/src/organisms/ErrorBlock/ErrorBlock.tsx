@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { Button, Chip } from '../../atoms';
-import { red50, red700 } from '../../primitives';
+import { p16Regular, red50, red700 } from '../../primitives';
 
 const centeredFlex = css({
   display: 'flex',
@@ -22,6 +22,10 @@ const errorBlockWrapperStyles = css(centeredFlex, {
   padding: '4px 8px',
 });
 
+const errorMessageStypes = css(p16Regular, {
+  color: red700.rgb,
+});
+
 const errorBlockRowStyles = css(centeredFlex, {
   flexDirection: 'row',
   gap: 8,
@@ -40,7 +44,7 @@ export const ErrorBlock: React.FC<ErrorBlockProps> = ({ errorRef }) => {
     <div css={errorBlockBlock}>
       <div css={errorBlockWrapperStyles}>
         <div css={errorBlockRowStyles}>
-          <span style={{ color: red700.rgb, fontSize: 16 }}>
+          <span css={errorMessageStypes}>
             {'Sorry, something went wrong. The error reference is'}
           </span>
           <Chip text={errorRef}></Chip>
