@@ -70,7 +70,7 @@ grade(g) = match {
 }
 ```
 
-<img width="503" alt="Captura de ecrã 2022-07-19, às 20 15 42" src="https://user-images.githubusercontent.com/12210180/179830955-73f656c1-86b6-4e6f-9b7c-795aaf78c752.png">
+![image](https://user-images.githubusercontent.com/12210180/179830955-73f656c1-86b6-4e6f-9b7c-795aaf78c752.png)
 
 
 Here we are defining [a custom formula](/docs/language/formulas#custom-formulas) `grade(g)` that we can use on another code block or even on a table. How cool is that?
