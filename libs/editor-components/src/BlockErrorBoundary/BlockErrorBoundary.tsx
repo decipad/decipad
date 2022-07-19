@@ -1,6 +1,6 @@
 import { FC, ReactNode, useMemo } from 'react';
 import { ErrorBoundary } from '@sentry/react';
-import { atoms } from '@decipad/ui';
+import { organisms } from '@decipad/ui';
 
 interface FallbackProps {
   error: Error;
@@ -18,7 +18,7 @@ const Fallback: FC<FallbackProps> = ({
       }`,
     [componentStack, error.message]
   );
-  return <atoms.ErrorMessage message={message}></atoms.ErrorMessage>;
+  return <organisms.ErrorBlock>{}</organisms.ErrorBlock>;
 };
 
 export function BlockErrorBoundary({

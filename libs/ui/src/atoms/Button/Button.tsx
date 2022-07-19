@@ -87,6 +87,14 @@ const typeStyles: Record<
       ...setCssVar('currentTextColor', white.rgb),
     },
   },
+  text: {
+    enabled: {
+      ...setCssVar('currentTextColor', offBlack.rgb),
+    },
+    disabled: {
+      ...setCssVar('currentTextColor', grey400.rgb),
+    },
+  },
 };
 
 const sizeStyles: Record<NonNullable<ButtonProps['size']>, CSSObject> = {
@@ -105,7 +113,7 @@ const enabledStyles = css({ cursor: 'pointer' });
 const disabledStyles = css({ cursor: 'unset' });
 
 type ButtonProps = {
-  readonly type?: 'primary' | 'primaryBrand' | 'secondary' | 'danger';
+  readonly type?: 'primary' | 'primaryBrand' | 'secondary' | 'danger' | 'text';
   readonly children: TextChildren;
   readonly disabled?: boolean;
   readonly size?: 'normal' | 'extraSlim' | 'extraLarge';
