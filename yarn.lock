@@ -8987,10 +8987,10 @@
   resolved "https://registry.npmjs.org/@types/node/-/node-15.6.1.tgz"
   integrity sha512-7EIraBEyRHEe7CH+Fm1XvgqU6uwZN8Q7jppJGcqjROMT29qhAuuOxYB1uEY5UMYQKEmA5D+5tBnhdaPXSsLONA==
 
-"@types/node@16.11.43":
-  version "16.11.43"
-  resolved "https://registry.yarnpkg.com/@types/node/-/node-16.11.43.tgz#555e5a743f76b6b897d47f945305b618525ddbe6"
-  integrity sha512-GqWykok+3uocgfAJM8imbozrqLnPyTrpFlrryURQlw1EesPUCx5XxTiucWDSFF9/NUEXDuD4bnvHm8xfVGWTpQ==
+"@types/node@16.11.44":
+  version "16.11.44"
+  resolved "https://registry.yarnpkg.com/@types/node/-/node-16.11.44.tgz#447e3eecad9d19bd779f4a575f361d34898c0722"
+  integrity sha512-gwP6+QDgL5TDBIWh1lbYh3EFPU11pa+8xcamcsA3ROkp3A9X+/3Y5cRgq93VPEEE+CGfxlQnqkg1kkWGBgh3fw==
 
 "@types/node@^10.1.0":
   version "10.17.60"
@@ -9642,19 +9642,6 @@
     "@udecode/plate-floating" "15.0.0"
     downshift "^6.1.7"
 
-"@udecode/plate-core@14.0.0":
-  version "14.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-core/-/plate-core-14.0.0.tgz#e8c4641f7ca6900faf0167cd7c4b1a1b8845876e"
-  integrity sha512-jED+in3TpUxRJxw7iXY1aogN5MzXHhUidflZUDuSbvm2Ti53Pct3ICG/pDcIDqXd0wOoHSk4J5vZ82tO/vi93A==
-  dependencies:
-    "@radix-ui/react-slot" "^0.1.2"
-    "@udecode/zustood" "^1.1.1"
-    clsx "^1.1.1"
-    jotai "^1.7.2"
-    lodash "^4.17.21"
-    use-deep-compare "^1.1.0"
-    zustand "^3.7.2"
-
 "@udecode/plate-core@15.0.0":
   version "15.0.0"
   resolved "https://registry.yarnpkg.com/@udecode/plate-core/-/plate-core-15.0.0.tgz#5bd925cfc4306b1c66f0f20f034b29d9b2bd3b1b"
@@ -9779,12 +9766,12 @@
   dependencies:
     "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-juice@^14.0.0":
-  version "14.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-juice/-/plate-juice-14.0.0.tgz#a21a59ba189a258ea49a991bdba4229fce1c239d"
-  integrity sha512-nzO4rtQ3+BCWxUnN6OBHjv7rp5ozhMWw7ZNuy7wVw1ecL0yo6J8xKW59REAtzov7uJb5mTad41/zJoknLdBTrQ==
+"@udecode/plate-juice@^15.0.0":
+  version "15.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-juice/-/plate-juice-15.0.0.tgz#c5f2755d38b5f7b4442408ecd2fd8a5404f838b6"
+  integrity sha512-WutmgG2VPDFrEWfRKm1IjyoRzRVdcgnusBZP/fnvhZPU7kO4lsstzQ9vs58llbLWimQsaYa7IR1anzIQBK1yJg==
   dependencies:
-    "@udecode/plate-core" "14.0.0"
+    "@udecode/plate-core" "15.0.0"
     juice "^8.0.0"
 
 "@udecode/plate-kbd@15.0.0":
