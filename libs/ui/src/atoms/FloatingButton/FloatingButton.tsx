@@ -27,10 +27,11 @@ const activeFloatingButtonStyles = css({
   },
 });
 
-export const FloatingButton = ({
-  isActive,
-  ...props
-}: { isActive?: boolean } & HTMLAttributes<HTMLButtonElement>) => (
+export interface FloatingButtonProps extends HTMLAttributes<HTMLButtonElement> {
+  isActive?: boolean;
+}
+
+export const FloatingButton = ({ isActive, ...props }: FloatingButtonProps) => (
   <button
     css={[floatingButtonStyles, isActive && activeFloatingButtonStyles]}
     {...props}

@@ -2,9 +2,7 @@ import styled from '@emotion/styled';
 import { css } from '@emotion/react';
 import {
   FloatingLink as PlateFloatingLink,
-  LaunchIcon,
   LinkIcon,
-  LinkOffIcon,
   plateButtonCss,
   ShortTextIcon,
   useFloatingLinkSelectors,
@@ -151,20 +149,20 @@ export const FloatingLink = () => {
       `}
     >
       <PlateFloatingLink.EditButton css={buttonCss}>
-        Edit link
+        Edit
       </PlateFloatingLink.EditButton>
 
       <VerticalDivider />
 
-      <PlateFloatingLink.OpenLinkButton css={iconButtonCss}>
-        <LaunchIcon width={18} />
-      </PlateFloatingLink.OpenLinkButton>
+      <PlateFloatingLink.UnlinkButton css={iconButtonCss}>
+        Unlink
+      </PlateFloatingLink.UnlinkButton>
 
       <VerticalDivider />
 
-      <PlateFloatingLink.UnlinkButton css={iconButtonCss}>
-        <LinkOffIcon width={18} />
-      </PlateFloatingLink.UnlinkButton>
+      <PlateFloatingLink.OpenLinkButton css={iconButtonCss}>
+        Open
+      </PlateFloatingLink.OpenLinkButton>
     </div>
   ) : (
     input

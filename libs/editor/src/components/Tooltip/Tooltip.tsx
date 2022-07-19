@@ -15,6 +15,7 @@ import { FC, ReactElement } from 'react';
 import { ToggleMarkButton } from './buttons/ToggleMarkButton/ToggleMarkButton';
 import { useEditorTooltip } from './hooks/useEditorTooltip';
 import { wrapperStyles } from './styles/wrapper';
+import { LinkButton } from './buttons/LinkButton';
 
 const iconWrapper = css({
   width: '16px',
@@ -96,6 +97,11 @@ export const Tooltip = (): ReturnType<FC> => {
         {toolTipMarks.map((m) => (
           <ToggleMarkButton key={m.type} {...m} />
         ))}
+        <LinkButton>
+          <div css={iconWrapper}>
+            <icons.Link />
+          </div>
+        </LinkButton>
       </div>
     </PortalBody>
   );
