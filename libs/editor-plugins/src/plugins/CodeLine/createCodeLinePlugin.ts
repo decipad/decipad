@@ -5,6 +5,7 @@ import { deserializeCodeLineHtml } from './deserializeCodeLineHtml';
 import { serializeCodeLineHtml } from './serializeCodeLineHtml';
 import { onDropCodeLine } from './onDropCodeLine';
 import { lazyElementComponent } from '../../utils/lazyElement';
+import { withCodeLine } from './withCodeLine';
 
 const loadCodeLine = () =>
   import(/* webpackChunkName: "editor-code-line" */ './CodeLine');
@@ -20,6 +21,7 @@ export const createCodeLinePlugin = (computer: Computer): MyPlatePlugin => ({
   deserializeHtml: deserializeCodeLineHtml,
   serializeHtml: serializeCodeLineHtml,
   decorate: decorateCode(computer, ELEMENT_CODE_LINE),
+  withOverrides: withCodeLine,
   handlers: {
     onDrop: onDropCodeLine(computer),
   },
