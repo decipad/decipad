@@ -416,6 +416,20 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('$1');
       });
 
+      it('-100 usd = -$100', () => {
+        const partsOf = formatNumber(
+          locale,
+          { type: 'units', args: [parseUnit('usd')] },
+          F(-100)
+        );
+        expect(partsOf).toEqual([
+          { type: 'minusSign', value: '-' },
+          { type: 'currency', value: '$' },
+          { type: 'integer', value: '100' },
+        ]);
+        expect(numberAsString(partsOf)).toEqual('-$100');
+      });
+
       it('100 usd = $100', () => {
         const partsOf = formatNumber('en-US', usd, F(100));
         expect(partsOf).toEqual([
