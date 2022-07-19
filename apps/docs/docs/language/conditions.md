@@ -44,6 +44,8 @@ Sometimes you might want to test a group of conditions and return a value when a
 
 **Let's explore some practical examples!**
 
+Here you can see how you can determine a salary bonus based on performace. The current `Bonus` is `0.02` because the value for `Performance` matches (in other words, is) `Exceeds`. If the value for `Performace` was "Meets" the `Bonus` would be `0`.
+
 ```deci live
 Performance = "Exceeds"
 
@@ -55,13 +57,9 @@ Performance == "Greatly exceeds": 3%
 ==> 0.02
 ```
 
-Here you can see how you can determine a salary bonus based on performace. The current `Bonus` is `0.02` because the value for `Performance` matches (in other words, is) `Exceeds`. If the value for `Performace` was "Meets" the `Bonus` would be `0`.
-
-
-
 **A more complex example:**
 
-You can also combine decision tables with [a custom formula](/docs/language/formulas#custom-formulas) to make them easy to reuse. Let's define a formula to match scores of students to their grades:
+You can also combine decision tables with [a custom formula](/docs/language/formulas#custom-formulas) to make them easy to reuse. Let's for example define a formula to match scores of students to their grades:
 
 ```deci live
 grade(g) = match {
