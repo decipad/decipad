@@ -38,11 +38,11 @@ Stars = if Points > 6
 
 > If you're wondering, no, you can't have an `if` without the `else`. If you did, you wouldn't be able to determine the type of an expression, and that can lead to a whole mess of programming errors that you may want to avoid.
 
-## Decision Tables (Match)
+## Decision Tables
 
-Sometimes you might want to test a group of conditions and return a certain value when you found a true statement. This can be achieved using `match{}`.
+Sometimes you might want to test a group of conditions and return a value when a true statement is found. You can do this using the `match{}` keyword. Sounds complicated?
 
-Take a look at the following example:
+**Let's explore some practical examples!**
 
 ```deci live
 Performance = "Exceeds"
@@ -55,10 +55,13 @@ Performance == "Greatly exceeds": 3%
 ==> 0.02
 ```
 
-Here the `Bonus` is `0.02` because the `Performance` matches `Exceeds`. If `Performace` matched "Meets" the `Bonus` would be `0`.
+Here you can see how you can determine a salary bonus based on performace. The current `Bonus` is `0.02` because the value for `Performance` matches (in other words, is) `Exceeds`. If the value for `Performace` was "Meets" the `Bonus` would be `0`.
 
 
-You can also combine decision tables with [a custom formula](/docs/language/formulas#custom-formulas) to make them easy to reuse. Take a look at this example:
+
+**A more complex example:**
+
+You can also combine decision tables with [a custom formula](/docs/language/formulas#custom-formulas) to make them easy to reuse. Let's define a formula to match scores of students to their grades:
 
 ```deci live
 grade(g) = match {
@@ -73,4 +76,4 @@ grade(g) = match {
 ![image](https://user-images.githubusercontent.com/12210180/179830955-73f656c1-86b6-4e6f-9b7c-795aaf78c752.png)
 
 
-Here we are defining [a custom formula](/docs/language/formulas#custom-formulas) `grade(g)` that we can use on another code block or even on a table. How cool is that?
+Here we are defining [a custom formula](/docs/language/formulas#custom-formulas) called `grade(g)` that we then use on a table. Can you see how the `Grades` column is automatically filling the correct score for each student? How cool is that?
