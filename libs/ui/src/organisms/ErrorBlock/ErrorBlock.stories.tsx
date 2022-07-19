@@ -5,7 +5,7 @@ export default {
   title: 'Organisms / UI / ErrorBlock',
   component: ErrorBlock,
   args: {
-    children: null,
+    errorRef: 'Error Ref',
   },
 } as Meta<ErrorBlockProps>;
 

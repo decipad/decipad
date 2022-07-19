@@ -1,41 +1,41 @@
 import { css } from '@emotion/react';
-import { ReactNode } from 'react';
 import { Button, Chip } from '../../atoms';
-import { ButtonGroup } from '../../molecules/ButtonGroup/ButtonGroup';
 import { red50, red700 } from '../../primitives';
 
-const errorBlockBlock = css({
+const centeredFlex = css({
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
+});
+
+const errorBlockBlock = css(centeredFlex, {
   padding: '10px 24px 12px 0px',
   gap: 8,
   borderRadius: 8,
   backgroundColor: red50.rgb,
+  width: 716,
 });
 
-const errorBlockWrapperStyles = css({
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
+const errorBlockWrapperStyles = css(centeredFlex, {
   flexDirection: 'column',
   gap: 12,
   padding: '4px 8px',
 });
 
-const errorBlockRowStyles = css({
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
+const errorBlockRowStyles = css(centeredFlex, {
   flexDirection: 'row',
   gap: 8,
 });
 
+const buttonRow = css(centeredFlex, {
+  gap: 10,
+});
+
 export interface ErrorBlockProps {
-  readonly children: ReactNode;
+  readonly errorRef: string;
 }
 
-export const ErrorBlock: React.FC<ErrorBlockProps> = ({ children }) => {
+export const ErrorBlock: React.FC<ErrorBlockProps> = ({ errorRef }) => {
   return (
     <div css={errorBlockBlock}>
       <div css={errorBlockWrapperStyles}>
@@ -43,14 +43,11 @@ export const ErrorBlock: React.FC<ErrorBlockProps> = ({ children }) => {
           <span style={{ color: red700.rgb, fontSize: 16 }}>
             {'Sorry, something went wrong. The error reference is'}
           </span>
-          <Chip text="Error var"></Chip>
+          <Chip text={errorRef}></Chip>
         </div>
-        <div css={errorBlockRowStyles}>
-          <ButtonGroup>
-            <Button type="text">Download notebook</Button>
-            <Button type="primary">Get support</Button>
-            {children}
-          </ButtonGroup>
+        <div css={buttonRow}>
+          <Button type="text">Download notebook</Button>
+          <Button type="primary">Get support</Button>
         </div>
       </div>
     </div>

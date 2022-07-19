@@ -22,7 +22,9 @@ interface ChipProps {
 export const Chip: React.FC<ChipProps> = ({ text }) => {
   return (
     <div css={chipWrapperStyles}>
-      <p css={chipTextStyles}>{text}</p>
+      <p css={chipTextStyles}>
+        {text.length < 30 ? text : `${text.slice(0, 30)}...`}
+      </p>
     </div>
   );
 };

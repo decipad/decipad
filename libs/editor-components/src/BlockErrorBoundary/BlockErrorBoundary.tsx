@@ -18,6 +18,7 @@ const Fallback: FC<FallbackProps> = ({
       }`,
     [componentStack, error.message]
   );
+  console.log(message);
   return <organisms.ErrorBlock>{}</organisms.ErrorBlock>;
 };
 
