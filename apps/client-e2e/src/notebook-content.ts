@@ -1,5 +1,5 @@
 import percySnapshot from '@percy/playwright';
-import { Locator } from 'playwright-core';
+
 import {
   focusOnBody,
   keyPress,
@@ -34,13 +34,13 @@ describe('notebook content', () => {
     await page.click('button:has-text("Italic")');
 
     // checks the actual text style.
-    const c = await p.evaluate((element) => [
+    const textStyles = await p.evaluate((element) => [
       window.getComputedStyle(element).getPropertyValue('font-weight'),
       window.getComputedStyle(element).getPropertyValue('font-style'),
     ]);
 
-    expect(c[0]).toBe('600');
-    expect(c[1]).toBe('italic');
+    expect(textStyles[0]).toBe('600');
+    expect(textStyles[1]).toBe('italic');
 
     // check if the bold and italic button are highlighted.
     // by checking the stroke width on their path svgs.
