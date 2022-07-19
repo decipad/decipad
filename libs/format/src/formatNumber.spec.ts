@@ -132,7 +132,7 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('100×10³³');
         expect(partsOf).toEqual([
           { type: 'integer', value: '100' },
-          { type: 'exponentSeparator', value: '×10' },
+          { type: 'exponentSeparator', originalValue: 'E', value: '×10' },
           { type: 'exponentInteger', originalValue: '33', value: '³³' },
         ]);
       });
@@ -147,7 +147,7 @@ describe('formatNumber', () => {
         expect(partsOf).toEqual([
           { type: 'minusSign', value: '-' },
           { type: 'integer', value: '100' },
-          { type: 'exponentSeparator', value: '×10' },
+          { type: 'exponentSeparator', originalValue: 'E', value: '×10' },
           { originalValue: '33', type: 'exponentInteger', value: '³³' },
         ]);
       });
@@ -161,7 +161,7 @@ describe('formatNumber', () => {
         expect(partsOf).toEqual([
           { type: 'minusSign', value: '-' },
           { type: 'integer', value: '10' },
-          { type: 'exponentSeparator', value: '×10' },
+          { type: 'exponentSeparator', originalValue: 'E', value: '×10' },
           { type: 'exponentMinusSign', originalValue: '-', value: '⁻' },
           { originalValue: '36', type: 'exponentInteger', value: '³⁶' },
         ]);
@@ -176,8 +176,8 @@ describe('formatNumber', () => {
         );
         expect(partsOf).toEqual([
           { type: 'integer', value: '10' },
+          { originalValue: 'E', type: 'exponentSeparator', value: '×10' },
           { originalValue: '-', type: 'exponentMinusSign', value: '⁻' },
-          { type: 'exponentSeparator', value: '×10' },
           { originalValue: '36', type: 'exponentInteger', value: '³⁶' },
         ]);
         expect(numberAsString(partsOf)).toEqual('10×10⁻³⁶');

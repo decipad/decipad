@@ -162,44 +162,41 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   }
 
   const ret: DeciNumberFormat[] = [];
-  // control if we mutated the object
-  let firstExponent: number;
+
   let unclean = false;
-  let iForParts = 0;
   partsOf.map((e) => {
-    if (e.type === 'exponentSeparator' && !firstExponent) {
-      firstExponent = iForParts;
-    }
-    if (e.type === 'exponentInteger' || e.type === 'exponentMinusSign') {
-      // ignore 1E0 which is just 1.
+    if (
+      e.type === 'exponentInteger' ||
+      e.type === 'exponentMinusSign' ||
+      e.type === 'exponentSeparator'
+    ) {
       if (!(e.type === 'exponentInteger' && e.value === '0')) {
-        if (e.type === 'exponentInteger') {
-          unclean = true;
-          ret.push({ type: 'exponentSeparator', value: '×10' });
-          iForParts++;
+        if (e.type === 'exponentSeparator') {
+          ret.push({
+            type: 'exponentSeparator',
+            originalValue: e.value,
+            value: '×10',
+          });
+        } else {
+          ret.push({
+            type: e.type,
+            originalValue: e.value,
+            value: prettyENumbers(e.value),
+          });
         }
-        ret.push({
-          type: e.type,
-          originalValue: e.value,
-          value: prettyENumbers(e.value),
-        });
-        iForParts++;
       } else {
-        // we ignored at least one item
+        // ignore 1E0 which is just 1.
         unclean = true;
       }
     } else {
       ret.push(e);
-      iForParts++;
     }
   });
 
   return ret.filter((_, pos) => {
     if (unclean) {
       // remove first exponentSeparator
-      const firstExpAt = ret.findIndex(
-        (e, i) => e.type === 'exponentSeparator' && i === firstExponent
-      );
+      const firstExpAt = ret.findIndex((e) => e.type === 'exponentSeparator');
 
       return firstExpAt !== pos;
     }
