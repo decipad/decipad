@@ -9685,10 +9685,10 @@
   dependencies:
     "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-headless@15.0.0":
-  version "15.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-headless/-/plate-headless-15.0.0.tgz#701a253442819d4004ea54b6dc946680bd5fd9f5"
-  integrity sha512-TncPMrPFbDhFpIdzl7ruWmV1RUtElEBtingTa/HmD7JJk5VuSCb/j3ZTdS4f0istJMB42JhA5oq0XNtfCoKNIw==
+"@udecode/plate-headless@15.0.1":
+  version "15.0.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-headless/-/plate-headless-15.0.1.tgz#f8462696135c8996a4ba248a8efa327ae4f1e2a6"
+  integrity sha512-IY8eL5bl+XN2DBn8Y2c9y8cCb+CFH5LZcWDhaJZJW2q3PpzO2JjjsANb0SzwLdT9SDj3x4iHXS0FRFQguWztUg==
   dependencies:
     "@udecode/plate-alignment" "15.0.0"
     "@udecode/plate-autoformat" "15.0.0"
@@ -9711,7 +9711,7 @@
     "@udecode/plate-indent-list" "15.0.0"
     "@udecode/plate-kbd" "15.0.0"
     "@udecode/plate-line-height" "15.0.0"
-    "@udecode/plate-link" "15.0.0"
+    "@udecode/plate-link" "15.0.1"
     "@udecode/plate-list" "15.0.0"
     "@udecode/plate-media-embed" "15.0.0"
     "@udecode/plate-mention" "15.0.0"
@@ -9723,7 +9723,7 @@
     "@udecode/plate-serializer-csv" "15.0.0"
     "@udecode/plate-serializer-docx" "15.0.0"
     "@udecode/plate-serializer-html" "15.0.0"
-    "@udecode/plate-serializer-md" "15.0.0"
+    "@udecode/plate-serializer-md" "15.0.1"
     "@udecode/plate-table" "15.0.0"
     "@udecode/plate-trailing-block" "15.0.0"
 
@@ -9788,10 +9788,10 @@
   dependencies:
     "@udecode/plate-core" "15.0.0"
 
-"@udecode/plate-link@15.0.0":
-  version "15.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-link/-/plate-link-15.0.0.tgz#c91b0706229b36a681e92e0c8c2297a9edef8fb9"
-  integrity sha512-zLJLF+LCm5HyLnmc7JR53btjsv2fks0+Uslmgk2CwrWdFXUxieUn+eLUPupqAK/3RPuvpH1a+8AcDGiNIgwd/w==
+"@udecode/plate-link@15.0.1":
+  version "15.0.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-link/-/plate-link-15.0.1.tgz#4991c9bc7f80ca3c2515ea09f851271ef2492e85"
+  integrity sha512-r0cj4cs+0iAIEcqdwKX+eFTFYxHaOljeIo0IyYg9CSOCW36AfjKPVAI8ZEIung9jPAu4W+RNDYrUCIZQXV2EvQ==
   dependencies:
     "@udecode/plate-button" "15.0.0"
     "@udecode/plate-core" "15.0.0"
@@ -9886,16 +9886,16 @@
     "@udecode/plate-core" "15.0.0"
     html-entities "^2.3.3"
 
-"@udecode/plate-serializer-md@15.0.0":
-  version "15.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-md/-/plate-serializer-md-15.0.0.tgz#d3f4800e41191a3a52f292d8c617ca6938c8f5cb"
-  integrity sha512-KXAvCvgjNGopQPguL4o3WjY8Oe/CeRmP5zT/R5j2lL9b8cF5Td8PXv+ZY2WtAoOovrz7au2ibIo3MwYOFjz5cw==
+"@udecode/plate-serializer-md@15.0.1":
+  version "15.0.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-md/-/plate-serializer-md-15.0.1.tgz#71306ef24827e364f7f96663825587e262b61cc9"
+  integrity sha512-+fWMudVmI4tgqmeYl/dnDDoAy1JaB9CzXDIYAckBQqsLNWOGwvMUIOc71HpNH7lbVLMxV5t31RGK4gStvexxxA==
   dependencies:
     "@udecode/plate-block-quote" "15.0.0"
     "@udecode/plate-code-block" "15.0.0"
     "@udecode/plate-core" "15.0.0"
     "@udecode/plate-heading" "15.0.0"
-    "@udecode/plate-link" "15.0.0"
+    "@udecode/plate-link" "15.0.1"
     "@udecode/plate-list" "15.0.0"
     "@udecode/plate-paragraph" "15.0.0"
     remark-parse "^9.0.0"
@@ -10036,13 +10036,13 @@
     "@udecode/plate-styled-components" "15.0.0"
     "@udecode/plate-ui-toolbar" "15.0.0"
 
-"@udecode/plate-ui-link@15.0.0":
-  version "15.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-link/-/plate-ui-link-15.0.0.tgz#be582beecd38b3352ac13eaf570940487cf2ef0c"
-  integrity sha512-x50uKBr12xLJEZ1nBmrxUZgjXoKF6BGdXm7Jvn4kvb7xoVMOfV/yqulbkCEDBEyWgmyT9TkH2Y4/hWs4PT95CQ==
+"@udecode/plate-ui-link@15.0.1":
+  version "15.0.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui-link/-/plate-ui-link-15.0.1.tgz#52ad9f854988cfa484f559724ce6784ef80d3232"
+  integrity sha512-2PSETrJxwkCXYBt4RQ0BLoXE1SKHgQazZhr7lP2OGG4+ufTEQfA49roF3d7Z6d1f6vNdEmXO/sPvQs+g04/WZg==
   dependencies:
     "@udecode/plate-core" "15.0.0"
-    "@udecode/plate-link" "15.0.0"
+    "@udecode/plate-link" "15.0.1"
     "@udecode/plate-styled-components" "15.0.0"
     "@udecode/plate-ui-button" "15.0.0"
     "@udecode/plate-ui-toolbar" "15.0.0"
@@ -10120,12 +10120,12 @@
     "@udecode/plate-styled-components" "15.0.0"
     react-use "^17.3.2"
 
-"@udecode/plate-ui@15.0.0":
-  version "15.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-ui/-/plate-ui-15.0.0.tgz#340fcd27baa81d26574db8f52be5bec42ca85f5c"
-  integrity sha512-LssA0Gsc7DbEosI3juBdA/gnxcNeQFuCxqkxq5JP828rK4lojclh5Fv5decAyiZXU7ZKXWZPNVpJC/HVtrxc5Q==
+"@udecode/plate-ui@15.0.1":
+  version "15.0.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-ui/-/plate-ui-15.0.1.tgz#b631581cc2b76c5a24d8eef0dc7308a1f1a92248"
+  integrity sha512-p2BBLkvdow/mCbAnA0MKoiMVeFHstLYx+Y5/fysk9X9TJ1kJ3+3C9t0VlsEh/lY/yWH6aXCsMh7gIPEUFec06g==
   dependencies:
-    "@udecode/plate-headless" "15.0.0"
+    "@udecode/plate-headless" "15.0.1"
     "@udecode/plate-styled-components" "15.0.0"
     "@udecode/plate-ui-alignment" "15.0.0"
     "@udecode/plate-ui-block-quote" "15.0.0"
@@ -10138,7 +10138,7 @@
     "@udecode/plate-ui-font" "15.0.0"
     "@udecode/plate-ui-image" "15.0.0"
     "@udecode/plate-ui-line-height" "15.0.0"
-    "@udecode/plate-ui-link" "15.0.0"
+    "@udecode/plate-ui-link" "15.0.1"
     "@udecode/plate-ui-list" "15.0.0"
     "@udecode/plate-ui-media-embed" "15.0.0"
     "@udecode/plate-ui-mention" "15.0.0"
@@ -10147,13 +10147,13 @@
     "@udecode/plate-ui-table" "15.0.0"
     "@udecode/plate-ui-toolbar" "15.0.0"
 
-"@udecode/plate@^15.0.0":
-  version "15.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate/-/plate-15.0.0.tgz#7de86dc69481b9dfaffe6b7f1733c6f1d7e82b11"
-  integrity sha512-1vQD5383eEUypkKQmfrwj9vrlEouvaifyg2YfAKjswDdWIOIMLxd7LqMzMRn0m9Dc13mggnh/rqMvlQLulK6FQ==
+"@udecode/plate@^15.0.1":
+  version "15.0.1"
+  resolved "https://registry.yarnpkg.com/@udecode/plate/-/plate-15.0.1.tgz#34295a9a7e3b65b062d3193ad99cccb5c2a2518d"
+  integrity sha512-HoFC0Nr7JHoYHkp5dAbtpo5gVhBm1UpctHlmBT9SKXYZYC8AJDGQRy6Rq9FLuWJ05Zepqq5lK1b4XdTNbGacbw==
   dependencies:
-    "@udecode/plate-headless" "15.0.0"
-    "@udecode/plate-ui" "15.0.0"
+    "@udecode/plate-headless" "15.0.1"
+    "@udecode/plate-ui" "15.0.1"
 
 "@udecode/zustood@^1.1.1":
   version "1.1.1"
