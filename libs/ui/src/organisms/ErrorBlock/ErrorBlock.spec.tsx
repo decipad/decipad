@@ -3,5 +3,5 @@ import { ErrorBlock } from '..';
 
 it('renders error ref', () => {
   const { getByText } = render(<ErrorBlock errorRef="Hello world" />);
-  expect(getByText('Hello world')).not.toBe(null);
+  expect(getByText('Hello world')).toBeVisible();
 });
