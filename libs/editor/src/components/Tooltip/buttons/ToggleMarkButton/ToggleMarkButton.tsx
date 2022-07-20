@@ -23,15 +23,15 @@ export const ToggleMarkButton = ({
   const editor = useTEditorRef();
 
   const [active, setActive] = useState(
-      !!editor?.selection && isMarkActive(editor, type)
-    );
+    !!editor?.selection && isMarkActive(editor, type)
+  );
 
-    useEditorChange(
-      (result: boolean) => {
-        setActive(result);
-      },
-      () => !!editor?.selection && isMarkActive(editor, type)
-    );
+  useEditorChange(
+    (result: boolean) => {
+      setActive(result);
+    },
+    () => !!editor?.selection && isMarkActive(editor, type)
+  );
 
   return (
     <>
@@ -40,11 +40,11 @@ export const ToggleMarkButton = ({
         className="toggle"
         isActive={active}
         onMouseDown={(e) => {
-                  if (editor) {
-                    setActive(!active);
-                    getPreventDefaultHandler(toggleMark, editor, { key: type })(e);
-                  }
-                }}
+          if (editor) {
+            setActive(!active);
+            getPreventDefaultHandler(toggleMark, editor, { key: type })(e);
+          }
+        }}
       >
         {icon}
       </atoms.FloatingButton>
