@@ -91,8 +91,8 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       const args = {
         ...formattingOptions,
       };
-
-      if (isUserDefined(normalizeUnitsOf(unit))) {
+      // 1 banana, but not 1 banana/s
+      if (isUserDefined(units)) {
         if (largeNumber) {
           args.notation = 'engineering';
         }
@@ -116,6 +116,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
           fraction,
           units
         );
+
         // dont show smart `thousand` instead of K if things are too big
         if (units && units.args.length > 1) {
           args.compactDisplay = 'short';
@@ -128,7 +129,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
         partsOf = new Intl.NumberFormat(locale, args).formatToParts(
           newValOf.valueOf()
         );
-        const partsOfUnit = formatUnitAsParts(locale, newUnit, fraction);
+        const partsOfUnit = formatUnitAsParts(locale, newUnit, newValOf);
         partsOf.push({
           type: 'unit',
           value: partsOfUnit
@@ -161,7 +162,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       ...(largeNumber ||
       (fraction.mod(10).compare(0) !== 0 &&
         fraction.compare(new FFraction(0.01)) < 0)
-        ? { notation: 'engineering', maximumFractionDigits: 5 }
+        ? { notation: 'engineering' }
         : {}),
     }).formatToParts(fraction.valueOf());
   }
@@ -169,6 +170,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   const ret: DeciNumberFormat[] = [];
 
   let unclean = false;
+
   partsOf.map((e) => {
     if (
       e.type === 'exponentInteger' ||
@@ -200,9 +202,8 @@ export function formatNumber<TF extends FractionLike = FFraction>(
 
   return ret.filter((_, pos) => {
     if (unclean) {
-      // remove first exponentSeparator
+      // remove first exponentSeparator, for style
       const firstExpAt = ret.findIndex((e) => e.type === 'exponentSeparator');
-
       return firstExpAt !== pos;
     }
     return true;

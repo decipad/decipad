@@ -157,6 +157,8 @@ describe('NumberResult', () => {
       );
     });
 
+    // todo: test for $1K what does it make?  runCode('$1K')
+
     it('my minutes', async () => {
       const { container } = render(
         <NumberResult {...await runCode('5 minutes/kilometer')} />

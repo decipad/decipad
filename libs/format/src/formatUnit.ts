@@ -333,31 +333,6 @@ function optimalOrderOfMagnitude(n: FFraction) {
   return isNegative ? -exponent : exponent;
 }
 
-export function humanizeOutputOfValueAdjustingUnit<
-  TF extends FractionLike = FFraction
->(x: FFraction, units: TUnits<TF> | null): [FFraction, TUnits<TF> | null] {
-  // adjust number to order of magniture in 3s (K, M, T, G etc)
-  const orderOf = optimalOrderOfMagnitude(x);
-  //
-  // because in formatNumber we do the opposite
-  //
-  //
-
-  if (units?.args.length === 1) {
-    if (Math.abs(orderOf) >= 3) {
-      const multiplier = new FFraction(10).pow(-orderOf);
-      const newUnit = produce(units, (uns) => {
-        const toFraction = new FFraction(uns.args[0].multiplier);
-        uns.args[0].multiplier = fromMultiplierUnit(toFraction, units).div(
-          multiplier
-        ) as never as Draft<TF>;
-      });
-      return [x.mul(multiplier), newUnit];
-    }
-  }
-  return [x, units];
-}
-
 function isUserDefinedUnit<TF extends FractionLike = FFraction>(
   unit: TUnit<TF> | null
 ): boolean {
@@ -380,4 +355,40 @@ export function isUserDefined<TF extends FractionLike = FFraction>(
     return isUserDefinedUnit(unit.args[0]);
   }
   return false;
+}
+
+export function humanizeOutputOfValueAdjustingUnit<
+  TF extends FractionLike = FFraction
+>(x: FFraction, units: TUnits<TF> | null): [FFraction, TUnits<TF> | null] {
+  // adjust number to order of magniture in 3s (K, M, T, G etc)
+  const orderOf = optimalOrderOfMagnitude(x);
+
+  if (units && !isUserDefinedUnit(units.args[0]) && Math.abs(orderOf) >= 3) {
+    const multiplier = new FFraction(10).pow(-orderOf);
+    let firstAvailableFound = false;
+    const newUnit = produce(units, (uns) => {
+      uns.args.map((un) => {
+        //
+        // change the exponent of the first unit that is
+        // on the nominator part
+        //
+        if (un.exp.valueOf() === 1 && !firstAvailableFound) {
+          const toFraction = new FFraction(uns.args[0].multiplier);
+          firstAvailableFound = true;
+          //
+          // `fromMultiplierUnit` because in formatNumber we do the opposite
+          //
+          un.multiplier = fromMultiplierUnit(toFraction, units).div(
+            multiplier
+          ) as never as Draft<TF>;
+        }
+      });
+    });
+    if (firstAvailableFound) {
+      return [x.mul(multiplier), newUnit];
+    }
+    return [x, units];
+  }
+
+  return [x, units];
 }
