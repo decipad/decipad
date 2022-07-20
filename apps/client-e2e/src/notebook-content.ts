@@ -24,10 +24,7 @@ describe('notebook content', () => {
     );
   });
 
-  // replace test to check multiple clicks.
-  // another test to check button state.
-
-  it('can make test bold, italic, underlines and strikethrough', async () => {
+  it('can make test bold, italic', async () => {
     const p = page.locator('text=this is the content for the first paragraph');
     await p.selectText();
 
@@ -46,17 +43,24 @@ describe('notebook content', () => {
       window.getComputedStyle(element).getPropertyValue('font-style'),
     ]);
 
-    console.log(textStyles);
-    console.log(beforeTextStyles);
     // compare the before styles with the current styles.
     expect(textStyles[0] > beforeTextStyles[0]).toBe(true);
     expect(textStyles[1] !== beforeTextStyles[1]).toBe(true);
+
+    // get stroke width of an unclicked button.
+    const unclickedButtonStroke = await page
+      .locator('button:has-text("Underline") div svg path')
+      .nth(1)
+      .evaluate((e) =>
+        window.getComputedStyle(e).getPropertyValue('stroke-width')
+      );
 
     // check if the bold and italic button are highlighted.
     // by checking the stroke width on their path svgs.
     const boldButtonPaths = page.locator(
       'button:has-text("Bold") div svg path'
     );
+
     const boldPathNums = await boldButtonPaths.count();
 
     // I tried to use pathElements.evaluateAll but it didn't like it.
@@ -67,7 +71,7 @@ describe('notebook content', () => {
       const strokeWidth = await el.evaluate((element) =>
         window.getComputedStyle(element).getPropertyValue('stroke-width')
       );
-      expect(strokeWidth).toBe('2px');
+      expect(strokeWidth).not.toBe(unclickedButtonStroke);
     }
 
     await percySnapshot(page, 'Notebook: Text Toolbar');
