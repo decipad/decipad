@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { HTMLAttributes, ReactNode } from 'react';
+import { HTMLAttributes } from 'react';
 import { malibu700, p16Regular } from '../../primitives';
 import { Anchor } from '../../utils';
 
@@ -14,17 +14,14 @@ const styles = css(p16Regular, {
   ':visited': { color: malibu700.rgb },
 });
 
-interface LinkProps extends HTMLAttributes<HTMLAnchorElement> {
-  readonly children: ReactNode;
-  readonly href: string;
-}
+interface LinkProps extends HTMLAttributes<HTMLAnchorElement> {}
 
 export const Link = ({
   children,
   ...props
 }: LinkProps): ReturnType<React.FC> => {
   return (
-    <Anchor css={styles} {...props}>
+    <Anchor css={styles} {...(props as any)}>
       {children}
     </Anchor>
   );

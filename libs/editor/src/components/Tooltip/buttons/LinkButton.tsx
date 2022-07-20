@@ -3,6 +3,7 @@ import {
   getPluginType,
   someNode,
   triggerFloatingLink,
+  unwrapLink,
 } from '@udecode/plate';
 import { ComponentProps, FC } from 'react';
 import { ELEMENT_LINK, useTEditorRef } from '@decipad/editor-types';
@@ -19,6 +20,9 @@ export const LinkButton = (
   return (
     <atoms.FloatingButton
       isActive={isLink}
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
       onClick={(event) => {
         if (!editor) return;
 
@@ -28,6 +32,10 @@ export const LinkButton = (
         focusEditor(editor, editor.selection ?? editor.prevSelection!);
 
         setTimeout(() => {
+          if (isLink) {
+            unwrapLink(editor);
+            return;
+          }
           triggerFloatingLink(editor, { focused: true });
         }, 0);
       }}
