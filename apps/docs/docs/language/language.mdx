@@ -1,0 +1,139 @@
+---
+sidebar_position: 10
+---
+
+export const Card = ({ children, title, description, notebook, img }) => (
+  <a
+    href={notebook}
+    style={{
+      textDecoration: 'none',
+      height: 'auto',
+      width: '49%',
+      marginBottom: '15px',
+    }}
+  >
+    <div
+      class="card shadow"
+      style={{
+        transition: 'box-shadow .3s',
+        borderRadius: '3px',
+        height: '100%',
+        backgroundColor: 'var(--ifm-code-background)',
+      }}
+    >
+      <div>
+      <img src={img} />
+        <div style={{ padding: '10px 25px 20px 25px' }}>
+          <span
+            style={{
+              display: 'block',
+              fontSize: '0.8em',
+              lineHeight: '1.5em',
+            }}
+          >
+            {description}
+          </span>
+        </div>
+      </div>
+    </div>
+  </a>
+);
+
+# Language
+
+Model on calculation blocks with the Decipad language.
+
+## Introduction to the language
+
+Discover the fundamental concepts:
+
+- [Variables](variables)
+
+- [Numbers](numbers)
+
+- [Arithmetic operations](/docs/language/numbers/arithmetic-functions)
+
+- [Strings](strings)
+
+- [Booleans](booleans)
+
+- [Units](units)
+
+- [Dates](dates)
+
+- [Conditions](conditions)
+
+- [Formulas](formulas)
+
+<gridContainer
+style={{
+  display: "flex",
+  flex: "0 1 calc(25% - 1em)",
+  justifyContent: "space-between",
+  flexWrap: "wrap",
+}}>
+
+<Card
+  title=""
+  img="https://user-images.githubusercontent.com/12210180/174136531-54a17857-24f0-4c6a-a201-2e0ea2747602.png"
+  notebook="/docs/language/variables"
+  description="Name your data with variable"
+/>
+
+<Card
+  title=""
+  img="https://user-images.githubusercontent.com/12210180/174136601-68750d37-b023-4e47-ad4a-f7643ce81e8f.png"
+  notebook="/docs/language/numbers"
+  description="Numbers"
+/>
+
+<Card
+  title=""
+  img="https://user-images.githubusercontent.com/12210180/174136531-54a17857-24f0-4c6a-a201-2e0ea2747602.png"
+  notebook="/docs/language/numbers/arithmetic-functions"
+  description="In Decipad you have all the arithmetic operations you would expect"
+/>
+
+<Card
+  title=""
+  img="https://user-images.githubusercontent.com/12210180/174136601-68750d37-b023-4e47-ad4a-f7643ce81e8f.png"
+  notebook="/docs/language/strings"
+  description="Text, words, phases, all of these can be data points"
+/>
+
+<Card
+  title=""
+  img="https://user-images.githubusercontent.com/12210180/174136531-54a17857-24f0-4c6a-a201-2e0ea2747602.png"
+  notebook="/docs/language/booleans"
+  description="On/Off, 1/0, True/False. Lots of data information comes in pairs"
+/>
+
+<Card
+  title=""
+  img="https://user-images.githubusercontent.com/12210180/174136601-68750d37-b023-4e47-ad4a-f7643ce81e8f.png"
+  notebook="/docs/language/units"
+  description="Units"
+/>
+
+<Card
+  title=""
+  img="https://user-images.githubusercontent.com/12210180/174136531-54a17857-24f0-4c6a-a201-2e0ea2747602.png"
+  notebook="/docs/language/dates"
+  description="Decipad tries to capture time in a natural way for people"
+/>
+
+<Card
+  title=""
+  img="https://user-images.githubusercontent.com/12210180/174136601-68750d37-b023-4e47-ad4a-f7643ce81e8f.png"
+  notebook="/docs/language/conditions"
+  description="Conditions"
+/>
+
+<Card
+  title=""
+  img="https://user-images.githubusercontent.com/12210180/174136531-54a17857-24f0-4c6a-a201-2e0ea2747602.png"
+  notebook="/docs/language/formulas"
+  description="Create reusable Decipad language formulas"
+/>
+
+</gridContainer>
