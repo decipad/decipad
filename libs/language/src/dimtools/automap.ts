@@ -128,7 +128,7 @@ export const automapTypesForReducer = (
 ): Type => {
   const invalidCardinality = findInvalidCardinality([argType], [2]);
   if (invalidCardinality !== -1) {
-    return t.impossible('A column is required');
+    return argType.expected(t.column(t.anything()));
   }
 
   if (getCardinality(argType) === 2) {
