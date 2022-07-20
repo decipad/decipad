@@ -20,12 +20,8 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
 }) => {
   const computer = useComputer();
 
-  const pc = type.numberFormat === 'percentage' ? '%' : '';
   const fullResult = (
-    <span css={numberResultStyles}>
-      {computer.formatNumber(type.unit, value)}
-      {pc}
-    </span>
+    <span css={numberResultStyles}>{computer.formatNumber(type, value)}</span>
   );
 
   const trigger = <span css={numberResultStyles}>{fullResult}</span>;
@@ -35,8 +31,7 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
 
   return (
     <Tooltip trigger={trigger}>
-      ~ {computer.formatNumber(type.unit, value, 10)}
-      {pc}
+      ~ {computer.formatNumber(type, value, 10)}
     </Tooltip>
   );
 };
