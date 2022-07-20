@@ -1,4 +1,4 @@
-import { FC, ReactNode, useMemo } from 'react';
+import { FC, ReactNode } from 'react';
 import { ErrorBoundary } from '@sentry/react';
 import { organisms } from '@decipad/ui';
 
@@ -7,18 +7,8 @@ interface FallbackProps {
   componentStack: string | null;
 }
 
-const Fallback: FC<FallbackProps> = ({
-  error,
-  componentStack,
-}: FallbackProps) => {
-  const message = useMemo<string>(
-    () =>
-      `Unexpected error: ${error.message} in ${
-        componentStack?.split('\n').filter(Boolean)[0]
-      }`,
-    [componentStack, error.message]
-  );
-  return <organisms.ErrorBlock errorRef="Error Reference" />;
+const Fallback: FC<FallbackProps> = ({ error }: FallbackProps) => {
+  return <organisms.ErrorBlock errorRef={error.message} />;
 };
 
 export function BlockErrorBoundary({
