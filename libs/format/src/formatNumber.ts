@@ -131,7 +131,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   // Numbers' toString isn't always formatted like [-]####.###
   const basicNumberMatch = asString.match(/^(-?)(\d+)(\.\d+)?$/);
   const unitPart = unit
-    ? ` ${formatUnit(locale, unit, fraction)}`
+    ? formatUnit(locale, unit, fraction)
     : numberFormat === 'percentage'
     ? '%'
     : '';
