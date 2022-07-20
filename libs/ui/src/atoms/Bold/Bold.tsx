@@ -1,7 +1,8 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
+import { p16Bold } from '../../primitives';
 
-const styles = css({ fontWeight: 600 });
+const styles = css(p16Bold);
 
 interface BoldProps {
   readonly children: ReactNode;
