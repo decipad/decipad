@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { HTMLAttributes } from 'react';
+import { HTMLPropsAs } from '@udecode/plate';
 import { malibu700, p16Regular } from '../../primitives';
 import { Anchor } from '../../utils';
 
@@ -14,7 +14,7 @@ const styles = css(p16Regular, {
   ':visited': { color: malibu700.rgb },
 });
 
-interface LinkProps extends HTMLAttributes<HTMLAnchorElement> {}
+interface LinkProps extends HTMLPropsAs<'a'> {}
 
 export const Link = ({
   children,
