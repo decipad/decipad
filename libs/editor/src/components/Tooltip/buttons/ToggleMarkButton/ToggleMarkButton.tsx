@@ -3,9 +3,10 @@ import {
   isMarkActive,
   toggleMark,
 } from '@udecode/plate';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { MyMark, useTEditorRef } from '@decipad/editor-types';
 import { atoms } from '@decipad/ui';
+import { useEditorChange } from '@decipad/react-contexts';
 import { dividerStyle } from '../../styles/divider';
 
 interface ToggleMarkButtonProps {
@@ -21,19 +22,29 @@ export const ToggleMarkButton = ({
 }: ToggleMarkButtonProps): ReturnType<FC> => {
   const editor = useTEditorRef();
 
-  const isActive = !!editor?.selection && isMarkActive(editor, type);
+  const [active, setActive] = useState(
+      !!editor?.selection && isMarkActive(editor, type)
+    );
+
+    useEditorChange(
+      (result: boolean) => {
+        setActive(result);
+      },
+      () => !!editor?.selection && isMarkActive(editor, type)
+    );
 
   return (
     <>
       {divider && <div css={dividerStyle} />}
       <atoms.FloatingButton
         className="toggle"
-        isActive={isActive}
-        onMouseDown={
-          editor
-            ? getPreventDefaultHandler(toggleMark, editor, { key: type })
-            : undefined
-        }
+        isActive={active}
+        onMouseDown={(e) => {
+                  if (editor) {
+                    setActive(!active);
+                    getPreventDefaultHandler(toggleMark, editor, { key: type })(e);
+                  }
+                }}
       >
         {icon}
       </atoms.FloatingButton>
