@@ -33,8 +33,8 @@ export const automapTypes = (
     expectedCardinalities
   );
 
-  if (invalidCardinality !== -1) {
-    return argTypes[invalidCardinality].expected(t.column(t.anything()));
+  if (invalidCardinality) {
+    return invalidCardinality.expected(t.column(t.anything()));
   }
 
   if (expectedCardinalities.every((c) => c === 1)) {
@@ -74,7 +74,7 @@ export const automapValues = (
   mapFn: (values: Value.Value[], types: Type[]) => Value.Value,
   expectedCardinalities = arrayOfOnes(argValues.length)
 ): Value.Value => {
-  if (findInvalidCardinality(argTypes, expectedCardinalities) !== -1) {
+  if (findInvalidCardinality(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
 
@@ -127,8 +127,8 @@ export const automapTypesForReducer = (
   mapFn: (types: Type[]) => Type
 ): Type => {
   const invalidCardinality = findInvalidCardinality([argType], [2]);
-  if (invalidCardinality !== -1) {
-    return argType.expected(t.column(t.anything()));
+  if (invalidCardinality) {
+    return invalidCardinality.expected(t.column(t.anything()));
   }
 
   if (getCardinality(argType) === 2) {
@@ -149,7 +149,7 @@ export const automapValuesForReducer = (
   argValue: Value.Value,
   mapFn: (values: Value.Value[], types: Type[]) => Value.Value
 ): Value.Value => {
-  if (findInvalidCardinality([argType], [2]) !== -1) {
+  if (findInvalidCardinality([argType], [2])) {
     throw new Error('panic: cardinality is too low');
   }
 

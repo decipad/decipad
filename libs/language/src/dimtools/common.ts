@@ -18,7 +18,7 @@ export const getCardinality = (type: Type): number => {
 export const findInvalidCardinality = (
   args: Type[],
   expectedCardinalities: number[]
-) => args.findIndex((arg, i) => getCardinality(arg) < expectedCardinalities[i]);
+) => args.find((arg, i) => getCardinality(arg) < expectedCardinalities[i]);
 
 export const compareDimensions = (a: Type, b: Type) => {
   if (a.columnSize != null && b.columnSize != null) {

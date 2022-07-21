@@ -73,6 +73,14 @@ describe('automapTypes', () => {
 
   const typeId = (t: Type[]) => t[0];
 
+  it('ensures that cardinality is high enough for the expectedCardinality array', () => {
+    const error = automapTypes([t.number()], typeId, [2]);
+    expect(error.errorCause?.spec).toMatchObject({
+      errType: 'expected-but-got',
+      expectedButGot: [t.column(t.anything()), t.number()],
+    });
+  });
+
   it('errors with incompatible dims', () => {
     const diffColLengths = automapTypes(
       [t.column(num, 1), t.column(num, 2)],
@@ -643,6 +651,14 @@ describe('automap for reducers', () => {
         },
         columnSize: 1,
         indexedBy: 'Y',
+      });
+    });
+
+    it('ensures that cardinality is high enough', () => {
+      const error = automapTypesForReducer(t.number(), ([ret]) => ret);
+      expect(error.errorCause?.spec).toMatchObject({
+        errType: 'expected-but-got',
+        expectedButGot: [t.column(t.anything()), t.number()],
       });
     });
   });
