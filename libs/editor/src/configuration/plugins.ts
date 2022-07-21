@@ -11,7 +11,6 @@ import {
   createDragOverCursorPlugin,
   createEditorApplyErrorReporterPlugin,
   createLayoutColumnsPlugin,
-  createLinkPlugin,
   createMarksPlugins,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
@@ -32,6 +31,8 @@ import {
   createUniqueElementIdPlugin,
   createUpdateComputerPlugin,
   createWithDocSyncHistoryPlugin,
+  linkPlugin,
+  createTabIndentPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -74,6 +75,7 @@ export const plugins = (computer: Computer) =>
       createBlockquotePlugin(),
       createHeadingPlugin({ options: { levels: 3 } }),
       createListPlugin(),
+
       createCalloutPlugin(),
       createDividerPlugin(),
 
@@ -118,7 +120,7 @@ export const plugins = (computer: Computer) =>
       // creating elements
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ...(createMarksPlugins() as any[]),
-      createLinkPlugin(),
+      linkPlugin,
       createTAutoformatPlugin({
         options: { rules: autoformatRules },
       }),
@@ -129,6 +131,7 @@ export const plugins = (computer: Computer) =>
       createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
+      createTabIndentPlugin(),
 
       // user parse errors
       createDecorateUserParseErrorsPlugin(computer),
