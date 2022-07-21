@@ -124,11 +124,22 @@ export function parseUnit(unitString: string): Unit {
       }
     }
 
-    return {
+    const ret = {
       unit: name,
       exp: F(exponent),
       multiplier,
       known,
     };
+
+    if (known) {
+      const maybeACurrency = getUnitByName(name);
+      if (maybeACurrency && maybeACurrency.superBaseQuantity === 'currency') {
+        return { ...ret, baseSuperQuantity: 'currency' };
+      } else {
+        return ret;
+      }
+    }
+
+    return ret;
   }
 }

@@ -4,6 +4,7 @@ import {
   normalizeUnitsOf,
   TUnits,
 } from '@decipad/language';
+import produce, { Draft } from 'immer';
 import pluralize from 'pluralize';
 import {
   formatUnitAsParts,
@@ -12,9 +13,9 @@ import {
   prettyENumbers,
   UnitPart,
 } from './formatUnit';
-import { getCurrency, getPrettyCurrency, isCurrency } from './getCurrency';
+import { getCurrency, getPrettyCurrency, hasCurrency } from './getCurrency';
 
-type DeciNumberFormat = Intl.NumberFormatPart & {
+export type DeciNumberFormat = Intl.NumberFormatPart & {
   originalValue?: string;
   partsOf?: UnitPart[];
 };
@@ -31,6 +32,153 @@ export function numberAsString(partsOf: DeciNumberFormat[]): string {
       ''
     )
     .trim();
+}
+
+function isLargeNumber(x: number): boolean {
+  return Math.abs(x) > 1e12;
+}
+
+function formatCurrency<TF extends FractionLike = FFraction>(
+  locale: string,
+  unit: TUnits<TF>,
+  valOf: number,
+  formattingOptions: Intl.NumberFormatOptions
+): DeciNumberFormat[] {
+  const currency = getCurrency(unit);
+  const args = {
+    ...formattingOptions,
+  };
+
+  args.currency = currency.unit.toLocaleUpperCase();
+  args.notation = isLargeNumber(valOf) ? 'engineering' : 'compact';
+
+  return new Intl.NumberFormat(locale, args).formatToParts(valOf).map((u) => {
+    if (u.type === 'currency') {
+      return { type: 'currency', value: getPrettyCurrency(u.value) };
+    }
+    return u;
+  });
+}
+
+function formatUnitless(
+  locale: string,
+  fraction: FFraction,
+  formattingOptions: Intl.NumberFormatOptions
+): DeciNumberFormat[] {
+  const valOf = fraction.valueOf();
+  return new Intl.NumberFormat(locale, {
+    ...formattingOptions,
+    ...(isLargeNumber(valOf) ||
+    (fraction.mod(10).compare(0) !== 0 &&
+      fraction.compare(new FFraction(0.01)) < 0)
+      ? { notation: 'engineering' }
+      : {}),
+  }).formatToParts(valOf);
+}
+
+function formatUserDefinedUnit<TF extends FractionLike = FFraction>(
+  locale: string,
+  unit: TUnits<TF>,
+  valOf: number,
+  formattingOptions: Intl.NumberFormatOptions
+): DeciNumberFormat[] {
+  const args = { ...formattingOptions };
+
+  if (isLargeNumber(valOf)) {
+    args.notation = 'engineering';
+  }
+  args.style = 'unit';
+  // NumberFormat doesnt accept crazy units
+  // so we need to provide one that it does, and then pluralize it
+  args.unit = 'meter';
+
+  return new Intl.NumberFormat(locale, args).formatToParts(valOf).map((u) => {
+    if (u.type === 'unit') {
+      return {
+        type: 'unit',
+        value: pluralize(unit.args[0].unit, valOf),
+      };
+    }
+    return u;
+  });
+}
+
+function formatAnyUnit<TF extends FractionLike = FFraction>(
+  locale: string,
+  units: TUnits<TF>,
+  fraction: FFraction,
+  formattingOptions: Intl.NumberFormatOptions
+): DeciNumberFormat[] {
+  const args = { ...formattingOptions };
+  const [newValOf, newUnit] = humanizeOutputOfValueAdjustingUnit(
+    fraction,
+    units
+  );
+
+  // dont show smart `thousand` instead of K if things are too big
+  if (units && units.args.length > 1) {
+    args.compactDisplay = 'short';
+  }
+
+  if (isLargeNumber(fraction.valueOf())) {
+    args.notation = 'engineering';
+  }
+
+  const partsOf = new Intl.NumberFormat(locale, args).formatToParts(
+    newValOf.valueOf()
+  );
+
+  if (newUnit) {
+    const partsOfUnit = formatUnitAsParts(locale, newUnit, newValOf);
+    partsOf.push(partsOfUnit);
+  }
+
+  return partsOf;
+}
+
+function formatAnyCurrency<TF extends FractionLike = FFraction>(
+  locale: string,
+  units: TUnits<TF>,
+  fraction: FFraction,
+  formattingOptions: Intl.NumberFormatOptions,
+  currencyOptions: Intl.NumberFormatOptions
+): DeciNumberFormat[] {
+  const currencyIndex = hasCurrency(units);
+  const currencyUnit = {
+    type: 'units',
+    args: [units.args[currencyIndex]],
+  } as TUnits<TF>;
+  const currencyMultiplier = currencyUnit.args[0].multiplier;
+  const unitsWithoutCurrency = produce(units, (uns) => {
+    uns.args.map((_, i) => {
+      if (i === currencyIndex) {
+        // eslint-disable-next-line no-param-reassign
+        uns.args.splice(i, 1);
+      }
+    });
+  });
+  const partsOfUnits =
+    unitsWithoutCurrency.args.length > 0
+      ? formatAnyUnit(
+          locale,
+          unitsWithoutCurrency,
+          new FFraction(1),
+          formattingOptions
+        ).filter((e, i) => !(i === 0 && e.value === '1'))
+      : [];
+  const partsOfCurrency = formatCurrency(
+    locale,
+    produce(currencyUnit, (cu) => {
+      // eslint-disable-next-line no-param-reassign
+      cu.args[0].multiplier = new FFraction(1) as never as Draft<TF>;
+    }),
+    fraction.mul(currencyMultiplier).valueOf(),
+    {
+      ...formattingOptions,
+      ...currencyOptions,
+    }
+  );
+  return partsOfCurrency.concat(partsOfUnits);
 }
 
 export function formatNumber<TF extends FractionLike = FFraction>(
@@ -50,121 +198,29 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     currencyDisplay: 'narrowSymbol',
   }
 ): DeciNumberFormat[] {
-  // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat
-
+  let partsOf: DeciNumberFormat[];
   let fraction = new FFraction(number);
   const valOf = fraction.valueOf();
-  const largeNumber = Math.abs(valOf) > 1e12;
-
-  let partsOf: DeciNumberFormat[];
 
   if (unit) {
-    const units = normalizeUnitsOf(unit);
-    fraction = convertToMultiplierUnit(fraction, units); // why?
-    if (isCurrency(units)) {
-      const args = {
-        ...formattingOptions,
-        ...currencyOptions,
-      };
-      const currency = getCurrency(unit);
-      args.currency = currency.unit.toLocaleUpperCase();
-      if (largeNumber) {
-        args.notation = 'engineering';
-      }
-      partsOf = new Intl.NumberFormat(locale, args)
-        .formatToParts(valOf)
-        .map((u) => {
-          if (u.type === 'currency') {
-            return { type: 'currency', value: getPrettyCurrency(u.value) };
-          }
-          return u;
-        });
+    const units = normalizeUnitsOf(unit) as TUnits<TF>;
+
+    if (hasCurrency(units) !== -1) {
+      partsOf = formatAnyCurrency(
+        locale,
+        units,
+        fraction,
+        formattingOptions,
+        currencyOptions
+      );
+    } else if (isUserDefined(units)) {
+      partsOf = formatUserDefinedUnit(locale, units, valOf, formattingOptions);
     } else {
-      //
-      // we currently default to our unit formatter
-      // do deprecate this code you would need to
-      // https://github.com/unicode-org/cldr/blob/main/common/validity/unit.xml
-      //
-      // this would simplify unit display code and remove the need
-      // for keeping aliases, etc in our codebase
-      //
-      const args = {
-        ...formattingOptions,
-      };
-      // 1 banana, but not 1 banana/s
-      if (isUserDefined(units)) {
-        if (largeNumber) {
-          args.notation = 'engineering';
-        }
-        args.style = 'unit';
-        // NumberFormat doesnt accept any unit
-        // so we need to provide one that it does, and then pluralize it
-        args.unit = 'meter';
-        partsOf = new Intl.NumberFormat(locale, args)
-          .formatToParts(fraction.valueOf())
-          .map((u) => {
-            if (u.type === 'unit') {
-              return {
-                type: 'unit',
-                value: pluralize(unit.args[0].unit, fraction.valueOf()),
-              };
-            }
-            return u;
-          });
-      } else {
-        const [newValOf, newUnit] = humanizeOutputOfValueAdjustingUnit(
-          fraction,
-          units
-        );
-
-        // dont show smart `thousand` instead of K if things are too big
-        if (units && units.args.length > 1) {
-          args.compactDisplay = 'short';
-        }
-
-        if (largeNumber) {
-          args.notation = 'engineering';
-        }
-
-        partsOf = new Intl.NumberFormat(locale, args).formatToParts(
-          newValOf.valueOf()
-        );
-        const partsOfUnit = formatUnitAsParts(locale, newUnit, newValOf);
-        partsOf.push({
-          type: 'unit',
-          value: partsOfUnit
-            .reduce(
-              //
-              // we want to join strings with a space, but with expection
-              // for multipliers, e.g. `km` not `k m`
-              //
-              (p, d, i, a) =>
-                p +
-                (i > 0 &&
-                (a[i - 1].type === 'unit-prefix' || // `km` not `k m`
-                  d.type === 'unit-exponent' || // 2^420 not 2 ^420
-                  d.type === 'unit-literal' ||
-                  (a[i + 1] && a[i + 1].type === 'unit-literal') ||
-                  a[i - 1].type === 'unit-literal') // `1 meter per second` not `1 meter  per  second`
-                  ? ''
-                  : ' ') +
-                d.value,
-              ''
-            )
-            .trim(),
-          partsOf: partsOfUnit,
-        });
-      }
+      fraction = convertToMultiplierUnit(fraction, units);
+      partsOf = formatAnyUnit(locale, units, fraction, formattingOptions);
     }
   } else {
-    partsOf = new Intl.NumberFormat(locale, {
-      ...formattingOptions,
-      ...(largeNumber ||
-      (fraction.mod(10).compare(0) !== 0 &&
-        fraction.compare(new FFraction(0.01)) < 0)
-        ? { notation: 'engineering' }
-        : {}),
-    }).formatToParts(fraction.valueOf());
+    partsOf = formatUnitless(locale, fraction, formattingOptions);
   }
 
   const ret: DeciNumberFormat[] = [];
@@ -209,5 +265,4 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     return true;
   });
 }
-
 export type FormatNumber = typeof formatNumber;

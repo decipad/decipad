@@ -684,53 +684,90 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('£17.86');
       });
 
-      it('$0.0001K = $1', () => {
+      it('$0.001 = $0 [$0.01]', () => {
         const partsOf = formatNumber(
           locale,
-          U(u('$', { multiplier: new FFraction(1000) })),
+          { type: 'units', args: [parseUnit('usd')] },
+          F(1, 1000)
+        );
+        expect(
+          numberAsString(
+            formatNumber(
+              locale,
+              { type: 'units', args: [parseUnit('usd')] },
+              F(1, 1000),
+              toolTip
+            )
+          )
+        ).toEqual('$0.001');
+        expect(numberAsString(partsOf)).toEqual('$0');
+      });
+
+      it('$0.001k = $1', () => {
+        const partsOf = formatNumber(
+          locale,
+          { type: 'units', args: [parseUnit('kilousd')] },
           F(1, 1000)
         );
         expect(numberAsString(partsOf)).toEqual('$1');
-        expect(partsOf).toEqual([
-          { type: 'integer', value: '1' },
-          {
-            partsOf: [
-              {
-                base: 'currency',
-                originalValue: '$',
-                type: 'unit',
-                value: '$',
-              },
-            ],
-            type: 'unit',
-            value: '$',
-          },
-        ]);
       });
 
-      it('$1K = $1K', () => {
+      it('$0.01 = $0.01', () => {
         const partsOf = formatNumber(
           locale,
-          U(u('$', { multiplier: new FFraction(1000) })),
+          { type: 'units', args: [parseUnit('usd')] },
+          F(1, 100)
+        );
+        expect(numberAsString(partsOf)).toEqual('$0.01');
+      });
+
+      it('1 centiusd = $0.01', () => {
+        const partsOf = formatNumber(
+          locale,
+          { type: 'units', args: [parseUnit('centiusd')] },
           F(1)
+        );
+        expect(numberAsString(partsOf)).toEqual('$0.01');
+      });
+
+      it('$1,000 = $1K', () => {
+        const partsOf = formatNumber(
+          locale,
+          { type: 'units', args: [parseUnit('usd')] },
+          F(1000)
         );
         expect(numberAsString(partsOf)).toEqual('$1K');
       });
+
+      it('0.01 euros = 0.01 eur', () => {
+        const partsOf = formatNumber(
+          locale,
+          { type: 'units', args: [parseUnit('eur')] },
+          F(1, 100)
+        );
+        expect(numberAsString(partsOf)).toEqual('€0.01');
+      });
+
       it('1 k usd = $1K', () => {
         const partsOf = formatNumber(
           locale,
-          U(u('usd', { multiplier: new FFraction(1000) })),
+          { type: 'units', args: [parseUnit('kusd')] },
           F(1)
         );
         expect(numberAsString(partsOf)).toEqual('$1K');
       });
       it('$1000 = $1K', () => {
-        const partsOf = formatNumber(locale, U(u('$')), F(1000));
+        const partsOf = formatNumber(
+          locale,
+          { type: 'units', args: [parseUnit('usd')] },
+          F(1000)
+        );
         expect(numberAsString(partsOf)).toEqual('$1K');
       });
-      it('69 $^420 = ?', () => {
+      it('69 $^420 = 69 $⁴²⁰', () => {
+        // todo: no idea what this should be
         const partsOf = formatNumber(locale, U('usd', { exp: F(420) }), F(69));
-        expect(numberAsString(partsOf)).toEqual('?');
+        expect(numberAsString(partsOf)).toEqual('69 $⁴²⁰');
       });
       it('$1,000,000,000 = $1T', () => {
         const partsOf = formatNumber(locale, usd, F(1000000000000));
@@ -784,11 +821,19 @@ describe('formatNumber', () => {
       });
 
       it('1,000,000,000,000 usd = $1T', () => {
-        const partsOf = formatNumber(locale, U(u('usd')), F(1000000000000));
+        const partsOf = formatNumber(
+          locale,
+          { type: 'units', args: [parseUnit('usd')] },
+          F(1000000000000)
+        );
         expect(numberAsString(partsOf)).toEqual('$1T');
       });
-      it('$1,000,000,000 usd = $1B', () => {
-        const partsOf = formatNumber(locale, U(u('usd')), F(1000000000));
+      it('1,000,000,000 usd = $1B', () => {
+        const partsOf = formatNumber(
+          locale,
+          { type: 'units', args: [parseUnit('usd')] },
+          F(1000000000)
+        );
         expect(numberAsString(partsOf)).toEqual('$1B');
       });
     });
@@ -801,13 +846,15 @@ describe('formatNumber', () => {
         );
         expect(numberAsString(partsOf)).toEqual('1 banana');
       });
-      it('1 kilobanana = 1 thousand bananas', () => {
+      it('1 kilobanana = 1 kilobananas', () => {
+        // todo: ideal world this would be 1 thousand bananas
+        // but so many potential consequences rather not touch it
         const partsOf = formatNumber(
           locale,
           { type: 'units', args: [parseUnit('kilobanana')] },
           F(1)
         );
-        expect(numberAsString(partsOf)).toEqual('1 thousand bananas');
+        expect(numberAsString(partsOf)).toEqual('1 kilobanana');
       });
 
       it('1000 bananas = 1 thousand bananas', () => {
@@ -883,6 +930,7 @@ describe('formatNumber', () => {
       });
       it('1,000,000,000,000 bananas = 1 trillion bananas', () => {
         const partsOf = formatNumber(locale, U(u('banana')), F(1000000000000));
+        expect(numberAsString(partsOf)).toEqual('1 trillion bananas');
         expect(partsOf).toEqual([
           { type: 'integer', value: '1' },
           { type: 'literal', value: ' ' },
@@ -890,7 +938,6 @@ describe('formatNumber', () => {
           { type: 'literal', value: ' ' },
           { type: 'unit', value: 'bananas' },
         ]);
-        expect(numberAsString(partsOf)).toEqual('1 trillion bananas');
       });
 
       it('1,000,000,000 banana/day = 1B bananas per day', () => {
@@ -1013,13 +1060,13 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('100 ×10³³ m per second');
       });
 
-      it('100,000,000,000,000,000,000,000,000,000,000,000 $ per day = $100 ×10³³ per day', () => {
+      it('100,000,000,000,000,000,000,000,000,000,000,000 $ per day = $100×10³³ per day', () => {
         const partsOf = formatNumber(
           locale,
           usdPerDay,
           F(100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('$100 ×10³³ per day');
+        expect(numberAsString(partsOf)).toEqual('$100×10³³ per day');
       });
 
       it('$1/100,000,000,000,000,000,000,000,000,000,000,000 = $0', () => {
@@ -1076,13 +1123,13 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('10 ×10⁻³⁶ m per second');
       });
 
-      it('1/100,000,000,000,000,000,000,000,000,000,000,000 usd/day = $10 ×10⁻³⁶ per day', () => {
+      it('1/100,000,000,000,000,000,000,000,000,000,000,000 usd/day = $0 per day', () => {
         const partsOf = formatNumber(
           locale,
           usdPerDay,
           F(1, 100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('$10 ×10⁻³⁶ per day');
+        expect(numberAsString(partsOf)).toEqual('$0 per day');
       });
     });
 

@@ -13,6 +13,7 @@ import {
 } from '@decipad/language';
 import produce, { Draft } from 'immer';
 import { fromMultiplierUnit } from 'libs/language/src/type';
+import { DeciNumberFormat } from './formatNumber';
 
 const TWO = new FFraction(2);
 
@@ -287,16 +288,36 @@ export const formatUnitArgs = (
   }, []);
 };
 
+function fixSpaces(partsOfUnit: UnitPart[]) {
+  return partsOfUnit
+    .reduce(
+      //
+      // we want to join strings with a space, but with expecting
+      // for multipliers, e.g. `km` not `k m`
+      //
+      (p, d, i, a) =>
+        p +
+        (i > 0 &&
+        (a[i - 1].type === 'unit-prefix' || // `km` not `k m`
+          d.type === 'unit-exponent' || // 2^420 not 2 ^420
+          d.type === 'unit-literal' ||
+          (a[i + 1] && a[i + 1].type === 'unit-literal') ||
+          a[i - 1].type === 'unit-literal') // `1 meter per second` not `1 meter  per  second`
+          ? ''
+          : ' ') +
+        d.value,
+      ''
+    )
+    .trim();
+}
+
 export function formatUnitAsParts<TF extends FractionLike = FFraction>(
   _locale: string,
-  units: TUnits<TF> | null,
+  units: TUnits<TF>,
   value: FFraction = TWO,
   prettify = true,
   previousLength = 0
-): UnitPart[] {
-  if (units == null || units.args.length === 0) {
-    return [];
-  }
+): DeciNumberFormat {
   const simplified = simplifyUnits(units) || units;
   const sortedUnits = produce(simplified, (u) => {
     u.args.sort(byExp);
@@ -307,7 +328,11 @@ export function formatUnitAsParts<TF extends FractionLike = FFraction>(
     prettify,
     previousLength
   );
-  return unitParts;
+  return {
+    type: 'unit',
+    value: fixSpaces(unitParts),
+    partsOf: unitParts as UnitPart[],
+  };
 }
 
 export function formatUnit<TF extends FractionLike = FFraction>(
@@ -317,9 +342,17 @@ export function formatUnit<TF extends FractionLike = FFraction>(
   prettify = true,
   previousLength = 0
 ): string {
-  return formatUnitAsParts(_locale, units, value, prettify, previousLength)
-    .map((x) => x.value)
-    .join('');
+  const parts = formatUnitAsParts(
+    _locale,
+    units,
+    value,
+    prettify,
+    previousLength
+  );
+  if (parts.partsOf) {
+    return parts.partsOf.map((x) => x.value).join('');
+  }
+  throw new Error('This should not happen its a typescript imposition');
 }
 
 function optimalOrderOfMagnitude(n: FFraction) {
