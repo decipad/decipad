@@ -4,11 +4,11 @@
 ### Tiered ###
 ##############
 
-tiered -> "tiered" _ "(" expression ")" "{" tieredContents "}"             {%
+tiered -> "tiered" _ "(" expression ")" _ "{" tieredContents "}"             {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'tiered',
-                                                            args: d[3],
+                                                            args: [d[3], d[7]],
                                                           }, d)
                                                         }
                                                         %}
@@ -30,8 +30,8 @@ tieredContents -> _ tieredDef (tieredSep tieredDef):* _ {%
 tieredDef -> expression _ ":" _ expression              {%
                                                         (d) => addArrayLoc({
                                                           type: 'tiered-def',
-                                                          args: [d[0], d[3]]
-                                                        })
+                                                          args: [d[0], d[4]]
+                                                        }, d)
                                                         %}
 
 tieredSep -> (__n | _ "," _)                            {% id %}

@@ -1298,6 +1298,7 @@ let ParserRules = [
       { literal: '(' },
       'expression',
       { literal: ')' },
+      '_',
       { literal: '{' },
       'tieredContents',
       { literal: '}' },
@@ -1306,7 +1307,7 @@ let ParserRules = [
       return addArrayLoc(
         {
           type: 'tiered',
-          args: d[3],
+          args: [d[3], d[7]],
         },
         d
       );
@@ -1342,10 +1343,13 @@ let ParserRules = [
     name: 'tieredDef',
     symbols: ['expression', '_', { literal: ':' }, '_', 'expression'],
     postprocess: (d) =>
-      addArrayLoc({
-        type: 'tiered-def',
-        args: [d[0], d[3]],
-      }),
+      addArrayLoc(
+        {
+          type: 'tiered-def',
+          args: [d[0], d[4]],
+        },
+        d
+      ),
   },
   { name: 'tieredSep$subexpression$1', symbols: ['__n'] },
   { name: 'tieredSep$subexpression$1', symbols: ['_', { literal: ',' }, '_'] },
