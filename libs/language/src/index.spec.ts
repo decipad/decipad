@@ -2014,18 +2014,6 @@ describe('len', () => {
       },
       value: F(1),
     });
-    expect(await runCode('len(1)')).toMatchObject({
-      type: {
-        type: 'number',
-      },
-      value: F(1),
-    });
-    expect(await runCode('len("contents")')).toMatchObject({
-      type: {
-        type: 'number',
-      },
-      value: F(1),
-    });
     expect(await runCode('len(["contents"])')).toMatchObject({
       type: {
         type: 'number',
