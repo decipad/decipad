@@ -166,13 +166,11 @@ describe('NumberResult', () => {
       );
     });
 
-    /*
     it('£/kWh', async () => {
       const { container } = render(
         <NumberResult {...await runCode('5 £/kWh')} />
       );
       expect(container.textContent).toMatchInlineSnapshot(`"£5 per kWh"`);
     });
-    */
   });
 });
