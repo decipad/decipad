@@ -2,13 +2,11 @@ import { useTPlateEditorRef } from '@decipad/editor-types';
 import {
   allowsTextStyling,
   getPathContainingSelection,
-  useSelection,
 } from '@decipad/editor-utils';
-import { getEditorString, useFloatingToolbar } from '@udecode/plate';
+import { useFloatingToolbar } from '@udecode/plate';
 
 export const useEditorTooltip = () => {
   const editor = useTPlateEditorRef();
-  const selection = useSelection();
   const floatingToolbar = useFloatingToolbar();
 
   if (editor) {
@@ -16,6 +14,5 @@ export const useEditorTooltip = () => {
       floatingToolbar.open = false;
     }
   }
-  console.log(floatingToolbar);
   return floatingToolbar;
 };
