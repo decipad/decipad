@@ -153,7 +153,7 @@ describe('NumberResult', () => {
         <NumberResult {...await runCode('0.001 liters / km')} />
       );
       expect(container.textContent).toMatchInlineSnapshot(
-        `"1 microliter / km"`
+        `"1 milliliter / km"`
       );
     });
 

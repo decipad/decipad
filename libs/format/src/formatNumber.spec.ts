@@ -292,7 +292,8 @@ describe('formatNumber', () => {
       });
 
       it('90,000 m = 90 km', () => {
-        const partsOf = formatNumber(locale, U(u('m')), F(90000));
+        const [value, unit] = makeFractionUnitTuple(F(90000), 'm');
+        const partsOf = formatNumber(locale, unit, value);
         expect(numberAsString(partsOf)).toEqual('90 km');
         expect(partsOf).toEqual([
           { type: 'integer', value: '90' },
@@ -831,21 +832,15 @@ describe('formatNumber', () => {
     });
     describe('user defined units', () => {
       it('1/1000 kilobananas = 1 banana', () => {
-        const partsOf = formatNumber(
-          locale,
-          U(u('banana', { multiplier: new FFraction(1000) })),
-          F(1, 1000)
-        );
+        const [value, unit] = makeFractionUnitTuple(F(1, 1000), 'kilobanana');
+        const partsOf = formatNumber(locale, unit, value);
         expect(numberAsString(partsOf)).toEqual('1 banana');
       });
       it('1 kilobanana = 1 kilobananas', () => {
         // todo: ideal world this would be 1 thousand bananas
         // but so many potential consequences rather not touch it
-        const partsOf = formatNumber(
-          locale,
-          { type: 'units', args: [parseUnit('kilobanana')] },
-          F(1)
-        );
+        const [value, unit] = makeFractionUnitTuple(F(1), 'kilobanana');
+        const partsOf = formatNumber(locale, unit, value);
         expect(numberAsString(partsOf)).toEqual('1 kilobanana');
       });
 

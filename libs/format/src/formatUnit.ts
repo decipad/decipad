@@ -11,8 +11,8 @@ import {
   TUnits,
   unitIsSymbol,
 } from '@decipad/language';
+import Fraction from 'fraction.js/bigfraction';
 import produce, { Draft } from 'immer';
-import { fromMultiplierUnit } from 'libs/language/src/type';
 import { DeciNumberFormat } from './formatNumber';
 
 const TWO = new FFraction(2);
@@ -392,7 +392,7 @@ export function isUserDefined<TF extends FractionLike = FFraction>(
 
 export function humanizeOutputOfValueAdjustingUnit<
   TF extends FractionLike = FFraction
->(x: FFraction, units: TUnits<TF> | null): [FFraction, TUnits<TF> | null] {
+>(x: FFraction, units: TUnits<TF>): [FFraction, TUnits<TF>] {
   if (units && !isUserDefinedUnit(units.args[0])) {
     let firstMultiplier = -1;
     units.args.forEach((un, i) => {
@@ -405,13 +405,10 @@ export function humanizeOutputOfValueAdjustingUnit<
     if (firstMultiplier !== -1) {
       if (Math.abs(orderOf) >= 3) {
         const multiplier = new FFraction(10).pow(-orderOf);
-        const theUnit = units.args[firstMultiplier];
-        const theUnitMultiplier = new FFraction(theUnit.multiplier);
         const newUnit = produce(units, (uns) => {
-          uns.args[firstMultiplier].multiplier = fromMultiplierUnit(
-            multiplier,
-            theUnit
-          ) as never as Draft<TF>;
+          uns.args[firstMultiplier].multiplier = new Fraction(
+            uns.args[firstMultiplier].multiplier
+          ).div(multiplier) as never as Draft<TF>;
         });
         return [x.mul(multiplier), newUnit];
       }

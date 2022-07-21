@@ -181,6 +181,20 @@ function formatAnyCurrency<TF extends FractionLike = FFraction>(
   return partsOfCurrency.concat(partsOfUnits);
 }
 
+//
+// dear reader, my dear reader
+//
+// if you take something from my book, let it be this
+// if number is 1000, and the unit meter, with a multiplier of 1000
+// it means, 1000 meters, displayed as km
+// it does not, i repeat
+// it does absolu-banana-lutely does not mean 1000 km.
+// you will loose countless hours of coding if you dont believe me
+// and you will literally
+// go
+// ...
+// bananas....
+//
 export function formatNumber<TF extends FractionLike = FFraction>(
   locale: string,
   unit: TUnits<TF> | null | undefined,
