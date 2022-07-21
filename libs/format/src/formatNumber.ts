@@ -49,7 +49,7 @@ function formatCurrency<TF extends FractionLike = FFraction>(
     ...formattingOptions,
   };
 
-  args.currency = currency.unit.toLocaleUpperCase();
+  args.currency = (currency.baseQuantity || currency.unit).toLocaleUpperCase();
   args.notation = isLargeNumber(valOf) ? 'engineering' : 'compact';
 
   return new Intl.NumberFormat(locale, args).formatToParts(valOf).map((u) => {

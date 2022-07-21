@@ -100,13 +100,6 @@ describe('NumberResult', () => {
       expect(container.textContent).toMatchInlineSnapshot(`"10 centimeters"`);
     });
 
-    it('can operate crazy numbers', async () => {
-      const { container } = render(
-        <NumberResult {...await runCode('69 m^420 in ft^420')} />
-      );
-      expect(container.textContent).toMatchInlineSnapshot(`"? ft⁴²⁰"`);
-    });
-
     it('can operate crazy numbers (2)', async () => {
       const { container } = render(
         <NumberResult {...await runCode('69 m^100 in ft^100')} />
@@ -130,7 +123,7 @@ describe('NumberResult', () => {
         />
       );
       expect(container.textContent).toMatchInlineSnapshot(
-        `"3,628,800 Mississippis¹⁰"`
+        `"3.63 million Mississippis¹⁰"`
       );
     });
 
@@ -159,7 +152,7 @@ describe('NumberResult', () => {
 
     it('$1K', async () => {
       const { container } = render(<NumberResult {...await runCode('$1K')} />);
-      expect(container.textContent).toMatchInlineSnapshot();
+      expect(container.textContent).toMatchInlineSnapshot(`"$1 K"`);
     });
 
     // todo: test for $1K what does it make?  runCode('$1K')
@@ -177,7 +170,7 @@ describe('NumberResult', () => {
       const { container } = render(
         <NumberResult {...await runCode('5 £/kWh')} />
       );
-      expect(container.textContent).toMatchInlineSnapshot(`"5 £ per kWh"`);
+      expect(container.textContent).toMatchInlineSnapshot(`"£5 per kWh"`);
     });
   });
 });
