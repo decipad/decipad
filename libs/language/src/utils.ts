@@ -153,6 +153,14 @@ export function as(left: AST.Expression, units: AST.Expression) {
   return n('directive', 'as', left, units);
 }
 
+export function match(...defs: AST.MatchDef[]) {
+  return n('match', ...defs);
+}
+
+export function matchDef(cond: AST.Expression, value: AST.Expression) {
+  return n('matchdef', cond, value);
+}
+
 export function funcDef(
   fName: string,
   args: string[],
@@ -351,6 +359,16 @@ export const allMatch = <T>(array: T[], matchFn: (a: T, b: T) => boolean) =>
 
 export function equalOrUnknown(a: number | 'unknown', b: number | 'unknown') {
   if (a === 'unknown' || b === 'unknown') {
+    return true;
+  }
+  return a === b;
+}
+
+export function equalOrUndefined<T>(
+  a: T | null | undefined,
+  b: T | null | undefined
+) {
+  if (a == null || b == null) {
     return true;
   }
   return a === b;

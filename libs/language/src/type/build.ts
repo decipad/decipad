@@ -89,14 +89,14 @@ export const row = (cells: Type[], cellNames: string[]) => {
 
 export const column = (
   cellType: Type,
-  columnSize: number | 'unknown',
+  columnSize?: number | 'unknown',
   indexedBy?: string | null,
   atParentIndex?: number | null
 ) => {
   const colT = produce(new Type(), (t) => {
     t.indexedBy = indexedBy ?? null;
     t.cellType = cellType;
-    t.columnSize = columnSize;
+    t.columnSize = columnSize ?? 'unknown';
     t.atParentIndex = atParentIndex ?? null;
   });
 
@@ -115,6 +115,11 @@ export const functionPlaceholder = () =>
 export const nothing = () =>
   produce(new Type(), (fType) => {
     fType.nothingness = true;
+  });
+
+export const anything = () =>
+  produce(new Type(), (anyType) => {
+    anyType.anythingness = true;
   });
 
 export const impossible = (
