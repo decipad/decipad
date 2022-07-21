@@ -34,9 +34,7 @@ it('can narrow percentages', () => {
   ).toMatchInlineSnapshot(`{"kind":"number","unit":null}`);
   expect(
     narrowTypes(t.number(null, 'percentage'), t.number(null, 'percentage'))
-  ).toMatchInlineSnapshot(
-    `{"kind":"number","unit":null,"numberFormat":"percentage"}`
-  );
+  ).toMatchInlineSnapshot(`{"kind":"number","numberFormat":"percentage"}`);
 });
 
 it('can narrow `anything`', () => {

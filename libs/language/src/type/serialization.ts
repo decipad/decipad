@@ -47,14 +47,21 @@ export function serializeType(type: Type): SerializedType {
         rowCellNames: type.rowCellNames,
       };
     } else if (type.type === 'number') {
-      const ret: SerializedTypes.Number = {
+      if (type.numberFormat === 'percentage' && type.unit) {
+        throw new Error('Cannot serialize a percentage number with a unit');
+      }
+
+      if (type.numberFormat) {
+        return {
+          kind: 'number',
+          numberFormat: type.numberFormat,
+        };
+      }
+
+      return {
         kind: 'number',
         unit: serializeUnit(type.unit),
       };
-      if (type.numberFormat) {
-        return { ...ret, numberFormat: type.numberFormat };
-      }
-      return ret;
     } else if (type.type === 'boolean') {
       return { kind: 'boolean' };
     } else if (type.type === 'string') {

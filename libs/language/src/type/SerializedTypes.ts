@@ -26,11 +26,17 @@ export type Row = SType<{
 }>;
 
 // Non-groups
-export type Number = SType<{
-  kind: 'number';
-  unit: SerializedUnits | null;
-  numberFormat?: AST.NumberFormat;
-}>;
+export type Number =
+  | SType<{
+      kind: 'number';
+      unit: SerializedUnits | null;
+      numberFormat?: null;
+    }>
+  | SType<{
+      kind: 'number';
+      numberFormat: AST.NumberFormat;
+      unit?: null;
+    }>;
 export type Boolean = SType<{ kind: 'boolean' }>;
 export type String = SType<{ kind: 'string' }>;
 export type Date = SType<{ kind: 'date'; date: Time.Specificity }>;

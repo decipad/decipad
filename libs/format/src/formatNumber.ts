@@ -111,7 +111,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   number: FractionLike,
   decimalPlaces = 5,
   thousandsSep = ',',
-  numberFormat: AST.NumberFormat = undefined
+  numberFormat: AST.NumberFormat | null | undefined = undefined
 ): string {
   let fraction = new FFraction(number);
 
@@ -131,7 +131,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   // Fraction's toString isn't always formatted like [-]####.###
   const basicNumberMatch = asString.match(/^(-?)(\d+)(\.\d+)?$/);
   const unitPart = unit
-    ? formatUnit(locale, unit, fraction)
+    ? ` ${formatUnit(locale, unit, fraction)}`
     : numberFormat === 'percentage'
     ? '%'
     : '';
@@ -147,11 +147,11 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     const commatizedDecimalPart =
       (decimalPart && `${decimalSep}${decimalPart.slice(1)}`) || '';
     return removeExtraSpaces(
-      `${sign}${formattedIntegerPart}${commatizedDecimalPart} ${unitPart}`
+      `${sign}${formattedIntegerPart}${commatizedDecimalPart}${unitPart}`
     );
   }
 
-  return removeExtraSpaces(`${asString} ${unitPart}`);
+  return removeExtraSpaces(`${asString}${unitPart}`);
 }
 
 export type FormatNumber = typeof formatNumber;

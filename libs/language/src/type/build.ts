@@ -13,9 +13,12 @@ const primitive = (type: PrimitiveTypeName) =>
 
 export const number = (
   unit: Units | Unit[] | null = null,
-  numberFormat: AST.NumberFormat = undefined
+  numberFormat: AST.NumberFormat | null = undefined
 ) =>
   produce(primitive('number'), (t) => {
+    if (unit != null && numberFormat != null) {
+      throw new Error('Cannot specify both unit and numberFormat');
+    }
     t.unit = Array.isArray(unit) ? units(...unit) : unit;
     t.numberFormat = numberFormat ?? null;
   });
