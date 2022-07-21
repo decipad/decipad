@@ -50,7 +50,7 @@ describe('NumberResult', () => {
     const { container } = render(
       <NumberResult {...await runCode(`1/27932716234532345672234567`)} />
     );
-    expect(container.textContent).toMatchInlineSnapshot(`"35.80031×10⁻²⁷"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"35.8×10⁻²⁷"`);
   });
 
   it('renders huge number', async () => {
@@ -68,7 +68,7 @@ describe('NumberResult', () => {
       const { container } = render(
         <NumberResult {...await runCode(`5.81 / 41248.20`)} />
       );
-      expect(container.textContent).toMatchInlineSnapshot(`"140.85463×10⁻⁶"`);
+      expect(container.textContent).toMatchInlineSnapshot(`"140.85×10⁻⁶"`);
     }
     {
       const { container } = render(
@@ -118,7 +118,7 @@ describe('NumberResult', () => {
       const { container } = render(
         <NumberResult {...await runCode('1 pound in kg')} />
       );
-      expect(container.textContent).toMatchInlineSnapshot(`"0.45 kg"`);
+      expect(container.textContent).toMatchInlineSnapshot(`"453.59 g"`);
     });
 
     it('can count mississipis', async () => {
@@ -138,7 +138,7 @@ describe('NumberResult', () => {
       const { container } = render(
         <NumberResult {...await runCode('12.5 gbp/day')} />
       );
-      expect(container.textContent).toMatchInlineSnapshot(`"12.5 £ per day"`);
+      expect(container.textContent).toMatchInlineSnapshot(`"£12.5 per day"`);
     });
 
     it('my kilos', async () => {
@@ -153,8 +153,13 @@ describe('NumberResult', () => {
         <NumberResult {...await runCode('0.001 liters / km')} />
       );
       expect(container.textContent).toMatchInlineSnapshot(
-        `"1 centiliters / km"`
+        `"1 microliter / km"`
       );
+    });
+
+    it('$1K', async () => {
+      const { container } = render(<NumberResult {...await runCode('$1K')} />);
+      expect(container.textContent).toMatchInlineSnapshot();
     });
 
     // todo: test for $1K what does it make?  runCode('$1K')

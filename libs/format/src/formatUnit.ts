@@ -393,34 +393,29 @@ export function isUserDefined<TF extends FractionLike = FFraction>(
 export function humanizeOutputOfValueAdjustingUnit<
   TF extends FractionLike = FFraction
 >(x: FFraction, units: TUnits<TF> | null): [FFraction, TUnits<TF> | null] {
-  // adjust number to order of magniture in 3s (K, M, T, G etc)
-  const orderOf = optimalOrderOfMagnitude(x);
-
-  if (units && !isUserDefinedUnit(units.args[0]) && Math.abs(orderOf) >= 3) {
-    const multiplier = new FFraction(10).pow(-orderOf);
-    let firstAvailableFound = false;
-    const newUnit = produce(units, (uns) => {
-      uns.args.map((un) => {
-        //
-        // change the exponent of the first unit that is
-        // on the nominator part
-        //
-        if (un.exp.valueOf() === 1 && !firstAvailableFound) {
-          const toFraction = new FFraction(uns.args[0].multiplier);
-          firstAvailableFound = true;
-          //
-          // `fromMultiplierUnit` because in formatNumber we do the opposite
-          //
-          un.multiplier = fromMultiplierUnit(toFraction, units).div(
-            multiplier
-          ) as never as Draft<TF>;
-        }
-      });
+  if (units && !isUserDefinedUnit(units.args[0])) {
+    let firstMultiplier = -1;
+    units.args.forEach((un, i) => {
+      if (un.exp.valueOf() === 1 && firstMultiplier === -1) {
+        firstMultiplier = i;
+      }
     });
-    if (firstAvailableFound) {
-      return [x.mul(multiplier), newUnit];
+
+    const orderOf = optimalOrderOfMagnitude(x).valueOf();
+    if (firstMultiplier !== -1) {
+      if (Math.abs(orderOf) >= 3) {
+        const multiplier = new FFraction(10).pow(-orderOf);
+        const theUnit = units.args[firstMultiplier];
+        const theUnitMultiplier = new FFraction(theUnit.multiplier);
+        const newUnit = produce(units, (uns) => {
+          uns.args[firstMultiplier].multiplier = fromMultiplierUnit(
+            multiplier,
+            theUnit
+          ) as never as Draft<TF>;
+        });
+        return [x.mul(multiplier), newUnit];
+      }
     }
-    return [x, units];
   }
 
   return [x, units];

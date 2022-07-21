@@ -1,10 +1,12 @@
 import FFraction from '@decipad/fraction';
 import { parseUnit } from '@decipad/language';
+import Fraction from 'fraction.js/bigfraction';
 import * as CurrencyUnits from '../../language/src/units/currency-units';
 import { formatNumber, numberAsString } from './formatNumber';
 import {
   bananasPerDay,
   F,
+  makeFractionUnitTuple,
   metersPerDay,
   metersPerSecond,
   perBanana,
@@ -253,11 +255,8 @@ describe('formatNumber', () => {
 
     describe('known units', () => {
       it('1/1000 km = 1m', () => {
-        const partsOf = formatNumber(
-          locale,
-          { type: 'units', args: [parseUnit('km')] },
-          F(1, 1000)
-        );
+        const [value, unit] = makeFractionUnitTuple(F(1, 1000), 'km');
+        const partsOf = formatNumber(locale, unit, value);
         expect(numberAsString(partsOf)).toEqual('1 m');
         expect(partsOf).toEqual([
           { type: 'integer', value: '1' },
@@ -267,29 +266,15 @@ describe('formatNumber', () => {
             value: 'm',
           },
         ]);
+
         expect(
-          formatNumber(
-            locale,
-            { type: 'units', args: [parseUnit('km')] },
-            F(1, 1000),
-            toolTip
-          )
-        ).toEqual([
-          { type: 'integer', value: '1' },
-          {
-            partsOf: [{ base: 'length', type: 'unit', value: 'm' }],
-            type: 'unit',
-            value: 'm',
-          },
-        ]);
+          numberAsString(formatNumber(locale, unit, value, toolTip))
+        ).toEqual('1 m');
       });
 
       it('23/2 km = 11.5 km', () => {
-        const partsOf = formatNumber(
-          locale,
-          U(u('m', { multiplier: new FFraction(1000) })),
-          F(23, 2)
-        );
+        const [value, unit] = makeFractionUnitTuple(F(23, 2), 'km');
+        const partsOf = formatNumber(locale, unit, value);
         expect(numberAsString(partsOf)).toEqual('11.5 km');
         expect(partsOf).toEqual([
           { type: 'integer', value: '11' },
@@ -327,6 +312,15 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('90 kilometers per day');
       });
 
+      it('0.45359 kg = 453.59 g', () => {
+        const [value, unit] = makeFractionUnitTuple(
+          new Fraction(0.45359),
+          'kg'
+        );
+        const partsOf = formatNumber(locale, unit, value);
+        expect(numberAsString(partsOf)).toEqual('453.59 g');
+      });
+
       it('0.01 liter/meter = 10 milliliters per meter', () => {
         const partsOf = formatNumber(
           locale,
@@ -356,6 +350,7 @@ describe('formatNumber', () => {
 
       it('1/90000 meters = 11.11 μm', () => {
         const partsOf = formatNumber(locale, U(u('m')), F(1, 90000));
+        expect(numberAsString(partsOf)).toEqual('11.11 μm');
         expect(partsOf).toEqual([
           { type: 'integer', value: '11' },
           { type: 'decimal', value: '.' },
@@ -369,10 +364,11 @@ describe('formatNumber', () => {
             value: 'μm',
           },
         ]);
-        expect(numberAsString(partsOf)).toEqual('11.11 μm');
       });
       it('1/100 meters = 10 mm', () => {
-        const partsOf = formatNumber(locale, U(u('m')), F(1, 100));
+        const [value, unit] = makeFractionUnitTuple(F(1, 100), 'm');
+        const partsOf = formatNumber(locale, unit, value);
+        expect(numberAsString(partsOf)).toEqual('10 mm');
         expect(partsOf).toEqual([
           { type: 'integer', value: '10' },
           {
@@ -384,14 +380,10 @@ describe('formatNumber', () => {
             value: 'mm',
           },
         ]);
-        expect(numberAsString(partsOf)).toEqual('10 mm');
       });
       it('1/100 km = 10 m', () => {
-        const partsOf = formatNumber(
-          locale,
-          U(u('m', { multiplier: new FFraction(1000) })),
-          F(1, 100)
-        );
+        const [value, unit] = makeFractionUnitTuple(F(1, 100), 'km');
+        const partsOf = formatNumber(locale, unit, value);
         expect(numberAsString(partsOf)).toEqual('10 m');
         expect(partsOf).toEqual([
           { type: 'integer', value: '10' },

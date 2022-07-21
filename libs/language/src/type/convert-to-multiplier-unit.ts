@@ -1,5 +1,9 @@
-import Fraction, { pow } from '@decipad/fraction';
-import { SerializedUnits, Units } from '.';
+import {
+  default as FFraction,
+  default as Fraction,
+  pow,
+} from '@decipad/fraction';
+import { SerializedUnits, TUnit, Units } from '.';
 import { F } from '../utils';
 
 function multipliersFor(units: Units | SerializedUnits): Fraction {
@@ -24,13 +28,10 @@ export function convertToMultiplierUnit(
   return n.div(multiplier);
 }
 
-export function fromMultiplierUnit(
-  n: Fraction,
-  units: Units | SerializedUnits | null
-): Fraction {
-  if (!units) {
-    return n;
-  }
-  const multiplier = multipliersFor(units);
-  return n.mul(multiplier);
+export function fromMultiplierUnit(n: FFraction, unit: TUnit): FFraction {
+  const multiplier = pow(
+    new Fraction(unit.multiplier as Fraction),
+    unit.exp as Fraction
+  );
+  return new Fraction(n).div(multiplier);
 }

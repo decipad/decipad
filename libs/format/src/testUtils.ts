@@ -1,5 +1,5 @@
 import FFraction, { FractionLike } from '@decipad/fraction';
-import { Unit, Units } from '@decipad/language';
+import { parseUnit, Unit, Units } from '@decipad/language';
 
 export function u(unit: string | Unit, opts: Partial<Unit> = {}): Unit {
   if (typeof unit === 'string') {
@@ -80,3 +80,17 @@ export const metersPerSecond: Units = {
   type: 'units',
   args: [u('m'), u('second', { exp: new FFraction(-1) })],
 };
+
+export function makeFractionUnitTuple(
+  fraction: FFraction,
+  unit: string
+): [FFraction, Units] {
+  //
+  // fraction 1/1000 km is 1/1000 m (displayed as km, multipliers are just pretty things)
+  //
+  const parsedUnit = parseUnit(unit);
+  return [
+    fraction.mul(parsedUnit.multiplier),
+    { type: 'units', args: [parsedUnit] },
+  ];
+}

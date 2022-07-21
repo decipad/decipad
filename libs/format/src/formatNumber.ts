@@ -199,7 +199,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   }
 ): DeciNumberFormat[] {
   let partsOf: DeciNumberFormat[];
-  let fraction = new FFraction(number);
+  const fraction = new FFraction(number);
   const valOf = fraction.valueOf();
 
   if (unit) {
@@ -216,8 +216,12 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     } else if (isUserDefined(units)) {
       partsOf = formatUserDefinedUnit(locale, units, valOf, formattingOptions);
     } else {
-      fraction = convertToMultiplierUnit(fraction, units);
-      partsOf = formatAnyUnit(locale, units, fraction, formattingOptions);
+      partsOf = formatAnyUnit(
+        locale,
+        units,
+        convertToMultiplierUnit(fraction, units),
+        formattingOptions
+      );
     }
   } else {
     partsOf = formatUnitless(locale, fraction, formattingOptions);
