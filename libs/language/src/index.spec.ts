@@ -2148,8 +2148,4 @@ describe('percentages', () => {
       type: t.number(null, 'percentage'),
     });
   });
-
-  it.todo('can add percentage to number to scale it');
-
-  it.todo('errors when 3% USD is typed');
 });
