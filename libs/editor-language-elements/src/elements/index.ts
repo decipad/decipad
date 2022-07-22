@@ -1,5 +1,6 @@
 export * from './CodeLine';
 export * from './Input';
+export * from './InlineBubble';
 export * from './Plot';
 export * from './Paragraph';
 export * from './TableInput';

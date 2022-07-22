@@ -32,6 +32,7 @@ export const elementToLanguageBlock = (
   if (!interactiveElement) {
     return null;
   }
+  // console.log({ inte })
 
   if (interactiveElement.isStructural) {
     return element.children

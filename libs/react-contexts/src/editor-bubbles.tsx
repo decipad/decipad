@@ -1,18 +1,20 @@
 import { createContext, useContext } from 'react';
+import { InBlockResult } from '@decipad/computer';
 
-type BlockId = string;
-type Expression = string;
+export type EditingBubble = {
+  blockId: string;
+  initialValue: string;
+  updateValue(newVal: string): void;
+};
 
 export type EditorBubblesContextValue = Readonly<{
-  // FIXME: we may use counter to create unique ids for bubbles
-  counter: number;
-  editing?: BlockId;
-  all: Record<BlockId, Expression>;
+  editing?: EditingBubble;
+  codeResult?: InBlockResult;
+  setEditing(bubble: EditingBubble): void;
 }>;
 
 const defaultValue: EditorBubblesContextValue = {
-  counter: 0,
-  all: {},
+  setEditing() {},
 };
 
 export const EditorBubblesContext =

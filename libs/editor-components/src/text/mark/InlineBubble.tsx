@@ -1,43 +1,44 @@
-import { Result } from '@decipad/computer';
-import { PlateComponent } from '@decipad/editor-types';
-import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
+import {
+  BubbleElement,
+  PlateComponent,
+  useTEditorRef,
+} from '@decipad/editor-types';
+import { useEditorBubblesContext, useResult } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import React, { useEffect, useState } from 'react';
-import { useObservable } from 'rxjs-hooks';
-import { CodeResult } from "../../../../ui/src/organisms";
-import { nanoid } from "nanoid";
+import { useCallback } from 'react';
+import { organisms } from '@decipad/ui';
+import { useElementMutatorCallback } from '@decipad/editor-utils';
+import { getDefined } from '@decipad/utils';
 
 export const InlineBubble: PlateComponent = ({
   attributes,
-  text,
   children,
+  ...rest
 }) => {
-  const computer = useComputer();
-  const [cellId] = useState(nanoid);
+  const editor = useTEditorRef();
+  const element = getDefined(rest?.element as BubbleElement);
 
-  // const exp = text?.text ?? '';
-  const exp = '100 + 200';
-  const [result, setResult] = useState<Result.Result | null>(null);
-  useEffect(() => {
-    const sub = computer.expressionResultFromText$(exp).subscribe(setResult);
-    return () => sub.unsubscribe();
-  }, [computer, exp]);
+  const blockId = element.id;
+  const result = useResult(blockId);
+  const updateValue = useElementMutatorCallback(editor, element, 'formula');
 
-  const loadingState =
-    result?.type?.kind === 'type-error' ||
-    (result?.type?.kind === 'number' &&
-      result?.type?.unit?.args[0].unit === exp);
+  const { setEditing } = useEditorBubblesContext();
+  const openEditor = useCallback(
+    () => setEditing({ blockId, updateValue, initialValue: element.formula }),
+    [blockId, element.formula, setEditing, updateValue]
+  );
 
-  const readOnly = useIsEditorReadOnly();
-
-  const defBlockId = useObservable(() => computer.getBlockId$(exp));
-
-  console.log({ defBlockId, cellId });
+  const codeResult = result?.results?.[0];
 
   return (
     <span {...attributes}>
-      <span css={{ background: 'rgba(22, 22, 22, 0.08)', cursor: 'pointer' }}>
-        {result && <CodeResult variant="inline" {...result} />}
+      <span
+        css={{ background: 'rgba(22, 22, 22, 0.08)', cursor: 'pointer' }}
+        onClick={openEditor}
+      >
+        {codeResult && (
+          <organisms.CodeResult variant="inline" {...codeResult} />
+        )}
       </span>
 
       <span contentEditable={false} css={css({ display: 'none' })}>

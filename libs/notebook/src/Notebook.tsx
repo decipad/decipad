@@ -14,7 +14,7 @@ import { useSession } from 'next-auth/react';
 import { FC, useEffect, useMemo, useState } from 'react';
 import { EMPTY } from 'rxjs';
 import { createEditor } from 'slate';
-import { BubbleEditor } from "../../editor-components/src/BubbleEditor/BubbleEditor";
+import { BubbleEditor } from '../../editor-components/src/BubbleEditor/BubbleEditor';
 
 export interface NotebookProps {
   notebookId: string;
