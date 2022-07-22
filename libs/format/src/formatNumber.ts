@@ -111,7 +111,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   number: FractionLike,
   decimalPlaces = 5,
   thousandsSep = ',',
-  numberFormat: AST.NumberFormat | null | undefined = undefined
+  numberFormat: AST.NumberFormat | null = undefined
 ): string {
   let fraction = new FFraction(number);
 
