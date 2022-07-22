@@ -254,22 +254,14 @@ describe('formatNumber', () => {
     });
 
     describe('known units', () => {
-      it('1/1000 km = 1m', () => {
+      it('1/1000 km = 0 km [0.001 km]', () => {
         const [value, unit] = makeFractionUnitTuple(F(1, 1000), 'km');
         const partsOf = formatNumber(locale, unit, value);
-        expect(numberAsString(partsOf)).toEqual('1 m');
-        expect(partsOf).toEqual([
-          { type: 'integer', value: '1' },
-          {
-            partsOf: [{ base: 'length', type: 'unit', value: 'm' }],
-            type: 'unit',
-            value: 'm',
-          },
-        ]);
+        expect(numberAsString(partsOf)).toEqual('0 km');
 
         expect(
           numberAsString(formatNumber(locale, unit, value, toolTip))
-        ).toEqual('1 m');
+        ).toEqual('0.001 km');
       });
 
       it('23/2 km = 11.5 km', () => {
@@ -305,33 +297,22 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('3569.15 ft^204');
       });
 
-      it('90,000 m = 90 km', () => {
+      it('90,000 m = 90 thousand m', () => {
         const [value, unit] = makeFractionUnitTuple(F(90000), 'm');
         const partsOf = formatNumber(locale, unit, value);
-        expect(numberAsString(partsOf)).toEqual('90 km');
-        expect(partsOf).toEqual([
-          { type: 'integer', value: '90' },
-          {
-            partsOf: [
-              { type: 'unit-prefix', value: 'k' },
-              { base: 'length', type: 'unit', value: 'm' },
-            ],
-            type: 'unit',
-            value: 'km',
-          },
-        ]);
+        expect(numberAsString(partsOf)).toEqual('90 thousand m');
       });
 
-      it('15,000 km = 15K km', () => {
+      it('15,000 km = 15 thousand kilometers', () => {
         const [value, unit] = makeFractionUnitTuple(F(15000), 'kilometer');
         const partsOf = formatNumber(locale, unit, value);
-        expect(numberAsString(partsOf)).toEqual('15K kilometers');
+        expect(numberAsString(partsOf)).toEqual('15 thousand kilometers');
       });
 
-      it('15,000 weeks = 15K weeks', () => {
+      it('15,000 weeks = 15 thousand weeks', () => {
         const [value, unit] = makeFractionUnitTuple(F(15000), 'week');
         const partsOf = formatNumber(locale, unit, value);
-        expect(numberAsString(partsOf)).toEqual('15K weeks');
+        expect(numberAsString(partsOf)).toEqual('15 thousand weeks');
       });
 
       it('1/1500 weeks = 0 weeks [0.00066 weeks]', () => {
@@ -340,24 +321,24 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('0 weeks');
         expect(
           numberAsString(formatNumber(locale, unit, value, toolTip))
-        ).toEqual('0.00066 weeks');
+        ).toEqual('0.00067 weeks');
       });
 
-      it('90.000 m/day = 90 km/day', () => {
+      it('90.000 m/day = 90K meters per day', () => {
         const partsOf = formatNumber(locale, metersPerDay, F(90000));
-        expect(numberAsString(partsOf)).toEqual('90 kilometers per day');
+        expect(numberAsString(partsOf)).toEqual('90K meters per day');
       });
 
-      it('0.45359 kg = 453.59 g', () => {
+      it('0.45359 kg = 0.45 kg', () => {
         const [value, unit] = makeFractionUnitTuple(
           new Fraction(0.45359),
           'kg'
         );
         const partsOf = formatNumber(locale, unit, value);
-        expect(numberAsString(partsOf)).toEqual('453.59 g');
+        expect(numberAsString(partsOf)).toEqual('0.45 kg');
       });
 
-      it('0.01 liter/meter = 10 milliliters per meter', () => {
+      it('0.01 liter/meter = 0.01 liters per meter', () => {
         const partsOf = formatNumber(
           locale,
           {
@@ -366,12 +347,13 @@ describe('formatNumber', () => {
           },
           F(1, 100)
         );
-        expect(numberAsString(partsOf)).toEqual('10 milliliters per meter');
+        expect(numberAsString(partsOf)).toEqual('0.01 liters per meter');
         expect(partsOf).toEqual([
-          { type: 'integer', value: '10' },
+          { type: 'integer', value: '0' },
+          { type: 'decimal', value: '.' },
+          { type: 'fraction', value: '01' },
           {
             partsOf: [
-              { type: 'unit-prefix', value: 'milli' },
               { base: 'volume', type: 'unit', value: 'liters' },
               { type: 'unit-literal', value: ' ' },
               { type: 'unit-group', value: 'per' },
@@ -379,56 +361,24 @@ describe('formatNumber', () => {
               { base: 'length', type: 'unit', value: 'meter' },
             ],
             type: 'unit',
-            value: 'milliliters per meter',
+            value: 'liters per meter',
           },
         ]);
       });
 
-      it('1/90000 meters = 11.11 μm', () => {
+      it('1/90000 meters = 0 m', () => {
         const partsOf = formatNumber(locale, U(u('m')), F(1, 90000));
-        expect(numberAsString(partsOf)).toEqual('11.11 μm');
-        expect(partsOf).toEqual([
-          { type: 'integer', value: '11' },
-          { type: 'decimal', value: '.' },
-          { type: 'fraction', value: '11' },
-          {
-            partsOf: [
-              { type: 'unit-prefix', value: 'μ' },
-              { base: 'length', type: 'unit', value: 'm' },
-            ],
-            type: 'unit',
-            value: 'μm',
-          },
-        ]);
+        expect(numberAsString(partsOf)).toEqual('0 m');
       });
-      it('1/100 meters = 10 mm', () => {
+      it('1/100 meters = 0.01 m', () => {
         const [value, unit] = makeFractionUnitTuple(F(1, 100), 'm');
         const partsOf = formatNumber(locale, unit, value);
-        expect(numberAsString(partsOf)).toEqual('10 mm');
-        expect(partsOf).toEqual([
-          { type: 'integer', value: '10' },
-          {
-            partsOf: [
-              { type: 'unit-prefix', value: 'm' },
-              { base: 'length', type: 'unit', value: 'm' },
-            ],
-            type: 'unit',
-            value: 'mm',
-          },
-        ]);
+        expect(numberAsString(partsOf)).toEqual('0.01 m');
       });
-      it('1/100 km = 10 m', () => {
+      it('1/100 km = 0.01 km', () => {
         const [value, unit] = makeFractionUnitTuple(F(1, 100), 'km');
         const partsOf = formatNumber(locale, unit, value);
-        expect(numberAsString(partsOf)).toEqual('10 m');
-        expect(partsOf).toEqual([
-          { type: 'integer', value: '10' },
-          {
-            partsOf: [{ base: 'length', type: 'unit', value: 'm' }],
-            type: 'unit',
-            value: 'm',
-          },
-        ]);
+        expect(numberAsString(partsOf)).toEqual('0.01 km');
       });
 
       it('69 m^420 = 69 m⁴²⁰', () => {
@@ -461,31 +411,31 @@ describe('formatNumber', () => {
         ]);
         expect(numberAsString(partsOf)).toEqual('69 m⁻⁴²⁰');
       });
-      it('1,000,000,000 meters = 1 terameter', () => {
+      it('1,000,000,000 meters = 1 trillion meters', () => {
         const partsOf = formatNumber(locale, U(u('meters')), F(1000000000000));
-        expect(numberAsString(partsOf)).toEqual('1 terameter');
+        expect(numberAsString(partsOf)).toEqual('1 trillion meters');
       });
-      it('1,000,000 meters = 1 gigameter', () => {
+      it('1,000,000 meters = 1 billion meters', () => {
         const partsOf = formatNumber(locale, U(u('meters')), F(1000000000));
-        expect(numberAsString(partsOf)).toEqual('1 gigameter');
+        expect(numberAsString(partsOf)).toEqual('1 billion meters');
       });
 
-      it('1,000,000,000 meters/day = 1 terameter per day', () => {
+      it('1,000,000,000 meters/day = 1T meters per day', () => {
         const partsOf = formatNumber(locale, metersPerDay, F(1000000000000));
-        expect(numberAsString(partsOf)).toEqual('1 terameter per day');
+        expect(numberAsString(partsOf)).toEqual('1T meters per day');
         expect(partsOf).toEqual([
           { type: 'integer', value: '1' },
+          { type: 'compact', value: 'T' },
           {
             partsOf: [
-              { type: 'unit-prefix', value: 'tera' },
-              { base: 'length', type: 'unit', value: 'meter' },
+              { base: 'length', type: 'unit', value: 'meters' },
               { type: 'unit-literal', value: ' ' },
               { type: 'unit-group', value: 'per' },
               { type: 'unit-literal', value: ' ' },
               { base: 'second', type: 'unit', value: 'day' },
             ],
             type: 'unit',
-            value: 'terameter per day',
+            value: 'meters per day',
           },
         ]);
       });
@@ -867,10 +817,10 @@ describe('formatNumber', () => {
     });
 
     describe('user defined units', () => {
-      it('1/1000 kilobananas = 1 banana', () => {
+      it('1/1000 kilobananas = 0 kilobananas', () => {
         const [value, unit] = makeFractionUnitTuple(F(1, 1000), 'kilobanana');
         const partsOf = formatNumber(locale, unit, value);
-        expect(numberAsString(partsOf)).toEqual('1 banana');
+        expect(numberAsString(partsOf)).toEqual('0 kilobananas');
       });
       it('1 kilobanana = 1 kilobananas', () => {
         // todo: ideal world this would be 1 thousand bananas
@@ -1038,13 +988,13 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('$100×10³³');
       });
 
-      it('100,000,000,000,000,000,000,000,000,000,000,000 meters = 100 ×10³³ meters', () => {
+      it('100,000,000,000,000,000,000,000,000,000,000,000 meters = 100×10³³ meters', () => {
         const partsOf = formatNumber(
           locale,
           U(u('meter')),
           F(100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('100 ×10³³ meters');
+        expect(numberAsString(partsOf)).toEqual('100×10³³ meters');
       });
 
       it('100,000,000,000,000,000,000,000,000,000,000,000 banana = 100×10³³ bananas', () => {
@@ -1074,13 +1024,13 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('100×10³³ bananas per day');
       });
 
-      it('100,000,000,000,000,000,000,000,000,000,000,000 meters per second = 100 ×10³³ m per second', () => {
+      it('100,000,000,000,000,000,000,000,000,000,000,000 meters per second = 100×10³³ m per second', () => {
         const partsOf = formatNumber(
           locale,
           metersPerSecond,
           F(100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('100 ×10³³ m per second');
+        expect(numberAsString(partsOf)).toEqual('100×10³³ m per second');
       });
 
       it('100,000,000,000,000,000,000,000,000,000,000,000 $ per day = $100×10³³ per day', () => {
@@ -1107,7 +1057,7 @@ describe('formatNumber', () => {
           U(u('meter')),
           F(1, 100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('10 ×10⁻³⁶ meters');
+        expect(numberAsString(partsOf)).toEqual('0 meters');
       });
 
       it('1/100,000,000,000,000,000,000,000,000,000,000,000 banana = 0 bananas', () => {
@@ -1143,7 +1093,7 @@ describe('formatNumber', () => {
           metersPerSecond,
           F(1, 100000000000000000000000000000000000)
         );
-        expect(numberAsString(partsOf)).toEqual('10 ×10⁻³⁶ m per second');
+        expect(numberAsString(partsOf)).toEqual('0 m per second');
       });
 
       it('1/100,000,000,000,000,000,000,000,000,000,000,000 usd/day = $0 per day', () => {

@@ -390,6 +390,18 @@ export function isUserDefined<TF extends FractionLike = FFraction>(
   return false;
 }
 
+//
+// labs functions!
+//
+// this function simplifies units
+// it's currently not in use, but we should keep in case
+// in the future we decide to simplify certain functions as users
+// request
+//
+// 0.001 km = 1m (good)
+// 100000 km = 10 megameters (rofl)
+// 100000 weeks = 10 kiloweeks (lol)
+//
 export function humanizeOutputOfValueAdjustingUnit<
   TF extends FractionLike = FFraction
 >(x: FFraction, units: TUnits<TF>): [FFraction, TUnits<TF>] {

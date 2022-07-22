@@ -9,7 +9,6 @@ import produce, { Draft } from 'immer';
 import pluralize from 'pluralize';
 import {
   formatUnitAsParts,
-  humanizeOutputOfValueAdjustingUnit,
   isUserDefined,
   prettyENumbers,
   UnitPart,
@@ -111,10 +110,6 @@ function formatAnyUnit<TF extends FractionLike = FFraction>(
   formattingOptions: Intl.NumberFormatOptions
 ): DeciNumberFormat[] {
   const args = { ...formattingOptions };
-  const [newValOf, newUnit] = humanizeOutputOfValueAdjustingUnit(
-    fraction,
-    units
-  );
 
   // dont show smart `thousand` instead of K if things are too big
   if (units && units.args.length > 1) {
@@ -126,11 +121,11 @@ function formatAnyUnit<TF extends FractionLike = FFraction>(
   }
 
   const partsOf = new Intl.NumberFormat(locale, args).formatToParts(
-    newValOf.valueOf()
+    fraction.valueOf()
   );
 
-  if (newUnit) {
-    const partsOfUnit = formatUnitAsParts(locale, newUnit, newValOf);
+  if (units) {
+    const partsOfUnit = formatUnitAsParts(locale, units, fraction);
     partsOf.push(partsOfUnit);
   }
 
