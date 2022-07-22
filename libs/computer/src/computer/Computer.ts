@@ -27,6 +27,7 @@ import {
   serializeUnit,
   validateResult,
   Value,
+  SerializedTypes,
 } from '@decipad/language';
 import { anyMappingToMap, getDefined } from '@decipad/utils';
 import assert from 'assert';
@@ -563,11 +564,18 @@ export class Computer {
   }
 
   formatNumber(
-    unit: FUnits | null,
+    type: SerializedTypes.Number,
     value: FractionLike,
     formatArgs?: Intl.NumberFormatOptions
   ): string {
-    const numberParts = formatNumber(this.locale, unit, value, formatArgs);
+    const numberParts = formatNumber(
+      this.locale,
+      type.unit,
+      value,
+      formatArgs,
+      undefined,
+      type.numberFormat
+    );
     return numberAsString(numberParts);
   }
 

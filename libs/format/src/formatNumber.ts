@@ -1,5 +1,6 @@
 import FFraction, { FractionLike } from '@decipad/fraction';
 import {
+  AST,
   convertToMultiplierUnit,
   normalizeUnitsOf,
   TUnits,
@@ -210,11 +211,23 @@ export function formatNumber<TF extends FractionLike = FFraction>(
   currencyOptions: Intl.NumberFormatOptions = {
     style: 'currency',
     currencyDisplay: 'narrowSymbol',
-  }
+  },
+  numberFormat: AST.NumberFormat | null = undefined
 ): DeciNumberFormat[] {
   let partsOf: DeciNumberFormat[];
   const fraction = new FFraction(number);
   const valOf = fraction.valueOf();
+
+  if (numberFormat === 'percentage') {
+    const mulFraction = fraction.mul(100);
+    return formatNumber(
+      locale,
+      null,
+      mulFraction,
+      formattingOptions,
+      currencyOptions
+    ).concat([{ type: 'literal', value: '%' }]);
+  }
 
   if (unit) {
     const units = normalizeUnitsOf(unit) as TUnits<TF>;

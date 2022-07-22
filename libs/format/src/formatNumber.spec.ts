@@ -865,6 +865,7 @@ describe('formatNumber', () => {
         expect(numberAsString(partsOf)).toEqual('$1B');
       });
     });
+
     describe('user defined units', () => {
       it('1/1000 kilobananas = 1 banana', () => {
         const [value, unit] = makeFractionUnitTuple(F(1, 1000), 'kilobanana');
@@ -1190,6 +1191,23 @@ describe('formatNumber', () => {
           { type: 'compact', value: 'K' },
         ]);
         expect(numberAsString(partsOf)).toEqual('£100K');
+      });
+    });
+
+    describe('percentages', () => {
+      it('formats percentages', () => {
+        expect(
+          numberAsString(
+            formatNumber(
+              'en-US',
+              null,
+              F(1, 10),
+              undefined,
+              undefined,
+              'percentage'
+            )
+          )
+        ).toMatchInlineSnapshot(`"10%"`);
       });
     });
 
