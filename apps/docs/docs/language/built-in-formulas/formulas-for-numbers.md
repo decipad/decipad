@@ -192,6 +192,6 @@ sin(90degrees)
 ```
 
 ```deci live
-  round(atan(1) in degrees)
+round(atan(1) in degrees)
 ==> 45 °
 ```
