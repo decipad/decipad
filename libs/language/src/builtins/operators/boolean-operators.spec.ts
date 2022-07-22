@@ -7,7 +7,7 @@ describe('boolean operators', () => {
   it('runs boolean ops', async () => {
     expect(await runCode(`!true`)).toMatchInlineSnapshot(`
       Object {
-        "type": {"kind":"boolean"},
+        "type": boolean,
         "value": false,
       }
     `);
@@ -22,13 +22,13 @@ describe('boolean operators', () => {
   it('ands two booleans', async () => {
     expect(await runCode(`true && true`)).toMatchInlineSnapshot(`
       Object {
-        "type": {"kind":"boolean"},
+        "type": boolean,
         "value": true,
       }
     `);
     expect(await runCode(`false && true`)).toMatchInlineSnapshot(`
       Object {
-        "type": {"kind":"boolean"},
+        "type": boolean,
         "value": false,
       }
     `);

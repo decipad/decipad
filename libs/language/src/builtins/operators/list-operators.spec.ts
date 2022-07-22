@@ -7,7 +7,7 @@ describe('list operators', () => {
   it('concatenates lists', async () => {
     expect(await runCode('cat([1, 2], [3, 4])')).toMatchInlineSnapshot(`
       Object {
-        "type": {"kind":"column","indexedBy":null,"cellType":{"kind":"number","unit":null},"columnSize":4},
+        "type": column<number, 4>,
         "value": Array [
           Fraction(1),
           Fraction(2),
@@ -21,7 +21,7 @@ describe('list operators', () => {
   it('calculates columns lengths', async () => {
     expect(await runCode('len([1, 2, 3])')).toMatchInlineSnapshot(`
       Object {
-        "type": {"kind":"number","unit":null},
+        "type": number,
         "value": Fraction(3),
       }
     `);
@@ -30,7 +30,7 @@ describe('list operators', () => {
   it('retrieves the first element of a list', async () => {
     expect(await runCode('first([1, 2, 3] meters)')).toMatchInlineSnapshot(`
       Object {
-        "type": {"kind":"number","unit":{"type":"units","args":[{"unit":"meters","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":true,"baseQuantity":"length","baseSuperQuantity":"length","thousandsSeparator":","}]}},
+        "type": meters,
         "value": Fraction(1),
       }
     `);
@@ -39,7 +39,7 @@ describe('list operators', () => {
   it('retrieves the last element of a list', async () => {
     expect(await runCode('last([1, 2, 3] meters)')).toMatchInlineSnapshot(`
       Object {
-        "type": {"kind":"number","unit":{"type":"units","args":[{"unit":"meters","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":true,"baseQuantity":"length","baseSuperQuantity":"length","thousandsSeparator":","}]}},
+        "type": meters,
         "value": Fraction(3),
       }
     `);
@@ -49,7 +49,7 @@ describe('list operators', () => {
     expect(await runCode('countif([true, false, true])'))
       .toMatchInlineSnapshot(`
         Object {
-          "type": {"kind":"number","unit":null},
+          "type": number,
           "value": Fraction(2),
         }
       `);
@@ -58,7 +58,7 @@ describe('list operators', () => {
   it('sorts a list', async () => {
     expect(await runCode('sort([2, -1, 11])')).toMatchInlineSnapshot(`
       Object {
-        "type": {"kind":"column","indexedBy":null,"cellType":{"kind":"number","unit":null},"columnSize":3},
+        "type": column<number, 3>,
         "value": Array [
           Fraction(-1),
           Fraction(2),
@@ -71,7 +71,7 @@ describe('list operators', () => {
   it('uniques list', async () => {
     expect(await runCode('unique([1, 3, 2, 1, 3, 4])')).toMatchInlineSnapshot(`
       Object {
-        "type": {"kind":"column","indexedBy":null,"cellType":{"kind":"number","unit":null},"columnSize":"unknown"},
+        "type": column<number>,
         "value": Array [
           Fraction(1),
           Fraction(2),
@@ -85,7 +85,7 @@ describe('list operators', () => {
   it('reverses a list', async () => {
     expect(await runCode('reverse([3, 2, 1])')).toMatchInlineSnapshot(`
       Object {
-        "type": {"kind":"column","indexedBy":null,"cellType":{"kind":"number","unit":null},"columnSize":3},
+        "type": column<number, 3>,
         "value": Array [
           Fraction(1),
           Fraction(2),
@@ -103,7 +103,7 @@ describe('list operators', () => {
       `)
     ).toMatchInlineSnapshot(`
       Object {
-        "type": {"kind":"table","indexName":"Table","tableLength":3,"columnTypes":[{"kind":"number","unit":null},{"kind":"number","unit":null}],"columnNames":["A","B"]},
+        "type": table<A = number, B = number>,
         "value": Array [
           Array [
             Fraction(3),
