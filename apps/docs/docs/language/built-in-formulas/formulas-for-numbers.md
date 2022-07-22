@@ -175,7 +175,7 @@ sin(90degrees)
 ### cos / acos
 
 ```deci live
-  cos(2*pi)
+cos(2*pi)
 ==> 1
 ```
 
