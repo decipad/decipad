@@ -36,17 +36,6 @@ export const isScalar = checker((me: Type, type: PrimitiveTypeName) => {
   }
 });
 
-export const sameUnitsAs = checker((me: Type, other: Type) => {
-  if (!matchUnitArrays(me.unit, other.unit)) {
-    return me.withErrorCause(InferError.expectedUnit(other.unit, me.unit));
-  }
-  return me;
-});
-
-export const noUnitsOrSameUnitsAs = checker((me: Type, other: Type) => {
-  return !me.unit ? me : me.sameUnitsAs(other);
-});
-
 export const sameScalarnessAs = checker((me: Type, other: Type) => {
   const meScalar = me.type != null;
   const theyScalar = me.type != null;

@@ -10,6 +10,7 @@ import {
   build as t,
   convertToMultiplierUnit,
   normalizeUnitsOf,
+  serializeType,
   Type,
 } from './type';
 
@@ -155,5 +156,10 @@ export function dataUrl(data: Buffer | string, contentType: string): string {
 
 export const typeSnapshotSerializer: jest.SnapshotSerializerPlugin = {
   test: (item) => item instanceof Type,
-  serialize: (item: Type) => item.toString(),
+  serialize: (item: Type) => {
+    if (item.errorCause) {
+      return `InferError ${item.errorCause.spec.errType}`;
+    }
+    return JSON.stringify(serializeType(item));
+  },
 };

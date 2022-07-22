@@ -1,16 +1,10 @@
 import { parseUnit } from '../units';
-import { Type, serializeType, build as t } from '.';
+import { build as t } from '.';
 import { narrowFunctionCall, narrowTypes } from './narrowing';
 import { parseFunctionSignature, parseType } from './parseType';
+import { typeSnapshotSerializer } from '../testUtils';
 
-expect.addSnapshotSerializer({
-  test(t) {
-    return t instanceof Type;
-  },
-  serialize(type: Type) {
-    return JSON.stringify(serializeType(type));
-  },
-});
+expect.addSnapshotSerializer(typeSnapshotSerializer);
 
 it('can narrow some types', () => {
   expect(
@@ -53,9 +47,7 @@ it('can narrow units', () => {
 
   expect(
     narrowTypes(meters, t.number([parseUnit('seconds')])).errorCause
-  ).toMatchInlineSnapshot(
-    `[Error: Inference Error: cannot-convert-between-units]`
-  );
+  ).toMatchInlineSnapshot(`[Error: Inference Error: expected-unit]`);
 });
 
 it('can narrow dates', () => {
@@ -132,11 +124,48 @@ describe('narrow func call', () => {
     expect(
       narrowFunctionCall({
         args: [parseType('column<number, 2>')],
-        ...parseFunctionSignature('column<number:A>:B -> column<A>:B'),
+        ...parseFunctionSignature('column<A>:B -> B'),
       })
     ).toMatchInlineSnapshot(
       `{"kind":"column","indexedBy":null,"cellType":{"kind":"number","unit":null},"columnSize":2}`
     );
+  });
+
+  it('propagates symbols to other args', () => {
+    expect(
+      narrowFunctionCall({
+        args: [t.number(), t.number()],
+        ...parseFunctionSignature('A, A -> boolean'),
+      })
+    ).toMatchInlineSnapshot(`{"kind":"boolean"}`);
+
+    expect(
+      narrowFunctionCall({
+        args: [t.string(), t.number()],
+        ...parseFunctionSignature('A, A -> boolean'),
+      })
+    ).toMatchInlineSnapshot(`InferError expected-but-got`);
+
+    expect(
+      narrowFunctionCall({
+        args: [parseType('string'), parseType('column<string>')],
+        ...parseFunctionSignature('A, column<A> -> boolean'),
+      })
+    ).toMatchInlineSnapshot(`{"kind":"boolean"}`);
+
+    expect(
+      narrowFunctionCall({
+        args: [parseType('string'), parseType('column<number>')],
+        ...parseFunctionSignature('A, column<A> -> boolean'),
+      })
+    ).toMatchInlineSnapshot(`InferError expected-but-got`);
+
+    expect(
+      narrowFunctionCall({
+        args: [parseType('number'), parseType('column<string>')],
+        ...parseFunctionSignature('A, column<A> -> boolean'),
+      })
+    ).toMatchInlineSnapshot(`InferError expected-but-got`);
   });
 });
 

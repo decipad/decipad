@@ -6,6 +6,11 @@ import { build as t, SerializedTypes, serializeType, Type } from '.';
 import { InferError } from './InferError';
 import { matchUnitArrays } from './units';
 
+export interface FunctionSignature {
+  expectedArgs: Type[];
+  returnType: Type;
+}
+
 export function narrowTypes(
   t1: Type,
   t2: Type,
@@ -20,6 +25,8 @@ export function narrowTypes(
   if (t1.symbol) {
     if (readSymbols && mutSymbols.has(t1.symbol)) {
       return getDefined(mutSymbols.get(t1.symbol));
+    } else if (mutSymbols.has(t1.symbol)) {
+      t1 = getDefined(mutSymbols.get(t1.symbol));
     } else {
       mutSymbols.set(t1.symbol, t2);
     }
@@ -142,7 +149,7 @@ function narrowUnitsOf(t1: Type, t2: Type): Type {
     return t1;
   }
 
-  return t.impossible(InferError.cannotConvertBetweenUnits(s1, s2));
+  return t.impossible(InferError.expectedUnit(s1, s2));
 }
 
 export function narrowFunctionCall({
