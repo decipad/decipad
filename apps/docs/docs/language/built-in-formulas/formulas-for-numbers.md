@@ -180,7 +180,7 @@ sin(90degrees)
 ```
 
 ```deci live
-  acos(1)
+acos(1)
 ==> 0 rad
 ```
 
