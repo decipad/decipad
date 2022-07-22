@@ -1,5 +1,5 @@
 import { parseUnit } from '../units';
-import { build as t } from '.';
+import { build as t, Type } from '.';
 import { narrowFunctionCall, narrowTypes } from './narrowing';
 import { parseFunctionSignature, parseType } from './parseType';
 import { typeSnapshotSerializer } from '../testUtils';
@@ -78,14 +78,14 @@ it('can narrow columns', () => {
 it('explains where the error came from', () => {
   expect(
     narrowTypes(parseType('column<range<number>>'), parseType('column<string>'))
-      .cellType?.errorCause?.pathToError
+      .errorCause?.pathToError
   ).toEqual(['column']);
 
   expect(
     narrowTypes(
       parseType('column<range<number>>'),
       parseType('column<range<string>>')
-    )?.cellType?.rangeOf?.errorCause?.pathToError
+    ).errorCause?.pathToError
   ).toEqual(['column', 'range']);
 });
 
@@ -112,7 +112,22 @@ describe('narrow func call', () => {
         args: [parseType('number')],
         ...parseFunctionSignature('A -> A'),
       })
+    ).toBeInstanceOf(Type);
+    expect(
+      narrowFunctionCall({
+        args: [parseType('number')],
+        ...parseFunctionSignature('A -> A'),
+      })
     ).toMatchInlineSnapshot(`{"kind":"number","unit":null}`);
+
+    expect(
+      narrowFunctionCall({
+        args: [parseType('column<number>')],
+        ...parseFunctionSignature('column<A> -> column<A>'),
+      })
+    ).toMatchInlineSnapshot(
+      `{"kind":"column","indexedBy":null,"cellType":{"kind":"number","unit":null},"columnSize":"unknown"}`
+    );
 
     expect(
       narrowFunctionCall({

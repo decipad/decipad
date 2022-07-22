@@ -71,7 +71,7 @@ describe('list operators', () => {
   it('uniques list', async () => {
     expect(await runCode('unique([1, 3, 2, 1, 3, 4])')).toMatchInlineSnapshot(`
       Object {
-        "type": {"kind":"column","indexedBy":null,"cellType":{"kind":"anything","symbol":"A"},"columnSize":"unknown"},
+        "type": {"kind":"column","indexedBy":null,"cellType":{"kind":"number","unit":null},"columnSize":"unknown"},
         "value": Array [
           Fraction(1),
           Fraction(2),
