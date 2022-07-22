@@ -168,7 +168,7 @@ sin(90degrees)
 ```
 
 ```deci live
-  asin(1) in degrees
+asin(1) in degrees
 ==> 90 °
 ```
 
