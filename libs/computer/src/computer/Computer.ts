@@ -416,7 +416,6 @@ export class Computer {
     externalData,
     parseErrors,
   }: ComputeRequest) {
-    console.log('program', program);
     const newExternalData = anyMappingToMap(externalData ?? new Map());
     const newParse = updateParse(program, this.previouslyParsed);
     const sortedParse = topologicalSort(newParse);

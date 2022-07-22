@@ -8,9 +8,6 @@ export const createValueBubblePlugin = createTPluginFactory({
   isInline: true,
   isElement: true,
   isVoid: true,
-  // isLeaf: true,
-  // withOverrides: withMagicNumberOverrides,
-  // decorate: decorateCode(computer, MARK_VALUE_BUBBLE),
   component: InlineBubble,
   plugins: [createNormalizeMagicNumbersPlugin()],
 });

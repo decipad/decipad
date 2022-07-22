@@ -7,7 +7,6 @@ export const getUnparsedBlockFromInlineBubble = (
   block: MyElement
 ): UnparsedBlock | null => {
   if (block.type === ELEMENT_BUBBLE) {
-    console.log('it is a bubble', block);
     return {
       type: 'unparsed-block',
       id: block.id,
