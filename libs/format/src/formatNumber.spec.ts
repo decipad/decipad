@@ -322,6 +322,27 @@ describe('formatNumber', () => {
         ]);
       });
 
+      it('15,000 km = 15K km', () => {
+        const [value, unit] = makeFractionUnitTuple(F(15000), 'kilometer');
+        const partsOf = formatNumber(locale, unit, value);
+        expect(numberAsString(partsOf)).toEqual('15K kilometers');
+      });
+
+      it('15,000 weeks = 15K weeks', () => {
+        const [value, unit] = makeFractionUnitTuple(F(15000), 'week');
+        const partsOf = formatNumber(locale, unit, value);
+        expect(numberAsString(partsOf)).toEqual('15K weeks');
+      });
+
+      it('1/1500 weeks = 0 weeks [0.00066 weeks]', () => {
+        const [value, unit] = makeFractionUnitTuple(F(1, 1500), 'week');
+        const partsOf = formatNumber(locale, unit, value);
+        expect(numberAsString(partsOf)).toEqual('0 weeks');
+        expect(
+          numberAsString(formatNumber(locale, unit, value, toolTip))
+        ).toEqual('0.00066 weeks');
+      });
+
       it('90.000 m/day = 90 km/day', () => {
         const partsOf = formatNumber(locale, metersPerDay, F(90000));
         expect(numberAsString(partsOf)).toEqual('90 kilometers per day');
