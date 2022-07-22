@@ -163,7 +163,7 @@ You must remember our friend Pythagoras; close. Trigonometric formulas relate an
 ### sin / asin
 
 ```deci live
-  sin(90degrees)
+sin(90degrees)
 ==> 1
 ```
 
