@@ -187,7 +187,7 @@ sin(90degrees)
 ### tan / atan
 
 ```deci live
-  tan(45degrees)
+tan(45degrees)
 ==> 1
 ```
 
