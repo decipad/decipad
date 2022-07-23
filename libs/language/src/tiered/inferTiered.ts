@@ -1,8 +1,7 @@
 /* eslint-disable no-await-in-loop */
-import { getDefined } from '@decipad/utils';
 import { Context, inferExpression } from '../infer';
 import { AST } from '../parser';
-import { Type } from '../type';
+import { Type, build as T } from '../type';
 import { getIdentifierString } from '../utils';
 
 export const predicateSymbols = new Set(['rest', 'max', 'min']);
@@ -40,14 +39,14 @@ export const inferTiered = async (
   node: AST.Tiered
 ): Promise<Type> => {
   let resultType: Type | undefined;
-  const [initial, ...matchDefs] = node.args;
+  const [initial, ...tieredDefs] = node.args;
   const initialType = (await inferExpression(ctx, initial)).isScalar('number');
   if (initialType.errorCause) {
     return initialType;
   }
-  for (const matchDef of matchDefs) {
+  for (const tierDef of tieredDefs) {
     const tierDefType = (
-      await inferTieredDef(initialType, ctx, matchDef)
+      await inferTieredDef(initialType, ctx, tierDef)
     ).isScalar('number');
     if (tierDefType.errorCause) {
       return tierDefType;
@@ -61,5 +60,8 @@ export const inferTiered = async (
       return resultType;
     }
   }
-  return getDefined(resultType);
+  if (!resultType) {
+    return T.impossible('Need at least one tier definition');
+  }
+  return resultType;
 };

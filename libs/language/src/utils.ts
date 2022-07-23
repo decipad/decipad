@@ -165,6 +165,14 @@ export function matchDef(cond: AST.Expression, value: AST.Expression) {
   return n('matchdef', cond, value);
 }
 
+export function tiered(arg: AST.Expression, ...defs: AST.TieredDef[]) {
+  return n('tiered', arg, ...defs);
+}
+
+export function tieredDef(tier: AST.Expression, value: AST.Expression) {
+  return n('tiered-def', tier, value);
+}
+
 export function funcDef(
   fName: string,
   args: string[],
@@ -218,6 +226,8 @@ const expressionTypesSet = new Set([
   'date',
   'matrix-ref',
   'directive',
+  'match',
+  'tiered',
 ]);
 
 export const isExpression = (
