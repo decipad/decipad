@@ -15,7 +15,8 @@ import {
 } from './formatUnit';
 import { getCurrency, getPrettyCurrency, hasCurrency } from './getCurrency';
 
-const DEFAULT_PRECISION = 15;
+const DEFAULT_PRECISION = 10;
+const MAX_PRECISION = 15;
 
 export type DeciNumberPart = Intl.NumberFormatPart & {
   originalValue?: string;
@@ -48,7 +49,7 @@ function isLargeNumber(x: number): boolean {
 }
 
 function getValOfAndIsPrecise(x: FFraction, places: number): [number, boolean] {
-  const valOf = x.valueOf();
+  const valOf = x.round(MAX_PRECISION).valueOf();
   // todo: review, is this enough? @pgte
   const isPrecise = !!valOf && x.equals(x.round(places));
   return [valOf, isPrecise];

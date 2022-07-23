@@ -377,9 +377,10 @@ describe('formatNumber', () => {
           }).mul(F(10).pow(F(215))),
           'ft^420'
         );
-        const { isPrecise, value } = formatNumber(locale, unit, nr);
+        const { isPrecise, value, asString } = formatNumber(locale, unit, nr);
         expect(isPrecise).toBe(false);
         expect(value).not.toBeNaN();
+        expect(asString).toBe('∞ ft^420s');
       });
 
       it('90,000 m = 90 thousand m', () => {
