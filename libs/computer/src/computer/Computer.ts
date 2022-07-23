@@ -1,8 +1,8 @@
 import {
+  DeciNumber,
   formatError,
   formatNumber,
   formatUnit,
-  numberAsString,
 } from '@decipad/format';
 import FFraction, { FractionLike } from '@decipad/fraction';
 import {
@@ -21,13 +21,13 @@ import {
   parseOneExpression,
   Result,
   RuntimeError,
+  SerializedTypes,
   SerializedUnits,
   serializeResult,
   serializeType,
   serializeUnit,
   validateResult,
   Value,
-  SerializedTypes,
 } from '@decipad/language';
 import { anyMappingToMap, getDefined } from '@decipad/utils';
 import assert from 'assert';
@@ -567,8 +567,8 @@ export class Computer {
     type: SerializedTypes.Number,
     value: FractionLike,
     formatArgs?: Intl.NumberFormatOptions
-  ): string {
-    const numberParts = formatNumber(
+  ): DeciNumber {
+    return formatNumber(
       this.locale,
       type.unit,
       value,
@@ -576,7 +576,6 @@ export class Computer {
       undefined,
       type.numberFormat
     );
-    return numberAsString(numberParts);
   }
 
   formatUnit(unit: FUnits, value?: FFraction): string {

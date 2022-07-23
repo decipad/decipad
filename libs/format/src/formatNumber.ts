@@ -22,9 +22,10 @@ export type DeciNumberPart = Intl.NumberFormatPart & {
   partsOf?: UnitPart[];
 };
 
-type DeciNumber = {
+export type DeciNumber = {
   isPrecise: boolean;
   value: number;
+  asString?: string;
   partsOf: DeciNumberPart[];
 };
 
@@ -272,9 +273,11 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       currencyOptions
     );
     const { partsOf } = formatted;
+    const ret = partsOf.concat([{ type: 'literal', value: '%' }]);
     return {
       ...formatted,
-      partsOf: partsOf.concat([{ type: 'literal', value: '%' }]),
+      partsOf: ret,
+      asString: numberAsString(ret),
     };
   }
 
@@ -355,6 +358,6 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     return true;
   });
 
-  return { ...deciNumber, partsOf: ret };
+  return { ...deciNumber, asString: numberAsString(ret), partsOf: ret };
 }
 export type FormatNumber = typeof formatNumber;

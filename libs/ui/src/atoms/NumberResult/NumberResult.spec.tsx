@@ -111,7 +111,7 @@ describe('NumberResult', () => {
       const { container } = render(
         <NumberResult {...await runCode('1 pound in kg')} />
       );
-      expect(container.textContent).toMatchInlineSnapshot(`"453.59 g"`);
+      expect(container.textContent).toMatchInlineSnapshot(`"0.45 kg"`);
     });
 
     it('can count mississipis', async () => {
@@ -145,9 +145,7 @@ describe('NumberResult', () => {
       const { container } = render(
         <NumberResult {...await runCode('0.001 liters / km')} />
       );
-      expect(container.textContent).toMatchInlineSnapshot(
-        `"1 milliliter / km"`
-      );
+      expect(container.textContent).toMatchInlineSnapshot(`"0 liters / km"`);
     });
 
     it('$1K', async () => {

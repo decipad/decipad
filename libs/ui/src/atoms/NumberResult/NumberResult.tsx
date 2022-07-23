@@ -21,7 +21,9 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
   const computer = useComputer();
 
   const fullResult = (
-    <span css={numberResultStyles}>{computer.formatNumber(type, value)}</span>
+    <span css={numberResultStyles}>
+      {computer.formatNumber(type, value).asString}
+    </span>
   );
 
   const trigger = <span css={numberResultStyles}>{fullResult}</span>;
@@ -31,7 +33,11 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
 
   return (
     <Tooltip trigger={trigger}>
-      ~ {computer.formatNumber(type, value, { maximumFractionDigits: 5 })}
+      ~{' '}
+      {
+        computer.formatNumber(type, value, { maximumFractionDigits: 5 })
+          .asString
+      }
     </Tooltip>
   );
 };
