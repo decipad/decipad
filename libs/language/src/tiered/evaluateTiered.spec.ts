@@ -47,7 +47,7 @@ describe('evaluateTiered', () => {
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
-      value: F(12),
+      value: F(12), // 3 + 4 + 5
     });
   });
 

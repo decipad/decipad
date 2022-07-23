@@ -1,4 +1,3 @@
-import FFraction from '@decipad/fraction';
 import Fraction, { FractionLike, pow } from '@decipad/fraction';
 import { Class } from 'utility-types';
 import { AST, Unit, Units } from '.';

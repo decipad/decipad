@@ -1,6 +1,6 @@
 import { makeContext } from '../infer';
 import { build as T } from '../type';
-import { c, F, l, n, r, tiered, tieredDef, U } from '../utils';
+import { c, F, n, r, tiered, tieredDef, U } from '../utils';
 import { inferTiered } from './inferTiered';
 
 describe('inferTiered', () => {
