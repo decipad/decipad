@@ -2,18 +2,37 @@
 import { getDefined } from '@decipad/utils';
 import { Context, inferExpression } from '../infer';
 import { AST } from '../parser';
-import { Type } from '../type';
+import { Type, build as T } from '../type';
+import { getIdentifierString } from '../utils';
+
+export const predicateSymbols = new Set(['rest', 'max', 'min']);
+
+const isPredicate = (exp: AST.Expression): boolean => {
+  if (exp.type === 'ref') {
+    return predicateSymbols.has(getIdentifierString(exp));
+  }
+  return false;
+};
 
 const inferTieredDef = async (
+  initialType: Type,
   ctx: Context,
   def: AST.TieredDef
 ): Promise<Type> => {
-  const [condition, result] = def.args;
-  const tierType = (await inferExpression(ctx, condition)).isScalar('number');
-  if (tierType.errorCause) {
-    return tierType;
-  }
-  return inferExpression(ctx, result);
+  return ctx.stack.withPush(async () => {
+    ctx.stack.set('tier', initialType);
+    ctx.stack.set('slice', initialType);
+    const [condition, result] = def.args;
+    if (!isPredicate(condition)) {
+      const conditionType = (await inferExpression(ctx, condition)).isScalar(
+        'number'
+      );
+      if (conditionType.errorCause) {
+        return conditionType;
+      }
+    }
+    return inferExpression(ctx, result);
+  });
 };
 
 export const inferTiered = async (
@@ -27,9 +46,9 @@ export const inferTiered = async (
     return initialType;
   }
   for (const matchDef of matchDefs) {
-    const tierDefType = (await inferTieredDef(ctx, matchDef)).isScalar(
-      'number'
-    );
+    const tierDefType = (
+      await inferTieredDef(initialType, ctx, matchDef)
+    ).isScalar('number');
     if (tierDefType.errorCause) {
       return tierDefType;
     }

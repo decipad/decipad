@@ -1,3 +1,4 @@
+import FFraction from '@decipad/fraction';
 import Fraction, { FractionLike, pow } from '@decipad/fraction';
 import { Class } from 'utility-types';
 import { AST, Unit, Units } from '.';
@@ -31,8 +32,11 @@ export function n<K extends AST.Node['type'], N extends AST.TypeToNode[K]>(
 
 export const block = (...contents: AST.Statement[]) => n('block', ...contents);
 
-type LitType = number | bigint | string | boolean;
+type LitType = number | bigint | string | boolean | FFraction;
 export function l(value: LitType): AST.Literal {
+  if (value instanceof FFraction) {
+    return n('literal', 'number', value);
+  }
   const t = typeof value;
   if (t === 'number' || t === 'bigint') {
     const fraction = new Fraction(value as number | bigint);
