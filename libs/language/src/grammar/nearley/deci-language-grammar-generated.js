@@ -1293,7 +1293,7 @@ let ParserRules = [
   {
     name: 'tiered',
     symbols: [
-      { literal: 'tiered' },
+      'tieredKeyword',
       '_',
       { literal: '(' },
       'expression',
@@ -1313,6 +1313,10 @@ let ParserRules = [
       );
     },
   },
+  { name: 'tieredKeyword', symbols: [{ literal: 'tiered' }] },
+  { name: 'tieredKeyword', symbols: [{ literal: 'tiers' }] },
+  { name: 'tieredKeyword', symbols: [{ literal: 'sliced' }] },
+  { name: 'tieredKeyword', symbols: [{ literal: 'slices' }], postprocess: id },
   { name: 'tieredContents', symbols: ['_'], postprocess: (d) => [] },
   { name: 'tieredContents$ebnf$1', symbols: [] },
   {

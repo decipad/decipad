@@ -213,6 +213,9 @@ export async function evaluate(
     case 'match': {
       return evaluateMatch(realm, node);
     }
+    case 'tiered': {
+      return evaluateTiered(realm, node);
+    }
   }
 }
 

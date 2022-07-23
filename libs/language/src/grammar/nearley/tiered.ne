@@ -4,7 +4,7 @@
 ### Tiered ###
 ##############
 
-tiered -> "tiered" _ "(" expression ")" _ "{" tieredContents "}"             {%
+tiered -> tieredKeyword _ "(" expression ")" _ "{" tieredContents "}"             {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'tiered',
@@ -12,6 +12,8 @@ tiered -> "tiered" _ "(" expression ")" _ "{" tieredContents "}"             {%
                                                           }, d)
                                                         }
                                                         %}
+
+tieredKeyword -> "tiered" | "tiers" | "sliced" | "slices" {% id %}
 
 tieredContents -> _                                     {% (d) => [] %}
 
