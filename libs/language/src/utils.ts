@@ -31,9 +31,9 @@ export function n<K extends AST.Node['type'], N extends AST.TypeToNode[K]>(
 
 export const block = (...contents: AST.Statement[]) => n('block', ...contents);
 
-type LitType = number | bigint | string | boolean | FFraction;
+type LitType = number | bigint | string | boolean | Fraction;
 export function l(value: LitType): AST.Literal {
-  if (value instanceof FFraction) {
+  if (value instanceof Fraction) {
     return n('literal', 'number', value);
   }
   const t = typeof value;
