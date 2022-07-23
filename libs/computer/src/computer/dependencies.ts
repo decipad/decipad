@@ -174,6 +174,9 @@ function getLocalNames(
     if (node.type === 'function-definition') {
       names.push(...node.args[1].args.map(getIdentifierString));
     }
+    if (node.type === 'tiered-def') {
+      names.push('slice', 'tier');
+    }
   }
 
   return names.length > 0 ? new Set(names) : null;
