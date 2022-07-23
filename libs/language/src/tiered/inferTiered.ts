@@ -2,7 +2,7 @@
 import { getDefined } from '@decipad/utils';
 import { Context, inferExpression } from '../infer';
 import { AST } from '../parser';
-import { Type, build as T } from '../type';
+import { Type } from '../type';
 import { getIdentifierString } from '../utils';
 
 export const predicateSymbols = new Set(['rest', 'max', 'min']);

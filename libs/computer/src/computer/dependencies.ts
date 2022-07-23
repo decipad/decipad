@@ -74,7 +74,9 @@ function findRefs(node: AST.Node): string[] {
     }
     case 'matrix-ref':
     case 'match':
-    case 'matchdef': {
+    case 'matchdef':
+    case 'tiered':
+    case 'tiered-def': {
       return unique(node.args.flatMap(findRefs));
     }
     case 'ref':
