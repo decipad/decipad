@@ -13,7 +13,7 @@ import {
 } from '@decipad/language';
 import Fraction from 'fraction.js/bigfraction';
 import produce, { Draft } from 'immer';
-import { DeciNumberFormat } from './formatNumber';
+import { DeciNumberPart } from './formatNumber';
 
 const TWO = new FFraction(2);
 
@@ -317,7 +317,7 @@ export function formatUnitAsParts<TF extends FractionLike = FFraction>(
   value: FFraction = TWO,
   prettify = true,
   previousLength = 0
-): DeciNumberFormat {
+): DeciNumberPart {
   const simplified = simplifyUnits(units) || units;
   const sortedUnits = produce(simplified, (u) => {
     u.args.sort(byExp);
