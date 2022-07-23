@@ -154,7 +154,6 @@ export const useTableActions = (
       withPath(editor, element, (path) => {
         const columnHeaderPath = [...path, 1, columnIndex];
         if (hasNode(editor, columnHeaderPath)) {
-          console.log('setting aggregation', aggregation);
           setNodes<TableHeaderElement>(
             editor,
             { aggregation },
