@@ -1,4 +1,5 @@
 /* eslint-disable no-await-in-loop */
+import { automapTypes } from '../dimtools';
 import { Context, inferExpression } from '../infer';
 import { AST } from '../parser';
 import { Type, build as T } from '../type';
@@ -34,13 +35,14 @@ const inferTieredDef = async (
   });
 };
 
-export const inferTiered = async (
+const inferTieredNumber = async (
   ctx: Context,
+  initialType: Type,
   node: AST.Tiered
 ): Promise<Type> => {
   let resultType: Type | undefined;
-  const [initial, ...tieredDefs] = node.args;
-  const initialType = (await inferExpression(ctx, initial)).isScalar('number');
+  const [, ...tieredDefs] = node.args;
+
   if (initialType.errorCause) {
     return initialType;
   }
@@ -64,4 +66,15 @@ export const inferTiered = async (
     return T.impossible('Need at least one tier definition');
   }
   return resultType;
+};
+
+export const inferTiered = async (
+  ctx: Context,
+  node: AST.Tiered
+): Promise<Type> => {
+  const [initial] = node.args;
+  const initialType = (await inferExpression(ctx, initial)).isScalar('number');
+  return automapTypes([initialType], (type: Type[]) =>
+    inferTieredNumber(ctx, type[0], node)
+  );
 };

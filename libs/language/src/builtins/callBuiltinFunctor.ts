@@ -9,12 +9,12 @@ function typeHasError(t: Type) {
   return t.errorCause != null;
 }
 
-export const callBuiltinFunctor = (
+export const callBuiltinFunctor = async (
   context: Context,
   opName: string,
   givenArguments: Type[],
   givenValues?: AST.Expression[]
-): Type => {
+): Promise<Type> => {
   const error = givenArguments.find(typeHasError);
   if (error) {
     return error;

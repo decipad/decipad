@@ -10,4 +10,4 @@ export type MinimalHypercube = Pick<
   'lowLevelGet' | 'dimensions' | 'indexToLabelIndex'
 >;
 
-export type OperationFunction = (values: Value[]) => Value;
+export type OperationFunction = (values: Value[]) => Promise<Value> | Value;

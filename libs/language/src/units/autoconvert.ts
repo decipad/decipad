@@ -6,7 +6,7 @@ import { toExpandedBaseQuantity, fromExpandedBaseQuantity } from './convert';
 import { zip } from '../utils';
 import { automapValues } from '../dimtools';
 
-function autoconvertArgument(value: Value, type: Type): Value {
+async function autoconvertArgument(value: Value, type: Type): Promise<Value> {
   const typeLowestDims = type.reducedToLowest();
   if (typeLowestDims.unit) {
     return automapValues([type], [value], ([value]) => {
@@ -23,7 +23,10 @@ function autoconvertArgument(value: Value, type: Type): Value {
   return value;
 }
 
-export function autoconvertResult(value: Value, type: Type): Value {
+export async function autoconvertResult(
+  value: Value,
+  type: Type
+): Promise<Value> {
   const typeLowestDims = type.reducedToLowest();
   if (typeLowestDims.unit) {
     return automapValues([type], [value], ([value]) => {
@@ -40,8 +43,11 @@ export function autoconvertResult(value: Value, type: Type): Value {
   return value;
 }
 
-export function autoconvertArguments(values: Value[], types: Type[]): Value[] {
-  return zip(values, types).map(([value, type]) =>
-    autoconvertArgument(value, type)
+export async function autoconvertArguments(
+  values: Value[],
+  types: Type[]
+): Promise<Value[]> {
+  return Promise.all(
+    zip(values, types).map(([value, type]) => autoconvertArgument(value, type))
   );
 }

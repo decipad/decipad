@@ -18,7 +18,7 @@ export const EmptyColumn = implementColumnLike(
       this.dimensions = [{ dimensionLength: 0 }, ...dimensions];
     }
 
-    lowLevelGet(): Value {
+    lowLevelGet(): Promise<Value> {
       throw new Error('panic: Attempting to access an empty column');
     }
 

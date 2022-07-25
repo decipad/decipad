@@ -24,7 +24,7 @@ export const ConcatenatedColumn = implementColumnLike(
       this.column2 = column2;
     }
 
-    lowLevelGet(...keys: number[]) {
+    async lowLevelGet(...keys: number[]) {
       const [firstKey, ...restKeys] = keys;
 
       const item =
@@ -32,7 +32,7 @@ export const ConcatenatedColumn = implementColumnLike(
           ? this.column1.atIndex(firstKey)
           : this.column2.atIndex(firstKey - this.column1.rowCount);
 
-      return lowLevelGet(item, restKeys);
+      return lowLevelGet(await item, restKeys);
     }
 
     indexToLabelIndex(concatenatedIndex: number) {

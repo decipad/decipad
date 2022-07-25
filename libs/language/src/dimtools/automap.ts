@@ -23,11 +23,11 @@ import { groupTypesByDimension } from './multidimensional-utils';
  * [[a], [b]] calls the function with (a, b)
  * [[a, b], [c, d]] calls the function with (a, c) and (b, d)
  * */
-export const automapTypes = (
+export const automapTypes = async (
   argTypes: Type[],
-  mapFn: (types: Type[]) => Type,
+  mapFn: (types: Type[]) => Type | Promise<Type>,
   expectedCardinalities = arrayOfOnes(argTypes.length)
-): Type => {
+): Promise<Type> => {
   const invalidCardinality = findInvalidCardinality(
     argTypes,
     expectedCardinalities
@@ -68,12 +68,15 @@ export const automapTypes = (
 };
 
 // Extremely symmetrical with the above function
-export const automapValues = (
+export const automapValues = async (
   argTypes: Type[],
   argValues: Value.Value[],
-  mapFn: (values: Value.Value[], types: Type[]) => Value.Value,
+  mapFn: (
+    values: Value.Value[],
+    types: Type[]
+  ) => Value.Value | Promise<Value.Value>,
   expectedCardinalities = arrayOfOnes(argValues.length)
-): Value.Value => {
+): Promise<Value.Value> => {
   if (findInvalidCardinality(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
@@ -144,11 +147,14 @@ export const automapTypesForReducer = (
   }
 };
 
-export const automapValuesForReducer = (
+export const automapValuesForReducer = async (
   argType: Type,
   argValue: Value.Value,
-  mapFn: (values: Value.Value[], types: Type[]) => Value.Value
-): Value.Value => {
+  mapFn: (
+    values: Value.Value[],
+    types: Type[]
+  ) => Value.Value | Promise<Value.Value>
+): Promise<Value.Value> => {
   if (findInvalidCardinality([argType], [2])) {
     throw new Error('panic: cardinality is too low');
   }
@@ -161,11 +167,15 @@ export const automapValuesForReducer = (
       'reducers always take columnar arguments'
     );
     return Value.Column.fromValues(
-      argCol.values.map((v) =>
-        automapValuesForReducer(
-          argType.reduced(),
-          Value.getColumnLike(v),
-          mapFn
+      await Promise.all(
+        (
+          await argCol.values
+        ).map((v) =>
+          automapValuesForReducer(
+            argType.reduced(),
+            Value.getColumnLike(v),
+            mapFn
+          )
         )
       ),
       argCol.dimensions.slice(1)

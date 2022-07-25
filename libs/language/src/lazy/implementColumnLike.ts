@@ -13,11 +13,11 @@ import { MinimalHypercube } from './types';
 export function implementColumnLike<T extends Class<MinimalHypercube>>(Cls: T) {
   return class ColumnLikeMixin extends Cls implements ColumnLike {
     get values() {
-      const values: Value[] = [];
+      const values: Promise<Value>[] = [];
       for (let index = 0; index < this.rowCount; index++) {
         values.push(this.atIndex(index));
       }
-      return values;
+      return Promise.all(values);
     }
 
     get rowCount() {
@@ -28,7 +28,7 @@ export function implementColumnLike<T extends Class<MinimalHypercube>>(Cls: T) {
       return firstDim.dimensionLength;
     }
 
-    atIndex(i: number): Value {
+    async atIndex(i: number): Promise<Value> {
       if (this.dimensions.length === 1) {
         return this.lowLevelGet(i);
       } else {
@@ -36,7 +36,7 @@ export function implementColumnLike<T extends Class<MinimalHypercube>>(Cls: T) {
       }
     }
 
-    getData(): OneResult {
+    async getData(): Promise<OneResult> {
       return materialize(this);
     }
   };

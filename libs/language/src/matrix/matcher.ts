@@ -41,14 +41,20 @@ export const matchTargets = async (
     // VariableName[DimensionName == "Dimension item"]
 
     // We know these are comparable
-    const compareScalars = (a: Value, b: Value) =>
-      compare((a as FractionValue).getData(), (b as FractionValue).getData());
+    const compareScalars = async (a: Value, b: Value) =>
+      compare(
+        await (a as FractionValue).getData(),
+        await (b as FractionValue).getData()
+      );
 
     let length = 0;
     const matches = await pSeries(
-      dimension.values.map((dimItem) => async () => {
+      (
+        await dimension.values
+      ).map((dimItem) => async () => {
         const result =
-          compareScalars(dimItem, await evaluate(realm, needleExp)) === 0;
+          (await compareScalars(dimItem, await evaluate(realm, needleExp))) ===
+          0;
         if (result) {
           length++;
         }

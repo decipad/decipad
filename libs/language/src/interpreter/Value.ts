@@ -20,15 +20,15 @@ export { ValueTransforms };
 export { DateValue as Date };
 
 export interface Value {
-  getData(): Interpreter.OneResult;
+  getData(): Promise<Interpreter.OneResult>;
 }
 
 export interface ColumnLike extends Value {
-  values: DeepReadonly<Value[]>;
-  atIndex(i: number): DeepReadonly<Value>;
+  values: Promise<DeepReadonly<Value[]>>;
+  atIndex(i: number): Promise<DeepReadonly<Value>>;
   rowCount: number;
-  getData(): Interpreter.OneResult;
-  lowLevelGet(...keys: number[]): Value;
+  getData(): Promise<Interpreter.OneResult>;
+  lowLevelGet(...keys: number[]): Promise<Value>;
   /** Useful when filtering or sorting.
    * By default the identity function is used and no index changes are assumed to exist */
   indexToLabelIndex?: (index: number) => number;
@@ -52,7 +52,7 @@ export const getColumnLike = (
 };
 
 export const UnknownValue: Value = {
-  getData() {
+  async getData() {
     return Unknown;
   },
 };
@@ -105,7 +105,7 @@ export class FractionValue implements Value {
     }
   }
 
-  getData() {
+  async getData() {
     return this.value;
   }
 
@@ -124,7 +124,7 @@ export class StringValue implements Value {
     return new StringValue(value);
   }
 
-  getData() {
+  async getData() {
     return this.value;
   }
 }
@@ -139,7 +139,7 @@ export class BooleanValue implements Value {
     return new BooleanValue(value);
   }
 
-  getData() {
+  async getData() {
     return this.value;
   }
 }
@@ -160,7 +160,7 @@ class DateValue implements Value {
     return new DateValue(cleanDate(date, specificity), specificity);
   }
 
-  getData() {
+  async getData() {
     return this.moment;
   }
 
@@ -206,8 +206,8 @@ export class Range implements Value {
     }
   }
 
-  getData() {
-    return [this.start.getData(), this.end.getData()];
+  async getData() {
+    return Promise.all([this.start.getData(), this.end.getData()]);
   }
 }
 
@@ -231,17 +231,17 @@ export class Column implements ColumnLike {
     }
   }
 
-  lowLevelGet(...keys: number[]) {
+  async lowLevelGet(...keys: number[]) {
     return lowLevelGet(this.atIndex(keys[0]), keys.slice(1));
   }
 
   /**
    * Create a column from the values inside. Empty columns return a special value.
    */
-  static fromValues(
+  static async fromValues(
     values: DeepReadonly<Value[]>,
     innerDimensions?: Dimension[]
-  ): ColumnLike {
+  ): Promise<ColumnLike> {
     if (values.length === 0) {
       if (innerDimensions) {
         // We can create a column with no values
@@ -252,14 +252,20 @@ export class Column implements ColumnLike {
     return new Column(values);
   }
 
-  static fromSequence(startV: Value, endV: Value, byV?: Value): ColumnLike {
-    const [start, end] = [startV, endV].map((val) => val.getData() as Fraction);
+  static async fromSequence(
+    startV: Value,
+    endV: Value,
+    byV?: Value
+  ): Promise<ColumnLike> {
+    const [start, end] = await Promise.all(
+      [startV, endV].map((val) => val.getData() as Promise<Fraction>)
+    );
 
-    const by = byV
-      ? (byV.getData() as Fraction)
+    const by = await (byV
+      ? (byV.getData() as Promise<Fraction>)
       : start.compare(end) < 0
       ? new Fraction(1)
-      : new Fraction(-1);
+      : new Fraction(-1));
 
     const array = [];
     let iterations = 0;
@@ -281,13 +287,13 @@ export class Column implements ColumnLike {
     return Column.fromValues(array);
   }
 
-  static fromDateSequence(
+  static async fromDateSequence(
     startD: DateValue,
     endD: DateValue,
     by: Time.Unit
-  ): ColumnLike {
-    let start = startD.getData();
-    let end = endD.getData();
+  ): Promise<ColumnLike> {
+    let start = await startD.getData();
+    let end = await endD.getData();
     if (end >= start) {
       end = endD.getEnd();
     } else {
@@ -459,7 +465,7 @@ export class Table implements Value {
   }
 
   getData() {
-    return this.columns.map((column) => column.getData());
+    return Promise.all(this.columns.map((column) => column.getData()));
   }
 
   mapColumns(mapFn: (col: ColumnLike, index: number) => ColumnLike): Table {

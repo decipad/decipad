@@ -1,6 +1,8 @@
 /* eslint-disable no-loop-func */
 /* eslint-disable no-await-in-loop */
 import FFraction, { ZERO } from '@decipad/fraction';
+import { getDefined } from '@decipad/utils';
+import { automapValues } from '../dimtools';
 import { evaluate, fromJS, Realm, Value } from '../interpreter';
 import { AST } from '../parser';
 import { getIdentifierString, getInstanceof, l } from '../utils';
@@ -33,29 +35,13 @@ const collectTieredDef = (
   return [predicateOrTier, result];
 };
 
-export const evaluateTiered = async (
+const evaluateTieredNumber = async (
   realm: Realm,
-  node: AST.Tiered
+  argValue: Value,
+  tiers: Array<Tier>,
+  predicates: Predicates
 ): Promise<Value> => {
-  const [initial, ...tierDefs] = node.args;
-  const initialNumber = getInstanceof(
-    (await evaluate(realm, initial)).getData(),
-    FFraction
-  );
-  const predicates: Predicates = {};
-  const tiers: Array<Tier> = [];
-
-  // collect defs
-  for (const tierDef of tierDefs) {
-    const [predicateOrTierSizeExp, predicateOrTierValueExp] =
-      collectTieredDef(tierDef);
-    if (typeof predicateOrTierSizeExp === 'string') {
-      predicates[predicateOrTierSizeExp] = predicateOrTierValueExp;
-    } else {
-      tiers.push([predicateOrTierSizeExp, predicateOrTierValueExp]);
-    }
-  }
-
+  const initialNumber = getInstanceof(argValue, FFraction);
   // evaluate
   let remaining = initialNumber;
   let acc = ZERO;
@@ -112,4 +98,31 @@ export const evaluateTiered = async (
   }
 
   return fromJS(acc);
+};
+
+export const evaluateTiered = async (
+  realm: Realm,
+  node: AST.Tiered
+): Promise<Value> => {
+  const [argNode, ...tierDefs] = node.args;
+  const argType = getDefined(realm.inferContext.nodeTypes.get(argNode));
+  const argValue = await evaluate(realm, argNode);
+
+  const predicates: Predicates = {};
+  const tiers: Array<Tier> = [];
+
+  // collect defs
+  for (const tierDef of tierDefs) {
+    const [predicateOrTierSizeExp, predicateOrTierValueExp] =
+      collectTieredDef(tierDef);
+    if (typeof predicateOrTierSizeExp === 'string') {
+      predicates[predicateOrTierSizeExp] = predicateOrTierValueExp;
+    } else {
+      tiers.push([predicateOrTierSizeExp, predicateOrTierValueExp]);
+    }
+  }
+
+  return automapValues([argType], [argValue], ([argValue]) =>
+    evaluateTieredNumber(realm, argValue, tiers, predicates)
+  );
 };

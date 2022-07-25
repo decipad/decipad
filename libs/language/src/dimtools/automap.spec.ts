@@ -73,16 +73,16 @@ describe('automapTypes', () => {
 
   const typeId = (t: Type[]) => t[0];
 
-  it('ensures that cardinality is high enough for the expectedCardinality array', () => {
-    const error = automapTypes([t.number()], typeId, [2]);
+  it('ensures that cardinality is high enough for the expectedCardinality array', async () => {
+    const error = await automapTypes([t.number()], typeId, [2]);
     expect(error.errorCause?.spec).toMatchObject({
       errType: 'expected-but-got',
       expectedButGot: [t.column(t.anything()), t.number()],
     });
   });
 
-  it('errors with incompatible dims', () => {
-    const diffColLengths = automapTypes(
+  it('errors with incompatible dims', async () => {
+    const diffColLengths = await automapTypes(
       [t.column(num, 1), t.column(num, 2)],
       typeId
     );
@@ -113,16 +113,18 @@ describe('automapTypes', () => {
     );
   });
 
-  it('Propagates errors from mapFn', () => {
+  it('Propagates errors from mapFn', async () => {
     const cond = ([a, b, c]: Type[]) =>
       Type.combine(a.isScalar('boolean'), c.sameAs(b));
     const card = [1, 1, 1];
 
     expect(
-      automapTypes(
-        [t.column(bool, 3), t.column(str, 3), t.column(num, 3)],
-        cond,
-        card
+      (
+        await automapTypes(
+          [t.column(bool, 3), t.column(str, 3), t.column(num, 3)],
+          cond,
+          card
+        )
       ).errorCause
     ).toBeDefined();
   });

@@ -137,7 +137,7 @@ export async function getValue(
 
   const conversionRate = targetMultiplierConversionRate.mul(returnTypeDivider);
 
-  return automapValues([expressionType], [evalResult], ([value]) => {
+  return automapValues([expressionType], [evalResult], async ([value]) => {
     if (value instanceof TimeQuantity) {
       if (targetUnits && targetUnits.args.length > 1) {
         throw InferError.cannotConvertToUnit(targetUnits);
@@ -156,11 +156,11 @@ export async function getValue(
 
     if (value instanceof FractionValue) {
       if (!targetUnits || !sourceUnits || sourceUnits.args.length < 1) {
-        return fromJS(value.getData().div(conversionRate));
+        return fromJS((await value.getData()).div(conversionRate));
       }
 
       const converted = convertBetweenUnits(
-        value.getData(),
+        await value.getData(),
         sourceUnits,
         targetUnits
       );

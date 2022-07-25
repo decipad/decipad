@@ -40,32 +40,34 @@ export const Hypercube = implementColumnLike(
       this.dimensions = dimensions;
     }
 
-    lowLevelGet(...keys: number[]): Value {
+    async lowLevelGet(...keys: number[]): Promise<Value> {
       if (this.dimensions.length !== keys.length) {
         throw new Error('panic: mismatched dimensions in core lazy operation');
       }
 
-      const operationArgs = this.args.map(([arg, argDimIds]): Value => {
-        if (isColumnLike(arg)) {
-          // Key indices match dimensions indices
-          const keysForThisArg = argDimIds.map((argDim) => {
-            const whichKey = this.dimensionIds.findIndex(
-              (myDim) => myDim === argDim
-            );
+      const operationArgs = this.args.map(
+        async ([arg, argDimIds]): Promise<Value> => {
+          if (isColumnLike(arg)) {
+            // Key indices match dimensions indices
+            const keysForThisArg = argDimIds.map((argDim) => {
+              const whichKey = this.dimensionIds.findIndex(
+                (myDim) => myDim === argDim
+              );
 
-            return getDefined(
-              keys[whichKey],
-              'index out of bounds in core lazy operation'
-            );
-          });
+              return getDefined(
+                keys[whichKey],
+                'index out of bounds in core lazy operation'
+              );
+            });
 
-          return arg.lowLevelGet(...keysForThisArg);
-        } else {
-          return arg;
+            return arg.lowLevelGet(...keysForThisArg);
+          } else {
+            return arg;
+          }
         }
-      });
+      );
 
-      return this.op(operationArgs);
+      return this.op(await Promise.all(operationArgs));
     }
   }
 );

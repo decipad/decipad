@@ -1,3 +1,4 @@
+/* eslint-disable no-await-in-loop */
 import FFraction, { FractionLike, isFractionLike } from '@decipad/fraction';
 import { zip } from '@decipad/utils';
 import { DeepReadonly } from 'utility-types';
@@ -24,7 +25,10 @@ export type Comparable =
   | ReadonlyArray<Comparable>;
 
 /** Returns the sign of a comparison between two things, whatever they may be */
-function compareToNumber(a: Comparable, b: Comparable): number | bigint {
+async function compareToNumber(
+  a: Comparable,
+  b: Comparable
+): Promise<number | bigint> {
   if (isFractionLike(a) && isFractionLike(b)) {
     if (a instanceof FFraction && b instanceof FFraction) {
       return a.compare(b);
@@ -56,14 +60,14 @@ function compareToNumber(a: Comparable, b: Comparable): number | bigint {
     return a.moment < b.moment ? -1 : a.moment === b.moment ? 0 : 1;
   }
   if (isColumnLike(a) && isColumnLike(b)) {
-    return compareToNumber(a.values, b.values);
+    return compareToNumber(await a.values, await b.values);
   }
   if (Array.isArray(a) && Array.isArray(b)) {
     const lengthComparison = a.length - b.length;
 
     if (lengthComparison === 0) {
       for (const [aItem, bItem] of zip(a, b)) {
-        const thisItem = compare(aItem, bItem);
+        const thisItem = await compare(aItem, bItem);
 
         if (thisItem !== 0) {
           return thisItem;
@@ -85,6 +89,9 @@ const sign = (diff: number | bigint): CompareResult => {
   return diff > 0n ? 1 : diff < 0n ? -1 : 0;
 };
 
-export function compare(a: Comparable, b: Comparable): CompareResult {
-  return sign(compareToNumber(a, b));
+export async function compare(
+  a: Comparable,
+  b: Comparable
+): Promise<CompareResult> {
+  return sign(await compareToNumber(a, b));
 }
