@@ -1,10 +1,9 @@
-import { n } from '.';
-import { col, F } from '../utils';
+import { F } from '../utils';
 import { runTests } from './run-tests';
 
 runTests({
   'empty tiered': {
-    source: ' tiered (x) { } ',
+    source: ' tiered x { } ',
     ast: [
       {
         type: 'tiered',
@@ -19,7 +18,7 @@ runTests({
     ],
   },
   'tiered with layers': {
-    source: ` tiered (x) {
+    source: ` tiered x {
       def1: 1
       def2: 2
       def3: 3
@@ -37,37 +36,37 @@ runTests({
               args: [
                 {
                   args: ['def1'],
-                  end: 23,
-                  start: 20,
+                  end: 21,
+                  start: 18,
                   type: 'ref',
                 },
                 {
                   type: 'literal',
                   args: ['number', F(1)],
-                  end: 26,
-                  start: 26,
+                  end: 24,
+                  start: 24,
                 },
               ],
-              end: 26,
-              start: 20,
+              end: 24,
+              start: 18,
             },
             {
               args: [
                 {
                   args: ['def2'],
-                  end: 37,
-                  start: 34,
+                  end: 35,
+                  start: 32,
                   type: 'ref',
                 },
                 {
                   args: ['number', F(2)],
-                  end: 40,
-                  start: 40,
+                  end: 38,
+                  start: 38,
                   type: 'literal',
                 },
               ],
-              end: 40,
-              start: 34,
+              end: 38,
+              start: 32,
               type: 'tiered-def',
             },
             {
@@ -76,23 +75,23 @@ runTests({
                 {
                   type: 'ref',
                   args: ['def3'],
-                  end: 51,
-                  start: 48,
+                  end: 49,
+                  start: 46,
                 },
                 {
                   type: 'literal',
                   args: ['number', F(3)],
-                  end: 54,
-                  start: 54,
+                  end: 52,
+                  start: 52,
                 },
               ],
-              end: 54,
-              start: 48,
+              end: 52,
+              start: 46,
             },
           ],
         ],
         end: {
-          char: 60,
+          char: 58,
           column: 5,
           line: 5,
         },

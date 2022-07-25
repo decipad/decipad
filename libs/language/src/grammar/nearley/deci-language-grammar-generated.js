@@ -1299,9 +1299,7 @@ let ParserRules = [
     symbols: [
       'tieredKeyword',
       '_',
-      { literal: '(' },
       'expression',
-      { literal: ')' },
       '_',
       { literal: '{' },
       'tieredContents',
@@ -1311,7 +1309,7 @@ let ParserRules = [
       return addArrayLoc(
         {
           type: 'tiered',
-          args: [d[3], d[7]],
+          args: [d[2], d[5]],
         },
         d
       );
