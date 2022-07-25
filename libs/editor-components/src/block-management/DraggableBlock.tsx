@@ -24,6 +24,7 @@ import {
   useState,
 } from 'react';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
+import { useDnd } from '../utils/useDnd';
 
 const InDraggableBlock = createContext(false);
 
@@ -75,17 +76,16 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   const editor = useTEditorState();
   const readOnly = useIsEditorReadOnly();
   const isInDraggableBlock = useContext(InDraggableBlock);
-  const { id } = element;
+  const { id, type } = element;
 
   const blockRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
-  const { dragRef, dropLine, isDragging } = useDndBlock({
-    id,
+  const { dragRef, dropLine, isDragging } = useDnd({
+    element,
     nodeRef: blockRef,
-    preview: {
-      ref: previewRef,
-    },
+    previewRef,
   });
+  console.log({ dragRef, dropLine, isDragging });
 
   const onDelete = useCallback(() => {
     setDeleted(true);
@@ -111,7 +111,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   }
   // Nested Draggables (such as lists) do not work well enough with useDndBlock; they are very buggy.
   // If we want this, we need to build a better dnd.
-  if (isInDraggableBlock) return <>{children}</>;
+  // if (isInDraggableBlock) return <>{children}</>;
 
   return (
     <organisms.DraggableBlock
