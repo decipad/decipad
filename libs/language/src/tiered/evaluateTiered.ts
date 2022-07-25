@@ -1,7 +1,7 @@
 /* eslint-disable no-loop-func */
 /* eslint-disable no-await-in-loop */
 import FFraction, { ZERO } from '@decipad/fraction';
-import { evaluate, fromJS, Realm, Value } from '../interpreter';
+import { evaluate, FractionValue, fromJS, Realm, Value } from '../interpreter';
 import { AST } from '../parser';
 import { getIdentifierString, getInstanceof, l } from '../utils';
 import { predicateSymbols } from './inferTiered';
@@ -111,5 +111,5 @@ export const evaluateTiered = async (
     }
   }
 
-  return fromJS(acc);
+  return FractionValue.fromValue(acc);
 };
