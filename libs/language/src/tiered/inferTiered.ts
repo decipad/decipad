@@ -21,6 +21,7 @@ const inferTieredDef = async (
   return ctx.stack.withPush(async () => {
     ctx.stack.set('tier', initialType);
     ctx.stack.set('slice', initialType);
+
     const [condition, result] = def.args;
     if (!isPredicate(condition)) {
       const conditionType = (await inferExpression(ctx, condition)).isScalar(
@@ -43,6 +44,7 @@ export const inferTiered = async (
   if (initialType.errorCause) {
     return initialType;
   }
+
   return tieredDefs.reduce<Promise<Type>>(async (type, def) => {
     const initialType = await type;
     return initialType

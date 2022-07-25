@@ -1309,7 +1309,7 @@ let ParserRules = [
       return addArrayLoc(
         {
           type: 'tiered',
-          args: [d[2], d[5]],
+          args: [d[2], ...d[5]],
         },
         d
       );
@@ -1341,7 +1341,6 @@ let ParserRules = [
       for (const [_sep, tieredDef] of rest ?? []) {
         tieredDefs.push(tieredDef);
       }
-
       return tieredDefs;
     },
   },

@@ -8,7 +8,7 @@ tiered -> tieredKeyword _ expression _ "{" tieredContents "}"             {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'tiered',
-                                                            args: [d[2], d[5]],
+                                                            args: [d[2], ...d[5]],
                                                           }, d)
                                                         }
                                                         %}
@@ -24,7 +24,6 @@ tieredContents -> _ tieredDef (tieredSep tieredDef):* _ {%
                                                           for (const [_sep, tieredDef] of rest ?? []) {
                                                             tieredDefs.push(tieredDef)
                                                           }
-
                                                           return tieredDefs
                                                         }
                                                         %}
