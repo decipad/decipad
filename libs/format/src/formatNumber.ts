@@ -25,7 +25,6 @@ export type DeciNumberPart = Intl.NumberFormatPart & {
 
 export type DeciNumber = {
   isPrecise: boolean;
-  value: number;
   asString?: string;
   partsOf: DeciNumberPart[];
 };
@@ -73,9 +72,7 @@ function formatCurrency<TF extends FractionLike = FFraction>(
 
   return {
     isPrecise,
-    value,
-    partsOf: new Intl.NumberFormat(locale, args)
-      .formatToParts(value)
+    partsOf: formatToParts(locale, args, value)
       .map((u) => {
         if (u.type === 'currency') {
           return { type: 'currency', value: getPrettyCurrency(u.value) };
@@ -94,15 +91,14 @@ function formatUnitless(
   const [value, isPrecise] = getValOfAndIsPrecise(fraction, places);
   return {
     isPrecise,
-    value,
-    partsOf: new Intl.NumberFormat(locale, {
+    partsOf: formatToParts(locale, {
       ...formattingOptions,
       ...(isLargeNumber(value) ||
       (fraction.mod(10).compare(0) !== 0 &&
         fraction.compare(new FFraction(0.01)) < 0)
         ? { notation: 'engineering' }
         : {}),
-    }).formatToParts(value),
+    }, value),
   };
 }
 
@@ -126,9 +122,7 @@ function formatUserDefinedUnit<TF extends FractionLike = FFraction>(
 
   return {
     isPrecise,
-    value,
-    partsOf: new Intl.NumberFormat(locale, args)
-      .formatToParts(value)
+    partsOf: formatToParts(locale, args, value)
       .map((u) => {
         if (u.type === 'unit') {
           return {
@@ -160,18 +154,14 @@ function formatAnyUnit<TF extends FractionLike = FFraction>(
     args.notation = 'engineering';
   }
 
-  const partsOf = new Intl.NumberFormat(locale, args).formatToParts(value);
+  const partsOf = formatToParts(locale, args, value);
 
   if (units) {
     const partsOfUnit = formatUnitAsParts(locale, units, fraction);
     partsOf.push(partsOfUnit);
   }
 
-  return {
-    isPrecise,
-    value,
-    partsOf,
-  };
+  return { isPrecise, partsOf, };
 }
 
 function formatAnyCurrency<TF extends FractionLike = FFraction>(
@@ -222,11 +212,7 @@ function formatAnyCurrency<TF extends FractionLike = FFraction>(
       ...currencyOptions,
     }
   );
-  return {
-    isPrecise,
-    value,
-    partsOf: partsOfCurrency.partsOf.concat(partsOfUnits),
-  };
+  return { isPrecise, partsOf: partsOfCurrency.partsOf.concat(partsOfUnits), };
 }
 
 //
@@ -362,4 +348,9 @@ export function formatNumber<TF extends FractionLike = FFraction>(
 
   return { ...deciNumber, asString: numberAsString(ret), partsOf: ret };
 }
+
+const formatToParts = (locale: string, args: Intl.NumberFormatOptions, n: number): DeciNumberPart[] => {
+  return new Intl.NumberFormat(locale, args).formatToParts(n)
+}
+
 export type FormatNumber = typeof formatNumber;
