@@ -21,6 +21,12 @@ import {
 const locale = 'en-US';
 const toolTip = { maximumFractionDigits: 5 };
 
+/** Mark a number close to another without dealing with TS stuff */
+const closeTo = (n: number) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (expect as any).closeTo(n, 8);
+};
+
 describe('formatNumber', () => {
   describe('default rules', () => {
     describe('unitless', () => {
@@ -418,7 +424,7 @@ describe('formatNumber', () => {
               value: 'weeks',
             },
           ],
-          value: 0.0006666666666666666,
+          value: closeTo(0.0006666666666666666),
         });
       });
 
@@ -1243,7 +1249,7 @@ describe('formatNumber', () => {
       const partsOf10 = formatNumber('en-US', null, F(1).div(3), {
         maximumFractionDigits: 10,
       });
-      expect(partsOf2).toEqual({
+      expect(partsOf2).toMatchObject({
         isPrecise: false,
         asString: '0.33',
         partsOf: [
@@ -1251,7 +1257,7 @@ describe('formatNumber', () => {
           { type: 'decimal', value: '.' },
           { type: 'fraction', value: '33' },
         ],
-        value: 0.3333333333333333,
+        value: closeTo(1 / 3),
       });
       expect(partsOf2.asString).toEqual('0.33');
       expect(partsOf10).toEqual({
@@ -1262,7 +1268,7 @@ describe('formatNumber', () => {
           { type: 'decimal', value: '.' },
           { type: 'fraction', value: '3333333333' },
         ],
-        value: 0.3333333333333333,
+        value: closeTo(1 / 3),
       });
       expect(partsOf10.asString).toEqual('0.3333333333');
     });

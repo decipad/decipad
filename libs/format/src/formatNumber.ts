@@ -34,7 +34,7 @@ export function numberAsString(partsOf: DeciNumberPart[]): string {
   return partsOf
     .reduce(
       //
-      // we want to join strings with a space, but with expection
+      // we want to join strings with a space, but with exception
       // for multipliers, e.g. `km` not `k m`
       //
       (p, d) =>
@@ -212,6 +212,7 @@ function formatAnyCurrency<TF extends FractionLike = FFraction>(
   const partsOfCurrency = formatCurrency(
     locale,
     produce(currencyUnit, (cu) => {
+      // eslint-disable-next-line no-param-reassign
       cu.args[0].multiplier = new FFraction(1);
     }),
     fraction,
