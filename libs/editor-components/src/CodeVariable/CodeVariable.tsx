@@ -1,15 +1,34 @@
-import { PlateComponent, RichText } from '@decipad/editor-types';
+import {
+  PlateComponent,
+  RichText,
+  useTEditorState,
+} from '@decipad/editor-types';
 import { useComputer, useResult } from '@decipad/react-contexts';
-import { atoms } from '@decipad/ui';
-import { VisibleVariables } from 'libs/computer/src/computer/getVisibleVariables';
-import { VariableScope } from 'libs/ui/src/atoms/CodeVariable/CodeVariable';
-import { useRef } from 'react';
+import { molecules } from '@decipad/ui';
+import { useCallback, useRef } from 'react';
 import { useObservable } from 'rxjs-hooks';
+import type { SerializedType, Result } from '@decipad/computer';
+import {
+  findNodePath,
+  focusEditor,
+  getEndPoint,
+  setSelection,
+  toSlateNode,
+} from '@udecode/plate';
+
+type VariableScope = 'local' | 'global' | 'undefined';
+
+type VisibleVariables = {
+  global: ReadonlySet<string>;
+  local: ReadonlySet<string>;
+};
 
 interface VariableInfo {
   blockId: string;
   variableName: string;
   isDeclaration: boolean;
+  type: SerializedType;
+  value: Result.OneResult;
 }
 type CodeLeaf = PlateComponent<{
   leaf: RichText & VariableInfo;
@@ -31,7 +50,7 @@ export const getVariableScope = (
 export const CodeVariable: CodeLeaf = ({
   attributes,
   children,
-  leaf: { variableName, blockId, isDeclaration },
+  leaf: { variableName, blockId, isDeclaration, type, value },
 }) => {
   const rootRef = useRef<HTMLSpanElement>(null);
 
@@ -43,24 +62,39 @@ export const CodeVariable: CodeLeaf = ({
   const computer = useComputer();
   const defBlockId = useObservable(() => computer.getBlockId$(variableName));
 
-  const pointyStylesToBeUsed =
+  const provideVariableDefLink =
     !isDeclaration && !variableMissing && typeof defBlockId === 'string';
+
+  const editor = useTEditorState();
+  const goToDefinition = useCallback(() => {
+    if (provideVariableDefLink && defBlockId) {
+      const el = document.getElementById(defBlockId);
+      if (el) {
+        const slateNode = toSlateNode(editor, el);
+        if (slateNode) {
+          const path = findNodePath(editor, slateNode);
+          if (path) {
+            focusEditor(editor);
+            const anchor = getEndPoint(editor, path);
+            setSelection(editor, { anchor, focus: anchor });
+          }
+        }
+      }
+    }
+  }, [defBlockId, editor, provideVariableDefLink]);
 
   return (
     <span ref={rootRef} {...attributes}>
-      <atoms.CodeVariable
-        setPointyStyles={pointyStylesToBeUsed}
+      <molecules.CodeVariable
+        provideVariableDefLink={provideVariableDefLink}
         variableScope={variableScope}
-        onClick={() => {
-          if (pointyStylesToBeUsed) {
-            const el = document.getElementById(defBlockId);
-            el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            el?.focus();
-          }
-        }}
+        variableType={type}
+        variableValue={value}
+        defBlockId={defBlockId}
+        onGoToDefinition={goToDefinition}
       >
         {children}
-      </atoms.CodeVariable>
+      </molecules.CodeVariable>
     </span>
   );
 };

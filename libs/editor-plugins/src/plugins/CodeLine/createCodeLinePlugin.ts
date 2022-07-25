@@ -1,10 +1,10 @@
 import { Computer } from '@decipad/computer';
 import { ELEMENT_CODE_LINE, MyPlatePlugin } from '@decipad/editor-types';
-import { CodeLine } from '@decipad/editor-components';
 import { decorateCode } from '@decipad/editor-utils';
 import { deserializeCodeLineHtml } from './deserializeCodeLineHtml';
 import { serializeCodeLineHtml } from './serializeCodeLineHtml';
 import { onDropCodeLine } from './onDropCodeLine';
+import CodeLine from './CodeLine';
 
 export const createCodeLinePlugin = (computer: Computer): MyPlatePlugin => ({
   key: ELEMENT_CODE_LINE,
@@ -14,6 +14,6 @@ export const createCodeLinePlugin = (computer: Computer): MyPlatePlugin => ({
   serializeHtml: serializeCodeLineHtml,
   decorate: decorateCode(computer, ELEMENT_CODE_LINE),
   handlers: {
-    onDrop: onDropCodeLine,
+    onDrop: onDropCodeLine(computer),
   },
 });

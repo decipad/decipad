@@ -1,5 +1,4 @@
 import { noop } from '@decipad/utils';
-import type { TableColumn } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
@@ -14,6 +13,7 @@ import {
 import { TableWidth } from '../Table/Table';
 import { smallestDesktop } from '../../primitives';
 import { tableControlWidth } from '../../styles/table';
+import { Column } from '../../types';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = '100vw';
@@ -29,8 +29,6 @@ const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px
 
 const wrapperStyles = css({
   margin: '0',
-  marginBottom: '8px',
-  paddingBottom: '6px',
 });
 
 const wrapperInnerStyles = css({
@@ -41,7 +39,6 @@ const tableCaptionWrapperStyles = css({
   width: '100%',
   minWidth: editorLayout.slimBlockWidth,
   maxWidth: restWidthBlock,
-  overflowX: 'scroll',
   display: 'inline-block',
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
@@ -54,18 +51,14 @@ const tableWrapperStyles = css({
   width: 'min-content',
   minWidth: editorLayout.slimBlockWidth,
   maxWidth: restWidthBlock,
-  overflowX: 'scroll',
+  overflowX: 'auto',
   display: 'inline-block',
+  paddingBottom: '12px',
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
     minWidth: '0',
   },
 });
-
-interface Column {
-  name: string;
-  cellType: TableColumn['cellType'];
-}
 
 interface EditorTableProps {
   readonly icon: UserIconKey;
@@ -79,6 +72,8 @@ interface EditorTableProps {
   readonly onAddRow?: () => void;
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
+
+  readonly smartRow?: ReactNode;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
@@ -92,6 +87,7 @@ export const EditorTable: FC<EditorTableProps> = ({
   isSelectingCell,
   onChangeIcon = noop,
   onChangeColor = noop,
+  smartRow,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
 
@@ -116,6 +112,7 @@ export const EditorTable: FC<EditorTableProps> = ({
               <thead>{thead}</thead>
               <tbody>{tbody}</tbody>
               <tfoot contentEditable={false}>
+                {smartRow}
                 <AddTableRowButton
                   colSpan={columns.length + 1}
                   onAddRow={onAddRow}

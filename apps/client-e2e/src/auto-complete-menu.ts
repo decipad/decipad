@@ -13,7 +13,9 @@ describe('auto complete menu', () => {
     await page.keyboard.press('Enter');
     await createCalculationBlockBelow('OtherVare = 419 + 1');
     await waitForExpect(async () => {
-      expect(await page.$("span:has-text('69')")).not.toBeNull();
+      expect(
+        (await page.$$("span:has-text('69')")).length
+      ).toBeGreaterThanOrEqual(1);
     });
   });
 
@@ -22,7 +24,13 @@ describe('auto complete menu', () => {
     await waitForExpect(async () => {
       expect(await page.$('.test-auto-complete-menu')).not.toBeNull();
     });
-    percySnapshot(page, 'Auto Complete Menu: Open');
+    // Wait for result to appear. Avoids flaky snapshots.
+    await waitForExpect(async () => {
+      expect(
+        (await page.$$("span:has-text('1 MyV')")).length
+      ).toBeGreaterThanOrEqual(1);
+    });
+    await percySnapshot(page, 'Auto Complete Menu: Open');
   });
 
   it('filters menu based on word before cursor', async () => {
@@ -33,10 +41,6 @@ describe('auto complete menu', () => {
         )
       ).not.toBeNull();
     });
-    percySnapshot(
-      page,
-      'Auto Complete Menu: Filter options based on word before cursor'
-    );
   });
 
   it('completes the name of the variable on click', async () => {

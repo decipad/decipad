@@ -19,6 +19,7 @@ import { inferMatrixAssign, inferMatrixRef } from '../matrix';
 import { inferCategories } from '../categories';
 import { inferFunctionDefinition, inferFunctionCall } from './functions';
 import { getConstantByName } from '../builtins';
+import { inferMatch } from '../match/inferMatch';
 
 export { makeContext };
 export type { Context };
@@ -45,7 +46,7 @@ const wrap =
     return linkToAST(ctx, thing, type);
   };
 
-/*
+/**
  Walk depth-first into an expanded AST.Expression, collecting the type of things beneath and checking it against the current iteration's constraints.
 
  Given a literal, this type is always known (barring casting).
@@ -53,7 +54,7 @@ const wrap =
  Given a condition, the functor is (thentype == elsetype) and its condition must be boolean
 
  AST.Assign is special-cased by looking at its expression and returning just that
- */
+*/
 export const inferExpression = wrap(
   // exhaustive switch
   // eslint-disable-next-line consistent-return
@@ -87,6 +88,10 @@ export const inferExpression = wrap(
       }
       case 'literal': {
         const [litType] = expr.args;
+
+        if (litType === 'number') {
+          return t.number(null, expr.args[2]);
+        }
 
         return t[litType]();
       }
@@ -222,6 +227,8 @@ export const inferExpression = wrap(
         const [name, ...args] = expr.args;
         return expandDirectiveToType(expr, ctx, name, args);
       }
+      case 'match':
+        return inferMatch(ctx, expr);
     }
   }
 );

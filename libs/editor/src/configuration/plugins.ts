@@ -6,17 +6,18 @@ import {
   createCodeLinePlugin,
   createCodeVariableHighlightPlugin,
   createCursorsPlugin,
+  createDecorateUserParseErrorsPlugin,
   createDividerPlugin,
   createDragOverCursorPlugin,
   createEditorApplyErrorReporterPlugin,
   createLayoutColumnsPlugin,
-  createLinkPlugin,
   createMarksPlugins,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
   createNormalizeColumnsPlugin,
   createNormalizeEditorPlugin,
   createNormalizeElementIdPlugin,
+  createNormalizeImagePlugin,
   createNormalizeLinkPlugin,
   createNormalizeListPlugin,
   createNormalizePlainTextBlockPlugin,
@@ -27,11 +28,16 @@ import {
   createPlotPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
+  createUniqueElementIdPlugin,
   createUpdateComputerPlugin,
+  createWithDocSyncHistoryPlugin,
+  linkPlugin,
+  createTabIndentPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
+  ELEMENT_IMAGE,
   ELEMENT_PARAGRAPH,
   MyEditor,
   MyValue,
@@ -42,11 +48,13 @@ import {
   createDndPlugin,
   createExitBreakPlugin,
   createHeadingPlugin,
+  createImagePlugin,
   createListPlugin,
   createNodeIdPlugin,
   createParagraphPlugin,
   createPlugins,
   createResetNodePlugin,
+  createSelectOnBackspacePlugin,
   createTrailingBlockPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
@@ -67,6 +75,7 @@ export const plugins = (computer: Computer) =>
       createBlockquotePlugin(),
       createHeadingPlugin({ options: { levels: 3 } }),
       createListPlugin(),
+
       createCalloutPlugin(),
       createDividerPlugin(),
 
@@ -82,6 +91,7 @@ export const plugins = (computer: Computer) =>
       createNormalizeCodeLinePlugin(),
       createNormalizeListPlugin(),
       createNormalizeLinkPlugin(),
+      createNormalizeImagePlugin(),
       createNormalizeElementIdPlugin(),
       createNormalizeTextPlugin(),
       createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
@@ -95,10 +105,22 @@ export const plugins = (computer: Computer) =>
       createDndPlugin(),
       createDragOverCursorPlugin(),
 
+      // media elements
+      createImagePlugin({
+        withOverrides: null,
+      }),
+      createSelectOnBackspacePlugin({
+        options: {
+          query: {
+            allow: [ELEMENT_IMAGE],
+          },
+        },
+      }),
+
       // creating elements
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ...(createMarksPlugins() as any[]),
-      createLinkPlugin(),
+      linkPlugin,
       createTAutoformatPlugin({
         options: { rules: autoformatRules },
       }),
@@ -109,6 +131,10 @@ export const plugins = (computer: Computer) =>
       createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
+      createTabIndentPlugin(),
+
+      // user parse errors
+      createDecorateUserParseErrorsPlugin(computer),
 
       // language
       createCodeLinePlugin(computer),
@@ -130,6 +156,12 @@ export const plugins = (computer: Computer) =>
       // deserializers
       createDeserializeDocxPlugin(),
       createJuicePlugin(),
+
+      // id uniqueness
+      createUniqueElementIdPlugin(),
+
+      // history
+      createWithDocSyncHistoryPlugin(),
     ],
     {
       components: components(computer),

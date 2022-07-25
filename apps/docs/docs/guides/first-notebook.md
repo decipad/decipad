@@ -13,7 +13,7 @@ To create a notebook, go to a workspaces and clink on the `New Notebook` button 
 
 ![](https://user-images.githubusercontent.com/12210180/162472107-28945a31-5255-4bbc-83fc-8d4222816cb1.gif)
 
-A notebook can be a digital textbook or you can type `/` to add [widgets](/blocks/widgets), [calculation blocks](/blocks/calculations) or [tables](/blocks/tables) to explore data and numbers.
+A notebook can be a digital textbook or you can type `/` to add [widgets](/widgets), [calculation blocks](/calculations) or [tables](/tables) to explore data and numbers.
 
 #### Video: Creating your first Notebook
 
@@ -31,7 +31,6 @@ Take a look at our [Gallery of examples](/examples) and try to duplicate one:
 2. On the topbar you will find a `Duplicate` button;
 3. Click on it to create a copy of that notebook for yourself;
 4. Adapt it or transform it however you wish since you now own a copy of the original notebook.
-
 
 ---
 

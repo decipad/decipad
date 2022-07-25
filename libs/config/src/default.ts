@@ -6,7 +6,7 @@ const defaultEnvValues = {
   APP_ROOT_PATH: '/',
   AWS_REGION: 'eu-west-2',
 
-  DECI_FROM_EMAIL_ADDRESS: 'info@decipad.com',
+  DECI_FROM_EMAIL_ADDRESS: 'Decipad<info@decipad.com>',
   DECI_APP_URL_BASE: 'http://localhost:3000',
   DECI_PORT: '3000',
 
@@ -44,6 +44,8 @@ const defaultEnvValues = {
 
   DISCORD_PUBLIC_KEY: 'LjZeWHYTwsps07NJfu1J',
   DISCORD_APP_ID: 'discord app id',
+
+  REACT_APP_ANALYTICS_WRITE_KEY: '',
 
   // Tests-related
   DECI_TEST_USER_SECRET: '8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI',

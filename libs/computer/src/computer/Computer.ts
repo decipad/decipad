@@ -1,3 +1,4 @@
+import FFraction, { FractionLike } from '@decipad/fraction';
 import {
   AST,
   AutocompleteName,
@@ -16,8 +17,11 @@ import {
   serializeResult,
   serializeType,
   serializeUnit,
+  FUnits,
   validateResult,
   Value,
+  ErrSpec,
+  SerializedTypes,
 } from '@decipad/language';
 import { anyMappingToMap, getDefined } from '@decipad/utils';
 import assert from 'assert';
@@ -30,6 +34,7 @@ import {
   map,
   shareReplay,
 } from 'rxjs/operators';
+import { formatError, formatNumber, formatUnit } from '@decipad/format';
 import { captureException } from '../reporting';
 import {
   ComputePanic,
@@ -40,6 +45,7 @@ import {
   IdentifiedResult,
   InBlockResult,
   ResultsContextItem,
+  UserParseError,
   ValueLocation,
 } from '../types';
 import {
@@ -53,6 +59,7 @@ import { defaultComputerResults } from './defaultComputerResults';
 import { getDelayedBlockId } from './delayErrors';
 import { getVisibleVariables } from './getVisibleVariables';
 import { ParseRet, updateParse } from './parse';
+import { topologicalSort } from './topologicalSort';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 
@@ -179,21 +186,13 @@ export const computeProgram = async (
 
 function* findNames(
   realm: ComputationRealm,
-  program: AST.Block[],
-  [blockId, stmtIdx]: ValueLocation,
-  stopIfNotFound: boolean
+  program: AST.Block[]
 ): Iterable<AutocompleteName> {
   const seenSymbols = new Set<string>();
   const { nodeTypes } = realm.inferContext;
   // Our search stops at this statement
-  const findUntil = program.find((b) => b.id === blockId)?.args[stmtIdx];
-  if (stopIfNotFound && !findUntil) {
-    return;
-  }
   for (const block of program) {
     for (const statement of block.args) {
-      if (statement === findUntil) return;
-
       const symbol = getDefinedSymbol(statement);
       if (symbol) {
         if (seenSymbols.has(symbol)) continue;
@@ -239,12 +238,14 @@ interface ComputerOpts {
 }
 
 export class Computer {
+  private locale = 'en-US';
   private previouslyParsed: ParseRet[] = [];
   private previousExternalData: ExternalDataMap = new Map();
   private computationRealm = new ComputationRealm();
   private computing = false;
   private cursorBlockId: string | null = null;
   private requestDebounceMs: number;
+  private parseErrors: Map<string, UserParseError> = new Map();
 
   // streams
   private readonly computeRequests = new Subject<ComputeRequest>();
@@ -314,12 +315,9 @@ export class Computer {
     );
   }
 
-  getNamesDefinedBefore$(
-    location: ValueLocation,
-    stopIfNotFound = true
-  ): Observable<AutocompleteName[]> {
+  getNamesDefined$(): Observable<AutocompleteName[]> {
     return this.results.pipe(
-      map(() => this.getNamesDefinedBefore(location, stopIfNotFound)),
+      map(() => this.getNamesDefined()),
       distinctUntilChanged(dequal)
     );
   }
@@ -375,22 +373,33 @@ export class Computer {
     );
   }
 
-  private ingestComputeRequest({ program, externalData }: ComputeRequest) {
+  private ingestComputeRequest({
+    program,
+    externalData,
+    parseErrors,
+  }: ComputeRequest) {
     const newExternalData = anyMappingToMap(externalData ?? new Map());
     const newParse = updateParse(program, this.previouslyParsed);
+    const sortedParse = topologicalSort(newParse);
 
     this.computationRealm.evictCache({
       oldBlocks: getGoodBlocks(this.previouslyParsed),
-      newBlocks: getGoodBlocks(newParse),
+      newBlocks: getGoodBlocks(sortedParse),
       oldExternalData: this.previousExternalData,
       newExternalData,
     });
 
     this.computationRealm.setExternalData(newExternalData);
     this.previousExternalData = newExternalData;
-    this.previouslyParsed = newParse;
+    this.previouslyParsed = sortedParse;
 
-    return newParse;
+    if (parseErrors) {
+      this.parseErrors = new Map(
+        parseErrors.map((parseError) => [parseError.elementId, parseError])
+      );
+    }
+
+    return sortedParse;
   }
 
   public async computeRequest(
@@ -466,14 +475,9 @@ export class Computer {
   /**
    * Get names for the autocomplete, and information about them
    */
-  getNamesDefinedBefore(
-    location: ValueLocation,
-    stopIfNotFound = true
-  ): AutocompleteName[] {
+  getNamesDefined(): AutocompleteName[] {
     const program = getGoodBlocks(this.previouslyParsed);
-    return Array.from(
-      findNames(this.computationRealm, program, location, stopIfNotFound)
-    );
+    return Array.from(findNames(this.computationRealm, program));
   }
 
   getStatement(blockId: string, statementIndex: number): AST.Statement | null {
@@ -528,5 +532,52 @@ export class Computer {
 
   isExpression(statement: AST.Statement): statement is AST.Expression {
     return isExpression(statement);
+  }
+
+  // User parse errors
+
+  setParseError(id: string, error: UserParseError): void {
+    this.parseErrors.set(id, error);
+  }
+
+  unsetParseError(id: string): void {
+    this.parseErrors.delete(id);
+  }
+
+  hasParseError(id: string): boolean {
+    return this.parseErrors.has(id);
+  }
+
+  getParseError(elementId: string): UserParseError | undefined {
+    return this.parseErrors.get(elementId);
+  }
+
+  // locale
+
+  setLocale(locale: string) {
+    this.locale = locale;
+  }
+
+  formatNumber(
+    type: SerializedTypes.Number,
+    value: FractionLike,
+    decimalPlaces?: number
+  ): string {
+    return formatNumber(
+      this.locale,
+      type.unit,
+      value,
+      decimalPlaces,
+      ',',
+      type.numberFormat
+    );
+  }
+
+  formatUnit(unit: FUnits, value?: FFraction): string {
+    return formatUnit(this.locale, unit, value);
+  }
+
+  formatError(error: ErrSpec): string {
+    return formatError(this.locale, error);
   }
 }

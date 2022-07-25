@@ -9,6 +9,7 @@ export { DragAndDropImportNotebook } from './DragAndDropImportNotebook/DragAndDr
 export { DraggableBlock } from './DraggableBlock/DraggableBlock';
 export { EditorTable } from './EditorTable/EditorTable';
 export { EmptyWorkspaceCta } from './EmptyWorkspaceCta/EmptyWorkspaceCta';
+export { Image } from './Image/Image';
 export { InlineColumnResult } from './InlineColumnResult/InlineColumnResult';
 export { InlineRowResult } from './InlineRowResult/InlineRowResult';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
@@ -21,6 +22,8 @@ export { RangeResult } from './RangeResult/RangeResult';
 export { RowResult } from './RowResult/RowResult';
 export { SlashCommandsMenu } from './SlashCommandsMenu/SlashCommandsMenu';
 export { AutoCompleteMenu } from './AutoCompleteMenu/AutoCompleteMenu';
+export { SmartColumnCell } from './SmartColumnCell/SmartColumnCell';
+export { SmartRow } from './SmartRow/SmartRow';
 export { Table } from './Table/Table';
 export { TableColumnHeader } from './TableColumnHeader/TableColumnHeader';
 export { TableColumnMenu } from './TableColumnMenu/TableColumnMenu';

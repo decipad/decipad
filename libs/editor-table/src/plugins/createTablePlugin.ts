@@ -27,12 +27,13 @@ import {
 import { createNormalizeTableFormulaPlugin } from './createNormalizeTableFormulaPlugin';
 // import { createExtraColumnPlaceholderPlugin } from './createExtraColumnPlaceholderPlugin';
 // import { createExtraRowPlaceholderPlugin } from './createExtraRowPlaceholderPlugin';
-import { createNormalizeTableFormulaCellsPlugin } from './createNormalizeTableFormulaCellsPlugin';
+import { createNormalizeTableFormulaAndSeriesCellsPlugin } from './createNormalizeTableFormulaAndSeriesCellsPlugin';
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 import { createPreventDeleteTableFromCaptionPlugin } from './createPreventDeleteTableFromCaptionPlugin';
 import { createCellFormulaShortcutPlugin } from './createCellFormulaShortcutPlugin';
 import { createCursorFocusPlugin } from './createCursorFocusPlugin';
+import { onDropSmartCellResult } from './onDropSmartCellResult';
 import { addColumn, addRow } from '../hooks/index';
 import { withTable } from './withTable';
 
@@ -49,7 +50,7 @@ export const createTablePlugin = (
   key: ELEMENT_TABLE,
   isElement: true,
   component: Table,
-  decorate: decorateTableCellUnits,
+  decorate: decorateTableCellUnits(computer),
   deserializeHtml: {
     rules: [{ validNodeName: 'TABLE' }],
   },
@@ -64,6 +65,9 @@ export const createTablePlugin = (
     },
   },
   withOverrides: withTable,
+  handlers: {
+    onDrop: onDropSmartCellResult,
+  },
   plugins: [
     createPreventEnterToCreateCellPlugin(),
     createPreventDeleteTableFromCaptionPlugin(),
@@ -76,7 +80,7 @@ export const createTablePlugin = (
     // createExtraRowPlaceholderPlugin(),
     createCellFormulaShortcutPlugin(),
     createNormalizeTableFormulaPlugin(),
-    createNormalizeTableFormulaCellsPlugin(),
+    createNormalizeTableFormulaAndSeriesCellsPlugin(computer),
     createNormalizeTablesPlugin(),
     {
       key: ELEMENT_TABLE_CAPTION,

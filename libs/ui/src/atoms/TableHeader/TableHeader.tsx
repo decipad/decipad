@@ -1,20 +1,16 @@
-import { FC, forwardRef, useContext } from 'react';
 import type { TableCellType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
+import { FC, forwardRef, useContext } from 'react';
 import {
   ConnectDragPreview,
   ConnectDragSource,
   ConnectDropTarget,
 } from 'react-dnd';
-import {
-  Opacity,
-  p13Medium,
-  strongOpacity,
-  transparency,
-} from '../../primitives';
-import { table } from '../../styles';
+import { useMergedRef } from '../../hooks/index';
 import { DragHandle as DragHandleIcon } from '../../icons';
+import { p13Medium, strongOpacity, transparency } from '../../primitives';
+import { table } from '../../styles';
 import {
   AvailableSwatchColor,
   baseSwatches,
@@ -23,31 +19,25 @@ import {
   TableStyleContext,
 } from '../../utils';
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
-import { useMergedRef } from '../../hooks/index';
 
 const columnStyles = css(p13Medium, {
   position: 'relative',
-  display: 'grid',
-  alignItems: 'center',
 
   minHeight: table.thMinHeight,
   paddingLeft: table.cellSidePadding,
   paddingRight: '8px',
-  verticalAlign: 'middle',
 });
 
 const headerWrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'left',
+  minHeight: '30px',
   gap: '6px',
-  minHeight: '100%',
   position: 'relative',
 });
 
 const columnTypeStyles = css({
-  display: 'grid',
-  alignItems: 'center',
+  display: 'inline-block',
   width: '12px',
   height: '12px',
 });
@@ -58,24 +48,15 @@ const childrenWrapperStyles = css({
   textAlign: 'left',
 });
 
-const transparent: Opacity = 0;
-const opaque: Opacity = 1;
-
 const dragHandleStyles = css({
   width: '12px',
   height: '14px',
-  opacity: transparent,
-  position: 'absolute',
-  left: '12px',
-  top: '8px',
   pointerEvents: 'all',
-  ':hover': {
-    opacity: opaque,
+  marginTop: '-1px',
+  'svg > rect': {
+    fill: 'transparent',
   },
-});
-
-const editableChildrenWrapperStyles = css({
-  width: '75px',
+  cursor: 'grab',
 });
 
 const DragHandle = () => {
@@ -98,15 +79,12 @@ const DropSourceAndTarget = forwardRef<
   return (
     <div
       css={css([
+        columnTypeStyles,
         {
           pointerEvents: draggingOver ? 'all' : 'none', // IMPORTANT!
-          cursor: (draggingOver && 'grabbing') || undefined,
-          position: 'absolute',
-          left: '-13px',
-          right: '-9px',
-          top: 0,
-          bottom: 0,
           height: '32px',
+          display: 'flex',
+          alignItems: 'center',
         },
       ])}
       ref={ref}
@@ -196,21 +174,13 @@ export const TableHeader = ({
             onSelectColumn={onSelectColumn}
           />
         )}
-
+        <div css={[childrenWrapperStyles]}>{children}</div>
+        {menu}
         {showIcon && (
           <span contentEditable={false} css={columnTypeStyles}>
             <Icon />
           </span>
         )}
-        <div
-          css={[
-            childrenWrapperStyles,
-            isEditable && editableChildrenWrapperStyles,
-          ]}
-        >
-          {children}
-        </div>
-        {menu}
       </div>
 
       {isEditable && dropDirection === 'right' && (

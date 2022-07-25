@@ -71,6 +71,13 @@ describe('math operators', () => {
     `);
   });
 
+  it('median of a list of numbers', () => {
+    expect(operators.median.fnValues?.([fromJS([3, 4, 2])])).toEqual(fromJS(3));
+    expect(operators.median.fnValues?.([fromJS([3, 4, 2, 5])])).toEqual(
+      fromJS(3.5)
+    );
+  });
+
   it('calculates sqrt', () => {
     expect(operators.sqrt.functor?.([t.number()])).toEqual(t.number());
     expect(operators.sqrt.functor?.([t.number(U('W'))])).toEqual(
@@ -222,7 +229,9 @@ describe('math operators', () => {
 
   it('implements the smooth operator', () => {
     const smooth = getDefined(mathOperators.smooth);
-    expect(smooth.functor?.([]).toString()).toMatchInlineSnapshot(`"<number>"`);
+    expect(smooth.functor?.([])).toMatchObject({
+      type: 'number',
+    });
     expect(smooth.fn?.([1, 2])).toMatchInlineSnapshot(`69`);
     expect(smooth.fn?.([3, 4])).toMatchInlineSnapshot(`69`);
   });

@@ -7,12 +7,14 @@ import { TableHeaderRow, TableRow } from '../../molecules';
 import { table } from '../../styles';
 import { CodeResultProps } from '../../types';
 import { isTabularType, toTableHeaderType } from '../../utils';
+import { tableParentStyles } from '../../styles/table';
 
 export const TableResult = ({
   parentType,
   type,
   value,
   onDragStartCell,
+  tooltip = true,
 }: CodeResultProps<'table'>): ReturnType<FC> => {
   const { columnNames, columnTypes } = type;
   if (!columnNames.length) {
@@ -66,6 +68,7 @@ export const TableResult = ({
                   setGrabbing(true);
                 }}
                 onDragEnd={() => setGrabbing(false)}
+                css={{ ...tableParentStyles }}
               >
                 <div
                   css={[
@@ -78,6 +81,7 @@ export const TableResult = ({
                     type={columnTypes[colIndex]}
                     value={column[rowIndex]}
                     variant="block"
+                    tooltip={tooltip}
                   />
                 </div>
               </TableData>

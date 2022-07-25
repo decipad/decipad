@@ -185,12 +185,14 @@ function addArrayLoc(node, locArray) {
 
 import Fraction from '@decipad/fraction';
 
-function makeNumber(parentNode, n) {
+function makeNumber(parentNode, n, numberFormat = undefined) {
   const fraction = n instanceof Fraction ? n : new Fraction(n);
 
   const node = {
     type: 'literal',
-    args: ['number', fraction],
+    args: numberFormat
+      ? ['number', fraction, numberFormat]
+      : ['number', fraction],
   };
   if (Array.isArray(parentNode)) {
     return addArrayLoc(node, parentNode);
@@ -233,10 +235,6 @@ const makeDateFragmentReader =
 const implicitMultHandler = (d, _l, reject) => {
   const left = d[0];
   const right = d[2] || d[1];
-
-  if (right.type === 'literal') {
-    return reject;
-  }
 
   // disambiguate things like `2 - 1` <- this is not `2 * (- 1)`!
   if (right.type === 'function-call') {
@@ -561,6 +559,8 @@ let ParserRules = [
   { name: 'literal', symbols: ['string'], postprocess: id },
   { name: 'literal', symbols: ['number'], postprocess: id },
   { name: 'literal', symbols: ['percentage'], postprocess: id },
+  { name: 'literal', symbols: ['permille'], postprocess: id },
+  { name: 'literal', symbols: ['permyriad'], postprocess: id },
   { name: 'literal', symbols: ['column'], postprocess: id },
   { name: 'literal', symbols: ['date'], postprocess: id },
   { name: 'literal', symbols: ['range'], postprocess: id },
@@ -589,15 +589,74 @@ let ParserRules = [
         d[0]
       ),
   },
+  { name: 'number', symbols: ['negPosNumber'], postprocess: id },
   {
     name: 'number',
+    symbols: ['currency', 'negPosNumber'],
+    postprocess: (d) => {
+      const [currency, num] = d;
+      return addArrayLoc(
+        {
+          type: 'function-call',
+          args: [
+            addArrayLoc(
+              {
+                type: 'funcref',
+                args: ['implicit*'],
+              },
+              d
+            ),
+            addArrayLoc(
+              {
+                type: 'argument-list',
+                args: [currency, num],
+              },
+              d
+            ),
+          ],
+        },
+        d
+      );
+    },
+  },
+  {
+    name: 'number',
+    symbols: ['negPosNumber', 'currency'],
+    postprocess: (d) => {
+      const [num, currency] = d;
+      return addArrayLoc(
+        {
+          type: 'function-call',
+          args: [
+            addArrayLoc(
+              {
+                type: 'funcref',
+                args: ['implicit*'],
+              },
+              d
+            ),
+            addArrayLoc(
+              {
+                type: 'argument-list',
+                args: d,
+              },
+              d
+            ),
+          ],
+        },
+        d
+      );
+    },
+  },
+  {
+    name: 'negPosNumber',
     symbols: ['unsignedNumber'],
     postprocess: (d) => {
       return makeNumber(d, d[0].n);
     },
   },
   {
-    name: 'number',
+    name: 'negPosNumber',
     symbols: [{ literal: '-' }, 'unsignedNumber'],
     postprocess: (d) => {
       return makeNumber(d, new Fraction(d[1].n).neg());
@@ -607,14 +666,44 @@ let ParserRules = [
     name: 'percentage',
     symbols: [{ literal: '-' }, 'decimal', { literal: '%' }],
     postprocess: (d) => {
-      return makeNumber(d, new Fraction(d[1].n.neg()).div(new Fraction(100)));
+      const n = new Fraction(d[1].n.neg()).div(new Fraction(100));
+      return makeNumber(d, n, 'percentage');
     },
   },
   {
     name: 'percentage',
     symbols: ['decimal', { literal: '%' }],
     postprocess: (d) => {
-      return makeNumber(d, new Fraction(d[0].n).div(new Fraction(100)));
+      const n = new Fraction(d[0].n).div(new Fraction(100));
+      return makeNumber(d, n, 'percentage');
+    },
+  },
+  {
+    name: 'permille',
+    symbols: [{ literal: '-' }, 'decimal', { literal: '‰' }],
+    postprocess: (d) => {
+      return makeNumber(d, new Fraction(d[1].n.neg()).div(new Fraction(1000)));
+    },
+  },
+  {
+    name: 'permille',
+    symbols: ['decimal', { literal: '‰' }],
+    postprocess: (d) => {
+      return makeNumber(d, new Fraction(d[0].n).div(new Fraction(1000)));
+    },
+  },
+  {
+    name: 'permyriad',
+    symbols: [{ literal: '-' }, 'decimal', { literal: '‱' }],
+    postprocess: (d) => {
+      return makeNumber(d, new Fraction(d[1].n.neg()).div(new Fraction(10000)));
+    },
+  },
+  {
+    name: 'permyriad',
+    symbols: ['decimal', { literal: '‱' }],
+    postprocess: (d) => {
+      return makeNumber(d, new Fraction(d[0].n).div(new Fraction(10000)));
     },
   },
   {
@@ -1318,6 +1407,74 @@ let ParserRules = [
       return [ref, cols];
     },
   },
+  {
+    name: 'match',
+    symbols: [
+      { literal: 'match' },
+      '_',
+      { literal: '{' },
+      'matchContents',
+      { literal: '}' },
+    ],
+    postprocess: (d) =>
+      addArrayLoc(
+        {
+          type: 'match',
+          args: d[3],
+        },
+        d
+      ),
+  },
+  { name: 'matchContents', symbols: ['_'], postprocess: (d) => [] },
+  { name: 'matchContents$ebnf$1', symbols: [] },
+  {
+    name: 'matchContents$ebnf$1$subexpression$1',
+    symbols: ['matchDefSep', 'matchDef'],
+  },
+  {
+    name: 'matchContents$ebnf$1',
+    symbols: ['matchContents$ebnf$1', 'matchContents$ebnf$1$subexpression$1'],
+    postprocess: function arrpush(d) {
+      return d[0].concat([d[1]]);
+    },
+  },
+  {
+    name: 'matchContents',
+    symbols: ['_', 'matchDef', 'matchContents$ebnf$1', '_'],
+    postprocess: (d) => {
+      const [_ws, first, rest] = d;
+      const matchdefs = [first];
+
+      for (const [_sep, matchdef] of rest ?? []) {
+        matchdefs.push(matchdef);
+      }
+
+      return matchdefs;
+    },
+  },
+  {
+    name: 'matchDef',
+    symbols: ['expression', '_', { literal: ':' }, '_', 'expression'],
+    postprocess: (d) =>
+      addArrayLoc(
+        {
+          type: 'matchdef',
+          args: [d[0], d[4]],
+        },
+        d
+      ),
+  },
+  { name: 'matchDefSep$subexpression$1', symbols: ['__n'] },
+  {
+    name: 'matchDefSep$subexpression$1',
+    symbols: ['_', { literal: ',' }, '_'],
+  },
+  {
+    name: 'matchDefSep',
+    symbols: ['matchDefSep$subexpression$1'],
+    postprocess: id,
+  },
+  { name: 'expression', symbols: ['match'], postprocess: id },
   { name: 'expression', symbols: ['overExp'], postprocess: id },
   { name: 'expression', symbols: ['fetchData'], postprocess: id },
   { name: 'overExp', symbols: ['asExp'], postprocess: id },
@@ -1445,6 +1602,7 @@ let ParserRules = [
   { name: 'primary', symbols: ['select'], postprocess: id },
   { name: 'primary', symbols: ['matrixRef'], postprocess: id },
   { name: 'primary', symbols: ['ref'], postprocess: id },
+  { name: 'primary', symbols: ['currency'], postprocess: id },
   { name: 'primary', symbols: ['parenthesizedExpression'], postprocess: id },
   {
     name: 'primary',
@@ -1984,6 +2142,19 @@ let ParserRules = [
     },
   },
   {
+    name: 'currency',
+    symbols: [tokenizer.has('currency') ? { type: 'currency' } : currency],
+    postprocess: ([currency]) => {
+      return addLoc(
+        {
+          type: 'ref',
+          args: [currency.value],
+        },
+        currency
+      );
+    },
+  },
+  {
     name: 'genericIdentifier',
     symbols: [
       tokenizer.has('identifier') ? { type: 'identifier' } : identifier,
@@ -2000,9 +2171,11 @@ let ParserRules = [
   },
   {
     name: 'ref',
-    symbols: ['identifier'],
+    symbols: [
+      tokenizer.has('identifier') ? { type: 'identifier' } : identifier,
+    ],
     postprocess: (d, _l, reject) => {
-      const name = d[0].name;
+      const name = d[0].value;
       if (reservedWords.has(name)) {
         return reject;
       } else {

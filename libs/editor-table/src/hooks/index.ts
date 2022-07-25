@@ -3,3 +3,8 @@ export * from './useDropColumn';
 export * from './useColumnDropDirection';
 export * from './useTableColumnHeaderOfTableAbove';
 export * from './useTableColumnCount';
+export * from './useIsCellSelected';
+export * from './useCellType';
+export * from './useIsColumnSelected';
+export * from './useTable';
+export * from './useColumnAggregationTypes';

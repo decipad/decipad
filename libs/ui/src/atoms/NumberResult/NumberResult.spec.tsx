@@ -65,14 +65,22 @@ it('renders huge number', async () => {
 
 it('renders repetitive decimal', async () => {
   const { container } = render(<NumberResult {...await runCode(`1/3`)} />);
-  expect(container.textContent).toMatchInlineSnapshot(`"0.(3)"`);
+  expect(container.textContent).toMatchInlineSnapshot(`"0.33333(...)"`);
 });
 
 it('shows approximation of long decimal', async () => {
-  const { container } = render(
-    <NumberResult {...await runCode(`5.81 / 41248.20`)} />
-  );
-  expect(container.textContent).toMatchInlineSnapshot(`"0.00014(...)"`);
+  {
+    const { container } = render(
+      <NumberResult {...await runCode(`5.81 / 41248.20`)} />
+    );
+    expect(container.textContent).toMatchInlineSnapshot(`"0.00014(...)"`);
+  }
+  {
+    const { container } = render(
+      <NumberResult {...await runCode(`0.000007 / 2`)} />
+    );
+    expect(container.textContent).toMatchInlineSnapshot(`"0.0000035"`);
+  }
 });
 
 describe('units', () => {
@@ -89,4 +97,9 @@ describe('units', () => {
     );
     expect(container.textContent).toMatchInlineSnapshot(`"2 bananas"`);
   });
+});
+
+it('renders percentage', async () => {
+  const { container } = render(<NumberResult {...await runCode('11%')} />);
+  expect(container.textContent).toMatchInlineSnapshot(`"11%"`);
 });

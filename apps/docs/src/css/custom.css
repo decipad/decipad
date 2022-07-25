@@ -129,6 +129,13 @@ table tr:nth-child(2n) {
   background-color: rgba(204, 204, 204, 0.3);
 }
 
+/* Cards */
+
+.shadow:hover {
+  box-shadow: var(--ifm-color-primary-light) 0 0 11px;
+}
+
+
 /* Footer */
 .theme-doc-footer {
   padding: 0px 48px;

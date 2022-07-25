@@ -1,24 +1,26 @@
 import {
-  ElementKind,
   ELEMENT_BLOCKQUOTE,
-  ELEMENT_CODE_LINE,
   ELEMENT_CALLOUT,
+  ELEMENT_CODE_LINE,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_HR,
+  ELEMENT_IMAGE,
   ELEMENT_LI,
   ELEMENT_LIC,
-  ELEMENT_HR,
+  ELEMENT_LINK,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_UL,
-  MarkKind,
+  ElementKind,
   MARK_BOLD,
   MARK_CODE,
+  MARK_HIGHLIGHT,
   MARK_ITALIC,
   MARK_STRIKETHROUGH,
-  MARK_HIGHLIGHT,
   MARK_UNDERLINE,
+  MarkKind,
   PlateComponent,
 } from '@decipad/editor-types';
 import {
@@ -31,7 +33,9 @@ import {
   Heading1,
   Heading2,
   Highlight,
+  Image,
   Italic,
+  Link,
   ListItem,
   ListItemContent,
   OrderedList,
@@ -59,6 +63,9 @@ export const components = (computer: Computer): PlateComponents => ({
   [ELEMENT_CALLOUT]: Callout,
   [ELEMENT_HR]: Divider,
 
+  // Media
+  [ELEMENT_IMAGE]: Image,
+
   // Code
   [ELEMENT_CODE_LINE]: CodeLine,
 
@@ -67,6 +74,9 @@ export const components = (computer: Computer): PlateComponents => ({
   [ELEMENT_OL]: OrderedList,
   [ELEMENT_LI]: ListItem,
   [ELEMENT_LIC]: ListItemContent,
+
+  // Inlines
+  [ELEMENT_LINK]: Link,
 
   // Marks
   [MARK_BOLD]: Bold,

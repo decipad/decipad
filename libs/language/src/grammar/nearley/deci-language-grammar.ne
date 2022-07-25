@@ -23,6 +23,7 @@ import { tokenizer } from '../tokenizer'
 @include "./column.ne"
 @include "./table.ne"
 @include "./select.ne"
+@include "./match.ne"
 @include "./expression.ne"
 @include "./range.ne"
 @include "./sequence.ne"
@@ -71,6 +72,15 @@ identifier -> %identifier                               {%
                                                         }
                                                         %}
 
+currency     -> %currency                               {%
+                                                        ([currency]) => {
+                                                          return addLoc({
+                                                            type: 'ref',
+                                                            args: [ currency.value ]
+                                                          }, currency)
+                                                        }
+                                                        %}
+
 genericIdentifier -> %identifier                        {%
                                                         (d) => {
                                                           return addArrayLoc({
@@ -80,9 +90,9 @@ genericIdentifier -> %identifier                        {%
                                                         }
                                                         %}
 
-ref          -> identifier                              {%
+ref          -> %identifier                             {%
                                                         (d, _l, reject) => {
-                                                          const name = d[0].name
+                                                          const name = d[0].value
                                                           if (reservedWords.has(name)) {
                                                             return reject
                                                           } else {

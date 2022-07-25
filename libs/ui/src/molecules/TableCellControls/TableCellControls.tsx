@@ -1,10 +1,9 @@
 import { forwardRef } from 'react';
-import { tableControlWidth } from '../../styles/table';
+import { DragHandle } from '../../icons/index';
 import {
   mouseMovingOverTransitionDelay,
   shortAnimationDuration,
 } from '../../primitives/index';
-import { DragHandle } from '../../icons/index';
 
 export interface TableCellControlsProps {
   readonly onSelect?: () => void;
@@ -20,22 +19,20 @@ export const TableCellControls = forwardRef<
       contentEditable={false}
       ref={ref}
       css={{
-        position: 'sticky',
-        left: `-${tableControlWidth}`,
-        zIndex: 1,
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-
         opacity: 0,
         '*:hover > &': {
           opacity: 'unset',
         },
         transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
+        verticalAlign: 'middle',
+        marginRight: '6px',
       }}
     >
       {!readOnly && (
-        <button css={{ gridArea: 'handle', width: 16 }} onClick={onSelect}>
+        <button
+          css={{ gridArea: 'handle', width: 16, cursor: 'grab' }}
+          onClick={onSelect}
+        >
           <DragHandle />
         </button>
       )}
