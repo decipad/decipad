@@ -1,7 +1,7 @@
 /* eslint-disable no-await-in-loop */
 import { Context, inferExpression } from '../infer';
 import { AST } from '../parser';
-import { Type, build as T } from '../type';
+import { Type } from '../type';
 import { getIdentifierString } from '../utils';
 
 export const predicateSymbols = new Set(['rest', 'max', 'min']);
@@ -38,30 +38,15 @@ export const inferTiered = async (
   ctx: Context,
   node: AST.Tiered
 ): Promise<Type> => {
-  let resultType: Type | undefined;
   const [initial, ...tieredDefs] = node.args;
   const initialType = (await inferExpression(ctx, initial)).isScalar('number');
   if (initialType.errorCause) {
     return initialType;
   }
-  for (const tierDef of tieredDefs) {
-    const tierDefType = (
-      await inferTieredDef(initialType, ctx, tierDef)
-    ).isScalar('number');
-    if (tierDefType.errorCause) {
-      return tierDefType;
-    }
-    if (resultType) {
-      resultType = resultType.sameAs(tierDefType);
-    } else {
-      resultType = tierDefType;
-    }
-    if (resultType.errorCause) {
-      return resultType;
-    }
-  }
-  if (!resultType) {
-    return T.impossible('Need at least one tier definition');
-  }
-  return resultType;
+  return tieredDefs.reduce<Promise<Type>>(async (type, def) => {
+    const initialType = await type;
+    return initialType
+      .sameAs(await inferTieredDef(initialType, ctx, def))
+      .isScalar('number');
+  }, Promise.resolve(initialType));
 };

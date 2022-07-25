@@ -70,4 +70,27 @@ describe('evaluateTiered', () => {
       value: F(28), // 6 + 12 + 10
     });
   });
+
+  it('evaluates to zero when arg is zero and no tier matched', async () => {
+    const t = tiered(
+      n('literal', 'number', F(0)),
+      tieredDef(n('literal', 'number', F(50)), n('literal', 'number', F(1))) // 6
+    );
+    expect(await runAST(block(t))).toMatchObject({
+      type: T.number(),
+      value: F(0),
+    });
+  });
+
+  it('evaluates to zero when arg is zero, no tier matches and has rest', async () => {
+    const t = tiered(
+      n('literal', 'number', F(0)),
+      tieredDef(n('literal', 'number', F(50)), n('literal', 'number', F(1))), // 6
+      tieredDef(r('rest'), c('*', r('slice'), n('literal', 'number', F(2)))) // 10
+    );
+    expect(await runAST(block(t))).toMatchObject({
+      type: T.number(),
+      value: F(0),
+    });
+  });
 });
