@@ -4,9 +4,9 @@ sidebar_position: 9
 
 # Tables
 
-Tables are a great way for you to organize your data in a tabular formart and perform quick calculation.
+Tables are a great way for you to organize your data in a tabular formart and to perform quick calculations.
 
-There are two ways for you to work with tables. One of them, for more advanced use cases, is using calculation blocks with the [Language](/docs/language/data-organization/tables). Another one is using Table widgets.
+There are two ways for you to work with tables. One of them, for more advanced use cases, is using calculation blocks with the [Language](/docs/language/data-organization/tables). Another one is using Table Widgets.
 
 ## Table Widgets
 
@@ -29,7 +29,7 @@ To add rows and columns you can use the `+` signs on the table widget.
 To remove rows you can use the `-` button next to each row. To remove columns you need to go to the column settings and select `Remove column`.
 
 ## Column Types
-You can specify a column type depending on the type of data you have. For instance, you can 
+You can specify a column type depending on the data it holds. For instance, you can 
 
 
 Learn more about data types here:
