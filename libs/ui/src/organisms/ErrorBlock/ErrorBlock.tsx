@@ -38,11 +38,15 @@ const buttonRow = css({
 });
 
 export interface ErrorBlockProps {
-  type: 'warning' | 'error';
+  readonly type: 'error' | 'warning';
+  readonly onDelete: () => void;
+  readonly onUndo?: () => void;
 }
 
 export const ErrorBlock: React.FC<ErrorBlockProps> = ({
   type,
+  onDelete,
+  onUndo = () => {},
 }: ErrorBlockProps) => {
   return (
     <div
@@ -66,11 +70,17 @@ export const ErrorBlock: React.FC<ErrorBlockProps> = ({
         <div css={buttonRow}>
           <div css={centeredFlex}>
             {type === 'error' ? (
-              <Button type="darkDanger">Delete this block</Button>
+              <Button type="darkDanger" onClick={onDelete}>
+                Delete this block
+              </Button>
             ) : (
               <>
-                <Button type="darkWarningText">Delete this block</Button>
-                <Button type="darkWarning">Undo</Button>
+                <Button type="darkWarningText" onClick={onDelete}>
+                  Delete this block
+                </Button>
+                <Button type="darkWarning" onClick={onUndo}>
+                  Undo
+                </Button>
               </>
             )}
           </div>
