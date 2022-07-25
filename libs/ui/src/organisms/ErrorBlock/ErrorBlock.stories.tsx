@@ -4,8 +4,12 @@ import { ErrorBlock, ErrorBlockProps } from './ErrorBlock';
 export default {
   title: 'Organisms / UI / ErrorBlock',
   component: ErrorBlock,
-  args: {
-    errorRef: 'Error Ref',
+  argTypes: {
+    type: {
+      control: { type: 'radio' },
+      options: ['error', 'warning'],
+      defaultValue: 'error',
+    },
   },
 } as Meta<ErrorBlockProps>;
 

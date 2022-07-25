@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
-import { Button, Chip } from '../../atoms';
-import { p16Regular, red50, red700 } from '../../primitives';
+import { Button } from '../../atoms';
+import { orange50, orange700, p16Regular, red50 } from '../../primitives';
 
 const centeredFlex = css({
   display: 'flex',
@@ -8,22 +8,20 @@ const centeredFlex = css({
   alignItems: 'center',
 });
 
-const errorBlockBlock = css(centeredFlex, {
-  padding: '10px 24px 12px 0px',
+const errorBlock = css(centeredFlex, {
+  padding: '16px 24px 16px 24px',
   gap: 8,
   borderRadius: 8,
-  backgroundColor: red50.rgb,
   width: 716,
 });
 
 const errorBlockWrapperStyles = css(centeredFlex, {
   flexDirection: 'column',
   gap: 12,
-  padding: '4px 8px',
 });
 
 const errorMessageStypes = css(p16Regular, {
-  color: red700.rgb,
+  color: orange700.rgb,
 });
 
 const errorBlockRowStyles = css(centeredFlex, {
@@ -31,27 +29,51 @@ const errorBlockRowStyles = css(centeredFlex, {
   gap: 8,
 });
 
-const buttonRow = css(centeredFlex, {
-  gap: 10,
+const buttonRow = css({
+  width: '100%',
+  display: 'flex',
+  justifyContent: 'end',
+  alignItems: 'center',
+  gap: 16,
 });
 
 export interface ErrorBlockProps {
-  readonly errorRef: string;
+  type: 'warning' | 'error';
 }
 
-export const ErrorBlock: React.FC<ErrorBlockProps> = ({ errorRef }) => {
+export const ErrorBlock: React.FC<ErrorBlockProps> = ({
+  type,
+}: ErrorBlockProps) => {
   return (
-    <div css={errorBlockBlock} contentEditable={false}>
+    <div
+      css={[
+        type === 'error'
+          ? { backgroundColor: red50.rgb }
+          : { backgroundColor: orange50.rgb },
+        errorBlock,
+      ]}
+      contentEditable={false}
+    >
       <div css={errorBlockWrapperStyles}>
         <div css={errorBlockRowStyles}>
           <span css={errorMessageStypes}>
-            {'Sorry, something went wrong. The error reference is'}
+            {`Oops something is broken, and that's on us. The rest of your notebook should be fine. What now? `}
+            {type === 'error'
+              ? `Delete this block or contact support. We've been notified of the error!`
+              : `Undo, delete this block or contact support. We've been notified of the error!`}
           </span>
-          <Chip text={errorRef}></Chip>
         </div>
         <div css={buttonRow}>
-          <Button type="text">Download notebook</Button>
-          <Button type="primary">Get support</Button>
+          <div css={centeredFlex}>
+            {type === 'error' ? (
+              <Button type="darkDanger">Delete this block</Button>
+            ) : (
+              <>
+                <Button type="darkWarningText">Delete this block</Button>
+                <Button type="darkWarning">Undo</Button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>

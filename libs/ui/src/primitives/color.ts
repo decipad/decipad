@@ -119,6 +119,7 @@ export const teal900 = color(4, 37, 33);
 //
 // orange
 //
+export const orange50 = color(255, 247, 240);
 export const orange100 = color(255, 232, 209);
 export const orange200 = color(255, 209, 163);
 export const orange300 = color(255, 186, 117);

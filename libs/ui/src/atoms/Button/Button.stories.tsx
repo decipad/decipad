@@ -11,7 +11,16 @@ export default {
     },
     type: {
       control: { type: 'radio' },
-      options: ['secondary', 'primary', 'primaryBrand', 'danger', 'text'],
+      options: [
+        'secondary',
+        'primary',
+        'primaryBrand',
+        'danger',
+        'text',
+        'darkDanger',
+        'darkWarning',
+        'darkWarningText',
+      ],
       defaultValue: 'secondary',
     },
     size: {
