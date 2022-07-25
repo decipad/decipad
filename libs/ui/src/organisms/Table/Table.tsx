@@ -15,6 +15,7 @@ const tableBaseStyles = css({
   borderSpacing: '0',
   tableLayout: 'auto',
   counterReset: tableRowCounter,
+  display: 'inline-table',
 });
 
 const wideTableStyles = css({
@@ -92,6 +93,7 @@ export const Table = ({
   isSelectingCell,
 }: TableProps): ReturnType<FC> => (
   <table
+    contentEditable={true}
     ref={dropRef}
     css={[
       tableBaseStyles,
