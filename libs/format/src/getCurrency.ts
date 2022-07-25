@@ -1,5 +1,5 @@
 import FFraction, { FractionLike, ONE } from '@decipad/fraction';
-import { CurrencyUnits, TUnit, TUnits } from '@decipad/language';
+import { CurrencyUnits, getUnitByName, TUnit, TUnits } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 
 function isCurrencyUnit<TF extends FractionLike = FFraction>(
@@ -28,8 +28,13 @@ export function getCurrency<TF extends FractionLike = FFraction>(
   const currencyUnit = getDefined(
     (currencyIndex >= 0 && unit?.args[currencyIndex]) || undefined
   );
+  const currencyFromIdx = getUnitByName(currencyUnit.unit);
 
-  return currencyUnit;
+  return {
+    ...currencyUnit,
+    // avoid names like `$`, always use a standard currency identifier
+    ...(currencyFromIdx ? { baseQuantity: currencyFromIdx.baseQuantity } : {}),
+  };
 }
 
 export function getPrettyCurrency(unit: string): string {
