@@ -33,6 +33,7 @@ import {
   createWithDocSyncHistoryPlugin,
   linkPlugin,
   createTabIndentPlugin,
+  createPreventEnterHeaderPlugin
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -97,6 +98,7 @@ export const plugins = (computer: Computer) =>
       createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
       createNormalizeColumnsPlugin(),
       createNodeIdPlugin({ options: { idCreator: nanoid } }),
+      createPreventEnterHeaderPlugin(),
 
       // block manipulation
       createExitBreakPlugin({ options: exitBreakOptions }),
