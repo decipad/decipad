@@ -48,8 +48,12 @@ To perfom calculation on your tables you can use formulas.
 
 ## Smart Rows
 
+![ezgif-5-f9ce64d8e9](https://user-images.githubusercontent.com/12210180/181024905-2d9dfa59-57e2-42bf-9eda-d31ef3855af7.gif)
+
 
 ## Custom Units
+
+![ezgif-5-8ca15a2643](https://user-images.githubusercontent.com/12210180/181025348-25bbb1c8-89c3-4095-bbcc-f74c8c871714.gif)
 
 ## Customization
 
