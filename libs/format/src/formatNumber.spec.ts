@@ -19,7 +19,7 @@ import {
 } from './testUtils';
 
 const locale = 'en-US';
-const toolTip = { maximumFractionDigits: 5 };
+const toolTip = 'tooltip'
 
 describe('formatNumber', () => {
   describe('default rules', () => {
@@ -1200,48 +1200,11 @@ describe('formatNumber', () => {
     describe('percentages', () => {
       it('formats percentages', () => {
         expect(
-          formatNumber(
-            'en-US',
-            null,
-            F(1, 10),
-            undefined,
-            undefined,
-            'percentage'
-          ).asString
+          formatNumber('en-US', null, F(1, 10), undefined, 'percentage').asString
         ).toEqual('10%');
       });
     });
 
     it.todo('scientific notation formatting rules');
-  });
-  describe('rules overwrite', () => {
-    it('0.(3) with different fractionDigits', () => {
-      const partsOf2 = formatNumber('en-US', null, F(1).div(3), {
-        maximumFractionDigits: 2,
-      });
-      const partsOf10 = formatNumber('en-US', null, F(1).div(3), {
-        maximumFractionDigits: 10,
-      });
-      expect(partsOf2).toMatchObject({
-        isPrecise: false,
-        asString: '0.33',
-        partsOf: [
-          { type: 'integer', value: '0' },
-          { type: 'decimal', value: '.' },
-          { type: 'fraction', value: '33' },
-        ],
-      });
-      expect(partsOf2.asString).toEqual('0.33');
-      expect(partsOf10).toEqual({
-        isPrecise: false,
-        asString: '0.3333333333',
-        partsOf: [
-          { type: 'integer', value: '0' },
-          { type: 'decimal', value: '.' },
-          { type: 'fraction', value: '3333333333' },
-        ],
-      });
-      expect(partsOf10.asString).toEqual('0.3333333333');
-    });
   });
 });
