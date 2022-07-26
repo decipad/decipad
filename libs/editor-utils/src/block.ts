@@ -3,6 +3,8 @@ import {
   ELEMENT_IMAGE,
   ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
+  ELEMENT_H2,
+  ELEMENT_H3,
   ElementKind,
   MyEditor,
   MyElement,
@@ -40,6 +42,8 @@ const BLOCKS_ALLOWING_TEXT_STYLING: ReadonlyArray<ElementKind> = [
   ELEMENT_PARAGRAPH,
   ELEMENT_LIC,
   ELEMENT_BLOCKQUOTE,
+  ELEMENT_H2,
+  ELEMENT_H3,
 ];
 export const allowsTextStyling = (
   editor: MyEditor,

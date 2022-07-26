@@ -192,7 +192,7 @@ export const p20Medium: TypographyStyles = {
 };
 export const p24Bold: TypographyStyles = {
   ...pDefault,
-  fontWeight: 600,
+  fontWeight: 800,
   fontSize: `${24 / usualRemPxs}rem`,
 };
 export const p32Medium: TypographyStyles = {
