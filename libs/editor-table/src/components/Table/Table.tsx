@@ -29,7 +29,7 @@ export const tableScope = Symbol('table');
 export const Table: PlateComponent = withProviders([
   Provider,
   { scope: tableScope },
-])(({ attributes, children, element }) => {
+])(function Table({ attributes, children, element }) {
   assertElementType(element, ELEMENT_TABLE);
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorState();
@@ -87,10 +87,8 @@ export const Table: PlateComponent = withProviders([
                 smartRow={
                   isEnabled('SMART_ROWS') && (
                     <SmartRow
-                      onAggregationTypeChange={onChangeColumnAggregation}
-                      selectedAggregationTypeNames={headers.map(
-                        (h) => h.aggregation
-                      )}
+                      onAggregationTypeNameChange={onChangeColumnAggregation}
+                      aggregationTypeNames={headers.map((h) => h.aggregation)}
                       tableName={name}
                       tablePath={tablePath}
                       columns={columns}
