@@ -1,15 +1,12 @@
 import Fraction from '@decipad/fraction';
-import { FC, useEffect, useState } from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 
 interface PlotFunctionProps {
   fn: (n: Fraction) => Promise<Fraction | undefined>;
+  version?: number;
   sampleInterval?: Fraction;
   height?: number;
   width?: number;
-  marginLeft?: number;
-  marginRight?: number;
-  marginTop?: number;
-  marginBottom?: number;
   minX: Fraction;
   maxX: Fraction;
   lineColor?: string;
@@ -17,63 +14,75 @@ interface PlotFunctionProps {
 
 export const PlotFunction: FC<PlotFunctionProps> = ({
   fn,
-  sampleInterval = new Fraction(1, 100),
+  version,
+  sampleInterval = new Fraction(1, 50),
   minX,
   maxX,
-  lineColor = 'black',
+  lineColor = 'teal',
   height = 100,
   width = 200,
-  marginLeft = 0,
-  marginRight = 0,
-  marginTop = 0,
-  marginBottom = 0,
 }) => {
+  if (minX.compare(maxX) > 0) {
+    throw new TypeError('minX must be <= maxX');
+  }
   const [sampleX, setSampleX] = useState<Fraction>(minX);
-  const [points, setPoints] = useState<string>('M ');
+  const [points, setPoints] = useState<string>('');
+
+  const scale = useMemo(
+    () => new Fraction(width).div(maxX.sub(minX)).valueOf(),
+    [maxX, minX, width]
+  );
+
+  const placePoint = useCallback(
+    (x: number, y: number): [number, number] => {
+      return [x * scale + width / 2, height - (y * scale + height / 2)];
+    },
+    [height, width, scale]
+  );
+
+  useEffect(() => {
+    setSampleX(minX);
+    setPoints('');
+  }, [minX, version]);
 
   useEffect(() => {
     (async () => {
       if (sampleX.compare(maxX) <= 0) {
-        const y = await fn(sampleX);
-        if (y != null) {
-          setPoints((p) => `${p} ${sampleX.valueOf()} ${y.valueOf()}`);
+        const originalY = await fn(sampleX);
+        if (originalY != null) {
+          const [x, y] = placePoint(sampleX.valueOf(), originalY.valueOf());
+          setPoints((p) => {
+            if (!p) {
+              return `M${x},${y}`;
+            }
+            return `${p} L${x},${y}`;
+          });
         }
         setSampleX((x) => x.add(sampleInterval));
       }
     })();
-  }, [fn, maxX, sampleInterval, sampleX]);
+  }, [fn, maxX, placePoint, sampleInterval, sampleX]);
 
   return (
-    <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <svg width={width} height={height} xmlns="http://www.w3.org/2000/svg">
       <g>
-        <marker
-          markerWidth="8"
-          markerHeight="8"
-          refX="6"
-          refY="4"
-          orient="auto"
-        >
-          <path d="M0,0 L8,4 L0,8 L2,4" fill="gray" />
-        </marker>
         <line
-          x1={marginLeft}
+          x1={0}
           y1={height / 2}
-          x2={width - marginRight}
+          x2={width}
           y2={height / 2}
-          stroke="gray"
-          strokeWidth="2"
-          markerEnd='url("#markerArrow")'
+          stroke="grey"
+          strokeWidth="0.5"
         />
         <line
-          y1={marginBottom}
+          y1={0}
           x1={width / 2}
-          y2={height - marginTop}
+          y2={height}
           x2={width / 2}
-          stroke="gray"
-          strokeWidth="2"
-          markerEnd='url("#markerArrow")'
+          stroke="grey"
+          strokeWidth="0.5"
         />
-        <path stroke={lineColor} strokeWidth="2" fill="none" d={points} />
+        <path stroke={lineColor} strokeWidth={2} fill="none" d={points} />
       </g>
     </svg>
   );
