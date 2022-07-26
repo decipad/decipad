@@ -12,15 +12,18 @@ There are two ways for you to work with tables. One of them, for more advanced u
 
 To add a table widget to your notebook, type `/` and select **Table**.
 
-![tables](https://user-images.githubusercontent.com/76447845/146926068-463a1bc4-e70d-443d-a05b-6f49dcecf310.gif)
+![ezgif-5-e25b45cc49](https://user-images.githubusercontent.com/12210180/181019587-1fb8879f-0fa5-4fe1-b66f-0b6f2516198a.gif)
 
 ## Table Names
 
 To make it easy to reference your table data on your notebook and other calculation you should pick a descriptive name for the table and for each one of its columns. We don't support spaces on the names (yet) but we do support emojis!
 
+![ezgif-5-6421aeb0bd](https://user-images.githubusercontent.com/12210180/181020437-e0d9ea9e-fe78-4ff0-b8a0-207ca44e32c9.gif)
+
 To reference your columns across your notebook we have a special sintax: `TableName.ColumnName`. In practice, you call the name of the table first, followed by a `.` and then the name of the column you want to reference.
 
 Take a look at this example:
+
 
 ## Adding/Removing Rows & Columns
 
@@ -28,8 +31,13 @@ To add rows and columns you can use the `+` signs on the table widget.
 
 To remove rows you can use the `-` button next to each row. To remove columns you need to go to the column settings and select `Remove column`.
 
+![ezgif-5-2bf7b01119](https://user-images.githubusercontent.com/12210180/181021285-b867b6c8-c779-40f7-8b25-569b904a7670.gif)
+
+
 ## Column Types
 You can specify a column type depending on the data it holds. For instance, you can 
+
+![ezgif-5-862583d88a](https://user-images.githubusercontent.com/12210180/181021973-e7b9ea8b-90c7-496c-a73c-f9a02af09bbf.gif)
 
 
 Learn more about data types here:
