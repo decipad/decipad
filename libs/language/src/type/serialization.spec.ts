@@ -229,7 +229,6 @@ it('can parse a type', () => {
   ).toMatchObject({
     functionness: true,
     functionName: 'fname',
-    argCount: 2,
   });
 
   expect(
