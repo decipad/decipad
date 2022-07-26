@@ -63,8 +63,6 @@ Make each table unique by selecting a custom icon and color.
 
 ![ezgif-5-475c3d5bb5](https://user-images.githubusercontent.com/12210180/181023290-9bc93b88-a2bf-4e9c-967e-f8e9d64cabec.gif)
 
-# Example: Build a Table
-
 
 # Learn More:
 
