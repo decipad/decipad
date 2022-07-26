@@ -22,8 +22,6 @@ To make it easy to reference your table data on your notebook and other calculat
 
 To reference your columns across your notebook we have a special sintax: `TableName.ColumnName`. In practice, you call the name of the table first, followed by a `.` and then the name of the column you want to reference.
 
-Take a look at this example:
-
 
 ## Adding/Removing Rows & Columns
 
@@ -35,7 +33,7 @@ To remove rows you can use the `-` button next to each row. To remove columns yo
 
 
 ## Column Types
-You can specify a column type depending on the data it holds. For instance, you can 
+You can specify a column type depending on the data it holds.
 
 ![ezgif-5-862583d88a](https://user-images.githubusercontent.com/12210180/181021973-e7b9ea8b-90c7-496c-a73c-f9a02af09bbf.gif)
 
@@ -48,10 +46,14 @@ To perfom calculation on your tables you can use formulas.
 
 ## Smart Rows
 
+At the end of the table you can use the smart row to perform quick calculations on your column data.
+
 ![ezgif-5-f9ce64d8e9](https://user-images.githubusercontent.com/12210180/181024905-2d9dfa59-57e2-42bf-9eda-d31ef3855af7.gif)
 
 
 ## Custom Units
+
+You can define custom units for your data columns.
 
 ![ezgif-5-8ca15a2643](https://user-images.githubusercontent.com/12210180/181025348-25bbb1c8-89c3-4095-bbcc-f74c8c871714.gif)
 
@@ -61,7 +63,7 @@ Make each table unique by selecting a custom icon and color.
 
 ![ezgif-5-475c3d5bb5](https://user-images.githubusercontent.com/12210180/181023290-9bc93b88-a2bf-4e9c-967e-f8e9d64cabec.gif)
 
-
+# Example: Build a Table
 
 
 # Learn More:
