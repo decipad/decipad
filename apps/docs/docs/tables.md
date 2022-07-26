@@ -40,7 +40,7 @@ You can specify a column type depending on the data it holds.
 Learn more about data types here:
 
 ## Column Formulas
-To perfom calculation on your tables you can use formulas.
+To perfom calculations on your tables you can use formulas.
 
 ![ezgif-5-c1eb8a2cde](https://user-images.githubusercontent.com/12210180/181024074-ed35e72c-0ae8-43a4-9f37-62f0dea0fca8.gif)
 
