@@ -105,4 +105,49 @@ describe('evaluateTiered', () => {
       value: F(100),
     });
   });
+
+  it('math checks', async () => {
+    const t = (arg: number) =>
+      tiered(
+        n('literal', 'number', F(arg)),
+        // 10k  : tier * 10%
+        tieredDef(
+          n('literal', 'number', F(10_000)),
+          c('*', r('tier'), n('literal', 'number', F(10, 100)))
+        ),
+        // 50k  : tier * 20%
+        tieredDef(
+          n('literal', 'number', F(50_000)),
+          c('*', r('tier'), n('literal', 'number', F(20, 100)))
+        ),
+        // 100kGBP : tier * 30%
+        tieredDef(
+          n('literal', 'number', F(100_000)),
+          c('*', r('tier'), n('literal', 'number', F(30, 100)))
+        ),
+        // rest    : tier * 40%
+        tieredDef(
+          r('rest'),
+          c('*', r('tier'), n('literal', 'number', F(40, 100)))
+        ),
+        //  max     : £50K
+        tieredDef(r('max'), n('literal', 'number', F(50_000))),
+        // min     : £3K
+        tieredDef(r('min'), n('literal', 'number', F(3_000)))
+      );
+
+    const run = async (arg: number) => {
+      const res = await runAST(block(t(arg)));
+      expect(res).toMatchObject({
+        type: T.number(),
+      });
+      return res.value;
+    };
+
+    // salesCommission(80k) = 10% 10k + 20% 50K + 40% 20K = 1K + 10K + 8K = 19K
+    expect(await run(80_000)).toEqual(F(19_000));
+    expect(await run(0)).toEqual(F(3_000));
+    expect(await run(10_000)).toEqual(F(3_000));
+    expect(await run(500_000)).toEqual(F(50_000));
+  });
 });
