@@ -20,7 +20,7 @@ To make it easy to reference your table data on your notebook and other calculat
 
 ![ezgif-5-6421aeb0bd](https://user-images.githubusercontent.com/12210180/181020437-e0d9ea9e-fe78-4ff0-b8a0-207ca44e32c9.gif)
 
-To reference your columns across your notebook we have a special sintax: `TableName.ColumnName`. In practice, you call the name of the table first, followed by a `.` and then the name of the column you want to reference.
+To reference your columns across your notebook we have a special syntax: `TableName.ColumnName`. In practice, you call the name of the table first, followed by a `.` and then the name of the column you want to reference.
 
 
 ## Adding/Removing Rows & Columns
