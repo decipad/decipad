@@ -30,9 +30,12 @@ const eyeLabelStyles = css(
     alignItems: 'center',
     justifyContent: 'center',
 
-    color: 'red',
     background: cssVar('highlightColor'),
     borderRadius: '2px',
+
+    '> svg': {
+      height: '100%',
+    },
   }
 );
 

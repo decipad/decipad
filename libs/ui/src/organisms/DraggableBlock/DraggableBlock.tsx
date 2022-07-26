@@ -76,7 +76,7 @@ export const DraggableBlock = ({
 
   const { paddingTop, typography } = blockAlignment[blockKind];
 
-  const showEyeLabel = isHidden && !isSelected && !menuOpen;
+  const showEyeLabel = isHidden && !menuOpen;
 
   const editorBlock = (
     <EditorBlock blockKind={blockKind}>
