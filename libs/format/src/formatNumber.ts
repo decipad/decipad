@@ -5,7 +5,7 @@ import {
   normalizeUnitsOf,
   TUnits,
 } from '@decipad/language';
-import produce from 'immer';
+import produce, { Draft } from 'immer';
 import pluralize from 'pluralize';
 import {
   formatUnitAsParts,
@@ -40,6 +40,7 @@ export type DeciNumberPart = Intl.NumberFormatPart & {
 
 export type DeciNumber = {
   isPrecise: boolean;
+  value: number;
   asString?: string;
   partsOf: DeciNumberPart[];
 };
@@ -68,16 +69,13 @@ const formatToParts = (
   n: FFraction,
   mapParts: (num: DeciNumberPart[]) => DeciNumberPart[]
 ): DeciNumber => {
-  const valOf = n.round(MAX_PRECISION).valueOf();
-  // todo: review, is this enough? @pgte
+  const value = n.round(MAX_PRECISION).valueOf();
   const isPrecise =
-    !!valOf &&
+    !!value &&
     n.equals(n.round(args.maximumFractionDigits ?? DEFAULT_PRECISION));
-  const partsOf = new Intl.NumberFormat(locale, args).formatToParts(
-    n.valueOf()
-  );
+  const partsOf = new Intl.NumberFormat(locale, args).formatToParts(value);
 
-  return { isPrecise, partsOf: mapParts(partsOf) };
+  return { isPrecise, value, partsOf: mapParts(partsOf) };
 };
 
 function formatCurrency<TF extends FractionLike = FFraction>(
@@ -204,6 +202,13 @@ function formatAnyCurrency<TF extends FractionLike = FFraction>(
     });
   });
 
+  const otherUnitsMult = (unitsWithoutCurrency.args || []).reduce(
+    (ac, current) => {
+      return ac.mul(current.multiplier);
+    },
+    new FFraction(1)
+  );
+
   const partsOfUnits =
     unitsWithoutCurrency.args.length > 0
       ? formatAnyUnit(
@@ -218,9 +223,9 @@ function formatAnyCurrency<TF extends FractionLike = FFraction>(
     locale,
     produce(currencyUnit, (cu) => {
       // eslint-disable-next-line no-param-reassign
-      cu.args[0].multiplier = new FFraction(1);
+      cu.args[0].multiplier = new FFraction(1) as never as Draft<TF>;
     }),
-    fraction,
+    fraction.mul(otherUnitsMult),
     formattingMode
   );
 

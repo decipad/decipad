@@ -36,21 +36,21 @@ describe('NumberResult', () => {
 
   it('renders super small decimal value', async () => {
     const { container } = render(<NumberResult {...await runCode(`10^-20`)} />);
-    expect(container.textContent).toMatchInlineSnapshot(`"10×10⁻²¹"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"0"`);
   });
 
   it('renders super super small decimal value', async () => {
     const { container } = render(
       <NumberResult {...await runCode(`10^-101`)} />
     );
-    expect(container.textContent).toMatchInlineSnapshot(`"10×10⁻¹⁰²"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"0"`);
   });
 
   it('rounds fraction', async () => {
     const { container } = render(
       <NumberResult {...await runCode(`1/27932716234532345672234567`)} />
     );
-    expect(container.textContent).toMatchInlineSnapshot(`"35.8×10⁻²⁷"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"0"`);
   });
 
   it('renders huge number', async () => {
@@ -104,7 +104,9 @@ describe('NumberResult', () => {
       const { container } = render(
         <NumberResult {...await runCode('69 m^100 in ft^100')} />
       );
-      expect(container.textContent).toMatchInlineSnapshot(`"∞ ft¹⁰⁰"`);
+      expect(container.textContent).toMatchInlineSnapshot(
+        `"273.75×10⁵¹ ft¹⁰⁰"`
+      );
     });
 
     it('knows heavy', async () => {

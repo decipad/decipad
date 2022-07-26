@@ -74,6 +74,7 @@ describe('formatNumber', () => {
         expect(formatNumber(locale, null, F(1000, 999), toolTip)).toEqual({
           isPrecise: false,
           asString: '1.001',
+          value: 1.001001001001001,
           partsOf: [
             { type: 'integer', value: '1' },
             { type: 'decimal', value: '.' },
@@ -118,21 +119,14 @@ describe('formatNumber', () => {
         expect(isPrecise).toBe(false);
       });
 
-      it('1/27.932.716.234.532.345.672.234.567 = 35.8×10⁻²⁷', () => {
-        const { isPrecise, partsOf, asString } = formatNumber(
+      it('1/27.932.716.234.532.345.672.234.567 = 0', () => {
+        const { isPrecise, value, asString } = formatNumber(
           locale,
           null,
           F(1n, 27932716234532345672234567n)
         );
-        expect(asString).toEqual('35.8×10⁻²⁷');
-        expect(partsOf).toEqual([
-          { type: 'integer', value: '35' },
-          { type: 'decimal', value: '.' },
-          { type: 'fraction', value: '8' },
-          { originalValue: 'E', type: 'exponentSeparator', value: '×10' },
-          { originalValue: '-', type: 'exponentMinusSign', value: '⁻' },
-          { originalValue: '27', type: 'exponentInteger', value: '²⁷' },
-        ]);
+        expect(asString).toEqual('0');
+        expect(value).toBe(0);
         expect(isPrecise).toBe(false);
       });
 
@@ -151,6 +145,7 @@ describe('formatNumber', () => {
         expect(formatNumber(locale, null, F(1000, 56), toolTip)).toEqual({
           isPrecise: false,
           asString: '17.85714',
+          value: 17.857142857142858,
           partsOf: [
             { type: 'integer', value: '17' },
             { type: 'decimal', value: '.' },
@@ -211,6 +206,7 @@ describe('formatNumber', () => {
         expect(formatNumber(locale, null, F(1000567), toolTip)).toEqual({
           isPrecise: true,
           asString: '1,000,567',
+          value: 1000567,
           partsOf: [
             { type: 'integer', value: '1' },
             { type: 'group', value: ',' },
@@ -274,35 +270,22 @@ describe('formatNumber', () => {
         ]);
       });
 
-      it('-1/100,000,000,000,000,000,000,000,000,000,000,000 = -10×10⁻³⁶', () => {
-        const { partsOf, asString } = formatNumber(
+      it('-1/100,000,000,000,000,000,000,000,000,000,000,000 = 0', () => {
+        const { asString } = formatNumber(
           locale,
           null,
           F(-1, 100000000000000000000000000000000000)
         );
-        expect(partsOf).toEqual([
-          { type: 'minusSign', value: '-' },
-          { type: 'integer', value: '10' },
-          { type: 'exponentSeparator', originalValue: 'E', value: '×10' },
-          { type: 'exponentMinusSign', originalValue: '-', value: '⁻' },
-          { originalValue: '36', type: 'exponentInteger', value: '³⁶' },
-        ]);
-        expect(asString).toEqual('-10×10⁻³⁶');
+        expect(asString).toEqual('0');
       });
 
-      it('1/100,000,000,000,000,000,000,000,000,000,000,000 = 10×10⁻³⁶', () => {
-        const { isPrecise, partsOf, asString } = formatNumber(
+      it('1/100,000,000,000,000,000,000,000,000,000,000,000 = 0', () => {
+        const { isPrecise, asString } = formatNumber(
           locale,
           null,
           F(1, 100000000000000000000000000000000000)
         );
-        expect(partsOf).toEqual([
-          { type: 'integer', value: '10' },
-          { originalValue: 'E', type: 'exponentSeparator', value: '×10' },
-          { originalValue: '-', type: 'exponentMinusSign', value: '⁻' },
-          { originalValue: '36', type: 'exponentInteger', value: '³⁶' },
-        ]);
-        expect(asString).toEqual('10×10⁻³⁶');
+        expect(asString).toEqual('0');
         expect(isPrecise).toEqual(false);
       });
     });
@@ -316,6 +299,7 @@ describe('formatNumber', () => {
         expect(formatNumber(locale, unit, value, toolTip)).toEqual({
           isPrecise: true,
           asString: '0.001 km',
+          value: 0.001,
           partsOf: [
             { type: 'integer', value: '0' },
             { type: 'decimal', value: '.' },
@@ -360,8 +344,9 @@ describe('formatNumber', () => {
           }).mul(F(10).pow(F(215))),
           'ft^420'
         );
-        const { isPrecise, asString } = formatNumber(locale, unit, nr);
+        const { isPrecise, asString, value } = formatNumber(locale, unit, nr);
         expect(isPrecise).toBe(false);
+        expect(value).not.toBeNaN();
         expect(asString).toBe('∞ ft^420s');
       });
 
@@ -390,6 +375,7 @@ describe('formatNumber', () => {
         expect(formatNumber(locale, unit, value, toolTip)).toEqual({
           isPrecise: false,
           asString: '0.00067 weeks',
+          value: 0.000666666666667,
           partsOf: [
             { type: 'integer', value: '0' },
             { type: 'decimal', value: '.' },
@@ -445,10 +431,31 @@ describe('formatNumber', () => {
         ]);
       });
 
-      it('1/90000 meters = 0 m', () => {
-        const [nr, unit] = makeFractionUnitTuple(F(1, 90000), 'm');
-        const { asString } = formatNumber(locale, unit, nr);
-        expect(asString).toEqual('0 m');
+      it('£5/kWh is £5 per kWh', () => {
+        const { asString } = formatNumber(
+          locale,
+          {
+            type: 'units',
+            args: [
+              parseUnit('gbp'),
+              u('Wh', { exp: new FFraction(-1), multiplier: F(1000) }),
+            ],
+          },
+          F(5, 1000)
+        );
+        expect(asString).toEqual('£5 per kWh');
+      });
+
+      it('£5/$ is £5 per kWh', () => {
+        const { asString } = formatNumber(
+          locale,
+          {
+            type: 'units',
+            args: [parseUnit('gbp'), u('usd', { exp: new FFraction(-1) })],
+          },
+          F(5)
+        );
+        expect(asString).toEqual('£5 per $');
       });
 
       it('1/100 meters = 0.01 m', () => {
@@ -737,6 +744,7 @@ describe('formatNumber', () => {
         expect(formatNumber(locale, unit, nr, toolTip)).toEqual({
           isPrecise: true,
           asString: '$0.001',
+          value: 0.001,
           partsOf: [
             { type: 'currency', value: '$' },
             { type: 'integer', value: '0' },
