@@ -82,15 +82,27 @@ describe('evaluateTiered', () => {
     });
   });
 
-  it('evaluates to zero when arg is zero, no tier matches and has rest', async () => {
+  it('evaluates max if value exceeds max', async () => {
     const t = tiered(
-      n('literal', 'number', F(0)),
-      tieredDef(n('literal', 'number', F(50)), n('literal', 'number', F(1))), // 6
-      tieredDef(r('rest'), c('*', r('slice'), n('literal', 'number', F(2)))) // 10
+      n('literal', 'number', F(10)),
+      tieredDef(r('rest'), n('literal', 'number', F(3))),
+      tieredDef(r('max'), n('literal', 'number', F(2)))
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
-      value: F(0),
+      value: F(2),
+    });
+  });
+
+  it('evaluates min if value lower than main', async () => {
+    const t = tiered(
+      n('literal', 'number', F(10)),
+      tieredDef(r('rest'), n('literal', 'number', F(3))),
+      tieredDef(r('min'), n('literal', 'number', F(100)))
+    );
+    expect(await runAST(block(t))).toMatchObject({
+      type: T.number(),
+      value: F(100),
     });
   });
 });
