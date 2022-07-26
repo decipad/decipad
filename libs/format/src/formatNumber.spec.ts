@@ -19,7 +19,7 @@ import {
 } from './testUtils';
 
 const locale = 'en-US';
-const toolTip = 'tooltip'
+const toolTip = 'tooltip';
 
 describe('formatNumber', () => {
   describe('default rules', () => {
@@ -70,7 +70,7 @@ describe('formatNumber', () => {
           F(1000, 999)
         );
         expect(asString).toEqual('1');
-        expect(partsOf).toEqual([ { type: 'integer', value: '1', }, ]);
+        expect(partsOf).toEqual([{ type: 'integer', value: '1' }]);
         expect(formatNumber(locale, null, F(1000, 999), toolTip)).toEqual({
           isPrecise: false,
           asString: '1.001',
@@ -90,7 +90,7 @@ describe('formatNumber', () => {
           F(10, 9)
         );
         expect(partsOf).toEqual([
-          { type: 'integer', value: '1', },
+          { type: 'integer', value: '1' },
           { type: 'decimal', value: '.' },
           { type: 'fraction', value: '11' },
         ]);
@@ -110,7 +110,7 @@ describe('formatNumber', () => {
           F(1, 3)
         );
         expect(partsOf).toEqual([
-          { type: 'integer', value: '0', },
+          { type: 'integer', value: '0' },
           { type: 'decimal', value: '.' },
           { type: 'fraction', value: '33' },
         ]);
@@ -291,7 +291,7 @@ describe('formatNumber', () => {
       });
 
       it('1/100,000,000,000,000,000,000,000,000,000,000,000 = 10×10⁻³⁶', () => {
-        const { isPrecise,  partsOf, asString } = formatNumber(
+        const { isPrecise, partsOf, asString } = formatNumber(
           locale,
           null,
           F(1, 100000000000000000000000000000000000)
@@ -1200,7 +1200,8 @@ describe('formatNumber', () => {
     describe('percentages', () => {
       it('formats percentages', () => {
         expect(
-          formatNumber('en-US', null, F(1, 10), undefined, 'percentage').asString
+          formatNumber('en-US', null, F(1, 10), undefined, 'percentage')
+            .asString
         ).toEqual('10%');
       });
     });
