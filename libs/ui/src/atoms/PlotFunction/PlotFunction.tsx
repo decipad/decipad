@@ -1,5 +1,6 @@
 import Fraction from '@decipad/fraction';
-import { FC } from 'react';
+import path from 'path';
+import { FC, useEffect, useState } from 'react';
 
 interface PlotFunctionProps {
   height?: number;
@@ -8,7 +9,7 @@ interface PlotFunctionProps {
   marginRight?: number;
   marginTop?: number;
   marginBottom?: number;
-  fn: (n: Fraction) => Fraction;
+  fn: (n: Fraction) => Promise<Fraction>;
   minX: Fraction;
   maxX: Fraction;
 }
@@ -24,6 +25,36 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
   marginTop = 0,
   marginBottom = 0,
 }) => {
+  const [points, setPoints] = useState<string>('');
+  useEffect(() => {
+    path = '';
+
+        // draw line
+            var x = new Array(), y = new Array();
+            for(var point = 0; point < filtered_points.length; point++) {
+                x.push(filtered_points[point].x);
+                y.push(filtered_points[point].y);
+            }
+            px = this.getControlPoints(x);
+            py = this.getControlPoints(y);
+            for(var point = 0; point < filtered_points.length - 1; point++) {
+                path += 'C '+px.p1[point]+' '+py.p1[point]+' '+px.p2[point]+' '+py.p2[point]+' '+filtered_points[point+1].x+' '+filtered_points[point+1].y+' ';
+            }
+
+        if(this.graphs[graph].line !== 'none' && filtered_points.length !== 0) {
+            element = this.createElement('path', {'class': 'line', 'stroke': this.graphs[graph].color, 'stroke-width': 2, 'fill': 'none', 'd': 'M '+filtered_points[0].x+' '+filtered_points[0].y+' '+path});
+            if(this.graphs[graph].line === 'dashed') {
+                element.setAttribute('style', 'stroke-dasharray: '+this.dashed_style);
+            }
+            this.g.appendChild(element);
+        }
+
+        // draw fill
+        if(this.graphs[graph].fill) {
+            element = this.createElement('path', {'class': 'graph', 'fill': this.graphs[graph].color, 'opacity': '0.25', 'stroke': 'none', 'd': 'M '+filtered_points[0].x+' '+2*this.marginBottom+' L '+filtered_points[0].x+' '+filtered_points[0].y+' '+ path + ' L '+filtered_points[filtered_points.length - 1].x+' '+2*this.marginBottom+' Z' });
+            this.g.insertBefore(element, this.g.querySelectorAll('.over')[0]);
+        }
+  });
   for (var point = 0; point <= this.graphs[graph].samples; point++) {
     var x = x_min + ((x_max - x_min) / this.graphs[graph].samples) * point;
     const F = new Function('x', 'return ' + func);
@@ -61,6 +92,7 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
           strokeWidth="2"
           markerEnd='url("#markerArrow")'
         />
+        <path
       </g>
     </svg>
   );
