@@ -19,7 +19,8 @@ describe('notebook content', () => {
   it('allows changing the first paragraph on the body', async () => {
     await focusOnBody();
     await page.keyboard.type('this is the content for the first paragraph');
-    expect(await page.textContent('[contenteditable] p >> nth=1')).toBe(
+    const firstParagraph = await page.waitForSelector('[contenteditable] p >> nth=0');
+    expect(await firstParagraph.textContent()).toBe(
       'this is the content for the first paragraph'
     );
   });
