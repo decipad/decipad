@@ -46,11 +46,17 @@ To perfom calculation on your tables you can use formulas.
 
 ![ezgif-5-c1eb8a2cde](https://user-images.githubusercontent.com/12210180/181024074-ed35e72c-0ae8-43a4-9f37-62f0dea0fca8.gif)
 
+## Smart Rows
+
+
+## Custom Units
+
 ## Customization
 
 Make each table unique by selecting a custom icon and color.
 
 ![ezgif-5-475c3d5bb5](https://user-images.githubusercontent.com/12210180/181023290-9bc93b88-a2bf-4e9c-967e-f8e9d64cabec.gif)
+
 
 
 
