@@ -3,7 +3,8 @@ import { InBlockResult } from '@decipad/computer';
 
 export type EditingBubble = {
   blockId: string;
-  initialValue: string;
+  expression: string;
+  variableName: string;
   updateValue(newVal: string): void;
 };
 

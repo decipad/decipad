@@ -7,32 +7,35 @@ import { CodeResult } from '../CodeResult/CodeResult';
 
 export const BubbleEditor: React.FC<{
   onClose(): void;
-  onChange(value: string): void;
-  defaultValue: string;
+  defaultName: string;
+  defaultExpr: string;
+  onChangeName(value: string): void;
+  onChangeExpr(value: string): void;
 }> = (props) => {
   const bubbles = useEditorBubblesContext();
 
   if (!bubbles.editing) return null;
 
   const { codeResult } = bubbles;
-  const { name, expression } = splitFormula(bubbles.editing.initialValue);
 
   return (
     <div css={bubbleEditorContainer}>
       <div css={bubbleEditorStyles}>
         <textarea
           css={bubbleTextField}
-          defaultValue={expression}
-          onKeyUp={(ev) =>
-            props.onChange(`${name} = ${ev.currentTarget.value}`)
-          }
+          defaultValue={props.defaultExpr}
+          onKeyUp={(ev) => props.onChangeExpr(ev.currentTarget.value)}
           rows={1}
         />
 
         <div css={bubbleFooterRow}>
           <div css={bubbleName}>
             <div css={bubbleInputLabel}>Name</div>
-            <input css={bubbleNameInput} defaultValue={name} />
+            <input
+              css={bubbleNameInput}
+              defaultValue={props.defaultName}
+              onKeyUp={(ev) => props.onChangeName(ev.currentTarget.value)}
+            />
           </div>
           <div css={bubbleResult}>
             <div css={bubbleInputLabel}>Result</div>
@@ -50,20 +53,6 @@ export const BubbleEditor: React.FC<{
   );
 };
 
-// TODO: better way
-const splitFormula = (formula: string) => {
-  const [rawName, ...rest] = formula.split('=');
-  let expression = rest.join('=').trim();
-  let name = rawName.trim();
-
-  if (!expression) {
-    expression = name;
-    name = 'random';
-  }
-
-  return { name, expression };
-};
-
 const borderStyle = `1px solid ${cssVar('strongHighlightColor')}`;
 
 const temporaryCloseBtn = css({
@@ -78,12 +67,11 @@ const temporaryCloseBtn = css({
 const bubbleTextField = css({
   width: '100%',
   borderBottom: borderStyle,
-  padding: '16px 24px',
+  padding: '16px 24px 16px 40px',
   background: 'transparent',
 });
 
 const bubbleEditorContainer = css({
-  // backgroundColor: 'rgba(255, 0,0,0.05)',
   position: 'fixed',
   bottom: 0,
   left: 0,
@@ -96,11 +84,18 @@ const bubbleEditorContainer = css({
 const bubbleEditorStyles = css({
   position: 'relative',
   width: '700px',
-  // height: '120px',
 
   border: borderStyle,
   borderRadius: '8px 8px 0 0',
   background: cssVar('backgroundColor'),
+
+  ':before': {
+    content: '"="',
+    color: '#7369FA',
+    position: 'absolute',
+    left: '24px',
+    top: '16px',
+  },
 });
 
 const bubbleFooterRow = css({

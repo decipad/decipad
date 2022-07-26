@@ -5,18 +5,18 @@ import {
   MyEditor,
 } from '@decipad/editor-types';
 import { requireCollapsedSelection } from '@decipad/editor-utils';
-import { insertNodes, insertText, isText } from '@udecode/plate';
+import { insertNodes, isText } from '@udecode/plate';
+import words from 'random-words';
 
 const convertPrecedingTextWithTriggerToImage = (editor: MyEditor): void => {
   requireCollapsedSelection(editor);
 
   const emptyElement: Omit<BubbleElement, 'id'> = {
     type: ELEMENT_BUBBLE,
-    formula: '400 m',
+    formula: `new_${words(1)} = ${Math.floor(Math.random() * 5000)}`,
     children: [{ text: '' }],
   };
 
-  insertText(editor, ' ');
   insertNodes(editor, emptyElement as BubbleElement, { match: isText });
 };
 
