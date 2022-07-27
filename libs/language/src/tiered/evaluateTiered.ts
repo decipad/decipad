@@ -1,6 +1,6 @@
 /* eslint-disable no-loop-func */
 /* eslint-disable no-await-in-loop */
-import FFraction, { min, ZERO } from '@decipad/fraction';
+import FFraction, { min, max, ZERO } from '@decipad/fraction';
 import {
   evaluate,
   FractionValue,
@@ -115,23 +115,19 @@ export const evaluateTiered = async (
   }
 
   if (predicates.min) {
-    const min = getInstanceof(
+    const minimumValue = getInstanceof(
       (await evaluate(realm, predicates.min)).getData(),
       FFraction
     );
-    if (min.compare(acc) > 0) {
-      acc = min;
-    }
+    acc = min(acc, minimumValue);
   }
 
   if (predicates.max) {
-    const max = getInstanceof(
+    const maximumValue = getInstanceof(
       (await evaluate(realm, predicates.max)).getData(),
       FFraction
     );
-    if (max.compare(acc) < 0) {
-      acc = max;
-    }
+    acc = max(acc, maximumValue);
   }
 
   return FractionValue.fromValue(acc);
