@@ -36,31 +36,33 @@ describe('NumberResult', () => {
 
   it('renders super small decimal value', async () => {
     const { container } = render(<NumberResult {...await runCode(`10^-20`)} />);
-    expect(container.textContent).toMatchInlineSnapshot(`"0"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"~10×10⁻²¹"`);
   });
 
   it('renders super super small decimal value', async () => {
     const { container } = render(
       <NumberResult {...await runCode(`10^-101`)} />
     );
-    expect(container.textContent).toMatchInlineSnapshot(`"0"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"~0.00"`);
   });
 
   it('rounds fraction', async () => {
     const { container } = render(
       <NumberResult {...await runCode(`1/27932716234532345672234567`)} />
     );
-    expect(container.textContent).toMatchInlineSnapshot(`"0"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"~0.00"`);
   });
 
   it('renders huge number', async () => {
     const { container } = render(<NumberResult {...await runCode(`10^101`)} />);
-    expect(container.textContent).toMatchInlineSnapshot(`"100×10⁹⁹"`);
+    expect(container.textContent).toMatchInlineSnapshot(
+      `"100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"`
+    );
   });
 
   it('renders repetitive decimal', async () => {
     const { container } = render(<NumberResult {...await runCode(`1/3`)} />);
-    expect(container.textContent).toMatchInlineSnapshot(`"0.33"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"~0.33"`);
   });
 
   it('shows approximation of long decimal', async () => {
@@ -68,13 +70,13 @@ describe('NumberResult', () => {
       const { container } = render(
         <NumberResult {...await runCode(`5.81 / 41248.20`)} />
       );
-      expect(container.textContent).toMatchInlineSnapshot(`"140.85×10⁻⁶"`);
+      expect(container.textContent).toMatchInlineSnapshot(`"~140.85×10⁻⁶"`);
     }
     {
       const { container } = render(
         <NumberResult {...await runCode(`0.000007 / 2`)} />
       );
-      expect(container.textContent).toMatchInlineSnapshot(`"3.5×10⁻⁶"`);
+      expect(container.textContent).toMatchInlineSnapshot(`"~3.5×10⁻⁶"`);
     }
   });
 
@@ -105,7 +107,7 @@ describe('NumberResult', () => {
         <NumberResult {...await runCode('69 m^100 in ft^100')} />
       );
       expect(container.textContent).toMatchInlineSnapshot(
-        `"273.75×10⁵¹ ft¹⁰⁰"`
+        `"~273749178131136126854001791227874085602067535229707755.77 ft¹⁰⁰"`
       );
     });
 
@@ -113,7 +115,7 @@ describe('NumberResult', () => {
       const { container } = render(
         <NumberResult {...await runCode('1 pound in kg')} />
       );
-      expect(container.textContent).toMatchInlineSnapshot(`"0.45 kg"`);
+      expect(container.textContent).toMatchInlineSnapshot(`"~0.45 kg"`);
     });
 
     it('can count mississipis', async () => {
@@ -147,7 +149,7 @@ describe('NumberResult', () => {
       const { container } = render(
         <NumberResult {...await runCode('0.001 liters / km')} />
       );
-      expect(container.textContent).toMatchInlineSnapshot(`"0 liters / km"`);
+      expect(container.textContent).toMatchInlineSnapshot(`"~0 liters / km"`);
     });
 
     it('$1K', async () => {
