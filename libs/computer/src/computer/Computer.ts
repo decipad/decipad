@@ -563,19 +563,8 @@ export class Computer {
     this.locale = locale;
   }
 
-  formatNumber(
-    type: SerializedTypes.Number,
-    value: FractionLike,
-    formatArgs?: Intl.NumberFormatOptions
-  ): DeciNumber {
-    return formatNumber(
-      this.locale,
-      type.unit,
-      value,
-      formatArgs,
-      undefined,
-      type.numberFormat
-    );
+  formatNumber(type: SerializedTypes.Number, value: FractionLike): DeciNumber {
+    return formatNumber(this.locale, type.unit, value, type.numberFormat);
   }
 
   formatUnit(unit: FUnits, value?: FFraction): string {

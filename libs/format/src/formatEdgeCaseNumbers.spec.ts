@@ -65,7 +65,7 @@ it('deals with repeating fractions', () => {
       },
       Object {
         "type": "fraction",
-        "value": "3",
+        "value": "33",
       },
       Object {
         "type": "ellipsis",

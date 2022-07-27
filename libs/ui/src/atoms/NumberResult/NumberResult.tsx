@@ -20,24 +20,18 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
 }) => {
   const computer = useComputer();
 
-  const fullResult = (
-    <span css={numberResultStyles}>
-      {computer.formatNumber(type, value).asString}
-    </span>
-  );
+  const formatted = computer.formatNumber(type, value);
+
+  const fullResult = <span css={numberResultStyles}>{formatted.asString}</span>;
 
   const trigger = <span css={numberResultStyles}>{fullResult}</span>;
-  if (!tooltip) {
+  if (!tooltip || !formatted.asStringExact) {
     return trigger;
   }
 
   return (
     <Tooltip trigger={trigger}>
-      ~{' '}
-      {
-        computer.formatNumber(type, value, { maximumFractionDigits: 5 })
-          .asString
-      }
+      {formatted.asStringExact}
     </Tooltip>
   );
 };

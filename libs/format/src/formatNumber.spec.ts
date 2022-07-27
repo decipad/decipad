@@ -19,7 +19,6 @@ import {
 } from './testUtils';
 
 const locale = 'en-US';
-const toolTip = 'tooltip';
 
 describe('formatNumber', () => {
   describe('default rules', () => {
@@ -35,18 +34,12 @@ describe('formatNumber', () => {
         const deciNumber = formatNumber(locale, null, pi);
         expect(deciNumber.asString).toEqual('~3.14');
         expect(deciNumber.isPrecise).toBe(false);
-        expect(formatNumber(locale, null, pi, toolTip).asString).toEqual(
-          '~3.14159'
-        );
       });
 
       it('e = 2.71 [2.71828]', () => {
         const euler = F(1264, 465);
         const { asString } = formatNumber(locale, null, euler);
         expect(asString).toEqual('~2.72');
-        expect(formatNumber(locale, null, euler, toolTip).asString).toEqual(
-          '~2.71828'
-        );
       });
 
       it('-10 = -10', () => {
@@ -74,16 +67,6 @@ describe('formatNumber', () => {
           { type: 'roughly', value: '~' },
           { type: 'integer', value: '1' },
         ]);
-        expect(formatNumber(locale, null, F(1000, 999), toolTip)).toMatchObject({
-          isPrecise: false,
-          asString: '~1.001',
-          partsOf: [
-            { type: 'roughly', value: '~', },
-            { type: 'integer', value: '1' },
-            { type: 'decimal', value: '.' },
-            { type: 'fraction', value: '001' },
-          ],
-        });
         expect(isPrecise).toBe(false);
       });
 
@@ -94,18 +77,12 @@ describe('formatNumber', () => {
           F(10, 9)
         );
         expect(partsOf).toEqual([
-          { type: 'roughly', value: '~', },
-          { type: 'integer', value: '1', },
+          { type: 'roughly', value: '~' },
+          { type: 'integer', value: '1' },
           { type: 'decimal', value: '.' },
           { type: 'fraction', value: '11' },
         ]);
         expect(asString).toEqual('~1.11');
-        expect(formatNumber(locale, null, F(10, 9), toolTip).partsOf).toEqual([
-          { type: 'roughly', value: '~', },
-          { type: 'integer', value: '1' },
-          { type: 'decimal', value: '.' },
-          { type: 'fraction', value: '11111' },
-        ]);
         expect(isPrecise).toBe(false);
       });
 
@@ -154,16 +131,6 @@ describe('formatNumber', () => {
           { type: 'fraction', value: '86' },
         ]);
         expect(asString).toEqual('~17.86');
-        expect(formatNumber(locale, null, F(1000, 56), toolTip)).toMatchObject({
-          isPrecise: false,
-          asString: '~17.85714',
-          partsOf: [
-            { type: 'roughly', value: '~' },
-            { type: 'integer', value: '17' },
-            { type: 'decimal', value: '.' },
-            { type: 'fraction', value: '85714' },
-          ],
-        });
         expect(isPrecise).toBe(false);
       });
 
@@ -215,16 +182,15 @@ describe('formatNumber', () => {
       it('1,000,567 = 1 million [1,000,567]', () => {
         const { asString } = formatNumber(locale, null, F(1000567));
         expect(asString).toEqual('1 million');
-        expect(formatNumber(locale, null, F(1000567), toolTip)).toEqual({
+        expect(formatNumber(locale, null, F(1000567))).toMatchObject({
           isPrecise: true,
-          asString: '1,000,567',
+          asString: '1 million',
           value: 1000567,
           partsOf: [
+            { type: 'roughly', value: '~' },
             { type: 'integer', value: '1' },
-            { type: 'group', value: ',' },
-            { type: 'integer', value: '000' },
-            { type: 'group', value: ',' },
-            { type: 'integer', value: '567' },
+            { type: 'literal', value: ' ' },
+            { type: 'compact', value: 'million' },
           ],
         });
       });
@@ -313,14 +279,14 @@ describe('formatNumber', () => {
         const { asString } = formatNumber(locale, unit, value);
         expect(asString).toEqual('~0 km');
 
-        expect(formatNumber(locale, unit, value, toolTip)).toEqual({
-          isPrecise: true,
-          asString: '0.001 km',
+        expect(formatNumber(locale, unit, value)).toEqual({
+          isPrecise: false,
+          asString: '~0 km',
+          asStringExact: '0.001',
           value: 0.001,
           partsOf: [
+            { type: 'roughly', value: '~' },
             { type: 'integer', value: '0' },
-            { type: 'decimal', value: '.' },
-            { type: 'fraction', value: '001' },
             {
               partsOf: [
                 { type: 'unit-prefix', value: 'k' },
@@ -363,7 +329,9 @@ describe('formatNumber', () => {
         );
         const { isPrecise, asString } = formatNumber(locale, unit, nr);
         expect(isPrecise).toBe(false);
-        expect(asString).toBe('~35691497535226228088253152765922119773249419234416657677982409798782695048152680387528697137416485628569985335889258961085517741856058020851731040050761051555343355633316779181732731779488977246423696648684094377911350116728582974468377919620996834977348869510734725858683444687968465716212761167185996267898556835897940312308852382466483915240730770862022243950708278468996945470007867908023316203049808239781132704443572650954437370.19 ft^420s');
+        expect(asString).toBe(
+          '~35691497535226228088253152765922119773249419234416657677982409798782695048152680387528697137416485628569985335889258961085517741856058020851731040050761051555343355633316779181732731779488977246423696648684094377911350116728582974468377919620996834977348869510734725858683444687968465716212761167185996267898556835897940312308852382466483915240730770862022243950708278468996945470007867908023316203049808239781132704443572650954437370.19 ft^420s'
+        );
       });
 
       it('90,000 m = 90 thousand m', () => {
@@ -388,21 +356,6 @@ describe('formatNumber', () => {
         const [value, unit] = makeFractionUnitTuple(F(1, 1500), 'week');
         const { asString } = formatNumber(locale, unit, value);
         expect(asString).toEqual('~0 weeks');
-        expect(formatNumber(locale, unit, value, toolTip)).toMatchObject({
-          isPrecise: false,
-          asString: '~0.00067 weeks',
-          partsOf: [
-            { type: 'roughly', value: '~' },
-            { type: 'integer', value: '0' },
-            { type: 'decimal', value: '.' },
-            { type: 'fraction', value: '00067' },
-            {
-              partsOf: [{ base: 'second', type: 'unit', value: 'weeks' }],
-              type: 'unit',
-              value: 'weeks',
-            },
-          ],
-        });
       });
 
       it('90.000 m/day = 90K meters per day', () => {
@@ -766,15 +719,15 @@ describe('formatNumber', () => {
       it('$0.001 = $0 [$0.001]', () => {
         const [nr, unit] = makeFractionUnitTuple(F(1, 1000), 'usd');
         const { asString } = formatNumber(locale, unit, nr);
-        expect(formatNumber(locale, unit, nr, toolTip)).toEqual({
-          isPrecise: true,
-          asString: '$0.001',
+        expect(formatNumber(locale, unit, nr)).toEqual({
+          isPrecise: false,
+          asString: '~$0',
+          asStringExact: '0.001',
           value: 0.001,
           partsOf: [
+            { type: 'roughly', value: '~' },
             { type: 'currency', value: '$' },
             { type: 'integer', value: '0' },
-            { type: 'decimal', value: '.' },
-            { type: 'fraction', value: '001' },
           ],
         });
         expect(asString).toEqual('~$0');
@@ -941,9 +894,7 @@ describe('formatNumber', () => {
         const [nr, unit] = makeFractionUnitTuple(F(1, 90000), 'banana');
         const { asString } = formatNumber(locale, unit, nr);
         expect(asString).toEqual('~0 bananas');
-        expect(formatNumber(locale, unit, nr, toolTip).asString).toEqual(
-          '~0.00001 bananas'
-        );
+        expect(formatNumber(locale, unit, nr).asString).toEqual('~0 bananas');
       });
 
       it('1/100 bananas = 0.01 bananas', () => {
@@ -1098,7 +1049,9 @@ describe('formatNumber', () => {
           'banana'
         );
         const { asString } = formatNumber(locale, unit, nr);
-        expect(asString).toEqual('100000000000000000000000000000000000 bananas');
+        expect(asString).toEqual(
+          '100000000000000000000000000000000000 bananas'
+        );
       });
 
       it('100,000,000,000,000,000,000,000,000,000,000,000 per bananas = 100×10³³ per banana', () => {
@@ -1107,7 +1060,9 @@ describe('formatNumber', () => {
           perBanana,
           F(100000000000000000000000000000000000n)
         );
-        expect(asString).toEqual('100000000000000000000000000000000000 per banana');
+        expect(asString).toEqual(
+          '100000000000000000000000000000000000 per banana'
+        );
       });
 
       it('100,000,000,000,000,000,000,000,000,000,000,000 banana per day = 100×10³³ bananas per day', () => {
@@ -1116,7 +1071,9 @@ describe('formatNumber', () => {
           bananasPerDay,
           F(100000000000000000000000000000000000n)
         );
-        expect(asString).toEqual('100000000000000000000000000000000000 bananas per day');
+        expect(asString).toEqual(
+          '100000000000000000000000000000000000 bananas per day'
+        );
       });
 
       it('100,000,000,000,000,000,000,000,000,000,000,000 meters per second = 100×10³³ m per second', () => {
@@ -1125,7 +1082,9 @@ describe('formatNumber', () => {
           metersPerSecond,
           F(100000000000000000000000000000000000n)
         );
-        expect(asString).toEqual('100000000000000000000000000000000000 m per second');
+        expect(asString).toEqual(
+          '100000000000000000000000000000000000 m per second'
+        );
       });
 
       it('100,000,000,000,000,000,000,000,000,000,000,000 $ per day = $100×10³³ per day', () => {
@@ -1134,7 +1093,9 @@ describe('formatNumber', () => {
           usdPerDay,
           F(100000000000000000000000000000000000n)
         );
-        expect(asString).toEqual('$100000000000000000000000000000000000 per day');
+        expect(asString).toEqual(
+          '$100000000000000000000000000000000000 per day'
+        );
       });
 
       it('$1/100,000,000,000,000,000,000,000,000,000,000,000 = $0', () => {
@@ -1233,8 +1194,7 @@ describe('formatNumber', () => {
     describe('percentages', () => {
       it('formats percentages', () => {
         expect(
-          formatNumber('en-US', null, F(1, 10), undefined, 'percentage')
-            .asString
+          formatNumber('en-US', null, F(1, 10), 'percentage').asString
         ).toEqual('10%');
       });
     });
