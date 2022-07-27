@@ -24,12 +24,10 @@ export const InlineBubble: PlateComponent = ({
 
   const { setEditing } = useEditorBubblesContext();
   const openEditor = useCallback(() => {
-    const { name, expression } = splitFormula(element.formula);
     setEditing({
       blockId,
       updateValue,
-      variableName: name,
-      expression,
+      formula: element.formula,
     });
   }, [blockId, element.formula, setEditing, updateValue]);
 
@@ -51,13 +49,4 @@ export const InlineBubble: PlateComponent = ({
       </span>
     </span>
   );
-};
-
-// TODO: better way
-const splitFormula = (formula: string) => {
-  const [rawName, ...rest] = formula.split('=');
-  const expression = rest.join('=').trim();
-  const name = rawName.trim();
-
-  return { name, expression };
 };

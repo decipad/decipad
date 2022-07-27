@@ -13,7 +13,10 @@ const convertPrecedingTextWithTriggerToImage = (editor: MyEditor): void => {
 
   const emptyElement: Omit<BubbleElement, 'id'> = {
     type: ELEMENT_BUBBLE,
-    formula: `new_${words(1)} = ${Math.floor(Math.random() * 5000)}`,
+    formula: {
+      name: `new_${words(1)}`,
+      expression: `${Math.floor(Math.random() * 5000)}`,
+    },
     children: [{ text: '' }],
   };
 

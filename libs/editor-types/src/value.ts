@@ -135,9 +135,14 @@ export interface LinkElement extends BaseElement {
   url: string;
 }
 
+export interface BubbleFormula {
+  name: string;
+  expression: string;
+}
+
 export interface BubbleElement extends BaseElement {
   type: typeof ELEMENT_BUBBLE;
-  formula: string;
+  formula: BubbleFormula;
   children: [EmptyText];
 }
 

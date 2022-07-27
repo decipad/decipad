@@ -10,7 +10,7 @@ export const getUnparsedBlockFromInlineBubble = (
     return {
       type: 'unparsed-block',
       id: block.id,
-      source: block.formula,
+      source: `${block.formula.name} = ${block.formula.expression}`,
     };
   }
   return null;

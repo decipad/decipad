@@ -1,11 +1,11 @@
 import { createContext, useContext } from 'react';
 import { InBlockResult } from '@decipad/computer';
+import { BubbleFormula } from '@decipad/editor-types';
 
 export type EditingBubble = {
   blockId: string;
-  expression: string;
-  variableName: string;
-  updateValue(newVal: string): void;
+  formula: BubbleFormula;
+  updateValue(newFormula: BubbleFormula): void;
 };
 
 export type EditorBubblesContextValue = Readonly<{
