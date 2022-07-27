@@ -35,10 +35,7 @@ import {
   createUniqueElementIdPlugin,
   createUpdateComputerPlugin,
   createWithDocSyncHistoryPlugin,
-  linkPlugin,
-  createTabIndentPlugin,
   createPreventEnterHeaderPlugin,
-  createNormalizeNewParagraphPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
