@@ -93,12 +93,12 @@ export const evaluateTiered = async (
         FFraction
       );
       const tierSize = tierCutOff.sub(previousCutoff);
-      const slice = min(remaining, tierSize);
-      if (slice.compare(ZERO) < 0) {
+      if (tierSize.compare(ZERO) < 0) {
         throw new RuntimeError(
           `Error on tier definition number ${tierIndex}. Each tier level needs to be bigger than the previous one`
         );
       }
+      const slice = min(remaining, tierSize);
       const tierResult = await evaluateTier(realm, tierValueExp, slice);
       acc = acc.add(tierResult);
       remaining = remaining.sub(slice);
