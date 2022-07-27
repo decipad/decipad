@@ -1,7 +1,7 @@
 import { MyEditor, ELEMENT_H1 } from '@decipad/editor-types';
 import { getParentNode } from '@udecode/plate';
 import { isElementOfType } from '@decipad/editor-utils';
-import { Range, Transforms } from 'slate';
+import { Range } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 
 /*
@@ -21,10 +21,13 @@ export const createPreventEnterHeaderPlugin = createOnKeyDownPluginFactory({
     if (!parentNode) return;
     const [node] = parentNode;
 
-    if (isElementOfType(node, ELEMENT_H1) && event.key === 'Enter') {
+    if (
+      isElementOfType(node, ELEMENT_H1) &&
+      event.key === 'Enter' &&
+      node.children[0].text.length === 0
+    ) {
       event.preventDefault();
       event.stopPropagation();
-      console.log('Hello, this is header and I pressed enter');
     }
   },
 });
