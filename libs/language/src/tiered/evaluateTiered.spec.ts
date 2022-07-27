@@ -59,7 +59,7 @@ describe('evaluateTiered', () => {
         c('*', r('slice'), n('literal', 'number', F(3)))
       ), // 6
       tieredDef(
-        n('literal', 'number', F(3)),
+        n('literal', 'number', F(5)),
         c('*', r('slice'), n('literal', 'number', F(4)))
       ), // 12
 
@@ -117,12 +117,12 @@ describe('evaluateTiered', () => {
         ),
         // 50k  : tier * 20%
         tieredDef(
-          n('literal', 'number', F(50_000)),
+          n('literal', 'number', F(60_000)),
           c('*', r('tier'), n('literal', 'number', F(20, 100)))
         ),
         // 100kGBP : tier * 30%
         tieredDef(
-          n('literal', 'number', F(100_000)),
+          n('literal', 'number', F(160_000)),
           c('*', r('tier'), n('literal', 'number', F(30, 100)))
         ),
         // rest    : tier * 40%
@@ -155,9 +155,9 @@ describe('evaluateTiered', () => {
     const t = tiered(
       n('literal', 'number', F(100)),
       tieredDef(n('literal', 'number', F(10)), n('literal', 'number', F(0))),
-      tieredDef(n('literal', 'number', F(10)), n('literal', 'number', F(0))),
-      tieredDef(n('literal', 'number', F(80)), n('literal', 'number', F(0))),
-      tieredDef(n('literal', 'number', F(1)), n('literal', 'number', F(10)))
+      tieredDef(n('literal', 'number', F(20)), n('literal', 'number', F(0))),
+      tieredDef(n('literal', 'number', F(100)), n('literal', 'number', F(0))),
+      tieredDef(n('literal', 'number', F(101)), n('literal', 'number', F(10)))
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
@@ -169,13 +169,25 @@ describe('evaluateTiered', () => {
     const t = tiered(
       n('literal', 'number', F(100)),
       tieredDef(n('literal', 'number', F(10)), n('literal', 'number', F(0))),
-      tieredDef(n('literal', 'number', F(10)), n('literal', 'number', F(0))),
-      tieredDef(n('literal', 'number', F(70)), n('literal', 'number', F(0))),
+      tieredDef(n('literal', 'number', F(20)), n('literal', 'number', F(0))),
+      tieredDef(n('literal', 'number', F(90)), n('literal', 'number', F(0))),
       tieredDef(r('rest'), c('*', r('tier'), n('literal', 'number', F(7))))
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
       value: F(70),
     });
+  });
+
+  it('errors on tier bounds', async () => {
+    const t = tiered(
+      n('literal', 'number', F(100)),
+      tieredDef(n('literal', 'number', F(10)), n('literal', 'number', F(0))),
+      tieredDef(n('literal', 'number', F(9)), n('literal', 'number', F(0))),
+      tieredDef(r('rest'), c('*', r('tier'), n('literal', 'number', F(7))))
+    );
+    await expect(() => runAST(block(t))).rejects.toThrowError(
+      'Error on tier definition number 2. Each tier level needs to be bigger than the previous one'
+    );
   });
 });

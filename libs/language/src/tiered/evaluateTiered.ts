@@ -1,7 +1,13 @@
 /* eslint-disable no-loop-func */
 /* eslint-disable no-await-in-loop */
 import FFraction, { min, ZERO } from '@decipad/fraction';
-import { evaluate, FractionValue, Realm, Value } from '../interpreter';
+import {
+  evaluate,
+  FractionValue,
+  Realm,
+  RuntimeError,
+  Value,
+} from '../interpreter';
 import { AST } from '../parser';
 import { getIdentifierString, getInstanceof } from '../utils';
 import { predicateSymbols } from './inferTiered';
@@ -75,20 +81,28 @@ export const evaluateTiered = async (
   // evaluate
   let remaining = initialNumber;
   let acc = ZERO;
+  let previousCutoff = ZERO;
+  let tierIndex = 0;
   while (remaining.compare(ZERO) > 0 && tiers.length) {
+    tierIndex += 1;
     const tier = tiers.shift();
     if (tier) {
       const [tierSizeExp, tierValueExp] = tier;
-      const tierSize = getInstanceof(
+      const tierCutOff = getInstanceof(
         (await evaluate(realm, tierSizeExp)).getData(),
         FFraction
       );
-      if (tierSize) {
-        const slice = min(remaining, tierSize);
-        const tierResult = await evaluateTier(realm, tierValueExp, slice);
-        acc = acc.add(tierResult);
-        remaining = remaining.sub(slice);
+      const tierSize = tierCutOff.sub(previousCutoff);
+      const slice = min(remaining, tierSize);
+      if (slice.compare(ZERO) < 0) {
+        throw new RuntimeError(
+          `Error on tier definition number ${tierIndex}. Each tier level needs to be bigger than the previous one`
+        );
       }
+      const tierResult = await evaluateTier(realm, tierValueExp, slice);
+      acc = acc.add(tierResult);
+      remaining = remaining.sub(slice);
+      previousCutoff = tierCutOff;
     }
   }
 
