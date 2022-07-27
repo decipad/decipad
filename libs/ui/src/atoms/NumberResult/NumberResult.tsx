@@ -25,13 +25,9 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
   const fullResult = <span css={numberResultStyles}>{formatted.asString}</span>;
 
   const trigger = <span css={numberResultStyles}>{fullResult}</span>;
-  if (!tooltip || !formatted.asStringExact) {
+  if (!tooltip) {
     return trigger;
   }
 
-  return (
-    <Tooltip trigger={trigger}>
-      {formatted.asStringExact}
-    </Tooltip>
-  );
+  return <Tooltip trigger={trigger}>{formatted.asStringExact}</Tooltip>;
 };

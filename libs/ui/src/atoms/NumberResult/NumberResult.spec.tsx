@@ -16,7 +16,7 @@ describe('NumberResult', () => {
 
   it('renders formatted value', async () => {
     const { container } = render(<NumberResult {...await runCode(`10000`)} />);
-    expect(container.textContent).toMatchInlineSnapshot(`"10 thousand"`);
+    expect(container.textContent).toMatchInlineSnapshot(`"10,000"`);
   });
 
   it('renders zero', async () => {
@@ -127,7 +127,7 @@ describe('NumberResult', () => {
         />
       );
       expect(container.textContent).toMatchInlineSnapshot(
-        `"3.63 million Mississippis¹⁰"`
+        `"3,628,800 Mississippis¹⁰"`
       );
     });
 
@@ -161,7 +161,7 @@ describe('NumberResult', () => {
       const { container } = render(
         <NumberResult {...await runCode('0.4 M£')} />
       );
-      expect(container.textContent).toMatchInlineSnapshot(`"£400K"`);
+      expect(container.textContent).toMatchInlineSnapshot(`"£400,000"`);
     });
 
     it('my minutes', async () => {

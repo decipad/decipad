@@ -25,7 +25,7 @@ const MAX_PRECISION = 15;
 const DEFAULT_NUMBER_OPTIONS: Intl.NumberFormatOptions = {
   maximumFractionDigits: 2,
   minimumFractionDigits: 0,
-  notation: 'compact',
+  notation: 'standard',
   compactDisplay: 'long', // 18 thousand instead of 18K
 };
 const DEFAULT_CURRENCY_OPTIONS: Intl.NumberFormatOptions = {
@@ -48,10 +48,12 @@ export type DeciNumberPart = (
 export type DeciNumber = {
   isPrecise: boolean;
   value: number;
-  asString?: string;
-  asStringExact?: string;
+  asString: string;
+  asStringExact: string;
   partsOf: DeciNumberPart[];
 };
+
+type IntermediateDeciNumber = Omit<DeciNumber, 'asString'>;
 
 export function partsToString(partsOf: DeciNumberPart[]): string {
   return partsOf
@@ -71,19 +73,48 @@ function isLargeNumber(x: FFraction): boolean {
   return x.compare(new FFraction(1_000_000_000_000n)) > 0;
 }
 
+export const getIsPrecise = (
+  n: FFraction,
+  places = 2,
+  largeNumbersGetAbbreviated = true
+): boolean => {
+  // Is this fraction equal to itself rounded?
+  if (!n.equals(n.round(places))) {
+    return false;
+  }
+
+  if (!largeNumbersGetAbbreviated) {
+    return true;
+  }
+
+  // else, 1 100 001 will be displayed as 1.1M, the 1-off is imprecision. Let's go
+
+  const integerStr = n.toString().split('.')[0];
+
+  if (integerStr.length < 4) {
+    return true;
+  }
+
+  if (!/^\d{0,3}0*?$/.test(integerStr)) {
+    return false;
+  }
+
+  return true;
+};
+
 const formatToParts = (
   locale: string,
   args: Intl.NumberFormatOptions,
   n: FFraction,
   mapParts: (num: DeciNumberPart[]) => DeciNumberPart[]
-): DeciNumber => {
+): IntermediateDeciNumber => {
   const value = n.round(MAX_PRECISION).valueOf();
 
   const places = args.maximumFractionDigits ?? DEFAULT_PRECISION;
   // todo: review, is this enough? @pgte
-  const isPrecise = Number.isFinite(value) && n.equals(n.round(places));
 
   let partsOf: DeciNumberPart[];
+  let isPrecise: boolean;
 
   if (isEdgeCaseNumber(n)) {
     // Number is too large or too small for floats
@@ -96,8 +127,10 @@ const formatToParts = (
         }
         return [part];
       });
+    isPrecise = getIsPrecise(n, places, false);
   } else {
     partsOf = new Intl.NumberFormat(locale, args).formatToParts(n.valueOf());
+    isPrecise = getIsPrecise(n, places, args.notation !== 'standard');
   }
 
   if (!isPrecise) {
@@ -108,9 +141,7 @@ const formatToParts = (
     isPrecise,
     partsOf: mapParts(partsOf),
     value,
-    asStringExact: isPrecise
-      ? undefined
-      : partsToString(formatEdgeCaseNumber(n, MAX_PRECISION)),
+    asStringExact: partsToString(formatEdgeCaseNumber(n, MAX_PRECISION)),
   };
 };
 
@@ -118,13 +149,13 @@ function formatCurrency<TF extends FractionLike = FFraction>(
   locale: string,
   unit: TUnits<TF>,
   fraction: FFraction
-): DeciNumber {
+) {
   const currency = getCurrency(unit);
 
   const numberFormatOptions: Intl.NumberFormatOptions = {
     ...DEFAULT_CURRENCY_OPTIONS,
     currency: (currency.baseQuantity || currency.unit).toLocaleUpperCase(),
-    notation: isLargeNumber(fraction) ? 'engineering' : 'compact',
+    notation: isLargeNumber(fraction) ? 'engineering' : 'standard',
   };
 
   return formatToParts(locale, numberFormatOptions, fraction, (parts) =>
@@ -137,7 +168,10 @@ function formatCurrency<TF extends FractionLike = FFraction>(
   );
 }
 
-function formatUnitless(locale: string, fraction: FFraction): DeciNumber {
+function formatUnitless(
+  locale: string,
+  fraction: FFraction
+): IntermediateDeciNumber {
   const formattingOptions: Intl.NumberFormatOptions = {
     ...DEFAULT_NUMBER_OPTIONS,
     ...(isLargeNumber(fraction) ||
@@ -154,7 +188,7 @@ function formatUserDefinedUnit<TF extends FractionLike = FFraction>(
   locale: string,
   unit: TUnits<TF>,
   fraction: FFraction
-): DeciNumber {
+) {
   const args: Intl.NumberFormatOptions = { ...DEFAULT_NUMBER_OPTIONS };
 
   if (isLargeNumber(fraction)) {
@@ -182,7 +216,7 @@ function formatAnyUnit<TF extends FractionLike = FFraction>(
   locale: string,
   units: TUnits<TF>,
   fraction: FFraction
-): DeciNumber {
+) {
   const args = { ...DEFAULT_NUMBER_OPTIONS };
 
   // dont show smart `thousand` instead of K if things are too big
@@ -206,7 +240,7 @@ function formatAnyCurrency<TF extends FractionLike = FFraction>(
   locale: string,
   units: TUnits<TF>,
   fraction: FFraction
-): DeciNumber {
+) {
   const currencyIndex = hasCurrency(units);
   const currencyUnit = {
     type: 'units',
@@ -288,7 +322,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     };
   }
 
-  let deciNumber: DeciNumber;
+  let deciNumber: IntermediateDeciNumber;
   if (unit) {
     const units = normalizeUnitsOf(unit) as TUnits<TF>;
 
