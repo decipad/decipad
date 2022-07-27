@@ -33,7 +33,8 @@ import {
   createWithDocSyncHistoryPlugin,
   linkPlugin,
   createTabIndentPlugin,
-  createPreventEnterHeaderPlugin
+  createPreventEnterHeaderPlugin,
+  createNormalizeNewParagraphPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -164,6 +165,8 @@ export const plugins = (computer: Computer) =>
 
       // history
       createWithDocSyncHistoryPlugin(),
+
+      createNormalizeNewParagraphPlugin(),
     ],
     {
       components: components(computer),
