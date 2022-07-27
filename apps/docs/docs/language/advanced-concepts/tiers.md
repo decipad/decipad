@@ -100,4 +100,4 @@ IncomeTaxes(MyIncome)
 
 ------
 
-Give it a try! How do you see yourselve using tiers on your notebook?
+Give it a try! How do you see yourself using tiers on your notebook?
