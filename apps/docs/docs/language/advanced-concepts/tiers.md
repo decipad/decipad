@@ -41,11 +41,11 @@ Let's unpack the syntax.
 
 * The Tier syntax looks a lot like the table syntax, but you will need to specify `<YourNumber>` for evaluation.
 
-* Inside `{}` and before `:`, you can specify each tier threashold.
+* Inside `{}` and before `:`, you can specify each tier threshold.
 
 * After `:` you can specify the formula for each level.
 
-* When defining the formulas, you may use the keywork `tier` to reference `<YourNumber>` on that tier.
+* When defining the formulas, you may use the keyword `tier` to reference `<YourNumber>` on that tier.
 
 Take a look at this conceptual example:
 
