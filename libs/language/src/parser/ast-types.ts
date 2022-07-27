@@ -84,7 +84,11 @@ export type Identifier =
 
 // Literal number, char, string etc
 
-type LitArgs = ['number', Fraction] | ['boolean', boolean] | ['string', string];
+export type NumberFormat = undefined | 'percentage';
+type LitArgs =
+  | ['number', Fraction, NumberFormat?]
+  | ['boolean', boolean]
+  | ['string', string];
 
 export interface Literal {
   type: 'literal';
@@ -164,6 +168,20 @@ export interface TableSpread {
 export interface Table {
   type: 'table';
   args: (TableColumn | TableSpread)[];
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface MatchDef {
+  type: 'matchdef';
+  args: [Expression, Expression];
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface Match {
+  type: 'match';
+  args: MatchDef[];
   start?: Pos;
   end?: Pos;
 }
@@ -308,7 +326,8 @@ export type Expression =
   | Table
   | FetchData
   | Directive
-  | MatrixRef;
+  | MatrixRef
+  | Match;
 
 export type Statement =
   | FunctionDefinition
@@ -331,7 +350,8 @@ export type Node =
   | Identifier
   | Lists
   | TableColumn
-  | TableSpread;
+  | TableSpread
+  | MatchDef;
 
 export interface TypeToNode {
   noop: Noop;
@@ -368,4 +388,6 @@ export interface TypeToNode {
   'function-definition': FunctionDefinition;
   block: Block;
   'fetch-data': FetchData;
+  match: Match;
+  matchdef: MatchDef;
 }

@@ -44,6 +44,19 @@ export function l(value: LitType): AST.Literal {
   }
 }
 
+export function num(
+  num: Fraction | number | bigint,
+  format?: AST.NumberFormat
+) {
+  const numberFrac = num instanceof Fraction ? num : new Fraction(num);
+
+  if (format) {
+    return n('literal', 'number', numberFrac, format);
+  } else {
+    return n('literal', 'number', numberFrac);
+  }
+}
+
 export function col(...values: (LitType | AST.Expression)[]): AST.Column {
   return n(
     'column',
@@ -151,6 +164,14 @@ export function r(fName: string) {
 
 export function as(left: AST.Expression, units: AST.Expression) {
   return n('directive', 'as', left, units);
+}
+
+export function match(...defs: AST.MatchDef[]) {
+  return n('match', ...defs);
+}
+
+export function matchDef(cond: AST.Expression, value: AST.Expression) {
+  return n('matchdef', cond, value);
 }
 
 export function funcDef(
