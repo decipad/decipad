@@ -14,6 +14,7 @@ import {
   UnitPart,
 } from './formatUnit';
 import { getCurrency, getPrettyCurrency, hasCurrency } from './getCurrency';
+import { isEdgeCaseNumber, formatEdgeCaseNumber } from './formatEdgeCaseNumbers'
 
 const DEFAULT_PRECISION = 10;
 const MAX_PRECISION = 15;
@@ -33,7 +34,7 @@ const DEFAULT_CURRENCY_OPTIONS: Intl.NumberFormatOptions = {
 };
 const MODE_DECIMAL_PLACES = { tooltip: 5, default: 2 };
 
-export type DeciNumberPart = Intl.NumberFormatPart & {
+export type DeciNumberPart = ( Intl.NumberFormatPart | { type: 'ellipsis', value: string } | { type: 'roughly', value: string } ) & {
   originalValue?: string;
   partsOf?: UnitPart[];
 };
@@ -70,12 +71,35 @@ const formatToParts = (
   mapParts: (num: DeciNumberPart[]) => DeciNumberPart[]
 ): DeciNumber => {
   const value = n.round(MAX_PRECISION).valueOf();
+
+  const places = args.maximumFractionDigits ?? DEFAULT_PRECISION
+  // todo: review, is this enough? @pgte
   const isPrecise =
     !!value &&
-    n.equals(n.round(args.maximumFractionDigits ?? DEFAULT_PRECISION));
-  const partsOf = new Intl.NumberFormat(locale, args).formatToParts(value);
+    n.equals(n.round(places));
 
-  return { isPrecise, value, partsOf: mapParts(partsOf) };
+  let partsOf: DeciNumberPart[]
+
+  if (isEdgeCaseNumber(n)) {
+    // Number is too large or too small for floats
+    const placeholder = 99
+    partsOf = new Intl.NumberFormat(locale, args)
+      .formatToParts(placeholder)
+      .flatMap(part => {
+        if (part.type === 'integer' && part.value === String(placeholder)) {
+          return formatEdgeCaseNumber(n, places)
+        }
+        return [part]
+      })
+  } else {
+    partsOf = new Intl.NumberFormat(locale, args).formatToParts(n.valueOf());
+  }
+
+  if (!isPrecise) {
+    partsOf = [{ type: 'roughly', value: '~'}, ...partsOf]
+  }
+
+  return { isPrecise, partsOf: mapParts(partsOf), value }
 };
 
 function formatCurrency<TF extends FractionLike = FFraction>(
