@@ -145,9 +145,37 @@ describe('evaluateTiered', () => {
     };
 
     // salesCommission(80k) = 10% 10k + 20% 50K + 40% 20K = 1K + 10K + 8K = 19K
-    expect(await run(80_000)).toEqual(F(19_000));
+    expect(await run(80_000)).toEqual(F(17_000));
     expect(await run(0)).toEqual(F(3_000));
     expect(await run(10_000)).toEqual(F(3_000));
     expect(await run(500_000)).toEqual(F(50_000));
+  });
+
+  it('zeroes when all tiers are zero except for the bigger than the argument ones', async () => {
+    const t = tiered(
+      n('literal', 'number', F(100)),
+      tieredDef(n('literal', 'number', F(10)), n('literal', 'number', F(0))),
+      tieredDef(n('literal', 'number', F(10)), n('literal', 'number', F(0))),
+      tieredDef(n('literal', 'number', F(80)), n('literal', 'number', F(0))),
+      tieredDef(n('literal', 'number', F(1)), n('literal', 'number', F(10)))
+    );
+    expect(await runAST(block(t))).toMatchObject({
+      type: T.number(),
+      value: F(0),
+    });
+  });
+
+  it('zeroes when all tiers are zero except for the bigger than the argument ones and theres a rest', async () => {
+    const t = tiered(
+      n('literal', 'number', F(100)),
+      tieredDef(n('literal', 'number', F(10)), n('literal', 'number', F(0))),
+      tieredDef(n('literal', 'number', F(10)), n('literal', 'number', F(0))),
+      tieredDef(n('literal', 'number', F(70)), n('literal', 'number', F(0))),
+      tieredDef(r('rest'), c('*', r('tier'), n('literal', 'number', F(7))))
+    );
+    expect(await runAST(block(t))).toMatchObject({
+      type: T.number(),
+      value: F(70),
+    });
   });
 });

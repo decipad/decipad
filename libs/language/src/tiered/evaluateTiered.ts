@@ -1,9 +1,9 @@
 /* eslint-disable no-loop-func */
 /* eslint-disable no-await-in-loop */
-import FFraction, { ZERO } from '@decipad/fraction';
-import { evaluate, FractionValue, fromJS, Realm, Value } from '../interpreter';
+import FFraction, { min, ZERO } from '@decipad/fraction';
+import { evaluate, FractionValue, Realm, Value } from '../interpreter';
 import { AST } from '../parser';
-import { getIdentifierString, getInstanceof, l } from '../utils';
+import { getIdentifierString, getInstanceof } from '../utils';
 import { predicateSymbols } from './inferTiered';
 
 interface Predicates {
@@ -33,6 +33,22 @@ const collectTieredDef = (
   return [predicateOrTier, result];
 };
 
+const evaluateTier = async (
+  realm: Realm,
+  tierValueExp: AST.Expression,
+  tierSize: FFraction
+): Promise<FFraction> => {
+  return realm.stack.withPush(async () => {
+    const tierSizeValue = FractionValue.fromValue(tierSize);
+    realm.stack.set('tier', tierSizeValue);
+    realm.stack.set('slice', tierSizeValue);
+    return getInstanceof(
+      (await evaluate(realm, tierValueExp)).getData(),
+      FFraction
+    );
+  });
+};
+
 export const evaluateTiered = async (
   realm: Realm,
   node: AST.Tiered
@@ -59,7 +75,7 @@ export const evaluateTiered = async (
   // evaluate
   let remaining = initialNumber;
   let acc = ZERO;
-  while (remaining.compare(ZERO) > 0) {
+  while (remaining.compare(ZERO) > 0 && tiers.length) {
     const tier = tiers.shift();
     if (tier) {
       const [tierSizeExp, tierValueExp] = tier;
@@ -67,27 +83,20 @@ export const evaluateTiered = async (
         (await evaluate(realm, tierSizeExp)).getData(),
         FFraction
       );
-      if (tierSize && tierSize.compare(remaining) <= 0) {
-        await realm.stack.withPush(async () => {
-          const tierSizeValue = fromJS(tierSize);
-          realm.stack.set('tier', tierSizeValue);
-          realm.stack.set('slice', tierSizeValue);
-          remaining = remaining.sub(tierSize);
-          const tierResultValue = getInstanceof(
-            (await evaluate(realm, tierValueExp)).getData(),
-            FFraction
-          );
-          acc = acc.add(tierResultValue);
-        });
+      if (tierSize) {
+        const slice = min(remaining, tierSize);
+        const tierResult = await evaluateTier(realm, tierValueExp, slice);
+        acc = acc.add(tierResult);
+        remaining = remaining.sub(slice);
       }
-    } else {
-      const { rest } = predicates;
-      if (rest) {
-        tiers.push([l(remaining), rest]);
-      } else {
-        // no rest, we must signal to have finished
-        remaining = ZERO;
-      }
+    }
+  }
+
+  if (remaining.compare(ZERO) > 0) {
+    const { rest } = predicates;
+    if (rest) {
+      const restValue = await evaluateTier(realm, rest, remaining);
+      acc = acc.add(restValue);
     }
   }
 
