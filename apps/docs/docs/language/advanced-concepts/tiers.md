@@ -39,7 +39,7 @@ As the sales cross the `$100,000` mark, the sales comission goes from `5%` to `7
 
 Let's unpack the syntax.
 
-* The Tier syntax looks a lot like the table sintax, but you will need to specify `<YourNumber>` for evaluation.
+* The Tier syntax looks a lot like the table syntax, but you will need to specify `<YourNumber>` for evaluation.
 
 * Inside `{}` and before `:`, you can specify each tier threashold.
 
