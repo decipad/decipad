@@ -119,7 +119,7 @@ export const evaluateTiered = async (
       (await evaluate(realm, predicates.min)).getData(),
       FFraction
     );
-    acc = min(acc, minimumValue);
+    acc = max(acc, minimumValue);
   }
 
   if (predicates.max) {
@@ -127,7 +127,7 @@ export const evaluateTiered = async (
       (await evaluate(realm, predicates.max)).getData(),
       FFraction
     );
-    acc = max(acc, maximumValue);
+    acc = min(acc, maximumValue);
   }
 
   return FractionValue.fromValue(acc);
