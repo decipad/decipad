@@ -4,7 +4,7 @@ sidebar_position: 330
 
 # Tiers & Slices
 
-There are a lot of instances where you use a formula on a number until a certain limit and different formulas as that number grows.
+There are a lot of instances when you need to use a formula on a number until a certain threshold and other formulas as that number grows.
 
 For examples:
 
