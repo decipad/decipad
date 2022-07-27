@@ -58,7 +58,7 @@ tiers <YourNumber> {
 }
 ```
 
-Optionally, you can specify a maximum and minimum value for your tier system. No matter how big or small your result may be, your tier system will always return between these boudaries.
+Optionally, you can specify a maximum and minimum value for your tier system. No matter how big or small your result may be, your tier system will always return between these boundaries.
 
 Check this conceptual example:
 
