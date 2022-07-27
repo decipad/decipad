@@ -20,7 +20,6 @@ export const Paragraph: PlateComponent = ({
   const readOnly = useIsEditorReadOnly();
 
   const selected = useSelected();
-
   // If notebook is empty, we display the placeholder, even if not selected.
   const needPlaceholder =
     !readOnly &&

@@ -1,13 +1,8 @@
 import { MyEditor, ELEMENT_H1 } from '@decipad/editor-types';
-import { getParentNode } from '@udecode/plate';
+import { getParentNode, moveSelection } from '@udecode/plate';
 import { isElementOfType } from '@decipad/editor-utils';
 import { Range } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
-
-/*
- * Prevents the abiltiy from pressing enter on the title,
- * Unless the cursor is at the very end of the title.
- */
 
 export const createPreventEnterHeaderPlugin = createOnKeyDownPluginFactory({
   name: 'PREVENT_ENTER_HEADER',
@@ -28,6 +23,9 @@ export const createPreventEnterHeaderPlugin = createOnKeyDownPluginFactory({
     ) {
       event.preventDefault();
       event.stopPropagation();
+      moveSelection(editor, {
+        distance: 1,
+      });
     }
   },
 });
