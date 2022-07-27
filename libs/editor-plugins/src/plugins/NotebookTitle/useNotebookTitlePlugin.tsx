@@ -29,7 +29,7 @@ export const useNotebookTitlePlugin = ({
 
           if (newTitle !== lastNotebookTitle.current) {
             lastNotebookTitle.current = newTitle;
-            onNotebookTitleChangeDebounced(newTitle);
+            //onNotebookTitleChangeDebounced(newTitle);
           }
         } catch (err) {
           console.error('Error in onChangeNotebookTitle', err);

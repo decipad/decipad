@@ -28,8 +28,8 @@ export const useCreateEditor = ({
   });
 
   const editorPlugins = useMemo(
-    () => computer && [...configuration.plugins(computer), notebookTitlePlugin],
-    [computer, notebookTitlePlugin]
+    () => computer && [...configuration.plugins(computer)],
+    [computer]
   );
 
   const editor = useMemo(

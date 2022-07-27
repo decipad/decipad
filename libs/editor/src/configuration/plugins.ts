@@ -99,7 +99,7 @@ export const plugins = (computer: Computer) =>
       createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
       createNormalizeColumnsPlugin(),
       createNodeIdPlugin({ options: { idCreator: nanoid } }),
-      createPreventEnterHeaderPlugin(),
+      //createPreventEnterHeaderPlugin(),
 
       // block manipulation
       createExitBreakPlugin({ options: exitBreakOptions }),

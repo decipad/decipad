@@ -30,4 +30,5 @@ module.exports = {
   testRegex: 'src/[^/]*\\.ts$',
 
   testTimeout: debug ? 0 : 60_000,
+  maxWorkers: 4,
 };
