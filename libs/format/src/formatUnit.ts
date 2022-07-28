@@ -11,8 +11,7 @@ import {
   TUnits,
   unitIsSymbol,
 } from '@decipad/language';
-import Fraction from 'fraction.js/bigfraction';
-import produce, { Draft } from 'immer';
+import produce from 'immer';
 import { DeciNumberPart } from './formatNumber';
 
 const TWO = new FFraction(2);
@@ -355,17 +354,6 @@ export function formatUnit<TF extends FractionLike = FFraction>(
   throw new Error('This should not happen its a typescript imposition');
 }
 
-function optimalOrderOfMagnitude(n: FFraction) {
-  const parts = new Intl.NumberFormat('en-US', {
-    notation: 'engineering',
-  }).formatToParts(n.valueOf());
-  const isNegative = parts.some((p) => p.type === 'exponentMinusSign');
-  const exponent = Number(
-    parts.find((p) => p.type === 'exponentInteger')?.value
-  );
-  return isNegative ? -exponent : exponent;
-}
-
 function isUserDefinedUnit<TF extends FractionLike = FFraction>(
   unit: TUnit<TF> | null
 ): boolean {
@@ -388,44 +376,4 @@ export function isUserDefined<TF extends FractionLike = FFraction>(
     return isUserDefinedUnit(unit.args[0]);
   }
   return false;
-}
-
-//
-// labs functions!
-//
-// this function simplifies units
-// it's currently not in use, but we should keep in case
-// in the future we decide to simplify certain functions as users
-// request
-//
-// 0.001 km = 1m (good)
-// 100000 km = 10 megameters (rofl)
-// 100000 weeks = 10 kiloweeks (lol)
-//
-export function humanizeOutputOfValueAdjustingUnit<
-  TF extends FractionLike = FFraction
->(x: FFraction, units: TUnits<TF>): [FFraction, TUnits<TF>] {
-  if (units && !isUserDefinedUnit(units.args[0])) {
-    let firstMultiplier = -1;
-    units.args.forEach((un, i) => {
-      if (un.exp.valueOf() === 1 && firstMultiplier === -1) {
-        firstMultiplier = i;
-      }
-    });
-
-    const orderOf = optimalOrderOfMagnitude(x).valueOf();
-    if (firstMultiplier !== -1) {
-      if (Math.abs(orderOf) >= 3) {
-        const multiplier = new FFraction(10).pow(-orderOf);
-        const newUnit = produce(units, (uns) => {
-          uns.args[firstMultiplier].multiplier = new Fraction(
-            uns.args[firstMultiplier].multiplier
-          ).div(multiplier) as never as Draft<TF>;
-        });
-        return [x.mul(multiplier), newUnit];
-      }
-    }
-  }
-
-  return [x, units];
 }
