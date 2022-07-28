@@ -8,16 +8,16 @@ import {
 import produce, { Draft } from 'immer';
 import pluralize from 'pluralize';
 import {
+  formatEdgeCaseNumber,
+  isEdgeCaseNumber,
+} from './formatEdgeCaseNumbers';
+import {
   formatUnitAsParts,
   isUserDefined,
   prettyENumbers,
   UnitPart,
 } from './formatUnit';
 import { getCurrency, getPrettyCurrency, hasCurrency } from './getCurrency';
-import {
-  isEdgeCaseNumber,
-  formatEdgeCaseNumber,
-} from './formatEdgeCaseNumbers';
 
 const DEFAULT_PRECISION = 10;
 const MAX_PRECISION = 15;
@@ -34,6 +34,16 @@ const DEFAULT_CURRENCY_OPTIONS: Intl.NumberFormatOptions = {
   compactDisplay: 'long', // 18 thousand instead of 18K
   style: 'currency',
   currencyDisplay: 'narrowSymbol',
+};
+const LONG_NUMBER_OPTIONS: Intl.NumberFormatOptions = {
+  maximumFractionDigits: 20,
+  minimumFractionDigits: 0,
+  notation: 'scientific',
+};
+const OTHER_LONG_NUMBER_OPTIONS: Intl.NumberFormatOptions = {
+  maximumFractionDigits: 20,
+  minimumFractionDigits: 0,
+  notation: 'standard',
 };
 
 export type DeciNumberPart = (
@@ -55,6 +65,51 @@ export type DeciNumber = {
 
 type IntermediateDeciNumber = Omit<DeciNumber, 'asString'>;
 
+function beautifyExponents(partsOf: DeciNumberPart[]): DeciNumberPart[] {
+  let ret: DeciNumberPart[] = [];
+  let unclean = false;
+
+  partsOf.map((e) => {
+    if (
+      e.type === 'exponentInteger' ||
+      e.type === 'exponentMinusSign' ||
+      e.type === 'exponentSeparator'
+    ) {
+      if (!(e.type === 'exponentInteger' && e.value === '0')) {
+        if (e.type === 'exponentSeparator') {
+          ret.push({
+            type: 'exponentSeparator',
+            originalValue: e.value,
+            value: '×10',
+          });
+        } else {
+          ret.push({
+            type: e.type,
+            originalValue: e.value,
+            value: prettyENumbers(e.value),
+          });
+        }
+      } else {
+        // ignore 1E0 which is just 1.
+        unclean = true;
+      }
+    } else {
+      ret.push(e);
+    }
+  });
+
+  ret = ret.filter((_, pos) => {
+    if (unclean) {
+      // remove first exponentSeparator, for style
+      const firstExpAt = ret.findIndex((e) => e.type === 'exponentSeparator');
+      return firstExpAt !== pos;
+    }
+    return true;
+  });
+
+  return ret;
+}
+
 export function partsToString(partsOf: DeciNumberPart[]): string {
   return partsOf
     .reduce(
@@ -70,7 +125,7 @@ export function partsToString(partsOf: DeciNumberPart[]): string {
 }
 
 function isLargeNumber(x: FFraction): boolean {
-  return x.compare(new FFraction(1_000_000_000_000n)) > 0;
+  return x.compare(new FFraction(1_000_000_000_000_000n)) > 0;
 }
 
 export const getIsPrecise = (
@@ -147,11 +202,26 @@ const formatToParts = (
     partsOf = [{ type: 'roughly', value: '~' }, ...partsOf];
   }
 
+  const asStringPrecise = partsToString(formatEdgeCaseNumber(n, MAX_PRECISION));
+  const valOf = n.valueOf();
+
   return {
     isPrecise,
     partsOf: mapParts(partsOf),
     value,
-    asStringPrecise: partsToString(formatEdgeCaseNumber(n, MAX_PRECISION)),
+    asStringPrecise:
+      Math.abs(valOf) > Number.MAX_SAFE_INTEGER
+        ? asStringPrecise
+        : partsToString(
+            beautifyExponents(
+              new Intl.NumberFormat(
+                locale,
+                Math.abs(valOf) > 1e10 || Math.abs(valOf) < 1 / 1e10
+                  ? LONG_NUMBER_OPTIONS
+                  : OTHER_LONG_NUMBER_OPTIONS
+              ).formatToParts(valOf)
+            )
+          ),
   };
 };
 
@@ -348,49 +418,8 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     deciNumber = formatUnitless(locale, fraction);
   }
 
-  let ret: DeciNumberPart[] = [];
-
-  let unclean = false;
-
   const { partsOf } = deciNumber;
-
-  partsOf.map((e) => {
-    if (
-      e.type === 'exponentInteger' ||
-      e.type === 'exponentMinusSign' ||
-      e.type === 'exponentSeparator'
-    ) {
-      if (!(e.type === 'exponentInteger' && e.value === '0')) {
-        if (e.type === 'exponentSeparator') {
-          ret.push({
-            type: 'exponentSeparator',
-            originalValue: e.value,
-            value: '×10',
-          });
-        } else {
-          ret.push({
-            type: e.type,
-            originalValue: e.value,
-            value: prettyENumbers(e.value),
-          });
-        }
-      } else {
-        // ignore 1E0 which is just 1.
-        unclean = true;
-      }
-    } else {
-      ret.push(e);
-    }
-  });
-
-  ret = ret.filter((_, pos) => {
-    if (unclean) {
-      // remove first exponentSeparator, for style
-      const firstExpAt = ret.findIndex((e) => e.type === 'exponentSeparator');
-      return firstExpAt !== pos;
-    }
-    return true;
-  });
+  const ret: DeciNumberPart[] = beautifyExponents(partsOf);
 
   return { ...deciNumber, asString: partsToString(ret), partsOf: ret };
 }

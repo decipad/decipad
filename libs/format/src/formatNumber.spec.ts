@@ -56,8 +56,8 @@ describe('formatNumber', () => {
         expect(isPrecise).toBe(true);
       });
 
-      it('1.001 = 1 [1.001]', () => {
-        const { isPrecise, partsOf, asString } = formatNumber(
+      it('1.001 = 1 [1.001001001001]', () => {
+        const { isPrecise, partsOf, asString, asStringPrecise } = formatNumber(
           locale,
           null,
           F(1000, 999)
@@ -68,10 +68,11 @@ describe('formatNumber', () => {
           { type: 'integer', value: '1' },
         ]);
         expect(isPrecise).toBe(false);
+        expect(asStringPrecise).toBe('1.001001001001001');
       });
 
-      it('1.11111 = 1.11 [1.11111]', () => {
-        const { isPrecise, partsOf, asString } = formatNumber(
+      it('1.11111 = 1.11 [1.1111]', () => {
+        const { isPrecise, partsOf, asString, asStringPrecise } = formatNumber(
           locale,
           null,
           F(10, 9)
@@ -84,10 +85,11 @@ describe('formatNumber', () => {
         ]);
         expect(asString).toEqual('~1.11');
         expect(isPrecise).toBe(false);
+        expect(asStringPrecise).toBe('1.1111111111111112');
       });
 
-      it('0.(3) = 0.33', () => {
-        const { isPrecise, partsOf, asString } = formatNumber(
+      it('0.(3) = 0.33 [0.3333]', () => {
+        const { isPrecise, partsOf, asString, asStringPrecise } = formatNumber(
           locale,
           null,
           F(1, 3)
@@ -100,10 +102,11 @@ describe('formatNumber', () => {
           { type: 'fraction', value: '33' },
         ]);
         expect(isPrecise).toBe(false);
+        expect(asStringPrecise).toBe('0.3333333333333333');
       });
 
-      it('1/27.932.716.234.532.345.672.234.567 = 0', () => {
-        const { isPrecise, partsOf, asString } = formatNumber(
+      it('1/27.932.716.234.532.345.672.234.567 = 0 [0.000000000000000]', () => {
+        const { isPrecise, partsOf, asString, asStringPrecise } = formatNumber(
           locale,
           null,
           F(1n, 27932716234532345672234567n)
@@ -116,10 +119,11 @@ describe('formatNumber', () => {
           { type: 'fraction', value: '00' },
         ]);
         expect(isPrecise).toBe(false);
+        expect(asStringPrecise).toBe('3.5800313567920443×10⁻²⁶');
       });
 
-      it('1,000 in 56 parts = 17.86 [17.85714]', () => {
-        const { isPrecise, partsOf, asString } = formatNumber(
+      it('1,000 in 56 parts = 17.86 [17.857142857142857]', () => {
+        const { isPrecise, partsOf, asString, asStringPrecise } = formatNumber(
           locale,
           null,
           F(1000, 56)
@@ -132,6 +136,7 @@ describe('formatNumber', () => {
         ]);
         expect(asString).toEqual('~17.86');
         expect(isPrecise).toBe(false);
+        expect(asStringPrecise).toBe('17.857142857142858');
       });
 
       it('1/100 = 0.01', () => {
@@ -159,8 +164,8 @@ describe('formatNumber', () => {
         expect(asString).toEqual('1 million');
       });
 
-      it('1,000,001 = 1 million', () => {
-        const { isPrecise, partsOf, asString } = formatNumber(
+      it('1,000,001 = 1 million [1000001]', () => {
+        const { isPrecise, partsOf, asString, asStringPrecise } = formatNumber(
           locale,
           null,
           F(1000001)
@@ -173,6 +178,7 @@ describe('formatNumber', () => {
         ]);
         expect(asString).toEqual('~1 million');
         expect(isPrecise).toBe(false);
+        expect(asStringPrecise).toBe('1,000,001');
       });
 
       it('1,010,000 = 1.01 million', () => {
@@ -180,9 +186,14 @@ describe('formatNumber', () => {
         expect(asString).toEqual('1.01 million');
       });
 
-      it('1,000,567 = 1 million [1,000,567]', () => {
-        const { asString } = formatNumber(locale, null, F(1000567));
+      it('1,000,567 = 1 million [1000567]', () => {
+        const { asString, asStringPrecise } = formatNumber(
+          locale,
+          null,
+          F(1000567)
+        );
         expect(asString).toEqual('~1 million');
+        expect(asStringPrecise).toEqual('1,000,567');
         expect(formatNumber(locale, null, F(1000567))).toMatchObject({
           isPrecise: false,
           asString: '~1 million',
@@ -206,6 +217,23 @@ describe('formatNumber', () => {
         expect(asString).toEqual('1 billion');
       });
 
+      it('1,000,000,001 = 1 billion [1000000001]', () => {
+        const { isPrecise, partsOf, asString, asStringPrecise } = formatNumber(
+          locale,
+          null,
+          F(1000000001)
+        );
+        expect(partsOf).toEqual([
+          { type: 'roughly', value: '~' },
+          { type: 'integer', value: '1' },
+          { type: 'literal', value: ' ' },
+          { type: 'compact', value: 'billion' },
+        ]);
+        expect(asString).toEqual('~1 billion');
+        expect(isPrecise).toBe(false);
+        expect(asStringPrecise).toBe('1,000,000,001');
+      });
+
       it('1,000,000,000 = 1 trillion', () => {
         const { partsOf, asString } = formatNumber(
           locale,
@@ -218,6 +246,40 @@ describe('formatNumber', () => {
           { type: 'compact', value: 'trillion' },
         ]);
         expect(asString).toEqual('1 trillion');
+      });
+
+      it('1,000,000,000,001 = 1 trillion [1000000000001]', () => {
+        const { isPrecise, partsOf, asString, asStringPrecise } = formatNumber(
+          locale,
+          null,
+          F(1000000000001n)
+        );
+        expect(isPrecise).toBe(false);
+        expect(asStringPrecise).toBe('1.000000000001×10¹²');
+        expect(asString).toEqual('~1 trillion');
+        expect(partsOf).toEqual([
+          { type: 'roughly', value: '~' },
+          { type: 'integer', value: '1' },
+          { type: 'literal', value: ' ' },
+          { type: 'compact', value: 'trillion' },
+        ]);
+      });
+
+      it('1,000,000,000,000,001 = ~1×10¹⁵', () => {
+        const { isPrecise, partsOf, asString, asStringPrecise } = formatNumber(
+          locale,
+          null,
+          F(1000000000000001n)
+        );
+        expect(isPrecise).toBe(false);
+        expect(asStringPrecise).toBe('1.000000000000001×10¹⁵');
+        expect(asString).toEqual('~1×10¹⁵');
+        expect(partsOf).toEqual([
+          { type: 'roughly', value: '~' },
+          { type: 'integer', value: '1' },
+          { originalValue: 'E', type: 'exponentSeparator', value: '×10' },
+          { originalValue: '15', type: 'exponentInteger', value: '¹⁵' },
+        ]);
       });
 
       it('100,000,000,000,000,000,000,000,000,000,000,000 = 100×10⁻³³', () => {
@@ -244,8 +306,8 @@ describe('formatNumber', () => {
         ]);
       });
 
-      it('-1/100,000,000,000,000,000,000,000,000,000,000,000 = 0', () => {
-        const { asString, partsOf } = formatNumber(
+      it('-1/100,000,000,000,000,000,000,000,000,000,000,000 = 0 [-0.000000000000000]', () => {
+        const { asString, partsOf, asStringPrecise } = formatNumber(
           locale,
           null,
           F(-1, 100000000000000000000000000000000000n)
@@ -255,10 +317,11 @@ describe('formatNumber', () => {
           { type: 'integer', value: '-0.00' },
         ]);
         expect(asString).toEqual('~-0.00');
+        expect(asStringPrecise).toEqual('-1×10⁻³⁵');
       });
 
-      it('1/100,000,000,000,000,000,000,000,000,000,000,000 = 0', () => {
-        const { isPrecise, asString, partsOf } = formatNumber(
+      it('1/100,000,000,000,000,000,000,000,000,000,000,000 = 0 [0.000000000000000]', () => {
+        const { isPrecise, asString, partsOf, asStringPrecise } = formatNumber(
           locale,
           null,
           F(1, 100000000000000000000000000000000000n)
@@ -270,6 +333,7 @@ describe('formatNumber', () => {
           { type: 'fraction', value: '00' },
         ]);
         expect(asString).toEqual('~0.00');
+        expect(asStringPrecise).toBe('1×10⁻³⁵');
         expect(isPrecise).toEqual(false);
       });
     });
@@ -676,9 +740,13 @@ describe('formatNumber', () => {
         expect(asString).toEqual('¥100K');
       });
 
-      it('100,000,000 / 13 Euros = €7.69M', () => {
+      it('100,000,000 / 13 Euros = €7.69M [7692307.692307692307692]', () => {
         const [nr, unit] = makeFractionUnitTuple(F(100000000, 13), 'eur');
-        const { partsOf, asString } = formatNumber(locale, unit, nr);
+        const { partsOf, asString, asStringPrecise } = formatNumber(
+          locale,
+          unit,
+          nr
+        );
         expect(partsOf).toEqual([
           { type: 'roughly', value: '~' },
           { type: 'currency', value: '€' },
@@ -687,12 +755,17 @@ describe('formatNumber', () => {
           { type: 'fraction', value: '69' },
           { type: 'compact', value: 'M' },
         ]);
-        expect(asString).toEqual('~€7.69M');
+        expect(asString).toEqual('~€7.69M'); // -> precise
+        expect(asStringPrecise).toEqual('7,692,307.692307692');
       });
 
-      it('1,404,000 $ = $1.4M', () => {
+      it('1,404,000 $ = $1.4M [1404000]', () => {
         const [nr, unit] = makeFractionUnitTuple(F(1404000), 'usd');
-        const { partsOf, asString } = formatNumber(locale, unit, nr);
+        const { partsOf, asString, asStringPrecise } = formatNumber(
+          locale,
+          unit,
+          nr
+        );
         expect(partsOf).toEqual([
           { type: 'roughly', value: '~' },
           { type: 'currency', value: '$' },
@@ -702,11 +775,16 @@ describe('formatNumber', () => {
           { type: 'compact', value: 'M' },
         ]);
         expect(asString).toEqual('~$1.4M');
+        expect(asStringPrecise).toEqual('1,404,000');
       });
 
-      it('1,000 gbp in 56 parts = £17.86 each', () => {
+      it('1,000 gbp in 56 parts = £17.86 each [17.857142857142857]', () => {
         const [nr, unit] = makeFractionUnitTuple(F(1000, 56), 'gbp');
-        const { partsOf, asString } = formatNumber(locale, unit, nr);
+        const { partsOf, asString, asStringPrecise } = formatNumber(
+          locale,
+          unit,
+          nr
+        );
         expect(partsOf).toEqual([
           { type: 'roughly', value: '~' },
           { type: 'currency', value: '£' },
@@ -715,11 +793,12 @@ describe('formatNumber', () => {
           { type: 'fraction', value: '86' },
         ]);
         expect(asString).toEqual('~£17.86');
+        expect(asStringPrecise).toEqual('17.857142857142858');
       });
 
-      it('$0.001 = $0 [$0.001]', () => {
+      it('$0.001 = $0 [0.001]', () => {
         const [nr, unit] = makeFractionUnitTuple(F(1, 1000), 'usd');
-        const { asString } = formatNumber(locale, unit, nr);
+        const { asString, asStringPrecise } = formatNumber(locale, unit, nr);
         expect(formatNumber(locale, unit, nr)).toEqual({
           isPrecise: false,
           asString: '~$0',
@@ -732,6 +811,7 @@ describe('formatNumber', () => {
           ],
         });
         expect(asString).toEqual('~$0');
+        expect(asStringPrecise).toEqual('0.001');
       });
 
       it('$0.001k = $1', () => {
@@ -1204,35 +1284,37 @@ describe('formatNumber', () => {
   });
 });
 
-it('detects if the number can be displayed precisely when abbreviated', () => {
-  // Precision determined by fractional number length
-  expect(getIsPrecise(new FFraction(123.34))).toEqual(true);
-  expect(getIsPrecise(new FFraction(123.345))).toEqual(false);
-  expect(getIsPrecise(new FFraction(1.256))).toEqual(false);
-  expect(getIsPrecise(new FFraction(10, 4), 2)).toEqual(true);
+describe('detects if the number can be displayed precisely', () => {
+  it('when abbreviated', () => {
+    // Precision determined by fractional number length
+    expect(getIsPrecise(new FFraction(123.34))).toEqual(true);
+    expect(getIsPrecise(new FFraction(123.345))).toEqual(false);
+    expect(getIsPrecise(new FFraction(1.256))).toEqual(false);
+    expect(getIsPrecise(new FFraction(10, 4), 2)).toEqual(true);
 
-  // Larger-than-1000 numbers have 3 digits available for precision,
-  // the rest must be zero.
-  expect(getIsPrecise(new FFraction(678n))).toEqual(true);
-  expect(getIsPrecise(new FFraction(6780n))).toEqual(true);
-  expect(getIsPrecise(new FFraction(67800n))).toEqual(true);
-  expect(getIsPrecise(new FFraction(6700n))).toEqual(true);
-  expect(getIsPrecise(new FFraction(67000n))).toEqual(true);
-  expect(getIsPrecise(new FFraction(670000n))).toEqual(true);
-  expect(getIsPrecise(new FFraction(678000n))).toEqual(true);
-  expect(getIsPrecise(new FFraction(678900n))).toEqual(false);
+    // Larger-than-1000 numbers have 3 digits available for precision,
+    // the rest must be zero.
+    expect(getIsPrecise(new FFraction(678n))).toEqual(true);
+    expect(getIsPrecise(new FFraction(6780n))).toEqual(true);
+    expect(getIsPrecise(new FFraction(67800n))).toEqual(true);
+    expect(getIsPrecise(new FFraction(6700n))).toEqual(true);
+    expect(getIsPrecise(new FFraction(67000n))).toEqual(true);
+    expect(getIsPrecise(new FFraction(670000n))).toEqual(true);
+    expect(getIsPrecise(new FFraction(678000n))).toEqual(true);
+    expect(getIsPrecise(new FFraction(678900n))).toEqual(false);
 
-  // Repeating fractions
-  expect(getIsPrecise(new FFraction(1, 3))).toEqual(false);
-  expect(getIsPrecise(new FFraction(1_000, 3))).toEqual(false);
-  expect(getIsPrecise(new FFraction(10_000_000, 3))).toEqual(false);
+    // Repeating fractions
+    expect(getIsPrecise(new FFraction(1, 3))).toEqual(false);
+    expect(getIsPrecise(new FFraction(1_000, 3))).toEqual(false);
+    expect(getIsPrecise(new FFraction(10_000_000, 3))).toEqual(false);
 
-  // Edge cases
-  expect(getIsPrecise(new FFraction(1230))).toEqual(true);
-  expect(getIsPrecise(new FFraction(1234))).toEqual(false);
+    // Edge cases
+    expect(getIsPrecise(new FFraction(1230))).toEqual(true);
+    expect(getIsPrecise(new FFraction(1234))).toEqual(false);
 
-  // Too many integers
-  expect(getIsPrecise(new FFraction(123.34))).toEqual(true);
-  expect(getIsPrecise(new FFraction(1230.34))).toEqual(false);
-  expect(getIsPrecise(new FFraction(1234.34))).toEqual(false);
+    // Too many integers
+    expect(getIsPrecise(new FFraction(123.34))).toEqual(true);
+    expect(getIsPrecise(new FFraction(1230.34))).toEqual(false);
+    expect(getIsPrecise(new FFraction(1234.34))).toEqual(false);
+  });
 });
