@@ -175,8 +175,9 @@ Here `MyIncome`is `£85,000`instead of `£52,000` and my taxes are going to be `
 
 To make these calculations easier, you can also use a table:
 
-<img width="529" alt="Captura de ecrã 2022-07-28, às 12 53 37" src="https://user-images.githubusercontent.com/12210180/181501145-d4bd8ebd-8e9e-4257-9ab7-81514779a797.png">
 
+
+![image](https://user-images.githubusercontent.com/12210180/181501145-d4bd8ebd-8e9e-4257-9ab7-81514779a797.png)
 
 ------
 
