@@ -25,7 +25,7 @@ const MAX_PRECISION = 15;
 const DEFAULT_NUMBER_OPTIONS: Intl.NumberFormatOptions = {
   maximumFractionDigits: 2,
   minimumFractionDigits: 0,
-  notation: 'standard',
+  notation: 'compact',
   compactDisplay: 'long', // 18 thousand instead of 18K
 };
 const DEFAULT_CURRENCY_OPTIONS: Intl.NumberFormatOptions = {
@@ -49,7 +49,7 @@ export type DeciNumber = {
   isPrecise: boolean;
   value: number;
   asString: string;
-  asStringExact: string;
+  asStringPrecise: string;
   partsOf: DeciNumberPart[];
 };
 
@@ -78,6 +78,9 @@ export const getIsPrecise = (
   places = 2,
   largeNumbersGetAbbreviated = true
 ): boolean => {
+  // eslint-disable-next-line no-param-reassign
+  n = n.abs();
+
   // Is this fraction equal to itself rounded?
   if (!n.equals(n.round(places))) {
     return false;
@@ -89,17 +92,24 @@ export const getIsPrecise = (
 
   // else, 1 100 001 will be displayed as 1.1M, the 1-off is imprecision. Let's go
 
-  const integerStr = n.toString().split('.')[0];
+  const [integerStr, fractionStr] = n.toString().split('.');
 
-  if (integerStr.length < 4) {
+  if (integerStr.length <= 3) {
     return true;
   }
 
-  if (!/^\d{0,3}0*?$/.test(integerStr)) {
+  if (fractionStr) {
+    // The number is larger than 999 so it's at least going to use K.
+    // When K is used the fractional part disappears.
     return false;
   }
 
-  return true;
+  // 678_000 is not rounded but 67_800 is :'(
+  if (/^\d\d\d0*$/.test(integerStr)) {
+    return true;
+  }
+
+  return false;
 };
 
 const formatToParts = (
@@ -141,7 +151,7 @@ const formatToParts = (
     isPrecise,
     partsOf: mapParts(partsOf),
     value,
-    asStringExact: partsToString(formatEdgeCaseNumber(n, MAX_PRECISION)),
+    asStringPrecise: partsToString(formatEdgeCaseNumber(n, MAX_PRECISION)),
   };
 };
 
@@ -155,7 +165,7 @@ function formatCurrency<TF extends FractionLike = FFraction>(
   const numberFormatOptions: Intl.NumberFormatOptions = {
     ...DEFAULT_CURRENCY_OPTIONS,
     currency: (currency.baseQuantity || currency.unit).toLocaleUpperCase(),
-    notation: isLargeNumber(fraction) ? 'engineering' : 'standard',
+    notation: isLargeNumber(fraction) ? 'engineering' : 'compact',
   };
 
   return formatToParts(locale, numberFormatOptions, fraction, (parts) =>

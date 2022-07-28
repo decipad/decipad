@@ -29,5 +29,5 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
     return trigger;
   }
 
-  return <Tooltip trigger={trigger}>{formatted.asStringExact}</Tooltip>;
+  return <Tooltip trigger={trigger}>{formatted.asStringPrecise}</Tooltip>;
 };
