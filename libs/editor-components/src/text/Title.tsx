@@ -24,6 +24,15 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
       const path = findNodePath(editor, element.children[0]);
       if (path) {
         focusEditor(editor);
+        /*
+         * This was breaking when the cursor was at offset 0.
+         * This component is being remounted multiple times, I believe because
+         * slate is trying to make a new H1 but our plugins are preventing it.
+        select(editor, {
+          path,
+          offset: 0,
+        });
+        */
         setShouldAutofocus(false);
       }
     }
