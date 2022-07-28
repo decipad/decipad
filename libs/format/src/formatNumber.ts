@@ -128,6 +128,10 @@ function isLargeNumber(x: FFraction): boolean {
   return x.compare(new FFraction(1_000_000_000_000_000n)) > 0;
 }
 
+function isLessThan10k(x: FFraction): boolean {
+  return x.compare(new FFraction(10_000n)) < 0;
+}
+
 export const getIsPrecise = (
   n: FFraction,
   places = 2,
@@ -199,7 +203,7 @@ const formatToParts = (
   }
 
   if (!isPrecise) {
-    partsOf = [{ type: 'roughly', value: '~' }, ...partsOf];
+    partsOf = [{ type: 'roughly', value: '≈' }, ...partsOf];
   }
 
   const asStringPrecise = partsToString(formatEdgeCaseNumber(n, MAX_PRECISION));
@@ -235,7 +239,11 @@ function formatCurrency<TF extends FractionLike = FFraction>(
   const numberFormatOptions: Intl.NumberFormatOptions = {
     ...DEFAULT_CURRENCY_OPTIONS,
     currency: (currency.baseQuantity || currency.unit).toLocaleUpperCase(),
-    notation: isLargeNumber(fraction) ? 'engineering' : 'compact',
+    notation: isLargeNumber(fraction)
+      ? 'engineering'
+      : isLessThan10k(fraction)
+      ? 'standard'
+      : 'compact',
   };
 
   return formatToParts(locale, numberFormatOptions, fraction, (parts) =>
@@ -258,6 +266,8 @@ function formatUnitless(
     (fraction.mod(10).compare(0) !== 0 &&
       fraction.compare(new FFraction(0.01)) < 0)
       ? { notation: 'engineering' }
+      : isLessThan10k(fraction)
+      ? { notation: 'standard' }
       : {}),
   };
 
@@ -273,6 +283,9 @@ function formatUserDefinedUnit<TF extends FractionLike = FFraction>(
 
   if (isLargeNumber(fraction)) {
     args.notation = 'engineering';
+  }
+  if (isLessThan10k(fraction)) {
+    args.notation = 'standard';
   }
   args.style = 'unit';
   // NumberFormat doesnt accept crazy units
@@ -306,6 +319,10 @@ function formatAnyUnit<TF extends FractionLike = FFraction>(
 
   if (isLargeNumber(fraction)) {
     args.notation = 'engineering';
+  }
+
+  if (isLessThan10k(fraction)) {
+    args.notation = 'standard';
   }
 
   return formatToParts(locale, args, fraction, (parts) => {
