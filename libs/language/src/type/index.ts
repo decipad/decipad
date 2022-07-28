@@ -23,6 +23,7 @@ import {
   withAtParentIndex,
   isPrimitive,
   canAddTableColumn,
+  sharePercentage,
 } from './checks';
 import { InferError, ErrSpec } from './InferError';
 import {
@@ -56,6 +57,7 @@ export class Type {
 
   type: PrimitiveTypeName | null = null;
   unit: Units | null = null;
+  numberFormat: AST.NumberFormat | null = null;
 
   date: Time.Specificity | null = null;
 
@@ -80,6 +82,8 @@ export class Type {
 
   // Functions are impossible types with functionness = true
   functionness = false;
+  functionName: string | undefined;
+  functionArgCount: number | undefined;
 
   // Set to true when no data will be present. Used for empty blocks
   nothingness = false;
@@ -223,5 +227,9 @@ export class Type {
 
   divideUnit(divideBy: Units | number | null): Type {
     return divideUnit(this, divideBy);
+  }
+
+  sharePercentage(other: Type) {
+    return sharePercentage(this, other);
   }
 }

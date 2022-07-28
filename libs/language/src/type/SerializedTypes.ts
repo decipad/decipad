@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/ban-types */
 import type { Time } from '../date';
+import { AST } from '../parser';
 import type { ErrSpec } from './InferError';
 import type { SerializedType, SerializedUnits } from './SerializedType';
 
@@ -25,7 +27,17 @@ export type Row = SType<{
 }>;
 
 // Non-groups
-export type Number = SType<{ kind: 'number'; unit: SerializedUnits | null }>;
+export type Number =
+  | SType<{
+      kind: 'number';
+      unit: SerializedUnits | null;
+      numberFormat?: null;
+    }>
+  | SType<{
+      kind: 'number';
+      numberFormat: AST.NumberFormat;
+      unit?: null;
+    }>;
 export type Boolean = SType<{ kind: 'boolean' }>;
 export type String = SType<{ kind: 'string' }>;
 export type Date = SType<{ kind: 'date'; date: Time.Specificity }>;
@@ -34,5 +46,9 @@ export type Range = SType<{ kind: 'range'; rangeOf: SerializedType }>;
 // Oddball
 export type Nothing = SType<{ kind: 'nothing' }>; // No-op
 export type Anything = SType<{ kind: 'anything' }>; // Top type
-export type Function = SType<{ kind: 'function' }>;
+export type Function = SType<{
+  kind: 'function';
+  name: string;
+  argCount: number | undefined;
+}>;
 export type TypeError = SType<{ kind: 'type-error'; errorCause: ErrSpec }>;
