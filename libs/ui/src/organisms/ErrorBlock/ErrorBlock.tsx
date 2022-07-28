@@ -45,7 +45,7 @@ export interface ErrorBlockProps {
 
 export const ErrorBlock: React.FC<ErrorBlockProps> = ({
   type,
-  onDelete,
+  onDelete = () => {},
   onUndo = () => {},
 }: ErrorBlockProps) => {
   return (
