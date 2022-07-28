@@ -10,6 +10,7 @@ import { Subject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
 import * as components from './components';
 import { useWriteLock } from './utils/useWriteLock';
+import { Editable } from './components/Editable';
 
 export interface EditorProps {
   notebookId: string;
@@ -72,6 +73,9 @@ export const Editor = (props: EditorProps) => {
               }}
               disableCorePlugins={{
                 history: true,
+              }}
+              renderEditable={(editable) => {
+                return <Editable>{editable}</Editable>;
               }}
             >
               <InsidePlate {...props} containerRef={containerRef} />
