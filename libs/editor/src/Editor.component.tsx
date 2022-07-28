@@ -4,13 +4,13 @@ import {
 } from '@decipad/react-contexts';
 import { atoms, LoadingFilter } from '@decipad/ui';
 import { RefObject, useCallback, useRef, useState } from 'react';
+import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { Plate } from '@udecode/plate';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import { Subject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
 import * as components from './components';
 import { useWriteLock } from './utils/useWriteLock';
-import { Editable } from './components/Editable';
 
 export interface EditorProps {
   notebookId: string;
@@ -49,6 +49,7 @@ export const Editor = (props: EditorProps) => {
   }, [changeSubject]);
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
+  const [animate] = useAutoAnimate<HTMLDivElement>();
 
   if (!loaded || !editor) {
     return <atoms.EditorPlaceholder />;
@@ -70,12 +71,10 @@ export const Editor = (props: EditorProps) => {
                 // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
                 // The rest are controlled via EditorReadOnlyContext.
                 readOnly: isWritingLocked,
+                parentRef: animate,
               }}
               disableCorePlugins={{
                 history: true,
-              }}
-              renderEditable={(editable) => {
-                return <Editable>{editable}</Editable>;
               }}
             >
               <InsidePlate {...props} containerRef={containerRef} />
