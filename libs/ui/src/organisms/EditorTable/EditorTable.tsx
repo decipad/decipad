@@ -2,6 +2,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
+import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { Table } from '..';
 import { AddTableRowButton } from '../../molecules';
 import { editorLayout } from '../../styles';
@@ -90,6 +91,8 @@ export const EditorTable: FC<EditorTableProps> = ({
   smartRow,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
+  const [animateTableBody] = useAutoAnimate<HTMLTableSectionElement>();
+  const [animateTableHead] = useAutoAnimate<HTMLTableSectionElement>();
 
   return (
     <TableStyleContext.Provider
@@ -109,8 +112,8 @@ export const EditorTable: FC<EditorTableProps> = ({
               tableWidth={tableWidth}
               isSelectingCell={isSelectingCell}
             >
-              <thead>{thead}</thead>
-              <tbody>{tbody}</tbody>
+              <thead ref={animateTableHead}>{thead}</thead>
+              <tbody ref={animateTableBody}>{tbody}</tbody>
               <tfoot contentEditable={false}>
                 {smartRow}
                 <AddTableRowButton
