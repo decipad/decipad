@@ -112,7 +112,7 @@ export const EditorTable: FC<EditorTableProps> = ({
         <div css={wrapperInnerStyles}>
           <div css={tableCaptionWrapperStyles}>{caption}</div>
 
-          <div css={tableWrapperStyles} contentEditable={false}>
+          <div css={tableWrapperStyles}>
             <div css={tableOverflowStyles} contentEditable={false} />
             <Table
               dropRef={dropRef}

@@ -93,7 +93,6 @@ export const Table = ({
   isSelectingCell,
 }: TableProps): ReturnType<FC> => (
   <table
-    contentEditable={true}
     ref={dropRef}
     css={[
       tableBaseStyles,
