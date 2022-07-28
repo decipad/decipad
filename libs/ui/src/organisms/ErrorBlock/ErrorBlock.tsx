@@ -39,7 +39,7 @@ const buttonRow = css({
 
 export interface ErrorBlockProps {
   readonly type: 'error' | 'warning';
-  readonly onDelete: () => void;
+  readonly onDelete?: () => void;
   readonly onUndo?: () => void;
 }
 
