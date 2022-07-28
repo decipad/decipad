@@ -56,11 +56,11 @@ it('can narrow `anything`', () => {
 it('can narrow units', () => {
   const meters = t.number([parseUnit('meters')]);
   expect(narrowTypes(meters, t.number())).toMatchInlineSnapshot(
-    `{"kind":"number","unit":{"type":"units","args":[{"unit":"meters","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":true,"baseQuantity":"length","baseSuperQuantity":"length","thousandsSeparator":","}]}}`
+    `{"kind":"number","unit":{"type":"units","args":[{"unit":"meters","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":true,"baseQuantity":"length","baseSuperQuantity":"length"}]}}`
   );
 
   expect(narrowTypes(meters, meters)).toMatchInlineSnapshot(
-    `{"kind":"number","unit":{"type":"units","args":[{"unit":"meters","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":true,"baseQuantity":"length","baseSuperQuantity":"length","thousandsSeparator":","}]}}`
+    `{"kind":"number","unit":{"type":"units","args":[{"unit":"meters","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":true,"baseQuantity":"length","baseSuperQuantity":"length"}]}}`
   );
 
   expect(
