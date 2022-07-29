@@ -27,6 +27,7 @@ export const FunctionResult: FC<FunctionResultProps> = ({ type }) => {
     AST.Node | null | undefined
   >();
   const [finishedRenderVersion, setFinishedRenderVersion] = useState(false);
+  const [fallback, setFallback] = useState(false);
 
   useEffect(() => {
     const sub = computer
@@ -49,7 +50,7 @@ export const FunctionResult: FC<FunctionResultProps> = ({ type }) => {
     setHighestVarianceMaxX(defaultMaxX);
     setFallback(false);
     setFinishedRenderVersion(false);
-  }, [version]);
+  }, [lastFunctionAst]);
 
   const fn = useCallback(
     async (n: Fraction): Promise<Fraction | undefined> => {
@@ -85,19 +86,17 @@ export const FunctionResult: FC<FunctionResultProps> = ({ type }) => {
     [computer, maxY, type.name]
   );
 
-  const [fallback, setFallback] = useState(false);
-
   const onFinishRender = useCallback(
     (renderedVersion: number, hasValues: boolean, variance: number) => {
       if (finishedRenderVersion) {
         return;
       }
       if (version === renderedVersion && !hasValues) {
+        console.log('no values');
         setFallback(true);
       } else if (variance > hightestVariance && maxX.compare(maxMaxX) < 0) {
         setHighestVariance(hightestVariance);
         setHighestVarianceMaxX(maxX);
-        setVersion((v) => (v || 0) + 1);
         setMaxX(maxX.mul(xStep.pow(version || 1)));
       } else if (maxX.compare(hightestVarianceMaxX) !== 0) {
         setMaxX(hightestVarianceMaxX);

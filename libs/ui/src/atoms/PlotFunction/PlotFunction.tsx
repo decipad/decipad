@@ -78,6 +78,24 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
   const [lastResult, setLastResult] = useState<Fraction | undefined>();
 
   useEffect(() => {
+    if (version != null) {
+      setPoints((p) => p.set(version, ''));
+      setVariance((v) => v.set(version, 0));
+      setInternalVersion((v) => v + 1);
+    }
+  }, [maxX, version]);
+
+  const internalOnFinishRender = useCallback(() => {
+    if (version != null) {
+      onFinishRender(
+        version,
+        !!points.get(version),
+        variance.get(version) ?? 0
+      );
+    }
+  }, [onFinishRender, points, variance, version]);
+
+  useEffect(() => {
     requestAnimationFrame(async () => {
       if (version == null) {
         return;
@@ -122,26 +140,21 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
           return sx;
         });
       } else {
-        onFinishRender(
-          version,
-          !!points.get(version),
-          variance.get(version) ?? 0
-        );
+        internalOnFinishRender();
       }
     });
   }, [
     fn,
+    internalOnFinishRender,
+    lastResult,
     maxX,
     minX,
     placePoint,
+    points,
     sampleInterval,
     sampleX,
     version,
     internalVersion,
-    onFinishRender,
-    points,
-    lastResult,
-    variance,
   ]);
 
   return (
