@@ -1,6 +1,7 @@
 /* eslint-disable no-param-reassign */
 import {
-  ELEMENT_BLOCKQUOTE, ELEMENT_BUBBLE,
+  ELEMENT_BLOCKQUOTE,
+  ELEMENT_BUBBLE,
   ELEMENT_CALLOUT,
   ELEMENT_LIC,
   ELEMENT_LINK,
