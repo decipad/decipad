@@ -12,7 +12,11 @@ interface PlotFunctionProps {
   minY: Fraction;
   maxY: Fraction;
   lineColor?: string;
-  onFinishRender: (version: number, hasValues: boolean) => void;
+  onFinishRender: (
+    version: number,
+    hasValues: boolean,
+    variance: number
+  ) => void;
 }
 
 const margin = 2;
@@ -35,6 +39,7 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
   }
   const [sampleX, setSampleX] = useState<Map<number, Fraction>>(new Map());
   const [points, setPoints] = useState<Map<number, string>>(new Map());
+  const [variance, setVariance] = useState<Map<number, number>>(new Map());
   const [internalVersion, setInternalVersion] = useState(0);
 
   const xScale = useMemo(
@@ -82,6 +87,7 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
         const originalY = await fn(arg);
         if (originalY != null) {
           const [x, y] = placePoint(arg.valueOf(), originalY.valueOf());
+          setLastResult(originalY);
           setPoints((p) => {
             if (version != null) {
               const currentPath = p.get(version) ?? '';
@@ -92,7 +98,13 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
             }
             return p;
           });
-          setLastResult(originalY);
+          setVariance((vMap) => {
+            if (version != null && lastResult) {
+              const v = vMap.get(version) ?? 0;
+              vMap.set(version, v + lastResult.sub(originalY).abs().valueOf());
+            }
+            return vMap;
+          });
         } else if (lastResult && version && points.get(version)) {
           const [x, y] = placePoint(arg.valueOf(), lastResult.valueOf());
           setPoints((p) => {
@@ -110,7 +122,11 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
           return sx;
         });
       } else {
-        onFinishRender(version, !!points.get(version));
+        onFinishRender(
+          version,
+          !!points.get(version),
+          variance.get(version) ?? 0
+        );
       }
     });
   }, [
@@ -125,6 +141,7 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
     onFinishRender,
     points,
     lastResult,
+    variance,
   ]);
 
   return (
