@@ -1,5 +1,5 @@
 import Fraction, { pow } from '@decipad/fraction';
-import { Units, SerializedUnits } from '.';
+import { SerializedUnits, Units } from '.';
 import { F } from '../utils';
 
 function multipliersFor(units: Units | SerializedUnits): Fraction {
@@ -15,7 +15,7 @@ function multipliersFor(units: Units | SerializedUnits): Fraction {
 
 export function convertToMultiplierUnit(
   n: Fraction,
-  units: Units | SerializedUnits | null
+  units?: Units | SerializedUnits | null
 ): Fraction {
   if (!units) {
     return n;

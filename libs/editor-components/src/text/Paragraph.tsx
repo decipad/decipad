@@ -16,8 +16,8 @@ export const Paragraph: PlateComponent = ({
     throw new Error('Paragraph is not a leaf');
   }
 
-  const editor = useTEditorState();
   const readOnly = useIsEditorReadOnly();
+  const editor = useTEditorState();
 
   const selected = useSelected();
 

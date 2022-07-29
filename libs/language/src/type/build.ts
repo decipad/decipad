@@ -1,8 +1,8 @@
 import produce from 'immer';
 import Fraction from '@decipad/fraction';
-import { AST, Time } from '..';
+import { getDefined } from '@decipad/utils';
+import type { AST, Time } from '..';
 import { InferError, Type, PrimitiveTypeName } from '.';
-import { getDefined } from '../utils';
 import { Unit, Units, units } from './unit-type';
 import { timeUnitFromUnit } from '../date';
 
@@ -11,9 +11,16 @@ const primitive = (type: PrimitiveTypeName) =>
     t.type = type;
   });
 
-export const number = (unit: Units | Unit[] | null = null) =>
+export const number = (
+  unit: Units | Unit[] | null = null,
+  numberFormat: AST.NumberFormat | null = undefined
+) =>
   produce(primitive('number'), (t) => {
+    if (unit != null && numberFormat != null) {
+      throw new Error('Cannot specify both unit and numberFormat');
+    }
     t.unit = Array.isArray(unit) ? units(...unit) : unit;
+    t.numberFormat = numberFormat ?? null;
   });
 
 export const string = () => primitive('string');
@@ -107,9 +114,14 @@ export const column = (
   }
 };
 
-export const functionPlaceholder = () =>
+export const functionPlaceholder = (
+  name: string,
+  argCount: number | undefined
+) =>
   produce(new Type(), (fType) => {
     fType.functionness = true;
+    fType.functionName = name;
+    fType.functionArgCount = argCount;
   });
 
 export const nothing = () =>
