@@ -12,10 +12,10 @@ index ff8fb1d..3cfbc46 100644
  
    if (eject) {
 diff --git a/node_modules/@architect/deploy/src/static/publish/s3/put-files/index.js b/node_modules/@architect/deploy/src/static/publish/s3/put-files/index.js
-index 6c1429f..8bc3249 100644
+index 6c1429f..e887046 100644
 --- a/node_modules/@architect/deploy/src/static/publish/s3/put-files/index.js
 +++ b/node_modules/@architect/deploy/src/static/publish/s3/put-files/index.js
-@@ -1,10 +1,12 @@
+@@ -1,7 +1,7 @@
  let { readFileSync } = require('fs')
  let crypto = require('crypto')
  let chalk = require('chalk')
@@ -24,12 +24,17 @@ index 6c1429f..8bc3249 100644
  let formatKey = require('./format-key')
  let putParams = require('./put-params')
  
-+const maxParallel = 10;
-+
- module.exports = function putFiles (params, callback) {
-   let {
-     Bucket,
-@@ -96,7 +98,7 @@ module.exports = function putFiles (params, callback) {
+@@ -16,7 +16,8 @@ module.exports = function putFiles (params, callback) {
+     region,
+     s3,
+     staticManifest,
+-    verbose
++    verbose,
++    maxParallel = 10
+   } = params
+ 
+   let uploaded = 0
+@@ -96,7 +97,7 @@ module.exports = function putFiles (params, callback) {
  
    // Upload all the objects!
    // This used to be a parallel op, but large batches could rate limit out, so let's not
