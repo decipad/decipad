@@ -58,7 +58,11 @@ For examples:
 ### Tiers
 
 To make these easier to work on Decipad, we've created a special syntax!
-Its called Tiers and here's an example for a sales comission scenario.
+
+Its called `tiers` and it slices a number into different levels of tiers, so you can perform calculations using formulas on each tier. At the end, the results are added up for you.
+
+Here's an example for a sales comission scenario.
+
 
 
 ```deci live
