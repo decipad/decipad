@@ -46,8 +46,9 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
       ...computer.getNamesDefined(),
       ...getBuiltinsForAutocomplete(),
     ].map((n) => ({
-      kind: 'variable' as const,
-      identifier: `${n.name}(`,
+      kind:
+        n.kind === 'variable' ? ('variable' as const) : ('function' as const),
+      identifier: n.name,
       type: n.type.kind,
     }));
 
