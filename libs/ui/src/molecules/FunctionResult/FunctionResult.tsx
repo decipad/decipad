@@ -5,14 +5,12 @@ import { FC, useCallback, useEffect, useState } from 'react';
 import type { AST } from '@decipad/computer';
 import { debounceTime } from 'rxjs';
 import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary';
-import { PlotFunction } from '../../atoms';
+import { DefaultFunctionResult, PlotFunction } from '../../atoms';
 import { CodeResultProps } from '../../types';
 
 type FunctionResultProps = CodeResultProps<'function'>;
 
-const DefaultFunctionResult = () => <span>ƒ</span>;
-
-const defaultMaxX = new Fraction(2);
+const defaultMaxX = new Fraction(10);
 const defaultMaxY = new Fraction(2);
 const maxMaxX = new Fraction(9999999999n);
 const xStep = new Fraction(10);

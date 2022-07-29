@@ -1,5 +1,6 @@
 import Fraction from '@decipad/fraction';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { DefaultFunctionResult } from '../DefaultFunctionResult/DefaultFunctionResult';
 
 interface PlotFunctionProps {
   fn: (n: Fraction) => Promise<Fraction | undefined>;
@@ -117,30 +118,37 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
   ]);
 
   return (
-    <svg
-      width={width}
-      height={height + margin * 2}
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <g>
-        <line
-          x1={0}
-          y1={height / 2 + margin}
-          x2={width}
-          y2={height / 2 + margin}
-          stroke="grey"
-          strokeWidth="0.5"
-        />
-        <line
-          y1={0}
-          x1={width / 2}
-          y2={height}
-          x2={width / 2}
-          stroke="grey"
-          strokeWidth="0.5"
-        />
-        <path stroke={lineColor} strokeWidth={2} fill="none" d={renderPoints} />
-      </g>
-    </svg>
+    (renderPoints && (
+      <svg
+        width={width}
+        height={height + margin * 2}
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <g>
+          <line
+            x1={0}
+            y1={height / 2 + margin}
+            x2={width}
+            y2={height / 2 + margin}
+            stroke="grey"
+            strokeWidth="0.5"
+          />
+          <line
+            y1={0}
+            x1={width / 2}
+            y2={height}
+            x2={width / 2}
+            stroke="grey"
+            strokeWidth="0.5"
+          />
+          <path
+            stroke={lineColor}
+            strokeWidth={2}
+            fill="none"
+            d={renderPoints}
+          />
+        </g>
+      </svg>
+    )) || <DefaultFunctionResult />
   );
 };
