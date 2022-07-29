@@ -42,11 +42,12 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
   }, [editor, selection, selection?.focus]);
 
   if (selection) {
-    const a = [...computer.getNamesDefined(), ...getBuiltinsForAutocomplete()];
-
-    const identifiers = a.map((n) => ({
+    const identifiers = [
+      ...computer.getNamesDefined(),
+      ...getBuiltinsForAutocomplete(),
+    ].map((n) => ({
       kind: 'variable' as const,
-      identifier: n.name,
+      identifier: `${n.name}(`,
       type: n.type.kind,
     }));
 
