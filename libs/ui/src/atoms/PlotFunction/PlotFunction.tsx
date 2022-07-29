@@ -70,8 +70,10 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
     [height, width, xScale, yScale]
   );
 
+  const [lastResult, setLastResult] = useState<Fraction | undefined>();
+
   useEffect(() => {
-    (async () => {
+    requestAnimationFrame(async () => {
       if (version == null) {
         return;
       }
@@ -90,6 +92,17 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
             }
             return p;
           });
+          setLastResult(originalY);
+        } else if (lastResult && version && points.get(version)) {
+          const [x, y] = placePoint(arg.valueOf(), lastResult.valueOf());
+          setPoints((p) => {
+            if (version != null) {
+              const currentPath = p.get(version) ?? '';
+              const newPath = `${currentPath} M${x},${y}`;
+              p.set(version, newPath);
+            }
+            return p;
+          });
         }
         setSampleX((sx) => {
           sx.set(version, arg.add(sampleInterval));
@@ -99,7 +112,7 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
       } else {
         onFinishRender(version, !!points.get(version));
       }
-    })();
+    });
   }, [
     fn,
     maxX,
@@ -111,6 +124,7 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
     internalVersion,
     onFinishRender,
     points,
+    lastResult,
   ]);
 
   return (
