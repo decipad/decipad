@@ -1174,11 +1174,47 @@ describe('formatNumber', () => {
       });
 
       it('100,000,000,000,000,000,000,000,000,000,000,000 meters per second = 100×10³³ m per second', () => {
-        const { asString } = formatNumber(
+        const { asString, partsOf } = formatNumber(
           locale,
           metersPerSecond,
           F(100000000000000000000000000000000000n)
         );
+        expect(partsOf).toMatchInlineSnapshot(`
+          Array [
+            Object {
+              "type": "integer",
+              "value": "100000000000000000000000000000000000",
+            },
+            Object {
+              "partsOf": Array [
+                Object {
+                  "base": "length",
+                  "type": "unit",
+                  "value": "m",
+                },
+                Object {
+                  "type": "unit-literal",
+                  "value": " ",
+                },
+                Object {
+                  "type": "unit-group",
+                  "value": "per",
+                },
+                Object {
+                  "type": "unit-literal",
+                  "value": " ",
+                },
+                Object {
+                  "base": "second",
+                  "type": "unit",
+                  "value": "second",
+                },
+              ],
+              "type": "unit",
+              "value": "m per second",
+            },
+          ]
+        `);
         expect(asString).toEqual(
           '100000000000000000000000000000000000 m per second'
         );
