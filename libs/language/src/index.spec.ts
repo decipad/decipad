@@ -86,15 +86,6 @@ describe('basic code', () => {
     });
   });
 
-  it('can add percentages', async () => {
-    expect(await runCode('100 + 10%')).toMatchInlineSnapshot(`
-      Object {
-        "type": number,
-        "value": Fraction(110),
-      }
-    `);
-  });
-
   it('can assign variables', async () => {
     expect(
       await runCode(`
