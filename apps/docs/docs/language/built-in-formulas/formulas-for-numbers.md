@@ -198,7 +198,7 @@ round(atan(1) in degrees)
 
 ### Factorial
 
-You can compute factorials with the `factorial()` formula. For examples `5!`.
+You can compute factorials with the `factorial()` formula. For example `5!`.
 
 ```deci live
 factorial(5)
