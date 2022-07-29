@@ -1,10 +1,18 @@
+import {
+  DeciNumber,
+  formatError,
+  formatNumber,
+  formatUnit,
+} from '@decipad/format';
 import FFraction, { FractionLike } from '@decipad/fraction';
 import {
   AST,
   AutocompleteName,
   buildType as t,
+  ErrSpec,
   evaluateStatement,
   ExternalDataMap,
+  FUnits,
   inferExpression,
   inferStatement,
   isExpression,
@@ -13,15 +21,13 @@ import {
   parseOneExpression,
   Result,
   RuntimeError,
+  SerializedTypes,
   SerializedUnits,
   serializeResult,
   serializeType,
   serializeUnit,
-  FUnits,
   validateResult,
   Value,
-  ErrSpec,
-  SerializedTypes,
 } from '@decipad/language';
 import { anyMappingToMap, getDefined } from '@decipad/utils';
 import assert from 'assert';
@@ -34,7 +40,6 @@ import {
   map,
   shareReplay,
 } from 'rxjs/operators';
-import { formatError, formatNumber, formatUnit } from '@decipad/format';
 import { captureException } from '../reporting';
 import {
   ComputePanic,
@@ -62,6 +67,14 @@ import { ParseRet, updateParse } from './parse';
 import { topologicalSort } from './topologicalSort';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
+
+interface ExpressionResultOptions {
+  version?: boolean;
+}
+
+type WithVersion<T> = T & {
+  version?: number;
+};
 
 /*
  - Skip cached stuff
@@ -338,37 +351,48 @@ export class Computer {
     return computerExpression;
   }
 
-  expressionResult$(expression: AST.Expression): Observable<Result.Result> {
+  async expressionResult(expression: AST.Expression): Promise<Result.Result> {
+    const type = await inferExpression(
+      this.computationRealm.inferContext,
+      expression
+    );
+
+    if (type.errorCause) {
+      return { value: null, type: serializeType(type) };
+    }
+
+    try {
+      const value = await evaluateStatement(
+        this.computationRealm.interpreterRealm,
+        expression
+      );
+
+      return {
+        value: value.getData(),
+        type: serializeType(type),
+      };
+    } catch (err) {
+      return {
+        value: null,
+        type: {
+          kind: 'type-error',
+          errorCause: {
+            errType: 'free-form',
+            message: (err as Error).message,
+          },
+        },
+      };
+    }
+  }
+
+  expressionResult$(
+    expression: AST.Expression,
+    options: ExpressionResultOptions = {}
+  ): Observable<WithVersion<Result.Result>> {
+    let version = 0;
     return this.results.pipe(
-      concatMap(async (): Promise<Result.Result> => {
-        const type = await inferExpression(
-          this.computationRealm.inferContext,
-          expression
-        );
-
-        try {
-          const value = await evaluateStatement(
-            this.computationRealm.interpreterRealm,
-            expression
-          );
-
-          return {
-            value: value.getData(),
-            type: serializeType(type),
-          };
-        } catch (err) {
-          return {
-            value: null,
-            type: {
-              kind: 'type-error',
-              errorCause: {
-                errType: 'free-form',
-                message: 'Magic does not believe in errors',
-              },
-            },
-          };
-        }
-      }),
+      concatMap(async () => this.expressionResult(expression)),
+      map((r) => (options.version ? { version: ++version, ...r } : r)),
       distinctUntilChanged(dequal)
     );
   }
@@ -558,19 +582,8 @@ export class Computer {
     this.locale = locale;
   }
 
-  formatNumber(
-    type: SerializedTypes.Number,
-    value: FractionLike,
-    decimalPlaces?: number
-  ): string {
-    return formatNumber(
-      this.locale,
-      type.unit,
-      value,
-      decimalPlaces,
-      ',',
-      type.numberFormat
-    );
+  formatNumber(type: SerializedTypes.Number, value: FractionLike): DeciNumber {
+    return formatNumber(this.locale, type.unit, value, type.numberFormat);
   }
 
   formatUnit(unit: FUnits, value?: FFraction): string {
