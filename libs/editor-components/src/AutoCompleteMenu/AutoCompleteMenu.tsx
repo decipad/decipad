@@ -48,7 +48,7 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
     ].map((n) => ({
       kind:
         n.kind === 'variable' ? ('variable' as const) : ('function' as const),
-      identifier: n.name,
+      identifier: n.kind === 'variable' ? n.name : `${n.name}(`,
       type: n.type.kind,
     }));
 
