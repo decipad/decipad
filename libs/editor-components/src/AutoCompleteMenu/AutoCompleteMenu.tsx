@@ -5,6 +5,7 @@ import { findWordStart, useSelection } from '@decipad/editor-utils';
 import { useCallback, useEffect, useState } from 'react';
 import { useWindowListener } from '@decipad/react-utils';
 import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
+import { getBuiltinsForAutocomplete } from '@decipad/language';
 
 export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
   const computer = useComputer();
@@ -41,14 +42,13 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
   }, [editor, selection, selection?.focus]);
 
   if (selection) {
-    const identifiers = computer
-      .getNamesDefined()
-      .filter((n) => n.kind === 'variable')
-      .map((n) => ({
-        kind: 'variable' as const,
-        identifier: n.name,
-        type: n.type.kind,
-      }));
+    const a = [...computer.getNamesDefined(), ...getBuiltinsForAutocomplete()];
+
+    const identifiers = a.map((n) => ({
+      kind: 'variable' as const,
+      identifier: n.name,
+      type: n.type.kind,
+    }));
 
     if (showAutoComplete && identifiers.length) {
       return (
