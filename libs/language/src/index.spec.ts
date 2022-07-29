@@ -2099,6 +2099,50 @@ describe('unit qualities', () => {
   });
 });
 
+describe('unit propagation', () => {
+  it('is limited to 1 unit', async () => {
+    expect((await runCode('( 1 meter ) / ( 1 second )')).type.unit)
+      .toMatchInlineSnapshot(`
+        Object {
+          "args": Array [
+            Object {
+              "baseQuantity": "length",
+              "baseSuperQuantity": "length",
+              "exp": Fraction(1),
+              "hasNoSpaceBetweenUnitAndNumber": undefined,
+              "isPrefix": undefined,
+              "known": true,
+              "multiplier": Fraction(1),
+              "thousandsSeparator": ",",
+              "unit": "meters",
+            },
+          ],
+          "type": "units",
+        }
+      `);
+
+    expect((await runCode('( 1 meter ) * ( 1 second )')).type.unit)
+      .toMatchInlineSnapshot(`
+        Object {
+          "args": Array [
+            Object {
+              "baseQuantity": "length",
+              "baseSuperQuantity": "length",
+              "exp": Fraction(1),
+              "hasNoSpaceBetweenUnitAndNumber": undefined,
+              "isPrefix": undefined,
+              "known": true,
+              "multiplier": Fraction(1),
+              "thousandsSeparator": ",",
+              "unit": "meters",
+            },
+          ],
+          "type": "units",
+        }
+      `);
+  });
+});
+
 describe('percentages', () => {
   it('can be applied to numbers', async () => {
     expect(await runCode('3%')).toMatchObject({
