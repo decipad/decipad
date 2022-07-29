@@ -3,20 +3,14 @@ import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 
 interface PlotFunctionProps {
   fn: (n: Fraction) => Promise<Fraction | undefined>;
-  version?: number;
+  version: number;
   sampleInterval?: Fraction;
   height?: number;
   width?: number;
-  minX: Fraction;
   maxX: Fraction;
-  minY: Fraction;
   maxY: Fraction;
   lineColor?: string;
-  onFinishRender: (
-    version: number,
-    hasValues: boolean,
-    variance: number
-  ) => void;
+  onFinishRender: (version: number, variance: number) => void;
 }
 
 const margin = 2;
@@ -24,46 +18,28 @@ const margin = 2;
 export const PlotFunction: FC<PlotFunctionProps> = ({
   fn,
   version,
-  minX,
   maxX,
-  minY,
   maxY,
   width = 200,
-  sampleInterval = maxX.sub(minX).div(width * 2),
+  sampleInterval = maxX.sub(maxX.neg()).div(width * 2),
   lineColor = 'teal',
   height = 100,
   onFinishRender,
 }) => {
-  if (minX.compare(maxX) > 0) {
-    throw new TypeError('minX must be <= maxX');
-  }
-  const [sampleX, setSampleX] = useState<Map<number, Fraction>>(new Map());
-  const [points, setPoints] = useState<Map<number, string>>(new Map());
-  const [variance, setVariance] = useState<Map<number, number>>(new Map());
-  const [internalVersion, setInternalVersion] = useState(0);
+  const [sampleX, setSampleX] = useState(() => maxX.neg());
+  const [points, setPoints] = useState('');
+  const [renderPoints, setRenderPoints] = useState<string>('');
+  const [variance, setVariance] = useState<[number, number]>([0, 0]);
 
   const xScale = useMemo(
-    () => new Fraction(width).div(maxX.sub(minX)).valueOf(),
-    [maxX, minX, width]
+    () => new Fraction(width).div(maxX.sub(maxX.neg())).valueOf(),
+    [maxX, width]
   );
 
   const yScale = useMemo(
-    () => new Fraction(height).div(maxY.sub(minY)).valueOf(),
-    [height, maxY, minY]
+    () => new Fraction(height).div(maxY.sub(maxY.neg())).valueOf(),
+    [height, maxY]
   );
-
-  useEffect(() => {
-    if (version != null && version > 1) {
-      setSampleX((sx) => {
-        sx.delete(version - 1);
-        return sx;
-      });
-      setPoints((p) => {
-        p.delete(version - 1);
-        return p;
-      });
-    }
-  }, [minX, maxX, minY, maxY, version]);
 
   const placePoint = useCallback(
     (x: number, y: number): [number, number] => {
@@ -78,83 +54,66 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
   const [lastResult, setLastResult] = useState<Fraction | undefined>();
 
   useEffect(() => {
-    if (version != null) {
-      setPoints((p) => p.set(version, ''));
-      setVariance((v) => v.set(version, 0));
-      setInternalVersion((v) => v + 1);
-    }
-  }, [maxX, version]);
+    setSampleX(maxX.neg());
+    setPoints('');
+    setRenderPoints('');
+    setVariance([0, 0]);
+  }, [maxX]);
 
   const internalOnFinishRender = useCallback(() => {
-    if (version != null) {
-      onFinishRender(
-        version,
-        !!points.get(version),
-        variance.get(version) ?? 0
-      );
-    }
+    setRenderPoints(points);
+    const [varTotal, sampleSize] = variance;
+    const newVariance = sampleSize > 0 ? varTotal / sampleSize : 0;
+    onFinishRender(version, newVariance);
   }, [onFinishRender, points, variance, version]);
 
   useEffect(() => {
-    requestAnimationFrame(async () => {
-      if (version == null) {
+    let stop = false;
+    const req = requestAnimationFrame(async () => {
+      if (stop) {
         return;
       }
-      const arg = sampleX.get(version) || minX;
-      if (arg.compare(maxX) <= 0) {
-        const originalY = await fn(arg);
+      if (sampleX.compare(maxX) <= 0) {
+        const originalY = await fn(sampleX);
         if (originalY != null) {
-          const [x, y] = placePoint(arg.valueOf(), originalY.valueOf());
+          const [x, y] = placePoint(sampleX.valueOf(), originalY.valueOf());
           setLastResult(originalY);
           setPoints((p) => {
-            if (version != null) {
-              const currentPath = p.get(version) ?? '';
-              const newPath = currentPath
-                ? `${currentPath} L${x},${y}`
-                : `M${x},${y}`;
-              p.set(version, newPath);
-            }
-            return p;
+            const currentPath = p;
+            return currentPath ? `${currentPath} L${x},${y}` : `M${x},${y}`;
           });
-          setVariance((vMap) => {
-            if (version != null && lastResult) {
-              const v = vMap.get(version) ?? 0;
-              vMap.set(version, v + lastResult.sub(originalY).abs().valueOf());
+          setVariance((v) => {
+            let [newV, sampleSize] = v;
+            if (lastResult) {
+              newV += lastResult.sub(originalY).abs().valueOf();
+              sampleSize += 1;
             }
-            return vMap;
+            return [newV, sampleSize];
           });
-        } else if (lastResult && version && points.get(version)) {
-          const [x, y] = placePoint(arg.valueOf(), lastResult.valueOf());
-          setPoints((p) => {
-            if (version != null) {
-              const currentPath = p.get(version) ?? '';
-              const newPath = `${currentPath} M${x},${y}`;
-              p.set(version, newPath);
-            }
-            return p;
-          });
+        } else if (lastResult) {
+          // no result, so let's just move the SVG cursor there
+          const [x, y] = placePoint(sampleX.valueOf(), lastResult.valueOf());
+          setPoints((p) => `${p} M${x},${y}`);
         }
-        setSampleX((sx) => {
-          sx.set(version, arg.add(sampleInterval));
-          setInternalVersion((iv) => iv + 1);
-          return sx;
-        });
+        setSampleX((x) => x.add(sampleInterval));
       } else {
         internalOnFinishRender();
       }
     });
+
+    return () => {
+      cancelAnimationFrame(req);
+      stop = true;
+    };
   }, [
     fn,
     internalOnFinishRender,
     lastResult,
     maxX,
-    minX,
     placePoint,
-    points,
     sampleInterval,
     sampleX,
     version,
-    internalVersion,
   ]);
 
   return (
@@ -180,12 +139,7 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
           stroke="grey"
           strokeWidth="0.5"
         />
-        <path
-          stroke={lineColor}
-          strokeWidth={2}
-          fill="none"
-          d={(version != null && points.get(version)) || ''}
-        />
+        <path stroke={lineColor} strokeWidth={2} fill="none" d={renderPoints} />
       </g>
     </svg>
   );
