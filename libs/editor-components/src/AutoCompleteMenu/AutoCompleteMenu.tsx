@@ -5,7 +5,7 @@ import { findWordStart, useSelection } from '@decipad/editor-utils';
 import { useCallback, useEffect, useState } from 'react';
 import { useWindowListener } from '@decipad/react-utils';
 import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
-import { getBuiltinsForAutocomplete } from '@decipad/language';
+import { getBuiltinsForAutocomplete } from '@decipad/computer';
 
 export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
   const computer = useComputer();
