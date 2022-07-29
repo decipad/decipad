@@ -481,6 +481,79 @@ describe('formatNumber', () => {
         ]);
       });
 
+      it('1 liter * meter = 1 liter · meter', () => {
+        const { partsOf, asString } = formatNumber(
+          locale,
+          {
+            type: 'units',
+            args: [parseUnit('liter'), parseUnit('meter')],
+          },
+          F(1)
+        );
+        expect(asString).toEqual('1 liter · meter');
+        expect(partsOf).toEqual([
+          { type: 'integer', value: '1' },
+          {
+            partsOf: [
+              { base: 'volume', type: 'unit', value: 'liter' },
+              { type: 'unit-group', value: '·' },
+              { base: 'length', type: 'unit', value: 'meter' },
+            ],
+            type: 'unit',
+            value: 'liter · meter',
+          },
+        ]);
+      });
+
+      it('$1 * meter = $1 meter', () => {
+        const { partsOf, asString, asStringPrecise } = formatNumber(
+          locale,
+          {
+            type: 'units',
+            args: [parseUnit('usd'), parseUnit('meter')],
+          },
+          F(1)
+        );
+        expect(partsOf).toEqual([
+          { type: 'currency', value: '$' },
+          { type: 'integer', value: '1' },
+          {
+            partsOf: [{ base: 'length', type: 'unit', value: 'meter' }],
+            type: 'unit',
+            value: 'meter',
+          },
+        ]);
+        expect(asString).toEqual('$1 meter');
+        expect(asStringPrecise).toEqual('1');
+      });
+
+      it('$1 / meter = $1 per meter', () => {
+        const { partsOf, asString, asStringPrecise } = formatNumber(
+          locale,
+          {
+            type: 'units',
+            args: [parseUnit('usd'), u('meter', { exp: new FFraction(-1) })],
+          },
+          F(1)
+        );
+        expect(asString).toEqual('$1 per meter');
+        expect(asStringPrecise).toEqual('1');
+        expect(partsOf).toEqual([
+          { type: 'currency', value: '$' },
+          { type: 'integer', value: '1' },
+          {
+            partsOf: [
+              { type: 'unit-literal', value: ' ' },
+              { type: 'unit-group', value: 'per' },
+              { type: 'unit-literal', value: ' ' },
+              { base: 'length', type: 'unit', value: 'meter' },
+            ],
+            type: 'unit',
+            value: 'per meter',
+          },
+        ]);
+      });
+
       it('£5/kWh is £5 per kWh', () => {
         const { asString } = formatNumber(
           locale,
