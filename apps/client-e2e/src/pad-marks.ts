@@ -1,4 +1,3 @@
-import waitFor from 'wait-for-expect';
 import { createCalculationBlockBelow } from './page-utils/Block';
 import {
   focusOnBody,
@@ -23,17 +22,7 @@ it('inserts a link using markdown syntax', async () => {
   );
 });
 
-it('opens an external target on click', async () => {
-  // This is not to be taken for granted for an <a> in a Slate Editable...
-  await page.click('"text"');
-  await waitFor(() => {
-    expect(context.pages()).toHaveLength(2);
-    const [, newPage] = context.pages();
-    expect(newPage.url()).toEqual('https://example.com/');
-  });
-});
-
-const valueOfFoo = 120;
+const valueOfFoo = 1;
 
 it('inserts a magic number', async () => {
   await focusOnBody();
@@ -48,7 +37,7 @@ it('inserts a magic number', async () => {
 });
 
 it('can use an expression in magic number', async () => {
-  expect((await page.textContent('text=7,200 seconds'))!.trim()).not.toBeNull();
+  expect((await page.textContent('text=60 seconds'))!.trim()).not.toBeNull();
 });
 
 it('deleted a magic number', async () => {

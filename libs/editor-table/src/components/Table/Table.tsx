@@ -17,7 +17,6 @@ import {
   EditorTableContext,
   EditorTableContextValue,
 } from '@decipad/react-contexts';
-import { isEnabled } from '@decipad/feature-flags';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTable, useTableActions } from '../../hooks';
 import { useSelectedCells } from './useSelectedCells';
@@ -29,7 +28,7 @@ export const tableScope = Symbol('table');
 export const Table: PlateComponent = withProviders([
   Provider,
   { scope: tableScope },
-])(({ attributes, children, element }) => {
+])(function Table({ attributes, children, element }) {
   assertElementType(element, ELEMENT_TABLE);
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorState();
@@ -85,17 +84,13 @@ export const Table: PlateComponent = withProviders([
                 tableWidth={wideTable ? 'WIDE' : 'SLIM'}
                 isSelectingCell={!!selectedCells}
                 smartRow={
-                  isEnabled('SMART_ROWS') && (
-                    <SmartRow
-                      onAggregationTypeChange={onChangeColumnAggregation}
-                      selectedAggregationTypeNames={headers.map(
-                        (h) => h.aggregation
-                      )}
-                      tableName={name}
-                      tablePath={tablePath}
-                      columns={columns}
-                    />
-                  )
+                  <SmartRow
+                    onAggregationTypeNameChange={onChangeColumnAggregation}
+                    aggregationTypeNames={headers.map((h) => h.aggregation)}
+                    tableName={name}
+                    tablePath={tablePath}
+                    columns={columns}
+                  />
                 }
               >
                 {children}

@@ -72,7 +72,11 @@ function findRefs(node: AST.Node): string[] {
       const [, where, assignee] = node.args;
       return unique([...findRefs(where), ...findRefs(assignee)]);
     }
-    case 'matrix-ref': {
+    case 'matrix-ref':
+    case 'match':
+    case 'matchdef':
+    case 'tiered':
+    case 'tiered-def': {
       return unique(node.args.flatMap(findRefs));
     }
     case 'ref':
@@ -169,6 +173,9 @@ function getLocalNames(
     }
     if (node.type === 'function-definition') {
       names.push(...node.args[1].args.map(getIdentifierString));
+    }
+    if (node.type === 'tiered-def') {
+      names.push('slice', 'tier');
     }
   }
 
