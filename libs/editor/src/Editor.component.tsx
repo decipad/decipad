@@ -1,16 +1,17 @@
 import {
   EditorChangeContextProvider,
   EditorReadOnlyContext,
+  EditorBlockParentRefProvider,
 } from '@decipad/react-contexts';
 import { atoms, LoadingFilter } from '@decipad/ui';
 import { RefObject, useCallback, useRef, useState } from 'react';
-import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { Plate } from '@udecode/plate';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import { Subject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
 import * as components from './components';
 import { useWriteLock } from './utils/useWriteLock';
+import { useAutoAnimate } from './hooks';
 
 export interface EditorProps {
   notebookId: string;
@@ -49,7 +50,7 @@ export const Editor = (props: EditorProps) => {
   }, [changeSubject]);
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
-  const [animate] = useAutoAnimate<HTMLDivElement>();
+  const { onRefChange } = useAutoAnimate();
 
   if (!loaded || !editor) {
     return <atoms.EditorPlaceholder />;
@@ -61,25 +62,26 @@ export const Editor = (props: EditorProps) => {
     >
       <EditorChangeContextProvider changeSubject={changeSubject}>
         <LoadingFilter loading={isWritingLocked}>
-          <div ref={containerRef} style={{ position: 'relative' }}>
-            <Plate<MyValue>
-              editor={editor}
-              id={editor.id}
-              onChange={onChange}
-              editableProps={{
-                // Only respect write locks here and not the readOnly prop.
-                // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
-                // The rest are controlled via EditorReadOnlyContext.
-                readOnly: isWritingLocked,
-                parentRef: animate,
-              }}
-              disableCorePlugins={{
-                history: true,
-              }}
-            >
-              <InsidePlate {...props} containerRef={containerRef} />
-            </Plate>
-          </div>
+          <EditorBlockParentRefProvider onRefChange={onRefChange}>
+            <div ref={containerRef} style={{ position: 'relative' }}>
+              <Plate<MyValue>
+                editor={editor}
+                id={editor.id}
+                onChange={onChange}
+                editableProps={{
+                  // Only respect write locks here and not the readOnly prop.
+                  // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
+                  // The rest are controlled via EditorReadOnlyContext.
+                  readOnly: isWritingLocked,
+                }}
+                disableCorePlugins={{
+                  history: true,
+                }}
+              >
+                <InsidePlate {...props} containerRef={containerRef} />
+              </Plate>
+            </div>
+          </EditorBlockParentRefProvider>
         </LoadingFilter>
       </EditorChangeContextProvider>
     </EditorReadOnlyContext.Provider>
