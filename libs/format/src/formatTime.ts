@@ -5,7 +5,7 @@ import {
   TUnits,
   Units,
 } from '@decipad/language';
-import prettyMilliseconds from 'pretty-ms';
+import { asPrettyString, prettyPartsOf } from './parseMs';
 
 const ms = { type: 'units', args: [parseUnit('millisecond')] };
 
@@ -13,7 +13,6 @@ export type DeciTime = {
   isPrecise: boolean;
   value: number;
   asString: string;
-  asStringPrecise: string;
 };
 
 export function fromTimeUnitToMs<TF extends FractionLike = FFraction>(
@@ -28,13 +27,14 @@ export function formatTime<TF extends FractionLike = FFraction>(
   n: FFraction
 ): DeciTime {
   const inMs = fromTimeUnitToMs(units, n).valueOf();
-  const asString = prettyMilliseconds(inMs);
-  const asStringPrecise = prettyMilliseconds(inMs, { verbose: true });
+  const asString = asPrettyString(inMs);
+  const asStringPrecise = asPrettyString(inMs, { verbose: true });
+  const partsOf = prettyPartsOf(inMs);
   const value = n.valueOf();
   return {
     asString,
     asStringPrecise,
-    isPrecise: asString === asStringPrecise,
+    partsOf,
     value,
   };
 }

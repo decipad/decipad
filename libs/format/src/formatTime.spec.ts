@@ -10,10 +10,70 @@ describe('formatTime', () => {
     });
   });
   describe('formatTime', () => {
-    it('1 second = 1000 ms', () => {
+    it('1 second = 1s', () => {
       const [value, unit] = makeFractionUnitTuple(F(1), 'second');
       const res = formatTime(unit, value);
-      expect(res).toEqual();
+      expect(res).toEqual({
+        asString: '1s',
+        asStringPrecise: '1 second',
+        partsOf: ['1s'],
+        value: 1,
+      });
+    });
+
+    it('60 second = 1m', () => {
+      const [value, unit] = makeFractionUnitTuple(F(60), 'second');
+      const res = formatTime(unit, value);
+      expect(res).toEqual({
+        asString: '1m',
+        asStringPrecise: '1 minute',
+        partsOf: ['1m'],
+        value: 60,
+      });
+    });
+
+    it('90 second = 1m 30s', () => {
+      const [value, unit] = makeFractionUnitTuple(F(90), 'second');
+      const res = formatTime(unit, value);
+      expect(res).toEqual({
+        asString: '1m 30s',
+        asStringPrecise: '1 minute 30 seconds',
+        partsOf: ['1m', '30s'],
+        value: 90,
+      });
+    });
+
+    it('1.5 hour = 1h 30m', () => {
+      const [value, unit] = makeFractionUnitTuple(F(3, 2), 'hour');
+      const res = formatTime(unit, value);
+      expect(res).toEqual({
+        asString: '1h 30m',
+        asStringPrecise: '1 hour 30 minutes',
+        partsOf: ['1h', '30m'],
+        value: 1.5,
+      });
+    });
+
+    it('1.9 days = 1d 21h 36m', () => {
+      const [value, unit] = makeFractionUnitTuple(F(19, 10), 'days');
+      const res = formatTime(unit, value);
+      expect(res).toEqual({
+        asString: '1d 21h 36m',
+        asStringPrecise: '1 day 21 hours 36 minutes',
+        partsOf: ['1d', '21h', '36m'],
+        value: 1.9,
+      });
+    });
+
+    it('2 weeks = ?', () => {
+      const [value, unit] = makeFractionUnitTuple(F(2), 'weeks');
+      const res = formatTime(unit, value);
+      expect(res).toEqual({
+        asString: '14d',
+        asStringPrecise: '14 days',
+        partsOf: ['14d'],
+        value: 2,
+      });
     });
   });
 });
