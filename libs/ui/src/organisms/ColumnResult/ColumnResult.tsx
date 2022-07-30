@@ -1,8 +1,8 @@
-import { FC, PropsWithChildren } from 'react';
+import { FC } from 'react';
 import { css } from '@emotion/react';
 import { useResults } from '@decipad/react-contexts';
 import { cssVar, setCssVar } from '../../primitives';
-import { TableData } from '../../atoms';
+import { TableData, VisibilityLimiter } from '../../atoms';
 import { TableRow } from '../../molecules';
 import { CodeResult, Table } from '..';
 import { table } from '../../styles';
@@ -16,43 +16,6 @@ const rowLabelStyles = css({
   lineHeight: 1.2,
 });
 
-const visibilityLimiterWrapperStyles = css({
-  maxHeight: '100px',
-  width: 'fit-content',
-  position: 'relative',
-});
-
-const visibilityLimiterContentStyles = css({
-  maxHeight: '100px',
-  width: 'fit-content',
-  overflowY: 'auto',
-  paddingRight: '5px', // for the scroll bar
-  position: 'relative',
-});
-
-const boxShadow = css({
-  position: 'absolute',
-  left: 0,
-  zIndex: 100,
-  width: 'calc(100% - 5px)',
-  height: '10px',
-  background: 'red',
-});
-
-const bottomBoxShadow = css({
-  bottom: 0,
-  background: 'linear-gradient(0deg, rgba(0, 0, 0, 0.35), transparent)',
-});
-
-const TableVisibilityLimiter: FC<PropsWithChildren<{}>> = ({ children }) => {
-  return (
-    <div css={visibilityLimiterWrapperStyles}>
-      <div css={visibilityLimiterContentStyles}>{children}</div>
-      <div css={[boxShadow, bottomBoxShadow]} />
-    </div>
-  );
-};
-
 export const ColumnResult = ({
   parentType,
   type,
@@ -63,7 +26,7 @@ export const ColumnResult = ({
   const labels = indexLabels.get(indexedBy ?? '');
 
   return (
-    <TableVisibilityLimiter>
+    <VisibilityLimiter maxHeight={150}>
       <Table border={isTabularType(parentType) ? 'inner' : 'all'} translateX>
         {/* TODO: Column caption should say the name of the variable (if there is one. */}
         <tbody>
@@ -100,6 +63,6 @@ export const ColumnResult = ({
           })}
         </tbody>
       </Table>
-    </TableVisibilityLimiter>
+    </VisibilityLimiter>
   );
 };
