@@ -2,7 +2,6 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
-import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { Table } from '..';
 import { AddTableRowButton } from '../../molecules';
 import { editorLayout } from '../../styles';
@@ -15,6 +14,7 @@ import { TableWidth } from '../Table/Table';
 import { smallestDesktop } from '../../primitives';
 import { tableControlWidth } from '../../styles/table';
 import { Column } from '../../types';
+import { useAutoAnimate } from '../../hooks';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = '100vw';

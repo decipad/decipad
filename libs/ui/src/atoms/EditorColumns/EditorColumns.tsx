@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { Children, FC } from 'react';
-import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { useAutoAnimate } from '../../hooks';
 import { smallestMobile } from '../../primitives';
 
 const styles = css({
