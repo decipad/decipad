@@ -59,5 +59,5 @@ Percentages can be added to other numbers, to increase them proportionally:
 
 ```deci live
 200m + 5%
-==> 210m
+==> 210 m
 ```
