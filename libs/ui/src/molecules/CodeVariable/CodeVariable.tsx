@@ -61,15 +61,11 @@ export const CodeVariable = ({
   const decoration = (
     <span
       onClick={onClick}
-      css={
-        variableScope === 'undefined'
-          ? []
-          : [
-              varStyles,
-              type && typeStyles,
-              variableScope === 'local' && localVarStyles,
-            ]
-      }
+      css={[
+        varStyles,
+        type && typeStyles,
+        variableScope === 'local' && localVarStyles,
+      ]}
     >
       {type ? (
         <span css={iconStyles} contentEditable={false}>
