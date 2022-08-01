@@ -389,6 +389,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   // there is a separate function because this way we can tell it apart from '*'
   'implicit*': {
     aliasFor: '*',
+    operatorKind: 'prefix',
   },
   '/': {
     argCount: 2,
