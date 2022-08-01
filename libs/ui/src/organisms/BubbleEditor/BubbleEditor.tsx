@@ -2,7 +2,13 @@ import React from 'react';
 import { css } from '@emotion/react';
 import { useEditorBubblesContext } from '@decipad/react-contexts';
 import { Close } from '../../icons';
-import { cssVar, p12Medium } from '../../primitives';
+import {
+  brand100,
+  cssVar,
+  grey300,
+  p12Medium,
+  purple500,
+} from '../../primitives';
 import { CodeResult } from '../CodeResult/CodeResult';
 
 export const BubbleEditor: React.FC<{
@@ -91,7 +97,7 @@ const bubbleEditorStyles = css({
 
   ':before': {
     content: '"="',
-    color: '#7369FA',
+    color: purple500.rgb,
     position: 'absolute',
     left: '24px',
     top: '16px',
@@ -118,7 +124,7 @@ const bubbleNameInput = css({
   height: '42px',
   width: '100%',
   borderRadius: '5px',
-  background: '#F3FEE1',
+  background: brand100.rgb,
 
   paddingLeft: '12px',
   paddingRight: '12px',
@@ -132,7 +138,7 @@ const bubbleResultArea = css({
   height: '42px',
   width: '100%',
   borderRadius: '5px',
-  background: '#E5E9F0',
+  background: grey300.rgb,
 
   paddingLeft: '12px',
   paddingRight: '12px',

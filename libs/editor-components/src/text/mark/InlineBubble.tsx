@@ -6,7 +6,7 @@ import {
 import { useEditorBubblesContext, useResult } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { useCallback } from 'react';
-import { organisms } from '@decipad/ui';
+import { brand700, organisms } from '@decipad/ui';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { getDefined } from '@decipad/utils';
 
@@ -36,7 +36,7 @@ export const InlineBubble: PlateComponent = ({
   return (
     <span {...attributes} id={blockId}>
       <span
-        css={{ color: '#749640', fontWeight: 500, cursor: 'pointer' }}
+        css={{ color: brand700.rgb, fontWeight: 500, cursor: 'pointer' }}
         onClick={openEditor}
       >
         {codeResult && (
