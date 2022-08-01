@@ -23,10 +23,6 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
     if (shouldAutofocus) {
       const path = findNodePath(editor, element.children[0]);
       if (path) {
-        // select(editor, {
-        // path,
-        // offset: 0,
-        // });
         focusEditor(editor);
         setShouldAutofocus(false);
       }
