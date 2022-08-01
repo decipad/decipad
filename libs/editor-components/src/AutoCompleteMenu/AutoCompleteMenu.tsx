@@ -64,7 +64,9 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
                 editor.deleteBackward('word');
               }
               editor.insertText(item.identifier);
-              editor.insertText(' ');
+              if (item.kind === 'variable') {
+                editor.insertText(' ');
+              }
             }}
           />
         </span>
