@@ -24,8 +24,7 @@ it('shows when editing is present', async () => {
         defaultName="sumResult"
         defaultExpr="2 + 2"
         onClose={noop}
-        onChangeName={noop}
-        onChangeExpr={noop}
+        onChange={noop}
       />
     </EditorBubblesContext.Provider>
   );
@@ -41,8 +40,7 @@ it('is hidden otherwise', async () => {
       defaultName="sumResult"
       defaultExpr="2 + 2"
       onClose={noop}
-      onChangeName={noop}
-      onChangeExpr={noop}
+      onChange={noop}
     />
   );
 

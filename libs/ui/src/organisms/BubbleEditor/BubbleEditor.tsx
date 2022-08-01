@@ -1,6 +1,7 @@
 import React from 'react';
 import { css } from '@emotion/react';
 import { useEditorBubblesContext } from '@decipad/react-contexts';
+import { BubbleFormula } from '@decipad/editor-types';
 import { Close } from '../../icons';
 import {
   brand100,
@@ -15,8 +16,7 @@ export const BubbleEditor: React.FC<{
   onClose(): void;
   defaultName: string;
   defaultExpr: string;
-  onChangeName(value: string): void;
-  onChangeExpr(value: string): void;
+  onChange(value: Partial<BubbleFormula>): void;
 }> = (props) => {
   const bubbles = useEditorBubblesContext();
 
@@ -30,7 +30,11 @@ export const BubbleEditor: React.FC<{
         <textarea
           css={bubbleTextField}
           defaultValue={props.defaultExpr}
-          onKeyUp={(ev) => props.onChangeExpr(ev.currentTarget.value)}
+          onKeyUp={(ev) =>
+            props.onChange({
+              expression: ev.currentTarget.value,
+            })
+          }
           rows={1}
         />
 
@@ -40,7 +44,11 @@ export const BubbleEditor: React.FC<{
             <input
               css={bubbleNameInput}
               defaultValue={props.defaultName}
-              onKeyUp={(ev) => props.onChangeName(ev.currentTarget.value)}
+              onKeyUp={(ev) =>
+                props.onChange({
+                  name: ev.currentTarget.value,
+                })
+              }
             />
           </div>
           <div css={bubbleResult}>

@@ -10,34 +10,31 @@ import { BubbleFormula } from '@decipad/editor-types';
 type BubbleEditorProps = PropsWithChildren<{}>;
 
 export const BubbleEditor: React.FC<BubbleEditorProps> = ({ children }) => {
-  const [editing, setEditingPlain] = useState<EditingBubble>();
+  const [editing, setEditing] = useState<EditingBubble>();
 
   const blockId = editing?.blockId || '';
 
   const result = useResult(blockId);
   const codeResult = result?.results?.[0];
 
-  const setEditing = useCallback(
-    (value: EditingBubble) => {
-      setEditingPlain(undefined);
-      setTimeout(() => setEditingPlain(value), 0);
-    },
-    [setEditingPlain]
-  );
-
   const updateFormula = useCallback(
-    <T extends keyof BubbleFormula>(key: T) =>
-      (value: BubbleFormula[T]) => {
-        if (!editing) return;
+    (value: Partial<BubbleFormula>) => {
+      if (!editing) return;
+
+      setEditing((old) => {
+        if (!old) return old;
 
         const formula = {
           ...editing.formula,
-          [key]: value,
+          ...value,
         };
+
         editing.updateValue(formula);
-        setEditingPlain((old) => (!old ? old : { ...old, formula }));
-      },
-    [editing, setEditingPlain]
+
+        return { ...old, formula };
+      });
+    },
+    [editing, setEditing]
   );
 
   return (
@@ -46,11 +43,11 @@ export const BubbleEditor: React.FC<BubbleEditorProps> = ({ children }) => {
 
       {editing && (
         <organisms.BubbleEditor
+          key={blockId}
+          onChange={updateFormula}
           defaultName={editing.formula.name}
           defaultExpr={editing.formula.expression}
-          onChangeName={updateFormula('name')}
-          onChangeExpr={updateFormula('expression')}
-          onClose={() => setEditingPlain(undefined)}
+          onClose={() => setEditing(undefined)}
         />
       )}
     </EditorBubblesContext.Provider>
