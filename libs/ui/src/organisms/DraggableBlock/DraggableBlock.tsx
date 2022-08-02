@@ -33,9 +33,8 @@ const hiddenFocusedStyle = css({
 });
 
 const addElementLine = css({
-  marginTop: 12,
-  marginBottom: 4,
   width: '100%',
+  position: 'absolute',
   height: 4,
   borderRadius: 10,
   backgroundColor: blue200.rgb,
@@ -175,18 +174,20 @@ export const DraggableBlock = ({
           ]}
           ref={previewRef}
         >
-          <div css={addElementLine}>
-            <div
-              style={{
-                width: 20,
-                height: 20,
-                cursor: 'pointer',
-                backgroundColor: blue400.rgb,
-                borderRadius: 5,
-              }}
-              onClick={onAdd}
-            >
-              <Add />
+          <div style={{ position: 'relative', width: '100%', height: 0 }}>
+            <div css={addElementLine}>
+              <div
+                style={{
+                  width: 20,
+                  height: 20,
+                  cursor: 'pointer',
+                  backgroundColor: blue400.rgb,
+                  borderRadius: 5,
+                }}
+                onClick={onAdd}
+              >
+                <Add />
+              </div>
             </div>
           </div>
           <BlockActiveProvider>{children}</BlockActiveProvider>
