@@ -42,7 +42,7 @@ export const TestResultsProvider: React.FC<
 
 export const useResults = (): ResultsContextItem => {
   const subject = useComputer().results;
-  const [resultsItem, setResultsItem] = useState(defaultComputerResults);
+  const [resultsItem, setResultsItem] = useState(subject.getValue());
 
   useEffect(() => {
     const subscription = subject.subscribe(setResultsItem);
@@ -61,7 +61,9 @@ export const useResult = (
   element?: Element | null
 ): IdentifiedResult | null => {
   const subject = useComputer().results;
-  const [result, setResult] = useState<IdentifiedResult | null>(null);
+  const [result, setResult] = useState<IdentifiedResult | null>(
+    () => subject.getValue().blockResults[blockId] ?? null
+  );
 
   useEffect(() => {
     const results$ = subject.pipe(
