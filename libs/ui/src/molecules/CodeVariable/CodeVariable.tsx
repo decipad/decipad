@@ -8,9 +8,10 @@ import { codeBlock } from '../../styles';
 import { getTypeIcon } from '../../utils';
 import { CodeVariableTooltip } from '..';
 
-const varStyles = css(codeBlock.variableStyles, {
+const varStyles = css({
   padding: '4px 6px',
   borderRadius: '6px',
+  fontSize: '13px',
 });
 
 const localVarStyles = css({
@@ -61,11 +62,16 @@ export const CodeVariable = ({
   const decoration = (
     <span
       onClick={onClick}
-      css={[
-        varStyles,
-        type && typeStyles,
-        variableScope === 'local' && localVarStyles,
-      ]}
+      css={
+        variableScope === 'undefined'
+          ? [varStyles, type && typeStyles]
+          : [
+              codeBlock.variableStyles,
+              varStyles,
+              type && typeStyles,
+              variableScope === 'local' && localVarStyles,
+            ]
+      }
     >
       {type ? (
         <span css={iconStyles} contentEditable={false}>
