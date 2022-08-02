@@ -5,7 +5,13 @@ import { getDefined, zip } from '@decipad/utils';
 import { RuntimeError, Realm } from '../../interpreter';
 import { F, getInstanceof, multiplyMultipliers } from '../../utils';
 import { InferError, Type, build as t } from '../../type';
-import { fromJS, Scalar, Value, isColumnLike } from '../../interpreter/Value';
+import {
+  fromJS,
+  Scalar,
+  Value,
+  isColumnLike,
+  FractionValue,
+} from '../../interpreter/Value';
 import { AST } from '../../parser';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
@@ -17,13 +23,8 @@ import { simpleExpressionEvaluate } from '../../interpreter/simple-expression-ev
 
 const ZERO = new Fraction(0);
 
-const simpleUnaryOpFunctor = ([n]: Type[]) => n.isScalar('number');
-
 const binopFunctor = ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
-
-const numberReducerFunctor = ([t]: Type[]) =>
-  Type.combine(t.reduced().isScalar('number'));
 
 const removeUnit = produce((t: Type) => {
   if (t.type === 'number') t.unit = null;
@@ -157,12 +158,15 @@ const median = ([value]: Value[]): Value => {
   return fromJS(leftCenter.add(rightCenter).div(2));
 };
 
+const secondArgIsPercentage = (types?: Type[]) =>
+  types?.[0].numberFormat == null && types?.[1].numberFormat === 'percentage';
+
 export const mathOperators: Record<string, BuiltinSpec> = {
   abs: {
     argCount: 1,
     noAutoconvert: true,
     fn: ([n]) => Math.abs(n as number),
-    functor: simpleUnaryOpFunctor,
+    functionSignature: 'number:R -> R',
   },
   round: {
     argCount: [1, 2],
@@ -209,8 +213,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   average: {
     argCount: 1,
     argCardinalities: [2],
-    functor: numberReducerFunctor,
     fnValues: average,
+    functionSignature: 'column<R> -> R',
   },
   avg: { aliasFor: 'average' },
   mean: { aliasFor: 'average' },
@@ -250,8 +254,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   median: {
     argCount: 1,
     argCardinalities: [2],
-    functor: numberReducerFunctor,
     fnValues: median,
+    functionSignature: 'column<R> -> R',
   },
   sqrt: {
     argCount: 1,
@@ -281,43 +285,112 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     noAutoconvert: true,
     fn: ([n]) => Math.log(n),
-    functor: simpleUnaryOpFunctor,
+    functionSignature: 'number:R -> R',
   },
-  '+': overloadBuiltin('+', 2, [
-    {
-      argTypes: ['number', 'number'],
-      fnValues: ([n1, n2]) => {
-        return Scalar.fromValue(
-          (n1.getData() as Fraction).add(n2.getData() as Fraction)
-        );
+  factorial: {
+    argCount: 1,
+    fnValues: (() => {
+      const lookupTable = Array(100_000);
+
+      return ([n]) => {
+        const frac = getInstanceof(n.getData(), Fraction);
+
+        if (frac.compare(0) < 0) {
+          throw new RuntimeError(
+            'factorial() requires a positive number or zero'
+          );
+        }
+
+        if (frac.compare(100000) > 0) {
+          throw new RuntimeError('factorial() number too large');
+        }
+
+        if (frac.compare(2) < 0) {
+          return new FractionValue(new Fraction(1n));
+        }
+
+        if (frac.valueOf() !== Math.round(frac.valueOf())) {
+          throw new RuntimeError('factorial() number not an integer');
+        }
+
+        if (lookupTable[frac.valueOf()]) {
+          return new FractionValue(new Fraction(lookupTable[frac.valueOf()]));
+        }
+
+        let i = BigInt(frac.valueOf() - 1);
+        let fact = BigInt(frac.valueOf());
+        for (; i >= 1; i--) {
+          fact *= i;
+        }
+
+        lookupTable[frac.valueOf()] = fact;
+
+        return new FractionValue(new Fraction(fact));
+      };
+    })(),
+    functor: ([n]) => n,
+  },
+  '+': overloadBuiltin(
+    '+',
+    2,
+    [
+      {
+        argTypes: ['number', 'number'],
+        fnValues: ([n1, n2], types) => {
+          if (secondArgIsPercentage(types)) {
+            return Scalar.fromValue(
+              (n1.getData() as Fraction).mul((n2.getData() as Fraction).add(1))
+            );
+          }
+
+          return Scalar.fromValue(
+            (n1.getData() as Fraction).add(n2.getData() as Fraction)
+          );
+        },
+        functor: binopFunctor,
       },
-      functor: binopFunctor,
-    },
-    {
-      argTypes: ['string', 'string'],
-      fnValues: ([n1, n2]) =>
-        Scalar.fromValue(String(n1.getData()) + String(n2.getData())),
-      functor: ([a, b]) =>
-        Type.combine(a.isScalar('string'), b.isScalar('string')),
-    },
-    ...dateOverloads['+'],
-  ]),
-  '-': overloadBuiltin('-', 2, [
-    {
-      argTypes: ['number', 'number'],
-      fnValues: ([a, b]) =>
-        Scalar.fromValue(
-          (a.getData() as Fraction).sub(b.getData() as Fraction)
-        ),
-      functor: binopFunctor,
-    },
-    ...dateOverloads['-'],
-  ]),
+      {
+        argTypes: ['string', 'string'],
+        fnValues: ([n1, n2]) =>
+          Scalar.fromValue(String(n1.getData()) + String(n2.getData())),
+        functor: ([a, b]) =>
+          Type.combine(a.isScalar('string'), b.isScalar('string')),
+      },
+      ...dateOverloads['+'],
+    ],
+    'infix'
+  ),
+  '-': overloadBuiltin(
+    '-',
+    2,
+    [
+      {
+        argTypes: ['number', 'number'],
+        fnValues: ([a, b], types) => {
+          if (secondArgIsPercentage(types)) {
+            return Scalar.fromValue(
+              (a.getData() as Fraction).mul(
+                new Fraction(1).sub(b.getData() as Fraction)
+              )
+            );
+          }
+
+          return Scalar.fromValue(
+            (a.getData() as Fraction).sub(b.getData() as Fraction)
+          );
+        },
+        functor: binopFunctor,
+      },
+      ...dateOverloads['-'],
+    ],
+    'infix'
+  ),
   'unary-': {
     argCount: 1,
     noAutoconvert: true,
     fn: ([a]) => a.neg(),
-    functor: ([n]) => n.isScalar('number'),
+    functionSignature: 'number:R -> R',
+    operatorKind: 'prefix',
   },
   '*': {
     argCount: 2,
@@ -328,11 +401,13 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         b.isScalar('number'),
         a.sharePercentage(b).multiplyUnit(b.unit)
       ),
+    operatorKind: 'infix',
   },
   // this is added when we use implicit multiplication instead of '*'
   // there is a separate function because this way we can tell it apart from '*'
   'implicit*': {
     aliasFor: '*',
+    operatorKind: 'prefix',
   },
   '/': {
     argCount: 2,
@@ -343,11 +418,13 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         b.isScalar('number'),
         a.sharePercentage(b).divideUnit(b.unit)
       ),
+    operatorKind: 'infix',
   },
   '%': {
     argCount: 2,
     fn: ([a, b]) => a.mod(b),
     functor: binopFunctor,
+    operatorKind: 'infix',
   },
   '**': {
     argCount: 2,
@@ -357,6 +434,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     noAutoconvert: true,
     absoluteNumberInput: true,
     functor: exponentiationFunctor,
+    operatorKind: 'infix',
   },
   '^': {
     aliasFor: '**',
