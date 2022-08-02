@@ -10,6 +10,7 @@ import {
   shortAnimationDuration,
 } from '../../primitives';
 import { blockAlignment, editorLayout } from '../../styles';
+import { Add } from '../../icons';
 
 const handleAndMenuReservedSpace = 172;
 const totalSpaceWithGap = handleAndMenuReservedSpace + editorLayout.gutterGap;
@@ -27,6 +28,21 @@ const hiddenEditorBlockStyle = css({
 const hiddenFocusedStyle = css({
   opacity: '1',
   filter: 'unset',
+});
+
+const addElementLine = css({
+  width: '100%',
+  height: 5,
+  borderRadius: 10,
+  backgroundColor: 'blue',
+  justifyContent: 'center',
+  alignItems: 'center',
+  display: 'flex',
+  opacity: 0,
+  transition: 'all 0.5s ease',
+  '&:hover': {
+    opacity: 1,
+  },
 });
 
 const dropLineEl = (
@@ -155,6 +171,14 @@ export const DraggableBlock = ({
           ]}
           ref={previewRef}
         >
+          <div css={addElementLine}>
+            <div
+              style={{ width: 20, height: 20, cursor: 'pointer' }}
+              onClick={onAdd}
+            >
+              <Add />
+            </div>
+          </div>
           <BlockActiveProvider>{children}</BlockActiveProvider>
         </div>
       </div>
