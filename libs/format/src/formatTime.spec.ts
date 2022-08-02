@@ -1,12 +1,19 @@
-import { formatTime, fromTimeUnitToMs } from './formatTime';
+import { formatTime, fromTimeUnitToTimeBase } from './formatTime';
 import { F, makeFractionUnitTuple } from './testUtils';
 
 describe('formatTime', () => {
-  describe('fromTimeUnitToMs', () => {
+  describe('fromTimeUnitToTimeBase', () => {
     it('1 second = 1000 ms', () => {
       const [value, unit] = makeFractionUnitTuple(F(1), 'second');
-      const res = fromTimeUnitToMs(unit, value);
+      const [u, res] = fromTimeUnitToTimeBase(unit, value);
       expect(res.valueOf()).toEqual(1000);
+      expect(u.args[0].baseQuantity).toBe('second');
+    });
+    it('1 year = 12 months', () => {
+      const [value, unit] = makeFractionUnitTuple(F(1), 'year');
+      const [u, res] = fromTimeUnitToTimeBase(unit, value);
+      expect(res.valueOf()).toEqual(12);
+      expect(u.args[0].baseQuantity).toBe('month');
     });
   });
   describe('formatTime', () => {
@@ -65,7 +72,7 @@ describe('formatTime', () => {
       });
     });
 
-    it('2 weeks = ?', () => {
+    it('2 weeks = 14 days', () => {
       const [value, unit] = makeFractionUnitTuple(F(2), 'weeks');
       const res = formatTime(unit, value);
       expect(res).toEqual({
@@ -74,6 +81,12 @@ describe('formatTime', () => {
         partsOf: ['14d'],
         value: 2,
       });
+    });
+
+    it('1.5 month = ?', () => {
+      const [value, unit] = makeFractionUnitTuple(F(3, 2), 'months');
+      const res = formatTime(unit, value);
+      expect(res).toEqual();
     });
   });
 });

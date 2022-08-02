@@ -1,23 +1,28 @@
-// couldn't install the module so i copy pasted it in
-
+/* eslint-disable no-param-reassign */
+// MIT License
+//
+// Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+//
 export interface Options {
-  readonly secondsDecimalDigits?: number;
-  readonly millisecondsDecimalDigits?: number;
-  readonly keepDecimalsOnWholeSeconds?: boolean;
-  readonly compact?: boolean;
-  readonly unitCount?: number;
-  readonly verbose?: boolean;
-  readonly separateMilliseconds?: boolean;
-  readonly formatSubMilliseconds?: boolean;
-  readonly colonNotation?: boolean;
-  readonly partsOf?: boolean;
+  secondsDecimalDigits?: number;
+  millisecondsDecimalDigits?: number;
+  keepDecimalsOnWholeSeconds?: boolean;
+  compact?: boolean;
+  unitCount?: number;
+  verbose?: boolean;
+  separateMilliseconds?: boolean;
+  formatSubMilliseconds?: boolean;
+  colonNotation?: boolean;
+  base: 'second' | 'day';
 }
 
 function parseMilliseconds(milliseconds: number) {
-  if (typeof milliseconds !== 'number') {
-    throw new TypeError('Expected a number');
-  }
-
   return {
     days: Math.trunc(milliseconds / 86400000),
     hours: Math.trunc(milliseconds / 3600000) % 24,
@@ -36,8 +41,10 @@ const SECOND_ROUNDING_EPSILON = 0.000_000_1;
 
 export default function prettyMilliseconds(
   milliseconds: number,
-  options: Options = {}
-): string | [] {
+  options: Options = {
+    base: 'second',
+  }
+): [string, string[]] {
   if (!Number.isFinite(milliseconds)) {
     throw new TypeError('Expected a finite number');
   }
@@ -54,7 +61,7 @@ export default function prettyMilliseconds(
     options.millisecondsDecimalDigits = 0;
   }
 
-  const result = [];
+  const result: string[] = [];
 
   const floorDecimals = (value: number, decimalDigits: number) => {
     const flooredInterimValue = Math.floor(
@@ -68,7 +75,7 @@ export default function prettyMilliseconds(
     value: number,
     long: string,
     short: string,
-    valueString: string
+    valueString?: string
   ) => {
     if (
       (result.length === 0 || !options.colonNotation) &&
@@ -92,7 +99,7 @@ export default function prettyMilliseconds(
         '0'.repeat(Math.max(0, minLength - wholeDigits)) + valueString;
     } else {
       prefix = '';
-      suffix = options.verbose ? ' ' + pluralize(long, value) : short;
+      suffix = options.verbose ? ` ${pluralize(long, value)}` : short;
     }
 
     result.push(prefix + valueString + suffix);
@@ -136,10 +143,10 @@ export default function prettyMilliseconds(
         : roundedMiliseconds;
 
       add(
-        Number.parseFloat(millisecondsString),
+        Number.parseFloat(millisecondsString.toString()),
         'millisecond',
         'ms',
-        millisecondsString
+        millisecondsString.toString()
       );
     }
   } else {
@@ -156,32 +163,36 @@ export default function prettyMilliseconds(
   }
 
   if (result.length === 0) {
-    return '0' + (options.verbose ? ' milliseconds' : 'ms');
+    return [`0${options.verbose ? ' milliseconds' : 'ms'}`, []];
   }
 
   if (options.compact) {
-    return result[0];
+    return [result[0], result];
   }
 
   if (typeof options.unitCount === 'number') {
     const separator = options.colonNotation ? '' : ' ';
-    return result.slice(0, Math.max(options.unitCount, 1)).join(separator);
+    return [
+      result.slice(0, Math.max(options.unitCount, 1)).join(separator),
+      result,
+    ];
   }
 
-  return options.partsOf
-    ? result
-    : options.colonNotation
-    ? result.join('')
-    : result.join(' ');
+  return [options.colonNotation ? result.join('') : result.join(' '), result];
 }
 
-export function prettyPartsOf(milliseconds: number, options: Options = {}): [] {
-  return prettyMilliseconds(milliseconds, { ...options, partsOf: true });
+export function prettyPartsOf(
+  milliseconds: number,
+  options: Options = {}
+): string[] {
+  const [, partsOf] = prettyMilliseconds(milliseconds, options);
+  return partsOf;
 }
 
 export function asPrettyString(
   milliseconds: number,
   options: Options = {}
 ): string {
-  return prettyMilliseconds(milliseconds, { ...options, partsOf: false });
+  const [asString] = prettyMilliseconds(milliseconds, options);
+  return asString;
 }
