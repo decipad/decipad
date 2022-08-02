@@ -49,8 +49,7 @@ const addElementLineWrapper = css({
 
 const addElementLine = css({
   width: '100%',
-  height: 4,
-  borderRadius: 10,
+  height: 3,
   backgroundColor: blue200.rgb,
 });
 
