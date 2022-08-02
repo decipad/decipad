@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { once } from 'ramda';
 import { FC, useCallback, useState } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
-import { Delete, Hide, Show, DragHandle, Add } from '../../icons';
+import { Delete, Hide, Show, DragHandle } from '../../icons';
 import { MenuList } from '../../molecules';
 import { cssVar, p12Bold, p12Regular, setCssVar } from '../../primitives';
 import { editorLayout } from '../../styles';
@@ -46,7 +46,6 @@ interface BlockDragHandleProps {
   readonly showEyeLabel?: boolean;
   readonly onDelete?: (() => void) | false;
   readonly onShowHide?: (action: 'show' | 'hide') => void;
-  readonly onAdd?: () => void;
 }
 
 export const BlockDragHandle = ({
@@ -56,7 +55,6 @@ export const BlockDragHandle = ({
   showEyeLabel = false,
   onChangeMenuOpen = noop,
   onDelete = noop,
-  onAdd = noop,
 }: BlockDragHandleProps): ReturnType<FC> => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -113,9 +111,6 @@ export const BlockDragHandle = ({
 
             <MenuItem icon={<Delete />} onSelect={onDelete}>
               Delete
-            </MenuItem>
-            <MenuItem icon={<Add />} onSelect={onAdd}>
-              Add above
             </MenuItem>
           </MenuList>
         </div>

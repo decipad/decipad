@@ -161,7 +161,6 @@ export const DraggableBlock = ({
             isHidden={isHidden}
             onChangeMenuOpen={setMenuOpen}
             onDelete={onDelete}
-            onAdd={onAdd}
             onShowHide={onShowHide}
             showEyeLabel={showEyeLabel}
           />
