@@ -5,6 +5,8 @@ import { css, SerializedStyles } from '@emotion/react';
 import { BlockDragHandle } from '..';
 import { DropLine, EditorBlock } from '../../atoms';
 import {
+  blue200,
+  blue400,
   mouseMovingOverTransitionDelay,
   Opacity,
   shortAnimationDuration,
@@ -31,17 +33,19 @@ const hiddenFocusedStyle = css({
 });
 
 const addElementLine = css({
+  marginTop: 12,
+  marginBottom: 4,
   width: '100%',
-  height: 5,
+  height: 4,
   borderRadius: 10,
-  backgroundColor: 'blue',
+  backgroundColor: blue200.rgb,
   justifyContent: 'center',
   alignItems: 'center',
   display: 'flex',
   opacity: 0,
   transition: 'all 0.5s ease',
   '&:hover': {
-    opacity: 1,
+    opacity: 0.9,
   },
 });
 
@@ -173,7 +177,13 @@ export const DraggableBlock = ({
         >
           <div css={addElementLine}>
             <div
-              style={{ width: 20, height: 20, cursor: 'pointer' }}
+              style={{
+                width: 20,
+                height: 20,
+                cursor: 'pointer',
+                backgroundColor: blue400.rgb,
+                borderRadius: 5,
+              }}
               onClick={onAdd}
             >
               <Add />
