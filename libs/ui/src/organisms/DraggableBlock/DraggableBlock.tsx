@@ -49,6 +49,7 @@ interface DraggableBlockProps {
 
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onDelete?: (() => void) | false;
+  readonly onAdd?: () => void;
 
   readonly blockKind: keyof typeof blockAlignment;
   readonly children: ReactNode;
@@ -66,6 +67,7 @@ export const DraggableBlock = ({
   draggableCss,
 
   onDelete,
+  onAdd,
   onShowHide,
 
   blockKind,
@@ -140,6 +142,7 @@ export const DraggableBlock = ({
             isHidden={isHidden}
             onChangeMenuOpen={setMenuOpen}
             onDelete={onDelete}
+            onAdd={onAdd}
             onShowHide={onShowHide}
             showEyeLabel={showEyeLabel}
           />
