@@ -1,3 +1,4 @@
+import { DeciNumber } from '@decipad/format';
 import { AST } from '..';
 import { TextRange } from './split-sentences';
 
@@ -67,7 +68,7 @@ export interface NormalizedNumber {
   original?: string;
   normalized: string;
   parsed?: AST.Expression;
-  formatted?: string;
+  formatted?: DeciNumber;
   separators: NumberSeparators;
 }
 export const normalizeNumber = (text: string): NormalizedNumber => {

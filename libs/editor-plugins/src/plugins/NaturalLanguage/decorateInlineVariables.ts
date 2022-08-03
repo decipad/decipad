@@ -68,14 +68,13 @@ export const decorateParagraph = (p: Paragraph, computer: Computer) => {
 
 export const formatParsedNumber = (parsed: Expression, computer: Computer) => {
   return parsed?.type === 'literal' && parsed.args[0] === 'number'
-    ? computer.formatNumber(null, parsed.args[1], 10)
+    ? computer.formatNumber({kind: 'number', numberFormat: undefined}, parsed.args[1])
     : parsed?.type === 'function-call'
     ? computer.formatNumber(
-        null,
+        {kind: 'number', numberFormat: undefined},
         evaluateSimpleFraction(
           parsed as SimpleFraction
-        ).getData() as FractionLike,
-        10
+        ).getData() as FractionLike
       )
     : undefined;
 };
