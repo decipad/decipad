@@ -5,12 +5,12 @@ import { css, SerializedStyles } from '@emotion/react';
 import { BlockDragHandle } from '..';
 import { DropLine, EditorBlock } from '../../atoms';
 import {
-  blue200,
   mouseMovingOverTransitionDelay,
   Opacity,
   shortAnimationDuration,
 } from '../../primitives';
 import { blockAlignment, editorLayout } from '../../styles';
+import { NewElementLine } from '../../atoms/NewElementLine/NewElementLine';
 
 const handleAndMenuReservedSpace = 172;
 const totalSpaceWithGap = handleAndMenuReservedSpace + editorLayout.gutterGap;
@@ -28,29 +28,6 @@ const hiddenEditorBlockStyle = css({
 const hiddenFocusedStyle = css({
   opacity: '1',
   filter: 'unset',
-});
-
-const addElementLineWrapper = css({
-  width: '100%',
-  height: 20,
-  paddingTop: 4,
-  paddingBottom: 4,
-  position: 'absolute',
-  justifyContent: 'center',
-  alignItems: 'center',
-  display: 'flex',
-  opacity: 0,
-  cursor: 'copy',
-  transition: 'all 0.5s ease',
-  '&:hover': {
-    opacity: 0.9,
-  },
-});
-
-const addElementLine = css({
-  width: '100%',
-  height: 3,
-  backgroundColor: blue200.rgb,
 });
 
 const dropLineEl = (
@@ -178,11 +155,7 @@ export const DraggableBlock = ({
           ]}
           ref={previewRef}
         >
-          <div style={{ position: 'relative', width: '100%', height: 0 }}>
-            <div css={addElementLineWrapper} onClick={onAdd}>
-              <span css={addElementLine} />
-            </div>
-          </div>
+          <NewElementLine onAdd={onAdd} />
           <BlockActiveProvider>{children}</BlockActiveProvider>
         </div>
       </div>
