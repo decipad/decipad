@@ -1,5 +1,5 @@
-import { grey400 } from '@decipad/ui';
 import styled from '@emotion/styled';
+import { grey400 } from '../../primitives/index';
 
 export const FloatingIconWrapper = styled.div`
   display: flex;
