@@ -7,7 +7,7 @@ export default {
   argTypes: {
     type: {
       control: { type: 'radio' },
-      options: ['error', 'warning'],
+      options: ['error', 'warning', 'complete-error'],
       defaultValue: 'error',
     },
   },

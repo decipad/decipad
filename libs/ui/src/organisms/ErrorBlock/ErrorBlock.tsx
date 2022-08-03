@@ -37,8 +37,10 @@ const buttonRow = css({
   gap: 16,
 });
 
+// complete-error should never happen, but if it does it's when the fallback
+// component cannot determine the path of it.
 export interface ErrorBlockProps {
-  readonly type: 'error' | 'warning';
+  readonly type: 'complete-error' | 'error' | 'warning';
   readonly onDelete?: () => void;
   readonly onUndo?: () => void;
 }
@@ -48,6 +50,39 @@ export const ErrorBlock: React.FC<ErrorBlockProps> = ({
   onDelete = () => {},
   onUndo = () => {},
 }: ErrorBlockProps) => {
+  const getText = () => {
+    if (type === 'error') {
+      return `Delete this block or contact support. We've been notified of the error!`;
+    }
+    if (type === 'warning') {
+      return `Undo, delete this block or contact support. We've been notified of the error!`;
+    }
+    return '';
+  };
+
+  const getButtons = () => {
+    if (type === 'error') {
+      return (
+        <Button type="darkDanger" onClick={onDelete}>
+          Delete this block
+        </Button>
+      );
+    }
+    if (type === 'warning') {
+      return (
+        <>
+          <Button type="darkWarningText" onClick={onDelete}>
+            Delete this block
+          </Button>
+          <Button type="darkWarning" onClick={onUndo}>
+            Undo
+          </Button>
+        </>
+      );
+    }
+    return <></>;
+  };
+
   return (
     <div
       css={[
@@ -60,30 +95,10 @@ export const ErrorBlock: React.FC<ErrorBlockProps> = ({
     >
       <div css={errorBlockWrapperStyles}>
         <div css={errorBlockRowStyles}>
-          <span css={errorMessageStypes}>
-            {`Oops something is broken, and that's on us. The rest of your notebook should be fine. What now? `}
-            {type === 'error'
-              ? `Delete this block or contact support. We've been notified of the error!`
-              : `Undo, delete this block or contact support. We've been notified of the error!`}
-          </span>
+          <span css={errorMessageStypes}>{getText()}</span>
         </div>
         <div css={buttonRow}>
-          <div css={centeredFlex}>
-            {type === 'error' ? (
-              <Button type="darkDanger" onClick={onDelete}>
-                Delete this block
-              </Button>
-            ) : (
-              <>
-                <Button type="darkWarningText" onClick={onDelete}>
-                  Delete this block
-                </Button>
-                <Button type="darkWarning" onClick={onUndo}>
-                  Undo
-                </Button>
-              </>
-            )}
-          </div>
+          <div css={centeredFlex}>{getButtons()}</div>
         </div>
       </div>
     </div>
