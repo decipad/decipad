@@ -152,9 +152,7 @@ const stringifyUnit = (
     result.push({
       type: 'unit-exponent',
       originalValue: multiPrefix.toString(),
-      value: prettify
-        ? prettyENumbers(exponent, true, coefficient)
-        : `^${multiPrefix}`,
+      value: prettyENumbers(exponent, true, coefficient),
     });
     result.push({
       type: 'unit-literal',
@@ -250,7 +248,7 @@ export const formatUnitArgs = (
             parts.push({ type: 'unit-literal', value: ' ' });
             parts.push({
               type: 'unit-group',
-              value: prettify ? 'per' : '/',
+              value: 'per',
             });
             parts.push({ type: 'unit-literal', value: ' ' });
           }
@@ -270,7 +268,7 @@ export const formatUnitArgs = (
       parts.push({ type: 'unit-literal', value: ' ' });
       parts.push({
         type: 'unit-group',
-        value: prettify ? 'per' : '/',
+        value: 'per',
       });
       parts.push({ type: 'unit-literal', value: ' ' });
       stringifyUnit(pluralizeUnit(unit, 1), prettify, true).forEach((x) =>
