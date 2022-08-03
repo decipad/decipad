@@ -1,6 +1,8 @@
 import { FC, ReactNode } from 'react';
 import { ErrorBoundary } from '@sentry/react';
 import { organisms } from '@decipad/ui';
+import { useTEditorState } from '@decipad/editor-types';
+import { removeNodes } from '@udecode/plate';
 
 interface FallbackProps {
   error: Error;
@@ -8,7 +10,18 @@ interface FallbackProps {
 }
 
 const Fallback: FC<FallbackProps> = ({ error }: FallbackProps) => {
-  return <organisms.ErrorBlock errorRef={error.message} />;
+  const editor = useTEditorState();
+
+  return (
+    <organisms.ErrorBlock
+      type="error"
+      onDelete={() => {
+        removeNodes(editor, {
+          at: [1, 0],
+        });
+      }}
+    />
+  );
 };
 
 export function BlockErrorBoundary({
