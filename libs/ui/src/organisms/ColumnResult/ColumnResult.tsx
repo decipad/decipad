@@ -33,51 +33,39 @@ export const ColumnResult = ({
   }, [isCollapsed, value]);
 
   return (
-    <Table
-      isReadOnly={true}
-      columnCount={2}
-      border={isNested ? 'inner' : 'all'}
-      translateX
-      hiddenRowCount={
-        isCollapsed && typeof type.columnSize === 'number'
-          ? Math.max(0, type.columnSize - defaultMaxRows)
-          : 0
-      }
-      setShowAllRows={(showAllRows) => setIsCollapsed(!showAllRows)}
-      body={
-        <>
-          {presentValue.map((row, rowIndex) => {
-            return (
-              <TableRow key={rowIndex} readOnly>
-                {labels && (
-                  <TableData as="td" showPlaceholder={false}>
-                    <span css={[rowLabelStyles]}>{labels[rowIndex]}</span>
-                  </TableData>
-                )}
-                <TableData as="td" showPlaceholder={!labels}>
-                  <div
-                    css={[
-                      css(table.getCellWrapperStyles(type.cellType)),
-                      // In case there is a nested dimension but no labels (ie. the nested dimension
-                      // will render in the first column), we need to give it some space from the row
-                      // number
-                      !labels && table.cellLeftPaddingStyles,
-                      rowLabelStyles,
-                    ]}
-                  >
-                    <CodeResult
-                      parentType={type}
-                      type={cellType}
-                      value={row}
-                      variant="block"
-                    />
-                  </div>
+    <Table border={isTabularType(parentType) ? 'inner' : 'all'} translateX>
+      {/* TODO: Column caption should say the name of the variable (if there is one. */}
+      <tbody>
+        {value.map((row, rowIndex) => {
+          return (
+            <TableRow key={rowIndex} readOnly>
+              {labels && (
+                <TableData as="td" showPlaceholder={false}>
+                  <span css={[rowLabelStyles]}>{labels[rowIndex]}</span>
                 </TableData>
-              </TableRow>
-            );
-          })}
-        </>
-      }
-    />
+              )}
+              <TableData as="td" showPlaceholder={!labels}>
+                <div
+                  css={[
+                    css(table.getCellWrapperStyles(type.cellType)),
+                    // In case there is a nested dimension but no labels (ie. the nested dimension
+                    // will render in the first column), we need to give it some space from the row
+                    // number
+                    !labels && table.cellLeftPaddingStyles,
+                  ]}
+                >
+                  <CodeResult
+                    parentType={type}
+                    type={cellType}
+                    value={row}
+                    variant="block"
+                  />
+                </div>
+              </TableData>
+            </TableRow>
+          );
+        })}
+      </tbody>
+    </Table>
   );
 };
