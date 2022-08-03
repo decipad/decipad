@@ -1,12 +1,12 @@
 import {
   createMediaEmbedPlugin as _createMediaEmbedPlugin,
-  ELEMENT_MEDIA_EMBED,
   getPluginType,
   insertNodes,
   PlateEditor,
   TMediaEmbedElement,
   Value,
 } from '@udecode/plate';
+import { ELEMENT_MEDIA_EMBED } from '@decipad/editor-types';
 
 export const insertMediaEmbed = <V extends Value>(
   editor: PlateEditor<V>,
