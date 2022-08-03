@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar, p13Medium } from '../../primitives';
 import { Anchor, TextChildren } from '../../utils';
 
 const wrapperStyles = {
@@ -10,7 +10,7 @@ const wrapperStyles = {
 const styles = css({
   borderRadius: '8px',
   border: `1px solid ${cssVar('strongHighlightColor')}`,
-  backgroundColor: cssVar('offColor'),
+  backgroundColor: cssVar('weakerTextColor'),
 
   ':hover, :focus': {
     backgroundColor: cssVar('strongHighlightColor'),
@@ -22,7 +22,7 @@ const styles = css({
   paddingLeft: '8px',
 });
 
-const buttonTextStyles = css({
+const buttonTextStyles = css(p13Medium, {
   whiteSpace: 'nowrap',
   color: cssVar('weakTextColor'),
 });
