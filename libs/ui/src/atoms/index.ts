@@ -44,6 +44,7 @@ export { PowerHeader } from './PowerHeader/PowerHeader';
 export { PowerTableColumnHeader } from './PowerTableColumnHeader/PowerTableColumnHeader';
 export { PowerTableColumnHeaderRow } from './PowerTableColumnHeaderRow/PowerTableColumnHeaderRow';
 export { PowerTableHeader } from './PowerTableHeader/PowerTableHeader';
+export { RemoveNodeButton } from './RemoveNodeButton/RemoveNodeButton';
 export { RowDropLine } from './DropLine/RowDropLine';
 export { Select } from './Select/Select';
 export { SlashCommandsMenuItem } from './SlashCommandsMenuItem/SlashCommandsMenuItem';
@@ -60,4 +61,5 @@ export { Tooltip } from './Tooltip/Tooltip';
 export { TriggerMenuItem } from './TriggerMenuItem/TriggerMenuItem';
 export { Underline } from './Underline/Underline';
 
+export * from './Floating';
 export * from './placeholders';

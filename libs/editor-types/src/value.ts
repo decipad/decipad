@@ -1,4 +1,4 @@
-import { TElement, TImageElement } from '@udecode/plate';
+import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_BUBBLE,
@@ -15,6 +15,7 @@ import {
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_LINK,
+  ELEMENT_MEDIA_EMBED,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
@@ -96,6 +97,10 @@ export interface ImageElement extends TImageElement, BaseElement {
   type: typeof ELEMENT_IMAGE;
   children: [EmptyText];
 }
+export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
+  type: typeof ELEMENT_MEDIA_EMBED;
+  children: [EmptyText];
+}
 
 // Code
 export interface CodeLineElement extends BaseElement {
@@ -173,6 +178,7 @@ export type BlockElement =
   | DividerElement
   // Media
   | ImageElement
+  | MediaEmbedElement
   // Code
   | CodeBlockElement
   | CodeLineElement
@@ -184,7 +190,6 @@ export type BlockElement =
   // Layout
   | ColumnsElement
   // Special elements
-  | InteractiveElement
   | InteractiveElement
   // Table elements
   | TableInputElement
@@ -198,7 +203,6 @@ export type BlockElement =
   | ExpressionElement
   | CaptionElement
   | SliderElement
-  | InteractiveElement
   | PowerTableElement
   | PowerTableHeaderRowElement
   | PowerTableHeader
@@ -217,6 +221,7 @@ export type MyValue = [
     | CalloutElement
     | DividerElement
     | ImageElement
+    | MediaEmbedElement
     | CodeBlockElement
     | UnorderedListElement
     | OrderedListElement
