@@ -39,7 +39,9 @@ it('turns cells into AST nodes', () => {
 
       '123'
     )
-  ).toMatchInlineSnapshot(`"(implicit* 123 (* (ref banana) (^ (ref km) -2)))"`);
+  ).toMatchInlineSnapshot(
+    `"(implicit* 123 (* (^ (ref bananas) 1) (^ (ref kilom) -2)))"`
+  );
 
   expect(
     testParseCell(
@@ -67,7 +69,7 @@ it('turns cells into AST nodes', () => {
 
       '123'
     )
-  ).toMatchInlineSnapshot(`"(implicit* 123 (* (ref m) (ref s)))"`);
+  ).toMatchInlineSnapshot(`"(implicit* 123 (* (^ (ref m) 1) (^ (ref s) 1)))"`);
   expect(testParseCell({ kind: 'string' }, '123')).toMatchInlineSnapshot(
     `"\\"123\\""`
   );
