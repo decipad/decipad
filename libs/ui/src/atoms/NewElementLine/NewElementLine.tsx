@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useState, useEffect } from 'react';
 import { blue200 } from '../../primitives';
 
 const parentWrapper = css({
@@ -37,9 +37,23 @@ interface NewElementLineProps {
 export const NewElementLine = ({
   onAdd,
 }: NewElementLineProps): ReturnType<FC> => {
+  const [clicked, setClicked] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (clicked) {
+      setTimeout(() => setClicked(false), 1000);
+    }
+  }, [clicked]);
+
   return (
-    <div css={parentWrapper}>
-      <div css={addElementLineWrapper} onClick={onAdd}>
+    <div css={[parentWrapper, clicked ? { opacity: 0 } : {}]}>
+      <div
+        css={addElementLineWrapper}
+        onClick={() => {
+          setClicked(true);
+          if (onAdd !== undefined) onAdd();
+        }}
+      >
         <span css={addElementLine} />
       </div>
     </div>
