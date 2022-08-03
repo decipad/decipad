@@ -41,6 +41,7 @@ export { DollarCircle } from './DollarCircle/DollarCircle';
 export { DragHandle } from './DragHandle/DragHandle';
 export { Education } from './Education/Education';
 export { Ellipsis } from './Ellipsis/Ellipsis';
+export { Eye } from './Eye/Eye';
 export { File } from './File/File';
 export { Folder } from './Folder/Folder';
 export { Formula } from './Formula/Formula';

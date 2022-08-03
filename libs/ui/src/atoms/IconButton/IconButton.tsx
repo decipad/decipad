@@ -1,17 +1,27 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { cssVar } from '../../primitives';
-import { Anchor } from '../../utils';
+import { Anchor, TextChildren } from '../../utils';
 
-const styles = css({
+const wrapperStyles = {
   display: 'inline-block',
-  borderRadius: '100vmax',
-  backgroundColor: cssVar('highlightColor'),
+};
 
-  ':hover, :focus': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
+const styles = (hasText: boolean = false) =>
+  css({
+    borderRadius: '100vmax',
+    backgroundColor: cssVar('highlightColor'),
+
+    ':hover, :focus': {
+      backgroundColor: cssVar('strongHighlightColor'),
+    },
+    display: hasText ? 'flex' : 'inline-block',
+  });
+
+const buttonTextStyles = css({
+  whiteSpace: 'nowrap',
 });
+
 const roundedSquareStyles = css({
   borderRadius: '6px',
 });
@@ -31,6 +41,7 @@ const iconStyles = css({
 type IconButtonProps = {
   readonly children: ReactNode;
   readonly roundedSquare?: boolean;
+  readonly text?: TextChildren;
 } & (
   | {
       readonly href: string;
@@ -45,26 +56,33 @@ type IconButtonProps = {
 export const IconButton = ({
   children,
   roundedSquare = false,
-
+  text,
   onClick,
   href,
 }: IconButtonProps): ReturnType<FC> => {
-  return onClick ? (
-    <button
-      css={[styles, roundedSquare && roundedSquareStyles]}
-      onClick={(event) => {
-        event.preventDefault();
-        onClick();
-      }}
-    >
-      <span css={iconStyles}>{children}</span>
-    </button>
-  ) : (
-    <Anchor
-      href={href}
-      css={css([styles, roundedSquare && roundedSquareStyles])}
-    >
-      <span css={iconStyles}>{children}</span>
-    </Anchor>
+  const t = text && <span css={buttonTextStyles}>{text}</span>;
+  return (
+    <div css={wrapperStyles}>
+      {onClick ? (
+        <button
+          css={[styles(!!t), roundedSquare && roundedSquareStyles]}
+          onClick={(event) => {
+            event.preventDefault();
+            onClick();
+          }}
+        >
+          {t}
+          <span css={iconStyles}>{children}</span>
+        </button>
+      ) : (
+        <Anchor
+          href={href}
+          css={css([styles(!!t), roundedSquare && roundedSquareStyles])}
+        >
+          {t}
+          <span css={iconStyles}>{children}</span>
+        </Anchor>
+      )}
+    </div>
   );
 };

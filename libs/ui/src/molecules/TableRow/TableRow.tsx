@@ -57,7 +57,7 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
       onSelect,
       readOnly = false,
       dragRef,
-      isBeingDragged,
+      isBeingDragged = false,
     },
     ref
   ): ReturnType<FC> => {

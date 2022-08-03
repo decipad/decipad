@@ -83,17 +83,6 @@ const tdEditableFocusedUnselectedStyles = css({
   boxShadow: `inset 0 0 0 2px ${blue300.rgb}`,
 });
 
-const thinWeilStyles = css({
-  position: 'absolute',
-  left: 0,
-  right: 0,
-  top: 0,
-  bottom: 0,
-  background: `linear-gradient(180deg, transparent, ${cssVar(
-    'backgroundColor'
-  )})`,
-});
-
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   as?: ElementType;
   isEditable?: boolean;
@@ -153,7 +142,6 @@ export const TableData = ({
       {...props}
     >
       {children}
-      {lastBeforeMoreRowsHidden && <div css={thinWeilStyles} />}
     </Component>
   );
 };

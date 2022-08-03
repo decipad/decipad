@@ -42,7 +42,13 @@ export const TableResult = ({
   );
 
   return (
-    <Table border={isTabularType(parentType) ? 'inner' : 'all'} translateX>
+    <Table
+      border={isTabularType(parentType) ? 'inner' : 'all'}
+      translateX
+      hasMoreRows={hasMoreRows}
+      setShowAllRows={setShowAllRows}
+      isReadOnly={true}
+    >
       <thead>
         <TableHeaderRow actionsColumn={false} readOnly>
           {columnNames?.map((columnName, index) => (

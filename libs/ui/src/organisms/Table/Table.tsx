@@ -1,11 +1,20 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { ConnectDropTarget } from 'react-dnd';
+import { noop } from '@decipad/utils';
 import { cssVar } from '../../primitives';
 import { tableRowCounter } from '../../utils';
+import { TextAndIconButton } from '../../atoms';
+import { Eye } from '../../icons';
+import { table } from '../../styles';
 
 const border = `1px solid ${cssVar('strongHighlightColor')}`;
 const borderRadius = '6px';
+
+const tableWrapperStyles = css({
+  position: 'relative',
+  width: '100%',
+});
 
 const tableBaseStyles = css({
   // NOTE: border radius on the table does not work with `borderCollapse: collapse`,
@@ -16,6 +25,10 @@ const tableBaseStyles = css({
   tableLayout: 'auto',
   counterReset: tableRowCounter,
   display: 'inline-table',
+});
+
+const readOnlyTableStyles = css({
+  width: '100%',
 });
 
 const wideTableStyles = css({
@@ -73,6 +86,48 @@ const hiddenSelectionStyles = css({
   },
 });
 
+const thinVeilAtTheEndStyles = css({
+  position: 'absolute',
+  height: `calc(${table.tdMinHeight} * 1.5)`,
+  left: 0,
+  right: 0,
+  bottom: '59px',
+  background: `linear-gradient(180deg, transparent, ${cssVar(
+    'backgroundColor'
+  )})`,
+});
+
+const showMoreWrapperStyles = css({
+  width: '100%',
+  position: 'relative',
+  paddingBottom: '20px',
+  marginTop: '10px',
+  display: 'flex',
+  justifyContent: 'center',
+});
+
+const showMoreButtonWrapperStyles = css({
+  display: 'flex',
+  flexDirection: 'row',
+});
+
+interface ShowAllRowsProps {
+  readonly setShowAllRows: (showMoreRows: boolean) => void;
+}
+
+const ShowAllRows: FC<ShowAllRowsProps> = ({ setShowAllRows }) => (
+  <div css={showMoreWrapperStyles}>
+    <div css={showMoreButtonWrapperStyles}>
+      <TextAndIconButton
+        text={'Show all rows'}
+        onClick={() => setShowAllRows(true)}
+      >
+        <Eye />
+      </TextAndIconButton>
+    </div>
+  </div>
+);
+
 type Border = 'all' | 'inner';
 export type TableWidth = 'SLIM' | 'WIDE';
 
@@ -83,6 +138,9 @@ interface TableProps {
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
   readonly translateX?: boolean;
+  readonly hasMoreRows?: boolean;
+  readonly setShowAllRows?: (showMoreRows: boolean) => void;
+  readonly isReadOnly?: boolean;
 }
 
 export const Table = ({
@@ -91,17 +149,34 @@ export const Table = ({
   dropRef,
   tableWidth,
   isSelectingCell,
-}: TableProps): ReturnType<FC> => (
-  <table
-    ref={dropRef}
-    css={[
-      tableBaseStyles,
-      b === 'all' && [borderRadiusStyles, allBorderStyles],
-      b === 'inner' && innerBorderStyles,
-      tableWidth === 'WIDE' && wideTableStyles,
-      isSelectingCell && hiddenSelectionStyles,
-    ]}
-  >
-    {children}
-  </table>
-);
+  hasMoreRows = false,
+  setShowAllRows = noop,
+  isReadOnly = false,
+}: TableProps): ReturnType<FC> => {
+  const t = (
+    <table
+      ref={dropRef}
+      css={[
+        tableBaseStyles,
+        b === 'all' && [borderRadiusStyles, allBorderStyles],
+        b === 'inner' && innerBorderStyles,
+        tableWidth === 'WIDE' && wideTableStyles,
+        isSelectingCell && hiddenSelectionStyles,
+        isReadOnly && readOnlyTableStyles,
+      ]}
+    >
+      {children}
+    </table>
+  );
+  return hasMoreRows ? (
+    <>
+      <div css={tableWrapperStyles}>
+        {t}
+        <div css={thinVeilAtTheEndStyles}></div>
+        <ShowAllRows setShowAllRows={setShowAllRows} />
+      </div>
+    </>
+  ) : (
+    t
+  );
+};
