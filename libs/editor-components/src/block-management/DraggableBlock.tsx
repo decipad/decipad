@@ -14,6 +14,7 @@ import {
   getStartPoint,
   hasNode,
   insertNodes,
+  select,
   setSelection,
   useDndBlock,
 } from '@udecode/plate';
@@ -102,6 +103,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
 
   const onAdd = () => {
     const path = findNodePath(editor, element);
+    if (path === undefined) return;
     insertNodes(
       editor,
       {
@@ -112,6 +114,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
         at: path,
       }
     );
+    select(editor, path);
   };
 
   if (deleted || (readOnly && element.isHidden)) {
