@@ -127,7 +127,11 @@ export const MenuList = ({
         {triggerNode}
         <RadixDropdownMenu.Portal>
           <div css={dropdown || undropdownifyContentStyles}>
-            <DropdownMenuContentElement css={styles} align="start">
+            <DropdownMenuContentElement
+              css={styles}
+              align="start"
+              onFocusOutside={(e) => e.preventDefault()}
+            >
               {Children.map(children, (child) => {
                 if (child == null) {
                   return null;

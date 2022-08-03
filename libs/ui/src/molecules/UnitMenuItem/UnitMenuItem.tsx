@@ -1,4 +1,4 @@
-import { FC, FocusEvent, useEffect, useReducer, useRef } from 'react';
+import { FC, useEffect, useReducer, useRef } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { SerializedUnits } from '@decipad/computer';
@@ -93,10 +93,6 @@ export const UnitMenuItem = ({
 
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleBlur = (e: FocusEvent<HTMLInputElement, Element>) => {
-    e.target.focus();
-  };
-
   return (
     <MenuItem
       onSelect={() => onSelect(state.unit)}
@@ -109,13 +105,14 @@ export const UnitMenuItem = ({
           onClick={(e) => {
             // Prevent propagation to the MenuItem which will try to select itself
             // as an option and close the dropdown
+
             e.stopPropagation();
           }}
           ref={inputRef}
-          onBlur={(e) => handleBlur(e)}
           onChange={(e) => {
             dispatch({ type: 'text', value: e.target.value });
           }}
+          onMouseLeave={() => inputRef.current?.focus()}
           onKeyDown={(e) => {
             if (e.key !== 'Enter' && e.key !== 'Escape') {
               // Prevent propagation to the MenuItem which can lead to focus/blur
