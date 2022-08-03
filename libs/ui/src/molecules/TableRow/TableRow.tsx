@@ -28,13 +28,17 @@ const iconWrapperStyles = css({
   width: '20px',
 });
 
+const tableRowStyles = (isBeingDragged: boolean) =>
+  css({
+    opacity: isBeingDragged ? draggingOpacity : 'unset',
+  });
+
 interface TableRowProps extends TableCellControlsProps {
   readonly attributes?: ElementAttributes;
   readonly children: ReactNode;
   readonly onRemove?: () => void;
   readonly readOnly?: boolean;
   readonly draggable?: boolean;
-
   readonly isBeingDragged?: boolean;
   readonly dropLine?: DropLineDirection;
 
@@ -60,13 +64,7 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
     const trRef = useMergedRef(attributes?.ref, ref);
 
     return (
-      <tr
-        {...attributes}
-        ref={trRef}
-        css={css({
-          opacity: isBeingDragged ? draggingOpacity : 'unset',
-        })}
-      >
+      <tr {...attributes} ref={trRef} css={tableRowStyles(isBeingDragged)}>
         {!readOnly && (
           <>
             <TableCellControls

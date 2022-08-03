@@ -36,3 +36,5 @@ export const tableParentStyles = css({
 export const getCellWrapperStyles = (type: SerializedType): CSSObject => ({
   padding: isTabularType(type) ? undefined : `0 ${cellSidePadding}`,
 });
+
+export const defaultMaxRows = 10;
