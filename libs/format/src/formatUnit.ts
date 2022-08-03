@@ -152,7 +152,9 @@ const stringifyUnit = (
     result.push({
       type: 'unit-exponent',
       originalValue: multiPrefix.toString(),
-      value: prettyENumbers(exponent, true, coefficient),
+      value: prettify
+        ? prettyENumbers(exponent, true, coefficient)
+        : `^${multiPrefix}`,
     });
     result.push({
       type: 'unit-literal',
@@ -248,7 +250,7 @@ export const formatUnitArgs = (
             parts.push({ type: 'unit-literal', value: ' ' });
             parts.push({
               type: 'unit-group',
-              value: 'per',
+              value: prettify ? 'per' : '/',
             });
             parts.push({ type: 'unit-literal', value: ' ' });
           }
@@ -268,7 +270,7 @@ export const formatUnitArgs = (
       parts.push({ type: 'unit-literal', value: ' ' });
       parts.push({
         type: 'unit-group',
-        value: 'per',
+        value: prettify ? 'per' : '/',
       });
       parts.push({ type: 'unit-literal', value: ' ' });
       stringifyUnit(pluralizeUnit(unit, 1), prettify, true).forEach((x) =>
@@ -335,14 +337,14 @@ export function formatUnitAsParts<TF extends FractionLike = FFraction>(
 }
 
 export function formatUnit<TF extends FractionLike = FFraction>(
-  _locale: string,
+  locale: string,
   units: TUnits<TF>,
   value: FFraction = TWO,
   prettify = true,
   previousLength = 0
 ): string {
   const parts = formatUnitAsParts(
-    _locale,
+    locale,
     units,
     value,
     prettify,
@@ -376,4 +378,28 @@ export function isUserDefined<TF extends FractionLike = FFraction>(
     return isUserDefinedUnit(unit.args[0]);
   }
   return false;
+}
+
+function simpleFormatUnitPart<TF extends FractionLike = FFraction>(
+  unit: TUnit<TF>
+): string {
+  const multiplier = new FFraction(unit.multiplier).valueOf();
+  const multiplierStr =
+    multipliersToPrefixes[
+      multiplier as keyof typeof multipliersToPrefixes
+    ]?.[1] ?? `${multiplier} * `;
+  const value = `${multiplierStr}${unit.unit}^${new FFraction(
+    unit.exp
+  ).valueOf()}`;
+  return value;
+}
+
+export function simpleFormatUnit<TF extends FractionLike = FFraction>(
+  units: TUnits<TF>
+): string {
+  return units.args.reduce((str, u) => {
+    return str
+      ? `${str} * ${simpleFormatUnitPart(u)}`
+      : simpleFormatUnitPart(u);
+  }, '');
 }
