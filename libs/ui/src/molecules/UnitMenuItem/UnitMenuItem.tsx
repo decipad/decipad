@@ -1,4 +1,4 @@
-import { FC, useEffect, useReducer, useRef, useState } from 'react';
+import { FC, FocusEvent, useEffect, useReducer, useRef } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { SerializedUnits } from '@decipad/computer';
@@ -78,7 +78,6 @@ export const UnitMenuItem = ({
   parseUnit = () => Promise.resolve(null),
 }: UnitMenuItemProps): ReturnType<FC> => {
   const [state, dispatch] = useReducer(reducer, initialState);
-  const [isFocussed, setIsFocussed] = useState(false);
   useEffect(() => {
     if (state.text.length > 0) {
       (async () => {
@@ -92,19 +91,11 @@ export const UnitMenuItem = ({
     }
   }, [state.text, parseUnit]);
 
-  useEffect(() => {
-    const onPointerMove = (e: PointerEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
-    };
-    if (isFocussed) {
-      document.addEventListener('pointermove', onPointerMove, true);
-    }
-    return document.removeEventListener('pointermove', onPointerMove, true);
-  }, [isFocussed]);
-
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleBlur = (e: FocusEvent<HTMLInputElement, Element>) => {
+    e.target.focus();
+  };
 
   return (
     <MenuItem
@@ -121,8 +112,7 @@ export const UnitMenuItem = ({
             e.stopPropagation();
           }}
           ref={inputRef}
-          onFocus={() => setIsFocussed(true)}
-          onBlur={() => setIsFocussed(false)}
+          onBlur={(e) => handleBlur(e)}
           onChange={(e) => {
             dispatch({ type: 'text', value: e.target.value });
           }}

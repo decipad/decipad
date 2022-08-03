@@ -125,36 +125,34 @@ export const MenuList = ({
         modal={dropdown}
       >
         {triggerNode}
-        <div css={dropdown || undropdownifyContentStyles}>
-          <DropdownMenuContentElement
-            css={styles}
-            align="start"
-            portalled={dropdown}
-          >
-            {Children.map(children, (child) => {
-              if (child == null) {
-                return null;
-              }
-              if (
-                isElement(child) &&
-                (child.type === MenuItem ||
-                  child.type === MenuList ||
-                  child.type === MenuSeparator ||
-                  child.type === InputMenuItem ||
-                  child.type === UnitMenuItem)
-              ) {
-                return child;
-              }
-              console.error(
-                'Received child that is not a menu list or menu item',
-                child
-              );
-              throw new Error(
-                'Expected all children to be menu lists or menu items'
-              );
-            })}
-          </DropdownMenuContentElement>
-        </div>
+        <RadixDropdownMenu.Portal>
+          <div css={dropdown || undropdownifyContentStyles}>
+            <DropdownMenuContentElement css={styles} align="start">
+              {Children.map(children, (child) => {
+                if (child == null) {
+                  return null;
+                }
+                if (
+                  isElement(child) &&
+                  (child.type === MenuItem ||
+                    child.type === MenuList ||
+                    child.type === MenuSeparator ||
+                    child.type === InputMenuItem ||
+                    child.type === UnitMenuItem)
+                ) {
+                  return child;
+                }
+                console.error(
+                  'Received child that is not a menu list or menu item',
+                  child
+                );
+                throw new Error(
+                  'Expected all children to be menu lists or menu items'
+                );
+              })}
+            </DropdownMenuContentElement>
+          </div>
+        </RadixDropdownMenu.Portal>
       </DropdownMenuTopElement>
     </Depth.Provider>
   );
