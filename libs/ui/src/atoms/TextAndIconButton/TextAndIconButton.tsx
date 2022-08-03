@@ -10,7 +10,7 @@ const wrapperStyles = {
 const styles = css({
   borderRadius: '8px',
   border: `1px solid ${cssVar('strongHighlightColor')}`,
-  backgroundColor: cssVar('weakerTextColor'),
+  backgroundColor: cssVar('tintedBackgroundColor'),
 
   ':hover, :focus': {
     backgroundColor: cssVar('strongHighlightColor'),
@@ -32,11 +32,8 @@ const roundedSquareStyles = css({
 });
 
 const iconStyles = css({
-  minWidth: '12px',
-  minHeight: '12px',
-  maxWidth: '12px',
-  maxHeight: '12px',
-  verticalAlign: 'center',
+  width: '12px',
+  verticalAlign: 'middle',
   margin: '3px 7px',
 });
 
