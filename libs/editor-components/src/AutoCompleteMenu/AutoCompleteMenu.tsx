@@ -1,16 +1,17 @@
 import { useComputer } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
-import { useSelected, useFocused } from 'slate-react';
+import { useFocused, useSelected } from 'slate-react';
 import { findWordStart, useSelection } from '@decipad/editor-utils';
 import { useCallback, useEffect, useState } from 'react';
 import { useWindowListener } from '@decipad/react-utils';
-import { PlateComponent, useTEditorState } from '@decipad/editor-types';
+import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
+import { getBuiltinsForAutocomplete } from '@decipad/computer';
 
 export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
   const computer = useComputer();
   const selected = useSelected();
   const focused = useFocused();
-  const editor = useTEditorState();
+  const editor = useTEditorRef();
   const selection = useSelection();
 
   const [menuSuppressed, setMenuSuppressed] = useState(false);
@@ -41,14 +42,15 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
   }, [editor, selection, selection?.focus]);
 
   if (selection) {
-    const identifiers = computer
-      .getNamesDefined()
-      .filter((n) => n.kind === 'variable')
-      .map((n) => ({
-        kind: 'variable' as const,
-        identifier: n.name,
-        type: n.type.kind,
-      }));
+    const identifiers = [
+      ...computer.getNamesDefined(),
+      ...getBuiltinsForAutocomplete(),
+    ].map((n) => ({
+      kind:
+        n.kind === 'variable' ? ('variable' as const) : ('function' as const),
+      identifier: n.kind === 'function' ? `${n.name}(` : n.name,
+      type: n.type.kind,
+    }));
 
     if (showAutoComplete && identifiers.length) {
       return (
@@ -62,7 +64,9 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
                 editor.deleteBackward('word');
               }
               editor.insertText(item.identifier);
-              editor.insertText(' ');
+              if (item.kind !== 'function') {
+                editor.insertText(' ');
+              }
             }}
           />
         </span>

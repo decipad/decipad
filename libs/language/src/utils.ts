@@ -31,8 +31,11 @@ export function n<K extends AST.Node['type'], N extends AST.TypeToNode[K]>(
 
 export const block = (...contents: AST.Statement[]) => n('block', ...contents);
 
-type LitType = number | bigint | string | boolean;
+type LitType = number | bigint | string | boolean | Fraction;
 export function l(value: LitType): AST.Literal {
+  if (value instanceof Fraction) {
+    return n('literal', 'number', value);
+  }
   const t = typeof value;
   if (t === 'number' || t === 'bigint') {
     const fraction = new Fraction(value as number | bigint);
@@ -41,6 +44,19 @@ export function l(value: LitType): AST.Literal {
     return n('literal', 'boolean', value as boolean);
   } else {
     return n('literal', 'string', value as string);
+  }
+}
+
+export function num(
+  num: Fraction | number | bigint,
+  format?: AST.NumberFormat
+) {
+  const numberFrac = num instanceof Fraction ? num : new Fraction(num);
+
+  if (format) {
+    return n('literal', 'number', numberFrac, format);
+  } else {
+    return n('literal', 'number', numberFrac);
   }
 }
 
@@ -153,6 +169,22 @@ export function as(left: AST.Expression, units: AST.Expression) {
   return n('directive', 'as', left, units);
 }
 
+export function match(...defs: AST.MatchDef[]) {
+  return n('match', ...defs);
+}
+
+export function matchDef(cond: AST.Expression, value: AST.Expression) {
+  return n('matchdef', cond, value);
+}
+
+export function tiered(arg: AST.Expression, ...defs: AST.TieredDef[]) {
+  return n('tiered', arg, ...defs);
+}
+
+export function tieredDef(tier: AST.Expression, value: AST.Expression) {
+  return n('tiered-def', tier, value);
+}
+
 export function funcDef(
   fName: string,
   args: string[],
@@ -206,6 +238,8 @@ const expressionTypesSet = new Set([
   'date',
   'matrix-ref',
   'directive',
+  'match',
+  'tiered',
 ]);
 
 export const isExpression = (
@@ -351,6 +385,16 @@ export const allMatch = <T>(array: T[], matchFn: (a: T, b: T) => boolean) =>
 
 export function equalOrUnknown(a: number | 'unknown', b: number | 'unknown') {
   if (a === 'unknown' || b === 'unknown') {
+    return true;
+  }
+  return a === b;
+}
+
+export function equalOrUndefined<T>(
+  a: T | null | undefined,
+  b: T | null | undefined
+) {
+  if (a == null || b == null) {
     return true;
   }
   return a === b;

@@ -12,6 +12,7 @@ import {
   createDividerPlugin,
   createDragOverCursorPlugin,
   createEditorApplyErrorReporterPlugin,
+  createImagePlugin,
   createLayoutColumnsPlugin,
   createLinkPlugin,
   createMarksPlugins,
@@ -23,6 +24,7 @@ import {
   createNormalizeImagePlugin,
   createNormalizeLinkPlugin,
   createNormalizeListPlugin,
+  createNormalizeNewParagraphPlugin,
   createNormalizePlainTextBlockPlugin,
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
@@ -31,6 +33,7 @@ import {
   createPlotPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
+  createTabIndentPlugin,
   createUniqueElementIdPlugin,
   createUpdateComputerPlugin,
   createWithDocSyncHistoryPlugin,
@@ -49,7 +52,6 @@ import {
   createDndPlugin,
   createExitBreakPlugin,
   createHeadingPlugin,
-  createImagePlugin,
   createListPlugin,
   createNodeIdPlugin,
   createParagraphPlugin,
@@ -76,6 +78,7 @@ export const plugins = (computer: Computer) =>
       createBlockquotePlugin(),
       createHeadingPlugin({ options: { levels: 3 } }),
       createListPlugin(),
+
       createCalloutPlugin(),
       createDividerPlugin(),
 
@@ -106,9 +109,6 @@ export const plugins = (computer: Computer) =>
       createDragOverCursorPlugin(),
 
       // media elements
-      createImagePlugin({
-        withOverrides: null,
-      }),
       createSelectOnBackspacePlugin({
         options: {
           query: {
@@ -121,6 +121,7 @@ export const plugins = (computer: Computer) =>
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ...(createMarksPlugins() as any[]),
       createLinkPlugin(),
+      createImagePlugin(),
       createTAutoformatPlugin({
         options: { rules: autoformatRules },
       }),
@@ -131,6 +132,7 @@ export const plugins = (computer: Computer) =>
       createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
+      createTabIndentPlugin(),
 
       // user parse errors
       createDecorateUserParseErrorsPlugin(computer),
@@ -163,6 +165,8 @@ export const plugins = (computer: Computer) =>
 
       // history
       createWithDocSyncHistoryPlugin(),
+
+      createNormalizeNewParagraphPlugin(),
     ],
     {
       components: components(computer),

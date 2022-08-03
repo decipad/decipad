@@ -185,12 +185,14 @@ function addArrayLoc(node, locArray) {
 
 import Fraction from '@decipad/fraction';
 
-function makeNumber(parentNode, n) {
+function makeNumber(parentNode, n, numberFormat = undefined) {
   const fraction = n instanceof Fraction ? n : new Fraction(n);
 
   const node = {
     type: 'literal',
-    args: ['number', fraction],
+    args: numberFormat
+      ? ['number', fraction, numberFormat]
+      : ['number', fraction],
   };
   if (Array.isArray(parentNode)) {
     return addArrayLoc(node, parentNode);
@@ -557,6 +559,8 @@ let ParserRules = [
   { name: 'literal', symbols: ['string'], postprocess: id },
   { name: 'literal', symbols: ['number'], postprocess: id },
   { name: 'literal', symbols: ['percentage'], postprocess: id },
+  { name: 'literal', symbols: ['permille'], postprocess: id },
+  { name: 'literal', symbols: ['permyriad'], postprocess: id },
   { name: 'literal', symbols: ['column'], postprocess: id },
   { name: 'literal', symbols: ['date'], postprocess: id },
   { name: 'literal', symbols: ['range'], postprocess: id },
@@ -662,14 +666,44 @@ let ParserRules = [
     name: 'percentage',
     symbols: [{ literal: '-' }, 'decimal', { literal: '%' }],
     postprocess: (d) => {
-      return makeNumber(d, new Fraction(d[1].n.neg()).div(new Fraction(100)));
+      const n = new Fraction(d[1].n.neg()).div(new Fraction(100));
+      return makeNumber(d, n, 'percentage');
     },
   },
   {
     name: 'percentage',
     symbols: ['decimal', { literal: '%' }],
     postprocess: (d) => {
-      return makeNumber(d, new Fraction(d[0].n).div(new Fraction(100)));
+      const n = new Fraction(d[0].n).div(new Fraction(100));
+      return makeNumber(d, n, 'percentage');
+    },
+  },
+  {
+    name: 'permille',
+    symbols: [{ literal: '-' }, 'decimal', { literal: '‰' }],
+    postprocess: (d) => {
+      return makeNumber(d, new Fraction(d[1].n.neg()).div(new Fraction(1000)));
+    },
+  },
+  {
+    name: 'permille',
+    symbols: ['decimal', { literal: '‰' }],
+    postprocess: (d) => {
+      return makeNumber(d, new Fraction(d[0].n).div(new Fraction(1000)));
+    },
+  },
+  {
+    name: 'permyriad',
+    symbols: [{ literal: '-' }, 'decimal', { literal: '‱' }],
+    postprocess: (d) => {
+      return makeNumber(d, new Fraction(d[1].n.neg()).div(new Fraction(10000)));
+    },
+  },
+  {
+    name: 'permyriad',
+    symbols: ['decimal', { literal: '‱' }],
+    postprocess: (d) => {
+      return makeNumber(d, new Fraction(d[0].n).div(new Fraction(10000)));
     },
   },
   {
@@ -1261,6 +1295,75 @@ let ParserRules = [
   { name: 'tableSep$subexpression$1', symbols: ['_', { literal: ',' }, '_'] },
   { name: 'tableSep', symbols: ['tableSep$subexpression$1'], postprocess: id },
   {
+    name: 'tiered',
+    symbols: [
+      'tieredKeyword',
+      '_',
+      'expression',
+      '_',
+      { literal: '{' },
+      'tieredContents',
+      { literal: '}' },
+    ],
+    postprocess: (d) => {
+      return addArrayLoc(
+        {
+          type: 'tiered',
+          args: [d[2], ...d[5]],
+        },
+        d
+      );
+    },
+  },
+  { name: 'tieredKeyword', symbols: [{ literal: 'tiered' }] },
+  { name: 'tieredKeyword', symbols: [{ literal: 'tiers' }] },
+  { name: 'tieredKeyword', symbols: [{ literal: 'sliced' }] },
+  { name: 'tieredKeyword', symbols: [{ literal: 'slices' }], postprocess: id },
+  { name: 'tieredContents', symbols: ['_'], postprocess: (d) => [] },
+  { name: 'tieredContents$ebnf$1', symbols: [] },
+  {
+    name: 'tieredContents$ebnf$1$subexpression$1',
+    symbols: ['tieredSep', 'tieredDef'],
+  },
+  {
+    name: 'tieredContents$ebnf$1',
+    symbols: ['tieredContents$ebnf$1', 'tieredContents$ebnf$1$subexpression$1'],
+    postprocess: function arrpush(d) {
+      return d[0].concat([d[1]]);
+    },
+  },
+  {
+    name: 'tieredContents',
+    symbols: ['_', 'tieredDef', 'tieredContents$ebnf$1', '_'],
+    postprocess: ([_ws, first, rest]) => {
+      const tieredDefs = [first];
+
+      for (const [_sep, tieredDef] of rest ?? []) {
+        tieredDefs.push(tieredDef);
+      }
+      return tieredDefs;
+    },
+  },
+  {
+    name: 'tieredDef',
+    symbols: ['expression', '_', { literal: ':' }, '_', 'expression'],
+    postprocess: (d) =>
+      addArrayLoc(
+        {
+          type: 'tiered-def',
+          args: [d[0], d[4]],
+        },
+        d
+      ),
+  },
+  { name: 'tieredSep$subexpression$1', symbols: ['__n'] },
+  { name: 'tieredSep$subexpression$1', symbols: ['_', { literal: ',' }, '_'] },
+  {
+    name: 'tieredSep',
+    symbols: ['tieredSep$subexpression$1'],
+    postprocess: id,
+  },
+  {
     name: 'select',
     symbols: [
       { literal: 'select' },
@@ -1373,6 +1476,75 @@ let ParserRules = [
       return [ref, cols];
     },
   },
+  {
+    name: 'match',
+    symbols: [
+      { literal: 'match' },
+      '_',
+      { literal: '{' },
+      'matchContents',
+      { literal: '}' },
+    ],
+    postprocess: (d) =>
+      addArrayLoc(
+        {
+          type: 'match',
+          args: d[3],
+        },
+        d
+      ),
+  },
+  { name: 'matchContents', symbols: ['_'], postprocess: (d) => [] },
+  { name: 'matchContents$ebnf$1', symbols: [] },
+  {
+    name: 'matchContents$ebnf$1$subexpression$1',
+    symbols: ['matchDefSep', 'matchDef'],
+  },
+  {
+    name: 'matchContents$ebnf$1',
+    symbols: ['matchContents$ebnf$1', 'matchContents$ebnf$1$subexpression$1'],
+    postprocess: function arrpush(d) {
+      return d[0].concat([d[1]]);
+    },
+  },
+  {
+    name: 'matchContents',
+    symbols: ['_', 'matchDef', 'matchContents$ebnf$1', '_'],
+    postprocess: (d) => {
+      const [_ws, first, rest] = d;
+      const matchdefs = [first];
+
+      for (const [_sep, matchdef] of rest ?? []) {
+        matchdefs.push(matchdef);
+      }
+
+      return matchdefs;
+    },
+  },
+  {
+    name: 'matchDef',
+    symbols: ['expression', '_', { literal: ':' }, '_', 'expression'],
+    postprocess: (d) =>
+      addArrayLoc(
+        {
+          type: 'matchdef',
+          args: [d[0], d[4]],
+        },
+        d
+      ),
+  },
+  { name: 'matchDefSep$subexpression$1', symbols: ['__n'] },
+  {
+    name: 'matchDefSep$subexpression$1',
+    symbols: ['_', { literal: ',' }, '_'],
+  },
+  {
+    name: 'matchDefSep',
+    symbols: ['matchDefSep$subexpression$1'],
+    postprocess: id,
+  },
+  { name: 'expression', symbols: ['tiered'], postprocess: id },
+  { name: 'expression', symbols: ['match'], postprocess: id },
   { name: 'expression', symbols: ['overExp'], postprocess: id },
   { name: 'expression', symbols: ['fetchData'], postprocess: id },
   { name: 'overExp', symbols: ['asExp'], postprocess: id },

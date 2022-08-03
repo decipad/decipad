@@ -1,9 +1,7 @@
-import { createTPluginFactory, ELEMENT_LINK } from '@decipad/editor-types';
-import { Link } from '@decipad/editor-components';
+import { createLinkPlugin as _createLinkPlugin } from '@udecode/plate';
+import { molecules } from '@decipad/ui';
 
-export const createLinkPlugin = createTPluginFactory({
-  key: ELEMENT_LINK,
-  isElement: true,
-  isInline: true,
-  component: Link,
-});
+export const createLinkPlugin = () =>
+  _createLinkPlugin({
+    renderAfterEditable: molecules.FloatingLink,
+  });

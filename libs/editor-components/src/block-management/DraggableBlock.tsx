@@ -2,7 +2,7 @@ import {
   alwaysWritableElementTypes,
   MyElement,
   MyReactEditor,
-  useTEditorState,
+  useTEditorRef,
 } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { atoms, organisms } from '@decipad/ui';
@@ -23,6 +23,8 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useElementMutatorCallback } from '@decipad/editor-utils';
+import { useSelected } from 'slate-react';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 
 const InDraggableBlock = createContext(false);
@@ -72,10 +74,13 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   ...props
 }) => {
   const [deleted, setDeleted] = useState(false);
-  const editor = useTEditorState();
+  const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
   const isInDraggableBlock = useContext(InDraggableBlock);
   const { id } = element;
+
+  const selected = useSelected();
+  const setIsHidden = useElementMutatorCallback(editor, element, 'isHidden');
 
   const blockRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -92,8 +97,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
     defaultOnDelete(editor, element, parentOnDelete);
   }, [parentOnDelete, editor, element]);
 
-  if (deleted) {
-    return <></>;
+  if (deleted || (readOnly && element.isHidden)) {
+    return null;
   }
   if (readOnly) {
     return (
@@ -116,12 +121,17 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   return (
     <organisms.DraggableBlock
       {...props}
+      isHidden={element.isHidden}
+      isSelected={selected}
       dragSource={dragRef}
       blockRef={blockRef}
       previewRef={previewRef}
       dropLine={dropLine || undefined}
       isBeingDragged={isDragging}
       onDelete={parentOnDelete === false ? false : onDelete}
+      onShowHide={(a) => {
+        a === 'show' ? setIsHidden(false) : setIsHidden(true);
+      }}
     >
       <InDraggableBlock.Provider value={true}>
         <BlockErrorBoundary>{children}</BlockErrorBoundary>

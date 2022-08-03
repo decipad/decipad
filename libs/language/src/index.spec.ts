@@ -1,17 +1,20 @@
 // E2e tests
 import Fraction from '@decipad/fraction';
-import { build as t, InferError, units } from './type';
+import { date, parseUTCDate } from './date';
+import { Column, Scalar } from './interpreter/Value';
 import { runCode } from './run';
 import {
-  runCodeForVariables,
   objectToTableType,
   objectToTableValue,
   runAST,
+  runCodeForVariables,
+  typeSnapshotSerializer,
 } from './testUtils';
-import { date, parseUTCDate } from './date';
-import { Column, Scalar } from './interpreter/Value';
-import { block, n, F, U, u, c } from './utils';
+import { build as t, InferError, units } from './type';
 import { number } from './type/build';
+import { block, c, F, n, U, u } from './utils';
+
+expect.addSnapshotSerializer(typeSnapshotSerializer);
 
 describe('basic code', () => {
   it('runs basic operations', async () => {
@@ -22,6 +25,8 @@ describe('basic code', () => {
           -1,
           55 % 2,
           101%,
+          1000‰,
+          10000‱,
           1/4,
           2^4,
           sqrt(16)
@@ -29,7 +34,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { cellType: { type: 'number' } },
-      value: [F(2), F(-1), F(1), F(101, 100), F(1, 4), F(16), F(4)],
+      value: [F(2), F(-1), F(1), F(101, 100), F(1), F(1), F(1, 4), F(16), F(4)],
     });
   });
 
@@ -306,6 +311,19 @@ describe('Multidimensional operations', () => {
       },
       value: [F(1100), F(2200), F(3300)],
     });
+  });
+
+  it('errors when not 1D', async () => {
+    await expect(
+      runCode(`total(1)`)
+    ).rejects.toThrowErrorMatchingInlineSnapshot(
+      `"panic: cardinality is too low"`
+    );
+    await expect(
+      runCode(`cat(1, 1)`)
+    ).rejects.toThrowErrorMatchingInlineSnapshot(
+      `"panic: one or more cardinalities are too low"`
+    );
   });
 });
 
@@ -1978,18 +1996,6 @@ describe('math operators', () => {
       type: t.number(U('grams')),
     });
   });
-  it('rounds a list of numbers', async () => {
-    expect(await runCode(`round([1.7 grams, 3.4 grams])`)).toMatchObject({
-      value: [F(2), F(3)],
-      type: t.column(t.number(U('grams')), 2),
-    });
-  });
-  it('rounds a list of lists of numbers', async () => {
-    expect(await runCode(`round([[1.7 grams, 3.4 grams]])`)).toMatchObject({
-      value: [[F(2), F(3)]],
-      type: t.column(t.column(t.number(U('grams')), 2), 1),
-    });
-  });
   it('sqrt works on units', async () => {
     expect(await runCode(`sqrt(1 banana)`)).toMatchObject({
       value: F(1),
@@ -2012,33 +2018,11 @@ describe('len', () => {
       },
       value: F(1),
     });
-    expect(await runCode('len(1)')).toMatchObject({
-      type: {
-        type: 'number',
-      },
-      value: F(1),
-    });
-    expect(await runCode('len("contents")')).toMatchObject({
-      type: {
-        type: 'number',
-      },
-      value: F(1),
-    });
     expect(await runCode('len(["contents"])')).toMatchObject({
       type: {
         type: 'number',
       },
       value: F(1),
-    });
-  });
-  it('len a column of dates', async () => {
-    expect(await runCode(`len([date(2020), date(2021)])`)).toMatchObject({
-      value: F(2),
-      type: t.number(U('year')),
-    });
-    expect(await runCode(`len(date(2020))`)).toMatchObject({
-      value: F(1),
-      type: t.number(U('year')),
     });
   });
 });
@@ -2114,6 +2098,89 @@ describe('unit qualities', () => {
           u('grams'),
         ])
       ),
+    });
+  });
+});
+
+describe('percentages', () => {
+  it('can be added and subtracted from numbers', async () => {
+    expect(await runCode('3%')).toMatchObject({
+      value: F(3, 100),
+      type: t.number(null, 'percentage'),
+    });
+    expect(await runCode('3% + 2')).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(2.03),
+      }
+    `);
+    expect(await runCode('2 + 3%')).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(2.06),
+      }
+    `);
+    expect(await runCode('3% + 1%')).toMatchInlineSnapshot(`
+      Object {
+        "type": percentage,
+        "value": Fraction(0.04),
+      }
+    `);
+
+    expect(await runCode('100 - 10%')).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(90),
+      }
+    `);
+  });
+
+  it('multiplies properly', async () => {
+    expect(await runCode('3% * 2')).toMatchObject({
+      value: F(6, 100),
+      type: t.number(),
+    });
+    expect(await runCode('2 * 3%')).toMatchObject({
+      value: F(6, 100),
+      type: t.number(),
+    });
+    expect(await runCode('3% * 3%')).toMatchObject({
+      value: F(9, 10000),
+      type: t.number(null, 'percentage'),
+    });
+  });
+
+  it('divides properly', async () => {
+    expect(await runCode('3% / 2')).toMatchObject({
+      value: F(15, 1000),
+      type: t.number(),
+    });
+    expect(await runCode('2 / 50%')).toMatchObject({
+      value: F(4),
+      type: t.number(),
+    });
+    expect(await runCode('100% / 10%')).toMatchObject({
+      value: F(10),
+      type: t.number(null, 'percentage'),
+    });
+  });
+
+  it('propagates units correctly', async () => {
+    expect(await runCode('3% / 2 meters')).toMatchObject({
+      value: F(15, 1000),
+      type: t.number(U('meters')),
+    });
+    expect(await runCode('8 meters * 50%')).toMatchObject({
+      value: F(4),
+      type: t.number(U('meters')),
+    });
+    expect(await runCode('100% + 2 meter')).toMatchObject({
+      value: F(3),
+      type: t.number(U('meters')),
+    });
+    expect(await runCode('100% + 50%')).toMatchObject({
+      value: F(3, 2),
+      type: t.number(null, 'percentage'),
     });
   });
 });

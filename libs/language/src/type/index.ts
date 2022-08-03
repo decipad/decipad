@@ -13,16 +13,15 @@ import {
   isTableOrRow,
   isTimeQuantity,
   multiplyUnit,
-  noUnitsOrSameUnitsAs,
   reduced,
   reducedToLowest,
   sameAs,
-  sameUnitsAs,
   withColumnSize,
   withMinimumColumnCount,
   withAtParentIndex,
   isPrimitive,
   canAddTableColumn,
+  sharePercentage,
 } from './checks';
 import { InferError, ErrSpec } from './InferError';
 import {
@@ -43,6 +42,9 @@ export * from './serialization';
 export * from './convert-to-multiplier-unit';
 export { setUnit, normalizeUnits, normalizeUnitsOf, units };
 export { InferError, inverseExponent, t as build };
+export { parseType, parseFunctionSignature } from './parseType';
+export type { FunctionSignature } from './narrowing';
+export { narrowTypes, narrowFunctionCall } from './narrowing';
 
 export type PrimitiveTypeName = 'number' | 'string' | 'boolean';
 
@@ -56,6 +58,7 @@ export class Type {
 
   type: PrimitiveTypeName | null = null;
   unit: Units | null = null;
+  numberFormat: AST.NumberFormat | null = null;
 
   date: Time.Specificity | null = null;
 
@@ -80,9 +83,17 @@ export class Type {
 
   // Functions are impossible types with functionness = true
   functionness = false;
+  functionName: string | undefined;
+  functionArgCount: number | undefined;
 
   // Set to true when no data will be present. Used for empty blocks
   nothingness = false;
+
+  // Set to true when it can be anything. Used for narrowing when you don't care about the insides of composite types
+  anythingness = false;
+
+  // Associates the type to a symbol
+  symbol: string | null = null;
 
   // Return the first type that has an error, or the last one.
   static combine(initialType: Type, ...types: CombineArg[]): Type {
@@ -147,14 +158,6 @@ export class Type {
     return isScalar(this, type);
   }
 
-  sameUnitsAs(other: Type): Type {
-    return sameUnitsAs(this, other);
-  }
-
-  noUnitsOrSameUnitsAs(other: Type): Type {
-    return noUnitsOrSameUnitsAs(this, other);
-  }
-
   isColumn(size?: number | 'unknown'): Type {
     return isColumn(this, size);
   }
@@ -217,5 +220,9 @@ export class Type {
 
   divideUnit(divideBy: Units | number | null): Type {
     return divideUnit(this, divideBy);
+  }
+
+  sharePercentage(other: Type) {
+    return sharePercentage(this, other);
   }
 }

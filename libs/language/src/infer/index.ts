@@ -19,6 +19,8 @@ import { inferMatrixAssign, inferMatrixRef } from '../matrix';
 import { inferCategories } from '../categories';
 import { inferFunctionDefinition, inferFunctionCall } from './functions';
 import { getConstantByName } from '../builtins';
+import { inferMatch } from '../match/inferMatch';
+import { inferTiered } from '../tiered/inferTiered';
 
 export { makeContext };
 export { normalizeUnitName };
@@ -92,6 +94,10 @@ export const inferExpression = wrap(
       }
       case 'literal': {
         const [litType] = expr.args;
+
+        if (litType === 'number') {
+          return t.number(null, expr.args[2]);
+        }
 
         return t[litType]();
       }
@@ -227,6 +233,10 @@ export const inferExpression = wrap(
         const [name, ...args] = expr.args;
         return expandDirectiveToType(expr, ctx, name, args);
       }
+      case 'match':
+        return inferMatch(ctx, expr);
+      case 'tiered':
+        return inferTiered(ctx, expr);
     }
   }
 );
