@@ -53,8 +53,8 @@ const tableWrapperStyles = css({
   minWidth: editorLayout.slimBlockWidth,
   overflowX: 'auto',
   paddingBottom: '12px',
-  whiteSpace: 'nowrap',
   position: 'relative',
+  whiteSpace: 'nowrap',
   left: tableControlWidth,
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
