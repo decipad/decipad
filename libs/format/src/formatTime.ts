@@ -34,11 +34,14 @@ export function formatTime<TF extends FractionLike = FFraction>(
   units: TUnits<TF>,
   n: FFraction
 ): DeciTime {
-  const [, inMsTF] = fromTimeUnitToTimeBase(units, n);
+  const [base, inMsTF] = fromTimeUnitToTimeBase(units, n);
   const inMs = inMsTF.valueOf();
-  const asString = asPrettyString(inMs);
-  const asStringPrecise = asPrettyString(inMs, { verbose: true });
-  const partsOf = prettyPartsOf(inMs);
+  const baseOps = {
+    base: base.args[0].unit === 'millisecond' ? 'millisecond' : 'month',
+  };
+  const asString = asPrettyString(inMs, baseOps);
+  const asStringPrecise = asPrettyString(inMs, { ...baseOps, verbose: true });
+  const partsOf = prettyPartsOf(inMs, baseOps);
   const value = n.valueOf();
   return {
     asString,

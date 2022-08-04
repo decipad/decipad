@@ -11,26 +11,35 @@
 //
 export interface Options {
   secondsDecimalDigits?: number;
-  millisecondsDecimalDigits?: number;
-  keepDecimalsOnWholeSeconds?: boolean;
+  timeDecimalDigits?: number;
+  keepDecimalsOnWholeTime?: boolean;
   compact?: boolean;
   unitCount?: number;
   verbose?: boolean;
-  separateMilliseconds?: boolean;
-  formatSubMilliseconds?: boolean;
+  separateTime?: boolean;
+  formatSubTime?: boolean;
   colonNotation?: boolean;
-  base: 'second' | 'day';
+  base: 'millisecond' | 'month';
 }
 
 function parseMilliseconds(milliseconds: number) {
   return {
-    days: Math.trunc(milliseconds / 86400000),
-    hours: Math.trunc(milliseconds / 3600000) % 24,
-    minutes: Math.trunc(milliseconds / 60000) % 60,
-    seconds: Math.trunc(milliseconds / 1000) % 60,
-    milliseconds: Math.trunc(milliseconds) % 1000,
-    microseconds: Math.trunc(milliseconds * 1000) % 1000,
-    nanoseconds: Math.trunc(milliseconds * 1e6) % 1000,
+    days: Math.trunc(milliseconds / 86_400_000),
+    hours: Math.trunc(milliseconds / 3_600_000) % 24,
+    minutes: Math.trunc(milliseconds / 60_000) % 60,
+    seconds: Math.trunc(milliseconds / 1_000) % 60,
+    milliseconds: Math.trunc(milliseconds) % 1_000,
+    microseconds: Math.trunc(milliseconds * 1_000) % 1_000,
+    nanoseconds: Math.trunc(milliseconds * 1e6) % 1_000,
+  };
+}
+
+function parseMonths(months: number) {
+  return {
+    millennium: Math.trunc(months / 12_000) % 10,
+    century: Math.trunc(months / 1_200) % 10,
+    decade: Math.trunc(months / 120) % 10,
+    year: Math.trunc(months / 12) % 10,
   };
 }
 
@@ -39,26 +48,26 @@ const pluralize = (word: string, count: number) =>
 
 const SECOND_ROUNDING_EPSILON = 0.000_000_1;
 
-export default function prettyMilliseconds(
-  milliseconds: number,
+export default function prettyTime(
+  time: number,
   options: Options = {
-    base: 'second',
+    base: 'millisecond',
   }
 ): [string, string[]] {
-  if (!Number.isFinite(milliseconds)) {
+  if (!Number.isFinite(time)) {
     throw new TypeError('Expected a finite number');
   }
 
   if (options.colonNotation) {
     options.compact = false;
-    options.formatSubMilliseconds = false;
-    options.separateMilliseconds = false;
+    options.formatSubTime = false;
+    options.separateTime = false;
     options.verbose = false;
   }
 
   if (options.compact) {
     options.secondsDecimalDigits = 0;
-    options.millisecondsDecimalDigits = 0;
+    options.timeDecimalDigits = 0;
   }
 
   const result: string[] = [];
@@ -105,65 +114,89 @@ export default function prettyMilliseconds(
     result.push(prefix + valueString + suffix);
   };
 
-  const parsed = parseMilliseconds(milliseconds);
+  let parsed;
 
-  add(Math.trunc(parsed.days / 365), 'year', 'y');
-  add(parsed.days % 365, 'day', 'd');
-  add(parsed.hours, 'hour', 'h');
-  add(parsed.minutes, 'minute', 'm');
+  if (options.base === 'millisecond') {
+    parsed = parseMilliseconds(time);
+    add(Math.trunc(parsed.days / 365), 'year', 'y');
+    add(parsed.days % 365, 'day', 'd');
+    add(parsed.hours, 'hour', 'h');
+    add(parsed.minutes, 'minute', 'm');
 
-  if (
-    options.separateMilliseconds ||
-    options.formatSubMilliseconds ||
-    (!options.colonNotation && milliseconds < 1000)
-  ) {
-    add(parsed.seconds, 'second', 's');
-    if (options.formatSubMilliseconds) {
-      add(parsed.milliseconds, 'millisecond', 'ms');
-      add(parsed.microseconds, 'microsecond', 'µs');
-      add(parsed.nanoseconds, 'nanosecond', 'ns');
+    if (
+      options.separateTime ||
+      options.formatSubTime ||
+      (!options.colonNotation && time < 1000)
+    ) {
+      add(parsed.seconds, 'second', 's');
+      if (options.formatSubTime) {
+        add(parsed.milliseconds, 'millisecond', 'ms');
+        add(parsed.microseconds, 'microsecond', 'µs');
+        add(parsed.nanoseconds, 'nanosecond', 'ns');
+      } else {
+        const millisecondsAndBelow =
+          parsed.milliseconds +
+          parsed.microseconds / 1000 +
+          parsed.nanoseconds / 1e6;
+
+        const millisecondsDecimalDigits =
+          typeof options.timeDecimalDigits === 'number'
+            ? options.timeDecimalDigits
+            : 0;
+
+        const roundedMiliseconds =
+          millisecondsAndBelow >= 1
+            ? Math.round(millisecondsAndBelow)
+            : Math.ceil(millisecondsAndBelow);
+
+        const millisecondsString = millisecondsDecimalDigits
+          ? millisecondsAndBelow.toFixed(millisecondsDecimalDigits)
+          : roundedMiliseconds;
+
+        add(
+          Number.parseFloat(millisecondsString.toString()),
+          'millisecond',
+          'ms',
+          millisecondsString.toString()
+        );
+      }
     } else {
-      const millisecondsAndBelow =
-        parsed.milliseconds +
-        parsed.microseconds / 1000 +
-        parsed.nanoseconds / 1e6;
+      const seconds = (time / 1000) % 60;
+      const secondsDecimalDigits =
+        typeof options.secondsDecimalDigits === 'number'
+          ? options.secondsDecimalDigits
+          : 1;
+      const secondsFixed = floorDecimals(seconds, secondsDecimalDigits);
+      const secondsString = options.keepDecimalsOnWholeTime
+        ? secondsFixed
+        : secondsFixed.replace(/\.0+$/, '');
+      add(Number.parseFloat(secondsString), 'second', 's', secondsString);
+    }
 
-      const millisecondsDecimalDigits =
-        typeof options.millisecondsDecimalDigits === 'number'
-          ? options.millisecondsDecimalDigits
-          : 0;
-
-      const roundedMiliseconds =
-        millisecondsAndBelow >= 1
-          ? Math.round(millisecondsAndBelow)
-          : Math.ceil(millisecondsAndBelow);
-
-      const millisecondsString = millisecondsDecimalDigits
-        ? millisecondsAndBelow.toFixed(millisecondsDecimalDigits)
-        : roundedMiliseconds;
-
-      add(
-        Number.parseFloat(millisecondsString.toString()),
-        'millisecond',
-        'ms',
-        millisecondsString.toString()
-      );
+    if (result.length === 0) {
+      return [`0${options.verbose ? ' milliseconds' : 'ms'}`, []];
     }
   } else {
-    const seconds = (milliseconds / 1000) % 60;
+    parsed = parseMonths(time);
+    add(parsed.millennium, 'millennium', 'mil');
+    add(parsed.century, 'century', 'cen');
+    add(parsed.decade, 'decade', 'dec');
+    add(parsed.year, 'year', 'yea');
+
+    const months = time;
     const secondsDecimalDigits =
       typeof options.secondsDecimalDigits === 'number'
         ? options.secondsDecimalDigits
         : 1;
-    const secondsFixed = floorDecimals(seconds, secondsDecimalDigits);
-    const secondsString = options.keepDecimalsOnWholeSeconds
+    const secondsFixed = floorDecimals(months, secondsDecimalDigits);
+    const secondsString = options.keepDecimalsOnWholeTime
       ? secondsFixed
       : secondsFixed.replace(/\.0+$/, '');
-    add(Number.parseFloat(secondsString), 'second', 's', secondsString);
-  }
+    add(Number.parseFloat(secondsString), 'month', 'mon', secondsString);
 
-  if (result.length === 0) {
-    return [`0${options.verbose ? ' milliseconds' : 'ms'}`, []];
+    if (result.length === 0) {
+      return [`0${options.verbose ? ' month' : 'mon'}`, []];
+    }
   }
 
   if (options.compact) {
@@ -181,18 +214,12 @@ export default function prettyMilliseconds(
   return [options.colonNotation ? result.join('') : result.join(' '), result];
 }
 
-export function prettyPartsOf(
-  milliseconds: number,
-  options: Options = {}
-): string[] {
-  const [, partsOf] = prettyMilliseconds(milliseconds, options);
+export function prettyPartsOf(time: number, options: Options = {}): string[] {
+  const [, partsOf] = prettyTime(time, options);
   return partsOf;
 }
 
-export function asPrettyString(
-  milliseconds: number,
-  options: Options = {}
-): string {
-  const [asString] = prettyMilliseconds(milliseconds, options);
+export function asPrettyString(time: number, options: Options = {}): string {
+  const [asString] = prettyTime(time, options);
   return asString;
 }

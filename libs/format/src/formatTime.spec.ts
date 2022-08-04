@@ -83,10 +83,26 @@ describe('formatTime', () => {
       });
     });
 
-    it('1.5 month = ?', () => {
+    it('1.5 month = 1.5 months', () => {
       const [value, unit] = makeFractionUnitTuple(F(3, 2), 'months');
       const res = formatTime(unit, value);
-      expect(res).toEqual();
+      expect(res).toEqual({
+        asString: '1.5mon',
+        asStringPrecise: '1.5 months',
+        partsOf: ['1.5mon'],
+        value: 1.5,
+      });
+    });
+
+    it('1500 months = ?', () => {
+      const [value, unit] = makeFractionUnitTuple(F(1500), 'months');
+      const res = formatTime(unit, value);
+      expect(res).toEqual({
+        asString: '1cen 2dec 5yea 1500mon',
+        asStringPrecise: '1 century 2 decades 5 years 1500 months',
+        partsOf: ['1cen', '2dec', '5yea', '1500mon'],
+        value: 1500,
+      });
     });
   });
 });
