@@ -12,11 +12,6 @@ import { useAutoAnimate } from '../../hooks';
 const border = `1px solid ${cssVar('strongHighlightColor')}`;
 const borderRadius = '6px';
 
-const tableWrapperStyles = css({
-  position: 'relative',
-  width: '100%',
-});
-
 const tableBaseStyles = css({
   // NOTE: border radius on the table does not work with `borderCollapse: collapse`,
   // that's why we need `borderCollapse: separate` on the table and to style <th>
@@ -190,32 +185,30 @@ export const Table = ({
   const [animateHead] = useAutoAnimate<HTMLTableSectionElement>();
   const [animateBody] = useAutoAnimate<HTMLTableSectionElement>();
   return (
-    <div css={tableWrapperStyles}>
-      <table
-        ref={dropRef}
-        css={[
-          tableBaseStyles,
-          b === 'all' && [borderRadiusStyles, allBorderStyles],
-          b === 'inner' && innerBorderStyles,
-          tableWidth === 'WIDE' && wideTableStyles,
-          isSelectingCell && hiddenSelectionStyles,
-          isReadOnly && readOnlyTableStyles,
-        ]}
-      >
-        {head && <thead ref={animateHead}>{head}</thead>}
-        <tbody ref={animateBody}>
-          {body}
-          {hasMoreRows && (
-            <ShowAllRows
-              columnCount={columnCount}
-              setShowAllRows={setShowAllRows}
-              isReadOnly={isReadOnly}
-            />
-          )}
-        </tbody>
+    <table
+      ref={dropRef}
+      css={[
+        tableBaseStyles,
+        b === 'all' && [borderRadiusStyles, allBorderStyles],
+        b === 'inner' && innerBorderStyles,
+        tableWidth === 'WIDE' && wideTableStyles,
+        isSelectingCell && hiddenSelectionStyles,
+        isReadOnly && readOnlyTableStyles,
+      ]}
+    >
+      {head && <thead ref={animateHead}>{head}</thead>}
+      <tbody ref={animateBody}>
+        {body}
+        {hasMoreRows && (
+          <ShowAllRows
+            columnCount={columnCount}
+            setShowAllRows={setShowAllRows}
+            isReadOnly={isReadOnly}
+          />
+        )}
+      </tbody>
 
-        {foot && <tfoot>{foot}</tfoot>}
-      </table>
-    </div>
+      {foot && <tfoot>{foot}</tfoot>}
+    </table>
   );
 };

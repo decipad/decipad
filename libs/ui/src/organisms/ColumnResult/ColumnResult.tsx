@@ -40,7 +40,7 @@ export const ColumnResult = ({
       hasMoreRows={isCollapsed && type.columnSize > defaultMaxRows}
       setShowAllRows={(showAllRows) => setIsCollapsed(!showAllRows)}
       body={
-        <tbody>
+        <>
           {presentValue.map((row, rowIndex) => {
             return (
               <TableRow key={rowIndex} readOnly>
@@ -70,7 +70,7 @@ export const ColumnResult = ({
               </TableRow>
             );
           })}
-        </tbody>
+        </>
       }
     />
   );
