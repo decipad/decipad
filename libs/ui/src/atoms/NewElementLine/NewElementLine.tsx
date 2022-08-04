@@ -17,8 +17,7 @@ const addElementLineWrapper = css({
   alignItems: 'center',
   display: 'flex',
   opacity: 0,
-  cursor: 'copy',
-  transition: 'all 0.5s ease',
+  transition: 'all 0.2s ease',
   '&:hover': {
     opacity: 1,
   },
