@@ -1,6 +1,6 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Children, cloneElement, FC, ReactNode, useMemo } from 'react';
+import { Children, FC, ReactNode } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { Table } from '..';
 import { AddTableRowButton } from '../../molecules';
@@ -15,8 +15,6 @@ import { smallestDesktop } from '../../primitives';
 import { tableControlWidth } from '../../styles/table';
 import { Column } from '../../types';
 import { useAutoAnimate } from '../../hooks';
-import { useEditorTableContext } from '@decipad/react-contexts';
-import { isElement } from 'react-is';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = '100vw';
@@ -87,8 +85,6 @@ interface EditorTableProps {
   readonly smartRow?: ReactNode;
 }
 
-const maxCollapsedRows = 10;
-
 export const EditorTable: FC<EditorTableProps> = ({
   onAddRow,
   columns,
@@ -103,19 +99,6 @@ export const EditorTable: FC<EditorTableProps> = ({
   smartRow,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
-  const { isCollapsed } = useEditorTableContext();
-  const rows = useMemo(() => {
-    if (isCollapsed) {
-      const invisibleRows = tbody
-        .slice(maxCollapsedRows)
-        .map((row) =>
-          isElement(row) ? cloneElement(row, { collapsed: true }) : row
-        );
-      return tbody.slice(0, maxCollapsedRows).concat(invisibleRows);
-    }
-    return tbody;
-  }, [isCollapsed, tbody]);
-
   const [animateTableBody] = useAutoAnimate<HTMLTableSectionElement>();
   const [animateTableHead] = useAutoAnimate<HTMLTableSectionElement>();
 
@@ -140,7 +123,7 @@ export const EditorTable: FC<EditorTableProps> = ({
               isSelectingCell={isSelectingCell}
             >
               <thead ref={animateTableHead}>{thead}</thead>
-              <tbody ref={animateTableBody}>{rows}</tbody>
+              <tbody ref={animateTableBody}>{tbody}</tbody>
               <tfoot contentEditable={false}>
                 {smartRow}
                 <AddTableRowButton

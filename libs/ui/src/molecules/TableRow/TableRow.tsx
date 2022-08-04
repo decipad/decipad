@@ -33,6 +33,10 @@ const tableRowStyles = (isBeingDragged: boolean) =>
     opacity: isBeingDragged ? draggingOpacity : 'unset',
   });
 
+const invisibleTableRowStyles = css({
+  display: 'none',
+});
+
 interface TableRowProps extends TableCellControlsProps {
   readonly attributes?: ElementAttributes;
   readonly children: ReactNode;
@@ -41,6 +45,7 @@ interface TableRowProps extends TableCellControlsProps {
   readonly draggable?: boolean;
   readonly isBeingDragged?: boolean;
   readonly dropLine?: DropLineDirection;
+  readonly isVisible?: boolean;
 
   /**
    * Table cell controls ref
@@ -58,13 +63,21 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
       readOnly = false,
       dragRef,
       isBeingDragged = false,
+      isVisible = true,
     },
     ref
   ): ReturnType<FC> => {
     const trRef = useMergedRef(attributes?.ref, ref);
 
     return (
-      <tr {...attributes} ref={trRef} css={tableRowStyles(isBeingDragged)}>
+      <tr
+        {...attributes}
+        ref={trRef}
+        css={[
+          tableRowStyles(isBeingDragged),
+          !isVisible && invisibleTableRowStyles,
+        ]}
+      >
         {!readOnly && (
           <>
             <TableCellControls
