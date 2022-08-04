@@ -40,7 +40,7 @@ it('turns cells into AST nodes', () => {
       '123'
     )
   ).toMatchInlineSnapshot(
-    `"(implicit* 123 (* (^ (ref bananas) 1) (^ (ref kilom) -2)))"`
+    `"(implicit* 123 (* (^ (ref bananas) 1) (^ (ref km) -2)))"`
   );
 
   expect(
