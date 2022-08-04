@@ -1,5 +1,4 @@
 import { ElementAttributes } from '@decipad/editor-types';
-import { atoms } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { DropLineDirection } from '@udecode/plate';
 import { ReactNode, RefCallback, forwardRef, FC } from 'react';
