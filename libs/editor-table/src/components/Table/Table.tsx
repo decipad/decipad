@@ -16,6 +16,7 @@ import { Provider, useAtom } from 'jotai';
 import {
   EditorTableContext,
   EditorTableContextValue,
+  useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTable, useTableActions } from '../../hooks';
@@ -47,10 +48,17 @@ export const Table: PlateComponent = withProviders([
   const { name, columns, headers } = useTable(element);
 
   const blockId = element.id;
-  const contextValue: EditorTableContextValue = useMemo(
-    () => ({ blockId, cellTypes: columns.map((col) => col.cellType) }),
-    [blockId, columns]
-  );
+
+  const readOnly = useIsEditorReadOnly();
+  const [isCollapsed, setCollapsed] = useState(() => readOnly);
+
+  const contextValue: EditorTableContextValue = useMemo(() => {
+    return {
+      blockId,
+      cellTypes: columns.map((col) => col.cellType),
+      isCollapsed,
+    };
+  }, [blockId, columns, isCollapsed]);
 
   const tablePath = useNodePath(element);
 
