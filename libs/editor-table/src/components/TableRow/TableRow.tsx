@@ -15,9 +15,9 @@ import { Provider, useAtom } from 'jotai';
 import { useTableActions } from '../../hooks';
 import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 import { selectRow } from '../../utils/selectRow';
+import { MAX_UNCOLLAPSED_TABLE_ROWS } from '../../constants';
 
 const DRAG_ITEM_ROW = 'row';
-const maxCollapsedTableRows = 10;
 
 export const TableRow: PlateComponent = withProviders([
   Provider,
@@ -28,7 +28,7 @@ export const TableRow: PlateComponent = withProviders([
   const path = getDefined(useNodePath(element));
   const { isCollapsed } = useEditorTableContext();
   const isVisible =
-    !isCollapsed || path[path.length - 1] <= maxCollapsedTableRows + 1;
+    !isCollapsed || path[path.length - 1] <= MAX_UNCOLLAPSED_TABLE_ROWS + 1;
   const tablePath = Path.parent(path);
   const [table] = getNodeEntry<TableElement>(editor, tablePath);
   const { onAddColumn, onRemoveRow } = useTableActions(editor, table);

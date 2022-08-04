@@ -25,7 +25,7 @@ const body = (
 );
 
 it('renders children', () => {
-  const { getAllByRole } = render(<Table>{body}</Table>);
+  const { getAllByRole } = render(<Table body={body} />);
 
   const rows = getAllByRole('row');
   const cells = getAllByRole('cell');

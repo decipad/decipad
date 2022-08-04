@@ -7,6 +7,7 @@ import { tableRowCounter } from '../../utils';
 import { TextAndIconButton } from '../../atoms';
 import { Eye } from '../../icons';
 import { table } from '../../styles';
+import { useAutoAnimate } from '../../hooks';
 
 const border = `1px solid ${cssVar('strongHighlightColor')}`;
 const borderRadius = '6px';
@@ -86,15 +87,24 @@ const hiddenSelectionStyles = css({
   },
 });
 
+const showAllRowsTdStyles = css({
+  borderBottom: border,
+});
+
+const showAllRowsWrapperStyle = css({
+  position: 'relative',
+});
+
 const thinVeilAtTheEndStyles = css({
   position: 'absolute',
   height: `calc(${table.tdMinHeight} * 1.5)`,
   left: 0,
   right: 0,
-  bottom: '59px',
+  bottom: '57px',
   background: `linear-gradient(180deg, transparent, ${cssVar(
     'backgroundColor'
   )})`,
+  border: '1px solid ref',
 });
 
 const showMoreWrapperStyles = css({
@@ -112,28 +122,49 @@ const showMoreButtonWrapperStyles = css({
 });
 
 interface ShowAllRowsProps {
+  readonly columnCount: number;
+  readonly isReadOnly: boolean;
   readonly setShowAllRows: (showMoreRows: boolean) => void;
 }
 
-const ShowAllRows: FC<ShowAllRowsProps> = ({ setShowAllRows }) => (
-  <div css={showMoreWrapperStyles}>
-    <div css={showMoreButtonWrapperStyles}>
-      <TextAndIconButton
-        text={'Show all rows'}
-        onClick={() => setShowAllRows(true)}
-      >
-        <Eye />
-      </TextAndIconButton>
-    </div>
-  </div>
+const ShowAllRows: FC<ShowAllRowsProps> = ({
+  columnCount,
+  setShowAllRows,
+  isReadOnly,
+}) => (
+  <tr>
+    {!isReadOnly && <td contentEditable={false} style={{ border: 0 }}></td>}
+    <td
+      colSpan={isReadOnly ? columnCount : columnCount + 1}
+      contentEditable={false}
+      css={showAllRowsTdStyles}
+    >
+      <div css={showAllRowsWrapperStyle}>
+        <div css={thinVeilAtTheEndStyles}></div>
+        <div css={showMoreWrapperStyles}>
+          <div css={showMoreButtonWrapperStyles}>
+            <TextAndIconButton
+              text={'Show all rows'}
+              onClick={() => setShowAllRows(true)}
+            >
+              <Eye />
+            </TextAndIconButton>
+          </div>
+        </div>
+      </div>
+    </td>
+  </tr>
 );
 
 type Border = 'all' | 'inner';
 export type TableWidth = 'SLIM' | 'WIDE';
 
 interface TableProps {
+  readonly head?: ReactNode;
+  readonly body: ReactNode;
+  readonly foot?: ReactNode;
+  readonly columnCount?: number;
   readonly border?: Border;
-  readonly children?: ReactNode;
   readonly dropRef?: ConnectDropTarget;
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
@@ -144,8 +175,11 @@ interface TableProps {
 }
 
 export const Table = ({
+  head,
+  body,
+  foot,
   border: b = 'all',
-  children,
+  columnCount = 1,
   dropRef,
   tableWidth,
   isSelectingCell,
@@ -153,30 +187,35 @@ export const Table = ({
   setShowAllRows = noop,
   isReadOnly = false,
 }: TableProps): ReturnType<FC> => {
-  const t = (
-    <table
-      ref={dropRef}
-      css={[
-        tableBaseStyles,
-        b === 'all' && [borderRadiusStyles, allBorderStyles],
-        b === 'inner' && innerBorderStyles,
-        tableWidth === 'WIDE' && wideTableStyles,
-        isSelectingCell && hiddenSelectionStyles,
-        isReadOnly && readOnlyTableStyles,
-      ]}
-    >
-      {children}
-    </table>
-  );
-  return hasMoreRows ? (
-    <>
-      <div css={tableWrapperStyles}>
-        {t}
-        <div css={thinVeilAtTheEndStyles}></div>
-        <ShowAllRows setShowAllRows={setShowAllRows} />
-      </div>
-    </>
-  ) : (
-    t
+  const [animateHead] = useAutoAnimate<HTMLTableSectionElement>();
+  const [animateBody] = useAutoAnimate<HTMLTableSectionElement>();
+  return (
+    <div css={tableWrapperStyles}>
+      <table
+        ref={dropRef}
+        css={[
+          tableBaseStyles,
+          b === 'all' && [borderRadiusStyles, allBorderStyles],
+          b === 'inner' && innerBorderStyles,
+          tableWidth === 'WIDE' && wideTableStyles,
+          isSelectingCell && hiddenSelectionStyles,
+          isReadOnly && readOnlyTableStyles,
+        ]}
+      >
+        {head && <thead ref={animateHead}>{head}</thead>}
+        <tbody ref={animateBody}>
+          {body}
+          {hasMoreRows && (
+            <ShowAllRows
+              columnCount={columnCount}
+              setShowAllRows={setShowAllRows}
+              isReadOnly={isReadOnly}
+            />
+          )}
+        </tbody>
+
+        {foot && <tfoot>{foot}</tfoot>}
+      </table>
+    </div>
   );
 };

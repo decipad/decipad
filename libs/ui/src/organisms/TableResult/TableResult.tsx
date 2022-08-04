@@ -43,13 +43,13 @@ export const TableResult = ({
 
   return (
     <Table
+      columnCount={columnNames.length}
       border={isTabularType(parentType) ? 'inner' : 'all'}
       translateX
       hasMoreRows={hasMoreRows}
       setShowAllRows={setShowAllRows}
       isReadOnly={true}
-    >
-      <thead>
+      head={
         <TableHeaderRow actionsColumn={false} readOnly>
           {columnNames?.map((columnName, index) => (
             <TableHeader
@@ -62,53 +62,55 @@ export const TableResult = ({
             </TableHeader>
           ))}
         </TableHeaderRow>
-      </thead>
-      <tbody>
-        {Array.from({ length: showRowLength }, (_, rowIndex) => (
-          <TableRow key={rowIndex} readOnly>
-            {value.map((column, colIndex) => (
-              <TableData
-                key={colIndex}
-                as="td"
-                isEditable={false}
-                showPlaceholder={false}
-                draggable
-                grabbing={grabbing}
-                onDragStart={(e) => {
-                  onDragStartCell?.({
-                    tableName: (type as SerializedTypes.Table)
-                      .indexName as string,
-                    columnName: columnNames[colIndex],
-                    cellValue: value[0][rowIndex] as string,
-                  })(e);
+      }
+      body={
+        <>
+          {Array.from({ length: showRowLength }, (_, rowIndex) => (
+            <TableRow key={rowIndex} readOnly>
+              {value.map((column, colIndex) => (
+                <TableData
+                  key={colIndex}
+                  as="td"
+                  isEditable={false}
+                  showPlaceholder={false}
+                  draggable
+                  grabbing={grabbing}
+                  onDragStart={(e) => {
+                    onDragStartCell?.({
+                      tableName: (type as SerializedTypes.Table)
+                        .indexName as string,
+                      columnName: columnNames[colIndex],
+                      cellValue: value[0][rowIndex] as string,
+                    })(e);
 
-                  setGrabbing(true);
-                }}
-                onDragEnd={() => setGrabbing(false)}
-                lastBeforeMoreRowsHidden={
-                  hasMoreRows && rowIndex === showRowLength - 1
-                }
-                css={{ ...tableParentStyles }}
-              >
-                <div
-                  css={[
-                    css(table.getCellWrapperStyles(columnTypes[colIndex])),
-                    colIndex === 0 && table.cellLeftPaddingStyles,
-                  ]}
+                    setGrabbing(true);
+                  }}
+                  onDragEnd={() => setGrabbing(false)}
+                  lastBeforeMoreRowsHidden={
+                    hasMoreRows && rowIndex === showRowLength - 1
+                  }
+                  css={{ ...tableParentStyles }}
                 >
-                  <CodeResult
-                    parentType={type}
-                    type={columnTypes[colIndex]}
-                    value={column[rowIndex]}
-                    variant="block"
-                    tooltip={tooltip}
-                  />
-                </div>
-              </TableData>
-            ))}
-          </TableRow>
-        ))}
-      </tbody>
-    </Table>
+                  <div
+                    css={[
+                      css(table.getCellWrapperStyles(columnTypes[colIndex])),
+                      colIndex === 0 && table.cellLeftPaddingStyles,
+                    ]}
+                  >
+                    <CodeResult
+                      parentType={type}
+                      type={columnTypes[colIndex]}
+                      value={column[rowIndex]}
+                      variant="block"
+                      tooltip={tooltip}
+                    />
+                  </div>
+                </TableData>
+              ))}
+            </TableRow>
+          ))}
+        </>
+      }
+    ></Table>
   );
 };

@@ -18,7 +18,10 @@ import {
   EditorTableContextValue,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import { WIDE_MIN_COL_COUNT } from '../../constants';
+import {
+  MAX_UNCOLLAPSED_TABLE_ROWS,
+  WIDE_MIN_COL_COUNT,
+} from '../../constants';
 import { useTable, useTableActions } from '../../hooks';
 import { useSelectedCells } from './useSelectedCells';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
@@ -45,7 +48,7 @@ export const Table: PlateComponent = withProviders([
 
   useSelectedCells();
 
-  const { name, columns, headers } = useTable(element);
+  const { name, columns, headers, rowCount } = useTable(element);
 
   const blockId = element.id;
 
@@ -91,6 +94,10 @@ export const Table: PlateComponent = withProviders([
                 columns={columns}
                 tableWidth={wideTable ? 'WIDE' : 'SLIM'}
                 isSelectingCell={!!selectedCells}
+                rowsHidden={
+                  isCollapsed && rowCount > MAX_UNCOLLAPSED_TABLE_ROWS
+                }
+                setCollapsed={setCollapsed}
                 smartRow={
                   <SmartRow
                     onAggregationTypeNameChange={onChangeColumnAggregation}
