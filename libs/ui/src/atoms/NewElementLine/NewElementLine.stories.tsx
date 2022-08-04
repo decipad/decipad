@@ -13,6 +13,6 @@ export default {
 export const Normal: Story<Args> = () => (
   <>
     <p>Hover under me</p>
-    <NewElementLine onAdd={noop} />
+    <NewElementLine onAdd={noop} show={true} />
   </>
 );

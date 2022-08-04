@@ -153,6 +153,12 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
         a === 'show' ? setIsHidden(false) : setIsHidden(true);
       }}
       onAdd={onAdd}
+      showLine={
+        !(
+          editor.children.length === 2 &&
+          editor.children[1].children[0].text === ''
+        )
+      }
     >
       <InDraggableBlock.Provider value={true}>
         <BlockErrorBoundary>{children}</BlockErrorBoundary>

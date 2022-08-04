@@ -32,10 +32,12 @@ const addElementLine = css({
 
 interface NewElementLineProps {
   readonly onAdd: (() => void) | undefined;
+  readonly show: boolean;
 }
 
 export const NewElementLine = ({
   onAdd,
+  show = true,
 }: NewElementLineProps): ReturnType<FC> => {
   const [clicked, setClicked] = useState<boolean>(false);
 
@@ -44,6 +46,10 @@ export const NewElementLine = ({
       setTimeout(() => setClicked(false), 1000);
     }
   }, [clicked]);
+
+  if (!show) {
+    return <></>;
+  }
 
   return (
     <div

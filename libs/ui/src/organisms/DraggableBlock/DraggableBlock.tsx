@@ -51,6 +51,7 @@ interface DraggableBlockProps {
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onDelete?: (() => void) | false;
   readonly onAdd?: () => void;
+  readonly showLine?: boolean;
 
   readonly blockKind: keyof typeof blockAlignment;
   readonly children: ReactNode;
@@ -69,6 +70,7 @@ export const DraggableBlock = ({
 
   onDelete,
   onAdd,
+  showLine = true,
   onShowHide,
 
   blockKind,
@@ -155,7 +157,7 @@ export const DraggableBlock = ({
           ]}
           ref={previewRef}
         >
-          <NewElementLine onAdd={onAdd} />
+          <NewElementLine onAdd={onAdd} show={showLine} />
           <BlockActiveProvider>{children}</BlockActiveProvider>
         </div>
       </div>
