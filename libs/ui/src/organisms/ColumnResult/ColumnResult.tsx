@@ -57,6 +57,7 @@ export const ColumnResult = ({
                       // will render in the first column), we need to give it some space from the row
                       // number
                       !labels && table.cellLeftPaddingStyles,
+                      rowLabelStyles,
                     ]}
                   >
                     <CodeResult
