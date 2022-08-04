@@ -32,7 +32,7 @@ export const TableResult = ({
   const tableLength = value[0].length;
 
   const showRowLength = useMemo(
-    () => (showAllRows ? tableLength : defaultMaxRows),
+    () => (showAllRows ? tableLength : Math.min(defaultMaxRows, tableLength)),
     [showAllRows, tableLength]
   );
 
