@@ -5,15 +5,17 @@ import { InteractiveLanguageElement } from '../types';
 export const getUnparsedBlockFromInlineBubble = (
   _editor: MyEditor,
   block: MyElement
-): UnparsedBlock | null => {
+): UnparsedBlock[] => {
   if (block.type === ELEMENT_BUBBLE) {
-    return {
-      type: 'unparsed-block',
-      id: block.id,
-      source: `${block.formula.name} = ${block.formula.expression}`,
-    };
+    return [
+      {
+        type: 'unparsed-block',
+        id: block.id,
+        source: `${block.formula.name} = ${block.formula.expression}`,
+      },
+    ];
   }
-  return null;
+  return [];
 };
 
 export const InlineBubble: InteractiveLanguageElement = {

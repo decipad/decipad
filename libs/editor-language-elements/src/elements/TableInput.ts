@@ -38,12 +38,14 @@ export const TableInput: InteractiveLanguageElement = {
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
     (_editor: MyEditor, element: MyElement) => {
       const { tableData } = element as TableInputElement;
-      if (!tableData || !tableData.variableName) return null;
+      if (!tableData || !tableData.variableName) return [];
+
       const expression = getTableNodeFromTableData(tableData);
       if (expression) {
-        return { name: tableData.variableName, expression };
+        return [{ id: element.id, name: tableData.variableName, expression }];
       }
-      return null;
+
+      return [];
     }
   ),
 };
