@@ -68,14 +68,11 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
         })}
       >
         {!readOnly && (
-          <>
-            <TableCellControls
-              ref={dragRef}
-              readOnly={readOnly}
-              onSelect={onSelect}
-            />
-            <atoms.TableCellBackground selected={isBeingDragged} left={20} />
-          </>
+          <TableCellControls
+            ref={dragRef}
+            readOnly={readOnly}
+            onSelect={onSelect}
+          />
         )}
         {children}
         {!readOnly && (
