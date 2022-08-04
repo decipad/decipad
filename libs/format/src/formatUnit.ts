@@ -386,9 +386,9 @@ function simpleFormatUnitPart<TF extends FractionLike = FFraction>(
     multipliersToPrefixes[
       multiplier as keyof typeof multipliersToPrefixes
     ]?.[0] ?? `${multiplier} * `;
-  const value = `${multiplierStr}${unit.unit}^${new FFraction(
-    unit.exp
-  ).valueOf()}`;
+  const exp = new FFraction(unit.exp).valueOf();
+  const expStr = exp === 1 ? '' : `^${exp}`;
+  const value = `${multiplierStr}${unit.unit}${expStr}`;
   return value;
 }
 

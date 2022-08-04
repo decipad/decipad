@@ -105,6 +105,6 @@ describe('base unit tests', () => {
   it('formats simply', () => {
     expect(
       simpleFormatUnit(U([u('m'), u('kg'), inverseExponent(u('s'))]))
-    ).toEqual('m^1 * kg^1 * s^-1');
+    ).toEqual('m * kg * s^-1');
   });
 });
