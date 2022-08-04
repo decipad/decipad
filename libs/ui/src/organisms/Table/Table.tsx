@@ -133,6 +133,7 @@ const ShowAllRows: FC<ShowAllRowsProps> = ({
       colSpan={isReadOnly ? columnCount : columnCount + 1}
       contentEditable={false}
       css={showAllRowsTdStyles}
+      style={{ borderRight: 0 }}
     >
       <div css={showAllRowsWrapperStyle}>
         <div css={thinVeilAtTheEndStyles}></div>
