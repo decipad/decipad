@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, useMemo, useState } from 'react';
 import { css } from '@emotion/react';
 import { useResults } from '@decipad/react-contexts';
 import { cssVar, setCssVar } from '../../primitives';
@@ -8,6 +8,7 @@ import { CodeResult, Table } from '..';
 import { table } from '../../styles';
 import { CodeResultProps } from '../../types';
 import { isTabularType } from '../../utils';
+import { defaultMaxRows } from '../../styles/table';
 
 const rowLabelStyles = css({
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
@@ -25,15 +26,22 @@ export const ColumnResult = ({
   const { indexLabels } = useResults();
   const labels = indexLabels.get(indexedBy ?? '');
 
+  const [isCollapsed, setIsCollapsed] = useState(true);
+  const presentValue = useMemo(() => {
+    return isCollapsed ? value.slice(0, defaultMaxRows) : value;
+  }, [isCollapsed, value]);
+
   return (
     <Table
       isReadOnly={true}
       columnCount={1}
       border={isTabularType(parentType) ? 'inner' : 'all'}
       translateX
+      hasMoreRows={isCollapsed && type.columnSize > defaultMaxRows}
+      setShowAllRows={(showAllRows) => setIsCollapsed(!showAllRows)}
       body={
         <tbody>
-          {value.map((row, rowIndex) => {
+          {presentValue.map((row, rowIndex) => {
             return (
               <TableRow key={rowIndex} readOnly>
                 {labels && (

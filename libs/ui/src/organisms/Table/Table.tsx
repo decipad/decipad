@@ -144,7 +144,7 @@ const ShowAllRows: FC<ShowAllRowsProps> = ({
         <div css={showMoreWrapperStyles}>
           <div css={showMoreButtonWrapperStyles}>
             <TextAndIconButton
-              text={'Show all rows'}
+              text={'Show all elements'}
               onClick={() => setShowAllRows(true)}
             >
               <Eye />
