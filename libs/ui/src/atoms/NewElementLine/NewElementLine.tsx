@@ -46,7 +46,10 @@ export const NewElementLine = ({
   }, [clicked]);
 
   return (
-    <div css={[parentWrapper, clicked ? { opacity: 0 } : {}]}>
+    <div
+      css={[parentWrapper, clicked ? { opacity: 0 } : {}]}
+      contentEditable={false}
+    >
       <div
         css={addElementLineWrapper}
         onClick={() => {
