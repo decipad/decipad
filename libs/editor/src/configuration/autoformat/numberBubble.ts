@@ -19,8 +19,6 @@ const insertBubble = (digit: string) => (editor: MyEditor): void => {
     focus: cursor
   })
 
-  console.log(cursor, text)
-
   const emptyElement: Omit<BubbleElement, 'id'> = {
     type: ELEMENT_BUBBLE,
     formula: {
