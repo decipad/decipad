@@ -117,7 +117,7 @@ export interface UnitPart {
   base?: string; // for unit conversions in the ui
 }
 
-const stringifyUnit = (
+export const stringifyUnit = (
   unit: FUnit,
   prettify = true,
   ignoreExp = false
