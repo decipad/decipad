@@ -183,7 +183,7 @@ export default function prettyTime(
     add(parsed.decade, 'decade', 'dec');
     add(parsed.year, 'year', 'yea');
 
-    const months = time;
+    const months = (time / 1) % 12;
     const secondsDecimalDigits =
       typeof options.secondsDecimalDigits === 'number'
         ? options.secondsDecimalDigits
@@ -214,12 +214,18 @@ export default function prettyTime(
   return [options.colonNotation ? result.join('') : result.join(' '), result];
 }
 
-export function prettyPartsOf(time: number, options: Options = {}): string[] {
+export function prettyPartsOf(
+  time: number,
+  options: Options = { base: 'millisecond' }
+): string[] {
   const [, partsOf] = prettyTime(time, options);
   return partsOf;
 }
 
-export function asPrettyString(time: number, options: Options = {}): string {
+export function asPrettyString(
+  time: number,
+  options: Options = { base: 'millisecond' }
+): string {
   const [asString] = prettyTime(time, options);
   return asString;
 }

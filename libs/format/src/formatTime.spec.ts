@@ -21,9 +21,31 @@ describe('formatTime', () => {
       const [value, unit] = makeFractionUnitTuple(F(1), 'second');
       const res = formatTime(unit, value);
       expect(res).toEqual({
-        asString: '1s',
         asStringPrecise: '1 second',
+        asString: '1 second',
         partsOf: ['1s'],
+        value: 1,
+      });
+    });
+
+    it('1/1000 second = 0.001s', () => {
+      const [value, unit] = makeFractionUnitTuple(F(1, 1000), 'second');
+      const res = formatTime(unit, value);
+      expect(res).toEqual({
+        asString: '1 millisecond',
+        asStringPrecise: '0.001 seconds',
+        partsOf: ['1ms'],
+        value: 0.001,
+      });
+    });
+
+    it('1 millisecond = 0.001s', () => {
+      const [value, unit] = makeFractionUnitTuple(F(1), 'millisecond');
+      const res = formatTime(unit, value);
+      expect(res).toEqual({
+        asString: '1 millisecond',
+        asStringPrecise: '1 millisecond',
+        partsOf: ['1ms'],
         value: 1,
       });
     });
@@ -32,8 +54,8 @@ describe('formatTime', () => {
       const [value, unit] = makeFractionUnitTuple(F(60), 'second');
       const res = formatTime(unit, value);
       expect(res).toEqual({
-        asString: '1m',
-        asStringPrecise: '1 minute',
+        asStringPrecise: '60 seconds',
+        asString: '1 minute',
         partsOf: ['1m'],
         value: 60,
       });
@@ -43,8 +65,8 @@ describe('formatTime', () => {
       const [value, unit] = makeFractionUnitTuple(F(90), 'second');
       const res = formatTime(unit, value);
       expect(res).toEqual({
-        asString: '1m 30s',
-        asStringPrecise: '1 minute 30 seconds',
+        asStringPrecise: '90 seconds',
+        asString: '1 minute 30 seconds',
         partsOf: ['1m', '30s'],
         value: 90,
       });
@@ -54,8 +76,8 @@ describe('formatTime', () => {
       const [value, unit] = makeFractionUnitTuple(F(3, 2), 'hour');
       const res = formatTime(unit, value);
       expect(res).toEqual({
-        asString: '1h 30m',
-        asStringPrecise: '1 hour 30 minutes',
+        asString: '1 hour 30 minutes',
+        asStringPrecise: '1.5 hours',
         partsOf: ['1h', '30m'],
         value: 1.5,
       });
@@ -65,8 +87,8 @@ describe('formatTime', () => {
       const [value, unit] = makeFractionUnitTuple(F(19, 10), 'days');
       const res = formatTime(unit, value);
       expect(res).toEqual({
-        asString: '1d 21h 36m',
-        asStringPrecise: '1 day 21 hours 36 minutes',
+        asString: '1 day 21 hours 36 minutes',
+        asStringPrecise: '1.9 days',
         partsOf: ['1d', '21h', '36m'],
         value: 1.9,
       });
@@ -76,8 +98,8 @@ describe('formatTime', () => {
       const [value, unit] = makeFractionUnitTuple(F(2), 'weeks');
       const res = formatTime(unit, value);
       expect(res).toEqual({
-        asString: '14d',
-        asStringPrecise: '14 days',
+        asString: '14 days',
+        asStringPrecise: '2 weeks',
         partsOf: ['14d'],
         value: 2,
       });
@@ -87,21 +109,32 @@ describe('formatTime', () => {
       const [value, unit] = makeFractionUnitTuple(F(3, 2), 'months');
       const res = formatTime(unit, value);
       expect(res).toEqual({
-        asString: '1.5mon',
+        asString: '1.5 months',
         asStringPrecise: '1.5 months',
         partsOf: ['1.5mon'],
         value: 1.5,
       });
     });
 
-    it('1500 months = ?', () => {
+    it('1500 months = 1 century 2 decades 5 years', () => {
       const [value, unit] = makeFractionUnitTuple(F(1500), 'months');
       const res = formatTime(unit, value);
       expect(res).toEqual({
-        asString: '1cen 2dec 5yea 1500mon',
-        asStringPrecise: '1 century 2 decades 5 years 1500 months',
-        partsOf: ['1cen', '2dec', '5yea', '1500mon'],
+        asString: '1 century 2 decades 5 years',
+        asStringPrecise: '1500 months',
+        partsOf: ['1cen', '2dec', '5yea'],
         value: 1500,
+      });
+    });
+
+    it('12000 months = 1 robbie williams', () => {
+      const [value, unit] = makeFractionUnitTuple(F(12000), 'months');
+      const res = formatTime(unit, value);
+      expect(res).toEqual({
+        asString: '1 millennium',
+        asStringPrecise: '12000 months',
+        partsOf: ['1mil'],
+        value: 12000,
       });
     });
   });
