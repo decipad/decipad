@@ -14,6 +14,7 @@ import {
   formatEdgeCaseNumber,
   isEdgeCaseNumber,
 } from './formatEdgeCaseNumbers';
+import { formatTime, isTimeUnit } from './formatTime';
 import {
   formatUnitAsParts,
   isUserDefined,
@@ -63,7 +64,7 @@ export type DeciNumber = {
   partsOf: DeciNumberPart[];
 };
 
-type IntermediateDeciNumber = Omit<DeciNumber, 'asString'>;
+export type IntermediateDeciNumber = Omit<DeciNumber, 'asString'>;
 
 function beautifyExponents(partsOf: DeciNumberPart[]): DeciNumberPart[] {
   let ret: DeciNumberPart[] = [];
@@ -424,6 +425,8 @@ export function formatNumber<TF extends FractionLike = FFraction>(
       deciNumber = formatAnyCurrency(locale, units, fraction);
     } else if (isUserDefined(units)) {
       deciNumber = formatUserDefinedUnit(locale, units, fraction);
+    } else if (isTimeUnit(units)) {
+      deciNumber = formatTime(locale, units, fraction);
     } else {
       const scaledToUnit = convertToMultiplierUnit(fraction, units);
       deciNumber = formatAnyUnit(locale, units, scaledToUnit);

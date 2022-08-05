@@ -466,6 +466,26 @@ describe('formatNumber', () => {
         expect(asString).toEqual('15 thousand kilometers');
       });
 
+      it('12 months = 1yea', () => {
+        const [value, unit] = makeFractionUnitTuple(F(12), 'month');
+        const { asString, partsOf } = formatNumber(locale, unit, value);
+        expect(partsOf).toEqual([
+          { type: 'integer', value: '1' },
+          { partsOf: [{ base: 'month', type: 'unit', value: 'yea' }] },
+        ]);
+        expect(asString).toEqual('1yea');
+      });
+
+      it('60 second = 1m', () => {
+        const [value, unit] = makeFractionUnitTuple(F(60), 'second');
+        const { asString, partsOf } = formatNumber(locale, unit, value);
+        expect(partsOf).toEqual([
+          { type: 'integer', value: '1' },
+          { partsOf: [{ base: 'second', type: 'unit', value: 'm' }] },
+        ]);
+        expect(asString).toEqual('1m');
+      });
+
       it('15,000 weeks = 15 thousand weeks', () => {
         const [value, unit] = makeFractionUnitTuple(F(15000), 'week');
         const { asString } = formatNumber(locale, unit, value);

@@ -10,13 +10,14 @@
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 import pluralize from 'pluralize';
+import { DeciNumberPart } from './formatNumber';
+import { UnitPart } from './formatUnit';
 
 //
 export interface Options {
   secondsDecimalDigits?: number;
   timeDecimalDigits?: number;
   keepDecimalsOnWholeTime?: boolean;
-  compact?: boolean;
   verbose?: boolean;
   separateTime?: boolean;
   formatSubTime?: boolean;
@@ -52,24 +53,18 @@ export default function prettyTime(
   options: Options = {
     base: 'millisecond',
   }
-): [string, string[]] {
+): [string, DeciNumberPart[]] {
   if (options.base !== 'millisecond') {
     options.colonNotation = false;
   }
 
   if (options.colonNotation) {
-    options.compact = false;
     options.formatSubTime = false;
     options.separateTime = false;
     options.verbose = false;
   }
 
-  if (options.compact) {
-    options.secondsDecimalDigits = 0;
-    options.timeDecimalDigits = 0;
-  }
-
-  const result: string[] = [];
+  const result: DeciNumberPart[] = [];
 
   const floorDecimals = (value: number, decimalDigits: number) => {
     const flooredInterimValue = Math.floor(
@@ -109,8 +104,20 @@ export default function prettyTime(
       prefix = '';
       suffix = options.verbose ? ` ${pluralize(long, value)}` : short;
     }
+    if (prefix.trim() !== '') {
+      result.push({ type: 'literal', value: prefix.trim() });
+    }
 
-    result.push(prefix + valueString + suffix);
+    result.push({ type: 'integer', value: valueString });
+    result.push({
+      partsOf: [
+        {
+          base: options.base === 'month' ? 'month' : 'second',
+          type: 'unit',
+          value: suffix || long,
+        } as UnitPart,
+      ],
+    });
   };
 
   let parsed;
@@ -171,10 +178,6 @@ export default function prettyTime(
         : secondsFixed.replace(/\.0+$/, '');
       add(Number.parseFloat(secondsString), 'second', 's', secondsString);
     }
-
-    if (result.length === 0) {
-      return [`0${options.verbose ? ' milliseconds' : 'ms'}`, []];
-    }
   } else {
     parsed = parseMonths(time);
     add(parsed.millennium, 'millennium', 'mil');
@@ -192,23 +195,20 @@ export default function prettyTime(
       ? secondsFixed
       : secondsFixed.replace(/\.0+$/, '');
     add(Number.parseFloat(secondsString), 'month', 'mon', secondsString);
-
-    if (result.length === 0) {
-      return [`0${options.verbose ? ' month' : 'mon'}`, []];
-    }
   }
 
-  if (options.compact) {
-    return [result[0], result];
-  }
-
-  return [options.colonNotation ? result.join('') : result.join(' '), result];
+  return [
+    options.colonNotation
+      ? result.map((x) => x.value).join('')
+      : result.map((x) => x.value).join(' '),
+    result,
+  ];
 }
 
 export function prettyPartsOf(
   time: number,
   options: Options = { base: 'millisecond' }
-): string[] {
+): DeciNumberPart[] {
   const [, partsOf] = prettyTime(time, options);
   return partsOf;
 }
