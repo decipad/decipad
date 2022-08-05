@@ -96,28 +96,28 @@ export const BlockDragHandle = ({
         </span>
       </Tooltip>
 
-      {/* onDelete is only false when disabled by the parent component */}
-      {onDelete !== false && (
-        <div css={{ gridArea: 'menu', zIndex: 1 }}>
-          <MenuList
-            root
-            open={menuOpen}
-            onChangeOpen={onChangeMenuOpen}
-            trigger={menuButton}
-            dropdown
-          >
-            {showHideButton}
+      <div css={{ gridArea: 'menu', zIndex: 1 }}>
+        <MenuList
+          root
+          open={menuOpen}
+          onChangeOpen={onChangeMenuOpen}
+          trigger={menuButton}
+          dropdown
+        >
+          {showHideButton}
 
-            <MenuItem disabled>
-              <hr css={{ color: cssVar('highlightColor') }} />
-            </MenuItem>
+          <MenuItem disabled>
+            <hr css={{ color: cssVar('highlightColor') }} />
+          </MenuItem>
 
+          {/* onDelete is only false when disabled by the parent component */}
+          {onDelete !== false && (
             <MenuItem icon={<Delete />} onSelect={onDelete}>
               Delete
             </MenuItem>
-          </MenuList>
-        </div>
-      )}
+          )}
+        </MenuList>
+      </div>
     </div>
   );
 };
