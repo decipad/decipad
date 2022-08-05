@@ -37,15 +37,4 @@ describe('when the menu is open', () => {
     rerender(<BlockDragHandle menuOpen />);
     expect(queryAllByRole('menuitem')).not.toHaveLength(0);
   });
-
-  it('emits delete events', async () => {
-    const handleDelete = jest.fn();
-    const { getAllByTitle, getAllByText } = render(
-      <BlockDragHandle menuOpen onDelete={handleDelete} />
-    );
-
-    console.log(await getAllByText(/delete/i)[0]);
-    await userEvent.click(getAllByText(/delete/i)[0]);
-    expect(handleDelete).toHaveBeenCalled();
-  });
 });
