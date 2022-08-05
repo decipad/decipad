@@ -7,13 +7,13 @@ describe('formatTime', () => {
       const [value, unit] = makeFractionUnitTuple(F(1), 'second');
       const [u, res] = fromTimeUnitToTimeBase(unit, value);
       expect(res.valueOf()).toEqual(1000);
-      expect(u.args[0].baseQuantity).toBe('second');
+      expect(u?.args[0].baseQuantity).toBe('second');
     });
     it('1 year = 12 months', () => {
       const [value, unit] = makeFractionUnitTuple(F(1), 'year');
       const [u, res] = fromTimeUnitToTimeBase(unit, value);
       expect(res.valueOf()).toEqual(12);
-      expect(u.args[0].baseQuantity).toBe('month');
+      expect(u?.args[0].baseQuantity).toBe('month');
     });
   });
   describe('formatTime', () => {
@@ -127,7 +127,7 @@ describe('formatTime', () => {
       });
     });
 
-    it('12000 months = 1 robbie williams', () => {
+    it('12000 months = millennium', () => {
       const [value, unit] = makeFractionUnitTuple(F(12000), 'months');
       const res = formatTime(unit, value);
       expect(res).toEqual({
@@ -135,6 +135,27 @@ describe('formatTime', () => {
         asStringPrecise: '12000 months',
         partsOf: ['1mil'],
         value: 12000,
+      });
+    });
+
+    it('18000 months = 1 millennium 5 centuries', () => {
+      const [value, unit] = makeFractionUnitTuple(F(18000), 'months');
+      const res = formatTime(unit, value);
+      expect(res).toEqual({
+        asString: '1 millennium 5 centuries',
+        asStringPrecise: '18000 months',
+        partsOf: ['1mil', '5cen'],
+        value: 18000,
+      });
+    });
+    it('17999 months = 1 millennium 4 centuries 9 decades 9 years 11 months', () => {
+      const [value, unit] = makeFractionUnitTuple(F(17999), 'months');
+      const res = formatTime(unit, value);
+      expect(res).toEqual({
+        asString: '1 millennium 4 centuries 9 decades 9 years 11 months',
+        asStringPrecise: '17999 months',
+        partsOf: ['1mil', '4cen', '9dec', '9yea', '11mon'],
+        value: 17999,
       });
     });
   });
