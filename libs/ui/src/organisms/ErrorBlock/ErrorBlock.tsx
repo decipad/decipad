@@ -52,10 +52,10 @@ export const ErrorBlock: React.FC<ErrorBlockProps> = ({
 }: ErrorBlockProps) => {
   const getText = () => {
     if (type === 'error') {
-      return `Delete this block or contact support. We've been notified of the error!`;
+      return `Delete this block or contact support. We've been notified of the error! What now?`;
     }
     if (type === 'warning') {
-      return `Undo, delete this block or contact support. We've been notified of the error!`;
+      return `Undo, delete this block or contact support. We've been notified of the error! What now?`;
     }
     return '';
   };
@@ -86,16 +86,19 @@ export const ErrorBlock: React.FC<ErrorBlockProps> = ({
   return (
     <div
       css={[
-        type === 'error'
-          ? { backgroundColor: red50.rgb }
-          : { backgroundColor: orange50.rgb },
+        type === 'warning'
+          ? { backgroundColor: orange50.rgb }
+          : { backgroundColor: red50.rgb },
         errorBlock,
       ]}
       contentEditable={false}
     >
       <div css={errorBlockWrapperStyles}>
         <div css={errorBlockRowStyles}>
-          <span css={errorMessageStypes}>{getText()}</span>
+          <span css={errorMessageStypes}>
+            {`Oops something is broken, and that's on us. The rest of your notebook should be fine.`}
+            {getText()}
+          </span>
         </div>
         <div css={buttonRow}>
           <div css={centeredFlex}>{getButtons()}</div>

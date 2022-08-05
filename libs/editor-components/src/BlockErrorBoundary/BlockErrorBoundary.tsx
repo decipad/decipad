@@ -11,6 +11,7 @@ interface FallbackProps {
 }
 
 const Fallback: FC<FallbackProps> = ({ error, element }: FallbackProps) => {
+  console.error(error);
   const editor = useTEditorRef();
 
   const delPath = findNodePath(editor, element);
