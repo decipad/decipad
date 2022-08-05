@@ -40,11 +40,11 @@ describe('when the menu is open', () => {
 
   it('emits delete events', async () => {
     const handleDelete = jest.fn();
-    const { getByTitle } = render(
+    const { getAllByTitle } = render(
       <BlockDragHandle menuOpen onDelete={handleDelete} />
     );
 
-    await userEvent.click(getByTitle(/del/i));
+    await userEvent.click(getAllByTitle(/del/i)[0]);
     expect(handleDelete).toHaveBeenCalled();
   });
 });
