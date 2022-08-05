@@ -1,5 +1,6 @@
 import { ELEMENT_BUBBLE, MyEditor, MyElement } from '@decipad/editor-types';
 import { UnparsedBlock } from '@decipad/computer';
+import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { InteractiveLanguageElement } from '../types';
 
 export const getUnparsedBlockFromInlineBubble = (
@@ -21,5 +22,7 @@ export const getUnparsedBlockFromInlineBubble = (
 export const InlineBubble: InteractiveLanguageElement = {
   type: ELEMENT_BUBBLE,
   resultsInUnparsedBlock: true,
-  getUnparsedBlockFromElement: getUnparsedBlockFromInlineBubble,
+  getUnparsedBlockFromElement: weakMapMemoizeInteractiveElementOutput(
+    getUnparsedBlockFromInlineBubble
+  ),
 };
