@@ -22,13 +22,13 @@ const tdBaseStyles = css(p14Medium, {
   background: cssVar('backgroundColor'),
 
   minHeight: table.tdMinHeight,
-
   minWidth: table.tdMinWidth,
   maxWidth: table.tdMaxWidth,
+  whiteSpace: 'break-spaces',
   cursor: 'default',
   verticalAlign: 'middle',
-  paddingTop: '8px',
-  paddingBottom: '8px',
+  paddingTop: table.tdVerticalPadding,
+  paddingBottom: table.tdVerticalPadding,
 });
 
 const tdPlaceholderStyles = css({
