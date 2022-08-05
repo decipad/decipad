@@ -3,6 +3,12 @@ import { F, makeFractionUnitTuple } from './testUtils';
 
 describe('formatTime', () => {
   describe('fromTimeUnitToTimeBase', () => {
+    it('1 dog = ?', () => {
+      const [value, unit] = makeFractionUnitTuple(F(1), 'dog');
+      const [u] = fromTimeUnitToTimeBase(unit, value);
+      expect(u).toBeNull();
+    });
+
     it('1 second = 1000 ms', () => {
       const [value, unit] = makeFractionUnitTuple(F(1), 'second');
       const [u, res] = fromTimeUnitToTimeBase(unit, value);
@@ -17,6 +23,10 @@ describe('formatTime', () => {
     });
   });
   describe('formatTime', () => {
+    it('1 banana is not formatted as time', () => {
+      const [value, unit] = makeFractionUnitTuple(F(1), 'banana');
+      expect(() => formatTime(unit, value)).toThrow();
+    });
     it('1 second = 1s', () => {
       const [value, unit] = makeFractionUnitTuple(F(1), 'second');
       const res = formatTime(unit, value);
@@ -156,6 +166,60 @@ describe('formatTime', () => {
         asStringPrecise: '17999 months',
         partsOf: ['1mil', '4cen', '9dec', '9yea', '11mon'],
         value: 17999,
+      });
+    });
+    it('2 seconds in colon = 0:02', () => {
+      const [value, unit] = makeFractionUnitTuple(F(2), 'seconds');
+      const res = formatTime(unit, value, { colonNotation: true });
+      expect(res).toEqual({
+        asString: '0:02',
+        asStringPrecise: '2 seconds',
+        partsOf: ['0', ':02'],
+        value: 2,
+      });
+    });
+
+    it('2 seconds in compact = 2s', () => {
+      const [value, unit] = makeFractionUnitTuple(F(2), 'seconds');
+      const res = formatTime(unit, value, { compact: true });
+      expect(res).toEqual({
+        asString: '2 seconds',
+        asStringPrecise: '2 seconds',
+        partsOf: ['2s'],
+        value: 2,
+      });
+    });
+
+    it('1/1000000 seconds in subtime = ?', () => {
+      const [value, unit] = makeFractionUnitTuple(F(1, 1000000), 'seconds');
+      const res = formatTime(unit, value, { formatSubTime: true });
+      expect(res).toEqual({
+        asString: '1 microsecond',
+        asStringPrecise: '0.000001 seconds',
+        partsOf: ['1µs'],
+        value: 0.000001,
+      });
+    });
+
+    it('36 months in compact = 3 years', () => {
+      const [value, unit] = makeFractionUnitTuple(F(36), 'months');
+      const res = formatTime(unit, value, { compact: true });
+      expect(res).toEqual({
+        asString: '3 years',
+        asStringPrecise: '36 months',
+        partsOf: ['3yea'],
+        value: 36,
+      });
+    });
+
+    it('12 months = 1 years', () => {
+      const [value, unit] = makeFractionUnitTuple(F(12), 'months');
+      const res = formatTime(unit, value, { colonNotation: true });
+      expect(res).toEqual({
+        asString: '1 year',
+        asStringPrecise: '12 months',
+        partsOf: ['1yea'],
+        value: 12,
       });
     });
   });

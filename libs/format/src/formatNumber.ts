@@ -337,10 +337,7 @@ function formatAnyUnit<TF extends FractionLike = FFraction>(
   }
 
   return formatToParts(locale, args, fraction, (parts) => {
-    if (units) {
-      return [...parts, formatUnitAsParts(locale, units, fraction)];
-    }
-    return parts;
+    return [...parts, formatUnitAsParts(locale, units, fraction)];
   });
 }
 

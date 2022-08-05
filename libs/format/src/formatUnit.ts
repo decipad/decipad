@@ -148,7 +148,12 @@ export const stringifyUnit = (
       });
     }
   } else {
-    const [coefficient, exponent] = multiPrefix.toString().split('e');
+    let multiplierString = multiPrefix.toString();
+    if (!multiplierString.includes('e')) {
+      const asNumber = +multiplierString;
+      multiplierString = asNumber.toExponential().toString();
+    }
+    const [coefficient, exponent] = multiplierString.toString().split('e');
     result.push({
       type: 'unit-exponent',
       originalValue: multiPrefix.toString(),
@@ -355,11 +360,8 @@ export function formatUnit<TF extends FractionLike = FFraction>(
 }
 
 function isUserDefinedUnit<TF extends FractionLike = FFraction>(
-  unit: TUnit<TF> | null
+  unit: TUnit<TF>
 ): boolean {
-  if (!unit) {
-    return false;
-  }
   const fullUnit = getUnitByName(unit.unit);
   return (
     unit != null &&

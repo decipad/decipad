@@ -17,7 +17,6 @@ export interface Options {
   timeDecimalDigits?: number;
   keepDecimalsOnWholeTime?: boolean;
   compact?: boolean;
-  unitCount?: number;
   verbose?: boolean;
   separateTime?: boolean;
   formatSubTime?: boolean;
@@ -54,8 +53,8 @@ export default function prettyTime(
     base: 'millisecond',
   }
 ): [string, string[]] {
-  if (!Number.isFinite(time)) {
-    throw new TypeError('Expected a finite number');
+  if (options.base !== 'millisecond') {
+    options.colonNotation = false;
   }
 
   if (options.colonNotation) {
@@ -201,14 +200,6 @@ export default function prettyTime(
 
   if (options.compact) {
     return [result[0], result];
-  }
-
-  if (typeof options.unitCount === 'number') {
-    const separator = options.colonNotation ? '' : ' ';
-    return [
-      result.slice(0, Math.max(options.unitCount, 1)).join(separator),
-      result,
-    ];
   }
 
   return [options.colonNotation ? result.join('') : result.join(' '), result];

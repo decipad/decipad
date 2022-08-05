@@ -13,11 +13,8 @@ function isCurrencyUnit<TF extends FractionLike = FFraction>(
 }
 
 export function hasCurrency<TF extends FractionLike = FFraction>(
-  unit: TUnits<TF> | null
+  unit: TUnits<TF>
 ): number {
-  if (!unit) {
-    return -1;
-  }
   return unit.args.findIndex((arg) => isCurrencyUnit(arg));
 }
 

@@ -7,7 +7,6 @@ import {
   Units,
 } from '@decipad/language';
 import pluralize from 'pluralize';
-import { unpreciseButSafeFractionAsNumber } from './formatNumber';
 import { asPrettyString, Options, prettyPartsOf } from './parseMs';
 
 const ms = { type: 'units', args: [parseUnit('millisecond')] } as Units;
@@ -35,25 +34,20 @@ export function fromTimeUnitToTimeBase(
 
 export function formatTime<TF extends FractionLike = FFraction>(
   units: TUnits<TF>,
-  n: FFraction
+  n: FFraction,
+  args: Partial<Options> = {}
 ): DeciTime {
   const [base, inMsTF] = fromTimeUnitToTimeBase(units as never as Units, n);
   const value = n.valueOf();
   const unitAsString = pluralize(units.args[0].unit, value);
 
   if (base === null) {
-    const [, maybePrecise] = unpreciseButSafeFractionAsNumber(n);
-    const str = `${maybePrecise} ${unitAsString}`;
-    return {
-      asString: str,
-      asStringPrecise: str,
-      value: maybePrecise,
-      partsOf: [str],
-    };
+    throw new Error('Invalid conversion to non time unit');
   }
 
   const inMs = inMsTF.valueOf();
   const baseOps = {
+    ...args,
     base: base.args[0].unit === 'millisecond' ? 'millisecond' : 'month',
   } as Options;
   const asString = asPrettyString(inMs, { ...baseOps, verbose: true });
