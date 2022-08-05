@@ -86,6 +86,27 @@ export const BlockDragHandle = ({
 
   return (
     <div css={gridStyles()}>
+      <MenuList
+        root
+        open={menuOpen}
+        onChangeOpen={onChangeMenuOpen}
+        trigger={menuButton}
+        dropdown
+      >
+        {showHideButton}
+
+        <MenuItem disabled>
+          <hr css={{ color: cssVar('highlightColor') }} />
+        </MenuItem>
+
+        {/* onDelete is only false when disabled by the parent component */}
+        {onDelete !== false && (
+          <MenuItem icon={<Delete />} onSelect={onDelete}>
+            Delete
+          </MenuItem>
+        )}
+      </MenuList>
+
       <Tooltip trigger={menuButton}>
         <span
           css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
@@ -95,29 +116,6 @@ export const BlockDragHandle = ({
           <strong css={css(p12Bold)}>Click</strong> for options
         </span>
       </Tooltip>
-
-      <div css={{ gridArea: 'menu', zIndex: 1 }}>
-        <MenuList
-          root
-          open={menuOpen}
-          onChangeOpen={onChangeMenuOpen}
-          trigger={menuButton}
-          dropdown
-        >
-          {showHideButton}
-
-          <MenuItem disabled>
-            <hr css={{ color: cssVar('highlightColor') }} />
-          </MenuItem>
-
-          {/* onDelete is only false when disabled by the parent component */}
-          {onDelete !== false && (
-            <MenuItem icon={<Delete />} onSelect={onDelete}>
-              Delete
-            </MenuItem>
-          )}
-        </MenuList>
-      </div>
     </div>
   );
 };
