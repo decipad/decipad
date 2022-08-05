@@ -2,7 +2,10 @@ import FFraction, { FractionLike } from '@decipad/fraction';
 import {
   AST,
   convertToMultiplierUnit,
+  DEFAULT_PRECISION,
+  MAX_PRECISION,
   normalizeUnitsOf,
+  safeNumberForPrecision,
   TUnits,
 } from '@decipad/language';
 import produce, { Draft } from 'immer';
@@ -18,9 +21,6 @@ import {
   UnitPart,
 } from './formatUnit';
 import { getCurrency, getPrettyCurrency, hasCurrency } from './getCurrency';
-
-const DEFAULT_PRECISION = 10;
-const MAX_PRECISION = 15;
 
 const DEFAULT_NUMBER_OPTIONS: Intl.NumberFormatOptions = {
   maximumFractionDigits: 2,
@@ -64,17 +64,6 @@ export type DeciNumber = {
 };
 
 type IntermediateDeciNumber = Omit<DeciNumber, 'asString'>;
-
-export function unpreciseButSafeFractionAsNumber(
-  n: FFraction
-): [number, number] {
-  const roundedNumber = n.round(MAX_PRECISION).valueOf();
-  const notRoundedNumber = n.valueOf();
-  return [
-    roundedNumber,
-    Number.isNaN(notRoundedNumber) ? roundedNumber : notRoundedNumber,
-  ];
-}
 
 function beautifyExponents(partsOf: DeciNumberPart[]): DeciNumberPart[] {
   let ret: DeciNumberPart[] = [];
@@ -188,7 +177,7 @@ const formatToParts = (
   n: FFraction,
   mapParts: (num: DeciNumberPart[]) => DeciNumberPart[]
 ): IntermediateDeciNumber => {
-  const [value, useSafeN] = unpreciseButSafeFractionAsNumber(n);
+  const [value, useSafeN] = safeNumberForPrecision(n);
 
   const places = args.maximumFractionDigits ?? DEFAULT_PRECISION;
   // todo: review, is this enough? @pgte
@@ -304,7 +293,7 @@ function formatUserDefinedUnit<TF extends FractionLike = FFraction>(
 
   return formatToParts(locale, args, fraction, (parts) =>
     parts.map((u) => {
-      const [, valOf] = unpreciseButSafeFractionAsNumber(fraction);
+      const [, valOf] = safeNumberForPrecision(fraction);
       if (u.type === 'unit') {
         return {
           type: 'unit',
