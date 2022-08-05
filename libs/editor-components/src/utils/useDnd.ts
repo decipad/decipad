@@ -1,15 +1,19 @@
 import {
   ElementKind,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_COLUMNS,
   elementKinds,
   MyEditor,
   useTEditorRef,
   MyElement,
 } from '@decipad/editor-types';
+import { hasLayoutAncestor } from '@decipad/editor-utils';
 import {
   collapseSelection,
   DragItemNode,
   focusEditor,
+  getNextNode,
+  getPreviousNode,
   isExpanded,
   useDragNode,
   UseDragNodeOptions,
@@ -18,6 +22,7 @@ import {
 } from '@udecode/plate';
 import { useState } from 'react';
 import { DropTargetMonitor, XYCoord } from 'react-dnd';
+import { Path } from 'slate';
 import { ReactEditor } from 'slate-react';
 
 export declare type DropLineDirection =
@@ -38,26 +43,24 @@ export interface UseDndNodeOptions extends Pick<UseDropNodeOptions, 'nodeRef'> {
   previewRef?: any;
 }
 
-export const DRAG_ITEM_BLOCK = 'block';
+// export const DRAG_ITEM_BLOCK = 'block';
 
 const types: Record<
   ElementKind,
   {
-    accept: ElementKind | typeof DRAG_ITEM_BLOCK;
-    horizontal: boolean;
-    vertical: boolean;
+    accept?: ElementKind[];
+    horizontal?: boolean;
+    vertical?: boolean;
   }
 > = {
-  ELEMENT_COLUMN: {
-    accept: ELEMENT_VARIABLE_DEF,
-    horizontal: true,
-    vertical: false,
-  },
-  ELEMENT_VARIABLE_DEF: {
+  ELEMENT_COLUMNS: {
     accept: [ELEMENT_VARIABLE_DEF],
-    horizontal: true,
-    vertical: true,
   },
+  // ELEMENT_VARIABLE_DEF: {
+  //   accept: [ELEMENT_VARIABLE_DEF],
+  //   horizontal: true,
+  //   vertical: true,
+  // },
 };
 
 /**
@@ -75,7 +78,9 @@ export const useDnd = ({
 
   const editor = useTEditorRef();
 
-  const path = ReactEditor.findPath(editor as ReactEditor, element);
+  // const path = ReactEditor.findPath(editor as ReactEditor, element);
+
+  // const isInsideColumns = hasLayoutAncestor(editor, path);
 
   const [dropLine, setDropLine] = useState<DropLineDirection>('');
 
@@ -83,6 +88,10 @@ export const useDnd = ({
   const [{ isDragging }, dragRef, preview] = useDragNode(editor, {
     id,
     type,
+    item: () => ({
+      id,
+      getPath: () => ReactEditor.findPath(editor as ReactEditor, element),
+    }),
   });
 
   const [{ isOver }, drop] = useDropNode(editor, {
@@ -92,15 +101,44 @@ export const useDnd = ({
     dropLine,
     onChangeDropLine: setDropLine,
     hover(item: DragItemNode, monitor: DropTargetMonitor) {
-      onHoverNode({
-        nodeRef,
-        id,
-        dropLine,
-        onChangeDropLine: setDropLine,
-        dragItem: item,
-        monitor,
-        foo: types[type] ?? { horizontal: false, vertical: true },
-      });
+      if (monitor.canDrop()) {
+        onHoverNode({
+          nodeRef,
+          id,
+          dropLine,
+          onChangeDropLine: setDropLine,
+          dragItem: item,
+          monitor,
+          foo: types[type] ?? { horizontal: false, vertical: true },
+        });
+      }
+    },
+    canDrop(item: DragItemNode, monitor: DropTargetMonitor) {
+      return (types[type].accept ?? elementKinds).includes(
+        monitor.getItemType() as ElementKind
+      );
+
+      //   const draggedPath = item.getPath();
+      //   const previousEntry = getPreviousNode(editor, { at: draggedPath });
+      //   const nextEntry = getNextNode(editor, { at: draggedPath });
+
+      //   console.log(
+      //     id,
+      //     draggedPath,
+      //     previousEntry,
+      //     nextEntry,
+      //     previousEntry && previousEntry[0].id === id,
+      //     nextEntry && nextEntry[0].id === id
+      //   );
+      //   if (previousEntry && previousEntry[0].id === id) {
+      //     return false;
+      //   }
+
+      //   if (nextEntry && nextEntry[0].id === id) {
+      //     return false;
+      //   }
+
+      //   return true;
     },
   });
   console.log(2);
@@ -159,15 +197,15 @@ export interface GetHoverDirectionOptions {
 
   monitor: DropTargetMonitor;
 
-  /**
-   * The node ref of the node being dragged.
-   */
+  /** The node ref of the node being dragged. */
   nodeRef: any;
 
-  /**
-   * Hovering node id.
-   */
+  /** Hovering node id. */
   id: string;
+
+  /** Posssible directions. */
+  horizontal: boolean;
+  vertical: boolean;
 }
 
 /**
@@ -179,7 +217,8 @@ export const getHoverDirection = ({
   id,
   monitor,
   nodeRef,
-  foo,
+  horizontal,
+  vertical,
 }: GetHoverDirectionOptions): DropDirection => {
   if (!nodeRef.current) return;
 
@@ -207,13 +246,13 @@ export const getHoverDirection = ({
   // When dragging downwards, only move when the cursor is below 50%
   // When dragging upwards, only move when the cursor is above 50%
 
-  if (hoverClientLeft < 0 && foo.horizontal) {
-    return 'left';
-  }
+  // if (hoverClientLeft < 0 && foo.horizontal) {
+  //   return 'left';
+  // }
 
-  if (hoverClientRigt < 20 && foo.horizontal) {
-    return 'right';
-  }
+  // if (hoverClientRigt < 20 && foo.horizontal) {
+  //   return 'right';
+  // }
 
   // Dragging downwards
   // if (dragId < hoverId && hoverClientY < hoverMiddleY) {
@@ -244,11 +283,11 @@ export const getNewDirection = (
     return 'bottom';
   }
 
-  if (dir === 'left' && previousDir !== 'left') {
-    return 'left';
-  }
+  // if (dir === 'left' && previousDir !== 'left') {
+  //   return 'left';
+  // }
 
-  if (dir === 'right' && previousDir !== 'right') {
-    return 'right';
-  }
+  // if (dir === 'right' && previousDir !== 'right') {
+  //   return 'right';
+  // }
 };
