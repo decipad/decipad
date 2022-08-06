@@ -7,10 +7,11 @@ import {
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { atoms, organisms } from '@decipad/ui';
 import {
-  deleteText,
   findNodePath,
   getStartPoint,
   hasNode,
+  insertElements,
+  removeNodes,
   setSelection,
   useDndBlock,
 } from '@udecode/plate';
@@ -23,7 +24,11 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import {
+  clone,
+  requirePathBelowBlock,
+  useElementMutatorCallback,
+} from '@decipad/editor-utils';
 import { useSelected } from 'slate-react';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 
@@ -48,9 +53,8 @@ const defaultOnDelete = (
 
   const onDelete = () => {
     if (path) {
-      deleteText(editor, {
+      removeNodes(editor, {
         at: path,
-        unit: 'block',
       });
       if (hasNode(editor, path)) {
         const point = getStartPoint(editor, path);
@@ -97,6 +101,16 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
     defaultOnDelete(editor, element, parentOnDelete);
   }, [parentOnDelete, editor, element]);
 
+  const onDuplicate = useCallback(() => {
+    const path = findNodePath(editor, element);
+    if (path) {
+      const newEl = clone(element);
+      insertElements(editor, newEl, {
+        at: requirePathBelowBlock(editor, path),
+      });
+    }
+  }, [editor, element]);
+
   if (deleted || (readOnly && element.isHidden)) {
     return null;
   }
@@ -129,6 +143,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
       dropLine={dropLine || undefined}
       isBeingDragged={isDragging}
       onDelete={parentOnDelete === false ? false : onDelete}
+      onDuplicate={onDuplicate}
       onShowHide={(a) => {
         a === 'show' ? setIsHidden(false) : setIsHidden(true);
       }}
