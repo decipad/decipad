@@ -4,7 +4,7 @@ import {
   MyReactEditor,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { atoms, organisms } from '@decipad/ui';
 import {
   findNodePath,
@@ -80,6 +80,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
+  const computer = useComputer();
   const isInDraggableBlock = useContext(InDraggableBlock);
   const { id } = element;
 
@@ -104,12 +105,12 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   const onDuplicate = useCallback(() => {
     const path = findNodePath(editor, element);
     if (path) {
-      const newEl = clone(element);
+      const newEl = clone(computer, element);
       insertElements(editor, newEl, {
         at: requirePathBelowBlock(editor, path),
       });
     }
-  }, [editor, element]);
+  }, [computer, editor, element]);
 
   if (deleted || (readOnly && element.isHidden)) {
     return null;

@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { once } from 'ramda';
 import { FC, useCallback, useState } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
-import { Delete, Hide, Show, DragHandle, Create } from '../../icons';
+import { Delete, Hide, Show, DragHandle, Duplicate } from '../../icons';
 import { MenuList } from '../../molecules';
 import { cssVar, p12Bold, p12Regular, setCssVar } from '../../primitives';
 import { editorLayout } from '../../styles';
@@ -97,7 +97,7 @@ export const BlockDragHandle = ({
       >
         {showHideButton}
 
-        <MenuItem icon={<Create />} onSelect={onDuplicate}>
+        <MenuItem icon={<Duplicate />} onSelect={onDuplicate}>
           Duplicate
         </MenuItem>
 
