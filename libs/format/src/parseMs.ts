@@ -11,7 +11,6 @@
 
 import pluralize from 'pluralize';
 import { DeciNumberPart } from './formatNumber';
-import { UnitPart } from './formatUnit';
 
 //
 export interface Options {
@@ -53,7 +52,7 @@ export default function prettyTime(
   options: Options = {
     base: 'millisecond',
   }
-): [string, DeciNumberPart[]] {
+): DeciNumberPart[] {
   if (options.base !== 'millisecond') {
     options.colonNotation = false;
   }
@@ -100,24 +99,30 @@ export default function prettyTime(
       const minLength = result.length > 0 ? 2 : 1;
       valueString =
         '0'.repeat(Math.max(0, minLength - wholeDigits)) + valueString;
+      if (prefix.trim() !== '') {
+        result.push({
+          type: 'unit',
+          value: prefix.trim(),
+          originalValue: suffix || long,
+        });
+      }
     } else {
       prefix = '';
-      suffix = options.verbose ? ` ${pluralize(long, value)}` : short;
-    }
-    if (prefix.trim() !== '') {
-      result.push({ type: 'literal', value: prefix.trim() });
+      suffix = options.verbose ? pluralize(long, value) : short;
+      if (prefix.trim() !== '') {
+        result.push({ type: 'literal', value: prefix.trim() });
+      }
     }
 
     result.push({ type: 'integer', value: valueString });
-    result.push({
-      partsOf: [
-        {
-          base: options.base === 'month' ? 'month' : 'second',
-          type: 'unit',
-          value: suffix || long,
-        } as UnitPart,
-      ],
-    });
+
+    if (!options.colonNotation) {
+      result.push({
+        type: 'unit',
+        value: suffix || long,
+      });
+      result.push({ type: 'literal', value: ' ' });
+    }
   };
 
   let parsed;
@@ -197,26 +202,18 @@ export default function prettyTime(
     add(Number.parseFloat(secondsString), 'month', 'mon', secondsString);
   }
 
-  return [
-    options.colonNotation
-      ? result.map((x) => x.value).join('')
-      : result.map((x) => x.value).join(' '),
-    result,
-  ];
+  return result;
 }
 
 export function prettyPartsOf(
   time: number,
   options: Options = { base: 'millisecond' }
 ): DeciNumberPart[] {
-  const [, partsOf] = prettyTime(time, options);
-  return partsOf;
-}
-
-export function asPrettyString(
-  time: number,
-  options: Options = { base: 'millisecond' }
-): string {
-  const [asString] = prettyTime(time, options);
-  return asString;
+  const partsOf = prettyTime(time, options);
+  return partsOf.filter((v, i) => {
+    if (i === partsOf.length - 1) {
+      return v.value !== ' ';
+    }
+    return true;
+  });
 }

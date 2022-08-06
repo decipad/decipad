@@ -27,7 +27,7 @@ export function fromTimeUnitToTimeBase(
 }
 
 export function formatTime<TF extends FractionLike = FFraction>(
-  locale: string,
+  _locale: string,
   units: TUnits<TF>,
   n: FFraction,
   args: Partial<Options> = {}
@@ -40,15 +40,18 @@ export function formatTime<TF extends FractionLike = FFraction>(
     throw new Error('Invalid conversion to non time unit');
   }
 
+  const isPrecise = value < 1;
+
   const baseOps = {
     ...args,
+    ...(isPrecise ? { formatSubTime: true, verbose: false } : {}),
     base: base.args[0].unit === 'millisecond' ? 'millisecond' : 'month',
   } as Options;
   const partsOf = prettyPartsOf(value, baseOps);
 
   return {
     asStringPrecise: `${n.valueOf()} ${unitAsString}`,
-    isPrecise: true,
+    isPrecise,
     partsOf,
     value:
       base.args[0].unit === 'millisecond'

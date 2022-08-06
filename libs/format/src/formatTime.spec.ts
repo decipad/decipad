@@ -32,10 +32,10 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '1 second',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '1' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 's' }] },
+          { type: 'unit', value: 's' },
         ],
         value: 1,
       });
@@ -46,10 +46,10 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '0.001 seconds',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '1' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 'ms' }] },
+          { type: 'unit', value: 'ms' },
         ],
         value: 0.001,
       });
@@ -60,10 +60,10 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '1 millisecond',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '1' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 'ms' }] },
+          { type: 'unit', value: 'ms' },
         ],
         value: 0.001,
       });
@@ -74,106 +74,112 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '60 seconds',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '1' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 'm' }] },
+          { type: 'unit', value: 'm' },
         ],
         value: 60,
       });
     });
 
-    it('90 second = 1m30s', () => {
+    it('90 second = 1m 30s', () => {
       const [value, unit] = makeFractionUnitTuple(F(90), 'second');
       const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '90 seconds',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '1' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 'm' }] },
+          { type: 'unit', value: 'm' },
+          { type: 'literal', value: ' ' },
           { type: 'integer', value: '30' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 's' }] },
+          { type: 'unit', value: 's' },
         ],
         value: 90,
       });
     });
 
-    it('1.5 hour = 1h30m', () => {
+    it('1.5 hour = 1h 30m', () => {
       const [value, unit] = makeFractionUnitTuple(F(3, 2), 'hour');
       const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '1.5 hours',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '1' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 'h' }] },
+          { type: 'unit', value: 'h' },
+          { type: 'literal', value: ' ' },
           { type: 'integer', value: '30' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 'm' }] },
+          { type: 'unit', value: 'm' },
         ],
         value: 5400,
       });
     });
 
-    it('1.9 days = 1d21h36m', () => {
+    it('1.9 days = 1d 21h 36m', () => {
       const [value, unit] = makeFractionUnitTuple(F(19, 10), 'days');
       const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '1.9 days',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '1' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 'd' }] },
+          { type: 'unit', value: 'd' },
+          { type: 'literal', value: ' ' },
           { type: 'integer', value: '21' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 'h' }] },
+          { type: 'unit', value: 'h' },
+          { type: 'literal', value: ' ' },
           { type: 'integer', value: '36' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 'm' }] },
+          { type: 'unit', value: 'm' },
         ],
         value: 164160,
       });
     });
 
-    it('2 weeks = 14 days', () => {
+    it('2 weeks = 14 d', () => {
       const [value, unit] = makeFractionUnitTuple(F(2), 'weeks');
       const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '2 weeks',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '14' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 'd' }] },
+          { type: 'unit', value: 'd' },
         ],
         value: 1209600,
       });
     });
 
-    it('1.5 month = 1.5mon', () => {
+    it('1.5 month = 1.5 mon', () => {
       const [value, unit] = makeFractionUnitTuple(F(3, 2), 'months');
       const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '1.5 months',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '1.5' },
-          { partsOf: [{ base: 'month', type: 'unit', value: 'mon' }] },
+          { type: 'unit', value: 'mon' },
         ],
         value: 1.5,
       });
     });
 
-    it('1500 months = 1cen2dec5yea', () => {
+    it('1500 months = 1cen 2dec 5yea', () => {
       const [value, unit] = makeFractionUnitTuple(F(1500), 'months');
       const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '1500 months',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '1' },
-          { partsOf: [{ base: 'month', type: 'unit', value: 'cen' }] },
+          { type: 'unit', value: 'cen' },
+          { type: 'literal', value: ' ' },
           { type: 'integer', value: '2' },
-          { partsOf: [{ base: 'month', type: 'unit', value: 'dec' }] },
+          { type: 'unit', value: 'dec' },
+          { type: 'literal', value: ' ' },
           { type: 'integer', value: '5' },
-          { partsOf: [{ base: 'month', type: 'unit', value: 'yea' }] },
+          { type: 'unit', value: 'yea' },
         ],
         value: 1500,
       });
@@ -184,10 +190,10 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '12000 months',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '1' },
-          { partsOf: [{ base: 'month', type: 'unit', value: 'mil' }] },
+          { type: 'unit', value: 'mil' },
         ],
         value: 12000,
       });
@@ -198,33 +204,39 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '18000 months',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '1' },
-          { partsOf: [{ base: 'month', type: 'unit', value: 'mil' }] },
+          { type: 'unit', value: 'mil' },
+          { type: 'literal', value: ' ' },
           { type: 'integer', value: '5' },
-          { partsOf: [{ base: 'month', type: 'unit', value: 'cen' }] },
+          { type: 'unit', value: 'cen' },
         ],
         value: 18000,
       });
     });
+
     it('17999 months = 1 mil 4 cen 9 dec 9 yea 11 mon', () => {
       const [value, unit] = makeFractionUnitTuple(F(17999), 'months');
       const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '17999 months',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '1' },
-          { partsOf: [{ base: 'month', type: 'unit', value: 'mil' }] },
+          { type: 'unit', value: 'mil' },
+          { type: 'literal', value: ' ' },
           { type: 'integer', value: '4' },
-          { partsOf: [{ base: 'month', type: 'unit', value: 'cen' }] },
+          { type: 'unit', value: 'cen' },
+          { type: 'literal', value: ' ' },
           { type: 'integer', value: '9' },
-          { partsOf: [{ base: 'month', type: 'unit', value: 'dec' }] },
+          { type: 'unit', value: 'dec' },
+          { type: 'literal', value: ' ' },
           { type: 'integer', value: '9' },
-          { partsOf: [{ base: 'month', type: 'unit', value: 'yea' }] },
+          { type: 'unit', value: 'yea' },
+          { type: 'literal', value: ' ' },
           { type: 'integer', value: '11' },
-          { partsOf: [{ base: 'month', type: 'unit', value: 'mon' }] },
+          { type: 'unit', value: 'mon' },
         ],
         value: 17999,
       });
@@ -235,13 +247,11 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, { colonNotation: true });
       expect(res).toEqual({
         asStringPrecise: '2 seconds',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '0' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 'minute' }] },
-          { type: 'literal', value: ':' },
+          { originalValue: 'second', type: 'unit', value: ':' },
           { type: 'integer', value: '02' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 'second' }] },
         ],
         value: 2,
       });
@@ -255,21 +265,21 @@ describe('formatTime', () => {
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '1' },
-          { partsOf: [{ base: 'second', type: 'unit', value: 'µs' }] },
+          { type: 'unit', value: 'µs' },
         ],
         value: 0.000001,
       });
     });
 
-    it('12 months = 1 years', () => {
+    it('12 months = 1 yea', () => {
       const [value, unit] = makeFractionUnitTuple(F(12), 'months');
       const res = formatTime('en-US', unit, value, { colonNotation: true });
       expect(res).toEqual({
         asStringPrecise: '12 months',
-        isPrecise: true,
+        isPrecise: false,
         partsOf: [
           { type: 'integer', value: '1' },
-          { partsOf: [{ base: 'month', type: 'unit', value: 'yea' }] },
+          { type: 'unit', value: 'yea' },
         ],
         value: 12,
       });

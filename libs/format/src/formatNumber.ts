@@ -426,7 +426,7 @@ export function formatNumber<TF extends FractionLike = FFraction>(
     } else if (isUserDefined(units)) {
       deciNumber = formatUserDefinedUnit(locale, units, fraction);
     } else if (isTimeUnit(units)) {
-      deciNumber = formatTime(locale, units, fraction);
+      deciNumber = formatTime(locale, units, fraction, { verbose: true });
     } else {
       const scaledToUnit = convertToMultiplierUnit(fraction, units);
       deciNumber = formatAnyUnit(locale, units, scaledToUnit);
