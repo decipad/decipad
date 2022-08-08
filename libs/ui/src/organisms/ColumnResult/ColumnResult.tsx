@@ -26,7 +26,8 @@ export const ColumnResult = ({
   const { indexLabels } = useResults();
   const labels = indexLabels.get(indexedBy ?? '');
 
-  const [isCollapsed, setIsCollapsed] = useState(true);
+  const isNested = useMemo(() => isTabularType(parentType), [parentType]);
+  const [isCollapsed, setIsCollapsed] = useState(!isNested);
   const presentValue = useMemo(() => {
     return isCollapsed ? value.slice(0, defaultMaxRows) : value;
   }, [isCollapsed, value]);
@@ -35,7 +36,7 @@ export const ColumnResult = ({
     <Table
       isReadOnly={true}
       columnCount={2}
-      border={isTabularType(parentType) ? 'inner' : 'all'}
+      border={isNested ? 'inner' : 'all'}
       translateX
       hiddenRowCount={
         isCollapsed && typeof type.columnSize === 'number'

@@ -47,8 +47,10 @@ export const TableResult = ({
     [value]
   );
 
+  const isNested = useMemo(() => isTabularType(parentType), [parentType]);
+
   const showRowLength = useMemo(() => {
-    if (showAllRows) {
+    if (isNested || showAllRows) {
       return tableLength;
     }
     if (tableRecursiveLength < defaultMaxRows) {
@@ -64,7 +66,7 @@ export const TableResult = ({
       1
     );
     return tableLength - hideRows;
-  }, [showAllRows, tableLength, tableRecursiveLength]);
+  }, [isNested, showAllRows, tableLength, tableRecursiveLength]);
 
   const hiddenRowCount = useMemo(
     () => tableLength - showRowLength,
@@ -74,7 +76,7 @@ export const TableResult = ({
   return (
     <Table
       columnCount={columnNames.length}
-      border={isTabularType(parentType) ? 'inner' : 'all'}
+      border={isNested ? 'inner' : 'all'}
       translateX
       hiddenRowCount={hiddenRowCount}
       setShowAllRows={setShowAllRows}
