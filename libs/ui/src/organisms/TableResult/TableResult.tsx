@@ -4,10 +4,21 @@ import { SerializedTypes } from '@decipad/language';
 import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
-import { table } from '../../styles';
 import { CodeResultProps } from '../../types';
 import { isTabularType, toTableHeaderType } from '../../utils';
 import { defaultMaxRows, tableParentStyles } from '../../styles/table';
+import { table } from '../../styles';
+
+const recursiveRowCount = (t: Array<unknown>): number => {
+  return t
+    .map((result) => {
+      if (Array.isArray(result)) {
+        return recursiveRowCount(result);
+      }
+      return 1;
+    })
+    .reduce((sum, n) => sum + n, 0);
+};
 
 export const TableResult = ({
   parentType,
@@ -31,10 +42,29 @@ export const TableResult = ({
 
   const tableLength = value[0].length;
 
-  const showRowLength = useMemo(
-    () => (showAllRows ? tableLength : Math.min(defaultMaxRows, tableLength)),
-    [showAllRows, tableLength]
+  const tableRecursiveLength = useMemo(
+    () => Math.max(...value.map((col) => recursiveRowCount(col))) as number,
+    [value]
   );
+
+  const showRowLength = useMemo(() => {
+    if (showAllRows) {
+      return tableLength;
+    }
+    if (tableRecursiveLength < defaultMaxRows) {
+      return tableRecursiveLength;
+    }
+    if (tableRecursiveLength === tableLength) {
+      return Math.min(defaultMaxRows, tableLength);
+    }
+    const recursiveShowLength = tableRecursiveLength - defaultMaxRows;
+    const proportionOfTableToHide = recursiveShowLength / tableRecursiveLength;
+    const hideRows = Math.max(
+      Math.floor(tableLength * proportionOfTableToHide),
+      1
+    );
+    return tableLength - hideRows;
+  }, [showAllRows, tableLength, tableRecursiveLength]);
 
   const hiddenRowCount = useMemo(
     () => tableLength - showRowLength,
