@@ -11,6 +11,7 @@ import {
   createDragOverCursorPlugin,
   createEditorApplyErrorReporterPlugin,
   createImagePlugin,
+  createImportDataPlugin,
   createLayoutColumnsPlugin,
   createLinkPlugin,
   createMarksPlugins,
@@ -124,6 +125,7 @@ export const plugins = (computer: Computer) =>
         options: { rules: autoformatRules },
       }),
       createAutoFormatCodeBlockPlugin(),
+      createImportDataPlugin(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
