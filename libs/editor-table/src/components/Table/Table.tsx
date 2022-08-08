@@ -94,8 +94,10 @@ export const Table: PlateComponent = withProviders([
                 columns={columns}
                 tableWidth={wideTable ? 'WIDE' : 'SLIM'}
                 isSelectingCell={!!selectedCells}
-                rowsHidden={
-                  isCollapsed && rowCount > MAX_UNCOLLAPSED_TABLE_ROWS
+                hiddenRowCount={
+                  isCollapsed
+                    ? Math.max(0, rowCount - MAX_UNCOLLAPSED_TABLE_ROWS)
+                    : 0
                 }
                 setCollapsed={setCollapsed}
                 smartRow={

@@ -36,8 +36,8 @@ export const TableResult = ({
     [showAllRows, tableLength]
   );
 
-  const hasMoreRows = useMemo(
-    () => tableLength > showRowLength,
+  const hiddenRowCount = useMemo(
+    () => tableLength - showRowLength,
     [showRowLength, tableLength]
   );
 
@@ -46,7 +46,7 @@ export const TableResult = ({
       columnCount={columnNames.length}
       border={isTabularType(parentType) ? 'inner' : 'all'}
       translateX
-      hasMoreRows={hasMoreRows}
+      hiddenRowCount={hiddenRowCount}
       setShowAllRows={setShowAllRows}
       isReadOnly={true}
       head={
@@ -87,7 +87,7 @@ export const TableResult = ({
                   }}
                   onDragEnd={() => setGrabbing(false)}
                   lastBeforeMoreRowsHidden={
-                    hasMoreRows && rowIndex === showRowLength - 1
+                    hiddenRowCount > 0 && rowIndex === showRowLength - 1
                   }
                   css={{ ...tableParentStyles }}
                 >

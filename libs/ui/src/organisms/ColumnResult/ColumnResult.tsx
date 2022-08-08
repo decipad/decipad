@@ -34,10 +34,14 @@ export const ColumnResult = ({
   return (
     <Table
       isReadOnly={true}
-      columnCount={1}
+      columnCount={2}
       border={isTabularType(parentType) ? 'inner' : 'all'}
       translateX
-      hasMoreRows={isCollapsed && type.columnSize > defaultMaxRows}
+      hiddenRowCount={
+        isCollapsed && typeof type.columnSize === 'number'
+          ? Math.max(0, type.columnSize - defaultMaxRows)
+          : 0
+      }
       setShowAllRows={(showAllRows) => setIsCollapsed(!showAllRows)}
       body={
         <>

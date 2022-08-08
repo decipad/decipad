@@ -1,6 +1,7 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { ConnectDropTarget } from 'react-dnd';
+import pluralize from 'pluralize';
 import { noop } from '@decipad/utils';
 import { cssVar } from '../../primitives';
 import { tableRowCounter } from '../../utils';
@@ -21,6 +22,7 @@ const tableBaseStyles = css({
   tableLayout: 'auto',
   counterReset: tableRowCounter,
   display: 'inline-table',
+  backgroundColor: cssVar('backgroundColor'),
 });
 
 const readOnlyTableStyles = css({
@@ -118,12 +120,14 @@ const showMoreButtonWrapperStyles = css({
 
 interface ShowAllRowsProps {
   readonly columnCount: number;
+  readonly hiddenRowCount: number;
   readonly isReadOnly: boolean;
   readonly setShowAllRows: (showMoreRows: boolean) => void;
 }
 
 const ShowAllRows: FC<ShowAllRowsProps> = ({
   columnCount,
+  hiddenRowCount,
   setShowAllRows,
   isReadOnly,
 }) => (
@@ -140,7 +144,10 @@ const ShowAllRows: FC<ShowAllRowsProps> = ({
         <div css={showMoreWrapperStyles}>
           <div css={showMoreButtonWrapperStyles}>
             <TextAndIconButton
-              text={'Show all elements'}
+              text={`View ${hiddenRowCount} more ${pluralize(
+                'result',
+                hiddenRowCount
+              )}`}
               onClick={() => setShowAllRows(true)}
             >
               <Eye />
@@ -165,7 +172,7 @@ interface TableProps {
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
   readonly translateX?: boolean;
-  readonly hasMoreRows?: boolean;
+  readonly hiddenRowCount?: number;
   readonly setShowAllRows?: (showMoreRows: boolean) => void;
   readonly isReadOnly?: boolean;
 }
@@ -179,7 +186,7 @@ export const Table = ({
   dropRef,
   tableWidth,
   isSelectingCell,
-  hasMoreRows = false,
+  hiddenRowCount = 0,
   setShowAllRows = noop,
   isReadOnly = false,
 }: TableProps): ReturnType<FC> => {
@@ -200,9 +207,10 @@ export const Table = ({
       {head && <thead ref={animateHead}>{head}</thead>}
       <tbody ref={animateBody}>
         {body}
-        {hasMoreRows && (
+        {hiddenRowCount > 0 && (
           <ShowAllRows
             columnCount={columnCount}
+            hiddenRowCount={hiddenRowCount}
             setShowAllRows={setShowAllRows}
             isReadOnly={isReadOnly}
           />

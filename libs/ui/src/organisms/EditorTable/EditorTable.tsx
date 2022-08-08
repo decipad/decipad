@@ -80,7 +80,7 @@ interface EditorTableProps {
   readonly onAddRow?: () => void;
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
-  readonly rowsHidden?: boolean;
+  readonly hiddenRowCount?: number;
   readonly setCollapsed?: (collapsed: boolean) => void;
 
   readonly smartRow?: ReactNode;
@@ -97,7 +97,7 @@ export const EditorTable: FC<EditorTableProps> = ({
   isSelectingCell,
   onChangeIcon = noop,
   onChangeColor = noop,
-  rowsHidden = false,
+  hiddenRowCount = 0,
   setCollapsed = noop,
   smartRow,
 }: EditorTableProps): ReturnType<FC> => {
@@ -124,7 +124,7 @@ export const EditorTable: FC<EditorTableProps> = ({
               dropRef={dropRef}
               tableWidth={tableWidth}
               isSelectingCell={isSelectingCell}
-              hasMoreRows={rowsHidden}
+              hiddenRowCount={hiddenRowCount}
               setShowAllRows={(showMoreRows) => setCollapsed(!showMoreRows)}
               head={thead}
               body={tbody}
