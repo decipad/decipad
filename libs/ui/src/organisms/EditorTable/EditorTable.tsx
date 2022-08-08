@@ -73,6 +73,7 @@ const tableOverflowStyles = css({
 
 const tableAddColumnButtonStyles = css({
   width: '40px',
+  minWidth: '40px',
   backgroundColor: '#F2F4F7',
   marginLeft: '8px',
   borderRadius: '8px',
