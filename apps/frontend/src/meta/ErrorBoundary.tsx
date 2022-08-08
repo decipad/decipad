@@ -13,6 +13,7 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({
   Heading,
 }) => {
   const onError = useCallback((error: Error) => {
+    console.error(error);
     try {
       Sentry.captureException(error);
     } catch (err) {
