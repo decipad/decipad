@@ -7,18 +7,18 @@ import { Element } from 'slate';
 import { deduplicateVarNameInBlock } from './deduplicateVarNameInBlock';
 import { isElement } from './isElement';
 
-const hasId = (n: AnyObject): n is { id: string } => {
+type WithId = { id: string };
+
+const hasId = (n: AnyObject): n is WithId => {
   return n != null && 'id' in n && typeof n.id === 'string';
 };
 
-type WithId = { id: string };
-
-function deduplicateId<T extends Element>(el: T): T & WithId {
-  return produce(el, (e) => {
-    if (hasId(el)) {
-      (e as Draft<T & WithId>).id = nanoid();
-    }
-  }) as T & WithId;
+function deduplicateId<T extends Draft<Element & WithId>>(el: T): T {
+  if (hasId(el)) {
+    // eslint-disable-next-line no-param-reassign
+    el.id = nanoid();
+  }
+  return el;
 }
 
 export function clone<T extends AnyElement | Text>(
@@ -29,22 +29,18 @@ export function clone<T extends AnyElement | Text>(
     return el;
   }
   if (isElement(el)) {
-    return deduplicateVarNameInBlock(
-      computer,
-      deduplicateId(
-        produce(el, (e) => {
-          if (Array.isArray(e.children)) {
-            const children = new Array(e.children.length);
-            let i = -1;
-            for (const c of e.children) {
-              i += 1;
-              children[i] = clone(computer, c);
-            }
-            e.children = children;
-          }
-        })
-      )
-    );
+    return produce(el, (e) => {
+      deduplicateVarNameInBlock(computer, deduplicateId(e));
+      if (Array.isArray(e.children)) {
+        const children = new Array(e.children.length);
+        let i = -1;
+        for (const c of e.children) {
+          i += 1;
+          children[i] = clone(computer, c);
+        }
+        e.children = children;
+      }
+    });
   }
 
   return el;
