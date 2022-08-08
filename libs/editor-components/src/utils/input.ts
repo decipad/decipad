@@ -12,24 +12,35 @@ import {
 import { insertNodes } from '@udecode/plate';
 import { Path } from 'slate';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
+import { nanoid } from 'nanoid';
+import { GetAvailableIdentifier } from './slashCommands';
 
-const inputElement = {
-  type: ELEMENT_VARIABLE_DEF,
-  variant: 'expression',
-  children: [
-    {
-      type: ELEMENT_CAPTION,
-      children: [{ text: '' }],
-    },
-    {
-      type: ELEMENT_EXPRESSION,
-      children: [{ text: '' }],
-    },
-  ],
-} as VariableDefinitionElement;
+const getInitialInputElement = () => {
+  return {
+    type: ELEMENT_VARIABLE_DEF,
+    variant: 'expression',
+    children: [
+      {
+        type: ELEMENT_CAPTION,
+        children: [{ text: '' }],
+      },
+      {
+        type: ELEMENT_EXPRESSION,
+        children: [{ text: '' }],
+      },
+    ],
+  } as VariableDefinitionElement;
+};
 
-export const insertInputBelow = (editor: MyEditor, path: Path): void => {
-  insertNodes<VariableDefinitionElement>(editor, inputElement, {
+export const insertInputBelow = (
+  editor: MyEditor,
+  path: Path,
+  getAvailableIdentifier: GetAvailableIdentifier
+): void => {
+  const input = getInitialInputElement();
+  input.children[0].children[0].text = getAvailableIdentifier('Input', 1);
+  input.id = nanoid();
+  insertNodes<VariableDefinitionElement>(editor, input, {
     at: requirePathBelowBlock(editor, path),
   });
 };

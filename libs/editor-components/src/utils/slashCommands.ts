@@ -47,7 +47,7 @@ export const execute = ({
       insertCodeLineBelow(editor, path);
       break;
     case 'input':
-      insertInputBelow(editor, path);
+      insertInputBelow(editor, path, getAvailableIdentifier);
       break;
     case 'slider':
       insertSliderInputBelow(editor, path);
