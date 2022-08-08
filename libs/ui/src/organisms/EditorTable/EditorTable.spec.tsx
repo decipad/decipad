@@ -1,5 +1,4 @@
 import { render } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { getNumberType, getStringType } from '../../utils';
 import { EditorTable } from './EditorTable';
