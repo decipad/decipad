@@ -82,6 +82,7 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
             ref={dragRef}
             readOnly={readOnly}
             onSelect={onSelect}
+            onRemove={onRemove}
           />
         )}
         {children}
