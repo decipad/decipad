@@ -65,24 +65,3 @@ it('renders the add new column button', () => {
 
   expect(getByTitle('Add Column')).toBeVisible();
 });
-
-describe('onAddColumn prop', () => {
-  it('gets called when the add new column button is clicked', async () => {
-    const onAddColumn = jest.fn();
-    const { getByTitle } = render(
-      <EditorTable {...defaultProps}>
-        <span>Caption</span>
-        <tr>
-          <th>children th</th>
-        </tr>
-        <tr>
-          <td>children td</td>
-        </tr>
-      </EditorTable>
-    );
-
-    await userEvent.click(getByTitle('Add Column'));
-
-    expect(onAddColumn).toHaveBeenCalled();
-  });
-});
