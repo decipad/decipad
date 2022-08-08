@@ -100,7 +100,6 @@ export const EditorTable: FC<EditorTableProps> = ({
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
   const [animateTableBody] = useAutoAnimate<HTMLTableSectionElement>();
-  const [animateTableHead] = useAutoAnimate<HTMLTableSectionElement>();
 
   return (
     <TableStyleContext.Provider
@@ -122,7 +121,7 @@ export const EditorTable: FC<EditorTableProps> = ({
               tableWidth={tableWidth}
               isSelectingCell={isSelectingCell}
             >
-              <thead ref={animateTableHead}>{thead}</thead>
+              <thead>{thead}</thead>
               <tbody ref={animateTableBody}>{tbody}</tbody>
               <tfoot contentEditable={false}>
                 {smartRow}
