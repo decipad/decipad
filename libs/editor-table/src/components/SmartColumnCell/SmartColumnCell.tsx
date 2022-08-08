@@ -64,8 +64,11 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
   }, [selectedAggregationType]);
 
   const expression = useMemo(() => {
-    const columnRef = `${tableName}.${column.name}`;
-    return selectedAggregationType?.expression(columnRef);
+    if (column.name) {
+      const columnRef = `${tableName}.${column.name}`;
+      return selectedAggregationType?.expression(columnRef);
+    }
+    return undefined;
   }, [column.name, selectedAggregationType, tableName]);
 
   // Expression and result
@@ -95,7 +98,7 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
       onDragStart={onDragExpressionStart}
       result={result || undefined}
       aggregationTypeMenu={[
-        <span>
+        <span key="name">
           {(selectedAggregationType &&
             (selectedAggregationType.shortName ||
               selectedAggregationType.name)) ||

@@ -1,11 +1,9 @@
-import FFraction from '@decipad/fraction';
+import Fraction, { pow } from '@decipad/fraction';
 import { parseUnit } from '@decipad/language';
-import Fraction from 'fraction.js/bigfraction';
 import * as CurrencyUnits from '../../language/src/units/currency-units';
 import { formatNumber, getIsPrecise } from './formatNumber';
 import {
   bananasPerDay,
-  F,
   makeFractionUnitTuple,
   metersPerDay,
   metersPerSecond,
@@ -14,6 +12,7 @@ import {
   perEuros,
   u,
   U,
+  F,
   usd,
   usdPerDay,
 } from './testUtils';
@@ -102,6 +101,25 @@ describe('formatNumber', () => {
           { type: 'group', value: ',' },
           { type: 'integer', value: '337' },
         ]);
+      });
+
+      it('1/1337^-200 = ?', () => {
+        const { isPrecise, partsOf, asStringPrecise } = formatNumber(
+          locale,
+          null,
+          pow(F(1, 1337), F(-200))
+        );
+        expect(partsOf).toEqual([
+          {
+            type: 'integer',
+            value:
+              '16837649018724680393221597634529456095176966235086989532247647724859391166053667163310011477442078488145302723722450336885772578729349838863255488238159891913547273306421035216207046997753155679059051244769990322185237015192119004661414943597826271657371672709631680239331959205052676375736716236348237843655474747196973896429238224708722182317137298973716628937624354831024002602173454239860364667575419830169549562657532688324457594740965901083602110440558197080178799758815902087272815429369456950578548715162623548287697161750561308400180806157380581322260862382227885368549617688203603194844295816377338454726358030648001',
+          },
+        ]);
+        expect(isPrecise).toBe(true);
+        expect(asStringPrecise).toBe(
+          '16837649018724680393221597634529456095176966235086989532247647724859391166053667163310011477442078488145302723722450336885772578729349838863255488238159891913547273306421035216207046997753155679059051244769990322185237015192119004661414943597826271657371672709631680239331959205052676375736716236348237843655474747196973896429238224708722182317137298973716628937624354831024002602173454239860364667575419830169549562657532688324457594740965901083602110440558197080178799758815902087272815429369456950578548715162623548287697161750561308400180806157380581322260862382227885368549617688203603194844295816377338454726358030648001'
+        );
       });
 
       it('0.(3) = 0.33 [0.3333]', () => {
@@ -352,6 +370,26 @@ describe('formatNumber', () => {
         expect(asStringPrecise).toBe('1×10⁻³⁵');
         expect(isPrecise).toEqual(false);
       });
+
+      it('large numbers dont NaN', () => {
+        const { isPrecise, asString, partsOf, asStringPrecise } = formatNumber(
+          locale,
+          null,
+          F(
+            62657874821779703792562241943419303322066944468106652748595980508010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000n,
+            99841105961333740249832526095785439715019611210891297448940309958414571344942004777775447146813196387426531389711440107440518358529668957393764724110006564062164949390227139418902680190382417464665695698754232071972555328137006309409164907026740968759220322118653548973829100361706011760111439311632915849634542560941761883439196545435007035742001n
+          )
+        );
+        expect(partsOf).toEqual([
+          { type: 'roughly', value: '≈' },
+          { type: 'integer', value: '0' },
+          { type: 'decimal', value: '.' },
+          { type: 'fraction', value: '63' },
+        ]);
+        expect(asString).toEqual('≈0.63');
+        expect(isPrecise).toEqual(false);
+        expect(asStringPrecise).toBe('0.627575928957014');
+      });
     });
 
     describe('known units', () => {
@@ -456,10 +494,7 @@ describe('formatNumber', () => {
       it('0.01 liter/meter = 0.01 liters per meter', () => {
         const { partsOf, asString } = formatNumber(
           locale,
-          {
-            type: 'units',
-            args: [parseUnit('liter'), u('meter', { exp: new FFraction(-1) })],
-          },
+          [parseUnit('liter'), u('meter', { exp: new Fraction(-1) })],
           F(1, 100)
         );
         expect(asString).toEqual('0.01 liters per meter');
@@ -484,10 +519,7 @@ describe('formatNumber', () => {
       it('1 liter * meter = 1 liter · meter', () => {
         const { partsOf, asString } = formatNumber(
           locale,
-          {
-            type: 'units',
-            args: [parseUnit('liter'), parseUnit('meter')],
-          },
+          [parseUnit('liter'), parseUnit('meter')],
           F(1)
         );
         expect(asString).toEqual('1 liter · meter');
@@ -508,10 +540,7 @@ describe('formatNumber', () => {
       it('$1 * meter = $1 meter', () => {
         const { partsOf, asString, asStringPrecise } = formatNumber(
           locale,
-          {
-            type: 'units',
-            args: [parseUnit('usd'), parseUnit('meter')],
-          },
+          [parseUnit('usd'), parseUnit('meter')],
           F(1)
         );
         expect(partsOf).toEqual([
@@ -530,10 +559,7 @@ describe('formatNumber', () => {
       it('$1 / meter = $1 per meter', () => {
         const { partsOf, asString, asStringPrecise } = formatNumber(
           locale,
-          {
-            type: 'units',
-            args: [parseUnit('usd'), u('meter', { exp: new FFraction(-1) })],
-          },
+          [parseUnit('usd'), u('meter', { exp: new Fraction(-1) })],
           F(1)
         );
         expect(asString).toEqual('$1 per meter');
@@ -557,13 +583,10 @@ describe('formatNumber', () => {
       it('£5/kWh is £5 per kWh', () => {
         const { asString } = formatNumber(
           locale,
-          {
-            type: 'units',
-            args: [
-              parseUnit('gbp'),
-              u('Wh', { exp: new FFraction(-1), multiplier: F(1000) }),
-            ],
-          },
+          [
+            parseUnit('gbp'),
+            u('Wh', { exp: new Fraction(-1), multiplier: F(1000) }),
+          ],
           F(5, 1000)
         );
         expect(asString).toEqual('£5 per kWh');
@@ -572,10 +595,7 @@ describe('formatNumber', () => {
       it('£5/$ is £5 per kWh', () => {
         const { asString } = formatNumber(
           locale,
-          {
-            type: 'units',
-            args: [parseUnit('gbp'), u('usd', { exp: new FFraction(-1) })],
-          },
+          [parseUnit('gbp'), u('usd', { exp: new Fraction(-1) })],
           F(5)
         );
         expect(asString).toEqual('£5 per $');
@@ -717,11 +737,7 @@ describe('formatNumber', () => {
       test.each(CurrencyUnits.units.map((x) => x.baseQuantity))(
         '%p is monies?',
         (fx) => {
-          const { partsOf } = formatNumber(
-            locale,
-            { type: 'units', args: [parseUnit(fx)] },
-            F(100000)
-          );
+          const { partsOf } = formatNumber(locale, [parseUnit(fx)], F(100000));
           expect(partsOf.map((x) => x.type)).toContain('currency');
         }
       );
@@ -731,11 +747,7 @@ describe('formatNumber', () => {
         '%p is pretty printed?',
         (fx) => {
           expect(prettyCurrencies.map((x) => x.pretty)).toContain(
-            formatNumber(
-              locale,
-              { type: 'units', args: [parseUnit(fx)] },
-              F(100000)
-            )
+            formatNumber(locale, [parseUnit(fx)], F(100000))
               .partsOf.filter((x) => x.type === 'currency')
               .map((x) => x.value)[0]
           );
@@ -1412,34 +1424,34 @@ describe('formatNumber', () => {
 describe('detects if the number can be displayed precisely', () => {
   it('when abbreviated', () => {
     // Precision determined by fractional number length
-    expect(getIsPrecise(new FFraction(123.34))).toEqual(true);
-    expect(getIsPrecise(new FFraction(123.345))).toEqual(false);
-    expect(getIsPrecise(new FFraction(1.256))).toEqual(false);
-    expect(getIsPrecise(new FFraction(10, 4), 2)).toEqual(true);
+    expect(getIsPrecise(new Fraction(123.34))).toEqual(true);
+    expect(getIsPrecise(new Fraction(123.345))).toEqual(false);
+    expect(getIsPrecise(new Fraction(1.256))).toEqual(false);
+    expect(getIsPrecise(new Fraction(10, 4), 2)).toEqual(true);
 
     // Larger-than-1000 numbers have 3 digits available for precision,
     // the rest must be zero.
-    expect(getIsPrecise(new FFraction(678n))).toEqual(true);
-    expect(getIsPrecise(new FFraction(6780n))).toEqual(true);
-    expect(getIsPrecise(new FFraction(67800n))).toEqual(true);
-    expect(getIsPrecise(new FFraction(6700n))).toEqual(true);
-    expect(getIsPrecise(new FFraction(67000n))).toEqual(true);
-    expect(getIsPrecise(new FFraction(670000n))).toEqual(true);
-    expect(getIsPrecise(new FFraction(678000n))).toEqual(true);
-    expect(getIsPrecise(new FFraction(678900n))).toEqual(false);
+    expect(getIsPrecise(new Fraction(678n))).toEqual(true);
+    expect(getIsPrecise(new Fraction(6780n))).toEqual(true);
+    expect(getIsPrecise(new Fraction(67800n))).toEqual(true);
+    expect(getIsPrecise(new Fraction(6700n))).toEqual(true);
+    expect(getIsPrecise(new Fraction(67000n))).toEqual(true);
+    expect(getIsPrecise(new Fraction(670000n))).toEqual(true);
+    expect(getIsPrecise(new Fraction(678000n))).toEqual(true);
+    expect(getIsPrecise(new Fraction(678900n))).toEqual(false);
 
     // Repeating fractions
-    expect(getIsPrecise(new FFraction(1, 3))).toEqual(false);
-    expect(getIsPrecise(new FFraction(1_000, 3))).toEqual(false);
-    expect(getIsPrecise(new FFraction(10_000_000, 3))).toEqual(false);
+    expect(getIsPrecise(new Fraction(1, 3))).toEqual(false);
+    expect(getIsPrecise(new Fraction(1_000, 3))).toEqual(false);
+    expect(getIsPrecise(new Fraction(10_000_000, 3))).toEqual(false);
 
     // Edge cases
-    expect(getIsPrecise(new FFraction(1230))).toEqual(true);
-    expect(getIsPrecise(new FFraction(1234))).toEqual(false);
+    expect(getIsPrecise(new Fraction(1230))).toEqual(true);
+    expect(getIsPrecise(new Fraction(1234))).toEqual(false);
 
     // Too many integers
-    expect(getIsPrecise(new FFraction(123.34))).toEqual(true);
-    expect(getIsPrecise(new FFraction(1230.34))).toEqual(false);
-    expect(getIsPrecise(new FFraction(1234.34))).toEqual(false);
+    expect(getIsPrecise(new Fraction(123.34))).toEqual(true);
+    expect(getIsPrecise(new Fraction(1230.34))).toEqual(false);
+    expect(getIsPrecise(new Fraction(1234.34))).toEqual(false);
   });
 });

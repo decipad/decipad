@@ -52,8 +52,8 @@ const tableWrapperStyles = css({
   minWidth: editorLayout.slimBlockWidth,
   overflowX: 'auto',
   paddingBottom: '12px',
-  whiteSpace: 'nowrap',
   position: 'relative',
+  whiteSpace: 'nowrap',
   left: tableControlWidth,
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
@@ -80,6 +80,8 @@ interface EditorTableProps {
   readonly onAddRow?: () => void;
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
+  readonly hiddenRowCount?: number;
+  readonly setCollapsed?: (collapsed: boolean) => void;
 
   readonly smartRow?: ReactNode;
 }
@@ -95,6 +97,8 @@ export const EditorTable: FC<EditorTableProps> = ({
   isSelectingCell,
   onChangeIcon = noop,
   onChangeColor = noop,
+  hiddenRowCount = 0,
+  setCollapsed = noop,
   smartRow,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
@@ -115,20 +119,25 @@ export const EditorTable: FC<EditorTableProps> = ({
           <div css={tableWrapperStyles}>
             <div css={tableOverflowStyles} contentEditable={false} />
             <Table
+              isReadOnly={false}
+              columnCount={columns.length}
               dropRef={dropRef}
               tableWidth={tableWidth}
               isSelectingCell={isSelectingCell}
-            >
-              <thead>{thead}</thead>
-              <tbody>{tbody}</tbody>
-              <tfoot contentEditable={false}>
-                {smartRow}
-                <AddTableRowButton
-                  colSpan={columns.length + 1}
-                  onAddRow={onAddRow}
-                />
-              </tfoot>
-            </Table>
+              hiddenRowCount={hiddenRowCount}
+              setShowAllRows={(showMoreRows) => setCollapsed(!showMoreRows)}
+              head={thead}
+              body={tbody}
+              foot={
+                <>
+                  {smartRow}
+                  <AddTableRowButton
+                    colSpan={columns.length + 1}
+                    onAddRow={onAddRow}
+                  />
+                </>
+              }
+            ></Table>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
-import { FC, useEffect, useReducer } from 'react';
+import { FC, useEffect, useReducer, useRef } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
-import { SerializedUnits } from '@decipad/computer';
+import type { Unit } from '@decipad/computer';
 import { cssVar, p12Medium, p13Medium, setCssVar } from '../../primitives';
 import { MenuItem } from '../../atoms';
 import { menu } from '../../styles';
@@ -43,15 +43,13 @@ const buttonStyles = css(p12Medium, {
   padding: '4px 8px',
 });
 
-type Unit = SerializedUnits | null;
-
 type UnitsAction =
   | { type: 'text'; value: string }
-  | { type: 'unit'; value: Unit };
+  | { type: 'unit'; value: Unit[] | null };
 
 interface UnitsState {
   text: string;
-  unit: Unit;
+  unit: Unit[] | null;
 }
 
 const initialState: UnitsState = {
@@ -69,8 +67,8 @@ function reducer(state: UnitsState, action: UnitsAction): UnitsState {
 }
 
 interface UnitMenuItemProps {
-  readonly onSelect?: (unit: Unit) => void;
-  readonly parseUnit?: (value: string) => Promise<Unit>;
+  readonly onSelect?: (unit: Unit[] | null) => void;
+  readonly parseUnit?: (value: string) => Promise<Unit[] | null>;
 }
 
 export const UnitMenuItem = ({
@@ -90,8 +88,14 @@ export const UnitMenuItem = ({
       })();
     }
   }, [state.text, parseUnit]);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+
   return (
-    <MenuItem onSelect={() => onSelect(state.unit)}>
+    <MenuItem
+      onSelect={() => onSelect(state.unit)}
+      onFocus={() => inputRef.current?.focus()}
+    >
       <div css={menuItemStyles}>
         <input
           css={inputStyles}
@@ -99,11 +103,14 @@ export const UnitMenuItem = ({
           onClick={(e) => {
             // Prevent propagation to the MenuItem which will try to select itself
             // as an option and close the dropdown
+
             e.stopPropagation();
           }}
+          ref={inputRef}
           onChange={(e) => {
             dispatch({ type: 'text', value: e.target.value });
           }}
+          onMouseLeave={() => inputRef.current?.focus()}
           onKeyDown={(e) => {
             if (e.key !== 'Enter' && e.key !== 'Escape') {
               // Prevent propagation to the MenuItem which can lead to focus/blur

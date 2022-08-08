@@ -1,5 +1,5 @@
 /* istanbul ignore file: just config and re-export */
-import { builtinsForAutocomplete } from './builtins';
+import { operators } from './builtins';
 import { Value } from './interpreter/Value';
 import {
   build as t,
@@ -7,7 +7,6 @@ import {
   serializeType,
   Type,
   Unit,
-  Units,
   units,
 } from './type';
 
@@ -57,30 +56,23 @@ export {
   build as buildType,
   convertToMultiplierUnit,
   deserializeType,
-  deserializeUnit,
-  normalizeUnitsOf,
+  normalizeUnits,
   InferError,
   serializeType,
-  serializeUnit,
   simplifyUnits,
   Type,
   pluralizeUnit,
   inverseExponent,
 } from './type';
 export type {
+  ErrSpec,
   SerializedType,
   SerializedTypes,
   SerializedTypeKind,
-  SerializedUnits,
-  FUnit,
-  FUnits,
-  TUnit,
-  TUnits,
-  ErrSpec,
 } from './type';
 export { isExpression, walkAst, n as astNode, isAssignment } from './utils';
 export { units };
-export type { Unit, Units };
+export type { Unit };
 export * from './units';
 
 export * from './pluralize';
@@ -101,11 +93,16 @@ let cachedBuiltins: AutocompleteName[] | null = null;
 /* Always returns the same array. It's a function, so as to avoid an import cycle */
 export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
   if (!cachedBuiltins) {
-    cachedBuiltins = builtinsForAutocomplete.map((name) => ({
-      kind: 'function',
-      type: serializeType(t.functionPlaceholder(name, undefined)),
-      name,
-    }));
+    cachedBuiltins = Object.entries(operators).flatMap(([name, operator]) => {
+      if (operator.operatorKind) {
+        return [];
+      }
+      return {
+        kind: 'function',
+        type: serializeType(t.functionPlaceholder(name, undefined)),
+        name,
+      };
+    });
   }
 
   return cachedBuiltins;

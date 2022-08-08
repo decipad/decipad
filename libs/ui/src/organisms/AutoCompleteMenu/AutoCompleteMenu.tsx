@@ -23,7 +23,8 @@ const styles = css({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'flex-start',
-  overflow: 'hidden',
+  overflowX: 'hidden',
+  overflowY: 'auto',
   top: '26px',
   left: 0,
   userSelect: 'none',
@@ -46,7 +47,7 @@ const mainStyles = css({
 });
 
 export type Identifier = {
-  kind: 'variable';
+  kind: 'variable' | 'function';
   identifier: string;
   type: string;
 };
@@ -67,7 +68,7 @@ export const AutoCompleteMenu = ({
       {
         title: 'Variables',
         items: identifiers
-          .filter((i) => i.kind === 'variable')
+          .filter((i) => i.kind === 'variable' || i.kind === 'function')
           .map((i) => ({
             identifier: i.identifier,
             kind: 'variable' as const,
@@ -107,12 +108,7 @@ export const AutoCompleteMenu = ({
   }, [search, groupsWithItemsFiltered]);
 
   // AutoCompleteMenuItems do not use real browser focus, see their docs
-  const [focusedItem, setFocusedItem] = useState<string>(
-    matchingIdentifiers?.[0]
-  );
-  useEffect(() => {
-    setFocusedItem(matchingIdentifiers?.[0]);
-  }, [matchingIdentifiers]);
+  const [focusedItem, setFocusedItem] = useState<string>();
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {

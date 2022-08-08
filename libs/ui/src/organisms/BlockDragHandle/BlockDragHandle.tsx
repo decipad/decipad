@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { once } from 'ramda';
 import { FC, useCallback, useState } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
-import { Delete, Hide, Show, DragHandle } from '../../icons';
+import { Delete, Hide, Show, DragHandle, Duplicate } from '../../icons';
 import { MenuList } from '../../molecules';
 import { cssVar, p12Bold, p12Regular, setCssVar } from '../../primitives';
 import { editorLayout } from '../../styles';
@@ -45,6 +45,7 @@ interface BlockDragHandleProps {
   readonly isHidden?: boolean;
   readonly showEyeLabel?: boolean;
   readonly onDelete?: (() => void) | false;
+  readonly onDuplicate?: () => void;
   readonly onShowHide?: (action: 'show' | 'hide') => void;
 }
 
@@ -55,6 +56,7 @@ export const BlockDragHandle = ({
   showEyeLabel = false,
   onChangeMenuOpen = noop,
   onDelete = noop,
+  onDuplicate = noop,
 }: BlockDragHandleProps): ReturnType<FC> => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -86,35 +88,40 @@ export const BlockDragHandle = ({
 
   return (
     <div css={gridStyles()}>
-      {menuOpen ? (
-        menuButton
-      ) : (
-        <Tooltip trigger={menuButton}>
-          <span
-            css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
-          >
-            <strong css={css(p12Bold)}>Drag</strong> to move
-            <br />
-            <strong css={css(p12Bold)}>Click</strong> for options
-          </span>
-        </Tooltip>
-      )}
-      {/* onDelete is only false when disabled by the parent component */}
-      {onDelete !== false && (
-        <div css={{ gridArea: 'menu', zIndex: 1 }}>
-          <MenuList root open={menuOpen} onChangeOpen={onChangeMenuOpen}>
-            {showHideButton}
+      <MenuList
+        root
+        open={menuOpen}
+        onChangeOpen={onChangeMenuOpen}
+        trigger={menuButton}
+        dropdown
+      >
+        {showHideButton}
 
-            <MenuItem disabled>
-              <hr css={{ color: cssVar('highlightColor') }} />
-            </MenuItem>
+        <MenuItem icon={<Duplicate />} onSelect={onDuplicate}>
+          Duplicate
+        </MenuItem>
 
-            <MenuItem icon={<Delete />} onSelect={onDelete}>
-              Delete
-            </MenuItem>
-          </MenuList>
-        </div>
-      )}
+        <MenuItem disabled>
+          <hr css={{ color: cssVar('highlightColor') }} />
+        </MenuItem>
+
+        {/* onDelete is only false when disabled by the parent component */}
+        {onDelete !== false && (
+          <MenuItem icon={<Delete />} onSelect={onDelete}>
+            Delete
+          </MenuItem>
+        )}
+      </MenuList>
+
+      <Tooltip trigger={menuButton}>
+        <span
+          css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
+        >
+          <strong css={css(p12Bold)}>Drag</strong> to move
+          <br />
+          <strong css={css(p12Bold)}>Click</strong> for options
+        </span>
+      </Tooltip>
     </div>
   );
 };

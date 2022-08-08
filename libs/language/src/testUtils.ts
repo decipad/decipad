@@ -1,7 +1,7 @@
+import Fraction from 'fraction.js/bigfraction';
 import FFraction from '@decipad/fraction';
 import { AnyMapping, zip } from '@decipad/utils';
-import Fraction from 'fraction.js/bigfraction';
-import { AST, InjectableExternalData } from '.';
+import type { AST, InjectableExternalData } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
 import { Realm, run } from './interpreter';
 import { fromJS, FromJSArg, Table } from './interpreter/Value';
@@ -10,12 +10,13 @@ import { parseOneBlock } from './run';
 import {
   build as t,
   convertToMultiplierUnit,
-  normalizeUnitsOf,
+  normalizeUnits,
   SerializedType,
   serializeType,
   Type,
+  Unit,
 } from './type';
-import { isSerializedType, SerializedUnit } from './type/SerializedType';
+import { isSerializedType } from './type/SerializedType';
 
 export const runAST = async (
   block: AST.Block,
@@ -63,7 +64,7 @@ export const runCodeForVariables = async (
 
 const userValue = (type: Type, value: OneResult): OneResult => {
   if (value instanceof FFraction) {
-    const units = normalizeUnitsOf(type.unit);
+    const units = normalizeUnits(type.unit);
     return convertToMultiplierUnit(value, units);
   }
   return value;
@@ -158,7 +159,7 @@ export function dataUrl(data: Buffer | string, contentType: string): string {
 }
 
 /** Stringify units (for testing/snapshots ONLY) */
-export const snapshotUnit = (unit: SerializedUnit[]) => {
+export const snapshotUnit = (unit: Unit[]) => {
   return unit
     .map((u) => {
       const exp = new Fraction(u.exp).valueOf();
@@ -194,7 +195,7 @@ export const snapshotType = (type: Type | SerializedType): string => {
       if (type.numberFormat) {
         return type.numberFormat;
       } else if (type.unit) {
-        return snapshotUnit(type.unit.args);
+        return snapshotUnit(type.unit);
       } else {
         return 'number';
       }
