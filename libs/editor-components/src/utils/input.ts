@@ -45,33 +45,41 @@ export const insertInputBelow = (
   });
 };
 
-const sliderInputElement = {
-  type: ELEMENT_VARIABLE_DEF,
-  variant: 'slider',
-  children: [
-    {
-      type: ELEMENT_CAPTION,
-      children: [{ text: '' }],
-    } as CaptionElement,
-    {
-      type: ELEMENT_EXPRESSION,
-      children: [{ text: '' }],
-    },
-    {
-      type: ELEMENT_SLIDER,
-      max: '10',
-      min: '0',
-      step: '1',
-      value: '0',
-      children: [{ text: '' }],
-    } as SliderElement,
-  ],
+const getSliderInputElement = () => {
+  return {
+    type: ELEMENT_VARIABLE_DEF,
+    variant: 'slider',
+    children: [
+      {
+        type: ELEMENT_CAPTION,
+        children: [{ text: '' }],
+      } as CaptionElement,
+      {
+        type: ELEMENT_EXPRESSION,
+        children: [{ text: '' }],
+      },
+      {
+        type: ELEMENT_SLIDER,
+        max: '10',
+        min: '0',
+        step: '1',
+        value: '0',
+        children: [{ text: '' }],
+      } as SliderElement,
+    ],
+  };
 };
 
-export const insertSliderInputBelow = (editor: MyEditor, path: Path): void => {
+export const insertSliderInputBelow = (
+  editor: MyEditor,
+  path: Path,
+  getAvailableIdentifier: GetAvailableIdentifier
+): void => {
+  const input = getSliderInputElement();
+  input.children[0].children[0].text = getAvailableIdentifier('Slider', 1);
   insertNodes<VariableSliderElement>(
     editor,
-    sliderInputElement as unknown as VariableSliderElement,
+    input as unknown as VariableSliderElement,
     {
       at: requirePathBelowBlock(editor, path),
     }

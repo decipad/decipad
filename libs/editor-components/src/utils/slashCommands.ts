@@ -50,7 +50,7 @@ export const execute = ({
       insertInputBelow(editor, path, getAvailableIdentifier);
       break;
     case 'slider':
-      insertSliderInputBelow(editor, path);
+      insertSliderInputBelow(editor, path, getAvailableIdentifier);
       break;
     case 'table':
       insertTableBelow(editor, path, getAvailableIdentifier);
