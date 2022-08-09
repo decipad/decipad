@@ -3,65 +3,32 @@
 		{
 			"children": [
 				{
-					"text": "Meet Decipad & Learn the basics"
-				}
-			],
-			"type": "h1",
-			"id": "dGYH3gdLbq5SI9FpT3d63"
-		},
-		{
-			"children": [
-				{
 					"text": "Welcome to Decipad 👋 "
 				}
 			],
-			"type": "h2",
-			"id": "53KXjz-xPpoz2sNBzyCpW"
+			"type": "h1",
+			"id": "36P_VAR1qJQSqxD3o3uhu"
 		},
 		{
 			"children": [
 				{
-					"text": "We're excited you're joining us at the start of our journey.",
-					"bold": true
+					"text": "Bend the world to your favor using numbers"
 				}
 			],
-			"type": "p",
-			"id": "Iiq_7MdGB4XmG_9F2-KH1"
+			"type": "h3",
+			"id": "nasG6-wpTb4LxUfQq1Rb0"
 		},
 		{
 			"children": [
 				{
-					"text": "We can't wait to "
+					"text": "Decipad is completely free now. We only ask you to"
 				},
 				{
-					"text": "collaborate",
+					"text": " ",
 					"bold": true
 				},
 				{
-					"text": " with "
-				},
-				{
-					"text": "you",
-					"bold": true
-				},
-				{
-					"text": ", as we build this amazing product! "
-				}
-			],
-			"type": "p",
-			"id": "BsRXq2oJw4QNkuzAmfLWn"
-		},
-		{
-			"children": [
-				{
-					"text": "Decipad is completely free. We only ask you to"
-				},
-				{
-					"text": " share",
-					"bold": true
-				},
-				{
-					"text": " your feedback and ideas with the team on "
+					"text": "share your feedback and ideas with the team on "
 				},
 				{
 					"children": [
@@ -74,10 +41,10 @@
 					"id": "hMSK_E5fdo9lLVSWXFjxF"
 				},
 				{
-					"text": " or use the f"
+					"text": " or use the feedback"
 				},
 				{
-					"text": "eedback ",
+					"text": " ",
 					"bold": true
 				},
 				{
@@ -85,367 +52,70 @@
 				}
 			],
 			"type": "p",
-			"id": "I2mbko3CZ0xKdJA21Qb8r"
+			"id": "0x2Qyk1QMUihl4M50eboR"
 		},
 		{
 			"children": [
-				{
-					"text": ""
-				}
-			],
-			"type": "p",
-			"id": "HOuqu2l369W7qanC0Swey"
-		},
-		{
-			"children": [
-				{
-					"text": "Getting Started ⭐️ "
-				}
-			],
-			"type": "h2",
-			"id": "qFZNlq4Ww1SP_CvVusbO4"
-		},
-		{
-			"children": [
-				{
-					"text": "Decipad lets you ",
-					"italic": true
-				},
-				{
-					"text": "explore",
-					"bold": true,
-					"italic": true
-				},
-				{
-					"text": " and add ",
-					"italic": true
-				},
-				{
-					"text": "context",
-					"bold": true,
-					"italic": true
-				},
-				{
-					"text": " to ",
-					"italic": true
-				},
-				{
-					"text": "numbers",
-					"bold": true,
-					"italic": true
-				},
-				{
-					"text": " and ",
-					"italic": true
-				},
-				{
-					"text": "calculations",
-					"bold": true,
-					"italic": true
-				},
-				{
-					"text": "!",
-					"italic": true
-				}
-			],
-			"type": "p",
-			"id": "6O3EKBbu79uDsjXCVV3SF"
-		},
-		{
-			"children": [
-				{
-					"text": ""
-				}
-			],
-			"type": "divider",
-			"id": "gC4Bm9jaHdNJG6jnLGssC"
-		},
-		{
-			"children": [
-				{
-					"text": " The Basics "
-				}
-			],
-			"type": "h3",
-			"id": "EzoGB85Lh8uJRkEKjS9Ej"
-		},
-		{
-			"children": [
-				{
-					"text": "👉  ",
-					"bold": true
-				},
 				{
 					"text": "You always start with a"
 				},
 				{
-					"text": " notebook",
+					"text": " ",
 					"bold": true
 				},
 				{
-					"text": ". It allows you to provide "
-				},
-				{
-					"text": "context",
-					"bold": true
-				},
-				{
-					"text": " to "
-				},
-				{
-					"text": "numbers ",
-					"bold": true
-				},
-				{
-					"text": "and"
-				},
-				{
-					"text": " calculations",
-					"bold": true
-				},
-				{
-					"text": ". You can either:"
-				}
-			],
-			"type": "p",
-			"id": "hXq3OZ6L2U7I7CqD-79eO"
-		},
-		{
-			"children": [
-				{
-					"children": [
-						{
-							"children": [
-								{
-									"text": "Create a blank notebook and start exploring on your own,"
-								}
-							],
-							"type": "lic",
-							"id": "qtFaI47ACcNvAX4I0JyeW"
-						}
-					],
-					"type": "li",
-					"id": "E_jAZrqUIm4c5fyh9jSVS"
+					"text": "notebook, like this one. Drop some numbers, perform calculations and make a story out of it. Duplicate one of our "
 				},
 				{
 					"children": [
 						{
-							"children": [
-								{
-									"text": "Or duplicate one of our "
-								},
-								{
-									"children": [
-										{
-											"text": "examples"
-										}
-									],
-									"type": "a",
-									"url": "https://alpha.decipad.com/docs/examples/",
-									"id": "xzU4LluG_6BP8n3RRs25g"
-								},
-								{
-									"text": " and adapt it to your situation."
-								}
-							],
-							"type": "lic",
-							"id": "IvnV99HUNdRNClOlUM4Tg"
+							"text": "examples"
 						}
 					],
-					"type": "li",
-					"id": "PA_4vJX3rFWBJvRcG_pwa"
-				}
-			],
-			"type": "ul",
-			"id": "HDfqnpYuS_4GspfgAQXaY"
-		},
-		{
-			"children": [
-				{
-					"text": "👉 Everything on the notebook is a block, giving you the "
+					"type": "a",
+					"url": "https://alpha.decipad.com/docs/examples/",
+					"id": "xzU4LluG_6BP8n3RRs25g"
 				},
 				{
-					"text": "flexibility",
-					"bold": true
-				},
-				{
-					"text": " to grow your models and experiment with layouts:"
+					"text": " to get a head-start."
 				}
 			],
 			"type": "p",
-			"id": "rd-_FquqifTsfSZxYtVKs"
+			"id": "KtKXX6RJerpUYToSg8AyT"
 		},
 		{
 			"children": [
 				{
-					"children": [
-						{
-							"children": [
-								{
-									"text": "To add blocks, type"
-								},
-								{
-									"text": "/",
-									"code": true
-								},
-								{
-									"text": "on a blank line,"
-								}
-							],
-							"type": "lic",
-							"id": "UAEX8PWA1Jjk7UQGNteTQ"
-						}
-					],
-					"type": "li",
-					"id": "H3HtSyYU7d6JH4dIwXPvU"
+					"text": "Everything on the notebook is a block, giving you the flexibility to grow your models and experiment with layouts. To add blocks, type"
 				},
 				{
-					"children": [
-						{
-							"children": [
-								{
-									"text": "Or start a calculation block by typing"
-								},
-								{
-									"text": "=",
-									"code": true
-								},
-								{
-									"text": " "
-								}
-							],
-							"type": "lic",
-							"id": "XVkhkvhb37Ql74wwo0srY"
-						}
-					],
-					"type": "li",
-					"id": "E8K3vVdYyXQebHraYcx_5"
-				}
-			],
-			"type": "ul",
-			"id": "Ml8YSwxkOQtLDHDdqt_Nb"
-		},
-		{
-			"children": [
+					"text": "/",
+					"code": true
+				},
 				{
-					"text": ""
+					"text": "on a blank line."
 				}
 			],
 			"type": "p",
-			"id": "QLgKTqwiR3-qGiWHNakD4"
+			"id": "8a__lBCPLLqou9Z0j18NR"
 		},
 		{
 			"children": [
 				{
-					"text": "First steps ⭐️ "
-				}
-			],
-			"type": "h2",
-			"id": "eXFDyETg9L2L1VvDvOuRR"
-		},
-		{
-			"children": [
-				{
-					"text": "Decipad makes numbers and calculations ",
-					"italic": true
-				},
-				{
-					"text": "fun",
-					"italic": true,
-					"bold": true
-				},
-				{
-					"text": " & ",
-					"italic": true
-				},
-				{
-					"text": "easy",
-					"italic": true,
-					"bold": true
-				},
-				{
-					"text": ", allowing you to focus on the ",
-					"italic": true
-				},
-				{
-					"text": "insights",
-					"italic": true,
-					"bold": true
-				},
-				{
-					"text": "!",
-					"italic": true
-				}
-			],
-			"type": "p",
-			"id": "nKB7oG_3P_DNg85ue9_Xn"
-		},
-		{
-			"children": [
-				{
-					"text": ""
-				}
-			],
-			"type": "divider",
-			"id": "1C1W010QkIonhJkEylDF7"
-		},
-		{
-			"children": [
-				{
-					"text": "Here's an example to get you started ✨ "
+					"text": "Here's an example to get you started"
 				}
 			],
 			"type": "h3",
-			"id": "VlynFJRrtk_MVIRIOwTS2"
+			"id": "VhAPerbkVVnBM8g86UMp9"
 		},
 		{
 			"children": [
 				{
-					"text": "Picture this situation:",
-					"bold": true
-				},
-				{
-					"text": " You want to save "
-				},
-				{
-					"text": "$500 in the next 3 months",
-					"highlight": true
+					"text": "Let's start by defining a name for your income amount. \nNotice how it says \"per month\"."
 				}
 			],
 			"type": "p",
-			"id": "NBbAiC3Ezuoah6YiAEdai"
-		},
-		{
-			"children": [
-				{
-					"text": "Here's how you can crunch the numbers on Decipad 👇"
-				}
-			],
-			"id": "zB22Cd-R0H3N-Zb_SSrjT",
-			"type": "h3"
-		},
-		{
-			"children": [
-				{
-					"text": "👉 You can "
-				},
-				{
-					"text": "name your numbers ",
-					"bold": true
-				},
-				{
-					"text": "as well as use "
-				},
-				{
-					"text": "currencies",
-					"bold": true
-				},
-				{
-					"text": " to make calculations more human-friendly. Check the calculations and how easy they are to read:"
-				}
-			],
-			"type": "p",
-			"id": "esrw-7-8dicJp5Bf98eTT"
+			"id": "DOq4S63qYqSHwKyKhb71X"
 		},
 		{
 			"children": [
@@ -454,7 +124,16 @@
 				}
 			],
 			"type": "code_line",
-			"id": "nPeNw57MgU42ryX5BU43V"
+			"id": "YPWkf60nBZldEsy5G4Yut"
+		},
+		{
+			"children": [
+				{
+					"text": "You can name your numbers as well as use currencies to make calculations more human-friendly. Check how easy they are to read:"
+				}
+			],
+			"type": "p",
+			"id": "rxCxNISouQHHv0jRX8YO1"
 		},
 		{
 			"children": [
@@ -463,44 +142,16 @@
 				}
 			],
 			"type": "code_line",
-			"id": "CpUV290KnOcOgVYGoBbEc"
+			"id": "8hioeugl5p6KmVd0OU2h5"
 		},
 		{
 			"children": [
 				{
-					"text": "👉 Add "
-				},
-				{
-					"text": "Tables",
-					"bold": true
-				},
-				{
-					"text": " to organize your numbers and perform "
-				},
-				{
-					"text": "calculations",
-					"bold": true
-				},
-				{
-					"text": " "
-				},
-				{
-					"text": "quickly. ",
-					"bold": true
-				},
-				{
-					"text": "Check how "
-				},
-				{
-					"text": "organized",
-					"bold": true
-				},
-				{
-					"text": " they look! "
+					"text": "Add tables to perform calculations quickly. See how organized they look! "
 				}
 			],
 			"type": "p",
-			"id": "PPFlF78wsI2NbYiYzxQ5a"
+			"id": "NFZa1bhD6634prgMDodxf"
 		},
 		{
 			"children": [
@@ -663,7 +314,7 @@
 			"type": "table",
 			"color": "Catskill",
 			"icon": "Wallet",
-			"id": "MRZ8naQYR1Et4R1bCepiQ"
+			"id": "h7SY4hfnZ74bRcHuKXKxX"
 		},
 		{
 			"children": [
@@ -847,27 +498,16 @@
 				}
 			],
 			"type": "table",
-			"id": "X8H-yIy5UOOHBsO9W4Skw"
+			"id": "vBKsY4neq5Y-e1YAZP5_q"
 		},
 		{
 			"children": [
 				{
-					"text": "👉  You can recall your numbers inside your text, to "
-				},
-				{
-					"text": "provide context ",
-					"bold": true
-				},
-				{
-					"text": "and"
-				},
-				{
-					"text": " drive insights",
-					"bold": true
+					"text": "You can recall your numbers inside your text, to provide context and drive insights."
 				}
 			],
 			"type": "p",
-			"id": "BH_d9crZ_e3BBKA1LMSgT"
+			"id": "dKNINHFul0QaXy9BnOLib"
 		},
 		{
 			"children": [
@@ -883,20 +523,17 @@
 				}
 			],
 			"type": "p",
-			"id": "dI75onZZoyvPyfMo1BbMD"
+			"id": "UvjgrqhohcfEEMtr7mUrM"
 		},
 		{
 			"children": [
-				{
-					"text": "🎉 "
-				},
 				{
 					"text": "Congratulations. You just created your first notebook!  ",
 					"bold": true
 				}
 			],
 			"type": "p",
-			"id": "abVO0tYUZwPiTbFKLpkPv"
+			"id": "9BUly6FPBT-9MqLBrSJNo"
 		},
 		{
 			"children": [
@@ -905,73 +542,31 @@
 				}
 			],
 			"type": "p",
-			"id": "GhchjEEJffBqPxiGGwmDJ"
+			"id": "A3OkDy7YAie9JFWtMZJjr"
 		},
 		{
 			"children": [
 				{
-					"text": "Share your Notebooks ⭐️"
+					"text": "Share your notebooks"
 				}
 			],
 			"type": "h2",
-			"id": "Qq32cmjtv2aqeFz72iNMf"
+			"id": "yndi-jxEuwaCA49bnWpQR"
 		},
 		{
 			"children": [
 				{
-					"text": "Decipad lets you ",
-					"italic": true
+					"text": "On Decipad you can share your notebooks by making them public and sharing the link. Everyone with the link will be able to play with your model and"
 				},
 				{
-					"text": "create great-looking models",
-					"bold": true,
-					"italic": true
-				},
-				{
-					"text": " that you can ",
-					"italic": true
-				},
-				{
-					"text": "keep to yourself",
-					"bold": true,
-					"italic": true
-				},
-				{
-					"text": " or ",
-					"italic": true
-				},
-				{
-					"text": "share with peers & friends",
-					"bold": true,
-					"italic": true
-				}
-			],
-			"type": "p",
-			"id": "1vyi0DWBeohVWgGMaQJ3o"
-		},
-		{
-			"children": [
-				{
-					"text": ""
-				}
-			],
-			"type": "divider",
-			"id": "doj1SZasKkXpRdYXNFWzi"
-		},
-		{
-			"children": [
-				{
-					"text": "👉 On Decipad you can "
-				},
-				{
-					"text": "share",
+					"text": " ",
 					"bold": true
 				},
 				{
-					"text": " your notebooks by making them public and then sharing the link. Everyone with the link will be able to play with your model and"
+					"text": "duplicate to remix,"
 				},
 				{
-					"text": " duplicate to remix, ",
+					"text": " ",
 					"bold": true
 				},
 				{
@@ -979,7 +574,7 @@
 				}
 			],
 			"type": "p",
-			"id": "04F0Qkae2xZ1tuq8WaW6-"
+			"id": "tJXaW6aMVG5_fAq0BtIad"
 		},
 		{
 			"children": [
@@ -988,35 +583,134 @@
 				}
 			],
 			"type": "p",
-			"id": "hnu7eWXdmkzlJcYj0d_kF"
+			"id": "rFE13gpNlaU88ij0i1b1m"
 		},
 		{
 			"children": [
 				{
-					"text": "Learn about other cool features ⭐️"
+					"text": "Learn about other cool features"
 				}
 			],
 			"type": "h2",
-			"id": "nyFkHWvuIlz3LhCvX6dr8"
+			"id": "zhTOZ2ZqLtidCXsWsYoj0"
 		},
 		{
 			"children": [
 				{
-					"text": "Decipad lets you create ",
-					"italic": true
+					"children": [
+						{
+							"children": [
+								{
+									"text": "Create interactive notebooks with "
+								},
+								{
+									"children": [
+										{
+											"text": "widgets"
+										}
+									],
+									"type": "a",
+									"url": "https://alpha.decipad.com/docs/widgets",
+									"id": "JPbCnmRC_NQM-NxsmizVa"
+								},
+								{
+									"text": ""
+								}
+							],
+							"type": "lic",
+							"id": "8owRx_dpnvr6in41nXqY6"
+						}
+					],
+					"type": "li",
+					"id": "tVzcV_vg__PAgSgkrl15s"
 				},
 				{
-					"text": "modular and flexible",
-					"italic": true,
-					"bold": true
+					"children": [
+						{
+							"children": [
+								{
+									"text": "Create "
+								},
+								{
+									"children": [
+										{
+											"text": "custom formulas"
+										}
+									],
+									"type": "a",
+									"url": "https://alpha.decipad.com/docs/language/formulas#custom-formulas",
+									"id": "82pGUQo94goGtTZ7FacgO"
+								},
+								{
+									"text": " to help with calculations"
+								}
+							],
+							"type": "lic",
+							"id": "G70SRlutVI8uhXCexwbpD"
+						}
+					],
+					"type": "li",
+					"id": "HuWkKUOhJ0bR0MvPwJCSD"
 				},
 				{
-					"text": " models that don't break over time!",
-					"italic": true
+					"children": [
+						{
+							"children": [
+								{
+									"text": "Create "
+								},
+								{
+									"children": [
+										{
+											"text": "decision tables"
+										}
+									],
+									"type": "a",
+									"url": "https://alpha.decipad.com/docs/language/advanced-concepts/decision-tables",
+									"id": "sbrgJee1eck9nRqa4E3Md"
+								},
+								{
+									"text": " to help with commissions and taxes"
+								}
+							],
+							"type": "lic",
+							"id": "k16d6jsMD33mRQiRVFEAO"
+						}
+					],
+					"type": "li",
+					"id": "r_NCDFJ0HVhpO-sBiwjni"
+				},
+				{
+					"children": [
+						{
+							"children": [
+								{
+									"text": "Create simpler calculations with custom and supported "
+								},
+								{
+									"children": [
+										{
+											"text": "units"
+										}
+									],
+									"type": "a",
+									"url": "https://alpha.decipad.com/docs/language/units/",
+									"id": "T2ID9w9WM2opkaF_rIPKo"
+								},
+								{
+									"text": ""
+								}
+							],
+							"type": "lic",
+							"id": "7z90VAvv8Vc6q_UXkb05v"
+						}
+					],
+					"type": "li",
+					"id": "1yTIjdQfn2DuOAgNFBndv"
 				}
 			],
-			"type": "p",
-			"id": "4JVaqzyslvIroblDKgXFX"
+			"type": "ul",
+			"id": "doTxHDevbFq7BXiv0uLaZ"
 		},
 		{
 			"children": [
@@ -1024,201 +718,79 @@
 					"text": ""
 				}
 			],
-			"type": "divider",
-			"id": "UMBA48Z29RPKG85jJA5Nx"
-		},
-		{
-			"children": [
-				{
-					"text": "👉 Create"
-				},
-				{
-					"text": " interactive notebooks",
-					"bold": true
-				},
-				{
-					"text": " with "
-				},
-				{
-					"children": [
-						{
-							"text": "widgets"
-						}
-					],
-					"type": "a",
-					"url": "https://alpha.decipad.com/docs/widgets",
-					"id": "JPbCnmRC_NQM-NxsmizVa"
-				},
-				{
-					"text": "\n👉 Create "
-				},
-				{
-					"children": [
-						{
-							"text": "custom formulas"
-						}
-					],
-					"type": "a",
-					"url": "https://alpha.decipad.com/docs/language/formulas#custom-formulas",
-					"id": "82pGUQo94goGtTZ7FacgO"
-				},
-				{
-					"text": " to "
-				},
-				{
-					"text": "help with calculations",
-					"bold": true
-				},
-				{
-					"text": "\n👉 Create "
-				},
-				{
-					"children": [
-						{
-							"text": "decision tables"
-						}
-					],
-					"type": "a",
-					"url": "https://alpha.decipad.com/docs/language/advanced-concepts/decision-tables",
-					"id": "sbrgJee1eck9nRqa4E3Md"
-				},
-				{
-					"text": " to help with "
-				},
-				{
-					"text": "commissions and taxes",
-					"bold": true
-				},
-				{
-					"text": "\n👉 Create"
-				},
-				{
-					"text": " simpler calculations ",
-					"bold": true
-				},
-				{
-					"text": "with custom and supported "
-				},
-				{
-					"children": [
-						{
-							"text": "units"
-						}
-					],
-					"type": "a",
-					"url": "https://alpha.decipad.com/docs/language/units/",
-					"id": "T2ID9w9WM2opkaF_rIPKo"
-				},
-				{
-					"text": ""
-				}
-			],
 			"type": "p",
-			"id": "8owRx_dpnvr6in41nXqY6"
+			"id": "5ds20uMy8_1PPAMDBEjMs"
 		},
 		{
 			"children": [
 				{
-					"text": ""
-				}
-			],
-			"type": "p",
-			"id": "O3rhQgum8DVcHqddaZc1D"
-		},
-		{
-			"children": [
-				{
-					"text": "Keep Exploring Decipad ⭐️"
+					"text": "Keep exploring Decipad"
 				}
 			],
 			"type": "h2",
-			"id": "85tP7YebSv60rcBZJSoW7"
+			"id": "iIpmGrGK4pHBZXTXzbRkv"
 		},
 		{
 			"children": [
 				{
-					"text": "Decipad lets you ",
-					"italic": true
-				},
-				{
-					"text": "explain your thought process ",
-					"italic": true,
-					"bold": true
-				},
-				{
-					"text": "alongside calculations that ",
-					"italic": true
-				},
-				{
-					"text": "anyone can follow,",
-					"italic": true,
-					"bold": true
-				},
-				{
-					"text": " even yourself!",
-					"italic": true
-				}
-			],
-			"type": "p",
-			"id": "o7MOjFRgLPL9jcG-8eEuI"
-		},
-		{
-			"children": [
-				{
-					"text": ""
-				}
-			],
-			"type": "divider",
-			"id": "GYaF9dIgO1_Wtll2r1tUB"
-		},
-		{
-			"children": [
-				{
-					"text": "👉 "
-				},
-				{
-					"text": "Get inspired ",
-					"bold": true
-				},
-				{
-					"text": "by checking our gallery of "
+					"children": [
+						{
+							"children": [
+								{
+									"text": "Get inspired by checking our gallery of "
+								},
+								{
+									"children": [
+										{
+											"text": "examples"
+										}
+									],
+									"type": "a",
+									"url": "https://alpha.decipad.com/docs/examples/",
+									"id": "abFSe6_UqUNjMsOS8c6Ev"
+								},
+								{
+									"text": ""
+								}
+							],
+							"type": "lic",
+							"id": "1Ej3IjT2_xQlXmJZcOWDc"
+						}
+					],
+					"type": "li",
+					"id": "hF-4WLpFNXvrGpnIcs5Xm"
 				},
 				{
 					"children": [
 						{
-							"text": "examples"
+							"children": [
+								{
+									"text": "Learn more about calculations on our "
+								},
+								{
+									"children": [
+										{
+											"text": "documentation page"
+										}
+									],
+									"type": "a",
+									"url": "https://alpha.decipad.com/docs/quick-start/get-started-with-decipad",
+									"id": "HslfPuhID7VcJyszeXZIv"
+								},
+								{
+									"text": ""
+								}
+							],
+							"type": "lic",
+							"id": "4Kb4DvAUyJMQ_aUUGSLqd"
 						}
 					],
-					"type": "a",
-					"url": "https://alpha.decipad.com/docs/examples/",
-					"id": "abFSe6_UqUNjMsOS8c6Ev"
-				},
-				{
-					"text": "\n👉 "
-				},
-				{
-					"text": "Learn more about calculations",
-					"bold": true
-				},
-				{
-					"text": " on our "
-				},
-				{
-					"children": [
-						{
-							"text": "documentation page"
-						}
-					],
-					"type": "a",
-					"url": "https://alpha.decipad.com/docs/quick-start/get-started-with-decipad",
-					"id": "HslfPuhID7VcJyszeXZIv"
-				},
-				{
-					"text": ""
+					"type": "li",
+					"id": "xlpMM5LiCdMeSCH1o_hZB"
 				}
 			],
-			"type": "p",
-			"id": "1Ej3IjT2_xQlXmJZcOWDc"
+			"type": "ul",
+			"id": "bMyQPgecslQo8-PWyP0MU"
 		},
 		{
 			"children": [
@@ -1227,73 +799,25 @@
 				}
 			],
 			"type": "p",
-			"id": "B1wVlTSa6Mmn_las9IQhz"
+			"id": "3eV72ccIbML9tD9ngJXwT"
 		},
 		{
 			"children": [
 				{
-					"text": "You Rock! 🤟"
+					"text": "You Rock!"
 				}
 			],
 			"type": "h2",
-			"id": "3Eh8UaksnyGVdkirZduse"
+			"id": "igNHzgbJcqrWXoQrEZZ63"
 		},
 		{
 			"children": [
 				{
-					"text": "Decipad is ",
-					"italic": true
-				},
-				{
-					"text": "built with the community",
-					"bold": true,
-					"italic": true
-				},
-				{
-					"text": " ",
-					"italic": true
-				},
-				{
-					"text": "and for the community",
-					"bold": true,
-					"italic": true
-				},
-				{
-					"text": "! ",
-					"italic": true
+					"text": "Thank you for being part of our mission to empower everyone to explore numbers in meaningful ways."
 				}
 			],
 			"type": "p",
-			"id": "NJrKaiqP1Iqbq20oFsFYp"
-		},
-		{
-			"children": [
-				{
-					"text": ""
-				}
-			],
-			"type": "divider",
-			"id": "5bTZkDXdgVwzH8SzB1SlM"
-		},
-		{
-			"children": [
-				{
-					"text": "Thank you for being part of our mission",
-					"bold": true
-				},
-				{
-					"text": " to "
-				},
-				{
-					"text": "empower everyone to explore numbers in meaningful ways",
-					"underline": true
-				},
-				{
-					"text": "."
-				}
-			],
-			"type": "p",
-			"id": "8Z7CeOwsN1Uvi9lODPabP"
+			"id": "_FnxZDSfTQuSYxHAI2J3r"
 		},
 		{
 			"children": [
@@ -1315,7 +839,7 @@
 				}
 			],
 			"type": "p",
-			"id": "Io_u6JDAIOFLOJ9jsE7w8"
+			"id": "CBwMlRJ3OAD96LK-22jN0"
 		},
 		{
 			"children": [
@@ -1325,7 +849,7 @@
 				}
 			],
 			"type": "p",
-			"id": "WFAU9Mpc9a9ZOoyZn7Ai0"
+			"id": "8GlxBk2h8UqkPcIOa4A4N"
 		},
 		{
 			"children": [
@@ -1334,7 +858,25 @@
 				}
 			],
 			"type": "p",
-			"id": "FksrzBlBVrVUmtJ83jles"
+			"id": "cCYvROGhJ1ghnEzxq7IuB"
+		},
+		{
+			"children": [
+				{
+					"text": ""
+				}
+			],
+			"type": "p",
+			"id": "VHlQTC890M_iHauLXvlqW"
+		},
+		{
+			"children": [
+				{
+					"text": ""
+				}
+			],
+			"type": "p",
+			"id": "PGS1dvDdtDvWMcIvnsDB4"
 		}
 	]
 }
