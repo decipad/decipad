@@ -241,6 +241,9 @@
     },
     "y-websocket": {
       "tags": []
+    },
+    "import": {
+      "tags": []
     }
   }
 }

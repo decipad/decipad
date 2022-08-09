@@ -58,7 +58,8 @@
     "y-dynamodb": "libs/y-dynamodb",
     "y-indexeddb": "libs/y-indexeddb",
     "y-lambdawebsocket": "libs/y-lambdawebsocket",
-    "y-websocket": "libs/y-websocket"
+    "y-websocket": "libs/y-websocket",
+    "import": "libs/import"
   },
   "defaultProject": "frontend"
 }

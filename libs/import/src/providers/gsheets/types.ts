@@ -16,3 +16,11 @@ export interface SpreadsheetMetaResponse {
 export type ErrorWithCode = Error & {
   code: number;
 };
+
+export type Value = string | boolean | number;
+
+export type Column = Value[];
+
+export interface Sheet {
+  values: Column[];
+}

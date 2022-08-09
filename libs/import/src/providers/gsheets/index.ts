@@ -1,6 +1,6 @@
 import { Result } from '@decipad/computer';
-import type { Provider } from '../../types';
-import { Sheet, toTable } from './toTable';
+import { toTable } from './toTable';
+import { Sheet } from './types';
 
 const errorResult = (err: string): Result.Result => {
   return {
@@ -37,8 +37,8 @@ const importGsheets = async (url: URL): Promise<Result.Result> => {
   return handleGsheetsResponse(resp) as Promise<Result.Result>;
 };
 
-export const gsheets: Provider = {
+export const gsheets = {
   name: 'gsheets',
-  matchUrl: (url) => url.hostname === 'docs.google.com',
+  matchUrl: (url: URL): boolean => url.hostname === 'docs.google.com',
   import: importGsheets,
 };

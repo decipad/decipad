@@ -1,4 +1,8 @@
-import { Result, SerializedType, SerializedTypes } from '@decipad/computer';
+import type {
+  Result,
+  SerializedType,
+  SerializedTypes,
+} from '@decipad/computer';
 import Fraction from '@decipad/fraction';
 import { columnNameFromIndex } from './columnNameFromIndex';
 import {
@@ -6,14 +10,7 @@ import {
   dateGranularityFromString,
   highestDateGranularity,
 } from '../date';
-
-type Value = string | boolean | number;
-
-type Column = Value[];
-
-export interface Sheet {
-  values: Column[];
-}
+import type { Column, Sheet } from './types';
 
 export function toTable(data: Sheet): Result.Result<'table'> {
   const columns = data.values;
