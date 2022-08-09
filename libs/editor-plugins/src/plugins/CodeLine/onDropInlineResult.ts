@@ -25,6 +25,7 @@ import {
 } from '@decipad/editor-utils';
 import { DRAG_INLINE_RESULT } from '@decipad/editor-components';
 import { Computer, getPillName } from '@decipad/computer';
+import { isEnabled } from '@decipad/feature-flags';
 
 export const onDropInlineResult =
   (computer: Computer, editor: MyEditor) => (event: React.DragEvent) => {
@@ -102,12 +103,17 @@ export const onDropInlineResult =
 
           // Paragraphs can have a magic number injected with the pill
           if (block.type === ELEMENT_PARAGRAPH) {
-            const pillRef = getPillName(blockId); // 🔴
-
-            filteredFragment.push({
-              text: pillRef,
-              [MARK_MAGICNUMBER]: true,
-            });
+            if (isEnabled('PILLS')) {
+              filteredFragment.push({
+                text: getPillName(blockId), // 🔴
+                [MARK_MAGICNUMBER]: true,
+              });
+            } else if (variable?.variableName) {
+              filteredFragment.push({
+                text: variable.variableName,
+                [MARK_MAGICNUMBER]: true,
+              });
+            }
           }
         }
       });
