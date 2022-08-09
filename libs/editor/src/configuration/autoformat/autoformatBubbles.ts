@@ -7,6 +7,7 @@ import {
 import { requireCollapsedSelection } from '@decipad/editor-utils';
 import { insertNodes, isText } from '@udecode/plate';
 import words from 'random-words';
+import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
 const convertPrecedingTextWithTriggerToImage = (editor: MyEditor): void => {
   requireCollapsedSelection(editor);
@@ -31,6 +32,7 @@ export const autoformatBubbles: MyAutoformatRule[] = [
     type: ELEMENT_BUBBLE,
     triggerAtBlockStart: false,
     match: '+',
+    query: doesSelectionAllowTextStyling,
     format: convertPrecedingTextWithTriggerToImage,
   },
 ];
