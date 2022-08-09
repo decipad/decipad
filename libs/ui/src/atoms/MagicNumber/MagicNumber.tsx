@@ -1,4 +1,4 @@
-import { Result } from '@decipad/computer';
+import { InBlockResult } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Loading } from '../../icons';
@@ -6,7 +6,7 @@ import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
 
 type MagicNumberProps = {
-  readonly result?: Result.Result | null;
+  readonly result?: InBlockResult | undefined;
   readonly loadingState?: boolean;
   readOnly?: boolean;
   readonly onClick?: () => void;
