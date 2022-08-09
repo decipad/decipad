@@ -15,7 +15,6 @@ export const CodeErrorHighlight: PlateComponent<CodeErrorHighlightProps> = ({
   variant,
   error,
 }) => {
-  throw new Error("dsads");
   return (
     <span {...attributes}>
       <molecules.CodeSyntaxErrorHighlight variant={variant} error={error}>

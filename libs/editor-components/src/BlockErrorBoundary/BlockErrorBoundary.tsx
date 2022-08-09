@@ -2,7 +2,7 @@ import { FC, ReactNode } from 'react';
 import { ErrorBoundary } from '@sentry/react';
 import { organisms } from '@decipad/ui';
 import { MyElement, useTEditorRef } from '@decipad/editor-types';
-import { findNodePath, getNodeString, removeNodes } from '@udecode/plate';
+import { findNodePath, removeNodes } from '@udecode/plate';
 
 interface FallbackProps {
   error: Error;
@@ -25,16 +25,15 @@ const Fallback: FC<FallbackProps> = ({
 
   return (
     <organisms.ErrorBlock
-      type="warning"
+      type={editor.history.undos.length > 0 ? 'warning' : 'error'}
       onDelete={() => {
-        resetError();
         removeNodes(editor, {
           at: [delPath[0]],
         });
+        resetError();
       }}
       onUndo={() => {
         editor.undo();
-        console.log(editor.children);
         resetError();
       }}
     />
@@ -48,12 +47,9 @@ export function BlockErrorBoundary({
   children: ReactNode;
   element: MyElement;
 }): ReturnType<FC> {
-  console.log(getNodeString(element));
   return (
     <ErrorBoundary
-      fallback={(props) =>
-        console.log(props) || <Fallback {...props} element={element} />
-      }
+      fallback={(props) => <Fallback {...props} element={element} />}
       showDialog={false}
     >
       {children}
