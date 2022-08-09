@@ -67,6 +67,7 @@ export function isTimeUnit<TF extends FractionLike = FFraction>(
 ): boolean {
   const unit = units?.args[0];
   return (
+    units?.args.length === 1 &&
     unit != null &&
     (unit.baseQuantity === 'second' || unit.baseQuantity === 'month') &&
     new FFraction(unit.exp).equals(ONE)
