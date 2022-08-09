@@ -46,10 +46,9 @@ describe('notebook table', () => {
   });
 
   it('can delete a row', async () => {
-    const delete3 = await page.locator(
-      'table > tbody > tr:nth-child(3) > th:nth-child(1) > button:nth-child(1)'
-    );
-    await delete3?.click();
+    await page
+      .locator('table > tbody > tr:nth-child(3) > th > div > button')
+      .click();
 
     const row1 = await page
       .locator('table > tbody > tr:nth-child(1) > td:nth-child(2)')
