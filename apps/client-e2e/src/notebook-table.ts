@@ -64,7 +64,7 @@ describe('notebook table', () => {
   });
 
   it('can add a new row', async () => {
-    await page.click('text=CreateAdd row');
+    await page.locator('table > tfoot > tr > td > button').click();
     await page.waitForTimeout(2000);
     await page
       .locator('table > tbody > tr:nth-child(3) > td:nth-child(2)')
@@ -80,7 +80,7 @@ describe('notebook table', () => {
 
   it('can add a new column', async () => {
     await page.waitForTimeout(2000);
-    await page.click('th button:has-text("Create")');
+    await page.locator('div + table + button').click();
     await page.waitForTimeout(2000);
     await writeInTable('Y', 0, 1);
     await writeInTable('2020-01-01', 1, 1);
