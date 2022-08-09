@@ -26,7 +26,11 @@ import {
   InteractiveElement,
   MarkKind,
 } from '.';
-import { ELEMENT_POWER_TABLE, ELEMENT_VARIABLE_DEF } from './element-kinds';
+import {
+  ELEMENT_IMPORT,
+  ELEMENT_POWER_TABLE,
+  ELEMENT_VARIABLE_DEF,
+} from './element-kinds';
 import {
   CaptionElement,
   ExpressionElement,
@@ -257,4 +261,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_PLOT,
   ELEMENT_COLUMNS,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_IMPORT,
 ];

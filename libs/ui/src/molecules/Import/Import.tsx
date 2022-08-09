@@ -1,5 +1,10 @@
+import { css } from '@emotion/react';
 import { FC } from 'react';
 import { CodeError, Spinner } from '../../atoms';
+
+const importWrapperStyles = css({
+  paddingTop: '20px',
+});
 
 interface ImportProps {
   url: string;
@@ -8,11 +13,11 @@ interface ImportProps {
 }
 
 export const Import: FC<ImportProps> = ({ fetching, error }) => {
-  if (fetching) {
-    return <Spinner />;
-  }
-  if (error) {
-    return <CodeError message={error} url="/docs" />;
-  }
-  return <span>Import</span>;
+  return (
+    <div contentEditable={false} css={importWrapperStyles}>
+      {fetching && <Spinner />}
+      {error && <CodeError message={error} url="/docs" />}
+      Import
+    </div>
+  );
 };

@@ -2,39 +2,6 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { cssVar } from '../../primitives';
 
-// html, body {
-//   height: 100%;
-//   background-image: linear-gradient(-105deg, #009acc, #363795);
-// }
-
-// .spinner {
-
-//   & .path {
-//   }
-
-// }
-
-// @keyframes rotate {
-//   100% {
-//     transform: rotate(360deg);
-//   }
-// }
-
-// @keyframes dash {
-//   0% {
-//     stroke-dasharray: 1, 150;
-//     stroke-dashoffset: 0;
-//   }
-//   50% {
-//     stroke-dasharray: 90, 150;
-//     stroke-dashoffset: -35;
-//   }
-//   100% {
-//     stroke-dasharray: 90, 150;
-//     stroke-dashoffset: -124;
-//   }
-// }
-
 const spinnerStyles = css({
   animation: 'rotate 2s linear infinite',
   zIndex: 2,
@@ -42,8 +9,8 @@ const spinnerStyles = css({
   top: '50%',
   left: '50%',
   margin: '-25px 0 0 -25px',
-  width: '50px',
-  height: '50px',
+  width: '25px',
+  height: '25px',
 });
 
 const circleStyles = css({

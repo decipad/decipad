@@ -3,26 +3,26 @@ import {
   ImportElement,
   ImportElementSource,
 } from '@decipad/editor-types';
-import { requireBlockParentPath } from '@decipad/editor-utils';
+import { requirePathBelowBlock } from '@decipad/editor-utils';
 import { insertNodes, isCollapsed, PlateEditor } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 
-export const insertImportData = (
+export const insertImport = (
   editor: PlateEditor,
   source: ImportElementSource,
   url: string
 ) => {
-  const fetchEl: ImportElement = {
-    id: nanoid(),
-    type: ELEMENT_IMPORT,
-    url,
-    source,
-    children: [{ text: '' }],
-  };
   const { selection } = editor;
   if (isCollapsed(selection) && selection?.anchor) {
+    const fetchEl: ImportElement = {
+      id: nanoid(),
+      type: ELEMENT_IMPORT,
+      url,
+      source,
+      children: [{ text: '' }],
+    };
     insertNodes(editor, fetchEl, {
-      at: requireBlockParentPath(editor, selection.anchor.path),
+      at: requirePathBelowBlock(editor, selection.anchor.path),
     });
   }
 };

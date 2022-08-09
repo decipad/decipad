@@ -1,11 +1,11 @@
 import { Import } from '@decipad/editor-components';
 import { ELEMENT_IMPORT } from '@decipad/editor-types';
 import { createPluginFactory } from '@udecode/plate';
-import { withImportDataOverrides } from './withImportDataOverrides';
+import { withImportOverrides } from './withImportOverrides';
 
-export const createImportDataPlugin = createPluginFactory({
+export const createImportPlugin = createPluginFactory({
   key: ELEMENT_IMPORT,
   isElement: true,
   component: Import,
-  withOverrides: withImportDataOverrides,
+  withOverrides: withImportOverrides,
 });
