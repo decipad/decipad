@@ -27,7 +27,7 @@ describe('insertInputBelow', () => {
       children: [
         {
           type: ELEMENT_CAPTION,
-          children: [{ text: '' }],
+          children: [{ text: 'Input1' }],
         },
         {
           type: ELEMENT_EXPRESSION,
