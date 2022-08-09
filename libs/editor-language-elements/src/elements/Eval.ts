@@ -10,7 +10,7 @@ export const getUnparsedBlockFromEval = (
     return {
       type: 'unparsed-block',
       id: block.id,
-      source: `evalResult = ${block.result}`,
+      source: block.result,
     };
   }
   return null;
