@@ -1,6 +1,7 @@
 import { AST, SyntaxError, BracketError, walkAst } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 import { ParseRet } from './computer/parse';
+import { getPillName, shouldExposeAsPill } from './pills';
 import { ValueLocation } from './types';
 
 export const stringifyLoc = (loc: ValueLocation) => loc.join('/');
@@ -124,6 +125,18 @@ export const getDefinedSymbol = (stmt: AST.Statement) => {
   }
 };
 
+export const getDefinedSymbolAndPill = (stmt: AST.Statement, blockId: string) => {
+  const symbols = []
+
+  symbols.push(`var:${getPillName(blockId)}`)
+
+  const symbol = getDefinedSymbol(stmt);
+  if (symbol) symbols.push(symbol);
+
+
+  return symbols
+}
+
 export const getGoodBlocks = (parsed: ParseRet[]) =>
   parsed.flatMap((b) => {
     if (b.type === 'identified-block') return [b.block];
@@ -141,11 +154,7 @@ export const getDefinedSymbolAt = (
 
 export const getAllSymbolsDefined = (blocks: AST.Block[]) =>
   blocks.flatMap((block) =>
-    block.args.flatMap((statement) => {
-      const sym = getDefinedSymbol(statement);
-      if (sym != null) return [sym];
-      return [];
-    })
+    block.args.flatMap((statement) => getDefinedSymbolAndPill(statement, block.id))
   );
 
 export function* getSymbolsDefinedInLocs(
@@ -153,8 +162,7 @@ export function* getSymbolsDefinedInLocs(
   locs: ValueLocation[]
 ) {
   for (const loc of locs) {
-    const sym = getDefinedSymbol(getStatement(program, loc));
-    if (sym != null) yield sym;
+    yield* getDefinedSymbolAndPill(getStatement(program, loc), loc[0]);
   }
 }
 

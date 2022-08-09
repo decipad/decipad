@@ -26,6 +26,7 @@ import {
   serializeType,
   validateResult,
   Value,
+  deserializeType,
 } from '@decipad/language';
 import { anyMappingToMap, getDefined } from '@decipad/utils';
 import assert from 'assert';
@@ -38,6 +39,7 @@ import {
   map,
   shareReplay,
 } from 'rxjs/operators';
+import { getPillName, shouldExposeAsPill } from '../pills';
 import { captureException } from '../reporting';
 import {
   ComputePanic,
@@ -177,6 +179,19 @@ export const computeProgram = async (
   program: AST.Block[],
   realm: ComputationRealm
 ): Promise<InBlockResult[]> => {
+  const addPillRef = (
+    result: InBlockResult,
+    value: Value | undefined,
+  ) => {
+    if (shouldExposeAsPill(result) && value != null) {
+      const pillName = getPillName(result.blockId);
+      // TODO clear this cache
+      // TODO sort dependencies
+      realm.inferContext.stack.set(pillName, deserializeType(result.type));
+      realm.interpreterRealm.stack.set(pillName, value);
+    }
+  }
+
   const results: InBlockResult[] = [];
   for (const location of getAllBlockLocations(program)) {
     try {
@@ -185,8 +200,11 @@ export const computeProgram = async (
       realm.inferContext.previousStatement = result.type;
       realm.interpreterRealm.previousStatementValue = value;
       results.push(result);
+      addPillRef(result, value)
     } catch (err) {
-      results.push(resultFromError(err as Error, location));
+      const result = resultFromError(err as Error, location)
+      results.push(result);
+      addPillRef(result, undefined)
       realm.inferContext.previousStatement = undefined;
       realm.interpreterRealm.previousStatementValue = undefined;
     }

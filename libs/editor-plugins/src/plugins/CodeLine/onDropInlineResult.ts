@@ -24,7 +24,7 @@ import {
   selectEventRange,
 } from '@decipad/editor-utils';
 import { DRAG_INLINE_RESULT } from '@decipad/editor-components';
-import { Computer } from '@decipad/computer';
+import { Computer, getPillName } from '@decipad/computer';
 
 export const onDropInlineResult =
   (computer: Computer, editor: MyEditor) => (event: React.DragEvent) => {
@@ -56,16 +56,20 @@ export const onDropInlineResult =
           const [block] = blockAbove;
           if (!block) return;
 
+          const blockId = node.id as string
+
           const variableRanges = getVariableRanges(
             computer,
             getNodeString(node),
             path,
-            node.id as string
+            blockId
           );
 
           const variable = variableRanges.find((item) => item.isDeclaration);
-          if (variable && isDefined(variable.variableName)) {
-            if (block.type === ELEMENT_CODE_LINE) {
+
+            if (variable && isDefined(variable.variableName)) {
+          // Code lines need real varnames
+          if (block.type === ELEMENT_CODE_LINE) {
               // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
               const selection = editor.selection!;
               const pointBefore = getPointBefore(editor, selection);
@@ -93,14 +97,18 @@ export const onDropInlineResult =
                   filteredFragment.push({ text: ' ' });
                 }
               }
-            }
+          }
+        }
 
-            if (block.type === ELEMENT_PARAGRAPH) {
+          debugger
+          // Paragraphs can have a magic number injected with the pill
+          if (block.type === ELEMENT_PARAGRAPH) {
+            const pillRef = getPillName(blockId); // 🔴
+
               filteredFragment.push({
-                text: variable.variableName,
+                text: pillRef,
                 [MARK_MAGICNUMBER]: true,
               });
-            }
           }
         }
       });

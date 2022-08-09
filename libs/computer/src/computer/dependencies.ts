@@ -1,5 +1,6 @@
 import { unique } from '@decipad/utils';
 import { AST } from '..';
+import { getPillName } from '../pills';
 import { getIdentifierString } from '../utils';
 
 export type TableNamespaces = Map<string, Set<string>>;
@@ -99,12 +100,15 @@ function excludeLocalNames(
   return referencesFound.filter((item) => !localNames.has(item));
 }
 
-const blocksToStatements = (blocksOrStmts: AST.Node[]): AST.Node[] =>
+const blocksToStatements = (blocksOrStmts: AST.Node[]): {blockId?: string , node: AST.Node}[] =>
   blocksOrStmts.flatMap((node) => {
     if (node.type === 'block') {
-      return node.args;
+      if (node.args.length === 1) {
+        return {blockId: node.id, node: node.args[0]}
+      }
+      return node.args.map(node => ({node}));
     } else {
-      return [node];
+      return [{node}];
     }
   });
 
@@ -161,7 +165,10 @@ function getLocalNames(
 ): Set<string> | null {
   const names = [];
 
-  for (const node of blocksToStatements([nodeOrBlock])) {
+  for (const {node, blockId} of blocksToStatements([nodeOrBlock])) {
+    if (blockId) {
+      names.push(getPillName(blockId))
+    }
     if (node.type === 'assign' && node.args[1].type === 'table') {
       names.push(getIdentifierString(node.args[0]));
       names.push(...getTableColNames(node.args[1], namespaces));

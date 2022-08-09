@@ -33,3 +33,5 @@ export type { AutocompleteName, ErrSpec } from '@decipad/language';
 export * from './computer';
 
 export * from './reporting';
+
+export { getPillName } from './pills';
