@@ -22,8 +22,6 @@ export const evalUnsafeCode = (
       } else {
         onResult('NaN');
       }
-
-      console.log('YIKES', res);
     });
   }
 };
