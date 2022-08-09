@@ -46,7 +46,9 @@ describe('notebook table', () => {
   });
 
   it('can delete a row', async () => {
-    const delete3 = await page.$(':nth-match(button:has-text("Minus"), 3)');
+    const delete3 = await page.locator(
+      'table > tbody > tr:nth-child(3) > th:nth-child(1) > button:nth-child(1)'
+    );
     await delete3?.click();
 
     const row1 = await page
