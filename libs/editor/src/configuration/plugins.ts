@@ -29,6 +29,7 @@ import {
   createNormalizeVoidPlugin,
   createOperationsBlackboxPlugin,
   createPlotPlugin,
+  createRedecorateOnComputerChangePlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createTabIndentPlugin,
@@ -140,6 +141,7 @@ export const plugins = (computer: Computer) =>
       createCursorsPlugin(computer),
       createUpdateComputerPlugin(computer),
       createVariableDefPlugin(computer),
+      createRedecorateOnComputerChangePlugin(computer),
 
       // tables
       createTablePlugin(computer),

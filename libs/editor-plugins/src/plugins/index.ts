@@ -29,6 +29,7 @@ export * from './NormalizeVoidPlugin';
 export * from './NotebookTitle';
 export * from './OperationsBlackboxPlugin';
 export * from './Plot';
+export * from './RedecorateOnComputerChange';
 export * from './SentryBreadcrumbsPlugin';
 export * from './SoftBreakPlugin';
 export * from './SyntaxErrorHighlight';
