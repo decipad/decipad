@@ -4,9 +4,10 @@ import { IdentifiedBlock, IdentifiedError } from '../types';
 import { getIdentifierString } from '../utils';
 import { dependencies, TableNamespaces, findAllTables } from './dependencies';
 import { ParseRet } from './parse';
+import { getPillName } from '../pills';
 
 interface Node {
-  entity: string | null;
+  entity: string[] | null;
   temporaryMark: boolean;
   permanentMark: boolean;
   edges?: Node[];
@@ -23,20 +24,24 @@ const goodBlock = (block: ParseRet): block is IdentifiedBlock => {
   return block.type !== 'identified-error';
 };
 
-const blockEntity = ({ block }: IdentifiedBlock): string | null => {
+const blockEntity = ({ block, id }: IdentifiedBlock): string[] | null => {
   if (block.args.length < 1) {
     return null;
   }
+
   const statement = block.args[0];
-  if (!statement || !isAssignment(statement)) {
-    return null;
+
+  const entities = []
+  if (isAssignment(statement)) {
+    entities.push(getIdentifierString(statement.args[0]));
   }
-  // we have a statement
-  const arg0 = statement.args[0];
-  return getIdentifierString(arg0);
+
+  entities.push(getPillName(id))
+
+  return entities
 };
 
-const blockToNode = (block: IdentifiedBlock): Node => {
+const blockToNodes = (block: IdentifiedBlock): Node => {
   return {
     entity: blockEntity(block),
     temporaryMark: false,
@@ -45,8 +50,8 @@ const blockToNode = (block: IdentifiedBlock): Node => {
   };
 };
 
-const notSelf = (entity: string) => (node: Node | undefined) =>
-  !node || node.entity !== entity;
+const notSelf = (selfEntity: string[]) => (node: Node) =>
+  !selfEntity.some(selfName => node.entity?.includes(selfName));
 
 const drawEdges = (
   node: Node,
@@ -54,12 +59,13 @@ const drawEdges = (
   namespaces: TableNamespaces
 ): void => {
   const deps = dependencies(node.value.block, namespaces);
-  let edges = deps.map((dep) => allNodes.get(dep)).filter(Boolean);
+  let edges = deps.map((dep) => allNodes.get(dep)).filter(Boolean) as Node[];
+
   const { entity } = node;
   if (entity != null) {
-    edges = edges.filter(notSelf(entity)) as Node[];
+    edges = edges.filter(notSelf(entity));
   }
-  node.edges = edges as Node[];
+  node.edges = edges;
 };
 
 const identifiedErrorFromNode = (
@@ -79,12 +85,11 @@ export const topologicalSort = (blocks: ParseRet[]): ParseRet[] => {
   const sorted: IdentifiedBlock[] = [];
 
   const goodBlocks = blocks.filter(goodBlock);
-  const nodes = goodBlocks.map(blockToNode);
+  const nodes = goodBlocks.map(blockToNodes);
 
   const identifiersToNode: EntityNodeMap = nodes.reduce((map, node) => {
-    if (node.entity !== null) {
-      map.set(node.entity, node);
-    }
+      for (const entity of node.entity ?? []) {
+      map.set(entity, node);}
     return map;
   }, new Map());
 

@@ -1,35 +1,3 @@
-import {
-  DeciNumber,
-  formatError,
-  formatNumber,
-  formatUnit,
-} from '@decipad/format';
-import FFraction from '@decipad/fraction';
-import {
-  AST,
-  AutocompleteName,
-  buildType as t,
-  ErrSpec,
-  evaluateStatement,
-  ExternalDataMap,
-  Unit,
-  inferExpression,
-  inferStatement,
-  isExpression,
-  parseBlock,
-  parseOneBlock,
-  parseOneExpression,
-  Result,
-  RuntimeError,
-  SerializedTypes,
-  serializeResult,
-  serializeType,
-  validateResult,
-  Value,
-  deserializeType,
-} from '@decipad/language';
-import { anyMappingToMap, getDefined } from '@decipad/utils';
-import assert from 'assert';
 import { dequal } from 'dequal';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import {
@@ -37,9 +5,29 @@ import {
   debounceTime,
   distinctUntilChanged,
   map,
-  shareReplay,
+  shareReplay
 } from 'rxjs/operators';
-import { getPillName, shouldExposeAsPill } from '../pills';
+
+import {
+  DeciNumber,
+  formatError,
+  formatNumber,
+  formatUnit
+} from '@decipad/format';
+import FFraction from '@decipad/fraction';
+import {
+  AST,
+  AutocompleteName, ErrSpec,
+  evaluateStatement,
+  ExternalDataMap, inferExpression, isExpression,
+  parseBlock,
+  parseOneBlock,
+  parseOneExpression,
+  Result, SerializedTypes, serializeType, Unit
+} from '@decipad/language';
+import { anyMappingToMap } from '@decipad/utils';
+
+import { computeProgram } from '../compute/computeProgram';
 import { captureException } from '../reporting';
 import {
   ComputePanic,
@@ -50,21 +38,18 @@ import {
   IdentifiedResult,
   InBlockResult,
   ResultsContextItem,
-  UserParseError,
-  ValueLocation,
+  UserParseError
 } from '../types';
 import {
-  getAllBlockLocations,
   getDefinedSymbol,
-  getGoodBlocks,
-  getStatement,
+  getGoodBlocks
 } from '../utils';
 import { ComputationRealm } from './ComputationRealm';
 import { defaultComputerResults } from './defaultComputerResults';
 import { getDelayedBlockId } from './delayErrors';
-import { getVisibleVariables } from './getVisibleVariables';
 import { ParseRet, updateParse } from './parse';
 import { topologicalSort } from './topologicalSort';
+import { addPillAssignments } from '../pills';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 
@@ -76,58 +61,13 @@ type WithVersion<T> = T & {
   version?: number;
 };
 
-/*
- - Skip cached stuff
- - Infer this statement
- - Evaluate the statement if it's not a type error
- */
-const computeStatement = async (
-  program: AST.Block[],
-  location: ValueLocation,
-  realm: ComputationRealm
-): Promise<[InBlockResult, Value | undefined]> => {
-  const result = realm.getFromCache(location);
-  let value: Value | undefined;
-
-  if (result) {
-    return [getDefined(result.result), result.value];
-  }
-
-  const [blockId, statementIndex] = location;
-  const statement = getStatement(program, location);
-  const valueType = await inferStatement(
-    realm.inferContext,
-    statement,
-    undefined
-  );
-
-  if (!(valueType.errorCause != null && !valueType.functionness)) {
-    value = await evaluateStatement(realm.interpreterRealm, statement);
-  }
-
-  if (value) {
-    validateResult(valueType, value.getData());
-  }
-
-  const newResult = {
-    result: {
-      blockId,
-      statementIndex,
-      ...serializeResult(valueType, value?.getData()),
-      visibleVariables: getVisibleVariables(
-        program,
-        location[0],
-        realm.inferContext
-      ),
-    },
-    value,
-  };
-  realm.addToCache(location, newResult);
-  return [newResult.result, value];
-};
-
-const resultsToUpdates = (results: InBlockResult[]) => {
-  const ret: IdentifiedResult[] = [];
+const resultsToUpdates = (parsedBlocks: ParseRet[], results: InBlockResult[]) => {
+  const ret: IdentifiedResult[] = parsedBlocks.flatMap((block) => {
+    if (block.type === 'identified-error') {
+      return { blockId: block.id, isSyntaxError: true, error: block.error, results: [] }
+    }
+    return []
+  });
 
   for (const result of results) {
     const { blockId } = result;
@@ -146,71 +86,6 @@ const resultsToUpdates = (results: InBlockResult[]) => {
   }
 
   return ret;
-};
-
-export const resultFromError = (
-  error: Error,
-  location: ValueLocation
-): InBlockResult => {
-  const [blockId, statementIndex] = location;
-
-  // Not a user-facing error, so let's hide internal details
-  const message = error.message.replace(
-    /^panic: (.+)$/,
-    'Internal Error: $1. Please contact support'
-  );
-
-  if (!(error instanceof RuntimeError)) {
-    captureException(error);
-  }
-
-  return {
-    blockId,
-    statementIndex,
-    ...serializeResult(t.impossible(message), null),
-    visibleVariables: {
-      global: new Set(),
-      local: new Set(),
-    },
-  };
-};
-
-export const computeProgram = async (
-  program: AST.Block[],
-  realm: ComputationRealm
-): Promise<InBlockResult[]> => {
-  const addPillRef = (
-    result: InBlockResult,
-    value: Value | undefined,
-  ) => {
-    if (shouldExposeAsPill(result) && value != null) {
-      const pillName = getPillName(result.blockId);
-      // TODO clear this cache
-      // TODO sort dependencies
-      realm.inferContext.stack.set(pillName, deserializeType(result.type));
-      realm.interpreterRealm.stack.set(pillName, value);
-    }
-  }
-
-  const results: InBlockResult[] = [];
-  for (const location of getAllBlockLocations(program)) {
-    try {
-      // eslint-disable-next-line no-await-in-loop
-      const [result, value] = await computeStatement(program, location, realm);
-      realm.inferContext.previousStatement = result.type;
-      realm.interpreterRealm.previousStatementValue = value;
-      results.push(result);
-      addPillRef(result, value)
-    } catch (err) {
-      const result = resultFromError(err as Error, location)
-      results.push(result);
-      addPillRef(result, undefined)
-      realm.inferContext.previousStatement = undefined;
-      realm.interpreterRealm.previousStatementValue = undefined;
-    }
-  }
-
-  return results;
 };
 
 function* findNames(
@@ -301,6 +176,7 @@ export class Computer {
             captureException(new Error(res.message));
             return defaultComputerResults;
           }
+
           const blockResults = Object.fromEntries(
             res.updates.map((result) => [result.blockId, result])
           );
@@ -432,19 +308,22 @@ export class Computer {
     parseErrors,
   }: ComputeRequest) {
     const newExternalData = anyMappingToMap(externalData ?? new Map());
-    const newParse = updateParse(program, this.previouslyParsed);
-    const sortedParse = topologicalSort(newParse);
+    let newParse = updateParse(program, this.previouslyParsed);
+    newParse = addPillAssignments(newParse)
+    newParse = topologicalSort(newParse);
+
+    console.log({newParse})
 
     this.computationRealm.evictCache({
       oldBlocks: getGoodBlocks(this.previouslyParsed),
-      newBlocks: getGoodBlocks(sortedParse),
+      newBlocks: getGoodBlocks(newParse),
       oldExternalData: this.previousExternalData,
       newExternalData,
     });
 
     this.computationRealm.setExternalData(newExternalData);
     this.previousExternalData = newExternalData;
-    this.previouslyParsed = sortedParse;
+    this.previouslyParsed = newParse;
 
     if (parseErrors) {
       this.parseErrors = new Map(
@@ -452,7 +331,7 @@ export class Computer {
       );
     }
 
-    return sortedParse;
+    return newParse;
   }
 
   public async computeRequest(
@@ -460,11 +339,9 @@ export class Computer {
   ): Promise<ComputeResponse | ComputePanic> {
     /* istanbul ignore catch */
     try {
-      assert(
-        !this.computing,
-        'the computer does not allow concurrent requests'
-      );
+      if(this.computing) {throw new Error('the computer does not allow concurrent requests')}
       this.computing = true;
+
       const blocks = this.ingestComputeRequest(req);
       const goodBlocks = getGoodBlocks(blocks);
       const computeResults = await computeProgram(
@@ -472,29 +349,15 @@ export class Computer {
         this.computationRealm
       );
 
-      const updates: IdentifiedResult[] = [];
-
-      for (const block of blocks) {
-        if (block.type === 'identified-error') {
-          updates.push({
-            blockId: block.id,
-            isSyntaxError: true,
-            error: block.error,
-            results: [],
-          });
-        }
-      }
-
-      updates.push(...resultsToUpdates(computeResults));
-
       return {
         type: 'compute-response',
-        updates,
+        updates: resultsToUpdates(blocks, computeResults),
         indexLabels: this.computationRealm.getIndexLabels(),
       };
     } catch (error) {
       console.error(error);
       this.reset();
+
       return {
         type: 'compute-panic',
         message: (error as Error).message,
@@ -603,12 +466,6 @@ export class Computer {
 
   getParseError(elementId: string): UserParseError | undefined {
     return this.parseErrors.get(elementId);
-  }
-
-  // locale
-
-  setLocale(locale: string) {
-    this.locale = locale;
   }
 
   formatNumber(type: SerializedTypes.Number, value: FFraction): DeciNumber {

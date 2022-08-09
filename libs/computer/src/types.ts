@@ -1,6 +1,6 @@
 import { AnyMapping } from '@decipad/utils';
 import { AST, InjectableExternalData, Result, Parser } from '@decipad/language';
-import { VisibleVariables } from './computer/getVisibleVariables';
+import { VisibleVariables } from './compute/getVisibleVariables';
 
 export interface IdentifiedBlock {
   type: 'identified-block';
