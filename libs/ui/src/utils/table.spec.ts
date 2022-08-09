@@ -48,18 +48,21 @@ describe('getTypeIcon()', () => {
 
 describe('getSeriesType()', () => {
   it('should return a correct series type', () => {
-    expect(getSeriesType('date')).toBe({ kind: 'series', seriesType: 'date' });
+    expect(getSeriesType('date')).toStrictEqual({
+      kind: 'series',
+      seriesType: 'date',
+    });
   });
 });
 
 describe('getBooleanType()', () => {
   it('should return a correct boolean type', () => {
-    expect(getBooleanType()).toBe({ kind: 'boolean' });
+    expect(getBooleanType()).toStrictEqual({ kind: 'boolean' });
   });
 });
 
 describe('getFormulaType()', () => {
   it('should return a correct formula type', () => {
-    expect(getFormulaType()).toBe({ kind: 'table-formula' });
+    expect(getFormulaType()).toStrictEqual({ kind: 'table-formula' });
   });
 });
