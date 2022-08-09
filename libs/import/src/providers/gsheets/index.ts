@@ -1,5 +1,6 @@
 import { Result } from '@decipad/computer';
-import type { Provider } from '../types';
+import type { Provider } from '../../types';
+import { Sheet, toTable } from './toTable';
 
 const errorResult = (err: string): Result.Result => {
   return {
@@ -15,14 +16,10 @@ const errorResult = (err: string): Result.Result => {
 };
 
 const handleGsheetsResponse = async (
-  _resp: Response
-): Promise<Result.Result> => {
-  return {
-    type: {
-      kind: 'boolean',
-    },
-    value: true,
-  };
+  resp: Response
+): Promise<Result.Result<'table'>> => {
+  const body = (await resp.json()) as unknown as Sheet;
+  return toTable(body);
 };
 
 const importGsheets = async (url: URL): Promise<Result.Result> => {
@@ -37,7 +34,7 @@ const importGsheets = async (url: URL): Promise<Result.Result> => {
   if (!resp.ok) {
     return errorResult(resp.statusText);
   }
-  return handleGsheetsResponse(resp);
+  return handleGsheetsResponse(resp) as Promise<Result.Result>;
 };
 
 export const gsheets: Provider = {
