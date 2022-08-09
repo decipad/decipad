@@ -17,7 +17,6 @@ export const Import: FC<ImportProps> = ({ fetching, error }) => {
     <div contentEditable={false} css={importWrapperStyles}>
       {fetching && <Spinner />}
       {error && <CodeError message={error} url="/docs" />}
-      Import
     </div>
   );
 };

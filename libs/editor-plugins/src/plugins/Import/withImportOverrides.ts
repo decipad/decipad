@@ -1,6 +1,6 @@
 import { WithOverride } from '@udecode/plate';
+import { isImportUrl } from '@decipad/import';
 import { insertImport } from './insertImport';
-import { isImportUrl } from './isImportUrl';
 
 export const withImportOverrides: WithOverride = (editor) => {
   const { insertData } = editor;
