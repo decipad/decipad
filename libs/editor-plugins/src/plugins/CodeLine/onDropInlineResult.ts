@@ -56,7 +56,7 @@ export const onDropInlineResult =
           const [block] = blockAbove;
           if (!block) return;
 
-          const blockId = node.id as string
+          const blockId = node.id as string;
 
           const variableRanges = getVariableRanges(
             computer,
@@ -67,9 +67,9 @@ export const onDropInlineResult =
 
           const variable = variableRanges.find((item) => item.isDeclaration);
 
-            if (variable && isDefined(variable.variableName)) {
-          // Code lines need real varnames
-          if (block.type === ELEMENT_CODE_LINE) {
+          if (variable && isDefined(variable.variableName)) {
+            // Code lines need real varnames
+            if (block.type === ELEMENT_CODE_LINE) {
               // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
               const selection = editor.selection!;
               const pointBefore = getPointBefore(editor, selection);
@@ -97,18 +97,17 @@ export const onDropInlineResult =
                   filteredFragment.push({ text: ' ' });
                 }
               }
+            }
           }
-        }
 
-          debugger
           // Paragraphs can have a magic number injected with the pill
           if (block.type === ELEMENT_PARAGRAPH) {
             const pillRef = getPillName(blockId); // 🔴
 
-              filteredFragment.push({
-                text: pillRef,
-                [MARK_MAGICNUMBER]: true,
-              });
+            filteredFragment.push({
+              text: pillRef,
+              [MARK_MAGICNUMBER]: true,
+            });
           }
         }
       });

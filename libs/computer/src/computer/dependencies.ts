@@ -99,15 +99,17 @@ function excludeLocalNames(
   return referencesFound.filter((item) => !localNames.has(item));
 }
 
-const blocksToStatements = (blocksOrStmts: AST.Node[]): {blockId?: string , node: AST.Node}[] =>
+const blocksToStatements = (
+  blocksOrStmts: AST.Node[]
+): { blockId?: string; node: AST.Node }[] =>
   blocksOrStmts.flatMap((node) => {
     if (node.type === 'block') {
       if (node.args.length === 1) {
-        return {blockId: node.id, node: node.args[0]}
+        return { blockId: node.id, node: node.args[0] };
       }
-      return node.args.map(node => ({node}));
+      return node.args.map((node) => ({ node }));
     } else {
-      return [{node}];
+      return [{ node }];
     }
   });
 
@@ -127,7 +129,7 @@ export function findAllTables(nodes: AST.Node[]) {
     }
   }
 
-  for (const {node, blockId} of blocksToStatements(nodes)) {
+  for (const { node, blockId } of blocksToStatements(nodes)) {
     if (node.type === 'assign' && node.args[1].type === 'table') {
       const [name, table] = node.args;
       const ns = getIdentifierString(name);
@@ -135,14 +137,18 @@ export function findAllTables(nodes: AST.Node[]) {
       const colNames = getTableColNames(table, namespaces);
 
       namespaceAdd(ns, colNames);
-      if (blockId) {namespaceAdd(getPillName(blockId), colNames);}
+      if (blockId) {
+        namespaceAdd(getPillName(blockId), colNames);
+      }
     }
     if (node.type === 'table-column-assign') {
       const [tableName, colName] = node.args;
       const ns = getIdentifierString(tableName);
 
       namespaceAdd(ns, [getIdentifierString(colName)]);
-      if (blockId) {namespaceAdd(getPillName(blockId), [getIdentifierString(colName)]);}
+      if (blockId) {
+        namespaceAdd(getPillName(blockId), [getIdentifierString(colName)]);
+      }
     }
   }
 
@@ -166,9 +172,9 @@ function getLocalNames(
 ): Set<string> | null {
   const names = [];
 
-  for (const {node, blockId} of blocksToStatements([nodeOrBlock])) {
+  for (const { node, blockId } of blocksToStatements([nodeOrBlock])) {
     if (blockId) {
-      names.push(getPillName(blockId))
+      names.push(getPillName(blockId));
     }
     if (node.type === 'assign' && node.args[1].type === 'table') {
       names.push(getIdentifierString(node.args[0]));

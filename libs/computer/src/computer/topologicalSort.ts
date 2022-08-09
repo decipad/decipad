@@ -31,14 +31,14 @@ const blockEntity = ({ block, id }: IdentifiedBlock): string[] | null => {
 
   const statement = block.args[0];
 
-  const entities = []
+  const entities = [];
   if (isAssignment(statement)) {
     entities.push(getIdentifierString(statement.args[0]));
   }
 
-  entities.push(getPillName(id))
+  entities.push(getPillName(id));
 
-  return entities
+  return entities;
 };
 
 const blockToNodes = (block: IdentifiedBlock): Node => {
@@ -51,7 +51,7 @@ const blockToNodes = (block: IdentifiedBlock): Node => {
 };
 
 const notSelf = (selfEntity: string[]) => (node: Node) =>
-  !selfEntity.some(selfName => node.entity?.includes(selfName));
+  !selfEntity.some((selfName) => node.entity?.includes(selfName));
 
 const drawEdges = (
   node: Node,
@@ -88,8 +88,9 @@ export const topologicalSort = (blocks: ParseRet[]): ParseRet[] => {
   const nodes = goodBlocks.map(blockToNodes);
 
   const identifiersToNode: EntityNodeMap = nodes.reduce((map, node) => {
-      for (const entity of node.entity ?? []) {
-      map.set(entity, node);}
+    for (const entity of node.entity ?? []) {
+      map.set(entity, node);
+    }
     return map;
   }, new Map());
 

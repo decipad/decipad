@@ -1,13 +1,17 @@
-import { AST, RuntimeError } from "@decipad/language";
-import { ComputationRealm } from "../computer/ComputationRealm";
-import { deeperProgram, programContainingError, simplifyInBlockResults } from "../testUtils";
-import { computeProgram, resultFromError } from "./computeProgram";
+import { AST, RuntimeError } from '@decipad/language';
+import { ComputationRealm } from '../computer/ComputationRealm';
+import {
+  deeperProgram,
+  programContainingError,
+  simplifyInBlockResults,
+} from '../testUtils';
+import { computeProgram, resultFromError } from './computeProgram';
 
 const testCompute = async (program: AST.Block[]) =>
   simplifyInBlockResults(await computeProgram(program, new ComputationRealm()));
 
-  it('infers+evaluates a deep program', async () => {
-    expect(await testCompute(deeperProgram)).toMatchInlineSnapshot(`
+it('infers+evaluates a deep program', async () => {
+  expect(await testCompute(deeperProgram)).toMatchInlineSnapshot(`
       Array [
         "block-0/0 -> 1",
         "block-0/1 -> 123",
@@ -18,10 +22,10 @@ const testCompute = async (program: AST.Block[]) =>
         "block-2/1 -> 2",
       ]
     `);
-  });
+});
 
-  it('returns type errors', async () => {
-    expect(await testCompute(programContainingError)).toMatchInlineSnapshot(`
+it('returns type errors', async () => {
+  expect(await testCompute(programContainingError)).toMatchInlineSnapshot(`
       Array [
         "block-0/0 -> 1",
         "block-1/0 -> Type Error",
@@ -29,7 +33,7 @@ const testCompute = async (program: AST.Block[]) =>
         "block-3/0 -> Type Error",
       ]
     `);
-  });
+});
 
 it('creates a result from an error', () => {
   expect(resultFromError(new RuntimeError('Message!'), ['blockid', 3]).type)

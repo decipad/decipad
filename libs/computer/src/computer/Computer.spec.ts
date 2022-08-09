@@ -1,4 +1,3 @@
-
 import produce from 'immer';
 import { firstValueFrom } from 'rxjs';
 
@@ -7,11 +6,16 @@ import {
   buildType as t,
   Column,
   InjectableExternalData,
-  parseOneStatement, Scalar
+  parseOneStatement,
+  Scalar,
 } from '@decipad/language';
 import { AnyMapping, timeout } from '@decipad/utils';
 
-import { getUnparsed, simplifyComputeResponse, unparsedProgram } from '../testUtils';
+import {
+  getUnparsed,
+  simplifyComputeResponse,
+  unparsedProgram,
+} from '../testUtils';
 import { ComputeRequest, UnparsedBlock } from '../types';
 import { Computer } from './Computer';
 
