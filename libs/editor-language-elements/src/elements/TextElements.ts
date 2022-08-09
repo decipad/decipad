@@ -26,10 +26,9 @@ export const Paragraph: InteractiveLanguageElement = {
     (_editor, element) => {
       return element.children.flatMap((child, index) => {
         if (MARK_MAGICNUMBER in child) {
-          const id = magicNumberId(element, index);
           return {
             type: 'unparsed-block',
-            id,
+            id: magicNumberId(element, index),
             source: getNodeString(child),
           };
         }
