@@ -5,15 +5,16 @@ import { InteractiveLanguageElement } from '../types';
 export const getUnparsedBlockFromEval = (
   _editor: MyEditor,
   block: MyElement
-): UnparsedBlock | null => {
-  if (block.type === ELEMENT_EVAL) {
-    return {
+): UnparsedBlock[] => {
+  if (block.type !== ELEMENT_EVAL) return [];
+
+  return [
+    {
       type: 'unparsed-block',
       id: block.id,
       source: block.result,
-    };
-  }
-  return null;
+    },
+  ];
 };
 
 export const Eval: InteractiveLanguageElement = {

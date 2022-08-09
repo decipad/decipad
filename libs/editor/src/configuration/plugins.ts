@@ -137,7 +137,7 @@ export const plugins = (computer: Computer) =>
       createDecorateUserParseErrorsPlugin(computer),
 
       // language
-      ...(createEvalPlugin(computer)),
+      ...createEvalPlugin(computer),
       createCodeLinePlugin(computer),
       createCursorsPlugin(computer),
       createUpdateComputerPlugin(computer),
