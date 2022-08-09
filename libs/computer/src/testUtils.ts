@@ -46,6 +46,8 @@ export const implicitDepProgram = testBlocks(
   'F = A'
 );
 
+export const pillProgram = testBlocks('A = 1', 'pill_block_0');
+
 export const programContainingReassign = testBlocks('A = 1', 'A = 2');
 
 export const programContainingError = testBlocks(

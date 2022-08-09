@@ -1,17 +1,28 @@
-import { AST, evaluateStatement, inferStatement, RuntimeError, serializeResult, validateResult, buildType as t, Value } from "@decipad/language";
-import { getDefined } from "@decipad/utils";
-import { ComputationRealm } from "../computer/ComputationRealm";
-import { captureException } from "../reporting";
-import { InBlockResult, ValueLocation } from "../types";
-import { getAllBlockLocations, getStatement } from "../utils";
-import { getVisibleVariables } from "./getVisibleVariables";
+import {
+  AST,
+  evaluateStatement,
+  inferStatement,
+  RuntimeError,
+  serializeResult,
+  validateResult,
+  buildType as t,
+  Value,
+  deserializeType,
+} from '@decipad/language';
+import { getDefined } from '@decipad/utils';
+import { ComputationRealm } from '../computer/ComputationRealm';
+import { getPillName, shouldExposeAsPill } from '../pills';
+import { captureException } from '../reporting';
+import { InBlockResult, ValueLocation } from '../types';
+import { getAllBlockLocations, getStatement } from '../utils';
+import { getVisibleVariables } from './getVisibleVariables';
 
 /*
  - Skip cached stuff
  - Infer this statement
  - Evaluate the statement if it's not a type error
  */
- const computeStatement = async (
+const computeStatement = async (
   program: AST.Block[],
   location: ValueLocation,
   realm: ComputationRealm
@@ -44,11 +55,15 @@ import { getVisibleVariables } from "./getVisibleVariables";
       blockId,
       statementIndex,
       ...serializeResult(valueType, value?.getData()),
-      visibleVariables: getVisibleVariables(program, location[0], realm.inferContext),
+      visibleVariables: getVisibleVariables(
+        program,
+        location[0],
+        realm.inferContext
+      ),
     },
     value,
   };
-  
+
   realm.addToCache(location, newResult);
   return [newResult.result, value];
 };
@@ -92,11 +107,19 @@ export const computeProgram = async (
       const [result, value] = await computeStatement(program, location, realm);
       realm.inferContext.previousStatement = result.type;
       realm.interpreterRealm.previousStatementValue = value;
+
+      if (value && shouldExposeAsPill(result)) {
+        const pill = getPillName(location[0]);
+        realm.inferContext.stack.set(pill, deserializeType(result.type));
+        realm.interpreterRealm.stack.set(pill, value);
+      }
+
       results.push(result);
     } catch (err) {
-      results.push(resultFromError(err as Error, location));
       realm.inferContext.previousStatement = undefined;
       realm.interpreterRealm.previousStatementValue = undefined;
+
+      results.push(resultFromError(err as Error, location));
     }
   }
 

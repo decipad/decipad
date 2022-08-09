@@ -15,6 +15,7 @@ import {
   getStatementsToEvict,
   GetStatementsToEvictArgs,
 } from '../caching/getStatementsToEvict';
+import { getPillName } from '../pills';
 import { InBlockResult, ValueLocation } from '../types';
 import {
   parseDefName,
@@ -66,6 +67,9 @@ export class ComputationRealm {
         this.inferContext.functionDefinitions.delete(name);
       }
     }
+
+    this.interpreterRealm.stack.delete(getPillName(loc[0]));
+    this.inferContext.stack.delete(getPillName(loc[0]));
   }
 
   getFromCache(loc: ValueLocation) {

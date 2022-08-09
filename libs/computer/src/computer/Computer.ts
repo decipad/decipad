@@ -5,25 +5,31 @@ import {
   debounceTime,
   distinctUntilChanged,
   map,
-  shareReplay
+  shareReplay,
 } from 'rxjs/operators';
 
 import {
   DeciNumber,
   formatError,
   formatNumber,
-  formatUnit
+  formatUnit,
 } from '@decipad/format';
 import FFraction from '@decipad/fraction';
 import {
   AST,
-  AutocompleteName, ErrSpec,
+  AutocompleteName,
+  ErrSpec,
   evaluateStatement,
-  ExternalDataMap, inferExpression, isExpression,
+  ExternalDataMap,
+  inferExpression,
+  isExpression,
   parseBlock,
   parseOneBlock,
   parseOneExpression,
-  Result, SerializedTypes, serializeType, Unit
+  Result,
+  SerializedTypes,
+  serializeType,
+  Unit,
 } from '@decipad/language';
 import { anyMappingToMap } from '@decipad/utils';
 
@@ -38,12 +44,9 @@ import {
   IdentifiedResult,
   InBlockResult,
   ResultsContextItem,
-  UserParseError
+  UserParseError,
 } from '../types';
-import {
-  getDefinedSymbol,
-  getGoodBlocks
-} from '../utils';
+import { getDefinedSymbol, getGoodBlocks } from '../utils';
 import { ComputationRealm } from './ComputationRealm';
 import { defaultComputerResults } from './defaultComputerResults';
 import { getDelayedBlockId } from './delayErrors';
@@ -61,12 +64,20 @@ type WithVersion<T> = T & {
   version?: number;
 };
 
-const resultsToUpdates = (parsedBlocks: ParseRet[], results: InBlockResult[]) => {
+const resultsToUpdates = (
+  parsedBlocks: ParseRet[],
+  results: InBlockResult[]
+) => {
   const ret: IdentifiedResult[] = parsedBlocks.flatMap((block) => {
     if (block.type === 'identified-error') {
-      return { blockId: block.id, isSyntaxError: true, error: block.error, results: [] }
+      return {
+        blockId: block.id,
+        isSyntaxError: true,
+        error: block.error,
+        results: [],
+      };
     }
-    return []
+    return [];
   });
 
   for (const result of results) {
@@ -309,10 +320,8 @@ export class Computer {
   }: ComputeRequest) {
     const newExternalData = anyMappingToMap(externalData ?? new Map());
     let newParse = updateParse(program, this.previouslyParsed);
-    newParse = addPillAssignments(newParse)
+    newParse = addPillAssignments(newParse);
     newParse = topologicalSort(newParse);
-
-    console.log({newParse})
 
     this.computationRealm.evictCache({
       oldBlocks: getGoodBlocks(this.previouslyParsed),
@@ -339,7 +348,9 @@ export class Computer {
   ): Promise<ComputeResponse | ComputePanic> {
     /* istanbul ignore catch */
     try {
-      if(this.computing) {throw new Error('the computer does not allow concurrent requests')}
+      if (this.computing) {
+        throw new Error('the computer does not allow concurrent requests');
+      }
       this.computing = true;
 
       const blocks = this.ingestComputeRequest(req);
