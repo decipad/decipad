@@ -8,10 +8,13 @@ import {
   objectToTableValue,
   runAST,
   runCodeForVariables,
+  typeSnapshotSerializer,
 } from './testUtils';
-import { build as t, InferError, units } from './type';
+import { build as t, InferError } from './type';
 import { number } from './type/build';
 import { block, c, F, n, U, u } from './utils';
+
+expect.addSnapshotSerializer(typeSnapshotSerializer);
 
 describe('basic code', () => {
   it('runs basic operations', async () => {
@@ -916,7 +919,7 @@ describe('Units', () => {
       `)
     ).toMatchObject({
       type: {
-        unit: units(
+        unit: [
           {
             exp: F(1),
             known: true,
@@ -928,8 +931,8 @@ describe('Units', () => {
             known: true,
             multiplier: new Fraction(1),
             unit: 'seconds',
-          }
-        ),
+          },
+        ],
       },
       value: F(1),
     });
@@ -946,7 +949,7 @@ describe('Units', () => {
     ).toMatchObject({
       value: F(1),
       type: {
-        unit: units(
+        unit: [
           {
             exp: F(1),
             known: true,
@@ -958,8 +961,8 @@ describe('Units', () => {
             known: true,
             multiplier: new Fraction(1),
             unit: 'seconds',
-          }
-        ),
+          },
+        ],
       },
     });
   });
@@ -974,12 +977,14 @@ describe('Units', () => {
     ).toMatchObject({
       value: F(6),
       type: {
-        unit: units({
-          exp: F(1),
-          known: true,
-          multiplier: new Fraction(1),
-          unit: 'meters',
-        }),
+        unit: [
+          {
+            exp: F(1),
+            known: true,
+            multiplier: new Fraction(1),
+            unit: 'meters',
+          },
+        ],
       },
     });
   });
@@ -994,12 +999,14 @@ describe('Units', () => {
     ).toMatchObject({
       value: F(2),
       type: {
-        unit: units({
-          exp: F(-1),
-          known: true,
-          multiplier: new Fraction(1),
-          unit: 'seconds',
-        }),
+        unit: [
+          {
+            exp: F(-1),
+            known: true,
+            multiplier: new Fraction(1),
+            unit: 'seconds',
+          },
+        ],
       },
     });
   });
@@ -1210,34 +1217,28 @@ describe('number units work together', () => {
   it('handles unknown units', async () => {
     expect(await runCode(`1 banana + 2 bananas`)).toMatchObject({
       value: F(3),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'bananas',
-            exp: F(1),
-            multiplier: new Fraction(1),
-            known: false,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'bananas',
+          exp: F(1),
+          multiplier: new Fraction(1),
+          known: false,
+        },
+      ]),
     });
   });
 
   it('handles known units', async () => {
     expect(await runCode(`1 meter + 2 meters`)).toMatchObject({
       value: F(3),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(1),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'meters',
+          exp: F(1),
+          multiplier: new Fraction(1),
+          known: true,
+        },
+      ]),
     });
   });
 
@@ -1270,17 +1271,14 @@ describe('number units work together', () => {
       `)
     ).toMatchObject({
       value: F(12, 100),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(1),
-            multiplier: new Fraction(0.01),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'meters',
+          exp: F(1),
+          multiplier: new Fraction(0.01),
+          known: true,
+        },
+      ]),
     });
   });
 
@@ -1298,17 +1296,14 @@ describe('number units work together', () => {
   it('handles exponentiated known units with multipliers', async () => {
     expect(await runCode(`1 centimeters^2 + 2 meters^2`)).toMatchObject({
       value: F(20001, 10000),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(2),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'meters',
+          exp: F(2),
+          multiplier: new Fraction(1),
+          known: true,
+        },
+      ]),
     });
   });
 
@@ -1340,17 +1335,14 @@ describe('number units work together', () => {
   it('cancels out units', async () => {
     expect(await runCode(`4 miles/hour * 2 hour`)).toMatchObject({
       value: F(8),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'miles',
-            exp: F(1),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'miles',
+          exp: F(1),
+          multiplier: new Fraction(1),
+          known: true,
+        },
+      ]),
     });
   });
 
@@ -2100,23 +2092,36 @@ describe('unit qualities', () => {
 });
 
 describe('percentages', () => {
-  it('can be applied to numbers', async () => {
+  it('can be added and subtracted from numbers', async () => {
     expect(await runCode('3%')).toMatchObject({
       value: F(3, 100),
       type: t.number(null, 'percentage'),
     });
-    expect(await runCode('3% + 1')).toMatchObject({
-      value: F(103, 100),
-      type: t.number(),
-    });
-    expect(await runCode('1 + 3%')).toMatchObject({
-      value: F(103, 100),
-      type: t.number(),
-    });
-    expect(await runCode('3% + 1%')).toMatchObject({
-      value: F(4, 100),
-      type: t.number(null, 'percentage'),
-    });
+    expect(await runCode('3% + 2')).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(2.03),
+      }
+    `);
+    expect(await runCode('2 + 3%')).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(2.06),
+      }
+    `);
+    expect(await runCode('3% + 1%')).toMatchInlineSnapshot(`
+      Object {
+        "type": percentage,
+        "value": Fraction(0.04),
+      }
+    `);
+
+    expect(await runCode('100 - 10%')).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(90),
+      }
+    `);
   });
 
   it('multiplies properly', async () => {
@@ -2158,9 +2163,13 @@ describe('percentages', () => {
       value: F(4),
       type: t.number(U('meters')),
     });
-    expect(await runCode('100% + 1 meter')).toMatchObject({
-      value: F(2),
+    expect(await runCode('100% + 2 meter')).toMatchObject({
+      value: F(3),
       type: t.number(U('meters')),
+    });
+    expect(await runCode('100% + 50%')).toMatchObject({
+      value: F(3, 2),
+      type: t.number(null, 'percentage'),
     });
   });
 });

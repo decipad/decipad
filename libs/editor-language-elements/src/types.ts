@@ -3,6 +3,13 @@ import { AST, UnparsedBlock } from '@decipad/computer';
 
 interface NameAndExpression {
   name: string;
+  id: string;
+  expression?: AST.Expression;
+  parseErrors?: ParseError[];
+}
+
+interface JustExpression {
+  id: string;
   expression?: AST.Expression;
   parseErrors?: ParseError[];
 }
@@ -19,10 +26,10 @@ type ExpressionInteractiveLanguageElement = InteractiveLanguageElementBase & {
   getExpressionFromElement: (
     editor: MyEditor,
     element: MyElement
-  ) => { expression: AST.Expression; parseErrors?: ParseError[] } | null;
+  ) => JustExpression[];
 };
 
-type NameAndExpressionInteractiveLanguageElement =
+export type NameAndExpressionInteractiveLanguageElement =
   InteractiveLanguageElementBase & {
     resultsInExpression?: false;
     resultsInNameAndExpression: true;
@@ -31,7 +38,7 @@ type NameAndExpressionInteractiveLanguageElement =
     getNameAndExpressionFromElement: (
       editor: MyEditor,
       element: MyElement
-    ) => NameAndExpression | null;
+    ) => NameAndExpression[];
   };
 
 type UnparsedBlockInteractiveLanguageElement =
@@ -43,7 +50,7 @@ type UnparsedBlockInteractiveLanguageElement =
     getUnparsedBlockFromElement: (
       editor: MyEditor,
       element: MyElement
-    ) => UnparsedBlock | null;
+    ) => UnparsedBlock[];
   };
 
 type StructuralElement = InteractiveLanguageElementBase & {
@@ -51,6 +58,10 @@ type StructuralElement = InteractiveLanguageElementBase & {
   resultsInExpression?: false;
   resultsInNameAndExpression?: false;
   resultsInUnparsedBlock?: true;
+  getUnparsedBlockFromElement?: (
+    editor: MyEditor,
+    element: MyElement
+  ) => UnparsedBlock[];
 };
 
 export type InteractiveLanguageElement =

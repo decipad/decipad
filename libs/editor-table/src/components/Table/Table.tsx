@@ -16,8 +16,12 @@ import { Provider, useAtom } from 'jotai';
 import {
   EditorTableContext,
   EditorTableContextValue,
+  useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import { WIDE_MIN_COL_COUNT } from '../../constants';
+import {
+  MAX_UNCOLLAPSED_TABLE_ROWS,
+  WIDE_MIN_COL_COUNT,
+} from '../../constants';
 import { useTable, useTableActions } from '../../hooks';
 import { useSelectedCells } from './useSelectedCells';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
@@ -44,26 +48,33 @@ export const Table: PlateComponent = withProviders([
 
   useSelectedCells();
 
-  const { name, columns, headers } = useTable(element);
+  const { name, columns, headers, rowCount } = useTable(element);
 
   const blockId = element.id;
-  const contextValue: EditorTableContextValue = useMemo(
-    () => ({ blockId, cellTypes: columns.map((col) => col.cellType) }),
-    [blockId, columns]
-  );
+
+  const readOnly = useIsEditorReadOnly();
+  const [isCollapsed, setCollapsed] = useState(() => readOnly);
+
+  const contextValue: EditorTableContextValue = useMemo(() => {
+    return {
+      blockId,
+      cellTypes: columns.map((col) => col.cellType),
+      isCollapsed,
+    };
+  }, [blockId, columns, isCollapsed]);
 
   const tablePath = useNodePath(element);
 
   const wideTable = columns.length >= WIDE_MIN_COL_COUNT;
 
   return (
-    <div
-      {...attributes}
-      contentEditable={true}
-      suppressContentEditableWarning
-      id={blockId}
-    >
-      {!deleted && (
+    (!deleted && (
+      <div
+        {...attributes}
+        contentEditable={true}
+        suppressContentEditableWarning
+        id={blockId}
+      >
         <DraggableBlock
           element={element}
           blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
@@ -83,6 +94,12 @@ export const Table: PlateComponent = withProviders([
                 columns={columns}
                 tableWidth={wideTable ? 'WIDE' : 'SLIM'}
                 isSelectingCell={!!selectedCells}
+                hiddenRowCount={
+                  isCollapsed
+                    ? Math.max(0, rowCount - MAX_UNCOLLAPSED_TABLE_ROWS)
+                    : 0
+                }
+                setCollapsed={setCollapsed}
                 smartRow={
                   <SmartRow
                     onAggregationTypeNameChange={onChangeColumnAggregation}
@@ -98,7 +115,8 @@ export const Table: PlateComponent = withProviders([
             </TableDndProvider>
           </EditorTableContext.Provider>
         </DraggableBlock>
-      )}
-    </div>
+      </div>
+    )) ||
+    null
   );
 });

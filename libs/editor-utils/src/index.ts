@@ -1,6 +1,7 @@
 export * from './astNode';
 export * from './parseCell';
 export * from './block';
+export * from './clone';
 export * from './path';
 export * from './selection';
 export * from './codeBlock';
@@ -22,6 +23,7 @@ export * from './serializeDocument';
 export * from './useNamesDefinedBefore';
 export * from './assertElementType';
 export * from './getVariableRanges';
+export * from './magicNumberId';
 export * from './matchNodeType';
 export * from './isElementOfType';
 export * from './parseSeriesStart';
