@@ -7,7 +7,6 @@ import {
   serializeType,
   Type,
   Unit,
-  Units,
   units,
 } from './type';
 
@@ -57,30 +56,23 @@ export {
   build as buildType,
   convertToMultiplierUnit,
   deserializeType,
-  deserializeUnit,
-  normalizeUnitsOf,
+  normalizeUnits,
   InferError,
   serializeType,
-  serializeUnit,
   simplifyUnits,
   Type,
   pluralizeUnit,
   inverseExponent,
 } from './type';
 export type {
+  ErrSpec,
   SerializedType,
   SerializedTypes,
   SerializedTypeKind,
-  SerializedUnits,
-  FUnit,
-  FUnits,
-  TUnit,
-  TUnits,
-  ErrSpec,
 } from './type';
 export { isExpression, walkAst, n as astNode, isAssignment } from './utils';
 export { units };
-export type { Unit, Units };
+export type { Unit };
 export * from './units';
 
 export * from './pluralize';

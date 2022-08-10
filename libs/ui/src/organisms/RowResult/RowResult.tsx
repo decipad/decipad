@@ -14,9 +14,13 @@ export const RowResult = ({
 }: CodeResultProps<'row'>): ReturnType<FC> => {
   const { rowCellNames, rowCellTypes } = type;
   return (
-    <Table border={isTabularType(parentType) ? 'inner' : 'all'} translateX>
-      <thead>
-        <TableHeaderRow readOnly actionsColumn={false}>
+    <Table
+      isReadOnly={true}
+      columnCount={1}
+      border={isTabularType(parentType) ? 'inner' : 'all'}
+      translateX
+      head={
+        <TableHeaderRow readOnly>
           {rowCellNames.map((columnName, colIndex) => (
             <TableHeader
               type={toTableHeaderType(rowCellTypes[colIndex])}
@@ -27,8 +31,8 @@ export const RowResult = ({
             </TableHeader>
           ))}
         </TableHeaderRow>
-      </thead>
-      <tbody>
+      }
+      body={
         <TableRow readOnly>
           {value.map((col, colIndex) => {
             return (
@@ -50,7 +54,7 @@ export const RowResult = ({
             );
           })}
         </TableRow>
-      </tbody>
-    </Table>
+      }
+    />
   );
 };
