@@ -1,31 +1,22 @@
 import { ElementAttributes } from '@decipad/editor-types';
-import { atoms } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { DropLineDirection } from '@udecode/plate';
 import { ReactNode, RefCallback, forwardRef, FC } from 'react';
 import { noop } from 'rxjs';
-import { TableData } from '../../atoms';
 import { useMergedRef } from '../../hooks';
-import { Minus } from '../../icons';
 import { draggingOpacity } from '../../organisms/DraggableBlock/DraggableBlock';
 import {
   TableCellControls,
   TableCellControlsProps,
 } from '../TableCellControls/TableCellControls';
 
-const buttonStyles = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  height: '100%',
-  width: '100%',
-  paddingLeft: '12px',
-  paddingRight: '12px',
-});
+const tableRowStyles = (isBeingDragged: boolean) =>
+  css({
+    opacity: isBeingDragged ? draggingOpacity : 'unset',
+  });
 
-const iconWrapperStyles = css({
-  height: '20px',
-  width: '20px',
+const invisibleTableRowStyles = css({
+  display: 'none',
 });
 
 interface TableRowProps extends TableCellControlsProps {
@@ -34,9 +25,9 @@ interface TableRowProps extends TableCellControlsProps {
   readonly onRemove?: () => void;
   readonly readOnly?: boolean;
   readonly draggable?: boolean;
-
   readonly isBeingDragged?: boolean;
   readonly dropLine?: DropLineDirection;
+  readonly isVisible?: boolean;
 
   /**
    * Table cell controls ref
@@ -53,7 +44,8 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
       onSelect,
       readOnly = false,
       dragRef,
-      isBeingDragged,
+      isBeingDragged = false,
+      isVisible = true,
     },
     ref
   ): ReturnType<FC> => {
@@ -63,30 +55,20 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
       <tr
         {...attributes}
         ref={trRef}
-        css={css({
-          opacity: isBeingDragged ? draggingOpacity : 'unset',
-        })}
+        css={[
+          tableRowStyles(isBeingDragged),
+          !isVisible && invisibleTableRowStyles,
+        ]}
       >
         {!readOnly && (
-          <>
-            <TableCellControls
-              ref={dragRef}
-              readOnly={readOnly}
-              onSelect={onSelect}
-            />
-            <atoms.TableCellBackground selected={isBeingDragged} left={20} />
-          </>
+          <TableCellControls
+            ref={dragRef}
+            readOnly={readOnly}
+            onSelect={onSelect}
+            onRemove={onRemove}
+          />
         )}
         {children}
-        {!readOnly && (
-          <TableData contentEditable={false} as="td">
-            <button css={buttonStyles} onClick={onRemove}>
-              <span css={iconWrapperStyles}>
-                <Minus />
-              </span>
-            </button>
-          </TableData>
-        )}
       </tr>
     );
   }

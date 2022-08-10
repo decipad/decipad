@@ -1118,7 +1118,7 @@ let ParserRules = [
                 type: 'column-items',
                 args: [],
               },
-              d[1]
+              d[1] ?? d[0]
             ),
           ],
         },
@@ -1786,6 +1786,7 @@ let ParserRules = [
   },
   { name: 'divMulOperator$subexpression$1', symbols: [{ literal: '*' }] },
   { name: 'divMulOperator$subexpression$1', symbols: [{ literal: '/' }] },
+  { name: 'divMulOperator$subexpression$1', symbols: [{ literal: 'per' }] },
   {
     name: 'divMulOperator$subexpression$1',
     symbols: [{ literal: 'contains' }],
