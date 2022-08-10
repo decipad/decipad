@@ -9,8 +9,11 @@ import {
 import { isElementOfType, useSelection } from '@decipad/editor-utils';
 import { atoms, molecules, organisms } from '@decipad/ui';
 import { useAtom } from 'jotai';
-import { isCollapsed, findNodePath } from '@udecode/plate';
-import { useTableColumnFormulaResultForElement } from '@decipad/react-contexts';
+import { isCollapsed, findNodePath, getNodeString } from '@udecode/plate';
+import {
+  useTableColumnFormulaResultForElement,
+  useComputer,
+} from '@decipad/react-contexts';
 import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 import {
   useColumnDropDirection,
@@ -67,6 +70,14 @@ export const TableCell: PlateComponent = ({
     );
   }, [editor, element, isColumnSelected, isSeriesColumn]);
 
+  const computer = useComputer();
+  // Displaying the unit on an empty cell creates a visual glitch
+  const hasText = getNodeString(element).trim() !== '';
+  const unit =
+    cellType?.kind === 'number' && cellType.unit?.length && hasText
+      ? computer.formatUnit(cellType.unit)
+      : undefined;
+
   if (formulaResult != null) {
     // IMPORTANT NOTE: do not remove the children elements from rendering.
     // Even though they're one element with an empty text property, their absence triggers
@@ -94,6 +105,7 @@ export const TableCell: PlateComponent = ({
       dropTarget={dropTarget}
       selected={selected}
       collapsed={collapsed}
+      unit={unit}
     >
       {dropLine === 'top' && <atoms.RowDropLine dropLine={dropLine} />}
       {direction === 'left' && (

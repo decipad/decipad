@@ -74,6 +74,13 @@ const grabbingStyles = css({
   cursor: 'grabbing',
 });
 
+const unitStyles = css({
+  '&::after': {
+    content: 'attr(data-unit)',
+    marginLeft: '0.25rem',
+  },
+});
+
 const tdDisabledStyles = css({
   ...setCssVar('normalTextColor', cssVar('weakerTextColor')),
 });
@@ -94,6 +101,7 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   selected?: boolean;
   collapsed?: boolean;
   disabled?: boolean;
+  unit?: string;
   dropTarget?: ConnectDropTarget;
   lastBeforeMoreRowsHidden?: boolean;
 }
@@ -111,6 +119,7 @@ export const TableData = ({
   disabled = false,
   dropTarget,
   lastBeforeMoreRowsHidden = false,
+  unit,
   children,
   ...props
 }: TableDataProps): ReturnType<FC> => {
@@ -138,7 +147,9 @@ export const TableData = ({
           tdEditableFocusedUnselectedStyles,
         showPlaceholder && tdPlaceholderStyles,
         disabled && tdDisabledStyles,
+        unit ? unitStyles : null,
       ]}
+      data-unit={unit ?? ''}
       {...props}
     >
       {children}
