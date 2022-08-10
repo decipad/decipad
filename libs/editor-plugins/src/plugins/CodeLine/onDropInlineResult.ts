@@ -24,11 +24,11 @@ import {
   selectEventRange,
 } from '@decipad/editor-utils';
 import { DRAG_INLINE_RESULT } from '@decipad/editor-components';
-import { Computer, getPillName } from '@decipad/computer';
+import { getPillName } from '@decipad/computer';
 import { isEnabled } from '@decipad/feature-flags';
 
 export const onDropInlineResult =
-  (computer: Computer, editor: MyEditor) => (event: React.DragEvent) => {
+  (editor: MyEditor) => (event: React.DragEvent) => {
     if (editor.dragging === DRAG_INLINE_RESULT) {
       // eslint-disable-next-line no-param-reassign
       editor.dragging = null;
@@ -60,7 +60,6 @@ export const onDropInlineResult =
           const blockId = node.id as string;
 
           const variableRanges = getVariableRanges(
-            computer,
             getNodeString(node),
             path,
             blockId
