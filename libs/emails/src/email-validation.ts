@@ -109,7 +109,7 @@ const emailValidation: EmailGenerator<{
       <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;">
         <tbody>
           <tr>
-            <td style="border:none;direction:ltr;font-size:0px;padding:30px 10px 20px 10px;text-align:center;">
+            <td style="border:none;direction:ltr;font-size:0px;padding:20px 10px 20px 10px;text-align:center;">
               <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr><td class="" width="650px" ><table align="center" border="0" cellpadding="0" cellspacing="0" class="" role="presentation" style="width:630px;" width="630" bgcolor="#FFFFFF" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
               <div style="background:#FFFFFF;background-color:#FFFFFF;margin:0px auto;border-radius:32px;max-width:630px;">
                 <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#FFFFFF;background-color:#FFFFFF;width:100%;border-radius:32px;">
