@@ -47,7 +47,7 @@ export const Spinner: FC = () => (
       cy="12.5"
       r="10"
       fill="none"
-      stroke-width="2.5"
+      strokeWidth="2.5"
     ></circle>
   </svg>
 );

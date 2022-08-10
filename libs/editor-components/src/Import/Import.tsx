@@ -30,6 +30,7 @@ export const Import: PlateComponent = ({ attributes, element }) => {
         setFetching(true);
         try {
           const res = await tryImport(element.source, new URL(element.url));
+          console.log('result:', res);
           setResult(res);
         } catch (err) {
           setError((err as Error).message);

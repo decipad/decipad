@@ -1,4 +1,5 @@
 import { Result } from '@decipad/computer';
+import { getDataUrlFromSheetUrl } from './getDataUrlFromSheetUrl';
 import { toTable } from './toTable';
 import { Sheet } from './types';
 
@@ -22,12 +23,11 @@ const handleGsheetsResponse = async (
   return toTable(body);
 };
 
-const importGsheets = async (url: URL): Promise<Result.Result> => {
+const importGsheets = async (_url: URL): Promise<Result.Result> => {
+  const url = await getDataUrlFromSheetUrl(_url);
   let resp: Response | undefined;
   try {
-    resp = await fetch(url, {
-      headers: { 'content-type': 'application/json' },
-    });
+    resp = await fetch(url);
   } catch (err) {
     return errorResult((err as Error).message);
   }

@@ -59,7 +59,8 @@
     "y-indexeddb": "libs/y-indexeddb",
     "y-lambdawebsocket": "libs/y-lambdawebsocket",
     "y-websocket": "libs/y-websocket",
-    "import": "libs/import"
+    "import": "libs/import",
+    "client-config": "libs/client-config"
   },
   "defaultProject": "frontend"
 }

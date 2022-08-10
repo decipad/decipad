@@ -244,6 +244,9 @@
     },
     "import": {
       "tags": []
+    },
+    "client-config": {
+      "tags": []
     }
   }
 }

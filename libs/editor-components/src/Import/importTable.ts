@@ -1,5 +1,15 @@
 /* eslint-disable no-loop-func */
+import { Path } from 'slate';
 import {
+  getNode,
+  insertNodes,
+  removeNodes,
+  withoutNormalizing,
+} from '@udecode/plate';
+import { nanoid } from 'nanoid';
+import {
+  ELEMENT_IMPORT,
+  ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TABLE_VARIABLE_NAME,
   ELEMENT_TD,
@@ -13,9 +23,7 @@ import {
   TableRowElement,
 } from '@decipad/editor-types';
 import { Computer, Result, SerializedType } from '@decipad/computer';
-import { Path } from 'slate';
-import { getNode, setNodes } from '@udecode/plate';
-import { nanoid } from 'nanoid';
+import { isElementOfType, requirePathBelowBlock } from '@decipad/editor-utils';
 
 interface ImportTableProps {
   editor: MyEditor;
@@ -83,7 +91,7 @@ const tableElement = (
 ): TableElement => {
   return {
     id: blockId,
-    type: 'table',
+    type: ELEMENT_TABLE,
     children: [
       {
         type: ELEMENT_TABLE_CAPTION,
@@ -124,9 +132,15 @@ export const importTable = ({
   computer,
 }: ImportTableProps): void => {
   const importElement = getNode<ImportElement>(editor, path);
-  if (importElement) {
-    setNodes(editor, tableElement(importElement.id, computer, table), {
-      at: path,
-    });
+  if (importElement && isElementOfType(importElement, ELEMENT_IMPORT)) {
+    const t = tableElement(importElement.id, computer, table);
+    if (importElement) {
+      withoutNormalizing(editor, () => {
+        insertNodes(editor, t, {
+          at: requirePathBelowBlock(editor, path),
+        });
+        removeNodes(editor, { at: path });
+      });
+    }
   }
 };
