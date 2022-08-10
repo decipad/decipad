@@ -35,6 +35,7 @@ export const ELEMENT_INPUT = 'input';
 
 // Inlines
 export const ELEMENT_BUBBLE = 'bubble';
+export const ELEMENT_NUMBER_BUBBLE = 'number_bubble';
 
 // tables
 export const ELEMENT_TABLE_INPUT = 'table-input'; // legacy

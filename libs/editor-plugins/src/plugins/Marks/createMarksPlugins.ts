@@ -16,6 +16,7 @@ import { isEnabled } from '@decipad/feature-flags';
 import {
   createMagicNumberPlugin,
   createValueBubblePlugin,
+  createNumberBubblePlugin
 } from '../MagicNumber';
 
 export type StrictPlugin = WithRequired<
@@ -72,6 +73,9 @@ const valueBubblePlugin = () =>
     : [
         withHotkeyRestrictedToAllowedBlocks(
           createValueBubblePlugin() as StrictPlugin
+        ),
+        withHotkeyRestrictedToAllowedBlocks(
+          createNumberBubblePlugin() as StrictPlugin
         ),
       ];
 
