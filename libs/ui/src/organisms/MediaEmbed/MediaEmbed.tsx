@@ -9,7 +9,7 @@ import {
   useMediaStore,
 } from '@udecode/plate';
 import { ComponentProps, FC, ReactNode } from 'react';
-import {
+import type {
   MediaEmbedElement,
   MyElement,
   PlateComponent,
