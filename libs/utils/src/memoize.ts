@@ -9,7 +9,7 @@ export function memoize<Args extends unknown[], Ret>(
   const cache = new WeakMap<object, Ret>();
   return (...args) => {
     const key = args[0];
-    if (key == null || typeof key !== 'object') {
+    if (key == null || typeof key !== 'object' || typeof key !== 'string') {
       throw new Error(`memoize: invalid cache key ${key}`);
     } else if (cache.has(key)) {
       return cache.get(key) as Ret;
