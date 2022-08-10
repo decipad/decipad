@@ -7,9 +7,12 @@ import {
 import { getNodeString } from '@udecode/plate';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { DraggableBlock } from '@decipad/editor-components';
-import { code, cssVar } from '@decipad/ui';
-import { css } from '@emotion/react';
+import { organisms } from '@decipad/ui';
+
+import _ from 'lodash';
 import { evalUnsafeCode } from './evalUnsafeCode';
+
+const evalUnsafeCodeDebounced = _.debounce(evalUnsafeCode, 250);
 
 export const EvalCodeArea: PlateComponent = (props) => {
   const editor = useTEditorRef();
@@ -18,24 +21,15 @@ export const EvalCodeArea: PlateComponent = (props) => {
   const updateResult = useElementMutatorCallback(editor, element, 'result');
 
   useEffect(
-    () => evalUnsafeCode(unsafeCode, updateResult),
+    () => evalUnsafeCodeDebounced(unsafeCode, updateResult),
     [updateResult, unsafeCode]
   );
 
   return (
-    <DraggableBlock blockKind="codeLine" element={element}>
-      <div css={containerStyles} {...props.attributes} spellCheck={false}>
-        {props.children}
-      </div>
-    </DraggableBlock>
+    <div {...props.attributes}>
+      <DraggableBlock blockKind="codeLine" element={element}>
+        <organisms.EvalCodeArea>{props.children}</organisms.EvalCodeArea>
+      </DraggableBlock>
+    </div>
   );
 };
-
-const containerStyles = css(code, {
-  gridArea: 'code',
-
-  marginTop: '16px',
-  padding: '4px 10px',
-  borderRadius: '10px',
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
-});
