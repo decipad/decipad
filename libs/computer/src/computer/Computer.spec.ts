@@ -17,6 +17,7 @@ import {
   unparsedProgram,
 } from '../testUtils';
 import { ComputeRequest, UnparsedBlock } from '../types';
+import { getPillName } from '../pills';
 import { Computer } from './Computer';
 
 let computer: Computer;
@@ -144,6 +145,21 @@ describe('caching', () => {
         "block-1/0 -> undefined",
         "block-3/0 -> 1",
         "block-2/0 -> 3",
+      ]
+    `);
+  });
+});
+
+describe('pills', () => {
+  it('supports pills', async () => {
+    expect(
+      await computeOnTestComputer({
+        program: getUnparsed(getPillName('block-1'), '1 + 1'),
+      })
+    ).toMatchInlineSnapshot(`
+      Array [
+        "block-1/0 -> 2",
+        "block-0/0 -> 2",
       ]
     `);
   });
