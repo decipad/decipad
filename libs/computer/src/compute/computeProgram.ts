@@ -17,10 +17,10 @@ import { InBlockResult, ValueLocation } from '../types';
 import { getAllBlockLocations, getStatement } from '../utils';
 import { getVisibleVariables } from './getVisibleVariables';
 
-/*
- - Skip cached stuff
- - Infer this statement
- - Evaluate the statement if it's not a type error
+/**
+ * - Skip cached stuff
+ * - Infer this statement
+ * - Evaluate the statement if it's not a type error
  */
 const computeStatement = async (
   program: AST.Block[],

@@ -1,10 +1,6 @@
 import { AST, RuntimeError } from '@decipad/language';
 import { ComputationRealm } from '../computer/ComputationRealm';
-import {
-  deeperProgram,
-  programContainingError,
-  simplifyInBlockResults,
-} from '../testUtils';
+import { deeperProgram, programContainingError, simplifyInBlockResults } from '../testUtils';
 import { computeProgram, resultFromError } from './computeProgram';
 
 const testCompute = async (program: AST.Block[]) =>

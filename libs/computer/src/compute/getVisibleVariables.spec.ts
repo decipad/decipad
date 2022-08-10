@@ -8,15 +8,15 @@ it('finds variables that are in the context', async () => {
 
   expect(getVisibleVariables(program, 'block-2', inferContext))
     .toMatchInlineSnapshot(`
-    Object {
-      "global": Set {
-        "A",
-        "Table",
-        "Table.Col",
-      },
-      "local": Set {
-        "Col",
-      },
-    }
-  `);
+      Object {
+        "global": Set {
+          "A",
+          "Table",
+          "Table.Col",
+        },
+        "local": Set {
+          "Col",
+        },
+      }
+    `);
 });
