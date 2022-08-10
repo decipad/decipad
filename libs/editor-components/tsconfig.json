@@ -13,6 +13,7 @@
     { "path": "../client-events" },
     { "path": "../react-contexts" },
     { "path": "../computer" },
-    { "path": "../import" }
+    { "path": "../import" },
+    { "path": "../format" }
   ]
 }

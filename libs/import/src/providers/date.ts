@@ -1,4 +1,5 @@
-import { parseISO } from 'date-fns';
+import { getDefined } from '@decipad/utils';
+import { parse } from 'date-fns';
 
 type DateGranularity =
   | 'millisecond'
@@ -21,12 +22,18 @@ const granularityRank = new Map(
   })
 ) as Map<DateGranularity, number>;
 
-export function parseDate(value: string): number | null {
-  const d = parseISO(value);
-  if (Number.isNaN(d.valueOf())) {
-    return null;
-  }
-  return d.getTime();
+function isValidDate(d: Date | undefined): d is Date {
+  return d != null && !Number.isNaN(d.valueOf());
+}
+
+export function parseDate(value: string): number | undefined {
+  const formats = ['P', 'dd/MM/yyyy', 'PP', 'Pp', 'PPpp', 'PPPpp', 'PPPPpp'];
+  let d: Date | undefined;
+  do {
+    const format = getDefined(formats.shift());
+    d = parse(value, format, new Date());
+  } while (formats.length > 0 && !isValidDate(d));
+  return isValidDate(d) ? d.getTime() : undefined;
 }
 
 export function dateGranularityFromString(value: string): DateGranularity {

@@ -4,7 +4,6 @@ import { sheetNumericIdToSheetName } from './sheetNumericIdToSheetName';
 
 export async function getDataUrlFromSheetUrl(sheetUrl: URL): Promise<URL> {
   const { googleSheets } = thirdParty();
-  console.log('getDataUrlFromSheetUrl', sheetUrl);
   const match = sheetUrl.pathname.match(/^\/spreadsheets\/d\/([^/]+)\/edit/);
   if (!match) {
     throw new Error(`Could not extract sheet id from ${sheetUrl}`);

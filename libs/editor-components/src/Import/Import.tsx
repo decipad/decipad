@@ -10,6 +10,7 @@ import { molecules } from '@decipad/ui';
 import { tryImport } from '@decipad/import';
 import { Result } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
+import { formatError } from '@decipad/format';
 import { DraggableBlock } from '../block-management';
 import { importTable } from './importTable';
 
@@ -29,9 +30,7 @@ export const Import: PlateComponent = ({ attributes, element }) => {
       if (!fetched && !fetching) {
         setFetching(true);
         try {
-          const res = await tryImport(element.source, new URL(element.url));
-          console.log('result:', res);
-          setResult(res);
+          setResult(await tryImport(element.source, new URL(element.url)));
         } catch (err) {
           setError((err as Error).message);
         } finally {
@@ -43,6 +42,9 @@ export const Import: PlateComponent = ({ attributes, element }) => {
   }, [element.source, element.url, fetched, fetching]);
 
   useEffect(() => {
+    if (result?.type.kind === 'type-error') {
+      setError(formatError('en-US', result.type.errorCause));
+    }
     if (result && result.type.kind !== 'table') {
       setError('Expected result to be a table');
       return;
