@@ -1,26 +1,43 @@
-import { Result } from '@decipad/computer';
-import { PlateComponent } from '@decipad/editor-types';
-import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
+import {
+  PlateComponent,
+  RichText,
+  useTEditorRef,
+  MyEditor,
+  MyNode,
+  MyElement,
+} from '@decipad/editor-types';
+import {
+  useComputer,
+  useEditorChange,
+  useIsEditorReadOnly,
+  useResult,
+} from '@decipad/react-contexts';
 import { atoms } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
+import { Element, Path } from 'slate';
+import { findNodePath, getNode, getNodeString } from '@udecode/plate';
+import { useState } from 'react';
 import { useObservable } from 'rxjs-hooks';
+import { magicNumberId } from '@decipad/editor-utils';
+import { getDefined } from '@decipad/utils';
 
-export const MagicNumber: PlateComponent = ({ attributes, text, children }) => {
+export const MagicNumber: PlateComponent = ({
+  attributes,
+  text: _text,
+  children,
+}) => {
   const computer = useComputer();
-  const exp = text?.text ?? '';
-  const [result, setResult] = useState<Result.Result | null>(null);
-  useEffect(() => {
-    const sub = computer.expressionResultFromText$(exp).subscribe(setResult);
-    return () => sub.unsubscribe();
-  }, [computer, exp]);
+  const readOnly = useIsEditorReadOnly();
+  const text = getDefined(_text);
+  const exp = getNodeString(text);
+
+  const blockId = useMagicNumberId(text);
+
+  const result = useResult(blockId)?.results[0];
 
   const loadingState =
     result?.type?.kind === 'type-error' ||
-    (result?.type?.kind === 'number' &&
-      result?.type?.unit?.args[0].unit === exp);
-
-  const readOnly = useIsEditorReadOnly();
+    (result?.type?.kind === 'number' && result?.type?.unit?.[0].unit === exp);
 
   const defBlockId = useObservable(() => computer.getBlockId$(exp));
 
@@ -29,6 +46,7 @@ export const MagicNumber: PlateComponent = ({ attributes, text, children }) => {
       <atoms.MagicNumber
         loadingState={loadingState}
         result={result}
+        expression={exp}
         onClick={() => {
           // if it's a variable name, we can navigate to it.
           if (typeof defBlockId === 'string') {
@@ -45,3 +63,42 @@ export const MagicNumber: PlateComponent = ({ attributes, text, children }) => {
     </span>
   );
 };
+
+function myGetNode(editor: MyEditor, path: Path): MyNode | null {
+  let node: MyNode | null = null;
+  try {
+    node = getNode<MyNode>(editor, path);
+  } catch (err) {
+    // do nothing
+  }
+  return node;
+}
+
+/** Get the ID of the magic number, comprised of paragraph and index */
+function useMagicNumberId(text: RichText) {
+  const editor = useTEditorRef();
+  const [magicNumberBlockId, setMagicNumberBlockId] = useState<string>('');
+
+  useEditorChange(setMagicNumberBlockId, (): string => {
+    const path = findNodePath(editor, text);
+
+    if (!path) return '';
+
+    let pathOfElement = path;
+    while (pathOfElement.length) {
+      const node = myGetNode(editor, pathOfElement);
+      if (Element.isElement(node)) {
+        break;
+      }
+      pathOfElement = Path.parent(pathOfElement);
+    }
+    const element = myGetNode(editor, pathOfElement);
+
+    if (element) {
+      return magicNumberId(element as MyElement, path[path.length - 1]);
+    }
+    return '';
+  });
+
+  return magicNumberBlockId;
+}
