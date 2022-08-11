@@ -8,9 +8,6 @@ import {
 import { createPlateEditor } from '@udecode/plate';
 import { insertInputBelow } from './input';
 
-const getAvailableIdentifier = (prefix: string, start: number) =>
-  `${prefix}${start}`;
-
 let editor: MyEditor;
 beforeEach(() => {
   editor = createPlateEditor();
@@ -21,13 +18,13 @@ beforeEach(() => {
 
 describe('insertInputBelow', () => {
   it('inserts an input element', () => {
-    insertInputBelow(editor, [0], getAvailableIdentifier);
+    insertInputBelow(editor, [0]);
     expect(editor.children[1]).toMatchObject({
       type: ELEMENT_VARIABLE_DEF,
       children: [
         {
           type: ELEMENT_CAPTION,
-          children: [{ text: 'Input1' }],
+          children: [{ text: '' }],
         },
         {
           type: ELEMENT_EXPRESSION,
