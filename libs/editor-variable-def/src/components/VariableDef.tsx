@@ -9,6 +9,7 @@ import {
   VariableSliderElement,
 } from '@decipad/editor-types';
 import {
+  getExistingType,
   insertNodeIntoColumns,
   safeDelete,
   useElementMutatorCallback,
@@ -49,6 +50,16 @@ export const VariableDef: PlateComponent = ({
 
   const onAdd = useCallback(() => {
     const at = findNodePath(editor, element);
+    const count = getExistingType(
+      editor,
+      ELEMENT_VARIABLE_DEF,
+      element.variant
+    );
+    const name =
+      element.variant === 'expression'
+        ? `Input${count + 1}`
+        : `Slider${count + 1}`;
+
     if (at) {
       insertNodeIntoColumns(
         editor,
@@ -58,7 +69,7 @@ export const VariableDef: PlateComponent = ({
           children: [
             {
               type: ELEMENT_CAPTION,
-              children: [{ text: '' }],
+              children: [{ text: name }],
             },
             {
               type: ELEMENT_EXPRESSION,
