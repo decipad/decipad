@@ -6,13 +6,10 @@ import {
   MyNode,
 } from '@decipad/editor-types';
 import { requireCollapsedSelection } from '@decipad/editor-utils';
-import { ELEMENT_PARAGRAPH, getAboveNode, getEditorString, getPreviousNode, insertNodes, isText } from '@udecode/plate';
+import { ELEMENT_PARAGRAPH, getAboveNode, getEditorString, insertNodes, isText } from '@udecode/plate';
 
 const insertBubble = (digit: string) => (editor: MyEditor): void => {
   const cursor = requireCollapsedSelection(editor);
-  const prevNode = getPreviousNode(editor, {
-    at: cursor.path
-  });
   const text = getEditorString(editor, {
     anchor: {
       offset: 0,
@@ -20,7 +17,7 @@ const insertBubble = (digit: string) => (editor: MyEditor): void => {
     },
     focus: cursor
   })
-  console.log({text, cursor, prevNode})
+  console.log({text, cursor})
   
 
   const emptyElement: Omit<BubbleElement, 'id'> = {

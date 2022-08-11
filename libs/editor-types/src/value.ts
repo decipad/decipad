@@ -26,7 +26,7 @@ import {
   InteractiveElement,
   MarkKind,
 } from '.';
-import { ELEMENT_POWER_TABLE, ELEMENT_VARIABLE_DEF } from './element-kinds';
+import { ELEMENT_NUMBER_BUBBLE, ELEMENT_POWER_TABLE, ELEMENT_VARIABLE_DEF } from './element-kinds';
 import {
   CaptionElement,
   ExpressionElement,
@@ -140,6 +140,11 @@ export interface BubbleFormula {
   expression: string;
 }
 
+export interface NumberBubbleElement extends BaseElement {
+  type: typeof ELEMENT_NUMBER_BUBBLE;
+  children: PlainTextChildren;
+}
+
 export interface BubbleElement extends BaseElement {
   type: typeof ELEMENT_BUBBLE;
   formula: BubbleFormula;
@@ -214,6 +219,7 @@ export type MyValue = [
     | ParagraphElement
     | BlockquoteElement
     | BubbleElement
+    | NumberBubbleElement
     | CalloutElement
     | DividerElement
     | ImageElement
