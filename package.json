@@ -12,6 +12,7 @@
   "engines": {
     "node": "=16"
   },
+  "sideEffects": false,
   "scripts": {
     "start": "yarn serve:all",
     "serve:all": "run-p serve:backend serve:frontend",
