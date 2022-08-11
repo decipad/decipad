@@ -208,7 +208,7 @@ export type BlockElement =
   | PowerTableHeaderRowElement
   | PowerTableHeader
   | TableColumnFormulaElement;
-type InlineElement = LinkElement | BubbleElement;
+type InlineElement = LinkElement | BubbleElement | NumberBubbleElement;
 
 export type MyValue = [
   H1Element,

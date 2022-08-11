@@ -22,7 +22,7 @@ const insertBubble = (digit: string) => (editor: MyEditor): void => {
 
   const emptyElement: Omit<BubbleElement, 'id'> = {
     type: ELEMENT_NUMBER_BUBBLE,
-    children: [{ text: digit }],
+    children: [{ text: '' }],
   };
 
   insertNodes(editor, emptyElement as BubbleElement, { match: isText });

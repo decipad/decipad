@@ -1,9 +1,10 @@
-import { ELEMENT_NUMBER_BUBBLE, PlateComponent, useTEditorState } from '@decipad/editor-types';
-import { focusAndSetSelection, isElementOfType, requireCollapsedSelection} from '@decipad/editor-utils';
+import { ELEMENT_NUMBER_BUBBLE, MyEditor, NumberBubbleElement, PlateComponent, useTEditorState } from '@decipad/editor-types';
+import { isElementOfType, requireCollapsedSelection} from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { atoms } from '@decipad/ui';
-import { findNodePath, getStartPoint, getNextNode, getNodeElements, getNodeEntry, getParentNode, getPointAfter, insertText, isElementEmpty, isSelectionExpanded, setSelection } from '@udecode/plate';
+import { getStartPoint, getNextNode, getParentNode, getPointAfter, insertText, isElementEmpty, isSelectionExpanded, setSelection, insertNodes, isText } from '@udecode/plate';
+import { BasePoint } from 'slate';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 
@@ -24,22 +25,43 @@ export const Paragraph: PlateComponent = ({
   const selected = useSelected();
 
 
+  const breakOutOfBubble = (editor: MyEditor, cursor: BasePoint) => {
+    const nextNode = getNextNode(editor, {at: cursor})
+      if(nextNode){
+      const point = getStartPoint(editor, nextNode[1]);
+      setSelection(editor, {anchor: point, focus: point})
+      insertText(editor, ' ')
+    }
+  }
+
+  const insertNumberBubble = (editor: MyEditor, event: KeyboardEvent, cursor: BasePoint) => {
+  console.log('XXXXXXXXXXX insertNumberBubble')
+    const emptyElement: Omit<NumberBubbleElement, 'id'> = {
+      type: ELEMENT_NUMBER_BUBBLE,
+      children: [{ text: event.key }],
+    };
+    insertNodes(editor, emptyElement as NumberBubbleElement);
+    //const nextNode = getNextNode(editor, {at: cursor});
+    //const point = getStartPoint(editor, nextNode[1])
+    //setSelection(editor, {anchor: point, focus: point})
+  }
 
   const onKeyDown = (event: KeyboardEvent) => {
+  console.log('XXXXXXXXXXX onKeyDown')
     if(editor.selection){
       const cursor = requireCollapsedSelection(editor); // change to getCollapsedSelection (no throw)
       const parentNode = getParentNode(editor, cursor);
 
       if(parentNode){
         const [node] = parentNode;
-        //const flag = isElementOfType(node, ELEMENT_NUMBER_BUBBLE)
-        if(node && isElementOfType(node, ELEMENT_NUMBER_BUBBLE) && !event.key.match(/^([0-9.,\/]|Backspace)$/) && event.key.length){
-          const nextNode = getNextNode(editor, {at: cursor})
-          //focusAndSetSelection(editor, nextNode[1])
-          const point = getStartPoint(editor, nextNode[1]);
-          setSelection(editor, {anchor: point, focus: point})
-          insertText(editor, ' ')
-          //event.preventDefault();
+        const isBubble = isElementOfType(node, ELEMENT_NUMBER_BUBBLE);
+
+        console.log('XXXXXXXX', {node, isBubble, key: event.key});
+        if(node && isBubble && !event.key.match(/^([0-9.,\/]|Backspace)$/)){
+          breakOutOfBubble(editor, cursor);
+        }
+        else if(node && !isBubble && event.key.match(/[0-9]/)){
+          insertNumberBubble(editor, event, cursor);
         }
       }
     }

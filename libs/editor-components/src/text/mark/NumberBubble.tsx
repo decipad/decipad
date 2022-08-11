@@ -1,6 +1,7 @@
 import {
   BubbleElement,
   ELEMENT_BUBBLE,
+  NumberBubbleElement,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
@@ -18,7 +19,7 @@ export const NumberBubble: PlateComponent = ({
   ...rest
 }) => {
   const editor = useTEditorRef();
-  const element = getDefined(rest?.element as BubbleElement);
+  const element = getDefined(rest?.element as NumberBubbleElement);
 
   const blockId = element.id;
   const updateValue = useElementMutatorCallback(editor, element, 'formula');
