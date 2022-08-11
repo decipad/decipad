@@ -6,14 +6,13 @@ export type {
   SerializedType,
   SerializedTypes,
   SerializedTypeKind,
-  SerializedUnits,
+  Unit,
   Time,
   Token,
 } from '@decipad/language';
 
 export {
   convertToMultiplierUnit,
-  deserializeUnit,
   identifierRegExpGlobal,
   InferError,
   isExpression,
@@ -23,19 +22,14 @@ export {
   Result,
   STATEMENT_SEP_TOKEN_TYPE,
   prettyPrintAST,
-  normalizeUnitsOf,
+  normalizeUnits,
   serializeResult,
   tokenize,
   CompareValues,
   getBuiltinsForAutocomplete,
 } from '@decipad/language';
 
-export type {
-  AutocompleteName,
-  FUnit,
-  FUnits,
-  ErrSpec,
-} from '@decipad/language';
+export type { AutocompleteName, ErrSpec } from '@decipad/language';
 export * from './computer';
 
 export * from './reporting';

@@ -1,3 +1,4 @@
+import { F } from '@decipad/fraction';
 import { TableCellType } from '@decipad/editor-types';
 import { prettyPrintAST } from '@decipad/computer';
 import { getDefined } from '@decipad/utils';
@@ -17,24 +18,20 @@ it('turns cells into AST nodes', () => {
     testParseCell(
       {
         kind: 'number',
-        unit: {
-          type: 'units',
-          args: [
-            {
-              exp: { n: 1n, d: 1n, s: 1n },
-              known: false,
-              multiplier: { n: 1n, d: 1n, s: 1n },
-              unit: 'bananas',
-            },
-
-            {
-              exp: { n: 2n, d: 1n, s: -1n },
-              known: true,
-              multiplier: { n: 1000n, d: 1n, s: 1n },
-              unit: 'm',
-            },
-          ],
-        },
+        unit: [
+          {
+            exp: F(1),
+            known: false,
+            multiplier: F(1),
+            unit: 'bananas',
+          },
+          {
+            exp: F(-2),
+            known: true,
+            multiplier: F(1000),
+            unit: 'm',
+          },
+        ],
       },
 
       '123'
@@ -47,24 +44,20 @@ it('turns cells into AST nodes', () => {
     testParseCell(
       {
         kind: 'number',
-        unit: {
-          type: 'units',
-          args: [
-            {
-              exp: { n: 1n, d: 1n, s: 1n },
-              known: true,
-              multiplier: { n: 1n, d: 1n, s: 1n },
-              unit: 'm',
-            },
-
-            {
-              exp: { n: 1n, d: 1n, s: 1n },
-              known: true,
-              multiplier: { n: 1n, d: 1n, s: 1n },
-              unit: 's',
-            },
-          ],
-        },
+        unit: [
+          {
+            exp: F(1),
+            known: true,
+            multiplier: F(1),
+            unit: 'm',
+          },
+          {
+            exp: F(1),
+            known: true,
+            multiplier: F(1),
+            unit: 's',
+          },
+        ],
       },
 
       '123'
