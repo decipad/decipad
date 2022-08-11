@@ -115,7 +115,6 @@ export const TableData = ({
   lastBeforeMoreRowsHidden = false,
   alignRight,
   children,
-  onDragStart,
   ...props
 }: TableDataProps): ReturnType<FC> => {
   const existingRef =
