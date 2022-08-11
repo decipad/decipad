@@ -11,6 +11,9 @@ import { createPlateEditor } from '@udecode/plate';
 
 import { insertInputBelow, insertSliderInputBelow } from './input';
 
+const getAvailableIdentifier = (prefix: string, start: number) =>
+  `${prefix}${start}`;
+
 let editor: MyEditor;
 beforeEach(() => {
   editor = createPlateEditor();
