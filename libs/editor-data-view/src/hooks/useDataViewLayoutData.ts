@@ -59,6 +59,7 @@ export const group = (
       ResultTransforms.slice(column, start, end + 1)
     );
     const selfHighlight$ = new BehaviorSubject<boolean>(false);
+
     const sRow =
       columnIndex > 0 &&
       (!restDataSlice || !restDataSlice[0] || restDataSlice[0].rowCount < 2)
@@ -75,7 +76,7 @@ export const group = (
       type,
       children: [
         ...group(restDataSlice, restOfTypes, columnIndex + 1, selfHighlight$),
-        sRow,
+        !restDataSlice[0] ? sRow : null,
       ].filter(Boolean) as DataGroup[],
       columnIndex,
       selfHighlight$,

@@ -51,6 +51,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
       }),
     [groups]
   );
+
   return (
     <>
       {table.map((row, index) => (

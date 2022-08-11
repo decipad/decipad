@@ -57,12 +57,13 @@ export function DataViewColumnHeader<TAggregation extends string>({
           ref={connectDragSource}
           css={dataViewColumnHeaderSelectWrapperStyles}
         >
+          {name}
+
           <Select
             options={availableAggregations}
             value={selectedAggregation}
             onChange={onAggregationChange}
           ></Select>
-          {name}
 
           <div>{children}</div>
         </div>

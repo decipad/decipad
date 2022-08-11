@@ -24,7 +24,6 @@ import { SerializedType } from '@decipad/computer';
 import { nanoid } from 'nanoid';
 import { dequal } from 'dequal';
 import { Observable, Subject } from 'rxjs';
-import { defaultAggregationTypeForColumnOf } from '../utils/defaultAggregationTypeForColumnOf';
 
 interface Column {
   name: string;
@@ -106,9 +105,7 @@ export const useDataViewActions = (
                 editor,
                 {
                   cellType: matchingDataColumn.type,
-                  aggregation: defaultAggregationTypeForColumnOf(
-                    matchingDataColumn.type
-                  ),
+                  aggregation: undefined,
                 },
                 { at: columnPath }
               );
@@ -137,7 +134,7 @@ export const useDataViewActions = (
                 cellType: column.type,
                 name: column.name,
                 children: [{ text: '' }],
-                aggregation: defaultAggregationTypeForColumnOf(column.type),
+                aggregation: undefined,
               };
               insertNodes(editor, newHeader, { at: headerPath });
               nextColumnIndex += 1;

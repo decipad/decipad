@@ -92,7 +92,7 @@ export const DataView: FC<DataViewProps> = ({
       >
         <div css={tableCaptionWrapperStyles}>{caption}</div>
         <VariableNameSelector
-          label="table"
+          label="Table"
           variableNames={availableVariableNames}
           selectedVariableName={variableName}
           onChangeVariableName={onChangeVariableName}
