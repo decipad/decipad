@@ -74,9 +74,9 @@ const valueBubblePlugin = () =>
         withHotkeyRestrictedToAllowedBlocks(
           createValueBubblePlugin() as StrictPlugin
         ),
-        //withHotkeyRestrictedToAllowedBlocks(
-        //  createNumberBubblePlugin() as StrictPlugin
-        //),
+        withHotkeyRestrictedToAllowedBlocks(
+          createNumberBubblePlugin() as StrictPlugin
+        ),
       ];
 
 export const createMarksPlugins = (): StrictPlugin[] => [

@@ -3,8 +3,8 @@ import { isElementOfType, requireCollapsedSelection} from '@decipad/editor-utils
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { atoms } from '@decipad/ui';
-import { getStartPoint, getNextNode, getParentNode, getPointAfter, insertText, isElementEmpty, isSelectionExpanded, setSelection, insertNodes, isText } from '@udecode/plate';
-import { BasePoint } from 'slate';
+import { getStartPoint, getNextNode, getParentNode, getPointAfter, insertText, isElementEmpty, isSelectionExpanded, setSelection, insertNodes, isText, splitNodes } from '@udecode/plate';
+import { BasePoint, Path } from 'slate';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 
@@ -38,8 +38,10 @@ export const Paragraph: PlateComponent = ({
   console.log('XXXXXXXXXXX insertNumberBubble')
     const emptyElement: Omit<NumberBubbleElement, 'id'> = {
       type: ELEMENT_NUMBER_BUBBLE,
-      children: [{ text: event.key }],
+      children: [{ text: '' }],
     };
+    console.log({sel: editor.selection})
+    //debugger;
     insertNodes(editor, emptyElement as NumberBubbleElement);
     //const nextNode = getNextNode(editor, {at: cursor});
     //const point = getStartPoint(editor, nextNode[1])

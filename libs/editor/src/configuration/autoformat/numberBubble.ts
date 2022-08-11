@@ -4,28 +4,18 @@ import {
   MyAutoformatRule,
   MyEditor,
   MyNode,
+  NumberBubbleElement,
 } from '@decipad/editor-types';
 import { requireCollapsedSelection } from '@decipad/editor-utils';
 import { ELEMENT_PARAGRAPH, getAboveNode, getEditorString, insertNodes, isText } from '@udecode/plate';
 
 const insertBubble = (digit: string) => (editor: MyEditor): void => {
-  const cursor = requireCollapsedSelection(editor);
-  const text = getEditorString(editor, {
-    anchor: {
-      offset: 0,
-      path: cursor.path.slice(0,-1)
-    },
-    focus: cursor
-  })
-  console.log({text, cursor})
-  
-
-  const emptyElement: Omit<BubbleElement, 'id'> = {
+  const emptyElement: Omit<NumberBubbleElement, 'id'> = {
     type: ELEMENT_NUMBER_BUBBLE,
-    children: [{ text: '' }],
+    children: [{ text: digit }],
   };
 
-  insertNodes(editor, emptyElement as BubbleElement, { match: isText });
+  insertNodes(editor, emptyElement as NumberBubbleElement, { match: isText });
 };
 
 const query = (editor: MyEditor) => {

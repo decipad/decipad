@@ -36,6 +36,6 @@ export const autoformatRules = [
   ...autoformatLinks,
   ...autoformatImages,
   ...autoformatBubbles,
-  ...numberBubbles,
+  //...numberBubbles,
   ...rulesForbiddenInCodeLines,
 ] as MyAutoformatRule[];
