@@ -96,6 +96,7 @@
     "@graphql-tools/schema": "^8.3.10",
     "@hapi/boom": "^10.0.0",
     "@lhci/cli": "0.9.x",
+    "@mixer/postmessage-rpc": "^1.1.4",
     "@radix-ui/react-dropdown-menu": "^1.0.0",
     "@radix-ui/react-hover-card": "^0.1.5",
     "@radix-ui/react-popover": "^0.1.6",
@@ -219,6 +220,7 @@
     "vega-lib": "^4.4.0",
     "vega-lite": "^5.2.0",
     "web-vitals": "^2.1.4",
+    "worker-loader": "^3.0.8",
     "y-protocols": "^1.0.5",
     "yjs": "^13.5.38",
     "zustand": "^4.0.0-rc.1"

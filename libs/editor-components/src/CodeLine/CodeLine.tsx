@@ -11,6 +11,7 @@ import {
 import { useComputer, useResult } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { isNodeEmpty, organisms } from '@decipad/ui';
+import { test } from '@decipad/live-connect';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
@@ -89,3 +90,5 @@ function getSyntaxError(line: IdentifiedResult | null) {
         url: docs({}).page({ name: 'errors' }).$,
       };
 }
+
+test();

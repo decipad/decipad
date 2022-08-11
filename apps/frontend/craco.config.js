@@ -82,6 +82,18 @@ module.exports = {
         'react/jsx-dev-runtime.js': 'react/jsx-dev-runtime',
       };
 
+      // configure connect web worker entry point
+      config.module.rules.unshift({
+        test: /\.worker\.(j|t)s$/,
+        loader: 'worker-loader',
+        options: {
+          worker: {
+            type: 'SharedWorker',
+          },
+          esModule: false,
+        },
+      });
+
       return config;
     },
   },
