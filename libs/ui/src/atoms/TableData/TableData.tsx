@@ -13,7 +13,6 @@ import {
 } from '../../primitives';
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
-import { DragHandle } from '../../icons/index';
 
 const lineNumberWidth = '22px';
 
@@ -145,29 +144,6 @@ export const TableData = ({
       ]}
       {...props}
     >
-      {draggable && (
-        <div
-          draggable
-          onDragStart={onDragStart as any}
-          className="drag-handle"
-          css={[
-            {
-              display: 'none',
-              position: 'absolute',
-              top: 4,
-              right: 4,
-            },
-          ]}
-        >
-          <button
-            css={{
-              width: '16px',
-            }}
-          >
-            <DragHandle />
-          </button>
-        </div>
-      )}
       {children}
     </Component>
   );
