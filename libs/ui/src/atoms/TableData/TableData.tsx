@@ -81,8 +81,13 @@ const tdEditableFocusedUnselectedStyles = css({
   boxShadow: `inset 0 0 0 2px ${blue300.rgb}`,
 });
 
+const alignRightStyles = css({
+  textAlign: 'right',
+});
+
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   as?: ElementType;
+  alignRight?: boolean;
   isEditable?: boolean;
   isUserContent?: boolean;
   contentEditable?: boolean;
@@ -109,6 +114,7 @@ export const TableData = ({
   disabled = false,
   dropTarget,
   lastBeforeMoreRowsHidden = false,
+  alignRight,
   children,
   onDragStart,
   ...props
@@ -135,6 +141,7 @@ export const TableData = ({
           tdEditableFocusedUnselectedStyles,
         showPlaceholder && tdPlaceholderStyles,
         disabled && tdDisabledStyles,
+        alignRight && alignRightStyles,
       ]}
       {...props}
     >
