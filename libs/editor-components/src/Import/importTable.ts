@@ -1,12 +1,13 @@
 /* eslint-disable no-loop-func */
 import { Path } from 'slate';
+import { nanoid } from 'nanoid';
 import {
   getNode,
   insertNodes,
   removeNodes,
   withoutNormalizing,
 } from '@udecode/plate';
-import { nanoid } from 'nanoid';
+import { format } from 'date-fns';
 import {
   ELEMENT_IMPORT,
   ELEMENT_TABLE,
@@ -24,6 +25,7 @@ import {
 } from '@decipad/editor-types';
 import { Computer, Result, SerializedType } from '@decipad/computer';
 import { isElementOfType, requirePathBelowBlock } from '@decipad/editor-utils';
+import Fraction from '@decipad/fraction';
 
 interface ImportTableProps {
   editor: MyEditor;
@@ -32,10 +34,50 @@ interface ImportTableProps {
   computer: Computer;
 }
 
-const valueToString = (result: Result.OneResult | undefined): string => {
-  if (result == null || typeof result === 'symbol') {
+const valueToString = (result: Result.Result): string => {
+  const { type, value } = result;
+  if (value == null || typeof value === 'symbol') {
     return '';
   }
+  if (type.kind === 'string') {
+    return value as string;
+  }
+  if (type.kind === 'date') {
+    let fmt: string;
+    switch (type.date) {
+      case 'year':
+        fmt = 'yyyy';
+        break;
+      case 'month':
+        fmt = 'yyyy/MM';
+        break;
+      case 'day':
+        fmt = 'yyyy/MM/dd';
+        break;
+      case 'hour':
+        fmt = 'yyyy/MM/dd HH';
+        break;
+      case 'minute':
+        fmt = 'yyyy/MM/dd HH:mm';
+        break;
+      case 'second':
+      case 'millisecond':
+        fmt = 'yyyy/MM/dd HH:mm:ss';
+    }
+    const tof = typeof value;
+    if (tof !== 'bigint') {
+      return '';
+    }
+    const date = new Date(Number(value));
+    return format(date, fmt);
+  }
+
+  if (type.kind === 'number') {
+    if (value instanceof Fraction) {
+      return value.toString();
+    }
+  }
+
   return result.toString();
 };
 
@@ -54,14 +96,18 @@ const cellType = (type: SerializedType): TableCellType => {
 const dataRows = (table: Result.Result<'table'>): TableRowElement[] => {
   let it = -1;
   const rows: TableRowElement[] = [];
+  const { columnTypes } = table.type;
   let hasMoreData = true;
   while (hasMoreData) {
     it += 1;
-    const cells: Array<TableCellElement> = table.value.map((col) => {
+    const cells: Array<TableCellElement> = table.value.map((col, colIndex) => {
       if (col.length < it) {
         hasMoreData = false;
       }
-      const text = valueToString(col[it]);
+      const text = valueToString({
+        type: columnTypes[colIndex],
+        value: col[it],
+      });
       return {
         type: ELEMENT_TD,
         id: nanoid(),

@@ -22,12 +22,22 @@ const granularityRank = new Map(
   })
 ) as Map<DateGranularity, number>;
 
+const formatToGranularity: Record<string, DateGranularity> = {
+  yyyy: 'year',
+  'yyyy/MM': 'month',
+  P: 'day',
+  'dd/MM/yyyy': 'day',
+  PP: 'day',
+  Pp: 'minute',
+  PPpp: 'second',
+};
+
 function isValidDate(d: Date | undefined): d is Date {
   return d != null && !Number.isNaN(d.valueOf());
 }
 
 export function parseDate(value: string): number | undefined {
-  const formats = ['P', 'dd/MM/yyyy', 'PP', 'Pp', 'PPpp', 'PPPpp', 'PPPPpp'];
+  const formats = ['yyyy', 'yyyy/MM', 'P', 'dd/MM/yyyy', 'PP', 'Pp', 'PPpp'];
   let d: Date | undefined;
   do {
     const format = getDefined(formats.shift());
@@ -37,20 +47,13 @@ export function parseDate(value: string): number | undefined {
 }
 
 export function dateGranularityFromString(value: string): DateGranularity {
-  switch (value.length) {
-    case 4:
-      return 'year'; // 2020
-    case 7:
-      return 'month'; // 2020-07
-    case 10:
-      return 'day'; // 2020-07-21
-    case 13:
-      return 'hour'; // 2020-07-21T04
-    case 16:
-      return 'minute'; // 2020-07-21T04:35
-    default:
-      return 'second'; // 2020-07-21T04:35:59
+  for (const [format, granularity] of Object.entries(formatToGranularity)) {
+    const d = parse(value, format, new Date());
+    if (isValidDate(d)) {
+      return granularity;
+    }
   }
+  return 'second'; // what?
 }
 
 export function highestDateGranularity(

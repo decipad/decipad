@@ -4,6 +4,7 @@ import type {
   SerializedTypes,
 } from '@decipad/computer';
 import Fraction from '@decipad/fraction';
+import { getDefined } from '@decipad/utils';
 import { columnNameFromIndex } from './columnNameFromIndex';
 import {
   parseDate,
@@ -15,15 +16,16 @@ import type { Column, Sheet } from './types';
 export function toTable(data: Sheet): Result.Result<'table'> {
   const columns = data.values;
   const columnNames = columns.map((_, i) => columnNameFromIndex(i));
+  const columnTypes = columns.map(columnType);
   return {
     type: {
       kind: 'table',
       tableLength: tableLength(columns),
-      columnTypes: columns.map(columnType),
+      columnTypes,
       columnNames,
       indexName: columnNames[0],
     },
-    value: toValue(columns),
+    value: toValue(columnTypes, columns),
   };
 }
 
@@ -31,10 +33,25 @@ function tableLength(columns: Column[]): number {
   return Math.max(...columns.map((col) => col.length));
 }
 
-function toValue(columns: Column[]): Result.OneResult[][] {
-  return columns.map((col) =>
-    col.map((elem) => (typeof elem === 'number' ? new Fraction(elem) : elem))
-  );
+function toValue(
+  columnTypes: SerializedType[],
+  columnValues: Column[]
+): Result.OneResult[][] {
+  return columnValues.map((col, colIndex) => {
+    const type = columnTypes[colIndex];
+    return col.map((elem) => {
+      switch (type.kind) {
+        case 'number':
+          return new Fraction(elem as number);
+        case 'date':
+          return BigInt(getDefined(parseDate(elem as string)));
+        case 'string':
+          return (elem as string) ?? '';
+        default:
+          return elem.toString();
+      }
+    });
+  });
 }
 
 function columnType(column: Column): SerializedType {
