@@ -1,15 +1,20 @@
 import { RPC } from '@mixer/postmessage-rpc';
 // eslint-disable-next-line import/no-webpack-loader-syntax, import/no-unresolved
-import LiveConnectWorker from 'worker-loader!./LiveConnect.worker';
 
-// interface StartWorkerResult {
-//   worker: Worker;
-//   rpc: RPC;
-// }
+interface StartWorkerResult {
+  worker: Worker;
+  rpc: RPC;
+}
 
-export const startWorker = async () => {
+export const startWorker = async (): Promise<StartWorkerResult> => {
   console.log('starting worker...');
-  const worker = new LiveConnectWorker();
+  const worker = new Worker(new URL('./LiveConnect.worker', import.meta.url));
+
+  // worker.addEventListener('message', (m) => {
+  //   console.log('[client] received message', m);
+  // });
+
+  // worker.postMessage('hey!');
 
   const rpc = new RPC({
     target: {
@@ -23,7 +28,7 @@ export const startWorker = async () => {
         console.log('[client]: readMessages');
         const listener = (ev: MessageEvent) => {
           console.log('[client] received message', ev.data);
-          cb({ ...ev, origin: '*' });
+          cb(ev);
         };
         worker.addEventListener('message', listener);
 
@@ -33,7 +38,7 @@ export const startWorker = async () => {
     serviceId: 'live-connect',
   });
 
-  console.log('worker', worker);
+  // console.log('worker', worker);
 
   return { worker, rpc };
 };

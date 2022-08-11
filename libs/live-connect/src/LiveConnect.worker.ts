@@ -3,6 +3,10 @@ import { RPC } from '@mixer/postmessage-rpc';
 
 console.log('worker HERE...');
 
+// self.addEventListener('message', (m) => {
+//   console.log('[worker message]', m);
+// });
+
 const rpc = new RPC({
   target: {
     postMessage: (data) => {
@@ -26,4 +30,4 @@ const rpc = new RPC({
 
 rpc.expose<{ a: number; b: number }>('add', ({ a, b }) => a + b);
 
-export default self;
+export {};
