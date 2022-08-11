@@ -30,7 +30,7 @@ export const NumberBubble: PlateComponent = ({
       blockId,
       updateValue,
       formula: {
-        name: '',
+        name: `new_${words(1)}`,
         expression: getNodeString(element)
       }
     });
