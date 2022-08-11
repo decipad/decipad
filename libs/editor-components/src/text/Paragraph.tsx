@@ -1,9 +1,9 @@
 import { ELEMENT_NUMBER_BUBBLE, MyEditor, NumberBubbleElement, PlateComponent, useTEditorState } from '@decipad/editor-types';
-import { isElementOfType, requireCollapsedSelection} from '@decipad/editor-utils';
+import { getCollapsedSelection, isElementOfType, requireCollapsedSelection} from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { atoms } from '@decipad/ui';
-import { getStartPoint, getNextNode, getParentNode, insertText, isElementEmpty, isSelectionExpanded, setSelection, insertNodes } from '@udecode/plate';
+import { getStartPoint, getNextNode, getParentNode, insertText, isElementEmpty, isSelectionExpanded, setSelection, insertNodes, getAboveNode } from '@udecode/plate';
 import { BasePoint } from 'slate';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
@@ -45,18 +45,19 @@ export const Paragraph: PlateComponent = ({
 
   const onKeyDown = (event: KeyboardEvent) => {
     if(editor.selection){
-      const cursor = requireCollapsedSelection(editor); // change to getCollapsedSelection (no throw)
-      const parentNode = getParentNode(editor, cursor);
+      const cursor = getCollapsedSelection(editor); // change to getCollapsedSelection (no throw)
+      if(cursor){
+        const nodeEntry = getAboveNode(editor, {at: cursor})
+        if(nodeEntry){
+          const node = nodeEntry[0];
+          const isBubble = isElementOfType(node, ELEMENT_NUMBER_BUBBLE);
 
-      if(parentNode){
-        const [node] = parentNode;
-        const isBubble = isElementOfType(node, ELEMENT_NUMBER_BUBBLE);
-
-        if(node && isBubble && !event.key.match(/^([0-9.,\/]|Backspace)$/)){
-          breakOutOfBubble(editor, cursor);
-        }
-        else if(node && !isBubble && event.key.match(/[0-9]/)){
-          insertNumberBubble(editor);
+          if(isBubble && !event.key.match(/^([0-9.,\/]|Backspace)$/)){
+            breakOutOfBubble(editor, cursor);
+          }
+          else if(!isBubble && event.key.match(/[0-9]/)){
+            insertNumberBubble(editor);
+          }
         }
       }
     }
