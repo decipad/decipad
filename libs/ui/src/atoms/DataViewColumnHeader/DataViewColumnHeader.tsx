@@ -6,7 +6,7 @@ import {
   ConnectDragSource,
   ConnectDropTarget,
 } from 'react-dnd';
-import { getTypeIcon } from '../../utils';
+import { css } from '@emotion/react';
 import { DropLine } from '../DropLine/DropLine';
 import { Select } from '../Select/Select';
 
@@ -24,9 +24,18 @@ export interface DataViewColumnHeaderProps<TAggregation extends string> {
   overDirection?: 'left' | 'right';
 }
 
+const dataViewColumnHeaderStyles = css({
+  whiteSpace: 'nowrap',
+});
+
+const dataViewColumnHeaderSelectWrapperStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+});
+
 export function DataViewColumnHeader<TAggregation extends string>({
   name,
-  type,
   attributes,
   children,
   availableAggregations,
@@ -36,29 +45,25 @@ export function DataViewColumnHeader<TAggregation extends string>({
   connectDropTarget,
   overDirection,
 }: DataViewColumnHeaderProps<TAggregation>): ReturnType<FC> {
-  const Icon = getTypeIcon(type);
-
   return (
-    <th {...attributes}>
+    <th {...attributes} css={dataViewColumnHeaderStyles}>
       {overDirection === 'left' && (
         <div contentEditable={false}>
           <DropLine variant="inline" />
         </div>
       )}
       <div ref={connectDropTarget} contentEditable={false}>
-        <div ref={connectDragSource}>
+        <div
+          ref={connectDragSource}
+          css={dataViewColumnHeaderSelectWrapperStyles}
+        >
+          <Select
+            options={availableAggregations}
+            value={selectedAggregation}
+            onChange={onAggregationChange}
+          ></Select>
           {name}
 
-          <div>
-            <Select
-              options={availableAggregations}
-              value={selectedAggregation}
-              onChange={onAggregationChange}
-            ></Select>
-          </div>
-          <span>
-            <Icon />
-          </span>
           <div>{children}</div>
         </div>
       </div>

@@ -7,7 +7,7 @@ import {
   UserIconKey,
 } from '../../utils';
 import { VariableNameSelector } from '../../molecules';
-import { smallestDesktop } from '../../primitives';
+import { cssVar, p14Regular, smallestDesktop } from '../../primitives';
 import { editorLayout } from '../../styles';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
@@ -21,16 +21,6 @@ const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSli
 const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
 
 const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
-
-const wrapperStyles = css({
-  margin: '0',
-  marginBottom: '8px',
-  paddingBottom: '6px',
-});
-
-const wrapperInnerStyles = css({
-  width: 'min-content',
-});
 
 const tableCaptionWrapperStyles = css({
   width: '100%',
@@ -56,6 +46,16 @@ const tableWrapperStyles = css({
   },
 });
 
+const dataViewTableStyles = css(p14Regular, {
+  'th, td': {
+    padding: '8px',
+    textAlign: 'left',
+  },
+
+  tr: {
+    borderBottom: `1px solid ${cssVar('strongHighlightColor')}`,
+  },
+});
 interface DataViewProps {
   readonly availableVariableNames: string[];
   readonly variableName: string;
@@ -90,22 +90,18 @@ export const DataView: FC<DataViewProps> = ({
           setColor: onChangeColor,
         }}
       >
-        <div css={wrapperStyles}>
-          <div css={wrapperInnerStyles}>
-            <div css={tableCaptionWrapperStyles}>{caption}</div>
-            <VariableNameSelector
-              label="table"
-              variableNames={availableVariableNames}
-              selectedVariableName={variableName}
-              onChangeVariableName={onChangeVariableName}
-            />
-            <div contentEditable={false} css={tableWrapperStyles}>
-              <table>
-                <thead>{thead}</thead>
-                <tbody>{data}</tbody>
-              </table>
-            </div>
-          </div>
+        <div css={tableCaptionWrapperStyles}>{caption}</div>
+        <VariableNameSelector
+          label="table"
+          variableNames={availableVariableNames}
+          selectedVariableName={variableName}
+          onChangeVariableName={onChangeVariableName}
+        />
+        <div contentEditable={false} css={tableWrapperStyles}>
+          <table css={dataViewTableStyles}>
+            <thead>{thead}</thead>
+            <tbody>{data}</tbody>
+          </table>
         </div>
       </TableStyleContext.Provider>
     </div>
