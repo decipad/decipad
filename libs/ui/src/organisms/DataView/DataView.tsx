@@ -7,7 +7,7 @@ import {
   UserIconKey,
 } from '../../utils';
 import { VariableNameSelector } from '../../molecules';
-import { cssVar, smallestDesktop } from '../../primitives';
+import { smallestDesktop } from '../../primitives';
 import { editorLayout } from '../../styles';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
@@ -56,70 +56,6 @@ const tableWrapperStyles = css({
   },
 });
 
-const border = `1px solid ${cssVar('strongHighlightColor')}`;
-const borderRadius = '6px';
-
-const tableBaseStyles = css({
-  // NOTE: border radius on the table does not work with `borderCollapse: collapse`,
-  // that's why we need `borderCollapse: separate` on the table and to style <th>
-  // and <td> separately for borders and border radius.
-  borderCollapse: 'inherit',
-  borderSpacing: '0',
-  tableLayout: 'auto',
-});
-
-// Top border and border-radius, applied to table headers if they exist or to the first table row.
-// Bottom border-radius, applied to the last table row, whether it's inside the tfoot or tbody.
-const borderRadiusStyles = css({
-  '> thead > tr > th:first-of-type, > tbody:not(thead + tbody) > tr:first-of-type > th:first-of-type':
-    {
-      borderTopLeftRadius: borderRadius,
-    },
-  '> thead > tr > th:last-of-type, > tbody:not(thead + tbody) > tr:first-of-type > th:last-of-type':
-    {
-      borderTopRightRadius: borderRadius,
-    },
-  '> tbody > tr:last-of-type > th:last-of-type, > tbody > tr:last-of-type > td:last-of-type':
-    {
-      borderBottomRightRadius: borderRadius,
-    },
-  '> tbody > tr:last-of-type > td:first-child': {
-    borderBottomLeftRadius: borderRadius,
-  },
-});
-
-const innerBorderStyles = css({
-  '> thead > tr > th:not(:last-child), > tfoot > tr > td:not(:last-child)': {
-    borderRight: border,
-  },
-});
-
-const allBorderStyles = css(innerBorderStyles, {
-  '> thead > tr > th': {
-    borderLeft: border,
-  },
-  '> thead > tr > th:last-of-type': {
-    borderRight: border,
-  },
-  '> tbody > tr > th': {
-    borderLeft: border,
-    borderTop: border,
-  },
-  '> tbody > tr > td': {
-    borderTop: border,
-  },
-  '> tbody > tr:last-of-type > td:first-child': {
-    borderLeft: border,
-  },
-  '> tbody > tr:last-of-type > td': {
-    borderBottom: border,
-  },
-  '> thead > tr > th:first-of-type, > tbody > tr > th:last-of-type, > tbody > tr > td:last-of-type':
-    {
-      borderRight: border,
-    },
-});
-
 interface DataViewProps {
   readonly availableVariableNames: string[];
   readonly variableName: string;
@@ -164,9 +100,7 @@ export const DataView: FC<DataViewProps> = ({
               onChangeVariableName={onChangeVariableName}
             />
             <div contentEditable={false} css={tableWrapperStyles}>
-              <table
-                css={[tableBaseStyles, borderRadiusStyles, allBorderStyles]}
-              >
+              <table>
                 <thead>{thead}</thead>
                 <tbody>{data}</tbody>
               </table>
