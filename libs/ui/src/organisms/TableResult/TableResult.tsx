@@ -37,7 +37,6 @@ export const TableResult = ({
     );
   }
 
-  const [grabbing, setGrabbing] = useState(false);
   const [showAllRows, setShowAllRows] = useState(false);
 
   const tableLength = value[0].length;
@@ -99,46 +98,44 @@ export const TableResult = ({
         <>
           {Array.from({ length: showRowLength }, (_, rowIndex) => (
             <TableRow key={rowIndex} readOnly>
-              {value.map((column, colIndex) => (
-                <TableData
-                  key={colIndex}
-                  as="td"
-                  isEditable={false}
-                  showPlaceholder={false}
-                  draggable
-                  grabbing={grabbing}
-                  onDragStart={(e) => {
-                    onDragStartCell?.({
-                      tableName: (type as SerializedTypes.Table)
-                        .indexName as string,
-                      columnName: columnNames[colIndex],
-                      cellValue: value[0][rowIndex] as string,
-                    })(e);
-
-                    setGrabbing(true);
-                  }}
-                  onDragEnd={() => setGrabbing(false)}
-                  lastBeforeMoreRowsHidden={
-                    hiddenRowCount > 0 && rowIndex === showRowLength - 1
-                  }
-                  css={{ ...tableParentStyles }}
-                >
-                  <div
-                    css={[
-                      css(table.getCellWrapperStyles(columnTypes[colIndex])),
-                      colIndex === 0 && table.cellLeftPaddingStyles,
-                    ]}
+              {value.map((column, colIndex) => {
+                return (
+                  <TableData
+                    key={colIndex}
+                    as="td"
+                    isEditable={false}
+                    showPlaceholder={false}
+                    draggable
+                    onDragStart={(e) => {
+                      onDragStartCell?.({
+                        tableName: (type as SerializedTypes.Table)
+                          .indexName as string,
+                        columnName: columnNames[colIndex],
+                        cellValue: value[0][rowIndex] as string,
+                      })(e);
+                    }}
+                    lastBeforeMoreRowsHidden={
+                      hiddenRowCount > 0 && rowIndex === showRowLength - 1
+                    }
+                    css={{ ...tableParentStyles }}
                   >
-                    <CodeResult
-                      parentType={type}
-                      type={columnTypes[colIndex]}
-                      value={column[rowIndex]}
-                      variant="block"
-                      tooltip={tooltip}
-                    />
-                  </div>
-                </TableData>
-              ))}
+                    <div
+                      css={[
+                        css(table.getCellWrapperStyles(columnTypes[colIndex])),
+                        colIndex === 0 && table.cellLeftPaddingStyles,
+                      ]}
+                    >
+                      <CodeResult
+                        parentType={type}
+                        type={columnTypes[colIndex]}
+                        value={column[rowIndex]}
+                        variant="block"
+                        tooltip={tooltip}
+                      />
+                    </div>
+                  </TableData>
+                );
+              })}
             </TableRow>
           ))}
         </>

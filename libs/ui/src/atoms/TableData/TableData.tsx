@@ -13,6 +13,7 @@ import {
 } from '../../primitives';
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
+import { DragHandle } from '../../icons/index';
 
 const lineNumberWidth = '22px';
 
@@ -30,6 +31,12 @@ const tdBaseStyles = css(p14Medium, {
   paddingTop: table.tdVerticalPadding,
   paddingBottom: table.tdVerticalPadding,
   position: 'relative',
+
+  '&:hover': {
+    '& > .drag-handle': {
+      display: 'block',
+    },
+  },
 });
 
 const tdPlaceholderStyles = css({
@@ -63,15 +70,6 @@ const tdGridStyles = {};
 const editableStyles = css({
   paddingLeft: '12px',
   paddingRight: '12px',
-});
-
-const draggableStyles = css({
-  userSelect: 'all',
-  cursor: 'grab',
-});
-
-const grabbingStyles = css({
-  cursor: 'grabbing',
 });
 
 const tdDisabledStyles = css({
@@ -112,6 +110,7 @@ export const TableData = ({
   dropTarget,
   lastBeforeMoreRowsHidden = false,
   children,
+  onDragStart,
   ...props
 }: TableDataProps): ReturnType<FC> => {
   const existingRef =
@@ -129,8 +128,6 @@ export const TableData = ({
         isUserContent && editableStyles,
         tdBaseStyles,
         tdGridStyles,
-        draggable && draggableStyles,
-        grabbing && grabbingStyles,
         isEditable &&
           focused &&
           !selected &&
@@ -141,6 +138,29 @@ export const TableData = ({
       ]}
       {...props}
     >
+      {draggable && (
+        <div
+          draggable
+          onDragStart={onDragStart as any}
+          className="drag-handle"
+          css={[
+            {
+              display: 'none',
+              position: 'absolute',
+              top: 4,
+              right: 4,
+            },
+          ]}
+        >
+          <button
+            css={{
+              width: '16px',
+            }}
+          >
+            <DragHandle />
+          </button>
+        </div>
+      )}
       {children}
     </Component>
   );
