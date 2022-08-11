@@ -11,7 +11,6 @@ import { autoformatLinks } from './autoformatLinks';
 import { autoformatLists } from './autoformatLists';
 import { autoformatMarks } from './autoformatMarks';
 import { autoformatBubbles } from './autoformatBubbles';
-import { numberBubbles } from './numberBubble';
 
 /** Prevent arrow rules to be applied in codelines,
  * like <= becoming ⇐ */
@@ -36,6 +35,5 @@ export const autoformatRules = [
   ...autoformatLinks,
   ...autoformatImages,
   ...autoformatBubbles,
-  //...numberBubbles,
   ...rulesForbiddenInCodeLines,
 ] as MyAutoformatRule[];

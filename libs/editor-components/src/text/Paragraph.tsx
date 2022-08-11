@@ -3,8 +3,8 @@ import { isElementOfType, requireCollapsedSelection} from '@decipad/editor-utils
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { atoms } from '@decipad/ui';
-import { getStartPoint, getNextNode, getParentNode, getPointAfter, insertText, isElementEmpty, isSelectionExpanded, setSelection, insertNodes, isText, splitNodes } from '@udecode/plate';
-import { BasePoint, Path } from 'slate';
+import { getStartPoint, getNextNode, getParentNode, insertText, isElementEmpty, isSelectionExpanded, setSelection, insertNodes } from '@udecode/plate';
+import { BasePoint } from 'slate';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 
@@ -34,22 +34,16 @@ export const Paragraph: PlateComponent = ({
     }
   }
 
-  const insertNumberBubble = (editor: MyEditor, event: KeyboardEvent, cursor: BasePoint) => {
-  console.log('XXXXXXXXXXX insertNumberBubble')
+  const insertNumberBubble = (editor: MyEditor) => {
     const emptyElement: Omit<NumberBubbleElement, 'id'> = {
       type: ELEMENT_NUMBER_BUBBLE,
       children: [{ text: '' }],
     };
     console.log({sel: editor.selection})
-    //debugger;
     insertNodes(editor, emptyElement as NumberBubbleElement);
-    //const nextNode = getNextNode(editor, {at: cursor});
-    //const point = getStartPoint(editor, nextNode[1])
-    //setSelection(editor, {anchor: point, focus: point})
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
-  console.log('XXXXXXXXXXX onKeyDown')
     if(editor.selection){
       const cursor = requireCollapsedSelection(editor); // change to getCollapsedSelection (no throw)
       const parentNode = getParentNode(editor, cursor);
@@ -58,12 +52,11 @@ export const Paragraph: PlateComponent = ({
         const [node] = parentNode;
         const isBubble = isElementOfType(node, ELEMENT_NUMBER_BUBBLE);
 
-        console.log('XXXXXXXX', {node, isBubble, key: event.key});
         if(node && isBubble && !event.key.match(/^([0-9.,\/]|Backspace)$/)){
           breakOutOfBubble(editor, cursor);
         }
         else if(node && !isBubble && event.key.match(/[0-9]/)){
-          insertNumberBubble(editor, event, cursor);
+          insertNumberBubble(editor);
         }
       }
     }
