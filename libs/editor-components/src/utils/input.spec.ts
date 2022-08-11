@@ -21,7 +21,7 @@ beforeEach(() => {
 
 describe('insertInputBelow', () => {
   it('inserts an input element', () => {
-    insertInputBelow(editor, [0]);
+    insertInputBelow(editor, [0], getAvailableIdentifier);
     expect(editor.children[1]).toMatchObject({
       type: ELEMENT_VARIABLE_DEF,
       variant: 'expression',
