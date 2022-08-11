@@ -94,44 +94,42 @@ export const TableResult = ({
         <>
           {Array.from({ length: showRowLength }, (_, rowIndex) => (
             <TableRow key={rowIndex} readOnly>
-              {value.map((column, colIndex) => {
-                return (
-                  <TableData
-                    key={colIndex}
-                    as="td"
-                    isEditable={false}
-                    showPlaceholder={false}
-                    draggable
-                    onDragStart={(e) => {
-                      onDragStartCell?.({
-                        tableName: (type as SerializedTypes.Table)
-                          .indexName as string,
-                        columnName: columnNames[colIndex],
-                        cellValue: value[0][rowIndex] as string,
-                      })(e);
-                    }}
-                    lastBeforeMoreRowsHidden={
-                      hiddenRowCount > 0 && rowIndex === showRowLength - 1
-                    }
-                    css={{ ...tableParentStyles }}
+              {value.map((column, colIndex) => (
+                <TableData
+                  key={colIndex}
+                  as="td"
+                  isEditable={false}
+                  showPlaceholder={false}
+                  draggable
+                  onDragStart={(e) => {
+                    onDragStartCell?.({
+                      tableName: (type as SerializedTypes.Table)
+                        .indexName as string,
+                      columnName: columnNames[colIndex],
+                      cellValue: value[0][rowIndex] as string,
+                    })(e);
+                  }}
+                  lastBeforeMoreRowsHidden={
+                    hiddenRowsCount > 0 && rowIndex === showRowLength - 1
+                  }
+                  css={{ ...tableParentStyles }}
+                >
+                  <div
+                    css={[
+                      css(table.getCellWrapperStyles(columnTypes[colIndex])),
+                      colIndex === 0 && table.cellLeftPaddingStyles,
+                    ]}
                   >
-                    <div
-                      css={[
-                        css(table.getCellWrapperStyles(columnTypes[colIndex])),
-                        colIndex === 0 && table.cellLeftPaddingStyles,
-                      ]}
-                    >
-                      <CodeResult
-                        parentType={type}
-                        type={columnTypes[colIndex]}
-                        value={column[rowIndex]}
-                        variant="block"
-                        tooltip={tooltip}
-                      />
-                    </div>
-                  </TableData>
-                );
-              })}
+                    <CodeResult
+                      parentType={type}
+                      type={columnTypes[colIndex]}
+                      value={column[rowIndex]}
+                      variant="block"
+                      tooltip={tooltip}
+                    />
+                  </div>
+                </TableData>
+              ))}
             </TableRow>
           ))}
         </>
