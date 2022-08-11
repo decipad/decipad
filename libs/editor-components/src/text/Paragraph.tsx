@@ -1,10 +1,7 @@
-import { ELEMENT_NUMBER_BUBBLE, MyEditor, NumberBubbleElement, PlateComponent, useTEditorState } from '@decipad/editor-types';
-import { getCollapsedSelection, isElementOfType, requireCollapsedSelection} from '@decipad/editor-utils';
+import { PlateComponent, useTEditorState } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { useWindowListener } from '@decipad/react-utils';
 import { atoms } from '@decipad/ui';
-import { getStartPoint, getNextNode, getParentNode, insertText, isElementEmpty, isSelectionExpanded, setSelection, insertNodes, getAboveNode } from '@udecode/plate';
-import { BasePoint } from 'slate';
+import { isElementEmpty, isSelectionExpanded } from '@udecode/plate';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 
@@ -23,47 +20,6 @@ export const Paragraph: PlateComponent = ({
   const editor = useTEditorState();
 
   const selected = useSelected();
-
-
-  const breakOutOfBubble = (editor: MyEditor, cursor: BasePoint) => {
-    const nextNode = getNextNode(editor, {at: cursor})
-      if(nextNode){
-      const point = getStartPoint(editor, nextNode[1]);
-      setSelection(editor, {anchor: point, focus: point})
-      insertText(editor, ' ')
-    }
-  }
-
-  const insertNumberBubble = (editor: MyEditor) => {
-    const emptyElement: Omit<NumberBubbleElement, 'id'> = {
-      type: ELEMENT_NUMBER_BUBBLE,
-      children: [{ text: '' }],
-    };
-    console.log({sel: editor.selection})
-    insertNodes(editor, emptyElement as NumberBubbleElement);
-  }
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if(editor.selection){
-      const cursor = getCollapsedSelection(editor); // change to getCollapsedSelection (no throw)
-      if(cursor){
-        const nodeEntry = getAboveNode(editor, {at: cursor})
-        if(nodeEntry){
-          const node = nodeEntry[0];
-          const isBubble = isElementOfType(node, ELEMENT_NUMBER_BUBBLE);
-
-          if(isBubble && !event.key.match(/^([0-9.,\/]|Backspace)$/)){
-            breakOutOfBubble(editor, cursor);
-          }
-          else if(!isBubble && event.key.match(/[0-9]/)){
-            insertNumberBubble(editor);
-          }
-        }
-      }
-    }
-  }
-  useWindowListener('keydown', onKeyDown, true);
-
 
   // If notebook is empty, we display the placeholder, even if not selected.
   const needPlaceholder =

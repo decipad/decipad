@@ -27,6 +27,7 @@ import {
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
   createNormalizeVoidPlugin,
+  createNumberBubblesPlugin,
   createOperationsBlackboxPlugin,
   createPlotPlugin,
   createSoftBreakPlugin,
@@ -124,6 +125,7 @@ export const plugins = (computer: Computer) =>
         options: { rules: autoformatRules },
       }),
       createAutoFormatCodeBlockPlugin(),
+      createNumberBubblesPlugin(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
