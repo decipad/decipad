@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { useMemo } from 'react';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
@@ -7,21 +6,23 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { isElementOfType, useSelection } from '@decipad/editor-utils';
-import { atoms, molecules, organisms } from '@decipad/ui';
-import { useAtom } from 'jotai';
-import { isCollapsed, findNodePath, getNodeString } from '@udecode/plate';
 import {
-  useTableColumnFormulaResultForElement,
   useComputer,
+  useTableColumnFormulaResultForElement,
 } from '@decipad/react-contexts';
+import { atoms, molecules, organisms } from '@decipad/ui';
+import { findNodePath, getNodeString, isCollapsed } from '@udecode/plate';
+import { useAtom } from 'jotai';
+import { useMemo } from 'react';
 import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 import {
+  useCellType,
   useColumnDropDirection,
   useDropColumn,
   useIsCellSelected,
-  useCellType,
   useIsColumnSelected,
 } from '../../hooks';
+import { isCellAlignRight } from '../../utils/isCellAlignRight';
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -106,6 +107,7 @@ export const TableCell: PlateComponent = ({
       selected={selected}
       collapsed={collapsed}
       unit={unit}
+      alignRight={isCellAlignRight(cellType)}
     >
       {dropLine === 'top' && <atoms.RowDropLine dropLine={dropLine} />}
       {direction === 'left' && (

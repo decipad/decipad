@@ -30,6 +30,12 @@ const tdBaseStyles = css(p14Medium, {
   paddingTop: table.tdVerticalPadding,
   paddingBottom: table.tdVerticalPadding,
   position: 'relative',
+
+  '&:hover': {
+    '& > .drag-handle': {
+      display: 'block',
+    },
+  },
 });
 
 const tdPlaceholderStyles = css({
@@ -65,15 +71,6 @@ const editableStyles = css({
   paddingRight: '12px',
 });
 
-const draggableStyles = css({
-  userSelect: 'all',
-  cursor: 'grab',
-});
-
-const grabbingStyles = css({
-  cursor: 'grabbing',
-});
-
 const unitStyles = css({
   '&::after': {
     content: 'attr(data-unit)',
@@ -90,8 +87,13 @@ const tdEditableFocusedUnselectedStyles = css({
   boxShadow: `inset 0 0 0 2px ${blue300.rgb}`,
 });
 
+const alignRightStyles = css({
+  textAlign: 'right',
+});
+
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   as?: ElementType;
+  alignRight?: boolean;
   isEditable?: boolean;
   isUserContent?: boolean;
   contentEditable?: boolean;
@@ -120,6 +122,7 @@ export const TableData = ({
   dropTarget,
   lastBeforeMoreRowsHidden = false,
   unit,
+  alignRight,
   children,
   ...props
 }: TableDataProps): ReturnType<FC> => {
@@ -138,8 +141,6 @@ export const TableData = ({
         isUserContent && editableStyles,
         tdBaseStyles,
         tdGridStyles,
-        draggable && draggableStyles,
-        grabbing && grabbingStyles,
         isEditable &&
           focused &&
           !selected &&
@@ -148,6 +149,7 @@ export const TableData = ({
         showPlaceholder && tdPlaceholderStyles,
         disabled && tdDisabledStyles,
         unit ? unitStyles : null,
+        alignRight && alignRightStyles,
       ]}
       data-unit={unit ?? ''}
       {...props}
