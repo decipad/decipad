@@ -34,6 +34,8 @@ import {
 } from './units';
 
 export * from './convert-to-multiplier-unit';
+export * from './narrowing';
+export * from './parseType';
 export * from './serialization';
 export { simplifyUnits, pluralizeUnit };
 export type { ErrSpec, Unit };
