@@ -36,7 +36,7 @@ const createRPCWorker = async (): Promise<StartWorkerResult> => {
 };
 
 type Notification = {
-  subscription: SubscriptionId;
+  subscriptionId: SubscriptionId;
   newResponse?: Response;
   error?: string;
 };
@@ -45,16 +45,19 @@ export const createWorker = async (): Promise<LiveConnectionWorker> => {
   const listeners = new Map<SubscriptionId, SubscriptionListener>();
   const { worker, rpc } = await createRPCWorker();
 
-  rpc.expose<Notification>('notify', ({ subscription, error, newResponse }) => {
-    const listener = listeners.get(subscription);
-    if (listener) {
-      try {
-        listener(new Error(error), newResponse);
-      } catch (err) {
-        console.error('Error caught while notifying subscriber', err);
+  rpc.expose<Notification>(
+    'notify',
+    ({ subscriptionId, error, newResponse }) => {
+      const listener = listeners.get(subscriptionId);
+      if (listener) {
+        try {
+          listener(new Error(error), newResponse);
+        } catch (err) {
+          console.error('Error caught while notifying subscriber', err);
+        }
       }
     }
-  });
+  );
 
   return {
     subscribe: async (url, listener) => {

@@ -1,5 +1,7 @@
 /* eslint-disable no-restricted-globals */
 import { RPC } from '@mixer/postmessage-rpc';
+import { nanoid } from 'nanoid';
+import type { SubscriptionId } from './types';
 
 const rpc = new RPC({
   target: {
@@ -19,6 +21,53 @@ const rpc = new RPC({
   serviceId: 'live-connect',
 });
 
-rpc.expose<{ a: number; b: number }>('add', async ({ a, b }) => a + b);
+interface SubscribeParams {
+  url: string;
+  pollIntervalSeconds?: number;
+}
+
+interface UnsubscribeParams {
+  subscriptionId: SubscriptionId;
+}
+
+interface Subscription {
+  params: SubscribeParams;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
+const subscriptions = new Map<SubscriptionId, Subscription>();
+
+const schedule = (subscriptionId: SubscriptionId) => {
+  const sub = subscriptions.get(subscriptionId);
+  if (sub) {
+    setTimeout(async () => {
+      try {
+        const resp = await fetch(sub.params.url);
+        await rpc.call('notify', { subscriptionId, resp });
+      } catch (err) {
+        await rpc.call('notify', { subscriptionId, err });
+      } finally {
+        schedule(subscriptionId);
+      }
+    }, (sub.params.pollIntervalSeconds || 10) * 1000);
+  }
+};
+
+rpc.expose<SubscribeParams>('subscribe', async (params) => {
+  const subscriptionId = nanoid();
+  subscriptions.set(subscriptionId, { params });
+  schedule(subscriptionId);
+  return subscriptionId;
+});
+
+rpc.expose<UnsubscribeParams>('unsubscribe', async ({ subscriptionId }) => {
+  const sub = subscriptions.get(subscriptionId);
+  if (sub) {
+    if (sub.timer) {
+      clearTimeout(sub.timer);
+    }
+    subscriptions.delete(subscriptionId);
+  }
+});
 
 export {};

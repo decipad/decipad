@@ -7,7 +7,7 @@ export interface LiveConnectionResponseResult {
   response?: Response;
 }
 
-export const useLiveConnectionBody = (
+export const useLiveConnectionResponse = (
   url: string
 ): LiveConnectionResponseResult => {
   const worker = useLiveConnectionWorker();
