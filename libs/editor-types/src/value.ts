@@ -28,6 +28,7 @@ import {
 } from '.';
 import {
   ELEMENT_LIVE_CONNECTION,
+  ELEMENT_IMPORT,
   ELEMENT_POWER_TABLE,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
@@ -273,4 +274,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_COLUMNS,
   ELEMENT_VARIABLE_DEF,
   ELEMENT_LIVE_CONNECTION,
+  ELEMENT_IMPORT,
 ];
