@@ -1,35 +1,29 @@
 import { isEnabled } from '@decipad/feature-flags';
 
-export const evalUnsafeCode = (
-  unsafeCode: string,
-  onResult: (res: string) => void
-) => {
-  let result: any;
-
+export const evalUnsafeCode = async (unsafeCode: string): Promise<string> => {
   if (!isEnabled('UNSAFE_JS_EVAL'))
     throw new Error('eval is only available for developers');
 
-  try {
-    // We allow eval only for developers.
-    // Please sandbox execution if we ever decide to ship it to the users.
-    // eslint-disable-next-line no-eval
-    result = eval(unsafeCode);
-  } catch (e) {
-    console.error(e);
-  }
+  // We allow eval only for developers.
+  // Please sandbox execution if we ever decide to ship it to the users.
+  // eslint-disable-next-line no-eval
+  const result = eval(unsafeCode);
 
   if (typeof result === 'string') {
-    onResult(result);
-    return;
+    return result;
   }
 
   if (typeof result === 'object' && 'then' in result) {
-    result.then((res: any) => {
-      if (typeof res === 'string') {
-        onResult(res);
-      } else {
-        onResult('NaN');
+    const promise: Promise<any> = result;
+
+    return promise.then((res: any) => {
+      if (typeof res !== 'string') {
+        throw new Error('Result should be a string');
       }
+
+      return res;
     });
   }
+
+  throw new Error('Result should be a string');
 };

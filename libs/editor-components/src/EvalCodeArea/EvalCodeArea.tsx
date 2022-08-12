@@ -20,10 +20,11 @@ export const EvalCodeArea: PlateComponent = (props) => {
   const unsafeCode = getNodeString(element);
   const updateResult = useElementMutatorCallback(editor, element, 'result');
 
-  useEffect(
-    () => evalUnsafeCodeDebounced(unsafeCode, updateResult),
-    [updateResult, unsafeCode]
-  );
+  useEffect(() => {
+    evalUnsafeCodeDebounced(unsafeCode)
+      ?.then((expr) => updateResult(expr))
+      .catch((err) => console.error(err));
+  }, [updateResult, unsafeCode]);
 
   return (
     <div {...props.attributes}>
