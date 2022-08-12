@@ -69,7 +69,9 @@ function columnType(column: SpreadsheetColumn): SerializedType {
         break;
       case 'undefined':
       case 'object': // null
-        coalesce({ kind: 'nothing' });
+        if (value == null) {
+          coalesce({ kind: 'nothing' });
+        }
         break;
       default:
         throw new Error(`Unexpected type of value: ${typeof value}`);

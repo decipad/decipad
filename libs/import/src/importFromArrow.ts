@@ -1,6 +1,13 @@
-import { Interpreter, Result, SerializedType } from '@decipad/computer';
+import {
+  Interpreter,
+  Result,
+  SerializedType,
+  SerializedTypes,
+} from '@decipad/computer';
 import { getDefined } from '@decipad/utils';
 import { tableFromIPC, Table, Type as ArrowType } from 'apache-arrow';
+import Fraction from 'fraction.js/bigfraction';
+import { errorResult } from './utils/errorResult';
 
 interface ToStringable {
   toString: () => string;
@@ -61,7 +68,7 @@ const inferData = (data: Table): SerializedType => {
     const columnMeta = data.schema.fields[colIndex];
     try {
       const column = getDefined(data.getChildAt(colIndex));
-      const columnType: SerializedType = toInternalType(column.type.toString());
+      const columnType: SerializedType = toInternalType(column.type);
       columnTypes.push(columnType);
       columnNames.push(columnMeta.name);
     } catch (err) {
@@ -86,7 +93,17 @@ const inferData = (data: Table): SerializedType => {
   };
 };
 
-export const evaluateData = (data: Table): Result.Result<'table'>['value'] => {
+const evaluateCell = (cell: unknown): Result.OneResult => {
+  if (typeof cell === 'number') {
+    return new Fraction(cell);
+  }
+  return cell as Result.OneResult;
+};
+
+const evaluateData = (
+  _type: SerializedTypes.Table,
+  data: Table
+): Result.Result<'table'>['value'] => {
   const colValues: Interpreter.ResultColumn[] = [];
 
   for (let colIndex = 0; colIndex < data.numCols; colIndex += 1) {
@@ -96,7 +113,7 @@ export const evaluateData = (data: Table): Result.Result<'table'>['value'] => {
     );
     const values: Interpreter.ResultColumn = [];
     for (let rowIndex = 0; rowIndex < column.length; rowIndex += 1) {
-      values.push(column.get(rowIndex));
+      values.push(evaluateCell(column.get(rowIndex)));
     }
     colValues.push(values);
   }
@@ -108,8 +125,18 @@ export const importFromArrow = async (
   resp: Response
 ): Promise<Result.Result> => {
   const arrowTable = await tableFromIPC(resp);
-  return {
-    type: inferData(arrowTable),
-    value: evaluateData(arrowTable),
-  };
+  const type = inferData(arrowTable);
+  if (type.kind === 'table') {
+    return {
+      type,
+      value: evaluateData(type, arrowTable),
+    };
+  }
+  if (type.kind === 'type-error') {
+    return {
+      type,
+      value: Result.UnknownValue.getData(),
+    };
+  }
+  return errorResult(`Unexpected result of type ${type.kind}`);
 };
