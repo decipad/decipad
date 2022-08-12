@@ -93,17 +93,17 @@ export interface VariableBaseElement<V extends string, T extends BlockElement[]>
   extends BaseElement {
   type: typeof ELEMENT_VARIABLE_DEF;
   variant: V;
-  children: [CaptionElement, ...T];
+  children: [...T];
 }
 
 export type VariableExpressionElement = VariableBaseElement<
   'expression',
-  [ExpressionElement]
+  [CaptionElement, ExpressionElement]
 >;
 
 export type VariableSliderElement = VariableBaseElement<
   'slider',
-  [ExpressionElement, SliderElement]
+  [CaptionElement, ExpressionElement, SliderElement]
 >;
 
 export type VariableDefinitionElement =
