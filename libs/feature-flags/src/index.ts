@@ -2,8 +2,9 @@ export type Flag =
   | 'INPUT_COPY'
   | 'INLINE_BUBBLES'
   | 'PILLS'
+  | 'UNSAFE_JS_EVAL'
   | 'PERSISTENT_EXAMPLE'
-  | 'POWER_TABLE';
+  | 'DATA_VIEW';
 
 export type Flags = Partial<Record<Flag, boolean>>;
 let overrides: Flags = {

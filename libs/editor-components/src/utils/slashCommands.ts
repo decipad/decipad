@@ -1,6 +1,7 @@
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
+  ELEMENT_EVAL,
   ELEMENT_FETCH,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -20,7 +21,7 @@ import {
 import { insertInputBelow, insertSliderInputBelow } from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
-import { insertPowerTableBelow } from './power-table';
+import { insertDataViewBelow } from './data-view';
 
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof organisms.SlashCommandsMenu>['onExecute'],
@@ -47,16 +48,16 @@ export const execute = ({
       insertCodeLineBelow(editor, path);
       break;
     case 'input':
-      insertInputBelow(editor, path, getAvailableIdentifier);
+      insertInputBelow(editor, path);
       break;
     case 'slider':
-      insertSliderInputBelow(editor, path, getAvailableIdentifier);
+      insertSliderInputBelow(editor, path);
       break;
     case 'table':
       insertTableBelow(editor, path, getAvailableIdentifier);
       break;
-    case 'power-table':
-      insertPowerTableBelow(editor, path, getAvailableIdentifier);
+    case 'data-view':
+      insertDataViewBelow(editor, path, getAvailableIdentifier);
       break;
     case 'plot':
       insertPlotBelow(editor, path);
@@ -78,6 +79,9 @@ export const execute = ({
       break;
     case 'blockquote':
       insertBlockOfTypeBelow(editor, path, ELEMENT_BLOCKQUOTE);
+      break;
+    case 'eval':
+      insertBlockOfTypeBelow(editor, path, ELEMENT_EVAL);
       break;
   }
   deleteText(editor, { at: requireBlockParentPath(editor, path) });
