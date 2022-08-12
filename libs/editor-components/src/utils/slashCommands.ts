@@ -18,7 +18,11 @@ import {
   insertDividerBelow,
   requireBlockParentPath,
 } from '@decipad/editor-utils';
-import { insertInputBelow, insertSliderInputBelow } from './input';
+import {
+  insertInputBelow,
+  insertSliderInputBelow,
+  insertVarDisplayBelow,
+} from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
 import { insertPowerTableBelow } from './power-table';
@@ -57,7 +61,8 @@ export const execute = ({
       insertTableBelow(editor, path, getAvailableIdentifier);
       break;
     case 'power-table':
-      insertPowerTableBelow(editor, path, getAvailableIdentifier);
+      // insertPowerTableBelow(editor, path, getAvailableIdentifier);
+      insertVarDisplayBelow(editor, path);
       break;
     case 'plot':
       insertPlotBelow(editor, path);

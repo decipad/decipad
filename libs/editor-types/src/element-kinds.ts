@@ -54,3 +54,4 @@ export const ELEMENT_POWER_TH = 'power-th';
 
 // others
 export const ELEMENT_CAPTION = 'caption';
+export const ELEMENT_VARIABLE_CAPTION = 'variable-caption';

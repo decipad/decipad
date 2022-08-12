@@ -25,6 +25,9 @@ export const VariableDef: PlateComponent = ({
   element,
   children,
 }) => {
+
+  console.log(element);
+
   const [deleted, setDeleted] = useState(false);
   if (element?.type !== ELEMENT_VARIABLE_DEF) {
     throw new Error(`VariableDef is meant to render variable def elements`);

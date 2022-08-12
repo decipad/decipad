@@ -61,7 +61,7 @@ export const createVariableDefPlugin = (computer: Computer): MyPlatePlugin => ({
   },
   plugins: [
     createMigrateElementInputToVariableDefPlugin(),
-    createNormalizeVariableDefPlugin(),
+    // createNormalizeVariableDefPlugin(),
     createNormalizeCaptionPlugin(),
     createNormalizeExpressionPlugin(),
     createEnterOnExpressionPlugin(),

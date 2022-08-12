@@ -106,9 +106,15 @@ export type VariableSliderElement = VariableBaseElement<
   [CaptionElement, ExpressionElement, SliderElement]
 >;
 
+export type VariableDisplayElement = VariableBaseElement<
+  'display',
+  [CaptionElement, ExpressionElement]
+>;
+
 export type VariableDefinitionElement =
   | VariableExpressionElement
-  | VariableSliderElement;
+  | VariableSliderElement
+  | VariableDisplayElement;
 
 export type InteractiveElement =
   | TableInputElement
