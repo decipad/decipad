@@ -52,10 +52,19 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     [groups]
   );
 
+  const cols = table.map((row) => {
+    return row.reduce((previous, current) => {
+      const colspan = current && current.colspan ? current.colspan : 0;
+      return previous + colspan;
+    }, 0);
+  });
+
+  const maxCols = Math.max(...cols);
+
   return (
     <>
       {table.map((row, index) => (
-        <molecules.DataViewRow key={index}>
+        <molecules.DataViewRow key={index} isFullWidth={row.length === maxCols}>
           <DataViewDataGroup
             key={index}
             group={row}

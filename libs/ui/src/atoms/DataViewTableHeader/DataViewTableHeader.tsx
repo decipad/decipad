@@ -1,5 +1,4 @@
 import { noop } from '@decipad/utils';
-import { css } from '@emotion/react';
 import { FC, ReactNode, useCallback } from 'react';
 
 interface DataViewTableHeaderProps {
@@ -9,12 +8,6 @@ interface DataViewTableHeaderProps {
   colSpan?: number;
   onHover?: (hover: boolean) => void;
 }
-
-const dataViewTableHeaderStyles = css({
-  '&:first-child': {
-    fontWeight: '700',
-  },
-});
 
 export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
   rowSpan,
@@ -30,7 +23,6 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
       colSpan={colSpan}
       onMouseOver={onMouseOver}
       onMouseOut={onMouseOut}
-      css={dataViewTableHeaderStyles}
     >
       {children}
     </th>
