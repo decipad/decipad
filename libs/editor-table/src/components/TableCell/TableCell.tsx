@@ -8,6 +8,7 @@ import {
 import { isElementOfType, useSelection } from '@decipad/editor-utils';
 import {
   useComputer,
+  useInteractiveElementParseError,
   useTableColumnFormulaResultForElement,
 } from '@decipad/react-contexts';
 import { atoms, molecules, organisms } from '@decipad/ui';
@@ -79,6 +80,8 @@ export const TableCell: PlateComponent = ({
       ? computer.formatUnit(cellType.unit)
       : undefined;
 
+  const parseError = useInteractiveElementParseError(element.id);
+
   if (formulaResult != null) {
     // IMPORTANT NOTE: do not remove the children elements from rendering.
     // Even though they're one element with an empty text property, their absence triggers
@@ -108,6 +111,7 @@ export const TableCell: PlateComponent = ({
       collapsed={collapsed}
       unit={unit}
       alignRight={isCellAlignRight(cellType)}
+      parseError={parseError}
     >
       {dropLine === 'top' && <atoms.RowDropLine dropLine={dropLine} />}
       {direction === 'left' && (
