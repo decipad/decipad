@@ -1,0 +1,73 @@
+import { RPC } from '@mixer/postmessage-rpc';
+import {
+  LiveConnectionWorker,
+  SubscriptionId,
+  SubscriptionListener,
+} from './types';
+
+interface StartWorkerResult {
+  worker: Worker;
+  rpc: RPC;
+}
+
+const createRPCWorker = async (): Promise<StartWorkerResult> => {
+  const worker = new Worker(new URL('./LiveConnect.worker', import.meta.url));
+
+  const rpc = new RPC({
+    target: {
+      postMessage: (data) => {
+        worker.postMessage(data);
+      },
+    },
+    receiver: {
+      readMessages: (cb) => {
+        const listener = cb;
+        worker.addEventListener('message', listener);
+
+        return () => worker.removeEventListener('message', listener);
+      },
+    },
+    serviceId: 'live-connect',
+  });
+
+  await rpc.isReady;
+
+  return { worker, rpc };
+};
+
+type Notification = {
+  subscription: SubscriptionId;
+  newResult?: string;
+  error?: string;
+};
+
+export const createWorker = async (): Promise<LiveConnectionWorker> => {
+  const listeners = new Map<SubscriptionId, SubscriptionListener>();
+  const { worker, rpc } = await createRPCWorker();
+
+  rpc.expose<Notification>('notify', ({ subscription, error, newResult }) => {
+    const listener = listeners.get(subscription);
+    if (listener) {
+      try {
+        listener(new Error(error), newResult);
+      } catch (err) {
+        console.error('Error caught while notifying subscriber', err);
+      }
+    }
+  });
+
+  return {
+    subscribe: async (url, listener) => {
+      const subscriptionId = await rpc.call<string>('subscribe', { url });
+      listeners.set(subscriptionId, listener);
+      return async () => {
+        listeners.delete(subscriptionId);
+        await rpc.call('unsubscribe', { subscriptionId });
+      };
+    },
+    terminate: () => {
+      listeners.clear();
+      worker.terminate();
+    },
+  };
+};

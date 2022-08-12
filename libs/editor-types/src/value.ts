@@ -26,7 +26,11 @@ import {
   InteractiveElement,
   MarkKind,
 } from '.';
-import { ELEMENT_POWER_TABLE, ELEMENT_VARIABLE_DEF } from './element-kinds';
+import {
+  ELEMENT_LIVE_CONNECTION,
+  ELEMENT_POWER_TABLE,
+  ELEMENT_VARIABLE_DEF,
+} from './element-kinds';
 import {
   CaptionElement,
   ExpressionElement,
@@ -152,6 +156,13 @@ export interface ColumnsElement extends BaseElement {
   children: [InputElement, InputElement, ...Array<InputElement>];
 }
 
+// live connection
+export interface LiveConnectionElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_CONNECTION;
+  url: string;
+  children: [EmptyText];
+}
+
 // Overall node types
 
 export type EmptyText = {
@@ -202,7 +213,10 @@ export type BlockElement =
   | PowerTableElement
   | PowerTableHeaderRowElement
   | PowerTableHeader
-  | TableColumnFormulaElement;
+  | TableColumnFormulaElement
+  // live connection
+  | LiveConnectionElement;
+
 type InlineElement = LinkElement | BubbleElement;
 
 export type MyValue = [
@@ -223,6 +237,7 @@ export type MyValue = [
     | ColumnsElement
     | InteractiveElement
     | PowerTableElement
+    | LiveConnectionElement
   >
 ];
 
@@ -257,4 +272,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_PLOT,
   ELEMENT_COLUMNS,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_LIVE_CONNECTION,
 ];

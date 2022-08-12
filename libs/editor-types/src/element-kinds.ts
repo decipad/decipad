@@ -51,5 +51,8 @@ export const ELEMENT_POWER_TABLE = 'power-table';
 export const ELEMENT_POWER_TR = 'power-tr';
 export const ELEMENT_POWER_TH = 'power-th';
 
+// live connection
+export const ELEMENT_LIVE_CONNECTION = 'live-conn';
+
 // others
 export const ELEMENT_CAPTION = 'caption';
