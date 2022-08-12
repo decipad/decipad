@@ -1,22 +1,21 @@
-import FFraction, { FractionLike, ONE } from '@decipad/fraction';
+import FFraction, { ONE } from '@decipad/fraction';
 import {
   areUnitsConvertible,
   convertBetweenUnits,
   parseUnit,
-  TUnits,
-  Units,
+  Unit,
 } from '@decipad/language';
 import pluralize from 'pluralize';
 import { IntermediateDeciNumber } from './formatNumber';
 import { Options, prettyPartsOf } from './parseMs';
 
-const ms = { type: 'units', args: [parseUnit('millisecond')] } as Units;
-const month = { type: 'units', args: [parseUnit('month')] } as Units;
+const ms = [parseUnit('millisecond')] as Unit[];
+const month = [parseUnit('month')] as Unit[];
 
 export function fromTimeUnitToTimeBase(
-  unit: Units,
+  unit: Unit[],
   n: FFraction
-): [Units | null, FFraction] {
+): [Unit[] | null, FFraction] {
   if (areUnitsConvertible(unit, ms)) {
     return [ms, convertBetweenUnits(n, unit, ms)];
   }
@@ -26,15 +25,15 @@ export function fromTimeUnitToTimeBase(
   return [null, n];
 }
 
-export function formatTime<TF extends FractionLike = FFraction>(
+export function formatTime(
   _locale: string,
-  units: TUnits<TF>,
+  units: Unit[],
   n: FFraction,
   args: Partial<Options> = {}
 ): IntermediateDeciNumber {
-  const [base, inMsTF] = fromTimeUnitToTimeBase(units as never as Units, n);
+  const [base, inMsTF] = fromTimeUnitToTimeBase(units, n);
   const value = inMsTF.valueOf();
-  const unitAsString = pluralize(units.args[0].unit, n.valueOf());
+  const unitAsString = pluralize(units[0].unit, n.valueOf());
 
   if (base === null) {
     throw new Error('Invalid conversion to non time unit');
@@ -45,7 +44,7 @@ export function formatTime<TF extends FractionLike = FFraction>(
   const baseOps = {
     ...args,
     ...(isPrecise ? { formatSubTime: true, verbose: false } : {}),
-    base: base.args[0].unit === 'millisecond' ? 'millisecond' : 'month',
+    base: base[0].unit === 'millisecond' ? 'millisecond' : 'month',
   } as Options;
   const partsOf = prettyPartsOf(value, baseOps);
 
@@ -54,7 +53,7 @@ export function formatTime<TF extends FractionLike = FFraction>(
     isPrecise,
     partsOf,
     value:
-      base.args[0].unit === 'millisecond'
+      base[0].unit === 'millisecond'
         ? value !== 0
           ? inMsTF.div(1000).valueOf()
           : value
@@ -62,12 +61,10 @@ export function formatTime<TF extends FractionLike = FFraction>(
   };
 }
 
-export function isTimeUnit<TF extends FractionLike = FFraction>(
-  units: TUnits<TF>
-): boolean {
-  const unit = units?.args[0];
+export function isTimeUnit(units: Unit[]): boolean {
+  const unit = units[0];
   return (
-    units?.args.length === 1 &&
+    units?.length === 1 &&
     unit != null &&
     (unit.baseQuantity === 'second' || unit.baseQuantity === 'month') &&
     new FFraction(unit.exp).equals(ONE)

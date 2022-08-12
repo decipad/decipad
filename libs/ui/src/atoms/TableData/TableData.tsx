@@ -29,6 +29,13 @@ const tdBaseStyles = css(p14Medium, {
   verticalAlign: 'middle',
   paddingTop: table.tdVerticalPadding,
   paddingBottom: table.tdVerticalPadding,
+  position: 'relative',
+
+  '&:hover': {
+    '& > .drag-handle': {
+      display: 'block',
+    },
+  },
 });
 
 const tdPlaceholderStyles = css({
@@ -64,21 +71,22 @@ const editableStyles = css({
   paddingRight: '12px',
 });
 
-const draggableStyles = css({
-  userSelect: 'all',
-  cursor: 'grab',
-});
-
-const grabbingStyles = css({
-  cursor: 'grabbing',
-});
-
 const tdDisabledStyles = css({
   ...setCssVar('normalTextColor', cssVar('weakerTextColor')),
 });
 
+const tdEditableFocusedUnselectedStyles = css({
+  cursor: 'text',
+  boxShadow: `inset 0 0 0 2px ${blue300.rgb}`,
+});
+
+const alignRightStyles = css({
+  textAlign: 'right',
+});
+
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   as?: ElementType;
+  alignRight?: boolean;
   isEditable?: boolean;
   isUserContent?: boolean;
   contentEditable?: boolean;
@@ -89,6 +97,7 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   collapsed?: boolean;
   disabled?: boolean;
   dropTarget?: ConnectDropTarget;
+  lastBeforeMoreRowsHidden?: boolean;
 }
 
 export const TableData = ({
@@ -103,6 +112,9 @@ export const TableData = ({
   collapsed,
   disabled = false,
   dropTarget,
+  lastBeforeMoreRowsHidden = false,
+  alignRight,
+  children,
   ...props
 }: TableDataProps): ReturnType<FC> => {
   const existingRef =
@@ -120,20 +132,18 @@ export const TableData = ({
         isUserContent && editableStyles,
         tdBaseStyles,
         tdGridStyles,
-        draggable && draggableStyles,
-        grabbing && grabbingStyles,
         isEditable &&
           focused &&
           !selected &&
           collapsed &&
-          css({
-            cursor: 'text',
-            boxShadow: `inset 0 0 0 2px ${blue300.rgb}`,
-          }),
+          tdEditableFocusedUnselectedStyles,
         showPlaceholder && tdPlaceholderStyles,
         disabled && tdDisabledStyles,
+        alignRight && alignRightStyles,
       ]}
       {...props}
-    />
+    >
+      {children}
+    </Component>
   );
 };

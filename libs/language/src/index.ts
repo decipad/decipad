@@ -7,7 +7,6 @@ import {
   serializeType,
   Type,
   Unit,
-  Units,
   units,
 } from './type';
 
@@ -52,32 +51,24 @@ export { prettyPrintAST } from './parser/utils';
 export * from './pluralize';
 export { previousRefSymbols } from './previous-ref';
 export { serializeResult, validateResult } from './result';
-export * as Result from './result';
 export * from './run';
 export {
   build as buildType,
   convertToMultiplierUnit,
   deserializeType,
-  deserializeUnit,
   InferError,
   inverseExponent,
-  normalizeUnitsOf,
+  normalizeUnits,
   pluralizeUnit,
   serializeType,
-  serializeUnit,
   simplifyUnits,
   Type,
 } from './type';
 export type {
   ErrSpec,
-  FUnit,
-  FUnits,
   SerializedType,
   SerializedTypeKind,
   SerializedTypes,
-  SerializedUnits,
-  TUnit,
-  TUnits,
 } from './type';
 export * from './units';
 export {
@@ -90,7 +81,7 @@ export {
   walkAst,
 } from './utils';
 export { units };
-export type { Unit, Units };
+export type { Unit };
 
 export interface InjectableExternalData {
   type: Type;

@@ -24,24 +24,20 @@ import {
   withMinimumColumnCount,
 } from './checks';
 import { ErrSpec, InferError } from './InferError';
-import { FUnit, FUnits, TUnit, TUnits, Unit, Units, units } from './unit-type';
+import { Unit, units } from './unit-type';
 import {
   inverseExponent,
   normalizeUnits,
-  normalizeUnitsOf,
   pluralizeUnit,
   setUnit,
   simplifyUnits,
 } from './units';
 
 export * from './convert-to-multiplier-unit';
-export { narrowFunctionCall, narrowTypes } from './narrowing';
-export type { FunctionSignature } from './narrowing';
-export { parseFunctionSignature, parseType } from './parseType';
 export * from './serialization';
 export { simplifyUnits, pluralizeUnit };
-export type { ErrSpec, Unit, Units, FUnit, FUnits, TUnit, TUnits };
-export { setUnit, normalizeUnits, normalizeUnitsOf, units };
+export type { ErrSpec, Unit };
+export { setUnit, normalizeUnits, units };
 export { InferError, inverseExponent, t as build };
 
 export type PrimitiveTypeName = 'number' | 'string' | 'boolean';
@@ -55,7 +51,7 @@ export class Type {
   errorCause: InferError | null = null;
 
   type: PrimitiveTypeName | null = null;
-  unit: Units | null = null;
+  unit: Unit[] | null = null;
   numberFormat: AST.NumberFormat | null = null;
 
   date: Time.Specificity | null = null;
@@ -212,11 +208,11 @@ export class Type {
     return isDate(this, specificity);
   }
 
-  multiplyUnit(withUnits: Units | null): Type {
+  multiplyUnit(withUnits: Unit[] | null): Type {
     return multiplyUnit(this, withUnits);
   }
 
-  divideUnit(divideBy: Units | number | null): Type {
+  divideUnit(divideBy: Unit[] | number | null): Type {
     return divideUnit(this, divideBy);
   }
 

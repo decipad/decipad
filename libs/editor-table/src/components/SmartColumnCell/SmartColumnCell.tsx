@@ -98,13 +98,14 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
       onDragStart={onDragExpressionStart}
       result={result || undefined}
       aggregationTypeMenu={[
-        <span>
+        <span key="name">
           {(selectedAggregationType &&
             (selectedAggregationType.shortName ||
               selectedAggregationType.name)) ||
             'Calculate'}
         </span>,
         <atoms.Select
+          key="selectaggregation"
           variant="transparent"
           caretColor="weak"
           options={availableAggregationTypes?.map((agg) => agg.name) ?? []}

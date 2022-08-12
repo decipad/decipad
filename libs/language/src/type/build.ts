@@ -4,7 +4,7 @@ import produce from 'immer';
 import { InferError, PrimitiveTypeName, Type } from '.';
 import type { AST, Time } from '..';
 import { timeUnitFromUnit } from '../date';
-import { Unit, Units, units } from './unit-type';
+import { Unit } from './unit-type';
 
 const primitive = (type: PrimitiveTypeName) =>
   produce(new Type(), (t) => {
@@ -12,14 +12,14 @@ const primitive = (type: PrimitiveTypeName) =>
   });
 
 export const number = (
-  unit: Units | Unit[] | null = null,
+  unit: Unit[] | null = null,
   numberFormat: AST.NumberFormat | null = undefined
 ) =>
   produce(primitive('number'), (t) => {
     if (unit != null && numberFormat != null) {
       throw new Error('Cannot specify both unit and numberFormat');
     }
-    t.unit = Array.isArray(unit) ? units(...unit) : unit;
+    t.unit = unit?.length ? unit : null;
     t.numberFormat = numberFormat ?? null;
   });
 
@@ -39,15 +39,12 @@ export const date = (specificity: Time.Specificity) =>
 
 export const timeQuantity = (timeUnits: (Unit | string)[]) =>
   produce(primitive('number'), (numberType) => {
-    numberType.unit = {
-      type: 'units',
-      args: timeUnits.map((unit) => ({
-        unit: timeUnitFromUnit(unit),
-        exp: new Fraction(1),
-        multiplier: new Fraction(1),
-        known: true,
-      })),
-    };
+    numberType.unit = timeUnits.map((unit) => ({
+      unit: timeUnitFromUnit(unit),
+      exp: new Fraction(1),
+      multiplier: new Fraction(1),
+      known: true,
+    }));
   });
 
 interface BuildTableArgs {

@@ -13,13 +13,13 @@ describe('formatTime', () => {
       const [value, unit] = makeFractionUnitTuple(F(1), 'second');
       const [u, res] = fromTimeUnitToTimeBase(unit, value);
       expect(res.valueOf()).toEqual(1000);
-      expect(u?.args[0].baseQuantity).toBe('second');
+      expect(u && u[0].baseQuantity).toBe('second');
     });
     it('1 year = 12 months', () => {
       const [value, unit] = makeFractionUnitTuple(F(1), 'year');
       const [u, res] = fromTimeUnitToTimeBase(unit, value);
       expect(res.valueOf()).toEqual(12);
-      expect(u?.args[0].baseQuantity).toBe('month');
+      expect(u && u[0].baseQuantity).toBe('month');
     });
   });
   describe('formatTime', () => {

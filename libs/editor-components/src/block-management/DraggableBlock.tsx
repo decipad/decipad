@@ -3,14 +3,19 @@ import {
   MyElement,
   MyReactEditor,
   useTEditorRef,
+  ELEMENT_PARAGRAPH,
+  ParagraphElement,
 } from '@decipad/editor-types';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { atoms, organisms } from '@decipad/ui';
 import {
-  deleteText,
   findNodePath,
   getStartPoint,
   hasNode,
+  insertElements,
+  removeNodes,
+  insertNodes,
+  select,
   setSelection,
   useDndBlock,
 } from '@udecode/plate';
@@ -23,7 +28,11 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import {
+  clone,
+  requirePathBelowBlock,
+  useElementMutatorCallback,
+} from '@decipad/editor-utils';
 import { useSelected } from 'slate-react';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 
@@ -48,9 +57,8 @@ const defaultOnDelete = (
 
   const onDelete = () => {
     if (path) {
-      deleteText(editor, {
+      removeNodes(editor, {
         at: path,
-        unit: 'block',
       });
       if (hasNode(editor, path)) {
         const point = getStartPoint(editor, path);
@@ -76,6 +84,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
+  const computer = useComputer();
   const isInDraggableBlock = useContext(InDraggableBlock);
   const { id } = element;
 
@@ -97,6 +106,32 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
     defaultOnDelete(editor, element, parentOnDelete);
   }, [parentOnDelete, editor, element]);
 
+  const onDuplicate = useCallback(() => {
+    const path = findNodePath(editor, element);
+    if (path) {
+      const newEl = clone(computer, element);
+      insertElements(editor, newEl, {
+        at: requirePathBelowBlock(editor, path),
+      });
+    }
+  }, [computer, editor, element]);
+
+  const onAdd = () => {
+    const path = findNodePath(editor, element);
+    if (path === undefined) return;
+    insertNodes(
+      editor,
+      {
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: '' }],
+      } as unknown as ParagraphElement,
+      {
+        at: path,
+      }
+    );
+    select(editor, path);
+  };
+
   if (deleted || (readOnly && element.isHidden)) {
     return null;
   }
@@ -109,7 +144,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
         suppressContentEditableWarning
       >
         <atoms.EditorBlock blockKind={props.blockKind}>
-          <BlockErrorBoundary>{children}</BlockErrorBoundary>
+          <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
         </atoms.EditorBlock>
       </div>
     );
@@ -129,12 +164,20 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
       dropLine={dropLine || undefined}
       isBeingDragged={isDragging}
       onDelete={parentOnDelete === false ? false : onDelete}
+      onDuplicate={onDuplicate}
       onShowHide={(a) => {
         a === 'show' ? setIsHidden(false) : setIsHidden(true);
       }}
+      onAdd={onAdd}
+      showLine={
+        !(
+          editor.children.length === 2 &&
+          editor.children[1].children[0].text === ''
+        )
+      }
     >
       <InDraggableBlock.Provider value={true}>
-        <BlockErrorBoundary>{children}</BlockErrorBoundary>
+        <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
       </InDraggableBlock.Provider>
     </organisms.DraggableBlock>
   );
