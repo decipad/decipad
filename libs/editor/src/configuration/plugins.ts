@@ -61,16 +61,17 @@ import {
   createTrailingBlockPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { Computer } from '@decipad/computer';
+import type { Computer } from '@decipad/computer';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createJuicePlugin } from '@udecode/plate-juice';
+import type { UserInteractions } from '@decipad/react-contexts';
 import { components } from './components';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
-export const plugins = (computer: Computer) =>
+export const plugins = (computer: Computer, interactions: UserInteractions) =>
   createPlugins<MyValue, MyEditor>(
     [
       // basic blocks
@@ -126,7 +127,7 @@ export const plugins = (computer: Computer) =>
         options: { rules: autoformatRules },
       }),
       createAutoFormatCodeBlockPlugin(),
-      createImportPlugin(),
+      createImportPlugin(interactions),
 
       // code editing
       createCodeVariableHighlightPlugin(),

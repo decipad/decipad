@@ -11,12 +11,20 @@ import {
 import { organisms } from '@decipad/ui';
 import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
 import { Paragraph } from '@decipad/editor-components';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import {
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useFocused, useSelected } from 'slate-react';
 import { Computer } from '@decipad/computer';
 import { useSelection } from '@decipad/editor-utils';
 import { dequal } from 'dequal';
 import { execute } from '../utils/slashCommands';
+import { useEditorUserInteractions } from '@decipad/react-contexts';
 
 export const SlashCommandsParagraph = (computer: Computer): PlateComponent =>
   function SlashCommandsParagraphHOC(props) {
@@ -88,6 +96,18 @@ export const SlashCommandsParagraph = (computer: Computer): PlateComponent =>
       }
     }, [editor, elementPath, selection, selection?.focus, showSlashCommands]);
 
+    // interactions
+    const [interactionMenu, setInteractionMenu] = useState<
+      ReactNode | undefined
+    >();
+    const interactions = useEditorUserInteractions();
+    useEffect(() => {
+      if (interactions.pastedLink) {
+        setInteractionMenu(<organisms.ImportFromLinkMenu />);
+        delete interactions.pastedLink;
+      }
+    }, [interactions.pastedLink]);
+
     if (!elementPath) {
       return <></>;
     }
@@ -128,5 +148,5 @@ export const SlashCommandsParagraph = (computer: Computer): PlateComponent =>
       );
     }
 
-    return <Paragraph {...props} />;
+    return <Paragraph {...props}>{interactionMenu}</Paragraph>;
   };

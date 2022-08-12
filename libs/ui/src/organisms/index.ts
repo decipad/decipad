@@ -12,6 +12,7 @@ export { EditorTable } from './EditorTable/EditorTable';
 export { EvalCodeArea } from './EvalCodeArea/EvalCodeArea';
 export { EmptyWorkspaceCta } from './EmptyWorkspaceCta/EmptyWorkspaceCta';
 export { Image } from './Image/Image';
+export { ImportFromLinkMenu } from './ImportFromLinkMenu/ImportFromLinkMenu';
 export { InlineColumnResult } from './InlineColumnResult/InlineColumnResult';
 export { InlineRowResult } from './InlineRowResult/InlineRowResult';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
