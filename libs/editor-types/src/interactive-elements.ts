@@ -24,7 +24,7 @@ export type { TableElement };
 export type ImportElementSource = 'gsheets'; // add more as they come
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;
-  source: ImportElementSource;
+  source?: ImportElementSource;
   url: string;
   children: [EmptyText];
 }
