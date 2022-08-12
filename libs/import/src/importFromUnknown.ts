@@ -1,4 +1,5 @@
 import { Result } from '@decipad/computer';
+import { importFromArrow } from './importFromArrow';
 import { importFromCsv } from './importFromCsv';
 import { importFromUnknownJson } from './importFromUnknownJson';
 
