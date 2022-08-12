@@ -18,6 +18,7 @@ import {
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
+  ELEMENT_EVAL,
   ELEMENT_TABLE,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
@@ -25,11 +26,12 @@ import {
   InputElement,
   InteractiveElement,
   MarkKind,
+  EvalElement,
 } from '.';
 import {
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_IMPORT,
-  ELEMENT_POWER_TABLE,
+  ELEMENT_DATA_VIEW,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
 import {
@@ -38,10 +40,10 @@ import {
   SliderElement,
 } from './interactive-elements';
 import {
-  PowerTableElement,
-  PowerTableHeader,
-  PowerTableHeaderRowElement,
-} from './power-table';
+  DataViewElement,
+  DataViewHeader,
+  DataViewHeaderRowElement,
+} from './data-view';
 import {
   TableCaptionElement,
   TableCellElement,
@@ -211,9 +213,9 @@ export type BlockElement =
   | CaptionElement
   | SliderElement
   | InteractiveElement
-  | PowerTableElement
-  | PowerTableHeaderRowElement
-  | PowerTableHeader
+  | DataViewElement
+  | DataViewHeaderRowElement
+  | DataViewHeader
   | TableColumnFormulaElement
   // live connection
   | LiveConnectionElement;
@@ -231,13 +233,14 @@ export type MyValue = [
     | BubbleElement
     | CalloutElement
     | DividerElement
+    | EvalElement
     | ImageElement
     | CodeBlockElement
     | UnorderedListElement
     | OrderedListElement
     | ColumnsElement
     | InteractiveElement
-    | PowerTableElement
+    | DataViewElement
     | LiveConnectionElement
   >
 ];
@@ -268,10 +271,11 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_OL,
   ELEMENT_TABLE_INPUT,
   ELEMENT_TABLE,
-  ELEMENT_POWER_TABLE,
+  ELEMENT_DATA_VIEW,
   ELEMENT_FETCH,
   ELEMENT_PLOT,
   ELEMENT_COLUMNS,
+  ELEMENT_EVAL,
   ELEMENT_VARIABLE_DEF,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_IMPORT,
