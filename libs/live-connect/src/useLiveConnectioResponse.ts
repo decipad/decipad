@@ -2,17 +2,17 @@ import { useEffect, useState } from 'react';
 import { Unsubscribe } from './types';
 import { useLiveConnectionWorker } from './useLiveConnectionWorker';
 
-export interface LiveConnectionBodyResult {
+export interface LiveConnectionResponseResult {
   error?: Error;
-  result?: string;
+  response?: Response;
 }
 
 export const useLiveConnectionBody = (
   url: string
-): LiveConnectionBodyResult => {
+): LiveConnectionResponseResult => {
   const worker = useLiveConnectionWorker();
   const [error, setError] = useState<Error | undefined>();
-  const [result, setResult] = useState<string | undefined>();
+  const [response, setResponse] = useState<Response | undefined>();
 
   useEffect(() => {
     let unsubscribe: Unsubscribe | undefined;
@@ -22,7 +22,7 @@ export const useLiveConnectionBody = (
         const unsub = await worker.subscribe(url, (err, res) => {
           setError(err);
           if (res) {
-            setResult(res);
+            setResponse(res);
           }
         });
         if (canceled) {
@@ -42,5 +42,5 @@ export const useLiveConnectionBody = (
     };
   }, [url, worker]);
 
-  return { error, result };
+  return { error, response };
 };

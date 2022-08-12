@@ -4,5 +4,9 @@
     "lib": ["esnext", "dom", "dom.iterable"]
   },
   "include": ["src"],
-  "references": [{ "path": "../utils" }, { "path": "../computer" }]
+  "references": [
+    { "path": "../utils" },
+    { "path": "../computer" },
+    { "path": "../import" }
+  ]
 }

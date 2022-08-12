@@ -2,7 +2,7 @@ export type SubscriptionId = string;
 
 export type SubscriptionListener = (
   error: Error | undefined,
-  newResult?: string
+  newResponse?: Response
 ) => void;
 export type Unsubscribe = () => void;
 

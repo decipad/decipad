@@ -4,7 +4,7 @@ import { gsheets } from './providers';
 
 export const tryImport = (
   provider: ImportElementSource,
-  url: URL
+  url: URL | Response
 ): Promise<Result.Result> => {
   switch (provider) {
     case 'gsheets':

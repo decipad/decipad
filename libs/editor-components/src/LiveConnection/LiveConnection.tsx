@@ -1,6 +1,6 @@
 import { ELEMENT_LIVE_CONNECTION, PlateComponent } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { organisms } from '@decipad/ui';
+import { atoms, organisms } from '@decipad/ui';
 import { useLiveConnection } from '@decipad/live-connect';
 import { DraggableBlock } from '../block-management';
 
@@ -11,17 +11,19 @@ export const LiveConnection: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION);
 
-  const { type, value } = useLiveConnection(element.url);
+  const { error, result } = useLiveConnection(element.url);
 
   return (
     <div {...attributes}>
       <DraggableBlock blockKind="codeLine" element={element}>
-        {type && value && (
+        {result && (
           <organisms.CodeResult
-            type={type}
-            value={value}
+            type={result.type}
+            value={result.value}
           ></organisms.CodeResult>
         )}
+        {error && <atoms.CodeError message={error.message} url="/docs" />}
+        {!error && !result && <atoms.Spinner />}
         {children}
       </DraggableBlock>
     </div>
