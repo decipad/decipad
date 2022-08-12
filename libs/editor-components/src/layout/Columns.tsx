@@ -1,5 +1,9 @@
 import { atoms } from '@decipad/ui';
-import { ELEMENT_COLUMNS, PlateComponent } from '@decipad/editor-types';
+import {
+  ELEMENT_COLUMNS,
+  ELEMENT_VARIABLE_DEF,
+  PlateComponent,
+} from '@decipad/editor-types';
 import { DraggableBlock } from '..';
 
 export const Columns: PlateComponent = ({ attributes, children, element }) => {
@@ -12,7 +16,11 @@ export const Columns: PlateComponent = ({ attributes, children, element }) => {
 
   return (
     <div {...attributes}>
-      <DraggableBlock blockKind="interactive" element={element}>
+      <DraggableBlock
+        blockKind="interactive"
+        element={element}
+        canDrop={(_, monitor) => monitor.getItemType() === ELEMENT_VARIABLE_DEF}
+      >
         <atoms.EditorColumns>{children}</atoms.EditorColumns>
       </DraggableBlock>
     </div>

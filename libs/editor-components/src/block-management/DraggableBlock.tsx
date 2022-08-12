@@ -24,7 +24,7 @@ import {
   useState,
 } from 'react';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
-import { useDnd } from '../utils/useDnd';
+import { useDnd, UseDndNodeOptions } from '../utils/useDnd';
 
 const InDraggableBlock = createContext(false);
 
@@ -34,7 +34,8 @@ type DraggableBlockProps = {
 } & Pick<
   ComponentProps<typeof organisms.DraggableBlock>,
   'blockKind' | 'onDelete'
->;
+> &
+  Pick<UseDndNodeOptions, 'canDrop'>;
 
 type OnDelete = (() => void) | false | undefined;
 
@@ -70,17 +71,18 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   children,
   element,
   onDelete: parentOnDelete,
+  canDrop,
   ...props
 }) => {
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorState();
   const readOnly = useIsEditorReadOnly();
   const isInDraggableBlock = useContext(InDraggableBlock);
-  const { id, type } = element;
 
   const blockRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const { dragRef, dropLine, isDragging } = useDnd({
+    canDrop,
     element,
     nodeRef: blockRef,
     previewRef,
