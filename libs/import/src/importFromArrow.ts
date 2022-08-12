@@ -94,10 +94,25 @@ const inferData = (data: Table): SerializedType => {
 };
 
 const evaluateCell = (cell: unknown): Result.OneResult => {
-  if (typeof cell === 'number') {
-    return new Fraction(cell);
+  const tof = typeof cell;
+  if (cell == null) {
+    return Result.UnknownValue.getData();
   }
-  return cell as Result.OneResult;
+  if (tof === 'number') {
+    return new Fraction(cell as number);
+  }
+  if (tof === 'boolean' || tof === 'string') {
+    return cell as string | boolean;
+  }
+  if (typeof cell === 'object') {
+    if (cell instanceof Date) {
+      return BigInt(cell.getTime());
+    }
+    if ('toString' in cell && typeof cell.toString === 'function') {
+      return cell.toString();
+    }
+  }
+  return Result.UnknownValue.getData();
 };
 
 const evaluateData = (
