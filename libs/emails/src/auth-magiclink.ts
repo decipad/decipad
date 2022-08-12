@@ -163,18 +163,13 @@ const authMagiclink: EmailGenerator<{ url: string }> = ({ url }) => ({
                                                   </td>
                                                 </tr>
                                                 <tr>
-                                                  <td style="font-size:0px;padding:   ;word-break:break-word;">
-                                                    <div style="height:15px;line-height:15px;">&#8202;</div>
-                                                  </td>
-                                                </tr>
-                                                <tr>
-                                                  <td align="left" style="font-size:0px;padding:0px 0px 0px 0px;word-break:break-word;">
-                                                    <div style="font-family:Arial;font-size:10pt;font-style:normal;font-weight:normal;line-height:1.7;text-align:left;color:#777E89;">You’ve requested to securely sign in to Decipad</div>
+                                                  <td align="left" style="font-size:0px;padding:5px 0px 0px 0px;word-break:break-word;">
+                                                    <div style="font-family:-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Roboto&#x27;, &#x27;Oxygen&#x27;, &#x27;Ubuntu&#x27;, &#x27;Cantarell&#x27;, &#x27;Fira Sans&#x27;, &#x27;Droid Sans&#x27;,&#x27;Helvetica Neue&#x27;, sans-serif;font-size:12pt;font-style:normal;font-weight:normal;line-height:1.7;text-align:left;color:#323B49;">You’ve requested to securely sign in to Decipad</div>
                                                   </td>
                                                 </tr>
                                                 <tr>
                                                   <td style="font-size:0px;padding:   ;word-break:break-word;">
-                                                    <div style="height:5px;line-height:5px;">&#8202;</div>
+                                                    <div style="height:12px;line-height:12px;">&#8202;</div>
                                                   </td>
                                                 </tr>
                                                 <tr>
@@ -196,26 +191,15 @@ const authMagiclink: EmailGenerator<{ url: string }> = ({ url }) => ({
                                                   </td>
                                                 </tr>
                                                 <tr>
-                                                  <td align="left" style="font-size:0px;padding:0px 0px 0px 0px;word-break:break-word;">
-                                                    <div style="font-family:Arial;font-size:10pt;font-weight:normal;line-height:1.7;text-align:left;color:#777E89;">${date}</div>
-                                                  </td>
-                                                </tr>
-                                                <tr>
                                                 <td align="left" style="font-size:0px;padding:0px 0px 0px 0px;word-break:break-word;">
-                                                  <div style="font-family:Arial;font-size:10pt;font-weight:400;line-height:1.7;text-align:left;color:#777E89;">The link will expire in 24h</div>
+                                                  <div style="font-family:Arial;font-size:10pt;font-weight:normal;line-height:1.7;text-align:left;color:#777E89;">${date}. The link will expire in 24h</div>
                                                 </td>
                                               </tr>
-                                                <tr>
-                                                  <td style="font-size:0px;padding:   ;word-break:break-word;">
-                                                    <div style="height:15px;line-height:15px;">&#8202;</div>
-                                                  </td>
-                                                </tr>
-                                                <tr>
-                                                  <td align="left" style="font-size:0px;padding:0px 0px 0px 0px;word-break:break-word;">
-                                                    <div style="font-family:-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Roboto&#x27;, &#x27;Oxygen&#x27;, &#x27;Ubuntu&#x27;, &#x27;Cantarell&#x27;, &#x27;Fira Sans&#x27;, &#x27;Droid Sans&#x27;,&#x27;Helvetica Neue&#x27;, sans-serif;font-size:8pt;font-weight:400;line-height:1.7;text-align:left;color:#b6bdc9;">Alternatively, you can use this link:&nbsp;</div>
-                                                  </td>
-                                                </tr>
-                                                <tr>
+                                              <tr>
+                                                <td align="left" style="font-size:0px;padding:0px 0px 0px 0px;word-break:break-word;">
+                                                  <div style="font-family:Arial;font-size:10pt;font-weight:normal;line-height:1.7;text-align:left;color:#777E89;">Alternatively, you can use this link: </div>
+                                                </td>
+                                              </tr>
                                                   <td align="left" style="font-size:0px;padding:0px 0px 0px 0px;word-break:break-word;">
                                                     <div style="font-family:-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Roboto&#x27;, &#x27;Oxygen&#x27;, &#x27;Ubuntu&#x27;, &#x27;Cantarell&#x27;, &#x27;Fira Sans&#x27;, &#x27;Droid Sans&#x27;,&#x27;Helvetica Neue&#x27;, sans-serif;font-size:8pt;font-weight:400;line-height:1.7;text-align:left;color:#3266F5;"><a href="${url}">${url}</a></div>
                                                   </td>
