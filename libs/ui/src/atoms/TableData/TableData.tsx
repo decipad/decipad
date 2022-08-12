@@ -4,6 +4,7 @@ import { ElementType, FC, HTMLAttributes } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { useSelected } from 'slate-react';
 import { useMergedRef } from '../../hooks';
+import { ConditionalCodeSyntaxError } from '../../molecules/CodeSyntaxErrorHighlight/CodeSyntaxErrorHighlight';
 import {
   blue300,
   cssVar,
@@ -30,6 +31,12 @@ const tdBaseStyles = css(p14Medium, {
   paddingTop: table.tdVerticalPadding,
   paddingBottom: table.tdVerticalPadding,
   position: 'relative',
+
+  '&:hover': {
+    '& > .drag-handle': {
+      display: 'block',
+    },
+  },
 });
 
 const tdPlaceholderStyles = css({
@@ -65,13 +72,11 @@ const editableStyles = css({
   paddingRight: '12px',
 });
 
-const draggableStyles = css({
-  userSelect: 'all',
-  cursor: 'grab',
-});
-
-const grabbingStyles = css({
-  cursor: 'grabbing',
+const unitStyles = css({
+  '&::after': {
+    content: 'attr(data-unit)',
+    marginLeft: '0.25rem',
+  },
 });
 
 const tdDisabledStyles = css({
@@ -99,7 +104,9 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   selected?: boolean;
   collapsed?: boolean;
   disabled?: boolean;
+  unit?: string;
   dropTarget?: ConnectDropTarget;
+  parseError?: string;
   lastBeforeMoreRowsHidden?: boolean;
 }
 
@@ -116,8 +123,10 @@ export const TableData = ({
   disabled = false,
   dropTarget,
   lastBeforeMoreRowsHidden = false,
+  unit,
   alignRight,
   children,
+  parseError,
   ...props
 }: TableDataProps): ReturnType<FC> => {
   const existingRef =
@@ -135,8 +144,6 @@ export const TableData = ({
         isUserContent && editableStyles,
         tdBaseStyles,
         tdGridStyles,
-        draggable && draggableStyles,
-        grabbing && grabbingStyles,
         isEditable &&
           focused &&
           !selected &&
@@ -144,11 +151,15 @@ export const TableData = ({
           tdEditableFocusedUnselectedStyles,
         showPlaceholder && tdPlaceholderStyles,
         disabled && tdDisabledStyles,
+        unit ? unitStyles : null,
         alignRight && alignRightStyles,
       ]}
+      data-unit={unit ?? ''}
       {...props}
     >
-      {children}
+      <ConditionalCodeSyntaxError error={parseError}>
+        {children}
+      </ConditionalCodeSyntaxError>
     </Component>
   );
 };
