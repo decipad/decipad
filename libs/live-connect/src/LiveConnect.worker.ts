@@ -1,7 +1,8 @@
 /* eslint-disable no-restricted-globals */
 import { RPC } from '@mixer/postmessage-rpc';
 import { nanoid } from 'nanoid';
-import type { RPCResponse, SubscriptionId } from './types';
+import { createRPCResponse } from './createResponse';
+import type { SubscriptionId } from './types';
 
 const rpc = new RPC({
   target: {
@@ -48,16 +49,7 @@ const schedule = (subscriptionId: SubscriptionId) => {
         const { lastBody } = sub;
         if (lastBody !== body) {
           sub.lastBody = body;
-          const newResponse: RPCResponse = {
-            headers: resp.headers,
-            body,
-            ok: resp.ok,
-            redirected: resp.redirected,
-            status: resp.status,
-            statusText: resp.statusText,
-            type: resp.type,
-            url: resp.url,
-          };
+          const newResponse = createRPCResponse(body, resp);
           await rpc.call('notify', { subscriptionId, newResponse });
         }
       } catch (err) {

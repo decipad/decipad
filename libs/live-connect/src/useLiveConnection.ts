@@ -15,8 +15,8 @@ export const useLiveConnection = (url: string): LiveConnectionResult => {
   const [error, setError] = useState<Error | undefined>();
 
   useEffect(() => {
-    if (provider && response) {
-      tryImport(provider, response)
+    if (response) {
+      tryImport(response, provider)
         .then((r) => {
           setError(undefined);
           setResult(r);

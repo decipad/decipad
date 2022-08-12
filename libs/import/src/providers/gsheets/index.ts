@@ -1,7 +1,7 @@
 import { Result } from '@decipad/computer';
 import { getDataUrlFromSheetUrl } from './getDataUrlFromSheetUrl';
-import { toTable } from './toTable';
-import { Sheet } from './types';
+import { toTable } from '../../utils/toTable';
+import { Sheet } from '../../types';
 
 const errorResult = (err: string): Result.Result => {
   return {

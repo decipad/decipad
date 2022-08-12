@@ -1,4 +1,5 @@
 import { RPC } from '@mixer/postmessage-rpc';
+import { createResponse } from './createResponse';
 import {
   LiveConnectionWorker,
   RPCResponse,
@@ -51,9 +52,8 @@ export const createWorker = async (): Promise<LiveConnectionWorker> => {
     ({ subscriptionId, error, newResponse }) => {
       const listener = listeners.get(subscriptionId);
       if (listener) {
+        const response = newResponse && createResponse(newResponse);
         try {
-          const response =
-            newResponse && new Response(newResponse.body, newResponse);
           listener(new Error(error), response);
         } catch (err) {
           console.error('Error caught while notifying subscriber', err);

@@ -10,8 +10,8 @@ import {
   parseDate,
   dateGranularityFromString,
   highestDateGranularity,
-} from '../date';
-import type { Column, Sheet } from './types';
+} from '../providers/date';
+import { Sheet, SpreadsheetColumn } from '../types';
 
 export function toTable(data: Sheet): Result.Result<'table'> {
   const columns = data.values;
@@ -29,13 +29,13 @@ export function toTable(data: Sheet): Result.Result<'table'> {
   };
 }
 
-function tableLength(columns: Column[]): number {
+function tableLength(columns: SpreadsheetColumn[]): number {
   return Math.max(...columns.map((col) => col.length));
 }
 
 function toValue(
   columnTypes: SerializedType[],
-  columnValues: Column[]
+  columnValues: SpreadsheetColumn[]
 ): Result.OneResult[][] {
   return columnValues.map((col, colIndex) => {
     const type = columnTypes[colIndex];
@@ -54,7 +54,7 @@ function toValue(
   });
 }
 
-function columnType(column: Column): SerializedType {
+function columnType(column: SpreadsheetColumn): SerializedType {
   let lastType: SerializedType | undefined;
   for (const value of column) {
     switch (typeof value) {
