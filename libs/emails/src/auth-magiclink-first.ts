@@ -142,7 +142,7 @@ const authMagiclinkFirst: EmailGenerator<{ url: string }> = ({ url }) => ({
                                                       <tbody>
                                                         <tr>
                                                           <td style="width:320px">
-                                                            <img height="auto" src="https://dev.decipad.com/email/images/email-logo.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;" width="320" />
+                                                            <img height="auto" src="https://user-images.githubusercontent.com/12210180/184343483-af937fd7-d4ea-40b9-8ac1-2f8d60d128f1.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;" width="320" />
                                                           </td>
                                                         </tr>
                                                       </tbody>
