@@ -1,23 +1,9 @@
 import { useWindowListener } from '@decipad/react-utils';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
-import { noop } from '@decipad/utils';
-import { isEnabled } from '@decipad/feature-flags';
-import { ImportFromLinkMenuItem } from '../../atoms';
-import {
-  Blockquote,
-  Calculations,
-  Callout,
-  Chart,
-  DatePicker,
-  Divider,
-  Heading1,
-  Heading2,
-  Input,
-  Slider,
-  TableSlash,
-} from '../../icons';
-import { ImportFromLinkMenuGroup } from '../../molecules';
+import { InlineMenuItem } from '../../atoms';
+import { InlineMenuGroup } from '../../molecules';
 import {
   cssVar,
   offBlack,
@@ -25,25 +11,6 @@ import {
   setCssVar,
   transparency,
 } from '../../primitives';
-
-const SLASH_COMMANDS = [
-  'calculation-block',
-  'input',
-  'table',
-  'data-view',
-  'eval',
-  'plot',
-  'heading1',
-  'heading2',
-  'import',
-  'slider',
-  'datepicker',
-  'divider',
-  'callout',
-  'blockquote',
-  'divider',
-] as const;
-type SlashCommand = typeof SLASH_COMMANDS[number];
 
 const styles = css({
   maxWidth: '80vw',
@@ -66,17 +33,51 @@ const styles = css({
   },
 });
 
-interface ImportFromLinkMenuProps {
-  readonly onExecute?: (command: SlashCommand) => void;
+type InlineMenuCommand = string;
 
+type MenuCommandGroup = Omit<
+  ComponentProps<typeof InlineMenuGroup>,
+  'children'
+> & {
+  readonly items: ReadonlyArray<MenuCommandItem>;
+};
+type MenuCommandItem = Omit<
+  ComponentProps<typeof InlineMenuItem>,
+  'focused' | 'onExecute'
+> & {
+  readonly command: InlineMenuCommand;
+  readonly extraSearchTerms: ReadonlyArray<string>;
+};
+
+interface InlineMenuProps {
+  readonly onExecute?: (command: InlineMenuCommand) => void;
+  readonly groups: Array<MenuCommandGroup>;
   readonly search?: string;
 }
-export const ImportFromLinkMenu = ({
+export const InlineMenu: FC<InlineMenuProps> = ({
+  groups,
   onExecute = noop,
   search = '',
-}: ImportFromLinkMenuProps): ReturnType<FC> => {
-  // ImportFromLinkMenuItems do not use real browser focus, see their docs
-  const [focusedCommand, setFocusedCommand] = useState<SlashCommand>();
+}) => {
+  const groupsWithItemsFiltered = groups.map(({ items, ...group }) => {
+    const groupMatchesSearch = group.title
+      .toLowerCase()
+      .includes(search.toLowerCase());
+    const matchingItems = groupMatchesSearch
+      ? items
+      : items.filter(({ command, title, description, extraSearchTerms }) =>
+          [command, title, description, ...extraSearchTerms].some((term) =>
+            term.toLowerCase().includes(search.toLowerCase())
+          )
+        );
+    return { ...group, matchingItems };
+  });
+  const matchingCommands = groupsWithItemsFiltered
+    .flatMap(({ matchingItems }) => matchingItems)
+    .map(({ command }) => command);
+
+  // SlashCommandsMenuItems do not use real browser focus, see their docs
+  const [focusedCommand, setFocusedCommand] = useState<InlineMenuCommand>();
 
   const firstMatch = matchingCommands[0];
   useEffect(() => {
@@ -123,16 +124,16 @@ export const ImportFromLinkMenu = ({
     <div role="menu" aria-orientation="vertical" css={styles}>
       {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
         matchingItems.length ? (
-          <ImportFromLinkMenuGroup key={i} {...group}>
+          <InlineMenuGroup key={i} {...group}>
             {matchingItems.map(({ command, extraSearchTerms, ...item }) => (
-              <ImportFromLinkMenuItem
+              <InlineMenuItem
                 {...item}
                 key={command}
                 focused={focusedCommand === command}
                 onExecute={() => onExecute(command)}
               />
             ))}
-          </ImportFromLinkMenuGroup>
+          </InlineMenuGroup>
         ) : null
       )}
     </div>

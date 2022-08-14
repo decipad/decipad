@@ -1,9 +1,10 @@
 import { WithOverride } from '@udecode/plate';
 import { isImportUrl } from '@decipad/import';
-import type { UserInteractions } from '@decipad/react-contexts';
+import type { UserInteraction } from '@decipad/react-contexts';
+import { Subject } from 'rxjs';
 
 export const withImportOverrides =
-  (interactions: UserInteractions): WithOverride =>
+  (interactions?: Subject<UserInteraction>): WithOverride =>
   (editor) => {
     const { insertData } = editor;
 
@@ -12,11 +13,11 @@ export const withImportOverrides =
       const text = data.getData('text/plain');
       const source = isImportUrl(text);
       if (source) {
-        // eslint-disable-next-line no-param-reassign
-        interactions.pastedLink = {
+        interactions?.next({
+          type: 'pasted-link',
           url: text,
           source,
-        };
+        });
       }
       insertData(data);
     };

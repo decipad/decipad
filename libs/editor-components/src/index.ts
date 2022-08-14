@@ -11,5 +11,5 @@ export * from './LiveConnection';
 export * from './Import/Import';
 export * from './layout';
 export * from './Plot';
-export * from './slash-commands';
+export * from './InteractiveParagraph';
 export * from './text';

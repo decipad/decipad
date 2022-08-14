@@ -13,7 +13,7 @@ import { FC, useEffect, useMemo, useState } from 'react';
 import { createEditor } from 'slate';
 import {
   EditorUserInteractionsProvider,
-  useEditorUserInteractions,
+  useEditorUserInteractionsContext,
 } from '../../react-contexts/src/editor-user-interactions';
 
 export interface NotebookProps {
@@ -61,7 +61,7 @@ const InsideNotebookState = ({
     return destroy;
   }, [init, destroy, notebookId, secret, slateBaseEditor]);
 
-  const interactions = useEditorUserInteractions();
+  const interactions = useEditorUserInteractionsContext();
 
   // Editor
   // Needs to be created last so other editor (e.g. docsync editor) wrapping editor functions

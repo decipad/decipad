@@ -8,7 +8,7 @@ import {
   isCollapsed,
   setSelection,
 } from '@udecode/plate';
-import { organisms } from '@decipad/ui';
+import { templates } from '@decipad/ui';
 import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
 import { Paragraph } from '@decipad/editor-components';
 import {
@@ -23,10 +23,11 @@ import { useFocused, useSelected } from 'slate-react';
 import { Computer } from '@decipad/computer';
 import { useSelection } from '@decipad/editor-utils';
 import { dequal } from 'dequal';
-import { execute } from '../utils/slashCommands';
 import { useEditorUserInteractions } from '@decipad/react-contexts';
+import { useObservable } from 'rxjs-hooks';
+import { execute } from '../utils/slashCommands';
 
-export const SlashCommandsParagraph = (computer: Computer): PlateComponent =>
+export const InteractiveParagraph = (computer: Computer): PlateComponent =>
   function SlashCommandsParagraphHOC(props) {
     if (!props.element) {
       throw new Error('SlashCommandsParagraph is not a leaf');
@@ -100,13 +101,14 @@ export const SlashCommandsParagraph = (computer: Computer): PlateComponent =>
     const [interactionMenu, setInteractionMenu] = useState<
       ReactNode | undefined
     >();
-    const interactions = useEditorUserInteractions();
+    const pastedLink = useObservable(() =>
+      useEditorUserInteractions('pasted-link')
+    );
     useEffect(() => {
-      if (interactions.pastedLink) {
-        setInteractionMenu(<organisms.ImportFromLinkMenu />);
-        delete interactions.pastedLink;
+      if (pastedLink) {
+        setInteractionMenu(<templates.ImportFromLinkMenu />);
       }
-    }, [interactions.pastedLink]);
+    }, [pastedLink]);
 
     if (!elementPath) {
       return <></>;
@@ -126,7 +128,7 @@ export const SlashCommandsParagraph = (computer: Computer): PlateComponent =>
               userSelect: 'none',
             }}
           >
-            <organisms.SlashCommandsMenu
+            <templates.SlashCommandsMenu
               onExecute={(command) => {
                 execute({
                   editor,

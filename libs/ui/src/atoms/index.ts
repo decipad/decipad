@@ -46,7 +46,7 @@ export { DataViewColumnHeaderRow } from './DataViewColumnHeaderRow/DataViewColum
 export { DataViewHeader } from './DataViewHeader/DataViewHeader';
 export { RowDropLine } from './DropLine/RowDropLine';
 export { Select } from './Select/Select';
-export { SlashCommandsMenuItem } from './SlashCommandsMenuItem/SlashCommandsMenuItem';
+export { InlineMenuItem } from './InlineMenuItem/InlineMenuItem';
 export { Slider } from './Slider/Slider';
 export { Spinner } from './Spinner/Spinner';
 export { Strikethrough } from './Strikethrough/Strikethrough';
