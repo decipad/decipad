@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { ELEMENT_LIVE_CONNECTION, PlateComponent } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { atoms, organisms } from '@decipad/ui';
@@ -10,8 +11,20 @@ export const LiveConnection: PlateComponent = ({
   element,
 }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION);
+  const liveConnectionParams = useMemo(
+    () => ({
+      url: element.url,
+      options: {
+        headers: {
+          'Content-Type': 'application/json', // TODO: make this change
+        },
+      },
+      source: element.source,
+    }),
+    [element.source, element.url]
+  );
 
-  const { error, result } = useLiveConnection(element.url);
+  const { error, result } = useLiveConnection(liveConnectionParams);
   if (error) {
     console.error(error);
   }
@@ -19,9 +32,6 @@ export const LiveConnection: PlateComponent = ({
   return (
     <div {...attributes} contentEditable={false}>
       <DraggableBlock blockKind="paragraph" element={element}>
-        Live Connection <br />
-        Live Connection <br />
-        Live Connection <br />
         {result && (
           <organisms.CodeResult
             type={result.type}

@@ -1,28 +1,23 @@
+import { ImportElementSource } from '@decipad/editor-types';
+import { Result } from '@decipad/computer';
+
 export type SubscriptionId = string;
 
-export type RPCResponse = Omit<
-  Response,
-  | 'clone'
-  | 'arrayBuffer'
-  | 'blob'
-  | 'formData'
-  | 'json'
-  | 'text'
-  | 'body'
-  | 'bodyUsed'
-> & {
-  body: string;
-};
+export type RPCResponse = Result.Result;
 
 export type SubscriptionListener = (
   error: Error | undefined,
-  newResponse?: Response
+  newResponse?: Result.Result
 ) => void;
 export type Unsubscribe = () => void;
 
 export interface LiveConnectionWorker {
   subscribe: (
-    url: string,
+    props: {
+      url: string;
+      source?: ImportElementSource;
+      options: RequestInit | undefined;
+    },
     listener: SubscriptionListener
   ) => Promise<Unsubscribe>;
   terminate: () => void;

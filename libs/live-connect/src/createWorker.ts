@@ -23,7 +23,9 @@ const createRPCWorker = async (): Promise<StartWorkerResult> => {
     },
     receiver: {
       readMessages: (cb) => {
-        const listener = cb;
+        const listener = (ev: MessageEvent) => {
+          cb(ev);
+        };
         worker.addEventListener('message', listener);
 
         return () => worker.removeEventListener('message', listener);
@@ -63,8 +65,8 @@ export const createWorker = async (): Promise<LiveConnectionWorker> => {
   );
 
   return {
-    subscribe: async (url, listener) => {
-      const subscriptionId = await rpc.call<string>('subscribe', { url });
+    subscribe: async (params, listener) => {
+      const subscriptionId = await rpc.call<string>('subscribe', params);
       listeners.set(subscriptionId, listener);
       return async () => {
         listeners.delete(subscriptionId);

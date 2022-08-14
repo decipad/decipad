@@ -35,6 +35,7 @@ export interface ImportElement extends BaseElement {
 export interface LiveConnectionElement extends BaseElement {
   type: typeof ELEMENT_LIVE_CONNECTION;
   url: string;
+  source?: ImportElementSource;
   children: [EmptyText];
 }
 

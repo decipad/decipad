@@ -1,6 +1,10 @@
 /* eslint-disable no-restricted-globals */
+import { ImportElementSource } from '@decipad/editor-types';
+import { tryImport } from '@decipad/import';
+import { Result } from '@decipad/computer';
 import { RPC } from '@mixer/postmessage-rpc';
 import { nanoid } from 'nanoid';
+import { dequal } from 'dequal';
 import { createRPCResponse } from './createResponse';
 import type { SubscriptionId } from './types';
 
@@ -24,6 +28,8 @@ const rpc = new RPC({
 
 interface SubscribeParams {
   url: string;
+  source?: ImportElementSource;
+  options?: RequestInit;
   pollIntervalSeconds?: number;
 }
 
@@ -34,30 +40,39 @@ interface UnsubscribeParams {
 interface Subscription {
   params: SubscribeParams;
   timer?: ReturnType<typeof setTimeout>;
-  lastBody?: string;
+  lastResult?: Result.Result;
 }
 
 const subscriptions = new Map<SubscriptionId, Subscription>();
 
+const tryImportHere = async (subscriptionId: SubscriptionId) => {
+  const sub = subscriptions.get(subscriptionId);
+  if (sub) {
+    try {
+      const result = await tryImport(
+        new URL(sub.params.url),
+        sub.params.source
+      );
+      if (!dequal(sub.lastResult, result)) {
+        sub.lastResult = result;
+        const newResponse = createRPCResponse(result);
+        await rpc.call('notify', { subscriptionId, newResponse });
+      }
+    } catch (err) {
+      await rpc.call('notify', { subscriptionId, err });
+    } finally {
+      schedule(subscriptionId);
+    }
+  }
+};
+
 const schedule = (subscriptionId: SubscriptionId) => {
   const sub = subscriptions.get(subscriptionId);
   if (sub) {
-    setTimeout(async () => {
-      try {
-        const resp = await fetch(sub.params.url);
-        const body = await resp.text();
-        const { lastBody } = sub;
-        if (lastBody !== body) {
-          sub.lastBody = body;
-          const newResponse = createRPCResponse(body, resp);
-          await rpc.call('notify', { subscriptionId, newResponse });
-        }
-      } catch (err) {
-        await rpc.call('notify', { subscriptionId, err });
-      } finally {
-        schedule(subscriptionId);
-      }
-    }, (sub.params.pollIntervalSeconds || 10) * 1000);
+    setTimeout(
+      () => tryImportHere(subscriptionId),
+      (sub.params.pollIntervalSeconds || 10) * 1000
+    );
   }
 };
 
