@@ -37,7 +37,7 @@ export const useEditorUserInteractionsContext = (): Subject<UserInteraction> =>
 export const useEditorUserInteractions = (
   _filterTypes: UserInteractionType | Array<UserInteractionType>
 ): Observable<UserInteraction> => {
-  const obs = useContext(EditorUserInteractionsContext);
+  const obs = useEditorUserInteractionsContext();
   const filterTypes = useMemo(
     () => (Array.isArray(_filterTypes) ? _filterTypes : [_filterTypes]),
     [_filterTypes]

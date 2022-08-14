@@ -101,18 +101,13 @@ export const InteractiveParagraph = (computer: Computer): PlateComponent =>
     const [interactionMenu, setInteractionMenu] = useState<
       ReactNode | undefined
     >();
-    const pastedLink = useObservable(() =>
-      useEditorUserInteractions('pasted-link')
-    );
+    const interactions = useEditorUserInteractions('pasted-link');
+    const pastedLink = useObservable(() => interactions);
     useEffect(() => {
       if (pastedLink) {
         setInteractionMenu(<templates.ImportFromLinkMenu />);
       }
     }, [pastedLink]);
-
-    if (!elementPath) {
-      return <></>;
-    }
 
     if (showSlashCommands) {
       return (
@@ -130,13 +125,14 @@ export const InteractiveParagraph = (computer: Computer): PlateComponent =>
           >
             <templates.SlashCommandsMenu
               onExecute={(command) => {
-                execute({
-                  editor,
-                  path: elementPath,
-                  command,
-                  getAvailableIdentifier:
-                    computer.getAvailableIdentifier.bind(computer),
-                });
+                elementPath &&
+                  execute({
+                    editor,
+                    path: elementPath,
+                    command,
+                    getAvailableIdentifier:
+                      computer.getAvailableIdentifier.bind(computer),
+                  });
                 clientEvent({
                   type: 'action',
                   action: 'slash command',
