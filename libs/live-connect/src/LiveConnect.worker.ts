@@ -80,6 +80,7 @@ rpc.expose<SubscribeParams>('subscribe', async (params) => {
   const subscriptionId = nanoid();
   subscriptions.set(subscriptionId, { params });
   schedule(subscriptionId);
+  tryImportHere(subscriptionId);
   return subscriptionId;
 });
 
