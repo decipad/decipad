@@ -109,9 +109,6 @@ export default function prettyTime(
     } else {
       prefix = '';
       suffix = options.verbose ? pluralize(long, value) : short;
-      if (prefix.trim() !== '') {
-        result.push({ type: 'literal', value: prefix.trim() });
-      }
     }
 
     result.push({ type: 'integer', value: valueString });
