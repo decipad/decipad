@@ -10,7 +10,7 @@ const LazyImport = lazyElementComponent(
 );
 
 export const createImportPlugin = (
-  interactions?: Subject<UserInteraction>
+  interactions?: Subject<UserInteraction | null>
 ): PlatePlugin => ({
   key: ELEMENT_IMPORT,
   isElement: true,

@@ -159,13 +159,6 @@ export interface ColumnsElement extends BaseElement {
   children: [InputElement, InputElement, ...Array<InputElement>];
 }
 
-// live connection
-export interface LiveConnectionElement extends BaseElement {
-  type: typeof ELEMENT_LIVE_CONNECTION;
-  url: string;
-  children: [EmptyText];
-}
-
 // Overall node types
 
 export type EmptyText = {
@@ -216,9 +209,7 @@ export type BlockElement =
   | DataViewElement
   | DataViewHeaderRowElement
   | DataViewHeader
-  | TableColumnFormulaElement
-  // live connection
-  | LiveConnectionElement;
+  | TableColumnFormulaElement;
 
 type InlineElement = LinkElement | BubbleElement;
 
@@ -241,7 +232,6 @@ export type MyValue = [
     | ColumnsElement
     | InteractiveElement
     | DataViewElement
-    | LiveConnectionElement
   >
 ];
 

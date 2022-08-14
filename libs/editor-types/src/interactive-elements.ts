@@ -15,6 +15,7 @@ import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
   ELEMENT_IMPORT,
+  ELEMENT_LIVE_CONNECTION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
@@ -26,6 +27,13 @@ export type ImportElementSource = 'gsheets'; // add more as they come
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;
   source?: ImportElementSource;
+  url: string;
+  children: [EmptyText];
+}
+
+// live connection
+export interface LiveConnectionElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_CONNECTION;
   url: string;
   children: [EmptyText];
 }
@@ -127,6 +135,7 @@ export type InteractiveElement =
   | TableElement
   | FetchElement
   | ImportElement
+  | LiveConnectionElement
   | PlotElement
   | EvalElement
   | InputElement

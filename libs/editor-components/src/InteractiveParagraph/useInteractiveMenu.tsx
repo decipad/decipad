@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useObservable } from 'rxjs-hooks';
-import { useEditorUserInteractions } from '@decipad/react-contexts';
+import {
+  isInteractionOfType,
+  useEditorUserInteractions,
+  useEditorUserInteractionsContext,
+  UserInteraction,
+} from '@decipad/react-contexts';
 import { useSelected } from 'slate-react';
 import { useTEditorRef } from '@decipad/editor-types';
 import { useWindowListener } from '@decipad/react-utils';
 import { insertImport } from './insertImport';
+import { insertLiveConnection } from './insertLiveConnection';
 
 interface UseInteractiveMenuResult {
   showInteractionMenu: boolean;
@@ -15,34 +21,59 @@ export const useInteractiveMenu = (): UseInteractiveMenuResult => {
   const editor = useTEditorRef();
   const [showInteractionMenu, setShowInteractionMenu] = useState(false);
   const interactions = useEditorUserInteractions('pasted-link');
-  const pastedLink = useObservable(() => interactions);
+  const interaction = useObservable(() => interactions);
   const selected = useSelected();
-  const [interactionMenuSuppressed, setInteractionMenuSuppressed] = useState(
-    !selected
-  );
+  const interactionsSource = useEditorUserInteractionsContext();
+  const [lastInterestingUserInteraction, setLastInterestingUserInteraction] =
+    useState<UserInteraction | undefined>();
 
   useEffect(() => {
-    if (pastedLink && selected) {
-      if (!showInteractionMenu) {
-        setShowInteractionMenu(true);
-      }
-    } else if (showInteractionMenu) {
+    if (
+      isInteractionOfType(interaction, 'pasted-link') &&
+      selected &&
+      !showInteractionMenu
+    ) {
+      // set interaction as consumed
+      setLastInterestingUserInteraction(interaction);
+      setShowInteractionMenu(true);
+      interactionsSource.next({ type: 'consumed' });
+    }
+    if (showInteractionMenu && !selected) {
       setShowInteractionMenu(false);
     }
-  }, [pastedLink, selected, showInteractionMenu]);
+  }, [interaction, interactionsSource, selected, showInteractionMenu]);
 
   const onInteractionMenuExecute = useCallback(
     (command: string) => {
       switch (command) {
         case 'import': {
-          pastedLink?.type === 'pasted-link' &&
-            insertImport(editor, pastedLink.source, pastedLink.url);
+          if (
+            isInteractionOfType(lastInterestingUserInteraction, 'pasted-link')
+          ) {
+            insertImport(
+              editor,
+              lastInterestingUserInteraction.source,
+              lastInterestingUserInteraction.url
+            );
+            setShowInteractionMenu(false);
+          }
           break;
         }
+        case 'connect': {
+          if (
+            isInteractionOfType(lastInterestingUserInteraction, 'pasted-link')
+          ) {
+            insertLiveConnection(
+              editor,
+              lastInterestingUserInteraction.source,
+              lastInterestingUserInteraction.url
+            );
+            setShowInteractionMenu(false);
+          }
+        }
       }
-      setInteractionMenuSuppressed(true);
     },
-    [editor, pastedLink?.source, pastedLink?.type, pastedLink?.url]
+    [editor, lastInterestingUserInteraction]
   );
 
   const onKeyDown = useCallback(
@@ -50,7 +81,7 @@ export const useInteractiveMenu = (): UseInteractiveMenuResult => {
       if (showInteractionMenu && !event.shiftKey) {
         switch (event.key) {
           case 'Escape':
-            setInteractionMenuSuppressed(true);
+            setShowInteractionMenu(false);
             event.stopPropagation();
             event.preventDefault();
             break;
@@ -62,7 +93,7 @@ export const useInteractiveMenu = (): UseInteractiveMenuResult => {
   useWindowListener('keydown', onKeyDown, true);
 
   return {
-    showInteractionMenu: showInteractionMenu && !interactionMenuSuppressed,
+    showInteractionMenu,
     onInteractionMenuExecute,
   };
 };

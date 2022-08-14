@@ -8,35 +8,41 @@ import {
   useMemo,
 } from 'react';
 import { Observable, Subject } from 'rxjs';
-import { filter } from 'rxjs/operators';
+import { filter, map } from 'rxjs/operators';
 
 export interface PastedLinkUserInteraction {
   type: 'pasted-link';
   url: string;
   source: ImportElementSource | undefined;
 }
-export type UserInteraction = PastedLinkUserInteraction;
+export interface ConsumedUserInteraction {
+  type: 'consumed';
+}
+export type UserInteraction =
+  | ConsumedUserInteraction
+  | PastedLinkUserInteraction;
 export type UserInteractionType = UserInteraction['type'];
 
 export const EditorUserInteractionsContext = createContext<
-  Subject<UserInteraction>
->(new Subject<UserInteraction>());
+  Subject<UserInteraction | null>
+>(new Subject<UserInteraction | null>());
 export const EditorUserInteractionsProvider: FC<{ children?: ReactNode }> = ({
   children,
 }) => (
   <EditorUserInteractionsContext.Provider
-    value={new Subject<UserInteraction>()}
+    value={new Subject<UserInteraction | null>()}
   >
     {children}
   </EditorUserInteractionsContext.Provider>
 );
 
-export const useEditorUserInteractionsContext = (): Subject<UserInteraction> =>
-  useContext(EditorUserInteractionsContext);
+export const useEditorUserInteractionsContext =
+  (): Subject<UserInteraction | null> =>
+    useContext(EditorUserInteractionsContext);
 
 export const useEditorUserInteractions = (
   _filterTypes: UserInteractionType | Array<UserInteractionType>
-): Observable<UserInteraction> => {
+): Observable<UserInteraction | null> => {
   const obs = useEditorUserInteractionsContext();
   const filterTypes = useMemo(
     () => (Array.isArray(_filterTypes) ? _filterTypes : [_filterTypes]),
@@ -44,8 +50,18 @@ export const useEditorUserInteractions = (
   );
 
   const filterTypesFn = useCallback(
-    (i: UserInteraction) => filterTypes.includes(i.type),
+    (i: UserInteraction | null) => i === null || filterTypes.includes(i.type),
     [filterTypes]
   );
-  return obs.pipe(filter(filterTypesFn));
+  return obs.pipe(
+    map((i) => (i?.type === 'consumed' ? null : i)),
+    filter(filterTypesFn)
+  );
 };
+
+export function isInteractionOfType<Type extends UserInteractionType>(
+  interaction: UserInteraction | null | undefined,
+  type: Type
+): interaction is Extract<UserInteraction, { type: Type }> {
+  return interaction != null && interaction.type === type;
+}

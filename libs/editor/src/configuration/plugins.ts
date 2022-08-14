@@ -74,7 +74,7 @@ import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
 export const plugins = (
   computer: Computer,
-  interactions?: Subject<UserInteraction>
+  interactions?: Subject<UserInteraction | null>
 ) =>
   createPlugins<MyValue, MyEditor>(
     [
