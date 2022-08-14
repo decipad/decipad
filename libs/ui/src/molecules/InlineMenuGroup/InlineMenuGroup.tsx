@@ -17,7 +17,7 @@ const itemsStyles = css({
 });
 
 interface InlineMenuGroupProps {
-  readonly title: string;
+  readonly title?: string;
   readonly children?: ReactNode;
 }
 export const InlineMenuGroup = ({
@@ -26,7 +26,7 @@ export const InlineMenuGroup = ({
 }: InlineMenuGroupProps): ReturnType<FC> => {
   return (
     <div role="group">
-      <div css={titleStyles}>{title}</div>
+      {title && <div css={titleStyles}>{title}</div>}
       <div css={itemsStyles}>
         {Children.map(children, (child) => {
           if (child == null) {

@@ -13,7 +13,7 @@ export const withImportOverrides =
       const text = data.getData('text/plain');
       const source = isImportUrl(text);
       if (source) {
-        interactions?.next({
+        interactions.next({
           type: 'pasted-link',
           url: text,
           source,
