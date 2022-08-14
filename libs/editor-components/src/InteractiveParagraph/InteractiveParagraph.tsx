@@ -27,10 +27,11 @@ import { useEditorUserInteractions } from '@decipad/react-contexts';
 import { useObservable } from 'rxjs-hooks';
 import { execute } from '../utils/slashCommands';
 
-export const InteractiveParagraph = (computer: Computer): PlateComponent =>
-  function SlashCommandsParagraphHOC(props) {
+export const InteractiveParagraph =
+  (computer: Computer): PlateComponent =>
+  (props) => {
     if (!props.element) {
-      throw new Error('SlashCommandsParagraph is not a leaf');
+      throw new Error('InteractiveParagraph is not a leaf');
     }
 
     const editor = useTEditorRef();
