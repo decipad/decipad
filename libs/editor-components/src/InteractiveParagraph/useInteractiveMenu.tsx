@@ -45,6 +45,7 @@ export const useInteractiveMenu = (): UseInteractiveMenuResult => {
 
   const onInteractionMenuExecute = useCallback(
     (command: string) => {
+      setShowInteractionMenu(false);
       switch (command) {
         case 'import': {
           if (
@@ -55,7 +56,7 @@ export const useInteractiveMenu = (): UseInteractiveMenuResult => {
               lastInterestingUserInteraction.source,
               lastInterestingUserInteraction.url
             );
-            setShowInteractionMenu(false);
+            setLastInterestingUserInteraction(undefined);
           }
           break;
         }
@@ -68,7 +69,7 @@ export const useInteractiveMenu = (): UseInteractiveMenuResult => {
               lastInterestingUserInteraction.source,
               lastInterestingUserInteraction.url
             );
-            setShowInteractionMenu(false);
+            setLastInterestingUserInteraction(undefined);
           }
         }
       }

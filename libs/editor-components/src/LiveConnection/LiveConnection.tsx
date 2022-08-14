@@ -12,10 +12,16 @@ export const LiveConnection: PlateComponent = ({
   assertElementType(element, ELEMENT_LIVE_CONNECTION);
 
   const { error, result } = useLiveConnection(element.url);
+  if (error) {
+    console.error(error);
+  }
 
   return (
-    <div {...attributes}>
-      <DraggableBlock blockKind="codeLine" element={element}>
+    <div {...attributes} contentEditable={false}>
+      <DraggableBlock blockKind="paragraph" element={element}>
+        Live Connection <br />
+        Live Connection <br />
+        Live Connection <br />
         {result && (
           <organisms.CodeResult
             type={result.type}

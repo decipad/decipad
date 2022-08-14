@@ -3,6 +3,7 @@ import {
   ELEMENT_FETCH,
   ELEMENT_IMPORT,
   ELEMENT_INPUT,
+  ELEMENT_LIVE_CONNECTION,
   ELEMENT_PLOT,
   ELEMENT_TABLE_INPUT,
   MyEditor,
@@ -43,6 +44,7 @@ const VOID_TYPE_PROPERTIES = {
   ],
   [ELEMENT_INPUT]: ['value', 'variableName'],
   [ELEMENT_IMPORT]: ['url', 'source'],
+  [ELEMENT_LIVE_CONNECTION]: ['url', 'source'],
 };
 
 const emptyString = () => '';

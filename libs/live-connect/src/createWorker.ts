@@ -54,7 +54,7 @@ export const createWorker = async (): Promise<LiveConnectionWorker> => {
       if (listener) {
         const response = newResponse && createResponse(newResponse);
         try {
-          listener(new Error(error), response);
+          listener((error != null && new Error(error)) || undefined, response);
         } catch (err) {
           console.error('Error caught while notifying subscriber', err);
         }

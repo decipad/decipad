@@ -15,6 +15,7 @@ import {
   createImportPlugin,
   createLayoutColumnsPlugin,
   createLinkPlugin,
+  createLiveConnectionPlugin,
   createMarksPlugins,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
@@ -132,6 +133,7 @@ export const plugins = (
       }),
       createAutoFormatCodeBlockPlugin(),
       createImportPlugin(interactions),
+      createLiveConnectionPlugin(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
