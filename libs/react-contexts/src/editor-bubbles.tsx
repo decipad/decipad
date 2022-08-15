@@ -11,7 +11,7 @@ export type EditingBubble = {
 export type EditorBubblesContextValue = Readonly<{
   editing?: EditingBubble;
   codeResult?: InBlockResult;
-  setEditing(bubble: EditingBubble): void;
+  setEditing(bubble?: EditingBubble): void;
 }>;
 
 const defaultValue: EditorBubblesContextValue = {

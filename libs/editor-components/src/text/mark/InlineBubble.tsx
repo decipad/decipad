@@ -1,3 +1,5 @@
+import { useCallback, useEffect } from 'react';
+import { css } from '@emotion/react';
 import {
   BubbleElement,
   PlateComponent,
@@ -11,33 +13,22 @@ import {
 } from '@decipad/react-contexts';
 import { atoms } from '@decipad/ui';
 import { getDefined } from '@decipad/utils';
-import { css } from '@emotion/react';
-import { useCallback } from 'react';
 
 export const InlineBubble: PlateComponent = ({
   attributes,
   children,
   ...rest
 }) => {
-  const editor = useTEditorRef();
   const element = getDefined(rest?.element as BubbleElement);
 
   const blockId = element.id;
   const result = useResult(blockId);
-  const updateValue = useElementMutatorCallback(editor, element, 'formula');
-
-  const { setEditing } = useEditorBubblesContext();
-  const openEditor = useCallback(() => {
-    setEditing({
-      blockId,
-      updateValue,
-      formula: element.formula,
-    });
-  }, [blockId, element.formula, setEditing, updateValue]);
 
   const readOnly = useIsEditorReadOnly();
   const codeResult = result?.results?.[0];
   const loadingState = !!result?.error;
+
+  const { openEditor } = useOpenCloseEditor(element);
 
   return (
     <span {...attributes} id={blockId}>
@@ -53,4 +44,42 @@ export const InlineBubble: PlateComponent = ({
       </span>
     </span>
   );
+};
+
+const useOpenCloseEditor = (element: BubbleElement) => {
+  const editor = useTEditorRef();
+  const blockId = element.id;
+  const updateOpened = useElementMutatorCallback(editor, element, 'opened');
+  const updateValue = useElementMutatorCallback(editor, element, 'formula');
+
+  const { setEditing } = useEditorBubblesContext();
+  const openEditor = useCallback(() => {
+    setEditing({
+      blockId,
+      updateValue,
+      formula: element.formula,
+    });
+  }, [blockId, element.formula, setEditing, updateValue]);
+
+  useEffect(
+    function onOpened() {
+      if (!element.opened) return;
+
+      openEditor();
+      updateOpened(false);
+    },
+    [element.opened, updateOpened, openEditor]
+  );
+
+  useEffect(
+    function onDelete() {
+      return () => {
+        setEditing(undefined);
+        updateOpened(false);
+      };
+    },
+    [updateOpened, setEditing]
+  );
+
+  return { openEditor };
 };
