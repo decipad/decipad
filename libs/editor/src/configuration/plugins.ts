@@ -10,6 +10,7 @@ import {
   createDividerPlugin,
   createDragOverCursorPlugin,
   createEditorApplyErrorReporterPlugin,
+  createEvalPlugin,
   createImagePlugin,
   createLayoutColumnsPlugin,
   createLinkPlugin,
@@ -63,7 +64,7 @@ import {
 import { nanoid } from 'nanoid';
 import { Computer } from '@decipad/computer';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
-import { createPowerTablePlugin } from '@decipad/editor-power-table';
+import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { components } from './components';
 import { autoformatRules } from './autoformat';
@@ -99,7 +100,7 @@ export const plugins = (computer: Computer) =>
       createNormalizeTextPlugin(),
       createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
       createNormalizeColumnsPlugin(),
-      createNodeIdPlugin({ options: { idCreator: nanoid } }),
+      createNodeIdPlugin({ options: { idCreator: nanoid, reuseId: true } }),
 
       // block manipulation
       createExitBreakPlugin({ options: exitBreakOptions }),
@@ -139,6 +140,7 @@ export const plugins = (computer: Computer) =>
       createDecorateUserParseErrorsPlugin(computer),
 
       // language
+      ...createEvalPlugin(computer),
       createCodeLinePlugin(computer),
       createCursorsPlugin(computer),
       createUpdateComputerPlugin(computer),
@@ -146,7 +148,7 @@ export const plugins = (computer: Computer) =>
 
       // tables
       createTablePlugin(computer),
-      createPowerTablePlugin(),
+      createDataViewPlugin(),
 
       // plots
       createPlotPlugin(),

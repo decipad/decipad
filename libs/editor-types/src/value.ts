@@ -1,11 +1,13 @@
 import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
 import {
+  ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_BUBBLE,
   ELEMENT_CALLOUT,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_COLUMNS,
+  ELEMENT_EVAL,
   ELEMENT_FETCH,
   ELEMENT_H1,
   ELEMENT_H2,
@@ -22,22 +24,22 @@ import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
-  ElementKind,
+  EvalElement,
   InputElement,
   InteractiveElement,
   MarkKind,
 } from '.';
-import { ELEMENT_POWER_TABLE, ELEMENT_VARIABLE_DEF } from './element-kinds';
+import {
+  DataViewElement,
+  DataViewHeader,
+  DataViewHeaderRowElement,
+} from './data-view';
+import { ELEMENT_DATA_VIEW, ELEMENT_VARIABLE_DEF } from './element-kinds';
 import {
   CaptionElement,
   ExpressionElement,
   SliderElement,
 } from './interactive-elements';
-import {
-  PowerTableElement,
-  PowerTableHeader,
-  PowerTableHeaderRowElement,
-} from './power-table';
 import {
   TableCaptionElement,
   TableCellElement,
@@ -203,9 +205,10 @@ export type BlockElement =
   | ExpressionElement
   | CaptionElement
   | SliderElement
-  | PowerTableElement
-  | PowerTableHeaderRowElement
-  | PowerTableHeader
+  | InteractiveElement
+  | DataViewElement
+  | DataViewHeaderRowElement
+  | DataViewHeader
   | TableColumnFormulaElement;
 type InlineElement = LinkElement | BubbleElement;
 
@@ -220,6 +223,7 @@ export type MyValue = [
     | BubbleElement
     | CalloutElement
     | DividerElement
+    | EvalElement
     | ImageElement
     | MediaEmbedElement
     | CodeBlockElement
@@ -227,7 +231,7 @@ export type MyValue = [
     | OrderedListElement
     | ColumnsElement
     | InteractiveElement
-    | PowerTableElement
+    | DataViewElement
   >
 ];
 
@@ -257,9 +261,10 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_OL,
   ELEMENT_TABLE_INPUT,
   ELEMENT_TABLE,
-  ELEMENT_POWER_TABLE,
+  ELEMENT_DATA_VIEW,
   ELEMENT_FETCH,
   ELEMENT_PLOT,
   ELEMENT_COLUMNS,
+  ELEMENT_EVAL,
   ELEMENT_VARIABLE_DEF,
 ];
