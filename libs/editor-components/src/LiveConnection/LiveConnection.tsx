@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { ELEMENT_LIVE_CONNECTION, PlateComponent } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { atoms, organisms } from '@decipad/ui';
+import { atoms, molecules, organisms } from '@decipad/ui';
 import { useLiveConnection } from '@decipad/live-connect';
 import { DraggableBlock } from '../block-management';
 
@@ -32,6 +32,7 @@ export const LiveConnection: PlateComponent = ({
   return (
     <div {...attributes} contentEditable={false}>
       <DraggableBlock blockKind="paragraph" element={element}>
+        <molecules.EditableTableCaption></molecules.EditableTableCaption>
         {result && (
           <organisms.CodeResult
             type={result.type}
