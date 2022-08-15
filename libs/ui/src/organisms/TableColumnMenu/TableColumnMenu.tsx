@@ -55,6 +55,8 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   const editorTableContext = useEditorTableContext();
   const { length } = editorTableContext.cellTypes;
 
+  // TODO: Very specific fix, during cooldown week, we can have a better
+  // look for a more general fix.
   const [dateOpen, setDateOpen] = useState(false);
   const [seriesOpen, setSeriesOpen] = useState(false);
 
