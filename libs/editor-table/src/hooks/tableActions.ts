@@ -15,7 +15,6 @@ import { withPath } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
 import {
-  deleteText,
   getNodeChildren,
   getNodeEntry,
   hasNode,
@@ -132,7 +131,10 @@ export const useTableActions = (
 ): TableActions => {
   const onDelete = useCallback(() => {
     withPath(editor, element, (path) => {
-      deleteText(editor, { at: path });
+      withoutNormalizing(editor, () => {
+        removeNodes(editor, { at: path });
+        afterTableMenuInteraction(editor, path);
+      });
     });
   }, [editor, element]);
 
