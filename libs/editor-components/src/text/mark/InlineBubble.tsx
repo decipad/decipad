@@ -73,12 +73,9 @@ const useOpenCloseEditor = (element: BubbleElement) => {
 
   useEffect(
     function onDelete() {
-      return () => {
-        setEditing(undefined);
-        updateOpened(false);
-      };
+      return () => setEditing(undefined);
     },
-    [updateOpened, setEditing]
+    [setEditing]
   );
 
   return { openEditor };
