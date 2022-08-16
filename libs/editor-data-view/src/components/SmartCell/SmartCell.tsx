@@ -13,7 +13,7 @@ export const SmartCell: FC<SmartProps> = ({
   alignRight,
 }: SmartProps) => {
   const smartColumn = useSmartColumn(column, aggregationType);
-  return smartColumn?.columnAggregation === (undefined || Error) ? null : (
+  return smartColumn?.columnAggregation === undefined ? null : (
     <templates.SmartCell
       aggregationType={aggregationType}
       aggregation={smartColumn?.columnAggregation}
