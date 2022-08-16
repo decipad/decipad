@@ -4,13 +4,20 @@ import {
   isSyntaxError,
 } from '@decipad/computer';
 import {
+  CaptionElement,
+  DisplayElement,
+  ELEMENT_CAPTION,
   ELEMENT_CODE_LINE,
+  ELEMENT_DISPLAY,
+  ELEMENT_VARIABLE_DEF,
   PlateComponent,
   useTEditorRef,
+  VariableDisplayElement,
 } from '@decipad/editor-types';
 import { useComputer, useResult } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { isNodeEmpty, organisms } from '@decipad/ui';
+import { findNodePath, insertNodes } from '@udecode/plate';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
@@ -50,6 +57,30 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           syntaxError={syntaxError}
           onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
           onDragStartCell={onDragStartTableCellResult(editor)}
+          clickedResult={() => {
+            const path = findNodePath(editor, element);
+            if (!path) return;
+            insertNodes(
+              editor,
+              {
+                type: ELEMENT_VARIABLE_DEF,
+                variant: 'display',
+                children: [
+                  {
+                    type: ELEMENT_CAPTION,
+                    children: [{ text: '' }],
+                  } as CaptionElement,
+                  {
+                    type: ELEMENT_DISPLAY,
+                    children: [{ text: String(lineResult?.value) }],
+                  } as DisplayElement,
+                ],
+              } as VariableDisplayElement,
+              {
+                at: [path[0] + 1],
+              }
+            );
+          }}
         >
           {children}
         </organisms.CodeLine>

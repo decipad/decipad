@@ -18,11 +18,7 @@ import {
   insertDividerBelow,
   requireBlockParentPath,
 } from '@decipad/editor-utils';
-import {
-  insertInputBelow,
-  insertSliderInputBelow,
-  insertVarDisplayBelow,
-} from './input';
+import { insertInputBelow, insertSliderInputBelow } from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
 import { insertDataViewBelow } from './data-view';
@@ -61,8 +57,7 @@ export const execute = ({
       insertTableBelow(editor, path, getAvailableIdentifier);
       break;
     case 'data-view':
-      // insertDataViewBelow(editor, path, getAvailableIdentifier);
-      insertVarDisplayBelow(editor, path);
+      insertDataViewBelow(editor, path, getAvailableIdentifier);
       break;
     case 'plot':
       insertPlotBelow(editor, path);

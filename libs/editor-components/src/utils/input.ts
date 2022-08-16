@@ -92,14 +92,19 @@ export const insertSliderInputBelow = (editor: MyEditor, path: Path): void => {
   );
 };
 
+// TODO: remove
 const getVarDisplayElement = () =>
   ({
     type: ELEMENT_VARIABLE_DEF,
     variant: 'display',
     children: [
       {
-        type: ELEMENT_DISPLAY,
+        type: ELEMENT_CAPTION,
         children: [{ text: '' }],
+      } as CaptionElement,
+      {
+        type: ELEMENT_DISPLAY,
+        children: [{ text: '64' }],
       } as DisplayElement,
     ],
   } as VariableDisplayElement);

@@ -126,7 +126,7 @@ export type VariableSliderElement = VariableBaseElement<
 
 export type VariableDisplayElement = VariableBaseElement<
   'display',
-  [DisplayElement]
+  [CaptionElement, DisplayElement]
 >;
 
 export type VariableDefinitionElement =
