@@ -15,6 +15,7 @@ export interface HeaderProps {
   colSpan?: number;
   onHover: (hover: boolean) => void;
   hover: boolean;
+  alignRight?: boolean;
 }
 
 export interface SmartProps {
@@ -28,6 +29,7 @@ export interface SmartProps {
   colSpan?: number;
   onHover: (hover: boolean) => void;
   hover: boolean;
+  alignRight?: boolean;
 }
 
 export interface DataViewLayoutProps {

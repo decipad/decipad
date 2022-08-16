@@ -38,7 +38,6 @@ const dataViewTableStyles = css(p14Regular, {
   tableLayout: 'auto',
   'th, td': {
     padding: '8px',
-    textAlign: 'left',
   },
 });
 interface DataViewProps {

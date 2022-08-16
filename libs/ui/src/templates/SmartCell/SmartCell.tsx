@@ -21,6 +21,10 @@ const labelStyles = css(p12Medium, {
   textTransform: 'capitalize',
 });
 
+const alignRightStyles = css({
+  textAlign: 'right',
+});
+
 export interface ColumnAggregation {
   type?: Result.Result['type'];
   value?: Result.Result['value'];
@@ -33,6 +37,7 @@ export interface SmartRowProps {
   colSpan?: number;
   onHover?: (hover: boolean) => void;
   hover?: boolean;
+  alignRight?: boolean;
 }
 
 export function SmartCell({
@@ -42,6 +47,7 @@ export function SmartCell({
   colSpan = 1,
   onHover = noop,
   hover = false,
+  alignRight = false,
 }: SmartRowProps): ReturnType<FC> {
   const onMouseOver = useCallback(() => onHover(true), [onHover]);
   const onMouseOut = useCallback(() => onHover(false), [onHover]);
@@ -56,7 +62,11 @@ export function SmartCell({
   const { type, value } = aggregation;
   return (
     <td
-      css={[smartCellStyles, hover && hoverCellStyles]}
+      css={[
+        smartCellStyles,
+        hover && hoverCellStyles,
+        alignRight && alignRightStyles,
+      ]}
       rowSpan={rowSpan}
       colSpan={colSpan}
       onMouseOver={onMouseOver}
