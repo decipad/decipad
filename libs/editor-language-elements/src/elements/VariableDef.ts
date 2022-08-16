@@ -3,6 +3,7 @@ import {
   ELEMENT_VARIABLE_DEF,
   MyEditor,
 } from '@decipad/editor-types';
+import { useComputer } from '@decipad/react-contexts';
 import {
   isExpression,
   parseOneBlock,
@@ -64,6 +65,10 @@ export const VariableDef: NameAndExpressionInteractiveLanguageElement = {
             },
           ];
         }
+      } else if (element.variant === 'display') {
+        // const computer = useComputer();
+        // console.log(computer.getVariable('hello'));
+        return [];
       }
 
       return [];
