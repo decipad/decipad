@@ -13,6 +13,7 @@ import {
 } from '@decipad/react-contexts';
 import { atoms } from '@decipad/ui';
 import { getDefined } from '@decipad/utils';
+import { findNodePath, focusEditor, removeNodes } from '@udecode/plate';
 
 export const InlineBubble: PlateComponent = ({
   attributes,
@@ -54,12 +55,20 @@ const useOpenCloseEditor = (element: BubbleElement) => {
 
   const { setEditing } = useEditorBubblesContext();
   const openEditor = useCallback(() => {
+    const deleteBubble = () => {
+      const path = findNodePath(editor, element);
+      if (!path) return;
+
+      focusEditor(editor);
+      removeNodes(editor, { at: path });
+    };
     setEditing({
       blockId,
       updateValue,
+      deleteBubble,
       formula: element.formula,
     });
-  }, [blockId, element.formula, setEditing, updateValue]);
+  }, [editor, blockId, element, setEditing, updateValue]);
 
   useEffect(
     function onOpened() {
