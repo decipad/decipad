@@ -59,8 +59,12 @@ export const group = (
       ResultTransforms.slice(column, start, end + 1)
     );
     const selfHighlight$ = new BehaviorSubject<boolean>(false);
+
+    const smartRowShouldHide =
+      restDataSlice[0] && restDataSlice[0].rowCount <= 1;
+
     const sRow =
-      !restDataSlice || !restDataSlice[0] || restDataSlice[0].rowCount <= 1
+      !restDataSlice || !restDataSlice[0] || smartRowShouldHide
         ? undefined
         : smartRow(
             zip(restOfTypes, restDataSlice),
