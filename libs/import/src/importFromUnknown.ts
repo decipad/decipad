@@ -25,10 +25,8 @@ const importFromUnknownResponse = async (
   };
 };
 
-const importFromUnknownUrl = async (url: URL): Promise<Result.Result> => {
-  const resp = await fetch(url);
-  return importFromUnknownResponse(resp);
-};
+const importFromUnknownUrl = async (url: URL): Promise<Result.Result> =>
+  importFromUnknownResponse(await fetch(url));
 
 export const importFromUnknown = (
   source: URL | Response

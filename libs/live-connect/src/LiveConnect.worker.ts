@@ -50,8 +50,8 @@ const tryImportHere = async (subscriptionId: SubscriptionId) => {
   if (sub) {
     try {
       const result = await tryImport(
-        sub.params.source,
-        new URL(sub.params.url)
+        new URL(sub.params.url),
+        sub.params.source
       );
       if (!dequal(sub.lastResult, result)) {
         sub.lastResult = result;
