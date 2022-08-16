@@ -1,6 +1,8 @@
 import arc from '@architect/functions';
 import { auth } from '@decipad/config';
+import tables from '@decipad/tables';
 import Email from 'next-auth/providers/email';
+import timestamp from '../../common/timestamp';
 
 type EmailVerificationRequest = {
   identifier: string;
@@ -28,13 +30,29 @@ async function sendVerificationRequest(
     console.log(url);
   }
 
+  const data = await tables();
+  const key = await data.userkeys.get({ id: `email:${email}` });
+  let firstTime = false;
+  if (key) {
+    const user = await data.users.get({ id: key.user_id });
+    firstTime = !user?.first_login;
+  }
+
   await arc.queues.publish({
     name: `sendemail`,
     payload: {
-      template: 'auth-magiclink',
+      template: firstTime ? 'auth-magiclink-first' : 'auth-magiclink',
       email,
       url,
       token,
     },
   });
+
+  if (firstTime && key) {
+    const user = await data.users.get({ id: key.user_id });
+    if (user) {
+      user.first_login = timestamp();
+      await data.users.put(user);
+    }
+  }
 }
