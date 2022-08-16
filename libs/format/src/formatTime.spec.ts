@@ -1,7 +1,94 @@
 import { formatTime, fromTimeUnitToTimeBase } from './formatTime';
+import { parseMilliseconds, parseMonths } from './parseMs';
 import { F, makeFractionUnitTuple } from './testUtils';
 
 describe('formatTime', () => {
+  describe('parse(Months|Milliseconds)', () => {
+    it('can parse zero months', () => {
+      expect(parseMonths(0)).toEqual({
+        century: 0,
+        decade: 0,
+        millennium: 0,
+        year: 0,
+      });
+    });
+    it('can parse 450 months', () => {
+      expect(parseMonths(450)).toEqual({
+        century: 0,
+        decade: 3,
+        millennium: 0,
+        year: 7,
+      });
+    });
+    it('can parse 5400000 months', () => {
+      expect(parseMonths(5400000)).toEqual({
+        century: 0,
+        decade: 0,
+        millennium: 450,
+        year: 0,
+      });
+    });
+    it('can parse 12 months', () => {
+      expect(parseMonths(12)).toEqual({
+        century: 0,
+        decade: 0,
+        millennium: 0,
+        year: 1,
+      });
+    });
+    it('can parse 36 months', () => {
+      expect(parseMonths(36)).toEqual({
+        century: 0,
+        decade: 0,
+        millennium: 0,
+        year: 3,
+      });
+    });
+    it('can parse 12036 months', () => {
+      expect(parseMonths(12036)).toEqual({
+        century: 0,
+        decade: 0,
+        millennium: 1,
+        year: 3,
+      });
+    });
+    it('can parse 12156 months', () => {
+      expect(parseMonths(12156)).toEqual({
+        century: 0,
+        decade: 1,
+        millennium: 1,
+        year: 3,
+      });
+    });
+    it('can parse 13356 months', () => {
+      expect(parseMonths(13356)).toEqual({
+        century: 1,
+        decade: 1,
+        millennium: 1,
+        year: 3,
+      });
+    });
+
+    it('can parse 13358 months', () => {
+      expect(parseMonths(13358)).toEqual({
+        century: 1,
+        decade: 1,
+        millennium: 1,
+        year: 3,
+      });
+    });
+    it('can parse zero milliseconds', () => {
+      expect(parseMilliseconds(0)).toEqual({
+        days: 0,
+        hours: 0,
+        microseconds: 0,
+        milliseconds: 0,
+        minutes: 0,
+        nanoseconds: 0,
+        seconds: 0,
+      });
+    });
+  });
   describe('fromTimeUnitToTimeBase', () => {
     it('1 dog = ?', () => {
       const [value, unit] = makeFractionUnitTuple(F(1), 'dog');

@@ -24,7 +24,7 @@ export interface Options {
   base: 'millisecond' | 'month';
 }
 
-function parseMilliseconds(milliseconds: number) {
+export function parseMilliseconds(milliseconds: number) {
   return {
     days: Math.trunc(milliseconds / 86_400_000),
     hours: Math.trunc(milliseconds / 3_600_000) % 24,
@@ -36,7 +36,7 @@ function parseMilliseconds(milliseconds: number) {
   };
 }
 
-function parseMonths(months: number) {
+export function parseMonths(months: number) {
   return {
     millennium: Math.trunc(months / 12_000) % 10,
     century: Math.trunc(months / 1_200) % 10,
