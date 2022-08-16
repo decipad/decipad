@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useObservable } from 'rxjs-hooks';
 import {
   isInteractionOfType,
+  useComputer,
   useEditorUserInteractions,
   useEditorUserInteractionsContext,
   UserInteraction,
@@ -19,6 +20,7 @@ interface UseInteractiveMenuResult {
 
 export const useInteractiveMenu = (): UseInteractiveMenuResult => {
   const editor = useTEditorRef();
+  const computer = useComputer();
   const [showInteractionMenu, setShowInteractionMenu] = useState(false);
   const interactions = useEditorUserInteractions('pasted-link');
   const interaction = useObservable(() => interactions);
@@ -66,6 +68,7 @@ export const useInteractiveMenu = (): UseInteractiveMenuResult => {
           ) {
             insertLiveConnection(
               editor,
+              computer,
               lastInterestingUserInteraction.source,
               lastInterestingUserInteraction.url
             );
@@ -74,7 +77,7 @@ export const useInteractiveMenu = (): UseInteractiveMenuResult => {
         }
       }
     },
-    [editor, lastInterestingUserInteraction]
+    [computer, editor, lastInterestingUserInteraction]
   );
 
   const onKeyDown = useCallback(

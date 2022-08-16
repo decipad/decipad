@@ -4,15 +4,14 @@ import {
   ELEMENT_IMPORT,
   ELEMENT_INPUT,
   ELEMENT_LIVE_CONNECTION,
+  ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   ELEMENT_PLOT,
   ELEMENT_TABLE_INPUT,
   MyEditor,
   MyElement,
   MyNodeEntry,
-  MyText,
 } from '@decipad/editor-types';
-import { deleteText, getNodeChildren, isElement, isText } from '@udecode/plate';
-import { Path } from 'slate';
+import { isElement } from '@udecode/plate';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 import {
   normalizeExcessProperties,
@@ -45,6 +44,7 @@ const VOID_TYPE_PROPERTIES = {
   [ELEMENT_INPUT]: ['value', 'variableName'],
   [ELEMENT_IMPORT]: ['url', 'source'],
   [ELEMENT_LIVE_CONNECTION]: ['url', 'source'],
+  [ELEMENT_LIVE_CONNECTION_VARIABLE_NAME]: [],
 };
 
 const emptyString = () => '';
@@ -91,21 +91,6 @@ const removeExcessProperties = (
   );
 };
 
-const removeBadChildren = (editor: MyEditor, path: Path): boolean => {
-  for (const childEntry of getNodeChildren(editor, path)) {
-    const [childNode, childPath] = childEntry;
-
-    if (
-      isElement(childNode) ||
-      (isText(childNode) && (childNode as MyText).text !== '')
-    ) {
-      deleteText(editor, { at: childPath });
-      return true;
-    }
-  }
-  return false;
-};
-
 const addMissingProperties = (
   editor: MyEditor,
   entry: MyNodeEntry,
@@ -124,7 +109,7 @@ const addMissingProperties = (
 const normalizeVoid =
   (editor: MyEditor) =>
   (entry: MyNodeEntry): boolean => {
-    const [node, path] = entry;
+    const [node] = entry;
 
     if (
       isElement(node) &&
@@ -132,7 +117,6 @@ const normalizeVoid =
     ) {
       if (
         removeExcessProperties(editor, entry, node as MyElement) ||
-        removeBadChildren(editor, path) ||
         addMissingProperties(editor, entry, node as MyElement)
       ) {
         return true;

@@ -1,7 +1,6 @@
 import { createContext, FC, ReactNode, useContext } from 'react';
 import type { InjectableExternalData } from '@decipad/computer';
-
-export type ExternalRefs = Map<string, InjectableExternalData>;
+import { ExternalRefs } from '@decipad/editor-types';
 
 export const EditorExternalRefContext = createContext(
   new Map<string, InjectableExternalData>()

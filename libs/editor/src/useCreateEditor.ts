@@ -1,7 +1,10 @@
 import type { Computer } from '@decipad/computer';
 import { useNotebookTitlePlugin } from '@decipad/editor-plugins';
 import { createTPlateEditor, MyEditor } from '@decipad/editor-types';
-import type { UserInteraction } from '@decipad/react-contexts';
+import {
+  useEditorExternalRefContext,
+  UserInteraction,
+} from '@decipad/react-contexts';
 import { useMemo } from 'react';
 import { Subject } from 'rxjs';
 import * as configuration from './configuration';
@@ -31,13 +34,15 @@ export const useCreateEditor = ({
     readOnly,
   });
 
+  const externalRefs = useEditorExternalRefContext();
+
   const editorPlugins = useMemo(
     () =>
       computer && [
-        ...configuration.plugins(computer, interactions),
+        ...configuration.plugins(computer, externalRefs, interactions),
         notebookTitlePlugin,
       ],
-    [computer, interactions, notebookTitlePlugin]
+    [computer, externalRefs, interactions, notebookTitlePlugin]
   );
 
   const editor = useMemo(

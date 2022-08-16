@@ -24,7 +24,15 @@ export const resultToValue = (result: Result.Result): Value => {
       const tableValue = value as ResultTable;
       const tableType = type as SerializedTypes.Table;
       const columns = tableType.columnTypes.map((columnType, index) => {
-        return resultToValue({ type: columnType, value: tableValue[index] });
+        return resultToValue({
+          type: {
+            kind: 'column',
+            indexedBy: tableType.columnNames[0],
+            cellType: columnType,
+            columnSize: tableType.tableLength,
+          },
+          value: tableValue[index],
+        });
       });
       return Table.fromNamedColumns(columns, tableType.columnNames);
     }
@@ -34,7 +42,7 @@ export const resultToValue = (result: Result.Result): Value => {
       const columnType = result.type as SerializedTypes.Column;
       return Column.fromValues(
         columnValue.map((cell) =>
-          resultToValue({ type: columnType, value: cell })
+          resultToValue({ type: columnType.cellType, value: cell })
         )
       );
     }

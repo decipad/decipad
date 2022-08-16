@@ -1,9 +1,48 @@
+import { FC } from 'react';
+import { useEditorExternalRefContext } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate';
-import { ELEMENT_LIVE_CONNECTION, PlateComponent } from '@decipad/editor-types';
+import {
+  ELEMENT_LIVE_CONNECTION,
+  LiveConnectionElement,
+  PlateComponent,
+} from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { atoms, molecules, organisms } from '@decipad/ui';
+import { atoms, organisms } from '@decipad/ui';
 import { useLiveConnection } from '@decipad/live-connect';
 import { DraggableBlock } from '../block-management';
+import { BlockErrorBoundary } from '../BlockErrorBoundary';
+
+interface LiveConnectionInnerProps {
+  element: LiveConnectionElement;
+}
+
+const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({ element }) => {
+  const externalData = useEditorExternalRefContext();
+
+  const { error, result } = useLiveConnection({
+    blockId: element.id,
+    variableName: getNodeString(element.children[0]),
+    url: element.url,
+    source: element.source,
+    externalData,
+  });
+  if (error) {
+    console.error(error);
+  }
+
+  return (
+    <div contentEditable={false}>
+      {result && (
+        <organisms.CodeResult
+          type={result.type}
+          value={result.value}
+        ></organisms.CodeResult>
+      )}
+      {error && <atoms.CodeError message={error.message} url="/docs" />}
+      {!error && !result && <atoms.Spinner />}
+    </div>
+  );
+};
 
 export const LiveConnection: PlateComponent = ({
   attributes,
@@ -12,29 +51,13 @@ export const LiveConnection: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION);
 
-  const { error, result } = useLiveConnection({
-    blockId: element.id,
-    variableName: getNodeString(element.children[0]),
-    url: element.url,
-    source: element.source,
-  });
-  if (error) {
-    console.error(error);
-  }
-
   return (
-    <div {...attributes} contentEditable={false}>
+    <div {...attributes}>
       <DraggableBlock blockKind="paragraph" element={element}>
-        <molecules.EditableTableCaption></molecules.EditableTableCaption>
-        {result && (
-          <organisms.CodeResult
-            type={result.type}
-            value={result.value}
-          ></organisms.CodeResult>
-        )}
-        {error && <atoms.CodeError message={error.message} url="/docs" />}
-        {!error && !result && <atoms.Spinner />}
-        {children}
+        <BlockErrorBoundary element={element}>
+          {children}
+          <LiveConnectionInner element={element} />
+        </BlockErrorBoundary>
       </DraggableBlock>
     </div>
   );

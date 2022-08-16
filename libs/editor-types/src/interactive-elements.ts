@@ -16,6 +16,7 @@ import {
   ELEMENT_EXPRESSION,
   ELEMENT_IMPORT,
   ELEMENT_LIVE_CONNECTION,
+  ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
@@ -31,12 +32,17 @@ export interface ImportElement extends BaseElement {
   children: [EmptyText];
 }
 
+export interface LiveConnectionVarNameElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
+  children: [PlainText];
+}
+
 // live connection
 export interface LiveConnectionElement extends BaseElement {
   type: typeof ELEMENT_LIVE_CONNECTION;
   url: string;
   source?: ImportElementSource;
-  children: [PlainText];
+  children: [LiveConnectionVarNameElement];
 }
 
 // legacy FetchElement

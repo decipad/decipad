@@ -1,11 +1,11 @@
+import { useEffect } from 'react';
 import {
   Result,
   InjectableExternalData,
   deserializeType,
 } from '@decipad/computer';
 import { ImportElementSource } from '@decipad/editor-types';
-import { useEditorExternalRefContext } from '@decipad/react-contexts';
-import { useEffect } from 'react';
+import type { ExternalRefs } from '@decipad/editor-types';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
 
 export interface LiveConnectionResult {
@@ -17,6 +17,7 @@ export interface LiveConnectionProps {
   blockId: string;
   variableName?: string;
   url: string;
+  externalData: ExternalRefs;
   options?: RequestInit;
   source?: ImportElementSource;
 }
@@ -36,9 +37,8 @@ export const useLiveConnection = ({
   url,
   options,
   source,
+  externalData,
 }: LiveConnectionProps): LiveConnectionResult => {
-  const externalData = useEditorExternalRefContext();
-
   const { error, result } = useLiveConnectionResponse({
     url,
     options,
@@ -54,6 +54,11 @@ export const useLiveConnection = ({
     ) {
       externalData.set(variableName, resultToInjectableExternalData(result));
     }
+    return () => {
+      if (variableName) {
+        externalData.delete(variableName);
+      }
+    };
   }, [blockId, externalData, result, variableName]);
 
   return { error, result };

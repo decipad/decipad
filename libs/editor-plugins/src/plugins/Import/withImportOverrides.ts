@@ -10,16 +10,18 @@ export const withImportOverrides =
 
     // eslint-disable-next-line no-param-reassign
     editor.insertData = (data) => {
-      const text = data.getData('text/plain');
-      const source = isImportUrl(text);
-      if (source) {
-        interactions?.next({
-          type: 'pasted-link',
-          url: text,
-          source,
-        });
-      }
-      insertData(data);
+      (async () => {
+        const text = data.getData('text/plain');
+        const [isImportable, source] = await isImportUrl(text);
+        if (isImportable) {
+          interactions?.next({
+            type: 'pasted-link',
+            url: text,
+            source,
+          });
+        }
+        insertData(data);
+      })();
     };
 
     return editor;

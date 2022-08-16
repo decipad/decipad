@@ -37,6 +37,7 @@ import {
 import {
   CaptionElement,
   ExpressionElement,
+  LiveConnectionVarNameElement,
   SliderElement,
 } from './interactive-elements';
 import {
@@ -192,7 +193,7 @@ export type BlockElement =
   | ColumnsElement
   // Special elements
   | InteractiveElement
-  | InteractiveElement
+  | LiveConnectionVarNameElement
   // Table elements
   | TableInputElement
   | TableElement
