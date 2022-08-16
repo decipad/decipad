@@ -29,6 +29,15 @@ type VariableEditorMenuProps = {
       readonly min?: string;
       readonly step?: string;
     }
+  | {
+      readonly variant?: 'display';
+      readonly onChangeMax?: never;
+      readonly onChangeMin?: never;
+      readonly onChangeStep?: never;
+      readonly max?: never;
+      readonly min?: never;
+      readonly step?: never;
+    }
 );
 
 export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
