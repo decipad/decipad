@@ -6,6 +6,7 @@ export * from './CodeErrorHighlight';
 export * from './CodeLine';
 export * from './CodeVariable';
 export * from './EvalCodeArea';
+export * from './Import/Import';
 export * from './layout';
 export * from './Media/Image';
 export * from './Media/MediaEmbed';

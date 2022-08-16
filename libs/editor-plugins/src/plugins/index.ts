@@ -11,6 +11,7 @@ export * from './DragOverCursor';
 export * from './EditorApplyErrorReporter';
 export * from './Eval';
 export * from './ExternalData';
+export * from './Import';
 export * from './LayoutColumns';
 export * from './Link';
 export * from './Marks';
