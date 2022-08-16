@@ -2,6 +2,7 @@ import { nanoid } from 'nanoid';
 import {
   CaptionElement,
   ELEMENT_CAPTION,
+  ELEMENT_DISPLAY,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
@@ -43,7 +44,10 @@ const normalize =
       return true;
     }
 
-    if (node.children[0].type !== ELEMENT_CAPTION) {
+    if (
+      node.children[0].type !== ELEMENT_CAPTION &&
+      node.variant !== 'display'
+    ) {
       removeNodes(editor, {
         at: [...path, 0],
       });
@@ -67,6 +71,7 @@ const normalize =
     }
 
     if (
+      node.variant !== 'display' &&
       node.children[1].type !== ELEMENT_EXPRESSION &&
       (node.variant === 'expression' || node.variant === 'slider')
     ) {
@@ -109,6 +114,11 @@ export const createNormalizeVariableDefPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_VARIABLE_DEF_PLUGIN',
   elementType: ELEMENT_VARIABLE_DEF,
   acceptableElementProperties: ['variant', 'max', 'min', 'step', 'value'],
-  acceptableSubElements: [ELEMENT_CAPTION, ELEMENT_EXPRESSION, ELEMENT_SLIDER],
+  acceptableSubElements: [
+    ELEMENT_CAPTION,
+    ELEMENT_EXPRESSION,
+    ELEMENT_SLIDER,
+    ELEMENT_DISPLAY,
+  ],
   plugin: normalize,
 });

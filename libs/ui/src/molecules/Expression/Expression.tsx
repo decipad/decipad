@@ -65,6 +65,7 @@ interface VariableEditorProps {
   error?: ComponentProps<typeof CodeError>;
   focused?: boolean;
   placeholder?: string;
+  contentEditable?: boolean;
   children?: ReactNode;
 }
 
@@ -72,6 +73,7 @@ export const Expression = ({
   error,
   focused = false,
   placeholder = '',
+  contentEditable = true,
   children,
 }: VariableEditorProps): ReturnType<FC> => {
   const inputRef = useRef<HTMLSpanElement | null>(null);
@@ -87,6 +89,7 @@ export const Expression = ({
         baseWrapperStyles,
         { gridTemplateColumns: error ? '1fr 24px' : '1fr' },
       ]}
+      contentEditable={contentEditable}
     >
       <div
         css={[

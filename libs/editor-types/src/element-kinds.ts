@@ -30,6 +30,7 @@ export const ELEMENT_PLOT = 'plot';
 export const ELEMENT_VARIABLE_DEF = 'def';
 export const ELEMENT_EXPRESSION = 'exp';
 export const ELEMENT_SLIDER = 'slider';
+export const ELEMENT_DISPLAY = 'display';
 
 // Interactive
 export const ELEMENT_INPUT = 'input';
@@ -55,4 +56,3 @@ export const ELEMENT_DATA_VIEW_TH = 'data-view-th';
 
 // others
 export const ELEMENT_CAPTION = 'caption';
-export const ELEMENT_VARIABLE_CAPTION = 'variable-caption';

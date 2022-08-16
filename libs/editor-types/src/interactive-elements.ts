@@ -13,6 +13,7 @@ import {
 } from '.';
 import {
   ELEMENT_CAPTION,
+  ELEMENT_DISPLAY,
   ELEMENT_EXPRESSION,
   ELEMENT_IMPORT,
   ELEMENT_SLIDER,
@@ -92,6 +93,11 @@ export interface ExpressionElement extends BaseElement {
   children: [PlainText];
 }
 
+export interface DisplayElement extends BaseElement {
+  type: typeof ELEMENT_DISPLAY;
+  children: [PlainText];
+}
+
 export interface SliderElement extends BaseElement {
   type: typeof ELEMENT_SLIDER;
   max: string;
@@ -120,7 +126,7 @@ export type VariableSliderElement = VariableBaseElement<
 
 export type VariableDisplayElement = VariableBaseElement<
   'display',
-  [CaptionElement, ExpressionElement]
+  [DisplayElement]
 >;
 
 export type VariableDefinitionElement =

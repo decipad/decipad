@@ -35,6 +35,7 @@ import {
 } from './element-kinds';
 import {
   CaptionElement,
+  DisplayElement,
   ExpressionElement,
   SliderElement,
 } from './interactive-elements';
@@ -191,7 +192,6 @@ export type BlockElement =
   | ColumnsElement
   // Special elements
   | InteractiveElement
-  | InteractiveElement
   // Table elements
   | TableInputElement
   | TableElement
@@ -202,9 +202,9 @@ export type BlockElement =
   | TableHeaderElement
   | TableCellElement
   | ExpressionElement
+  | DisplayElement
   | CaptionElement
   | SliderElement
-  | InteractiveElement
   | DataViewElement
   | DataViewHeaderRowElement
   | DataViewHeader

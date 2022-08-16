@@ -1,9 +1,12 @@
 import {
   CaptionElement,
+  DisplayElement,
   ELEMENT_CAPTION,
+  ELEMENT_DISPLAY,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
+  ExpressionElement,
   MyEditor,
   SliderElement,
   VariableDefinitionElement,
@@ -25,11 +28,11 @@ const getInitialInputElement = () => {
       {
         type: ELEMENT_CAPTION,
         children: [{ text: '' }],
-      },
+      } as CaptionElement,
       {
         type: ELEMENT_EXPRESSION,
         children: [{ text: '' }],
-      },
+      } as ExpressionElement,
     ],
   } as VariableDefinitionElement;
 };
@@ -59,7 +62,7 @@ const getSliderInputElement = () => {
       {
         type: ELEMENT_EXPRESSION,
         children: [{ text: '' }],
-      },
+      } as ExpressionElement,
       {
         type: ELEMENT_SLIDER,
         max: '10',
@@ -95,13 +98,9 @@ const getVarDisplayElement = () =>
     variant: 'display',
     children: [
       {
-        type: ELEMENT_CAPTION,
+        type: ELEMENT_DISPLAY,
         children: [{ text: '' }],
-      } as CaptionElement,
-      {
-        type: ELEMENT_EXPRESSION,
-        children: [{ text: '' }],
-      },
+      } as DisplayElement,
     ],
   } as VariableDisplayElement);
 
