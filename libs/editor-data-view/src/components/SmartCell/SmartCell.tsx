@@ -10,6 +10,7 @@ export const SmartCell: FC<SmartProps> = ({
   colSpan,
   onHover,
   hover,
+  alignRight,
 }: SmartProps) => {
   const smartColumn = useSmartColumn(column, aggregationType);
   return smartColumn?.columnAggregation === (undefined || Error) ? null : (
@@ -20,6 +21,7 @@ export const SmartCell: FC<SmartProps> = ({
       colSpan={colSpan}
       onHover={onHover}
       hover={hover}
+      alignRight={alignRight}
     ></templates.SmartCell>
   );
 };
