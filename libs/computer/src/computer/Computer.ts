@@ -494,8 +494,6 @@ export class Computer {
     this.cursorBlockId = blockId;
   }
 
-  public setResult(varName: string, result: Result.Result): void {}
-
   /**
    * Reset computer's state -- called when it panicks
    */

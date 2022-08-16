@@ -1,5 +1,5 @@
 import { request } from '../../http/request';
-import { SpreadsheetMetaResponse } from '../../types';
+import { SpreadsheetMetaResponse } from './types';
 
 export async function sheetNumericIdToSheetName(
   sheetId: number,

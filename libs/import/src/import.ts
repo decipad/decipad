@@ -1,24 +1,13 @@
 import { Result } from '@decipad/computer';
 import { ImportElementSource } from '@decipad/editor-types';
-import { importFromUnknown } from './importFromUnknown';
 import { gsheets } from './providers';
 
-const importFromProvider = (
+export const tryImport = (
   provider: ImportElementSource,
-  source: URL | Response
+  url: URL
 ): Promise<Result.Result> => {
   switch (provider) {
     case 'gsheets':
-      return gsheets.import(source);
+      return gsheets.import(url);
   }
-};
-
-export const tryImport = (
-  source: URL | Response,
-  provider?: ImportElementSource
-): Promise<Result.Result> => {
-  if (provider) {
-    return importFromProvider(provider, source);
-  }
-  return importFromUnknown(source);
 };

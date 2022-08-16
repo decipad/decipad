@@ -16,14 +16,14 @@ const errorResult = (err: string): Result.Result => {
   };
 };
 
-const importGSheetsFromResponse = async (
+const handleGsheetsResponse = async (
   resp: Response
 ): Promise<Result.Result<'table'>> => {
   const body = (await resp.json()) as unknown as Sheet;
   return toTable(body);
 };
 
-const importGsheetsFromUrl = async (_url: URL): Promise<Result.Result> => {
+const importGsheets = async (_url: URL): Promise<Result.Result> => {
   const url = await getDataUrlFromSheetUrl(_url);
   let resp: Response | undefined;
   try {
@@ -34,16 +34,7 @@ const importGsheetsFromUrl = async (_url: URL): Promise<Result.Result> => {
   if (!resp.ok) {
     return errorResult(resp.statusText);
   }
-  return importGSheetsFromResponse(resp) as Promise<Result.Result>;
-};
-
-const importGsheets = (source: URL | Response): Promise<Result.Result> => {
-  if (source instanceof URL) {
-    return importGsheetsFromUrl(source);
-  }
-  return importGSheetsFromResponse(
-    source as Response
-  ) as Promise<Result.Result>;
+  return handleGsheetsResponse(resp) as Promise<Result.Result>;
 };
 
 export const gsheets = {
