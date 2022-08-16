@@ -12,6 +12,7 @@ import {
   createEditorApplyErrorReporterPlugin,
   createEvalPlugin,
   createImagePlugin,
+  createImportPlugin,
   createLayoutColumnsPlugin,
   createLinkPlugin,
   createMarksPlugins,
@@ -62,7 +63,7 @@ import {
 import { nanoid } from 'nanoid';
 import { Computer } from '@decipad/computer';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
-import { createPowerTablePlugin } from '@decipad/editor-power-table';
+import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { components } from './components';
 import { autoformatRules } from './autoformat';
@@ -125,6 +126,7 @@ export const plugins = (computer: Computer) =>
         options: { rules: autoformatRules },
       }),
       createAutoFormatCodeBlockPlugin(),
+      createImportPlugin(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
@@ -145,7 +147,7 @@ export const plugins = (computer: Computer) =>
 
       // tables
       createTablePlugin(computer),
-      createPowerTablePlugin(),
+      createDataViewPlugin(),
 
       // plots
       createPlotPlugin(),

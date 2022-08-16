@@ -25,7 +25,7 @@ import {
 } from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
-import { insertPowerTableBelow } from './power-table';
+import { insertDataViewBelow } from './data-view';
 
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof organisms.SlashCommandsMenu>['onExecute'],
@@ -52,17 +52,16 @@ export const execute = ({
       insertCodeLineBelow(editor, path);
       break;
     case 'input':
-      insertInputBelow(editor, path, getAvailableIdentifier);
+      insertInputBelow(editor, path);
       break;
     case 'slider':
-      insertSliderInputBelow(editor, path, getAvailableIdentifier);
+      insertSliderInputBelow(editor, path);
       break;
     case 'table':
       insertTableBelow(editor, path, getAvailableIdentifier);
       break;
-    case 'power-table':
-      // insertPowerTableBelow(editor, path, getAvailableIdentifier);
-      insertVarDisplayBelow(editor, path);
+    case 'data-view':
+      insertDataViewBelow(editor, path, getAvailableIdentifier);
       break;
     case 'plot':
       insertPlotBelow(editor, path);
