@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { getNodeString } from '@udecode/plate';
 import { ELEMENT_LIVE_CONNECTION, PlateComponent } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { atoms, molecules, organisms } from '@decipad/ui';
@@ -11,20 +11,13 @@ export const LiveConnection: PlateComponent = ({
   element,
 }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION);
-  const liveConnectionParams = useMemo(
-    () => ({
-      url: element.url,
-      options: {
-        headers: {
-          'Content-Type': 'application/json', // TODO: make this change
-        },
-      },
-      source: element.source,
-    }),
-    [element.source, element.url]
-  );
 
-  const { error, result } = useLiveConnection(liveConnectionParams);
+  const { error, result } = useLiveConnection({
+    blockId: element.id,
+    variableName: getNodeString(element.children[0]),
+    url: element.url,
+    source: element.source,
+  });
   if (error) {
     console.error(error);
   }

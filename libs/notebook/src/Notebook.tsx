@@ -6,7 +6,10 @@ import {
   NotebookStateProvider,
   useNotebookState,
 } from '@decipad/notebook-state';
-import { ComputerContextProvider } from '@decipad/react-contexts';
+import {
+  ComputerContextProvider,
+  EditorExternalRefProvider,
+} from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
 import { FC, useEffect, useMemo, useState } from 'react';
@@ -132,7 +135,9 @@ export const Notebook: FC<NotebookProps> = (props) => {
   return (
     <NotebookStateProvider>
       <EditorUserInteractionsProvider>
-        <InsideNotebookState {...props}></InsideNotebookState>
+        <EditorExternalRefProvider>
+          <InsideNotebookState {...props}></InsideNotebookState>
+        </EditorExternalRefProvider>
       </EditorUserInteractionsProvider>
     </NotebookStateProvider>
   );
