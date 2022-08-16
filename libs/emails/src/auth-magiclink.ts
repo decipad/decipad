@@ -1,11 +1,12 @@
+import { format } from 'date-fns';
 import { EmailGenerator } from './types';
 
-const date = Intl.DateTimeFormat('en-GB', {
-  dateStyle: 'full',
-  timeStyle: 'long',
-}).format(Date.now());
+const date = `${format(Date.now(), "PPPP 'at' H:m")} UTC`;
 
-const authMagiclink: EmailGenerator<{ url: string }> = ({ url }) => ({
+const authMagiclink: EmailGenerator<{ url: string; expires: string }> = ({
+  url,
+  expires,
+}) => ({
   subject: `Sign in to Decipad`,
   body: `
   <!doctype html>
@@ -192,7 +193,7 @@ const authMagiclink: EmailGenerator<{ url: string }> = ({ url }) => ({
                                                 </tr>
                                                 <tr>
                                                 <td align="left" style="font-size:0px;padding:0px 0px 0px 0px;word-break:break-word;">
-                                                  <div style="font-family:Arial;font-size:10pt;font-weight:normal;line-height:1.7;text-align:left;color:#777E89;">${date}. The link will expire in 24h</div>
+                                                  <div style="font-family:Arial;font-size:10pt;font-weight:normal;line-height:1.7;text-align:left;color:#777E89;">${date}. The link will expire in ${expires}</div>
                                                 </td>
                                               </tr>
                                               <tr>

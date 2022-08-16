@@ -1,6 +1,7 @@
 import arc from '@architect/functions';
 import { auth } from '@decipad/config';
 import tables from '@decipad/tables';
+import { differenceInHours } from 'date-fns';
 import Email from 'next-auth/providers/email';
 import timestamp from '../../common/timestamp';
 
@@ -23,7 +24,12 @@ export default function EmailProvider() {
 async function sendVerificationRequest(
   verificationRequest: EmailVerificationRequest
 ) {
-  const { identifier: email, url, token } = verificationRequest;
+  const {
+    identifier: email,
+    url,
+    token,
+    expires: expiresAt,
+  } = verificationRequest;
 
   if (process.env.ARC_ENV !== 'production') {
     console.log('validation link:');
@@ -38,6 +44,8 @@ async function sendVerificationRequest(
     firstTime = !user?.first_login;
   }
 
+  const expires = `${differenceInHours(expiresAt, new Date())} hours`;
+
   await arc.queues.publish({
     name: `sendemail`,
     payload: {
@@ -45,6 +53,7 @@ async function sendVerificationRequest(
       email,
       url,
       token,
+      expires,
     },
   });
 
