@@ -4,19 +4,20 @@ import type { Result } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { organisms } from '../..';
 import { ErrorMessage } from '../../atoms';
-import { cssVar, p12Medium } from '../../primitives';
+import { cssVar, p12Medium, p14Medium } from '../../primitives';
 
-const smartCellStyles = css(p12Medium, {
+const smartCellStyles = css(p14Medium, {
   whiteSpace: 'nowrap',
   textAlign: 'left',
-  color: cssVar('weakerTextColor'),
+  fontWeight: '700',
 });
 
 const hoverCellStyles = css({
   backgroundColor: cssVar('highlightColor'),
 });
 
-const labelStyles = css({
+const labelStyles = css(p12Medium, {
+  color: cssVar('weakerTextColor'),
   textTransform: 'capitalize',
 });
 

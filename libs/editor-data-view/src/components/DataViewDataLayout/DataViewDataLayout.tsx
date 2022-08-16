@@ -64,7 +64,13 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   return (
     <>
       {table.map((row, index) => (
-        <molecules.DataViewRow key={index} isFullWidth={row.length === maxCols}>
+        <molecules.DataViewRow
+          key={index}
+          isFullWidth={row.length === maxCols}
+          isBeforeFullWidthRow={
+            table[index + 1] && table[index + 1].length === maxCols
+          }
+        >
           <DataViewDataGroup
             key={index}
             group={row}
