@@ -41,8 +41,8 @@ export const DataViewRow = ({
       {...attributes}
       css={[
         dataViewRowStyles,
-        isFullWidth ? dataViewRowFullWidthStyles : null,
         isBeforeFullWidthRow ? dataViewBeforeFullWidthRowStyles : null,
+        isFullWidth ? dataViewRowFullWidthStyles : null,
       ]}
     >
       {children}
