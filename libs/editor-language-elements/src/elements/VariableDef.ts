@@ -64,12 +64,7 @@ export const VariableDef: NameAndExpressionInteractiveLanguageElement = {
             },
           ];
         }
-      } else if (element.variant === 'display') {
-        // const computer = useComputer();
-        // console.log(computer.getVariable('hello'));
-        return [];
       }
-
       return [];
     }
   ),

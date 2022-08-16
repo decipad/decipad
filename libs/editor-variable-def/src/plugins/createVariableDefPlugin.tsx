@@ -95,6 +95,7 @@ export const createVariableDefPlugin = (computer: Computer): MyPlatePlugin => ({
     {
       key: ELEMENT_DISPLAY,
       isElement: true,
+      isVoid: true,
       component: Display,
       deserializeHtml: {
         rules: [

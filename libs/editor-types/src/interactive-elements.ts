@@ -95,7 +95,8 @@ export interface ExpressionElement extends BaseElement {
 
 export interface DisplayElement extends BaseElement {
   type: typeof ELEMENT_DISPLAY;
-  children: [PlainText];
+  blockId: string;
+  children: [EmptyText];
 }
 
 export interface SliderElement extends BaseElement {

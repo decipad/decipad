@@ -72,7 +72,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
                   } as CaptionElement,
                   {
                     type: ELEMENT_DISPLAY,
-                    children: [{ text: String(lineResult?.value) }],
+                    blockId: element.id,
+                    children: [{ text: '' }],
                   } as DisplayElement,
                 ],
               } as VariableDisplayElement,
