@@ -8,10 +8,11 @@ import {
   assertElementType,
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
-import { atoms } from '@decipad/ui';
+import { templates } from '@decipad/ui';
 import { getDefined } from '@decipad/utils';
 import { Path } from 'slate';
 import { findNodePath, getNodeEntry } from '@udecode/plate';
+import { isCellAlignRight } from 'libs/editor-table/src/components';
 import { useDragColumn, useDropColumn } from '../../hooks';
 import { availableAggregationTypesForColumnOf } from '../../utils/availableAggregationTypesForColumnOf';
 
@@ -42,7 +43,7 @@ export const DataViewColumnHeader: PlateComponent = ({
   );
 
   return (
-    <atoms.DataViewColumnHeader
+    <templates.DataViewColumnHeader
       name={element.name}
       type={element.cellType}
       attributes={attributes}
@@ -55,8 +56,9 @@ export const DataViewColumnHeader: PlateComponent = ({
       connectDragPreview={connectDragPreview}
       connectDropTarget={connectDropTarget}
       overDirection={overDirection}
+      alignRight={isCellAlignRight(element.cellType)}
     >
       {children}
-    </atoms.DataViewColumnHeader>
+    </templates.DataViewColumnHeader>
   );
 };
