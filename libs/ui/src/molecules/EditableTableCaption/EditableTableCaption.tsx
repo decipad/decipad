@@ -61,6 +61,7 @@ const addAViewButtonStyles = css({
   display: 'flex',
   gap: '8px',
   alignItems: 'center',
+  fontWeight: '700',
   '&:hover': {
     opacity: 0.5,
   },
@@ -78,12 +79,14 @@ type EditableTableCaptionProps = PropsWithChildren<{
   isForWideTable?: boolean;
   empty?: boolean;
   formulaEditor?: boolean;
+  onAddDataViewButtonPress: () => void;
 }>;
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
   formulaEditor = true,
   isForWideTable = false,
+  onAddDataViewButtonPress,
   children,
 }) => {
   const { color, icon, setIcon, setColor, hideAddDataViewButton } =
@@ -120,7 +123,10 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           </div>
         </div>
         {hideAddDataViewButton ? null : (
-          <button css={addAViewButtonStyles}>
+          <button
+            css={addAViewButtonStyles}
+            onMouseDown={onAddDataViewButtonPress}
+          >
             <div css={addAViewButtonIconStyles}>
               <EyeIcon />
             </div>
