@@ -29,7 +29,7 @@ const insertNumberBubble = (editor: MyEditor) => {
     type: ELEMENT_NUMBER_BUBBLE,
     children: [{ text: '' }],
   };
-  console.log({ sel: editor.selection });
+  // console.log({ sel: editor.selection });
   insertNodes(editor, emptyElement as NumberBubbleElement);
 };
 
@@ -46,7 +46,7 @@ export const createNumberBubblesPlugin = createOnKeyDownPluginFactory({
           const node = nodeEntry[0];
           const isBubble = isElementOfType(node, ELEMENT_NUMBER_BUBBLE);
 
-          if (isBubble && !event.key.match(/^([0-9.,\/]|Backspace)$/)) {
+          if (isBubble && !event.key.match(/^([0-9.,/]|Backspace)$/)) {
             breakOutOfBubble(editor, cursor);
           } else if (!isBubble && event.key.match(/[0-9]/)) {
             insertNumberBubble(editor);

@@ -15,7 +15,7 @@ import // getNodeChildren,
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 
 const normalizeNumberBubbles = (editor: MyEditor) => (entry: MyNodeEntry) => {
-  //const [node, path] = entry;
+  //  const [node, path] = entry;
 
   //  if (isElement(node) && node.type === ELEMENT_PARAGRAPH) {
   //    for (const childEntry of getNodeChildren(editor, path)) {
