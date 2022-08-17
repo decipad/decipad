@@ -38,7 +38,7 @@ export function parseMilliseconds(milliseconds: number) {
 
 export function parseMonths(months: number) {
   return {
-    millennium: Math.trunc(months / 12_000) % 10,
+    millennium: Math.trunc(months / 12_000),
     century: Math.trunc(months / 1_200) % 10,
     decade: Math.trunc(months / 120) % 10,
     year: Math.trunc(months / 12) % 10,
