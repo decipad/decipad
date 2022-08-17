@@ -4,7 +4,7 @@ import {
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
 import { createPlateEditor } from '@udecode/plate';
-import { createTabIndentPlugin } from './createTabIndentPlugin';
+import { createNavigationPlugin } from './createNavigationPlugin';
 
 const codeLineText = 'codeline = 5 * 2';
 
@@ -34,7 +34,7 @@ describe('Pressing TAB indents inside codelines', () => {
     });
 
     // @ts-expect-error DOM KeyboardEvent vs React event
-    createTabIndentPlugin().handlers?.onKeyDown(editor)(event);
+    createNavigationPlugin().handlers?.onKeyDown(editor)(event);
     expect(editor.children).toMatchObject([codeLine(`\t${codeLineText}`)]);
   });
 
@@ -51,7 +51,7 @@ describe('Pressing TAB indents inside codelines', () => {
     });
 
     // @ts-expect-error DOM KeyboardEvent vs React event
-    createTabIndentPlugin().handlers?.onKeyDown(editor)(event);
+    createNavigationPlugin().handlers?.onKeyDown(editor)(event);
     expect(editor.children).toMatchObject([codeLine(`${codeLineText}\t`)]);
   });
 
@@ -70,7 +70,7 @@ describe('Pressing TAB indents inside codelines', () => {
     });
 
     // @ts-expect-error DOM KeyboardEvent vs React event
-    createTabIndentPlugin().handlers?.onKeyDown(editor)(event);
+    createNavigationPlugin().handlers?.onKeyDown(editor)(event);
     expect(editor.children).toMatchObject([
       codeLine(
         `${codeLineText.substring(0, middlePosition)}\t${codeLineText.substring(
@@ -106,7 +106,7 @@ describe('tabs should not be added to non codelines', () => {
     });
 
     // @ts-expect-error DOM KeyboardEvent vs React event
-    createTabIndentPlugin().handlers?.onKeyDown(editor)(event);
+    createNavigationPlugin().handlers?.onKeyDown(editor)(event);
     expect(editor.children).toMatchObject([paragraphElement]);
   });
 });
