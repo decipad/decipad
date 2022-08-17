@@ -102,6 +102,22 @@
 		{
 			"children": [
 				{
+					"text": ""
+				}
+			],
+			"type": "img",
+			"url": "https://user-images.githubusercontent.com/12210180/185147746-c80e405d-b01a-4f9f-a305-aa14f34dec13.gif",
+			"id": "mhtQTV9TIe7U4yAXS78v-",
+			"width": 468,
+			"caption": [
+				{
+					"text": "Adding Calculations to you Notebook"
+				}
+			]
+		},
+		{
+			"children": [
+				{
 					"text": "Here's an example to get you started"
 				}
 			],
@@ -193,43 +209,40 @@
 							"type": "th",
 							"cellType": {
 								"kind": "number",
-								"unit": {
-									"type": "units",
-									"args": [
-										{
-											"unit": "months",
-											"exp": {
-												"s": "-1",
-												"n": "1",
-												"d": "1"
-											},
-											"multiplier": {
-												"s": "1",
-												"n": "1",
-												"d": "1"
-											},
-											"known": true,
-											"baseQuantity": "month",
-											"baseSuperQuantity": "month"
+								"unit": [
+									{
+										"unit": "months",
+										"exp": {
+											"s": "-1",
+											"n": "1",
+											"d": "1"
 										},
-										{
-											"unit": "usd",
-											"exp": {
-												"s": "1",
-												"n": "1",
-												"d": "1"
-											},
-											"multiplier": {
-												"s": "1",
-												"n": "1",
-												"d": "1"
-											},
-											"known": true,
-											"baseQuantity": "USD",
-											"baseSuperQuantity": "currency"
-										}
-									]
-								}
+										"multiplier": {
+											"s": "1",
+											"n": "1",
+											"d": "1"
+										},
+										"known": true,
+										"baseQuantity": "month",
+										"baseSuperQuantity": "month"
+									},
+									{
+										"unit": "usd",
+										"exp": {
+											"s": "1",
+											"n": "1",
+											"d": "1"
+										},
+										"multiplier": {
+											"s": "1",
+											"n": "1",
+											"d": "1"
+										},
+										"known": true,
+										"baseQuantity": "USD",
+										"baseSuperQuantity": "currency"
+									}
+								]
 							},
 							"id": "y-PgDc5Q3_BU2L_7BzldB",
 							"aggregation": "Sum"
