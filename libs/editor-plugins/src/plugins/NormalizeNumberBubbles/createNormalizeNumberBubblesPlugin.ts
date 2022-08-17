@@ -1,7 +1,23 @@
-import { ELEMENT_NUMBER_BUBBLE, MyEditor, MyNodeEntry, NumberBubbleElement } from "@decipad/editor-types";
-import { ELEMENT_PARAGRAPH, getNodeChildren, getPreviousNode, getStartPoint, insertNodes, insertText, isElement, isText, mergeNodes, removeNodes, wrapNodes } from "@udecode/plate";
-import { createNormalizerPluginFactory } from "../../pluginFactories";
-
+import {
+  ELEMENT_NUMBER_BUBBLE,
+  MyEditor,
+  MyNodeEntry,
+  NumberBubbleElement,
+} from '@decipad/editor-types';
+import {
+  ELEMENT_PARAGRAPH,
+  getNodeChildren,
+  getPreviousNode,
+  getStartPoint,
+  insertNodes,
+  insertText,
+  isElement,
+  isText,
+  mergeNodes,
+  removeNodes,
+  wrapNodes,
+} from '@udecode/plate';
+import { createNormalizerPluginFactory } from '../../pluginFactories';
 
 const normalizeNumberBubbles = (editor: MyEditor) => (entry: MyNodeEntry) => {
   const [node, path] = entry;
@@ -10,21 +26,20 @@ const normalizeNumberBubbles = (editor: MyEditor) => (entry: MyNodeEntry) => {
     for (const childEntry of getNodeChildren(editor, path)) {
       const [childNode, childPath] = childEntry;
 
-      if (isElement(childNode) && childNode.type === ELEMENT_NUMBER_BUBBLE){
-        const prevNode1 = getPreviousNode(editor, {at: childPath});
-            console.log({childNode, prevNode1})
-        if (prevNode1 && isText(prevNode1[0])){
-          if(prevNode1[0].text.match(/^\s*-\s*$/)){
-            console.log('XXXXXXXXXXXX')
+      if (isElement(childNode) && childNode.type === ELEMENT_NUMBER_BUBBLE) {
+        const prevNode1 = getPreviousNode(editor, { at: childPath });
+        console.log({ childNode, prevNode1 });
+        if (prevNode1 && isText(prevNode1[0])) {
+          if (prevNode1[0].text.match(/^\s*-\s*$/)) {
+            console.log('XXXXXXXXXXXX');
             //wrapNodes(editor, {type: ELEMENT_NUMBER_BUBBLE} as NumberBubbleElement, {at: prevNode1[1]})
             //mergeNodes(editor, {at: childPath})
-            insertText(editor, '-', {at: getStartPoint(editor, childPath)})
-            removeNodes(editor, {at: prevNode1[1]})
-            
+            insertText(editor, '-', { at: getStartPoint(editor, childPath) });
+            removeNodes(editor, { at: prevNode1[1] });
 
             //insertNodes(editor, {text: '-'}, {at: getStartPoint(editor, childPath)})
           }
-          const prevNode2 = getPreviousNode(editor, {at: prevNode1[1]});
+          const prevNode2 = getPreviousNode(editor, { at: prevNode1[1] });
           //else if (isElement(childNode) && childNode.type === ELEMENT_NUMBER_BUBBLE){
 
           //if (prevNode1 && isElement(prevNode1) && isText(prevNode1,fw)){

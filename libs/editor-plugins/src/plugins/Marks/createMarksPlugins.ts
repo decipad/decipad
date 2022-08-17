@@ -16,7 +16,7 @@ import { isEnabled } from '@decipad/feature-flags';
 import {
   createMagicNumberPlugin,
   createValueBubblePlugin,
-  createNumberBubblePlugin
+  createNumberBubblePlugin,
 } from '../MagicNumber';
 
 export type StrictPlugin = WithRequired<
