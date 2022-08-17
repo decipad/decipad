@@ -56,6 +56,29 @@ const authMagiclink: EmailGenerator<{ url: string; expires: string }> = ({
     a {
       color:#3266F5;
     }
+	@media (prefers-color-scheme: light) {
+		.darkLogoDefault,
+		.lightLogo {
+			display: none !important;
+		}
+
+		.darkLogoWrapper,
+		.darkLogo {
+			display: block !important;
+		}
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.darkLogoDefault,
+		.darkLogo {
+			display: none !important;
+		}
+
+		.lightLogoWrapper,
+		.lightLogo {
+			display: block !important;
+		}
+	}
   </style>
   <!--[if mso]>
         <noscript>
@@ -143,7 +166,13 @@ const authMagiclink: EmailGenerator<{ url: string; expires: string }> = ({
                                                       <tbody>
                                                         <tr>
                                                           <td style="width:320px">
-                                                            <img height="auto" src="https://user-images.githubusercontent.com/12210180/184343483-af937fd7-d4ea-40b9-8ac1-2f8d60d128f1.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;" width="320" />
+                                                          <img height="auto" src="https://user-images.githubusercontent.com/12210180/185091230-39b38bb6-3fe0-4063-aece-0151e0f925ce.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;" width="320"/>
+                                                          <div class="darkLogoWrapper" style="mso-hide: all; display: none">
+                                                            <img height="auto" src="https://user-images.githubusercontent.com/12210180/184343483-af937fd7-d4ea-40b9-8ac1-2f8d60d128f1.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;display:none" width="320" class="darkLogo" />
+                                                          </div>
+                                                          <div class="darkLogoWrapper" style="mso-hide: all; display: none">
+                                                            <img height="auto" src="https://user-images.githubusercontent.com/12210180/185091152-8c75f597-f301-415c-8bf6-a4417bed4b24.png" style="border:0;display:block;outline:none;text-decoration:none;height:auto;width:100%;font-size:13px;display:none" width="320" class="lightLogo" />
+                                                          </div>
                                                           </td>
                                                         </tr>
                                                       </tbody>
