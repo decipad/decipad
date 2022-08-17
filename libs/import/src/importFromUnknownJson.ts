@@ -16,6 +16,14 @@ const importTableFromArray = (arr: Array<unknown>): Result.Result => {
 };
 
 const importFromArray = (arr: Array<unknown>): Result.Result => {
+  if (arr.length === 0) {
+    return {
+      type: {
+        kind: 'anything',
+      },
+      value: Result.UnknownValue.getData(),
+    };
+  }
   if (arr.some((elem) => Array.isArray(elem))) {
     return importTableFromArray(arr);
   }
@@ -100,10 +108,13 @@ export const importFromUnknownJson = (json: unknown): Result.Result => {
       value: json as string,
     };
   }
-  if (tof === 'object') {
+  if (tof === 'object' && json != null) {
     return importTableFromObject(json as Record<string, unknown>);
   }
-  return errorResult(
-    `Could not transform result into value. Result: ${JSON.stringify(json)}`
-  );
+  return {
+    type: {
+      kind: 'anything',
+    },
+    value: Result.UnknownValue.getData(),
+  };
 };
