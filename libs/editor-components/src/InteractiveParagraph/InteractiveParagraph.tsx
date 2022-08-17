@@ -29,7 +29,7 @@ export const InteractiveParagraph =
       useSlashMenu(paragraphElement);
 
     // interactions
-    const { showInteractionMenu, onInteractionMenuExecute } =
+    const { showInteractionMenu, onInteractionMenuExecute, source } =
       useInteractiveMenu();
 
     if (showSlashCommands) {
@@ -85,6 +85,7 @@ export const InteractiveParagraph =
               }}
             >
               <templates.ImportFromLinkMenu
+                source={source}
                 onExecute={onInteractionMenuExecute}
               />
             </div>

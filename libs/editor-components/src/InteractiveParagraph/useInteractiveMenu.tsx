@@ -8,13 +8,14 @@ import {
   UserInteraction,
 } from '@decipad/react-contexts';
 import { useSelected } from 'slate-react';
-import { useTEditorRef } from '@decipad/editor-types';
+import { ImportElementSource, useTEditorRef } from '@decipad/editor-types';
 import { useWindowListener } from '@decipad/react-utils';
 import { insertImport } from './insertImport';
 import { insertLiveConnection } from './insertLiveConnection';
 
 interface UseInteractiveMenuResult {
   showInteractionMenu: boolean;
+  source?: ImportElementSource;
   onInteractionMenuExecute: (action: string) => void;
 }
 
@@ -99,5 +100,9 @@ export const useInteractiveMenu = (): UseInteractiveMenuResult => {
   return {
     showInteractionMenu,
     onInteractionMenuExecute,
+    source:
+      lastInterestingUserInteraction?.type === 'pasted-link'
+        ? lastInterestingUserInteraction.source
+        : undefined,
   };
 };
