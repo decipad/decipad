@@ -1,5 +1,5 @@
 import { ELEMENT_CODE_LINE, ELEMENT_TD, MyEditor } from '@decipad/editor-types';
-import { findNodePath, getParentNode, select } from '@udecode/plate';
+import { getParentNode, select } from '@udecode/plate';
 import { isElementOfType } from '@decipad/editor-utils';
 import { Path, Range } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
@@ -21,20 +21,31 @@ export const createNavigationPlugin = createOnKeyDownPluginFactory({
     if (!parentNode) return;
     const [node] = parentNode;
 
+    // TODO: check selection is collapsed
     if (isElementOfType(node, ELEMENT_CODE_LINE) && event.key === 'Tab') {
       event.preventDefault();
       editor.insertText('\t');
-    } else if (isElementOfType(node, ELEMENT_TD) && event.key === 'Tab') {
-      event.preventDefault();
-      const path = findNodePath(editor, node);
-      if (!path) return;
-      select(editor, Path.next(path));
-    } else if (isElementOfType(node, ELEMENT_TD) && event.key === 'Enter') {
-      event.preventDefault();
-      event.stopPropagation();
-      const path = findNodePath(editor, node);
-      if (!path) return;
-      select(editor, [path[0], path[1] + 1, path[2]]);
+    } else if (isElementOfType(node, ELEMENT_TD)) {
+      if (event.key === 'Tab') {
+        // Move to the next cell (to the right).
+        event.preventDefault();
+        try {
+          select(editor, Path.next(cursor.path));
+        } catch (e) {
+          // Catch when there is no next node.
+        }
+      } else if (event.key === 'Enter') {
+        // Move to the next row (below the current cell).
+        event.preventDefault();
+        event.stopPropagation();
+        const path = [...cursor.path];
+        path[1] += 1;
+        try {
+          select(editor, path);
+        } catch (e) {
+          // Catch when there is no next node.
+        }
+      }
     }
   },
 });

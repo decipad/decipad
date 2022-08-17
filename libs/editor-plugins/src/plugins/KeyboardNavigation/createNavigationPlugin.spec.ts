@@ -2,27 +2,114 @@ import {
   CodeLineElement,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
+  ELEMENT_TR,
+  ELEMENT_TD,
+  TableElement,
+  ELEMENT_TABLE,
+  ELEMENT_TH,
+  ELEMENT_TABLE_CAPTION,
+  ELEMENT_TABLE_VARIABLE_NAME,
+  createTPlateEditor,
 } from '@decipad/editor-types';
-import { createPlateEditor } from '@udecode/plate';
+import { TEditor } from '@udecode/plate';
+import { nanoid } from 'nanoid';
 import { createNavigationPlugin } from './createNavigationPlugin';
+
+let editor: TEditor;
+beforeEach(() => {
+  editor = createTPlateEditor({
+    plugins: [createNavigationPlugin()],
+  });
+});
 
 const codeLineText = 'codeline = 5 * 2';
 
-const codeLine = (code: string): CodeLineElement => {
-  return {
-    type: ELEMENT_CODE_LINE,
-    id: 'id',
-    children: [
-      {
-        text: code,
-      },
-    ],
-  };
-};
+const codeLine = (code: string): CodeLineElement => ({
+  type: ELEMENT_CODE_LINE,
+  id: 'id',
+  children: [
+    {
+      text: code,
+    },
+  ],
+});
+
+const tableCells = (): TableElement => ({
+  type: ELEMENT_TABLE,
+  id: nanoid(),
+  children: [
+    {
+      id: nanoid(),
+      type: ELEMENT_TABLE_CAPTION,
+      children: [
+        {
+          id: nanoid(),
+          type: ELEMENT_TABLE_VARIABLE_NAME,
+          children: [{ text: '' }],
+        },
+      ],
+    },
+    {
+      type: ELEMENT_TR,
+      id: nanoid(),
+      children: [
+        {
+          type: ELEMENT_TH,
+          id: nanoid(),
+          cellType: {
+            kind: 'number',
+            unit: null,
+          },
+          children: [{ text: '' }],
+        },
+        {
+          type: ELEMENT_TH,
+          id: nanoid(),
+          cellType: {
+            kind: 'number',
+            unit: null,
+          },
+          children: [{ text: '' }],
+        },
+      ],
+    },
+    {
+      type: ELEMENT_TR,
+      id: nanoid(),
+      children: [
+        {
+          id: nanoid(),
+          type: ELEMENT_TD,
+          children: [{ text: '' }],
+        },
+        {
+          id: nanoid(),
+          type: ELEMENT_TD,
+          children: [{ text: '' }],
+        },
+      ],
+    },
+    {
+      type: ELEMENT_TR,
+      id: nanoid(),
+      children: [
+        {
+          id: nanoid(),
+          type: ELEMENT_TD,
+          children: [{ text: '' }],
+        },
+        {
+          id: nanoid(),
+          type: ELEMENT_TD,
+          children: [{ text: '' }],
+        },
+      ],
+    },
+  ],
+});
 
 describe('Pressing TAB indents inside codelines', () => {
   it('adds a tab to the start of the code line', () => {
-    const editor = createPlateEditor();
     editor.children = [codeLine(codeLineText)];
     editor.selection = {
       anchor: { path: [0, 0], offset: 0 },
@@ -39,7 +126,6 @@ describe('Pressing TAB indents inside codelines', () => {
   });
 
   it('adds a tab at the end of the codeline', () => {
-    const editor = createPlateEditor();
     editor.children = [codeLine(codeLineText)];
     editor.selection = {
       anchor: { path: [0, 0], offset: codeLineText.length },
@@ -58,7 +144,6 @@ describe('Pressing TAB indents inside codelines', () => {
   it('adds a tab in the middle of the codeline', () => {
     const middlePosition = Math.floor(codeLineText.length / 2);
 
-    const editor = createPlateEditor();
     editor.children = [codeLine(codeLineText)];
     editor.selection = {
       anchor: { path: [0, 0], offset: middlePosition },
@@ -94,7 +179,6 @@ describe('tabs should not be added to non codelines', () => {
   };
 
   it('shouldnt add tabs to paragraph elements', () => {
-    const editor = createPlateEditor();
     editor.children = [paragraphElement];
     editor.selection = {
       anchor: { path: [0, 0], offset: 0 },
@@ -108,5 +192,59 @@ describe('tabs should not be added to non codelines', () => {
     // @ts-expect-error DOM KeyboardEvent vs React event
     createNavigationPlugin().handlers?.onKeyDown(editor)(event);
     expect(editor.children).toMatchObject([paragraphElement]);
+  });
+});
+
+describe('pressing enter on tables', () => {
+  it('should move to the next row', () => {
+    editor.children = [tableCells()];
+    editor.selection = {
+      anchor: { path: [0, 2, 0, 0], offset: 0 },
+      focus: { path: [0, 2, 0, 0], offset: 0 },
+    };
+
+    const event = new KeyboardEvent('keydown', {
+      key: 'Enter',
+    });
+
+    // @ts-expect-error DOM KeyboardEvent vs React event
+    createNavigationPlugin().handlers?.onKeyDown(editor)(event);
+
+    expect(editor.selection.anchor.path).toMatchObject([0, 3, 0, 0]);
+  });
+  it('should stay in the same row if there is no cell below', () => {
+    editor.children = [tableCells()];
+    editor.selection = {
+      anchor: { path: [0, 3, 0, 0], offset: 0 },
+      focus: { path: [0, 3, 0, 0], offset: 0 },
+    };
+
+    const event = new KeyboardEvent('keydown', {
+      key: 'Enter',
+    });
+
+    // @ts-expect-error DOM KeyboardEvent vs React event
+    createNavigationPlugin().handlers?.onKeyDown(editor)(event);
+
+    expect(editor.selection.anchor.path).toMatchObject([0, 3, 0, 0]);
+  });
+});
+
+describe('pressing tab on tables', () => {
+  it('shouldnt move if there is no more cells to the right', () => {
+    editor.children = [tableCells()];
+    editor.selection = {
+      anchor: { path: [0, 2, 1, 0], offset: 0 },
+      focus: { path: [0, 2, 1, 0], offset: 0 },
+    };
+
+    const event = new KeyboardEvent('keydown', {
+      key: 'Tab',
+    });
+
+    // @ts-expect-error DOM KeyboardEvent vs React event
+    createNavigationPlugin().handlers?.onKeyDown(editor)(event);
+
+    expect(editor.selection.anchor.path).toMatchObject([0, 2, 1, 0]);
   });
 });
