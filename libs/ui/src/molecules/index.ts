@@ -7,6 +7,7 @@ export { CodeVariable } from './CodeVariable/CodeVariable';
 export { CodeVariableTooltip } from './CodeVariableTooltip/CodeVariableTooltip';
 export { DividerBlock } from './DividerBlock/DividerBlock';
 export { EditableTableCaption } from './EditableTableCaption/EditableTableCaption';
+export { EditableLiveDataCaption } from './EditableLiveDataCaption/EditableLiveDataCaption';
 export { Expression } from './Expression/Expression';
 export { EditorTitle } from './EditorTitle/EditorTitle';
 export { FloatingLink } from './FloatingLink/FloatingLink';

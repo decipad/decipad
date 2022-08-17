@@ -11,6 +11,8 @@ import {
   offBlack,
   offWhite,
   red500,
+  teal100,
+  teal200,
   teal600,
   white,
   yellow600,
@@ -50,6 +52,11 @@ export interface CssVariables {
 
   // Table
   readonly tableSelectionBackgroundColor: Property.Color;
+
+  // tags
+  readonly tagBackgroundColor: Property.Color;
+  readonly tagBorderColor: Property.Color;
+  readonly tagTextColor: Property.Color;
 }
 
 const defaults: CssVariables = {
@@ -79,6 +86,10 @@ const defaults: CssVariables = {
   variableHighlightTextColor: teal600.rgb,
 
   tableSelectionBackgroundColor: grey400.rgb,
+
+  tagBackgroundColor: teal100.rgb,
+  tagBorderColor: teal200.rgb,
+  tagTextColor: grey500.rgb,
 };
 
 const cssVariablePrefix = '--deci-';

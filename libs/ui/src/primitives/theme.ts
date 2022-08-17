@@ -10,6 +10,8 @@ import {
   grey700,
   offBlack,
   red500,
+  teal100,
+  teal200,
   teal500,
   white,
   yellow500,
@@ -44,4 +46,8 @@ export const darkTheme: Record<
   ...setCssVar('variableHighlightTextColor', teal500.rgb),
 
   ...setCssVar('tableSelectionBackgroundColor', grey400.rgb),
+
+  ...setCssVar('tagBackgroundColor', teal100.rgb),
+  ...setCssVar('tagBorderColor', teal200.rgb),
+  ...setCssVar('tagTextColor', grey500.rgb),
 };
