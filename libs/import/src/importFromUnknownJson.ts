@@ -58,10 +58,10 @@ const importTableFromObject = (obj: Record<string, unknown>): Result.Result => {
         return Result.UnknownValue.getData();
       }
       if (res.type.kind === 'column') {
-        return r.value as Result.Result['value'];
+        return res.value as Result.Result['value'];
       }
       if (res.type.kind === 'type-error') {
-        return r.value as Result.Result['value'];
+        return res.value as Result.Result['value'];
       }
       return [res.value] as Result.Result['value'];
     }) as Result.Result<'table'>['value'],

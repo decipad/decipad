@@ -32,6 +32,7 @@ export const Import: PlateComponent = ({ attributes, element }) => {
         try {
           setResult(await tryImport(new URL(element.url), element.source));
         } catch (err) {
+          console.error('Error caught while importing', err);
           setError((err as Error).message);
         } finally {
           setFetched(true);
