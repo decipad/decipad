@@ -1,14 +1,6 @@
-import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
-import { Calculations, Table } from '../../icons';
+import { Calculations, Import } from '../../icons';
 import { InlineMenu } from '../../organisms';
-import { orange100, orange300, orange500, setCssVar } from '../../primitives';
-
-const iconStyles = css({
-  ...setCssVar('iconBackgroundColor', orange100.rgb),
-  ...setCssVar('backgroundColor', orange300.rgb),
-  ...setCssVar('currentTextColor', orange500.rgb),
-});
 
 const groups = [
   {
@@ -17,7 +9,7 @@ const groups = [
         command: 'import',
         title: 'Import',
         description: 'Import data from Google Sheets',
-        icon: <Table css={iconStyles} />,
+        icon: <Import />,
         enabled: true,
         extraSearchTerms: ['import', 'google', 'sheets'],
       },
