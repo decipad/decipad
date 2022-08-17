@@ -10,10 +10,13 @@ import {
   createDividerPlugin,
   createDragOverCursorPlugin,
   createEditorApplyErrorReporterPlugin,
+  createEvalPlugin,
   createImagePlugin,
+  createImportPlugin,
   createLayoutColumnsPlugin,
   createLinkPlugin,
   createMarksPlugins,
+  createMediaEmbedPlugin,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
   createNormalizeColumnsPlugin,
@@ -42,6 +45,7 @@ import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
   ELEMENT_IMAGE,
+  ELEMENT_MEDIA_EMBED,
   ELEMENT_PARAGRAPH,
   MyEditor,
   MyValue,
@@ -63,7 +67,7 @@ import {
 import { nanoid } from 'nanoid';
 import { Computer } from '@decipad/computer';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
-import { createPowerTablePlugin } from '@decipad/editor-power-table';
+import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { components } from './components';
 import { autoformatRules } from './autoformat';
@@ -113,7 +117,7 @@ export const plugins = (computer: Computer) =>
       createSelectOnBackspacePlugin({
         options: {
           query: {
-            allow: [ELEMENT_IMAGE],
+            allow: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED],
           },
         },
       }),
@@ -123,11 +127,13 @@ export const plugins = (computer: Computer) =>
       ...(createMarksPlugins() as any[]),
       createLinkPlugin(),
       createImagePlugin(),
+      createMediaEmbedPlugin(),
       createTAutoformatPlugin({
         options: { rules: autoformatRules },
       }),
       createAutoFormatCodeBlockPlugin(),
       createNumberBubblesPlugin(),
+      createImportPlugin(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
@@ -140,6 +146,7 @@ export const plugins = (computer: Computer) =>
       createDecorateUserParseErrorsPlugin(computer),
 
       // language
+      ...createEvalPlugin(computer),
       createCodeLinePlugin(computer),
       createCursorsPlugin(computer),
       createUpdateComputerPlugin(computer),
@@ -147,7 +154,7 @@ export const plugins = (computer: Computer) =>
 
       // tables
       createTablePlugin(computer),
-      createPowerTablePlugin(),
+      createDataViewPlugin(),
 
       // plots
       createPlotPlugin(),

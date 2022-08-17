@@ -1,32 +1,32 @@
-import { Box, Image as PlateImage } from '@udecode/plate';
+import {
+  Box,
+  Caption,
+  ElementPopover,
+  Image as PlateImage,
+  Media,
+  mediaFloatingOptions,
+  Resizable,
+} from '@udecode/plate';
 import { ComponentProps, FC, ReactNode } from 'react';
 import { ImageElement, MyElement, PlateComponent } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { useFocused, useSelected } from 'slate-react';
-import { grey200 } from '../../primitives/index';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
+import { FloatingMedia } from '../FloatingMedia/FloatingMedia';
+import {
+  captionStyles,
+  captionTextareaStyles,
+  draggableStyles,
+  figureStyles,
+  handleLeftStyles,
+  handleRightStyles,
+  handleSelectedStyles,
+  resizableSelectedStyles,
+  resizableStyles,
+  rootStyles,
+} from '../MediaEmbed/styles';
 
-const rootStyles = css({
-  padding: '10px 10px',
-});
-
-const resizableStyles = css({
-  margin: '0 auto',
-  height: 'auto !important',
-  padding: 8,
-  borderRadius: 8,
-});
-
-const resizableSelectedStyles = css({
-  background: grey200.rgb,
-});
-
-const figureStyles = css({
-  margin: 0,
-  position: 'relative',
-});
-
-const imgStyles = css({
+export const imgStyles = css({
   display: 'block',
   paddingLeft: '0',
   paddingRight: '0',
@@ -37,80 +37,6 @@ const imgStyles = css({
   borderRadius: 8,
 });
 
-const captionStyles = css({
-  margin: '0 auto',
-  cursor: 'text',
-});
-
-const captionTextareaStyles = css({
-  padding: '0',
-  marginTop: 8,
-  width: '100%',
-  borderStyle: 'none',
-  resize: 'none',
-  font: 'inherit',
-  color: 'inherit',
-  backgroundColor: 'inherit',
-  textAlign: 'center',
-  ':focus': { '::placeholder': { opacity: 0 } },
-});
-
-const handleStyles = css({
-  display: 'flex',
-  position: 'absolute',
-  top: '0',
-  zIndex: 10,
-  flexDirection: 'column',
-  justifyContent: 'center',
-  width: '1.5rem',
-  height: '100%',
-  userSelect: 'none',
-
-  '::after': {
-    display: 'flex',
-    opacity: 0,
-    content: "' '",
-    width: '3px',
-    height: '64px',
-    borderRadius: '6px',
-
-    // Handle color:
-    // backgroundColor: grey100.rgb,
-  },
-
-  // Handle color:
-  // ':hover,:focus,:active': { '::after': { background: brand500.rgb } },
-});
-
-const handleSelectedStyles = css({
-  '::after': {
-    opacity: 1,
-  },
-});
-
-const handleLeftStyles = css([
-  handleStyles,
-  {
-    left: -12,
-    paddingLeft: 12,
-    marginLeft: -12,
-  },
-]);
-
-const handleRightStyles = css([
-  handleStyles,
-  {
-    right: -12,
-    paddingRight: 12,
-    marginRight: -12,
-    alignItems: 'flex-end',
-  },
-]);
-
-const draggableStyles = css({
-  paddingTop: 8,
-});
-
 type ImageComponent = PlateComponent<{
   draggableBlock: FC<
     ComponentProps<typeof DraggableBlock> & {
@@ -118,12 +44,14 @@ type ImageComponent = PlateComponent<{
       readonly children: ReactNode;
     }
   >;
+  pluginKey?: string;
   readOnly?: boolean;
 }>;
 
 export const Image: ImageComponent = ({
   draggableBlock: Draggable,
   readOnly,
+  pluginKey,
   ...props
 }) => {
   const { children, element } = props;
@@ -133,44 +61,52 @@ export const Image: ImageComponent = ({
   const isSelected = !readOnly && focused && selected;
 
   return (
-    <PlateImage.Root css={rootStyles} {...(props as any)}>
-      <Draggable
-        blockKind="image"
-        element={element as ImageElement}
-        draggableCss={draggableStyles}
-      >
-        <figure css={figureStyles} contentEditable={false}>
-          <PlateImage.Resizable
-            css={[resizableStyles, isSelected && resizableSelectedStyles]}
-            handleComponent={{
-              left: (
-                <Box
-                  css={[handleLeftStyles, isSelected && handleSelectedStyles]}
-                />
-              ),
-              right: (
-                <Box
-                  css={[handleRightStyles, isSelected && handleSelectedStyles]}
-                />
-              ),
-            }}
-            readOnly={readOnly}
-            minWidth={150}
-          >
-            <PlateImage.Img css={imgStyles} />
-          </PlateImage.Resizable>
-
-          <PlateImage.Caption css={captionStyles} readOnly={readOnly}>
-            <PlateImage.CaptionTextarea
+    <ElementPopover
+      content={<FloatingMedia pluginKey={pluginKey} />}
+      floatingOptions={mediaFloatingOptions}
+    >
+      <Media.Root css={rootStyles} {...(props as any)}>
+        <Draggable
+          blockKind="media"
+          element={element as ImageElement}
+          draggableCss={draggableStyles}
+        >
+          <figure css={figureStyles} contentEditable={false}>
+            <Resizable
+              css={[resizableStyles, isSelected && resizableSelectedStyles]}
+              handleComponent={{
+                left: (
+                  <Box
+                    css={[handleLeftStyles, isSelected && handleSelectedStyles]}
+                  />
+                ),
+                right: (
+                  <Box
+                    css={[
+                      handleRightStyles,
+                      isSelected && handleSelectedStyles,
+                    ]}
+                  />
+                ),
+              }}
               readOnly={readOnly}
-              css={captionTextareaStyles}
-              placeholder="Description of your image..."
-            />
-          </PlateImage.Caption>
-        </figure>
+              minWidth={150}
+            >
+              <PlateImage css={imgStyles} />
+            </Resizable>
 
-        {children}
-      </Draggable>
-    </PlateImage.Root>
+            <Caption.Root css={captionStyles} readOnly={readOnly}>
+              <Caption.Textarea
+                readOnly={readOnly}
+                css={captionTextareaStyles}
+                placeholder="Description of your image..."
+              />
+            </Caption.Root>
+          </figure>
+
+          {children}
+        </Draggable>
+      </Media.Root>
+    </ElementPopover>
   );
 };
