@@ -24,7 +24,7 @@ import type { TableElement, TableInputElement } from './table';
 
 export type { TableElement };
 
-export type ImportElementSource = 'gsheets'; // add more as they come
+export type ImportElementSource = 'gsheets' | 'csv' | 'json' | 'arrow';
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;
   source?: ImportElementSource;

@@ -12,7 +12,6 @@ export const tryImport = (
       case 'gsheets':
         return gsheets.import(url);
     }
-  } else {
-    return importFromUnknown(url);
   }
+  return importFromUnknown(url);
 };

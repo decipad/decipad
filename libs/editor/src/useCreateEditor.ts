@@ -16,7 +16,7 @@ export interface CreateEditorProps {
   computer?: Computer;
   notebookTitle: string;
   onNotebookTitleChange: (newValue: string) => void;
-  interactions: Subject<UserInteraction | null>;
+  interactions: Subject<UserInteraction>;
 }
 
 export const useCreateEditor = ({

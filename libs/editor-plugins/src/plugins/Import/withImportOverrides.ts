@@ -4,7 +4,7 @@ import type { UserInteraction } from '@decipad/react-contexts';
 import { Subject } from 'rxjs';
 
 export const withImportOverrides =
-  (interactions?: Subject<UserInteraction | null>): WithOverride =>
+  (interactions?: Subject<UserInteraction>): WithOverride =>
   (editor) => {
     const { insertData } = editor;
 

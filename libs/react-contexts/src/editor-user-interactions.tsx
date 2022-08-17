@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useState,
 } from 'react';
 import { Observable, Subject } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
@@ -23,22 +24,24 @@ export type UserInteraction =
   | PastedLinkUserInteraction;
 export type UserInteractionType = UserInteraction['type'];
 
-export const EditorUserInteractionsContext = createContext<
-  Subject<UserInteraction | null>
->(new Subject<UserInteraction | null>());
+export type UserInteractionSubject = Subject<UserInteraction>;
+
+export const EditorUserInteractionsContext =
+  createContext<UserInteractionSubject>(new Subject<UserInteraction>());
+
 export const EditorUserInteractionsProvider: FC<{ children?: ReactNode }> = ({
   children,
-}) => (
-  <EditorUserInteractionsContext.Provider
-    value={new Subject<UserInteraction | null>()}
-  >
-    {children}
-  </EditorUserInteractionsContext.Provider>
-);
+}) => {
+  const [userInteraction] = useState(() => new Subject<UserInteraction>());
+  return (
+    <EditorUserInteractionsContext.Provider value={userInteraction}>
+      {children}
+    </EditorUserInteractionsContext.Provider>
+  );
+};
 
-export const useEditorUserInteractionsContext =
-  (): Subject<UserInteraction | null> =>
-    useContext(EditorUserInteractionsContext);
+export const useEditorUserInteractionsContext = (): UserInteractionSubject =>
+  useContext(EditorUserInteractionsContext);
 
 export const useEditorUserInteractions = (
   _filterTypes: UserInteractionType | Array<UserInteractionType>

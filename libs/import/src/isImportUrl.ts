@@ -30,5 +30,5 @@ export const isImportUrl = async (text: string): Promise<IsImportUrlResult> => {
     return [true, provider];
   }
 
-  return [await isRandomImportUrl(getDefined(url)), undefined];
+  return isRandomImportUrl(getDefined(url));
 };

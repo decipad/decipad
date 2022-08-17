@@ -25,8 +25,15 @@ const importFromUnknownResponse = async (
   };
 };
 
-const importFromUnknownUrl = async (url: URL): Promise<Result.Result> =>
-  importFromUnknownResponse(await fetch(url));
+const importFromUnknownUrl = async (url: URL): Promise<Result.Result> => {
+  try {
+    return importFromUnknownResponse(await fetch(url));
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error(`Error making request to ${url}`, err);
+    throw err;
+  }
+};
 
 export const importFromUnknown = (
   source: URL | Response
