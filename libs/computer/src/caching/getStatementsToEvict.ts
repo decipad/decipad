@@ -125,8 +125,6 @@ export const getStatementsToEvict = ({
     ...findSymbolErrors(newBlocks),
   ]);
 
-  console.log('dirtySymbols', dirtySymbols);
-
   const dependentsOfBlocksAndSymbols = getDependents(
     oldBlocks,
     Array.from(dirtyLocs),

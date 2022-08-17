@@ -1,13 +1,7 @@
 import { FC } from 'react';
 
 export const Import = (): ReturnType<FC> => (
-  <svg
-    width="40"
-    height="40"
-    viewBox="0 0 40 40"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
+  <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
     <title>Import</title>
     <rect width="40" height="40" rx="6" fill="#FFE8D1" />
     <rect

@@ -8,7 +8,7 @@ module.exports = {
     {
       ...domConfig,
       rootDir: __dirname,
-      displayName: 'ui',
+      displayName: 'live-connect',
 
       coveragePathIgnorePatterns: [
         ...coveragePathIgnorePatterns,
