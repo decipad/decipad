@@ -29,21 +29,17 @@ export const useLiveConnectionResponse = ({
     let canceled = false;
     (async () => {
       if (worker) {
-        const unsub = await worker.subscribe(
+        unsubscribe = await worker.subscribe(
           { url, options, source },
           (err, res) => {
-            setError(err);
-            if (res) {
-              setResult(res);
+            if (!canceled) {
+              setError(err);
+              if (res) {
+                setResult(res);
+              }
             }
           }
         );
-        if (canceled) {
-          // canceled in the meantime
-          unsub();
-        } else {
-          unsubscribe = unsub;
-        }
       }
     })();
 

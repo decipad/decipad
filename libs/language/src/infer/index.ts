@@ -77,6 +77,7 @@ export const inferExpression = wrap(
           return c.type;
         }
         const value = ctx.stack.get(name) || ctx.externalData.get(name)?.type;
+        console.log('inferExpression ref', name, value);
 
         return value ?? t.number([parseUnit(name)]);
       }

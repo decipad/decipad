@@ -52,7 +52,8 @@ export const useLiveConnection = ({
       result.value != null &&
       typeof result.value !== 'symbol'
     ) {
-      externalData.set(variableName, resultToInjectableExternalData(result));
+      const injectable = resultToInjectableExternalData(result);
+      externalData.set(variableName, injectable);
     }
     return () => {
       if (variableName) {

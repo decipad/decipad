@@ -17,6 +17,7 @@ interface LiveConnectionInnerProps {
 }
 
 const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({ element }) => {
+  assertElementType(element, ELEMENT_LIVE_CONNECTION);
   const externalData = useEditorExternalRefContext();
 
   const { error, result } = useLiveConnection({

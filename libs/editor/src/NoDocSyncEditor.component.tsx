@@ -5,6 +5,7 @@ import {
   EditorChangeContextProvider,
   EditorReadOnlyContext,
   useComputer,
+  useEditorExternalRefContext,
 } from '@decipad/react-contexts';
 import { Plate, createPlateEditor } from '@udecode/plate';
 import { FC, useCallback, useMemo, useState } from 'react';
@@ -20,10 +21,11 @@ const NO_DOC_SYNC_EDITOR_ID = 'nodocsynceditorid';
 
 export const NoDocSyncEditorInternal: FC = () => {
   const computer = useComputer();
+  const externalRefs = useEditorExternalRefContext();
 
   const editorPlugins = useMemo(
-    () => configuration.plugins(computer),
-    [computer]
+    () => configuration.plugins(computer, externalRefs),
+    [computer, externalRefs]
   );
 
   const [editor] = useState(() =>

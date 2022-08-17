@@ -1,9 +1,13 @@
 import type { InjectableExternalData } from '@decipad/computer';
 
-type OnChangeCallback = () => void;
+export type ExternalRefMap = Map<string, InjectableExternalData>;
 
-type Unsubscribe = () => void;
+export type OnChangeExternalRefMapCallback = (
+  newVersion: ExternalRefMap
+) => void;
 
-export type ExternalRefs = Map<string, InjectableExternalData> & {
-  onChange: (cb: OnChangeCallback) => Unsubscribe;
+export type Unsubscribe = () => void;
+
+export type ExternalRefs = ExternalRefMap & {
+  onChange: (cb: OnChangeExternalRefMapCallback) => Unsubscribe;
 };

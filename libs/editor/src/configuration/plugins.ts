@@ -76,7 +76,7 @@ import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
 export const plugins = (
   computer: Computer,
-  externalRefs?: ExternalRefs,
+  externalRefs: ExternalRefs,
   interactions?: Subject<UserInteraction | null>
 ) =>
   createPlugins<MyValue, MyEditor>(

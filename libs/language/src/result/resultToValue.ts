@@ -1,3 +1,4 @@
+import Fraction from '@decipad/fraction';
 import { Result, Value, Table, Column, SerializedTypes } from '..';
 import { Range, Row, Scalar } from '../interpreter';
 import {
@@ -38,8 +39,8 @@ export const resultToValue = (result: Result.Result): Value => {
     }
 
     case 'column': {
-      const columnValue = result.value as ResultColumn;
-      const columnType = result.type as SerializedTypes.Column;
+      const columnValue = value as ResultColumn;
+      const columnType = type as SerializedTypes.Column;
       return Column.fromValues(
         columnValue.map((cell) =>
           resultToValue({ type: columnType.cellType, value: cell })
@@ -47,12 +48,26 @@ export const resultToValue = (result: Result.Result): Value => {
       );
     }
 
+    case 'number': {
+      let numberValue = value as ResultNumber;
+      if (!(numberValue instanceof Fraction)) {
+        numberValue = new Fraction(numberValue);
+      }
+      return Scalar.fromValue(numberValue);
+    }
+
+    case 'date': {
+      let dateValue = value as ResultDate;
+      if (typeof dateValue !== 'bigint') {
+        dateValue = BigInt(dateValue);
+      }
+      return Scalar.fromValue(dateValue);
+    }
+
     case 'boolean':
     case 'string':
-    case 'date':
-    case 'number':
       return Scalar.fromValue(
-        result.value as ResultBoolean | ResultNumber | ResultString | ResultDate
+        value as ResultBoolean | ResultString | ResultDate
       );
 
     case 'range':

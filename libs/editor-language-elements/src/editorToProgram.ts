@@ -1,4 +1,4 @@
-import { MyEditor, ExternalRefs } from '@decipad/editor-types';
+import { MyEditor, ExternalRefMap } from '@decipad/editor-types';
 import { Program } from '@decipad/computer';
 import { elementToLanguageBlock } from './elementToLanguageBlock';
 import { ParseError } from './types';
@@ -6,12 +6,12 @@ import { ParseError } from './types';
 export interface DocumentToProgramReturn {
   program: Program;
   parseErrors: ParseError[];
-  externalData?: ExternalRefs;
+  externalData?: ExternalRefMap;
 }
 
 export const editorToProgram = (
   editor: MyEditor,
-  externalData?: ExternalRefs
+  externalData?: ExternalRefMap
 ): DocumentToProgramReturn => {
   let program: Program = [];
   let parseErrors: ParseError[] = [];

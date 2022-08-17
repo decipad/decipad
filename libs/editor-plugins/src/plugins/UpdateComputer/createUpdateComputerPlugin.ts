@@ -1,42 +1,44 @@
 import { Subject } from 'rxjs';
-import debounce from 'lodash.debounce';
 import { Computer, ComputeRequest } from '@decipad/computer';
-import { MyPlatePlugin, ExternalRefs } from '@decipad/editor-types';
+import {
+  MyPlatePlugin,
+  ExternalRefs,
+  ExternalRefMap,
+} from '@decipad/editor-types';
 import { editorToProgram } from '@decipad/editor-language-elements';
 
 export interface UpdateComputerPluginProps {
   computeRequests: Subject<ComputeRequest>;
 }
 
-const debouncePushComputeMs = 300;
-const debounceMaxWaitMs = 5000;
-
 export const createUpdateComputerPlugin = (
   computer: Computer,
-  externalRefs?: ExternalRefs
+  externalRefs: ExternalRefs
 ): MyPlatePlugin => ({
   key: 'UPDATE_COMPUTER_PLUGIN',
   withOverrides: (editor) => {
     const { onChange } = editor;
-    const compute = () => {
-      computer.pushCompute(editorToProgram(editor, externalRefs));
+    let latestRefs: ExternalRefMap = externalRefs;
+    const compute = (refs?: ExternalRefMap) => {
+      computer.pushCompute(
+        editorToProgram(editor, new Map(refs ?? latestRefs))
+      );
     };
-
-    const debounceCompute = debounce(compute, debouncePushComputeMs, {
-      maxWait: debounceMaxWaitMs,
-    });
 
     // eslint-disable-next-line no-param-reassign
     editor.onChange = () => {
-      debounceCompute();
+      compute();
       onChange();
     };
 
     if (externalRefs) {
-      externalRefs.onChange(debounceCompute);
+      externalRefs.onChange((newRefs) => {
+        latestRefs = newRefs;
+        compute(newRefs);
+      });
     }
 
-    debounceCompute();
+    compute();
 
     return editor;
   },

@@ -413,9 +413,12 @@ export class Computer {
     externalData,
     parseErrors,
   }: ComputeRequest) {
-    const newExternalData = anyMappingToMap(externalData ?? new Map());
     const newParse = updateParse(program, this.previouslyParsed);
     const sortedParse = topologicalSort(newParse);
+    if (externalData == null) {
+      throw new Error('hey');
+    }
+    const newExternalData = anyMappingToMap(externalData);
 
     this.computationRealm.evictCache({
       oldBlocks: getGoodBlocks(this.previouslyParsed),
