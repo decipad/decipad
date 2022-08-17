@@ -1,7 +1,7 @@
 import { ELEMENT_CODE_LINE, ELEMENT_TD, MyEditor } from '@decipad/editor-types';
-import { getParentNode, select } from '@udecode/plate';
+import { getParentNode, moveSelection, select } from '@udecode/plate';
 import { isElementOfType } from '@decipad/editor-utils';
-import { Path, Range } from 'slate';
+import { Range } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 
 /**
@@ -30,7 +30,10 @@ export const createNavigationPlugin = createOnKeyDownPluginFactory({
         // Move to the next cell (to the right).
         event.preventDefault();
         try {
-          select(editor, Path.next(cursor.path));
+          moveSelection(editor, {
+            distance: 1,
+            unit: 'line',
+          });
         } catch (e) {
           // Catch when there is no next node.
         }
