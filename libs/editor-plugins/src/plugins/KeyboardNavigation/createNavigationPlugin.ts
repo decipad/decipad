@@ -73,7 +73,7 @@ export const createNavigationPlugin = createOnKeyDownPluginFactory({
         // Move to the next row (below the current cell).
         event.preventDefault();
         event.stopPropagation();
-        const direction = event.shiftKey ? -1 : 1;
+        const direction = 1;
         const path = [...cursor.path];
 
         try {
@@ -89,14 +89,6 @@ export const createNavigationPlugin = createOnKeyDownPluginFactory({
             // if the user is not on the bottom right cell
             path[1] = 2;
             path[2] += direction;
-            select(editor, path);
-          } else if (path[1] === 2 && path[2] > 0 && direction === -1) {
-            // if at the top of a column, move to the left column
-            path[1] = table[0].children.length - 1;
-            path[2] += direction;
-            select(editor, path);
-          } else if (direction === -1) {
-            path[1] += direction;
             select(editor, path);
           }
         } catch (e) {
