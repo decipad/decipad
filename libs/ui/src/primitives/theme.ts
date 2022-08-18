@@ -9,9 +9,8 @@ import {
   grey600,
   grey700,
   offBlack,
+  purple200,
   red500,
-  teal100,
-  teal200,
   teal500,
   white,
   yellow500,
@@ -47,7 +46,5 @@ export const darkTheme: Record<
 
   ...setCssVar('tableSelectionBackgroundColor', grey400.rgb),
 
-  ...setCssVar('tagBackgroundColor', teal100.rgb),
-  ...setCssVar('tagBorderColor', teal200.rgb),
-  ...setCssVar('tagTextColor', grey500.rgb),
+  ...setCssVar('liveDataIconBackgroundColor', purple200.rgb),
 };

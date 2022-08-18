@@ -54,7 +54,7 @@ export const LiveConnection: PlateComponent = ({
 
   return (
     <div {...attributes}>
-      <DraggableBlock blockKind="paragraph" element={element}>
+      <DraggableBlock blockKind="editorTable" element={element}>
         <BlockErrorBoundary element={element}>
           {children}
           <LiveConnectionInner element={element} />

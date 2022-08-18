@@ -1,13 +1,10 @@
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { Children, FC, PropsWithChildren, useContext } from 'react';
+import { Children, FC, PropsWithChildren } from 'react';
 import { Tag } from '../../atoms';
 import * as icons from '../../icons';
-import { cssVar, display, p16Bold, setCssVar } from '../../primitives';
+import { cssVar, p16Bold } from '../../primitives';
 import { blockAlignment } from '../../styles';
 import { slimBlockWidth } from '../../styles/editor-layout';
-import { TableStyleContext } from '../../utils';
-import { IconPopover } from '../IconPopover/IconPopover';
 
 const editableLiveCaptionStyles = css({
   maxWidth: `${slimBlockWidth}px`,
@@ -21,29 +18,26 @@ const tableTitleWrapper = css({
   lineBreak: 'unset',
 });
 
-const tableIconSizeStyles = css({
-  display: 'grid',
-  width: '16px',
-  height: '16px',
+const iconWrapperStyles = css({
+  backgroundColor: cssVar('liveDataIconBackgroundColor'),
+  padding: '4px',
+  borderRadius: '4px',
+  height: '20px',
+  width: '20px',
+  marginTop: '0',
+  'svg > path': {
+    fill: cssVar('normalTextColor'),
+  },
 });
 
-const placeholderStyles = css(p16Bold, {
-  cursor: 'text',
+const inlineArrowStyles = css({
+  fontWeight: 'bolder',
+  bottom: '4px',
+});
 
-  // overlap content (blinking caret) and placeholder
-  display: 'grid',
-  '> span, ::before': {
-    gridArea: '1 / 1',
-  },
-
-  '&::before': {
-    ...display,
-    ...p16Bold,
-    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-    pointerEvents: 'none',
-    content: 'attr(aria-placeholder)',
-    opacity: 0.5,
-  },
+const arrowStyles = css(inlineArrowStyles, {
+  fontSize: '6px',
+  position: 'absolute',
 });
 
 const editableTableCaptionStyles = css(p16Bold);
@@ -59,36 +53,31 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
   url,
   children,
 }) => {
-  const { color, icon, setIcon, setColor } = useContext(TableStyleContext);
-  const Icon = icons[icon];
   const [caption] = Children.toArray(children);
   return (
     <div css={editableLiveCaptionStyles}>
       <div css={tableTitleWrapper}>
-        <div contentEditable={false} css={tableIconSizeStyles}>
-          {useIsEditorReadOnly() ? (
-            <Icon />
-          ) : (
-            <IconPopover
-              color={color}
-              trigger={
-                <button>
-                  <Icon />
-                </button>
-              }
-              onChangeIcon={setIcon}
-              onChangeColor={setColor}
-            />
-          )}
+        <div css={iconWrapperStyles} contentEditable={false}>
+          <icons.Bolt />
         </div>
         <div
           aria-placeholder={empty ? 'LiveConnection' : ''}
-          css={[editableTableCaptionStyles, placeholderStyles]}
+          css={[editableTableCaptionStyles]}
         >
           {caption}
         </div>
         {source && (
-          <Tag explanation={url && <a href={url}>{url}</a>}>{source}</Tag>
+          <Tag
+            explanation={
+              url && (
+                <a href={url} rel="noreferrer" target="_blank">
+                  {url} <span css={inlineArrowStyles}>↗</span>
+                </a>
+              )
+            }
+          >
+            {source} <span css={arrowStyles}>↗</span>
+          </Tag>
         )}
       </div>
     </div>
