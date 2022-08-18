@@ -1,12 +1,19 @@
 import {
   ELEMENT_CODE_LINE,
+  ELEMENT_TABLE,
   ELEMENT_TABLE_VARIABLE_NAME,
   ELEMENT_TD,
   ELEMENT_TH,
   MyEditor,
   TableHeaderElement,
 } from '@decipad/editor-types';
-import { getParentNode, moveSelection, select } from '@udecode/plate';
+import {
+  getAboveNode,
+  getParentNode,
+  moveSelection,
+  select,
+  isElement,
+} from '@udecode/plate';
 import { isElementOfType } from '@decipad/editor-utils';
 import { Range } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
@@ -18,7 +25,7 @@ import { createOnKeyDownPluginFactory } from '../../pluginFactories';
  */
 
 export const createNavigationPlugin = createOnKeyDownPluginFactory({
-  name: 'INDENT_ON_TAB',
+  name: 'NAVIGATION_PLUGIN',
   plugin: (editor: MyEditor) => (event) => {
     const { selection } = editor;
     if (!selection) return;
@@ -42,15 +49,9 @@ export const createNavigationPlugin = createOnKeyDownPluginFactory({
       isElementOfType(node, ELEMENT_TABLE_VARIABLE_NAME)
     ) {
       // get the table element
-      const table = getParentNode(editor, {
-        anchor: {
-          offset: 0,
-          path: cursor.path.slice(0, 2),
-        },
-        focus: {
-          offset: 0,
-          path: cursor.path.slice(0, 2),
-        },
+      const table = getAboveNode(editor, {
+        at: cursor,
+        match: (n) => isElement(n) && n.type === ELEMENT_TABLE,
       });
 
       if (!table) return;
