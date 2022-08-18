@@ -11,6 +11,7 @@ import { molecules } from '@decipad/ui';
 import {
   findNodePath,
   getAboveNode,
+  getNodeChild,
   getNodeString,
   isElement,
 } from '@udecode/plate';
@@ -49,7 +50,7 @@ export const TableCaption: PlateComponent = ({
         editor,
         parentPath,
         computer.getAvailableIdentifier.bind(computer),
-        getNodeString(element)
+        getNodeString(getNodeChild(element, 0))
       )
     );
   };
