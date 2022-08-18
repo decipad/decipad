@@ -171,7 +171,6 @@ interface TableProps {
   readonly dropRef?: ConnectDropTarget;
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
-  readonly translateX?: boolean;
   readonly hiddenRowCount?: number;
   readonly setShowAllRows?: (showMoreRows: boolean) => void;
   readonly isReadOnly?: boolean;
