@@ -78,9 +78,9 @@ export function toTableHeaderType(
 interface TableStyleContextValue {
   readonly icon: UserIconKey;
   readonly color: AvailableSwatchColor;
-  readonly hideAddDataViewButton: boolean;
   readonly setIcon: (newIcon: UserIconKey) => void;
   readonly setColor: (newColor: AvailableSwatchColor) => void;
+  readonly hideAddDataViewButton?: boolean;
 }
 export const TableStyleContext = createContext<TableStyleContextValue>({
   icon: 'Table',

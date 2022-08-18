@@ -1,3 +1,4 @@
+import { isEnabled } from '@decipad/feature-flags';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
@@ -122,7 +123,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             {caption}
           </div>
         </div>
-        {hideAddDataViewButton ? null : (
+        {hideAddDataViewButton || !isEnabled('DATA_VIEW') ? null : (
           <button
             css={addAViewButtonStyles}
             onMouseDown={onAddDataViewButtonPress}
