@@ -1,4 +1,9 @@
-import { ELEMENT_CODE_LINE, ELEMENT_TD, MyEditor } from '@decipad/editor-types';
+import {
+  ELEMENT_CODE_LINE,
+  ELEMENT_TD,
+  MyEditor,
+  TableHeaderElement,
+} from '@decipad/editor-types';
 import { getParentNode, moveSelection, select } from '@udecode/plate';
 import { isElementOfType } from '@decipad/editor-utils';
 import { Range } from 'slate';
@@ -26,8 +31,23 @@ export const createNavigationPlugin = createOnKeyDownPluginFactory({
       event.preventDefault();
       editor.insertText('\t');
     } else if (isElementOfType(node, ELEMENT_TD)) {
+      // get the table element
+      const table = getParentNode(editor, {
+        anchor: {
+          offset: 0,
+          path: cursor.path.slice(0, 2),
+        },
+        focus: {
+          offset: 0,
+          path: cursor.path.slice(0, 2),
+        },
+      });
+
+      if (!table) return;
+
       if (event.key === 'Tab') {
         // Move to the next cell (to the right).
+        // or to the element below if at the end of the table (bottom right corner).
         event.preventDefault();
         try {
           moveSelection(editor, {
@@ -41,12 +61,25 @@ export const createNavigationPlugin = createOnKeyDownPluginFactory({
         // Move to the next row (below the current cell).
         event.preventDefault();
         event.stopPropagation();
+
         const path = [...cursor.path];
-        path[1] += 1;
+
         try {
-          select(editor, path);
+          // if user is at the last usable row of table
+          if (table[0].children.length > path[1] + 1) {
+            path[1] += 1;
+            select(editor, path);
+          } else if (
+            (table[0].children[1] as TableHeaderElement).children.length - 1 >
+            path[2]
+          ) {
+            // if the user is not on the bottom right cell
+            path[1] = 2;
+            path[2] += 1;
+            select(editor, path);
+          }
         } catch (e) {
-          // Catch when there is no next node.
+          // just in case type casting goes wrong.
         }
       }
     }
