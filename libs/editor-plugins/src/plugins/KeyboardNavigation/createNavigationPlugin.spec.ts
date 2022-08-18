@@ -263,6 +263,23 @@ describe('pressing tab on tables', () => {
 
     expect(editor.selection.anchor.path).toMatchObject([0, 2, 1, 0]);
   });
+  it('should move backwards when shift is also pressed', () => {
+    editor.children = [tableCells()];
+    editor.selection = {
+      anchor: { path: [0, 2, 1, 0], offset: 0 },
+      focus: { path: [0, 2, 1, 0], offset: 0 },
+    };
+
+    const event = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      shiftKey: true,
+    });
+
+    // @ts-expect-error DOM KeyboardEvent vs React event
+    createNavigationPlugin().handlers?.onKeyDown(editor)(event);
+
+    expect(editor.selection.anchor.path).toMatchObject([0, 2, 0, 0]);
+  });
   it('moves to the first cell of the next row when at the last cell of the above row', () => {
     editor.children = [tableCells()];
     editor.selection = {
