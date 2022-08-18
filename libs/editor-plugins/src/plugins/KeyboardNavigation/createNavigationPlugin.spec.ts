@@ -108,6 +108,8 @@ const tableCells = (): TableElement => ({
   ],
 });
 
+const SPACES = '  ';
+
 describe('Pressing TAB indents inside codelines', () => {
   it('adds a tab to the start of the code line', () => {
     editor.children = [codeLine(codeLineText)];
@@ -122,7 +124,9 @@ describe('Pressing TAB indents inside codelines', () => {
 
     // @ts-expect-error DOM KeyboardEvent vs React event
     createNavigationPlugin().handlers?.onKeyDown(editor)(event);
-    expect(editor.children).toMatchObject([codeLine(`\t${codeLineText}`)]);
+    expect(editor.children).toMatchObject([
+      codeLine(`${SPACES}${codeLineText}`),
+    ]);
   });
 
   it('adds a tab at the end of the codeline', () => {
@@ -138,7 +142,9 @@ describe('Pressing TAB indents inside codelines', () => {
 
     // @ts-expect-error DOM KeyboardEvent vs React event
     createNavigationPlugin().handlers?.onKeyDown(editor)(event);
-    expect(editor.children).toMatchObject([codeLine(`${codeLineText}\t`)]);
+    expect(editor.children).toMatchObject([
+      codeLine(`${codeLineText}${SPACES}`),
+    ]);
   });
 
   it('adds a tab in the middle of the codeline', () => {
@@ -158,7 +164,10 @@ describe('Pressing TAB indents inside codelines', () => {
     createNavigationPlugin().handlers?.onKeyDown(editor)(event);
     expect(editor.children).toMatchObject([
       codeLine(
-        `${codeLineText.substring(0, middlePosition)}\t${codeLineText.substring(
+        `${codeLineText.substring(
+          0,
+          middlePosition
+        )}${SPACES}${codeLineText.substring(
           middlePosition,
           codeLineText.length
         )}`

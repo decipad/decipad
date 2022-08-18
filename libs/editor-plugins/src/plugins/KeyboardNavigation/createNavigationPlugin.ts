@@ -16,6 +16,7 @@ import { createOnKeyDownPluginFactory } from '../../pluginFactories';
  * Tab and Enter. Different elements require different levels
  * of control, such as a table.
  */
+
 export const createNavigationPlugin = createOnKeyDownPluginFactory({
   name: 'INDENT_ON_TAB',
   plugin: (editor: MyEditor) => (event) => {
@@ -29,12 +30,12 @@ export const createNavigationPlugin = createOnKeyDownPluginFactory({
     const [node] = parentNode;
 
     // Checks selection is collapsed
-    if (!(selection.focus.offset === 0 && selection.anchor.offset === 0))
-      return;
+    if (selection.focus.offset !== selection.anchor.offset) return;
 
     if (isElementOfType(node, ELEMENT_CODE_LINE) && event.key === 'Tab') {
       event.preventDefault();
-      editor.insertText('\t');
+      // add 2 spaces instead of tab, tabs are just too big by default.
+      editor.insertText('  ');
     } else if (
       isElementOfType(node, ELEMENT_TD) ||
       isElementOfType(node, ELEMENT_TH) ||
@@ -73,7 +74,6 @@ export const createNavigationPlugin = createOnKeyDownPluginFactory({
         event.preventDefault();
         event.stopPropagation();
         const direction = event.shiftKey ? -1 : 1;
-
         const path = [...cursor.path];
 
         try {
