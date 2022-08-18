@@ -158,7 +158,7 @@ export const NotebookTopbar = ({
           )
         ) : (
           <Button
-            href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd"
+            href="https://www.decipad.com"
             // Analytics
             onClick={() =>
               clientEvent({
