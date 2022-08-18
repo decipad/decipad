@@ -29,6 +29,7 @@ export const TableResult = ({
   value,
   onDragStartCell,
   tooltip = true,
+  isLiveResult = false,
 }: CodeResultProps<'table'>): ReturnType<FC> => {
   const { columnNames, columnTypes } = type;
   if (!columnNames.length) {
@@ -83,8 +84,8 @@ export const TableResult = ({
             <TableHeader
               type={toTableHeaderType(columnTypes[index])}
               key={index}
-              isEditable={false}
-              showIcon={false}
+              isEditable={!isLiveResult}
+              showIcon={isLiveResult}
             >
               {columnName}
             </TableHeader>
@@ -100,6 +101,7 @@ export const TableResult = ({
                   key={colIndex}
                   as="td"
                   isEditable={false}
+                  isLiveResult={isLiveResult}
                   showPlaceholder={false}
                   lastBeforeMoreRowsHidden={
                     hiddenRowsCount > 0 && rowIndex === showRowLength - 1

@@ -105,6 +105,7 @@ export function CodeResult<T extends SerializedTypeKind>({
   variant = 'block',
   onDragStartCell,
   tooltip = true,
+  isLiveResult = false,
 }: CodeResultProps<T>): ReturnType<React.FC> {
   const ResultComponent = getResultComponent({ value, variant, type });
 
@@ -121,6 +122,7 @@ export function CodeResult<T extends SerializedTypeKind>({
       variant={variant}
       onDragStartCell={onDragStartCell}
       tooltip={tooltip}
+      isLiveResult={isLiveResult}
     />
   );
 }

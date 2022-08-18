@@ -19,7 +19,7 @@ const tableTitleWrapper = css({
 });
 
 const iconWrapperStyles = css({
-  backgroundColor: cssVar('liveDataIconBackgroundColor'),
+  backgroundColor: cssVar('liveDataBackgroundColor'),
   padding: '4px',
   borderRadius: '4px',
   height: '20px',

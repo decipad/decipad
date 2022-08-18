@@ -53,7 +53,7 @@ export interface CssVariables {
   readonly tableSelectionBackgroundColor: Property.Color;
 
   // tags
-  readonly liveDataIconBackgroundColor: Property.Color;
+  readonly liveDataBackgroundColor: Property.Color;
 }
 
 const defaults: CssVariables = {
@@ -84,7 +84,7 @@ const defaults: CssVariables = {
 
   tableSelectionBackgroundColor: grey400.rgb,
 
-  liveDataIconBackgroundColor: purple200.rgb,
+  liveDataBackgroundColor: purple200.rgb,
 };
 
 const cssVariablePrefix = '--deci-';

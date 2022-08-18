@@ -10,7 +10,7 @@ const tagStyles = css(p8Medium, {
   position: 'relative',
   padding: '4px 8px',
   borderRadius: '4px',
-  backgroundColor: cssVar('liveDataIconBackgroundColor'),
+  backgroundColor: cssVar('liveDataBackgroundColor'),
   color: cssVar('normalTextColor'),
 });
 

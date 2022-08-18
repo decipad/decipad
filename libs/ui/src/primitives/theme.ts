@@ -46,5 +46,5 @@ export const darkTheme: Record<
 
   ...setCssVar('tableSelectionBackgroundColor', grey400.rgb),
 
-  ...setCssVar('liveDataIconBackgroundColor', purple200.rgb),
+  ...setCssVar('liveDataBackgroundColor', purple200.rgb),
 };

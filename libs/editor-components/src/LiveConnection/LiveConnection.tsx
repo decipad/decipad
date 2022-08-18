@@ -37,6 +37,8 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({ element }) => {
         <organisms.CodeResult
           type={result.type}
           value={result.value}
+          variant="block"
+          isLiveResult
         ></organisms.CodeResult>
       )}
       {error && <atoms.CodeError message={error.message} url="/docs" />}
