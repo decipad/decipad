@@ -12,7 +12,7 @@ export const Input: InteractiveLanguageElement = {
   type: ELEMENT_INPUT,
   resultsInNameAndExpression: true,
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
-    (_editor: MyEditor, _computer: Computer, element: MyElement) => {
+    async (_editor: MyEditor, _computer: Computer, element: MyElement) => {
       const { variableName, value, id } = element as InputElement;
       if (!variableName) {
         return [];

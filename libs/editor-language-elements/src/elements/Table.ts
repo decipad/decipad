@@ -13,9 +13,9 @@ export const Table: InteractiveLanguageElement = {
   type: ELEMENT_TABLE,
   resultsInNameAndExpression: true,
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
-    (editor: MyEditor, computer: Computer, _element: MyElement) => {
+    async (editor: MyEditor, computer: Computer, _element: MyElement) => {
       const element = _element as TableElement;
-      return [getTableAstNodeFromTableElement(editor, computer, element)];
+      return [await getTableAstNodeFromTableElement(editor, computer, element)];
     }
   ),
 };

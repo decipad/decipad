@@ -25,8 +25,9 @@ type ExpressionInteractiveLanguageElement = InteractiveLanguageElementBase & {
   isStructural?: false;
   getExpressionFromElement: (
     editor: MyEditor,
+    computer: Computer,
     element: MyElement
-  ) => JustExpression[];
+  ) => Promise<JustExpression[]>;
 };
 
 export type NameAndExpressionInteractiveLanguageElement =
@@ -50,8 +51,9 @@ type UnparsedBlockInteractiveLanguageElement =
     isStructural?: false;
     getUnparsedBlockFromElement: (
       editor: MyEditor,
+      computer: Computer,
       element: MyElement
-    ) => UnparsedBlock[];
+    ) => Promise<UnparsedBlock[]>;
   };
 
 type StructuralElement = InteractiveLanguageElementBase & {
@@ -61,8 +63,9 @@ type StructuralElement = InteractiveLanguageElementBase & {
   resultsInUnparsedBlock?: true;
   getUnparsedBlockFromElement?: (
     editor: MyEditor,
+    computer: Computer,
     element: MyElement
-  ) => UnparsedBlock[];
+  ) => Promise<UnparsedBlock[]>;
 };
 
 export type InteractiveLanguageElement =
