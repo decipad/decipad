@@ -22,7 +22,7 @@ export async function parseCell(
         return null;
       }
       const result = await computer.expressionResult(parseResult.statement);
-      if (result.type.kind !== 'number') {
+      if (result.type.kind !== 'number' || result.type.unit) {
         return null;
       }
 

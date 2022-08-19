@@ -55,13 +55,17 @@ export const elementToLanguageBlock = async (
   }
 
   if (interactiveElement.isStructural) {
-    const blocks = (await Promise.all(
-      element.children.flatMap(async (node) =>
-        isElement(node)
-          ? (await elementToLanguageBlock(editor, computer, node)) ?? []
-          : Promise.resolve([])
+    const blocks = (
+      await Promise.all(
+        element.children.flatMap(async (node) =>
+          isElement(node)
+            ? (await elementToLanguageBlock(editor, computer, node)) ?? []
+            : Promise.resolve([])
+        )
       )
-    )) as Array<LanguageBlock>;
+    )
+      .flat()
+      .filter(Boolean);
 
     // HACK: paragraphs can have non-element decorations (magic numbers) as well as themselves being structural
     if (interactiveElement.getUnparsedBlockFromElement) {
@@ -75,7 +79,6 @@ export const elementToLanguageBlock = async (
 
       blocks.push(...moreBlocks);
     }
-
     return flattenLanguageBlocks(blocks);
   }
 
