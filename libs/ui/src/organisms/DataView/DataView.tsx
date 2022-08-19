@@ -53,6 +53,7 @@ const dataViewTableWrapperStyles = css({
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
     minWidth: '0',
+    transform: `translateX(0)`,
   },
 });
 
