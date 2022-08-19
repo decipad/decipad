@@ -82,6 +82,7 @@ export const TableResult = ({
         hiddenRowCount={hiddenRowsCount}
         setShowAllRows={setShowAllRows}
         isReadOnly={!isLiveResult}
+        isLiveResult={isLiveResult}
         head={
           <TableHeaderRow readOnly={!isLiveResult}>
             {columnNames?.map((columnName, index) => (
