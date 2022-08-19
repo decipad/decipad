@@ -20,7 +20,7 @@ const isProviderImportUrl = async (
 export const isImportUrl = async (text: string): Promise<IsImportUrlResult> => {
   let url: URL | undefined;
   try {
-    url = new URL(text);
+    url = new URL(text.trim());
   } catch (err) {
     // not a URL
     return [false, undefined];
