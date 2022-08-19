@@ -44,11 +44,20 @@ export async function parseCell(
       );
     }
     case 'date': {
-      const asDate: Date | null = parseDate(cellType, text);
+      const parseResult = computer.parseStatement(`date(${text})`);
+      if (
+        parseResult.error ||
+        !parseResult.statement ||
+        !computer.isExpression(parseResult.statement)
+      ) {
+        return null;
+      }
+      const result = await computer.expressionResult(parseResult.statement);
+      if (result.type.kind !== 'date') {
+        return null;
+      }
 
-      if (!asDate) return null;
-
-      return dateToAST(cellType, asDate);
+      return dateToAST(cellType, new Date(Number(result.value)));
     }
     case 'boolean': {
       const n = text === 'true';
