@@ -18,7 +18,7 @@ export const importFromCsv = async (
   const source = await resp.text();
   return new Promise((resolve, reject) => {
     const data: string[][] = [];
-    const parser = parseCSV({ cast: false, trim: true });
+    const parser = parseCSV({ cast: true, trim: true });
     let isDone = false;
     parser.on('readable', () => {
       let row;
