@@ -1,6 +1,8 @@
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useState } from 'react';
+import * as Popover from '@radix-ui/react-popover';
 import { Avatar, Tooltip } from '../../atoms';
+import { AuthorBox } from '../../organisms/AuthorBox/AuthorBox';
 import { cssVar, p12Regular, p13SemiBold, setCssVar } from '../../primitives';
 import { PermissionType } from '../../types';
 
@@ -54,6 +56,7 @@ export const NotebookAvatars = ({
   isWriter,
   usersWithAccess,
 }: NotebookAvatarsProps): ReturnType<FC> => {
+  const [openProfile, setOpenProfile] = useState(false);
   return (
     <div css={avatarsWrapperStyles}>
       {usersWithAccess?.map((avatar, index) =>
@@ -75,12 +78,19 @@ export const NotebookAvatars = ({
             </div>
           </Tooltip>
         ) : (
-          <div key={index} css={avatarStyles}>
-            <Avatar
-              name={avatar.user.name}
-              greyedOut={avatar.permission !== 'ADMIN'}
-            />
-          </div>
+          <Popover.Root open={openProfile} onOpenChange={setOpenProfile}>
+            <Popover.Trigger asChild>
+              <div key={index} css={avatarStyles}>
+                <Avatar
+                  name={avatar.user.name}
+                  greyedOut={avatar.permission !== 'ADMIN'}
+                />
+              </div>
+            </Popover.Trigger>
+            <Popover.Content>
+              <AuthorBox />
+            </Popover.Content>
+          </Popover.Root>
         )
       )}
     </div>
