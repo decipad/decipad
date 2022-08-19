@@ -1,14 +1,14 @@
 import { F } from '@decipad/fraction';
 import { TableCellType } from '@decipad/editor-types';
-import { prettyPrintAST } from '@decipad/computer';
+import { Computer, prettyPrintAST } from '@decipad/computer';
 import { getDefined } from '@decipad/utils';
 import { parseCell, parseDate } from './parseCell';
 
 type ValidateTest = [string, TableCellType, string];
 type NoValidateTest = [string, TableCellType];
 
-const testParseCell = (type: TableCellType, text: string) =>
-  prettyPrintAST(getDefined(parseCell(type, text)));
+const testParseCell = async (type: TableCellType, text: string) =>
+  prettyPrintAST(getDefined(await parseCell(new Computer(), type, text)));
 
 it('turns cells into AST nodes', () => {
   expect(
@@ -84,8 +84,8 @@ it.each([
   ['3a', { kind: 'number', unit: null }],
   ['99999', { kind: 'date', date: 'year' }],
   ['aaaa', { kind: 'date', date: 'year' }],
-] as NoValidateTest[])('%s is not a valid %s', (format, type) => {
-  expect(parseCell(type, format)).toEqual(null);
+] as NoValidateTest[])('%s is not a valid %s', async (format, type) => {
+  expect(await parseCell(new Computer(), type, format)).toEqual(null);
 });
 
 describe('dates', () => {

@@ -1,23 +1,36 @@
 import { TableCellType } from '@decipad/editor-types';
 import Fraction from '@decipad/fraction';
-import { AST, parseOneBlock, Time } from '@decipad/computer';
+import { AST, parseOneBlock, Time, Computer } from '@decipad/computer';
 import { getDefined } from '@decipad/utils';
 import { parse } from 'date-fns';
 import { simpleFormatUnit } from '@decipad/format';
 import { astNode } from './astNode';
 
-export function parseCell(
+export async function parseCell(
+  computer: Computer,
   cellType: TableCellType,
   text: string
-): AST.Expression | null {
+): Promise<AST.Expression | null> {
   switch (cellType.kind) {
     case 'number': {
-      const n = Number(text);
-      if (Number.isNaN(n) || !Number.isFinite(n)) {
+      const parseResult = computer.parseStatement(text);
+      if (
+        parseResult.error ||
+        !parseResult.statement ||
+        !computer.isExpression(parseResult.statement)
+      ) {
+        return null;
+      }
+      const result = await computer.expressionResult(parseResult.statement);
+      if (result.type.kind !== 'number') {
         return null;
       }
 
-      const literal = astNode('literal', 'number' as const, new Fraction(n));
+      const literal = astNode(
+        'literal',
+        'number' as const,
+        new Fraction(result.value as Fraction)
+      );
       const unit = unitToAST(cellType.unit);
 
       if (unit == null) {
@@ -70,20 +83,21 @@ function unitToAST(
   }
 }
 
-export const getNullReplacementValue = (
+export const getNullReplacementValue = async (
+  computer: Computer,
   cellType: TableCellType
-): AST.Expression => {
+): Promise<AST.Expression> => {
   if (cellType.kind === 'date') {
     return dateToAST(cellType, new Date('2020-01-01'));
   }
   if (cellType.kind === 'number') {
-    return getDefined(parseCell(cellType, '0'));
+    return getDefined(await parseCell(computer, cellType, '0'));
   }
   if (cellType.kind === 'boolean') {
-    return getDefined(parseCell(cellType, 'true'));
+    return getDefined(await parseCell(computer, cellType, 'true'));
   }
   if (cellType.kind === 'string') {
-    return getDefined(parseCell(cellType, ''));
+    return getDefined(await parseCell(computer, cellType, ''));
   }
   throw new Error(`unexpected cell type ${cellType}`);
 };

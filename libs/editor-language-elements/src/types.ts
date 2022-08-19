@@ -1,5 +1,5 @@
 import { MyEditor, MyElement } from '@decipad/editor-types';
-import { AST, UnparsedBlock } from '@decipad/computer';
+import { AST, Computer, UnparsedBlock } from '@decipad/computer';
 
 interface NameAndExpression {
   name: string;
@@ -37,8 +37,9 @@ export type NameAndExpressionInteractiveLanguageElement =
     isStructural?: false;
     getNameAndExpressionFromElement: (
       editor: MyEditor,
+      computer: Computer,
       element: MyElement
-    ) => NameAndExpression[];
+    ) => Promise<NameAndExpression[]>;
   };
 
 type UnparsedBlockInteractiveLanguageElement =
