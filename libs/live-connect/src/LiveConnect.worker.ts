@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-import { ImportElementSource } from '@decipad/editor-types';
+import { ColumnTypeCoercion, ImportElementSource } from '@decipad/editor-types';
 import { tryImport } from '@decipad/import';
 import { Result } from '@decipad/computer';
 import { RPC } from '@mixer/postmessage-rpc';
@@ -32,6 +32,7 @@ interface SubscribeParams {
   options?: RequestInit;
   pollIntervalSeconds?: number;
   useFirstRowAsHeader?: boolean;
+  columnTypeCoercions: Array<ColumnTypeCoercion>;
 }
 
 interface UnsubscribeParams {
@@ -53,7 +54,10 @@ const tryImportHere = async (subscriptionId: SubscriptionId) => {
       const result = await tryImport(
         new URL(sub.params.url),
         sub.params.source,
-        { useFirstRowAsHeader: sub.params.useFirstRowAsHeader }
+        {
+          useFirstRowAsHeader: sub.params.useFirstRowAsHeader,
+          columnTypeCoercions: sub.params.columnTypeCoercions,
+        }
       );
       if (!dequal(sub.lastResult, result)) {
         sub.lastResult = result;

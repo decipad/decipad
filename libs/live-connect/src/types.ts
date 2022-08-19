@@ -1,4 +1,4 @@
-import { ImportElementSource } from '@decipad/editor-types';
+import { ColumnTypeCoercion, ImportElementSource } from '@decipad/editor-types';
 import { Result } from '@decipad/computer';
 
 export type SubscriptionId = string;
@@ -18,6 +18,7 @@ export interface LiveConnectionWorker {
       source?: ImportElementSource;
       options: RequestInit | undefined;
       useFirstRowAsHeader?: boolean;
+      columnTypeCoercions: Array<ColumnTypeCoercion>;
     },
     listener: SubscriptionListener
   ) => Promise<Unsubscribe>;

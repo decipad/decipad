@@ -40,7 +40,15 @@ export function toTable(
   options: ImportOptions
 ): Result.Result<'table'> {
   const { columnNames, columnValues } = withColumnNames(data, options);
-  const columnTypes = columnValues.map(columnType);
+  const columnTypes = columnValues.map((col, colIndex): SerializedType => {
+    const coercion = options.columnTypeCoercions?.find(
+      (coherce) => coherce.columnIndex === colIndex
+    );
+    if (coercion) {
+      return coercion.type as SerializedType;
+    }
+    return columnType(col);
+  });
   return {
     type: {
       kind: 'table',

@@ -9,6 +9,7 @@ import { isTabularType, toTableHeaderType } from '../../utils';
 import { defaultMaxRows, tableParentStyles } from '../../styles/table';
 import { table } from '../../styles';
 import { DragHandle } from '../../icons/index';
+import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
 
 const recursiveRowCount = (t: SerializedType): number => {
   if (t.kind === 'table' && t.tableLength !== 'unknown') {
@@ -35,6 +36,7 @@ export const TableResult = ({
   tooltip = true,
   isLiveResult = false,
   firstTableRowControls,
+  onChangeColumnType,
 }: CodeResultProps<'table'>): ReturnType<FC> => {
   const { columnNames, columnTypes } = type;
   if (!columnNames.length) {
@@ -86,16 +88,30 @@ export const TableResult = ({
         isLiveResult={isLiveResult}
         head={
           <TableHeaderRow readOnly={!isLiveResult}>
-            {columnNames?.map((columnName, index) => (
-              <TableHeader
-                type={toTableHeaderType(columnTypes[index])}
-                key={index}
-                isEditable={!isLiveResult}
-                showIcon={isLiveResult}
-              >
-                {columnName}
-              </TableHeader>
-            ))}
+            {columnNames?.map((columnName, index) =>
+              isLiveResult ? (
+                <TableColumnHeader
+                  key={index}
+                  type={toTableHeaderType(columnTypes[index])}
+                  isFirst={index === 0}
+                  isForImportedColumn={isLiveResult}
+                  onChangeColumnType={(columnType) =>
+                    onChangeColumnType?.(index, columnType)
+                  }
+                >
+                  {columnName}
+                </TableColumnHeader>
+              ) : (
+                <TableHeader
+                  type={toTableHeaderType(columnTypes[index])}
+                  key={index}
+                  isEditable={!isLiveResult}
+                  showIcon={isLiveResult}
+                >
+                  {columnName}
+                </TableHeader>
+              )
+            )}
           </TableHeaderRow>
         }
         body={

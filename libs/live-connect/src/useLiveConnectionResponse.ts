@@ -1,4 +1,4 @@
-import { ImportElementSource } from '@decipad/editor-types';
+import { ColumnTypeCoercion, ImportElementSource } from '@decipad/editor-types';
 import { Result } from '@decipad/computer';
 import { useEffect, useState } from 'react';
 import { Unsubscribe } from './types';
@@ -14,6 +14,7 @@ export interface LiveConnectionProps {
   options?: RequestInit;
   source?: ImportElementSource;
   useFirstRowAsHeader?: boolean;
+  columnTypeCoercions: Array<ColumnTypeCoercion>;
 }
 
 export const useLiveConnectionResponse = ({
@@ -21,6 +22,7 @@ export const useLiveConnectionResponse = ({
   source,
   options,
   useFirstRowAsHeader,
+  columnTypeCoercions,
 }: LiveConnectionProps): LiveConnectionResponseResult => {
   const worker = useLiveConnectionWorker();
   const [error, setError] = useState<Error | undefined>();
@@ -32,7 +34,7 @@ export const useLiveConnectionResponse = ({
     (async () => {
       if (worker) {
         unsubscribe = await worker.subscribe(
-          { url, options, source, useFirstRowAsHeader },
+          { url, options, source, useFirstRowAsHeader, columnTypeCoercions },
           (err, res) => {
             if (!canceled) {
               setError(err);
@@ -51,7 +53,7 @@ export const useLiveConnectionResponse = ({
         unsubscribe();
       }
     };
-  }, [options, source, url, useFirstRowAsHeader, worker]);
+  }, [columnTypeCoercions, options, source, url, useFirstRowAsHeader, worker]);
 
   return { error, result };
 };

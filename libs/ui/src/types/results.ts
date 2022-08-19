@@ -1,4 +1,5 @@
 import { Result, SerializedType, SerializedTypeKind } from '@decipad/computer';
+import { TableCellType } from '@decipad/editor-types';
 import { DragEvent, ReactNode } from 'react';
 
 export interface DragCellData {
@@ -17,4 +18,8 @@ export interface CodeResultProps<T extends SerializedTypeKind>
   readonly tooltip?: boolean;
   readonly isLiveResult?: boolean;
   readonly firstTableRowControls?: ReactNode;
+  readonly onChangeColumnType?: (
+    columnIndex: number,
+    type: TableCellType
+  ) => void;
 }

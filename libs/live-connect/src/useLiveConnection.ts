@@ -4,7 +4,7 @@ import {
   InjectableExternalData,
   deserializeType,
 } from '@decipad/computer';
-import { ImportElementSource } from '@decipad/editor-types';
+import { ColumnTypeCoercion, ImportElementSource } from '@decipad/editor-types';
 import type { ExternalRefs } from '@decipad/editor-types';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
 
@@ -21,6 +21,7 @@ export interface LiveConnectionProps {
   options?: RequestInit;
   source?: ImportElementSource;
   useFirstRowAsHeader?: boolean;
+  columnTypeCoercions: Array<ColumnTypeCoercion>;
 }
 
 const resultToInjectableExternalData = (
@@ -40,12 +41,14 @@ export const useLiveConnection = ({
   source,
   externalData,
   useFirstRowAsHeader,
+  columnTypeCoercions,
 }: LiveConnectionProps): LiveConnectionResult => {
   const { error, result } = useLiveConnectionResponse({
     url,
     options,
     source,
     useFirstRowAsHeader,
+    columnTypeCoercions,
   });
 
   useEffect(() => {

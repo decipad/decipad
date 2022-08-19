@@ -107,6 +107,7 @@ export function CodeResult<T extends SerializedTypeKind>({
   tooltip = true,
   isLiveResult = false,
   firstTableRowControls,
+  onChangeColumnType,
 }: CodeResultProps<T>): ReturnType<React.FC> {
   const ResultComponent = getResultComponent({ value, variant, type });
 
@@ -125,6 +126,7 @@ export function CodeResult<T extends SerializedTypeKind>({
       tooltip={tooltip}
       isLiveResult={isLiveResult}
       firstTableRowControls={firstTableRowControls}
+      onChangeColumnType={onChangeColumnType}
     />
   );
 }

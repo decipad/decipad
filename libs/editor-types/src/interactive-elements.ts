@@ -20,7 +20,7 @@ import {
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
-import type { TableElement, TableInputElement } from './table';
+import type { TableCellType, TableElement, TableInputElement } from './table';
 
 export type { TableElement };
 
@@ -38,11 +38,17 @@ export interface LiveConnectionVarNameElement extends BaseElement {
 }
 
 // live connection
+
+export interface ColumnTypeCoercion {
+  columnIndex: number;
+  type: TableCellType;
+}
 export interface LiveConnectionElement extends BaseElement {
   type: typeof ELEMENT_LIVE_CONNECTION;
   url: string;
   source?: ImportElementSource;
   isFirstRowHeaderRow: boolean;
+  columnTypeCoercions: Array<ColumnTypeCoercion>;
   children: [LiveConnectionVarNameElement];
 }
 
