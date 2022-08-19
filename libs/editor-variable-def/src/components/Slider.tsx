@@ -8,6 +8,7 @@ import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { ReactEditor } from 'slate-react';
 import { setSelection } from '@udecode/plate';
 import { useCallback } from 'react';
+import { useStarterChecklist } from '@decipad/react-contexts';
 
 export const Slider: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_SLIDER) {
@@ -35,12 +36,17 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
     selectElement
   );
 
+  const { checklistDispatch } = useStarterChecklist();
+
   return (
     <div {...attributes} contentEditable={false}>
       {children}
       <atoms.Slider
         {...element}
-        onChange={onValueChange}
+        onChange={(e) => {
+          onValueChange(e);
+          checklistDispatch({ type: 'interact-widget' });
+        }}
         onFocus={selectElement}
       />
     </div>
