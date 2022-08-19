@@ -27,7 +27,6 @@ export * from './NormalizeListPlugin';
 export * from './NormalizeNewParagraph';
 export * from './NormalizePlainTextBlock';
 export * from './NormalizeRichTextBlock';
-export * from './NormalizeNumberBubbles';
 export * from './NormalizeText';
 export * from './NormalizeVoidPlugin';
 export * from './NotebookTitle';
