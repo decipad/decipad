@@ -43,7 +43,7 @@ const VOID_TYPE_PROPERTIES = {
   ],
   [ELEMENT_INPUT]: ['value', 'variableName'],
   [ELEMENT_IMPORT]: ['url', 'source'],
-  [ELEMENT_LIVE_CONNECTION]: ['url', 'source'],
+  [ELEMENT_LIVE_CONNECTION]: ['url', 'source', 'isFirstRowHeaderRow'],
   [ELEMENT_LIVE_CONNECTION_VARIABLE_NAME]: [],
 };
 

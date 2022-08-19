@@ -13,12 +13,14 @@ export interface LiveConnectionProps {
   url: string;
   options?: RequestInit;
   source?: ImportElementSource;
+  useFirstRowAsHeader?: boolean;
 }
 
 export const useLiveConnectionResponse = ({
   url,
   source,
   options,
+  useFirstRowAsHeader,
 }: LiveConnectionProps): LiveConnectionResponseResult => {
   const worker = useLiveConnectionWorker();
   const [error, setError] = useState<Error | undefined>();
@@ -30,7 +32,7 @@ export const useLiveConnectionResponse = ({
     (async () => {
       if (worker) {
         unsubscribe = await worker.subscribe(
-          { url, options, source },
+          { url, options, source, useFirstRowAsHeader },
           (err, res) => {
             if (!canceled) {
               setError(err);
@@ -49,7 +51,7 @@ export const useLiveConnectionResponse = ({
         unsubscribe();
       }
     };
-  }, [options, source, url, worker]);
+  }, [options, source, url, useFirstRowAsHeader, worker]);
 
   return { error, result };
 };

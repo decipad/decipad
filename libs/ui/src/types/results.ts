@@ -1,5 +1,5 @@
 import { Result, SerializedType, SerializedTypeKind } from '@decipad/computer';
-import { DragEvent } from 'react';
+import { DragEvent, ReactNode } from 'react';
 
 export interface DragCellData {
   tableName: string;
@@ -16,4 +16,5 @@ export interface CodeResultProps<T extends SerializedTypeKind>
   ) => (e: DragEvent<HTMLDivElement>) => void;
   readonly tooltip?: boolean;
   readonly isLiveResult?: boolean;
+  readonly firstTableRowControls?: ReactNode;
 }

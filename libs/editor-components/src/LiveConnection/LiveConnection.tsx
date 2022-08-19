@@ -5,9 +5,13 @@ import {
   ELEMENT_LIVE_CONNECTION,
   LiveConnectionElement,
   PlateComponent,
+  useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
-import { atoms, organisms } from '@decipad/ui';
+import {
+  assertElementType,
+  useElementMutatorCallback,
+} from '@decipad/editor-utils';
+import { atoms, molecules, organisms } from '@decipad/ui';
 import { useLiveConnection } from '@decipad/live-connect';
 import { DraggableBlock } from '../block-management';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
@@ -18,6 +22,7 @@ interface LiveConnectionInnerProps {
 
 const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({ element }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION);
+  const editor = useTEditorRef();
   const externalData = useEditorExternalRefContext();
 
   const { error, result } = useLiveConnection({
@@ -26,10 +31,17 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({ element }) => {
     url: element.url,
     source: element.source,
     externalData,
+    useFirstRowAsHeader: element.isFirstRowHeaderRow,
   });
   if (error) {
     console.error(error);
   }
+
+  const setIsFirstRowHeader = useElementMutatorCallback(
+    editor,
+    element,
+    'isFirstRowHeaderRow'
+  );
 
   return (
     <div contentEditable={false}>
@@ -39,6 +51,12 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({ element }) => {
           value={result.value}
           variant="block"
           isLiveResult
+          firstTableRowControls={
+            <molecules.ImportTableRowControls
+              isFirstRow={!element.isFirstRowHeaderRow}
+              toggleFirstRowIsHeader={setIsFirstRowHeader}
+            />
+          }
         ></organisms.CodeResult>
       )}
       {error && <atoms.CodeError message={error.message} url="/docs" />}

@@ -12,20 +12,44 @@ import {
   highestDateGranularity,
 } from '../providers/date';
 import { Sheet, SpreadsheetColumn } from '../types';
+import { ImportOptions } from '../import';
 
-export function toTable(data: Sheet): Result.Result<'table'> {
-  const columns = data.values;
-  const columnNames = columns.map((_, i) => columnNameFromIndex(i));
-  const columnTypes = columns.map(columnType);
+interface WithColumnNamesResult {
+  columnNames: string[];
+  columnValues: Sheet['values'];
+}
+
+const withColumnNames = (
+  data: Sheet,
+  options: ImportOptions
+): WithColumnNamesResult => {
+  if (options.useFirstRowAsHeader) {
+    return {
+      columnNames: data.values.map((column) => column[0].toString()),
+      columnValues: data.values.map((column) => column.slice(1)),
+    };
+  }
+  return {
+    columnNames: data.values.map((_, i) => columnNameFromIndex(i)),
+    columnValues: data.values,
+  };
+};
+
+export function toTable(
+  data: Sheet,
+  options: ImportOptions
+): Result.Result<'table'> {
+  const { columnNames, columnValues } = withColumnNames(data, options);
+  const columnTypes = columnValues.map(columnType);
   return {
     type: {
       kind: 'table',
-      tableLength: tableLength(columns),
+      tableLength: tableLength(columnValues),
       columnTypes,
       columnNames,
       indexName: columnNames[0],
     },
-    value: toValue(columnTypes, columns),
+    value: toValue(columnTypes, columnValues),
   };
 }
 

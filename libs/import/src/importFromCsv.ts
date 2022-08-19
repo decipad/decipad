@@ -3,6 +3,7 @@ import { Result } from '@decipad/computer';
 import { toTable } from './utils/toTable';
 import { pivot } from './utils/pivot';
 import { Sheet, SpreadsheetValue } from './types';
+import { ImportOptions } from './import';
 
 const toColumnOriented = (rowOrientedData: SpreadsheetValue[][]): Sheet => {
   return {
@@ -10,11 +11,14 @@ const toColumnOriented = (rowOrientedData: SpreadsheetValue[][]): Sheet => {
   };
 };
 
-export const importFromCsv = async (resp: Response): Promise<Result.Result> => {
+export const importFromCsv = async (
+  resp: Response,
+  options: ImportOptions
+): Promise<Result.Result> => {
   const source = await resp.text();
   return new Promise((resolve, reject) => {
     const data: string[][] = [];
-    const parser = parseCSV({ cast: false });
+    const parser = parseCSV({ cast: false, trim: true });
     let isDone = false;
     parser.on('readable', () => {
       let row;
@@ -26,7 +30,7 @@ export const importFromCsv = async (resp: Response): Promise<Result.Result> => {
     });
     parser.once('end', () => {
       isDone = true;
-      resolve(toTable(toColumnOriented(data)) as Result.Result);
+      resolve(toTable(toColumnOriented(data), options) as Result.Result);
     });
     parser.once('error', reject);
     parser.end(source);

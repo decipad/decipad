@@ -17,6 +17,7 @@ export interface LiveConnectionWorker {
       url: string;
       source?: ImportElementSource;
       options: RequestInit | undefined;
+      useFirstRowAsHeader?: boolean;
     },
     listener: SubscriptionListener
   ) => Promise<Unsubscribe>;

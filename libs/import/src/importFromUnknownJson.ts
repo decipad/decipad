@@ -1,21 +1,29 @@
 import { Result } from '@decipad/computer';
 import Fraction from '@decipad/fraction';
+import { ImportOptions } from './import';
 import { columnNameFromIndex } from './utils/columnNameFromIndex';
 import { errorResult } from './utils/errorResult';
 import { sameType } from './utils/sameType';
 
-const importTableFromArray = (arr: Array<unknown>): Result.Result => {
+const importTableFromArray = (
+  arr: Array<unknown>,
+  options: ImportOptions
+): Result.Result => {
   if (arr.length === 0) {
     return errorResult('Don`t know how to import empty array');
   }
   return importTableFromObject(
     Object.fromEntries(
       arr.map((elem, index) => [columnNameFromIndex(index), elem])
-    )
+    ),
+    options
   );
 };
 
-const importFromArray = (arr: Array<unknown>): Result.Result => {
+const importFromArray = (
+  arr: Array<unknown>,
+  options: ImportOptions
+): Result.Result => {
   if (arr.length === 0) {
     return {
       type: {
@@ -25,9 +33,9 @@ const importFromArray = (arr: Array<unknown>): Result.Result => {
     };
   }
   if (arr.some((elem) => Array.isArray(elem))) {
-    return importTableFromArray(arr);
+    return importTableFromArray(arr, options);
   }
-  const results = arr.map(importFromUnknownJson);
+  const results = arr.map((cell) => importFromUnknownJson(cell, options));
   if (!sameType(results.map(({ type }) => type))) {
     return errorResult('not all elements of array are of same type');
   }
@@ -42,12 +50,17 @@ const importFromArray = (arr: Array<unknown>): Result.Result => {
   };
 };
 
-const importTableFromObject = (obj: Record<string, unknown>): Result.Result => {
+const importTableFromObject = (
+  obj: Record<string, unknown>,
+  options: ImportOptions
+): Result.Result => {
   const keys = Object.keys(obj);
   if (keys.length < 0) {
     return errorResult('Don`t know how to import an empty object');
   }
-  const results = keys.map((key) => obj[key]).map(importFromUnknownJson);
+  const results = keys
+    .map((key) => obj[key])
+    .map((o) => importFromUnknownJson(o, options));
   const r: Result.Result<'table'> = {
     type: {
       kind: 'table',
@@ -78,9 +91,12 @@ const importTableFromObject = (obj: Record<string, unknown>): Result.Result => {
   return r as Result.Result;
 };
 
-export const importFromUnknownJson = (json: unknown): Result.Result => {
+export const importFromUnknownJson = (
+  json: unknown,
+  options: ImportOptions
+): Result.Result => {
   if (Array.isArray(json)) {
-    return importFromArray(json);
+    return importFromArray(json, options);
   }
   const tof = typeof json;
   if (tof === 'number' || tof === 'bigint') {
@@ -109,7 +125,7 @@ export const importFromUnknownJson = (json: unknown): Result.Result => {
     };
   }
   if (tof === 'object' && json != null) {
-    return importTableFromObject(json as Record<string, unknown>);
+    return importTableFromObject(json as Record<string, unknown>, options);
   }
   return {
     type: {

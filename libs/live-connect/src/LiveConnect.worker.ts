@@ -31,6 +31,7 @@ interface SubscribeParams {
   source?: ImportElementSource;
   options?: RequestInit;
   pollIntervalSeconds?: number;
+  useFirstRowAsHeader?: boolean;
 }
 
 interface UnsubscribeParams {
@@ -51,7 +52,8 @@ const tryImportHere = async (subscriptionId: SubscriptionId) => {
     try {
       const result = await tryImport(
         new URL(sub.params.url),
-        sub.params.source
+        sub.params.source,
+        { useFirstRowAsHeader: sub.params.useFirstRowAsHeader }
       );
       if (!dequal(sub.lastResult, result)) {
         sub.lastResult = result;

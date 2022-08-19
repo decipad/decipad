@@ -20,6 +20,7 @@ export interface LiveConnectionProps {
   externalData: ExternalRefs;
   options?: RequestInit;
   source?: ImportElementSource;
+  useFirstRowAsHeader?: boolean;
 }
 
 const resultToInjectableExternalData = (
@@ -38,11 +39,13 @@ export const useLiveConnection = ({
   options,
   source,
   externalData,
+  useFirstRowAsHeader,
 }: LiveConnectionProps): LiveConnectionResult => {
   const { error, result } = useLiveConnectionResponse({
     url,
     options,
     source,
+    useFirstRowAsHeader,
   });
 
   useEffect(() => {

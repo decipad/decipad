@@ -24,6 +24,7 @@ export const insertLiveConnection = (
       type: ELEMENT_LIVE_CONNECTION,
       url,
       source,
+      isFirstRowHeaderRow: false,
       children: [
         {
           id: nanoid(),

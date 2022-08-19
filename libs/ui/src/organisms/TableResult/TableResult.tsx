@@ -34,6 +34,7 @@ export const TableResult = ({
   onDragStartCell,
   tooltip = true,
   isLiveResult = false,
+  firstTableRowControls,
 }: CodeResultProps<'table'>): ReturnType<FC> => {
   const { columnNames, columnTypes } = type;
   if (!columnNames.length) {
@@ -100,7 +101,15 @@ export const TableResult = ({
         body={
           <>
             {Array.from({ length: showRowLength }, (_, rowIndex) => (
-              <TableRow key={rowIndex} readOnly={!isLiveResult}>
+              <TableRow
+                key={rowIndex}
+                readOnly={!isLiveResult || rowIndex > 0}
+                tableCellControls={
+                  (isLiveResult && rowIndex === 0 && firstTableRowControls) ||
+                  (isLiveResult && <th></th>) ||
+                  false
+                }
+              >
                 {value.map((column, colIndex) => (
                   <TableData
                     key={colIndex}

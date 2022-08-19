@@ -106,6 +106,7 @@ export function CodeResult<T extends SerializedTypeKind>({
   onDragStartCell,
   tooltip = true,
   isLiveResult = false,
+  firstTableRowControls,
 }: CodeResultProps<T>): ReturnType<React.FC> {
   const ResultComponent = getResultComponent({ value, variant, type });
 
@@ -123,6 +124,7 @@ export function CodeResult<T extends SerializedTypeKind>({
       onDragStartCell={onDragStartCell}
       tooltip={tooltip}
       isLiveResult={isLiveResult}
+      firstTableRowControls={firstTableRowControls}
     />
   );
 }
