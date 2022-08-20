@@ -4,7 +4,12 @@ import {
   SeriesType,
   TableElement,
 } from '@decipad/editor-types';
-import { AST, Computer, parseOneExpression } from '@decipad/computer';
+import {
+  AST,
+  Computer,
+  isExpression,
+  parseOneExpression,
+} from '@decipad/computer';
 import {
   astColumn,
   astNode,
@@ -67,7 +72,7 @@ export const getTableAstNodeFromTableElement = async (
         const items = await Promise.all(
           dataRows.map(async (tr) => {
             const td = tr.children[columnIndex];
-            let parsed: AST.Expression | null = null;
+            let parsed: AST.Expression | Error | null = null;
             if (td) {
               const text = getNodeString(td);
               parsed = await parseCell(computer, cellType, text);
@@ -76,6 +81,13 @@ export const getTableAstNodeFromTableElement = async (
                   error: `Invalid ${cellType.kind}`,
                   elementId: td.id,
                 });
+              }
+              if (parsed instanceof Error) {
+                parseErrors.push({
+                  error: parsed.message,
+                  elementId: td.id,
+                });
+                parsed = null;
               }
             }
             if (!parsed) {
@@ -127,22 +139,24 @@ export async function seriesColumn(
     const { granularity } = parseSeriesStart(type, source);
     const it = seriesIterator(type, getDefined(granularity), source);
     let v = source.trim();
-    const items = await Promise.all(
-      Array.from({ length: rowCount }, async () => {
-        const previous = v;
-        v = it.next().value;
-        return getDefined(
-          await parseCell(
-            computer,
-            {
-              kind: 'date',
-              date: getDefined(granularity),
-            },
-            previous
-          )
-        );
-      })
-    );
+    const items = (
+      await Promise.all(
+        Array.from({ length: rowCount }, async () => {
+          const previous = v;
+          v = it.next().value;
+          return getDefined(
+            await parseCell(
+              computer,
+              {
+                kind: 'date',
+                date: getDefined(granularity),
+              },
+              previous
+            )
+          );
+        })
+      )
+    ).filter(isExpression);
     return astColumn(...items);
   } catch (e) {
     const items = Array.from({ length: rowCount }, () =>

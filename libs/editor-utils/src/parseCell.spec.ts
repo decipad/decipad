@@ -2,13 +2,15 @@ import { F } from '@decipad/fraction';
 import { TableCellType } from '@decipad/editor-types';
 import { Computer, prettyPrintAST } from '@decipad/computer';
 import { getDefined } from '@decipad/utils';
-import { parseCell, parseDate } from './parseCell';
+import { getExpression, parseCell, parseDate } from './parseCell';
 
 type ValidateTest = [string, TableCellType, string];
 type NoValidateTest = [string, TableCellType];
 
 const testParseCell = async (type: TableCellType, text: string) =>
-  prettyPrintAST(getDefined(await parseCell(new Computer(), type, text)));
+  prettyPrintAST(
+    getExpression(getDefined(await parseCell(new Computer(), type, text)))
+  );
 
 it('turns cells into AST nodes', async () => {
   expect(
