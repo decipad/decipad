@@ -7,12 +7,11 @@ import {
 import {
   assertElementType,
   useElementMutatorCallback,
+  useHover,
   useNodePath,
 } from '@decipad/editor-utils';
 import { AvailableSwatchColor, organisms, UserIconKey } from '@decipad/ui';
-import { useMemo, useState } from 'react';
-import { selectedCellsAtom, withProviders } from '@udecode/plate';
-import { Provider, useAtom } from 'jotai';
+import { useEffect, useMemo, useState } from 'react';
 import {
   EditorTableContext,
   EditorTableContextValue,
@@ -26,13 +25,9 @@ import { useTable, useTableActions } from '../../hooks';
 import { useSelectedCells } from './useSelectedCells';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
 import { SmartRow } from '../SmartRow';
+import { useTableStore } from '../../contexts/tableStore';
 
-export const tableScope = Symbol('table');
-
-export const Table: PlateComponent = withProviders([
-  Provider,
-  { scope: tableScope },
-])(function Table({ attributes, children, element }) {
+export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorState();
@@ -42,7 +37,8 @@ export const Table: PlateComponent = withProviders([
 
   const { onDelete, onAddRow, onAddColumn, onChangeColumnAggregation } =
     useTableActions(editor, element);
-  const [selectedCells] = useAtom(selectedCellsAtom, tableScope);
+
+  const selectedCells = useTableStore().get.selectedCells();
 
   useSelectedCells();
 
@@ -60,6 +56,15 @@ export const Table: PlateComponent = withProviders([
       isCollapsed,
     };
   }, [blockId, columns, isCollapsed]);
+
+  const [isHovering, hoverProps] = useHover();
+  const setActiveColIndex = useTableStore().set.activeColIndex();
+
+  useEffect(() => {
+    if (!isHovering) {
+      setActiveColIndex(null);
+    }
+  }, [isHovering, setActiveColIndex]);
 
   const tablePath = useNodePath(element);
 
@@ -108,6 +113,7 @@ export const Table: PlateComponent = withProviders([
                     columns={columns}
                   />
                 }
+                {...hoverProps}
               >
                 {children}
               </organisms.EditorTable>
@@ -118,4 +124,4 @@ export const Table: PlateComponent = withProviders([
     )) ||
     null
   );
-});
+};

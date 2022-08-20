@@ -36,6 +36,7 @@ export * from './isPath';
 export * from './countEditorChildren';
 
 export * from './useElementMutatorCallback';
+export * from './useHover';
 export * from './useSelection';
 export * from './useElementAbove';
 export * from './useNodePath';

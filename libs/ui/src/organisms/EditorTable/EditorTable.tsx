@@ -1,6 +1,6 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Children, FC, ReactNode } from 'react';
+import { Children, FC, HTMLAttributes, ReactNode } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { Table } from '..';
 import { AddTableRowButton } from '../../molecules';
@@ -74,6 +74,7 @@ const tableAddColumnButtonStyles = css({
   width: '40px',
   minWidth: '40px',
   backgroundColor: '#F2F4F7',
+  marginTop: '22px',
   marginLeft: '8px',
   borderRadius: '8px',
   padding: '8px',
@@ -82,7 +83,11 @@ const tableAddColumnButtonStyles = css({
   },
 });
 
-interface EditorTableProps {
+interface EditorTableProps
+  extends Pick<
+    HTMLAttributes<HTMLTableElement>,
+    'onMouseEnter' | 'onMouseLeave'
+  > {
   readonly icon: UserIconKey;
   readonly color: AvailableSwatchColor;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
@@ -116,6 +121,8 @@ export const EditorTable: FC<EditorTableProps> = ({
   hiddenRowCount = 0,
   setCollapsed = noop,
   smartRow,
+  onMouseLeave,
+  onMouseEnter,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
 
@@ -153,6 +160,8 @@ export const EditorTable: FC<EditorTableProps> = ({
                   />
                 </>
               }
+              onMouseEnter={onMouseEnter}
+              onMouseLeave={onMouseLeave}
             ></Table>
             <button
               onClick={onAddColumn}

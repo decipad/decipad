@@ -5,7 +5,7 @@ import { cssVar } from '../../primitives';
 const formulasDrawerStyles = css({
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '10px',
-  margin: '4px 0 16px',
+  margin: '4px 0 4px',
   padding: '6px 0',
 });
 

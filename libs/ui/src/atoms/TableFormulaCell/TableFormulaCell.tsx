@@ -1,6 +1,6 @@
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
+import { FC, HTMLAttributes, ReactNode } from 'react';
 import { cssVar, p12Medium, p14Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
@@ -35,7 +35,8 @@ const tdBaseStyles = css(p14Medium, {
   },
 });
 
-export interface TableDataProps {
+export interface TableDataProps
+  extends HTMLAttributes<HTMLTableDataCellElement> {
   className?: string;
   children?: ReactNode;
   attributes?: PlateComponentAttributes;
@@ -43,8 +44,8 @@ export interface TableDataProps {
 
 export const TableFormulaCell = ({
   attributes,
-  className,
   children,
+  ...props
 }: TableDataProps): ReturnType<FC> => {
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers
@@ -52,7 +53,7 @@ export const TableFormulaCell = ({
   // Also, be careful with the element structure:
   // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
   return (
-    <td {...attributes} css={[tdBaseStyles]} className={className}>
+    <td {...attributes} css={[tdBaseStyles]} {...props}>
       {children}
     </td>
   );

@@ -14,10 +14,12 @@ import { useSelected } from 'slate-react';
 import { selectColumn } from '../../utils/selectColumn';
 import { useDragColumn } from '../../hooks/useDragColumn';
 import {
+  useColumnDropDirection,
   useDropColumn,
   useTableActions,
-  useColumnDropDirection,
 } from '../../hooks';
+import { useTableStore } from '../../contexts/tableStore';
+import { useActiveColIndex } from '../../hooks/useActiveColIndex';
 
 export const TableHeaderCell: PlateComponent = ({
   attributes,
@@ -37,6 +39,10 @@ export const TableHeaderCell: PlateComponent = ({
   const [table] = getNodeEntry<TableElement>(editor, tablePath);
   const { onChangeColumnType, onRemoveColumn } = useTableActions(editor, table);
   const focused = useSelected();
+
+  const { hoverProps } = useActiveColIndex({ element });
+
+  const activeColIndex = useTableStore().get.activeColIndex();
 
   const { dragSource, dragPreview, isDragging } = useDragColumn(
     editor,
@@ -68,6 +74,8 @@ export const TableHeaderCell: PlateComponent = ({
       dragPreview={dragPreview}
       draggingOver={!isDragging && isOver}
       dropDirection={dropDirection}
+      showDragHandle={nThChild === activeColIndex}
+      {...hoverProps}
     >
       {children}
     </organisms.TableColumnHeader>

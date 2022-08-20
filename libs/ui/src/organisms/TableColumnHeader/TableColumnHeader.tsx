@@ -30,6 +30,7 @@ type TableColumnHeaderProps = PropsWithChildren<
     | 'dropTarget'
     | 'dragPreview'
     | 'draggable'
+    | 'showDragHandle'
     | 'onSelectColumn'
   > &
     Pick<
@@ -55,6 +56,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   ...props
 }) => {
   const [isMenuOpen, setMenuOpen] = useState(false);
+
   return (
     <TableHeader
       {...props}

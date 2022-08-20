@@ -1,7 +1,7 @@
 import type { TableCellType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { FC, forwardRef, useContext } from 'react';
+import { FC, forwardRef, HTMLAttributes, useContext } from 'react';
 import {
   ConnectDragPreview,
   ConnectDragSource,
@@ -49,13 +49,9 @@ const childrenWrapperStyles = css({
 });
 
 const dragHandleStyles = css({
-  width: '12px',
-  height: '14px',
+  height: '100%',
+  width: '100%',
   pointerEvents: 'all',
-  marginTop: '-1px',
-  'svg > rect': {
-    fill: 'transparent',
-  },
   cursor: 'grab',
 });
 
@@ -67,42 +63,75 @@ const DragHandle = () => {
   );
 };
 
-interface DropSourceAndTargetProps {
+interface DropSourceAndTargetProps
+  extends Pick<HTMLAttributes<HTMLElement>, 'onMouseEnter' | 'onMouseLeave'> {
   draggingOver: boolean;
+  showDragHandle?: boolean;
   onSelectColumn?: () => void;
 }
 
 const DropSourceAndTarget = forwardRef<
   HTMLDivElement,
   DropSourceAndTargetProps
->(({ draggingOver, onSelectColumn }, ref) => {
-  return (
-    <div
-      css={css([
-        columnTypeStyles,
-        {
-          pointerEvents: draggingOver ? 'all' : 'none', // IMPORTANT!
-          height: '32px',
+>(
+  (
+    {
+      draggingOver,
+      showDragHandle,
+      onSelectColumn,
+      onMouseEnter,
+      onMouseLeave,
+    },
+    ref
+  ) => {
+    return (
+      <div
+        css={css({
+          position: 'absolute',
+          top: -24,
+          left: -12,
+          visibility: showDragHandle ? 'visible' : 'hidden',
           display: 'flex',
-          alignItems: 'center',
-        },
-      ])}
-      ref={ref}
-      contentEditable={false}
-      onClick={onSelectColumn}
-    >
-      <DragHandle />
-    </div>
-  );
-});
+          justifyContent: 'center',
+          width: 'calc(100% + 20px)',
+          ':hover': {
+            visibility: 'visible',
+          },
+          pointerEvents: draggingOver ? 'all' : 'none', // IMPORTANT!
+        })}
+        contentEditable={false}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+      >
+        <div
+          css={css([
+            {
+              width: 16,
+              display: 'flex',
+              alignItems: 'center',
+              transform: 'rotate(90deg)',
+            },
+          ])}
+          ref={ref}
+          onClick={onSelectColumn}
+        >
+          <DragHandle />
+        </div>
+      </div>
+    );
+  }
+);
 
-export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
+export interface TableHeaderProps
+  extends Partial<DropSourceAndTargetProps>,
+    Pick<HTMLAttributes<HTMLElement>, 'onMouseEnter' | 'onMouseLeave'> {
   children?: React.ReactNode;
   highlight?: boolean;
   type?: TableCellType;
   menu?: React.ReactNode;
   attributes?: ElementAttributes;
   isEditable?: boolean;
+  showDragHandle?: boolean;
   showIcon?: boolean;
   // drag
   draggable?: boolean;
@@ -121,6 +150,7 @@ export const TableHeader = ({
   attributes,
   isEditable = false,
   showIcon = true,
+  showDragHandle = false,
   draggable = false,
   draggingOver = false,
   dragSource,
@@ -128,6 +158,8 @@ export const TableHeader = ({
   dropDirection,
   dragPreview,
   onSelectColumn,
+  onMouseEnter,
+  onMouseLeave,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   const { color } = useContext(TableStyleContext);
@@ -161,20 +193,27 @@ export const TableHeader = ({
       ]}
       ref={thRef}
       data-highlight={highlight}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       {isEditable && dropDirection === 'left' && (
         <ColumnDropLine dropDirection={dropDirection} />
       )}
 
-      <div css={headerWrapperStyles} ref={dragPreview}>
+      <div css={headerWrapperStyles}>
         {isEditable && draggable && dragSource && (
           <DropSourceAndTarget
             ref={dragSource}
             draggingOver={draggingOver}
+            showDragHandle={showDragHandle}
             onSelectColumn={onSelectColumn}
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={onMouseLeave}
           />
         )}
-        <div css={[childrenWrapperStyles]}>{children}</div>
+        <div ref={dragPreview} css={[childrenWrapperStyles]}>
+          {children}
+        </div>
         {menu}
         {showIcon && (
           <span contentEditable={false} css={columnTypeStyles}>

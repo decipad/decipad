@@ -23,7 +23,7 @@ const tableCaptionInnerStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
   gap: '9px',
-  padding: `${blockAlignment.editorTable.paddingTop} 0 12px 0`,
+  padding: `${blockAlignment.editorTable.paddingTop} 0 4px 0`,
   lineBreak: 'unset',
 });
 

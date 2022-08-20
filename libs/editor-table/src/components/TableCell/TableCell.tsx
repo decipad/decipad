@@ -13,9 +13,7 @@ import {
 } from '@decipad/react-contexts';
 import { atoms, molecules, organisms } from '@decipad/ui';
 import { findNodePath, getNodeString, isCollapsed } from '@udecode/plate';
-import { useAtom } from 'jotai';
 import { useMemo } from 'react';
-import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 import {
   useCellType,
   useColumnDropDirection,
@@ -24,6 +22,8 @@ import {
   useIsColumnSelected,
 } from '../../hooks';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
+import { useTableRowStore } from '../../contexts/tableStore';
+import { useActiveColIndex } from '../../hooks/useActiveColIndex';
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -33,10 +33,12 @@ export const TableCell: PlateComponent = ({
   const editor = useTEditorRef();
   const selected = useIsCellSelected(element!);
   const collapsed = isCollapsed(useSelection());
-  const [dropLine] = useAtom(dropLineAtom, trScope);
+  const dropLine = useTableRowStore().get.dropLine();
 
   const [, dropTarget] = useDropColumn(editor, element!);
   const direction = useColumnDropDirection(editor, element!);
+
+  const { hoverProps } = useActiveColIndex({ element });
 
   if (
     !isElementOfType(element, ELEMENT_TH) &&
@@ -93,6 +95,7 @@ export const TableCell: PlateComponent = ({
         result={<organisms.CodeResult {...formulaResult} />}
         resultType={formulaResult.type.kind}
         {...attributes}
+        {...hoverProps}
       >
         {children}
       </molecules.FormulaTableData>
@@ -112,6 +115,7 @@ export const TableCell: PlateComponent = ({
       unit={unit}
       alignRight={isCellAlignRight(cellType)}
       parseError={parseError}
+      {...hoverProps}
     >
       {dropLine === 'top' && <atoms.RowDropLine dropLine={dropLine} />}
       {direction === 'left' && (

@@ -1,4 +1,4 @@
-import { FC, ReactNode } from 'react';
+import { FC, HTMLAttributes, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { ConnectDropTarget } from 'react-dnd';
 import pluralize from 'pluralize';
@@ -23,6 +23,7 @@ const tableBaseStyles = css({
   counterReset: tableRowCounter,
   display: 'inline-table',
   backgroundColor: cssVar('backgroundColor'),
+  paddingTop: 22,
 });
 
 const readOnlyTableStyles = css({
@@ -162,7 +163,11 @@ const ShowAllRows: FC<ShowAllRowsProps> = ({
 type Border = 'all' | 'inner';
 export type TableWidth = 'SLIM' | 'WIDE';
 
-interface TableProps {
+interface TableProps
+  extends Pick<
+    HTMLAttributes<HTMLTableElement>,
+    'onMouseEnter' | 'onMouseLeave'
+  > {
   readonly head?: ReactNode;
   readonly body: ReactNode;
   readonly foot?: ReactNode;
@@ -189,8 +194,11 @@ export const Table = ({
   hiddenRowCount = 0,
   setShowAllRows = noop,
   isReadOnly = false,
+  onMouseEnter,
+  onMouseLeave,
 }: TableProps): ReturnType<FC> => {
   const [animateBody] = useAutoAnimate<HTMLTableSectionElement>();
+
   return (
     <table
       ref={dropRef}
@@ -202,6 +210,8 @@ export const Table = ({
         isSelectingCell && hiddenSelectionStyles,
         isReadOnly && readOnlyTableStyles,
       ]}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       {head && <thead>{head}</thead>}
       <tbody ref={animateBody}>
