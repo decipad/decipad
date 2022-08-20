@@ -90,7 +90,7 @@ it.each([
   ['99999', { kind: 'date', date: 'year' }],
   ['aaaa', { kind: 'date', date: 'year' }],
 ] as NoValidateTest[])('%s is not a valid %s', async (format, type) => {
-  expect(await parseCell(new Computer(), type, format)).toEqual(null);
+  expect(await parseCell(new Computer(), type, format)).toBeInstanceOf(Error);
 });
 
 describe('dates', () => {
