@@ -71,6 +71,3 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
     </StarterContext.Provider>
   );
 };
-
-export const useStarterChecklist = (): StarterChecklistContext =>
-  useContext(StarterContext);
