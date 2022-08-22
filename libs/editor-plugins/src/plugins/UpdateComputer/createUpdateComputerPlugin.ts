@@ -1,24 +1,44 @@
-import { Computer, ComputeRequest } from '@decipad/computer';
-import { MyPlatePlugin } from '@decipad/editor-types';
-import { editorToProgram } from '@decipad/editor-language-elements';
 import { Subject } from 'rxjs';
+import { Computer, ComputeRequest } from '@decipad/computer';
+import {
+  MyPlatePlugin,
+  ExternalRefs,
+  ExternalRefMap,
+} from '@decipad/editor-types';
+import { editorToProgram } from '@decipad/editor-language-elements';
 
 export interface UpdateComputerPluginProps {
   computeRequests: Subject<ComputeRequest>;
 }
 
 export const createUpdateComputerPlugin = (
-  computer: Computer
+  computer: Computer,
+  externalRefs: ExternalRefs
 ): MyPlatePlugin => ({
   key: 'UPDATE_COMPUTER_PLUGIN',
   withOverrides: (editor) => {
     const { onChange } = editor;
-    computer.pushCompute(editorToProgram(editor));
+    let latestRefs: ExternalRefMap = externalRefs;
+    const compute = (refs?: ExternalRefMap) => {
+      computer.pushCompute(
+        editorToProgram(editor, new Map(refs ?? latestRefs))
+      );
+    };
+
     // eslint-disable-next-line no-param-reassign
     editor.onChange = () => {
-      computer.pushCompute(editorToProgram(editor));
+      compute();
       onChange();
     };
+
+    if (externalRefs) {
+      externalRefs.onChange((newRefs) => {
+        latestRefs = newRefs;
+        compute(newRefs);
+      });
+    }
+
+    compute();
 
     return editor;
   },

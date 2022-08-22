@@ -76,8 +76,11 @@ export const inferExpression = wrap(
         if (c) {
           return c.type;
         }
-        const value = ctx.stack.get(name);
-        return value ?? t.number([parseUnit(name)]);
+        return (
+          ctx.stack.get(name) ??
+          ctx.externalData.get(name)?.type ??
+          t.number([parseUnit(name)]) // defaults to a unit with the ref name
+        );
       }
       case 'externalref': {
         const [id] = expr.args;

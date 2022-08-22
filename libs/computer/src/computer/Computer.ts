@@ -413,9 +413,9 @@ export class Computer {
     externalData,
     parseErrors,
   }: ComputeRequest) {
-    const newExternalData = anyMappingToMap(externalData ?? new Map());
     const newParse = updateParse(program, this.previouslyParsed);
     const sortedParse = topologicalSort(newParse);
+    const newExternalData = anyMappingToMap(externalData ?? new Map());
 
     this.computationRealm.evictCache({
       oldBlocks: getGoodBlocks(this.previouslyParsed),
@@ -526,9 +526,10 @@ export class Computer {
   }
 
   getAvailableIdentifier(prefix: string, start: number): string {
-    const existingVars = new Set(
-      this.computationRealm.inferContext.stack.globalVariables.keys()
-    );
+    const existingVars = new Set([
+      ...this.computationRealm.inferContext.stack.globalVariables.keys(),
+      ...this.computationRealm.inferContext.externalData.keys(),
+    ]);
     let num = start;
     const nextProposal = () => `${prefix}${num}`;
     let proposal = nextProposal();

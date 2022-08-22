@@ -81,6 +81,12 @@ export async function evaluate(
       if (value != null) {
         return value;
       }
+
+      const externalDataValue = realm.externalData.get(identifier)?.value;
+      if (externalDataValue != null) {
+        return externalDataValue;
+      }
+
       const type = realm.getTypeAt(node);
       const unit = getDefined(
         type.unit,

@@ -15,6 +15,7 @@ import {
   createImportPlugin,
   createLayoutColumnsPlugin,
   createLinkPlugin,
+  createLiveConnectionPlugin,
   createMarksPlugins,
   createMediaEmbedPlugin,
   createNormalizeCodeBlockPlugin,
@@ -47,6 +48,7 @@ import {
   ELEMENT_PARAGRAPH,
   MyEditor,
   MyValue,
+  ExternalRefs,
 } from '@decipad/editor-types';
 import {
   createBlockquotePlugin,
@@ -63,16 +65,22 @@ import {
   createTrailingBlockPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { Computer } from '@decipad/computer';
+import type { Computer } from '@decipad/computer';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createJuicePlugin } from '@udecode/plate-juice';
+import type { UserInteraction } from '@decipad/react-contexts';
+import { Subject } from 'rxjs';
 import { components } from './components';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
-export const plugins = (computer: Computer) =>
+export const plugins = (
+  computer: Computer,
+  externalRefs: ExternalRefs,
+  interactions?: Subject<UserInteraction>
+) =>
   createPlugins<MyValue, MyEditor>(
     [
       // basic blocks
@@ -129,7 +137,8 @@ export const plugins = (computer: Computer) =>
         options: { rules: autoformatRules },
       }),
       createAutoFormatCodeBlockPlugin(),
-      createImportPlugin(),
+      createImportPlugin(interactions),
+      createLiveConnectionPlugin(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
@@ -145,7 +154,7 @@ export const plugins = (computer: Computer) =>
       ...createEvalPlugin(computer),
       createCodeLinePlugin(computer),
       createCursorsPlugin(computer),
-      createUpdateComputerPlugin(computer),
+      createUpdateComputerPlugin(computer, externalRefs),
       createVariableDefPlugin(computer),
 
       // tables

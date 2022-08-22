@@ -8,9 +8,12 @@ import { ConditionalCodeSyntaxError } from '../../molecules/CodeSyntaxErrorHighl
 import {
   blue300,
   cssVar,
+  Opacity,
   p12Medium,
   p14Medium,
+  purple100,
   setCssVar,
+  transparency,
 } from '../../primitives';
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
@@ -85,11 +88,18 @@ const alignRightStyles = css({
   textAlign: 'right',
 });
 
+const liveResultOpacity: Opacity = 0.4;
+
+const liveResultStyles = css({
+  background: transparency(purple100, liveResultOpacity).rgba,
+});
+
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   as?: ElementType;
   alignRight?: boolean;
   isEditable?: boolean;
   isUserContent?: boolean;
+  isLiveResult?: boolean;
   contentEditable?: boolean;
   attributes?: PlateComponentAttributes;
   showPlaceholder?: boolean;
@@ -107,6 +117,7 @@ export const TableData = ({
   as: Component = 'div',
   isEditable = false,
   isUserContent = false,
+  isLiveResult = false,
   attributes,
   showPlaceholder = true,
   draggable,
@@ -144,8 +155,9 @@ export const TableData = ({
           tdEditableFocusedUnselectedStyles,
         showPlaceholder && tdPlaceholderStyles,
         disabled && tdDisabledStyles,
-        unit ? unitStyles : null,
+        unit && unitStyles,
         alignRight && alignRightStyles,
+        isLiveResult && liveResultStyles,
       ]}
       data-unit={unit ?? ''}
       {...props}
