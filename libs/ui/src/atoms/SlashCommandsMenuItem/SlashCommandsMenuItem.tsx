@@ -105,7 +105,7 @@ export const SlashCommandsMenuItem = ({
   if (focused) {
     itemRef.current?.scrollIntoView({
       behavior: 'smooth',
-      block: 'nearest',
+      block: 'center',
       inline: 'start',
     });
   }
