@@ -9,7 +9,11 @@ import {
   setSelection,
 } from '@udecode/plate';
 import { organisms } from '@decipad/ui';
-import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
+import {
+  ElementKind,
+  PlateComponent,
+  useTEditorRef,
+} from '@decipad/editor-types';
 import { Paragraph } from '@decipad/editor-components';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useFocused, useSelected } from 'slate-react';
@@ -118,7 +122,9 @@ export const SlashCommandsParagraph = (computer: Computer): PlateComponent =>
                 clientEvent({
                   type: 'action',
                   action: 'slash command',
-                  props: { command },
+                  props: {
+                    command: command as ElementKind,
+                  },
                 });
               }}
               search={search}

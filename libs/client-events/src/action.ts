@@ -13,7 +13,7 @@ type Action =
   | { action: 'notebook get inspiration link clicked'; props?: undefined }
   | { action: 'notebook help link clicked'; props?: undefined }
   | { action: 'notebook code error docs link clicked'; props?: undefined }
-  | { action: 'slash command'; props: { command: string } }
+  | { action: 'slash command'; props: { command: ElementKind } }
   | { action: 'element interaction'; props: { element: ElementKind } };
 
 export type ActionEvent = {

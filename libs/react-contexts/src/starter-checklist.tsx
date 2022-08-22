@@ -2,12 +2,20 @@ import { createContext, FC, ReactNode, useContext, useReducer } from 'react';
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 import { ElementKind } from '@decipad/editor-types';
 
-export type StarterChecklist = Partial<Record<ElementKind, number>>;
+export interface StarterChecklist {
+  interactions: Partial<Record<ElementKind, number>>;
+  creations: Partial<Record<ElementKind, number>>;
+}
 
-export type StarterChecklistActions = {
-  type: 'interact-element';
-  element: ElementKind;
-};
+export type StarterChecklistActions =
+  | {
+      type: 'interact-element';
+      element: ElementKind;
+    }
+  | {
+      type: 'creation-element';
+      element: ElementKind;
+    };
 
 const reducer = (
   state: StarterChecklist,
@@ -16,16 +24,23 @@ const reducer = (
   const newState = { ...state };
   switch (action.type) {
     case 'interact-element':
-      if (newState[action.element] === undefined) {
-        newState[action.element] = 0;
+      if (newState.interactions[action.element] === undefined) {
+        newState.interactions[action.element] = 1;
         return newState;
       }
-      newState[action.element]! += 1;
+      newState.interactions[action.element]! += 1;
+      return newState;
+    case 'creation-element':
+      if (newState.creations[action.element] === undefined) {
+        newState.creations[action.element] = 1;
+        return newState;
+      }
+      newState.creations[action.element]! += 1;
       return newState;
   }
 };
 
-const initialValue: StarterChecklist = {};
+const initialValue: StarterChecklist = { interactions: {}, creations: {} };
 
 const StarterContext = createContext<StarterChecklist>(initialValue);
 
@@ -41,10 +56,20 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
         value={(clientEvent: ClientEvent) => {
           if (
             clientEvent.type === 'action' &&
-            clientEvent.action === 'element interaction'
+            (clientEvent.action === 'element interaction' ||
+              clientEvent.action === 'slash command')
           ) {
-            // insert business logic here.
-            checklistDispatch({ type: 'interact-element', element: 'slider' });
+            if (clientEvent.action === 'element interaction') {
+              checklistDispatch({
+                type: 'interact-element',
+                element: clientEvent.props.element,
+              });
+            } else {
+              checklistDispatch({
+                type: 'creation-element',
+                element: clientEvent.props.command,
+              });
+            }
           }
           analytics(clientEvent);
         }}
