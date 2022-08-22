@@ -25,6 +25,10 @@
   background: var(--deci-selection);
 }
 
+/* pagination*/
+.pagination-nav {
+  display: none;
+}
 
 :root {
   /* font-family */
