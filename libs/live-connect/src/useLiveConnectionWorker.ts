@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { createWorker } from './createWorker';
 import { LiveConnectionWorker } from './types';
 
 export const useLiveConnectionWorker = (): LiveConnectionWorker | undefined => {
@@ -9,6 +8,7 @@ export const useLiveConnectionWorker = (): LiveConnectionWorker | undefined => {
   useEffect(() => {
     if (!workerRef.current) {
       (async () => {
+        const { createWorker } = await import('./createWorker');
         const w = await createWorker();
         workerRef.current = w;
         setWorker(w);
