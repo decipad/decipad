@@ -10181,6 +10181,20 @@
     use-deep-compare "^1.1.0"
     zustand "^3.7.2"
 
+"@udecode/plate-core@16.3.0", "@udecode/plate-core@^16.0.0":
+  version "16.3.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-core/-/plate-core-16.3.0.tgz#71de759748ed184063ee480b853429ce7f10f620"
+  integrity sha512-QkJWkaV8sMkA0fKvzezgoOMiplt2zblK6zbG9EcSUWBUjfoGcASYZzdFz330hNLtwyH7f6DFPySeRWXNF6V9lA==
+  dependencies:
+    "@radix-ui/react-slot" "^0.1.2"
+    "@udecode/zustood" "^1.1.1"
+    clsx "^1.1.1"
+    jotai "^1.7.2"
+    lodash "^4.17.21"
+    react-hotkeys-hook "^3.4.6"
+    use-deep-compare "^1.1.0"
+    zustand "^3.7.2"
+
 "@udecode/plate-find-replace@16.0.0":
   version "16.0.0"
   resolved "https://registry.yarnpkg.com/@udecode/plate-find-replace/-/plate-find-replace-16.0.0.tgz#f3ed81f7548fae0778ad3243f75c3853e15a24fb"
@@ -10195,6 +10209,14 @@
   dependencies:
     "@floating-ui/react-dom-interactions" "^0.6.6"
     "@udecode/plate-core" "16.0.0"
+
+"@udecode/plate-floating@^16.0.0":
+  version "16.3.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-floating/-/plate-floating-16.3.0.tgz#2d200c93a48f8783ad6fbd1877dbc1851ab7510c"
+  integrity sha512-J48aNPEsWZ8O1PyHAg1hRnFXkl70DoGq/1cxcckMwKpAgLcPgMlK7j45E5xIo61BBbduzsBYYCmbwZusuJORYg==
+  dependencies:
+    "@floating-ui/react-dom-interactions" "^0.6.6"
+    "@udecode/plate-core" "16.3.0"
 
 "@udecode/plate-font@16.0.0":
   version "16.0.0"
@@ -29300,6 +29322,11 @@ std-env@^3.0.1:
   resolved "https://registry.yarnpkg.com/std-env/-/std-env-3.1.1.tgz#1f19c4d3f6278c52efd08a94574a2a8d32b7d092"
   integrity sha512-/c645XdExBypL01TpFKiG/3RAa/Qmu+zRi0MwAmrdEkwHNuN0ebo8ccAXBBDa5Z0QOJgBskUIbuCK91x0sCVEw==
 
+std@0.1.x:
+  version "0.1.40"
+  resolved "https://registry.yarnpkg.com/std/-/std-0.1.40.tgz#3678a5f65094d9e1b6b5e26edbfc0212b8342b71"
+  integrity sha512-wUf57hkDGCoVShrhPA8Q7lAg2Qosk+FaMlECmAsr1A4/rL2NRXFHQGBcgMUFKVkPEemJFW9gzjCQisRty14ohg==
+
 store2@^2.12.0:
   version "2.13.2"
   resolved "https://registry.yarnpkg.com/store2/-/store2-2.13.2.tgz#01ad8802ca5b445b9c316b55e72645c13a3cd7e3"
@@ -30762,6 +30789,13 @@ uglify-js@^3.1.4:
   version "3.16.0"
   resolved "https://registry.yarnpkg.com/uglify-js/-/uglify-js-3.16.0.tgz#b778ba0831ca102c1d8ecbdec2d2bdfcc7353190"
   integrity sha512-FEikl6bR30n0T3amyBh3LoiBdqHRy/f4H80+My34HOesOKyHfOsxAPAxOoqC0JUnC1amnO0IwkYC3sko51caSw==
+
+ui@^0.2.4:
+  version "0.2.4"
+  resolved "https://registry.yarnpkg.com/ui/-/ui-0.2.4.tgz#39b7c8086b2b1b64a72c6437c38ddc7c4e4e836d"
+  integrity sha512-se2D+frb/i6JwFc7j72IEa0JADF8lfgc6ivOigaYkXHOuZRBtWe8R7UZ2YiXcbJ1dYNsjq40dn39rlNRxmVdPw==
+  dependencies:
+    std "0.1.x"
 
 uid-safe@2.1.5, uid-safe@^2.1.5:
   version "2.1.5"

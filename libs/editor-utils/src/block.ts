@@ -1,9 +1,11 @@
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_IMAGE,
+  ELEMENT_INLINE_NUMBER,
   ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
   ElementKind,
+  InlineNumberElement,
   MyEditor,
   MyElement,
 } from '@decipad/editor-types';
@@ -17,7 +19,12 @@ import {
   TElement,
 } from '@udecode/plate';
 import { Path } from 'slate';
-import { getBlockParentPath, requirePathBelowBlock } from './path';
+import {
+  getBlockParentPath,
+  getNonTextParentPath,
+  requirePathBelowBlock,
+} from './path';
+import { getPathContainingSelection } from './selection';
 
 export const closestBlockAncestorHasType = (
   editor: MyEditor,
@@ -50,6 +57,23 @@ export const allowsTextStyling = (
         closestBlockAncestorHasType(editor, path, type)
       )
     : false;
+};
+
+export const getSelectionBubble = (
+  editor: MyEditor
+): InlineNumberElement | null => {
+  const path = getPathContainingSelection(editor);
+  if (!path) return null;
+
+  const blockParentPath = getNonTextParentPath(editor, path);
+  if (!blockParentPath) return null;
+
+  const element = getNode<MyElement>(editor, blockParentPath);
+
+  if (element == null) return null;
+  if (element.type !== ELEMENT_INLINE_NUMBER) return null;
+
+  return element;
 };
 
 export const insertDividerBelow = (
