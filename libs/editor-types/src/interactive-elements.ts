@@ -24,7 +24,12 @@ import type { TableCellType, TableElement, TableInputElement } from './table';
 
 export type { TableElement };
 
-export type ImportElementSource = 'gsheets' | 'csv' | 'json' | 'arrow';
+export type ImportElementSource =
+  | 'decipad'
+  | 'gsheets'
+  | 'csv'
+  | 'json'
+  | 'arrow';
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;
   source?: ImportElementSource;
