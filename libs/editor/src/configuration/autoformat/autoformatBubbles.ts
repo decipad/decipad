@@ -35,7 +35,7 @@ const convertPrecedingTextToInlineNumber = (editor: MyEditor): void => {
 
   const emptyElement: Omit<InlineNumberElement, 'id'> = {
     type: ELEMENT_INLINE_NUMBER,
-    name: words(3).join('_'),
+    name: '',
     children: [{ text: `${Math.floor(Math.random() * 5000)}` }],
   };
 
