@@ -12,7 +12,7 @@ import {
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
-import { FC, useEffect, useMemo, useState } from 'react';
+import { FC, memo, useEffect, useMemo, useState } from 'react';
 import { createEditor } from 'slate';
 
 export interface NotebookProps {
@@ -25,7 +25,8 @@ export interface NotebookProps {
   onDocsync: (docsync: DocSyncEditor) => void;
 }
 
-const InsideNotebookState = ({
+// function body so it doesn't show as anonymous component
+const InsideNotebookState = memo(function InsideNotebookState({
   notebookId,
   notebookTitle,
   onNotebookTitleChange,
@@ -33,7 +34,7 @@ const InsideNotebookState = ({
   secret,
   onEditor,
   onDocsync,
-}: NotebookProps) => {
+}: NotebookProps) {
   // Computer
   const slateBaseEditor = useMemo(createEditor, [notebookId]);
 
@@ -110,26 +111,26 @@ const InsideNotebookState = ({
   if (editor) {
     return (
       <ComputerContextProvider computer={computer}>
-        <StarterChecklistContextProvider>
-          <BubbleEditor>
-            <Editor
-              notebookId={notebookId}
-              loaded={loadedFromRemote || timedOutLoadingFromRemote}
-              editor={editor}
-              readOnly={readOnly}
-            />
-          </BubbleEditor>
-        </StarterChecklistContextProvider>
+        <BubbleEditor>
+          <Editor
+            notebookId={notebookId}
+            loaded={loadedFromRemote || timedOutLoadingFromRemote}
+            editor={editor}
+            readOnly={readOnly}
+          />
+        </BubbleEditor>
       </ComputerContextProvider>
     );
   }
   return null;
-};
+});
 
 export const Notebook: FC<NotebookProps> = (props) => {
   return (
     <NotebookStateProvider>
-      <InsideNotebookState {...props}></InsideNotebookState>
+      <StarterChecklistContextProvider>
+        <InsideNotebookState {...props}></InsideNotebookState>
+      </StarterChecklistContextProvider>
     </NotebookStateProvider>
   );
 };

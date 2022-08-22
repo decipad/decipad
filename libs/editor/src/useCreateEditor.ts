@@ -1,7 +1,8 @@
+import { ClientEventsContext } from '@decipad/client-events';
 import { Computer } from '@decipad/computer';
 import { useNotebookTitlePlugin } from '@decipad/editor-plugins';
 import { createTPlateEditor, MyEditor } from '@decipad/editor-types';
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 import * as configuration from './configuration';
 
 export interface CreateEditorProps {
@@ -27,9 +28,14 @@ export const useCreateEditor = ({
     readOnly,
   });
 
+  const events = useContext(ClientEventsContext);
+
   const editorPlugins = useMemo(
-    () => computer && [...configuration.plugins(computer), notebookTitlePlugin],
-    [computer, notebookTitlePlugin]
+    () =>
+      !computer || !events
+        ? []
+        : [...configuration.plugins(computer, events), notebookTitlePlugin],
+    [computer, notebookTitlePlugin, events]
   );
 
   const editor = useMemo(

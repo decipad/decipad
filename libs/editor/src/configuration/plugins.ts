@@ -38,6 +38,7 @@ import {
   createUniqueElementIdPlugin,
   createUpdateComputerPlugin,
   createWithDocSyncHistoryPlugin,
+  createUserEventPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -64,6 +65,7 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Computer } from '@decipad/computer';
+import { ClientEventContextType } from '@decipad/client-events';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createJuicePlugin } from '@udecode/plate-juice';
@@ -72,7 +74,7 @@ import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
-export const plugins = (computer: Computer) =>
+export const plugins = (computer: Computer, events: ClientEventContextType) =>
   createPlugins<MyValue, MyEditor>(
     [
       // basic blocks
@@ -170,6 +172,7 @@ export const plugins = (computer: Computer) =>
       createWithDocSyncHistoryPlugin(),
 
       createNormalizeNewParagraphPlugin(),
+      createUserEventPlugin(events),
     ],
     {
       components: components(computer),

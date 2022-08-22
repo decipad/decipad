@@ -1,4 +1,11 @@
-import { createContext, FC, ReactNode, useContext, useReducer } from 'react';
+import {
+  createContext,
+  FC,
+  ReactNode,
+  useCallback,
+  useContext,
+  useReducer,
+} from 'react';
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 import { ElementKind } from '@decipad/editor-types';
 
@@ -48,32 +55,35 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
   children,
 }) => {
   const [checklist, checklistDispatch] = useReducer(reducer, initialValue);
+  console.log(checklist);
   const analytics = useContext(ClientEventsContext);
+  const userEvents = useCallback(
+    (clientEvent: ClientEvent) => {
+      if (
+        clientEvent.type === 'action' &&
+        (clientEvent.action === 'element interaction' ||
+          clientEvent.action === 'slash command')
+      ) {
+        if (clientEvent.action === 'element interaction') {
+          checklistDispatch({
+            type: 'interact-element',
+            element: clientEvent.props.element,
+          });
+        } else {
+          checklistDispatch({
+            type: 'creation-element',
+            element: clientEvent.props.command,
+          });
+        }
+      }
+      analytics(clientEvent);
+    },
+    [analytics]
+  );
 
   return (
     <StarterContext.Provider value={checklist}>
-      <ClientEventsContext.Provider
-        value={(clientEvent: ClientEvent) => {
-          if (
-            clientEvent.type === 'action' &&
-            (clientEvent.action === 'element interaction' ||
-              clientEvent.action === 'slash command')
-          ) {
-            if (clientEvent.action === 'element interaction') {
-              checklistDispatch({
-                type: 'interact-element',
-                element: clientEvent.props.element,
-              });
-            } else {
-              checklistDispatch({
-                type: 'creation-element',
-                element: clientEvent.props.command,
-              });
-            }
-          }
-          analytics(clientEvent);
-        }}
-      >
+      <ClientEventsContext.Provider value={userEvents}>
         {children}
       </ClientEventsContext.Provider>
     </StarterContext.Provider>
