@@ -1,11 +1,5 @@
-import {
-  createContext,
-  Dispatch,
-  FC,
-  ReactNode,
-  useContext,
-  useReducer,
-} from 'react';
+import { createContext, FC, ReactNode, useContext, useReducer } from 'react';
+import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 
 export interface StarterChecklist {
   interact: {
@@ -17,11 +11,6 @@ export interface StarterChecklist {
 export type StarterChecklistActions =
   | { type: 'interact-widget' }
   | { type: 'interact-table' };
-
-interface StarterChecklistContext {
-  checklist: StarterChecklist;
-  checklistDispatch: Dispatch<StarterChecklistActions>;
-}
 
 const reducer = (
   state: StarterChecklist,
@@ -54,19 +43,31 @@ const initialValue: StarterChecklist = {
   },
 };
 
-const StarterContext = createContext<StarterChecklistContext>({
-  checklist: initialValue,
-  checklistDispatch: () => null,
-});
+const StarterContext = createContext<StarterChecklist>(initialValue);
 
+/*
+ *
+ *
+ */
 export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
   children,
 }) => {
   const [checklist, checklistDispatch] = useReducer(reducer, initialValue);
 
+  const analytics = useContext(ClientEventsContext);
+
   return (
-    <StarterContext.Provider value={{ checklist, checklistDispatch }}>
-      {children}
+    <StarterContext.Provider value={checklist}>
+      <ClientEventsContext.Provider
+        value={(clientEvent: ClientEvent) => {
+          if (clientEvent.type === 'action') {
+            // insert business logic here.
+          }
+          analytics(clientEvent);
+        }}
+      >
+        {children}
+      </ClientEventsContext.Provider>
     </StarterContext.Provider>
   );
 };
