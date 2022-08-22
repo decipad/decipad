@@ -35,7 +35,7 @@ import {
   createPlotPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
-  createTabIndentPlugin,
+  createNavigationPlugin,
   createUniqueElementIdPlugin,
   createUpdateComputerPlugin,
   createWithDocSyncHistoryPlugin,
@@ -145,7 +145,7 @@ export const plugins = (
       createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
-      createTabIndentPlugin(),
+      createNavigationPlugin(),
 
       // user parse errors
       createDecorateUserParseErrorsPlugin(computer),
