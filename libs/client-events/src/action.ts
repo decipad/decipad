@@ -1,3 +1,5 @@
+import { ElementKind } from '@decipad/editor-types';
+
 type Action =
   // Notebook operations
   | { action: 'notebook duplicated'; props?: undefined }
@@ -11,7 +13,8 @@ type Action =
   | { action: 'notebook get inspiration link clicked'; props?: undefined }
   | { action: 'notebook help link clicked'; props?: undefined }
   | { action: 'notebook code error docs link clicked'; props?: undefined }
-  | { action: 'slash command'; props: { command: string } };
+  | { action: 'slash command'; props: { command: string } }
+  | { action: 'element interaction'; props: { element: ElementKind } };
 
 export type ActionEvent = {
   type: 'action';

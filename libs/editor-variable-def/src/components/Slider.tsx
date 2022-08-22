@@ -42,7 +42,6 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
         {...element}
         onChange={(e) => {
           onValueChange(e);
-          checklistDispatch({ type: 'interact-widget' });
         }}
         onFocus={selectElement}
       />
