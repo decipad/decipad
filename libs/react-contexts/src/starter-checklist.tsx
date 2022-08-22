@@ -55,7 +55,6 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
   children,
 }) => {
   const [checklist, checklistDispatch] = useReducer(reducer, initialValue);
-  console.log(checklist);
   const analytics = useContext(ClientEventsContext);
   const userEvents = useCallback(
     (clientEvent: ClientEvent) => {

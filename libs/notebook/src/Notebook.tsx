@@ -12,7 +12,7 @@ import {
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
-import { FC, memo, useEffect, useMemo, useState } from 'react';
+import { FC, useEffect, useMemo, useState } from 'react';
 import { createEditor } from 'slate';
 
 export interface NotebookProps {
@@ -25,8 +25,7 @@ export interface NotebookProps {
   onDocsync: (docsync: DocSyncEditor) => void;
 }
 
-// function body so it doesn't show as anonymous component
-const InsideNotebookState = memo(function InsideNotebookState({
+const InsideNotebookState = ({
   notebookId,
   notebookTitle,
   onNotebookTitleChange,
@@ -34,7 +33,7 @@ const InsideNotebookState = memo(function InsideNotebookState({
   secret,
   onEditor,
   onDocsync,
-}: NotebookProps) {
+}: NotebookProps) => {
   // Computer
   const slateBaseEditor = useMemo(createEditor, [notebookId]);
 
@@ -123,7 +122,7 @@ const InsideNotebookState = memo(function InsideNotebookState({
     );
   }
   return null;
-});
+};
 
 export const Notebook: FC<NotebookProps> = (props) => {
   return (
