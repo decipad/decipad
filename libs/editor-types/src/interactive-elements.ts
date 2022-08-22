@@ -172,6 +172,7 @@ export const interactiveElementKinds: ReadonlyArray<
   ELEMENT_PLOT,
   ELEMENT_EVAL,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_LIVE_CONNECTION,
 ] as const;
 
 export const isInteractiveElement = (

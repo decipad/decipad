@@ -33,17 +33,21 @@ export const useLiveConnectionResponse = ({
     let canceled = false;
     (async () => {
       if (worker) {
-        unsubscribe = await worker.subscribe(
-          { url, options, source, useFirstRowAsHeader, columnTypeCoercions },
-          (err, res) => {
-            if (!canceled) {
-              setError(err);
-              if (res) {
-                setResult(res);
+        try {
+          unsubscribe = await worker.subscribe(
+            { url, options, source, useFirstRowAsHeader, columnTypeCoercions },
+            (err, res) => {
+              if (!canceled) {
+                setError(err);
+                if (res) {
+                  setResult(res);
+                }
               }
             }
-          }
-        );
+          );
+        } catch (err) {
+          setError(err as Error);
+        }
       }
     })();
 
@@ -54,6 +58,13 @@ export const useLiveConnectionResponse = ({
       }
     };
   }, [columnTypeCoercions, options, source, url, useFirstRowAsHeader, worker]);
+
+  useEffect(() => {
+    worker?.worker.addEventListener('error', (ev) => {
+      console.error('Error detected on worker', ev);
+      setError(new Error(ev.message));
+    });
+  }, [worker?.worker]);
 
   return { error, result };
 };

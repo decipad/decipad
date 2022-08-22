@@ -23,4 +23,5 @@ export interface LiveConnectionWorker {
     listener: SubscriptionListener
   ) => Promise<Unsubscribe>;
   terminate: () => void;
+  worker: Worker;
 }

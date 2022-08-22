@@ -16,7 +16,7 @@ export { FunctionResult } from './FunctionResult/FunctionResult';
 export { HelpButton } from './HelpButton/HelpButton';
 export { IconPopover } from './IconPopover/IconPopover';
 export { Import } from './Import/Import';
-export { ImportTableRowControls } from './ImportTableRowControls/ImportTableRowControls';
+export { ImportTableRowControls } from './ImportTableFirstRowControls/ImportTableRowControls';
 export { InlineCodeError } from './InlineCodeError/InlineCodeError';
 export { InputMenuItem } from './InputMenuItem/InputMenuItem';
 export { LabeledSelect } from './LabeledSelect/LabeledSelect';
