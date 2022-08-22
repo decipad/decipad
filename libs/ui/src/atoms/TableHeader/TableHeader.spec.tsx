@@ -21,6 +21,27 @@ it('renders the children', () => {
   expect(screen.getByText('Th Element')).toBeVisible();
 });
 
+it('renders the drag handle', () => {
+  render(
+    <table>
+      <thead>
+        <tr>
+          <TableHeader
+            showDragHandle
+            isEditable
+            draggable
+            dragSource={(el: any) => el}
+          >
+            Th Element
+          </TableHeader>
+        </tr>
+      </thead>
+    </table>
+  );
+
+  expect(screen.getByRole('button')).toBeVisible();
+});
+
 describe('Can render typed icons', () => {
   it('renders default type as string', () => {
     render(
