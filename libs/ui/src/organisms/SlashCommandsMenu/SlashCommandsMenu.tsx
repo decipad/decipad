@@ -30,7 +30,8 @@ const SLASH_COMMANDS = [
   'calculation-block',
   'input',
   'table',
-  'power-table',
+  'data-view',
+  'eval',
   'plot',
   'heading1',
   'heading2',
@@ -81,11 +82,11 @@ const dataItems = [
     extraSearchTerms: [],
   },
   {
-    command: 'power-table',
-    title: 'Power Table',
+    command: 'data-view',
+    title: 'Data View',
     description: 'Analyze, sort and group data using a table',
     icon: <TableSlash />,
-    enabled: isEnabled('POWER_TABLE'),
+    enabled: isEnabled('DATA_VIEW'),
     extraSearchTerms: ['group', 'sort', 'analyze'],
   },
   {
@@ -97,6 +98,19 @@ const dataItems = [
     extraSearchTerms: [],
   },
 ];
+
+const jsEvalCmd: ReadonlyArray<SlashCommandItem> = !isEnabled('UNSAFE_JS_EVAL')
+  ? []
+  : [
+      {
+        command: 'eval',
+        title: 'Eval',
+        icon: <Slider />,
+        description: 'Let users to run unsafe code',
+        enabled: true,
+        extraSearchTerms: ['eval', 'fork-bomb', 'shit-bomb'],
+      },
+    ];
 
 const groups: ReadonlyArray<SlashCommandGroup> = [
   {
@@ -130,6 +144,7 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
         enabled: true,
         extraSearchTerms: ['input', 'number', 'slider', 'publish'],
       },
+      ...jsEvalCmd,
     ],
   },
   {

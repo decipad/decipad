@@ -18,18 +18,26 @@ import { getVariableRanges } from './getVariableRanges';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 import { isElementOfType } from './isElementOfType';
 import { findWordStart, nextIsWordChar } from './autoComplete';
+import { filterDecorate } from './filterDecorate';
+import { memoizeDecorate } from './memoizeDecorate';
 
-export const decorateCode =
-  (computer: Computer, elementType: MyElement['type']): MyDecorate =>
-  (editor: MyEditor): MyDecorateEntry => {
-    const syntaxErrorDecorations = ([node, path]: MyElementEntry): TRange[] => {
-      const lineResult =
-        computer.results.getValue().blockResults[node.id as string];
-      if (!lineResult) {
-        return [];
-      }
-      return getSyntaxErrorRanges(path, lineResult);
-    };
+export const decorateCode = (
+  computer: Computer,
+  elementType: MyElement['type']
+): MyDecorate =>
+  filterDecorate(
+    memoizeDecorate((editor: MyEditor): MyDecorateEntry => {
+      const syntaxErrorDecorations = ([
+        node,
+        path,
+      ]: MyElementEntry): TRange[] => {
+        const lineResult =
+          computer.results.getValue().blockResults[node.id as string];
+        if (!lineResult) {
+          return [];
+        }
+        return getSyntaxErrorRanges(path, lineResult);
+      };
 
     const variableDecorations = (
       nodeId: string,
@@ -40,52 +48,57 @@ export const decorateCode =
       );
     };
 
-    const autoCompleteMenuDecoration = ([node, path]: MyNodeEntry): Range[] => {
-      const { selection } = editor;
+      const autoCompleteMenuDecoration = ([
+        node,
+        path,
+      ]: MyNodeEntry): Range[] => {
+        const { selection } = editor;
 
-      if (
-        // Slate seems to have an issue with decorators on empty lines so we're skipping them.
-        getNodeString(node).length > 0 &&
-        selection?.focus?.path &&
-        Path.isCommon(path, selection.focus.path) &&
-        !nextIsWordChar(editor, selection.focus)
-      ) {
-        const { start } = findWordStart(editor, selection.focus);
+        if (
+          // Slate seems to have an issue with decorators on empty lines so we're skipping them.
+          getNodeString(node).length > 0 &&
+          selection?.focus?.path &&
+          Path.isCommon(path, selection.focus.path) &&
+          !nextIsWordChar(editor, selection.focus)
+        ) {
+          const { start } = findWordStart(editor, selection.focus);
 
-        const r = [
-          {
-            anchor: start,
-            focus: start,
-            [DECORATE_AUTO_COMPLETE_MENU]: true,
-          },
-        ];
-        return r;
-      }
-      return [];
-    };
-
-    const decorate = (entry: MyElementEntry): Range[] => {
-      const [node, path] = entry;
-      if (node.type !== elementType) {
-        return [];
-      }
-      let nodeId = node.id as string;
-      if (node.type === ELEMENT_TABLE_COLUMN_FORMULA) {
-        const table = getAboveNode<TableElement>(editor, {
-          at: path,
-          match: (n) => isElementOfType(n, ELEMENT_TABLE),
-        });
-        if (table) {
-          nodeId = table[0].id;
+          const r = [
+            {
+              anchor: start,
+              focus: start,
+              [DECORATE_AUTO_COMPLETE_MENU]: true,
+            },
+          ];
+          return r;
         }
-      }
+        return [];
+      };
 
-      const decorations: TRange[] = syntaxErrorDecorations(entry)
-        .concat(variableDecorations(nodeId, entry))
-        .concat(autoCompleteMenuDecoration(entry));
+      const decorate = (entry: MyElementEntry): Range[] => {
+        const [node, path] = entry;
+        if (node.type !== elementType) {
+          return [];
+        }
+        let nodeId = node.id as string;
+        if (node.type === ELEMENT_TABLE_COLUMN_FORMULA) {
+          const table = getAboveNode<TableElement>(editor, {
+            at: path,
+            match: (n) => isElementOfType(n, ELEMENT_TABLE),
+          });
+          if (table) {
+            nodeId = table[0].id;
+          }
+        }
 
-      return decorations;
-    };
+        const decorations: TRange[] = syntaxErrorDecorations(entry)
+          .concat(variableDecorations(nodeId, entry))
+          .concat(autoCompleteMenuDecoration(entry));
 
-    return decorate as MyDecorateEntry;
-  };
+        return decorations;
+      };
+
+      return decorate as MyDecorateEntry;
+    }),
+    ([node]) => node.type === elementType
+  );
