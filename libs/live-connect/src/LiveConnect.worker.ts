@@ -1,4 +1,3 @@
-// @ts-nocheck
 /* eslint-disable no-restricted-globals */
 import { tryImport } from '@decipad/import';
 import { Result } from '@decipad/computer';
@@ -6,7 +5,12 @@ import { RPC } from '@mixer/postmessage-rpc';
 import { nanoid } from 'nanoid';
 import { dequal } from 'dequal';
 import { createRPCResponse } from './createResponse';
-import type { SubscriptionId } from './types';
+import type {
+  Observe,
+  SubscribeParams,
+  Subscription,
+  SubscriptionId,
+} from './types';
 
 // worker poolyfill shenanigans
 global.document = {
@@ -93,14 +97,40 @@ const notify = (subscriptionId: string) => {
   };
 };
 
-rpc.expose<SubscribeParams>('subscribe', async (params) => {
+const unsubscribe = (subscriptionId: string) => {
+  const sub = subscriptions.get(subscriptionId);
+  if (sub) {
+    if (sub.timer) {
+      clearTimeout(sub.timer);
+    }
+    if (sub.subscription) {
+      sub.subscription.unsubscribe();
+    }
+    subscriptions.delete(subscriptionId);
+  }
+};
+
+const hasCircularDependency = (subscriptionRequest: Subscription): boolean => {
+  // detect find out if we're already subscribed
+  for (const subscription of subscriptions.values()) {
+    if (
+      subscription.params.source === subscriptionRequest.params.source &&
+      subscription.params.url === subscriptionRequest.params.url
+    ) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const subscribe = async (params: SubscribeParams) => {
   const subscriptionId = nanoid();
   const subscription = { params, notify: notify(subscriptionId) };
   try {
     subscriptions.set(subscriptionId, subscription);
     if (params.source === 'decipad') {
       const { startNotebook } = await import('./notebook');
-      await startNotebook(subscription);
+      await startNotebook(subscription, observe(subscriptionId));
     } else {
       schedule(subscriptionId);
       setTimeout(() => {
@@ -117,19 +147,41 @@ rpc.expose<SubscribeParams>('subscribe', async (params) => {
     );
     throw err;
   }
-});
+};
+
+const observe =
+  (parentSubscriptionId: string): Observe =>
+  async (subscriptionRequest: Subscription) => {
+    try {
+      if (hasCircularDependency(subscriptionRequest)) {
+        throw new Error(
+          `Circular dependency detected for ${subscriptionRequest.params.url}`
+        );
+      }
+      const subscriptionId = await subscribe(subscriptionRequest.params);
+      let closed = false;
+      return {
+        get closed() {
+          return closed;
+        },
+        unsubscribe: () => {
+          closed = true;
+          unsubscribe(subscriptionId);
+        },
+      };
+    } catch (err) {
+      rpc.call('notify', {
+        subscriptionId: parentSubscriptionId,
+        error: (err as Error).message,
+      });
+    }
+    return undefined;
+  };
+
+rpc.expose<SubscribeParams>('subscribe', subscribe);
 
 rpc.expose<UnsubscribeParams>('unsubscribe', async ({ subscriptionId }) => {
-  const sub = subscriptions.get(subscriptionId);
-  if (sub) {
-    if (sub.timer) {
-      clearTimeout(sub.timer);
-    }
-    if (sub.subscription) {
-      sub.subscription.unsubscribe();
-    }
-    subscriptions.delete(subscriptionId);
-  }
+  unsubscribe(subscriptionId);
 });
 
 export {};

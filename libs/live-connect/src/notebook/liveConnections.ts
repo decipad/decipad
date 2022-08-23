@@ -7,7 +7,8 @@ import {
 import { assertElementType } from '@decipad/editor-utils';
 import { InjectableExternalData, Result } from '@decipad/computer';
 import { BehaviorSubject, SubscriptionLike } from 'rxjs';
-import { Subscription } from '../types';
+import { getNodeString } from '@udecode/plate';
+import { Observe } from '../types';
 import { resultToInjectableExternalData } from '../utils/resultToInjectableExternalData';
 
 type LiveConnectionElementWithConnections = LiveConnectionElement & {
@@ -23,20 +24,18 @@ const isLiveConnection = (block: AnyElement): boolean => {
   return block.type === ELEMENT_LIVE_CONNECTION;
 };
 
-type Observe = (subscription: Subscription) => SubscriptionLike;
-
-const diffAndProcessNew = (
+const diffAndProcessNew = async (
   oldConnections: Connections,
   newConnections: Connections,
   observeExternal: Observe
-): Connections => {
+): Promise<Connections> => {
   const newConnectionsResult = new Map(oldConnections);
   const connectionsToAdd = Array.from(newConnections.entries()).filter(
     ([key]) => !oldConnections.has(key)
   );
   for (const [key, conn] of connectionsToAdd) {
     const subject = new BehaviorSubject<Result.Result | undefined>(undefined);
-    const subscription = observeExternal({
+    const subscription = await observeExternal({
       params: {
         url: conn.url,
         source: conn.source,
@@ -45,13 +44,15 @@ const diffAndProcessNew = (
       },
       notify: (result) => subject.next(result),
     });
-    newConnectionsResult.set(key, {
-      ...conn,
-      results: {
-        subject,
-        subscription,
-      },
-    });
+    if (subscription) {
+      newConnectionsResult.set(key, {
+        ...conn,
+        results: {
+          subject,
+          subscription,
+        },
+      });
+    }
   }
 
   return newConnectionsResult;
@@ -70,12 +71,12 @@ const diffAndUnsubscribeOld = (
   }
 };
 
-const diffAndProcess = (
+const diffAndProcess = async (
   oldConnections: Connections,
   newConnections: Connections,
   observeExternal: Observe
-): Connections => {
-  const connections = diffAndProcessNew(
+): Promise<Connections> => {
+  const connections = await diffAndProcessNew(
     oldConnections,
     newConnections,
     observeExternal
@@ -87,26 +88,28 @@ const diffAndProcess = (
 };
 
 interface LiveConnections {
-  update: (value: MyValue) => void;
+  update: (value: MyValue) => Promise<void>;
   destroy: () => void;
   getExternalData: () => Map<string, InjectableExternalData>;
 }
 
-export const liveConnections = (): LiveConnections => {
+export const liveConnections = (observe: Observe): LiveConnections => {
   let connections: Connections = new Map();
 
-  const observe = (subscriptionRequest: Subscription): SubscriptionLike => {};
-
-  const update = (value: MyValue) => {
+  const update = async (value: MyValue) => {
     const newLiveConnections = value
       .filter(isLiveConnection)
       .reduce<Connections>((connectionsAcc, elem: AnyElement) => {
         assertElementType(elem, ELEMENT_LIVE_CONNECTION);
-        connectionsAcc.set(elem.id, elem);
+        connectionsAcc.set(getNodeString(elem.children[0]), elem);
         return connectionsAcc;
       }, new Map());
 
-    connections = diffAndProcess(connections, newLiveConnections, observe);
+    connections = await diffAndProcess(
+      connections,
+      newLiveConnections,
+      observe
+    );
   };
 
   const getExternalData = () => {

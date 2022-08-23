@@ -42,3 +42,7 @@ export interface Subscription {
   subscription?: SubscriptionLike;
   notify: (result: Result.Result) => void | Promise<void>;
 }
+
+export type Observe = (
+  subscription: Subscription
+) => Promise<SubscriptionLike | undefined>;

@@ -7,7 +7,7 @@ import { MyEditor } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import { Computer, IdentifiedResult } from '@decipad/computer';
-import type { Subscription } from '../types';
+import type { Observe, Subscription } from '../types';
 import { liveConnections } from './liveConnections';
 
 const debounceGetValueMs = 500;
@@ -35,7 +35,8 @@ const getURLComponents = (source: string): GetURLComponentsResult => {
 };
 
 export const startNotebook = async (
-  subscription: Subscription
+  subscription: Subscription,
+  observeExternal: Observe
 ): Promise<void> => {
   const { docId, blockId } = getURLComponents(subscription.params.url);
   const syncEditor = createDocSyncEditor(createEditor() as MyEditor, docId, {
@@ -50,7 +51,7 @@ export const startNotebook = async (
       distinctUntilChanged(dequal)
     )
     .subscribe((result: IdentifiedResult) => {
-      if (result.results.length > 0) {
+      if (result && result.results.length > 0) {
         subscription.notify(result.results[0]);
       }
     });
@@ -59,7 +60,7 @@ export const startNotebook = async (
     update: updateLiveConnections,
     destroy: destroyLiveConnections,
     getExternalData,
-  } = liveConnections();
+  } = liveConnections(observeExternal);
 
   let closed = false;
   // eslint-disable-next-line no-param-reassign
@@ -85,8 +86,11 @@ export const startNotebook = async (
   syncEditor.onLoaded(getValue);
   const { onChange } = syncEditor;
   syncEditor.onChange = () => {
-    updateLiveConnections(syncEditor.children);
-    getValue();
+    (async () => {
+      await updateLiveConnections(syncEditor.children);
+      getValue();
+    })();
+
     onChange();
   };
 };
