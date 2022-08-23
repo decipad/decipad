@@ -39,14 +39,14 @@ export const decorateCode = (
         return getSyntaxErrorRanges(path, lineResult);
       };
 
-    const variableDecorations = (
-      nodeId: string,
-      [node, path]: MyNodeEntry
-    ): Range[] => {
-      return getVariableRanges(getNodeString(node), path, nodeId).map(
-        (range) => ({ ...range, [DECORATE_CODE_VARIABLE]: true })
-      );
-    };
+      const variableDecorations = (
+        nodeId: string,
+        [node, path]: MyNodeEntry
+      ): Range[] => {
+        return getVariableRanges(getNodeString(node), path, nodeId).map(
+          (range) => ({ ...range, [DECORATE_CODE_VARIABLE]: true })
+        );
+      };
 
       const autoCompleteMenuDecoration = ([
         node,
