@@ -10,6 +10,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
 
 
+/* Right Navigation */
 .theme-doc-toc-desktop::before{
   display: block;
   padding-bottom: 15px;
@@ -136,7 +137,6 @@ p {
   padding: 8px 12px;
   border-radius: 6px;
 }
-
 
 .menu__link--active {
   color: var(--ifm-color-primary);
