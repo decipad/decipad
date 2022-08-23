@@ -19,9 +19,9 @@ export const createUpdateComputerPlugin = (
   withOverrides: (editor) => {
     const { onChange } = editor;
     let latestRefs: ExternalRefMap = externalRefs;
-    const compute = (refs?: ExternalRefMap) => {
+    const compute = async (refs?: ExternalRefMap) => {
       computer.pushCompute(
-        editorToProgram(editor, new Map(refs ?? latestRefs))
+        await editorToProgram(editor, computer, new Map(refs ?? latestRefs))
       );
     };
 

@@ -1,5 +1,5 @@
 import { MyEditor, ExternalRefMap } from '@decipad/editor-types';
-import { Program } from '@decipad/computer';
+import { Computer, Program } from '@decipad/computer';
 import { elementToLanguageBlock } from './elementToLanguageBlock';
 import { ParseError } from './types';
 
@@ -9,10 +9,11 @@ export interface DocumentToProgramReturn {
   externalData?: ExternalRefMap;
 }
 
-export const editorToProgram = (
+export const editorToProgram = async (
   editor: MyEditor,
+  computer: Computer,
   externalData?: ExternalRefMap
-): DocumentToProgramReturn => {
+): Promise<DocumentToProgramReturn> => {
   let program: Program = [];
   let parseErrors: ParseError[] = [];
 
@@ -21,7 +22,8 @@ export const editorToProgram = (
       continue;
     }
 
-    const blockResult = elementToLanguageBlock(editor, element);
+    // eslint-disable-next-line no-await-in-loop
+    const blockResult = await elementToLanguageBlock(editor, computer, element);
     if (!blockResult) {
       continue;
     }
