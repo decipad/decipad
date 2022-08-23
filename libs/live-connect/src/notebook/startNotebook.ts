@@ -9,6 +9,7 @@ import { editorToProgram } from '@decipad/editor-language-elements';
 import { Computer, IdentifiedResult } from '@decipad/computer';
 import type { Observe, Subscription } from '../types';
 import { liveConnections } from './liveConnections';
+import { resultMapToInjectableExternalDataMap } from '../utils/resultMapToInjectableExternalDataMap';
 
 const debounceGetValueMs = 500;
 
@@ -59,8 +60,26 @@ export const startNotebook = async (
   const {
     update: updateLiveConnections,
     destroy: destroyLiveConnections,
-    getExternalData,
+    getExternalData$,
   } = liveConnections(observeExternal);
+
+  const getValue = debounce(async () => {
+    const program = await editorToProgram(syncEditor);
+    const externalData = resultMapToInjectableExternalDataMap(
+      getExternalData$.getValue()
+    );
+    computer.pushCompute({
+      ...program,
+      externalData,
+    });
+  }, debounceGetValueMs);
+
+  const externalDataSubscription = getExternalData$.subscribe((data) => {
+    if (data.has(blockId)) {
+      subscription.notify(getDefined(data.get(blockId)));
+    }
+    getValue();
+  });
 
   let closed = false;
   // eslint-disable-next-line no-param-reassign
@@ -70,18 +89,13 @@ export const startNotebook = async (
     },
     unsubscribe: () => {
       closed = true;
+      externalDataSubscription.unsubscribe();
       unsubscribe();
       destroyLiveConnections();
       syncEditor.disconnect();
       syncEditor.destroy();
     },
   };
-
-  const getValue = debounce(async () => {
-    const program = await editorToProgram(syncEditor);
-    const externalData = getExternalData();
-    computer.pushCompute({ ...program, externalData });
-  }, debounceGetValueMs);
 
   syncEditor.onLoaded(getValue);
   const { onChange } = syncEditor;

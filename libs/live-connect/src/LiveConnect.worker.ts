@@ -1,3 +1,4 @@
+// @ts-nocheck
 /* eslint-disable no-restricted-globals */
 import { tryImport } from '@decipad/import';
 import { Result } from '@decipad/computer';
@@ -29,7 +30,9 @@ global.Element = {
     matches: () => false,
   },
 };
-global.requestAnimationFrame = (cb) => setTimeout(cb, 0); // lolworker
+// lolworker
+global.requestAnimationFrame = (cb) => setTimeout(cb, 0);
+global.cancelAnimationFrame = (timer) => clearTimeout(timer);
 
 const rpc = new RPC({
   target: {

@@ -5,11 +5,9 @@ import {
   MyValue,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { InjectableExternalData, Result } from '@decipad/computer';
+import { Result } from '@decipad/computer';
 import { BehaviorSubject, SubscriptionLike } from 'rxjs';
-import { getNodeString } from '@udecode/plate';
 import { Observe } from '../types';
-import { resultToInjectableExternalData } from '../utils/resultToInjectableExternalData';
 
 type LiveConnectionElementWithConnections = LiveConnectionElement & {
   results?: {
@@ -35,6 +33,7 @@ const diffAndProcessNew = async (
   );
   for (const [key, conn] of connectionsToAdd) {
     const subject = new BehaviorSubject<Result.Result | undefined>(undefined);
+    // eslint-disable-next-line no-await-in-loop
     const subscription = await observeExternal({
       params: {
         url: conn.url,
@@ -90,18 +89,24 @@ const diffAndProcess = async (
 interface LiveConnections {
   update: (value: MyValue) => Promise<void>;
   destroy: () => void;
-  getExternalData: () => Map<string, InjectableExternalData>;
+  getExternalData$: BehaviorSubject<Map<string, Result.Result>>;
 }
 
 export const liveConnections = (observe: Observe): LiveConnections => {
   let connections: Connections = new Map();
+  const subscriptions: Map<string, SubscriptionLike> = new Map();
+  const results: Map<string, Result.Result> = new Map();
+
+  const getExternalData$ = new BehaviorSubject<Map<string, Result.Result>>(
+    new Map()
+  );
 
   const update = async (value: MyValue) => {
     const newLiveConnections = value
       .filter(isLiveConnection)
       .reduce<Connections>((connectionsAcc, elem: AnyElement) => {
         assertElementType(elem, ELEMENT_LIVE_CONNECTION);
-        connectionsAcc.set(getNodeString(elem.children[0]), elem);
+        connectionsAcc.set(elem.id, elem);
         return connectionsAcc;
       }, new Map());
 
@@ -110,25 +115,40 @@ export const liveConnections = (observe: Observe): LiveConnections => {
       newLiveConnections,
       observe
     );
-  };
 
-  const getExternalData = () => {
-    return Array.from(connections.entries()).reduce<
-      Map<string, InjectableExternalData>
-    >((extData, [key, conn]) => {
-      const result = conn.results?.subject.getValue();
-      if (result) {
-        extData.set(key, resultToInjectableExternalData(result));
+    // subscribe to new connections
+    for (const [key, conn] of connections) {
+      if (!subscriptions.has(key)) {
+        const newSubscription = conn.results?.subject.subscribe((result) => {
+          if (result) {
+            results.set(key, result);
+          } else {
+            results.delete(key);
+          }
+          getExternalData$.next(results);
+        });
+        if (newSubscription) {
+          subscriptions.set(key, newSubscription);
+        }
       }
-      return extData;
-    }, new Map());
-  };
+    }
 
-  const destroy = () => {
-    for (const { results } of connections.values()) {
-      results?.subscription.unsubscribe();
+    // unsubscribe from old connections
+    for (const [key, sub] of subscriptions) {
+      if (!connections.has(key)) {
+        sub.unsubscribe();
+        subscriptions.delete(key);
+      }
     }
   };
 
-  return { update, getExternalData, destroy };
+  const destroy = () => {
+    for (const [, sub] of subscriptions) {
+      sub.unsubscribe();
+    }
+    subscriptions.clear();
+    results.clear();
+  };
+
+  return { update, getExternalData$, destroy };
 };
