@@ -1,12 +1,10 @@
 // @ts-nocheck
 /* eslint-disable no-restricted-globals */
-import { ColumnTypeCoercion, ImportElementSource } from '@decipad/editor-types';
 import { tryImport } from '@decipad/import';
 import { Result } from '@decipad/computer';
 import { RPC } from '@mixer/postmessage-rpc';
 import { nanoid } from 'nanoid';
 import { dequal } from 'dequal';
-import { SubscriptionLike } from 'rxjs';
 import { createRPCResponse } from './createResponse';
 import type { SubscriptionId } from './types';
 
@@ -27,6 +25,7 @@ global.Element = {
     matches: () => false,
   },
 };
+global.requestAnimationFrame = (cb) => setTimeout(cb, 0); // lolworker
 
 const rpc = new RPC({
   target: {
@@ -46,24 +45,8 @@ const rpc = new RPC({
   serviceId: 'live-connect',
 });
 
-export interface SubscribeParams {
-  url: string;
-  source?: ImportElementSource;
-  options?: RequestInit;
-  pollIntervalSeconds?: number;
-  useFirstRowAsHeader?: boolean;
-  columnTypeCoercions: Array<ColumnTypeCoercion>;
-}
-
 interface UnsubscribeParams {
   subscriptionId: SubscriptionId;
-}
-
-export interface Subscription {
-  params: SubscribeParams;
-  timer?: ReturnType<typeof setTimeout>;
-  subscription?: SubscriptionLike;
-  notify: (result: Result.Result) => Promise<void>;
 }
 
 const subscriptions = new Map<SubscriptionId, Subscription>();

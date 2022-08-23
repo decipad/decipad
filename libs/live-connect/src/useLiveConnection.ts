@@ -1,12 +1,9 @@
 import { useEffect } from 'react';
-import {
-  Result,
-  InjectableExternalData,
-  deserializeType,
-} from '@decipad/computer';
+import { Result } from '@decipad/computer';
 import { ColumnTypeCoercion, ImportElementSource } from '@decipad/editor-types';
 import type { ExternalRefs } from '@decipad/editor-types';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
+import { resultToInjectableExternalData } from './utils/resultToInjectableExternalData';
 
 export interface LiveConnectionResult {
   error?: Error;
@@ -23,15 +20,6 @@ export interface LiveConnectionProps {
   useFirstRowAsHeader?: boolean;
   columnTypeCoercions: Array<ColumnTypeCoercion>;
 }
-
-const resultToInjectableExternalData = (
-  result: Result.Result
-): InjectableExternalData => {
-  return {
-    type: deserializeType(result.type),
-    value: Result.resultToValue(result),
-  };
-};
 
 export const useLiveConnection = ({
   blockId,

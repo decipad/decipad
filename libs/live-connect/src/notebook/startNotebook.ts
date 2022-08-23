@@ -1,12 +1,16 @@
 import { createEditor } from 'slate';
 import { dequal } from 'dequal';
 import { map, debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { debounce } from 'lodash';
 import { createDocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import { Computer, IdentifiedResult } from '@decipad/computer';
-import type { Subscription } from '../LiveConnect.worker';
+import type { Subscription } from '../types';
+import { liveConnections } from './liveConnections';
+
+const debounceGetValueMs = 500;
 
 type GetURLComponentsResult = {
   docId: string;
@@ -51,6 +55,12 @@ export const startNotebook = async (
       }
     });
 
+  const {
+    update: updateLiveConnections,
+    destroy: destroyLiveConnections,
+    getExternalData,
+  } = liveConnections();
+
   let closed = false;
   // eslint-disable-next-line no-param-reassign
   subscription.subscription = {
@@ -60,19 +70,22 @@ export const startNotebook = async (
     unsubscribe: () => {
       closed = true;
       unsubscribe();
+      destroyLiveConnections();
       syncEditor.disconnect();
       syncEditor.destroy();
     },
   };
 
-  const getValue = async () => {
+  const getValue = debounce(async () => {
     const program = await editorToProgram(syncEditor);
-    computer.pushCompute(program);
-  };
+    const externalData = getExternalData();
+    computer.pushCompute({ ...program, externalData });
+  }, debounceGetValueMs);
 
   syncEditor.onLoaded(getValue);
   const { onChange } = syncEditor;
   syncEditor.onChange = () => {
+    updateLiveConnections(syncEditor.children);
     getValue();
     onChange();
   };
