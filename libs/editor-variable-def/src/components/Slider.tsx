@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { atoms } from '@decipad/ui';
 import {
   ELEMENT_SLIDER,
@@ -7,8 +8,6 @@ import {
 import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { ReactEditor } from 'slate-react';
 import { setSelection } from '@udecode/plate';
-import { useCallback, useContext } from 'react';
-import { ClientEventsContext } from '@decipad/client-events';
 
 export const Slider: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_SLIDER) {
@@ -36,25 +35,12 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
     selectElement
   );
 
-  const events = useContext(ClientEventsContext);
-
   return (
     <div {...attributes} contentEditable={false}>
       {children}
       <atoms.Slider
         {...element}
-        onChange={(e) => {
-          onValueChange(e);
-
-          // analytics stuff
-          events({
-            type: 'action',
-            action: 'element interaction',
-            props: {
-              element: element.type,
-            },
-          });
-        }}
+        onChange={(e) => onValueChange(e)}
         onFocus={selectElement}
       />
     </div>

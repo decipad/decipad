@@ -12,7 +12,6 @@ import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 export interface StarterChecklist {
   interactions: Partial<Record<ElementKind, number>>;
   creations: Partial<Record<ElementKind, number>>;
-  cache: WeakMap<BaseElement, boolean>;
 }
 
 export type StarterChecklistActions = {
@@ -26,13 +25,6 @@ const reducer = (
 ): StarterChecklist => {
   const newState = { ...state };
 
-  if (newState.cache.has(action.element)) {
-    console.log("cache hit");
-    return newState;
-  }
-  console.log("no cache hit")
-
-  newState.cache.set(action.element, true);
   switch (action.type) {
     case 'element interaction':
       if (newState.interactions[action.element.type] === undefined) {
@@ -54,7 +46,6 @@ const reducer = (
 const initialValue: StarterChecklist = {
   interactions: {},
   creations: {},
-  cache: new WeakMap(),
 };
 
 const StarterContext = createContext<StarterChecklist>(initialValue);
@@ -63,7 +54,6 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
   children,
 }) => {
   const [checklist, checklistDispatch] = useReducer(reducer, initialValue);
-  console.log(checklist);
   const analytics = useContext(ClientEventsContext);
   const userEvents = useCallback(
     (clientEvent: ClientEvent) => {
