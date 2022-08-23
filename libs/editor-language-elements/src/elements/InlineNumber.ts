@@ -12,19 +12,26 @@ export const getUnparsedBlockFromInlineNumber = (
   _editor: MyEditor,
   block: MyElement
 ): UnparsedBlock[] => {
-  if (block.type === ELEMENT_INLINE_NUMBER) {
-    const varName = cleanUpVarName(block.name);
-    const expression = cleanUpExpression(getNodeString(block));
+  if (block.type !== ELEMENT_INLINE_NUMBER) return [];
 
-    return [
-      {
-        type: 'unparsed-block',
-        id: block.id,
-        source: `${varName} = ${expression}`,
-      },
-    ];
-  }
-  return [];
+  const varName = cleanUpVarName(block.name);
+  const expression = cleanUpExpression(getNodeString(block));
+
+  console.log(
+    JSON.stringify({
+      type: 'unparsed-block',
+      id: block.id,
+      source: `${varName} = ${expression}`,
+    })
+  );
+
+  return [
+    {
+      type: 'unparsed-block',
+      id: block.id,
+      source: `${varName} = ${expression}`,
+    },
+  ];
 };
 
 const cleanUpVarName = (text: string): string => text.replace(/\s/g, '_');
