@@ -24,7 +24,7 @@ export const createUserEventPlugin = (events: ClientEventContextType) => {
                     ? 'element interaction'
                     : 'element creation',
                 props: {
-                  element: node.type,
+                  element: node,
                 },
               });
             } catch (e) {
