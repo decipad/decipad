@@ -14,15 +14,10 @@ export interface StarterChecklist {
   creations: Partial<Record<ElementKind, number>>;
 }
 
-export type StarterChecklistActions =
-  | {
-      type: 'interact-element';
-      element: ElementKind;
-    }
-  | {
-      type: 'creation-element';
-      element: ElementKind;
-    };
+export type StarterChecklistActions = {
+  type: 'element interaction' | 'element creation';
+  element: ElementKind;
+};
 
 const reducer = (
   state: StarterChecklist,
@@ -30,14 +25,14 @@ const reducer = (
 ): StarterChecklist => {
   const newState = { ...state };
   switch (action.type) {
-    case 'interact-element':
+    case 'element interaction':
       if (newState.interactions[action.element] === undefined) {
         newState.interactions[action.element] = 1;
         return newState;
       }
       newState.interactions[action.element]! += 1;
       return newState;
-    case 'creation-element':
+    case 'element creation':
       if (newState.creations[action.element] === undefined) {
         newState.creations[action.element] = 1;
         return newState;
@@ -61,19 +56,12 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
       if (
         clientEvent.type === 'action' &&
         (clientEvent.action === 'element interaction' ||
-          clientEvent.action === 'slash command')
+          clientEvent.action === 'element creation')
       ) {
-        if (clientEvent.action === 'element interaction') {
-          checklistDispatch({
-            type: 'interact-element',
-            element: clientEvent.props.element,
-          });
-        } else {
-          checklistDispatch({
-            type: 'creation-element',
-            element: clientEvent.props.command,
-          });
-        }
+        checklistDispatch({
+          type: clientEvent.action,
+          element: clientEvent.props.element,
+        });
       }
       analytics(clientEvent);
     },

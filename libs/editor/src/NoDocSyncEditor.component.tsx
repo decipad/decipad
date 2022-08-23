@@ -7,8 +7,9 @@ import {
   useComputer,
 } from '@decipad/react-contexts';
 import { Plate, createPlateEditor } from '@udecode/plate';
-import { FC, useCallback, useMemo, useState } from 'react';
+import { FC, useCallback, useContext, useMemo, useState } from 'react';
 import { MyValue } from '@decipad/editor-types';
+import { ClientEventsContext } from '@decipad/client-events';
 import { Subject } from 'rxjs';
 import { Tooltip } from './components';
 import * as configuration from './configuration';
@@ -20,10 +21,11 @@ const NO_DOC_SYNC_EDITOR_ID = 'nodocsynceditorid';
 
 export const NoDocSyncEditorInternal: FC = () => {
   const computer = useComputer();
+  const events = useContext(ClientEventsContext);
 
   const editorPlugins = useMemo(
-    () => configuration.plugins(computer),
-    [computer]
+    () => configuration.plugins(computer, events),
+    [computer, events]
   );
 
   const [editor] = useState(() =>

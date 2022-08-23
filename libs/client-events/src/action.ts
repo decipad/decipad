@@ -14,7 +14,8 @@ type Action =
   | { action: 'notebook help link clicked'; props?: undefined }
   | { action: 'notebook code error docs link clicked'; props?: undefined }
   | { action: 'slash command'; props: { command: ElementKind } }
-  | { action: 'element interaction'; props: { element: ElementKind } };
+  | { action: 'element interaction'; props: { element: ElementKind } }
+  | { action: 'element creation'; props: { element: ElementKind } };
 
 export type ActionEvent = {
   type: 'action';
