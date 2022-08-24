@@ -54,8 +54,8 @@
 }
 
 html[data-theme='dark'] {
-    /* selection*/
-    --deci-selection: rgba(100, 100, 100, 0.3);
+  /* selection*/
+  --deci-selection: rgba(100, 100, 100, 0.3);
 
   --ifm-color-primary: rgba(236, 240, 246, 1);
   --ifm-color-primary-dark: rgba(236, 240, 246, 1);
@@ -98,7 +98,10 @@ h2 {
 }
 
 p, ul, ol {
-  color: var(--ifm-color-primary-light);
+  color: var(--ifm-color-primary-dark);
+}
+
+p {
   font-style: normal;
   font-weight: 400;
   font-size: 16px;
@@ -208,7 +211,6 @@ table thead svg {
 
 .theme-doc-markdown p {
   max-width: 652px;
-  color: var(--ifm-color-primary-light);
 }
 
 /* Tables */
