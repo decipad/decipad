@@ -5,6 +5,7 @@ import { Subject } from 'rxjs';
 
 export type ValueCell = Result.Comparable;
 export interface SmartRowColumn {
+  name: string;
   type: SerializedType;
   value: Result.ColumnLike<Result.Comparable>;
 }

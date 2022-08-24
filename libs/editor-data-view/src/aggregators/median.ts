@@ -23,5 +23,9 @@ export const median: Aggregator = (input) => {
     value.atIndex(centerLeftIndex),
     value.atIndex(centerLeftIndex + 1),
   ];
-  return average({ type, value: Column.fromValues(centerElements) });
+  return average({
+    name: 'hello',
+    type,
+    value: Column.fromValues(centerElements),
+  });
 };

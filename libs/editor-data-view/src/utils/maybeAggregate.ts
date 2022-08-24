@@ -14,6 +14,7 @@ export const maybeAggregate = (
     if (!aggregator) {
       throw new Error(`No aggregator named ${aggregation} found`);
     }
+
     return aggregator(input);
   } catch (err) {
     return err as Error;
