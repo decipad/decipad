@@ -20,7 +20,7 @@ const innerStyles = css({
   paddingRight: 16,
   paddingTop: 6,
   paddingBottom: 6,
-  boxShadow: '0px 0px 13px 13px rgba(179,179,179,0.37)'
+  boxShadow: '0px 0px 13px 13px rgba(179,179,179,0.37)',
 });
 
 export interface StarterChecklistProps {}
@@ -32,13 +32,13 @@ export const StarterChecklist: FC<StarterChecklistProps> = () => {
     <div css={wrapperStyles}>
       <div css={innerStyles}>
         <h1>Checklist</h1>
-        <p
-          style={
-            checklist.interactions.exp ? { textDecoration: 'line-through' } : {}
-          }
-        >
-          Interact with a widget
-        </p>
+        {Object.values(checklist.items).map((v) => {
+          return (
+            <p style={v.state ? { textDecoration: 'line-through' } : {}}>
+              {v.text}
+            </p>
+          );
+        })}
       </div>
     </div>
   );

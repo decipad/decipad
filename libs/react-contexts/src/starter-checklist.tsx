@@ -6,12 +6,19 @@ import {
   useContext,
   useReducer,
 } from 'react';
-import { BaseElement, ElementKind } from '@decipad/editor-types';
+import { BaseElement, ELEMENT_EXPRESSION } from '@decipad/editor-types';
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 
+type ComponentList = 'widget';
+
 export interface StarterChecklist {
-  interactions: Partial<Record<ElementKind, number>>;
-  creations: Partial<Record<ElementKind, number>>;
+  items: Record<
+    ComponentList,
+    {
+      text: string;
+      state: boolean;
+    }
+  >;
 }
 
 export type StarterChecklistActions = {
@@ -24,28 +31,26 @@ const reducer = (
   action: StarterChecklistActions
 ): StarterChecklist => {
   const newState = { ...state };
-
-  switch (action.type) {
-    case 'element interaction':
-      if (newState.interactions[action.element.type] === undefined) {
-        newState.interactions[action.element.type] = 1;
-        return newState;
-      }
-      newState.interactions[action.element.type]! += 1;
-      return newState;
-    case 'element creation':
-      if (newState.creations[action.element.type] === undefined) {
-        newState.creations[action.element.type] = 1;
-        return newState;
-      }
-      newState.creations[action.element.type]! += 1;
-      return newState;
+  if (!state.items.widget.state) {
+    switch (action.type) {
+      case 'element interaction':
+        if (action.element.type === ELEMENT_EXPRESSION) {
+          newState.items.widget.state = true;
+          return newState;
+        }
+        break;
+    }
   }
+  return state;
 };
 
 const initialValue: StarterChecklist = {
-  interactions: {},
-  creations: {},
+  items: {
+    widget: {
+      text: 'Interact with a widget',
+      state: false,
+    },
+  },
 };
 
 const StarterContext = createContext<StarterChecklist>(initialValue);
@@ -54,11 +59,6 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
   children,
 }) => {
   const [checklist, checklistDispatch] = useReducer(reducer, initialValue);
-  console.log(checklist);
-
-  if (checklist.interactions.exp) {
-    console.log('You used a widget');
-  }
 
   const analytics = useContext(ClientEventsContext);
   const userEvents = useCallback(
