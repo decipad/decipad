@@ -23,6 +23,7 @@ export interface SmartRowElement extends BaseElement {
   children: DataGroup[];
   column: SmartRowColumn;
   columnIndex: number;
+  subproperties: { value: Result.Comparable; name: string }[];
 }
 
 export interface DataGroupElement extends BaseElement {
@@ -51,11 +52,9 @@ export type AggregationKind =
   | 'average'
   | 'median'
   | 'sum'
-  | 'span'
-  | 'frequency';
+  | 'span';
 
 export type Aggregator = (params: {
-  tableName: string;
-  columnName: string;
+  expressionFilter: string;
   columnType: string;
 }) => string | undefined;

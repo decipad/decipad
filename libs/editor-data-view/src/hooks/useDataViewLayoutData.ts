@@ -12,6 +12,7 @@ const smartRow = (
   columnNames: string[],
   columns: SmartColumnInput[],
   columnIndex: number,
+  subproperties: { value: Result.Comparable; name: string }[],
   parentHighlight$?: BehaviorSubject<boolean>
 ): DataGroup => {
   const [column, ...rest] = columns;
@@ -20,7 +21,15 @@ const smartRow = (
     elementType: 'smartrow',
     children:
       rest.length > 0
-        ? [smartRow(columnNames, rest, columnIndex + 1, parentHighlight$)]
+        ? [
+            smartRow(
+              columnNames,
+              rest,
+              columnIndex + 1,
+              subproperties,
+              parentHighlight$
+            ),
+          ]
         : [],
     column: column && {
       name: columnNames[columnIndex],
@@ -28,6 +37,7 @@ const smartRow = (
       value: column[1],
     },
     columnIndex,
+    subproperties,
     parentHighlight$,
   };
 };
@@ -37,6 +47,7 @@ export const group = (
   columnData: Result.ColumnLike<Result.Comparable>[],
   columnTypes: SerializedType[],
   columnIndex: number,
+  subproperties: { value: Result.Comparable; name: string }[],
   parentHighlight$?: BehaviorSubject<boolean>
 ): DataGroup[] => {
   if (columnData.length !== columnTypes.length) {
@@ -59,6 +70,10 @@ export const group = (
 
   return slices.map(([start, end]): DataGroup => {
     const value = sortedFirstColumn.atIndex(start);
+    const newSubproperties = [
+      { value, name: columnNames[columnIndex] },
+      ...subproperties,
+    ];
     const restDataSlice = sortedRestOfColumns.map((column) =>
       ResultTransforms.slice(column, start, end + 1)
     );
@@ -74,6 +89,7 @@ export const group = (
             columnNames,
             zip(restOfTypes, restDataSlice),
             columnIndex + 1,
+            newSubproperties,
             selfHighlight$
           );
 
@@ -88,6 +104,7 @@ export const group = (
           restDataSlice,
           restOfTypes,
           columnIndex + 1,
+          newSubproperties,
           selfHighlight$
         ),
       ].filter(Boolean) as DataGroup[],
@@ -106,7 +123,7 @@ export const layoutPowerData = (
   const sortableColumns = columns.map((column) =>
     Column.fromValues(column as Result.Comparable[])
   );
-  return group(columnNames, sortableColumns, columnTypes, 0);
+  return group(columnNames, sortableColumns, columnTypes, 0, []);
 };
 
 export const useDataViewLayoutData = (

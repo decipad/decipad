@@ -15,12 +15,25 @@ export const SmartCell: FC<SmartProps> = ({
   onHover,
   hover,
   alignRight,
+  subproperties,
 }: SmartProps) => {
   const computer = useComputer();
   const [result, setResult] = useState<Result.Result | null>(null);
+
+  const expressionFilter = subproperties
+    .reverse()
+    .reduce((previous, current) => {
+      const escapedValue =
+        typeof current.value === 'string'
+          ? `"${current.value}"`
+          : current.value;
+      return previous === ``
+        ? `filter(${tableName}, ${tableName}.${current.name} == ${escapedValue})`
+        : `filter(${previous}, ${previous}.${current.name} == ${escapedValue})`;
+    }, ``);
+
   const expression = maybeAggregate(
-    tableName,
-    column.name,
+    `${expressionFilter}.${column.name}`,
     column.type.kind,
     aggregationType
   );

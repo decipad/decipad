@@ -1,9 +1,9 @@
 import { Aggregator } from '../types';
 
-export const span: Aggregator = ({ tableName, columnName, columnType }) => {
+export const span: Aggregator = ({ expressionFilter, columnType }) => {
   switch (columnType) {
     case 'number':
-      return `max(${tableName}.${columnName}) - min(${tableName}.${columnName})`;
+      return `max(${expressionFilter}) - min(${expressionFilter})`;
   }
   throw new Error(
     `Don't know how to find span for input of type ${columnType}`

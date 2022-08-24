@@ -31,6 +31,7 @@ export interface SmartProps {
   colSpan?: number;
   onHover: (hover: boolean) => void;
   hover: boolean;
+  subproperties: { value: Result.Comparable; name: string }[];
   alignRight?: boolean;
 }
 
