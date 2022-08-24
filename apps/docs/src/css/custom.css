@@ -97,7 +97,7 @@ h2 {
   font-feature-settings: 'ss04' on, 'ss08' on, 'ss06' on;
 }
 
-p {
+p, ul, ol {
   color: var(--ifm-color-primary-light);
   font-style: normal;
   font-weight: 400;
