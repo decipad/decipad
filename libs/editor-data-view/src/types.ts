@@ -54,4 +54,8 @@ export type AggregationKind =
   | 'span'
   | 'frequency';
 
-export type Aggregator = (input: SmartRowColumn) => Result.Result | undefined;
+export type Aggregator = (params: {
+  tableName: string;
+  columnName: string;
+  columnType: string;
+}) => string | undefined;

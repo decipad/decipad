@@ -1,8 +1,10 @@
-import { FC } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { templates } from '@decipad/ui';
 import { useComputer } from '@decipad/react-contexts';
-import { useSmartColumn } from '../../hooks';
+import { Result } from '@decipad/computer';
+import { EMPTY } from 'rxjs';
 import { SmartProps } from '../DataViewDataLayout';
+import { maybeAggregate } from '../../utils/maybeAggregate';
 
 export const SmartCell: FC<SmartProps> = ({
   column,
@@ -15,14 +17,29 @@ export const SmartCell: FC<SmartProps> = ({
   alignRight,
 }: SmartProps) => {
   const computer = useComputer();
+  const [result, setResult] = useState<Result.Result | null>(null);
+  const expression = maybeAggregate(
+    tableName,
+    column.name,
+    column.type.kind,
+    aggregationType
+  );
 
-  computer.expressionResultFromText$(`average(${tableName}.${column.value})`);
-  const smartColumn = useSmartColumn(column, aggregationType);
+  useEffect(() => {
+    const sub = (
+      (typeof expression === 'string' &&
+        computer.expressionResultFromText$(expression)) ||
+      EMPTY
+    ).subscribe((r) => {
+      setResult(r);
+    });
+    return () => sub.unsubscribe();
+  }, [computer, expression]);
 
-  return smartColumn?.columnAggregation === undefined ? null : (
+  return result === null ? null : (
     <templates.SmartCell
       aggregationType={aggregationType}
-      aggregation={smartColumn?.columnAggregation}
+      result={result}
       rowSpan={rowSpan}
       colSpan={colSpan}
       onHover={onHover}
