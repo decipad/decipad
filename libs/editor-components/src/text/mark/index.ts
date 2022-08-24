@@ -3,7 +3,6 @@ export { Code } from './Code';
 export { Highlight } from './Highlight';
 export { Italic } from './Italic';
 export { InlineBubble } from './InlineBubble';
-export { InlineNumber } from './InlineNumber';
 export { MagicNumber } from './MagicNumber';
 export { Strikethrough } from './Strikethrough';
 export { Underline } from './Underline';
