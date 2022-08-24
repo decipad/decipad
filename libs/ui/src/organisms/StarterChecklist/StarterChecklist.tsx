@@ -5,8 +5,8 @@ import { CheckboxSelected, CheckboxUnselected } from '../../icons';
 import { grey200, p14Medium, p14Regular, p16Bold } from '../../primitives';
 
 const wrapperStyles = css({
-  width: 545,
-  height: 800,
+  width: 400,
+  height: 600,
   position: 'fixed',
   bottom: 0,
   left: 0,
@@ -40,13 +40,15 @@ const checklistStyles = css({
   gap: 4,
 });
 
-export interface StarterChecklistProps {}
+export interface StarterChecklistProps {
+  readonly show: boolean;
+}
 
-export const StarterChecklist: FC<StarterChecklistProps> = () => {
+export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
   const checklist = useChecklist();
 
   return (
-    <div css={wrapperStyles}>
+    <div css={[wrapperStyles, !show && { display: 'none' }]}>
       <div css={innerStyles}>
         <div>
           <div css={checklistDropdown}>Starter Checklist</div>
