@@ -64,10 +64,10 @@ export const startNotebook = async (
   } = liveConnections(observeExternal);
 
   const getValue = debounce(async () => {
-    const program = await editorToProgram(syncEditor);
     const externalData = resultMapToInjectableExternalDataMap(
       getExternalData$.getValue()
     );
+    const program = await editorToProgram(syncEditor, computer, externalData);
     computer.pushCompute({
       ...program,
       externalData,

@@ -30,6 +30,8 @@ export {
   deserializeType,
   Table,
   Column,
+  areUnitsConvertible,
+  convertBetweenUnits,
 } from '@decipad/language';
 
 export type {
