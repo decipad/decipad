@@ -3,7 +3,7 @@ import {
   EditorReadOnlyContext,
   EditorBlockParentRefProvider,
 } from '@decipad/react-contexts';
-import { atoms, LoadingFilter } from '@decipad/ui';
+import { atoms, organisms, LoadingFilter } from '@decipad/ui';
 import { RefObject, useCallback, useRef, useState } from 'react';
 import { Plate } from '@udecode/plate';
 import { MyEditor, MyValue } from '@decipad/editor-types';
@@ -78,7 +78,9 @@ export const Editor = (props: EditorProps) => {
                   history: true,
                 }}
               >
-                <InsidePlate {...props} containerRef={containerRef} />
+                <organisms.StarterChecklist>
+                  <InsidePlate {...props} containerRef={containerRef} />
+                </organisms.StarterChecklist>
               </Plate>
             </div>
           </EditorBlockParentRefProvider>

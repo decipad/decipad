@@ -54,6 +54,12 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
   children,
 }) => {
   const [checklist, checklistDispatch] = useReducer(reducer, initialValue);
+  console.log(checklist);
+
+  if (checklist.interactions.exp) {
+    console.log('You used a widget');
+  }
+
   const analytics = useContext(ClientEventsContext);
   const userEvents = useCallback(
     (clientEvent: ClientEvent) => {
