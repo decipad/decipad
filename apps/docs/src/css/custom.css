@@ -192,6 +192,20 @@ ul {
   max-width: 652px;
 }
 
+
+pre {
+  margin: 0 0 0;
+}
+
+/* alert */
+.alert {
+  max-width: 652px;
+
+  background-color: var(--ifm-menu-color-background-hover);
+  border-left-width: 0px;
+  color: var(--ifm-color-primary-dark);
+}
+
 /* wrap text of code errors*/
 .playgroundError_src-lib-deci-language-live-codeblock-theme-Playground-styles-module {
   white-space: pre-wrap; /* css-3 */
