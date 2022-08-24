@@ -3,27 +3,20 @@ import {
   MyEditor,
   MyElement,
 } from '@decipad/editor-types';
-import { UnparsedBlock } from '@decipad/computer';
+import { Computer, UnparsedBlock } from '@decipad/computer';
 import { getNodeString } from '@udecode/plate';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { InteractiveLanguageElement } from '../types';
 
-export const getUnparsedBlockFromInlineNumber = (
+export const getUnparsedBlockFromInlineNumber = async (
   _editor: MyEditor,
+  _computer: Computer,
   block: MyElement
-): UnparsedBlock[] => {
+): Promise<UnparsedBlock[]> => {
   if (block.type !== ELEMENT_INLINE_NUMBER) return [];
 
   const varName = cleanUpVarName(block.name);
   const expression = cleanUpExpression(getNodeString(block));
-
-  console.log(
-    JSON.stringify({
-      type: 'unparsed-block',
-      id: block.id,
-      source: `${varName} = ${expression}`,
-    })
-  );
 
   return [
     {
