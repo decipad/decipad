@@ -5,7 +5,7 @@ import { getNode } from '@udecode/plate';
 
 export const createUserEventPlugin = (events: ClientEventContextType) => {
   return createOverrideApplyPluginFactory({
-    name: 'SLIDER_EXPRESSION_SYNC_PLUGIN',
+    name: 'CREATE_USER_EVENTS_PLUGIN',
     plugin: (editor, apply) => {
       return (op) => {
         apply(op);
