@@ -59,7 +59,6 @@ export function SmartCell({
       </td>
     );
   }
-
   return (
     <td
       css={[
