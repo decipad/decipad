@@ -40,7 +40,7 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
       {children}
       <atoms.Slider
         {...element}
-        onChange={(e) => onValueChange(e)}
+        onChange={onValueChange}
         onFocus={selectElement}
       />
     </div>
