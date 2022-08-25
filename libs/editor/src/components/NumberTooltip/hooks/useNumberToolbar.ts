@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { mergeProps, useEditorState } from '@udecode/plate-core';
+import { getNodeString, mergeProps, useEditorState } from '@udecode/plate-core';
 import {
   flip,
   getSelectionBoundingClientRect,
@@ -48,15 +48,15 @@ export const useNumberToolbar = ({
   const { update } = floatingResult;
   const { selection } = editor;
 
-  useEffect(() => {
-    if (update && containsBubbles) {
-      update();
-    }
-  }, [selection, containsBubbles, update]);
+  const formula = bubbleElement ? getNodeString(bubbleElement) : '';
+  const isFormulaEmpty = formula.trim() === '';
+  const isOpened = selectionCollapsed && containsBubbles && !isFormulaEmpty;
 
   useEffect(() => {
-    setOpen(containsBubbles && selectionCollapsed);
-  }, [containsBubbles, selectionCollapsed]);
+    if (isOpened) update();
+  }, [selection, isOpened, update]);
+
+  useEffect(() => setOpen(isOpened), [isOpened]);
 
   return { ...floatingResult, open, bubble: bubbleElement };
 };
