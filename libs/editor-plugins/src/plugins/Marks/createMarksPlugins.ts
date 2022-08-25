@@ -18,7 +18,10 @@ import {
   createValueBubblePlugin,
 } from '../MagicNumber';
 import { createInlineNumberPlugin } from '../MagicNumber/createInlineNumberPlugin';
-import { createNumberBubblesPlugin } from '../NumberBubblesPlugin';
+import {
+  createBubblesHotkeysPlugin,
+  createNumberBubblesPlugin,
+} from '../NumberBubblesPlugin';
 
 export type StrictPlugin = WithRequired<
   MyPlatePlugin,
@@ -80,6 +83,9 @@ const valueBubblePlugin = () =>
         ),
         withHotkeyRestrictedToAllowedBlocks(
           createNumberBubblesPlugin() as StrictPlugin
+        ),
+        withHotkeyRestrictedToAllowedBlocks(
+          createBubblesHotkeysPlugin() as StrictPlugin
         ),
       ];
 
