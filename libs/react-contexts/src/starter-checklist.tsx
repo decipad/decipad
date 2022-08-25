@@ -6,6 +6,8 @@ import {
   useContext,
   useReducer,
 } from 'react';
+// @ts-ignore
+import confetti from 'canvas-confetti';
 import {
   BaseElement,
   ELEMENT_CODE_LINE,
@@ -94,6 +96,15 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
   children,
 }) => {
   const [checklist, checklistDispatch] = useReducer(reducer, initialValue);
+
+  if (
+    Object.values(checklist.items).filter((i) => i.state).length ===
+    Object.keys(checklist.items).length
+  ) {
+    confetti({
+      particleCount: 150,
+    });
+  }
 
   const state = useNotebookState();
 
