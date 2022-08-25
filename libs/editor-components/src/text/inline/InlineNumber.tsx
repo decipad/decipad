@@ -13,9 +13,9 @@ export const InlineNumber: PlateComponent = ({
 
   return (
     <span {...attributes} id={blockId} css={containerStyle}>
-      <span contentEditable={false}>{'\u200B'}</span>
+      <span contentEditable={false}>{'\u2060'}</span>
       {children}
-      <span contentEditable={false}>{'\u200B'}</span>
+      <span contentEditable={false}>{'\u2060'}</span>
     </span>
   );
 };

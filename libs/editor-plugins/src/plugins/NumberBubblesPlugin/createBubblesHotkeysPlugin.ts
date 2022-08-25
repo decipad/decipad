@@ -1,6 +1,6 @@
 import { ELEMENT_INLINE_NUMBER } from '@decipad/editor-types';
 import { getCollapsedSelection, isElementOfType } from '@decipad/editor-utils';
-import { getAboveNode, getNodeString } from '@udecode/plate';
+import { getAboveNode, getNodeString, removeNodes } from '@udecode/plate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import {
   cleanUpInlineNumber,
@@ -12,6 +12,7 @@ import {
 
 const END_EDITING_KEYS = ['Tab', 'Enter'];
 const NAVIGATION_KEYS = ['ArrowLeft', 'ArrowRight'];
+const DELETE_KEYS = ['Backspace', 'Delete'];
 
 export const createBubblesHotkeysPlugin = createOnKeyDownPluginFactory({
   name: 'NUMBER_BUBBLES_HOTKEYS_PLUGIN',
@@ -40,15 +41,27 @@ export const createBubblesHotkeysPlugin = createOnKeyDownPluginFactory({
       return;
     }
 
+    const nodeString = getNodeString(node);
+
+    if (DELETE_KEYS.includes(event.key)) {
+      const isEmpty = nodeString.trim() === '';
+      if (!isEmpty) return;
+
+      event.preventDefault();
+      removeNodes(editor, { at: nodeEntry[1] });
+      return;
+    }
+
     if (END_EDITING_KEYS.includes(event.key)) {
       event.preventDefault();
 
       cleanUpInlineNumber(editor, node);
       jumpOutInlineNumber(editor, node);
+      return;
     }
 
     const pressedSpace = event.key === ' ';
-    const endsWithSpace = getNodeString(node).endsWith(' ');
+    const endsWithSpace = nodeString.endsWith(' ');
 
     if (pressedSpace && endsWithSpace) {
       event.preventDefault();
