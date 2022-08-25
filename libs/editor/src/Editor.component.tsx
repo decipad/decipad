@@ -78,7 +78,7 @@ export const Editor = (props: EditorProps) => {
                   history: true,
                 }}
               >
-                <organisms.StarterChecklist show={false} />
+                <organisms.StarterChecklist show={true} />
                 <InsidePlate {...props} containerRef={containerRef} />
               </Plate>
             </div>

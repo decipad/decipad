@@ -1,8 +1,15 @@
 import { useChecklist } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { CheckboxSelected, CheckboxUnselected } from '../../icons';
-import { grey200, p14Medium, p14Regular, p16Bold } from '../../primitives';
+import {
+  brand500,
+  grey200,
+  grey300,
+  p14Medium,
+  p14Regular,
+  p16Bold,
+} from '../../primitives';
 
 const wrapperStyles = css({
   width: 400,
@@ -11,6 +18,7 @@ const wrapperStyles = css({
   bottom: 0,
   left: 0,
   padding: 16,
+  transition: 'all 1s',
 });
 
 const innerStyles = css({
@@ -23,6 +31,7 @@ const innerStyles = css({
   display: 'flex',
   flexDirection: 'column',
   gap: 8,
+  overflow: 'hidden',
 });
 
 const checklistDropdown = css(p16Bold, {
@@ -45,47 +54,101 @@ export interface StarterChecklistProps {
 }
 
 export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
+  const [hide, setHide] = useState(false);
+
   const checklist = useChecklist();
 
   return (
-    <div css={[wrapperStyles, !show && { display: 'none' }]}>
+    <div
+      css={[
+        wrapperStyles,
+        !show && { display: 'none' },
+        hide && { height: 200 },
+      ]}
+    >
       <div css={innerStyles}>
         <div>
-          <div css={checklistDropdown}>Starter Checklist</div>
+          <div css={checklistDropdown} onClick={() => setHide(!hide)}>
+            Starter Checklist
+          </div>
         </div>
-        <img src="https://imgur.com/aMhKi9c.png" alt="Decipad" />
-        <div>
-          <p css={p16Bold}>Welcome to decipad</p>
-          <p css={[p14Regular]}>
-            Browse all contents of this notebook and interact with them.
-          </p>
-          <p css={p14Medium}>
-            We've prepared a checklist for you to try right now:
-          </p>
-          <div css={checklistStyles}>
+
+        <div
+          css={[
+            {
+              widht: '100%',
+              height: 36,
+              transition: 'opacity 1s',
+              padding: 8,
+            },
+            !hide && { visibility: 'hidden', opacity: 0, display: 'none' },
+          ]}
+        >
+          <div
+            css={{
+              width: '100%',
+              height: '100%',
+              borderRadius: 16,
+              backgroundColor: grey300.rgb,
+            }}
+          >
             <div
               css={{
+                width: '25%',
+                height: '100%',
+                borderRadius: 16,
+                backgroundColor: brand500.rgb,
                 display: 'flex',
-                flexBasis: 0,
-                maxHeight: 16,
+                justifyContent: 'end',
+                alignItems: 'center',
+                padding: '2px 6px 2px 0px',
               }}
             >
-              <div css={{ width: 16, height: 16, marginRight: 8 }}>
-                {checklist.interactions.exp ? (
-                  <CheckboxSelected />
-                ) : (
-                  <CheckboxUnselected />
-                )}
-              </div>
-              <p
-                css={
-                  checklist.interactions.exp && {
-                    textDecoration: 'line-through',
-                  }
-                }
+              <span css={p14Medium}>25%</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          css={[
+            hide && { visibility: 'hidden', opacity: 0, display: 'none' },
+            { transition: 'opacity 1s' },
+          ]}
+        >
+          <img src="https://imgur.com/aMhKi9c.png" alt="Decipad" />
+          <div>
+            <p css={p16Bold}>Welcome to decipad</p>
+            <p css={[p14Regular]}>
+              Browse all contents of this notebook and interact with them.
+            </p>
+            <p css={p14Medium}>
+              We've prepared a checklist for you to try right now:
+            </p>
+            <div css={checklistStyles}>
+              <div
+                css={{
+                  display: 'flex',
+                  flexBasis: 0,
+                  maxHeight: 16,
+                }}
               >
-                Interact with a widget
-              </p>
+                <div css={{ width: 16, height: 16, marginRight: 8 }}>
+                  {checklist.interactions.exp ? (
+                    <CheckboxSelected />
+                  ) : (
+                    <CheckboxUnselected />
+                  )}
+                </div>
+                <p
+                  css={
+                    checklist.interactions.exp && {
+                      textDecoration: 'line-through',
+                    }
+                  }
+                >
+                  Interact with a widget
+                </p>
+              </div>
             </div>
           </div>
         </div>
