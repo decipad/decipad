@@ -94,7 +94,12 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
           >
             <div
               css={{
-                width: '25%',
+                width: `${
+                  (Object.values(checklist.items).filter((v) => v.state)
+                    .length /
+                    Object.values(checklist.items).length) *
+                  100
+                }%`,
                 height: '100%',
                 borderRadius: 16,
                 backgroundColor: brand500.rgb,
@@ -104,7 +109,12 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
                 padding: '2px 6px 2px 0px',
               }}
             >
-              <span css={p14Medium}>25%</span>
+              <span css={p14Medium}>
+                {(Object.values(checklist.items).filter((v) => v.state).length /
+                  Object.values(checklist.items).length) *
+                  100}
+                %
+              </span>
             </div>
           </div>
           <p>
