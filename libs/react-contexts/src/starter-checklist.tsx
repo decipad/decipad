@@ -9,12 +9,14 @@ import {
 import {
   BaseElement,
   ELEMENT_EXPRESSION,
+  ELEMENT_H2,
+  ELEMENT_H3,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 import { useNotebookState } from '@decipad/notebook-state';
 
-type ComponentList = 'widget' | 'paragraphCreation';
+type ComponentList = 'widget' | 'textCreation';
 
 export interface StarterChecklist {
   items: Record<
@@ -36,21 +38,27 @@ const reducer = (
   action: StarterChecklistActions
 ): StarterChecklist => {
   const newState = { ...state };
-  if (!state.items.widget.state) {
-    switch (action.type) {
-      case 'element interaction':
-        if (action.element.type === ELEMENT_EXPRESSION) {
-          newState.items.widget.state = true;
-          return newState;
-        }
-        break;
-      case 'element creation':
-        if (action.element.type === ELEMENT_PARAGRAPH) {
-          newState.items.paragraphCreation.state = true;
-          return newState;
-        }
-        break;
-    }
+  switch (action.type) {
+    case 'element interaction':
+      if (
+        action.element.type === ELEMENT_EXPRESSION &&
+        !newState.items.widget.state
+      ) {
+        newState.items.widget.state = true;
+        return newState;
+      }
+      break;
+    case 'element creation':
+      if (
+        action.element.type === ELEMENT_PARAGRAPH ||
+        action.element.type === ELEMENT_H2 ||
+        action.element.type === ELEMENT_H3 ||
+        !newState.items.textCreation.state
+      ) {
+        newState.items.textCreation.state = true;
+        return newState;
+      }
+      break;
   }
   return state;
 };
@@ -61,7 +69,7 @@ const initialValue: StarterChecklist = {
       text: 'Interact with a widget',
       state: false,
     },
-    paragraphCreation: {
+    textCreation: {
       text: 'Create a new paragraph',
       state: false,
     },
