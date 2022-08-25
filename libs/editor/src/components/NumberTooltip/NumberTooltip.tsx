@@ -32,6 +32,7 @@ const NameInput: React.FC<{ bubble: InlineNumberElement }> = ({ bubble }) => {
       key={bubble.id}
       css={inputStyles}
       placeholder="untitled"
+      autoComplete="off"
       defaultValue={bubble.name}
       onChange={(event) => {
         const newName = event.target.value;
