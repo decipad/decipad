@@ -6,10 +6,15 @@ import {
   useContext,
   useReducer,
 } from 'react';
-import { BaseElement, ELEMENT_EXPRESSION } from '@decipad/editor-types';
+import {
+  BaseElement,
+  ELEMENT_EXPRESSION,
+  ELEMENT_PARAGRAPH,
+} from '@decipad/editor-types';
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
+import { useNotebookState } from '@decipad/notebook-state';
 
-type ComponentList = 'widget' | 'test';
+type ComponentList = 'widget' | 'paragraphCreation';
 
 export interface StarterChecklist {
   items: Record<
@@ -39,6 +44,12 @@ const reducer = (
           return newState;
         }
         break;
+      case 'element creation':
+        if (action.element.type === ELEMENT_PARAGRAPH) {
+          newState.items.paragraphCreation.state = true;
+          return newState;
+        }
+        break;
     }
   }
   return state;
@@ -50,9 +61,9 @@ const initialValue: StarterChecklist = {
       text: 'Interact with a widget',
       state: false,
     },
-    test: {
-      text: 'Testing',
-      state: true,
+    paragraphCreation: {
+      text: 'Create a new paragraph',
+      state: false,
     },
   },
 };
@@ -64,14 +75,26 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
 }) => {
   const [checklist, checklistDispatch] = useReducer(reducer, initialValue);
 
+  const state = useNotebookState();
+
   const analytics = useContext(ClientEventsContext);
   const userEvents = useCallback(
     (clientEvent: ClientEvent) => {
       if (
         clientEvent.type === 'action' &&
-        (clientEvent.action === 'element interaction' ||
-          clientEvent.action === 'element creation')
+        clientEvent.action === 'element interaction'
       ) {
+        checklistDispatch({
+          type: clientEvent.action,
+          element: clientEvent.props.element,
+        });
+      } else if (
+        clientEvent.type === 'action' &&
+        clientEvent.action === 'element creation' &&
+        state.loadedFromRemote &&
+        state.loadedFromLocal
+      ) {
+        // we only care about events after the entire notebook state has been loaded
         checklistDispatch({
           type: clientEvent.action,
           element: clientEvent.props.element,
@@ -79,7 +102,7 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
       }
       analytics(clientEvent);
     },
-    [analytics]
+    [analytics, state.loadedFromLocal, state.loadedFromRemote]
   );
 
   return (

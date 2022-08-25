@@ -19,16 +19,23 @@ export const createUserEventPlugin = (events: ClientEventContextType) => {
             try {
               events({
                 type: 'action',
-                action:
-                  op.type === 'insert_text'
-                    ? 'element interaction'
-                    : 'element creation',
+                action: 'element interaction',
                 props: {
                   element: node,
                 },
               });
             } catch (e) {
               console.error(e);
+            }
+          } else if (op.type === 'insert_node') {
+            if ('id' in op.node) {
+              events({
+                type: 'action',
+                action: 'element creation',
+                props: {
+                  element: op.node as BaseElement,
+                },
+              });
             }
           }
         }
