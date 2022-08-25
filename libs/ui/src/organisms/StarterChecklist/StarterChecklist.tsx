@@ -112,9 +112,12 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
               }}
             >
               <span css={p14Medium}>
-                {(Object.values(checklist.items).filter((v) => v.state).length /
-                  Object.values(checklist.items).length) *
-                  100}
+                {Math.floor(
+                  (Object.values(checklist.items).filter((v) => v.state)
+                    .length /
+                    Object.values(checklist.items).length) *
+                    100
+                )}
                 %
               </span>
             </div>

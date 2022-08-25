@@ -8,6 +8,7 @@ import {
 } from 'react';
 import {
   BaseElement,
+  ELEMENT_CODE_LINE,
   ELEMENT_EXPRESSION,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -16,7 +17,7 @@ import {
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 import { useNotebookState } from '@decipad/notebook-state';
 
-type ComponentList = 'widget' | 'textCreation';
+type ComponentList = 'widget' | 'textCreation' | 'codelineCreation';
 
 export interface StarterChecklist {
   items: Record<
@@ -58,6 +59,13 @@ const reducer = (
         newState.items.textCreation.state = true;
         return newState;
       }
+      if (
+        action.element.type === ELEMENT_CODE_LINE &&
+        !newState.items.codelineCreation.state
+      ) {
+        newState.items.codelineCreation.state = true;
+        return newState;
+      }
       break;
   }
   return state;
@@ -71,6 +79,10 @@ const initialValue: StarterChecklist = {
     },
     textCreation: {
       text: 'Create a new paragraph',
+      state: false,
+    },
+    codelineCreation: {
+      text: 'Create a code line',
       state: false,
     },
   },
