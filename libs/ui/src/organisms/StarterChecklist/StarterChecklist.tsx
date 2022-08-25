@@ -54,7 +54,7 @@ export interface StarterChecklistProps {
 }
 
 export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
-  const [hide, setHide] = useState(false);
+  const [hide, setHide] = useState(true);
 
   const checklist = useChecklist();
 
