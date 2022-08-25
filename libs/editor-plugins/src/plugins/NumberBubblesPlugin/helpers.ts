@@ -6,8 +6,63 @@ import {
   TReactEditor,
   getNodeString,
   insertText,
+  getAboveNode,
+  getPreviousNode,
+  getStartPoint,
 } from '@udecode/plate';
-import { InlineNumberElement } from '@decipad/editor-types';
+import {
+  ELEMENT_INLINE_NUMBER,
+  InlineNumberElement,
+} from '@decipad/editor-types';
+import { requireCollapsedSelection } from '@decipad/editor-utils';
+
+export const isSelectionBordersBubble = (
+  editor: TReactEditor
+): 'left' | 'right' | null => {
+  requireCollapsedSelection(editor);
+
+  const next = getNextNode(editor);
+  const nextParent = next
+    ? getAboveNode(editor, { at: next[1] })?.[0]
+    : undefined;
+
+  if (nextParent?.type === ELEMENT_INLINE_NUMBER) return 'left';
+
+  const prev = getPreviousNode(editor);
+  const prevParent = prev
+    ? getAboveNode(editor, { at: prev[1] })?.[0]
+    : undefined;
+
+  if (prevParent?.type === ELEMENT_INLINE_NUMBER) return 'right';
+
+  return null;
+};
+
+export const focusInlineNumberStart = (editor: TReactEditor) => {
+  const next = getNextNode(editor);
+  if (!next) throw new Error("Can't find inline number");
+
+  const bubbleStart = getStartPoint(editor, next[1]);
+  const newPosition = { ...bubbleStart, offset: bubbleStart.offset - 1 };
+
+  focusEditor(editor, {
+    focus: newPosition,
+    anchor: newPosition,
+  });
+};
+
+export const focusInlineNumberEnd = (editor: TReactEditor) => {
+  const next = getPreviousNode(editor);
+  if (!next) throw new Error("Can't find inline number");
+
+  const bubbleEnd = getEndPoint(editor, next[1]);
+  const newPosition = { ...bubbleEnd, offset: bubbleEnd.offset + 1 };
+
+  focusEditor(editor, {
+    focus: newPosition,
+    anchor: newPosition,
+  });
+};
 
 export const jumpOutInlineNumber = (
   editor: TReactEditor,
@@ -34,6 +89,7 @@ export const cleanUpInlineNumber = (
   editor: TReactEditor,
   node: InlineNumberElement
 ) => {
+  const nodePath = findNodePath(editor, node);
   const text = getNodeString(node);
   const clean = text
     // Remove leading spaces
@@ -43,8 +99,5 @@ export const cleanUpInlineNumber = (
     // Remove trailing dot (macOS behavior)
     .replace(/\.$/, '');
 
-  const normalized = `\u200B${clean}\u200B`;
-  const nodePath = findNodePath(editor, node);
-
-  insertText(editor, normalized, { at: nodePath });
+  insertText(editor, clean, { at: nodePath });
 };

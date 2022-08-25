@@ -9,15 +9,11 @@ import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 
 const CREATE_BUBBLE_REGEX = /([$£€₴₹₽¢฿₮¥]|[0-9])/;
 
-const zeroWidthSpace = {
-  text: '\u200B',
-};
-
 const insertNumberBubble = (editor: MyEditor) => {
   const emptyElement: Omit<InlineNumberElement, 'id'> = {
     type: ELEMENT_INLINE_NUMBER,
     name: '',
-    children: [zeroWidthSpace, { text: '' }, zeroWidthSpace],
+    children: [{ text: '' }],
   };
   insertNodes(editor, emptyElement as InlineNumberElement);
 };

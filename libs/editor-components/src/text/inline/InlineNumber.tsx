@@ -9,12 +9,13 @@ export const InlineNumber: PlateComponent = ({
   ...rest
 }) => {
   const element = getDefined(rest?.element as InlineNumberElement);
-
   const blockId = element.id;
 
   return (
     <span {...attributes} id={blockId} css={containerStyle}>
+      <span contentEditable={false}>{'\u200B'}</span>
       {children}
+      <span contentEditable={false}>{'\u200B'}</span>
     </span>
   );
 };

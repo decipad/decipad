@@ -2,9 +2,16 @@ import { ELEMENT_INLINE_NUMBER } from '@decipad/editor-types';
 import { getCollapsedSelection, isElementOfType } from '@decipad/editor-utils';
 import { getAboveNode, getNodeString } from '@udecode/plate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
-import { cleanUpInlineNumber, jumpOutInlineNumber } from './helpers';
+import {
+  cleanUpInlineNumber,
+  focusInlineNumberEnd,
+  focusInlineNumberStart,
+  isSelectionBordersBubble,
+  jumpOutInlineNumber,
+} from './helpers';
 
 const END_EDITING_KEYS = ['Tab', 'Enter'];
+const NAVIGATION_KEYS = ['ArrowLeft', 'ArrowRight'];
 
 export const createBubblesHotkeysPlugin = createOnKeyDownPluginFactory({
   name: 'NUMBER_BUBBLES_HOTKEYS_PLUGIN',
@@ -21,7 +28,17 @@ export const createBubblesHotkeysPlugin = createOnKeyDownPluginFactory({
     const node = nodeEntry[0];
     const isBubble = isElementOfType(node, ELEMENT_INLINE_NUMBER);
 
-    if (!isBubble) return;
+    if (!isBubble) {
+      if (!NAVIGATION_KEYS.includes(event.key)) return;
+
+      const borderingSide = isSelectionBordersBubble(editor);
+      if (borderingSide == null) return;
+
+      if (borderingSide === 'left') focusInlineNumberStart(editor);
+      if (borderingSide === 'right') focusInlineNumberEnd(editor);
+
+      return;
+    }
 
     if (END_EDITING_KEYS.includes(event.key)) {
       event.preventDefault();
@@ -31,9 +48,7 @@ export const createBubblesHotkeysPlugin = createOnKeyDownPluginFactory({
     }
 
     const pressedSpace = event.key === ' ';
-    const endsWithSpace = getNodeString(node)
-      .replace(/[\u200B]/g, '')
-      .endsWith(' ');
+    const endsWithSpace = getNodeString(node).endsWith(' ');
 
     if (pressedSpace && endsWithSpace) {
       event.preventDefault();
