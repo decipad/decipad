@@ -26,11 +26,12 @@ const innerStyles = css({
   height: '100%',
   backgroundColor: '#fafafa',
   borderRadius: 8,
-  paddingLeft: 16,
-  paddingRight: 16,
-  paddingTop: 6,
-  paddingBottom: 6,
+  padding: 16,
   boxShadow: '0px 0px 13px 13px rgba(179,179,179,0.37)',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 8,
+  overflow: 'hidden',
 });
 
 const checklistDropdown = css(p16Bold, {
@@ -106,6 +107,10 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
               <span css={p14Medium}>25%</span>
             </div>
           </div>
+          <p>
+            Next up -
+            {Object.values(checklist.items).find((v) => !v.state)?.text}
+          </p>
         </div>
 
         <div
@@ -124,30 +129,28 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
               We've prepared a checklist for you to try right now:
             </p>
             <div css={checklistStyles}>
-              <div
-                css={{
-                  display: 'flex',
-                  flexBasis: 0,
-                  maxHeight: 16,
-                }}
-              >
-                <div css={{ width: 16, height: 16, marginRight: 8 }}>
-                  {checklist.interactions.exp ? (
-                    <CheckboxSelected />
-                  ) : (
-                    <CheckboxUnselected />
-                  )}
-                </div>
-                <p
-                  css={
-                    checklist.interactions.exp && {
-                      textDecoration: 'line-through',
-                    }
-                  }
+              {Object.values(checklist.items).map((v) => (
+                <div
+                  css={{
+                    display: 'flex',
+                    flexBasis: 0,
+                    maxHeight: 16,
+                  }}
                 >
-                  Interact with a widget
-                </p>
-              </div>
+                  <div css={{ width: 16, height: 16, marginRight: 8 }}>
+                    {v.state ? <CheckboxSelected /> : <CheckboxUnselected />}
+                  </div>
+                  <p
+                    css={
+                      v.state && {
+                        textDecoration: 'line-through',
+                      }
+                    }
+                  >
+                    {v.text}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </div>

@@ -9,7 +9,7 @@ import {
 import { BaseElement, ELEMENT_EXPRESSION } from '@decipad/editor-types';
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 
-type ComponentList = 'widget';
+type ComponentList = 'widget' | 'test';
 
 export interface StarterChecklist {
   items: Record<
@@ -49,6 +49,10 @@ const initialValue: StarterChecklist = {
     widget: {
       text: 'Interact with a widget',
       state: false,
+    },
+    test: {
+      text: 'Testing',
+      state: true,
     },
   },
 };
