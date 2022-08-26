@@ -18,14 +18,11 @@ export const getUnparsedBlockFromInlineNumber = async (
   const varName = cleanUpVarName(block.name);
   const expression = cleanUpExpression(getNodeString(block));
 
-  if (!varName) return [];
-  if (!expression) return [];
-
   return [
     {
       type: 'unparsed-block',
       id: block.id,
-      source: `${varName} = ${expression}`,
+      source: varName ? `${varName} = ${expression}` : expression,
     },
   ];
 };
