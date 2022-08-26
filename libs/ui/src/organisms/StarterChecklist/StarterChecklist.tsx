@@ -1,5 +1,6 @@
 import { useChecklist } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
+import { nanoid } from 'nanoid';
 import { FC, useState } from 'react';
 import { Button } from '../../atoms';
 import { Caret, CheckboxSelected, CheckboxUnselected } from '../../icons';
@@ -170,6 +171,7 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
             <div css={checklistStyles}>
               {Object.values(checklist.items).map((v) => (
                 <div
+                  key={nanoid()}
                   css={{
                     display: 'flex',
                     flexBasis: 0,
