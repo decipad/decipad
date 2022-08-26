@@ -258,6 +258,11 @@ table tr:nth-child(2n) {
   --docsearch-footer-background: var(--ifm-color-white);
 }
 
+/* alert */
+.alert {
+  max-width: 652px;
+}
+
 [data-theme='dark'] .DocSearch {
   --docsearch-text-color: var(--ifm-font-color-base);
   --docsearch-muted-color: var(--ifm-color-secondary-darkest);
