@@ -137,7 +137,7 @@ const NotebookWithChecklist: FC<NotebookProps> = (props) => {
 
   return (
     <StarterChecklistContextProvider
-      loaded={loadedFromLocal && loadedFromRemote}
+      loaded={loadedFromLocal || loadedFromRemote}
     >
       <InsideNotebookState {...props}></InsideNotebookState>
     </StarterChecklistContextProvider>
