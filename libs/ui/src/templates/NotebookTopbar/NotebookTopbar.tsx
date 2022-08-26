@@ -12,6 +12,7 @@ import { NotebookSharingPopUp } from '../../organisms';
 import { cssVar, p14Medium, smallestDesktop } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
+import { InteractiveDisclaimer } from '../../atoms/InteractiveDisclaimer/InteractiveDisclaimer';
 
 const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
@@ -103,6 +104,7 @@ export const NotebookTopbar = ({
           </div>
         )}
         <NotebookPath notebookName={notebook.name} />
+        {!isWriter && <InteractiveDisclaimer />}
       </div>
 
       {/* Right side */}
