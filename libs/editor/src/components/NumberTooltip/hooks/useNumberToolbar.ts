@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+// eslint-disable-next-line import/no-extraneous-dependencies
 import { getNodeString, mergeProps, useEditorState } from '@udecode/plate-core';
+// eslint-disable-next-line import/no-extraneous-dependencies
 import {
   flip,
   getSelectionBoundingClientRect,
