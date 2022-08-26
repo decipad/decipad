@@ -18,7 +18,6 @@ import {
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
-import { useNotebookState } from '@decipad/notebook-state';
 
 type ComponentList = 'widget' | 'textCreation' | 'codelineCreation';
 
@@ -93,9 +92,10 @@ const initialValue: StarterChecklist = {
 
 const StarterContext = createContext<StarterChecklist>(initialValue);
 
-export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
-  children,
-}) => {
+export const StarterChecklistContextProvider: FC<{
+  loaded?: boolean;
+  children?: ReactNode;
+}> = ({ loaded = true, children }) => {
   const [checklist, checklistDispatch] = useReducer(reducer, initialValue);
   const [confettiUsed, setConfettiUsed] = useState(false);
 
@@ -109,8 +109,6 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
     });
     setConfettiUsed(true);
   }
-
-  const state = useNotebookState();
 
   const analytics = useContext(ClientEventsContext);
   const userEvents = useCallback(
@@ -126,8 +124,7 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
       } else if (
         clientEvent.type === 'action' &&
         clientEvent.action === 'element creation' &&
-        state.loadedFromRemote &&
-        state.loadedFromLocal
+        loaded
       ) {
         // we only care about events after the entire notebook state has been loaded
         checklistDispatch({
@@ -137,7 +134,7 @@ export const StarterChecklistContextProvider: FC<{ children?: ReactNode }> = ({
       }
       analytics(clientEvent);
     },
-    [analytics, state.loadedFromLocal, state.loadedFromRemote]
+    [analytics, loaded]
   );
 
   return (

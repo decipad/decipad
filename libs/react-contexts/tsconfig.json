@@ -9,7 +9,6 @@
     { "path": "../computer" },
     { "path": "../editor-types" },
     { "path": "../utils" },
-    { "path": "../client-events/" },
-    { "path": "../notebook-state" }
+    { "path": "../client-events/" }
   ]
 }

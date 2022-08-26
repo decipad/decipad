@@ -127,9 +127,19 @@ const InsideNotebookState = ({
 export const Notebook: FC<NotebookProps> = (props) => {
   return (
     <NotebookStateProvider>
-      <StarterChecklistContextProvider>
-        <InsideNotebookState {...props}></InsideNotebookState>
-      </StarterChecklistContextProvider>
+      <NotebookWithChecklist {...props} />
     </NotebookStateProvider>
+  );
+};
+
+const NotebookWithChecklist: FC<NotebookProps> = (props) => {
+  const { loadedFromLocal, loadedFromRemote } = useNotebookState();
+
+  return (
+    <StarterChecklistContextProvider
+      loaded={loadedFromLocal && loadedFromRemote}
+    >
+      <InsideNotebookState {...props}></InsideNotebookState>
+    </StarterChecklistContextProvider>
   );
 };
