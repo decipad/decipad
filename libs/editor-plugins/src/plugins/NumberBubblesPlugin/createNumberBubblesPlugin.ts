@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 import {
   ELEMENT_INLINE_NUMBER,
   InlineNumberElement,

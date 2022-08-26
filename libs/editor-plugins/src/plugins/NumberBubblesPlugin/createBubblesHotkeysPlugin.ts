@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 import { ELEMENT_INLINE_NUMBER } from '@decipad/editor-types';
 import { getCollapsedSelection, isElementOfType } from '@decipad/editor-utils';
 import { getAboveNode, getNodeString, removeNodes } from '@udecode/plate';
