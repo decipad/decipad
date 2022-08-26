@@ -9,14 +9,7 @@ import {
 } from 'react';
 // @ts-ignore
 import confetti from 'canvas-confetti';
-import {
-  BaseElement,
-  ELEMENT_CODE_LINE,
-  ELEMENT_EXPRESSION,
-  ELEMENT_H2,
-  ELEMENT_H3,
-  ELEMENT_PARAGRAPH,
-} from '@decipad/editor-types';
+import { BaseElement } from '@decipad/editor-types';
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 
 type ComponentList = 'widget' | 'textCreation' | 'codelineCreation';
@@ -43,26 +36,23 @@ const reducer = (
   const newState = { ...state };
   switch (action.type) {
     case 'element interaction':
-      if (
-        action.element.type === ELEMENT_EXPRESSION &&
-        !newState.items.widget.state
-      ) {
+      if (action.element.type === 'exp' && !newState.items.widget.state) {
         newState.items.widget.state = true;
         return newState;
       }
       break;
     case 'element creation':
       if (
-        action.element.type === ELEMENT_PARAGRAPH ||
-        action.element.type === ELEMENT_H2 ||
-        action.element.type === ELEMENT_H3 ||
+        action.element.type === 'p' ||
+        action.element.type === 'h2' ||
+        action.element.type === 'h3' ||
         !newState.items.textCreation.state
       ) {
         newState.items.textCreation.state = true;
         return newState;
       }
       if (
-        action.element.type === ELEMENT_CODE_LINE &&
+        action.element.type === 'code_line' &&
         !newState.items.codelineCreation.state
       ) {
         newState.items.codelineCreation.state = true;
