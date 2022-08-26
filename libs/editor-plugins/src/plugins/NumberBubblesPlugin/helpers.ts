@@ -108,6 +108,20 @@ export const cleanUpInlineNumber = (
   insertText(editor, clean, { at: nodePath });
 };
 
+export const cleanUpInlineNumberSyntax = (
+  editor: TReactEditor,
+  node: InlineNumberElement
+) => {
+  const nodePath = findNodePath(editor, node);
+  const text = getNodeString(node);
+
+  const value = parseFloat(text);
+  const number = isFinite(value) ? value : 0;
+  const expression = number.toString();
+
+  insertText(editor, expression, { at: nodePath });
+};
+
 export const isCursorNextToNonSpace = (editor: MyEditor) => {
   const selection = requireCollapsedSelection(editor);
 

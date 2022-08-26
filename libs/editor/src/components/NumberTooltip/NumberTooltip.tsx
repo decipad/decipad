@@ -1,9 +1,10 @@
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { useIsEditorReadOnly, useResult } from '@decipad/react-contexts';
 import { blue500 } from '@decipad/ui';
 import { css } from '@emotion/react';
-import React, { FC } from 'react';
+import React, { FC, useEffect, useRef } from 'react';
 import { InlineNumberElement, useTEditorRef } from '@decipad/editor-types';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
+import { cleanUpInlineNumberSyntax } from '@decipad/editor-plugins';
 import { useNumberToolbar } from './hooks/useNumberToolbar';
 import { wrapperStyles } from '../Tooltip/styles/wrapper';
 
@@ -11,14 +12,16 @@ export const NumberTooltip = (): ReturnType<FC> => {
   const { floating, style, open, bubble } = useNumberToolbar();
 
   const readOnly = useIsEditorReadOnly();
+  const isClosed = readOnly || !open || !bubble;
 
-  if (readOnly || !open || !bubble) return null;
+  if (isClosed) return null;
 
   return (
     <div ref={floating} style={style} css={wrapperStyles}>
       <div css={nameStyle}>Name:</div>
 
       <NameInput bubble={bubble} />
+      <SyntaxCleanUp bubble={bubble} />
     </div>
   );
 };
@@ -41,6 +44,37 @@ const NameInput: React.FC<{ bubble: InlineNumberElement }> = ({ bubble }) => {
       }}
     />
   );
+};
+
+const SyntaxCleanUp: React.FC<{ bubble: InlineNumberElement }> = ({
+  bubble,
+}) => {
+  const editor = useTEditorRef();
+  const refs = useRef({
+    bubble,
+    result: null as ReturnType<typeof useResult>,
+  });
+
+  refs.current.bubble = bubble;
+  refs.current.result = useResult(bubble.id);
+
+  useEffect(() => {
+    return () => {
+      const hasTypeError = refs.current.result?.results.some(
+        (r) => r.type.kind === 'type-error'
+      );
+      const hasSyntaxError = refs.current.result?.isSyntaxError;
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      const node = refs.current.bubble;
+      const isInvalid = hasTypeError || hasSyntaxError;
+
+      if (isInvalid && node) {
+        cleanUpInlineNumberSyntax(editor, node);
+      }
+    };
+  }, [editor, refs]);
+
+  return null;
 };
 
 const usualRemPxs = 16;

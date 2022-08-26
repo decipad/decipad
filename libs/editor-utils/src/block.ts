@@ -43,11 +43,30 @@ export const closestBlockAncestorHasType = (
   return block.type === type;
 };
 
+export const closestElementAncestorHasType = (
+  editor: MyEditor,
+  path: Path,
+  type: ElementKind
+) => {
+  const elementParentPath = getNonTextParentPath(editor, path);
+  if (!elementParentPath) {
+    return false;
+  }
+
+  const block = getNode<MyElement>(editor, elementParentPath);
+  if (!block) {
+    throw new Error('Cannot find node at the block path');
+  }
+
+  return block.type === type;
+};
+
 const BLOCKS_ALLOWING_TEXT_STYLING: ReadonlyArray<ElementKind> = [
   ELEMENT_PARAGRAPH,
   ELEMENT_LIC,
   ELEMENT_BLOCKQUOTE,
 ];
+
 export const allowsTextStyling = (
   editor: MyEditor,
   path: Path | null
@@ -56,6 +75,13 @@ export const allowsTextStyling = (
     ? BLOCKS_ALLOWING_TEXT_STYLING.some((type) =>
         closestBlockAncestorHasType(editor, path, type)
       )
+    : false;
+};
+
+export const selectionIsNotBubble = (editor: MyEditor): boolean => {
+  const path = getPathContainingSelection(editor);
+  return path
+    ? !closestElementAncestorHasType(editor, path, ELEMENT_INLINE_NUMBER)
     : false;
 };
 
