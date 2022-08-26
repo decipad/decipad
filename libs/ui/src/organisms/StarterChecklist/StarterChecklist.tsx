@@ -1,11 +1,14 @@
 import { useChecklist } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
-import { CheckboxSelected, CheckboxUnselected } from '../../icons';
+import { Caret, CheckboxSelected, CheckboxUnselected } from '../../icons';
 import {
   brand500,
+  grey100,
   grey200,
   grey300,
+  grey500,
+  p12Bold,
   p14Medium,
   p14Regular,
   p16Bold,
@@ -18,35 +21,37 @@ const wrapperStyles = css({
   bottom: 0,
   left: 0,
   padding: 16,
-  transition: 'all 1s',
+  transition: 'all 0.5s ease-in-out',
 });
 
 const innerStyles = css({
   width: '100%',
   height: '100%',
-  backgroundColor: '#fafafa',
+  backgroundColor: grey100.rgb,
   borderRadius: 8,
   padding: 16,
   boxShadow: '0px 0px 13px 13px rgba(179,179,179,0.37)',
   display: 'flex',
   flexDirection: 'column',
-  gap: 8,
+  gap: 16,
   overflow: 'hidden',
 });
 
 const checklistDropdown = css(p16Bold, {
-  width: 'auto',
   backgroundColor: grey200.rgb,
   borderRadius: 8,
   paddingLeft: 8,
   paddingRight: 8,
+  display: 'flex',
+  maxHeight: 36,
+  alignItems: 'center',
+  cursor: 'pointer',
 });
 
 const checklistStyles = css({
-  padding: 8,
   display: 'flex',
   flexDirection: 'column',
-  gap: 4,
+  gap: 8,
 });
 
 export interface StarterChecklistProps {
@@ -54,7 +59,7 @@ export interface StarterChecklistProps {
 }
 
 export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
-  const [hide, setHide] = useState(true);
+  const [hide, setHide] = useState(false);
 
   const checklist = useChecklist();
 
@@ -63,13 +68,16 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
       css={[
         wrapperStyles,
         !show && { display: 'none' },
-        hide && { height: 200 },
+        hide && { height: 170 },
       ]}
     >
       <div css={innerStyles}>
-        <div>
+        <div css={{ display: 'flex', flexBasis: 0, alignItems: 'center' }}>
           <div css={checklistDropdown} onClick={() => setHide(!hide)}>
-            Starter Checklist
+            <p>Starter Checklist</p>
+            <div css={{ width: 16, height: 16 }}>
+              <Caret variant="up" color="normal" />
+            </div>
           </div>
         </div>
 
@@ -78,12 +86,22 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
             {
               widht: '100%',
               height: 36,
-              transition: 'opacity 1s',
+              transition: 'opacity 0.5s ease-in',
               padding: 8,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 16,
             },
             !hide && { visibility: 'hidden', opacity: 0, display: 'none' },
           ]}
         >
+          <p>
+            {Object.values(checklist.items).find((v) => !v.state)
+              ? `Next up - ${
+                  Object.values(checklist.items).find((v) => !v.state)?.text
+                }`
+              : 'All done'}
+          </p>
           <div
             css={{
               width: '100%',
@@ -111,7 +129,7 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
                 transition: 'width 0.5s',
               }}
             >
-              <span css={p14Medium}>
+              <span css={p12Bold}>
                 {Math.floor(
                   (Object.values(checklist.items).filter((v) => v.state)
                     .length /
@@ -122,25 +140,22 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
               </span>
             </div>
           </div>
-          <p>
-            {Object.values(checklist.items).find((v) => !v.state)
-              ? `Next up - ${
-                  Object.values(checklist.items).find((v) => !v.state)?.text
-                }`
-              : 'All done'}
-          </p>
         </div>
-
         <div
           css={[
             hide && { visibility: 'hidden', opacity: 0, display: 'none' },
-            { transition: 'opacity 1s' },
+            {
+              transition: 'opacity 1s',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 16,
+            },
           ]}
         >
           <img src="https://imgur.com/aMhKi9c.png" alt="Decipad" />
-          <div>
+          <div css={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <p css={p16Bold}>Welcome to decipad</p>
-            <p css={[p14Regular]}>
+            <p css={[p14Regular, { color: grey500.rgb }]}>
               Browse all contents of this notebook and interact with them.
             </p>
             <p css={p14Medium}>
