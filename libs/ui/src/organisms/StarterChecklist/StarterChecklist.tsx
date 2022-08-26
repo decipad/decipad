@@ -1,6 +1,7 @@
 import { useChecklist } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
+import { Button } from '../../atoms';
 import { Caret, CheckboxSelected, CheckboxUnselected } from '../../icons';
 import {
   brand500,
@@ -16,12 +17,12 @@ import {
 
 const wrapperStyles = css({
   width: 400,
-  height: 600,
+  height: 620,
   position: 'fixed',
   bottom: 0,
   left: 0,
   padding: 16,
-  transition: 'all 0.5s ease-in-out',
+  transition: 'all 0.75s',
 });
 
 const innerStyles = css({
@@ -75,7 +76,12 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
         <div css={{ display: 'flex', flexBasis: 0, alignItems: 'center' }}>
           <div css={checklistDropdown} onClick={() => setHide(!hide)}>
             <p>Starter Checklist</p>
-            <div css={{ width: 16, height: 16 }}>
+            <div
+              css={[
+                { width: 16, height: 16, transition: 'all 0.75s' },
+                hide && { transform: 'rotate(180deg)' },
+              ]}
+            >
               <Caret variant="up" color="normal" />
             </div>
           </div>
@@ -184,6 +190,23 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
                   </p>
                 </div>
               ))}
+            </div>
+          </div>
+          <div
+            css={{
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: 4,
+              padding: 16,
+            }}
+          >
+            <div>
+              <Button type="primaryBrand">Sign up to continue</Button>
+            </div>
+            <div>
+              <Button type="text">Hide this forever</Button>
             </div>
           </div>
         </div>
