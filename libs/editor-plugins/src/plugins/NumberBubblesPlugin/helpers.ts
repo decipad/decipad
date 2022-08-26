@@ -9,12 +9,17 @@ import {
   getAboveNode,
   getPreviousNode,
   getStartPoint,
+  getEditorString,
+  getBlockAbove,
 } from '@udecode/plate';
 import {
+  BlockElement,
   ELEMENT_INLINE_NUMBER,
   InlineNumberElement,
+  MyEditor,
 } from '@decipad/editor-types';
 import { requireCollapsedSelection } from '@decipad/editor-utils';
+import { BasePoint } from 'slate';
 
 export const isSelectionBordersBubble = (
   editor: TReactEditor
@@ -77,11 +82,11 @@ export const jumpOutInlineNumber = (
   if (!nextNode) return;
 
   const [, nextPath] = nextNode;
-  const startPoint = getEndPoint(editor, nextPath);
+  const endPoint = getEndPoint(editor, nextPath);
 
   focusEditor(editor, {
-    focus: startPoint,
-    anchor: startPoint,
+    focus: endPoint,
+    anchor: endPoint,
   });
 };
 
@@ -100,4 +105,32 @@ export const cleanUpInlineNumber = (
     .replace(/\.$/, '');
 
   insertText(editor, clean, { at: nodePath });
+};
+
+export const isCursorNextToNonSpace = (editor: MyEditor) => {
+  const selection = requireCollapsedSelection(editor);
+
+  const textBefore = getTextBeforeCursor(editor, selection);
+  const leftIsNonSpace = textBefore === '' || textBefore.endsWith(' ');
+
+  const textAfter = getTextAfterCursor(editor, selection);
+  const rightIsNonSpace = textAfter === '' || textAfter.startsWith(' ');
+
+  return leftIsNonSpace && rightIsNonSpace;
+};
+
+const getTextBeforeCursor = (editor: MyEditor, cursor: BasePoint) =>
+  getEditorString(editor, {
+    anchor: { path: cursor.path, offset: 0 },
+    focus: { path: cursor.path, offset: cursor.offset },
+  });
+
+const getTextAfterCursor = (editor: MyEditor, cursor: BasePoint) => {
+  const entry = getBlockAbove<BlockElement>(editor, { at: cursor });
+  const endPoint = getEndPoint(editor, entry ? entry[1] : cursor);
+
+  return getEditorString(editor, {
+    anchor: { path: cursor.path, offset: cursor.offset },
+    focus: { path: endPoint.path, offset: endPoint.offset },
+  });
 };

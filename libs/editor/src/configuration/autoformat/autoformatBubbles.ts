@@ -1,8 +1,6 @@
 import {
   BubbleElement,
   ELEMENT_BUBBLE,
-  ELEMENT_INLINE_NUMBER,
-  InlineNumberElement,
   MyAutoformatRule,
   MyEditor,
 } from '@decipad/editor-types';
@@ -30,20 +28,6 @@ const convertPrecedingTextToBubble = (editor: MyEditor): void => {
   });
 };
 
-const convertPrecedingTextToInlineNumber = (editor: MyEditor): void => {
-  requireCollapsedSelection(editor);
-
-  const emptyElement: Omit<InlineNumberElement, 'id'> = {
-    type: ELEMENT_INLINE_NUMBER,
-    name: '',
-    children: [{ text: `${Math.floor(Math.random() * 5000)}` }],
-  };
-
-  insertNodes(editor, emptyElement as InlineNumberElement, {
-    match: isText,
-  });
-};
-
 export const autoformatBubbles: MyAutoformatRule[] = isEnabled('INLINE_BUBBLES')
   ? [
       {
@@ -53,15 +37,6 @@ export const autoformatBubbles: MyAutoformatRule[] = isEnabled('INLINE_BUBBLES')
         match: '+',
         query: doesSelectionAllowTextStyling,
         format: convertPrecedingTextToBubble,
-      },
-
-      {
-        mode: 'block',
-        type: ELEMENT_INLINE_NUMBER,
-        triggerAtBlockStart: false,
-        match: '§',
-        query: doesSelectionAllowTextStyling,
-        format: convertPrecedingTextToInlineNumber,
       },
     ]
   : [];
