@@ -2,6 +2,7 @@ import {
   EditorChangeContextProvider,
   EditorReadOnlyContext,
   EditorBlockParentRefProvider,
+  useChecklist,
 } from '@decipad/react-contexts';
 import { atoms, organisms, LoadingFilter } from '@decipad/ui';
 import { RefObject, useCallback, useRef, useState } from 'react';
@@ -51,6 +52,7 @@ export const Editor = (props: EditorProps) => {
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
   const { onRefChange } = useAutoAnimate();
+  const checklist = useChecklist();
 
   if (!loaded || !editor) {
     return <atoms.EditorPlaceholder />;
@@ -78,7 +80,7 @@ export const Editor = (props: EditorProps) => {
                   history: true,
                 }}
               >
-                <organisms.StarterChecklist show={true} />
+                <organisms.StarterChecklist checklist={checklist} show={true} />
                 <InsidePlate {...props} containerRef={containerRef} />
               </Plate>
             </div>

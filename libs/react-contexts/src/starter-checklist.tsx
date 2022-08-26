@@ -12,9 +12,9 @@ import confetti from 'canvas-confetti';
 import { BaseElement } from '@decipad/editor-types';
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 
-type ComponentList = 'widget' | 'textCreation' | 'codelineCreation';
+export type ComponentList = 'widget' | 'textCreation' | 'codelineCreation';
 
-export interface StarterChecklist {
+export interface StarterChecklistType {
   items: Record<
     ComponentList,
     {
@@ -30,10 +30,11 @@ export type StarterChecklistActions = {
 };
 
 const reducer = (
-  state: StarterChecklist,
+  state: StarterChecklistType,
   action: StarterChecklistActions
-): StarterChecklist => {
+): StarterChecklistType => {
   const newState = { ...state };
+
   switch (action.type) {
     case 'element interaction':
       if (action.element.type === 'exp' && !newState.items.widget.state) {
@@ -63,7 +64,7 @@ const reducer = (
   return state;
 };
 
-const initialValue: StarterChecklist = {
+const initialValue: StarterChecklistType = {
   items: {
     widget: {
       text: 'Interact with a widget',
@@ -80,7 +81,7 @@ const initialValue: StarterChecklist = {
   },
 };
 
-const StarterContext = createContext<StarterChecklist>(initialValue);
+const StarterContext = createContext<StarterChecklistType>(initialValue);
 
 export const StarterChecklistContextProvider: FC<{
   loaded?: boolean;

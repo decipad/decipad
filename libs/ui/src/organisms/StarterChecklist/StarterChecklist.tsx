@@ -1,4 +1,4 @@
-import { useChecklist } from '@decipad/react-contexts';
+import { StarterChecklistType } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { nanoid } from 'nanoid';
 import { FC, useState } from 'react';
@@ -57,13 +57,15 @@ const checklistStyles = css({
 });
 
 export interface StarterChecklistProps {
+  checklist: StarterChecklistType;
   readonly show: boolean;
 }
 
-export const StarterChecklist: FC<StarterChecklistProps> = ({ show }) => {
+export const StarterChecklist: FC<StarterChecklistProps> = ({
+  checklist,
+  show,
+}) => {
   const [hide, setHide] = useState(false);
-
-  const checklist = useChecklist();
 
   return (
     <div
