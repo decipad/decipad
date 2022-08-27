@@ -1,5 +1,5 @@
-// @ts-nocheck
 /* eslint-disable no-restricted-globals */
+import './utils/workerPolyfills';
 import { tryImport } from '@decipad/import';
 import { Result } from '@decipad/computer';
 import { RPC } from '@mixer/postmessage-rpc';
@@ -12,27 +12,6 @@ import type {
   Subscription,
   SubscriptionId,
 } from './types';
-
-// worker poolyfill shenanigans
-global.document = {
-  documentElement: {
-    currentStyle: 'fake',
-  },
-};
-global.window = {
-  navigator: {
-    platform: 'fake',
-  },
-  addEventListener: () => undefined,
-};
-global.Element = {
-  prototype: {
-    matches: () => false,
-  },
-};
-// lolworker
-global.requestAnimationFrame = (cb) => setTimeout(cb, 0);
-global.cancelAnimationFrame = (timer) => clearTimeout(timer);
 
 const rpc = new RPC({
   target: {
@@ -126,35 +105,10 @@ const hasCircularDependency = (subscriptionRequest: Subscription): boolean => {
   return false;
 };
 
-const subscribe = async (params: SubscribeParams) => {
-  const subscriptionId = nanoid();
-  const subscription = { params, notify: notify(subscriptionId) };
-  try {
-    subscriptions.set(subscriptionId, subscription);
-    if (params.source === 'decipad') {
-      const { startNotebook } = await import('./notebook');
-      await startNotebook(subscription, observe(subscriptionId));
-    } else {
-      schedule(subscriptionId);
-      setTimeout(() => {
-        tryImportHere(subscriptionId);
-      }, 0);
-    }
-    return subscriptionId;
-  } catch (err) {
-    console.error(
-      `Worker: error caught on subscribe for url ${params.url}: ${
-        (err as Error).message
-      }`,
-      err
-    );
-    throw err;
-  }
-};
-
 const observe =
   (parentSubscriptionId: string): Observe =>
-  async (subscriptionRequest: Subscription) => {
+  async (subscriptionRequest: Subscription, throwOnError = false) => {
+    console.log('Observe', subscriptionRequest);
     try {
       if (hasCircularDependency(subscriptionRequest)) {
         throw new Error(
@@ -173,6 +127,10 @@ const observe =
         },
       };
     } catch (err) {
+      if (throwOnError) {
+        throw err;
+      }
+      console.error(err);
       rpc.call('notify', {
         subscriptionId: parentSubscriptionId,
         error: (err as Error).message,
@@ -180,6 +138,40 @@ const observe =
     }
     return undefined;
   };
+
+const onError =
+  (subscriptionId: string, params: SubscribeParams) =>
+  (err: Error): void => {
+    console.error(
+      `Worker: error caught on worker ${params.url}: ${(err as Error).message}`,
+      err
+    );
+    rpc.call('notify', {
+      subscriptionId,
+      error: (err as Error).message,
+    });
+  };
+
+const subscribe = async (params: SubscribeParams) => {
+  const subscriptionId = nanoid();
+  const subscription = { params, notify: notify(subscriptionId) };
+  subscriptions.set(subscriptionId, subscription);
+  if (params.source === 'decipad') {
+    const { startNotebook } = await import('./notebook');
+    await startNotebook(
+      subscription,
+      observe(subscriptionId),
+      onError(subscriptionId, params)
+    );
+    console.log('subscribed to', params);
+  } else {
+    schedule(subscriptionId);
+    setTimeout(() => {
+      tryImportHere(subscriptionId);
+    }, 0);
+  }
+  return subscriptionId;
+};
 
 rpc.expose<SubscribeParams>('subscribe', subscribe);
 

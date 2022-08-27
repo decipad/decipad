@@ -15,6 +15,7 @@ export interface LiveConnectionProps {
   source?: ImportElementSource;
   useFirstRowAsHeader?: boolean;
   columnTypeCoercions: Array<ColumnTypeCoercion>;
+  timeoutMs?: number;
 }
 
 export const useLiveConnectionResponse = ({
@@ -23,6 +24,7 @@ export const useLiveConnectionResponse = ({
   options,
   useFirstRowAsHeader,
   columnTypeCoercions,
+  timeoutMs = 5000,
 }: LiveConnectionProps): LiveConnectionResponseResult => {
   const worker = useLiveConnectionWorker();
   const [error, setError] = useState<Error | undefined>();
@@ -46,6 +48,7 @@ export const useLiveConnectionResponse = ({
             }
           );
         } catch (err) {
+          console.error(err);
           setError(err as Error);
         }
       }
@@ -65,6 +68,15 @@ export const useLiveConnectionResponse = ({
       setError(new Error(ev.message));
     });
   }, [worker?.worker]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (!result && !error) {
+        setError(new Error("Could not find the result you're looking for"));
+      }
+    }, timeoutMs);
+    return () => clearTimeout(timeout);
+  }, [error, result, timeoutMs]);
 
   return { error, result };
 };

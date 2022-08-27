@@ -19,6 +19,7 @@ export interface LiveConnectionProps {
   source?: ImportElementSource;
   useFirstRowAsHeader?: boolean;
   columnTypeCoercions: Array<ColumnTypeCoercion>;
+  timeoutMs?: number;
 }
 
 export const useLiveConnection = ({
@@ -30,6 +31,7 @@ export const useLiveConnection = ({
   externalData,
   useFirstRowAsHeader,
   columnTypeCoercions,
+  timeoutMs,
 }: LiveConnectionProps): LiveConnectionResult => {
   const { error, result } = useLiveConnectionResponse({
     url,
@@ -37,6 +39,7 @@ export const useLiveConnection = ({
     source,
     useFirstRowAsHeader,
     columnTypeCoercions,
+    timeoutMs,
   });
 
   useEffect(() => {

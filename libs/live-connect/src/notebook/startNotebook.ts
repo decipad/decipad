@@ -9,7 +9,7 @@ import { editorToProgram } from '@decipad/editor-language-elements';
 import { Computer, IdentifiedResult } from '@decipad/computer';
 import type { Observe, Subscription } from '../types';
 import { liveConnections } from './liveConnections';
-import { resultMapToInjectableExternalDataMap } from '../utils/resultMapToInjectableExternalDataMap';
+import { connectionResultMapToInjectableExternalDataMap } from '../utils/resultMapToInjectableExternalDataMap';
 
 const debounceGetValueMs = 500;
 
@@ -35,11 +35,15 @@ const getURLComponents = (source: string): GetURLComponentsResult => {
   return { docId, blockId };
 };
 
+export type OnErrorCallback = (error: Error) => void;
+
 export const startNotebook = async (
   subscription: Subscription,
-  observeExternal: Observe
+  observeExternal: Observe,
+  onError: OnErrorCallback
 ): Promise<void> => {
   const { docId, blockId } = getURLComponents(subscription.params.url);
+  console.log('starting notebook for', docId, blockId);
   const syncEditor = createDocSyncEditor(createEditor() as MyEditor, docId, {
     readOnly: true,
   });
@@ -64,7 +68,7 @@ export const startNotebook = async (
   } = liveConnections(observeExternal);
 
   const getValue = debounce(async () => {
-    const externalData = resultMapToInjectableExternalDataMap(
+    const externalData = connectionResultMapToInjectableExternalDataMap(
       getExternalData$.getValue()
     );
     const program = await editorToProgram(syncEditor, computer, externalData);
@@ -75,8 +79,9 @@ export const startNotebook = async (
   }, debounceGetValueMs);
 
   const externalDataSubscription = getExternalData$.subscribe((data) => {
+    console.log('external data:', data);
     if (data.has(blockId)) {
-      subscription.notify(getDefined(data.get(blockId)));
+      subscription.notify(getDefined(data.get(blockId)).result);
     }
     getValue();
   });
@@ -101,8 +106,12 @@ export const startNotebook = async (
   const { onChange } = syncEditor;
   syncEditor.onChange = () => {
     (async () => {
-      await updateLiveConnections(syncEditor.children);
-      getValue();
+      try {
+        await updateLiveConnections(syncEditor.children);
+        getValue();
+      } catch (err) {
+        onError(err as Error);
+      }
     })();
 
     onChange();

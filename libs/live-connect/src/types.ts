@@ -1,5 +1,9 @@
 import { SubscriptionLike } from 'rxjs';
-import { ColumnTypeCoercion, ImportElementSource } from '@decipad/editor-types';
+import {
+  ColumnTypeCoercion,
+  ImportElementSource,
+  LiveConnectionElement,
+} from '@decipad/editor-types';
 import { Result } from '@decipad/computer';
 
 export type SubscriptionId = string;
@@ -44,5 +48,11 @@ export interface Subscription {
 }
 
 export type Observe = (
-  subscription: Subscription
+  subscription: Subscription,
+  throwOnError?: boolean
 ) => Promise<SubscriptionLike | undefined>;
+
+export type ConnectionResult = {
+  source: LiveConnectionElement;
+  result: Result.Result;
+};

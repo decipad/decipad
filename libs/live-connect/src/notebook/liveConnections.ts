@@ -5,18 +5,19 @@ import {
   MyValue,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { Result } from '@decipad/computer';
 import { BehaviorSubject, SubscriptionLike } from 'rxjs';
-import { Observe } from '../types';
+import { ConnectionResult, Observe } from '../types';
 
 type LiveConnectionElementWithConnections = LiveConnectionElement & {
-  results?: {
-    subject: BehaviorSubject<Result.Result | undefined>;
+  result?: {
+    subject: BehaviorSubject<ConnectionResult | undefined>;
     subscription: SubscriptionLike;
   };
 };
 
-type Connections = Map<string, LiveConnectionElementWithConnections>;
+type BlockId = string;
+
+type Connections = Map<BlockId, LiveConnectionElementWithConnections>;
 
 const isLiveConnection = (block: AnyElement): boolean => {
   return block.type === ELEMENT_LIVE_CONNECTION;
@@ -32,26 +33,33 @@ const diffAndProcessNew = async (
     ([key]) => !oldConnections.has(key)
   );
   for (const [key, conn] of connectionsToAdd) {
-    const subject = new BehaviorSubject<Result.Result | undefined>(undefined);
+    console.log('adding connection', key, conn);
+    const subject = new BehaviorSubject<ConnectionResult | undefined>(
+      undefined
+    );
     // eslint-disable-next-line no-await-in-loop
-    const subscription = await observeExternal({
-      params: {
-        url: conn.url,
-        source: conn.source,
-        useFirstRowAsHeader: conn.isFirstRowHeaderRow,
-        columnTypeCoercions: conn.columnTypeCoercions,
+    const subscription = await observeExternal(
+      {
+        params: {
+          url: conn.url,
+          source: conn.source,
+          useFirstRowAsHeader: conn.isFirstRowHeaderRow,
+          columnTypeCoercions: conn.columnTypeCoercions,
+        },
+        notify: (result) => subject.next({ source: conn, result }),
       },
-      notify: (result) => subject.next(result),
-    });
+      true
+    );
     if (subscription) {
       newConnectionsResult.set(key, {
         ...conn,
-        results: {
+        result: {
           subject,
           subscription,
         },
       });
     }
+    console.log('added connection', key, conn);
   }
 
   return newConnectionsResult;
@@ -66,7 +74,7 @@ const diffAndUnsubscribeOld = (
   );
 
   for (const [, sub] of old) {
-    sub.results?.subscription.unsubscribe();
+    sub.result?.subscription.unsubscribe();
   }
 };
 
@@ -89,15 +97,15 @@ const diffAndProcess = async (
 interface LiveConnections {
   update: (value: MyValue) => Promise<void>;
   destroy: () => void;
-  getExternalData$: BehaviorSubject<Map<string, Result.Result>>;
+  getExternalData$: BehaviorSubject<Map<string, ConnectionResult>>;
 }
 
 export const liveConnections = (observe: Observe): LiveConnections => {
   let connections: Connections = new Map();
   const subscriptions: Map<string, SubscriptionLike> = new Map();
-  const results: Map<string, Result.Result> = new Map();
+  const results: Map<string, ConnectionResult> = new Map();
 
-  const getExternalData$ = new BehaviorSubject<Map<string, Result.Result>>(
+  const getExternalData$ = new BehaviorSubject<Map<string, ConnectionResult>>(
     new Map()
   );
 
@@ -116,10 +124,14 @@ export const liveConnections = (observe: Observe): LiveConnections => {
       observe
     );
 
+    console.log(`has ${connections.size} connections`);
+
     // subscribe to new connections
     for (const [key, conn] of connections) {
       if (!subscriptions.has(key)) {
-        const newSubscription = conn.results?.subject.subscribe((result) => {
+        console.log(`creating new subscription for ${key}`);
+        const newSubscription = conn.result?.subject.subscribe((result) => {
+          console.log('have result', result);
           if (result) {
             results.set(key, result);
           } else {
@@ -129,6 +141,12 @@ export const liveConnections = (observe: Observe): LiveConnections => {
         });
         if (newSubscription) {
           subscriptions.set(key, newSubscription);
+        }
+        // retrieve and expose current value
+        const currentValue = conn.result?.subject.getValue();
+        if (currentValue) {
+          results.set(key, currentValue);
+          getExternalData$.next(results);
         }
       }
     }
