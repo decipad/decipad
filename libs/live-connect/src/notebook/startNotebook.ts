@@ -9,7 +9,7 @@ import { editorToProgram } from '@decipad/editor-language-elements';
 import { Computer, IdentifiedResult } from '@decipad/computer';
 import type { Observe, Subscription } from '../types';
 import { liveConnections } from './liveConnections';
-import { connectionResultMapToInjectableExternalDataMap } from '../utils/resultMapToInjectableExternalDataMap';
+import { connectionResultMapToInjectableExternalDataMap } from '../utils/connectionResultMapToInjectableExternalDataMap';
 
 const debounceGetValueMs = 500;
 
