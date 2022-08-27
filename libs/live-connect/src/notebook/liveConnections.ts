@@ -46,7 +46,10 @@ const diffAndProcessNew = async (
           useFirstRowAsHeader: conn.isFirstRowHeaderRow,
           columnTypeCoercions: conn.columnTypeCoercions,
         },
-        notify: (result) => subject.next({ source: conn, result }),
+        notify: (result) => {
+          console.log('getting notified of result', result);
+          subject.next({ source: conn, result });
+        },
       },
       true
     );
@@ -153,7 +156,9 @@ export const liveConnections = (observe: Observe): LiveConnections => {
 
     // unsubscribe from old connections
     for (const [key, sub] of subscriptions) {
+      console;
       if (!connections.has(key)) {
+        console.log(`unsubscribing from ${key}`);
         sub.unsubscribe();
         subscriptions.delete(key);
       }
@@ -161,6 +166,7 @@ export const liveConnections = (observe: Observe): LiveConnections => {
   };
 
   const destroy = () => {
+    console.log('liveConnections.destroy');
     for (const [, sub] of subscriptions) {
       sub.unsubscribe();
     }

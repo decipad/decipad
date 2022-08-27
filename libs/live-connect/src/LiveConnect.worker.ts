@@ -74,6 +74,7 @@ const notify = (subscriptionId: string) => {
     if (!dequal(lastResult, result)) {
       lastResult = result;
       const newResponse = createRPCResponse(result);
+      console.log('worker: notifying client', newResponse);
       await rpc.call('notify', { subscriptionId, newResponse });
     }
   };
@@ -115,7 +116,8 @@ const observe =
           `Circular dependency detected for ${subscriptionRequest.params.url}`
         );
       }
-      const subscriptionId = await subscribe(subscriptionRequest.params);
+      const subscriptionId = nanoid();
+      await subscribeInternal(subscriptionId, subscriptionRequest);
       let closed = false;
       return {
         get closed() {
@@ -152,10 +154,12 @@ const onError =
     });
   };
 
-const subscribe = async (params: SubscribeParams) => {
-  const subscriptionId = nanoid();
-  const subscription = { params, notify: notify(subscriptionId) };
+const subscribeInternal = async (
+  subscriptionId: string,
+  subscription: Subscription
+) => {
   subscriptions.set(subscriptionId, subscription);
+  const { params } = subscription;
   if (params.source === 'decipad') {
     const { startNotebook } = await import('./notebook');
     await startNotebook(
@@ -170,12 +174,20 @@ const subscribe = async (params: SubscribeParams) => {
       tryImportHere(subscriptionId);
     }, 0);
   }
+};
+
+const subscribe = async (params: SubscribeParams) => {
+  const subscriptionId = nanoid();
+  const subscription: Subscription = { params, notify: notify(subscriptionId) };
+  await subscribeInternal(subscriptionId, subscription);
+
   return subscriptionId;
 };
 
 rpc.expose<SubscribeParams>('subscribe', subscribe);
 
 rpc.expose<UnsubscribeParams>('unsubscribe', async ({ subscriptionId }) => {
+  console.log('Worker: unsubscribing from', subscriptionId);
   unsubscribe(subscriptionId);
 });
 

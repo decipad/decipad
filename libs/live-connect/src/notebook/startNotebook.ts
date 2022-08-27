@@ -57,6 +57,7 @@ export const startNotebook = async (
     )
     .subscribe((result: IdentifiedResult) => {
       if (result && result.results.length > 0) {
+        console.log(`emitting result for ${docId} :`, result.results[0]);
         subscription.notify(result.results[0]);
       }
     });
@@ -93,6 +94,7 @@ export const startNotebook = async (
       return closed;
     },
     unsubscribe: () => {
+      console.log('startNotebook: unsubscribe');
       closed = true;
       externalDataSubscription.unsubscribe();
       unsubscribe();
@@ -115,5 +117,6 @@ export const startNotebook = async (
     })();
 
     onChange();
+    console.log(`notebook ${docId} onChange`, syncEditor.children);
   };
 };
