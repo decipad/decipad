@@ -33,7 +33,6 @@ const diffAndProcessNew = async (
     ([key]) => !oldConnections.has(key)
   );
   for (const [key, conn] of connectionsToAdd) {
-    console.log('adding connection', key, conn);
     const subject = new BehaviorSubject<ConnectionResult | undefined>(
       undefined
     );
@@ -47,7 +46,6 @@ const diffAndProcessNew = async (
           columnTypeCoercions: conn.columnTypeCoercions,
         },
         notify: (result) => {
-          console.log('getting notified of result', result);
           subject.next({ source: conn, result });
         },
       },
@@ -62,7 +60,6 @@ const diffAndProcessNew = async (
         },
       });
     }
-    console.log('added connection', key, conn);
   }
 
   return newConnectionsResult;
@@ -127,14 +124,10 @@ export const liveConnections = (observe: Observe): LiveConnections => {
       observe
     );
 
-    console.log(`has ${connections.size} connections`);
-
     // subscribe to new connections
     for (const [key, conn] of connections) {
       if (!subscriptions.has(key)) {
-        console.log(`creating new subscription for ${key}`);
         const newSubscription = conn.result?.subject.subscribe((result) => {
-          console.log('have result', result);
           if (result) {
             results.set(key, result);
           } else {
@@ -156,9 +149,7 @@ export const liveConnections = (observe: Observe): LiveConnections => {
 
     // unsubscribe from old connections
     for (const [key, sub] of subscriptions) {
-      console;
       if (!connections.has(key)) {
-        console.log(`unsubscribing from ${key}`);
         sub.unsubscribe();
         subscriptions.delete(key);
       }
@@ -166,7 +157,6 @@ export const liveConnections = (observe: Observe): LiveConnections => {
   };
 
   const destroy = () => {
-    console.log('liveConnections.destroy');
     for (const [, sub] of subscriptions) {
       sub.unsubscribe();
     }

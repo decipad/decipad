@@ -43,7 +43,6 @@ export const startNotebook = async (
   onError: OnErrorCallback
 ): Promise<void> => {
   const { docId, blockId } = getURLComponents(subscription.params.url);
-  console.log('starting notebook for', docId, blockId);
   const syncEditor = createDocSyncEditor(createEditor() as MyEditor, docId, {
     readOnly: true,
   });
@@ -57,7 +56,6 @@ export const startNotebook = async (
     )
     .subscribe((result: IdentifiedResult) => {
       if (result && result.results.length > 0) {
-        console.log(`emitting result for ${docId} :`, result.results[0]);
         subscription.notify(result.results[0]);
       }
     });
@@ -80,7 +78,6 @@ export const startNotebook = async (
   }, debounceGetValueMs);
 
   const externalDataSubscription = getExternalData$.subscribe((data) => {
-    console.log('external data:', data);
     if (data.has(blockId)) {
       subscription.notify(getDefined(data.get(blockId)).result);
     }
@@ -94,7 +91,6 @@ export const startNotebook = async (
       return closed;
     },
     unsubscribe: () => {
-      console.log('startNotebook: unsubscribe');
       closed = true;
       externalDataSubscription.unsubscribe();
       unsubscribe();
@@ -117,6 +113,5 @@ export const startNotebook = async (
     })();
 
     onChange();
-    console.log(`notebook ${docId} onChange`, syncEditor.children);
   };
 };

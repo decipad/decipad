@@ -74,7 +74,6 @@ const notify = (subscriptionId: string) => {
     if (!dequal(lastResult, result)) {
       lastResult = result;
       const newResponse = createRPCResponse(result);
-      console.log('worker: notifying client', newResponse);
       await rpc.call('notify', { subscriptionId, newResponse });
     }
   };
@@ -109,7 +108,6 @@ const hasCircularDependency = (subscriptionRequest: Subscription): boolean => {
 const observe =
   (parentSubscriptionId: string): Observe =>
   async (subscriptionRequest: Subscription, throwOnError = false) => {
-    console.log('Observe', subscriptionRequest);
     try {
       if (hasCircularDependency(subscriptionRequest)) {
         throw new Error(
@@ -132,7 +130,6 @@ const observe =
       if (throwOnError) {
         throw err;
       }
-      console.error(err);
       rpc.call('notify', {
         subscriptionId: parentSubscriptionId,
         error: (err as Error).message,
@@ -167,7 +164,6 @@ const subscribeInternal = async (
       observe(subscriptionId),
       onError(subscriptionId, params)
     );
-    console.log('subscribed to', params);
   } else {
     schedule(subscriptionId);
     setTimeout(() => {
@@ -187,7 +183,6 @@ const subscribe = async (params: SubscribeParams) => {
 rpc.expose<SubscribeParams>('subscribe', subscribe);
 
 rpc.expose<UnsubscribeParams>('unsubscribe', async ({ subscriptionId }) => {
-  console.log('Worker: unsubscribing from', subscriptionId);
   unsubscribe(subscriptionId);
 });
 
