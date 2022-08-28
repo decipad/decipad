@@ -8,8 +8,20 @@ import {
   UserInteraction,
 } from '@decipad/react-contexts';
 import { useSelected } from 'slate-react';
-import { ImportElementSource, useTEditorRef } from '@decipad/editor-types';
+import {
+  ImportElementSource,
+  MyElement,
+  useTEditorRef,
+} from '@decipad/editor-types';
 import { useWindowListener } from '@decipad/react-utils';
+import {
+  findNode,
+  findNodePath,
+  getNodeString,
+  insertText,
+  isText,
+  removeNodes,
+} from '@udecode/plate';
 import { insertImport } from './insertImport';
 import { insertLiveConnection } from './insertLiveConnection';
 
@@ -19,7 +31,9 @@ interface UseInteractiveMenuResult {
   onInteractionMenuExecute: (action: string) => void;
 }
 
-export const useInteractiveMenu = (): UseInteractiveMenuResult => {
+export const useInteractiveMenu = (
+  element: MyElement
+): UseInteractiveMenuResult => {
   const editor = useTEditorRef();
   const computer = useComputer();
   const [showInteractionMenu, setShowInteractionMenu] = useState(false);
@@ -45,6 +59,34 @@ export const useInteractiveMenu = (): UseInteractiveMenuResult => {
       setShowInteractionMenu(false);
     }
   }, [interaction, interactionsSource, selected, showInteractionMenu]);
+
+  const cleanupAfterCommand = useCallback(
+    (inter: UserInteraction | undefined) => {
+      if (inter && inter.type === 'pasted-link') {
+        const path = findNodePath(editor, element);
+        if (path) {
+          const entry = findNode(editor, {
+            at: path,
+            match: (node) =>
+              isText(node) && getNodeString(node).includes(inter.url),
+          });
+          if (entry) {
+            const [node, nodePath] = entry;
+            const textAfterUrlRemoval = getNodeString(node).replace(
+              inter.url,
+              ''
+            );
+            if (textAfterUrlRemoval) {
+              insertText(editor, textAfterUrlRemoval, { at: nodePath });
+            } else {
+              removeNodes(editor, { at: nodePath });
+            }
+          }
+        }
+      }
+    },
+    [editor, element]
+  );
 
   const onInteractionMenuExecute = useCallback(
     (command: string) => {
@@ -77,8 +119,9 @@ export const useInteractiveMenu = (): UseInteractiveMenuResult => {
           }
         }
       }
+      cleanupAfterCommand(lastInterestingUserInteraction);
     },
-    [computer, editor, lastInterestingUserInteraction]
+    [cleanupAfterCommand, computer, editor, lastInterestingUserInteraction]
   );
 
   const onKeyDown = useCallback(

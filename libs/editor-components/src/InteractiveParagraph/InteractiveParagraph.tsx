@@ -30,7 +30,7 @@ export const InteractiveParagraph =
 
     // interactions
     const { showInteractionMenu, onInteractionMenuExecute, source } =
-      useInteractiveMenu();
+      useInteractiveMenu(paragraphElement);
 
     if (showSlashCommands) {
       return (
