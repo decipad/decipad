@@ -18,9 +18,16 @@ import {
   safeDelete,
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
+import { Result } from '@decipad/computer';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
-import { findNodePath, PlateEditor, serializeHtml } from '@udecode/plate';
+import {
+  findNodePath,
+  getNodeString,
+  PlateEditor,
+  serializeHtml,
+  insertText,
+} from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { useCallback, useState } from 'react';
@@ -108,6 +115,16 @@ export const VariableDef: PlateComponent = ({
     'coerceToType'
   );
 
+  const onChangeValue = useCallback(
+    (value: Result.OneResult | undefined) => {
+      const path = findNodePath(editor, element);
+      if (path) {
+        insertText(editor, value?.toString() ?? '', { at: [...path, 1] });
+      }
+    },
+    [editor, element]
+  );
+
   if (deleted) {
     return <></>;
   }
@@ -147,6 +164,8 @@ export const VariableDef: PlateComponent = ({
           readOnly={readOnly}
           type={element.coerceToType ?? inferredType}
           onChangeType={onChangeType}
+          value={getNodeString(element.children[1])}
+          onChangeValue={onChangeValue}
         >
           {children}
         </organisms.VariableEditor>

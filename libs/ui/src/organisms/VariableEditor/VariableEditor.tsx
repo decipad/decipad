@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
 import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
-import { SerializedType } from '@decipad/computer';
+import { SerializedType, Result } from '@decipad/computer';
 import { noop } from 'lodash';
-import { AddNew } from '../../atoms';
+import { AddNew, Toggle } from '../../atoms';
 import { Ellipsis, Virus } from '../../icons';
 import { blockAlignment } from '../../styles';
 import {
@@ -112,6 +112,10 @@ const variableNameStyles = css({
   },
 });
 
+const booleanWrapperStyles = css({
+  display: 'none',
+});
+
 interface VariableEditorProps
   extends Pick<ComponentProps<typeof AddNew>, 'onAdd'>,
     Omit<ComponentProps<typeof VariableEditorMenu>, 'trigger'> {
@@ -120,6 +124,8 @@ interface VariableEditorProps
   readOnly?: boolean;
   type?: SerializedType;
   onChangeType?: (type: SerializedType | undefined) => void;
+  value?: Result.OneResult;
+  onChangeValue?: (value: Result.OneResult | undefined) => void;
 }
 
 export const VariableEditor = ({
@@ -129,6 +135,8 @@ export const VariableEditor = ({
   color = 'Sulu',
   type,
   onChangeType = noop,
+  value,
+  onChangeValue = noop,
   ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
@@ -166,7 +174,14 @@ export const VariableEditor = ({
               </div>
             </>
           </div>
-          {childrenArray.slice(1)}
+          {type?.kind === 'boolean' ? (
+            <div contentEditable={false}>
+              <Toggle active={value === 'true'} onChange={onChangeValue} />
+              <div css={booleanWrapperStyles}>{childrenArray.slice(1)}</div>
+            </div>
+          ) : (
+            childrenArray.slice(1)
+          )}
         </div>
       </div>
       <div css={addNewWrapperStyles} contentEditable={false}>
