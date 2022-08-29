@@ -1,4 +1,7 @@
-import { DraggableBlock } from '@decipad/editor-components';
+import {
+  DraggableBlock,
+  useTextTypeInference,
+} from '@decipad/editor-components';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
@@ -98,6 +101,8 @@ export const VariableDef: PlateComponent = ({
     'step'
   );
 
+  const inferredType = useTextTypeInference(element.children[1]);
+
   if (deleted) {
     return <></>;
   }
@@ -135,6 +140,7 @@ export const VariableDef: PlateComponent = ({
           }
           color={color as AvailableSwatchColor}
           readOnly={readOnly}
+          inferredType={inferredType}
         >
           {children}
         </organisms.VariableEditor>

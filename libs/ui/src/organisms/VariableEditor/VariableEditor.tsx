@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
-import { Children, ComponentProps, FC, ReactNode } from 'react';
+import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
+import { SerializedType } from '@decipad/computer';
 import { AddNew } from '../../atoms';
 import { Ellipsis } from '../../icons';
 import { blockAlignment } from '../../styles';
@@ -13,7 +14,7 @@ import {
   white,
 } from '../../primitives';
 import { VariableEditorMenu } from '..';
-import { AvailableSwatchColor, baseSwatches } from '../../utils';
+import { AvailableSwatchColor, baseSwatches, getTypeIcon } from '../../utils';
 
 const leftBarSize = 6;
 
@@ -116,6 +117,7 @@ interface VariableEditorProps
   children?: ReactNode;
   color?: AvailableSwatchColor;
   readOnly?: boolean;
+  inferredType?: SerializedType;
 }
 
 export const VariableEditor = ({
@@ -123,32 +125,41 @@ export const VariableEditor = ({
   onAdd,
   readOnly = false,
   color = 'Sulu',
+  inferredType = { kind: 'nothing' },
   ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
+  const Icon = useMemo(() => getTypeIcon(inferredType), [inferredType]);
 
   return (
     <div css={spacingStyles}>
       <div css={wrapperStyles(baseSwatches[color].rgb)}>
         <div css={widgetWrapperStyles}>
           <div css={headerWrapperStyles}>
-            <div css={variableNameStyles}>{childrenArray[0]}</div>
-            <div contentEditable={false} css={iconWrapperStyles}>
-              {!readOnly && (
-                // TS can't tell which variant of the union type that composes VariableEditorMenu
-                // is being used at any given moment but we're using these type definitions on
-                // VariableEditor's typings, so we know things will be ok in the end, we just need
-                // TS to shut up.
-                <VariableEditorMenu
-                  {...(menuProps as ComponentProps<typeof VariableEditorMenu>)}
-                  trigger={
-                    <button css={buttonWrapperStyles}>
-                      <Ellipsis />
-                    </button>
-                  }
-                />
-              )}
-            </div>
+            <>
+              <div css={variableNameStyles}>{childrenArray[0]}</div>
+              <span contentEditable={false} css={iconWrapperStyles}>
+                <Icon />
+              </span>
+              <div contentEditable={false} css={iconWrapperStyles}>
+                {!readOnly && (
+                  // TS can't tell which variant of the union type that composes VariableEditorMenu
+                  // is being used at any given moment but we're using these type definitions on
+                  // VariableEditor's typings, so we know things will be ok in the end, we just need
+                  // TS to shut up.
+                  <VariableEditorMenu
+                    {...(menuProps as ComponentProps<
+                      typeof VariableEditorMenu
+                    >)}
+                    trigger={
+                      <button css={buttonWrapperStyles}>
+                        <Ellipsis />
+                      </button>
+                    }
+                  />
+                )}
+              </div>
+            </>
           </div>
           {childrenArray.slice(1)}
         </div>

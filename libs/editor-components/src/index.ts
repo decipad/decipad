@@ -13,3 +13,4 @@ export * from './Media/MediaEmbed';
 export * from './Plot';
 export * from './slash-commands';
 export * from './text';
+export * from './hooks';
