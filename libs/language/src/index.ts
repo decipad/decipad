@@ -39,7 +39,7 @@ export {
 export type { ColumnLike, Interpreter, Value } from './interpreter';
 export {
   Column,
-  Date,
+  DateValue,
   fromJS,
   Range,
   Row,
