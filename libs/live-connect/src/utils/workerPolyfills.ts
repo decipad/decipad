@@ -4,6 +4,9 @@ global.document = {
   documentElement: {
     currentStyle: 'fake',
   },
+  getElementsByTagName() {
+    return [];
+  },
 };
 global.window = {
   navigator: {
