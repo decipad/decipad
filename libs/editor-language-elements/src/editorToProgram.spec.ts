@@ -14,6 +14,8 @@ import {
   ELEMENT_TH,
   ELEMENT_TD,
   ELEMENT_INLINE_NUMBER,
+  ELEMENT_BUBBLE,
+  BubbleElement,
 } from '@decipad/editor-types';
 import { Computer, ParsedBlock, prettyPrintAST } from '@decipad/computer';
 import { createPlateEditor } from '@udecode/plate';
@@ -182,11 +184,21 @@ describe('editorToProgram', () => {
           },
         ],
       } as InlineNumberElement,
+      {
+        id: 'dcaqx',
+        type: ELEMENT_BUBBLE,
+        formula: {
+          name: 'inlineBubble',
+          expression: '2 + 2',
+        },
+        opened: false,
+        children: [{ text: '' }],
+      } as BubbleElement,
     ];
 
     const { program } = await editorToProgram(editor, new Computer());
 
-    expect(program.length).toBe(1);
+    expect(program.length).toBe(2);
 
     const [inlineNumber] = program;
 
@@ -194,6 +206,7 @@ describe('editorToProgram', () => {
       .toMatchInlineSnapshot(`
         Array [
           "xqab, unparsed-block",
+          "dcaqx, unparsed-block",
         ]
       `);
 
