@@ -55,6 +55,13 @@ html[data-theme='dark'].docusaurus-highlight-code-line {
   background-color: var(--ifm-color-primary-light);
 }
 
+/* Articles */
+.article{
+  max-width: 960px;
+  margin: 0px auto;
+  width: 100%;
+}
+
 /* General typography */
 h1 {
   font-style: normal;
@@ -292,12 +299,6 @@ table tr:nth-child(2n) {
     var(--ifm-color-emphasis-200) 0%,
     var(--ifm-color-emphasis-100) 100%
   );
-}
-
-.article{
-  max-width: 960px;
-  margin: 0px auto;
-  width: 100%;
 }
 
 @media only screen and (max-width: 652px) {

@@ -2,7 +2,7 @@
 sidebar_position: 40
 ---
 
-# Unit quality
+# Unit Quality
 
 Besides a quantity, units can also have a quality.
 

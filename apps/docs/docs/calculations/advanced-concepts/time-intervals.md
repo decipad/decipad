@@ -2,7 +2,7 @@
 sidebar_position: 120
 ---
 
-# Time intervals
+# Time Intervals
 
 ## What they are
 
