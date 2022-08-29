@@ -40,15 +40,11 @@ export function toTable(
   options: ImportOptions
 ): Result.Result<'table'> {
   const { columnNames, columnValues } = withColumnNames(data, options);
-  const columnTypes = columnValues.map((col, colIndex): SerializedType => {
-    const coercion = options.columnTypeCoercions?.find(
-      (coherce) => coherce.columnIndex === colIndex
-    );
-    if (coercion) {
-      return coercion.type as SerializedType;
-    }
-    return columnType(col);
-  });
+  const columnTypes = columnValues.map(
+    (col, colIndex): SerializedType =>
+      (options.columnTypeCoercions?.[colIndex] as SerializedType) ??
+      columnType(col)
+  );
   return {
     type: {
       kind: 'table',
@@ -72,7 +68,7 @@ function toValue(
   return columnValues.map((col, colIndex) => {
     const type = columnTypes[colIndex];
     return col.map((elem) => {
-      switch (type.kind) {
+      switch (type?.kind) {
         case 'number':
           return new Fraction(elem as number);
         case 'date':

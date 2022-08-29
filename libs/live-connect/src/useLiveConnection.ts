@@ -5,7 +5,11 @@ import {
   deserializeType,
   Computer,
 } from '@decipad/computer';
-import { ColumnTypeCoercion, ImportElementSource } from '@decipad/editor-types';
+import {
+  ColIndex,
+  ImportElementSource,
+  TableCellType,
+} from '@decipad/editor-types';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
 
 export interface LiveConnectionResult {
@@ -19,7 +23,7 @@ export interface LiveConnectionProps {
   options?: RequestInit;
   source?: ImportElementSource;
   useFirstRowAsHeader?: boolean;
-  columnTypeCoercions: Array<ColumnTypeCoercion>;
+  columnTypeCoercions: Record<ColIndex, TableCellType>;
 }
 
 const resultToInjectableExternalData = (

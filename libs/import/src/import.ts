@@ -1,11 +1,15 @@
 import { Result } from '@decipad/computer';
-import { ColumnTypeCoercion, ImportElementSource } from '@decipad/editor-types';
+import {
+  ColIndex,
+  ImportElementSource,
+  TableCellType,
+} from '@decipad/editor-types';
 import { importFromUnknown } from './importFromUnknown';
 import { gsheets } from './providers';
 
 export interface ImportOptions {
   useFirstRowAsHeader?: boolean;
-  columnTypeCoercions?: Array<ColumnTypeCoercion>;
+  columnTypeCoercions?: Record<ColIndex, TableCellType>;
 }
 
 export const tryImport = (

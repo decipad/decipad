@@ -42,12 +42,10 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({ element }) => {
         setNodes<LiveConnectionElement>(
           editor,
           {
-            columnTypeCoercions: element.columnTypeCoercions
-              .filter((coh) => coh.columnIndex !== columnIndex) // remove defs for that specific column
-              .concat({
-                columnIndex,
-                type,
-              }), // add new column def
+            columnTypeCoercions: {
+              ...element.columnTypeCoercions,
+              [columnIndex]: type,
+            },
           },
           { at: path }
         );

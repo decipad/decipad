@@ -39,16 +39,13 @@ export interface LiveConnectionVarNameElement extends BaseElement {
 
 // live connection
 
-export interface ColumnTypeCoercion {
-  columnIndex: number;
-  type: TableCellType;
-}
+export type ColIndex = number;
 export interface LiveConnectionElement extends BaseElement {
   type: typeof ELEMENT_LIVE_CONNECTION;
   url: string;
   source?: ImportElementSource;
   isFirstRowHeaderRow: boolean;
-  columnTypeCoercions: Array<ColumnTypeCoercion>;
+  columnTypeCoercions: Record<ColIndex, TableCellType>;
   children: [LiveConnectionVarNameElement];
 }
 

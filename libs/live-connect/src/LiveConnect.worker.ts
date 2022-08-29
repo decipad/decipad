@@ -1,5 +1,9 @@
 /* eslint-disable no-restricted-globals */
-import { ColumnTypeCoercion, ImportElementSource } from '@decipad/editor-types';
+import {
+  ColIndex,
+  ImportElementSource,
+  TableCellType,
+} from '@decipad/editor-types';
 import { tryImport } from '@decipad/import';
 import { Result } from '@decipad/computer';
 import { RPC } from '@mixer/postmessage-rpc';
@@ -32,7 +36,7 @@ interface SubscribeParams {
   options?: RequestInit;
   pollIntervalSeconds?: number;
   useFirstRowAsHeader?: boolean;
-  columnTypeCoercions: Array<ColumnTypeCoercion>;
+  columnTypeCoercions: Record<ColIndex, TableCellType>;
 }
 
 interface UnsubscribeParams {
