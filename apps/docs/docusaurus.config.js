@@ -173,6 +173,10 @@ const config = {
                 label: 'Website',
                 to: 'https://decipad.com',
               },
+              {
+                label: 'Newsletter',
+                to: 'https://www.getrevue.co/profile/Decipad',
+              },
             ],
           },
         ],
