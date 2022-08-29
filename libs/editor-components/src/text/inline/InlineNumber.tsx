@@ -2,6 +2,10 @@ import { css } from '@emotion/react';
 import { InlineNumberElement, PlateComponent } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { brand700, cssVar } from '@decipad/ui';
+import {
+  useDeleteEmptyInlineNumber,
+  useInlineNumberSyntaxFixer,
+} from './InlineNumber.hooks';
 
 export const InlineNumber: PlateComponent = ({
   attributes,
@@ -10,6 +14,9 @@ export const InlineNumber: PlateComponent = ({
 }) => {
   const element = getDefined(rest?.element as InlineNumberElement);
   const blockId = element.id;
+
+  useDeleteEmptyInlineNumber(element);
+  useInlineNumberSyntaxFixer(element);
 
   return (
     <span {...attributes} id={blockId} css={containerStyle}>
