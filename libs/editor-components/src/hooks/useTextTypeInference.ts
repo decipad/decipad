@@ -1,4 +1,4 @@
-import { MyEditor, MyElement } from '@decipad/editor-types';
+import { MyEditor, VariableDefinitionElement } from '@decipad/editor-types';
 import { SerializedType } from '@decipad/computer';
 import { useEditorChange } from '@decipad/react-contexts';
 import { useCallback, useState } from 'react';
@@ -7,7 +7,9 @@ import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
 import { inferType } from '@decipad/editor-language-elements';
 
-export const useTextTypeInference = (element: MyElement): SerializedType => {
+export const useTextTypeInference = (
+  element: VariableDefinitionElement
+): SerializedType => {
   const [inferredType, setInferredType] = useState<SerializedType>(() => ({
     kind: 'anything',
   }));
@@ -16,7 +18,7 @@ export const useTextTypeInference = (element: MyElement): SerializedType => {
     (editor: MyEditor): string | undefined => {
       const path = findNodePath(editor, element);
       if (path) {
-        return getNodeString(getDefined(getNode(editor, path)));
+        return getNodeString(getDefined(getNode(editor, [...path, 1])));
       }
       return undefined;
     },

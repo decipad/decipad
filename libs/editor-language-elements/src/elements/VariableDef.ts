@@ -31,7 +31,7 @@ export const VariableDef: NameAndExpressionInteractiveLanguageElement = {
 
       const value = getNodeString(element.children[1]);
       if (element.variant === 'expression') {
-        const type = inferType(value);
+        const type = inferType(value, element.coerceToType);
         const unparsedLanguage = type.coerce(value);
         if (type.type.kind === 'type-error') {
           const parseErrors = [
@@ -49,6 +49,7 @@ export const VariableDef: NameAndExpressionInteractiveLanguageElement = {
           }
           // eslint-disable-next-line no-empty
         } catch (err) {
+          console.error(err);
           const parseErrors = [
             { error: (err as Error).message, elementId: element.id },
           ];

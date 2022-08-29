@@ -1,13 +1,11 @@
-import Fraction from '@decipad/fraction';
+import { parseOneBlock } from '@decipad/computer';
 import { identity } from 'ramda';
 import { CoercibleType } from '../types';
 
 export const inferNumber = (text: string): CoercibleType | undefined => {
   try {
-    const f = new Fraction(text);
-    if (isNaN(f.valueOf())) {
-      return undefined;
-    }
+    parseOneBlock(text);
+
     return {
       type: {
         kind: 'number',

@@ -1,5 +1,5 @@
 import { getDefined } from '@decipad/utils';
-import { parse } from 'date-fns';
+import { format as formatDate, parse } from 'date-fns';
 import { CoercibleType } from '../types';
 
 type DateGranularity =
@@ -14,8 +14,10 @@ type DateGranularity =
 const formatToGranularity: Record<string, DateGranularity> = {
   yyyy: 'year',
   'yyyy/MM': 'month',
+  'yyyy-MM': 'month',
   P: 'day',
   'dd/MM/yyyy': 'day',
+  'yyyy-MM-dd': 'day',
   PP: 'day',
   Pp: 'minute',
   PPpp: 'second',
@@ -26,7 +28,17 @@ function isValidDate(d: Date | undefined): d is Date {
 }
 
 export function parseDate(value: string): number | undefined {
-  const formats = ['yyyy', 'yyyy/MM', 'P', 'dd/MM/yyyy', 'PP', 'Pp', 'PPpp'];
+  const formats = [
+    'yyyy',
+    'yyyy/MM',
+    'yyyy-MM',
+    'P',
+    'yyyy-MM-dd',
+    'dd/MM/yyyy',
+    'PP',
+    'Pp',
+    'PPpp',
+  ];
   let d: Date | undefined;
   do {
     const format = getDefined(formats.shift());
@@ -50,33 +62,20 @@ const coerceToDate = (text: string): string => {
   if (d == null) {
     throw new Error(`don't know how to coerce "${text}" to a date`);
   }
-  const date = new Date(d);
   const granularity = dateGranularityFromString(text);
   switch (granularity) {
     case 'year':
-      return `date(${date.getUTCFullYear()})`;
+      return `date(${formatDate(d, 'yyyy')})`;
     case 'month':
-      return `date(${date.getUTCFullYear()}-${date.getUTCMonth() + 1})`;
+      return `date(${formatDate(d, 'yyyy-MM')})`;
     case 'day':
-      return `date(${date.getUTCFullYear()}-${
-        date.getUTCMonth() + 1
-      }-${date.getUTCDate()})`;
+      return `date(${formatDate(d, 'yyyy-MM-dd')})`;
     case 'hour':
-      return `date(${date.getUTCFullYear()}-${
-        date.getUTCMonth() + 1
-      }-${date.getUTCDate()} ${date.getUTCHours()})`;
+      return `date(${formatDate(d, 'yyyy-MM-dd HH')})`;
     case 'minute':
-      return `date(${date.getUTCFullYear()}-${
-        date.getUTCMonth() + 1
-      }-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()})`;
-    case 'second':
-      return `date(${date.getUTCFullYear()}-${
-        date.getUTCMonth() + 1
-      }-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:${date.getUTCSeconds()})`;
+      return `date(${formatDate(d, 'yyyy-MM-dd HH:mm')})`;
     default:
-      return `date(${date.getUTCFullYear()}-${
-        date.getUTCMonth() + 1
-      }-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:${date.getUTCSeconds()}:${date.getUTCMilliseconds()})`;
+      return `date(${formatDate(d, 'yyyy-MM-dd HH:mm:ss')})`;
   }
 };
 

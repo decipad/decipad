@@ -1,8 +1,9 @@
 import { css } from '@emotion/react';
 import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { SerializedType } from '@decipad/computer';
+import { noop } from 'lodash';
 import { AddNew } from '../../atoms';
-import { Ellipsis } from '../../icons';
+import { Ellipsis, Virus } from '../../icons';
 import { blockAlignment } from '../../styles';
 import {
   offBlack,
@@ -117,7 +118,8 @@ interface VariableEditorProps
   children?: ReactNode;
   color?: AvailableSwatchColor;
   readOnly?: boolean;
-  inferredType?: SerializedType;
+  type?: SerializedType;
+  onChangeType?: (type: SerializedType | undefined) => void;
 }
 
 export const VariableEditor = ({
@@ -125,11 +127,12 @@ export const VariableEditor = ({
   onAdd,
   readOnly = false,
   color = 'Sulu',
-  inferredType = { kind: 'nothing' },
+  type,
+  onChangeType = noop,
   ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
-  const Icon = useMemo(() => getTypeIcon(inferredType), [inferredType]);
+  const Icon = useMemo(() => (type && getTypeIcon(type)) ?? Virus, [type]);
 
   return (
     <div css={spacingStyles}>
@@ -156,6 +159,8 @@ export const VariableEditor = ({
                         <Ellipsis />
                       </button>
                     }
+                    type={type}
+                    onChangeType={onChangeType}
                   />
                 )}
               </div>

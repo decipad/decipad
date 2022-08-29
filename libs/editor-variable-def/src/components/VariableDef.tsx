@@ -12,6 +12,7 @@ import {
   VariableSliderElement,
 } from '@decipad/editor-types';
 import {
+  assertElementType,
   getElementUniqueName,
   insertNodeIntoColumns,
   safeDelete,
@@ -29,10 +30,8 @@ export const VariableDef: PlateComponent = ({
   element,
   children,
 }) => {
+  assertElementType(element, ELEMENT_VARIABLE_DEF);
   const [deleted, setDeleted] = useState(false);
-  if (element?.type !== ELEMENT_VARIABLE_DEF) {
-    throw new Error(`VariableDef is meant to render variable def elements`);
-  }
 
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
@@ -101,7 +100,13 @@ export const VariableDef: PlateComponent = ({
     'step'
   );
 
-  const inferredType = useTextTypeInference(element.children[1]);
+  const inferredType = useTextTypeInference(element);
+
+  const onChangeType = useElementMutatorCallback(
+    editor,
+    element,
+    'coerceToType'
+  );
 
   if (deleted) {
     return <></>;
@@ -140,7 +145,8 @@ export const VariableDef: PlateComponent = ({
           }
           color={color as AvailableSwatchColor}
           readOnly={readOnly}
-          inferredType={inferredType}
+          type={element.coerceToType ?? inferredType}
+          onChangeType={onChangeType}
         >
           {children}
         </organisms.VariableEditor>
