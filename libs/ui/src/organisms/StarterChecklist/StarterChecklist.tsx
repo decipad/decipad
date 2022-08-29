@@ -57,7 +57,7 @@ const checklistStyles = css({
 });
 
 export interface StarterChecklistProps {
-  checklist: StarterChecklistType;
+  readonly checklist: StarterChecklistType;
   readonly show: boolean;
 }
 
@@ -65,18 +65,26 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
   checklist,
   show,
 }) => {
+  const [close, setClose] = useState(false);
   const [hide, setHide] = useState(false);
 
   return (
     <div
       css={[
         wrapperStyles,
-        !show && { display: 'none' },
+        (!show || close) && { display: 'none' },
         hide && { height: 170 },
       ]}
     >
       <div css={innerStyles}>
-        <div css={{ display: 'flex', flexBasis: 0, alignItems: 'center' }}>
+        <div
+          css={{
+            display: 'flex',
+            flexBasis: 0,
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
           <div css={checklistDropdown} onClick={() => setHide(!hide)}>
             <p>Starter Checklist</p>
             <div
@@ -210,7 +218,9 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
               <Button type="primaryBrand">Sign up to continue</Button>
             </div>
             <div>
-              <Button type="text">Hide this forever</Button>
+              <Button type="text" onClick={() => setClose(true)}>
+                Hide this forever
+              </Button>
             </div>
           </div>
         </div>
