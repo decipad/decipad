@@ -17,6 +17,8 @@ export const useLiveConnectionWorker = (): LiveConnectionWorker | undefined => {
       })();
     }
     return () => {
+      cancelled = true;
+
       const w = workerRef.current;
       if (w) {
         workerRef.current = undefined;
