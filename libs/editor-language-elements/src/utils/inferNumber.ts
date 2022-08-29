@@ -8,17 +8,15 @@ export const inferNumber = (text: string): CoercibleType | undefined => {
     if (isNaN(f.valueOf())) {
       return undefined;
     }
-    if (text.indexOf('"') < 0) {
-      return {
-        type: {
-          kind: 'number',
-          unit: null,
-        },
-        coerce: identity,
-      };
-    }
+    return {
+      type: {
+        kind: 'number',
+        unit: null,
+      },
+      coerce: identity,
+    };
   } catch (err) {
-    console.error(err);
+    // do nothing
   }
 
   return undefined;
