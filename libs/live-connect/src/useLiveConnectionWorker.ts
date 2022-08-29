@@ -6,6 +6,7 @@ export const useLiveConnectionWorker = (): LiveConnectionWorker | undefined => {
   const [worker, setWorker] = useState<LiveConnectionWorker | undefined>();
 
   useEffect(() => {
+    let cancelled = false;
     if (!workerRef.current) {
       (async () => {
         const { createWorker } = await import('./createWorker');
