@@ -1,0 +1,24 @@
+import { CoercibleType } from '../types';
+
+const coerceToBoolean = (text: string): string => {
+  switch (text.toLowerCase().trim()) {
+    case 'true':
+    case 'yes':
+      return 'true';
+    case 'false':
+    case 'no':
+      return 'false';
+  }
+  throw new Error(`don't know how to coerce "${text}" to boolean`);
+};
+
+export const inferBoolean = (text: string): CoercibleType | undefined => {
+  switch (text.toLowerCase()) {
+    case 'true':
+    case 'false':
+    case 'yes':
+    case 'no':
+      return { type: { kind: 'boolean' }, coerce: coerceToBoolean };
+  }
+  return undefined;
+};

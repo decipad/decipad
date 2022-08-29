@@ -1,5 +1,10 @@
 import { MyEditor, MyElement } from '@decipad/editor-types';
-import { AST, Computer, UnparsedBlock } from '@decipad/computer';
+import {
+  AST,
+  Computer,
+  SerializedType,
+  UnparsedBlock,
+} from '@decipad/computer';
 
 interface NameAndExpression {
   name: string;
@@ -77,4 +82,9 @@ export type InteractiveLanguageElement =
 export interface ParseError {
   elementId: string;
   error: string;
+}
+
+export interface CoercibleType {
+  type: SerializedType;
+  coerce: (text: string) => string;
 }

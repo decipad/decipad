@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { dequal } from 'dequal';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
-import { inferType } from '../utils/inferType';
+import { inferType } from '@decipad/editor-language-elements';
 
 export const useTextTypeInference = (element: MyElement): SerializedType => {
   const [inferredType, setInferredType] = useState<SerializedType>(() => ({
@@ -26,7 +26,7 @@ export const useTextTypeInference = (element: MyElement): SerializedType => {
   const inferAndSetType = useCallback(
     (text: string | undefined) => {
       if (text != null) {
-        const newType = inferType(text);
+        const { type: newType } = inferType(text);
         if (!dequal(newType, inferredType)) {
           setInferredType(newType);
         }

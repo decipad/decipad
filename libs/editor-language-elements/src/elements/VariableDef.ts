@@ -13,6 +13,7 @@ import { getNodeString } from '@udecode/plate';
 import { assertElementType } from '@decipad/editor-utils';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { NameAndExpressionInteractiveLanguageElement } from '../types';
+import { inferType } from '../utils/inferType';
 
 export const VariableDef: NameAndExpressionInteractiveLanguageElement = {
   type: ELEMENT_VARIABLE_DEF,
@@ -27,10 +28,12 @@ export const VariableDef: NameAndExpressionInteractiveLanguageElement = {
       const { id } = element;
       const variableName = getNodeString(element.children[0]);
 
+      const value = getNodeString(element.children[1]);
       if (element.variant === 'expression') {
-        const value = getNodeString(element.children[1]);
         try {
-          const block = parseOneBlock(value);
+          const type = inferType(value);
+          const unparsedLanguage = type.coerce(value);
+          const block = parseOneBlock(unparsedLanguage);
           if (block.args.length === 1 && isExpression(block.args[0])) {
             return [{ id, name: variableName, expression: block.args[0] }];
           }
@@ -42,13 +45,12 @@ export const VariableDef: NameAndExpressionInteractiveLanguageElement = {
           return [{ id, name: variableName, parseErrors }];
         }
       } else if (element.variant === 'slider') {
-        const expression = getNodeString(element.children[1]);
         try {
           return [
             {
               id,
               name: variableName,
-              expression: parseOneExpression(expression),
+              expression: parseOneExpression(value),
             },
           ];
         } catch (err) {
