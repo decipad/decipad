@@ -3,9 +3,9 @@ import {
   Result,
   InjectableExternalData,
   deserializeType,
+  Computer,
 } from '@decipad/computer';
 import { ColumnTypeCoercion, ImportElementSource } from '@decipad/editor-types';
-import type { ExternalRefs } from '@decipad/editor-types';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
 
 export interface LiveConnectionResult {
@@ -15,9 +15,7 @@ export interface LiveConnectionResult {
 
 export interface LiveConnectionProps {
   blockId: string;
-  variableName?: string;
   url: string;
-  externalData: ExternalRefs;
   options?: RequestInit;
   source?: ImportElementSource;
   useFirstRowAsHeader?: boolean;
@@ -33,16 +31,17 @@ const resultToInjectableExternalData = (
   };
 };
 
-export const useLiveConnection = ({
-  blockId,
-  variableName,
-  url,
-  options,
-  source,
-  externalData,
-  useFirstRowAsHeader,
-  columnTypeCoercions,
-}: LiveConnectionProps): LiveConnectionResult => {
+export const useLiveConnection = (
+  computer: Computer,
+  {
+    blockId,
+    url,
+    options,
+    source,
+    useFirstRowAsHeader,
+    columnTypeCoercions,
+  }: LiveConnectionProps
+): LiveConnectionResult => {
   const { error, result } = useLiveConnectionResponse({
     url,
     options,
@@ -52,21 +51,14 @@ export const useLiveConnection = ({
   });
 
   useEffect(() => {
-    if (
-      result &&
-      variableName &&
-      result.value != null &&
-      typeof result.value !== 'symbol'
-    ) {
+    if (result && result.value != null && typeof result.value !== 'symbol') {
       const injectable = resultToInjectableExternalData(result);
-      externalData.set(variableName, injectable);
+      computer.pushExternalDataUpdate(blockId, injectable);
     }
     return () => {
-      if (variableName) {
-        externalData.delete(variableName);
-      }
+      computer.pushExternalDataDelete(blockId);
     };
-  }, [blockId, externalData, result, variableName]);
+  }, [blockId, computer, result]);
 
   return { error, result };
 };
