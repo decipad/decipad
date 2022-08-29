@@ -15,7 +15,7 @@ import {
   assertElementType,
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
-import { usePlot } from '../utils/usePlot';
+import { usePlot } from '../hooks/usePlot';
 
 const DEFAULT_TITLE = 'Plot';
 
