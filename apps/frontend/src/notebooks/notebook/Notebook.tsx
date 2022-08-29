@@ -2,13 +2,7 @@ import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { LoadingLogo, NotebookPage, atoms } from '@decipad/ui';
-import {
-  ComponentProps,
-  FC,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
+import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import {
   useGetNotebookByIdQuery,
   useRenameNotebookMutation,
