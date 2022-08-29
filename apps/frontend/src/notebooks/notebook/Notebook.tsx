@@ -5,7 +5,6 @@ import { LoadingLogo, NotebookPage, atoms } from '@decipad/ui';
 import {
   ComponentProps,
   FC,
-  lazy,
   useCallback,
   useEffect,
   useState,
@@ -17,19 +16,9 @@ import {
 } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
-
-const loadTopbar = () =>
-  import(/* webpackChunkName: "notebook-topbar" */ './Topbar');
-const Topbar = lazy(loadTopbar);
-const loadEditorIcon = () =>
-  import(/* webpackChunkName: "notebook-editor-icon" */ './EditorIcon');
-const EditorIcon = lazy(loadEditorIcon);
-const loadEditor = () =>
-  import(/* webpackChunkName: "notebook-editor" */ './Editor');
-const Editor = lazy(loadEditor);
-
-// prefetch
-loadTopbar().then(loadEditorIcon).then(loadEditor);
+import EditorIcon from './EditorIcon';
+import Topbar from './Topbar';
+import Editor from './Editor';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
