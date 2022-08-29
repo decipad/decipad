@@ -2,7 +2,7 @@
 sidebar_position: 180
 ---
 
-# Formulas for tables
+# Formulas for Tables
 
 Built-in functions that operate on tables:
 

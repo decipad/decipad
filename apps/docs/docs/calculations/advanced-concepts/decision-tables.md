@@ -25,7 +25,7 @@ Bonus = match {
 
 **A more complex example:**
 
-You can also combine decision tables with [a custom formula](/docs/language/formulas#custom-formulas) to make them easy to reuse. Let's for example define a formula to match scores of students to their grades:
+You can also combine decision tables with [a custom formula](http://localhost:3000/docs/calculations/formulas/#custom-formulas) to make them easy to reuse. Let's for example define a formula to match scores of students to their grades:
 
 ```deci live
 grade(g) = match {
@@ -42,7 +42,7 @@ grade(75%)
 
 ![image](https://user-images.githubusercontent.com/12210180/179830955-73f656c1-86b6-4e6f-9b7c-795aaf78c752.png)
 
-Here we are defining [a custom formula](/docs/language/formulas#custom-formulas) called `grade(g)` that we then use on a table. Can you see how the `Grades` column is automatically filling the correct score for each student? How cool is that?
+Here we are defining [a custom formula](http://localhost:3000/docs/calculations/formulas/#custom-formulas) called `grade(g)` that we then use on a table. Can you see how the `Grades` column is automatically filling the correct score for each student? How cool is that?
 
 ## Tiers & Slices
 

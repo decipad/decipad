@@ -1,6 +1,6 @@
 ---
 sidebar_position: 550
-hide_table_of_contents: true
+hide_table_of_contents: false
 ---
 
 # Help & Support
