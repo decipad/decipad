@@ -44,7 +44,8 @@ export const VariableDef: NameAndExpressionInteractiveLanguageElement = {
           }
           return [{ id, name: variableName, expression: block.args[0] }];
         } catch (err) {
-          console.error(err);
+          console.error(`error parsing ${unparsedLanguage}`, err);
+          console.error('inferred type was', type.type);
           const parseErrors = [
             { error: (err as Error).message, elementId: element.id },
           ];

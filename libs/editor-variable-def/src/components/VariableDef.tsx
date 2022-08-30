@@ -18,7 +18,6 @@ import {
   safeDelete,
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
-import { Result } from '@decipad/computer';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import {
@@ -116,7 +115,7 @@ export const VariableDef: PlateComponent = ({
   );
 
   const onChangeValue = useCallback(
-    (value: Result.Result<'boolean'>['value'] | undefined) => {
+    (value: string | undefined) => {
       const path = findNodePath(editor, element);
       if (path) {
         insertText(editor, value?.toString() ?? '', { at: [...path, 1] });

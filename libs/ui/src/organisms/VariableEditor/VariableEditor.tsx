@@ -7,7 +7,7 @@ import {
   ReactNode,
   useMemo,
 } from 'react';
-import { SerializedType, Result } from '@decipad/computer';
+import { SerializedType } from '@decipad/computer';
 import { noop } from 'lodash';
 import { AddNew } from '../../atoms';
 import { Ellipsis, Virus } from '../../icons';
@@ -24,6 +24,7 @@ import {
 import { VariableEditorMenu } from '..';
 import { AvailableSwatchColor, baseSwatches, getTypeIcon } from '../../utils';
 import { BooleanEditor } from './BooleanEditor';
+import { DateEditor } from './DateEditor';
 
 const leftBarSize = 6;
 
@@ -123,14 +124,15 @@ const variableNameStyles = css({
 interface EditorComponentProps {
   children: ReactNode;
   type?: SerializedType;
-  value?: Result.OneResult;
+  value?: string;
   onChangeValue?: (
-    value: Result.Result<'boolean'>['value'] | undefined // only booleans for now
+    value: string | undefined // only booleans for now
   ) => void;
 }
 
 const editorComponents: Record<string, FC<EditorComponentProps>> = {
   boolean: BooleanEditor,
+  date: DateEditor,
 };
 
 const DefaultEditor: FC<PropsWithChildren> = ({ children }) => <>{children}</>;
@@ -143,9 +145,9 @@ interface VariableEditorProps
   readOnly?: boolean;
   type?: SerializedType;
   onChangeType?: (type: SerializedType | undefined) => void;
-  value?: Result.OneResult;
+  value?: string;
   onChangeValue?: (
-    value: Result.Result<'boolean'>['value'] | undefined // only booleans for now
+    value: string | undefined // only booleans for now
   ) => void;
 }
 

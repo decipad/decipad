@@ -15,11 +15,14 @@ const formatToGranularity: Record<string, DateGranularity> = {
   yyyy: 'year',
   'yyyy/MM': 'month',
   'yyyy-MM': 'month',
-  P: 'day',
   'yyyy-MM-dd': 'day',
   'dd/MM/yyyy': 'day',
+  P: 'day',
   PP: 'day',
+  'yyyy-MM-dd HH': 'hour',
+  'yyyy-MM-dd HH:mm': 'minute',
   Pp: 'minute',
+  'yyyy-MM-dd HH:mm:ss': 'second',
   PPpp: 'second',
 };
 
