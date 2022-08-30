@@ -77,6 +77,10 @@ const selectedStyles = css({
   backgroundColor: cssVar('tableSelectionBackgroundColor'),
 });
 
+const focusedStyles = css({
+  boxShadow: `0 0 0 2px ${cssVar('tableFocusColor')} inset`,
+});
+
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   as?: ElementType;
   alignRight?: boolean;
@@ -87,6 +91,7 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   showPlaceholder?: boolean;
   grabbing?: boolean;
   selected?: boolean;
+  focused?: boolean;
   collapsed?: boolean;
   disabled?: boolean;
   unit?: string;
@@ -104,6 +109,7 @@ export const TableData = ({
   draggable,
   grabbing,
   selected,
+  focused,
   collapsed,
   disabled = false,
   dropTarget,
@@ -132,6 +138,7 @@ export const TableData = ({
         disabled && tdDisabledStyles,
         unit ? unitStyles : null,
         selected ? selectedStyles : null,
+        focused ? focusedStyles : null,
         alignRight ? alignRightStyles : null,
       ]}
       data-unit={unit ?? ''}
