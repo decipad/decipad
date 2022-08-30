@@ -78,12 +78,6 @@ Besides the styling menu that pops up when you select text, Decipad supports a n
 - Use `![Alt text](https://decipad.com/octopus.png)` to add an **image**.
 - Wrap words between `` ` `` and `` ` `` for **inline code**
 - Wrap a variable name between `%` to get a **magic number**
-
-# Learn More:
-
-- [Explore Numbers and Data](/guides/explore-numbers-and-data)
-
-
 ---
 
 # Learn More:
