@@ -2,12 +2,12 @@
 sidebar_position: 0
 ---
 
-# First Notebook
+# Create a Notebook
 
 Notebooks are the place where data and narrative coexist.
 You can always create a blank notebook or duplicate a public one.
 
-### Create a Notebook
+## Overview
 
 To create a notebook, go to a workspaces and clink on the `New Notebook` button on the topbar.
 

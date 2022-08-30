@@ -2,7 +2,7 @@
 sidebar_position: 6
 ---
 
-# Working with Numbers
+# Calculations on Decipad
 
 Currently, there is just one way of manipulating data on your notebook, and that is with calculations blocks.
 
