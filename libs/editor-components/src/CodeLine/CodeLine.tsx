@@ -14,6 +14,7 @@ import {
   useTEditorRef,
   VariableDisplayElement,
 } from '@decipad/editor-types';
+import { getElementUniqueName } from '@decipad/editor-utils';
 import { useComputer, useResult } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { isNodeEmpty, organisms } from '@decipad/ui';
@@ -60,6 +61,13 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           clickedResult={() => {
             const path = findNodePath(editor, element);
             if (!path) return;
+
+            const name = getElementUniqueName(
+              editor,
+              ELEMENT_VARIABLE_DEF,
+              'display',
+              'Display'
+            );
             insertNodes(
               editor,
               {
@@ -68,7 +76,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
                 children: [
                   {
                     type: ELEMENT_CAPTION,
-                    children: [{ text: '' }],
+                    children: [{ text: name }],
                   } as CaptionElement,
                   {
                     type: ELEMENT_DISPLAY,
