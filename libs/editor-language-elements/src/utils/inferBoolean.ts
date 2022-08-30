@@ -5,11 +5,9 @@ const coerceToBoolean = (text: string): string => {
     case 'true':
     case 'yes':
       return 'true';
-    case 'false':
-    case 'no':
+    default:
       return 'false';
   }
-  throw new Error(`don't know how to coerce "${text}" to boolean`);
 };
 
 export const inferBoolean = (text: string): CoercibleType | undefined => {

@@ -175,6 +175,7 @@
     "raw-body": "^2.4.1",
     "react": "17",
     "react-copy-to-clipboard": "^5.0.4",
+    "react-datepicker": "^4.8.0",
     "react-dnd": "^15",
     "react-dnd-html5-backend": "^15",
     "react-dnd-touch-backend": "^15",

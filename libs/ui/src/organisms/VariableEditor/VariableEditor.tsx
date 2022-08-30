@@ -1,8 +1,15 @@
 import { css } from '@emotion/react';
-import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
+import {
+  Children,
+  ComponentProps,
+  FC,
+  PropsWithChildren,
+  ReactNode,
+  useMemo,
+} from 'react';
 import { SerializedType, Result } from '@decipad/computer';
 import { noop } from 'lodash';
-import { AddNew, Toggle } from '../../atoms';
+import { AddNew } from '../../atoms';
 import { Ellipsis, Virus } from '../../icons';
 import { blockAlignment } from '../../styles';
 import {
@@ -16,6 +23,7 @@ import {
 } from '../../primitives';
 import { VariableEditorMenu } from '..';
 import { AvailableSwatchColor, baseSwatches, getTypeIcon } from '../../utils';
+import { BooleanEditor } from './BooleanEditor';
 
 const leftBarSize = 6;
 
@@ -112,9 +120,20 @@ const variableNameStyles = css({
   },
 });
 
-const booleanWrapperStyles = css({
-  display: 'none',
-});
+interface EditorComponentProps {
+  children: ReactNode;
+  type?: SerializedType;
+  value?: Result.OneResult;
+  onChangeValue?: (
+    value: Result.Result<'boolean'>['value'] | undefined // only booleans for now
+  ) => void;
+}
+
+const editorComponents: Record<string, FC<EditorComponentProps>> = {
+  boolean: BooleanEditor,
+};
+
+const DefaultEditor: FC<PropsWithChildren> = ({ children }) => <>{children}</>;
 
 interface VariableEditorProps
   extends Pick<ComponentProps<typeof AddNew>, 'onAdd'>,
@@ -143,6 +162,10 @@ export const VariableEditor = ({
 }: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
   const Icon = useMemo(() => (type && getTypeIcon(type)) ?? Virus, [type]);
+  const EditorComponent = useMemo(
+    () => (type && editorComponents[type?.kind]) ?? DefaultEditor,
+    [type]
+  );
 
   return (
     <div css={spacingStyles}>
@@ -176,14 +199,13 @@ export const VariableEditor = ({
               </div>
             </>
           </div>
-          {type?.kind === 'boolean' ? (
-            <div contentEditable={false}>
-              <Toggle active={value === 'true'} onChange={onChangeValue} />
-              <div css={booleanWrapperStyles}>{childrenArray.slice(1)}</div>
-            </div>
-          ) : (
-            childrenArray.slice(1)
-          )}
+          <EditorComponent
+            type={type}
+            value={value}
+            onChangeValue={onChangeValue}
+          >
+            {childrenArray.slice(1)}
+          </EditorComponent>
         </div>
       </div>
       <div css={addNewWrapperStyles} contentEditable={false}>
