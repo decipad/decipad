@@ -22,8 +22,12 @@ const contentWrapperStyles = css({
   padding: '12px 16px',
   wordBreak: 'break-all',
   zIndex: '1000',
+  visibility: 'hidden',
 });
 
+const visibleStyles = css({
+  visibility: 'visible',
+});
 const smallVariantStyles = css({
   padding: '8px 12px',
 });
