@@ -27,7 +27,12 @@ export const getUnparsedBlockFromInlineNumber = async (
   ];
 };
 
-const cleanUpVarName = (text: string): string => text.replace(/\s/g, '_');
+const cleanUpVarName = (text: string): string =>
+  text
+    .replace(/[^\p{Letter}\p{Mark}\p{Number} ]/gu, '')
+    .replace(/^([0-9])/g, '_$1')
+    .replace(/\s/g, '_');
+
 const cleanUpExpression = (expr: string): string =>
   expr.replace(/[\u200B-\u200D\uFEFF]/g, ' ');
 
