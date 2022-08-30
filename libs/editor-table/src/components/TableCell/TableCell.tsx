@@ -30,8 +30,11 @@ export const TableCell: PlateComponent = ({
   element,
 }) => {
   const editor = useTEditorRef();
+  const [selectedCells] = useAtom(selectedCellsAtom, tableScope);
   const selected = useIsCellSelected(element!);
+  const focused = useSelected();
   const collapsed = isCollapsed(useSelection());
+  const dropLine = useTableStore().get.selectedCells();
   const dropLine = useTableRowStore().get.dropLine();
 
   const [, dropTarget] = useDropColumn(editor, element!);
@@ -97,6 +100,7 @@ export const TableCell: PlateComponent = ({
         result={<organisms.CodeResult {...formulaResult} />}
         resultType={formulaResult.type.kind}
         {...attributes}
+        selected={selected}
       >
         {children}
       </molecules.FormulaTableData>
@@ -112,6 +116,7 @@ export const TableCell: PlateComponent = ({
       attributes={attributes}
       dropTarget={dropTarget}
       selected={selected}
+      focused={selectedCells && selectedCells.length > 1 ? false : focused}
       collapsed={collapsed}
       unit={unit}
       alignRight={isCellAlignRight(cellType)}
@@ -122,7 +127,6 @@ export const TableCell: PlateComponent = ({
         <atoms.ColumnDropLine dropDirection={direction} />
       )}
       {children}
-      {<atoms.TableCellBackground selected={selected} />}
       {direction === 'right' && (
         <atoms.ColumnDropLine dropDirection={direction} />
       )}
