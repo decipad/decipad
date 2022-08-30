@@ -6,7 +6,6 @@ import { Eval } from './Eval';
 describe('Eval expression element', () => {
   it('returns result as unparsed block', async () => {
     const editor = createPlateEditor() as MyEditor;
-    expect(Eval.resultsInUnparsedBlock).toBe(true);
 
     const el: EvalElement = {
       id: 'id0',
@@ -16,15 +15,8 @@ describe('Eval expression element', () => {
       result: '2',
     };
 
-    if (
-      !('getUnparsedBlockFromElement' in Eval) ||
-      !Eval.getUnparsedBlockFromElement
-    ) {
-      throw new Error('Show ');
-    }
-
     expect(
-      await Eval.getUnparsedBlockFromElement(editor, new Computer(), el)
+      await Eval.getParsedBlockFromElement?.(editor, new Computer(), el)
     ).toMatchObject([
       {
         type: 'unparsed-block',
