@@ -7,7 +7,7 @@ import {
   UserIconKey,
 } from '../../utils';
 import { VariableNameSelector } from '../../molecules';
-import { cssVar, p14Regular, smallestDesktop } from '../../primitives';
+import { p14Regular, smallestDesktop } from '../../primitives';
 import { editorLayout } from '../../styles';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
@@ -34,28 +34,35 @@ const tableCaptionWrapperStyles = css({
   },
 });
 
-const tableWrapperStyles = css({
-  width: 'min-content',
+const dataViewTableStyles = css(p14Regular, {
+  tableLayout: 'auto',
+  'th, td': {
+    padding: '8px',
+  },
+});
+
+const dataViewTableWrapperStyles = css({
+  transform: `translateX(calc((((100vw - 700px) / 2)) * -1 ))`,
+  width: '100vw',
   minWidth: editorLayout.slimBlockWidth,
-  maxWidth: restWidthBlock,
   overflowX: 'auto',
-  display: 'inline-block',
+  paddingBottom: '12px',
+  position: 'relative',
+  whiteSpace: 'nowrap',
+  display: 'flex',
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
     minWidth: '0',
+    transform: `translateX(0)`,
   },
 });
 
-const dataViewTableStyles = css(p14Regular, {
-  'th, td': {
-    padding: '8px',
-    textAlign: 'left',
-  },
-
-  tr: {
-    borderBottom: `1px solid ${cssVar('strongHighlightColor')}`,
-  },
+const dataViewTableOverflowStyles = css({
+  display: 'inline-block',
+  height: '20px',
+  minWidth: `calc((100vw - 700px) / 2)`,
 });
+
 interface DataViewProps {
   readonly availableVariableNames: string[];
   readonly variableName: string;
@@ -88,6 +95,7 @@ export const DataView: FC<DataViewProps> = ({
           color,
           setIcon: onChangeIcon,
           setColor: onChangeColor,
+          hideAddDataViewButton: true,
         }}
       >
         <div css={tableCaptionWrapperStyles}>{caption}</div>
@@ -97,7 +105,9 @@ export const DataView: FC<DataViewProps> = ({
           selectedVariableName={variableName}
           onChangeVariableName={onChangeVariableName}
         />
-        <div contentEditable={false} css={tableWrapperStyles}>
+        <div css={dataViewTableWrapperStyles} contentEditable={false}>
+          <div css={dataViewTableOverflowStyles} contentEditable={false} />
+
           <table css={dataViewTableStyles}>
             <thead>{thead}</thead>
             <tbody>{data}</tbody>
