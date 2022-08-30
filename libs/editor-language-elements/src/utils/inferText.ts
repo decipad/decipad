@@ -1,7 +1,7 @@
 import { CoercibleType } from '../types';
 
 const coerceToString = (text: string): string => {
-  return `"${text}"`;
+  return JSON.stringify(text);
 };
 
 export const inferText = (text: string): CoercibleType | undefined => {
