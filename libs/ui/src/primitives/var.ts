@@ -1,5 +1,6 @@
 import type { Property } from 'csstype';
 import {
+  blue100,
   brand300,
   grey100,
   grey200,
@@ -78,7 +79,7 @@ const defaults: CssVariables = {
   variableHighlightColor: grey200.rgb,
   variableHighlightTextColor: teal600.rgb,
 
-  tableSelectionBackgroundColor: grey400.rgb,
+  tableSelectionBackgroundColor: blue100.rgb,
 };
 
 const cssVariablePrefix = '--deci-';

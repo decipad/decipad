@@ -1,4 +1,5 @@
 import {
+  blue100,
   brand100,
   brand500,
   grey100,
@@ -43,5 +44,5 @@ export const darkTheme: Record<
   ...setCssVar('variableHighlightColor', brand100.rgb),
   ...setCssVar('variableHighlightTextColor', teal500.rgb),
 
-  ...setCssVar('tableSelectionBackgroundColor', grey400.rgb),
+  ...setCssVar('tableSelectionBackgroundColor', blue100.rgb),
 };
