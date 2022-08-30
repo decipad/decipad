@@ -90,7 +90,7 @@ export async function evaluate(
       return Scalar.fromValue(multiplyMultipliers(unit));
     }
     case 'externalref': {
-      const data = getDefined(realm.externalData.get(node.args[0]));
+      const data = realm.externalData.get(node.args[0]);
       if (data) {
         return data.value;
       }
