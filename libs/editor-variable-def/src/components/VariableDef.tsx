@@ -116,7 +116,7 @@ export const VariableDef: PlateComponent = ({
   );
 
   const onChangeValue = useCallback(
-    (value: Result.OneResult | undefined) => {
+    (value: Result.Result<'boolean'>['value'] | undefined) => {
       const path = findNodePath(editor, element);
       if (path) {
         insertText(editor, value?.toString() ?? '', { at: [...path, 1] });

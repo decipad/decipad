@@ -125,7 +125,9 @@ interface VariableEditorProps
   type?: SerializedType;
   onChangeType?: (type: SerializedType | undefined) => void;
   value?: Result.OneResult;
-  onChangeValue?: (value: Result.OneResult | undefined) => void;
+  onChangeValue?: (
+    value: Result.Result<'boolean'>['value'] | undefined // only booleans for now
+  ) => void;
 }
 
 export const VariableEditor = ({
