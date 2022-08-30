@@ -7,14 +7,18 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_DISPLAY) {
     throw new Error(`Expression is meant to render expression elements`);
   }
-  const [results, setResults] = useState<Object>([]);
+  const [results, setResults] = useState<Array<string>>([]);
+  const [selectedId, setSelectedId] = useState(element.blockId);
 
-  const res = useResult(element.blockId);
+  const res = useResult(selectedId);
   const computer = useComputer();
 
   useEffect(() => {
-    computer.results.subscribe((v) => setResults(Object.keys(v.blockResults)));
-  }, []);
+    computer.results.subscribe((v) => {
+      console.log(v.blockResults);
+      setResults(Object.keys(v.blockResults));
+    });
+  }, [computer.results]);
 
   const lineResult = res?.results[0];
 
@@ -28,7 +32,12 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         }}
       >
         {children}
-        <select>
+        <select
+          css={{
+            fontSize: 16,
+          }}
+          onChange={(e) => setSelectedId(e.target.value)}
+        >
           {results.map((v) => (
             <option value={v}>{v}</option>
           ))}
