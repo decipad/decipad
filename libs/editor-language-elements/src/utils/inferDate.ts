@@ -44,7 +44,7 @@ export function dateGranularityFromString(value: string): DateGranularity {
       return granularity;
     }
   }
-  return 'second'; // what?
+  throw new Error('panic: unknown granularity for ' + value);
 }
 
 const coerceToDate = (text: string): string => {
