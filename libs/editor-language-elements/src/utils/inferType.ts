@@ -56,8 +56,7 @@ export const inferType = (
         inferNumber(text) ??
         inferDate(text) ??
         inferExpression(text) ??
-        inferText(text) ??
-        inferImpossible(text)
+        inferText(text)
       );
   }
 };
