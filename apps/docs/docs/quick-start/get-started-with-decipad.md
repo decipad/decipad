@@ -1,6 +1,6 @@
 ---
-sidebar_position: 5
-hide_table_of_contents: true
+sidebar_position: 0
+hide_table_of_contents: false
 ---
 
 # Meet Decipad
@@ -38,5 +38,5 @@ Our journey of reimagining how people interact with data and numbers just began!
 
 <h3>Learn More:</h3>
 
-- [Notebooks 101](/notebooks)
-- [Explore Numbers and Data](/notebooks/explore-numbers-and-data)
+- [Guides](/guides)
+- [Explore Numbers and Data](/guides/explore-numbers-and-data)
