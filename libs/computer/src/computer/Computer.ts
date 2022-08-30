@@ -512,10 +512,9 @@ export class Computer {
   }
 
   public pushExternalDataDelete(key: string): void {
-    const m = new Map(this.externalData.getValue());
-    if (m.delete(key)) {
-      this.externalData.next(m);
-    }
+    this.externalData.next(produce(this.externalData.getValue(), externalData => {
+      externalData.delete(key);
+    }));
   }
 
   public setCursorBlockId(blockId: string | null): void {
