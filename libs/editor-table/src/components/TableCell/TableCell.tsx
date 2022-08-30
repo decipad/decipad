@@ -107,6 +107,7 @@ export const TableCell: PlateComponent = ({
         result={<organisms.CodeResult {...formulaResult} />}
         resultType={formulaResult.type.kind}
         {...attributes}
+        selected={selected}
       >
         {children}
       </molecules.FormulaTableData>
