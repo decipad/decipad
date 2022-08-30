@@ -1,13 +1,21 @@
 import { ELEMENT_DISPLAY, PlateComponent } from '@decipad/editor-types';
-import { useResult } from '@decipad/react-contexts';
+import { useComputer, useResult } from '@decipad/react-contexts';
 import { CodeResult } from 'libs/ui/src/organisms';
+import { useState, useEffect } from 'react';
 
 export const Display: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_DISPLAY) {
     throw new Error(`Expression is meant to render expression elements`);
   }
+  const [results, setResults] = useState<Object>([]);
 
   const res = useResult(element.blockId);
+  const computer = useComputer();
+
+  useEffect(() => {
+    computer.results.subscribe((v) => setResults(Object.keys(v.blockResults)));
+  }, []);
+
   const lineResult = res?.results[0];
 
   return (
@@ -20,6 +28,11 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         }}
       >
         {children}
+        <select>
+          {results.map((v) => (
+            <option value={v}>{v}</option>
+          ))}
+        </select>
         {lineResult && <CodeResult {...lineResult} variant="inline" />}
       </div>
     </div>
