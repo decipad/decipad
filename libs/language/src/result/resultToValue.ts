@@ -14,7 +14,7 @@ import {
 
 export const resultToValue = (result: Result.Result): Value => {
   const { type, value } = result;
-  switch (result.type.kind) {
+  switch (type.kind) {
     case 'type-error':
     case 'nothing':
     case 'function':

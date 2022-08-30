@@ -31,6 +31,7 @@ import {
 import { anyMappingToMap, getDefined } from '@decipad/utils';
 import assert from 'assert';
 import { dequal } from 'dequal';
+import produce from 'immer';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import {
   combineLatestWith,
@@ -512,9 +513,11 @@ export class Computer {
   }
 
   public pushExternalDataDelete(key: string): void {
-    this.externalData.next(produce(this.externalData.getValue(), externalData => {
-      externalData.delete(key);
-    }));
+    this.externalData.next(
+      produce(this.externalData.getValue(), (externalData) => {
+        externalData.delete(key);
+      })
+    );
   }
 
   public setCursorBlockId(blockId: string | null): void {
