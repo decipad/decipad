@@ -306,3 +306,12 @@ table tr:nth-child(2n) {
     padding: 0px;
   }
 }
+
+details summary{
+  font-weight: bold;
+}
+
+
+.alert .alert--info{
+ background-color: pink;
+}
