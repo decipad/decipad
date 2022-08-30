@@ -28,17 +28,7 @@ function isValidDate(d: Date | undefined): d is Date {
 }
 
 export function parseDate(value: string): number | undefined {
-  const formats = [
-    'yyyy',
-    'yyyy/MM',
-    'yyyy-MM',
-    'P',
-    'yyyy-MM-dd',
-    'dd/MM/yyyy',
-    'PP',
-    'Pp',
-    'PPpp',
-  ];
+  const formats = Object.keys(formatToGranularity);
   let d: Date | undefined;
   do {
     const format = getDefined(formats.shift());
