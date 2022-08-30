@@ -11,7 +11,6 @@ import {
 } from '@decipad/computer';
 import { getNodeString } from '@udecode/plate';
 import { assertElementType } from '@decipad/editor-utils';
-import { formatError } from '@decipad/format';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { NameAndExpressionInteractiveLanguageElement } from '../types';
 import { inferType } from '../utils/inferType';
@@ -32,13 +31,18 @@ export const VariableDef: NameAndExpressionInteractiveLanguageElement = {
       const value = getNodeString(element.children[1]);
       if (element.variant === 'expression') {
         const type = inferType(value, element.coerceToType);
-        const unparsedLanguage = type.coerce(value);
+        const unparsedLanguage = type.coerced;
         try {
           const block = parseOneBlock(unparsedLanguage);
-          if (block.args.length === 1 && isExpression(block.args[0])) {
-            return [{ id, name: variableName, expression: block.args[0] }];
+          if (block.args.length !== 1) {
+            throw new Error(
+              `Expected only one parsed block for "${unparsedLanguage}"`
+            );
           }
-          // eslint-disable-next-line no-empty
+          if (!isExpression(block.args[0])) {
+            throw new Error(`"${unparsedLanguage}" is not an expression`);
+          }
+          return [{ id, name: variableName, expression: block.args[0] }];
         } catch (err) {
           console.error(err);
           const parseErrors = [

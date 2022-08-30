@@ -4,11 +4,11 @@ const coerceToString = (text: string): string => {
   return JSON.stringify(text);
 };
 
-export const inferText = (text: string): CoercibleType | undefined => {
+export const inferText = (text: string): CoercibleType => {
   return {
     type: {
       kind: 'string',
     },
-    coerce: coerceToString,
+    coerced: coerceToString(text),
   };
 };

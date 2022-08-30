@@ -86,5 +86,5 @@ export interface ParseError {
 
 export interface CoercibleType {
   type: SerializedType;
-  coerce: (text: string) => string;
+  coerced: string;
 }

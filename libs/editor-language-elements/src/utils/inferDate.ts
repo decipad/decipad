@@ -44,7 +44,7 @@ export function dateGranularityFromString(value: string): DateGranularity {
       return granularity;
     }
   }
-  throw new Error('panic: unknown granularity for ' + value);
+  throw new Error(`panic: unknown granularity for ${value}`);
 }
 
 const coerceToDate = (text: string): string => {
@@ -76,7 +76,7 @@ export const inferDate = (text: string): CoercibleType | undefined => {
         kind: 'date',
         date: dateGranularityFromString(text),
       },
-      coerce: coerceToDate,
+      coerced: coerceToDate(text),
     };
   }
   return undefined;

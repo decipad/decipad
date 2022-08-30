@@ -1,5 +1,4 @@
 import { parseOneBlock } from '@decipad/computer';
-import { identity } from 'ramda';
 import { CoercibleType } from '../types';
 
 export const inferNumber = (text: string): CoercibleType | undefined => {
@@ -11,7 +10,7 @@ export const inferNumber = (text: string): CoercibleType | undefined => {
         kind: 'number',
         unit: null,
       },
-      coerce: identity,
+      coerced: text,
     };
   } catch (err) {
     // do nothing

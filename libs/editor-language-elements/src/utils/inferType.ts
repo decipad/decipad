@@ -1,4 +1,3 @@
-import { identity } from 'ramda';
 import type { SerializedType } from '@decipad/computer';
 import { CoercibleType } from '../types';
 import { inferBoolean } from './inferBoolean';
@@ -6,20 +5,6 @@ import { inferDate } from './inferDate';
 import { inferExpression } from './inferExpression';
 import { inferText } from './inferText';
 import { inferNumber } from './inferNumber';
-
-const inferImpossible = (
-  text: string,
-  message = `Cannot infer type of expression "${text}"`
-): CoercibleType => ({
-  type: {
-    kind: 'type-error',
-    errorCause: {
-      errType: 'free-form',
-      message,
-    },
-  },
-  coerce: identity,
-});
 
 const inferParseError = (
   text: string,
@@ -32,7 +17,7 @@ const inferParseError = (
       message: `Cannot parse ${kind} out of "${text}"`,
     },
   },
-  coerce: identity,
+  coerced: text,
 });
 
 export const inferType = (
