@@ -33,15 +33,6 @@ export const VariableDef: NameAndExpressionInteractiveLanguageElement = {
       if (element.variant === 'expression') {
         const type = inferType(value, element.coerceToType);
         const unparsedLanguage = type.coerce(value);
-        if (type.type.kind === 'type-error') {
-          const parseErrors = [
-            {
-              error: formatError('en-US', type.type.errorCause),
-              elementId: element.id,
-            },
-          ];
-          return [{ id, name: variableName, parseErrors }];
-        }
         try {
           const block = parseOneBlock(unparsedLanguage);
           if (block.args.length === 1 && isExpression(block.args[0])) {
