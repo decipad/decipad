@@ -14,5 +14,5 @@ Check this example about [earth's overshoot day](https://alpha.decipad.com/n/Ear
 
 Learn more about creating stories and exploring numbers:
 
-- [Telling stories on Decipad](/notebooks/telling-stories)
-- [Exploring Numbers and Data on Decipad](/notebooks/explore-numbers-and-data)
+- [First Notebook](/guides/first-notebook)
+- [Exploring Numbers and Data on Decipad](/guides/explore-numbers-and-data)

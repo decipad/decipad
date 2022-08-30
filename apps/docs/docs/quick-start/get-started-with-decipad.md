@@ -21,5 +21,5 @@ For examples of what is possible and inspiration [click here](/examples/).
 
 # Learn More:
 
-- [Notebooks 101](/notebooks)
-- [Explore Numbers and Data](/notebooks/explore-numbers-and-data)
+- [Guides](/guides)
+- [Explore Numbers and Data](/guides/explore-numbers-and-data)
