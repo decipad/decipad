@@ -5,14 +5,14 @@ import {
   useNamesDefinedBefore,
 } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
-import type { PlotData, PlotSpec } from '../utils/plotUtils';
+import type { PlotData, PlotSpec } from './plotUtils';
 import {
   enhanceSpecFromWideData,
   resultToPlotResultData,
   specFromType,
-} from '../utils/plotUtils';
-import { defaultPlotSpec } from '../utils/defaultPlotSpec';
-import { normalizePlotSpec } from '../utils/normalizePlotSpec';
+} from './plotUtils';
+import { defaultPlotSpec } from './defaultPlotSpec';
+import { normalizePlotSpec } from './normalizePlotSpec';
 
 type StringSetter = (value: string) => void;
 
