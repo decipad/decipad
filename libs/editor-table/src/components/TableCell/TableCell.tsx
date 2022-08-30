@@ -13,9 +13,7 @@ import {
 } from '@decipad/react-contexts';
 import { atoms, molecules, organisms } from '@decipad/ui';
 import { findNodePath, getNodeString, isCollapsed } from '@udecode/plate';
-import { useAtom } from 'jotai';
 import { useMemo } from 'react';
-import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 import {
   useCellType,
   useColumnDropDirection,
@@ -24,6 +22,7 @@ import {
   useIsColumnSelected,
 } from '../../hooks';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
+import { useTableRowStore } from '../../contexts/tableStore';
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -33,7 +32,7 @@ export const TableCell: PlateComponent = ({
   const editor = useTEditorRef();
   const selected = useIsCellSelected(element!);
   const collapsed = isCollapsed(useSelection());
-  const [dropLine] = useAtom(dropLineAtom, trScope);
+  const dropLine = useTableRowStore().get.dropLine();
 
   const [, dropTarget] = useDropColumn(editor, element!);
   const direction = useColumnDropDirection(editor, element!);
