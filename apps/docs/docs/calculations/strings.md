@@ -2,7 +2,7 @@
 sidebar_position: 2
 ---
 
-# Working with Text
+# Define Strings
 
 Text, words, phases, all of these can be data points, but how do you work with them on your notebook?
 The answer is _strings_!

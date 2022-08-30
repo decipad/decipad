@@ -2,7 +2,7 @@
 sidebar_position: 140
 ---
 
-# Lists
+# Create Lists
 
 Lists help us organize two-dimensional data.
 

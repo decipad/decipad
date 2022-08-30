@@ -2,7 +2,7 @@
 sidebar_position: 150
 ---
 
-# Categories
+# Create Categories
 
 :::caution `Experimental Feature`
 Categories are currently being developed. Limited availability.

@@ -2,7 +2,7 @@
 sidebar_position: 120
 ---
 
-# Time Intervals
+# Define Time Intervals
 
 ## What they are
 

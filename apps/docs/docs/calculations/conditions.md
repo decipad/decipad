@@ -1,8 +1,8 @@
 ---
-sidebar_position: 5
+sidebar_position: 4
 ---
 
-# Creating Conditions
+# Define Conditions
 
 ## If Then Else
 

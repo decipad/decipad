@@ -2,7 +2,7 @@
 sidebar_position: 320
 ---
 
-# Decision Tables
+# Create Decision Tables
 
 ## Match
 

@@ -2,7 +2,7 @@
 sidebar_position: 1
 ---
 
-# Creating Numbers
+# Define Variables
 
 Name your data with variables.
 
