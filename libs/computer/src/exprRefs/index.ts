@@ -1,4 +1,4 @@
-import type { InBlockResult } from '../types';
+import type { IdentifiedError, IdentifiedResult } from '../types';
 
 export const getExprRef = (blockId: string): string => {
   // simplify the block ID to a valid identifier
@@ -9,6 +9,12 @@ export const getExprRefSymbol = (blockId: string): string => {
   return `var:${getExprRef(blockId)}`;
 };
 
-export function shouldExposeAsExprRef(result: InBlockResult) {
-  return result.type.kind !== 'nothing' && result.type.kind !== 'function';
+export function shouldExposeAsExprRef({
+  result,
+}: IdentifiedResult | IdentifiedError) {
+  return (
+    result != null &&
+    result.type.kind !== 'nothing' &&
+    result.type.kind !== 'function'
+  );
 }

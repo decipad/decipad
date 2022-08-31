@@ -1,4 +1,4 @@
-import { unique } from '@decipad/utils';
+import { getOnly, unique } from '@decipad/utils';
 import { AST, getExprRef } from '..';
 import { getIdentifierString } from '../utils';
 
@@ -102,14 +102,12 @@ function excludeLocalNames(
 const blocksToStatements = (
   blocksOrStmts: AST.Node[]
 ): { blockId?: string; node: AST.Node }[] =>
-  blocksOrStmts.flatMap((node) => {
+  blocksOrStmts.map((node) => {
     if (node.type === 'block') {
-      if (node.args.length === 1) {
-        return { blockId: node.id, node: node.args[0] };
-      }
-      return node.args.map((node) => ({ node }));
+      const stmt = getOnly(node.args);
+      return { blockId: node.id, node: stmt };
     } else {
-      return [{ node }];
+      return { node };
     }
   });
 

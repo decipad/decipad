@@ -38,7 +38,7 @@ export const getDependents = (
       if (sym != null) {
         dependencySymbols.add(sym);
       }
-      dependencySymbols.add(getExprRefSymbol(loc[0]));
+      dependencySymbols.add(getExprRefSymbol(blockId));
     }
     for (const s of previousSymbols) {
       dependencySymbols.add(s);

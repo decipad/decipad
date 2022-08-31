@@ -34,10 +34,12 @@ describe('getDependents', () => {
   });
 
   it('finds pill dependencies', () => {
-    expect(getDependents(pillProgram, [['block-0', 0]])).toEqual([
-      ['block-0', 0],
-      ['block-1', 0],
-    ]);
+    expect(getDependents(pillProgram, ['block-0'])).toMatchInlineSnapshot(`
+      Array [
+        "block-0",
+        "block-1",
+      ]
+    `);
   });
 
   it('finds implicit previous dependencies', () => {

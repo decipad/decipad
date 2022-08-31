@@ -151,8 +151,8 @@ export const computeProgram = async (
       realm.interpreterRealm.previousStatementValue = value;
 
       if (value && shouldExposeAsExprRef(result)) {
-        const pill = getExprRef(location[0]);
-        realm.inferContext.stack.set(pill, deserializeType(result.type));
+        const pill = getExprRef(location);
+        realm.inferContext.stack.set(pill, deserializeType(result.result.type));
         realm.interpreterRealm.stack.set(pill, value);
       }
 

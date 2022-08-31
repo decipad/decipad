@@ -61,8 +61,8 @@ export class ComputationRealm {
       }
     }
 
-    this.interpreterRealm.stack.delete(getExprRef(loc[0]));
-    this.inferContext.stack.delete(getExprRef(loc[0]));
+    this.interpreterRealm.stack.delete(getExprRef(blockId));
+    this.inferContext.stack.delete(getExprRef(blockId));
   }
 
   getFromCache(loc: string) {
