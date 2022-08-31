@@ -50,7 +50,15 @@ export const TableCell: PlateComponent = ({
 
   const formulaResult = useTableColumnFormulaResultForElement(element);
 
-  const { cellType, editable, isDisabled, unit } = useCellColumn(element);
+  const {
+    cellType,
+    editable,
+    isDisabled,
+    unit,
+    isCategorical,
+    Wrapper,
+    items,
+  } = useCellColumn(element);
 
   const parseError = useInteractiveElementParseError(element.id);
 
@@ -91,7 +99,12 @@ export const TableCell: PlateComponent = ({
       {direction === 'left' && (
         <atoms.ColumnDropLine dropDirection={direction} />
       )}
-      {children}
+      {isCategorical ? (
+        <Wrapper items={items}>{children}</Wrapper>
+      ) : (
+        <Wrapper>{children}</Wrapper>
+      )}
+
       {direction === 'right' && (
         <atoms.ColumnDropLine dropDirection={direction} />
       )}

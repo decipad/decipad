@@ -1,3 +1,4 @@
+export { CategoryCell } from './CategoryCell/CategoryCell';
 export { CreateWorkspaceModal } from './CreateWorkspaceModal/CreateWorkspaceModal';
 export { DashboardSidebar } from './DashboardSidebar/DashboardSidebar';
 export { DataViewColumnHeader } from './DataViewColumnHeader/DataViewColumnHeader';
