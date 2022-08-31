@@ -18,11 +18,8 @@ import {
   IdentifiedError,
 } from '@decipad/computer';
 import { useComputer, ComputerContextProvider } from '@decipad/react-contexts';
+import { CodeResult } from '@decipad/ui/src/organisms/CodeResult/CodeResult';
 import styles from './styles.module.css';
-
-const {
-  CodeResult,
-} = require('../../../../../../../libs/ui/src/organisms/CodeResult/CodeResult');
 
 interface PreviewProps {
   result: Result.Result;
