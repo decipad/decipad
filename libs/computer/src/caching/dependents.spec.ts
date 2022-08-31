@@ -38,24 +38,24 @@ describe('getDependents', () => {
   it('finds implicit previous dependencies', () => {
     expect(getDependents(implicitDepProgram, [['block-1', 0]]))
       .toMatchInlineSnapshot(`
+      Array [
         Array [
-          Array [
-            "block-2",
-            0,
-          ],
-          Array [
-            "block-3",
-            0,
-          ],
-          Array [
-            "block-3",
-            1,
-          ],
-          Array [
-            "block-4",
-            0,
-          ],
-        ]
-      `);
+          "block-2",
+          0,
+        ],
+        Array [
+          "block-3",
+          0,
+        ],
+        Array [
+          "block-3",
+          1,
+        ],
+        Array [
+          "block-4",
+          0,
+        ],
+      ]
+    `);
   });
 });

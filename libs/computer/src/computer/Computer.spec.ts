@@ -1,29 +1,36 @@
-import produce from 'immer';
-import { firstValueFrom } from 'rxjs';
-
 import {
+  AST,
   astNode,
   buildType as t,
   Column,
   InjectableExternalData,
   parseOneStatement,
+  RuntimeError,
   Scalar,
 } from '@decipad/language';
 import { AnyMapping, timeout } from '@decipad/utils';
-
+import produce from 'immer';
+import { firstValueFrom } from 'rxjs';
+import { getPillName } from '../pills';
 import {
+  deeperProgram,
   getUnparsed,
+  programContainingError,
   simplifyComputeResponse,
+  simplifyInBlockResults,
   unparsedProgram,
 } from '../testUtils';
 import { ComputeRequest, UnparsedBlock } from '../types';
-import { getPillName } from '../pills';
-import { Computer } from './Computer';
+import { ComputationRealm } from './ComputationRealm';
+import { computeProgram, Computer, resultFromError } from './Computer';
 
 let computer: Computer;
 beforeEach(() => {
   computer = new Computer();
 });
+
+const testCompute = async (program: AST.Block[]) =>
+  simplifyInBlockResults(await computeProgram(program, new ComputationRealm()));
 
 const computeOnTestComputer = async (req: ComputeRequest) => {
   const res = await computer.computeRequest(req);
@@ -55,6 +62,31 @@ it('retrieves syntax errors', async () => {
       ],
     })
   ).toEqual(['wrongblock -> Syntax Error']);
+});
+
+it('infers+evaluates a deep program', async () => {
+  expect(await testCompute(deeperProgram)).toMatchInlineSnapshot(`
+    Array [
+      "block-0/0 -> 1",
+      "block-0/1 -> 123",
+      "block-1/0 -> 2",
+      "block-1/1 -> 2",
+      "block-1/2 -> 3",
+      "block-2/0 -> 2",
+      "block-2/1 -> 2",
+    ]
+  `);
+});
+
+it('returns type errors', async () => {
+  expect(await testCompute(programContainingError)).toMatchInlineSnapshot(`
+    Array [
+      "block-0/0 -> 1",
+      "block-1/0 -> Type Error",
+      "block-2/0 -> 2",
+      "block-3/0 -> Type Error",
+    ]
+  `);
 });
 
 describe('caching', () => {
@@ -317,6 +349,30 @@ describe('tooling data', () => {
     expect(computer.getStatement('block-0', 999)).toEqual(null);
     expect(computer.getStatement('block-1', 0)).toEqual(null);
   });
+});
+
+it('creates a result from an error', () => {
+  expect(resultFromError(new RuntimeError('Message!'), ['blockid', 3]).type)
+    .toMatchInlineSnapshot(`
+    Object {
+      "errorCause": Object {
+        "errType": "free-form",
+        "message": "Message!",
+      },
+      "kind": "type-error",
+    }
+  `);
+
+  expect(resultFromError(new Error('panic: Message!'), ['blockid', 3]).type)
+    .toMatchInlineSnapshot(`
+    Object {
+      "errorCause": Object {
+        "errType": "free-form",
+        "message": "Internal Error: Message!. Please contact support",
+      },
+      "kind": "type-error",
+    }
+  `);
 });
 
 it('can extract units from text', async () => {

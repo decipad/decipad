@@ -30,7 +30,6 @@ export const getDependents = (
     const isDependency =
       usedSymbols.some((sym) => dependencySymbols.has(sym)) ||
       dependencySymbols.has(getDefinedSymbol(stmt) ?? '');
-
     if (isDependency) {
       // Mark as dep
       dependents.push(loc);
