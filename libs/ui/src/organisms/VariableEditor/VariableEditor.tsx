@@ -176,9 +176,11 @@ export const VariableEditor = ({
           <div css={headerWrapperStyles}>
             <>
               <div css={variableNameStyles}>{childrenArray[0]}</div>
-              <span contentEditable={false} css={iconWrapperStyles}>
-                <Icon />
-              </span>
+              {!readOnly && (
+                <span contentEditable={false} css={iconWrapperStyles}>
+                  <Icon />
+                </span>
+              )}
               <div contentEditable={false} css={iconWrapperStyles}>
                 {!readOnly && (
                   // TS can't tell which variant of the union type that composes VariableEditorMenu
