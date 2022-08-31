@@ -1,10 +1,9 @@
 /* eslint-disable import/first */
 /* eslint-disable import/no-relative-packages */
 /* eslint-disable import/no-extraneous-dependencies */
-import React, { Fragment, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Editor from 'react-simple-code-editor';
 import Highlight, { Prism } from 'prism-react-renderer';
-import { nanoid } from 'nanoid';
 // eslint-disable-next-line import/no-unresolved
 import useIsBrowser from '@docusaurus/useIsBrowser';
 // eslint-disable-next-line import/no-unresolved
@@ -14,6 +13,9 @@ import styles from './styles.module.css';
 // TODO: hairy and ugly:
 require('./pollute-global');
 const { InferError } = require('../../../../../../../libs/language/src');
+const {
+  createProgramFromMultipleStatements,
+} = require('../../../../../../../libs/computer/src');
 // global shenanigans
 const {
   CodeResult,
@@ -39,7 +41,6 @@ function Preview({ result }) {
 }
 
 function LivePreviewOrError({ code: liveCode }) {
-  const [blockId] = useState(nanoid);
   const computer = useComputer();
   const [code, setCode] = useState(null);
   const [needsCompute, setNeedsCompute] = useState(false);
@@ -72,13 +73,7 @@ function LivePreviewOrError({ code: liveCode }) {
       try {
         setNeedsCompute(false);
         computer.pushCompute({
-          program: [
-            {
-              type: 'unparsed-block',
-              id: blockId,
-              source: code,
-            },
-          ],
+          program: createProgramFromMultipleStatements(code),
         });
       } catch (err) {
         // eslint-disable-next-line no-console
@@ -86,7 +81,7 @@ function LivePreviewOrError({ code: liveCode }) {
         setError(err);
       }
     }
-  }, [blockId, code, computer, needsCompute]);
+  }, [code, computer, needsCompute]);
 
   useEffect(() => {
     const subscription = computer.results.subscribe(({ blockResults }) => {
@@ -107,7 +102,7 @@ function LivePreviewOrError({ code: liveCode }) {
       }
     });
     return () => subscription.unsubscribe();
-  }, [blockId, computer]);
+  }, [computer]);
 
   return (
     <>
