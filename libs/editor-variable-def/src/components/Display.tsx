@@ -1,8 +1,6 @@
 import { ELEMENT_DISPLAY, PlateComponent } from '@decipad/editor-types';
 import { useComputer, useResult } from '@decipad/react-contexts';
-import { MenuItem } from 'libs/ui/src/atoms';
-import { MenuList } from 'libs/ui/src/molecules';
-import { CodeResult } from 'libs/ui/src/organisms';
+import { CodeResult, DisplayWidgetDropdown } from 'libs/ui/src/organisms';
 import { useState, useEffect } from 'react';
 
 export const Display: PlateComponent = ({ attributes, element, children }) => {
@@ -34,31 +32,14 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         }}
       >
         {children}
-        <MenuList
-          root
-          open={openMenu}
-          onChangeOpen={setOpenMenu}
-          trigger={
-            <div
-              css={{
-                width: '100%',
-                height: 25,
-                backgroundColor: '#FAFAFA',
-                borderRadius: 8,
-                padding: 8,
-                fontSize: 12,
-                cursor: 'pointer',
-              }}
-            >
-              {selectedId}
-            </div>
-          }
-          dropdown
-        >
-          {results.map((v) => (
-            <MenuItem onSelect={() => setSelectedId(v)}>{v}</MenuItem>
-          ))}
-        </MenuList>
+
+        <DisplayWidgetDropdown
+          dropdownContent={results}
+          openMenu={openMenu}
+          setOpenMenu={setOpenMenu}
+          selectedId={selectedId}
+          setSelectedId={setSelectedId}
+        />
         {lineResult && <CodeResult {...lineResult} variant="inline" />}
       </div>
     </div>
