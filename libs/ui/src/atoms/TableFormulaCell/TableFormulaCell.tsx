@@ -53,7 +53,12 @@ export const TableFormulaCell = ({
   // Also, be careful with the element structure:
   // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
   return (
-    <td {...attributes} css={[tdBaseStyles]} className={className}>
+    <td
+      {...attributes}
+      css={[tdBaseStyles]}
+      className={className}
+      contentEditable={false}
+    >
       {children}
     </td>
   );
