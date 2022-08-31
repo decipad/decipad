@@ -1,11 +1,11 @@
-import React from 'react';
-import Playground from '@theme/Playground';
-import ReactLiveScope from '@theme/ReactLiveScope';
+import React, { FC } from 'react';
 import CodeBlock from '@theme-init/CodeBlock';
+import Playground from '../Playground';
+import ReactLiveScope from '../ReactLiveScope';
 
 const snapshotSeparator = '\n==> ';
 
-const withLiveEditor = (Component) => {
+const withLiveEditor = (Component: FC) => {
   const WrappedComponent = (props) => {
     if (props.live) {
       const { children } = props;

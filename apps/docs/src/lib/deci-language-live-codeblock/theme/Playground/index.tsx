@@ -1,54 +1,71 @@
 /* eslint-disable import/first */
 /* eslint-disable import/no-relative-packages */
 /* eslint-disable import/no-extraneous-dependencies */
-import React, { useState, useEffect } from 'react';
+import './pollute-global';
+import { useState, useEffect, FC } from 'react';
 import Editor from 'react-simple-code-editor';
 import Highlight, { Prism } from 'prism-react-renderer';
+import { identity } from 'ramda';
 // eslint-disable-next-line import/no-unresolved
 import useIsBrowser from '@docusaurus/useIsBrowser';
 // eslint-disable-next-line import/no-unresolved
 import { usePrismTheme } from '@docusaurus/theme-common';
+import { Result, InferError } from '@decipad/computer';
 import styles from './styles.module.css';
 
 // TODO: hairy and ugly:
-require('./pollute-global');
-const { InferError } = require('../../../../../../../libs/language/src');
 const {
   createProgramFromMultipleStatements,
 } = require('../../../../../../../libs/computer/src');
 // global shenanigans
 const {
-  CodeResult,
-} = require('../../../../../../../libs/ui/src/organisms/CodeResult/CodeResult');
-const {
   useComputer,
   ComputerContextProvider,
 } = require('../../../../../../../libs/react-contexts/src');
+const {
+  CodeResult,
+} = require('../../../../../../../libs/ui/src/organisms/CodeResult/CodeResult');
 
-function identityFn(o) {
-  return o;
+interface PreviewProps {
+  result: Result.Result;
 }
 
-function Preview({ result }) {
+const Preview: FC<PreviewProps> = ({ result }) => {
   if (!result) {
-    return;
+    return null;
   }
   return (
     <div className={styles.playgroundPreview}>
       {result && <CodeResult type={result.type} value={result.value} />}
     </div>
   );
+};
+
+interface LiveErrorProps {
+  error?: Error | string | null;
 }
 
-function LivePreviewOrError({ code: liveCode }) {
+const LiveError: FC<LiveErrorProps> = ({ error }) => {
+  if (error) {
+    const message = error instanceof Error ? error.message : error;
+    return <pre className={styles.playgroundError}>{message}</pre>;
+  }
+  return null;
+};
+
+interface LivePreviewProps {
+  code: string;
+}
+
+function LivePreviewOrError({ code: liveCode }: LivePreviewProps) {
   const computer = useComputer();
-  const [code, setCode] = useState(null);
+  const [code, setCode] = useState<string | null>(null);
   const [needsCompute, setNeedsCompute] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<Error | null>(null);
   const [result, setResult] = useState(null);
 
   useEffect(() => {
-    let timeout;
+    let timeout: ReturnType<typeof setTimeout>;
 
     if (code !== liveCode) {
       if (code == null) {
@@ -78,7 +95,7 @@ function LivePreviewOrError({ code: liveCode }) {
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error(err);
-        setError(err);
+        setError(err as Error);
       }
     }
   }, [code, computer, needsCompute]);
@@ -112,15 +129,11 @@ function LivePreviewOrError({ code: liveCode }) {
   );
 }
 
-function LiveError({ error }) {
-  if (error) {
-    const message = error.message || error;
-    return <pre className={styles.playgroundError}>{message}</pre>;
-  }
-  return null;
+interface ResultWithHeaderProps {
+  code: string;
 }
 
-function ResultWithHeader({ code }) {
+const ResultWithHeader: FC<ResultWithHeaderProps> = ({ code }) => {
   return (
     <>
       <div>
@@ -128,14 +141,22 @@ function ResultWithHeader({ code }) {
       </div>
     </>
   );
+};
+
+interface EditorWithHeaderAndResultsProps {
+  code: string;
+  transformCode?: (s: string) => string;
 }
 
-function EditorWithHeaderAndResuts({ code, transformCode = identityFn }) {
+const EditorWithHeaderAndResults: FC<EditorWithHeaderAndResultsProps> = ({
+  code,
+  transformCode = identity,
+}) => {
   const [codeValue, setCodeValue] = useState(code);
   const prismTheme = usePrismTheme();
 
-  const highlightCode = (c) => (
-    <Highlight Prism={Prism} code={c} theme={prismTheme} language="js">
+  const highlightCode = (c: string) => (
+    <Highlight Prism={Prism} code={c} theme={prismTheme} language="javascript">
       {({ tokens, getLineProps, getTokenProps }) =>
         tokens.map((line, i) => (
           // eslint-disable-next-line react/jsx-key
@@ -162,16 +183,20 @@ function EditorWithHeaderAndResuts({ code, transformCode = identityFn }) {
       <ResultWithHeader code={codeValue} />
     </>
   );
+};
+
+interface PlaygroundProps {
+  children: string;
 }
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-export default function Playground({ children, ...props }) {
+const Playground: FC<PlaygroundProps> = ({ children, ...props }) => {
   const isBrowser = useIsBrowser();
   return (
     <div className={styles.playgroundContainer}>
       {isBrowser && (
         <ComputerContextProvider>
-          <EditorWithHeaderAndResuts
+          <EditorWithHeaderAndResults
             code={isBrowser ? children.replace(/\n$/, '') : ''}
             {...props}
           />
@@ -179,4 +204,6 @@ export default function Playground({ children, ...props }) {
       )}
     </div>
   );
-}
+};
+
+export default Playground;
