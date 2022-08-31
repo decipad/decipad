@@ -223,4 +223,4 @@ buildingArea = constructionIndex * terrain
 
 ### Supported units
 
-[Here is a list of all the units Decipad knows](/docs/calculations/units/supported-units).
+[Here is a list of all the units Decipad knows](/docs/units/supported-units).

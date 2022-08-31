@@ -112,4 +112,4 @@ Or even using the `not` boolean operator:
 
 ## Functions on lists
 
-[Here is a list of all the functions that work on lists](/docs/calculations/formulas/formulas-for-lists).
+[Here is a list of all the functions that work on lists](/docs/formulas/formulas-for-lists).

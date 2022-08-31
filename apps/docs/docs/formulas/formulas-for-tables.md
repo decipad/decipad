@@ -8,7 +8,7 @@ Built-in functions that operate on tables:
 
 ## lookup
 
-[Here is documentation on the lookup function](/docs/calculations/formulas/lookups).
+[Here is documentation on the lookup function](/docs/formulas/lookups).
 
 ## select
 
