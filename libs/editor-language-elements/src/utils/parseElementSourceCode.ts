@@ -19,7 +19,7 @@ export function parseElementSourceCode(
     return {
       program: [
         {
-          type: 'parsed-block',
+          type: 'identified-block',
           id: blockId,
           block: {
             type: 'block',

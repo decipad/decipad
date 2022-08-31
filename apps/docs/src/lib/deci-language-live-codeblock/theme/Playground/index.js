@@ -79,7 +79,6 @@ function LivePreviewOrError({ code: liveCode }) {
               source: code,
             },
           ],
-          subscriptions: [blockId],
         });
       } catch (err) {
         // eslint-disable-next-line no-console
@@ -91,32 +90,24 @@ function LivePreviewOrError({ code: liveCode }) {
 
   useEffect(() => {
     const subscription = computer.results.subscribe(({ blockResults }) => {
-      const r = blockResults[blockId];
+      const r = Object.values(blockResults).pop();
       if (!r) {
         return;
       }
-      if (r.error) {
-        setError(r.error.message);
-        return;
+      if (r.type === 'computer-parse-error') {
+        setResult(null);
+        setError(new Error(r.error.message));
+      } else if (r.result.type.kind === 'type-error') {
+        const inferError = new InferError(r.type.errorCause);
+        setResult(null);
+        setError(new Error(inferError.message));
+      } else {
+        setResult(r.result);
+        setError(null);
       }
-      const results = r.results.filter((res) => res.blockId === blockId);
-
-      results.forEach((res) => {
-        if (res.type === 'compute-panic') {
-          setResult(null);
-          setError(new Error(res.message));
-        } else if (res.type.kind === 'type-error') {
-          const inferError = new InferError(res.type.errorCause);
-          setResult(null);
-          setError(new Error(inferError.message));
-        } else {
-          setResult(res);
-          setError(null);
-        }
-      });
     });
     return () => subscription.unsubscribe();
-  }, [blockId, computer, result?.error?.message, result?.message]);
+  }, [blockId, computer]);
 
   return (
     <>

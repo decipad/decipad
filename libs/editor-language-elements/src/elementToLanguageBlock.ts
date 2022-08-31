@@ -59,8 +59,9 @@ export const elementToLanguageBlock = async (
         program: expression
           ? [
               {
-                type: 'parsed-block',
+                type: 'identified-block',
                 id,
+                source: '',
                 block: { type: 'block', id, args: [expression] },
               },
             ]

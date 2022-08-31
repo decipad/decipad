@@ -1,5 +1,6 @@
 import type { MyEditor, MyElement } from '@decipad/editor-types';
-import type { AST, Computer, ParsedBlock } from '@decipad/computer';
+import type { AST, Computer } from '@decipad/computer';
+import { IdentifiedBlock } from 'libs/computer/src/types';
 
 export interface ParsedStatement {
   id: string;
@@ -34,6 +35,6 @@ export interface ParseError {
 }
 
 export interface LanguageBlock {
-  program: ParsedBlock[];
+  program: IdentifiedBlock[];
   parseErrors: ParseError[];
 }

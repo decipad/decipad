@@ -15,7 +15,7 @@ export function parseElementVariableAssignment(
     return {
       program: [
         {
-          type: 'parsed-block',
+          type: 'identified-block',
           id: blockId,
           block: {
             type: 'block',
@@ -27,7 +27,7 @@ export function parseElementVariableAssignment(
               },
             ],
           },
-          source: typeof source === 'string' ? source : undefined,
+          source: typeof source === 'string' ? source : '',
         },
       ],
       parseErrors: [],

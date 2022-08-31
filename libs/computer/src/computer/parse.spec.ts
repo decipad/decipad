@@ -43,7 +43,7 @@ it('reports syntax errors', () => {
     ])
   ).toMatchObject([
     {
-      type: 'identified-error',
+      type: 'computer-parse-error',
       id: '0',
     },
   ]);
