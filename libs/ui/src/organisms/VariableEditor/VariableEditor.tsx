@@ -129,7 +129,11 @@ export const VariableEditor = ({
 
   return (
     <div css={spacingStyles}>
-      <div css={wrapperStyles(baseSwatches[color].rgb)}>
+      <div
+        css={wrapperStyles(
+          menuProps.variant === 'display' ? '#FFFFFF' : baseSwatches[color].rgb
+        )}
+      >
         <div css={widgetWrapperStyles}>
           <div css={headerWrapperStyles}>
             <div css={variableNameStyles}>{childrenArray[0]}</div>
