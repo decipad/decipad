@@ -12,12 +12,12 @@ import useIsBrowser from '@docusaurus/useIsBrowser';
 import { usePrismTheme } from '@docusaurus/theme-common';
 import {
   Result,
-  InferError,
   createProgramFromMultipleStatements,
   IdentifiedResult,
   IdentifiedError,
 } from '@decipad/computer';
 import { useComputer, ComputerContextProvider } from '@decipad/react-contexts';
+import { formatError } from '@decipad/format';
 import { CodeResult } from '@decipad/ui/src/organisms/CodeResult/CodeResult';
 import styles from './styles.module.css';
 
@@ -106,9 +106,8 @@ function LivePreviewOrError({ code: liveCode }: LivePreviewProps) {
         setResult(null);
         setError(new Error(r.error.message));
       } else if (r.result.type.kind === 'type-error') {
-        const inferError = new InferError(r.result.type.errorCause);
         setResult(null);
-        setError(new Error(inferError.message));
+        setError(new Error(formatError('en-US', r.result.type.errorCause)));
       } else {
         setResult(r.result);
         setError(null);
