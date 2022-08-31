@@ -78,7 +78,7 @@ describe('onDropInlineResult', () => {
       expect(editor.children).toEqual([
         {
           type: ELEMENT_PARAGRAPH,
-          children: [{ [MARK_MAGICNUMBER]: true, text: 'pill_codeline1' }],
+          children: [{ [MARK_MAGICNUMBER]: true, text: 'exprRef_codeline1' }],
         },
         codeLine,
       ]);

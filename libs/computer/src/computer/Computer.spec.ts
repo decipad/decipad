@@ -11,7 +11,7 @@ import {
 import { AnyMapping, timeout } from '@decipad/utils';
 import produce from 'immer';
 import { firstValueFrom } from 'rxjs';
-import { getPillName } from '../pills';
+import { getExprRef } from '../exprRefs';
 import {
   deeperProgram,
   getUnparsed,
@@ -182,11 +182,11 @@ describe('caching', () => {
   });
 });
 
-describe('pills', () => {
-  it('supports pills', async () => {
+describe('expr refs', () => {
+  it('supports expr refs', async () => {
     expect(
       await computeOnTestComputer({
-        program: getUnparsed(getPillName('block-1'), '1 + 1'),
+        program: getUnparsed(getExprRef('block-1'), '1 + 1'),
       })
     ).toMatchInlineSnapshot(`
       Array [

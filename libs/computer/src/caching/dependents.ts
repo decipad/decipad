@@ -1,6 +1,6 @@
 import { previousRefSymbols } from '@decipad/language';
 import { AST } from '..';
-import { getPillSymbol } from '../pills';
+import { getExprRefSymbol } from '../exprRefs';
 import { ValueLocation } from '../types';
 import {
   iterProgram,
@@ -20,7 +20,7 @@ export const getDependents = (
   const dependents: ValueLocation[] = [];
   const dependencySymbols = new Set([
     ...getSymbolsDefinedInLocs(program, dependentsOf),
-    ...dependentsOf.map(([blockId]) => getPillSymbol(blockId)),
+    ...dependentsOf.map(([blockId]) => getExprRefSymbol(blockId)),
     ...initialSymbols,
   ]);
 
@@ -39,7 +39,7 @@ export const getDependents = (
       if (sym != null) {
         dependencySymbols.add(sym);
       }
-      dependencySymbols.add(getPillSymbol(loc[0]));
+      dependencySymbols.add(getExprRefSymbol(loc[0]));
     }
     for (const s of previousSymbols) {
       dependencySymbols.add(s);

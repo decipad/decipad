@@ -39,7 +39,7 @@ import {
   map,
   shareReplay,
 } from 'rxjs/operators';
-import { getPillName, shouldExposeAsPill } from '../pills';
+import { getExprRef, shouldExposeAsExprRef } from '../exprRefs';
 import { captureException } from '../reporting';
 import {
   ComputePanic,
@@ -187,8 +187,8 @@ export const computeProgram = async (
       realm.inferContext.previousStatement = result.type;
       realm.interpreterRealm.previousStatementValue = value;
 
-      if (value && shouldExposeAsPill(result)) {
-        const pill = getPillName(location[0]);
+      if (value && shouldExposeAsExprRef(result)) {
+        const pill = getExprRef(location[0]);
         realm.inferContext.stack.set(pill, deserializeType(result.type));
         realm.interpreterRealm.stack.set(pill, value);
       }

@@ -38,4 +38,4 @@ export * from './computer';
 
 export * from './reporting';
 
-export { getPillName } from './pills';
+export { getExprRef } from './exprRefs';

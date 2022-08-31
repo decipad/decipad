@@ -1,7 +1,7 @@
 export type Flag =
   | 'INPUT_COPY'
   | 'INLINE_BUBBLES'
-  | 'PILLS'
+  | 'EXPR_REFS'
   | 'UNSAFE_JS_EVAL'
   | 'PERSISTENT_EXAMPLE'
   | 'DATA_VIEW';

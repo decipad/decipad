@@ -4,7 +4,7 @@ import { IdentifiedBlock, IdentifiedError } from '../types';
 import { getIdentifierString } from '../utils';
 import { dependencies, TableNamespaces, findAllTables } from './dependencies';
 import { ParseRet } from './parse';
-import { getPillName } from '../pills';
+import { getExprRef } from '../exprRefs';
 
 interface Node {
   entity: string[] | null;
@@ -36,7 +36,7 @@ const blockEntity = ({ block, id }: IdentifiedBlock): string[] | null => {
     entities.push(getIdentifierString(statement.args[0]));
   }
 
-  entities.push(getPillName(id));
+  entities.push(getExprRef(id));
 
   return entities;
 };

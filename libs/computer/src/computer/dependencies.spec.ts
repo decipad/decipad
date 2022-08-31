@@ -1,5 +1,5 @@
 import { parseOneBlock, parseOneStatement } from '@decipad/language';
-import { getPillName } from '../pills';
+import { getExprRef } from '../exprRefs';
 import { dependencies, findAllTables } from './dependencies';
 
 it('Finds variables depended upon by a statement', () => {
@@ -18,11 +18,11 @@ it('Finds variables depended upon by a statement', () => {
     `);
 });
 
-it('finds references to block IDs (pills)', () => {
-  expect(dependencies(parseOneStatement(getPillName('some block id'))))
+it('finds references to block IDs (expr refs)', () => {
+  expect(dependencies(parseOneStatement(getExprRef('some block id'))))
     .toMatchInlineSnapshot(`
       Array [
-        "pill_some_block_id",
+        "exprRef_some_block_id",
       ]
     `);
 });

@@ -1,5 +1,5 @@
 import { unique } from '@decipad/utils';
-import { AST, getPillName } from '..';
+import { AST, getExprRef } from '..';
 import { getIdentifierString } from '../utils';
 
 export type TableNamespaces = Map<string, Set<string>>;
@@ -138,7 +138,7 @@ export function findAllTables(nodes: AST.Node[]) {
 
       namespaceAdd(ns, colNames);
       if (blockId) {
-        namespaceAdd(getPillName(blockId), colNames);
+        namespaceAdd(getExprRef(blockId), colNames);
       }
     }
     if (node.type === 'table-column-assign') {
@@ -147,7 +147,7 @@ export function findAllTables(nodes: AST.Node[]) {
 
       namespaceAdd(ns, [getIdentifierString(colName)]);
       if (blockId) {
-        namespaceAdd(getPillName(blockId), [getIdentifierString(colName)]);
+        namespaceAdd(getExprRef(blockId), [getIdentifierString(colName)]);
       }
     }
   }
@@ -174,7 +174,7 @@ function getLocalNames(
 
   for (const { node, blockId } of blocksToStatements([nodeOrBlock])) {
     if (blockId) {
-      names.push(getPillName(blockId));
+      names.push(getExprRef(blockId));
     }
     if (node.type === 'assign' && node.args[1].type === 'table') {
       names.push(getIdentifierString(node.args[0]));

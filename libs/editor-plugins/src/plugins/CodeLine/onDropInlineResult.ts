@@ -24,7 +24,7 @@ import {
   selectEventRange,
 } from '@decipad/editor-utils';
 import { DRAG_INLINE_RESULT } from '@decipad/editor-components';
-import { getPillName } from '@decipad/computer';
+import { getExprRef } from '@decipad/computer';
 import { isEnabled } from '@decipad/feature-flags';
 
 export const onDropInlineResult =
@@ -102,9 +102,9 @@ export const onDropInlineResult =
 
           // Paragraphs can have a magic number injected with the pill
           if (block.type === ELEMENT_PARAGRAPH) {
-            if (isEnabled('PILLS')) {
+            if (isEnabled('EXPR_REFS')) {
               filteredFragment.push({
-                text: getPillName(blockId), // 🔴
+                text: getExprRef(blockId), // 🔴
                 [MARK_MAGICNUMBER]: true,
               });
             } else if (variable?.variableName) {
