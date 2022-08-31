@@ -14,6 +14,7 @@ const tdBaseStyles = css(p14Medium, {
   minHeight: table.tdMinHeight,
   verticalAlign: 'middle',
   cursor: 'default',
+  caretColor: 'transparent',
 
   // Show line numbers on the first cell of each row.
   position: 'relative',
@@ -53,12 +54,7 @@ export const TableFormulaCell = ({
   // Also, be careful with the element structure:
   // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
   return (
-    <td
-      {...attributes}
-      css={[tdBaseStyles]}
-      className={className}
-      contentEditable={false}
-    >
+    <td {...attributes} css={[tdBaseStyles]} className={className}>
       {children}
     </td>
   );
