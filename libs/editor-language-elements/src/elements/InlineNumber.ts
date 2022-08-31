@@ -3,28 +3,24 @@ import {
   MyEditor,
   MyElement,
 } from '@decipad/editor-types';
-import { Computer, UnparsedBlock } from '@decipad/computer';
+import { Computer } from '@decipad/computer';
 import { getNodeString } from '@udecode/plate';
+
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { InteractiveLanguageElement } from '../types';
+import { parseElementVariableAssignment } from '../utils/parseElementVariableAssignment';
 
 export const getUnparsedBlockFromInlineNumber = async (
   _editor: MyEditor,
   _computer: Computer,
   block: MyElement
-): Promise<UnparsedBlock[]> => {
+) => {
   if (block.type !== ELEMENT_INLINE_NUMBER) return [];
 
   const varName = cleanUpVarName(block.name);
   const expression = cleanUpExpression(getNodeString(block));
 
-  return [
-    {
-      type: 'unparsed-block',
-      id: block.id,
-      source: varName ? `${varName} = ${expression}` : expression,
-    },
-  ];
+  return [parseElementVariableAssignment(block.id, varName, expression)];
 };
 
 const cleanUpVarName = (text: string): string =>
@@ -38,8 +34,7 @@ const cleanUpExpression = (expr: string): string =>
 
 export const InlineNumber: InteractiveLanguageElement = {
   type: ELEMENT_INLINE_NUMBER,
-  resultsInUnparsedBlock: true,
-  getUnparsedBlockFromElement: weakMapMemoizeInteractiveElementOutput(
+  getParsedBlockFromElement: weakMapMemoizeInteractiveElementOutput(
     getUnparsedBlockFromInlineNumber
   ),
 };
