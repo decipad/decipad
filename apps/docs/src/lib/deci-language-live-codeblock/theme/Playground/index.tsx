@@ -10,18 +10,16 @@ import { identity } from 'ramda';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 // eslint-disable-next-line import/no-unresolved
 import { usePrismTheme } from '@docusaurus/theme-common';
-import { Result, InferError } from '@decipad/computer';
+import {
+  Result,
+  InferError,
+  createProgramFromMultipleStatements,
+  IdentifiedResult,
+  IdentifiedError,
+} from '@decipad/computer';
+import { useComputer, ComputerContextProvider } from '@decipad/react-contexts';
 import styles from './styles.module.css';
 
-// TODO: hairy and ugly:
-const {
-  createProgramFromMultipleStatements,
-} = require('../../../../../../../libs/computer/src');
-// global shenanigans
-const {
-  useComputer,
-  ComputerContextProvider,
-} = require('../../../../../../../libs/react-contexts/src');
 const {
   CodeResult,
 } = require('../../../../../../../libs/ui/src/organisms/CodeResult/CodeResult');
@@ -62,7 +60,7 @@ function LivePreviewOrError({ code: liveCode }: LivePreviewProps) {
   const [code, setCode] = useState<string | null>(null);
   const [needsCompute, setNeedsCompute] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState<Result.Result | null>(null);
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;
@@ -102,7 +100,8 @@ function LivePreviewOrError({ code: liveCode }: LivePreviewProps) {
 
   useEffect(() => {
     const subscription = computer.results.subscribe(({ blockResults }) => {
-      const r = Object.values(blockResults).pop();
+      const r: IdentifiedResult | IdentifiedError | undefined =
+        Object.values(blockResults).pop();
       if (!r) {
         return;
       }
@@ -110,7 +109,7 @@ function LivePreviewOrError({ code: liveCode }: LivePreviewProps) {
         setResult(null);
         setError(new Error(r.error.message));
       } else if (r.result.type.kind === 'type-error') {
-        const inferError = new InferError(r.type.errorCause);
+        const inferError = new InferError(r.result.type.errorCause);
         setResult(null);
         setError(new Error(inferError.message));
       } else {
