@@ -7,27 +7,19 @@ import {
 } from '@decipad/editor-types';
 import { isElementOfType, useSelection } from '@decipad/editor-utils';
 import {
-  useComputer,
   useInteractiveElementParseError,
   useTableColumnFormulaResultForElement,
 } from '@decipad/react-contexts';
 import { atoms, molecules, organisms } from '@decipad/ui';
-import {
-  findNodePath,
-  getNodeString,
-  isCollapsed,
-  selectedCellsAtom,
-} from '@udecode/plate';
+import { isCollapsed, selectedCellsAtom } from '@udecode/plate';
 import { useAtom } from 'jotai';
-import { useMemo } from 'react';
 import { useSelected } from 'slate-react';
 import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 import {
-  useCellType,
+  useCellColumn,
   useColumnDropDirection,
   useDropColumn,
   useIsCellSelected,
-  useIsColumnSelected,
 } from '../../hooks';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
 import { tableScope } from '../Table/Table';
@@ -37,16 +29,6 @@ export const TableCell: PlateComponent = ({
   children,
   element,
 }) => {
-  const editor = useTEditorRef();
-  const [selectedCells] = useAtom(selectedCellsAtom, tableScope);
-  const selected = useIsCellSelected(element!);
-  const focused = useSelected();
-  const collapsed = isCollapsed(useSelection());
-  const [dropLine] = useAtom(dropLineAtom, trScope);
-
-  const [, dropTarget] = useDropColumn(editor, element!);
-  const direction = useColumnDropDirection(editor, element!);
-
   if (
     !isElementOfType(element, ELEMENT_TH) &&
     !isElementOfType(element, ELEMENT_TD)
@@ -56,43 +38,19 @@ export const TableCell: PlateComponent = ({
     );
   }
 
+  const editor = useTEditorRef();
+  const [selectedCells] = useAtom(selectedCellsAtom, tableScope);
+  const selected = useIsCellSelected(element);
+  const focused = useSelected();
+  const collapsed = isCollapsed(useSelection());
+  const [dropLine] = useAtom(dropLineAtom, trScope);
+
+  const [, dropTarget] = useDropColumn(editor, element!);
+  const direction = useColumnDropDirection(editor, element!);
+
   const formulaResult = useTableColumnFormulaResultForElement(element);
 
-  // series
-  const cellType = useCellType(element);
-  const isColumnSelected = useIsColumnSelected(element);
-  const isSeriesColumn = useMemo(
-    () => cellType && cellType.kind === 'series',
-    [cellType]
-  );
-  const editable = useMemo(() => {
-    const path = findNodePath(editor, element);
-    if (path && path[path.length - 2] !== 2 && isSeriesColumn) {
-      // first data row
-      return false;
-    }
-    return true;
-  }, [editor, element, isSeriesColumn]);
-
-  const disabled = useMemo(() => {
-    const path = findNodePath(editor, element);
-    return (
-      isSeriesColumn && path && path[path.length - 2] !== 2 && isColumnSelected
-    );
-  }, [editor, element, isColumnSelected, isSeriesColumn]);
-
-  const computer = useComputer();
-  // Displaying the unit on an empty cell creates a visual glitch
-  const nodeText = getNodeString(element).trim();
-  const hasText = nodeText !== '';
-  const isSoleNumber = nodeText === Number(nodeText).toString();
-  const unit =
-    cellType?.kind === 'number' &&
-    cellType.unit?.length &&
-    hasText &&
-    isSoleNumber
-      ? computer.formatUnit(cellType.unit)
-      : undefined;
+  const { cellType, editable, isDisabled, unit } = useCellColumn(element);
 
   const parseError = useInteractiveElementParseError(element.id);
 
@@ -117,7 +75,7 @@ export const TableCell: PlateComponent = ({
   return (
     <atoms.TableData
       isEditable={editable}
-      disabled={disabled}
+      disabled={isDisabled}
       isUserContent
       as="td"
       attributes={attributes}

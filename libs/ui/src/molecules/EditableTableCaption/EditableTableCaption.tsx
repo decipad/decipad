@@ -93,7 +93,6 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   const { color, icon, setIcon, setColor, hideAddDataViewButton } =
     useContext(TableStyleContext);
   const Icon = icons[icon];
-  const EyeIcon = icons.Eye;
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
 
   return (
@@ -129,7 +128,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             onMouseDown={onAddDataViewButtonPress}
           >
             <div css={addAViewButtonIconStyles}>
-              <EyeIcon />
+              <icons.Show />
             </div>
             add a view
           </button>

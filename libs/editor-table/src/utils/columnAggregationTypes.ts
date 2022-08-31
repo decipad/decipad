@@ -85,6 +85,7 @@ export const columnAggregationTypes = (
         },
       ];
     case 'string':
+    case 'category':
       return [
         {
           name: 'Count unique values',

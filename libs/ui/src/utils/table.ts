@@ -7,6 +7,7 @@ import {
   CheckboxSelected,
   DollarCircle,
   Formula,
+  ListBulleted,
   Number,
   Text,
 } from '../icons';
@@ -34,6 +35,8 @@ export function getTypeIcon(
       return Formula;
     case 'series':
       return Calendar; // only calendar for now
+    case 'category':
+      return ListBulleted;
     default:
       return Text;
   }
@@ -55,6 +58,10 @@ export function getNumberType(unit?: Unit[]): SerializedTypes.Number {
 
 export function getBooleanType(): SerializedTypes.Boolean {
   return { kind: 'boolean' };
+}
+
+export function getCategoryType(): TableCellType {
+  return { kind: 'category' };
 }
 
 export function getFormulaType(): Extract<

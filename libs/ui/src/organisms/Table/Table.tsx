@@ -6,9 +6,9 @@ import { noop } from '@decipad/utils';
 import { cssVar } from '../../primitives';
 import { tableRowCounter } from '../../utils';
 import { TextAndIconButton } from '../../atoms';
-import { Eye } from '../../icons';
 import { table } from '../../styles';
 import { useAutoAnimate } from '../../hooks';
+import { Show } from '../../icons';
 
 const border = `1px solid ${cssVar('strongHighlightColor')}`;
 const borderRadius = '6px';
@@ -150,7 +150,7 @@ const ShowAllRows: FC<ShowAllRowsProps> = ({
               )}`}
               onClick={() => setShowAllRows(true)}
             >
-              <Eye />
+              <Show />
             </TextAndIconButton>
           </div>
         </div>

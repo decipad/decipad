@@ -13,6 +13,7 @@ import {
   DollarCircle,
   Formula,
   Leaf,
+  ListBulleted,
   Number,
   Shapes,
   Text,
@@ -25,6 +26,7 @@ import {
   getNumberType,
   getStringType,
   getSeriesType,
+  getCategoryType,
 } from '../../utils';
 import { getFormulaType } from '../../utils/table';
 import {} from '@decipad/language';
@@ -121,12 +123,20 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               </MenuItem>
             )}
           <MenuItem
+            icon={<Text />}
+            onSelect={() => onChangeColumnType(getStringType())}
+            selected={type.kind === 'string'}
+          >
+            Text
+          </MenuItem>
+          <MenuItem
             icon={<Number />}
             onSelect={() => onChangeColumnType(getNumberType())}
             selected={type.kind === 'number' && type.unit == null}
           >
             Number
           </MenuItem>
+
           <MenuList
             itemTrigger={
               <TriggerMenuItem icon={<DollarCircle />}>
@@ -158,29 +168,6 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             ))}
           </MenuList>
 
-          {!isFirst && (
-            <MenuItem
-              icon={<Formula />}
-              onSelect={() => onChangeColumnType(getFormulaType())}
-              selected={type.kind === 'table-formula'}
-            >
-              Formula
-            </MenuItem>
-          )}
-          <MenuItem
-            icon={<CheckboxSelected />}
-            onSelect={() => onChangeColumnType(getBooleanType())}
-            selected={type.kind === 'boolean'}
-          >
-            Checkbox
-          </MenuItem>
-          <MenuItem
-            icon={<Text />}
-            onSelect={() => onChangeColumnType(getStringType())}
-            selected={type.kind === 'string'}
-          >
-            Text
-          </MenuItem>
           <MenuList
             itemTrigger={
               <TriggerMenuItem
@@ -222,6 +209,33 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               Time
             </MenuItem>
           </MenuList>
+
+          <MenuItem
+            icon={<CheckboxSelected />}
+            onSelect={() => onChangeColumnType(getBooleanType())}
+            selected={type.kind === 'boolean'}
+          >
+            Checkbox
+          </MenuItem>
+
+          <MenuItem
+            icon={<ListBulleted />}
+            onSelect={() => onChangeColumnType(getCategoryType())}
+            selected={type.kind === 'boolean'}
+          >
+            Category
+          </MenuItem>
+
+          {!isFirst && (
+            <MenuItem
+              icon={<Formula />}
+              onSelect={() => onChangeColumnType(getFormulaType())}
+              selected={type.kind === 'table-formula'}
+            >
+              Formula
+            </MenuItem>
+          )}
+
           <MenuList
             itemTrigger={
               <TriggerMenuItem
