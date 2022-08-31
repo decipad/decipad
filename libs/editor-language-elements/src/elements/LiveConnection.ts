@@ -7,11 +7,11 @@ import {
 import { assertElementType } from '@decipad/editor-utils';
 import { getNodeString } from '@udecode/plate';
 import { InteractiveLanguageElement } from '../types';
+import { parseElementVariableAssignment } from '../utils/parseElementVariableAssignment';
 
 export const LiveConnection: InteractiveLanguageElement = {
   type: ELEMENT_LIVE_CONNECTION,
-  resultsInNameAndExpression: true,
-  getNameAndExpressionFromElement: async (
+  getParsedBlockFromElement: async (
     _editor: MyEditor,
     _computer: Computer,
     element: MyElement
@@ -23,6 +23,6 @@ export const LiveConnection: InteractiveLanguageElement = {
       type: 'externalref',
       args: [id],
     };
-    return [{ name, id, expression }];
+    return [parseElementVariableAssignment(element.id, name, expression)];
   },
 };
