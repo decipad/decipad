@@ -22,26 +22,6 @@ Workspaces are a place where you can access your Notebooks. Currently, they are 
 
 ## Sharing your Notebook
 
-## FAQs
-
-<details class="question">
-  <summary>What is Decipad?</summary>
-
-</details>
-
-<details class="question">
-  <summary>What can I build on Decipad?</summary>
-  <p>Right now only simple use cases are possible on our editor, we are looking forward to expanding our features alongside our community.</p>
-
-  <p>For examples of what is possible and inspiration <a href="/examples/">click here</a>.</p>
-</details>
-
-<details class="question">
-  <summary>How can I start exploring numbers?</summary>
- Answer
- ## test
-</details>
-
 ---
 
 <h3>Learn More:</h3>
