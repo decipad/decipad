@@ -4,9 +4,7 @@ import {
   isSyntaxError,
 } from '@decipad/computer';
 import {
-  CaptionElement,
   DisplayElement,
-  ELEMENT_CAPTION,
   ELEMENT_CODE_LINE,
   ELEMENT_DISPLAY,
   ELEMENT_VARIABLE_DEF,
@@ -14,7 +12,6 @@ import {
   useTEditorRef,
   VariableDisplayElement,
 } from '@decipad/editor-types';
-import { getElementUniqueName } from '@decipad/editor-utils';
 import { useComputer, useResult } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { isNodeEmpty, organisms } from '@decipad/ui';
@@ -62,22 +59,12 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
             const path = findNodePath(editor, element);
             if (!path) return;
 
-            const name = getElementUniqueName(
-              editor,
-              ELEMENT_VARIABLE_DEF,
-              'display',
-              'Display'
-            );
             insertNodes(
               editor,
               {
                 type: ELEMENT_VARIABLE_DEF,
                 variant: 'display',
                 children: [
-                  {
-                    type: ELEMENT_CAPTION,
-                    children: [{ text: name }],
-                  } as CaptionElement,
                   {
                     type: ELEMENT_DISPLAY,
                     blockId: element.id,

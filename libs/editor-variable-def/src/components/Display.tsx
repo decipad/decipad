@@ -1,5 +1,7 @@
 import { ELEMENT_DISPLAY, PlateComponent } from '@decipad/editor-types';
 import { useComputer, useResult } from '@decipad/react-contexts';
+import { MenuItem } from 'libs/ui/src/atoms';
+import { MenuList } from 'libs/ui/src/molecules';
 import { CodeResult } from 'libs/ui/src/organisms';
 import { useState, useEffect } from 'react';
 
@@ -9,16 +11,16 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   }
   const [results, setResults] = useState<Array<string>>([]);
   const [selectedId, setSelectedId] = useState(element.blockId);
+  const [openMenu, setOpenMenu] = useState(false);
 
   const res = useResult(selectedId);
   const computer = useComputer();
 
   useEffect(() => {
     computer.results.subscribe((v) => {
-      console.log(v.blockResults);
       setResults(Object.keys(v.blockResults));
     });
-  }, [computer.results]);
+  }, [computer]);
 
   const lineResult = res?.results[0];
 
@@ -32,16 +34,31 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         }}
       >
         {children}
-        <select
-          css={{
-            fontSize: 16,
-          }}
-          onChange={(e) => setSelectedId(e.target.value)}
+        <MenuList
+          root
+          open={openMenu}
+          onChangeOpen={setOpenMenu}
+          trigger={
+            <div
+              css={{
+                width: '100%',
+                height: 25,
+                backgroundColor: '#FAFAFA',
+                borderRadius: 8,
+                padding: 8,
+                fontSize: 12,
+                cursor: 'pointer',
+              }}
+            >
+              {selectedId}
+            </div>
+          }
+          dropdown
         >
           {results.map((v) => (
-            <option value={v}>{v}</option>
+            <MenuItem onSelect={() => setSelectedId(v)}>{v}</MenuItem>
           ))}
-        </select>
+        </MenuList>
         {lineResult && <CodeResult {...lineResult} variant="inline" />}
       </div>
     </div>
