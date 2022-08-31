@@ -24,24 +24,16 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
 
   return (
     <div {...attributes} contentEditable={false}>
-      <div
-        style={{
-          fontSize: 64,
-          padding: '12px 4px 12px 4px',
-          cursor: 'initial',
-        }}
+      <DisplayWidgetDropdown
+        dropdownContent={results}
+        openMenu={openMenu}
+        setOpenMenu={setOpenMenu}
+        selectedId={selectedId}
+        setSelectedId={setSelectedId}
       >
         {children}
-
-        <DisplayWidgetDropdown
-          dropdownContent={results}
-          openMenu={openMenu}
-          setOpenMenu={setOpenMenu}
-          selectedId={selectedId}
-          setSelectedId={setSelectedId}
-        />
         {lineResult && <CodeResult {...lineResult} variant="inline" />}
-      </div>
+      </DisplayWidgetDropdown>
     </div>
   );
 };
