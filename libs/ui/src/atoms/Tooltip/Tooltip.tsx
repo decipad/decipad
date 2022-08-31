@@ -1,5 +1,11 @@
 import { css } from '@emotion/react';
-import { Arrow, Content, Root, Trigger } from '@radix-ui/react-hover-card';
+import {
+  Arrow,
+  Content,
+  Portal,
+  Root,
+  Trigger,
+} from '@radix-ui/react-hover-card';
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
 import { FC } from 'react';
 import {
