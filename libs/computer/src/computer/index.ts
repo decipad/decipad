@@ -17,3 +17,5 @@ export type { DelayableResult } from './delayErrors';
 export { isSyntaxError, isBracketError } from '../utils';
 
 export { parseNumberWithUnit } from './parseNumberWithUnit';
+
+export { createProgramFromMultipleStatements } from './parse';
