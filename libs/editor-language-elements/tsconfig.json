@@ -9,6 +9,9 @@
   "references": [
     { "path": "../editor-types" },
     { "path": "../editor-utils" },
-    { "path": "../computer" }
+    { "path": "../computer" },
+    { "path": "../react-contexts" },
+    { "path": "../format" },
+    { "path": "../fraction" }
   ]
 }

@@ -5,6 +5,7 @@ import {
   All,
   Calendar,
   CheckboxSelected,
+  Code,
   DollarCircle,
   Formula,
   ListBulleted,
@@ -37,6 +38,8 @@ export function getTypeIcon(
       return Calendar; // only calendar for now
     case 'category':
       return ListBulleted;
+    case 'anything':
+      return Code;
     default:
       return Text;
   }

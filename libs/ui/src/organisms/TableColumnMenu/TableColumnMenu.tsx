@@ -47,6 +47,7 @@ interface TableColumnMenuProps
   readonly isFirst?: boolean;
   readonly trigger: ReactNode;
   readonly type: TableCellType;
+  readonly isForImportedColumn?: boolean;
 }
 
 const isCurrencyUnit = (unit?: Unit[]): boolean => {
@@ -66,8 +67,8 @@ const sameUnits = (
   const u = unit[0];
   return (
     u.unit === um.name &&
-    u.exp.equals(ONE) &&
-    u.multiplier.equals(ONE) &&
+    new Fraction(u.exp).equals(ONE) &&
+    new Fraction(u.multiplier).equals(ONE) &&
     u.baseSuperQuantity === um.superBaseQuantity
   );
 };
@@ -81,6 +82,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   isFirst = false,
   trigger,
   type,
+  isForImportedColumn = false,
 }) => {
   const computer = useComputer();
 
@@ -144,8 +146,9 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               </TriggerMenuItem>
             }
           >
-            {presentableCurrencyUnits.map((unit) => (
+            {presentableCurrencyUnits.map((unit, index) => (
               <MenuItem
+                key={index}
                 icon={<span>{unit.pretty ?? unit.name}</span>}
                 onSelect={() =>
                   onChangeColumnType(
@@ -163,7 +166,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                 }
                 selected={type.kind === 'number' && sameUnits(type.unit, unit)}
               >
-                {unit.name}
+                {unit.baseQuantity}
               </MenuItem>
             ))}
           </MenuList>
@@ -226,7 +229,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             Category
           </MenuItem>
 
-          {!isFirst && (
+          {!isFirst && !isForImportedColumn && (
             <MenuItem
               icon={<Formula />}
               onSelect={() => onChangeColumnType(getFormulaType())}
@@ -253,7 +256,13 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               onSelect={() => onChangeColumnType(getSeriesType('date'))}
               selected={type.kind === 'series' && type.seriesType === 'date'}
             >
-              Date
+              <MenuItem
+                icon={<Calendar />}
+                onSelect={() => onChangeColumnType(getSeriesType('date'))}
+                selected={type.kind === 'series' && type.seriesType === 'date'}
+              >
+                Date
+              </MenuItem>
             </MenuItem>
           </MenuList>
           <UnitMenuItem
