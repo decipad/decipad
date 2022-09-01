@@ -90,7 +90,7 @@ export const MenuList = ({
   onChangeOpen,
 
   dropdown = !root,
-  side = 'left',
+  side = 'bottom',
 }: MenuListProps): ReturnType<FC> => {
   const depth = useContext(Depth) + 1;
 
