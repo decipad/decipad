@@ -6,7 +6,11 @@ import {
   ELEMENT_PARAGRAPH,
   ParagraphElement,
 } from '@decipad/editor-types';
-import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
+import {
+  useComputer,
+  useEditorXrayMode,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
 import { atoms, organisms } from '@decipad/ui';
 import {
   findNodePath,
@@ -84,6 +88,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
+  const [xrayMode] = useEditorXrayMode();
   const computer = useComputer();
   const isInDraggableBlock = useContext(InDraggableBlock);
   const { id } = element;
@@ -132,7 +137,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
     select(editor, path);
   };
 
-  if (deleted || (readOnly && element.isHidden)) {
+  if (deleted || (readOnly && element.isHidden && !xrayMode)) {
     return null;
   }
   if (readOnly) {

@@ -50,6 +50,8 @@ export const Editor = (props: EditorProps) => {
     changeSubject.next(undefined);
   }, [changeSubject]);
 
+  const [xray, setXray] = useState(true);
+
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
   const { onRefChange } = useAutoAnimate();
 
@@ -59,8 +61,19 @@ export const Editor = (props: EditorProps) => {
 
   return (
     <EditorReadOnlyContext.Provider
-      value={{ readOnly: readOnly || isWritingLocked, lockWriting }}
+      value={{
+        readOnly: readOnly || isWritingLocked,
+        lockWriting,
+        xrayMode: xray,
+        toggleXrayMode: setXray,
+      }}
     >
+      <div
+        css={{ backgroundColor: '#fafafa', borderRadius: 16 }}
+        onClick={() => setXray(!xray)}
+      >
+        Toggle Xray mode
+      </div>
       <EditorChangeContextProvider changeSubject={changeSubject}>
         <LoadingFilter loading={isWritingLocked}>
           <EditorBlockParentRefProvider onRefChange={onRefChange}>
