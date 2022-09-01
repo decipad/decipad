@@ -1,6 +1,6 @@
 import { FC, useCallback } from 'react';
-import { useEditorExternalRefContext } from '@decipad/react-contexts';
-import { getNodeString, setNodes } from '@udecode/plate';
+import { useComputer } from '@decipad/react-contexts';
+import { setNodes } from '@udecode/plate';
 import {
   ELEMENT_LIVE_CONNECTION,
   LiveConnectionElement,
@@ -25,21 +25,16 @@ interface LiveConnectionInnerProps {
 const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({ element }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION);
   const editor = useTEditorRef();
-  const externalData = useEditorExternalRefContext();
+  const computer = useComputer();
   const path = useNodePath(element);
 
-  const { error, result } = useLiveConnection({
+  const { error, result } = useLiveConnection(computer, {
     blockId: element.id,
-    variableName: getNodeString(element.children[0]),
     url: element.url,
     source: element.source,
-    externalData,
     useFirstRowAsHeader: element.isFirstRowHeaderRow,
     columnTypeCoercions: element.columnTypeCoercions,
   });
-  if (error) {
-    console.error(error);
-  }
 
   const onChangeColumnType = useCallback(
     (columnIndex: number, type: TableCellType) => {
@@ -47,12 +42,10 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({ element }) => {
         setNodes<LiveConnectionElement>(
           editor,
           {
-            columnTypeCoercions: element.columnTypeCoercions
-              .filter((coh) => coh.columnIndex !== columnIndex) // remove defs for that specific column
-              .concat({
-                columnIndex,
-                type,
-              }), // add new column def
+            columnTypeCoercions: {
+              ...element.columnTypeCoercions,
+              [columnIndex]: type,
+            },
           },
           { at: path }
         );

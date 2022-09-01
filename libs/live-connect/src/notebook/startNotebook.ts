@@ -6,10 +6,9 @@ import { createDocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { editorToProgram } from '@decipad/editor-language-elements';
-import { Computer, IdentifiedResult } from '@decipad/computer';
+import { Computer, IdentifiedError, IdentifiedResult } from '@decipad/computer';
 import type { Observe, Subscription } from '../types';
 import { liveConnections } from './liveConnections';
-import { connectionResultMapToInjectableExternalDataMap } from '../utils/connectionResultMapToInjectableExternalDataMap';
 
 const debounceGetValueMs = 500;
 
@@ -54,9 +53,13 @@ export const startNotebook = async (
       debounceTime(250),
       distinctUntilChanged(dequal)
     )
-    .subscribe((result: IdentifiedResult) => {
-      if (result && result.results.length > 0) {
-        subscription.notify(result.results[0]);
+    .subscribe((result: IdentifiedResult | IdentifiedError | undefined) => {
+      if (result) {
+        if (result.type === 'computer-parse-error') {
+          onError(new Error(result.error.message));
+        } else if (result.type === 'computer-result') {
+          subscription.notify(result.result);
+        }
       }
     });
 
@@ -67,14 +70,7 @@ export const startNotebook = async (
   } = liveConnections(observeExternal);
 
   const getValue = debounce(async () => {
-    const externalData = connectionResultMapToInjectableExternalDataMap(
-      getExternalData$.getValue()
-    );
-    const program = await editorToProgram(syncEditor, computer, externalData);
-    computer.pushCompute({
-      ...program,
-      externalData,
-    });
+    computer.pushCompute(await editorToProgram(syncEditor, computer));
   }, debounceGetValueMs);
 
   const externalDataSubscription = getExternalData$.subscribe((data) => {

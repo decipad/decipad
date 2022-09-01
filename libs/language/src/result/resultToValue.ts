@@ -65,10 +65,10 @@ export const resultToValue = (result: Result.Result): Value => {
     }
 
     case 'boolean':
+      return Scalar.fromValue(value as ResultBoolean | ResultDate);
+
     case 'string':
-      return Scalar.fromValue(
-        value as ResultBoolean | ResultString | ResultDate
-      );
+      return Scalar.fromValue((value as ResultString).toString());
 
     case 'range':
       const rangeValue = value as ResultRange;

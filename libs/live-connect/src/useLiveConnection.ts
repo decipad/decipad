@@ -1,9 +1,16 @@
 import { useEffect } from 'react';
-import { Result } from '@decipad/computer';
-import { ColumnTypeCoercion, ImportElementSource } from '@decipad/editor-types';
-import type { ExternalRefs } from '@decipad/editor-types';
+import {
+  Result,
+  InjectableExternalData,
+  deserializeType,
+  Computer,
+} from '@decipad/computer';
+import {
+  ColIndex,
+  ImportElementSource,
+  TableCellType,
+} from '@decipad/editor-types';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
-import { resultToInjectableExternalData } from './utils/resultToInjectableExternalData';
 
 export interface LiveConnectionResult {
   error?: Error;
@@ -12,52 +19,50 @@ export interface LiveConnectionResult {
 
 export interface LiveConnectionProps {
   blockId: string;
-  variableName?: string;
   url: string;
-  externalData: ExternalRefs;
   options?: RequestInit;
   source?: ImportElementSource;
   useFirstRowAsHeader?: boolean;
-  columnTypeCoercions: Array<ColumnTypeCoercion>;
-  timeoutMs?: number;
+  columnTypeCoercions: Record<ColIndex, TableCellType>;
 }
 
-export const useLiveConnection = ({
-  blockId,
-  variableName,
-  url,
-  options,
-  source,
-  externalData,
-  useFirstRowAsHeader,
-  columnTypeCoercions,
-  timeoutMs,
-}: LiveConnectionProps): LiveConnectionResult => {
+const resultToInjectableExternalData = (
+  result: Result.Result
+): InjectableExternalData => {
+  return {
+    type: deserializeType(result.type),
+    value: Result.resultToValue(result),
+  };
+};
+
+export const useLiveConnection = (
+  computer: Computer,
+  {
+    blockId,
+    url,
+    options,
+    source,
+    useFirstRowAsHeader,
+    columnTypeCoercions,
+  }: LiveConnectionProps
+): LiveConnectionResult => {
   const { error, result } = useLiveConnectionResponse({
     url,
     options,
     source,
     useFirstRowAsHeader,
     columnTypeCoercions,
-    timeoutMs,
   });
 
   useEffect(() => {
-    if (
-      result &&
-      variableName &&
-      result.value != null &&
-      typeof result.value !== 'symbol'
-    ) {
+    if (result && result.value != null && typeof result.value !== 'symbol') {
       const injectable = resultToInjectableExternalData(result);
-      externalData.set(variableName, injectable);
+      computer.pushExternalDataUpdate(blockId, injectable);
     }
     return () => {
-      if (variableName) {
-        externalData.delete(variableName);
-      }
+      computer.pushExternalDataDelete(blockId);
     };
-  }, [blockId, externalData, result, variableName]);
+  }, [blockId, computer, result]);
 
   return { error, result };
 };

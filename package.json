@@ -176,6 +176,7 @@
     "raw-body": "^2.4.1",
     "react": "17",
     "react-copy-to-clipboard": "^5.0.4",
+    "react-datepicker": "^4.8.0",
     "react-dnd": "^15",
     "react-dnd-html5-backend": "^15",
     "react-dnd-touch-backend": "^15",
@@ -239,7 +240,7 @@
     "@craco/craco": "^6.4.5",
     "@emotion/babel-plugin": "^11.9.2",
     "@emotion/jest": "^11.9.1",
-    "@graphql-codegen/cli": "2.11.8",
+    "@graphql-codegen/cli": "2.12.0",
     "@graphql-codegen/introspection": "^2.1.1",
     "@graphql-codegen/typescript": "2.7.3",
     "@graphql-codegen/typescript-operations": "2.5.3",
@@ -289,6 +290,7 @@
     "@types/ramda": "^0.28.0",
     "@types/react": "18",
     "@types/react-copy-to-clipboard": "^5.0.2",
+    "@types/react-datepicker": "^4.4.2",
     "@types/react-dom": "17",
     "@types/react-is": "17",
     "@types/react-portal": "^4.0.2",
@@ -298,8 +300,8 @@
     "@types/slug": "^5.0.0",
     "@types/uuid": "^8.3.0",
     "@types/webpack": "5.28.0",
-    "@typescript-eslint/eslint-plugin": "5.36.0",
-    "@typescript-eslint/parser": "5.36.0",
+    "@typescript-eslint/eslint-plugin": "5.36.1",
+    "@typescript-eslint/parser": "5.36.1",
     "@udecode/plate-test-utils": "^13.0.0",
     "apollo-server-plugin-base": "^3.0.0",
     "babel-eslint": "^10.1.0",
@@ -374,6 +376,6 @@
     "@types/react": "^18.0.0",
     "react-dnd": "^15.0.0",
     "react-dnd-html5-backend": "^15.0.0",
-    "@typescript-eslint/eslint-plugin": "5.36.0"
+    "@typescript-eslint/eslint-plugin": "5.36.1"
   }
 }

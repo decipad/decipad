@@ -1,3 +1,4 @@
+import type { SerializedType } from '@decipad/computer';
 import { isElement } from '@udecode/plate';
 import {
   BaseElement,
@@ -44,16 +45,13 @@ export interface LiveConnectionVarNameElement extends BaseElement {
 
 // live connection
 
-export interface ColumnTypeCoercion {
-  columnIndex: number;
-  type: TableCellType;
-}
+export type ColIndex = number;
 export interface LiveConnectionElement extends BaseElement {
   type: typeof ELEMENT_LIVE_CONNECTION;
   url: string;
   source?: ImportElementSource;
   isFirstRowHeaderRow: boolean;
-  columnTypeCoercions: Array<ColumnTypeCoercion>;
+  columnTypeCoercions: Record<ColIndex, TableCellType>;
   children: [LiveConnectionVarNameElement];
 }
 
@@ -132,6 +130,7 @@ export interface VariableBaseElement<V extends string, T extends BlockElement[]>
   extends BaseElement {
   type: typeof ELEMENT_VARIABLE_DEF;
   variant: V;
+  coerceToType?: SerializedType;
   children: [CaptionElement, ...T];
 }
 

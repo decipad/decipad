@@ -1,8 +1,9 @@
 import { SubscriptionLike } from 'rxjs';
 import {
-  ColumnTypeCoercion,
   ImportElementSource,
   LiveConnectionElement,
+  TableCellType,
+  ColIndex,
 } from '@decipad/editor-types';
 import { Result } from '@decipad/computer';
 
@@ -23,7 +24,7 @@ export interface LiveConnectionWorker {
       source?: ImportElementSource;
       options: RequestInit | undefined;
       useFirstRowAsHeader?: boolean;
-      columnTypeCoercions: Array<ColumnTypeCoercion>;
+      columnTypeCoercions: Record<ColIndex, TableCellType>;
     },
     listener: SubscriptionListener
   ) => Promise<Unsubscribe>;
@@ -37,7 +38,7 @@ export interface SubscribeParams {
   options?: RequestInit;
   pollIntervalSeconds?: number;
   useFirstRowAsHeader?: boolean;
-  columnTypeCoercions: Array<ColumnTypeCoercion>;
+  columnTypeCoercions: Record<number, TableCellType>;
 }
 
 export interface Subscription {

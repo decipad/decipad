@@ -8,4 +8,3 @@ export * from './editor-table';
 export * from './useFormulaResult';
 export * from './editor-block-parent-ref';
 export * from './editor-user-interactions';
-export * from './editor-external-ref';

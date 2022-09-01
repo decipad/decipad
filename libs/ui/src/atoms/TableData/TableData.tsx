@@ -86,6 +86,7 @@ const liveResultOpacity: Opacity = 0.4;
 const liveResultStyles = css({
   background: transparency(purple100, liveResultOpacity).rgba,
 });
+
 const selectedStyles = css({
   backgroundColor: cssVar('tableSelectionBackgroundColor'),
 });

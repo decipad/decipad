@@ -9,6 +9,7 @@ export type {
   Unit,
   Time,
   Token,
+  UnitOfMeasure,
 } from '@decipad/language';
 
 export {
@@ -17,6 +18,7 @@ export {
   InferError,
   isExpression,
   parseOneBlock,
+  parseOneStatement,
   parseOneExpression,
   runCode,
   Result,
@@ -32,6 +34,7 @@ export {
   Column,
   areUnitsConvertible,
   convertBetweenUnits,
+  currencyUnits,
 } from '@decipad/language';
 
 export type {

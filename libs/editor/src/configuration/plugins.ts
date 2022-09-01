@@ -48,7 +48,6 @@ import {
   ELEMENT_PARAGRAPH,
   MyEditor,
   MyValue,
-  ExternalRefs,
 } from '@decipad/editor-types';
 import {
   createBlockquotePlugin,
@@ -78,7 +77,6 @@ import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
 export const plugins = (
   computer: Computer,
-  externalRefs: ExternalRefs,
   interactions?: Subject<UserInteraction>
 ) =>
   createPlugins<MyValue, MyEditor>(
@@ -154,7 +152,7 @@ export const plugins = (
       ...createEvalPlugin(computer),
       createCodeLinePlugin(computer),
       createCursorsPlugin(computer),
-      createUpdateComputerPlugin(computer, externalRefs),
+      createUpdateComputerPlugin(computer),
       createVariableDefPlugin(computer),
 
       // tables

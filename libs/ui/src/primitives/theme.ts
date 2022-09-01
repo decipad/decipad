@@ -50,4 +50,5 @@ export const darkTheme: Record<
 
   ...setCssVar('liveDataBackgroundColor', purple200.rgb),
   ...setCssVar('tableFocusColor', blue500.rgb),
+  ...setCssVar('liveDataBackgroundColor', purple200.rgb),
 };
