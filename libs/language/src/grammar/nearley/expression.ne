@@ -5,6 +5,17 @@ const implicitMultHandler = (d, _l, reject) => {
   const left = d[0]
   const right = d[2] || d[1]
 
+  // disambiguate things like `2 - 1` <- this is not `2 * (- 1)`!
+  if (right.type === 'function-call') {
+    const funcRef = right.args[0];
+    if (funcRef.type === 'funcref') {
+      const funcName = funcRef.args[0];
+      if (funcName === 'unary-') {
+        return reject;
+      }
+    }
+  }
+
   return addArrayLoc({
     type: 'function-call',
     args: [
@@ -36,7 +47,25 @@ const unaryMinusHandler = (d) => {
     ],
   }, d)
 };
+
+const powHandler = (d, _l, reject) => {
+  const left = d[0];
+  const right = d[4];
+
+  // disambiguate things like `2 - 1` <- this is not `2 * (- 1)`!
+  if (left.type === 'function-call') {
+    const funcRef = left.args[0];
+    if (funcRef.type === 'funcref') {
+      const funcName = funcRef.args[0];
+      if (funcName === 'unary-') {
+        return reject;
+      }
+    }
+  }
+  return basicBinop(d);
+};
 %}
+
 
 ##################
 ### Expression ###
@@ -48,8 +77,6 @@ expression    -> match                                  {% id %}
 expression    -> overExp                                {% id %}
 expression    -> fetchData                              {% id %}
 
-overExp       -> "-" _ parenthesizedExpression     {% unaryMinusHandler %}
-overExp       -> "-" _ ref                         {% unaryMinusHandler %}
 overExp       -> asExp                                  {% id %}
 overExp       -> overExp _ "over" _ genericIdentifier   {%
                                                         (d) => {
@@ -142,7 +169,7 @@ ofExp         -> ofExp _ "of" _ genericIdentifier       {%
 
 
 powOp              -> primary                           {% id %}
-powOp              -> primary _ powOperator _ powOp     {% basicBinop %}
+powOp              -> primary _ powOperator _ powOp     {% powHandler %}
 
 primary            -> literal                           {% id %}
 primary            -> functionCall                      {% id %}
@@ -151,6 +178,9 @@ primary            -> matrixRef                         {% id %}
 primary            -> ref                               {% id %}
 primary            -> currency                          {% id %}
 primary            -> parenthesizedExpression           {% id %}
+
+primary            -> "-" _ parenthesizedExpression     {% unaryMinusHandler %}
+primary            -> "-" _ ref                         {% unaryMinusHandler %}
 
 primary            -> ("!" | "not") _ expression        {%
                                                         (d) => {
