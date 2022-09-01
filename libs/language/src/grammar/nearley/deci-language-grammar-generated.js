@@ -1547,6 +1547,16 @@ let ParserRules = [
   { name: 'expression', symbols: ['match'], postprocess: id },
   { name: 'expression', symbols: ['overExp'], postprocess: id },
   { name: 'expression', symbols: ['fetchData'], postprocess: id },
+  {
+    name: 'overExp',
+    symbols: [{ literal: '-' }, '_', 'parenthesizedExpression'],
+    postprocess: unaryMinusHandler,
+  },
+  {
+    name: 'overExp',
+    symbols: [{ literal: '-' }, '_', 'ref'],
+    postprocess: unaryMinusHandler,
+  },
   { name: 'overExp', symbols: ['asExp'], postprocess: id },
   {
     name: 'overExp',
@@ -1674,16 +1684,6 @@ let ParserRules = [
   { name: 'primary', symbols: ['ref'], postprocess: id },
   { name: 'primary', symbols: ['currency'], postprocess: id },
   { name: 'primary', symbols: ['parenthesizedExpression'], postprocess: id },
-  {
-    name: 'primary',
-    symbols: [{ literal: '-' }, '_', 'parenthesizedExpression'],
-    postprocess: unaryMinusHandler,
-  },
-  {
-    name: 'primary',
-    symbols: [{ literal: '-' }, '_', 'ref'],
-    postprocess: unaryMinusHandler,
-  },
   { name: 'primary$subexpression$1', symbols: [{ literal: '!' }] },
   { name: 'primary$subexpression$1', symbols: [{ literal: 'not' }] },
   {

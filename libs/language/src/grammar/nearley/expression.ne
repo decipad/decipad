@@ -59,6 +59,8 @@ expression    -> match                                  {% id %}
 expression    -> overExp                                {% id %}
 expression    -> fetchData                              {% id %}
 
+overExp       -> "-" _ parenthesizedExpression     {% unaryMinusHandler %}
+overExp       -> "-" _ ref                         {% unaryMinusHandler %}
 overExp       -> asExp                                  {% id %}
 overExp       -> overExp _ "over" _ genericIdentifier   {%
                                                         (d) => {
@@ -160,9 +162,6 @@ primary            -> matrixRef                         {% id %}
 primary            -> ref                               {% id %}
 primary            -> currency                          {% id %}
 primary            -> parenthesizedExpression           {% id %}
-
-primary            -> "-" _ parenthesizedExpression     {% unaryMinusHandler %}
-primary            -> "-" _ ref                         {% unaryMinusHandler %}
 
 primary            -> ("!" | "not") _ expression        {%
                                                         (d) => {
