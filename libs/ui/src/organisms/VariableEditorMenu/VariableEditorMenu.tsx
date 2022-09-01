@@ -1,5 +1,6 @@
 import { ComponentProps, ReactNode, useState } from 'react';
 import { noop } from '@decipad/utils';
+import { WidgetSize } from '@decipad/editor-types';
 import { isEnabled } from '@decipad/feature-flags';
 import { SerializedType, tokenRules } from '@decipad/language';
 import { MenuItem, MenuSeparator, TriggerMenuItem } from '../../atoms';
@@ -25,6 +26,8 @@ type VariableEditorMenuProps = {
   readonly onDelete?: () => void;
   readonly type?: SerializedType;
   readonly onChangeType?: (type: SerializedType | undefined) => void;
+  readonly size?: WidgetSize;
+  readonly onChangeSize?: (arg0: WidgetSize) => void;
   readonly trigger: ReactNode;
 } & (
   | {
@@ -61,6 +64,8 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
   step,
   trigger,
   variant = 'expression',
+  size = 'large',
+  onChangeSize = noop,
 }) => {
   const [dateOpen, setDateOpen] = useState(false);
   return (
@@ -108,6 +113,35 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
         />,
         <MenuSeparator key="sep" />,
       ]}
+      <MenuList
+        itemTrigger={
+          <TriggerMenuItem icon={<Shapes />}>
+            <div css={{ minWidth: '132px' }}>Change size</div>
+          </TriggerMenuItem>
+        }
+      >
+        <MenuItem
+          icon={<NumberIcon />}
+          onSelect={() => onChangeSize('small')}
+          selected={size === 'small'}
+        >
+          Small
+        </MenuItem>
+        <MenuItem
+          icon={<NumberIcon />}
+          onSelect={() => onChangeSize('medium')}
+          selected={size === 'medium'}
+        >
+          Medium
+        </MenuItem>
+        <MenuItem
+          icon={<NumberIcon />}
+          onSelect={() => onChangeSize('large')}
+          selected={size === 'large'}
+        >
+          Large
+        </MenuItem>
+      </MenuList>
       <MenuList
         itemTrigger={
           <TriggerMenuItem icon={<Shapes />}>

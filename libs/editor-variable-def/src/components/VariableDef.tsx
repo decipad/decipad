@@ -42,6 +42,8 @@ export const VariableDef: PlateComponent = ({
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
 
+  const changeSize = useElementMutatorCallback(editor, element, 'size');
+
   const onDelete = useCallback(() => {
     const path = findNodePath(editor, element);
     if (path) {
@@ -165,6 +167,8 @@ export const VariableDef: PlateComponent = ({
           onChangeType={onChangeType}
           value={getNodeString(element.children[1])}
           onChangeValue={onChangeValue}
+          size={element.size}
+          onChangeSize={changeSize}
         >
           {children}
         </organisms.VariableEditor>

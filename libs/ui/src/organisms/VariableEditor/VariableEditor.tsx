@@ -26,6 +26,8 @@ import { AvailableSwatchColor, baseSwatches, getTypeIcon } from '../../utils';
 import { BooleanEditor } from './BooleanEditor';
 import { DateEditor } from './DateEditor';
 
+type WidgetSize = 'small' | 'medium' | 'large';
+
 const leftBarSize = 6;
 
 const spacingStyles = css({
@@ -34,7 +36,14 @@ const spacingStyles = css({
   margin: `${blockAlignment.interactive.paddingTop} 0`,
 });
 
-const wrapperStyles = (color: string) =>
+const getSize = (size: WidgetSize) => {
+  if (size === 'small') return '25%';
+  if (size === 'medium') return '50%';
+  if (size === 'large') return '100%';
+  return '';
+};
+
+const wrapperStyles = (color: string, size: WidgetSize) =>
   css({
     // Because `borderImage` with a linear gradient and `borderRadius` cannot
     // work together, we mimic a border by setting a linear gradient in the
@@ -53,9 +62,8 @@ const wrapperStyles = (color: string) =>
      -${leftBarSize}px 0px ${color}`,
     marginLeft: `${leftBarSize}px`,
 
-    maxWidth: `324px`,
     minWidth: '175px',
-    width: '100%',
+    width: getSize(size),
   });
 
 const widgetWrapperStyles = css({
@@ -149,6 +157,8 @@ interface VariableEditorProps
   onChangeValue?: (
     value: string | undefined // only booleans for now
   ) => void;
+  size?: WidgetSize;
+  onChangeSize?: (arg0: WidgetSize) => void;
 }
 
 export const VariableEditor = ({
@@ -160,6 +170,8 @@ export const VariableEditor = ({
   onChangeType = noop,
   value,
   onChangeValue = noop,
+  onChangeSize = noop,
+  size = 'large',
   ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
@@ -171,7 +183,7 @@ export const VariableEditor = ({
 
   return (
     <div css={spacingStyles}>
-      <div css={wrapperStyles(baseSwatches[color].rgb)}>
+      <div css={wrapperStyles(baseSwatches[color].rgb, size)}>
         <div css={widgetWrapperStyles}>
           <div css={headerWrapperStyles}>
             <>
@@ -198,6 +210,8 @@ export const VariableEditor = ({
                     }
                     type={type}
                     onChangeType={onChangeType}
+                    size={size}
+                    onChangeSize={onChangeSize}
                   />
                 )}
               </div>

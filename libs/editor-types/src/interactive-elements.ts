@@ -121,10 +121,12 @@ export interface SliderElement extends BaseElement {
   children: [EmptyText];
 }
 
+export type WidgetSize = 'small' | 'medium' | 'large';
 export interface VariableBaseElement<V extends string, T extends BlockElement[]>
   extends BaseElement {
   type: typeof ELEMENT_VARIABLE_DEF;
   variant: V;
+  size?: WidgetSize;
   coerceToType?: SerializedType;
   children: [CaptionElement, ...T];
 }

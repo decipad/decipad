@@ -30,6 +30,17 @@ const normalize =
       return true;
     }
 
+    if (!('size' in node)) {
+      setNodes(
+        editor,
+        { size: 'large' },
+        {
+          at: path,
+        }
+      );
+      return true;
+    }
+
     if (node.children.length < 1) {
       insertNodes(
         editor,
@@ -115,6 +126,7 @@ export const createNormalizeVariableDefPlugin = createNormalizerPluginFactory({
     'step',
     'value',
     'coerceToType',
+    'size',
   ],
   acceptableSubElements: [ELEMENT_CAPTION, ELEMENT_EXPRESSION, ELEMENT_SLIDER],
   plugin: normalize,
