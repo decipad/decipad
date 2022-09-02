@@ -113,8 +113,6 @@ export const AutoCompleteMenu = ({
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
       switch (true) {
-        case event.key === 'Tab' && !event.shiftKey:
-        case event.key === 'Enter' && !event.shiftKey:
         case event.key === 'ArrowDown' && !event.shiftKey:
           const newFocusedItem =
             matchingIdentifiers[

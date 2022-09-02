@@ -1,13 +1,31 @@
 import React from 'react';
-import { MyEditor } from '@decipad/editor-types';
-import { focusEditor, getEndPoint, getNextNode } from '@udecode/plate';
+import {
+  BlockElement,
+  MyEditor,
+  ELEMENT_CODE_LINE,
+} from '@decipad/editor-types';
+import {
+  focusEditor,
+  getBlockAbove,
+  getEndPoint,
+  getNextNode,
+} from '@udecode/plate';
+import { filterStatementSeparator } from './filterStatementSeparator';
 
 export const onKeyDownCodeLine =
   (editor: MyEditor) => (event: React.KeyboardEvent<unknown>) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.key !== 'Enter') return;
+
+    const codeLine = findCodeLineParentEntry(editor);
+    if (!codeLine) return;
+
+    const shouldSoftBreak = filterStatementSeparator(editor)(codeLine);
+
+    if (shouldSoftBreak) {
       event.preventDefault();
+      editor.insertText('\n');
+    } else {
       jumpToCodeLineEnd(editor);
-      return;
     }
   };
 
@@ -21,4 +39,14 @@ export const jumpToCodeLineEnd = (editor: MyEditor) => {
     focus: codeLineEnd,
     anchor: codeLineEnd,
   });
+};
+
+const findCodeLineParentEntry = (editor: MyEditor) => {
+  const entry = getBlockAbove<BlockElement>(editor);
+  if (!entry) return;
+
+  const [node] = entry;
+  if (node.type !== ELEMENT_CODE_LINE) return null;
+
+  return entry;
 };
