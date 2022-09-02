@@ -39,7 +39,7 @@ The following are also supported:
 ==> 63360 inches
 ```
 
-Typography & Displays:
+## Typography & Displays
 
 - Point (American, English) (`point`, `pt`) = `1/72.272 inches`
 - Twip (`twip`) = `1/1440 inches`
@@ -50,7 +50,7 @@ Typography & Displays:
 ==> 19.9247 twips
 ```
 
-Nautical:
+## Nautical
 
 - Nautical Mile (`nauticalmile`, `nmi`) = `1852 m`
 - Nautical League (`nauticalleague`, `nl`) = `3 nmi`
@@ -61,7 +61,7 @@ Nautical:
 ==> 1 nautical league
 ```
 
-Natural Sciences:
+## Natural Sciences
 
 - Ångström (`angstrom`, `Å`) = `0.1 nm`
 - Attometre (`attometre`, `am`) = `1×10e−18 m`
@@ -73,7 +73,7 @@ Natural Sciences:
 ==> 100000000 am
 ```
 
-Surveyor:
+## Surveyor
 
 - Furlong (`furlong`, `fur`) = `220 yd`
 - Chain (`chain`, `ch`) = `66 ft`
@@ -85,7 +85,7 @@ Surveyor:
 ==> 25 links
 ```
 
-Astronomy:
+## Astronomy
 
 - Astronomical unit (`austronomicalunit`, `au`) = `1.495978707×10e11 m`
 - Light Year (`lightyear`, `ly`) = `9.4607304725808×10e15 m`
@@ -100,7 +100,7 @@ Astronomy:
 ==> 7104.9(284986372792984950823557293518189358928783031164829956155942647233084488683493304893944780187225974641545206778054271833155587154876170162341509657542362839198957222419717976063514634435359639767744993482640123237350396966465220997748548406209266500770233439981040407631235928427538807915629813958999881502547695224552672117549472686337243749259390923095153454200734684204289607773432871193269344709088754591776276810048583955444957933404431804716198601730062803649721530987083777698779476241260812892522810759568669273610617371726507880080578267567247304182960066358573290674250503614172295295651143500414741083066714065647588576845597819646877592131769166962910297428605) marathons
 ```
 
-Fun:
+## Fun
 
 - Rope (`rope`) = `6.096 m`
 - Hand (`hand`) = `4 inches`
@@ -150,7 +150,7 @@ The following are also supported:
 ==> true
 ```
 
-Natural Sciences:
+## Natural Sciences
 
 - Barn (`barn`, `b`) = `10e−28 m2`
 
