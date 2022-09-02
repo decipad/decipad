@@ -16,12 +16,6 @@ On [Login](https://alpha.decipad.com/) you will arrive at your workspace were yo
 
 Workspaces are a place where you can access your Notebooks. Currently, they are ordered by the date of creation.
 
-## Notebooks
-
-## First Calculation
-
-## Sharing your Notebook
-
 ---
 
 <h3>Learn More:</h3>
