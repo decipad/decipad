@@ -68,16 +68,10 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
   const [close, setClose] = useState(false);
   const [hide, setHide] = useState(false);
 
-  if (close) <></>;
+  if (close || !show) <></>;
 
   return (
-    <div
-      css={[
-        wrapperStyles,
-        !show && { display: 'none' },
-        hide && { height: 170 },
-      ]}
-    >
+    <div css={[wrapperStyles, hide && { height: 170 }]}>
       <div css={innerStyles}>
         <div
           css={{
