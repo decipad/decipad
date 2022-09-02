@@ -31,7 +31,7 @@
   --ifm-color-primary-light: rgba(119, 126, 137, 1);
   --ifm-color-primary-lighter: rgba(236, 240, 246, 1);
   /* Gray 200 */
-  --ifm-color-primary-lightest: rgba(236, 240, 246, 1);
+  --ifm-color-primary-lightest: rgba(245, 247, 250, 1);
   --ifm-code-font-size: 95%;
 }
 
@@ -320,3 +320,69 @@ details summary{
 .alert .alert--info{
  background-color: pink;
 }
+
+/* Search */
+
+.DocSearch-Button-Key {
+  font: var( --ifm-font-family-base) !important;
+  background: var( --ifm-color-primary-lighter) !important;
+
+  color: #777E89 !important;
+  box-shadow: none !important;
+  width: 24px !important;
+  height: 24px !important;
+  top: 0px !important;
+  margin-right: inherit !important;
+  padding: inherit !important;
+}
+
+.DocSearch-Button-Keys {
+  min-width: inherit !important;
+}
+
+.DocSearch-Button{
+  font: var( --ifm-font-family-base) !important;
+  font-weight: 500 !important;
+padding: 6px !important;
+gap: 10px !important;
+
+/*width: 256px !important;*/
+height: 36px !important;
+
+background: var( --ifm-color-primary-lightest) !important;
+/* Gray/G 200 */
+
+border: 1px solid #ECF0F6 !important;
+border-radius: 8px !important;
+}
+
+
+.DocSearch-Button-Placeholder{
+  font: var( --ifm-font-family-base) !important;
+font-style: normal !important;
+font-weight: 500 !important;
+font-size: 13px !important;
+line-height: 136% !important;
+}
+
+.DocSearch-Search-Icon{
+  width: 15px !important;
+  height: 15px !important;
+}
+
+.DocSearch-Button-Key:first-child {
+color: #4D5664 !important;
+font-weight: 600 !important;
+border-top-right-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
+    justify-content: end !important;
+    width: 21px !important;
+    padding-right: 3px !important;
+}
+
+.DocSearch-Button-Key:nth-child(2n) {
+  justify-content: flex-start !important;
+    width: 16px !important;
+  border-top-left-radius: 0px !important;
+      border-bottom-left-radius: 0px !important;
+  }
