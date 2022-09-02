@@ -5,10 +5,6 @@ describe('notebook icon', () => {
   beforeAll(() => setUp());
 
   it('renders the initial color and icon', async () => {
-    // Hide the starter checklist, otherwise it overlays certian elements in tests
-    const starterChecklist = page.locator('text=Hide this forever');
-    await starterChecklist.click();
-
     const button = page.locator('button[aria-haspopup="dialog"]');
     expect(await button.locator('title').textContent()).toBe('Rocket');
     const initialColor = await button.evaluate((el) => {

@@ -5,14 +5,28 @@ import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
 interface SetupOptions {
   createAndNavigateToNewPad?: boolean;
+  showChecklist?: boolean;
 }
 
-export async function waitForEditorToLoad(browserPage = page) {
-  await browserPage.waitForSelector('[contenteditable] h1');
+export async function waitForEditorToLoad(
+  browserPage = page,
+  options: SetupOptions = { showChecklist: false }
+) {
   try {
     await browserPage.waitForSelector('[contenteditable] h1', {
       timeout: 20_000,
     });
+
+    // Hides the starter checklist and focuses on the body.
+    // Otherwise the checklist would get in the way, and
+    // after clicking we lose focus on title.
+    if (!options.showChecklist) {
+      await browserPage.waitForSelector('text="Hide this forever"');
+      const starterChecklist = browserPage.locator('text="Hide this forever"');
+      await starterChecklist.click();
+    }
+
+    await browserPage.locator('[contenteditable] h1').click();
   } catch {
     browserPage.reload();
     await browserPage.waitForSelector('[contenteditable] h1', {
@@ -21,7 +35,7 @@ export async function waitForEditorToLoad(browserPage = page) {
   }
 }
 
-export async function setUp(options: SetupOptions = {}) {
+export async function setUp(options: SetupOptions = { showChecklist: false }) {
   const { createAndNavigateToNewPad = true } = options;
   const newUser = await withTestUser();
   await retry(
@@ -32,7 +46,7 @@ export async function setUp(options: SetupOptions = {}) {
           clickNewPadButton(),
           page.waitForNavigation({ url: '/n/*' }),
         ]);
-        await waitForEditorToLoad();
+        await waitForEditorToLoad(page, options);
       }
     },
     { retries: 3 }
