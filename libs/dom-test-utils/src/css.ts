@@ -34,6 +34,35 @@ export const applyCssVars = (): Promise<() => void> => {
     cssVarsPonyfill({
       onError: reject,
       onComplete: () => resolve(cleanup),
+      variables: {
+        'deci-successColor': '#111',
+        'deci-dangerColor': '#222',
+        'deci-warningColor': '#333',
+
+        'deci-backgroundColor': '#444',
+        'deci-tintedBackgroundColor': '#44A',
+        'deci-iconBackgroundColor': '#44B',
+        'deci-offColor': '#44C',
+
+        'deci-highlightColor': '#555',
+        'deci-strongHighlightColor': '#55A',
+        'deci-strongerHighlightColor': '#55B',
+
+        'deci-weakerTextColor': '#666',
+        'deci-weakTextColor': '#66A',
+        'deci-normalTextColor': '#66B',
+        'deci-strongTextColor': '#66C',
+
+        'deci-currentTextColor': '#777',
+
+        'deci-variableHighlightColor': '#888',
+        'deci-variableHighlightTextColor': '#88A',
+
+        'deci-tableSelectionBackgroundColor': '#999',
+        'deci-tableFocusColor': '#99A',
+
+        'deci-liveDataBackgroundColor': '#AAA',
+      },
     });
   });
 };
