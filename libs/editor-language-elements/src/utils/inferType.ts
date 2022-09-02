@@ -5,6 +5,7 @@ import { inferDate } from './inferDate';
 import { inferExpression } from './inferExpression';
 import { inferText } from './inferText';
 import { inferNumber } from './inferNumber';
+import { inferDayDate } from './inferDayDate';
 
 const inferParseError = (
   text: string,
@@ -37,6 +38,7 @@ export const inferType = (
       return inferText(text) ?? inferParseError(text, type.kind);
     default:
       return (
+        inferDayDate(text) ??
         inferBoolean(text) ??
         inferNumber(text) ??
         inferDate(text) ??
