@@ -1,4 +1,5 @@
 {
-  "label": "Notebook Examples",
-  "position": 100
+  "label": "Example Notebooks",
+  "position": 100,
+  "className": "gallery"
 }
