@@ -1,5 +1,5 @@
 import { parseOneExpression } from '@decipad/computer';
-import { CoercibleType } from '../types';
+import { CoercibleType } from './types';
 
 export const inferExpression = (text: string): CoercibleType | undefined => {
   try {

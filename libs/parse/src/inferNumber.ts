@@ -1,5 +1,5 @@
 import { parseOneBlock } from '@decipad/computer';
-import { CoercibleType } from '../types';
+import { CoercibleType } from './types';
 
 export const inferNumber = (text: string): CoercibleType | undefined => {
   try {

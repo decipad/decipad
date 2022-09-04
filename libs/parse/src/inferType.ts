@@ -1,5 +1,5 @@
 import type { SerializedType } from '@decipad/computer';
-import { CoercibleType } from '../types';
+import { CoercibleType } from './types';
 import { inferBoolean } from './inferBoolean';
 import { inferDate } from './inferDate';
 import { inferExpression } from './inferExpression';

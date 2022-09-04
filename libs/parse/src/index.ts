@@ -1,0 +1,1 @@
+export { inferType } from './inferType';

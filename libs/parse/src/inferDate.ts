@@ -1,6 +1,6 @@
 import { getDefined } from '@decipad/utils';
 import { format as formatDate, parse } from 'date-fns';
-import { CoercibleType } from '../types';
+import { CoercibleType } from './types';
 
 type DateGranularity =
   | 'millisecond'

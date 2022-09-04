@@ -6,8 +6,8 @@ import {
 import { Computer } from '@decipad/computer';
 import { getNodeString } from '@udecode/plate';
 import { assertElementType } from '@decipad/editor-utils';
+import { inferType } from '@decipad/parse';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
-import { inferType } from '../utils/inferType';
 import { InteractiveLanguageElement } from '../types';
 import { parseElementVariableAssignment } from '../utils/parseElementVariableAssignment';
 

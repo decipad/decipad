@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { dequal } from 'dequal';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
-import { inferType } from '@decipad/editor-language-elements';
+import { inferType } from '@decipad/parse';
 
 export const useTextTypeInference = (
   element: VariableDefinitionElement
