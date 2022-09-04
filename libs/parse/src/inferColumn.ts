@@ -1,22 +1,19 @@
 import { SerializedType, SerializedTypes } from '@decipad/computer';
+import { inferType } from '.';
 import { highestDateGranularity } from './date';
-import { inferDate } from './inferDate';
 import { SpreadsheetColumn } from './types';
-
-const stringTypeFromValue = (value: string): SerializedType => {
-  const date = inferDate(value);
-  if (!date) {
-    return { kind: 'string' };
-  }
-  return date.type;
-};
 
 export const inferColumn = (
   column: SpreadsheetColumn,
   userType?: SerializedType
 ): SerializedType => {
   let lastType = userType;
-  const coalesce = (newType: SerializedType) => {
+
+  const coalesce = (_newType: SerializedType) => {
+    const newType =
+      _newType.kind === 'type-error'
+        ? ({ kind: 'string' } as SerializedTypes.String)
+        : _newType;
     if (!lastType) {
       lastType = newType;
     } else if (newType.kind !== lastType.kind) {
@@ -50,7 +47,7 @@ export const inferColumn = (
         coalesce({ kind: 'number', unit: null });
         break;
       case 'string':
-        coalesce(stringTypeFromValue(value));
+        coalesce(inferType(value).type);
         break;
       case 'undefined':
       case 'object': // null
