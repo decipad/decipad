@@ -27,7 +27,7 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
         numbers.reduce<Fraction>(
           (count, elem, index) =>
             bools[index] ? count.add(elem as Fraction) : count,
-          new Fraction(0)
+          Fraction.from(0)
         )
       );
     },

@@ -16,8 +16,8 @@ export function fromSequence(
   const by = byV
     ? (byV.getData() as Fraction)
     : start.compare(end) < 0
-    ? new Fraction(1)
-    : new Fraction(-1);
+    ? Fraction.from(1)
+    : Fraction.from(-1);
 
   const array = [];
 

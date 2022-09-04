@@ -10,10 +10,10 @@ import { CodeResultProps } from '../../types';
 
 type FunctionResultProps = CodeResultProps<'function'>;
 
-const defaultMaxX = new Fraction(10);
-const defaultMaxY = new Fraction(2);
-const maxMaxX = new Fraction(9999999999n);
-const xStep = new Fraction(10);
+const defaultMaxX = Fraction.from(10);
+const defaultMaxY = Fraction.from(2);
+const maxMaxX = Fraction.from(9999999999n);
+const xStep = Fraction.from(10);
 
 export const FunctionResult: FC<FunctionResultProps> = ({ type }) => {
   const computer = useComputer();
@@ -75,7 +75,7 @@ export const FunctionResult: FC<FunctionResultProps> = ({ type }) => {
       });
       const { type: resType, value } = res;
       if (resType.kind === 'number' && isFractionLike(value)) {
-        const resN = new Fraction(value);
+        const resN = Fraction.from(value);
         const absResN = resN.abs();
         if (maxY.compare(absResN) < 0) {
           setMaxY(absResN);

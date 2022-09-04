@@ -8,14 +8,14 @@ import { callBuiltinFunctor } from './callBuiltinFunctor';
 const meter: Unit = {
   unit: 'meter',
   exp: F(1),
-  multiplier: new Fraction(1),
+  multiplier: Fraction.from(1),
   known: true,
 };
 
 const second: Unit = {
   unit: 'second',
   exp: F(1),
-  multiplier: new Fraction(1),
+  multiplier: Fraction.from(1),
   known: true,
 };
 

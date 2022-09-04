@@ -426,8 +426,8 @@ export const introNotebook = (): MyValue => [
             unit: [
               {
                 unit: 'miles',
-                exp: new Fraction(1),
-                multiplier: new Fraction(1),
+                exp: Fraction.from(1),
+                multiplier: Fraction.from(1),
                 known: true,
               },
             ],

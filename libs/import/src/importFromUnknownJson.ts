@@ -105,7 +105,7 @@ export const importFromUnknownJson = (
         kind: 'number',
         unit: null,
       },
-      value: new Fraction(json as number | bigint),
+      value: Fraction.from(json as number | bigint),
     };
   }
   if (tof === 'boolean') {

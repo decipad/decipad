@@ -19,7 +19,7 @@ it('turns an editor node into an expression', () => {
           args: [
             {
               type: 'literal',
-              args: ['number', new Fraction(123)],
+              args: ['number', Fraction.from(123)],
             },
             {
               type: 'ref',

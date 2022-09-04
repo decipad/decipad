@@ -41,8 +41,8 @@ export const timeQuantity = (timeUnits: (Unit | string)[]) =>
   produce(primitive('number'), (numberType) => {
     numberType.unit = timeUnits.map((unit) => ({
       unit: timeUnitFromUnit(unit),
-      exp: new Fraction(1),
-      multiplier: new Fraction(1),
+      exp: Fraction.from(1),
+      multiplier: Fraction.from(1),
       known: true,
     }));
   });

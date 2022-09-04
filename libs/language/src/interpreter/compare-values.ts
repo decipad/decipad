@@ -29,7 +29,7 @@ function compareToNumber(a: Comparable, b: Comparable): number | bigint {
     if (a instanceof Fraction && b instanceof Fraction) {
       return a.compare(b);
     }
-    return new Fraction(a).compare(new Fraction(b));
+    return Fraction.from(a).compare(Fraction.from(b));
   }
   if (typeof a === 'string' && typeof b === 'string') {
     return a > b ? 1 : a === b ? 0 : -1;

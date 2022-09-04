@@ -2,8 +2,8 @@ import FFraction from '@decipad/fraction';
 
 import type { DeciNumberPart } from './formatNumber';
 
-export const large = new FFraction(1_000_000_000_000_000_000_000n);
-export const small = new FFraction(1n, 1_000_000_000_000_000_000_000n);
+export const large = FFraction.from(1_000_000_000_000_000_000_000n);
+export const small = FFraction.from(1n, 1_000_000_000_000_000_000_000n);
 
 export const isEdgeCaseNumber = (
   f: FFraction

@@ -4,7 +4,7 @@
 import Fraction from '@decipad/fraction';
 
 function makeNumber(parentNode, n, numberFormat = undefined) {
-  const fraction = n instanceof Fraction ? n : new Fraction(n);
+  const fraction = n instanceof Fraction ? n : Fraction.from(n);
 
   const node = {
     type: 'literal',
@@ -69,45 +69,45 @@ negPosNumber -> unsignedNumber                          {%
 
 negPosNumber -> "-" unsignedNumber                      {%
                                                         (d) => {
-                                                          return makeNumber(d, new Fraction(d[1].n).neg());
+                                                          return makeNumber(d, Fraction.from(d[1].n).neg());
                                                         }
                                                         %}
 
 percentage -> "-" decimal _ "%"                         {%
                                                         (d) => {
-                                                          const n = new Fraction((d[1].n).neg()).div(new Fraction(100));
+                                                          const n = Fraction.from((d[1].n).neg()).div(Fraction.from(100));
                                                           return makeNumber(d, n, 'percentage');
                                                         }
                                                         %}
 
 percentage -> decimal _ "%"                             {%
                                                         (d) => {
-                                                          const n = new Fraction((d[0].n)).div(new Fraction(100));
+                                                          const n = Fraction.from((d[0].n)).div(Fraction.from(100));
                                                           return makeNumber(d, n, 'percentage');
                                                         }
                                                         %}
 
 permille -> "-" decimal "‰"                             {%
                                                         (d) => {
-                                                          return makeNumber(d, new Fraction((d[1].n).neg()).div(new Fraction(1000)))
+                                                          return makeNumber(d, Fraction.from((d[1].n).neg()).div(Fraction.from(1000)))
                                                         }
                                                         %}
 
 permille -> decimal "‰"                                 {%
                                                         (d) => {
-                                                          return makeNumber(d, new Fraction((d[0].n)).div(new Fraction(1000)))
+                                                          return makeNumber(d, Fraction.from((d[0].n)).div(Fraction.from(1000)))
                                                         }
                                                         %}
 
 permyriad -> "-" decimal "‱"                          {%
                                                         (d) => {
-                                                          return makeNumber(d, new Fraction((d[1].n).neg()).div(new Fraction(10000)))
+                                                          return makeNumber(d, Fraction.from((d[1].n).neg()).div(Fraction.from(10000)))
                                                         }
                                                         %}
 
 permyriad -> decimal "‱"                              {%
                                                         (d) => {
-                                                          return makeNumber(d, new Fraction((d[0].n)).div(new Fraction(10000)))
+                                                          return makeNumber(d, Fraction.from((d[0].n)).div(Fraction.from(10000)))
                                                         }
                                                         %}
 
@@ -145,7 +145,7 @@ decimal -> %number                                      {%
                                                             return reject
                                                           } else {
                                                             return addLoc({
-                                                              n: new Fraction(number.value)
+                                                              n: Fraction.from(number.value)
                                                             }, number)
                                                           }
                                                         }

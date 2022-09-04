@@ -6,7 +6,7 @@ function isCurrencyUnit(unit: Unit | null): boolean {
   return (
     unit != null &&
     unit.baseSuperQuantity === 'currency' &&
-    new FFraction(unit.exp).equals(ONE)
+    FFraction.from(unit.exp).equals(ONE)
   );
 }
 

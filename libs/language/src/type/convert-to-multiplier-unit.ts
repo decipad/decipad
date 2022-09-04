@@ -6,7 +6,7 @@ function multipliersFor(units: Unit[]): Fraction {
   let acc = F(1);
   for (const unit of units) {
     acc = acc.mul(
-      pow(new Fraction(unit.multiplier as Fraction), unit.exp as Fraction)
+      pow(Fraction.from(unit.multiplier as Fraction), unit.exp as Fraction)
     );
   }
 

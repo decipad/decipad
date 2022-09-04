@@ -9,7 +9,7 @@ import {
 } from './plotUtils';
 
 function F(n: number) {
-  return new Fraction(n);
+  return Fraction.from(n);
 }
 
 const defaultDisplayProps: DisplayProps = {

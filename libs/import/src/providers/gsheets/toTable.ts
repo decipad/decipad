@@ -42,7 +42,7 @@ function toValue(
     return col.map((elem) => {
       switch (type.kind) {
         case 'number':
-          return new Fraction(elem as number);
+          return Fraction.from(elem as number);
         case 'date':
           return BigInt(getDefined(parseDate(elem as string)));
         case 'string':

@@ -67,6 +67,6 @@ export function isTimeUnit(units: Unit[]): boolean {
     units?.length === 1 &&
     unit != null &&
     (unit.baseQuantity === 'second' || unit.baseQuantity === 'month') &&
-    new FFraction(unit.exp).equals(ONE)
+    FFraction.from(unit.exp).equals(ONE)
   );
 }

@@ -12,6 +12,6 @@ export function formatCell(
   }
 
   const n = Number(text);
-  const f = new Fraction(Number.isNaN(n) ? 0 : n);
+  const f = Fraction.from(Number.isNaN(n) ? 0 : n);
   return `${f.toString()} ${computer.formatUnit(cellType.unit, f)}`;
 }

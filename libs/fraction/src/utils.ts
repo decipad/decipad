@@ -1,5 +1,4 @@
-import Fraction from 'fraction.js/bigfraction';
-import { FractionLike } from '.';
+import Fraction, { FractionLike } from '.';
 
 export const isZero = (f: Fraction): boolean => {
   return f.compare(0) === 0;
@@ -14,7 +13,7 @@ export const pow = (a: Fraction, b: Fraction): Fraction => {
         `**: result of raising to ${b.toString()} is not rational`
       );
     }
-    return new Fraction(resultNumber);
+    return Fraction.from(resultNumber);
   }
   return result;
 };
@@ -36,10 +35,6 @@ export const F = (n: number | bigint | FractionLike): Fraction => {
     return new Fraction(n.n * n.s, n.d);
   }
   return new Fraction(n);
-};
-
-export const from = (f: FractionLike): Fraction => {
-  return f instanceof Fraction ? f : new Fraction(f);
 };
 
 export const ZERO = F(0);

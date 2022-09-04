@@ -32,7 +32,7 @@ export const approximateSubsetSumIndices = (
       // if y +  ε T/n < z ≤ T then
       if (
         y.value + EPSILON < z.value &&
-        new Fraction(upperBound).compare(z.value) >= 0
+        Fraction.from(upperBound).compare(z.value) >= 0
       ) {
         y = z;
         l.push(z);

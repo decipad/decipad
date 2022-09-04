@@ -123,7 +123,7 @@ export function formulaSourceToColumn(
     return parseOneExpression(source);
   } catch (e) {
     const items = Array.from({ length: dataRowCount }, () =>
-      astNode('literal', 'number', new Fraction(0))
+      astNode('literal', 'number', Fraction.from(0))
     );
     return astColumn(...items);
   }

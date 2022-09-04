@@ -51,7 +51,7 @@ export const resultToValue = (result: Result.Result): Value => {
     case 'number': {
       let numberValue = value as ResultNumber;
       if (!(numberValue instanceof Fraction)) {
-        numberValue = new Fraction(numberValue);
+        numberValue = Fraction.from(numberValue);
       }
       return Scalar.fromValue(numberValue);
     }

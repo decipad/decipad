@@ -28,37 +28,37 @@ export const trignometricOperators: Record<string, BuiltinSpec> = {
   sin: {
     argCount: 1,
     autoConvertArgs: true,
-    fn: ([n]) => Math.sin(new Fraction(n).valueOf()),
+    fn: ([n]) => Math.sin(Fraction.from(n).valueOf()),
     functor: angleOpFunctor,
   },
   asin: {
     argCount: 1,
     autoConvertArgs: true,
-    fn: ([n]) => Math.asin(new Fraction(n).valueOf()),
+    fn: ([n]) => Math.asin(Fraction.from(n).valueOf()),
     functor: arcFunctor,
   },
   cos: {
     argCount: 1,
     autoConvertArgs: true,
-    fn: ([n]) => Math.cos(new Fraction(n).valueOf()),
+    fn: ([n]) => Math.cos(Fraction.from(n).valueOf()),
     functor: angleOpFunctor,
   },
   acos: {
     argCount: 1,
     autoConvertArgs: true,
-    fn: ([n]) => Math.acos(new Fraction(n).valueOf()),
+    fn: ([n]) => Math.acos(Fraction.from(n).valueOf()),
     functor: arcFunctor,
   },
   tan: {
     argCount: 1,
     autoConvertArgs: true,
-    fn: ([n]) => Math.tan(new Fraction(n).valueOf()),
+    fn: ([n]) => Math.tan(Fraction.from(n).valueOf()),
     functor: angleOpFunctor,
   },
   atan: {
     argCount: 1,
     autoConvertArgs: true,
-    fn: ([n]) => Math.atan(new Fraction(n).valueOf()),
+    fn: ([n]) => Math.atan(Fraction.from(n).valueOf()),
     functor: arcFunctor,
   },
 };

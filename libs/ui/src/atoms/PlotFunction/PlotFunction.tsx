@@ -41,12 +41,12 @@ export const PlotFunction: FC<PlotFunctionProps> = ({
   const [isDiscontinued, setIsDiscontinued] = useState(false);
 
   const xScale = useMemo(
-    () => new Fraction(width).div(maxX.sub(maxX.neg())).valueOf(),
+    () => Fraction.from(width).div(maxX.sub(maxX.neg())).valueOf(),
     [maxX, width]
   );
 
   const yScale = useMemo(
-    () => new Fraction(height).div(maxY.sub(maxY.neg())).valueOf(),
+    () => Fraction.from(height).div(maxY.sub(maxY.neg())).valueOf(),
     [height, maxY]
   );
 

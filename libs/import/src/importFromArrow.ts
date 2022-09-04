@@ -99,7 +99,7 @@ const evaluateCell = (cell: unknown): Result.OneResult => {
     return Result.UnknownValue.getData();
   }
   if (tof === 'number') {
-    return new Fraction(cell as number);
+    return Fraction.from(cell as number);
   }
   if (tof === 'boolean' || tof === 'string') {
     return cell as string | boolean;

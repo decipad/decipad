@@ -90,7 +90,7 @@ export class FractionValue implements Value {
       if (Number.isNaN(varValue)) {
         throw new TypeError('not a number');
       }
-      this.value = new Fraction(varValue as number | bigint);
+      this.value = Fraction.from(varValue as number | bigint);
     } else {
       this.value = varValue as Fraction;
     }

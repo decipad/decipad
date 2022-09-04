@@ -21,7 +21,7 @@ describe('autoconvert arguments', () => {
     expect(
       autoconvertArguments(
         [fromJS(F(200))],
-        [number(U('meter', { multiplier: new Fraction(100) }))]
+        [number(U('meter', { multiplier: Fraction.from(100) }))]
       )
     ).toMatchObject([fromJS(F(200))]);
   });

@@ -39,16 +39,12 @@ const parsing = async (
   return afterParse(result);
 };
 
-const fixFraction = (f: FractionLike): Fraction => {
-  return f instanceof Fraction ? f : new Fraction(f);
-};
-
 const fixCellUnit = (unit: Unit[]): Unit[] => {
   return unit.map((u): Unit => {
     return {
       ...u,
-      multiplier: fixFraction(u.multiplier),
-      exp: fixFraction(u.exp),
+      multiplier: Fraction.from(u.multiplier),
+      exp: Fraction.from(u.exp),
     };
   });
 };
@@ -92,7 +88,7 @@ export async function parseCell(
         const literal = astNode(
           'literal',
           'number' as const,
-          new Fraction(result.value as Fraction)
+          Fraction.from(result.value as Fraction)
         );
         const unit = unitToAST(cellUnit);
 

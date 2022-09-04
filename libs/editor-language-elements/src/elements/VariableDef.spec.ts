@@ -95,7 +95,7 @@ describe('VariableDef slider element', () => {
       astNode(
         'assign',
         astNode('def', 'varName'),
-        astNode('literal', 'number', new FFraction(5))
+        astNode('literal', 'number', FFraction.from(5))
       ),
     ]);
   });

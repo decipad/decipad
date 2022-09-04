@@ -522,7 +522,7 @@ describe('formatNumber', () => {
 
       it('0.45359 kg = 0.45 kg', () => {
         const [value, unit] = makeFractionUnitTuple(
-          new Fraction(0.45359),
+          Fraction.from(0.45359),
           'kg'
         );
         const { asString } = formatNumber(locale, unit, value);
@@ -532,7 +532,7 @@ describe('formatNumber', () => {
       it('0.01 liter/meter = 0.01 liters per meter', () => {
         const { partsOf, asString } = formatNumber(
           locale,
-          [parseUnit('liter'), u('meter', { exp: new Fraction(-1) })],
+          [parseUnit('liter'), u('meter', { exp: Fraction.from(-1) })],
           F(1, 100)
         );
         expect(asString).toEqual('0.01 liters per meter');
@@ -597,7 +597,7 @@ describe('formatNumber', () => {
       it('$1 / meter = $1 per meter', () => {
         const { partsOf, asString, asStringPrecise } = formatNumber(
           locale,
-          [parseUnit('usd'), u('meter', { exp: new Fraction(-1) })],
+          [parseUnit('usd'), u('meter', { exp: Fraction.from(-1) })],
           F(1)
         );
         expect(asString).toEqual('$1 per meter');
@@ -623,7 +623,7 @@ describe('formatNumber', () => {
           locale,
           [
             parseUnit('gbp'),
-            u('Wh', { exp: new Fraction(-1), multiplier: F(1000) }),
+            u('Wh', { exp: Fraction.from(-1), multiplier: F(1000) }),
           ],
           F(5, 1000)
         );
@@ -633,7 +633,7 @@ describe('formatNumber', () => {
       it('£5/$ is £5 per kWh', () => {
         const { asString } = formatNumber(
           locale,
-          [parseUnit('gbp'), u('usd', { exp: new Fraction(-1) })],
+          [parseUnit('gbp'), u('usd', { exp: Fraction.from(-1) })],
           F(5)
         );
         expect(asString).toEqual('£5 per $');
@@ -1462,34 +1462,34 @@ describe('formatNumber', () => {
 describe('detects if the number can be displayed precisely', () => {
   it('when abbreviated', () => {
     // Precision determined by fractional number length
-    expect(getIsPrecise(new Fraction(123.34))).toEqual(true);
-    expect(getIsPrecise(new Fraction(123.345))).toEqual(false);
-    expect(getIsPrecise(new Fraction(1.256))).toEqual(false);
-    expect(getIsPrecise(new Fraction(10, 4), 2)).toEqual(true);
+    expect(getIsPrecise(Fraction.from(123.34))).toEqual(true);
+    expect(getIsPrecise(Fraction.from(123.345))).toEqual(false);
+    expect(getIsPrecise(Fraction.from(1.256))).toEqual(false);
+    expect(getIsPrecise(Fraction.from(10, 4), 2)).toEqual(true);
 
     // Larger-than-1000 numbers have 3 digits available for precision,
     // the rest must be zero.
-    expect(getIsPrecise(new Fraction(678n))).toEqual(true);
-    expect(getIsPrecise(new Fraction(6780n))).toEqual(true);
-    expect(getIsPrecise(new Fraction(67800n))).toEqual(true);
-    expect(getIsPrecise(new Fraction(6700n))).toEqual(true);
-    expect(getIsPrecise(new Fraction(67000n))).toEqual(true);
-    expect(getIsPrecise(new Fraction(670000n))).toEqual(true);
-    expect(getIsPrecise(new Fraction(678000n))).toEqual(true);
-    expect(getIsPrecise(new Fraction(678900n))).toEqual(false);
+    expect(getIsPrecise(Fraction.from(678n))).toEqual(true);
+    expect(getIsPrecise(Fraction.from(6780n))).toEqual(true);
+    expect(getIsPrecise(Fraction.from(67800n))).toEqual(true);
+    expect(getIsPrecise(Fraction.from(6700n))).toEqual(true);
+    expect(getIsPrecise(Fraction.from(67000n))).toEqual(true);
+    expect(getIsPrecise(Fraction.from(670000n))).toEqual(true);
+    expect(getIsPrecise(Fraction.from(678000n))).toEqual(true);
+    expect(getIsPrecise(Fraction.from(678900n))).toEqual(false);
 
     // Repeating fractions
-    expect(getIsPrecise(new Fraction(1, 3))).toEqual(false);
-    expect(getIsPrecise(new Fraction(1_000, 3))).toEqual(false);
-    expect(getIsPrecise(new Fraction(10_000_000, 3))).toEqual(false);
+    expect(getIsPrecise(Fraction.from(1, 3))).toEqual(false);
+    expect(getIsPrecise(Fraction.from(1_000, 3))).toEqual(false);
+    expect(getIsPrecise(Fraction.from(10_000_000, 3))).toEqual(false);
 
     // Edge cases
-    expect(getIsPrecise(new Fraction(1230))).toEqual(true);
-    expect(getIsPrecise(new Fraction(1234))).toEqual(false);
+    expect(getIsPrecise(Fraction.from(1230))).toEqual(true);
+    expect(getIsPrecise(Fraction.from(1234))).toEqual(false);
 
     // Too many integers
-    expect(getIsPrecise(new Fraction(123.34))).toEqual(true);
-    expect(getIsPrecise(new Fraction(1230.34))).toEqual(false);
-    expect(getIsPrecise(new Fraction(1234.34))).toEqual(false);
+    expect(getIsPrecise(Fraction.from(123.34))).toEqual(true);
+    expect(getIsPrecise(Fraction.from(1230.34))).toEqual(false);
+    expect(getIsPrecise(Fraction.from(1234.34))).toEqual(false);
   });
 });

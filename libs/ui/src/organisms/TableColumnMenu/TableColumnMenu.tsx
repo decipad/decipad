@@ -65,8 +65,8 @@ const sameUnits = (
   const u = unit[0];
   return (
     u.unit === um.name &&
-    new Fraction(u.exp).equals(ONE) &&
-    new Fraction(u.multiplier).equals(ONE) &&
+    Fraction.from(u.exp).equals(ONE) &&
+    Fraction.from(u.multiplier).equals(ONE) &&
     u.baseSuperQuantity === um.superBaseQuantity
   );
 };
@@ -119,7 +119,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             type.unit != null &&
             !isCurrencyUnit(type.unit) && (
               <MenuItem icon={<All />} selected>
-                {computer.formatUnit(type.unit, new Fraction(1))}
+                {computer.formatUnit(type.unit, Fraction.from(1))}
               </MenuItem>
             )}
           <MenuItem

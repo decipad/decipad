@@ -343,13 +343,13 @@ export const subtractDates = (
 
   switch (specificity) {
     case 'year': {
-      return new Fraction(dateTime1.diff(dateTime2, 'years').years * 12);
+      return Fraction.from(dateTime1.diff(dateTime2, 'years').years * 12);
     }
     case 'month': {
-      return new Fraction(dateTime1.diff(dateTime2, 'months').months);
+      return Fraction.from(dateTime1.diff(dateTime2, 'months').months);
     }
     default: {
-      return new Fraction(
+      return Fraction.from(
         dateTime1.diff(dateTime2, 'milliseconds').milliseconds,
         1000n
       );

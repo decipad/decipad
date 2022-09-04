@@ -8,8 +8,8 @@ export function F(
   d: number | bigint = 1n
 ) {
   return typeof n === 'number' || typeof n === 'bigint'
-    ? new FFraction(n, d)
-    : new FFraction(n as string);
+    ? FFraction.from(n, d)
+    : FFraction.from(n as string);
 }
 
 export function u(unit: string | Unit, opts: Partial<Unit> = {}): Unit {
@@ -29,34 +29,34 @@ export const usd = U('USD', { baseSuperQuantity: 'currency' });
 export const usdShort = U('$', { baseSuperQuantity: 'currency' });
 export const usdPerDay: Unit[] = [
   u('USD', { baseSuperQuantity: 'currency' }),
-  u('days', { exp: new FFraction(-1) }),
+  u('days', { exp: FFraction.from(-1) }),
 ];
 export const metersPerDay: Unit[] = [
   u('meters'),
-  u('days', { exp: new FFraction(-1) }),
+  u('days', { exp: FFraction.from(-1) }),
 ];
 
 export const bananasPerDay: Unit[] = [
   u('banana'),
-  u('days', { exp: new FFraction(-1) }),
+  u('days', { exp: FFraction.from(-1) }),
 ];
 
-export const perDay: Unit[] = [u('days', { exp: new FFraction(-1) })];
+export const perDay: Unit[] = [u('days', { exp: FFraction.from(-1) })];
 
-export const perBanana: Unit[] = [u('banana', { exp: new FFraction(-1) })];
+export const perBanana: Unit[] = [u('banana', { exp: FFraction.from(-1) })];
 
-export const perEuros: Unit[] = [u('euro', { exp: new FFraction(-1) })];
+export const perEuros: Unit[] = [u('euro', { exp: FFraction.from(-1) })];
 
-export const km: Unit[] = U(u('m', { multiplier: new FFraction(1000) }));
+export const km: Unit[] = U(u('m', { multiplier: FFraction.from(1000) }));
 
 export const kmPerSecond: Unit[] = [
-  u('m', { multiplier: new FFraction(1000) }),
-  u('second', { exp: new FFraction(-1) }),
+  u('m', { multiplier: FFraction.from(1000) }),
+  u('second', { exp: FFraction.from(-1) }),
 ];
 
 export const metersPerSecond: Unit[] = [
   u('m'),
-  u('second', { exp: new FFraction(-1) }),
+  u('second', { exp: FFraction.from(-1) }),
 ];
 
 export function makeFractionUnitTuple(

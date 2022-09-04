@@ -64,7 +64,7 @@ export const subtractDatesFunctor = ([t1, t2]: Type[]) => {
       {
         unit: d1Specificity,
         exp: F(1),
-        multiplier: new Fraction(1),
+        multiplier: Fraction.from(1),
         known: true,
       },
     ])

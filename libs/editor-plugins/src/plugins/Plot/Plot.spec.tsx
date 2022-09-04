@@ -19,7 +19,7 @@ interface PlotWithProvidersParams {
 }
 
 function F(n: number) {
-  return new Fraction(n);
+  return Fraction.from(n);
 }
 
 const tableType: SerializedType = {
