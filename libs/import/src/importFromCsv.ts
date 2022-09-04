@@ -1,6 +1,6 @@
 import { parse as parseCSV } from 'csv-parse';
 import { Result } from '@decipad/computer';
-import { toTable } from './utils/toTable';
+import { inferTable } from '@decipad/parse';
 import { pivot } from './utils/pivot';
 import { Sheet, SpreadsheetValue } from './types';
 import { ImportOptions } from './import';
@@ -30,7 +30,7 @@ export const importFromCsv = async (
     });
     parser.once('end', () => {
       isDone = true;
-      resolve(toTable(toColumnOriented(data), options) as Result.Result);
+      resolve(inferTable(toColumnOriented(data), options) as Result.Result);
     });
     parser.once('error', reject);
     parser.end(source);

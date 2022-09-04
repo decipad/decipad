@@ -1,6 +1,6 @@
 import { Result } from '@decipad/computer';
+import { inferTable } from '@decipad/parse';
 import { getDataUrlFromSheetUrl } from './getDataUrlFromSheetUrl';
-import { toTable } from '../../utils/toTable';
 import { Sheet } from '../../types';
 import { ImportOptions } from '../../import';
 
@@ -22,7 +22,7 @@ const handleGsheetsResponse = async (
   options: ImportOptions
 ): Promise<Result.Result<'table'>> => {
   const body = (await resp.json()) as unknown as Sheet;
-  return toTable(body, options);
+  return inferTable(body, options);
 };
 
 const importGsheets = async (

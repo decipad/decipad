@@ -1,7 +1,7 @@
 import { Result } from '@decipad/computer';
 import Fraction from '@decipad/fraction';
+import { columnNameFromIndex } from '@decipad/parse';
 import { ImportOptions } from './import';
-import { columnNameFromIndex } from './utils/columnNameFromIndex';
 import { errorResult } from './utils/errorResult';
 import { sameType } from './utils/sameType';
 
