@@ -1,78 +1,14 @@
-import type {
-  Result,
-  SerializedType,
-  SerializedTypes,
-} from '@decipad/computer';
+import type { Result, SerializedType } from '@decipad/computer';
 import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import { columnNameFromIndex } from './columnNameFromIndex';
-import { highestDateGranularity } from './date';
-import { inferDate, parseDate } from './inferDate';
+import { inferColumn } from './inferColumn';
+import { parseDate } from './inferDate';
 import { Sheet, SpreadsheetColumn, InferTableOptions } from './types';
 
 interface WithColumnNamesResult {
   columnNames: string[];
   columnValues: Sheet['values'];
-}
-
-const stringTypeFromValue = (value: string): SerializedType => {
-  const date = inferDate(value);
-  if (!date) {
-    return { kind: 'string' };
-  }
-  return date.type;
-};
-
-function columnType(column: SpreadsheetColumn): SerializedType {
-  let lastType: SerializedType | undefined;
-  function coalesce(newType: SerializedType) {
-    if (!lastType) {
-      lastType = newType;
-    } else if (newType.kind !== lastType.kind) {
-      // inconsistent column type: default to string
-      if (newType.kind !== 'nothing') {
-        lastType = { kind: 'string' };
-      }
-    } else if (newType.kind === 'date') {
-      const lastDateType = lastType as SerializedTypes.Date;
-      if (newType.date !== lastDateType.date) {
-        const newGranularity = highestDateGranularity(
-          lastDateType.date,
-          newType.date
-        );
-        if (newGranularity) {
-          lastType = {
-            kind: 'date',
-            date: newGranularity,
-          };
-        }
-      }
-    }
-  }
-
-  for (const value of column) {
-    switch (typeof value) {
-      case 'boolean':
-        coalesce({ kind: 'boolean' });
-        break;
-      case 'number':
-        coalesce({ kind: 'number', unit: null });
-        break;
-      case 'string':
-        coalesce(stringTypeFromValue(value));
-        break;
-      case 'undefined':
-      case 'object': // null
-        if (value == null) {
-          coalesce({ kind: 'nothing' });
-        }
-        break;
-      default:
-        throw new Error(`Unexpected type of value: ${typeof value}`);
-    }
-  }
-
-  return lastType ?? { kind: 'string' };
 }
 
 function tableLength(columns: SpreadsheetColumn[]): number {
@@ -124,7 +60,7 @@ export function inferTable(
   const columnTypes = columnValues.map(
     (col, colIndex): SerializedType =>
       (options.columnTypeCoercions?.[colIndex] as SerializedType) ??
-      columnType(col)
+      inferColumn(col)
   );
   return {
     type: {
