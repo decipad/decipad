@@ -2,7 +2,6 @@ import { TableCellType } from '@decipad/editor-types';
 import Fraction, { FractionLike } from '@decipad/fraction';
 import {
   AST,
-  parseOneBlock,
   Time,
   Computer,
   areUnitsConvertible,
@@ -10,11 +9,15 @@ import {
   convertToMultiplierUnit,
   Result,
   Unit,
+  SerializedType,
 } from '@decipad/computer';
-import { parse } from 'date-fns';
-import { simpleFormatUnit, formatUnit, formatError } from '@decipad/format';
+import { formatUnit, formatError } from '@decipad/format';
 import { getDefined } from '@decipad/utils';
-import { astNode } from './astNode';
+import { dequal } from 'dequal';
+import { astNode } from './utils/astNode';
+import { dateToAST } from './utils/dateToAST';
+import { unitToAST } from './utils/unitToAST';
+import { inferType } from './inferType';
 
 type ParseCellResult = Promise<AST.Expression | Error>;
 
@@ -22,10 +25,15 @@ const defaultLocale = 'en-US'; // TODO: make this dynamic
 
 const parsing = async (
   computer: Computer,
+  type: SerializedType,
   text: string,
   afterParse: (result: Result.Result) => ParseCellResult
 ): ParseCellResult => {
-  const parseResult = computer.parseStatement(text);
+  const inferred = inferType(text, type);
+  if (inferred.type.kind === 'type-error') {
+    return new Error(formatError(defaultLocale, inferred.type.errorCause));
+  }
+  const parseResult = computer.parseStatement(inferred.coerced);
   if (parseResult.error) {
     return new Error(parseResult.error.message);
   }
@@ -36,7 +44,14 @@ const parsing = async (
   if (result.type.kind === 'type-error') {
     return new Error(formatError(defaultLocale, result.type.errorCause));
   }
-  return afterParse(result);
+  if (type.kind !== 'anything' && !dequal(type, result.type)) {
+    return new Error(`Could not parse "${text}" into a ${type.kind}`);
+  }
+  try {
+    return afterParse(result);
+  } catch (err) {
+    return err as Error;
+  }
 };
 
 const fixFraction = (f: FractionLike): Fraction => {
@@ -53,38 +68,44 @@ const fixCellUnit = (unit: Unit[]): Unit[] => {
   });
 };
 
+export function assertCellType<Kind extends TableCellType['kind']>(
+  type: TableCellType,
+  kind: Kind
+): asserts type is Extract<TableCellType, { kind: Kind }> {
+  if (type.kind !== kind) {
+    throw new Error(`Expected input of type ${kind}`);
+  }
+}
+
 export async function parseCell(
   computer: Computer,
   cellType: TableCellType,
   text: string
 ): Promise<AST.Expression | Error | null> {
-  switch (cellType.kind) {
-    case 'number': {
-      return parsing(computer, text, async (result) => {
-        if (result.type.kind !== 'number') {
-          return new Error('is not a valid expression for a number');
-        }
-
-        if (!cellType.unit && result.type.unit) {
+  if (cellType.kind === 'table-formula' || cellType.kind === 'series') {
+    return null;
+  }
+  return parsing(computer, cellType, text, async (result: Result.Result) => {
+    const { type } = result;
+    switch (type.kind) {
+      case 'number': {
+        assertCellType(cellType, 'number');
+        if (!cellType.unit && type.unit) {
           return new Error('unexpected unit in number');
         }
         const cellUnit = cellType.unit && fixCellUnit(cellType.unit);
-        if (result.type.unit && cellUnit) {
-          if (!areUnitsConvertible(result.type.unit, cellUnit)) {
+        if (type.unit && cellUnit) {
+          if (!areUnitsConvertible(type.unit, cellUnit)) {
             return new Error(
-              `cannot convert ${formatUnit(
+              `cannot convert ${formatUnit('en-US', type.unit)} to ${formatUnit(
                 'en-US',
-                result.type.unit
-              )} to ${formatUnit('en-US', cellUnit)} `
+                cellUnit
+              )} `
             );
           }
           // eslint-disable-next-line no-param-reassign
           result.value = convertToMultiplierUnit(
-            convertBetweenUnits(
-              result.value as Fraction,
-              result.type.unit,
-              cellUnit
-            ),
+            convertBetweenUnits(result.value as Fraction, type.unit, cellUnit),
             cellUnit
           );
         }
@@ -104,49 +125,19 @@ export async function parseCell(
           'function-call',
           astNode('funcref', 'implicit*'),
           astNode('argument-list', literal, unit)
-        );
-      });
-    }
-    case 'date': {
-      return parsing(computer, `date(${text})`, async (result) => {
-        if (result.type.kind !== 'date' || result.type.date !== cellType.date) {
-          return new Error(`date granularity must be ${cellType.date}`);
-        }
-
+        ) as AST.Expression;
+      }
+      case 'date':
         return dateToAST(cellType, new Date(Number(result.value)));
-      });
-    }
-    case 'boolean': {
-      const n = text === 'true';
 
-      return astNode('literal', 'boolean' as const, n);
-    }
-    case 'table-formula': {
-      return null;
-    }
-    default: {
-      // NOTE: Defaulting to string catches string values but it also catches legacy iterations of
-      // cell types without breaking the whole notebook.
-      return astNode('literal', 'string' as const, text);
-    }
-  }
-}
+      case 'boolean':
+        return astNode('literal', 'boolean', text === 'true');
 
-function unitToAST(
-  unit: Extract<TableCellType, { kind: 'number' }>['unit']
-): AST.Expression | null {
-  if (unit == null) {
-    return null;
-  }
-  try {
-    // NOTE: seems more error prone to generate an AST from the Units object than to stringify the
-    // units back to the language and parse the AST.
-    const formattedUnit = simpleFormatUnit(unit);
-    const ast = parseOneBlock(formattedUnit);
-    return ast.args.length > 0 ? (ast.args[0] as AST.Expression) : null;
-  } catch {
-    return null;
-  }
+      case 'string':
+        return astNode('literal', 'string', text);
+    }
+    return new Error(`Could not parse a ${cellType.kind} out of "${text}"`);
+  });
 }
 
 export const getExpression = (exp: Error | AST.Expression): AST.Expression => {
@@ -174,43 +165,7 @@ export const getNullReplacementValue = async (
   if (cellType.kind === 'string') {
     return getExpression(getDefined(await parseCell(computer, cellType, '')));
   }
-  throw new Error(`unexpected cell type ${cellType}`);
-};
-
-function dateToAST(cellType: TableCellType, asDate: Date) {
-  const parts: AST.Date['args'] = [];
-
-  (() => {
-    parts.push('year', BigInt(asDate.getUTCFullYear()));
-    if (cellType.kind === 'date' && cellType.date === 'year') return;
-
-    parts.push('month', BigInt(asDate.getUTCMonth() + 1));
-    if (cellType.kind === 'date' && cellType.date === 'month') return;
-
-    parts.push('day', BigInt(asDate.getUTCDate()));
-    if (cellType.kind === 'date' && cellType.date === 'day') return;
-
-    parts.push('hour', BigInt(asDate.getUTCHours()));
-    parts.push('minute', BigInt(asDate.getUTCMinutes()));
-  })();
-
-  return astNode('date', ...parts);
-}
-
-const parseDateStr = (text: string, formatStrings: string[]) => {
-  const normalized = text
-    .trim()
-    .replace('T', ' ')
-    .replace(/\//g, '-')
-    .toLowerCase();
-
-  for (const fmt of formatStrings) {
-    const d = parse(normalized, fmt, new Date(2020, 0, 1));
-
-    if (!Number.isNaN(d.valueOf()))
-      return new Date(d.getTime() - d.getTimezoneOffset() * 60 * 1000);
-  }
-  return null;
+  throw new Error(`unexpected cell type ${cellType.kind}`);
 };
 
 const combineFormats = (a: string[], b: string[]): string[] => {
@@ -244,13 +199,3 @@ export const dateFormats: Record<Time.Specificity, string[]> = {
     fractionSecondsFormats
   ),
 };
-
-export function parseDate(cellType: TableCellType, text: string): Date | null {
-  if (cellType.kind !== 'date') {
-    throw new Error(
-      `Expected cell type kind 'date', received ${cellType.kind}`
-    );
-  }
-  const formats = dateFormats[cellType.date];
-  return parseDateStr(text, formats);
-}

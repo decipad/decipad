@@ -1,20 +1,21 @@
-import { SerializedType, SerializedTypes } from '@decipad/computer';
+import { SerializedTypes } from '@decipad/computer';
+import { TableCellSuperType, TableCellType } from '@decipad/editor-types';
 import { inferType } from '.';
 import { highestDateGranularity } from './date';
 import { SpreadsheetColumn } from './types';
 
 export const inferColumn = (
   column: SpreadsheetColumn,
-  userType?: SerializedType
-): SerializedType => {
-  let lastType = userType;
+  userType?: TableCellType
+): TableCellType => {
+  let lastType: TableCellSuperType | undefined = userType;
 
-  const coalesce = (_newType: SerializedType) => {
+  const coalesce = (_newType: TableCellSuperType) => {
     const newType =
       _newType.kind === 'type-error'
         ? ({ kind: 'string' } as SerializedTypes.String)
         : _newType;
-    if (!lastType) {
+    if (!lastType || lastType.kind === 'anything') {
       lastType = newType;
     } else if (newType.kind !== lastType.kind) {
       // inconsistent column type: default to string
@@ -46,9 +47,13 @@ export const inferColumn = (
       case 'number':
         coalesce({ kind: 'number', unit: null });
         break;
-      case 'string':
-        coalesce(inferType(value).type);
+      case 'string': {
+        const v = value.trim();
+        if (v) {
+          coalesce(inferType(value).type);
+        }
         break;
+      }
       case 'undefined':
       case 'object': // null
         if (value == null) {

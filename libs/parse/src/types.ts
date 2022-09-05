@@ -20,3 +20,16 @@ export interface CoercibleType {
   type: SerializedType;
   coerced: string;
 }
+
+// dates
+
+export type DateGranularity =
+  | 'millisecond'
+  | 'second'
+  | 'minute'
+  | 'hour'
+  | 'day'
+  | 'month'
+  | 'year';
+
+export type DateFormat = string;

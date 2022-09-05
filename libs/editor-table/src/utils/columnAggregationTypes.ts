@@ -97,7 +97,7 @@ export const columnAggregationTypes = (
         cellType: { ...cellType, kind: 'date', date: 'day' },
       });
     }
-    case 'table-formula':
+    default:
       return [];
   }
 };

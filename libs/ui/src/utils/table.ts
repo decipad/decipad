@@ -1,15 +1,20 @@
 import { SerializedType, SerializedTypes, Unit, Time } from '@decipad/computer';
-import type { SeriesType, TableCellType } from '@decipad/editor-types';
+import type {
+  SeriesType,
+  TableCellSuperType,
+  TableCellType,
+} from '@decipad/editor-types';
 import { createContext, FunctionComponent } from 'react';
 import {
   All,
   Calendar,
   CheckboxSelected,
-  Code,
   DollarCircle,
   Formula,
   Number,
+  QuestionMark,
   Text,
+  Warning,
 } from '../icons';
 import { AvailableSwatchColor } from './swatches';
 import { UserIconKey } from './user-icons';
@@ -17,9 +22,7 @@ import { UserIconKey } from './user-icons';
 const isCurrencyUnit = (unit: Unit[] | null | undefined): boolean =>
   unit?.length === 1 && unit[0].baseSuperQuantity === 'currency';
 
-export function getTypeIcon(
-  type: TableCellType | SerializedType
-): FunctionComponent {
+export function getTypeIcon(type: TableCellSuperType): FunctionComponent {
   switch (type.kind) {
     case 'date':
       return Calendar;
@@ -36,7 +39,9 @@ export function getTypeIcon(
     case 'series':
       return Calendar; // only calendar for now
     case 'anything':
-      return Code;
+      return QuestionMark;
+    case 'type-error':
+      return Warning;
     default:
       return Text;
   }

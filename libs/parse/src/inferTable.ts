@@ -3,7 +3,7 @@ import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import { columnNameFromIndex } from './columnNameFromIndex';
 import { inferColumn } from './inferColumn';
-import { parseDate } from './inferDate';
+import { parseDate } from './parseDate';
 import { Sheet, SpreadsheetColumn, InferTableOptions } from './types';
 
 interface WithColumnNamesResult {
@@ -42,7 +42,7 @@ function toValue(
         case 'number':
           return new Fraction(elem as number);
         case 'date':
-          return BigInt(getDefined(parseDate(elem as string)));
+          return BigInt(getDefined(parseDate(elem as string))[1]);
         case 'string':
           return (elem as string) ?? '';
         default:
