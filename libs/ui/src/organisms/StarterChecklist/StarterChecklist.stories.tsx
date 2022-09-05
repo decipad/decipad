@@ -5,17 +5,20 @@ import { StarterChecklist, StarterChecklistProps } from './StarterChecklist';
 const args: StarterChecklistProps = {
   checklist: {
     items: {
-      textCreation: {
-        text: 'Create text',
+      exp: {
+        text: 'Widget text',
         state: false,
+        type: 'interaction',
       },
-      widget: {
-        text: 'interact widget',
-        state: true,
+      p: {
+        text: 'Paragraph text',
+        state: false,
+        type: 'creation',
       },
-      codelineCreation: {
-        text: 'Create codeline',
-        state: true,
+      code_line: {
+        text: 'codeline text',
+        state: false,
+        type: 'creation',
       },
     },
   },

@@ -6,17 +6,20 @@ import { StarterChecklist } from './StarterChecklist';
 
 const testChecklist: StarterChecklistType = {
   items: {
-    widget: {
+    exp: {
       text: 'Widget text',
       state: false,
+      type: 'interaction',
     },
-    textCreation: {
+    p: {
       text: 'Text creation text',
       state: false,
+      type: 'creation',
     },
-    codelineCreation: {
+    code_line: {
       text: 'Codeline creation text',
       state: false,
+      type: 'creation',
     },
   },
 };
@@ -49,7 +52,7 @@ it('shows text NOT crossed out when state is false', () => {
 
 it('shows text crossed out when state is true', () => {
   const crossedChecklist = cloneDeep(testChecklist);
-  crossedChecklist.items.widget.state = true;
+  crossedChecklist.items.exp.state = true;
 
   const { getByText } = render(
     <StarterChecklist show={true} setShow={noop} checklist={crossedChecklist} />

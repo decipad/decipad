@@ -9,10 +9,10 @@ import {
 } from 'react';
 // @ts-ignore
 import confetti from 'canvas-confetti';
-import { BaseElement } from '@decipad/editor-types';
+import { ElementKind } from '@decipad/editor-types';
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 
-export type ComponentList = 'widget' | 'textCreation' | 'codelineCreation';
+export type ComponentList = ElementKind & ('p' | 'exp' | 'code_line');
 
 export interface StarterChecklistType {
   items: Record<
@@ -20,13 +20,14 @@ export interface StarterChecklistType {
     {
       text: string;
       state: boolean;
+      type: 'creation' | 'interaction';
     }
   >;
 }
 
 export type StarterChecklistActions = {
   type: 'element interaction' | 'element creation';
-  element: BaseElement;
+  element: ComponentList;
 };
 
 const reducer = (
@@ -35,28 +36,18 @@ const reducer = (
 ): StarterChecklistType => {
   const newState = { ...state };
 
+  if (newState.items[action.element].state) return newState;
+
   switch (action.type) {
     case 'element interaction':
-      if (action.element.type === 'exp' && !newState.items.widget.state) {
-        newState.items.widget.state = true;
+      if (newState.items[action.element].type === 'interaction') {
+        newState.items[action.element].state = true;
         return newState;
       }
       break;
     case 'element creation':
-      if (
-        action.element.type === 'p' ||
-        action.element.type === 'h2' ||
-        action.element.type === 'h3' ||
-        !newState.items.textCreation.state
-      ) {
-        newState.items.textCreation.state = true;
-        return newState;
-      }
-      if (
-        action.element.type === 'code_line' &&
-        !newState.items.codelineCreation.state
-      ) {
-        newState.items.codelineCreation.state = true;
+      if (newState.items[action.element].type === 'creation') {
+        newState.items[action.element].state = true;
         return newState;
       }
       break;
@@ -66,17 +57,20 @@ const reducer = (
 
 const initialValue: StarterChecklistType = {
   items: {
-    widget: {
+    exp: {
       text: 'Interact with a widget',
       state: false,
+      type: 'interaction',
     },
-    textCreation: {
+    p: {
       text: 'Create a new paragraph',
       state: false,
+      type: 'creation',
     },
-    codelineCreation: {
+    code_line: {
       text: 'Create a code line',
       state: false,
+      type: 'creation',
     },
   },
 };
@@ -104,28 +98,25 @@ export const StarterChecklistContextProvider: FC<{
   const analytics = useContext(ClientEventsContext);
   const userEvents = useCallback(
     (clientEvent: ClientEvent) => {
+      if (!loaded) return;
       if (
         clientEvent.type === 'action' &&
-        clientEvent.action === 'element interaction'
+        (clientEvent.action === 'element interaction' ||
+          clientEvent.action === 'element creation')
       ) {
-        checklistDispatch({
-          type: clientEvent.action,
-          element: clientEvent.props.element,
-        });
-      } else if (
-        clientEvent.type === 'action' &&
-        clientEvent.action === 'element creation' &&
-        loaded
-      ) {
-        // we only care about events after the entire notebook state has been loaded
-        checklistDispatch({
-          type: clientEvent.action,
-          element: clientEvent.props.element,
-        });
+        // Make sure that we have an element in the checklist so we can safely cast it.
+        if (
+          Object.keys(checklist.items).includes(clientEvent.props.element.type)
+        ) {
+          checklistDispatch({
+            type: clientEvent.action,
+            element: clientEvent.props.element.type as ComponentList,
+          });
+        }
       }
       analytics(clientEvent);
     },
-    [analytics, loaded]
+    [analytics, loaded, checklist.items]
   );
 
   return (
