@@ -1,7 +1,7 @@
 import { ClientEventContextType } from '@decipad/client-events';
 import { createOverrideApplyPluginFactory } from '@decipad/editor-plugins';
 import { BaseElement } from '@decipad/editor-types';
-import { getNode } from '@udecode/plate';
+import { getParentNode } from '@udecode/plate';
 
 export const createUserEventPlugin = (events: ClientEventContextType) => {
   return createOverrideApplyPluginFactory({
@@ -11,22 +11,18 @@ export const createUserEventPlugin = (events: ClientEventContextType) => {
         apply(op);
         if (op.type !== 'set_selection') {
           if (op.type === 'insert_text') {
-            const node = getNode(
-              editor,
-              op.path.slice(0, op.path.length - 1)
-            ) as BaseElement;
+            const parentNode = getParentNode(editor, op.path);
+            if (!parentNode) return;
 
-            try {
-              events({
-                type: 'action',
-                action: 'element interaction',
-                props: {
-                  element: node,
-                },
-              });
-            } catch (e) {
-              console.error(e);
-            }
+            const node = parentNode[0] as unknown as BaseElement;
+
+            events({
+              type: 'action',
+              action: 'element interaction',
+              props: {
+                element: node,
+              },
+            });
           } else if (op.type === 'insert_node') {
             if ('id' in op.node) {
               events({
