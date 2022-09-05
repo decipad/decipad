@@ -101,7 +101,7 @@ export const getTableAstNodeFromTableElement = async (
               parsed = null;
             }
             if (!parsed) {
-              parsed = await getNullReplacementValue(computer, columnType);
+              parsed = await getNullReplacementValue(columnType);
             }
             return parsed;
           })
