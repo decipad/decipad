@@ -1,19 +1,17 @@
+/* istanbul ignore file */
+/* tested in apps/client-e2e/src/notebook-calculation-block.ts */
 import React from 'react';
 import {
   BlockElement,
   MyEditor,
   ELEMENT_CODE_LINE,
+  MyNodeEntry,
 } from '@decipad/editor-types';
-import {
-  focusEditor,
-  getBlockAbove,
-  getEndPoint,
-  getNextNode,
-} from '@udecode/plate';
+import { focusEditor, getBlockAbove, getEndPoint } from '@udecode/plate';
 import { filterStatementSeparator } from './filterStatementSeparator';
 
 export const onKeyDownCodeLine =
-  (editor: MyEditor) => (event: React.KeyboardEvent<unknown>) => {
+  (editor: MyEditor) => (event: React.KeyboardEvent<Element>) => {
     if (event.key !== 'Enter') return;
 
     const codeLine = findCodeLineParentEntry(editor);
@@ -25,15 +23,15 @@ export const onKeyDownCodeLine =
       event.preventDefault();
       editor.insertText('\n');
     } else {
-      jumpToCodeLineEnd(editor);
+      jumpToCodeLineEnd(editor, codeLine);
     }
   };
 
-export const jumpToCodeLineEnd = (editor: MyEditor) => {
-  const next = getNextNode(editor);
-  if (!next) throw new Error("Can't find code line end");
+export const jumpToCodeLineEnd = (editor: MyEditor, nodeEnrty: MyNodeEntry) => {
+  const loc = editor.selection?.focus;
+  if (!loc) return;
 
-  const codeLineEnd = getEndPoint(editor, next[1]);
+  const codeLineEnd = getEndPoint(editor, nodeEnrty[1]);
 
   focusEditor(editor, {
     focus: codeLineEnd,
