@@ -1,5 +1,5 @@
 import { TableCellType } from '@decipad/editor-types';
-import Fraction from '@decipad/fraction';
+import Fraction, { toFraction } from '@decipad/fraction';
 import {
   AST,
   parseOneBlock,
@@ -43,8 +43,8 @@ const fixCellUnit = (unit: Unit[]): Unit[] => {
   return unit.map((u): Unit => {
     return {
       ...u,
-      multiplier: Fraction.from(u.multiplier),
-      exp: Fraction.from(u.exp),
+      multiplier: toFraction(u.multiplier),
+      exp: toFraction(u.exp),
     };
   });
 };
@@ -88,7 +88,7 @@ export async function parseCell(
         const literal = astNode(
           'literal',
           'number' as const,
-          Fraction.from(result.value as Fraction)
+          toFraction(result.value as Fraction)
         );
         const unit = unitToAST(cellUnit);
 

@@ -1,4 +1,4 @@
-import FFraction from '@decipad/fraction';
+import FFraction, { toFraction } from '@decipad/fraction';
 import { AnyMapping, zip } from '@decipad/utils';
 import type { AST, InjectableExternalData } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
@@ -162,7 +162,7 @@ export function dataUrl(data: Buffer | string, contentType: string): string {
 export const snapshotUnit = (unit: Unit[]) => {
   return unit
     .map((u) => {
-      const exp = FFraction.from(u.exp).valueOf();
+      const exp = toFraction(u.exp).valueOf();
 
       if (exp !== 1) {
         return `${u.unit}^${exp}`;

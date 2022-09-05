@@ -1,4 +1,4 @@
-import Fraction from '@decipad/fraction';
+import Fraction, { toFraction } from '@decipad/fraction';
 import { getUnitByName, knowsUnit, unitUsesPrefixes } from '.';
 import { Unit } from '..';
 import { F } from '../utils';
@@ -27,26 +27,26 @@ const abbreviatedPrefixes = {
 };
 
 const multiplierPrefixToFraction = {
-  yocto: Fraction.from(1, 1_000_000_000_000_000_000_000_000), // 1e-24,
-  zepto: Fraction.from(1, 1_000_000_000_000_000_000_000), // 1e-21,
-  atto: Fraction.from(1, 1_000_000_000_000_000_000), // 1e-18,
-  femto: Fraction.from(1, 1_000_000_000_000_000), // 1e-15,
-  pico: Fraction.from(1, 1_000_000_000_000), // 1e-12,
-  nano: Fraction.from(1, 1_000_000_000), // 1e-9,
-  micro: Fraction.from(1, 1_000_000), // 1e-6,
-  milli: Fraction.from(1, 1_000), // 1e-3,
-  centi: Fraction.from(1, 100), // 1e-2,
-  deci: Fraction.from(1, 10), // 1e-1,
-  deca: Fraction.from(10), // 1e1,
-  hecto: Fraction.from(100), // 1e2,
-  kilo: Fraction.from(1_000), // 1e3,
-  mega: Fraction.from(1_000_000), // 1e6,
-  giga: Fraction.from(1_000_000_000), // 1e9,
-  tera: Fraction.from(1_000_000_000_000), // 1e12,
-  peta: Fraction.from(1_000_000_000_000_000), // 1e15,
-  exa: Fraction.from(1_000_000_000_000_000_000), // 1e18,
-  zetta: Fraction.from(1_000_000_000_000_000_000_000), // 1e21,
-  yotta: Fraction.from(1_000_000_000_000_000_000_000_000), // 1e24,
+  yocto: toFraction(1, 1_000_000_000_000_000_000_000_000), // 1e-24,
+  zepto: toFraction(1, 1_000_000_000_000_000_000_000), // 1e-21,
+  atto: toFraction(1, 1_000_000_000_000_000_000), // 1e-18,
+  femto: toFraction(1, 1_000_000_000_000_000), // 1e-15,
+  pico: toFraction(1, 1_000_000_000_000), // 1e-12,
+  nano: toFraction(1, 1_000_000_000), // 1e-9,
+  micro: toFraction(1, 1_000_000), // 1e-6,
+  milli: toFraction(1, 1_000), // 1e-3,
+  centi: toFraction(1, 100), // 1e-2,
+  deci: toFraction(1, 10), // 1e-1,
+  deca: toFraction(10), // 1e1,
+  hecto: toFraction(100), // 1e2,
+  kilo: toFraction(1_000), // 1e3,
+  mega: toFraction(1_000_000), // 1e6,
+  giga: toFraction(1_000_000_000), // 1e9,
+  tera: toFraction(1_000_000_000_000), // 1e12,
+  peta: toFraction(1_000_000_000_000_000), // 1e15,
+  exa: toFraction(1_000_000_000_000_000_000), // 1e18,
+  zetta: toFraction(1_000_000_000_000_000_000_000), // 1e21,
+  yotta: toFraction(1_000_000_000_000_000_000_000_000), // 1e24,
 };
 
 const multiplierPrefixes = Object.keys(multiplierPrefixToFraction);
@@ -74,7 +74,7 @@ function trimPrefix(unitName: string): [Fraction, string] {
       unitName.slice(1),
     ];
   }
-  return [Fraction.from(1), unitName];
+  return [toFraction(1), unitName];
 }
 
 export function parseUnit(unitString: string): Unit {
