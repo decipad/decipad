@@ -1,3 +1,4 @@
+import { noop } from '@decipad/utils';
 import { Meta, Story } from '@storybook/react';
 import { StarterChecklist, StarterChecklistProps } from './StarterChecklist';
 
@@ -19,6 +20,7 @@ const args: StarterChecklistProps = {
     },
   },
   show: true,
+  setShow: noop,
 };
 
 export default {

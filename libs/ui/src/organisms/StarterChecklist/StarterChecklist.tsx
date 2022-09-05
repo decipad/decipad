@@ -59,16 +59,17 @@ const checklistStyles = css({
 export interface StarterChecklistProps {
   readonly checklist: StarterChecklistType;
   readonly show: boolean;
+  readonly setShow: (arg0: boolean) => void;
 }
 
 export const StarterChecklist: FC<StarterChecklistProps> = ({
   checklist,
   show,
+  setShow,
 }) => {
-  const [close, setClose] = useState(false);
   const [hide, setHide] = useState(false);
 
-  if (close || !show) <></>;
+  if (!show) return <></>;
 
   return (
     <div css={[wrapperStyles, hide && { height: 170 }]}>
@@ -214,7 +215,7 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
               <Button type="primaryBrand">Sign up to continue</Button>
             </div>
             <div>
-              <Button type="text" onClick={() => setClose(true)}>
+              <Button type="text" onClick={() => setShow(false)}>
                 Hide this forever
               </Button>
             </div>

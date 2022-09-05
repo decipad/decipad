@@ -44,6 +44,8 @@ export const Editor = (props: EditorProps) => {
   // Cursor remote presence
   // useCursors(editor);
 
+  const [showChecklist, setShowChecklist] = useState(true);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const [changeSubject] = useState(() => new Subject<undefined>());
   const onChange = useCallback(() => {
@@ -80,7 +82,11 @@ export const Editor = (props: EditorProps) => {
                   history: true,
                 }}
               >
-                <organisms.StarterChecklist checklist={checklist} show={true} />
+                <organisms.StarterChecklist
+                  checklist={checklist}
+                  show={showChecklist}
+                  setShow={setShowChecklist}
+                />
                 <InsidePlate {...props} containerRef={containerRef} />
               </Plate>
             </div>
