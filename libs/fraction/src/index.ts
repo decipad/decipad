@@ -1,5 +1,5 @@
 import FFraction from 'fraction.js/bigfraction';
-import { isFractionLike } from './utils';
+import { FractionLike, isFractionLike } from './isFractionLike';
 
 (BigInt.prototype as unknown as { toJSON: () => string }).toJSON =
   function toJSON() {
@@ -32,12 +32,17 @@ class Fraction extends FFraction {
 
 export default Fraction;
 
-export type FractionLike = {
-  n: bigint;
-  d: bigint;
-  s: bigint;
+export const ZERO = Fraction.from(0);
+export const ONE = Fraction.from(1);
+
+export const F = (n: number | bigint | FractionLike): Fraction => {
+  if (isFractionLike(n)) {
+    return new Fraction(n.n * n.s, n.d);
+  }
+  return new Fraction(n);
 };
 
 export * from './utils';
+export * from './isFractionLike';
 export * from './min';
 export * from './max';

@@ -1,4 +1,4 @@
-import Fraction, { FractionLike } from '.';
+import Fraction from '.';
 
 export const isZero = (f: Fraction): boolean => {
   return f.compare(0) === 0;
@@ -17,25 +17,3 @@ export const pow = (a: Fraction, b: Fraction): Fraction => {
   }
   return result;
 };
-
-const fractionLikeProps = ['n', 'd', 's'] as const;
-
-export const isFractionLike = (f: unknown): f is FractionLike => {
-  return (
-    typeof f === 'object' &&
-    f !== null &&
-    fractionLikeProps.every(
-      (prop) => prop in f && typeof (f as FractionLike)[prop] === 'bigint'
-    )
-  );
-};
-
-export const F = (n: number | bigint | FractionLike): Fraction => {
-  if (isFractionLike(n)) {
-    return new Fraction(n.n * n.s, n.d);
-  }
-  return new Fraction(n);
-};
-
-export const ZERO = F(0);
-export const ONE = F(1);
