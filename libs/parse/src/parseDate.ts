@@ -51,10 +51,5 @@ export const parseDate = (
     format = getDefined(formats.shift());
     d = parse(value, format, new Date());
   } while (formats.length > 0 && !isValidDate(d));
-  if (!isValidDate(d)) {
-    return undefined;
-  }
-  const offset = d.getTimezoneOffset() * 60 * 1000;
-  const utcD = new Date(d.getTime() - offset);
-  return isValidDate(d) ? [format, utcD.getTime()] : undefined;
+  return isValidDate(d) ? [format, d.getTime()] : undefined;
 };
