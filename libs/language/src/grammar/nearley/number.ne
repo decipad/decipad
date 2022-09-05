@@ -1,7 +1,7 @@
 @lexer tokenizer
 @{%
 
-import Fraction from '@decipad/fraction';
+import Fraction, { toFraction } from '@decipad/fraction';
 
 function makeNumber(parentNode, n, numberFormat = undefined) {
   const fraction = toFraction(n);
