@@ -13,7 +13,6 @@ import {
 } from '@decipad/computer';
 import { formatUnit, formatError } from '@decipad/format';
 import { getDefined } from '@decipad/utils';
-import { dequal } from 'dequal';
 import { astNode } from './utils/astNode';
 import { dateToAST } from './utils/dateToAST';
 import { unitToAST } from './utils/unitToAST';
@@ -44,7 +43,7 @@ const parsing = async (
   if (result.type.kind === 'type-error') {
     return new Error(formatError(defaultLocale, result.type.errorCause));
   }
-  if (type.kind !== 'anything' && !dequal(type, result.type)) {
+  if (type.kind !== 'anything' && type.kind !== result.type.kind) {
     return new Error(`Could not parse "${text}" into a ${type.kind}`);
   }
   try {
