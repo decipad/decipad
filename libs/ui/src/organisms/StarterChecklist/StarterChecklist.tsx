@@ -37,6 +37,7 @@ const innerStyles = css({
   flexDirection: 'column',
   gap: 16,
   overflow: 'hidden',
+  transition: 'all 0.5s ease-in',
 });
 
 const checklistDropdown = css(p16Bold, {
@@ -45,6 +46,7 @@ const checklistDropdown = css(p16Bold, {
   paddingLeft: 8,
   paddingRight: 8,
   display: 'flex',
+  alignSelf: 'flex-start',
   maxHeight: 36,
   alignItems: 'center',
   cursor: 'pointer',
@@ -56,11 +58,40 @@ const checklistStyles = css({
   gap: 8,
 });
 
+const buttonStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: 4,
+  padding: 16,
+});
+
+const iconStyles = css({
+  width: 16,
+  height: 16,
+});
+
+const progressWrapperStyles = css({
+  minWidth: '10%',
+  height: 25,
+  borderRadius: 16,
+  backgroundColor: brand500.rgb,
+  display: 'flex',
+  justifyContent: 'end',
+  alignItems: 'center',
+  padding: '2px 6px 2px 0px',
+  marginTop: 8,
+  transition: 'width 0.5s',
+});
+
 export interface StarterChecklistProps {
   readonly checklist: StarterChecklistType;
   readonly show: boolean;
   readonly setShow: (arg0: boolean) => void;
 }
+
+const COLLAPSED_HEIGHT = '170px';
 
 export const StarterChecklist: FC<StarterChecklistProps> = ({
   checklist,
@@ -69,45 +100,34 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
 }) => {
   const [hide, setHide] = useState(false);
 
+  const GetPercentage = () => {
+    return (
+      (Object.values(checklist.items).filter((v) => v.state).length /
+        Object.values(checklist.items).length) *
+      100
+    );
+  };
+
   if (!show) return <></>;
 
   return (
-    <div css={[wrapperStyles, hide && { height: 170 }]}>
+    <div css={[wrapperStyles, hide && { height: COLLAPSED_HEIGHT }]}>
       <div css={innerStyles}>
-        <div
-          css={{
-            display: 'flex',
-            flexBasis: 0,
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <div css={checklistDropdown} onClick={() => setHide(!hide)}>
-            <p>Starter Checklist</p>
-            <div
-              css={[
-                { width: 16, height: 16, transition: 'all 0.75s' },
-                hide && { transform: 'rotate(180deg)' },
-              ]}
-            >
-              <Caret variant="up" color="normal" />
-            </div>
+        <div css={checklistDropdown} onClick={() => setHide(!hide)}>
+          <p>Starter Checklist</p>
+          <div
+            css={[
+              iconStyles,
+              { transition: 'all 0.75s' },
+              hide && { transform: 'rotate(180deg)' },
+            ]}
+          >
+            <Caret variant="up" color="normal" />
           </div>
         </div>
 
         <div
-          css={[
-            {
-              widht: '100%',
-              height: 36,
-              transition: 'opacity 0.5s ease-in',
-              padding: 8,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 16,
-            },
-            !hide && { visibility: 'hidden', opacity: 0, display: 'none' },
-          ]}
+          css={!hide && { visibility: 'hidden', opacity: 0, display: 'none' }}
         >
           <p>
             {Object.values(checklist.items).find((v) => !v.state)
@@ -119,51 +139,26 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
           <div
             css={{
               width: '100%',
-              height: '100%',
-              borderRadius: 16,
               backgroundColor: grey300.rgb,
+              borderRadius: 16,
             }}
           >
             <div
-              css={{
-                width: `${
-                  (Object.values(checklist.items).filter((v) => v.state)
-                    .length /
-                    Object.values(checklist.items).length) *
-                  100
-                }%`,
-                minWidth: '10%',
-                height: '100%',
-                borderRadius: 16,
-                backgroundColor: brand500.rgb,
-                display: 'flex',
-                justifyContent: 'end',
-                alignItems: 'center',
-                padding: '2px 6px 2px 0px',
-                transition: 'width 0.5s',
-              }}
+              css={[
+                {
+                  width: `${GetPercentage()}%`,
+                },
+                progressWrapperStyles,
+              ]}
             >
-              <span css={p12Bold}>
-                {Math.floor(
-                  (Object.values(checklist.items).filter((v) => v.state)
-                    .length /
-                    Object.values(checklist.items).length) *
-                    100
-                )}
-                %
-              </span>
+              <span css={p12Bold}>{Math.floor(GetPercentage())}%</span>
             </div>
           </div>
         </div>
         <div
           css={[
             hide && { visibility: 'hidden', opacity: 0, display: 'none' },
-            {
-              transition: 'opacity 1s',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 16,
-            },
+            checklistStyles,
           ]}
         >
           <img src="https://imgur.com/aMhKi9c.png" alt="Decipad" />
@@ -181,11 +176,10 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
                   key={nanoid()}
                   css={{
                     display: 'flex',
-                    flexBasis: 0,
-                    maxHeight: 16,
+                    gap: 4,
                   }}
                 >
-                  <div css={{ width: 16, height: 16, marginRight: 8 }}>
+                  <div css={iconStyles}>
                     {v.state ? <CheckboxSelected /> : <CheckboxUnselected />}
                   </div>
                   <p
@@ -201,16 +195,7 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
               ))}
             </div>
           </div>
-          <div
-            css={{
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center',
-              alignItems: 'center',
-              gap: 4,
-              padding: 16,
-            }}
-          >
+          <div css={buttonStyles}>
             <div>
               <Button type="primaryBrand">Sign up to continue</Button>
             </div>
