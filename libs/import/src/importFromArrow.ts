@@ -6,7 +6,7 @@ import {
 } from '@decipad/computer';
 import { getDefined } from '@decipad/utils';
 import { tableFromIPC, Table, Type as ArrowType } from 'apache-arrow';
-import Fraction from 'fraction.js/bigfraction';
+import Fraction from '@decipad/fraction';
 import { errorResult } from './utils/errorResult';
 
 interface ToStringable {

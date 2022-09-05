@@ -1,5 +1,5 @@
 import { TableCellType } from '@decipad/editor-types';
-import Fraction, { FractionLike } from '@decipad/fraction';
+import Fraction from '@decipad/fraction';
 import {
   AST,
   parseOneBlock,
