@@ -1,55 +1,48 @@
 /* istanbul ignore file: just config and re-export */
-import { builtinsForAutocomplete } from './builtins';
+import { operators } from './builtins';
 import { Value } from './interpreter/Value';
-import {
-  build as t,
-  SerializedType,
-  serializeType,
-  Type,
-  Unit,
-  Units,
-  units,
-} from './type';
+import { build as t, SerializedType, serializeType, Type, Unit } from './type';
 
 export { ExternalData } from './data';
-export { Time, parseUTCDate, stringifyDate } from './date';
+export { parseUTCDate, stringifyDate, Time } from './date';
 export {
   identifierRegExpGlobal,
   STATEMENT_SEP_TOKEN_TYPE,
   tokenize,
   tokenRules,
 } from './grammar';
-export { previousRefSymbols } from './previous-ref';
 export type { Token } from './grammar';
 export * from './grammar/containmentCounting';
 export {
   inferBlock,
-  makeContext,
-  inferProgram,
   inferExpression,
+  inferProgram,
   inferStatement,
+  makeContext,
 } from './infer';
 export type { Context } from './infer';
-export type { Interpreter, Value, ColumnLike } from './interpreter';
 export {
-  evaluateStatement,
-  RuntimeError,
-  Realm,
-  isColumnLike,
   CompareValues,
+  evaluateStatement,
+  isColumnLike,
+  Realm,
   runBlock,
+  RuntimeError,
 } from './interpreter';
+export type { ColumnLike, Interpreter, Value } from './interpreter';
 export {
   Column,
-  Date,
+  DateValue,
+  fromJS,
   Range,
   Row,
   Scalar,
   Table,
-  fromJS,
 } from './interpreter/Value';
-export { AST, parse, Parser, parseBlock, SyntaxError } from './parser';
+export { AST, parse, parseBlock, Parser, SyntaxError } from './parser';
 export { prettyPrintAST } from './parser/utils';
+export * from './pluralize';
+export { previousRefSymbols } from './previous-ref';
 export { serializeResult, validateResult } from './result';
 export * as Result from './result';
 export * from './run';
@@ -57,33 +50,31 @@ export {
   build as buildType,
   convertToMultiplierUnit,
   deserializeType,
-  deserializeUnit,
-  normalizeUnitsOf,
   InferError,
+  inverseExponent,
+  normalizeUnits,
+  pluralizeUnit,
   serializeType,
-  serializeUnit,
   simplifyUnits,
   Type,
-  pluralizeUnit,
-  inverseExponent,
 } from './type';
 export type {
-  SerializedType,
-  SerializedTypes,
-  SerializedTypeKind,
-  SerializedUnits,
-  FUnit,
-  FUnits,
-  TUnit,
-  TUnits,
   ErrSpec,
+  SerializedType,
+  SerializedTypeKind,
+  SerializedTypes,
 } from './type';
-export { isExpression, walkAst, n as astNode, isAssignment } from './utils';
-export { units };
-export type { Unit, Units };
 export * from './units';
-
-export * from './pluralize';
+export {
+  DEFAULT_PRECISION,
+  isAssignment,
+  isExpression,
+  MAX_PRECISION,
+  n as astNode,
+  safeNumberForPrecision,
+  walkAst,
+} from './utils';
+export type { Unit };
 
 export interface InjectableExternalData {
   type: Type;
@@ -101,11 +92,16 @@ let cachedBuiltins: AutocompleteName[] | null = null;
 /* Always returns the same array. It's a function, so as to avoid an import cycle */
 export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
   if (!cachedBuiltins) {
-    cachedBuiltins = builtinsForAutocomplete.map((name) => ({
-      kind: 'function',
-      type: serializeType(t.functionPlaceholder()),
-      name,
-    }));
+    cachedBuiltins = Object.entries(operators).flatMap(([name, operator]) => {
+      if (operator.operatorKind) {
+        return [];
+      }
+      return {
+        kind: 'function',
+        type: serializeType(t.functionPlaceholder(name, undefined)),
+        name,
+      };
+    });
   }
 
   return cachedBuiltins;

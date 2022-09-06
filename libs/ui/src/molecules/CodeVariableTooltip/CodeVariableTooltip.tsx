@@ -3,19 +3,15 @@ import { css } from '@emotion/react';
 import type { SerializedType, Result } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { Tooltip } from '../../atoms';
-import { p8Regular, red600 } from '../../primitives';
+import { p8Regular } from '../../primitives';
 import { CodeResult } from '../../organisms';
-
-const highlightStyles = css({
-  borderBottom: `1px dotted ${red600.rgb}`,
-  color: red600.rgb,
-});
 
 const goToDefStyles = css(p8Regular);
 
 interface CodeVariableTooltipProps {
-  type: SerializedType;
-  value: Result.OneResult;
+  type?: SerializedType;
+  value?: Result.OneResult;
+  variableMissing?: boolean;
   children: ReactNode;
   defBlockId?: string | null;
   provideDefinitionLink: boolean;
@@ -25,14 +21,23 @@ interface CodeVariableTooltipProps {
 export const CodeVariableTooltip: FC<CodeVariableTooltipProps> = ({
   type,
   value,
+  variableMissing = false,
   children,
   defBlockId,
   provideDefinitionLink,
   onGoToDefinition = noop,
 }): ReturnType<FC> => {
-  return (
-    <Tooltip trigger={<span css={highlightStyles}>{children}</span>}>
+  const resultIfAvailable =
+    type != null && value != null ? (
       <CodeResult type={type} value={value} variant="inline" tooltip={false} />
+    ) : null;
+
+  return (
+    <Tooltip
+      trigger={<span>{children}</span>}
+      open={variableMissing ? false : undefined}
+    >
+      {resultIfAvailable}
       {provideDefinitionLink && defBlockId && (
         <a
           css={goToDefStyles}

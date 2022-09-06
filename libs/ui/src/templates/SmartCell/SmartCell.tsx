@@ -4,22 +4,25 @@ import type { Result } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { organisms } from '../..';
 import { ErrorMessage } from '../../atoms';
-import { cssVar, Opacity } from '../../primitives';
+import { cssVar, p12Medium, p14Medium } from '../../primitives';
 
-const smartCellOpacity: Opacity = 0.4;
-
-const smartCellStyles = css({
-  fontSize: '75%',
-  opacity: smartCellOpacity,
+const smartCellStyles = css(p14Medium, {
   whiteSpace: 'nowrap',
+  textAlign: 'left',
+  fontWeight: '700',
 });
 
 const hoverCellStyles = css({
   backgroundColor: cssVar('highlightColor'),
 });
 
-const labelStyles = css({
-  marginLeft: '1rem',
+const labelStyles = css(p12Medium, {
+  color: cssVar('weakerTextColor'),
+  textTransform: 'capitalize',
+});
+
+const alignRightStyles = css({
+  textAlign: 'right',
 });
 
 export interface ColumnAggregation {
@@ -29,35 +32,40 @@ export interface ColumnAggregation {
 
 export interface SmartRowProps {
   aggregationType?: string;
-  aggregation?: ColumnAggregation | Error;
+  result?: Result.Result;
   rowSpan?: number;
   colSpan?: number;
   onHover?: (hover: boolean) => void;
   hover?: boolean;
+  alignRight?: boolean;
 }
 
 export function SmartCell({
-  aggregation = {},
+  result,
   aggregationType,
   rowSpan = 1,
   colSpan = 1,
   onHover = noop,
   hover = false,
+  alignRight = false,
 }: SmartRowProps): ReturnType<FC> {
   const onMouseOver = useCallback(() => onHover(true), [onHover]);
   const onMouseOut = useCallback(() => onHover(false), [onHover]);
 
-  if (aggregation instanceof Error) {
+  if (result instanceof Error) {
     return (
       <td rowSpan={rowSpan} colSpan={colSpan}>
-        <ErrorMessage message={aggregation.message}></ErrorMessage>
+        <ErrorMessage message={result.message}></ErrorMessage>
       </td>
     );
   }
-  const { type, value } = aggregation;
   return (
     <td
-      css={[smartCellStyles, hover && hoverCellStyles]}
+      css={[
+        smartCellStyles,
+        hover && hoverCellStyles,
+        alignRight && alignRightStyles,
+      ]}
       rowSpan={rowSpan}
       colSpan={colSpan}
       onMouseOver={onMouseOver}
@@ -67,9 +75,7 @@ export function SmartCell({
         <span css={labelStyles}>
           {(aggregationType && `${aggregationType}: `) || null}
         </span>
-        {type && value && (
-          <organisms.CodeResult variant="inline" type={type} value={value} />
-        )}
+        {result ? <organisms.CodeResult variant="inline" {...result} /> : null}
       </>
     </td>
   );

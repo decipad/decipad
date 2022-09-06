@@ -1,29 +1,19 @@
+import { getDefined } from '@decipad/utils';
 import { buildType as t, Type } from '..';
-import { F } from '../utils';
 import { InferError } from './InferError';
 import {
   SerializedType,
   SerializedTypes,
   SerializedTypeKind,
-  SerializedUnits,
-  SerializedUnit,
 } from './SerializedType';
-import { Units } from './unit-type';
 
-export type {
-  SerializedType,
-  SerializedTypes,
-  SerializedTypeKind,
-  SerializedUnits,
-  SerializedUnit,
-};
+export type { SerializedType, SerializedTypes, SerializedTypeKind };
 
-// TODO: is this just a lokey type cast?
-export function serializeUnit(unit: Units | null): SerializedUnits | null {
-  return unit;
-}
-
-export function serializeType(type: Type): SerializedType {
+export function serializeType(type: Type | SerializedType): SerializedType {
+  if (!(type instanceof Type)) {
+    // Already serialized
+    return type;
+  }
   const serializedType = ((): SerializedType | null => {
     if (type.cellType && type.columnSize) {
       return {
@@ -47,7 +37,7 @@ export function serializeType(type: Type): SerializedType {
         rowCellNames: type.rowCellNames,
       };
     } else if (type.type === 'number') {
-      if (type.numberFormat === 'percentage' && type.unit) {
+      if (type.numberFormat === 'percentage' && type.unit?.length) {
         throw new Error('Cannot serialize a percentage number with a unit');
       }
 
@@ -60,7 +50,7 @@ export function serializeType(type: Type): SerializedType {
 
       return {
         kind: 'number',
-        unit: serializeUnit(type.unit),
+        unit: type.unit?.length ? type.unit : null,
       };
     } else if (type.type === 'boolean') {
       return { kind: 'boolean' };
@@ -75,7 +65,12 @@ export function serializeType(type: Type): SerializedType {
     } else if (type.anythingness) {
       return { kind: 'anything' };
     } else if (type.functionness) {
-      return { kind: 'function' };
+      return {
+        kind: 'function',
+        name: getDefined(type.functionName),
+        argCount: type.functionArgCount,
+        ast: type.node,
+      };
     } else if (type.errorCause) {
       return { kind: 'type-error', errorCause: type.errorCause.spec };
     }
@@ -92,31 +87,17 @@ export function serializeType(type: Type): SerializedType {
   throw new Error(`panic: serializing invalid type ${type.type}`);
 }
 
-export function deserializeUnit(
-  unit: SerializedUnits | undefined | null
-): Units | undefined {
-  if (unit == null) {
-    return undefined;
-  }
-  return {
-    type: 'units',
-    args: unit.args.map((u) => ({
-      ...u,
-      multiplier: F(u.multiplier),
-      exp: F(u.exp),
-      aliasFor: u.aliasFor ? deserializeUnit(u.aliasFor) : undefined,
-    })),
-  };
-}
-
 /* eslint-disable-next-line consistent-return */
-export function deserializeType(type: SerializedType): Type {
+export function deserializeType(type: Type | SerializedType): Type {
+  if (type instanceof Type) {
+    return type;
+  }
   return propagateSymbol(
     type,
     (() => {
       switch (type.kind) {
         case 'number':
-          return t.number(deserializeUnit(type.unit), type.numberFormat);
+          return t.number(type.unit, type.numberFormat);
         case 'string':
           return t.string();
         case 'boolean':
@@ -144,7 +125,7 @@ export function deserializeType(type: SerializedType): Type {
         case 'anything':
           return t.nothing();
         case 'function':
-          return t.functionPlaceholder();
+          return t.functionPlaceholder(type.name, type.argCount);
         case 'type-error':
           return t.impossible(new InferError(type.errorCause));
       }

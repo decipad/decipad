@@ -1,10 +1,9 @@
 export type Flag =
-  | 'SMART_ROWS'
-  | 'FORMULA_COLUMNS'
   | 'INPUT_COPY'
+  | 'INLINE_BUBBLES'
+  | 'UNSAFE_JS_EVAL'
   | 'PERSISTENT_EXAMPLE'
-  | 'POWER_TABLE'
-  | 'TABLE_COLUMN_SERIES';
+  | 'DATA_VIEW';
 
 export type Flags = Partial<Record<Flag, boolean>>;
 let overrides: Flags = {
@@ -17,7 +16,7 @@ const envDefaults: Record<string, boolean> = {
   development: true,
 };
 
-export const isEnabled = (flag: Flag): boolean =>
+export const isFlagEnabled = (flag: Flag): boolean =>
   overrides[flag] ??
   envDefaults[process.env.NODE_ENV ?? 'production'] ??
   ('location' in globalThis &&

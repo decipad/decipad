@@ -1,5 +1,5 @@
 import { MyValue } from '@decipad/editor-types';
-import Fraction from '@decipad/fraction';
+import { toFraction } from '@decipad/fraction';
 import { nanoid } from 'nanoid';
 
 export const emptyNotebook = (): MyValue => [
@@ -423,17 +423,14 @@ export const introNotebook = (): MyValue => [
           columnName: 'Distance',
           cellType: {
             kind: 'number',
-            unit: {
-              type: 'units',
-              args: [
-                {
-                  unit: 'miles',
-                  exp: new Fraction(1),
-                  multiplier: new Fraction(1),
-                  known: true,
-                },
-              ],
-            },
+            unit: [
+              {
+                unit: 'miles',
+                exp: toFraction(1),
+                multiplier: toFraction(1),
+                known: true,
+              },
+            ],
           },
           cells: ['3.2', '5', '12'],
         },

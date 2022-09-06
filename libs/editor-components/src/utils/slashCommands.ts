@@ -1,13 +1,14 @@
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
+  ELEMENT_EVAL,
   ELEMENT_FETCH,
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_HR,
   MyEditor,
 } from '@decipad/editor-types';
-import { organisms } from '@decipad/ui';
+import { templates } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { Path } from 'slate';
@@ -20,10 +21,10 @@ import {
 import { insertInputBelow, insertSliderInputBelow } from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
-import { insertPowerTableBelow } from './power-table';
+import { insertDataViewBelow } from './data-view';
 
 type SlashCommandHandler = Exclude<
-  ComponentProps<typeof organisms.SlashCommandsMenu>['onExecute'],
+  ComponentProps<typeof templates.SlashCommandsMenu>['onExecute'],
   undefined
 >;
 export type SlashCommand = Parameters<SlashCommandHandler>[0];
@@ -55,8 +56,8 @@ export const execute = ({
     case 'table':
       insertTableBelow(editor, path, getAvailableIdentifier);
       break;
-    case 'power-table':
-      insertPowerTableBelow(editor, path, getAvailableIdentifier);
+    case 'data-view':
+      insertDataViewBelow(editor, path, getAvailableIdentifier);
       break;
     case 'plot':
       insertPlotBelow(editor, path);
@@ -78,6 +79,9 @@ export const execute = ({
       break;
     case 'blockquote':
       insertBlockOfTypeBelow(editor, path, ELEMENT_BLOCKQUOTE);
+      break;
+    case 'eval':
+      insertBlockOfTypeBelow(editor, path, ELEMENT_EVAL);
       break;
   }
   deleteText(editor, { at: requireBlockParentPath(editor, path) });

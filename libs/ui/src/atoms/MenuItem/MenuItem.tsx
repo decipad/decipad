@@ -15,9 +15,11 @@ const childrenWrapperStyles = css({
 export interface MenuItemProps {
   readonly children: ReactNode;
   readonly icon?: ReactNode;
+  readonly disabled?: boolean;
   readonly onPointerMove?: ComponentProps<
     typeof RadixDropdownMenu.Item
   >['onPointerMove'];
+  readonly onFocus?: ComponentProps<typeof RadixDropdownMenu.Item>['onFocus'];
   readonly onSelect?: () => void;
   readonly selected?: boolean;
   readonly itemAlignment?: 'left' | 'right' | 'center';
@@ -27,16 +29,20 @@ export const MenuItem: FC<MenuItemProps> = ({
   children,
   icon,
   onPointerMove,
+  onFocus,
   onSelect,
   selected,
+  disabled,
   itemAlignment,
 }) => {
   return (
     <RadixDropdownMenu.Item
-      css={menu.itemStyles}
+      css={disabled ? menu.itemDisabledStyles : menu.itemStyles}
       onSelect={onSelect}
       data-selected={selected}
       onPointerMove={onPointerMove}
+      onFocus={onFocus}
+      disabled={disabled}
     >
       {icon != null && <span css={iconWrapperStyles}>{icon}</span>}
       <span

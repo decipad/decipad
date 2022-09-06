@@ -1,7 +1,7 @@
-import Fraction, { FractionLike, pow } from '@decipad/fraction';
+import Fraction, { pow } from '@decipad/fraction';
 import { lenientZip } from '@decipad/utils';
-import { Draft, produce } from 'immer';
-import { Type } from '..';
+import { produce } from 'immer';
+import type { Type } from '..';
 import pluralize from '../pluralize';
 import {
   areUnitsCompatible,
@@ -10,7 +10,7 @@ import {
   isKnownSymbol,
 } from '../units';
 import { F, getDefined } from '../utils';
-import { FUnit, TUnit, TUnits, Unit, Units, units } from './unit-type';
+import type { Unit } from './unit-type';
 
 export const timeUnits = new Set([
   'millennium',
@@ -38,10 +38,10 @@ export const timeUnits = new Set([
   'milliseconds',
 ]);
 
-export const pluralizeUnit = <TF extends FractionLike>(
-  baseUnit: TUnit<TF>,
+export const pluralizeUnit = (
+  baseUnit: Unit,
   value: bigint | number = 2n
-): TUnit<TF> => {
+): Unit => {
   const { unit } = baseUnit;
   if (isKnownSymbol(unit)) {
     return baseUnit;
@@ -63,13 +63,13 @@ const areUnitQualitiesCompatible = (
 };
 
 export const matchUnitArrays = (
-  units1: Units | null,
-  units2: Units | null
+  units1?: Unit[] | null,
+  units2?: Unit[] | null
 ): boolean => {
   const [expandedUnit1] = expandUnits(units1);
-  const expandedUnits1 = expandedUnit1?.args ?? [];
+  const expandedUnits1 = expandedUnit1 ?? [];
   const [expandedUnit2] = expandUnits(units2);
-  const expandedUnits2 = expandedUnit2?.args ?? [];
+  const expandedUnits2 = expandedUnit2 ?? [];
   if (expandedUnits1.length !== expandedUnits2.length) {
     return false;
   }
@@ -97,11 +97,11 @@ export const matchUnitArrays = (
 };
 
 export const matchUnitArraysForColumn = (
-  _units1: Units | null,
-  _units2: Units | null
+  _units1?: Unit[] | null,
+  _units2?: Unit[] | null
 ) => {
-  const units1 = normalizeUnits(_units1?.args ?? []) ?? [];
-  const units2 = normalizeUnits(_units2?.args ?? []) ?? [];
+  const units1 = normalizeUnits(_units1) ?? [];
+  const units2 = normalizeUnits(_units2) ?? [];
 
   if ((units1.length === 0) !== (units2.length === 0)) {
     return true;
@@ -131,12 +131,10 @@ export const removeSingleUnitless = (a: Type, b: Type) => {
   }
 };
 
-const simplifyUnitsArgs = <TF extends FractionLike>(
-  units: TUnit<TF>[]
-): TUnit<TF>[] => {
-  return units
+export const simplifyUnits = (units: Unit[]): Unit[] =>
+  units
     .map((u) => pluralizeUnit(u))
-    .reduce<FUnit[]>((units, unit) => {
+    .reduce<Unit[]>((units, unit) => {
       const matchingUnitIndex = units.findIndex(
         (candidate) =>
           unit.unit === candidate.unit &&
@@ -158,19 +156,7 @@ const simplifyUnitsArgs = <TF extends FractionLike>(
         return [...units, unit];
       }
     }, [])
-    .filter((unit) => F(unit.exp).compare(F(0)) !== 0) as TUnit<TF>[];
-};
-
-export const simplifyUnits = <TF extends FractionLike>(
-  units: TUnits<TF> | null
-): TUnits<TF> | null => {
-  if (units == null) {
-    return units;
-  }
-  return produce(units, (u) => {
-    u.args = simplifyUnitsArgs(u.args);
-  });
-};
+    .filter((unit) => F(unit.exp).compare(F(0)) !== 0) as Unit[];
 
 export const normalizeUnitName = (unit: Unit): Unit => {
   const symbolUnit = getUnitByName(unit.unit);
@@ -186,10 +172,7 @@ export const normalizeUnitNames = (units: Unit[]): Unit[] => {
   return units.map(normalizeUnitName);
 };
 
-const byUnitName = <TF extends FractionLike>(
-  a: TUnit<TF>,
-  b: TUnit<TF>
-): number => {
+const byUnitName = (a: Unit, b: Unit): number => {
   if (a.unit > b.unit) {
     return 1;
   } else if (a.unit < b.unit) {
@@ -199,14 +182,15 @@ const byUnitName = <TF extends FractionLike>(
   }
 };
 
-export const normalizeUnits = <TF extends FractionLike>(
-  units: TUnit<TF>[] | null,
+export const normalizeUnits = (
+  units?: Unit[] | null,
   { mult = false }: { mult?: boolean } = {}
-): TUnit<TF>[] | null => {
-  if (units == null) {
+): Unit[] | null => {
+  if (!units?.length) {
     return null;
   }
-  const simplified = simplifyUnitsArgs(units);
+
+  const simplified = simplifyUnits(units);
 
   if (simplified.length === 0) {
     return null;
@@ -217,36 +201,23 @@ export const normalizeUnits = <TF extends FractionLike>(
   }
 };
 
-export const normalizeUnitsOf = <TF extends FractionLike>(
-  unit: TUnits<TF> | null
-): TUnits<TF> | null => {
-  if (unit == null) {
-    return null;
-  }
-  return produce(unit, (unit) => {
-    unit.args = normalizeUnits(unit.args) || [];
-  });
-};
-
-export const setExponent = (unit: Unit, newExponent: Fraction) =>
-  produce(unit, (unit) => {
-    unit.exp = newExponent;
-  });
+export const setExponent = produce((unit: Unit, newExponent: Fraction) => {
+  unit.exp = newExponent;
+});
 
 export const inverseExponent = (unit: Unit) =>
   setExponent(unit, unit.exp.neg());
 
-export const combineUnits = <TF extends FractionLike>(
-  myUnitsObj: TUnits<TF> | null,
-  theirUnitsObj: TUnits<TF> | null,
+export const combineUnits = (
+  myUnitsObj: Unit[] | null,
+  theirUnitsObj: Unit[] | null,
   { mult = false }: { mult?: boolean } = {}
-): TUnits<TF> | null => {
-  const myUnits = normalizeUnits(myUnitsObj?.args ?? null, { mult }) ?? [];
-  const theirUnits =
-    normalizeUnits(theirUnitsObj?.args ?? null, { mult }) ?? [];
+): Unit[] | null => {
+  const myUnits = normalizeUnits(myUnitsObj, { mult }) ?? [];
+  const theirUnits = normalizeUnits(theirUnitsObj, { mult }) ?? [];
 
-  const outputUnits: TUnit<TF>[] = mult ? [...myUnits] : [...theirUnits];
-  const sourceUnits: TUnit<TF>[] = mult ? theirUnits : myUnits;
+  const outputUnits: Unit[] = mult ? [...myUnits] : [...theirUnits];
+  const sourceUnits: Unit[] = mult ? theirUnits : myUnits;
 
   // Combine their units in
   for (const thisUnit of sourceUnits) {
@@ -260,9 +231,7 @@ export const combineUnits = <TF extends FractionLike>(
       outputUnits[existingUnitIndex] = produce(
         outputUnits[existingUnitIndex],
         (inversed) => {
-          inversed.exp = F(inversed.exp).add(
-            thisUnit.exp
-          ) as unknown as Draft<TF>;
+          inversed.exp = F(inversed.exp).add(thisUnit.exp);
         }
       );
     } else {
@@ -270,19 +239,15 @@ export const combineUnits = <TF extends FractionLike>(
     }
   }
 
-  const ret = normalizeUnits(outputUnits, { mult });
-  return ret == null ? ret : units(...ret);
+  return normalizeUnits(outputUnits, { mult });
 };
 
-export const multiplyExponent = <TF extends FractionLike>(
-  myUnits: TUnits<TF>,
-  by: number
-): TUnits<TF> | null =>
-  normalizeUnitsOf(
+export const multiplyExponent = (myUnits: Unit[], by: number): Unit[] | null =>
+  normalizeUnits(
     produce(myUnits, (myUnits) => {
-      for (const u of myUnits.args) {
+      for (const u of myUnits) {
         try {
-          u.exp = F(u.exp).mul(by) as unknown as Draft<TF>;
+          u.exp = F(u.exp).mul(by);
         } catch (err) {
           const error = new Error(
             `error multiplying ${u.exp} by ${by}: ${(err as Error).message}`
@@ -293,7 +258,7 @@ export const multiplyExponent = <TF extends FractionLike>(
     })
   );
 
-export const setUnit = (t: Type, newUnit: Units | null) =>
+export const setUnit = (t: Type, newUnit: Unit[] | null) =>
   produce(t, (t) => {
     if (t.type === 'number') {
       t.unit = newUnit;

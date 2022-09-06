@@ -1,5 +1,7 @@
 import { immerable } from 'immer';
-import { Time, Type, Units } from '..';
+import type { Time, Unit } from '..';
+import type { SerializedType } from './SerializedType';
+import { Type } from './Type';
 
 export type ErrSpec =
   | {
@@ -28,7 +30,7 @@ export type ErrSpec =
     }
   | {
       errType: 'expected-unit';
-      expectedUnit: [Units | null, Units | null];
+      expectedUnit: [Unit[] | null, Unit[] | null];
     }
   | { errType: 'unexpected-empty-column' }
   | { errType: 'unexpected-empty-table' }
@@ -53,8 +55,8 @@ export type ErrSpec =
     }
   | {
       errType: 'cannot-convert-between-units';
-      fromUnit: Units;
-      toUnit: Units;
+      fromUnit: Unit[];
+      toUnit: Unit[];
     }
   | {
       errType: 'formula-cannot-call-itself';
@@ -62,7 +64,7 @@ export type ErrSpec =
     }
   | {
       errType: 'cannot-convert-to-unit';
-      toUnit: Units;
+      toUnit: Unit[];
     }
   | {
       errType: 'unknown-category';
@@ -98,6 +100,9 @@ export type ErrSpec =
     }
   | {
       errType: 'need-one-only-one-unit';
+    }
+  | {
+      errType: 'unknown-reference';
     };
 
 // exhaustive switch
@@ -157,7 +162,7 @@ export class InferError extends Error {
     });
   }
 
-  static expectedUnit(expected: Units | null, got: Units | null) {
+  static expectedUnit(expected: Unit[] | null, got: Unit[] | null) {
     return new InferError({
       errType: 'expected-unit',
       expectedUnit: [expected, got],
@@ -210,7 +215,7 @@ export class InferError extends Error {
     });
   }
 
-  static cannotConvertBetweenUnits(fromUnit: Units, toUnit: Units) {
+  static cannotConvertBetweenUnits(fromUnit: Unit[], toUnit: Unit[]) {
     return new InferError({
       errType: 'cannot-convert-between-units',
       fromUnit,
@@ -222,7 +227,7 @@ export class InferError extends Error {
     return new InferError({ errType: 'formula-cannot-call-itself', fname });
   }
 
-  static cannotConvertToUnit(toUnit: Units) {
+  static cannotConvertToUnit(toUnit: Unit[]) {
     return new InferError({
       errType: 'cannot-convert-to-unit',
       toUnit,
@@ -296,5 +301,19 @@ export class InferError extends Error {
 
   get url() {
     return `/docs/language/language-errors#${this.spec.errType}`;
+  }
+}
+
+export function getErrSpec(
+  type: Type | SerializedType | null | undefined
+): ErrSpec | undefined {
+  if (type == null) {
+    return undefined;
+  } else if (type instanceof Type) {
+    return type.errorCause?.spec;
+  } else if (type.kind === 'type-error') {
+    return type.errorCause;
+  } else {
+    return undefined;
   }
 }

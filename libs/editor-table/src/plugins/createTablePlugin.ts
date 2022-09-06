@@ -20,10 +20,6 @@ import {
   TableRow,
 } from '../components';
 import { createArrowCellNavigationPlugin } from './createArrowCellNavigationPlugin';
-import {
-  createDecorateTableCellUnitsPlugin,
-  decorateTableCellUnits,
-} from './createDecorateTableCellUnitsPlugin';
 import { createNormalizeTableFormulaPlugin } from './createNormalizeTableFormulaPlugin';
 // import { createExtraColumnPlaceholderPlugin } from './createExtraColumnPlaceholderPlugin';
 // import { createExtraRowPlaceholderPlugin } from './createExtraRowPlaceholderPlugin';
@@ -36,6 +32,7 @@ import { createCursorFocusPlugin } from './createCursorFocusPlugin';
 import { onDropSmartCellResult } from './onDropSmartCellResult';
 import { addColumn, addRow } from '../hooks/index';
 import { withTable } from './withTable';
+import { onKeyDownTable } from './onKeyDownTable';
 
 type Attributes =
   | {
@@ -50,14 +47,15 @@ export const createTablePlugin = (
   key: ELEMENT_TABLE,
   isElement: true,
   component: Table,
-  decorate: decorateTableCellUnits(computer),
   deserializeHtml: {
     rules: [{ validNodeName: 'TABLE' }],
   },
   options: {
     insertColumn: (editor, { fromCell }) => {
       const tablePath = fromCell.slice(0, -2);
-      addColumn(editor, tablePath);
+      addColumn(editor, {
+        tablePath,
+      });
     },
     insertRow: (editor, { fromRow }) => {
       const tablePath = fromRow.slice(0, -1);
@@ -67,11 +65,11 @@ export const createTablePlugin = (
   withOverrides: withTable,
   handlers: {
     onDrop: onDropSmartCellResult,
+    onKeyDown: onKeyDownTable,
   },
   plugins: [
     createPreventEnterToCreateCellPlugin(),
     createPreventDeleteTableFromCaptionPlugin(),
-    createDecorateTableCellUnitsPlugin(),
     createArrowCellNavigationPlugin(),
     createCursorFocusPlugin(),
     // TODO: enable this

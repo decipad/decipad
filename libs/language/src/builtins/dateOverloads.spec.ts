@@ -1,6 +1,6 @@
 import { build as t } from '../type';
-import { Date as IDate, FractionValue } from '../interpreter/Value';
-import { parseUTCDate, Time, TimeQuantity } from '../date';
+import { DateValue as IDate, FractionValue } from '../interpreter/Value';
+import { parseUTCDate, Time } from '../date';
 import { overloadBuiltin } from './overloadBuiltin';
 import {
   dateOverloads,
@@ -43,29 +43,26 @@ describe('common functions', () => {
         t.timeQuantity(['quarter']),
       ]).unit
     ).toMatchInlineSnapshot(`
-      Object {
-        "args": Array [
-          Object {
-            "exp": Fraction(1),
-            "known": true,
-            "multiplier": Fraction(1),
-            "unit": "day",
-          },
-          Object {
-            "exp": Fraction(1),
-            "known": true,
-            "multiplier": Fraction(1),
-            "unit": "month",
-          },
-          Object {
-            "exp": Fraction(1),
-            "known": true,
-            "multiplier": Fraction(1),
-            "unit": "quarter",
-          },
-        ],
-        "type": "units",
-      }
+      Array [
+        Object {
+          "exp": Fraction(1),
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "day",
+        },
+        Object {
+          "exp": Fraction(1),
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "month",
+        },
+        Object {
+          "exp": Fraction(1),
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "quarter",
+        },
+      ]
     `);
   });
 
@@ -73,14 +70,20 @@ describe('common functions', () => {
     expect(
       addDateAndTimeQuantity(
         IDate.fromDateAndSpecificity(parseUTCDate('2020'), 'year'),
-        new TimeQuantity({ year: 1n })
+        'year',
+        1n
       ).getData()
     ).toEqual(parseUTCDate('2021'));
 
     expect(
       addDateAndTimeQuantity(
-        IDate.fromDateAndSpecificity(parseUTCDate('2020-01-01'), 'day'),
-        new TimeQuantity({ year: -1n, month: 1n })
+        addDateAndTimeQuantity(
+          IDate.fromDateAndSpecificity(parseUTCDate('2020-01-01'), 'day'),
+          'year',
+          -1n
+        ),
+        'month',
+        1n
       ).getData()
     ).toEqual(parseUTCDate('2019-02-01'));
 
@@ -90,7 +93,8 @@ describe('common functions', () => {
           parseUTCDate('2020-01-01 10:30'),
           'minute'
         ),
-        new TimeQuantity({ hour: 1n })
+        'hour',
+        1n
       ).getData()
     ).toEqual(parseUTCDate('2020-01-01 11:30'));
   });
@@ -118,7 +122,7 @@ it('date + number', () => {
       ],
       [t.date('day'), t.number(U('month'))]
     )
-  ).toMatchInlineSnapshot(`DeciDate(day 2020-02-01)`);
+  ).toMatchInlineSnapshot(`DateValue(day 2020-02-01)`);
 });
 
 it('date - number', () => {
@@ -139,37 +143,31 @@ it('date - number', () => {
 
       [t.date('minute'), t.number(U('minute'))]
     )
-  ).toMatchInlineSnapshot(`DeciDate(minute 2020-01-01 09:30)`);
+  ).toMatchInlineSnapshot(`DateValue(minute 2020-01-01 09:30)`);
 });
 
 it('date - date => time-quantity', () => {
   expect(minus.functor!([t.date('day'), t.date('day')]).unit)
     .toMatchInlineSnapshot(`
-    Object {
-      "args": Array [
-        Object {
-          "exp": Fraction(1),
-          "known": true,
-          "multiplier": Fraction(1),
-          "unit": "day",
-        },
-      ],
-      "type": "units",
-    }
+    Array [
+      Object {
+        "exp": Fraction(1),
+        "known": true,
+        "multiplier": Fraction(1),
+        "unit": "day",
+      },
+    ]
   `);
   expect(minus.functor!([t.date('minute'), t.date('minute')]).unit)
     .toMatchInlineSnapshot(`
-    Object {
-      "args": Array [
-        Object {
-          "exp": Fraction(1),
-          "known": true,
-          "multiplier": Fraction(1),
-          "unit": "minute",
-        },
-      ],
-      "type": "units",
-    }
+    Array [
+      Object {
+        "exp": Fraction(1),
+        "known": true,
+        "multiplier": Fraction(1),
+        "unit": "minute",
+      },
+    ]
   `);
 
   const testDateMinus = (

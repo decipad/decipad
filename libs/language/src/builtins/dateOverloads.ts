@@ -1,33 +1,31 @@
-import Fraction from '@decipad/fraction';
-
-import { Date, FractionValue } from '../interpreter/Value';
+import { DateValue, FractionValue } from '../interpreter/Value';
 import {
-  addTimeQuantity,
+  addTime,
   cmpSpecificities,
   getHighestSpecificity as getMostSpecific,
   subtractDates,
-  TimeQuantity,
+  Time,
+  timeUnitFromUnits,
 } from '../date';
 import { F, getDefined, getInstanceof } from '../utils';
 import { Type, build as t, InferError } from '../type';
 import { OverloadedBuiltinSpec } from './overloadBuiltin';
 
-type OverloadSet = Record<string, OverloadedBuiltinSpec[]>;
-
 export const addDateAndTimeQuantity = (
-  date: Date,
-  timeQuantity: TimeQuantity
+  date: DateValue,
+  unit: Time.Unit,
+  amount: bigint
 ) => {
-  const newDate = addTimeQuantity(date.getData(), timeQuantity);
+  const newDate = addTime(date.getData(), unit, amount);
 
-  return Date.fromDateAndSpecificity(newDate, date.specificity);
+  return DateValue.fromDateAndSpecificity(newDate, date.specificity);
 };
 
 export const dateAndTimeQuantityFunctor = ([date, timeQuantity]: Type[]) =>
   Type.combine(date.isDate(), timeQuantity.isTimeQuantity()).mapType(() => {
     const dateSpecificity = getDefined(date.date);
 
-    const lowestUnit = getMostSpecific(getDefined(timeQuantity.unit?.args));
+    const lowestUnit = getMostSpecific(getDefined(timeQuantity.unit));
 
     if (cmpSpecificities(dateSpecificity, lowestUnit) < 0) {
       return t.impossible(
@@ -41,8 +39,8 @@ export const dateAndTimeQuantityFunctor = ([date, timeQuantity]: Type[]) =>
 export const timeQuantityBinopFunctor = ([t1, t2]: Type[]) =>
   Type.combine(t1.isTimeQuantity(), t2.isTimeQuantity()).mapType(() => {
     const allTimeUnits = new Set([
-      ...getDefined(t1.unit?.args),
-      ...getDefined(t2.unit?.args),
+      ...getDefined(t1.unit),
+      ...getDefined(t2.unit),
     ]);
     return t.timeQuantity(Array.from(allTimeUnits));
   });
@@ -64,24 +62,23 @@ export const subtractDatesFunctor = ([t1, t2]: Type[]) => {
       {
         unit: d1Specificity,
         exp: F(1),
-        multiplier: new Fraction(1),
+        multiplier: F(1),
         known: true,
       },
     ])
   );
 };
 
-export const dateOverloads: OverloadSet = {
+export const dateOverloads: Record<string, OverloadedBuiltinSpec[]> = {
   '+': [
     {
       argTypes: ['date', 'number'],
       fnValues: ([v1, v2], [, t2] = []) =>
         addDateAndTimeQuantity(
-          getInstanceof(v1, Date),
-          TimeQuantity.fromUnits(
-            BigInt(getInstanceof(v2, FractionValue).getData().valueOf()),
-            getDefined(t2?.unit)
-          )
+          getInstanceof(v1, DateValue),
+
+          timeUnitFromUnits(getDefined(t2?.unit)),
+          BigInt(getInstanceof(v2, FractionValue).getData().valueOf())
         ),
       functor: ([t1, t2]) =>
         Type.combine(t2.isTimeQuantity(), () =>
@@ -92,11 +89,9 @@ export const dateOverloads: OverloadSet = {
       argTypes: ['number', 'date'],
       fnValues: ([v1, v2], [t1] = []) =>
         addDateAndTimeQuantity(
-          getInstanceof(v2, Date),
-          TimeQuantity.fromUnits(
-            BigInt(getInstanceof(v1, FractionValue).getData().valueOf()),
-            getDefined(t1.unit)
-          )
+          getInstanceof(v2, DateValue),
+          timeUnitFromUnits(getDefined(t1?.unit)),
+          BigInt(getInstanceof(v1, FractionValue).getData().valueOf())
         ),
       functor: ([t1, t2]) =>
         Type.combine(t1.isTimeQuantity(), () =>
@@ -110,20 +105,21 @@ export const dateOverloads: OverloadSet = {
       fnValues: ([v1, v2], [, t2] = []) => {
         const number = getInstanceof(v2, FractionValue);
 
-        const negatedQuantity = TimeQuantity.fromUnits(
-          BigInt(number.getData().neg().valueOf()),
-          getDefined(t2?.unit, 'the unit of time must exist')
-        );
+        const negatedQuantity = BigInt(number.getData().neg().valueOf());
 
-        return addDateAndTimeQuantity(getInstanceof(v1, Date), negatedQuantity);
+        return addDateAndTimeQuantity(
+          getInstanceof(v1, DateValue),
+          timeUnitFromUnits(getDefined(t2?.unit)),
+          negatedQuantity
+        );
       },
       functor: dateAndTimeQuantityFunctor,
     },
     {
       argTypes: ['date', 'date'],
       fnValues: ([v1, v2]) => {
-        const d1 = getInstanceof(v1, Date);
-        const d2 = getInstanceof(v2, Date);
+        const d1 = getInstanceof(v1, DateValue);
+        const d2 = getInstanceof(v2, DateValue);
         const difference = subtractDates(d1, d2, d1.specificity);
 
         return FractionValue.fromValue(difference);

@@ -1,3 +1,4 @@
+import { Computer } from '@decipad/computer';
 import {
   ELEMENT_VARIABLE_DEF,
   ELEMENT_CAPTION,
@@ -6,14 +7,14 @@ import {
   ELEMENT_SLIDER,
   MyEditor,
 } from '@decipad/editor-types';
-import FFraction from '@decipad/fraction';
+import { astNode } from '@decipad/editor-utils';
+import { toFraction } from '@decipad/fraction';
 import { createPlateEditor } from '@udecode/plate';
 import { VariableDef } from './VariableDef';
 
 describe('VariableDef expression element', () => {
-  it('converts variable def expression document element into name and expression', () => {
+  it('converts variable def expression document element into name and expression', async () => {
     const editor = createPlateEditor() as MyEditor;
-    expect(VariableDef.resultsInNameAndExpression).toBe(true);
     const el = {
       id: 'id0',
       type: ELEMENT_VARIABLE_DEF,
@@ -34,21 +35,26 @@ describe('VariableDef expression element', () => {
       ],
     } as VariableDefinitionElement;
     expect(
-      VariableDef.getNameAndExpressionFromElement(editor, el)
-    ).toMatchObject({
-      expression: {
-        type: 'ref',
-        args: ['expression'],
-      },
-      name: 'varName',
-    });
+      (
+        await VariableDef.getParsedBlockFromElement?.(
+          editor,
+          new Computer(),
+          el
+        )
+      )?.[0]?.program[0].block?.args
+    ).toMatchObject([
+      astNode(
+        'assign',
+        astNode('def', 'varName'),
+        astNode('ref', 'expression')
+      ),
+    ]);
   });
 });
 
 describe('VariableDef slider element', () => {
   const editor = createPlateEditor() as MyEditor;
-  it('converts variable def slider document element into name and expression', () => {
-    expect(VariableDef.resultsInNameAndExpression).toBe(true);
+  it('converts variable def slider document element into name and expression', async () => {
     const el = {
       id: 'id0',
       type: ELEMENT_VARIABLE_DEF,
@@ -78,13 +84,19 @@ describe('VariableDef slider element', () => {
       ],
     } as VariableDefinitionElement;
     expect(
-      VariableDef.getNameAndExpressionFromElement(editor, el)
-    ).toMatchObject({
-      expression: {
-        type: 'literal',
-        args: ['number', new FFraction(5)],
-      },
-      name: 'varName',
-    });
+      (
+        await VariableDef.getParsedBlockFromElement?.(
+          editor,
+          new Computer(),
+          el
+        )
+      )?.[0].program[0].block.args
+    ).toMatchObject([
+      astNode(
+        'assign',
+        astNode('def', 'varName'),
+        astNode('literal', 'number', toFraction(5))
+      ),
+    ]);
   });
 });

@@ -10,6 +10,7 @@ import {
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_LINK,
+  ELEMENT_MEDIA_EMBED,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_UL,
@@ -38,8 +39,9 @@ import {
   Link,
   ListItem,
   ListItemContent,
+  MediaEmbed,
   OrderedList,
-  SlashCommandsParagraph,
+  InteractiveParagraph,
   Strikethrough,
   Title,
   Underline,
@@ -58,13 +60,14 @@ export const components = (computer: Computer): PlateComponents => ({
   [ELEMENT_H3]: Heading2,
 
   // Text blocks
-  [ELEMENT_PARAGRAPH]: SlashCommandsParagraph(computer),
+  [ELEMENT_PARAGRAPH]: InteractiveParagraph(computer),
   [ELEMENT_BLOCKQUOTE]: Blockquote,
   [ELEMENT_CALLOUT]: Callout,
   [ELEMENT_HR]: Divider,
 
   // Media
   [ELEMENT_IMAGE]: Image,
+  [ELEMENT_MEDIA_EMBED]: MediaEmbed,
 
   // Code
   [ELEMENT_CODE_LINE]: CodeLine,

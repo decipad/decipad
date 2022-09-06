@@ -2,15 +2,20 @@ import {
   alwaysWritableElementTypes,
   MyElement,
   MyReactEditor,
-  useTEditorState,
+  useTEditorRef,
+  ELEMENT_PARAGRAPH,
+  ParagraphElement,
 } from '@decipad/editor-types';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { atoms, organisms } from '@decipad/ui';
 import {
-  deleteText,
   findNodePath,
   getStartPoint,
   hasNode,
+  insertElements,
+  removeNodes,
+  insertNodes,
+  select,
   setSelection,
 } from '@udecode/plate';
 import {
@@ -20,6 +25,13 @@ import {
   useRef,
   useState,
 } from 'react';
+import copyToClipboard from 'copy-to-clipboard';
+import {
+  clone,
+  requirePathBelowBlock,
+  useElementMutatorCallback,
+} from '@decipad/editor-utils';
+import { useSelected } from 'slate-react';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { useDnd, UseDndNodeOptions } from '../utils/useDnd';
 
@@ -43,9 +55,8 @@ const defaultOnDelete = (
 
   const onDelete = () => {
     if (path) {
-      deleteText(editor, {
+      removeNodes(editor, {
         at: path,
-        unit: 'block',
       });
       if (hasNode(editor, path)) {
         const point = getStartPoint(editor, path);
@@ -72,8 +83,12 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   ...props
 }) => {
   const [deleted, setDeleted] = useState(false);
-  const editor = useTEditorState();
+  const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
+  const computer = useComputer();
+
+  const selected = useSelected();
+  const setIsHidden = useElementMutatorCallback(editor, element, 'isHidden');
 
   const blockRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -91,8 +106,40 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
     defaultOnDelete(editor, element, parentOnDelete);
   }, [parentOnDelete, editor, element]);
 
-  if (deleted) {
-    return <></>;
+  const onDuplicate = useCallback(() => {
+    const path = findNodePath(editor, element);
+    if (path) {
+      const newEl = clone(computer, element);
+      insertElements(editor, newEl, {
+        at: requirePathBelowBlock(editor, path),
+      });
+    }
+  }, [computer, editor, element]);
+
+  const onAdd = useCallback(() => {
+    const path = findNodePath(editor, element);
+    if (path === undefined) return;
+    insertNodes(
+      editor,
+      {
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: '' }],
+      } as unknown as ParagraphElement,
+      {
+        at: path,
+      }
+    );
+    select(editor, path);
+  }, [editor, element]);
+
+  const onCopyHref = useCallback(() => {
+    const url = new URL(window.location.toString());
+    url.hash = element.id;
+    copyToClipboard(url.toString());
+  }, [element.id]);
+
+  if (deleted || (readOnly && element.isHidden)) {
+    return null;
   }
   if (readOnly) {
     return (
@@ -103,7 +150,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
         suppressContentEditableWarning
       >
         <atoms.EditorBlock blockKind={props.blockKind}>
-          <BlockErrorBoundary>{children}</BlockErrorBoundary>
+          <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
         </atoms.EditorBlock>
       </div>
     );
@@ -112,14 +159,28 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   return (
     <organisms.DraggableBlock
       {...props}
+      isHidden={element.isHidden}
+      isSelected={selected}
       dragSource={dragRef}
       blockRef={blockRef}
       previewRef={previewRef}
       dropLine={dropLine || undefined}
       isBeingDragged={isDragging}
       onDelete={parentOnDelete === false ? false : onDelete}
+      onDuplicate={onDuplicate}
+      onShowHide={(a) => {
+        a === 'show' ? setIsHidden(false) : setIsHidden(true);
+      }}
+      onAdd={onAdd}
+      onCopyHref={onCopyHref}
+      showLine={
+        !(
+          editor.children.length === 2 &&
+          editor.children[1].children[0].text === ''
+        )
+      }
     >
-      <BlockErrorBoundary>{children}</BlockErrorBoundary>
+      <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
     </organisms.DraggableBlock>
   );
 };

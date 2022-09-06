@@ -14,6 +14,7 @@ import { TableWidth } from '../Table/Table';
 import { smallestDesktop } from '../../primitives';
 import { tableControlWidth } from '../../styles/table';
 import { Column } from '../../types';
+import { Add } from '../../icons';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = '100vw';
@@ -47,16 +48,37 @@ const tableCaptionWrapperStyles = css({
 });
 
 const tableWrapperStyles = css({
-  transform: `translateX(-${tableControlWidth})`,
-  width: 'min-content',
+  transform: `translateX(calc((((100vw - 700px) / 2) + ${tableControlWidth}) * -1 ))`,
+  width: '100vw',
   minWidth: editorLayout.slimBlockWidth,
-  maxWidth: restWidthBlock,
   overflowX: 'auto',
-  display: 'inline-block',
   paddingBottom: '12px',
+  position: 'relative',
+  whiteSpace: 'nowrap',
+  left: tableControlWidth,
+  display: 'flex',
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
+    transform: `translateX(-${tableControlWidth})`,
     minWidth: '0',
+  },
+});
+
+const tableOverflowStyles = css({
+  display: 'inline-block',
+  height: '20px',
+  minWidth: `calc(((100vw - 700px) / 2) - ${tableControlWidth})`,
+});
+
+const tableAddColumnButtonStyles = css({
+  width: '40px',
+  minWidth: '40px',
+  backgroundColor: '#F2F4F7',
+  marginLeft: '8px',
+  borderRadius: '8px',
+  padding: '8px',
+  '&:hover': {
+    backgroundColor: '#DDE0E5',
   },
 });
 
@@ -70,14 +92,19 @@ interface EditorTableProps {
   readonly children?: ReactNode;
   readonly dropRef?: ConnectDropTarget;
   readonly onAddRow?: () => void;
+  readonly onAddColumn?: () => void;
+  readonly previewMode?: boolean;
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
+  readonly hiddenRowCount?: number;
+  readonly setCollapsed?: (collapsed: boolean) => void;
 
   readonly smartRow?: ReactNode;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
   onAddRow,
+  onAddColumn,
   columns,
   children,
   dropRef,
@@ -87,7 +114,10 @@ export const EditorTable: FC<EditorTableProps> = ({
   isSelectingCell,
   onChangeIcon = noop,
   onChangeColor = noop,
+  hiddenRowCount = 0,
+  setCollapsed = noop,
   smartRow,
+  previewMode,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
 
@@ -102,23 +132,41 @@ export const EditorTable: FC<EditorTableProps> = ({
     >
       <div css={wrapperStyles}>
         <div css={wrapperInnerStyles}>
-          <div css={tableCaptionWrapperStyles}>{caption}</div>
+          {!previewMode && <div css={tableCaptionWrapperStyles}>{caption}</div>}
+
           <div css={tableWrapperStyles}>
+            <div css={tableOverflowStyles} contentEditable={false} />
             <Table
+              isReadOnly={false}
+              columnCount={columns.length}
               dropRef={dropRef}
               tableWidth={tableWidth}
               isSelectingCell={isSelectingCell}
-            >
-              <thead>{thead}</thead>
-              <tbody>{tbody}</tbody>
-              <tfoot contentEditable={false}>
-                {smartRow}
-                <AddTableRowButton
-                  colSpan={columns.length + 1}
-                  onAddRow={onAddRow}
-                />
-              </tfoot>
-            </Table>
+              hiddenRowCount={hiddenRowCount}
+              setShowAllRows={(showMoreRows) => setCollapsed(!showMoreRows)}
+              head={thead}
+              body={tbody}
+              foot={
+                !previewMode && (
+                  <>
+                    {smartRow}
+                    <AddTableRowButton
+                      colSpan={columns.length + 1}
+                      onAddRow={onAddRow}
+                    />
+                  </>
+                )
+              }
+            ></Table>
+            {!previewMode && (
+              <button
+                onClick={onAddColumn}
+                css={tableAddColumnButtonStyles}
+                title="Add Column"
+              >
+                <Add />
+              </button>
+            )}
           </div>
         </div>
       </div>

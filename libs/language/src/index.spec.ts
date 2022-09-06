@@ -1,5 +1,5 @@
 // E2e tests
-import Fraction from '@decipad/fraction';
+import { toFraction } from '@decipad/fraction';
 import { date, parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
 import { runCode } from './run';
@@ -8,10 +8,13 @@ import {
   objectToTableValue,
   runAST,
   runCodeForVariables,
+  typeSnapshotSerializer,
 } from './testUtils';
-import { build as t, InferError, units } from './type';
+import { build as t, InferError } from './type';
 import { number } from './type/build';
 import { block, c, F, n, U, u } from './utils';
+
+expect.addSnapshotSerializer(typeSnapshotSerializer);
 
 describe('basic code', () => {
   it('runs basic operations', async () => {
@@ -20,7 +23,7 @@ describe('basic code', () => {
         [
           1 + 1,
           -1,
-          55 % 2,
+          55 mod 2,
           101%,
           1000‰,
           10000‱,
@@ -396,7 +399,7 @@ describe('Tables', () => {
       }),
       value: objectToTableValue({
         Column1: [F(1), F(2), F(3)],
-        Column2: [new Fraction(1, 2), 1n, new Fraction(3, 2)],
+        Column2: [toFraction(1, 2), 1n, toFraction(3, 2)],
         Column3: [false, false, true],
       }),
     });
@@ -916,20 +919,20 @@ describe('Units', () => {
       `)
     ).toMatchObject({
       type: {
-        unit: units(
+        unit: [
           {
             exp: F(1),
             known: true,
-            multiplier: new Fraction(1),
+            multiplier: toFraction(1),
             unit: 'meters',
           },
           {
             exp: F(-1),
             known: true,
-            multiplier: new Fraction(1),
+            multiplier: toFraction(1),
             unit: 'seconds',
-          }
-        ),
+          },
+        ],
       },
       value: F(1),
     });
@@ -946,20 +949,20 @@ describe('Units', () => {
     ).toMatchObject({
       value: F(1),
       type: {
-        unit: units(
+        unit: [
           {
             exp: F(1),
             known: true,
-            multiplier: new Fraction(1),
+            multiplier: toFraction(1),
             unit: 'meters',
           },
           {
             exp: F(-1),
             known: true,
-            multiplier: new Fraction(1),
+            multiplier: toFraction(1),
             unit: 'seconds',
-          }
-        ),
+          },
+        ],
       },
     });
   });
@@ -974,12 +977,14 @@ describe('Units', () => {
     ).toMatchObject({
       value: F(6),
       type: {
-        unit: units({
-          exp: F(1),
-          known: true,
-          multiplier: new Fraction(1),
-          unit: 'meters',
-        }),
+        unit: [
+          {
+            exp: F(1),
+            known: true,
+            multiplier: toFraction(1),
+            unit: 'meters',
+          },
+        ],
       },
     });
   });
@@ -994,12 +999,14 @@ describe('Units', () => {
     ).toMatchObject({
       value: F(2),
       type: {
-        unit: units({
-          exp: F(-1),
-          known: true,
-          multiplier: new Fraction(1),
-          unit: 'seconds',
-        }),
+        unit: [
+          {
+            exp: F(-1),
+            known: true,
+            multiplier: toFraction(1),
+            unit: 'seconds',
+          },
+        ],
       },
     });
   });
@@ -1210,34 +1217,28 @@ describe('number units work together', () => {
   it('handles unknown units', async () => {
     expect(await runCode(`1 banana + 2 bananas`)).toMatchObject({
       value: F(3),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'bananas',
-            exp: F(1),
-            multiplier: new Fraction(1),
-            known: false,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'bananas',
+          exp: F(1),
+          multiplier: toFraction(1),
+          known: false,
+        },
+      ]),
     });
   });
 
   it('handles known units', async () => {
     expect(await runCode(`1 meter + 2 meters`)).toMatchObject({
       value: F(3),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(1),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'meters',
+          exp: F(1),
+          multiplier: toFraction(1),
+          known: true,
+        },
+      ]),
     });
   });
 
@@ -1270,17 +1271,14 @@ describe('number units work together', () => {
       `)
     ).toMatchObject({
       value: F(12, 100),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(1),
-            multiplier: new Fraction(0.01),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'meters',
+          exp: F(1),
+          multiplier: toFraction(0.01),
+          known: true,
+        },
+      ]),
     });
   });
 
@@ -1298,17 +1296,14 @@ describe('number units work together', () => {
   it('handles exponentiated known units with multipliers', async () => {
     expect(await runCode(`1 centimeters^2 + 2 meters^2`)).toMatchObject({
       value: F(20001, 10000),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(2),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'meters',
+          exp: F(2),
+          multiplier: toFraction(1),
+          known: true,
+        },
+      ]),
     });
   });
 
@@ -1340,17 +1335,14 @@ describe('number units work together', () => {
   it('cancels out units', async () => {
     expect(await runCode(`4 miles/hour * 2 hour`)).toMatchObject({
       value: F(8),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'miles',
-            exp: F(1),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'miles',
+          exp: F(1),
+          multiplier: toFraction(1),
+          known: true,
+        },
+      ]),
     });
   });
 
@@ -1372,7 +1364,7 @@ describe('number units work together', () => {
 
   it('calculates date difference', async () => {
     expect(await runCode(`date(2021) - date(2020)`)).toMatchObject({
-      value: new Fraction(1),
+      value: toFraction(1),
       type: t.number(U('year')),
     });
   });
@@ -1545,7 +1537,7 @@ describe('number units work together', () => {
       value: F(209216129000, 16129),
       type: t.number(
         U([
-          u('g', { multiplier: new Fraction(1000) }),
+          u('g', { multiplier: toFraction(1000) }),
           u('seconds', { exp: F(-2) }),
         ])
       ),
@@ -1611,7 +1603,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1000),
-      type: t.number(U([u('w', { multiplier: new Fraction(1000) }), u('h')])),
+      type: t.number(U([u('w', { multiplier: toFraction(1000) }), u('h')])),
     });
   });
 
@@ -1620,7 +1612,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 100),
-      type: t.number(U([u('m', { multiplier: new Fraction(0.001) })])),
+      type: t.number(U([u('m', { multiplier: toFraction(0.001) })])),
     });
   });
 
@@ -1629,7 +1621,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 10),
-      type: t.number(U([u('metre', { multiplier: new Fraction(0.01) })])),
+      type: t.number(U([u('metre', { multiplier: toFraction(0.01) })])),
     });
   });
 
@@ -1638,7 +1630,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 100),
-      type: t.number(U([u('metre', { multiplier: new Fraction(1, 1000) })])),
+      type: t.number(U([u('metre', { multiplier: toFraction(1, 1000) })])),
     });
   });
 
@@ -1647,9 +1639,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 1000),
-      type: t.number(
-        U([u('m', { multiplier: new Fraction(1, 1_000_000_000) })])
-      ),
+      type: t.number(U([u('m', { multiplier: toFraction(1, 1_000_000_000) })])),
     });
   });
 
@@ -1658,7 +1648,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 1000),
-      type: t.number(U([u('m', { multiplier: new Fraction(0.000001) })])),
+      type: t.number(U([u('m', { multiplier: toFraction(0.000001) })])),
     });
   });
 
@@ -1667,7 +1657,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(2, 100),
-      type: t.number(U([u('F', { multiplier: new Fraction(1, 100) })])),
+      type: t.number(U([u('F', { multiplier: toFraction(1, 100) })])),
     });
   });
 
@@ -1676,7 +1666,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(2, 100),
-      type: t.number(U([u('farads', { multiplier: new Fraction(1, 100) })])),
+      type: t.number(U([u('farads', { multiplier: toFraction(1, 100) })])),
     });
   });
 
@@ -2024,8 +2014,8 @@ describe('len', () => {
   });
 });
 
-describe('type cohercion', () => {
-  it('can type coherce column cells to the same unit', async () => {
+describe('type coercion', () => {
+  it('can type coerce column cells to the same unit', async () => {
     expect(await runCode(`[1 centigram, 2]`)).toMatchObject({
       value: [F(1, 100), F(2, 100)],
       type: t.column(t.number(U('grams', { multiplier: F(1, 100) })), 2),
@@ -2033,7 +2023,7 @@ describe('type cohercion', () => {
   });
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('can coherce the arguments of an autoconverted function', async () => {
+  it.skip('can coerce the arguments of an autoconverted function', async () => {
     expect(await runCode(`1 centigram + 2`)).toMatchObject({
       value: F(3, 100),
       type: t.number(U('grams', { multiplier: F(1, 100) })),
@@ -2100,23 +2090,36 @@ describe('unit qualities', () => {
 });
 
 describe('percentages', () => {
-  it('can be applied to numbers', async () => {
+  it('can be added and subtracted from numbers', async () => {
     expect(await runCode('3%')).toMatchObject({
       value: F(3, 100),
       type: t.number(null, 'percentage'),
     });
-    expect(await runCode('3% + 1')).toMatchObject({
-      value: F(103, 100),
-      type: t.number(),
-    });
-    expect(await runCode('1 + 3%')).toMatchObject({
-      value: F(103, 100),
-      type: t.number(),
-    });
-    expect(await runCode('3% + 1%')).toMatchObject({
-      value: F(4, 100),
-      type: t.number(null, 'percentage'),
-    });
+    expect(await runCode('3% + 2')).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(2.03),
+      }
+    `);
+    expect(await runCode('2 + 3%')).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(2.06),
+      }
+    `);
+    expect(await runCode('3% + 1%')).toMatchInlineSnapshot(`
+      Object {
+        "type": percentage,
+        "value": Fraction(0.04),
+      }
+    `);
+
+    expect(await runCode('100 - 10%')).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(90),
+      }
+    `);
   });
 
   it('multiplies properly', async () => {
@@ -2146,6 +2149,34 @@ describe('percentages', () => {
     expect(await runCode('100% / 10%')).toMatchObject({
       value: F(10),
       type: t.number(null, 'percentage'),
+    });
+  });
+
+  it('propagates units correctly', async () => {
+    expect(await runCode('3% / 2 meters')).toMatchObject({
+      value: F(15, 1000),
+      type: t.number(U('meters')),
+    });
+    expect(await runCode('8 meters * 50%')).toMatchObject({
+      value: F(4),
+      type: t.number(U('meters')),
+    });
+    expect(await runCode('100% + 2 meter')).toMatchObject({
+      value: F(3),
+      type: t.number(U('meters')),
+    });
+    expect(await runCode('100% + 50%')).toMatchObject({
+      value: F(3, 2),
+      type: t.number(null, 'percentage'),
+    });
+  });
+
+  it('per acts as /', async () => {
+    expect(await runCode('kw per hour')).toMatchObject({
+      value: F(1000),
+      type: t.number(
+        U([u('hours', { exp: F(-1) }), u('w', { multiplier: F(1000) })])
+      ),
     });
   });
 });

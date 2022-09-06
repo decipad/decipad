@@ -10,8 +10,14 @@ import {
   createDividerPlugin,
   createDragOverCursorPlugin,
   createEditorApplyErrorReporterPlugin,
+  createEvalPlugin,
+  createImagePlugin,
+  createImportPlugin,
   createLayoutColumnsPlugin,
+  createLinkPlugin,
+  createLiveConnectionPlugin,
   createMarksPlugins,
+  createMediaEmbedPlugin,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
   createNormalizeColumnsPlugin,
@@ -20,6 +26,7 @@ import {
   createNormalizeImagePlugin,
   createNormalizeLinkPlugin,
   createNormalizeListPlugin,
+  createNormalizeNewParagraphPlugin,
   createNormalizePlainTextBlockPlugin,
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
@@ -28,16 +35,16 @@ import {
   createPlotPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
+  createNavigationPlugin,
   createUniqueElementIdPlugin,
   createUpdateComputerPlugin,
   createWithDocSyncHistoryPlugin,
-  linkPlugin,
-  createTabIndentPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
   ELEMENT_IMAGE,
+  ELEMENT_MEDIA_EMBED,
   ELEMENT_PARAGRAPH,
   MyEditor,
   MyValue,
@@ -48,7 +55,6 @@ import {
   createDndPlugin,
   createExitBreakPlugin,
   createHeadingPlugin,
-  createImagePlugin,
   createListPlugin,
   createNodeIdPlugin,
   createParagraphPlugin,
@@ -58,16 +64,21 @@ import {
   createTrailingBlockPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { Computer } from '@decipad/computer';
+import type { Computer } from '@decipad/computer';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
-import { createPowerTablePlugin } from '@decipad/editor-power-table';
+import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createJuicePlugin } from '@udecode/plate-juice';
+import type { UserInteraction } from '@decipad/react-contexts';
+import { Subject } from 'rxjs';
 import { components } from './components';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
-export const plugins = (computer: Computer) =>
+export const plugins = (
+  computer: Computer,
+  interactions?: Subject<UserInteraction>
+) =>
   createPlugins<MyValue, MyEditor>(
     [
       // basic blocks
@@ -96,7 +107,7 @@ export const plugins = (computer: Computer) =>
       createNormalizeTextPlugin(),
       createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
       createNormalizeColumnsPlugin(),
-      createNodeIdPlugin({ options: { idCreator: nanoid } }),
+      createNodeIdPlugin({ options: { idCreator: nanoid, reuseId: true } }),
 
       // block manipulation
       createExitBreakPlugin({ options: exitBreakOptions }),
@@ -106,13 +117,10 @@ export const plugins = (computer: Computer) =>
       createDragOverCursorPlugin(),
 
       // media elements
-      createImagePlugin({
-        withOverrides: null,
-      }),
       createSelectOnBackspacePlugin({
         options: {
           query: {
-            allow: [ELEMENT_IMAGE],
+            allow: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED],
           },
         },
       }),
@@ -120,23 +128,28 @@ export const plugins = (computer: Computer) =>
       // creating elements
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ...(createMarksPlugins() as any[]),
-      linkPlugin,
+      createLinkPlugin(),
+      createImagePlugin(),
+      createMediaEmbedPlugin(),
       createTAutoformatPlugin({
         options: { rules: autoformatRules },
       }),
       createAutoFormatCodeBlockPlugin(),
+      createImportPlugin(interactions),
+      createLiveConnectionPlugin(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
       createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
-      createTabIndentPlugin(),
+      createNavigationPlugin(),
 
       // user parse errors
       createDecorateUserParseErrorsPlugin(computer),
 
       // language
+      ...createEvalPlugin(computer),
       createCodeLinePlugin(computer),
       createCursorsPlugin(computer),
       createUpdateComputerPlugin(computer),
@@ -144,7 +157,7 @@ export const plugins = (computer: Computer) =>
 
       // tables
       createTablePlugin(computer),
-      createPowerTablePlugin(),
+      createDataViewPlugin(),
 
       // plots
       createPlotPlugin(),
@@ -162,6 +175,8 @@ export const plugins = (computer: Computer) =>
 
       // history
       createWithDocSyncHistoryPlugin(),
+
+      createNormalizeNewParagraphPlugin(),
     ],
     {
       components: components(computer),

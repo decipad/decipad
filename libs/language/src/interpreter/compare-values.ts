@@ -1,4 +1,8 @@
-import FFraction, { FractionLike, isFractionLike } from '@decipad/fraction';
+import Fraction, {
+  FractionLike,
+  isFractionLike,
+  toFraction,
+} from '@decipad/fraction';
 import { zip } from '@decipad/utils';
 import { DeepReadonly } from 'utility-types';
 import { RuntimeError } from './RuntimeError';
@@ -7,7 +11,7 @@ import {
   FractionValue,
   StringValue,
   BooleanValue,
-  Date as DateValue,
+  DateValue,
   isColumnLike,
 } from './Value';
 
@@ -19,17 +23,17 @@ export type Comparable =
   | boolean
   | number
   | bigint
-  | FFraction
+  | Fraction
   | FractionLike
   | ReadonlyArray<Comparable>;
 
 /** Returns the sign of a comparison between two things, whatever they may be */
 function compareToNumber(a: Comparable, b: Comparable): number | bigint {
   if (isFractionLike(a) && isFractionLike(b)) {
-    if (a instanceof FFraction && b instanceof FFraction) {
+    if (a instanceof Fraction && b instanceof Fraction) {
       return a.compare(b);
     }
-    return new FFraction(a).compare(new FFraction(b));
+    return toFraction(a).compare(toFraction(b));
   }
   if (typeof a === 'string' && typeof b === 'string') {
     return a > b ? 1 : a === b ? 0 : -1;

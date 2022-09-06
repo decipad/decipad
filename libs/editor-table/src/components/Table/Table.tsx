@@ -16,9 +16,12 @@ import { Provider, useAtom } from 'jotai';
 import {
   EditorTableContext,
   EditorTableContextValue,
+  useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import { isEnabled } from '@decipad/feature-flags';
-import { WIDE_MIN_COL_COUNT } from '../../constants';
+import {
+  MAX_UNCOLLAPSED_TABLE_ROWS,
+  WIDE_MIN_COL_COUNT,
+} from '../../constants';
 import { useTable, useTableActions } from '../../hooks';
 import { useSelectedCells } from './useSelectedCells';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
@@ -29,7 +32,7 @@ export const tableScope = Symbol('table');
 export const Table: PlateComponent = withProviders([
   Provider,
   { scope: tableScope },
-])(({ attributes, children, element }) => {
+])(function Table({ attributes, children, element }) {
   assertElementType(element, ELEMENT_TABLE);
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorState();
@@ -37,34 +40,39 @@ export const Table: PlateComponent = withProviders([
   const saveIcon = useElementMutatorCallback(editor, element, 'icon');
   const saveColor = useElementMutatorCallback(editor, element, 'color');
 
-  const { onDelete, onAddRow, onChangeColumnAggregation } = useTableActions(
-    editor,
-    element
-  );
+  const { onDelete, onAddRow, onAddColumn, onChangeColumnAggregation } =
+    useTableActions(editor, element);
   const [selectedCells] = useAtom(selectedCellsAtom, tableScope);
 
   useSelectedCells();
 
-  const { name, columns, headers } = useTable(element);
+  const { name, columns, headers, rowCount } = useTable(element);
 
   const blockId = element.id;
-  const contextValue: EditorTableContextValue = useMemo(
-    () => ({ blockId, cellTypes: columns.map((col) => col.cellType) }),
-    [blockId, columns]
-  );
+
+  const readOnly = useIsEditorReadOnly();
+  const [isCollapsed, setCollapsed] = useState(() => readOnly);
+
+  const contextValue: EditorTableContextValue = useMemo(() => {
+    return {
+      blockId,
+      cellTypes: columns.map((col) => col.cellType),
+      isCollapsed,
+    };
+  }, [blockId, columns, isCollapsed]);
 
   const tablePath = useNodePath(element);
 
   const wideTable = columns.length >= WIDE_MIN_COL_COUNT;
 
   return (
-    <div
-      {...attributes}
-      contentEditable={true}
-      suppressContentEditableWarning
-      id={blockId}
-    >
-      {!deleted && (
+    (!deleted && (
+      <div
+        {...attributes}
+        contentEditable={true}
+        suppressContentEditableWarning
+        id={blockId}
+      >
         <DraggableBlock
           element={element}
           blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
@@ -81,19 +89,24 @@ export const Table: PlateComponent = withProviders([
                 icon={(element.icon ?? 'Table') as UserIconKey}
                 color={(element.color ?? 'Catskill') as AvailableSwatchColor}
                 onAddRow={onAddRow}
+                onAddColumn={onAddColumn}
                 columns={columns}
                 tableWidth={wideTable ? 'WIDE' : 'SLIM'}
                 isSelectingCell={!!selectedCells}
+                hiddenRowCount={
+                  isCollapsed
+                    ? Math.max(0, rowCount - MAX_UNCOLLAPSED_TABLE_ROWS)
+                    : 0
+                }
+                setCollapsed={setCollapsed}
                 smartRow={
-                  isEnabled('SMART_ROWS') && (
-                    <SmartRow
-                      onAggregationTypeNameChange={onChangeColumnAggregation}
-                      aggregationTypeNames={headers.map((h) => h.aggregation)}
-                      tableName={name}
-                      tablePath={tablePath}
-                      columns={columns}
-                    />
-                  )
+                  <SmartRow
+                    onAggregationTypeNameChange={onChangeColumnAggregation}
+                    aggregationTypeNames={headers.map((h) => h.aggregation)}
+                    tableName={name}
+                    tablePath={tablePath}
+                    columns={columns}
+                  />
                 }
               >
                 {children}
@@ -101,7 +114,8 @@ export const Table: PlateComponent = withProviders([
             </TableDndProvider>
           </EditorTableContext.Provider>
         </DraggableBlock>
-      )}
-    </div>
+      </div>
+    )) ||
+    null
   );
 });

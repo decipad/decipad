@@ -10,10 +10,7 @@ import { render } from '@testing-library/react';
 import { Plate } from '@udecode/plate';
 import { Computer } from '@decipad/computer';
 import { timeout } from '@decipad/utils';
-import {
-  ComputerContextProvider,
-  ResultsContext,
-} from '@decipad/react-contexts';
+import { ComputerContextProvider } from '@decipad/react-contexts';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { createCodeLinePlugin, createCodeVariableHighlightPlugin } from '..';
@@ -21,27 +18,25 @@ import { createCodeLinePlugin, createCodeVariableHighlightPlugin } from '..';
 let cleanup: undefined | (() => void);
 afterEach(() => cleanup?.());
 
-const PlateWrapper = ({
-  children,
-  computer,
-}: Pick<CodeBlockElement, 'children'> & { computer: Computer }) => (
+type PlateWrapperProps = Pick<CodeBlockElement, 'children'> & {
+  computer: Computer;
+};
+const PlateWrapper = ({ children, computer }: PlateWrapperProps) => (
   <DndProvider backend={HTML5Backend}>
-    <ResultsContext.Provider value={computer.results}>
-      <ComputerContextProvider computer={computer}>
-        <Plate<MyValue>
-          initialValue={[
-            {
-              type: ELEMENT_CODE_BLOCK,
-              children,
-            } as never,
-          ]}
-          plugins={[
-            createCodeLinePlugin(computer),
-            createCodeVariableHighlightPlugin(),
-          ]}
-        />
-      </ComputerContextProvider>
-    </ResultsContext.Provider>
+    <ComputerContextProvider computer={computer}>
+      <Plate<MyValue>
+        initialValue={[
+          {
+            type: ELEMENT_CODE_BLOCK,
+            children,
+          } as never,
+        ]}
+        plugins={[
+          createCodeLinePlugin(computer),
+          createCodeVariableHighlightPlugin(),
+        ]}
+      />
+    </ComputerContextProvider>
   </DndProvider>
 );
 
@@ -192,7 +187,7 @@ describe('variable highlights', () => {
     );
 
     expect(tableDecl!.backgroundColor).toEqual(colDecl!.backgroundColor);
-    expect(tableDecl!.backgroundColor).toEqual(colUse!.backgroundColor);
+    expect(tableDecl!.backgroundColor).not.toEqual(colUse!.backgroundColor);
 
     expect(tableDecl?.backgroundColor).not.toEqual(notCol?.backgroundColor);
   });
@@ -232,11 +227,11 @@ describe('variable highlights', () => {
     cleanup = await applyCssVars();
     expect(
       findParentWithStyle(colDecl, 'backgroundColor')!.backgroundColor
-    ).toEqual(
+    ).not.toEqual(
       findParentWithStyle(colUsage1, 'backgroundColor')!.backgroundColor
     );
     expect(
-      findParentWithStyle(colDecl, 'backgroundColor')!.backgroundColor
+      findParentWithStyle(colUsage1, 'backgroundColor')!.backgroundColor
     ).toEqual(
       findParentWithStyle(colUsage2, 'backgroundColor')!.backgroundColor
     );
@@ -273,7 +268,7 @@ describe('variable highlights', () => {
     cleanup = await applyCssVars();
     expect(
       findParentWithStyle(colDecl, 'backgroundColor')!.backgroundColor
-    ).toEqual(
+    ).not.toEqual(
       findParentWithStyle(colUsage, 'backgroundColor')!.backgroundColor
     );
     expect(

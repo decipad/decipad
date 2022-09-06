@@ -46,8 +46,13 @@ describe('notebook table', () => {
   });
 
   it('can delete a row', async () => {
-    const delete3 = await page.$(':nth-match(button:has-text("Minus"), 3)');
-    await delete3?.click();
+    await page
+      .locator(
+        'table > tbody > tr:nth-child(3) > th > div > button:nth-child(2)'
+      )
+      .click();
+
+    await page.locator('span', { hasText: 'Delete' }).click();
 
     const row1 = await page
       .locator('table > tbody > tr:nth-child(1) > td:nth-child(2)')
@@ -61,7 +66,9 @@ describe('notebook table', () => {
   });
 
   it('can add a new row', async () => {
-    await page.click('text=CreateAdd row');
+    await page
+      .locator('table > tfoot > tr > td > button')
+      .click({ force: true });
     await page.waitForTimeout(2000);
     await page
       .locator('table > tbody > tr:nth-child(3) > td:nth-child(2)')
@@ -76,9 +83,7 @@ describe('notebook table', () => {
   });
 
   it('can add a new column', async () => {
-    await page.waitForTimeout(2000);
-    await page.click('th button:has-text("Create")');
-    await page.waitForTimeout(2000);
+    await page.locator('div + table + button').click({ force: true });
     await writeInTable('Y', 0, 1);
     await writeInTable('2020-01-01', 1, 1);
     await writeInTable('2020-02-01', 2, 1);
@@ -99,6 +104,29 @@ describe('notebook table', () => {
     expect(row3).toBe('2020-03-01');
   });
 
+  it('can write spaces in a table cell', async () => {
+    await page.waitForTimeout(2000);
+    await page.locator('div + table + button').click({ force: true });
+    await page.waitForTimeout(2000);
+    await writeInTable('X', 0, 2);
+    await writeInTable(
+      'The rain  in   spain    falls     mainly in the plane!',
+      1,
+      2
+    );
+    await writeInTable('Hello world!', 2, 2);
+
+    const row1 = await page
+      .locator('table > tbody > tr:nth-child(1) > td:nth-child(4)')
+      .textContent();
+    const row2 = await page
+      .locator('table > tbody > tr:nth-child(2) > td:nth-child(4)')
+      .textContent();
+
+    expect(row1).toBe('The rain  in   spain    falls     mainly in the plane!');
+    expect(row2).toBe('Hello world!');
+  });
+
   it('can change column type to a formula', async () => {
     await page.click('thead th:nth-child(5) button:has-text("Caret down")');
     await page.press('[role="menuitem"]:has-text("Change type")', 'Enter');
@@ -107,7 +135,7 @@ describe('notebook table', () => {
     const codeBlock = await page.waitForSelector('section:has-text("=")');
     const codeBlockText = await codeBlock.innerText();
 
-    expect(codeBlockText).toContain('Column4 =');
+    expect(codeBlockText).toContain('Property4 =');
   });
 
   it('focused on formula', async () => {
@@ -125,7 +153,7 @@ describe('notebook table', () => {
 
     const codeBlock = await page.waitForSelector('section:has-text("=")');
     const codeBlockText = await codeBlock.innerText();
-    expect(codeBlockText).toBe('Column4 = 1 + 1');
+    expect(codeBlockText).toBe('Property4 = 1 + 1');
 
     await waitForExpect(async () => {
       const cell = await page

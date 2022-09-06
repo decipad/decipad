@@ -1,5 +1,5 @@
 import { Type } from '..';
-import { Interpreter } from '../interpreter';
+import { Interpreter, UnknownValue } from '../interpreter';
 import { SerializedType, SerializedTypeKind, serializeType } from '../type';
 import { validateResult } from './validate';
 
@@ -7,6 +7,8 @@ export { validateResult } from './validate';
 
 type OneResult = Interpreter.OneResult;
 export type { OneResult };
+
+export { UnknownValue };
 
 // Can be used as Result to represent the entire spectrum of possible result values and types or
 // Result<'number'> to represent a specific kind of result value and type.
@@ -35,6 +37,7 @@ export interface Result<T extends SerializedTypeKind = SerializedTypeKind> {
   type: T extends SerializedTypeKind ? Extract<SerializedType, { kind: T }> : T;
 }
 
+export * from './resultToValue';
 export * as ResultTransforms from './ResultTransforms';
 export { Column } from './Column';
 export type { ColumnLike, Comparable } from './Column';

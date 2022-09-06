@@ -1,16 +1,7 @@
-import { TUnit, TUnits } from './unit-type';
 import * as SerializedTypes from './SerializedTypes';
+import { Type } from '.';
 
-export { SerializedTypes };
-
-export interface SerializedFraction {
-  n: bigint;
-  d: bigint;
-  s: bigint;
-}
-
-export type SerializedUnit = TUnit<SerializedFraction>;
-export type SerializedUnits = TUnits<SerializedFraction>;
+export type { SerializedTypes };
 
 export type SerializedType =
   // Groups
@@ -32,3 +23,12 @@ export type SerializedType =
   | SerializedTypes.TypeError;
 
 export type SerializedTypeKind = SerializedType['kind'];
+
+export const isSerializedType = (thing: unknown): thing is SerializedType => {
+  return (
+    !(thing instanceof Type) &&
+    typeof thing === 'object' &&
+    thing !== null &&
+    'kind' in thing
+  );
+};

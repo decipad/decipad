@@ -24,7 +24,7 @@ const columnStyles = css(p13Medium, {
   position: 'relative',
 
   minHeight: table.thMinHeight,
-  paddingLeft: table.cellSidePadding,
+  paddingLeft: table.tdHorizontalPadding,
   paddingRight: '8px',
 });
 
@@ -96,6 +96,21 @@ const DropSourceAndTarget = forwardRef<
   );
 });
 
+const thStyles = (color: AvailableSwatchColor) =>
+  css({
+    backgroundColor:
+      color &&
+      transparency(baseSwatches[color as AvailableSwatchColor], strongOpacity)
+        .rgba,
+    // Keep hover effect when hovered, focused or the dropdown menu is opened.
+    '&:hover, &:focus-within, &[data-highlight="true"]': {
+      backgroundColor: color && baseSwatches[color as AvailableSwatchColor].rgb,
+    },
+
+    boxShadow:
+      color &&
+      `inset 0px -2px 0px ${baseSwatches[color as AvailableSwatchColor].rgb}`,
+  });
 export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   children?: React.ReactNode;
   highlight?: boolean;
@@ -126,7 +141,6 @@ export const TableHeader = ({
   dragSource,
   dropTarget,
   dropDirection,
-  dragPreview,
   onSelectColumn,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
@@ -134,31 +148,12 @@ export const TableHeader = ({
 
   const thRef = useMergedRef(attributes?.ref, dropTarget);
 
+  // const useBackGroundColor = variant === 'bland' ? color : 'Perfume';
+
   return (
     <th
       {...attributes}
-      css={[
-        columnStyles,
-        css({
-          backgroundColor:
-            color &&
-            transparency(
-              baseSwatches[color as AvailableSwatchColor],
-              strongOpacity
-            ).rgba,
-          // Keep hover effect when hovered, focused or the dropdown menu is opened.
-          '&:hover, &:focus-within, &[data-highlight="true"]': {
-            backgroundColor:
-              color && baseSwatches[color as AvailableSwatchColor].rgb,
-          },
-
-          boxShadow:
-            color &&
-            `inset 0px -2px 0px ${
-              baseSwatches[color as AvailableSwatchColor].rgb
-            }`,
-        }),
-      ]}
+      css={[columnStyles, thStyles(color)]}
       ref={thRef}
       data-highlight={highlight}
     >
@@ -166,7 +161,7 @@ export const TableHeader = ({
         <ColumnDropLine dropDirection={dropDirection} />
       )}
 
-      <div css={headerWrapperStyles} ref={dragPreview}>
+      <div css={headerWrapperStyles}>
         {isEditable && draggable && dragSource && (
           <DropSourceAndTarget
             ref={dragSource}

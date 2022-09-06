@@ -1,19 +1,20 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { Editor, useCreateEditor } from '@decipad/editor';
+import { BubbleEditor } from '@decipad/editor-components';
 import { MyEditor } from '@decipad/editor-types';
 import {
   NotebookStateProvider,
   useNotebookState,
 } from '@decipad/notebook-state';
-import {
-  ComputerContextProvider,
-  ResultsContext,
-} from '@decipad/react-contexts';
+import { ComputerContextProvider } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
 import { FC, useEffect, useMemo, useState } from 'react';
-import { EMPTY } from 'rxjs';
 import { createEditor } from 'slate';
+import {
+  EditorUserInteractionsProvider,
+  useEditorUserInteractionsContext,
+} from '../../react-contexts/src/editor-user-interactions';
 
 export interface NotebookProps {
   notebookId: string;
@@ -60,6 +61,8 @@ const InsideNotebookState = ({
     return destroy;
   }, [init, destroy, notebookId, secret, slateBaseEditor]);
 
+  const interactions = useEditorUserInteractionsContext();
+
   // Editor
   // Needs to be created last so other editor (e.g. docsync editor) wrapping editor functions
   // (e.g. apply, onChange) can be called with the latest values transformed via plugins. Things
@@ -71,6 +74,7 @@ const InsideNotebookState = ({
     readOnly,
     notebookTitle,
     onNotebookTitleChange,
+    interactions,
   });
 
   useEffect(() => {
@@ -107,32 +111,29 @@ const InsideNotebookState = ({
 
   // computer
 
-  const computerObservable = useMemo(
-    () => computer?.results.asObservable(),
-    [computer?.results]
-  );
-
-  return (
-    (editor && (
+  if (editor) {
+    return (
       <ComputerContextProvider computer={computer}>
-        <ResultsContext.Provider value={computerObservable || EMPTY}>
+        <BubbleEditor>
           <Editor
             notebookId={notebookId}
             loaded={loadedFromRemote || timedOutLoadingFromRemote}
             editor={editor}
             readOnly={readOnly}
           />
-        </ResultsContext.Provider>
+        </BubbleEditor>
       </ComputerContextProvider>
-    )) ||
-    null
-  );
+    );
+  }
+  return null;
 };
 
 export const Notebook: FC<NotebookProps> = (props) => {
   return (
     <NotebookStateProvider>
-      <InsideNotebookState {...props}></InsideNotebookState>
+      <EditorUserInteractionsProvider>
+        <InsideNotebookState {...props}></InsideNotebookState>
+      </EditorUserInteractionsProvider>
     </NotebookStateProvider>
   );
 };

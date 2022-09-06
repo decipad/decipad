@@ -1,10 +1,13 @@
-import Fraction, { FractionLike, pow } from '@decipad/fraction';
+import Fraction, { FractionLike, pow, toFraction } from '@decipad/fraction';
 import { Class } from 'utility-types';
-import { AST, Unit, Units } from '.';
+import type { AST, Unit } from '.';
 
 export { date } from './date';
 
 type WalkFn = (node: AST.Node, path: number[]) => void;
+
+export const DEFAULT_PRECISION = 10;
+export const MAX_PRECISION = 15;
 
 export const walkAst = (node: AST.Node, fn: WalkFn, path: number[] = []) => {
   fn(node, path);
@@ -31,11 +34,14 @@ export function n<K extends AST.Node['type'], N extends AST.TypeToNode[K]>(
 
 export const block = (...contents: AST.Statement[]) => n('block', ...contents);
 
-type LitType = number | bigint | string | boolean;
+type LitType = number | bigint | string | boolean | Fraction;
 export function l(value: LitType): AST.Literal {
+  if (value instanceof Fraction) {
+    return n('literal', 'number', value);
+  }
   const t = typeof value;
   if (t === 'number' || t === 'bigint') {
-    const fraction = new Fraction(value as number | bigint);
+    const fraction = toFraction(value as number | bigint);
     return n('literal', 'number', fraction);
   } else if (t === 'boolean') {
     return n('literal', 'boolean', value as boolean);
@@ -48,7 +54,7 @@ export function num(
   num: Fraction | number | bigint,
   format?: AST.NumberFormat
 ) {
-  const numberFrac = num instanceof Fraction ? num : new Fraction(num);
+  const numberFrac = num instanceof Fraction ? num : toFraction(num);
 
   if (format) {
     return n('literal', 'number', numberFrac, format);
@@ -174,6 +180,14 @@ export function matchDef(cond: AST.Expression, value: AST.Expression) {
   return n('matchdef', cond, value);
 }
 
+export function tiered(arg: AST.Expression, ...defs: AST.TieredDef[]) {
+  return n('tiered', arg, ...defs);
+}
+
+export function tieredDef(tier: AST.Expression, value: AST.Expression) {
+  return n('tiered-def', tier, value);
+}
+
 export function funcDef(
   fName: string,
   args: string[],
@@ -227,6 +241,8 @@ const expressionTypesSet = new Set([
   'date',
   'matrix-ref',
   'directive',
+  'match',
+  'tiered',
 ]);
 
 export const isExpression = (
@@ -394,7 +410,7 @@ export function identity<T>(o: T): T {
 export function invert(
   f: (n: Fraction) => Fraction
 ): (n: Fraction) => Fraction {
-  const reversingFactor = f(new Fraction(1)).inverse();
+  const reversingFactor = f(toFraction(1)).inverse();
   return (n) => n.mul(reversingFactor);
 }
 
@@ -405,28 +421,25 @@ export function F(
   d: number | bigint = 1n
 ) {
   return typeof n === 'number' || typeof n === 'bigint'
-    ? new Fraction(n, d)
-    : new Fraction(n as string);
+    ? toFraction(n, d)
+    : toFraction(n as string);
 }
 
 export function u(unit: string | Unit, opts: Partial<Unit> = {}): Unit {
   if (typeof unit === 'string') {
     unit = {
       unit,
-      exp: new Fraction(1),
-      multiplier: new Fraction(1),
+      exp: toFraction(1),
+      multiplier: toFraction(1),
       known: true,
     };
   }
   return { ...unit, ...opts };
 }
 
-export function U(units: string | Unit | Unit[], opts?: Partial<Unit>): Units {
+export function U(units: string | Unit | Unit[], opts?: Partial<Unit>): Unit[] {
   const unitsArr = Array.isArray(units) ? units : [units];
-  return {
-    type: 'units',
-    args: unitsArr.map((unit) => u(unit, opts)),
-  };
+  return unitsArr.map((unit) => u(unit, opts));
 }
 
 // ne = number expression
@@ -447,15 +460,24 @@ export function ne(n: number, unit: string): AST.Expression {
 }
 
 export function multiplyMultipliers(
-  units: Units | undefined | null,
+  units: Unit[] | undefined | null,
   start: Fraction = F(1)
 ): Fraction {
   if (!units) {
     return start;
   }
   let acc = start;
-  for (const unit of units.args) {
+  for (const unit of units) {
     acc = acc.mul(pow(unit.multiplier, unit.exp));
   }
   return acc;
+}
+
+export function safeNumberForPrecision(n: Fraction): [number, number] {
+  const rounded = n.round(MAX_PRECISION).valueOf();
+  const precise = n.valueOf();
+  return [
+    rounded,
+    Number.isNaN(precise) || !Number.isFinite(precise) ? rounded : precise,
+  ];
 }

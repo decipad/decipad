@@ -1,31 +1,22 @@
 import { ElementAttributes } from '@decipad/editor-types';
-import { atoms } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { DropLineDirection } from '@udecode/plate';
-import { ReactNode, RefCallback, forwardRef, FC } from 'react';
+import { FC, forwardRef, ReactNode, RefCallback, RefObject } from 'react';
 import { noop } from 'rxjs';
-import { TableData } from '../../atoms';
 import { useMergedRef } from '../../hooks';
-import { Minus } from '../../icons';
 import { draggingOpacity } from '../../organisms/DraggableBlock/DraggableBlock';
 import {
   TableCellControls,
   TableCellControlsProps,
 } from '../TableCellControls/TableCellControls';
 
-const buttonStyles = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  height: '100%',
-  width: '100%',
-  paddingLeft: '12px',
-  paddingRight: '12px',
-});
+const tableRowStyles = (isBeingDragged: boolean) =>
+  css({
+    opacity: isBeingDragged ? draggingOpacity : 'unset',
+  });
 
-const iconWrapperStyles = css({
-  height: '20px',
-  width: '20px',
+const invisibleTableRowStyles = css({
+  display: 'none',
 });
 
 interface TableRowProps extends TableCellControlsProps {
@@ -34,14 +25,17 @@ interface TableRowProps extends TableCellControlsProps {
   readonly onRemove?: () => void;
   readonly readOnly?: boolean;
   readonly draggable?: boolean;
-
   readonly isBeingDragged?: boolean;
   readonly dropLine?: DropLineDirection;
+  readonly isVisible?: boolean;
+  readonly previewMode?: boolean;
+  readonly tableCellControls?: false | ReactNode;
 
   /**
    * Table cell controls ref
    */
   readonly dragRef?: RefCallback<HTMLDivElement>;
+  readonly previewRef?: RefObject<HTMLDivElement>;
 }
 
 export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
@@ -53,40 +47,36 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
       onSelect,
       readOnly = false,
       dragRef,
-      isBeingDragged,
+      previewMode,
+      previewRef,
+      isBeingDragged = false,
+      isVisible = true,
+      tableCellControls,
     },
     ref
   ): ReturnType<FC> => {
-    const trRef = useMergedRef(attributes?.ref, ref);
+    const trRef = useMergedRef(attributes?.ref, ref, previewRef);
 
     return (
       <tr
         {...attributes}
         ref={trRef}
-        css={css({
-          opacity: isBeingDragged ? draggingOpacity : 'unset',
-        })}
+        css={[
+          tableRowStyles(isBeingDragged),
+          !isVisible && invisibleTableRowStyles,
+        ]}
       >
-        {!readOnly && (
-          <>
+        {!previewMode &&
+          tableCellControls !== false &&
+          (tableCellControls || (
             <TableCellControls
               ref={dragRef}
               readOnly={readOnly}
               onSelect={onSelect}
+              onRemove={onRemove}
             />
-            <atoms.TableCellBackground selected={isBeingDragged} left={20} />
-          </>
-        )}
+          ))}
         {children}
-        {!readOnly && (
-          <TableData contentEditable={false} as="td">
-            <button css={buttonStyles} onClick={onRemove}>
-              <span css={iconWrapperStyles}>
-                <Minus />
-              </span>
-            </button>
-          </TableData>
-        )}
       </tr>
     );
   }

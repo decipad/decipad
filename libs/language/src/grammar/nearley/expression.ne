@@ -47,13 +47,32 @@ const unaryMinusHandler = (d) => {
     ],
   }, d)
 };
+
+const powHandler = (d, _l, reject) => {
+  const left = d[0];
+  const right = d[4];
+
+  // disambiguate things like `2 - 1` <- this is not `2 * (- 1)`!
+  if (left.type === 'function-call') {
+    const funcRef = left.args[0];
+    if (funcRef.type === 'funcref') {
+      const funcName = funcRef.args[0];
+      if (funcName === 'unary-') {
+        return reject;
+      }
+    }
+  }
+  return basicBinop(d);
+};
 %}
+
 
 ##################
 ### Expression ###
 ##################
 
 
+expression    -> tiered                                 {% id %}
 expression    -> match                                  {% id %}
 expression    -> overExp                                {% id %}
 expression    -> fetchData                              {% id %}
@@ -150,7 +169,7 @@ ofExp         -> ofExp _ "of" _ genericIdentifier       {%
 
 
 powOp              -> primary                           {% id %}
-powOp              -> primary _ powOperator _ powOp     {% basicBinop %}
+powOp              -> primary _ powOperator _ powOp     {% powHandler %}
 
 primary            -> literal                           {% id %}
 primary            -> functionCall                      {% id %}
@@ -215,10 +234,10 @@ eqDiffOperator     -> ("==" | "!=")                     {% simpleOperator %}
 cmpOperator        -> (">" | "<" | "<=" | ">=")         {% simpleOperator %}
 smoothOperator     -> ("smooth")                        {% simpleOperator %}
 additiveOperator   -> ("-" | "+")                       {% simpleOperator %}
-divMulOperator     -> ("*" | "/" | "contains")          {% simpleOperator %}
-divMulOperator     -> __ ("%" | "mod" | "modulo")       {%
+divMulOperator     -> ("*" | "/" | "per" | "contains")  {% simpleOperator %}
+divMulOperator     -> __ ("mod" | "modulo")             {%
                                                         (d) => {
-                                                          return addArrayLoc({ name: '%' }, d)
+                                                          return addArrayLoc({ name: 'mod' }, d)
                                                         }
                                                         %}
 

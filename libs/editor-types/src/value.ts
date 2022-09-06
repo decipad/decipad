@@ -1,41 +1,52 @@
-import { TElement, TImageElement } from '@udecode/plate';
+import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
 import {
+  ElementKind,
   ELEMENT_BLOCKQUOTE,
+  ELEMENT_BUBBLE,
   ELEMENT_CALLOUT,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_COLUMNS,
+  ELEMENT_EVAL,
   ELEMENT_FETCH,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_HR,
   ELEMENT_IMAGE,
+  ELEMENT_INLINE_NUMBER,
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_LINK,
+  ELEMENT_MEDIA_EMBED,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
   ELEMENT_TABLE,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
-  ElementKind,
+  EvalElement,
   InputElement,
   InteractiveElement,
   MarkKind,
 } from '.';
-import { ELEMENT_POWER_TABLE, ELEMENT_VARIABLE_DEF } from './element-kinds';
+import {
+  DataViewElement,
+  DataViewHeader,
+  DataViewHeaderRowElement,
+} from './data-view';
+import {
+  ELEMENT_LIVE_CONNECTION,
+  ELEMENT_IMPORT,
+  ELEMENT_DATA_VIEW,
+  ELEMENT_VARIABLE_DEF,
+} from './element-kinds';
 import {
   CaptionElement,
   ExpressionElement,
+  LiveConnectionVarNameElement,
   SliderElement,
 } from './interactive-elements';
-import {
-  PowerTableElement,
-  PowerTableHeader,
-  PowerTableHeaderRowElement,
-} from './power-table';
 import {
   TableCaptionElement,
   TableCellElement,
@@ -53,6 +64,7 @@ import {
 export interface BaseElement extends TElement {
   type: ElementKind;
   id: string;
+  isHidden?: boolean;
 }
 
 // Headings
@@ -94,6 +106,10 @@ export interface ImageElement extends TImageElement, BaseElement {
   type: typeof ELEMENT_IMAGE;
   children: [EmptyText];
 }
+export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
+  type: typeof ELEMENT_MEDIA_EMBED;
+  children: [EmptyText];
+}
 
 // Code
 export interface CodeLineElement extends BaseElement {
@@ -133,6 +149,24 @@ export interface LinkElement extends BaseElement {
   url: string;
 }
 
+export interface BubbleFormula {
+  name: string;
+  expression: string;
+}
+
+export interface BubbleElement extends BaseElement {
+  type: typeof ELEMENT_BUBBLE;
+  opened?: boolean;
+  formula: BubbleFormula;
+  children: [EmptyText];
+}
+
+export interface InlineNumberElement extends BaseElement {
+  type: typeof ELEMENT_INLINE_NUMBER;
+  name: string;
+  children: [PlainText];
+}
+
 // Layout
 export interface ColumnsElement extends BaseElement {
   type: typeof ELEMENT_COLUMNS;
@@ -160,6 +194,7 @@ export type BlockElement =
   | DividerElement
   // Media
   | ImageElement
+  | MediaEmbedElement
   // Code
   | CodeBlockElement
   | CodeLineElement
@@ -172,7 +207,7 @@ export type BlockElement =
   | ColumnsElement
   // Special elements
   | InteractiveElement
-  | InteractiveElement
+  | LiveConnectionVarNameElement
   // Table elements
   | TableInputElement
   | TableElement
@@ -185,12 +220,12 @@ export type BlockElement =
   | ExpressionElement
   | CaptionElement
   | SliderElement
-  | InteractiveElement
-  | PowerTableElement
-  | PowerTableHeaderRowElement
-  | PowerTableHeader
+  | DataViewElement
+  | DataViewHeaderRowElement
+  | DataViewHeader
   | TableColumnFormulaElement;
-type InlineElement = LinkElement;
+
+type InlineElement = LinkElement | BubbleElement | InlineNumberElement;
 
 export type MyValue = [
   H1Element,
@@ -200,15 +235,19 @@ export type MyValue = [
     | H3Element
     | ParagraphElement
     | BlockquoteElement
+    | BubbleElement
+    | InlineNumberElement
     | CalloutElement
     | DividerElement
+    | EvalElement
     | ImageElement
+    | MediaEmbedElement
     | CodeBlockElement
     | UnorderedListElement
     | OrderedListElement
     | ColumnsElement
     | InteractiveElement
-    | PowerTableElement
+    | DataViewElement
   >
 ];
 
@@ -220,6 +259,8 @@ type InlineDescendant = InlineElement | RichText;
 
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];
+
+export type AnyElement = BlockElement | InlineElement;
 
 export const topLevelBlockKinds: string[] = [
   ELEMENT_H1,
@@ -236,9 +277,12 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_OL,
   ELEMENT_TABLE_INPUT,
   ELEMENT_TABLE,
-  ELEMENT_POWER_TABLE,
+  ELEMENT_DATA_VIEW,
   ELEMENT_FETCH,
   ELEMENT_PLOT,
   ELEMENT_COLUMNS,
+  ELEMENT_EVAL,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_LIVE_CONNECTION,
+  ELEMENT_IMPORT,
 ];

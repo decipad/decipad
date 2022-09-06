@@ -2,7 +2,12 @@ import { from, Observable, of, OperatorFunction, race } from 'rxjs';
 import { filter, mapTo, switchMap, distinctUntilChanged } from 'rxjs/operators';
 
 import { timeout } from '@decipad/utils';
-import type { ComputePanic, ComputeResponse, IdentifiedResult } from '..';
+import type {
+  ComputePanic,
+  ComputeResponse,
+  IdentifiedError,
+  IdentifiedResult,
+} from '../types';
 
 interface DelayErrorsArgs {
   shouldDelay$: Observable<boolean>;
@@ -11,15 +16,15 @@ interface DelayErrorsArgs {
 
 type SimpleRes = ComputeResponse | ComputePanic;
 
-export interface SingleBlockRes {
-  result: IdentifiedResult;
+export interface DelayableResult {
+  result: IdentifiedResult | IdentifiedError;
   needsDelay: boolean;
 }
 
 export const delayErrors = ({
   shouldDelay$,
   timeoutFn = timeout,
-}: DelayErrorsArgs): OperatorFunction<SingleBlockRes, SingleBlockRes> => {
+}: DelayErrorsArgs): OperatorFunction<DelayableResult, DelayableResult> => {
   /* How many ms do we delay revealing an error under the cursor */
   const errorRevealDelay = 2000;
   /** If another call to this function is already waiting, wait alongside it.
@@ -34,7 +39,7 @@ export const delayErrors = ({
     nextErrorReveal = null;
   };
 
-  return switchMap((res: SingleBlockRes) => {
+  return switchMap((res: DelayableResult) => {
     if (res.needsDelay) {
       return mapTo(res)(
         race(
@@ -65,12 +70,11 @@ function isErrorUnderCursor(res: SimpleRes, cursorBlockId: string | null) {
     return false;
   }
   const blockUpdate = cursorBlockId
-    ? res.updates.find((up) => up.blockId === cursorBlockId)
+    ? res.updates.find((up) => up.id === cursorBlockId)
     : null;
   if (blockUpdate) {
     return (
-      blockUpdate.error != null ||
-      blockUpdate.results[0]?.type.kind === 'type-error'
+      blockUpdate.error != null || blockUpdate.result.type.kind === 'type-error'
     );
   }
   return false;

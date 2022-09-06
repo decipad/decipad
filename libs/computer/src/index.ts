@@ -6,34 +6,41 @@ export type {
   SerializedType,
   SerializedTypes,
   SerializedTypeKind,
-  SerializedUnits,
+  Unit,
   Time,
   Token,
+  UnitOfMeasure,
 } from '@decipad/language';
 
 export {
   convertToMultiplierUnit,
-  deserializeUnit,
   identifierRegExpGlobal,
   InferError,
   isExpression,
   parseOneBlock,
+  parseOneStatement,
   parseOneExpression,
   runCode,
   Result,
   STATEMENT_SEP_TOKEN_TYPE,
   prettyPrintAST,
-  normalizeUnitsOf,
+  normalizeUnits,
   serializeResult,
   tokenize,
   CompareValues,
+  getBuiltinsForAutocomplete,
+  deserializeType,
+  Table,
+  Column,
+  areUnitsConvertible,
+  convertBetweenUnits,
+  currencyUnits,
 } from '@decipad/language';
 
 export type {
   AutocompleteName,
-  FUnit,
-  FUnits,
   ErrSpec,
+  InjectableExternalData,
 } from '@decipad/language';
 export * from './computer';
 

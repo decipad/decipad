@@ -1,10 +1,4 @@
-import React, {
-  createContext,
-  ReactNode,
-  useContext,
-  useEffect,
-  useState,
-} from 'react';
+import React, { ReactNode, useEffect, useState } from 'react';
 import {
   BehaviorSubject,
   distinctUntilChanged,
@@ -22,34 +16,34 @@ import {
   defaultComputerResults,
   AST,
   Result,
+  Computer,
+  IdentifiedError,
 } from '@decipad/computer';
-import { useComputer } from './computer';
+import { ComputerContextProvider, useComputer } from './computer';
 
 export interface ResultsContextItem {
   readonly blockResults: {
-    readonly [blockId: string]: Readonly<IdentifiedResult>;
+    readonly [blockId: string]: Readonly<IdentifiedResult | IdentifiedError>;
   };
   readonly indexLabels: ReadonlyMap<string, ReadonlyArray<string>>;
   readonly delayedResultBlockId: string | null;
 }
 
-export const ResultsContext =
-  createContext<Observable<ResultsContextItem>>(EMPTY);
-
-/** A ResultsContext.Provider with a value for tests */
+/** A computer provider with a value for tests */
 export const TestResultsProvider: React.FC<
   Partial<ResultsContextItem> & { children?: ReactNode }
 > = ({ children, ...contextItem }) => {
-  const value = new BehaviorSubject({
+  const computer = new Computer();
+  computer.results = new BehaviorSubject({
     ...defaultComputerResults,
     ...contextItem,
   });
-  return React.createElement(ResultsContext.Provider, { value }, children);
+  return React.createElement(ComputerContextProvider, { computer }, children);
 };
 
 export const useResults = (): ResultsContextItem => {
-  const subject = useContext(ResultsContext);
-  const [resultsItem, setResultsItem] = useState(defaultComputerResults);
+  const subject = useComputer().results;
+  const [resultsItem, setResultsItem] = useState(subject.getValue());
 
   useEffect(() => {
     const subscription = subject.subscribe(setResultsItem);
@@ -66,9 +60,11 @@ export const useResults = (): ResultsContextItem => {
 export const useResult = (
   blockId: string,
   element?: Element | null
-): IdentifiedResult | null => {
-  const subject = useContext(ResultsContext);
-  const [result, setResult] = useState<IdentifiedResult | null>(null);
+): IdentifiedError | IdentifiedResult | null => {
+  const subject = useComputer().results;
+  const [result, setResult] = useState<
+    IdentifiedResult | IdentifiedError | null
+  >(() => subject.getValue().blockResults[blockId] ?? null);
 
   useEffect(() => {
     const results$ = subject.pipe(
@@ -84,7 +80,6 @@ export const useResult = (
       }),
       pauseWhenOffScreen(element)
     );
-
     const subscription = results$.subscribe((possiblyDelayed) => {
       setResult(possiblyDelayed.result);
     });
@@ -95,6 +90,27 @@ export const useResult = (
   }, [subject, blockId, element]);
 
   return result;
+};
+
+export const useInteractiveElementParseError = (blockId?: string) => {
+  const computer = useComputer();
+  const [error, setError] = useState<string | undefined>(
+    () => blockId && computer.getParseError(blockId)?.error
+  );
+
+  useEffect(() => {
+    const error$ = computer.results.pipe(
+      map(() => blockId && computer.getParseError(blockId)?.error),
+      distinctUntilChanged((a, b) => dequal(a, b))
+    );
+    const subscription = error$.subscribe(setError);
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [computer, blockId]);
+
+  return error;
 };
 
 /**

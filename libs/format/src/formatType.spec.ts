@@ -14,8 +14,12 @@ const second = u('seconds');
 
 it('type can be stringified', () => {
   expect(formatType(locale, serializeType(t.number()))).toEqual('<number>');
+  expect(formatType(locale, serializeType(t.boolean()))).toEqual('<boolean>');
   expect(formatType(locale, serializeType(t.nothing()))).toEqual('nothing');
   expect(formatType(locale, serializeType(t.anything()))).toEqual('anything');
+  expect(
+    formatType(locale, serializeType(t.functionPlaceholder('foo', 1)))
+  ).toEqual('<function>');
   expect(formatType(locale, serializeType(t.number([meter])))).toEqual(
     'meters'
   );
@@ -76,7 +80,10 @@ it('annotates symbol if present', () => {
 
 it('can be stringified in basic form', () => {
   expect(
-    formatTypeToBasicString(locale, serializeType(t.functionPlaceholder()))
+    formatTypeToBasicString(
+      locale,
+      serializeType(t.functionPlaceholder('fname', 2))
+    )
   ).toEqual('function');
   expect(formatTypeToBasicString(locale, serializeType(t.number()))).toEqual(
     'number'

@@ -1,65 +1,45 @@
+import { AST, Computer, SerializedType } from '@decipad/computer';
 import { MyEditor, MyElement } from '@decipad/editor-types';
-import { AST, UnparsedBlock } from '@decipad/computer';
+import { IdentifiedBlock } from 'libs/computer/src/types';
 
-interface NameAndExpression {
-  name: string;
+export interface ParsedStatement {
+  id: string;
+  statement?: AST.Expression | AST.Statement;
+  parseErrors?: ParseError[];
+}
+
+interface JustExpression {
+  id: string;
   expression?: AST.Expression;
   parseErrors?: ParseError[];
 }
 
-interface InteractiveLanguageElementBase {
-  type: string;
-}
-
-type ExpressionInteractiveLanguageElement = InteractiveLanguageElementBase & {
-  resultsInExpression: true;
-  resultsInNameAndExpression?: false;
-  resultsInUnparsedBlock?: false;
-  isStructural?: false;
-  getExpressionFromElement: (
+export type InteractiveLanguageElement = {
+  getParsedBlockFromElement?: (
     editor: MyEditor,
+    computer: Computer,
     element: MyElement
-  ) => { expression: AST.Expression; parseErrors?: ParseError[] } | null;
+  ) => Promise<LanguageBlock[]>;
+  getExpressionFromElement?: (
+    editor: MyEditor,
+    computer: Computer,
+    element: MyElement
+  ) => Promise<JustExpression[]>;
+  type: string | string[];
+  isStructural?: boolean;
 };
-
-type NameAndExpressionInteractiveLanguageElement =
-  InteractiveLanguageElementBase & {
-    resultsInExpression?: false;
-    resultsInNameAndExpression: true;
-    resultsInUnparsedBlock?: false;
-    isStructural?: false;
-    getNameAndExpressionFromElement: (
-      editor: MyEditor,
-      element: MyElement
-    ) => NameAndExpression | null;
-  };
-
-type UnparsedBlockInteractiveLanguageElement =
-  InteractiveLanguageElementBase & {
-    resultsInExpression?: false;
-    resultsInNameAndExpression?: false;
-    resultsInUnparsedBlock: true;
-    isStructural?: false;
-    getUnparsedBlockFromElement: (
-      editor: MyEditor,
-      element: MyElement
-    ) => UnparsedBlock | null;
-  };
-
-type StructuralElement = InteractiveLanguageElementBase & {
-  isStructural: true;
-  resultsInExpression?: false;
-  resultsInNameAndExpression?: false;
-  resultsInUnparsedBlock?: true;
-};
-
-export type InteractiveLanguageElement =
-  | ExpressionInteractiveLanguageElement
-  | NameAndExpressionInteractiveLanguageElement
-  | UnparsedBlockInteractiveLanguageElement
-  | StructuralElement;
 
 export interface ParseError {
   elementId: string;
   error: string;
+}
+
+export interface LanguageBlock {
+  program: IdentifiedBlock[];
+  parseErrors: ParseError[];
+}
+
+export interface CoercibleType {
+  type: SerializedType;
+  coerced: string;
 }

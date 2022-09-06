@@ -10,6 +10,7 @@ import {
   shortAnimationDuration,
 } from '../../primitives';
 import { blockAlignment, editorLayout } from '../../styles';
+import { NewElementLine } from '../../atoms/NewElementLine/NewElementLine';
 
 const handleAndMenuReservedSpace = 172;
 const totalSpaceWithGap = handleAndMenuReservedSpace + editorLayout.gutterGap;
@@ -23,7 +24,18 @@ const verticalDropLineStyle = css({ width: 'auto', height: '100%', top: 0 });
 const leftDropLineStyle = css({ left: 0 });
 const rightDropLineStyle = css({ right: 0 });
 
+const hiddenEditorBlockStyle = css({
+  opacity: '.5',
+  transition: 'opacity .2s ease',
+});
+const hiddenFocusedStyle = css({
+  opacity: '1',
+  filter: 'unset',
+});
+
 interface DraggableBlockProps {
+  readonly isSelected?: boolean;
+  readonly isHidden?: boolean;
   readonly isBeingDragged?: boolean;
   readonly dropLine?: 'top' | 'bottom' | 'left' | 'right';
 
@@ -33,12 +45,19 @@ interface DraggableBlockProps {
 
   readonly draggableCss?: SerializedStyles;
 
+  readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onDelete?: (() => void) | false;
+  readonly onDuplicate?: () => void;
+  readonly onAdd?: () => void;
+  readonly onCopyHref?: () => void;
+  readonly showLine?: boolean;
 
   readonly blockKind: keyof typeof blockAlignment;
   readonly children: ReactNode;
 }
 export const DraggableBlock = ({
+  isSelected = false,
+  isHidden = false,
   isBeingDragged = false,
   dropLine,
 
@@ -49,6 +68,11 @@ export const DraggableBlock = ({
   draggableCss,
 
   onDelete,
+  onDuplicate,
+  onAdd,
+  showLine = true,
+  onShowHide,
+  onCopyHref,
 
   blockKind,
   children,
@@ -57,6 +81,8 @@ export const DraggableBlock = ({
   const BlockActiveProvider = menuOpen ? BlockIsActiveProvider : Fragment;
 
   const { paddingTop, typography } = blockAlignment[blockKind];
+
+  const showEyeLabel = isHidden && !menuOpen;
 
   const editorBlock = (
     <EditorBlock blockKind={blockKind}>
@@ -85,11 +111,15 @@ export const DraggableBlock = ({
           contentEditable={false}
           ref={dragSource}
           css={[
+            showEyeLabel
+              ? {}
+              : {
+                  opacity: menuOpen ? 'unset' : 0,
+                  '*:hover > &': {
+                    opacity: 'unset',
+                  },
+                },
             {
-              opacity: menuOpen ? 'unset' : 0,
-              '*:hover > &': {
-                opacity: 'unset',
-              },
               transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
 
               paddingTop: typography
@@ -113,14 +143,24 @@ export const DraggableBlock = ({
         >
           <BlockDragHandle
             menuOpen={menuOpen}
+            isHidden={isHidden}
             onChangeMenuOpen={setMenuOpen}
             onDelete={onDelete}
+            onDuplicate={onDuplicate}
+            onShowHide={onShowHide}
+            showEyeLabel={showEyeLabel}
+            onCopyHref={onCopyHref}
           />
         </div>
         <div
-          css={{ opacity: isBeingDragged ? draggingOpacity : 'unset' }}
+          css={[
+            isBeingDragged ? { opacity: draggingOpacity } : {},
+            isHidden ? hiddenEditorBlockStyle : {},
+            isSelected || menuOpen ? hiddenFocusedStyle : {},
+          ]}
           ref={previewRef}
         >
+          <NewElementLine onAdd={onAdd} show={showLine} />
           <BlockActiveProvider>{children}</BlockActiveProvider>
         </div>
       </div>

@@ -1,15 +1,20 @@
-import { DraggableBlock } from '@decipad/editor-components';
+import {
+  DraggableBlock,
+  useTextTypeInference,
+} from '@decipad/editor-components';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
-  useTEditorState,
+  useTEditorRef,
   VariableDefinitionElement,
   VariableSliderElement,
 } from '@decipad/editor-types';
 import {
   hasLayoutAncestor,
+  assertElementType,
+  getElementUniqueName,
   insertNodeIntoColumns,
   safeDelete,
   useElementMutatorCallback,
@@ -21,8 +26,10 @@ import {
   findNode,
   findNodePath,
   moveNodes,
+  getNodeString,
   PlateEditor,
   serializeHtml,
+  insertText,
 } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
@@ -36,12 +43,10 @@ export const VariableDef: PlateComponent = ({
   element,
   children,
 }) => {
+  assertElementType(element, ELEMENT_VARIABLE_DEF);
   const [deleted, setDeleted] = useState(false);
-  if (element?.type !== ELEMENT_VARIABLE_DEF) {
-    throw new Error(`VariableDef is meant to render variable def elements`);
-  }
 
-  const editor = useTEditorState();
+  const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
 
   const onDelete = useCallback(() => {
@@ -69,7 +74,16 @@ export const VariableDef: PlateComponent = ({
           children: [
             {
               type: ELEMENT_CAPTION,
-              children: [{ text: '' }],
+              children: [
+                {
+                  text: getElementUniqueName(
+                    editor,
+                    ELEMENT_VARIABLE_DEF,
+                    element.variant,
+                    element.variant === 'expression' ? 'Input' : 'Slider'
+                  ),
+                },
+              ],
             },
             {
               type: ELEMENT_EXPRESSION,
@@ -97,6 +111,24 @@ export const VariableDef: PlateComponent = ({
     editor,
     (element as VariableSliderElement).children[2],
     'step'
+  );
+
+  const inferredType = useTextTypeInference(element);
+
+  const onChangeType = useElementMutatorCallback(
+    editor,
+    element,
+    'coerceToType'
+  );
+
+  const onChangeValue = useCallback(
+    (value: string | undefined) => {
+      const path = findNodePath(editor, element);
+      if (path) {
+        insertText(editor, value?.toString() ?? '', { at: [...path, 1] });
+      }
+    },
+    [editor, element]
   );
 
   const path = ReactEditor.findPath(editor as ReactEditor, element);
@@ -185,6 +217,10 @@ export const VariableDef: PlateComponent = ({
           }
           color={color as AvailableSwatchColor}
           readOnly={readOnly}
+          type={element.coerceToType ?? inferredType}
+          onChangeType={onChangeType}
+          value={getNodeString(element.children[1])}
+          onChangeValue={onChangeValue}
         >
           {children}
         </organisms.VariableEditor>

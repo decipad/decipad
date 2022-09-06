@@ -4,14 +4,14 @@ import {
   ComputerContextProvider,
   EditorChangeContextProvider,
   EditorReadOnlyContext,
-  ResultsContext,
   useComputer,
+  useEditorUserInteractionsContext,
 } from '@decipad/react-contexts';
 import { Plate, createPlateEditor } from '@udecode/plate';
 import { FC, useCallback, useMemo, useState } from 'react';
 import { MyValue } from '@decipad/editor-types';
 import { Subject } from 'rxjs';
-import { Tooltip } from './components';
+import { NumberTooltip, Tooltip } from './components';
 import * as configuration from './configuration';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
 import { POPULATE_PLAYGROUND } from './utils/storage';
@@ -22,9 +22,11 @@ const NO_DOC_SYNC_EDITOR_ID = 'nodocsynceditorid';
 export const NoDocSyncEditorInternal: FC = () => {
   const computer = useComputer();
 
+  const interactions = useEditorUserInteractionsContext();
+
   const editorPlugins = useMemo(
-    () => configuration.plugins(computer),
-    [computer]
+    () => configuration.plugins(computer, interactions),
+    [computer, interactions]
   );
 
   const [editor] = useState(() =>
@@ -39,31 +41,30 @@ export const NoDocSyncEditorInternal: FC = () => {
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
 
   return (
-    <ResultsContext.Provider value={computer.results.asObservable()}>
-      <EditorChangeContextProvider changeSubject={changeSubject}>
-        <EditorReadOnlyContext.Provider
-          value={{ readOnly: isWritingLocked, lockWriting }}
-        >
-          <LoadingFilter loading={isWritingLocked}>
-            <Plate<MyValue>
-              id={NO_DOC_SYNC_EDITOR_ID}
-              editor={editor}
-              onChange={onChange}
-              initialValue={
-                window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
-                  ? introNotebook()
-                  : emptyNotebook()
-              }
-              editableProps={{
-                readOnly: isWritingLocked,
-              }}
-            >
-              <Tooltip />
-            </Plate>
-          </LoadingFilter>
-        </EditorReadOnlyContext.Provider>
-      </EditorChangeContextProvider>
-    </ResultsContext.Provider>
+    <EditorChangeContextProvider changeSubject={changeSubject}>
+      <EditorReadOnlyContext.Provider
+        value={{ readOnly: isWritingLocked, lockWriting }}
+      >
+        <LoadingFilter loading={isWritingLocked}>
+          <Plate<MyValue>
+            id={NO_DOC_SYNC_EDITOR_ID}
+            editor={editor}
+            onChange={onChange}
+            initialValue={
+              window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
+                ? introNotebook()
+                : emptyNotebook()
+            }
+            editableProps={{
+              readOnly: isWritingLocked,
+            }}
+          >
+            <Tooltip />
+            <NumberTooltip />
+          </Plate>
+        </LoadingFilter>
+      </EditorReadOnlyContext.Provider>
+    </EditorChangeContextProvider>
   );
 };
 

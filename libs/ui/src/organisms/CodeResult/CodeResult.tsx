@@ -8,7 +8,7 @@ import {
   TableResult,
 } from '..';
 import { BooleanResult, DateResult, NumberResult } from '../../atoms';
-import { InlineCodeError } from '../../molecules';
+import { FunctionResult, InlineCodeError } from '../../molecules';
 import { CodeResultProps } from '../../types';
 
 // Simple result components
@@ -21,9 +21,6 @@ const DefaultResult: CodeResultComponentType<SerializedTypeKind> = ({
   value,
 }) => <span>{String(value ?? '')}</span>;
 const NothingResult: CodeResultComponentType<'nothing'> = () => null;
-const FunctionResult: CodeResultComponentType<'function'> = () => (
-  <span>ƒ</span>
-);
 const InlineTableResult: CodeResultComponentType<'table'> = () => (
   <span>Table</span>
 );
@@ -101,14 +98,10 @@ function getResultComponent<T extends SerializedTypeKind>(
 
 // Component
 
-export function CodeResult<T extends SerializedTypeKind>({
-  parentType,
-  type,
-  value,
-  variant = 'block',
-  onDragStartCell,
-  tooltip = true,
-}: CodeResultProps<T>): ReturnType<React.FC> {
+export function CodeResult<T extends SerializedTypeKind>(
+  props: CodeResultProps<T>
+): ReturnType<React.FC> {
+  const { type, value, variant = 'block' } = props;
   const ResultComponent = getResultComponent({ value, variant, type });
 
   // Does not present result when result is not present, except for type errors.
@@ -116,14 +109,5 @@ export function CodeResult<T extends SerializedTypeKind>({
     return null;
   }
 
-  return (
-    <ResultComponent
-      parentType={parentType}
-      type={type}
-      value={value}
-      variant={variant}
-      onDragStartCell={onDragStartCell}
-      tooltip={tooltip}
-    />
-  );
+  return <ResultComponent {...props} />;
 }
