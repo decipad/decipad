@@ -178,35 +178,3 @@ export const getNullReplacementValue = async (
   }
   return astNode('literal', 'string', '');
 };
-
-const combineFormats = (a: string[], b: string[]): string[] => {
-  const formats: string[] = [];
-  for (const aElem of a) {
-    for (const bElem of b) {
-      formats.push(`${aElem} ${bElem}`);
-    }
-  }
-  return formats;
-};
-
-// Format strings reference:
-// https://date-fns.org/v2.25.0/docs/format
-const dayFormats = ['dd-MM-yyyy', 'yyyy-MM-dd'];
-const minuteFormats = ['HH:mm', 'HHmm', 'h:m aaa', 'hh:mm aaa', 'hhmm aaa'];
-const secondFormats = ['s', 'ss'];
-const fractionSecondsFormats = ['S', 'SS', 'SSS', 'SSSS'];
-export const dateFormats: Record<Time.Specificity, string[]> = {
-  year: ['yy', 'yyyy'],
-  month: ['yyyy-MM', 'MM-yyyy'],
-  day: dayFormats,
-  hour: combineFormats(dayFormats, ['HH']),
-  minute: combineFormats(dayFormats, minuteFormats),
-  second: combineFormats(
-    combineFormats(dayFormats, minuteFormats),
-    secondFormats
-  ),
-  millisecond: combineFormats(
-    combineFormats(combineFormats(dayFormats, minuteFormats), secondFormats),
-    fractionSecondsFormats
-  ),
-};

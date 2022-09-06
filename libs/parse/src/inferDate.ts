@@ -1,5 +1,6 @@
 import { format as formatDate } from 'date-fns';
-import { dateGranularityFromString, parseDate } from './parseDate';
+import { dateSpecificityFromString } from './date';
+import { parseDate } from './parseDate';
 import { CoercibleType, DateGranularity } from './types';
 
 export const coerceToDate = (text: string): string => {
@@ -8,7 +9,7 @@ export const coerceToDate = (text: string): string => {
     throw new Error(`don't know how to coerce "${text}" to a date`);
   }
   const d = parsed[1];
-  const granularity = dateGranularityFromString(text);
+  const granularity = dateSpecificityFromString(text);
   switch (granularity) {
     case 'year':
       return `date(${formatDate(d, 'yyyy')})`;
@@ -33,7 +34,7 @@ export const inferDate = (
     return {
       type: {
         kind: 'date',
-        date: dateGranularityFromString(text),
+        date: dateSpecificityFromString(text),
       },
       coerced: coerceToDate(text),
     };
