@@ -11,7 +11,6 @@ import {
   parseOneExpression,
 } from '@decipad/computer';
 import { astColumn, astNode } from '@decipad/editor-utils';
-import Fraction from '@decipad/fraction';
 import { getNodeString } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
 import {
@@ -21,6 +20,7 @@ import {
   parseSeriesStart,
   seriesIterator,
 } from '@decipad/parse';
+import { toFraction } from '@decipad/fraction';
 import { ParseError } from '../types';
 
 interface GetTableAstNodeFromTableElementResult {
@@ -133,7 +133,7 @@ export function formulaSourceToColumn(
     return parseOneExpression(source);
   } catch (e) {
     const items = Array.from({ length: dataRowCount }, () =>
-      astNode('literal', 'number', new Fraction(0))
+      astNode('literal', 'number', toFraction(0))
     );
     return astColumn(...items);
   }

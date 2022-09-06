@@ -179,6 +179,7 @@
     "react-datepicker": "^4.8.0",
     "react-dnd": "^15",
     "react-dnd-html5-backend": "^15",
+    "react-dnd-preview": "^7.1.1",
     "react-dnd-touch-backend": "^15",
     "react-dom": "17",
     "react-error-boundary": "^3.1.4",
@@ -300,8 +301,8 @@
     "@types/slug": "^5.0.0",
     "@types/uuid": "^8.3.0",
     "@types/webpack": "5.28.0",
-    "@typescript-eslint/eslint-plugin": "5.36.1",
-    "@typescript-eslint/parser": "5.36.1",
+    "@typescript-eslint/eslint-plugin": "5.36.2",
+    "@typescript-eslint/parser": "5.36.2",
     "@udecode/plate-test-utils": "^13.0.0",
     "apollo-server-plugin-base": "^3.0.0",
     "babel-eslint": "^10.1.0",
@@ -317,7 +318,7 @@
     "dom-to-playwright": "^0.1.2",
     "domhandler": "^5.0.0",
     "esbuild": "^0.15.0",
-    "eslint": "8.23.0",
+    "eslint": "8.22.0",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-config-prettier": "8.5.0",
     "eslint-config-react-app": "^7.0.1",
@@ -327,7 +328,7 @@
     "eslint-plugin-jest": "^27.0.0",
     "eslint-plugin-playwright": "^0.11.0",
     "eslint-plugin-prettier": "^4.0.0",
-    "eslint-plugin-react": "7.31.6",
+    "eslint-plugin-react": "7.31.7",
     "eslint-plugin-react-hooks": "4.6.0",
     "eslint-plugin-testing-library": "^5.5.1",
     "fake-indexeddb": "^4.0.0",
@@ -376,6 +377,6 @@
     "@types/react": "^18.0.0",
     "react-dnd": "^15.0.0",
     "react-dnd-html5-backend": "^15.0.0",
-    "@typescript-eslint/eslint-plugin": "5.36.1"
+    "@typescript-eslint/eslint-plugin": "5.36.2"
   }
 }
