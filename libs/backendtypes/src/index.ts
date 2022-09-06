@@ -456,6 +456,7 @@ export interface EnhancedDataTables {
   fileattachments: EnhancedDataTable<FileAttachmentRecord>;
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
+  usergoals: DataTable<UserGoalRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -473,7 +474,6 @@ export interface DataTables extends EnhancedDataTables {
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
   superadminactionlogs: DataTable<SuperAdminActionLogRecord>;
-  usergoals: DataTable<UserGoalRecord>;
 }
 
 export type ConcreteRecord =

@@ -678,6 +678,13 @@ export type DuplicateNotebookMutationVariables = Exact<{
 
 export type DuplicateNotebookMutation = { __typename?: 'Mutation', duplicatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, isPublic?: boolean | null, icon?: string | null, createdAt?: any | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string } }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null } };
 
+export type FulfilGoalMutationVariables = Exact<{
+  props: GoalFulfilmentInput;
+}>;
+
+
+export type FulfilGoalMutation = { __typename?: 'Mutation', fulfilGoal: boolean };
+
 export type ImportNotebookMutationVariables = Exact<{
   workspaceId: Scalars['ID'];
   source: Scalars['String'];
@@ -752,6 +759,11 @@ export type GetNotebookTopbarQueryVariables = Exact<{
 
 
 export type GetNotebookTopbarQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, isPublic?: boolean | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string } }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null } | null };
+
+export type UserQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type UserQuery = { __typename?: 'Query', selfFulfilledGoals: Array<string> };
 
 export type WorkspaceSwitcherWorkspaceFragment = { __typename?: 'Workspace', id: string, name: string };
 
@@ -882,6 +894,15 @@ ${WorkspaceNotebookFragmentDoc}`;
 export function useDuplicateNotebookMutation() {
   return Urql.useMutation<DuplicateNotebookMutation, DuplicateNotebookMutationVariables>(DuplicateNotebookDocument);
 };
+export const FulfilGoalDocument = gql`
+    mutation FulfilGoal($props: GoalFulfilmentInput!) {
+  fulfilGoal(props: $props)
+}
+    `;
+
+export function useFulfilGoalMutation() {
+  return Urql.useMutation<FulfilGoalMutation, FulfilGoalMutationVariables>(FulfilGoalDocument);
+};
 export const ImportNotebookDocument = gql`
     mutation ImportNotebook($workspaceId: ID!, $source: String!) {
   importPad(workspaceId: $workspaceId, source: $source) {
@@ -989,6 +1010,15 @@ export const GetNotebookTopbarDocument = gql`
 
 export function useGetNotebookTopbarQuery(options: Omit<Urql.UseQueryArgs<GetNotebookTopbarQueryVariables>, 'query'>) {
   return Urql.useQuery<GetNotebookTopbarQuery, GetNotebookTopbarQueryVariables>({ query: GetNotebookTopbarDocument, ...options });
+};
+export const UserDocument = gql`
+    query User {
+  selfFulfilledGoals
+}
+    `;
+
+export function useUserQuery(options?: Omit<Urql.UseQueryArgs<UserQueryVariables>, 'query'>) {
+  return Urql.useQuery<UserQuery, UserQueryVariables>({ query: UserDocument, ...options });
 };
 export const GetWorkspacesIDsDocument = gql`
     query GetWorkspacesIDs {

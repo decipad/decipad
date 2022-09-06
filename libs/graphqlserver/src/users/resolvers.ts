@@ -77,9 +77,9 @@ export default {
           goalName: props.goalName,
           fulfilledAt: timestamp(),
         });
-        return true;
+        return false;
       }
-      return false;
+      return true;
     },
   },
 };
