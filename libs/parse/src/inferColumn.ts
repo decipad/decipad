@@ -1,5 +1,10 @@
-import { Computer, SerializedTypes } from '@decipad/computer';
+import {
+  areUnitsConvertible,
+  Computer,
+  SerializedTypes,
+} from '@decipad/computer';
 import { TableCellSuperType, TableCellType } from '@decipad/editor-types';
+import { dequal } from 'dequal';
 import { inferType } from '.';
 import { highestTimeSpecificity } from './parseDate';
 import { SpreadsheetColumn } from './types';
@@ -21,6 +26,9 @@ export const inferColumn = async (
       _newType.kind === 'type-error'
         ? ({ kind: 'string' } as SerializedTypes.String)
         : _newType;
+    if (newType.kind === 'anything' || newType.kind === 'nothing') {
+      return;
+    }
     if (
       !lastType ||
       lastType.kind === 'anything' ||
@@ -29,9 +37,7 @@ export const inferColumn = async (
       lastType = newType;
     } else if (newType.kind !== lastType.kind) {
       // inconsistent column type: default to string
-      if (newType.kind !== 'nothing') {
-        lastType = { kind: 'string' };
-      }
+      lastType = { kind: 'string' };
     } else if (newType.kind === 'date') {
       const lastDateType = lastType as SerializedTypes.Date;
       if (newType.date !== lastDateType.date) {
@@ -53,6 +59,13 @@ export const inferColumn = async (
         };
       } else if (!lastType.unit && newType.unit) {
         lastType = newType;
+      } else if (
+        newType.unit &&
+        lastType.unit &&
+        !dequal(newType.unit, lastType.unit) &&
+        !areUnitsConvertible(newType.unit, lastType.unit)
+      ) {
+        lastType = { kind: 'string' };
       }
     }
   };

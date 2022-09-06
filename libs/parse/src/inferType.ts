@@ -49,7 +49,10 @@ export const inferType = async (
       );
     case 'string':
       return inferText(text) ?? inferParseError(text, type.kind);
-    default:
+    default: {
+      if (!text.trim()) {
+        return { type: { kind: 'anything' }, coerced: text };
+      }
       return (
         inferDayDate(text) ??
         inferBoolean(text) ??
@@ -58,5 +61,6 @@ export const inferType = async (
         (await inferExpression(computer, text)) ??
         inferParseError(text)
       );
+    }
   }
 };

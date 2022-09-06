@@ -53,10 +53,11 @@ export const useColumnInferredType = (
   );
 
   const settleType = useCallback(async (tableCell: Promise<TableCellType>) => {
-    setType(await tableCell);
+    const cellType = await tableCell;
+    setType(cellType);
   }, []);
 
-  useEditorChange(settleType, inferColumnType);
+  useEditorChange(settleType, inferColumnType, { selectsPromise: true });
 
   return { type };
 };

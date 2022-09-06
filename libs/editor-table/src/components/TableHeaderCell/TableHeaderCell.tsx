@@ -18,8 +18,8 @@ import {
   useColumnDropDirection,
   useDropColumn,
   useTableActions,
+  useColumnInferredType,
 } from '../../hooks';
-import { useColumnInferredType } from '../../hooks/useColumnInferredType';
 
 export const TableHeaderCell: PlateComponent = ({
   attributes,
