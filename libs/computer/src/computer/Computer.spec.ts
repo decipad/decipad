@@ -14,6 +14,7 @@ import { firstValueFrom } from 'rxjs';
 import { getExprRef } from '../exprRefs';
 import {
   deeperProgram,
+  getIdentifiedBlocks,
   getUnparsed,
   programContainingError,
   simplifyComputeResponse,
@@ -187,7 +188,7 @@ describe('expr refs', () => {
   it('supports expr refs', async () => {
     expect(
       await computeOnTestComputer({
-        program: getUnparsed(getExprRef('block-1'), '1 + 1'),
+        program: getIdentifiedBlocks(getExprRef('block-1'), '1 + 1'),
       })
     ).toMatchInlineSnapshot(`
       Array [
@@ -344,9 +345,9 @@ describe('tooling data', () => {
   });
 
   it('can get a statement', () => {
-    computeOnTestComputer({ program: getUnparsed('1 + 1') });
+    computeOnTestComputer({ program: getIdentifiedBlocks('1 + 1') });
 
-    expect(computer.getStatement('block-0', 0)).toMatchObject({
+    expect(computer.getStatement('block-0', 0)?.args[1]).toMatchObject({
       type: 'function-call',
     });
 

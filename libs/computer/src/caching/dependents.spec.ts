@@ -1,5 +1,5 @@
 import { getDependents } from './dependents';
-import { deeperProgram, implicitDepProgram, pillProgram } from '../testUtils';
+import { deeperProgram, implicitDepProgram } from '../testUtils';
 
 describe('getDependents', () => {
   it('finds dependents of a set of locs', () => {
@@ -29,15 +29,6 @@ describe('getDependents', () => {
         "block-1",
         "block-3",
         "block-4",
-      ]
-    `);
-  });
-
-  it('finds pill dependencies', () => {
-    expect(getDependents(pillProgram, ['block-0'])).toMatchInlineSnapshot(`
-      Array [
-        "block-0",
-        "block-1",
       ]
     `);
   });

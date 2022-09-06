@@ -1,6 +1,5 @@
 import { previousRefSymbols } from '@decipad/language';
 import { AST } from '..';
-import { getExprRefSymbol } from '../exprRefs';
 import {
   iterProgram,
   findSymbolsUsed,
@@ -19,7 +18,6 @@ export const getDependents = (
   const dependents: string[] = [];
   const dependencySymbols = new Set([
     ...getSymbolsDefinedInBlocks(program, dependentsOf),
-    ...dependentsOf.map((blockId) => getExprRefSymbol(blockId)),
     ...initialSymbols,
   ]);
 
@@ -38,7 +36,6 @@ export const getDependents = (
       if (sym != null) {
         dependencySymbols.add(sym);
       }
-      dependencySymbols.add(getExprRefSymbol(blockId));
     }
     for (const s of previousSymbols) {
       dependencySymbols.add(s);

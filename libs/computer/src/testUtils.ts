@@ -83,6 +83,16 @@ export const getUnparsed = (...blockSources: string[]): UnparsedBlock[] =>
     source,
   }));
 
+export const getIdentifiedBlocks = (...sources: string[]) =>
+  sources.map((source, i) => {
+    const parsed = wrappedParse({
+      id: `block-${i}`,
+      source,
+    }) as IdentifiedBlock;
+    expect(parsed.block).toBeDefined();
+    return parsed;
+  });
+
 export const parse = (...sources: string[]) =>
   sources.map((source, i) => {
     const parsed = wrappedParse({

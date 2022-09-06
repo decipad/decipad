@@ -25,7 +25,7 @@ import {
 } from '@decipad/editor-utils';
 import { DRAG_INLINE_RESULT } from '@decipad/editor-components';
 import { getExprRef } from '@decipad/computer';
-import { isEnabled } from '@decipad/feature-flags';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const onDropInlineResult =
   (editor: MyEditor) => (event: React.DragEvent) => {
@@ -102,7 +102,7 @@ export const onDropInlineResult =
 
           // Paragraphs can have a magic number injected with the pill
           if (block.type === ELEMENT_PARAGRAPH) {
-            if (isEnabled('EXPR_REFS')) {
+            if (isFlagEnabled('EXPR_REFS')) {
               filteredFragment.push({
                 text: getExprRef(blockId), // 🔴
                 [MARK_MAGICNUMBER]: true,

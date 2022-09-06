@@ -1,5 +1,4 @@
 import { parseOneBlock, parseOneStatement } from '@decipad/language';
-import { getExprRef } from '../exprRefs';
 import { dependencies, findAllTables } from './dependencies';
 
 it('Finds variables depended upon by a statement', () => {
@@ -14,15 +13,6 @@ it('Finds variables depended upon by a statement', () => {
     .toMatchInlineSnapshot(`
       Array [
         "Table1",
-      ]
-    `);
-});
-
-it('finds references to block IDs (expr refs)', () => {
-  expect(dependencies(parseOneStatement(getExprRef('some block id'))))
-    .toMatchInlineSnapshot(`
-      Array [
-        "exprRef_some_block_id",
       ]
     `);
 });

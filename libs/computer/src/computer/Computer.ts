@@ -26,11 +26,9 @@ import {
   Unit,
   validateResult,
   Value,
-  deserializeType,
   InjectableExternalData,
 } from '@decipad/language';
 import { anyMappingToMap, getDefined } from '@decipad/utils';
-import assert from 'assert';
 import { dequal } from 'dequal';
 import produce from 'immer';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
@@ -42,7 +40,7 @@ import {
   map,
   shareReplay,
 } from 'rxjs/operators';
-import { getExprRef, shouldExposeAsExprRef } from '../exprRefs';
+import { makeNamesFromIds } from '../exprRefs';
 import { captureException } from '../reporting';
 import {
   ComputePanic,
@@ -154,12 +152,6 @@ export const computeProgram = async (
       realm.inferContext.previousStatement = result.result.type;
       realm.interpreterRealm.previousStatementValue = value;
 
-      if (value && shouldExposeAsExprRef(result)) {
-        const pill = getExprRef(location);
-        realm.inferContext.stack.set(pill, deserializeType(result.result.type));
-        realm.interpreterRealm.stack.set(pill, value);
-      }
-
       results.push(result);
     } catch (err) {
       results.push(resultFromError(err as Error, location));
@@ -259,7 +251,7 @@ export class Computer {
             } as ComputeRequestWithExternalData)
         ),
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
-        // Compute me some computes!
+        // Compute me some computes!,
         concatMap((req) => this.computeRequest(req)),
         map((res): NotebookResults => {
           if (res.type === 'compute-panic') {
@@ -425,12 +417,16 @@ export class Computer {
   ): Promise<ComputeResponse | ComputePanic> {
     /* istanbul ignore catch */
     try {
-      assert(
-        !this.computing,
-        'the computer does not allow concurrent requests'
-      );
+      if (this.computing) {
+        throw new Error('the computer does not allow concurrent requests');
+      }
       this.computing = true;
-      const blocks = this.ingestComputeRequest(req);
+      const programWithPrettyNames = makeNamesFromIds(req.program);
+
+      const blocks = this.ingestComputeRequest({
+        ...req,
+        program: programWithPrettyNames,
+      });
       const goodBlocks = getGoodBlocks(blocks);
       const computeResults = await computeProgram(
         goodBlocks,

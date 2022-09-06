@@ -10,12 +10,11 @@ import {
   Type,
   Value,
 } from '@decipad/language';
-import type { IdentifiedResult } from '../types';
 import {
   getStatementsToEvict,
   GetStatementsToEvictArgs,
 } from '../caching/getStatementsToEvict';
-import { getExprRef } from '../exprRefs';
+import type { IdentifiedResult } from '../types';
 import { getDefinedSymbolAt, parseDefName } from '../utils';
 
 export type CacheContents = {
@@ -60,9 +59,6 @@ export class ComputationRealm {
         this.inferContext.functionDefinitions.delete(name);
       }
     }
-
-    this.interpreterRealm.stack.delete(getExprRef(blockId));
-    this.inferContext.stack.delete(getExprRef(blockId));
   }
 
   getFromCache(loc: string) {
