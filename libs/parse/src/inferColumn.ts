@@ -4,7 +4,6 @@ import {
   SerializedTypes,
 } from '@decipad/computer';
 import { TableCellSuperType, TableCellType } from '@decipad/editor-types';
-import { dequal } from 'dequal';
 import { inferType } from '.';
 import { highestTimeSpecificity } from './parseDate';
 import { SpreadsheetColumn } from './types';
@@ -62,7 +61,6 @@ export const inferColumn = async (
       } else if (
         newType.unit &&
         lastType.unit &&
-        !dequal(newType.unit, lastType.unit) &&
         !areUnitsConvertible(newType.unit, lastType.unit)
       ) {
         lastType = { kind: 'string' };

@@ -65,6 +65,7 @@ export const inferTable = async (
         inferColumn(computer, col, {
           doNotTryExpressionNumbersParse:
             options.doNotTryExpressionNumbersParse,
+          userType: options.columnTypeCoercions?.[colIndex],
         })
     )
   );

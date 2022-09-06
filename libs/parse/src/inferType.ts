@@ -50,7 +50,7 @@ export const inferType = async (
     case 'string':
       return inferText(text) ?? inferParseError(text, type.kind);
     default: {
-      if (!text.trim()) {
+      if (!text) {
         return { type: { kind: 'anything' }, coerced: text };
       }
       return (
@@ -58,7 +58,9 @@ export const inferType = async (
         inferBoolean(text) ??
         (await inferNumber(computer, text, options)) ??
         inferDate(text) ??
-        (await inferExpression(computer, text)) ??
+        (options.doNotTryExpressionNumbersParse
+          ? undefined
+          : await inferExpression(computer, text)) ??
         inferParseError(text)
       );
     }
