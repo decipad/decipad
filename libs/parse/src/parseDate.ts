@@ -66,15 +66,10 @@ export const dateFormats: Record<Time.Specificity, DateFormat[]> = {
 };
 
 const dateFormatsForSpecificity = (
-  specificity: Time.Specificity | Array<Time.Specificity>
+  specificity: Time.Specificity
 ): Record<Time.Specificity, string[]> => {
-  const specificities = Array.isArray(specificity)
-    ? specificity
-    : [specificity];
   return Object.fromEntries(
-    Object.entries(dateFormats).filter(([s]) =>
-      specificities.includes(s as Time.Specificity)
-    )
+    Object.entries(dateFormats).filter(([s]) => specificity === s)
   ) as Record<Time.Specificity, DateFormat[]>;
 };
 
@@ -86,11 +81,17 @@ interface ParseDateResult {
 
 export const parseDate = (
   value: string,
-  specificity?: Time.Specificity | Array<Time.Specificity>
+  specificity?: Time.Specificity,
+  allowedFormats?: string[]
 ): ParseDateResult | undefined => {
-  const formats = specificity
-    ? dateFormatsForSpecificity(specificity)
-    : dateFormats;
+  const formats =
+    allowedFormats && specificity
+      ? {
+          [specificity]: allowedFormats,
+        }
+      : specificity
+      ? dateFormatsForSpecificity(specificity)
+      : dateFormats;
   for (const spec of Object.keys(formats) as Array<Time.Specificity>) {
     const formatStrings = formats[spec];
     for (const format of formatStrings) {

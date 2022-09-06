@@ -9,6 +9,7 @@ import {
   All,
   Calendar,
   CheckboxSelected,
+  Code,
   DollarCircle,
   Formula,
   Number,
@@ -22,7 +23,10 @@ import { UserIconKey } from './user-icons';
 const isCurrencyUnit = (unit: Unit[] | null | undefined): boolean =>
   unit?.length === 1 && unit[0].baseSuperQuantity === 'currency';
 
-export function getTypeIcon(type: TableCellSuperType): FunctionComponent {
+export function getTypeIcon(
+  type: TableCellSuperType,
+  onExpressionEditor = false
+): FunctionComponent {
   switch (type.kind) {
     case 'date':
       return Calendar;
@@ -39,7 +43,7 @@ export function getTypeIcon(type: TableCellSuperType): FunctionComponent {
     case 'series':
       return Calendar; // only calendar for now
     case 'anything':
-      return QuestionMark;
+      return onExpressionEditor ? Code : QuestionMark;
     case 'type-error':
       return Warning;
     default:

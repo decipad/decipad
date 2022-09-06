@@ -25,9 +25,10 @@ export const coerceToDate = (
 
 export const inferDate = (
   text: string,
-  granularity?: DateGranularity
+  granularity?: DateGranularity,
+  allowedFormats?: string[]
 ): CoercibleType | undefined => {
-  const parsed = parseDate(text, granularity);
+  const parsed = parseDate(text, granularity, allowedFormats);
   if (parsed) {
     return {
       type: {

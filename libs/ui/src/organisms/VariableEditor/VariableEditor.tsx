@@ -163,7 +163,10 @@ export const VariableEditor = ({
   ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
-  const Icon = useMemo(() => (type && getTypeIcon(type)) ?? Virus, [type]);
+  const Icon = useMemo(
+    () => (type && getTypeIcon(type, true)) ?? Virus,
+    [type]
+  );
   const EditorComponent = useMemo(
     () => (type && editorComponents[type?.kind]) ?? DefaultEditor,
     [type]
