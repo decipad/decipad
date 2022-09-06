@@ -9,16 +9,27 @@ import {
   VariableSliderElement,
 } from '@decipad/editor-types';
 import {
+  hasLayoutAncestor,
   insertNodeIntoColumns,
   safeDelete,
   useElementMutatorCallback,
+  wrapIntoColumns,
 } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
-import { findNodePath, PlateEditor, serializeHtml } from '@udecode/plate';
+import {
+  findNode,
+  findNodePath,
+  moveNodes,
+  PlateEditor,
+  serializeHtml,
+} from '@udecode/plate';
 import copy from 'copy-to-clipboard';
+import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { useCallback, useState } from 'react';
+import { ComponentProps, useCallback, useState } from 'react';
+import { Editor, Path } from 'slate';
+import { ReactEditor } from 'slate-react';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -88,6 +99,52 @@ export const VariableDef: PlateComponent = ({
     'step'
   );
 
+  const path = ReactEditor.findPath(editor as ReactEditor, element);
+  const isHorizontal = hasLayoutAncestor(editor, path);
+
+  const getAxis = useCallback<
+    NonNullable<ComponentProps<typeof DraggableBlock>['getAxis']>
+  >(
+    (_, monitor) => ({
+      horizontal: monitor.getItemType() === ELEMENT_VARIABLE_DEF,
+      vertical: !isHorizontal,
+    }),
+    [isHorizontal]
+  );
+
+  const onDrop = useCallback<
+    NonNullable<ComponentProps<typeof DraggableBlock>['onDrop']>
+  >(
+    (item, _, direction) => {
+      if (direction !== 'left' && direction !== 'right') {
+        return defaultMoveNode(editor, item, element.id, direction);
+      }
+
+      Editor.withoutNormalizing(editor as Editor, () => {
+        const dragPath = findNode(editor, {
+          at: [],
+          match: { id: item.id },
+        })?.[1];
+        let dropPath: Path = [];
+
+        if (isHorizontal) {
+          if (direction === 'left') {
+            dropPath = path;
+          }
+          if (direction === 'right') {
+            dropPath = Path.next(path);
+          }
+        } else {
+          dropPath = [...path, direction === 'left' ? 0 : 1];
+          wrapIntoColumns(editor, path);
+        }
+
+        moveNodes(editor, { at: dragPath, to: dropPath });
+      });
+    },
+    [editor, element.id, isHorizontal, path]
+  );
+
   if (deleted) {
     return <></>;
   }
@@ -105,6 +162,9 @@ export const VariableDef: PlateComponent = ({
         blockKind="interactive"
         element={element}
         onDelete={onDelete}
+        accept={isHorizontal ? ELEMENT_VARIABLE_DEF : undefined}
+        getAxis={getAxis}
+        onDrop={onDrop}
       >
         <organisms.VariableEditor
           variant={element.variant}

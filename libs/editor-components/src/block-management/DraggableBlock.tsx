@@ -12,21 +12,16 @@ import {
   getStartPoint,
   hasNode,
   setSelection,
-  useDndBlock,
 } from '@udecode/plate';
 import {
   ComponentProps,
-  createContext,
   ReactNode,
   useCallback,
-  useContext,
   useRef,
   useState,
 } from 'react';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { useDnd, UseDndNodeOptions } from '../utils/useDnd';
-
-const InDraggableBlock = createContext(false);
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -35,7 +30,7 @@ type DraggableBlockProps = {
   ComponentProps<typeof organisms.DraggableBlock>,
   'blockKind' | 'onDelete'
 > &
-  Pick<UseDndNodeOptions, 'canDrop'>;
+  Pick<UseDndNodeOptions, 'accept' | 'getAxis' | 'onDrop'>;
 
 type OnDelete = (() => void) | false | undefined;
 
@@ -71,23 +66,25 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   children,
   element,
   onDelete: parentOnDelete,
-  canDrop,
+  accept,
+  getAxis,
+  onDrop,
   ...props
 }) => {
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorState();
   const readOnly = useIsEditorReadOnly();
-  const isInDraggableBlock = useContext(InDraggableBlock);
 
   const blockRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const { dragRef, dropLine, isDragging } = useDnd({
-    canDrop,
+    accept,
     element,
-    nodeRef: blockRef,
+    getAxis,
+    onDrop,
     previewRef,
+    nodeRef: blockRef,
   });
-  console.log({ dragRef, dropLine, isDragging });
 
   const onDelete = useCallback(() => {
     setDeleted(true);
@@ -111,9 +108,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
       </div>
     );
   }
-  // Nested Draggables (such as lists) do not work well enough with useDndBlock; they are very buggy.
-  // If we want this, we need to build a better dnd.
-  // if (isInDraggableBlock) return <>{children}</>;
 
   return (
     <organisms.DraggableBlock
@@ -125,9 +119,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
       isBeingDragged={isDragging}
       onDelete={parentOnDelete === false ? false : onDelete}
     >
-      <InDraggableBlock.Provider value={true}>
-        <BlockErrorBoundary>{children}</BlockErrorBoundary>
-      </InDraggableBlock.Provider>
+      <BlockErrorBoundary>{children}</BlockErrorBoundary>
     </organisms.DraggableBlock>
   );
 };

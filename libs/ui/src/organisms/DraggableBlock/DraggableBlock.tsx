@@ -18,16 +18,14 @@ export const draggingOpacity: Opacity = 0.4;
 
 const blockWrapperStyle = css({ position: 'relative' });
 const dropLineStyle = css({ position: 'absolute', width: '100%' });
+const verticalDropLineStyle = css({ width: 'auto', height: '100%', top: 0 });
 
-const dropLineEl = (
-  <div contentEditable={false} css={dropLineStyle}>
-    <DropLine />
-  </div>
-);
+const leftDropLineStyle = css({ left: 0 });
+const rightDropLineStyle = css({ right: 0 });
 
 interface DraggableBlockProps {
   readonly isBeingDragged?: boolean;
-  readonly dropLine?: 'top' | 'bottom';
+  readonly dropLine?: 'top' | 'bottom' | 'left' | 'right';
 
   readonly dragSource?: ConnectDragSource;
   readonly blockRef?: RefObject<HTMLDivElement>;
@@ -129,11 +127,28 @@ export const DraggableBlock = ({
     </EditorBlock>
   );
 
+  const dropLineEl = (
+    <div
+      contentEditable={false}
+      css={[
+        dropLineStyle,
+        dropLine === 'left' && [verticalDropLineStyle, leftDropLineStyle],
+        dropLine === 'right' && [verticalDropLineStyle, rightDropLineStyle],
+      ]}
+    >
+      <DropLine
+        variant={
+          dropLine === 'left' || dropLine === 'right' ? 'inline' : 'block'
+        }
+      />
+    </div>
+  );
+
   return (
     <div ref={blockRef} css={blockWrapperStyle}>
-      {dropLine === 'top' && dropLineEl}
+      {(dropLine === 'top' || dropLine === 'left') && dropLineEl}
       {editorBlock}
-      {dropLine === 'bottom' && dropLineEl}
+      {(dropLine === 'bottom' || dropLine === 'right') && dropLineEl}
     </div>
   );
 };

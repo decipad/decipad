@@ -1,24 +1,15 @@
 import {
-  ElementKind,
-  ELEMENT_VARIABLE_DEF,
-  ELEMENT_COLUMNS,
   elementKinds,
   MyEditor,
   useTEditorRef,
   MyElement,
+  ElementKind,
 } from '@decipad/editor-types';
-import { hasLayoutAncestor } from '@decipad/editor-utils';
 import {
-  collapseSelection,
-  DragItemNode,
+  findNode,
   focusEditor,
-  getNextNode,
-  getPreviousNode,
-  isExpanded,
-  onDropNode,
+  moveNodes,
   useDragNode,
-  UseDragNodeOptions,
-  useDropNode,
   UseDropNodeOptions,
 } from '@udecode/plate';
 import { useState } from 'react';
@@ -26,12 +17,6 @@ import { DropTargetMonitor, useDrop, XYCoord } from 'react-dnd';
 import { Path } from 'slate';
 import { ReactEditor } from 'slate-react';
 
-export declare type DropLineDirection =
-  | ''
-  | 'top'
-  | 'bottom'
-  | 'left'
-  | 'right';
 export declare type DropDirection =
   | 'top'
   | 'bottom'
@@ -39,83 +24,90 @@ export declare type DropDirection =
   | 'right'
   | undefined;
 
-export interface UseDndNodeOptions
-  extends Pick<UseDropNodeOptions, 'nodeRef' | 'canDrop'> {
-  element: MyElement;
-  previewRef?: any;
-}
+type ChangeDropDirection = (direction: DropDirection) => void;
 
-// export const DRAG_ITEM_BLOCK = 'block';
+interface DragItemNode {
+  id: string;
+  type: ElementKind;
+  getPath: () => Path;
+  [key: string]: unknown;
+}
 
 interface Axis {
   horizontal?: boolean;
   vertical?: boolean;
 }
 
+export interface UseDndNodeOptions extends Pick<UseDropNodeOptions, 'nodeRef'> {
+  accept?: UseDropNodeOptions['accept'];
+  element: MyElement;
+  previewRef?: any;
+  getAxis?: (
+    item: DragItemNode,
+    monitor: DropTargetMonitor<DragItemNode>
+  ) => Axis;
+  onDrop?: (
+    item: DragItemNode,
+    monitor: DropTargetMonitor<DragItemNode>,
+    direction: DropDirection
+  ) => void;
+}
+
 const DEFAULT_AXIS: Axis = { horizontal: false, vertical: true };
 
-const types: Record<
-  ElementKind,
-  {
-    accept?: ElementKind[];
-    axis?: Axis;
-  }
-> = {
-  // [ELEMENT_COLUMNS]: {
-  //   accept: [ELEMENT_VARIABLE_DEF],
-  // },
-  [ELEMENT_VARIABLE_DEF]: {
-    axis: {
-      horizontal: true,
-      vertical: true,
-    },
-  },
-};
-
-/**
- * {@link useDragNode} and {@link useDropNode} hooks to drag and drop a node from the editor.
- * A default preview is used to show the node being dragged, which can be customized or removed.
- * Returns the drag ref and drop line direction.
- */
 export const useDnd = ({
-  element,
+  accept = elementKinds,
   nodeRef,
+  element,
   previewRef = nodeRef,
-  canDrop,
+  getAxis = () => DEFAULT_AXIS,
+  onDrop,
 }: UseDndNodeOptions) => {
   const { id, type } = element;
 
   const editor = useTEditorRef();
 
-  // const path = ReactEditor.findPath(editor as ReactEditor, element);
-
-  // const isInsideColumns = hasLayoutAncestor(editor, path);
-
-  const [dropLine, setDropLine] = useState<DropLineDirection>('');
+  const [dropLine, setDropLine] = useState<DropDirection>();
 
   const [{ isDragging }, dragRef, preview] = useDragNode(editor, {
     id,
     type,
     item: () => ({
       id,
+      type,
+      // The `item` object is set only once when the component renders so we need `getPath` to be
+      // a function to account for path changes.
       getPath: () => ReactEditor.findPath(editor as ReactEditor, element),
     }),
   });
 
-  const [{ isOver }, drop] = useDrop<
+  const [{ canDrop, isOver }, drop] = useDrop<
     DragItemNode,
     unknown,
-    { isOver: boolean }
-  >({
-    accept: types[type]?.accept ?? elementKinds,
-    drop: (dragItem, monitor) => {
-      onDropNode(editor, { nodeRef, id, dragItem, monitor });
-    },
-    collect: (monitor) => ({
-      isOver: monitor.isOver(),
-    }),
-    hover: (item: DragItemNode, monitor: DropTargetMonitor) => {
-      if (monitor.canDrop()) {
+    { canDrop: boolean; isOver: boolean }
+  >(
+    {
+      accept,
+      drop: (item, monitor) => {
+        onDropNode(editor, {
+          id,
+          dragItem: item,
+          monitor,
+          onDrop,
+          direction: getDirection({
+            dragItem: item,
+            monitor,
+            nodeRef,
+            id,
+            axis: getAxis(item, monitor),
+          }),
+        });
+      },
+      collect: (monitor) => ({
+        canDrop: monitor.canDrop(),
+        isOver: monitor.isOver(),
+      }),
+      hover: (item: DragItemNode, monitor: DropTargetMonitor) => {
         onHoverNode({
           nodeRef,
           id,
@@ -123,14 +115,21 @@ export const useDnd = ({
           onChangeDropLine: setDropLine,
           dragItem: item,
           monitor,
-          axis: types[type]?.axis ?? DEFAULT_AXIS,
+          axis: getAxis(item, monitor),
         });
-      }
+      },
+      canDrop: (item, monitor) => {
+        return !!getDirection({
+          dragItem: item,
+          monitor,
+          nodeRef,
+          id,
+          axis: getAxis(item, monitor),
+        });
+      },
     },
-    canDrop: (item: DragItemNode, monitor: DropTargetMonitor) => {
-      return canDrop?.(item, monitor) ?? true;
-    },
-  });
+    [getAxis, id, onDrop, type]
+  );
 
   if (previewRef) {
     drop(nodeRef);
@@ -139,12 +138,13 @@ export const useDnd = ({
     preview(drop(nodeRef));
   }
 
-  // TODO: do I need this crap?
   if (!isOver && dropLine) {
-    setDropLine('');
+    // Cleanup if dragged item is not over this drop target anymore
+    setDropLine(undefined);
   }
 
   return {
+    canDrop,
     isDragging,
     isOver,
     dropLine,
@@ -152,22 +152,100 @@ export const useDnd = ({
   };
 };
 
+export const onDropNode = (
+  editor: MyEditor,
+  {
+    id,
+    dragItem,
+    monitor,
+    onDrop,
+    direction,
+  }: {
+    id: MyElement['id'];
+    dragItem: DragItemNode;
+    monitor: DropTargetMonitor;
+    direction: DropDirection;
+  } & Pick<UseDndNodeOptions, 'onDrop'>
+) => {
+  if (!direction || monitor.didDrop()) {
+    // No direction or a nested target has already handled the drop.
+    return;
+  }
+
+  focusEditor(editor);
+
+  onDrop?.(dragItem, monitor, direction) ??
+    defaultMoveNode(editor, dragItem, id, direction);
+};
+
+export const defaultMoveNode = (
+  editor: MyEditor,
+  dragItem: DragItemNode,
+  id: MyElement['id'],
+  direction: DropDirection
+) => {
+  const dragPath = dragItem.getPath();
+  let dropPath: Path | undefined;
+
+  if (direction === 'bottom') {
+    dropPath = findNode(editor, { at: [], match: { id } })?.[1];
+    if (!dropPath) return;
+
+    if (Path.equals(dragPath, Path.next(dropPath))) return;
+  }
+
+  if (direction === 'top') {
+    const nodePath = findNode(editor, { at: [], match: { id } })?.[1];
+
+    if (!nodePath) return;
+    dropPath = [...nodePath.slice(0, -1), nodePath[nodePath.length - 1] - 1];
+
+    if (Path.equals(dragPath, dropPath)) return;
+  }
+
+  if (!dropPath) {
+    return;
+  }
+
+  const before =
+    Path.isBefore(dragPath, dropPath) && Path.isSibling(dragPath, dropPath);
+  const to = before ? dropPath : Path.next(dropPath);
+
+  moveNodes(editor, {
+    at: dragPath,
+    to,
+  });
+};
+
 const onHoverNode = ({
-  dragItem,
-  monitor,
-  nodeRef,
-  onChangeDropLine,
-  dropLine,
-  id,
   axis,
+  dragItem,
+  dropLine,
+  monitor,
+  onChangeDropLine,
+  id,
+  nodeRef,
 }: {
-  dragItem: DragItemNode;
-  monitor: DropTargetMonitor;
   axis: Axis;
-} & Pick<
-  UseDropNodeOptions,
-  'nodeRef' | 'onChangeDropLine' | 'id' | 'dropLine'
->) => {
+  dragItem: DragItemNode;
+  dropLine: DropDirection;
+  monitor: DropTargetMonitor;
+  onChangeDropLine: ChangeDropDirection;
+} & Pick<UseDndNodeOptions, 'nodeRef'> &
+  Pick<MyElement, 'id'>) => {
+  const isOverCurrent = monitor.isOver({ shallow: true });
+
+  // The `onHoverNode` method is called even if `canDrop()` is false, so we need to double check if
+  // it can be dropped before doing any side effects.
+  if (!monitor.canDrop()) {
+    onChangeDropLine(undefined);
+    if (isOverCurrent) {
+      // eslint-disable-next-line no-param-reassign
+      dragItem.direction = undefined;
+    }
+    return;
+  }
+
   const direction = getDirection({
     dragItem,
     monitor,
@@ -176,41 +254,37 @@ const onHoverNode = ({
     axis,
   });
 
-  if (!direction && dropLine) {
-    onChangeDropLine('');
+  if (direction !== dropLine) {
+    onChangeDropLine(direction);
   }
 
-  if (direction && direction !== dropLine) {
-    onChangeDropLine(direction);
+  if (!isOverCurrent && dragItem.direction) {
+    onChangeDropLine(undefined);
+  }
+
+  if (isOverCurrent) {
+    // HACK: In case of nested drop targets with available directions, it avoids showing them all.
+    // By keeping track of the inner-most hovered drop target's direction, we can guarantee only
+    // this direction will be displayed to the user. Only when this target has no drop direction
+    // available will the outer target directions be displayed.
+    // eslint-disable-next-line no-param-reassign
+    dragItem.direction = direction;
   }
 };
 
-export interface GetHoverDirectionOptions {
-  dragItem: DragItemNode;
-
-  monitor: DropTargetMonitor;
-
-  /** The node ref of the node being dragged. */
-  nodeRef: any;
-
-  /** Hovering node id. */
-  id: string;
-
-  /** Posssible directions. */
-  axis: Axis;
-}
-
-/**
- * If dragging a node A over another node B:
- * get the direction of node A relative to node B.
- */
 export const getDirection = ({
   dragItem,
   id,
   monitor,
   nodeRef,
   axis,
-}: GetHoverDirectionOptions): DropDirection => {
+}: {
+  dragItem: DragItemNode;
+  id: string;
+  monitor: DropTargetMonitor;
+  nodeRef: any;
+  axis: Axis;
+}): DropDirection => {
   if (!nodeRef.current) return;
 
   const dragId = dragItem.id;
@@ -233,12 +307,8 @@ export const getDirection = ({
   const hoverClientLeft = (clientOffset as XYCoord).x - hoverBoundingRect.left;
   const hoverClientRigt = hoverBoundingRect.right - (clientOffset as XYCoord).x;
 
-  // Only perform the move when the mouse has crossed half of the items height
-  // When dragging downwards, only move when the cursor is below 50%
-  // When dragging upwards, only move when the cursor is above 50%
-
-  console.log({ axis });
-  if (axis.horizontal && hoverClientLeft < 0) {
+  // Horizontal direction is only returned up 20 pixels close to the edge.
+  if (axis.horizontal && hoverClientLeft < 20) {
     return 'left';
   }
 
@@ -246,44 +316,14 @@ export const getDirection = ({
     return 'right';
   }
 
-  // Dragging downwards
-  // if (dragId < hoverId && hoverClientY < hoverMiddleY) {
+  // Vertical direction is returned when the mouse has crossed half of the item's height.
   if (axis.vertical && hoverClientY < hoverMiddleY) {
     return 'top';
   }
 
-  // Dragging upwards
-  // if (dragId > hoverId && hoverClientY > hoverMiddleY) {
   if (axis.vertical && hoverClientY >= hoverMiddleY) {
     return 'bottom';
   }
 
   return undefined;
 };
-
-// export const getNewDirection = (
-//   previousDir: string,
-//   dir?: string
-// ): DropLineDirection => {
-//   if (!dir && previousDir) {
-//     return '';
-//   }
-
-//   if (dir === 'left' && previousDir !== 'left') {
-//     return 'left';
-//   }
-
-//   if (dir === 'right' && previousDir !== 'right') {
-//     return 'right';
-//   }
-
-//   if (dir === 'top' && previousDir !== 'top') {
-//     return 'top';
-//   }
-
-//   if (dir === 'bottom' && previousDir !== 'bottom') {
-//     return 'bottom';
-//   }
-
-//   return '';
-// };
