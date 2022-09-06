@@ -42,7 +42,7 @@ function toValue(
         case 'number':
           return new Fraction(elem as number);
         case 'date':
-          return BigInt(getDefined(parseDate(elem as string))[1]);
+          return BigInt(getDefined(parseDate(elem as string)).date.getTime());
         case 'string':
           return (elem as string) ?? '';
         default:

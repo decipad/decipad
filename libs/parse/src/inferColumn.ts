@@ -1,7 +1,7 @@
 import { SerializedTypes } from '@decipad/computer';
 import { TableCellSuperType, TableCellType } from '@decipad/editor-types';
 import { inferType } from '.';
-import { highestDateGranularity } from './date';
+import { highestTimeSpecificity } from './parseDate';
 import { SpreadsheetColumn } from './types';
 
 export const inferColumn = (
@@ -25,7 +25,7 @@ export const inferColumn = (
     } else if (newType.kind === 'date') {
       const lastDateType = lastType as SerializedTypes.Date;
       if (newType.date !== lastDateType.date) {
-        const newGranularity = highestDateGranularity(
+        const newGranularity = highestTimeSpecificity(
           lastDateType.date,
           newType.date
         );

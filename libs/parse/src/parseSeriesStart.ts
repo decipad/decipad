@@ -28,14 +28,14 @@ export const parseSeriesStart = (
       let lastError: Error | undefined;
       for (const granularityType of dateGranluarityTypes) {
         try {
-          const date = parseDate(content, granularityType.date);
-          if (date == null) {
+          const parsedDate = parseDate(content, granularityType.date);
+          if (!parsedDate) {
             throw new Error('Could not parse date');
           }
           return {
             type,
             granularity: granularityType.date,
-            value: BigInt(date[1]),
+            value: BigInt(parsedDate.date.getTime()),
           };
         } catch (err) {
           lastError = err as Error;

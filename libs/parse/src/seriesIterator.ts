@@ -21,8 +21,8 @@ export const dateIterator = (
   if (!parseResult) {
     throw new Error(`Could not parse date ${initialValue}`);
   }
-  const format = parseResult[0];
-  let v: number | Date = parseResult[1];
+  const { format } = parseResult;
+  let v: Date = parseResult.date;
   const g = dateGranularityToDateFnsDuration[granularity];
   return {
     next() {

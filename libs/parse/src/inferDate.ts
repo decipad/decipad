@@ -1,16 +1,13 @@
 import { format as formatDate } from 'date-fns';
-import { dateSpecificityFromString } from './date';
+import { Time } from '@decipad/computer';
 import { parseDate } from './parseDate';
 import { CoercibleType, DateGranularity } from './types';
 
-export const coerceToDate = (text: string): string => {
-  const parsed = parseDate(text);
-  if (!parsed) {
-    throw new Error(`don't know how to coerce "${text}" to a date`);
-  }
-  const d = parsed[1];
-  const granularity = dateSpecificityFromString(text);
-  switch (granularity) {
+export const coerceToDate = (
+  d: Date,
+  specificity: Time.Specificity
+): string => {
+  switch (specificity) {
     case 'year':
       return `date(${formatDate(d, 'yyyy')})`;
     case 'month':
@@ -30,13 +27,14 @@ export const inferDate = (
   text: string,
   granularity?: DateGranularity
 ): CoercibleType | undefined => {
-  if (parseDate(text, granularity) != null) {
+  const parsed = parseDate(text, granularity);
+  if (parsed) {
     return {
       type: {
         kind: 'date',
-        date: dateSpecificityFromString(text),
+        date: parsed.specificity,
       },
-      coerced: coerceToDate(text),
+      coerced: coerceToDate(parsed.date, parsed.specificity),
     };
   }
   return undefined;

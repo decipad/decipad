@@ -2,7 +2,6 @@ import { TableCellType } from '@decipad/editor-types';
 import Fraction, { FractionLike, ZERO } from '@decipad/fraction';
 import {
   AST,
-  Time,
   Computer,
   areUnitsConvertible,
   convertBetweenUnits,
