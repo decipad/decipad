@@ -23,12 +23,19 @@ const inferParseError = (
   coerced: text,
 });
 
+interface InferTypeOptions {
+  type?: SerializedType;
+  doNotTryExpressionNumbersParse?: boolean;
+}
+
 export const inferType = async (
   computer: Computer,
   _text: string,
-  type?: SerializedType
+  options: InferTypeOptions = {}
 ): Promise<CoercibleType> => {
   const text = _text.trim();
+
+  const { type } = options;
 
   switch (type?.kind) {
     case 'boolean':
@@ -37,7 +44,8 @@ export const inferType = async (
       return inferDate(text) ?? inferParseError(text, type.kind);
     case 'number':
       return (
-        (await inferNumber(computer, text)) ?? inferParseError(text, type.kind)
+        (await inferNumber(computer, text, options)) ??
+        inferParseError(text, type.kind)
       );
     case 'string':
       return inferText(text) ?? inferParseError(text, type.kind);
@@ -45,7 +53,7 @@ export const inferType = async (
       return (
         inferDayDate(text) ??
         inferBoolean(text) ??
-        (await inferNumber(computer, text)) ??
+        (await inferNumber(computer, text, options)) ??
         inferDate(text) ??
         (await inferExpression(computer, text)) ??
         inferParseError(text)

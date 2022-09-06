@@ -4,19 +4,28 @@ import { inferType } from '.';
 import { highestTimeSpecificity } from './parseDate';
 import { SpreadsheetColumn } from './types';
 
+interface InferColumnOptions {
+  userType?: TableCellType;
+  doNotTryExpressionNumbersParse?: boolean;
+}
+
 export const inferColumn = async (
   computer: Computer,
   column: SpreadsheetColumn,
-  userType?: TableCellType
+  options: InferColumnOptions = {}
 ): Promise<TableCellType> => {
-  let lastType: TableCellSuperType | undefined = userType;
+  let lastType: TableCellSuperType | undefined = options.userType;
 
   const coalesce = (_newType: TableCellSuperType) => {
     const newType =
       _newType.kind === 'type-error'
         ? ({ kind: 'string' } as SerializedTypes.String)
         : _newType;
-    if (!lastType || lastType.kind === 'anything') {
+    if (
+      !lastType ||
+      lastType.kind === 'anything' ||
+      lastType.kind === 'nothing'
+    ) {
       lastType = newType;
     } else if (newType.kind !== lastType.kind) {
       // inconsistent column type: default to string
@@ -57,11 +66,8 @@ export const inferColumn = async (
         coalesce({ kind: 'number', unit: null });
         break;
       case 'string': {
-        const v = value.trim();
-        if (v) {
-          // eslint-disable-next-line no-await-in-loop
-          coalesce((await inferType(computer, value)).type);
-        }
+        // eslint-disable-next-line no-await-in-loop
+        coalesce((await inferType(computer, value, options)).type);
         break;
       }
       case 'undefined':

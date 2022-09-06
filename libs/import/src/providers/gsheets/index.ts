@@ -23,7 +23,10 @@ const handleGsheetsResponse = async (
   options: ImportOptions
 ): Promise<Result.Result<'table'>> => {
   const body = (await resp.json()) as unknown as Sheet;
-  return inferTable(computer, body, options);
+  return inferTable(computer, body, {
+    ...options,
+    doNotTryExpressionNumbersParse: true,
+  });
 };
 
 const importGsheets = async (

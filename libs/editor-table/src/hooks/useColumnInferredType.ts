@@ -46,11 +46,9 @@ export const useColumnInferredType = (
   const [type, setType] = useState<TableCellSuperType>(() => element.cellType);
   const inferColumnType = useCallback(
     (editor: MyEditor): Promise<TableCellType> =>
-      inferColumn(
-        computer,
-        collectColumnData(editor, element),
-        element.cellType
-      ),
+      inferColumn(computer, collectColumnData(editor, element), {
+        userType: element.cellType,
+      }),
     [computer, element]
   );
 

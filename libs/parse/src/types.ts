@@ -4,6 +4,7 @@ import { ColIndex, TableCellType } from '@decipad/editor-types';
 export interface InferTableOptions {
   useFirstRowAsHeader?: boolean;
   columnTypeCoercions?: Record<ColIndex, TableCellType>;
+  doNotTryExpressionNumbersParse?: boolean;
 }
 
 export type SpreadsheetValue = string | boolean | number;

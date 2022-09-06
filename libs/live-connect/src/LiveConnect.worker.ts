@@ -55,7 +55,14 @@ const tryImportHere = async (
       );
       sub.notify(result);
     } catch (err) {
-      await rpc.call('notify', { subscriptionId, err });
+      console.error(
+        `subscription ${subscriptionId}: caught error while trying to import from ${sub.params.url}`,
+        err
+      );
+      await rpc.call('notify', {
+        subscriptionId,
+        error: (err as Error).message,
+      });
     } finally {
       schedule(computer, subscriptionId);
     }

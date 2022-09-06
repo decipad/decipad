@@ -26,11 +26,9 @@ export const VariableDef: InteractiveLanguageElement = {
       let expression = getNodeString(children[1]);
 
       if (element.variant === 'expression') {
-        const type = await inferType(
-          computer,
-          expression,
-          element.coerceToType
-        );
+        const type = await inferType(computer, expression, {
+          type: element.coerceToType,
+        });
         expression = type.coerced;
       }
 

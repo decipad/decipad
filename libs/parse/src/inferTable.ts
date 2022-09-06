@@ -62,7 +62,10 @@ export const inferTable = async (
     columnValues.map(
       async (col, colIndex): Promise<SerializedType> =>
         (options.columnTypeCoercions?.[colIndex] as SerializedType) ??
-        inferColumn(computer, col)
+        inferColumn(computer, col, {
+          doNotTryExpressionNumbersParse:
+            options.doNotTryExpressionNumbersParse,
+        })
     )
   );
   return {

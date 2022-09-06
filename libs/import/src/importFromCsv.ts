@@ -31,7 +31,16 @@ export const importFromCsv = async (
     });
     parser.once('end', async () => {
       isDone = true;
-      resolve(inferTable(computer, toColumnOriented(data), options));
+      try {
+        resolve(
+          await inferTable(computer, toColumnOriented(data), {
+            ...options,
+            doNotTryExpressionNumbersParse: true,
+          })
+        );
+      } catch (err) {
+        reject(err);
+      }
     });
     parser.once('error', reject);
     parser.end(source);

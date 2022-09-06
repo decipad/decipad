@@ -117,11 +117,20 @@ export const importFromUnknownJson = (
     };
   }
   if (tof === 'string') {
+    const value = (json as string).trim();
+    if (value) {
+      return {
+        type: {
+          kind: 'string',
+        },
+        value: json as string,
+      };
+    }
     return {
       type: {
-        kind: 'string',
+        kind: 'anything',
       },
-      value: json as string,
+      value: Result.UnknownValue.getData(),
     };
   }
   if (tof === 'object' && json != null) {

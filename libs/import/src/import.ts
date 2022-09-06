@@ -10,6 +10,7 @@ import { decipad, gsheets } from './providers';
 export interface ImportOptions {
   useFirstRowAsHeader?: boolean;
   columnTypeCoercions?: Record<ColIndex, TableCellType>;
+  doNotTryExpressionNumbersParse?: boolean;
 }
 
 export const tryImport = (
