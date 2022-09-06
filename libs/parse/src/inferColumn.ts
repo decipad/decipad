@@ -1,13 +1,14 @@
-import { SerializedTypes } from '@decipad/computer';
+import { Computer, SerializedTypes } from '@decipad/computer';
 import { TableCellSuperType, TableCellType } from '@decipad/editor-types';
 import { inferType } from '.';
 import { highestTimeSpecificity } from './parseDate';
 import { SpreadsheetColumn } from './types';
 
-export const inferColumn = (
+export const inferColumn = async (
+  computer: Computer,
   column: SpreadsheetColumn,
   userType?: TableCellType
-): TableCellType => {
+): Promise<TableCellType> => {
   let lastType: TableCellSuperType | undefined = userType;
 
   const coalesce = (_newType: TableCellSuperType) => {
@@ -36,6 +37,14 @@ export const inferColumn = (
           };
         }
       }
+    } else if (newType.kind === 'number') {
+      if (lastType.kind !== 'number') {
+        lastType = {
+          kind: 'string',
+        };
+      } else if (!lastType.unit && newType.unit) {
+        lastType = newType;
+      }
     }
   };
 
@@ -50,7 +59,8 @@ export const inferColumn = (
       case 'string': {
         const v = value.trim();
         if (v) {
-          coalesce(inferType(value).type);
+          // eslint-disable-next-line no-await-in-loop
+          coalesce((await inferType(computer, value)).type);
         }
         break;
       }

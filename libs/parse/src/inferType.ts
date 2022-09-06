@@ -1,4 +1,4 @@
-import type { SerializedType } from '@decipad/computer';
+import type { Computer, SerializedType } from '@decipad/computer';
 import { CoercibleType } from './types';
 import { inferBoolean } from './inferBoolean';
 import { inferDate } from './inferDate';
@@ -23,10 +23,11 @@ const inferParseError = (
   coerced: text,
 });
 
-export const inferType = (
+export const inferType = async (
+  computer: Computer,
   _text: string,
   type?: SerializedType
-): CoercibleType => {
+): Promise<CoercibleType> => {
   const text = _text.trim();
 
   switch (type?.kind) {
@@ -35,16 +36,18 @@ export const inferType = (
     case 'date':
       return inferDate(text) ?? inferParseError(text, type.kind);
     case 'number':
-      return inferNumber(text) ?? inferParseError(text, type.kind);
+      return (
+        (await inferNumber(computer, text)) ?? inferParseError(text, type.kind)
+      );
     case 'string':
       return inferText(text) ?? inferParseError(text, type.kind);
     default:
       return (
         inferDayDate(text) ??
         inferBoolean(text) ??
-        inferNumber(text) ??
+        (await inferNumber(computer, text)) ??
         inferDate(text) ??
-        inferExpression(text) ??
+        (await inferExpression(computer, text)) ??
         inferParseError(text)
       );
   }

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useEditorChange } from '@decipad/react-contexts';
+import { useComputer, useEditorChange } from '@decipad/react-contexts';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import {
   MyEditor,
@@ -42,14 +42,23 @@ const collectColumnData = (
 export const useColumnInferredType = (
   element: TableHeaderElement
 ): UseColumnInferredTypeResult => {
+  const computer = useComputer();
   const [type, setType] = useState<TableCellSuperType>(() => element.cellType);
   const inferColumnType = useCallback(
-    (editor: MyEditor): TableCellType =>
-      inferColumn(collectColumnData(editor, element), element.cellType),
-    [element]
+    (editor: MyEditor): Promise<TableCellType> =>
+      inferColumn(
+        computer,
+        collectColumnData(editor, element),
+        element.cellType
+      ),
+    [computer, element]
   );
 
-  useEditorChange(setType, inferColumnType);
+  const settleType = useCallback(async (tableCell: Promise<TableCellType>) => {
+    setType(await tableCell);
+  }, []);
+
+  useEditorChange(settleType, inferColumnType);
 
   return { type };
 };

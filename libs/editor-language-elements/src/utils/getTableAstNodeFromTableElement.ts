@@ -81,7 +81,7 @@ export const getTableAstNodeFromTableElement = async (
 
         const columnType =
           !th.cellType || th.cellType.kind === 'anything'
-            ? inferColumn(cellTexts, th.cellType)
+            ? await inferColumn(computer, cellTexts, th.cellType)
             : th.cellType;
 
         const items = await Promise.all(

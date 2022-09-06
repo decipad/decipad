@@ -14,7 +14,7 @@ import { parseElementVariableAssignment } from '../utils/parseElementVariableAss
 export const VariableDef: InteractiveLanguageElement = {
   type: ELEMENT_VARIABLE_DEF,
   getParsedBlockFromElement: weakMapMemoizeInteractiveElementOutput(
-    async (_editor: MyEditor, _computer: Computer, element: MyElement) => {
+    async (_editor: MyEditor, computer: Computer, element: MyElement) => {
       assertElementType(element, ELEMENT_VARIABLE_DEF);
 
       if (element.children.length < 2) {
@@ -26,7 +26,11 @@ export const VariableDef: InteractiveLanguageElement = {
       let expression = getNodeString(children[1]);
 
       if (element.variant === 'expression') {
-        const type = inferType(expression, element.coerceToType);
+        const type = await inferType(
+          computer,
+          expression,
+          element.coerceToType
+        );
         expression = type.coerced;
       }
 

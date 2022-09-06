@@ -1,4 +1,4 @@
-import { Result } from '@decipad/computer';
+import { Computer, Result } from '@decipad/computer';
 import { inferTable } from '@decipad/parse';
 import { getDataUrlFromSheetUrl } from './getDataUrlFromSheetUrl';
 import { Sheet } from '../../types';
@@ -18,14 +18,16 @@ const errorResult = (err: string): Result.Result => {
 };
 
 const handleGsheetsResponse = async (
+  computer: Computer,
   resp: Response,
   options: ImportOptions
 ): Promise<Result.Result<'table'>> => {
   const body = (await resp.json()) as unknown as Sheet;
-  return inferTable(body, options);
+  return inferTable(computer, body, options);
 };
 
 const importGsheets = async (
+  computer: Computer,
   _url: URL,
   options: ImportOptions
 ): Promise<Result.Result> => {
@@ -39,7 +41,11 @@ const importGsheets = async (
   if (!resp.ok) {
     return errorResult(resp.statusText);
   }
-  return handleGsheetsResponse(resp, options) as Promise<Result.Result>;
+  return handleGsheetsResponse(
+    computer,
+    resp,
+    options
+  ) as Promise<Result.Result>;
 };
 
 export const gsheets = {

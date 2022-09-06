@@ -25,8 +25,8 @@ const parsing = async (
   type: SerializedType,
   text: string,
   afterParse: (result: Result.Result) => ParseCellResult
-): ParseCellResult => {
-  const inferred = inferType(text, type);
+): Promise<ParseCellResult> => {
+  const inferred = await inferType(computer, text, type);
   if (inferred.type.kind === 'type-error') {
     return new Error(formatError(defaultLocale, inferred.type.errorCause));
   }

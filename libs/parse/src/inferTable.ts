@@ -1,4 +1,4 @@
-import type { Result, SerializedType } from '@decipad/computer';
+import type { Computer, Result, SerializedType } from '@decipad/computer';
 import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import { columnNameFromIndex } from './columnNameFromIndex';
@@ -52,15 +52,18 @@ function toValue(
   });
 }
 
-export function inferTable(
+export const inferTable = async (
+  computer: Computer,
   data: Sheet,
   options: InferTableOptions
-): Result.Result<'table'> {
+): Promise<Result.Result<'table'>> => {
   const { columnNames, columnValues } = withColumnNames(data, options);
-  const columnTypes = columnValues.map(
-    (col, colIndex): SerializedType =>
-      (options.columnTypeCoercions?.[colIndex] as SerializedType) ??
-      inferColumn(col)
+  const columnTypes = await Promise.all(
+    columnValues.map(
+      async (col, colIndex): Promise<SerializedType> =>
+        (options.columnTypeCoercions?.[colIndex] as SerializedType) ??
+        inferColumn(computer, col)
+    )
   );
   return {
     type: {
@@ -72,4 +75,4 @@ export function inferTable(
     },
     value: toValue(columnTypes, columnValues),
   };
-}
+};

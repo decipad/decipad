@@ -1,17 +1,19 @@
-import { parseOneBlock } from '@decipad/computer';
+import { Computer, parseOneExpression } from '@decipad/computer';
 import { CoercibleType } from './types';
 
-export const inferNumber = (text: string): CoercibleType | undefined => {
+export const inferNumber = async (
+  computer: Computer,
+  text: string
+): Promise<CoercibleType | undefined> => {
   try {
-    parseOneBlock(text);
-
-    return {
-      type: {
-        kind: 'number',
-        unit: null,
-      },
-      coerced: text,
-    };
+    const exp = parseOneExpression(text);
+    const type = await computer.expressionType(exp);
+    if ((await type).kind === 'number') {
+      return {
+        type,
+        coerced: text,
+      };
+    }
   } catch (err) {
     // do nothing
   }
