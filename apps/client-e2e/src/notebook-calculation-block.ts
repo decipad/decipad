@@ -1,7 +1,6 @@
 import {
   createCalculationBlockBelow,
   getCodeLineContent,
-  getCodeLines,
   getResult,
 } from './page-utils/Block';
 import {
@@ -10,6 +9,7 @@ import {
   setUp,
   waitForEditorToLoad,
 } from './page-utils/Pad';
+import { getCaretPosition } from './utils';
 
 describe('notebook calculation block', () => {
   beforeAll(() => setUp());
@@ -132,22 +132,21 @@ describe('notebook calculation block', () => {
     expect(lineAfter).toBe(brokenLine);
   });
 
-  it('Enter creates a new calculation block', async () => {
+  it('Enter moves caret to the end', async () => {
     const lineText = '3 + 7';
     await keyPress('ArrowDown');
     await createCalculationBlockBelow(lineText);
 
     lineNo += 1;
 
-    const linesBefore = await (await getCodeLines()).count();
+    await keyPress('ArrowLeft');
+    await keyPress('ArrowLeft');
+    const caretBefore = await getCaretPosition();
 
-    await keyPress('ArrowLeft');
-    await keyPress('ArrowLeft');
     await keyPress('Enter');
 
-    const linesAfter = await (await getCodeLines()).count();
-    expect(linesAfter).toBe(linesBefore + 1);
-
-    lineNo += 1;
+    const caretAfter = await getCaretPosition();
+    expect(caretBefore).toBeDefined();
+    expect(caretAfter).toBe(caretBefore! + 2);
   });
 });

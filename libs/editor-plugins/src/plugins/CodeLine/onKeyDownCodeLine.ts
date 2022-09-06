@@ -23,6 +23,7 @@ export const onKeyDownCodeLine =
       event.preventDefault();
       editor.insertText('\n');
     } else {
+      event.preventDefault();
       jumpToCodeLineEnd(editor, codeLine);
     }
   };
