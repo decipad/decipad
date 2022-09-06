@@ -15,12 +15,9 @@ export default gql`
     goalName: String
   }
 
-  extend type User {
-    fulfilledGoals: [String!]!
-  }
-
   extend type Query {
     self: User
+    selfFulfilledGoals: [String!]!
   }
 
   extend type Mutation {

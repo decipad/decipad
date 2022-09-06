@@ -4,7 +4,6 @@ import {
   User,
   GraphqlContext,
   GoalFulfilmentInput,
-  UserGoalRecord,
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { identify } from '@decipad/backend-analytics';
@@ -12,8 +11,11 @@ import { requireUser } from '../authorization';
 import timestamp from '../utils/timestamp';
 
 export default {
-  User: {
-    async fulfilledGoals(
+  Query: {
+    self(_: unknown, _args: unknown, context: GraphqlContext) {
+      return context.user;
+    },
+    async selfFulfilledGoals(
       _: unknown,
       _args: unknown,
       context: GraphqlContext
@@ -29,11 +31,6 @@ export default {
       });
 
       return result.Items.map((goal) => goal.goalName);
-    },
-  },
-  Query: {
-    self(_: unknown, _args: unknown, context: GraphqlContext) {
-      return context.user;
     },
   },
 
