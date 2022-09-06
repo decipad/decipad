@@ -14,15 +14,14 @@ import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 
 export type ComponentList = ElementKind & ('p' | 'exp' | 'code_line');
 
+interface ComponentProps {
+  text: string;
+  state: boolean;
+  type: 'creation' | 'interaction';
+}
+
 export interface StarterChecklistType {
-  items: Record<
-    ComponentList,
-    {
-      text: string;
-      state: boolean;
-      type: 'creation' | 'interaction';
-    }
-  >;
+  items: Record<ComponentList, ComponentProps>;
 }
 
 export type StarterChecklistActions = {
@@ -77,17 +76,35 @@ const initialValue: StarterChecklistType = {
 
 const StarterContext = createContext<StarterChecklistType>(initialValue);
 
-export const StarterChecklistContextProvider: FC<{
-  loaded?: boolean;
-  children?: ReactNode;
-}> = ({ loaded = true, children }) => {
-  const [checklist, checklistDispatch] = useReducer(reducer, initialValue);
+export interface StarterContextProps {
+  loaded: boolean;
+  children: ReactNode;
+  initialState: string[];
+  onStateChange: (newGoal: string) => void;
+}
+
+export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
+  loaded,
+  children,
+  initialState,
+  onStateChange,
+}) => {
+  const [checklist, checklistDispatch] = useReducer(
+    reducer,
+    initialValue,
+    (startingState) => {
+      for (const item of Object.values(startingState.items)) {
+        if (initialState.includes(item.text)) item.state = true;
+      }
+      return startingState;
+    }
+  );
   const [confettiUsed, setConfettiUsed] = useState(false);
 
   if (
+    !confettiUsed &&
     Object.values(checklist.items).filter((i) => i.state).length ===
-      Object.keys(checklist.items).length &&
-    !confettiUsed
+      Object.keys(checklist.items).length
   ) {
     confetti({
       particleCount: 150,
@@ -112,11 +129,15 @@ export const StarterChecklistContextProvider: FC<{
             type: clientEvent.action,
             element: clientEvent.props.element.type as ComponentList,
           });
+          onStateChange(
+            checklist.items[clientEvent.props.element.type as ComponentList]
+              .text
+          );
         }
       }
       analytics(clientEvent);
     },
-    [analytics, loaded, checklist.items]
+    [analytics, loaded, checklist.items, onStateChange]
   );
 
   return (

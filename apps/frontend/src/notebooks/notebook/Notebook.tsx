@@ -11,9 +11,11 @@ import {
   useState,
 } from 'react';
 import {
+  useFulfilGoalMutation,
   useGetNotebookByIdQuery,
   useRenameNotebookMutation,
   useUpdateNotebookIconMutation,
+  useUserQuery,
 } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
@@ -44,6 +46,9 @@ const Notebook: FC = () => {
   } = useRouteParams(notebooks({}).notebook);
 
   const [result] = useGetNotebookByIdQuery({ variables: { id: notebookId } });
+  const [checklistResult] = useUserQuery();
+
+  const checklistState = checklistResult.data?.selfFulfilledGoals;
 
   const { data: notebookData, error: notebookError } = result;
   const notebook = notebookData?.getPadById;
@@ -55,6 +60,7 @@ const Notebook: FC = () => {
 
   const [, renameNotebook] = useRenameNotebookMutation();
   const [, updateNotebookIcon] = useUpdateNotebookIconMutation();
+  const [, createGoal] = useFulfilGoalMutation();
 
   const handleIconChange = useCallback(
     (newIcon: string) => {
@@ -75,6 +81,17 @@ const Notebook: FC = () => {
       });
     },
     [icon, notebookId, updateNotebookIcon]
+  );
+
+  const handleChecklistStateChange = useCallback(
+    (newGoal: string) => {
+      createGoal({
+        props: {
+          goalName: newGoal,
+        },
+      }).catch((err) => console.warn(err));
+    },
+    [createGoal]
   );
 
   // Set the share toggle button to be active if the notebook has secrets
@@ -124,6 +141,8 @@ const Notebook: FC = () => {
               secret={secret}
               onEditor={setEditor}
               onDocsync={setDocsync}
+              checklistState={!checklistState ? [] : checklistState}
+              onChecklistStateChange={handleChecklistStateChange}
             />
           </Frame>
         }

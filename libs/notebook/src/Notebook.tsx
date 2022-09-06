@@ -23,6 +23,8 @@ export interface NotebookProps {
   secret?: string;
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
+  checklistState: string[];
+  onChecklistStateChange: (goal: string) => void;
 }
 
 const InsideNotebookState = ({
@@ -138,6 +140,8 @@ const NotebookWithChecklist: FC<NotebookProps> = (props) => {
   return (
     <StarterChecklistContextProvider
       loaded={loadedFromLocal || loadedFromRemote}
+      initialState={props.checklistState}
+      onStateChange={props.onChecklistStateChange}
     >
       <InsideNotebookState {...props}></InsideNotebookState>
     </StarterChecklistContextProvider>
