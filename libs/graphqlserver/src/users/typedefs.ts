@@ -11,11 +11,20 @@ export default gql`
     canComment: Boolean!
   }
 
+  input GoalFulfilmentInput {
+    goalName: String
+  }
+
+  extend type User {
+    fulfilledGoals: [String!]!
+  }
+
   extend type Query {
     self: User
   }
 
   extend type Mutation {
     updateSelf(props: UserInput!): User!
+    fulfilGoal(props: GoalFulfilmentInput!): Boolean! ## returns false if already fulfilled
   }
 `;

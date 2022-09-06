@@ -208,6 +208,11 @@ superadminactionlogs
   id *String
   expiresAt TTL
 
+usergoals
+  id *String # /user/:id/goal/#tag
+  user_id String
+  fulfilledAt Number
+
 @tables-indexes
 users
   secret *String
@@ -324,6 +329,10 @@ fileattachments
 externaldatasourcekeys
   resource_uri *String
   name byResource
+
+usergoals
+  user_id *String
+  name byUserId
 
 @queues
 sendemail

@@ -393,6 +393,18 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   externalId: string;
 }
 
+// User goals
+export interface UserGoalRecord extends TableRecordBase {
+  id: string;
+  user_id: ID;
+  goalName: string;
+  fulfilledAt: number;
+}
+
+export interface GoalFulfilmentInput {
+  goalName: string;
+}
+
 export interface ExternalKeyRecord extends TableRecordBase {
   resource_uri: string;
   access_token: string;
@@ -461,6 +473,7 @@ export interface DataTables extends EnhancedDataTables {
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
   superadminactionlogs: DataTable<SuperAdminActionLogRecord>;
+  usergoals: DataTable<UserGoalRecord>;
 }
 
 export type ConcreteRecord =
