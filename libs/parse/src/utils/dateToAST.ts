@@ -1,8 +1,8 @@
 import { AST } from '@decipad/computer';
-import { TableCellType } from '@decipad/editor-types';
+import { TableCellSuperType } from '@decipad/editor-types';
 import { astNode } from './astNode';
 
-export const dateToAST = (cellType: TableCellType, asDate: Date) => {
+export const dateToAST = (cellType: TableCellSuperType, asDate: Date) => {
   const parts: AST.Date['args'] = [];
 
   (() => {

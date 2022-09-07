@@ -37,10 +37,6 @@ interface UseEditorChangeOptions {
   selectsPromise?: boolean;
 }
 
-function isPromise<T>(p: unknown): p is Promise<T> {
-  return typeof p === 'object' && p != null && 'then' in p;
-}
-
 export function useEditorChange<T>(
   callback: (val: T) => void,
   selector: (editor: PlateEditor<MyValue>) => T | Promise<T>,
@@ -64,15 +60,9 @@ export function useEditorChange<T>(
         map(() => selector(editor)),
         filter((v) => v != null),
         selectsPromise
-          ? concatMap((v) => {
-              if (!isPromise(v)) {
-                throw new Error(
-                  'Got promise. For that you need to use the selectsPromise option'
-                );
-              }
-              return from(v as unknown as Promise<T>);
-            })
+          ? concatMap((v) => from(v as unknown as Promise<T>))
           : map(identity),
+        filter((v) => v != null),
         distinctUntilChanged(dequal)
       )
       .subscribe(callback);

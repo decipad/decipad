@@ -1,4 +1,4 @@
-import { TableCellType } from '@decipad/editor-types';
+import { TableCellSuperType, TableCellType } from '@decipad/editor-types';
 import Fraction, { FractionLike, ZERO } from '@decipad/fraction';
 import {
   AST,
@@ -65,8 +65,8 @@ const fixCellUnit = (unit: Unit[]): Unit[] => {
   });
 };
 
-export function assertCellType<Kind extends TableCellType['kind']>(
-  type: TableCellType,
+export function assertCellType<Kind extends TableCellSuperType['kind']>(
+  type: TableCellSuperType,
   kind: Kind
 ): asserts type is Extract<TableCellType, { kind: Kind }> {
   if (type.kind !== kind) {
@@ -76,7 +76,7 @@ export function assertCellType<Kind extends TableCellType['kind']>(
 
 export async function parseCell(
   computer: Computer,
-  cellType: TableCellType,
+  cellType: TableCellSuperType,
   text: string
 ): Promise<AST.Expression | Error | null> {
   if (
@@ -164,7 +164,7 @@ export const getExpression = (exp: Error | AST.Expression): AST.Expression => {
 };
 
 export const getNullReplacementValue = async (
-  cellType: TableCellType
+  cellType: TableCellSuperType
 ): Promise<AST.Expression> => {
   if (cellType.kind === 'date') {
     return dateToAST(cellType, new Date('2020-01-01'));

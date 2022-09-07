@@ -5,7 +5,6 @@ import {
   MyEditor,
   TableCellElement,
   TableCellSuperType,
-  TableCellType,
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
@@ -45,17 +44,20 @@ export const useColumnInferredType = (
   const computer = useComputer();
   const [type, setType] = useState<TableCellSuperType>(() => element.cellType);
   const inferColumnType = useCallback(
-    (editor: MyEditor): Promise<TableCellType> =>
+    (editor: MyEditor): Promise<TableCellSuperType> =>
       inferColumn(computer, collectColumnData(editor, element), {
         userType: element.cellType,
       }),
     [computer, element]
   );
 
-  const settleType = useCallback(async (tableCell: Promise<TableCellType>) => {
-    const cellType = await tableCell;
-    setType(cellType);
-  }, []);
+  const settleType = useCallback(
+    async (tableCell: Promise<TableCellSuperType>) => {
+      const cellType = await tableCell;
+      setType(cellType);
+    },
+    []
+  );
 
   useEditorChange(settleType, inferColumnType, { selectsPromise: true });
 
