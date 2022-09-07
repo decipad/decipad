@@ -5,6 +5,7 @@ import { render } from 'react-dom';
 import { GlobalStyles, LoadingLogo } from '@decipad/ui';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
+import { animateMutations } from './animateMutations';
 
 suppressWarnings();
 
@@ -33,6 +34,8 @@ if (container) {
     </StrictMode>,
     container
   );
+
+  animateMutations();
 } else {
   document.body.innerHTML = 'Fatal error: Cannot find root container element.';
 }
