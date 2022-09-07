@@ -16,7 +16,6 @@ import {
   AutocompleteName,
 } from '@decipad/computer';
 import { findNode, findNodePath } from '@udecode/plate';
-import { getDefined } from '@decipad/utils';
 import { useDataViewActions, useSortColumns } from '.';
 import { AggregationKind, Columns } from '../types';
 
@@ -35,6 +34,8 @@ interface UseDataViewReturnType {
   sortedColumns: Columns | undefined;
   selectedAggregationTypes: Array<AggregationKind | undefined>;
 }
+
+const greaterOrEqualToZero = (n: number): boolean => n >= 0;
 
 export const useDataView = ({
   editor,
@@ -69,8 +70,7 @@ export const useDataView = ({
   useEffect(() => {
     // add missing columns and remove surplus columns from data view
     if (availableColumns) {
-      const types = availableColumns[1];
-      const names = availableColumns[0];
+      const [names, types] = availableColumns;
       if (types.length !== names.length) {
         throw new Error(
           'Expected column types and names to be of the same length'
@@ -95,7 +95,7 @@ export const useDataView = ({
     availableColumns,
   });
 
-  const editorSelector = useCallback((): number[] | undefined => {
+  const selectColumnOrder = useCallback((): number[] | undefined => {
     if (!availableColumns) {
       return;
     }
@@ -111,15 +111,15 @@ export const useDataView = ({
         const [columnRow] = columnRowEntry;
         assertElementType(columnRow, ELEMENT_DATA_VIEW_TR);
         const columnHeaders = columnRow.children;
-        return columnHeaders.map((column) =>
-          getDefined(columnNames).indexOf(column.name)
-        );
+        return columnHeaders
+          .map((column) => columnNames.indexOf(column.name))
+          .filter(greaterOrEqualToZero);
       }
     }
     return undefined;
   }, [availableColumns, editor, element]);
 
-  useEditorChange(sortColumns, editorSelector, {
+  useEditorChange(sortColumns, selectColumnOrder, {
     injectObservable: columnChanges$,
   });
 
