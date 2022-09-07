@@ -1,9 +1,9 @@
 import { createContext, useContext } from 'react';
-import type { TableCellSuperType } from '../../editor-types/src';
+import type { CellValueType } from '../../editor-types/src';
 
 export type EditorTableContextValue = Readonly<{
   blockId: string;
-  cellTypes: TableCellSuperType[];
+  cellTypes: CellValueType[];
   isCollapsed: boolean;
 }>;
 

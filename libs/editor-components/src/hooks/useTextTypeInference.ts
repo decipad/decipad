@@ -1,5 +1,8 @@
-import { MyEditor, VariableDefinitionElement } from '@decipad/editor-types';
-import { SerializedType } from '@decipad/computer';
+import {
+  MyEditor,
+  CellValueType,
+  VariableDefinitionElement,
+} from '@decipad/editor-types';
 import { useComputer, useEditorChange } from '@decipad/react-contexts';
 import { useCallback, useState } from 'react';
 import { dequal } from 'dequal';
@@ -9,9 +12,9 @@ import { inferType } from '@decipad/parse';
 
 export const useTextTypeInference = (
   element: VariableDefinitionElement
-): SerializedType => {
+): CellValueType => {
   const computer = useComputer();
-  const [inferredType, setInferredType] = useState<SerializedType>(() => ({
+  const [inferredType, setInferredType] = useState<CellValueType>(() => ({
     kind: 'anything',
   }));
 

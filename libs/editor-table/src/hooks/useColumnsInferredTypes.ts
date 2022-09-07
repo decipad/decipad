@@ -4,14 +4,14 @@ import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import {
   MyEditor,
   TableCellElement,
-  TableCellSuperType,
+  CellValueType,
   TableElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
 
 interface UseColumnInferredTypeResult {
-  types: TableCellSuperType[];
+  types: CellValueType[];
 }
 
 const collectColumnData = (
@@ -51,12 +51,12 @@ export const useColumnsInferredTypes = (
   element: TableElement
 ): UseColumnInferredTypeResult => {
   const computer = useComputer();
-  const [types, setTypes] = useState<TableCellSuperType[]>(() =>
+  const [types, setTypes] = useState<CellValueType[]>(() =>
     element.children[1].children.map((th) => th.cellType)
   );
 
   const inferColumnsTypes = useCallback(
-    (editor: MyEditor): Promise<TableCellSuperType[]> => {
+    (editor: MyEditor): Promise<CellValueType[]> => {
       const columnsData = collectColumnsData(editor, element);
       const headerCells = element.children[1].children;
       return Promise.all(
@@ -71,7 +71,7 @@ export const useColumnsInferredTypes = (
   );
 
   const settleColumnTypes = useCallback(
-    async (columnTypes: Promise<TableCellSuperType[]>) => {
+    async (columnTypes: Promise<CellValueType[]>) => {
       const settledColumnTypes = await columnTypes;
       setTypes(settledColumnTypes);
     },

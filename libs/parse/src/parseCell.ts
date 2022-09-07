@@ -1,4 +1,4 @@
-import { TableCellSuperType, TableCellType } from '@decipad/editor-types';
+import { CellValueType, TableCellType } from '@decipad/editor-types';
 import Fraction, { FractionLike, ZERO } from '@decipad/fraction';
 import {
   AST,
@@ -16,7 +16,7 @@ import { dateToAST } from './utils/dateToAST';
 import { unitToAST } from './utils/unitToAST';
 import { inferType } from './inferType';
 
-type ParseCellResult = Promise<AST.Expression | Error>;
+type ParseCellResult = Promise<AST.Expression | Error | null>;
 
 const defaultLocale = 'en-US'; // TODO: make this dynamic
 
@@ -29,6 +29,9 @@ const parsing = async (
   const inferred = await inferType(computer, text, { type });
   if (inferred.type.kind === 'type-error') {
     return new Error(formatError(defaultLocale, inferred.type.errorCause));
+  }
+  if (!inferred.coerced) {
+    return null;
   }
   const parseResult = computer.parseStatement(inferred.coerced);
   if (parseResult.error) {
@@ -65,8 +68,8 @@ const fixCellUnit = (unit: Unit[]): Unit[] => {
   });
 };
 
-export function assertCellType<Kind extends TableCellSuperType['kind']>(
-  type: TableCellSuperType,
+export function assertCellType<Kind extends CellValueType['kind']>(
+  type: CellValueType,
   kind: Kind
 ): asserts type is Extract<TableCellType, { kind: Kind }> {
   if (type.kind !== kind) {
@@ -76,7 +79,7 @@ export function assertCellType<Kind extends TableCellSuperType['kind']>(
 
 export async function parseCell(
   computer: Computer,
-  cellType: TableCellSuperType,
+  cellType: CellValueType,
   text: string
 ): Promise<AST.Expression | Error | null> {
   if (
@@ -164,7 +167,7 @@ export const getExpression = (exp: Error | AST.Expression): AST.Expression => {
 };
 
 export const getNullReplacementValue = async (
-  cellType: TableCellSuperType
+  cellType: CellValueType
 ): Promise<AST.Expression> => {
   if (cellType.kind === 'date') {
     return dateToAST(cellType, new Date('2020-01-01'));

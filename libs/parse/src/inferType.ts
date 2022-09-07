@@ -1,4 +1,5 @@
 import type { Computer, SerializedType } from '@decipad/computer';
+import { CellValueType } from '@decipad/editor-types';
 import { CoercibleType } from './types';
 import { inferBoolean } from './inferBoolean';
 import { inferDate } from './inferDate';
@@ -23,7 +24,7 @@ const inferParseError = (
 });
 
 interface InferTypeOptions {
-  type?: SerializedType;
+  type?: CellValueType;
   doNotTryExpressionNumbersParse?: boolean;
 }
 
@@ -37,6 +38,8 @@ export const inferType = async (
   const { type } = options;
 
   switch (type?.kind) {
+    case 'table-formula':
+      return { type };
     case 'boolean':
       return inferBoolean(text) ?? inferParseError(text, type.kind);
     case 'date':
@@ -48,7 +51,9 @@ export const inferType = async (
       );
     case 'string':
       return inferText(text) ?? inferParseError(text, type.kind);
-    default: {
+    case 'anything':
+    case 'nothing':
+    case undefined: {
       if (!text) {
         return { type: { kind: 'anything' }, coerced: text };
       }
@@ -64,5 +69,7 @@ export const inferType = async (
         inferParseError(text)
       );
     }
+    default:
+      return { type: type ?? inferParseError(text) } as CoercibleType;
   }
 };

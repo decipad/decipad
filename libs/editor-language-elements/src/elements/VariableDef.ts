@@ -7,6 +7,7 @@ import { Computer } from '@decipad/computer';
 import { getNodeString } from '@udecode/plate';
 import { assertElementType } from '@decipad/editor-utils';
 import { inferType } from '@decipad/parse';
+import { getDefined } from '@decipad/utils';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { InteractiveLanguageElement } from '../types';
 import { parseElementVariableAssignment } from '../utils/parseElementVariableAssignment';
@@ -29,7 +30,7 @@ export const VariableDef: InteractiveLanguageElement = {
         const type = await inferType(computer, expression, {
           type: element.coerceToType,
         });
-        expression = type.coerced;
+        expression = getDefined(type.coerced);
       }
 
       return [parseElementVariableAssignment(id, variableName, expression)];

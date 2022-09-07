@@ -1,6 +1,6 @@
-import { TableCellSuperType } from '@decipad/editor-types';
+import { CellValueType } from '@decipad/editor-types';
 
 export interface Column {
   name: string;
-  cellType: TableCellSuperType;
+  cellType: CellValueType;
 }

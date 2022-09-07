@@ -3,13 +3,13 @@ import {
   Computer,
   SerializedTypes,
 } from '@decipad/computer';
-import { TableCellSuperType } from '@decipad/editor-types';
+import { CellValueType } from '@decipad/editor-types';
 import { inferType } from '.';
 import { highestTimeSpecificity } from './parseDate';
 import { SpreadsheetColumn } from './types';
 
 interface InferColumnOptions {
-  userType?: TableCellSuperType;
+  userType?: CellValueType;
   doNotTryExpressionNumbersParse?: boolean;
 }
 
@@ -17,10 +17,10 @@ export const inferColumn = async (
   computer: Computer,
   column: SpreadsheetColumn,
   options: InferColumnOptions = {}
-): Promise<TableCellSuperType> => {
-  let lastType: TableCellSuperType | undefined = options.userType;
+): Promise<CellValueType> => {
+  let lastType: CellValueType | undefined = options.userType;
 
-  const coalesce = (_newType: TableCellSuperType) => {
+  const coalesce = (_newType: CellValueType) => {
     const newType =
       _newType.kind === 'type-error'
         ? ({ kind: 'string' } as SerializedTypes.String)

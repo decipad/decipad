@@ -1,5 +1,5 @@
 import {
-  TableCellSuperType,
+  CellValueType,
   TableElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
@@ -11,7 +11,7 @@ import { useColumnsInferredTypes } from './useColumnsInferredTypes';
 
 export interface TableColumn {
   name: string;
-  cellType: TableCellSuperType;
+  cellType: CellValueType;
 }
 
 export interface TableInfo {

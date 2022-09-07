@@ -1,6 +1,6 @@
 import {
   TableCellElement,
-  TableCellSuperType,
+  CellValueType,
   TableHeaderElement,
   useTEditorRef,
 } from '@decipad/editor-types';
@@ -14,9 +14,9 @@ import { useEffect, useState } from 'react';
 
 export const useCellType = (
   element: TableCellElement | TableHeaderElement
-): TableCellSuperType | undefined => {
+): CellValueType | undefined => {
   const table = useEditorTableContext();
-  const [cellType, setCellType] = useState<TableCellSuperType | undefined>();
+  const [cellType, setCellType] = useState<CellValueType | undefined>();
   const editor = useTEditorRef();
 
   useEditorChange(

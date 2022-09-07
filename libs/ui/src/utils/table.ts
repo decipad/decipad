@@ -1,7 +1,7 @@
 import { SerializedType, SerializedTypes, Unit, Time } from '@decipad/computer';
 import type {
   SeriesType,
-  TableCellSuperType,
+  CellValueType,
   TableCellType,
 } from '@decipad/editor-types';
 import { createContext, FunctionComponent } from 'react';
@@ -24,7 +24,7 @@ const isCurrencyUnit = (unit: Unit[] | null | undefined): boolean =>
   unit?.length === 1 && unit[0].baseSuperQuantity === 'currency';
 
 export function getTypeIcon(
-  type: TableCellSuperType,
+  type: CellValueType,
   onExpressionEditor = false
 ): FunctionComponent {
   switch (type.kind) {

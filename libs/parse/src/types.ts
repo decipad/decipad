@@ -1,5 +1,4 @@
-import { SerializedType } from '@decipad/computer';
-import { ColIndex, TableCellType } from '@decipad/editor-types';
+import { ColIndex, CellValueType, TableCellType } from '@decipad/editor-types';
 
 export interface InferTableOptions {
   useFirstRowAsHeader?: boolean;
@@ -18,8 +17,8 @@ export interface Sheet {
 }
 
 export interface CoercibleType {
-  type: SerializedType;
-  coerced: string;
+  type: CellValueType;
+  coerced?: string;
 }
 
 // dates

@@ -1,4 +1,4 @@
-import type { SerializedType, SerializedTypes } from '@decipad/computer';
+import type { SerializedTypes } from '@decipad/computer';
 
 import type { EmptyText, Text } from '.';
 import type {
@@ -86,5 +86,3 @@ export interface TableInputElement extends BaseElement {
   tableData: TableData; // legacy table data
   children: [EmptyText];
 }
-
-export type TableCellSuperType = TableCellType | SerializedType;
