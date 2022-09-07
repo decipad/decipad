@@ -1,5 +1,6 @@
 import {
   createContext,
+  Dispatch,
   FC,
   ReactNode,
   useCallback,
@@ -22,12 +23,18 @@ interface ComponentProps {
 
 export interface StarterChecklistType {
   items: Record<ComponentList, ComponentProps>;
+  completed: boolean;
+  hidden: boolean;
 }
 
-export type StarterChecklistActions = {
-  type: 'element interaction' | 'element creation';
-  element: ComponentList;
-};
+export type StarterChecklistActions =
+  | {
+      type: 'element interaction' | 'element creation';
+      element: ComponentList;
+    }
+  | {
+      type: 'hide checklist' | 'complete checklist';
+    };
 
 const reducer = (
   state: StarterChecklistType,
@@ -35,21 +42,27 @@ const reducer = (
 ): StarterChecklistType => {
   const newState = { ...state };
 
-  if (newState.items[action.element].state) return newState;
-
   switch (action.type) {
     case 'element interaction':
+      if (newState.items[action.element].state) return newState;
       if (newState.items[action.element].type === 'interaction') {
         newState.items[action.element].state = true;
         return newState;
       }
       break;
     case 'element creation':
+      if (newState.items[action.element].state) return newState;
       if (newState.items[action.element].type === 'creation') {
         newState.items[action.element].state = true;
         return newState;
       }
       break;
+    case 'complete checklist':
+      newState.completed = true;
+      return newState;
+    case 'hide checklist':
+      newState.hidden = true;
+      return newState;
   }
   return state;
 };
@@ -72,14 +85,22 @@ const initialValue: StarterChecklistType = {
       type: 'creation',
     },
   },
+  completed: false,
+  hidden: false,
 };
 
-const StarterContext = createContext<StarterChecklistType>(initialValue);
+const StarterContext = createContext<{
+  checklist: StarterChecklistType;
+  checklistDispatch: Dispatch<StarterChecklistActions>;
+}>({
+  checklist: initialValue,
+  checklistDispatch: (() => {}) as Dispatch<StarterChecklistActions>,
+});
 
 export interface StarterContextProps {
   loaded: boolean;
   children: ReactNode;
-  initialState: string[];
+  initialState: [boolean, string[]];
   onStateChange: (newGoal: string) => void;
 }
 
@@ -93,12 +114,16 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
     reducer,
     initialValue,
     (startingState) => {
-      for (const item of Object.values(startingState.items)) {
-        if (initialState.includes(item.text)) item.state = true;
+      const newStarting = { ...startingState };
+      for (const item of Object.values(newStarting.items)) {
+        if (initialState[1].includes(item.text)) item.state = true;
       }
+
+      [newStarting.hidden] = initialState;
       return startingState;
     }
   );
+
   const [confettiUsed, setConfettiUsed] = useState(false);
 
   if (
@@ -141,7 +166,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
   );
 
   return (
-    <StarterContext.Provider value={checklist}>
+    <StarterContext.Provider value={{ checklist, checklistDispatch }}>
       <ClientEventsContext.Provider value={userEvents}>
         {children}
       </ClientEventsContext.Provider>

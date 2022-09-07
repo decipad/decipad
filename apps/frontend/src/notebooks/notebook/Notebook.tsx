@@ -49,6 +49,7 @@ const Notebook: FC = () => {
   const [checklistResult] = useUserQuery();
 
   const checklistState = checklistResult.data?.selfFulfilledGoals;
+  const checklistShow = checklistResult.data?.me?.hideChecklist;
 
   const { data: notebookData, error: notebookError } = result;
   const notebook = notebookData?.getPadById;
@@ -141,7 +142,10 @@ const Notebook: FC = () => {
               secret={secret}
               onEditor={setEditor}
               onDocsync={setDocsync}
-              checklistState={!checklistState ? [] : checklistState}
+              checklistState={[
+                !!checklistShow,
+                !checklistState ? [] : checklistState,
+              ]}
               onChecklistStateChange={handleChecklistStateChange}
             />
           </Frame>

@@ -44,8 +44,6 @@ export const Editor = (props: EditorProps) => {
   // Cursor remote presence
   // useCursors(editor);
 
-  const [showChecklist, setShowChecklist] = useState(true);
-
   const containerRef = useRef<HTMLDivElement>(null);
   const [changeSubject] = useState(() => new Subject<undefined>());
   const onChange = useCallback(() => {
@@ -54,7 +52,7 @@ export const Editor = (props: EditorProps) => {
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
   const { onRefChange } = useAutoAnimate();
-  const checklist = useChecklist();
+  const { checklist, checklistDispatch } = useChecklist();
 
   if (!loaded || !editor) {
     return <atoms.EditorPlaceholder />;
@@ -84,8 +82,8 @@ export const Editor = (props: EditorProps) => {
               >
                 <organisms.StarterChecklist
                   checklist={checklist}
-                  show={showChecklist}
-                  setShow={setShowChecklist}
+                  show={!checklist.hidden}
+                  setShow={() => checklistDispatch({ type: 'hide checklist' })}
                 />
                 <InsidePlate {...props} containerRef={containerRef} />
               </Plate>

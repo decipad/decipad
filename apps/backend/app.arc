@@ -49,6 +49,7 @@ users
   email String
   secret String
   encrypt true
+  hide_checklist Boolean
 
 userprofiles
   user_id *String

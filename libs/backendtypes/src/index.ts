@@ -16,6 +16,7 @@ export type User = {
   createdAt?: number | Date;
   last_login?: number;
   first_login?: number;
+  hide_checklist?: boolean;
 };
 
 export interface UserInput {

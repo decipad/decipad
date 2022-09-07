@@ -88,7 +88,7 @@ const progressWrapperStyles = css({
 export interface StarterChecklistProps {
   readonly checklist: StarterChecklistType;
   readonly show: boolean;
-  readonly setShow: (arg0: boolean) => void;
+  readonly setShow: () => void;
 }
 
 const COLLAPSED_HEIGHT = '170px';
@@ -200,7 +200,7 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
               <Button type="primaryBrand">Sign up to continue</Button>
             </div>
             <div>
-              <Button type="text" onClick={() => setShow(false)}>
+              <Button type="text" onClick={() => setShow()}>
                 Hide this forever
               </Button>
             </div>

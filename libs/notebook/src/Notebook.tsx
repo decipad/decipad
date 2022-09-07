@@ -23,7 +23,7 @@ export interface NotebookProps {
   secret?: string;
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
-  checklistState: string[];
+  checklistState: [boolean, string[]];
   onChecklistStateChange: (goal: string) => void;
 }
 

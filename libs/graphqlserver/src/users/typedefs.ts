@@ -18,6 +18,7 @@ export default gql`
   extend type Query {
     self: User
     selfFulfilledGoals: [String!]!
+    selfHideChecklist: Boolean
   }
 
   extend type Mutation {
