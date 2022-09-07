@@ -5,7 +5,6 @@ import { inferDate } from './inferDate';
 import { inferExpression } from './inferExpression';
 import { inferText } from './inferText';
 import { inferNumber } from './inferNumber';
-import { inferDayDate } from './inferDayDate';
 
 const inferParseError = (
   text: string,
@@ -54,7 +53,8 @@ export const inferType = async (
         return { type: { kind: 'anything' }, coerced: text };
       }
       return (
-        inferDayDate(text) ??
+        inferDate(text, 'month') ??
+        inferDate(text, 'day') ??
         inferBoolean(text) ??
         (await inferNumber(computer, text, options)) ??
         inferDate(text) ??
