@@ -52,7 +52,7 @@ export const Editor = (props: EditorProps) => {
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
   const { onRefChange } = useAutoAnimate();
-  const { checklist, checklistDispatch } = useChecklist();
+  const { checklist, hideChecklist } = useChecklist();
 
   if (!loaded || !editor) {
     return <atoms.EditorPlaceholder />;
@@ -83,7 +83,7 @@ export const Editor = (props: EditorProps) => {
                 <organisms.StarterChecklist
                   checklist={checklist}
                   show={!checklist.hidden}
-                  setShow={() => checklistDispatch({ type: 'hide checklist' })}
+                  setShow={hideChecklist}
                 />
                 <InsidePlate {...props} containerRef={containerRef} />
               </Plate>

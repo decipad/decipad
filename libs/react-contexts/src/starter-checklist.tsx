@@ -1,6 +1,5 @@
 import {
   createContext,
-  Dispatch,
   FC,
   ReactNode,
   useCallback,
@@ -91,17 +90,21 @@ const initialValue: StarterChecklistType = {
 
 const StarterContext = createContext<{
   checklist: StarterChecklistType;
-  checklistDispatch: Dispatch<StarterChecklistActions>;
+  hideChecklist: () => void;
 }>({
   checklist: initialValue,
-  checklistDispatch: (() => {}) as Dispatch<StarterChecklistActions>,
+  hideChecklist: () => {},
 });
 
 export interface StarterContextProps {
   loaded: boolean;
   children: ReactNode;
   initialState: [boolean, string[]];
-  onStateChange: (newGoal: string) => void;
+  onStateChange: (
+    props:
+      | { type: 'goal'; newGoal: string }
+      | { type: 'hide-checklist'; hideChecklist: boolean }
+  ) => void;
 }
 
 export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
@@ -120,7 +123,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
       }
 
       [newStarting.hidden] = initialState;
-      return startingState;
+      return newStarting;
     }
   );
 
@@ -154,10 +157,12 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
             type: clientEvent.action,
             element: clientEvent.props.element.type as ComponentList,
           });
-          onStateChange(
-            checklist.items[clientEvent.props.element.type as ComponentList]
-              .text
-          );
+          onStateChange({
+            type: 'goal',
+            newGoal:
+              checklist.items[clientEvent.props.element.type as ComponentList]
+                .text,
+          });
         }
       }
       analytics(clientEvent);
@@ -165,8 +170,13 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
     [analytics, loaded, checklist.items, onStateChange]
   );
 
+  const hideChecklist = useCallback(() => {
+    checklistDispatch({ type: 'hide checklist' });
+    onStateChange({ type: 'hide-checklist', hideChecklist: true });
+  }, [onStateChange]);
+
   return (
-    <StarterContext.Provider value={{ checklist, checklistDispatch }}>
+    <StarterContext.Provider value={{ checklist, hideChecklist }}>
       <ClientEventsContext.Provider value={userEvents}>
         {children}
       </ClientEventsContext.Provider>

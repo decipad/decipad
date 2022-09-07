@@ -16,7 +16,7 @@ export type User = {
   createdAt?: number | Date;
   last_login?: number;
   first_login?: number;
-  hide_checklist?: boolean;
+  hideChecklist?: boolean;
 };
 
 export interface UserInput {
@@ -223,6 +223,7 @@ export interface UserRecord extends TableRecordBase {
   email?: string | null;
   secret?: string;
   first_login?: number;
+  hide_checklist?: boolean;
 }
 
 export interface UserKeyRecord extends TableRecordBase {
@@ -403,7 +404,8 @@ export interface UserGoalRecord extends TableRecordBase {
 }
 
 export interface GoalFulfilmentInput {
-  goalName: string;
+  goalName?: string;
+  hideChecklist?: boolean;
 }
 
 export interface ExternalKeyRecord extends TableRecordBase {

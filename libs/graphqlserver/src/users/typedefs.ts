@@ -13,12 +13,12 @@ export default gql`
 
   input GoalFulfilmentInput {
     goalName: String
+    hideChecklist: Boolean
   }
 
   extend type Query {
     self: User
     selfFulfilledGoals: [String!]!
-    selfHideChecklist: Boolean
   }
 
   extend type Mutation {

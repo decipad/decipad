@@ -54,7 +54,6 @@ export default {
       await data.users.put(self);
 
       await identify(user.id, { fullName: self.name, email: self.email });
-
       return self;
     },
 
@@ -67,19 +66,30 @@ export default {
 
       const data = await tables();
 
-      const goalId = `/users/${user.id}/goals/${props.goalName}`;
-
-      const fulfilled = await data.usergoals.get({ id: goalId });
-      if (!fulfilled) {
-        await data.usergoals.create({
-          id: goalId,
-          user_id: user.id,
-          goalName: props.goalName,
-          fulfilledAt: timestamp(),
-        });
-        return false;
+      if (props.hideChecklist !== undefined) {
+        const self = await data.users.get({ id: user.id });
+        if (self) {
+          self.hideChecklist = props.hideChecklist;
+          await data.users.put(self);
+        }
       }
-      return true;
+
+      if (props.goalName) {
+        const goalId = `/users/${user.id}/goals/${props.goalName}`;
+
+        const fulfilled = await data.usergoals.get({ id: goalId });
+        if (!fulfilled) {
+          await data.usergoals.create({
+            id: goalId,
+            user_id: user.id,
+            goalName: props.goalName,
+            fulfilledAt: timestamp(),
+          });
+          return false;
+        }
+        return true;
+      }
+      return false;
     },
   },
 };

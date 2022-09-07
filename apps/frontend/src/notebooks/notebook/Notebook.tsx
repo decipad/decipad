@@ -49,7 +49,7 @@ const Notebook: FC = () => {
   const [checklistResult] = useUserQuery();
 
   const checklistState = checklistResult.data?.selfFulfilledGoals;
-  const checklistShow = checklistResult.data?.me?.hideChecklist;
+  const checklistShow = checklistResult.data?.self?.hideChecklist;
 
   const { data: notebookData, error: notebookError } = result;
   const notebook = notebookData?.getPadById;
@@ -85,12 +85,24 @@ const Notebook: FC = () => {
   );
 
   const handleChecklistStateChange = useCallback(
-    (newGoal: string) => {
-      createGoal({
-        props: {
-          goalName: newGoal,
-        },
-      }).catch((err) => console.warn(err));
+    (
+      props:
+        | { type: 'goal'; newGoal: string }
+        | { type: 'hide-checklist'; hideChecklist: boolean }
+    ) => {
+      if (props.type === 'goal') {
+        createGoal({
+          props: {
+            goalName: props.newGoal,
+          },
+        }).catch((err) => console.warn(err));
+      } else {
+        createGoal({
+          props: {
+            hideChecklist: props.hideChecklist,
+          },
+        });
+      }
     },
     [createGoal]
   );

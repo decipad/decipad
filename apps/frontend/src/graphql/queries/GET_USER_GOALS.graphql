@@ -1,5 +1,5 @@
 query User {
-  me {
+  self {
     hideChecklist
   }
   selfFulfilledGoals

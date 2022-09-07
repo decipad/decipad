@@ -24,7 +24,11 @@ export interface NotebookProps {
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
   checklistState: [boolean, string[]];
-  onChecklistStateChange: (goal: string) => void;
+  onChecklistStateChange: (
+    props:
+      | { type: 'goal'; newGoal: string }
+      | { type: 'hide-checklist'; hideChecklist: boolean }
+  ) => void;
 }
 
 const InsideNotebookState = ({
