@@ -45,13 +45,32 @@ const combineFormats = (a: string[], b: string[]): string[] => {
 
 // Format strings reference:
 // https://date-fns.org/v2.25.0/docs/format
-const dayFormats = ['dd-MM-yyyy', 'yyyy-MM-dd', 'dd/MM/yyyy', 'yyyy/MM/dd'];
+const dayFormats = [
+  'dd-MM-yyyy',
+  'yyyy-MM-dd',
+  'dd/MM/yyyy',
+  'yyyy/MM/dd',
+  'P',
+  'PP',
+  'PPP',
+];
 const minuteFormats = ['HH:mm', 'HHmm', 'h:m aaa', 'hh:mm aaa', 'hhmm aaa'];
 const secondFormats = ['s', 'ss'];
 const fractionSecondsFormats = ['S', 'SS', 'SSS', 'SSSS'];
 export const dateFormats: Record<Time.Specificity, DateFormat[]> = {
   year: ['yy', 'yyyy'],
-  month: ['yyyy-MM', 'MM-yyyy', 'yyyy/MM', 'MM/yyyy'],
+  month: [
+    'yyyy-MM',
+    'MM-yyyy',
+    'yyyy/MM',
+    'MM/yyyy',
+    'MMM yyyy',
+    'MMMM yyyy',
+    'MMM/yyyy',
+    'MMMM/yyyy',
+    'MMM-yyyy',
+    'MMMM-yyyy',
+  ],
   day: dayFormats,
   hour: combineFormats(dayFormats, ['HH']),
   minute: combineFormats(dayFormats, minuteFormats),
