@@ -27,7 +27,7 @@ export const DataViewColumnHeaderRow = ({
       {/* <ComponentHere!> */}
       <div>
         {availableColumns &&
-          availableColumns[0].map((availableColumnName) => {
+          availableColumns[0].map((availableColumnName, index) => {
             const matchingColumnIndex = availableColumns[0].findIndex(
               (columnName) => columnName === availableColumnName
             );
@@ -35,6 +35,7 @@ export const DataViewColumnHeaderRow = ({
             if (matchingColumnIndex !== -1) {
               return (
                 <button
+                  key={index}
                   onClick={() =>
                     onInsertColumn(
                       availableColumnName,
