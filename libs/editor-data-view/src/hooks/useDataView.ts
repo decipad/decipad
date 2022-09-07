@@ -67,8 +67,11 @@ export const useDataView = ({
       : [[], [], []];
   }
 
+  // sort column names and types according to user preferences
+
+  const [sortedColumns, setSortedColumns] = useState<Columns | undefined>();
+
   useEffect(() => {
-    // add missing columns and remove surplus columns from data view
     if (availableColumns) {
       const [names, types] = availableColumns;
       if (types.length !== names.length) {
@@ -76,18 +79,16 @@ export const useDataView = ({
           'Expected column types and names to be of the same length'
         );
       }
+
       setDataColumns(
         types.map((type, index) => ({
           type,
           name: names[index],
-        }))
+        })),
+        sortedColumns
       );
     }
-  }, [availableColumns, setDataColumns]);
-
-  // sort column names and types according to user preferences
-
-  const [sortedColumns, setSortedColumns] = useState<Columns | undefined>();
+  }, [availableColumns, setDataColumns, sortedColumns]);
 
   const sortColumns = useSortColumns({
     sortedColumns,
@@ -100,7 +101,7 @@ export const useDataView = ({
       return;
     }
     const tablePath = findNodePath(editor, element);
-    const columnNames = availableColumns[0];
+    const [columnNames] = availableColumns;
 
     if (tablePath) {
       const columnRowEntry = findNode(editor, {
