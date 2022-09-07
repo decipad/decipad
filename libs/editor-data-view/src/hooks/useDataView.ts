@@ -84,8 +84,7 @@ export const useDataView = ({
         types.map((type, index) => ({
           type,
           name: names[index],
-        })),
-        sortedColumns
+        }))
       );
     }
   }, [availableColumns, setDataColumns, sortedColumns]);
