@@ -35,6 +35,7 @@ export interface TableActions {
   onVariableNameChange: (newName: string) => void;
   setDataColumns: (columns: Column[]) => void;
   onMoveColumn: (colIndex: number, newColIndex: number) => void;
+  onInsertColumn: (columnName: string, serializedType: SerializedType) => void;
   columnChanges$: Observable<undefined>;
 }
 
@@ -182,11 +183,34 @@ export const useDataViewActions = (
     [columnChanges$, editor, element.children]
   );
 
+  const onInsertColumn = useCallback(
+    (columnName: string, serializedType: SerializedType) => {
+      const headerRow = element.children[1];
+      const headerRowPath = findNodePath(editor, headerRow);
+      if (headerRowPath) {
+        const path = [...headerRowPath, headerRow.children.length];
+        insertNodes(
+          editor,
+          {
+            id: nanoid(),
+            type: ELEMENT_DATA_VIEW_TH,
+            cellType: serializedType,
+            name: columnName,
+            children: [{ text: '' }],
+          },
+          { at: path }
+        );
+      }
+    },
+    [editor, element.children]
+  );
+
   return {
     onDelete,
     onVariableNameChange,
     setDataColumns,
     onMoveColumn,
+    onInsertColumn,
     columnChanges$: columnChanges$.asObservable(),
   };
 };

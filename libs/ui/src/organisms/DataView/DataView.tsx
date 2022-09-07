@@ -1,6 +1,7 @@
 import { Children, FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
+import { SerializationType } from 'child_process';
 import {
   AvailableSwatchColor,
   TableStyleContext,

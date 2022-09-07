@@ -29,7 +29,9 @@ interface UseDataViewReturnType {
   variableNames: AutocompleteName[];
   tableName: string;
   onDelete: () => void;
+  onInsertColumn: (name: string, serializedType: SerializedType) => void;
   onVariableNameChange: (newName: string) => void;
+  columnNames: string[] | undefined;
   sortedColumns: Columns | undefined;
   selectedAggregationTypes: Array<AggregationKind | undefined>;
 }
@@ -38,8 +40,13 @@ export const useDataView = ({
   editor,
   element,
 }: UseDataViewProps): UseDataViewReturnType => {
-  const { onDelete, onVariableNameChange, setDataColumns, columnChanges$ } =
-    useDataViewActions(editor, element);
+  const {
+    onDelete,
+    onInsertColumn,
+    onVariableNameChange,
+    setDataColumns,
+    columnChanges$,
+  } = useDataViewActions(editor, element);
 
   const tableName = element.varName || '';
 
@@ -122,8 +129,10 @@ export const useDataView = ({
     variableNames,
     tableName,
     onDelete,
+    onInsertColumn,
     onVariableNameChange,
     sortedColumns,
+    columnNames,
     selectedAggregationTypes,
   };
 };
