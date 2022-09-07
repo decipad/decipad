@@ -1,10 +1,10 @@
-/* eslint-disable no-param-reassign */
 const isHtmlElement = (node: Node): node is HTMLElement => {
   return node instanceof HTMLElement && !(node instanceof Text);
 };
 
 let initialized = false;
 let animating = false;
+let observer: MutationObserver;
 
 const animatingNodes = new WeakMap<Node, true>();
 
@@ -75,7 +75,7 @@ const onMutation: MutationCallback = (mutations: MutationRecord[]) => {
 };
 
 const observe = (root: Node) => {
-  const observer = new MutationObserver(onMutation);
+  observer = new MutationObserver(onMutation);
   observer.observe(root, {
     subtree: true,
     // childList: true,
@@ -104,4 +104,11 @@ export const animateMutations = () => {
   }
   schedule();
   initialized = true;
+};
+
+export const stopAnimatingMutations = () => {
+  if (observer) {
+    observer.disconnect();
+  }
+  initialized = false;
 };
