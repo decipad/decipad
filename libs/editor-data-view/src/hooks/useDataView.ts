@@ -31,7 +31,7 @@ interface UseDataViewReturnType {
   onDelete: () => void;
   onInsertColumn: (name: string, serializedType: SerializedType) => void;
   onVariableNameChange: (newName: string) => void;
-  columnNames: string[] | undefined;
+  availableColumns: Columns | undefined;
   sortedColumns: Columns | undefined;
   selectedAggregationTypes: Array<AggregationKind | undefined>;
 }
@@ -54,21 +54,23 @@ export const useDataView = ({
 
   const result = useResult(element.id)?.result;
 
-  let data: Interpreter.ResultTable | undefined;
-  let columnNames: string[] | undefined;
-  let columnTypes: SerializedType[] | undefined;
+  let availableColumns: Columns | undefined;
 
   if (result?.type.kind === 'table' && result.value) {
-    data = result.value as Interpreter.ResultTable;
-    columnNames = result?.type.columnNames;
-    columnTypes = result?.type.columnTypes;
+    availableColumns = result
+      ? [
+          [...result.type.columnNames],
+          [...result.type.columnTypes],
+          [...(result.value as Interpreter.ResultTable)],
+        ]
+      : [[], [], []];
   }
 
   useEffect(() => {
     // add missing columns and remove surplus columns from data view
-    if (columnTypes && columnNames) {
-      const types = columnTypes;
-      const names = columnNames;
+    if (availableColumns) {
+      const types = availableColumns[1];
+      const names = availableColumns[0];
       if (types.length !== names.length) {
         throw new Error(
           'Expected column types and names to be of the same length'
@@ -81,25 +83,25 @@ export const useDataView = ({
         }))
       );
     }
-  }, [columnNames, columnTypes, setDataColumns]);
+  }, [availableColumns, setDataColumns]);
 
   // sort column names and types according to user preferences
 
   const [sortedColumns, setSortedColumns] = useState<Columns | undefined>();
 
   const sortColumns = useSortColumns({
-    columnNames,
-    columnTypes,
-    data,
     sortedColumns,
     setSortedColumns,
+    availableColumns,
   });
 
   const editorSelector = useCallback((): number[] | undefined => {
-    if (!columnTypes || !columnNames) {
+    if (!availableColumns) {
       return;
     }
     const tablePath = findNodePath(editor, element);
+    const columnNames = availableColumns[0];
+
     if (tablePath) {
       const columnRowEntry = findNode(editor, {
         at: tablePath,
@@ -115,7 +117,7 @@ export const useDataView = ({
       }
     }
     return undefined;
-  }, [columnNames, columnTypes, editor, element]);
+  }, [availableColumns, editor, element]);
 
   useEditorChange(sortColumns, editorSelector, {
     injectObservable: columnChanges$,
@@ -132,7 +134,7 @@ export const useDataView = ({
     onInsertColumn,
     onVariableNameChange,
     sortedColumns,
-    columnNames,
+    availableColumns,
     selectedAggregationTypes,
   };
 };

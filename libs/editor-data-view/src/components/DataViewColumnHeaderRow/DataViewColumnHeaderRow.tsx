@@ -21,10 +21,11 @@ export const DataViewColumnHeaderRow: PlateComponent = ({
 
   assertElementType(aboveElement, ELEMENT_DATA_VIEW);
 
-  const { onDelete, onInsertColumn, sortedColumns, columnNames } = useDataView({
-    editor,
-    element: aboveElement,
-  });
+  const { onDelete, onInsertColumn, sortedColumns, availableColumns } =
+    useDataView({
+      editor,
+      element: aboveElement,
+    });
 
   return (
     <atoms.DataViewColumnHeaderRow
@@ -32,7 +33,7 @@ export const DataViewColumnHeaderRow: PlateComponent = ({
       onInsertColumn={onInsertColumn}
       onDeleteColumn={onDelete}
       sortedColumns={sortedColumns}
-      columnNames={columnNames}
+      availableColumns={availableColumns}
     >
       {children}
     </atoms.DataViewColumnHeaderRow>

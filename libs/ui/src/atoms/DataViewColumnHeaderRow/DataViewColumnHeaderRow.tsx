@@ -10,7 +10,7 @@ export interface DataViewColumnHeaderRowProps {
   onInsertColumn: (name: string, serializedType: SerializedType) => void;
   onDeleteColumn: () => void;
   sortedColumns: Columns | undefined;
-  columnNames: string[] | undefined;
+  availableColumns: Columns | undefined;
   attributes?: PlateComponentAttributes;
   children?: ReactNode;
 }
@@ -18,44 +18,36 @@ export interface DataViewColumnHeaderRowProps {
 export const DataViewColumnHeaderRow = ({
   attributes,
   children,
-  sortedColumns,
   onInsertColumn,
-  columnNames,
+  availableColumns,
 }: DataViewColumnHeaderRowProps): ReturnType<FC> => {
   return (
     <tr {...attributes} contentEditable={false}>
       {children}
       {/* <ComponentHere!> */}
       <div>
-        {sortedColumns &&
-          columnNames
-            ?.filter((columnName) => {
-              return !sortedColumns[0].find(
-                (sortedColumnName) => sortedColumnName === columnName
-              );
-            })
-            .map((filteredSortedColumnName) => {
-              const matchingSortedColumnIndex = sortedColumns[0].findIndex(
-                (sortedColumnName) =>
-                  sortedColumnName === filteredSortedColumnName
-              );
+        {availableColumns &&
+          availableColumns[0].map((availableColumnName) => {
+            const matchingColumnIndex = availableColumns[0].findIndex(
+              (columnName) => columnName === availableColumnName
+            );
 
-              if (matchingSortedColumnIndex !== -1) {
-                return (
-                  <button
-                    onClick={() =>
-                      onInsertColumn(
-                        filteredSortedColumnName,
-                        sortedColumns[1][matchingSortedColumnIndex]
-                      )
-                    }
-                  >
-                    {filteredSortedColumnName}
-                  </button>
-                );
-              }
-              return null;
-            })}
+            if (matchingColumnIndex !== -1) {
+              return (
+                <button
+                  onClick={() =>
+                    onInsertColumn(
+                      availableColumnName,
+                      availableColumns[1][matchingColumnIndex]
+                    )
+                  }
+                >
+                  {availableColumnName}
+                </button>
+              );
+            }
+            return null;
+          })}
       </div>
     </tr>
   );

@@ -187,6 +187,7 @@ export const useDataViewActions = (
     (columnName: string, serializedType: SerializedType) => {
       const headerRow = element.children[1];
       const headerRowPath = findNodePath(editor, headerRow);
+
       if (headerRowPath) {
         const path = [...headerRowPath, headerRow.children.length];
         insertNodes(
