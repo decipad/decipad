@@ -55,7 +55,7 @@ export const startNotebook = async (
     )
     .subscribe((result: IdentifiedResult | IdentifiedError | undefined) => {
       if (result) {
-        const identifier = computer.getIdentifierInBlock(blockId);
+        const identifier = computer.getDefinedSymbolInBlock(blockId);
         if (result.type === 'computer-parse-error') {
           onError(new Error(result.error.message));
         } else if (result.type === 'computer-result') {

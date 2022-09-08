@@ -305,7 +305,7 @@ export class Computer {
     );
   }
 
-  getIdentifierInBlock(blockId: string): string | undefined {
+  getDefinedSymbolInBlock(blockId: string): string | undefined {
     const parsed = this.previouslyParsed.find((p) => p.id === blockId);
     if (parsed && parsed.type === 'identified-block') {
       const firstNode = parsed.block.args[0];
