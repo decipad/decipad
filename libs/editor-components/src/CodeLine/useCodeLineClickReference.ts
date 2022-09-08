@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
-import { Computer } from '@decipad/computer';
+import { Computer, parseBlock } from '@decipad/computer';
 import { MyEditor } from '@decipad/editor-types';
-import { parseBlock } from '@decipad/language';
 import { useComputer } from '@decipad/react-contexts';
 
 export const useCodeLineClickReference = (
@@ -63,7 +62,7 @@ const getVariableName = (computer: Computer, elementId: string) => {
 };
 
 const getClickedInlineDef = (ev: MouseEvent): string => {
-  const target = ev.target;
+  const { target } = ev;
   const inlineNumberEl =
     target instanceof HTMLElement ? getInlineElementParent(target) : null;
 
