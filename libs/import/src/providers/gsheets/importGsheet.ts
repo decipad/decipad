@@ -1,21 +1,23 @@
 import { Computer, Result } from '@decipad/computer';
 import { inferTable } from '@decipad/parse';
-import { Sheet } from '../../types';
+import { ImportResult, Sheet } from '../../types';
 import { ImportOptions } from '../../import';
 import { getSheetMeta } from './getSheetMeta';
 import { getSheetRequestDataFromUrl } from './getSheetRequestDataFromUrl';
 import { getDataUrlFromSheetMeta } from './getDataUrlFromSheetUrl';
 
-const errorResult = (err: string): Result.Result => {
+const errorResult = (err: string): ImportResult => {
   return {
-    type: {
-      kind: 'type-error',
-      errorCause: {
-        errType: 'free-form',
-        message: err,
+    result: {
+      type: {
+        kind: 'type-error',
+        errorCause: {
+          errType: 'free-form',
+          message: err,
+        },
       },
+      value: Result.UnknownValue.getData(),
     },
-    value: Result.UnknownValue.getData(),
   };
 };
 
@@ -35,7 +37,7 @@ export const importGsheet = async (
   computer: Computer,
   importURL: URL,
   options: ImportOptions
-): Promise<Result.Result> => {
+): Promise<ImportResult> => {
   const { sheetId, gid } = getSheetRequestDataFromUrl(importURL);
   const meta = await getSheetMeta(sheetId);
   const url = await getDataUrlFromSheetMeta(sheetId, gid, meta);
@@ -48,9 +50,17 @@ export const importGsheet = async (
   if (!resp.ok) {
     return errorResult(resp.statusText);
   }
-  return handleGsheetsResponse(
+  const result = (await handleGsheetsResponse(
     computer,
     resp,
     options
-  ) as Promise<Result.Result>;
+  )) as Result.Result;
+
+  return {
+    meta: {
+      title: meta.properties.title,
+      importedAt: new Date(),
+    },
+    result,
+  };
 };

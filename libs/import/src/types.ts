@@ -28,3 +28,14 @@ export type SpreadsheetColumn = SpreadsheetValue[];
 export interface Sheet {
   values: SpreadsheetColumn[];
 }
+
+export interface ImportResultMeta {
+  title?: string;
+  sourceUrl?: URL;
+  importedAt?: Date;
+}
+
+export interface ImportResult {
+  meta?: ImportResultMeta;
+  result: Result.Result;
+}

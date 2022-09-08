@@ -58,7 +58,7 @@ export const startNotebook = async (
         if (result.type === 'computer-parse-error') {
           onError(new Error(result.error.message));
         } else if (result.type === 'computer-result') {
-          subscription.notify(result.result);
+          subscription.notify({ result: result.result });
         }
       }
     });

@@ -55,14 +55,21 @@ export const useLiveConnection = (
   });
 
   useEffect(() => {
-    if (result && result.value != null && typeof result.value !== 'symbol') {
-      const injectable = resultToInjectableExternalData(result);
-      computer.pushExternalDataUpdate(blockId, injectable);
+    if (result) {
+      const computerResult = result.result;
+      if (
+        computerResult.value != null &&
+        typeof computerResult.value !== 'symbol'
+      ) {
+        const injectable = resultToInjectableExternalData(computerResult);
+        computer.pushExternalDataUpdate(blockId, injectable);
+      }
     }
+
     return () => {
       computer.pushExternalDataDelete(blockId);
     };
   }, [blockId, computer, result]);
 
-  return { error, result };
+  return { error, result: result?.result };
 };
