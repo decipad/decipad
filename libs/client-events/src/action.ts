@@ -1,4 +1,4 @@
-import { BaseElement, ElementKind } from '@decipad/editor-types';
+import { BaseElement } from '@decipad/editor-types';
 
 type Action =
   // Notebook operations
@@ -13,7 +13,7 @@ type Action =
   | { action: 'notebook get inspiration link clicked'; props?: undefined }
   | { action: 'notebook help link clicked'; props?: undefined }
   | { action: 'notebook code error docs link clicked'; props?: undefined }
-  | { action: 'slash command'; props: { command: ElementKind } }
+  | { action: 'slash command'; props: { command: string } }
   | { action: 'element interaction'; props: { element: BaseElement } }
   | { action: 'element creation'; props: { element: BaseElement } };
 

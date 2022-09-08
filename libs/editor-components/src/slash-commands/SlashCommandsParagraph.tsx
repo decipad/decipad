@@ -8,7 +8,7 @@ import {
   isCollapsed,
   setSelection,
 } from '@udecode/plate';
-import { organisms } from '@decipad/ui';
+import { SlashCommandsMenu } from '@decipad/ui';
 import {
   ElementKind,
   PlateComponent,
@@ -110,7 +110,7 @@ export const SlashCommandsParagraph = (computer: Computer): PlateComponent =>
               userSelect: 'none',
             }}
           >
-            <organisms.SlashCommandsMenu
+            <SlashCommandsMenu
               onExecute={(command) => {
                 execute({
                   editor,

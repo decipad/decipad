@@ -5,6 +5,7 @@ import {
   GraphCacheConfig,
   Pad,
   WithTypename,
+  Workspace,
 } from './generated';
 import * as schema from './schema.generated.json';
 
@@ -17,7 +18,7 @@ const addNotebookToItsWorkspace = (
     (data) => {
       data?.workspaces
         .find(({ id }) => notebook.workspace?.id === id)
-        ?.pads.items.push(notebook);
+        ?.pads.items.push(notebook as Pad);
       return data;
     }
   );
@@ -42,7 +43,7 @@ export const graphCacheConfig: GraphCacheConfig = {
         cache.updateQuery<GetWorkspacesQuery>(
           { query: GetWorkspacesDocument },
           (data) => {
-            data?.workspaces.push(result.createWorkspace);
+            data?.workspaces.push(result.createWorkspace as Workspace);
             return data;
           }
         );
