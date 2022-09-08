@@ -85,8 +85,6 @@ export const Editor = (props: EditorProps) => {
               >
                 <organisms.StarterChecklist
                   checklist={checklist}
-                  show={!checklist.hidden}
-                  completed={checklist.completed}
                   setShow={hideChecklist}
                 />
                 <InsidePlate {...props} containerRef={containerRef} />

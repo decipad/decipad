@@ -87,8 +87,6 @@ const progressWrapperStyles = css({
 
 export interface StarterChecklistProps {
   readonly checklist: StarterChecklistType;
-  readonly show: boolean;
-  readonly completed: boolean;
   readonly setShow: () => void;
 }
 
@@ -96,15 +94,13 @@ const COLLAPSED_HEIGHT = '170px';
 
 export const StarterChecklist: FC<StarterChecklistProps> = ({
   checklist,
-  show,
   setShow,
-  completed,
 }) => {
-  const [hide, setHide] = useState(completed);
+  const [hide, setHide] = useState(checklist.completed);
 
   useEffect(() => {
-    setHide(completed);
-  }, [completed]);
+    setHide(checklist.completed);
+  }, [checklist.completed]);
 
   const GetPercentage = () => {
     return (
@@ -114,7 +110,7 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
     );
   };
 
-  if (!show) return <></>;
+  if (checklist.hidden) return <></>;
 
   return (
     <div css={[wrapperStyles, hide && { height: COLLAPSED_HEIGHT }]}>

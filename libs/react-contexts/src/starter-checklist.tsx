@@ -137,6 +137,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
 
   if (
     !checklist.completed &&
+    !checklist.hidden &&
     !confettiUsed &&
     Object.values(checklist.items).filter((i) => i.state).length ===
       Object.keys(checklist.items).length
