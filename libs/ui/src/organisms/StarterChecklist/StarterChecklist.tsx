@@ -1,7 +1,7 @@
 import { StarterChecklistType } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { nanoid } from 'nanoid';
-import { FC, useState } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { Button } from '../../atoms';
 import { Caret, CheckboxSelected, CheckboxUnselected } from '../../icons';
 import {
@@ -88,6 +88,7 @@ const progressWrapperStyles = css({
 export interface StarterChecklistProps {
   readonly checklist: StarterChecklistType;
   readonly show: boolean;
+  readonly completed: boolean;
   readonly setShow: () => void;
 }
 
@@ -97,8 +98,13 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
   checklist,
   show,
   setShow,
+  completed,
 }) => {
-  const [hide, setHide] = useState(false);
+  const [hide, setHide] = useState(completed);
+
+  useEffect(() => {
+    setHide(completed);
+  }, [completed]);
 
   const GetPercentage = () => {
     return (

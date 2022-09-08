@@ -123,9 +123,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
         if (initialState[2].includes(item.text)) item.state = true;
       }
 
-      newStarting.hidden = initialState[0]
-      newStarting.completed = initialState[1]
-      console.log(newStarting);
+      [newStarting.hidden, newStarting.completed] = initialState;
       return newStarting;
     }
   );
@@ -143,6 +141,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
     });
     setConfettiUsed(true);
     onStateChange({ type: 'complete-checklist', completeChecklist: true });
+    checklistDispatch({ type: 'complete checklist' });
   }
 
   const analytics = useContext(ClientEventsContext);

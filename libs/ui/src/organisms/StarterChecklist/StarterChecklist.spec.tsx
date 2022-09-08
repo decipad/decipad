@@ -22,11 +22,18 @@ const testChecklist: StarterChecklistType = {
       type: 'creation',
     },
   },
+  hidden: false,
+  completed: false,
 };
 
 it('renders the full checklist menu', () => {
   const { getByText } = render(
-    <StarterChecklist show={true} setShow={noop} checklist={testChecklist} />
+    <StarterChecklist
+      show={true}
+      setShow={noop}
+      checklist={testChecklist}
+      completed={false}
+    />
   );
 
   expect(getByText('Widget text')).toBeVisible();
@@ -36,7 +43,12 @@ it('renders the full checklist menu', () => {
 
 it('shows text NOT crossed out when state is false', () => {
   const { getByText } = render(
-    <StarterChecklist show={true} setShow={noop} checklist={testChecklist} />
+    <StarterChecklist
+      show={true}
+      setShow={noop}
+      checklist={testChecklist}
+      completed={false}
+    />
   );
 
   expect(getByText('Widget text')).not.toHaveStyle(
@@ -55,7 +67,12 @@ it('shows text crossed out when state is true', () => {
   crossedChecklist.items.exp.state = true;
 
   const { getByText } = render(
-    <StarterChecklist show={true} setShow={noop} checklist={crossedChecklist} />
+    <StarterChecklist
+      show={true}
+      setShow={noop}
+      checklist={crossedChecklist}
+      completed={false}
+    />
   );
 
   expect(getByText('Widget text')).toHaveStyle(
@@ -71,7 +88,12 @@ it('shows text crossed out when state is true', () => {
 
 it('collapses when "Starter Checklist" is clicked', () => {
   const { getByText } = render(
-    <StarterChecklist show={true} setShow={noop} checklist={testChecklist} />
+    <StarterChecklist
+      show={true}
+      setShow={noop}
+      checklist={testChecklist}
+      completed={false}
+    />
   );
 
   getByText('Starter Checklist').click();

@@ -21,9 +21,12 @@ const args: StarterChecklistProps = {
         type: 'creation',
       },
     },
+    completed: false,
+    hidden: false,
   },
   show: true,
   setShow: noop,
+  completed: false,
 };
 
 export default {
