@@ -14,6 +14,7 @@ export default gql`
   input GoalFulfilmentInput {
     goalName: String
     hideChecklist: Boolean
+    completeChecklist: Boolean
   }
 
   extend type Query {

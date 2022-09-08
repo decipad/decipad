@@ -81,6 +81,7 @@ export enum ExternalProvider {
 }
 
 export type GoalFulfilmentInput = {
+  completeChecklist?: InputMaybe<Scalars['Boolean']>;
   goalName?: InputMaybe<Scalars['String']>;
   hideChecklist?: InputMaybe<Scalars['Boolean']>;
 };
@@ -597,6 +598,7 @@ export type TagRecord = {
 
 export type User = {
   __typename?: 'User';
+  completeChecklist?: Maybe<Scalars['Boolean']>;
   createdAt?: Maybe<Scalars['DateTime']>;
   email?: Maybe<Scalars['String']>;
   hideChecklist?: Maybe<Scalars['Boolean']>;
@@ -765,7 +767,7 @@ export type GetNotebookTopbarQuery = { __typename?: 'Query', getPadById?: { __ty
 export type UserQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type UserQuery = { __typename?: 'Query', selfFulfilledGoals: Array<string>, self?: { __typename?: 'User', hideChecklist?: boolean | null } | null };
+export type UserQuery = { __typename?: 'Query', selfFulfilledGoals: Array<string>, self?: { __typename?: 'User', hideChecklist?: boolean | null, completeChecklist?: boolean | null } | null };
 
 export type WorkspaceSwitcherWorkspaceFragment = { __typename?: 'Workspace', id: string, name: string };
 
@@ -1017,6 +1019,7 @@ export const UserDocument = gql`
     query User {
   self {
     hideChecklist
+    completeChecklist
   }
   selfFulfilledGoals
 }
@@ -1233,6 +1236,7 @@ export type GraphCacheResolvers = {
     workspaceId?: GraphCacheResolver<WithTypename<TagRecord>, Record<string, never>, Scalars['ID'] | string>
   },
   User?: {
+    completeChecklist?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['Boolean'] | string>,
     createdAt?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['DateTime'] | string>,
     email?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['String'] | string>,
     hideChecklist?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['Boolean'] | string>,

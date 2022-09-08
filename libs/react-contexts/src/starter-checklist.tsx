@@ -99,11 +99,12 @@ const StarterContext = createContext<{
 export interface StarterContextProps {
   loaded: boolean;
   children: ReactNode;
-  initialState: [boolean, string[]];
+  initialState: [boolean, boolean, string[]];
   onStateChange: (
     props:
       | { type: 'goal'; newGoal: string }
       | { type: 'hide-checklist'; hideChecklist: boolean }
+      | { type: 'complete-checklist'; completeChecklist: boolean }
   ) => void;
 }
 
@@ -119,10 +120,12 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
     (startingState) => {
       const newStarting = { ...startingState };
       for (const item of Object.values(newStarting.items)) {
-        if (initialState[1].includes(item.text)) item.state = true;
+        if (initialState[2].includes(item.text)) item.state = true;
       }
 
-      [newStarting.hidden] = initialState;
+      newStarting.hidden = initialState[0]
+      newStarting.completed = initialState[1]
+      console.log(newStarting);
       return newStarting;
     }
   );
@@ -130,6 +133,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
   const [confettiUsed, setConfettiUsed] = useState(false);
 
   if (
+    !checklist.completed &&
     !confettiUsed &&
     Object.values(checklist.items).filter((i) => i.state).length ===
       Object.keys(checklist.items).length
@@ -138,6 +142,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
       particleCount: 150,
     });
     setConfettiUsed(true);
+    onStateChange({ type: 'complete-checklist', completeChecklist: true });
   }
 
   const analytics = useContext(ClientEventsContext);

@@ -1,4 +1,4 @@
-import { gql } from 'apollo-server-lambda'
+import { gql } from 'apollo-server-lambda';
 
 export default gql`
   type User {
@@ -8,6 +8,7 @@ export default gql`
     image: String
     createdAt: DateTime
     hideChecklist: Boolean
+    completeChecklist: Boolean
   }
 
   enum PermissionType {

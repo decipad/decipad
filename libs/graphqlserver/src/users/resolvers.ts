@@ -74,6 +74,14 @@ export default {
         }
       }
 
+      if (props.completeChecklist !== undefined) {
+        const self = await data.users.get({ id: user.id });
+        if (self) {
+          self.completeChecklist = props.completeChecklist;
+          await data.users.put(self);
+        }
+      }
+
       if (props.goalName) {
         const goalId = `/users/${user.id}/goals/${props.goalName}`;
 

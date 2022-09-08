@@ -50,6 +50,7 @@ const Notebook: FC = () => {
 
   const checklistState = checklistResult.data?.selfFulfilledGoals;
   const checklistShow = checklistResult.data?.self?.hideChecklist;
+  const checklistComplete = checklistResult.data?.self?.completeChecklist;
 
   const { data: notebookData, error: notebookError } = result;
   const notebook = notebookData?.getPadById;
@@ -89,6 +90,7 @@ const Notebook: FC = () => {
       props:
         | { type: 'goal'; newGoal: string }
         | { type: 'hide-checklist'; hideChecklist: boolean }
+        | { type: 'complete-checklist'; completeChecklist: boolean }
     ) => {
       if (props.type === 'goal') {
         createGoal({
@@ -96,10 +98,16 @@ const Notebook: FC = () => {
             goalName: props.newGoal,
           },
         }).catch((err) => console.warn(err));
-      } else {
+      } else if (props.type === 'hide-checklist') {
         createGoal({
           props: {
             hideChecklist: props.hideChecklist,
+          },
+        });
+      } else {
+        createGoal({
+          props: {
+            completeChecklist: props.completeChecklist,
           },
         });
       }
@@ -156,6 +164,7 @@ const Notebook: FC = () => {
               onDocsync={setDocsync}
               checklistState={[
                 !!checklistShow,
+                !!checklistComplete,
                 !checklistState ? [] : checklistState,
               ]}
               onChecklistStateChange={handleChecklistStateChange}
