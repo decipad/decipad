@@ -31,8 +31,8 @@ const animate = (node: Node) => {
           node.removeAttribute('style');
         }
         animatingNodes.delete(node);
-      }, 500);
-    }, 500);
+      }, 1000);
+    }, 2000);
   }
 };
 
