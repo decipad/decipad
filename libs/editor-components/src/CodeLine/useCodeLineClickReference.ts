@@ -23,10 +23,10 @@ export const useCodeLineClickReference = (
       const variableName = getVariableName(computer, elementId);
       if (!variableName) return;
 
-      const allowsInsert = isNameInsertable(editor, code, variableName);
-      if (!allowsInsert) return;
+      const insertName = getInsertableName(editor, code, variableName);
+      if (!insertName) return;
 
-      editor.insertText(variableName);
+      editor.insertText(insertName);
     };
 
     document.addEventListener('mousedown', onClick);
@@ -37,13 +37,24 @@ export const useCodeLineClickReference = (
   }, [editor, isSelected, code, computer]);
 };
 
-const isNameInsertable = (editor: MyEditor, code: string, variable: string) => {
+const getInsertableName = (
+  editor: MyEditor,
+  code: string,
+  variable: string
+) => {
   const offset = editor.selection?.anchor.offset;
   const [left, right] = [code.slice(0, offset), code.slice(offset)];
 
-  const block = `${left}${variable}${right}`;
+  const block = `${left} ${variable} ${right}`;
+  const insertable = parseBlock(block).error == null;
+  if (!insertable) return null;
 
-  return parseBlock(block).error == null;
+  let insertableName = variable;
+
+  if (!left.endsWith(' ') && left) insertableName = ` ${insertableName}`;
+  if (!right.endsWith(' ')) insertableName = `${insertableName} `;
+
+  return insertableName;
 };
 
 const getVariableName = (computer: Computer, elementId: string) => {
