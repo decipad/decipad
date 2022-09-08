@@ -12,14 +12,7 @@ export interface SheetMeta {
     sheetId: number;
     title: string;
   };
-}
-
-export interface SpreadsheetMeta {
   sheets: SheetMeta[];
-}
-
-export interface SpreadsheetMetaResponse {
-  body: SpreadsheetMeta;
 }
 
 export type ErrorWithCode = Error & {
