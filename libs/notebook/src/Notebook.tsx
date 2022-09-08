@@ -9,6 +9,7 @@ import {
 import {
   ComputerContextProvider,
   StarterChecklistContextProvider,
+  StarterChecklistStateChange,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
@@ -28,11 +29,7 @@ export interface NotebookProps {
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
   checklistState: [boolean, boolean, string[]];
-  onChecklistStateChange: (props: {
-    newGoal?: string;
-    hideChecklist?: boolean;
-    completeChecklist?: boolean;
-  }) => void;
+  onChecklistStateChange: (props: StarterChecklistStateChange) => void;
 }
 
 const InsideNotebookState = ({

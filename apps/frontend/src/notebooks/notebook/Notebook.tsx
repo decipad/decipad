@@ -1,5 +1,6 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
+import { StarterChecklistStateChange } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { LoadingLogo, NotebookPage, atoms } from '@decipad/ui';
 import {
@@ -54,7 +55,6 @@ const Notebook: FC = () => {
 
   const { data: notebookData, error: notebookError } = result;
   const notebook = notebookData?.getPadById;
-
   const isReadOnly = notebook?.myPermissionType === 'READ';
 
   const [icon, setIcon] = useState<Icon>('Rocket');
@@ -86,11 +86,7 @@ const Notebook: FC = () => {
   );
 
   const handleChecklistStateChange = useCallback(
-    (props: {
-      newGoal?: string;
-      hideChecklist?: boolean;
-      completeChecklist?: boolean;
-    }) => {
+    (props: StarterChecklistStateChange) => {
       createGoal({
         props,
       }).catch((err) => console.warn(err));

@@ -20,6 +20,12 @@ interface ComponentProps {
   type: 'creation' | 'interaction';
 }
 
+export interface StarterChecklistStateChange {
+  newGoal?: string;
+  hideChecklist?: boolean;
+  completeChecklist?: boolean;
+}
+
 export interface StarterChecklistType {
   items: Record<ComponentList, ComponentProps>;
   completed: boolean;
