@@ -11,16 +11,15 @@ export async function createTable() {
     ).not.toHaveLength(0)
   );
 
-  await page.click('text=tableslashTableEmpty table to structure your data');
+  await page.click('text=tableslashTableA table to structure your data');
 }
 
 export async function writeInTable(text: string, line: number, col = 0) {
   const parentType = line === 0 ? 'thead' : 'tbody';
   const cellType = line === 0 ? 'th' : 'td';
   const lineNumber = line > 0 ? line - 1 : line;
-  const locator = `table > ${parentType} > tr:nth-child(${
-    lineNumber + 1
-  }) > ${cellType}:nth-child(${col + 2})`;
+  const locator = `table > ${parentType} > tr:nth-child(${lineNumber + 1
+    }) > ${cellType}:nth-child(${col + 2})`;
   const cell = page.locator(locator);
   await cell.click();
   await page.keyboard.type(text);
@@ -38,7 +37,7 @@ export async function createInputBelow(identifier: string, value: number) {
   );
 
   await page.click(
-    'text=InputInputShare your notebook and have others interact with it'
+    'text=InputInputCreate a value that others can interact with'
   );
 
   await page.dblclick('text=Input');
