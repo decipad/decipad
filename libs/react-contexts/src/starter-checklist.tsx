@@ -100,12 +100,11 @@ export interface StarterContextProps {
   loaded: boolean;
   children: ReactNode;
   initialState: [boolean, boolean, string[]];
-  onStateChange: (
-    props:
-      | { type: 'goal'; newGoal: string }
-      | { type: 'hide-checklist'; hideChecklist: boolean }
-      | { type: 'complete-checklist'; completeChecklist: boolean }
-  ) => void;
+  onStateChange: (props: {
+    newGoal?: string;
+    hideChecklist?: boolean;
+    completeChecklist?: boolean;
+  }) => void;
 }
 
 export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
@@ -140,7 +139,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
       particleCount: 150,
     });
     setConfettiUsed(true);
-    onStateChange({ type: 'complete-checklist', completeChecklist: true });
+    onStateChange({ completeChecklist: true });
     checklistDispatch({ type: 'complete checklist' });
   }
 
@@ -162,7 +161,6 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
             element: clientEvent.props.element.type as ComponentList,
           });
           onStateChange({
-            type: 'goal',
             newGoal:
               checklist.items[clientEvent.props.element.type as ComponentList]
                 .text,
@@ -176,7 +174,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
 
   const hideChecklist = useCallback(() => {
     checklistDispatch({ type: 'hide checklist' });
-    onStateChange({ type: 'hide-checklist', hideChecklist: true });
+    onStateChange({ hideChecklist: true });
   }, [onStateChange]);
 
   return (

@@ -86,31 +86,14 @@ const Notebook: FC = () => {
   );
 
   const handleChecklistStateChange = useCallback(
-    (
-      props:
-        | { type: 'goal'; newGoal: string }
-        | { type: 'hide-checklist'; hideChecklist: boolean }
-        | { type: 'complete-checklist'; completeChecklist: boolean }
-    ) => {
-      if (props.type === 'goal') {
-        createGoal({
-          props: {
-            goalName: props.newGoal,
-          },
-        }).catch((err) => console.warn(err));
-      } else if (props.type === 'hide-checklist') {
-        createGoal({
-          props: {
-            hideChecklist: props.hideChecklist,
-          },
-        });
-      } else {
-        createGoal({
-          props: {
-            completeChecklist: props.completeChecklist,
-          },
-        });
-      }
+    (props: {
+      newGoal?: string;
+      hideChecklist?: boolean;
+      completeChecklist?: boolean;
+    }) => {
+      createGoal({
+        props,
+      }).catch((err) => console.warn(err));
     },
     [createGoal]
   );
