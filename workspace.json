@@ -6,6 +6,7 @@
     "backend-test-sandbox": "libs/backend-test-sandbox",
     "backend-trace": "libs/backend-trace",
     "backendtypes": "libs/backendtypes",
+    "client-config": "libs/client-config",
     "client-e2e": "apps/client-e2e",
     "client-events": "libs/client-events",
     "computer": "libs/computer",
@@ -34,14 +35,17 @@
     "frontend": "apps/frontend",
     "graphqlresource": "libs/graphqlresource",
     "graphqlserver": "libs/graphqlserver",
+    "import": "libs/import",
     "initial-workspace": "libs/initial-workspace",
     "interfaces": "libs/interfaces",
     "lambdas": "libs/lambdas",
     "language": "libs/language",
+    "live-connect": "libs/live-connect",
     "meta": "libs/meta",
     "nodelambda": "libs/nodelambda",
     "notebook": "libs/notebook",
     "notebook-state": "libs/notebook-state",
+    "parse": "libs/parse",
     "queries": "libs/queries",
     "react-contexts": "libs/react-contexts",
     "react-utils": "libs/react-utils",
@@ -58,9 +62,7 @@
     "y-dynamodb": "libs/y-dynamodb",
     "y-indexeddb": "libs/y-indexeddb",
     "y-lambdawebsocket": "libs/y-lambdawebsocket",
-    "y-websocket": "libs/y-websocket",
-    "import": "libs/import",
-    "client-config": "libs/client-config"
+    "y-websocket": "libs/y-websocket"
   },
   "defaultProject": "frontend"
 }

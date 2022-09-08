@@ -183,10 +183,10 @@ function addArrayLoc(node, locArray) {
   }
 }
 
-import Fraction from '@decipad/fraction';
+import Fraction, { toFraction } from '@decipad/fraction';
 
 function makeNumber(parentNode, n, numberFormat = undefined) {
-  const fraction = n instanceof Fraction ? n : new Fraction(n);
+  const fraction = toFraction(n);
 
   const node = {
     type: 'literal',
@@ -295,6 +295,23 @@ const unaryMinusHandler = (d) => {
     },
     d
   );
+};
+
+const powHandler = (d, _l, reject) => {
+  const left = d[0];
+  const right = d[4];
+
+  // disambiguate things like `2 - 1` <- this is not `2 * (- 1)`!
+  if (left.type === 'function-call') {
+    const funcRef = left.args[0];
+    if (funcRef.type === 'funcref') {
+      const funcName = funcRef.args[0];
+      if (funcName === 'unary-') {
+        return reject;
+      }
+    }
+  }
+  return basicBinop(d);
 };
 
 function basicBinop([left, _spc, op, _spc2, right]) {
@@ -659,22 +676,22 @@ let ParserRules = [
     name: 'negPosNumber',
     symbols: [{ literal: '-' }, 'unsignedNumber'],
     postprocess: (d) => {
-      return makeNumber(d, new Fraction(d[1].n).neg());
+      return makeNumber(d, toFraction(d[1].n).neg());
     },
   },
   {
     name: 'percentage',
-    symbols: [{ literal: '-' }, 'decimal', { literal: '%' }],
+    symbols: [{ literal: '-' }, 'decimal', '_', { literal: '%' }],
     postprocess: (d) => {
-      const n = new Fraction(d[1].n.neg()).div(new Fraction(100));
+      const n = toFraction(d[1].n.neg()).div(toFraction(100));
       return makeNumber(d, n, 'percentage');
     },
   },
   {
     name: 'percentage',
-    symbols: ['decimal', { literal: '%' }],
+    symbols: ['decimal', '_', { literal: '%' }],
     postprocess: (d) => {
-      const n = new Fraction(d[0].n).div(new Fraction(100));
+      const n = toFraction(d[0].n).div(toFraction(100));
       return makeNumber(d, n, 'percentage');
     },
   },
@@ -682,28 +699,28 @@ let ParserRules = [
     name: 'permille',
     symbols: [{ literal: '-' }, 'decimal', { literal: '‰' }],
     postprocess: (d) => {
-      return makeNumber(d, new Fraction(d[1].n.neg()).div(new Fraction(1000)));
+      return makeNumber(d, toFraction(d[1].n.neg()).div(toFraction(1000)));
     },
   },
   {
     name: 'permille',
     symbols: ['decimal', { literal: '‰' }],
     postprocess: (d) => {
-      return makeNumber(d, new Fraction(d[0].n).div(new Fraction(1000)));
+      return makeNumber(d, toFraction(d[0].n).div(toFraction(1000)));
     },
   },
   {
     name: 'permyriad',
     symbols: [{ literal: '-' }, 'decimal', { literal: '‱' }],
     postprocess: (d) => {
-      return makeNumber(d, new Fraction(d[1].n.neg()).div(new Fraction(10000)));
+      return makeNumber(d, toFraction(d[1].n.neg()).div(toFraction(10000)));
     },
   },
   {
     name: 'permyriad',
     symbols: ['decimal', { literal: '‱' }],
     postprocess: (d) => {
-      return makeNumber(d, new Fraction(d[0].n).div(new Fraction(10000)));
+      return makeNumber(d, toFraction(d[0].n).div(toFraction(10000)));
     },
   },
   {
@@ -751,7 +768,7 @@ let ParserRules = [
       } else {
         return addLoc(
           {
-            n: new Fraction(number.value),
+            n: toFraction(number.value),
           },
           number
         );
@@ -1665,7 +1682,7 @@ let ParserRules = [
   {
     name: 'powOp',
     symbols: ['primary', '_', 'powOperator', '_', 'powOp'],
-    postprocess: basicBinop,
+    postprocess: powHandler,
   },
   { name: 'primary', symbols: ['literal'], postprocess: id },
   { name: 'primary', symbols: ['functionCall'], postprocess: id },
@@ -1796,14 +1813,13 @@ let ParserRules = [
     symbols: ['divMulOperator$subexpression$1'],
     postprocess: simpleOperator,
   },
-  { name: 'divMulOperator$subexpression$2', symbols: [{ literal: '%' }] },
   { name: 'divMulOperator$subexpression$2', symbols: [{ literal: 'mod' }] },
   { name: 'divMulOperator$subexpression$2', symbols: [{ literal: 'modulo' }] },
   {
     name: 'divMulOperator',
     symbols: ['__', 'divMulOperator$subexpression$2'],
     postprocess: (d) => {
-      return addArrayLoc({ name: '%' }, d);
+      return addArrayLoc({ name: 'mod' }, d);
     },
   },
   { name: 'powOperator$subexpression$1', symbols: [{ literal: '**' }] },

@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["esnext", "dom", "dom.iterable", "WebWorker"],
+    "module": "esnext"
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../utils" },
+    { "path": "../computer" },
+    { "path": "../import" },
+    { "path": "../react-contexts" },
+    { "path": "../docsync" },
+    { "path": "../editor-language-elements" }
+  ]
+}

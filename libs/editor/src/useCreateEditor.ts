@@ -3,6 +3,8 @@ import { Computer } from '@decipad/computer';
 import { useNotebookTitlePlugin } from '@decipad/editor-plugins';
 import { createTPlateEditor, MyEditor } from '@decipad/editor-types';
 import { useContext, useMemo } from 'react';
+import { UserInteraction } from '@decipad/react-contexts';
+import { Subject } from 'rxjs';
 import * as configuration from './configuration';
 
 export interface CreateEditorProps {
@@ -12,6 +14,7 @@ export interface CreateEditorProps {
   computer?: Computer;
   notebookTitle: string;
   onNotebookTitleChange: (newValue: string) => void;
+  interactions: Subject<UserInteraction>;
 }
 
 export const useCreateEditor = ({
@@ -21,6 +24,7 @@ export const useCreateEditor = ({
   computer,
   notebookTitle,
   onNotebookTitleChange,
+  interactions,
 }: CreateEditorProps) => {
   const notebookTitlePlugin = useNotebookTitlePlugin({
     notebookTitle,
@@ -34,8 +38,11 @@ export const useCreateEditor = ({
     () =>
       !computer || !events
         ? []
-        : [...configuration.plugins(computer, events), notebookTitlePlugin],
-    [computer, notebookTitlePlugin, events]
+        : [
+            ...configuration.plugins(computer, events, interactions),
+            notebookTitlePlugin,
+          ],
+    [computer, notebookTitlePlugin, events, interactions]
   );
 
   const editor = useMemo(

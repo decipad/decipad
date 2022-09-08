@@ -27,6 +27,7 @@ interface UseDataViewProps {
 
 interface UseDataViewReturnType {
   variableNames: AutocompleteName[];
+  tableName: string;
   onDelete: () => void;
   onVariableNameChange: (newName: string) => void;
   sortedColumns: Columns | undefined;
@@ -40,9 +41,11 @@ export const useDataView = ({
   const { onDelete, onVariableNameChange, setDataColumns, columnChanges$ } =
     useDataViewActions(editor, element);
 
+  const tableName = element.varName || '';
+
   const variableNames = useNamesDefinedBefore(element.id, false);
 
-  const result = useResult(element.id)?.results?.[0];
+  const result = useResult(element.id)?.result;
 
   let data: Interpreter.ResultTable | undefined;
   let columnNames: string[] | undefined;
@@ -117,6 +120,7 @@ export const useDataView = ({
 
   return {
     variableNames,
+    tableName,
     onDelete,
     onVariableNameChange,
     sortedColumns,

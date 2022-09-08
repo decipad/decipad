@@ -15,6 +15,7 @@ import {
   createImportPlugin,
   createLayoutColumnsPlugin,
   createLinkPlugin,
+  createLiveConnectionPlugin,
   createMarksPlugins,
   createMediaEmbedPlugin,
   createNormalizeCodeBlockPlugin,
@@ -69,12 +70,18 @@ import { ClientEventContextType } from '@decipad/client-events';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createJuicePlugin } from '@udecode/plate-juice';
+import type { UserInteraction } from '@decipad/react-contexts';
+import { Subject } from 'rxjs';
 import { components } from './components';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
-export const plugins = (computer: Computer, events: ClientEventContextType) =>
+export const plugins = (
+  computer: Computer,
+  events: ClientEventContextType,
+  interactions?: Subject<UserInteraction>
+) =>
   createPlugins<MyValue, MyEditor>(
     [
       // basic blocks
@@ -131,7 +138,8 @@ export const plugins = (computer: Computer, events: ClientEventContextType) =>
         options: { rules: autoformatRules },
       }),
       createAutoFormatCodeBlockPlugin(),
-      createImportPlugin(),
+      createImportPlugin(interactions),
+      createLiveConnectionPlugin(),
 
       // code editing
       createCodeVariableHighlightPlugin(),

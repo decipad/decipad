@@ -1,7 +1,7 @@
 import {
+  EditorBlockParentRefProvider,
   EditorChangeContextProvider,
   EditorReadOnlyContext,
-  EditorBlockParentRefProvider,
   useChecklist,
 } from '@decipad/react-contexts';
 import { atoms, organisms, LoadingFilter } from '@decipad/ui';
@@ -13,6 +13,7 @@ import { ReactEditor } from 'slate-react';
 import * as components from './components';
 import { useWriteLock } from './utils/useWriteLock';
 import { useAutoAnimate } from './hooks';
+import { DndPreview } from './components/DndPreview/DndPreview';
 
 export interface EditorProps {
   notebookId: string;
@@ -30,7 +31,9 @@ const InsidePlate = ({
   return (
     <>
       <components.Tooltip />
+      <components.NumberTooltip />
       <components.CursorOverlay containerRef={containerRef} />
+      <DndPreview />
     </>
   );
 };

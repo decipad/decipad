@@ -5,13 +5,14 @@ import {
   EditorChangeContextProvider,
   EditorReadOnlyContext,
   useComputer,
+  useEditorUserInteractionsContext,
 } from '@decipad/react-contexts';
 import { Plate, createPlateEditor } from '@udecode/plate';
 import { FC, useCallback, useContext, useMemo, useState } from 'react';
 import { MyValue } from '@decipad/editor-types';
 import { ClientEventsContext } from '@decipad/client-events';
 import { Subject } from 'rxjs';
-import { Tooltip } from './components';
+import { NumberTooltip, Tooltip } from './components';
 import * as configuration from './configuration';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
 import { POPULATE_PLAYGROUND } from './utils/storage';
@@ -23,9 +24,11 @@ export const NoDocSyncEditorInternal: FC = () => {
   const computer = useComputer();
   const events = useContext(ClientEventsContext);
 
+  const interactions = useEditorUserInteractionsContext();
+
   const editorPlugins = useMemo(
-    () => configuration.plugins(computer, events),
-    [computer, events]
+    () => configuration.plugins(computer, events, interactions),
+    [computer, events, interactions]
   );
 
   const [editor] = useState(() =>
@@ -59,6 +62,7 @@ export const NoDocSyncEditorInternal: FC = () => {
             }}
           >
             <Tooltip />
+            <NumberTooltip />
           </Plate>
         </LoadingFilter>
       </EditorReadOnlyContext.Provider>

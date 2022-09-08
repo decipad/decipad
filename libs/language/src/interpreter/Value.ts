@@ -1,5 +1,5 @@
 /* eslint-disable no-underscore-dangle */
-import Fraction from '@decipad/fraction';
+import Fraction, { toFraction } from '@decipad/fraction';
 import { unzip, getDefined, AnyMapping, anyMappingToMap } from '@decipad/utils';
 import { DeepReadonly } from 'utility-types';
 import { Interpreter, Time } from '..';
@@ -8,11 +8,9 @@ import { Dimension, EmptyColumn, lowLevelGet } from '../lazy';
 import { filterUnzipped } from '../utils';
 import { RuntimeError } from '.';
 import { Unknown } from './Unknown';
-import * as ValueTransforms from './ValueTransforms';
 import { getLabelIndex } from '../dimtools';
 
-export { ValueTransforms };
-export { DateValue as Date };
+export * as ValueTransforms from './ValueTransforms';
 
 export interface Value {
   getData(): Interpreter.OneResult;
@@ -92,7 +90,7 @@ export class FractionValue implements Value {
       if (Number.isNaN(varValue)) {
         throw new TypeError('not a number');
       }
-      this.value = new Fraction(varValue as number | bigint);
+      this.value = toFraction(varValue as number | bigint);
     } else {
       this.value = varValue as Fraction;
     }
@@ -137,7 +135,7 @@ export class BooleanValue implements Value {
   }
 }
 
-class DateValue implements Value {
+export class DateValue implements Value {
   specificity: Time.Specificity;
   moment: bigint;
 
