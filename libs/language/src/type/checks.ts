@@ -172,17 +172,23 @@ export const withAtParentIndex = checker((me: Type) => {
 });
 
 export const sameColumnessAs = checker((me: Type, other: Type) => {
-  return me.withColumnSize(other.columnSize).mapType((t) => {
-    if (t.columnSize) {
-      // Recurse to make sure it's a colummn of the same size
-      return t
-        .reduced()
-        .sameAs(other.reduced())
-        .mapType(() => t);
-    } else {
-      return t;
-    }
-  });
+  if (me.columnSize != null && other.columnSize != null) {
+    return me.withColumnSize(other.columnSize).mapType((t) => {
+      if (t.columnSize) {
+        // Recurse to make sure it's a colummn of the same size
+        return t
+          .reduced()
+          .sameAs(other.reduced())
+          .mapType(() => t);
+      } else {
+        return t;
+      }
+    });
+  } else if (me.columnSize == null && other.columnSize == null) {
+    return me;
+  } else {
+    return me.expected(other);
+  }
 });
 
 export const isRange = checker((me: Type) => {
