@@ -6,7 +6,7 @@ let initialized = false;
 let animating = false;
 let observer: MutationObserver;
 
-const animatingNodes = new WeakMap<Node, true>();
+const animatingNodes = new WeakSet<Node>();
 
 const animate = (node: Node) => {
   if (isHtmlElement(node)) {
