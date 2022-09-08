@@ -6,7 +6,6 @@ import {
 } from '@decipad/editor-types';
 import { getCollapsedSelection, isElementOfType } from '@decipad/editor-utils';
 import { getAboveNode, insertNodes, isText } from '@udecode/plate';
-import words from 'random-words';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import { isCursorNextToNonSpace } from './helpers';
 
@@ -15,7 +14,7 @@ const CREATE_BUBBLE_REGEX = /([$£€₴₹₽¢฿₮¥]|[0-9])/;
 const insertNumberBubble = (editor: MyEditor) => {
   const emptyElement: Omit<InlineNumberElement, 'id'> = {
     type: ELEMENT_INLINE_NUMBER,
-    name: words(3).join('_'),
+    name: '',
     children: [{ text: '' }],
   };
   insertNodes(editor, emptyElement as InlineNumberElement, { match: isText });
