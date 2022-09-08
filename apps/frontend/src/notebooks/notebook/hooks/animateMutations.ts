@@ -13,7 +13,7 @@ const animate = (node: Node) => {
     if (animatingNodes.has(node)) {
       return;
     }
-    animatingNodes.set(node, true);
+    animatingNodes.add(node);
     const beforeStyle = node.getAttribute('style');
     node.setAttribute(
       'style',
