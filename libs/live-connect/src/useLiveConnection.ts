@@ -10,11 +10,12 @@ import {
   ImportElementSource,
   TableCellType,
 } from '@decipad/editor-types';
+import { ImportResult } from '@decipad/import';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
 
 export interface LiveConnectionResult {
   error?: Error;
-  result?: Result.Result;
+  result?: ImportResult;
 }
 
 export interface LiveConnectionProps {
@@ -71,5 +72,5 @@ export const useLiveConnection = (
     };
   }, [blockId, computer, result]);
 
-  return { error, result: result?.result };
+  return { error, result };
 };

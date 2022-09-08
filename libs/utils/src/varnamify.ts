@@ -1,3 +1,4 @@
-import { camelCase, capitalize } from 'lodash';
+import { camelCase } from 'lodash';
 
-export const varNamify = (text: string): string => capitalize(camelCase(text));
+export const varNamify = (text: string): string =>
+  camelCase(text.replaceAll(' ', '_'));
