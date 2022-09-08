@@ -14,6 +14,7 @@ import {
   ELEMENT_H3,
   ELEMENT_HR,
   ELEMENT_IMAGE,
+  ELEMENT_INLINE_NUMBER,
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_LINK,
@@ -35,6 +36,7 @@ import {
   DataViewHeaderRowElement,
 } from './data-view';
 import {
+  ELEMENT_LIVE_CONNECTION,
   ELEMENT_IMPORT,
   ELEMENT_DATA_VIEW,
   ELEMENT_VARIABLE_DEF,
@@ -43,6 +45,7 @@ import {
   CaptionElement,
   DisplayElement,
   ExpressionElement,
+  LiveConnectionVarNameElement,
   SliderElement,
 } from './interactive-elements';
 import {
@@ -159,6 +162,13 @@ export interface BubbleElement extends BaseElement {
   children: [EmptyText];
 }
 
+export interface InlineNumberElement extends BaseElement {
+  type: typeof ELEMENT_INLINE_NUMBER;
+  name: string;
+  children: [PlainText];
+  allowEditingName?: boolean;
+}
+
 // Layout
 export interface ColumnsElement extends BaseElement {
   type: typeof ELEMENT_COLUMNS;
@@ -199,6 +209,7 @@ export type BlockElement =
   | ColumnsElement
   // Special elements
   | InteractiveElement
+  | LiveConnectionVarNameElement
   // Table elements
   | TableInputElement
   | TableElement
@@ -216,7 +227,8 @@ export type BlockElement =
   | DataViewHeaderRowElement
   | DataViewHeader
   | TableColumnFormulaElement;
-type InlineElement = LinkElement | BubbleElement;
+
+type InlineElement = LinkElement | BubbleElement | InlineNumberElement;
 
 export type MyValue = [
   H1Element,
@@ -227,6 +239,7 @@ export type MyValue = [
     | ParagraphElement
     | BlockquoteElement
     | BubbleElement
+    | InlineNumberElement
     | CalloutElement
     | DividerElement
     | EvalElement
@@ -273,5 +286,6 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_COLUMNS,
   ELEMENT_EVAL,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_LIVE_CONNECTION,
   ELEMENT_IMPORT,
 ];

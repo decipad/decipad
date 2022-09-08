@@ -1,5 +1,4 @@
-import Fraction from 'fraction.js/bigfraction';
-import FFraction from '@decipad/fraction';
+import FFraction, { toFraction } from '@decipad/fraction';
 import { AnyMapping, zip } from '@decipad/utils';
 import type { AST, InjectableExternalData } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
@@ -10,6 +9,7 @@ import { parseOneBlock } from './run';
 import {
   build as t,
   convertToMultiplierUnit,
+  getErrSpec,
   normalizeUnits,
   SerializedType,
   serializeType,
@@ -47,7 +47,7 @@ export const runCodeForVariables = async (
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
-  const erroredType = Object.values(types).find((t) => t.errorCause != null);
+  const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
       `runCodeForVariables found an error\n${erroredType.toString()}`
@@ -111,7 +111,7 @@ export const evaluateForVariables = async (
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
-  const erroredType = Object.values(types).find((t) => t.errorCause != null);
+  const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
       `runCodeForVariables found an error\n${erroredType.toString()}`
@@ -162,7 +162,7 @@ export function dataUrl(data: Buffer | string, contentType: string): string {
 export const snapshotUnit = (unit: Unit[]) => {
   return unit
     .map((u) => {
-      const exp = new Fraction(u.exp).valueOf();
+      const exp = toFraction(u.exp).valueOf();
 
       if (exp !== 1) {
         return `${u.unit}^${exp}`;

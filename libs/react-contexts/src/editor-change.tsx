@@ -4,13 +4,17 @@ import {
   map,
   Observable,
   concat,
-  from,
-  merge,
   debounceTime,
+  of,
+  merge,
+  concatMap,
+  from,
+  filter,
 } from 'rxjs';
 import { dequal } from 'dequal';
 import { PlateEditor, usePlateEditorRef } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
+import { identity } from 'ramda';
 import type { MyValue } from '../../editor-types/src';
 
 export const EditorChangeContext = createContext<Observable<undefined>>(
@@ -30,18 +34,23 @@ export const EditorChangeContextProvider: FC<{
 interface UseEditorChangeOptions {
   debounceTimeMs?: number;
   injectObservable?: Observable<undefined>;
+  selectsPromise?: boolean;
 }
 
 export function useEditorChange<T>(
   callback: (val: T) => void,
-  selector: (editor: PlateEditor<MyValue>) => T,
-  { debounceTimeMs = 100, injectObservable }: UseEditorChangeOptions = {}
+  selector: (editor: PlateEditor<MyValue>) => T | Promise<T>,
+  {
+    debounceTimeMs = 100,
+    injectObservable,
+    selectsPromise = false,
+  }: UseEditorChangeOptions = {}
 ): void {
   const editor = getDefined(usePlateEditorRef<MyValue>());
   const editorChanges = useContext(EditorChangeContext);
-  const first = from([undefined]);
-  const editorChanges$ = concat(first, editorChanges);
+
   useEffect(() => {
+    const editorChanges$ = concat(of(undefined), editorChanges);
     const observable = injectObservable
       ? merge(editorChanges$, injectObservable)
       : editorChanges$;
@@ -49,11 +58,14 @@ export function useEditorChange<T>(
       .pipe(
         debounceTime(debounceTimeMs),
         map(() => selector(editor)),
+        filter((v) => v != null),
+        selectsPromise
+          ? concatMap((v) => from(v as unknown as Promise<T>))
+          : map(identity),
+        filter((v) => v != null),
         distinctUntilChanged(dequal)
       )
       .subscribe(callback);
-
-    // manually trigger the first event
 
     return () => {
       subscription.unsubscribe();
@@ -64,6 +76,7 @@ export function useEditorChange<T>(
     editor,
     debounceTimeMs,
     injectObservable,
-    editorChanges$,
+    editorChanges,
+    selectsPromise,
   ]);
 }

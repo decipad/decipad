@@ -90,6 +90,9 @@
     "backendtypes": {
       "tags": []
     },
+    "client-config": {
+      "tags": []
+    },
     "client-e2e": {
       "tags": [],
       "implicitDependencies": ["frontend", "backend", "config"]
@@ -173,6 +176,9 @@
     "graphqlserver": {
       "tags": []
     },
+    "import": {
+      "tags": []
+    },
     "initial-workspace": {
       "tags": []
     },
@@ -185,6 +191,9 @@
     "language": {
       "tags": []
     },
+    "live-connect": {
+      "tags": []
+    },
     "meta": {
       "tags": []
     },
@@ -195,6 +204,9 @@
       "tags": []
     },
     "notebook-state": {
+      "tags": []
+    },
+    "parse": {
       "tags": []
     },
     "queries": {
@@ -240,12 +252,6 @@
       "tags": []
     },
     "y-websocket": {
-      "tags": []
-    },
-    "import": {
-      "tags": []
-    },
-    "client-config": {
       "tags": []
     }
   }

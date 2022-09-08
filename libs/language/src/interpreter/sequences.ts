@@ -1,8 +1,8 @@
 /* eslint-disable no-underscore-dangle */
-import Fraction from '@decipad/fraction';
+import Fraction, { toFraction } from '@decipad/fraction';
 import { addTime, getSpecificity } from '../date';
 import type { Time } from '..';
-import { Column, ColumnLike, Date, RuntimeError, Scalar, Value } from '.';
+import { Column, ColumnLike, DateValue, RuntimeError, Scalar, Value } from '.';
 
 const MAX_ITERATIONS = 10_000; // Failsafe
 
@@ -16,8 +16,8 @@ export function fromSequence(
   const by = byV
     ? (byV.getData() as Fraction)
     : start.compare(end) < 0
-    ? new Fraction(1)
-    : new Fraction(-1);
+    ? toFraction(1)
+    : toFraction(-1);
 
   const array = [];
 
@@ -40,8 +40,8 @@ export function fromSequence(
 }
 
 export function fromDateSequence(
-  startD: Date,
-  endD: Date,
+  startD: DateValue,
+  endD: DateValue,
   by: Time.Unit
 ): ColumnLike {
   let start = startD.getData();
@@ -76,7 +76,7 @@ export function fromDateSequence(
       );
     }
 
-    array.push(Date.fromDateAndSpecificity(cur, spec));
+    array.push(DateValue.fromDateAndSpecificity(cur, spec));
   }
 
   return Column.fromValues(array);

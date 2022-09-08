@@ -4,13 +4,17 @@ import {
   MyAutoformatRule,
   MyEditor,
 } from '@decipad/editor-types';
-import { requireCollapsedSelection } from '@decipad/editor-utils';
+import {
+  requireCollapsedSelection,
+  selectionIsNotBubble,
+} from '@decipad/editor-utils';
 import { insertNodes, isText } from '@udecode/plate';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { allPass } from 'ramda';
 import words from 'random-words';
-import { isEnabled } from '@decipad/feature-flags';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
-const convertPrecedingTextWithTriggerToImage = (editor: MyEditor): void => {
+const convertPrecedingTextToBubble = (editor: MyEditor): void => {
   requireCollapsedSelection(editor);
 
   const emptyElement: Omit<BubbleElement, 'id'> = {
@@ -28,15 +32,17 @@ const convertPrecedingTextWithTriggerToImage = (editor: MyEditor): void => {
   });
 };
 
-export const autoformatBubbles: MyAutoformatRule[] = isEnabled('INLINE_BUBBLES')
+export const autoformatBubbles: MyAutoformatRule[] = isFlagEnabled(
+  'INLINE_BUBBLES'
+)
   ? [
       {
         mode: 'block',
         type: ELEMENT_BUBBLE,
         triggerAtBlockStart: false,
         match: '+',
-        query: doesSelectionAllowTextStyling,
-        format: convertPrecedingTextWithTriggerToImage,
+        query: allPass([doesSelectionAllowTextStyling, selectionIsNotBubble]),
+        format: convertPrecedingTextToBubble,
       },
     ]
   : [];
