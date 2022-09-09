@@ -4,6 +4,7 @@ import {
 } from '@decipad/editor-components';
 import {
   ELEMENT_CAPTION,
+  ELEMENT_DISPLAY,
   ELEMENT_EXPRESSION,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
@@ -64,25 +65,33 @@ export const VariableDef: PlateComponent = ({
         {
           type: ELEMENT_VARIABLE_DEF,
           variant: element.variant,
-          children: [
-            {
-              type: ELEMENT_CAPTION,
-              children: [
-                {
-                  text: getElementUniqueName(
-                    editor,
-                    ELEMENT_VARIABLE_DEF,
-                    element.variant,
-                    element.variant === 'expression' ? 'Input' : 'Slider'
-                  ),
-                },
-              ],
-            },
-            {
-              type: ELEMENT_EXPRESSION,
-              children: [{ text: '' }],
-            },
-          ],
+          children:
+            element.variant === 'display'
+              ? [
+                  {
+                    type: ELEMENT_DISPLAY,
+                    children: [{ text: '' }],
+                  },
+                ]
+              : [
+                  {
+                    type: ELEMENT_CAPTION,
+                    children: [
+                      {
+                        text: getElementUniqueName(
+                          editor,
+                          ELEMENT_VARIABLE_DEF,
+                          element.variant,
+                          element.variant === 'expression' ? 'Input' : 'Slider'
+                        ),
+                      },
+                    ],
+                  },
+                  {
+                    type: ELEMENT_EXPRESSION,
+                    children: [{ text: '' }],
+                  },
+                ],
         } as VariableDefinitionElement,
         at
       );
