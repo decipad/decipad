@@ -12,4 +12,5 @@ const memoizeParams = {
   maxSize: 10000,
 };
 
-export const memoize: typeof mMemoize = (fn) => mMemoize(fn, memoizeParams);
+export const memoize: typeof mMemoize = (fn, params) =>
+  mMemoize(fn, { ...memoizeParams, ...params });
