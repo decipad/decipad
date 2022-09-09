@@ -12,8 +12,8 @@ import {
 import { blockAlignment, editorLayout } from '../../styles';
 import { NewElementLine } from '../../atoms/NewElementLine/NewElementLine';
 
-const handleAndMenuReservedSpace = 172;
-const totalSpaceWithGap = handleAndMenuReservedSpace + editorLayout.gutterGap;
+const handleWidth = 16;
+const totalSpaceWithGap = handleWidth + editorLayout.gutterGap;
 
 export const draggingOpacity: Opacity = 0.4;
 
@@ -80,7 +80,7 @@ export const DraggableBlock = ({
   const [menuOpen, setMenuOpen] = useState(false);
   const BlockActiveProvider = menuOpen ? BlockIsActiveProvider : Fragment;
 
-  const { paddingTop, typography } = blockAlignment[blockKind];
+  const { typography } = blockAlignment[blockKind];
 
   const showEyeLabel = isHidden && !menuOpen;
 
@@ -89,7 +89,7 @@ export const DraggableBlock = ({
       <div
         css={{
           display: 'grid',
-          gridTemplateColumns: `${handleAndMenuReservedSpace}px minmax(0, 1fr)`,
+          gridTemplateColumns: `${handleWidth}px auto`,
           gridColumnGap: `${editorLayout.gutterGap}px`,
 
           marginLeft: menuOpen
@@ -103,7 +103,6 @@ export const DraggableBlock = ({
               -${editorLayout.gutterGap}px
             )`
             : `-${totalSpaceWithGap}px`,
-          justifyContent: 'end',
           transition: `margin-left ${shortAnimationDuration} ease-out`,
         }}
       >
@@ -124,16 +123,13 @@ export const DraggableBlock = ({
 
               paddingTop: typography
                 ? // Align with first line of text in addition to paddingTop
-                  `calc(
-                ${paddingTop}
-                +
-                (
+                  `calc((
                   ${typography.lineHeight} * ${typography.fontSize}
                   -
                   ${editorLayout.gutterHandleHeight()}
                 ) / 2
               )`
-                : paddingTop,
+                : 0,
 
               // Draw over following blocks instead of increasing the current block's height
               height: 0,
@@ -160,7 +156,6 @@ export const DraggableBlock = ({
           ]}
           ref={previewRef}
         >
-          <NewElementLine onAdd={onAdd} show={showLine} />
           <BlockActiveProvider>{children}</BlockActiveProvider>
         </div>
       </div>
@@ -186,6 +181,7 @@ export const DraggableBlock = ({
 
   return (
     <div ref={blockRef} css={blockWrapperStyle}>
+      <NewElementLine onAdd={onAdd} show={showLine} />
       {(dropLine === 'top' || dropLine === 'left') && dropLineEl}
       {editorBlock}
       {(dropLine === 'bottom' || dropLine === 'right') && dropLineEl}

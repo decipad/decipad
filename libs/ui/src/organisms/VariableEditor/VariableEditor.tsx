@@ -11,7 +11,6 @@ import { SerializedType } from '@decipad/computer';
 import { noop } from 'lodash';
 import { AddNew } from '../../atoms';
 import { Ellipsis, Virus } from '../../icons';
-import { blockAlignment } from '../../styles';
 import {
   offBlack,
   cssVar,
@@ -30,8 +29,7 @@ const leftBarSize = 6;
 
 const spacingStyles = css({
   display: 'flex',
-  justifyContent: 'center',
-  margin: `${blockAlignment.interactive.paddingTop} 0`,
+  gap: '8px',
 });
 
 const wrapperStyles = (color: string) =>
@@ -90,12 +88,6 @@ const buttonWrapperStyles = css({
     backgroundColor: cssVar('highlightColor'),
     borderRadius: '50%',
   },
-});
-
-const addNewWrapperStyles = css({
-  display: 'flex',
-  justifyContent: 'center',
-  marginLeft: '12px',
 });
 
 const variableNameStyles = css({
@@ -212,9 +204,7 @@ export const VariableEditor = ({
           </EditorComponent>
         </div>
       </div>
-      <div css={addNewWrapperStyles} contentEditable={false}>
-        {!readOnly && <AddNew onAdd={onAdd}></AddNew>}
-      </div>
+      {!readOnly && <AddNew onAdd={onAdd}></AddNew>}
     </div>
   );
 };
