@@ -24,6 +24,7 @@ import { SerializedType } from '@decipad/computer';
 import { nanoid } from 'nanoid';
 import { dequal } from 'dequal';
 import { Observable, Subject } from 'rxjs';
+import { Path } from 'slate';
 
 interface Column {
   name: string;
@@ -36,6 +37,7 @@ export interface TableActions {
   setDataColumns: (columns: Column[]) => void;
   onMoveColumn: (colIndex: number, newColIndex: number) => void;
   onInsertColumn: (columnName: string, serializedType: SerializedType) => void;
+  onDeleteColumn: (dataViewHeaderPath: Path) => void;
   columnChanges$: Observable<undefined>;
 }
 
@@ -163,12 +165,20 @@ export const useDataViewActions = (
     [editor, element.children]
   );
 
+  const onDeleteColumn = useCallback(
+    (dataViewHeaderPath: Path) => {
+      removeNodes(editor, { at: dataViewHeaderPath });
+    },
+    [editor]
+  );
+
   return {
     onDelete,
     onVariableNameChange,
     setDataColumns,
     onMoveColumn,
     onInsertColumn,
+    onDeleteColumn,
     columnChanges$: columnChanges$.asObservable(),
   };
 };

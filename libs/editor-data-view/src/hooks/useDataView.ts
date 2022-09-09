@@ -16,6 +16,7 @@ import {
   AutocompleteName,
 } from '@decipad/computer';
 import { findNode, findNodePath } from '@udecode/plate';
+import { Path } from 'slate';
 import { useDataViewActions, useSortColumns } from '.';
 import { AggregationKind, Columns } from '../types';
 
@@ -29,6 +30,7 @@ interface UseDataViewReturnType {
   tableName: string;
   onDelete: () => void;
   onInsertColumn: (name: string, serializedType: SerializedType) => void;
+  onDeleteColumn: (dataViewHeaderPath: Path) => void;
   onVariableNameChange: (newName: string) => void;
   availableColumns: Columns | undefined;
   sortedColumns: Columns | undefined;
@@ -44,6 +46,7 @@ export const useDataView = ({
   const {
     onDelete,
     onInsertColumn,
+    onDeleteColumn,
     onVariableNameChange,
     setDataColumns,
     columnChanges$,
@@ -132,6 +135,7 @@ export const useDataView = ({
     tableName,
     onDelete,
     onInsertColumn,
+    onDeleteColumn,
     onVariableNameChange,
     sortedColumns,
     availableColumns,
