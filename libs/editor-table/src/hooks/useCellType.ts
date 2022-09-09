@@ -4,38 +4,31 @@ import {
   TableHeaderElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  useEditorChange,
-  useEditorTableContext,
-} from '@decipad/react-contexts';
-import { findNodePath } from '@udecode/plate';
-import { dequal } from 'dequal';
-import { useEffect, useState } from 'react';
+import { useNodePath } from '@decipad/editor-utils';
+import { getNode } from '@udecode/plate';
+import { useMemo } from 'react';
+import { useColumnInferredType } from './useColumnInferredType';
 
 export const useCellType = (
   element: TableCellElement | TableHeaderElement
 ): CellValueType | undefined => {
-  const table = useEditorTableContext();
-  const [cellType, setCellType] = useState<CellValueType | undefined>();
   const editor = useTEditorRef();
-
-  useEditorChange(
-    (newCellType) => {
-      if (!dequal(cellType, newCellType)) {
-        setCellType(newCellType);
-      }
-    },
-    () => {
-      const cellPath = findNodePath(editor, element);
-      if (cellPath) {
-        const columnIndex = cellPath[cellPath.length - 1];
-        return table.cellTypes[columnIndex];
-      }
-      return undefined;
+  const path = useNodePath(element);
+  const headerPath = useMemo(() => {
+    if (path) {
+      const colIndex = path[path.length - 1];
+      const tablePath = path.slice(0, -2);
+      return [...tablePath, 1, colIndex];
     }
-  );
+    return undefined;
+  }, [path]);
 
-  useEffect(() => {}, [editor, element, table.cellTypes]);
+  const header = useMemo(() => {
+    return (
+      (headerPath && getNode<TableHeaderElement>(editor, headerPath)) ??
+      undefined
+    );
+  }, [editor, headerPath]);
 
-  return cellType;
+  return useColumnInferredType(header)?.type;
 };

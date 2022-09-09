@@ -8,6 +8,7 @@ import { dateFormatForGranularity } from '../../utils/dateFormatForGranularity';
 import 'react-datepicker/dist/react-datepicker.css';
 
 export interface DateEditorProps {
+  open?: boolean;
   children?: ReactNode;
   type?: CellValueType;
   value?: string;
@@ -26,6 +27,7 @@ const showTimeInputForGranularity: Partial<
 };
 
 export const DateEditor: FC<DateEditorProps> = ({
+  open,
   children,
   value = '',
   onChangeValue: _onChangeValue = noop,
@@ -49,6 +51,7 @@ export const DateEditor: FC<DateEditorProps> = ({
 
   return (
     <DatePicker
+      open={open}
       dateFormat={dateFormat}
       selected={dateValue}
       onChange={onChangeValue}

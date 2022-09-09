@@ -1,8 +1,19 @@
-import { PlateComponentAttributes } from '@decipad/editor-types';
+import { CellValueType, PlateComponentAttributes } from '@decipad/editor-types';
+import { useWindowListener } from '@decipad/react-utils';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ElementType, FC, HTMLAttributes } from 'react';
+import {
+  ComponentProps,
+  ElementType,
+  FC,
+  HTMLAttributes,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { useMergedRef } from '../../hooks';
+import { CellEditor } from '../../molecules';
 import { ConditionalCodeSyntaxError } from '../../molecules/SyntaxErrorHighlight/SyntaxErrorHighlight';
 import {
   cssVar,
@@ -109,6 +120,9 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   focused?: boolean;
   collapsed?: boolean;
   disabled?: boolean;
+  type?: CellValueType;
+  value?: string;
+  onChangeValue?: ComponentProps<typeof CellEditor>['onChangeValue'];
   unit?: string;
   dropTarget?: ConnectDropTarget;
   parseError?: string;
@@ -130,7 +144,10 @@ export const TableData = ({
   disabled = false,
   dropTarget,
   lastBeforeMoreRowsHidden = false,
+  type,
   unit,
+  value,
+  onChangeValue = noop,
   alignRight,
   children,
   parseError,
@@ -140,6 +157,30 @@ export const TableData = ({
     attributes && 'ref' in attributes ? attributes.ref : undefined;
   const tdRef = useMergedRef(existingRef, dropTarget);
   const additionalProps = isEditable ? {} : { contentEditable: false };
+
+  const [opened, setOpened] = useState(() => focused ?? false);
+  const [dismissed, setDismissed] = useState(() => opened);
+
+  useEffect(() => {
+    if (focused && !opened) {
+      setOpened(true);
+      setDismissed(false);
+    } else if (!focused && opened) {
+      setOpened(false);
+    }
+  }, [focused, opened]);
+
+  const onKeyDown = useCallback((event: KeyboardEvent) => {
+    switch (event.key) {
+      case 'Escape':
+        setDismissed(true);
+        event.stopPropagation();
+        event.preventDefault();
+        break;
+    }
+  }, []);
+
+  useWindowListener('keydown', onKeyDown, true);
 
   return (
     <Component
@@ -161,9 +202,16 @@ export const TableData = ({
       data-unit={unit ?? ''}
       {...props}
     >
-      <ConditionalCodeSyntaxError error={parseError}>
-        {children}
-      </ConditionalCodeSyntaxError>
+      <CellEditor
+        type={type}
+        value={value}
+        onChangeValue={onChangeValue}
+        open={opened && !dismissed}
+      >
+        <ConditionalCodeSyntaxError error={parseError}>
+          {children}
+        </ConditionalCodeSyntaxError>
+      </CellEditor>
     </Component>
   );
 };
