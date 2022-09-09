@@ -3,6 +3,7 @@ import { inferTable } from '@decipad/parse';
 import { getDataUrlFromSheetUrl } from './getDataUrlFromSheetUrl';
 import { Sheet } from '../../types';
 import { ImportOptions } from '../../import';
+import { trimSheet } from '../../utils/trimSheet';
 
 const errorResult = (err: string): Result.Result => {
   return {
@@ -23,7 +24,7 @@ const handleGsheetsResponse = async (
   options: ImportOptions
 ): Promise<Result.Result<'table'>> => {
   const body = (await resp.json()) as unknown as Sheet;
-  return inferTable(computer, body, {
+  return inferTable(computer, trimSheet(body), {
     ...options,
     doNotTryExpressionNumbersParse: true,
   });
