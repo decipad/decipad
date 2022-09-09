@@ -37,12 +37,14 @@ const animate = (node: Node) => {
 };
 
 const shouldAnimate = (node: Node): boolean => {
+  if (!isHtmlElement(node)) {
+    return false;
+  }
+  const noAnimate = node.getAttribute('data-no-animate');
   return (
-    isHtmlElement(node) &&
-    !node.getAttribute('data-no-animate') &&
-    (!node.parentElement ||
-      !node.parentElement.getAttribute('data-stop-animate-query') ||
-      shouldAnimate(node.parentElement))
+    node.parentElement === null ||
+    node.parentElement.getAttribute('data-stop-animate-query') !== null ||
+    (noAnimate == null && shouldAnimate(node.parentElement))
   );
 };
 
