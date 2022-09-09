@@ -12,14 +12,7 @@ export interface SheetMeta {
     sheetId: number;
     title: string;
   };
-}
-
-export interface SpreadsheetMeta {
   sheets: SheetMeta[];
-}
-
-export interface SpreadsheetMetaResponse {
-  body: SpreadsheetMeta;
 }
 
 export type ErrorWithCode = Error & {
@@ -28,8 +21,21 @@ export type ErrorWithCode = Error & {
 
 export type SpreadsheetValue = string | boolean | number;
 
+export type SpreadsheetRow = SpreadsheetValue[];
+
 export type SpreadsheetColumn = SpreadsheetValue[];
 
 export interface Sheet {
   values: SpreadsheetColumn[];
+}
+
+export interface ImportResultMeta {
+  title?: string;
+  sourceUrl?: URL;
+  importedAt?: Date;
+}
+
+export interface ImportResult {
+  meta?: ImportResultMeta;
+  result: Result.Result;
 }

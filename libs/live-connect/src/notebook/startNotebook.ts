@@ -40,7 +40,7 @@ export const startNotebook = async (
   subscription: Subscription,
   observeExternal: Observe,
   onError: OnErrorCallback
-): Promise<void> => {
+): Promise<Computer> => {
   const { docId, blockId } = getURLComponents(subscription.params.url);
   const syncEditor = createDocSyncEditor(createEditor() as MyEditor, docId, {
     readOnly: true,
@@ -55,10 +55,14 @@ export const startNotebook = async (
     )
     .subscribe((result: IdentifiedResult | IdentifiedError | undefined) => {
       if (result) {
+        const identifier = computer.getDefinedSymbolInBlock(blockId);
         if (result.type === 'computer-parse-error') {
           onError(new Error(result.error.message));
         } else if (result.type === 'computer-result') {
-          subscription.notify(result.result);
+          subscription.notify({
+            meta: { title: identifier },
+            result: result.result,
+          });
         }
       }
     });
@@ -110,4 +114,6 @@ export const startNotebook = async (
 
     onChange();
   };
+
+  return computer;
 };
