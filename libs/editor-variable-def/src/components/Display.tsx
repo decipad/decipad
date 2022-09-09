@@ -20,7 +20,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     });
   }, [computer]);
 
-  const lineResult = res?.results[0];
+  const lineResult = res?.result;
 
   return (
     <div {...attributes} contentEditable={false}>
