@@ -24,13 +24,3 @@ export const assertIsNotExprRef = (varName: string): string => {
   }
   return varName;
 };
-
-export function shouldExposeAsExprRef({
-  result,
-}: IdentifiedResult | IdentifiedError) {
-  return (
-    result != null &&
-    result.type.kind !== 'nothing' &&
-    result.type.kind !== 'function'
-  );
-}
