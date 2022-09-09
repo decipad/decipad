@@ -10,7 +10,7 @@ const animatingNodes = new WeakSet<Node>();
 
 const animate = (node: Node) => {
   if (isHtmlElement(node)) {
-    if (animatingNodes.has(node)) {
+    if (animatingNodes.has(node) || node.getAttribute('data-no-animate')) {
       return;
     }
     animatingNodes.add(node);
@@ -36,16 +36,22 @@ const animate = (node: Node) => {
   }
 };
 
-const animateParentNode = (node: Node) => {
-  // if (isHtmlElement(node)) {
-  animate(node);
-  // }
+const shouldAnimate = (node: Node): boolean => {
+  return (
+    isHtmlElement(node) &&
+    !node.getAttribute('data-no-animate') &&
+    (!node.parentElement ||
+      !node.parentElement.getAttribute('data-stop-animate-query') ||
+      shouldAnimate(node.parentElement))
+  );
 };
 
-const animateNodes = (nodes: NodeList) => {
-  for (const node of nodes) {
-    animate(node);
+const animateParentNode = (node: Node) => {
+  // if (isHtmlElement(node)) {
+  if (shouldAnimate(node) && node.parentElement) {
+    animate(node.parentElement);
   }
+  // }
 };
 
 const onMutation: MutationCallback = (mutations: MutationRecord[]) => {
@@ -56,13 +62,7 @@ const onMutation: MutationCallback = (mutations: MutationRecord[]) => {
   requestAnimationFrame(() => {
     try {
       for (const mutation of mutations) {
-        if (mutation.type === 'childList') {
-          animateNodes(mutation.addedNodes);
-          // animateParentNode(mutation.target);
-        } else if (
-          mutation.type === 'characterData' &&
-          mutation.target.parentElement
-        ) {
+        if (mutation.target.parentElement) {
           animateParentNode(mutation.target.parentElement);
         }
       }
