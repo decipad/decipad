@@ -16,11 +16,3 @@ export const assertIsExprRef = (varName: string): string => {
   }
   return varName;
 };
-
-export const assertIsNotExprRef = (varName: string): string => {
-  /* istanbul ignore next */
-  if (isExprRef(varName)) {
-    throw new Error('unexpected expression ref');
-  }
-  return varName;
-};
