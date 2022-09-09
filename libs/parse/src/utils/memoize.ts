@@ -1,4 +1,3 @@
-import { Computer } from '@decipad/computer';
 import { dequal } from 'dequal';
 import mMemoize from 'micro-memoize';
 
