@@ -10,6 +10,7 @@ export const getExprRef = (blockId: string): string => {
 export const isExprRef = (varName: string) => varName.startsWith('exprRef_');
 
 export const assertIsExprRef = (varName: string): string => {
+  /* istanbul ignore next */
   if (!isExprRef(varName)) {
     throw new Error('expected expression ref');
   }
@@ -17,6 +18,7 @@ export const assertIsExprRef = (varName: string): string => {
 };
 
 export const assertIsNotExprRef = (varName: string): string => {
+  /* istanbul ignore next */
   if (isExprRef(varName)) {
     throw new Error('unexpected expression ref');
   }
