@@ -16,3 +16,4 @@ export * from './zip';
 export * from './assert-defined';
 export * from './unique';
 export * from './byDesc';
+export * from './varnamify';

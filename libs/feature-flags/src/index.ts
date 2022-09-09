@@ -3,6 +3,7 @@ export type Flag =
   | 'INLINE_BUBBLES'
   | 'EXPR_REFS'
   | 'UNSAFE_JS_EVAL'
+  | 'COPY_HREF'
   | 'PERSISTENT_EXAMPLE'
   | 'DATA_VIEW';
 

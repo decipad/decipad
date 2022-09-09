@@ -27,6 +27,7 @@ import {
   validateResult,
   Value,
   InjectableExternalData,
+  SerializedType,
 } from '@decipad/language';
 import { anyMappingToMap, getDefined } from '@decipad/utils';
 import { dequal } from 'dequal';
@@ -305,6 +306,23 @@ export class Computer {
     );
   }
 
+  getDefinedSymbolInBlock(blockId: string): string | undefined {
+    const parsed = this.previouslyParsed.find((p) => p.id === blockId);
+    if (parsed && parsed.type === 'identified-block') {
+      const firstNode = parsed.block.args[0];
+      if (firstNode) {
+        const symbol = getDefinedSymbol(firstNode);
+        if (symbol) {
+          if (symbol.includes(':')) {
+            return symbol.split(':')[1];
+          }
+          return symbol;
+        }
+      }
+    }
+    return undefined;
+  }
+
   getNamesDefined$(): Observable<AutocompleteName[]> {
     return this.results.pipe(
       map(() => this.getNamesDefined()),
@@ -369,6 +387,14 @@ export class Computer {
         },
       };
     }
+  }
+
+  async expressionType(expression: AST.Expression): Promise<SerializedType> {
+    const type = await inferExpression(
+      this.computationRealm.inferContext,
+      expression
+    );
+    return serializeType(type);
   }
 
   expressionResult$(
@@ -515,10 +541,15 @@ export class Computer {
   }
 
   getAvailableIdentifier(prefix: string, start: number): string {
-    const existingVars = new Set(
-      this.computationRealm.inferContext.stack.globalVariables.keys()
-    );
+    const existingVars = new Set([
+      ...this.computationRealm.inferContext.stack.globalVariables.keys(),
+      ...this.computationRealm.inferContext.externalData.keys(),
+    ]);
     let num = start;
+    const firstProposal = prefix;
+    if (existingVars.has(firstProposal)) {
+      return firstProposal;
+    }
     const nextProposal = () => `${prefix}${num}`;
     let proposal = nextProposal();
     while (existingVars.has(proposal)) {
@@ -526,15 +557,6 @@ export class Computer {
       proposal = nextProposal();
     }
     return proposal;
-  }
-
-  isLiteralValueOrAssignment(stmt: AST.Statement | null): boolean {
-    return (
-      stmt != null &&
-      (stmt.type === 'literal' ||
-        (stmt.type === 'assign' && stmt.args[1].type === 'literal') ||
-        (stmt.type === 'matrix-assign' && stmt.args[2].type === 'literal'))
-    );
   }
 
   async getUnitFromText(text: string): Promise<Unit[] | null> {
