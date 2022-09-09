@@ -9,11 +9,14 @@ const triggerStyles = css({
   borderRadius: 8,
   padding: 8,
   fontSize: 24,
+  height: 44,
   cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
 });
 
 interface DisplayWidgetDropdownProps {
-  dropdownContent: string[];
+  dropdownContent: Array<{ id: string; text: string }>;
   openMenu: boolean;
   setOpenMenu: (arg0: boolean) => void;
   selectedId: string;
@@ -37,7 +40,7 @@ export const DisplayWidgetDropdown: FC<DisplayWidgetDropdownProps> = ({
       dropdown
     >
       {dropdownContent.map((v) => (
-        <MenuItem onSelect={() => setSelectedId(v)}>{v}</MenuItem>
+        <MenuItem onSelect={() => setSelectedId(v.id)}>{v.text}</MenuItem>
       ))}
     </MenuList>
   );
