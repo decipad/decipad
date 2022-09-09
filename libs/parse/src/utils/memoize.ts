@@ -1,8 +1,14 @@
+import { Computer } from '@decipad/computer';
 import { dequal } from 'dequal';
 import mMemoize from 'micro-memoize';
 
 const memoizeParams = {
-  isEqual: dequal,
+  isEqual: (a: unknown, b: unknown) => {
+    if (a instanceof Computer && b instanceof Computer) {
+      return a === b;
+    }
+    return dequal(a, b);
+  },
   maxSize: 10000,
 };
 
