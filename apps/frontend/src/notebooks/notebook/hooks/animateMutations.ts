@@ -36,15 +36,18 @@ const animate = (node: Node) => {
   }
 };
 
+const shouldRecurse = (node: Element): boolean =>
+  node.getAttribute('data-stop-animate-query') === null;
+
 const shouldAnimate = (node: Node): boolean => {
   if (!isHtmlElement(node)) {
     return false;
   }
-  const noAnimate = node.getAttribute('data-no-animate');
   return (
-    node.parentElement === null ||
-    node.parentElement.getAttribute('data-stop-animate-query') !== null ||
-    (noAnimate == null && shouldAnimate(node.parentElement))
+    node.getAttribute('data-highlight-changes') === 'true' ||
+    (node.parentElement != null &&
+      shouldRecurse(node.parentElement) &&
+      shouldAnimate(node.parentElement))
   );
 };
 

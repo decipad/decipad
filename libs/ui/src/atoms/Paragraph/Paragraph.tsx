@@ -56,11 +56,10 @@ export const Paragraph = ({
 
   return (
     <p
-      data-no-animate
       aria-placeholder={placeholder}
       css={[styles, isBlockActive && activeStyles]}
     >
-      <span data-no-animate>{children}</span>
+      <span>{children}</span>
     </p>
   );
 };
