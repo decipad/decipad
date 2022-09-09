@@ -252,7 +252,7 @@ export class Computer {
             } as ComputeRequestWithExternalData)
         ),
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
-        // Compute me some computes!,
+        // Compute me some computes!
         concatMap((req) => this.computeRequest(req)),
         map((res): NotebookResults => {
           if (res.type === 'compute-panic') {
