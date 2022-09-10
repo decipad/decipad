@@ -22,6 +22,7 @@ export async function waitForEditorToLoad(browserPage = page) {
 }
 
 export async function setUp(options: SetupOptions = {}) {
+  await page.goto('/api/auth/signout');
   const { createAndNavigateToNewPad = true } = options;
   const newUser = await withTestUser();
   await retry(
@@ -29,8 +30,8 @@ export async function setUp(options: SetupOptions = {}) {
       await navigateToWorkspacePage();
       if (createAndNavigateToNewPad) {
         await Promise.all([
-          clickNewPadButton(),
           page.waitForNavigation({ url: '/n/*' }),
+          clickNewPadButton(),
         ]);
         await waitForEditorToLoad();
       }

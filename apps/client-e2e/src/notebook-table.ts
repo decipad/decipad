@@ -83,7 +83,9 @@ describe('notebook table', () => {
   });
 
   it('can add a new column', async () => {
-    await page.locator('div + table + button').click({ force: true });
+    await page
+      .locator('div + table + button[title="Add Column"]')
+      .click({ force: true });
     await writeInTable('Y', 0, 1);
     await writeInTable('2020-01-01', 1, 1);
     await writeInTable('2020-02-01', 2, 1);
@@ -106,7 +108,10 @@ describe('notebook table', () => {
 
   it('can write spaces in a table cell', async () => {
     await page.waitForTimeout(2000);
-    await page.locator('div + table + button').click({ force: true });
+    await page
+      .locator('div + table + button[title="Add Column"]')
+      .click({ force: true });
+
     await page.waitForTimeout(2000);
     await writeInTable('X', 0, 2);
     await writeInTable(
@@ -128,6 +133,9 @@ describe('notebook table', () => {
   });
 
   it('can change column type to a formula', async () => {
+    await page
+      .locator('div + table + button[title="Add Column"]')
+      .click({ force: true });
     await page.click('thead th:nth-child(5) button:has-text("Caret down")');
     await page.press('[role="menuitem"]:has-text("Change type")', 'Enter');
     await page.press('[role="menuitem"]:has-text("Formula")', 'Enter');
