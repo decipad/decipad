@@ -161,7 +161,6 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
     async createVerificationToken(
       verification: VerificationRequest & { expires: Date }
     ) {
-      console.log('auth: createVerificationToken', verification);
       const { identifier, expires, token } = verification;
       const data = await tables();
       const hashedToken = hashToken(token);
@@ -178,7 +177,6 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
     },
 
     async useVerificationToken(verification: VerificationRequest) {
-      console.log('auth: useVerificationToken', verification);
       const { identifier, token } = verification;
       const data = await tables();
       const hashedToken = hashToken(token);
@@ -200,7 +198,6 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
       token: string,
       secret2: string
     ) {
-      console.log('auth: deleteVerificationRequest', identifier);
       const data = await tables();
       const hashedToken = hashToken(token);
       const id = hashToken(`${identifier}:${hashedToken}:${secret2}`);
