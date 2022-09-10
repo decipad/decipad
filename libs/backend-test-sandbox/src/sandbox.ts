@@ -18,8 +18,6 @@ const verbose = !!process.env.DECI_VERBOSE;
 
 let stopping = false;
 
-process.env.ARC_QUIET = '1';
-
 function start(env: Env, config: Config): Promise<void> {
   return new Promise((resolve, reject) => {
     try {
@@ -54,7 +52,7 @@ function start(env: Env, config: Config): Promise<void> {
         ['--disable-symlinks', '--confirm', '--port', `${config.apiPort}`],
         {
           stdio: 'pipe',
-          env: { ...env, ARC_QUIET: '1' },
+          env,
           cwd: sandboxWorkingDirPath,
         }
       );
