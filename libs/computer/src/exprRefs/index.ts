@@ -1,5 +1,3 @@
-import type { IdentifiedError, IdentifiedResult } from '../types';
-
 export { replaceExprRefsWithPrettyRefs as makeNamesFromIds } from './makeNamesFromIds';
 
 export const getExprRef = (blockId: string): string => {
