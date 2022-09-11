@@ -23,7 +23,7 @@ export const BooleanEditor: FC<BooleanEditorProps> = ({
   return (
     <div contentEditable={false}>
       <Toggle
-        active={value !== 'false' && value !== 'no'}
+        active={value !== 'false' && value !== 'no' && value.trim() !== ''}
         onChange={(newValue) => onChangeValue(newValue ? 'true' : 'false')}
       />
       <div css={hiddenChildrenStyles}>{children}</div>
