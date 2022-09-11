@@ -146,7 +146,11 @@ export const parseCell = memoize(
               return dateToAST(cellType, new Date(Number(result.value)));
 
             case 'boolean':
-              return astNode('literal', 'boolean', text === 'true');
+              return astNode(
+                'literal',
+                'boolean',
+                text === 'true' || text === 'no'
+              );
 
             case 'string':
               return astNode('literal', 'string', text);
