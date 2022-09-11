@@ -158,14 +158,15 @@ export const TableData = ({
   const tdRef = useMergedRef(existingRef, dropTarget);
   const additionalProps = isEditable ? {} : { contentEditable: false };
 
-  const [opened, setOpened] = useState(() => focused ?? false);
+  const [opened, setOpened] = useState(false);
   const [dismissed, setDismissed] = useState(() => opened);
 
+  const toggleOpened = useCallback(() => {
+    setOpened((o) => !o);
+  }, []);
+
   useEffect(() => {
-    if (focused && !opened) {
-      setOpened(true);
-      setDismissed(false);
-    } else if (!focused && opened) {
+    if (!focused && opened) {
       setOpened(false);
     }
   }, [focused, opened]);
@@ -200,6 +201,7 @@ export const TableData = ({
         isLiveResult && liveResultStyles,
       ]}
       data-unit={unit ?? ''}
+      onClick={toggleOpened}
       {...props}
     >
       <CellEditor
