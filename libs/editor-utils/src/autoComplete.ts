@@ -33,7 +33,7 @@ const findWordStartAcc = (
   }
 
   const char = getEditorString(editor, { anchor: point, focus: prevPoint });
-  if (!/[a-zA-Z0-9_.]/i.test(char)) {
+  if (!/[a-z0-9_.]/i.test(char)) {
     return { word, start: point };
   }
 
