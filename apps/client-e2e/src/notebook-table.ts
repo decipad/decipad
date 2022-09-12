@@ -90,9 +90,11 @@ describe('notebook table', () => {
   it('formula produced desired output', async () => {
     await page.keyboard.type('1 + 1');
 
-    const codeBlock = await page.waitForSelector('section:has-text("=")');
+    const codeBlock = await page.waitForSelector(
+      'section:has-text("="):first-child'
+    );
     const codeBlockText = await codeBlock.innerText();
-    expect(codeBlockText).toBe('Property3 = 1 + 1');
+    expect(codeBlockText.split('\n')[0]).toBe('Property3 = 1 + 1');
 
     // some time for the computer to update
     await page.waitForTimeout(1000);
