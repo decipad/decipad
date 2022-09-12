@@ -19,9 +19,9 @@ export const nextIsWordChar = (editor: MyEditor, at: Point) => {
 export const findWordStart = (
   editor: MyEditor,
   at: Point,
-  includeNumbers: boolean
+  includeNumbers?: boolean
 ): WordStart => {
-  return findWordStartAcc(editor, at, '', includeNumbers);
+  return findWordStartAcc(editor, at, '', !!includeNumbers);
 };
 
 const findWordStartAcc = (

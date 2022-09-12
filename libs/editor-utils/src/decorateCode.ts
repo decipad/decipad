@@ -61,7 +61,7 @@ export const decorateCode = (
           Path.isCommon(path, selection.focus.path) &&
           !nextIsWordChar(editor, selection.focus)
         ) {
-          const { start } = findWordStart(editor, selection.focus, false);
+          const { start } = findWordStart(editor, selection.focus);
 
           const r = [
             {
