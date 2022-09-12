@@ -10,18 +10,12 @@ import {
   p14Regular,
   setCssVar,
 } from '../../primitives';
-import { blockAlignment, codeBlock } from '../../styles';
+import { codeBlock } from '../../styles';
 import { isTabularType, isNodeEmpty } from '../../utils';
 import { CodeResultProps } from '../../types';
 import { variableStyles } from '../../styles/code-block';
 
 const { lineHeight } = codeBlock;
-
-const spacingStyles = (variant: CodeLineProps['variant']) =>
-  css({
-    paddingTop:
-      variant === 'standalone' ? blockAlignment.codeLine.paddingTop : undefined,
-  });
 
 const highlightedLineStyles = {
   borderColor: cssVar('strongerHighlightColor'),
@@ -160,52 +154,50 @@ export const CodeLine = ({
     hasTypeError || (hasResult && displayInline && !renderExpandedResult);
 
   return (
-    <div css={spacingStyles(variant)} spellCheck={false}>
-      <div css={[codeLineStyles(variant), highlight && highlightedLineStyles]}>
-        <code css={codeStyles(variant)}>{children}</code>
-        {placeholder && isEmpty && (
-          <span css={placeholderStyles} contentEditable={false}>
-            {placeholder}
-          </span>
-        )}
-        {tip && (
-          <span css={tipsStyles} contentEditable={false}>
-            {tip}
-          </span>
-        )}
-        <div
-          css={[inlineStyles, grabbing && grabbingStyles]}
-          contentEditable={false}
-          draggable
-          onDragStart={(e) => {
-            onDragStartInlineResult?.(e);
-            setGrabbing(true);
-          }}
-          onDragEnd={() => setGrabbing(false)}
-        >
-          {renderInlineResult &&
-            !hasSyntaxError &&
-            result && ( // The typescript gods demand me to this
-              <output css={inlineResultStyles}>
-                <CodeResult {...result} variant="inline" />
-              </output>
-            )}
-          {syntaxError && ( // The typescript gods punish me for using hasSyntaxError here
+    <div css={[codeLineStyles(variant), highlight && highlightedLineStyles]}>
+      <code css={codeStyles(variant)}>{children}</code>
+      {placeholder && isEmpty && (
+        <span css={placeholderStyles} contentEditable={false}>
+          {placeholder}
+        </span>
+      )}
+      {tip && (
+        <span css={tipsStyles} contentEditable={false}>
+          {tip}
+        </span>
+      )}
+      <div
+        css={[inlineStyles, grabbing && grabbingStyles]}
+        contentEditable={false}
+        draggable
+        onDragStart={(e) => {
+          onDragStartInlineResult?.(e);
+          setGrabbing(true);
+        }}
+        onDragEnd={() => setGrabbing(false)}
+      >
+        {renderInlineResult &&
+          !hasSyntaxError &&
+          result && ( // The typescript gods demand me to this
             <output css={inlineResultStyles}>
-              <CodeError {...syntaxError} />
+              <CodeResult {...result} variant="inline" />
             </output>
           )}
-        </div>
-        {renderExpandedResult && result && (
-          <output contentEditable={false} css={expandedResultStyles}>
-            <CodeResult
-              {...result}
-              variant="block"
-              onDragStartCell={onDragStartCell}
-            />
+        {syntaxError && ( // The typescript gods punish me for using hasSyntaxError here
+          <output css={inlineResultStyles}>
+            <CodeError {...syntaxError} />
           </output>
         )}
       </div>
+      {renderExpandedResult && result && (
+        <output contentEditable={false} css={expandedResultStyles}>
+          <CodeResult
+            {...result}
+            variant="block"
+            onDragStartCell={onDragStartCell}
+          />
+        </output>
+      )}
     </div>
   );
 };

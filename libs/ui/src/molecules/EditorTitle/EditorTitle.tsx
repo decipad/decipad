@@ -1,6 +1,6 @@
 import { ComponentProps } from 'react';
 import { Display, Divider } from '../../atoms';
-import { blockAlignment, editorLayout } from '../../styles';
+import { editorLayout } from '../../styles';
 
 export const EditorTitle = (
   props: ComponentProps<typeof Display>
@@ -20,10 +20,7 @@ export const EditorTitle = (
       <div>
         <Display {...props} />
       </div>
-      <div
-        contentEditable={false}
-        css={{ paddingTop: blockAlignment.divider.paddingTop }}
-      >
+      <div contentEditable={false}>
         <Divider />
       </div>
     </div>

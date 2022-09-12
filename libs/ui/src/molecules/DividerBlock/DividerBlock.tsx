@@ -3,7 +3,6 @@ import { Divider } from '../../atoms';
 import { dividerBlock } from '../../styles/block-alignment';
 
 const styles = css({
-  paddingTop: dividerBlock.paddingTop,
   height: dividerBlock.height,
 });
 
