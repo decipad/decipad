@@ -82,7 +82,7 @@
     "@apollo/client": "3.6.6",
     "@architect/architect": "10.3.3",
     "@architect/asap": "5.0.1",
-    "@architect/destroy": "3.0.3",
+    "@architect/destroy": "3.0.7",
     "@architect/functions": "5.1.0",
     "@babel/runtime": "7.16.0",
     "@chakra-ui/css-reset": "1.1.3",
