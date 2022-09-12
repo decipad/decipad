@@ -32,6 +32,7 @@ interface useNotebookStateAndActionsResult {
   error?: Error;
   notebook: Notebook | undefined;
   isReadOnly: boolean;
+  isPublic: boolean;
   icon: Icon | undefined;
   iconColor: IconColor | undefined;
   hasLocalChanges: BehaviorSubject<boolean> | undefined;
@@ -60,7 +61,11 @@ export const useNotebookStateAndActions = ({
   const hasLocalChanges = useMemo(() => docsync?.hasLocalChanges(), [docsync]);
   const isSavedRemotely = useMemo(() => docsync?.isSavedRemotely(), [docsync]);
   const isReadOnly = useMemo(
-    () => (notebook ? notebook?.myPermissionType === 'READ' : true),
+    () => (notebook ? notebook.myPermissionType === 'READ' : true),
+    [notebook]
+  );
+  const isPublic = useMemo(
+    () => (notebook ? notebook.isPublic ?? false : false),
     [notebook]
   );
 
@@ -169,10 +174,10 @@ export const useNotebookStateAndActions = ({
   );
 
   const setNotebookPublic = useCallback(
-    async (isPublic: boolean) => {
+    async (newIsPublic: boolean) => {
       await remoteUpdateNotebookIsPublic({
         id: notebookId,
-        isPublic,
+        isPublic: newIsPublic,
       });
     },
     [notebookId, remoteUpdateNotebookIsPublic]
@@ -182,6 +187,7 @@ export const useNotebookStateAndActions = ({
     error,
     notebook,
     isReadOnly,
+    isPublic,
     icon,
     iconColor,
     hasLocalChanges,

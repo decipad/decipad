@@ -34,6 +34,7 @@ const Notebook: FC = () => {
     notebook,
     hasLocalChanges,
     isReadOnly,
+    isPublic,
     icon,
     iconColor,
     updateIcon,
@@ -108,10 +109,10 @@ const Notebook: FC = () => {
             <Topbar
               notebookId={notebookId}
               notebook={notebook}
+              isNotebookPublic={isPublic}
               hasLocalChanges={hasLocalChanges}
               duplicateNotebook={duplicate}
               removeLocalChanges={removeLocalChanges}
-              isNotebookPublic={notebook?.isPublic ?? false}
               setNotebookPublic={setNotebookPublic}
             />
           </Frame>
