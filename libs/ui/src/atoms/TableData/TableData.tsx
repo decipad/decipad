@@ -159,7 +159,6 @@ export const TableData = ({
   const additionalProps = isEditable ? {} : { contentEditable: false };
 
   const [opened, setOpened] = useState(false);
-  const [dismissed, setDismissed] = useState(() => opened);
 
   const toggleOpened = useCallback(() => {
     setOpened((o) => !o);
@@ -171,15 +170,21 @@ export const TableData = ({
     }
   }, [focused, opened]);
 
-  const onKeyDown = useCallback((event: KeyboardEvent) => {
-    switch (event.key) {
-      case 'Escape':
-        setDismissed(true);
-        event.stopPropagation();
-        event.preventDefault();
-        break;
-    }
-  }, []);
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      switch (event.key) {
+        case 'Escape':
+          if (opened) {
+            setOpened(false);
+          }
+
+          event.stopPropagation();
+          event.preventDefault();
+          break;
+      }
+    },
+    [opened]
+  );
 
   useWindowListener('keydown', onKeyDown, true);
 
@@ -207,8 +212,11 @@ export const TableData = ({
       <CellEditor
         type={type}
         value={value}
-        onChangeValue={onChangeValue}
-        open={opened && !dismissed}
+        onChangeValue={(v) => {
+          onChangeValue(v);
+          setOpened(false);
+        }}
+        open={opened}
       >
         <ConditionalCodeSyntaxError error={parseError}>
           {children}

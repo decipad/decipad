@@ -1,4 +1,4 @@
-import { FC, ReactNode, useCallback, useMemo } from 'react';
+import { FC, MouseEvent, ReactNode, useCallback, useMemo } from 'react';
 import DatePicker from 'react-datepicker';
 import { format, parse } from 'date-fns';
 import type { SerializedTypes } from '@decipad/computer';
@@ -49,19 +49,30 @@ export const DateEditor: FC<DateEditorProps> = ({
     [_onChangeValue, dateFormat]
   );
 
-  return (
-    <DatePicker
-      open={open}
-      dateFormat={dateFormat}
-      selected={dateValue}
-      onChange={onChangeValue}
-      customInput={<div>{children}</div>}
-      showTimeSelect={
-        type?.kind === 'date' && showTimeInputForGranularity[type.date]
+  const onClick = useCallback(
+    (ev: MouseEvent) => {
+      if (open) {
+        ev.stopPropagation();
       }
-      showMonthYearPicker={type?.kind === 'date' && type.date === 'month'}
-      showYearPicker={type?.kind === 'date' && type.date === 'year'}
-      portalId="date-picker-portal"
-    ></DatePicker>
+    },
+    [open]
+  );
+
+  return (
+    <div onClick={onClick}>
+      <DatePicker
+        open={open}
+        dateFormat={dateFormat}
+        selected={dateValue}
+        onChange={onChangeValue}
+        customInput={<div>{children}</div>}
+        showTimeSelect={
+          type?.kind === 'date' && showTimeInputForGranularity[type.date]
+        }
+        showMonthYearPicker={type?.kind === 'date' && type.date === 'month'}
+        showYearPicker={type?.kind === 'date' && type.date === 'year'}
+        portalId="date-picker-portal"
+      ></DatePicker>
+    </div>
   );
 };
