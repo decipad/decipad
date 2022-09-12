@@ -1,22 +1,26 @@
-import type { DocSyncEditor } from '@decipad/docsync';
-import type { MyEditor } from '@decipad/editor-types';
 import { NotebookTopbar } from '@decipad/ui';
 import { FC } from 'react';
+import { BehaviorSubject } from 'rxjs';
 import {
   useGetNotebookTopbarQuery,
   useGetWorkspacesIDsQuery,
   useSetNotebookPublicMutation,
 } from '../../graphql';
 import { ErrorPage } from '../../meta';
-import { useDuplicateNotebook } from './hooks/useDuplicateNotebook';
 
 type TopbarProps = {
   readonly notebookId: string;
-  readonly docsync?: DocSyncEditor;
-  readonly editor?: MyEditor;
+  readonly hasLocalChanges: BehaviorSubject<boolean> | undefined;
+  readonly duplicateNotebook?: () => void;
+  readonly removeLocalChanges?: () => void;
 };
 
-const Topbar: FC<TopbarProps> = ({ notebookId, docsync, editor }) => {
+const Topbar: FC<TopbarProps> = ({
+  notebookId,
+  hasLocalChanges,
+  duplicateNotebook,
+  removeLocalChanges,
+}) => {
   const [result] = useGetNotebookTopbarQuery({
     variables: {
       id: notebookId,
@@ -26,17 +30,11 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync, editor }) => {
   const [, setNotebookPublic] = useSetNotebookPublicMutation();
   const { data, error } = result;
   const { data: workspacesData, error: workspacesError } = workspacesResult;
-  const [duplicateNotebook] = useDuplicateNotebook({ id: notebookId, editor });
   const handleToggleMakePublic = () => {
     setNotebookPublic({
       id: notebookId,
       isPublic: !notebook.isPublic,
     });
-  };
-
-  const handleRevertChanges = async () => {
-    await docsync?.removeLocalChanges();
-    window.location.reload();
   };
 
   if (error) {
@@ -68,8 +66,8 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync, editor }) => {
       permission={notebook.myPermissionType}
       onToggleMakePublic={handleToggleMakePublic}
       isPublic={notebook.isPublic || undefined}
-      onRevertChanges={handleRevertChanges}
-      hasLocalChanges={docsync?.hasLocalChanges()}
+      onRevertChanges={removeLocalChanges}
+      hasLocalChanges={hasLocalChanges}
       onDuplicateNotebook={duplicateNotebook}
     />
   );
