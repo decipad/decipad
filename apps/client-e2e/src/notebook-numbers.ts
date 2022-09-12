@@ -1,9 +1,21 @@
+/* eslint-disable jest/expect-expect */
 import {
   createCalculationBlockBelow,
   getCodeLineContent,
   getResult,
 } from './page-utils/Block';
 import { keyPress, setUp, waitForEditorToLoad } from './page-utils/Pad';
+
+const findInlineNumber = () =>
+  page.waitForSelector(`[data-testid=inline-number-element]`);
+
+const findInlineNumberNameInput = () =>
+  page.waitForSelector(`[data-testid=tooltip-inline-number] input`);
+
+const getInlineNumberContent = async () => {
+  const content = await (await findInlineNumber()).textContent();
+  return content?.replace(/\u2060/gi, '');
+};
 
 describe('notebook inline numbers', () => {
   beforeAll(() => setUp());
@@ -29,7 +41,7 @@ describe('notebook inline numbers', () => {
 
   it('opens a name field on click', async () => {
     // TODO: is there better way to focus?
-    for (let i = 19; i > 0; --i) {
+    for (let i = 19; i > 0; i -= 1) {
       await page.keyboard.press('ArrowLeft');
     }
     const number = await findInlineNumber();
@@ -63,14 +75,3 @@ describe('notebook inline numbers', () => {
     expect(result).toBe('103');
   });
 });
-
-const findInlineNumber = () =>
-  page.waitForSelector(`[data-testid=inline-number-element]`);
-
-const findInlineNumberNameInput = () =>
-  page.waitForSelector(`[data-testid=tooltip-inline-number] input`);
-
-const getInlineNumberContent = async () => {
-  const content = await (await findInlineNumber()).textContent();
-  return content?.replace(/\u2060/gi, '');
-};
