@@ -30,6 +30,7 @@ const styles = css(blockAlignment.paragraph.typography, placeholderStyles, {
 const activeStyles = css({
   backgroundColor: cssVar('highlightColor'),
   boxShadow: `0px 0px 0px 100vmin ${cssVar('highlightColor')}`,
+  clipPath: `inset(0 -8px 0 -8px round 8px)`,
 });
 
 interface ParagraphProps {
