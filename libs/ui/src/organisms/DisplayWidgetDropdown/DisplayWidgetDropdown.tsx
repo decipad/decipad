@@ -16,8 +16,14 @@ const triggerStyles = css({
   alignItems: 'center',
 });
 
+interface DropdownWidgetOptions {
+  type: 'var' | 'calc';
+  id: string;
+  text: string;
+}
+
 interface DisplayWidgetDropdownProps {
-  dropdownContent: Array<{ id: string; text: string }>;
+  dropdownContent: Array<DropdownWidgetOptions>;
   openMenu: boolean;
   setOpenMenu: (arg0: boolean) => void;
   selectedId: string;
