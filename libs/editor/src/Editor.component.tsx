@@ -10,6 +10,7 @@ import { Plate } from '@udecode/plate';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import { Subject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import * as components from './components';
 import { useWriteLock } from './utils/useWriteLock';
 import { useAutoAnimate } from './hooks';
@@ -83,10 +84,12 @@ export const Editor = (props: EditorProps) => {
                   history: true,
                 }}
               >
-                <organisms.StarterChecklist
-                  checklist={checklist}
-                  setShow={hideChecklist}
-                />
+                {!checklist.hidden && isFlagEnabled('ONBOARDING_CHECKLIST') && (
+                  <organisms.StarterChecklist
+                    checklist={checklist}
+                    setShow={hideChecklist}
+                  />
+                )}
                 <InsidePlate {...props} containerRef={containerRef} />
               </Plate>
             </div>

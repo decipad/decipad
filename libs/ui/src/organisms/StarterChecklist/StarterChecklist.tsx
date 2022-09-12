@@ -1,7 +1,7 @@
 import { StarterChecklistType } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { nanoid } from 'nanoid';
-import { FC, useEffect, useState } from 'react';
+import { FC, useState } from 'react';
 import { Button } from '../../atoms';
 import { Caret, CheckboxSelected, CheckboxUnselected } from '../../icons';
 import {
@@ -96,11 +96,8 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
   checklist,
   setShow,
 }) => {
+  // small height - tucked into the corner
   const [hide, setHide] = useState(checklist.completed);
-
-  useEffect(() => {
-    setHide(checklist.completed);
-  }, [checklist.completed]);
 
   const GetPercentage = () => {
     return (
@@ -109,8 +106,6 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
       100
     );
   };
-
-  if (checklist.hidden) return <></>;
 
   return (
     <div css={[wrapperStyles, hide && { height: COLLAPSED_HEIGHT }]}>

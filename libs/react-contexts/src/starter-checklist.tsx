@@ -4,6 +4,7 @@ import {
   ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useReducer,
   useState,
 } from 'react';
@@ -135,20 +136,28 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
 
   const [confettiUsed, setConfettiUsed] = useState(false);
 
-  if (
-    !checklist.completed &&
-    !checklist.hidden &&
-    !confettiUsed &&
-    Object.values(checklist.items).filter((i) => i.state).length ===
-      Object.keys(checklist.items).length
-  ) {
-    confetti({
-      particleCount: 150,
-    });
-    setConfettiUsed(true);
-    onStateChange({ completeChecklist: true });
-    checklistDispatch({ type: 'complete checklist' });
-  }
+  useEffect(() => {
+    if (
+      !checklist.completed &&
+      !checklist.hidden &&
+      !confettiUsed &&
+      Object.values(checklist.items).filter((i) => i.state).length ===
+        Object.keys(checklist.items).length
+    ) {
+      confetti({
+        particleCount: 150,
+      });
+      setConfettiUsed(true);
+      onStateChange({ completeChecklist: true });
+      checklistDispatch({ type: 'complete checklist' });
+    }
+  }, [
+    checklist.completed,
+    checklist.hidden,
+    checklist.items,
+    confettiUsed,
+    onStateChange,
+  ]);
 
   const analytics = useContext(ClientEventsContext);
   const userEvents = useCallback(
