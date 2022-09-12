@@ -3,15 +3,12 @@ import {
   GetWorkspacesDocument,
   GetWorkspacesQuery,
   GraphCacheConfig,
-  Pad,
-  WithTypename,
 } from './generated';
 import * as schema from './schema.generated.json';
 
-const addNotebookToItsWorkspace = (
-  cache: Cache,
-  notebook: WithTypename<Pad>
-) => {
+type Pad = GetWorkspacesQuery['workspaces'][0]['pads']['items'][0];
+
+const addNotebookToItsWorkspace = (cache: Cache, notebook: Pad) => {
   cache.updateQuery<GetWorkspacesQuery>(
     { query: GetWorkspacesDocument },
     (data) => {

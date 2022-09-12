@@ -40,6 +40,7 @@ const Notebook: FC = () => {
     updateIconColor,
     duplicate,
     removeLocalChanges,
+    setNotebookPublic,
   } = useNotebookStateAndActions({
     notebookId,
     editor,
@@ -106,9 +107,12 @@ const Notebook: FC = () => {
           >
             <Topbar
               notebookId={notebookId}
+              notebook={notebook}
               hasLocalChanges={hasLocalChanges}
               duplicateNotebook={duplicate}
               removeLocalChanges={removeLocalChanges}
+              isNotebookPublic={notebook?.isPublic ?? false}
+              setNotebookPublic={setNotebookPublic}
             />
           </Frame>
         }

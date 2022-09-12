@@ -13,6 +13,7 @@ import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromI
 import {
   GetNotebookByIdQuery,
   useGetNotebookByIdQuery,
+  useSetNotebookPublicMutation,
   useUpdateNotebookIconMutation,
 } from '../../../graphql';
 import { useDuplicateNotebook } from './useDuplicateNotebook';
@@ -34,11 +35,13 @@ interface useNotebookStateAndActionsResult {
   icon: Icon | undefined;
   iconColor: IconColor | undefined;
   hasLocalChanges: BehaviorSubject<boolean> | undefined;
+  isSavedRemotely: BehaviorSubject<boolean> | undefined;
 
   duplicate: () => Promise<void>;
   removeLocalChanges: () => Promise<void>;
   updateIcon: (icon: Icon) => void;
   updateIconColor: (icon: IconColor) => void;
+  setNotebookPublic: (isPublic: boolean) => void;
 }
 
 export const useNotebookStateAndActions = ({
@@ -55,6 +58,7 @@ export const useNotebookStateAndActions = ({
   const [icon, setIcon] = useState<Icon | undefined>();
   const [iconColor, setIconColor] = useState<IconColor>();
   const hasLocalChanges = useMemo(() => docsync?.hasLocalChanges(), [docsync]);
+  const isSavedRemotely = useMemo(() => docsync?.isSavedRemotely(), [docsync]);
   const isReadOnly = useMemo(
     () => (notebook ? notebook?.myPermissionType === 'READ' : true),
     [notebook]
@@ -69,6 +73,7 @@ export const useNotebookStateAndActions = ({
     editor,
   });
   const [, remoteUpdateNotebookIcon] = useUpdateNotebookIconMutation();
+  const [, remoteUpdateNotebookIsPublic] = useSetNotebookPublicMutation();
 
   // ------- actions -------
   const duplicate = useCallback(async () => {
@@ -108,6 +113,7 @@ export const useNotebookStateAndActions = ({
     }
   }, [icon, iconColor, notebook]);
 
+  // -------- user callbacks -------------
   const updateIcon = useCallback(
     (newIcon: Icon) => {
       if (newIcon !== icon) {
@@ -162,6 +168,16 @@ export const useNotebookStateAndActions = ({
     ]
   );
 
+  const setNotebookPublic = useCallback(
+    async (isPublic: boolean) => {
+      await remoteUpdateNotebookIsPublic({
+        id: notebookId,
+        isPublic,
+      });
+    },
+    [notebookId, remoteUpdateNotebookIsPublic]
+  );
+
   return {
     error,
     notebook,
@@ -169,9 +185,11 @@ export const useNotebookStateAndActions = ({
     icon,
     iconColor,
     hasLocalChanges,
+    isSavedRemotely,
 
     duplicate,
     removeLocalChanges,
+    setNotebookPublic,
     updateIcon,
     updateIconColor,
   };
