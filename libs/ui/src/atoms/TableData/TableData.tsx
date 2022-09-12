@@ -176,17 +176,26 @@ export const TableData = ({
         case 'Escape':
           if (opened) {
             setOpened(false);
+            event.stopPropagation();
+            event.preventDefault();
           }
 
-          event.stopPropagation();
-          event.preventDefault();
           break;
       }
     },
     [opened]
   );
 
+  const onOutsideClick = useCallback(() => {
+    setTimeout(() => {
+      if (opened) {
+        setOpened(false);
+      }
+    }, 0);
+  }, [opened]);
+
   useWindowListener('keydown', onKeyDown, true);
+  useWindowListener('click', onOutsideClick, true);
 
   return (
     <Component
