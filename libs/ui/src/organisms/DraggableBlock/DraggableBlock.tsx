@@ -92,17 +92,7 @@ export const DraggableBlock = ({
           gridTemplateColumns: `${handleWidth}px auto`,
           gridColumnGap: `${editorLayout.gutterGap}px`,
 
-          marginLeft: menuOpen
-            ? // -totalSpaceWithGap when the free space on the left ((100vw - 100%) / 2)
-              // is greater than totalSpaceWithGap (e.g. desktop); only -gutterGap otherwise
-              `clamp(
-              -${totalSpaceWithGap}px,
-              (
-                (100vw - 100%) / 2 - ${totalSpaceWithGap}px
-              ) * -9999,
-              -${editorLayout.gutterGap}px
-            )`
-            : `-${totalSpaceWithGap}px`,
+          marginLeft: `-${totalSpaceWithGap}px`,
           transition: `margin-left ${shortAnimationDuration} ease-out`,
         }}
       >
