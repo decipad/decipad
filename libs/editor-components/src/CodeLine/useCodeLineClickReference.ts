@@ -19,10 +19,7 @@ export const useCodeLineClickReference = (
 
       ev.preventDefault();
 
-      const variableName = getVariableName(computer, elementId);
-      if (!variableName) return;
-
-      const insertName = getInsertableName(editor, code, variableName);
+      const insertName = getInsertableValue(editor, computer, elementId, code);
       if (!insertName) return;
 
       editor.insertText(insertName);
@@ -36,22 +33,29 @@ export const useCodeLineClickReference = (
   }, [editor, isSelected, code, computer]);
 };
 
-const getInsertableName = (
+const DELIM_END = /[\s({[,]$/;
+
+const getInsertableValue = (
   editor: MyEditor,
-  code: string,
-  variable: string
+  computer: Computer,
+  elementId: string,
+  code: string
 ) => {
   const offset = editor.selection?.anchor.offset;
   const [left, right] = [code.slice(0, offset), code.slice(offset)];
 
-  const block = `${left} ${variable} ${right}`;
+  const variableName =
+    getVariableName(computer, elementId) ||
+    getVariableExpr(computer, elementId);
+  if (!variableName) return null;
+
+  const block = `${left} ${variableName} ${right}`;
   const insertable = parseBlock(block).error == null;
   if (!insertable) return null;
 
-  let insertableName = variable;
+  let insertableName = `${variableName} `;
 
-  if (!left.endsWith(' ') && left) insertableName = ` ${insertableName}`;
-  if (!right.endsWith(' ')) insertableName = `${insertableName} `;
+  if (!left.match(DELIM_END) && left) insertableName = ` ${insertableName}`;
 
   return insertableName;
 };
@@ -59,6 +63,15 @@ const getInsertableName = (
 const getVariableName = (computer: Computer, elementId: string) => {
   const res = computer.getStatement(elementId, 0);
   return res?.type === 'assign' ? res.args[0].args[0] : null;
+};
+
+const getVariableExpr = (computer: Computer, elementId: string) => {
+  const result = computer.results.getValue().blockResults[elementId];
+
+  if (result.type !== 'computer-result') return null;
+  if (result.result.type.kind !== 'number') return null;
+
+  return result.result.value?.toString() || null;
 };
 
 const getClickedInlineDef = (ev: MouseEvent): string => {
