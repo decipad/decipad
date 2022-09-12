@@ -149,7 +149,7 @@ export const parseCell = memoize(
               return astNode(
                 'literal',
                 'boolean',
-                text === 'true' || text === 'no'
+                text === 'true' || text === 'yes'
               );
 
             case 'string':
@@ -185,7 +185,7 @@ export const getNullReplacementValue = async (
     return astNode('literal', 'number', ZERO);
   }
   if (cellType.kind === 'boolean') {
-    return astNode('literal', 'boolean', true);
+    return astNode('literal', 'boolean', false);
   }
   return astNode('literal', 'string', '');
 };
