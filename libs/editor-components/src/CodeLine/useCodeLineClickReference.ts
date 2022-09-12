@@ -44,9 +44,7 @@ const getInsertableValue = (
   const offset = editor.selection?.anchor.offset;
   const [left, right] = [code.slice(0, offset), code.slice(offset)];
 
-  const variableName =
-    getVariableName(computer, elementId) ||
-    getVariableExpr(computer, elementId);
+  const variableName = getVariableName(computer, elementId);
   if (!variableName) return null;
 
   const block = `${left} ${variableName} ${right}`;
@@ -63,15 +61,6 @@ const getInsertableValue = (
 const getVariableName = (computer: Computer, elementId: string) => {
   const res = computer.getStatement(elementId, 0);
   return res?.type === 'assign' ? res.args[0].args[0] : null;
-};
-
-const getVariableExpr = (computer: Computer, elementId: string) => {
-  const result = computer.results.getValue().blockResults[elementId];
-
-  if (result.type !== 'computer-result') return null;
-  if (result.result.type.kind !== 'number') return null;
-
-  return result.result.value?.toString() || null;
 };
 
 const getClickedInlineDef = (ev: MouseEvent): string => {
