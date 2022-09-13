@@ -1,16 +1,19 @@
-import { MyEditor, VariableDefinitionElement } from '@decipad/editor-types';
-import { SerializedType } from '@decipad/computer';
-import { useEditorChange } from '@decipad/react-contexts';
+import {
+  MyEditor,
+  CellValueType,
+  VariableDefinitionElement,
+} from '@decipad/editor-types';
+import { useComputer, useEditorChange } from '@decipad/react-contexts';
 import { useCallback, useState } from 'react';
 import { dequal } from 'dequal';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
-import { getDefined } from '@decipad/utils';
-import { inferType } from '@decipad/editor-language-elements';
+import { inferType } from '@decipad/parse';
 
 export const useTextTypeInference = (
   element: VariableDefinitionElement
-): SerializedType => {
-  const [inferredType, setInferredType] = useState<SerializedType>(() => ({
+): CellValueType => {
+  const computer = useComputer();
+  const [inferredType, setInferredType] = useState<CellValueType>(() => ({
     kind: 'anything',
   }));
 
@@ -18,7 +21,10 @@ export const useTextTypeInference = (
     (editor: MyEditor): string | undefined => {
       const path = findNodePath(editor, element);
       if (path) {
-        return getNodeString(getDefined(getNode(editor, [...path, 1])));
+        const node = getNode(editor, [...path, 1]);
+        if (node) {
+          return getNodeString(node);
+        }
       }
       return undefined;
     },
@@ -27,14 +33,16 @@ export const useTextTypeInference = (
 
   const inferAndSetType = useCallback(
     (text: string | undefined) => {
-      if (text != null) {
-        const { type: newType } = inferType(text);
-        if (!dequal(newType, inferredType)) {
-          setInferredType(newType);
+      (async () => {
+        if (text != null) {
+          const { type: newType } = await inferType(computer, text);
+          if (!dequal(newType, inferredType)) {
+            setInferredType(newType);
+          }
         }
-      }
+      })();
     },
-    [inferredType]
+    [computer, inferredType]
   );
 
   useEditorChange(inferAndSetType, selectTextValue);

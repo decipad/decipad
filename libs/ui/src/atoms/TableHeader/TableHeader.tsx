@@ -1,4 +1,4 @@
-import type { TableCellType } from '@decipad/editor-types';
+import type { CellValueType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, forwardRef, useContext } from 'react';
@@ -114,7 +114,7 @@ const thStyles = (color: AvailableSwatchColor) =>
 export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   children?: React.ReactNode;
   highlight?: boolean;
-  type?: TableCellType;
+  type?: CellValueType;
   menu?: React.ReactNode;
   attributes?: ElementAttributes;
   isEditable?: boolean;
@@ -141,7 +141,6 @@ export const TableHeader = ({
   dragSource,
   dropTarget,
   dropDirection,
-  dragPreview,
   onSelectColumn,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
@@ -162,7 +161,7 @@ export const TableHeader = ({
         <ColumnDropLine dropDirection={dropDirection} />
       )}
 
-      <div css={headerWrapperStyles} ref={dragPreview}>
+      <div css={headerWrapperStyles}>
         {isEditable && draggable && dragSource && (
           <DropSourceAndTarget
             ref={dragSource}
