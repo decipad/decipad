@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { CellValueType } from '@decipad/editor-types';
 import { noop } from 'lodash';
+import { useSelected } from 'slate-react';
 import { AddNew } from '../../atoms';
 import { CellEditor } from '../../molecules';
 import { Ellipsis, Virus } from '../../icons';
@@ -143,6 +144,7 @@ export const VariableEditor = ({
     () => (type && getTypeIcon(type, true)) ?? Virus,
     [type]
   );
+  const selected = useSelected();
 
   return (
     <div css={spacingStyles}>
@@ -178,7 +180,12 @@ export const VariableEditor = ({
               </div>
             </>
           </div>
-          <CellEditor type={type} value={value} onChangeValue={onChangeValue}>
+          <CellEditor
+            type={type}
+            value={value}
+            onChangeValue={onChangeValue}
+            focused={selected}
+          >
             {childrenArray.slice(1)}
           </CellEditor>
         </div>

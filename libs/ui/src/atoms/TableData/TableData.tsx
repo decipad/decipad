@@ -1,16 +1,7 @@
 import { CellValueType, PlateComponentAttributes } from '@decipad/editor-types';
-import { useWindowListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import {
-  ComponentProps,
-  ElementType,
-  FC,
-  HTMLAttributes,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
+import { ComponentProps, ElementType, FC, HTMLAttributes } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { useMergedRef } from '../../hooks';
 import { CellEditor } from '../../molecules';
@@ -158,45 +149,6 @@ export const TableData = ({
   const tdRef = useMergedRef(existingRef, dropTarget);
   const additionalProps = isEditable ? {} : { contentEditable: false };
 
-  const [opened, setOpened] = useState(false);
-
-  const toggleOpened = useCallback(() => {
-    setOpened((o) => !o);
-  }, []);
-
-  useEffect(() => {
-    if (!focused && opened) {
-      setOpened(false);
-    }
-  }, [focused, opened]);
-
-  const onKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      switch (event.key) {
-        case 'Escape':
-          if (opened) {
-            setOpened(false);
-            event.stopPropagation();
-            event.preventDefault();
-          }
-
-          break;
-      }
-    },
-    [opened]
-  );
-
-  const onOutsideClick = useCallback(() => {
-    setTimeout(() => {
-      if (opened) {
-        setOpened(false);
-      }
-    }, 0);
-  }, [opened]);
-
-  useWindowListener('keydown', onKeyDown, true);
-  useWindowListener('click', onOutsideClick, true);
-
   return (
     <Component
       {...attributes}
@@ -215,17 +167,13 @@ export const TableData = ({
         isLiveResult && liveResultStyles,
       ]}
       data-unit={unit ?? ''}
-      onClick={toggleOpened}
       {...props}
     >
       <CellEditor
+        focused={focused}
         type={type}
         value={value}
-        onChangeValue={(v) => {
-          onChangeValue(v);
-          setOpened(false);
-        }}
-        open={opened}
+        onChangeValue={onChangeValue}
       >
         <ConditionalCodeSyntaxError error={parseError}>
           {children}
