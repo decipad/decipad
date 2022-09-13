@@ -86,8 +86,8 @@ export const TableCell: PlateComponent = ({
   // Displaying the unit on an empty cell creates a visual glitch
   const nodeText = getNodeString(element);
   const nodeTrimmedText = nodeText.trim();
-  const hasText = nodeTrimmedText !== '';
-  const isSoleNumber = nodeTrimmedText === Number(nodeTrimmedText).toString();
+  const hasText = nodeTrimmedText.length > 0;
+  const isSoleNumber = !Number.isNaN(Number(nodeText));
   const unit =
     cellType?.kind === 'number' &&
     cellType.unit?.length &&

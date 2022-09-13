@@ -22,6 +22,7 @@ export const testUserAuth = async (url: URL): Promise<HttpResponse> => {
   if (!(await isAllowedToLogIn(email))) {
     throw badRequest();
   }
+
   let existingUser;
   const data = await tables();
   const userKeyId = `email:${email}`;
