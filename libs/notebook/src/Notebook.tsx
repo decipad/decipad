@@ -9,6 +9,7 @@ import {
 import {
   ComputerContextProvider,
   StarterChecklistContextProvider,
+  StarterChecklistInitialState,
   StarterChecklistStateChange,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
@@ -31,7 +32,7 @@ export interface NotebookProps {
 }
 
 type NotebookStarterChecklistProps = NotebookProps & {
-  checklistState: [boolean, string[]];
+  checklistState: StarterChecklistInitialState;
   onChecklistStateChange: (props: StarterChecklistStateChange) => void;
 };
 

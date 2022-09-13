@@ -150,10 +150,10 @@ const Notebook: FC = () => {
               secret={secret}
               onEditor={setEditor}
               onDocsync={setDocsync}
-              checklistState={[
-                !!checklistShow,
-                !checklistState ? [] : checklistState,
-              ]}
+              checklistState={{
+                goals: !checklistState ? [] : checklistState,
+                hide: !!checklistShow,
+              }}
               onChecklistStateChange={handleChecklistStateChange}
             />
           </Frame>

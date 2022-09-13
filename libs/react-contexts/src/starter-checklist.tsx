@@ -106,10 +106,15 @@ const StarterContext = createContext<{
   hideChecklist: () => {},
 });
 
+export interface StarterChecklistInitialState {
+  hide: boolean;
+  goals: string[];
+}
+
 export interface StarterContextProps {
   loaded: boolean;
   children: ReactNode;
-  initialState: [boolean, string[]];
+  initialState: StarterChecklistInitialState;
   onStateChange: (props: StarterChecklistStateChange) => void;
 }
 
@@ -126,14 +131,13 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
       const newStarting = { ...startingState };
       let counter = 0;
       for (const item of Object.values(newStarting.items)) {
-        if (initialState[1].includes(item.text)) {
+        if (initialState.goals.includes(item.text)) {
           item.state = true;
           counter += 1;
         }
       }
 
-      [newStarting.hidden] = initialState;
-
+      newStarting.hidden = initialState.hide;
       if (counter === Object.keys(newStarting.items).length) {
         newStarting.completed = true;
       }
