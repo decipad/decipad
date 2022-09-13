@@ -16,6 +16,7 @@ import {
   useGetNotebookByIdQuery,
   useRenameNotebookMutation,
   useUpdateNotebookIconMutation,
+  useUpdateUserMutation,
   useUserQuery,
 } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
@@ -51,7 +52,6 @@ const Notebook: FC = () => {
 
   const checklistState = checklistResult.data?.selfFulfilledGoals;
   const checklistShow = checklistResult.data?.self?.hideChecklist;
-  const checklistComplete = checklistResult.data?.self?.completeChecklist;
 
   const { data: notebookData, error: notebookError } = result;
   const notebook = notebookData?.getPadById;
@@ -63,6 +63,7 @@ const Notebook: FC = () => {
   const [, renameNotebook] = useRenameNotebookMutation();
   const [, updateNotebookIcon] = useUpdateNotebookIconMutation();
   const [, createGoal] = useFulfilGoalMutation();
+  const [, updateUser] = useUpdateUserMutation();
 
   const handleIconChange = useCallback(
     (newIcon: string) => {
@@ -87,11 +88,19 @@ const Notebook: FC = () => {
 
   const handleChecklistStateChange = useCallback(
     (props: StarterChecklistStateChange) => {
-      createGoal({
-        props,
-      }).catch((err) => console.warn(err));
+      if (props.type === 'newGoal') {
+        createGoal({
+          props,
+        }).catch((err) => console.warn(err));
+      } else {
+        updateUser({
+          props: {
+            hideChecklist: true,
+          },
+        }).catch((err) => console.warn(err));
+      }
     },
-    [createGoal]
+    [createGoal, updateUser]
   );
 
   // Set the share toggle button to be active if the notebook has secrets
@@ -143,7 +152,6 @@ const Notebook: FC = () => {
               onDocsync={setDocsync}
               checklistState={[
                 !!checklistShow,
-                !!checklistComplete,
                 !checklistState ? [] : checklistState,
               ]}
               onChecklistStateChange={handleChecklistStateChange}

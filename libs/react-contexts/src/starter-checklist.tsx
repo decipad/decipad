@@ -21,11 +21,14 @@ interface ComponentProps {
   type: 'creation' | 'interaction';
 }
 
-export interface StarterChecklistStateChange {
-  newGoal?: string;
-  hideChecklist?: boolean;
-  completeChecklist?: boolean;
-}
+export type StarterChecklistStateChange =
+  | {
+      type: 'newGoal';
+      goalName: string;
+    }
+  | {
+      type: 'hide';
+    };
 
 export interface StarterChecklistType {
   items: Record<ComponentList, ComponentProps>;
@@ -106,12 +109,8 @@ const StarterContext = createContext<{
 export interface StarterContextProps {
   loaded: boolean;
   children: ReactNode;
-  initialState: [boolean, boolean, string[]];
-  onStateChange: (props: {
-    newGoal?: string;
-    hideChecklist?: boolean;
-    completeChecklist?: boolean;
-  }) => void;
+  initialState: [boolean, string[]];
+  onStateChange: (props: StarterChecklistStateChange) => void;
 }
 
 export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
@@ -125,11 +124,19 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
     initialValue,
     (startingState) => {
       const newStarting = { ...startingState };
+      let counter = 0;
       for (const item of Object.values(newStarting.items)) {
-        if (initialState[2].includes(item.text)) item.state = true;
+        if (initialState[1].includes(item.text)) {
+          item.state = true;
+          counter += 1;
+        }
       }
 
-      [newStarting.hidden, newStarting.completed] = initialState;
+      [newStarting.hidden] = initialState;
+
+      if (counter === Object.keys(newStarting.items).length) {
+        newStarting.completed = true;
+      }
       return newStarting;
     }
   );
@@ -148,16 +155,9 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
         particleCount: 150,
       });
       setConfettiUsed(true);
-      onStateChange({ completeChecklist: true });
       checklistDispatch({ type: 'complete checklist' });
     }
-  }, [
-    checklist.completed,
-    checklist.hidden,
-    checklist.items,
-    confettiUsed,
-    onStateChange,
-  ]);
+  }, [checklist, confettiUsed, onStateChange]);
 
   const analytics = useContext(ClientEventsContext);
   const userEvents = useCallback(
@@ -177,7 +177,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
             element: clientEvent.props.element.type as ComponentList,
           });
           onStateChange({
-            newGoal:
+            goalName:
               checklist.items[clientEvent.props.element.type as ComponentList]
                 .text,
           });
@@ -190,7 +190,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
 
   const hideChecklist = useCallback(() => {
     checklistDispatch({ type: 'hide checklist' });
-    onStateChange({ hideChecklist: true });
+    onStateChange({ type: 'hide' });
   }, [onStateChange]);
 
   return (

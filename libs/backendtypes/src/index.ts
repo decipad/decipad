@@ -408,9 +408,7 @@ export interface UserGoalRecord extends TableRecordBase {
 }
 
 export interface GoalFulfilmentInput {
-  goalName?: string;
-  hideChecklist?: boolean;
-  completeChecklist?: boolean;
+  goalName: string;
 }
 
 export interface ExternalKeyRecord extends TableRecordBase {

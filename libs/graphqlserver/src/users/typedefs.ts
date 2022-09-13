@@ -3,6 +3,7 @@ import { gql } from 'apollo-server-lambda';
 export default gql`
   input UserInput {
     name: String
+    hideChecklist: Boolean
   }
 
   type UserAccess {
@@ -12,9 +13,7 @@ export default gql`
   }
 
   input GoalFulfilmentInput {
-    goalName: String
-    hideChecklist: Boolean
-    completeChecklist: Boolean
+    goalName: String!
   }
 
   extend type Query {

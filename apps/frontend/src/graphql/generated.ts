@@ -81,9 +81,7 @@ export enum ExternalProvider {
 }
 
 export type GoalFulfilmentInput = {
-  completeChecklist?: InputMaybe<Scalars['Boolean']>;
-  goalName?: InputMaybe<Scalars['String']>;
-  hideChecklist?: InputMaybe<Scalars['Boolean']>;
+  goalName: Scalars['String'];
 };
 
 export type KeyValue = {
@@ -598,7 +596,6 @@ export type TagRecord = {
 
 export type User = {
   __typename?: 'User';
-  completeChecklist?: Maybe<Scalars['Boolean']>;
   createdAt?: Maybe<Scalars['DateTime']>;
   email?: Maybe<Scalars['String']>;
   hideChecklist?: Maybe<Scalars['Boolean']>;
@@ -615,6 +612,7 @@ export type UserAccess = {
 };
 
 export type UserInput = {
+  hideChecklist?: InputMaybe<Scalars['Boolean']>;
   name?: InputMaybe<Scalars['String']>;
 };
 
@@ -746,6 +744,13 @@ export type UpdateNotebookIconMutationVariables = Exact<{
 
 export type UpdateNotebookIconMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, isPublic?: boolean | null, icon?: string | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string } }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null } };
 
+export type UpdateUserMutationVariables = Exact<{
+  props: UserInput;
+}>;
+
+
+export type UpdateUserMutation = { __typename?: 'Mutation', updateSelf: { __typename?: 'User', name: string, hideChecklist?: boolean | null } };
+
 export type EditorNotebookFragment = { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null };
 
 export type GetNotebookByIdQueryVariables = Exact<{
@@ -767,7 +772,7 @@ export type GetNotebookTopbarQuery = { __typename?: 'Query', getPadById?: { __ty
 export type UserQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type UserQuery = { __typename?: 'Query', selfFulfilledGoals: Array<string>, self?: { __typename?: 'User', hideChecklist?: boolean | null, completeChecklist?: boolean | null } | null };
+export type UserQuery = { __typename?: 'Query', selfFulfilledGoals: Array<string>, self?: { __typename?: 'User', hideChecklist?: boolean | null } | null };
 
 export type WorkspaceSwitcherWorkspaceFragment = { __typename?: 'Workspace', id: string, name: string };
 
@@ -993,6 +998,18 @@ ${EditorNotebookFragmentDoc}`;
 export function useUpdateNotebookIconMutation() {
   return Urql.useMutation<UpdateNotebookIconMutation, UpdateNotebookIconMutationVariables>(UpdateNotebookIconDocument);
 };
+export const UpdateUserDocument = gql`
+    mutation UpdateUser($props: UserInput!) {
+  updateSelf(props: $props) {
+    name
+    hideChecklist
+  }
+}
+    `;
+
+export function useUpdateUserMutation() {
+  return Urql.useMutation<UpdateUserMutation, UpdateUserMutationVariables>(UpdateUserDocument);
+};
 export const GetNotebookByIdDocument = gql`
     query GetNotebookById($id: ID!) {
   getPadById(id: $id) {
@@ -1019,7 +1036,6 @@ export const UserDocument = gql`
     query User {
   self {
     hideChecklist
-    completeChecklist
   }
   selfFulfilledGoals
 }
@@ -1236,7 +1252,6 @@ export type GraphCacheResolvers = {
     workspaceId?: GraphCacheResolver<WithTypename<TagRecord>, Record<string, never>, Scalars['ID'] | string>
   },
   User?: {
-    completeChecklist?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['Boolean'] | string>,
     createdAt?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['DateTime'] | string>,
     email?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['String'] | string>,
     hideChecklist?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['Boolean'] | string>,

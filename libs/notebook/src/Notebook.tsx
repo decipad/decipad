@@ -31,7 +31,7 @@ export interface NotebookProps {
 }
 
 type NotebookStarterChecklistProps = NotebookProps & {
-  checklistState: [boolean, boolean, string[]];
+  checklistState: [boolean, string[]];
   onChecklistStateChange: (props: StarterChecklistStateChange) => void;
 };
 
