@@ -587,7 +587,6 @@ export class Computer {
     return expr.unit;
   }
 
-  // Imperatively added parse errors (TODO: Make this stream somehow)
   private updateParseError(updater: (map: ParseErrorMap) => void): void {
     const nextValue = produce(this.parseErrors.getValue(), updater);
     this.parseErrors.next(nextValue);
