@@ -30,7 +30,7 @@ export const VariableDef: InteractiveLanguageElement = {
         const { type, coerced } = await inferType(computer, expression, {
           type: element.coerceToType,
         });
-        if (type.kind === 'anything') {
+        if (type.kind === 'anything' || type.kind === 'nothing') {
           expression = {
             type: 'noop',
             args: [],
