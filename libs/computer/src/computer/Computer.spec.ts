@@ -4,15 +4,16 @@ import {
   buildType as t,
   Column,
   InjectableExternalData,
-  parseOneStatement,
   RuntimeError,
   Scalar,
 } from '@decipad/language';
 import { AnyMapping, timeout } from '@decipad/utils';
 import produce from 'immer';
 import { firstValueFrom } from 'rxjs';
+import { getExprRef } from '../exprRefs';
 import {
   deeperProgram,
+  getIdentifiedBlocks,
   getUnparsed,
   programContainingError,
   simplifyComputeResponse,
@@ -25,7 +26,7 @@ import { computeProgram, Computer, resultFromError } from './Computer';
 
 let computer: Computer;
 beforeEach(() => {
-  computer = new Computer();
+  computer = new Computer({ requestDebounceMs: 1 });
 });
 
 const testCompute = async (program: AST.Block[]) =>
@@ -182,6 +183,21 @@ describe('caching', () => {
   });
 });
 
+describe('expr refs', () => {
+  it('supports expr refs', async () => {
+    expect(
+      await computeOnTestComputer({
+        program: getIdentifiedBlocks(getExprRef('block-1'), '1 + 1'),
+      })
+    ).toMatchInlineSnapshot(`
+      Array [
+        "block-1 -> 2",
+        "block-0 -> 2",
+      ]
+    `);
+  });
+});
+
 it('creates new, unused identifiers', async () => {
   expect(computer.getAvailableIdentifier('Name', 1)).toMatchInlineSnapshot(
     `"Name1"`
@@ -311,26 +327,10 @@ describe('tooling data', () => {
     ]);
   });
 
-  it('can figure out if a statement is a basic lit or assignment', () => {
-    expect(computer.isLiteralValueOrAssignment(parseOneStatement('1'))).toEqual(
-      true
-    );
-    expect(
-      computer.isLiteralValueOrAssignment(parseOneStatement('1 + 1'))
-    ).toEqual(false);
-
-    expect(
-      computer.isLiteralValueOrAssignment(parseOneStatement('Var = 1'))
-    ).toEqual(true);
-    expect(
-      computer.isLiteralValueOrAssignment(parseOneStatement('Var = 1 + 1'))
-    ).toEqual(false);
-  });
-
   it('can get a statement', () => {
-    computeOnTestComputer({ program: getUnparsed('1 + 1') });
+    computeOnTestComputer({ program: getIdentifiedBlocks('1 + 1') });
 
-    expect(computer.getStatement('block-0', 0)).toMatchObject({
+    expect(computer.getStatement('block-0', 0)?.args[1]).toMatchObject({
       type: 'function-call',
     });
 
@@ -443,4 +443,43 @@ it('can get a variable block id from a table in streaming', async () => {
   const firstFoo = await firstValueFrom(fooStream);
 
   expect(firstFoo).toBe('block-1');
+});
+
+it('can get a defined symbol, in block', async () => {
+  await computeOnTestComputer({
+    program: getUnparsed('C = 1', 'C + 2 + A'),
+  });
+
+  expect(computer.getDefinedSymbolInBlock('block-0')).toEqual('C');
+  expect(computer.getDefinedSymbolInBlock('block-1')).toEqual(undefined);
+});
+
+it('can stream imperative and computer-driven errors', async () => {
+  let errors = new Map<string, unknown>();
+
+  computer.getParseError$().subscribe((map) => {
+    errors = new Map([...errors.entries(), ...map.entries()]);
+  });
+
+  computer.pushCompute({
+    program: [],
+    parseErrors: [{ elementId: '1', error: 'err 1' }],
+  });
+
+  computer.setParseError('2', { elementId: '2', error: 'err 2' });
+
+  await timeout(1);
+
+  expect(errors).toMatchInlineSnapshot(`
+    Map {
+      "1" => Object {
+        "elementId": "1",
+        "error": "err 1",
+      },
+      "2" => Object {
+        "elementId": "2",
+        "error": "err 2",
+      },
+    }
+  `);
 });

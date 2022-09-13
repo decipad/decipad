@@ -9,3 +9,5 @@ export * from './useIsColumnSelected';
 export * from './useTable';
 export * from './useColumnAggregationTypes';
 export * from './useCellColumn';
+export * from './useColumnInferredType';
+export * from './useColumnsInferredTypes';

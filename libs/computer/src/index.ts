@@ -20,6 +20,8 @@ export {
   parseOneBlock,
   parseOneStatement,
   parseOneExpression,
+  parseStatement,
+  parseBlock,
   runCode,
   Result,
   STATEMENT_SEP_TOKEN_TYPE,
@@ -45,3 +47,5 @@ export type {
 export * from './computer';
 
 export * from './reporting';
+
+export { getExprRef } from './exprRefs';

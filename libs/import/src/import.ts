@@ -1,27 +1,32 @@
-import { Result } from '@decipad/computer';
+import { Computer } from '@decipad/computer';
 import {
   ColIndex,
   ImportElementSource,
   TableCellType,
 } from '@decipad/editor-types';
 import { importFromUnknown } from './importFromUnknown';
-import { gsheets } from './providers';
+import { decipad, gsheets } from './providers';
+import { ImportResult } from './types';
 
 export interface ImportOptions {
   useFirstRowAsHeader?: boolean;
   columnTypeCoercions?: Record<ColIndex, TableCellType>;
+  doNotTryExpressionNumbersParse?: boolean;
 }
 
 export const tryImport = (
+  computer: Computer,
   url: URL,
   provider?: ImportElementSource,
   options: ImportOptions = {}
-): Promise<Result.Result> => {
+): Promise<ImportResult> => {
   if (provider) {
     switch (provider) {
       case 'gsheets':
-        return gsheets.import(url, options);
+        return gsheets.import(computer, url, options);
+      case 'decipad':
+        return decipad.import();
     }
   }
-  return importFromUnknown(url, options);
+  return importFromUnknown(computer, url, options);
 };

@@ -6,10 +6,10 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
-import { findNodePath, getNodeString } from '@udecode/plate';
+import { findNodePath } from '@udecode/plate';
 import { FC, PropsWithChildren, useMemo } from 'react';
 import { templates } from '@decipad/ui';
-import { useNodePath } from '@decipad/editor-utils';
+import { useNodePath, useNodeText } from '@decipad/editor-utils';
 import { getDefined } from '@decipad/utils';
 import { useCellType } from './useCellType';
 import { useIsColumnSelected } from './useIsColumnSelected';
@@ -36,6 +36,7 @@ interface UseCellColumn {
   isColumnSelected: boolean;
   isDisabled: boolean;
   unit: string | undefined;
+  nodeText: string;
 }
 
 interface UseCellColumnWithoutCategory extends UseCellColumn {
@@ -82,15 +83,15 @@ export const useCellColumn = (
   }, [isColumnSelected, isSeriesColumn, path]);
 
   const cellUnit = cellType && cellType.kind === 'number' && cellType.unit;
+  const nodeText = useNodeText(element);
 
   const unit = useMemo(() => {
-    const nodeText = getNodeString(element).trim();
     const hasText = nodeText !== '';
     const isSoleNumber = nodeText === Number(nodeText).toString();
     return cellUnit && cellUnit.length > 0 && hasText && isSoleNumber
       ? computer.formatUnit(cellUnit)
       : undefined;
-  }, [element, cellUnit, computer]);
+  }, [nodeText, cellUnit, computer]);
 
   const Wrapper = useMemo(
     () =>
