@@ -177,6 +177,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
             element: clientEvent.props.element.type as ComponentList,
           });
           onStateChange({
+            type: 'newGoal',
             goalName:
               checklist.items[clientEvent.props.element.type as ComponentList]
                 .text,
