@@ -1,24 +1,13 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { notebooks, useRouteParams } from '@decipad/routing';
-import { LoadingLogo, NotebookPage, atoms } from '@decipad/ui';
-import { FC, lazy, useState } from 'react';
+import { EditorIcon, LoadingLogo, NotebookPage, atoms } from '@decipad/ui';
+import { FC, useState } from 'react';
+import { Notebook as NotebookEditor } from '@decipad/notebook';
 import { useRenameNotebookMutation } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
-
-const loadTopbar = () =>
-  import(/* webpackChunkName: "notebook-topbar" */ './Topbar');
-const Topbar = lazy(loadTopbar);
-const loadEditorIcon = () =>
-  import(/* webpackChunkName: "notebook-editor-icon" */ './EditorIcon');
-const EditorIcon = lazy(loadEditorIcon);
-const loadEditor = () =>
-  import(/* webpackChunkName: "notebook-editor" */ './Editor');
-const Editor = lazy(loadEditor);
-
-// prefetch
-loadTopbar().then(loadEditorIcon).then(loadEditor);
+import { Topbar } from './Topbar';
 
 const Notebook: FC = () => {
   const [editor, setEditor] = useState<MyEditor | undefined>();
@@ -69,7 +58,7 @@ const Notebook: FC = () => {
             title={null}
             suspenseFallback={<atoms.EditorPlaceholder />}
           >
-            <Editor
+            <NotebookEditor
               notebookTitle={notebook?.name ?? ''}
               onNotebookTitleChange={(newName) => {
                 renameNotebook({

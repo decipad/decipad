@@ -14,7 +14,7 @@ type TopbarProps = {
   readonly setNotebookPublic?: (isPublic: boolean) => void;
 };
 
-const Topbar: FC<TopbarProps> = ({
+export const Topbar: FC<TopbarProps> = ({
   notebookId,
   notebook,
   hasLocalChanges,
@@ -48,5 +48,3 @@ const Topbar: FC<TopbarProps> = ({
     />
   );
 };
-
-export default Topbar;
