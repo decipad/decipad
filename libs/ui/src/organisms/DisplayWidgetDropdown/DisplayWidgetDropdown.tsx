@@ -43,27 +43,19 @@ export const DisplayWidgetDropdown: FC<DisplayWidgetDropdownProps> = ({
     return <div css={triggerStyles}>{children}</div>;
   }
   return (
-    <MenuList
-      root
-      open={openMenu}
-      onChangeOpen={setOpenMenu}
-      trigger={
-        <div
-          css={[
-            triggerStyles,
-            {
-              backgroundColor: '#FAFAFA',
-            },
-          ]}
-        >
-          {children}
-        </div>
-      }
-      dropdown
-    >
-      {dropdownContent.map((v) => (
-        <MenuItem onSelect={() => setSelectedId(v.id)}>{v.text}</MenuItem>
-      ))}
-    </MenuList>
+    <>
+      {children}
+      <MenuList
+        root
+        open={openMenu}
+        onChangeOpen={setOpenMenu}
+        trigger={<></>}
+        dropdown
+      >
+        {dropdownContent.map((v) => (
+          <MenuItem onSelect={() => setSelectedId(v.id)}>{v.text}</MenuItem>
+        ))}
+      </MenuList>
+    </>
   );
 };

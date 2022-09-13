@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_DISPLAY,
@@ -25,6 +25,11 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     throw new Error(`Expression is meant to render expression elements`);
   }
   const [selectedId, setSelectedId] = useState(element.blockId);
+
+  useEffect(() => {
+    setSelectedId(element.blockId);
+  }, [element.blockId]);
+
   const [openMenu, setOpenMenu] = useState(false);
 
   const res = useResult(selectedId);
@@ -84,8 +89,10 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         setSelectedId={setSelectedId}
         readOnly={readOnly}
       >
-        {children}
-        {lineResult && <CodeResult {...lineResult} variant="inline" />}
+        <div css={{ display: 'flex', flexDirection: 'column' }}>
+          {children}
+          {lineResult && <CodeResult {...lineResult} variant="inline" />}
+        </div>
       </DisplayWidgetDropdown>
     </div>
   );
