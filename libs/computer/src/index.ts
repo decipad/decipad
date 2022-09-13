@@ -21,6 +21,7 @@ export {
   parseOneStatement,
   parseOneExpression,
   parseStatement,
+  parseBlock,
   runCode,
   Result,
   STATEMENT_SEP_TOKEN_TYPE,
