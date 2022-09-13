@@ -5,7 +5,6 @@ import { MenuList } from '../../molecules';
 
 const triggerStyles = css({
   width: '100%',
-  backgroundColor: '#FAFAFA',
   borderRadius: 8,
   padding: 8,
   fontSize: 24,
@@ -23,12 +22,13 @@ interface DropdownWidgetOptions {
 }
 
 interface DisplayWidgetDropdownProps {
-  dropdownContent: Array<DropdownWidgetOptions>;
-  openMenu: boolean;
-  setOpenMenu: (arg0: boolean) => void;
-  selectedId: string;
-  setSelectedId: (arg0: string) => void;
-  children: ReactNode;
+  readonly dropdownContent: Array<DropdownWidgetOptions>;
+  readonly openMenu: boolean;
+  readonly setOpenMenu: (arg0: boolean) => void;
+  readonly selectedId: string;
+  readonly setSelectedId: (arg0: string) => void;
+  readonly children: ReactNode;
+  readonly readOnly: boolean;
 }
 
 export const DisplayWidgetDropdown: FC<DisplayWidgetDropdownProps> = ({
@@ -37,13 +37,28 @@ export const DisplayWidgetDropdown: FC<DisplayWidgetDropdownProps> = ({
   setOpenMenu,
   setSelectedId,
   children,
+  readOnly,
 }) => {
+  if (readOnly) {
+    return <div css={triggerStyles}>{children}</div>;
+  }
   return (
     <MenuList
       root
       open={openMenu}
       onChangeOpen={setOpenMenu}
-      trigger={<div css={triggerStyles}>{children}</div>}
+      trigger={
+        <div
+          css={[
+            triggerStyles,
+            {
+              backgroundColor: '#FAFAFA',
+            },
+          ]}
+        >
+          {children}
+        </div>
+      }
       dropdown
     >
       {dropdownContent.map((v) => (

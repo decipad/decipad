@@ -4,9 +4,15 @@ import {
   ELEMENT_DISPLAY,
   PlateComponent,
 } from '@decipad/editor-types';
-import { useComputer, useResult } from '@decipad/react-contexts';
+import {
+  useComputer,
+  useIsEditorReadOnly,
+  useResult,
+} from '@decipad/react-contexts';
 import { getNodeString, useEditorRef } from '@udecode/plate';
 import { CodeResult, DisplayWidgetDropdown } from 'libs/ui/src/organisms';
+import { Refresh } from 'libs/ui/src/icons';
+import { p18Regular } from '@decipad/ui';
 
 interface DropdownWidgetOptions {
   type: 'var' | 'calc';
@@ -52,15 +58,31 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const lineResult = res?.result;
   const selectedLine = codeLinesText.find((i) => i.id === selectedId);
 
+  const readOnly = useIsEditorReadOnly();
+
   return (
     <div {...attributes} contentEditable={false}>
-      {selectedLine?.type === 'var' && selectedLine.text}
+      <div
+        css={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 4,
+        }}
+      >
+        <div css={{ height: 20, width: 20 }}>
+          <Refresh />
+        </div>
+        <span css={p18Regular}>
+          {selectedLine ? `Result: ${selectedLine.text}` : 'Select an option'}
+        </span>
+      </div>
       <DisplayWidgetDropdown
         dropdownContent={codeLinesText}
         openMenu={openMenu}
         setOpenMenu={setOpenMenu}
         selectedId={selectedId}
         setSelectedId={setSelectedId}
+        readOnly={readOnly}
       >
         {children}
         {lineResult && <CodeResult {...lineResult} variant="inline" />}
