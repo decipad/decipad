@@ -3,6 +3,7 @@ import type {
   SeriesType,
   CellValueType,
   TableCellType,
+  CategoryType,
 } from '@decipad/editor-types';
 import { createContext, FunctionComponent } from 'react';
 import {
@@ -72,8 +73,10 @@ export function getBooleanType(): SerializedTypes.Boolean {
   return { kind: 'boolean' };
 }
 
-export function getCategoryType(): TableCellType {
-  return { kind: 'category' };
+export function getCategoryType(
+  categoryType: CategoryType = 'define'
+): TableCellType {
+  return { kind: 'category', categoryType };
 }
 
 export function getFormulaType(): Extract<

@@ -15,6 +15,8 @@ import type { BaseElement } from './value';
 
 export type SeriesType = 'date'; // only date for now, but we could have others
 
+export type CategoryType = 'define'; // add more as they come
+
 export type TableCellType =
   | SerializedTypes.Number
   | SerializedTypes.String
@@ -22,7 +24,7 @@ export type TableCellType =
   | SerializedTypes.Date
   | SerializedTypes.Anything
   | Readonly<{ kind: 'table-formula' }>
-  | Readonly<{ kind: 'category' }>
+  | Readonly<{ kind: 'category'; categoryType: CategoryType }>
   | Readonly<{ kind: 'series'; seriesType: SeriesType }>;
 
 export interface TableColumn {
