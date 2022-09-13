@@ -1,7 +1,7 @@
 import asap from '@architect/asap';
 
 const serve = asap({
-  cacheControl: 'max-age=0',
+  cacheControl: 'max-age=604800, immutable',
   sandboxPath: 'public',
   env: process.env.ARC_ENV || 'testing',
   alias: {
