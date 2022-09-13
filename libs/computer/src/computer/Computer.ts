@@ -285,10 +285,12 @@ export class Computer {
             computeRequest.parseErrors?.map(
               (err) => [err.elementId, err] as const
             ) ?? [];
+          const imperativeErrorsById =
+            imperativelyAddedParseErrors?.entries() ?? [];
 
           return new Map([
             ...computeReqParseErrorsById,
-            ...imperativelyAddedParseErrors.entries(),
+            ...imperativeErrorsById,
           ]);
         })
       )
