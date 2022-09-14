@@ -50,6 +50,8 @@ const computeStatement = async (
   const result: IdentifiedResult = {
     type: 'computer-result',
     id: blockId,
+    variableName:
+      statement.type === 'assign' ? statement.args[0].args[0] : undefined,
     result: serializeResult(valueType, value?.getData()),
     visibleVariables: getVisibleVariables(program, blockId, realm.inferContext),
   };
