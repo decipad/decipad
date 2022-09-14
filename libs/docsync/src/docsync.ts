@@ -280,7 +280,7 @@ export function createDocSyncEditor(
     Date.now() - initialTokenTime < tokenTimeoutMs;
 
   const getToken = () =>
-    isInitialTokenStale() ? connectionParams?.url : undefined;
+    isInitialTokenStale() ? undefined : connectionParams?.url;
 
   const beforeConnect = async (provider: TWebSocketProvider) => {
     try {
