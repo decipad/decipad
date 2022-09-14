@@ -26,6 +26,8 @@ import { MyEditor } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import * as DocTypes from './types';
 
+const tokenTimeoutMs = 60 * 1000;
+
 interface DocSyncConnectionParams {
   url: string;
   token: string;
@@ -272,9 +274,17 @@ export function createDocSyncEditor(
     }
   }
 
+  const initialTokenTime = Date.now();
+
+  const isInitialTokenStale = () =>
+    Date.now() - initialTokenTime < tokenTimeoutMs;
+
+  const getToken = () =>
+    isInitialTokenStale() ? connectionParams?.url : undefined;
+
   const beforeConnect = async (provider: TWebSocketProvider) => {
     try {
-      provider.serverUrl = connectionParams?.url || (await wsAddress(docId));
+      provider.serverUrl = getToken() || (await wsAddress(docId));
       provider.protocol =
         authSecret || connectionParams?.token || (await fetchToken());
     } catch (err) {
