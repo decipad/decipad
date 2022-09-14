@@ -102,7 +102,7 @@ const config = {
             type: 'doc',
             docId: 'examples/examples',
             position: 'left',
-            label: 'Get Inspiration',
+            label: 'Gallery',
           },
           {
             type: 'doc',
