@@ -14,7 +14,13 @@ import {
 } from '@decipad/y-websocket';
 import EventEmitter from 'events';
 import { Awareness } from 'y-protocols/awareness';
-import { Array as YArray, Doc as YDoc, Map as YMap, Text as YText } from 'yjs';
+import {
+  applyUpdate,
+  Array as YArray,
+  Doc as YDoc,
+  Map as YMap,
+  Text as YText,
+} from 'yjs';
 import { BehaviorSubject } from 'rxjs';
 import { MyEditor } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
@@ -34,6 +40,7 @@ export interface DocSyncOptions {
   connect?: boolean;
   connectBc?: boolean;
   connectionParams?: DocSyncConnectionParams;
+  initialState?: string;
 }
 
 interface StatusEvent {
@@ -251,10 +258,20 @@ export function createDocSyncEditor(
     connectBc = true,
     WebSocketPolyfill,
     connectionParams,
+    initialState,
   } = options;
 
   const doc = new YDoc();
   const store = new IndexeddbPersistence(docId, doc);
+  if (initialState) {
+    console.log('going to apply initial state:', initialState);
+    try {
+      applyUpdate(doc, Buffer.from(initialState, 'base64'), 'remote');
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error('error applying update for initial state:', err);
+    }
+  }
 
   const beforeConnect = async (provider: TWebSocketProvider) => {
     try {
