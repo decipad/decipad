@@ -1,6 +1,6 @@
 import { CellValueType } from '@decipad/editor-types';
 import { useWindowListener } from '@decipad/react-utils';
-import {
+import React, {
   FC,
   ReactNode,
   useCallback,
@@ -95,11 +95,7 @@ export const CellEditor: FC<CellEditorProps> = ({
       ) {
         return;
       }
-      if (
-        opened &&
-        target &&
-        !wrapperRef.current?.contains(target as Element)
-      ) {
+      if (opened) {
         toggleOpened();
       }
     },
@@ -109,17 +105,24 @@ export const CellEditor: FC<CellEditorProps> = ({
   useWindowListener('keydown', onKeyDown, true);
   useWindowListener('click', onGlobalClick, true);
 
+  const onClick = useCallback(
+    (event: React.MouseEvent) => {
+      if (event.currentTarget.getAttribute('class')?.includes('datepicker')) {
+        event.stopPropagation();
+        return;
+      }
+      toggleOpened();
+    },
+    [toggleOpened]
+  );
+
   const EditorComponent = useMemo(
     () => (type && editorComponents[type.kind]) || DateEditor,
     [type]
   );
 
   return (
-    <div
-      ref={wrapperRef}
-      onClick={toggleOpened}
-      className="mycelleditorwrapper"
-    >
+    <div ref={wrapperRef} onClick={onClick} className="mycelleditorwrapper">
       <EditorComponent
         open={opened}
         type={type}

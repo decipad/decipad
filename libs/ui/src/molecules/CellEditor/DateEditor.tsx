@@ -1,4 +1,4 @@
-import { FC, MouseEvent, ReactNode, useCallback, useMemo, useRef } from 'react';
+import { FC, MouseEvent, ReactNode, useCallback, useMemo } from 'react';
 import DatePicker from 'react-datepicker';
 import { format, parse } from 'date-fns';
 import { css } from '@emotion/react';
@@ -45,7 +45,6 @@ export const DateEditor: FC<DateEditorProps> = ({
   onChangeValue: _onChangeValue,
   type,
 }) => {
-  const ignoreClick = useRef(false);
   const dateFormat = useMemo(
     () => type && type.kind === 'date' && dateFormatForGranularity(type),
     [type]
@@ -62,7 +61,6 @@ export const DateEditor: FC<DateEditorProps> = ({
   const onChangeValue = useCallback(
     (newValue: Date | null) => {
       if (newValue != null && dateFormat) {
-        ignoreClick.current = true;
         _onChangeValue(format(newValue, dateFormat));
       }
     },
@@ -71,12 +69,11 @@ export const DateEditor: FC<DateEditorProps> = ({
 
   const onClick = useCallback(
     (ev: MouseEvent) => {
-      if (ignoreClick.current) {
+      if (open) {
         ev.stopPropagation();
-        ignoreClick.current = false;
       }
     },
-    [ignoreClick]
+    [open]
   );
 
   return (
