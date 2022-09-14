@@ -1,22 +1,22 @@
-import tables, { allPages } from '@decipad/tables';
-import { mergeUpdates } from 'yjs';
+import { DynamodbPersistence } from '@decipad/y-dynamodb';
+import { mergeUpdates, Doc as YDoc } from 'yjs';
 
 const getUpdates = async (notebookId: string): Promise<Uint8Array[]> => {
-  const data = await tables();
-  const updates: Uint8Array[] = [];
-  for await (const docsyncUpdate of allPages(data.docsyncupdates, {
-    KeyConditionExpression: 'id = :id',
-    ExpressionAttributeValues: {
-      ':id': notebookId,
-    },
-  })) {
-    if (docsyncUpdate && docsyncUpdate.data) {
-      console.log(docsyncUpdate.data);
-      updates.push(Buffer.from(docsyncUpdate.data, 'base64'));
+  return new Promise((resolve, reject) => {
+    try {
+      const updates: Uint8Array[] = [];
+      const doc = new YDoc();
+      const provider = new DynamodbPersistence(`/pads/${notebookId}`, doc);
+      doc.on('update', (update: Uint8Array) => {
+        updates.push(update);
+      });
+      provider.once('fetched', () => {
+        resolve(updates);
+      });
+    } catch (err) {
+      reject(err);
     }
-  }
-
-  return updates;
+  });
 };
 
 const encode = (buf: Uint8Array) => Buffer.from(buf).toString('base64');

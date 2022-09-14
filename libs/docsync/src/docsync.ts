@@ -264,7 +264,6 @@ export function createDocSyncEditor(
   const doc = new YDoc();
   const store = new IndexeddbPersistence(docId, doc);
   if (initialState) {
-    console.log('going to apply initial state:', initialState);
     try {
       applyUpdate(doc, Buffer.from(initialState, 'base64'), 'remote');
     } catch (err) {
