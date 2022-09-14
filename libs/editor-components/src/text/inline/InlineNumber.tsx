@@ -1,7 +1,15 @@
 import { css } from '@emotion/react';
 import { InlineNumberElement, PlateComponent } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
-import { brand700, cssVar } from '@decipad/ui';
+import {
+  blue100,
+  blue50,
+  blue500,
+  blue600,
+  blue700,
+  brand700,
+  cssVar,
+} from '@decipad/ui';
 import {
   useDeleteEmptyInlineNumber,
   useEditInlineNumberName,
@@ -38,8 +46,12 @@ export const InlineNumber: PlateComponent = ({
 
 const containerStyle = css({
   borderRadius: '9px',
-  backgroundColor: `${cssVar('highlightColor')}`,
-  color: brand700.rgb,
+  backgroundColor: `${blue50.rgb}`,
+  color: blue500.rgb,
   paddingLeft: '6px',
   paddingRight: '6px',
+
+  ':target': {
+    outline: `2px ${cssVar('strongerHighlightColor')} solid`,
+  },
 });

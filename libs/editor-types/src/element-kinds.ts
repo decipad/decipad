@@ -40,6 +40,9 @@ export const ELEMENT_EVAL = 'eval';
 export const ELEMENT_BUBBLE = 'bubble';
 export const ELEMENT_INLINE_NUMBER = 'inline-number';
 
+// Formula elements
+export const ELEMENT_EXPRESSION_REF = 'expression-ref';
+
 // tables
 export const ELEMENT_TABLE_INPUT = 'table-input'; // legacy
 export const ELEMENT_TABLE = 'table';

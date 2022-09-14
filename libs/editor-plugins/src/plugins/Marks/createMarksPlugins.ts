@@ -22,6 +22,7 @@ import {
   createBubblesHotkeysPlugin,
   createNumberBubblesPlugin,
 } from '../NumberBubblesPlugin';
+import { createExprRefPlugin } from '../ExprRef';
 
 export type StrictPlugin = WithRequired<
   MyPlatePlugin,
@@ -86,6 +87,9 @@ const valueBubblePlugin = () =>
         ),
         withHotkeyRestrictedToAllowedBlocks(
           createBubblesHotkeysPlugin() as StrictPlugin
+        ),
+        withHotkeyRestrictedToAllowedBlocks(
+          createExprRefPlugin() as StrictPlugin
         ),
       ];
 

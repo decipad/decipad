@@ -40,6 +40,7 @@ import {
   ELEMENT_IMPORT,
   ELEMENT_DATA_VIEW,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_EXPRESSION_REF,
 } from './element-kinds';
 import {
   CaptionElement,
@@ -168,6 +169,12 @@ export interface InlineNumberElement extends BaseElement {
   allowEditingName?: boolean;
 }
 
+export interface ExpressionRefElement extends BaseElement {
+  type: typeof ELEMENT_EXPRESSION_REF;
+  blockId: string;
+  children: [PlainText];
+}
+
 // Layout
 export interface ColumnsElement extends BaseElement {
   type: typeof ELEMENT_COLUMNS;
@@ -226,7 +233,11 @@ export type BlockElement =
   | DataViewHeader
   | TableColumnFormulaElement;
 
-type InlineElement = LinkElement | BubbleElement | InlineNumberElement;
+type InlineElement =
+  | LinkElement
+  | BubbleElement
+  | InlineNumberElement
+  | ExpressionRefElement;
 
 export type MyValue = [
   H1Element,
@@ -238,6 +249,7 @@ export type MyValue = [
     | BlockquoteElement
     | BubbleElement
     | InlineNumberElement
+    | ExpressionRefElement
     | CalloutElement
     | DividerElement
     | EvalElement

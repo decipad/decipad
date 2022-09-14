@@ -1,15 +1,16 @@
 import { useEffect } from 'react';
-import { Computer, parseBlock } from '@decipad/computer';
-import { MyEditor } from '@decipad/editor-types';
-import { useComputer } from '@decipad/react-contexts';
+import { getExprRef, parseBlock } from '@decipad/computer';
+import {
+  ELEMENT_EXPRESSION_REF,
+  ExpressionRefElement,
+  MyEditor,
+} from '@decipad/editor-types';
 
 export const useCodeLineClickReference = (
   editor: MyEditor,
   isSelected: boolean,
   code: string
 ) => {
-  const computer = useComputer();
-
   useEffect(() => {
     if (!isSelected) return;
 
@@ -19,10 +20,18 @@ export const useCodeLineClickReference = (
 
       ev.preventDefault();
 
-      const insertName = getInsertableValue(editor, computer, elementId, code);
+      const insertName = getInsertableValue(editor, elementId, code);
       if (!insertName) return;
 
-      editor.insertText(insertName);
+      const referenceNode: Omit<ExpressionRefElement, 'id'> = {
+        type: ELEMENT_EXPRESSION_REF,
+        blockId: elementId,
+        children: [{ text: '' }],
+      };
+
+      console.log('INSERTING \n\n\n');
+
+      editor.insertNode(referenceNode as ExpressionRefElement);
     };
 
     document.addEventListener('mousedown', onClick);
@@ -30,37 +39,27 @@ export const useCodeLineClickReference = (
     return () => {
       document.removeEventListener('mousedown', onClick);
     };
-  }, [editor, isSelected, code, computer]);
+  }, [editor, isSelected, code]);
 };
 
 const DELIM_END = /[\s({[,]$/;
 
 const getInsertableValue = (
   editor: MyEditor,
-  computer: Computer,
   elementId: string,
   code: string
 ) => {
   const offset = editor.selection?.anchor.offset;
   const [left, right] = [code.slice(0, offset), code.slice(offset)];
 
-  const variableName = getVariableName(computer, elementId);
+  const variableName = getExprRef(elementId);
   if (!variableName) return null;
 
   const block = `${left} ${variableName} ${right}`;
   const insertable = parseBlock(block).error == null;
   if (!insertable) return null;
 
-  let insertableName = `${variableName} `;
-
-  if (!left.match(DELIM_END) && left) insertableName = ` ${insertableName}`;
-
-  return insertableName;
-};
-
-const getVariableName = (computer: Computer, elementId: string) => {
-  const res = computer.getStatement(elementId, 0);
-  return res?.type === 'assign' ? res.args[0].args[0] : null;
+  return variableName;
 };
 
 const getClickedInlineDef = (ev: MouseEvent): string => {

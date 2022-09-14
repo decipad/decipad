@@ -1,6 +1,7 @@
 /* eslint-disable no-param-reassign */
 import {
   ELEMENT_CODE_LINE,
+  ELEMENT_EXPRESSION_REF,
   MyEditor,
   MyNodeEntry,
 } from '@decipad/editor-types';
@@ -15,6 +16,8 @@ const normalizeCodeLine = (editor: MyEditor) => (entry: MyNodeEntry) => {
   if (isElement(node) && node.type === ELEMENT_CODE_LINE) {
     for (const lineChild of getNodeChildren(editor, path)) {
       const [lineChildNode, lineChildPath] = lineChild;
+
+      if (lineChildNode.type === ELEMENT_EXPRESSION_REF) continue;
 
       // Children must be text
       if (isElement(lineChildNode)) {

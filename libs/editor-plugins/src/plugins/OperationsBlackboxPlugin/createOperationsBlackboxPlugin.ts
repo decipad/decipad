@@ -18,6 +18,7 @@ export const createOperationsBlackboxPlugin = createTPluginFactory({
 
       // eslint-disable-next-line no-console
       console.debug(`%c${type}`, logsColor, operation);
+      // console.trace();
 
       return apply(operation);
     };
