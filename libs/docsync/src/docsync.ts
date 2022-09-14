@@ -235,7 +235,7 @@ export function createDocSyncEditor(
   const initialTokenTime = Date.now();
 
   const isInitialTokenStale = () =>
-    Date.now() - initialTokenTime < tokenTimeoutMs;
+    Date.now() - initialTokenTime > tokenTimeoutMs;
 
   const getToken = () =>
     isInitialTokenStale() ? undefined : connectionParams?.url;
