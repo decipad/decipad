@@ -86,7 +86,7 @@ export const CellEditor: FC<CellEditorProps> = ({
   );
 
   const wrapperRef = useRef<HTMLDivElement | null>(null);
-  const onClick = useCallback(
+  const onGlobalClick = useCallback(
     (event: MouseEvent) => {
       const { target } = event;
       if (
@@ -107,7 +107,7 @@ export const CellEditor: FC<CellEditorProps> = ({
   );
 
   useWindowListener('keydown', onKeyDown, true);
-  useWindowListener('click', onClick, true);
+  useWindowListener('click', onGlobalClick, true);
 
   const EditorComponent = useMemo(
     () => (type && editorComponents[type.kind]) || DateEditor,
@@ -115,7 +115,11 @@ export const CellEditor: FC<CellEditorProps> = ({
   );
 
   return (
-    <div ref={wrapperRef}>
+    <div
+      ref={wrapperRef}
+      onClick={toggleOpened}
+      className="mycelleditorwrapper"
+    >
       <EditorComponent
         open={opened}
         type={type}
@@ -123,7 +127,7 @@ export const CellEditor: FC<CellEditorProps> = ({
         unit={unit}
         onChangeValue={onChangeValue}
       >
-        <span onClick={toggleOpened}>{children}</span>
+        {children}
       </EditorComponent>
     </div>
   );

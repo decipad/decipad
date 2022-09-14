@@ -1,4 +1,4 @@
-import { FC, ReactNode, useCallback, useMemo } from 'react';
+import { FC, MouseEvent, ReactNode, useCallback, useMemo, useRef } from 'react';
 import DatePicker from 'react-datepicker';
 import { format, parse } from 'date-fns';
 import { css } from '@emotion/react';
@@ -45,6 +45,7 @@ export const DateEditor: FC<DateEditorProps> = ({
   onChangeValue: _onChangeValue,
   type,
 }) => {
+  const ignoreClick = useRef(false);
   const dateFormat = useMemo(
     () => type && type.kind === 'date' && dateFormatForGranularity(type),
     [type]
@@ -61,29 +62,42 @@ export const DateEditor: FC<DateEditorProps> = ({
   const onChangeValue = useCallback(
     (newValue: Date | null) => {
       if (newValue != null && dateFormat) {
+        ignoreClick.current = true;
         _onChangeValue(format(newValue, dateFormat));
       }
     },
     [_onChangeValue, dateFormat]
   );
 
+  const onClick = useCallback(
+    (ev: MouseEvent) => {
+      if (ignoreClick.current) {
+        ev.stopPropagation();
+        ignoreClick.current = false;
+      }
+    },
+    [ignoreClick]
+  );
+
   return (
-    <DatePicker
-      open={open && type?.kind === 'date'}
-      dateFormat={dateFormat || 'yyyy-MM-dd'}
-      selected={dateValue}
-      onChange={onChangeValue}
-      customInput={
-        <span data-unit={unit ?? ''} css={unit && unitStyles}>
-          {children}
-        </span>
-      }
-      showTimeSelect={
-        type?.kind === 'date' && showTimeInputForGranularity[type.date]
-      }
-      showMonthYearPicker={type?.kind === 'date' && type.date === 'month'}
-      showYearPicker={type?.kind === 'date' && type.date === 'year'}
-      portalId="date-picker-portal"
-    ></DatePicker>
+    <span onClick={onClick} className="mydateeditorwrapper">
+      <DatePicker
+        open={open && type?.kind === 'date'}
+        dateFormat={dateFormat || 'yyyy-MM-dd'}
+        selected={dateValue}
+        onChange={onChangeValue}
+        customInput={
+          <span data-unit={unit ?? ''} css={unit && unitStyles}>
+            {children}
+          </span>
+        }
+        showTimeSelect={
+          type?.kind === 'date' && showTimeInputForGranularity[type.date]
+        }
+        showMonthYearPicker={type?.kind === 'date' && type.date === 'month'}
+        showYearPicker={type?.kind === 'date' && type.date === 'year'}
+        portalId="date-picker-portal"
+      ></DatePicker>
+    </span>
   );
 };
