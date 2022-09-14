@@ -1,7 +1,11 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
+import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
 import { MenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
+import { CodeResult } from '../CodeResult/CodeResult';
+import { p18Regular } from '../../primitives';
+import { Refresh } from '../../icons';
 
 const triggerStyles = css({
   width: '100%',
@@ -24,32 +28,56 @@ interface DropdownWidgetOptions {
 interface DisplayWidgetDropdownProps {
   readonly dropdownContent: Array<DropdownWidgetOptions>;
   readonly openMenu: boolean;
-  readonly setOpenMenu: (arg0: boolean) => void;
+  readonly onChangeOpen: (arg0: boolean) => void;
   readonly selectedId: string;
   readonly setSelectedId: (arg0: string) => void;
-  readonly children: ReactNode;
+  readonly lineResult: IdentifiedResult | IdentifiedError | null;
+  readonly result: string | null;
   readonly readOnly: boolean;
+  readonly children: ReactNode;
 }
 
 export const DisplayWidgetDropdown: FC<DisplayWidgetDropdownProps> = ({
   dropdownContent,
   openMenu,
-  setOpenMenu,
+  onChangeOpen,
   setSelectedId,
-  children,
+  lineResult,
+  result,
   readOnly,
+  children,
 }) => {
   if (readOnly) {
     return <div css={triggerStyles}>{children}</div>;
   }
   return (
     <>
+      <div
+        css={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 4,
+        }}
+      >
+        <div css={{ height: 20, width: 20 }}>
+          <Refresh />
+        </div>
+        <span css={p18Regular}>
+          {result ? `Result: ${result}` : 'Select an option'}
+        </span>
+      </div>
       {children}
       <MenuList
         root
         open={openMenu}
-        onChangeOpen={setOpenMenu}
-        trigger={<></>}
+        onChangeOpen={onChangeOpen}
+        trigger={
+          <div css={triggerStyles}>
+            {lineResult?.result && (
+              <CodeResult {...lineResult.result} variant="inline" />
+            )}
+          </div>
+        }
         dropdown
       >
         {dropdownContent.map((v) => (

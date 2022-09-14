@@ -13,6 +13,7 @@ import {
   useTEditorRef,
   VariableDisplayElement,
 } from '@decipad/editor-types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { useResult } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { isNodeEmpty, organisms } from '@decipad/ui';
@@ -57,28 +58,32 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           syntaxError={syntaxError}
           onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
           onDragStartCell={onDragStartTableCellResult(editor)}
-          clickedResult={() => {
-            const path = findNodePath(editor, element);
-            if (!path) return;
+          onClickedResult={
+            isFlagEnabled('RESULT_WIDGET')
+              ? () => {
+                  const path = findNodePath(editor, element);
+                  if (!path) return;
 
-            insertNodes(
-              editor,
-              {
-                type: ELEMENT_VARIABLE_DEF,
-                variant: 'display',
-                children: [
-                  {
-                    type: ELEMENT_DISPLAY,
-                    blockId: element.id,
-                    children: [{ text: '' }],
-                  } as DisplayElement,
-                ],
-              } as VariableDisplayElement,
-              {
-                at: [path[0] + 1],
-              }
-            );
-          }}
+                  insertNodes(
+                    editor,
+                    {
+                      type: ELEMENT_VARIABLE_DEF,
+                      variant: 'display',
+                      children: [
+                        {
+                          type: ELEMENT_DISPLAY,
+                          blockId: element.id,
+                          children: [{ text: '' }],
+                        } as DisplayElement,
+                      ],
+                    } as VariableDisplayElement,
+                    {
+                      at: [path[0] + 1],
+                    }
+                  );
+                }
+              : () => {}
+          }
         >
           {children}
         </organisms.CodeLine>

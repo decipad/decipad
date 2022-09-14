@@ -133,7 +133,7 @@ interface CodeLineProps {
   readonly syntaxError?: ComponentProps<typeof CodeError>;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
   readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
-  readonly clickedResult?: () => void;
+  readonly onClickedResult?: () => void;
 }
 
 export const CodeLine = ({
@@ -146,7 +146,7 @@ export const CodeLine = ({
   syntaxError,
   onDragStartInlineResult,
   onDragStartCell,
-  clickedResult,
+  onClickedResult,
 }: CodeLineProps): ReturnType<React.FC> => {
   const [grabbing, setGrabbing] = useState(false);
 
@@ -190,7 +190,7 @@ export const CodeLine = ({
           {renderInlineResult &&
             !hasSyntaxError &&
             result && ( // The typescript gods demand me to this
-              <output css={inlineResultStyles} onClick={clickedResult}>
+              <output css={inlineResultStyles} onClick={onClickedResult}>
                 <CodeResult {...result} variant="inline" />
               </output>
             )}
@@ -204,7 +204,7 @@ export const CodeLine = ({
           <output
             contentEditable={false}
             css={expandedResultStyles}
-            onClick={clickedResult}
+            onClick={onClickedResult}
           >
             <CodeResult
               {...result}
