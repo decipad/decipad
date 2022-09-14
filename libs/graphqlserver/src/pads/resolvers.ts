@@ -18,7 +18,7 @@ import {
 } from 'libs/services/src/notebooks';
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
-import { identity } from '@decipad/utils';
+import { getDefined, identity } from '@decipad/utils';
 import { UserInputError } from 'apollo-server-lambda';
 import assert from 'assert';
 import { nanoid } from 'nanoid';
@@ -223,6 +223,18 @@ const resolvers = {
       const data = await tables();
       return data.workspaces.get({ id: pad.workspace_id });
     },
+
+    padConnectionParams: {
+      url: (pad: PadRecord) {
+        return `${getDefined(
+          process.env.ARC_WSS_URL,
+          'need ARC_WSS_URL environment variable to be defined'
+        )}?doc=${encodeURIComponent(pad.id)}`
+      },
+      token: (pad: PadRecord, _: unknown, context: GraphqlContext) {
+        const user = requireUser(context);
+      }
+    }
   },
 
   /* eslint-disable camelcase */
