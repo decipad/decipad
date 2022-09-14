@@ -6,10 +6,8 @@ import {
   p8Regular,
   TypographyStyles,
 } from '../primitives';
-import { slimBlockWidth, wideBlockWidth } from './editor-layout';
 
 interface StyleData {
-  desiredWidth?: typeof slimBlockWidth | typeof wideBlockWidth;
   spacingTop?: string;
   spacingBottom?: string;
   typography?: TypographyStyles;
@@ -31,7 +29,6 @@ export const media: StyleData = {
 };
 
 export const heading1: StyleData = {
-  desiredWidth: slimBlockWidth,
   typography: h1,
 };
 export const heading2: StyleData = {
@@ -46,22 +43,16 @@ export const editorTable: StyleData = {
 };
 export const editorWideTable: StyleData = {
   typography: h2,
-  desiredWidth: wideBlockWidth,
 };
-export const plot: StyleData = {
-  desiredWidth: wideBlockWidth,
-};
+export const plot: StyleData = {};
 export const interactive: StyleData = {
   typography: p16Regular,
 };
 export const divider: StyleData = {
   typography: p8Regular,
 };
-export const dividerBlock: StyleData = {
-  desiredWidth: slimBlockWidth,
-};
+export const dividerBlock: StyleData = {};
 export const columns: StyleData = {
   spacingTop: '0',
   spacingBottom: '0',
-  desiredWidth: wideBlockWidth,
 };

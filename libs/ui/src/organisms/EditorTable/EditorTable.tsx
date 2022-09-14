@@ -48,7 +48,7 @@ const tableCaptionWrapperStyles = css({
 });
 
 const tableWrapperStyles = css({
-  transform: `translateX(calc((((100vw - 700px) / 2) + ${tableControlWidth}) * -1 ))`,
+  transform: `translateX(calc((((100vw - 580px) / 2) + ${tableControlWidth}) * -1 ))`,
   width: '100vw',
   minWidth: editorLayout.slimBlockWidth,
   overflowX: 'auto',
@@ -67,7 +67,7 @@ const tableWrapperStyles = css({
 const tableOverflowStyles = css({
   display: 'inline-block',
   height: '20px',
-  minWidth: `calc(((100vw - 700px) / 2) - ${tableControlWidth})`,
+  minWidth: `calc(((100vw - 580px) / 2) - ${tableControlWidth})`,
 });
 
 const tableAddColumnButtonStyles = css({
