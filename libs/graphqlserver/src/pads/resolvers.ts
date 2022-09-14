@@ -28,6 +28,7 @@ import {
   requireUser,
 } from '../authorization';
 import timestamp from '../utils/timestamp';
+import { accessTokenFor } from '../utils/accessTokenFor';
 
 const padResource = Resource({
   resourceTypeName: 'pads',
@@ -224,17 +225,19 @@ const resolvers = {
       return data.workspaces.get({ id: pad.workspace_id });
     },
 
-    padConnectionParams: {
-      url: (pad: PadRecord) {
-        return `${getDefined(
+    async padConnectionParams(
+      pad: PadRecord,
+      __: unknown,
+      context: GraphqlContext
+    ) {
+      return {
+        url: `${getDefined(
           process.env.ARC_WSS_URL,
           'need ARC_WSS_URL environment variable to be defined'
-        )}?doc=${encodeURIComponent(pad.id)}`
-      },
-      token: (pad: PadRecord, _: unknown, context: GraphqlContext) {
-        const user = requireUser(context);
-      }
-    }
+        )}?doc=${encodeURIComponent(pad.id)}`,
+        token: await accessTokenFor(context.event, 'pubsub'),
+      };
+    },
   },
 
   /* eslint-disable camelcase */

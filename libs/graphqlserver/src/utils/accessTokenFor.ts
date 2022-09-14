@@ -1,9 +1,10 @@
-import { User } from '@decipad/backendtypes';
 import {
   authenticate,
   AuthResult,
   jwt as jwtConf,
 } from '@decipad/services/authentication';
+import { UserInputError } from 'apollo-server-lambda';
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { encode, JWTEncodeParams } from 'next-auth/jwt';
 
 const credentialHasUserOrSecret = (cred: AuthResult) =>
@@ -29,25 +30,18 @@ const purposes: Record<Purpose, Partial<JWTEncodeParams>> = {
 };
 
 export const accessTokenFor = async (
-  user: User,
-  purpose: Purpose
+  event: APIGatewayProxyEventV2,
+  purposeName: Purpose
 ): Promise<string> => {
+  const credentials = await authenticate(event);
   const firstCompleteCredential = credentials.find(credentialHasUserOrSecret);
-  if (firstCompleteCredential && event.queryStringParameters?.for) {
-    const purposeName = event.queryStringParameters.for;
+  if (firstCompleteCredential) {
     const purpose = purposes[purposeName];
     if (!purpose) {
-      return {
-        statusCode: 406,
-        body: 'No such purpose',
-      };
+      throw new UserInputError(`Invalid purpose "${purposeName}"`);
     }
     if (firstCompleteCredential.user && firstCompleteCredential.secret) {
-      const token = await generateToken(
-        firstCompleteCredential.secret,
-        purpose
-      );
-      return token;
+      return generateToken(firstCompleteCredential.secret, purpose);
     }
     if (firstCompleteCredential.secret) {
       return firstCompleteCredential.secret;

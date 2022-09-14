@@ -20,6 +20,11 @@ import { MyEditor } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import * as DocTypes from './types';
 
+interface DocSyncConnectionParams {
+  url: string;
+  token: string;
+}
+
 export interface DocSyncOptions {
   readOnly?: boolean;
   authSecret?: string;
@@ -28,6 +33,7 @@ export interface DocSyncOptions {
   ws?: boolean;
   connect?: boolean;
   connectBc?: boolean;
+  connectionParams?: DocSyncConnectionParams;
 }
 
 interface StatusEvent {
@@ -244,6 +250,7 @@ export function createDocSyncEditor(
     connect = ws,
     connectBc = true,
     WebSocketPolyfill,
+    connectionParams,
   } = options;
 
   const doc = new YDoc();
@@ -251,8 +258,9 @@ export function createDocSyncEditor(
 
   const beforeConnect = async (provider: TWebSocketProvider) => {
     try {
-      provider.serverUrl = await wsAddress(docId);
-      provider.protocol = authSecret || (await fetchToken());
+      provider.serverUrl = connectionParams?.url || (await wsAddress(docId));
+      provider.protocol =
+        authSecret || connectionParams?.token || (await fetchToken());
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error(err);
