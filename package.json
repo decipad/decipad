@@ -229,7 +229,7 @@
   },
   "devDependencies": {
     "@architect/deploy": "4.2.3",
-    "@architect/inventory": "3.1.1",
+    "@architect/inventory": "3.3.0",
     "@architect/sandbox": "5.2.5",
     "@babel/core": "7.18.2",
     "@babel/node": "7.17.10",
