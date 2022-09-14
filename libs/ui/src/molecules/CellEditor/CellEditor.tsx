@@ -17,6 +17,7 @@ interface SpecificEditorProps {
   children: ReactNode;
   type?: CellValueType;
   value?: string;
+  unit?: string;
   onChangeValue: (
     value: string | undefined // only booleans for now
   ) => void;
@@ -31,6 +32,7 @@ interface CellEditorProps {
   focused?: boolean;
   children: ReactNode;
   type?: CellValueType;
+  unit?: string;
   value?: string;
   onChangeValue: (
     value: string | undefined // only booleans for now
@@ -41,6 +43,7 @@ export const CellEditor: FC<CellEditorProps> = ({
   focused = false,
   value,
   type,
+  unit,
   onChangeValue: _onChangeValue,
   children,
 }) => {
@@ -117,9 +120,10 @@ export const CellEditor: FC<CellEditorProps> = ({
         open={opened}
         type={type}
         value={value}
+        unit={unit}
         onChangeValue={onChangeValue}
       >
-        <div onClick={toggleOpened}>{children}</div>
+        <span onClick={toggleOpened}>{children}</span>
       </EditorComponent>
     </div>
   );
