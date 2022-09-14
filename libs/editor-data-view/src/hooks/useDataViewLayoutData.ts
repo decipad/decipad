@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Interpreter, SerializedType, Result } from '@decipad/computer';
+import { Interpreter, Result, SerializedType } from '@decipad/computer';
 import { zip } from '@decipad/utils';
 import { BehaviorSubject } from 'rxjs';
 import { AggregationKind, DataGroup } from '../types';
