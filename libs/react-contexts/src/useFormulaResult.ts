@@ -92,11 +92,7 @@ export function useTableColumnFormulaResultForElement(
         tableContext.blockId,
         colIndex,
         rowIndex
-      ).subscribe((newResult) => {
-        if (!dequal(result, newResult)) {
-          setResult(newResult);
-        }
-      });
+      ).subscribe(setResult);
     } else {
       // When switching away from the "formula" type, remove the CodeResult element.
       setResult(null);

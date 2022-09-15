@@ -49,14 +49,15 @@ export const CodeVariable: CodeLeaf = ({
 
   const result = useResult(blockId, rootRef.current);
 
-  const variableScope = getVariableScope(variableName, result?.visibleVariables);
+  const variableScope = getVariableScope(
+    variableName,
+    result?.visibleVariables
+  );
   const variableMissing = variableScope === 'undefined';
 
   const computer = useComputer();
   const defBlockId = useObservable(() => computer.getBlockId$(variableName));
-  const variableResult = useObservable(() =>
-    computer.getVariable$(variableName)
-  );
+  const variableResult = useResult(defBlockId ?? '', rootRef.current)?.result;
 
   const provideVariableDefLink =
     !isDeclaration && !variableMissing && typeof defBlockId === 'string';
