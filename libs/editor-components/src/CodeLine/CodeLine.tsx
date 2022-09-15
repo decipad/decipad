@@ -1,4 +1,5 @@
 import {
+  IdentifiedError,
   IdentifiedResult,
   isBracketError,
   isSyntaxError,
@@ -8,13 +9,15 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useComputer, useResult } from '@decipad/react-contexts';
+import { useResult } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { isNodeEmpty, organisms } from '@decipad/ui';
+import { getNodeString } from '@udecode/plate';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
+import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useCodeLineTutorials } from './useCodeLineTutorials';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
@@ -25,24 +28,24 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     throw new Error('CodeLine is not a leaf');
   }
 
-  const computer = useComputer();
   const selected = useSelected();
   const editor = useTEditorRef();
   const isEmpty = isNodeEmpty(children);
 
   const { id: lineId } = element;
   const line = useResult(lineId);
-  const lineResult = line?.results[0];
+  const lineResult = line?.result;
 
   const { tips, placeholder } = useCodeLineTutorials(selected, isEmpty);
-  const statement = computer.getStatement(lineId, 0);
   const syntaxError = getSyntaxError(line);
+  const codeLineContent = getNodeString(element);
+
+  useCodeLineClickReference(editor, selected, codeLineContent);
 
   return (
     <div {...attributes} id={lineId}>
       <DraggableBlock blockKind="codeLine" element={element}>
         <organisms.CodeLine
-          displayInline={!computer.isLiteralValueOrAssignment(statement)}
           highlight={selected}
           result={lineResult}
           tip={tips}
@@ -58,17 +61,12 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   );
 };
 
-function getSyntaxError(line: IdentifiedResult | null) {
-  if (!line || !line.error) {
+function getSyntaxError(line: IdentifiedResult | IdentifiedError | null) {
+  const error = line?.error;
+  if (!error) {
     return undefined;
   }
-  const { error } = line;
-  if (!line.isSyntaxError) {
-    return {
-      message: error.message,
-      url: docs({}).page({ name: 'errors' }).$,
-    };
-  }
+
   return isSyntaxError(error)
     ? {
         line: isSyntaxError(error) && error.line != null ? error.line : 1,

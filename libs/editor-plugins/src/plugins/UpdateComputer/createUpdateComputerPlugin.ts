@@ -1,7 +1,8 @@
+import { Subject } from 'rxjs';
 import { Computer, ComputeRequest } from '@decipad/computer';
 import { MyPlatePlugin } from '@decipad/editor-types';
 import { editorToProgram } from '@decipad/editor-language-elements';
-import { Subject } from 'rxjs';
+import { getCursorPos } from './getCursorPos';
 
 export interface UpdateComputerPluginProps {
   computeRequests: Subject<ComputeRequest>;
@@ -13,19 +14,18 @@ export const createUpdateComputerPlugin = (
   key: 'UPDATE_COMPUTER_PLUGIN',
   withOverrides: (editor) => {
     const { onChange } = editor;
-    setTimeout(
-      async () => computer.pushCompute(await editorToProgram(editor, computer)),
-      0
-    );
+    const compute = async () => {
+      computer.setCursorBlockId(getCursorPos(editor));
+      computer.pushCompute(await editorToProgram(editor, computer));
+    };
+
     // eslint-disable-next-line no-param-reassign
     editor.onChange = () => {
-      setTimeout(
-        async () =>
-          computer.pushCompute(await editorToProgram(editor, computer)),
-        0
-      );
+      compute();
       onChange();
     };
+
+    compute();
 
     return editor;
   },

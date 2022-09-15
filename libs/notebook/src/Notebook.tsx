@@ -11,6 +11,15 @@ import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
 import { FC, useEffect, useMemo, useState } from 'react';
 import { createEditor } from 'slate';
+import {
+  EditorUserInteractionsProvider,
+  useEditorUserInteractionsContext,
+} from '../../react-contexts/src/editor-user-interactions';
+
+export interface NotebookConnectionParams {
+  url: string;
+  token: string;
+}
 
 export interface NotebookProps {
   notebookId: string;
@@ -18,6 +27,8 @@ export interface NotebookProps {
   onNotebookTitleChange: (newValue: string) => void;
   readOnly: boolean;
   secret?: string;
+  connectionParams: NotebookConnectionParams | undefined;
+  initialState: string | undefined;
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
 }
@@ -28,6 +39,8 @@ const InsideNotebookState = ({
   onNotebookTitleChange,
   readOnly,
   secret,
+  connectionParams,
+  initialState,
   onEditor,
   onDocsync,
 }: NotebookProps) => {
@@ -53,9 +66,21 @@ const InsideNotebookState = ({
   useEffect(() => {
     init(slateBaseEditor as MyEditor, notebookId, {
       authSecret: secret,
+      connectionParams,
+      initialState,
     });
     return destroy;
-  }, [init, destroy, notebookId, secret, slateBaseEditor]);
+  }, [
+    init,
+    destroy,
+    notebookId,
+    secret,
+    slateBaseEditor,
+    connectionParams,
+    initialState,
+  ]);
+
+  const interactions = useEditorUserInteractionsContext();
 
   // Editor
   // Needs to be created last so other editor (e.g. docsync editor) wrapping editor functions
@@ -68,6 +93,7 @@ const InsideNotebookState = ({
     readOnly,
     notebookTitle,
     onNotebookTitleChange,
+    interactions,
   });
 
   useEffect(() => {
@@ -124,7 +150,9 @@ const InsideNotebookState = ({
 export const Notebook: FC<NotebookProps> = (props) => {
   return (
     <NotebookStateProvider>
-      <InsideNotebookState {...props}></InsideNotebookState>
+      <EditorUserInteractionsProvider>
+        <InsideNotebookState {...props}></InsideNotebookState>
+      </EditorUserInteractionsProvider>
     </NotebookStateProvider>
   );
 };

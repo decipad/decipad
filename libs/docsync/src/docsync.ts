@@ -14,11 +14,16 @@ import {
 } from '@decipad/y-websocket';
 import EventEmitter from 'events';
 import { Awareness } from 'y-protocols/awareness';
-import { Array as YArray, Doc as YDoc, Map as YMap, Text as YText } from 'yjs';
+import { applyUpdate, Doc as YDoc } from 'yjs';
 import { BehaviorSubject } from 'rxjs';
 import { MyEditor } from '@decipad/editor-types';
-import { nanoid } from 'nanoid';
-import * as DocTypes from './types';
+
+const tokenTimeoutMs = 60 * 1000;
+
+interface DocSyncConnectionParams {
+  url: string;
+  token: string;
+}
 
 export interface DocSyncOptions {
   readOnly?: boolean;
@@ -28,6 +33,8 @@ export interface DocSyncOptions {
   ws?: boolean;
   connect?: boolean;
   connectBc?: boolean;
+  connectionParams?: DocSyncConnectionParams;
+  initialState?: string;
 }
 
 interface StatusEvent {
@@ -56,40 +63,14 @@ export type DocSyncEditor = MyEditor &
     connect: () => void;
     disconnect: () => void;
     hasLocalChanges: () => BehaviorSubject<boolean>;
+    isSavedRemotely: () => BehaviorSubject<boolean>;
     removeLocalChanges: () => Promise<void>;
     connected: boolean;
     isDocSyncEnabled: boolean;
   };
 
-function ensureInitialDocument(doc: YDoc, root: DocTypes.Doc) {
-  doc.transact(() => {
-    if (root.length > 1) {
-      return;
-    }
-    if (root.length < 1) {
-      root.push([
-        new YMap([
-          ['type', 'h1'],
-          ['children', YArray.from([new YMap([['text', new YText()]])])],
-          ['id', nanoid()],
-        ]),
-      ]);
-    }
-    if (root.length < 2) {
-      root.push([
-        new YMap([
-          ['type', 'p'],
-          ['children', YArray.from([new YMap([['text', new YText()]])])],
-          ['id', nanoid()],
-        ]),
-      ]);
-    }
-  });
-}
-
 function docSyncEditor<E extends MyEditor>(
   editor: E & YjsEditor & CursorEditor,
-  shared: YArray<SyncElement>,
   doc: YDoc,
   store: IndexeddbPersistence,
   ws?: TWebSocketProvider
@@ -116,6 +97,7 @@ function docSyncEditor<E extends MyEditor>(
     });
     ws.on('saved', function onWsSaved() {
       events.emit('saved', 'remote');
+      isSavedRemotely.next(false);
     });
     ws.on('status', function onWsStatus(event: StatusEvent) {
       if (event.status === 'connected') {
@@ -133,6 +115,7 @@ function docSyncEditor<E extends MyEditor>(
   }
 
   const hasLocalChanges = new BehaviorSubject<boolean>(false);
+  const isSavedRemotely = new BehaviorSubject<boolean>(false);
 
   store.once('synced', () => {
     let savedCount = 0;
@@ -140,10 +123,15 @@ function docSyncEditor<E extends MyEditor>(
       savedCount += 1;
       if (savedCount > 1) {
         savedCount = 1;
-        if (ev === 'local') hasLocalChanges.next(true);
+        if (ev === 'local') {
+          hasLocalChanges.next(true);
+          isSavedRemotely.next(false);
+        }
       }
     });
   });
+
+  const { destroy } = editor;
 
   const useEditor = Object.assign(editor, {
     onLoaded(cb: OnLoadedCallback) {
@@ -175,6 +163,7 @@ function docSyncEditor<E extends MyEditor>(
       doc.destroy();
       store.destroy();
       ws?.destroy();
+      destroy();
     },
     connect() {
       ws?.connect();
@@ -188,6 +177,9 @@ function docSyncEditor<E extends MyEditor>(
     hasLocalChanges() {
       return hasLocalChanges;
     },
+    isSavedRemotely() {
+      return isSavedRemotely;
+    },
     removeLocalChanges() {
       return store.remove();
     },
@@ -196,7 +188,6 @@ function docSyncEditor<E extends MyEditor>(
 
   const onLoaded = (source: 'local' | 'remote') => {
     if (!ws || source === 'remote') {
-      ensureInitialDocument(doc, shared);
       useEditor.offLoaded(onLoaded);
     }
   };
@@ -235,15 +226,25 @@ export function createDocSyncEditor(
     connect = ws,
     connectBc = true,
     WebSocketPolyfill,
+    connectionParams,
+    initialState,
   } = options;
 
   const doc = new YDoc();
   const store = new IndexeddbPersistence(docId, doc);
+  const initialTokenTime = Date.now();
+
+  const isInitialTokenStale = () =>
+    Date.now() - initialTokenTime > tokenTimeoutMs;
+
+  const getToken = () =>
+    isInitialTokenStale() ? undefined : connectionParams?.url;
 
   const beforeConnect = async (provider: TWebSocketProvider) => {
     try {
-      provider.serverUrl = await wsAddress(docId);
-      provider.protocol = authSecret || (await fetchToken());
+      provider.serverUrl = getToken() || (await wsAddress(docId));
+      provider.protocol =
+        authSecret || connectionParams?.token || (await fetchToken());
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error(err);
@@ -275,9 +276,25 @@ export function createDocSyncEditor(
   const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
 
   // Sync editor
-  const syncEditor = docSyncEditor(cursorEditor, shared, doc, store, wsp);
-  syncEditor.destroy = () => store.destroy();
+  const syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
+  syncEditor.destroy = () => {
+    store.destroy();
+    wsp?.destroy();
+  };
 
   syncEditor.isDocSyncEnabled = true;
+
+  if (initialState) {
+    setTimeout(() => {
+      try {
+        applyUpdate(doc, Buffer.from(initialState, 'base64'), wsp);
+        wsp?.emit('synced', [true]);
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.error('error applying update for initial state:', err);
+      }
+    }, 0);
+  }
+
   return syncEditor;
 }

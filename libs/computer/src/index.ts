@@ -18,7 +18,10 @@ export {
   InferError,
   isExpression,
   parseOneBlock,
+  parseOneStatement,
   parseOneExpression,
+  parseStatement,
+  parseBlock,
   runCode,
   Result,
   STATEMENT_SEP_TOKEN_TYPE,
@@ -28,12 +31,21 @@ export {
   tokenize,
   CompareValues,
   getBuiltinsForAutocomplete,
+  deserializeType,
+  Table,
+  Column,
   areUnitsConvertible,
   convertBetweenUnits,
   currencyUnits,
 } from '@decipad/language';
 
-export type { AutocompleteName, ErrSpec } from '@decipad/language';
+export type {
+  AutocompleteName,
+  ErrSpec,
+  InjectableExternalData,
+} from '@decipad/language';
 export * from './computer';
 
 export * from './reporting';
+
+export { getExprRef } from './exprRefs';

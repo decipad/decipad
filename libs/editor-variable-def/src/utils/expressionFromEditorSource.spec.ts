@@ -1,11 +1,8 @@
-import { Computer } from '@decipad/computer';
-import Fraction from '@decipad/fraction';
+import { toFraction } from '@decipad/fraction';
 import { expressionFromEditorSource } from './expressionFromEditorSource';
 
 it('turns an editor node into an expression', () => {
-  expect(
-    expressionFromEditorSource(new Computer(), '123 bananas')
-  ).toMatchObject({
+  expect(expressionFromEditorSource('123 bananas')).toMatchObject({
     error: undefined,
     expression: {
       type: 'function-call',
@@ -19,7 +16,7 @@ it('turns an editor node into an expression', () => {
           args: [
             {
               type: 'literal',
-              args: ['number', new Fraction(123)],
+              args: ['number', toFraction(123)],
             },
             {
               type: 'ref',

@@ -191,6 +191,9 @@
     "language": {
       "tags": []
     },
+    "live-connect": {
+      "tags": []
+    },
     "meta": {
       "tags": []
     },
@@ -201,6 +204,9 @@
       "tags": []
     },
     "notebook-state": {
+      "tags": []
+    },
+    "parse": {
       "tags": []
     },
     "queries": {

@@ -3,6 +3,25 @@ fragment EditorNotebook on Pad {
   name
   myPermissionType
   icon
+  isPublic
+  access {
+    users {
+      user {
+        id
+        name
+      }
+      permission
+    }
+  }
+  workspace {
+    id
+    name
+  }
+  padConnectionParams {
+    url
+    token
+  }
+  initialState
 }
 
 query GetNotebookById($id: ID!) {

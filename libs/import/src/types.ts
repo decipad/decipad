@@ -6,3 +6,36 @@ export interface Provider {
   matchUrl: (url: URL) => boolean;
   import: (url: URL) => Promise<Result.Result>;
 }
+
+export interface SheetMeta {
+  properties: {
+    sheetId: number;
+    title: string;
+  };
+  sheets: SheetMeta[];
+}
+
+export type ErrorWithCode = Error & {
+  code: number;
+};
+
+export type SpreadsheetValue = string | boolean | number;
+
+export type SpreadsheetRow = SpreadsheetValue[];
+
+export type SpreadsheetColumn = SpreadsheetValue[];
+
+export interface Sheet {
+  values: SpreadsheetColumn[];
+}
+
+export interface ImportResultMeta {
+  title?: string;
+  sourceUrl?: URL;
+  importedAt?: Date;
+}
+
+export interface ImportResult {
+  meta?: ImportResultMeta;
+  result: Result.Result;
+}
