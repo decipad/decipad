@@ -30,18 +30,6 @@ const createStore = () =>
   create<NotebookState>((set, get) => ({
     ...initialState,
     init: (editor: MyEditor, notebookId: string, options: DocSyncOptions) => {
-      const previousDocSync = get().docSyncEditor;
-      if (previousDocSync && previousDocSync.connected) {
-        try {
-          previousDocSync.disconnect();
-          previousDocSync.destroy();
-        } catch (err) {
-          console.error(
-            'error disconnecting previously connected docsync:',
-            err
-          );
-        }
-      }
       const loadTimeout = setTimeout(() => {
         set({ timedOutLoadingFromRemote: true });
       }, LOAD_TIMEOUT_MS);
@@ -73,8 +61,6 @@ const createStore = () =>
         docSyncEditor,
         syncClientState: 'created',
         computer: new Computer(),
-        connected: false,
-        loadedFromLocal: false,
       });
     },
     destroy: () => {

@@ -18,9 +18,9 @@ export async function fetchUpdates(
         idb.createIDBKeyRangeLowerBound(idbPersistence._dbref, false)
       );
 
-      idbPersistence.doc.transact(() =>
-        updates.forEach((val) => Y.applyUpdate(idbPersistence.doc, val))
-      );
+      idbPersistence.doc.transact(() => {
+        updates.forEach((val) => Y.applyUpdate(idbPersistence.doc, val));
+      });
 
       await maybeWithStore(idbPersistence, false, async (store2) => {
         const lastKey = await idb.getLastKey(store2);
@@ -58,19 +58,26 @@ function getUpdatesStore(
 async function maybeWithStore<T>(
   idbPersistence: IndexeddbPersistence,
   write: boolean,
-  fn: (store: IDBObjectStore) => Promise<T> | void
+  fn: (store: IDBObjectStore) => Promise<T> | void,
+  fnNoStore?: () => void
 ): Promise<T | void> {
   const store = getUpdatesStore(idbPersistence, write);
   if (store) {
     return fn(store);
   }
+  fnNoStore?.();
 }
 
 export async function storeState(
   idbPersistence: IndexeddbPersistence,
   forceStore = true
 ): Promise<void> {
-  await fetchUpdates(idbPersistence);
+  try {
+    await fetchUpdates(idbPersistence);
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('Error applying store updates:', err);
+  }
 
   if (forceStore || idbPersistence._dbsize >= PREFERRED_TRIM_SIZE) {
     await maybeWithStore(idbPersistence, true, async (store) => {
@@ -139,6 +146,10 @@ export class IndexeddbPersistence extends Observable<string> {
         this.emit('synced', [this]);
         this.synced = true;
         return this;
+      },
+      () => {
+        // no store
+        this.emit('synced', [this]);
       }
     ).then((store) => {
       return new Promise((resolve) => {

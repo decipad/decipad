@@ -17,6 +17,7 @@ import { Awareness } from 'y-protocols/awareness';
 import { applyUpdate, Doc as YDoc } from 'yjs';
 import { BehaviorSubject } from 'rxjs';
 import { MyEditor } from '@decipad/editor-types';
+import { dequal } from 'dequal';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -69,25 +70,50 @@ export type DocSyncEditor = MyEditor &
     isDocSyncEnabled: boolean;
   };
 
-function docSyncEditor<E extends MyEditor>(
-  editor: E & YjsEditor & CursorEditor,
-  doc: YDoc,
-  store: IndexeddbPersistence,
-  ws?: TWebSocketProvider
-): E & DocSyncEditor {
+interface DocSyncEditorProps<E extends MyEditor> {
+  editor: E & YjsEditor & CursorEditor;
+  doc: YDoc;
+  store?: IndexeddbPersistence;
+  ws?: TWebSocketProvider;
+}
+
+function docSyncEditor<E extends MyEditor>({
+  editor,
+  doc,
+  store,
+  ws,
+}: DocSyncEditorProps<E>): E & DocSyncEditor {
   const events = new EventEmitter();
   let isConnected = false;
 
-  store.on('synced', function onStoreSynced() {
-    events.emit('loaded', 'local');
-  });
-  store.on(
-    'saved',
-    function onStoreSaved(_provider: IndexeddbPersistence, isLocal?: boolean) {
-      const source: Source = isLocal ? 'local' : 'remote';
-      events.emit('saved', source);
-    }
-  );
+  if (store) {
+    store.on('synced', function onStoreSynced() {
+      events.emit('loaded', 'local');
+    });
+    store.on(
+      'saved',
+      function onStoreSaved(
+        _provider: IndexeddbPersistence,
+        isLocal?: boolean
+      ) {
+        const source: Source = isLocal ? 'local' : 'remote';
+        events.emit('saved', source);
+      }
+    );
+    store.once('synced', () => {
+      let savedCount = 0;
+      events.on('saved', (ev: Source) => {
+        savedCount += 1;
+        if (savedCount > 1) {
+          savedCount = 1;
+          if (ev === 'local') {
+            hasLocalChanges.next(true);
+            isSavedRemotely.next(false);
+          }
+        }
+      });
+    });
+  }
 
   if (ws) {
     ws.on('synced', function onWsSynced(synced: boolean) {
@@ -116,20 +142,6 @@ function docSyncEditor<E extends MyEditor>(
 
   const hasLocalChanges = new BehaviorSubject<boolean>(false);
   const isSavedRemotely = new BehaviorSubject<boolean>(false);
-
-  store.once('synced', () => {
-    let savedCount = 0;
-    events.on('saved', (ev: Source) => {
-      savedCount += 1;
-      if (savedCount > 1) {
-        savedCount = 1;
-        if (ev === 'local') {
-          hasLocalChanges.next(true);
-          isSavedRemotely.next(false);
-        }
-      }
-    });
-  });
 
   const { destroy } = editor;
 
@@ -161,7 +173,7 @@ function docSyncEditor<E extends MyEditor>(
     destroy() {
       events.removeAllListeners();
       doc.destroy();
-      store.destroy();
+      store?.destroy();
       ws?.destroy();
       destroy();
     },
@@ -180,8 +192,8 @@ function docSyncEditor<E extends MyEditor>(
     isSavedRemotely() {
       return isSavedRemotely;
     },
-    removeLocalChanges() {
-      return store.remove();
+    async removeLocalChanges() {
+      return store?.remove();
     },
     isDocSyncEnabled: true,
   });
@@ -212,6 +224,36 @@ async function fetchToken(): Promise<string> {
 async function wsAddress(docId: string): Promise<string> {
   return `${await (await fetch('/api/ws'))?.text()}?doc=${docId}`;
 }
+
+interface MaybeApplyUpdateProps {
+  initialState: string;
+  editor: MyEditor;
+  doc: YDoc;
+  wsp?: TWebSocketProvider;
+}
+
+// We must test whether the editor needs an update before we apply it
+const maybeApplyUpdate = ({
+  initialState,
+  editor,
+  doc,
+  wsp,
+}: MaybeApplyUpdateProps): boolean => {
+  const update = Buffer.from(initialState, 'base64');
+
+  const subject = new YDoc();
+  const subjectChildren = doc.getArray<SyncElement>();
+
+  applyUpdate(subject, update, wsp);
+  if (
+    !editor.children.length ||
+    !dequal(subjectChildren.toJSON(), editor.children)
+  ) {
+    applyUpdate(doc, update, wsp);
+    return true;
+  }
+  return false;
+};
 
 export function createDocSyncEditor(
   editor: MyEditor,
@@ -274,29 +316,44 @@ export function createDocSyncEditor(
   const shared = doc.getArray<SyncElement>();
   const yjsEditor = withYjs(editor, shared);
 
+  yjsEditor.synchronizeValue();
+
   // Cursor editor
   const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
 
   // Sync editor
-  const syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
+  const syncEditor = docSyncEditor({
+    editor: cursorEditor,
+    doc,
+    store,
+    ws: wsp,
+  });
+  let destroyed = false;
   syncEditor.destroy = () => {
-    store.destroy();
+    destroyed = true;
+    store?.destroy();
     wsp?.destroy();
   };
 
   syncEditor.isDocSyncEnabled = true;
 
   if (initialState) {
-    setTimeout(() => {
+    store.once('synced', () => {
+      yjsEditor.synchronizeValue();
       try {
-        applyUpdate(doc, Buffer.from(initialState, 'base64'), wsp);
-        wsp?.emit('synced', [true]);
-        wsp?.connect();
+        if (!destroyed) {
+          if (maybeApplyUpdate({ initialState, editor, doc, wsp })) {
+            yjsEditor.synchronizeValue();
+          }
+
+          wsp?.emit('synced', [true]);
+          wsp?.connect();
+        }
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error('error applying update for initial state:', err);
       }
-    }, 0);
+    });
   }
 
   return syncEditor;

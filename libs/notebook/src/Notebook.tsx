@@ -70,11 +70,12 @@ const InsideNotebookState = ({
       connectionParams,
       initialState,
     });
-    return () => {
-      if (location !== document.location.href) {
-        destroy();
-      }
-    };
+    return destroy;
+    // return () => {
+    //   if (location !== document.location.href) {
+    //     destroy();
+    //   }
+    // };
   }, [
     init,
     destroy,
