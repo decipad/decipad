@@ -6,6 +6,7 @@ import {
   createContext,
   useContext,
   ReactElement,
+  useMemo,
 } from 'react';
 import { isElement } from 'react-is';
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
@@ -140,9 +141,16 @@ export const MenuList = ({
   } = getSubElementType(root);
 
   let triggerNode: ReactNode;
+
+  const memoisedTrigger = useMemo(() => {
+    return trigger;
+  }, [trigger]);
+
   if (root) {
     triggerNode = (
-      <DropdownMenuTriggerElement asChild>{trigger}</DropdownMenuTriggerElement>
+      <DropdownMenuTriggerElement asChild>
+        {memoisedTrigger}
+      </DropdownMenuTriggerElement>
     );
   } else if (isElement(itemTrigger) && itemTrigger.type === TriggerMenuItem) {
     triggerNode = itemTrigger;
