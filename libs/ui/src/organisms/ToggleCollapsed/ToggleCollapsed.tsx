@@ -16,15 +16,21 @@ interface ToggleCollapsedProps {
 export const ToggleCollapsed: FC<ToggleCollapsedProps> = ({
   isCollapsed,
   setCollapsed,
-}) => (
-  <div css={showMoreButtonWrapperStyles}>
-    <TextAndIconButton
-      text={isCollapsed ? 'Show Table' : 'Hide Table'}
-      onClick={() => setCollapsed(!isCollapsed)}
-      color="blue"
-      iconPosition="left"
-    >
-      <Chevron type={isCollapsed ? 'expand' : 'collapse'} />
-    </TextAndIconButton>
-  </div>
-);
+}) => {
+  const handleClick = () => {
+    setCollapsed(!isCollapsed);
+  };
+
+  return (
+    <div css={showMoreButtonWrapperStyles}>
+      <TextAndIconButton
+        text={isCollapsed ? 'Show Table' : 'Hide Table'}
+        onClick={handleClick}
+        color="blue"
+        iconPosition="left"
+      >
+        <Chevron type={isCollapsed ? 'expand' : 'collapse'} />
+      </TextAndIconButton>
+    </div>
+  );
+};

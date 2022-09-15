@@ -49,7 +49,7 @@ type IconButtonProps = {
       readonly onClick?: undefined;
     }
   | {
-      readonly onClick: () => void;
+      readonly onClick: (args?: any) => void;
       readonly href?: undefined;
     }
 );
@@ -70,8 +70,8 @@ export const TextAndIconButton = ({
         <button
           css={[styles, color === 'blue' && blueBackgroundStyles]}
           onClick={(event) => {
-            event.preventDefault();
             event.stopPropagation();
+            event.preventDefault();
             onClick();
           }}
         >
