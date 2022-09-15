@@ -85,6 +85,7 @@ export const readMessage = (
         isBase64Encoded
       );
     } catch (err) {
+      // eslint-disable-next-line no-console
       console.error(err);
       return readMessage(
         provider,
@@ -424,7 +425,8 @@ class WebsocketProvider
 
   send(message: Uint8Array): void {
     if (this.wsconnected && this.ws) {
-      this.ws.send(encodeMessage(message));
+      const encoded = encodeMessage(message);
+      this.ws.send(encoded);
     }
   }
 
@@ -594,6 +596,7 @@ class WebsocketProvider
     if (this.ws != null) {
       try {
         this.ws.close();
+        this.ws = undefined;
       } catch (err) {
         // do nothing
       }

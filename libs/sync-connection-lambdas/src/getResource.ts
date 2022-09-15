@@ -8,8 +8,6 @@ import {
   Text as YText,
 } from 'yjs';
 
-const emptyValue = 'AAA=';
-
 type LeafElement = YMap<YText>;
 type RootElement = YMap<YArray<LeafElement> | string>;
 export type Doc = YArray<RootElement>;
