@@ -251,7 +251,7 @@ export function createDocSyncEditor(
     }
   };
 
-  const shouldConnectImmediately = connect && !!initialState;
+  const shouldConnectImmediately = connect && !initialState;
 
   let wsp: TWebSocketProvider | undefined;
   let awareness: Awareness | undefined;
