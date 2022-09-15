@@ -85,7 +85,7 @@ const tableAddColumnButtonStyles = css({
 interface EditorTableProps {
   readonly icon: UserIconKey;
   readonly color: AvailableSwatchColor;
-  readonly isCollapsed: boolean;
+  readonly isCollapsed?: boolean;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
 

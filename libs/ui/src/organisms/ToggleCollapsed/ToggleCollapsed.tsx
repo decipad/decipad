@@ -10,7 +10,7 @@ const showMoreButtonWrapperStyles = css({
 
 interface ToggleCollapsedProps {
   readonly setCollapsed: (collapsed: boolean) => void;
-  readonly isCollapsed: boolean;
+  readonly isCollapsed?: boolean;
 }
 
 export const ToggleCollapsed: FC<ToggleCollapsedProps> = ({

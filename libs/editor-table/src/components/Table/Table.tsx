@@ -78,7 +78,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
                 onSetCollapsed={onSetCollapsed}
                 icon={(element.icon ?? 'Table') as UserIconKey}
                 color={(element.color ?? 'Catskill') as AvailableSwatchColor}
-                isCollapsed={!!element.isCollapsed}
+                isCollapsed={element.isCollapsed}
                 onAddRow={onAddRow}
                 onAddColumn={onAddColumn}
                 columns={columns}

@@ -98,7 +98,7 @@ export function toTableHeaderType(
 interface TableStyleContextValue {
   readonly icon: UserIconKey;
   readonly color: AvailableSwatchColor;
-  readonly isCollapsed: boolean;
+  readonly isCollapsed?: boolean;
 
   readonly setIcon: (newIcon: UserIconKey) => void;
   readonly setColor: (newColor: AvailableSwatchColor) => void;
