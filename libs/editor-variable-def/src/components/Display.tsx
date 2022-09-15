@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_DISPLAY,
+  ELEMENT_VARIABLE_DEF,
   PlateComponent,
+  VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { useIsEditorReadOnly, useResult } from '@decipad/react-contexts';
 import { getNodeString, useEditorRef } from '@udecode/plate';
@@ -31,36 +33,53 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
 
   const editor = useEditorRef();
   const codeLines = editor.children.filter((n) => n.type === ELEMENT_CODE_LINE);
-  const codeLinesText: Array<DropdownWidgetOptions> = codeLines
-    .map((n) => {
-      const text = getNodeString(n);
-      const computerParsed = parseStatement(text);
 
-      if (computerParsed.error) return undefined;
+  const variableDefs: Array<DropdownWidgetOptions> = editor.children
+    .filter((n) => n.type === ELEMENT_VARIABLE_DEF)
+    .filter((n): n is VariableDefinitionElement => n.variant !== 'display')
+    .map((n) => ({
+      type: 'var',
+      id: n.id,
+      text: n.children[0].children[0].text,
+    }));
 
-      if (computerParsed.solution.type === 'assign') {
+  const definedResults: Array<DropdownWidgetOptions> = [
+    ...codeLines
+      .map((n) => {
+        if (n.type === ELEMENT_VARIABLE_DEF) {
+          return {};
+        }
+
+        const text = getNodeString(n);
+        const computerParsed = parseStatement(text);
+
+        if (computerParsed.error) return undefined;
+
+        if (computerParsed.solution.type === 'assign') {
+          return {
+            type: 'var',
+            id: n.id,
+            text: computerParsed.solution.args[0].args[0],
+          };
+        }
         return {
-          type: 'var',
+          type: 'calc',
           id: n.id,
-          text: computerParsed.solution.args[0].args[0],
+          text,
         };
-      }
-      return {
-        type: 'calc',
-        id: n.id,
-        text,
-      };
-    })
-    .filter((n): n is DropdownWidgetOptions => n !== undefined);
+      })
+      .filter((n): n is DropdownWidgetOptions => n !== undefined),
+    ...variableDefs,
+  ];
 
-  const selectedLine = codeLinesText.find((i) => i.id === selectedId);
+  const selectedLine = definedResults.find((i) => i.id === selectedId);
 
   const readOnly = useIsEditorReadOnly();
 
   return (
     <div {...attributes} contentEditable={false}>
       <DisplayWidgetDropdown
-        dropdownContent={codeLinesText}
+        dropdownContent={definedResults}
         openMenu={openMenu}
         onChangeOpen={setOpenMenu}
         selectedId={selectedId}
