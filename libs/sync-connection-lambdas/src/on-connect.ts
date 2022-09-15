@@ -1,4 +1,3 @@
-import { queues } from '@architect/functions';
 import { PermissionType, User } from '@decipad/backendtypes';
 import { AuthResult } from '@decipad/services/authentication';
 import {
@@ -64,13 +63,5 @@ export async function onConnect(
     room: resource,
     authorizationType: maximumPermissionIn(permissionTypes),
     secret: secretFromAny(auth),
-  });
-
-  await queues.publish({
-    name: 'sync-after-connect',
-    payload: {
-      connectionId: connId,
-      resource,
-    },
   });
 }

@@ -335,7 +335,6 @@ tags-changes
 usertaggedresources-changes
 fileattachments-changes
 docsyncupdates-changes
-sync-after-connect
 allowlist-changes
 
 @plugins

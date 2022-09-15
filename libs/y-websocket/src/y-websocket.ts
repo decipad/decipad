@@ -49,8 +49,8 @@ interface AwarenessUpdate {
   removed: ClientId[];
 }
 
-const reconnectTimeoutBase = 1200;
-const maxReconnectTimeout = 2500;
+const reconnectTimeoutBase = 3000;
+const maxReconnectTimeout = 30000;
 // @todo - this should depend on awareness.outdatedTime
 const messageReconnectTimeout = 30000;
 const debounceBroadcast = 1000;
