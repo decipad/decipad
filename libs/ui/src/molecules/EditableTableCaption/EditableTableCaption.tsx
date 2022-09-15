@@ -131,7 +131,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           >
             {caption}
           </div>
-          {showToggleCollapsedButton ? (
+          {showToggleCollapsedButton && setCollapsed ? (
             <ToggleCollapsed
               setCollapsed={setCollapsed}
               isCollapsed={isCollapsed}

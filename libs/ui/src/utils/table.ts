@@ -102,7 +102,7 @@ interface TableStyleContextValue {
 
   readonly setIcon: (newIcon: UserIconKey) => void;
   readonly setColor: (newColor: AvailableSwatchColor) => void;
-  readonly setCollapsed: (collapsed: boolean) => void;
+  readonly setCollapsed?: (collapsed: boolean) => void;
 
   readonly hideAddDataViewButton?: boolean;
 }

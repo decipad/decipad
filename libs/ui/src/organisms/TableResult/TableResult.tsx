@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC, useMemo, useState } from 'react';
+import { FC, useMemo } from 'react';
 import { SerializedType, SerializedTypes } from '@decipad/computer';
 import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
@@ -60,8 +60,6 @@ export const TableResult = ({
     );
   }
 
-  const [showAllRows, setShowAllRows] = useState(false);
-
   const tableLength =
     type.tableLength === 'unknown' ? value[0].length : type.tableLength;
 
@@ -70,7 +68,7 @@ export const TableResult = ({
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
 
   const hiddenRowsCount = useMemo(() => {
-    if (isNested || showAllRows) {
+    if (isNested) {
       return 0;
     }
     if (tableRecursiveLength <= defaultMaxRows) {
@@ -82,7 +80,7 @@ export const TableResult = ({
     const recursiveShowLength = tableRecursiveLength - defaultMaxRows;
     const proportionOfTableToHide = recursiveShowLength / tableRecursiveLength;
     return Math.floor(tableLength * proportionOfTableToHide);
-  }, [isNested, showAllRows, tableLength, tableRecursiveLength]);
+  }, [isNested, tableLength, tableRecursiveLength]);
 
   const showRowLength = useMemo(
     () => tableLength - hiddenRowsCount,
