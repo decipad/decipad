@@ -77,10 +77,11 @@ const addAViewButtonIconStyles = css({
 
 const editableTableCaptionStyles = css(p16Bold);
 type EditableTableCaptionProps = PropsWithChildren<{
+  onAddDataViewButtonPress: (e: any) => void;
   isForWideTable?: boolean;
   empty?: boolean;
   formulaEditor?: boolean;
-  onAddDataViewButtonPress: (e: any) => void;
+  showToggleCollapsedButton?: boolean;
 }>;
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
@@ -89,6 +90,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   isForWideTable = false,
   onAddDataViewButtonPress,
   children,
+  showToggleCollapsedButton = false,
 }) => {
   const {
     color,
@@ -129,10 +131,12 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           >
             {caption}
           </div>
-          <ToggleCollapsed
-            setCollapsed={setCollapsed}
-            isCollapsed={isCollapsed}
-          />
+          {showToggleCollapsedButton ? (
+            <ToggleCollapsed
+              setCollapsed={setCollapsed}
+              isCollapsed={isCollapsed}
+            />
+          ) : null}
         </div>
         {hideAddDataViewButton || !isFlagEnabled('DATA_VIEW') ? null : (
           <button
