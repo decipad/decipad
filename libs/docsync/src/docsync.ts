@@ -280,6 +280,8 @@ export function createDocSyncEditor(
   const shared = doc.getArray<SyncElement>();
   const yjsEditor = withYjs(editor, shared);
 
+  yjsEditor.synchronizeValue();
+
   // Cursor editor
   const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
 
