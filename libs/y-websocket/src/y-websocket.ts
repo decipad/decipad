@@ -425,8 +425,7 @@ class WebsocketProvider
 
   send(message: Uint8Array): void {
     if (this.wsconnected && this.ws) {
-      const encoded = encodeMessage(message);
-      this.ws.send(encoded);
+      this.ws.send(encodeMessage(message));
     }
   }
 
