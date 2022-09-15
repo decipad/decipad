@@ -170,6 +170,7 @@ export type InteractiveElement =
   | PlotElement
   | EvalElement
   | InputElement
+  | DisplayElement
   | VariableDefinitionElement;
 
 export type VariableElement = VariableDefinitionElement | VariableSliderElement;

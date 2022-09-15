@@ -1,6 +1,7 @@
 import { nanoid } from 'nanoid';
 import {
   CaptionElement,
+  DisplayElement,
   ELEMENT_CAPTION,
   ELEMENT_DISPLAY,
   ELEMENT_EXPRESSION,
@@ -34,11 +35,17 @@ const normalize =
     if (node.children.length < 1) {
       insertNodes(
         editor,
-        {
-          id: nanoid(),
-          type: ELEMENT_CAPTION,
-          children: [{ text: '' }],
-        } as CaptionElement,
+        node.variant === 'display'
+          ? ({
+              id: nanoid(),
+              type: ELEMENT_DISPLAY,
+              children: [{ text: '' }],
+            } as DisplayElement)
+          : ({
+              id: nanoid(),
+              type: ELEMENT_CAPTION,
+              children: [{ text: '' }],
+            } as CaptionElement),
         { at: [...path, 0] }
       );
       return true;

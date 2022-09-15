@@ -4,7 +4,7 @@ import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
 import { MenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { CodeResult } from '../CodeResult/CodeResult';
-import { p18Regular } from '../../primitives';
+import { grey100, grey200, p18Regular } from '../../primitives';
 import { Refresh } from '../../icons';
 
 const triggerStyles = css({
@@ -17,6 +17,7 @@ const triggerStyles = css({
   cursor: 'pointer',
   display: 'flex',
   alignItems: 'center',
+  transition: 'all 0.2s ease-in-out',
 });
 
 interface DropdownWidgetOptions {
@@ -72,7 +73,17 @@ export const DisplayWidgetDropdown: FC<DisplayWidgetDropdownProps> = ({
         open={openMenu}
         onChangeOpen={onChangeOpen}
         trigger={
-          <div css={triggerStyles}>
+          <div
+            css={[
+              triggerStyles,
+              {
+                backgroundColor: grey100.rgb,
+                ':hover': {
+                  backgroundColor: grey200.rgb,
+                },
+              },
+            ]}
+          >
             {lineResult?.result && (
               <CodeResult {...lineResult.result} variant="inline" />
             )}

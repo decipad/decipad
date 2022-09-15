@@ -184,14 +184,16 @@ export const VariableEditor = ({
               </div>
             </>
           </div>
-          <CellEditor
-            type={type}
-            value={value}
-            onChangeValue={onChangeValue}
-            focused={selected}
-          >
-            {childrenArray.slice(1)}
-          </CellEditor>
+          {menuProps.variant !== 'display' && (
+            <CellEditor
+              type={type}
+              value={value}
+              onChangeValue={onChangeValue}
+              focused={selected}
+            >
+              {childrenArray.slice(1)}
+            </CellEditor>
+          )}
         </div>
       </div>
       <div css={addNewWrapperStyles} contentEditable={false}>
