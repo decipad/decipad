@@ -26,7 +26,7 @@ export const useCodeLineClickReference = (
       const referenceNode: Omit<ExpressionRefElement, 'id'> = {
         type: ELEMENT_EXPRESSION_REF,
         blockId: elementId,
-        children: [{ text: '' }],
+        children: [{ text: insertName }],
       };
 
       console.log('INSERTING \n\n\n');
