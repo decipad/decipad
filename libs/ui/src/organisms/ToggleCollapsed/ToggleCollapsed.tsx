@@ -22,7 +22,7 @@ export const ToggleCollapsed: FC<ToggleCollapsedProps> = ({
   };
 
   return (
-    <div css={showMoreButtonWrapperStyles}>
+    <div css={showMoreButtonWrapperStyles} contentEditable={false}>
       <TextAndIconButton
         text={isCollapsed ? 'Show Table' : 'Hide Table'}
         onClick={handleClick}
