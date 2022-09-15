@@ -85,6 +85,7 @@ export const readMessage = (
         isBase64Encoded
       );
     } catch (err) {
+      console.error(err);
       return readMessage(
         provider,
         Buffer.from(buf).toString('base64'),

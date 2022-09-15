@@ -251,13 +251,15 @@ export function createDocSyncEditor(
     }
   };
 
+  const shouldConnectImmediately = connect && !!initialState;
+
   let wsp: TWebSocketProvider | undefined;
   let awareness: Awareness | undefined;
   if (ws) {
     wsp = createWebsocketProvider(doc, {
       WebSocketPolyfill,
       readOnly,
-      connect,
+      connect: shouldConnectImmediately,
       beforeConnect,
       connectBc,
       resyncInterval: 60000,
@@ -289,6 +291,7 @@ export function createDocSyncEditor(
       try {
         applyUpdate(doc, Buffer.from(initialState, 'base64'), wsp);
         wsp?.emit('synced', [true]);
+        wsp?.connect();
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error('error applying update for initial state:', err);

@@ -1,10 +1,13 @@
-import { Doc as YDoc } from 'yjs';
-import { HttpResponse } from '@architect/functions';
+import { applyUpdate, Doc as YDoc } from 'yjs';
 import Boom from '@hapi/boom';
+import { HttpResponse, ws } from '@architect/functions';
 import tables from '@decipad/tables';
-import { DynamodbPersistence } from '@decipad/y-dynamodb';
-import { LambdaWebsocketProvider } from '@decipad/y-lambdawebsocket';
-import { getDefined, timeout } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
+import * as syncProtocol from 'y-protocols/sync';
+import * as encoding from 'lib0/encoding';
+import { getResource } from './getResource';
+
+const messageSync = 0;
 
 export interface AfterConnectPayload {
   connectionId: string;
@@ -20,17 +23,18 @@ export async function afterConnect({
     throw Boom.resourceGone();
   }
   const resource = getDefined(conn.room, 'no room in connection');
+  const content = await getResource(resource);
+
   const doc = new YDoc();
-  const persistence = new DynamodbPersistence(resource, doc);
-  const comms = new LambdaWebsocketProvider(resource, connectionId, doc);
-  await persistence.flush();
+  applyUpdate(doc, content);
 
-  await comms.onOpen();
+  const encoder = encoding.createEncoder();
+  encoding.writeVarUint(encoder, messageSync);
+  syncProtocol.writeSyncStep1(encoder, doc);
+  const payload = Buffer.from(encoding.toUint8Array(encoder)).toString(
+    'base64'
+  );
 
-  await comms.flush();
-  await persistence.flush();
-
-  await timeout(1000);
-
+  await ws.send({ id: connectionId, payload });
   return { statusCode: 200 };
 }
