@@ -246,6 +246,7 @@ export type MyValue = [
     | ImageElement
     | MediaEmbedElement
     | CodeBlockElement
+    | CodeLineElement
     | UnorderedListElement
     | OrderedListElement
     | ColumnsElement

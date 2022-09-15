@@ -4,13 +4,15 @@ import {
   ELEMENT_DISPLAY,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
+  useTEditorRef,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { useIsEditorReadOnly, useResult } from '@decipad/react-contexts';
-import { getNodeString, useEditorRef } from '@udecode/plate';
+import { getNodeString } from '@udecode/plate';
 import { DisplayWidgetDropdown, VariableEditor } from 'libs/ui/src/organisms';
 import { parseStatement } from '@decipad/computer';
 import { DraggableBlock } from '@decipad/editor-components';
+import { useElementMutatorCallback } from '@decipad/editor-utils';
 
 interface DropdownWidgetOptions {
   type: 'var' | 'calc';
@@ -24,15 +26,19 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   }
   const [selectedId, setSelectedId] = useState(element.blockId);
 
+  const editor = useTEditorRef();
+
+  const changeBlockId = useElementMutatorCallback(editor, element, 'blockId');
+
   useEffect(() => {
     setSelectedId(element.blockId);
-  }, [element.blockId]);
+    changeBlockId(element.blockId);
+  }, [element.blockId, changeBlockId]);
 
   const [openMenu, setOpenMenu] = useState(false);
 
   const res = useResult(selectedId);
 
-  const editor = useEditorRef();
   const codeLines = editor.children.filter((n) => n.type === ELEMENT_CODE_LINE);
 
   const variableDefs: Array<DropdownWidgetOptions> = editor.children
@@ -47,11 +53,9 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const definedResults: Array<DropdownWidgetOptions> = [
     ...codeLines
       .map((n) => {
-        if (n.type === ELEMENT_VARIABLE_DEF) {
-          return {};
-        }
-
         const text = getNodeString(n);
+        if (text.length === 0) return undefined;
+
         const computerParsed = parseStatement(text);
 
         if (computerParsed.error) return undefined;
