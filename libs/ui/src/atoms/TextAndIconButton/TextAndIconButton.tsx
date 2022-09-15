@@ -71,6 +71,7 @@ export const TextAndIconButton = ({
           css={[styles, color === 'blue' && blueBackgroundStyles]}
           onClick={(event) => {
             event.preventDefault();
+            event.stopPropagation();
             onClick();
           }}
         >
