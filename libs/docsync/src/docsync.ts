@@ -18,6 +18,7 @@ import { applyUpdate, Doc as YDoc } from 'yjs';
 import { BehaviorSubject } from 'rxjs';
 import { MyEditor } from '@decipad/editor-types';
 import { dequal } from 'dequal';
+import { setSelection } from '@udecode/plate';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -338,6 +339,7 @@ export function createDocSyncEditor(
   syncEditor.isDocSyncEnabled = true;
 
   if (initialState) {
+    const { selection } = editor;
     store.once('synced', () => {
       yjsEditor.synchronizeValue();
       try {
@@ -346,6 +348,9 @@ export function createDocSyncEditor(
             yjsEditor.synchronizeValue();
           }
 
+          if (selection) {
+            setSelection(editor, selection);
+          }
           wsp?.emit('synced', [true]);
           wsp?.connect();
         }
