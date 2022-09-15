@@ -29,7 +29,6 @@ import {
 } from '../authorization';
 import timestamp from '../utils/timestamp';
 import { accessTokenFor } from '../utils/accessTokenFor';
-import { getNotebookInitialState } from '../utils/getNotebookInitialState';
 
 const padResource = Resource({
   resourceTypeName: 'pads',
@@ -238,10 +237,6 @@ const resolvers = {
         )}?doc=${encodeURIComponent(pad.id)}`,
         token: await accessTokenFor(context.event, 'pubsub'),
       };
-    },
-
-    async initialState(pad: PadRecord): Promise<string> {
-      return getNotebookInitialState(pad.id);
     },
   },
 

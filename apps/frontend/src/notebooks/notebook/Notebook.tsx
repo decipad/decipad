@@ -33,7 +33,6 @@ const Notebook: FC = () => {
     error,
     notebook,
     connectionParams,
-    initialState,
     hasLocalChanges,
     isReadOnly,
     isPublic,
@@ -83,7 +82,6 @@ const Notebook: FC = () => {
               readOnly={isReadOnly}
               secret={secret}
               connectionParams={connectionParams}
-              initialState={initialState}
               onEditor={setEditor}
               onDocsync={setDocsync}
             />

@@ -28,7 +28,6 @@ export interface NotebookProps {
   readOnly: boolean;
   secret?: string;
   connectionParams: NotebookConnectionParams | undefined;
-  initialState: string | undefined;
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
 }
@@ -40,7 +39,6 @@ const InsideNotebookState = ({
   readOnly,
   secret,
   connectionParams,
-  initialState,
   onEditor,
   onDocsync,
 }: NotebookProps) => {
@@ -67,18 +65,9 @@ const InsideNotebookState = ({
     init(slateBaseEditor as MyEditor, notebookId, {
       authSecret: secret,
       connectionParams,
-      initialState,
     });
     return destroy;
-  }, [
-    init,
-    destroy,
-    notebookId,
-    secret,
-    slateBaseEditor,
-    connectionParams,
-    initialState,
-  ]);
+  }, [init, destroy, notebookId, secret, slateBaseEditor, connectionParams]);
 
   const interactions = useEditorUserInteractionsContext();
 

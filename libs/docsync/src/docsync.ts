@@ -14,7 +14,7 @@ import {
 } from '@decipad/y-websocket';
 import EventEmitter from 'events';
 import { Awareness } from 'y-protocols/awareness';
-import { applyUpdate, Doc as YDoc } from 'yjs';
+import { Doc as YDoc } from 'yjs';
 import { BehaviorSubject } from 'rxjs';
 import { MyEditor } from '@decipad/editor-types';
 
@@ -34,7 +34,6 @@ export interface DocSyncOptions {
   connect?: boolean;
   connectBc?: boolean;
   connectionParams?: DocSyncConnectionParams;
-  initialState?: string;
 }
 
 interface StatusEvent {
@@ -227,7 +226,6 @@ export function createDocSyncEditor(
     connectBc = true,
     WebSocketPolyfill,
     connectionParams,
-    initialState,
   } = options;
 
   const doc = new YDoc();
@@ -283,18 +281,6 @@ export function createDocSyncEditor(
   };
 
   syncEditor.isDocSyncEnabled = true;
-
-  if (initialState) {
-    setTimeout(() => {
-      try {
-        applyUpdate(doc, Buffer.from(initialState, 'base64'), wsp);
-        wsp?.emit('synced', [true]);
-      } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error('error applying update for initial state:', err);
-      }
-    }, 0);
-  }
 
   return syncEditor;
 }
