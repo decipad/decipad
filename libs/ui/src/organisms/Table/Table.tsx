@@ -1,13 +1,9 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { ConnectDropTarget } from 'react-dnd';
-import pluralize from 'pluralize';
-import { noop } from '@decipad/utils';
 import { cssVar } from '../../primitives';
 import { tableRowCounter } from '../../utils';
-import { TextAndIconButton } from '../../atoms';
-import { Eye } from '../../icons';
-import { table } from '../../styles';
+import { useAutoAnimate } from '../../hooks';
 
 const regularBorder = `1px solid ${cssVar('strongHighlightColor')}`;
 const liveResultBorder = `1px solid ${cssVar('liveDataBackgroundColor')}`;
@@ -85,41 +81,6 @@ const hiddenSelectionStyles = css({
   },
 });
 
-const showAllRowsTdStyles = (border: string) =>
-  css({
-    borderBottom: border,
-  });
-
-const showAllRowsWrapperStyle = css({
-  position: 'relative',
-});
-
-const thinVeilAtTheEndStyles = css({
-  position: 'absolute',
-  height: `calc(${table.tdMinHeight} * 1.5)`,
-  left: 0,
-  right: 0,
-  bottom: '57px',
-  background: `linear-gradient(180deg, transparent, ${cssVar(
-    'backgroundColor'
-  )})`,
-  border: '1px solid ref',
-});
-
-const showMoreWrapperStyles = css({
-  width: '100%',
-  position: 'relative',
-  paddingBottom: '20px',
-  marginTop: '10px',
-  display: 'flex',
-  justifyContent: 'center',
-});
-
-const showMoreButtonWrapperStyles = css({
-  display: 'flex',
-  flexDirection: 'row',
-});
-
 const liveResultStyles = css({
   '> thead > tr > th': {
     borderTop: liveResultBorder,
@@ -132,49 +93,6 @@ const liveResultStyles = css({
     borderBottom: liveResultBorder,
   },
 });
-
-interface ShowAllRowsProps {
-  readonly columnCount: number;
-  readonly hiddenRowCount: number;
-  readonly isReadOnly: boolean;
-  readonly isLiveResult: boolean;
-  readonly setShowAllRows: (showMoreRows: boolean) => void;
-}
-
-const ShowAllRows: FC<ShowAllRowsProps> = ({
-  columnCount,
-  hiddenRowCount,
-  setShowAllRows,
-  isReadOnly,
-  isLiveResult,
-}) => (
-  <tr>
-    {!isReadOnly && <td contentEditable={false} style={{ border: 0 }}></td>}
-    <td
-      colSpan={isReadOnly ? columnCount : columnCount + 1}
-      contentEditable={false}
-      css={showAllRowsTdStyles(isLiveResult ? liveResultBorder : regularBorder)}
-      style={{ borderRight: 0 }}
-    >
-      <div css={showAllRowsWrapperStyle}>
-        <div css={thinVeilAtTheEndStyles}></div>
-        <div css={showMoreWrapperStyles}>
-          <div css={showMoreButtonWrapperStyles}>
-            <TextAndIconButton
-              text={`View ${hiddenRowCount} more ${pluralize(
-                'result',
-                hiddenRowCount
-              )}`}
-              onClick={() => setShowAllRows(true)}
-            >
-              <Eye />
-            </TextAndIconButton>
-          </div>
-        </div>
-      </div>
-    </td>
-  </tr>
-);
 
 type Border = 'all' | 'inner';
 export type TableWidth = 'SLIM' | 'WIDE';
@@ -189,7 +107,8 @@ interface TableProps {
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
   readonly hiddenRowCount?: number;
-  readonly setShowAllRows?: (showMoreRows: boolean) => void;
+  readonly setCollapsed?: (collapsed: boolean) => void;
+  readonly isCollapsed?: boolean;
   readonly isReadOnly?: boolean;
   readonly isLiveResult?: boolean;
 }
@@ -199,15 +118,13 @@ export const Table = ({
   body,
   foot,
   border: b = 'all',
-  columnCount = 1,
   dropRef,
   tableWidth,
   isSelectingCell,
-  hiddenRowCount = 0,
-  setShowAllRows = noop,
   isReadOnly = false,
   isLiveResult = false,
 }: TableProps): ReturnType<FC> => {
+  const [animateBody] = useAutoAnimate<HTMLTableSectionElement>();
   const border = isLiveResult ? liveResultBorder : regularBorder;
   return (
     <table
@@ -226,18 +143,7 @@ export const Table = ({
       ]}
     >
       {head && <thead>{head}</thead>}
-      <tbody>
-        {body}
-        {hiddenRowCount > 0 && (
-          <ShowAllRows
-            columnCount={columnCount}
-            hiddenRowCount={hiddenRowCount}
-            setShowAllRows={setShowAllRows}
-            isReadOnly={isReadOnly}
-            isLiveResult={isLiveResult}
-          />
-        )}
-      </tbody>
+      <tbody ref={animateBody}>{body}</tbody>
 
       <tfoot>{foot}</tfoot>
     </table>

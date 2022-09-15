@@ -85,6 +85,7 @@ const tableAddColumnButtonStyles = css({
 interface EditorTableProps {
   readonly icon: UserIconKey;
   readonly color: AvailableSwatchColor;
+  readonly isCollapsed: boolean;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
 
@@ -97,7 +98,7 @@ interface EditorTableProps {
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
   readonly hiddenRowCount?: number;
-  readonly setCollapsed?: (collapsed: boolean) => void;
+  readonly onSetCollapsed?: (collapsed: boolean) => void;
 
   readonly smartRow?: ReactNode;
 }
@@ -110,12 +111,13 @@ export const EditorTable: FC<EditorTableProps> = ({
   dropRef,
   icon,
   color,
+  isCollapsed,
   tableWidth,
   isSelectingCell,
   onChangeIcon = noop,
   onChangeColor = noop,
+  onSetCollapsed = noop,
   hiddenRowCount = 0,
-  setCollapsed = noop,
   smartRow,
   previewMode,
 }: EditorTableProps): ReturnType<FC> => {
@@ -126,48 +128,51 @@ export const EditorTable: FC<EditorTableProps> = ({
       value={{
         icon,
         color,
+        isCollapsed,
         setIcon: onChangeIcon,
         setColor: onChangeColor,
+        setCollapsed: onSetCollapsed,
       }}
     >
       <div css={wrapperStyles}>
         <div css={wrapperInnerStyles}>
           {!previewMode && <div css={tableCaptionWrapperStyles}>{caption}</div>}
 
-          <div css={tableWrapperStyles}>
-            <div css={tableOverflowStyles} contentEditable={false} />
-            <Table
-              isReadOnly={false}
-              columnCount={columns.length}
-              dropRef={dropRef}
-              tableWidth={tableWidth}
-              isSelectingCell={isSelectingCell}
-              hiddenRowCount={hiddenRowCount}
-              setShowAllRows={(showMoreRows) => setCollapsed(!showMoreRows)}
-              head={thead}
-              body={tbody}
-              foot={
-                !previewMode && (
-                  <>
-                    {smartRow}
-                    <AddTableRowButton
-                      colSpan={columns.length + 1}
-                      onAddRow={onAddRow}
-                    />
-                  </>
-                )
-              }
-            ></Table>
-            {!previewMode && (
-              <button
-                onClick={onAddColumn}
-                css={tableAddColumnButtonStyles}
-                title="Add Column"
-              >
-                <Add />
-              </button>
-            )}
-          </div>
+          {!isCollapsed ? (
+            <OverflowLayout>
+              <Table
+                isReadOnly={false}
+                columnCount={columns.length}
+                dropRef={dropRef}
+                tableWidth={tableWidth}
+                isSelectingCell={isSelectingCell}
+                hiddenRowCount={hiddenRowCount}
+                head={thead}
+                body={tbody}
+                foot={
+                  !previewMode && (
+                    <>
+                      {smartRow}
+                      <AddTableRowButton
+                        colSpan={columns.length + 1}
+                        onAddRow={onAddRow}
+                      />
+                    </>
+                  )
+                }
+              ></Table>
+
+              {!previewMode && (
+                <button
+                  onClick={onAddColumn}
+                  css={tableAddColumnButtonStyles}
+                  title="Add Column"
+                >
+                  <Add />
+                </button>
+              )}
+            </OverflowLayout>
+          ) : null}
         </div>
       </div>
     </TableStyleContext.Provider>
