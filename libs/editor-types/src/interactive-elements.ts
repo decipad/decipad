@@ -137,29 +137,23 @@ export interface VariableBaseElement<V extends string, T extends BlockElement[]>
   extends BaseElement {
   type: typeof ELEMENT_VARIABLE_DEF;
   variant: V;
-  children: [...T];
+  children: [CaptionElement, ...T];
   coerceToType?: SerializedType;
 }
 
 export type VariableExpressionElement = VariableBaseElement<
   'expression',
-  [CaptionElement, ExpressionElement]
+  [ExpressionElement]
 >;
 
 export type VariableSliderElement = VariableBaseElement<
   'slider',
-  [CaptionElement, ExpressionElement, SliderElement]
->;
-
-export type VariableDisplayElement = VariableBaseElement<
-  'display',
-  [DisplayElement]
+  [ExpressionElement, SliderElement]
 >;
 
 export type VariableDefinitionElement =
   | VariableExpressionElement
-  | VariableSliderElement
-  | VariableDisplayElement;
+  | VariableSliderElement;
 
 export type InteractiveElement =
   | TableInputElement

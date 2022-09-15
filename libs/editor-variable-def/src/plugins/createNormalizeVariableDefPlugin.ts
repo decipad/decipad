@@ -1,9 +1,7 @@
 import { nanoid } from 'nanoid';
 import {
   CaptionElement,
-  DisplayElement,
   ELEMENT_CAPTION,
-  ELEMENT_DISPLAY,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
@@ -17,7 +15,7 @@ import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { insertNodes, removeNodes, setNodes } from '@udecode/plate';
 import { isElementOfType } from '@decipad/editor-utils';
 
-const allowableVariant = new Set(['expression', 'slider', 'display']);
+const allowableVariant = new Set(['expression', 'slider']);
 
 const normalize =
   (editor: MyEditor) =>
@@ -35,36 +33,24 @@ const normalize =
     if (node.children.length < 1) {
       insertNodes(
         editor,
-        node.variant === 'display'
-          ? ({
-              id: nanoid(),
-              type: ELEMENT_DISPLAY,
-              children: [{ text: '' }],
-            } as DisplayElement)
-          : ({
-              id: nanoid(),
-              type: ELEMENT_CAPTION,
-              children: [{ text: '' }],
-            } as CaptionElement),
+        {
+          id: nanoid(),
+          type: ELEMENT_CAPTION,
+          children: [{ text: '' }],
+        } as CaptionElement,
         { at: [...path, 0] }
       );
       return true;
     }
 
-    if (
-      node.children[0].type !== ELEMENT_CAPTION &&
-      node.variant !== 'display'
-    ) {
+    if (node.children[0].type !== ELEMENT_CAPTION) {
       removeNodes(editor, {
         at: [...path, 0],
       });
       return true;
     }
 
-    if (
-      node.children.length < 2 &&
-      (node.variant === 'expression' || node.variant === 'slider')
-    ) {
+    if (node.children.length < 2) {
       insertNodes<ExpressionElement>(
         editor,
         {
@@ -77,11 +63,7 @@ const normalize =
       return true;
     }
 
-    if (
-      node.variant !== 'display' &&
-      node.children[1].type !== ELEMENT_EXPRESSION &&
-      (node.variant === 'expression' || node.variant === 'slider')
-    ) {
+    if (node.children[1].type !== ELEMENT_EXPRESSION) {
       removeNodes(editor, {
         at: [...path, 1],
       });
@@ -120,12 +102,7 @@ const normalize =
 export const createNormalizeVariableDefPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_VARIABLE_DEF_PLUGIN',
   elementType: ELEMENT_VARIABLE_DEF,
-  acceptableSubElements: [
-    ELEMENT_CAPTION,
-    ELEMENT_EXPRESSION,
-    ELEMENT_SLIDER,
-    ELEMENT_DISPLAY,
-  ],
+  acceptableSubElements: [ELEMENT_CAPTION, ELEMENT_EXPRESSION, ELEMENT_SLIDER],
   acceptableElementProperties: [
     'variant',
     'max',

@@ -18,7 +18,7 @@ export const VariableDef: InteractiveLanguageElement = {
     async (_editor: MyEditor, computer: Computer, element: MyElement) => {
       assertElementType(element, ELEMENT_VARIABLE_DEF);
 
-      if (element.children.length < 2 || element.variant === 'display') {
+      if (element.children.length < 2) {
         return [];
       }
 

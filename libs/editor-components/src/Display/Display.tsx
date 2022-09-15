@@ -8,8 +8,9 @@ import {
 } from '@decipad/editor-types';
 import { useIsEditorReadOnly, useResult } from '@decipad/react-contexts';
 import { getNodeString, useEditorRef } from '@udecode/plate';
-import { DisplayWidgetDropdown } from 'libs/ui/src/organisms';
+import { DisplayWidgetDropdown, VariableEditor } from 'libs/ui/src/organisms';
 import { parseStatement } from '@decipad/computer';
+import { DraggableBlock } from '@decipad/editor-components';
 
 interface DropdownWidgetOptions {
   type: 'var' | 'calc';
@@ -77,19 +78,23 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const readOnly = useIsEditorReadOnly();
 
   return (
-    <div {...attributes} contentEditable={false}>
-      <DisplayWidgetDropdown
-        dropdownContent={definedResults}
-        openMenu={openMenu}
-        onChangeOpen={setOpenMenu}
-        selectedId={selectedId}
-        setSelectedId={setSelectedId}
-        lineResult={res}
-        result={selectedLine ? selectedLine.text : null}
-        readOnly={readOnly}
-      >
-        {children}
-      </DisplayWidgetDropdown>
+    <div {...attributes} contentEditable={false} id={element.id}>
+      <DraggableBlock blockKind="interactive" element={element}>
+        <VariableEditor variant="display">
+          <DisplayWidgetDropdown
+            dropdownContent={definedResults}
+            openMenu={openMenu}
+            onChangeOpen={setOpenMenu}
+            selectedId={selectedId}
+            setSelectedId={setSelectedId}
+            lineResult={res}
+            result={selectedLine ? selectedLine.text : null}
+            readOnly={readOnly}
+          >
+            {children}
+          </DisplayWidgetDropdown>
+        </VariableEditor>
+      </DraggableBlock>
     </div>
   );
 };

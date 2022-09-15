@@ -10,15 +10,14 @@ import {
   MyEditor,
   SliderElement,
   VariableDefinitionElement,
-  VariableDisplayElement,
   VariableSliderElement,
 } from '@decipad/editor-types';
+import {
+  getElementUniqueName,
+  requirePathBelowBlock,
+} from '@decipad/editor-utils';
 import { insertNodes } from '@udecode/plate';
 import { Path } from 'slate';
-import {
-  requirePathBelowBlock,
-  getElementUniqueName,
-} from '@decipad/editor-utils';
 
 const getInitialInputElement = () => {
   return {
@@ -94,25 +93,15 @@ export const insertSliderInputBelow = (editor: MyEditor, path: Path): void => {
 
 const getDisplayElement = () => {
   return {
-    type: ELEMENT_VARIABLE_DEF,
-    variant: 'display',
-    children: [
-      {
-        blockId: '',
-        type: ELEMENT_DISPLAY,
-        children: [{ text: '' }],
-      } as DisplayElement,
-    ],
-  };
+    blockId: '',
+    type: ELEMENT_DISPLAY,
+    children: [{ text: '' }],
+  } as DisplayElement;
 };
 
 export const insertDisplayBelow = (editor: MyEditor, path: Path): void => {
   const display = getDisplayElement();
-  insertNodes<VariableDisplayElement>(
-    editor,
-    display as unknown as VariableDisplayElement,
-    {
-      at: requirePathBelowBlock(editor, path),
-    }
-  );
+  insertNodes(editor, display, {
+    at: requirePathBelowBlock(editor, path),
+  });
 };

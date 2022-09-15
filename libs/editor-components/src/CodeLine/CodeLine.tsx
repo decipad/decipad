@@ -8,10 +8,8 @@ import {
   DisplayElement,
   ELEMENT_CODE_LINE,
   ELEMENT_DISPLAY,
-  ELEMENT_VARIABLE_DEF,
   PlateComponent,
   useTEditorRef,
-  VariableDisplayElement,
 } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useResult } from '@decipad/react-contexts';
@@ -67,16 +65,10 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
                   insertNodes(
                     editor,
                     {
-                      type: ELEMENT_VARIABLE_DEF,
-                      variant: 'display',
-                      children: [
-                        {
-                          type: ELEMENT_DISPLAY,
-                          blockId: element.id,
-                          children: [{ text: '' }],
-                        } as DisplayElement,
-                      ],
-                    } as VariableDisplayElement,
+                      type: ELEMENT_DISPLAY,
+                      blockId: element.id,
+                      children: [{ text: '' }],
+                    } as DisplayElement,
                     {
                       at: [path[0] + 1],
                     }
