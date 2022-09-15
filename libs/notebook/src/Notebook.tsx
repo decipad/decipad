@@ -51,7 +51,6 @@ const InsideNotebookState = ({
 
   const toast = useToast();
   const { data: session } = useSession();
-  const location = useMemo(() => document.location.href, []);
 
   // DocSync
 
@@ -71,11 +70,6 @@ const InsideNotebookState = ({
       initialState,
     });
     return destroy;
-    // return () => {
-    //   if (location !== document.location.href) {
-    //     destroy();
-    //   }
-    // };
   }, [
     init,
     destroy,
@@ -84,7 +78,6 @@ const InsideNotebookState = ({
     slateBaseEditor,
     connectionParams,
     initialState,
-    location,
   ]);
 
   const interactions = useEditorUserInteractionsContext();
