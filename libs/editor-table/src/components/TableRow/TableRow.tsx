@@ -1,6 +1,6 @@
-import { getNodeEntry, useDndNode, withProviders } from '@udecode/plate';
+import { getNodeEntry, useDndNode } from '@udecode/plate';
 import { Path } from 'slate';
-import { molecules } from '@decipad/ui';
+import { TableHeaderRow, TableRow as UITableRow } from '@decipad/ui';
 import {
   ELEMENT_TR,
   PlateComponent,
@@ -11,18 +11,14 @@ import { assertElementType, useNodePath } from '@decipad/editor-utils';
 import { getDefined } from '@decipad/utils';
 import { useEditorTableContext } from '@decipad/react-contexts';
 import { useEffect, useRef } from 'react';
-import { Provider, useAtom } from 'jotai';
 import { useTableActions } from '../../hooks';
-import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 import { selectRow } from '../../utils/selectRow';
 import { MAX_UNCOLLAPSED_TABLE_ROWS } from '../../constants';
+import { useTableRowStore } from '../../contexts/tableStore';
 
 const DRAG_ITEM_ROW = 'row';
 
-export const TableRow: PlateComponent = withProviders([
-  Provider,
-  { scope: trScope },
-])(({ attributes, children, element }) => {
+export const TableRow: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TR);
   const editor = getDefined(useTPlateEditorRef());
   const path = getDefined(useNodePath(element));
@@ -45,7 +41,7 @@ export const TableRow: PlateComponent = withProviders([
     },
   });
 
-  const [, setDropLine] = useAtom(dropLineAtom, trScope);
+  const setDropLine = useTableRowStore().set.dropLine();
 
   useEffect(() => {
     setDropLine(dropLine);
@@ -54,13 +50,13 @@ export const TableRow: PlateComponent = withProviders([
   const firstRow = path[path.length - 1] === 1;
   if (firstRow) {
     return (
-      <molecules.TableHeaderRow attributes={attributes} readOnly={false}>
+      <TableHeaderRow attributes={attributes} readOnly={false}>
         {children}
-      </molecules.TableHeaderRow>
+      </TableHeaderRow>
     );
   }
   return (
-    <molecules.TableRow
+    <UITableRow
       attributes={attributes}
       readOnly={false}
       onRemove={() => onRemoveRow(element.id)}
@@ -72,6 +68,6 @@ export const TableRow: PlateComponent = withProviders([
       isVisible={isVisible}
     >
       {children}
-    </molecules.TableRow>
+    </UITableRow>
   );
-});
+};
