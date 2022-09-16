@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ELEMENT_CODE_LINE,
+  ELEMENT_COLUMNS,
   ELEMENT_DISPLAY,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
@@ -32,6 +33,9 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const codeLines = useMemo(
     () =>
       editor.children
+        .flatMap((child) =>
+          child.type === ELEMENT_COLUMNS ? child.children : child
+        )
         .filter(
           (n) => n.type === ELEMENT_CODE_LINE || n.type === ELEMENT_VARIABLE_DEF
         )
@@ -43,7 +47,6 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
               text: n.children[0].children[0].text,
             };
           }
-
           const text = getNodeString(n);
           if (text.length === 0) return undefined;
 
