@@ -60,6 +60,9 @@ async function maybeWithStore<T>(
   write: boolean,
   fn: (store: IDBObjectStore) => Promise<T> | void
 ): Promise<T | void> {
+  if (idbPersistence._destroyed) {
+    return;
+  }
   const store = getUpdatesStore(idbPersistence, write);
   if (store) {
     return fn(store);
