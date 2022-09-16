@@ -123,17 +123,17 @@ export const EditorTable: FC<EditorTableProps> = ({
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
 
+  const tableStyleContextValue = {
+    icon,
+    color,
+    isCollapsed,
+    setIcon: onChangeIcon,
+    setColor: onChangeColor,
+    setCollapsed: onSetCollapsed,
+  };
+
   return (
-    <TableStyleContext.Provider
-      value={{
-        icon,
-        color,
-        isCollapsed,
-        setIcon: onChangeIcon,
-        setColor: onChangeColor,
-        setCollapsed: onSetCollapsed,
-      }}
-    >
+    <TableStyleContext.Provider value={tableStyleContextValue}>
       <div css={wrapperStyles}>
         <div css={wrapperInnerStyles}>
           {!previewMode && <div css={tableCaptionWrapperStyles}>{caption}</div>}
