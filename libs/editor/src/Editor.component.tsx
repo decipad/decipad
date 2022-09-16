@@ -4,7 +4,7 @@ import {
   EditorReadOnlyContext,
   useChecklist,
 } from '@decipad/react-contexts';
-import { atoms, organisms, LoadingFilter } from '@decipad/ui';
+import { EditorPlaceholder, LoadingFilter, StarterChecklist } from '@decipad/ui';
 import { RefObject, useCallback, useRef, useState } from 'react';
 import { Plate } from '@udecode/plate';
 import { MyEditor, MyValue } from '@decipad/editor-types';
@@ -59,7 +59,7 @@ export const Editor = (props: EditorProps) => {
   const { checklist, hideChecklist } = useChecklist();
 
   if (!loaded || !editor) {
-    return <atoms.EditorPlaceholder />;
+    return <EditorPlaceholder />;
   }
 
   return (
@@ -69,7 +69,11 @@ export const Editor = (props: EditorProps) => {
       <EditorChangeContextProvider changeSubject={changeSubject}>
         <LoadingFilter loading={isWritingLocked}>
           <EditorBlockParentRefProvider onRefChange={onRefChange}>
-            <div ref={containerRef} style={{ position: 'relative' }}>
+            <div
+              ref={containerRef}
+              style={{ position: 'relative' }}
+              data-stop-animate-query
+            >
               <Plate<MyValue>
                 editor={editor}
                 id={editor.id}
@@ -85,7 +89,7 @@ export const Editor = (props: EditorProps) => {
                 }}
               >
                 {!checklist.hidden && isFlagEnabled('ONBOARDING_CHECKLIST') && (
-                  <organisms.StarterChecklist
+                  <StarterChecklist
                     checklist={checklist}
                     onHideChecklist={hideChecklist}
                   />

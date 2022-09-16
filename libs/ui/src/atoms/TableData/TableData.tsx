@@ -1,8 +1,10 @@
-import { PlateComponentAttributes } from '@decipad/editor-types';
+import { CellValueType, PlateComponentAttributes } from '@decipad/editor-types';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ElementType, FC, HTMLAttributes } from 'react';
+import { ComponentProps, ElementType, FC, HTMLAttributes } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { useMergedRef } from '../../hooks';
+import { CellEditor } from '../../molecules';
 import { ConditionalCodeSyntaxError } from '../../molecules/SyntaxErrorHighlight/SyntaxErrorHighlight';
 import {
   cssVar,
@@ -66,13 +68,6 @@ const editableStyles = css({
   paddingRight: '12px',
 });
 
-const unitStyles = css({
-  '&::after': {
-    content: 'attr(data-unit)',
-    marginLeft: '0.25rem',
-  },
-});
-
 const tdDisabledStyles = css({
   ...setCssVar('normalTextColor', cssVar('weakerTextColor')),
 });
@@ -109,6 +104,9 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   focused?: boolean;
   collapsed?: boolean;
   disabled?: boolean;
+  type?: CellValueType;
+  value?: string;
+  onChangeValue?: ComponentProps<typeof CellEditor>['onChangeValue'];
   unit?: string;
   dropTarget?: ConnectDropTarget;
   parseError?: string;
@@ -130,7 +128,10 @@ export const TableData = ({
   disabled = false,
   dropTarget,
   lastBeforeMoreRowsHidden = false,
+  type,
   unit,
+  value,
+  onChangeValue = noop,
   alignRight,
   children,
   parseError,
@@ -152,18 +153,24 @@ export const TableData = ({
         tdGridStyles,
         showPlaceholder && tdPlaceholderStyles,
         disabled && tdDisabledStyles,
-        unit && unitStyles,
         selected && selectedStyles,
         focused && focusedStyles,
         alignRight && alignRightStyles,
         isLiveResult && liveResultStyles,
       ]}
-      data-unit={unit ?? ''}
       {...props}
     >
-      <ConditionalCodeSyntaxError error={parseError}>
-        {children}
-      </ConditionalCodeSyntaxError>
+      <CellEditor
+        focused={focused}
+        type={type}
+        value={value}
+        unit={unit}
+        onChangeValue={onChangeValue}
+      >
+        <ConditionalCodeSyntaxError error={parseError}>
+          {children}
+        </ConditionalCodeSyntaxError>
+      </CellEditor>
     </Component>
   );
 };

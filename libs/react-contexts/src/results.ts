@@ -5,7 +5,6 @@ import {
   EMPTY,
   map,
   Observable,
-  Subscription,
   switchMap,
 } from 'rxjs';
 import { dequal } from 'dequal';
@@ -14,8 +13,6 @@ import {
   IdentifiedResult,
   delayErrors,
   defaultComputerResults,
-  AST,
-  Result,
   Computer,
   IdentifiedError,
 } from '@decipad/computer';
@@ -92,15 +89,22 @@ export const useResult = (
   return result;
 };
 
-export const useInteractiveElementParseError = (blockId?: string) => {
+/**
+ * Get a parse error registered with computer.setParseError or
+ * returned from editorToProgram under .parseErrors.
+ *
+ * elementId is the usual block ID arrangement. But: errors in table series
+ * are in the ID of the column header.
+ */
+export const useInteractiveElementParseError = (elementId?: string) => {
   const computer = useComputer();
   const [error, setError] = useState<string | undefined>(
-    () => blockId && computer.getParseError(blockId)?.error
+    () => elementId && computer.getParseError(elementId)?.error
   );
 
   useEffect(() => {
-    const error$ = computer.results.pipe(
-      map(() => blockId && computer.getParseError(blockId)?.error),
+    const error$ = computer.getParseError$().pipe(
+      map((errors) => elementId && errors.get(elementId)?.error),
       distinctUntilChanged((a, b) => dequal(a, b))
     );
     const subscription = error$.subscribe(setError);
@@ -108,34 +112,9 @@ export const useInteractiveElementParseError = (blockId?: string) => {
     return () => {
       subscription.unsubscribe();
     };
-  }, [computer, blockId]);
+  }, [computer, elementId]);
 
   return error;
-};
-
-/**
- * Obtain the result of an expression.
- * */
-export const useExpressionResult = (
-  expression?: AST.Expression
-): Result.Result | undefined => {
-  const [result, setResult] = useState<Result.Result | undefined>(undefined);
-  const computer = useComputer();
-
-  useEffect(() => {
-    let subscription: Subscription | undefined;
-    if (expression) {
-      subscription = computer
-        .expressionResult$(expression)
-        .subscribe(setResult);
-    }
-
-    return () => {
-      subscription?.unsubscribe();
-    };
-  }, [computer, expression]);
-
-  return result;
 };
 
 const pauseWhenOffScreen =

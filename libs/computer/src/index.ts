@@ -20,6 +20,8 @@ export {
   parseOneBlock,
   parseOneStatement,
   parseOneExpression,
+  parseStatement,
+  parseBlock,
   runCode,
   Result,
   STATEMENT_SEP_TOKEN_TYPE,
@@ -37,6 +39,8 @@ export {
   currencyUnits,
 } from '@decipad/language';
 
+export { isSyntaxError, isBracketError, hasBracketError } from './utils';
+
 export type {
   AutocompleteName,
   ErrSpec,
@@ -45,3 +49,5 @@ export type {
 export * from './computer';
 
 export * from './reporting';
+
+export { getExprRef } from './exprRefs';

@@ -1,4 +1,5 @@
 import retry from 'p-retry';
+import { Page } from 'playwright-core';
 import { timeout, withTestUser } from '../utils';
 import { navigateToPlayground } from './Playground';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
@@ -9,7 +10,7 @@ interface SetupOptions {
 }
 
 export async function waitForEditorToLoad(
-  browserPage = page,
+  browserPage = page as Page,
   options: SetupOptions = { showChecklist: false }
 ) {
   try {
@@ -35,16 +36,18 @@ export async function waitForEditorToLoad(
   }
 }
 
-export async function setUp(options: SetupOptions = { showChecklist: false }) {
+export async function setUp(options: SetupOptions = {}) {
+  await page.goto('/api/auth/signout');
   const { createAndNavigateToNewPad = true } = options;
+  await page.goto('/api/auth/signout');
   const newUser = await withTestUser();
   await retry(
     async () => {
       await navigateToWorkspacePage();
       if (createAndNavigateToNewPad) {
         await Promise.all([
-          clickNewPadButton(),
           page.waitForNavigation({ url: '/n/*' }),
+          clickNewPadButton(),
         ]);
         await waitForEditorToLoad(page, options);
       }

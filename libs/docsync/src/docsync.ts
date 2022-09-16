@@ -18,6 +18,7 @@ import { Array as YArray, Doc as YDoc, Map as YMap, Text as YText } from 'yjs';
 import { BehaviorSubject } from 'rxjs';
 import { MyEditor } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
+import { setSelection } from '@udecode/plate';
 import * as DocTypes from './types';
 
 export interface DocSyncOptions {
@@ -56,6 +57,7 @@ export type DocSyncEditor = MyEditor &
     connect: () => void;
     disconnect: () => void;
     hasLocalChanges: () => BehaviorSubject<boolean>;
+    isSavedRemotely: () => BehaviorSubject<boolean>;
     removeLocalChanges: () => Promise<void>;
     connected: boolean;
     isDocSyncEnabled: boolean;
@@ -116,6 +118,7 @@ function docSyncEditor<E extends MyEditor>(
     });
     ws.on('saved', function onWsSaved() {
       events.emit('saved', 'remote');
+      isSavedRemotely.next(false);
     });
     ws.on('status', function onWsStatus(event: StatusEvent) {
       if (event.status === 'connected') {
@@ -133,6 +136,7 @@ function docSyncEditor<E extends MyEditor>(
   }
 
   const hasLocalChanges = new BehaviorSubject<boolean>(false);
+  const isSavedRemotely = new BehaviorSubject<boolean>(false);
 
   store.once('synced', () => {
     let savedCount = 0;
@@ -140,7 +144,10 @@ function docSyncEditor<E extends MyEditor>(
       savedCount += 1;
       if (savedCount > 1) {
         savedCount = 1;
-        if (ev === 'local') hasLocalChanges.next(true);
+        if (ev === 'local') {
+          hasLocalChanges.next(true);
+          isSavedRemotely.next(false);
+        }
       }
     });
   });
@@ -170,7 +177,14 @@ function docSyncEditor<E extends MyEditor>(
     offDisconnected(cb: OnLoadedCallback) {
       events.removeListener('disconnected', cb);
     },
+    onDestroyed(cb: () => void) {
+      events.on('destroyed', cb);
+    },
+    offDestroyed(cb: () => void) {
+      events.removeListener('destroyed', cb);
+    },
     destroy() {
+      events.emit('destroyed');
       events.removeAllListeners();
       doc.destroy();
       store.destroy();
@@ -187,6 +201,9 @@ function docSyncEditor<E extends MyEditor>(
     },
     hasLocalChanges() {
       return hasLocalChanges;
+    },
+    isSavedRemotely() {
+      return isSavedRemotely;
     },
     removeLocalChanges() {
       return store.remove();
@@ -225,9 +242,7 @@ async function wsAddress(docId: string): Promise<string> {
 export function createDocSyncEditor(
   editor: MyEditor,
   docId: string,
-  options: DocSyncOptions = {}
-): DocSyncEditor {
-  const {
+  {
     readOnly = false,
     authSecret,
     onError,
@@ -235,8 +250,8 @@ export function createDocSyncEditor(
     connect = ws,
     connectBc = true,
     WebSocketPolyfill,
-  } = options;
-
+  }: DocSyncOptions = {}
+): DocSyncEditor {
   const doc = new YDoc();
   const store = new IndexeddbPersistence(docId, doc);
 
@@ -256,7 +271,7 @@ export function createDocSyncEditor(
     wsp = createWebsocketProvider(doc, {
       WebSocketPolyfill,
       readOnly,
-      connect,
+      connect: false,
       beforeConnect,
       connectBc,
       resyncInterval: 60000,
@@ -271,13 +286,43 @@ export function createDocSyncEditor(
   const shared = doc.getArray<SyncElement>();
   const yjsEditor = withYjs(editor, shared);
 
+  const { selection } = editor;
+  yjsEditor.synchronizeValue();
+
+  let destroyed = false;
+
+  store.once('synced', () => {
+    if (connect && !destroyed) {
+      wsp?.connect();
+    }
+  });
+
   // Cursor editor
   const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
 
   // Sync editor
   const syncEditor = docSyncEditor(cursorEditor, shared, doc, store, wsp);
-  syncEditor.destroy = () => store.destroy();
+  syncEditor.destroy = () => {
+    destroyed = true;
+    store.destroy();
+  };
 
   syncEditor.isDocSyncEnabled = true;
+  let loadedLocally = false;
+  let loadedRemotely = false;
+
+  const onLoaded = (source: string) => {
+    if (source === 'remote') {
+      loadedRemotely = true;
+    }
+    if (source === 'local') {
+      loadedLocally = true;
+    }
+    if (loadedRemotely && loadedLocally && selection) {
+      setSelection(editor, selection);
+      syncEditor.offLoaded(onLoaded);
+    }
+  };
+  syncEditor.onLoaded(onLoaded);
   return syncEditor;
 }

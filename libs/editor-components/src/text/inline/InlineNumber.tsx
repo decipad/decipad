@@ -22,10 +22,12 @@ export const InlineNumber: PlateComponent = ({
 
   return (
     <span
+      data-highlight-changes
       {...attributes}
       id={blockId}
       css={css(containerStyle, isEditing ? {} : { cursor: 'pointer' })}
       onClick={allowNameEditing}
+      data-testid="inline-number-element"
     >
       <span contentEditable={false}>{'\u2060'}</span>
       {children}

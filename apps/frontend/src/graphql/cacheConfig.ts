@@ -9,10 +9,7 @@ import {
 } from './generated';
 import * as schema from './schema.generated.json';
 
-const addNotebookToItsWorkspace = (
-  cache: Cache,
-  notebook: WithTypename<Pad>
-) => {
+const addNotebookToItsWorkspace = (cache: Cache, notebook: Pad) => {
   cache.updateQuery<GetWorkspacesQuery>(
     { query: GetWorkspacesDocument },
     (data) => {
@@ -55,13 +52,13 @@ export const graphCacheConfig: GraphCacheConfig = {
         });
       },
       createPad: (result, _args, cache) => {
-        addNotebookToItsWorkspace(cache, result.createPad);
+        addNotebookToItsWorkspace(cache, result.createPad as Pad);
       },
       duplicatePad: (result, _args, cache) => {
-        addNotebookToItsWorkspace(cache, result.duplicatePad);
+        addNotebookToItsWorkspace(cache, result.duplicatePad as Pad);
       },
       importPad: (result, _args, cache) => {
-        addNotebookToItsWorkspace(cache, result.importPad);
+        addNotebookToItsWorkspace(cache, result.importPad as Pad);
       },
       removePad: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Pad', id: args.id });

@@ -1,6 +1,11 @@
 import { useRouteParams, workspaces, notebooks } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
-import { Dashboard, atoms, NotebookListPlaceholder } from '@decipad/ui';
+import {
+  Dashboard,
+  DashboardSidebarPlaceholder,
+  NotebookListPlaceholder,
+  TopbarPlaceholder,
+} from '@decipad/ui';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
 import { FC, lazy, useMemo } from 'react';
@@ -72,12 +77,9 @@ const Workspace: FC = () => {
     currentWorkspace?.pads?.items,
     (item) => -Date.parse(item.createdAt)
   ).map((notebook) => {
-    const { newIcon, newIconColor, ok } = parseIconColorFromIdentifier(
-      notebook?.icon
-    );
+    const { icon = 'Rocket', iconColor = 'Catskill' } =
+      parseIconColorFromIdentifier(notebook?.icon);
 
-    const icon = ok && newIcon ? newIcon : 'Rocket';
-    const iconColor = ok && newIconColor ? newIconColor : 'Catskill';
     return {
       ...notebook,
       icon,
@@ -125,7 +127,7 @@ const Workspace: FC = () => {
                 <Frame
                   Heading="h1"
                   title={null}
-                  suspenseFallback={<atoms.DashboardSidebarPlaceholder />}
+                  suspenseFallback={<DashboardSidebarPlaceholder />}
                 >
                   <Sidebar
                     Heading="h1"
@@ -155,7 +157,7 @@ const Workspace: FC = () => {
                 <Frame
                   Heading="h1"
                   title={null}
-                  suspenseFallback={<atoms.TopbarPlaceholder />}
+                  suspenseFallback={<TopbarPlaceholder />}
                 >
                   <Topbar
                     name={session.user.name || 'Me'}

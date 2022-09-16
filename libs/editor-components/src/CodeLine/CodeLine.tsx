@@ -9,13 +9,15 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useComputer, useResult } from '@decipad/react-contexts';
+import { useResult } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
-import { isNodeEmpty, organisms } from '@decipad/ui';
+import { isNodeEmpty, CodeLine as UICodeLine } from '@decipad/ui';
+import { getNodeString } from '@udecode/plate';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
+import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useCodeLineTutorials } from './useCodeLineTutorials';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
@@ -26,7 +28,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     throw new Error('CodeLine is not a leaf');
   }
 
-  const computer = useComputer();
   const selected = useSelected();
   const editor = useTEditorRef();
   const isEmpty = isNodeEmpty(children);
@@ -36,14 +37,15 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const lineResult = line?.result;
 
   const { tips, placeholder } = useCodeLineTutorials(selected, isEmpty);
-  const statement = computer.getStatement(lineId, 0);
   const syntaxError = getSyntaxError(line);
+  const codeLineContent = getNodeString(element);
+
+  useCodeLineClickReference(editor, selected, codeLineContent);
 
   return (
     <div {...attributes} id={lineId}>
       <DraggableBlock blockKind="codeLine" element={element}>
-        <organisms.CodeLine
-          displayInline={!computer.isLiteralValueOrAssignment(statement)}
+        <UICodeLine
           highlight={selected}
           result={lineResult}
           tip={tips}
@@ -53,7 +55,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           onDragStartCell={onDragStartTableCellResult(editor)}
         >
           {children}
-        </organisms.CodeLine>
+        </UICodeLine>
       </DraggableBlock>
     </div>
   );
