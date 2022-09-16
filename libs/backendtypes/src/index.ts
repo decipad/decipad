@@ -17,7 +17,6 @@ export type User = {
   last_login?: number;
   first_login?: number;
   hideChecklist?: boolean;
-  completedChecklist?: boolean;
 };
 
 export interface UserInput {
@@ -29,7 +28,6 @@ export interface UserInput {
   last_login?: number;
   first_login?: number;
   hideChecklist?: boolean;
-  completedChecklist?: boolean;
 }
 
 export interface GithubUser extends UserInput {

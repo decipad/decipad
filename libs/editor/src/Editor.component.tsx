@@ -87,7 +87,7 @@ export const Editor = (props: EditorProps) => {
                 {!checklist.hidden && isFlagEnabled('ONBOARDING_CHECKLIST') && (
                   <organisms.StarterChecklist
                     checklist={checklist}
-                    setShow={hideChecklist}
+                    onHideChecklist={hideChecklist}
                   />
                 )}
                 <InsidePlate {...props} containerRef={containerRef} />
