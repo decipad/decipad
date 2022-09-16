@@ -13,9 +13,13 @@ import confetti from 'canvas-confetti';
 import { ElementKind } from '@decipad/editor-types';
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 
-export type ComponentList = ElementKind & ('p' | 'exp' | 'code_line');
+// Restrict to element kinds, or a pretend "duplicate notebook" component
+export type ComponentList =
+  | (ElementKind & ('p' | 'exp' | 'code_line'))
+  | 'duplicateButton';
 
 interface ComponentProps {
+  component: ComponentList;
   text: string;
   state: boolean;
   type: 'creation' | 'interaction';
@@ -31,7 +35,7 @@ export type StarterChecklistStateChange =
     };
 
 export interface StarterChecklistType {
-  items: Record<ComponentList, ComponentProps>;
+  items: Array<ComponentProps>;
   completed: boolean;
   hidden: boolean;
 }
@@ -51,21 +55,24 @@ const reducer = (
 ): StarterChecklistType => {
   const newState = { ...state };
 
+  let item;
   switch (action.type) {
     case 'element interaction':
-      if (newState.items[action.element].state) return newState;
-      if (newState.items[action.element].type === 'interaction') {
-        newState.items[action.element].state = true;
-        return newState;
-      }
-      break;
+      item = newState.items.find(
+        (i) => i.component === action.element && i.type === 'interaction'
+      );
+      if (!item || item.state) return newState;
+      item.state = true;
+      return newState;
+
     case 'element creation':
-      if (newState.items[action.element].state) return newState;
-      if (newState.items[action.element].type === 'creation') {
-        newState.items[action.element].state = true;
-        return newState;
-      }
-      break;
+      item = newState.items.find(
+        (i) => i.component === action.element && i.type === 'creation'
+      );
+      if (!item || item.state) return newState;
+      item.state = true;
+      return newState;
+
     case 'complete checklist':
       newState.completed = true;
       return newState;
@@ -73,27 +80,35 @@ const reducer = (
       newState.hidden = true;
       return newState;
   }
-  return state;
 };
 
 const initialValue: StarterChecklistType = {
-  items: {
-    exp: {
+  items: [
+    {
+      component: 'duplicateButton',
+      text: 'Duplicate this notebook',
+      state: false,
+      type: 'interaction',
+    },
+    {
+      component: 'exp',
       text: 'Interact with a widget',
       state: false,
       type: 'interaction',
     },
-    p: {
+    {
+      component: 'p',
       text: 'Create a new paragraph',
       state: false,
       type: 'creation',
     },
-    code_line: {
+    {
+      component: 'code_line',
       text: 'Create a code line',
       state: false,
       type: 'creation',
     },
-  },
+  ],
   completed: false,
   hidden: false,
 };
@@ -170,21 +185,42 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
       if (
         clientEvent.type === 'action' &&
         (clientEvent.action === 'element interaction' ||
-          clientEvent.action === 'element creation')
+          clientEvent.action === 'element creation' ||
+          clientEvent.action === 'notebook duplicated')
       ) {
-        // Make sure that we have an element in the checklist so we can safely cast it.
-        if (
-          Object.keys(checklist.items).includes(clientEvent.props.element.type)
-        ) {
+        if (clientEvent.action === 'notebook duplicated') {
+          const text = checklist.items.find(
+            (i) => i.component === 'duplicateButton'
+          )?.text;
+          if (!text) return;
           checklistDispatch({
-            type: clientEvent.action,
-            element: clientEvent.props.element.type as ComponentList,
+            type: 'element interaction',
+            element: 'duplicateButton',
           });
           onStateChange({
             type: 'newGoal',
-            goalName:
-              checklist.items[clientEvent.props.element.type as ComponentList]
-                .text,
+            goalName: text,
+          });
+          return;
+        }
+
+        // Make sure that we have an element in the checklist so we can safely cast it.
+        if (
+          checklist.items.some(
+            (i) => i.component === clientEvent.props.element.type
+          )
+        ) {
+          const item = checklist.items.find(
+            (i) => i.component === clientEvent.props.element.type
+          );
+          if (!item) return;
+          checklistDispatch({
+            type: clientEvent.action,
+            element: item.component,
+          });
+          onStateChange({
+            type: 'newGoal',
+            goalName: item.text,
           });
         }
       }

@@ -17,7 +17,7 @@ import {
 
 const wrapperStyles = css({
   width: 356,
-  height: 340,
+  height: 400,
   position: 'fixed',
   bottom: 0,
   left: 0,
@@ -60,8 +60,9 @@ const checklistStyles = css({
 const buttonStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  justifyContent: 'center',
+  justifyContent: 'end',
   alignItems: 'center',
+  height: '100%',
 });
 
 const iconStyles = css({
@@ -122,42 +123,46 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
             />
           </div>
         ) : (
-          <div css={checklistStyles}>
-            <p css={[p14Regular, { color: grey500.rgb }]}>
-              You're in the interactive notebook — browse all contents of this
-              notebook and interact with them to see a result.
-            </p>
-            <p css={p14Medium}>
-              We've prepared a checklist for you to try right now:
-            </p>
-            <div css={[checklistStyles, { gap: 8 }]}>
-              {Object.values(checklist.items).map((v) => (
-                <div
-                  key={nanoid()}
-                  css={{
-                    display: 'flex',
-                    gap: 4,
-                  }}
-                >
-                  <Checkbox checked={v.state} />
-                  <p
-                    css={
-                      v.state && {
-                        textDecoration: 'line-through',
-                      }
-                    }
+          <>
+            <div css={checklistStyles}>
+              <p css={[p14Regular, { color: grey500.rgb }]}>
+                You're in the interactive notebook — browse all contents of this
+                notebook and interact with them to see a result.
+              </p>
+              <p css={p14Medium}>
+                We've prepared a checklist for you to try right now:
+              </p>
+              <div css={[checklistStyles, { gap: 8 }]}>
+                {Object.values(checklist.items).map((v) => (
+                  <div
+                    key={nanoid()}
+                    css={{
+                      display: 'flex',
+                      gap: 4,
+                    }}
                   >
-                    {v.text}
-                  </p>
-                </div>
-              ))}
+                    <Checkbox checked={v.state} />
+                    <p
+                      css={
+                        v.state && {
+                          textDecoration: 'line-through',
+                        }
+                      }
+                    >
+                      {v.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
             <div css={buttonStyles}>
-              <Button type="text" onClick={() => onHideChecklist()}>
-                Hide this forever
-              </Button>
+              <div>
+                <Button type="text" onClick={() => onHideChecklist()}>
+                  Hide this forever
+                </Button>
+              </div>
             </div>
-          </div>
+          </>
         )}
       </div>
     </div>

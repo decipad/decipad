@@ -4,23 +4,26 @@ import { StarterChecklist, StarterChecklistProps } from './StarterChecklist';
 
 const args: StarterChecklistProps = {
   checklist: {
-    items: {
-      exp: {
+    items: [
+      {
+        component: 'exp',
         text: 'Widget text',
         state: false,
         type: 'interaction',
       },
-      p: {
+      {
+        component: 'p',
         text: 'Paragraph text',
         state: false,
         type: 'creation',
       },
-      code_line: {
+      {
+        component: 'code_line',
         text: 'codeline text',
         state: false,
         type: 'creation',
       },
-    },
+    ],
     completed: false,
     hidden: false,
   },

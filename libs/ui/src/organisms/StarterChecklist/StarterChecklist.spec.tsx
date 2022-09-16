@@ -5,23 +5,26 @@ import { cloneDeep } from 'lodash';
 import { StarterChecklist } from './StarterChecklist';
 
 const testChecklist: StarterChecklistType = {
-  items: {
-    exp: {
+  items: [
+    {
+      component: 'exp',
       text: 'Widget text',
       state: false,
       type: 'interaction',
     },
-    p: {
-      text: 'Text creation text',
+    {
+      component: 'p',
+      text: 'Paragraph text',
       state: false,
       type: 'creation',
     },
-    code_line: {
-      text: 'Codeline creation text',
+    {
+      component: 'code_line',
+      text: 'codeline text',
       state: false,
       type: 'creation',
     },
-  },
+  ],
   hidden: false,
   completed: false,
 };
@@ -54,7 +57,10 @@ it('shows text NOT crossed out when state is false', () => {
 
 it('shows text crossed out when state is true', () => {
   const crossedChecklist = cloneDeep(testChecklist);
-  crossedChecklist.items.exp.state = true;
+  const widgetExp = crossedChecklist.items.find((i) => i.component === 'exp');
+  if (!widgetExp) return;
+
+  widgetExp.state = true;
 
   const { getByText } = render(
     <StarterChecklist onHideChecklist={noop} checklist={crossedChecklist} />
