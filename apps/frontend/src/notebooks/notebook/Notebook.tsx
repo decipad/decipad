@@ -9,8 +9,13 @@ import {
   NotebookPage,
   TopbarPlaceholder,
 } from '@decipad/ui';
-import { FC, lazy, useState } from 'react';
-import { useRenameNotebookMutation, useFulfilGoalMutation, useUpdateUserMutation, useUserQuery } from '../../graphql';
+import { FC, lazy, useCallback, useState } from 'react';
+import {
+  useRenameNotebookMutation,
+  useFulfilGoalMutation,
+  useUpdateUserMutation,
+  useUserQuery,
+} from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
 
@@ -55,35 +60,34 @@ const Notebook: FC = () => {
     docsync,
   });
 
-  const { data: notebookData, error: notebookError } = result;
-  const notebook = notebookData?.getPadById;
+  const [checklistResult] = useUserQuery();
 
-  const isReadOnly = notebook?.myPermissionType === 'READ';
-
-  const [icon, setIcon] = useState<Icon>('Rocket');
-  const [iconColor, setIconColor] = useState<IconColor>('Catskill');
+  const checklistState = checklistResult.data?.selfFulfilledGoals;
+  const checklistShow = checklistResult.data?.self?.hideChecklist;
 
   const [, renameNotebook] = useRenameNotebookMutation();
-  const [, updateNotebookIcon] = useUpdateNotebookIconMutation();
+  const [, createGoal] = useFulfilGoalMutation();
+  const [, updateUser] = useUpdateUserMutation();
 
-  if (error) {
-    if (/no such/i.test(error?.message))
   const handleChecklistStateChange = useCallback(
     (props: StarterChecklistStateChange) => {
       if (props.type === 'newGoal') {
         createGoal({
           props,
         }).catch((err) => console.warn(err));
-        updateUser({
       } else {
+        updateUser({
           props: {
             hideChecklist: true,
           },
         }).catch((err) => console.warn(err));
       }
-    [createGoal, updateUser]
     },
+    [createGoal, updateUser]
   );
+
+  if (error) {
+    if (/no such/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
     throw error;
   }

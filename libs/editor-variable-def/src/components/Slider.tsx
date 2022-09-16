@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { Slider as UISlider } from '@decipad/ui';
 import {
   ELEMENT_SLIDER,
