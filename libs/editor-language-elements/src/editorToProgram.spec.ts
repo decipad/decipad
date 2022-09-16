@@ -16,6 +16,8 @@ import {
   ELEMENT_INLINE_NUMBER,
   ELEMENT_BUBBLE,
   BubbleElement,
+  ELEMENT_VARIABLE_DEF,
+  VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { Computer, prettyPrintAST, Program } from '@decipad/computer';
 import { createPlateEditor } from '@udecode/plate';
@@ -32,37 +34,13 @@ describe('editorToProgram', () => {
         id: 'line',
         children: [{ text: '1 + 1' }],
       } as unknown as CodeBlockElement,
-      {
-        type: 'input',
-        id: 'input',
-        value: '123',
-        variableName: 'varName',
-        children: [{ text: '' }],
-        color: '',
-        icon: '',
-      },
+      mkVariableDef('input', 'varName', '123'),
       {
         type: 'columns',
         id: 'columns',
         children: [
-          {
-            type: 'input',
-            id: 'columns/1',
-            value: '12.34',
-            variableName: 'a',
-            icon: '',
-            color: '',
-            children: [{ text: '' }],
-          },
-          {
-            type: 'input',
-            id: 'columns/2',
-            value: '45.67',
-            variableName: 'b',
-            icon: '',
-            color: '',
-            children: [{ text: '' }],
-          },
+          mkVariableDef('columns/1', 'a', '12.34'),
+          mkVariableDef('columns/2', 'b', '45.67'),
         ],
       } as ColumnsElement,
       {
@@ -210,4 +188,30 @@ function prettyPrintAll(program: Program): string[] {
       return prettyPrintAST(onlyStatement);
     }
   });
+}
+
+function mkVariableDef(
+  id: string,
+  varName = '',
+  exp = ''
+): VariableDefinitionElement {
+  return {
+    type: ELEMENT_VARIABLE_DEF,
+    id,
+    variant: 'expression',
+    children: [
+      {
+        type: 'caption',
+        color: '',
+        icon: '',
+        id: `${id}/caption`,
+        children: [{ text: varName }],
+      },
+      {
+        type: 'exp',
+        id: `${id}/expression`,
+        children: [{ text: exp }],
+      },
+    ],
+  };
 }

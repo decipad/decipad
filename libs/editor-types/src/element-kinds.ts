@@ -33,7 +33,7 @@ export const ELEMENT_EXPRESSION = 'exp';
 export const ELEMENT_SLIDER = 'slider';
 
 // Interactive
-export const ELEMENT_INPUT = 'input';
+export const DEPRECATED_ELEMENT_INPUT = 'input';
 export const ELEMENT_EVAL = 'eval';
 
 // Inlines

@@ -26,7 +26,6 @@ import {
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
   EvalElement,
-  InputElement,
   InteractiveElement,
   MarkKind,
 } from '.';
@@ -46,6 +45,7 @@ import {
   ExpressionElement,
   LiveConnectionVarNameElement,
   SliderElement,
+  VariableDefinitionElement,
 } from './interactive-elements';
 import {
   TableCaptionElement,
@@ -171,7 +171,11 @@ export interface InlineNumberElement extends BaseElement {
 // Layout
 export interface ColumnsElement extends BaseElement {
   type: typeof ELEMENT_COLUMNS;
-  children: [InputElement, InputElement, ...Array<InputElement>];
+  children: [
+    VariableDefinitionElement,
+    VariableDefinitionElement,
+    ...Array<VariableDefinitionElement>
+  ];
 }
 
 // Overall node types

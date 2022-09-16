@@ -1,8 +1,8 @@
 /* eslint-disable no-param-reassign */
 import {
+  DEPRECATED_ELEMENT_INPUT,
   ELEMENT_FETCH,
   ELEMENT_IMPORT,
-  ELEMENT_INPUT,
   ELEMENT_PLOT,
   ELEMENT_TABLE_INPUT,
   MyEditor,
@@ -41,7 +41,7 @@ const VOID_TYPE_PROPERTIES = {
     'colorColumnName',
     'thetaColumnName',
   ],
-  [ELEMENT_INPUT]: ['value', 'variableName'],
+  [DEPRECATED_ELEMENT_INPUT]: ['value', 'variableName'],
   [ELEMENT_IMPORT]: ['url', 'source'],
 };
 
@@ -71,7 +71,7 @@ const MISSING_ATTRIBUTE_GENERATOR = {
     colorColumnName: emptyString,
     thetaColumnName: emptyString,
   },
-  [ELEMENT_INPUT]: {
+  [DEPRECATED_ELEMENT_INPUT]: {
     value: emptyString,
     variableName: emptyString,
   },
