@@ -3,22 +3,21 @@ import { css } from '@emotion/react';
 import { nanoid } from 'nanoid';
 import { FC, useState } from 'react';
 import { Button } from '../../atoms';
-import { Caret, CheckboxSelected, CheckboxUnselected } from '../../icons';
+import { Checkbox } from '../../atoms/Checkbox/Checkbox';
+import { Caret } from '../../icons';
+import { Progress } from '../../molecules/Progress/Progress';
 import {
-  brand500,
   grey100,
   grey200,
-  grey300,
   grey500,
-  p12Bold,
   p14Medium,
   p14Regular,
   p16Bold,
 } from '../../primitives';
 
 const wrapperStyles = css({
-  width: 400,
-  height: 620,
+  width: 356,
+  height: 340,
   position: 'fixed',
   bottom: 0,
   left: 0,
@@ -55,7 +54,7 @@ const checklistDropdown = css(p16Bold, {
 const checklistStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: 8,
+  gap: 12,
 });
 
 const buttonStyles = css({
@@ -63,8 +62,6 @@ const buttonStyles = css({
   flexDirection: 'column',
   justifyContent: 'center',
   alignItems: 'center',
-  gap: 4,
-  padding: 16,
 });
 
 const iconStyles = css({
@@ -72,25 +69,12 @@ const iconStyles = css({
   height: 16,
 });
 
-const progressWrapperStyles = css({
-  minWidth: '10%',
-  height: 25,
-  borderRadius: 16,
-  backgroundColor: brand500.rgb,
-  display: 'flex',
-  justifyContent: 'end',
-  alignItems: 'center',
-  padding: '2px 6px 2px 0px',
-  marginTop: 8,
-  transition: 'width 0.5s',
-});
-
 export interface StarterChecklistProps {
   readonly checklist: StarterChecklistType;
   readonly onHideChecklist: () => void;
 }
 
-const COLLAPSED_HEIGHT = '170px';
+const COLLAPSED_HEIGHT = '150px';
 
 export const StarterChecklist: FC<StarterChecklistProps> = ({
   checklist,
@@ -111,7 +95,7 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
     <div css={[wrapperStyles, hide && { height: COLLAPSED_HEIGHT }]}>
       <div css={innerStyles}>
         <div css={checklistDropdown} onClick={() => setHide(!hide)}>
-          <p>Starter Checklist</p>
+          <p>👋 Welcome to Decipad!</p>
           <div
             css={[
               iconStyles,
@@ -122,52 +106,31 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
             <Caret variant="up" color="normal" />
           </div>
         </div>
-
-        <div
-          css={!hide && { visibility: 'hidden', opacity: 0, display: 'none' }}
-        >
-          <p>
-            {Object.values(checklist.items).find((v) => !v.state)
-              ? `Next up - ${
-                  Object.values(checklist.items).find((v) => !v.state)?.text
-                }`
-              : 'All done'}
-          </p>
-          <div
-            css={{
-              width: '100%',
-              backgroundColor: grey300.rgb,
-              borderRadius: 16,
-            }}
-          >
-            <div
-              css={[
-                {
-                  width: `${GetPercentage()}%`,
-                },
-                progressWrapperStyles,
-              ]}
-            >
-              <span css={p12Bold}>{Math.floor(GetPercentage())}%</span>
-            </div>
+        {hide ? (
+          <div>
+            <p>
+              {Object.values(checklist.items).find((v) => !v.state)
+                ? `Next up - ${
+                    Object.values(checklist.items).find((v) => !v.state)?.text
+                  }`
+                : 'All done!'}
+            </p>
+            <Progress
+              progress={GetPercentage()}
+              label={`${Math.floor(GetPercentage())}%
+                  ${Math.floor(GetPercentage()) === 100 ? '🎉' : ''}`}
+            />
           </div>
-        </div>
-        <div
-          css={[
-            hide && { visibility: 'hidden', opacity: 0, display: 'none' },
-            checklistStyles,
-          ]}
-        >
-          <img src="https://imgur.com/aMhKi9c.png" alt="Decipad" />
-          <div css={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <p css={p16Bold}>Welcome to decipad</p>
+        ) : (
+          <div css={checklistStyles}>
             <p css={[p14Regular, { color: grey500.rgb }]}>
-              Browse all contents of this notebook and interact with them.
+              You're in the interactive notebook — browse all contents of this
+              notebook and interact with them to see a result.
             </p>
             <p css={p14Medium}>
               We've prepared a checklist for you to try right now:
             </p>
-            <div css={checklistStyles}>
+            <div css={[checklistStyles, { gap: 8 }]}>
               {Object.values(checklist.items).map((v) => (
                 <div
                   key={nanoid()}
@@ -176,9 +139,7 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
                     gap: 4,
                   }}
                 >
-                  <div css={iconStyles}>
-                    {v.state ? <CheckboxSelected /> : <CheckboxUnselected />}
-                  </div>
+                  <Checkbox checked={v.state} />
                   <p
                     css={
                       v.state && {
@@ -191,18 +152,13 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
                 </div>
               ))}
             </div>
-          </div>
-          <div css={buttonStyles}>
-            <div>
-              <Button type="primaryBrand">Sign up to continue</Button>
-            </div>
-            <div>
+            <div css={buttonStyles}>
               <Button type="text" onClick={() => onHideChecklist()}>
                 Hide this forever
               </Button>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
