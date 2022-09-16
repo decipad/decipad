@@ -136,11 +136,11 @@ export class IndexeddbPersistence extends Observable<string> {
       true,
       async (store): Promise<IndexeddbPersistence> => {
         await idb.addAutoKey(store, currState);
-        this.emit('synced', [this]);
-        this.synced = true;
         return this;
       }
     ).then((store) => {
+      this.emit('synced', [this]);
+      this.synced = true;
       return new Promise((resolve) => {
         if (store) {
           resolve(store);
