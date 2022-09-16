@@ -153,7 +153,7 @@
     "isomorphic-fetch": "3.0.0",
     "jotai": "1.7.1",
     "jq.node": "2.4.0",
-    "just-permutations": "2.0.1",
+    "just-permutations": "2.1.1",
     "lib0": "0.2.52",
     "lodash": "4.17.21",
     "luxon": "3.0.3",
