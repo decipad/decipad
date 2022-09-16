@@ -24,7 +24,7 @@ const args: StarterChecklistProps = {
     completed: false,
     hidden: false,
   },
-  setShow: noop,
+  onHideChecklist: noop,
 };
 
 export default {

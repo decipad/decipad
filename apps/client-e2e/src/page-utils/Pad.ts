@@ -49,7 +49,7 @@ export async function setUp(options: SetupOptions = {}) {
           page.waitForNavigation({ url: '/n/*' }),
           clickNewPadButton(),
         ]);
-        await waitForEditorToLoad(page, options);
+        await waitForEditorToLoad(page as Page, options);
       }
     },
     { retries: 3 }
