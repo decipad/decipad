@@ -14,10 +14,12 @@ import {
 } from '@decipad/y-websocket';
 import EventEmitter from 'events';
 import { Awareness } from 'y-protocols/awareness';
-import { Doc as YDoc } from 'yjs';
+import { Doc as YDoc, Map as YMap, Array as YArray, Text as YText } from 'yjs';
 import { BehaviorSubject } from 'rxjs';
 import { MyEditor } from '@decipad/editor-types';
 import { setSelection } from '@udecode/plate';
+import { nanoid } from 'nanoid';
+import * as DocTypes from './types';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -69,8 +71,35 @@ export type DocSyncEditor = MyEditor &
     isDocSyncEnabled: boolean;
   };
 
+function ensureInitialDocument(doc: YDoc, root: DocTypes.Doc) {
+  doc.transact(() => {
+    if (root.length > 1) {
+      return;
+    }
+    if (root.length < 1) {
+      root.push([
+        new YMap([
+          ['type', 'h1'],
+          ['children', YArray.from([new YMap([['text', new YText()]])])],
+          ['id', nanoid()],
+        ]),
+      ]);
+    }
+    if (root.length < 2) {
+      root.push([
+        new YMap([
+          ['type', 'p'],
+          ['children', YArray.from([new YMap([['text', new YText()]])])],
+          ['id', nanoid()],
+        ]),
+      ]);
+    }
+  });
+}
+
 function docSyncEditor<E extends MyEditor>(
   editor: E & YjsEditor & CursorEditor,
+  shared: YArray<SyncElement>,
   doc: YDoc,
   store: IndexeddbPersistence,
   ws?: TWebSocketProvider
@@ -188,6 +217,7 @@ function docSyncEditor<E extends MyEditor>(
 
   const onLoaded = (source: 'local' | 'remote') => {
     if (!ws || source === 'remote') {
+      ensureInitialDocument(doc, shared);
       useEditor.offLoaded(onLoaded);
     }
   };
@@ -237,13 +267,12 @@ export function createDocSyncEditor(
     Date.now() - initialTokenTime > tokenTimeoutMs;
 
   const getToken = () =>
-    isInitialTokenStale() ? undefined : connectionParams?.url;
+    isInitialTokenStale() ? undefined : connectionParams?.token;
 
   const beforeConnect = async (provider: TWebSocketProvider) => {
     try {
-      provider.serverUrl = getToken() || (await wsAddress(docId));
-      provider.protocol =
-        authSecret || connectionParams?.token || (await fetchToken());
+      provider.serverUrl = connectionParams?.url || (await wsAddress(docId));
+      provider.protocol = authSecret || getToken() || (await fetchToken());
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error(err);
@@ -278,7 +307,7 @@ export function createDocSyncEditor(
   const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
 
   // Sync editor
-  const syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
+  const syncEditor = docSyncEditor(cursorEditor, shared, doc, store, wsp);
   syncEditor.destroy = () => {
     store.destroy();
     wsp?.destroy();
