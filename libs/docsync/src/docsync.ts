@@ -247,7 +247,7 @@ export function createDocSyncEditor(
     authSecret,
     onError,
     ws = true,
-    connect = true,
+    connect = ws,
     connectBc = true,
     WebSocketPolyfill,
   }: DocSyncOptions = {}
