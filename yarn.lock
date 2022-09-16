@@ -10723,7 +10723,7 @@
   dependencies:
     "@udecode/plate-core" "17.0.3"
 
-"@udecode/plate-juice@^17.0.3":
+"@udecode/plate-juice@17.0.3":
   version "17.0.3"
   resolved "https://registry.yarnpkg.com/@udecode/plate-juice/-/plate-juice-17.0.3.tgz#8d3679cddc13875d0fa3f41acf34774c3b2ecfd7"
   integrity sha512-AJOYB9dbqPtSV/8ywan2/Hzze9gzrossowyb+k6D4dh7jtjrLNFE20xEZPXGapEFnmLKQIjXxUtQQad4+JvBIg==
@@ -11099,7 +11099,7 @@
     "@udecode/plate-ui-table" "17.0.3"
     "@udecode/plate-ui-toolbar" "17.0.3"
 
-"@udecode/plate@^17.0.3":
+"@udecode/plate@17.0.3":
   version "17.0.3"
   resolved "https://registry.yarnpkg.com/@udecode/plate/-/plate-17.0.3.tgz#7f42432c5db95a1c0090ee0719fff033c7a60796"
   integrity sha512-JV36/wCJpmJiSTyeic4W4dbcBCjj80Uql//pvjeSQKgFh3f92Y+5h3lrvKA2+YSB2gxjvUYkW1T2BNYhcWnaKw==
