@@ -1,21 +1,13 @@
 import { applyYjsEvents, translateYjsEvent } from './applyToSlate';
 import applySlateOps from './applyToYjs';
 import { SyncElement, SyncNode, SharedType } from './model';
-import {
-  CursorEditor,
-  useCursors,
-  withCursor,
-  withYjs,
-  YjsEditor,
-} from './plugin';
+import { withYjs, YjsEditor } from './plugin';
 import { toSharedType, toSlateDoc, toSyncElement } from './utils';
+import { getTarget } from './path';
 
 export {
-  CursorEditor,
   SyncElement,
   SyncNode,
-  useCursors,
-  withCursor,
   withYjs,
   YjsEditor,
   toSharedType,
@@ -24,6 +16,7 @@ export {
   translateYjsEvent,
   applyYjsEvents,
   applySlateOps,
+  getTarget,
 };
 
 export type { SharedType };

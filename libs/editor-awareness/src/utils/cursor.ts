@@ -1,8 +1,13 @@
 import { Point } from 'slate';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
-import { SharedType, SyncElement, SyncNode } from '../model';
-import { getSyncNodePath, getTarget } from '../path';
+import {
+  getTarget,
+  SharedType,
+  SyncElement,
+  SyncNode,
+} from '@decipad/slate-yjs';
+import { getSyncNodePath } from './path';
 
 export function absolutePositionToRelativePosition(
   sharedType: SharedType,

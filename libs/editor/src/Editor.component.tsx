@@ -13,6 +13,7 @@ import * as components from './components';
 import { useWriteLock } from './utils/useWriteLock';
 import { useAutoAnimate } from './hooks';
 import { DndPreview } from './components/DndPreview/DndPreview';
+import { CursorEditor, useCursors } from '@decipad/slate-yjs';
 
 export interface EditorProps {
   notebookId: string;
@@ -44,7 +45,7 @@ export const Editor = (props: EditorProps) => {
   const { loaded, editor, readOnly } = props;
 
   // Cursor remote presence
-  // useCursors(editor);
+  useCursors(editor as unknown as CursorEditor);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [changeSubject] = useState(() => new Subject<undefined>());

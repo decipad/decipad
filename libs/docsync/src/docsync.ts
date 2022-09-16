@@ -1,11 +1,5 @@
 import { fetch } from '@decipad/fetch';
-import {
-  CursorEditor,
-  SyncElement,
-  withCursor,
-  withYjs,
-  YjsEditor,
-} from '@decipad/slate-yjs';
+import { SyncElement, withYjs, YjsEditor } from '@decipad/slate-yjs';
 import { getDefined } from '@decipad/utils';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import {
@@ -20,6 +14,7 @@ import { MyEditor } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { setSelection } from '@udecode/plate';
 import * as DocTypes from './types';
+import { awarenessHandler } from './awarenessHandler';
 
 export interface DocSyncOptions {
   readOnly?: boolean;
@@ -324,5 +319,8 @@ export function createDocSyncEditor(
     }
   };
   syncEditor.onLoaded(onLoaded);
+
+  awarenessHandler(syncEditor);
+
   return syncEditor;
 }

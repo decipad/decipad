@@ -1,26 +1,26 @@
 {
-  "root": "libs/editor",
-  "sourceRoot": "libs/editor/src",
+  "root": "libs/editor-awareness",
+  "sourceRoot": "libs/editor-awareness/src",
   "projectType": "library",
   "targets": {
     "lint": {
       "executor": "@nrwl/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/editor/**/*.{ts,tsx,js,jsx}"],
+        "lintFilePatterns": ["libs/editor-awareness/**/*.{ts,tsx,js,jsx}"],
         "maxWarnings": 0
       }
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/libs/editor"],
+      "outputs": ["coverage/libs/editor-awareness"],
       "options": {
-        "jestConfig": "libs/editor/jest.config.js"
+        "jestConfig": "libs/editor-awareness/jest.config.js"
       }
     },
     "typecheck": {
       "executor": "@nrwl/workspace:run-commands",
       "options": {
-        "command": "yarn tsc -b libs/editor"
+        "command": "yarn tsc -b libs/editor-awareness"
       }
     }
   }

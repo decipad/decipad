@@ -13,6 +13,7 @@
     { "path": "../fetch" },
     { "path": "../sync-connection-lambdas" },
     { "path": "../backend-test-sandbox" },
-    { "path": "../editor-types" }
+    { "path": "../editor-types" },
+    { "path": "../editor-awareness" }
   ]
 }

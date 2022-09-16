@@ -2,12 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { BaseRange, Path, Range } from 'slate';
 import { isText } from '@udecode/plate';
 import { MyDecorateEntry } from '@decipad/editor-types';
-import { Cursor } from '../model';
-import { relativePositionToAbsolutePosition } from '../cursor/utils';
-import { CursorEditor } from './cursorEditor';
+import { Cursor, CursorData, TCursorEditor } from './types';
+import { relativePositionToAbsolutePosition } from './utils/cursor';
 
 interface WithData {
-  data: Record<string, unknown>;
+  data: CursorData;
 }
 
 type RangeWithData = BaseRange &
@@ -17,7 +16,7 @@ type RangeWithData = BaseRange &
   };
 
 export const useCursors = (
-  editor: CursorEditor
+  editor: TCursorEditor
 ): {
   decorate: MyDecorateEntry;
   cursors: Cursor[];
@@ -53,6 +52,8 @@ export const useCursors = (
       setCursorData(newCursorData as unknown as Cursor[]);
     });
   }, [editor]);
+
+  console.log('cursors', cursors);
 
   const decorate: MyDecorateEntry = useCallback(
     ([node, path]) => {
