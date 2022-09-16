@@ -20,6 +20,8 @@ export const createExprRefPlugin = createTPluginFactory({
     const selected = useSelected();
     const result = useResult(props.element.blockId);
 
+    const name = result?.type === 'computer-result' && result?.variableName;
+
     return (
       <span
         style={{
@@ -31,11 +33,12 @@ export const createExprRefPlugin = createTPluginFactory({
       >
         {props.children}
         <span>
-          {result?.result == null ? (
+          {name}
+          {/* {result?.result == null ? (
             'fuck you'
           ) : (
             <organisms.CodeResult variant="inline" {...result.result} />
-          )}
+          )} */}
         </span>
       </span>
     );
