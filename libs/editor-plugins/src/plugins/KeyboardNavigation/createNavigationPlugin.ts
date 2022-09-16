@@ -48,6 +48,8 @@ export const createNavigationPlugin = createOnKeyDownPluginFactory({
       isElementOfType(node, ELEMENT_TH) ||
       isElementOfType(node, ELEMENT_TABLE_VARIABLE_NAME)
     ) {
+      event.preventDefault();
+      event.stopPropagation();
       // get the table element
       const table = getAboveNode(editor, {
         at: cursor,
