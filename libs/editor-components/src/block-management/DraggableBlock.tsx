@@ -17,6 +17,7 @@ import {
   select,
   setSelection,
   useDndBlock,
+  getNodeString,
 } from '@udecode/plate';
 import {
   ComponentProps,
@@ -131,6 +132,14 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
     select(editor, path);
   }, [editor, element]);
 
+  const onPlus = useCallback(() => {
+    const value = getNodeString(element);
+
+    if (value) onAdd();
+
+    editor.insertText('/');
+  }, [editor, element, onAdd]);
+
   const onCopyHref = useCallback(() => {
     const url = new URL(window.location.toString());
     url.hash = element.id;
@@ -174,6 +183,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
         a === 'show' ? setIsHidden(false) : setIsHidden(true);
       }}
       onAdd={onAdd}
+      onPlus={onPlus}
       onCopyHref={isFlagEnabled('COPY_HREF') ? onCopyHref : undefined}
       showLine={
         !(

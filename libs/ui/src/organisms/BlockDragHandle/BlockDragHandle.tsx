@@ -13,7 +13,7 @@ const gridStyles = once(() =>
     display: 'grid',
     gridTemplate: `
       ".                          handle                             " ${editorLayout.gutterHandleHeight()}
-      "menu                       .                                  " auto
+      "menu                       plus                               " auto
       /minmax(max-content, 144px) ${editorLayout.gutterHandleWidth()}
     `,
     justifyContent: 'end',
@@ -44,6 +44,7 @@ interface BlockDragHandleProps {
   readonly onChangeMenuOpen?: (newMenuOpen: boolean) => void;
   readonly isHidden?: boolean;
   readonly showEyeLabel?: boolean;
+  readonly onPlus?: () => void;
   readonly onDelete?: (() => void) | false;
   readonly onDuplicate?: () => void;
   readonly onShowHide?: (action: 'show' | 'hide') => void;
@@ -56,6 +57,7 @@ export const BlockDragHandle = ({
   onShowHide = noop,
   showEyeLabel = false,
   onChangeMenuOpen = noop,
+  onPlus = noop,
   onDelete = noop,
   onDuplicate = noop,
   onCopyHref,
@@ -88,8 +90,29 @@ export const BlockDragHandle = ({
     </MenuItem>
   );
 
+  const plusButton = (
+    <button
+      onClick={onPlus}
+      css={{
+        gridArea: 'plus',
+        cursor: 'pointer',
+
+        marginTop: '8px',
+        height: '20px',
+        width: '20px',
+        borderRadius: '2px',
+
+        color: cssVar('currentTextColor'),
+        backgroundColor: cssVar('highlightColor'),
+      }}
+    >
+      +
+    </button>
+  );
+
   return (
     <div css={gridStyles()}>
+      {plusButton}
       <MenuList
         root
         open={menuOpen}
