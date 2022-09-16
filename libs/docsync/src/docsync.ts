@@ -17,6 +17,7 @@ import { Awareness } from 'y-protocols/awareness';
 import { Doc as YDoc } from 'yjs';
 import { BehaviorSubject } from 'rxjs';
 import { MyEditor } from '@decipad/editor-types';
+import { setSelection } from '@udecode/plate';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -270,6 +271,9 @@ export function createDocSyncEditor(
   const shared = doc.getArray<SyncElement>();
   const yjsEditor = withYjs(editor, shared);
 
+  const { selection } = editor;
+  yjsEditor.synchronizeValue();
+
   // Cursor editor
   const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
 
@@ -282,5 +286,21 @@ export function createDocSyncEditor(
 
   syncEditor.isDocSyncEnabled = true;
 
+  let loadedLocally = false;
+  let loadedRemotely = false;
+
+  const onLoaded = (source: string) => {
+    if (source === 'remote') {
+      loadedRemotely = true;
+    }
+    if (source === 'local') {
+      loadedLocally = true;
+    }
+    if (loadedRemotely && loadedLocally && selection) {
+      setSelection(editor, selection);
+      syncEditor.offLoaded(onLoaded);
+    }
+  };
+  syncEditor.onLoaded(onLoaded);
   return syncEditor;
 }
