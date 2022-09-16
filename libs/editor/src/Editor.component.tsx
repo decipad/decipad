@@ -4,7 +4,11 @@ import {
   EditorReadOnlyContext,
   useChecklist,
 } from '@decipad/react-contexts';
-import { EditorPlaceholder, LoadingFilter, StarterChecklist } from '@decipad/ui';
+import {
+  EditorPlaceholder,
+  LoadingFilter,
+  StarterChecklist,
+} from '@decipad/ui';
 import { RefObject, useCallback, useRef, useState } from 'react';
 import { Plate } from '@udecode/plate';
 import { MyEditor, MyValue } from '@decipad/editor-types';

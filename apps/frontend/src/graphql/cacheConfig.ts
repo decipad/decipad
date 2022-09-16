@@ -4,7 +4,6 @@ import {
   GetWorkspacesQuery,
   GraphCacheConfig,
   Pad,
-  WithTypename,
   Workspace,
 } from './generated';
 import * as schema from './schema.generated.json';
