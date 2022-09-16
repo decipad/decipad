@@ -18,7 +18,11 @@ import {
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
-import type { TableCellType, TableElement, TableInputElement } from './table';
+import type {
+  TableCellType,
+  TableElement,
+  DeprecatedTableInputElement,
+} from './table';
 
 export type { TableElement };
 
@@ -146,7 +150,7 @@ export type VariableDefinitionElement =
   | VariableSliderElement;
 
 export type InteractiveElement =
-  | TableInputElement
+  | DeprecatedTableInputElement
   | TableElement
   | FetchElement
   | ImportElement

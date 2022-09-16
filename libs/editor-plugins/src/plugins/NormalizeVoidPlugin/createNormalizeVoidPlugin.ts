@@ -4,7 +4,7 @@ import {
   ELEMENT_FETCH,
   ELEMENT_IMPORT,
   ELEMENT_PLOT,
-  ELEMENT_TABLE_INPUT,
+  DEPRECATED_ELEMENT_TABLE_INPUT,
   MyEditor,
   MyElement,
   MyNodeEntry,
@@ -19,7 +19,7 @@ import {
 } from '../../utils/normalize';
 
 const VOID_TYPE_PROPERTIES = {
-  [ELEMENT_TABLE_INPUT]: ['tableData'],
+  [DEPRECATED_ELEMENT_TABLE_INPUT]: ['tableData'],
   [ELEMENT_FETCH]: [
     'data-auth-url',
     'data-contenttype',
@@ -48,7 +48,7 @@ const VOID_TYPE_PROPERTIES = {
 const emptyString = () => '';
 
 const MISSING_ATTRIBUTE_GENERATOR = {
-  [ELEMENT_TABLE_INPUT]: {
+  [DEPRECATED_ELEMENT_TABLE_INPUT]: {
     tableData: () => ({ variableName: 'table', columns: [] }), // legacy
   },
   [ELEMENT_FETCH]: {

@@ -1,5 +1,4 @@
 import {
-  CodeBlockElement,
   ColumnsElement,
   InlineNumberElement,
   MyEditor,
@@ -15,9 +14,11 @@ import {
   ELEMENT_TD,
   ELEMENT_INLINE_NUMBER,
   ELEMENT_BUBBLE,
+  ELEMENT_CODE_LINE,
   BubbleElement,
   ELEMENT_VARIABLE_DEF,
   VariableDefinitionElement,
+  CodeLineElement,
 } from '@decipad/editor-types';
 import { Computer, prettyPrintAST, Program } from '@decipad/computer';
 import { createPlateEditor } from '@udecode/plate';
@@ -30,10 +31,10 @@ describe('editorToProgram', () => {
     editor.children = [
       { type: 'h1', id: '1', children: [{ text: '' }] },
       {
-        type: 'code_line',
+        type: ELEMENT_CODE_LINE,
         id: 'line',
         children: [{ text: '1 + 1' }],
-      } as unknown as CodeBlockElement,
+      } as CodeLineElement,
       mkVariableDef('input', 'varName', '123'),
       {
         type: 'columns',
