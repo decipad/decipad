@@ -26,7 +26,7 @@ type NotebookListProps = {
   readonly notebooks: ReadonlyArray<
     Pick<
       ComponentProps<typeof NotebookListItem>,
-      'id' | 'name' | 'exportHref' | 'exportFileName' | 'icon' | 'iconColor'
+      'id' | 'name' | 'onExport' | 'icon' | 'iconColor'
     > & { readonly id: string }
   >;
   readonly onDuplicate?: (id: string) => void;
@@ -35,6 +35,7 @@ type NotebookListProps = {
   readonly onPointerEnter?: () => void;
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> &
   ComponentProps<typeof EmptyWorkspaceCta>;
+
 export const NotebookList = ({
   notebooks,
   onDuplicate = noop,
