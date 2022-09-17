@@ -1,11 +1,10 @@
-import { CursorEditor, SyncElement, YjsEditor } from '@decipad/slate-yjs';
+import { CursorEditor, YjsEditor } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { TWebSocketProvider } from '@decipad/y-websocket';
 import EventEmitter from 'events';
-import { Array as YArray, Doc as YDoc } from 'yjs';
+import { Doc as YDoc } from 'yjs';
 import { BehaviorSubject } from 'rxjs';
 import { MyEditor } from '@decipad/editor-types';
-import { ensureInitialDocument } from './utils/ensureInitialDocument';
 import {
   DocSyncEditor,
   OnLoadedCallback,
@@ -19,7 +18,6 @@ export interface StatusEvent {
 
 export function docSyncEditor<E extends MyEditor>(
   editor: E & YjsEditor & CursorEditor,
-  shared: YArray<SyncElement>,
   doc: YDoc,
   store: IndexeddbPersistence,
   ws?: TWebSocketProvider
@@ -138,15 +136,6 @@ export function docSyncEditor<E extends MyEditor>(
     },
     isDocSyncEnabled: true,
   });
-
-  const onLoaded = (source: 'local' | 'remote') => {
-    if (!ws || source === 'remote') {
-      ensureInitialDocument(doc, shared);
-      useEditor.offLoaded(onLoaded);
-    }
-  };
-
-  useEditor.onLoaded(onLoaded);
 
   return useEditor;
 }

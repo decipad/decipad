@@ -12,6 +12,7 @@ import { MyEditor } from '@decipad/editor-types';
 import { setSelection } from '@udecode/plate';
 import { docSyncEditor } from './docSyncEditor';
 import { DocSyncEditor } from './types';
+import { ensureInitialDocument } from './utils/ensureInitialDocument';
 
 export interface DocSyncOptions {
   readOnly?: boolean;
@@ -101,7 +102,7 @@ export function createDocSyncEditor(
   const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
 
   // Sync editor
-  const syncEditor = docSyncEditor(cursorEditor, shared, doc, store, wsp);
+  const syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
   syncEditor.destroy = () => {
     destroyed = true;
     store.destroy();
@@ -112,6 +113,9 @@ export function createDocSyncEditor(
   let loadedRemotely = false;
 
   const onLoaded = (source: string) => {
+    if (!loadedRemotely && (!ws || source === 'remote')) {
+      ensureInitialDocument(doc, shared);
+    }
     if (source === 'remote') {
       loadedRemotely = true;
     }
