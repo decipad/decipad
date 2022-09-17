@@ -35,8 +35,8 @@ it('can delete a notebook', async () => {
 
 it('can export a notebook', async () => {
   const handleExport = jest.fn();
-  render(<NotebookListItemActions {...props} onDuplicate={handleExport} />);
+  render(<NotebookListItemActions {...props} onExport={handleExport} />);
 
-  await userEvent.click(screen.getByText(/exp/i));
+  await userEvent.click(screen.getByText(/export/i));
   expect(handleExport).toHaveBeenCalled();
 });
