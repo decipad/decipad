@@ -31,6 +31,7 @@ type NotebookListProps = {
   >;
   readonly onDuplicate?: (id: string) => void;
   readonly onDelete?: (id: string) => void;
+  readonly onExport?: (id: string) => void;
 
   readonly onPointerEnter?: () => void;
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> &
@@ -77,6 +78,7 @@ export const NotebookList = ({
                     }
                     onDuplicate={() => onDuplicate(id)}
                     onDelete={() => onDelete(id)}
+                    onExport={notebook.onExport}
                   />
                 </li>
               ))}

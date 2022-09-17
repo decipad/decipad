@@ -85,7 +85,7 @@ const Workspace: FC = () => {
       ...notebook,
       icon,
       iconColor,
-      export: exportNotebook(notebook.id),
+      onExport: exportNotebook(notebook.id),
     };
   });
 

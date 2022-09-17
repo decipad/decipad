@@ -2,6 +2,7 @@ import { fetchUpdatesAsBuffer } from '@decipad/y-indexeddb';
 
 export const getLocalNotebookUpdates = async (
   docId: string
-): Promise<string> => {
-  return Buffer.from(await fetchUpdatesAsBuffer(docId)).toString('base64');
+): Promise<string | undefined> => {
+  const updates = await fetchUpdatesAsBuffer(docId);
+  return updates ? Buffer.from(updates).toString('base64') : undefined;
 };

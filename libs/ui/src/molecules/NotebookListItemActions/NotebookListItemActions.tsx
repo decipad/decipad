@@ -38,7 +38,16 @@ export const NotebookListItemActions = ({
           <Divider />
         </li>
         <li css={actionStyles}>
-          <button onClick={onExport}>Export</button>
+          <a
+            href={href}
+            onClick={(ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              onExport();
+            }}
+          >
+            Export
+          </a>
           <Divider />
         </li>
         <li css={actionStyles}>

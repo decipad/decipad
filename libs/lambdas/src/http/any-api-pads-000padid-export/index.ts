@@ -29,8 +29,11 @@ function exportPad(id: string, remoteUpdates?: string): Promise<string> {
       const provider = new DynamodbPersistence(`/pads/${id}`, doc);
       provider.once('fetched', () => {
         if (remoteUpdates) {
-          const update = Buffer.from(remoteUpdates, 'base64');
-          applyUpdate(doc, update);
+          const update = Buffer.from(
+            Buffer.from(remoteUpdates, 'base64').toString(),
+            'base64'
+          );
+          applyUpdate(doc, update, 'remote');
         }
         try {
           const json = { children: doc.getArray().toJSON() };

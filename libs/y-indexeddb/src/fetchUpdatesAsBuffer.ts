@@ -4,17 +4,19 @@ import { updatesStoreName } from './y-indexeddb';
 
 export const fetchUpdatesAsBuffer = async (
   docId: string
-): Promise<Uint8Array> => {
+): Promise<Uint8Array | undefined> => {
   const docDB = await idb.openDB(docId, (db) =>
     idb.createStores(db, [['updates', { autoIncrement: true }]])
   );
 
   const [updatesStore] = idb.transact(docDB, [updatesStoreName], 'readonly');
-  const lastKey = await idb.getLastKey(updatesStore);
   const updates = (await idb.getAll(
     updatesStore,
-    idb.createIDBKeyRangeLowerBound(lastKey, false)
+    idb.createIDBKeyRangeLowerBound(0, false)
   )) as Uint8Array[];
 
-  return mergeUpdates(updates);
+  if (updates.length) {
+    return mergeUpdates(updates);
+  }
+  return undefined;
 };
