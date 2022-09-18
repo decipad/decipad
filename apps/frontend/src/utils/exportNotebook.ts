@@ -21,7 +21,7 @@ const forceDownload = (notebookId: string, file: Blob) => {
 
 const remoteExportNotebookWithUpdates = async (
   notebookId: string,
-  updates?: string
+  updates?: Uint8Array
 ): Promise<Blob> => {
   const resp = await fetch(
     `/api/pads/${encodeURIComponent(notebookId)}/export`,
