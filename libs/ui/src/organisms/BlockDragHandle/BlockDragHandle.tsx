@@ -150,7 +150,7 @@ export const BlockDragHandle = ({
         )}
       </MenuList>
 
-      <Tooltip trigger={menuButton} side="left">
+      <Tooltip trigger={menuButton} side="right">
         <span
           css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
         >
