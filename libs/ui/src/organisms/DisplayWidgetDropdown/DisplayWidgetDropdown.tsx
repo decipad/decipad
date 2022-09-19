@@ -1,11 +1,11 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
+import { formatResultPreview } from '@decipad/format';
 import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
 import { MenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
-import { CodeResult } from '../CodeResult/CodeResult';
-import { grey100, grey200, p18Regular } from '../../primitives';
-import { Refresh } from '../../icons';
+import { grey100, grey200, p16Regular, p32Medium } from '../../primitives';
+import { Bolt } from '../../icons';
 
 const triggerStyles = css({
   width: '100%',
@@ -61,9 +61,9 @@ export const DisplayWidgetDropdown: FC<DisplayWidgetDropdownProps> = ({
         }}
       >
         <div css={{ height: 20, width: 20 }}>
-          <Refresh />
+          <Bolt />
         </div>
-        <span css={p18Regular}>
+        <span css={p16Regular}>
           {result ? `Result: ${result}` : 'Select an option'}
         </span>
       </div>
@@ -72,6 +72,7 @@ export const DisplayWidgetDropdown: FC<DisplayWidgetDropdownProps> = ({
         root
         open={openMenu}
         onChangeOpen={onChangeOpen}
+        side="bottom"
         trigger={
           <div
             css={[
@@ -85,7 +86,7 @@ export const DisplayWidgetDropdown: FC<DisplayWidgetDropdownProps> = ({
             ]}
           >
             {lineResult?.result && (
-              <CodeResult {...lineResult.result} variant="inline" />
+              <span css={p32Medium}>{formatResultPreview(lineResult.result)}</span>
             )}
           </div>
         }
