@@ -1,4 +1,6 @@
 /* eslint-disable no-param-reassign */
+/* eslint-disable no-console */
+
 const path = require('path');
 const { ProvidePlugin } = require('webpack');
 const TsConfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
@@ -18,7 +20,6 @@ const shouldIncludePlugin = (plugin) => {
       !excludeInProductionPlugins.includes(pluginName))
   );
 };
-
 module.exports = {
   webpack: {
     configure: (config) => {
@@ -42,6 +43,7 @@ module.exports = {
 
       // add service worker plugin
       if (process.env.NODE_ENV === 'production') {
+        console.log('adding Service Worker config');
         config.plugins.push(
           new GenerateSW({
             dontCacheBustURLsMatching: /\/static\/js\/[^.]+\.[^.]+\.chunk\.js/,
