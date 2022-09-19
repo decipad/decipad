@@ -1,5 +1,4 @@
 import { BrowserContext, Page } from 'playwright';
-import { timeout } from '@decipad/utils';
 import {
   getPadName,
   navigateToNotebook,
