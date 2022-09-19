@@ -9,7 +9,6 @@ export const toColumnAssign = (
   column: ColumnParseReturn
 ): ColumnAssign => {
   return {
-    type: 'editor-language-elements-column-assign',
     blockId: column.columnFormulaBlockId ?? tableBlockId,
     column: astNode(
       'table-column-assign',

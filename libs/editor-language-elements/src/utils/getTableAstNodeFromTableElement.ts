@@ -6,7 +6,6 @@ import { headerToColumn } from './headerToColumn';
 import { tableExpression } from './tableExpression';
 
 export interface ColumnAssign {
-  type: 'editor-language-elements-column-assign';
   blockId: string;
   column?: AST.TableColumnAssign;
   parseErrors: ParseError[];
