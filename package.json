@@ -150,7 +150,7 @@
     "immer": "9.0.15",
     "is-hotkey": "0.2.0",
     "isomorphic-fetch": "3.0.0",
-    "jotai": "1.8.3",
+    "jotai": "1.8.4",
     "jq.node": "2.4.0",
     "just-permutations": "2.1.1",
     "lib0": "0.2.52",
@@ -225,7 +225,7 @@
     "web-vitals": "3.0.2",
     "y-protocols": "1.0.5",
     "yjs": "13.5.41",
-    "zustand": "4.0.0-rc.1"
+    "zustand": "4.1.1"
   },
   "devDependencies": {
     "@architect/deploy": "4.2.3",
