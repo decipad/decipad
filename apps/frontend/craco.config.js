@@ -30,13 +30,15 @@ module.exports = {
       );
 
       // add service worker plugin
-      config.plugins.push(
-        new GenerateSW({
-          dontCacheBustURLsMatching: /\/static\/js\/[^.]+\.[^.]+\.chunk\.js/,
-          cleanupOutdatedCaches: true,
-          maximumFileSizeToCacheInBytes: 4_000_000,
-        })
-      );
+      if (process.env.NODE_ENV === 'production') {
+        config.plugins.push(
+          new GenerateSW({
+            dontCacheBustURLsMatching: /\/static\/js\/[^.]+\.[^.]+\.chunk\.js/,
+            cleanupOutdatedCaches: true,
+            maximumFileSizeToCacheInBytes: 4_000_000,
+          })
+        );
+      }
 
       // Configure babel-loader to handle workspace projects as well.
       const babelRule = config.module.rules[1].oneOf.find((r) => {
