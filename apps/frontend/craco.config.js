@@ -3,8 +3,21 @@ const path = require('path');
 const { ProvidePlugin } = require('webpack');
 const TsConfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 const ModuleScopePlugin = require('react-dev-utils/ModuleScopePlugin');
-const ForkTsCheckerWarningWebpackPlugin = require('react-dev-utils/ForkTsCheckerWarningWebpackPlugin');
 const { GenerateSW } = require('workbox-webpack-plugin');
+
+const excludePlugins = ['ForkTsCheckerWarningWebpackPlugin'];
+
+const excludeInProductionPlugins = ['ReactRefreshPlugin'];
+
+const shouldIncludePlugin = (plugin) => {
+  const pluginName = plugin.constructor?.name;
+
+  return (
+    !excludePlugins.includes(pluginName) &&
+    (process.env.NODE_ENV !== 'production' ||
+      !excludeInProductionPlugins.includes(pluginName))
+  );
+};
 
 module.exports = {
   webpack: {
@@ -16,9 +29,7 @@ module.exports = {
       );
 
       // Remove expensive and ultimately ignored TS checks
-      config.plugins = config.plugins.filter(
-        (plugin) => !(plugin instanceof ForkTsCheckerWarningWebpackPlugin)
-      );
+      config.plugins = config.plugins.filter(shouldIncludePlugin);
 
       // Add support for importing workspace projects.
       config.resolve.plugins.push(
@@ -93,6 +104,8 @@ module.exports = {
         'react/jsx-runtime.js': 'react/jsx-runtime',
         'react/jsx-dev-runtime.js': 'react/jsx-dev-runtime',
       };
+
+      console.log(config);
 
       return config;
     },
