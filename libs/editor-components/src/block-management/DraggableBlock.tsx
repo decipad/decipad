@@ -134,8 +134,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
 
   const onPlus = useCallback(() => {
     const value = getNodeString(element);
+    const isParagraph = element.type === ELEMENT_PARAGRAPH;
 
-    if (value) onAdd();
+    if (value || !isParagraph) onAdd();
 
     editor.insertText('/');
   }, [editor, element, onAdd]);
