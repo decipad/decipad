@@ -1,4 +1,5 @@
 import { BrowserContext, Page } from 'playwright';
+import { timeout } from '@decipad/utils';
 import {
   getPadName,
   navigateToNotebook,
@@ -49,6 +50,7 @@ describe('notebook load json', () => {
     expect((await page.$$('text="This is a string"')).length).toBeGreaterThan(
       0
     );
+    await timeout(1000);
 
     await snapshot(page as Page, 'Notebook: All elements');
   });
@@ -90,6 +92,12 @@ describe('notebook load json', () => {
     await waitForEditorToLoad(sharedNotebookPage);
     // make sure screenshot is captured
     expect(sharedNotebookPage).toBeDefined();
+
+    // Magic numbers are delayed
+    expect((await page.$$('text="This is a string"')).length).toBeGreaterThan(
+      0
+    );
+    await timeout(1000);
 
     await snapshot(sharedNotebookPage, 'Notebook: Published mode (incognito)');
   });
