@@ -588,7 +588,7 @@ class WebsocketProvider
 
   disconnect(): void {
     if (this.wsconnected) {
-      this.broadcastPendingUpdateMessages.bind(this);
+      this.broadcastPendingUpdateMessages();
     }
     this.shouldConnect = false;
     this.disconnectBc();
