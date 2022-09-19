@@ -10,6 +10,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useColumnsInferredTypes } from './useColumnsInferredTypes';
 
 export interface TableColumn {
+  blockId: string;
   name: string;
   cellType: CellValueType;
 }
@@ -36,6 +37,7 @@ export const useTable = (element: TableElement): TableInfo => {
     const headers = element.children[1].children;
 
     return headers.map((th, index) => ({
+      blockId: th.id,
       name: th.children[0].text,
       cellType: columnTypes[index],
     }));

@@ -12,10 +12,8 @@ import {
 import { F } from '@decipad/editor-utils';
 import { Computer, prettyPrintAST } from '@decipad/computer';
 import { createPlateEditor } from '@udecode/plate';
-import {
-  formulaSourceToColumn,
-  getTableAstNodeFromTableElement,
-} from './getTableAstNodeFromTableElement';
+import { getTableAstNodeFromTableElement } from './getTableAstNodeFromTableElement';
+import { formulaSourceToColumnAssign } from './formulaSourceToColumnAssign';
 
 expect.addSnapshotSerializer({
   test: (node) => typeof node?.type === 'string' && Array.isArray(node.args),
@@ -228,7 +226,11 @@ describe('getTableAstNodeFromTableElement', () => {
 describe('formulaSourceToColumn', () => {
   it('catches parse errors', () => {
     expect(
-      formulaSourceToColumn('syntax //--// error', 3)
+      formulaSourceToColumnAssign(
+        'columnName',
+        'blockId',
+        'syntax //--// error'
+      )
     ).toMatchInlineSnapshot(`(column 0 0 0)`);
   });
 });

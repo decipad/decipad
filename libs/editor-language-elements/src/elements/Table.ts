@@ -9,6 +9,7 @@ import { InteractiveLanguageElement } from '../types';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { getTableAstNodeFromTableElement } from '../utils/getTableAstNodeFromTableElement';
 import { parseElementVariableAssignment } from '../utils/parseElementVariableAssignment';
+import { statementToProgram } from '../utils/statementToProgram';
 
 export const Table: InteractiveLanguageElement = {
   type: ELEMENT_TABLE,
@@ -19,20 +20,27 @@ export const Table: InteractiveLanguageElement = {
         id,
         name,
         expression,
+        columnAssigns,
         parseErrors: tableParseErrors,
       } = await getTableAstNodeFromTableElement(editor, computer, element);
 
-      const { program, parseErrors } = parseElementVariableAssignment(
-        id,
-        name,
-        expression
-      );
+      const { program: tableProgram, parseErrors: otherTableParseErrors } =
+        parseElementVariableAssignment(id, name, expression);
+
+      const columnAssignPrograms = columnAssigns.map((columnAssign) => {
+        return statementToProgram(
+          columnAssign.blockId,
+          columnAssign.column,
+          columnAssign.parseErrors
+        );
+      });
 
       return [
         {
-          program,
-          parseErrors: [...tableParseErrors, ...parseErrors],
+          program: tableProgram,
+          parseErrors: [...tableParseErrors, ...otherTableParseErrors],
         },
+        ...columnAssignPrograms,
       ];
     }
   ),

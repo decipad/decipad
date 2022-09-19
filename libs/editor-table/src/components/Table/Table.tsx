@@ -15,7 +15,6 @@ import {
   EditorTableContext,
   EditorTableContextValue,
   useIsEditorReadOnly,
-  useResult,
 } from '@decipad/react-contexts';
 import {
   MAX_UNCOLLAPSED_TABLE_ROWS,
@@ -35,10 +34,6 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   const saveIcon = useElementMutatorCallback(editor, element, 'icon');
   const saveColor = useElementMutatorCallback(editor, element, 'color');
 
-  const result = useResult(element.id);
-
-  console.log('result:', result);
-
   const { onDelete, onAddRow, onAddColumn, onChangeColumnAggregation } =
     useTableActions(editor, element);
   const selectedCells = useTableStore().get.selectedCells();
@@ -56,6 +51,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
     return {
       blockId,
       cellTypes: columns.map((col) => col.cellType),
+      columnBlockIds: columns.map((col) => col.blockId),
       isCollapsed,
     };
   }, [blockId, columns, isCollapsed]);
