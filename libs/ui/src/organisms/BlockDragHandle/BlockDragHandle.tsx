@@ -12,8 +12,8 @@ const gridStyles = once(() =>
   css({
     display: 'grid',
     gridTemplate: `
-      ".                          handle                             " ${editorLayout.gutterHandleHeight()}
-      "menu                       plus                               " auto
+      ".                          plus handle                             " ${editorLayout.gutterHandleHeight()}
+      "menu                       .    .                                  " auto
       /minmax(max-content, 144px) ${editorLayout.gutterHandleWidth()}
     `,
     justifyContent: 'end',
@@ -74,7 +74,13 @@ export const BlockDragHandle = ({
       onMouseEnter={setHovered}
       onMouseLeave={setNotHovered}
       onClick={() => onDelete !== false && onChangeMenuOpen(!menuOpen)}
-      css={{ gridArea: 'handle', cursor: 'grab' }}
+      css={{
+        gridArea: 'handle',
+        cursor: 'grab',
+        height: '20px',
+        width: '16px',
+        marginLeft: '8px',
+      }}
     >
       {showEyeLabel && !isHovered ? <EyeLabel /> : <DragHandle />}
     </button>
@@ -97,7 +103,6 @@ export const BlockDragHandle = ({
         gridArea: 'plus',
         cursor: 'pointer',
 
-        marginTop: '8px',
         height: '20px',
         width: '20px',
         borderRadius: '2px',
