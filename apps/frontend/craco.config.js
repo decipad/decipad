@@ -4,6 +4,7 @@ const { ProvidePlugin } = require('webpack');
 const TsConfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 const ModuleScopePlugin = require('react-dev-utils/ModuleScopePlugin');
 const ForkTsCheckerWarningWebpackPlugin = require('react-dev-utils/ForkTsCheckerWarningWebpackPlugin');
+const { GenerateSW } = require('workbox-webpack-plugin');
 
 module.exports = {
   webpack: {
@@ -25,6 +26,15 @@ module.exports = {
           configFile: path.resolve(__dirname, 'tsconfig.json'),
           extensions: ['.ts', '.tsx', '.js', '.jsx'],
           mainFields: ['module', 'main'],
+        })
+      );
+
+      // add service worker plugin
+      config.plugins.push(
+        new GenerateSW({
+          dontCacheBustURLsMatching: /\/static\/js\/[^.]+\.[^.]+\.chunk\.js/,
+          cleanupOutdatedCaches: true,
+          maximumFileSizeToCacheInBytes: 4_000_000,
         })
       );
 
