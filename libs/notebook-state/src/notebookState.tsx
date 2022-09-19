@@ -81,7 +81,7 @@ const createStore = () =>
         });
       set({
         docSyncEditor,
-        notebookHref: window.location.href,
+        notebookHref: window.location.pathname,
         syncClientState: 'created',
         computer: new Computer(),
         connected: false,
@@ -95,7 +95,7 @@ const createStore = () =>
       const { syncClientState, docSyncEditor, notebookHref } = get();
       if (
         syncClientState === 'created' &&
-        notebookHref !== window.location.href
+        notebookHref !== window.location.pathname
       ) {
         docSyncEditor?.disconnect();
         docSyncEditor?.destroy();
