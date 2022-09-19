@@ -28,12 +28,14 @@ export interface IdentifiedError {
   // So we can use it interchangeably with IdentifiedResult
   result?: undefined;
   visibleVariables?: undefined;
+  variableName?: undefined;
 }
 
 /** Contains the result */
 export interface IdentifiedResult {
   type: 'computer-result';
   id: string;
+  variableName?: string;
   result: Result.Result;
   visibleVariables?: VisibleVariables;
   // So we can use it interchangeably with IdentifiedError

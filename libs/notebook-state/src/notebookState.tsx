@@ -30,44 +30,73 @@ const createStore = () =>
   create<NotebookState>((set, get) => ({
     ...initialState,
     init: (editor: MyEditor, notebookId: string, options: DocSyncOptions) => {
-      if (get().syncClientState === 'idle') {
-        const loadTimeout = setTimeout(() => {
-          set({ timedOutLoadingFromRemote: true });
-        }, LOAD_TIMEOUT_MS);
-        const docSyncEditor = createDocSyncEditor(editor, notebookId, {
-          ...options,
-          onError: captureException,
-        });
-        docSyncEditor.onConnected(() => {
-          set({ connected: true });
-        });
-        docSyncEditor.onDisconnected(() => {
-          set({ connected: false });
-        });
-        docSyncEditor.onLoaded((source) => {
-          if (source === 'local') {
-            set({ loadedFromLocal: true });
-          } else if (source === 'remote') {
-            clearTimeout(loadTimeout);
-            set({ loadedFromRemote: true });
-          }
-        });
-        docSyncEditor
-          .hasLocalChanges()
-          .pipe(take(1))
-          .subscribe(() => {
-            set({ hasLocalChanges: true });
-          });
-        set({
-          docSyncEditor,
-          syncClientState: 'created',
-          computer: new Computer(),
-        });
+      // verify that if we have a matching connected docsync instance
+      const {
+        docSyncEditor: oldDocSyncEditor,
+        syncClientState,
+        connected,
+      } = get();
+      if (oldDocSyncEditor) {
+        if (
+          syncClientState === 'created' &&
+          oldDocSyncEditor.id === notebookId &&
+          connected
+        ) {
+          // the one we have is just fine
+          return;
+        }
+        try {
+          oldDocSyncEditor.destroy();
+        } catch (err) {
+          console.error('error destroying old docsync instance', err);
+        }
       }
+
+      const loadTimeout = setTimeout(() => {
+        set({ timedOutLoadingFromRemote: true });
+      }, LOAD_TIMEOUT_MS);
+      const docSyncEditor = createDocSyncEditor(editor, notebookId, {
+        ...options,
+        onError: captureException,
+      });
+      docSyncEditor.onConnected(() => {
+        set({ connected: true });
+      });
+      docSyncEditor.onDisconnected(() => {
+        set({ connected: false });
+      });
+      docSyncEditor.onLoaded((source) => {
+        if (source === 'local') {
+          set({ loadedFromLocal: true });
+        } else if (source === 'remote') {
+          clearTimeout(loadTimeout);
+          set({ loadedFromRemote: true });
+        }
+      });
+      docSyncEditor
+        .hasLocalChanges()
+        .pipe(take(1))
+        .subscribe(() => {
+          set({ hasLocalChanges: true });
+        });
+      set({
+        docSyncEditor,
+        notebookHref: window.location.pathname,
+        syncClientState: 'created',
+        computer: new Computer(),
+        connected: false,
+        loadedFromLocal: false,
+        loadedFromRemote: false,
+        timedOutLoadingFromRemote: false,
+        hasLocalChanges: false,
+      });
     },
     destroy: () => {
-      const { syncClientState, docSyncEditor } = get();
-      if (syncClientState === 'created') {
+      const { syncClientState, docSyncEditor, notebookHref } = get();
+      if (
+        syncClientState === 'created' &&
+        notebookHref !== window.location.pathname
+      ) {
         docSyncEditor?.disconnect();
         docSyncEditor?.destroy();
         set(initialState);

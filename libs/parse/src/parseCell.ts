@@ -47,7 +47,7 @@ const parsing = async (
   if (result.type.kind === 'type-error') {
     return new Error(formatError(defaultLocale, result.type.errorCause));
   }
-  if (type.kind !== 'anything' && type.kind !== result.type.kind) {
+  if (type.kind && type.kind !== 'anything' && type.kind !== result.type.kind) {
     return new Error(`Could not parse "${text}" into a ${type.kind}`);
   }
   try {
@@ -75,7 +75,7 @@ export function assertCellType<Kind extends CellValueType['kind']>(
   type: CellValueType,
   kind: Kind
 ): asserts type is Extract<TableCellType, { kind: Kind }> {
-  if (type.kind !== kind) {
+  if (type.kind && type.kind !== kind) {
     throw new Error(`Expected input of type ${kind}`);
   }
 }

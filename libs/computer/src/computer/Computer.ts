@@ -8,27 +8,21 @@ import FFraction from '@decipad/fraction';
 import {
   AST,
   AutocompleteName,
-  buildType as t,
   ErrSpec,
   evaluateStatement,
   ExternalDataMap,
   inferExpression,
-  inferStatement,
   isExpression,
   parseOneBlock,
   parseOneExpression,
   Result,
-  RuntimeError,
   SerializedTypes,
-  serializeResult,
   serializeType,
   Unit,
-  validateResult,
-  Value,
   InjectableExternalData,
   SerializedType,
 } from '@decipad/language';
-import { anyMappingToMap, getDefined } from '@decipad/utils';
+import { anyMappingToMap } from '@decipad/utils';
 import { dequal } from 'dequal';
 import produce from 'immer';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
@@ -40,7 +34,8 @@ import {
   map,
   shareReplay,
 } from 'rxjs/operators';
-import { makeNamesFromIds } from '../exprRefs';
+import { computeProgram } from '../compute/computeProgram';
+import { getExprRef, makeNamesFromIds } from '../exprRefs';
 import { captureException } from '../reporting';
 import type {
   ComputePanic,
@@ -53,16 +48,10 @@ import type {
   NotebookResults,
   UserParseError,
 } from '../types';
-import {
-  getAllBlockIds,
-  getDefinedSymbol,
-  getGoodBlocks,
-  getStatement,
-} from '../utils';
+import { getDefinedSymbol, getGoodBlocks } from '../utils';
 import { ComputationRealm } from './ComputationRealm';
 import { defaultComputerResults } from './defaultComputerResults';
 import { getDelayedBlockId } from './delayErrors';
-import { getVisibleVariables } from './getVisibleVariables';
 import { ParseRet, updateParse } from './parse';
 import { topologicalSort } from './topologicalSort';
 
@@ -74,92 +63,6 @@ interface ExpressionResultOptions {
 
 type WithVersion<T> = T & {
   version?: number;
-};
-
-/*
- - Skip cached stuff
- - Infer this statement
- - Evaluate the statement if it's not a type error
- */
-const computeStatement = async (
-  program: AST.Block[],
-  blockId: string,
-  realm: ComputationRealm
-): Promise<[IdentifiedResult, Value | undefined]> => {
-  const cachedResult = realm.getFromCache(blockId);
-  let value: Value | undefined;
-
-  if (cachedResult) {
-    return [getDefined(cachedResult.result), cachedResult.value];
-  }
-
-  const statement = getStatement(program, blockId);
-  const valueType = await inferStatement(
-    realm.inferContext,
-    statement,
-    undefined
-  );
-
-  if (!(valueType.errorCause != null && !valueType.functionness)) {
-    value = await evaluateStatement(realm.interpreterRealm, statement);
-  }
-
-  if (value) {
-    validateResult(valueType, value.getData());
-  }
-
-  const result: IdentifiedResult = {
-    type: 'computer-result',
-    id: blockId,
-    result: serializeResult(valueType, value?.getData()),
-    visibleVariables: getVisibleVariables(program, blockId, realm.inferContext),
-  };
-  realm.addToCache(blockId, { result, value });
-  return [result, value];
-};
-
-export const resultFromError = (
-  error: Error,
-  blockId: string
-): IdentifiedResult => {
-  // Not a user-facing error, so let's hide internal details
-  const message = error.message.replace(
-    /^panic: (.+)$/,
-    'Internal Error: $1. Please contact support'
-  );
-
-  if (!(error instanceof RuntimeError)) {
-    captureException(error);
-  }
-
-  return {
-    type: 'computer-result',
-    id: blockId,
-    result: serializeResult(t.impossible(message), null),
-  };
-};
-
-export const computeProgram = async (
-  program: AST.Block[],
-  realm: ComputationRealm
-): Promise<IdentifiedResult[]> => {
-  const results: IdentifiedResult[] = [];
-  for (const location of getAllBlockIds(program)) {
-    try {
-      // eslint-disable-next-line no-await-in-loop
-      const [result, value] = await computeStatement(program, location, realm);
-      realm.inferContext.previousStatement = result.result.type;
-      realm.interpreterRealm.previousStatementValue = value;
-
-      results.push(result);
-    } catch (err) {
-      results.push(resultFromError(err as Error, location));
-      realm.inferContext.previousStatement = undefined;
-      realm.interpreterRealm.previousStatementValue = undefined;
-    }
-  }
-
-  return results;
 };
 
 function* findNames(
@@ -184,6 +87,7 @@ function* findNames(
           kind: 'variable',
           type: serializeType(type),
           name: statement.args[0].args[0],
+          blockId: block.id,
         };
 
         if (statement.args[1].type === 'table') {
@@ -205,6 +109,7 @@ function* findNames(
           kind: 'function',
           type: serializeType(type),
           name: statement.args[0].args[0],
+          blockId: block.id,
         };
       }
     }
@@ -297,15 +202,6 @@ export class Computer {
       .subscribe(this.aggregatedParseErrors);
   }
 
-  getVariable(varName: string): Result.Result | null {
-    const { inferContext, interpreterRealm } = this.computationRealm;
-    const type = inferContext.stack.get(varName, 'global');
-    const value = interpreterRealm.stack.get(varName, 'global');
-    return type && value
-      ? { type: serializeType(type), value: value.getData() }
-      : null;
-  }
-
   getFunctionDefinition(funcName: string): AST.FunctionDefinition | undefined {
     return this.computationRealm.inferContext.functionDefinitions.get(funcName);
   }
@@ -317,6 +213,10 @@ export class Computer {
     return this.results.pipe(
       map(() => {
         return this.previouslyParsed.find((p) => {
+          if (varName === getExprRef(p.id)) {
+            return true;
+          }
+
           if (p.type === 'identified-block' && p.block.args.length > 0) {
             const symbol = getDefinedSymbol(p.block.args[0]);
             return symbol === `var:${mainIdentifier}`;
@@ -350,13 +250,6 @@ export class Computer {
     return this.results.pipe(
       map(() => this.getNamesDefined()),
       distinctUntilChanged(dequal)
-    );
-  }
-
-  getVariable$(varName: string): Observable<Result.Result | null> {
-    return this.results.pipe(
-      map(() => this.getVariable(varName)),
-      distinctUntilChanged()
     );
   }
 

@@ -1,10 +1,8 @@
 import {
-  AST,
   astNode,
   buildType as t,
   Column,
   InjectableExternalData,
-  RuntimeError,
   Scalar,
 } from '@decipad/language';
 import { AnyMapping, timeout } from '@decipad/utils';
@@ -12,25 +10,18 @@ import produce from 'immer';
 import { firstValueFrom } from 'rxjs';
 import { getExprRef } from '../exprRefs';
 import {
-  deeperProgram,
   getIdentifiedBlocks,
   getUnparsed,
-  programContainingError,
   simplifyComputeResponse,
-  simplifyInBlockResults,
   unparsedProgram,
 } from '../testUtils';
 import { ComputeRequestWithExternalData, UnparsedBlock } from '../types';
-import { ComputationRealm } from './ComputationRealm';
-import { computeProgram, Computer, resultFromError } from './Computer';
+import { Computer } from './Computer';
 
 let computer: Computer;
 beforeEach(() => {
   computer = new Computer({ requestDebounceMs: 1 });
 });
-
-const testCompute = async (program: AST.Block[]) =>
-  simplifyInBlockResults(await computeProgram(program, new ComputationRealm()));
 
 const computeOnTestComputer = async (req: ComputeRequestWithExternalData) => {
   const res = await computer.computeRequest(req);
@@ -62,31 +53,6 @@ it('retrieves syntax errors', async () => {
       ],
     })
   ).toEqual(['wrongblock -> Syntax Error']);
-});
-
-it('infers+evaluates a deep program', async () => {
-  expect(await testCompute(deeperProgram)).toMatchInlineSnapshot(`
-    Array [
-      "block-0 -> 1",
-      "block-1 -> 123",
-      "block-2 -> 2",
-      "block-3 -> 2",
-      "block-4 -> 3",
-      "block-5 -> 2",
-      "block-6 -> 2",
-    ]
-  `);
-});
-
-it('returns type errors', async () => {
-  expect(await testCompute(programContainingError)).toMatchInlineSnapshot(`
-    Array [
-      "block-0 -> 1",
-      "block-1 -> Type Error",
-      "block-2 -> 2",
-      "block-3 -> Type Error",
-    ]
-  `);
 });
 
 describe('caching', () => {
@@ -339,30 +305,6 @@ describe('tooling data', () => {
   });
 });
 
-it('creates a result from an error', () => {
-  expect(resultFromError(new RuntimeError('Message!'), 'blockid').result.type)
-    .toMatchInlineSnapshot(`
-    Object {
-      "errorCause": Object {
-        "errType": "free-form",
-        "message": "Message!",
-      },
-      "kind": "type-error",
-    }
-  `);
-
-  expect(resultFromError(new Error('panic: Message!'), 'blockid').result.type)
-    .toMatchInlineSnapshot(`
-    Object {
-      "errorCause": Object {
-        "errType": "free-form",
-        "message": "Internal Error: Message!. Please contact support",
-      },
-      "kind": "type-error",
-    }
-  `);
-});
-
 it('can extract units from text', async () => {
   await computeOnTestComputer({
     program: getUnparsed('Foo = 30cm', 'Bar = 30'),
@@ -388,15 +330,6 @@ it('can extract units from text', async () => {
   expect(units).toBeNull();
 });
 
-it('can get a specific variable', async () => {
-  await computeOnTestComputer({
-    program: getUnparsed('Foo = 30'),
-  });
-
-  const foo = await computer.getVariable('Foo');
-  expect(foo?.value?.toString()).toBe('30');
-});
-
 it('can get a expression from text in streaming mode', async () => {
   await computeOnTestComputer({
     program: getUnparsed('Time = 120 minutes'),
@@ -409,40 +342,42 @@ it('can get a expression from text in streaming mode', async () => {
   expect(firstTime?.value?.toString()).toBe('2');
 });
 
-it('can get a variable in streaming', async () => {
-  await computeOnTestComputer({
-    program: getUnparsed('Foo = 420'),
+describe('getBlockId$', () => {
+  it('can get a variable block id in streaming', async () => {
+    await computeOnTestComputer({
+      program: getUnparsed('Foo = 420'),
+    });
+
+    const fooStream = computer.getBlockId$('Foo');
+
+    const firstFoo = await firstValueFrom(fooStream);
+
+    expect(firstFoo).toBe('block-0');
   });
 
-  const fooStream = computer.getVariable$('Foo');
+  it('can get a variable block id from a table in streaming', async () => {
+    await computeOnTestComputer({
+      program: getUnparsed('C = 1', 'A = { B = 420 } '),
+    });
 
-  const firstFoo = await firstValueFrom(fooStream);
+    const fooStream = computer.getBlockId$('A.B');
 
-  expect(firstFoo?.value?.toString()).toBe('420');
-});
+    const firstFoo = await firstValueFrom(fooStream);
 
-it('can get a variable block id in streaming', async () => {
-  await computeOnTestComputer({
-    program: getUnparsed('Foo = 420'),
+    expect(firstFoo).toBe('block-1');
   });
 
-  const fooStream = computer.getBlockId$('Foo');
+  it('can find exprRefs', async () => {
+    await computeOnTestComputer({
+      program: getUnparsed('Foo = 420'),
+    });
 
-  const firstFoo = await firstValueFrom(fooStream);
+    const fooStream = computer.getBlockId$('exprRef_block_0');
 
-  expect(firstFoo).toBe('block-0');
-});
+    const firstFoo = await firstValueFrom(fooStream);
 
-it('can get a variable block id from a table in streaming', async () => {
-  await computeOnTestComputer({
-    program: getUnparsed('C = 1', 'A = { B = 420 } '),
+    expect(firstFoo).toBe('block-0');
   });
-
-  const fooStream = computer.getBlockId$('A.B');
-
-  const firstFoo = await firstValueFrom(fooStream);
-
-  expect(firstFoo).toBe('block-1');
 });
 
 it('can get a defined symbol, in block', async () => {
