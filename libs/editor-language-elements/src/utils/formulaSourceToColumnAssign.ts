@@ -1,4 +1,5 @@
 import { parseOneExpression, AST } from '@decipad/computer';
+import { astNode } from '@decipad/editor-utils';
 import type { ColumnParseReturn } from './headerToColumn';
 import { ParseError } from '../types';
 
@@ -9,7 +10,10 @@ const formulaSourceToColumn = (
   try {
     return [parseOneExpression(source), []];
   } catch (e) {
-    return [undefined, [{ elementId: blockId, error: (e as Error).message }]];
+    return [
+      astNode('noop'),
+      [{ elementId: blockId, error: (e as Error).message }],
+    ];
   }
 };
 

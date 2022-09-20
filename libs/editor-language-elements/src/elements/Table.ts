@@ -23,13 +23,13 @@ export const Table: InteractiveLanguageElement = {
       const { program: tableProgram, parseErrors: otherTableParseErrors } =
         parseElementVariableAssignment(id, name, expression);
 
-      const columnAssignPrograms = columnAssigns.map((columnAssign) => {
-        return statementToProgram(
+      const columnAssignPrograms = columnAssigns.map((columnAssign) =>
+        statementToProgram(
           columnAssign.blockId,
           columnAssign.column,
           columnAssign.parseErrors
-        );
-      });
+        )
+      );
 
       const tableRefProgram = statementToProgram(
         element.id,
