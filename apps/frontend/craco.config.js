@@ -5,7 +5,7 @@ const path = require('path');
 const { ProvidePlugin } = require('webpack');
 const TsConfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 const ModuleScopePlugin = require('react-dev-utils/ModuleScopePlugin');
-const { GenerateSW } = require('workbox-webpack-plugin');
+const serviceWorkerConfig = require('./service-worker.config');
 
 const excludePlugins = ['ForkTsCheckerWarningWebpackPlugin'];
 
@@ -43,14 +43,7 @@ module.exports = {
 
       // add service worker plugin
       if (process.env.NODE_ENV === 'production') {
-        console.log('adding Service Worker config');
-        config.plugins.push(
-          new GenerateSW({
-            dontCacheBustURLsMatching: /\/static\/js\/[^.]+\.[^.]+\.chunk\.js/,
-            cleanupOutdatedCaches: true,
-            maximumFileSizeToCacheInBytes: 4_000_000,
-          })
-        );
+        config.plugins.push(serviceWorkerConfig());
       }
 
       // Configure babel-loader to handle workspace projects as well.
@@ -106,8 +99,6 @@ module.exports = {
         'react/jsx-runtime.js': 'react/jsx-runtime',
         'react/jsx-dev-runtime.js': 'react/jsx-dev-runtime',
       };
-
-      console.log(config);
 
       return config;
     },

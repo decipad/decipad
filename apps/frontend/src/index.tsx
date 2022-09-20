@@ -41,3 +41,12 @@ if (container) {
 // to log results (for example: reportWebVitals(console.log))
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
 reportWebVitals();
+
+// Service-worker
+if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+  window.addEventListener('load', () => {
+    // eslint-disable-next-line no-console
+    console.log('registering service worker...');
+    navigator.serviceWorker.register('/service-worker.js');
+  });
+}
