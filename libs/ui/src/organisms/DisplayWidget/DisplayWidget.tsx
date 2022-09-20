@@ -9,6 +9,13 @@ import {
   Identifier,
 } from '../AutoCompleteMenu/AutoCompleteMenu';
 
+const wrapperStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 4,
+  position: 'relative',
+});
+
 const triggerStyles = css({
   width: '100%',
   borderRadius: 8,
@@ -60,14 +67,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
 
   return (
     <>
-      <div
-        css={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 4,
-          position: 'relative',
-        }}
-      >
+      <div css={wrapperStyles}>
         <div css={{ height: 20, width: 20 }}>
           <Bolt />
         </div>
