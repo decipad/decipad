@@ -21,6 +21,7 @@ import {
   getNodeString,
   insertText,
   getNextNode,
+  getEndPoint,
 } from '@udecode/plate';
 import {
   ComponentProps,
@@ -162,9 +163,10 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
           at: nextPath,
         }
       );
-      select(editor, getStartPoint(editor, nextPath));
+      select(editor, getEndPoint(editor, nextPath));
     } else {
       insertText(editor, '/', { at: path });
+      select(editor, getEndPoint(editor, path));
     }
   }, [editor, element]);
 
