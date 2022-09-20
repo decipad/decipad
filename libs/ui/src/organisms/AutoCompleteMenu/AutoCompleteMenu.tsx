@@ -1,24 +1,16 @@
-import { identifierRegExpGlobal } from '@decipad/computer';
 import { useWindowListener } from '@decipad/react-utils';
+import { last } from '@decipad/utils';
 import { css } from '@emotion/react';
-import {
-  ComponentProps,
-  FC,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { groupBy } from 'lodash';
+import { ComponentProps, FC, useCallback, useMemo, useState } from 'react';
 import { AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import { cssVar, mediumShadow, white } from '../../primitives';
 
-type AutoCompleteGroup = Omit<
-  ComponentProps<typeof AutoCompleteMenuGroup>,
+type AutoCompleteItem = Omit<
+  ComponentProps<typeof AutoCompleteMenuItem>,
   'children'
-> & {
-  readonly items: ReadonlyArray<Identifier>;
-};
+>;
 
 const styles = css({
   display: 'flex',
@@ -64,90 +56,74 @@ export const AutoCompleteMenu = ({
   identifiers,
   onExecuteItem,
 }: AutoCompleteMenuProps): ReturnType<FC> => {
-  const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(
-    () => [
-      {
-        title: 'Variables',
-        items: identifiers
-          .filter((i) => i.kind === 'variable' || i.kind === 'function')
-          .map((i) => ({
-            identifier: i.identifier,
-            kind: 'variable' as const,
-            type: i.type,
-          })),
-      },
-    ],
+  const items: ReadonlyArray<AutoCompleteItem> = useMemo(
+    () =>
+      identifiers
+        .filter((i) => i.kind === 'variable' || i.kind === 'function')
+        .map((i) => ({
+          identifier: i.identifier,
+          kind: i.kind,
+          type: i.type,
+        })),
     [identifiers]
   );
-  const groupsWithItemsFiltered = useMemo(
-    () =>
-      identifierRegExpGlobal.test(search)
-        ? groups.map(({ items, title, ...group }) => {
-            const matchingItems = items.filter(({ identifier }) =>
-              [identifier].some((term) => {
-                return term.toLowerCase().includes(search.toLowerCase());
-              })
-            );
-            return groups.length === 1
-              ? { ...group, matchingItems }
-              : { ...group, title, matchingItems };
-          })
-        : groups.map(({ items, title, ...group }) => {
-            const matchingItems = items;
-            return { ...group, title, matchingItems };
-          }),
-    [search, groups]
-  );
 
-  const [matchingIdentifiers, setMathingIdentifiers] = useState(
-    groupsWithItemsFiltered
-      .flatMap(({ matchingItems }) => matchingItems)
-      .map(({ identifier }) => identifier)
-  );
+  const filteredItems = useMemo(() => {
+    let matchingItems: ReadonlyArray<AutoCompleteItem> = [];
 
-  useEffect(() => {
-    setMathingIdentifiers(
-      groupsWithItemsFiltered
-        .flatMap(({ matchingItems }) => matchingItems)
-        .map(({ identifier }) => identifier)
-    );
-  }, [search, groupsWithItemsFiltered]);
+    if (/^[a-z0-9]+$/i.test(search)) {
+      matchingItems = items.filter(({ identifier }) =>
+        identifier.toLowerCase().includes(search.toLowerCase())
+      );
+    }
+
+    if (!matchingItems.length) {
+      matchingItems = items;
+    }
+
+    return matchingItems;
+  }, [search, items]);
 
   // AutoCompleteMenuItems do not use real browser focus, see their docs
   const [focusedItem, setFocusedItem] = useState<string>();
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
+      const itemIndex = (item: string | undefined, otherwise: number) =>
+        item
+          ? filteredItems.findIndex((f) => f.identifier === item)
+          : otherwise;
+
       switch (true) {
         case event.key === 'ArrowDown' && !event.shiftKey:
-          const newFocusedItem =
-            matchingIdentifiers[
-              (focusedItem ? matchingIdentifiers.indexOf(focusedItem) : -1) + 1
-            ] ?? matchingIdentifiers[0];
-          setFocusedItem(newFocusedItem);
+          setFocusedItem((currentlyFocused) => {
+            const nextItem = filteredItems[itemIndex(currentlyFocused, -1) + 1];
+            return (nextItem ?? filteredItems[0]).identifier;
+          });
           event.stopPropagation();
           event.preventDefault();
           break;
+
         case event.key === 'ArrowUp' && !event.shiftKey:
-          setFocusedItem(
-            matchingIdentifiers[
-              (focusedItem
-                ? matchingIdentifiers.indexOf(focusedItem)
-                : matchingIdentifiers.length) - 1
-            ] ?? matchingIdentifiers.slice(-1)[0]
-          );
+          setFocusedItem((currentlyFocused) => {
+            const prevItem =
+              filteredItems[
+                itemIndex(currentlyFocused, filteredItems.length) - 1
+              ];
+            return (prevItem ?? last(filteredItems)).identifier;
+          });
           event.stopPropagation();
           event.preventDefault();
           break;
       }
     },
-    [focusedItem, matchingIdentifiers]
+    [filteredItems]
   );
   useWindowListener('keydown', onKeyDown, true);
 
-  const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
+  const menuGroups = groupBy(filteredItems, (item) => item.kind);
 
-  return allItems.length ? (
+  return (
     <span css={{ position: 'relative' }} className="test-auto-complete-menu">
       <div
         contentEditable={false}
@@ -156,22 +132,23 @@ export const AutoCompleteMenu = ({
         css={styles}
       >
         <div css={mainStyles}>
-          {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
-            matchingItems.length ? (
-              <AutoCompleteMenuGroup key={i} {...group}>
-                {matchingItems.map(({ ...item }) => (
-                  <AutoCompleteMenuItem
-                    {...item}
-                    key={item.identifier}
-                    focused={focusedItem === item.identifier}
-                    onExecute={() => onExecuteItem?.(item)}
-                  />
-                ))}
-              </AutoCompleteMenuGroup>
-            ) : null
-          )}
+          {Object.values(menuGroups).map((group, i) => (
+            <AutoCompleteMenuGroup
+              key={i}
+              title={group[0].kind === 'function' ? 'Functions' : 'Variables'}
+            >
+              {group.map((item) => (
+                <AutoCompleteMenuItem
+                  {...item}
+                  key={item.identifier}
+                  focused={focusedItem === item.identifier}
+                  onExecute={() => onExecuteItem?.(item)}
+                />
+              ))}
+            </AutoCompleteMenuGroup>
+          ))}
         </div>
       </div>
     </span>
-  ) : null;
+  );
 };

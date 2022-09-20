@@ -30,7 +30,7 @@ const textStyles = css({
 });
 
 interface AutoCompleteMenuItemProps {
-  readonly kind: string;
+  readonly kind: 'variable' | 'function';
   readonly identifier: string;
   readonly type: string;
 

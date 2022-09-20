@@ -4,7 +4,7 @@ import { AutoCompleteMenuItem } from './AutoCompleteMenuItem';
 
 const args = {
   title: 'Title',
-  kind: 'variable',
+  kind: 'variable' as const,
   identifier: 'MyVariable',
   type: 'number',
 };
