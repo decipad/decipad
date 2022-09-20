@@ -1,9 +1,13 @@
 import { css } from '@emotion/react';
-import { black, p14Medium, yellow500 } from '../../primitives';
+import { black, p18Regular, yellow500 } from '../../primitives';
 
-const updatePromptStyles = css(p14Medium, {
+const updatePromptStyles = css(p18Regular, {
   backgroundColor: yellow500.rgb,
   color: black.rgb,
+});
+
+const updatePromptLinkStyles = css(p18Regular, {
+  textDecoration: 'underline',
 });
 
 interface UpdatePromptProps {
@@ -12,12 +16,11 @@ interface UpdatePromptProps {
 
 export const UpdatePrompt = ({ onReload }: UpdatePromptProps) => {
   return (
-    <span css={updatePromptStyles}>
-      There is a new version of Deci available.{' '}
-      <a href="/" onClick={onReload}>
-        Click here
-      </a>{' '}
-      to update.
-    </span>
+    <div css={updatePromptStyles}>
+      There is a new version of Deci available.
+      <a css={updatePromptLinkStyles} href="/" onClick={onReload}>
+        Click here to update
+      </a>
+    </div>
   );
 };
