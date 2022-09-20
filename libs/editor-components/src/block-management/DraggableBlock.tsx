@@ -3,6 +3,7 @@ import {
   MyElement,
   MyReactEditor,
   useTEditorRef,
+  futureElementId,
   ELEMENT_PARAGRAPH,
   ParagraphElement,
 } from '@decipad/editor-types';
@@ -18,6 +19,8 @@ import {
   setSelection,
   useDndBlock,
   getNodeString,
+  insertText,
+  getNextNode,
 } from '@udecode/plate';
 import {
   ComponentProps,
@@ -122,9 +125,10 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
     insertNodes(
       editor,
       {
+        id: futureElementId,
         type: ELEMENT_PARAGRAPH,
         children: [{ text: '' }],
-      } as unknown as ParagraphElement,
+      } as ParagraphElement,
       {
         at: path,
       }
@@ -135,11 +139,34 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   const onPlus = useCallback(() => {
     const value = getNodeString(element);
     const isParagraph = element.type === ELEMENT_PARAGRAPH;
+    const path = findNodePath(editor, element);
 
-    if (value || !isParagraph) onAdd();
+    const createNewParagraph = value || !isParagraph;
 
-    editor.insertText('/');
-  }, [editor, element, onAdd]);
+    if (!path) return;
+    if (value === '/') return;
+
+    if (createNewParagraph) {
+      const nextNode = getNextNode(editor, { at: path });
+      const [, nextPath] = nextNode || [];
+      if (!nextPath) return;
+
+      insertNodes(
+        editor,
+        {
+          id: futureElementId,
+          type: ELEMENT_PARAGRAPH,
+          children: [{ text: '/' }],
+        } as ParagraphElement,
+        {
+          at: nextPath,
+        }
+      );
+      select(editor, getStartPoint(editor, nextPath));
+    } else {
+      insertText(editor, '/', { at: path });
+    }
+  }, [editor, element]);
 
   const onCopyHref = useCallback(() => {
     const url = new URL(window.location.toString());
