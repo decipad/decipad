@@ -23,7 +23,7 @@ export const UpdatesHandler = () => {
 
   useEffect(() => {
     let registration: ServiceWorkerRegistration | undefined;
-    if ('serviceWorker' in navigator) {
+    if (!foundUpdate && 'serviceWorker' in navigator) {
       (async () => {
         registration = await navigator.serviceWorker.getRegistration();
         if (registration) {
@@ -37,7 +37,7 @@ export const UpdatesHandler = () => {
         registration.removeEventListener('updatefound', onUpdateFound);
       }
     };
-  }, [onUpdateFound]);
+  }, [foundUpdate, onUpdateFound]);
 
   useEffect(() => {
     const interval = setInterval(async () => {
