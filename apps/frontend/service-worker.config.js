@@ -2,7 +2,6 @@ const { GenerateSW } = require('workbox-webpack-plugin');
 
 module.exports = () =>
   new GenerateSW({
-    mode: 'development',
     chunks: [
       'app-with-meta',
       'workspaces',
