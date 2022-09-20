@@ -1,11 +1,14 @@
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useEffect } from 'react';
 import { css } from '@emotion/react';
+import { useFocused, useSelected } from 'slate-react';
 import { formatResultPreview } from '@decipad/format';
 import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
-import { MenuItem } from '../../atoms';
-import { MenuList } from '../../molecules';
 import { grey100, grey200, p16Regular, p32Medium } from '../../primitives';
 import { Bolt } from '../../icons';
+import {
+  AutoCompleteMenu,
+  Identifier,
+} from '../AutoCompleteMenu/AutoCompleteMenu';
 
 const triggerStyles = css({
   width: '100%',
@@ -18,6 +21,10 @@ const triggerStyles = css({
   display: 'flex',
   alignItems: 'center',
   transition: 'all 0.2s ease-in-out',
+  backgroundColor: grey100.rgb,
+  ':hover': {
+    backgroundColor: grey200.rgb,
+  },
 });
 
 interface DropdownWidgetOptions {
@@ -48,9 +55,24 @@ export const DisplayWidgetDropdown: FC<DisplayWidgetDropdownProps> = ({
   readOnly,
   children,
 }) => {
+  const selected = useSelected();
+  const focused = useFocused();
+
+  // Avoids flickers, if the user clicked away when menu is open,
+  // the state still thinks it is open, so if the user clicked again,
+  // the menu would open and instanly close.
+  useEffect(() => {
+    if (!(selected && focused)) {
+      onChangeOpen(false);
+    }
+  }, [selected, focused, onChangeOpen]);
+
+  const showMenu = openMenu && selected && focused;
+
   if (readOnly) {
     return <div css={triggerStyles}>{children}</div>;
   }
+
   return (
     <>
       <div
@@ -58,6 +80,7 @@ export const DisplayWidgetDropdown: FC<DisplayWidgetDropdownProps> = ({
           display: 'flex',
           alignItems: 'center',
           gap: 4,
+          position: 'relative',
         }}
       >
         <div css={{ height: 20, width: 20 }}>
@@ -68,34 +91,25 @@ export const DisplayWidgetDropdown: FC<DisplayWidgetDropdownProps> = ({
         </span>
       </div>
       {children}
-      <MenuList
-        root
-        open={openMenu}
-        onChangeOpen={onChangeOpen}
-        side="bottom"
-        trigger={
-          <div
-            css={[
-              triggerStyles,
-              {
-                backgroundColor: grey100.rgb,
-                ':hover': {
-                  backgroundColor: grey200.rgb,
-                },
-              },
-            ]}
-          >
-            {lineResult?.result && (
-              <span css={p32Medium}>{formatResultPreview(lineResult.result)}</span>
-            )}
-          </div>
-        }
-        dropdown
-      >
-        {dropdownContent.map((v) => (
-          <MenuItem onSelect={() => setSelectedId(v.id)}>{v.text}</MenuItem>
-        ))}
-      </MenuList>
+      <div css={triggerStyles} onClick={() => onChangeOpen(!openMenu)}>
+        {lineResult?.result && (
+          <span css={p32Medium}>{formatResultPreview(lineResult.result)}</span>
+        )}
+      </div>
+      {showMenu && (
+        <AutoCompleteMenu
+          top={false}
+          identifiers={dropdownContent.map<Identifier>((item) => ({
+            kind: 'variable',
+            identifier: item.text,
+            type: item.id,
+          }))}
+          onExecuteItem={(i) => {
+            setSelectedId(i.type);
+            onChangeOpen(false);
+          }}
+        />
+      )}
     </>
   );
 };

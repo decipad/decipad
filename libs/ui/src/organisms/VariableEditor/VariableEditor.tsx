@@ -61,7 +61,6 @@ const widgetWrapperStyles = css({
 const headerWrapperStyles = css({
   display: 'inline-flex',
   gridAutoColumns: 'auto',
-  overflow: 'hidden',
   minWidth: 0,
   gap: '4px',
 });
