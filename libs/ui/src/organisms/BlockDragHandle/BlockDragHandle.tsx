@@ -71,6 +71,7 @@ export const BlockDragHandle = ({
 
   const menuButton = (
     <button
+      data-testid="drag-handle"
       onMouseEnter={setHovered}
       onMouseLeave={setNotHovered}
       onClick={() => onDelete !== false && onChangeMenuOpen(!menuOpen)}
