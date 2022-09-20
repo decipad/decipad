@@ -20,7 +20,7 @@ export const tableExpression = (
     getDefined(firstColumn.expression)
   );
   return {
-    id: table.id,
+    id: getDefined(firstColumn.elementId),
     name: tableName,
     expression: astNode('table', firstColumnNode),
     columnAssigns: restColumns.map((col) =>

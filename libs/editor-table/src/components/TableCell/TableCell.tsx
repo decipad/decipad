@@ -5,11 +5,14 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { isElementOfType, useSelection } from '@decipad/editor-utils';
+import {
+  isElementOfType,
+  useSelection,
+  useTableColumnFormulaResultForElement,
+} from '@decipad/editor-utils';
 import {
   useComputer,
   useInteractiveElementParseError,
-  useTableColumnFormulaResultForElement,
 } from '@decipad/react-contexts';
 import {
   CodeResult,
@@ -61,6 +64,8 @@ export const TableCell: PlateComponent = ({
   }
 
   const formulaResult = useTableColumnFormulaResultForElement(element);
+
+  console.log({ formulaResult });
 
   // series
   const cellType = useCellType(element);

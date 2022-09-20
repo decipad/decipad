@@ -27,6 +27,6 @@ export function formulaSourceToColumnAssign(
     parseErrors,
     expression: exp,
     columnName,
-    columnFormulaBlockId,
+    elementId: columnFormulaBlockId,
   };
 }

@@ -29,7 +29,7 @@ export interface ColumnParseReturn {
   parseErrors: ParseError[];
   expression?: AST.Expression;
   columnName: string;
-  columnFormulaBlockId?: string;
+  elementId?: string;
 }
 
 const tableFormulaColumnToColumn = ({
@@ -81,6 +81,7 @@ const seriesColumnToColumn = async ({
     dataRows.length
   );
   return {
+    elementId: th.id,
     expression,
     columnName: getNodeString(th),
     parseErrors: [],
@@ -136,6 +137,7 @@ const dataColumnToColumn = async ({
     expression,
     parseErrors,
     columnName: getNodeString(th),
+    elementId: th.id,
   };
 };
 

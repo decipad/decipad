@@ -18,13 +18,16 @@ function formulaResult$(
   columnIndex: number,
   rowIndex?: number
 ): Observable<Result.Result | null> {
+  console.log('formulaResult$', blockId);
   return computer.results.pipe(
     map((computeRes) => {
       const table = computeRes.blockResults[blockId]?.result as
-        | Result.Result<'table'>
+        | Result.Result<'table' | 'type-error'>
         | undefined;
+      console.log(table);
 
-      if (table == null || table.type.kind !== 'table') {
+      const kind = table?.type.kind;
+      if (kind !== 'table' && kind !== 'type-error') {
         return null;
       }
       return table;

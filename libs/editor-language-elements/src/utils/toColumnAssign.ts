@@ -1,5 +1,4 @@
 import { astNode } from '@decipad/editor-utils';
-import { getDefined } from '@decipad/utils';
 import { ColumnAssign } from './getTableAstNodeFromTableElement';
 import { ColumnParseReturn } from './headerToColumn';
 
@@ -9,13 +8,15 @@ export const toColumnAssign = (
   column: ColumnParseReturn
 ): ColumnAssign => {
   return {
-    blockId: column.columnFormulaBlockId ?? tableBlockId,
-    column: astNode(
-      'table-column-assign',
-      astNode('tablepartialdef', tableName),
-      astNode('coldef', column.columnName),
-      getDefined(column.expression)
-    ),
+    blockId: column.elementId ?? tableBlockId,
+    column:
+      column.expression &&
+      astNode(
+        'table-column-assign',
+        astNode('tablepartialdef', tableName),
+        astNode('coldef', column.columnName),
+        column.expression
+      ),
     parseErrors: column.parseErrors,
   };
 };
