@@ -17,7 +17,10 @@ export const UpdatesHandler = () => {
         </a>{' '}
         to update.
       </span>,
-      'info'
+      'info',
+      {
+        autoDismiss: false,
+      }
     );
   }, [onReload, toast]);
 
