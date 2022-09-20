@@ -2,6 +2,7 @@ import { useToast } from '@decipad/toast';
 import { UpdatePrompt } from '@decipad/ui';
 import { useCallback, useEffect, useState } from 'react';
 
+const initialTimeoutMs = 10_000;
 const checkForUpdatesIntervalMs = 60_000;
 
 export const UpdatesHandler = () => {
@@ -39,18 +40,25 @@ export const UpdatesHandler = () => {
     };
   }, [foundUpdate, onUpdateFound]);
 
+  const tryToUpdate = useCallback(async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (registration) {
+      registration.update();
+    }
+  }, []);
+
   useEffect(() => {
     const interval = setInterval(async () => {
       if (!foundUpdate) {
-        const registration = await navigator.serviceWorker.getRegistration();
-        if (registration) {
-          registration.update();
-        }
+        tryToUpdate();
       }
     }, checkForUpdatesIntervalMs);
 
+    setTimeout(tryToUpdate, initialTimeoutMs);
+    tryToUpdate();
+
     return () => clearInterval(interval);
-  }, [foundUpdate]);
+  }, [foundUpdate, tryToUpdate]);
 
   return <></>;
 };
