@@ -12,7 +12,7 @@ export const UpdatesHandler = () => {
   }, []);
 
   const onUpdateFound = useCallback(() => {
-    toast(<UpdatePrompt onReload={onReload} />, 'info', {
+    toast(<UpdatePrompt onReload={onReload} />, 'warning', {
       autoDismiss: false,
     });
   }, [onReload, toast]);
