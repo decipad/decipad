@@ -5,10 +5,12 @@ interface UpdatePromptProps {
 export const UpdatePrompt = ({ onReload }: UpdatePromptProps) => {
   return (
     <div>
-      There is a new version of Deci available.
-      <a href="/" onClick={onReload}>
-        Click here to update
-      </a>
+      <p>There is a new version of Deci available.</p>
+      <p>
+        <a href="/" onClick={onReload}>
+          Click here to update
+        </a>
+      </p>
     </div>
   );
 };

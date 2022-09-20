@@ -2,7 +2,7 @@ import { useToast } from '@decipad/toast';
 import { UpdatePrompt } from '@decipad/ui';
 import { useCallback, useEffect, useState } from 'react';
 
-const checkForUpdatesIntervalMs = 10000;
+const checkForUpdatesIntervalMs = 60_000;
 
 export const UpdatesHandler = () => {
   const toast = useToast();
