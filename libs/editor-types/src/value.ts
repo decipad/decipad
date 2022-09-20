@@ -250,7 +250,6 @@ export type MyValue = [
     | EvalElement
     | ImageElement
     | MediaEmbedElement
-    | CodeBlockElement
     | CodeLineElement
     | DeprecatedCodeBlockElement
     | UnorderedListElement

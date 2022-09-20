@@ -164,7 +164,6 @@ export type InteractiveElement =
   | LiveConnectionElement
   | PlotElement
   | EvalElement
-  | InputElement
   | DisplayElement
   | DeprecatedInputElement
   | VariableDefinitionElement;
