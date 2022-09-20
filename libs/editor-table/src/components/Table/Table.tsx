@@ -67,54 +67,50 @@ export const Table: PlateComponent = withProviders([
 
   return (
     (!deleted && (
-      <div
+      <DraggableBlock
+        element={element}
+        blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
+        onDelete={() => {
+          setDeleted(true);
+          onDelete();
+        }}
         {...attributes}
-        contentEditable={true}
         suppressContentEditableWarning
         id={blockId}
       >
-        <DraggableBlock
-          element={element}
-          blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
-          onDelete={() => {
-            setDeleted(true);
-            onDelete();
-          }}
-        >
-          <EditorTableContext.Provider value={contextValue}>
-            <TableDndProvider editor={editor} table={element}>
-              <organisms.EditorTable
-                onChangeIcon={saveIcon}
-                onChangeColor={saveColor}
-                icon={(element.icon ?? 'Table') as UserIconKey}
-                color={(element.color ?? 'Catskill') as AvailableSwatchColor}
-                onAddRow={onAddRow}
-                onAddColumn={onAddColumn}
-                columns={columns}
-                tableWidth={wideTable ? 'WIDE' : 'SLIM'}
-                isSelectingCell={!!selectedCells}
-                hiddenRowCount={
-                  isCollapsed
-                    ? Math.max(0, rowCount - MAX_UNCOLLAPSED_TABLE_ROWS)
-                    : 0
-                }
-                setCollapsed={setCollapsed}
-                smartRow={
-                  <SmartRow
-                    onAggregationTypeNameChange={onChangeColumnAggregation}
-                    aggregationTypeNames={headers.map((h) => h.aggregation)}
-                    tableName={name}
-                    tablePath={tablePath}
-                    columns={columns}
-                  />
-                }
-              >
-                {children}
-              </organisms.EditorTable>
-            </TableDndProvider>
-          </EditorTableContext.Provider>
-        </DraggableBlock>
-      </div>
+        <EditorTableContext.Provider value={contextValue}>
+          <TableDndProvider editor={editor} table={element}>
+            <organisms.EditorTable
+              onChangeIcon={saveIcon}
+              onChangeColor={saveColor}
+              icon={(element.icon ?? 'Table') as UserIconKey}
+              color={(element.color ?? 'Catskill') as AvailableSwatchColor}
+              onAddRow={onAddRow}
+              onAddColumn={onAddColumn}
+              columns={columns}
+              tableWidth={wideTable ? 'WIDE' : 'SLIM'}
+              isSelectingCell={!!selectedCells}
+              hiddenRowCount={
+                isCollapsed
+                  ? Math.max(0, rowCount - MAX_UNCOLLAPSED_TABLE_ROWS)
+                  : 0
+              }
+              setCollapsed={setCollapsed}
+              smartRow={
+                <SmartRow
+                  onAggregationTypeNameChange={onChangeColumnAggregation}
+                  aggregationTypeNames={headers.map((h) => h.aggregation)}
+                  tableName={name}
+                  tablePath={tablePath}
+                  columns={columns}
+                />
+              }
+            >
+              {children}
+            </organisms.EditorTable>
+          </TableDndProvider>
+        </EditorTableContext.Provider>
+      </DraggableBlock>
     )) ||
     null
   );

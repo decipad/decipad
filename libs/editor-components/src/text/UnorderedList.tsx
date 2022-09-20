@@ -12,10 +12,8 @@ export const UnorderedList: PlateComponent = ({
   }
 
   return (
-    <div {...attributes}>
-      <DraggableBlock blockKind="list" element={element}>
-        <molecules.UnorderedList>{children}</molecules.UnorderedList>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock blockKind="list" element={element} {...attributes}>
+      <molecules.UnorderedList>{children}</molecules.UnorderedList>
+    </DraggableBlock>
   );
 };

@@ -12,10 +12,8 @@ export const OrderedList: PlateComponent = ({
   }
 
   return (
-    <div {...attributes}>
-      <DraggableBlock blockKind="list" element={element}>
-        <molecules.OrderedList>{children}</molecules.OrderedList>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock blockKind="list" element={element} {...attributes}>
+      <molecules.OrderedList>{children}</molecules.OrderedList>
+    </DraggableBlock>
   );
 };

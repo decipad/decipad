@@ -27,11 +27,6 @@ import { DateEditor } from './DateEditor';
 
 const leftBarSize = 6;
 
-const spacingStyles = css({
-  display: 'flex',
-  gap: '8px',
-});
-
 const wrapperStyles = (color: string) =>
   css({
     // Because `borderImage` with a linear gradient and `borderRadius` cannot
@@ -162,49 +157,44 @@ export const VariableEditor = ({
   );
 
   return (
-    <div css={spacingStyles}>
-      <div css={wrapperStyles(baseSwatches[color].rgb)}>
-        <div css={widgetWrapperStyles}>
-          <div css={headerWrapperStyles}>
-            <>
-              <div css={variableNameStyles}>{childrenArray[0]}</div>
+    <div css={wrapperStyles(baseSwatches[color].rgb)}>
+      <div css={widgetWrapperStyles}>
+        <div css={headerWrapperStyles}>
+          <>
+            <div css={variableNameStyles}>{childrenArray[0]}</div>
+            {!readOnly && (
+              <span contentEditable={false} css={iconWrapperStyles}>
+                <Icon />
+              </span>
+            )}
+            <div contentEditable={false} css={iconWrapperStyles}>
               {!readOnly && (
-                <span contentEditable={false} css={iconWrapperStyles}>
-                  <Icon />
-                </span>
+                // TS can't tell which variant of the union type that composes VariableEditorMenu
+                // is being used at any given moment but we're using these type definitions on
+                // VariableEditor's typings, so we know things will be ok in the end, we just need
+                // TS to shut up.
+                <VariableEditorMenu
+                  {...(menuProps as ComponentProps<typeof VariableEditorMenu>)}
+                  trigger={
+                    <button css={buttonWrapperStyles}>
+                      <Ellipsis />
+                    </button>
+                  }
+                  type={type}
+                  onChangeType={onChangeType}
+                />
               )}
-              <div contentEditable={false} css={iconWrapperStyles}>
-                {!readOnly && (
-                  // TS can't tell which variant of the union type that composes VariableEditorMenu
-                  // is being used at any given moment but we're using these type definitions on
-                  // VariableEditor's typings, so we know things will be ok in the end, we just need
-                  // TS to shut up.
-                  <VariableEditorMenu
-                    {...(menuProps as ComponentProps<
-                      typeof VariableEditorMenu
-                    >)}
-                    trigger={
-                      <button css={buttonWrapperStyles}>
-                        <Ellipsis />
-                      </button>
-                    }
-                    type={type}
-                    onChangeType={onChangeType}
-                  />
-                )}
-              </div>
-            </>
-          </div>
-          <EditorComponent
-            type={type}
-            value={value}
-            onChangeValue={onChangeValue}
-          >
-            {childrenArray.slice(1)}
-          </EditorComponent>
+            </div>
+          </>
         </div>
+        <EditorComponent
+          type={type}
+          value={value}
+          onChangeValue={onChangeValue}
+        >
+          {childrenArray.slice(1)}
+        </EditorComponent>
       </div>
-      {!readOnly && <AddNew onAdd={onAdd}></AddNew>}
     </div>
   );
 };

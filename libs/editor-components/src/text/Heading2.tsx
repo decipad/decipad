@@ -8,10 +8,8 @@ export const Heading2: PlateComponent = ({ attributes, children, element }) => {
   }
 
   return (
-    <div {...attributes}>
-      <DraggableBlock blockKind="heading2" element={element}>
-        <atoms.Heading2 Heading="h3">{children}</atoms.Heading2>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock blockKind="heading2" element={element} {...attributes}>
+      <atoms.Heading2 Heading="h3">{children}</atoms.Heading2>
+    </DraggableBlock>
   );
 };

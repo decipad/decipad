@@ -11,10 +11,8 @@ export const Blockquote: PlateComponent = ({
   assertElementType(element, 'blockquote');
 
   return (
-    <div {...attributes}>
-      <DraggableBlock blockKind="blockquote" element={element}>
-        <atoms.Blockquote>{children}</atoms.Blockquote>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock blockKind="blockquote" element={element} {...attributes}>
+      <atoms.Blockquote>{children}</atoms.Blockquote>
+    </DraggableBlock>
   );
 };

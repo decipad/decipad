@@ -38,6 +38,7 @@ import { useDnd, UseDndNodeOptions } from '../utils/useDnd';
 type DraggableBlockProps = {
   readonly element: MyElement;
   readonly children: ReactNode;
+  readonly [key: string]: unknown; // For organisms.DraggableBlock
 } & Pick<
   ComponentProps<typeof organisms.DraggableBlock>,
   'blockKind' | 'onDelete'
@@ -143,16 +144,15 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   }
   if (readOnly) {
     return (
-      <div
+      <atoms.EditorBlock
+        {...props}
         contentEditable={
           !readOnly || alwaysWritableElementTypes.includes(element.type)
         }
         suppressContentEditableWarning
       >
-        <atoms.EditorBlock blockKind={props.blockKind}>
-          <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
-        </atoms.EditorBlock>
-      </div>
+        <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
+      </atoms.EditorBlock>
     );
   }
 

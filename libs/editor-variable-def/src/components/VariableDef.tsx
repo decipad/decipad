@@ -184,47 +184,44 @@ export const VariableDef: PlateComponent = ({
   const { color } = element.children[0];
 
   return (
-    <div
-      {...attributes}
+    <DraggableBlock
+      blockKind="interactive"
+      element={element}
+      onDelete={onDelete}
+      accept={isHorizontal ? ELEMENT_VARIABLE_DEF : undefined}
+      getAxis={getAxis}
+      onDrop={onDrop}
       contentEditable={true}
       suppressContentEditableWarning
       id={element.id}
+      {...attributes}
     >
-      <DraggableBlock
-        blockKind="interactive"
-        element={element}
+      <organisms.VariableEditor
+        variant={element.variant}
         onDelete={onDelete}
-        accept={isHorizontal ? ELEMENT_VARIABLE_DEF : undefined}
-        getAxis={getAxis}
-        onDrop={onDrop}
+        onCopy={onCopy}
+        onAdd={onAdd}
+        onChangeMax={onChangeMax}
+        onChangeMin={onChangeMin}
+        onChangeStep={onChangeStep}
+        max={
+          element.variant === 'slider' ? element.children[2]?.max : undefined
+        }
+        min={
+          element.variant === 'slider' ? element.children[2]?.min : undefined
+        }
+        step={
+          element.variant === 'slider' ? element.children[2]?.step : undefined
+        }
+        color={color as AvailableSwatchColor}
+        readOnly={readOnly}
+        type={element.coerceToType ?? inferredType}
+        onChangeType={onChangeType}
+        value={getNodeString(element.children[1])}
+        onChangeValue={onChangeValue}
       >
-        <organisms.VariableEditor
-          variant={element.variant}
-          onDelete={onDelete}
-          onCopy={onCopy}
-          onAdd={onAdd}
-          onChangeMax={onChangeMax}
-          onChangeMin={onChangeMin}
-          onChangeStep={onChangeStep}
-          max={
-            element.variant === 'slider' ? element.children[2]?.max : undefined
-          }
-          min={
-            element.variant === 'slider' ? element.children[2]?.min : undefined
-          }
-          step={
-            element.variant === 'slider' ? element.children[2]?.step : undefined
-          }
-          color={color as AvailableSwatchColor}
-          readOnly={readOnly}
-          type={element.coerceToType ?? inferredType}
-          onChangeType={onChangeType}
-          value={getNodeString(element.children[1])}
-          onChangeValue={onChangeValue}
-        >
-          {children}
-        </organisms.VariableEditor>
-      </DraggableBlock>
-    </div>
+        {children}
+      </organisms.VariableEditor>
+    </DraggableBlock>
   );
 };

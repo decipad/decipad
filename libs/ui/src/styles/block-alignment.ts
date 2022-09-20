@@ -1,4 +1,5 @@
 import {
+  display,
   h1,
   h2,
   p14Medium,
@@ -11,9 +12,11 @@ interface StyleData {
   spacingTop?: string;
   spacingBottom?: string;
   typography?: TypographyStyles;
-  height?: string;
 }
 
+export const title: StyleData = {
+  typography: display,
+};
 export const paragraph: StyleData = {
   typography: p16Regular,
 };

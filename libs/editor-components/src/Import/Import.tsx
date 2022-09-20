@@ -75,14 +75,12 @@ export const Import: PlateComponent = ({ attributes, element }) => {
   }, [computer, editor, element, path, result]);
 
   return (
-    <div {...attributes}>
-      <DraggableBlock blockKind="paragraph" element={element}>
-        <molecules.Import
-          url={element.url}
-          fetching={fetching}
-          error={error}
-        ></molecules.Import>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock blockKind="paragraph" element={element} {...attributes}>
+      <molecules.Import
+        url={element.url}
+        fetching={fetching}
+        error={error}
+      ></molecules.Import>
+    </DraggableBlock>
   );
 };

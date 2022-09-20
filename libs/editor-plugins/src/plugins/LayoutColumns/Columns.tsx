@@ -11,10 +11,8 @@ export const Columns: PlateComponent = ({ attributes, children, element }) => {
   }
 
   return (
-    <div {...attributes}>
-      <DraggableBlock blockKind="columns" element={element}>
-        <atoms.EditorColumns>{children}</atoms.EditorColumns>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock blockKind="columns" element={element} {...attributes}>
+      <atoms.EditorColumns>{children}</atoms.EditorColumns>
+    </DraggableBlock>
   );
 };

@@ -6,13 +6,19 @@ import {
 } from '@decipad/computer';
 import {
   ELEMENT_CODE_LINE,
+  MyElement,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useComputer, useResult } from '@decipad/react-contexts';
+import {
+  useComputer,
+  useEditorChangeState,
+  useResult,
+} from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { isNodeEmpty, organisms } from '@decipad/ui';
-import { useSelected } from 'slate-react';
+import { getNextNode, getPreviousNode, isElement } from '@udecode/plate';
+import { ReactEditor, useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
@@ -28,7 +34,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const computer = useComputer();
   const selected = useSelected();
-  const editor = useTEditorRef();
   const isEmpty = isNodeEmpty(children);
 
   const { id: lineId } = element;
@@ -39,23 +44,46 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const statement = computer.getStatement(lineId, 0);
   const syntaxError = getSyntaxError(line);
 
+  const siblingCodeLines = useEditorChangeState(
+    (editor) => ({
+      hasNext:
+        getNextNode<MyElement>(editor, {
+          at: ReactEditor.findPath(editor as ReactEditor, element),
+          match: isElement,
+        })?.[0]?.type === ELEMENT_CODE_LINE,
+      hasPrevious:
+        getPreviousNode<MyElement>(editor, {
+          at: ReactEditor.findPath(editor as ReactEditor, element),
+          match: isElement,
+        })?.[0]?.type === ELEMENT_CODE_LINE,
+    }),
+    { hasNext: false, hasPrevious: false }
+  );
+
+  const editor = useTEditorRef();
+
   return (
-    <div {...attributes} id={lineId}>
-      <DraggableBlock blockKind="codeLine" element={element}>
-        <organisms.CodeLine
-          displayInline={!computer.isLiteralValueOrAssignment(statement)}
-          highlight={selected}
-          result={lineResult}
-          tip={tips}
-          placeholder={placeholder}
-          syntaxError={syntaxError}
-          onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
-          onDragStartCell={onDragStartTableCellResult(editor)}
-        >
-          {children}
-        </organisms.CodeLine>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock
+      blockKind="codeLine"
+      element={element}
+      {...attributes}
+      id={lineId}
+    >
+      <organisms.CodeLine
+        displayInline={!computer.isLiteralValueOrAssignment(statement)}
+        highlight={selected}
+        result={lineResult}
+        tip={tips}
+        placeholder={placeholder}
+        syntaxError={syntaxError}
+        onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
+        onDragStartCell={onDragStartTableCellResult(editor)}
+        hasNextSibling={siblingCodeLines?.hasNext}
+        hasPreviousSibling={siblingCodeLines?.hasPrevious}
+      >
+        {children}
+      </organisms.CodeLine>
+    </DraggableBlock>
   );
 };
 

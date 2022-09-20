@@ -27,10 +27,12 @@ export const EvalCodeArea: PlateComponent = (props) => {
   }, [updateResult, unsafeCode]);
 
   return (
-    <div {...props.attributes}>
-      <DraggableBlock blockKind="codeLine" element={element}>
-        <organisms.EvalCodeArea>{props.children}</organisms.EvalCodeArea>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock
+      blockKind="codeLine"
+      element={element}
+      {...props.attributes}
+    >
+      <organisms.EvalCodeArea>{props.children}</organisms.EvalCodeArea>
+    </DraggableBlock>
   );
 };

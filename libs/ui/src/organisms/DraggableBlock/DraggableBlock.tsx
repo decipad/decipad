@@ -1,5 +1,12 @@
 import { BlockIsActiveProvider } from '@decipad/react-contexts';
-import { FC, Fragment, ReactNode, RefObject, useState } from 'react';
+import {
+  ComponentProps,
+  FC,
+  Fragment,
+  ReactNode,
+  RefObject,
+  useState,
+} from 'react';
 import { ConnectDragSource } from 'react-dnd';
 import { css, SerializedStyles } from '@emotion/react';
 import { BlockDragHandle } from '..';
@@ -11,13 +18,13 @@ import {
 } from '../../primitives';
 import { blockAlignment, editorLayout } from '../../styles';
 import { NewElementLine } from '../../atoms/NewElementLine/NewElementLine';
+import { useMergedRef } from '../../hooks';
 
 const handleWidth = 16;
 const totalSpaceWithGap = handleWidth + editorLayout.gutterGap;
 
 export const draggingOpacity: Opacity = 0.4;
 
-const blockWrapperStyle = css({ position: 'relative' });
 const dropLineStyle = css({ position: 'absolute', width: '100%' });
 const verticalDropLineStyle = css({ width: 'auto', height: '100%', top: 0 });
 
@@ -33,7 +40,7 @@ const hiddenFocusedStyle = css({
   filter: 'unset',
 });
 
-interface DraggableBlockProps {
+interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly isSelected?: boolean;
   readonly isHidden?: boolean;
   readonly isBeingDragged?: boolean;
@@ -52,7 +59,6 @@ interface DraggableBlockProps {
   readonly onCopyHref?: () => void;
   readonly showLine?: boolean;
 
-  readonly blockKind: keyof typeof blockAlignment;
   readonly children: ReactNode;
 }
 export const DraggableBlock = ({
@@ -76,16 +82,38 @@ export const DraggableBlock = ({
 
   blockKind,
   children,
+
+  ...props
 }: DraggableBlockProps): ReturnType<FC> => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const ref = useMergedRef(blockRef, previewRef);
   const BlockActiveProvider = menuOpen ? BlockIsActiveProvider : Fragment;
 
   const { typography } = blockAlignment[blockKind];
 
   const showEyeLabel = isHidden && !menuOpen;
 
-  const editorBlock = (
-    <EditorBlock blockKind={blockKind}>
+  const dropLineEl = (
+    <div
+      contentEditable={false}
+      css={[
+        dropLineStyle,
+        dropLine === 'left' && [verticalDropLineStyle, leftDropLineStyle],
+        dropLine === 'right' && [verticalDropLineStyle, rightDropLineStyle],
+      ]}
+    >
+      <DropLine
+        variant={
+          dropLine === 'left' || dropLine === 'right' ? 'inline' : 'block'
+        }
+      />
+    </div>
+  );
+
+  return (
+    <EditorBlock blockKind={blockKind} {...props}>
+      <NewElementLine onAdd={onAdd} show={showLine} />
+      {(dropLine === 'top' || dropLine === 'left') && dropLineEl}
       <div
         css={{
           display: 'grid',
@@ -144,37 +172,12 @@ export const DraggableBlock = ({
             isHidden ? hiddenEditorBlockStyle : {},
             isSelected || menuOpen ? hiddenFocusedStyle : {},
           ]}
-          ref={previewRef}
+          ref={ref}
         >
           <BlockActiveProvider>{children}</BlockActiveProvider>
         </div>
       </div>
-    </EditorBlock>
-  );
-
-  const dropLineEl = (
-    <div
-      contentEditable={false}
-      css={[
-        dropLineStyle,
-        dropLine === 'left' && [verticalDropLineStyle, leftDropLineStyle],
-        dropLine === 'right' && [verticalDropLineStyle, rightDropLineStyle],
-      ]}
-    >
-      <DropLine
-        variant={
-          dropLine === 'left' || dropLine === 'right' ? 'inline' : 'block'
-        }
-      />
-    </div>
-  );
-
-  return (
-    <div ref={blockRef} css={blockWrapperStyle}>
-      <NewElementLine onAdd={onAdd} show={showLine} />
-      {(dropLine === 'top' || dropLine === 'left') && dropLineEl}
-      {editorBlock}
       {(dropLine === 'bottom' || dropLine === 'right') && dropLineEl}
-    </div>
+    </EditorBlock>
   );
 };

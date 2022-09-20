@@ -52,7 +52,6 @@ const tableWrapperStyles = css({
   width: '100vw',
   minWidth: editorLayout.slimBlockWidth,
   overflowX: 'auto',
-  paddingBottom: '12px',
   position: 'relative',
   whiteSpace: 'nowrap',
   left: tableControlWidth,

@@ -1,22 +1,77 @@
+import { css } from '@emotion/react';
 import { ReactNode } from 'react';
+import { p16Regular } from '../../primitives';
 import { blockAlignment } from '../../styles';
+
+// Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
+const defaultVerticalSpacing = `calc(${p16Regular.fontSize} * ${p16Regular.lineHeight})`;
+
+// Here lies the main responsability of this block, to define the edge cases of spacings between
+// different components.
+const spacingStyles = css({
+  marginTop: defaultVerticalSpacing,
+  // Headings
+  '&[data-type^=heading]': {},
+  '&[data-type^=heading] + *': {
+    marginTop: `calc(${defaultVerticalSpacing} / 2)`,
+  },
+  '&[data-type1=heading1] + [data-type1=heading1]': {
+    marginTop: `calc(${defaultVerticalSpacing} / 2)`,
+  },
+
+  // Paragraphs
+  '&[data-type=paragraph] + [data-type=list]': {
+    marginTop: `8px`,
+  },
+
+  // Lists
+  '&[data-type=list] [data-type=list]': {
+    marginTop: 0,
+  },
+
+  // Code Lines
+  '&[data-type=codeLine] + [data-type=codeLine]': {
+    marginTop: 0,
+  },
+
+  // Tables
+  '&[data-type$=Table]': {
+    marginTop: '40px',
+  },
+  '&[data-type$=Table] + *': {
+    marginTop: '40px',
+  },
+
+  // Columns
+  '&[data-type$=columns]': {
+    marginTop: 0,
+  },
+});
 
 interface EditorBlockProps {
   readonly blockKind: keyof typeof blockAlignment;
   readonly children: ReactNode;
+  // This component is one of the main points of contact when integrating between editor and UI. As
+  // such, we'll allow it to receive an arbitrary amount of props in order to facilitate said
+  // integration.
+  readonly [prop: string]: unknown;
 }
 
 export const EditorBlock: React.FC<EditorBlockProps> = ({
   blockKind,
   children,
+  ...props
 }) => {
-  const { spacingTop = '20px', spacingBottom = '20px' } =
-    blockAlignment[blockKind];
   return (
     <div
-      css={{
-        padding: `${spacingTop} 0 ${spacingBottom}`,
-      }}
+      {...props}
+      css={[
+        {
+          position: 'relative',
+        },
+        spacingStyles,
+      ]}
+      data-type={blockKind}
     >
       {children}
     </div>

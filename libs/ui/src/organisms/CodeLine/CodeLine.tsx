@@ -21,18 +21,34 @@ const highlightedLineStyles = {
   borderColor: cssVar('strongerHighlightColor'),
 };
 
-const codeLineStyles = (variant: CodeLineProps['variant']) =>
+const codeLineStyles = (
+  variant: CodeLineProps['variant'],
+  hasNext?: boolean,
+  hasPrevious?: boolean
+) =>
   css({
     ...(variant === 'standalone'
       ? {
           border: `1px solid ${cssVar('strongHighlightColor')}`,
-          borderRadius: '10px',
+
           backgroundColor: cssVar('highlightColor'),
           padding: '4px 10px',
         }
       : {
           padding: '0px 10px',
         }),
+
+    // Think this couldn't be done with CSS since one cannot query the next element to influence
+    // the current one, as it would be needed for the effect given by `hasNext`.
+    ...(!hasPrevious
+      ? { borderTopLeftRadius: '10px', borderTopRightRadius: '10px' }
+      : {}),
+    ...(!hasNext
+      ? {
+          borderBottomLeftRadius: '10px',
+          borderBottomRightRadius: '10px',
+        }
+      : {}),
 
     ':hover': highlightedLineStyles,
     position: 'relative',
@@ -124,6 +140,8 @@ interface CodeLineProps {
   readonly syntaxError?: ComponentProps<typeof CodeError>;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
   readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
+  readonly hasNextSibling?: boolean;
+  readonly hasPreviousSibling?: boolean;
 }
 
 export const CodeLine = ({
@@ -137,9 +155,10 @@ export const CodeLine = ({
   syntaxError,
   onDragStartInlineResult,
   onDragStartCell,
+  hasNextSibling,
+  hasPreviousSibling,
 }: CodeLineProps): ReturnType<React.FC> => {
   const [grabbing, setGrabbing] = useState(false);
-
   const hasResult = result != null;
   const hasTypeError = result != null && result.type.kind === 'type-error';
   const hasSyntaxError = syntaxError != null;
@@ -154,7 +173,12 @@ export const CodeLine = ({
     hasTypeError || (hasResult && displayInline && !renderExpandedResult);
 
   return (
-    <div css={[codeLineStyles(variant), highlight && highlightedLineStyles]}>
+    <div
+      css={[
+        codeLineStyles(variant, hasNextSibling, hasPreviousSibling),
+        highlight && highlightedLineStyles,
+      ]}
+    >
       <code css={codeStyles(variant)}>{children}</code>
       {placeholder && isEmpty && (
         <span css={placeholderStyles} contentEditable={false}>

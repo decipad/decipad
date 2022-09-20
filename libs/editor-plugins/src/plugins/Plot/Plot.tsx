@@ -44,28 +44,29 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
 
   return (
-    <div {...attributes}>
-      <div contentEditable={false}>
-        {children}
-        <DraggableBlock element={element} blockKind="plot">
-          <organisms.PlotBlock
-            readOnly={readOnly}
-            errorMessage={identifiedResult?.error?.message || error}
-            plotParams={plotParams as unknown as PlotParamsProps}
-            result={
-              spec &&
-              data && {
-                spec,
-                data,
-                onError: (err) => setError(err.message),
-              }
-            }
-            title={element.title || DEFAULT_TITLE}
-            onTitleChange={onTitleChange}
-          />
-        </DraggableBlock>
-      </div>
-    </div>
+    <DraggableBlock
+      element={element}
+      blockKind="plot"
+      contentEditable={false}
+      {...attributes}
+    >
+      {children}
+      <organisms.PlotBlock
+        readOnly={readOnly}
+        errorMessage={identifiedResult?.error?.message || error}
+        plotParams={plotParams as unknown as PlotParamsProps}
+        result={
+          spec &&
+          data && {
+            spec,
+            data,
+            onError: (err) => setError(err.message),
+          }
+        }
+        title={element.title || DEFAULT_TITLE}
+        onTitleChange={onTitleChange}
+      />
+    </DraggableBlock>
   );
 };
 

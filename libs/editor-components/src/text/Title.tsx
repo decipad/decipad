@@ -6,6 +6,7 @@ import {
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { molecules } from '@decipad/ui';
 import { findNodePath, focusEditor, isElementEmpty } from '@udecode/plate';
+import { EditorBlock } from 'libs/ui/src/atoms';
 import { useEffect, useState } from 'react';
 
 // TODO Title should probably not be a part of the editor in the first place
@@ -30,7 +31,11 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
   }, [editor, element, shouldAutofocus]);
 
   return (
-    <div {...attributes} contentEditable={readOnly ? false : undefined}>
+    <EditorBlock
+      blockKind="title"
+      {...attributes}
+      contentEditable={readOnly ? false : undefined}
+    >
       <molecules.EditorTitle
         Heading="h1"
         placeholder={
@@ -41,6 +46,6 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
       >
         {children}
       </molecules.EditorTitle>
-    </div>
+    </EditorBlock>
   );
 };

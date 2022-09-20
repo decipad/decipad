@@ -44,16 +44,14 @@ export const Paragraph: PlateComponent = ({
   );
 
   return (
-    <div {...attributes}>
-      <DraggableBlock blockKind="paragraph" element={element}>
-        <atoms.Paragraph
-          placeholder={
-            !readOnly && showPlaceHolder ? PLACEHOLDER_TEXT : undefined
-          }
-        >
-          {children}
-        </atoms.Paragraph>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock blockKind="paragraph" element={element} {...attributes}>
+      <atoms.Paragraph
+        placeholder={
+          !readOnly && showPlaceHolder ? PLACEHOLDER_TEXT : undefined
+        }
+      >
+        {children}
+      </atoms.Paragraph>
+    </DraggableBlock>
   );
 };
