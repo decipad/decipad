@@ -1,3 +1,4 @@
+import { identifierRegExpGlobal } from '@decipad/computer';
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import {
@@ -80,16 +81,21 @@ export const AutoCompleteMenu = ({
   );
   const groupsWithItemsFiltered = useMemo(
     () =>
-      groups.map(({ items, title, ...group }) => {
-        const matchingItems = items.filter(({ identifier }) =>
-          [identifier].some((term) => {
-            return term.toLowerCase().includes(search.toLowerCase());
+      identifierRegExpGlobal.test(search)
+        ? groups.map(({ items, title, ...group }) => {
+            const matchingItems = items.filter(({ identifier }) =>
+              [identifier].some((term) => {
+                return term.toLowerCase().includes(search.toLowerCase());
+              })
+            );
+            return groups.length === 1
+              ? { ...group, matchingItems }
+              : { ...group, title, matchingItems };
           })
-        );
-        return groups.length === 1
-          ? { ...group, matchingItems }
-          : { ...group, title, matchingItems };
-      }),
+        : groups.map(({ items, title, ...group }) => {
+            const matchingItems = items;
+            return { ...group, title, matchingItems };
+          }),
     [search, groups]
   );
 

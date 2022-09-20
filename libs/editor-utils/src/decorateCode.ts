@@ -1,4 +1,9 @@
-import { TRange, getAboveNode, getNodeString } from '@udecode/plate';
+import {
+  TRange,
+  getAboveNode,
+  getNodeString,
+  isExpanded,
+} from '@udecode/plate';
 import {
   MyDecorate,
   MyElement,
@@ -17,7 +22,6 @@ import { parseStatement } from '@decipad/computer';
 import { getVariableRanges } from './getVariableRanges';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 import { isElementOfType } from './isElementOfType';
-import { findWordStart, nextIsWordChar } from './autoComplete';
 import { filterDecorate } from './filterDecorate';
 import { memoizeDecorate } from './memoizeDecorate';
 
@@ -54,14 +58,12 @@ export const decorateCode = (elementType: MyElement['type']): MyDecorate =>
           source.length > 0 &&
           selection?.focus?.path &&
           Path.isCommon(path, selection.focus.path) &&
-          !nextIsWordChar(editor, selection.focus)
+          !isExpanded(selection)
         ) {
-          const { start } = findWordStart(editor, selection.focus);
-
           const r = [
             {
-              anchor: start,
-              focus: start,
+              anchor: selection.anchor,
+              focus: selection.anchor,
               [DECORATE_AUTO_COMPLETE_MENU]: true,
             },
           ];

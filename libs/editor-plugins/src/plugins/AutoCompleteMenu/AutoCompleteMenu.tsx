@@ -16,7 +16,7 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
 
   const [menuSuppressed, setMenuSuppressed] = useState(false);
   const [word, setWord] = useState('');
-  const showAutoComplete = selected && focused && word && !menuSuppressed;
+  const showAutoComplete = selected && focused && !menuSuppressed;
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
