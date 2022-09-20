@@ -1,21 +1,25 @@
 import { useToast } from '@decipad/toast';
 import { UpdatePrompt } from '@decipad/ui';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const checkForUpdatesIntervalMs = 10000;
 
 export const UpdatesHandler = () => {
   const toast = useToast();
+  const [foundUpdate, setFoundUpdate] = useState(false);
 
   const onReload = useCallback(() => {
     window.location.reload();
   }, []);
 
   const onUpdateFound = useCallback(() => {
-    toast(<UpdatePrompt onReload={onReload} />, 'warning', {
-      autoDismiss: false,
-    });
-  }, [onReload, toast]);
+    if (!foundUpdate) {
+      setFoundUpdate(true);
+      toast(<UpdatePrompt onReload={onReload} />, 'warning', {
+        autoDismiss: false,
+      });
+    }
+  }, [foundUpdate, onReload, toast]);
 
   useEffect(() => {
     let registration: ServiceWorkerRegistration | undefined;
@@ -33,18 +37,20 @@ export const UpdatesHandler = () => {
         registration.removeEventListener('updatefound', onUpdateFound);
       }
     };
-  });
+  }, [onUpdateFound]);
 
   useEffect(() => {
     const interval = setInterval(async () => {
-      const registration = await navigator.serviceWorker.getRegistration();
-      if (registration) {
-        registration.update();
+      if (!foundUpdate) {
+        const registration = await navigator.serviceWorker.getRegistration();
+        if (registration) {
+          registration.update();
+        }
       }
     }, checkForUpdatesIntervalMs);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [foundUpdate]);
 
   return <></>;
 };
