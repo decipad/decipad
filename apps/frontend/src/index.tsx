@@ -5,6 +5,7 @@ import { render } from 'react-dom';
 import { GlobalStyles, LoadingLogo } from '@decipad/ui';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
+import { serviceWorker } from './serviceWorker';
 
 suppressWarnings();
 
@@ -42,11 +43,4 @@ if (container) {
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
 reportWebVitals();
 
-// Service-worker
-if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
-  window.addEventListener('load', () => {
-    // eslint-disable-next-line no-console
-    console.log('registering service worker...');
-    navigator.serviceWorker.register('/service-worker.js');
-  });
-}
+serviceWorker();

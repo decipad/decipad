@@ -2,6 +2,8 @@ const { GenerateSW } = require('workbox-webpack-plugin');
 
 module.exports = () =>
   new GenerateSW({
+    clientsClaim: true,
+    skipWaiting: true,
     chunks: [
       'app-with-meta',
       'workspaces',
