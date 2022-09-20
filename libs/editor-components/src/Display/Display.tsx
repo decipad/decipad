@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_COLUMNS,
@@ -7,9 +7,10 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
+import { useFocused, useSelected } from 'slate-react';
 import { useIsEditorReadOnly, useResult } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate';
-import { DisplayWidgetDropdown, VariableEditor } from 'libs/ui/src/organisms';
+import { DisplayWidget, VariableEditor } from 'libs/ui/src/organisms';
 import { parseStatement } from '@decipad/computer';
 import { DraggableBlock } from '@decipad/editor-components';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
@@ -25,6 +26,18 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     throw new Error(`Expression is meant to render expression elements`);
   }
   const [openMenu, setOpenMenu] = useState(false);
+
+  const selected = useSelected();
+  const focused = useFocused();
+
+  // Avoids flickers, if the user clicked away when menu is open,
+  // the state still thinks it is open, so if the user clicked again,
+  // the menu would open and instanly close.
+  useEffect(() => {
+    if (!(selected && focused)) {
+      setOpenMenu(false);
+    }
+  }, [selected, focused]);
 
   const editor = useTEditorRef();
   const changeBlockId = useElementMutatorCallback(editor, element, 'blockId');
@@ -77,9 +90,9 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock blockKind="interactive" element={element}>
         <VariableEditor variant="display">
-          <DisplayWidgetDropdown
+          <DisplayWidget
             dropdownContent={codeLines}
-            openMenu={openMenu}
+            openMenu={openMenu && focused && selected}
             onChangeOpen={setOpenMenu}
             selectedId={element.blockId}
             setSelectedId={(id) => changeBlockId(id)}
@@ -88,7 +101,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
             readOnly={readOnly}
           >
             {children}
-          </DisplayWidgetDropdown>
+          </DisplayWidget>
         </VariableEditor>
       </DraggableBlock>
     </div>

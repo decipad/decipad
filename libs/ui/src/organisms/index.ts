@@ -39,4 +39,4 @@ export { WorkspaceNavigation } from './WorkspaceNavigation/WorkspaceNavigation';
 export { WorkspaceSwitcher } from './WorkspaceSwitcher/WorkspaceSwitcher';
 export { ErrorBlock } from './ErrorBlock/ErrorBlock';
 export { Select } from './Select/Select';
-export { DisplayWidgetDropdown } from './DisplayWidgetDropdown/DisplayWidgetDropdown';
+export { DisplayWidget } from './DisplayWidget/DisplayWidget';
