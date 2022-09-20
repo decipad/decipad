@@ -11,18 +11,23 @@ import {
 // @ts-ignore
 import confetti from 'canvas-confetti';
 import { ElementKind } from '@decipad/editor-types';
-import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
+import {
+  ClientEvent,
+  ClientEventsContext,
+  Interactions,
+} from '@decipad/client-events';
 
 // Restrict to element kinds, or a pretend "duplicate notebook" component
-export type ComponentList =
-  | (ElementKind & ('p' | 'exp' | 'code_line'))
-  | 'duplicateButton';
+export type ComponentList = ElementKind | 'duplicateButton' | 'shareButton';
 
 interface ComponentProps {
   component: ComponentList;
   text: string;
   state: boolean;
   type: 'creation' | 'interaction';
+  parent?: ElementKind;
+  variant?: string;
+  interaction?: Interactions;
 }
 
 export type StarterChecklistStateChange =
@@ -44,6 +49,7 @@ export type StarterChecklistActions =
   | {
       type: 'element interaction' | 'element creation';
       element: ComponentList;
+      interaction?: Interactions;
     }
   | {
       type: 'hide checklist' | 'complete checklist';
@@ -58,17 +64,31 @@ const reducer = (
   let item;
   switch (action.type) {
     case 'element interaction':
-      item = newState.items.find(
-        (i) => i.component === action.element && i.type === 'interaction'
-      );
+      item = newState.items.find((i) => {
+        if (i.interaction) {
+          return (
+            i.component === action.element &&
+            i.interaction === action.interaction
+          );
+        }
+        return i.component === action.element;
+      });
+
       if (!item || item.state) return newState;
       item.state = true;
       return newState;
 
     case 'element creation':
-      item = newState.items.find(
-        (i) => i.component === action.element && i.type === 'creation'
-      );
+      item = newState.items.find((i) => {
+        if (i.interaction) {
+          return (
+            i.component === action.element &&
+            i.interaction === action.interaction
+          );
+        }
+        return i.component === action.element;
+      });
+
       if (!item || item.state) return newState;
       item.state = true;
       return newState;
@@ -91,10 +111,11 @@ const initialValue: StarterChecklistType = {
       type: 'interaction',
     },
     {
-      component: 'exp',
-      text: 'Interact with a widget',
+      component: 'code_line',
+      text: 'Create your first variable',
       state: false,
-      type: 'interaction',
+      type: 'creation',
+      interaction: 'variable creation',
     },
     {
       component: 'p',
@@ -104,9 +125,15 @@ const initialValue: StarterChecklistType = {
     },
     {
       component: 'code_line',
-      text: 'Create a code line',
+      text: 'Create your first calculation block',
       state: false,
       type: 'creation',
+    },
+    {
+      component: 'shareButton',
+      text: 'Share this notebook',
+      state: false,
+      type: 'interaction',
     },
   ],
   completed: false,
@@ -182,42 +209,67 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
   const userEvents = useCallback(
     (clientEvent: ClientEvent) => {
       if (!loaded) return;
-      if (
-        clientEvent.type === 'action' &&
-        (clientEvent.action === 'element interaction' ||
-          clientEvent.action === 'element creation' ||
-          clientEvent.action === 'notebook duplicated')
-      ) {
-        if (clientEvent.action === 'notebook duplicated') {
-          const text = checklist.items.find(
-            (i) => i.component === 'duplicateButton'
-          )?.text;
-          if (!text) return;
+      if (clientEvent.type === 'action') {
+        if (
+          clientEvent.action === 'notebook duplicated' ||
+          clientEvent.action === 'notebook shared'
+        ) {
+          const item = checklist.items.find((i) => {
+            if (clientEvent.action === 'notebook duplicated') {
+              return i.component === 'duplicateButton';
+            }
+            return i.component === 'shareButton';
+          });
+          if (!item) return;
           checklistDispatch({
             type: 'element interaction',
-            element: 'duplicateButton',
+            element: item.component,
           });
           onStateChange({
             type: 'newGoal',
-            goalName: text,
+            goalName: item.text,
           });
           return;
         }
-
-        // Make sure that we have an element in the checklist so we can safely cast it.
-        if (
-          checklist.items.some(
-            (i) => i.component === clientEvent.props.element.type
-          )
-        ) {
+        if (clientEvent.action === 'element interaction') {
           const item = checklist.items.find(
-            (i) => i.component === clientEvent.props.element.type
+            (i) => i.component === clientEvent.props.element
           );
           if (!item) return;
+
           checklistDispatch({
-            type: clientEvent.action,
+            type: 'element creation',
             element: item.component,
           });
+          onStateChange({
+            type: 'newGoal',
+            goalName: item.text,
+          });
+        } else if (clientEvent.action === 'element creation') {
+          const item = checklist.items.find((i) => {
+            if (i.interaction) {
+              return (
+                i.component === clientEvent.props.element &&
+                i.interaction === clientEvent.props.interactionType
+              );
+            }
+            return i.component === clientEvent.props.element;
+          });
+          if (!item) return;
+
+          if (item.interaction) {
+            checklistDispatch({
+              type: 'element creation',
+              element: item.component,
+              interaction: item.interaction,
+            });
+          } else {
+            checklistDispatch({
+              type: 'element creation',
+              element: item.component,
+            });
+          }
+
           onStateChange({
             type: 'newGoal',
             goalName: item.text,

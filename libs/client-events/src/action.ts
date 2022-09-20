@@ -1,8 +1,11 @@
-import { BaseElement } from '@decipad/editor-types';
+import { ElementKind } from '@decipad/editor-types';
+
+export type Interactions = 'variable creation';
 
 type Action =
   // Notebook operations
   | { action: 'notebook duplicated'; props?: undefined }
+  | { action: 'notebook shared'; props?: undefined }
   | { action: 'notebook deleted'; props?: undefined }
   | { action: 'notebook created'; props?: undefined }
   // Visitor
@@ -14,8 +17,19 @@ type Action =
   | { action: 'notebook help link clicked'; props?: undefined }
   | { action: 'notebook code error docs link clicked'; props?: undefined }
   | { action: 'slash command'; props: { command: string } }
-  | { action: 'element interaction'; props: { element: BaseElement } }
-  | { action: 'element creation'; props: { element: BaseElement } };
+  | {
+      action: 'element interaction';
+      props: {
+        element: ElementKind;
+        parent?: ElementKind;
+        variant?: string | undefined;
+        interactionType?: Interactions;
+      };
+    }
+  | {
+      action: 'element creation';
+      props: { element: ElementKind; interactionType?: Interactions };
+    };
 
 export type ActionEvent = {
   type: 'action';

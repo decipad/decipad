@@ -164,6 +164,10 @@ export const NotebookSharingPopUp = ({
                 ariaRoleDescription="enable sharing"
                 active={isPublic}
                 onChange={(newIsPublic) => {
+                  clientEvent({
+                    type: 'action',
+                    action: 'notebook shared',
+                  });
                   onToggleMakePublic(newIsPublic);
                 }}
               />

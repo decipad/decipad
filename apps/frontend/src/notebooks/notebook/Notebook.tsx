@@ -73,7 +73,9 @@ const Notebook: FC = () => {
     (props: StarterChecklistStateChange) => {
       if (props.type === 'newGoal') {
         createGoal({
-          props,
+          props: {
+            goalName: props.goalName,
+          },
         }).catch((err) => console.warn(err));
       } else {
         updateUser({

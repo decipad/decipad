@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import { noop } from 'lodash';
-import { ReactNode } from 'react';
+import { ReactNode, useContext, useEffect } from 'react';
+import { ClientEventsContext } from '@decipad/client-events';
 import type { TableCellType } from '@decipad/editor-types';
 import { Result, SerializedType } from '@decipad/computer';
 import { grey400, grey500 } from '../../primitives';
@@ -59,6 +60,22 @@ export const CodeVariable = ({
   onGoToDefinition,
 }: CodeVariableProps): ReturnType<React.FC> => {
   const Icon = getTypeIcon(type || { kind: 'string' });
+
+  // Client events - Analytics and starter checklist
+  const userEvents = useContext(ClientEventsContext);
+  useEffect(() => {
+    if (variableScope === 'global') {
+      userEvents({
+        type: 'action',
+        action: 'element creation',
+        props: {
+          element: 'code_line',
+          interactionType: 'variable creation',
+        },
+      });
+    }
+  }, [variableScope, userEvents]);
+
   const decoration = (
     <span
       onClick={onClick}
