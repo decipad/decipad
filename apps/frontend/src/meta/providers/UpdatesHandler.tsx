@@ -1,4 +1,5 @@
 import { useToast } from '@decipad/toast';
+import { UpdatePrompt } from '@decipad/ui';
 import { useCallback, useEffect } from 'react';
 
 export const UpdatesHandler = () => {
@@ -9,19 +10,9 @@ export const UpdatesHandler = () => {
   }, []);
 
   const onUpdateFound = useCallback(() => {
-    toast(
-      <span>
-        There is a new version of Deci available.{' '}
-        <a href="/" onClick={onReload}>
-          Click here
-        </a>{' '}
-        to update.
-      </span>,
-      'info',
-      {
-        autoDismiss: false,
-      }
-    );
+    toast(<UpdatePrompt onReload={onReload} />, 'info', {
+      autoDismiss: false,
+    });
   }, [onReload, toast]);
 
   useEffect(() => {
