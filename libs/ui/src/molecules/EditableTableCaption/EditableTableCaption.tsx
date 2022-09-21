@@ -152,7 +152,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
         )}
       </div>
 
-      {formulaEditor && tableFormulaEditors.length > 0 && (
+      {formulaEditor && !isCollapsed && tableFormulaEditors.length > 0 && (
         <FormulasDrawer>{tableFormulaEditors}</FormulasDrawer>
       )}
     </div>
