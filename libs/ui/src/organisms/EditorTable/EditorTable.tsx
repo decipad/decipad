@@ -139,7 +139,8 @@ export const EditorTable: FC<EditorTableProps> = ({
           {!previewMode && <div css={tableCaptionWrapperStyles}>{caption}</div>}
 
           {!isCollapsed ? (
-            <OverflowLayout>
+            <div css={tableWrapperStyles}>
+              <div css={tableOverflowStyles} contentEditable={false} />
               <Table
                 isReadOnly={false}
                 columnCount={columns.length}
@@ -171,7 +172,7 @@ export const EditorTable: FC<EditorTableProps> = ({
                   <Add />
                 </button>
               )}
-            </OverflowLayout>
+            </div>
           ) : null}
         </div>
       </div>
