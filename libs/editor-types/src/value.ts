@@ -42,6 +42,7 @@ import {
 } from './element-kinds';
 import {
   CaptionElement,
+  DisplayElement,
   ExpressionElement,
   LiveConnectionVarNameElement,
   SliderElement,
@@ -60,6 +61,8 @@ import {
 } from './table';
 
 // Defining specific elements
+
+export const futureElementId = undefined as unknown as string;
 
 export interface BaseElement extends TElement {
   type: ElementKind;
@@ -223,6 +226,7 @@ export type BlockElement =
   | TableHeaderElement
   | TableCellElement
   | ExpressionElement
+  | DisplayElement
   | CaptionElement
   | SliderElement
   | DataViewElement
@@ -248,6 +252,7 @@ export type MyValue = [
     | EvalElement
     | ImageElement
     | MediaEmbedElement
+    | CodeLineElement
     | DeprecatedCodeBlockElement
     | UnorderedListElement
     | OrderedListElement
