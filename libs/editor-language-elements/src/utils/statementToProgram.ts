@@ -10,31 +10,19 @@ export function statementToProgram(
   parseErrors: ParseError[]
 ): LanguageBlock {
   const blockArgs = statement ? [statement] : [];
-  try {
-    return {
-      program: [
-        {
-          type: 'identified-block',
+  return {
+    program: [
+      {
+        type: 'identified-block',
+        id: blockId,
+        block: {
+          type: 'block',
           id: blockId,
-          block: {
-            type: 'block',
-            id: blockId,
-            args: blockArgs,
-          },
-          source: '',
+          args: blockArgs,
         },
-      ],
-      parseErrors,
-    };
-  } catch (error) {
-    return {
-      program: [],
-      parseErrors: [
-        {
-          elementId: blockId,
-          error: (error as Error).message,
-        },
-      ],
-    };
-  }
+        source: '',
+      },
+    ],
+    parseErrors,
+  };
 }
