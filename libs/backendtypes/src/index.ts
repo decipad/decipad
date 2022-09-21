@@ -105,6 +105,13 @@ export type Pad = {
   attachments?: Attachment[];
 };
 
+export type PadSnapshot = {
+  id: ID;
+  name: string;
+  createdAt?: number | Date;
+  updatedAt?: number | Date;
+};
+
 export type PadInput = {
   name: string;
   icon?: string;
@@ -523,6 +530,7 @@ export interface DocSyncSnapshotRecord extends TableRecordBase {
   docsync_id: ID;
   name: string;
   data: string;
+  updatedAt: number;
 }
 
 export type AllowListRecord = TableRecordBase;

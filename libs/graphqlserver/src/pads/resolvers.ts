@@ -25,6 +25,7 @@ import { accessTokenFor } from '../utils/accessTokenFor';
 import { duplicatePad } from './duplicatePad';
 import { setPadPublic } from './setPadPublic';
 import { importPad } from './importPad';
+import { createOrUpdateSnapshot } from './createOrUpdateSnapshot';
 
 const padResource = Resource({
   resourceTypeName: 'pads',
@@ -102,6 +103,7 @@ const resolvers = {
     duplicatePad,
     setPadPublic,
     importPad,
+    createOrUpdateSnapshot,
   },
 
   Subscription: {
