@@ -1,7 +1,5 @@
 import { ElementKind } from '@decipad/editor-types';
 
-export type Interactions = 'variable creation';
-
 type Action =
   // Notebook operations
   | { action: 'notebook duplicated'; props?: undefined }
@@ -23,13 +21,12 @@ type Action =
         element: ElementKind;
         parent?: ElementKind;
         variant?: string | undefined;
-        interactionType?: Interactions;
         text?: string;
       };
     }
   | {
       action: 'element creation';
-      props: { element: ElementKind; interactionType?: Interactions };
+      props: { element: ElementKind };
     };
 
 export type ActionEvent = {

@@ -11,11 +11,7 @@ import {
 // @ts-ignore
 import confetti from 'canvas-confetti';
 import { ElementKind } from '@decipad/editor-types';
-import {
-  ClientEvent,
-  ClientEventsContext,
-  Interactions,
-} from '@decipad/client-events';
+import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 
 // Restrict to element kinds, or a pretend "duplicate notebook" component
 export type ComponentList = ElementKind | 'duplicateButton' | 'shareButton';
@@ -28,7 +24,6 @@ interface ComponentProps {
   type: 'creation' | 'interaction';
   parent?: ElementKind;
   variant?: string;
-  interaction?: Interactions;
   elementText?: RegExp;
 }
 
@@ -51,7 +46,6 @@ export type StarterChecklistActions =
   | {
       type: 'element interaction' | 'element creation';
       id: number;
-      interaction?: Interactions;
     }
   | {
       type: 'hide checklist' | 'complete checklist';
@@ -97,21 +91,20 @@ const initialValue: StarterChecklistType = {
     },
     {
       id: 1,
-      component: 'code_line',
-      text: 'Create your first variable',
-      state: false,
-      type: 'creation',
-      interaction: 'variable creation',
-      elementText: /[A-z]* ?= ?[0-9]+/g,
-    },
-    {
-      id: 2,
       component: 'exp',
       parent: 'def',
       variant: 'expression',
+      text: 'Create your first variable',
+      state: false,
+      type: 'creation',
+    },
+    {
+      id: 2,
+      component: 'code_line',
       text: 'Edit the calculation',
       state: false,
       type: 'interaction',
+      elementText: /InMyPocket ?= ?TotalWinnings ?- ?24%/i,
     },
     {
       id: 3,
@@ -224,9 +217,9 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
           return;
         }
         if (clientEvent.action === 'element interaction') {
-          // Code line has 2 elements so we need to filter instead of find.
-          const items = checklist.items.filter((i) => {
+          const item = checklist.items.find((i) => {
             // Used for widgets and such
+            if (i.type !== 'interaction') return;
             if (i.parent && i.variant) {
               return (
                 i.component === clientEvent.props.element &&
@@ -236,21 +229,10 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
             }
             return i.component === clientEvent.props.element;
           });
-          if (!items) return;
+          if (!item) return;
 
-          items.forEach((item) => {
-            if (item.elementText) {
-              if (item.elementText.test(clientEvent.props.text!)) {
-                checklistDispatch({
-                  id: item.id,
-                  type: 'element creation',
-                });
-                onStateChange({
-                  type: 'newGoal',
-                  goalName: item.text,
-                });
-              }
-            } else {
+          if (item.elementText) {
+            if (item.elementText.test(clientEvent.props.text!)) {
               checklistDispatch({
                 id: item.id,
                 type: 'element creation',
@@ -260,32 +242,27 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
                 goalName: item.text,
               });
             }
-          });
-        } else if (clientEvent.action === 'element creation') {
-          const item = checklist.items.find((i) => {
-            if (i.interaction) {
-              return (
-                i.component === clientEvent.props.element &&
-                i.interaction === clientEvent.props.interactionType
-              );
-            }
-            return i.component === clientEvent.props.element;
-          });
-          if (!item) return;
-
-          if (item.interaction) {
-            checklistDispatch({
-              id: item.id,
-              type: 'element creation',
-              interaction: item.interaction,
-            });
           } else {
             checklistDispatch({
               id: item.id,
               type: 'element creation',
             });
+            onStateChange({
+              type: 'newGoal',
+              goalName: item.text,
+            });
           }
+        } else if (clientEvent.action === 'element creation') {
+          const item = checklist.items.find(
+            (i) =>
+              i.component === clientEvent.props.element && i.type === 'creation'
+          );
+          if (!item) return;
 
+          checklistDispatch({
+            id: item.id,
+            type: 'element creation',
+          });
           onStateChange({
             type: 'newGoal',
             goalName: item.text,
