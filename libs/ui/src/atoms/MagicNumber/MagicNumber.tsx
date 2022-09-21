@@ -1,6 +1,6 @@
 import { Result } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
-import { noop } from '@decipad/utils';
+import { getDefined, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { switchMap } from 'rxjs';
@@ -36,7 +36,7 @@ const ExprRefLink: FC<ExprRefLinkProps> = ({ expression }) => {
   const computer = useComputer();
   const blockId = useObservable<string | undefined>(
     (input$) =>
-      input$.pipe(switchMap((expr) => computer.getBlockId$(expr ?? ''))),
+      input$.pipe(switchMap((expr) => computer.getBlockId$(getDefined(expr)))),
     expression
   );
   return (
