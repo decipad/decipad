@@ -18,7 +18,7 @@ module.exports = () =>
       'notebook-editor-icon',
       'notebook-editor',
     ],
-    dontCacheBustURLsMatching: /\/static\/js\/[^.]+\.[^.]+\.chunk\.js/,
+    dontCacheBustURLsMatching: /\/static\/js\/[^.]+\.[^.]+\.chunk\.(js|css)$/,
     cleanupOutdatedCaches: true,
     maximumFileSizeToCacheInBytes: 4_000_000,
   });
