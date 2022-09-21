@@ -5,6 +5,7 @@ import { FC, ReactNode } from 'react';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
+import { ExprRefLink } from '../ExprRefLink/ExprRefLink';
 import { Tooltip } from '../Tooltip/Tooltip';
 
 type MagicNumberProps = {
@@ -35,8 +36,14 @@ const IntrospectMagicNumber: FC<ResultResultProps> = ({
   children,
 }) => {
   return (
-    <Tooltip trigger={children}>
-      expression: <pre>{expression}</pre>
+    <Tooltip trigger={<span>{children}</span>}>
+      {expression?.startsWith('exprRef_') ? (
+        <ExprRefLink expression={expression} />
+      ) : (
+        <span>
+          expression: <pre>{expression}</pre>
+        </span>
+      )}
     </Tooltip>
   );
 };
@@ -58,10 +65,10 @@ export const MagicNumber = ({
         title={result ? result.value?.toString() : 'Loading'}
         contentEditable={false}
       >
-        {hasResult ? (
-          <CodeResult variant="inline" {...result} />
-        ) : (
-          <IntrospectMagicNumber expression={expression}>
+        <IntrospectMagicNumber expression={expression}>
+          {hasResult ? (
+            <CodeResult tooltip={false} variant="inline" {...result} />
+          ) : (
             <span
               css={css({
                 margin: 'auto',
@@ -70,8 +77,8 @@ export const MagicNumber = ({
             >
               <Loading />
             </span>
-          </IntrospectMagicNumber>
-        )}
+          )}
+        </IntrospectMagicNumber>
       </span>
     </span>
   );
