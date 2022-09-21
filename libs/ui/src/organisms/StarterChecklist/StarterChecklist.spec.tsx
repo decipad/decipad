@@ -23,7 +23,7 @@ const testChecklist: StarterChecklistType = {
     {
       id: 3,
       component: 'code_line',
-      text: 'codeline text',
+      text: 'Codeline text',
       state: false,
       type: 'creation',
     },
@@ -38,8 +38,8 @@ it('renders the full checklist menu', () => {
   );
 
   expect(getByText('Widget text')).toBeVisible();
-  expect(getByText('Text creation text')).toBeVisible();
-  expect(getByText('Codeline creation text')).toBeVisible();
+  expect(getByText('Paragraph text')).toBeVisible();
+  expect(getByText('Codeline text')).toBeVisible();
 });
 
 it('shows text NOT crossed out when state is false', () => {
@@ -50,10 +50,10 @@ it('shows text NOT crossed out when state is false', () => {
   expect(getByText('Widget text')).not.toHaveStyle(
     'text-decoration: line-through;'
   );
-  expect(getByText('Text creation text')).not.toHaveStyle(
+  expect(getByText('Paragraph text')).not.toHaveStyle(
     'text-decoration: line-through;'
   );
-  expect(getByText('Codeline creation text')).not.toHaveStyle(
+  expect(getByText('Codeline text')).not.toHaveStyle(
     'text-decoration: line-through;'
   );
 });
@@ -72,22 +72,22 @@ it('shows text crossed out when state is true', () => {
   expect(getByText('Widget text')).toHaveStyle(
     'text-decoration: line-through;'
   );
-  expect(getByText('Text creation text')).not.toHaveStyle(
+  expect(getByText('Paragraph text')).not.toHaveStyle(
     'text-decoration: line-through;'
   );
-  expect(getByText('Codeline creation text')).not.toHaveStyle(
+  expect(getByText('Codeline text')).not.toHaveStyle(
     'text-decoration: line-through;'
   );
 });
 
 it('collapses when "Starter Checklist" is clicked', () => {
-  const { getByText } = render(
+  const { getByText, queryByText } = render(
     <StarterChecklist onHideChecklist={noop} checklist={testChecklist} />
   );
 
-  getByText('Starter Checklist').click();
+  getByText('👋 Welcome to Decipad!').click();
 
-  expect(getByText('Widget text')).not.toBeVisible();
-  expect(getByText('Text creation text')).not.toBeVisible();
-  expect(getByText('Codeline creation text')).not.toBeVisible();
+  expect(queryByText('Widget text')).not.toBeInTheDocument();
+  expect(queryByText('Paragraph text')).not.toBeInTheDocument();
+  expect(queryByText('Codeline text')).not.toBeInTheDocument();
 });
