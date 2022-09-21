@@ -391,6 +391,7 @@ interface ConnectionRecord extends TableRecordBase {
   secret?: string;
   authorizationType?: string;
   gqlstate?: string;
+  versionName?: string;
 }
 
 export interface ExternalDataSourceRecord extends TableRecordBase {
