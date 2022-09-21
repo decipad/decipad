@@ -64,6 +64,18 @@ export const TextAndIconButton = ({
 }: IconButtonProps): ReturnType<FC> => {
   const textElement = <span css={buttonTextStyles}>{text}</span>;
   const iconElement = <span css={iconStyles}>{children}</span>;
+  const textAndIcon =
+    iconPosition === 'left' ? (
+      <>
+        {iconElement}
+        {textElement}
+      </>
+    ) : (
+      <>
+        {textElement}
+        {iconElement}
+      </>
+    );
   return (
     <div css={wrapperStyles}>
       {onClick ? (
@@ -75,9 +87,7 @@ export const TextAndIconButton = ({
             onClick();
           }}
         >
-          {iconPosition === 'left' ? iconElement : null}
-          {textElement}
-          {iconPosition === 'right' ? iconElement : null}
+          {textAndIcon}
         </button>
       ) : (
         <Anchor href={href} css={css([styles])}>

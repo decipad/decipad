@@ -142,15 +142,9 @@ export const MenuList = ({
 
   let triggerNode: ReactNode;
 
-  const memoisedTrigger = useMemo(() => {
-    return trigger;
-  }, [trigger]);
-
   if (root) {
     triggerNode = (
-      <DropdownMenuTriggerElement asChild>
-        {memoisedTrigger}
-      </DropdownMenuTriggerElement>
+      <DropdownMenuTriggerElement asChild>{trigger}</DropdownMenuTriggerElement>
     );
   } else if (isElement(itemTrigger) && itemTrigger.type === TriggerMenuItem) {
     triggerNode = itemTrigger;
