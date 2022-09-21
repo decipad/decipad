@@ -458,6 +458,7 @@ export interface DataTables extends EnhancedDataTables {
   connections: DataTable<ConnectionRecord>;
   docsync: VersionedDataTable<DocSyncRecord>;
   docsyncupdates: DataTable<DocSyncUpdateRecord>;
+  docsyncsnapshots: DataTable<DocSyncSnapshotRecord>;
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
   superadminactionlogs: DataTable<SuperAdminActionLogRecord>;
@@ -480,7 +481,8 @@ export type ConcreteRecord =
   | VerificationRequestRecord
   | SubscriptionRecord
   | DocSyncRecord
-  | DocSyncUpdateRecord;
+  | DocSyncUpdateRecord
+  | DocSyncSnapshotRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
@@ -514,6 +516,12 @@ export interface DocSyncRecord extends VersionedTableRecord {
 
 export interface DocSyncUpdateRecord extends TableRecordBase {
   seq: string;
+  data: string;
+}
+
+export interface DocSyncSnapshotRecord extends TableRecordBase {
+  docsync_id: ID;
+  name: string;
   data: string;
 }
 

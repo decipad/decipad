@@ -94,6 +94,8 @@ export default gql`
     ): String!
 
     unshareNotebookWithSecret(id: ID!, secret: String!): Boolean
+
+    createOrUpdateSnapshot(notebookId: ID!, name: String!): Boolean
   }
 
   extend type Subscription {
