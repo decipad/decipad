@@ -1,11 +1,12 @@
 import { Result } from '@decipad/computer';
+import { useComputer } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
+import { useObservable } from 'rxjs-hooks';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
-import { ExprRefLink } from '../ExprRefLink/ExprRefLink';
 import { Tooltip } from '../Tooltip/Tooltip';
 
 type MagicNumberProps = {
@@ -25,6 +26,19 @@ const wrapperStyles = css({
 const baseCreatorStyles = css({
   color: cssVar('variableHighlightTextColor'),
 });
+
+interface ExpreRefLinkProps {
+  expression: string;
+}
+
+const ExprRefLink: FC<ExpreRefLinkProps> = ({ expression }) => {
+  const computer = useComputer();
+  const blockId = useObservable(() => computer.getBlockId$(expression));
+  if (blockId) {
+    return <a href={`#${blockId}`}>Go to definition &rarr;</a>;
+  }
+  return null;
+};
 
 interface ResultResultProps {
   children?: ReactNode;
