@@ -106,7 +106,6 @@ export const TableResult = ({
         columnCount={columnNames.length}
         border={isNested ? 'inner' : 'all'}
         hiddenRowCount={hiddenRowsCount}
-        setShowAllRows={setShowAllRows}
         isReadOnly={!isLiveResult}
         isLiveResult={isLiveResult}
         head={
