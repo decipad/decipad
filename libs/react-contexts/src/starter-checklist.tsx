@@ -96,7 +96,7 @@ const initialValue: StarterChecklistType = {
       variant: 'expression',
       text: 'Create your first variable',
       state: false,
-      type: 'creation',
+      type: 'interaction',
     },
     {
       id: 2,
