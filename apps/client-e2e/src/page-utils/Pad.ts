@@ -22,9 +22,14 @@ export async function waitForEditorToLoad(
     // Otherwise the checklist would get in the way, and
     // after clicking we lose focus on title.
     if (!options.showChecklist) {
-      await browserPage.waitForSelector('text="Hide this forever"');
-      const starterChecklist = browserPage.locator('text="Hide this forever"');
-      await starterChecklist.click();
+      const checklist = page.locator('text=Hide this forever');
+      if ((await checklist.count()) > 0) {
+        await browserPage.waitForSelector('text="Hide this forever"');
+        const starterChecklist = browserPage.locator(
+          'text="Hide this forever"'
+        );
+        await starterChecklist.click();
+      }
     }
 
     await browserPage.locator('[contenteditable] h1').click();
