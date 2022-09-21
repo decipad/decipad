@@ -6,10 +6,18 @@ import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
 import { CodeResultProps } from '../../types';
 import { isTabularType, toTableHeaderType } from '../../utils';
-import { defaultMaxRows, tableParentStyles } from '../../styles/table';
+import {
+  defaultMaxRows,
+  tableControlWidth,
+  tableParentStyles,
+} from '../../styles/table';
 import { table } from '../../styles';
 import { DragHandle } from '../../icons/index';
 import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
+import {
+  tableOverflowStyles,
+  tableWrapperStyles,
+} from '../EditorTable/EditorTable';
 
 const recursiveRowCount = (t: SerializedType): number => {
   if (t.kind === 'table' && t.tableLength !== 'unknown') {
@@ -25,7 +33,11 @@ const recursiveRowCount = (t: SerializedType): number => {
 };
 
 const liveTableWrapperStyles = css({
-  marginLeft: '-20px',
+  left: '-40px',
+});
+
+const liveTableOverflowStyles = css({
+  minWidth: `calc(((100vw - 700px) / 2) - (${tableControlWidth} * -2))`,
 });
 
 export const TableResult = ({
@@ -78,7 +90,20 @@ export const TableResult = ({
   );
 
   return (
-    <div css={isLiveResult && liveTableWrapperStyles}>
+    <div
+      css={[
+        isLiveResult && tableWrapperStyles,
+        isLiveResult && liveTableWrapperStyles,
+      ]}
+    >
+      <div
+        css={[
+          isLiveResult && tableOverflowStyles,
+          isLiveResult && liveTableOverflowStyles,
+        ]}
+        contentEditable={false}
+      />
+
       <Table
         columnCount={columnNames.length}
         border={isNested ? 'inner' : 'all'}
