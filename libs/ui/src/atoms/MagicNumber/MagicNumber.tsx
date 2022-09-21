@@ -3,6 +3,7 @@ import { useComputer } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
+import { switchMap } from 'rxjs';
 import { useObservable } from 'rxjs-hooks';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
@@ -27,17 +28,20 @@ const baseCreatorStyles = css({
   color: cssVar('variableHighlightTextColor'),
 });
 
-interface ExpreRefLinkProps {
+interface ExprRefLinkProps {
   expression: string;
 }
 
-const ExprRefLink: FC<ExpreRefLinkProps> = ({ expression }) => {
+const ExprRefLink: FC<ExprRefLinkProps> = ({ expression }) => {
   const computer = useComputer();
-  const blockId = useObservable(() => computer.getBlockId$(expression));
-  if (blockId) {
-    return <a href={`#${blockId}`}>Go to definition &rarr;</a>;
-  }
-  return null;
+  const blockId = useObservable<string | undefined>(
+    (input$) =>
+      input$.pipe(switchMap((expr) => computer.getBlockId$(expr ?? ''))),
+    expression
+  );
+  return (
+    (blockId && <a href={`#${blockId}`}>Go to definition &rarr;</a>) || null
+  );
 };
 
 interface ResultResultProps {
