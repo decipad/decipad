@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { ReactNode } from 'react';
+import { forwardRef, ReactNode } from 'react';
 import { p16Regular } from '../../primitives';
 import { blockAlignment } from '../../styles';
 
@@ -57,11 +57,10 @@ interface EditorBlockProps {
   readonly [prop: string]: unknown;
 }
 
-export const EditorBlock: React.FC<EditorBlockProps> = ({
-  blockKind,
-  children,
-  ...props
-}) => {
+export const EditorBlock: React.FC<EditorBlockProps> = forwardRef<
+  HTMLDivElement,
+  EditorBlockProps
+>(({ blockKind, children, ...props }, ref) => {
   return (
     <div
       {...props}
@@ -72,8 +71,9 @@ export const EditorBlock: React.FC<EditorBlockProps> = ({
         spacingStyles,
       ]}
       data-type={blockKind}
+      ref={ref}
     >
       {children}
     </div>
   );
-};
+});
