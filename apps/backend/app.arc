@@ -4,6 +4,7 @@ decipad-backend
 @sandbox
 useAws false
 no-hydrate true
+livereload false
 
 @sandbox-startup
 node scripts/sandbox_seed_db.js
@@ -31,7 +32,7 @@ get /api/externaldatasources/:id/auth
 get /api/externaldatasources/callback
 get /api/externaldatasources/:id/data
 get /api/pads/:padid/attachments/:attachmentid
-get /api/pads/:padid/export
+any /api/pads/:padid/export
 post /api/discord
 get /api/ws
 

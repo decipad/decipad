@@ -40,3 +40,4 @@ export * from './UniqueElementId';
 export * from './UpdateComputer';
 export * from './WithDocSyncHistory';
 export * from './UserEvent';
+export * from './Display';

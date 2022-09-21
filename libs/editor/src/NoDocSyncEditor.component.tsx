@@ -18,8 +18,6 @@ import { emptyNotebook, introNotebook } from './exampleNotebooks';
 import { POPULATE_PLAYGROUND } from './utils/storage';
 import { useWriteLock } from './utils/useWriteLock';
 
-const NO_DOC_SYNC_EDITOR_ID = 'nodocsynceditorid';
-
 export const NoDocSyncEditorInternal: FC = () => {
   const computer = useComputer();
   const events = useContext(ClientEventsContext);
@@ -49,7 +47,6 @@ export const NoDocSyncEditorInternal: FC = () => {
       >
         <LoadingFilter loading={isWritingLocked}>
           <Plate<MyValue>
-            id={NO_DOC_SYNC_EDITOR_ID}
             editor={editor}
             onChange={onChange}
             initialValue={

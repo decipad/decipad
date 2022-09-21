@@ -23,9 +23,6 @@ export default {
       control: { type: 'radio' },
     },
   },
-  parameters: {
-    chromatic: { viewports: [320, 1280] },
-  },
   decorators: [
     (St) => (
       <div style={{ margin: '5px' }}>
@@ -37,5 +34,5 @@ export default {
 } as Meta<typeof args>;
 
 export const Normal: Story<typeof args> = (props) => (
-  <NotebookListItem {...props} id="nb" exportFileName="" exportHref="" />
+  <NotebookListItem {...props} id="nb" />
 );
