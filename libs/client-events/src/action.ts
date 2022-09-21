@@ -24,6 +24,7 @@ type Action =
         parent?: ElementKind;
         variant?: string | undefined;
         interactionType?: Interactions;
+        text?: string;
       };
     }
   | {

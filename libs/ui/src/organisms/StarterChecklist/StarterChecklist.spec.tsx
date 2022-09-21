@@ -7,18 +7,21 @@ import { StarterChecklist } from './StarterChecklist';
 const testChecklist: StarterChecklistType = {
   items: [
     {
+      id: 1,
       component: 'exp',
       text: 'Widget text',
       state: false,
       type: 'interaction',
     },
     {
+      id: 2,
       component: 'p',
       text: 'Paragraph text',
       state: false,
       type: 'creation',
     },
     {
+      id: 3,
       component: 'code_line',
       text: 'codeline text',
       state: false,

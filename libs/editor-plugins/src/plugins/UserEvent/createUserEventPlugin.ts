@@ -28,6 +28,7 @@ export const createUserEventPlugin = (events: ClientEventContextType) => {
                   'variant' in editorParent
                     ? (editorParent.variant as string)
                     : undefined,
+                text: node.children[0].text as string,
               },
             });
           } else if (op.type === 'insert_node') {

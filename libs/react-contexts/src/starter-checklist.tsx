@@ -22,12 +22,14 @@ export type ComponentList = ElementKind | 'duplicateButton' | 'shareButton';
 
 interface ComponentProps {
   component: ComponentList;
+  id: number;
   text: string;
   state: boolean;
   type: 'creation' | 'interaction';
   parent?: ElementKind;
   variant?: string;
   interaction?: Interactions;
+  elementText?: RegExp;
 }
 
 export type StarterChecklistStateChange =
@@ -48,7 +50,7 @@ export interface StarterChecklistType {
 export type StarterChecklistActions =
   | {
       type: 'element interaction' | 'element creation';
-      element: ComponentList;
+      id: number;
       interaction?: Interactions;
     }
   | {
@@ -64,31 +66,13 @@ const reducer = (
   let item;
   switch (action.type) {
     case 'element interaction':
-      item = newState.items.find((i) => {
-        if (i.interaction) {
-          return (
-            i.component === action.element &&
-            i.interaction === action.interaction
-          );
-        }
-        return i.component === action.element;
-      });
-
+      item = newState.items.find((i) => i.id === action.id);
       if (!item || item.state) return newState;
       item.state = true;
       return newState;
 
     case 'element creation':
-      item = newState.items.find((i) => {
-        if (i.interaction) {
-          return (
-            i.component === action.element &&
-            i.interaction === action.interaction
-          );
-        }
-        return i.component === action.element;
-      });
-
+      item = newState.items.find((i) => i.id === action.id);
       if (!item || item.state) return newState;
       item.state = true;
       return newState;
@@ -105,31 +89,39 @@ const reducer = (
 const initialValue: StarterChecklistType = {
   items: [
     {
+      id: 0,
       component: 'duplicateButton',
       text: 'Duplicate this notebook',
       state: false,
       type: 'interaction',
     },
     {
+      id: 1,
       component: 'code_line',
       text: 'Create your first variable',
       state: false,
       type: 'creation',
       interaction: 'variable creation',
+      elementText: /[A-z]* ?= ?[0-9]+/g,
     },
     {
-      component: 'p',
-      text: 'Create a new paragraph',
+      id: 2,
+      component: 'exp',
+      parent: 'def',
+      variant: 'expression',
+      text: 'Edit the calculation',
       state: false,
-      type: 'creation',
+      type: 'interaction',
     },
     {
+      id: 3,
       component: 'code_line',
       text: 'Create your first calculation block',
       state: false,
       type: 'creation',
     },
     {
+      id: 4,
       component: 'shareButton',
       text: 'Share this notebook',
       state: false,
@@ -222,8 +214,8 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
           });
           if (!item) return;
           checklistDispatch({
+            id: item.id,
             type: 'element interaction',
-            element: item.component,
           });
           onStateChange({
             type: 'newGoal',
@@ -232,18 +224,42 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
           return;
         }
         if (clientEvent.action === 'element interaction') {
-          const item = checklist.items.find(
-            (i) => i.component === clientEvent.props.element
-          );
-          if (!item) return;
-
-          checklistDispatch({
-            type: 'element creation',
-            element: item.component,
+          // Code line has 2 elements so we need to filter instead of find.
+          const items = checklist.items.filter((i) => {
+            // Used for widgets and such
+            if (i.parent && i.variant) {
+              return (
+                i.component === clientEvent.props.element &&
+                i.parent === clientEvent.props.parent &&
+                clientEvent.props.variant === i.variant
+              );
+            }
+            return i.component === clientEvent.props.element;
           });
-          onStateChange({
-            type: 'newGoal',
-            goalName: item.text,
+          if (!items) return;
+
+          items.forEach((item) => {
+            if (item.elementText) {
+              if (item.elementText.test(clientEvent.props.text!)) {
+                checklistDispatch({
+                  id: item.id,
+                  type: 'element creation',
+                });
+                onStateChange({
+                  type: 'newGoal',
+                  goalName: item.text,
+                });
+              }
+            } else {
+              checklistDispatch({
+                id: item.id,
+                type: 'element creation',
+              });
+              onStateChange({
+                type: 'newGoal',
+                goalName: item.text,
+              });
+            }
           });
         } else if (clientEvent.action === 'element creation') {
           const item = checklist.items.find((i) => {
@@ -259,14 +275,14 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
 
           if (item.interaction) {
             checklistDispatch({
+              id: item.id,
               type: 'element creation',
-              element: item.component,
               interaction: item.interaction,
             });
           } else {
             checklistDispatch({
+              id: item.id,
               type: 'element creation',
-              element: item.component,
             });
           }
 
