@@ -22,4 +22,4 @@ Each time your table is updated, the chart will be automatically refreshed.
 
 # Learn More:
 
-- [Calculations](/calculations)
+- [Calculations](/docs/basic-concepts/calculations)

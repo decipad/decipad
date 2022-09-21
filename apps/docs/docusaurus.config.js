@@ -128,7 +128,7 @@ const config = {
               },
               {
                 label: 'Calculations',
-                to: '/docs/calculations',
+                to: '/docs/basic-concepts/calculations',
               },
               {
                 label: 'Notebook Examples',
