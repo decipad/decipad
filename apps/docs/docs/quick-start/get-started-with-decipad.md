@@ -27,6 +27,4 @@ Our journey of reimagining how people interact with data and numbers just began!
 ---
 
 <h3>Learn More:</h3>
-
-- [Guides](/guides)
-- [Explore Numbers and Data](/guides/explore-numbers-and-data)
+- [Explore Numbers and Data](/quick-start/explore-numbers-and-data)

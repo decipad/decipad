@@ -123,10 +123,6 @@ const config = {
                 to: '/docs/quick-start/get-started-with-decipad',
               },
               {
-                label: 'Guides',
-                to: '/docs/guides',
-              },
-              {
                 label: 'Calculations',
                 to: '/docs/basic-concepts/calculations',
               },

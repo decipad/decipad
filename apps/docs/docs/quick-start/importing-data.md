@@ -16,7 +16,7 @@ fetch "https://decipad-packages.s3.eu-west-2.amazonaws.com/static/example-1.csv"
 ```
 
 The data will be imported into a table.
-Check [the section about tables](/docs/guides/tables) to learn how to manipulate tables.
+Check [the section about tables](/docs/quick-start/tables) to learn how to manipulate tables.
 
 ## Import data from a file
 

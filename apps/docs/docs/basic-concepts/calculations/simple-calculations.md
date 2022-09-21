@@ -131,7 +131,7 @@ NameSomethingInDecipad = 300
 
 ## Language Tables
 
-If you are looking to create complex tables, you can always build your own table on a calculation block using the [Decipad language](/docs/guides/tables).
+If you are looking to create complex tables, you can always build your own table on a calculation block using the [Decipad language](/docs/quick-start/tables).
 
 Take a look at this example:
 

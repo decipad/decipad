@@ -20,5 +20,5 @@ Workspaces are a place where you can access your Notebooks. Currently, they are 
 
 <h3>Learn More:</h3>
 
-- [First Notebook](/guides/first-notebook)
-- [Explore Numbers and Data](/guides/explore-numbers-and-data)
+- [First Notebook](/quick-start/first-notebook)
+- [Explore Numbers and Data](/quick-start/explore-numbers-and-data)

@@ -13,7 +13,7 @@ To create a notebook, go to a workspaces and clink on the `New Notebook` button 
 
 ![](https://user-images.githubusercontent.com/12210180/162472107-28945a31-5255-4bbc-83fc-8d4222816cb1.gif)
 
-A notebook can be a digital textbook or you can type `/` to add [widgets](/guides/widgets), [calculation blocks](/docs/basic-concepts/calculations) or [tables](/guides/tables) to explore data and numbers.
+A notebook can be a digital textbook or you can type `/` to add [widgets](/quick-start/widgets), [calculation blocks](/docs/basic-concepts/calculations) or [tables](/quick-start/tables) to explore data and numbers.
 
 #### Video: Creating your first Notebook
 
@@ -82,5 +82,4 @@ Besides the styling menu that pops up when you select text, Decipad supports a n
 
 # Learn More:
 
-- [First Notebook](/guides/first-notebook)
-- [Explore Numbers and Data](/guides/explore-numbers-and-data)
+- [Explore Numbers and Data](/quick-start/explore-numbers-and-data)
