@@ -65,19 +65,29 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
 
           const computerParsed = parseStatement(text);
           if (computerParsed.error) return undefined;
+          if (
+            computerParsed.solution.type === 'table' ||
+            computerParsed.solution.type === 'function-definition'
+          ) {
+            return undefined;
+          }
 
           if (computerParsed.solution.type === 'assign') {
+            if (!computerParsed.solution.args.some((i) => i.type === 'table')) {
+              return {
+                type: 'var',
+                id: n.id,
+                text: computerParsed.solution.args[0].args[0],
+              };
+            }
+          } else {
             return {
-              type: 'var',
+              type: 'calc',
               id: n.id,
-              text: computerParsed.solution.args[0].args[0],
+              text,
             };
           }
-          return {
-            type: 'calc',
-            id: n.id,
-            text,
-          };
+          return undefined;
         })
         .filter((n): n is DropdownWidgetOptions => n !== undefined),
     [editor.children]
