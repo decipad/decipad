@@ -72,7 +72,11 @@ export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
           tokens.length >= 2 &&
           tokens.length <= 5 &&
           tokens[0].offset === 0 &&
-          tokens.slice(0, -1).every((t) => t.type === 'identifier') &&
+          tokens
+            .slice(0, -1)
+            .every(
+              (t) => t.type === 'identifier' || t.type?.endsWith('keyword')
+            ) &&
           last(tokens)?.type === 'equalSign';
 
         /*
