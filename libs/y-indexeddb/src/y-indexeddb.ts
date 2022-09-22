@@ -18,6 +18,10 @@ export async function fetchUpdates(
         idb.createIDBKeyRangeLowerBound(idbPersistence._dbref, false)
       );
 
+      if (idbPersistence._destroyed) {
+        return;
+      }
+
       idbPersistence.doc.transact(() =>
         updates.forEach((val) => Y.applyUpdate(idbPersistence.doc, val))
       );
@@ -142,8 +146,10 @@ export class IndexeddbPersistence extends Observable<string> {
         return this;
       }
     ).then((store) => {
-      this.emit('synced', [this]);
-      this.synced = true;
+      if (!this._destroyed) {
+        this.emit('synced', [this]);
+        this.synced = true;
+      }
       return new Promise((resolve) => {
         if (store) {
           resolve(store);
