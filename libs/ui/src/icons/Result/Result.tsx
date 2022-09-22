@@ -1,4 +1,5 @@
 import { FC } from 'react';
+import { teal100, teal500 } from '../../primitives';
 
 export const Result = (): ReturnType<FC> => (
   <svg
@@ -9,7 +10,7 @@ export const Result = (): ReturnType<FC> => (
     xmlns="http://www.w3.org/2000/svg"
   >
     <title>Result</title>
-    <rect width="40" height="40" rx="6" fill="#D0F1ED" />
+    <rect width="40" height="40" rx="6" fill={teal100.rgb} />
     <rect
       x="8.65"
       y="9.65"
@@ -17,7 +18,7 @@ export const Result = (): ReturnType<FC> => (
       height="16.7"
       rx="3.35"
       fill="white"
-      stroke="#15B9A5"
+      stroke={teal500.rgb}
       stroke-width="1.3"
     />
     <rect
@@ -27,12 +28,12 @@ export const Result = (): ReturnType<FC> => (
       height="1.3"
       rx="0.65"
       transform="rotate(90 13 13)"
-      fill="#A1E3DB"
+      fill={teal100.rgb}
     />
     <rect x="13.5" y="20.5" width="13" height="13" rx="6.5" fill="#F2FAF9" />
     <path
       d="M14 26.3H20.0742H22M22 26.3L20.3951 24.3M22 26.3L20.3951 28.3"
-      stroke="#15B9A5"
+      stroke={teal500.rgb}
       stroke-width="1.3"
       stroke-linecap="round"
     />
