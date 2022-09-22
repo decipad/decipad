@@ -22,6 +22,7 @@ describe('notebook result widget', () => {
 
     await page.locator('[data-testid="result-widget"]').click();
 
+    await page.waitForTimeout(200);
     expect(await page.locator('button >> span + div').count()).toBe(2);
     expect(
       await page.locator('button >> span + div:has-text("Hello")').count()
@@ -53,6 +54,7 @@ describe('notebook result widget', () => {
     await createCalculationBlockBelow('table = { hello = [1, 2, 3] }');
     await createCalculationBlockBelow('f(x) = x + 10');
 
+    await page.waitForTimeout(200);
     await page.locator('[data-testid="result-widget"]').click();
     expect(await page.locator('button >> span + div').count()).toBe(2);
   });
