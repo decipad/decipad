@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC, useMemo } from 'react';
+import { FC, useMemo, useState } from 'react';
 import { SerializedType, SerializedTypes } from '@decipad/computer';
 import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
@@ -50,6 +50,7 @@ export const TableResult = ({
   firstTableRowControls,
   onChangeColumnType,
 }: CodeResultProps<'table'>): ReturnType<FC> => {
+  const [showAllRows, setShowAllRows] = useState(false);
   const { columnNames, columnTypes } = type;
   if (!columnNames.length) {
     throw new Error('Cannot render table with zero columns');
@@ -60,6 +61,10 @@ export const TableResult = ({
     );
   }
 
+  const handleSetShowALlRowsButtonPress = () => {
+    setShowAllRows(true);
+  };
+
   const tableLength =
     type.tableLength === 'unknown' ? value[0].length : type.tableLength;
 
@@ -68,7 +73,7 @@ export const TableResult = ({
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
 
   const hiddenRowsCount = useMemo(() => {
-    if (isNested) {
+    if (isNested || showAllRows) {
       return 0;
     }
     if (tableRecursiveLength <= defaultMaxRows) {
@@ -80,7 +85,7 @@ export const TableResult = ({
     const recursiveShowLength = tableRecursiveLength - defaultMaxRows;
     const proportionOfTableToHide = recursiveShowLength / tableRecursiveLength;
     return Math.floor(tableLength * proportionOfTableToHide);
-  }, [isNested, tableLength, tableRecursiveLength]);
+  }, [isNested, tableLength, showAllRows, tableRecursiveLength]);
 
   const showRowLength = useMemo(
     () => tableLength - hiddenRowsCount,
@@ -108,6 +113,7 @@ export const TableResult = ({
         hiddenRowCount={hiddenRowsCount}
         isReadOnly={!isLiveResult}
         isLiveResult={isLiveResult}
+        handleSetShowALlRowsButtonPress={handleSetShowALlRowsButtonPress}
         head={
           <TableHeaderRow readOnly={!isLiveResult}>
             {columnNames?.map((columnName, index) =>

@@ -97,6 +97,7 @@ interface EditorTableProps {
   readonly previewMode?: boolean;
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
+  readonly showAllRows?: boolean;
   readonly hiddenRowCount?: number;
   readonly onSetCollapsed?: (collapsed: boolean) => void;
 

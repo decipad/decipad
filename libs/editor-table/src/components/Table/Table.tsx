@@ -24,6 +24,7 @@ import { useTableStore } from '../../contexts/tableStore';
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
   const [deleted, setDeleted] = useState(false);
+
   const editor = useTEditorState();
 
   const {
