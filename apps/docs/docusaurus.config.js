@@ -158,11 +158,11 @@ const config = {
                 href: 'https://decipad.com',
               },
               {
-                label: 'Read the Blog',
+                label: 'Read our Blog',
                 href: 'https://decipad.com/blog',
               },
               {
-                label: 'Subscribe the Newsletter',
+                label: 'Subscribe our Newsletter',
                 href: 'https://www.getrevue.co/profile/Decipad',
               },
             ],
