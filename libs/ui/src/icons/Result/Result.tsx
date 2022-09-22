@@ -2,13 +2,7 @@ import { FC } from 'react';
 import { teal100, teal500 } from '../../primitives';
 
 export const Result = (): ReturnType<FC> => (
-  <svg
-    width="40"
-    height="40"
-    viewBox="0 0 40 40"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
+  <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
     <title>Result</title>
     <rect width="40" height="40" rx="6" fill={teal100.rgb} />
     <rect
