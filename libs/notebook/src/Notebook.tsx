@@ -45,10 +45,6 @@ const InsideNotebookState = ({
   const toast = useToast();
   const { data: session } = useSession();
 
-  const [synchronizedEditor, setSynchronizedEditor] = useState<
-    DocSyncEditor | undefined
-  >();
-
   // DocSync
 
   const {
@@ -60,6 +56,7 @@ const InsideNotebookState = ({
     hasLocalChanges,
     destroy,
   } = useNotebookState();
+
   useEffect(() => {
     init(notebookId, {
       authSecret: secret,
@@ -71,29 +68,6 @@ const InsideNotebookState = ({
     return destroy; // always destroy the editor on unmount
   }, [destroy]);
 
-  useEffect(() => {
-    if (
-      (loadedFromRemote || timedOutLoadingFromRemote) &&
-      docSyncEditor !== synchronizedEditor
-    ) {
-      if (synchronizedEditor) {
-        try {
-          synchronizedEditor.disconnect();
-          synchronizedEditor.destroy();
-        } catch (err) {
-          console.error('error destroying editor', err);
-        }
-      }
-      setSynchronizedEditor(docSyncEditor);
-    }
-    return () => docSyncEditor?.destroy();
-  }, [
-    docSyncEditor,
-    loadedFromRemote,
-    synchronizedEditor,
-    timedOutLoadingFromRemote,
-  ]);
-
   const interactions = useEditorUserInteractionsContext();
 
   // Editor
@@ -101,7 +75,7 @@ const InsideNotebookState = ({
   // (e.g. apply, onChange) can be called with the latest values transformed via plugins. Things
   // get called from the outside in.
   const editor = useCreateEditor({
-    editor: synchronizedEditor,
+    editor: docSyncEditor,
     notebookId,
     computer,
     readOnly,
