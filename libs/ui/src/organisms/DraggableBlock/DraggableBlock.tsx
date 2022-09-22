@@ -27,8 +27,11 @@ export const draggingOpacity: Opacity = 0.4;
 const horizontalDropLineStyle = css({
   position: 'absolute',
   width: '100%',
+  zIndex: 1,
 });
-const topDropLineStyle = css({ top: '-6px' });
+
+// This positioning puts the dropLine in line with the NewElementLine.
+const topDropLineStyle = css({ top: '4px' });
 const bottomDropLineStyle = css({ bottom: '-6px' });
 
 const verticalDropLineStyle = css({
@@ -36,6 +39,7 @@ const verticalDropLineStyle = css({
   width: 'auto',
   height: '100%',
   top: 0,
+  zIndex: 1,
 });
 const leftDropLineStyle = css({ left: `-6px` });
 const rightDropLineStyle = css({ right: '-6px' });
@@ -121,8 +125,6 @@ export const DraggableBlock = ({
 
   return (
     <EditorBlock blockKind={blockKind} ref={blockRef} {...props}>
-      <NewElementLine onAdd={onAdd} show={showLine} />
-      {(dropLine === 'top' || dropLine === 'left') && dropLineEl}
       <div
         css={{
           display: 'grid',
@@ -183,10 +185,13 @@ export const DraggableBlock = ({
           ]}
           ref={previewRef}
         >
+          {(dropLine === 'top' || dropLine === 'left') && dropLineEl}
+
+          <NewElementLine onAdd={onAdd} show={showLine} />
           <BlockActiveProvider>{children}</BlockActiveProvider>
+          {(dropLine === 'bottom' || dropLine === 'right') && dropLineEl}
         </div>
       </div>
-      {(dropLine === 'bottom' || dropLine === 'right') && dropLineEl}
     </EditorBlock>
   );
 };
