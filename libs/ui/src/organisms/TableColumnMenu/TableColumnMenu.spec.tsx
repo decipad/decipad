@@ -189,3 +189,33 @@ it('Expands the series menu without any other menu opening', async () => {
     expect(queryByText(columnContent)).not.toBeInTheDocument();
   });
 });
+
+it('Successfully changes column type upon click', async () => {
+  const mockOnChangeColumnType = jest.fn((type) => type);
+
+  const { findByRole, findByText } = render(
+    <TableColumnMenu
+      trigger={<button>trigger</button>}
+      type={getNumberType()}
+      open
+      onChangeColumnType={mockOnChangeColumnType}
+    />
+  );
+
+  await userEvent.click(await findByText(/change type/i), {
+    pointerEventsCheck: 0,
+  });
+
+  const menuItem = await findByRole(
+    (role, element) =>
+      role === 'menuitem' && element?.textContent?.includes('Text')
+  );
+
+  expect(mockOnChangeColumnType).not.toHaveBeenCalled();
+
+  await userEvent.click(menuItem, {
+    pointerEventsCheck: 0,
+  });
+
+  expect(mockOnChangeColumnType).toHaveBeenCalled();
+});
