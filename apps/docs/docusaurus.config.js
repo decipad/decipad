@@ -132,10 +132,6 @@ const config = {
             title: 'Help & Support',
             items: [
               {
-                label: 'Help Center',
-                to: '/docs/help-and-support',
-              },
-              {
                 label: 'Contact Support',
                 href: 'mailto:support@decipad.com',
               },
@@ -145,16 +141,12 @@ const config = {
             title: 'Community',
             items: [
               {
-                label: 'Discord',
+                label: 'Join our Discord',
                 href: 'https://discordapp.com/invite/HwDMqwbGmc',
               },
               {
-                label: 'Twitter',
+                label: 'Follow our Twitter',
                 href: 'https://twitter.com/decipad',
-              },
-              {
-                label: 'Stack Overflow',
-                href: 'https://stackoverflow.com/questions/tagged/decipad',
               },
             ],
           },
@@ -162,12 +154,16 @@ const config = {
             title: 'More',
             items: [
               {
-                label: 'Website',
-                to: 'https://decipad.com',
+                label: 'Decipad.com',
+                href: 'https://decipad.com',
               },
               {
-                label: 'Newsletter',
-                to: 'https://www.getrevue.co/profile/Decipad',
+                label: 'Read the Blog',
+                href: 'https://decipad.com/blog',
+              },
+              {
+                label: 'Subscribe the Newsletter',
+                href: 'https://www.getrevue.co/profile/Decipad',
               },
             ],
           },
