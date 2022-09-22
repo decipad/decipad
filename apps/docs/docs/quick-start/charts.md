@@ -18,8 +18,3 @@ Charts are the best way for you to convey data relations visually on your notebo
 
 Each time your table is updated, the chart will be automatically refreshed.
 
----
-
-# Learn More:
-
-- [Calculations](/docs/basic-concepts/calculations)

@@ -7,7 +7,7 @@ sidebar_position: 0
 
 Currently, there is just one way of manipulating data on your notebook, and that is with calculations blocks.
 
-On the calculation block you can play with numbers and data using the [Decipad language](/docs/basic-concepts/calculations/).
+On the calculation block you can play with numbers and data using the Decipad language.
 
 Other blocks such as tables and widgets are useful for data inputting and display.
 
@@ -23,7 +23,7 @@ Here's an example:
 ==> 4
 ```
 
-As you would expect, [operators](/docs/basic-concepts/calculations/simple-calculations) work as in any other mathematical context.
+As you would expect, operators work as in any other mathematical context.
 
 Each calculation block will also resume the operation result on the right for you or anyone reading to follow.
 
@@ -113,9 +113,9 @@ Percentages can be added to other numbers, to increase them proportionally:
 
 ## Variables
 
-In a calculation block, you are able to assign names to your data using the `=` sign - we call it creating [variables](/docs/basic-concepts/calculations/variables). Naming your data is very useful since it allows you to reference that data point on other blocks just by using its name.
+In a calculation block, you are able to assign names to your data using the `=` sign - we call it creating [variables](/docs/basic-concepts/variables). Naming your data is very useful since it allows you to reference that data point on other blocks just by using its name.
 
-For now, variables can't have spaces on their names, but you can use symbols or emojis. Don't forget that [variables](/docs/basic-concepts/calculations/variables) are case-sensitive, meaning that _myvariable_ is different that _MYVARIABLE_.
+For now, variables can't have spaces on their names, but you can use symbols or emojis. Don't forget that [variables](/docs/basic-concepts/variables) are case-sensitive, meaning that _myvariable_ is different that _MYVARIABLE_.
 
 Here are some examples on declaring a variable, where we use names or emojis as names.
 
@@ -145,9 +145,3 @@ SimpleTable = {
   columnB = [ 4, 5, 6 ]
 }
 ```
-
----
-
-# Learn More:
-
-- [Language](/docs/basic-concepts/calculations)

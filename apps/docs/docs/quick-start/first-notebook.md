@@ -1,5 +1,5 @@
 ---
-sidebar_position: 0
+sidebar_position: 5
 ---
 
 # Create a Notebook
@@ -13,7 +13,7 @@ To create a notebook, go to a workspaces and clink on the `New Notebook` button 
 
 ![](https://user-images.githubusercontent.com/12210180/162472107-28945a31-5255-4bbc-83fc-8d4222816cb1.gif)
 
-A notebook can be a digital textbook or you can type `/` to add [widgets](/quick-start/widgets), [calculation blocks](/docs/basic-concepts/calculations) or [tables](/quick-start/tables) to explore data and numbers.
+A notebook can be a digital textbook or you can type `/` to add [widgets](/quick-start/widgets), calculation blocks or [tables](/quick-start/tables) to explore data and numbers.
 
 #### Video: Creating your first Notebook
 
@@ -79,7 +79,3 @@ Besides the styling menu that pops up when you select text, Decipad supports a n
 - Wrap words between `` ` `` and `` ` `` for **inline code**
 - Wrap a variable name between `%` to get a **magic number**
 ---
-
-# Learn More:
-
-- [Explore Numbers and Data](/quick-start/explore-numbers-and-data)

@@ -74,7 +74,7 @@ InMeters = {
 
 ### Supported units
 
-[Here is a list of all the units Decipad knows](/docs/basic-concepts/units/supported-units).
+[Here is a list of all the units Decipad knows](/docs/basic-concepts/supported-units).
 
 ## Degrees of freedom
 

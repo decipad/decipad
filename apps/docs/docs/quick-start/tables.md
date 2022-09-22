@@ -6,7 +6,7 @@ sidebar_position: 9
 
 Tables are a great way for you to organize your data in a tabular format and to perform quick calculations.
 
-There are two ways for you to work with tables. One of them, for more advanced use cases, is using calculation blocks with the [Language](/docs/basic-concepts/data-organization/tables). Another one is using Table Widgets.
+There are two ways for you to work with tables. One of them, for more advanced use cases, is using calculation blocks with the [Language](/docs/basic-concepts/tables). Another one is using Table Widgets.
 
 ## Table Widgets
 
@@ -66,4 +66,4 @@ Make each table unique by selecting a custom icon and color.
 
 # Learn More:
 - See how to create more advanced tables using the Language: [Decision Tables](/docs/advanced-concepts/decision-tables)
-- Learn how to organize your data using tables on: [Data Organization](/docs/basic-concepts/data-organization/tables)
+- Learn how to organize your data using tables on: [Data Organization](/docs/basic-concepts/tables)

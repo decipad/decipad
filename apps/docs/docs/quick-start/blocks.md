@@ -37,7 +37,6 @@ You can place two types of blocks on your notebook. There are the blocks you can
 Data blocks allow you to play with numbers and data, here's a list of them:
 
 - [Widgets](widgets)
-- [Calculations](/docs/basic-concepts/calculations)
 - [Tables](tables)
 - [Charts](charts)
 

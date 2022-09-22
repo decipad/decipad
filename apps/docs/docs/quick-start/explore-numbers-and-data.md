@@ -15,22 +15,22 @@ To add a calculation block to your notebook:
 1. Write `/` in a new paragraph;
 2. Select **Calculations**.
 
-On calculation blocks, most operations are intuitive and natural to do since they powered by the [Decipad language](/docs/basic-concepts/calculations). Here's an example:
+On calculation blocks, most operations are intuitive and natural to do since they powered by the Decipad language. Here's an example:
 
 ```deci live
 2 + 2
 ==> 4
 ```
 
-As you would expect, [operators](/docs/basic-concepts/calculations) work as in any other mathematical context.
+As you would expect, operators work as in any other mathematical context.
 
 Each calculation block will also resume the operation result on the right for you or anyone reading to follow.
 
 ## Name your data: Variables
 
-In a calculation block, you are able to assign names to your data using the `=` sign - we call it creating [variables](/docs/basic-concepts/calculations/variables). Naming your data is very useful since it allows you to reference that data point on other blocks just by using its name.
+In a calculation block, you are able to assign names to your data using the `=` sign - we call it creating [variables](/docs/basic-concepts/variables). Naming your data is very useful since it allows you to reference that data point on other blocks just by using its name.
 
-For now, variables can't have spaces on their names, but you can use symbols or emojis. Don't forget that [variables](/docs/basic-concepts/calculations/variables) are case-sensitive, meaning that _myvariable_ is different that _MYVARIABLE_.
+For now, variables can't have spaces on their names, but you can use symbols or emojis. Don't forget that [variables](/docs/basic-concepts/variables) are case-sensitive, meaning that _myvariable_ is different that _MYVARIABLE_.
 
 Here are some examples on declaring a variable, where we use names or emojis as names.
 
@@ -53,7 +53,7 @@ As with variables, you can name your table and use it in a calculation.
 
 ![tables](https://user-images.githubusercontent.com/76447845/146926068-463a1bc4-e70d-443d-a05b-6f49dcecf310.gif)
 
-If you are looking to create complex tables, you can always build your own table using the [Decipad language](/docs/basic-concepts/data-organization/tables).
+If you are looking to create complex tables, you can always build your own table using the [Decipad language](/docs/basic-concepts/tables).
 
 ```deci live
 SimpleTable = {
@@ -83,7 +83,3 @@ Then, you can add a magic number to a paragraph using `%`the-variable-you-previo
 ![ezgif-5-d38e916afb](https://user-images.githubusercontent.com/12210180/166690768-26c0d9a8-e08d-4666-9243-eecc8f8f095b.gif)
 
 Check how every time the variable value changes, the magic number updates. Each time you or someone adjusts the notebook model, the magic number will be updated.
-
-# Learn More:
-
-- [Calculations](/docs/basic-concepts/calculations)

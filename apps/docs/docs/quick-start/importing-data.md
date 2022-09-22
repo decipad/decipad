@@ -35,7 +35,7 @@ Decipad supports the following file types:
 
 ## Name imported data
 
-Give a name to your imported data with a [variable](/docs/basic-concepts/calculations/variables):
+Give a name to your imported data with a [variable](/docs/basic-concepts/variables):
 
 ```deci live
 MyExample = fetch "https://decipad-packages.s3.eu-west-2.amazonaws.com/static/example-1.csv"
@@ -53,4 +53,4 @@ MyExample.Col2
 ==> fetch is not defined
 ```
 
-Check [the section about lists](/docs/basic-concepts/data-organization/lists) to learn more.
+Check [the section about lists](/docs/basic-concepts/lists) to learn more.
