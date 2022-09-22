@@ -49,8 +49,10 @@ export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
 
         const [node, path] = entry;
 
-        if (node.type !== ELEMENT_PARAGRAPH || node.children.length !== 1)
+        if (node.type !== ELEMENT_PARAGRAPH || node.children.length !== 1) {
           return;
+        }
+
         // Because children.length is 1, we know know there is only a text child
         const paragraph = node as ParagraphElement & { children: [RichText] };
 
@@ -121,9 +123,7 @@ export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
           Transforms.insertText(
             editor as BaseEditor,
             lastFormattedBlock.oldText,
-            {
-              at: path,
-            }
+            { at: path }
           );
 
           delete store.lastFormattedBlock;
