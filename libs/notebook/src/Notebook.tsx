@@ -9,8 +9,7 @@ import {
 import { ComputerContextProvider } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
-import { FC, useEffect, useMemo, useState } from 'react';
-import { createEditor } from 'slate';
+import { FC, useEffect, useState } from 'react';
 import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,
@@ -42,13 +41,13 @@ const InsideNotebookState = ({
   onEditor,
   onDocsync,
 }: NotebookProps) => {
-  // Computer
-  const slateBaseEditor = useMemo(createEditor, [notebookId]);
-
   // User warning
-
   const toast = useToast();
   const { data: session } = useSession();
+
+  const [synchronizedEditor, setSynchronizedEditor] = useState<
+    DocSyncEditor | undefined
+  >();
 
   // DocSync
 
@@ -62,12 +61,38 @@ const InsideNotebookState = ({
     destroy,
   } = useNotebookState();
   useEffect(() => {
-    init(slateBaseEditor as MyEditor, notebookId, {
+    init(notebookId, {
       authSecret: secret,
       connectionParams,
     });
-    return destroy;
-  }, [init, destroy, notebookId, secret, slateBaseEditor, connectionParams]);
+  }, [init, destroy, notebookId, secret, connectionParams]);
+
+  useEffect(() => {
+    return destroy; // always destroy the editor on unmount
+  }, [destroy]);
+
+  useEffect(() => {
+    if (
+      (loadedFromRemote || timedOutLoadingFromRemote) &&
+      docSyncEditor !== synchronizedEditor
+    ) {
+      if (synchronizedEditor) {
+        try {
+          synchronizedEditor.disconnect();
+          synchronizedEditor.destroy();
+        } catch (err) {
+          console.error('error destroying editor', err);
+        }
+      }
+      setSynchronizedEditor(docSyncEditor);
+    }
+    return () => docSyncEditor?.destroy();
+  }, [
+    docSyncEditor,
+    loadedFromRemote,
+    synchronizedEditor,
+    timedOutLoadingFromRemote,
+  ]);
 
   const interactions = useEditorUserInteractionsContext();
 
@@ -76,7 +101,7 @@ const InsideNotebookState = ({
   // (e.g. apply, onChange) can be called with the latest values transformed via plugins. Things
   // get called from the outside in.
   const editor = useCreateEditor({
-    editor: docSyncEditor,
+    editor: synchronizedEditor,
     notebookId,
     computer,
     readOnly,
