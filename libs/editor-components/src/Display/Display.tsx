@@ -8,12 +8,18 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { useFocused, useSelected } from 'slate-react';
-import { useIsEditorReadOnly, useResult } from '@decipad/react-contexts';
+import {
+  useComputer,
+  useIsEditorReadOnly,
+  useResult,
+} from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate';
 import { DisplayWidget, VariableEditor } from 'libs/ui/src/organisms';
 import { parseStatement } from '@decipad/computer';
 import { DraggableBlock } from '@decipad/editor-components';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
+import { distinctUntilChanged, map } from 'rxjs';
+import { dequal } from 'dequal';
 
 interface DropdownWidgetOptions {
   type: 'var' | 'calc';
@@ -26,6 +32,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     throw new Error(`Expression is meant to render expression elements`);
   }
   const [openMenu, setOpenMenu] = useState(false);
+  const [availableIds, setAvailableIds] = useState<string[]>([]);
 
   const selected = useSelected();
   const focused = useFocused();
@@ -42,6 +49,29 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const editor = useTEditorRef();
   const changeBlockId = useElementMutatorCallback(editor, element, 'blockId');
   const res = useResult(element.blockId);
+  const computer = useComputer();
+
+  useEffect(() => {
+    const sub = computer.results
+      .pipe(
+        map(({ blockResults }) =>
+          Object.keys(blockResults).filter((blockId) => {
+            const kind = blockResults[blockId].result?.type.kind;
+            return (
+              kind === 'string' ||
+              kind === 'number' ||
+              kind === 'boolean' ||
+              kind === 'type-error'
+            );
+          })
+        ),
+        distinctUntilChanged(dequal)
+      )
+      .subscribe(setAvailableIds);
+    return () => {
+      sub.unsubscribe();
+    };
+  }, [computer]);
 
   const codeLines = useMemo(
     () =>
@@ -52,6 +82,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         .filter(
           (n) => n.type === ELEMENT_CODE_LINE || n.type === ELEMENT_VARIABLE_DEF
         )
+        .filter((n) => availableIds.includes(n.id))
         .map((n) => {
           if (n.type === ELEMENT_VARIABLE_DEF) {
             return {
@@ -65,32 +96,22 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
 
           const computerParsed = parseStatement(text);
           if (computerParsed.error) return undefined;
-          if (
-            computerParsed.solution.type === 'table' ||
-            computerParsed.solution.type === 'function-definition'
-          ) {
-            return undefined;
-          }
 
           if (computerParsed.solution.type === 'assign') {
-            if (!computerParsed.solution.args.some((i) => i.type === 'table')) {
-              return {
-                type: 'var',
-                id: n.id,
-                text: computerParsed.solution.args[0].args[0],
-              };
-            }
-          } else {
             return {
-              type: 'calc',
+              type: 'var',
               id: n.id,
-              text,
+              text: computerParsed.solution.args[0].args[0],
             };
           }
-          return undefined;
+          return {
+            type: 'calc',
+            id: n.id,
+            text,
+          };
         })
         .filter((n): n is DropdownWidgetOptions => n !== undefined),
-    [editor.children]
+    [editor.children, availableIds]
   );
 
   const selectedLine = codeLines.find((i) => i.id === element.blockId);
