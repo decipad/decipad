@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_COLUMNS,
@@ -8,12 +8,24 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { useFocused, useSelected } from 'slate-react';
-import { useIsEditorReadOnly, useResult } from '@decipad/react-contexts';
-import { getNodeString } from '@udecode/plate';
+import { distinctUntilChanged, map } from 'rxjs';
+import { dequal } from 'dequal';
+import {
+  findNodePath,
+  getNodeString,
+  PlateEditor,
+  serializeHtml,
+} from '@udecode/plate';
+import {
+  useComputer,
+  useIsEditorReadOnly,
+  useResult,
+} from '@decipad/react-contexts';
 import { DisplayWidget, VariableEditor } from 'libs/ui/src/organisms';
 import { parseStatement } from '@decipad/computer';
 import { DraggableBlock } from '@decipad/editor-components';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import { safeDelete, useElementMutatorCallback } from '@decipad/editor-utils';
+import copy from 'copy-to-clipboard';
 
 interface DropdownWidgetOptions {
   type: 'var' | 'calc';
@@ -26,6 +38,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     throw new Error(`Expression is meant to render expression elements`);
   }
   const [openMenu, setOpenMenu] = useState(false);
+  const [availableIds, setAvailableIds] = useState<string[]>([]);
+  const [deleted, setDeleted] = useState(false);
 
   const selected = useSelected();
   const focused = useFocused();
@@ -42,6 +56,43 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const editor = useTEditorRef();
   const changeBlockId = useElementMutatorCallback(editor, element, 'blockId');
   const res = useResult(element.blockId);
+  const computer = useComputer();
+
+  useEffect(() => {
+    const sub = computer.results
+      .pipe(
+        map(({ blockResults }) =>
+          Object.keys(blockResults).filter((blockId) => {
+            const kind = blockResults[blockId].result?.type.kind;
+            return (
+              kind === 'string' ||
+              kind === 'number' ||
+              kind === 'boolean' ||
+              kind === 'type-error'
+            );
+          })
+        ),
+        distinctUntilChanged(dequal)
+      )
+      .subscribe(setAvailableIds);
+    return () => {
+      sub.unsubscribe();
+    };
+  }, [computer]);
+
+  const onDelete = useCallback(() => {
+    const path = findNodePath(editor, element);
+    if (path) {
+      setDeleted(true);
+      safeDelete(editor, path);
+    }
+  }, [editor, element]);
+
+  const onCopy = useCallback(() => {
+    copy(serializeHtml(editor as PlateEditor, { nodes: [element] }), {
+      format: 'text/html',
+    });
+  }, [editor, element]);
 
   const codeLines = useMemo(
     () =>
@@ -52,6 +103,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         .filter(
           (n) => n.type === ELEMENT_CODE_LINE || n.type === ELEMENT_VARIABLE_DEF
         )
+        .filter((n) => availableIds.includes(n.id))
         .map((n) => {
           if (n.type === ELEMENT_VARIABLE_DEF) {
             return {
@@ -80,16 +132,18 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           };
         })
         .filter((n): n is DropdownWidgetOptions => n !== undefined),
-    [editor.children]
+    [editor.children, availableIds]
   );
 
   const selectedLine = codeLines.find((i) => i.id === element.blockId);
   const readOnly = useIsEditorReadOnly();
 
+  if (deleted) return <></>;
+
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock blockKind="interactive" element={element}>
-        <VariableEditor variant="display">
+        <VariableEditor variant="display" onCopy={onCopy} onDelete={onDelete}>
           <DisplayWidget
             dropdownContent={codeLines}
             openMenu={openMenu && focused && selected}
