@@ -38,18 +38,6 @@ export const TestResultsProvider: React.FC<
   return React.createElement(ComputerContextProvider, { computer }, children);
 };
 
-export const useResults = (): ResultsContextItem => {
-  const subject = useComputer().results;
-  const [resultsItem, setResultsItem] = useState(subject.getValue());
-
-  useEffect(() => {
-    const subscription = subject.subscribe(setResultsItem);
-    return () => subscription.unsubscribe();
-  }, [subject]);
-
-  return resultsItem;
-};
-
 /**
  * Obtain a code line's result from the results context.
  * Errors are debounced if the cursor is in this line, for UX reasons.
@@ -87,34 +75,6 @@ export const useResult = (
   }, [subject, blockId, element]);
 
   return result;
-};
-
-/**
- * Get a parse error registered with computer.setParseError or
- * returned from editorToProgram under .parseErrors.
- *
- * elementId is the usual block ID arrangement. But: errors in table series
- * are in the ID of the column header.
- */
-export const useInteractiveElementParseError = (elementId?: string) => {
-  const computer = useComputer();
-  const [error, setError] = useState<string | undefined>(
-    () => elementId && computer.getParseError(elementId)?.error
-  );
-
-  useEffect(() => {
-    const error$ = computer.getParseError$().pipe(
-      map((errors) => elementId && errors.get(elementId)?.error),
-      distinctUntilChanged((a, b) => dequal(a, b))
-    );
-    const subscription = error$.subscribe(setError);
-
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, [computer, elementId]);
-
-  return error;
 };
 
 const pauseWhenOffScreen =
