@@ -125,7 +125,6 @@ const Notebook: FC = () => {
               checklistState={{
                 goals: !checklistState ? [] : checklistState,
                 nonEditorGoals: {
-                  duplicated: false,
                   shared: isPublic,
                 },
                 hide: !!checklistShow,

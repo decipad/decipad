@@ -83,13 +83,6 @@ const reducer = (
 const initialValue: StarterChecklistType = {
   items: [
     {
-      id: 0,
-      component: 'duplicateButton',
-      text: 'Duplicate this notebook',
-      state: false,
-      type: 'interaction',
-    },
-    {
       id: 1,
       component: 'exp',
       parent: 'def',
@@ -136,7 +129,6 @@ export interface StarterChecklistInitialState {
   hide: boolean;
   goals: string[];
   nonEditorGoals: {
-    duplicated: boolean;
     shared: boolean;
   };
 }
@@ -179,11 +171,6 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
     if (initialState.nonEditorGoals.shared) {
       checklistDispatch({
         id: 4,
-        type: 'element interaction',
-      });
-    } else if (initialState.nonEditorGoals.duplicated) {
-      checklistDispatch({
-        id: 0,
         type: 'element interaction',
       });
     }
