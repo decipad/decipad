@@ -1,10 +1,11 @@
 import React, { FC } from 'react';
 import { css } from '@emotion/react';
-import { blue500 } from '@decipad/ui';
+import { blue500, cssVar } from '@decipad/ui';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { InlineNumberElement, useTEditorRef } from '@decipad/editor-types';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { jumpOutInlineNumber } from '@decipad/editor-plugins';
+import { shortAnimationDuration } from '@decipad/ui';
 import { useNumberToolbar } from './hooks/useNumberToolbar';
 import { wrapperStyles } from '../Tooltip/styles/wrapper';
 
@@ -15,6 +16,9 @@ export const NumberTooltip = (): ReturnType<FC> => {
   const isClosed = readOnly || !open || !bubble;
 
   if (isClosed) return null;
+
+  const hasName = bubble.name.length > 0;
+  const nameStyle = hasName ? filledNameStyle : emptyNameStyle;
 
   return (
     <div
@@ -64,12 +68,19 @@ const tooltipText = css({
   lineHeight: 1.4,
   letterSpacing: '-0.8%',
   fontFeatureSettings: 'unset',
+  transition: `color ${shortAnimationDuration} ease-out`,
 });
 
-const nameStyle = css(tooltipText, {
+const emptyNameStyle = css(tooltipText, {
   padding: '12px',
   userSelect: 'none',
   color: blue500.rgb,
+});
+
+const filledNameStyle = css(tooltipText, {
+  padding: '12px',
+  userSelect: 'none',
+  color: cssVar('weakTextColor'),
 });
 
 const inputStyles = css(tooltipText, {

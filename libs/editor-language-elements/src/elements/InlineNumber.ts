@@ -18,6 +18,8 @@ export const getUnparsedBlockFromInlineNumber = async (
   if (block.type !== ELEMENT_INLINE_NUMBER) return [];
 
   const varName = cleanUpVarName(block.name);
+  if (!varName) return [];
+
   const expression = cleanUpExpression(getNodeString(block));
 
   return [parseElementVariableAssignment(block.id, varName, expression)];
