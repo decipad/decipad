@@ -11,26 +11,30 @@ export const createUserEventPlugin = (events: ClientEventContextType) => {
         apply(op);
         if (op.type !== 'set_selection') {
           if (op.type === 'insert_text') {
-            const parentNode = getParentNode(editor, op.path);
-            if (!parentNode) return;
+            try {
+              const parentNode = getParentNode(editor, op.path);
+              if (!parentNode) return;
 
-            const editorParent = editor.children[parentNode[1][0]];
+              const editorParent = editor.children[parentNode[1][0]];
 
-            const node = parentNode[0] as unknown as BaseElement;
+              const node = parentNode[0] as unknown as BaseElement;
 
-            events({
-              type: 'action',
-              action: 'element interaction',
-              props: {
-                element: node.type,
-                parent: editorParent.type,
-                variant:
-                  'variant' in editorParent
-                    ? (editorParent.variant as string)
-                    : undefined,
-                text: node.children[0].text as string,
-              },
-            });
+              events({
+                type: 'action',
+                action: 'element interaction',
+                props: {
+                  element: node.type,
+                  parent: editorParent.type,
+                  variant:
+                    'variant' in editorParent
+                      ? (editorParent.variant as string)
+                      : undefined,
+                  text: node.children[0].text as string,
+                },
+              });
+            } catch (e) {
+              console.warn(e);
+            }
           } else if (op.type === 'insert_node') {
             if ('id' in op.node) {
               events({

@@ -104,7 +104,6 @@ const initialValue: StarterChecklistType = {
       text: 'Edit the calculation',
       state: false,
       type: 'interaction',
-      elementText: /InMyPocket ?= ?TotalWinnings ?- ?24%/i,
     },
     {
       id: 3,
