@@ -1,12 +1,5 @@
 import React, { ReactNode, useEffect, useState } from 'react';
-import {
-  BehaviorSubject,
-  distinctUntilChanged,
-  EMPTY,
-  map,
-  Observable,
-  switchMap,
-} from 'rxjs';
+import { distinctUntilChanged, EMPTY, map, Observable, switchMap } from 'rxjs';
 import { dequal } from 'dequal';
 
 import {
@@ -31,7 +24,7 @@ export const TestResultsProvider: React.FC<
   Partial<ResultsContextItem> & { children?: ReactNode }
 > = ({ children, ...contextItem }) => {
   const computer = new Computer();
-  computer.results = new BehaviorSubject({
+  computer.results.next({
     ...defaultComputerResults,
     ...contextItem,
   });
