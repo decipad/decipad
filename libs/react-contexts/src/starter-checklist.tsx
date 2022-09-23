@@ -135,6 +135,10 @@ const StarterContext = createContext<{
 export interface StarterChecklistInitialState {
   hide: boolean;
   goals: string[];
+  nonEditorGoals: {
+    duplicated: boolean;
+    shared: boolean;
+  };
 }
 
 export interface StarterContextProps {
@@ -171,6 +175,20 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
     }
   );
 
+  useEffect(() => {
+    if (initialState.nonEditorGoals.shared) {
+      checklistDispatch({
+        id: 4,
+        type: 'element interaction',
+      });
+    } else if (initialState.nonEditorGoals.duplicated) {
+      checklistDispatch({
+        id: 0,
+        type: 'element interaction',
+      });
+    }
+  }, [initialState.nonEditorGoals]);
+
   const [confettiUsed, setConfettiUsed] = useState(false);
 
   useEffect(() => {
@@ -193,28 +211,8 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
   const userEvents = useCallback(
     (clientEvent: ClientEvent) => {
       if (!loaded) return;
+
       if (clientEvent.type === 'action') {
-        if (
-          clientEvent.action === 'notebook duplicated' ||
-          clientEvent.action === 'notebook shared'
-        ) {
-          const item = checklist.items.find((i) => {
-            if (clientEvent.action === 'notebook duplicated') {
-              return i.component === 'duplicateButton';
-            }
-            return i.component === 'shareButton';
-          });
-          if (!item) return;
-          checklistDispatch({
-            id: item.id,
-            type: 'element interaction',
-          });
-          onStateChange({
-            type: 'newGoal',
-            goalName: item.text,
-          });
-          return;
-        }
         if (clientEvent.action === 'element interaction') {
           const item = checklist.items.find((i) => {
             // Used for widgets and such

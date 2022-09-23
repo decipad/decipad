@@ -152,15 +152,7 @@ export const NotebookTopbar = ({
           isWriter ? (
             <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
           ) : (
-            <Button
-              onClick={() => {
-                clientEvent({
-                  type: 'action',
-                  action: 'notebook duplicated',
-                });
-                onDuplicateNotebook();
-              }}
-            >
+            <Button onClick={() => onDuplicateNotebook()}>
               Duplicate notebook
             </Button>
           )

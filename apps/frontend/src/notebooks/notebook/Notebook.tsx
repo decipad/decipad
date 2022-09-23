@@ -124,6 +124,10 @@ const Notebook: FC = () => {
               onDocsync={setDocsync}
               checklistState={{
                 goals: !checklistState ? [] : checklistState,
+                nonEditorGoals: {
+                  duplicated: false,
+                  shared: isPublic,
+                },
                 hide: !!checklistShow,
               }}
               onChecklistStateChange={handleChecklistStateChange}
