@@ -1,8 +1,8 @@
 ---
-sidebar_position: 10
+sidebar_position: 6
 ---
 
-# Notebook Widgets
+# Create an Input
 
 Widgets are no code blocks you place on your notebooks that allow everyone to interact with your model locally. They also help you establish a place for inputting data and updating your own notebooks.
 

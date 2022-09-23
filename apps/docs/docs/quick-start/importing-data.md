@@ -1,8 +1,8 @@
 ---
-sidebar_position: 7
+sidebar_position: 4
 ---
 
-# Importing Data
+# Importing Data into Decipad
 
 ## Import data from a link
 

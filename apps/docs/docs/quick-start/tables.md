@@ -1,8 +1,8 @@
 ---
-sidebar_position: 9
+sidebar_position: 7
 ---
 
-# Notebook Tables
+# Create a Table
 
 Tables are a great way for you to organize your data in a tabular format and to perform quick calculations.
 

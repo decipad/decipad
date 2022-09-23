@@ -1,8 +1,8 @@
 ---
-sidebar_position: 0
+sidebar_position: 5
 ---
 
-# Create Simple Calculations
+# Perform a Calculation
 
 
 Currently, there is just one way of manipulating data on your notebook, and that is with calculations blocks.

@@ -1,8 +1,8 @@
 ---
-sidebar_position: 8
+sidebar_position: 1
 ---
 
-# Notebook Blocks
+# What is a Block?
 
 Blocks are components of your notebook that help you tell better stories or work with numbers.
 
