@@ -91,12 +91,14 @@ export const Editor = (props: EditorProps) => {
                   history: true,
                 }}
               >
-                {!checklist.hidden && isFlagEnabled('ONBOARDING_CHECKLIST') && (
-                  <StarterChecklist
-                    checklist={checklist}
-                    onHideChecklist={hideChecklist}
-                  />
-                )}
+                {!checklist.hidden &&
+                  !readOnly &&
+                  isFlagEnabled('ONBOARDING_CHECKLIST') && (
+                    <StarterChecklist
+                      checklist={checklist}
+                      onHideChecklist={hideChecklist}
+                    />
+                  )}
                 <InsidePlate {...props} containerRef={containerRef} />
               </Plate>
             </div>

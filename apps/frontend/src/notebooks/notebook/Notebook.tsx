@@ -160,7 +160,13 @@ const Notebook: FC = () => {
               notebook={notebook}
               isNotebookPublic={isPublic}
               hasLocalChanges={hasLocalChanges}
-              duplicateNotebook={duplicate}
+              duplicateNotebook={() => {
+                handleChecklistStateChange({
+                  type: 'newGoal',
+                  goalName: 'Duplicate this notebook',
+                });
+                duplicate();
+              }}
               removeLocalChanges={removeLocalChanges}
               setNotebookPublic={setNotebookPublic}
             />
