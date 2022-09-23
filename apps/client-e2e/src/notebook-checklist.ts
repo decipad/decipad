@@ -26,7 +26,7 @@ describe('notebook starter checklist', () => {
     await page.waitForTimeout(200);
 
     const goal = await page
-      .locator('text=Create your first calculation block')
+      .locator('text=Create your first calculation')
       .evaluate((e) =>
         window.getComputedStyle(e).getPropertyValue('text-decoration')
       );
