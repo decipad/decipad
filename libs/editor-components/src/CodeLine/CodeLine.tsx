@@ -3,25 +3,33 @@ import {
   IdentifiedResult,
   isBracketError,
   isSyntaxError,
+  Result,
 } from '@decipad/computer';
 import {
   ELEMENT_CODE_LINE,
+  ELEMENT_DISPLAY,
   MyElement,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  useComputer,
-  useEditorChangeState,
-  useResult,
-} from '@decipad/react-contexts';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { useEditorChangeState, useResult } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
-import { isNodeEmpty, organisms } from '@decipad/ui';
-import { getNextNode, getPreviousNode, isElement } from '@udecode/plate';
+import { isNodeEmpty, CodeLine as UICodeLine } from '@decipad/ui';
+import {
+  getNodeString,
+  findNodePath,
+  insertNodes,
+  getNextNode,
+  isElement,
+  getPreviousNode,
+} from '@udecode/plate';
+import { nanoid } from 'nanoid';
 import { ReactEditor, useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
+import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useCodeLineTutorials } from './useCodeLineTutorials';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
@@ -32,7 +40,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     throw new Error('CodeLine is not a leaf');
   }
 
-  const computer = useComputer();
   const selected = useSelected();
   const isEmpty = isNodeEmpty(children);
 
@@ -41,8 +48,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const lineResult = line?.result;
 
   const { tips, placeholder } = useCodeLineTutorials(selected, isEmpty);
-  const statement = computer.getStatement(lineId, 0);
   const syntaxError = getSyntaxError(line);
+  const codeLineContent = getNodeString(element);
 
   const siblingCodeLines = useEditorChangeState(
     (editor) => ({
@@ -61,6 +68,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   );
 
   const editor = useTEditorRef();
+  useCodeLineClickReference(editor, selected, codeLineContent);
 
   return (
     <DraggableBlock
@@ -69,8 +77,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       {...attributes}
       id={lineId}
     >
-      <organisms.CodeLine
-        displayInline={!computer.isLiteralValueOrAssignment(statement)}
+      <UICodeLine
         highlight={selected}
         result={lineResult}
         tip={tips}
@@ -78,11 +85,42 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         syntaxError={syntaxError}
         onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
         onDragStartCell={onDragStartTableCellResult(editor)}
+        onClickedResult={
+          isFlagEnabled('RESULT_WIDGET')
+            ? (result: Result.Result) => {
+                if (
+                  !(
+                    result.type.kind === 'number' ||
+                    result.type.kind === 'date' ||
+                    result.type.kind === 'string' ||
+                    result.type.kind === 'boolean'
+                  )
+                )
+                  return;
+
+                const path = findNodePath(editor, element);
+                if (!path) return;
+
+                insertNodes(
+                  editor,
+                  {
+                    id: nanoid(),
+                    type: ELEMENT_DISPLAY,
+                    blockId: element.id,
+                    children: [{ text: '' }],
+                  },
+                  {
+                    at: [path[0] + 1],
+                  }
+                );
+              }
+            : undefined
+        }
         hasNextSibling={siblingCodeLines?.hasNext}
         hasPreviousSibling={siblingCodeLines?.hasPrevious}
       >
         {children}
-      </organisms.CodeLine>
+      </UICodeLine>
     </DraggableBlock>
   );
 };

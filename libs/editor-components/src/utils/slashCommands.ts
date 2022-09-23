@@ -8,7 +8,7 @@ import {
   ELEMENT_HR,
   MyEditor,
 } from '@decipad/editor-types';
-import { templates } from '@decipad/ui';
+import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { Path } from 'slate';
@@ -18,13 +18,17 @@ import {
   insertDividerBelow,
   requireBlockParentPath,
 } from '@decipad/editor-utils';
-import { insertInputBelow, insertSliderInputBelow } from './input';
+import {
+  insertDisplayBelow,
+  insertInputBelow,
+  insertSliderInputBelow,
+} from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
 import { insertDataViewBelow } from './data-view';
 
 type SlashCommandHandler = Exclude<
-  ComponentProps<typeof templates.SlashCommandsMenu>['onExecute'],
+  ComponentProps<typeof SlashCommandsMenu>['onExecute'],
   undefined
 >;
 export type SlashCommand = Parameters<SlashCommandHandler>[0];
@@ -52,6 +56,9 @@ export const execute = ({
       break;
     case 'slider':
       insertSliderInputBelow(editor, path);
+      break;
+    case 'display':
+      insertDisplayBelow(editor, path);
       break;
     case 'table':
       insertTableBelow(editor, path, getAvailableIdentifier);

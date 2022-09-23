@@ -9,7 +9,12 @@ import {
   assertElementType,
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
-import { organisms, AvailableSwatchColor, UserIconKey } from '@decipad/ui';
+import {
+  AvailableSwatchColor,
+  UserIconKey,
+  DataView as UIDataView,
+  DataViewMenu,
+} from '@decipad/ui';
 import { AutocompleteName } from '@decipad/computer';
 import { DataViewData } from '../DataViewData';
 import { useDataView } from '../../hooks';
@@ -37,12 +42,15 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     onVariableNameChange,
     sortedColumns,
     selectedAggregationTypes,
+    onInsertColumn,
+    availableColumns,
   } = useDataView({
     editor,
     element,
   });
 
   const wideTable = (sortedColumns?.[0].length || 0) >= WIDE_MIN_COL_COUNT;
+
   return !deleted ? (
     <DraggableBlock
       element={element}
@@ -53,7 +61,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
       }}
       {...attributes}
     >
-      <organisms.DataView
+      <UIDataView
         availableVariableNames={variableNames.filter(isTable).map(varName)}
         variableName={element.varName || ''}
         onChangeVariableName={onVariableNameChange}
@@ -75,7 +83,11 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         }
       >
         {children}
-      </organisms.DataView>
+        <DataViewMenu
+          availableColumns={availableColumns}
+          onInsertColumn={onInsertColumn}
+        />
+      </UIDataView>
     </DraggableBlock>
   ) : null;
 };

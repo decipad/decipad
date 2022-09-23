@@ -1,30 +1,5 @@
+import { Locator } from 'playwright-core';
 import waitForExpect from 'wait-for-expect';
-
-export async function createTable() {
-  await page.click('[contenteditable] p >> nth=-1');
-
-  await page.keyboard.insertText('/table');
-
-  await waitForExpect(async () =>
-    expect(
-      await page.$$('[contenteditable] [role="menuitem"]')
-    ).not.toHaveLength(0)
-  );
-
-  await page.click('text=tableslashTableEmpty table to structure your data');
-}
-
-export async function writeInTable(text: string, line: number, col = 0) {
-  const parentType = line === 0 ? 'thead' : 'tbody';
-  const cellType = line === 0 ? 'th' : 'td';
-  const lineNumber = line > 0 ? line - 1 : line;
-  const locator = `table > ${parentType} > tr:nth-child(${
-    lineNumber + 1
-  }) > ${cellType}:nth-child(${col + 2})`;
-  const cell = page.locator(locator);
-  await cell.click();
-  await page.keyboard.type(text);
-}
 
 export async function createInputBelow(identifier: string, value: number) {
   await page.click('[contenteditable] p >> nth=-1');
@@ -37,9 +12,7 @@ export async function createInputBelow(identifier: string, value: number) {
     ).not.toHaveLength(0)
   );
 
-  await page.click(
-    'text=InputInputShare your notebook and have others interact with it'
-  );
+  await page.click('text=InputInputA value that others can interact with');
 
   await page.dblclick('text=Input');
   await page.keyboard.press('Backspace');
@@ -76,7 +49,7 @@ export async function createCalculationBlockBelow(decilang: string) {
 }
 
 export function getCodeLineBlockLocator() {
-  return page.locator('//*[@contenteditable][//code]');
+  return page.locator('//*[@contenteditable][//code]') as Locator;
 }
 
 export function getCodeLines() {
@@ -102,5 +75,9 @@ export async function getResult(n: number) {
   // @ts-ignore
   // eslint-disable-next-line no-underscore-dangle
   await page.waitForSelector(locator._selector);
+
+  await waitForExpect(async () => {
+    expect(await locator.allTextContents()).not.toMatchObject(['?']);
+  });
   return locator;
 }

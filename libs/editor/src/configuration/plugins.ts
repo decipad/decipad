@@ -5,9 +5,8 @@ import {
   createCalloutPlugin,
   createCodeLinePlugin,
   createCodeVariableHighlightPlugin,
-  createCursorsPlugin,
-  createDecorateUserParseErrorsPlugin,
   createDividerPlugin,
+  createDisplayPlugin,
   createDragOverCursorPlugin,
   createEditorApplyErrorReporterPlugin,
   createEvalPlugin,
@@ -90,6 +89,8 @@ export const plugins = (
       createCalloutPlugin(),
       createDividerPlugin(),
 
+      createDisplayPlugin(),
+
       // Layout blocks
       createLayoutColumnsPlugin(),
 
@@ -145,15 +146,11 @@ export const plugins = (
       createAutoPairsPlugin(),
       createNavigationPlugin(),
 
-      // user parse errors
-      createDecorateUserParseErrorsPlugin(computer),
-
       // language
       ...createEvalPlugin(computer),
-      createCodeLinePlugin(computer),
-      createCursorsPlugin(computer),
+      createCodeLinePlugin(),
       createUpdateComputerPlugin(computer),
-      createVariableDefPlugin(computer),
+      createVariableDefPlugin(),
 
       // tables
       createTablePlugin(computer),

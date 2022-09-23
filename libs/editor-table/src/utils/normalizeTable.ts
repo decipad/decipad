@@ -63,9 +63,11 @@ const normalizeTableStructure = (
     insertNodes(
       editor,
       {
+        id: nanoid(),
         type: ELEMENT_TR,
         children: [
           {
+            id: nanoid(),
             type: ELEMENT_TH,
             cellType: {
               kind: 'string',
@@ -113,9 +115,10 @@ const normalizeTableCaption = (
       insertNodes(
         editor,
         {
+          id: nanoid(),
           type: ELEMENT_TABLE_VARIABLE_NAME,
           children: [{ text: '' }],
-        } as TableVariableNameElement,
+        },
         { at: [...caption[1], 0] }
       );
       return true;
@@ -179,6 +182,16 @@ const normalizeTableHeaderCell = (
   if (!th.cellType) {
     const insert: Partial<TableHeaderElement> = {
       cellType: { kind: 'string' },
+    };
+    setNodes(editor, insert, {
+      at: path,
+    });
+    return true;
+  }
+
+  if (typeof th.cellType === 'string') {
+    const insert: Partial<TableHeaderElement> = {
+      cellType: { kind: th.cellType },
     };
     setNodes(editor, insert, {
       at: path,
@@ -347,9 +360,10 @@ const normalizeTableRowColumnCount = (
         insertNodes(
           editor,
           {
+            id: nanoid(),
             type: ELEMENT_TD,
             children: [{ text: '' }],
-          } as TableCellElement,
+          },
           { at: insertAt }
         );
         return true;
@@ -370,14 +384,16 @@ const normalizeTableRowCount = (
       insertNodes(
         editor,
         {
+          id: nanoid(),
           type: ELEMENT_TR,
           children: [
             {
+              id: nanoid(),
               type: ELEMENT_TD,
               children: [{ text: '' }],
             },
           ],
-        } as TableRowElement,
+        },
         { at: firstDataRowPath }
       );
       return true;

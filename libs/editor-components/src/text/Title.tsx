@@ -3,32 +3,18 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
+import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { molecules } from '@decipad/ui';
-import { findNodePath, focusEditor, isElementEmpty } from '@udecode/plate';
-import { EditorBlock } from 'libs/ui/src/atoms';
-import { useEffect, useState } from 'react';
+import { EditorBlock, EditorTitle } from '@decipad/ui';
+import { isElementEmpty } from '@udecode/plate';
 
 // TODO Title should probably not be a part of the editor in the first place
 
 export const Title: PlateComponent = ({ attributes, children, element }) => {
-  if (!element || element.type !== ELEMENT_H1) {
-    throw new Error('Title is not a leaf');
-  }
+  assertElementType(element, ELEMENT_H1);
 
   const editor = useTEditorRef();
-  const [shouldAutofocus, setShouldAutofocus] = useState(true);
   const readOnly = useIsEditorReadOnly();
-
-  useEffect(() => {
-    if (shouldAutofocus) {
-      const path = findNodePath(editor, element.children[0]);
-      if (path) {
-        focusEditor(editor);
-        setShouldAutofocus(false);
-      }
-    }
-  }, [editor, element, shouldAutofocus]);
 
   return (
     <EditorBlock
@@ -36,7 +22,7 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
       {...attributes}
       contentEditable={readOnly ? false : undefined}
     >
-      <molecules.EditorTitle
+      <EditorTitle
         Heading="h1"
         placeholder={
           isElementEmpty(editor, element) && !readOnly
@@ -45,7 +31,7 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
         }
       >
         {children}
-      </molecules.EditorTitle>
+      </EditorTitle>
     </EditorBlock>
   );
 };

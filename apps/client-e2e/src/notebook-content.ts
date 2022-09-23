@@ -1,4 +1,4 @@
-import percySnapshot from '@percy/playwright';
+import { Page } from 'playwright-core';
 
 import {
   focusOnBody,
@@ -6,6 +6,7 @@ import {
   setUp,
   waitForEditorToLoad,
 } from './page-utils/Pad';
+import { snapshot } from './utils';
 
 describe('notebook content', () => {
   beforeAll(() => setUp());
@@ -77,7 +78,7 @@ describe('notebook content', () => {
       expect(strokeWidth).not.toBe(unclickedButtonStroke);
     }
 
-    await percySnapshot(page, 'Notebook: Text Toolbar');
+    await snapshot(page as Page, 'Notebook: Text Toolbar');
   });
 
   it('allows to create a new paragraph', async () => {

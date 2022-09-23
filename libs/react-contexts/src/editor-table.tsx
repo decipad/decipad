@@ -1,16 +1,14 @@
 import { createContext, useContext } from 'react';
-import type { TableCellType } from '../../editor-types/src';
+import type { CellValueType } from '../../editor-types/src';
 
 export type EditorTableContextValue = Readonly<{
   blockId: string;
-  cellTypes: TableCellType[];
-  isCollapsed: boolean;
+  cellTypes: CellValueType[];
 }>;
 
 const defaultValue = {
   blockId: '',
   cellTypes: [],
-  isCollapsed: false,
 };
 
 export const EditorTableContext =

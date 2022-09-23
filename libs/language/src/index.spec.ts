@@ -826,6 +826,22 @@ describe('Tables', () => {
       value: F(1),
     });
   });
+
+  it('can be empty and built-up afterwards', async () => {
+    expect(
+      await runCode(`
+        Table = {}
+        Table.Index = [1, 2, 3]
+        Table.Formula = Index + 3
+        sum(Table.Formula)
+      `)
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(15),
+      }
+    `);
+  });
 });
 
 describe('Matrices', () => {
@@ -1008,6 +1024,15 @@ describe('Units', () => {
           },
         ],
       },
+    });
+  });
+
+  it('per acts as /', async () => {
+    expect(await runCode('kw per hour')).toMatchObject({
+      value: F(1000),
+      type: t.number(
+        U([u('hours', { exp: F(-1) }), u('w', { multiplier: F(1000) })])
+      ),
     });
   });
 
@@ -2171,12 +2196,12 @@ describe('percentages', () => {
     });
   });
 
-  it('per acts as /', async () => {
-    expect(await runCode('kw per hour')).toMatchObject({
-      value: F(1000),
-      type: t.number(
-        U([u('hours', { exp: F(-1) }), u('w', { multiplier: F(1000) })])
-      ),
-    });
+  it('can be converted from a number', async () => {
+    expect(await runCode('0.1 in %')).toMatchInlineSnapshot(`
+      Object {
+        "type": percentage,
+        "value": Fraction(0.1),
+      }
+    `);
   });
 });

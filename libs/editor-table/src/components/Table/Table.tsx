@@ -4,19 +4,12 @@ import {
   PlateComponent,
   useTEditorState,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  useElementMutatorCallback,
-  useNodePath,
-} from '@decipad/editor-utils';
-import { AvailableSwatchColor, organisms, UserIconKey } from '@decipad/ui';
+import { assertElementType, useNodePath } from '@decipad/editor-utils';
+import { AvailableSwatchColor, EditorTable, UserIconKey } from '@decipad/ui';
 import { useMemo, useState } from 'react';
-import { selectedCellsAtom, withProviders } from '@udecode/plate';
-import { Provider, useAtom } from 'jotai';
 import {
   EditorTableContext,
   EditorTableContextValue,
-  useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import {
   MAX_UNCOLLAPSED_TABLE_ROWS,
@@ -26,23 +19,24 @@ import { useTable, useTableActions } from '../../hooks';
 import { useSelectedCells } from './useSelectedCells';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
 import { SmartRow } from '../SmartRow';
+import { useTableStore } from '../../contexts/tableStore';
 
-export const tableScope = Symbol('table');
-
-export const Table: PlateComponent = withProviders([
-  Provider,
-  { scope: tableScope },
-])(function Table({ attributes, children, element }) {
+export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
   const [deleted, setDeleted] = useState(false);
+
   const editor = useTEditorState();
 
-  const saveIcon = useElementMutatorCallback(editor, element, 'icon');
-  const saveColor = useElementMutatorCallback(editor, element, 'color');
-
-  const { onDelete, onAddRow, onAddColumn, onChangeColumnAggregation } =
-    useTableActions(editor, element);
-  const [selectedCells] = useAtom(selectedCellsAtom, tableScope);
+  const {
+    onDelete,
+    onAddRow,
+    onAddColumn,
+    onChangeColumnAggregation,
+    onSetCollapsed,
+    onSaveColor,
+    onSaveIcon,
+  } = useTableActions(editor, element);
+  const selectedCells = useTableStore().get.selectedCells();
 
   useSelectedCells();
 
@@ -50,16 +44,12 @@ export const Table: PlateComponent = withProviders([
 
   const blockId = element.id;
 
-  const readOnly = useIsEditorReadOnly();
-  const [isCollapsed, setCollapsed] = useState(() => readOnly);
-
   const contextValue: EditorTableContextValue = useMemo(() => {
     return {
       blockId,
       cellTypes: columns.map((col) => col.cellType),
-      isCollapsed,
     };
-  }, [blockId, columns, isCollapsed]);
+  }, [blockId, columns]);
 
   const tablePath = useNodePath(element);
 
@@ -80,22 +70,23 @@ export const Table: PlateComponent = withProviders([
       >
         <EditorTableContext.Provider value={contextValue}>
           <TableDndProvider editor={editor} table={element}>
-            <organisms.EditorTable
-              onChangeIcon={saveIcon}
-              onChangeColor={saveColor}
+            <EditorTable
+              onChangeIcon={onSaveIcon}
+              onChangeColor={onSaveColor}
+              onSetCollapsed={onSetCollapsed}
               icon={(element.icon ?? 'Table') as UserIconKey}
               color={(element.color ?? 'Catskill') as AvailableSwatchColor}
+              isCollapsed={element.isCollapsed}
               onAddRow={onAddRow}
               onAddColumn={onAddColumn}
               columns={columns}
               tableWidth={wideTable ? 'WIDE' : 'SLIM'}
               isSelectingCell={!!selectedCells}
               hiddenRowCount={
-                isCollapsed
+                element.isCollapsed
                   ? Math.max(0, rowCount - MAX_UNCOLLAPSED_TABLE_ROWS)
                   : 0
               }
-              setCollapsed={setCollapsed}
               smartRow={
                 <SmartRow
                   onAggregationTypeNameChange={onChangeColumnAggregation}
@@ -107,11 +98,11 @@ export const Table: PlateComponent = withProviders([
               }
             >
               {children}
-            </organisms.EditorTable>
+            </EditorTable>
           </TableDndProvider>
         </EditorTableContext.Provider>
       </DraggableBlock>
     )) ||
     null
   );
-});
+};

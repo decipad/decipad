@@ -11,17 +11,21 @@ import {
   useInteractiveElementParseError,
   useTableColumnFormulaResultForElement,
 } from '@decipad/react-contexts';
-import { atoms, molecules, organisms } from '@decipad/ui';
+import {
+  CodeResult,
+  ColumnDropLine,
+  FormulaTableData,
+  RowDropLine,
+  TableData,
+} from '@decipad/ui';
 import {
   findNodePath,
   getNodeString,
+  insertText,
   isCollapsed,
-  selectedCellsAtom,
 } from '@udecode/plate';
-import { useAtom } from 'jotai';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useSelected } from 'slate-react';
-import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 import {
   useCellType,
   useColumnDropDirection,
@@ -30,7 +34,7 @@ import {
   useIsColumnSelected,
 } from '../../hooks';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
-import { tableScope } from '../Table/Table';
+import { useTableRowStore, useTableStore } from '../../contexts/tableStore';
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -38,11 +42,11 @@ export const TableCell: PlateComponent = ({
   element,
 }) => {
   const editor = useTEditorRef();
-  const [selectedCells] = useAtom(selectedCellsAtom, tableScope);
   const selected = useIsCellSelected(element!);
   const focused = useSelected();
   const collapsed = isCollapsed(useSelection());
-  const [dropLine] = useAtom(dropLineAtom, trScope);
+  const selectedCells = useTableStore().get.selectedCells();
+  const dropLine = useTableRowStore().get.dropLine();
 
   const [, dropTarget] = useDropColumn(editor, element!);
   const direction = useColumnDropDirection(editor, element!);
@@ -83,9 +87,10 @@ export const TableCell: PlateComponent = ({
 
   const computer = useComputer();
   // Displaying the unit on an empty cell creates a visual glitch
-  const nodeText = getNodeString(element).trim();
-  const hasText = nodeText !== '';
-  const isSoleNumber = nodeText === Number(nodeText).toString();
+  const nodeText = getNodeString(element);
+  const nodeTrimmedText = nodeText.trim();
+  const hasText = nodeTrimmedText.length > 0;
+  const isSoleNumber = !Number.isNaN(Number(nodeText));
   const unit =
     cellType?.kind === 'number' &&
     cellType.unit?.length &&
@@ -96,6 +101,16 @@ export const TableCell: PlateComponent = ({
 
   const parseError = useInteractiveElementParseError(element.id);
 
+  const onChangeValue = useCallback(
+    (newValue: string | undefined) => {
+      const path = findNodePath(editor, element);
+      if (path && newValue) {
+        insertText(editor, newValue, { at: path });
+      }
+    },
+    [editor, element]
+  );
+
   if (formulaResult != null) {
     // IMPORTANT NOTE: do not remove the children elements from rendering.
     // Even though they're one element with an empty text property, their absence triggers
@@ -103,19 +118,19 @@ export const TableCell: PlateComponent = ({
     // Also, be careful with the element structure:
     // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
     return (
-      <molecules.FormulaTableData
-        result={<organisms.CodeResult {...formulaResult} />}
+      <FormulaTableData
+        result={<CodeResult {...formulaResult} />}
         resultType={formulaResult.type.kind}
         {...attributes}
         selected={selected}
       >
         {children}
-      </molecules.FormulaTableData>
+      </FormulaTableData>
     );
   }
 
   return (
-    <atoms.TableData
+    <TableData
       isEditable={editable}
       disabled={disabled}
       isUserContent
@@ -126,18 +141,17 @@ export const TableCell: PlateComponent = ({
       focused={selectedCells && selectedCells.length > 1 ? false : focused}
       collapsed={collapsed}
       unit={unit}
+      type={cellType}
+      value={nodeText}
+      onChangeValue={onChangeValue}
       alignRight={isCellAlignRight(cellType)}
       parseError={parseError}
     >
-      {dropLine === 'top' && <atoms.RowDropLine dropLine={dropLine} />}
-      {direction === 'left' && (
-        <atoms.ColumnDropLine dropDirection={direction} />
-      )}
+      {dropLine === 'top' && <RowDropLine dropLine={dropLine} />}
+      {direction === 'left' && <ColumnDropLine dropDirection={direction} />}
       {children}
-      {direction === 'right' && (
-        <atoms.ColumnDropLine dropDirection={direction} />
-      )}
-      {dropLine === 'bottom' && <atoms.RowDropLine dropLine={dropLine} />}
-    </atoms.TableData>
+      {direction === 'right' && <ColumnDropLine dropDirection={direction} />}
+      {dropLine === 'bottom' && <RowDropLine dropLine={dropLine} />}
+    </TableData>
   );
 };

@@ -8,28 +8,21 @@ import FFraction from '@decipad/fraction';
 import {
   AST,
   AutocompleteName,
-  buildType as t,
   ErrSpec,
   evaluateStatement,
   ExternalDataMap,
   inferExpression,
-  inferStatement,
   isExpression,
-  parseBlock,
   parseOneBlock,
   parseOneExpression,
   Result,
-  RuntimeError,
   SerializedTypes,
-  serializeResult,
   serializeType,
   Unit,
-  validateResult,
-  Value,
   InjectableExternalData,
+  SerializedType,
 } from '@decipad/language';
-import { anyMappingToMap, getDefined } from '@decipad/utils';
-import assert from 'assert';
+import { anyMappingToMap } from '@decipad/utils';
 import { dequal } from 'dequal';
 import produce from 'immer';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
@@ -41,29 +34,25 @@ import {
   map,
   shareReplay,
 } from 'rxjs/operators';
+import { findNames } from '../autocomplete/findNames';
+import { computeProgram } from '../compute/computeProgram';
+import { getExprRef, makeNamesFromIds } from '../exprRefs';
 import { captureException } from '../reporting';
-import {
+import type {
   ComputePanic,
   ComputeRequest,
   ComputeRequestWithExternalData,
   ComputeResponse,
-  ComputerParseStatementResult,
   IdentifiedBlock,
   IdentifiedError,
   IdentifiedResult,
   NotebookResults,
   UserParseError,
 } from '../types';
-import {
-  getAllBlockIds,
-  getDefinedSymbol,
-  getGoodBlocks,
-  getStatement,
-} from '../utils';
+import { getDefinedSymbol, getGoodBlocks } from '../utils';
 import { ComputationRealm } from './ComputationRealm';
 import { defaultComputerResults } from './defaultComputerResults';
 import { getDelayedBlockId } from './delayErrors';
-import { getVisibleVariables } from './getVisibleVariables';
 import { ParseRet, updateParse } from './parse';
 import { topologicalSort } from './topologicalSort';
 
@@ -77,154 +66,27 @@ type WithVersion<T> = T & {
   version?: number;
 };
 
-/*
- - Skip cached stuff
- - Infer this statement
- - Evaluate the statement if it's not a type error
- */
-const computeStatement = async (
-  program: AST.Block[],
-  blockId: string,
-  realm: ComputationRealm
-): Promise<[IdentifiedResult, Value | undefined]> => {
-  const cachedResult = realm.getFromCache(blockId);
-  let value: Value | undefined;
-
-  if (cachedResult) {
-    return [getDefined(cachedResult.result), cachedResult.value];
-  }
-
-  const statement = getStatement(program, blockId);
-  const valueType = await inferStatement(
-    realm.inferContext,
-    statement,
-    undefined
-  );
-
-  if (!(valueType.errorCause != null && !valueType.functionness)) {
-    value = await evaluateStatement(realm.interpreterRealm, statement);
-  }
-
-  if (value) {
-    validateResult(valueType, value.getData());
-  }
-
-  const result: IdentifiedResult = {
-    type: 'computer-result',
-    id: blockId,
-    result: serializeResult(valueType, value?.getData()),
-    visibleVariables: getVisibleVariables(program, blockId, realm.inferContext),
-  };
-  realm.addToCache(blockId, { result, value });
-  return [result, value];
-};
-
-export const resultFromError = (
-  error: Error,
-  blockId: string
-): IdentifiedResult => {
-  // Not a user-facing error, so let's hide internal details
-  const message = error.message.replace(
-    /^panic: (.+)$/,
-    'Internal Error: $1. Please contact support'
-  );
-
-  if (!(error instanceof RuntimeError)) {
-    captureException(error);
-  }
-
-  return {
-    type: 'computer-result',
-    id: blockId,
-    result: serializeResult(t.impossible(message), null),
-  };
-};
-
-export const computeProgram = async (
-  program: AST.Block[],
-  realm: ComputationRealm
-): Promise<IdentifiedResult[]> => {
-  const results: IdentifiedResult[] = [];
-  for (const location of getAllBlockIds(program)) {
-    try {
-      // eslint-disable-next-line no-await-in-loop
-      const [result, value] = await computeStatement(program, location, realm);
-      realm.inferContext.previousStatement = result.result.type;
-      realm.interpreterRealm.previousStatementValue = value;
-      results.push(result);
-    } catch (err) {
-      results.push(resultFromError(err as Error, location));
-      realm.inferContext.previousStatement = undefined;
-      realm.interpreterRealm.previousStatementValue = undefined;
-    }
-  }
-
-  return results;
-};
-
-function* findNames(
-  realm: ComputationRealm,
-  program: AST.Block[]
-): Iterable<AutocompleteName> {
-  const seenSymbols = new Set<string>();
-  const { nodeTypes } = realm.inferContext;
-  // Our search stops at this statement
-  for (const block of program) {
-    for (const statement of block.args) {
-      const symbol = getDefinedSymbol(statement);
-      if (symbol) {
-        if (seenSymbols.has(symbol)) continue;
-        seenSymbols.add(symbol);
-      }
-
-      const type = nodeTypes.get(statement);
-
-      if (statement.type === 'assign' && type) {
-        yield {
-          kind: 'variable',
-          type: serializeType(type),
-          name: statement.args[0].args[0],
-        };
-
-        if (statement.args[1].type === 'table') {
-          for (const col of statement.args[1].args) {
-            const colType = nodeTypes.get(col);
-            if (colType) {
-              yield {
-                kind: 'column',
-                type: serializeType(colType),
-                name: `${statement.args[0].args[0]}.${col.args[0].args[0]}`,
-              };
-            }
-          }
-        }
-      }
-
-      if (statement.type === 'function-definition' && type) {
-        yield {
-          kind: 'function',
-          type: serializeType(type),
-          name: statement.args[0].args[0],
-        };
-      }
-    }
-  }
-}
-
 interface ComputerOpts {
   requestDebounceMs: number;
 }
+
+type ParseErrorMap = Map<string, UserParseError>;
 
 export class Computer {
   private locale = 'en-US';
   private previouslyParsed: ParseRet[] = [];
   private previousExternalData: ExternalDataMap = new Map();
-  private computationRealm = new ComputationRealm();
+  computationRealm = new ComputationRealm();
   private computing = false;
   private cursorBlockId: string | null = null;
   private requestDebounceMs: number;
-  private parseErrors: Map<string, UserParseError> = new Map();
   private externalData = new BehaviorSubject<ExternalDataMap>(new Map());
+  private automaticallyGeneratedNames = new Set<string>();
+
+  // Imperative parse errors
+  private parseErrors = new BehaviorSubject<ParseErrorMap>(new Map());
+  // parseErrors (above) and also errors from editorToComputeRequest
+  private aggregatedParseErrors = new BehaviorSubject<ParseErrorMap>(new Map());
 
   // streams
   private readonly computeRequests = new Subject<ComputeRequest>();
@@ -241,14 +103,8 @@ export class Computer {
         combineLatestWith(this.externalData),
         // Debounce to give React an easier time
         debounceTime(this.requestDebounceMs),
+        map(([computeReq, externalData]) => ({ ...computeReq, externalData })),
         // Make sure the new request is actually different
-        map(
-          ([computeReq, externalData]) =>
-            ({
-              ...computeReq,
-              externalData,
-            } as ComputeRequestWithExternalData)
-        ),
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
         concatMap((req) => this.computeRequest(req)),
@@ -270,15 +126,25 @@ export class Computer {
         shareReplay(1)
       )
       .subscribe(this.results);
-  }
 
-  getVariable(varName: string): Result.Result | null {
-    const { inferContext, interpreterRealm } = this.computationRealm;
-    const type = inferContext.stack.get(varName, 'global');
-    const value = interpreterRealm.stack.get(varName, 'global');
-    return type && value
-      ? { type: serializeType(type), value: value.getData() }
-      : null;
+    this.computeRequests
+      .pipe(
+        combineLatestWith(this.parseErrors),
+        map(([computeRequest, imperativelyAddedParseErrors]) => {
+          const computeReqParseErrorsById =
+            computeRequest.parseErrors?.map(
+              (err) => [err.elementId, err] as const
+            ) ?? [];
+          const imperativeErrorsById =
+            imperativelyAddedParseErrors?.entries() ?? [];
+
+          return new Map([
+            ...computeReqParseErrorsById,
+            ...imperativeErrorsById,
+          ]);
+        })
+      )
+      .subscribe(this.aggregatedParseErrors);
   }
 
   getFunctionDefinition(funcName: string): AST.FunctionDefinition | undefined {
@@ -292,6 +158,10 @@ export class Computer {
     return this.results.pipe(
       map(() => {
         return this.previouslyParsed.find((p) => {
+          if (varName === getExprRef(p.id)) {
+            return true;
+          }
+
           if (p.type === 'identified-block' && p.block.args.length > 0) {
             const symbol = getDefinedSymbol(p.block.args[0]);
             return symbol === `var:${mainIdentifier}`;
@@ -304,17 +174,27 @@ export class Computer {
     );
   }
 
+  getDefinedSymbolInBlock(blockId: string): string | undefined {
+    const parsed = this.previouslyParsed.find((p) => p.id === blockId);
+    if (parsed && parsed.type === 'identified-block') {
+      const firstNode = parsed.block.args[0];
+      if (firstNode) {
+        const symbol = getDefinedSymbol(firstNode);
+        if (symbol) {
+          if (symbol.includes(':')) {
+            return symbol.split(':')[1];
+          }
+          return symbol;
+        }
+      }
+    }
+    return undefined;
+  }
+
   getNamesDefined$(): Observable<AutocompleteName[]> {
     return this.results.pipe(
       map(() => this.getNamesDefined()),
       distinctUntilChanged(dequal)
-    );
-  }
-
-  getVariable$(varName: string): Observable<Result.Result | null> {
-    return this.results.pipe(
-      map(() => this.getVariable(varName)),
-      distinctUntilChanged()
     );
   }
 
@@ -370,6 +250,14 @@ export class Computer {
     }
   }
 
+  async expressionType(expression: AST.Expression): Promise<SerializedType> {
+    const type = await inferExpression(
+      this.computationRealm.inferContext,
+      expression
+    );
+    return serializeType(type);
+  }
+
   expressionResult$(
     expression: AST.Expression,
     options: ExpressionResultOptions = {}
@@ -385,7 +273,6 @@ export class Computer {
   private ingestComputeRequest({
     program,
     externalData,
-    parseErrors,
   }: ComputeRequestWithExternalData) {
     const newParse = updateParse(program, this.previouslyParsed);
     const sortedParse = topologicalSort(newParse);
@@ -402,12 +289,6 @@ export class Computer {
     this.previousExternalData = newExternalData;
     this.previouslyParsed = sortedParse;
 
-    if (parseErrors) {
-      this.parseErrors = new Map(
-        parseErrors.map((parseError) => [parseError.elementId, parseError])
-      );
-    }
-
     return sortedParse;
   }
 
@@ -416,12 +297,18 @@ export class Computer {
   ): Promise<ComputeResponse | ComputePanic> {
     /* istanbul ignore catch */
     try {
-      assert(
-        !this.computing,
-        'the computer does not allow concurrent requests'
-      );
+      if (this.computing) {
+        throw new Error('the computer does not allow concurrent requests');
+      }
       this.computing = true;
-      const blocks = this.ingestComputeRequest(req);
+      const [programWithPrettyNames, automaticallyGeneratedNames] =
+        makeNamesFromIds(req.program);
+      this.automaticallyGeneratedNames = automaticallyGeneratedNames;
+
+      const blocks = this.ingestComputeRequest({
+        ...req,
+        program: programWithPrettyNames,
+      });
       const goodBlocks = getGoodBlocks(blocks);
       const computeResults = await computeProgram(
         goodBlocks,
@@ -496,7 +383,13 @@ export class Computer {
    */
   getNamesDefined(): AutocompleteName[] {
     const program = getGoodBlocks(this.previouslyParsed);
-    return Array.from(findNames(this.computationRealm, program));
+    return Array.from(
+      findNames(
+        this.computationRealm,
+        program,
+        this.automaticallyGeneratedNames
+      )
+    );
   }
 
   getStatement(blockId: string, statementIndex: number): AST.Statement | null {
@@ -515,6 +408,10 @@ export class Computer {
       ...this.computationRealm.inferContext.externalData.keys(),
     ]);
     let num = start;
+    const firstProposal = prefix;
+    if (existingVars.has(firstProposal)) {
+      return firstProposal;
+    }
     const nextProposal = () => `${prefix}${num}`;
     let proposal = nextProposal();
     while (existingVars.has(proposal)) {
@@ -522,15 +419,6 @@ export class Computer {
       proposal = nextProposal();
     }
     return proposal;
-  }
-
-  isLiteralValueOrAssignment(stmt: AST.Statement | null): boolean {
-    return (
-      stmt != null &&
-      (stmt.type === 'literal' ||
-        (stmt.type === 'assign' && stmt.args[1].type === 'literal') ||
-        (stmt.type === 'matrix-assign' && stmt.args[2].type === 'literal'))
-    );
   }
 
   async getUnitFromText(text: string): Promise<Unit[] | null> {
@@ -545,31 +433,34 @@ export class Computer {
     return expr.unit;
   }
 
-  parseStatement(source: string): ComputerParseStatementResult {
-    const { solution, error } = parseBlock(source);
-    return { statement: solution?.args[0], error };
+  private updateParseError(updater: (map: ParseErrorMap) => void): void {
+    const nextValue = produce(this.parseErrors.getValue(), updater);
+    this.parseErrors.next(nextValue);
   }
-
-  isExpression(statement: AST.Statement): statement is AST.Expression {
-    return isExpression(statement);
-  }
-
-  // User parse errors
 
   setParseError(id: string, error: UserParseError): void {
-    this.parseErrors.set(id, error);
+    this.updateParseError((map) => {
+      map.set(id, error);
+    });
   }
 
   unsetParseError(id: string): void {
-    this.parseErrors.delete(id);
+    this.updateParseError((map) => {
+      map.delete(id);
+    });
   }
 
   hasParseError(id: string): boolean {
-    return this.parseErrors.has(id);
+    return this.parseErrors.getValue().has(id);
   }
 
   getParseError(elementId: string): UserParseError | undefined {
-    return this.parseErrors.get(elementId);
+    return this.parseErrors.getValue().get(elementId);
+  }
+
+  getParseError$(): Observable<ParseErrorMap> &
+    Pick<BehaviorSubject<ParseErrorMap>, 'getValue'> {
+    return this.aggregatedParseErrors;
   }
 
   // locale

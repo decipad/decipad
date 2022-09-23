@@ -1,6 +1,6 @@
 import { PlateComponent, RichText, useTEditorRef } from '@decipad/editor-types';
 import { useComputer, useResult } from '@decipad/react-contexts';
-import { molecules } from '@decipad/ui';
+import { CodeVariable as UICodeVariable } from '@decipad/ui';
 import { useCallback, useRef } from 'react';
 import { useObservable } from 'rxjs-hooks';
 import {
@@ -49,14 +49,15 @@ export const CodeVariable: CodeLeaf = ({
 
   const result = useResult(blockId, rootRef.current);
 
-  const vars = result?.visibleVariables;
-  const variableScope = getVariableScope(variableName, vars);
+  const variableScope = getVariableScope(
+    variableName,
+    result?.visibleVariables
+  );
   const variableMissing = variableScope === 'undefined';
 
   const computer = useComputer();
   const defBlockId = useObservable(() => computer.getBlockId$(variableName));
-
-  const variableResult = computer.getVariable(variableName);
+  const variableResult = useResult(defBlockId ?? '', rootRef.current)?.result;
 
   const provideVariableDefLink =
     !isDeclaration && !variableMissing && typeof defBlockId === 'string';
@@ -81,16 +82,16 @@ export const CodeVariable: CodeLeaf = ({
 
   return (
     <span ref={rootRef} {...attributes}>
-      <molecules.CodeVariable
+      <UICodeVariable
         provideVariableDefLink={provideVariableDefLink}
         variableScope={variableScope}
-        variableType={result?.result?.type}
+        variableType={variableResult?.type}
         variableValue={variableResult?.value ?? undefined}
         defBlockId={defBlockId}
         onGoToDefinition={goToDefinition}
       >
         {children}
-      </molecules.CodeVariable>
+      </UICodeVariable>
     </span>
   );
 };

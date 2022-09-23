@@ -1,4 +1,5 @@
 export { AddNew } from './AddNew/AddNew';
+export { AnyResult } from './AnyResult/AnyResult';
 export { AutoCompleteMenuItem } from './AutoCompleteMenuItem/AutoCompleteMenuItem';
 export { Avatar } from './Avatar/Avatar';
 export { Blockquote } from './Blockquote/Blockquote';
@@ -53,7 +54,6 @@ export { RemoveNodeButton } from './RemoveNodeButton/RemoveNodeButton';
 export { Slider } from './Slider/Slider';
 export { Spinner } from './Spinner/Spinner';
 export { Strikethrough } from './Strikethrough/Strikethrough';
-export { TableCellWithUnit } from './TableCellWithUnit/TableCellWithUnit';
 export { TableData } from './TableData/TableData';
 export { TableFormulaCell } from './TableFormulaCell/TableFormulaCell';
 export { TableHeader } from './TableHeader/TableHeader';
@@ -65,3 +65,4 @@ export { Toggle } from './Toggle/Toggle';
 export { Tooltip } from './Tooltip/Tooltip';
 export { TriggerMenuItem } from './TriggerMenuItem/TriggerMenuItem';
 export { Underline } from './Underline/Underline';
+export { UpdatePrompt } from './UpdatePrompt/UpdatePrompt';

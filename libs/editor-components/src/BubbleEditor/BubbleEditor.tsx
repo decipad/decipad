@@ -4,8 +4,8 @@ import {
   EditorBubblesContext,
   useResult,
 } from '@decipad/react-contexts';
-import { organisms } from '@decipad/ui';
 import React, { PropsWithChildren, useCallback, useState } from 'react';
+import { BubbleEditor as UIBubbleEditor } from '@decipad/ui';
 
 type BubbleEditorProps = PropsWithChildren<{}>;
 
@@ -37,12 +37,13 @@ export const BubbleEditor: React.FC<BubbleEditorProps> = ({ children }) => {
     [editing, setEditing]
   );
 
+  const editorBubblesContextValue = { editing, setEditing, codeResult };
   return (
-    <EditorBubblesContext.Provider value={{ editing, setEditing, codeResult }}>
+    <EditorBubblesContext.Provider value={editorBubblesContextValue}>
       {children}
 
       {editing && (
-        <organisms.BubbleEditor
+        <UIBubbleEditor
           key={blockId}
           onChange={updateFormula}
           defaultName={editing.formula.name}

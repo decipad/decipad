@@ -9,12 +9,16 @@ import {
 import { ComputerContextProvider } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
-import { FC, useEffect, useMemo, useState } from 'react';
-import { createEditor } from 'slate';
+import { FC, useEffect, useState } from 'react';
 import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,
 } from '../../react-contexts/src/editor-user-interactions';
+
+export interface NotebookConnectionParams {
+  url: string;
+  token: string;
+}
 
 export interface NotebookProps {
   notebookId: string;
@@ -22,6 +26,7 @@ export interface NotebookProps {
   onNotebookTitleChange: (newValue: string) => void;
   readOnly: boolean;
   secret?: string;
+  connectionParams: NotebookConnectionParams | undefined;
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
 }
@@ -32,14 +37,11 @@ const InsideNotebookState = ({
   onNotebookTitleChange,
   readOnly,
   secret,
+  connectionParams,
   onEditor,
   onDocsync,
 }: NotebookProps) => {
-  // Computer
-  const slateBaseEditor = useMemo(createEditor, [notebookId]);
-
   // User warning
-
   const toast = useToast();
   const { data: session } = useSession();
 
@@ -54,12 +56,17 @@ const InsideNotebookState = ({
     hasLocalChanges,
     destroy,
   } = useNotebookState();
+
   useEffect(() => {
-    init(slateBaseEditor as MyEditor, notebookId, {
+    init(notebookId, {
       authSecret: secret,
+      connectionParams,
     });
-    return destroy;
-  }, [init, destroy, notebookId, secret, slateBaseEditor]);
+  }, [init, destroy, notebookId, secret, connectionParams]);
+
+  useEffect(() => {
+    return destroy; // always destroy the editor on unmount
+  }, [destroy]);
 
   const interactions = useEditorUserInteractionsContext();
 

@@ -14,10 +14,11 @@ import {
   isElementEmpty,
   removeNodes,
 } from '@udecode/plate';
-import { organisms } from '@decipad/ui';
+import { CodeResult } from '@decipad/ui';
+import { nanoid } from 'nanoid';
 
 type DragCellData = Parameters<
-  NonNullable<ComponentProps<typeof organisms.CodeResult>['onDragStartCell']>
+  NonNullable<ComponentProps<typeof CodeResult>['onDragStartCell']>
 >[0];
 
 export const onDropTableCellResult =
@@ -54,6 +55,7 @@ export const onDropTableCellResult =
             removeNodes(editor, { at: blockPath });
           }
           insertNodes(editor, {
+            id: nanoid(),
             type: ELEMENT_CODE_LINE,
             children: [
               {

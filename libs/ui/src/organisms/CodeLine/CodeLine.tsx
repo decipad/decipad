@@ -53,14 +53,18 @@ const codeLineStyles = (
     ':hover': highlightedLineStyles,
     position: 'relative',
 
-    display: 'grid',
-    gridGap: '0 5%',
-    // `minmax(0, 70%)` prevents a grid blowout when code line is made out of huge consecutive text.
-    gridTemplate: `
+    ...(variant === 'standalone'
+      ? {
+          display: 'grid',
+          gridGap: '0 5%',
+          // `minmax(0, 70%)` prevents a grid blowout when code line is made out of huge consecutive text.
+          gridTemplate: `
     "code            inline-res  " 1fr
     "expanded-res    expanded-res" auto
     /minmax(0, 70%)  25%
   `,
+        }
+      : {}),
   });
 
 const inlineStyles = css({
@@ -132,7 +136,6 @@ const grabbingStyles = css({
 interface CodeLineProps {
   readonly variant?: 'table' | 'standalone';
   readonly children: ReactNode;
-  readonly displayInline?: boolean;
   readonly highlight?: boolean;
   readonly tip?: string;
   readonly placeholder?: string;
@@ -140,6 +143,7 @@ interface CodeLineProps {
   readonly syntaxError?: ComponentProps<typeof CodeError>;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
   readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
+  readonly onClickedResult?: (arg0: Result.Result) => void;
   readonly hasNextSibling?: boolean;
   readonly hasPreviousSibling?: boolean;
 }
@@ -147,7 +151,6 @@ interface CodeLineProps {
 export const CodeLine = ({
   variant = 'standalone',
   children,
-  displayInline = false,
   highlight = false,
   result,
   tip,
@@ -155,6 +158,7 @@ export const CodeLine = ({
   syntaxError,
   onDragStartInlineResult,
   onDragStartCell,
+  onClickedResult,
   hasNextSibling,
   hasPreviousSibling,
 }: CodeLineProps): ReturnType<React.FC> => {
@@ -170,7 +174,7 @@ export const CodeLine = ({
   const renderExpandedResult = !hasError && hasResult && isTableOrColumn;
 
   const renderInlineResult =
-    hasTypeError || (hasResult && displayInline && !renderExpandedResult);
+    hasTypeError || (hasResult && !renderExpandedResult);
 
   return (
     <div
@@ -178,6 +182,7 @@ export const CodeLine = ({
         codeLineStyles(variant, hasNextSibling, hasPreviousSibling),
         highlight && highlightedLineStyles,
       ]}
+      spellCheck={false}
     >
       <code css={codeStyles(variant)}>{children}</code>
       {placeholder && isEmpty && (
@@ -203,7 +208,14 @@ export const CodeLine = ({
         {renderInlineResult &&
           !hasSyntaxError &&
           result && ( // The typescript gods demand me to this
-            <output css={inlineResultStyles}>
+            <output
+              css={inlineResultStyles}
+              onClick={() => {
+                if (onClickedResult) {
+                  onClickedResult(result);
+                }
+              }}
+            >
               <CodeResult {...result} variant="inline" />
             </output>
           )}

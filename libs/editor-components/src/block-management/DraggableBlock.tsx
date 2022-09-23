@@ -4,10 +4,8 @@ import {
   MyReactEditor,
   useTEditorRef,
   ELEMENT_PARAGRAPH,
-  ParagraphElement,
 } from '@decipad/editor-types';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
-import { atoms, organisms } from '@decipad/ui';
 import {
   findNodePath,
   getStartPoint,
@@ -17,6 +15,11 @@ import {
   insertNodes,
   select,
   setSelection,
+  getNodeString,
+  insertText,
+  getNextNode,
+  getEndPoint,
+  focusEditor,
 } from '@udecode/plate';
 import {
   ComponentProps,
@@ -32,6 +35,9 @@ import {
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
 import { useSelected } from 'slate-react';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { EditorBlock, DraggableBlock as UIDraggableBlock } from '@decipad/ui';
+import { nanoid } from 'nanoid';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { useDnd, UseDndNodeOptions } from '../utils/useDnd';
 
@@ -39,10 +45,7 @@ type DraggableBlockProps = {
   readonly element: MyElement;
   readonly children: ReactNode;
   readonly [key: string]: unknown; // For organisms.DraggableBlock
-} & Pick<
-  ComponentProps<typeof organisms.DraggableBlock>,
-  'blockKind' | 'onDelete'
-> &
+} & Pick<ComponentProps<typeof UIDraggableBlock>, 'blockKind' | 'onDelete'> &
   Pick<UseDndNodeOptions, 'accept' | 'getAxis' | 'onDrop'>;
 
 type OnDelete = (() => void) | false | undefined;
@@ -123,14 +126,50 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
     insertNodes(
       editor,
       {
+        id: nanoid(),
         type: ELEMENT_PARAGRAPH,
         children: [{ text: '' }],
-      } as unknown as ParagraphElement,
+      },
       {
         at: path,
       }
     );
     select(editor, path);
+  }, [editor, element]);
+
+  const onPlus = useCallback(() => {
+    const value = getNodeString(element);
+    const isParagraph = element.type === ELEMENT_PARAGRAPH;
+    const path = findNodePath(editor, element);
+
+    const createNewParagraph = value || !isParagraph;
+
+    if (!path) return;
+    if (value === '/') return;
+
+    if (createNewParagraph) {
+      const nextNode = getNextNode(editor, { at: path });
+      const [, nextPath] = nextNode || [];
+      if (!nextPath) return;
+
+      insertNodes(
+        editor,
+        {
+          id: nanoid(),
+          type: ELEMENT_PARAGRAPH,
+          children: [{ text: '/' }],
+        },
+        {
+          at: nextPath,
+        }
+      );
+      select(editor, getEndPoint(editor, nextPath));
+      focusEditor(editor);
+    } else {
+      insertText(editor, '/', { at: path });
+      select(editor, getEndPoint(editor, path));
+      focusEditor(editor);
+    }
   }, [editor, element]);
 
   const onCopyHref = useCallback(() => {
@@ -144,7 +183,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   }
   if (readOnly) {
     return (
-      <atoms.EditorBlock
+      <EditorBlock
         {...props}
         contentEditable={
           !readOnly || alwaysWritableElementTypes.includes(element.type)
@@ -152,12 +191,12 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
         suppressContentEditableWarning
       >
         <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
-      </atoms.EditorBlock>
+      </EditorBlock>
     );
   }
 
   return (
-    <organisms.DraggableBlock
+    <UIDraggableBlock
       {...props}
       isHidden={element.isHidden}
       isSelected={selected}
@@ -172,7 +211,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
         a === 'show' ? setIsHidden(false) : setIsHidden(true);
       }}
       onAdd={onAdd}
-      onCopyHref={onCopyHref}
+      onPlus={onPlus}
+      onCopyHref={isFlagEnabled('COPY_HREF') ? onCopyHref : undefined}
       showLine={
         !(
           editor.children.length === 2 &&
@@ -181,6 +221,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
       }
     >
       <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
-    </organisms.DraggableBlock>
+    </UIDraggableBlock>
   );
 };

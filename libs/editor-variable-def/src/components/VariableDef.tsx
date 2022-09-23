@@ -21,7 +21,7 @@ import {
   wrapIntoColumns,
 } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { organisms } from '@decipad/ui';
+import { VariableEditor } from '@decipad/ui';
 import {
   findNode,
   findNodePath,
@@ -37,6 +37,7 @@ import { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { ComponentProps, useCallback, useState } from 'react';
 import { Editor, Path } from 'slate';
 import { ReactEditor } from 'slate-react';
+import { nanoid } from 'nanoid';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -69,10 +70,12 @@ export const VariableDef: PlateComponent = ({
       insertNodeIntoColumns(
         editor,
         {
+          id: nanoid(),
           type: ELEMENT_VARIABLE_DEF,
           variant: element.variant,
           children: [
             {
+              id: nanoid(),
               type: ELEMENT_CAPTION,
               children: [
                 {
@@ -86,6 +89,7 @@ export const VariableDef: PlateComponent = ({
               ],
             },
             {
+              id: nanoid(),
               type: ELEMENT_EXPRESSION,
               children: [{ text: '' }],
             },
@@ -196,7 +200,7 @@ export const VariableDef: PlateComponent = ({
       id={element.id}
       {...attributes}
     >
-      <organisms.VariableEditor
+      <VariableEditor
         variant={element.variant}
         onDelete={onDelete}
         onCopy={onCopy}
@@ -221,7 +225,7 @@ export const VariableDef: PlateComponent = ({
         onChangeValue={onChangeValue}
       >
         {children}
-      </organisms.VariableEditor>
+      </VariableEditor>
     </DraggableBlock>
   );
 };

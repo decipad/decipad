@@ -1,5 +1,11 @@
 import { css } from '@emotion/react';
-import { Arrow, Content, Root, Trigger } from '@radix-ui/react-hover-card';
+import {
+  Arrow,
+  Content,
+  Root,
+  Trigger,
+  Portal,
+} from '@radix-ui/react-hover-card';
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
 import { FC } from 'react';
 import {
@@ -21,6 +27,7 @@ const contentWrapperStyles = css({
   maxWidth: '300px',
   padding: '12px 16px',
   wordBreak: 'break-all',
+  zIndex: '1000',
 });
 
 const smallVariantStyles = css({
@@ -46,6 +53,7 @@ interface TooltipProps {
   readonly trigger?: React.ReactNode;
 
   readonly variant?: 'normal' | 'small';
+  readonly side?: 'top' | 'right' | 'bottom' | 'left';
 
   readonly open?: boolean;
   readonly onChangeOpen?: (open: boolean) => void;
@@ -57,6 +65,7 @@ export const Tooltip = ({
   open,
   onChangeOpen,
   variant,
+  side,
 }: TooltipProps): ReturnType<FC> => {
   const isDragging = useIsDragging();
   // eslint-disable-next-line no-param-reassign
@@ -82,12 +91,18 @@ export const Tooltip = ({
       >
         {trigger}
       </Trigger>
-      <Content
-        css={[contentWrapperStyles, variant === 'small' && smallVariantStyles]}
-      >
-        <Arrow css={arrowStyles} width={18} height={9} offset={6} />
-        <div css={contentStyles}>{children}</div>
-      </Content>
+      <Portal>
+        <Content
+          side={side}
+          css={[
+            contentWrapperStyles,
+            variant === 'small' && smallVariantStyles,
+          ]}
+        >
+          <Arrow css={arrowStyles} width={18} height={9} offset={6} />
+          <div css={contentStyles}>{children}</div>
+        </Content>
+      </Portal>
     </Root>
   );
 };

@@ -6,7 +6,7 @@ import type {
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TABLE_COLUMN_FORMULA,
   ELEMENT_TABLE_VARIABLE_NAME,
-  ELEMENT_TABLE_INPUT,
+  DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
@@ -20,6 +20,7 @@ export type TableCellType =
   | SerializedTypes.String
   | SerializedTypes.Boolean
   | SerializedTypes.Date
+  | SerializedTypes.Anything
   | Readonly<{ kind: 'table-formula' }>
   | Readonly<{ kind: 'series'; seriesType: SeriesType }>;
 
@@ -77,11 +78,12 @@ export interface TableElement extends BaseElement {
   children: [TableCaptionElement, TableHeaderRowElement, ...TableRowElement[]];
   color?: string;
   icon?: string;
+  isCollapsed?: boolean;
 }
 
 // legacy
-export interface TableInputElement extends BaseElement {
-  type: typeof ELEMENT_TABLE_INPUT;
+export interface DeprecatedTableInputElement extends BaseElement {
+  type: typeof DEPRECATED_ELEMENT_TABLE_INPUT;
   tableData: TableData; // legacy table data
   children: [EmptyText];
 }

@@ -39,7 +39,14 @@ export {
   Scalar,
   Table,
 } from './interpreter/Value';
-export { AST, parse, parseBlock, Parser, SyntaxError } from './parser';
+export {
+  AST,
+  parse,
+  parseBlock,
+  parseStatement,
+  Parser,
+  SyntaxError,
+} from './parser';
 export { prettyPrintAST } from './parser/utils';
 export * from './pluralize';
 export { previousRefSymbols } from './previous-ref';
@@ -69,6 +76,7 @@ export {
   DEFAULT_PRECISION,
   isAssignment,
   isExpression,
+  isIdentifier,
   MAX_PRECISION,
   n as astNode,
   safeNumberForPrecision,
@@ -86,6 +94,7 @@ export interface AutocompleteName {
   kind: 'function' | 'variable' | 'column';
   type: SerializedType;
   name: string;
+  blockId?: string;
 }
 
 let cachedBuiltins: AutocompleteName[] | null = null;
@@ -100,6 +109,7 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
         kind: 'function',
         type: serializeType(t.functionPlaceholder(name, undefined)),
         name,
+        blockId: undefined,
       };
     });
   }

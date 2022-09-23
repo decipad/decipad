@@ -4,7 +4,7 @@ import { Observable } from 'lib0/observable';
 import { getDefined } from '@decipad/utils';
 import { fnQueue } from '@decipad/fnqueue';
 
-const updatesStoreName = 'updates';
+export const updatesStoreName = 'updates';
 
 export const PREFERRED_TRIM_SIZE = 500;
 
@@ -17,6 +17,10 @@ export async function fetchUpdates(
         store,
         idb.createIDBKeyRangeLowerBound(idbPersistence._dbref, false)
       );
+
+      if (idbPersistence._destroyed) {
+        return;
+      }
 
       idbPersistence.doc.transact(() =>
         updates.forEach((val) => Y.applyUpdate(idbPersistence.doc, val))
@@ -60,6 +64,9 @@ async function maybeWithStore<T>(
   write: boolean,
   fn: (store: IDBObjectStore) => Promise<T> | void
 ): Promise<T | void> {
+  if (idbPersistence._destroyed) {
+    return;
+  }
   const store = getUpdatesStore(idbPersistence, write);
   if (store) {
     return fn(store);
@@ -136,11 +143,13 @@ export class IndexeddbPersistence extends Observable<string> {
       true,
       async (store): Promise<IndexeddbPersistence> => {
         await idb.addAutoKey(store, currState);
-        this.emit('synced', [this]);
-        this.synced = true;
         return this;
       }
     ).then((store) => {
+      if (!this._destroyed) {
+        this.emit('synced', [this]);
+        this.synced = true;
+      }
       return new Promise((resolve) => {
         if (store) {
           resolve(store);

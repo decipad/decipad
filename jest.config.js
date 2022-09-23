@@ -1,7 +1,6 @@
 module.exports = {
   testRegex: '^$',
   projects: [
-    '<rootDir>/apps/client',
     '<rootDir>/apps/client-e2e',
     '<rootDir>/apps/backend',
     '<rootDir>/libs/language',
@@ -33,5 +32,7 @@ module.exports = {
     '<rootDir>/libs/format',
     '<rootDir>/libs/repl',
     '<rootDir>/libs/computer',
+    '<rootDir>/libs/parse',
+    '<rootDir>/libs/import',
   ],
 };

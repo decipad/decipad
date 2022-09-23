@@ -1,5 +1,6 @@
 /* eslint-disable import/newline-after-import */
 /* eslint-disable import/first */
+import { SerializedType } from '@decipad/computer';
 
 export * from './decorator-kinds';
 
@@ -7,6 +8,8 @@ export * from './mark-kinds';
 import * as markKinds from './mark-kinds';
 import * as elementKindsModule from './element-kinds';
 export { markKinds };
+
+import type { TableCellType } from './table';
 
 export type MarkKind = typeof markKinds[keyof typeof markKinds];
 
@@ -22,7 +25,7 @@ export * from './table';
 export * from './components';
 export * from './data-view';
 export * from './utils';
-export * from './node';
+export * from './nodes';
 export * from './plate';
 
 export const alwaysWritableElementTypes = [
@@ -34,3 +37,5 @@ export const alwaysWritableElementTypes = [
 export const allElementKinds: readonly string[] = Object.freeze(
   Object.values(elementKinds)
 );
+
+export type CellValueType = TableCellType | SerializedType;

@@ -1,5 +1,9 @@
 import { SerializedType, SerializedTypes, Unit, Time } from '@decipad/computer';
-import type { SeriesType, TableCellType } from '@decipad/editor-types';
+import type {
+  SeriesType,
+  CellValueType,
+  TableCellType,
+} from '@decipad/editor-types';
 import { createContext, FunctionComponent } from 'react';
 import {
   All,
@@ -9,7 +13,9 @@ import {
   DollarCircle,
   Formula,
   Number,
+  QuestionMark,
   Text,
+  Warning,
 } from '../icons';
 import { AvailableSwatchColor } from './swatches';
 import { UserIconKey } from './user-icons';
@@ -18,7 +24,8 @@ const isCurrencyUnit = (unit: Unit[] | null | undefined): boolean =>
   unit?.length === 1 && unit[0].baseSuperQuantity === 'currency';
 
 export function getTypeIcon(
-  type: TableCellType | SerializedType
+  type: CellValueType,
+  onExpressionEditor = false
 ): FunctionComponent {
   switch (type.kind) {
     case 'date':
@@ -36,7 +43,9 @@ export function getTypeIcon(
     case 'series':
       return Calendar; // only calendar for now
     case 'anything':
-      return Code;
+      return onExpressionEditor ? Code : QuestionMark;
+    case 'type-error':
+      return Warning;
     default:
       return Text;
   }
@@ -89,18 +98,26 @@ export function toTableHeaderType(
 interface TableStyleContextValue {
   readonly icon: UserIconKey;
   readonly color: AvailableSwatchColor;
+  readonly isCollapsed?: boolean;
+
   readonly setIcon: (newIcon: UserIconKey) => void;
   readonly setColor: (newColor: AvailableSwatchColor) => void;
+  readonly setCollapsed?: (collapsed: boolean) => void;
+
   readonly hideAddDataViewButton?: boolean;
 }
 export const TableStyleContext = createContext<TableStyleContextValue>({
   icon: 'Table',
   color: 'Catskill',
   hideAddDataViewButton: false,
+  isCollapsed: false,
   setIcon: () => {
     throw new Error('No way to change the icon provided');
   },
   setColor: () => {
     throw new Error('No way to change the color provided');
+  },
+  setCollapsed: () => {
+    throw new Error('No way to set collapsed');
   },
 });

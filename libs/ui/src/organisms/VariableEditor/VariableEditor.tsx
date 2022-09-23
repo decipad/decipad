@@ -1,15 +1,10 @@
 import { css } from '@emotion/react';
-import {
-  Children,
-  ComponentProps,
-  FC,
-  PropsWithChildren,
-  ReactNode,
-  useMemo,
-} from 'react';
-import { SerializedType } from '@decipad/computer';
+import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
+import { CellValueType } from '@decipad/editor-types';
 import { noop } from 'lodash';
+import { useSelected } from 'slate-react';
 import { AddNew } from '../../atoms';
+import { CellEditor } from '../../molecules';
 import { Ellipsis, Virus } from '../../icons';
 import {
   offBlack,
@@ -22,8 +17,6 @@ import {
 } from '../../primitives';
 import { VariableEditorMenu } from '..';
 import { AvailableSwatchColor, baseSwatches, getTypeIcon } from '../../utils';
-import { BooleanEditor } from './BooleanEditor';
-import { DateEditor } from './DateEditor';
 
 const leftBarSize = 6;
 
@@ -61,7 +54,6 @@ const widgetWrapperStyles = css({
 const headerWrapperStyles = css({
   display: 'inline-flex',
   gridAutoColumns: 'auto',
-  overflow: 'hidden',
   minWidth: 0,
   gap: '4px',
 });
@@ -108,30 +100,14 @@ const variableNameStyles = css({
   },
 });
 
-interface EditorComponentProps {
-  children: ReactNode;
-  type?: SerializedType;
-  value?: string;
-  onChangeValue?: (
-    value: string | undefined // only booleans for now
-  ) => void;
-}
-
-const editorComponents: Record<string, FC<EditorComponentProps>> = {
-  boolean: BooleanEditor,
-  date: DateEditor,
-};
-
-const DefaultEditor: FC<PropsWithChildren> = ({ children }) => <>{children}</>;
-
 interface VariableEditorProps
   extends Pick<ComponentProps<typeof AddNew>, 'onAdd'>,
     Omit<ComponentProps<typeof VariableEditorMenu>, 'trigger'> {
   children?: ReactNode;
   color?: AvailableSwatchColor;
   readOnly?: boolean;
-  type?: SerializedType;
-  onChangeType?: (type: SerializedType | undefined) => void;
+  type?: CellValueType;
+  onChangeType?: (type: CellValueType | undefined) => void;
   value?: string;
   onChangeValue?: (
     value: string | undefined // only booleans for now
@@ -150,19 +126,23 @@ export const VariableEditor = ({
   ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
-  const Icon = useMemo(() => (type && getTypeIcon(type)) ?? Virus, [type]);
-  const EditorComponent = useMemo(
-    () => (type && editorComponents[type?.kind]) ?? DefaultEditor,
+  const Icon = useMemo(
+    () => (type && getTypeIcon(type, true)) ?? Virus,
     [type]
   );
+  const selected = useSelected();
 
   return (
-    <div css={wrapperStyles(baseSwatches[color].rgb)}>
+    <div
+      css={wrapperStyles(
+        menuProps.variant === 'display' ? '#FFFFFF' : baseSwatches[color].rgb
+      )}
+    >
       <div css={widgetWrapperStyles}>
         <div css={headerWrapperStyles}>
           <>
             <div css={variableNameStyles}>{childrenArray[0]}</div>
-            {!readOnly && (
+            {!readOnly && menuProps.variant !== 'display' && (
               <span contentEditable={false} css={iconWrapperStyles}>
                 <Icon />
               </span>
@@ -187,13 +167,16 @@ export const VariableEditor = ({
             </div>
           </>
         </div>
-        <EditorComponent
-          type={type}
-          value={value}
-          onChangeValue={onChangeValue}
-        >
-          {childrenArray.slice(1)}
-        </EditorComponent>
+        {menuProps.variant !== 'display' && (
+          <CellEditor
+            type={type}
+            value={value}
+            onChangeValue={onChangeValue}
+            focused={selected}
+          >
+            {childrenArray.slice(1)}
+          </CellEditor>
+        )}
       </div>
     </div>
   );

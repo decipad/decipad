@@ -13,6 +13,7 @@ export const EditorLayout = forwardRef<HTMLDivElement, { children: ReactNode }>(
 
           position: 'relative',
         }}
+        data-stop-animate-query
       >
         <div css={{ maxWidth: slimBlockWidth, width: '100%' }}>{children}</div>
       </div>

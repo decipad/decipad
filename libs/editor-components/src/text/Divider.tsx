@@ -1,4 +1,4 @@
-import { atoms } from '@decipad/ui';
+import { Divider as UIDivider } from '@decipad/ui';
 import { PlateComponent } from '@decipad/editor-types';
 import { DraggableBlock } from '../block-management';
 
@@ -15,7 +15,7 @@ export const Divider: PlateComponent = ({ attributes, element, children }) => {
       {...attributes}
     >
       {children}
-      <atoms.Divider />
+      <UIDivider />
     </DraggableBlock>
   );
 };
