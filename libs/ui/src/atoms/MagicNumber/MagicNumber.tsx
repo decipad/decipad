@@ -1,10 +1,8 @@
 import { Result } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
-import { getDefined, noop } from '@decipad/utils';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
-import { switchMap } from 'rxjs';
-import { useObservable } from 'rxjs-hooks';
+import { FC, MouseEvent, ReactNode, useCallback } from 'react';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
@@ -34,13 +32,28 @@ interface ExprRefLinkProps {
 
 const ExprRefLink: FC<ExprRefLinkProps> = ({ expression }) => {
   const computer = useComputer();
-  const blockId = useObservable<string | undefined>(
-    (input$) =>
-      input$.pipe(switchMap((expr) => computer.getBlockId$(getDefined(expr)))),
-    expression
+  const blockId = computer.getVarBlockId$.use(expression);
+
+  const onClick = useCallback(
+    (ev: MouseEvent) => {
+      if (typeof blockId === 'string') {
+        const el = document.getElementById(blockId);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el?.focus();
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+    },
+    [blockId]
   );
+
   return (
-    (blockId && <a href={`#${blockId}`}>Go to definition &rarr;</a>) || null
+    (blockId && (
+      <a href={`#${blockId}`} onClick={onClick}>
+        Go to definition &rarr;
+      </a>
+    )) ||
+    null
   );
 };
 

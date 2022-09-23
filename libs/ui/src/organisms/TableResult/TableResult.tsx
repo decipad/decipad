@@ -2,14 +2,22 @@ import { css } from '@emotion/react';
 import { FC, useMemo, useState } from 'react';
 import { SerializedType, SerializedTypes } from '@decipad/computer';
 import { CodeResult, Table } from '..';
-import { OverflowLayout, TableData, TableHeader } from '../../atoms';
+import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
 import { CodeResultProps } from '../../types';
 import { isTabularType, toTableHeaderType } from '../../utils';
-import { defaultMaxRows, tableParentStyles } from '../../styles/table';
+import {
+  defaultMaxRows,
+  tableControlWidth,
+  tableParentStyles,
+} from '../../styles/table';
 import { table } from '../../styles';
 import { DragHandle } from '../../icons/index';
 import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
+import {
+  tableOverflowStyles,
+  tableWrapperStyles,
+} from '../EditorTable/EditorTable';
 
 const recursiveRowCount = (t: SerializedType): number => {
   if (t.kind === 'table' && t.tableLength !== 'unknown') {
@@ -24,8 +32,12 @@ const recursiveRowCount = (t: SerializedType): number => {
   return 1;
 };
 
-const nonLiveResultTableResultWrapperStyles = css({
-  marginLeft: '20px',
+const liveTableWrapperStyles = css({
+  left: '-40px',
+});
+
+const liveTableOverflowStyles = css({
+  minWidth: `calc(((100vw - 700px) / 2) - (${tableControlWidth} * -2))`,
 });
 
 export const TableResult = ({
@@ -38,6 +50,7 @@ export const TableResult = ({
   firstTableRowControls,
   onChangeColumnType,
 }: CodeResultProps<'table'>): ReturnType<FC> => {
+  const [showAllRows, setShowAllRows] = useState(false);
   const { columnNames, columnTypes } = type;
   if (!columnNames.length) {
     throw new Error('Cannot render table with zero columns');
@@ -48,7 +61,9 @@ export const TableResult = ({
     );
   }
 
-  const [showAllRows, setShowAllRows] = useState(false);
+  const handleSetShowALlRowsButtonPress = () => {
+    setShowAllRows(true);
+  };
 
   const tableLength =
     type.tableLength === 'unknown' ? value[0].length : type.tableLength;
@@ -70,7 +85,7 @@ export const TableResult = ({
     const recursiveShowLength = tableRecursiveLength - defaultMaxRows;
     const proportionOfTableToHide = recursiveShowLength / tableRecursiveLength;
     return Math.floor(tableLength * proportionOfTableToHide);
-  }, [isNested, showAllRows, tableLength, tableRecursiveLength]);
+  }, [isNested, tableLength, showAllRows, tableRecursiveLength]);
 
   const showRowLength = useMemo(
     () => tableLength - hiddenRowsCount,
@@ -78,119 +93,128 @@ export const TableResult = ({
   );
 
   return (
-    <div css={!isLiveResult && nonLiveResultTableResultWrapperStyles}>
-      <OverflowLayout>
-        <Table
-          columnCount={columnNames.length}
-          border={isNested ? 'inner' : 'all'}
-          hiddenRowCount={hiddenRowsCount}
-          setShowAllRows={setShowAllRows}
-          isReadOnly={!isLiveResult}
-          isLiveResult={isLiveResult}
-          head={
-            <TableHeaderRow readOnly={!isLiveResult}>
-              {columnNames?.map((columnName, index) =>
-                isLiveResult ? (
-                  <TableColumnHeader
-                    key={index}
-                    type={toTableHeaderType(columnTypes[index])}
-                    isFirst={index === 0}
-                    isForImportedColumn={isLiveResult}
-                    onChangeColumnType={(columnType) =>
-                      onChangeColumnType?.(index, columnType)
-                    }
-                  >
-                    {columnName}
-                  </TableColumnHeader>
-                ) : (
-                  <TableHeader
-                    type={toTableHeaderType(columnTypes[index])}
-                    key={index}
-                    isEditable={!isLiveResult}
-                    showIcon={isLiveResult}
-                  >
-                    {columnName}
-                  </TableHeader>
-                )
-              )}
-            </TableHeaderRow>
-          }
-          body={
-            <>
-              {Array.from({ length: showRowLength }, (_, rowIndex) => (
-                <TableRow
-                  key={rowIndex}
-                  readOnly={!isLiveResult || rowIndex > 0}
-                  tableCellControls={
-                    (isLiveResult && rowIndex === 0 && firstTableRowControls) ||
-                    (isLiveResult && <th></th>) ||
-                    false
+    <div
+      css={[
+        isLiveResult && tableWrapperStyles,
+        isLiveResult && liveTableWrapperStyles,
+      ]}
+    >
+      <div
+        css={[
+          isLiveResult && tableOverflowStyles,
+          isLiveResult && liveTableOverflowStyles,
+        ]}
+        contentEditable={false}
+      />
+
+      <Table
+        columnCount={columnNames.length}
+        border={isNested ? 'inner' : 'all'}
+        hiddenRowCount={hiddenRowsCount}
+        isReadOnly={!isLiveResult}
+        isLiveResult={isLiveResult}
+        handleSetShowALlRowsButtonPress={handleSetShowALlRowsButtonPress}
+        head={
+          <TableHeaderRow readOnly={!isLiveResult}>
+            {columnNames?.map((columnName, index) =>
+              isLiveResult ? (
+                <TableColumnHeader
+                  key={index}
+                  type={toTableHeaderType(columnTypes[index])}
+                  isFirst={index === 0}
+                  isForImportedColumn={isLiveResult}
+                  onChangeColumnType={(columnType) =>
+                    onChangeColumnType?.(index, columnType)
                   }
                 >
-                  {value.map((column, colIndex) => (
-                    <TableData
-                      key={colIndex}
-                      as="td"
-                      isEditable={false}
-                      isLiveResult={isLiveResult}
-                      showPlaceholder={false}
-                      lastBeforeMoreRowsHidden={
-                        hiddenRowsCount > 0 && rowIndex === showRowLength - 1
-                      }
-                      css={{ ...tableParentStyles }}
+                  {columnName}
+                </TableColumnHeader>
+              ) : (
+                <TableHeader
+                  type={toTableHeaderType(columnTypes[index])}
+                  key={index}
+                  isEditable={!isLiveResult}
+                  showIcon={isLiveResult}
+                >
+                  {columnName}
+                </TableHeader>
+              )
+            )}
+          </TableHeaderRow>
+        }
+        body={
+          <>
+            {Array.from({ length: showRowLength }, (_, rowIndex) => (
+              <TableRow
+                key={rowIndex}
+                readOnly={!isLiveResult || rowIndex > 0}
+                tableCellControls={
+                  (isLiveResult && rowIndex === 0 && firstTableRowControls) ||
+                  (isLiveResult && <th></th>) ||
+                  false
+                }
+              >
+                {value.map((column, colIndex) => (
+                  <TableData
+                    key={colIndex}
+                    as="td"
+                    isEditable={false}
+                    isLiveResult={isLiveResult}
+                    showPlaceholder={false}
+                    lastBeforeMoreRowsHidden={
+                      hiddenRowsCount > 0 && rowIndex === showRowLength - 1
+                    }
+                    css={{ ...tableParentStyles }}
+                  >
+                    <div
+                      draggable
+                      onDragStart={(e) => {
+                        onDragStartCell?.({
+                          tableName: (type as SerializedTypes.Table)
+                            .indexName as string,
+                          columnName: columnNames[colIndex],
+                          cellValue: value[0][rowIndex] as string,
+                        })(e);
+                      }}
+                      className="drag-handle"
+                      css={{
+                        display: 'none',
+                        position: 'absolute',
+                        top: 4,
+                        right: 4,
+                      }}
                     >
-                      <div
-                        draggable
-                        onDragStart={(e) => {
-                          onDragStartCell?.({
-                            tableName: (type as SerializedTypes.Table)
-                              .indexName as string,
-                            columnName: columnNames[colIndex],
-                            cellValue: value[0][rowIndex] as string,
-                          })(e);
-                        }}
-                        className="drag-handle"
+                      <button
                         css={{
-                          display: 'none',
-                          position: 'absolute',
-                          top: 4,
-                          right: 4,
+                          width: '16px',
                         }}
                       >
-                        <button
-                          css={{
-                            width: '16px',
-                          }}
-                        >
-                          <DragHandle />
-                        </button>
-                      </div>
+                        <DragHandle />
+                      </button>
+                    </div>
 
-                      <div
-                        css={[
-                          css(
-                            table.getCellWrapperStyles(columnTypes[colIndex])
-                          ),
-                          colIndex === 0 && table.cellLeftPaddingStyles,
-                        ]}
-                      >
-                        <CodeResult
-                          parentType={type}
-                          type={columnTypes[colIndex]}
-                          value={column[rowIndex]}
-                          variant="block"
-                          tooltip={tooltip}
-                          isLiveResult={isLiveResult}
-                        />
-                      </div>
-                    </TableData>
-                  ))}
-                </TableRow>
-              ))}
-            </>
-          }
-        ></Table>
-      </OverflowLayout>
+                    <div
+                      css={[
+                        css(table.getCellWrapperStyles(columnTypes[colIndex])),
+                        colIndex === 0 && table.cellLeftPaddingStyles,
+                      ]}
+                    >
+                      <CodeResult
+                        parentType={type}
+                        type={columnTypes[colIndex]}
+                        value={column[rowIndex]}
+                        variant="block"
+                        tooltip={tooltip}
+                        isLiveResult={isLiveResult}
+                      />
+                    </div>
+                  </TableData>
+                ))}
+              </TableRow>
+            ))}
+          </>
+        }
+      ></Table>
     </div>
   );
 };

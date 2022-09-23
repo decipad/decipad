@@ -1,6 +1,6 @@
-import { FC, useMemo, useState } from 'react';
+import { FC, useMemo } from 'react';
 import { css } from '@emotion/react';
-import { useResults } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { cssVar, setCssVar } from '../../primitives';
 import { TableData } from '../../atoms';
 import { TableRow } from '../../molecules';
@@ -23,26 +23,21 @@ export const ColumnResult = ({
   value,
 }: CodeResultProps<'column'>): ReturnType<FC> => {
   const { indexedBy, cellType } = type;
-  const { indexLabels } = useResults();
-  const labels = indexLabels.get(indexedBy ?? '');
+  const computer = useComputer();
+  const labels = computer.results$.useWithSelector((results) =>
+    results.indexLabels.get(indexedBy ?? '')
+  );
 
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
-  const [isCollapsed, setIsCollapsed] = useState(!isNested);
   const presentValue = useMemo(() => {
-    return isCollapsed ? value.slice(0, defaultMaxRows) : value;
-  }, [isCollapsed, value]);
+    return value.slice(0, defaultMaxRows);
+  }, [value]);
 
   return (
     <Table
       isReadOnly={true}
       columnCount={2}
       border={isNested ? 'inner' : 'all'}
-      hiddenRowCount={
-        isCollapsed && typeof type.columnSize === 'number'
-          ? Math.max(0, type.columnSize - defaultMaxRows)
-          : 0
-      }
-      setShowAllRows={(showAllRows) => setIsCollapsed(!showAllRows)}
       body={
         <>
           {presentValue.map((row, rowIndex) => {
