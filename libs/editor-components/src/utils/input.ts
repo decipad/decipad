@@ -1,31 +1,35 @@
 import {
-  CaptionElement,
+  DisplayElement,
   ELEMENT_CAPTION,
+  ELEMENT_DISPLAY,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
   MyEditor,
-  SliderElement,
   VariableDefinitionElement,
   VariableSliderElement,
 } from '@decipad/editor-types';
-import { insertNodes } from '@udecode/plate';
-import { Path } from 'slate';
 import {
-  requirePathBelowBlock,
   getElementUniqueName,
+  requirePathBelowBlock,
 } from '@decipad/editor-utils';
+import { insertNodes } from '@udecode/plate';
+import { nanoid } from 'nanoid';
+import { Path } from 'slate';
 
 const getInitialInputElement = () => {
   return {
+    id: nanoid(),
     type: ELEMENT_VARIABLE_DEF,
     variant: 'expression',
     children: [
       {
+        id: nanoid(),
         type: ELEMENT_CAPTION,
         children: [{ text: '' }],
       },
       {
+        id: nanoid(),
         type: ELEMENT_EXPRESSION,
         children: [{ text: '' }],
       },
@@ -48,25 +52,29 @@ export const insertInputBelow = (editor: MyEditor, path: Path): void => {
 
 const getSliderInputElement = () => {
   return {
+    id: nanoid(),
     type: ELEMENT_VARIABLE_DEF,
     variant: 'slider',
     children: [
       {
+        id: nanoid(),
         type: ELEMENT_CAPTION,
         children: [{ text: '' }],
-      } as CaptionElement,
+      },
       {
+        id: nanoid(),
         type: ELEMENT_EXPRESSION,
         children: [{ text: '' }],
       },
       {
+        id: nanoid(),
         type: ELEMENT_SLIDER,
         max: '10',
         min: '0',
         step: '1',
         value: '0',
         children: [{ text: '' }],
-      } as SliderElement,
+      },
     ],
   };
 };
@@ -86,4 +94,20 @@ export const insertSliderInputBelow = (editor: MyEditor, path: Path): void => {
       at: requirePathBelowBlock(editor, path),
     }
   );
+};
+
+const getDisplayElement = () => {
+  return {
+    id: nanoid(),
+    blockId: '',
+    type: ELEMENT_DISPLAY,
+    children: [{ text: '' }],
+  } as DisplayElement;
+};
+
+export const insertDisplayBelow = (editor: MyEditor, path: Path): void => {
+  const display = getDisplayElement();
+  insertNodes(editor, display, {
+    at: requirePathBelowBlock(editor, path),
+  });
 };

@@ -3,9 +3,7 @@ import {
   MyElement,
   MyReactEditor,
   useTEditorRef,
-  futureElementId,
   ELEMENT_PARAGRAPH,
-  ParagraphElement,
 } from '@decipad/editor-types';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import {
@@ -22,6 +20,7 @@ import {
   insertText,
   getNextNode,
   getEndPoint,
+  focusEditor,
 } from '@udecode/plate';
 import {
   ComponentProps,
@@ -41,6 +40,7 @@ import {
 import { useSelected } from 'slate-react';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { EditorBlock, DraggableBlock as UIDraggableBlock } from '@decipad/ui';
+import { nanoid } from 'nanoid';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 
 const InDraggableBlock = createContext(false);
@@ -126,10 +126,10 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
     insertNodes(
       editor,
       {
-        id: futureElementId,
+        id: nanoid(),
         type: ELEMENT_PARAGRAPH,
         children: [{ text: '' }],
-      } as ParagraphElement,
+      },
       {
         at: path,
       }
@@ -155,18 +155,20 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
       insertNodes(
         editor,
         {
-          id: futureElementId,
+          id: nanoid(),
           type: ELEMENT_PARAGRAPH,
           children: [{ text: '/' }],
-        } as ParagraphElement,
+        },
         {
           at: nextPath,
         }
       );
       select(editor, getEndPoint(editor, nextPath));
+      focusEditor(editor);
     } else {
       insertText(editor, '/', { at: path });
       select(editor, getEndPoint(editor, path));
+      focusEditor(editor);
     }
   }, [editor, element]);
 

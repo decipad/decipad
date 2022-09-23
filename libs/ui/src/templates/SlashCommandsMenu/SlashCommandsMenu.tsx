@@ -12,6 +12,7 @@ import {
   Input,
   Slider,
   TableSlash,
+  Result,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
 
@@ -68,6 +69,19 @@ const jsEvalCmd = !isFlagEnabled('UNSAFE_JS_EVAL')
       },
     ];
 
+const displayWidget = !isFlagEnabled('RESULT_WIDGET')
+  ? []
+  : [
+      {
+        command: 'display',
+        title: 'Result',
+        description: 'Highlight result in a story',
+        icon: <Result />,
+        enabled: true,
+        extraSearchTerms: ['display', 'result', 'show'],
+      },
+    ];
+
 const groups = [
   {
     title: 'Numbers',
@@ -100,6 +114,7 @@ const groups = [
         enabled: true,
         extraSearchTerms: ['input', 'number', 'slider', 'publish'],
       },
+      ...displayWidget,
       ...jsEvalCmd,
     ],
   },

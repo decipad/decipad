@@ -3,16 +3,20 @@ import {
   IdentifiedResult,
   isBracketError,
   isSyntaxError,
+  Result,
 } from '@decipad/computer';
 import {
   ELEMENT_CODE_LINE,
+  ELEMENT_DISPLAY,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { useResult } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { isNodeEmpty, CodeLine as UICodeLine } from '@decipad/ui';
-import { getNodeString } from '@udecode/plate';
+import { getNodeString, findNodePath, insertNodes } from '@udecode/plate';
+import { nanoid } from 'nanoid';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
@@ -53,6 +57,37 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           syntaxError={syntaxError}
           onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
           onDragStartCell={onDragStartTableCellResult(editor)}
+          onClickedResult={
+            isFlagEnabled('RESULT_WIDGET')
+              ? (result: Result.Result) => {
+                  if (
+                    !(
+                      result.type.kind === 'number' ||
+                      result.type.kind === 'date' ||
+                      result.type.kind === 'string' ||
+                      result.type.kind === 'boolean'
+                    )
+                  )
+                    return;
+
+                  const path = findNodePath(editor, element);
+                  if (!path) return;
+
+                  insertNodes(
+                    editor,
+                    {
+                      id: nanoid(),
+                      type: ELEMENT_DISPLAY,
+                      blockId: element.id,
+                      children: [{ text: '' }],
+                    },
+                    {
+                      at: [path[0] + 1],
+                    }
+                  );
+                }
+              : undefined
+          }
         >
           {children}
         </UICodeLine>
