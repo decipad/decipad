@@ -101,16 +101,16 @@ const initialValue: StarterChecklistType = {
     {
       id: 2,
       component: 'code_line',
-      text: 'Edit the calculation',
+      text: 'Create your first calculation',
       state: false,
-      type: 'interaction',
+      type: 'creation',
     },
     {
       id: 3,
       component: 'code_line',
-      text: 'Create your first calculation block',
+      text: 'Edit the calculation',
       state: false,
-      type: 'creation',
+      type: 'interaction',
     },
     {
       id: 4,
