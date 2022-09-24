@@ -172,7 +172,6 @@ export interface InlineNumberElement extends BaseElement {
 
 export interface SmartRefElement extends BaseElement {
   type: typeof ELEMENT_SMART_REF;
-  ref: string;
   children: [PlainText];
 }
 
