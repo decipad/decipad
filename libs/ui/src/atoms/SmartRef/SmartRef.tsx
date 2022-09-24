@@ -1,9 +1,11 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { cssVar } from '../../primitives';
+import { CodeError } from '../CodeError/CodeError';
 
 type SmartRefProps = {
   readonly symbolName?: string;
+  readonly errorMessage?: string;
 };
 
 const smartRefWrapperStyles = css({
@@ -12,10 +14,14 @@ const smartRefWrapperStyles = css({
   color: cssVar('variableHighlightTextColor'),
 });
 
-export const SmartRef: FC<SmartRefProps> = ({ symbolName }: SmartRefProps) => {
+export const SmartRef: FC<SmartRefProps> = ({
+  symbolName,
+  errorMessage,
+}: SmartRefProps) => {
   return (
     <span css={smartRefWrapperStyles}>
-      <span contentEditable={false}>{symbolName}</span>
+      {symbolName && <span contentEditable={false}>{symbolName}</span>}
+      {errorMessage && <CodeError message={errorMessage} url="/docs" />}
     </span>
   );
 };

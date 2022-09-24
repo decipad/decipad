@@ -5,15 +5,10 @@ import { useFocused, useSelected } from 'slate-react';
 import { findWordStart, useSelection } from '@decipad/editor-utils';
 import { useCallback, useEffect, useState } from 'react';
 import { useWindowListener } from '@decipad/react-utils';
-import {
-  ELEMENT_SMART_REF,
-  PlateComponent,
-  SmartRefElement,
-  useTEditorRef,
-} from '@decipad/editor-types';
+import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
 import { getBuiltinsForAutocomplete } from '@decipad/computer';
-import { nanoid } from 'nanoid';
-import { insertNodes, insertText } from '@udecode/plate';
+import { insertText } from '@udecode/plate';
+import { insertSmartRefOrText } from './insertSmartRefOrText';
 
 type MenuItem = Parameters<
   NonNullable<ComponentProps<typeof UIAutoCompleteMenu>['onExecuteItem']>
@@ -61,17 +56,13 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
           editor.deleteBackward('character');
         }
       }
-      const smartRef: SmartRefElement = {
-        id: nanoid(),
-        type: ELEMENT_SMART_REF,
-        children: [{ text: item.identifier }],
-      };
-      insertNodes(editor, smartRef);
+      insertSmartRefOrText(editor, computer, item.identifier);
+
       if (item.kind !== 'function') {
         insertText(editor, ' ');
       }
     },
-    [editor, word]
+    [computer, editor, word]
   );
 
   if (selection) {

@@ -11,7 +11,7 @@ import {
   setCssVar,
 } from '../../primitives';
 import { blockAlignment, codeBlock } from '../../styles';
-import { isTabularType, isNodeEmpty } from '../../utils';
+import { isTabularType } from '../../utils';
 import { CodeResultProps } from '../../types';
 import { variableStyles } from '../../styles/code-block';
 
@@ -131,6 +131,7 @@ interface CodeLineProps {
   readonly placeholder?: string;
   readonly result?: Result.Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
+  readonly isEmpty?: boolean;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
   readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
   readonly onClickedResult?: (arg0: Result.Result) => void;
@@ -144,6 +145,7 @@ export const CodeLine = ({
   tip,
   placeholder,
   syntaxError,
+  isEmpty = false,
   onDragStartInlineResult,
   onDragStartCell,
   onClickedResult,
@@ -156,7 +158,6 @@ export const CodeLine = ({
   const hasError = hasSyntaxError || hasTypeError;
 
   const isTableOrColumn = isTabularType(result?.type);
-  const isEmpty = isNodeEmpty(children);
 
   const renderExpandedResult = !hasError && hasResult && isTableOrColumn;
 

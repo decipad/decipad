@@ -11,10 +11,11 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
+import { useNodeText } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useComputer } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
-import { isNodeEmpty, CodeLine as UICodeLine } from '@decipad/ui';
+import { CodeLine as UICodeLine } from '@decipad/ui';
 import { getNodeString, findNodePath, insertNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useSelected } from 'slate-react';
@@ -34,7 +35,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const selected = useSelected();
   const editor = useTEditorRef();
-  const isEmpty = isNodeEmpty(children);
+  const text = useNodeText(element, { debounceTimeMs: 0 });
+  const isEmpty = !text?.trim();
 
   const computer = useComputer();
   const { id: lineId } = element;
@@ -57,6 +59,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           tip={tips}
           placeholder={placeholder}
           syntaxError={syntaxError}
+          isEmpty={isEmpty}
           onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
           onDragStartCell={onDragStartTableCellResult(editor)}
           onClickedResult={
