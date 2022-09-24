@@ -25,7 +25,7 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
   const [word, setWord] = useState('');
   const showAutoComplete = selected && focused && word && !menuSuppressed;
 
-  const onKeyDown = useCallback(
+  const onGlobalKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (showAutoComplete && !event.shiftKey) {
         switch (event.key) {
@@ -39,7 +39,7 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
     },
     [showAutoComplete]
   );
-  useWindowListener('keydown', onKeyDown, true);
+  useWindowListener('keydown', onGlobalKeyDown, true);
 
   useEffect(() => {
     if (selection) {
