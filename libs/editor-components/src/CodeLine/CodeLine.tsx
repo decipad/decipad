@@ -13,7 +13,7 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { useEditorChangeState, useResult } from '@decipad/react-contexts';
+import { useEditorChangeState, useComputer } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { isNodeEmpty, CodeLine as UICodeLine } from '@decipad/ui';
 import {
@@ -43,12 +43,14 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const selected = useSelected();
   const isEmpty = isNodeEmpty(children);
 
+  const computer = useComputer();
   const { id: lineId } = element;
-  const line = useResult(lineId);
-  const lineResult = line?.result;
+  const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
+    (line) => [getSyntaxError(line), line?.result] as const,
+    lineId
+  );
 
   const { tips, placeholder } = useCodeLineTutorials(selected, isEmpty);
-  const syntaxError = getSyntaxError(line);
   const codeLineContent = getNodeString(element);
 
   const siblingCodeLines = useEditorChangeState(
