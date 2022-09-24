@@ -1,11 +1,23 @@
+import type { ComponentProps } from 'react';
 import { useComputer } from '@decipad/react-contexts';
 import { AutoCompleteMenu as UIAutoCompleteMenu } from '@decipad/ui';
 import { useFocused, useSelected } from 'slate-react';
 import { findWordStart, useSelection } from '@decipad/editor-utils';
 import { useCallback, useEffect, useState } from 'react';
 import { useWindowListener } from '@decipad/react-utils';
-import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
+import {
+  ELEMENT_SMART_REF,
+  PlateComponent,
+  SmartRefElement,
+  useTEditorRef,
+} from '@decipad/editor-types';
 import { getBuiltinsForAutocomplete } from '@decipad/computer';
+import { nanoid } from 'nanoid';
+import { insertNodes, insertText } from '@udecode/plate';
+
+type MenuItem = Parameters<
+  NonNullable<ComponentProps<typeof UIAutoCompleteMenu>['onExecuteItem']>
+>[0];
 
 export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
   const computer = useComputer();
@@ -41,6 +53,27 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
     }
   }, [editor, selection, selection?.focus]);
 
+  const onExecuteItem = useCallback(
+    (item: MenuItem) => {
+      if (word) {
+        // deleteBackword('word') was misbehaving with ^ and + operators.
+        for (let i = 0; i < word.length; i += 1) {
+          editor.deleteBackward('character');
+        }
+      }
+      const smartRef: SmartRefElement = {
+        id: nanoid(),
+        type: ELEMENT_SMART_REF,
+        children: [{ text: item.identifier }],
+      };
+      insertNodes(editor, smartRef);
+      if (item.kind !== 'function') {
+        insertText(editor, ' ');
+      }
+    },
+    [editor, word]
+  );
+
   if (selection) {
     const identifiers = [
       ...computer.getNamesDefined(),
@@ -59,18 +92,7 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
           <UIAutoCompleteMenu
             search={word}
             identifiers={identifiers}
-            onExecuteItem={(item) => {
-              if (word) {
-                // deleteBackword('word') was misbehaving with ^ and + operators.
-                for (let i = 0; i < word.length; i += 1) {
-                  editor.deleteBackward('character');
-                }
-              }
-              editor.insertText(item.identifier);
-              if (item.kind !== 'function') {
-                editor.insertText(' ');
-              }
-            }}
+            onExecuteItem={onExecuteItem}
           />
         </span>
       );
