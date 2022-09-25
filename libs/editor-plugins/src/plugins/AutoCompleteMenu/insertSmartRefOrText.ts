@@ -8,21 +8,44 @@ import {
 import {
   findNode,
   getChildren,
+  getEndPoint,
   insertNodes,
   insertText,
   isText,
   withoutNormalizing,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { setSelection } from '../NormalizeCodeBlock/utils';
+
+interface ParseIdentifierResult {
+  isColumn: boolean;
+  baseRef: string;
+  rest?: string;
+}
+
+const parseIdentifier = (identifier: string): ParseIdentifierResult => {
+  let baseRef = identifier;
+  const isColumnIndex = identifier.indexOf('.');
+  let rest: string | undefined;
+  if (isColumnIndex > 0) {
+    baseRef = identifier.slice(0, isColumnIndex);
+    rest = identifier.slice(isColumnIndex);
+  }
+  return {
+    isColumn: isColumnIndex > 0,
+    baseRef,
+    rest,
+  };
+};
 
 export const insertSmartRefOrText = (
   editor: MyEditor,
   computer: Computer,
   identifier: string
 ) => {
-  const isColumn = identifier.includes('.');
-  const blockId = computer.getVarBlockId(identifier);
-  if (!isColumn && blockId) {
+  const { baseRef, rest } = parseIdentifier(identifier);
+  const blockId = computer.getVarBlockId(baseRef);
+  if (blockId) {
     const smartRef: SmartRefElement = {
       id: nanoid(),
       type: ELEMENT_SMART_REF,
@@ -44,6 +67,16 @@ export const insertSmartRefOrText = (
         }
       }
       insertNodes(editor, smartRef);
+      const refEntry = findNode(editor, { match: { id: smartRef.id } });
+      if (rest && refEntry) {
+        const [, refPath] = refEntry;
+        const restPath = [...refPath.slice(0, -1), refPath[refPath.length - 1]];
+        setTimeout(() => {
+          insertText(editor, `${rest} `, { at: restPath });
+          const newSel = getEndPoint(editor, restPath);
+          setSelection(editor, { focus: newSel, anchor: newSel });
+        }, 0);
+      }
     });
   } else {
     insertText(editor, identifier);

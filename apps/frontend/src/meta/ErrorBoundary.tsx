@@ -1,10 +1,4 @@
-import {
-  ComponentProps,
-  FC,
-  ReactElement,
-  ReactNode,
-  useCallback,
-} from 'react';
+import { ComponentProps, FC, ReactNode, useCallback, useState } from 'react';
 import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary';
 import * as Sentry from '@sentry/react';
 import { ErrorPage } from './ErrorPage';
@@ -12,26 +6,39 @@ import { ErrorPage } from './ErrorPage';
 interface ErrorBoundaryProps {
   readonly Heading: ComponentProps<typeof ErrorPage>['Heading'];
   readonly children: ReactNode;
-  readonly fallback?: ReactElement;
 }
 
 export const ErrorBoundary: FC<ErrorBoundaryProps> = ({
   children,
   Heading,
-  fallback,
 }) => {
+  const [errorCount, setErrorCount] = useState(0);
+  const [previousErrorDate, setPreviousErrorDate] = useState<
+    number | undefined
+  >();
   const onError = useCallback((error: Error) => {
+    setPreviousErrorDate(Date.now());
     console.error(error);
     try {
       Sentry.captureException(error);
     } catch (err) {
       console.error(err);
     }
+    setErrorCount((c) => c + 1);
   }, []);
+
+  const fallbackRender = useCallback(() => {
+    if (previousErrorDate && Date.now() - previousErrorDate < 1000) {
+      return <ErrorPage Heading={Heading} />;
+    }
+    return <>children</>;
+  }, [Heading, previousErrorDate]);
+
   return (
     <ReactErrorBoundary
       onError={onError}
-      fallback={fallback ?? <ErrorPage Heading={Heading} />}
+      fallbackRender={fallbackRender}
+      resetKeys={[errorCount]}
     >
       {children}
     </ReactErrorBoundary>
