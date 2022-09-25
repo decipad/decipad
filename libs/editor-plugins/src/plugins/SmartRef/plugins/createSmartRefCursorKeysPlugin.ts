@@ -1,5 +1,7 @@
+import { SmartRefElement } from '@decipad/editor-types';
 import {
   getNodeEntry,
+  getParentNode,
   getPointAfter,
   getPointBefore,
   hasNode,
@@ -8,7 +10,9 @@ import {
   removeNodes,
   setSelection,
 } from '@udecode/plate';
+import { NodeEntry } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../../pluginFactories';
+import { removeSmartRef } from '../transforms';
 import { isSmartRef } from '../utils/isSmartRef';
 
 export const createSmartRefCursorKeysPlugin = createOnKeyDownPluginFactory({
@@ -20,16 +24,20 @@ export const createSmartRefCursorKeysPlugin = createOnKeyDownPluginFactory({
         if (focus) {
           const before = getPointBefore(editor, focus);
           if (before && hasNode(editor, before.path)) {
-            const [beforeNode, beforePath] = getNodeEntry(editor, before.path);
-            if (isText(beforeNode) && isSmartRef(beforeNode)) {
-              // User is going into void element. Try to move the cursor past it
-              const beforeBefore = getPointBefore(editor, beforePath);
-              if (beforeBefore) {
-                setSelection(editor, {
-                  focus: beforeBefore,
-                  anchor: beforeBefore,
-                });
-                return true;
+            const [, beforePath] = getNodeEntry(editor, before.path);
+            const parentEntry = getParentNode(editor, beforePath);
+            if (parentEntry) {
+              const [parentNode, parentPath] = parentEntry;
+              if (isSmartRef(parentNode)) {
+                // User is going into void element. Try to move the cursor past it
+                const beforeBefore = getPointBefore(editor, parentPath);
+                if (beforeBefore) {
+                  setSelection(editor, {
+                    focus: beforeBefore,
+                    anchor: beforeBefore,
+                  });
+                  return true;
+                }
               }
             }
           }
@@ -41,15 +49,15 @@ export const createSmartRefCursorKeysPlugin = createOnKeyDownPluginFactory({
         if (focus) {
           const before = getPointBefore(editor, focus);
           if (before && hasNode(editor, before.path)) {
-            const beforeBefore = getPointBefore(editor, before);
-            if (beforeBefore) {
-              const [beforeNode, beforePath] = getNodeEntry(
-                editor,
-                beforeBefore.path
-              );
-              if (isText(beforeNode) && isSmartRef(beforeNode)) {
-                removeNodes(editor, { at: beforePath });
-                return true;
+            const [, beforePath] = getNodeEntry(editor, before.path);
+            const parentEntry = getParentNode(editor, beforePath);
+            if (parentEntry) {
+              const [parentNode] = parentEntry;
+              if (isSmartRef(parentNode)) {
+                removeSmartRef(
+                  editor,
+                  parentEntry as NodeEntry<SmartRefElement>
+                );
               }
             }
           }
@@ -69,13 +77,13 @@ export const createSmartRefCursorKeysPlugin = createOnKeyDownPluginFactory({
           }
           const afterAfter = getPointAfter(editor, after);
           if (afterAfter) {
-            const [afterAfterNode, afterAfterPath] = getNodeEntry(
-              editor,
-              afterAfter.path
-            );
-            if (isText(afterAfterNode) && isSmartRef(afterAfterNode)) {
-              removeNodes(editor, { at: afterAfterPath });
-              return true;
+            const afterAfterEntry = getNodeEntry(editor, afterAfter.path);
+            const [afterAfterNode] = afterAfterEntry;
+            if (isSmartRef(afterAfterNode)) {
+              removeSmartRef(
+                editor,
+                afterAfterEntry as NodeEntry<SmartRefElement>
+              );
             }
           }
         }

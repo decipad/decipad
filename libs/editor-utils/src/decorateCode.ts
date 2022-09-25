@@ -15,11 +15,16 @@ import {
 import { Path, Range } from 'slate';
 import { parseStatement } from '@decipad/computer';
 import { getVariableRanges } from './getVariableRanges';
+import type { RangeWithVariableInfo } from './getVariableRanges';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 import { isElementOfType } from './isElementOfType';
 import { findWordStart, nextIsWordChar } from './autoComplete';
 import { filterDecorate } from './filterDecorate';
 import { memoizeDecorate } from './memoizeDecorate';
+
+const isNotExpreRef = (range: RangeWithVariableInfo) => {
+  return !range.variableName?.startsWith('exprRef_');
+};
 
 export const decorateCode = (elementType: MyElement['type']): MyDecorate =>
   filterDecorate(
@@ -36,12 +41,13 @@ export const decorateCode = (elementType: MyElement['type']): MyDecorate =>
         nodeId: string,
         [, path]: MyNodeEntry,
         source: string
-      ): Range[] => {
-        return getVariableRanges(source, path, nodeId).map((range) => ({
-          ...range,
-          [DECORATE_CODE_VARIABLE]: true,
-        }));
-      };
+      ): Range[] =>
+        getVariableRanges(source, path, nodeId)
+          .map((range) => ({
+            ...range,
+            [DECORATE_CODE_VARIABLE]: true,
+          }))
+          .filter(isNotExpreRef);
 
       const autoCompleteMenuDecoration = (
         [, path]: MyNodeEntry,

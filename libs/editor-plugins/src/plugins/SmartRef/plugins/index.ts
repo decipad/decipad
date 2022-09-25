@@ -1,2 +1,2 @@
-export * from './createMagicNumberCursorPlugin';
+export * from './createSmartRefsCursorPlugin';
 export * from './createSmartRefCursorKeysPlugin';

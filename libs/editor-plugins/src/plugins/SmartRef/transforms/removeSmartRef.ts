@@ -1,24 +1,15 @@
-import {
-  getNode,
-  getNodeString,
-  insertText,
-  TElement,
-  unwrapNodes,
-  withoutNormalizing,
-} from '@udecode/plate';
-import { Path } from 'slate';
-import { MyEditor } from '@decipad/editor-types';
+import { getChildren, unwrapNodes, withoutNormalizing } from '@udecode/plate';
+import { NodeEntry } from 'slate';
+import { MyEditor, SmartRefElement } from '@decipad/editor-types';
 
-export const removeSmartRef = (editor: MyEditor, path: Path) =>
+export const removeSmartRef = (
+  editor: MyEditor,
+  entry: NodeEntry<SmartRefElement>
+) =>
   withoutNormalizing(editor, () => {
-    const node = getNode<TElement>(editor, path);
-    if (node) {
-      const content = getNodeString(node);
-      insertText(editor, content, {
-        at: { path: [...path, 0], offset: 0 },
-      });
-      unwrapNodes(editor, {
-        at: path,
-      });
-    }
+    const [text] = getChildren(entry);
+
+    unwrapNodes(editor, {
+      at: text[1],
+    });
   });
