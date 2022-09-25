@@ -20,8 +20,9 @@ export const insertSmartRefOrText = (
   computer: Computer,
   identifier: string
 ) => {
+  const isColumn = identifier.includes('.');
   const blockId = computer.getVarBlockId(identifier);
-  if (blockId) {
+  if (!isColumn && blockId) {
     const smartRef: SmartRefElement = {
       id: nanoid(),
       type: ELEMENT_SMART_REF,
