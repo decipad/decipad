@@ -1,10 +1,5 @@
-import { MyEditor, PlotElement } from '@decipad/editor-types';
-import {
-  Computer,
-  Result,
-  AutocompleteName,
-  getExprRef,
-} from '@decipad/computer';
+import { PlotElement, useTEditorRef } from '@decipad/editor-types';
+import { Computer, AutocompleteName, getExprRef } from '@decipad/computer';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import type { PlotData, PlotSpec } from './plotUtils';
@@ -38,13 +33,6 @@ type UsePlotReturn = {
   plotParams: PlotParams;
 };
 
-interface UsePlotProps {
-  editor: MyEditor;
-  computer: Computer;
-  element: PlotElement;
-  result: Result.Result | undefined;
-}
-
 type AutocompleteNameWithExpRef = AutocompleteName & {
   exprRef: string;
 };
@@ -61,29 +49,27 @@ const autocompleteNameToExprRef = (
 
 const isTable = (name: AutocompleteName) => name.type.kind === 'table';
 
-export const usePlot = ({
-  editor,
-  element,
-  result,
-}: UsePlotProps): UsePlotReturn => {
+export const usePlot = (element: PlotElement): UsePlotReturn => {
+  const editor = useTEditorRef();
   const computer = useComputer();
+
   const names = computer.getNamesDefined$.useWithSelector((n) =>
     n.filter(isTable).map((table) => autocompleteNameToExprRef(computer, table))
   );
-  const table = names.find(
-    (varName) => varName.exprRef === element.sourceVarName
-  );
+
+  const source = computer.getVarResult$.use(element.sourceVarName)?.result;
+
   const columns =
-    (table?.type.kind === 'table' && table.type.columnNames) || [];
+    (source?.type.kind === 'table' && source.type.columnNames) || [];
 
   let spec = normalizePlotSpec(
     defaultPlotSpec(
       computer,
-      result?.type,
-      specFromType(computer, result?.type, element)
+      source?.type,
+      specFromType(computer, source?.type, element)
     )
   );
-  const data = resultToPlotResultData(result, element);
+  const data = resultToPlotResultData(source, element);
   spec = spec && data && enhanceSpecFromWideData(spec, data);
 
   const plotParams: PlotParams = {
