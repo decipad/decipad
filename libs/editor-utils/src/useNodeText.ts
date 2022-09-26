@@ -10,10 +10,8 @@ import { useState } from 'react';
 export const useNodeText = (
   node: MyNode,
   options?: UseEditorChangeOptions
-): string | undefined => {
-  const [text, setText] = useState<string | undefined>(() =>
-    getNodeString(node)
-  );
+): string => {
+  const [text, setText] = useState<string>(() => getNodeString(node));
 
   useEditorChange(
     (newText) => {
