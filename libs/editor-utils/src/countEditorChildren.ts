@@ -1,4 +1,5 @@
 import { MyEditor, ELEMENT_COLUMNS, ElementKind } from '@decipad/editor-types';
+import { getNodeString } from '@udecode/plate';
 
 // Gets a unique name for Input and Sliders and any other widget type element,
 // regardless of reloads, user deleting elements, slash inserts or column inserts.
@@ -13,7 +14,7 @@ export const getElementUniqueName = (
     const elements = [];
     for (const child of editor.children) {
       if (child.type === type && child.variant === variant) {
-        elements.push((child as any).children[0].children[0].text);
+        elements.push(getNodeString((child as any).children[0].children[0]));
       } else if (child.type === ELEMENT_COLUMNS) {
         for (const childCol of child.children) {
           if (childCol.type === type && childCol.variant === variant) {

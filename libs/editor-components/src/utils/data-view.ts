@@ -10,25 +10,28 @@ import { insertNodes, TEditor } from '@udecode/plate';
 import { clone } from 'lodash';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
-import { GetAvailableIdentifier } from './slashCommands';
 
 const getInitialDataViewElement = (
   initialTableVariableName: string | undefined
-) => {
+): DataViewElement => {
   return {
+    id: nanoid(),
     type: ELEMENT_DATA_VIEW,
     varName: initialTableVariableName,
     children: [
       {
+        id: nanoid(),
         type: ELEMENT_TABLE_CAPTION,
         children: [
           {
+            id: nanoid(),
             type: ELEMENT_TABLE_VARIABLE_NAME,
-            children: [{ text: `` }],
+            children: [{ text: `Data view for ${initialTableVariableName}` }],
           },
         ],
       },
       {
+        id: nanoid(),
         type: ELEMENT_DATA_VIEW_TR,
         children: [],
       },
@@ -39,18 +42,11 @@ const getInitialDataViewElement = (
 export const insertDataViewBelow = (
   editor: TEditor,
   path: Path,
-  getAvailableIdentifier: GetAvailableIdentifier,
   initialTableVariableName?: string
 ): void => {
   const dataView = clone(
     getInitialDataViewElement(initialTableVariableName)
   ) as unknown as DataViewElement;
-  dataView.id = nanoid();
-  dataView.children[0].children[0].children[0].text = getAvailableIdentifier(
-    'Data View ',
-    1
-  );
-
   insertNodes(editor, dataView, {
     at: requirePathBelowBlock(editor, path),
   });

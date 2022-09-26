@@ -17,7 +17,9 @@ import { insertNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 
-const getInitialInputElement = () => {
+const getInitialInputElement = (
+  captionText: string
+): VariableDefinitionElement => {
   return {
     id: nanoid(),
     type: ELEMENT_VARIABLE_DEF,
@@ -26,7 +28,7 @@ const getInitialInputElement = () => {
       {
         id: nanoid(),
         type: ELEMENT_CAPTION,
-        children: [{ text: '' }],
+        children: [{ text: captionText }],
       },
       {
         id: nanoid(),
@@ -34,16 +36,12 @@ const getInitialInputElement = () => {
         children: [{ text: '' }],
       },
     ],
-  } as VariableDefinitionElement;
+  };
 };
 
 export const insertInputBelow = (editor: MyEditor, path: Path): void => {
-  const input = getInitialInputElement();
-  input.children[0].children[0].text = getElementUniqueName(
-    editor,
-    ELEMENT_VARIABLE_DEF,
-    'expression',
-    'Input'
+  const input = getInitialInputElement(
+    getElementUniqueName(editor, ELEMENT_VARIABLE_DEF, 'expression', 'Input')
   );
   insertNodes<VariableDefinitionElement>(editor, input, {
     at: requirePathBelowBlock(editor, path),

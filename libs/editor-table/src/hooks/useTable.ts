@@ -36,7 +36,7 @@ export const useTable = (element: TableElement): TableInfo => {
     const headers = element.children[1].children;
 
     return headers.map((th, index) => ({
-      name: th.children[0].text,
+      name: getNodeString(th.children[0]),
       cellType: columnTypes[index],
     }));
   }, [columnTypes, element.children]);
