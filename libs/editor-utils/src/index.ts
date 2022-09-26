@@ -36,3 +36,4 @@ export * from './useSelection';
 export * from './useElementAbove';
 export * from './useNodePath';
 export * from './useNodeText';
+export * from './useTableColumnFormulaResultForColumn';

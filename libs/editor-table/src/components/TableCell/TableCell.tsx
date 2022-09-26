@@ -9,11 +9,9 @@ import {
   isElementOfType,
   useNodeText,
   useSelection,
-} from '@decipad/editor-utils';
-import {
-  useComputer,
   useTableColumnFormulaResultForElement,
-} from '@decipad/react-contexts';
+} from '@decipad/editor-utils';
+import { useComputer } from '@decipad/react-contexts';
 import {
   CodeResult,
   ColumnDropLine,
