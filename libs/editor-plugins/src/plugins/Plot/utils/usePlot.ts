@@ -1,5 +1,10 @@
 import { MyEditor, PlotElement } from '@decipad/editor-types';
-import { Computer, Result, AutocompleteName } from '@decipad/computer';
+import {
+  Computer,
+  Result,
+  AutocompleteName,
+  getExprRef,
+} from '@decipad/computer';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import type { PlotData, PlotSpec } from './plotUtils';
@@ -15,6 +20,7 @@ type StringSetter = (value: string) => void;
 
 export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   sourceVarNameOptions: string[];
+  sourceExprRefOptions: string[];
   columnNameOptions: string[];
   setSourceVarName: StringSetter;
   setMarkType: StringSetter;
@@ -39,6 +45,20 @@ interface UsePlotProps {
   result: Result.Result | undefined;
 }
 
+type AutocompleteNameWithExpRef = AutocompleteName & {
+  exprRef: string;
+};
+
+const autocompleteNameToExprRef = (
+  computer: Computer,
+  table: AutocompleteName
+): AutocompleteNameWithExpRef => {
+  return {
+    ...table,
+    exprRef: getExprRef(computer.getVarBlockId(table.name) ?? ''),
+  };
+};
+
 const isTable = (name: AutocompleteName) => name.type.kind === 'table';
 
 export const usePlot = ({
@@ -48,9 +68,11 @@ export const usePlot = ({
 }: UsePlotProps): UsePlotReturn => {
   const computer = useComputer();
   const names = computer.getNamesDefined$.useWithSelector((n) =>
-    n.filter(isTable)
+    n.filter(isTable).map((table) => autocompleteNameToExprRef(computer, table))
   );
-  const table = names.find((varName) => varName.name === element.sourceVarName);
+  const table = names.find(
+    (varName) => varName.exprRef === element.sourceVarName
+  );
   const columns =
     (table?.type.kind === 'table' && table.type.columnNames) || [];
 
@@ -66,6 +88,7 @@ export const usePlot = ({
 
   const plotParams: PlotParams = {
     sourceVarNameOptions: names.map((name) => name.name),
+    sourceExprRefOptions: names.map((name) => name.exprRef),
     columnNameOptions: columns,
     setSourceVarName: useElementMutatorCallback(
       editor,
