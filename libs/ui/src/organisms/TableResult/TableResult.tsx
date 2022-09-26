@@ -52,11 +52,6 @@ export const TableResult = ({
 }: CodeResultProps<'table'>): ReturnType<FC> => {
   const [showAllRows, setShowAllRows] = useState(false);
   const { columnNames, columnTypes } = type;
-  if (value.length !== columnNames.length) {
-    throw new Error(
-      `There are ${columnNames.length} column names. Expected values for ${columnNames.length} columns, but received values for ${value.length} columns.`
-    );
-  }
 
   const handleSetShowALlRowsButtonPress = () => {
     setShowAllRows(true);
