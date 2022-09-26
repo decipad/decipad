@@ -20,7 +20,7 @@ type MarkType = typeof markTypes[number];
 export interface PlotParamsProps {
   readonly sourceVarName: string;
   readonly sourceVarNameOptions: ReadonlyArray<string>;
-  readonly sourceExprRefOptions: ReadonlyArray<string>;
+  readonly sourceExprRefOptions?: ReadonlyArray<string>;
   readonly setSourceVarName: StringSetter;
   readonly markType: MarkType;
   readonly setMarkType: StringSetter;
@@ -138,7 +138,7 @@ export const PlotParams = ({
     sourceVarNameOptions.map((sourceVarNameOption, index) => (
       <option
         key={sourceVarNameOption}
-        value={sourceExprRefOptions[index] ?? ''}
+        value={sourceExprRefOptions?.[index] ?? sourceVarNameOption}
       >
         {sourceVarNameOption}
       </option>
