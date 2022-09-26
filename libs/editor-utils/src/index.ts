@@ -30,7 +30,6 @@ export * from './getSlateFragment';
 export * from './selectEventRange';
 export * from './isPath';
 export * from './countEditorChildren';
-export * from './relocateSelectionAfterRemoveIfNecessary';
 
 export * from './useElementMutatorCallback';
 export * from './useSelection';

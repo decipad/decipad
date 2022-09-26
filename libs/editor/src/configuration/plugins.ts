@@ -38,7 +38,6 @@ import {
   createUniqueElementIdPlugin,
   createUpdateComputerPlugin,
   createWithDocSyncHistoryPlugin,
-  createSmartRefPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -146,7 +145,6 @@ export const plugins = (
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
       createNavigationPlugin(),
-      createSmartRefPlugin(),
 
       // language
       ...createEvalPlugin(computer),

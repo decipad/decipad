@@ -33,7 +33,6 @@ export * from './NumberBubblesPlugin';
 export * from './OperationsBlackboxPlugin';
 export * from './Plot';
 export * from './SentryBreadcrumbsPlugin';
-export * from './SmartRef';
 export * from './SoftBreakPlugin';
 export * from './SyntaxErrorHighlight';
 export * from './KeyboardNavigation';
