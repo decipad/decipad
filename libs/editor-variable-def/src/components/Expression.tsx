@@ -39,7 +39,9 @@ export const Expression: PlateComponent = ({
       <UIExpression
         type={type}
         focused={focused}
-        placeholder={useNodeText(element) ? '' : DEFAULT_PLACEHOLDER}
+        placeholder={
+          useNodeText(element, { debounceTimeMs: 0 }) ? '' : DEFAULT_PLACEHOLDER
+        }
       >
         {children}
       </UIExpression>
