@@ -6,8 +6,8 @@ import {
   VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { useSelected } from 'slate-react';
-import { getNodeString, getParentNode } from '@udecode/plate';
-import { useNodePath } from '@decipad/editor-utils';
+import { getParentNode } from '@udecode/plate';
+import { useNodePath, useNodeText } from '@decipad/editor-utils';
 import { useMemo } from 'react';
 import { NodeEntry } from 'slate';
 
@@ -39,7 +39,7 @@ export const Expression: PlateComponent = ({
       <UIExpression
         type={type}
         focused={focused}
-        placeholder={getNodeString(element) ? '' : DEFAULT_PLACEHOLDER}
+        placeholder={useNodeText(element) ? '' : DEFAULT_PLACEHOLDER}
       >
         {children}
       </UIExpression>

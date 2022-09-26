@@ -5,7 +5,11 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { isElementOfType, useSelection } from '@decipad/editor-utils';
+import {
+  isElementOfType,
+  useNodeText,
+  useSelection,
+} from '@decipad/editor-utils';
 import {
   useComputer,
   useTableColumnFormulaResultForElement,
@@ -17,12 +21,7 @@ import {
   RowDropLine,
   TableData,
 } from '@decipad/ui';
-import {
-  findNodePath,
-  getNodeString,
-  insertText,
-  isCollapsed,
-} from '@udecode/plate';
+import { findNodePath, insertText, isCollapsed } from '@udecode/plate';
 import { useCallback, useMemo } from 'react';
 import { useSelected } from 'slate-react';
 import {
@@ -86,7 +85,7 @@ export const TableCell: PlateComponent = ({
 
   const computer = useComputer();
   // Displaying the unit on an empty cell creates a visual glitch
-  const nodeText = getNodeString(element);
+  const nodeText = useNodeText(element) ?? '';
   const nodeTrimmedText = nodeText.trim();
   const hasText = nodeTrimmedText.length > 0;
   const isSoleNumber = !Number.isNaN(Number(nodeText));

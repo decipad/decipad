@@ -15,9 +15,9 @@ import {
 import { MagicNumber as UIMagicNumber } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Element, Path } from 'slate';
-import { findNodePath, getNode, getNodeString } from '@udecode/plate';
+import { findNodePath, getNode } from '@udecode/plate';
 import { useState } from 'react';
-import { magicNumberId } from '@decipad/editor-utils';
+import { magicNumberId, useNodeText } from '@decipad/editor-utils';
 import { getDefined } from '@decipad/utils';
 
 export const MagicNumber: PlateComponent = ({
@@ -28,7 +28,7 @@ export const MagicNumber: PlateComponent = ({
   const computer = useComputer();
   const readOnly = useIsEditorReadOnly();
   const text = getDefined(_text);
-  const exp = getNodeString(text);
+  const exp = useNodeText(text) ?? '';
 
   const blockId = useMagicNumberId(text);
 

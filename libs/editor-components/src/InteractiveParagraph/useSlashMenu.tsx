@@ -1,12 +1,7 @@
 import { ParagraphElement, useTEditorRef } from '@decipad/editor-types';
-import { useNodePath, useSelection } from '@decipad/editor-utils';
+import { useNodePath, useNodeText, useSelection } from '@decipad/editor-utils';
 import { useWindowListener } from '@decipad/react-utils';
-import {
-  getEndPoint,
-  getNodeString,
-  isCollapsed,
-  setSelection,
-} from '@udecode/plate';
+import { getEndPoint, isCollapsed, setSelection } from '@udecode/plate';
 import { dequal } from 'dequal';
 import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { Path } from 'slate';
@@ -24,7 +19,7 @@ export const useSlashMenu = (
 ): UseSlashCommandMenuResult => {
   const selected = useSelected();
   const focused = useFocused();
-  const text = getNodeString(element);
+  const text = useNodeText(element) ?? '';
   const elementPath = useNodePath(element);
 
   const [slashMenuSuppressed, setSlashMenuSuppressed] = useState(true);

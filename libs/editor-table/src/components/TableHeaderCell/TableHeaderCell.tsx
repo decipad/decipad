@@ -7,8 +7,12 @@ import {
 } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { TableColumnHeader } from '@decipad/ui';
-import { assertElementType, useNodePath } from '@decipad/editor-utils';
-import { getNode, getNodeString } from '@udecode/plate';
+import {
+  assertElementType,
+  useNodePath,
+  useNodeText,
+} from '@decipad/editor-utils';
+import { getNode } from '@udecode/plate';
 import { Path } from 'slate';
 import { useSelected } from 'slate-react';
 import { getDefined } from '@decipad/utils';
@@ -51,7 +55,7 @@ export const TableHeaderCell: PlateComponent = ({
     <TableColumnHeader
       attributes={attributes}
       readOnly={false}
-      empty={getNodeString(element).length === 0}
+      empty={!useNodeText(element)}
       focused={focused}
       isFirst={nThChild === 0}
       onChangeColumnType={(newType) => onChangeColumnType(nThChild, newType)}

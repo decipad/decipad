@@ -11,12 +11,12 @@ import {
   TReactEditor,
   useEditorRef,
 } from '@udecode/plate';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import { useElementMutatorCallback, useNodeText } from '@decipad/editor-utils';
 
 export const useDeleteEmptyInlineNumber = (bubble: InlineNumberElement) => {
   const editor = useEditorRef();
   const isSelected = useSelected();
-  const isEmpty = getNodeString(bubble) === '';
+  const isEmpty = (useNodeText(bubble) ?? '') === '';
 
   useEffect(() => {
     if (isSelected) return;

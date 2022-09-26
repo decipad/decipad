@@ -4,8 +4,7 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { getNodeString } from '@udecode/plate';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import { useElementMutatorCallback, useNodeText } from '@decipad/editor-utils';
 import { DraggableBlock } from '@decipad/editor-components';
 import { EvalCodeArea as UIEvalCodeArea } from '@decipad/ui';
 
@@ -17,7 +16,7 @@ const evalUnsafeCodeDebounced = _.debounce(evalUnsafeCode, 250);
 export const EvalCodeArea: PlateComponent = (props) => {
   const editor = useTEditorRef();
   const element = props.element as EvalElement;
-  const unsafeCode = getNodeString(element);
+  const unsafeCode = useNodeText(element) ?? '';
   const updateResult = useElementMutatorCallback(editor, element, 'result');
 
   useEffect(() => {

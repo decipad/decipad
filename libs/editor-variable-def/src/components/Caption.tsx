@@ -4,8 +4,7 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { getNodeString } from '@udecode/plate';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import { useElementMutatorCallback, useNodeText } from '@decipad/editor-utils';
 import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 
@@ -33,7 +32,7 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
         onChangeIcon={setIcon}
         onChangeColor={setColor}
         icon={element.icon as UserIconKey}
-        empty={getNodeString(element).length === 0}
+        empty={!useNodeText(element)}
       >
         {children}
       </UICaption>

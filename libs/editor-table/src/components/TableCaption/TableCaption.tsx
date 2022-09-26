@@ -5,13 +5,12 @@ import {
   TableElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
+import { assertElementType, useNodeText } from '@decipad/editor-utils';
 import { EditableTableCaption } from '@decipad/ui';
 import {
   findNodePath,
   getAboveNode,
   getNodeChild,
-  getNodeString,
   isElement,
 } from '@udecode/plate';
 import { insertDataViewBelow } from 'libs/editor-components/src/utils/data-view';
@@ -33,6 +32,7 @@ export const TableCaption: PlateComponent = ({
       return isElement(node) && node.type === ELEMENT_TABLE;
     },
   });
+  const text = useNodeText(getNodeChild(element, 0));
 
   const onAddDataViewButtonPress = (e: Event) => {
     if (!parent) {
@@ -43,14 +43,7 @@ export const TableCaption: PlateComponent = ({
 
     e.preventDefault();
 
-    return (
-      path &&
-      insertDataViewBelow(
-        editor,
-        parentPath,
-        getNodeString(getNodeChild(element, 0))
-      )
-    );
+    return path && insertDataViewBelow(editor, parentPath, text);
   };
 
   return (
@@ -59,7 +52,7 @@ export const TableCaption: PlateComponent = ({
         isForWideTable={
           (columnCount && columnCount >= WIDE_MIN_COL_COUNT) || false
         }
-        empty={getNodeString(element.children[0]).length === 0}
+        empty={!text?.length}
         onAddDataViewButtonPress={(e) => onAddDataViewButtonPress(e)}
         showToggleCollapsedButton={!!parent}
       >

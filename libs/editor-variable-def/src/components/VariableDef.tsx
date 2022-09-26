@@ -17,12 +17,12 @@ import {
   insertNodeIntoColumns,
   safeDelete,
   useElementMutatorCallback,
+  useNodeText,
 } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { VariableEditor } from '@decipad/ui';
 import {
   findNodePath,
-  getNodeString,
   PlateEditor,
   serializeHtml,
   insertText,
@@ -128,6 +128,8 @@ export const VariableDef: PlateComponent = ({
     [editor, element]
   );
 
+  const value = useNodeText(element.children[1]) ?? '';
+
   if (deleted) {
     return <></>;
   }
@@ -167,7 +169,7 @@ export const VariableDef: PlateComponent = ({
           readOnly={readOnly}
           type={element.coerceToType ?? inferredType}
           onChangeType={onChangeType}
-          value={element.children[1] ? getNodeString(element.children[1]) : ''}
+          value={value}
           onChangeValue={onChangeValue}
         >
           {children}
