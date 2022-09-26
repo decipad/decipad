@@ -13,6 +13,7 @@ describe('notebook share', () => {
     await page.keyboard.type('hello world');
     await page.keyboard.press('Enter');
     await page.keyboard.type('/');
+    await page.waitForTimeout(1000);
 
     const linkSelector = 'text=Calculations';
     const calculations = await page.$(linkSelector);
