@@ -66,8 +66,8 @@ it('renders the menu when typing in the selected paragraph starting with a /', a
   });
   insertText(editor, 'a');
 
-  await findByText('/a');
-  expect(getByText(/sub-head/i)).toBeVisible();
+  await waitFor(() => findByText('/a'));
+  await waitFor(() => expect(getByText(/sub-head/i)).toBeVisible());
 });
 it('does not render the menu when the editor is not focused', async () => {
   const { getByText, queryByText, findByText } = render(
@@ -170,10 +170,13 @@ describe('the menu', () => {
     insertText(editor, 'a');
 
     await findByText('/a');
-    expect(
-      findParentWithStyle(getByText(/sub-head/i), 'zIndex')!.element
-        .scrollIntoView
-    ).toHaveBeenCalled();
+
+    await waitFor(() =>
+      expect(
+        findParentWithStyle(getByText(/sub-head/i), 'zIndex')!.element
+          .scrollIntoView
+      ).toHaveBeenCalled()
+    );
   });
 
   it('is scrolled into view when typing', async () => {
@@ -194,15 +197,15 @@ describe('the menu', () => {
     insertText(editor, 'a');
 
     await findByText('/a');
-    const menuElement = findParentWithStyle(
-      getByText(/sub-head/i),
-      'zIndex'
-    )!.element;
+    const menuElement = await waitFor(
+      async () => findParentWithStyle(getByText(/sub-head/i), 'zIndex')!.element
+    );
+
     menuElement.scrollIntoView = jest.fn();
 
     insertText(editor, 'b');
     await findByText('/ab');
-    expect(menuElement.scrollIntoView).toHaveBeenCalled();
+    await waitFor(() => expect(menuElement.scrollIntoView).toHaveBeenCalled());
   });
 });
 

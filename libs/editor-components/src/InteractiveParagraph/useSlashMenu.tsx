@@ -19,7 +19,7 @@ export const useSlashMenu = (
 ): UseSlashCommandMenuResult => {
   const selected = useSelected();
   const focused = useFocused();
-  const text = useNodeText(element) ?? '';
+  const text = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
   const elementPath = useNodePath(element);
 
   const [slashMenuSuppressed, setSlashMenuSuppressed] = useState(true);

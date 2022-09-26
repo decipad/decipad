@@ -14,6 +14,7 @@ export const useNodeText = (
   const [text, setText] = useState<string | undefined>(() =>
     getNodeString(node)
   );
+
   useEditorChange(
     (newText) => {
       if (!dequal(text, newText)) {
