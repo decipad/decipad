@@ -6,8 +6,12 @@ import {
   MyNodeEntry,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { getNodeChildren, isElement, unwrapNodes } from '@udecode/plate';
-import { isText } from 'vega-lite/build/src/title';
+import {
+  getNodeChildren,
+  isElement,
+  isText,
+  unwrapNodes,
+} from '@udecode/plate';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
