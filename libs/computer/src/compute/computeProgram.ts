@@ -47,12 +47,25 @@ const computeStatement = async (
     validateResult(valueType, value.getData());
   }
 
+  const variableName =
+    statement.type === 'assign' ? statement.args[0].args[0] : undefined;
+
   const result: IdentifiedResult = {
     type: 'computer-result',
     id: blockId,
-    variableName:
-      statement.type === 'assign' ? statement.args[0].args[0] : undefined,
-    result: serializeResult(valueType, value?.getData()),
+    variableName,
+    get result() {
+      if (statement.type === 'assign' && statement.args[1].type === 'table') {
+        const type = getDefined(
+          realm.inferContext.stack.get(getDefined(variableName))
+        );
+        const value = getDefined(
+          realm.interpreterRealm.stack.get(getDefined(variableName))
+        );
+        return serializeResult(type, value?.getData());
+      }
+      return serializeResult(valueType, value?.getData());
+    },
     visibleVariables: getVisibleVariables(program, blockId, realm.inferContext),
   };
   realm.addToCache(blockId, { result, value });
