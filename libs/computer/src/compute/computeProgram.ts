@@ -11,7 +11,7 @@ import {
 import { getDefined } from '@decipad/utils';
 import { captureException } from '../reporting';
 import { IdentifiedResult } from '../types';
-import { getAllBlockIds, getIdentifierString, getStatement } from '../utils';
+import { getIdentifierString, getStatement } from '../utils';
 import { ComputationRealm } from '../computer/ComputationRealm';
 import { getVisibleVariables } from '../computer/getVisibleVariables';
 
@@ -90,16 +90,17 @@ export const computeProgram = async (
   const tableBlockIds = new Map<string, string>();
 
   const results: IdentifiedResult[] = [];
-  for (const location of getAllBlockIds(program)) {
+  for (const block of program) {
     try {
       // eslint-disable-next-line no-await-in-loop
-      const [result, value] = await computeStatement(program, location, realm);
+      const [result, value] = await computeStatement(program, block.id, realm);
 
       if (
         result.type === 'computer-result' &&
         result.result.type.kind === 'table'
       ) {
-        const { node } = result.result.type;
+        const node = block.args[0];
+
         if (node?.type === 'assign') {
           const tableName = getIdentifierString(node.args[0]);
           tableBlockIds.set(tableName, result.id);
@@ -112,13 +113,12 @@ export const computeProgram = async (
           result.id = tableBlockId;
         }
       }
-
       realm.inferContext.previousStatement = result.result.type;
       realm.interpreterRealm.previousStatementValue = value;
 
       results.push(result);
     } catch (err) {
-      results.push(resultFromError(err as Error, location));
+      results.push(resultFromError(err as Error, block.id));
       realm.inferContext.previousStatement = undefined;
       realm.interpreterRealm.previousStatementValue = undefined;
     }
