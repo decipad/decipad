@@ -100,7 +100,7 @@ const config = {
           },
           {
             type: 'doc',
-            docId: 'examples/examples',
+            docId: 'gallery',
             position: 'left',
             label: 'Gallery',
           },
@@ -123,8 +123,8 @@ const config = {
                 to: '/docs/quick-start/get-started-with-decipad',
               },
               {
-                label: 'Notebook Examples',
-                to: '/docs/examples',
+                label: 'Gallery',
+                to: '/docs/gallery',
               },
             ],
           },
