@@ -47,7 +47,8 @@ const autocompleteNameToExprRef = (
   };
 };
 
-const isTable = (name: AutocompleteName) => name.type.kind === 'table';
+const isTable = (name: AutocompleteName) =>
+  !name.name.includes('.') && name.type.kind === 'table';
 
 export const usePlot = (element: PlotElement): UsePlotReturn => {
   const editor = useTEditorRef();
