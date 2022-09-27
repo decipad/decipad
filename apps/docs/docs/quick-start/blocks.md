@@ -38,7 +38,6 @@ Data blocks allow you to play with numbers and data, here's a list of them:
 
 - [Widgets](widgets)
 - [Tables](tables)
-- [Charts](/docs/quick-start/charts)
 
 ### Narrative blocks
 
