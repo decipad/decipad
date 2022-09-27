@@ -8,9 +8,8 @@ sidebar_class_name: start-icon
 
 ![image](https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png)
 
-<p></p>
-<center><h3>Decipad is an interactive notebook where you can create and explain calculations, empowering you to make better decisions with numbers</h3></center>
-<p></p>
+<br></br>
+<center><h2>Decipad is an interactive notebook where you can create and explain calculations, empowering you to make better decisions with numbers</h2></center>
 
 ## Who is Decipad for?
 
