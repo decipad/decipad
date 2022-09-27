@@ -122,10 +122,6 @@ const config = {
                 label: 'Getting Started',
                 to: '/docs/quick-start/get-started-with-decipad',
               },
-              {
-                label: 'Gallery',
-                to: '/docs/gallery',
-              },
             ],
           },
           {
