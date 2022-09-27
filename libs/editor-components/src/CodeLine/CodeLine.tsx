@@ -12,11 +12,12 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { useComputer } from '@decipad/react-contexts';
+import { useResult } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { isNodeEmpty, CodeLine as UICodeLine } from '@decipad/ui';
 import { getNodeString, findNodePath, insertNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { useMemo } from 'react';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
@@ -36,12 +37,10 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const editor = useTEditorRef();
   const isEmpty = isNodeEmpty(children);
 
-  const computer = useComputer();
   const { id: lineId } = element;
-  const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
-    (line) => [getSyntaxError(line), line?.result] as const,
-    lineId
-  );
+
+  const lineResult = useResult(lineId);
+  const syntaxError = useMemo(() => getSyntaxError(lineResult), [lineResult]);
 
   const { tips, placeholder } = useCodeLineTutorials(selected, isEmpty);
   const codeLineContent = getNodeString(element);
@@ -53,7 +52,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       <DraggableBlock blockKind="codeLine" element={element}>
         <UICodeLine
           highlight={selected}
-          result={lineResult}
+          result={lineResult?.result}
           tip={tips}
           placeholder={placeholder}
           syntaxError={syntaxError}
@@ -98,7 +97,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   );
 };
 
-function getSyntaxError(line: IdentifiedResult | IdentifiedError | null) {
+function getSyntaxError(line?: IdentifiedResult | IdentifiedError) {
   const error = line?.error;
   if (!error) {
     return undefined;

@@ -2,7 +2,7 @@ import { CodeLineElement, MyEditor } from '@decipad/editor-types';
 import { getAboveNode, isElement } from '@udecode/plate';
 import { getCollapsedSelection } from '@decipad/editor-utils';
 
-export function getCursorPos(editor: MyEditor): string | null {
+export function getCursorPos(editor: MyEditor): string | undefined {
   try {
     const cursor = getCollapsedSelection(editor);
 
@@ -17,9 +17,9 @@ export function getCursorPos(editor: MyEditor): string | null {
       }
     }
 
-    return null;
+    return undefined;
   } catch {
     // Not critical code
-    return null;
+    return undefined;
   }
 }

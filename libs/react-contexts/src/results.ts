@@ -7,21 +7,14 @@ import {
   delayErrors,
   defaultComputerResults,
   Computer,
+  NotebookResults,
   IdentifiedError,
 } from '@decipad/computer';
 import { ComputerContextProvider, useComputer } from './computer';
 
-export interface ResultsContextItem {
-  readonly blockResults: {
-    readonly [blockId: string]: Readonly<IdentifiedResult | IdentifiedError>;
-  };
-  readonly indexLabels: ReadonlyMap<string, ReadonlyArray<string>>;
-  readonly delayedResultBlockId: string | null;
-}
-
 /** A computer provider with a value for tests */
 export const TestResultsProvider: React.FC<
-  Partial<ResultsContextItem> & { children?: ReactNode }
+  Partial<NotebookResults> & { children?: ReactNode }
 > = ({ children, ...contextItem }) => {
   const computer = new Computer();
   computer.results.next({
@@ -38,36 +31,44 @@ export const TestResultsProvider: React.FC<
 export const useResult = (
   blockId: string,
   element?: Element | null
-): IdentifiedError | IdentifiedResult | null => {
+): IdentifiedError | IdentifiedResult | undefined => {
   const subject = useComputer().results;
-  const [result, setResult] = useState<
-    IdentifiedResult | IdentifiedError | null
-  >(() => subject.getValue().blockResults[blockId] ?? null);
+  const [retResult, setRetResult] = useState<
+    IdentifiedResult | IdentifiedError | undefined
+  >(() => subject.getValue().blockResults[blockId]);
 
   useEffect(() => {
-    const results$ = subject.pipe(
-      map(({ blockResults, delayedResultBlockId }) => ({
-        result: blockResults[blockId] ?? null,
-        needsDelay: delayedResultBlockId === blockId,
-      })),
-      distinctUntilChanged((a, b) => dequal(a, b)),
-      delayErrors({
-        shouldDelay$: subject.pipe(
-          map(({ delayedResultBlockId }) => delayedResultBlockId === blockId)
-        ),
+    const resultHere$ = subject.pipe(
+      map(({ blockResults, cursorBlockId }) => {
+        const result = blockResults[blockId];
+        const needsDelay =
+          cursorBlockId === blockId &&
+          (result == null ||
+            result.error != null ||
+            result.result.type.kind === 'type-error');
+
+        return { result, needsDelay };
       }),
-      pauseWhenOffScreen(element)
+      distinctUntilChanged((a, b) => dequal(a, b))
     );
-    const subscription = results$.subscribe((possiblyDelayed) => {
-      setResult(possiblyDelayed.result);
-    });
+
+    const sub = resultHere$
+      .pipe(
+        delayErrors({
+          shouldDelay$: resultHere$.pipe(map(({ needsDelay }) => needsDelay)),
+        }),
+        pauseWhenOffScreen(element)
+      )
+      .subscribe(({ result }) => {
+        setRetResult(result);
+      });
 
     return () => {
-      subscription.unsubscribe();
+      sub.unsubscribe();
     };
   }, [subject, blockId, element]);
 
-  return result;
+  return retResult;
 };
 
 const pauseWhenOffScreen =

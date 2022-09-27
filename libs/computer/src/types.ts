@@ -51,6 +51,7 @@ export interface UserParseError {
 }
 export interface ComputeRequest {
   program: Program;
+  cursorBlockId?: string;
   subscriptions?: string[];
   parseErrors?: UserParseError[];
 }
@@ -77,5 +78,5 @@ export interface NotebookResults {
     readonly [blockId: string]: Readonly<IdentifiedResult | IdentifiedError>;
   };
   readonly indexLabels: ReadonlyMap<string, ReadonlyArray<string>>;
-  readonly delayedResultBlockId: string | null;
+  readonly cursorBlockId?: string;
 }
