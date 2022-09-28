@@ -1,3 +1,4 @@
+import waitForExpect from 'wait-for-expect';
 import { createCalculationBlockBelow } from './page-utils/Block';
 import {
   goToPlayground,
@@ -43,7 +44,9 @@ describe('notebook navigation', () => {
     await keyPress('Enter');
     await keyPress('Enter');
     await page.keyboard.type('Price = Fees + 30 gbp');
-    expect((await page.textContent('text=is £35'))!.trim()).not.toBeNull();
+    await waitForExpect(async () =>
+      expect((await page.textContent('text=is £35'))!.trim()).not.toBeNull()
+    );
     const magic = await page.locator('span[title="35"]');
     await magic.scrollIntoViewIfNeeded();
     await magic.click();
@@ -64,7 +67,9 @@ describe('notebook navigation', () => {
     await keyPress('Enter');
     await page.keyboard.type('Price = 42 gbp');
     await keyPress('Enter');
-    expect((await page.textContent('text=is £42'))!.trim()).not.toBeNull();
+    await waitForExpect(async () =>
+      expect((await page.textContent('text=is £42'))!.trim()).not.toBeNull()
+    );
     const magic = await page.locator('span[title="42"]');
     await magic.scrollIntoViewIfNeeded();
     await magic.click();
