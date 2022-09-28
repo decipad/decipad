@@ -22,10 +22,15 @@ export async function waitForEditorToLoad(browserPage = page as Page) {
   }
 }
 
+export async function signOut() {
+  await page.goto('/api/auth/signout');
+  await page.click('button[type=submit]');
+  await page.waitForEvent('load');
+}
+
 export async function setUp(options: SetupOptions = {}) {
-  await page.goto('/api/auth/signout');
+  await signOut();
   const { createAndNavigateToNewPad = true } = options;
-  await page.goto('/api/auth/signout');
   const newUser = await withTestUser();
   await retry(
     async () => {
