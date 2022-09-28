@@ -16,6 +16,7 @@ export const useSortColumns = ({
   setSortedColumns,
   availableColumns,
 }: UseSortColumnsProps): UseSortColumnsReturn => {
+  console.log('useSortColumns', availableColumns);
   return useCallback(
     (columnMap) => {
       if (!columnMap || !availableColumns) {
