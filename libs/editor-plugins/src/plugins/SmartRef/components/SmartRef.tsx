@@ -12,7 +12,9 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
   const [lastVariableName, setLastVariableName] = useState(() => symbolName);
   const errorMessage =
     (symbolName == null &&
-      `The variable "${lastVariableName}" is no longer defined`) ||
+      `The variable ${
+        (lastVariableName != null && `"${lastVariableName}"`) || ''
+      } is no longer defined`) ||
     undefined;
 
   useEffect(() => {
