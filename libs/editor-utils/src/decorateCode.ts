@@ -1,8 +1,8 @@
 import { TRange, getAboveNode, getNodeString } from '@udecode/plate';
 import {
   MyDecorate,
-  MyElement,
   MyElementEntry,
+  ELEMENT_CODE_LINE,
   DECORATE_CODE_VARIABLE,
   ELEMENT_TABLE_COLUMN_FORMULA,
   ELEMENT_TABLE,
@@ -11,6 +11,7 @@ import {
   MyEditor,
   MyDecorateEntry,
   DECORATE_AUTO_COMPLETE_MENU,
+  ELEMENT_SMART_REF,
 } from '@decipad/editor-types';
 import { Path, Range } from 'slate';
 import { parseStatement } from '@decipad/computer';
@@ -26,7 +27,7 @@ const isNotExpreRef = (range: RangeWithVariableInfo) => {
   return !range.variableName?.startsWith('exprRef_');
 };
 
-export const decorateCode = (elementType: MyElement['type']): MyDecorate =>
+export const decorateCode = (elementType: typeof ELEMENT_CODE_LINE | typeof ELEMENT_TABLE_COLUMN_FORMULA ): MyDecorate =>
   filterDecorate(
     memoizeDecorate((editor: MyEditor): MyDecorateEntry => {
       const syntaxErrorDecorations = (
@@ -40,14 +41,19 @@ export const decorateCode = (elementType: MyElement['type']): MyDecorate =>
       const variableDecorations = (
         nodeId: string,
         [, path]: MyNodeEntry,
-        source: string
-      ): Range[] =>
-        getVariableRanges(source, path, nodeId)
-          .map((range) => ({
-            ...range,
-            [DECORATE_CODE_VARIABLE]: true,
-          }))
-          .filter(isNotExpreRef);
+        source: string[]
+      ): Range[] => {
+          //const ranges = [];
+          return source.flatMap((s, i) => {
+            const ranges = getVariableRanges(s, [...path, i], nodeId).map((range) => ({
+              ...range,
+              [DECORATE_CODE_VARIABLE]: true,
+            }))
+            .filter(isNotExpreRef);
+            return ranges;
+          })
+    };
+
 
       const autoCompleteMenuDecoration = (
         [, path]: MyNodeEntry,
@@ -93,9 +99,12 @@ export const decorateCode = (elementType: MyElement['type']): MyDecorate =>
         }
 
         const sourceString = getNodeString(node);
+        const sourceStrings = node.children.map(c => isElementOfType(c, ELEMENT_SMART_REF) ? '' : getNodeString(c));
+
+        //const sourceString = node.children.reduce((acc: string, child) => isElementOfType(child, ELEMENT_SMART_REF) ? acc : acc + getNodeString(child), '')
         const decorations: TRange[] = [
           ...syntaxErrorDecorations(entry, sourceString),
-          ...variableDecorations(nodeId, entry, sourceString),
+          ...variableDecorations(nodeId, entry, sourceStrings),
           ...autoCompleteMenuDecoration(entry, sourceString),
         ];
 
