@@ -1,42 +1,61 @@
 ---
 sidebar_position: 7
+toc_min_heading_level: 2
 ---
 
 # Create a Table
 
-On Decipad you can add Tables to your notebook to organize your numbers and to create calculations quickly.
-
-## Create a new Table
-
-To add a new table to your notebook, click the `+` button next to an empty line and select `Table` from the menu. 
+You can add tables to your notebook to organize your numbers and to create calculations quickly. <br></br>
+To add a new table to your notebook:
+1. Click the `+` button next to an empty line,
+2. Select `Table` from the menu. 
 
 If you prefer to use the keyboard, you can also type `/` on an empty paragraph to open up the menu and select `Table` using the `arrow keys` followed by an `enter key` press.
 
-### Personalize a Table
-You can personilize your table by specifying a table name and by updating its icon and header color.
+### Identify and Personalize a Table
+When you create a new table, a generic name is assigned. <br></br>
+It is always a good idea to update this name to make your table easier to identify.
 
-Table names work just like number variables. You can use the table name to reference that unique table.
+* To **update the table name**, replace the old name on the top left of the table and pick a new one.
 
-**To update the table name**, replace the old name on the top left of the table and pick a new one. <br></br>
-**To update the table icons and header color**, click the grid icon next to the table name, and choose a new color and a new icon from the menu.
+When you create a new table, a generic header color and icon are assigned.  <br></br>
+You can pick new ones to give personality to your notebook.
+
+* To **update the table icons and header color**, click the grid icon next to the table name, and choose a new color and a new icon from the menu.
 ### Add Columns and Rows
-**To add columns**, click the `+` button on the right of the table. <br></br>
-**To add rows**, click the `+ Add row` button at the end of the table.
+
+You can expand your table size with new columns and rows.
+
+* To **add columns**, click the `+` button on the right of the table.
+* To **add rows**, click the `+ Add row` button at the end of the table.
 
 ### Remove Columns and Rows
-**To remove columns**, click the down triangle button on a column and select `Remove column`. <br></br>
-**To remove rows**, hover a row, click the **`⋮⋮`** button that appears on the left and then click `Delete`.
+
+You can reduce your table size by removing columns and rows.
+
+* To **remove columns**, click the upside down triangle button on a column and select `Remove column`.
+* To **remove rows**, hover a row, click the **`⋮⋮`** button that appears on the left and then click `Delete`.
 
 ### Rearrange Columns and Rows
-**To mode rows**, hover a row, click and hold the **`⋮⋮`** button that appears on the left, and drag to a new position inside the same table. <br></br>
-**To move columns**, click and hold the **`⋮⋮`** button on the left of the column name and drag to a new position inside the same table.
+
+You can move your table columns and rows to rearrange your table.
+
+* To **move rows**, hover any row, click and hold the **`⋮⋮`** button that appears on the left, and drag them to a new position inside the same table.
+* To **move columns**, click and hold the **`⋮⋮`** button on the left of any column name and drag them to a new position inside the same table.
 
 <br></br>
 
 ## Create Table Calculations
-Tables can be used to display just information but they also be used to explore calculations.
-On Decipad the calculations are performed at the column level.
+On Decipad, tables can display information and perform calculations quickly.<br></br>
+To add a new table calculation:
+1. [Add a new column to your table](#add-columns-and-rows),
+2. Click the drop-down triangle from your new column and select `Change type`, and then `Formula`. <br></br>
+See how a new calculation line appears on top of your table.
+3. Write your calculation on the calculation line and see the results appear on the column.
 
+### Add Quick Column Results
+
+On a filled column, go to the last row and click the `Calculate` triangle. Select one of the operations to add a quick result at the bottom of your column.
 ### Change Column Types
 
 Click the down triangle button on a column, click `Change type`, select a new type from the list.
@@ -47,23 +66,13 @@ Columns can be numbers, currencies, formulas, checkboxes, text, dates and series
 
 Click the down triangle button on a column, click `Change type`, and type your new unit in the `create custom` field.
 
-### Add Table Column Calculations
-
-Click the down triangle button on a column, click `Change type`, and select `Formula`.
-
-A calculation line for that column will appear on top of your table.
-
 ### Add Table Column Series
 
 Click the down triangle button on a column, click `Change type`, and select `Series`
 
-### Add Quick Column Results
-
-On a filled column, go to the last row and click the `Calculate` triangle. Select one of the operations to add a quick result at the bottom of your column.
-
 <br></br>
 
 ---
-# Learn More:
+# Continue Exploring:
 - See how to create more advanced tables using the Language: [Decision Tables](/docs/advanced-concepts/decision-tables)
 - Learn how to organize your data using tables on: [Data Organization](/docs/basic-concepts/tables)
