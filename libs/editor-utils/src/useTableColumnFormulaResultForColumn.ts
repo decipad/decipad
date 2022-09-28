@@ -3,15 +3,15 @@ import { dequal } from 'dequal';
 import { useEffect, useState } from 'react';
 import { distinctUntilChanged, map, Observable, Subscription } from 'rxjs';
 
-import { Computer, Result } from '@decipad/computer';
+import { Computer, Result, SerializedType } from '@decipad/computer';
 import {
   MyReactEditor,
   TableCellElement,
   TableHeaderElement,
   useTEditorRef,
-} from '../../editor-types/src';
-import { useComputer } from './computer';
-import { useEditorTableContext } from './editor-table';
+} from '@decipad/editor-types';
+import { useComputer, useEditorTableContext } from '@decipad/react-contexts';
+import { OneResult } from 'libs/language/src/result';
 
 function formulaResult$(
   computer: Computer,
@@ -30,11 +30,10 @@ function formulaResult$(
       }
       return table;
     }),
-    distinctUntilChanged(dequal),
     map((table) => {
       if (table) {
-        let type = table.type.columnTypes[columnIndex];
-        let value = table.value[columnIndex];
+        let type: SerializedType = table.type.columnTypes[columnIndex];
+        let value: OneResult = table.value[columnIndex];
         if (value && rowIndex != null) {
           value = value[rowIndex];
         } else {
@@ -42,6 +41,7 @@ function formulaResult$(
             kind: 'column',
             cellType: type,
             columnSize: table.type.tableLength,
+            indexedBy: table.type.indexName,
           };
         }
 
@@ -104,7 +104,7 @@ export function useTableColumnFormulaResultForElement(
 }
 
 export function useTableColumnFormulaResultForColumn(
-  colIndex: number
+  colIndex?: number
 ): Result.Result | null {
   const computer = useComputer();
   const [result, setResult] = useState<Result.Result | null>(null);
@@ -112,7 +112,10 @@ export function useTableColumnFormulaResultForColumn(
 
   useEffect(() => {
     let sub: Subscription;
-    if (tableContext.cellTypes[colIndex]?.kind === 'table-formula') {
+    if (
+      colIndex &&
+      tableContext.cellTypes[colIndex]?.kind === 'table-formula'
+    ) {
       sub = formulaResult$(computer, tableContext.blockId, colIndex).subscribe(
         setResult
       );
