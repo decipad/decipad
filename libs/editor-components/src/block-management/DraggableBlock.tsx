@@ -117,7 +117,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       nodeRef: blockRef,
     });
 
-    const ref = useMergedRef(forwardedRef, blockRef);
+    const ref = useMergedRef(blockRef, forwardedRef);
 
     const onDelete = useCallback(() => {
       setDeleted(true);
