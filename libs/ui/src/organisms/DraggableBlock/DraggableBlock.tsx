@@ -11,6 +11,7 @@ import {
 } from '../../primitives';
 import { blockAlignment, editorLayout } from '../../styles';
 import { NewElementLine } from '../../atoms/NewElementLine/NewElementLine';
+import { slimBlockWidth } from '../../styles/editor-layout';
 
 const handleWidth = 16;
 const totalSpaceWithGap = handleWidth + editorLayout.gutterGap;
@@ -178,6 +179,8 @@ export const DraggableBlock = ({
             isBeingDragged ? { opacity: draggingOpacity } : {},
             isHidden ? hiddenEditorBlockStyle : {},
             isSelected || menuOpen ? hiddenFocusedStyle : {},
+            // Duplication from `EditorBlock` but forces any rogue elements not to overflow.
+            { maxWidth: slimBlockWidth, width: '100%' },
           ]}
           ref={previewRef}
         >
