@@ -3,19 +3,14 @@ import {
   useTextTypeInference,
 } from '@decipad/editor-components';
 import {
-  ELEMENT_CAPTION,
-  ELEMENT_EXPRESSION,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
   useTEditorRef,
-  VariableDefinitionElement,
   VariableSliderElement,
 } from '@decipad/editor-types';
 import {
   hasLayoutAncestor,
   assertElementType,
-  getElementUniqueName,
-  insertNodeIntoColumns,
   safeDelete,
   useElementMutatorCallback,
   wrapIntoColumns,
@@ -37,7 +32,6 @@ import { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { ComponentProps, useCallback, useState } from 'react';
 import { Editor, Path } from 'slate';
 import { ReactEditor } from 'slate-react';
-import { nanoid } from 'nanoid';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -62,42 +56,6 @@ export const VariableDef: PlateComponent = ({
     copy(serializeHtml(editor as PlateEditor, { nodes: [element] }), {
       format: 'text/html',
     });
-  }, [editor, element]);
-
-  const onAdd = useCallback(() => {
-    const at = findNodePath(editor, element);
-    if (at) {
-      insertNodeIntoColumns(
-        editor,
-        {
-          id: nanoid(),
-          type: ELEMENT_VARIABLE_DEF,
-          variant: element.variant,
-          children: [
-            {
-              id: nanoid(),
-              type: ELEMENT_CAPTION,
-              children: [
-                {
-                  text: getElementUniqueName(
-                    editor,
-                    ELEMENT_VARIABLE_DEF,
-                    element.variant,
-                    element.variant === 'expression' ? 'Input' : 'Slider'
-                  ),
-                },
-              ],
-            },
-            {
-              id: nanoid(),
-              type: ELEMENT_EXPRESSION,
-              children: [{ text: '' }],
-            },
-          ],
-        } as VariableDefinitionElement,
-        at
-      );
-    }
   }, [editor, element]);
 
   // Slider
@@ -136,7 +94,8 @@ export const VariableDef: PlateComponent = ({
   );
 
   const path = ReactEditor.findPath(editor as ReactEditor, element);
-  const isHorizontal = hasLayoutAncestor(editor, path);
+  // The following line might break if the element was deleted.
+  const isHorizontal = !deleted && hasLayoutAncestor(editor, path);
 
   const getAxis = useCallback<
     NonNullable<ComponentProps<typeof DraggableBlock>['getAxis']>
@@ -204,7 +163,6 @@ export const VariableDef: PlateComponent = ({
         variant={element.variant}
         onDelete={onDelete}
         onCopy={onCopy}
-        onAdd={onAdd}
         onChangeMax={onChangeMax}
         onChangeMin={onChangeMin}
         onChangeStep={onChangeStep}

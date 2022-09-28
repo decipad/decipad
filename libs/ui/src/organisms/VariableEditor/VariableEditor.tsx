@@ -3,7 +3,6 @@ import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { CellValueType } from '@decipad/editor-types';
 import { noop } from 'lodash';
 import { useSelected } from 'slate-react';
-import { AddNew } from '../../atoms';
 import { CellEditor } from '../../molecules';
 import { Ellipsis, Virus } from '../../icons';
 import {
@@ -101,8 +100,7 @@ const variableNameStyles = css({
 });
 
 interface VariableEditorProps
-  extends Pick<ComponentProps<typeof AddNew>, 'onAdd'>,
-    Omit<ComponentProps<typeof VariableEditorMenu>, 'trigger'> {
+  extends Omit<ComponentProps<typeof VariableEditorMenu>, 'trigger'> {
   children?: ReactNode;
   color?: AvailableSwatchColor;
   readOnly?: boolean;
@@ -116,7 +114,6 @@ interface VariableEditorProps
 
 export const VariableEditor = ({
   children,
-  onAdd,
   readOnly = false,
   color = 'Sulu',
   type,

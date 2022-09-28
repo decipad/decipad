@@ -1,12 +1,5 @@
 import { BlockIsActiveProvider } from '@decipad/react-contexts';
-import {
-  ComponentProps,
-  FC,
-  Fragment,
-  ReactNode,
-  RefObject,
-  useState,
-} from 'react';
+import { ComponentProps, FC, Fragment, ReactNode, Ref, useState } from 'react';
 import { ConnectDragSource } from 'react-dnd';
 import { css, SerializedStyles } from '@emotion/react';
 import { BlockDragHandle } from '..';
@@ -60,8 +53,8 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly dropLine?: 'top' | 'bottom' | 'left' | 'right';
 
   readonly dragSource?: ConnectDragSource;
-  readonly blockRef?: RefObject<HTMLDivElement>;
-  readonly previewRef?: RefObject<HTMLDivElement>;
+  readonly blockRef?: Ref<HTMLDivElement>;
+  readonly previewRef?: Ref<HTMLDivElement>;
 
   readonly draggableCss?: SerializedStyles;
 
