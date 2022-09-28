@@ -22,21 +22,21 @@ When you create a new table, a generic header color and icon are assigned.  <br>
 You can pick new ones to give personality to your notebook.
 
 * To **update the table icons and header color**, click the grid icon next to the table name, and choose a new color and a new icon from the menu.
-### Add Columns and Rows
+### Add Table Columns and Rows
 
 You can expand your table size with new columns and rows.
 
 * To **add columns**, click the `+` button on the right of the table.
 * To **add rows**, click the `+ Add row` button at the end of the table.
 
-### Remove Columns and Rows
+### Remove Table Columns and Rows
 
 You can reduce your table size by removing columns and rows.
 
 * To **remove columns**, click the upside down triangle button on a column and select `Remove column`.
 * To **remove rows**, hover a row, click the **`⋮⋮`** button that appears on the left and then click `Delete`.
 
-### Rearrange Columns and Rows
+### Rearrange Table Columns and Rows
 
 You can move your table columns and rows to rearrange your table.
 
@@ -51,16 +51,18 @@ To add a new table calculation:
 1. [Add a new column to your table](#add-columns-and-rows),
 2. Click the drop-down triangle from your new column and select `Change type`, and then `Formula`. <br></br>
 See how a new calculation line appears on top of your table.
-3. Write your calculation on the calculation line and see the results appear on the column.
+3. Write your calculation on the new calculation line and see the results appear on the column.
 
-### Add Quick Column Results
+### Add Table Column Calculations
 
-On a filled column, go to the last row and click the `Calculate` triangle. Select one of the operations to add a quick result at the bottom of your column.
-### Change Column Types
+You can add column calculations on the last row of any column. These calculations display insights that can help you understand your data. Some useful examples are **averages**, **minimum values** and **maximum values**.
 
-Click the down triangle button on a column, click `Change type`, select a new type from the list.
+* To add **columns calculations**, go to the last row of any column, click the `Calculate` triangle and select one of the operations listed.
+### Update Table Column Types
 
-Columns can be numbers, currencies, formulas, checkboxes, text, dates and series
+Not all information on a table is equal. Column types help you specify the type of information of each column. Columns types can be **numbers**, **currencies**, **formulas**, **checkboxes**, **text**, **dates** and **series**.
+
+* To **update the column type**, click the down triangle button of any column, click `Change type` and select a new type from the list.
 
 ### Add Table Column Units
 
