@@ -21,10 +21,9 @@ import {
 } from 'rxjs';
 import { dequal } from 'dequal';
 import { PlateEditor, usePlateEditorRef } from '@udecode/plate';
-import { getDefined } from '@decipad/utils';
-import { identity } from 'ramda';
+import { getDefined, identity } from '@decipad/utils';
 import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
-import { MyValue, useTEditorRef } from '@decipad/editor-types';
+import type { MyValue } from '../../editor-types/src';
 
 export const EditorChangeContext = createContext<Observable<undefined>>(
   new Observable<undefined>()
@@ -96,7 +95,7 @@ export function useEditorChange<T>(
 export function useEditorSelector<T>(
   selector: (editor: PlateEditor<MyValue>) => T
 ): T {
-  const editor = useTEditorRef();
+  const editor = getDefined(usePlateEditorRef<MyValue>());
 
   const editorChanges = useContext(EditorChangeContext);
 
