@@ -5,6 +5,8 @@ toc_min_heading_level: 2
 
 # Create a Table
 
+->>> missing column names
+
 You can add tables to your notebook to organize your numbers and to create calculations quickly. <br></br>
 To add a new table to your notebook:
 1. Click the `+` button next to an empty line,
@@ -66,9 +68,15 @@ Not all information on a table is equal. Column types help you specify the type 
 
 ### Add Table Column Units
 
-Click the down triangle button on a column, click `Change type`, and type your new unit in the `create custom` field.
+Any column with numbers on a table can have an unit. Units help anyone understand the context of your numbers and help you create better calculations.
+
+* To **add an unit to a column**, click the down triangle button on a column, click `Change type`, and type your new unit in the `create custom` field.
+
+
 
 ### Add Table Column Series
+
+Column series help you 
 
 Click the down triangle button on a column, click `Change type`, and select `Series`
 
