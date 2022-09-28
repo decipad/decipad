@@ -25,7 +25,6 @@ import { nanoid } from 'nanoid';
 import { dequal } from 'dequal';
 import { Observable, Subject } from 'rxjs';
 import { Path } from 'slate';
-import { parseRef } from '../utils/parseRef';
 
 interface Column {
   name: string;
@@ -79,9 +78,8 @@ export const useDataViewActions = (
           return;
         }
         for (const existingColumn of existingColumns) {
-          const { ref } = parseRef(existingColumn.name);
           const matchingDataColumn = columns.find(
-            (column) => column.name === ref
+            (column) => column.name === existingColumn.name
           );
           const columnPath = findNodePath(editor, existingColumn);
           // remove columns not present
@@ -181,9 +179,6 @@ export const useDataViewActions = (
     onMoveColumn,
     onInsertColumn,
     onDeleteColumn,
-    columnChanges$: useMemo(
-      () => columnChanges$.asObservable(),
-      [columnChanges$]
-    ),
+    columnChanges$: columnChanges$.asObservable(),
   };
 };

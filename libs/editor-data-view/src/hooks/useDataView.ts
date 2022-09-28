@@ -49,6 +49,7 @@ export const useDataView = ({
     onDeleteColumn,
     onVariableNameChange,
     setDataColumns,
+    columnChanges$,
   } = useDataViewActions(editor, element);
 
   const tableName = element.varName || '';
@@ -121,27 +122,13 @@ export const useDataView = ({
     return undefined;
   }, [availableColumns, editor, element]);
 
-  useEditorChange(sortColumns, selectColumnOrder);
+  useEditorChange(sortColumns, selectColumnOrder, {
+    injectObservable: columnChanges$,
+  });
 
-  const [selectedAggregationTypes, setSelectedAggregationTypes] = useState<
-    AggregationKind[]
-  >([]);
-  useEditorChange(
-    setSelectedAggregationTypes,
-    useCallback(() => {
-      const el = findNode<DataViewElement>(editor, {
-        match: { id: element.id },
-      });
-      if (el) {
-        return el[0].children[1].children
-          .map((th) => th.aggregation)
-          .filter(Boolean) as AggregationKind[];
-      }
-      return [];
-    }, [editor, element.id])
+  const selectedAggregationTypes = element.children[1].children.map(
+    (th) => th.aggregation
   );
-
-  console.log(sortedColumns);
 
   return {
     variableNames,

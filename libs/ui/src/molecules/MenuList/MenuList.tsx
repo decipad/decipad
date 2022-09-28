@@ -1,7 +1,17 @@
 import { css } from '@emotion/react';
-import { ReactNode, FC, createContext, useContext, ReactElement } from 'react';
+import {
+  ReactNode,
+  Children,
+  FC,
+  createContext,
+  useContext,
+  ReactElement,
+} from 'react';
+import { isElement } from 'react-is';
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
 
+import { MenuItem, MenuSeparator, TriggerMenuItem } from '../../atoms';
+import { InputMenuItem, UnitMenuItem } from '..';
 import { cssVar, grey500, transparency } from '../../primitives';
 
 export const Depth = createContext(0);
@@ -135,8 +145,10 @@ export const MenuList = ({
     triggerNode = (
       <DropdownMenuTriggerElement asChild>{trigger}</DropdownMenuTriggerElement>
     );
-  } else {
+  } else if (isElement(itemTrigger) && itemTrigger.type === TriggerMenuItem) {
     triggerNode = itemTrigger;
+  } else {
+    throw new Error('itemTrigger must be a TriggerMenuItem element');
   }
 
   return (
@@ -155,7 +167,28 @@ export const MenuList = ({
               onFocusOutside={(e) => e.preventDefault()}
               side={side}
             >
-              {children}
+              {Children.map(children, (child) => {
+                if (child == null) {
+                  return null;
+                }
+                if (
+                  isElement(child) &&
+                  (child.type === MenuItem ||
+                    child.type === MenuList ||
+                    child.type === MenuSeparator ||
+                    child.type === InputMenuItem ||
+                    child.type === UnitMenuItem)
+                ) {
+                  return child;
+                }
+                console.error(
+                  'Received child that is not a menu list or menu item',
+                  child
+                );
+                throw new Error(
+                  'Expected all children to be menu lists or menu items'
+                );
+              })}
             </DropdownMenuContentElement>
           </div>
         </DropdownMenuPortalElement>
