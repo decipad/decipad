@@ -179,6 +179,9 @@ export const useDataViewActions = (
     onMoveColumn,
     onInsertColumn,
     onDeleteColumn,
-    columnChanges$: columnChanges$.asObservable(),
+    columnChanges$: useMemo(
+      () => columnChanges$.asObservable(),
+      [columnChanges$]
+    ),
   };
 };
