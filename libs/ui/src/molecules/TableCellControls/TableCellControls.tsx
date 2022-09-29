@@ -11,6 +11,7 @@ import {
 } from '../../primitives/index';
 import { editorLayout } from '../../styles';
 import { MenuList } from '../MenuList/MenuList';
+import { cssVar, setCssVar } from '../../primitives';
 
 export interface TableCellControlsProps {
   readonly onSelect?: () => void;
@@ -35,6 +36,18 @@ const gridStyles = once(() =>
   })
 );
 
+const dragHandleStyles = css({
+  gridArea: 'handle',
+  cursor: 'grab',
+  width: '16px',
+  borderRadius: '2px',
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+
+  ':hover': {
+    background: cssVar('highlightColor'),
+  },
+});
+
 export const TableCellControls = forwardRef<
   HTMLTableHeaderCellElement,
   TableCellControlsProps
@@ -49,10 +62,7 @@ export const TableCellControls = forwardRef<
   };
 
   const menuButton = (
-    <button
-      onClick={() => handleMenuClick()}
-      css={{ gridArea: 'handle', cursor: 'grab', width: '16px' }}
-    >
+    <button onClick={() => handleMenuClick()} css={dragHandleStyles}>
       <DragHandle />
     </button>
   );

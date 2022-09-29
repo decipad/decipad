@@ -30,28 +30,25 @@ const gridStyles = once(() =>
 
 const handleButtonStyle = css({
   borderRadius: '2px',
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
   ':hover': {
     background: cssVar('highlightColor'),
   },
 });
 
-const eyeLabelStyles = css(
-  handleButtonStyle,
-  setCssVar('currentTextColor', cssVar('weakTextColor')),
-  {
-    height: '20px',
-    width: '16px',
+const eyeLabelStyles = css(handleButtonStyle, {
+  height: '20px',
+  width: '16px',
 
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
 
-    '> svg': {
-      height: '100%',
-    },
-  }
-);
+  '> svg': {
+    height: '100%',
+  },
+});
 
 const handleStyle = css(handleButtonStyle, {
   gridArea: 'handle',

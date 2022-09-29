@@ -6,8 +6,9 @@ const hotKeyStyle = css({
   alignItems: 'center',
   justifyContent: 'center',
 
-  height: '28px',
-  width: '28px',
+  boxSizing: 'border-box',
+  height: '24px',
+  width: '24px',
   borderRadius: '6px',
   border: `1px ${cssVar('strongerHighlightColor')} solid`,
 });
