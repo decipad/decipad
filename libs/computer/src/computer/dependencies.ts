@@ -44,10 +44,13 @@ function findRefs(node: AST.Node): string[] {
       return unique(node.args.slice(1).flatMap(findRefs));
     }
     case 'column':
-    case 'property-access':
     case 'sequence': {
       return findRefs(node.args[0]);
     }
+    case 'property-access': {
+      return findRefs(node.args[0]).concat(node.args[1]);
+    }
+
     case 'directive': {
       const [, ...args] = node.args;
       return unique(args.flatMap(findRefs));
@@ -132,6 +135,12 @@ export function findAllTables(nodes: AST.Node[]) {
       const colNames = getTableColNames(table, namespaces);
 
       namespaceAdd(ns, colNames);
+    }
+    if (node.type === 'table-column-assign') {
+      const [tableName, colName] = node.args;
+      const ns = getIdentifierString(tableName);
+
+      namespaceAdd(getIdentifierString(colName), [ns]);
     }
   }
 

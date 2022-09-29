@@ -57,11 +57,14 @@ const drawEdges = (
   namespaces: TableNamespaces
 ): void => {
   const deps = dependencies(node.value.block, namespaces);
+  console.log('deps of ', node.value.block.id, deps);
   let edges = deps.map((dep) => allNodes.get(dep)).filter(Boolean);
   const { entity } = node;
+  console.log('entity:', entity);
   if (entity != null) {
     edges = edges.filter(notSelf(entity)) as Node[];
   }
+  console.log('EDGES:', edges);
   node.edges = edges as Node[];
 };
 
@@ -80,6 +83,7 @@ export const topologicalSort = (blocks: ParseRet[]): ParseRet[] => {
 
   const goodBlocks = blocks.filter(goodBlock);
   const nodes = goodBlocks.map(blockToNode);
+  console.log('GOOD NODES COUNT:', nodes.length);
 
   const identifiersToNode: EntityNodeMap = nodes.reduce((map, node) => {
     if (node.entity !== null) {
