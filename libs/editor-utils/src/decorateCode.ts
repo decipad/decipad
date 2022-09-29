@@ -27,6 +27,36 @@ const isNotExpreRef = (range: RangeWithVariableInfo) => {
   return !range.variableName?.startsWith('exprRef_');
 };
 
+interface SubNode {
+  start: number
+  path: number[],
+  length: number
+}
+
+const simpleRangeToSubNodeRange = (range: Range, subNodes: SubNode[]) => {
+  const subNode = subNodes.reverse().find((node: SubNode) => node.start <= range.anchor.offset);
+  
+  if (subNode) {
+    range.anchor = {path: subNode.path, offset: range.anchor.offset - subNode.start};
+    range.focus =  {path: subNode.path, offset: range.focus.offset - subNode.start + length};
+  }
+  return range;
+}
+
+const subNodeCoords = (entry: MyElementEntry): SubNode[] => {
+  const [node, path] = entry;
+  let offset = 0;
+  return node.children.map((child, i) => {
+    const sn = {
+      start: offset,
+      path: [...path, i],
+      length: getNodeString(child).length,
+    };
+    offset += getNodeString(child).length;
+    return sn;
+  });
+}
+
 export const decorateCode = (elementType: typeof ELEMENT_CODE_LINE | typeof ELEMENT_TABLE_COLUMN_FORMULA ): MyDecorate =>
   filterDecorate(
     memoizeDecorate((editor: MyEditor): MyDecorateEntry => {
@@ -35,7 +65,8 @@ export const decorateCode = (elementType: typeof ELEMENT_CODE_LINE | typeof ELEM
         source: string
       ): TRange[] => {
         const { error } = parseStatement(source);
-        return getSyntaxErrorRanges(path, error);
+        const ranges = getSyntaxErrorRanges(path, error);
+        return ranges;
       };
 
       const variableDecorations = (
@@ -44,14 +75,14 @@ export const decorateCode = (elementType: typeof ELEMENT_CODE_LINE | typeof ELEM
         source: string[]
       ): Range[] => {
           //const ranges = [];
-          return source.flatMap((s, i) => {
-            const ranges = getVariableRanges(s, [...path, i], nodeId).map((range) => ({
+          const ranges = source.flatMap((s, i) => {
+            return getVariableRanges(s, [...path, i], nodeId).map((range) => ({
               ...range,
               [DECORATE_CODE_VARIABLE]: true,
             }))
             .filter(isNotExpreRef);
-            return ranges;
           })
+          return ranges;
     };
 
 
@@ -82,6 +113,8 @@ export const decorateCode = (elementType: typeof ELEMENT_CODE_LINE | typeof ELEM
         return [];
       };
 
+
+
       const decorate = (entry: MyElementEntry): Range[] => {
         const [node, path] = entry;
         if (node.type !== elementType) {
@@ -100,10 +133,10 @@ export const decorateCode = (elementType: typeof ELEMENT_CODE_LINE | typeof ELEM
 
         const sourceString = getNodeString(node);
         const sourceStrings = node.children.map(c => isElementOfType(c, ELEMENT_SMART_REF) ? '' : getNodeString(c));
+        const subNodes = subNodeCoords(entry);
 
-        //const sourceString = node.children.reduce((acc: string, child) => isElementOfType(child, ELEMENT_SMART_REF) ? acc : acc + getNodeString(child), '')
         const decorations: TRange[] = [
-          ...syntaxErrorDecorations(entry, sourceString),
+          ...syntaxErrorDecorations(entry, sourceString).map(range => simpleRangeToSubNodeRange(range, subNodes)),
           ...variableDecorations(nodeId, entry, sourceStrings),
           ...autoCompleteMenuDecoration(entry, sourceString),
         ];
