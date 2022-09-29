@@ -4,7 +4,12 @@ sidebar_position: 4
 
 # Importing Data into Decipad
 
+
+## Copy & Paste
+
 ## Import data from a link
+
+### Google Sheets
 
 To import data into a notebook with a link, use the function `fetch`, followed by the raw data URL between `"`.
 

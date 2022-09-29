@@ -78,15 +78,18 @@ You can add column calculations on the last row of any column. These calculation
 
 ### 4. Add Units to Columns
 
-Any column with numbers on a table can have an unit. Units help anyone understand the context of your numbers and help you create better calculations.
+Any column with numbers on a table can have an unit. Units help anyone understand the context of your numbers and help you create fast calculations.
 
 * To **add an unit to a column**, click the down triangle button on a column, click `Change type`, and type your new unit in the `create custom` field.
 
 ### 5. Add Column Series
 
-Column series help you 
+Column series allow you to specify a time interval on a column that expands as you add new rows to your table. 
+To create a column series you just need to specify the sparting point and the following dates will be calculated for you.
+Series can be specified in years, months or days (YYYY, YYYY/MM, YYYY/MM/DD). 
 
-Click the down triangle button on a column, click `Change type`, and select `Series`
+* To **add a series to a column**, click the down triangle button on a column, click `Change type`, and select `Series` and then `Date`.<br></br>
+Then you will be able to specify a moment in time on the first cell (YYYY, YYYY/MM, YYYY/MM/DD).
 
 <br></br>
 

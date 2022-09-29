@@ -40,9 +40,3 @@ When working with data and numbers, most often we want to explore a wide range o
 4.  Connect this widget to your calculation with its name as a normal variable;
 
 When you use the slider on your models, everyone will be able to play around with the slider range and experience its effects on the notebook.
-
-## Date Widget
-
-:::caution `Experimental Feature`
-Date Widgets are currently being developed.
-:::
