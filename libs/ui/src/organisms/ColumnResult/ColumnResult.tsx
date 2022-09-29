@@ -21,7 +21,8 @@ export const ColumnResult = ({
   parentType,
   type,
   value,
-}: CodeResultProps<'column'>): ReturnType<FC> => {
+  presentAll = true,
+}: CodeResultProps<'column'> & { presentAll?: boolean }): ReturnType<FC> => {
   const { indexedBy, cellType } = type;
   const computer = useComputer();
   const labels = computer.results$.useWithSelector((results) =>
@@ -30,8 +31,8 @@ export const ColumnResult = ({
 
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
   const presentValue = useMemo(() => {
-    return value.slice(0, defaultMaxRows);
-  }, [value]);
+    return presentAll ? value : value.slice(0, defaultMaxRows);
+  }, [presentAll, value]);
 
   return (
     <Table
