@@ -50,9 +50,9 @@ describe('notebook navigation', () => {
     const magic = await page.locator('span[title="35"]');
     await magic.scrollIntoViewIfNeeded();
     await magic.click();
-    await expect(
-      page.locator(`span[title="35"] >> visible=false`)
-    ).toBeTruthy();
+    await waitForExpect(() =>
+      expect(page.locator(`span[title="35"] >> visible=false`)).toBeTruthy()
+    );
   });
 
   it('works even when the variable is re-declared', async () => {
@@ -73,8 +73,8 @@ describe('notebook navigation', () => {
     const magic = await page.locator('span[title="42"]');
     await magic.scrollIntoViewIfNeeded();
     await magic.click();
-    await expect(
-      page.locator(`span[title="42"] >> visible=false`)
-    ).toBeTruthy();
+    await waitForExpect(() =>
+      expect(page.locator(`span[title="42"] >> visible=false`)).toBeTruthy()
+    );
   });
 });
