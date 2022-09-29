@@ -1,0 +1,23 @@
+import { cssVar } from '@decipad/ui';
+import { css } from '@emotion/react';
+
+const hotKeyStyle = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+
+  height: '28px',
+  width: '28px',
+  borderRadius: '6px',
+  border: `1px ${cssVar('strongerHighlightColor')} solid`,
+});
+
+const slashKey = <span css={hotKeyStyle}>/</span>;
+const equalsKey = <span css={hotKeyStyle}>=</span>;
+
+export const ParagraphPlaceholder: React.FC = () => (
+  <>
+    Type {slashKey} for options, {equalsKey} for calculations, or just start
+    writing
+  </>
+);

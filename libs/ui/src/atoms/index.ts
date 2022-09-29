@@ -1,3 +1,4 @@
+import { ParagraphPlaceholder } from './ParagraphPlaceholder/ParagraphPlaceholder';
 export { AddNew } from './AddNew/AddNew';
 export { AnyResult } from './AnyResult/AnyResult';
 export { AutoCompleteMenuItem } from './AutoCompleteMenuItem/AutoCompleteMenuItem';
@@ -45,6 +46,7 @@ export { NotebookIconButton } from './NotebookIconButton/NotebookIconButton';
 export { NumberResult } from './NumberResult/NumberResult';
 export { Overlay } from './Overlay/Overlay';
 export { Paragraph } from './Paragraph/Paragraph';
+export { ParagraphPlaceholder } from './ParagraphPlaceholder/ParagraphPlaceholder';
 export { Placeholder } from './Placeholder/Placeholder';
 export * from './placeholders';
 export { PlotFunction } from './PlotFunction/PlotFunction';
