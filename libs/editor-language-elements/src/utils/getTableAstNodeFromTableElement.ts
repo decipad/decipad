@@ -1,5 +1,5 @@
 import { MyEditor, TableElement } from '@decipad/editor-types';
-import { AST, Computer, getExprRef } from '@decipad/computer';
+import { AST, Computer } from '@decipad/computer';
 import { ParseError } from '../types';
 import { headerToColumn } from './headerToColumn';
 import { tableExpression } from './tableExpression';
@@ -24,13 +24,18 @@ export const getTableAstNodeFromTableElement = async (
   table: TableElement
 ): Promise<GetTableAstNodeFromTableElementResult> => {
   const [, headerRow, ...dataRows] = table.children;
-  const tableName = getExprRef(table.id);
 
   const columns = await Promise.all(
     headerRow.children.map(async (th, columnIndex) =>
-      headerToColumn({ computer, th, columnIndex, tableName, table, dataRows })
+      headerToColumn({
+        computer,
+        th,
+        columnIndex,
+        table,
+        dataRows,
+      })
     )
   );
 
-  return tableExpression(table, tableName, columns);
+  return tableExpression(table, columns);
 };

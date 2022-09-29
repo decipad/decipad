@@ -133,12 +133,6 @@ export function findAllTables(nodes: AST.Node[]) {
 
       namespaceAdd(ns, colNames);
     }
-    if (node.type === 'table-column-assign') {
-      const [tableName, colName] = node.args;
-      const ns = getIdentifierString(tableName);
-
-      namespaceAdd(ns, [getIdentifierString(colName)]);
-    }
   }
 
   return namespaces;
