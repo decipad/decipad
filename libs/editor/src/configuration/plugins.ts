@@ -38,6 +38,7 @@ import {
   createUniqueElementIdPlugin,
   createUpdateComputerPlugin,
   createWithDocSyncHistoryPlugin,
+  createSelectionShortcutPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -174,6 +175,9 @@ export const plugins = (
       createWithDocSyncHistoryPlugin(),
 
       createNormalizeNewParagraphPlugin(),
+
+      // shortcuts
+      createSelectionShortcutPlugin(),
     ],
     {
       components: components(computer),
