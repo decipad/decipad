@@ -111,7 +111,6 @@ export class Computer {
               res.updates.map((result) => [result.id, result])
             ),
             indexLabels: res.indexLabels,
-            cursorBlockId: req.cursorBlockId,
           };
         }),
         shareReplay(1)
@@ -159,7 +158,11 @@ export class Computer {
 
   getBlockIdResult$ = listenerHelper(
     this.results,
-    (results, blockId: string) => results.blockResults[blockId]
+    (
+      results,
+      blockId: string
+    ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined =>
+      results.blockResults[blockId]
   );
 
   getVarBlockId$ = listenerHelper(this.results, (_, varName: string) =>

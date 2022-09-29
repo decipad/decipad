@@ -2,7 +2,6 @@ import { MyEditor } from '@decipad/editor-types';
 import type { Computer, ComputeRequest, Program } from '@decipad/computer';
 import { elementToLanguageBlock } from './elementToLanguageBlock';
 import { ParseError } from './types';
-import { getCursorPos } from './utils/getCursorPos';
 
 export const editorToProgram = async (
   editor: MyEditor,
@@ -26,5 +25,5 @@ export const editorToProgram = async (
     parseErrors.push(...blockResult.parseErrors);
   }
 
-  return { program, parseErrors, cursorBlockId: getCursorPos(editor) };
+  return { program, parseErrors };
 };
