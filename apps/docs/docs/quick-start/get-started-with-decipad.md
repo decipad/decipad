@@ -24,4 +24,3 @@ sidebar_class_name: start-icon
 These are Decipad’s early days, and your feedback is essential to us!
 
 Decipad is being built on the web by a small group of tinkerer's alongside the community, and you are now part of it. We believe that crushing numbers is easier together, so join us and other decimates on our journey.
-
