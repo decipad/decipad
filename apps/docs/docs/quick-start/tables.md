@@ -59,7 +59,7 @@ You can move your table columns and rows to rearrange your table.
 
 ### 1. Update Column Types
 
-Not all information on a table is equal. Column types help you specify the type of information of each column. Columns types can be **numbers**, **currencies**, **formulas**, **checkboxes**, **text**, **dates** and **series**.
+Not all information on a table is equal. Column types help you specify the type of information of each column to help with your calculations. Columns types can be **numbers**, **currencies**, **formulas**, **checkboxes**, **text**, **dates** and **series**.
 
 * To **update the column type**, click the down triangle button of any column, click `Change type` and select a new type from the list.
 ### 2. Add Table Calculations
