@@ -4,12 +4,13 @@ import { FC, useState } from 'react';
 import { MenuItem } from '../../atoms';
 import { Crown, DragHandle } from '../../icons/index';
 import {
+  cssVar,
+  setCssVar,
   mouseMovingOverTransitionDelay,
   shortAnimationDuration,
-} from '../../primitives/index';
+} from '../../primitives';
 import { editorLayout } from '../../styles';
 import { MenuList } from '../MenuList/MenuList';
-import { cssVar, setCssVar } from '../../primitives';
 
 export interface ImportTableRowControlsProps {
   readonly isFirstRow?: boolean;

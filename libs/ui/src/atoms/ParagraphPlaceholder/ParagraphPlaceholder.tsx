@@ -1,5 +1,5 @@
-import { cssVar } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { cssVar } from '../..';
 
 const hotKeyStyle = css({
   display: 'inline-flex',

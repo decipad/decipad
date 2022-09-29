@@ -4,14 +4,15 @@ import { forwardRef, useState } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
 import { DragHandle, Trash } from '../../icons/index';
 import {
+  cssVar,
+  setCssVar,
   mouseMovingOverTransitionDelay,
   p12Bold,
   p12Regular,
   shortAnimationDuration,
-} from '../../primitives/index';
+} from '../../primitives';
 import { editorLayout } from '../../styles';
 import { MenuList } from '../MenuList/MenuList';
-import { cssVar, setCssVar } from '../../primitives';
 
 export interface TableCellControlsProps {
   readonly onSelect?: () => void;
