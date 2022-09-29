@@ -43,7 +43,7 @@ interface ParagraphProps {
    * it is up to the consumer to ensure the placeholder is removed
    * when there is content in the children that it could overlap with.
    */
-  readonly placeholder?: JSX.Element;
+  readonly placeholder?: JSX.Element | string;
 }
 
 export const Paragraph = ({

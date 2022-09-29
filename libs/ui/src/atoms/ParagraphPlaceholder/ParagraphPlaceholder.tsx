@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { cssVar } from '../..';
+import { cssVar } from '../../primitives';
 
 const hotKeyStyle = css({
   display: 'inline-flex',
