@@ -80,7 +80,6 @@ export const topologicalSort = (blocks: ParseRet[]): ParseRet[] => {
 
   const goodBlocks = blocks.filter(goodBlock);
   const nodes = goodBlocks.map(blockToNode);
-  console.log('GOOD NODES COUNT:', nodes.length);
 
   const identifiersToNode: EntityNodeMap = nodes.reduce((map, node) => {
     if (node.entity !== null) {
