@@ -1,4 +1,3 @@
-import { ParagraphPlaceholder } from './ParagraphPlaceholder/ParagraphPlaceholder';
 export { AddNew } from './AddNew/AddNew';
 export { AnyResult } from './AnyResult/AnyResult';
 export { AutoCompleteMenuItem } from './AutoCompleteMenuItem/AutoCompleteMenuItem';
