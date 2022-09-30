@@ -87,7 +87,7 @@ const initialValue: StarterChecklistType = {
       component: 'exp',
       parent: 'def',
       variant: 'expression',
-      text: 'Create your first variable',
+      text: 'Create your first input variable',
       state: false,
       type: 'interaction',
     },
