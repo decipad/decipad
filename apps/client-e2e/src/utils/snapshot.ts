@@ -5,8 +5,8 @@ export const snapshot = async (page: Page, name: string): Promise<void> => {
   if (!process.env.PERCY_TOKEN) {
     return;
   }
-  await page.waitForTimeout(3000);
   await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(3000);
 
   return percySnapshot(page, name);
 };
