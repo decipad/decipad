@@ -1,9 +1,8 @@
-import { useMemo, useEffect, useCallback, useContext } from 'react';
+import { useMemo, useEffect, useCallback } from 'react';
 import { useNotebookState } from '@decipad/notebook-state';
 import { useNotebookTitlePlugin } from '@decipad/editor-plugins';
 import { createTPlateEditor, MyEditor } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
-import { ClientEventsContext } from '@decipad/client-events';
 import * as configuration from '../../editor/src/configuration';
 import { useEditorUserInteractionsContext } from '../../react-contexts/src/editor-user-interactions';
 import { NotebookConnectionParams } from './Notebook';
@@ -40,15 +39,13 @@ export const useNotebook = ({
     readOnly,
   });
 
-  const events = useContext(ClientEventsContext);
-
   const editorPlugins = useMemo(
     () =>
       computer && [
-        ...configuration.plugins(computer, events, interactions),
+        ...configuration.plugins(computer, interactions),
         notebookTitlePlugin,
       ],
-    [computer, events, interactions, notebookTitlePlugin]
+    [computer, interactions, notebookTitlePlugin]
   );
 
   const createEditor = useCallback(() => {
