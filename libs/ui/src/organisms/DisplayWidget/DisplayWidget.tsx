@@ -96,6 +96,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
       {openMenu && (
         <AutoCompleteMenu
           top={false}
+          rounded={true}
           identifiers={dropdownContent.map<Identifier>((item) => ({
             kind: 'variable',
             identifier: item.text,
