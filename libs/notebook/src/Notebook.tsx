@@ -1,3 +1,5 @@
+import { FC, useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
 import { DocSyncEditor } from '@decipad/docsync';
 import { BubbleEditor } from '@decipad/editor-components';
 import { Editor } from '@decipad/editor';
@@ -8,8 +10,6 @@ import {
 } from '@decipad/notebook-state';
 import { ComputerContextProvider } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
-import { useSession } from 'next-auth/react';
-import { FC, useEffect, useState } from 'react';
 import { EditorUserInteractionsProvider } from '../../react-contexts/src/editor-user-interactions';
 import { useNotebook } from './useNotebook';
 

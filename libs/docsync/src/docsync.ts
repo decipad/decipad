@@ -102,7 +102,7 @@ export function createDocSyncEditor(
 
   // Yjs editor
   const shared = doc.getArray<SyncElement>();
-  const yjsEditor = withYjs(editor as MyEditor, shared);
+  const yjsEditor = withYjs(editor, shared);
 
   let destroyed = false;
 

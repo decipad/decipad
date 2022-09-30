@@ -4,9 +4,5 @@
     "lib": ["esnext", "dom"]
   },
   "include": ["src"],
-  "references": [
-    { "path": "../utils" },
-    { "path": "../fnqueue" },
-    { "path": "../slate-yjs" }
-  ]
+  "references": [{ "path": "../utils" }, { "path": "../fnqueue" }]
 }

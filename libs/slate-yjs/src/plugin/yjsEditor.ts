@@ -147,10 +147,7 @@ export function withYjs<T extends TEditor>(
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const observer = (events: Y.YEvent<any>[]) => {
-    applyRemoteYjsEvents(
-      e,
-      events.filter((event) => event.transaction.origin !== slateYjsSymbol)
-    );
+    applyRemoteYjsEvents(e, events);
   };
   sharedType.observeDeep(observer);
 

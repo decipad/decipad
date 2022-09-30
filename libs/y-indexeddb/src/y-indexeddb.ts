@@ -8,8 +8,6 @@ export const updatesStoreName = 'updates';
 
 export const PREFERRED_TRIM_SIZE = 500;
 
-const yIndexedDBSymbol = Symbol('y-indexeddb');
-
 export async function fetchUpdates(
   idbPersistence: IndexeddbPersistence
 ): Promise<void> {
@@ -24,15 +22,9 @@ export async function fetchUpdates(
         return;
       }
 
-      // eslint-disable-next-line no-param-reassign
-      idbPersistence.updating = true;
       idbPersistence.doc.transact(() =>
-        updates.forEach((update) =>
-          Y.applyUpdate(idbPersistence.doc, update, yIndexedDBSymbol)
-        )
+        updates.forEach((val) => Y.applyUpdate(idbPersistence.doc, val))
       );
-      // eslint-disable-next-line no-param-reassign
-      idbPersistence.updating = false;
 
       await maybeWithStore(idbPersistence, false, async (store2) => {
         const lastKey = await idb.getLastKey(store2);
@@ -81,7 +73,7 @@ async function maybeWithStore<T>(
   }
 }
 
-async function storeState(
+export async function storeState(
   idbPersistence: IndexeddbPersistence,
   forceStore = true
 ): Promise<void> {
@@ -120,8 +112,6 @@ export class IndexeddbPersistence extends Observable<string> {
   public _dbsize = 0;
   public _mux = fnQueue();
   public _destroyed = false;
-
-  public updating = false;
 
   private _db: Promise<IDBDatabase>;
   private _storeTimeoutId: ReturnType<typeof setTimeout> | undefined;
@@ -170,17 +160,10 @@ export class IndexeddbPersistence extends Observable<string> {
 
   private async _storeUpdate(
     update: Uint8Array,
-    origin: unknown,
+    _origin: unknown,
     _doc: Y.Doc,
     tr: Y.Transaction
   ) {
-    if (
-      this.updating ||
-      origin === yIndexedDBSymbol ||
-      tr.origin === yIndexedDBSymbol
-    ) {
-      return;
-    }
     await this._mux.push(async () => {
       await this.whenSynced;
       await maybeWithStore(this, true, async (store) => {
