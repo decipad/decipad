@@ -3,6 +3,7 @@ import {
   buildType as t,
   evaluateStatement,
   inferStatement,
+  // prettyPrintAST,
   RuntimeError,
   serializeResult,
   validateResult,
@@ -98,6 +99,8 @@ export const computeProgram = async (
 ): Promise<IdentifiedResult[]> => {
   realm.inferContext.previousStatement = undefined;
   realm.interpreterRealm.previousStatementValue = undefined;
+
+  // console.log('compute program', program.map(prettyPrintAST));
 
   let resultsToCache: CacheContents[] = [];
   for (const block of program) {
