@@ -54,7 +54,7 @@ describe('notebook starter checklist', () => {
     await page.keyboard.type('100');
     await page.waitForTimeout(200);
 
-    const editVarGoal = page.locator('text=Create your first variable');
+    const editVarGoal = page.locator('text=Create your first input variable');
 
     const goal = await editVarGoal.evaluate((e) =>
       window.getComputedStyle(e).getPropertyValue('text-decoration')
