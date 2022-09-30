@@ -11,7 +11,7 @@ import { Subject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
 import * as components from './components';
 import { useWriteLock } from './utils/useWriteLock';
-import { useAutoAnimate } from './hooks';
+import { useAutoAnimate, useAutoFocus } from './hooks';
 import { DndPreview } from './components/DndPreview/DndPreview';
 
 export interface EditorProps {
@@ -54,6 +54,8 @@ export const Editor = (props: EditorProps) => {
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
   const { onRefChange } = useAutoAnimate();
+
+  useAutoFocus(editor, { loaded, readOnly: readOnly || isWritingLocked });
 
   if (!loaded || !editor) {
     return <EditorPlaceholder />;
