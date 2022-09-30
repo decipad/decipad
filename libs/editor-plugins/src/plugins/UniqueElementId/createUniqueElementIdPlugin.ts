@@ -36,9 +36,13 @@ export const createUniqueElementIdPlugin = createTPluginFactory({
     const store = pluginStore(editor, pluginKey, () => new Map<string, Node>());
     // trap the first on change
     const { onChange } = editor;
+    let done = false;
     // eslint-disable-next-line no-param-reassign
     editor.onChange = () => {
-      scanIds(editor, store, [[editor, []]]);
+      if (!done) {
+        done = true;
+        scanIds(editor, store, [[editor, []]]);
+      }
 
       // we only want to listen to the first onChange event
       // eslint-disable-next-line no-param-reassign
