@@ -1,6 +1,6 @@
 import { DocSyncEditor } from '@decipad/docsync';
-import { Editor, useCreateEditor } from '@decipad/editor';
 import { BubbleEditor } from '@decipad/editor-components';
+import { Editor } from '@decipad/editor';
 import { MyEditor } from '@decipad/editor-types';
 import {
   NotebookStateProvider,
@@ -10,10 +10,8 @@ import { ComputerContextProvider } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
 import { FC, useEffect, useState } from 'react';
-import {
-  EditorUserInteractionsProvider,
-  useEditorUserInteractionsContext,
-} from '../../react-contexts/src/editor-user-interactions';
+import { EditorUserInteractionsProvider } from '../../react-contexts/src/editor-user-interactions';
+import { useNotebook } from './useNotebook';
 
 export interface NotebookConnectionParams {
   url: string;
@@ -50,7 +48,6 @@ const InsideNotebookState = ({
   const {
     docSyncEditor,
     computer,
-    init,
     loadedFromRemote,
     timedOutLoadingFromRemote,
     hasLocalChanges,
@@ -58,30 +55,20 @@ const InsideNotebookState = ({
   } = useNotebookState();
 
   useEffect(() => {
-    init(notebookId, {
-      authSecret: secret,
-      connectionParams,
-    });
-  }, [init, destroy, notebookId, secret, connectionParams]);
-
-  useEffect(() => {
     return destroy; // always destroy the editor on unmount
   }, [destroy]);
-
-  const interactions = useEditorUserInteractionsContext();
 
   // Editor
   // Needs to be created last so other editor (e.g. docsync editor) wrapping editor functions
   // (e.g. apply, onChange) can be called with the latest values transformed via plugins. Things
   // get called from the outside in.
-  const editor = useCreateEditor({
-    editor: docSyncEditor,
+  const { editor } = useNotebook({
     notebookId,
-    computer,
     readOnly,
+    secret,
+    connectionParams,
     notebookTitle,
     onNotebookTitleChange,
-    interactions,
   });
 
   useEffect(() => {

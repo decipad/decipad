@@ -1,6 +1,8 @@
 import waitForExpect from 'wait-for-expect';
 import { getDefined } from '@decipad/utils';
 import { TElement } from '@udecode/plate';
+import { MyEditor } from '@decipad/editor-types';
+import { createEditor } from 'slate';
 import { createDocSyncEditor, DocSyncEditor } from '.';
 
 describe('pad editor persistence', () => {
@@ -21,6 +23,7 @@ describe('pad editor persistence', () => {
   beforeAll(() => {
     editor = createDocSyncEditor('docid', {
       ws: false,
+      createEditor: createEditor as () => MyEditor,
     });
     editor.onLoaded(onLoaded);
     editor.onSaved(onSaved);
@@ -104,6 +107,7 @@ describe('pad editor persistence', () => {
     };
     const editor2 = createDocSyncEditor('docid', {
       ws: false,
+      createEditor: createEditor as () => MyEditor,
     });
     editor2.onLoaded(onLoaded2);
 

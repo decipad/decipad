@@ -4,6 +4,7 @@
 import { Pad } from '@decipad/backendtypes';
 import { MyEditor } from '@decipad/editor-types';
 import fetch from 'jest-fetch-mock';
+import { createEditor } from 'slate';
 import waitForExpect from 'wait-for-expect';
 import { createDocSyncEditor, DocSyncEditor } from '.';
 import { testWithSandbox as test } from '../../backend-test-sandbox/src';
@@ -87,6 +88,7 @@ test('sync many', (ctx) => {
     for (let i = 0; i < replicaCount; i += 1) {
       const editor = createDocSyncEditor(pad.id, {
         connectBc: false,
+        createEditor: createEditor as () => MyEditor,
       });
       editors.push(editor);
     }

@@ -21,10 +21,7 @@ const opMappers: OpMapper = {
  * @param sharedType
  * @param op
  */
-export function applySlateOp(
-  sharedType: SharedType,
-  op: TOperation
-): SharedType {
+function applySlateOp(sharedType: SharedType, op: TOperation): SharedType {
   const apply = opMappers[op.type] as ApplyFunc<typeof op>;
   if (!apply) {
     throw new Error(`Unknown operation: ${op.type}`);

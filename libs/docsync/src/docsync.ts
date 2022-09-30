@@ -9,7 +9,6 @@ import {
 import { Awareness } from 'y-protocols/awareness';
 import { Doc as YDoc } from 'yjs';
 import { MyEditor } from '@decipad/editor-types';
-import { createEditor } from 'slate';
 import { docSyncEditor } from './docSyncEditor';
 import { ensureInitialDocument } from './utils/ensureInitialDocument';
 
@@ -29,6 +28,7 @@ export interface DocSyncOptions {
   connect?: boolean;
   connectBc?: boolean;
   connectionParams?: DocSyncConnectionParams;
+  createEditor: () => MyEditor;
 }
 
 async function fetchToken(): Promise<string> {
@@ -52,10 +52,10 @@ export function createDocSyncEditor(
   {
     readOnly = false,
     authSecret,
+    createEditor,
     onError,
     ws = true,
     connect = ws,
-    connectBc = true,
     WebSocketPolyfill,
     connectionParams,
   }: DocSyncOptions
@@ -88,7 +88,7 @@ export function createDocSyncEditor(
       readOnly,
       connect: false,
       beforeConnect,
-      connectBc,
+      connectBc: false,
       resyncInterval: 60000,
       onError,
     });
@@ -103,8 +103,6 @@ export function createDocSyncEditor(
   // Yjs editor
   const shared = doc.getArray<SyncElement>();
   const yjsEditor = withYjs(editor as MyEditor, shared);
-
-  yjsEditor.synchronizeValue();
 
   let destroyed = false;
 

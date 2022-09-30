@@ -73,9 +73,9 @@ function localOperations(editor: YjsEditor): Set<TOperation> {
   return operations;
 }
 
-function trackLocalOperations(editor: YjsEditor, operation: TOperation): void {
+function trackLocalOperations(editor: YjsEditor, op: TOperation): void {
   if (!YjsEditor.isRemote(editor)) {
-    localOperations(editor).add(operation);
+    localOperations(editor).add(op);
   }
 }
 
@@ -146,7 +146,12 @@ export function withYjs<T extends TEditor>(
   LOCAL_OPERATIONS.set(editor, new Set());
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const observer = (events: Y.YEvent<any>[]) => applyRemoteYjsEvents(e, events);
+  const observer = (events: Y.YEvent<any>[]) => {
+    applyRemoteYjsEvents(
+      e,
+      events.filter((event) => event.transaction.origin !== slateYjsSymbol)
+    );
+  };
   sharedType.observeDeep(observer);
 
   const { apply, onChange, destroy } = e;

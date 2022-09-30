@@ -6,6 +6,7 @@ export interface NotebookState {
   syncClientState: 'idle' | 'created';
   docSyncEditor?: DocSyncEditor | undefined;
   computer: Computer | undefined;
+  initComputer: () => void;
   init: (notebookId: string, options: DocSyncOptions) => void;
   destroy: () => void;
   connected: boolean;

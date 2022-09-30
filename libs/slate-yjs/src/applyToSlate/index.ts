@@ -39,7 +39,7 @@ export function applyYjsEvents(
 ): void {
   withoutNormalizing(editor, () => {
     events.forEach((event) =>
-      translateYjsEvent(editor, event).forEach(editor.apply)
+      translateYjsEvent(editor, event).forEach((op) => editor.apply(op))
     );
   });
 }

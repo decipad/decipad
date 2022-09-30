@@ -1,6 +1,6 @@
 import { applyYjsEvents, translateYjsEvent } from './applyToSlate';
 import applySlateOps from './applyToYjs';
-import { SyncElement, SyncNode, SharedType } from './model';
+import { SyncElement, SyncNode, SharedType, slateYjsSymbol } from './model';
 import {
   CursorEditor,
   useCursors,
@@ -24,6 +24,7 @@ export {
   translateYjsEvent,
   applyYjsEvents,
   applySlateOps,
+  slateYjsSymbol,
 };
 
 export type { SharedType };
