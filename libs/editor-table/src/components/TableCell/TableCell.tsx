@@ -5,12 +5,12 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { isElementOfType, useSelection } from '@decipad/editor-utils';
 import {
-  useComputer,
-  useInteractiveElementParseError,
+  isElementOfType,
+  useSelection,
   useTableColumnFormulaResultForElement,
-} from '@decipad/react-contexts';
+} from '@decipad/editor-utils';
+import { useComputer } from '@decipad/react-contexts';
 import {
   CodeResult,
   ColumnDropLine,
@@ -99,7 +99,10 @@ export const TableCell: PlateComponent = ({
       ? computer.formatUnit(cellType.unit)
       : undefined;
 
-  const parseError = useInteractiveElementParseError(element.id);
+  const parseError = computer.getParseError$.useWithSelector(
+    (elm) => elm?.error,
+    element.id
+  );
 
   const onChangeValue = useCallback(
     (newValue: string | undefined) => {

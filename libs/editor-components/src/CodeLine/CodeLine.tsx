@@ -12,9 +12,9 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { useResult } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
-import { isNodeEmpty, CodeLine as UICodeLine } from '@decipad/ui';
+import { CodeLine as UICodeLine } from '@decipad/ui';
 import { getNodeString, findNodePath, insertNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useSelected } from 'slate-react';
@@ -22,7 +22,6 @@ import { DraggableBlock } from '../block-management';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
-import { useCodeLineTutorials } from './useCodeLineTutorials';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   if (!element || element.type !== ELEMENT_CODE_LINE) {
@@ -34,14 +33,14 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const selected = useSelected();
   const editor = useTEditorRef();
-  const isEmpty = isNodeEmpty(children);
 
+  const computer = useComputer();
   const { id: lineId } = element;
-  const line = useResult(lineId);
-  const lineResult = line?.result;
+  const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
+    (line) => [getSyntaxError(line), line?.result] as const,
+    lineId
+  );
 
-  const { tips, placeholder } = useCodeLineTutorials(selected, isEmpty);
-  const syntaxError = getSyntaxError(line);
   const codeLineContent = getNodeString(element);
 
   useCodeLineClickReference(editor, selected, codeLineContent);
@@ -52,8 +51,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         <UICodeLine
           highlight={selected}
           result={lineResult}
-          tip={tips}
-          placeholder={placeholder}
+          placeholder="Distance = 60 km/h * Time"
           syntaxError={syntaxError}
           onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
           onDragStartCell={onDragStartTableCellResult(editor)}

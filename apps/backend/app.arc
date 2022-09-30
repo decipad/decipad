@@ -200,6 +200,12 @@ docsyncupdates
   id *String
   seq **String
 
+docsyncsnapshots
+  id *String
+  docsync_id String
+  name String
+  data String
+
 allowlist
   id *String
 
@@ -335,6 +341,14 @@ externaldatasourcekeys
 usergoals
   user_id *String
   name byUserId
+docsyncsnapshots
+  docsync_id *String
+  name byDocsyncId
+
+docsyncsnapshots
+  docsync_id *String
+  name **String
+  name byDocsyncIdAndName
 
 @queues
 sendemail

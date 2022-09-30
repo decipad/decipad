@@ -16,8 +16,7 @@ import { MagicNumber as UIMagicNumber } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Element, Path } from 'slate';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
-import { useState } from 'react';
-import { useObservable } from 'rxjs-hooks';
+import { useCallback, useState } from 'react';
 import { magicNumberId } from '@decipad/editor-utils';
 import { getDefined } from '@decipad/utils';
 
@@ -39,7 +38,16 @@ export const MagicNumber: PlateComponent = ({
     result?.type?.kind === 'type-error' ||
     (result?.type?.kind === 'number' && result?.type?.unit?.[0].unit === exp);
 
-  const defBlockId = useObservable(() => computer.getBlockId$(exp));
+  const defBlockId = computer.getVarBlockId$.use(exp);
+
+  const onClick = useCallback(() => {
+    // if it's a variable name, we can navigate to it.
+    if (typeof defBlockId === 'string') {
+      const el = document.getElementById(defBlockId);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.focus();
+    }
+  }, [defBlockId]);
 
   return (
     <span {...attributes}>
@@ -47,14 +55,7 @@ export const MagicNumber: PlateComponent = ({
         loadingState={loadingState}
         result={result}
         expression={exp}
-        onClick={() => {
-          // if it's a variable name, we can navigate to it.
-          if (typeof defBlockId === 'string') {
-            const el = document.getElementById(defBlockId);
-            el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            el?.focus();
-          }
-        }}
+        onClick={onClick}
         readOnly={readOnly}
       ></UIMagicNumber>
       <span contentEditable={false} css={css({ display: 'none' })}>

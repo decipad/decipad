@@ -5,7 +5,6 @@ export * from './results';
 export * from './editor-bubbles';
 export * from './editor-change';
 export * from './editor-table';
-export * from './useFormulaResult';
 export * from './editor-block-parent-ref';
 export * from './starter-checklist';
 export * from './editor-user-interactions';
