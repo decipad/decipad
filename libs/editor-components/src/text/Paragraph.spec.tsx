@@ -52,7 +52,7 @@ it('shows a placeholder when notebook empty and not selected', async () => {
   );
   const paragraphElement = renderedObject.container.querySelector('p');
   await waitFor(() =>
-    expect(paragraphElement).toHaveAttribute('aria-placeholder')
+    expect(paragraphElement).toHaveTextContent('start writing')
   );
 });
 
@@ -71,12 +71,8 @@ it('shows a placeholder when empty and selected', async () => {
     path: findDomNodePath(editor, textElement)!,
     offset: 0,
   });
-  await waitFor(() => expect(paragraphElement).toHaveTextContent(/^$/));
   await waitFor(() =>
-    expect(paragraphElement).toHaveAttribute(
-      'aria-placeholder',
-      expect.stringMatching(/type/i)
-    )
+    expect(paragraphElement).toHaveTextContent('start writing')
   );
 });
 
