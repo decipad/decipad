@@ -553,7 +553,5 @@ describe('important notebook examples', () => {
         ],
       }
     `);
-
-    expect(true).toBeTruthy();
   });
 });
