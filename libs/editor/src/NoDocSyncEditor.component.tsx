@@ -7,9 +7,10 @@ import {
   useComputer,
   useEditorUserInteractionsContext,
 } from '@decipad/react-contexts';
-import { createPlateEditor, Plate } from '@udecode/plate';
-import { FC, useCallback, useMemo, useState } from 'react';
+import { Plate, createPlateEditor } from '@udecode/plate';
+import { FC, useCallback, useContext, useMemo, useState } from 'react';
 import { MyValue } from '@decipad/editor-types';
+import { ClientEventsContext } from '@decipad/client-events';
 import { Subject } from 'rxjs';
 import { NumberTooltip, Tooltip } from './components';
 import * as configuration from './configuration';
@@ -19,12 +20,13 @@ import { useWriteLock } from './utils/useWriteLock';
 
 export const NoDocSyncEditorInternal: FC = () => {
   const computer = useComputer();
+  const events = useContext(ClientEventsContext);
 
   const interactions = useEditorUserInteractionsContext();
 
   const editorPlugins = useMemo(
-    () => configuration.plugins(computer, interactions),
-    [computer, interactions]
+    () => configuration.plugins(computer, events, interactions),
+    [computer, events, interactions]
   );
 
   const [editor] = useState(() =>
@@ -33,7 +35,10 @@ export const NoDocSyncEditorInternal: FC = () => {
 
   const [changeSubject] = useState(() => new Subject<undefined>());
   const onChange = useCallback(() => {
-    changeSubject.next(undefined);
+    // Make sure all components have been updated with the new change.
+    setTimeout(() => {
+      changeSubject.next(undefined);
+    });
   }, [changeSubject]);
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
