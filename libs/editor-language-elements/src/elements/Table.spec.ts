@@ -212,7 +212,7 @@ describe('Table', () => {
                   args: [
                     {
                       type: 'tablepartialdef',
-                      args: ['varname'],
+                      args: ['exprRef_root'],
                     },
                     {
                       args: ['Col2'],
@@ -280,7 +280,7 @@ describe('Table', () => {
                   args: [
                     {
                       type: 'tablepartialdef',
-                      args: ['varname'],
+                      args: ['exprRef_root'],
                     },
                     {
                       args: ['Col3'],
