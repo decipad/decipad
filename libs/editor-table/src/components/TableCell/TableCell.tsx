@@ -105,9 +105,7 @@ export const TableCell: PlateComponent = ({
     element.id
   );
 
-  const showParseError = useDelayedBoolean(
-    useSelected() && Boolean(parseError)
-  );
+  const showParseError = useDelayedBoolean(Boolean(parseError));
 
   const onChangeValue = useCallback(
     (newValue: string | undefined) => {

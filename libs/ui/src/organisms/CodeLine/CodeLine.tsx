@@ -2,7 +2,6 @@ import { Result } from '@decipad/computer';
 import { css } from '@emotion/react';
 import React, { ComponentProps, ReactNode, useState } from 'react';
 import { useDelayedValue } from '@decipad/react-utils';
-import { useSelected } from 'slate-react';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
 import {
@@ -162,7 +161,7 @@ export const CodeLine = ({
   });
   const { inline, expanded } = useDelayedValue(
     freshResult,
-    useSelected() && freshResult.errored === true
+    freshResult.errored === true
   );
 
   return (
@@ -205,11 +204,7 @@ function renderPotentiallyExpandedResult({
 }: Pick<
   CodeLineProps,
   'result' | 'syntaxError' | 'onDragStartCell' | 'onClickedResult'
->): { inline?: ReactNode; expanded?: ReactNode; errored?: true } {
-  if (!result || result.type.kind === 'nothing') {
-    return { errored: true };
-  }
-
+>): { inline?: ReactNode; expanded?: ReactNode; errored?: boolean } {
   // Return early when syntax errors
   if (syntaxError) {
     return {
@@ -220,6 +215,10 @@ function renderPotentiallyExpandedResult({
       ),
       errored: true,
     };
+  }
+
+  if (!result || result.type.kind === 'nothing') {
+    return {};
   }
 
   // Tables are expanded
@@ -251,5 +250,6 @@ function renderPotentiallyExpandedResult({
         <CodeResult {...result} variant="inline" />
       </output>
     ),
+    errored: result.type.kind === 'type-error',
   };
 }

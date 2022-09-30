@@ -18,7 +18,11 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
   return (
     <CodeLine
       variant="table"
-      result={(result?.type.kind === 'type-error' && result) || undefined}
+      result={
+        result?.type.kind === 'type-error'
+          ? result
+          : { type: { kind: 'nothing' }, value: null }
+      }
     >
       <span contentEditable={false}>
         <CodeVariable type={{ kind: 'table-formula' }}>

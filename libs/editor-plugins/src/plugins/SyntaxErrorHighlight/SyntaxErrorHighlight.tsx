@@ -2,7 +2,6 @@ import { SyntaxErrorHighlight as UISyntaxErrorHighlight } from '@decipad/ui';
 import { ComponentProps } from 'react';
 import { PlateComponent } from '@decipad/editor-types';
 import { useDelayedBoolean } from '@decipad/react-utils';
-import { useSelected } from 'slate-react';
 
 export type SyntaxErrorHighlightProps = Pick<
   ComponentProps<typeof UISyntaxErrorHighlight>,
@@ -12,7 +11,7 @@ export type SyntaxErrorHighlightProps = Pick<
 export const SyntaxErrorHighlight: PlateComponent<
   SyntaxErrorHighlightProps
 > = ({ attributes, children, variant, error }) => {
-  const errorsVisible = useDelayedBoolean(useSelected());
+  const errorsVisible = useDelayedBoolean(true);
 
   return (
     <span {...attributes}>
