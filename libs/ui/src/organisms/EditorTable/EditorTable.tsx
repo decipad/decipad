@@ -15,6 +15,7 @@ import { smallestDesktop } from '../../primitives';
 import { tableControlWidth } from '../../styles/table';
 import { Column } from '../../types';
 import { Add } from '../../icons';
+import { CodeError } from '../../atoms';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = '100vw';
@@ -83,6 +84,7 @@ const tableAddColumnButtonStyles = css({
 });
 
 interface EditorTableProps {
+  readonly error?: string;
   readonly icon: UserIconKey;
   readonly color: AvailableSwatchColor;
   readonly isCollapsed?: boolean;
@@ -107,6 +109,7 @@ interface EditorTableProps {
 export const EditorTable: FC<EditorTableProps> = ({
   onAddRow,
   onAddColumn,
+  error,
   columns,
   children,
   dropRef,
@@ -142,6 +145,7 @@ export const EditorTable: FC<EditorTableProps> = ({
           {!isCollapsed ? (
             <div css={tableWrapperStyles}>
               <div css={tableOverflowStyles} contentEditable={false} />
+              {error && <CodeError message={error} url="/docs" />}
               <Table
                 isReadOnly={false}
                 columnCount={columns.length}

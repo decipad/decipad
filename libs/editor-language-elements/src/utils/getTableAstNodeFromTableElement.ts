@@ -29,7 +29,7 @@ export const getTableAstNodeFromTableElement = async (
 
   const columns = await Promise.all(
     headerRow.children.map(async (th, columnIndex) =>
-      headerToColumn({ computer, th, columnIndex, tableName, table, dataRows })
+      headerToColumn({ computer, th, columnIndex, table, dataRows })
     )
   );
 

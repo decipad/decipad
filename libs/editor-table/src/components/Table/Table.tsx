@@ -10,7 +10,9 @@ import { useMemo, useState } from 'react';
 import {
   EditorTableContext,
   EditorTableContextValue,
+  useResult,
 } from '@decipad/react-contexts';
+import { formatError } from '@decipad/format';
 import {
   MAX_UNCOLLAPSED_TABLE_ROWS,
   WIDE_MIN_COL_COUNT,
@@ -58,6 +60,12 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   const tablePath = useNodePath(element);
 
+  const result = useResult(blockId);
+  const typeError =
+    (result?.result?.type.kind === 'type-error' &&
+      formatError('en-US', result.result.type.errorCause)) ||
+    undefined;
+
   const wideTable = columns.length >= WIDE_MIN_COL_COUNT;
 
   return (
@@ -79,6 +87,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
           <EditorTableContext.Provider value={contextValue}>
             <TableDndProvider editor={editor} table={element}>
               <EditorTable
+                error={typeError}
                 onChangeIcon={onSaveIcon}
                 onChangeColor={onSaveColor}
                 onSetCollapsed={onSetCollapsed}

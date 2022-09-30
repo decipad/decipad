@@ -1,3 +1,4 @@
+import { getExprRef } from '@decipad/computer';
 import { TableElement } from '@decipad/editor-types';
 import { astNode } from '@decipad/editor-utils';
 import { getDefined } from '@decipad/utils';
@@ -19,12 +20,15 @@ export const tableExpression = (
     astNode('coldef', firstColumn.columnName),
     getDefined(firstColumn.expression)
   );
+
+  const tableExprRef = getExprRef(table.id);
+
   return {
     id: getDefined(table.id),
     name: tableName,
     expression: astNode('table', firstColumnNode),
     columnAssigns: restColumns.map((col) =>
-      toColumnAssign(table.id, tableName, col)
+      toColumnAssign(table.id, tableExprRef, col)
     ),
     parseErrors: firstColumn.parseErrors,
   };
