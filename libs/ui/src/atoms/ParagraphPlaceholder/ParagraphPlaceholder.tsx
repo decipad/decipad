@@ -18,7 +18,6 @@ const equalsKey = <span css={hotKeyStyle}>=</span>;
 
 export const ParagraphPlaceholder: React.FC = () => (
   <>
-    Type {slashKey} for options, {equalsKey} for calculations, or just start
-    writing
+    Type {slashKey} for new blocks, {equalsKey} to start calculation
   </>
 );
