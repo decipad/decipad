@@ -54,7 +54,9 @@ export const Paragraph = ({
 
   return (
     <p css={[styles, isBlockActive && activeStyles]}>
-      <label contentEditable={false}>{placeholder}</label>
+      <label data-testid="paragraph-placeholder" contentEditable={false}>
+        {placeholder}
+      </label>
       <span data-testid="paragraph-content">{children}</span>
     </p>
   );
