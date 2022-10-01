@@ -27,6 +27,7 @@ export interface NotebookProps {
   readOnly: boolean;
   secret?: string;
   connectionParams: NotebookConnectionParams | undefined;
+  initialState?: string;
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
 }
@@ -38,6 +39,7 @@ const InsideNotebookState = ({
   readOnly,
   secret,
   connectionParams,
+  initialState,
   onEditor,
   onDocsync,
 }: NotebookProps) => {
@@ -61,8 +63,9 @@ const InsideNotebookState = ({
     init(notebookId, {
       authSecret: secret,
       connectionParams,
+      initialState,
     });
-  }, [init, destroy, notebookId, secret, connectionParams]);
+  }, [init, destroy, notebookId, secret, connectionParams, initialState]);
 
   useEffect(() => {
     return destroy; // always destroy the editor on unmount
