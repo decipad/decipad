@@ -3,7 +3,7 @@ import {
   MyEditor,
   MyNodeEntry,
 } from '@decipad/editor-types';
-import { insertNodes, isEditor } from '@udecode/plate';
+import { getNodeString, insertNodes, isEditor } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 
@@ -22,7 +22,7 @@ export const createNormalizeNewParagraphPlugin = createNormalizerPluginFactory({
       const lastElement = node.children[node.children.length - 1];
       if (
         lastElement.type === ELEMENT_PARAGRAPH &&
-        lastElement.children[0].text !== ''
+        getNodeString(lastElement) !== ''
       ) {
         insertNodes(
           editor,
