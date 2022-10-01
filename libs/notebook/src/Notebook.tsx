@@ -6,19 +6,15 @@ import {
   NotebookStateProvider,
   useNotebookState,
 } from '@decipad/notebook-state';
-import {
-  ComputerContextProvider,
-  useEditorSelector,
-} from '@decipad/react-contexts';
+import { ComputerContextProvider } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
-import { focusEditor, getStartPoint, hasNode } from '@udecode/plate';
 import { useSession } from 'next-auth/react';
-import { FC, useEffect, useRef, useState } from 'react';
-import { Selection } from 'slate';
+import { FC, useEffect, useState } from 'react';
 import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,
 } from '../../react-contexts/src/editor-user-interactions';
+import { InitialSelection } from './InitialSelection';
 
 export interface NotebookConnectionParams {
   url: string;
@@ -35,9 +31,6 @@ export interface NotebookProps {
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
 }
-
-const fetchSelection = (editor?: MyEditor): Selection =>
-  editor?.selection ?? null;
 
 const InsideNotebookState = ({
   notebookId,
@@ -91,6 +84,7 @@ const InsideNotebookState = ({
     onNotebookTitleChange,
     interactions,
   });
+  const loaded = loadedFromRemote || timedOutLoadingFromRemote;
 
   useEffect(() => {
     if (editor) {
@@ -124,45 +118,18 @@ const InsideNotebookState = ({
     }
   }, [editor, hasLocalChanges, toast, toastedWarning, warning]);
 
-  // cursor
-  const selection = useEditorSelector(fetchSelection);
-  const persistedSelection = useRef<Selection>(selection);
-
-  // sync cursor
-  useEffect(() => {
-    if (selection) {
-      persistedSelection.current = selection;
-    }
-  }, [selection]);
-
-  // place the cursor on the notebook
-  const setInitialSelection = useRef(false);
-  useEffect(() => {
-    if (!setInitialSelection.current) {
-      const initialPath = [0];
-      if (
-        editor &&
-        hasNode(editor, initialPath) &&
-        !persistedSelection.current &&
-        (loadedFromRemote || timedOutLoadingFromRemote)
-      ) {
-        setInitialSelection.current = true;
-        const point = getStartPoint(editor, initialPath);
-        focusEditor(editor, point);
-      }
-    }
-  }, [editor, loadedFromRemote, timedOutLoadingFromRemote]);
-
   if (editor) {
     return (
       <ComputerContextProvider computer={computer}>
         <BubbleEditor>
           <Editor
             notebookId={notebookId}
-            loaded={loadedFromRemote || timedOutLoadingFromRemote}
+            loaded={loaded}
             editor={editor}
             readOnly={readOnly}
-          />
+          >
+            <InitialSelection loaded={loaded} editor={editor} />
+          </Editor>
         </BubbleEditor>
       </ComputerContextProvider>
     );

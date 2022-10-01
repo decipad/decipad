@@ -95,7 +95,7 @@ export function useEditorChange<T>(
 export function useEditorSelector<T>(
   selector: (editor: PlateEditor<MyValue>) => T
 ): T {
-  const editor = usePlateEditorRef<MyValue>();
+  const editor = getDefined(usePlateEditorRef<MyValue>());
 
   const editorChanges = useContext(EditorChangeContext);
 
