@@ -1,16 +1,5 @@
-export interface TableColumnHeader {
-  name: string;
-}
-
-export interface TableRow {
-  cells: string[];
-}
-
-export interface Table {
-  name: string;
-  columnHeaders: TableColumnHeader[];
-  rows: TableRow[];
-}
+import { TableColumnHeader, TableRow } from '../utils/types';
+import { toAsciiTable } from '../utils/asciiTable';
 
 const tableNameSelector = (tableSelector: string): string => {
   return `${tableSelector} [aria-roledescription="table name"]`;
@@ -72,10 +61,10 @@ const fetchDataRows = async (tableSelector: string): Promise<TableRow[]> => {
   return rows;
 };
 
-export const fetchTable = async (tableSelector: string): Promise<Table> => {
-  return {
+export const fetchTable = async (tableSelector: string): Promise<string> => {
+  return toAsciiTable({
     name: (await fetchTableName(tableSelector)) ?? '',
     columnHeaders: await fetchColumnHeaders(tableSelector),
     rows: await fetchDataRows(tableSelector),
-  };
+  });
 };
