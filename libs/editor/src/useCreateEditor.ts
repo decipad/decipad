@@ -7,7 +7,6 @@ import { Subject } from 'rxjs';
 import * as configuration from './configuration';
 
 export interface CreateEditorProps {
-  editor?: MyEditor;
   notebookId: string;
   readOnly: boolean;
   computer?: Computer;
@@ -17,14 +16,13 @@ export interface CreateEditorProps {
 }
 
 export const useCreateEditor = ({
-  editor: slateEditor,
   notebookId,
   readOnly = false,
   computer,
   notebookTitle,
   onNotebookTitleChange,
   interactions,
-}: CreateEditorProps) => {
+}: CreateEditorProps): MyEditor | undefined => {
   const notebookTitlePlugin = useNotebookTitlePlugin({
     notebookTitle,
     onNotebookTitleChange,
@@ -42,15 +40,13 @@ export const useCreateEditor = ({
 
   const editor = useMemo(
     () =>
-      slateEditor &&
       editorPlugins &&
       createTPlateEditor({
         id: notebookId,
-        editor: slateEditor,
         plugins: editorPlugins,
         disableCorePlugins: { history: true },
       }),
-    [slateEditor, editorPlugins, notebookId]
+    [editorPlugins, notebookId]
   );
 
   return editor;
