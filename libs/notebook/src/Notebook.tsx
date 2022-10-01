@@ -6,10 +6,15 @@ import {
   NotebookStateProvider,
   useNotebookState,
 } from '@decipad/notebook-state';
-import { ComputerContextProvider } from '@decipad/react-contexts';
+import {
+  ComputerContextProvider,
+  useEditorSelector,
+} from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
+import { focusEditor, getStartPoint, hasNode } from '@udecode/plate';
 import { useSession } from 'next-auth/react';
-import { FC, useEffect, useState } from 'react';
+import { FC, useEffect, useRef, useState } from 'react';
+import { Selection } from 'slate';
 import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,
@@ -30,6 +35,9 @@ export interface NotebookProps {
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
 }
+
+const fetchSelection = (editor?: MyEditor): Selection =>
+  editor?.selection ?? null;
 
 const InsideNotebookState = ({
   notebookId,
@@ -116,7 +124,34 @@ const InsideNotebookState = ({
     }
   }, [editor, hasLocalChanges, toast, toastedWarning, warning]);
 
-  // computer
+  // cursor
+  const selection = useEditorSelector(fetchSelection);
+  const persistedSelection = useRef<Selection>(selection);
+
+  // sync cursor
+  useEffect(() => {
+    if (selection) {
+      persistedSelection.current = selection;
+    }
+  }, [selection]);
+
+  // place the cursor on the notebook
+  const setInitialSelection = useRef(false);
+  useEffect(() => {
+    if (!setInitialSelection.current) {
+      const initialPath = [0];
+      if (
+        editor &&
+        hasNode(editor, initialPath) &&
+        !persistedSelection.current &&
+        (loadedFromRemote || timedOutLoadingFromRemote)
+      ) {
+        setInitialSelection.current = true;
+        const point = getStartPoint(editor, initialPath);
+        focusEditor(editor, point);
+      }
+    }
+  }, [editor, loadedFromRemote, timedOutLoadingFromRemote]);
 
   if (editor) {
     return (
