@@ -12,6 +12,7 @@ import { MyEditor } from '@decipad/editor-types';
 import { PlateEditor } from '@udecode/plate';
 import { docSyncEditor } from './docSyncEditor';
 import { ensureInitialDocument } from './utils/ensureInitialDocument';
+import { setupUndo } from './setupUndo';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -118,7 +119,7 @@ export function createDocSyncEditor(
   const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
 
   // Sync editor
-  const syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
+  let syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
   syncEditor.destroy = () => {
     destroyed = true;
     store?.destroy();
@@ -145,5 +146,8 @@ export function createDocSyncEditor(
     }
   };
   syncEditor.onLoaded(onLoaded);
+
+  syncEditor = setupUndo(syncEditor);
+
   return syncEditor;
 }

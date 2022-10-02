@@ -1,4 +1,5 @@
 import type { Computer } from '@decipad/computer';
+import { DocSyncEditor } from '@decipad/docsync';
 import { useNotebookTitlePlugin } from '@decipad/editor-plugins';
 import { createTPlateEditor, MyEditor } from '@decipad/editor-types';
 import { UserInteraction } from '@decipad/react-contexts';
@@ -38,16 +39,19 @@ export const useCreateEditor = ({
     [computer, interactions, notebookTitlePlugin]
   );
 
-  const editor = useMemo(
-    () =>
+  const editor = useMemo(() => {
+    const ed =
       editorPlugins &&
       createTPlateEditor({
         id: notebookId,
         plugins: editorPlugins,
         disableCorePlugins: { history: true },
-      }),
-    [editorPlugins, notebookId]
-  );
+      });
+    if (ed) {
+      (ed as DocSyncEditor).isDocSyncEnabled = true;
+    }
+    return ed;
+  }, [editorPlugins, notebookId]);
 
   return editor;
 };
