@@ -40,9 +40,6 @@ export async function setUp(options: SetupOptions = {}) {
     },
     { retries: 3 }
   );
-  if (createAndNavigateToNewPad) {
-    await page.click('[contenteditable] h1');
-  }
 
   return newUser;
 }
