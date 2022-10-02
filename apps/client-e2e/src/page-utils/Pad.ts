@@ -40,6 +40,9 @@ export async function setUp(options: SetupOptions = {}) {
     },
     { retries: 3 }
   );
+  if (createAndNavigateToNewPad) {
+    await page.waitForTimeout(1000);
+  }
 
   return newUser;
 }
