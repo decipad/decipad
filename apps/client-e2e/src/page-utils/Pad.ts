@@ -11,16 +11,6 @@ interface SetupOptions {
 
 export async function waitForEditorToLoad(browserPage = page as Page) {
   await browserPage.waitForSelector('[contenteditable] h1');
-  try {
-    await browserPage.waitForSelector('[contenteditable] h1', {
-      timeout: 20_000,
-    });
-  } catch {
-    browserPage.reload();
-    await browserPage.waitForSelector('[contenteditable] h1', {
-      timeout: 20_000,
-    });
-  }
 }
 
 export async function setUp(options: SetupOptions = {}) {
