@@ -10,6 +10,7 @@ interface SetupOptions {
 
 export async function waitForEditorToLoad(browserPage = page as Page) {
   await browserPage.waitForSelector('[contenteditable] h1');
+  await page.waitForTimeout(2000);
 }
 
 export async function setUp(options: SetupOptions = {}) {

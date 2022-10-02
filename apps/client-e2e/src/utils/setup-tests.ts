@@ -4,10 +4,15 @@ import 'jest-playwright-preset';
 import waitForExpect from 'wait-for-expect';
 import { baseUrl } from '../../testConfig';
 
+waitForExpect.defaults.interval = 500;
+waitForExpect.defaults.timeout = 10000;
+
 beforeAll(async () => {
   await waitForExpect(
     async () => {
-      expect(await fetch(baseUrl)).toMatchObject({ status: 200 });
+      const result = await fetch(baseUrl);
+      expect(result).toMatchObject({ status: 200 });
+      expect(result.text()).not.toContain('Error');
     },
     50000,
     500

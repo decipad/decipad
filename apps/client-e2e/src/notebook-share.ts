@@ -7,7 +7,7 @@ waitForExpect.defaults.interval = 1000;
 let link: string;
 
 describe('notebook share', () => {
-  beforeAll(() => setUp());
+  beforeAll(setUp);
 
   test('screenshots the slash commands', async () => {
     await page.keyboard.type('hello world');
