@@ -62,9 +62,6 @@ export const createUniqueElementIdPlugin = createOverrideApplyPluginFactory({
       function replaceId() {
         const copy = cloneDeep(obj) as T & { id: string };
         copy.id = nanoid();
-        if (children) {
-          (copy as WithChildren<T>).children = children;
-        }
         store.add(copy.id);
         return copy;
       }
