@@ -9,6 +9,7 @@ const pluginKey = 'UNIQUE_ELEMENT_ID_PLUGIN';
 
 type Store = Set<string>;
 type NodeWithId = Node & { id?: string };
+type WithChildren<T> = T & { children?: unknown[] };
 
 const scanIds = (
   editor: MyEditor,
@@ -47,16 +48,27 @@ export const createUniqueElementIdPlugin = createTPluginFactory({
     };
 
     function ensureUniqueId<T extends {}>(obj: T): T & { id: string } {
+      let { children } = obj as WithChildren<T>;
+      if (children && Array.isArray(children)) {
+        children = children.map(ensureUniqueId);
+      }
       if (!(obj as unknown as { id: string }).id) {
         const copy = cloneDeep(obj) as T & { id: string };
         copy.id = nanoid();
+        if (children) {
+          (copy as WithChildren<T>).children = children;
+        }
         store.add(copy.id);
         return copy;
       }
       if (store.has((obj as unknown as { id: string }).id)) {
         const copy = cloneDeep(obj) as T & { id: string };
         copy.id = nanoid();
+        if (children) {
+          (copy as WithChildren<T>).children = children;
+        }
         store.add(copy.id);
+        return copy;
       }
 
       return obj as T & { id: string };
