@@ -1,6 +1,6 @@
 import { createTPluginFactory, MyEditor } from '@decipad/editor-types';
 import { pluginStore } from '@decipad/editor-utils';
-import { getChildren, setNodes, TDescendant } from '@udecode/plate';
+import { getChildren, isText, setNodes, TDescendant } from '@udecode/plate';
 import { cloneDeep } from 'lodash';
 import { nanoid } from 'nanoid';
 import { Node, NodeEntry } from 'slate';
@@ -9,7 +9,7 @@ const pluginKey = 'UNIQUE_ELEMENT_ID_PLUGIN';
 
 type Store = Set<string>;
 type NodeWithId = Node & { id?: string };
-type WithChildren<T> = T & { children?: unknown[] };
+type WithChildren<T, C = unknown> = T & { children?: Array<C> };
 
 const scanIds = (
   editor: MyEditor,
@@ -47,7 +47,12 @@ export const createUniqueElementIdPlugin = createTPluginFactory({
       onChange();
     };
 
-    function ensureUniqueId<T extends {}>(obj: T): T & { id: string } {
+    function ensureUniqueId<T extends {}, C extends {}>(
+      obj: T
+    ): T & { id?: string; children?: Array<C> } {
+      if (isText(obj)) {
+        return obj;
+      }
       let { children } = obj as WithChildren<T>;
       if (children && Array.isArray(children)) {
         children = children.map(ensureUniqueId);
@@ -74,7 +79,9 @@ export const createUniqueElementIdPlugin = createTPluginFactory({
       if (!children) {
         return obj as T & { id: string };
       }
-      return { ...obj, children } as WithChildren<T> & { id: string };
+      return { ...obj, children } as WithChildren<T, any> & {
+        id: string;
+      };
     }
 
     const { apply } = editor;
