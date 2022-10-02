@@ -14,6 +14,7 @@ import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,
 } from '../../react-contexts/src/editor-user-interactions';
+import { InitialSelection } from './InitialSelection';
 
 export interface NotebookConnectionParams {
   url: string;
@@ -47,38 +48,20 @@ const InsideNotebookState = ({
   const toast = useToast();
   const { data: session } = useSession();
 
-  // DocSync
-
   const {
     docSyncEditor,
     computer,
-    init,
+    initComputer,
+    initDocSync,
     loadedFromRemote,
     timedOutLoadingFromRemote,
     hasLocalChanges,
     destroy,
   } = useNotebookState();
 
-  useEffect(() => {
-    init(notebookId, {
-      authSecret: secret,
-      connectionParams,
-      initialState,
-    });
-  }, [init, destroy, notebookId, secret, connectionParams, initialState]);
-
-  useEffect(() => {
-    return destroy; // always destroy the editor on unmount
-  }, [destroy]);
-
   const interactions = useEditorUserInteractionsContext();
 
-  // Editor
-  // Needs to be created last so other editor (e.g. docsync editor) wrapping editor functions
-  // (e.g. apply, onChange) can be called with the latest values transformed via plugins. Things
-  // get called from the outside in.
   const editor = useCreateEditor({
-    editor: docSyncEditor,
     notebookId,
     computer,
     readOnly,
@@ -86,12 +69,41 @@ const InsideNotebookState = ({
     onNotebookTitleChange,
     interactions,
   });
+  const loaded = loadedFromRemote || timedOutLoadingFromRemote;
 
   useEffect(() => {
     if (editor) {
       onEditor(editor);
     }
   }, [editor, onEditor]);
+
+  useEffect(() => {
+    if (!computer) {
+      initComputer();
+    } else if (!docSyncEditor && editor) {
+      initDocSync(notebookId, {
+        editor,
+        authSecret: secret,
+        connectionParams,
+        initialState,
+      });
+    }
+  }, [
+    initComputer,
+    initDocSync,
+    destroy,
+    notebookId,
+    secret,
+    connectionParams,
+    computer,
+    docSyncEditor,
+    editor,
+    initialState,
+  ]);
+
+  useEffect(() => {
+    return destroy; // always destroy the editor on unmount
+  }, [destroy]);
 
   // docSync
 
@@ -119,18 +131,18 @@ const InsideNotebookState = ({
     }
   }, [editor, hasLocalChanges, toast, toastedWarning, warning]);
 
-  // computer
-
   if (editor) {
     return (
       <ComputerContextProvider computer={computer}>
         <BubbleEditor>
           <Editor
             notebookId={notebookId}
-            loaded={loadedFromRemote || timedOutLoadingFromRemote}
+            loaded={loaded}
             editor={editor}
             readOnly={readOnly}
-          />
+          >
+            <InitialSelection loaded={loaded} editor={editor} />
+          </Editor>
         </BubbleEditor>
       </ComputerContextProvider>
     );
