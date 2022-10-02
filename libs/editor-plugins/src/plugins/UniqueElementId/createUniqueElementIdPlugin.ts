@@ -71,7 +71,10 @@ export const createUniqueElementIdPlugin = createTPluginFactory({
         return copy;
       }
 
-      return obj as T & { id: string };
+      if (!children) {
+        return obj as T & { id: string };
+      }
+      return { ...obj, children } as WithChildren<T> & { id: string };
     }
 
     const { apply } = editor;
