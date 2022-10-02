@@ -25,11 +25,11 @@ import {
   createNormalizeImagePlugin,
   createNormalizeLinkPlugin,
   createNormalizeListPlugin,
-  createNormalizeNewParagraphPlugin,
   createNormalizePlainTextBlockPlugin,
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
   createNormalizeVoidPlugin,
+  createExitBreakPlugin,
   createOperationsBlackboxPlugin,
   createPlotPlugin,
   createSoftBreakPlugin,
@@ -52,7 +52,6 @@ import {
   createBlockquotePlugin,
   createDeserializeDocxPlugin,
   createDndPlugin,
-  createExitBreakPlugin,
   createHeadingPlugin,
   createListPlugin,
   createParagraphPlugin,
@@ -77,6 +76,9 @@ export const plugins = (
 ) =>
   createPlugins<MyValue, MyEditor>(
     [
+      // id uniqueness
+      createUniqueElementIdPlugin(),
+
       // basic blocks
       createParagraphPlugin(),
       createBlockquotePlugin(),
@@ -103,7 +105,7 @@ export const plugins = (
       createNormalizeImagePlugin(),
       createNormalizeElementIdPlugin(),
       createNormalizeTextPlugin(),
-      createTrailingParagraphPlugin(),
+      // createTrailingParagraphPlugin(),
       createNormalizeColumnsPlugin(),
 
       // block manipulation
@@ -163,13 +165,10 @@ export const plugins = (
       createDeserializeDocxPlugin(),
       createJuicePlugin({}),
 
-      // id uniqueness
-      createUniqueElementIdPlugin(),
-
       // history
       createWithDocSyncHistoryPlugin(),
 
-      createNormalizeNewParagraphPlugin(),
+      createTrailingParagraphPlugin(),
     ],
     {
       components: components(computer),

@@ -2,6 +2,7 @@ import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   createPluginFactory,
   getLastNodeByLevel,
+  getNodeString,
   insertElements,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
@@ -18,7 +19,11 @@ export const createTrailingParagraphPlugin = createPluginFactory({
 
         const lastChildNode = lastChild?.[0];
 
-        if (!lastChildNode || lastChildNode.type !== ELEMENT_PARAGRAPH) {
+        if (
+          !lastChildNode ||
+          lastChildNode.type !== ELEMENT_PARAGRAPH ||
+          getNodeString(lastChildNode)
+        ) {
           const at = lastChild ? Path.next(lastChild[1]) : [0];
 
           insertElements(

@@ -1,6 +1,11 @@
 import { nanoid } from 'nanoid';
 import { H1Element, MyEditor, ParagraphElement } from '@decipad/editor-types';
-import { ELEMENT_H1, ELEMENT_PARAGRAPH, insertNodes } from '@udecode/plate';
+import {
+  ELEMENT_H1,
+  ELEMENT_PARAGRAPH,
+  insertNodes,
+  withoutNormalizing,
+} from '@udecode/plate';
 
 export function ensureInitialDocument(editor: MyEditor): void {
   const { children } = editor;
@@ -8,23 +13,25 @@ export function ensureInitialDocument(editor: MyEditor): void {
     return;
   }
   if (children.length === 0) {
-    insertNodes<H1Element>(
-      editor,
-      {
-        type: ELEMENT_H1,
-        children: [{ text: '' }],
-        id: nanoid(),
-      },
-      { at: [0] }
-    );
-    insertNodes<ParagraphElement>(
-      editor,
-      {
-        type: ELEMENT_PARAGRAPH,
-        children: [{ text: '' }],
-        id: nanoid(),
-      },
-      { at: [1] }
-    );
+    withoutNormalizing(editor, () => {
+      insertNodes<H1Element>(
+        editor,
+        {
+          type: ELEMENT_H1,
+          children: [{ text: '' }],
+          id: nanoid(),
+        },
+        { at: [0] }
+      );
+      insertNodes<ParagraphElement>(
+        editor,
+        {
+          type: ELEMENT_PARAGRAPH,
+          children: [{ text: '' }],
+          id: nanoid(),
+        },
+        { at: [1] }
+      );
+    });
   }
 }
