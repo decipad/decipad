@@ -58,16 +58,8 @@ export const createUniqueElementIdPlugin = createOverrideApplyPluginFactory({
       if (children && Array.isArray(children)) {
         children = children.map(ensureUniqueId);
       }
-      if (!(obj as unknown as { id: string }).id) {
-        const copy = cloneDeep(obj) as T & { id: string };
-        copy.id = nanoid();
-        if (children) {
-          (copy as WithChildren<T>).children = children;
-        }
-        store.add(copy.id);
-        return copy;
-      }
-      if (store.has((obj as unknown as { id: string }).id)) {
+
+      function replaceId() {
         const copy = cloneDeep(obj) as T & { id: string };
         copy.id = nanoid();
         if (children) {
@@ -77,10 +69,19 @@ export const createUniqueElementIdPlugin = createOverrideApplyPluginFactory({
         return copy;
       }
 
-      if (!children) {
-        return obj as T & { id: string };
+      let retValue = obj;
+
+      if (!(retValue as unknown as { id: string }).id) {
+        retValue = replaceId();
       }
-      return { ...obj, children } as WithChildren<T, any> & {
+      if (store.has((retValue as unknown as { id: string }).id)) {
+        retValue = replaceId();
+      }
+
+      if (!children) {
+        return retValue as T & { id: string };
+      }
+      return { ...retValue, children } as WithChildren<T, any> & {
         id: string;
       };
     }
