@@ -1,9 +1,10 @@
-import { createTPluginFactory, MyEditor } from '@decipad/editor-types';
+import { MyEditor } from '@decipad/editor-types';
 import { pluginStore } from '@decipad/editor-utils';
 import { getChildren, isText, setNodes, TDescendant } from '@udecode/plate';
 import { cloneDeep } from 'lodash';
 import { nanoid } from 'nanoid';
 import { Node, NodeEntry } from 'slate';
+import { createOverrideApplyPluginFactory } from '../../pluginFactories';
 
 const pluginKey = 'UNIQUE_ELEMENT_ID_PLUGIN';
 
@@ -30,9 +31,9 @@ const scanIds = (
   }
 };
 
-export const createUniqueElementIdPlugin = createTPluginFactory({
-  key: pluginKey,
-  withOverrides: (editor) => {
+export const createUniqueElementIdPlugin = createOverrideApplyPluginFactory({
+  name: pluginKey,
+  plugin: (editor, apply) => {
     const store = pluginStore(editor, pluginKey, () => new Set<string>());
     // trap the first on change
     const { onChange } = editor;
@@ -84,9 +85,8 @@ export const createUniqueElementIdPlugin = createTPluginFactory({
       };
     }
 
-    const { apply } = editor;
     // eslint-disable-next-line no-param-reassign
-    editor.apply = (op) => {
+    return (op) => {
       switch (op.type) {
         case 'insert_node': {
           const copy = ensureUniqueId(op.node);
@@ -113,7 +113,5 @@ export const createUniqueElementIdPlugin = createTPluginFactory({
       }
       apply(op);
     };
-
-    return editor;
   },
 });
