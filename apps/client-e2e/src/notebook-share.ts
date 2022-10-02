@@ -20,6 +20,8 @@ describe('notebook share', () => {
       return expect(calculations).toBeTruthy();
     });
 
+    expect(await page.$$('[contenteditable] p')).toHaveLength(2);
+
     await snapshot(page as Page, 'Notebook: Slash Command');
 
     await page.keyboard.press('Backspace');
