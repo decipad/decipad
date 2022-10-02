@@ -1,6 +1,7 @@
 import retry from 'p-retry';
 import { Page } from 'playwright-core';
 import { timeout, withTestUser } from '../utils';
+import { signOut } from './Home';
 import { navigateToPlayground } from './Playground';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
@@ -23,9 +24,8 @@ export async function waitForEditorToLoad(browserPage = page as Page) {
 }
 
 export async function setUp(options: SetupOptions = {}) {
-  await page.goto('/api/auth/signout');
+  await signOut();
   const { createAndNavigateToNewPad = true } = options;
-  await page.goto('/api/auth/signout');
   const newUser = await withTestUser();
   await retry(
     async () => {
