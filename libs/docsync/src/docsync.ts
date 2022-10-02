@@ -133,7 +133,7 @@ export function createDocSyncEditor(
 
   const onLoaded = (source: string) => {
     if (!loadedRemotely && (!ws || source === 'remote')) {
-      ensureInitialDocument(doc, shared);
+      ensureInitialDocument(editor);
     }
     if (source === 'remote') {
       loadedRemotely = true;

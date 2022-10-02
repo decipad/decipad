@@ -38,13 +38,13 @@ import {
   createUniqueElementIdPlugin,
   createUpdateComputerPlugin,
   createWithDocSyncHistoryPlugin,
+  createTrailingParagraphPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
   ELEMENT_IMAGE,
   ELEMENT_MEDIA_EMBED,
-  ELEMENT_PARAGRAPH,
   MyEditor,
   MyValue,
 } from '@decipad/editor-types';
@@ -59,7 +59,6 @@ import {
   createPlugins,
   createResetNodePlugin,
   createSelectOnBackspacePlugin,
-  createTrailingBlockPlugin,
 } from '@udecode/plate';
 import type { Computer } from '@decipad/computer';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
@@ -104,7 +103,7 @@ export const plugins = (
       createNormalizeImagePlugin(),
       createNormalizeElementIdPlugin(),
       createNormalizeTextPlugin(),
-      createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
+      createTrailingParagraphPlugin(),
       createNormalizeColumnsPlugin(),
 
       // block manipulation
@@ -162,7 +161,7 @@ export const plugins = (
 
       // deserializers
       createDeserializeDocxPlugin(),
-      createJuicePlugin(),
+      createJuicePlugin({}),
 
       // id uniqueness
       createUniqueElementIdPlugin(),
