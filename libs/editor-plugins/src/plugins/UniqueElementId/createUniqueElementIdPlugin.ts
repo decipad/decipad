@@ -51,7 +51,12 @@ export const createUniqueElementIdPlugin = createTPluginFactory({
     // eslint-disable-next-line no-param-reassign
     editor.apply = (op) => {
       if (op.type === 'insert_node') {
-        const { id } = op.node as NodeWithId;
+        let { id } = op.node as NodeWithId;
+        if (!id) {
+          id = nanoid();
+          // eslint-disable-next-line no-param-reassign
+          op.node.id = id;
+        }
         if (id && store.has(id)) {
           const entry = findNode(editor, { at: op.path });
           if (!entry || !dequal(op.node, entry[0])) {

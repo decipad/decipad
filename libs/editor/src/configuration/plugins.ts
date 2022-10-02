@@ -55,14 +55,12 @@ import {
   createExitBreakPlugin,
   createHeadingPlugin,
   createListPlugin,
-  createNodeIdPlugin,
   createParagraphPlugin,
   createPlugins,
   createResetNodePlugin,
   createSelectOnBackspacePlugin,
   createTrailingBlockPlugin,
 } from '@udecode/plate';
-import { nanoid } from 'nanoid';
 import type { Computer } from '@decipad/computer';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
@@ -108,7 +106,6 @@ export const plugins = (
       createNormalizeTextPlugin(),
       createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
       createNormalizeColumnsPlugin(),
-      createNodeIdPlugin({ options: { idCreator: nanoid, reuseId: true } }),
 
       // block manipulation
       createExitBreakPlugin({ options: exitBreakOptions }),
