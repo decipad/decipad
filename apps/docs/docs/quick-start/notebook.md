@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Create a Notebook
 
-On Decipad, all calculations exist on a notebook document, a place where you can combine numbers and narrative.
+Notebooks are a place where you can combine numbers and narrative.
 
 
 ## Create a New Notebook 
@@ -20,7 +20,7 @@ On Decipad, all calculations exist on a notebook document, a place where you can
 <br></br>
 
 ## Duplicate a Notebook
-Instead of creating notebooks from scratch, you can adapt or reuse existing ones by creating copies.
+Instead of creating notebooks from scratch, you can adapt or reuse existing ones by duplicating them to create copies.
 
 ### 1. Duplicate another user's Notebook
 
@@ -41,8 +41,8 @@ You can delete Decipad notebooks forever.
 <br></br>
 
 ## Export a Notebook
-Exporting notebooks creates a hard copy of the notebook contents to your machine. These copies are on the `.json` format and can be uploaded to Decipad at any moment.
+You can download a copy of your notebooks contents to `json` file. This copy can be imported back to Decipad at any moment.
 
-* To **export a notebook**, on your workspace, hover the notebook you want to export, click the `•••` button on the right and click `Export`.
+* To **export a notebook**, go to your workspace, hover the notebook you want to export, click the `•••` button on the right and click `Export`.
 
 * To **import a notebook**, drag the `.json` file from your computer to any Decipad workspace.
