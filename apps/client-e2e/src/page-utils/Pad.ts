@@ -1,66 +1,39 @@
-import retry from 'p-retry';
 import { Page } from 'playwright-core';
+import waitForExpect from 'wait-for-expect';
 import { timeout, withTestUser } from '../utils';
+import { signOut } from './Home';
 import { navigateToPlayground } from './Playground';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
 interface SetupOptions {
   createAndNavigateToNewPad?: boolean;
-  showChecklist?: boolean;
 }
 
-export async function waitForEditorToLoad(
-  browserPage = page as Page,
-  options: SetupOptions = { showChecklist: false }
-) {
-  try {
-    await browserPage.waitForSelector('[contenteditable] h1', {
-      timeout: 20_000,
-    });
-
-    // Hides the starter checklist and focuses on the body.
-    // Otherwise the checklist would get in the way, and
-    // after clicking we lose focus on title.
-    if (!options.showChecklist) {
-      const checklist = page.locator('text=Hide this forever');
-      if ((await checklist.count()) > 0) {
-        await browserPage.waitForSelector('text="Hide this forever"');
-        const starterChecklist = browserPage.locator(
-          'text="Hide this forever"'
-        );
-        await starterChecklist.click();
-      }
-    }
-
-    await browserPage.locator('[contenteditable] h1').click();
-  } catch {
-    browserPage.reload();
-    await browserPage.waitForSelector('[contenteditable] h1', {
-      timeout: 20_000,
-    });
-  }
+export async function waitForEditorToLoad(browserPage = page as Page) {
+  await browserPage.waitForSelector('[contenteditable] h1');
+  await page.waitForTimeout(2000);
 }
 
 export async function setUp(options: SetupOptions = {}) {
-  await page.goto('/api/auth/signout');
+  await signOut();
   const { createAndNavigateToNewPad = true } = options;
-  await page.goto('/api/auth/signout');
   const newUser = await withTestUser();
-  await retry(
-    async () => {
-      await navigateToWorkspacePage();
-      if (createAndNavigateToNewPad) {
-        await Promise.all([
-          page.waitForNavigation({ url: '/n/*' }),
-          clickNewPadButton(),
-        ]);
-        await waitForEditorToLoad(page as Page, options);
-      }
-    },
-    { retries: 3 }
-  );
+  await navigateToWorkspacePage();
   if (createAndNavigateToNewPad) {
-    await page.click('[contenteditable] h1');
+    await Promise.all([
+      page.waitForNavigation({ url: '/n/*' }),
+      clickNewPadButton(),
+    ]);
+    await waitForEditorToLoad();
+  }
+  if (createAndNavigateToNewPad) {
+    await waitForExpect(async () =>
+      expect(
+        (
+          await page.$$('[contenteditable] h1')
+        ).length
+      ).toBeGreaterThanOrEqual(1)
+    );
   }
 
   return newUser;
