@@ -1,6 +1,7 @@
-import retry from 'p-retry';
 import { Page } from 'playwright-core';
+import waitForExpect from 'wait-for-expect';
 import { timeout, withTestUser } from '../utils';
+import { signOut } from './Home';
 import { navigateToPlayground } from './Playground';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
@@ -10,38 +11,34 @@ interface SetupOptions {
 
 export async function waitForEditorToLoad(browserPage = page as Page) {
   await browserPage.waitForSelector('[contenteditable] h1');
-  try {
-    await browserPage.waitForSelector('[contenteditable] h1', {
-      timeout: 20_000,
-    });
-  } catch {
-    browserPage.reload();
-    await browserPage.waitForSelector('[contenteditable] h1', {
-      timeout: 20_000,
-    });
-  }
+  await page.waitForTimeout(2000);
 }
 
 export async function setUp(options: SetupOptions = {}) {
-  await page.goto('/api/auth/signout');
+  await signOut();
   const { createAndNavigateToNewPad = true } = options;
-  await page.goto('/api/auth/signout');
   const newUser = await withTestUser();
-  await retry(
-    async () => {
-      await navigateToWorkspacePage();
-      if (createAndNavigateToNewPad) {
-        await Promise.all([
-          page.waitForNavigation({ url: '/n/*' }),
-          clickNewPadButton(),
-        ]);
-        await waitForEditorToLoad();
-      }
-    },
-    { retries: 3 }
-  );
+  await navigateToWorkspacePage();
   if (createAndNavigateToNewPad) {
-    await page.click('[contenteditable] h1');
+    await Promise.all([
+      page.waitForNavigation({ url: '/n/*' }),
+      clickNewPadButton(),
+    ]);
+    await waitForEditorToLoad();
+  }
+  if (createAndNavigateToNewPad) {
+    await waitForExpect(async () =>
+      expect(
+        (
+          await page.$$('[contenteditable] h1')
+        ).length
+      ).toBeGreaterThanOrEqual(1)
+    );
+  } else {
+    // workspace
+    await waitForExpect(async () =>
+      expect((await page.$$('text=notebooks')).length).toBeGreaterThanOrEqual(1)
+    );
   }
 
   return newUser;

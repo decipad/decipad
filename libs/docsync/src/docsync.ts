@@ -7,11 +7,12 @@ import {
   createWebsocketProvider,
 } from '@decipad/y-websocket';
 import { Awareness } from 'y-protocols/awareness';
-import { Doc as YDoc } from 'yjs';
+import { applyUpdate, Doc as YDoc } from 'yjs';
 import { MyEditor } from '@decipad/editor-types';
-import { createEditor } from 'slate';
+import { PlateEditor } from '@udecode/plate';
 import { docSyncEditor } from './docSyncEditor';
 import { ensureInitialDocument } from './utils/ensureInitialDocument';
+import { setupUndo } from './setupUndo';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -21,6 +22,7 @@ interface DocSyncConnectionParams {
 }
 
 export interface DocSyncOptions {
+  editor: MyEditor;
   readOnly?: boolean;
   authSecret?: string;
   WebSocketPolyfill?: typeof WebSocket;
@@ -29,6 +31,7 @@ export interface DocSyncOptions {
   connect?: boolean;
   connectBc?: boolean;
   connectionParams?: DocSyncConnectionParams;
+  initialState?: string;
 }
 
 async function fetchToken(): Promise<string> {
@@ -50,6 +53,7 @@ async function wsAddress(docId: string): Promise<string> {
 export function createDocSyncEditor(
   docId: string,
   {
+    editor,
     readOnly = false,
     authSecret,
     onError,
@@ -58,8 +62,10 @@ export function createDocSyncEditor(
     connectBc = true,
     WebSocketPolyfill,
     connectionParams,
+    initialState,
   }: DocSyncOptions
 ) {
+  (editor as PlateEditor).children = [];
   const doc = new YDoc();
   const store = new IndexeddbPersistence(docId, doc);
   const initialTokenTime = Date.now();
@@ -97,9 +103,6 @@ export function createDocSyncEditor(
     awareness = new Awareness(doc);
   }
 
-  // slate editor
-  const editor = createEditor();
-
   // Yjs editor
   const shared = doc.getArray<SyncElement>();
   const yjsEditor = withYjs(editor as MyEditor, shared);
@@ -110,6 +113,16 @@ export function createDocSyncEditor(
 
   store.once('synced', () => {
     if (connect && !destroyed) {
+      if (initialState) {
+        try {
+          const update = Buffer.from(initialState, 'base64');
+          applyUpdate(doc, update);
+          syncEditor.setLoadedRemotely();
+        } catch (err) {
+          // eslint-disable-next-line no-console
+          console.error('Error applying initial update', err);
+        }
+      }
       wsp?.connect();
     }
   });
@@ -118,7 +131,7 @@ export function createDocSyncEditor(
   const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
 
   // Sync editor
-  const syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
+  let syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
   syncEditor.destroy = () => {
     destroyed = true;
     store?.destroy();
@@ -132,7 +145,7 @@ export function createDocSyncEditor(
 
   const onLoaded = (source: string) => {
     if (!loadedRemotely && (!ws || source === 'remote')) {
-      ensureInitialDocument(doc, shared);
+      ensureInitialDocument(editor);
     }
     if (source === 'remote') {
       loadedRemotely = true;
@@ -145,5 +158,8 @@ export function createDocSyncEditor(
     }
   };
   syncEditor.onLoaded(onLoaded);
+
+  syncEditor = setupUndo(syncEditor);
+
   return syncEditor;
 }
