@@ -104,11 +104,9 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         </div>
         <div css={triggerStyles(readOnly, false)}>
           {children}
-          {lineResult?.result && (
-            <span css={p32Medium}>
-              {formatResultPreview(lineResult.result)}
-            </span>
-          )}
+          <span css={p32Medium}>
+            {lineResult?.result ? formatResultPreview(lineResult.result) : '0'}
+          </span>
         </div>
       </>
     );
@@ -124,11 +122,6 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           <span css={[p14Regular, { color: grey500.rgb }]}>
             {`Result: ${result ?? 'Name'}`}
           </span>
-          {!result && (
-            <span css={[p14Regular, { color: grey400.rgb }]}>
-              (pick from the list)
-            </span>
-          )}
         </div>
       </div>
       {children}
@@ -137,8 +130,10 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         onClick={() => onChangeOpen(!openMenu)}
         data-testid="result-widget"
       >
-        {lineResult?.result && (
+        {lineResult?.result ? (
           <span css={p32Medium}>{formatResultPreview(lineResult.result)}</span>
+        ) : (
+          <span css={[p32Medium, { color: grey400.rgb }]}>0</span>
         )}
         <div css={{ width: 20, height: 20 }}>
           <Caret variant={openMenu ? 'up' : 'down'} color="normal" />
