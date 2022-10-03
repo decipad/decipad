@@ -18,7 +18,7 @@ Alternatively, to add a table with the keyboard, open up the block menu by typin
 ## Identify a Table
 ### 1. Update Table Names
 New tables are always assigned default names (Table1, Table2, ... ) <br></br>
-Update your table name so it is easy to identify.
+Update your table name, so it is easy to identify.
 
 * To **update a table name**, replace the old name on the top left of the table.
 
@@ -86,9 +86,9 @@ Column types allow you to specify the type of information of each column to help
 ### 4. Add Units to Columns
 
 Units help anyone understand the context of your numbers and help you create fast calculations. <br></br>
-Any column with numbers on a table can have an unit. 
+Any column with numbers on a table can have a unit. 
 
-* To **add an unit to a column**, click the down triangle button on a column, click `Change type`, and type your new unit in the `create custom` field.
+* To **add a unit to a column**, click the down triangle button on a column, click `Change type`, and type your new unit in the `create custom` field.
 
 ### 5. Add Column Series
 
