@@ -6,9 +6,7 @@ import {
 } from '@decipad/computer';
 import { docs } from '@decipad/routing';
 
-export const getSyntaxError = (
-  line: IdentifiedResult | IdentifiedError | null
-) => {
+export const getSyntaxError = (line?: IdentifiedResult | IdentifiedError) => {
   const error = line?.error;
   if (!error) {
     return undefined;
