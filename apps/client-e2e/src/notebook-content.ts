@@ -105,8 +105,6 @@ describe('notebook content', () => {
     );
   });
 
-  // TODO figure out how to make less flaky
-  /* eslint-disable jest/no-disabled-tests */
   it('allows to go back to the previous paragraph and remove some text', async () => {
     const [, p2] = await page.$$('[contenteditable] p');
 
