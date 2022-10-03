@@ -49,7 +49,7 @@ Quantities can also be fractional:
 ==> 2.5 coconuts
 ```
 
-## Arithmetic operations
+## Operations
 
 In Decipad you have all the arithmetic operations you would expect:
 
@@ -127,19 +127,6 @@ NameSomethingInDecipad = 300
 ==> 300
 ```
 
-## Language Tables
+## Table Calculations
 
-If you are looking to create complex tables, you can always build your own table on a calculation block using the [Decipad language](/docs/quick-start/tables).
-
-Take a look at this example:
-
-```deci live
-SimpleTable = {
-  columnA = [1, 2, 3]
-  columnB = [4, 5, 6]
-}
-==> {
-  columnA = [ 1, 2, 3 ],
-  columnB = [ 4, 5, 6 ]
-}
-```
+You can also create calculations on Tables. See how to [Create a Table](/doc/quick-start/tables).
