@@ -2,7 +2,7 @@
 sidebar_position: 9
 ---
 
-# Create Language Tables
+# Define a Language Table
 
 A table is a set of values indexed by name. You can define a table in the UI and on the language.
 

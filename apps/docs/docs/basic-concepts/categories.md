@@ -2,7 +2,7 @@
 sidebar_position: 7
 ---
 
-# Create Categories
+# Define a Category
 
 :::caution `Experimental Feature`
 Categories are still in development and are available to everyone to experiment with.

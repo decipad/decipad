@@ -2,7 +2,7 @@
 sidebar_position: 10
 ---
 
-# Number Units
+# Use Units
 
 ## Understanding units
 

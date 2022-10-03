@@ -34,7 +34,7 @@ Take a look at our [Gallery of examples](/gallery) to find notebooks you can dup
 <br></br>
 
 ## Delete a Notebook
-You can delete decipad notebook forever.
+You can delete Decipad notebooks forever.
 
 * To **delete a notebook**, on your workspace, hover the notebook you want to delete, click the `•••` button on the right, and click `Delete`.
 
