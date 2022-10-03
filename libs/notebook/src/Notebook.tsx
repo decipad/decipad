@@ -6,12 +6,7 @@ import {
   NotebookStateProvider,
   useNotebookState,
 } from '@decipad/notebook-state';
-import {
-  ComputerContextProvider,
-  StarterChecklistContextProvider,
-  StarterChecklistInitialState,
-  StarterChecklistStateChange,
-} from '@decipad/react-contexts';
+import { ComputerContextProvider } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
 import { FC, useEffect, useState } from 'react';
@@ -19,6 +14,7 @@ import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,
 } from '../../react-contexts/src/editor-user-interactions';
+import { InitialSelection } from './InitialSelection';
 
 export interface NotebookConnectionParams {
   url: string;
@@ -36,11 +32,6 @@ export interface NotebookProps {
   onDocsync: (docsync: DocSyncEditor) => void;
 }
 
-type NotebookStarterChecklistProps = NotebookProps & {
-  checklistState: StarterChecklistInitialState;
-  onChecklistStateChange: (props: StarterChecklistStateChange) => void;
-};
-
 const InsideNotebookState = ({
   notebookId,
   notebookTitle,
@@ -55,37 +46,20 @@ const InsideNotebookState = ({
   const toast = useToast();
   const { data: session } = useSession();
 
-  // DocSync
-
   const {
     docSyncEditor,
     computer,
-    init,
+    initComputer,
+    initDocSync,
     loadedFromRemote,
     timedOutLoadingFromRemote,
     hasLocalChanges,
     destroy,
   } = useNotebookState();
 
-  useEffect(() => {
-    init(notebookId, {
-      authSecret: secret,
-      connectionParams,
-    });
-  }, [init, destroy, notebookId, secret, connectionParams]);
-
-  useEffect(() => {
-    return destroy; // always destroy the editor on unmount
-  }, [destroy]);
-
   const interactions = useEditorUserInteractionsContext();
 
-  // Editor
-  // Needs to be created last so other editor (e.g. docsync editor) wrapping editor functions
-  // (e.g. apply, onChange) can be called with the latest values transformed via plugins. Things
-  // get called from the outside in.
   const editor = useCreateEditor({
-    editor: docSyncEditor,
     notebookId,
     computer,
     readOnly,
@@ -93,12 +67,39 @@ const InsideNotebookState = ({
     onNotebookTitleChange,
     interactions,
   });
+  const loaded = loadedFromRemote || timedOutLoadingFromRemote;
 
   useEffect(() => {
     if (editor) {
       onEditor(editor);
     }
   }, [editor, onEditor]);
+
+  useEffect(() => {
+    if (!computer) {
+      initComputer();
+    } else if (!docSyncEditor && editor) {
+      initDocSync(notebookId, {
+        editor,
+        authSecret: secret,
+        connectionParams,
+      });
+    }
+  }, [
+    initComputer,
+    initDocSync,
+    destroy,
+    notebookId,
+    secret,
+    connectionParams,
+    computer,
+    docSyncEditor,
+    editor,
+  ]);
+
+  useEffect(() => {
+    return destroy; // always destroy the editor on unmount
+  }, [destroy]);
 
   // docSync
 
@@ -126,18 +127,18 @@ const InsideNotebookState = ({
     }
   }, [editor, hasLocalChanges, toast, toastedWarning, warning]);
 
-  // computer
-
   if (editor) {
     return (
       <ComputerContextProvider computer={computer}>
         <BubbleEditor>
           <Editor
             notebookId={notebookId}
-            loaded={loadedFromRemote || timedOutLoadingFromRemote}
+            loaded={loaded}
             editor={editor}
             readOnly={readOnly}
-          />
+          >
+            <InitialSelection loaded={loaded} editor={editor} />
+          </Editor>
         </BubbleEditor>
       </ComputerContextProvider>
     );
@@ -145,27 +146,12 @@ const InsideNotebookState = ({
   return null;
 };
 
-export const Notebook: FC<NotebookStarterChecklistProps> = (props) => {
+export const Notebook: FC<NotebookProps> = (props) => {
   return (
     <NotebookStateProvider>
       <EditorUserInteractionsProvider>
-        <NotebookWithChecklist {...props} />
+        <InsideNotebookState {...props}></InsideNotebookState>
       </EditorUserInteractionsProvider>
     </NotebookStateProvider>
-  );
-};
-
-const NotebookWithChecklist: FC<NotebookStarterChecklistProps> = (props) => {
-  const { loadedFromLocal, loadedFromRemote } = useNotebookState();
-  const { checklistState, onChecklistStateChange, ...rest } = props;
-
-  return (
-    <StarterChecklistContextProvider
-      loaded={loadedFromLocal && loadedFromRemote}
-      initialState={checklistState}
-      onStateChange={onChecklistStateChange}
-    >
-      <InsideNotebookState {...rest}></InsideNotebookState>
-    </StarterChecklistContextProvider>
   );
 };

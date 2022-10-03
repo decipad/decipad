@@ -7,7 +7,7 @@ waitForExpect.defaults.interval = 1000;
 let link: string;
 
 describe('notebook share', () => {
-  beforeAll(() => setUp());
+  beforeAll(setUp);
 
   test('screenshots the slash commands', async () => {
     await page.keyboard.type('hello world');
@@ -15,8 +15,12 @@ describe('notebook share', () => {
     await page.keyboard.type('/');
 
     const linkSelector = 'text=Calculations';
-    const calculations = await page.$(linkSelector);
-    expect(calculations).toBeTruthy();
+    await waitForExpect(async () => {
+      const calculations = await page.$(linkSelector);
+      return expect(calculations).toBeTruthy();
+    });
+
+    expect(await page.$$('[contenteditable] p')).toHaveLength(2);
 
     await snapshot(page as Page, 'Notebook: Slash Command');
 
@@ -48,7 +52,9 @@ describe('notebook share', () => {
     await waitForEditorToLoad(otherUserPage);
 
     await otherUserPage.waitForSelector('text=hello world');
-    expect(await otherUserPage.$$('[contenteditable] p')).toHaveLength(2);
+    await waitForExpect(async () =>
+      expect(await otherUserPage.$$('[contenteditable] p')).toHaveLength(2)
+    );
   });
 
   test('the other user can duplicate', async () => {
@@ -58,7 +64,9 @@ describe('notebook share', () => {
     await waitForEditorToLoad(otherUserPage);
     await otherUserPage.waitForSelector('text=hello world');
 
-    expect(await otherUserPage.$$('[contenteditable] p')).toHaveLength(2);
+    await waitForExpect(async () =>
+      expect(await otherUserPage.$$('[contenteditable] p')).toHaveLength(2)
+    );
   }, 60000);
 
   let incognitoUserPage: Page;
@@ -70,6 +78,8 @@ describe('notebook share', () => {
     await waitForEditorToLoad(incognitoUserPage);
 
     await incognitoUserPage.waitForSelector('text=hello world');
-    expect(await incognitoUserPage.$$('[contenteditable] p')).toHaveLength(2);
+    await waitForExpect(async () =>
+      expect(await incognitoUserPage.$$('[contenteditable] p')).toHaveLength(2)
+    );
   });
 });
