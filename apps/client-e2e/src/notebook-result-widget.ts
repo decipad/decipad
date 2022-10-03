@@ -4,8 +4,8 @@ import { waitForEditorToLoad, setUp, focusOnBody } from './page-utils/Pad';
 
 // eslint-disable-next-line jest/no-disabled-tests
 describe.skip('notebook result widget', () => {
-  beforeAll(() => setUp());
-  beforeAll(() => waitForEditorToLoad());
+  beforeAll(setUp);
+  beforeAll(waitForEditorToLoad);
 
   it('creates an empty result widget', async () => {
     await focusOnBody();
@@ -27,12 +27,16 @@ describe.skip('notebook result widget', () => {
     await waitForExpect(async () => {
       expect(await page.locator('button >> span + div').count()).toBe(2);
     });
-    expect(
-      await page.locator('button >> span + div:has-text("Hello")').count()
-    ).toBe(1);
-    expect(
-      await page.locator('button >> span + div:has-text("World")').count()
-    ).toBe(1);
+    await waitForExpect(async () => {
+      expect(
+        await page.locator('button >> span + div:has-text("Hello")').count()
+      ).toBe(1);
+    });
+    await waitForExpect(async () => {
+      expect(
+        await page.locator('button >> span + div:has-text("World")').count()
+      ).toBe(1);
+    });
   });
 
   it('shows the result of a calculation', async () => {

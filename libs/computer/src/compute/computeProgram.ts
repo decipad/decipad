@@ -3,6 +3,7 @@ import {
   buildType as t,
   evaluateStatement,
   inferStatement,
+  // prettyPrintAST,
   RuntimeError,
   serializeResult,
   validateResult,
@@ -59,8 +60,8 @@ const computeStatement = async (
         const type = getDefined(
           realm.inferContext.stack.get(getDefined(variableName))
         );
-        const value = getDefined(
-          realm.interpreterRealm.stack.get(getDefined(variableName))
+        const value = realm.interpreterRealm.stack.get(
+          getDefined(variableName)
         );
         return serializeResult(type, value?.getData());
       }
@@ -98,6 +99,8 @@ export const computeProgram = async (
 ): Promise<IdentifiedResult[]> => {
   realm.inferContext.previousStatement = undefined;
   realm.interpreterRealm.previousStatementValue = undefined;
+
+  // console.log('compute program', program.map(prettyPrintAST));
 
   let resultsToCache: CacheContents[] = [];
   for (const block of program) {
