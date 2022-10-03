@@ -36,10 +36,12 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
     alignItems: 'center',
     transition: 'all 0.2s ease-in-out',
     ...(selected && { backgroundColor: grey200.rgb }),
-    ...(!readOnly && { border: `1px solid ${grey300.rgb}` }),
-    ':hover': {
-      backgroundColor: grey200.rgb,
-    },
+    ...(!readOnly && {
+      border: `1px solid ${grey300.rgb}`,
+      ':hover': {
+        backgroundColor: grey200.rgb,
+      },
+    }),
   });
 
 const textWrapperStyles = css({
@@ -85,7 +87,30 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
   children,
 }) => {
   if (readOnly) {
-    return <div css={triggerStyles(readOnly, false)}>{children}</div>;
+    return (
+      <>
+        <div css={wrapperStyles}>
+          <div css={iconStyles}>
+            <ArrowOutlined />
+          </div>
+          <div css={textWrapperStyles}>
+            {result && (
+              <span css={[p14Regular, { color: grey500.rgb }]}>
+                {`Result: ${result ?? 'Name'}`}
+              </span>
+            )}
+          </div>
+        </div>
+        <div css={triggerStyles(readOnly, false)}>
+          {children}
+          {lineResult?.result && (
+            <span css={p32Medium}>
+              {formatResultPreview(lineResult.result)}
+            </span>
+          )}
+        </div>
+      </>
+    );
   }
 
   return (
