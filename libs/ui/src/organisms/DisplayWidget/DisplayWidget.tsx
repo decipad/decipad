@@ -27,7 +27,7 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
   css({
     width: '100%',
     borderRadius: 8,
-    padding: 8,
+    padding: "0px 6px 0px 8px",
     fontSize: 24,
     minHeight: 44,
     height: '100%',
