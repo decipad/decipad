@@ -11,7 +11,6 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { useComputer } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { CodeLine as UICodeLine } from '@decipad/ui';
@@ -87,9 +86,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           syntaxError={syntaxError}
           onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
           onDragStartCell={onDragStartTableCellResult(editor)}
-          onClickedResult={
-            isFlagEnabled('RESULT_WIDGET') ? onClickedResult : undefined
-          }
+          onClickedResult={onClickedResult}
         >
           {children}
         </UICodeLine>

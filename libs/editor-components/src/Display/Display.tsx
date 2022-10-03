@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  DisplayElement,
   ELEMENT_CODE_LINE,
   ELEMENT_COLUMNS,
   ELEMENT_DISPLAY,
@@ -24,8 +25,13 @@ import {
 import { DisplayWidget, VariableEditor } from 'libs/ui/src/organisms';
 import { parseStatement } from '@decipad/computer';
 import { DraggableBlock } from '@decipad/editor-components';
-import { safeDelete, useElementMutatorCallback } from '@decipad/editor-utils';
+import {
+  insertNodeIntoColumns,
+  safeDelete,
+  useElementMutatorCallback,
+} from '@decipad/editor-utils';
 import copy from 'copy-to-clipboard';
+import { nanoid } from 'nanoid';
 
 interface DropdownWidgetOptions {
   type: 'var' | 'calc';
@@ -135,6 +141,24 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     [editor.children, availableIds]
   );
 
+  const onAdd = useCallback(() => {
+    const at = findNodePath(editor, element);
+    if (!at) return;
+    insertNodeIntoColumns(
+      editor,
+      {
+        id: nanoid(),
+        type: ELEMENT_DISPLAY,
+        children: [
+          {
+            text: '',
+          },
+        ],
+      } as DisplayElement,
+      at
+    );
+  }, [editor, element]);
+
   const selectedLine = codeLines.find((i) => i.id === element.blockId);
   const readOnly = useIsEditorReadOnly();
 
@@ -143,7 +167,12 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock blockKind="interactive" element={element}>
-        <VariableEditor variant="display" onCopy={onCopy} onDelete={onDelete}>
+        <VariableEditor
+          variant="display"
+          onAdd={onAdd}
+          onCopy={onCopy}
+          onDelete={onDelete}
+        >
           <DisplayWidget
             dropdownContent={codeLines}
             openMenu={openMenu && focused && selected}

@@ -42,6 +42,12 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
     },
   });
 
+const textWrapperStyles = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '2px',
+});
+
 const iconStyles = css({
   display: 'flex',
   justifyContent: 'center',
@@ -88,14 +94,16 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         <div css={iconStyles}>
           <ArrowOutlined />
         </div>
-        <span css={[p14Regular, { color: grey500.rgb }]}>
-          {`Result: ${result ?? 'Name'}`}
-        </span>
-        {!result && (
-          <span css={[p14Regular, { color: grey400.rgb }]}>
-            (pick from the list)
+        <div css={textWrapperStyles}>
+          <span css={[p14Regular, { color: grey500.rgb }]}>
+            {`Result: ${result ?? 'Name'}`}
           </span>
-        )}
+          {!result && (
+            <span css={[p14Regular, { color: grey400.rgb }]}>
+              (pick from the list)
+            </span>
+          )}
+        </div>
       </div>
       {children}
       <div
