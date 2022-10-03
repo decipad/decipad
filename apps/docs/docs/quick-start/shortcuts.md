@@ -7,7 +7,8 @@ hide_table_of_contents: false
 
 ## Markdown Support
 
-Decipad supports a number of markdown style shortcuts to make editing and writing faster for those of you who prefer. Take a look at the supported shortcuts:
+Decipad supports a number of markdown style shortcuts to make editing and writing faster. <br></br>
+Take a look at the supported shortcuts:
 
 ### Block Shortcuts
 
@@ -20,7 +21,7 @@ Decipad supports a number of markdown style shortcuts to make editing and writin
 - **Callout**, type `>!` followed by a `space` <br></br>
 - **Divider**, type `---` followed by a `space` <br></br>
 
-### Inline Formatting
+### Text Formatting Shortcuts
 
 - Wrap words between `*` and `*` or `_` and `_` for **italic**
 - Wrap words between `**` and `**` for **bold**

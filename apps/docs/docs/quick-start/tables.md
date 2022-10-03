@@ -12,6 +12,8 @@ To add a new table to your notebook:
 
 If you prefer to use the keyboard, you can also type `/` on an empty paragraph to open up the menu and select `Table` using the `arrow keys` followed by an `enter key` press.
 
+<br></br>
+
 ## Identify a Table
 ### 1. Update Table Names
 New tables are created with default names (Table1, Table2, ... ) <br></br>
@@ -30,6 +32,8 @@ New tables also come with default colors and icons.  <br></br>
 You can pick new ones to give personality to your notebook without impacting your model.
 
 * To **update the table colors and icons**, click the grid icon next to the table name, and choose a new color and a new icon from the menu.
+
+<br></br>
 
 ## Edit a Table
 ### 1. Add Columns and Rows
