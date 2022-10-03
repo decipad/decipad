@@ -26,6 +26,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const selected = useSelected();
   const editor = useTEditorRef();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
+  const isEmpty = !codeLineContent.trim();
+
   useCodeLineClickReference(editor, selected, codeLineContent);
 
   const computer = useComputer();
@@ -72,9 +74,12 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           highlight={selected}
           result={lineResult}
           syntaxError={syntaxError}
+          isEmpty={isEmpty}
           onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
           onDragStartCell={onDragStartTableCellResult(editor)}
-          onClickedResult={isFlagEnabled('RESULT_WIDGET') ? onClickedResult : undefined}
+          onClickedResult={
+            isFlagEnabled('RESULT_WIDGET') ? onClickedResult : undefined
+          }
         >
           {children}
         </UICodeLine>
