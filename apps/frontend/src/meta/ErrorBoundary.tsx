@@ -8,10 +8,7 @@ interface ErrorBoundaryProps {
   readonly children: ReactNode;
 }
 
-export const ErrorBoundary: FC<ErrorBoundaryProps> = ({
-  children,
-  Heading,
-}) => {
+export const ErrorBoundary: FC<ErrorBoundaryProps> = ({ children, Heading }) => {
   const [errorCount, setErrorCount] = useState(0);
   const [previousErrorDate, setPreviousErrorDate] = useState<
     number | undefined
@@ -31,8 +28,8 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({
     if (previousErrorDate && Date.now() - previousErrorDate < 1000) {
       return <ErrorPage Heading={Heading} />;
     }
-    return <>children</>;
-  }, [Heading, previousErrorDate]);
+    return <>{children}</>;
+  }, [Heading, children, previousErrorDate]);
 
   return (
     <ReactErrorBoundary
