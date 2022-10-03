@@ -10,7 +10,7 @@ hide_table_of_contents: false
 Decipad supports a number of markdown style shortcuts to make editing and writing faster. <br></br>
 Take a look at the supported shortcuts:
 
-### Create Block Shortcuts
+### 1. Shortcuts to Create Block
 
 - **Heading**, type `#` followed by a `space` <br></br>
 - **Sub-heading**, type `##` followed by a `space` <br></br>
@@ -21,7 +21,7 @@ Take a look at the supported shortcuts:
 - **Callout**, type `>!` followed by a `space` <br></br>
 - **Divider**, type `---` followed by a `space` <br></br>
 
-### Format Text Shortcuts
+### 2. Shortcuts to Format Text
 
 - For **Italic**, wrap any words between `*` and `*` or `_` and `_`
 - For **Bold** wrap any words between `**` and `**`
