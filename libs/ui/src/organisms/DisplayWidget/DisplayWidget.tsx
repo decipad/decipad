@@ -10,7 +10,7 @@ import {
   p14Regular,
   p32Medium,
 } from '../../primitives';
-import { ArrowOutlined } from '../../icons';
+import { ArrowOutlined, Caret } from '../../icons';
 import {
   AutoCompleteMenu,
   Identifier,
@@ -33,6 +33,7 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
     height: '100%',
     cursor: 'pointer',
     display: 'flex',
+    justifyContent: 'space-between',
     alignItems: 'center',
     transition: 'all 0.2s ease-in-out',
     ...(selected && { backgroundColor: grey200.rgb }),
@@ -139,6 +140,9 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         {lineResult?.result && (
           <span css={p32Medium}>{formatResultPreview(lineResult.result)}</span>
         )}
+        <div css={{ width: 20, height: 20 }}>
+          <Caret variant={openMenu ? 'up' : 'down'} color="normal" />
+        </div>
       </div>
       {openMenu && (
         <AutoCompleteMenu
