@@ -19,7 +19,6 @@ import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
-import { useCodeLineTutorials } from './useCodeLineTutorials';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE);
@@ -27,8 +26,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const selected = useSelected();
   const editor = useTEditorRef();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
-  const isEmpty = !codeLineContent.trim();
-  const { tips, placeholder } = useCodeLineTutorials(selected, isEmpty);
   useCodeLineClickReference(editor, selected, codeLineContent);
 
   const computer = useComputer();
@@ -74,15 +71,10 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         <UICodeLine
           highlight={selected}
           result={lineResult}
-          tip={tips}
-          placeholder={placeholder}
           syntaxError={syntaxError}
-          isEmpty={isEmpty}
           onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
           onDragStartCell={onDragStartTableCellResult(editor)}
-          onClickedResult={
-            isFlagEnabled('RESULT_WIDGET') ? onClickedResult : undefined
-          }
+          onClickedResult={isFlagEnabled('RESULT_WIDGET') ? onClickedResult : undefined}
         >
           {children}
         </UICodeLine>

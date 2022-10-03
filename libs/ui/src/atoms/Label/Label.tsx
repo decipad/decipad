@@ -10,7 +10,7 @@ import { cssVar } from '../../primitives';
 
 const bubbleStyles = css(codeBlock.variableStyles, {
   display: 'flex',
-  flexWrap: 'wrap',
+  flexWrap: 'nowrap',
   gap: '4px',
 
   padding: '4px 8px',
@@ -18,6 +18,10 @@ const bubbleStyles = css(codeBlock.variableStyles, {
 
   backgroundColor: cssVar('highlightColor'),
   border: `solid 1px ${cssVar('strongerHighlightColor')}`,
+});
+
+const labelStyles = css({
+  whiteSpace: 'nowrap',
 });
 
 interface LabelProps {
@@ -28,7 +32,9 @@ export const Label: React.FC<LabelProps> = ({ children, renderContent }) => {
   const id = `label-${useState(nanoid)[0]}`;
   return (
     <div css={bubbleStyles}>
-      <label htmlFor={id}>{children}</label>
+      <label css={labelStyles} htmlFor={id}>
+        {children}
+      </label>
       {renderContent(id)}
     </div>
   );
