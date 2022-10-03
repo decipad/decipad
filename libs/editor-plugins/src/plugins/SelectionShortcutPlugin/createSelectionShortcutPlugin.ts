@@ -27,7 +27,7 @@ export const createSelectionShortcutPlugin = createOnKeyDownPluginFactory({
   plugin: (editor) => (event) => {
     const { selection } = editor;
 
-    if (event.metaKey && event.key === 'a') {
+    if ((event.metaKey || event.ctrlKey) && event.key === 'a') {
       if (!selection) {
         // The cursor is not on any node inside the editor, select everything.
         return;
