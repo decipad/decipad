@@ -4,7 +4,7 @@ sidebar_position: 7
 
 # Importing Data into Decipad
 
-Instead of creating tables from scratch, you can import tabular data into Decipad.
+Instead of creating tables from scratch, you can import tabular data.
 
 
 ## Import data
