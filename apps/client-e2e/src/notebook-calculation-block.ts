@@ -12,11 +12,6 @@ describe('notebook calculation block', () => {
 
   let lineNo = -1;
 
-  it('starts empty', async () => {
-    expect((await page.textContent('[contenteditable] h1'))!.trim()).toBe('');
-    expect((await page.textContent('[contenteditable] p'))!.trim()).toBe('');
-  });
-
   it('Calculates 1 + 1', async () => {
     const lineText = '1 + 1';
     await keyPress('ArrowDown');
