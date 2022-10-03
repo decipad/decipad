@@ -172,7 +172,11 @@ export interface InlineNumberElement extends BaseElement {
 // Layout
 export interface ColumnsElement extends BaseElement {
   type: typeof ELEMENT_COLUMNS;
-  children: [...Array<VariableDefinitionElement>];
+  children: [
+    VariableDefinitionElement,
+    VariableDefinitionElement,
+    ...Array<VariableDefinitionElement>
+  ];
 }
 
 // Overall node types
