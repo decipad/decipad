@@ -1,8 +1,8 @@
 ---
-sidebar_position: 10
+sidebar_position: 9
 ---
 
-# Use Units
+# Define a Unit
 
 ## Understanding units
 
