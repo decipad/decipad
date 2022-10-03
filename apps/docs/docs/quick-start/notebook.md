@@ -20,7 +20,7 @@ Notebooks are a place where you can combine numbers and narrative.
 <br></br>
 
 ## Duplicate a Notebook
-Instead of creating notebooks from scratch, you can adapt or reuse existing ones by duplicating them to create copies.
+You can create copies of existing notebooks by duplicating them.
 
 ### 1. Duplicate another user's Notebook
 
@@ -34,7 +34,7 @@ Take a look at our [Gallery of examples](/gallery) to find notebooks you can dup
 <br></br>
 
 ## Delete a Notebook
-You can delete Decipad notebooks forever.
+You can delete a notebook forever.
 
 * To **delete a notebook**, on your workspace, hover the notebook you want to delete, click the `•••` button on the right, and click `Delete`.
 
