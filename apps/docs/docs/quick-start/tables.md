@@ -103,5 +103,4 @@ Then you will be able to specify a moment in time on the first cell of that colu
 
 ---
 # Continue Exploring:
-- See how to create more advanced tables using the Language: [Decision Tables](/docs/advanced-concepts/decision-tables)
-- Learn how to organize your data using tables on: [Data Organization](/docs/basic-concepts/tables)
+- Create more advanced tables using the Language: [Decision Tables](/docs/advanced-concepts/language-tables)
