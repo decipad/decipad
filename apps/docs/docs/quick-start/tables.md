@@ -10,7 +10,7 @@ To add a new table to your notebook:
 1. Click the `+` button next to an empty line,
 2. Select `Table` from the menu. 
 
-If you prefer to use the keyboard, you can also type `/` on an empty paragraph to open up the menu and select `Table` using the `arrow keys` followed by an `enter key` press.
+Alternatively, to add a table with the keyboard, open up the block menu by typing `/` on an empty paragraph, select `Table` using the `arrow keys` and press the `enter key`.
 
 <br></br>
 
@@ -61,12 +61,7 @@ You can move your table columns and rows to rearrange your table.
 
 ## Create Table Calculations
 
-### 1. Update Column Types
-
-Not all information on a table is equal. Column types help you specify the type of information of each column to help with your calculations. Columns types can be **numbers**, **currencies**, **formulas**, **checkboxes**, **text**, **dates** and **series**.
-
-* To **update the column type**, click the down triangle button of any column, click `Change type` and select a new type from the list.
-### 2. Add Table Calculations
+### 1. Add Table Calculations
 On Decipad, tables can display information and perform calculations quickly.<br></br>
 To add a new table calculation:
 1. [Add a new column to your table](#add-columns-and-rows),
@@ -74,11 +69,17 @@ To add a new table calculation:
 See how a new calculation line appears on top of your table.
 3. Write your calculation on the new calculation line and see the results appear on the column.
 
-### 3. Add Column Calculations
+### 2. Add Column Calculations
 
-You can add column calculations on the last row of any column. These calculations display insights that can help you understand your data. Some useful examples are **averages**, **minimum values** and **maximum values**.
+You can add column calculations on the last row of any column to display insights. Some useful examples are **averages**, **minimum values** and **maximum values** of your column values.
 
 * To add **columns calculations**, go to the last row of any column, click the `Calculate` triangle and select one of the operations listed.
+
+### 3. Update Column Types
+
+Not all information on a table is equal. Column types help you specify the type of information of each column to help with your calculations. Columns types can be **numbers**, **currencies**, **formulas**, **checkboxes**, **text**, **dates** and **series**.
+
+* To **update the column type**, click the down triangle button of any column, click `Change type` and select a new type from the list.
 
 ### 4. Add Units to Columns
 
@@ -89,11 +90,11 @@ Any column with numbers on a table can have an unit. Units help anyone understan
 ### 5. Add Column Series
 
 Column series allow you to specify a time interval on a column that expands as you add new rows to your table. 
-To create a column series you just need to specify the sparting point and the following dates will be calculated for you.
-Series can be specified in years, months or days (YYYY, YYYY/MM, YYYY/MM/DD). 
+To create a column series, you specify a starting point in time, and the following dates will be calculated for you.
+Series can be spaced in years, months or days (YYYY, YYYY/MM, YYYY/MM/DD). 
 
 * To **add a series to a column**, click the down triangle button on a column, click `Change type`, and select `Series` and then `Date`.<br></br>
-Then you will be able to specify a moment in time on the first cell (YYYY, YYYY/MM, YYYY/MM/DD).
+Then you will be able to specify a moment in time on the first cell of that column (YYYY, YYYY/MM, YYYY/MM/DD).
 
 <br></br>
 

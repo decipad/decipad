@@ -34,6 +34,7 @@ Take a look at our [Gallery of examples](/gallery) to find notebooks you can dup
 <br></br>
 
 ## Delete a Notebook
+You can delete decipad notebook forever.
 
 * To **delete a notebook**, on your workspace, hover the notebook you want to delete, click the `•••` button on the right, and click `Delete`.
 
@@ -44,3 +45,4 @@ Exporting notebooks creates a hard copy of the notebook contents to your machine
 
 * To **export a notebook**, on your workspace, hover the notebook you want to export, click the `•••` button on the right and click `Export`.
 
+* To **import a notebook**, drag the `.json` file from your computer to any Decipad workspace.
