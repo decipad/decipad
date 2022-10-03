@@ -22,9 +22,9 @@ Notebooks are a place where you can combine numbers and narrative.
 ## Duplicate a Notebook
 You can create copies of existing notebooks by duplicating them.
 
-### 1. Duplicate another user's Notebook
+### 1. Duplicate a published Notebook
 
-* To **duplicate another user's Notebook**, you need to be logged in and to visit the notebook you want to duplicate, then click `Duplicate Notebook`on the top right. <br></br>
+* To **duplicate a published Notebook**, you need to be logged in and to visit the notebook you want to duplicate, then click `Duplicate Notebook`on the top right. <br></br>
 Take a look at our [Gallery of examples](/gallery) to find notebooks you can duplicate now.
 
 ### 2. Duplicate your own Notebook

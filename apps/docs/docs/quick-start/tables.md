@@ -5,64 +5,65 @@ toc_min_heading_level: 2
 
 # Create a Table
 
-You can add tables to your notebook to organize your numbers and to create calculations quickly. <br></br>
+Tables organize your numbers and help you create calculations quickly.
+
 To add a new table to your notebook:
 1. Click the `+` button next to an empty line,
 2. Select `Table` from the menu. 
 
-Alternatively, to add a table with the keyboard, open up the block menu by typing `/` on an empty paragraph, select `Table` using the `arrow keys` and press the `enter key`.
+Alternatively, to add a table with the keyboard, open up the block menu by typing `/` on an empty paragraph, select `Table` using the `arrow keys` and press `enter`.
 
 <br></br>
 
 ## Identify a Table
 ### 1. Update Table Names
-New tables are created with default names (Table1, Table2, ... ) <br></br>
-You can make your tables easier to identify by choosing descriptive names.
+New tables are always assigned default names (Table1, Table2, ... ) <br></br>
+Update your table name so it is easy to identify.
 
-* To **update the table name**, replace the old name on the top left of the table.
+* To **update a table name**, replace the old name on the top left of the table.
 
 ### 2. Update Column Names
-New table columns are also created with a default names (Property1, Property2, ... ) <br></br>
-You can update the column names to make them easier to identify on your calculations.
+New columns are always assigned default names (Property1, Property2, ... ) <br></br>
+Update your column names to make them easier to identify on your calculations.
 
-* To **update the column names**, replace the old name by clicking it and picking a new one.
+* To **update a column name**, replace the old name by clicking it and picking a new one.
 
 ### 3. Update Table Colors and Icons
-New tables also come with default colors and icons.  <br></br>
-You can pick new ones to give personality to your notebook without impacting your model.
+New tables are always assigned default colors and icons.  <br></br>
+Pick new table colors and icons to give personality to your notebook without impacting your model.
 
-* To **update the table colors and icons**, click the grid icon next to the table name, and choose a new color and a new icon from the menu.
+* To **update a table color and icon**, click the grid icon next to the table name, and choose a new color and icon from the menu.
 
 <br></br>
 
 ## Edit a Table
 ### 1. Add Columns and Rows
 
-You can expand your table size with new columns and rows.
+Expand your table size with new columns and rows.
 
-* To **add columns**, click the `+` button on the right of the table.
-* To **add rows**, click the `+ Add row` button at the end of the table.
+* To **add a column**, click the `+` button on the right of the table.
+* To **add a row**, click the `+ Add row` button at the end of the table.
 
 ### 2. Remove Columns and Rows
 
-You can reduce your table size by removing columns and rows.
+Reduce your table size by removing columns and rows.
 
-* To **remove columns**, click the upside down triangle button on a column and select `Remove column`.
-* To **remove rows**, hover a row, click the **`⋮⋮`** button that appears on the left and then click `Delete`.
+* To **remove a column**, click the upside down triangle button on a column and select `Remove column`.
+* To **remove a row**, hover a row, click the **`⋮⋮`** button that appears on the left and then click `Delete`.
 
 ### 3. Rearrange Columns and Rows
 
-You can move your table columns and rows to rearrange your table.
+Move your table columns and rows to rearrange your table.
 
-* To **move rows**, hover any row, click and hold the **`⋮⋮`** button that appears on the left, and drag them to a new position inside the same table.
-* To **move columns**, click and hold the **`⋮⋮`** button on the left of any column name and drag them to a new position inside the same table.
+* To **move a row**, hover any row, click and hold the **`⋮⋮`** button that appears on the left, and drag them to a new position inside the same table.
+* To **move a column**, click and hold the **`⋮⋮`** button on the left of any column name and drag them to a new position inside the same table.
 
 <br></br>
 
 ## Create Table Calculations
 
 ### 1. Add Table Calculations
-On Decipad, tables can display information and perform calculations quickly.<br></br>
+Tables can help you perform calculations quickly.<br></br>
 To add a new table calculation:
 1. [Add a new column to your table](#add-columns-and-rows),
 2. Click the drop-down triangle from your new column and select `Change type`, and then `Formula`. <br></br>
@@ -71,19 +72,21 @@ See how a new calculation line appears on top of your table.
 
 ### 2. Add Column Calculations
 
-You can add column calculations on the last row of any column to display insights. Some useful examples are **averages**, **minimum values** and **maximum values** of your column values.
+Add column calculations on the last row of any column to display insights. <br></br>
+Some useful examples are **averages**, **minimum values** and **maximum values** of your column values.
 
-* To add **columns calculations**, go to the last row of any column, click the `Calculate` triangle and select one of the operations listed.
+* To add **a column calculation**, go to the last row of any column, click the `Calculate` triangle and select one of the calculations listed.
 
 ### 3. Update Column Types
 
-Not all information on a table is equal. Column types help you specify the type of information of each column to help with your calculations. Columns types can be **numbers**, **currencies**, **formulas**, **checkboxes**, **text**, **dates** and **series**.
+Column types allow you to specify the type of information of each column to help with your calculations. Columns types can be **numbers**, **currencies**, **formulas**, **checkboxes**, **text**, **dates** and **series**.
 
-* To **update the column type**, click the down triangle button of any column, click `Change type` and select a new type from the list.
+* To **update a column type**, click the down triangle button of any column, click `Change type` and select a new type from the list.
 
 ### 4. Add Units to Columns
 
-Any column with numbers on a table can have an unit. Units help anyone understand the context of your numbers and help you create fast calculations.
+Units help anyone understand the context of your numbers and help you create fast calculations. <br></br>
+Any column with numbers on a table can have an unit. 
 
 * To **add an unit to a column**, click the down triangle button on a column, click `Change type`, and type your new unit in the `create custom` field.
 
