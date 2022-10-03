@@ -13,7 +13,7 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { useEditorChangeState, useComputer } from '@decipad/react-contexts';
+import { useEditorChangeState, useResult } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { CodeLine as UICodeLine } from '@decipad/ui';
 import {
@@ -26,6 +26,7 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { ReactEditor, useSelected } from 'slate-react';
+import { useCallback, useMemo } from 'react';
 import { DraggableBlock } from '../block-management';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
@@ -41,12 +42,10 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const selected = useSelected();
 
-  const computer = useComputer();
   const { id: lineId } = element;
-  const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
-    (line) => [getSyntaxError(line), line?.result] as const,
-    lineId
-  );
+
+  const lineResult = useResult(lineId);
+  const syntaxError = useMemo(() => getSyntaxError(lineResult), [lineResult]);
 
   const codeLineContent = getNodeString(element);
 
@@ -69,6 +68,37 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const editor = useTEditorRef();
   useCodeLineClickReference(editor, selected, codeLineContent);
 
+  const onClickedResult = useCallback(
+    (result: Result.Result) => {
+      if (
+        !(
+          result.type.kind === 'number' ||
+          result.type.kind === 'date' ||
+          result.type.kind === 'string' ||
+          result.type.kind === 'boolean'
+        )
+      )
+        return;
+
+      const path = findNodePath(editor, element);
+      if (!path) return;
+
+      insertNodes(
+        editor,
+        {
+          id: nanoid(),
+          type: ELEMENT_DISPLAY,
+          blockId: element.id,
+          children: [{ text: '' }],
+        },
+        {
+          at: [path[0] + 1],
+        }
+      );
+    },
+    [editor, element]
+  );
+
   return (
     <DraggableBlock
       blockKind="codeLine"
@@ -78,41 +108,13 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     >
       <UICodeLine
         highlight={selected}
-        result={lineResult}
+        result={lineResult?.result}
         placeholder="Distance = 60 km/h * Time"
         syntaxError={syntaxError}
         onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
         onDragStartCell={onDragStartTableCellResult(editor)}
         onClickedResult={
-          isFlagEnabled('RESULT_WIDGET')
-            ? (result: Result.Result) => {
-                if (
-                  !(
-                    result.type.kind === 'number' ||
-                    result.type.kind === 'date' ||
-                    result.type.kind === 'string' ||
-                    result.type.kind === 'boolean'
-                  )
-                )
-                  return;
-
-                const path = findNodePath(editor, element);
-                if (!path) return;
-
-                insertNodes(
-                  editor,
-                  {
-                    id: nanoid(),
-                    type: ELEMENT_DISPLAY,
-                    blockId: element.id,
-                    children: [{ text: '' }],
-                  },
-                  {
-                    at: [path[0] + 1],
-                  }
-                );
-              }
-            : undefined
+          isFlagEnabled('RESULT_WIDGET') ? onClickedResult : undefined
         }
         hasNextSibling={siblingCodeLines?.hasNext}
         hasPreviousSibling={siblingCodeLines?.hasPrevious}
@@ -123,7 +125,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   );
 };
 
-function getSyntaxError(line: IdentifiedResult | IdentifiedError | null) {
+function getSyntaxError(line?: IdentifiedResult | IdentifiedError) {
   const error = line?.error;
   if (!error) {
     return undefined;
@@ -131,8 +133,8 @@ function getSyntaxError(line: IdentifiedResult | IdentifiedError | null) {
 
   return isSyntaxError(error)
     ? {
-        line: isSyntaxError(error) && error.line != null ? error.line : 1,
-        column: isSyntaxError(error) && error.column != null ? error.column : 1,
+        line: error && error.line != null ? error.line : 1,
+        column: error && error.column != null ? error.column : 1,
         message: error.message,
         detailMessage: error.detailMessage,
         expected: error.expected,
