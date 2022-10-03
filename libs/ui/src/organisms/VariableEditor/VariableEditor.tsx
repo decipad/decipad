@@ -59,30 +59,46 @@ const widgetWrapperStyles = css({
 });
 
 const headerWrapperStyles = css({
+  position: 'relative',
   display: 'inline-flex',
   gridAutoColumns: 'auto',
   minWidth: 0,
   gap: '4px',
 });
 
-const iconWrapperStyles = css(
-  setCssVar('currentTextColor', cssVar('weakTextColor')),
-  {
+const iconWrapperStyles = ({
+  variant,
+}: Pick<ComponentProps<typeof VariableEditorMenu>, 'variant'>) =>
+  css(setCssVar('currentTextColor', cssVar('weakTextColor')), {
     display: 'grid',
     height: '20px',
     width: '20px',
     flexShrink: 0,
-  }
-);
+    ...(variant === 'display' && {
+      position: 'absolute',
+      top: 0,
+      right: 0,
+    }),
+  });
 
-const buttonWrapperStyles = css({
-  padding: '2px',
-  flexShrink: 0,
-  ':hover': {
-    backgroundColor: cssVar('highlightColor'),
-    borderRadius: '50%',
-  },
-});
+const buttonWrapperStyles = ({
+  variant,
+}: Pick<ComponentProps<typeof VariableEditorMenu>, 'variant'>) =>
+  css({
+    padding: '2px',
+    flexShrink: 0,
+    ':hover': {
+      backgroundColor: cssVar('highlightColor'),
+      borderRadius: '50%',
+    },
+    ...(variant === 'display' && {
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      width: '20px',
+      height: '20px',
+    }),
+  });
 
 const addNewWrapperStyles = css({
   display: 'flex',
@@ -150,7 +166,6 @@ export const VariableEditor = ({
     [type]
   );
   const selected = useSelected();
-
   return (
     <div css={spacingStyles}>
       <div
@@ -159,7 +174,14 @@ export const VariableEditor = ({
         )}
       >
         <div css={widgetWrapperStyles}>
-          <div css={headerWrapperStyles}>
+          <div
+            css={[
+              headerWrapperStyles,
+              menuProps.variant === 'display' && {
+                gap: 0,
+              },
+            ]}
+          >
             <>
               <div
                 css={variableNameStyles({
@@ -169,11 +191,17 @@ export const VariableEditor = ({
                 {childrenArray[0]}
               </div>
               {!readOnly && menuProps.variant !== 'display' && (
-                <span contentEditable={false} css={iconWrapperStyles}>
+                <span
+                  contentEditable={false}
+                  css={iconWrapperStyles({ variant: menuProps.variant })}
+                >
                   <Icon />
                 </span>
               )}
-              <div contentEditable={false} css={iconWrapperStyles}>
+              <div
+                contentEditable={false}
+                css={iconWrapperStyles({ variant: menuProps.variant })}
+              >
                 {!readOnly && (
                   // TS can't tell which variant of the union type that composes VariableEditorMenu
                   // is being used at any given moment but we're using these type definitions on
@@ -184,7 +212,11 @@ export const VariableEditor = ({
                       typeof VariableEditorMenu
                     >)}
                     trigger={
-                      <button css={buttonWrapperStyles}>
+                      <button
+                        css={buttonWrapperStyles({
+                          variant: menuProps.variant,
+                        })}
+                      >
                         <Ellipsis />
                       </button>
                     }
