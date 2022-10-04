@@ -2,7 +2,7 @@ import { Meta, Story } from '@storybook/react';
 import { HelpButton } from './HelpButton';
 
 export default {
-  title: 'Atoms / Help Button',
+  title: 'Molecules / Help Button',
   component: HelpButton,
 } as Meta;
 

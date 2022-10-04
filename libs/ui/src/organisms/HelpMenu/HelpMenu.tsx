@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { ComponentProps } from 'react';
-import { HelpButton, MenuItem, MenuSeparator } from '../../atoms';
-import { MenuList } from '../../molecules';
+import { MenuItem, MenuSeparator } from '../../atoms';
+import { HelpButton, MenuList } from '../../molecules';
 import { p12Regular, p14Medium, setCssVar } from '../../primitives';
 
 const triggerStyles = css({

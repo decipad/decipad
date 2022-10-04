@@ -29,7 +29,6 @@ export * from './Floating';
 export { FloatingButton } from './FloatingButton/FloatingButton';
 export { Heading1 } from './Heading1/Heading1';
 export { Heading2 } from './Heading2/Heading2';
-export { HelpButton } from './HelpButton/HelpButton';
 export { Highlight } from './Highlight/Highlight';
 export { IconButton } from './IconButton/IconButton';
 export { InlineCode } from './InlineCode/InlineCode';
