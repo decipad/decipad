@@ -87,7 +87,7 @@ Column types allow you to specify the type of information of each column to help
 
 ### 4. Add Units to Columns
 
-Units help anyone understand the context of your numbers and help you create fast calculations. <br></br>
+Units provide context to your numbers and help you create calculations fast. <br></br>
 Any column with numbers on a table can have a unit. 
 
 * To **add a unit to a column**, click the down triangle button on a column, click `Change type`, and type your new unit in the `create custom` field.
@@ -95,7 +95,7 @@ Any column with numbers on a table can have a unit.
 ### 5. Add Column Series
 
 Column series allow you to specify a time interval on a column that expands as you add new rows to your table. 
-To create a column series, you specify a starting point in time, and the following dates will be calculated for you.
+To create a column series, pick a starting point in time, and the following dates will be calculated for you.
 Series can be spaced in years, months or days (YYYY, YYYY/MM, YYYY/MM/DD). 
 
 * To **add a series to a column**, click the down triangle button on a column, click `Change type`, and select `Series` and then `Date`.<br></br>

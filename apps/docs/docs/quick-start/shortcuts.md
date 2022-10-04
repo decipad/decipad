@@ -9,7 +9,7 @@ Decipad has several keyboard shortcuts to make editing and writing faster.
 
 ## Markdown
 
-### 1. Shortcuts to Create Block
+### 1. Shortcuts to Create Blocks
 
 - **Heading**, type `#` followed by a `space` <br></br>
 - **Sub-heading**, type `##` followed by a `space` <br></br>
