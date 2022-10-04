@@ -26,10 +26,10 @@ export const elementToLanguageBlock = async (
   editor: MyEditor,
   computer: Computer,
   element: MyElement
-): Promise<LanguageBlock | null> => {
+): Promise<LanguageBlock | undefined> => {
   const interactiveElement = interactiveElementsByType.get(element.type);
   if (!interactiveElement) {
-    return null;
+    return;
   }
 
   let blocks: LanguageBlock[] = [];
