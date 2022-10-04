@@ -1,7 +1,7 @@
 import { StarterChecklistType } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { nanoid } from 'nanoid';
-import { FC, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 import { Button } from '../../atoms';
 import { Checkbox } from '../../atoms/Checkbox/Checkbox';
 import { Caret } from '../../icons';
@@ -92,6 +92,11 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
     );
   };
 
+  const values = useMemo(
+    () => Object.values(checklist.items),
+    [checklist.items]
+  );
+
   return (
     <div css={[wrapperStyles, hide && { height: COLLAPSED_HEIGHT }]}>
       <div css={innerStyles}>
@@ -110,10 +115,8 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
         {hide ? (
           <div>
             <p>
-              {Object.values(checklist.items).find((v) => !v.state)
-                ? `Next up - ${
-                    Object.values(checklist.items).find((v) => !v.state)?.text
-                  }`
+              {values.find((v) => !v.state)
+                ? `Next up - ${values.find((v) => !v.state)?.text}`
                 : 'All done!'}
             </p>
             <Progress
@@ -133,7 +136,7 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
                 We've prepared a checklist for you to try right now:
               </p>
               <div css={[checklistStyles, { gap: 8 }]}>
-                {Object.values(checklist.items).map((v) => (
+                {values.map((v) => (
                   <div
                     key={nanoid()}
                     css={{
