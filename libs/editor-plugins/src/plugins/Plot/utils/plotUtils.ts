@@ -46,9 +46,22 @@ interface PlotConfig {
       stroke?: string;
     };
   };
+  symbol?: {
+    stroke?: string;
+    fill?: string;
+  };
   axis?: {
     titleColor?: string;
     gridColor?: string;
+    domainColor?: string;
+    domainOpacity?: number;
+    labelColor?: string;
+    labelAngle?: number;
+    gridDash?: Array<number>;
+  };
+  mark?: {
+    stroke?: string;
+    fill?: string;
   };
 }
 
@@ -102,6 +115,8 @@ type Axis =
       grid?: boolean;
       gridDash?: number[];
       gridColor?: string;
+      labelAngle?: number;
+      labelBaseline?: string;
     };
 
 type EncodingSpec =
@@ -119,7 +134,7 @@ type EncodingSpec =
         domainMin?: number;
         domainMax?: number;
       };
-      axis: Axis;
+      axis?: Axis;
     };
 type EncodingKey = 'x' | 'y' | 'size' | 'color' | 'theta';
 
@@ -191,34 +206,21 @@ function displayTimeUnitType(type: SerializedType): TimeUnit {
   }
 }
 
-function columnTitle(
-  computer: Computer,
-  columnName: string,
-  columnType: SerializedType
-): string {
-  return columnType.kind === 'number' && columnType.unit != null
-    ? `${columnName} (${computer.formatUnit(columnType.unit)})`
-    : columnName;
-}
-
 export function encodingFor(
-  computer: Computer,
+  _computer: Computer,
   columnName: string,
   columnType: SerializedType,
   grid: boolean
 ): EncodingSpec {
-  console.log('encodingFor', grid);
   const type = encodingTypeForColumnType(columnType);
   const spec: EncodingSpec = {
     field: columnName,
     type,
-    title: columnTitle(computer, columnName, columnType),
+    title: '',
     timeUnit:
       columnType.kind === 'date' ? displayTimeUnitType(columnType) : undefined,
     axis: {
       grid,
-      gridDash: [2, 2],
-      gridColor: '#AAB1BD',
     },
   };
 
@@ -256,7 +258,6 @@ export function specFromType(
       if (columnType) {
         const channelKey = displayPropsToEncoding[specPropName];
         // eslint-disable-next-line no-param-reassign
-        console.log(channelKey);
         encodings[channelKey] = encodingFor(
           computer,
           columnName,
@@ -275,6 +276,13 @@ export function specFromType(
       scheme: displayProps.colorScheme,
     };
   }
+  if (encoding.y && encoding.y.axis) {
+    encoding.y.axis.labelAngle = 0;
+    encoding.y.axis.labelBaseline = 'bottom';
+  }
+  if (displayProps.markType !== 'bar' && displayProps.markType !== 'arc') {
+    encoding.color = undefined;
+  }
 
   return {
     mark: { type: displayProps.markType, tooltip: true },
@@ -283,9 +291,32 @@ export function specFromType(
     config: {
       encoding: {
         color: {
-          scheme: displayProps.colorScheme,
+          scheme: displayProps.colorScheme || 'deciblues',
         },
       },
+      symbol: {
+        stroke: 'rgba(69, 195, 235)',
+        fill: '0xfff',
+      },
+      mark: {
+        stroke:
+          displayProps.markType !== 'arc' && !encoding.color
+            ? 'rgba(69, 195, 235)'
+            : undefined,
+        fill:
+          displayProps.markType === 'bar' || displayProps.markType === 'area'
+            ? 'rgba(69, 195, 235)'
+            : undefined,
+      },
+      axis: {
+        gridColor: '#AAB1BD',
+        gridDash: [2, 2],
+        labelColor: '#AAB1BD',
+        domainColor: '#AAB1BD',
+        domainOpacity: 0,
+        labelAngle: -45,
+      },
+      autosize: 'fit',
     },
   };
 }

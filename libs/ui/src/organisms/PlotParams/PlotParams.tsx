@@ -91,6 +91,7 @@ const containerStyles = css({
 });
 
 const colorSchemes = [
+  'deciblues',
   'accent',
   'category20',
   'dark2',
