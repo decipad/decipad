@@ -27,7 +27,7 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
   css({
     width: '100%',
     borderRadius: 8,
-    padding: "0px 6px 0px 8px",
+    padding: '0px 6px 0px 8px',
     fontSize: 24,
     minHeight: 44,
     height: '100%',
@@ -87,31 +87,6 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
   readOnly,
   children,
 }) => {
-  if (readOnly) {
-    return (
-      <>
-        <div css={wrapperStyles}>
-          <div css={iconStyles}>
-            <ArrowOutlined />
-          </div>
-          <div css={textWrapperStyles}>
-            {result && (
-              <span css={[p14Regular, { color: grey500.rgb }]}>
-                {`Result: ${result ?? 'Name'}`}
-              </span>
-            )}
-          </div>
-        </div>
-        <div css={triggerStyles(readOnly, false)}>
-          {children}
-          <span css={p32Medium}>
-            {lineResult?.result ? formatResultPreview(lineResult.result) : '0'}
-          </span>
-        </div>
-      </>
-    );
-  }
-
   return (
     <>
       <div css={wrapperStyles}>
@@ -127,17 +102,17 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
       {children}
       <div
         css={triggerStyles(readOnly, openMenu)}
-        onClick={() => onChangeOpen(!openMenu)}
+        onClick={() => !readOnly && onChangeOpen(!openMenu)}
         data-testid="result-widget"
       >
-        {lineResult?.result ? (
-          <span css={p32Medium}>{formatResultPreview(lineResult.result)}</span>
-        ) : (
-          <span css={[p32Medium, { color: grey400.rgb }]}>0</span>
+        <span css={[p32Medium, !lineResult?.result && { color: grey400.rgb }]}>
+          0
+        </span>
+        {!readOnly && (
+          <div css={{ width: 20, height: 20 }}>
+            <Caret variant={openMenu ? 'up' : 'down'} color="normal" />
+          </div>
         )}
-        <div css={{ width: 20, height: 20 }}>
-          <Caret variant={openMenu ? 'up' : 'down'} color="normal" />
-        </div>
       </div>
       {openMenu && (
         <AutoCompleteMenu
