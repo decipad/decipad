@@ -23,6 +23,7 @@ export * from './setSlateFragment';
 export * from './serializeDocument';
 export * from './assertElementType';
 export * from './getVariableRanges';
+export * from './getCodeLineSource';
 export * from './magicNumberId';
 export * from './matchNodeType';
 export * from './isElementOfType';

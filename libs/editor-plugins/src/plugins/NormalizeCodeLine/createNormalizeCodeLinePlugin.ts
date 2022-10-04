@@ -18,12 +18,11 @@ const normalizeCodeLine = (editor: MyEditor) => (entry: MyNodeEntry) => {
   for (const lineChild of getNodeChildren(editor, path)) {
     const [lineChildNode, lineChildPath] = lineChild;
 
-    if (isElement(lineChildNode) && lineChildNode.type === ELEMENT_SMART_REF) {
-      return false;
-    }
-    // Children must be text
+    // Children must be text or SmartRef
     if (isElement(lineChildNode)) {
-      unwrapNodes(editor, { at: lineChildPath });
+      if (lineChildNode.type !== ELEMENT_SMART_REF) {
+        unwrapNodes(editor, { at: lineChildPath });
+      }
       return true;
     }
 

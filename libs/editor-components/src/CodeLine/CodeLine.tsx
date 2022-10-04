@@ -32,7 +32,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const selected = useSelected();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
-  const isEmpty = !codeLineContent.trim();
+  const isEmpty = !codeLineContent.trim() && element.children.length <= 1;
 
   const siblingCodeLines = useEditorChangeState(
     (editor) => ({

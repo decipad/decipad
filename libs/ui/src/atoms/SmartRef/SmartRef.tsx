@@ -22,11 +22,9 @@ export const SmartRef: FC<SmartRefProps> = ({
   errorMessage,
 }: SmartRefProps) => {
   return (
-    <span css={smartRefWrapperStyles}>
+    <span css={smartRefWrapperStyles} contentEditable={false}>
       {symbolName && (
-        <span contentEditable={false}>
-          <CodeVariable defBlockId={defBlockId}>{symbolName}</CodeVariable>
-        </span>
+        <CodeVariable defBlockId={defBlockId}>{symbolName}</CodeVariable>
       )}
       {errorMessage && <CodeError message={errorMessage} url="/docs" />}
     </span>

@@ -2,7 +2,6 @@ import { ELEMENT_SMART_REF, PlateComponent } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { SmartRef as UISmartRef } from '@decipad/ui';
-import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 
 export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
@@ -25,12 +24,14 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
 
   return (
     <span {...attributes} contentEditable={false}>
+      <span contentEditable={false}>{'\u2060'}</span>
+      <span>{children}</span>
       <UISmartRef
         defBlockId={element.blockId}
         symbolName={symbolName ?? lastVariableName}
         errorMessage={errorMessage}
       />
-      <span css={css({ display: 'none' })}>{children}</span>
+      <span contentEditable={false}>{'\u2060'}</span>
     </span>
   );
 };

@@ -1,6 +1,6 @@
 import {
   createAutoCompleteMenuPlugin,
-  createAutoFormatCodeBlockPlugin,
+  createAutoFormatCodeLinePlugin,
   createAutoPairsPlugin,
   createCalloutPlugin,
   createCodeLinePlugin,
@@ -134,7 +134,7 @@ export const plugins = (
       createTAutoformatPlugin({
         options: { rules: autoformatRules },
       }),
-      createAutoFormatCodeBlockPlugin(),
+      createAutoFormatCodeLinePlugin(),
       createImportPlugin(interactions),
       createLiveConnectionPlugin(),
 

@@ -1,4 +1,4 @@
-import { Computer, getExprRef } from '@decipad/computer';
+import { Computer } from '@decipad/computer';
 import {
   ELEMENT_SMART_REF,
   ELEMENT_CODE_LINE,
@@ -51,7 +51,7 @@ export const insertSmartRefOrText = (
       id: nanoid(),
       type: ELEMENT_SMART_REF,
       blockId,
-      children: [{ text: getExprRef(blockId) }],
+      children: [{ text: '' }],
     };
     withoutNormalizing(editor, () => {
       const codeLineEntry =
@@ -72,11 +72,9 @@ export const insertSmartRefOrText = (
       if (rest && refEntry) {
         const [, refPath] = refEntry;
         const restPath = [...refPath.slice(0, -1), refPath[refPath.length - 1]];
-        setTimeout(() => {
-          insertText(editor, `${rest} `, { at: restPath });
-          const newSel = getEndPoint(editor, restPath);
-          setSelection(editor, { focus: newSel, anchor: newSel });
-        }, 0);
+        insertText(editor, `${rest} `, { at: restPath });
+        const newSel = getEndPoint(editor, restPath);
+        setSelection(editor, { focus: newSel, anchor: newSel });
       }
     });
   } else {

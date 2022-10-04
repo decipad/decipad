@@ -21,6 +21,7 @@ import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 import { isElementOfType } from './isElementOfType';
 import { findWordStart, nextIsWordChar } from './autoComplete';
 import { filterDecorate } from './filterDecorate';
+import { getCodeLineSource } from './getCodeLineSource';
 import { memoizeDecorate } from './memoizeDecorate';
 
 const isNotExpreRef = (range: RangeWithVariableInfo) => {
@@ -35,6 +36,7 @@ interface SubNode {
 
 const simpleRangeToSubNodeRange = (range: Range, subNodes: SubNode[]) => {
   const subNode = subNodes
+    .slice()
     .reverse()
     .find((node: SubNode) => node.start <= range.anchor.offset);
 
@@ -141,7 +143,7 @@ export const decorateCode = (
           }
         }
 
-        const sourceString = getNodeString(node);
+        const sourceString = getCodeLineSource(node);
         const sourceStrings = node.children.map((c) =>
           isElementOfType(c, ELEMENT_SMART_REF) ? '' : getNodeString(c)
         );
