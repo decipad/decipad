@@ -3,17 +3,24 @@ import {
   DisplayElement,
   ELEMENT_CODE_LINE,
   ELEMENT_DISPLAY,
+  MyElement,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, useNodeText } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useEditorChangeState } from '@decipad/react-contexts';
 import { CodeLine as UICodeLine } from '@decipad/ui';
-import { findNodePath, insertNodes } from '@udecode/plate';
+import {
+  findNodePath,
+  insertNodes,
+  getNextNode,
+  isElement,
+  getPreviousNode,
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { ReactEditor, useSelected } from 'slate-react';
 import { useCallback } from 'react';
-import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
@@ -27,6 +34,22 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const editor = useTEditorRef();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
   const isEmpty = !codeLineContent.trim();
+
+  const siblingCodeLines = useEditorChangeState(
+    (ed) => ({
+      hasNext:
+        getNextNode<MyElement>(ed, {
+          at: ReactEditor.findPath(ed as ReactEditor, element),
+          match: isElement,
+        })?.[0]?.type === ELEMENT_CODE_LINE,
+      hasPrevious:
+        getPreviousNode<MyElement>(ed, {
+          at: ReactEditor.findPath(ed as ReactEditor, element),
+          match: isElement,
+        })?.[0]?.type === ELEMENT_CODE_LINE,
+    }),
+    { hasNext: false, hasPrevious: false }
+  );
 
   useCodeLineClickReference(editor, selected, codeLineContent);
 
@@ -81,6 +104,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           onClickedResult={
             isFlagEnabled('RESULT_WIDGET') ? onClickedResult : undefined
           }
+          hasNextSibling={siblingCodeLines?.hasNext}
+          hasPreviousSibling={siblingCodeLines?.hasPrevious}
         >
           {children}
         </UICodeLine>
