@@ -8,7 +8,7 @@ export const IntercomProvider: FC<{ readonly children: ReactNode }> = ({
   const session = useSession();
   return (
     <Provider
-      appId={process.env.REACT_APP_INTERCOM_APP_ID! ?? 'nzm7wwce'} // TODO set variable locally and on CI and GitHub secrets
+      appId={process.env.REACT_APP_INTERCOM_APP_ID!}
       autoBoot
       autoBootProps={{
         email: session.data?.user.email,
