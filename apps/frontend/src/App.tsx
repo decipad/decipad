@@ -1,6 +1,6 @@
 import { FC, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { notebooks, playground, workspaces } from '@decipad/routing';
+import { docs, notebooks, playground, workspaces } from '@decipad/routing';
 import { HelpMenu } from '@decipad/ui';
 import { useIntercom } from 'react-use-intercom';
 import { useSession } from 'next-auth/react';
@@ -65,7 +65,7 @@ export const App: FC = () => {
       {session.status === 'authenticated' && (
         <HelpMenu
           discordUrl="https://discord.com/invite/HwDMqwbGmc"
-          docsUrl="https://alpha.decipad.com/docs"
+          docsUrl={docs({}).$}
           onSelectSupport={show}
         />
       )}
