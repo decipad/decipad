@@ -70,6 +70,7 @@ export const connectEditorChangesToComputer = (
     for (const op of operations) {
       switch (op.type) {
         case 'insert_node':
+        case 'move_node':
           // do nothing
           break;
         case 'insert_text':
@@ -80,9 +81,6 @@ export const connectEditorChangesToComputer = (
         case 'split_node':
           clearLocation(op.path);
           break;
-        case 'move_node':
-          clearLocation(op.path);
-          clearLocation(op.newPath);
       }
     }
 
