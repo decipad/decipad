@@ -5,7 +5,7 @@ sidebar_position: 5
 # Create an Input
 
 Inputs are no code blocks that everyone can interact with. <br></br>
-They are useful to create notebooks with an assumption that readers can explore.
+They allow you create notebooks with assumptions that readers can explore.
 ## Create a New Input
 
 To add a new input to your notebook:
@@ -20,6 +20,8 @@ Alternatively, to add an input with the keyboard, open up the block menu by typi
 Number Inputs create a number that you or anyone reading the notebook can update. 
 
 * To **create a new number input**, click the `+` button next to an empty line, and select `Number`from the menu.
+
+<br></br>
 
 ## Slider Input
 

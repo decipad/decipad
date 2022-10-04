@@ -15,3 +15,11 @@ Make your notebook public, so anyone with a link can access it.
 Make your notebook private again, so anyone with a link won't have access to it.
 
 * To **make a notebok private** again, open the Notebook you want to make private. Click the `Share` button on top right and **Disable** the `Share public link` switch.
+
+
+
+<br></br>
+
+---
+# Continue Exploring:
+- Check our [gallery](/docs/gallery) of published notebooks

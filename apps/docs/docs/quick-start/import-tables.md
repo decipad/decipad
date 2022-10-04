@@ -4,7 +4,7 @@ sidebar_position: 7
 
 # Importing Data into Decipad
 
-Instead of creating tables from scratch, you can import tables already populated with data.
+Import tables already populated with data.
 
 
 ## Import data
@@ -20,9 +20,3 @@ Google Sheet CSV Files
 
 Google Sheets CSV Files
 
-
-<br></br>
-
----
-# Continue Exploring:
-- Check [the section about lists](/docs/basic-concepts/lists) to learn more.

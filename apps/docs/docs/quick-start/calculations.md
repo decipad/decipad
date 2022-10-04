@@ -129,4 +129,4 @@ NameSomethingInDecipad = 300
 
 ## Table Calculations
 
-You can also create calculations on Tables. See how to [Create a Table](/doc/quick-start/tables).
+You can also create calculations on Tables. See how to [Create a Table](/docs/quick-start/tables).

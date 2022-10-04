@@ -36,7 +36,7 @@ You can place two types of blocks on your notebook. There are the blocks you can
 
 Data blocks allow you to play with numbers and data, here's a list of them:
 
-- [Widgets](widgets)
+- [Inputs](inputs)
 - [Tables](tables)
 
 ### Narrative blocks

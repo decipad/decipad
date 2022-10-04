@@ -5,10 +5,9 @@ hide_table_of_contents: false
 
 # Keyboard Shortcuts
 
-## Markdown Support
+Decipad has several keyboard shortcuts to make editing and writing faster.
 
-Decipad supports a number of markdown style shortcuts to make editing and writing faster. <br></br>
-Take a look at the supported shortcuts:
+## Markdown Support
 
 ### 1. Shortcuts to Create Block
 
