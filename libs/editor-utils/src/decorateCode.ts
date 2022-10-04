@@ -28,20 +28,30 @@ const isNotExpreRef = (range: RangeWithVariableInfo) => {
 };
 
 interface SubNode {
-  start: number
-  path: number[],
-  length: number
+  start: number;
+  path: number[];
+  length: number;
 }
 
 const simpleRangeToSubNodeRange = (range: Range, subNodes: SubNode[]) => {
-  const subNode = subNodes.reverse().find((node: SubNode) => node.start <= range.anchor.offset);
-  
+  const subNode = subNodes
+    .reverse()
+    .find((node: SubNode) => node.start <= range.anchor.offset);
+
   if (subNode) {
-    range.anchor = {path: subNode.path, offset: range.anchor.offset - subNode.start};
-    range.focus =  {path: subNode.path, offset: range.focus.offset - subNode.start + length};
+    /* eslint-disable-next-line no-param-reassign */
+    range.anchor = {
+      path: subNode.path,
+      offset: range.anchor.offset - subNode.start,
+    };
+    /* eslint-disable-next-line no-param-reassign */
+    range.focus = {
+      path: subNode.path,
+      offset: range.focus.offset - subNode.start + subNode.length,
+    };
   }
   return range;
-}
+};
 
 const subNodeCoords = (entry: MyElementEntry): SubNode[] => {
   const [node, path] = entry;
@@ -55,9 +65,11 @@ const subNodeCoords = (entry: MyElementEntry): SubNode[] => {
     offset += getNodeString(child).length;
     return sn;
   });
-}
+};
 
-export const decorateCode = (elementType: typeof ELEMENT_CODE_LINE | typeof ELEMENT_TABLE_COLUMN_FORMULA ): MyDecorate =>
+export const decorateCode = (
+  elementType: typeof ELEMENT_CODE_LINE | typeof ELEMENT_TABLE_COLUMN_FORMULA
+): MyDecorate =>
   filterDecorate(
     memoizeDecorate((editor: MyEditor): MyDecorateEntry => {
       const syntaxErrorDecorations = (
@@ -74,17 +86,17 @@ export const decorateCode = (elementType: typeof ELEMENT_CODE_LINE | typeof ELEM
         [, path]: MyNodeEntry,
         source: string[]
       ): Range[] => {
-          //const ranges = [];
-          const ranges = source.flatMap((s, i) => {
-            return getVariableRanges(s, [...path, i], nodeId).map((range) => ({
+        // const ranges = [];
+        const ranges = source.flatMap((s, i) => {
+          return getVariableRanges(s, [...path, i], nodeId)
+            .map((range) => ({
               ...range,
               [DECORATE_CODE_VARIABLE]: true,
             }))
             .filter(isNotExpreRef);
-          })
-          return ranges;
-    };
-
+        });
+        return ranges;
+      };
 
       const autoCompleteMenuDecoration = (
         [, path]: MyNodeEntry,
@@ -113,8 +125,6 @@ export const decorateCode = (elementType: typeof ELEMENT_CODE_LINE | typeof ELEM
         return [];
       };
 
-
-
       const decorate = (entry: MyElementEntry): Range[] => {
         const [node, path] = entry;
         if (node.type !== elementType) {
@@ -132,11 +142,15 @@ export const decorateCode = (elementType: typeof ELEMENT_CODE_LINE | typeof ELEM
         }
 
         const sourceString = getNodeString(node);
-        const sourceStrings = node.children.map(c => isElementOfType(c, ELEMENT_SMART_REF) ? '' : getNodeString(c));
+        const sourceStrings = node.children.map((c) =>
+          isElementOfType(c, ELEMENT_SMART_REF) ? '' : getNodeString(c)
+        );
         const subNodes = subNodeCoords(entry);
 
         const decorations: TRange[] = [
-          ...syntaxErrorDecorations(entry, sourceString).map(range => simpleRangeToSubNodeRange(range, subNodes)),
+          ...syntaxErrorDecorations(entry, sourceString).map((range) =>
+            simpleRangeToSubNodeRange(range, subNodes)
+          ),
           ...variableDecorations(nodeId, entry, sourceStrings),
           ...autoCompleteMenuDecoration(entry, sourceString),
         ];
