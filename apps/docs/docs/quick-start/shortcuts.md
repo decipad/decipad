@@ -7,7 +7,7 @@ hide_table_of_contents: false
 
 Decipad has several keyboard shortcuts to make editing and writing faster.
 
-## Markdown Support
+## Markdown
 
 ### 1. Shortcuts to Create Block
 
