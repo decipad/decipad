@@ -96,6 +96,14 @@ type TimeUnit =
   | 'utcyearmonthdatehoursminutes'
   | 'utcyearmonthdatehoursminutesseconds';
 
+type Axis =
+  | undefined
+  | {
+      grid?: boolean;
+      gridDash?: number[];
+      gridColor?: string;
+    };
+
 type EncodingSpec =
   | undefined
   | {
@@ -111,6 +119,7 @@ type EncodingSpec =
         domainMin?: number;
         domainMax?: number;
       };
+      axis: Axis;
     };
 type EncodingKey = 'x' | 'y' | 'size' | 'color' | 'theta';
 
@@ -120,6 +129,14 @@ const displayPropsToEncoding: Record<string, EncodingKey> = {
   sizeColumnName: 'size',
   colorColumnName: 'color',
   thetaColumnName: 'theta',
+};
+
+const hasGrid: Record<EncodingKey, boolean> = {
+  x: false,
+  y: true,
+  size: false,
+  color: false,
+  theta: false,
 };
 
 const relevantDataDisplayProps: Array<keyof DisplayProps> = Object.keys(
@@ -187,8 +204,10 @@ function columnTitle(
 export function encodingFor(
   computer: Computer,
   columnName: string,
-  columnType: SerializedType
+  columnType: SerializedType,
+  grid: boolean
 ): EncodingSpec {
+  console.log('encodingFor', grid);
   const type = encodingTypeForColumnType(columnType);
   const spec: EncodingSpec = {
     field: columnName,
@@ -196,13 +215,17 @@ export function encodingFor(
     title: columnTitle(computer, columnName, columnType),
     timeUnit:
       columnType.kind === 'date' ? displayTimeUnitType(columnType) : undefined,
+    axis: {
+      grid,
+      gridDash: [2, 2],
+      gridColor: '#AAB1BD',
+    },
   };
 
   if (type === 'nominal') {
     // remove sort
     spec.sort = null;
   }
-
   return spec;
 }
 
@@ -233,7 +256,13 @@ export function specFromType(
       if (columnType) {
         const channelKey = displayPropsToEncoding[specPropName];
         // eslint-disable-next-line no-param-reassign
-        encodings[channelKey] = encodingFor(computer, columnName, columnType);
+        console.log(channelKey);
+        encodings[channelKey] = encodingFor(
+          computer,
+          columnName,
+          columnType,
+          hasGrid[channelKey]
+        );
       }
 
       return encodings;

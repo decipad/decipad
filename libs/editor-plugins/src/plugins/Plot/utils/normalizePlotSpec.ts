@@ -59,7 +59,6 @@ export const normalizePlotSpec = (
   if (!spec.config.axis) {
     spec.config.axis = {
       titleColor: '#999',
-      gridColor: '#eee',
     };
   }
   if (!spec.config.style) {
