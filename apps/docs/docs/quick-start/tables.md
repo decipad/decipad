@@ -7,6 +7,8 @@ toc_min_heading_level: 2
 
 Tables organize your numbers and help you create calculations quickly.
 
+## Create a new Table
+
 To add a new table to your notebook:
 1. Click the `+` button next to an empty line,
 2. Select `Table` from the menu. 

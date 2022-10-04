@@ -88,12 +88,12 @@ const groups = [
     items: dataItems,
   },
   {
-    title: 'Widgets',
+    title: 'Inputs',
     items: [
       {
-        command: 'input',
-        title: 'Input',
-        description: 'A value that others can interact with',
+        command: 'number',
+        title: 'Number',
+        description: 'A value everyone can interact with',
         icon: <Input />,
         enabled: true,
         extraSearchTerms: ['input', 'number', 'publish'],
@@ -109,7 +109,7 @@ const groups = [
       {
         command: 'slider',
         title: 'Slider',
-        description: 'A number attached to a slider that others can adjust',
+        description: 'A slider everyone can adjust',
         icon: <Slider />,
         enabled: true,
         extraSearchTerms: ['input', 'number', 'slider', 'publish'],
