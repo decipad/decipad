@@ -154,8 +154,7 @@ export type VariableSliderElement = VariableBaseElement<
 
 export type VariableDefinitionElement =
   | VariableExpressionElement
-  | VariableSliderElement
-  | DisplayElement;
+  | VariableSliderElement;
 
 export type InteractiveElement =
   | DeprecatedTableInputElement
