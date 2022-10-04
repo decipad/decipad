@@ -23,8 +23,8 @@ import {
   handleSelectedStyles,
   resizableSelectedStyles,
   resizableStyles,
-  rootStyles,
 } from '../MediaEmbed/styles';
+import { Div, FigCaption } from '../../utils/resizing';
 
 export const imgStyles = css({
   display: 'block',
@@ -65,7 +65,7 @@ export const Image: ImageComponent = ({
       content={<FloatingMedia pluginKey={pluginKey} />}
       floatingOptions={mediaFloatingOptions}
     >
-      <Media.Root css={rootStyles} {...(props as any)}>
+      <Media.Root {...(props as any)}>
         <Draggable
           blockKind="media"
           element={element as ImageElement}
@@ -91,11 +91,16 @@ export const Image: ImageComponent = ({
               }}
               readOnly={readOnly}
               minWidth={150}
+              as={Div}
             >
               <PlateImage css={imgStyles} />
             </Resizable>
 
-            <Caption.Root css={captionStyles} readOnly={readOnly}>
+            <Caption.Root
+              css={captionStyles}
+              readOnly={readOnly}
+              as={FigCaption}
+            >
               <Caption.Textarea
                 readOnly={readOnly}
                 css={captionTextareaStyles}
