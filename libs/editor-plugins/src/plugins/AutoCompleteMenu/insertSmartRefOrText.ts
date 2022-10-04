@@ -5,6 +5,7 @@ import {
   MyEditor,
   SmartRefElement,
 } from '@decipad/editor-types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   findNode,
   getChildren,
@@ -45,7 +46,7 @@ export const insertSmartRefOrText = (
 ) => {
   const { baseRef, rest } = parseIdentifier(identifier);
   const blockId = computer.getVarBlockId(baseRef);
-  if (blockId) {
+  if (blockId && isFlagEnabled('EXPR_REFS')) {
     const smartRef: SmartRefElement = {
       id: nanoid(),
       type: ELEMENT_SMART_REF,
