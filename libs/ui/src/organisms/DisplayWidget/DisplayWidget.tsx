@@ -52,11 +52,13 @@ const textWrapperStyles = css({
 });
 
 const iconStyles = css({
-  display: 'flex',
+  display: 'grid',
   justifyContent: 'center',
   alignItems: 'center',
-  height: 24,
-  width: 24,
+  '> svg': {
+    height: 24,
+    width: 24,
+  },
 });
 
 interface DropdownWidgetOptions {
