@@ -45,6 +45,7 @@
       "@decipad/computer": ["libs/computer/src/index.ts"],
       "@decipad/config": ["libs/config/src/index.ts"],
       "@decipad/docsync": ["libs/docsync/src/index.ts"],
+      "@decipad/docsync/utils": ["libs/docsync/src/utils/index.ts"],
       "@decipad/dom-test-utils": ["libs/dom-test-utils/src/index.ts"],
       "@decipad/dynamodb-lock": ["libs/dynamodb-lock/src/index.ts"],
       "@decipad/editor": ["libs/editor/src/index.tsx"],

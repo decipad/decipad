@@ -14,6 +14,7 @@
     { "path": "../format" },
     { "path": "../fraction" },
     { "path": "../parse" },
-    { "path": "../fnqueue" }
+    { "path": "../fnqueue" },
+    { "path": "../docsync" }
   ]
 }

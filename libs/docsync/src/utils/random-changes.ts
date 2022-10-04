@@ -35,7 +35,10 @@ export async function randomChangesToEditors(
   );
 }
 
-async function randomChangesToEditor(editor: MyEditor, changeCount: number) {
+export async function randomChangesToEditor(
+  editor: MyEditor,
+  changeCount: number
+) {
   for (let i = 0; i < changeCount; i += 1) {
     // simulation
     // eslint-disable-next-line no-await-in-loop
