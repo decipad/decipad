@@ -47,6 +47,8 @@ When you use the slider on your models, everyone will be able to play around wit
 ---
 # Continue Exploring:
 
+Check how inputs work on a real model:
+
 1.  Access this example Notebook: [Simple Cashflow](https://alpha.decipad.com/n/Simple-Cashflow%3Ak1Zw0l2QmvbU5DIJ_XWxu?secret=vgzyDwDdJhTNN1SccetIe)
 2.  Update the _InitialInvestment_ input widget from 100£ to 200£;
 3.  Check how the loan amount that you need to quick-start your business changes from 500£ to 400£ at the end of the notebook;

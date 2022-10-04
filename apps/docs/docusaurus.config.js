@@ -122,6 +122,14 @@ const config = {
                 label: 'Getting Started',
                 to: '/docs/quick-start/get-started-with-decipad',
               },
+              {
+                label: 'Create a Notebook',
+                to: '/docs/quick-start/notebooks',
+              },
+              {
+                label: 'Create a Table',
+                to: '/docs/quick-start/table',
+              },
             ],
           },
           {
