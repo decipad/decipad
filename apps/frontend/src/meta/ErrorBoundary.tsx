@@ -16,7 +16,6 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({
   const [previousErrorDate, setPreviousErrorDate] = useState<
     number | undefined
   >();
-
   const onError = useCallback(
     (error: Error) => {
       setPreviousErrorDate(Date.now());
@@ -33,17 +32,10 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({
     [previousErrorDate]
   );
 
-  const fallbackRender = useCallback(() => {
-    if (previousErrorDate && Date.now() - previousErrorDate < 1000) {
-      return <ErrorPage Heading={Heading} />;
-    }
-    return <>{children}</>;
-  }, [Heading, children, previousErrorDate]);
-
   return (
     <ReactErrorBoundary
       onError={onError}
-      fallbackRender={fallbackRender}
+      fallbackRender={() => <ErrorPage Heading={Heading} />}
       resetKeys={[errorCount]}
     >
       {children}

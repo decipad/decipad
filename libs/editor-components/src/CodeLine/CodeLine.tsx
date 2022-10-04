@@ -31,26 +31,26 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE);
 
   const selected = useSelected();
-  const editor = useTEditorRef();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
   const isEmpty = !codeLineContent.trim();
 
   const siblingCodeLines = useEditorChangeState(
-    (ed) => ({
+    (editor) => ({
       hasNext:
-        getNextNode<MyElement>(ed, {
-          at: ReactEditor.findPath(ed as ReactEditor, element),
+        getNextNode<MyElement>(editor, {
+          at: ReactEditor.findPath(editor as ReactEditor, element),
           match: isElement,
         })?.[0]?.type === ELEMENT_CODE_LINE,
       hasPrevious:
-        getPreviousNode<MyElement>(ed, {
-          at: ReactEditor.findPath(ed as ReactEditor, element),
+        getPreviousNode<MyElement>(editor, {
+          at: ReactEditor.findPath(editor as ReactEditor, element),
           match: isElement,
         })?.[0]?.type === ELEMENT_CODE_LINE,
     }),
     { hasNext: false, hasPrevious: false }
   );
 
+  const editor = useTEditorRef();
   useCodeLineClickReference(editor, selected, codeLineContent);
 
   const computer = useComputer();
