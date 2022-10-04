@@ -1,5 +1,5 @@
 export * from './AutoCompleteMenu';
-export * from './AutoFormatCodeBlock/createAutoFormatCodeBlockPlugin';
+export * from './AutoFormatCodeLine/createAutoFormatCodeLinePlugin';
 export * from './AutoPairs/createAutoPairsPlugin';
 export * from './Callout';
 export * from './CodeLine';
