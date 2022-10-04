@@ -114,7 +114,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           </div>
         )}
       </div>
-      {openMenu && (
+      {openMenu && !readOnly && (
         <AutoCompleteMenu
           top={false}
           rounded={true}
