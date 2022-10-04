@@ -1,12 +1,5 @@
 import { css } from '@emotion/react';
-import {
-  ReactNode,
-  Children,
-  FC,
-  createContext,
-  useContext,
-  ReactElement,
-} from 'react';
+import { ReactNode, FC, createContext, useContext, ReactElement } from 'react';
 import { isElement } from 'react-is';
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
 
@@ -171,12 +164,7 @@ export const MenuList = ({
               side={side}
               sideOffset={sideOffset}
             >
-              {Children.map(children, (child) => {
-                if (child == null) {
-                  return null;
-                }
-                return child;
-              })}
+              {children}
             </DropdownMenuContentElement>
           </div>
         </DropdownMenuPortalElement>

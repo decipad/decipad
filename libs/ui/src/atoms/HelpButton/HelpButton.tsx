@@ -2,19 +2,31 @@ import { css } from '@emotion/react';
 import { MouseEventHandler } from 'react';
 import { QuestionMark } from '../../icons';
 import { cssVar, p13Medium } from '../../primitives';
+import { Tooltip } from '..';
 
 const styles = css(p13Medium, {
+  boxShadow: `0px 2px 24px -4px rgba(36, 36, 41, 0.06)`,
+  border: `1px solid ${cssVar('highlightColor')}`,
+  borderRadius: '8px',
+  padding: '4px',
+
+  backgroundColor: cssVar('backgroundColor'),
+
+  fontWeight: 900,
+});
+
+const innerStyles = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
 
-  boxShadow: `0px 2px 24px -4px rgba(36, 36, 41, 0.06)`,
-  border: `1px solid ${cssVar('highlightColor')}`,
-  borderRadius: '8px',
-  height: '40px',
-  width: '40px',
+  borderRadius: '6px',
+  height: '32px',
+  width: '32px',
 
-  fontWeight: 900,
+  'button:hover > &': {
+    backgroundColor: cssVar('highlightColor'),
+  },
 });
 
 interface HelpButtonProps {
@@ -25,8 +37,16 @@ export const HelpButton = ({
   onClick,
 }: HelpButtonProps): ReturnType<React.FC> => {
   return (
-    <button css={styles} onClick={onClick}>
-      <QuestionMark />
-    </button>
+    <Tooltip
+      trigger={
+        <button css={styles} onClick={onClick}>
+          <span css={innerStyles}>
+            <QuestionMark />
+          </span>
+        </button>
+      }
+    >
+      Help and resources ✨
+    </Tooltip>
   );
 };
