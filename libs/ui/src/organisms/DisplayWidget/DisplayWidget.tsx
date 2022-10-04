@@ -71,7 +71,7 @@ interface DisplayWidgetDropdownProps {
   readonly onChangeOpen: (arg0: boolean) => void;
   readonly selectedId: string;
   readonly setSelectedId: (arg0: string) => void;
-  readonly lineResult: IdentifiedResult | IdentifiedError | null;
+  readonly lineResult?: IdentifiedResult | IdentifiedError;
   readonly result: string | null;
   readonly readOnly: boolean;
   readonly children: ReactNode;
@@ -106,7 +106,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         data-testid="result-widget"
       >
         <span css={[p32Medium, !lineResult?.result && { color: grey400.rgb }]}>
-          0
+          {lineResult?.result ? formatResultPreview(lineResult.result) : '0'}
         </span>
         {!readOnly && (
           <div css={{ width: 20, height: 20 }}>
