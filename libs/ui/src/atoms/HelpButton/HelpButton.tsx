@@ -27,6 +27,11 @@ const innerStyles = css({
   'button:hover > &': {
     backgroundColor: cssVar('highlightColor'),
   },
+
+  '> svg': {
+    width: '16px',
+    height: '16px',
+  },
 });
 
 interface HelpButtonProps {
