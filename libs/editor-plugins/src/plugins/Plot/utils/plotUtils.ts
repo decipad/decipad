@@ -62,6 +62,7 @@ interface PlotConfig {
   mark?: {
     stroke?: string;
     fill?: string;
+    strokeWidth?: number;
   };
 }
 
@@ -77,15 +78,25 @@ type Interpolate =
   | 'cardinal'
   | 'cardinal-closed'
   | 'bundle';
+
+type Point =
+  | boolean
+  | {
+      filled?: boolean;
+      fill?: string;
+      size?: number;
+      strokeWidth?: number;
+    };
+
 export interface PlotSpec {
   mark: {
     type: PlotElement['markType'];
     tooltip: boolean;
     cornerRadiusEnd?: number;
     interpolate?: Interpolate;
-    point?: boolean;
     theta?: number;
     innerRadius?: number;
+    point?: Point;
   };
   data: { name: 'table' };
   encoding: Record<EncodingKey, EncodingSpec>;
@@ -117,6 +128,9 @@ type Axis =
       gridColor?: string;
       labelAngle?: number;
       labelBaseline?: string;
+      labelColor?: string;
+      labelFontSize?: number;
+      labelFontWeight?: number;
     };
 
 type EncodingSpec =
@@ -280,6 +294,11 @@ export function specFromType(
     encoding.y.axis.labelAngle = 0;
     encoding.y.axis.labelBaseline = 'bottom';
   }
+  if (encoding.x && encoding.x.axis) {
+    encoding.x.axis.labelColor = '#777E89';
+    encoding.x.axis.labelFontSize = 14;
+    encoding.x.axis.labelFontWeight = 700;
+  }
   if (displayProps.markType !== 'bar' && displayProps.markType !== 'arc') {
     encoding.color = undefined;
   }
@@ -307,10 +326,11 @@ export function specFromType(
           displayProps.markType === 'bar' || displayProps.markType === 'area'
             ? 'rgba(69, 195, 235)'
             : undefined,
+        strokeWidth: 6,
       },
       axis: {
         gridColor: '#AAB1BD',
-        gridDash: [2, 2],
+        gridDash: [5, 5],
         labelColor: '#AAB1BD',
         domainColor: '#AAB1BD',
         domainOpacity: 0,

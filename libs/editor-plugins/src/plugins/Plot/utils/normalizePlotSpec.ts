@@ -33,17 +33,22 @@ export const normalizePlotSpec = (
 
   if (spec.mark.type === 'line' || spec.mark.type === 'area') {
     if (!spec.mark.point) {
-      spec.mark.point = true;
+      spec.mark.point = {
+        filled: false,
+        fill: 'white',
+        size: 140,
+        strokeWidth: 5,
+      };
     }
-    if (!spec.mark.interpolate) {
-      spec.mark.interpolate = 'linear';
-    }
-    if (spec.encoding.color) {
-      spec.encoding.color = undefined;
-    }
-    if (spec.encoding.size) {
-      spec.encoding.size = undefined;
-    }
+    // if (!spec.mark.interpolate) {
+    //   spec.mark.interpolate = 'linear';
+    // }
+    // if (spec.encoding.color) {
+    //   spec.encoding.color = undefined;
+    // }
+    // if (spec.encoding.size) {
+    //   spec.encoding.size = undefined;
+    // }
   }
 
   if (spec.mark.type === 'bar' && !spec.mark.cornerRadiusEnd) {
@@ -78,7 +83,7 @@ export const normalizePlotSpec = (
   if (spec.encoding.color) {
     if (!spec.encoding.color.scale?.scheme) {
       spec.encoding.color.scale = {
-        scheme: 'accent',
+        scheme: 'deciblues',
       };
     }
   }
