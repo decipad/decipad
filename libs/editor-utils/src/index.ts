@@ -32,7 +32,7 @@ export * from './selectEventRange';
 export * from './isPath';
 export * from './countEditorChildren';
 export * from './relocateSelectionAfterRemoveIfNecessary';
-
+export * from './getRangeSafe';
 export * from './useElementMutatorCallback';
 export * from './useSelection';
 export * from './useElementAbove';
