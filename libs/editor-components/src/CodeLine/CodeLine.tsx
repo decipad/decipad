@@ -91,25 +91,28 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   );
 
   return (
-    <div {...attributes} id={lineId}>
-      <DraggableBlock blockKind="codeLine" element={element}>
-        <UICodeLine
-          highlight={selected}
-          result={lineResult}
-          placeholder="Distance = 60 km/h * Time"
-          syntaxError={syntaxError}
-          isEmpty={isEmpty}
-          onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
-          onDragStartCell={onDragStartTableCellResult(editor)}
-          onClickedResult={
-            isFlagEnabled('RESULT_WIDGET') ? onClickedResult : undefined
-          }
-          hasNextSibling={siblingCodeLines?.hasNext}
-          hasPreviousSibling={siblingCodeLines?.hasPrevious}
-        >
-          {children}
-        </UICodeLine>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock
+      blockKind="codeLine"
+      element={element}
+      {...attributes}
+      id={lineId}
+    >
+      <UICodeLine
+        highlight={selected}
+        result={lineResult}
+        placeholder="Distance = 60 km/h * Time"
+        syntaxError={syntaxError}
+        isEmpty={isEmpty}
+        onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
+        onDragStartCell={onDragStartTableCellResult(editor)}
+        onClickedResult={
+          isFlagEnabled('RESULT_WIDGET') ? onClickedResult : undefined
+        }
+        hasNextSibling={siblingCodeLines?.hasNext}
+        hasPreviousSibling={siblingCodeLines?.hasPrevious}
+      >
+        {children}
+      </UICodeLine>
+    </DraggableBlock>
   );
 };
