@@ -40,15 +40,6 @@ export const normalizePlotSpec = (
         strokeWidth: 5,
       };
     }
-    // if (!spec.mark.interpolate) {
-    //   spec.mark.interpolate = 'linear';
-    // }
-    // if (spec.encoding.color) {
-    //   spec.encoding.color = undefined;
-    // }
-    // if (spec.encoding.size) {
-    //   spec.encoding.size = undefined;
-    // }
   }
 
   if (spec.mark.type === 'bar' && !spec.mark.cornerRadiusEnd) {
@@ -83,7 +74,7 @@ export const normalizePlotSpec = (
   if (spec.encoding.color) {
     if (!spec.encoding.color.scale?.scheme) {
       spec.encoding.color.scale = {
-        scheme: 'deciblues',
+        scheme: 'sameblue',
       };
     }
   }

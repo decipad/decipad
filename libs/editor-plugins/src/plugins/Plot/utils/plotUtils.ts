@@ -50,15 +50,7 @@ interface PlotConfig {
     stroke?: string;
     fill?: string;
   };
-  axis?: {
-    titleColor?: string;
-    gridColor?: string;
-    domainColor?: string;
-    domainOpacity?: number;
-    labelColor?: string;
-    labelAngle?: number;
-    gridDash?: Array<number>;
-  };
+  axis?: Axis;
   mark?: {
     stroke?: string;
     fill?: string;
@@ -128,9 +120,15 @@ type Axis =
       gridColor?: string;
       labelAngle?: number;
       labelBaseline?: string;
+      labelAlign?: string;
       labelColor?: string;
       labelFontSize?: number;
       labelFontWeight?: number;
+      labelBound?: boolean;
+      titleColor?: string;
+      domainColor?: string;
+      domainOpacity?: number;
+      label?: number;
     };
 
 type EncodingSpec =
@@ -292,7 +290,9 @@ export function specFromType(
   }
   if (encoding.y && encoding.y.axis) {
     encoding.y.axis.labelAngle = 0;
-    encoding.y.axis.labelBaseline = 'bottom';
+    encoding.y.axis.labelBaseline = 'line-bottom';
+    // encoding.y.axis.offset = -30;
+    encoding.y.axis.labelAlign = 'left';
   }
   if (encoding.x && encoding.x.axis) {
     encoding.x.axis.labelColor = '#777E89';
@@ -331,10 +331,12 @@ export function specFromType(
       axis: {
         gridColor: '#AAB1BD',
         gridDash: [5, 5],
-        labelColor: '#AAB1BD',
+        labelColor: '#D6D6D6',
         domainColor: '#AAB1BD',
         domainOpacity: 0,
         labelAngle: -45,
+        labelBound: true,
+        labelFontSize: 12,
       },
       autosize: 'fit',
     },
