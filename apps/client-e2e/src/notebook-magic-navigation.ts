@@ -23,10 +23,7 @@ describe('notebook navigation', () => {
     ).toBeTruthy();
   });
 
-  // skipped to unblock merging smart refs PR
-  // TODO: unskip in ENG-1246
-  /* eslint-disable-next-line jest/no-disabled-tests */
-  it.skip('goes all the way down to australia', async () => {
+  it('goes all the way down to australia', async () => {
     await keyPress('Enter');
     await keyPress('Enter');
     await keyPress('Enter');
