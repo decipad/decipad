@@ -44,6 +44,9 @@ export const normalizePlotSpec = (
 
   if (spec.mark.type === 'bar' && !spec.mark.cornerRadiusEnd) {
     spec.mark.cornerRadiusEnd = 4;
+    if (spec.encoding?.y?.axis) {
+      spec.encoding.y.axis.labelAlign = 'right';
+    }
   }
 
   if (!spec.config) {
