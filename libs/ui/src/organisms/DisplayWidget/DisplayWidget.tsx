@@ -31,7 +31,6 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
     fontSize: 24,
     minHeight: 44,
     height: '100%',
-    ...(!readOnly && { cursor: 'pointer' }),
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -42,6 +41,7 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
       ':hover': {
         backgroundColor: grey200.rgb,
       },
+      cursor: 'pointer',
     }),
   });
 
