@@ -31,7 +31,7 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
     fontSize: 24,
     minHeight: 44,
     height: '100%',
-    cursor: 'pointer',
+    ...(!readOnly && { cursor: 'pointer' }),
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
