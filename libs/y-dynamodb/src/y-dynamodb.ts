@@ -93,6 +93,7 @@ export class DynamodbPersistence extends Observable<string> {
       ExpressionAttributeValues: {
         ':id': this.name,
       },
+      ConsistentRead: true, // we need consistent reads to make sure we have all updates
     })) {
       if (docsyncUpdate && docsyncUpdate.data) {
         updates.push(Buffer.from(docsyncUpdate.data, 'base64'));
