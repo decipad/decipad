@@ -5,7 +5,7 @@ sidebar_position: 5
 # Create an Input
 
 Inputs are no code blocks that everyone can interact with. <br></br>
-They allow you create notebooks with assumptions that readers can explore.
+They allow you to create notebooks with assumptions that readers can explore.
 ## Create a New Input
 
 To add a new input to your notebook:

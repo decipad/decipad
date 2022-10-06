@@ -23,10 +23,10 @@ Decipad has several keyboard shortcuts to make editing and writing faster.
 ### 2. Shortcuts to Format Text
 
 - For **Italic**, wrap any words between `*` and `*` or `_` and `_`
-- For **Bold** wrap any words between `**` and `**`
-- For **Strikethrough**, wrap any words between `~~` and `~~`
+- For **Bold**, wrap any words between `**` and `**`
+- For **Strike-through**, wrap any words between `~~` and `~~`
 - For **Highlight**, wrap words between `==` and `==`
 - For **Inline Code**, wrap words between `` ` `` and `` ` ``
 - To create a** Magic Number**, wrap a variable name between `%`
 - For **a Link**, use the notation `[link name](url)`
-- To add an **Image**, use the notetion `![Alt text](https://media.giphy.com/media/krkrHAEodHgzP72rTI/giphy.gif)`
+- To add an **Image**, use the notation `![Alt text](https://media.giphy.com/media/krkrHAEodHgzP72rTI/giphy.gif)`
