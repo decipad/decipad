@@ -156,6 +156,7 @@ export class DynamodbPersistence extends Observable<string> {
         ExpressionAttributeValues: {
           ':id': this.name,
         },
+        ConsistentRead: true,
       })
     ).Items;
     if (updates.length > 1) {
@@ -165,10 +166,10 @@ export class DynamodbPersistence extends Observable<string> {
       const mergedSize = () => merged?.length ?? 0;
 
       const pushToDataBase = async () => {
-        if (merged) {
-          await this.storeUpdate(merged, 'compaction');
-        }
-        if (toDelete.length) {
+        if (toDelete.length > 1) {
+          if (merged) {
+            await this.storeUpdate(merged, 'compaction');
+          }
           await Promise.all(
             toDelete.map((update) =>
               data.docsyncupdates.delete(
