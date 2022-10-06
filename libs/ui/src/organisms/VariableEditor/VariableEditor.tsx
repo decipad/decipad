@@ -19,7 +19,9 @@ import { AvailableSwatchColor, baseSwatches, getTypeIcon } from '../../utils';
 
 const leftBarSize = 6;
 
-const wrapperStyles = (color: string) =>
+type Variant = Pick<ComponentProps<typeof VariableEditorMenu>, 'variant'>;
+
+const wrapperStyles = ({ variant }: Variant, color: string) =>
   css({
     // Because `borderImage` with a linear gradient and `borderRadius` cannot
     // work together, we mimic a border by setting a linear gradient in the
@@ -28,7 +30,9 @@ const wrapperStyles = (color: string) =>
     borderRadius: '8px',
     backgroundImage: `linear-gradient(${cssVar('backgroundColor')}, ${cssVar(
       'backgroundColor'
-    )}), linear-gradient(to right, ${color} 0%, ${grey300.rgb} 18.71%)`,
+    )}), linear-gradient(to right, ${
+      variant === 'display' ? grey300.rgb : color
+    } 0%, ${grey300.rgb} 18.71%)`,
     backgroundOrigin: 'border-box',
     backgroundClip: 'content-box, border-box',
 
@@ -58,9 +62,7 @@ const headerWrapperStyles = css({
   gap: '4px',
 });
 
-const iconWrapperStyles = ({
-  variant,
-}: Pick<ComponentProps<typeof VariableEditorMenu>, 'variant'>) =>
+const iconWrapperStyles = ({ variant }: Variant) =>
   css(setCssVar('currentTextColor', cssVar('weakTextColor')), {
     display: 'grid',
     height: '20px',
@@ -73,9 +75,7 @@ const iconWrapperStyles = ({
     }),
   });
 
-const buttonWrapperStyles = ({
-  variant,
-}: Pick<ComponentProps<typeof VariableEditorMenu>, 'variant'>) =>
+const buttonWrapperStyles = ({ variant }: Variant) =>
   css({
     padding: '2px',
     flexShrink: 0,
@@ -92,9 +92,7 @@ const buttonWrapperStyles = ({
     }),
   });
 
-const variableNameStyles = (
-  props: Pick<ComponentProps<typeof VariableEditorMenu>, 'variant'>
-) =>
+const variableNameStyles = ({ variant }: Variant) =>
   css({
     alignSelf: 'start',
     flexGrow: 2,
@@ -110,7 +108,7 @@ const variableNameStyles = (
       top: 0,
       position: 'absolute',
       pointerEvents: 'none',
-      ...(props.variant !== 'display' && {
+      ...(variant !== 'display' && {
         color: 'white',
         background: `linear-gradient(
       90deg,
@@ -153,6 +151,7 @@ export const VariableEditor = ({
   return (
     <div
       css={wrapperStyles(
+        { variant: menuProps.variant },
         menuProps.variant === 'display' ? '#FFFFFF' : baseSwatches[color].rgb
       )}
     >
