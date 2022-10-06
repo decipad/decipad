@@ -31,6 +31,7 @@ const testChecklist: StarterChecklistType = {
   ],
   hidden: false,
   confettiUsed: false,
+  onStateChange: () => {},
 };
 
 it('renders the full checklist menu', () => {

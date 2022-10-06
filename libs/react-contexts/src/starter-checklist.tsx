@@ -13,6 +13,7 @@ import confetti from 'canvas-confetti';
 import { ElementKind } from '@decipad/editor-types';
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 import { cloneDeep } from 'lodash';
+import { noop } from '@decipad/utils';
 
 // Restrict to element kinds, or a pretend "duplicate notebook" component
 export type ComponentList = ElementKind | 'duplicateButton' | 'shareButton';
@@ -46,6 +47,7 @@ export interface StarterChecklistType {
   items: Array<ComponentProps>;
   hidden: boolean;
   confettiUsed: boolean;
+  onStateChange: (props: StarterChecklistStateChange) => void;
 }
 
 export type StarterChecklistActions =
@@ -59,12 +61,13 @@ const reducer = (
 ): StarterChecklistType => {
   const newState = cloneDeep(state);
 
-  let item;
+  let item: ComponentProps | undefined;
   switch (action.type) {
     case 'element interaction':
       item = newState.items.find((i) => i.id === action.id);
       if (!item || item.state) return state;
       item.state = true;
+
       break;
 
     case 'element creation':
@@ -82,7 +85,12 @@ const reducer = (
   if (newState.items.filter((n) => n.state).length === newState.items.length) {
     newState.confettiUsed = true;
   }
-
+  if (item) {
+    newState.onStateChange({
+      type: 'newGoal',
+      goalName: item.text,
+    });
+  }
   return newState;
 };
 
@@ -121,6 +129,7 @@ const initialValue: StarterChecklistType = {
   ],
   hidden: false,
   confettiUsed: false,
+  onStateChange: noop,
 };
 
 const StarterContext = createContext<{
@@ -157,6 +166,8 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
     initialValue,
     (startingState) => {
       const newStarting = { ...startingState };
+      newStarting.onStateChange = onStateChange;
+
       let counter = 0;
       for (const item of Object.values(newStarting.items)) {
         if (initialState.goals.includes(item.text)) {
@@ -204,21 +215,6 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
     (clientEvent: ClientEvent) => {
       if (!loaded) return;
 
-      const changeChecklist = (
-        id: number,
-        type: StarterChecklistActions,
-        text: ChecklistGoals
-      ) => {
-        checklistDispatch({
-          id,
-          type,
-        });
-        onStateChange({
-          type: 'newGoal',
-          goalName: text,
-        });
-      };
-
       if (clientEvent.type === 'action') {
         if (clientEvent.action === 'element interaction') {
           const item = checklist.items.find((i) => {
@@ -236,7 +232,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
           });
           if (!item) return;
 
-          changeChecklist(item.id, clientEvent.action, item.text);
+          checklistDispatch({ id: item.id, type: clientEvent.action });
         } else if (clientEvent.action === 'element creation') {
           const item = checklist.items.find(
             (i) =>
@@ -244,12 +240,12 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
           );
           if (!item) return;
 
-          changeChecklist(item.id, clientEvent.action, item.text);
+          checklistDispatch({ id: item.id, type: clientEvent.action });
         }
       }
       analytics(clientEvent);
     },
-    [analytics, loaded, checklist.items, onStateChange]
+    [analytics, loaded, checklist.items]
   );
 
   const hideChecklist = useCallback(() => {

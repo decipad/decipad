@@ -28,6 +28,7 @@ const args: StarterChecklistProps = {
       },
     ],
     confettiUsed: false,
+    onStateChange: () => {},
     hidden: false,
   },
   onHideChecklist: noop,
