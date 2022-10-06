@@ -14,7 +14,7 @@ type MenuItem = Parameters<
   NonNullable<ComponentProps<typeof UIAutoCompleteMenu>['onExecuteItem']>
 >[0];
 
-export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
+export const AutoCompleteMenu: PlateComponent = ({ attributes, children }) => {
   const computer = useComputer();
   const selected = useSelected();
   const focused = useFocused();
@@ -85,10 +85,11 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes }) => {
             identifiers={identifiers}
             onExecuteItem={onExecuteItem}
           />
+          {children}
         </span>
       );
     }
   }
 
-  return null;
+  return <span {...attributes}>{children}</span>;
 };
