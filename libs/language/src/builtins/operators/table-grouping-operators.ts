@@ -16,7 +16,7 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
     functorNoAutomap: ([table, column]) =>
       Type.combine(
         table.isTableOrRow(),
-        column.isColumn().withColumnSize(table.tableLength).withAtParentIndex(),
+        column.isColumn().withAtParentIndex(),
         table.withMinimumColumnCount(1),
         (table) => {
           if (column.indexedBy !== table.indexName) {
@@ -34,7 +34,6 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
           });
 
           return t.table({
-            length: 'unknown',
             columnNames: [columnName, 'Values'],
             columnTypes: [getDefined(column.cellType), tableWithout],
           });

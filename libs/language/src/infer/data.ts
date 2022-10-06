@@ -27,7 +27,6 @@ export async function inferData(
 
   return t.table({
     indexName,
-    length: data.numRows,
     columnTypes,
     columnNames,
   });

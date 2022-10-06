@@ -31,13 +31,12 @@ export async function inferColumnAssign(
 
   const columnNames = getDefined(table.columnNames);
   const columnTypes = getDefined(table.columnTypes);
-  const tableLength = getDefined(table.tableLength);
   const { indexName } = table;
 
   const newColumn = await pushStackAndPrevious(ctx, async () => {
     const otherColumnsEntries = zip(columnNames, columnTypes).map(
       ([name, type]) => {
-        return [name, t.column(type, tableLength, indexName)] as const;
+        return [name, t.column(type, 'unknown', indexName)] as const;
       }
     );
 
@@ -50,23 +49,11 @@ export async function inferColumnAssign(
       otherColumns,
       columnAst,
       indexName,
-      tableLength,
     });
   });
 
   if (newColumn.errorCause) {
     return newColumn;
-  }
-
-  // When it's the first assignment to a table
-  // Make sure the column has a known length!
-  let newTableLength = tableLength;
-  if (tableLength === 'unknown') {
-    newTableLength = getDefined(newColumn.columnSize);
-
-    if (newTableLength === 'unknown') {
-      return newColumn.withErrorCause('Unknown column size');
-    }
   }
 
   const updatedTable = table
@@ -76,7 +63,6 @@ export async function inferColumnAssign(
       produce((table) => {
         table.columnNames = [...columnNames, colName];
         table.columnTypes = [...columnTypes, newColumn.reduced()];
-        table.tableLength = newTableLength;
       })
     );
 

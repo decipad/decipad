@@ -71,7 +71,6 @@ const importTableFromObject = (
         }
         return res.type;
       }),
-      tableLength: keys.length,
       indexName: keys[0],
     },
     value: results.map((res) => {
