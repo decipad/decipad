@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   ELEMENT_DISPLAY,
   PlateComponent,
-  useTEditorRef,
+  useTEditorState,
 } from '@decipad/editor-types';
 import { useFocused, useSelected } from 'slate-react';
 import {
@@ -47,7 +47,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     }
   }, [selected, focused]);
 
-  const editor = useTEditorRef();
+  const editor = useTEditorState();
   const changeBlockId = useElementMutatorCallback(editor, element, 'blockId');
   const res = useResult(element.blockId);
   const computer = useComputer();
