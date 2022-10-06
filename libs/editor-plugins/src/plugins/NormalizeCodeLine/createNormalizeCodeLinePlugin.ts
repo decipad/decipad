@@ -25,7 +25,9 @@ const insertSmartRef = (node: MyNode, path: Path, editor: MyEditor, computer: Co
 
   if (!isElement(node)) {
     const tokens = getUsedIdentifiers(getNodeString(node));
-
+    if(tokens.length === 1){
+      return false;
+    }
     for (const token of tokens) {
       if (!token.isDeclaration) {
         const blockId = namesToIds[token.text];
@@ -40,8 +42,8 @@ const insertSmartRef = (node: MyNode, path: Path, editor: MyEditor, computer: Co
   }
   if (node.type === ELEMENT_SMART_REF) {
     const curName = idsToNames[node.blockId];
-    //const [nextNode] = getNextSiblingNodes(getParentNode(editor, path)!, path);
     const nextEntry = getNextNode(editor, {at: path});
+
     if (nextEntry) {
       const [nextNode, nextPath] = nextEntry;
       const nextStrPath = { path: nextPath, offset: 0 };
@@ -80,8 +82,6 @@ const normalizeCodeLine =
     (editor: MyEditor) =>
       (entry: MyNodeEntry) => {
         const [node, path] = entry;
-
-        console.log('normalizeCodeLine')
 
         assertElementType(node, ELEMENT_CODE_LINE);
         // Code line
