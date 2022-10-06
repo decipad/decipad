@@ -10,13 +10,15 @@ import {
 import React from 'react';
 import { createAutoFormatCodeLinePlugin } from './createAutoFormatCodeLinePlugin';
 import { createNormalizeCodeLinePlugin } from '../NormalizeCodeLine';
+import { Computer } from '@decipad/computer';
 
 let editor: MyEditor;
 let plugin: MyPlatePlugin;
 beforeEach(() => {
+  const computer = new Computer();
   plugin = createAutoFormatCodeLinePlugin();
   editor = createTPlateEditor({
-    plugins: [plugin, createNormalizeCodeLinePlugin()],
+    plugins: [plugin, createNormalizeCodeLinePlugin(computer)()],
   });
 });
 
