@@ -7,12 +7,12 @@ Share your Notebook link, so anyone can follow your calculations.
 
 ## Share your Notebook
 ### 1. Make a Notebook Public
-Make your notebook public, so anyone with a link can access it.
+Make your notebook public, so anyone with a link can read it.
 
 * To **make a notebook public**, open the notebook you want to make public. Click the `Share` button on the top right and **enable** the `Share public link` switch.
 
 ### 2. Make a Notebook Private
-Make your notebook private, so anyone with a link won't have access to it.
+Make your notebook private, so anyone with a link can't read it.
 
 * To **make a notebook private**, open the Notebook you want private. Click the `Share` button on the top right and **disable** the `Share public link` switch.
 
