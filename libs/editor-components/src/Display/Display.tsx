@@ -111,7 +111,12 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock blockKind="interactive" element={element}>
-        <VariableEditor variant="display" onCopy={onCopy} onDelete={onDelete}>
+        <VariableEditor
+          variant="display"
+          onCopy={onCopy}
+          onDelete={onDelete}
+          readOnly={readOnly}
+        >
           <DisplayWidget
             dropdownContent={codeLines}
             openMenu={openMenu && focused && selected}
