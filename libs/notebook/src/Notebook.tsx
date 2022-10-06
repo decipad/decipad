@@ -179,9 +179,14 @@ export const Notebook: FC<NotebookStarterChecklistProps> = (props) => {
 const NotebookWithChecklist: FC<NotebookStarterChecklistProps> = (props) => {
   const { checklistState, onChecklistStateChange, ...rest } = props;
 
+  const { loadedFromLocal, loadedFromRemote, timedOutLoadingFromRemote } =
+    useNotebookState();
+
   return (
     <StarterChecklistContextProvider
-      loaded={true}
+      loaded={
+        loadedFromLocal && (loadedFromRemote || timedOutLoadingFromRemote)
+      }
       initialState={checklistState}
       onStateChange={onChecklistStateChange}
     >

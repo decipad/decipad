@@ -82,7 +82,7 @@ export const StarterChecklist: FC<StarterChecklistProps> = ({
   onHideChecklist,
 }) => {
   // small height - tucked into the corner
-  const [hide, setHide] = useState(checklist.completed);
+  const [hide, setHide] = useState(checklist.confettiUsed);
 
   const GetPercentage = () => {
     return (

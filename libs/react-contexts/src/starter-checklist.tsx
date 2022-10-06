@@ -6,31 +6,37 @@ import {
   useContext,
   useEffect,
   useReducer,
-  useState,
+  useRef,
 } from 'react';
 // @ts-ignore
 import confetti from 'canvas-confetti';
 import { ElementKind } from '@decipad/editor-types';
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
+import { cloneDeep } from 'lodash';
 
 // Restrict to element kinds, or a pretend "duplicate notebook" component
 export type ComponentList = ElementKind | 'duplicateButton' | 'shareButton';
+export type ChecklistGoals =
+  | 'Create your first input variable'
+  | 'Create your first calculation'
+  | 'Edit the calculation'
+  | 'Duplicate this notebook'
+  | 'Share this notebook';
 
 interface ComponentProps {
   component: ComponentList;
   id: number;
-  text: string;
+  text: ChecklistGoals;
   state: boolean;
   type: 'creation' | 'interaction';
   parent?: ElementKind;
   variant?: string;
-  elementText?: RegExp;
 }
 
 export type StarterChecklistStateChange =
   | {
       type: 'newGoal';
-      goalName: string;
+      goalName: ChecklistGoals;
     }
   | {
       type: 'hide';
@@ -38,46 +44,46 @@ export type StarterChecklistStateChange =
 
 export interface StarterChecklistType {
   items: Array<ComponentProps>;
-  completed: boolean;
   hidden: boolean;
+  confettiUsed: boolean;
 }
 
 export type StarterChecklistActions =
-  | {
-      type: 'element interaction' | 'element creation';
-      id: number;
-    }
-  | {
-      type: 'hide checklist' | 'complete checklist';
-    };
+  | 'element interaction'
+  | 'element creation'
+  | 'hide checklist';
 
 const reducer = (
   state: StarterChecklistType,
-  action: StarterChecklistActions
+  action: { type: StarterChecklistActions; id: number }
 ): StarterChecklistType => {
-  const newState = { ...state };
+  const newState = cloneDeep(state);
 
   let item;
   switch (action.type) {
     case 'element interaction':
       item = newState.items.find((i) => i.id === action.id);
-      if (!item || item.state) return newState;
+      if (!item || item.state) return state;
       item.state = true;
-      return newState;
+      break;
 
     case 'element creation':
       item = newState.items.find((i) => i.id === action.id);
-      if (!item || item.state) return newState;
+      if (!item || item.state) return state;
       item.state = true;
-      return newState;
+      break;
 
-    case 'complete checklist':
-      newState.completed = true;
-      return newState;
     case 'hide checklist':
       newState.hidden = true;
-      return newState;
+      break;
   }
+
+  // If all the items are completed, use the confetti.
+  if (newState.items.filter((n) => n.state).length === newState.items.length) {
+    newState.confettiUsed = true;
+  }
+
+  return newState;
 };
 
 const initialValue: StarterChecklistType = {
@@ -113,8 +119,8 @@ const initialValue: StarterChecklistType = {
       type: 'interaction',
     },
   ],
-  completed: false,
   hidden: false,
+  confettiUsed: false,
 };
 
 const StarterContext = createContext<{
@@ -160,13 +166,16 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
       }
 
       newStarting.hidden = initialState.hide;
-      if (counter === Object.keys(newStarting.items).length) {
-        newStarting.completed = true;
+      if (counter === newStarting.items.length) {
+        newStarting.confettiUsed = true;
       }
       return newStarting;
     }
   );
 
+  // Sharing notebook comes from the topbar, which is outside the editor.
+  // So I need to change that state outside of this component and then
+  // pass it as initial state and listen to those changes in this useEffect.
   useEffect(() => {
     if (initialState.nonEditorGoals.shared) {
       checklistDispatch({
@@ -176,34 +185,46 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
     }
   }, [initialState.nonEditorGoals]);
 
-  const [confettiUsed, setConfettiUsed] = useState(false);
+  // Default to checklist confetti used, which comes from the DB.
+  // if then they become different, it means the user has
+  // completed the checklist.
+  const confettiRef = useRef(checklist.confettiUsed);
 
   useEffect(() => {
-    if (
-      !checklist.completed &&
-      !checklist.hidden &&
-      !confettiUsed &&
-      Object.values(checklist.items).filter((i) => i.state).length ===
-        Object.keys(checklist.items).length
-    ) {
+    if (checklist.confettiUsed && !confettiRef.current) {
       confetti({
         particleCount: 150,
       });
-      setConfettiUsed(true);
-      checklistDispatch({ type: 'complete checklist' });
+      confettiRef.current = true;
     }
-  }, [checklist, confettiUsed, onStateChange]);
+  }, [checklist]);
 
   const analytics = useContext(ClientEventsContext);
   const userEvents = useCallback(
     (clientEvent: ClientEvent) => {
       if (!loaded) return;
 
+      const changeChecklist = (
+        id: number,
+        type: StarterChecklistActions,
+        text: ChecklistGoals
+      ) => {
+        checklistDispatch({
+          id,
+          type,
+        });
+        onStateChange({
+          type: 'newGoal',
+          goalName: text,
+        });
+      };
+
       if (clientEvent.type === 'action') {
         if (clientEvent.action === 'element interaction') {
           const item = checklist.items.find((i) => {
-            // Used for widgets and such
+            // Some items have duplicated.
             if (i.type !== 'interaction') return;
+            // Used for widgets and such
             if (i.parent && i.variant) {
               return (
                 i.component === clientEvent.props.element &&
@@ -215,27 +236,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
           });
           if (!item) return;
 
-          if (item.elementText) {
-            if (item.elementText.test(clientEvent.props.text!)) {
-              checklistDispatch({
-                id: item.id,
-                type: 'element creation',
-              });
-              onStateChange({
-                type: 'newGoal',
-                goalName: item.text,
-              });
-            }
-          } else {
-            checklistDispatch({
-              id: item.id,
-              type: 'element creation',
-            });
-            onStateChange({
-              type: 'newGoal',
-              goalName: item.text,
-            });
-          }
+          changeChecklist(item.id, clientEvent.action, item.text);
         } else if (clientEvent.action === 'element creation') {
           const item = checklist.items.find(
             (i) =>
@@ -243,14 +244,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
           );
           if (!item) return;
 
-          checklistDispatch({
-            id: item.id,
-            type: 'element creation',
-          });
-          onStateChange({
-            type: 'newGoal',
-            goalName: item.text,
-          });
+          changeChecklist(item.id, clientEvent.action, item.text);
         }
       }
       analytics(clientEvent);
@@ -259,7 +253,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
   );
 
   const hideChecklist = useCallback(() => {
-    checklistDispatch({ type: 'hide checklist' });
+    checklistDispatch({ type: 'hide checklist', id: 0 });
     onStateChange({ type: 'hide' });
   }, [onStateChange]);
 

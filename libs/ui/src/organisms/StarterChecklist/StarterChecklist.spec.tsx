@@ -4,32 +4,33 @@ import { render } from '@testing-library/react';
 import { cloneDeep } from 'lodash';
 import { StarterChecklist } from './StarterChecklist';
 
+// The text is just a placeholder, it has no significance.
 const testChecklist: StarterChecklistType = {
   items: [
     {
       id: 1,
       component: 'exp',
-      text: 'Widget text',
+      text: 'Create your first calculation',
       state: false,
       type: 'interaction',
     },
     {
       id: 2,
       component: 'p',
-      text: 'Paragraph text',
+      text: 'Edit the calculation',
       state: false,
       type: 'creation',
     },
     {
       id: 3,
       component: 'code_line',
-      text: 'Codeline text',
+      text: 'Share this notebook',
       state: false,
       type: 'creation',
     },
   ],
   hidden: false,
-  completed: false,
+  confettiUsed: false,
 };
 
 it('renders the full checklist menu', () => {
@@ -37,9 +38,9 @@ it('renders the full checklist menu', () => {
     <StarterChecklist onHideChecklist={noop} checklist={testChecklist} />
   );
 
-  expect(getByText('Widget text')).toBeVisible();
-  expect(getByText('Paragraph text')).toBeVisible();
-  expect(getByText('Codeline text')).toBeVisible();
+  expect(getByText(testChecklist.items[0].text)).toBeVisible();
+  expect(getByText(testChecklist.items[1].text)).toBeVisible();
+  expect(getByText(testChecklist.items[2].text)).toBeVisible();
 });
 
 it('shows text NOT crossed out when state is false', () => {
@@ -47,13 +48,13 @@ it('shows text NOT crossed out when state is false', () => {
     <StarterChecklist onHideChecklist={noop} checklist={testChecklist} />
   );
 
-  expect(getByText('Widget text')).not.toHaveStyle(
+  expect(getByText(testChecklist.items[0].text)).not.toHaveStyle(
     'text-decoration: line-through;'
   );
-  expect(getByText('Paragraph text')).not.toHaveStyle(
+  expect(getByText(testChecklist.items[1].text)).not.toHaveStyle(
     'text-decoration: line-through;'
   );
-  expect(getByText('Codeline text')).not.toHaveStyle(
+  expect(getByText(testChecklist.items[2].text)).not.toHaveStyle(
     'text-decoration: line-through;'
   );
 });
@@ -69,13 +70,13 @@ it('shows text crossed out when state is true', () => {
     <StarterChecklist onHideChecklist={noop} checklist={crossedChecklist} />
   );
 
-  expect(getByText('Widget text')).toHaveStyle(
+  expect(getByText(testChecklist.items[0].text)).toHaveStyle(
     'text-decoration: line-through;'
   );
-  expect(getByText('Paragraph text')).not.toHaveStyle(
+  expect(getByText(testChecklist.items[1].text)).not.toHaveStyle(
     'text-decoration: line-through;'
   );
-  expect(getByText('Codeline text')).not.toHaveStyle(
+  expect(getByText(testChecklist.items[2].text)).not.toHaveStyle(
     'text-decoration: line-through;'
   );
 });
@@ -87,7 +88,7 @@ it('collapses when "Starter Checklist" is clicked', () => {
 
   getByText('👋 Welcome to Decipad!').click();
 
-  expect(queryByText('Widget text')).not.toBeInTheDocument();
-  expect(queryByText('Paragraph text')).not.toBeInTheDocument();
-  expect(queryByText('Codeline text')).not.toBeInTheDocument();
+  expect(queryByText(testChecklist.items[0].text)).not.toBeInTheDocument();
+  expect(queryByText(testChecklist.items[1].text)).not.toBeInTheDocument();
+  expect(queryByText(testChecklist.items[2].text)).not.toBeInTheDocument();
 });

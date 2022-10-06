@@ -169,7 +169,13 @@ const Notebook: FC = () => {
                 duplicate();
               }}
               removeLocalChanges={removeLocalChanges}
-              setNotebookPublic={setNotebookPublic}
+              setNotebookPublic={(n) => {
+                handleChecklistStateChange({
+                  type: 'newGoal',
+                  goalName: 'Share this notebook',
+                });
+                setNotebookPublic(n);
+              }}
             />
           </Frame>
         }
