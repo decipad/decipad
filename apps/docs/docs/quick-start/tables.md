@@ -105,4 +105,4 @@ Then you will be able to specify a moment in time on the first cell of that colu
 
 ---
 # Continue Exploring:
-- Create more advanced tables using the Language: [Decision Tables](/docs/advanced-concepts/language-tables)
+- Create more advanced tables using the Language: [Language Tables](/docs/advanced-concepts/language-tables)

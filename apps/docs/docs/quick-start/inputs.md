@@ -25,11 +25,7 @@ Number Inputs create a number that you or anyone reading the notebook can update
 
 ## Slider Input
 
-:::caution `Experimental Feature`
-Slider Widgets are currently being developed.
-:::
-
-When working with data and numbers, most often we want to explore a wide range of options and visualize how they affect a model. You can achieve this with a slider widget.
+Sliders let you or anyone reading the notebook explore a wide range of options and visualize its effects on your model instantly.
 
 ### 1. Create a Slider
 
@@ -39,8 +35,6 @@ When working with data and numbers, most often we want to explore a wide range o
 
 * To **update the slider range**, click the `•••` button to access the menu. Update the *Minimum*, *Maximum*, and *Step*
 
-
-When you use the slider on your models, everyone will be able to play around with the slider range and experience its effects on the notebook.
 
 <br></br>
 
