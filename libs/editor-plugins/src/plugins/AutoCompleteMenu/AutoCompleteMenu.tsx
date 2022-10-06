@@ -79,7 +79,6 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes, children }) => {
     if (showAutoComplete && identifiers.length) {
       return (
         <span {...attributes}>
-          {/* not rendering children because it would render a non-breaking space */}
           <UIAutoCompleteMenu
             search={word}
             identifiers={identifiers}
