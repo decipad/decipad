@@ -5,19 +5,25 @@ sidebar_position: 7
 # Importing Data into Decipad
 
 :::caution `Experimental Feature`
-Importing Data is currently being developed and its features are very limited.<br></br>
-[Share](mailto:support@decipad.com) your ideas and needs to help us improve data importing
+Importing Data is in development and its features are very limited.<br></br>
+Share your ideas and needs to help us improve data importing [here](mailto:support@decipad.com).
 :::
 
 ## Import data
 
 ### 1. Copy & Paste Tables
-You can copy and paste tables from the web directly into a Decipad Notebook.
+Copy and paste tables from the web directly to your Decipad Notebook to create a table quickly.
 
 ### 2. Import Data From a Link
-You can make a copy of a Google Sheet or CSV table with their link.
+Create a Decipad Table from a Google Sheet or CSV table using just their link.
+
+* To **import data from a link** paste the Google Sheet of CSV link into your notebook and select `Import`. <br></br>
+If you're importing from Google Sheets, make sure your document is public.
 
 
 ## Connect to Live Data Sources
 
-You can connect a Decipad table to a Google Sheet or CSV table, so your notebook is always up-to-date with these sources.
+Connect a Decipad table to a Google Sheet or CSV table, so your notebook is always up-to-date with these sources.
+
+* To **connect to live data**, paste the Google Sheet or CSV link into your notebok and select `Connect`. <br></br>
+If you're connecting to Google Sheets, make sure your document is public.
