@@ -92,7 +92,14 @@ export const ErrorPage = ({
       ) : (
         <>
           <Heading css={headingStyles}>{message(wellKnown)}</Heading>
-          {wellKnown === '404' ? (
+          {wellKnown === '403' ? (
+            <>
+              <p css={subHeadingStyles}>
+                You don't have permissions to access this page.
+              </p>
+              <p css={errorCodeStyles}>The geeks call this a 403 error</p>
+            </>
+          ) : wellKnown === '404' ? (
             <>
               <p css={subHeadingStyles}>
                 The link you tried may be broken, or the page may have been
