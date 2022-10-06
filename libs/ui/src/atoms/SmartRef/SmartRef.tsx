@@ -11,13 +11,11 @@ type SmartRefProps = {
   readonly isSelected?: boolean;
 };
 
-const smartRefWrapperStyles = (isSelected?: boolean) =>
-  css({
-    display: 'inline-flex',
-    cursor: 'pointer',
-    color: cssVar('variableHighlightTextColor'),
-    ...(!isSelected ? {} : { backgroundColor: 'rgba(255,0,0,0.1)' }),
-  });
+const smartRefWrapperStyles = css({
+  display: 'inline-flex',
+  cursor: 'pointer',
+  color: cssVar('variableHighlightTextColor'),
+});
 
 export const SmartRef: FC<SmartRefProps> = ({
   symbolName,
@@ -26,9 +24,11 @@ export const SmartRef: FC<SmartRefProps> = ({
   isSelected,
 }: SmartRefProps) => {
   return (
-    <span css={smartRefWrapperStyles(isSelected)} contentEditable={false}>
+    <span css={smartRefWrapperStyles} contentEditable={false}>
       {symbolName && (
-        <CodeVariable defBlockId={defBlockId}>{symbolName}</CodeVariable>
+        <CodeVariable defBlockId={defBlockId} isSelected={isSelected}>
+          {symbolName}
+        </CodeVariable>
       )}
       {errorMessage && <CodeError message={errorMessage} url="/docs" />}
     </span>
