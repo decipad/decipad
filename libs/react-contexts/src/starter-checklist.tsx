@@ -51,8 +51,8 @@ export interface StarterChecklistType {
 }
 
 export type StarterChecklistActions =
-  | 'element interaction'
-  | 'element creation'
+  | 'creation'
+  | 'interaction'
   | 'hide checklist';
 
 const reducer = (
@@ -63,14 +63,14 @@ const reducer = (
 
   let item: ComponentProps | undefined;
   switch (action.type) {
-    case 'element interaction':
+    case 'interaction':
       item = newState.items.find((i) => i.id === action.id);
       if (!item || item.state) return state;
       item.state = true;
 
       break;
 
-    case 'element creation':
+    case 'creation':
       item = newState.items.find((i) => i.id === action.id);
       if (!item || item.state) return state;
       item.state = true;
@@ -191,7 +191,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
     if (initialState.nonEditorGoals.shared) {
       checklistDispatch({
         id: 4,
-        type: 'element interaction',
+        type: 'interaction',
       });
     }
   }, [initialState.nonEditorGoals]);
@@ -213,36 +213,32 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
   const analytics = useContext(ClientEventsContext);
   const userEvents = useCallback(
     (clientEvent: ClientEvent) => {
-      if (!loaded) return;
+      if (!loaded || clientEvent.type !== 'action') return;
 
-      if (clientEvent.type === 'action') {
+      const item = checklist.items.find((i) => {
         if (clientEvent.action === 'element interaction') {
-          const item = checklist.items.find((i) => {
-            // Some items have duplicated.
-            if (i.type !== 'interaction') return;
-            // Used for widgets and such
-            if (i.parent && i.variant) {
-              return (
-                i.component === clientEvent.props.element &&
-                i.parent === clientEvent.props.parent &&
-                clientEvent.props.variant === i.variant
-              );
-            }
-            return i.component === clientEvent.props.element;
-          });
-          if (!item) return;
-
-          checklistDispatch({ id: item.id, type: clientEvent.action });
-        } else if (clientEvent.action === 'element creation') {
-          const item = checklist.items.find(
-            (i) =>
-              i.component === clientEvent.props.element && i.type === 'creation'
-          );
-          if (!item) return;
-
-          checklistDispatch({ id: item.id, type: clientEvent.action });
+          // Some items have duplicated.
+          if (i.type !== 'interaction') return;
+          // Used for widgets and such
+          if (i.parent && i.variant) {
+            return (
+              i.component === clientEvent.props.element &&
+              i.parent === clientEvent.props.parent &&
+              clientEvent.props.variant === i.variant
+            );
+          }
+          return i.component === clientEvent.props.element;
         }
-      }
+        if (clientEvent.action === 'element creation') {
+          return (
+            i.component === clientEvent.props.element && i.type === 'creation'
+          );
+        }
+        return undefined;
+      });
+      if (!item) return;
+
+      checklistDispatch({ id: item.id, type: item.type });
       analytics(clientEvent);
     },
     [analytics, loaded, checklist.items]
