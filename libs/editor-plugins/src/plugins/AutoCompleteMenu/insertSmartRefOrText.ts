@@ -1,18 +1,15 @@
 import { Computer } from '@decipad/computer';
 import {
   ELEMENT_SMART_REF,
-  ELEMENT_CODE_LINE,
   MyEditor,
   SmartRefElement,
 } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   findNode,
-  getChildren,
   getEndPoint,
   insertNodes,
   insertText,
-  isText,
   withoutNormalizing,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
@@ -54,19 +51,6 @@ export const insertSmartRefOrText = (
       children: [{ text: '' }],
     };
     withoutNormalizing(editor, () => {
-      const codeLineEntry =
-        editor.selection &&
-        findNode(editor, {
-          at: editor.selection,
-          match: { type: ELEMENT_CODE_LINE },
-        });
-      if (codeLineEntry) {
-        const [firstChild] = getChildren(codeLineEntry);
-        if (firstChild && !isText(firstChild)) {
-          // a void element cannot be the first child
-          insertNodes(editor, { text: '' }, { at: [...codeLineEntry[1], 0] });
-        }
-      }
       insertNodes(editor, [smartRef, { text: '' }]);
       const refEntry = findNode(editor, { match: { id: smartRef.id } });
       if (rest && refEntry) {

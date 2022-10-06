@@ -1,3 +1,4 @@
+import { Computer } from '@decipad/computer';
 import { getNodeString } from '@udecode/plate';
 import {
   createTPlateEditor,
@@ -10,7 +11,6 @@ import {
 import React from 'react';
 import { createAutoFormatCodeLinePlugin } from './createAutoFormatCodeLinePlugin';
 import { createNormalizeCodeLinePlugin } from '../NormalizeCodeLine';
-import { Computer } from '@decipad/computer';
 
 let editor: MyEditor;
 let plugin: MyPlatePlugin;

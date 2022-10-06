@@ -25,7 +25,7 @@ const insertSmartRef = (node: MyNode, path: Path, editor: MyEditor, computer: Co
 
   if (!isElement(node)) {
     const tokens = getUsedIdentifiers(getNodeString(node));
-    if(tokens.length === 1){
+    if (tokens.length === 1) {
       return false;
     }
     for (const token of tokens) {
@@ -42,13 +42,13 @@ const insertSmartRef = (node: MyNode, path: Path, editor: MyEditor, computer: Co
   }
   if (node.type === ELEMENT_SMART_REF) {
     const curName = idsToNames[node.blockId];
-    const nextEntry = getNextNode(editor, {at: path});
+    const nextEntry = getNextNode(editor, { at: path });
 
     if (nextEntry) {
       const [nextNode, nextPath] = nextEntry;
       const nextStrPath = { path: nextPath, offset: 0 };
       const nextToken = tokenize(getNodeString(nextNode))[0];
-      if(nextToken){
+      if (nextToken) {
         const blockId = namesToIds[curName + nextToken.text];
         if (blockId) {
           replaceTextWithSmartRef(editor, nextStrPath, nextToken.text.length, blockId);
