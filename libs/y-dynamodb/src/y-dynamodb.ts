@@ -167,9 +167,7 @@ export class DynamodbPersistence extends Observable<string> {
 
       const pushToDataBase = async () => {
         if (toDelete.length > 1) {
-          if (merged) {
-            await this.storeUpdate(merged, 'compaction');
-          }
+          await this.storeUpdate(getDefined(merged), 'compaction');
           await Promise.all(
             toDelete.map((update) =>
               data.docsyncupdates.delete(
