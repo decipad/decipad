@@ -132,9 +132,8 @@ export function createDocSyncEditor(
   const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
 
   const { normalizeNode } = cursorEditor;
-  cursorEditor.normalizeNode = (entry) => {
+  cursorEditor.normalizeNode = (entry) =>
     asLocalEditor(cursorEditor, () => normalizeNode(entry));
-  };
 
   // Sync editor
   let syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
