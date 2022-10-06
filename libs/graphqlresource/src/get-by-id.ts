@@ -5,14 +5,14 @@ import {
   ConcreteRecord,
   GraphqlObjectType,
 } from '@decipad/backendtypes';
-import { isAuthorized } from './authorization';
+import { expectAuthenticatedAndAuthorized } from './authorization';
 import { Resource } from '.';
 
 export type GetByIdFunction<GraphqlT extends GraphqlObjectType> = (
   _: unknown,
   { id }: { id: ID },
   context: GraphqlContext
-) => Promise<GraphqlT | undefined>;
+) => Promise<GraphqlT>;
 
 export function getById<
   RecordT extends ConcreteRecord,
@@ -30,15 +30,11 @@ export function getById<
       throw new UserInputError(`No such ${resource.humanName}`);
     }
     if (!resource.isPublic || !resource.isPublic(record)) {
-      if (
-        !(await isAuthorized(
-          `/${resource.resourceTypeName}/${id}`,
-          context,
-          'READ'
-        ))
-      ) {
-        return undefined;
-      }
+      await expectAuthenticatedAndAuthorized(
+        `/${resource.resourceTypeName}/${id}`,
+        context,
+        'READ'
+      );
     }
 
     return resource.toGraphql(record);
