@@ -9,19 +9,33 @@ import {
   SmartRefElement,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { deleteText, getNextNode, getNodeChildren, getNodeString, insertNodes, isElement, removeNodes, unwrapNodes } from '@udecode/plate';
+import {
+  deleteText,
+  getNextNode,
+  getNodeChildren,
+  getNodeString,
+  insertNodes,
+  isElement,
+  removeNodes,
+  unwrapNodes,
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path, Point } from 'slate';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
-
-const insertSmartRef = (node: MyNode, path: Path, editor: MyEditor, computer: Computer) => {
-  const names = computer.getNamesDefined()
+const insertSmartRef = (
+  node: MyNode,
+  path: Path,
+  editor: MyEditor,
+  computer: Computer
+) => {
+  const names = computer
+    .getNamesDefined()
     .filter((n) => n.kind === 'variable')
-    .map((n) => ([n.name, n.blockId]));
+    .map((n) => [n.name, n.blockId]);
   const namesToIds = Object.fromEntries(names);
-  const idsToNames = Object.fromEntries(names.map((n) => ([n[1], n[0]])));
+  const idsToNames = Object.fromEntries(names.map((n) => [n[1], n[0]]));
 
   if (!isElement(node)) {
     const tokens = getUsedIdentifiers(getNodeString(node));
@@ -32,7 +46,7 @@ const insertSmartRef = (node: MyNode, path: Path, editor: MyEditor, computer: Co
       if (!token.isDeclaration) {
         const blockId = namesToIds[token.text];
         if (blockId) {
-          const at = { path: path, offset: token.start };
+          const at = { path, offset: token.start };
           replaceTextWithSmartRef(editor, at, token.end - token.start, blockId);
           return true;
         }
@@ -51,7 +65,12 @@ const insertSmartRef = (node: MyNode, path: Path, editor: MyEditor, computer: Co
       if (nextToken) {
         const blockId = namesToIds[curName + nextToken.text];
         if (blockId) {
-          replaceTextWithSmartRef(editor, nextStrPath, nextToken.text.length, blockId);
+          replaceTextWithSmartRef(
+            editor,
+            nextStrPath,
+            nextToken.text.length,
+            blockId
+          );
           removeNodes(editor, { at: path });
           return true;
         }
@@ -59,14 +78,18 @@ const insertSmartRef = (node: MyNode, path: Path, editor: MyEditor, computer: Co
     }
   }
   return false;
-}
+};
 
-
-const replaceTextWithSmartRef = (editor: MyEditor, at: Point, distance: number, blockId: string) => {
+const replaceTextWithSmartRef = (
+  editor: MyEditor,
+  at: Point,
+  distance: number,
+  blockId: string
+) => {
   deleteText(editor, {
     at,
     unit: 'character',
-    distance
+    distance,
   });
   const smartRef: SmartRefElement = {
     id: nanoid(),
@@ -78,42 +101,43 @@ const replaceTextWithSmartRef = (editor: MyEditor, at: Point, distance: number, 
 };
 
 const normalizeCodeLine =
-  (computer: Computer) =>
-    (editor: MyEditor) =>
-      (entry: MyNodeEntry) => {
-        const [node, path] = entry;
+  (computer: Computer) => (editor: MyEditor) => (entry: MyNodeEntry) => {
+    const [node, path] = entry;
 
-        assertElementType(node, ELEMENT_CODE_LINE);
-        // Code line
-        for (const lineChild of getNodeChildren(editor, path)) {
-          const [lineChildNode, lineChildPath] = lineChild;
+    assertElementType(node, ELEMENT_CODE_LINE);
+    // Code line
+    for (const lineChild of getNodeChildren(editor, path)) {
+      const [lineChildNode, lineChildPath] = lineChild;
 
-          // Children must be text or SmartRef
-          if (isElement(lineChildNode) && lineChildNode.type !== ELEMENT_SMART_REF) {
-            unwrapNodes(editor, { at: lineChildPath });
-          }
+      // Children must be text or SmartRef
+      if (
+        isElement(lineChildNode) &&
+        lineChildNode.type !== ELEMENT_SMART_REF
+      ) {
+        unwrapNodes(editor, { at: lineChildPath });
+      }
 
-          // add or extend smart refs
-          if (insertSmartRef(lineChildNode, lineChildPath, editor, computer)) {
-            return true;
-          }
+      // add or extend smart refs
+      if (insertSmartRef(lineChildNode, lineChildPath, editor, computer)) {
+        return true;
+      }
 
-          if (isElement(lineChildNode)) {
-            return true;
-          }
+      if (isElement(lineChildNode)) {
+        return true;
+      }
 
-          // Text must be plain
-          if (normalizeExcessProperties(editor, lineChild)) {
-            return true;
-          }
+      // Text must be plain
+      if (normalizeExcessProperties(editor, lineChild)) {
+        return true;
+      }
+    }
 
-        }
+    return false;
+  };
 
-        return false;
-      };
-
-export const createNormalizeCodeLinePlugin = (computer: Computer) => createNormalizerPluginFactory({
-  name: 'NORMALIZE_CODE_LINE_PLUGIN',
-  elementType: ELEMENT_CODE_LINE,
-  plugin: normalizeCodeLine(computer),
-});
+export const createNormalizeCodeLinePlugin = (computer: Computer) =>
+  createNormalizerPluginFactory({
+    name: 'NORMALIZE_CODE_LINE_PLUGIN',
+    elementType: ELEMENT_CODE_LINE,
+    plugin: normalizeCodeLine(computer),
+  });
