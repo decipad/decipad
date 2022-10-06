@@ -91,7 +91,7 @@ const groups = [
     title: 'Inputs',
     items: [
       {
-        command: 'number',
+        command: 'input',
         title: 'Number',
         description: 'A value everyone can interact with',
         icon: <Input />,

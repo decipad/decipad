@@ -41,7 +41,7 @@ You can delete a notebook forever.
 <br></br>
 
 ## Export a Notebook
-You can download a copy of your notebooks contents to `json` file. This copy can be imported back to Decipad at any moment.
+You can download a copy of your notebooks contents to a `json` file. This copy can be imported back to Decipad at any moment.
 
 * To **export a notebook**, go to your workspace, hover the notebook you want to export, click the `•••` button on the right and click `Export`.
 
