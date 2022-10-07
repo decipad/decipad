@@ -1,5 +1,5 @@
 import { ReactEditor } from 'slate-react';
-import { LoadingFilter } from '@decipad/ui';
+import { EditorLayout, LoadingFilter } from '@decipad/ui';
 import {
   ComputerContextProvider,
   EditorChangeContextProvider,
@@ -8,7 +8,7 @@ import {
   useEditorUserInteractionsContext,
 } from '@decipad/react-contexts';
 import { Plate, createPlateEditor } from '@udecode/plate';
-import { FC, useCallback, useContext, useMemo, useState } from 'react';
+import { FC, useCallback, useContext, useMemo, useState, useRef } from 'react';
 import { MyValue } from '@decipad/editor-types';
 import { ClientEventsContext } from '@decipad/client-events';
 import { Subject } from 'rxjs';
@@ -23,6 +23,8 @@ export const NoDocSyncEditorInternal: FC = () => {
   const events = useContext(ClientEventsContext);
 
   const interactions = useEditorUserInteractionsContext();
+
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const editorPlugins = useMemo(
     () => configuration.plugins(computer, events, interactions),
@@ -49,21 +51,23 @@ export const NoDocSyncEditorInternal: FC = () => {
         value={{ readOnly: isWritingLocked, lockWriting }}
       >
         <LoadingFilter loading={isWritingLocked}>
-          <Plate<MyValue>
-            editor={editor}
-            onChange={onChange}
-            initialValue={
-              window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
-                ? introNotebook()
-                : emptyNotebook()
-            }
-            editableProps={{
-              readOnly: isWritingLocked,
-            }}
-          >
-            <Tooltip />
-            <NumberTooltip />
-          </Plate>
+          <EditorLayout ref={containerRef}>
+            <Plate<MyValue>
+              editor={editor}
+              onChange={onChange}
+              initialValue={
+                window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
+                  ? introNotebook()
+                  : emptyNotebook()
+              }
+              editableProps={{
+                readOnly: isWritingLocked,
+              }}
+            >
+              <Tooltip />
+              <NumberTooltip />
+            </Plate>
+          </EditorLayout>
         </LoadingFilter>
       </EditorReadOnlyContext.Provider>
     </EditorChangeContextProvider>
