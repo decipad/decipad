@@ -23,7 +23,8 @@ const normalizeCodeLine =
 
     assertElementType(node, ELEMENT_CODE_LINE);
     // Code line
-    for (const lineChild of getNodeChildren(editor, path)) {
+    const children = Array.from(getNodeChildren(editor, path))
+    for (const lineChild of children) {
       const [lineChildNode, lineChildPath] = lineChild;
 
       // Children must be text or SmartRef
@@ -39,12 +40,8 @@ const normalizeCodeLine =
         return true;
       }
 
-      if (isElement(lineChildNode)) {
-        return true;
-      }
-
       // Text must be plain
-      if (normalizeExcessProperties(editor, lineChild)) {
+      if (!isElement(lineChildNode) && normalizeExcessProperties(editor, lineChild)) {
         return true;
       }
     }
