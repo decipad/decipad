@@ -69,31 +69,18 @@ const jsEvalCmd = !isFlagEnabled('UNSAFE_JS_EVAL')
       },
     ];
 
-const displayWidget = !isFlagEnabled('RESULT_WIDGET')
-  ? []
-  : [
-      {
-        command: 'display',
-        title: 'Result',
-        description: 'Highlight result in a story',
-        icon: <Result />,
-        enabled: true,
-        extraSearchTerms: ['display', 'result', 'show'],
-      },
-    ];
-
 const groups = [
   {
     title: 'Numbers',
     items: dataItems,
   },
   {
-    title: 'Inputs',
+    title: 'Widgets',
     items: [
       {
         command: 'input',
-        title: 'Number',
-        description: 'A value everyone can interact with',
+        title: 'Input',
+        description: 'A value that others can interact with',
         icon: <Input />,
         enabled: true,
         extraSearchTerms: ['input', 'number', 'publish'],
@@ -109,12 +96,19 @@ const groups = [
       {
         command: 'slider',
         title: 'Slider',
-        description: 'A slider everyone can adjust',
+        description: 'A number attached to a slider that others can adjust',
         icon: <Slider />,
         enabled: true,
         extraSearchTerms: ['input', 'number', 'slider', 'publish'],
       },
-      ...displayWidget,
+      {
+        command: 'display',
+        title: 'Result',
+        description: 'Highlight result in a story',
+        icon: <Result />,
+        enabled: true,
+        extraSearchTerms: ['display', 'result', 'show'],
+      },
       ...jsEvalCmd,
     ],
   },

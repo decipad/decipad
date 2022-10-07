@@ -17,7 +17,7 @@ sidebar_class_name: start-icon
 - **Entrepreneurs**, ops and other business minded people that explore and explain numbers in their day-to-day work.
 
 ## How can I start?
-- [Create your first Notebook](/docs/quick-start/notebook.md)
+- [Create your first Notebook](/docs/quick-start/notebooks.md)
 
 ## We are just starting
 

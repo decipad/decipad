@@ -128,7 +128,7 @@ const config = {
               },
               {
                 label: 'Create a Table',
-                to: '/docs/quick-start/table',
+                to: '/docs/quick-start/tables',
               },
             ],
           },
