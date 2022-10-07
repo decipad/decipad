@@ -20,7 +20,7 @@ beforeEach(() => {
   const computer = new Computer();
   const plugins = createPlugins([
     createNormalizeCodeBlockPlugin(),
-    createNormalizeCodeLinePlugin(computer)(),
+    createNormalizeCodeLinePlugin(computer),
   ]);
   editor = createTPlateEditor({
     plugins,

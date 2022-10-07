@@ -18,7 +18,7 @@ function codeLine(code: string): CodeLineElement {
 let editor: PlateEditor;
 beforeEach(() => {
   const computer = new Computer();
-  const plugins = createPlugins([createNormalizeCodeLinePlugin(computer)()]);
+  const plugins = createPlugins([createNormalizeCodeLinePlugin(computer)]);
   editor = createTPlateEditor({
     plugins,
   }) as never;

@@ -18,7 +18,7 @@ beforeEach(() => {
   const computer = new Computer();
   plugin = createAutoFormatCodeLinePlugin();
   editor = createTPlateEditor({
-    plugins: [plugin, createNormalizeCodeLinePlugin(computer)()],
+    plugins: [plugin, createNormalizeCodeLinePlugin(computer)],
   });
 });
 
