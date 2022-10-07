@@ -8,7 +8,6 @@ import { useWindowListener } from '@decipad/react-utils';
 import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
 import { getBuiltinsForAutocomplete } from '@decipad/computer';
 import { insertText } from '@udecode/plate';
-import { insertSmartRefOrText } from './insertSmartRefOrText';
 
 type MenuItem = Parameters<
   NonNullable<ComponentProps<typeof UIAutoCompleteMenu>['onExecuteItem']>
@@ -56,13 +55,13 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes, children }) => {
           editor.deleteBackward('character');
         }
       }
-      insertSmartRefOrText(editor, computer, item.identifier);
+      insertText(editor, item.identifier);
 
       if (item.kind !== 'function') {
         insertText(editor, ' ');
       }
     },
-    [computer, editor, word]
+    [editor, word]
   );
 
   if (selection) {
