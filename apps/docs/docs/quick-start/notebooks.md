@@ -5,7 +5,7 @@ sidebar_position: 1
 # Create a Notebook
 
 Notebooks are a place where you can combine numbers and narrative.
-## Video: Create your first Notebook
+## Video: Create Your First Notebook
 <div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
   <iframe src="https://www.loom.com/embed/62be1d8356f6406089d406690e339d81" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
 </div>
@@ -16,12 +16,12 @@ Notebooks are a place where you can combine numbers and narrative.
 
 * To **create a notebook**, go to your workspace and click `Create Notebook` on the top right.
 
-## Duplicate a published Notebook
+## Duplicate a Published Notebook
 
 * To **duplicate a published Notebook**, you need to be logged in and to visit the notebook you want to duplicate, then click `Duplicate Notebook`on the top right. <br></br>
 Take a look at our [Gallery of examples](/gallery) to find notebooks you can duplicate now.
 
-## Duplicate your Notebook
+## Duplicate Your Notebook
 
 * To **duplicate your notebook**, on your workspace, hover the notebook you wish to duplicate, click the `•••` button on the right, and click `Duplicate`.
 

@@ -5,7 +5,7 @@ toc_min_heading_level: 2
 
 # Create a Table
 
-Tables organize your numbers and help you create calculations quickly.
+Tables help you organize your numbers.
 
 ## Create a new Table
 
