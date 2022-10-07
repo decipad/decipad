@@ -14,6 +14,7 @@ import {
   safeDelete,
   useElementMutatorCallback,
   wrapIntoColumns,
+  mutateText,
 } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { VariableEditor } from '@decipad/ui';
@@ -24,7 +25,6 @@ import {
   getNodeString,
   PlateEditor,
   serializeHtml,
-  insertText,
 } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
@@ -87,7 +87,7 @@ export const VariableDef: PlateComponent = ({
     (value: string | undefined) => {
       const path = findNodePath(editor, element);
       if (path) {
-        insertText(editor, value?.toString() ?? '', { at: [...path, 1] });
+        mutateText(editor, path)(value?.toString() ?? '');
       }
     },
     [editor, element]
