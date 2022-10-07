@@ -15,39 +15,39 @@ To add a new table to your notebook:
 
 Alternatively, to add a table with the keyboard, open up the block menu by typing `/` on an empty paragraph, select `Table` using the `arrow keys` and press `enter`.
 
-### Update Table Names
+## Update Table Names
 New tables are always assigned default names (Table1, Table2, ... ) <br></br>
 Update your table name, so it is easy to identify.
 
 * To **update a table name**, replace the old name on the top left of the table.
 
-### Update Column Names
+## Update Column Names
 New columns are always assigned default names (Property1, Property2, ... ) <br></br>
 Update your column names to make them easier to identify on your calculations.
 
 * To **update a column name**, replace the old name by clicking it and picking a new one.
 
-### Update Table Colors and Icons
+## Update Table Colors and Icons
 New tables are always assigned default colors and icons.  <br></br>
 Pick new table colors and icons to give personality to your notebook without impacting your model.
 
 * To **update a table color and icon**, click the grid icon next to the table name, and choose a new color and icon from the menu.
 
-### Add Columns and Rows
+## Add Columns and Rows
 
 Expand your table size with new columns and rows.
 
 * To **add a column**, click the `+` button on the right of the table.
 * To **add a row**, click the `+ Add row` button at the end of the table.
 
-### Remove Columns and Rows
+## Remove Columns and Rows
 
 Reduce your table size by removing columns and rows.
 
 * To **remove a column**, click the upside down triangle button on a column and select `Remove column`.
 * To **remove a row**, hover a row, click the **`⋮⋮`** button that appears on the left and then click `Delete`.
 
-### Rearrange Columns and Rows
+## Rearrange Columns and Rows
 
 Move your table columns and rows to rearrange your table.
 
