@@ -159,7 +159,7 @@ describe('mutateText', () => {
       children: [{ text: 'hey' }],
     };
     insertNodes(editor, [h1, p]);
-    mutateText(editor, [1])('AAheDDDyEEE');
-    expect(editor.children[1].children[0].text).toEqual('AAheDDDyEEE');
+    mutateText(editor, [1])('AAhDDDyEEE');
+    expect(editor.children[1].children[0].text).toEqual('AAhDDDyEEE');
   });
 });
