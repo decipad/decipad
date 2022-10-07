@@ -1,6 +1,6 @@
 import {
   createAutoCompleteMenuPlugin,
-  createAutoFormatCodeBlockPlugin,
+  createAutoFormatCodeLinePlugin,
   createAutoPairsPlugin,
   createCalloutPlugin,
   createCodeLinePlugin,
@@ -35,11 +35,12 @@ import {
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createNavigationPlugin,
-  createUniqueElementIdPlugin,
   createUpdateComputerPlugin,
   createWithDocSyncHistoryPlugin,
   createUserEventPlugin,
+  createSmartRefPlugin,
   createTrailingParagraphPlugin,
+  createSelectionShortcutPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -79,9 +80,6 @@ export const plugins = (
 ) =>
   createPlugins<MyValue, MyEditor>(
     [
-      // id uniqueness
-      createUniqueElementIdPlugin(),
-
       // basic blocks
       createParagraphPlugin(),
       createBlockquotePlugin(),
@@ -136,7 +134,7 @@ export const plugins = (
       createTAutoformatPlugin({
         options: { rules: autoformatRules },
       }),
-      createAutoFormatCodeBlockPlugin(),
+      createAutoFormatCodeLinePlugin(),
       createImportPlugin(interactions),
       createLiveConnectionPlugin(),
 
@@ -146,6 +144,7 @@ export const plugins = (
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
       createNavigationPlugin(),
+      createSmartRefPlugin(),
 
       // language
       ...createEvalPlugin(computer),
@@ -173,6 +172,9 @@ export const plugins = (
 
       createUserEventPlugin(events),
       createTrailingParagraphPlugin(),
+
+      // shortcuts
+      createSelectionShortcutPlugin(),
     ],
     {
       components: components(computer),

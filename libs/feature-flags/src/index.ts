@@ -7,7 +7,8 @@ export type Flag =
   | 'PERSISTENT_EXAMPLE'
   | 'DATA_VIEW'
   | 'ONBOARDING_CHECKLIST'
-  | 'RESULT_WIDGET';
+  | 'RESULT_WIDGET'
+  | 'FEATURE_REQUEST';
 
 export type Flags = Partial<Record<Flag, boolean>>;
 let overrides: Flags = {
