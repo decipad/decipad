@@ -27,6 +27,7 @@ const normalizeCodeLine =
         lineChildNode.type !== ELEMENT_SMART_REF
       ) {
         unwrapNodes(editor, { at: lineChildPath });
+        return true;
       }
 
       // add or extend smart refs
