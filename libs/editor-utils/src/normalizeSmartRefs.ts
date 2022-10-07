@@ -19,9 +19,9 @@ export const normalizeSmartRefs = (
 
   if (!isElement(node)) {
     const tokens = getUsedIdentifiers(getNodeString(node));
-    if (tokens.length === 1) {
-      return false;
-    }
+    //if (tokens.length === 1) {
+    //  return false;
+    //}
     for (const token of tokens) {
       if (!token.isDeclaration) {
         const blockId = namesToIds[token.text];
