@@ -42,8 +42,8 @@ Sliders let you or anyone reading the notebook explore a wide range of options a
 ---
 # Continue Exploring:
 
-Check how inputs work on a real model:
+Check how inputs work on a Notebook:
 
 1.  Access this example Notebook: [Simple Cashflow](https://alpha.decipad.com/n/Simple-Cashflow%3Ak1Zw0l2QmvbU5DIJ_XWxu?secret=vgzyDwDdJhTNN1SccetIe)
-2.  Update the _InitialInvestment_ input widget from 100£ to 200£;
+2.  Update the `InitialInvestment` input widget from 100£ to 200£;
 3.  Check how the loan amount that you need to quick-start your business changes from 500£ to 400£ at the end of the notebook;
