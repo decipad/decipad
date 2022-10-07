@@ -253,7 +253,7 @@ ul {
 }
 
 pre {
-  margin: 0 0 0;
+  margin: 0 0 0 !important;
 }
 
 /* wrap text of code errors*/
@@ -455,15 +455,11 @@ summary{
 }
 
 .admonitionHeading_------node_modules-\@docusaurus-theme-classic-lib-theme-Admonition-styles-module {
- display: none;
+ display: none !important;
 }
-
-.admonitionHeading_------node_modules-\@docusaurus-theme-classic-lib-theme-Admonition-styles-module::before {
-  content: 'aaa';
- }
 
  /* remove back to top button*/
  .theme-back-to-top-button{
-  display: none;
+  display: none !important;
  }
 
