@@ -7,7 +7,7 @@ describe('notebook starter checklist', () => {
     })
   );
   beforeAll(async () =>
-    await waitForEditorToLoad(page, {
+    waitForEditorToLoad(page, {
       showChecklist: true,
     })
   );
