@@ -14,10 +14,11 @@ To add a new input to your notebook:
 
 Alternatively, to add an input with the keyboard, open up the block menu by typing `/` on an empty paragraph, select `Number` or `Slider` using the `arrow keys` and press `enter`.
 
+<br></br>
 
-## Create a Number Input
+## Number Input
 
-Number Inputs create a number that you or anyone reading the notebook can update. 
+Number Inputs highlight a number on your notebook that you or anyone reading the notebook can update. 
 
 * To **create a new number input**, click the `+` button next to an empty line, and select `Number`from the menu.
 
@@ -27,11 +28,11 @@ Number Inputs create a number that you or anyone reading the notebook can update
 
 Sliders let you or anyone reading the notebook explore a wide range of options and visualize its effects on your model instantly.
 
-### 1. Create a Slider
+### Create a Slider
 
 * To **create a new slider input**, click the `+` button next to an empty line, and select `Slider`from the menu.
 
-### 2. Update Slider Range
+### Update Slider Range
 
 * To **update the slider range**, click the `•••` button to access the menu. Update the *Minimum*, *Maximum*, and *Step*
 
