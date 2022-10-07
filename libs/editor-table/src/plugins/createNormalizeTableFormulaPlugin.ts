@@ -66,13 +66,12 @@ export const normalizeTableFormula =
           return true;
         }
       }
-        console.log('XXXXXXXXXXXXX', {formula,formulaPath,text:getNodeString(formula)})
       for (const lineChild of getNodeChildren(editor, formulaPath)) {
         const [lineChildNode, lineChildPath] = lineChild;
-        console.log('XXXXXXXXXXXXX', {lineChild,lineChildNode,lineChildPath});
         if(!isElement(lineChildNode) || lineChildNode.type === ELEMENT_SMART_REF){
-          console.log('XXXXXXXXXXXXX', {text:getNodeString(lineChildNode)})
-          normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)
+          if(normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)){
+            return true
+          }
         }
       }
     }
