@@ -162,4 +162,21 @@ describe('mutateText', () => {
     mutateText(editor, [1])('AAhDDDyEEE');
     expect(editor.children[1].children[0].text).toEqual('AAhDDDyEEE');
   });
+
+  it('can change the whole thnig entirely', () => {
+    const editor = createPlateEditor() as MyEditor;
+    const h1: H1Element = {
+      id: nanoid(),
+      type: ELEMENT_H1,
+      children: [{ text: 'hey' }],
+    };
+    const p: ParagraphElement = {
+      id: nanoid(),
+      type: ELEMENT_PARAGRAPH,
+      children: [{ text: 'hey' }],
+    };
+    insertNodes(editor, [h1, p]);
+    mutateText(editor, [1])('good');
+    expect(editor.children[1].children[0].text).toEqual('good');
+  });
 });
