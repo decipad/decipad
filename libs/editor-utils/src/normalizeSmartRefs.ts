@@ -1,8 +1,10 @@
 import { Computer, getUsedIdentifiers, tokenize } from "@decipad/computer";
 import { ELEMENT_SMART_REF, MyEditor, MyNode, SmartRefElement } from "@decipad/editor-types";
-import { deleteText, getNextNode, getNodeString, insertNodes, isElement, removeNodes } from "@udecode/plate";
+import { deleteText, getNextNode, getNodeString, insertNodes, insertText, isElement, removeNodes } from "@udecode/plate";
 import { nanoid } from "nanoid";
 import { Path, Point } from "slate";
+
+const tokenTypesAllowed = ['identifier', 'number'];
 
 export const normalizeSmartRefs = (
   node: MyNode,
@@ -41,9 +43,12 @@ export const normalizeSmartRefs = (
     if (nextEntry) {
       const [nextNode, nextPath] = nextEntry;
       const nextStrPath = { path: nextPath, offset: 0 };
-      const nextToken = tokenize(getNodeString(nextNode))[0];
-      if (nextToken) {
-        const blockId = namesToIds[curName + nextToken.text];
+      const nextNodeStr = getNodeString(nextNode);
+      const nextToken = tokenize(nextNodeStr)[0];
+
+      if (nextToken && tokenTypesAllowed.includes(nextToken.type || '')) {
+        const newText = curName + nextToken.text;
+        const blockId = namesToIds[newText];
         if (blockId) {
           replaceTextWithSmartRef(
             editor,
@@ -52,6 +57,11 @@ export const normalizeSmartRefs = (
             blockId
           );
           removeNodes(editor, { at: path });
+          return true;
+        } else {
+          deleteText(editor, {at: nextStrPath, unit: 'character', distance: nextNodeStr.length});
+          removeNodes(editor, {at: path});
+          insertText(editor, newText, {at: path})
           return true;
         }
       }
