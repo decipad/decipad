@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ELEMENT_DISPLAY,
+  ELEMENT_VARIABLE_DEF,
   PlateComponent,
   useTEditorState,
 } from '@decipad/editor-types';
@@ -68,39 +69,49 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
 
   const codeLines = computer.results$
     .useWithSelector(({ blockResults }) =>
-      Object.keys(blockResults).filter((blockId) => {
+      Object.keys(blockResults).map((blockId) => {
         const kind = blockResults[blockId].result?.type.kind;
-        return (
+        if (
           kind === 'string' ||
           kind === 'number' ||
           kind === 'boolean' ||
           kind === 'type-error'
-        );
+        ) {
+          const node = editor.children.find((block) => block.id === blockId);
+          if (!node) return undefined;
+
+          // Variable Defs are always assignments, so we can just give the Id,
+          // and display the name of the var def.
+          if (node.type === ELEMENT_VARIABLE_DEF) {
+            return {
+              type: 'var',
+              id: node.id,
+              text: node.children[0].children[0].text,
+            };
+          }
+
+          const text = getNodeString(node);
+          if (text.length === 0) return undefined;
+
+          const computerParsed = parseStatement(text);
+          if (computerParsed.error) return undefined;
+
+          if (computerParsed.solution.type === 'assign') {
+            return {
+              type: 'var',
+              id: node.id,
+              text: computerParsed.solution.args[0].args[0],
+            };
+          }
+          return {
+            type: 'calc',
+            id: node.id,
+            text,
+          };
+        }
+        return undefined;
       })
     )
-    .map((n) => {
-      const node = editor.children.find((block) => block.id === n);
-      if (!node) return;
-
-      const text = getNodeString(node);
-      if (text.length === 0) return undefined;
-
-      const computerParsed = parseStatement(text);
-      if (computerParsed.error) return undefined;
-
-      if (computerParsed.solution.type === 'assign') {
-        return {
-          type: 'var',
-          id: node.id,
-          text: computerParsed.solution.args[0].args[0],
-        };
-      }
-      return {
-        type: 'calc',
-        id: node.id,
-        text,
-      };
-    })
     .filter((n): n is DropdownWidgetOptions => n !== undefined);
 
   const selectedLine = codeLines.find((i) => i.id === element.blockId);
