@@ -184,6 +184,11 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
     }
   );
 
+  const loadedRef = useRef(loaded);
+  useEffect(() => {
+    loadedRef.current = loaded;
+  }, [loaded]);
+
   // Sharing notebook comes from the topbar, which is outside the editor.
   // So I need to change that state outside of this component and then
   // pass it as initial state and listen to those changes in this useEffect.
@@ -213,7 +218,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
   const analytics = useContext(ClientEventsContext);
   const userEvents = useCallback(
     (clientEvent: ClientEvent) => {
-      if (!loaded || clientEvent.type !== 'action') return;
+      if (!loadedRef.current || clientEvent.type !== 'action') return;
 
       const item = checklist.items.find((i) => {
         if (clientEvent.action === 'element interaction') {
@@ -241,7 +246,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
       checklistDispatch({ id: item.id, type: item.type });
       analytics(clientEvent);
     },
-    [analytics, loaded, checklist.items]
+    [analytics, loadedRef, checklist.items]
   );
 
   const hideChecklist = useCallback(() => {
