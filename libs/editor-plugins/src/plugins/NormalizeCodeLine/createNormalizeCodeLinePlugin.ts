@@ -6,16 +6,10 @@ import {
   MyEditor,
   MyNodeEntry,
 } from '@decipad/editor-types';
-import { assertElementType, normalizeSmartRefs} from '@decipad/editor-utils';
-import {
-  getNodeChildren,
-  isElement,
-  unwrapNodes,
-} from '@udecode/plate';
+import { assertElementType, normalizeSmartRefs } from '@decipad/editor-utils';
+import { getNodeChildren, isElement, unwrapNodes } from '@udecode/plate';
 import { createNormalizerPlugin } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
-
-
 
 const normalizeCodeLine =
   (computer: Computer) => (editor: MyEditor) => (entry: MyNodeEntry) => {
@@ -23,7 +17,7 @@ const normalizeCodeLine =
 
     assertElementType(node, ELEMENT_CODE_LINE);
     // Code line
-    const children = Array.from(getNodeChildren(editor, path))
+    const children = Array.from(getNodeChildren(editor, path));
     for (const lineChild of children) {
       const [lineChildNode, lineChildPath] = lineChild;
 
@@ -41,7 +35,10 @@ const normalizeCodeLine =
       }
 
       // Text must be plain
-      if (!isElement(lineChildNode) && normalizeExcessProperties(editor, lineChild)) {
+      if (
+        !isElement(lineChildNode) &&
+        normalizeExcessProperties(editor, lineChild)
+      ) {
         return true;
       }
     }

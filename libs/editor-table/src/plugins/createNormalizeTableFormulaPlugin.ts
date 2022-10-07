@@ -1,7 +1,7 @@
 import { Computer } from '@decipad/computer';
-import { createNormalizerPlugin, createNormalizerPluginFactory } from '@decipad/editor-plugins';
+import { createNormalizerPlugin } from '@decipad/editor-plugins';
 import {
-    ELEMENT_SMART_REF,
+  ELEMENT_SMART_REF,
   ELEMENT_TABLE,
   ELEMENT_TABLE_COLUMN_FORMULA,
   MyEditor,
@@ -9,9 +9,14 @@ import {
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { assertElementType, normalizeSmartRefs } from '@decipad/editor-utils';
-import { hasNode, insertNodes, deleteText, getNodeChildren, getNodeString, isElement } from '@udecode/plate';
+import {
+  hasNode,
+  insertNodes,
+  deleteText,
+  getNodeChildren,
+  isElement,
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
-
 
 export const normalizeTableFormula =
   (computer: Computer) =>
@@ -68,9 +73,14 @@ export const normalizeTableFormula =
       }
       for (const lineChild of getNodeChildren(editor, formulaPath)) {
         const [lineChildNode, lineChildPath] = lineChild;
-        if(!isElement(lineChildNode) || lineChildNode.type === ELEMENT_SMART_REF){
-          if(normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)){
-            return true
+        if (
+          !isElement(lineChildNode) ||
+          lineChildNode.type === ELEMENT_SMART_REF
+        ) {
+          if (
+            normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)
+          ) {
+            return true;
           }
         }
       }
@@ -79,10 +89,11 @@ export const normalizeTableFormula =
     // TODO: sort formulas like the columns
 
     return false;
-}
+  };
 
-export const createNormalizeTableFormulaPlugin = (computer: Computer) => createNormalizerPlugin({
-  name: 'NORMALIZE_TABLE_FORMULA_PLUGIN',
-  elementType: ELEMENT_TABLE,
-  plugin: normalizeTableFormula(computer)
-});
+export const createNormalizeTableFormulaPlugin = (computer: Computer) =>
+  createNormalizerPlugin({
+    name: 'NORMALIZE_TABLE_FORMULA_PLUGIN',
+    elementType: ELEMENT_TABLE,
+    plugin: normalizeTableFormula(computer),
+  });
