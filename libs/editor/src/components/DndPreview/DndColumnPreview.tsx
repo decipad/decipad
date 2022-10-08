@@ -29,6 +29,14 @@ import { DndCellPreview } from './DndCellPreview';
 
 const previewOpacity = 0.7;
 
+export const emptyTable = () => ({
+  name: '',
+  columns: [],
+  headers: [],
+  formulas: [],
+  rowCount: 0,
+});
+
 const ColumnPreview = ({
   thEntry,
   tableEntry,
@@ -59,7 +67,7 @@ const ColumnPreview = ({
     return cells;
   }, [colIndex, tableNode.children]);
 
-  const { columns, formulas } = useTable(tableNode);
+  const { columns, formulas } = useTable(tableNode) ?? emptyTable();
 
   const blockId = tableNode.id;
 

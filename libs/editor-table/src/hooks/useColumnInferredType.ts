@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react';
-import { useComputer, useEditorChange } from '@decipad/react-contexts';
+import { useBlockSelector, useComputer } from '@decipad/react-contexts';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import {
   MyEditor,
   TableCellElement,
   CellValueType,
   TableHeaderElement,
+  useTEditorRef,
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
 
@@ -41,34 +42,37 @@ const collectColumnData = (
 export const useColumnInferredType = (
   element?: TableHeaderElement
 ): UseColumnInferredTypeResult => {
+  const editor = useTEditorRef();
   const computer = useComputer();
   const [type, setType] = useState<CellValueType | undefined>(
     () => element?.cellType
   );
+
   const inferColumnType = useCallback(
-    async (editor: MyEditor): Promise<CellValueType | undefined> => {
-      if (element && element.cellType?.kind !== 'anything') {
-        return element.cellType;
+    async (el: TableHeaderElement): Promise<CellValueType | undefined> => {
+      if (el.cellType?.kind !== 'anything') {
+        return el.cellType;
       }
-      return (
-        element &&
-        inferColumn(computer, collectColumnData(editor, element), {
-          userType: element.cellType,
-        })
-      );
+      return inferColumn(computer, collectColumnData(editor, el), {
+        userType: el.cellType,
+      });
     },
-    [computer, element]
+    [computer, editor]
   );
 
   const settleType = useCallback(
     async (tableCell: Promise<CellValueType | undefined>) => {
       const cellType = await tableCell;
+      console.log('cellType:', cellType);
       setType(cellType);
     },
     []
   );
 
-  useEditorChange(settleType, inferColumnType, { selectsPromise: true });
+  useBlockSelector(element, inferColumnType, {
+    callback: settleType,
+    selectsPromise: true,
+  });
 
   return { type };
 };

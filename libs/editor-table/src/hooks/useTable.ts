@@ -22,7 +22,7 @@ export interface TableInfo {
   rowCount: number;
 }
 
-export const useTable = (element: TableElement): TableInfo => {
+export const useTable = (element: TableElement): TableInfo | undefined => {
   const { types: columnTypes } = useColumnsInferredTypes(element);
 
   return useBlockSelector(element, (el) => {

@@ -20,6 +20,7 @@ import { useSelectedCells } from './useSelectedCells';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
 import { SmartRow } from '../SmartRow';
 import { useTableStore } from '../../contexts/tableStore';
+import { emptyTable } from '../../utils/emptyTable';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
@@ -40,7 +41,10 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   useSelectedCells();
 
-  const { name, columns, headers, formulas, rowCount } = useTable(element);
+  const tablePath = useNodePath(element);
+
+  const { name, columns, headers, formulas, rowCount } =
+    useTable(element) ?? emptyTable();
 
   const blockId = element.id;
 
@@ -55,8 +59,6 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
       ),
     };
   }, [blockId, columns, formulas]);
-
-  const tablePath = useNodePath(element);
 
   const wideTable = columns.length >= WIDE_MIN_COL_COUNT;
 

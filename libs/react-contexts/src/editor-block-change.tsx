@@ -13,12 +13,15 @@ import {
   map,
   merge,
   Observable,
+  concatMap,
+  from,
 } from 'rxjs';
 import { BlockElement, MyEditor } from '@decipad/editor-types';
 import { findNode } from '@udecode/plate';
 import { BaseEditor, createEditor, Editor, Path } from 'slate';
 import { cloneDeep } from 'lodash';
 import { dequal } from 'dequal';
+import { identity } from '@decipad/utils';
 
 type BlockId = string;
 
@@ -184,9 +187,9 @@ export const BlockChangeContextProvider: FC<{
             }
           }
           replica.apply(op);
-          updatePaths();
         }
       });
+      updatePaths();
     };
 
     return () => {
@@ -206,14 +209,15 @@ export const BlockChangeContextProvider: FC<{
 interface UseBlockSelectorOptions<T> {
   callback?: (newValue: T) => unknown;
   injectObservable?: Observable<undefined>;
+  selectsPromise?: boolean;
 }
 
 export function useBlockSelector<B extends BlockElement, T>(
-  element: B,
+  element: B | undefined,
   selector: (el: B) => T,
   options: UseBlockSelectorOptions<T> = {}
-): T {
-  const { callback, injectObservable } = options;
+): T | undefined {
+  const { callback, injectObservable, selectsPromise = false } = options;
   const selectorRef = useRef(selector);
 
   useEffect(() => {
@@ -222,13 +226,21 @@ export function useBlockSelector<B extends BlockElement, T>(
 
   const subject = useContext(BlockChangeContext);
 
-  const [result, setResult] = useState<T>(() => selector(element));
+  const [result, setResult] = useState<T | undefined>(
+    () => element && selector(element)
+  );
 
   useEffect(() => {
+    if (!element) {
+      return;
+    }
     const sub1 = subject.subscribe(element);
 
     let obs = sub1.subject.pipe(
       map((el) => selectorRef.current(el as B)),
+      selectsPromise
+        ? concatMap((v) => from(v as unknown as Promise<T>))
+        : map(identity),
       distinctUntilChanged(dequal)
     );
     if (injectObservable) {
@@ -245,7 +257,7 @@ export function useBlockSelector<B extends BlockElement, T>(
       sub1.unsubscribe();
       sub2.unsubscribe();
     };
-  }, [callback, element, injectObservable, subject]);
+  }, [callback, element, injectObservable, selectsPromise, subject]);
 
   return result;
 }
