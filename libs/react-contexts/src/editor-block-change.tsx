@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 import { BehaviorSubject, distinctUntilChanged, map, Observable } from 'rxjs';
-import { BlockElement, MyEditor, useTEditorRef } from '@decipad/editor-types';
+import { BlockElement, MyEditor } from '@decipad/editor-types';
 import { findNode } from '@udecode/plate';
 import { BaseEditor, createEditor, Editor, Path } from 'slate';
 import { cloneDeep } from 'lodash';
@@ -86,10 +86,10 @@ interface Subscription {
 }
 
 export const BlockChangeContextProvider: FC<{
+  editor: MyEditor;
   children?: ReactNode;
-}> = ({ children }) => {
+}> = ({ editor, children }) => {
   const [value] = useState(defaultValue);
-  const editor = useTEditorRef();
   const [subscriptions] = useState(new Map<BlockId, Subscription>());
   const [replica] = useState<MyEditor>(() => createEditor() as MyEditor);
   replica.children = cloneDeep(editor.children);
@@ -151,6 +151,7 @@ export const BlockChangeContextProvider: FC<{
 
     const { onChange } = editor;
 
+    // eslint-disable-next-line no-param-reassign
     editor.onChange = () => {
       onChange();
 
@@ -179,6 +180,7 @@ export const BlockChangeContextProvider: FC<{
 
     return () => {
       if (onChange) {
+        // eslint-disable-next-line no-param-reassign
         editor.onChange = onChange;
       }
     };
@@ -190,10 +192,10 @@ export const BlockChangeContextProvider: FC<{
   );
 };
 
-export function useBlockSelector<T>(
-  element: BlockElement,
-  selector: (el: BlockElement) => T | undefined
-) {
+export function useBlockSelector<B extends BlockElement, T>(
+  element: B,
+  selector: (el: B) => T
+): T {
   const selectorRef = useRef(selector);
 
   useEffect(() => {
@@ -202,7 +204,7 @@ export function useBlockSelector<T>(
 
   const subject = useContext(BlockChangeContext);
 
-  const [result, setResult] = useState<T | undefined>();
+  const [result, setResult] = useState<T>(() => selector(element));
 
   useEffect(() => {
     const sub1 = subject.subscribe(element);

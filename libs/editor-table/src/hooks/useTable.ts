@@ -4,7 +4,7 @@ import {
   TableElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
-import { useEditorSelector } from '@decipad/react-contexts';
+import { useBlockSelector } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate';
 import { useColumnsInferredTypes } from './useColumnsInferredTypes';
 
@@ -25,20 +25,18 @@ export interface TableInfo {
 export const useTable = (element: TableElement): TableInfo => {
   const { types: columnTypes } = useColumnsInferredTypes(element);
 
-  return useEditorSelector(() => {
+  return useBlockSelector(element, (el) => {
     return {
-      name: getNodeString(element.children[0].children[0]),
-      headers: element.children[1]?.children ?? [],
+      name: getNodeString(el.children[0].children[0]),
+      headers: el.children[1]?.children ?? [],
       columns:
-        element.children[1]?.children.map((th, index) => ({
+        el.children[1]?.children.map((th, index) => ({
           blockId: th.id,
           name: getNodeString(th),
           cellType: columnTypes[index] ?? { kind: 'nothing' },
         })) ?? [],
-      formulas: element.children[0].children.slice(
-        1
-      ) as TableColumnFormulaElement[],
-      rowCount: element.children.length - 2,
+      formulas: el.children[0].children.slice(1) as TableColumnFormulaElement[],
+      rowCount: el.children.length - 2,
     };
   });
 };

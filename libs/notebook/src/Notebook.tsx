@@ -6,7 +6,10 @@ import {
   NotebookStateProvider,
   useNotebookState,
 } from '@decipad/notebook-state';
-import { ComputerContextProvider } from '@decipad/react-contexts';
+import {
+  BlockChangeContextProvider,
+  ComputerContextProvider,
+} from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
 import { FC, useEffect, useState } from 'react';
@@ -140,16 +143,18 @@ const InsideNotebookState = ({
   if (editor) {
     return (
       <ComputerContextProvider computer={computer}>
-        <BubbleEditor>
-          <Editor
-            notebookId={notebookId}
-            loaded={loaded}
-            editor={editor}
-            readOnly={readOnly}
-          >
-            <InitialSelection loaded={loaded} editor={editor} />
-          </Editor>
-        </BubbleEditor>
+        <BlockChangeContextProvider editor={editor}>
+          <BubbleEditor>
+            <Editor
+              notebookId={notebookId}
+              loaded={loaded}
+              editor={editor}
+              readOnly={readOnly}
+            >
+              <InitialSelection loaded={loaded} editor={editor} />
+            </Editor>
+          </BubbleEditor>
+        </BlockChangeContextProvider>
       </ComputerContextProvider>
     );
   }
