@@ -96,12 +96,16 @@ export const BlockDragHandle = ({
   const setHovered = useCallback(() => setIsHovered(true), [setIsHovered]);
   const setNotHovered = useCallback(() => setIsHovered(false), [setIsHovered]);
 
+  const onClick = useCallback(() => {
+    onDelete !== false && onChangeMenuOpen(!menuOpen);
+  }, [menuOpen, onChangeMenuOpen, onDelete]);
+
   const menuButton = (
     <button
       data-testid="drag-handle"
       onMouseEnter={setHovered}
       onMouseLeave={setNotHovered}
-      onClick={() => onDelete !== false && onChangeMenuOpen(!menuOpen)}
+      onClick={onClick}
       css={handleStyle}
     >
       {showEyeLabel && !isHovered ? <EyeLabel /> : <DragHandle />}
