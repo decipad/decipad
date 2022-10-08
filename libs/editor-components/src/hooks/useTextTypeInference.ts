@@ -1,9 +1,9 @@
 import {
-  MyEditor,
   CellValueType,
   VariableDefinitionElement,
+  useTEditorRef,
 } from '@decipad/editor-types';
-import { useComputer, useEditorChange } from '@decipad/react-contexts';
+import { useBlockSelector, useComputer } from '@decipad/react-contexts';
 import { useCallback, useState } from 'react';
 import { dequal } from 'dequal';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
@@ -12,14 +12,15 @@ import { inferType } from '@decipad/parse';
 export const useTextTypeInference = (
   element: VariableDefinitionElement
 ): CellValueType => {
+  const editor = useTEditorRef();
   const computer = useComputer();
   const [inferredType, setInferredType] = useState<CellValueType>(() => ({
     kind: 'anything',
   }));
 
   const selectTextValue = useCallback(
-    (editor: MyEditor): string | undefined => {
-      const path = findNodePath(editor, element);
+    (el: VariableDefinitionElement): string | undefined => {
+      const path = findNodePath(editor, el);
       if (path) {
         const node = getNode(editor, [...path, 1]);
         if (node) {
@@ -28,7 +29,7 @@ export const useTextTypeInference = (
       }
       return undefined;
     },
-    [element]
+    [editor]
   );
 
   const inferAndSetType = useCallback(
@@ -45,7 +46,7 @@ export const useTextTypeInference = (
     [computer, inferredType]
   );
 
-  useEditorChange(inferAndSetType, selectTextValue);
+  useBlockSelector(element, selectTextValue, { callback: inferAndSetType });
 
   return inferredType;
 };

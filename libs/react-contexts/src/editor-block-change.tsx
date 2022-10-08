@@ -7,7 +7,13 @@ import {
   useRef,
   useState,
 } from 'react';
-import { BehaviorSubject, distinctUntilChanged, map, Observable } from 'rxjs';
+import {
+  BehaviorSubject,
+  distinctUntilChanged,
+  map,
+  merge,
+  Observable,
+} from 'rxjs';
 import { BlockElement, MyEditor } from '@decipad/editor-types';
 import { findNode } from '@udecode/plate';
 import { BaseEditor, createEditor, Editor, Path } from 'slate';
@@ -119,19 +125,24 @@ export const BlockChangeContextProvider: FC<{
 
   useEffect(() => {
     const notifyAffected = (paths: Path[]) => {
+      const affected = new Set<Subscription>();
       for (const path of paths) {
         for (const [, subscription] of subscriptions) {
           if (wasPathAffected(subscription.path, path)) {
-            // fresh element
-            const el = findNode<BlockElement>(editor, {
-              match: {
-                id: subscription.blockId,
-              },
-            });
-            if (el) {
-              subscription.subject.next(el[0]);
-            }
+            affected.add(subscription);
           }
+        }
+      }
+
+      for (const sub of affected) {
+        // fresh element
+        const el = findNode<BlockElement>(editor, {
+          match: {
+            id: sub.blockId,
+          },
+        });
+        if (el) {
+          sub.subject.next(el[0]);
         }
       }
     };
@@ -192,10 +203,17 @@ export const BlockChangeContextProvider: FC<{
   );
 };
 
+interface UseBlockSelectorOptions<T> {
+  callback?: (newValue: T) => unknown;
+  injectObservable?: Observable<undefined>;
+}
+
 export function useBlockSelector<B extends BlockElement, T>(
   element: B,
-  selector: (el: B) => T
+  selector: (el: B) => T,
+  options: UseBlockSelectorOptions<T> = {}
 ): T {
+  const { callback, injectObservable } = options;
   const selectorRef = useRef(selector);
 
   useEffect(() => {
@@ -208,17 +226,26 @@ export function useBlockSelector<B extends BlockElement, T>(
 
   useEffect(() => {
     const sub1 = subject.subscribe(element);
-    const sub2 = sub1.subject
-      .pipe(
-        map(() => selectorRef.current),
-        distinctUntilChanged(dequal)
-      )
-      .subscribe(setResult);
+
+    let obs = sub1.subject.pipe(
+      map((el) => selectorRef.current(el as B)),
+      distinctUntilChanged(dequal)
+    );
+    if (injectObservable) {
+      obs = merge(obs, injectObservable);
+    }
+
+    const sub2 = obs.subscribe((newResult) => {
+      setResult(newResult);
+      if (callback) {
+        callback(newResult);
+      }
+    });
     return () => {
       sub1.unsubscribe();
       sub2.unsubscribe();
     };
-  }, [element, subject]);
+  }, [callback, element, injectObservable, subject]);
 
   return result;
 }
