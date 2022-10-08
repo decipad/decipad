@@ -1,0 +1,43 @@
+import { MyEditor } from '@decipad/editor-types';
+import { Editor } from '@decipad/editor';
+import { FC } from 'react';
+import { BubbleEditor } from '@decipad/editor-components';
+import {
+  ComputerContextProvider,
+  EditorUserInteractionsProvider,
+} from '@decipad/react-contexts';
+import { Computer } from '@decipad/computer';
+import { NotebookStateProvider } from '@decipad/notebook-state';
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
+
+interface EditorStackProps {
+  notebookId: string;
+  editor: MyEditor;
+  computer: Computer;
+}
+
+export const EditorStack: FC<EditorStackProps> = ({
+  notebookId,
+  editor,
+  computer,
+}) => {
+  return (
+    <DndProvider backend={HTML5Backend}>
+      <NotebookStateProvider>
+        <EditorUserInteractionsProvider>
+          <ComputerContextProvider computer={computer}>
+            <BubbleEditor>
+              <Editor
+                notebookId={notebookId}
+                editor={editor}
+                loaded
+                readOnly={false}
+              ></Editor>
+            </BubbleEditor>
+          </ComputerContextProvider>
+        </EditorUserInteractionsProvider>
+      </NotebookStateProvider>
+    </DndProvider>
+  );
+};

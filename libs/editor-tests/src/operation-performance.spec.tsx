@@ -1,13 +1,21 @@
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { isText } from '@udecode/plate';
+import { render } from '@testing-library/react';
+import { nanoid } from 'nanoid';
 import { createEditor } from './utils/createEditor';
+import { EditorStack } from './utils/EditorStack';
 
-const OP_COUNT = 10000;
+const OP_COUNT = 10_000;
 const MAX_TIME_NS = 3_000_000_000;
 
 describe('editor operation performance', () => {
   it('performs when typing on a big document', () => {
-    const editor = createEditor('use-of-funds');
+    const { editor, computer } = createEditor('use-of-funds');
+
+    render(
+      <EditorStack notebookId={nanoid()} editor={editor} computer={computer} />
+    );
+
     const p = editor.children[2];
     if (p.type !== ELEMENT_PARAGRAPH) {
       throw new Error('expected third child to be a paragraph');

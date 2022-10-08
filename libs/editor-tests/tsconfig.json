@@ -10,6 +10,7 @@
     { "path": "../editor-types" },
     { "path": "../editor" },
     { "path": "../computer" },
-    { "path": "../utils" }
+    { "path": "../utils" },
+    { "path": "../notebook-state" }
   ]
 }
