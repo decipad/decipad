@@ -1,6 +1,7 @@
+/* eslint-disable no-loop-func */
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { isText } from '@udecode/plate';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { nanoid } from 'nanoid';
 import { createEditor } from './utils/createEditor';
 import { EditorStack } from './utils/EditorStack';
@@ -11,9 +12,14 @@ const MAX_TIME_NS = 3_000_000_000;
 describe('editor operation performance', () => {
   it('performs when typing on a big document', () => {
     const { editor, computer } = createEditor('use-of-funds');
+    const notebookId = nanoid();
 
     render(
-      <EditorStack notebookId={nanoid()} editor={editor} computer={computer} />
+      <EditorStack
+        notebookId={notebookId}
+        editor={editor}
+        computer={computer}
+      />
     );
 
     const p = editor.children[2];
@@ -29,8 +35,10 @@ describe('editor operation performance', () => {
     }
     let offset = text.text.length;
     for (let i = 0; i < OP_COUNT; i += 1) {
-      editor.apply({ type: 'insert_text', path, offset, text: 'k' });
-      offset += 1;
+      act(() => {
+        editor.apply({ type: 'insert_text', path, offset, text: 'k' });
+        offset += 1;
+      });
     }
     const t2 = process.hrtime.bigint();
 
