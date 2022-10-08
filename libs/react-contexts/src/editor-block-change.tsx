@@ -4,6 +4,7 @@ import {
   ReactNode,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -17,11 +18,11 @@ import {
   from,
 } from 'rxjs';
 import { BlockElement, MyEditor } from '@decipad/editor-types';
-import { findNode } from '@udecode/plate';
+import { findNode, findNodePath } from '@udecode/plate';
 import { BaseEditor, createEditor, Editor, Path } from 'slate';
 import { cloneDeep } from 'lodash';
 import { dequal } from 'dequal';
-import { identity } from '@decipad/utils';
+import { getDefined, identity } from '@decipad/utils';
 
 type BlockId = string;
 
@@ -38,54 +39,22 @@ type Subscribe<T extends BlockElement> = (element: T) => SubscriptionResult<T>;
 
 type BlockChangeEvent<T extends BlockElement> = T;
 
-type SubscriptionChange<T extends BlockElement> =
-  | {
-      type: 'add';
-      blockId: BlockId;
-      subject: BlockBehaviorSubject<T>;
-    }
-  | {
-      type: 'remove';
-      blockId: BlockId;
-    }
-  | {
-      type: 'noop';
-    };
-
-interface BlockChangeContextValue {
+interface ValidBlockChangeContextValue {
   subscribe: Subscribe<BlockElement>;
-  subscriptions: Observable<SubscriptionChange<BlockElement>>;
 }
 
-const defaultValue = (): BlockChangeContextValue => {
-  const subscriptions = new BehaviorSubject<SubscriptionChange<BlockElement>>({
-    type: 'noop',
-  });
-  return {
-    subscribe(element: BlockElement) {
-      const subject = new BehaviorSubject<BlockChangeEvent<BlockElement>>(
-        element
-      );
-      subscriptions.next({ type: 'add', blockId: element.id, subject });
-      return {
-        unsubscribe: () =>
-          subscriptions.next({ type: 'remove', blockId: element.id }),
-        subject,
-      };
-    },
-    subscriptions,
-  };
-};
+type BlockChangeContextValue = ValidBlockChangeContextValue | undefined;
 
-export const BlockChangeContext = createContext<BlockChangeContextValue>(
-  defaultValue()
-);
+export const BlockChangeContext =
+  createContext<BlockChangeContextValue>(undefined);
 
 const wasPathAffected = (elPath: Path, opPath: Path): boolean => {
-  const affectedBefore =
-    opPath.length <= elPath.length && Path.isBefore(elPath, opPath);
-  const affectedSelf = Path.equals(elPath, opPath.slice(0, elPath.length));
-  return affectedBefore || affectedSelf;
+  console.log('wasPathAffected', elPath, opPath);
+  return (
+    Path.isAncestor(elPath, opPath) ||
+    (opPath.length <= elPath.length && Path.isBefore(opPath, elPath)) ||
+    Path.equals(elPath, opPath.slice(0, elPath.length))
+  );
 };
 
 interface Subscription {
@@ -98,33 +67,20 @@ export const BlockChangeContextProvider: FC<{
   editor: MyEditor;
   children?: ReactNode;
 }> = ({ editor, children }) => {
-  const [value] = useState(defaultValue);
+  console.log('00000');
+  const [editorId, setEditorId] = useState(() => editor.id);
   const [subscriptions] = useState(new Map<BlockId, Subscription>());
-  const [replica] = useState<MyEditor>(() => createEditor() as MyEditor);
-  replica.children = cloneDeep(editor.children);
+  const [replica, setReplica] = useState<MyEditor>(
+    () => createEditor() as MyEditor
+  );
 
   useEffect(() => {
-    const sub = value.subscriptions.subscribe((op) => {
-      switch (op.type) {
-        case 'add':
-          {
-            const entry = findNode(editor, { match: { id: op.blockId } });
-            if (entry) {
-              subscriptions.set(op.blockId, {
-                blockId: op.blockId,
-                subject: op.subject,
-                path: entry[1],
-              });
-            }
-          }
-          break;
-        case 'remove':
-          subscriptions.delete(op.blockId);
-          break;
-      }
-    });
-    return sub.unsubscribe;
-  }, [editor, subscriptions, value.subscriptions]);
+    if (editorId !== editor.id) {
+      setEditorId(editor.id);
+      subscriptions.clear();
+      setReplica(createEditor() as MyEditor);
+    }
+  }, [editor.id, editorId, subscriptions]);
 
   useEffect(() => {
     const notifyAffected = (paths: Path[]) => {
@@ -136,6 +92,8 @@ export const BlockChangeContextProvider: FC<{
           }
         }
       }
+
+      console.log('affected', affected, subscriptions);
 
       for (const sub of affected) {
         // fresh element
@@ -151,22 +109,23 @@ export const BlockChangeContextProvider: FC<{
     };
 
     const updatePaths = () => {
-      for (const [blockId, subscription] of subscriptions) {
+      for (const [, subscription] of subscriptions) {
         const entry = findNode(replica, {
           match: { id: subscription.blockId },
         });
         if (entry) {
           [, subscription.path] = entry;
-        } else {
-          subscriptions.delete(blockId);
         }
       }
     };
+
+    replica.children = cloneDeep(editor.children);
 
     const { onChange } = editor;
 
     // eslint-disable-next-line no-param-reassign
     editor.onChange = () => {
+      console.log('editor changed');
       onChange();
 
       Editor.withoutNormalizing(replica as BaseEditor, () => {
@@ -199,6 +158,31 @@ export const BlockChangeContextProvider: FC<{
       }
     };
   });
+
+  const value: BlockChangeContextValue = useMemo(
+    () => ({
+      subscribe: (element: BlockElement) => {
+        const path = findNodePath(editor, element);
+        const subject = new BehaviorSubject<BlockElement>(element);
+        if (path) {
+          subscriptions.set(element.id, {
+            blockId: element.id,
+            path,
+            subject,
+          });
+        }
+        const unsubscribe = () => {
+          subscriptions.delete(element.id);
+        };
+        return {
+          subject,
+          unsubscribe,
+        };
+      },
+    }),
+    [editor, subscriptions]
+  );
+
   return (
     <BlockChangeContext.Provider value={value}>
       {children}
@@ -224,7 +208,10 @@ export function useBlockSelector<B extends BlockElement, T>(
     selectorRef.current = selector;
   }, [selector]);
 
-  const subject = useContext(BlockChangeContext);
+  const subject = getDefined(
+    useContext(BlockChangeContext),
+    'need to use this component inside a block change provider'
+  );
 
   const [result, setResult] = useState<T | undefined>(
     () => element && selector(element)

@@ -1,4 +1,5 @@
 import {
+  BlockChangeContextProvider,
   EditorBlockParentRefProvider,
   EditorChangeContextProvider,
   EditorReadOnlyContext,
@@ -74,21 +75,23 @@ export const Editor = (props: EditorProps) => {
         <LoadingFilter loading={isWritingLocked}>
           <EditorBlockParentRefProvider onRefChange={onRefChange}>
             <EditorLayout ref={containerRef}>
-              <Plate<MyValue>
-                editor={editor}
-                onChange={onChange}
-                editableProps={{
-                  // Only respect write locks here and not the readOnly prop.
-                  // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
-                  // The rest are controlled via EditorReadOnlyContext.
-                  readOnly: isWritingLocked,
-                }}
-                disableCorePlugins={{
-                  history: true,
-                }}
-              >
-                <InsidePlate {...props} containerRef={containerRef} />
-              </Plate>
+              <BlockChangeContextProvider editor={editor}>
+                <Plate<MyValue>
+                  editor={editor}
+                  onChange={onChange}
+                  editableProps={{
+                    // Only respect write locks here and not the readOnly prop.
+                    // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
+                    // The rest are controlled via EditorReadOnlyContext.
+                    readOnly: isWritingLocked,
+                  }}
+                  disableCorePlugins={{
+                    history: true,
+                  }}
+                >
+                  <InsidePlate {...props} containerRef={containerRef} />
+                </Plate>
+              </BlockChangeContextProvider>
             </EditorLayout>
           </EditorBlockParentRefProvider>
         </LoadingFilter>
