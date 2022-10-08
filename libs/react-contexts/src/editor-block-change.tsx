@@ -20,10 +20,11 @@ import {
 } from 'rxjs';
 import { BlockElement, MyEditor, useTEditorRef } from '@decipad/editor-types';
 import { findNode, findNodePath } from '@udecode/plate';
-import { BaseEditor, createEditor, Editor, Path } from 'slate';
+import { BaseEditor, createEditor, Editor, Operation, Path } from 'slate';
 import { cloneDeep } from 'lodash';
 import { dequal } from 'dequal';
 import { getDefined, identity } from '@decipad/utils';
+import { isPathAffected } from './utils/isPathAffected';
 
 type BlockId = string;
 
@@ -48,15 +49,6 @@ type BlockChangeContextValue = ValidBlockChangeContextValue | undefined;
 
 export const BlockChangeContext =
   createContext<BlockChangeContextValue>(undefined);
-
-const wasPathAffected = (elPath: Path, opPath: Path): boolean => {
-  return (
-    Path.equals(opPath, elPath) ||
-    Path.isAncestor(opPath, elPath) ||
-    Path.isAncestor(elPath, opPath) ||
-    (opPath.length <= elPath.length && Path.isBefore(opPath, elPath))
-  );
-};
 
 interface Subscription {
   blockId: BlockId;
@@ -84,13 +76,11 @@ export const BlockChangeContextProvider: FC<{
   }, [editor.id, editorId, subscriptions]);
 
   useEffect(() => {
-    const notifyAffected = (paths: Path[]) => {
+    const notifyAffected = (op: Operation) => {
       const affected = new Set<Subscription>();
-      for (const path of paths) {
-        for (const [, subscription] of subscriptions) {
-          if (wasPathAffected(subscription.path, path)) {
-            affected.add(subscription);
-          }
+      for (const [, subscription] of subscriptions) {
+        if (isPathAffected(subscription.path, op)) {
+          affected.add(subscription);
         }
       }
 
@@ -128,21 +118,7 @@ export const BlockChangeContextProvider: FC<{
 
       Editor.withoutNormalizing(replica as BaseEditor, () => {
         for (const op of editor.operations) {
-          switch (op.type) {
-            case 'insert_node':
-            case 'insert_text':
-            case 'remove_node':
-            case 'remove_text':
-            case 'split_node':
-            case 'set_node':
-            case 'merge_node': {
-              notifyAffected([op.path]);
-              break;
-            }
-            case 'move_node': {
-              notifyAffected([op.path, op.newPath]);
-            }
-          }
+          notifyAffected(op);
           replica.apply(op);
           updatePaths();
         }
