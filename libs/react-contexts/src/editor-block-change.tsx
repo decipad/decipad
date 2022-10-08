@@ -7,28 +7,70 @@ import {
   useRef,
   useState,
 } from 'react';
-import { BehaviorSubject, distinctUntilChanged, filter, map } from 'rxjs';
-import { BlockElement, useTEditorRef } from '@decipad/editor-types';
+import { BehaviorSubject, distinctUntilChanged, map, Observable } from 'rxjs';
+import { BlockElement, MyEditor, useTEditorRef } from '@decipad/editor-types';
 import { findNode } from '@udecode/plate';
-import { createEditor, Editor, Path } from 'slate';
+import { BaseEditor, createEditor, Editor, Path } from 'slate';
 import { cloneDeep } from 'lodash';
 import { dequal } from 'dequal';
-import { getDefined } from '@decipad/utils';
-import { block } from 'libs/language/src/utils';
 
-export const BlockChangeContext = createContext<
-  BehaviorSubject<undefined | BlockElement>
->(new BehaviorSubject<undefined | BlockElement>(undefined));
-export const BlockChangeContextProvider: FC<{
-  children?: ReactNode;
-  changeSubject: BehaviorSubject<undefined | BlockElement>;
-}> = ({ children, changeSubject }) => {
-  return (
-    <BlockChangeContext.Provider value={changeSubject}>
-      {children}
-    </BlockChangeContext.Provider>
-  );
+type BlockId = string;
+
+type Unsubscribe = () => void;
+
+type BlockBehaviorSubject<T extends BlockElement = BlockElement> =
+  BehaviorSubject<BlockChangeEvent<T>>;
+interface SubscriptionResult<T extends BlockElement> {
+  unsubscribe: Unsubscribe;
+  subject: BlockBehaviorSubject<T>;
+}
+
+type Subscribe<T extends BlockElement> = (element: T) => SubscriptionResult<T>;
+
+type BlockChangeEvent<T extends BlockElement> = T;
+
+type SubscriptionChange<T extends BlockElement> =
+  | {
+      type: 'add';
+      blockId: BlockId;
+      subject: BlockBehaviorSubject<T>;
+    }
+  | {
+      type: 'remove';
+      blockId: BlockId;
+    }
+  | {
+      type: 'noop';
+    };
+
+interface BlockChangeContextValue {
+  subscribe: Subscribe<BlockElement>;
+  subscriptions: Observable<SubscriptionChange<BlockElement>>;
+}
+
+const defaultValue = (): BlockChangeContextValue => {
+  const subscriptions = new BehaviorSubject<SubscriptionChange<BlockElement>>({
+    type: 'noop',
+  });
+  return {
+    subscribe(element: BlockElement) {
+      const subject = new BehaviorSubject<BlockChangeEvent<BlockElement>>(
+        element
+      );
+      subscriptions.next({ type: 'add', blockId: element.id, subject });
+      return {
+        unsubscribe: () =>
+          subscriptions.next({ type: 'remove', blockId: element.id }),
+        subject,
+      };
+    },
+    subscriptions,
+  };
 };
+
+export const BlockChangeContext = createContext<BlockChangeContextValue>(
+  defaultValue()
+);
 
 const wasPathAffected = (elPath: Path, opPath: Path): boolean => {
   const affectedBefore =
@@ -37,55 +79,83 @@ const wasPathAffected = (elPath: Path, opPath: Path): boolean => {
   return affectedBefore || affectedSelf;
 };
 
-export function useBlockSelector<T>(
-  blockId: string,
-  selector: (el: BlockElement) => T | undefined
-) {
+interface Subscription {
+  blockId: BlockId;
+  path: Path;
+  subject: BlockBehaviorSubject;
+}
+
+export const BlockChangeContextProvider: FC<{
+  children?: ReactNode;
+}> = ({ children }) => {
+  const [value] = useState(defaultValue);
   const editor = useTEditorRef();
-
-  const selectorRef = useRef(selector);
-
-  useEffect(() => {
-    selectorRef.current = selector;
-  }, [selector]);
-
-  const subject = useContext(BlockChangeContext);
-
-  const [result, setResult] = useState(() => {
-    const entry = findNode<BlockElement>(editor, { match: { id: block } });
-    if (entry) {
-      return selector(entry[0]);
-    }
-    return undefined;
-  });
+  const [subscriptions] = useState(new Map<BlockId, Subscription>());
+  const [replica] = useState<MyEditor>(() => createEditor() as MyEditor);
+  replica.children = cloneDeep(editor.children);
 
   useEffect(() => {
-    const sub = subject
-      .pipe(
-        filter((el) => el != null),
-        map((el) => selectorRef.current(getDefined(el))),
-        distinctUntilChanged(dequal)
-      )
-      .subscribe(setResult);
+    const sub = value.subscriptions.subscribe((op) => {
+      switch (op.type) {
+        case 'add':
+          {
+            const entry = findNode(editor, { match: { id: op.blockId } });
+            if (entry) {
+              subscriptions.set(op.blockId, {
+                blockId: op.blockId,
+                subject: op.subject,
+                path: entry[1],
+              });
+            }
+          }
+          break;
+        case 'remove':
+          subscriptions.delete(op.blockId);
+          break;
+      }
+    });
     return sub.unsubscribe;
-  }, [subject]);
+  }, [editor, subscriptions, value.subscriptions]);
 
   useEffect(() => {
+    const notifyAffected = (paths: Path[]) => {
+      for (const path of paths) {
+        for (const [, subscription] of subscriptions) {
+          if (wasPathAffected(subscription.path, path)) {
+            // fresh element
+            const el = findNode<BlockElement>(editor, {
+              match: {
+                id: subscription.blockId,
+              },
+            });
+            if (el) {
+              subscription.subject.next(el[0]);
+            }
+          }
+        }
+      }
+    };
+
+    const updatePaths = () => {
+      for (const [blockId, subscription] of subscriptions) {
+        const entry = findNode(replica, {
+          match: { id: subscription.blockId },
+        });
+        if (entry) {
+          [, subscription.path] = entry;
+        } else {
+          subscriptions.delete(blockId);
+        }
+      }
+    };
+
     const { onChange } = editor;
-    const replica = createEditor();
-    replica.children = cloneDeep(editor.children);
 
     editor.onChange = () => {
       onChange();
 
-      let affected = false;
-      Editor.withoutNormalizing(replica, () => {
+      Editor.withoutNormalizing(replica as BaseEditor, () => {
         for (const op of editor.operations) {
-          const entry = findNode(editor, { match: { id: blockId } });
-          if (!entry) {
-            return;
-          }
-          const [, path] = entry;
           switch (op.type) {
             case 'insert_node':
             case 'insert_text':
@@ -94,34 +164,17 @@ export function useBlockSelector<T>(
             case 'split_node':
             case 'set_node':
             case 'merge_node': {
-              if (!affected && wasPathAffected(path, op.path)) {
-                affected = true;
-              }
+              notifyAffected([op.path]);
               break;
             }
             case 'move_node': {
-              if (
-                !affected &&
-                (wasPathAffected(path, op.path) ||
-                  wasPathAffected(path, op.newPath))
-              ) {
-                affected = true;
-              }
-              break;
+              notifyAffected([op.path, op.newPath]);
             }
           }
           replica.apply(op);
+          updatePaths();
         }
       });
-
-      if (affected) {
-        const entry = findNode<BlockElement>(editor, {
-          match: { id: blockId },
-        });
-        if (entry) {
-          subject.next(entry[0]);
-        }
-      }
     };
 
     return () => {
@@ -130,6 +183,40 @@ export function useBlockSelector<T>(
       }
     };
   });
+  return (
+    <BlockChangeContext.Provider value={value}>
+      {children}
+    </BlockChangeContext.Provider>
+  );
+};
+
+export function useBlockSelector<T>(
+  element: BlockElement,
+  selector: (el: BlockElement) => T | undefined
+) {
+  const selectorRef = useRef(selector);
+
+  useEffect(() => {
+    selectorRef.current = selector;
+  }, [selector]);
+
+  const subject = useContext(BlockChangeContext);
+
+  const [result, setResult] = useState<T | undefined>();
+
+  useEffect(() => {
+    const sub1 = subject.subscribe(element);
+    const sub2 = sub1.subject
+      .pipe(
+        map(() => selectorRef.current),
+        distinctUntilChanged(dequal)
+      )
+      .subscribe(setResult);
+    return () => {
+      sub1.unsubscribe();
+      sub2.unsubscribe();
+    };
+  }, [element, subject]);
 
   return result;
 }
