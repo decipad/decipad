@@ -28,10 +28,13 @@ const isContentChange = (
   contentOperationTypes.has(op.type);
 
 export const isPathAffected = (elPath: Path, op: Operation): boolean => {
-  if (isStructuralChange(op) || isContentChange(op)) {
+  if (isStructuralChange(op)) {
     const { path } = op;
     return Path.isCommon(elPath, path) || Path.isAncestor(path, elPath);
   }
 
+  if (isContentChange(op)) {
+    return Path.isCommon(elPath, op.path);
+  }
   return false;
 };
