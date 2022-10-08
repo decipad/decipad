@@ -134,37 +134,39 @@ export const BlockDragHandle = ({
         </span>
       </Tooltip>
 
-      <MenuList
-        root
-        open={menuOpen}
-        onChangeOpen={onChangeMenuOpen}
-        trigger={menuButton}
-        dropdown
-        side="left"
-      >
-        {showHideButton}
+      {menuOpen && (
+        <MenuList
+          root
+          open={menuOpen}
+          onChangeOpen={onChangeMenuOpen}
+          trigger={menuButton}
+          dropdown
+          side="left"
+        >
+          {showHideButton}
 
-        <MenuItem icon={<Duplicate />} onSelect={onDuplicate}>
-          Duplicate
-        </MenuItem>
-
-        {onCopyHref && (
-          <MenuItem icon={<Link />} onSelect={onCopyHref}>
-            Copy reference
+          <MenuItem icon={<Duplicate />} onSelect={onDuplicate}>
+            Duplicate
           </MenuItem>
-        )}
 
-        <MenuItem disabled>
-          <hr css={{ color: cssVar('highlightColor') }} />
-        </MenuItem>
+          {onCopyHref && (
+            <MenuItem icon={<Link />} onSelect={onCopyHref}>
+              Copy reference
+            </MenuItem>
+          )}
 
-        {/* onDelete is only false when disabled by the parent component */}
-        {onDelete !== false && (
-          <MenuItem icon={<Delete />} onSelect={onDelete}>
-            Delete
+          <MenuItem disabled>
+            <hr css={{ color: cssVar('highlightColor') }} />
           </MenuItem>
-        )}
-      </MenuList>
+
+          {/* onDelete is only false when disabled by the parent component */}
+          {onDelete !== false && (
+            <MenuItem icon={<Delete />} onSelect={onDelete}>
+              Delete
+            </MenuItem>
+          )}
+        </MenuList>
+      )}
 
       <Tooltip trigger={menuButton} side="bottom" hoverOnly>
         <span
