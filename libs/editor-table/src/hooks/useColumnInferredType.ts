@@ -1,12 +1,19 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useBlockSelector, useComputer } from '@decipad/react-contexts';
-import { findNodePath, getNode, getNodeString } from '@udecode/plate';
+import {
+  findNodePath,
+  getAboveNode,
+  getNode,
+  getNodeString,
+} from '@udecode/plate';
 import {
   MyEditor,
   TableCellElement,
   CellValueType,
   TableHeaderElement,
   useTEditorRef,
+  TableElement,
+  ELEMENT_TABLE,
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
 
@@ -48,28 +55,41 @@ export const useColumnInferredType = (
     () => element?.cellType
   );
 
-  const inferColumnType = useCallback(
-    async (el: TableHeaderElement): Promise<CellValueType | undefined> => {
-      if (el.cellType?.kind !== 'anything') {
-        return el.cellType;
-      }
-      return inferColumn(computer, collectColumnData(editor, el), {
-        userType: el.cellType,
-      });
-    },
-    [computer, editor]
-  );
+  const inferColumnType = useCallback(async (): Promise<
+    CellValueType | undefined
+  > => {
+    if (!element) {
+      return { kind: 'anything' };
+    }
+    if (element.cellType?.kind !== 'anything') {
+      return element.cellType;
+    }
+    return inferColumn(computer, collectColumnData(editor, element), {
+      userType: element.cellType,
+    });
+  }, [computer, editor, element]);
 
   const settleType = useCallback(
     async (tableCell: Promise<CellValueType | undefined>) => {
       const cellType = await tableCell;
-      console.log('cellType:', cellType);
       setType(cellType);
     },
     []
   );
 
-  useBlockSelector(element, inferColumnType, {
+  const tableBlockId = useMemo(() => {
+    const path = element && findNodePath(editor, element);
+    if (path) {
+      const table = getAboveNode<TableElement>(editor, {
+        at: path,
+        match: { type: ELEMENT_TABLE },
+      });
+      return table?.[0].id;
+    }
+    return undefined;
+  }, [editor, element]);
+
+  useBlockSelector(tableBlockId, inferColumnType, {
     callback: settleType,
     selectsPromise: true,
   });
