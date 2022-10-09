@@ -30,6 +30,12 @@ export function useBlockSelector<B extends MyElement, T>(
   const { callback, injectObservable, selectsPromise = false } = options;
   const selectorRef = useRef(selector);
 
+  useEffect(() => {
+    if (selector !== selectorRef.current) {
+      selectorRef.current = selector;
+    }
+  }, [selector]);
+
   const subject = getDefined(
     useContext(BlockChangeContext),
     'need to use this component inside a block change provider'
