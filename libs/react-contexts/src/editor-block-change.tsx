@@ -66,14 +66,17 @@ export const BlockChangeContextProvider: FC<{
   }, [editor.id, editorId, subscriptions]);
 
   useEffect(() => {
-    const notifyAffected = (op: Operation) => {
-      const affected = new Set<Subscription>();
+    const affected = new Set<Subscription>();
+    const addAffected = (op: Operation) => {
+      affected.clear();
       for (const [, subscription] of subscriptions) {
         if (isPathAffected(subscription.path, op)) {
           affected.add(subscription);
         }
       }
+    };
 
+    const notifyAffected = () => {
       for (const sub of affected) {
         // fresh element
         const el = findNode<MyElement>(editor, {
@@ -108,10 +111,11 @@ export const BlockChangeContextProvider: FC<{
 
       Editor.withoutNormalizing(replica as BaseEditor, () => {
         for (const op of editor.operations) {
-          notifyAffected(op);
+          addAffected(op);
           replica.apply(op);
           updatePaths();
         }
+        notifyAffected();
       });
     };
 
