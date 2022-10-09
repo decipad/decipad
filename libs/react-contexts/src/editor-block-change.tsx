@@ -2,28 +2,15 @@ import {
   createContext,
   FC,
   ReactNode,
-  useCallback,
-  useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
-import {
-  BehaviorSubject,
-  distinctUntilChanged,
-  map,
-  merge,
-  Observable,
-  concatMap,
-  from,
-} from 'rxjs';
-import { MyElement, MyEditor, useTEditorRef } from '@decipad/editor-types';
-import { findNode, findNodePath, TNodeEntry } from '@udecode/plate';
+import { BehaviorSubject } from 'rxjs';
+import { MyElement, MyEditor } from '@decipad/editor-types';
+import { findNode, findNodePath } from '@udecode/plate';
 import { BaseEditor, createEditor, Editor, Operation, Path } from 'slate';
 import { cloneDeep } from 'lodash';
-import { dequal } from 'dequal';
-import { getDefined, identity } from '@decipad/utils';
 import { isPathAffected } from './utils/isPathAffected';
 
 type BlockId = string;
@@ -187,76 +174,3 @@ export const BlockChangeContextProvider: FC<{
     </BlockChangeContext.Provider>
   );
 };
-
-interface UseBlockSelectorOptions<T> {
-  callback?: (newValue: T) => unknown;
-  injectObservable?: Observable<undefined>;
-  selectsPromise?: boolean;
-}
-
-export function useBlockSelector<B extends MyElement, T>(
-  element: B | BlockId | undefined,
-  selector: (el: B, path: Path) => T,
-  options: UseBlockSelectorOptions<T> = {}
-): T | undefined {
-  const { callback, injectObservable, selectsPromise = false } = options;
-  const selectorRef = useRef(selector);
-
-  const subject = getDefined(
-    useContext(BlockChangeContext),
-    'need to use this component inside a block change provider'
-  );
-
-  const editor = useTEditorRef();
-  const getElement = useCallback((): TNodeEntry<B> | undefined => {
-    if (typeof element === 'string') {
-      return findNode<B>(editor, { match: { id: element } });
-    }
-    const path = element && findNodePath(editor, element);
-    if (path) {
-      return [element, path];
-    }
-    return undefined;
-  }, [editor, element]);
-
-  const [result, setResult] = useState<T | undefined>(() => {
-    const el = getElement();
-    return el && selectorRef.current(...el);
-  });
-
-  useEffect(() => {
-    const el = getElement();
-    if (!el) {
-      return;
-    }
-    const sub1 = subject.subscribe(el[0]);
-
-    if (!sub1) {
-      return;
-    }
-
-    let obs = sub1.subject.pipe(
-      map((elem) => selectorRef.current(...(elem as BlockChangeEvent<B>))),
-      selectsPromise
-        ? concatMap((v) => from(v as unknown as Promise<T>))
-        : map(identity),
-      distinctUntilChanged(dequal)
-    );
-    if (injectObservable) {
-      obs = merge(obs, injectObservable);
-    }
-
-    const sub2 = obs.subscribe((newResult) => {
-      setResult(newResult);
-      if (callback) {
-        callback(newResult);
-      }
-    });
-    return () => {
-      sub1.unsubscribe();
-      sub2.unsubscribe();
-    };
-  }, [callback, getElement, injectObservable, selectsPromise, subject]);
-
-  return result;
-}

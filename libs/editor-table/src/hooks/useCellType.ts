@@ -4,7 +4,7 @@ import {
   TableHeaderElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useBlockSelector } from '@decipad/react-contexts';
+import { useBlockSelector } from '@decipad/editor-utils';
 import { findNodePath, getNode } from '@udecode/plate';
 import { useColumnInferredType } from './useColumnInferredType';
 

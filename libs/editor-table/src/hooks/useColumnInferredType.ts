@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useBlockSelector, useComputer } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import {
   findNodePath,
   getAboveNode,
@@ -16,6 +16,7 @@ import {
   ELEMENT_TABLE,
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
+import { useBlockSelector } from '@decipad/editor-utils';
 
 interface UseColumnInferredTypeResult {
   type?: CellValueType;

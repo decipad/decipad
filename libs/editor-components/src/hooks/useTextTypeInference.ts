@@ -3,11 +3,12 @@ import {
   VariableDefinitionElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useBlockSelector, useComputer } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { useCallback, useState } from 'react';
 import { dequal } from 'dequal';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import { inferType } from '@decipad/parse';
+import { useBlockSelector } from '@decipad/editor-utils';
 
 export const useTextTypeInference = (
   element: VariableDefinitionElement
