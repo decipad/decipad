@@ -1,9 +1,6 @@
-import { MyNode, useTEditorRef } from '@decipad/editor-types';
-import { useEditorSelector } from '@decipad/react-contexts';
-import { findNodePath } from '@udecode/plate';
+import { MyElement } from '@decipad/editor-types';
+import { useBlockSelector } from '@decipad/react-contexts';
 import { Path } from 'slate';
 
-export const useNodePath = (node: MyNode): Path | undefined => {
-  const editor = useTEditorRef();
-  return useEditorSelector(() => findNodePath(editor, node));
-};
+export const useNodePath = (node: MyElement): Path | undefined =>
+  useBlockSelector(node, (_, path) => path);

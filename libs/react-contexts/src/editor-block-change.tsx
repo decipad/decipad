@@ -18,8 +18,8 @@ import {
   concatMap,
   from,
 } from 'rxjs';
-import { BlockElement, MyEditor, useTEditorRef } from '@decipad/editor-types';
-import { findNode, findNodePath } from '@udecode/plate';
+import { MyElement, MyEditor, useTEditorRef } from '@decipad/editor-types';
+import { findNode, findNodePath, TNodeEntry } from '@udecode/plate';
 import { BaseEditor, createEditor, Editor, Operation, Path } from 'slate';
 import { cloneDeep } from 'lodash';
 import { dequal } from 'dequal';
@@ -30,19 +30,22 @@ type BlockId = string;
 
 type Unsubscribe = () => void;
 
-type BlockBehaviorSubject<T extends BlockElement = BlockElement> =
-  BehaviorSubject<BlockChangeEvent<T>>;
-interface SubscriptionResult<T extends BlockElement> {
-  unsubscribe: Unsubscribe;
-  subject: BlockBehaviorSubject<T>;
-}
+type BlockBehaviorSubject<T extends MyElement = MyElement> = BehaviorSubject<
+  BlockChangeEvent<T>
+>;
+type SubscriptionResult<T extends MyElement> =
+  | {
+      unsubscribe: Unsubscribe;
+      subject: BlockBehaviorSubject<T>;
+    }
+  | undefined;
 
-type Subscribe<T extends BlockElement> = (element: T) => SubscriptionResult<T>;
+type Subscribe<T extends MyElement> = (element: T) => SubscriptionResult<T>;
 
-type BlockChangeEvent<T extends BlockElement> = T;
+type BlockChangeEvent<T extends MyElement> = [T, Path];
 
 interface ValidBlockChangeContextValue {
-  subscribe: Subscribe<BlockElement>;
+  subscribe: Subscribe<MyElement>;
 }
 
 type BlockChangeContextValue = ValidBlockChangeContextValue | undefined;
@@ -86,13 +89,13 @@ export const BlockChangeContextProvider: FC<{
 
       for (const sub of affected) {
         // fresh element
-        const el = findNode<BlockElement>(editor, {
+        const el = findNode<MyElement>(editor, {
           match: {
             id: sub.blockId,
           },
         });
         if (el) {
-          sub.subject.next(el[0]);
+          sub.subject.next(el);
         }
       }
     };
@@ -135,7 +138,9 @@ export const BlockChangeContextProvider: FC<{
 
   const value: BlockChangeContextValue = useMemo(
     () => ({
-      subscribe: (element: BlockElement) => {
+      subscribe: (
+        element: MyElement
+      ): SubscriptionResult<MyElement> | undefined => {
         const unsubscribe = () => {
           const sub = subscriptions.get(element.id);
           if (sub) {
@@ -154,19 +159,23 @@ export const BlockChangeContextProvider: FC<{
           };
         }
         const path = findNodePath(editor, element);
-        const subject = new BehaviorSubject<BlockElement>(element);
         if (path) {
+          const subject = new BehaviorSubject<[MyElement, Path]>([
+            element,
+            path,
+          ]);
           subscriptions.set(element.id, {
             blockId: element.id,
             path,
             subject,
             subscriberCount: 1,
           });
+          return {
+            subject,
+            unsubscribe,
+          };
         }
-        return {
-          subject,
-          unsubscribe,
-        };
+        return undefined;
       },
     }),
     [editor, subscriptions]
@@ -185,9 +194,9 @@ interface UseBlockSelectorOptions<T> {
   selectsPromise?: boolean;
 }
 
-export function useBlockSelector<B extends BlockElement, T>(
+export function useBlockSelector<B extends MyElement, T>(
   element: B | BlockId | undefined,
-  selector: (el: B) => T,
+  selector: (el: B, path: Path) => T,
   options: UseBlockSelectorOptions<T> = {}
 ): T | undefined {
   const { callback, injectObservable, selectsPromise = false } = options;
@@ -199,17 +208,20 @@ export function useBlockSelector<B extends BlockElement, T>(
   );
 
   const editor = useTEditorRef();
-  const getElement = useCallback((): B | undefined => {
+  const getElement = useCallback((): TNodeEntry<B> | undefined => {
     if (typeof element === 'string') {
-      const found = findNode<B>(editor, { match: { id: element } });
-      return found?.[0];
+      return findNode<B>(editor, { match: { id: element } });
     }
-    return element;
+    const path = element && findNodePath(editor, element);
+    if (path) {
+      return [element, path];
+    }
+    return undefined;
   }, [editor, element]);
 
   const [result, setResult] = useState<T | undefined>(() => {
     const el = getElement();
-    return el && selectorRef.current(el);
+    return el && selectorRef.current(...el);
   });
 
   useEffect(() => {
@@ -217,10 +229,14 @@ export function useBlockSelector<B extends BlockElement, T>(
     if (!el) {
       return;
     }
-    const sub1 = subject.subscribe(el);
+    const sub1 = subject.subscribe(el[0]);
+
+    if (!sub1) {
+      return;
+    }
 
     let obs = sub1.subject.pipe(
-      map((elem) => selectorRef.current(elem as B)),
+      map((elem) => selectorRef.current(...(elem as BlockChangeEvent<B>))),
       selectsPromise
         ? concatMap((v) => from(v as unknown as Promise<T>))
         : map(identity),
