@@ -8,7 +8,6 @@ import { Operation, Path } from 'slate';
 const structuralOperationTypes = new Set<Operation['type']>([
   'insert_node',
   'merge_node',
-  'move_node',
   'remove_node',
   'split_node',
 ]);
