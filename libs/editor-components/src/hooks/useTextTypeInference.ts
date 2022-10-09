@@ -6,9 +6,10 @@ import {
 import { useComputer } from '@decipad/react-contexts';
 import { useCallback, useState } from 'react';
 import { dequal } from 'dequal';
-import { findNodePath, getNode, getNodeString } from '@udecode/plate';
+import { getNode, getNodeString } from '@udecode/plate';
 import { inferType } from '@decipad/parse';
 import { useBlockSelector } from '@decipad/editor-utils';
+import { Path } from 'slate';
 
 export const useTextTypeInference = (
   element: VariableDefinitionElement
@@ -20,13 +21,10 @@ export const useTextTypeInference = (
   }));
 
   const selectTextValue = useCallback(
-    (el: VariableDefinitionElement): string | undefined => {
-      const path = findNodePath(editor, el);
-      if (path) {
-        const node = getNode(editor, [...path, 1]);
-        if (node) {
-          return getNodeString(node);
-        }
+    (_: VariableDefinitionElement, path: Path): string | undefined => {
+      const node = getNode(editor, [...path, 1]);
+      if (node) {
+        return getNodeString(node);
       }
       return undefined;
     },
