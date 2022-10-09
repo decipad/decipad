@@ -115,8 +115,8 @@ export const BlockChangeContextProvider: FC<{
           replica.apply(op);
           updatePaths();
         }
-        notifyAffected();
       });
+      notifyAffected();
     };
 
     return () => {
