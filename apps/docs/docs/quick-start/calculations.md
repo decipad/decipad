@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Perform a Calculation
 
-Create calculations on your notebook with calculation blocks.
+Perform calculations on your notebook with calculation blocks.
 
 ## Add a Calculation Block
 
@@ -13,7 +13,7 @@ To **add a new calculation block** to your notebook:
 1. Click the `+` button next to an empty line,
 2. Select **Calculation** from the menu. 
 
-Alternatively, to add a new calculation block with the keyboard, type `=`on an empty paragraph.
+Alternatively, to add a new calculation block with the keyboard, type `=` on an empty paragraph.
 
 
 Here's an example:
