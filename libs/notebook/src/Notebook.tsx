@@ -14,7 +14,7 @@ import {
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
-import { FC, useEffect, useState } from 'react';
+import { FC, ReactNode, useEffect, useState } from 'react';
 import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,
@@ -38,7 +38,7 @@ export interface NotebookProps {
   onDocsync: (docsync: DocSyncEditor) => void;
 }
 
-type NotebookStarterChecklistProps = NotebookProps & {
+type NotebookStarterChecklistProps = {
   checklistState: StarterChecklistInitialState;
   onChecklistStateChange: (props: StarterChecklistStateChange) => void;
 };
@@ -166,19 +166,27 @@ const InsideNotebookState = ({
   return null;
 };
 
-export const Notebook: FC<NotebookStarterChecklistProps> = (props) => {
+export const Notebook: FC<NotebookStarterChecklistProps & NotebookProps> = (
+  props
+) => {
+  const { checklistState, onChecklistStateChange, ...rest } = props;
   return (
     <NotebookStateProvider>
       <EditorUserInteractionsProvider>
-        <NotebookWithChecklist {...props} />
+        <NotebookWithChecklist
+          checklistState={checklistState}
+          onChecklistStateChange={onChecklistStateChange}
+        >
+          <InsideNotebookState {...rest} />
+        </NotebookWithChecklist>
       </EditorUserInteractionsProvider>
     </NotebookStateProvider>
   );
 };
 
-const NotebookWithChecklist: FC<NotebookStarterChecklistProps> = (props) => {
-  const { checklistState, onChecklistStateChange, ...rest } = props;
-
+const NotebookWithChecklist: FC<
+  NotebookStarterChecklistProps & { children: ReactNode }
+> = ({ checklistState, onChecklistStateChange, children }) => {
   const { loadedFromLocal, loadedFromRemote, timedOutLoadingFromRemote } =
     useNotebookState();
 
@@ -190,7 +198,7 @@ const NotebookWithChecklist: FC<NotebookStarterChecklistProps> = (props) => {
       initialState={checklistState}
       onStateChange={onChecklistStateChange}
     >
-      <InsideNotebookState {...rest}></InsideNotebookState>
+      {children}
     </StarterChecklistContextProvider>
   );
 };

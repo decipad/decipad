@@ -91,6 +91,25 @@ const Notebook: FC = () => {
     [createGoal, updateUser]
   );
 
+  const duplicateNotebook = useCallback(() => {
+    handleChecklistStateChange({
+      type: 'newGoal',
+      goalName: 'Duplicate this notebook',
+    });
+    duplicate();
+  }, [handleChecklistStateChange, duplicate]);
+
+  const setNotebookPublicCallback = useCallback(
+    (state: boolean) => {
+      handleChecklistStateChange({
+        type: 'newGoal',
+        goalName: 'Share this notebook',
+      });
+      setNotebookPublic(state);
+    },
+    [handleChecklistStateChange, setNotebookPublic]
+  );
+
   useAnimateMutations();
 
   if (error) {
@@ -167,21 +186,9 @@ const Notebook: FC = () => {
               notebook={notebook}
               isNotebookPublic={isPublic}
               hasLocalChanges={hasLocalChanges}
-              duplicateNotebook={() => {
-                handleChecklistStateChange({
-                  type: 'newGoal',
-                  goalName: 'Duplicate this notebook',
-                });
-                duplicate();
-              }}
+              duplicateNotebook={duplicateNotebook}
               removeLocalChanges={removeLocalChanges}
-              setNotebookPublic={(n) => {
-                handleChecklistStateChange({
-                  type: 'newGoal',
-                  goalName: 'Share this notebook',
-                });
-                setNotebookPublic(n);
-              }}
+              setNotebookPublic={setNotebookPublicCallback}
             />
           </Frame>
         }
