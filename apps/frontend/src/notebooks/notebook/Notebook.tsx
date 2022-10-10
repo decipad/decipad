@@ -17,6 +17,7 @@ import {
   useUserQuery,
 } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
+import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
 
 const loadTopbar = () =>
@@ -89,6 +90,8 @@ const Notebook: FC = () => {
     },
     [createGoal, updateUser]
   );
+
+  useAnimateMutations();
 
   if (error) {
     if (/no such/i.test(error?.message))
