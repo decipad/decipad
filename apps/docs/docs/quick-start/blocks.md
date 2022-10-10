@@ -4,46 +4,37 @@ sidebar_position: 2
 
 # What is a Block?
 
-Blocks are components of your notebook that help you tell better stories or work with numbers.
+Everything you add to a Decipad notebook is a block, and every notebook is a combination of stacked blocks.
 
-## Add Blocks
+## Add a Block
 
-Type `/` on a new paragraph and access a menu of different blocks.
-Select any block by typing its name or scrolling and pressing `enter`.
+To **add a new block** to your notebook:
+1. Click the `+` button next to an empty line,
+2. Select any block from the menu. 
 
-![heading](https://user-images.githubusercontent.com/12210180/185147746-c80e405d-b01a-4f9f-a305-aa14f34dec13.gif)
+Alternatively, to add a block with the keyboard, open up the block menu by typing `/` on an empty paragraph and select any block by typing its name and pressing `enter`.
 
-## Delete Blocks
+## Move a Block
 
-Each block can be deleted by clicking on the drag handle and pressing delete.
+All blocks can be rearranged in the notebook.
 
-## Rearrange Blocks
+To **mode a block** on your notebook:
+1. Hover the block you want to move,
+2. Hold the **`⋮⋮`** button that appears on the left and move the block to the place you desire. See where the block can be placed when a blue line appears.
+3. Let go of the drag handle when you find a new spot for your block.
 
-All blocks can be rearranged on the notebook.
+## Hide a Block from a Reader
+You can hide blocks when you [publish your notebook](/docs/quick-start/publish).
 
-To mode a block:
+* To **hide a block from a reader**, hover the block you want to hide. Click the **`⋮⋮`** button that appears on the left and select **Hide from reader**. <br></br>
+Notice how your block fades and a new hidden icon appears on the left of the block.
 
-1.  Hover the block you want to move;
-2.  Click the drag handle that shows up;
-3.  Move the block to the place you desire while the drag handle is pressed. See where the block can be placed when a blue line appears;
-4.  Let go of the drag handle when you find a new spot for you block.
+* To **show a block to the reader again**, hover the block you want to show. Click the **`⋮⋮`** button that appears on the left and select **Show to reader**. <br></br>
+Notice how the hidden icon disappears.
 
-## Types of Blocks
+## Duplicate a Block
 
-You can place two types of blocks on your notebook. There are the blocks you can use to play with data and blocks for narrative.
+* To **duplicate a block**, hover the block you want to duplicate. Click the **`⋮⋮`** button that appears on the left and select **Duplicate**.
+## Delete a Block
 
-### Data blocks
-
-Data blocks allow you to play with numbers and data, here's a list of them:
-
-- [Inputs](inputs)
-- [Tables](tables)
-
-### Narrative blocks
-
-Narrative blocks help you tell a story, find more about each one:
-
-- Headings
-- Callouts
-- Dividers
-- Quotes
+* To **delete a block**, hover the block, click the **`⋮⋮`** button that appears on the left, and then click `Delete`.

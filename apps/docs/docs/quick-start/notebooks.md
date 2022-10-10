@@ -18,7 +18,7 @@ Notebooks are a place where you can combine numbers and narrative.
 
 ## Duplicate a Published Notebook
 
-* To **duplicate a published Notebook**, you need to be logged in and to visit the notebook you want to duplicate, then click `Duplicate Notebook`on the top right. <br></br>
+* To **duplicate a published Notebook**, you need to be signed in and visit the notebook you want to duplicate, then click `Duplicate Notebook` on the top right. <br></br>
 Take a look at our [Gallery of examples](/gallery) to find notebooks you can duplicate now.
 
 ## Duplicate Your Notebook
