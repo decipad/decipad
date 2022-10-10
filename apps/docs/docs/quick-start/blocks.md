@@ -26,7 +26,7 @@ To **mode a block** on your notebook:
 
 ## Delete a Block
 
-* To **delete a block**, hover the block, click the **`⋮⋮`** button that appears on the left, and then click `Delete`.
+* To **delete a block**, hover the block you want to delete, click the **`⋮⋮`** button that appears on the left, and then click `Delete`.
 
 ## Duplicate a Block
 
