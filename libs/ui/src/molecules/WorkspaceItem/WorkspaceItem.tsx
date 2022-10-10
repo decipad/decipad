@@ -6,22 +6,27 @@ import { Avatar, NavigationItem } from '../../atoms';
 import { Edit } from '../../icons';
 import { cssVar, p12Regular, p14Medium, setCssVar } from '../../primitives';
 
+const maxWidth = '176px';
+const iconSize = '24px';
+const padding = '8px';
+
 const gridStyles = css({
   display: 'grid',
-  gridTemplateColumns: '1fr min-content',
+  gridTemplateColumns: '1fr auto',
   gap: '12px',
 
   width: '100%',
+  maxWidth,
 });
 
 const styles = css({
-  padding: '8px 0',
+  padding: `${padding} 0`,
 
   display: 'flex',
   flexDirection: 'column',
   justifyContent: 'space-between',
   rowGap: '4px',
-  maxWidth: '176px',
+  maxWidth: `calc(${maxWidth} - ${iconSize} - (${padding} * 2))`,
 });
 
 const iconStyles = css({
@@ -53,7 +58,7 @@ export const WorkspaceItem = ({
       href={workspacePath.$}
       icon={<Avatar name={name} roundedSquare />}
     >
-      <div css={gridStyles}>
+      <span css={gridStyles}>
         <span css={styles}>
           <strong
             css={css(
@@ -74,15 +79,16 @@ export const WorkspaceItem = ({
         </span>
         <button
           css={iconStyles}
-          onClick={() => {
+          onClick={(e) => {
             // Doing this programatically instead of using an <Anchor> component because <a> inside
             // of an <a> is semantically forbidden.
             navigate(workspacePath.edit({}).$);
+            e.preventDefault();
           }}
         >
           <Edit />
         </button>
-      </div>
+      </span>
     </NavigationItem>
   );
 };
