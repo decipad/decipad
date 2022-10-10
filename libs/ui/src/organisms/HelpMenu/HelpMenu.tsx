@@ -103,10 +103,7 @@ export const HelpMenu = ({
         <>
           <MenuSeparator />
           <MenuItem onSelect={onSelectFeedback}>
-            <span css={p14Medium}>Submit feedback</span>
-          </MenuItem>
-          <MenuItem onSelect={onSelectFeature}>
-            <span css={p14Medium}>Request a feature</span>
+            <span css={p14Medium}>Share feedback</span>
           </MenuItem>
         </>
       )}
