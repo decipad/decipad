@@ -23,6 +23,14 @@ To **mode a block** on your notebook:
 2. Hold the **`⋮⋮`** button that appears on the left and move the block to the place you desire. See where the block can be placed when a blue line appears.
 3. Let go of the drag handle when you find a new spot for your block.
 
+## Delete a Block
+
+* To **delete a block**, hover the block, click the **`⋮⋮`** button that appears on the left, and then click `Delete`.
+
+## Duplicate a Block
+
+* To **duplicate a block**, hover the block you want to duplicate. Click the **`⋮⋮`** button that appears on the left and select **Duplicate**.
+
 ## Hide a Block from a Reader
 You can hide blocks when you [publish your notebook](/docs/quick-start/publish).
 
@@ -31,10 +39,3 @@ Notice how your block fades and a new hidden icon appears on the left of the blo
 
 * To **show a block to the reader again**, hover the block you want to show. Click the **`⋮⋮`** button that appears on the left and select **Show to reader**. <br></br>
 Notice how the hidden icon disappears.
-
-## Duplicate a Block
-
-* To **duplicate a block**, hover the block you want to duplicate. Click the **`⋮⋮`** button that appears on the left and select **Duplicate**.
-## Delete a Block
-
-* To **delete a block**, hover the block, click the **`⋮⋮`** button that appears on the left, and then click `Delete`.
