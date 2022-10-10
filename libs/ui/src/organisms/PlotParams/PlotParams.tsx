@@ -6,16 +6,28 @@ import { cssVar, p12Medium } from '../../primitives';
 type StringSetter = (str: string) => void;
 
 const markTypes = [
+  'line',
   'bar',
+  'arc',
+  'area',
   'circle',
+  'point',
   'square',
   'tick',
-  'line',
-  'area',
-  'point',
-  'arc',
 ] as const;
+
 type MarkType = typeof markTypes[number];
+
+const markTypeNames: Record<MarkType, string> = {
+  line: 'Line',
+  bar: 'Bar',
+  arc: 'Pie',
+  area: 'Area',
+  circle: 'Circles',
+  point: 'Points',
+  square: 'Squares',
+  tick: 'Ticks',
+};
 
 export interface PlotParamsProps {
   readonly sourceVarName: string;
@@ -159,7 +171,7 @@ export const PlotParams = ({
   const markTypeOptions = [emptyColumnOption].concat(
     markTypes.map((mark) => (
       <option key={mark} value={mark}>
-        {mark}
+        {markTypeNames[mark]}
       </option>
     ))
   );
