@@ -111,7 +111,6 @@ it('emits an event on element interaction and text on interaction', () => {
 
   expect(mockClientEvent?.type).toBe('checklist');
   expect(mockClientEvent!.props.element).toBe(ELEMENT_CODE_LINE);
-  expect(mockClientEvent!.props.interaction).toBe('hello world');
 });
 
 it('returns parent and variant of widgets on interaction', () => {
