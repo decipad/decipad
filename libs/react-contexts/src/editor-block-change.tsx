@@ -6,11 +6,13 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { createEditor, Editor, Operation, Path } from 'slate';
 import { BehaviorSubject } from 'rxjs';
-import { MyElement, MyEditor } from '@decipad/editor-types';
 import { findNode, findNodePath } from '@udecode/plate';
-import { BaseEditor, createEditor, Editor, Operation, Path } from 'slate';
 import { cloneDeep } from 'lodash';
+import { MyElement, MyEditor } from '@decipad/editor-types';
+import { fnQueue } from '@decipad/fnqueue';
+import { requestAnimationFramePromise } from './utils/requestAnimationFramePromise';
 import { isPathAffected } from './utils/isPathAffected';
 
 type BlockId = string;
@@ -68,7 +70,6 @@ export const BlockChangeContextProvider: FC<{
   useEffect(() => {
     const affected = new Set<Subscription>();
     const addAffected = (op: Operation) => {
-      affected.clear();
       for (const [, subscription] of subscriptions) {
         if (isPathAffected(subscription.path, op)) {
           affected.add(subscription);
@@ -88,6 +89,7 @@ export const BlockChangeContextProvider: FC<{
           sub.subject.next(el);
         }
       }
+      affected.clear();
     };
 
     const updatePaths = () => {
@@ -101,22 +103,28 @@ export const BlockChangeContextProvider: FC<{
       }
     };
 
+    const processOps = (ops: Operation[]) => () => {
+      Editor.withoutNormalizing(replica as Editor, () => {
+        for (const op of ops) {
+          addAffected(op);
+          (replica as Editor).apply(op);
+          updatePaths();
+        }
+      });
+      notifyAffected();
+    };
+
     replica.children = cloneDeep(editor.children);
+
+    const lock = fnQueue();
 
     const { onChange } = editor;
 
     // eslint-disable-next-line no-param-reassign
     editor.onChange = () => {
       onChange();
-
-      Editor.withoutNormalizing(replica as BaseEditor, () => {
-        for (const op of editor.operations) {
-          addAffected(op);
-          replica.apply(op);
-          updatePaths();
-        }
-      });
-      notifyAffected();
+      const process = processOps([...editor.operations]);
+      lock.push(() => requestAnimationFramePromise(process));
     };
 
     return () => {
