@@ -22,11 +22,11 @@ export type ChecklistGoals =
   | 'Create your first calculation'
   | 'Edit the calculation'
   | 'Duplicate this notebook'
-  | 'Share this notebook';
+  | 'Share this notebook'
+  | 'Hide checklist';
 
 interface ComponentProps {
   component: ComponentList;
-  id: number;
   text: ChecklistGoals;
   state: boolean;
   type: 'creation' | 'interaction';
@@ -57,21 +57,21 @@ export type StarterChecklistActions =
 
 const reducer = (
   state: StarterChecklistType,
-  action: { type: StarterChecklistActions; id: number }
+  action: { type: StarterChecklistActions; goal: ChecklistGoals }
 ): StarterChecklistType => {
   const newState = cloneDeep(state);
 
   let item: ComponentProps | undefined;
   switch (action.type) {
     case 'interaction':
-      item = newState.items.find((i) => i.id === action.id);
+      item = newState.items.find((i) => i.text === action.goal);
       if (!item || item.state) return state;
       item.state = true;
 
       break;
 
     case 'creation':
-      item = newState.items.find((i) => i.id === action.id);
+      item = newState.items.find((i) => i.text === action.goal);
       if (!item || item.state) return state;
       item.state = true;
       break;
@@ -97,7 +97,6 @@ const reducer = (
 const initialValue: StarterChecklistType = {
   items: [
     {
-      id: 1,
       component: 'exp',
       parent: 'def',
       variant: 'expression',
@@ -106,21 +105,18 @@ const initialValue: StarterChecklistType = {
       type: 'interaction',
     },
     {
-      id: 2,
       component: 'code_line',
       text: 'Create your first calculation',
       state: false,
       type: 'creation',
     },
     {
-      id: 3,
       component: 'code_line',
       text: 'Edit the calculation',
       state: false,
       type: 'interaction',
     },
     {
-      id: 4,
       component: 'shareButton',
       text: 'Share this notebook',
       state: false,
@@ -195,8 +191,8 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
   useEffect(() => {
     if (initialState.nonEditorGoals.shared) {
       checklistDispatch({
-        id: 4,
         type: 'interaction',
+        goal: 'Share this notebook',
       });
     }
   }, [initialState.nonEditorGoals]);
@@ -243,14 +239,14 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
       });
       if (!item) return;
 
-      checklistDispatch({ id: item.id, type: item.type });
+      checklistDispatch({ type: item.type, goal: item.text });
       analytics(clientEvent);
     },
     [analytics, loadedRef, checklist.items]
   );
 
   const hideChecklist = useCallback(() => {
-    checklistDispatch({ type: 'hide checklist', id: 0 });
+    checklistDispatch({ type: 'hide checklist', goal: 'Hide checklist' });
     onStateChange({ type: 'hide' });
   }, [onStateChange]);
 

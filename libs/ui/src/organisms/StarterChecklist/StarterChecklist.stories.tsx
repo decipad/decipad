@@ -6,21 +6,18 @@ const args: StarterChecklistProps = {
   checklist: {
     items: [
       {
-        id: 1,
         component: 'exp',
         text: 'Share this notebook',
         state: false,
         type: 'interaction',
       },
       {
-        id: 2,
         component: 'p',
         text: 'Edit the calculation',
         state: false,
         type: 'creation',
       },
       {
-        id: 3,
         component: 'code_line',
         text: 'Create your first calculation',
         state: false,
