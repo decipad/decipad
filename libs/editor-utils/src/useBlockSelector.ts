@@ -6,6 +6,7 @@ import {
   Observable,
   concatMap,
   from,
+  debounceTime,
 } from 'rxjs';
 import { MyElement, useTEditorRef } from '@decipad/editor-types';
 import { findNode, findNodePath, TNodeEntry } from '@udecode/plate';
@@ -20,6 +21,7 @@ interface UseBlockSelectorOptions<T> {
   callback?: (newValue: T) => unknown;
   injectObservable?: Observable<undefined>;
   selectsPromise?: boolean;
+  debounceMs?: number;
 }
 
 export function useBlockSelector<B extends MyElement, T>(
@@ -27,7 +29,12 @@ export function useBlockSelector<B extends MyElement, T>(
   selector: (el: B, path: Path) => T,
   options: UseBlockSelectorOptions<T> = {}
 ): T | undefined {
-  const { callback, injectObservable, selectsPromise = false } = options;
+  const {
+    callback,
+    injectObservable,
+    selectsPromise = false,
+    debounceMs = 100,
+  } = options;
   const selectorRef = useRef(selector);
 
   useEffect(() => {
@@ -74,6 +81,7 @@ export function useBlockSelector<B extends MyElement, T>(
       selectsPromise
         ? concatMap((v) => from(v as unknown as Promise<T>))
         : map(identity),
+      debounceTime(debounceMs),
       distinctUntilChanged(dequal)
     );
     if (injectObservable) {
@@ -90,7 +98,14 @@ export function useBlockSelector<B extends MyElement, T>(
       sub1.unsubscribe();
       sub2.unsubscribe();
     };
-  }, [callback, getElement, injectObservable, selectsPromise, subject]);
+  }, [
+    callback,
+    debounceMs,
+    getElement,
+    injectObservable,
+    selectsPromise,
+    subject,
+  ]);
 
   return result;
 }
