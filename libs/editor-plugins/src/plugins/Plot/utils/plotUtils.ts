@@ -39,6 +39,7 @@ interface PlotConfig {
   encoding?: {
     color?: {
       scheme?: string;
+      legend?: unknown;
     };
   };
   style?: {
@@ -129,6 +130,7 @@ type Axis =
       domainColor?: string;
       domainOpacity?: number;
       label?: number;
+      tickSize?: number;
     };
 
 type EncodingSpec =
@@ -147,6 +149,7 @@ type EncodingSpec =
         domainMax?: number;
       };
       axis?: Axis;
+      legend?: null | undefined;
     };
 type EncodingKey = 'x' | 'y' | 'size' | 'color' | 'theta';
 
@@ -222,7 +225,8 @@ export function encodingFor(
   _computer: Computer,
   columnName: string,
   columnType: SerializedType,
-  grid: boolean
+  grid: boolean,
+  markType: PlotElement['markType']
 ): EncodingSpec {
   const type = encodingTypeForColumnType(columnType);
   const spec: EncodingSpec = {
@@ -234,6 +238,7 @@ export function encodingFor(
     axis: {
       grid,
     },
+    legend: markType !== 'arc' ? null : undefined,
   };
 
   if (type === 'nominal') {
@@ -274,7 +279,8 @@ export function specFromType(
           computer,
           columnName,
           columnType,
-          hasGrid[channelKey]
+          hasGrid[channelKey],
+          displayProps.markType
         );
       }
 
@@ -303,8 +309,11 @@ export function specFromType(
     encoding.color = undefined;
   }
 
+  const markProps =
+    displayProps.markType === 'bar' ? { width: { band: 0.75 } } : {};
+
   return {
-    mark: { type: displayProps.markType, tooltip: true },
+    mark: { type: displayProps.markType, tooltip: true, ...markProps },
     data: { name: 'table' },
     encoding,
     config: {
@@ -337,6 +346,7 @@ export function specFromType(
         labelAngle: -45,
         labelBound: true,
         labelFontSize: 12,
+        tickSize: 0,
       },
       autosize: 'fit',
     },
