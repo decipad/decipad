@@ -75,7 +75,7 @@ export interface StarterChecklistProps {
   readonly onHideChecklist: () => void;
 }
 
-const COLLAPSED_HEIGHT = '150px';
+const COLLAPSED_HEIGHT = '160px';
 
 export const StarterChecklist: FC<StarterChecklistProps> = ({
   checklist,

@@ -1,20 +1,3 @@
-import { ElementKind } from '@decipad/editor-types';
-
-export type ElementInteraction = {
-  action: 'element interaction';
-  props: {
-    element: ElementKind;
-    parent?: ElementKind;
-    variant?: string | undefined;
-    text?: string;
-  };
-};
-
-export type ElementCreation = {
-  action: 'element creation';
-  props: { element: ElementKind };
-};
-
 type Action =
   // Notebook operations
   | { action: 'notebook duplicated'; props?: undefined }
@@ -29,9 +12,7 @@ type Action =
   | { action: 'notebook get inspiration link clicked'; props?: undefined }
   | { action: 'notebook help link clicked'; props?: undefined }
   | { action: 'notebook code error docs link clicked'; props?: undefined }
-  | { action: 'slash command'; props: { command: string } }
-  | ElementInteraction
-  | ElementCreation;
+  | { action: 'slash command'; props: { command: string } };
 
 export type ActionEvent = {
   type: 'action';

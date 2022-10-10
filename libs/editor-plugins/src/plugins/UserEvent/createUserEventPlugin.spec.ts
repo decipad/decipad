@@ -1,9 +1,4 @@
-import {
-  ActionEvent,
-  ClientEventContextType,
-  ElementCreation,
-  ElementInteraction,
-} from '@decipad/client-events';
+import { ClientEventContextType } from '@decipad/client-events';
 import {
   createTPlateEditor,
   ELEMENT_PARAGRAPH,
@@ -14,14 +9,15 @@ import {
   ELEMENT_EXPRESSION,
 } from '@decipad/editor-types';
 import { insertNodes, TEditor } from '@udecode/plate';
+import { ChecklistEvent } from 'libs/client-events/src/checklist';
 import { nanoid } from 'nanoid';
 import { createUserEventPlugin } from './createUserEventPlugin';
 
 let editor: TEditor;
-let mockClientEvent: ActionEvent | null;
+let mockClientEvent: ChecklistEvent | null;
 const mockEvents: ClientEventContextType = jest.fn((event) => {
   // Casting is safe because plugin does not return anything except action events.
-  mockClientEvent = event as ActionEvent;
+  mockClientEvent = event as ChecklistEvent;
 });
 
 beforeEach(() => {
@@ -92,12 +88,9 @@ it('returns the element type on creation', () => {
     at: [0],
   });
   expect(mockClientEvent).not.toBeNull();
-  expect(mockClientEvent?.type).toBe('action');
+  expect(mockClientEvent?.type).toBe('checklist');
 
-  expect(mockClientEvent?.action).toBe('element creation');
-  expect((mockClientEvent as ElementCreation).props.element).toBe(
-    ELEMENT_PARAGRAPH
-  );
+  expect(mockClientEvent!.props.element).toBe(ELEMENT_PARAGRAPH);
 });
 
 it('emits an event on element interaction and text on interaction', () => {
@@ -116,13 +109,9 @@ it('emits an event on element interaction and text on interaction', () => {
   };
   editor.insertText('hello world');
 
-  expect(mockClientEvent!.action).toBe('element interaction');
-  expect((mockClientEvent as ElementInteraction).props.element).toBe(
-    ELEMENT_CODE_LINE
-  );
-  expect((mockClientEvent as ElementInteraction).props.text).toBe(
-    'hello world'
-  );
+  expect(mockClientEvent?.type).toBe('checklist');
+  expect(mockClientEvent!.props.element).toBe(ELEMENT_CODE_LINE);
+  expect(mockClientEvent!.props.interaction).toBe('hello world');
 });
 
 it('returns parent and variant of widgets on interaction', () => {
@@ -141,14 +130,10 @@ it('returns parent and variant of widgets on interaction', () => {
   };
   editor.insertText('123');
 
-  expect(mockClientEvent!.action).toBe('element interaction');
-  expect((mockClientEvent as ElementInteraction).props.element).toBe(
-    ELEMENT_EXPRESSION
-  );
-  expect((mockClientEvent as ElementInteraction).props.parent).toBe(
-    ELEMENT_VARIABLE_DEF
-  );
-  expect((mockClientEvent as ElementInteraction).props.variant).toBe(
-    'expression'
-  );
+  expect(mockClientEvent?.type).toBe('checklist');
+  expect(mockClientEvent?.props.element).toBe(ELEMENT_EXPRESSION);
+
+  if (mockClientEvent?.props.interaction !== 'interaction') return;
+  expect(mockClientEvent.props.parent).toBe(ELEMENT_VARIABLE_DEF);
+  expect(mockClientEvent.props.variant).toBe('expression');
 });

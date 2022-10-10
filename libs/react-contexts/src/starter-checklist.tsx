@@ -214,10 +214,15 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
   const analytics = useContext(ClientEventsContext);
   const userEvents = useCallback(
     (clientEvent: ClientEvent) => {
-      if (!loadedRef.current || clientEvent.type !== 'action') return;
+      // Send analytics to client events context above it events are not of checklist type.
+      // Or the checklist isn't loaded yet.
+      if (!loadedRef.current || clientEvent.type !== 'checklist') {
+        analytics(clientEvent);
+        return;
+      }
 
       const item = checklist.items.find((i) => {
-        if (clientEvent.action === 'element interaction') {
+        if (clientEvent.props.interaction === 'interaction') {
           // Some items have duplicated.
           if (i.type !== 'interaction') return;
           // Used for widgets and such
@@ -230,7 +235,7 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
           }
           return i.component === clientEvent.props.element;
         }
-        if (clientEvent.action === 'element creation') {
+        if (clientEvent.props.interaction === 'creation') {
           return (
             i.component === clientEvent.props.element && i.type === 'creation'
           );
@@ -240,7 +245,6 @@ export const StarterChecklistContextProvider: FC<StarterContextProps> = ({
       if (!item) return;
 
       checklistDispatch({ type: item.type, goal: item.text });
-      analytics(clientEvent);
     },
     [analytics, loadedRef, checklist.items]
   );

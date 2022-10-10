@@ -9,9 +9,11 @@ export const createUserEventPlugin = (events: ClientEventContextType) => {
     plugin: (editor, apply) => {
       return (op) => {
         apply(op);
-        if (op.type !== 'set_selection') {
-          if (op.type === 'insert_text') {
-            try {
+        // Try catch because we are doing some castings, and all of them are ok,
+        // But just in case.
+        try {
+          if (op.type !== 'set_selection') {
+            if (op.type === 'insert_text') {
               const parentNode = getParentNode(editor, op.path);
               if (!parentNode) return;
 
@@ -20,9 +22,9 @@ export const createUserEventPlugin = (events: ClientEventContextType) => {
               const node = parentNode[0] as unknown as BaseElement;
 
               events({
-                type: 'action',
-                action: 'element interaction',
+                type: 'checklist',
                 props: {
+                  interaction: 'interaction',
                   element: node.type,
                   parent: editorParent.type,
                   variant:
@@ -32,20 +34,33 @@ export const createUserEventPlugin = (events: ClientEventContextType) => {
                   text: node.children[0].text as string,
                 },
               });
-            } catch (e) {
-              console.warn(e);
-            }
-          } else if (op.type === 'insert_node') {
-            if ('id' in op.node) {
-              events({
-                type: 'action',
-                action: 'element creation',
-                props: {
-                  element: op.node.type as ElementKind,
-                },
-              });
+            } else if (op.type === 'insert_node') {
+              if ('id' in op.node) {
+                events({
+                  type: 'checklist',
+                  props: {
+                    interaction: 'creation',
+                    element: op.node.type as ElementKind,
+                  },
+                });
+              }
+            } else if (op.type === 'set_node') {
+              if ('type' in op.newProperties) {
+                // Plate sets newProperties as an object, so we must do some
+                // Interesting castings
+                const newNode = (op.newProperties as any).type as ElementKind;
+                events({
+                  type: 'checklist',
+                  props: {
+                    interaction: 'creation',
+                    element: newNode,
+                  },
+                });
+              }
             }
           }
+        } catch (e) {
+          console.warn(e);
         }
       };
     },
