@@ -5,5 +5,5 @@ export const useAnimateMutations = () => {
   useEffect(() => {
     animateMutations();
     return stopAnimatingMutations;
-  });
+  }, []);
 };
