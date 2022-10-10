@@ -16,6 +16,7 @@ export function* findNames(
   ignoreNames: Set<string>,
   inSymbol?: string
 ): Iterable<AutocompleteName> {
+  const emittedNames = new Set<string>();
   const prefix = inSymbol && `${inSymbol}.`;
   const names = inSymbol
     ? Array.from(findGlobalNames(realm, program, ignoreNames)).sort(
@@ -23,10 +24,13 @@ export function* findNames(
       )
     : findGlobalNames(realm, program, ignoreNames);
   for (const name of names) {
-    if (prefix && name.name.startsWith(prefix)) {
-      yield { ...name, name: name.name.slice(prefix.length) };
-    } else {
-      yield name;
+    const nameString =
+      prefix && name.name.startsWith(prefix)
+        ? name.name.slice(prefix.length)
+        : name.name;
+    if (!emittedNames.has(nameString)) {
+      emittedNames.add(nameString);
+      yield { ...name, name: nameString };
     }
   }
 }
