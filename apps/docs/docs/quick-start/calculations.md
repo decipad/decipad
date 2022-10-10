@@ -4,16 +4,17 @@ sidebar_position: 3
 
 # Perform a Calculation
 
-Currently, there is just one way of manipulating data on your notebook, and that is with calculations blocks.
+Add calculations to on your notebooks with calculation blocks.
 
-On the calculation block you can play with numbers and data using the Decipad language.
+## Add a Calculation Block
 
-Other blocks such as tables and widgets are useful for data inputting and display.
+To **add a new calculation block** to your notebook:
 
-To add a calculation block to your notebook:
+1. Click the `+` button next to an empty line,
+2. Select **Calculation** from the menu. 
 
-1.  Write `/` in a new paragraph;
-2.  Select **Calculations**.
+Alternatively, to add a new calculation block with the keyboard, type `=`on an empty paragraph.
+
 
 Here's an example:
 
@@ -127,6 +128,8 @@ NameSomethingInDecipad = 300
 ==> 300
 ```
 
-## Table Calculations
+<br></br>
 
-You can also create calculations on Tables. See how to [Create a Table](/docs/quick-start/tables).
+---
+# Continue Exploring:
+- [Create calculations on Tables](/docs/quick-start/table-calculations)

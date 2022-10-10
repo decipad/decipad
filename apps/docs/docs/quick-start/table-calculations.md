@@ -14,14 +14,14 @@ To add a new table calculation:
 See how a new calculation line appears on top of your table.
 3. Write your calculation on the new calculation line and see the results appear on the column.
 
-### Add Column Calculations
+### Add a Column Calculation
 
 Add column calculations on the last row of any column to display insights. <br></br>
 Some useful examples are **averages**, **minimum values** and **maximum values** of your column values.
 
 * To add **a column calculation**, go to the last row of any column, click the `Calculate` triangle and select one of the calculations listed.
 
-### Update Column Types
+### Update Column Type
 
 Column types allow you to specify the type of information of each column to help with your calculations. Columns types can be **numbers**, **currencies**, **formulas**, **checkboxes**, **text**, **dates** and **series**.
 
