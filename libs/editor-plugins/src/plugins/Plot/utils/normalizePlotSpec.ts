@@ -47,6 +47,9 @@ export const normalizePlotSpec = (
     if (spec.encoding?.y?.axis) {
       spec.encoding.y.axis.labelAlign = 'right';
     }
+    if (spec.encoding.size) {
+      spec.encoding.size = undefined;
+    }
   }
 
   if (!spec.config) {

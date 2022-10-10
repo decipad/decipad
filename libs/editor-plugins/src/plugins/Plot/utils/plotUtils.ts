@@ -173,6 +173,22 @@ const relevantDataDisplayProps: Array<keyof DisplayProps> = Object.keys(
   displayPropsToEncoding
 ) as Array<keyof DisplayProps>;
 
+const markTypeToFill = (
+  markType: DisplayProps['markType']
+): string | undefined => {
+  switch (markType) {
+    case 'bar':
+    case 'area':
+    case 'point':
+      return 'rgba(69, 195, 235)';
+    case 'circle':
+    case 'square':
+      return 'white';
+    default:
+      return undefined;
+  }
+};
+
 export function encodingTypeForColumnType(type: SerializedType): DisplayType {
   switch (type.kind) {
     case 'date':
@@ -331,10 +347,7 @@ export function specFromType(
           displayProps.markType !== 'arc' && !encoding.color
             ? 'rgba(69, 195, 235)'
             : undefined,
-        fill:
-          displayProps.markType === 'bar' || displayProps.markType === 'area'
-            ? 'rgba(69, 195, 235)'
-            : undefined,
+        fill: markTypeToFill(displayProps.markType),
         strokeWidth: 6,
       },
       axis: {
