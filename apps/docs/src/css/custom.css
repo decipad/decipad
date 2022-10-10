@@ -256,6 +256,10 @@ pre {
   margin: 0 0 0 !important;
 }
 
+.playgroundError{
+  margin: 0 0 0 !important;
+}
+
 /* wrap text of code errors*/
 .playgroundError_src-lib-deci-language-live-codeblock-theme-Playground-styles-module {
   white-space: pre-wrap; /* css-3 */
