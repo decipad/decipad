@@ -22,7 +22,7 @@ import {
   InjectableExternalData,
   SerializedType,
 } from '@decipad/language';
-import { anyMappingToMap, identity } from '@decipad/utils';
+import { anyMappingToMap, identity, unique } from '@decipad/utils';
 import { dequal } from 'dequal';
 import produce from 'immer';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -202,12 +202,14 @@ export class Computer {
   getNamesDefined(blockId?: string): AutocompleteName[] {
     const program = getGoodBlocks(this.previouslyParsed);
     const symbol = blockId && this.getDefinedSymbolInBlock(blockId);
-    return Array.from(
-      findNames(
-        this.computationRealm,
-        program,
-        this.automaticallyGeneratedNames,
-        symbol
+    return unique(
+      Array.from(
+        findNames(
+          this.computationRealm,
+          program,
+          this.automaticallyGeneratedNames,
+          symbol
+        )
       )
     );
   }
