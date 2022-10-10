@@ -9,6 +9,7 @@ const wrapper = css({
 });
 
 const progressStyles = css({
+  minWidth: 30,
   height: 20,
   borderRadius: 16,
   backgroundColor: brand500.rgb,
