@@ -8,7 +8,7 @@ Inputs are no code blocks that everyone can interact with. <br></br>
 They allow you to create notebooks with assumptions that readers can explore.
 ## Create a New Input
 
-To add a new input to your notebook:
+To **add a new input** to your notebook:
 1. Click the `+` button next to an empty line,
 2. Select `Number` or `Slider` from the menu. 
 

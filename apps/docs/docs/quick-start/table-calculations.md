@@ -7,8 +7,7 @@ toc_min_heading_level: 2
 Add new columns to your tables to create calculations and display results.
 
 ### Add Table Calculations
-Tables can help you perform calculations quickly.<br></br>
-To add a new table calculation:
+To **add a new calculation to your table**:
 1. [Add a new column to your table](#add-columns-and-rows),
 2. Click the drop-down triangle from your new column and select `Change type`, and then `Formula`. <br></br>
 See how a new calculation line appears on top of your table.

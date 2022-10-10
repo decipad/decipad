@@ -9,7 +9,7 @@ Tables help you organize your numbers.
 
 ## Create a new Table
 
-To add a new table to your notebook:
+To **add a new table** to your notebook:
 1. Click the `+` button next to an empty line,
 2. Select `Table` from the menu. 
 
