@@ -458,6 +458,10 @@ summary{
  display: none !important;
 }
 
+.admonitionHeading {
+  display: none !important;
+}
+
  /* remove back to top button*/
  .theme-back-to-top-button{
   display: none !important;
