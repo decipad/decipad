@@ -92,7 +92,7 @@ export const HelpMenu = ({
       <CustomMenuItem
         onSelect={onSelectSupport}
         title="Contact Support"
-        description="Contact us by email or chat"
+        description="Chat with the team"
       />
       <CustomMenuItem
         to={discordUrl}
