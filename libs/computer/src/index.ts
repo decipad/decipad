@@ -21,6 +21,7 @@ export {
   parseOneStatement,
   parseOneExpression,
   parseStatement,
+  parseExpression,
   parseBlock,
   runCode,
   Result,
