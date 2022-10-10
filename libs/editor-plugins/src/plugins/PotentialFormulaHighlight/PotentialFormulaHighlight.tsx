@@ -1,7 +1,6 @@
 import { getExprRef } from '@decipad/computer';
 import {
   CodeLineElement,
-  LeafAttributes,
   MARK_MAGICNUMBER,
   PlateComponent,
   RichText,
@@ -17,12 +16,6 @@ import {
   ELEMENT_PARAGRAPH,
   findNodePath,
   getNodeString,
-  isElement,
-  TEditor,
-  TElement,
-  TReactEditor,
-  TText,
-  Value,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
@@ -45,19 +38,19 @@ export const PotentialFormulaHighlight: PlateComponent<{
 }> = ({ attributes, children, text, leaf }) => {
   const potentialFormulaVisible = useDelayedTrue(true);
 
-  const amHere = useSelected();
+  const selected = useSelected();
   const editor = useTEditorRef();
 
   const onSubmit = useCallback(() => {
     const path = text && findNodePath(editor, text);
 
-    if (!path || !text || !leaf) return;
+    if (!path || !leaf) return;
 
     submitPotentialFormula(editor as BaseEditor, path, leaf);
   }, [editor, text, leaf]);
 
   useEffect(() => {
-    if (!amHere) return noop;
+    if (!selected) return noop;
 
     const onKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === 'Tab') {
@@ -69,7 +62,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
     return () => {
       document.removeEventListener('keydown', onKeyDown, true);
     };
-  }, [amHere, onSubmit]);
+  }, [selected, onSubmit]);
 
   return (
     <span {...attributes} css={potentialFormulaVisible && highlightStyles}>

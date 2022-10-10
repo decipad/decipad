@@ -18,7 +18,7 @@ export const useDelayedTrue = (currentBoolean: boolean) => {
       };
     }
     setIsTrue(false);
-    return () => { };
+    return () => {};
   }, [currentBoolean]);
 
   return currentBoolean === false ? false : isTrue;

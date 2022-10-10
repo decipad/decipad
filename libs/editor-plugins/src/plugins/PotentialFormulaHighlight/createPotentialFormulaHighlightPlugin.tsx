@@ -15,7 +15,7 @@ import { Range } from 'slate';
 import { findPotentialFormulas } from './findPotentialFormulas';
 import { PotentialFormulaHighlight } from './PotentialFormulaHighlight';
 
-export interface PotentialFormulaDecoration extends Range {
+export interface PotentialFormulaDecoration  {
   [DECORATE_POTENTIAL_FORMULA]: true;
   offset: number;
   length: number;

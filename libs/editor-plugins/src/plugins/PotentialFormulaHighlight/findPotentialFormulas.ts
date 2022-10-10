@@ -1,6 +1,9 @@
 import { AST, parseStatement, Token, tokenize } from '@decipad/computer';
 
-interface FormulaLoc { anchor: number; focus: number };
+interface FormulaLoc {
+  anchor: number;
+  focus: number;
+}
 
 export function* findPotentialFormulas(text: string): Generator<FormulaLoc> {
   const allTokens = errorProofTokenize(text); // Mutated!
@@ -9,14 +12,14 @@ export function* findPotentialFormulas(text: string): Generator<FormulaLoc> {
     const anchor = allTokens[0].offset;
 
     // Potential formula start
-    skipAssignments(allTokens)
+    skipAssignments(allTokens);
 
-    let tok = allTokens.shift()
+    let tok = allTokens.shift();
     if (!isFormulaStart(tok)) {
-      continue
+      continue;
     }
 
-    let latestGood: FormulaLoc | undefined
+    let latestGood: FormulaLoc | undefined;
 
     // Look for large strings of tokens that are valid exprs together
     formulaEndFinder: do {
@@ -34,7 +37,7 @@ export function* findPotentialFormulas(text: string): Generator<FormulaLoc> {
           break formulaEndFinder;
         }
       }
-    } while ((tok = allTokens.shift()))
+    } while ((tok = allTokens.shift()));
 
     if (latestGood) {
       yield latestGood;
@@ -43,16 +46,28 @@ export function* findPotentialFormulas(text: string): Generator<FormulaLoc> {
 }
 
 const skipAssignments = (tokens: Token[]) => {
-  if (tokens.at(0)?.type === 'identifier' && tokens.at(1)?.type === 'equalSign') {
-    tokens.shift()
-    tokens.shift()
+  if (
+    tokens.at(0)?.type === 'identifier' &&
+    tokens.at(1)?.type === 'equalSign'
+  ) {
+    tokens.shift();
+    tokens.shift();
   }
-}
+};
 
 const isFormulaStart = (tok: Token | undefined): tok is Token =>
-  tok?.type === 'number'
+  tok?.type === 'number';
 
-const goodOperators = new Set(['+', '-', '*', '/', '^', 'mod', 'per', 'implicit*']);
+const goodOperators = new Set([
+  '+',
+  '-',
+  '*',
+  '/',
+  '^',
+  'mod',
+  'per',
+  'implicit*',
+]);
 
 export function isBasicStatement(exp: AST.Statement): boolean {
   switch (exp.type) {
@@ -61,7 +76,7 @@ export function isBasicStatement(exp: AST.Statement): boolean {
     }
     case 'ref': {
       // Allow simple units
-      return isUnitWeLike(exp.args[0])
+      return isUnitWeLike(exp.args[0]);
     }
     case 'function-call': {
       const ident = exp.args[0].args[0];
@@ -73,7 +88,7 @@ export function isBasicStatement(exp: AST.Statement): boolean {
       return exp.args[1].args.every((a) => isBasicStatement(a));
     }
     case 'assign': {
-      return isBasicStatement(exp.args[1])
+      return isBasicStatement(exp.args[1]);
     }
     default: {
       return false;
@@ -94,7 +109,7 @@ export function isPotentialFormula(text: string): true | 'incomplete' | false {
     return isBasicStatement(plain);
   }
 
-  const { solution: withBinopSatisfier } = parseStatement(text + ' 1');
+  const { solution: withBinopSatisfier } = parseStatement(`${text} 1`);
 
   if (withBinopSatisfier) {
     return isBasicStatement(withBinopSatisfier) ? 'incomplete' : false;
@@ -105,21 +120,23 @@ export function isPotentialFormula(text: string): true | 'incomplete' | false {
 
 /** Tokenize while skipping "error" tokens */
 function errorProofTokenize(text: string): Token[] {
-  return tokenize(text).filter(t => t.type !== 'ws').flatMap((token) => {
-    if (token.type === 'error') {
-      // Skip 1 character and integrate these tokens
-      const offset = token.offset + 1
-      const restText = token.text.slice(1)
+  return tokenize(text)
+    .filter((t) => t.type !== 'ws')
+    .flatMap((token) => {
+      if (token.type === 'error') {
+        // Skip 1 character and integrate these tokens
+        const offset = token.offset + 1;
+        const restText = token.text.slice(1);
 
-      return errorProofTokenize(restText).map(token => {
-        token.offset += offset
-        return token
-      })
-    }
-    return [token]
-  })
+        return errorProofTokenize(restText).map((token) => {
+          token.offset += offset;
+          return token;
+        });
+      }
+      return [token];
+    });
 }
 
 function isUnitWeLike(s: string): boolean {
-    return ['year', 'month', 'day'].includes(s)
+  return ['year', 'month', 'day'].includes(s);
 }

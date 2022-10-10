@@ -69,6 +69,7 @@ export const createAutoFormatCodeLinePlugin = createOnKeyDownPluginFactory({
           4. The last word is an equal sign.
         */
         const isEqualSignAfterFewWords =
+          false &&
           tokens.length >= 2 &&
           tokens.length <= 5 &&
           tokens[0].offset === 0 &&
