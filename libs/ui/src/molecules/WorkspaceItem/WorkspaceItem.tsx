@@ -1,7 +1,7 @@
 import { workspaces } from '@decipad/routing';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Avatar, NavigationItem } from '../../atoms';
 import { Edit } from '../../icons';
 import { cssVar, p12Regular, p14Medium, setCssVar } from '../../primitives';
@@ -44,14 +44,15 @@ export interface WorkspaceItemProps {
   readonly id: string;
   readonly name: string;
   readonly numberOfMembers: number;
+  readonly onClickEdit?: (id: string) => void;
 }
 
 export const WorkspaceItem = ({
   id,
   name,
   numberOfMembers,
+  onClickEdit = noop,
 }: WorkspaceItemProps): ReturnType<FC> => {
-  const navigate = useNavigate();
   const workspacePath = workspaces({}).workspace({ workspaceId: id });
   return (
     <NavigationItem
@@ -80,9 +81,9 @@ export const WorkspaceItem = ({
         <button
           css={iconStyles}
           onClick={(e) => {
-            // Doing this programatically instead of using an <Anchor> component because <a> inside
-            // of an <a> is semantically forbidden.
-            navigate(workspacePath.edit({}).$);
+            // Doing navigation programatically instead of using an <Anchor> component because <a>
+            // inside of an <a> is semantically forbidden.
+            onClickEdit(id);
             e.preventDefault();
           }}
         >
