@@ -62,4 +62,4 @@ Move your table columns and rows to rearrange your table.
 
 ---
 # Continue Exploring:
-- Create more advanced tables using the Language: [Language Tables](/docs/advanced-concepts/language-tables)
+- Create more advanced tables with [Language Tables](/docs/advanced-concepts/language-tables)

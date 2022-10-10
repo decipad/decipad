@@ -36,3 +36,9 @@ You can download a copy of your notebooks contents to a `json` file. This copy c
 * To **export a notebook**, go to your workspace, hover the notebook you want to export, click the `•••` button on the right and click `Export`.
 
 * To **import a notebook**, drag the `.json` file from your computer to any Decipad workspace.
+
+<br></br>
+
+---
+# Continue Exploring:
+- [Add blocks to your notebook](/docs/quick-start/blocks)

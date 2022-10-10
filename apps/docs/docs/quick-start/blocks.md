@@ -4,7 +4,8 @@ sidebar_position: 2
 
 # What is a Block?
 
-Everything you add to a Decipad notebook is a block, and every notebook is a combination of stacked blocks.
+A block is everything you can add to a Decipad notebook.<br></br>
+Blocks can be **tables**, **images**, **paragraphs**, **calculations**, **widgets** and so much more... 
 
 ## Add a Block
 
@@ -39,3 +40,9 @@ Notice how your block fades and a new hidden icon appears on the left of the blo
 
 * To **show a block to the reader again**, hover the block you want to show. Click the **`⋮⋮`** button that appears on the left and select **Show to reader**. <br></br>
 Notice how the hidden icon disappears.
+
+<br></br>
+
+---
+# Continue Exploring:
+- [Create your first calculation](/docs/quick-start/calculations)
