@@ -18,7 +18,7 @@ export const loadPlayground = () =>
 const Playground = lazy(loadPlayground);
 
 export const App: FC = () => {
-  const { show } = useIntercom();
+  const { show, showNewMessages } = useIntercom();
   const session = useSession();
   return (
     <>
@@ -67,6 +67,7 @@ export const App: FC = () => {
           discordUrl="https://discord.com/invite/HwDMqwbGmc"
           docsUrl={docs({}).$}
           onSelectSupport={show}
+          onSelectFeedback={showNewMessages}
         />
       )}
     </>
