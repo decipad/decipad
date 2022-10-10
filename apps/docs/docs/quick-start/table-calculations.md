@@ -4,7 +4,7 @@ toc_min_heading_level: 2
 ---
 
 # Create Table Calculations
-Add new columns to your tables to create calculations and display results.
+Add quick calculation columns to your table to display results.
 
 ### Add Table Calculations
 To **add a new calculation to your table**:
