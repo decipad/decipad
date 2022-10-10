@@ -62,7 +62,6 @@ interface HelpMenuProps {
   readonly docsUrl?: string;
   readonly onSelectSupport?: () => void;
   readonly onSelectFeedback?: () => void;
-  readonly onSelectFeature?: () => void;
 }
 
 export const HelpMenu = ({
@@ -70,7 +69,6 @@ export const HelpMenu = ({
   docsUrl,
   onSelectSupport,
   onSelectFeedback,
-  onSelectFeature,
 }: HelpMenuProps) => {
   return (
     <MenuList
