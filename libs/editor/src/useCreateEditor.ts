@@ -36,7 +36,7 @@ export const useCreateEditor = ({
   const editorPlugins = useMemo(
     () =>
       !computer || !events
-        ? []
+        ? undefined
         : [
             ...configuration.plugins(computer, events, interactions),
             notebookTitlePlugin,
