@@ -4,7 +4,7 @@ toc_min_heading_level: 2
 ---
 
 # Create Table Calculations
-Table Calculations let you add new columns with results.
+Add new columns to your tables to create calculations and display results.
 
 ### Add Table Calculations
 Tables can help you perform calculations quickly.<br></br>
