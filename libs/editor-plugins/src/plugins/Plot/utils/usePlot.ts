@@ -5,6 +5,7 @@ import {
   useElementRef,
 } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
+import { useMemo } from 'react';
 import type { PlotData, PlotSpec } from './plotUtils';
 import {
   enhanceSpecFromWideData,
@@ -53,6 +54,10 @@ const autocompleteNameToExprRef = (
 const isTable = (name: AutocompleteName) =>
   !name.name.includes('.') && name.type.kind === 'table';
 
+const shapes = ['point', 'circle', 'square', 'tick'] as const;
+
+export type Shape = typeof shapes[number];
+
 export const usePlot = (element: PlotElement): UsePlotReturn => {
   const editor = useTEditorRef();
   const computer = useComputer();
@@ -78,6 +83,14 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
   spec = spec && data && enhanceSpecFromWideData(spec, data);
 
   const elementRef = useElementRef(element);
+  const setMarkType = useElementMutatorCallback(editor, elementRef, 'markType');
+
+  const shape = useMemo(() => {
+    if (shapes.includes(element.markType as Shape)) {
+      return element.markType;
+    }
+    return undefined;
+  }, [element.markType]);
 
   const plotParams: PlotParams = {
     sourceVarNameOptions: names.map((name) => name.name),
@@ -88,7 +101,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       elementRef,
       'sourceVarName'
     ),
-    setMarkType: useElementMutatorCallback(editor, elementRef, 'markType'),
+    setMarkType,
     setXColumnName: useElementMutatorCallback(
       editor,
       elementRef,
@@ -120,6 +133,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       'colorScheme'
     ),
     ...element,
+    setShape: setMarkType,
+    shape,
   };
 
   return { spec, data, plotParams };
