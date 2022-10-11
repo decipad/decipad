@@ -1,4 +1,3 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
 import { ComponentProps } from 'react';
 import { Link, MenuItem, MenuSeparator } from '../../atoms';
@@ -62,7 +61,6 @@ interface HelpMenuProps {
   readonly docsUrl?: string;
   readonly onSelectSupport?: () => void;
   readonly onSelectFeedback?: () => void;
-  readonly onSelectFeature?: () => void;
 }
 
 export const HelpMenu = ({
@@ -70,7 +68,6 @@ export const HelpMenu = ({
   docsUrl,
   onSelectSupport,
   onSelectFeedback,
-  onSelectFeature,
 }: HelpMenuProps) => {
   return (
     <MenuList
@@ -92,20 +89,17 @@ export const HelpMenu = ({
       <CustomMenuItem
         onSelect={onSelectSupport}
         title="Contact Support"
-        description="Contact us by email or chat"
+        description="Chat with the team"
       />
       <CustomMenuItem
         to={discordUrl}
         title="Join us on Discord"
         description="Ask or share in the community"
       />
-      {isFlagEnabled('FEATURE_REQUEST') && (
-        <>
-          <MenuSeparator />
-          <MenuItem onSelect={onSelectFeedback}>Submit feedback</MenuItem>
-          <MenuItem onSelect={onSelectFeature}>Request a feature</MenuItem>
-        </>
-      )}
+      <MenuSeparator />
+      <MenuItem onSelect={onSelectFeedback}>
+        <span css={p14Medium}>Share feedback</span>
+      </MenuItem>
     </MenuList>
   );
 };

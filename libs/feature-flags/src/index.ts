@@ -6,7 +6,7 @@ export type Flag =
   | 'COPY_HREF'
   | 'PERSISTENT_EXAMPLE'
   | 'DATA_VIEW'
-  | 'RESULT_WIDGET'
+  | 'ONBOARDING_CHECKLIST'
   | 'FEATURE_REQUEST';
 
 export type Flags = Partial<Record<Flag, boolean>>;
