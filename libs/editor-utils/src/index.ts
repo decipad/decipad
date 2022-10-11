@@ -42,3 +42,4 @@ export * from './useNodeText';
 export * from './useTableColumnFormulaResultForColumn';
 export * from './useElementRef';
 export * from './resolveNode';
+export * from './generateHash';
