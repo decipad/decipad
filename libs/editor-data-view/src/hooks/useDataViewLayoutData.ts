@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Interpreter, Result, SerializedType } from '@decipad/computer';
 import { zip } from '@decipad/utils';
 import { BehaviorSubject } from 'rxjs';
