@@ -9,18 +9,14 @@ import { submitPotentialFormula } from './PotentialFormulaHighlight';
 
 let editor: TEditor;
 beforeEach(() => {
-  editor = createTPlateEditor({
-    plugins: [],
-  });
+  editor = createTPlateEditor();
 });
 
-it('is not a link without a url', () => {
+it('turns a decoration into a magic number and a code line', () => {
   editor.children = [
     {
       type: ELEMENT_PARAGRAPH,
-      children: [
-        { text: 'hi 1 + 1 lol' }, // 3...8
-      ],
+      children: [{ text: 'hi 1 + 1 lol' }],
     },
   ];
 

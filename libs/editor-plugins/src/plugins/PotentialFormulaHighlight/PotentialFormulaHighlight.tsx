@@ -2,39 +2,25 @@ import { getExprRef } from '@decipad/computer';
 import {
   CodeLineElement,
   MARK_MAGICNUMBER,
+  ELEMENT_CODE_LINE,
+  ELEMENT_PARAGRAPH,
   PlateComponent,
   RichText,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import { useDelayedTrue } from '@decipad/react-utils';
-import { cssVar, Tooltip } from '@decipad/ui';
+import { PotentialFormulaHighlight as UIPotentialFormulaHighlight } from '@decipad/ui';
 import { noop } from '@decipad/utils';
-import { CSSObject, css } from '@emotion/react';
-import {
-  ELEMENT_CODE_LINE,
-  ELEMENT_PARAGRAPH,
-  findNodePath,
-  getNodeString,
-} from '@udecode/plate';
+import { findNodePath, getNodeString } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
 import { BaseEditor, Editor, Path, Transforms } from 'slate';
 import { useSelected } from 'slate-react';
-import { p8Regular } from '@decipad/ui';
 import type { PotentialFormulaDecoration } from './createPotentialFormulaHighlightPlugin';
 
-export const highlightStyles: CSSObject = {
-  textDecoration: 'underline',
-  textDecorationStyle: 'dashed',
-  textDecorationColor: '#777E89',
-  textDecorationThickness: 1,
-  color: cssVar('strongTextColor'),
-};
-const goToDefStyles = css(p8Regular);
-
 export const PotentialFormulaHighlight: PlateComponent<{
-  leaf: PotentialFormulaDecoration;
+  leaf: PotentialFormulaDecoration & RichText;
 }> = ({ attributes, children, text, leaf }) => {
   const potentialFormulaVisible = useDelayedTrue(true);
 
@@ -44,7 +30,9 @@ export const PotentialFormulaHighlight: PlateComponent<{
   const onSubmit = useCallback(() => {
     const path = text && findNodePath(editor, text);
 
-    if (!path || !leaf) return;
+    if (!path || !leaf) {
+      return;
+    }
 
     submitPotentialFormula(editor as BaseEditor, path, leaf);
   }, [editor, text, leaf]);
@@ -54,6 +42,8 @@ export const PotentialFormulaHighlight: PlateComponent<{
 
     const onKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === 'Tab') {
+        ev.preventDefault();
+        ev.stopPropagation();
         onSubmit();
       }
     };
@@ -65,14 +55,13 @@ export const PotentialFormulaHighlight: PlateComponent<{
   }, [selected, onSubmit]);
 
   return (
-    <span {...attributes} css={potentialFormulaVisible && highlightStyles}>
-      <Tooltip trigger={<span>{children}</span>}>
-        This looks like a formula!
-        <button css={goToDefStyles} onClick={onSubmit}>
-          Make it a formula &rarr;
-        </button>
-      </Tooltip>
-    </span>
+    <UIPotentialFormulaHighlight
+      attributes={attributes}
+      shown={potentialFormulaVisible}
+      onSubmit={onSubmit}
+    >
+      {children}
+    </UIPotentialFormulaHighlight>
   );
 };
 
@@ -85,7 +74,7 @@ export const submitPotentialFormula = (
   const newNode: CodeLineElement = {
     type: ELEMENT_CODE_LINE,
     id,
-    children: [{ text: getNodeString(leaf) }],
+    children: [{ text: getNodeString(leaf as RichText) }],
   };
   const magNum = {
     [MARK_MAGICNUMBER]: true,
@@ -106,6 +95,6 @@ export const submitPotentialFormula = (
     },
   });
   Transforms.insertNodes(editor, [newNode], {
-    at: Editor.after(editor, insertionPath[1]),
+    at: Editor.end(editor, insertionPath[1]),
   });
 };

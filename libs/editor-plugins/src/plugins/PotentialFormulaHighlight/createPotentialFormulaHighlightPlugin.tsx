@@ -15,7 +15,7 @@ import { Range } from 'slate';
 import { findPotentialFormulas } from './findPotentialFormulas';
 import { PotentialFormulaHighlight } from './PotentialFormulaHighlight';
 
-export interface PotentialFormulaDecoration  {
+export interface PotentialFormulaDecoration {
   [DECORATE_POTENTIAL_FORMULA]: true;
   offset: number;
   length: number;
@@ -38,7 +38,7 @@ export const createPotentialFormulaHighlightPlugin = createTPluginFactory({
         return [];
       }
 
-      const formulas: PotentialFormulaDecoration[] = [];
+      const formulas: (PotentialFormulaDecoration & Range)[] = [];
 
       for (const [index, child] of enumerate(node.children)) {
         if (!isText(child)) continue;
