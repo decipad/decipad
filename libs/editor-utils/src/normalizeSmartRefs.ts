@@ -13,6 +13,7 @@ import {
   insertText,
   isElement,
   removeNodes,
+  setSelection,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path, Point, Range } from 'slate';
@@ -114,5 +115,6 @@ const replaceTextWithSmartRef = (
     blockId,
     children: [{ text: '' }],
   };
+  setSelection(editor, {focus:at});
   insertNodes(editor, [smartRef, { text: '' }]);
 };
