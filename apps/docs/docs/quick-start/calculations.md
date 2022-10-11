@@ -54,7 +54,7 @@ $200 + 10%
 ```
 
 ## Add Units
-You can also specify the units of any number. They help you provide context to your calculations.
+Specify the units of any number to provide context to your calculations.
 
 * To **add units to a number**, write your unit after any number and Decipad will understand it.
 
