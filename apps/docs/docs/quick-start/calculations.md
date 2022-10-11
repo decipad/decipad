@@ -63,7 +63,7 @@ Specify the units of any number to provide context to your calculations.
 ==> 7 days
 ```
 
-## Variables
+## Create Variables
 
 In a calculation block, you are able to assign names to your data using the `=` sign - we call it creating [variables](/docs/basic-concepts/variables). Naming your data is very useful since it allows you to reference that data point on other blocks just by using its name.
 
