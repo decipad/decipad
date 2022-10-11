@@ -1,0 +1,56 @@
+---
+sidebar_position: 6
+---
+
+# Create a Widget
+
+Widgets are no code blocks that everyone can interact with. <br></br>
+They allow you to create notebooks with assumptions that readers can explore.
+## Create a New Input
+
+To **add a new widget** to your notebook:
+1. Click the `+` button next to an empty line,
+2. Select `Input`, `Slider` or `Result` from the menu. 
+
+Alternatively, to add a widget with the keyboard, open up the block menu by typing `/` on an empty paragraph, select `Input`, `Slider` or `Widget` using the `arrow keys` and press `enter`.
+
+<br></br>
+
+## Input Widget
+
+Inputs highlight a number on your notebook that you or anyone reading the notebook can update. 
+
+* To **create a new inout widget**, click the `+` button next to an empty line, and select `Input` from the menu.
+
+
+## Slider Widget
+
+Sliders let you or anyone reading the notebook use a slider to explore a range of options and visualize its effects on your model instantly.
+
+### Create a Slider
+
+* To **create a new slider widget**, click the `+` button next to an empty line, and select `Slider`from the menu.
+
+### Update Slider Range
+
+* To **update the slider range**, click the `•••` button to access the menu. Update the *Minimum*, *Maximum*, and *Step*
+
+
+## Result Widget
+
+Result Widgets let you highlight any result on your Notebook.
+
+* To **create a new result widget**, click the `+` button next to an empty line, and select `Result` from the menu. <br></br>
+You can now use the dropdown selector to pick a variable to display.
+
+
+<br></br>
+
+---
+# Continue Exploring:
+
+Check how inputs work on a Notebook:
+
+1.  Access this example Notebook: [Simple Cashflow](https://alpha.decipad.com/n/Simple-Cashflow%3Ak1Zw0l2QmvbU5DIJ_XWxu?secret=vgzyDwDdJhTNN1SccetIe)
+2.  Update the `InitialInvestment` input widget from 100£ to 200£;
+3.  Check how the loan amount that you need to quick-start your business changes from 500£ to 400£ at the end of the notebook;
