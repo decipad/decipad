@@ -34,6 +34,11 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
 
   const saveIcon = useElementMutatorCallback(editor, element, 'icon');
   const saveColor = useElementMutatorCallback(editor, element, 'color');
+  const saveCollapsedGroups = useElementMutatorCallback(
+    editor,
+    element,
+    'collapsedGroups'
+  );
 
   const {
     variableNames,
@@ -42,6 +47,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     onVariableNameChange,
     sortedColumns,
     selectedAggregationTypes,
+    collapsedGroups,
     onInsertColumn,
     availableColumns,
   } = useDataView({
@@ -77,6 +83,8 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
               values={sortedColumns[2]}
               types={sortedColumns[1]}
               aggregationTypes={selectedAggregationTypes}
+              collapsedGroups={collapsedGroups}
+              onChangeCollapsedGroups={saveCollapsedGroups}
             />
           )) ||
           null

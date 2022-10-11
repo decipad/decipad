@@ -40,6 +40,7 @@ interface UseDataViewReturnType {
   onVariableNameChange: (newName: string) => void;
   availableColumns: Columns | undefined;
   sortedColumns: Columns | undefined;
+  collapsedGroups: string[];
   selectedAggregationTypes: Array<AggregationKind | undefined>;
 }
 
@@ -59,6 +60,7 @@ export const useDataView = ({
   } = useDataViewActions(editor, element);
 
   const tableName = element.varName || '';
+  const collapsedGroups = element.collapsedGroups || [];
 
   const variableNames = useComputer().getNamesDefined$.use();
 
@@ -158,6 +160,7 @@ export const useDataView = ({
     onDeleteColumn,
     onVariableNameChange,
     sortedColumns,
+    collapsedGroups,
     availableColumns,
     selectedAggregationTypes,
   };

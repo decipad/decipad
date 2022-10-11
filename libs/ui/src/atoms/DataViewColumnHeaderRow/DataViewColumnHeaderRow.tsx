@@ -4,6 +4,7 @@ import { PlateComponentAttributes } from '@decipad/editor-types';
 export interface DataViewColumnHeaderRowProps {
   attributes?: PlateComponentAttributes;
   children?: ReactNode;
+  isCollapsed?: boolean;
 }
 
 export const DataViewColumnHeaderRow = ({
@@ -11,7 +12,7 @@ export const DataViewColumnHeaderRow = ({
   children,
 }: DataViewColumnHeaderRowProps): ReturnType<FC> => {
   return (
-    <tr {...attributes} contentEditable={false}>
+    <tr {...attributes} contentEditable={false} style={{ background: 'blue' }}>
       {children}
     </tr>
   );
