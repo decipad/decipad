@@ -1,5 +1,5 @@
 import { fromEvent } from 'rxjs';
-import { map, delay } from 'rxjs/operators';
+import { delay, map } from 'rxjs/operators';
 import { useObservable } from 'rxjs-hooks';
 import { CSSReset as ChakraCssReset } from '@chakra-ui/css-reset';
 import { Global } from '@emotion/react';
@@ -53,6 +53,10 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
         },
         'button, [type="button"], [type="reset"], [type="submit"]': {
           WebkitAppearance: 'none',
+        },
+        '.slate-selection-area': {
+          background: '#4f90f22d',
+          border: '1px solid #4f90f2',
         },
         // further resets
         '*:focus-visible': {
