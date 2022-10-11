@@ -33,7 +33,7 @@ const Editor = lazy(loadEditor);
 // prefetch
 loadTopbar().then(loadEditorIcon).then(loadEditor);
 
-const CHECKLIST_SHOW = 'checklistShow';
+export const CHECKLIST_HIDE = 'checklistShow';
 const HIDE = 'true';
 
 const Notebook: FC = () => {
@@ -71,7 +71,7 @@ const Notebook: FC = () => {
   const checklistState = checklistResult.data?.selfFulfilledGoals;
   const checklistShow =
     checklistResult.data?.self?.hideChecklist ||
-    window.localStorage.getItem(CHECKLIST_SHOW) === HIDE;
+    window.localStorage.getItem(CHECKLIST_HIDE) === HIDE;
 
   const [, renameNotebook] = useRenameNotebookMutation();
   const [, createGoal] = useFulfilGoalMutation();
@@ -86,7 +86,7 @@ const Notebook: FC = () => {
           },
         }).catch((err) => console.warn(err));
       } else {
-        window.localStorage.setItem(CHECKLIST_SHOW, HIDE);
+        window.localStorage.setItem(CHECKLIST_HIDE, HIDE);
         updateUser({
           props: {
             hideChecklist: true,
