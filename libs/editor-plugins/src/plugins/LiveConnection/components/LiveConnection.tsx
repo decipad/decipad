@@ -10,6 +10,7 @@ import {
 import {
   assertElementType,
   useElementMutatorCallback,
+  useElementRef,
   useNodePath,
 } from '@decipad/editor-utils';
 import { CodeError, LiveConnectionResult, Spinner } from '@decipad/ui';
@@ -54,9 +55,10 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({ element }) => {
     [editor, element.columnTypeCoercions, path]
   );
 
+  const elementRef = useElementRef(element);
   const setIsFirstRowHeader = useElementMutatorCallback(
     editor,
-    element,
+    elementRef,
     'isFirstRowHeaderRow'
   );
 

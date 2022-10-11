@@ -3,7 +3,10 @@ import { css } from '@emotion/react';
 import { blue500 } from '@decipad/ui';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { InlineNumberElement, useTEditorRef } from '@decipad/editor-types';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import {
+  useElementMutatorCallback,
+  useElementRef,
+} from '@decipad/editor-utils';
 import { jumpOutInlineNumber } from '@decipad/editor-plugins';
 import { useNumberToolbar } from './hooks/useNumberToolbar';
 import { wrapperStyles } from '../Tooltip/styles/wrapper';
@@ -32,7 +35,8 @@ export const NumberTooltip = (): ReturnType<FC> => {
 
 const NameInput: React.FC<{ bubble: InlineNumberElement }> = ({ bubble }) => {
   const editor = useTEditorRef();
-  const updateName = useElementMutatorCallback(editor, bubble, 'name');
+  const elementRef = useElementRef(bubble);
+  const updateName = useElementMutatorCallback(editor, elementRef, 'name');
 
   return (
     <input

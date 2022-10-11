@@ -11,7 +11,11 @@ import {
   TableHeaderRowElement,
   TableRowElement,
 } from '@decipad/editor-types';
-import { useElementMutatorCallback, withPath } from '@decipad/editor-utils';
+import {
+  useElementMutatorCallback,
+  useElementRef,
+  withPath,
+} from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
 import {
@@ -199,18 +203,20 @@ export const useTableActions = (
     });
   }, [editor, element]);
 
+  const elementRef = useElementRef(element);
+
   const onSetCollapsed = useElementMutatorCallback(
     editor,
-    element,
+    elementRef,
     'isCollapsed'
   );
 
-  const onSaveIcon = useElementMutatorCallback(editor, element, 'icon');
-  const onSaveColor = useElementMutatorCallback(editor, element, 'color');
+  const onSaveIcon = useElementMutatorCallback(editor, elementRef, 'icon');
+  const onSaveColor = useElementMutatorCallback(editor, elementRef, 'color');
 
   const onRemoveColumn = useCallback(
     (columnHeaderId: string) => {
-      withPath(editor, element, (path) => {
+      withPath(editor, elementRef.current, (path) => {
         const headerRowPath = [...path, 1];
 
         const columns = Array.from(getNodeChildren(editor, headerRowPath));
@@ -236,21 +242,21 @@ export const useTableActions = (
         }
       });
     },
-    [editor, element]
+    [editor, elementRef]
   );
 
   const onAddRow = useCallback(() => {
-    withPath(editor, element, (path) => {
+    withPath(editor, elementRef.current, (path) => {
       withoutNormalizing(editor, () => {
         addRow(editor, path);
         afterTableMenuInteraction(editor, path);
       });
     });
-  }, [editor, element]);
+  }, [editor, elementRef]);
 
   const onRemoveRow = useCallback(
     (id: string) => {
-      withPath(editor, element, (path) => {
+      withPath(editor, elementRef.current, (path) => {
         const [table] = getNodeEntry(editor, path);
         const rows = (table as TableElement).children;
         const rowIndex = rows.findIndex((row) => row.id === id);
@@ -263,12 +269,12 @@ export const useTableActions = (
         }
       });
     },
-    [editor, element]
+    [editor, elementRef]
   );
 
   const onMoveColumn = useCallback(
     (fromIndex: number, toIndex: number) => {
-      withPath(editor, element, (path) => {
+      withPath(editor, elementRef.current, (path) => {
         withoutNormalizing(editor, () => {
           let childIndex = -1;
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -288,7 +294,7 @@ export const useTableActions = (
         });
       });
     },
-    [editor, element]
+    [editor, elementRef]
   );
 
   return {

@@ -6,7 +6,11 @@ import {
   DataViewHeader,
   DataViewHeaderRowElement,
 } from '@decipad/editor-types';
-import { useElementMutatorCallback, withPath } from '@decipad/editor-utils';
+import {
+  useElementMutatorCallback,
+  useElementRef,
+  withPath,
+} from '@decipad/editor-utils';
 import { useCallback, useMemo } from 'react';
 import {
   deleteText,
@@ -57,15 +61,18 @@ export const useDataViewActions = (
     [editor, element]
   );
 
+  const elementRef = useElementRef(element);
+
   const onVariableNameChange = useElementMutatorCallback(
     editor,
-    element,
+    elementRef,
     'varName'
   );
 
   const setDataColumns = useCallback(
     (columns: Column[]) => {
-      const headerRow: DataViewHeaderRowElement | null = element.children[1];
+      const headerRow: DataViewHeaderRowElement | null =
+        elementRef.current.children[1];
       const headerRowPath = findNodePath(editor, headerRow);
       if (!headerRowPath) {
         return;
@@ -102,7 +109,7 @@ export const useDataViewActions = (
         }
       });
     },
-    [editor, element.children]
+    [editor, elementRef]
   );
 
   const onMoveColumn = useCallback(
@@ -110,7 +117,7 @@ export const useDataViewActions = (
       if (fromColIndex === toColIndex) {
         return;
       }
-      const headerRow = element.children[1];
+      const headerRow = elementRef.current.children[1];
       const headerRowPath = findNodePath(editor, headerRow);
       if (headerRowPath) {
         const fromPath = [...headerRowPath, fromColIndex];
@@ -123,12 +130,12 @@ export const useDataViewActions = (
         }
       }
     },
-    [columnChanges$, editor, element.children]
+    [columnChanges$, editor, elementRef]
   );
 
   const onInsertColumn = useCallback(
     (columnName: string, serializedType: SerializedType) => {
-      const headerRow = element.children[1];
+      const headerRow = elementRef.current.children[1];
       const headerRowPath = findNodePath(editor, headerRow);
 
       if (headerRowPath) {
@@ -162,7 +169,7 @@ export const useDataViewActions = (
         });
       }
     },
-    [editor, element.children]
+    [editor, elementRef]
   );
 
   const onDeleteColumn = useCallback(

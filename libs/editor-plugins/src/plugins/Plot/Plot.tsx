@@ -10,6 +10,7 @@ import { DraggableBlock } from '@decipad/editor-components';
 import {
   assertElementType,
   useElementMutatorCallback,
+  useElementRef,
 } from '@decipad/editor-utils';
 import { usePlot } from './utils/usePlot';
 
@@ -22,7 +23,8 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
   const { spec, data, plotParams } = usePlot(element);
-  const onTitleChange = useElementMutatorCallback(editor, element, 'title');
+  const elementRef = useElementRef(element);
+  const onTitleChange = useElementMutatorCallback(editor, elementRef, 'title');
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers

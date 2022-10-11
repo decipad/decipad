@@ -7,6 +7,7 @@ import {
 import {
   assertElementType,
   useElementMutatorCallback,
+  useElementRef,
 } from '@decipad/editor-utils';
 import { DataViewColumnHeader as UIDataViewColumnHeader } from '@decipad/ui';
 import { getDefined } from '@decipad/utils';
@@ -36,9 +37,10 @@ export const DataViewColumnHeader: PlateComponent = ({
     element
   );
 
+  const elementRef = useElementRef(element);
   const onAggregationChange = useElementMutatorCallback(
     editor,
-    element,
+    elementRef,
     'aggregation'
   );
 

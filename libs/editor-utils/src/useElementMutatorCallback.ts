@@ -5,7 +5,7 @@ import { resolveNode } from './resolveNode';
 
 export const useElementMutatorCallback = <E extends MyElement>(
   editor: MyReactEditor,
-  element: E | MutableRefObject<E>,
+  element: MutableRefObject<E>,
   propName: keyof E,
   sideEffects?: () => void
 ): ((newValue: E[typeof propName]) => void) => {

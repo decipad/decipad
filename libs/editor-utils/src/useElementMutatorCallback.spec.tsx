@@ -1,4 +1,8 @@
-import { LinkElement, MyElement, useTEditorState } from '@decipad/editor-types';
+import {
+  MyElement,
+  useTEditorState,
+  ELEMENT_LINK,
+} from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -7,6 +11,8 @@ import { Editable, RenderElementProps, Slate } from 'slate-react';
 
 import { createTEditor, withTReact } from '@udecode/plate';
 import { useElementMutatorCallback } from './useElementMutatorCallback';
+import { useElementRef } from './useElementRef';
+import { assertElementType } from './assertElementType';
 
 describe('useElementMutatorCallback', () => {
   const Link: React.FC<RenderElementProps & { sideEffects: () => void }> = ({
@@ -15,11 +21,13 @@ describe('useElementMutatorCallback', () => {
     children,
     sideEffects,
   }) => {
+    assertElementType(element, ELEMENT_LINK);
     const [text, setText] = useState('');
     const editor = useTEditorState();
+    const elementRef = useElementRef(element);
     const mutateElement = useElementMutatorCallback(
       editor,
-      element as LinkElement,
+      elementRef,
       'url',
       sideEffects
     );

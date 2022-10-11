@@ -5,7 +5,10 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import {
+  useElementMutatorCallback,
+  useElementRef,
+} from '@decipad/editor-utils';
 import {
   useEditorBubblesContext,
   useIsEditorReadOnly,
@@ -50,8 +53,9 @@ export const InlineBubble: PlateComponent = ({
 const useOpenCloseEditor = (element: BubbleElement) => {
   const editor = useTEditorRef();
   const blockId = element.id;
-  const updateOpened = useElementMutatorCallback(editor, element, 'opened');
-  const updateValue = useElementMutatorCallback(editor, element, 'formula');
+  const elementRef = useElementRef(element);
+  const updateOpened = useElementMutatorCallback(editor, elementRef, 'opened');
+  const updateValue = useElementMutatorCallback(editor, elementRef, 'formula');
 
   const { setEditing } = useEditorBubblesContext();
   const openEditor = useCallback(() => {

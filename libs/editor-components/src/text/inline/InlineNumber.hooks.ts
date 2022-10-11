@@ -11,7 +11,10 @@ import {
   TReactEditor,
   useEditorRef,
 } from '@udecode/plate';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import {
+  useElementRef,
+  useElementMutatorCallback,
+} from '@decipad/editor-utils';
 
 export const useDeleteEmptyInlineNumber = (bubble: InlineNumberElement) => {
   const editor = useEditorRef();
@@ -80,10 +83,11 @@ export const useEditInlineNumberName = (bubble: InlineNumberElement) => {
   const editor = useTEditorRef();
   const isSelected = useSelected();
   const isSelectionCollapsed = isCollapsed(editor.selection);
+  const elementRef = useElementRef(bubble);
 
   const setNameEditing = useElementMutatorCallback(
     editor,
-    bubble,
+    elementRef,
     'allowEditingName'
   );
 

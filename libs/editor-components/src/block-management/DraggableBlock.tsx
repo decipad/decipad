@@ -106,7 +106,11 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const computer = useComputer();
 
     const selected = useSelected();
-    const setIsHidden = useElementMutatorCallback(editor, element, 'isHidden');
+    const setIsHidden = useElementMutatorCallback(
+      editor,
+      elementRef,
+      'isHidden'
+    );
 
     const blockRef = useRef<HTMLDivElement>(null);
     const previewRef = useRef<HTMLDivElement>(null);

@@ -8,6 +8,7 @@ import {
 import {
   assertElementType,
   useElementMutatorCallback,
+  useElementRef,
 } from '@decipad/editor-utils';
 import {
   AvailableSwatchColor,
@@ -32,8 +33,9 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorRef();
 
-  const saveIcon = useElementMutatorCallback(editor, element, 'icon');
-  const saveColor = useElementMutatorCallback(editor, element, 'color');
+  const elementRef = useElementRef(element);
+  const saveIcon = useElementMutatorCallback(editor, elementRef, 'icon');
+  const saveColor = useElementMutatorCallback(editor, elementRef, 'color');
 
   const {
     variableNames,

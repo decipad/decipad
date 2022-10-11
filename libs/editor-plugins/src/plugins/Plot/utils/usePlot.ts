@@ -1,6 +1,9 @@
 import { PlotElement, useTEditorRef } from '@decipad/editor-types';
 import { Computer, AutocompleteName, getExprRef } from '@decipad/computer';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import {
+  useElementMutatorCallback,
+  useElementRef,
+} from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import type { PlotData, PlotSpec } from './plotUtils';
 import {
@@ -74,34 +77,48 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
 
   spec = spec && data && enhanceSpecFromWideData(spec, data);
 
+  const elementRef = useElementRef(element);
+
   const plotParams: PlotParams = {
     sourceVarNameOptions: names.map((name) => name.name),
     sourceExprRefOptions: names.map((name) => name.exprRef),
     columnNameOptions: columns,
     setSourceVarName: useElementMutatorCallback(
       editor,
-      element,
+      elementRef,
       'sourceVarName'
     ),
-    setMarkType: useElementMutatorCallback(editor, element, 'markType'),
-    setXColumnName: useElementMutatorCallback(editor, element, 'xColumnName'),
-    setYColumnName: useElementMutatorCallback(editor, element, 'yColumnName'),
+    setMarkType: useElementMutatorCallback(editor, elementRef, 'markType'),
+    setXColumnName: useElementMutatorCallback(
+      editor,
+      elementRef,
+      'xColumnName'
+    ),
+    setYColumnName: useElementMutatorCallback(
+      editor,
+      elementRef,
+      'yColumnName'
+    ),
     setSizeColumnName: useElementMutatorCallback(
       editor,
-      element,
+      elementRef,
       'sizeColumnName'
     ),
     setColorColumnName: useElementMutatorCallback(
       editor,
-      element,
+      elementRef,
       'colorColumnName'
     ),
     setThetaColumnName: useElementMutatorCallback(
       editor,
-      element,
+      elementRef,
       'thetaColumnName'
     ),
-    setColorScheme: useElementMutatorCallback(editor, element, 'colorScheme'),
+    setColorScheme: useElementMutatorCallback(
+      editor,
+      elementRef,
+      'colorScheme'
+    ),
     ...element,
   };
 
