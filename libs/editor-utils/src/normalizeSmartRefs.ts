@@ -15,7 +15,7 @@ import {
   removeNodes,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { Path, Point } from 'slate';
+import { Path, Point, Range } from 'slate';
 
 const tokenTypesAllowed = ['identifier', 'number'];
 
@@ -34,15 +34,26 @@ export const normalizeSmartRefs = (
 
   if (!isElement(node)) {
     const tokens = getUsedIdentifiers(getNodeString(node));
-    // if (tokens.length === 1) {
-    //  return false;
-    // }
+
     for (const token of tokens) {
       if (!token.isDeclaration) {
         const blockId = namesToIds[token.text];
         if (blockId) {
-          const at = { path, offset: token.start };
-          replaceTextWithSmartRef(editor, at, token.end - token.start, blockId);
+          const start = { path, offset: token.start };
+          const end = { path, offset: token.end };
+          // dont replace if selection is inside or right next to reference
+          if (
+            editor.selection &&
+            Range.intersection(editor.selection, { anchor: start, focus: end })
+          ) {
+            return false;
+          }
+          replaceTextWithSmartRef(
+            editor,
+            start,
+            token.end - token.start,
+            blockId
+          );
           return true;
         }
       }
