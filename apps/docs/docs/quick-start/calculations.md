@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Perform a Calculation
 
-Perform calculations on your notebook with calculation blocks.
+Create calculations on your notebook with calculation blocks.
 
 ## Add a Calculation Block
 
