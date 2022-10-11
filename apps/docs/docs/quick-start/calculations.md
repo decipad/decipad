@@ -15,99 +15,52 @@ To **add a new calculation block** to your notebook:
 
 Alternatively, to add a new calculation block with the keyboard, type `=` on an empty paragraph.
 
+## Supported Operations
 
-Here's an example:
+Calculations Blocks support all the operations you except:
 
+#### Addition 
 ```deci live
-2 + 2
-==> 4
+$100 + $10
+==> $110
+```
+#### Subtraction
+```deci live
+$200 - $50
+==> $150
+```
+#### Multiplication 
+```deci live
+$100 * 2
+==> $200
+```
+#### Division 
+```deci live
+$500 / 2
+==> $250
+```
+#### Exponentes 
+```deci live
+2 ** 3
+==> 8
 ```
 
-As you would expect, operators work as in any other mathematical context.
-
-Each calculation block will also resume the operation result on the right for you or anyone reading to follow.
-
-## Numbers
-
-You can express simple integer numbers like this:
+## Use Percentages 
+Percentages are supported on calculations.
 
 ```deci live
-42
-==> 42
+$200 + 10%
+==> $220
 ```
 
-You can also specify the units of a number:
+## Add Units
+You can also specify the units of any number. They help you provide context to your calculations.
+
+* To **add units to a number**, write your unit after any number and Decipad will understand it.
 
 ```deci live
-12 bananas
-==> 12 bananas
-```
-
-Quantities can also be fractional:
-
-```deci live
-2.5 coconuts
-==> 2.5 coconuts
-```
-
-## Operations
-
-In Decipad you have all the arithmetic operations you would expect:
-
-```deci live
-3 + 5 / 2 * 4 - 7
-==> 6
-```
-
-When you have numbers with units, these operations also result in numbers with units:
-
-```deci live
-7 oranges + 2 oranges
-==> 9 oranges
-```
-
-Depending on the operations, the units must match. For instance, when adding or subtracting, the units in the numbers should be the same.
-
-Here you can see what happens when you try to add numbers with different units:
-
-```deci live
-5 apples + 5 oranges
-==> This operation requires compatible units
-```
-
-When doing any arithmetic operation with two numbers, you can omit the units in one of them:
-
-```deci live
-5 apples - 2
-==> 3 apples
-```
-
-Decipad tries its best to match plural and singular units:
-
-```deci live
-5 bananas + 1 banana
-==> 6 bananas
-```
-
-Other operations, like exponentiation, do their best to compute the correct units:
-
-```deci live
-(3 meters) ** 2
-==> 9 meters²
-```
-
-You can also use percentages:
-
-```deci live
-20% * 5000kg
-==> 1000 kg
-```
-
-Percentages can be added to other numbers, to increase them proportionally:
-
-```deci live
-200m + 5%
-==> 210 m
+2 days + 5 days
+==> 7 days
 ```
 
 ## Variables
@@ -132,4 +85,5 @@ NameSomethingInDecipad = 300
 
 ---
 # Continue Exploring:
+- For more complex calculations, check out Decipad’s [Built-in Formulas](/docs/formulas)
 - [Create calculations on Tables](/docs/quick-start/table-calculations)
