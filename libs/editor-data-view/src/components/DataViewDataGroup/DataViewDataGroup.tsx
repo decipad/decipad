@@ -12,7 +12,7 @@ interface DataViewDataGroupElementProps {
   SmartCell: FC<SmartProps>;
   aggregationType: AggregationKind | undefined;
   isFullWidthRow: boolean;
-  collapsedGroups: string[];
+  collapsedGroups: string[] | undefined;
   onChangeCollapsedGroups: (collapsedGroups: string[]) => void;
   groupLength: number;
   index: number;

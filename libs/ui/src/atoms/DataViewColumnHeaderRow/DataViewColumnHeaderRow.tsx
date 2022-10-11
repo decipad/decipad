@@ -12,7 +12,7 @@ export const DataViewColumnHeaderRow = ({
   children,
 }: DataViewColumnHeaderRowProps): ReturnType<FC> => {
   return (
-    <tr {...attributes} contentEditable={false} style={{ background: 'blue' }}>
+    <tr {...attributes} contentEditable={false}>
       {children}
     </tr>
   );

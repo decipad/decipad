@@ -9,7 +9,7 @@ interface DataViewDataProps {
   values: Interpreter.ResultTable;
   types: SerializedType[];
   aggregationTypes: Array<AggregationKind | undefined>;
-  collapsedGroups: string[];
+  collapsedGroups: string[] | undefined;
   onChangeCollapsedGroups: (collapsedGroups: string[]) => void;
 }
 

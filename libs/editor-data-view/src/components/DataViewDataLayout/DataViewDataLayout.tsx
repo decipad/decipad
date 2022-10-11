@@ -19,7 +19,7 @@ export interface HeaderProps {
   alignRight?: boolean;
   isFullWidthRow: boolean;
   groupId: string;
-  collapsedGroups: string[];
+  collapsedGroups: string[] | undefined;
   onChangeCollapsedGroups: (collapsedGroups: string[]) => void;
   groupLength: number;
   index: number;
@@ -48,7 +48,7 @@ export interface DataViewLayoutProps {
   values: Interpreter.ResultTable;
   types: SerializedType[];
   aggregationTypes: Array<AggregationKind | undefined>;
-  collapsedGroups: string[];
+  collapsedGroups: string[] | undefined;
   onChangeCollapsedGroups: (collapsedGroups: string[]) => void;
 }
 

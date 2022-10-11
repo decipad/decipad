@@ -50,7 +50,7 @@ export const group = async (
   columnData: Result.ColumnLike<Result.Comparable>[],
   columnTypes: SerializedType[],
   aggregationTypes: (AggregationKind | undefined)[],
-  collapsedGroups: string[],
+  collapsedGroups: string[] | undefined,
   columnIndex: number,
   subproperties: { value: Result.Comparable; name: string }[],
   parentHighlight$?: BehaviorSubject<boolean>,
@@ -121,14 +121,26 @@ export const group = async (
         selfHighlight$,
         groupId
       );
-      const restOfGroup = collapsedGroups.includes(groupId) ? [] : newGroup;
+
+      const includesGroupId =
+        collapsedGroups && collapsedGroups.includes(groupId);
+
+      const smartRowHasLength = smartRow && smartRow.children.length >= 1;
+
+      const children = !includesGroupId
+        ? ([smartRowHasLength ? smartRow : undefined, ...newGroup].filter(
+            Boolean
+          ) as DataGroup[])
+        : smartRow
+        ? [smartRow]
+        : [];
 
       return {
         elementType: 'group',
         id: groupId,
         value,
         type,
-        children: [smartRow, ...restOfGroup].filter(Boolean) as DataGroup[],
+        children,
         collapsible: newGroup.length > 1,
         selfHighlight$,
         parentHighlight$,
@@ -145,7 +157,7 @@ export const layoutPowerData = async (
   columns: Interpreter.ResultTable,
   columnTypes: SerializedType[],
   aggregationTypes: (AggregationKind | undefined)[],
-  collapsedGroups: string[]
+  collapsedGroups: string[] | undefined
 ): Promise<DataGroup[]> => {
   const sortableColumns = columns.map((column) =>
     Column.fromValues(column as Result.Comparable[])
@@ -167,7 +179,7 @@ export const useDataViewLayoutData = (
   data: Interpreter.ResultTable,
   columnTypes: SerializedType[],
   aggregationTypes: (AggregationKind | undefined)[],
-  collapsedGroups: string[]
+  collapsedGroups: string[] | undefined
 ): DataGroup[] => {
   const [dataGroups, setDataGroups] = useState<DataGroup[]>([]);
 
@@ -183,6 +195,7 @@ export const useDataViewLayoutData = (
         )
       );
     })();
-  }, [columnNames, data, columnTypes, aggregationTypes, collapsedGroups]);
-  return useMemo(() => dataGroups, [dataGroups]);
+  }, [aggregationTypes, collapsedGroups, columnNames, columnTypes, data]);
+
+  return dataGroups;
 };

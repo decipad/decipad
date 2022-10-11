@@ -1,6 +1,8 @@
 import { FC, MouseEvent } from 'react';
 import { CodeResult, DataViewTableHeader } from '@decipad/ui';
 import { Result, SerializedType } from '@decipad/computer';
+import { Folder, FolderOpen } from 'libs/ui/src/icons';
+import { css } from '@emotion/react';
 import { ValueCell } from '../../types';
 
 interface DataViewTableHeaderProps {
@@ -12,7 +14,7 @@ interface DataViewTableHeaderProps {
   onHover: (hover: boolean) => void;
   hover: boolean;
   alignRight?: boolean;
-  collapsedGroups: string[];
+  collapsedGroups: string[] | undefined;
   onChangeCollapsedGroups: (collapsedGroups: string[]) => void;
   groupId: string;
 }
@@ -25,7 +27,7 @@ export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
   onHover,
   hover,
   alignRight,
-  collapsedGroups,
+  collapsedGroups = [],
   onChangeCollapsedGroups,
   groupId,
   collapsible,
@@ -50,6 +52,25 @@ export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
     return onChangeCollapsedGroups([...collapsedGroups, groupId]);
   };
 
+  const groupIsCollapsed = collapsedGroups.includes(groupId);
+
+  const iconStyles = css({
+    height: '24px',
+    width: '24px',
+  });
+
+  const resultWrapperStyles = css({
+    display: 'inline-flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    fontWeight: '700',
+    justifyContent: 'inherit',
+    cursor: 'pointer',
+    '&:hover': {
+      opacity: 0.5,
+    },
+  });
+
   return (
     <DataViewTableHeader
       hover={hover}
@@ -59,13 +80,26 @@ export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
       alignRight={alignRight}
     >
       {collapsible ? (
-        <div onClick={(e) => handleCollapseGroupButtonPress(e)}>Hide</div>
-      ) : null}
-      <CodeResult
-        value={value as Result.Result['value']}
-        variant="inline"
-        type={type}
-      />
+        <div
+          onClick={(e) => handleCollapseGroupButtonPress(e)}
+          css={resultWrapperStyles}
+        >
+          <CodeResult
+            value={value as Result.Result['value']}
+            variant="inline"
+            type={type}
+          />
+          <span css={iconStyles}>
+            {groupIsCollapsed ? <Folder /> : <FolderOpen />}
+          </span>
+        </div>
+      ) : (
+        <CodeResult
+          value={value as Result.Result['value']}
+          variant="inline"
+          type={type}
+        />
+      )}
     </DataViewTableHeader>
   );
 };

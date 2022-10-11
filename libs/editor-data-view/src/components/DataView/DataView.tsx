@@ -47,7 +47,6 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     onVariableNameChange,
     sortedColumns,
     selectedAggregationTypes,
-    collapsedGroups,
     onInsertColumn,
     availableColumns,
   } = useDataView({
@@ -83,7 +82,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
               values={sortedColumns[2]}
               types={sortedColumns[1]}
               aggregationTypes={selectedAggregationTypes}
-              collapsedGroups={collapsedGroups}
+              collapsedGroups={element.collapsedGroups || []}
               onChangeCollapsedGroups={saveCollapsedGroups}
             />
           )) ||
