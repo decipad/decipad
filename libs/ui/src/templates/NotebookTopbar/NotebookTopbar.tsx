@@ -6,7 +6,7 @@ import { ComponentProps, FC, useContext, useEffect, useState } from 'react';
 import { BehaviorSubject } from 'rxjs';
 import { ClientEventsContext } from '@decipad/client-events';
 import { Button, IconButton } from '../../atoms';
-import { LeftArrow } from '../../icons';
+import { LeftArrow, Sheet } from '../../icons';
 import { NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp } from '../../organisms';
 import { cssVar, p14Medium, smallestDesktop } from '../../primitives';
@@ -40,7 +40,7 @@ const leftSideStyles = css({
 
 const rightSideStyles = css({
   display: 'grid',
-  gridTemplateColumns: '1fr max-content max-content',
+  gridTemplateColumns: '1fr max-content max-content max-content',
   alignItems: 'center',
   gap: '1rem',
   marginRight: '-1rem',
@@ -55,6 +55,22 @@ const linksStyles = css({
   },
 });
 const helpLinkStyles = css(p14Medium);
+
+const iconStyles = css({
+  display: 'grid',
+  height: '16px',
+  width: '16px',
+});
+
+const VerticalDivider = () => (
+  <div
+    css={{
+      width: '1px',
+      height: '100%',
+      backgroundColor: cssVar('strongerHighlightColor'),
+    }}
+  />
+);
 
 export type NotebookTopbarProps = Pick<
   ComponentProps<typeof NotebookAvatars>,
@@ -120,11 +136,24 @@ export const NotebookTopbar = ({
                   })
                 }
               >
-                Gallery
+                <span
+                  css={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr auto',
+                    gap: '4px',
+                    alignItems: 'center',
+                  }}
+                >
+                  <span css={iconStyles}>
+                    <Sheet />
+                  </span>{' '}
+                  Gallery
+                </span>
               </Anchor>
             </em>
           </div>
         )}
+        {isWriter && <VerticalDivider />}
         <NotebookAvatars
           isWriter={isWriter}
           usersWithAccess={usersWithAccess}
