@@ -33,7 +33,7 @@ const Editor = lazy(loadEditor);
 // prefetch
 loadTopbar().then(loadEditorIcon).then(loadEditor);
 
-export const CHECKLIST_HIDE = 'checklistShow';
+export const CHECKLIST_HIDE = 'checklist_hide';
 const HIDE = 'true';
 
 const Notebook: FC = () => {
