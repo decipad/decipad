@@ -1,22 +1,30 @@
-import { getExprRef } from '@decipad/computer';
 import {
   CodeLineElement,
-  MARK_MAGICNUMBER,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
   PlateComponent,
   RichText,
   useTEditorRef,
+  InlineNumberElement,
+  MyEditor,
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import { PotentialFormulaHighlight as UIPotentialFormulaHighlight } from '@decipad/ui';
 import { noop } from '@decipad/utils';
-import { findNodePath, getNodeString, isCollapsed } from '@udecode/plate';
+import {
+  findNodePath,
+  getNodeString,
+  insertFragment,
+  insertNodes,
+  isCollapsed,
+  setNodes,
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
-import { BaseEditor, Editor, Path, Transforms } from 'slate';
+import { Editor, Path } from 'slate';
 import { useSelected } from 'slate-react';
 import type { PotentialFormulaDecoration } from '../decorate/interface';
+import { ELEMENT_INLINE_NUMBER } from '../../../../../editor-types/src';
 
 export const PotentialFormulaHighlight: PlateComponent<{
   leaf: PotentialFormulaDecoration & RichText;
@@ -31,7 +39,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
       return;
     }
 
-    commitPotentialFormula(editor as BaseEditor, path, leaf);
+    commitPotentialFormula(editor, path, leaf);
   }, [editor, text, leaf]);
 
   useEffect(() => {
@@ -61,7 +69,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
 };
 
 export const commitPotentialFormula = (
-  editor: BaseEditor,
+  editor: MyEditor,
   path: Path,
   leaf: RichText & PotentialFormulaDecoration,
   id = nanoid()
@@ -71,25 +79,35 @@ export const commitPotentialFormula = (
     id,
     children: [{ text: getNodeString(leaf as RichText) }],
   };
-  const magicNumberInstead = {
-    [MARK_MAGICNUMBER]: true,
-    text: getExprRef(id),
+
+  const inlineNumberInstead: InlineNumberElement = {
+    type: ELEMENT_INLINE_NUMBER,
+    id: nanoid(),
+    blockId: id,
+    children: [{ text: '' }],
   };
 
-  const insertionPath = Editor.above(editor, {
+  const insertionPath = Editor.above(editor as any, {
     at: path,
     match: (x) => isElementOfType(x, ELEMENT_PARAGRAPH),
   });
 
   if (!insertionPath) return;
 
-  Transforms.insertNodes(editor, [magicNumberInstead], {
+  insertNodes(editor, [inlineNumberInstead], {
+    voids: true,
     at: {
       anchor: { path, offset: leaf.location.anchor },
       focus: { path, offset: leaf.location.focus },
+      offset: leaf.location.anchor,
     },
   });
-  Transforms.insertNodes(editor, [codeLineBelow], {
-    at: Editor.end(editor, insertionPath[1]),
+
+  insertNodes(editor, [codeLineBelow], {
+    at: Editor.end(editor as any, insertionPath[1]),
   });
+
+  // Transforms.insertNodes(editor, [codeLineBelow], {
+  //   at: Editor.end(editor, insertionPath[1]),
+  // });
 };

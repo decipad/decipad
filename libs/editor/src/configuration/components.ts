@@ -71,9 +71,6 @@ export const components = (computer: Computer): PlateComponents => ({
   [ELEMENT_IMAGE]: Image,
   [ELEMENT_MEDIA_EMBED]: MediaEmbed,
 
-  // Code
-  [ELEMENT_CODE_LINE]: CodeLine,
-
   // Lists
   [ELEMENT_UL]: UnorderedList,
   [ELEMENT_OL]: OrderedList,

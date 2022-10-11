@@ -1,12 +1,10 @@
 import { css } from '@emotion/react';
 import { InlineNumberElement, PlateComponent } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
-import { brand700, cssVar } from '@decipad/ui';
-import {
-  useDeleteEmptyInlineNumber,
-  useEditInlineNumberName,
-  useInlineNumberSyntaxFixer,
-} from './InlineNumber.hooks';
+import { brand700, CodeResult, cssVar } from '@decipad/ui';
+import { useCallback, useState, useRef } from 'react';
+import { useComputer, useEditorBubblesContext } from '@decipad/react-contexts';
+import { useSelected } from 'slate-react';
 
 export const InlineNumber: PlateComponent = ({
   attributes,
@@ -16,30 +14,68 @@ export const InlineNumber: PlateComponent = ({
   const element = getDefined(rest?.element as InlineNumberElement);
   const blockId = element.id;
 
-  useDeleteEmptyInlineNumber(element);
-  useInlineNumberSyntaxFixer(element);
-  const { isEditing, allowNameEditing } = useEditInlineNumberName(element);
+  const numberRef = useRef<HTMLSpanElement>(null);
+  const portalRef = useRef<HTMLSpanElement>(null);
+
+  const bubbles = useEditorBubblesContext();
+
+  const calcId = element.blockId || '';
+  const result = useComputer().getBlockIdResult$.use(calcId);
+
+  const isSelected = useSelected();
+
+  const [isEditing, setIsEditing] = useState(false);
+  const editSource = useCallback(() => {
+    // TODO: we need to change selection afterwards
+
+    if (!isEditing && portalRef.current) {
+      const number = numberRef.current || { offsetTop: 0, offsetHeight: 0 };
+
+      bubbles.setCodeLine({
+        id: calcId,
+        portal: portalRef.current,
+        numberOffsetY: number.offsetTop + number.offsetHeight,
+      });
+      setIsEditing(true);
+    } else {
+      setIsEditing(false);
+      bubbles.setCodeLine(undefined);
+    }
+  }, [isEditing, setIsEditing, bubbles.setCodeLine]);
 
   return (
-    <span
-      data-highlight-changes
-      {...attributes}
-      id={blockId}
-      css={css(containerStyle, isEditing ? {} : { cursor: 'pointer' })}
-      onClick={allowNameEditing}
-      data-testid="inline-number-element"
-    >
-      <span contentEditable={false}>{'\u2060'}</span>
-      {children}
-      <span contentEditable={false}>{'\u2060'}</span>
-    </span>
+    <>
+      <span
+        data-highlight-changes
+        {...attributes}
+        id={blockId}
+        css={css(containerStyle, [
+          isEditing && { cursor: 'pointer' },
+          isSelected && selectedStyle,
+        ])}
+        onClick={editSource}
+        data-testid="inline-number-element"
+        ref={numberRef}
+      >
+        {result?.result && (
+          <span contentEditable={false}>
+            <CodeResult {...result.result} />
+          </span>
+        )}
+        {children}
+      </span>
+      <span ref={portalRef} css={{ display: isEditing ? undefined : 'none' }} />
+    </>
   );
 };
 
 const containerStyle = css({
   borderRadius: '9px',
-  backgroundColor: `${cssVar('highlightColor')}`,
   color: brand700.rgb,
   paddingLeft: '6px',
   paddingRight: '6px',
+});
+
+const selectedStyle = css({
+  backgroundColor: `${cssVar('highlightColor')}`,
 });
