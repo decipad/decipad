@@ -41,8 +41,7 @@ Sliders let you or anyone reading the notebook use a slider to explore a range o
 
 Result Widgets let you highlight any result on your Notebook.
 
-* To **create a new result widget**, click the `+` button next to an empty line, and select `Result` from the menu. <br></br>
-You can now use the dropdown selector to pick a variable to display.
+* To **create a new result widget**, click the `+` button next to an empty line, and select `Result` from the menu. Once placed, click the dropdown selector to pick a variable to display.
 
 
 <br></br>
