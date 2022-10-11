@@ -1,22 +1,9 @@
 import { tokenize } from '@decipad/computer';
-import {
-  findPotentialFormulas,
-  isPotentialFormula,
-} from './findPotentialFormulas';
-
-const testFindFormulas = (str: string) => {
-  const formulas = (stringForThisTest: string) =>
-    [...findPotentialFormulas(stringForThisTest)].map((range) =>
-      stringForThisTest.slice(range.anchor, range.focus)
-    );
-
-  const baseline = formulas(str);
-  expect(baseline).toEqual(formulas(`${str} garbage at end`));
-  expect(baseline).toEqual(formulas(`garbage at start ${str} garbage at end`));
-  expect(baseline).toEqual(formulas(`garbage at start ${str}`));
-
-  return baseline;
-};
+import { ELEMENT_PARAGRAPH, ParagraphElement } from '@decipad/editor-types';
+import { NodeEntry, Range } from 'slate';
+import { decoratePotentialFormula } from './decoratePotentialFormula';
+import { isPotentialFormula } from './findPotentialFormulas';
+import { PotentialFormulaDecoration } from './interface';
 
 it('finds simple expressions in strings', () => {
   expect(testFindFormulas('1 + 1')).toMatchInlineSnapshot(`
@@ -77,3 +64,34 @@ it('finds whether it can parse some part of the text', () => {
   expect(isPotentialFormula('1 + 123')).toEqual(true);
   expect(isPotentialFormula('1 + 123 meters')).toEqual(false);
 });
+
+function testFindFormulas(testStr: string) {
+  const formulasFor = (str: string) => {
+    const entry: NodeEntry<ParagraphElement> = [
+      {
+        type: ELEMENT_PARAGRAPH,
+        id: 'p',
+        children: [{ text: str }],
+      },
+      [9],
+    ];
+
+    const decorations = decoratePotentialFormula(
+      {} as never,
+      {} as never
+    )(entry) as (PotentialFormulaDecoration & Range)[];
+
+    return decorations.map((range) =>
+      str.slice(range.anchor.offset, range.focus.offset)
+    );
+  };
+
+  const baseline = formulasFor(testStr);
+  expect(baseline).toEqual(formulasFor(`${testStr} garbage at end`));
+  expect(baseline).toEqual(
+    formulasFor(`garbage at start ${testStr} garbage at end`)
+  );
+  expect(baseline).toEqual(formulasFor(`garbage at start ${testStr}`));
+
+  return baseline;
+}

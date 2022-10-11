@@ -17,7 +17,7 @@ import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
 import { BaseEditor, Editor, Path, Transforms } from 'slate';
 import { useSelected } from 'slate-react';
-import type { PotentialFormulaDecoration } from './createPotentialFormulaHighlightPlugin';
+import type { PotentialFormulaDecoration } from '../decorate/interface';
 
 export const PotentialFormulaHighlight: PlateComponent<{
   leaf: PotentialFormulaDecoration & RichText;
