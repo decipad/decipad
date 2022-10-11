@@ -15,6 +15,8 @@ To **add a new table** to your notebook:
 
 Alternatively, to add a table with the keyboard, open up the block menu by typing `/` on an empty paragraph, select `Table` using the `arrow keys` and press `enter`.
 
+<br></br>
+
 ## Update a Table Name
 New tables are always assigned default names (Table1, Table2, ... ) <br></br>
 Update your table name, so it is easy to identify.

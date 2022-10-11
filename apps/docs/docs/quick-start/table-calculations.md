@@ -13,6 +13,8 @@ To **add a new calculation to your table**:
 See how a new calculation line appears on top of your table.
 3. Write your calculation on the new calculation line and see the results appear on the column.
 
+<br></br>
+
 ### Add a Column Calculation
 
 Add column calculations on the last row of any column to display insights. <br></br>

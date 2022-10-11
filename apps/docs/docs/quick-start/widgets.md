@@ -6,7 +6,8 @@ sidebar_position: 6
 
 Widgets are no code blocks that everyone can interact with. <br></br>
 They allow you to create notebooks with assumptions that readers can explore.
-## Create a New Input
+
+## Create a New Widget
 
 To **add a new widget** to your notebook:
 1. Click the `+` button next to an empty line,
@@ -27,11 +28,11 @@ Inputs highlight a number on your notebook that you or anyone reading the notebo
 
 Sliders let you or anyone reading the notebook use a slider to explore a range of options and visualize its effects on your model instantly.
 
-### Create a Slider
+#### Create a Slider
 
 * To **create a new slider widget**, click the `+` button next to an empty line, and select `Slider`from the menu.
 
-### Update Slider Range
+#### Update Slider Range
 
 * To **update the slider range**, click the `•••` button to access the menu. Update the *Minimum*, *Maximum*, and *Step*
 
