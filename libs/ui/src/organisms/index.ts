@@ -20,6 +20,7 @@ export { InlineRowResult } from './InlineRowResult/InlineRowResult';
 export { InlineMenu } from './InlineMenu/InlineMenu';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
 export { NotebookSharingPopUp } from './NotebookSharingPopUp/NotebookSharingPopUp';
+export { NumberCatalog } from './NumberCatalog/NumberCatalog';
 export { PlotBlock } from './PlotBlock/PlotBlock';
 export { PlotParams } from './PlotParams/PlotParams';
 export { PlotResult } from './PlotResult/PlotResult';

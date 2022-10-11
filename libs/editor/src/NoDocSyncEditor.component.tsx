@@ -1,5 +1,5 @@
 import { ReactEditor } from 'slate-react';
-import { EditorLayout, LoadingFilter } from '@decipad/ui';
+import { EditorLayout, LoadingFilter, NumberCatalog } from '@decipad/ui';
 import {
   ComputerContextProvider,
   EditorChangeContextProvider,
@@ -77,6 +77,7 @@ export const NoDocSyncEditorInternal: FC = () => {
 export const NoDocSyncEditor: FC = () => {
   return (
     <ComputerContextProvider>
+      <NumberCatalog />
       <NoDocSyncEditorInternal />
     </ComputerContextProvider>
   );

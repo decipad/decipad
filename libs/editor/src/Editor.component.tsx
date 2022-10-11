@@ -8,6 +8,7 @@ import {
   EditorPlaceholder,
   LoadingFilter,
   StarterChecklist,
+  NumberCatalog,
 } from '@decipad/ui';
 import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
 import { Plate } from '@udecode/plate';
@@ -78,6 +79,7 @@ export const Editor = (props: EditorProps) => {
       value={{ readOnly: readOnly || isWritingLocked, lockWriting }}
     >
       <EditorChangeContextProvider changeSubject={changeSubject}>
+        <NumberCatalog />
         <LoadingFilter loading={isWritingLocked}>
           <EditorBlockParentRefProvider onRefChange={onRefChange}>
             <EditorLayout ref={containerRef}>
