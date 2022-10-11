@@ -9,7 +9,6 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
-import { useDelayedTrue } from '@decipad/react-utils';
 import { PotentialFormulaHighlight as UIPotentialFormulaHighlight } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { findNodePath, getNodeString } from '@udecode/plate';
@@ -22,8 +21,6 @@ import type { PotentialFormulaDecoration } from '../decorate/interface';
 export const PotentialFormulaHighlight: PlateComponent<{
   leaf: PotentialFormulaDecoration & RichText;
 }> = ({ attributes, children, text, leaf }) => {
-  const potentialFormulaVisible = useDelayedTrue(true);
-
   const selected = useSelected();
   const editor = useTEditorRef();
 
@@ -55,11 +52,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
   }, [selected, onCommit]);
 
   return (
-    <UIPotentialFormulaHighlight
-      attributes={attributes}
-      shown={potentialFormulaVisible}
-      onCommit={onCommit}
-    >
+    <UIPotentialFormulaHighlight attributes={attributes} onCommit={onCommit}>
       {children}
     </UIPotentialFormulaHighlight>
   );

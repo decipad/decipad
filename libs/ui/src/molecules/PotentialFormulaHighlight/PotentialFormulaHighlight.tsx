@@ -18,21 +18,16 @@ interface PotentialFormulaHighlightProps {
   attributes?: LeafAttributes;
   onCommit?: () => void;
   children?: ReactNode;
-  shown?: boolean;
 }
 
 export const PotentialFormulaHighlight: FC<PotentialFormulaHighlightProps> = ({
   attributes,
   onCommit = noop,
-  shown,
   children,
 }) => {
   return (
-    <span {...attributes} css={shown && highlightStyles}>
-      <Tooltip
-        open={shown ? undefined : false}
-        trigger={<span>{children}</span>}
-      >
+    <span {...attributes} css={highlightStyles}>
+      <Tooltip trigger={<span>{children}</span>}>
         This looks like a formula!
         <button css={goToDefStyles} onClick={onCommit}>
           Make it a formula &rarr;
