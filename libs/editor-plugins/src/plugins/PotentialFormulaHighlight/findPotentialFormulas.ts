@@ -65,7 +65,7 @@ const skipAssignments = (tokens: Token[]) => {
 };
 
 const isFormulaStart = (tok: Token | undefined): tok is Token =>
-  tok?.type === 'number';
+  tok?.type === 'number' || tok?.type === 'currency';
 
 const goodOperators = new Set([
   '+',

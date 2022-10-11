@@ -16,14 +16,14 @@ const goToDefStyles = css(p8Regular);
 
 interface PotentialFormulaHighlightProps {
   attributes?: LeafAttributes;
-  onSubmit?: () => void;
+  onCommit?: () => void;
   children?: ReactNode;
   shown?: boolean;
 }
 
 export const PotentialFormulaHighlight: FC<PotentialFormulaHighlightProps> = ({
   attributes,
-  onSubmit = noop,
+  onCommit = noop,
   shown,
   children,
 }) => {
@@ -34,7 +34,7 @@ export const PotentialFormulaHighlight: FC<PotentialFormulaHighlightProps> = ({
         trigger={<span>{children}</span>}
       >
         This looks like a formula!
-        <button css={goToDefStyles} onClick={onSubmit}>
+        <button css={goToDefStyles} onClick={onCommit}>
           Make it a formula &rarr;
         </button>
       </Tooltip>

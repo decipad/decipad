@@ -27,14 +27,14 @@ export const PotentialFormulaHighlight: PlateComponent<{
   const selected = useSelected();
   const editor = useTEditorRef();
 
-  const onSubmit = useCallback(() => {
+  const onCommit = useCallback(() => {
     const path = text && findNodePath(editor, text);
 
     if (!path || !leaf) {
       return;
     }
 
-    submitPotentialFormula(editor as BaseEditor, path, leaf);
+    commitPotentialFormula(editor as BaseEditor, path, leaf);
   }, [editor, text, leaf]);
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
       if (ev.key === 'Tab') {
         ev.preventDefault();
         ev.stopPropagation();
-        onSubmit();
+        onCommit();
       }
     };
 
@@ -52,31 +52,31 @@ export const PotentialFormulaHighlight: PlateComponent<{
     return () => {
       document.removeEventListener('keydown', onKeyDown, true);
     };
-  }, [selected, onSubmit]);
+  }, [selected, onCommit]);
 
   return (
     <UIPotentialFormulaHighlight
       attributes={attributes}
       shown={potentialFormulaVisible}
-      onSubmit={onSubmit}
+      onCommit={onCommit}
     >
       {children}
     </UIPotentialFormulaHighlight>
   );
 };
 
-export const submitPotentialFormula = (
+export const commitPotentialFormula = (
   editor: BaseEditor,
   path: Path,
   leaf: RichText & PotentialFormulaDecoration,
   id = nanoid()
 ) => {
-  const newNode: CodeLineElement = {
+  const codeLineBelow: CodeLineElement = {
     type: ELEMENT_CODE_LINE,
     id,
     children: [{ text: getNodeString(leaf as RichText) }],
   };
-  const magNum = {
+  const magicNumberInstead = {
     [MARK_MAGICNUMBER]: true,
     text: getExprRef(id),
   };
@@ -88,13 +88,13 @@ export const submitPotentialFormula = (
 
   if (!insertionPath) return;
 
-  Transforms.insertNodes(editor, [magNum], {
+  Transforms.insertNodes(editor, [magicNumberInstead], {
     at: {
       anchor: { path, offset: leaf.offset },
       focus: { path, offset: leaf.offset + leaf.length },
     },
   });
-  Transforms.insertNodes(editor, [newNode], {
+  Transforms.insertNodes(editor, [codeLineBelow], {
     at: Editor.end(editor, insertionPath[1]),
   });
 };

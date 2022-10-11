@@ -31,16 +31,23 @@ it('finds simple expressions in strings', () => {
     ]
   `);
 
-  expect(testFindFormulas('1')).toMatchInlineSnapshot(`
-    Array [
-      "1",
-    ]
-  `);
-
   expect(testFindFormulas('68 + 1 and 123%')).toMatchInlineSnapshot(`
     Array [
       "68 + 1",
       "123%",
+    ]
+  `);
+});
+
+it('supports some units', () => {
+  expect(testFindFormulas('10 days')).toMatchInlineSnapshot(`
+    Array [
+      "10 days",
+    ]
+  `);
+  expect(testFindFormulas('$100')).toMatchInlineSnapshot(`
+    Array [
+      "$100",
     ]
   `);
 });

@@ -5,7 +5,7 @@ import {
 } from '@decipad/editor-types';
 import { TEditor } from '@udecode/plate';
 import { BaseEditor } from 'slate';
-import { submitPotentialFormula } from './PotentialFormulaHighlight';
+import { commitPotentialFormula } from './PotentialFormulaHighlight';
 
 let editor: TEditor;
 beforeEach(() => {
@@ -20,7 +20,7 @@ it('turns a decoration into a magic number and a code line', () => {
     },
   ];
 
-  submitPotentialFormula(
+  commitPotentialFormula(
     editor as BaseEditor,
     [0, 0],
     {
