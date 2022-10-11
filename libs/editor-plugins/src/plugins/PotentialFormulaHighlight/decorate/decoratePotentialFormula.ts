@@ -1,3 +1,4 @@
+import { Range } from 'slate';
 import {
   DECORATE_POTENTIAL_FORMULA,
   ELEMENT_PARAGRAPH,
@@ -8,38 +9,35 @@ import {
   memoizeDecorate,
 } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { enumerate } from '@decipad/utils';
 import { isText } from '@udecode/plate';
-import { Range } from 'slate';
 import { findPotentialFormulas } from './findPotentialFormulas';
-import type { PotentialFormulaDecoration } from './interface';
+import { PotentialFormulaDecoration } from './interface';
 
 export const decoratePotentialFormula = filterDecorate(
-  memoizeDecorate(() => ([node, parentPath]) => {
-    assertElementType(node, ELEMENT_PARAGRAPH);
+  memoizeDecorate(
+    () =>
+      ([node, parentPath]): (PotentialFormulaDecoration & Range)[] => {
+        assertElementType(node, ELEMENT_PARAGRAPH);
 
-    if (!isFlagEnabled('POTENTIAL_FORMULA_DETECTION')) {
-      return [];
-    }
+        if (!isFlagEnabled('POTENTIAL_FORMULA_DETECTION')) {
+          return [];
+        }
 
-    const formulas: (PotentialFormulaDecoration & Range)[] = [];
+        return node.children.flatMap((child, index) => {
+          if (!isText(child)) return [];
 
-    for (const [index, child] of enumerate(node.children)) {
-      if (!isText(child)) continue;
-      const path = [...parentPath, index];
+          const path = [...parentPath, index];
 
-      for (const { anchor, focus } of findPotentialFormulas(child.text)) {
-        formulas.push({
-          [DECORATE_POTENTIAL_FORMULA]: true,
-          anchor: { path, offset: anchor },
-          focus: { path, offset: focus },
-          offset: anchor,
-          length: focus - anchor,
+          return findPotentialFormulas(child.text).map(({ anchor, focus }) => {
+            return {
+              [DECORATE_POTENTIAL_FORMULA]: true,
+              anchor: { path, offset: anchor },
+              focus: { path, offset: focus },
+              location: { anchor, focus },
+            };
+          });
         });
       }
-    }
-
-    return formulas;
-  }),
+  ),
   (entry) => entry[0].type === ELEMENT_PARAGRAPH
 );

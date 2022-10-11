@@ -27,7 +27,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
   const onCommit = useCallback(() => {
     const path = text && findNodePath(editor, text);
 
-    if (!path || !leaf) {
+    if (!path || !leaf?.location) {
       return;
     }
 
@@ -83,8 +83,8 @@ export const commitPotentialFormula = (
 
   Transforms.insertNodes(editor, [magicNumberInstead], {
     at: {
-      anchor: { path, offset: leaf.offset },
-      focus: { path, offset: leaf.offset + leaf.length },
+      anchor: { path, offset: leaf.location.anchor },
+      focus: { path, offset: leaf.location.focus },
     },
   });
   Transforms.insertNodes(editor, [codeLineBelow], {

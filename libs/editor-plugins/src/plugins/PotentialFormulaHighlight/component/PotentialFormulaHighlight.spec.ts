@@ -26,8 +26,7 @@ it('turns a decoration into a magic number and a code line', () => {
     {
       [DECORATE_POTENTIAL_FORMULA]: true,
       text: '1 + 1',
-      offset: 3,
-      length: 5,
+      location: { anchor: 3, focus: 8 },
     },
     'id-of-thingy'
   );

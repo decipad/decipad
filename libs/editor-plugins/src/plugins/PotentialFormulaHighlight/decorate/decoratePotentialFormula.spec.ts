@@ -82,7 +82,7 @@ function testFindFormulas(testStr: string) {
     )(entry) as (PotentialFormulaDecoration & Range)[];
 
     return decorations.map((range) =>
-      str.slice(range.anchor.offset, range.focus.offset)
+      str.slice(range.location.anchor, range.location.focus)
     );
   };
 
