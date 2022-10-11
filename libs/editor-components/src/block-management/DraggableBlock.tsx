@@ -34,6 +34,7 @@ import {
   clone,
   requirePathBelowBlock,
   useElementMutatorCallback,
+  useElementRef,
 } from '@decipad/editor-utils';
 import { useSelected } from 'slate-react';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -98,6 +99,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     },
     forwardedRef
   ) => {
+    const elementRef = useElementRef(element);
     const [deleted, setDeleted] = useState(false);
     const editor = useTEditorRef();
     const readOnly = useIsEditorReadOnly();
@@ -121,21 +123,21 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const onDelete = useCallback(() => {
       setDeleted(true);
-      defaultOnDelete(editor, element, parentOnDelete);
-    }, [parentOnDelete, editor, element]);
+      defaultOnDelete(editor, elementRef.current, parentOnDelete);
+    }, [editor, elementRef, parentOnDelete]);
 
     const onDuplicate = useCallback(() => {
-      const path = findNodePath(editor, element);
+      const path = findNodePath(editor, elementRef.current);
       if (path) {
-        const newEl = clone(computer, element);
+        const newEl = clone(computer, elementRef.current);
         insertElements(editor, newEl, {
           at: requirePathBelowBlock(editor, path),
         });
       }
-    }, [computer, editor, element]);
+    }, [computer, editor, elementRef]);
 
     const onAdd = useCallback(() => {
-      const path = findNodePath(editor, element);
+      const path = findNodePath(editor, elementRef.current);
       if (path === undefined) return;
       insertNodes(
         editor,
@@ -149,12 +151,12 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         }
       );
       select(editor, path);
-    }, [editor, element]);
+    }, [editor, elementRef]);
 
     const onPlus = useCallback(() => {
-      const value = getNodeString(element);
-      const isParagraph = element.type === ELEMENT_PARAGRAPH;
-      const path = findNodePath(editor, element);
+      const value = getNodeString(elementRef.current);
+      const isParagraph = elementRef.current.type === ELEMENT_PARAGRAPH;
+      const path = findNodePath(editor, elementRef.current);
 
       const createNewParagraph = value || !isParagraph;
 
@@ -184,13 +186,20 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         select(editor, getEndPoint(editor, path));
         focusEditor(editor);
       }
-    }, [editor, element]);
+    }, [editor, elementRef]);
 
     const onCopyHref = useCallback(() => {
       const url = new URL(window.location.toString());
-      url.hash = element.id;
+      url.hash = elementRef.current.id;
       copyToClipboard(url.toString());
-    }, [element.id]);
+    }, [elementRef]);
+
+    const onShowHide = useCallback(
+      (a: 'show' | 'hide') => {
+        a === 'show' ? setIsHidden(false) : setIsHidden(true);
+      },
+      [setIsHidden]
+    );
 
     if (deleted || (readOnly && element.isHidden)) {
       return null;
@@ -222,9 +231,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         isBeingDragged={isDragging}
         onDelete={parentOnDelete === false ? false : onDelete}
         onDuplicate={onDuplicate}
-        onShowHide={(a) => {
-          a === 'show' ? setIsHidden(false) : setIsHidden(true);
-        }}
+        onShowHide={onShowHide}
         onAdd={onAdd}
         onPlus={onPlus}
         onCopyHref={isFlagEnabled('COPY_HREF') ? onCopyHref : undefined}

@@ -16,6 +16,7 @@ import {
   wrapIntoColumns,
   mutateText,
   useNodePath,
+  useElementRef,
 } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { VariableEditor } from '@decipad/ui';
@@ -43,54 +44,58 @@ export const VariableDef: PlateComponent = ({
 
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
+  const elementRef = useElementRef(element);
 
   const onDelete = useCallback(() => {
-    const path = findNodePath(editor, element);
+    const path = findNodePath(editor, elementRef.current);
     if (path) {
       setDeleted(true);
       safeDelete(editor, path);
     }
-  }, [editor, element]);
+  }, [editor, elementRef]);
 
   const onCopy = useCallback(() => {
-    copy(serializeHtml(editor as PlateEditor, { nodes: [element] }), {
-      format: 'text/html',
-    });
-  }, [editor, element]);
+    copy(
+      serializeHtml(editor as PlateEditor, { nodes: [elementRef.current] }),
+      {
+        format: 'text/html',
+      }
+    );
+  }, [editor, elementRef]);
 
   // Slider
   const onChangeMax = useElementMutatorCallback(
     editor,
-    (element as VariableSliderElement).children[2],
+    useElementRef((element as VariableSliderElement).children[2]),
     'max'
   );
   const onChangeMin = useElementMutatorCallback(
     editor,
-    (element as VariableSliderElement).children[2],
+    useElementRef((element as VariableSliderElement).children[2]),
     'min'
   );
   const onChangeStep = useElementMutatorCallback(
     editor,
-    (element as VariableSliderElement).children[2],
+    useElementRef((element as VariableSliderElement).children[2]),
     'step'
   );
 
-  const inferredType = useTextTypeInference(element);
+  const inferredType = useTextTypeInference(elementRef);
 
   const onChangeType = useElementMutatorCallback(
     editor,
-    element,
+    elementRef,
     'coerceToType'
   );
 
   const onChangeValue = useCallback(
     (value: string | undefined) => {
-      const path = findNodePath(editor, element.children[1]);
+      const path = findNodePath(editor, elementRef.current.children[1]);
       if (path) {
         mutateText(editor, path)(value?.toString() ?? '');
       }
     },
-    [editor, element]
+    [editor, elementRef]
   );
 
   const path = useNodePath(element);
@@ -112,7 +117,7 @@ export const VariableDef: PlateComponent = ({
   >(
     (item, _, direction) => {
       if (!path || (direction !== 'left' && direction !== 'right')) {
-        return defaultMoveNode(editor, item, element.id, direction);
+        return defaultMoveNode(editor, item, elementRef.current.id, direction);
       }
 
       Editor.withoutNormalizing(editor as Editor, () => {
@@ -137,7 +142,7 @@ export const VariableDef: PlateComponent = ({
         moveNodes(editor, { at: dragPath, to: dropPath });
       });
     },
-    [editor, element.id, isHorizontal, path]
+    [editor, elementRef, isHorizontal, path]
   );
 
   if (deleted) {

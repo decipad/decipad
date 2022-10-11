@@ -4,7 +4,10 @@ import {
   PlateComponent,
   useTPlateEditorRef,
 } from '@decipad/editor-types';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import {
+  useElementMutatorCallback,
+  useElementRef,
+} from '@decipad/editor-utils';
 import { ReactEditor } from 'slate-react';
 import { setSelection } from '@udecode/plate';
 import { useCallback } from 'react';
@@ -15,21 +18,22 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
   }
 
   const editor = useTPlateEditorRef();
+  const elementRef = useElementRef(element);
 
   const selectElement = useCallback(() => {
     const point = {
-      path: ReactEditor.findPath(editor as ReactEditor, element),
+      path: ReactEditor.findPath(editor as ReactEditor, elementRef.current),
       offset: 0,
     };
     setSelection(editor, {
       anchor: point,
       focus: point,
     });
-  }, [editor, element]);
+  }, [editor, elementRef]);
 
   const onValueChange = useElementMutatorCallback(
     editor,
-    element,
+    elementRef,
     'value',
     selectElement
   );

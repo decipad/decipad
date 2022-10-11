@@ -7,7 +7,11 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, useNodeText } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  useElementRef,
+  useNodeText,
+} from '@decipad/editor-utils';
 import { useComputer, useEditorChangeState } from '@decipad/react-contexts';
 import { CodeLine as UICodeLine } from '@decipad/ui';
 import {
@@ -29,8 +33,9 @@ import { useCodeLineClickReference } from './useCodeLineClickReference';
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE);
 
+  const elementRef = useElementRef(element);
   const selected = useSelected();
-  const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
+  const codeLineContent = useNodeText(elementRef, { debounceTimeMs: 0 }) ?? '';
   const isEmpty = !codeLineContent.trim() && element.children.length <= 1;
 
   const siblingCodeLines = useEditorChangeState(
@@ -70,7 +75,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         return;
       }
 
-      const path = findNodePath(editor, element);
+      const path = findNodePath(editor, elementRef.current);
       if (!path) {
         return;
       }
@@ -78,7 +83,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       const newDisplayElement: DisplayElement = {
         id: nanoid(),
         type: ELEMENT_DISPLAY,
-        blockId: element.id,
+        blockId: elementRef.current.id,
         children: [{ text: '' }],
       };
 
@@ -86,7 +91,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         at: [path[0] + 1],
       });
     },
-    [editor, element]
+    [editor, elementRef]
   );
 
   return (

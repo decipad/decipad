@@ -21,6 +21,7 @@ import {
   isText,
   removeNodes,
 } from '@udecode/plate';
+import { useElementRef } from '@decipad/editor-utils';
 import { insertImport } from './insertImport';
 import { insertLiveConnection } from './insertLiveConnection';
 
@@ -41,6 +42,7 @@ export const useInteractiveMenu = (
   const interactionsSource = useEditorUserInteractionsContext();
   const [lastInterestingUserInteraction, setLastInterestingUserInteraction] =
     useState<UserInteraction | undefined>();
+  const elementRef = useElementRef(element);
 
   useEffect(() => {
     if (
@@ -61,7 +63,7 @@ export const useInteractiveMenu = (
   const cleanupAfterCommand = useCallback(
     (inter: UserInteraction | undefined) => {
       if (inter && inter.type === 'pasted-link') {
-        const path = findNodePath(editor, element);
+        const path = findNodePath(editor, elementRef.current);
         if (path) {
           const entry = findNode(editor, {
             at: path,
@@ -83,7 +85,7 @@ export const useInteractiveMenu = (
         }
       }
     },
-    [editor, element]
+    [editor, elementRef]
   );
 
   const onInteractionMenuExecute = useCallback(

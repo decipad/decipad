@@ -5,7 +5,10 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { getNodeString } from '@udecode/plate';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import {
+  useElementMutatorCallback,
+  useElementRef,
+} from '@decipad/editor-utils';
 import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 
@@ -15,9 +18,10 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
   }
 
   const editor = useTEditorRef();
+  const elementRef = useElementRef(element);
 
-  const setIcon = useElementMutatorCallback(editor, element, 'icon');
-  const setColor = useElementMutatorCallback(editor, element, 'color');
+  const setIcon = useElementMutatorCallback(editor, elementRef, 'icon');
+  const setColor = useElementMutatorCallback(editor, elementRef, 'color');
 
   // Captions are not editable in read mode.
   const isEditable = !useIsEditorReadOnly();

@@ -1,18 +1,19 @@
-import { MyNode } from '@decipad/editor-types';
+import { useState, MutableRefObject } from 'react';
+import { AnyElement } from '@decipad/editor-types';
 import {
   useEditorChange,
   UseEditorChangeOptions,
 } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate';
 import { dequal } from 'dequal';
-import { useState } from 'react';
+import { resolveNode } from './resolveNode';
 
-export const useNodeText = (
-  node: MyNode,
+export const useNodeText = <T extends AnyElement>(
+  node: T | MutableRefObject<T>,
   options?: UseEditorChangeOptions
 ): string | undefined => {
   const [text, setText] = useState<string | undefined>(() =>
-    getNodeString(node)
+    getNodeString(resolveNode(node))
   );
   useEditorChange(
     (newText) => {
@@ -20,7 +21,7 @@ export const useNodeText = (
         setText(newText);
       }
     },
-    () => getNodeString(node),
+    () => getNodeString(resolveNode(node)),
     options
   );
 

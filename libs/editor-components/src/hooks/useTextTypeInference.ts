@@ -4,13 +4,16 @@ import {
   VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { useComputer, useEditorChange } from '@decipad/react-contexts';
-import { useCallback, useState } from 'react';
+import { MutableRefObject, useCallback, useState } from 'react';
 import { dequal } from 'dequal';
-import { findNodePath, getNode, getNodeString } from '@udecode/plate';
+import { getNode, findNodePath, getNodeString } from '@udecode/plate';
 import { inferType } from '@decipad/parse';
+import { resolveNode } from '@decipad/editor-utils';
 
 export const useTextTypeInference = (
-  element: VariableDefinitionElement
+  element:
+    | VariableDefinitionElement
+    | MutableRefObject<VariableDefinitionElement>
 ): CellValueType => {
   const computer = useComputer();
   const [inferredType, setInferredType] = useState<CellValueType>(() => ({
@@ -19,7 +22,7 @@ export const useTextTypeInference = (
 
   const selectTextValue = useCallback(
     (editor: MyEditor): string | undefined => {
-      const path = findNodePath(editor, element);
+      const path = findNodePath(editor, resolveNode(element));
       if (path) {
         const node = getNode(editor, [...path, 1]);
         if (node) {

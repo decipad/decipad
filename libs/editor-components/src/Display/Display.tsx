@@ -3,7 +3,7 @@ import {
   ELEMENT_DISPLAY,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
-  useTEditorState,
+  useTEditorRef,
 } from '@decipad/editor-types';
 import { useFocused, useSelected } from 'slate-react';
 import {
@@ -20,7 +20,11 @@ import {
 import { DisplayWidget, VariableEditor } from 'libs/ui/src/organisms';
 import { parseStatement } from '@decipad/computer';
 import { DraggableBlock } from '@decipad/editor-components';
-import { safeDelete, useElementMutatorCallback } from '@decipad/editor-utils';
+import {
+  safeDelete,
+  useElementMutatorCallback,
+  useElementRef,
+} from '@decipad/editor-utils';
 import copy from 'copy-to-clipboard';
 
 interface DropdownWidgetOptions {
@@ -48,24 +52,32 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     }
   }, [selected, focused]);
 
-  const editor = useTEditorState();
-  const changeBlockId = useElementMutatorCallback(editor, element, 'blockId');
+  const editor = useTEditorRef();
+  const elementRef = useElementRef(element);
+  const changeBlockId = useElementMutatorCallback(
+    editor,
+    elementRef,
+    'blockId'
+  );
   const res = useResult(element.blockId);
   const computer = useComputer();
 
   const onDelete = useCallback(() => {
-    const path = findNodePath(editor, element);
+    const path = findNodePath(editor, elementRef.current);
     if (path) {
       setDeleted(true);
       safeDelete(editor, path);
     }
-  }, [editor, element]);
+  }, [editor, elementRef]);
 
   const onCopy = useCallback(() => {
-    copy(serializeHtml(editor as PlateEditor, { nodes: [element] }), {
-      format: 'text/html',
-    });
-  }, [editor, element]);
+    copy(
+      serializeHtml(editor as PlateEditor, { nodes: [elementRef.current] }),
+      {
+        format: 'text/html',
+      }
+    );
+  }, [editor, elementRef]);
 
   const codeLines = computer.results$
     .useWithSelector(({ blockResults }) =>

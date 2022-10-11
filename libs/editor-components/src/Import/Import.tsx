@@ -8,6 +8,7 @@ import {
 import {
   assertElementType,
   requirePathBelowBlock,
+  useElementRef,
   useNodePath,
 } from '@decipad/editor-utils';
 import { Import as UIImport } from '@decipad/ui';
@@ -22,12 +23,13 @@ export const Import: PlateComponent = ({ attributes, element }) => {
 
   const editor = useTEditorRef();
   const computer = useComputer();
+  const elementRef = useElementRef(element);
 
   const [fetched, setFetched] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [result, setResult] = useState<ImportResult | undefined>();
-  const path = useNodePath(element);
+  const path = useNodePath(elementRef);
 
   useEffect(() => {
     (async () => {

@@ -7,7 +7,7 @@ import {
 } from '@decipad/editor-types';
 import { useSelected } from 'slate-react';
 import { getNodeString, getParentNode } from '@udecode/plate';
-import { useNodePath } from '@decipad/editor-utils';
+import { useElementRef, useNodePath } from '@decipad/editor-utils';
 import { useMemo } from 'react';
 import { NodeEntry } from 'slate';
 
@@ -25,7 +25,7 @@ export const Expression: PlateComponent = ({
 
   const focused = useSelected();
 
-  const path = useNodePath(element);
+  const path = useNodePath(useElementRef(element));
   const parent = useMemo(
     () =>
       path &&
