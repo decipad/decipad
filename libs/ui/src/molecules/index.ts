@@ -2,6 +2,7 @@ export { AccountAvatar } from './AccountAvatar/AccountAvatar';
 export { AddTableRowButton } from './AddTableRowButton/AddTableRowButton';
 export { AuthContent } from './AuthContent/AuthContent';
 export { AutoCompleteMenuGroup } from './AutoCompleteMenuGroup/AutoCompleteMenuGroup';
+export { BetaBadge } from './BetaBadge/BetaBadge';
 export { Caption } from './Caption/Caption';
 export { CellEditor } from './CellEditor/CellEditor';
 export { ClosableModalHeader } from './ClosableModalHeader/ClosableModalHeader';
@@ -34,6 +35,7 @@ export { NotebookListItemActions } from './NotebookListItemActions/NotebookListI
 export { NotebookListItemPlaceholder } from './NotebookListItemPlaceholder/NotebookListItemPlaceholder';
 export { NotebookPath } from './NotebookPath/NotebookPath';
 export { OrderedList } from './OrderedList/OrderedList';
+export { PotentialFormulaHighlight } from './PotentialFormulaHighlight/PotentialFormulaHighlight';
 export { SyntaxErrorHighlight } from './SyntaxErrorHighlight/SyntaxErrorHighlight';
 export { TableCellControls } from './TableCellControls/TableCellControls';
 export { TableHeaderRow } from './TableHeaderRow/TableHeaderRow';
