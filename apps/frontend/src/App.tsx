@@ -1,4 +1,4 @@
-import { FC, lazy, useCallback } from 'react';
+import { FC, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { docs, notebooks, playground, workspaces } from '@decipad/routing';
 import { HelpMenu } from '@decipad/ui';
