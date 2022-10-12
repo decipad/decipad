@@ -32,6 +32,7 @@ const showStats = () => {
   const table = [...stats.entries()].map(([key, stat]) => ({
     key,
     totalRenderCount: stat.totalRenderCount,
+    totalTimeμs: Math.round(stat.totalTimeMs * 1000),
     averageRenderTimeμs: Math.round(
       (stat.totalTimeMs * 1000) / stat.totalRenderCount
     ),
@@ -41,6 +42,7 @@ const showStats = () => {
   console.table(table, [
     'key',
     'totalRenderCount',
+    'totalTimeμs',
     'averageRenderTimeμs',
     'maxRenderTimeμs',
   ]);
