@@ -1,12 +1,12 @@
 import { AutocompleteName } from '@decipad/language';
 import { useComputer } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { DragEvent } from 'react';
+import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { smallestDesktop } from '../../primitives';
 import { NumberCatalogItem } from './NumberCatalogItem';
 
 interface NumberCatalogProps {
-  onDragStart: (blockId: string) => (ev: DragEvent) => void;
+  onDragStart: SmartRefDragCallback;
 }
 
 export const NumberCatalog = ({ onDragStart }: NumberCatalogProps) => {
@@ -39,15 +39,15 @@ export const NumberCatalog = ({ onDragStart }: NumberCatalogProps) => {
 function selectCatalogNames(items: AutocompleteName[]) {
   return items.flatMap(({ kind, type, name, blockId }) => {
     if (
-      kind !== 'variable' ||
-      !name ||
-      !blockId ||
-      !['boolean', 'date', 'number', 'string', 'range'].includes(type.kind)
+      kind === 'variable' &&
+      name &&
+      blockId &&
+      ['boolean', 'date', 'number', 'string', 'range'].includes(type.kind)
     ) {
-      return [];
+      return [{ name, blockId }];
     }
 
-    return [{ name, blockId }];
+    return [];
   });
 }
 

@@ -1,12 +1,13 @@
 import { useComputer } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { DragEvent } from 'react';
+import { SmartRefDragCallback } from '@decipad/editor-utils';
+import { formatResultPreview } from '@decipad/format';
 import { CodeResult } from '../CodeResult/CodeResult';
 
 interface NumberProps {
   name: string;
   blockId: string;
-  onDragStart: (blockId: string) => (e: DragEvent) => void;
+  onDragStart: SmartRefDragCallback;
 }
 
 export const NumberCatalogItem = ({
@@ -16,15 +17,18 @@ export const NumberCatalogItem = ({
 }: NumberProps) => {
   const result = useComputer().getBlockIdResult$.use(blockId);
 
-  if (
-    result?.type !== 'computer-result' ||
-    result?.result.type.kind === 'type-error'
-  ) {
+  if (!result?.result) {
     return null;
   }
 
+  const asText = formatResultPreview(result.result);
+
   return (
-    <div css={numberItemStyles} draggable onDragStart={onDragStart(blockId)}>
+    <div
+      css={numberItemStyles}
+      draggable
+      onDragStart={onDragStart({ blockId, asText })}
+    >
       <span css={varNameStyles}>{name}</span>{' '}
       <span css={resultStyles}>
         <CodeResult {...result.result} />
