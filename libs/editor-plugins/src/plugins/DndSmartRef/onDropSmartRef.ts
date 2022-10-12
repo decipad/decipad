@@ -37,7 +37,6 @@ export const onDropSmartRef =
       if (!block) return;
 
       const result = computer.getBlockIdResult$.get(blockId);
-      // TODO if result doesn't exist, drop a clone instead of a smartref
       if (!result) return;
 
       switch (block.type) {
