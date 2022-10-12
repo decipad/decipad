@@ -41,6 +41,7 @@ import {
   createSmartRefPlugin,
   createTrailingParagraphPlugin,
   createSelectionShortcutPlugin,
+  createRenderPerformanceStatsPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -175,6 +176,8 @@ export const plugins = (
 
       // shortcuts
       createSelectionShortcutPlugin(),
+
+      createRenderPerformanceStatsPlugin(),
     ],
     {
       components: components(computer),
