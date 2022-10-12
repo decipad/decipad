@@ -14,7 +14,12 @@ import {
   DRAG_SMART_REF,
   DRAG_BLOCK_ID_CONTENT_TYPE,
 } from '@decipad/editor-utils';
-import { focusEditor, getBlockAbove, isEditorFocused } from '@udecode/plate';
+import {
+  focusEditor,
+  getBlockAbove,
+  isEditorFocused,
+  insertNodes,
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import React from 'react';
 
@@ -42,14 +47,14 @@ export const onDropSmartRef =
       switch (block.type) {
         case ELEMENT_CODE_LINE:
         case ELEMENT_TABLE_COLUMN_FORMULA: {
-          const elm: SmartRefElement = {
-            type: ELEMENT_SMART_REF,
+          const smartRef: SmartRefElement = {
             id: nanoid(),
+            type: ELEMENT_SMART_REF,
             blockId,
-            children: [{ text: getExprRef(blockId) }],
+            children: [{ text: '' }],
           };
 
-          editor.insertNode(elm);
+          insertNodes(editor, [smartRef, { text: '' }]);
           break;
         }
 
