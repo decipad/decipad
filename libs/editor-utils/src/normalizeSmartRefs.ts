@@ -7,8 +7,11 @@ import {
 } from '@decipad/editor-types';
 import {
   deleteText,
+  getEndPoint,
   getNextNode,
+  getNextNodeStartPoint,
   getNodeString,
+  getPreviousNode,
   insertNodes,
   insertText,
   isElement,
@@ -49,12 +52,7 @@ export const normalizeSmartRefs = (
           ) {
             return false;
           }
-          replaceTextWithSmartRef(
-            editor,
-            start,
-            token.end - token.start,
-            blockId
-          );
+          replaceTextWithSmartRef(editor, start, end.offset, blockId);
           return true;
         }
       }
@@ -62,9 +60,9 @@ export const normalizeSmartRefs = (
     return false;
   }
   if (node.type === ELEMENT_SMART_REF) {
-    const curName = idsToNames[node.blockId];
-    const nextEntry = getNextNode(editor, { at: path });
-
+     const curName = idsToNames[node.blockId];
+     const nextEntry = getNextNode(editor, { at: path });
+  
     if (nextEntry) {
       const [nextNode, nextPath] = nextEntry;
       const nextStrPath = { path: nextPath, offset: 0 };
@@ -100,14 +98,15 @@ export const normalizeSmartRefs = (
 
 const replaceTextWithSmartRef = (
   editor: MyEditor,
-  at: Point,
-  distance: number,
+  start: Point,
+  endOffset: number,
   blockId: string
 ) => {
+  const oldSelection = editor.selection;
   deleteText(editor, {
-    at,
+    at: start,
     unit: 'character',
-    distance,
+    distance: endOffset - start.offset,
   });
   const smartRef: SmartRefElement = {
     id: nanoid(),
@@ -115,6 +114,11 @@ const replaceTextWithSmartRef = (
     blockId,
     children: [{ text: '' }],
   };
-  setSelection(editor, {focus:at});
+  setSelection(editor, { focus: start, anchor: start });
   insertNodes(editor, [smartRef, { text: '' }]);
+  const point = getNextNodeStartPoint(editor, editor.selection!.focus.path);
+  if(point && oldSelection){
+    point.offset = oldSelection?.focus.offset-endOffset;
+    setSelection(editor, { focus: point, anchor: point });
+  }
 };
