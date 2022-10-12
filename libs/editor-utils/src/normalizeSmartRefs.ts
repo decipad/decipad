@@ -6,12 +6,11 @@ import {
   SmartRefElement,
 } from '@decipad/editor-types';
 import {
-  deleteText,
   getEndPoint,
   getNextNode,
-  getNextNodeStartPoint,
   getNodeString,
   getPreviousNode,
+  getStartPoint,
   insertNodes,
   insertText,
   isElement,
@@ -19,7 +18,7 @@ import {
   setSelection,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { Path, Point, Range } from 'slate';
+import { Path, Range } from 'slate';
 
 const tokenTypesAllowed = ['identifier', 'number'];
 
@@ -36,8 +35,10 @@ export const normalizeSmartRefs = (
   const namesToIds = Object.fromEntries(names);
   const idsToNames = Object.fromEntries(names.map((n) => [n[1], n[0]]));
 
+  // text
   if (!isElement(node)) {
-    const tokens = getUsedIdentifiers(getNodeString(node));
+    const fullStr = getNodeString(node);
+    const tokens = getUsedIdentifiers(fullStr);
 
     for (const token of tokens) {
       if (!token.isDeclaration) {
@@ -45,51 +46,103 @@ export const normalizeSmartRefs = (
         if (blockId) {
           const start = { path, offset: token.start };
           const end = { path, offset: token.end };
-          // dont replace if selection is inside or right next to reference
-          if (
+          const textRange = { anchor: start, focus: end };
+          const inside =
             editor.selection &&
-            Range.intersection(editor.selection, { anchor: start, focus: end })
-          ) {
+            !!Range.intersection(editor.selection, textRange);
+
+          // dont replace if selection is inside or right next to the var name
+          if (inside) {
             return false;
           }
-          replaceTextWithSmartRef(editor, start, end.offset, blockId);
+          replaceTextWithSmartRef(editor, textRange, blockId);
           return true;
         }
       }
     }
     return false;
   }
+  // smart ref
   if (node.type === ELEMENT_SMART_REF) {
-     const curName = idsToNames[node.blockId];
-     const nextEntry = getNextNode(editor, { at: path });
-  
+    const curName = idsToNames[node.blockId];
+
+    const nextEntry = getNextNode(editor, { at: path });
     if (nextEntry) {
       const [nextNode, nextPath] = nextEntry;
-      const nextStrPath = { path: nextPath, offset: 0 };
       const nextNodeStr = getNodeString(nextNode);
       const nextToken = tokenize(nextNodeStr)[0];
 
-      if (nextToken && tokenTypesAllowed.includes(nextToken.type || '')) {
-        const newText = curName + nextToken.text;
-        const blockId = namesToIds[newText];
-        if (blockId) {
-          replaceTextWithSmartRef(
-            editor,
-            nextStrPath,
-            nextToken.text.length,
-            blockId
-          );
-          removeNodes(editor, { at: path });
+      if (nextToken) {
+        const nodeStartPoint = getStartPoint(editor, path);
+        const tokenEndPoint = {
+          path: nextPath,
+          offset: nextToken.offset + nextToken.text.length,
+        };
+
+        if (tokenTypesAllowed.includes(nextToken.type || '')) {
+          const newText = curName + nextToken.text;
+          const blockId = namesToIds[newText];
+          const textRange = { anchor: nodeStartPoint, focus: tokenEndPoint };
+          const notInside =
+            !editor.selection ||
+            !Range.intersection(editor.selection, textRange);
+
+          // smart ref name char + following chars match another var name
+          // replace current smart ref with another
+          if (blockId && notInside) {
+            replaceTextWithSmartRef(editor, textRange, blockId);
+            removeNodes(editor, { at: path });
+            return true;
+          }
+          // no match, replace smart ref with text
+          insertText(editor, newText, { at: textRange });
           return true;
         }
-        deleteText(editor, {
-          at: nextStrPath,
-          unit: 'character',
-          distance: nextNodeStr.length,
-        });
-        removeNodes(editor, { at: path });
-        insertText(editor, newText, { at: path });
-        return true;
+      }
+    }
+    const prevEntry = getPreviousNode(editor, { at: path });
+    if (prevEntry) {
+      const [prevNode, prevPath] = prevEntry;
+      const prevNodeStr = getNodeString(prevNode);
+      const prevToken = tokenize(prevNodeStr)[0];
+
+      if (prevToken) {
+        const nodeEndPoint = getEndPoint(editor, path);
+        const tokenStartPoint = {
+          path: prevPath,
+          offset: prevToken.offset,
+        };
+
+        if (tokenTypesAllowed.includes(prevToken.type || '')) {
+          const newText = prevToken.text + curName;
+          const blockId = namesToIds[newText];
+          const textRange = { focus: nodeEndPoint, anchor: tokenStartPoint };
+          const notInside =
+            !editor.selection ||
+            !Range.intersection(editor.selection, textRange);
+
+          // smart ref name char + following chars match another var name
+          // replace current smart ref with another
+          if (blockId && notInside) {
+            replaceTextWithSmartRef(editor, textRange, blockId);
+            removeNodes(editor, { at: path });
+            return true;
+          }
+          // no match, replace smart ref with text
+          const tokenEndPoint = {
+            path: tokenStartPoint.path,
+            offset: tokenStartPoint.offset + prevToken.text.length,
+          };
+          removeNodes(editor, { at: path });
+          insertText(editor, newText, {
+            at: {
+              anchor: tokenStartPoint,
+              focus: tokenEndPoint,
+            },
+          });
+          setSelection(editor, { anchor: tokenEndPoint, focus: tokenEndPoint });
+          return true;
+        }
       }
     }
   }
@@ -98,27 +151,17 @@ export const normalizeSmartRefs = (
 
 const replaceTextWithSmartRef = (
   editor: MyEditor,
-  start: Point,
-  endOffset: number,
+  textRange: Range,
   blockId: string
 ) => {
-  const oldSelection = editor.selection;
-  deleteText(editor, {
-    at: start,
-    unit: 'character',
-    distance: endOffset - start.offset,
-  });
   const smartRef: SmartRefElement = {
     id: nanoid(),
     type: ELEMENT_SMART_REF,
     blockId,
     children: [{ text: '' }],
   };
-  setSelection(editor, { focus: start, anchor: start });
-  insertNodes(editor, [smartRef, { text: '' }]);
-  const point = getNextNodeStartPoint(editor, editor.selection!.focus.path);
-  if(point && oldSelection){
-    point.offset = oldSelection?.focus.offset-endOffset;
-    setSelection(editor, { focus: point, anchor: point });
-  }
+  insertNodes(editor, [{ text: '' }, smartRef, { text: '' }], {
+    at: textRange,
+  });
+  // setSelection(editor, { focus: point, anchor: point });
 };
