@@ -26,7 +26,7 @@ Inputs widgets highlight a number on your notebook that you or anyone reading th
 
 ## Slider Widget
 
-Sliders let you or anyone reading the notebook use a slider to explore a range of options and visualize its effects on your model instantly.
+Slider widgets let you or anyone reading the notebook use a slider to explore a range of options and visualize its effects on your model instantly.
 
 #### Create a Slider
 
@@ -39,7 +39,7 @@ Sliders let you or anyone reading the notebook use a slider to explore a range o
 
 ## Result Widget
 
-Result Widgets let you highlight any result on your Notebook.
+Result widgets let you highlight any result on your Notebook.
 
 * To **create a new result widget**, click the `+` button next to an empty line, and select `Result` from the menu. Once placed, click the dropdown selector to pick a variable to display.
 

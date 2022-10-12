@@ -19,19 +19,19 @@ Notebooks are a place where you can combine numbers and narrative.
 ## Duplicate a Published Notebook
 
 * To **duplicate a published Notebook**, make sure you're signed in and visit the notebook you want to duplicate, then click `Duplicate Notebook` on the top right. <br></br>
-Take a look at our [Gallery of examples](/gallery) to find notebooks you can duplicate now.
+Take a look at our [Gallery of examples](/gallery) to find notebooks to duplicate.
 
 ## Duplicate Your Notebook
 
 * To **duplicate your notebook**, on your workspace, hover the notebook you wish to duplicate, click the `•••` button on the right, and click `Duplicate`.
 
 ## Delete a Notebook
-You can delete a notebook forever.
+Delete a notebook forever.
 
 * To **delete a notebook**, on your workspace, hover the notebook you wish to delete, click the `•••` button on the right, and click `Delete`.
 
 ## Export a Notebook
-You can download a copy of your notebooks contents to a `json` file. This copy can be imported back to Decipad at any moment.
+Download a copy of your notebooks contents to a `json` file. This copy can be imported back to Decipad at any moment.
 
 * To **export a notebook**, go to your workspace, hover the notebook you want to export, click the `•••` button on the right and click `Export`.
 
