@@ -65,21 +65,30 @@ Specify the units of any number to provide context to your calculations.
 
 ## Create Variables
 
-In a calculation block, you are able to assign names to your data using the `=` sign - we call it creating [variables](/docs/basic-concepts/variables). Naming your data is very useful since it allows you to reference that data point on other blocks just by using its name.
+Variables are labels for your numbers. They provide context to your calculations and let you reference the results of previous calculations.
 
-For now, variables can't have spaces on their names, but you can use symbols or emojis. Don't forget that [variables](/docs/basic-concepts/variables) are case-sensitive, meaning that _myvariable_ is different that _MYVARIABLE_.
+- To **create a new variable**, start by creating a calculation block and write the variable name for your number. Then add an `=` sign next to your name and write your number.
 
-Here are some examples on declaring a variable, where we use names or emojis as names.
-
-```deci live
-NameSomethingInDecipad = 300
-==> 300
-```
+Take a look at this example:
 
 ```deci live
-🐙 = 300
-==> 300
+ShoppingTotal = $120
+Discount = 10%
+Total = ShoppingTotal - Discount
+==> $108
 ```
+
+**ShoppingTotal**, **Discount** and **Total** are variables and **ShoppingTotal** and **Discount** were used to calculate your **Total**.
+
+
+### Rules when choosing variable names:
+
+- Variable names are case-sensitive. For Instance, `Discount` is a different variable from `discount`
+- Variable names can’t include spaces
+- Variable names can’t start with a number
+- Variables names are unique, you can’t assign the same one to different values
+- Emojis can be used as variable names 😎
+
 
 <br></br>
 
