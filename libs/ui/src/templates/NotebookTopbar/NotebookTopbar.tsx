@@ -39,20 +39,20 @@ const leftSideStyles = css({
 });
 
 const rightSideStyles = css({
-  display: 'grid',
-  gridTemplateColumns: '1fr max-content max-content max-content',
+  display: 'flex',
   alignItems: 'center',
   gap: '1rem',
-  marginRight: '-1rem',
-  marginLeft: '1rem',
+});
+
+const hideForSmallScreenStyles = css({
+  [smallScreenQuery]: {
+    display: 'none',
+  },
 });
 
 const linksStyles = css({
   display: 'flex',
   gap: '12px',
-  [smallScreenQuery]: {
-    display: 'none',
-  },
 });
 const helpLinkStyles = css(p14Medium);
 
@@ -64,11 +64,14 @@ const iconStyles = css({
 
 const VerticalDivider = () => (
   <div
-    css={{
-      width: '1px',
-      height: '100%',
-      backgroundColor: cssVar('strongerHighlightColor'),
-    }}
+    css={[
+      {
+        width: '1px',
+        height: '100%',
+        backgroundColor: cssVar('strongerHighlightColor'),
+      },
+      hideForSmallScreenStyles,
+    ]}
   />
 );
 
@@ -124,7 +127,7 @@ export const NotebookTopbar = ({
       {/* Right side */}
       <div css={rightSideStyles}>
         {isWriter && (
-          <div css={linksStyles}>
+          <div css={[linksStyles, hideForSmallScreenStyles]}>
             <em css={helpLinkStyles}>
               <Anchor
                 href={docs({}).page({ name: 'examples' }).$}
