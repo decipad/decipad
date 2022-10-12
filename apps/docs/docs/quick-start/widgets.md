@@ -19,9 +19,9 @@ Alternatively, to add a widget with the keyboard, open up the block menu by typi
 
 ## Input Widget
 
-Inputs highlight a number on your notebook that you or anyone reading the notebook can update. 
+Inputs Widgets highlight a number on your notebook that you or anyone reading the notebook can update. 
 
-* To **create a new inout widget**, click the `+` button next to an empty line, and select `Input` from the menu.
+* To **create a new input widget**, click the `+` button next to an empty line, and select `Input` from the menu.
 
 
 ## Slider Widget
