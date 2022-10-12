@@ -5,7 +5,7 @@ sidebar_position: 2
 # What is a Block?
 
 A block is everything you can add to a Decipad notebook.<br></br>
-Blocks can be **tables**, **images**, **paragraphs**, **calculations**, **widgets** and so much more... 
+Some of the available blocks are **tables**, **images**, **paragraphs**, **calculations** and **widgets**. 
 
 ## Add a Block
 
