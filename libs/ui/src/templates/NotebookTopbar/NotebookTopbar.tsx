@@ -110,6 +110,7 @@ export const NotebookTopbar = ({
           notebookName={
             isWriter ? notebook.name : 'Decipad — interactive notebook'
           }
+          workspaceName={isWriter ? workspace?.name : undefined}
         />
         <BetaBadge />
       </div>
