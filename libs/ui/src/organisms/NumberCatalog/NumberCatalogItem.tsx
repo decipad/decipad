@@ -1,10 +1,20 @@
-import { AutocompleteName } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
+import { DragEvent } from 'react';
 import { CodeResult } from '../CodeResult/CodeResult';
 
-export const Number = ({ name }: { name: AutocompleteName }) => {
-  const result = useComputer().getBlockIdResult$.use(name.blockId ?? '');
+interface NumberProps {
+  name: string;
+  blockId: string;
+  onDragStart: (blockId: string) => (e: DragEvent) => void;
+}
+
+export const NumberCatalogItem = ({
+  name,
+  blockId,
+  onDragStart,
+}: NumberProps) => {
+  const result = useComputer().getBlockIdResult$.use(blockId);
 
   if (
     result?.type !== 'computer-result' ||
@@ -14,8 +24,8 @@ export const Number = ({ name }: { name: AutocompleteName }) => {
   }
 
   return (
-    <div css={numberItemStyles}>
-      <span css={varNameStyles}>{name.name}</span>{' '}
+    <div css={numberItemStyles} draggable onDragStart={onDragStart(blockId)}>
+      <span css={varNameStyles}>{name}</span>{' '}
       <span css={resultStyles}>
         <CodeResult {...result.result} />
       </span>

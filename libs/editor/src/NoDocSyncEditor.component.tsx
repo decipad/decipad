@@ -1,5 +1,5 @@
 import { ReactEditor } from 'slate-react';
-import { EditorLayout, LoadingFilter, NumberCatalog } from '@decipad/ui';
+import { EditorLayout, LoadingFilter } from '@decipad/ui';
 import {
   ComputerContextProvider,
   EditorChangeContextProvider,
@@ -10,6 +10,7 @@ import {
 import { Plate, createPlateEditor } from '@udecode/plate';
 import { FC, useCallback, useContext, useMemo, useState, useRef } from 'react';
 import { MyValue } from '@decipad/editor-types';
+import { NumberCatalog } from '@decipad/editor-components';
 import { ClientEventsContext } from '@decipad/client-events';
 import { Subject } from 'rxjs';
 import { NumberTooltip, Tooltip } from './components';
@@ -64,6 +65,7 @@ export const NoDocSyncEditorInternal: FC = () => {
                 readOnly: isWritingLocked,
               }}
             >
+              <NumberCatalog />
               <Tooltip />
               <NumberTooltip />
             </Plate>
@@ -77,7 +79,6 @@ export const NoDocSyncEditorInternal: FC = () => {
 export const NoDocSyncEditor: FC = () => {
   return (
     <ComputerContextProvider>
-      <NumberCatalog />
       <NoDocSyncEditorInternal />
     </ComputerContextProvider>
   );

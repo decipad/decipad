@@ -2,6 +2,7 @@ export * from './block-management';
 export * from './BlockErrorBoundary';
 export * from './BubbleEditor';
 export * from './CodeLine';
+export * from './NumberCatalog';
 export * from './Import/Import';
 export * from './Media/Image';
 export * from './Media/MediaEmbed';

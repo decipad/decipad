@@ -1,23 +1,34 @@
 import { AutocompleteName } from '@decipad/language';
 import { useComputer } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
+import { DragEvent } from 'react';
 import { smallestDesktop } from '../../primitives';
-import { Number } from './Number';
+import { NumberCatalogItem } from './NumberCatalogItem';
 
-export const NumberCatalog: React.FC = () => {
+interface NumberCatalogProps {
+  onDragStart: (blockId: string) => (ev: DragEvent) => void;
+}
+
+export const NumberCatalog = ({ onDragStart }: NumberCatalogProps) => {
   const computer = useComputer();
+  const names = computer.getNamesDefined$.useWithSelector(selectCatalogNames);
 
-  const names = computer.getNamesDefined$.useWithSelector((items) =>
-    items.filter(elligibleResult)
-  );
+  if (!names.length) {
+    return null;
+  }
 
   return (
     <div css={floatyStyles}>
       <div css={menuStyles}>
         <div css={menuHeaderStyles}>Numbers ({names.length})</div>
         <div css={menuBodyStyles}>
-          {names.map((name) => (
-            <Number key={name.blockId} name={name} />
+          {names.map(({ name, blockId }) => (
+            <NumberCatalogItem
+              key={blockId}
+              name={name}
+              blockId={blockId}
+              onDragStart={onDragStart}
+            />
           ))}
         </div>
       </div>
@@ -25,19 +36,29 @@ export const NumberCatalog: React.FC = () => {
   );
 };
 
-function elligibleResult({ kind, type }: AutocompleteName) {
-  if (kind !== 'variable') {
-    return false;
-  }
+function selectCatalogNames(items: AutocompleteName[]) {
+  return items.flatMap(({ kind, type, name, blockId }) => {
+    if (
+      kind !== 'variable' ||
+      !name ||
+      !blockId ||
+      !['boolean', 'date', 'number', 'string', 'range'].includes(type.kind)
+    ) {
+      return [];
+    }
 
-  return ['boolean', 'date', 'number', 'string', 'range'].includes(type.kind);
+    return [{ name, blockId }];
+  });
 }
 
 const floatyStyles = css({
   position: 'fixed',
-  zIndex: 10,
   left: '32px',
   width: '300px',
+  top: 0,
+  bottom: 0,
+  display: 'flex',
+  alignItems: 'center',
   [`@media (max-width: ${smallestDesktop.landscape.width}px)`]: {
     display: 'none',
   },
@@ -49,6 +70,7 @@ const menuStyles = css({
   border: '1px solid #E5E9F0',
   borderRadius,
   width: '280px',
+  userSelect: 'none',
 });
 
 const menuHeaderStyles = css({

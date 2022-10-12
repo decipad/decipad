@@ -8,10 +8,10 @@ import {
   EditorPlaceholder,
   LoadingFilter,
   StarterChecklist,
-  NumberCatalog,
 } from '@decipad/ui';
 import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
 import { Plate } from '@udecode/plate';
+import { NumberCatalog } from '@decipad/editor-components';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import { Subject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
@@ -42,6 +42,7 @@ const InsidePlate = ({
       <components.Tooltip />
       <components.NumberTooltip />
       <components.CursorOverlay containerRef={containerRef} />
+      <NumberCatalog />
       <DndPreview />
       {children}
     </>
@@ -79,7 +80,6 @@ export const Editor = (props: EditorProps) => {
       value={{ readOnly: readOnly || isWritingLocked, lockWriting }}
     >
       <EditorChangeContextProvider changeSubject={changeSubject}>
-        <NumberCatalog />
         <LoadingFilter loading={isWritingLocked}>
           <EditorBlockParentRefProvider onRefChange={onRefChange}>
             <EditorLayout ref={containerRef}>
