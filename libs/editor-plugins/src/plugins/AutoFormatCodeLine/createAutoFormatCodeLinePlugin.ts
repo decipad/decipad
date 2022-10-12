@@ -9,16 +9,19 @@ import {
 } from '@decipad/editor-types';
 import { tokenize } from '@decipad/computer';
 import { pluginStore } from '@decipad/editor-utils';
+import { last } from '@decipad/utils';
 import {
   getBlockAbove,
   getNodeString,
   isElement,
   setNodes,
 } from '@udecode/plate';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 
 type LastFormattedBlock = null | {
   readonly id: string;
+  readonly text: string;
   readonly oldText: string;
 };
 
@@ -61,6 +64,24 @@ export const createAutoFormatCodeLinePlugin = createOnKeyDownPluginFactory({
         );
 
         /*
+          1. The length of the node text is 2 to 5 tokens.
+          2. The first token has an offset of zero (IE no whitespace precedes it)
+          3. 1-4 words are an identifier type (not a number for example).
+          4. The last word is an equal sign.
+        */
+        const isEqualSignAfterFewWords =
+          !isFlagEnabled('POTENTIAL_FORMULA_DETECTION') &&
+          tokens.length >= 2 &&
+          tokens.length <= 5 &&
+          tokens[0].offset === 0 &&
+          tokens
+            .slice(0, -1)
+            .every(
+              (t) => t.type === 'identifier' || t.type?.endsWith('keyword')
+            ) &&
+          last(tokens)?.type === 'equalSign';
+
+        /*
           1. Total length of the node text is only one token (character or word).
           2. That token is an equal sign.
           3. The equal sign has an offset of 0 meaning that is has no empty space before it.
@@ -70,15 +91,20 @@ export const createAutoFormatCodeLinePlugin = createOnKeyDownPluginFactory({
           tokens[0].type === 'equalSign' &&
           tokens[0].offset === 0;
 
-        if (isEqualAtTheStart) {
+        if (isEqualSignAfterFewWords || isEqualAtTheStart) {
           event.preventDefault();
 
+          const text = isEqualSignAfterFewWords
+            ? nodeText.replaceAll(/\s+(?!=)/g, '_')
+            : '';
+
           setNodes(editor, { type: ELEMENT_CODE_LINE });
-          Transforms.insertText(editor as BaseEditor, '', { at: path });
+          Transforms.insertText(editor as BaseEditor, text, { at: path });
 
           store.lastFormattedBlock = {
             id: node.id,
             oldText: nodeText,
+            text,
           };
         }
       } else if (!hasModifiers && event.key === 'Backspace') {
@@ -95,7 +121,7 @@ export const createAutoFormatCodeLinePlugin = createOnKeyDownPluginFactory({
         if (
           lastFormattedBlock &&
           node.id === lastFormattedBlock.id &&
-          nodeText === ''
+          nodeText === lastFormattedBlock.text
         ) {
           event.preventDefault();
 
