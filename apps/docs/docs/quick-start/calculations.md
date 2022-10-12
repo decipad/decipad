@@ -67,27 +67,27 @@ Specify the units of any number to provide context to your calculations.
 
 Variables are labels for your numbers. They provide context to your calculations and let you reference the results of previous calculations.
 
-- To **create a new variable**, start by creating a calculation block and write the variable name for your number. Then add an `=` sign next to your name and write your number.
+- To **create a new variable**, start by [creating a calculation block](/docs/quick-start/calculations#add-a-calculation-block) and write the variable name for your number. Then add an `=` sign next to your name and write your number.
 
 Take a look at this example:
 
 ```deci live
-ShoppingTotal = $120
+Shopping = $120
 Discount = 10%
-Total = ShoppingTotal - Discount
+Total = Shopping - Discount
 ==> $108
 ```
 
-**ShoppingTotal**, **Discount** and **Total** are variables and **ShoppingTotal** and **Discount** were used to calculate your **Total**.
+**Shopping**, **Discount** and **Total** are variables and **Shopping** and **Discount** were used to calculate your **Total**.
 
 
 ### Rules when choosing variable names:
 
+- Emojis can be used as variable names 😎
 - Variable names are case-sensitive. For Instance, `Discount` is a different variable from `discount`
 - Variable names can’t include spaces
 - Variable names can’t start with a number
 - Variables names are unique, you can’t assign the same one to different values
-- Emojis can be used as variable names 😎
 
 
 <br></br>
