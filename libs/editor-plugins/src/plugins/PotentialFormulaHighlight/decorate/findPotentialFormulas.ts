@@ -1,10 +1,5 @@
-import {
-  AST,
-  parseStatement,
-  Token,
-  tokenize,
-  getUnitByName,
-} from '@decipad/computer';
+import { AST, parseStatement, Token, tokenize } from '@decipad/computer';
+import { acceptableOperators, isAcceptableUnit } from './languageSubset';
 
 interface FormulaLoc {
   anchor: number;
@@ -67,17 +62,6 @@ const skipAssignments = (tokens: Token[]) => {
 const isFormulaStart = (tok: Token | undefined): tok is Token =>
   tok?.type === 'number' || tok?.type === 'currency';
 
-const goodOperators = new Set([
-  '+',
-  '-',
-  '*',
-  '/',
-  '^',
-  'mod',
-  'per',
-  'implicit*',
-]);
-
 export function isBasicStatement(exp: AST.Statement): boolean {
   switch (exp.type) {
     case 'literal': {
@@ -85,12 +69,12 @@ export function isBasicStatement(exp: AST.Statement): boolean {
     }
     case 'ref': {
       // Allow simple units
-      return isUnitWeLike(exp.args[0]);
+      return isAcceptableUnit(exp.args[0]);
     }
     case 'function-call': {
       const ident = exp.args[0].args[0];
 
-      if (!goodOperators.has(ident)) {
+      if (!acceptableOperators.has(ident)) {
         return false;
       }
 
@@ -143,17 +127,4 @@ function errorProofTokenize(text: string): Token[] {
     }
     return [token];
   });
-}
-
-function isUnitWeLike(s: string): boolean {
-  const wantedQuantities = new Set(['second', 'month']);
-  const unit = getUnitByName(s);
-
-  if (unit) {
-    return (
-      wantedQuantities.has(unit.baseQuantity) ||
-      unit?.superBaseQuantity === 'currency'
-    );
-  }
-  return false;
 }
