@@ -140,7 +140,7 @@ export const plugins = (
 
       // code editing
       createCodeVariableHighlightPlugin(),
-      //createAutoCompleteMenuPlugin(),
+      createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
       createNavigationPlugin(),
