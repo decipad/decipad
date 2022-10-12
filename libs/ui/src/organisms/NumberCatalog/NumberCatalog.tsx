@@ -2,7 +2,7 @@ import { AutocompleteName } from '@decipad/language';
 import { useComputer } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { SmartRefDragCallback } from '@decipad/editor-utils';
-import { smallestDesktop } from '../../primitives';
+import { p12Bold, smallestDesktop } from '../../primitives';
 import { NumberCatalogItem } from './NumberCatalogItem';
 
 interface NumberCatalogProps {
@@ -74,19 +74,18 @@ const menuStyles = css({
 });
 
 const menuHeaderStyles = css({
-  padding: '8px 8px 8px 15px',
+  ...p12Bold,
+  padding: '8px 15px',
   backgroundColor: '#f9fbff',
   textTransform: 'uppercase',
   borderRadius,
   borderBottomLeftRadius: 0,
   borderBottomRightRadius: 0,
-  fontWeight: 600,
-  fontSize: '12px',
   color: '#AAB1BD',
 });
 
 const menuBodyStyles = css({
-  padding: '8px 8px 8px 15px',
+  padding: '8px 15px',
   background: '#fff',
   borderRadius,
   borderTopLeftRadius: 0,

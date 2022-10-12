@@ -3,6 +3,7 @@ import { css } from '@emotion/react';
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
 import { CodeResult } from '../CodeResult/CodeResult';
+import { p14Regular } from '../../primitives';
 
 interface NumberProps {
   name: string;
@@ -43,23 +44,15 @@ const numberItemStyles = css({
 });
 
 const varNameStyles = css({
+  ...p14Regular,
   textAlign: 'left',
   verticalAlign: 'top',
-  fontSize: '14px',
-  fontFamily: 'Inter',
-  letterSpacing: '-0.800000011920929%',
-  lineHeight: '136.00000143051147%',
-  fontWeight: 800,
   color: '#000',
 });
 
 const resultStyles = css({
+  ...p14Regular,
   textAlign: 'left',
   verticalAlign: 'top',
-  fontSize: '14px',
-  fontFamily: 'Inter',
-  letterSpacing: '-0.800000011920929%',
-  lineHeight: '136.00000143051147%',
-  fontWeight: 800,
   color: '#8ccf1f',
 });
