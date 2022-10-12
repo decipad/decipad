@@ -11,7 +11,7 @@ import {
 import { isElementOfType } from '@decipad/editor-utils';
 import { PotentialFormulaHighlight as UIPotentialFormulaHighlight } from '@decipad/ui';
 import { noop } from '@decipad/utils';
-import { findNodePath, getNodeString } from '@udecode/plate';
+import { findNodePath, getNodeString, isCollapsed } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
 import { BaseEditor, Editor, Path, Transforms } from 'slate';
@@ -35,10 +35,12 @@ export const PotentialFormulaHighlight: PlateComponent<{
   }, [editor, text, leaf]);
 
   useEffect(() => {
-    if (!selected) return noop;
+    if (!selected) {
+      return noop;
+    }
 
     const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === 'Tab') {
+      if (ev.key === 'Tab' && isCollapsed(editor.selection)) {
         ev.preventDefault();
         ev.stopPropagation();
         onCommit();
@@ -49,7 +51,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
     return () => {
       document.removeEventListener('keydown', onKeyDown, true);
     };
-  }, [selected, onCommit]);
+  }, [editor, selected, onCommit]);
 
   return (
     <UIPotentialFormulaHighlight attributes={attributes} onCommit={onCommit}>
