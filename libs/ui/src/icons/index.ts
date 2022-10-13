@@ -41,6 +41,7 @@ export { Disk } from './Disk/Disk';
 export { Divider } from './Divider/Divider';
 export { Docs } from './Docs/Docs';
 export { DollarCircle } from './DollarCircle/DollarCircle';
+export { DrawingPin } from './DrawingPin/DrawingPin';
 export { DragHandle } from './DragHandle/DragHandle';
 export { Duplicate } from './Duplicate/Duplicate';
 export { Edit } from './Edit/Edit';

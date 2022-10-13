@@ -45,6 +45,7 @@ import {
   createRenderPerformanceStatsPlugin,
   createPotentialFormulaHighlightPlugin,
   createNotebookTitlePlugin,
+  createSkipHiddenElementsPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -167,6 +168,9 @@ export const plugins = ({
       createAutoPairsPlugin(),
       createNavigationPlugin(),
       createSmartRefPlugin(),
+
+      // cursor
+      createSkipHiddenElementsPlugin(),
 
       // language
       ...createEvalPlugin(computer),

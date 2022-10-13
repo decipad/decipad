@@ -17,6 +17,8 @@ import {
 import { codeBlock } from '../../styles';
 import { CodeResultProps } from '../../types';
 import { isTabularType } from '../../utils';
+import { DrawingPin } from '../../icons';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const { lineHeight } = codeBlock;
 
@@ -136,6 +138,18 @@ const inlineResultStyles = css(p14Regular, {
   },
 });
 
+const pinButtonStyles = css({
+  position: 'relative',
+  top: '8px',
+  marginRight: '4px',
+
+  width: '1.5rem',
+  height: '1.5rem',
+  display: 'inline-block',
+
+  cursor: 'pointer',
+});
+
 const expandedResultStyles = css(p14Medium, {
   gridArea: 'expanded-res',
   display: 'grid',
@@ -156,6 +170,8 @@ interface CodeLineProps {
   readonly syntaxError?: ComponentProps<typeof CodeError>;
   readonly isEmpty?: boolean;
   readonly isShadow?: boolean;
+  readonly isUnpinned?: boolean;
+  readonly onPinButtonClick?: () => void;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
   readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
   readonly onClickedResult?: (arg0: Result.Result) => void;
@@ -172,6 +188,8 @@ export const CodeLine = ({
   syntaxError,
   isEmpty = false,
   isShadow = false,
+  isUnpinned,
+  onPinButtonClick,
   onDragStartInlineResult,
   onDragStartCell,
   onClickedResult,
@@ -191,6 +209,12 @@ export const CodeLine = ({
     freshResult.errored === true
   );
 
+  const pinIcon = isFlagEnabled('UNPINNED_CALCULATIONS') ? (
+    <span css={pinButtonStyles} onClick={onPinButtonClick}>
+      <DrawingPin isOutline={isUnpinned} />
+    </span>
+  ) : null;
+
   return (
     <div
       css={[
@@ -200,6 +224,7 @@ export const CodeLine = ({
       spellCheck={false}
     >
       <code css={codeStyles} contentEditable={isShadow ? false : undefined}>
+        {pinIcon}
         {children}
       </code>
       {placeholder && isEmpty && (

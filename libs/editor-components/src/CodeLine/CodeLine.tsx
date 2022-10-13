@@ -22,11 +22,13 @@ import { ReactEditor, useSelected } from 'slate-react';
 import { useCallback } from 'react';
 import { Path } from 'slate';
 import { DraggableBlock } from '../block-management';
+import { CodeLineTeleport, useCodeLinePortal } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useOnBlurNormalize } from '../hooks';
+import { useElementMutatorCallback } from '../../../editor-utils/src/useElementMutatorCallback';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE);
@@ -59,6 +61,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   );
 
   const editor = useTEditorRef();
+  const setUnpinned = useElementMutatorCallback(editor, element, 'isUnpinned');
 
   useCodeLineClickReference(editor, selected, codeLineContent);
 
@@ -71,9 +74,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     (line) => [getSyntaxError(line), line?.result] as const,
     lineId
   );
-
-  // TODO: Remove me, only for testing [ENG-1249]
-  const isShadow = codeLineContent.startsWith('skip');
 
   const onClickedResult = useCallback(
     (result: Result.Result) => {
@@ -105,28 +105,46 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     [editor, element]
   );
 
+  const portal = useCodeLinePortal(element.id);
+  // element.isShadow
+  const isShadow = element.isUnpinned && portal?.codeLine == null;
+  const teleport =
+    element.isUnpinned && portal?.codeLine != null
+      ? portal.codeLine
+      : undefined;
+
   return (
     <DraggableBlock
       blockKind="codeLine"
       element={element}
       {...attributes}
       id={lineId}
+      css={{ display: isShadow ? 'none' : undefined }}
     >
-      <UICodeLine
-        highlight={selected}
-        result={lineResult}
-        placeholder="Distance = 60 km/h * Time"
-        syntaxError={syntaxError}
-        isEmpty={isEmpty}
-        isShadow={isShadow}
-        onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
-        onDragStartCell={onDragStartTableCellResult(editor)}
-        onClickedResult={onClickedResult}
-        hasNextSibling={siblingCodeLines?.hasNext}
-        hasPreviousSibling={siblingCodeLines?.hasPrevious}
+      <CodeLineTeleport
+        codeLine={teleport}
+        onBlur={() => {
+          portal?.hide();
+        }}
       >
-        {children}
-      </UICodeLine>
+        <UICodeLine
+          highlight={selected}
+          result={lineResult}
+          placeholder="Distance = 60 km/h * Time"
+          syntaxError={syntaxError}
+          isEmpty={isEmpty}
+          isShadow={isShadow}
+          isUnpinned={element.isUnpinned}
+          onPinButtonClick={() => setUnpinned(!element.isUnpinned)}
+          onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
+          onDragStartCell={onDragStartTableCellResult(editor)}
+          onClickedResult={onClickedResult}
+          hasNextSibling={siblingCodeLines?.hasNext}
+          hasPreviousSibling={siblingCodeLines?.hasPrevious}
+        >
+          {children}
+        </UICodeLine>
+      </CodeLineTeleport>
     </DraggableBlock>
   );
 };
