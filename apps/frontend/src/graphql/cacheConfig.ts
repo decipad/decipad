@@ -105,6 +105,15 @@ export const graphCacheConfig: GraphCacheConfig = {
           return data;
         });
       },
+      updateSelf: (_result, args, cache) => {
+        cache.updateQuery<UserQuery>({ query: UserDocument }, (data) => {
+          if (args.props.hideChecklist && data?.self) {
+            /* eslint-disable no-param-reassign */
+            data.self.hideChecklist = true;
+          }
+          return data;
+        });
+      },
     },
   },
 };
