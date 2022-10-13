@@ -54,7 +54,7 @@ export interface CssVariables {
   readonly currentTextColor: Property.Color;
 
   // dark on both modes
-  readonly dark: Property.Color;
+  readonly iconColorDark: Property.Color;
 
   // error dialog
   readonly errorDialogColor: Property.Color;
@@ -64,7 +64,7 @@ export interface CssVariables {
   readonly bubbleColor: Property.Color;
   readonly bubbleBackground: Property.Color;
 
-  readonly animationColor: Property.Color;
+  readonly mutationAnimationColor: Property.Color;
 
   // Code
   readonly variableHighlightTextColor: Property.Color;
@@ -97,7 +97,7 @@ const defaults: CssVariables = {
   normalTextColor: grey600.rgb,
   strongTextColor: offBlack.rgb,
 
-  dark: offBlack.rgb,
+  iconColorDark: offBlack.rgb,
 
   errorDialogColor: orange700.rgb,
   errorDialogWarning: orange50.rgb,
@@ -106,7 +106,7 @@ const defaults: CssVariables = {
   bubbleColor: teal800.rgb,
   bubbleBackground: teal200.rgb,
 
-  animationColor: yellow200.rgb,
+  mutationAnimationColor: yellow200.rgb,
 
   get currentTextColor() {
     return cssVar('normalTextColor');

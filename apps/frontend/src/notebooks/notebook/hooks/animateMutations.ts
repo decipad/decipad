@@ -20,7 +20,7 @@ const animate = (node: Node) => {
     node.setAttribute(
       'style',
       `background-color: ${cssVar(
-        'animationColor'
+        'mutationAnimationColor'
       )}; transition: background-color 0.5s ease-in-out`
     );
     setTimeout(() => {

@@ -47,7 +47,7 @@ export const darkTheme: Record<
   ...setCssVar('normalTextColor', grey100.rgb),
   ...setCssVar('strongTextColor', white.rgb),
 
-  ...setCssVar('dark', offBlack.rgb),
+  ...setCssVar('iconColorDark', offBlack.rgb),
 
   ...setCssVar('errorDialogColor', red50.rgb),
   ...setCssVar('errorDialogWarning', orange700.rgb),
@@ -56,7 +56,7 @@ export const darkTheme: Record<
   ...setCssVar('bubbleColor', teal200.rgb),
   ...setCssVar('bubbleBackground', teal800.rgb),
 
-  ...setCssVar('animationColor', yellow700.rgb),
+  ...setCssVar('mutationAnimationColor', yellow700.rgb),
 
   ...setCssVar('currentTextColor', cssVar('normalTextColor')),
 
