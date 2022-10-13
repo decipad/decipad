@@ -75,7 +75,7 @@ const menuStyles = css({
 
 const menuHeaderStyles = css({
   ...p12Bold,
-  padding: '8px 15px',
+  padding: '11px 15px 9px',
   backgroundColor: '#f9fbff',
   textTransform: 'uppercase',
   borderRadius,
@@ -85,7 +85,6 @@ const menuHeaderStyles = css({
 });
 
 const menuBodyStyles = css({
-  padding: '8px 15px',
   background: '#fff',
   borderRadius,
   borderTopLeftRadius: 0,
