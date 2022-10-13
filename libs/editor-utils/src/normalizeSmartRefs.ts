@@ -18,7 +18,7 @@ import {
   setSelection,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { Path, Range } from 'slate';
+import { Location, Path, Point, Range } from 'slate';
 
 const tokenTypesAllowed = ['identifier', 'number'];
 
@@ -134,20 +134,26 @@ export const normalizeSmartRefs = (
             path: tokenStartPoint.path,
             offset: tokenStartPoint.offset + prevToken.text.length,
           };
-          removeNodes(editor, { at: path });
-          insertText(editor, newText, {
-            at: {
-              anchor: tokenStartPoint,
-              focus: tokenEndPoint,
-            },
-          });
-          setSelection(editor, { anchor: tokenEndPoint, focus: tokenEndPoint });
+          smartRefToText(editor, path, newText, tokenEndPoint);
           return true;
         }
       }
     }
   }
   return false;
+};
+
+export const smartRefToText = (
+  editor: MyEditor,
+  smartRefLocation: Location,
+  text: string,
+  textPoint: Point
+) => {
+  removeNodes(editor, { at: smartRefLocation });
+  insertText(editor, text, {
+    at: textPoint,
+  });
+  setSelection(editor, { anchor: textPoint, focus: textPoint });
 };
 
 const replaceTextWithSmartRef = (
