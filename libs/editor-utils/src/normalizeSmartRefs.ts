@@ -55,7 +55,6 @@ export const normalizeSmartRefs = (
           if (inside) {
             return false;
           }
-          console.log('XXXXXXXXXXXX', { textRange, token, start, end });
           replaceTextWithSmartRef(editor, textRange, blockId);
           return true;
         }
@@ -106,7 +105,7 @@ export const normalizeSmartRefs = (
       const [prevNode, prevPath] = prevEntry;
       const prevNodeStr = getNodeString(prevNode);
       const tokens = tokenize(prevNodeStr);
-      const prevToken = tokens[tokens.length-1];
+      const prevToken = tokens[tokens.length - 1];
 
       if (prevToken) {
         const nodeEndPoint = getEndPoint(editor, path);
