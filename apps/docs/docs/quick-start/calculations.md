@@ -39,7 +39,7 @@ $100 * 2
 $500 / 2
 ==> $250
 ```
-#### Exponentes 
+#### Exponents 
 ```deci live
 2 ** 3
 ==> 8
