@@ -2,7 +2,7 @@
 import { Domain } from './Domain';
 import { EMPTY_LIST, List } from './List';
 import { has_type } from './utils';
-import { Binding, make_binding, Val } from './Binding';
+import { Binding, is_binding, make_binding, Val } from './Binding';
 import { is_lvar, LogicVar } from './LogicVar';
 import { Constraint } from './Constraint';
 import { Frame } from './Frame';
@@ -18,18 +18,19 @@ export class Package {
   readonly store: List<Constraint>;
   readonly domains: List<Domain | Binding>;
 
-  constructor(f: Frame, cs: List<Constraint>, d: List<Domain>) {
+  constructor(f: Frame, cs: List<Constraint>, d: List<Domain | Binding>) {
     this.frame = f;
     this.store = cs;
     this.domains = d;
   }
 
-  lookup_binding_helper<T extends Binding>(
+  lookup_binding_helper<T extends ToStringable>(
     list: List<T>,
     variable: LogicVar
-  ): T | false {
+  ): Binding | false {
     if (list === EMPTY_LIST || list.is_empty()) return false;
-    else if (list.first.variable === variable) return list.first;
+    else if (is_binding(list.first) && list.first.variable === variable)
+      return list.first;
     else return this.lookup_binding_helper(getDefined(list.rest), variable);
   }
 

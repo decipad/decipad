@@ -1,9 +1,11 @@
 /* eslint-disable camelcase */
-import { Goal } from './Goal';
+import { getDefined } from '@decipad/utils';
 import type { List } from './List';
 import type { Package } from './Package';
 
-export type ConstraintFn = (...args: Array<unknown>) => Goal;
+export type ConstraintFn = (
+  ...args: Array<unknown>
+) => (p: Package) => Package | false;
 
 export type ConstraintStore = List<Constraint>;
 
@@ -44,7 +46,7 @@ export const run_constraints = (store: ConstraintStore, p0: Package) => {
     const c = cs.first;
     p = c.proc(p);
     if (p === false) return false;
-    cs = cs.rest;
+    cs = getDefined(cs.rest);
   }
   return p;
 };

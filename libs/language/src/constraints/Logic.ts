@@ -2,18 +2,19 @@
 import { inf, minus_inf } from './consts';
 import { get_domain, intersection, make_domain, REAL_DOMAIN } from './Domain';
 import { EMPTY_PACKAGE, Package } from './Package';
-import { make_constraint, run_constraints } from './Constraint';
-import { EMPTY_STREAM, make_stream, Stream } from './Stream';
+import { run_constraints } from './Constraint';
+import { EMPTY_STREAM, make_stream } from './Stream';
 import { is_lvar, LogicVar } from './LogicVar';
 import { make_binding, Val } from './Binding';
 import { Frame } from './Frame';
 import { is_logic_list, LogicList } from './LogicList';
+import { goal_construct } from './Goal';
 
 export const clpr = {
-  dom(x, min: number, max: number) {
+  dom(x: LogicVar, min: number, max: number) {
     return (p: Package) => {
       const d = make_domain(min, max);
-      const wx = p.walk(x);
+      // const wx = p.walk(x);
       const dx = get_domain(p, x);
       const di = intersection(dx, d);
       // di returns false when it fails
@@ -25,16 +26,16 @@ export const clpr = {
   add(x: LogicVar | Val, y: LogicVar | Val, z: LogicVar | Val) {
     return goal_construct(add_c, [x, y, z], '+');
   },
-  sub(x, y, z) {
+  sub(x: LogicVar | Val, y: LogicVar | Val, z: LogicVar | Val) {
     return clpr.add(z, y, x); // x-y=z is the same as x=z+y
   },
-  mul(x, y, z) {
+  mul(x: LogicVar | Val, y: LogicVar | Val, z: LogicVar | Val) {
     return goal_construct(mul_c, [x, y, z], '*');
   },
-  div(x, y, z) {
+  div(x: LogicVar | Val, y: LogicVar | Val, z: LogicVar | Val) {
     return clpr.mul(z, y, x); // x/y=z is the same as x=z*y
   },
-  less_equal(x, y) {
+  less_equal(x: LogicVar | Val, y: LogicVar | Val) {
     return goal_construct(less_equal_c, [x, y], '<=');
   },
   make_domain,
@@ -53,7 +54,7 @@ export const logic = {
   clpr,
 };
 
-export const less_equal_c = (x, y) => {
+export const less_equal_c = (x: LogicVar | Val, y: LogicVar | Val) => {
   return (p: Package) => {
     const wx = p.walk(x);
     const wy = p.walk(y);
@@ -104,7 +105,11 @@ export const add_c = (
   };
 };
 
-export const mul_c = (x, y, z) => {
+export const mul_c = (
+  x: LogicVar | Val,
+  y: LogicVar | Val,
+  z: LogicVar | Val
+) => {
   // X * Y = Z
   // z=x*y
   // x=z/y

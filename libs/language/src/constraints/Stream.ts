@@ -55,6 +55,10 @@ export class Stream<T extends ToStringable> {
     }
   }
 
+  flatMap<R extends Stream<T>>(f: MapFn<T, R>): R {
+    return this.map(f).flatten() as unknown as R;
+  }
+
   flatten(): Stream<T> {
     if (this.is_empty()) return this;
     else if (is_stream(this.first)) {

@@ -1,5 +1,6 @@
 /* eslint-disable camelcase */
 /* eslint-disable no-underscore-dangle */
+import { getDefined } from '@decipad/utils';
 import { win, fail, nil, eq } from './Logic';
 import { inf } from './consts';
 import { is_lvar, LogicVar } from './LogicVar';
@@ -10,7 +11,7 @@ import { ConstraintFn, make_constraint } from './Constraint';
 export type Goal = (f: Package) => Stream<Package>;
 
 export const goal_construct = <T>(
-  fn: ConstraintFn<T>,
+  fn: ConstraintFn,
   args: T[],
   name: string
 ) => {
@@ -35,14 +36,12 @@ export const or = (...args: Goal[]) => {
   return g;
 };
 
-export const conj = (g1: Goal, g2: Goal) => (f: Package) => {
-  const s1 = g1(f);
-  return s1
-    .map((f) => {
-      return g2(f);
-    })
-    .flatten();
-};
+export const conj =
+  (g1: Goal, g2: Goal) =>
+  (f: Package): Stream<Package> => {
+    const s1 = g1(f);
+    return s1.flatMap(g2);
+  };
 
 export const and = (...args: Goal[]): Goal => {
   if (args.length === 0) return win;
@@ -56,11 +55,9 @@ export const implies = (g1: Goal, g2: Goal, g3: Goal): Goal => {
     const s1 = g1(p);
     if (s1.is_empty()) return g3 ? g3(p) : win(p);
     else
-      return s1
-        .map((p) => {
-          return g2(p);
-        })
-        .flatten();
+      return s1.flatMap((p) => {
+        return g2(p);
+      });
   };
 };
 
@@ -73,7 +70,7 @@ export const between = (a: number, b: number, x: LogicVar): Goal => {
   else return disj(eq(x, a), between(a + 1, b, x));
 };
 
-export const run = (g, v1: LogicVar | LogicVar[], n = inf) => {
+export const run = (g: Goal, v1: LogicVar | LogicVar[], n = inf) => {
   // runs goal getting the first n results of variables
   // n is optional (n=n or infinity)
   // v is variable or array of variables
@@ -86,12 +83,12 @@ export const run = (g, v1: LogicVar | LogicVar[], n = inf) => {
     // get array of variables into result
     const vals = [];
     for (const v of vs) {
-      const v2 = frame.walk(v);
+      const v2 = frame.find(v);
       const _temp = is_lvar(v2) ? pack.get_value(v2) : v2;
       vals.push(_temp);
     }
     result.push(vals);
-    s = s.rest();
+    s = getDefined(s.rest)();
   }
   return result;
 };
