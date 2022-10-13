@@ -24,13 +24,15 @@ const triggerStyles = css({
 
 const linkStyles = css({
   textDecoration: 'none',
-  fontSize: 'inherit',
-  lineHeight: 'inherit',
+});
+
+const feedbackstyle = css({
+  gap: '0px',
 });
 
 interface CustomMenuItemProps
   extends Omit<ComponentProps<typeof MenuItem>, 'children'> {
-  description: string;
+  description?: string;
   title: string;
   to?: string;
 }
@@ -101,11 +103,7 @@ export const HelpMenu = ({
         description="Ask or share in the community"
       />
       <MenuSeparator />
-      <MenuItem>
-        <Link css={linkStyles} href={feedbackUrl}>
-          <span css={p14Medium}>Share feedback</span>
-        </Link>
-      </MenuItem>
+      <CustomMenuItem to={feedbackUrl} title="Share feedback" />
     </MenuList>
   );
 };
