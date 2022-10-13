@@ -1,6 +1,6 @@
 /* eslint-disable camelcase */
 import { inf, minus_inf } from './consts';
-import { get_domain, intersection, make_domain, REAL_DOMAIN } from './Domain';
+import { get_domain, intersection, make_domain } from './Domain';
 import { EMPTY_PACKAGE, Package } from './Package';
 import { run_constraints } from './Constraint';
 import { EMPTY_STREAM, make_stream } from './Stream';
@@ -10,48 +10,53 @@ import { Frame } from './Frame';
 import { is_logic_list, LogicList } from './LogicList';
 import { goal_construct } from './Goal';
 
-export const clpr = {
-  dom(x: LogicVar, min: number, max: number) {
-    return (p: Package) => {
-      const d = make_domain(min, max);
-      // const wx = p.walk(x);
-      const dx = get_domain(p, x);
-      const di = intersection(dx, d);
-      // di returns false when it fails
-      // in that case, the goal will fail
-      if (di) return win(p.extend_domain(x, di));
-      else return fail();
-    };
-  },
-  add(x: LogicVar | Val, y: LogicVar | Val, z: LogicVar | Val) {
-    return goal_construct(add_c, [x, y, z], '+');
-  },
-  sub(x: LogicVar | Val, y: LogicVar | Val, z: LogicVar | Val) {
-    return clpr.add(z, y, x); // x-y=z is the same as x=z+y
-  },
-  mul(x: LogicVar | Val, y: LogicVar | Val, z: LogicVar | Val) {
-    return goal_construct(mul_c, [x, y, z], '*');
-  },
-  div(x: LogicVar | Val, y: LogicVar | Val, z: LogicVar | Val) {
-    return clpr.mul(z, y, x); // x/y=z is the same as x=z*y
-  },
-  less_equal(x: LogicVar | Val, y: LogicVar | Val) {
-    return goal_construct(less_equal_c, [x, y], '<=');
-  },
-  make_domain,
-  intersection,
-  get_domain,
-  REAL_DOMAIN,
+export const dom = (x: LogicVar, min: number, max: number) => {
+  return (p: Package) => {
+    const d = make_domain(min, max);
+    // const wx = p.walk(x);
+    const dx = get_domain(p, x);
+    const di = intersection(dx, d);
+    // di returns false when it fails
+    // in that case, the goal will fail
+    if (di) return win(p.extend_domain(x, di));
+    else return fail();
+  };
 };
 
-export const logic = {
-  dom: clpr.dom,
-  add: clpr.add,
-  sub: clpr.sub,
-  mul: clpr.mul,
-  div: clpr.div,
-  less_equal: clpr.less_equal,
-  clpr,
+export const add = (
+  x: LogicVar | Val,
+  y: LogicVar | Val,
+  z: LogicVar | Val
+) => {
+  return goal_construct(add_c, [x, y, z], '+');
+};
+
+export const sub = (
+  x: LogicVar | Val,
+  y: LogicVar | Val,
+  z: LogicVar | Val
+) => {
+  return add(z, y, x); // x-y=z is the same as x=z+y
+};
+
+export const mul = (
+  x: LogicVar | Val,
+  y: LogicVar | Val,
+  z: LogicVar | Val
+) => {
+  return goal_construct(mul_c, [x, y, z], '*');
+};
+
+export const div = (
+  x: LogicVar | Val,
+  y: LogicVar | Val,
+  z: LogicVar | Val
+) => {
+  return mul(z, y, x); // x/y=z is the same as x=z*y
+};
+
+export const less_equal = (x: LogicVar | Val, y: LogicVar | Val) => {
+  return goal_construct(less_equal_c, [x, y], '<=');
 };
 
 export const less_equal_c = (x: LogicVar | Val, y: LogicVar | Val) => {

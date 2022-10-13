@@ -9,8 +9,6 @@ import { Package } from './Package';
 	domains (for clp)
 */
 
-export const REAL_DOMAIN = make_domain(minus_inf, inf);
-
 export class Domain {
   readonly min: number;
   readonly max: number;
@@ -96,6 +94,8 @@ export function intersection(d1: Domain, d2: Domain) {
   if (max < min) return false;
   return make_domain(min, max);
 }
+
+export const REAL_DOMAIN = make_domain(minus_inf, inf);
 
 export function get_domain(pack: Package, x: LogicVar | Val) {
   if (is_lvar(x)) {
