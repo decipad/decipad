@@ -22,5 +22,5 @@ If you're importing from Google Sheets, make sure your document is public.
 
 Connect a Decipad table directly to a Google Sheet or CSV table, so your notebook is always up-to-date with these sources.
 
-* To **connect to live data**, paste the Google Sheet or CSV link into your notebok and select `Connect`. <br></br>
+* To **connect to live data**, paste the Google Sheet or CSV link into your notebook and select `Connect`. <br></br>
 If you're connecting to Google Sheets, make sure your document is public.
