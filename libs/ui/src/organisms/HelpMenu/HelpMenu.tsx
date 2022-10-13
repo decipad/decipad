@@ -26,9 +26,6 @@ const linkStyles = css({
   textDecoration: 'none',
 });
 
-const feedbackstyle = css({
-  gap: '0px',
-});
 
 interface CustomMenuItemProps
   extends Omit<ComponentProps<typeof MenuItem>, 'children'> {
