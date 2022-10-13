@@ -22,7 +22,8 @@ describe('normalize smart refs', () => {
     const srCount = (await page.$$('span[data-slate-node="element"]')).length;
     expect(srCount).toBe(1); // from previous test
     await createCalculationBlockBelow('y = var');
-    const newSrCount = (await page.$$('span[data-slate-node="element"]')).length;
+    const newSrCount = (await page.$$('span[data-slate-node="element"]'))
+      .length;
     expect(newSrCount).toBe(1); // no new smart refs
   });
 
@@ -48,7 +49,7 @@ describe('normalize smart refs', () => {
     await createCalculationBlockBelow('w = var ');
     const srCount = (await page.$$('span[data-slate-node="element"]')).length;
 
-    await keyPress('Backspace')
+    await keyPress('Backspace');
     await page.keyboard.type('3 ');
     const newSrCount = (await page.$$('span[data-slate-node="element"]'))
       .length;

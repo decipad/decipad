@@ -1,4 +1,4 @@
-import { ElementHandle, Locator } from 'playwright-core';
+import { Locator } from 'playwright-core';
 import waitForExpect from 'wait-for-expect';
 import { cleanText } from '../utils';
 
