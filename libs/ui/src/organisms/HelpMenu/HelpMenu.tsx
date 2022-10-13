@@ -26,7 +26,6 @@ const linkStyles = css({
   textDecoration: 'none',
 });
 
-
 interface CustomMenuItemProps
   extends Omit<ComponentProps<typeof MenuItem>, 'children'> {
   description?: string;
