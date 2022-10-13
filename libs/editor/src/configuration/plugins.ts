@@ -145,7 +145,7 @@ export const plugins = (
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
       createNavigationPlugin(),
-      createSmartRefPlugin(computer),
+      createSmartRefPlugin(),
 
       // language
       ...createEvalPlugin(computer),
