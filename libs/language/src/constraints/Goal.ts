@@ -1,24 +1,41 @@
-import { Frame } from './Frame';
-import { logic, win, fail, nil, eq } from './Logic';
+/* eslint-disable camelcase */
+/* eslint-disable no-underscore-dangle */
+import { win, fail, nil, eq } from './Logic';
 import { inf } from './consts';
 import { is_lvar, LogicVar } from './LogicVar';
 import { Package } from './Package';
+import { Stream } from './Stream';
+import { ConstraintFn, make_constraint } from './Constraint';
 
-type Goal = (f: Frame) => Frame;
+export type Goal = (f: Package) => Stream<Package>;
+
+export const goal_construct = <T>(
+  fn: ConstraintFn<T>,
+  args: T[],
+  name: string
+) => {
+  const c = make_constraint(fn, args, name);
+  return (p: Package) => {
+    const pc = p.extend_constraint(c);
+    const p2 = c.proc(pc);
+    if (p2) return win(p2);
+    else return fail();
+  };
+};
 
 export const disj =
   (g1: Goal, g2: Goal): Goal =>
-  (f: Frame) =>
+  (f: Package) =>
     g1(f).append(g2(f));
 
-export const or = (...args) => {
+export const or = (...args: Goal[]) => {
   if (args.length === 0) return fail;
   if (args.length === 1) return args[0];
   const g = disj(args[0], or(...args.slice(1)));
   return g;
 };
 
-export const conj = (g1: Goal, g2: Goal) => (f: Frame) => {
+export const conj = (g1: Goal, g2: Goal) => (f: Package) => {
   const s1 = g1(f);
   return s1
     .map((f) => {
@@ -27,13 +44,13 @@ export const conj = (g1: Goal, g2: Goal) => (f: Frame) => {
     .flatten();
 };
 
-export const and = (...args: Goal[]) => {
+export const and = (...args: Goal[]): Goal => {
   if (args.length === 0) return win;
   if (args.length === 1) return args[0];
   return conj(args[0], and(...args.slice(1)));
 };
 
-export const implies = (g1: Goal, g2: Goal, g3: Goal) => {
+export const implies = (g1: Goal, g2: Goal, g3: Goal): Goal => {
   // g1 -> g2 ; g3
   return (p: Package) => {
     const s1 = g1(p);
@@ -51,13 +68,9 @@ export const implies = (g1: Goal, g2: Goal, g3: Goal) => {
 	non-fundamental goals
 */
 
-const _between = (a: number, b: number, x) => {
+export const between = (a: number, b: number, x: LogicVar): Goal => {
   if (a > b) return fail;
-  else return disj(logic.eq(x, a), between(a + 1, b, x));
-};
-
-export const between = (a: number, b: number, x) => {
-  return _between(a, b, x);
+  else return disj(eq(x, a), between(a + 1, b, x));
 };
 
 export const run = (g, v1: LogicVar | LogicVar[], n = inf) => {
@@ -74,7 +87,7 @@ export const run = (g, v1: LogicVar | LogicVar[], n = inf) => {
     const vals = [];
     for (const v of vs) {
       const v2 = frame.walk(v);
-      const _temp = is_lvar(v2) ? get_value(v2) : v2;
+      const _temp = is_lvar(v2) ? pack.get_value(v2) : v2;
       vals.push(_temp);
     }
     result.push(vals);

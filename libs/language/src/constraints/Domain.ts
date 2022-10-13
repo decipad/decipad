@@ -1,6 +1,8 @@
 /* eslint-disable camelcase */
 
+import { Val } from './Binding';
 import { inf, minus_inf } from './consts';
+import { is_lvar, LogicVar } from './LogicVar';
 import { Package } from './Package';
 
 /*
@@ -10,8 +12,8 @@ import { Package } from './Package';
 export const REAL_DOMAIN = make_domain(minus_inf, inf);
 
 export class Domain {
-  min: number;
-  max: number;
+  readonly min: number;
+  readonly max: number;
 
   constructor(min: number, max: number) {
     this.min = min;
@@ -95,8 +97,8 @@ export function intersection(d1: Domain, d2: Domain) {
   return make_domain(min, max);
 }
 
-export function get_domain(pack: Package, x) {
-  if (logic.is_lvar(x)) {
+export function get_domain(pack: Package, x: LogicVar | Val) {
+  if (is_lvar(x)) {
     const d = pack.lookup_domain_binding(x);
     if (!d) return REAL_DOMAIN;
     return d.val;

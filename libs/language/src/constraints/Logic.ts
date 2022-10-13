@@ -2,23 +2,12 @@
 import { inf, minus_inf } from './consts';
 import { get_domain, intersection, make_domain, REAL_DOMAIN } from './Domain';
 import { EMPTY_PACKAGE, Package } from './Package';
-import { make_constraint, run_constraints } from './Constraint'
+import { make_constraint, run_constraints } from './Constraint';
 import { EMPTY_STREAM, make_stream, Stream } from './Stream';
 import { is_lvar, LogicVar } from './LogicVar';
-import { make_binding } from './Binding';
+import { make_binding, Val } from './Binding';
 import { Frame } from './Frame';
 import { is_logic_list, LogicList } from './LogicList';
-
-const goal_construct = (fn, args, name) {
-  const c = make_constraint(fn, args, name);
-  return (p: Package) => {
-    const pc = p.extend_constraint(c);
-    const p2 = c.proc(pc);
-    if (p2) return logic.win(p2);
-    else return logic.fail();
-  };
-}
-
 
 export const clpr = {
   dom(x, min: number, max: number) {
@@ -29,11 +18,11 @@ export const clpr = {
       const di = intersection(dx, d);
       // di returns false when it fails
       // in that case, the goal will fail
-      if (di) return logic.win(p.extend_domain(x, di));
-      else return logic.fail();
+      if (di) return win(p.extend_domain(x, di));
+      else return fail();
     };
   },
-  add(x, y, z) {
+  add(x: LogicVar | Val, y: LogicVar | Val, z: LogicVar | Val) {
     return goal_construct(add_c, [x, y, z], '+');
   },
   sub(x, y, z) {
@@ -54,7 +43,6 @@ export const clpr = {
   REAL_DOMAIN,
 };
 
-
 export const logic = {
   dom: clpr.dom,
   add: clpr.add,
@@ -63,11 +51,10 @@ export const logic = {
   div: clpr.div,
   less_equal: clpr.less_equal,
   clpr,
-}
-
+};
 
 export const less_equal_c = (x, y) => {
-  return (p) => {
+  return (p: Package) => {
     const wx = p.walk(x);
     const wy = p.walk(y);
     const dx = get_domain(p, wx);
@@ -84,7 +71,11 @@ export const less_equal_c = (x, y) => {
   };
 };
 
-export const add_c = (x, y, z) => {
+export const add_c = (
+  x: LogicVar | Val,
+  y: LogicVar | Val,
+  z: LogicVar | Val
+) => {
   // X + Y = Z
   // z=x+y
   // x=z-y
@@ -142,58 +133,59 @@ export const mul_c = (x, y, z) => {
   };
 };
 
-export const nil = EMPTY_PACKAGE //a goal needs a package; therefore it initially receives 'nil' (the first package)
+export const nil = EMPTY_PACKAGE; // a goal needs a package; therefore it initially receives 'nil' (the first package)
 
-
-export const unify = (a: LogicVar | LogicList, b: LogicVar | LogicList, frame: Frame | false): Frame | false => {
-	if(frame===false)
-		return false
-	a = frame.walk(a)
-	b = frame.walk(b)
-	if(a===b)
-		return frame
-	else if(is_lvar(a)) //is variable
-		return frame.extend(make_binding(a,b))
-	else if(is_lvar(b)) //is variable
-		return frame.extend(make_binding(b,a))
-	else if(is_logic_list(a) && is_logic_list(b)) { //are both lists
-		//match two arrays
-		if(a.length!==b.length) return false;
-		for(var i=0;i<a.length;++i) {
-			frame = unify(a[i], b[i], frame)
-		}
-		return frame
-	}
-	else return false
-}
+export const unify = (
+  a: LogicVar | LogicList | Val,
+  b: LogicVar | LogicList | Val,
+  frame: Frame | false
+): Frame | false => {
+  if (frame === false) return false;
+  a = frame.find(a);
+  b = frame.find(b);
+  if (a === b) return frame;
+  else if (is_lvar(a))
+    // is variable
+    return frame.extend(make_binding(a, b));
+  else if (is_lvar(b))
+    // is variable
+    return frame.extend(make_binding(b, a));
+  else if (is_logic_list(a) && is_logic_list(b)) {
+    // are both lists
+    // match two arrays
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; ++i) {
+      frame = unify(a[i], b[i], frame);
+    }
+    return frame;
+  } else return false;
+};
 
 /*
 	a goal/relation takes a package and returns a stream of packages (an empty stream stands for a 'fail'/'false' goal)
 */
 
-export const eq = (a, b) => { //'goal' version of unify
-	return (p: Package) => {
-		var f = p.frame
-		var f2 = unify(a, b, f)
-		if(f2) {
-			//if(f!=f2 && !p.domains.is_empty() && (!intersection(get_domain(p, a), get_domain(p, b)))) //take care of constraints
-				//return logic.fail()
-			var p2 = p.set_frame(f2)
-			if(f==f2 || p.store.is_empty())
-				return win(p2)
-			//check constraints first
-			var p3 = run_constraints(p2.store, p2)
-			if(p3)
-				return win(p3)
-			else
-				return fail()
-		}
-		else
-			return fail()
-	}
-}
+export const eq = (
+  a: LogicVar | LogicList | Val,
+  b: LogicVar | LogicList | Val
+) => {
+  // 'goal' version of unify
+  return (p: Package) => {
+    const f = p.frame;
+    const f2 = unify(a, b, f);
+    if (f2) {
+      // if(f!=f2 && !p.domains.is_empty() && (!intersection(get_domain(p, a), get_domain(p, b)))) //take care of constraints
+      // return logic.fail()
+      const p2 = p.set_frame(f2);
+      if (f === f2 || p.store.is_empty()) return win(p2);
+      // check constraints first
+      const p3 = run_constraints(p2.store, p2);
+      if (p3) return win(p3);
+      else return fail();
+    } else return fail();
+  };
+};
 
-export const win = (pack: Package) => make_stream(pack||nil);
+export const win = (pack: Package) => make_stream(pack || nil);
 
-export const fail = () => EMPTY_STREAM
-
+export const fail = () => EMPTY_STREAM;

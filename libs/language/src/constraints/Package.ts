@@ -2,57 +2,62 @@
 import { Domain } from './Domain';
 import { EMPTY_LIST, List } from './List';
 import { has_type } from './utils';
-import { make_binding } from './Binding';
+import { Binding, make_binding, Val } from './Binding';
 import { is_lvar, LogicVar } from './LogicVar';
 import { Constraint } from './Constraint';
 import { Frame } from './Frame';
+import { getDefined } from '../utils';
+import { ToStringable } from './types';
 
-export const is_package = <T>(v: unknown): v is List<T> =>
+export const is_package = <T extends ToStringable>(v: unknown): v is List<T> =>
   has_type(v, 'package');
 
 export class Package {
   readonly type = 'package';
-  frame: Frame;
-  store: Store;
-  domains: List<Domain>;
+  readonly frame: Frame;
+  readonly store: List<Constraint>;
+  readonly domains: List<Domain | Binding>;
 
-  constructor(f: Frame, cs: List, d: List<Domain>) {
+  constructor(f: Frame, cs: List<Constraint>, d: List<Domain>) {
     this.frame = f;
     this.store = cs;
     this.domains = d;
   }
 
-  lookup_binding_helper(frame: List, variable) {
-    if (frame === EMPTY_LIST) return false;
-    else if (frame.first.variable === variable) return frame.first;
-    else return this.lookup_binding_helper(frame.rest, variable);
+  lookup_binding_helper<T extends Binding>(
+    list: List<T>,
+    variable: LogicVar
+  ): T | false {
+    if (list === EMPTY_LIST || list.is_empty()) return false;
+    else if (list.first.variable === variable) return list.first;
+    else return this.lookup_binding_helper(getDefined(list.rest), variable);
   }
 
-  lookup_binding(variable) {
+  lookup_binding(variable: LogicVar) {
     return this.lookup_binding_helper(this.frame, variable);
   }
 
-  lookup_domain_binding(variable) {
+  lookup_domain_binding(variable: LogicVar): Binding | false {
     return this.lookup_binding_helper(this.domains, variable);
   }
 
-  is_empty(arguments) {
-    return this.frame.is_empty(arguments);
+  is_empty() {
+    return this.frame.is_empty();
   }
 
   set_frame(f: Frame) {
     return make_package(f, this.store, this.domains);
   }
 
-  extend_binding(variable: LogicVar, val) {
+  extend_binding(variable: LogicVar, val: Val) {
     return make_package(
-      this.frame.extend(make_binding(variable, val), this.store, this.domains),
+      this.frame.extend(make_binding(variable, val)),
       this.store,
       this.domains
     );
   }
 
-  extend_domain(v, d: Domain): Package {
+  extend_domain(v: Val, d: Domain): Package {
     if (d.min === d.max) {
       if (is_lvar(v)) return this.extend_binding(v, d.min);
       else return this;
@@ -68,8 +73,8 @@ export class Package {
     return make_package(this.frame, this.store.extend(c), this.domains);
   }
 
-  extend(arguments) {
-    return make_package(this.frame.extend(arguments), this.store, this.domains);
+  extend(binding: Binding) {
+    return make_package(this.frame.extend(binding), this.store, this.domains);
   }
 
   toString() {
@@ -91,20 +96,31 @@ export class Package {
   // walk(x, |x=y|) ==> y
   // walk(x, |x=y;y=w;w=2|) ==> 2
   // walk(x, |w=y|) ==> x
-  walk(variable: LogicVar) {
-    return this.frame.walk(variable);
+  walk(variable: LogicVar | Val) {
+    return this.frame.find(variable);
   }
 
-  get_value(variable: LogicVar) {
-    const result = this.lookup_binding(variable).val;
-    if (typeof result === 'undefined')
-      return this.lookup_domain_binding(variable).val;
-    else return result;
+  get_value(variable: LogicVar): Val | undefined {
+    const result = this.lookup_binding(variable);
+    if (result) {
+      return result.val;
+    } else {
+      const inDomain = this.lookup_domain_binding(variable);
+      return inDomain ? inDomain.val : undefined;
+    }
   }
 }
 
-export const EMPTY_PACKAGE = new Package(EMPTY_LIST, EMPTY_LIST, EMPTY_LIST);
+export const EMPTY_PACKAGE = new Package(
+  EMPTY_LIST as Frame,
+  EMPTY_LIST,
+  EMPTY_LIST
+);
 
-export const make_package = (f: Frame, cs, ds: List<Domain>) => {
+export const make_package = (
+  f: Frame,
+  cs: List<Constraint>,
+  ds: List<Domain | Binding>
+) => {
   return new Package(f, cs, ds);
 };

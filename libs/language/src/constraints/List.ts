@@ -1,20 +1,25 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable camelcase */
 /* eslint-disable @typescript-eslint/no-this-alias */
 import { getDefined } from '@decipad/utils';
-import { logic } from './Logic';
+import { ToStringable } from './types';
 import { has_type } from './utils';
+import { Binding, is_binding, Val } from './Binding';
+import { LogicVar, is_lvar } from './LogicVar';
 
 type IteratorFn<T> = (a: T) => unknown;
+type MapFn<T, R> = (a: T) => R;
 type ReducerFn<T> = (initial: T, other: T) => T;
 
-export const is_list = <T>(v: unknown): v is List<T> => has_type(v, 'list');
+export const is_list = <T extends ToStringable>(v: unknown): v is List<T> =>
+  has_type(v, 'list');
 
-export class List<T> {
+export class List<T extends ToStringable> {
   readonly type = 'list';
   first: T;
   rest: List<T> | undefined;
 
-  constructor(a: T, b: List<R> | undefined) {
+  constructor(a: T, b: List<T> | undefined) {
     this.first = a;
     this.rest = b;
   }
@@ -23,16 +28,16 @@ export class List<T> {
     return typeof s.rest === 'undefined';
   }
 
-  append(s2) {
+  append(s2: List<T>): List<T> {
     const s1 = this;
     if (s1.is_empty()) return s2;
     else return make_list(s1.first, s1.append(s2));
   }
 
-  interleave(s2) {
+  interleave(s2: List<T>): List<T> {
     const s1 = this;
     if (s1.is_empty()) return s2;
-    else return make_list(s1.first, s2.interleave(s1.rest));
+    else return make_list(s1.first, s2.interleave(getDefined(s1.rest)));
   }
 
   forEach(f: IteratorFn<T>): void {
@@ -51,24 +56,24 @@ export class List<T> {
     }
   }
 
-  map(f: Fn<T>): Stream<T> {
-    if (this.is_empty()) return EMPTY_STREAM;
+  map<R extends ToStringable>(f: MapFn<T, R>): List<R> {
+    if (this.is_empty()) return EMPTY_LIST;
     else {
       const _rest = getDefined(this.rest).map(f);
       return make_list(f(this.first), _rest);
     }
   }
 
-  extend(val: T) {
+  extend(val: T): List<T> {
     return make_list(val, this);
   }
 
   toString() {
     let str = '|';
-    let s: List<T> | undefined = this;
+    let s: List<T> = this;
     while (!s.is_empty()) {
-      str += s.first.toString() + (s.rest.is_empty() ? '' : '; ');
-      s = s.rest;
+      str += s.first.toString() + (getDefined(s.rest).is_empty() ? '' : '; ');
+      s = getDefined(s.rest);
     }
     str += '|';
     return str;
@@ -89,10 +94,23 @@ export class List<T> {
     } while (l && !l.is_empty());
     return undefined;
   }
+
+  find(variable: LogicVar | Val): Binding['val'] | undefined {
+    if (is_lvar(variable)) {
+      return this.walk<Binding>((binding: T) =>
+        is_binding(binding) && binding.variable === variable
+          ? binding.val
+          : undefined
+      );
+    }
+    return variable;
+  }
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const EMPTY_LIST = new List<any>(undefined, undefined);
 
-export const make_list = <T>(a: T, b: List<T> = EMPTY_LIST) =>
-  new List<T>(a, b);
+export const make_list = <T extends ToStringable>(
+  a: T,
+  b: List<T> = EMPTY_LIST
+): List<T> => new List<T>(a, b);

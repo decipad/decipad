@@ -1,14 +1,16 @@
 /* eslint-disable camelcase */
 import { getDefined } from '@decipad/utils';
+import { ToStringable } from './types';
 import { has_type } from './utils';
 
 type MapFn<T, R> = (a: T) => R;
 type IteratorFn<T> = (a: T) => unknown;
 type ReducerFn<T> = (initial: T, other: T) => T;
 
-const is_stream = <T>(o: unknown): o is Stream<T> => has_type(o, 'stream');
+const is_stream = <T extends ToStringable>(o: unknown): o is Stream<T> =>
+  has_type(o, 'stream');
 
-export class Stream<T> {
+export class Stream<T extends ToStringable> {
   type = 'stream';
   first: T;
   rest: (() => Stream<T>) | undefined;
@@ -24,31 +26,28 @@ export class Stream<T> {
   }
 
   iterate(f: IteratorFn<T>, j = 0, i = 0): void {
-    const s = this;
-    if (i < j && !s.is_empty()) {
-      f(s.first);
-      getDefined(s.rest)().iterate(f, j, i + 1);
+    if (i < j && !this.is_empty()) {
+      f(this.first);
+      getDefined(this.rest)().iterate(f, j, i + 1);
     }
   }
 
   forEach(f: IteratorFn<T>) {
-    const s = this;
-    if (!s.is_empty()) {
-      f(s.first);
-      getDefined(s.rest)().iterate(f);
+    if (!this.is_empty()) {
+      f(this.first);
+      getDefined(this.rest)().iterate(f);
     }
   }
 
   foldr(f: ReducerFn<T>, initial: T): T {
-    const s = this;
-    if (s.is_empty()) {
+    if (this.is_empty()) {
       return initial;
     } else {
-      return f(s.first, getDefined(s.rest)().foldr(f, initial));
+      return f(this.first, getDefined(this.rest)().foldr(f, initial));
     }
   }
 
-  map<R>(f: MapFn<T, R>): Stream<R> {
+  map<R extends ToStringable>(f: MapFn<T, R>): Stream<R> {
     if (this.is_empty()) return EMPTY_STREAM;
     else {
       const rest = getDefined(this.rest)().map(f);
@@ -56,17 +55,17 @@ export class Stream<T> {
     }
   }
 
-  flatten() {
+  flatten(): Stream<T> {
     if (this.is_empty()) return this;
-    else if (is_stream(s.first)) {
+    else if (is_stream(this.first)) {
       const s1 = this.first;
       const s2 = getDefined(this.rest)();
-      return s1.append(s2.flatten());
+      return s1.append(s2.flatten()) as Stream<T>;
     } else
       return make_stream(this.first).append(getDefined(this.rest)().flatten());
   }
 
-  append(s2: Stream<T>) {
+  append(s2: Stream<T>): Stream<T> {
     if (this.is_empty()) return s2;
     else
       return make_stream(this.first, () => {
@@ -74,7 +73,7 @@ export class Stream<T> {
       });
   }
 
-  interleave(s2) {
+  interleave(s2: Stream<T>): Stream<T> {
     if (this.is_empty()) return s2;
     else
       return make_stream(this.first, () => {
@@ -82,16 +81,17 @@ export class Stream<T> {
       });
   }
 
-  extend(val) {
+  extend(val: T): Stream<T> {
     return make_stream(val, () => this);
   }
 
   toString() {
     let str = '(';
-    let s = this;
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    let s: Stream<T> = this;
     while (!s.is_empty()) {
-      str += s.first.toString() + (s.rest().is_empty() ? '' : ', ');
-      s = s.rest();
+      str += s.first.toString() + (getDefined(s.rest)().is_empty() ? '' : ', ');
+      s = getDefined(s.rest)();
     }
     str += ')';
     return str;
@@ -104,5 +104,7 @@ export class Stream<T> {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const EMPTY_STREAM = new Stream<any>(undefined, undefined);
 
-export const make_stream = <T>(a: T, b: () => Stream<T> = () => EMPTY_STREAM) =>
-  new Stream(a, b);
+export const make_stream = <T extends ToStringable>(
+  a: T,
+  b: () => Stream<T> = () => EMPTY_STREAM
+): Stream<T> => new Stream(a, b);

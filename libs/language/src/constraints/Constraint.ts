@@ -1,8 +1,9 @@
 /* eslint-disable camelcase */
-import { List } from './List';
-import { Package } from './Package';
+import { Goal } from './Goal';
+import type { List } from './List';
+import type { Package } from './Package';
 
-export type ConstraintFn = (args: unknown) => unknown;
+export type ConstraintFn = (...args: Array<unknown>) => Goal;
 
 export type ConstraintStore = List<Constraint>;
 
@@ -11,9 +12,9 @@ export class Constraint {
   args: unknown[];
   name: string;
 
-  constructor(fn: ConstraintFn, args, name: string) {
+  constructor(fn: ConstraintFn, args: unknown[] = [], name = '') {
     this.fn = fn;
-    this.args = args || [];
+    this.args = args;
     this.name = name || '';
   }
 
@@ -23,22 +24,21 @@ export class Constraint {
 
   // calls constraint
   // c->proc takes a package and returns a modified package or false
-  proc(p: Package) {
-    const f = this.fn.apply(null, this.args);
-    return f(p);
+  proc(p: Package): Package | false {
+    return this.fn(...this.args)(p);
   }
 }
 
-export const make_constraint = (
+export const make_constraint = <T>(
   fn: ConstraintFn,
-  args: unknown[],
+  args: T[],
   name: string
 ) => {
   return new Constraint(fn, args, name);
 };
 
-export const run_constraints = (store: ConstraintStore, p0) => {
-  let p = p0;
+export const run_constraints = (store: ConstraintStore, p0: Package) => {
+  let p: Package | false = p0;
   let cs = store;
   while (!cs.is_empty()) {
     const c = cs.first;

@@ -5,7 +5,7 @@ import { LogicVar } from './LogicVar';
 export const is_binding = (v: unknown): v is Binding => has_type(v, 'list');
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Val = any;
+export type Val = any;
 
 export class Binding {
   readonly type = 'binding';
@@ -25,7 +25,5 @@ export class Binding {
   }
 }
 
-export const make_binding = (variable: LogicVar, val: Val) => {
-  const b = new Binding(variable, val);
-  return b;
-};
+export const make_binding = (variable: LogicVar, val: Val) =>
+  new Binding(variable, val);
