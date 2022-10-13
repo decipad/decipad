@@ -19,7 +19,7 @@ Alternatively, to add a block with the keyboard, open up the block menu by typin
 
 All blocks can be rearranged in the notebook.
 
-To **mode a block** on your notebook:
+To **move a block** on your notebook:
 1. Hover the block you want to move,
 2. Hold the **`⋮⋮`** button that appears on the left and move the block to the place you desire. See where the block can be placed when a blue line appears.
 3. Let go of the drag handle when you find a new spot for your block.

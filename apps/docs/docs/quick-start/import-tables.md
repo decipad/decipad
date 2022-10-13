@@ -15,7 +15,7 @@ Copy and paste tables from the web or any document directly to your Decipad Note
 ## Import Data From a Google Sheet or CSV Link
 Create a Decipad Table from a Google Sheet or CSV table using just their link.
 
-* To **import data from a link** paste the Google Sheet or CSV link into your notebook and select `Import`. <br></br>
+* To **import data from a link**, paste the Google Sheet or CSV link into your notebook and select `Import`. <br></br>
 If you're importing from Google Sheets, make sure your document is public.
 
 ## Connect to Live Data Sources
