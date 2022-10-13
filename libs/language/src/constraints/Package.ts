@@ -2,9 +2,8 @@
 import { Domain } from './Domain';
 import { EMPTY_LIST, List } from './List';
 import { has_type } from './utils';
-import { logic } from './Logic';
 import { make_binding } from './Binding';
-import { is_lvar } from './LogicVar';
+import { is_lvar, LogicVar } from './LogicVar';
 import { Constraint } from './Constraint';
 import { Frame } from './Frame';
 
@@ -41,11 +40,11 @@ export class Package {
     return this.frame.is_empty(arguments);
   }
 
-  set_frame(f: List<T>) {
+  set_frame(f: Frame) {
     return make_package(f, this.store, this.domains);
   }
 
-  extend_binding(variable, val) {
+  extend_binding(variable: LogicVar, val) {
     return make_package(
       this.frame.extend(make_binding(variable, val), this.store, this.domains),
       this.store,
@@ -92,16 +91,14 @@ export class Package {
   // walk(x, |x=y|) ==> y
   // walk(x, |x=y;y=w;w=2|) ==> 2
   // walk(x, |w=y|) ==> x
-  walk(variable) {
+  walk(variable: LogicVar) {
     return this.frame.walk(variable);
   }
 
-  get_value(variable) {
-    const pack = this;
-    if (!logic.is_lvar(variable)) return variable;
-    const result = pack.lookup_binding(variable).val;
+  get_value(variable: LogicVar) {
+    const result = this.lookup_binding(variable).val;
     if (typeof result === 'undefined')
-      return pack.lookup_domain_binding(variable).val;
+      return this.lookup_domain_binding(variable).val;
     else return result;
   }
 }

@@ -77,6 +77,18 @@ export class List<T> {
   write() {
     console.log(this.toString());
   }
+
+  walk<R>(fn: (v: T) => R | undefined): R | undefined {
+    let l: List<T> | undefined = this;
+    do {
+      const last = fn(this.first);
+      if (last != null) {
+        return last;
+      }
+      l = this.rest;
+    } while (l && !l.is_empty());
+    return undefined;
+  }
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

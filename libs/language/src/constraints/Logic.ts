@@ -2,8 +2,8 @@
 import { inf, minus_inf } from './consts';
 import { get_domain, intersection, make_domain, REAL_DOMAIN } from './Domain';
 import { EMPTY_PACKAGE, Package } from './Package';
-import { make_constraint } from './Constraint'
-import { Stream } from './Stream';
+import { make_constraint, run_constraints } from './Constraint'
+import { EMPTY_STREAM, make_stream, Stream } from './Stream';
 import { is_lvar } from './LogicVar';
 import { make_binding } from './Binding';
 import { Frame } from './Frame';
@@ -171,80 +171,36 @@ export const unify = (a, b, frame: Frame | false): Frame | false {
 	a goal/relation takes a package and returns a stream of packages (an empty stream stands for a 'fail'/'false' goal)
 */
 
-logic.eq = function (a, b) { //'goal' version of unify
-	return function(p) {
+export const eq = (a, b) => { //'goal' version of unify
+	return (p: Package) => {
 		var f = p.frame
-		var f2 = logic.unify(a, b, f)
+		var f2 = unify(a, b, f)
 		if(f2) {
 			//if(f!=f2 && !p.domains.is_empty() && (!intersection(get_domain(p, a), get_domain(p, b)))) //take care of constraints
 				//return logic.fail()
 			var p2 = p.set_frame(f2)
 			if(f==f2 || p.store.is_empty())
-				return logic.win(p2)
+				return win(p2)
 			//check constraints first
 			var p3 = run_constraints(p2.store, p2)
 			if(p3)
-				return logic.win(p3)
+				return win(p3)
 			else
-				return logic.fail()
+				return fail()
 		}
 		else
-			return logic.fail()
+			return fail()
 	}
 }
 
-logic.win = function (pack) { return logic.make_stream(pack||logic.nil) }
-logic.fail = function (pack) { return EMPTY_STREAM }
+export const win = (pack: Package) => make_stream(pack||nil);
+
+export const fail = () => EMPTY_STREAM
 
 /*
 	some functions that operate on goals
 */
 
-logic.disj = function (g1, g2) {
-	return function(f) {
-		return g1(f).append(g2(f))
-	}
-}
-logic.or = function() {
-	args = Array.prototype.slice.call(arguments)
-	if(args.length===0)
-		return logic.fail
-	if(args.length===1)
-		return args[0]
-	var g = logic.disj(args[0], logic.or.apply(null, args.slice(1)))
-	return g
-}
-
-
-logic.conj = function (g1, g2) {
-	return function(f) {
-		var s1 = g1(f)
-		return s1.map(function(f) {
-			return g2(f)
-		}).flatten();
-	}
-}
-logic.and = function() {
-	args = Array.prototype.slice.call(arguments)
-	if(args.length===0)
-		return logic.win
-	if(args.length===1)
-		return args[0]
-	var g = logic.conj(args[0], logic.and.apply(null, args.slice(1)))
-	return g
-}
-
-logic.implies = function (g1,g2,g3) { //g1 -> g2 ; g3
-	return function(p) {
-		var s1 = g1(p)
-		if(s1.is_empty())
-			return g3?g3(p):logic.win(p)
-		else
-			return s1.map(function(p) {
-				return g2(p)
-			}).flatten();
-	}
-}
 
 /*
 	non-fundamental goals
