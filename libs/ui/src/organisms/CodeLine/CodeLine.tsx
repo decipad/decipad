@@ -32,10 +32,10 @@ const codeLineStyles = (
           border: `1px solid ${cssVar('strongHighlightColor')}`,
 
           backgroundColor: cssVar('highlightColor'),
-          padding: '4px 10px',
+          padding: '6px 12px',
         }
       : {
-          padding: '0px 10px',
+          padding: '0px 12px',
         }),
 
     // Think this couldn't be done with CSS since one cannot query the next element to influence
@@ -56,12 +56,12 @@ const codeLineStyles = (
     ...(variant === 'standalone'
       ? {
           display: 'grid',
-          gridGap: '0 5%',
+          gridGap: '0 16px',
           // `minmax(0, 70%)` prevents a grid blowout when code line is made out of huge consecutive text.
           gridTemplate: `
     "code            inline-res  " 1fr
     "expanded-res    expanded-res" auto
-    /minmax(0, 70%)  25%
+    /minmax(0, 66%)  34%
   `,
         }
       : {}),
@@ -73,22 +73,21 @@ const inlineStyles = css({
   maxWidth: '100%',
   display: 'flex',
   justifySelf: 'end',
-  alignSelf: 'center',
+  alignSelf: 'flex-start',
+  padding: '5px 0',
 
   userSelect: 'all',
   cursor: 'grab',
 });
 
-const codeStyles = (variant: CodeLineProps['variant']) =>
-  css(code, {
-    gridArea: 'code',
-    padding: variant === 'standalone' ? '3px 0' : undefined,
-    ...setCssVar('currentTextColor', cssVar('strongTextColor')),
-    lineHeight,
-    whiteSpace: 'pre-wrap',
-  });
+const codeStyles = css(code, {
+  gridArea: 'code',
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  lineHeight,
+  whiteSpace: 'pre-wrap',
+});
 
-const placeholderStyles = css(codeStyles('standalone'), {
+const placeholderStyles = css(codeStyles, {
   opacity: 0.4,
   pointerEvents: 'none',
 });
@@ -169,7 +168,7 @@ export const CodeLine = ({
       ]}
       spellCheck={false}
     >
-      <code css={codeStyles(variant)}>{children}</code>
+      <code css={codeStyles}>{children}</code>
       {placeholder && isEmpty && (
         <span css={placeholderStyles} contentEditable={false}>
           {placeholder}
