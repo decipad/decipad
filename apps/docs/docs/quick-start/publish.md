@@ -6,7 +6,7 @@ sidebar_position: 7
 Publish your Notebook link, so anyone can follow your calculations.
 
 ## Make a Notebook Public
-Make your notebook public to make it acessible with the link.
+Make your notebook public to make it accessible with the link.
 
 * To **make a notebook public**, open the notebook you want to make public. Click the `Share` button on the top right and **enable** the `Share public link` switch.
 
