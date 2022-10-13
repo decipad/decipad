@@ -7,9 +7,10 @@ import { p12Regular, p14Medium, setCssVar } from '../../primitives';
 const menuItemWrapperStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '6px',
+  gap: '0px',
   textDecoration: 'none',
 });
+
 
 const menuItemSmallTextStyles = css(
   p12Regular,
@@ -85,7 +86,7 @@ export const HelpMenu = ({
     >
       <CustomMenuItem
         to={docsUrl}
-        title="Help content"
+        title="Help Content"
         description="Explore the Decipad Docs"
       />
       <CustomMenuItem
@@ -99,7 +100,7 @@ export const HelpMenu = ({
         description="Ask or share in the community"
       />
       <MenuSeparator />
-      <CustomMenuItem to={feedbackUrl} title="Share feedback" />
+      <CustomMenuItem to={feedbackUrl} title="Share Feedback" />
     </MenuList>
   );
 };
