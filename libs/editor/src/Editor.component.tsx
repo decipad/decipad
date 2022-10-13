@@ -7,6 +7,7 @@ import {
 import {
   EditorPlaceholder,
   LoadingFilter,
+  NotebookState,
   StarterChecklist,
 } from '@decipad/ui';
 import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
@@ -103,6 +104,12 @@ export const Editor = (props: EditorProps) => {
                     />
                   )}
                 <InsidePlate {...props} containerRef={containerRef} />
+                <NotebookState
+                  isUndoAvailable={!!editor.undoManager?.canUndo?.()}
+                  isRedoAvailable={!!editor.undoManager?.canRedo?.()}
+                  onUndo={editor.undo}
+                  onRedo={editor.redo}
+                />
               </Plate>
             </EditorLayout>
           </EditorBlockParentRefProvider>
