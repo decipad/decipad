@@ -1,15 +1,16 @@
 /* eslint-disable camelcase */
+import { LogicVar } from './LogicVar';
 import { has_type } from './utils';
 
-interface LogicList<T> extends Array<T> {
+export interface LogicList extends Array<LogicVar> {
   type: 'logic_list';
 }
 
-export const is_logic_list = <T>(v: unknown): v is LogicList<T> =>
+export const is_logic_list = (v: unknown): v is LogicList =>
   has_type(v, 'logic_list');
 
-export const list = <T>(...args): LogicList<T> => {
+export const list = (...args: LogicVar[]): LogicList => {
   const l = Array.prototype.slice.call(args);
-  (l as LogicList<T>).type = 'logic_list';
-  return l as LogicList<T>;
+  (l as LogicList).type = 'logic_list';
+  return l as LogicList;
 };

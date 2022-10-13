@@ -4,10 +4,10 @@ import { get_domain, intersection, make_domain, REAL_DOMAIN } from './Domain';
 import { EMPTY_PACKAGE, Package } from './Package';
 import { make_constraint, run_constraints } from './Constraint'
 import { EMPTY_STREAM, make_stream, Stream } from './Stream';
-import { is_lvar } from './LogicVar';
+import { is_lvar, LogicVar } from './LogicVar';
 import { make_binding } from './Binding';
 import { Frame } from './Frame';
-import { is_logic_list } from './LogicList';
+import { is_logic_list, LogicList } from './LogicList';
 
 const goal_construct = (fn, args, name) {
   const c = make_constraint(fn, args, name);
@@ -145,7 +145,7 @@ export const mul_c = (x, y, z) => {
 export const nil = EMPTY_PACKAGE //a goal needs a package; therefore it initially receives 'nil' (the first package)
 
 
-export const unify = (a, b, frame: Frame | false): Frame | false {
+export const unify = (a: LogicVar | LogicList, b: LogicVar | LogicList, frame: Frame | false): Frame | false => {
 	if(frame===false)
 		return false
 	a = frame.walk(a)
@@ -197,65 +197,3 @@ export const win = (pack: Package) => make_stream(pack||nil);
 
 export const fail = () => EMPTY_STREAM
 
-/*
-	some functions that operate on goals
-*/
-
-
-/*
-	non-fundamental goals
-*/
-
-var _between = function (a,b,x) {
-	if(a>b)
-		return logic.fail
-	else
-		return logic.disj(logic.eq(x,a), logic.between(a+1,b,x))
-}
-
-logic.between = function (a,b,x) {
-	assert(typeof(a) === 'number', '#1 argument of between is number')
-	assert(typeof(b) === 'number', '#2 argument of between is number')
-	return _between(a,b,x)
-}
-
-logic.run = function (g, v, n) {
-	//runs goal getting the first n results of variables
-	//n is optional (n=n or infinity)
-	//v is variable or array of variables
-	assert(logic.is_lvar(v) || logic.is_array(v), '#2 of run must be variable/array')
-	n = ((typeof n==='undefined')?inf:n)
-	var s = g(logic.nil)
-		,result = []
-	for(var i=0; i<n && !s.is_empty();++i) {
-		var pack = s.first
-			,frame = pack.frame
-		if(logic.is_lvar(v)) { //get variable into result
-			var v2 = frame.walk(v)
-			var _temp = logic.is_lvar(v2) ? pack.get_value(v) : v2
-			result.push(_temp)
-		}
-		else { //get array of variables into result
-			var vals = []
-			for(var j=0;j<v.length;++j) {
-				var v2 = frame.walk(v[j])
-				var _temp = logic.is_lvar(v2) ? pack.get_value(v2) : v2
-				vals.push(_temp)
-			}
-			result.push(vals)
-		}
-		s=s.rest()
-	}
-	return result
-}
-
-//export module to nodejs/browser
-if (typeof exports !== 'undefined') {
-	if (typeof module !== 'undefined' && module.exports) {
-	  exports = module.exports = logic;
-	}
-	exports.logic = logic;
-}
-else {
-	this.logic = logic;
-}
