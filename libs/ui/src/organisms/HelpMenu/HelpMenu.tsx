@@ -7,7 +7,7 @@ import { p12Regular, p14Medium, setCssVar } from '../../primitives';
 const menuItemWrapperStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '0px',
+  gap: '6px',
   textDecoration: 'none',
 });
 
