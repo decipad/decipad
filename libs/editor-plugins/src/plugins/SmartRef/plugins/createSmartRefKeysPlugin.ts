@@ -1,7 +1,9 @@
 import { Computer } from '@decipad/computer';
 import {
+  getEndPoint,
   getNodeEntry,
   getParentNode,
+  getPointAfter,
   getPointBefore,
   getStartPoint,
   hasNode,
@@ -27,7 +29,30 @@ export const createSmartRefKeysPlugin = createOnKeyDownPluginFactory({
               if (isSmartRef(parentNode)) {
                 // User is backspacing into smart ref.
                 // Select it instead of removing imemdiately
-                const smartRefPoint =  getStartPoint(editor, parentPath)
+                const smartRefPoint = getStartPoint(editor, parentPath);
+                setSelection(editor, {
+                  focus: smartRefPoint,
+                  anchor: smartRefPoint,
+                });
+                event.stopPropagation();
+                event.preventDefault();
+              }
+            }
+          }
+        }
+      } else if (event.key === 'Delete' && !event.altKey && !event.ctrlKey) {
+        const focus = editor.selection?.focus;
+        if (focus) {
+          const after = getPointAfter(editor, focus);
+          if (after && hasNode(editor, after.path)) {
+            const [, afterPath] = getNodeEntry(editor, after.path);
+            const parentEntry = getParentNode(editor, afterPath);
+            if (parentEntry) {
+              const [parentNode, parentPath] = parentEntry;
+              if (isSmartRef(parentNode)) {
+                // User is deleting into smart ref.
+                // Select it instead of removing imemdiately
+                const smartRefPoint = getEndPoint(editor, parentPath);
                 setSelection(editor, {
                   focus: smartRefPoint,
                   anchor: smartRefPoint,
