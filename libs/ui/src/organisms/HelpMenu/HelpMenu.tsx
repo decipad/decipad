@@ -43,7 +43,9 @@ const CustomMenuItem = ({
   const children = (
     <div css={menuItemWrapperStyles}>
       <span css={p14Medium}>{title}</span>
-      <small css={menuItemSmallTextStyles}>{description}</small>
+      {description !== undefined && (
+        <small css={menuItemSmallTextStyles}>{description}</small>
+      )}
     </div>
   );
   return (
