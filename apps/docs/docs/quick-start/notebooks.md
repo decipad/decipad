@@ -31,7 +31,7 @@ Delete a notebook forever.
 * To **delete a notebook**, on your workspace, hover the notebook you wish to delete, click the `•••` button on the right, and click `Delete`.
 
 ## Export a Notebook
-Download a copy of your notebooks contents to a `json` file. This copy can be imported back to Decipad at any moment.
+Download a copy of your notebooks contents as a `json` file. This copy can be imported back to Decipad at any moment.
 
 * To **export a notebook**, go to your workspace, hover the notebook you want to export, click the `•••` button on the right and click `Export`.
 
