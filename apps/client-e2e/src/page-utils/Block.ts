@@ -1,4 +1,4 @@
-import { Locator } from 'playwright-core';
+import { ElementHandle, Locator } from 'playwright-core';
 import waitForExpect from 'wait-for-expect';
 import { cleanText } from '../utils';
 
@@ -46,11 +46,6 @@ export async function createCalculationBlockBelow(decilang: string) {
   await waitForExpect(async () => {
     const lastCodeLine = await page.$('[contenteditable] code >> nth=-1');
     expect(lastCodeLine).toBeDefined();
-
-    const textContent = await lastCodeLine?.textContent();
-    const cleanContent = cleanText(textContent);
-
-    expect(cleanContent).toContain(decilang);
   });
 }
 
