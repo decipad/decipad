@@ -1,23 +1,33 @@
+/* eslint-disable camelcase */
 import { Domain } from './Domain';
-import { List } from './List';
+import { EMPTY_LIST, List } from './List';
+import { has_type } from './utils';
+import { logic } from './Logic';
+import { make_binding } from './Binding';
+import { is_lvar } from './LogicVar';
+import { Constraint } from './Constraint';
+import { Frame } from './Frame';
+
+export const is_package = <T>(v: unknown): v is List<T> =>
+  has_type(v, 'package');
 
 export class Package {
   readonly type = 'package';
-  frame: List;
+  frame: Frame;
   store: Store;
-  domains: Domain;
+  domains: List<Domain>;
 
-  constructor(f: Frame, cs: Store, d: Domain) {
+  constructor(f: Frame, cs: List, d: List<Domain>) {
     this.frame = f;
     this.store = cs;
     this.domains = d;
   }
 
-  lookup_binding_helper = function (frame: Frame, variable) {
+  lookup_binding_helper(frame: List, variable) {
     if (frame === EMPTY_LIST) return false;
     else if (frame.first.variable === variable) return frame.first;
     else return this.lookup_binding_helper(frame.rest, variable);
-  };
+  }
 
   lookup_binding(variable) {
     return this.lookup_binding_helper(this.frame, variable);
@@ -32,43 +42,35 @@ export class Package {
   }
 
   set_frame(f: List<T>) {
-    return logic.make_package(f, this.store, this.domains);
+    return make_package(f, this.store, this.domains);
   }
 
   extend_binding(variable, val) {
-    return logic.make_package(
-      this.frame.extend(
-        logic.make_binding(variable, val),
-        this.store,
-        this.domains
-      ),
+    return make_package(
+      this.frame.extend(make_binding(variable, val), this.store, this.domains),
       this.store,
       this.domains
     );
   }
 
-  extend_domain(v, d: Domain) {
+  extend_domain(v, d: Domain): Package {
     if (d.min === d.max) {
-      if (logic.is_lvar(v)) return this.extend_binding(v, d.min);
+      if (is_lvar(v)) return this.extend_binding(v, d.min);
       else return this;
     }
     return new Package(
       this.frame,
       this.store,
-      this.domains.extend(logic.make_binding(v, d))
+      this.domains.extend(make_binding(v, d))
     );
   }
 
-  extend_constraint(c: Constraint) {
-    return logic.make_package(this.frame, this.store.extend(c), this.domains);
+  extend_constraint(c: Constraint): Package {
+    return make_package(this.frame, this.store.extend(c), this.domains);
   }
 
   extend(arguments) {
-    return logic.make_package(
-      this.frame.extend(arguments),
-      this.store,
-      this.domains
-    );
+    return make_package(this.frame.extend(arguments), this.store, this.domains);
   }
 
   toString() {
@@ -103,3 +105,9 @@ export class Package {
     else return result;
   }
 }
+
+export const EMPTY_PACKAGE = new Package(EMPTY_LIST, EMPTY_LIST, EMPTY_LIST);
+
+export const make_package = (f: Frame, cs, ds: List<Domain>) => {
+  return new Package(f, cs, ds);
+};
