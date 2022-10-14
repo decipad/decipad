@@ -22,22 +22,22 @@ Calculations Blocks support all the operations you except:
 #### Addition 
 ```deci live
 $100 + $10
-==> $110
+==> 110 $
 ```
 #### Subtraction
 ```deci live
 $200 - $50
-==> $150
+==> 150 $
 ```
 #### Multiplication 
 ```deci live
 $100 * 2
-==> $200
+==> 200 $
 ```
 #### Division 
 ```deci live
 $500 / 2
-==> $250
+==> 250 $
 ```
 #### Exponents 
 ```deci live
@@ -50,7 +50,7 @@ Percentages are supported on calculations.
 
 ```deci live
 $200 + 10%
-==> $220
+==> 220 $
 ```
 
 ## Add Units
@@ -59,7 +59,7 @@ Specify the units of any number to provide context to your calculations.
 * To **add units to a number**, write your unit after any number and Decipad will understand it.
 
 ```deci live
-2 days + 1 week
+1 week + 2 days
 ==> 9 days
 ```
 
@@ -75,7 +75,7 @@ Take a look at this example:
 Shopping = $120
 Discount = 10%
 Total = Shopping - Discount
-==> $108
+==> 108 $
 ```
 
 **Shopping**, **Discount** and **Total** are variables and **Shopping** and **Discount** were used to calculate your **Total**.
