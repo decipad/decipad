@@ -26,7 +26,7 @@ export function findPotentialFormulas(text: string): FormulaLoc[] {
 
     let tok = allTokens.shift();
 
-    if (!isFormulaStart(tok)) {
+    if (tok?.type !== 'number') {
       continue;
     }
 
@@ -57,9 +57,6 @@ export function findPotentialFormulas(text: string): FormulaLoc[] {
 
   return locs;
 }
-
-const isFormulaStart = (tok: MyToken | undefined): tok is MyToken =>
-  tok?.type === 'number';
 
 const skipAssignments = (tokens: MyToken[]) => {
   if (

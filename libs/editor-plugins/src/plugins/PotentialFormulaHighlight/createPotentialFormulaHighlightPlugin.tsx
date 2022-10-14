@@ -11,10 +11,10 @@ import { PotentialFormulaHighlight } from './component/PotentialFormulaHighlight
  * Eg: 50 * 10
  */
 export const createPotentialFormulaHighlightPlugin = (
-  editorIsWritable: boolean
+  isReadonly: boolean
 ): MyPlatePlugin => ({
   key: DECORATE_POTENTIAL_FORMULA,
   isLeaf: true,
   component: PotentialFormulaHighlight,
-  decorate: editorIsWritable ? decoratePotentialFormula : undefined,
+  decorate: isReadonly ? undefined : decoratePotentialFormula,
 });

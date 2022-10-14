@@ -75,7 +75,7 @@ import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
 export const plugins = (
-  editorIsWritable: boolean,
+  isReadonly: boolean,
   computer: Computer,
   events: ClientEventContextType,
   interactions?: Subject<UserInteraction>
@@ -153,7 +153,7 @@ export const plugins = (
       createCodeLinePlugin(),
       createUpdateComputerPlugin(computer),
       createVariableDefPlugin(),
-      createPotentialFormulaHighlightPlugin(editorIsWritable),
+      createPotentialFormulaHighlightPlugin(isReadonly),
 
       // tables
       createTablePlugin(computer),

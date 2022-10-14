@@ -38,7 +38,7 @@ export const useCreateEditor = ({
       !computer || !events
         ? undefined
         : [
-            ...configuration.plugins(!readOnly, computer, events, interactions),
+            ...configuration.plugins(readOnly, computer, events, interactions),
             notebookTitlePlugin,
           ],
     [readOnly, computer, notebookTitlePlugin, events, interactions]
