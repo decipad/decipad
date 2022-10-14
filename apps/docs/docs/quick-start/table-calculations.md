@@ -8,7 +8,7 @@ Add quick calculation columns to your table to display results.
 
 ### Add Table Calculations
 To **add a new calculation to your table**:
-1. [Add a new column to your table](#add-columns-and-rows),
+1. [Add a new column to your table](/docs/quick-start/tables#add-columns-and-rows),
 2. Click the drop-down triangle from your new column and select `Change type`, and then `Formula`. <br></br>
 See how a new calculation line appears on top of your table.
 3. Write your calculation on the new calculation line and see the results appear on the column.
