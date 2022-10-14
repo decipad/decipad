@@ -13,10 +13,12 @@ export function findPotentialFormulas(text: string): FormulaLoc[] {
   while (allTokens.length) {
     const anchor = allTokens[0].offset;
 
-    // Potential formula start
+    // Potential formula start and any "-" or "$"
     skipAssignments(allTokens);
+    skipPrefixes(allTokens);
 
     let tok = allTokens.shift();
+
     if (!isFormulaStart(tok)) {
       continue;
     }
@@ -49,6 +51,9 @@ export function findPotentialFormulas(text: string): FormulaLoc[] {
   return locs;
 }
 
+const isFormulaStart = (tok: Token | undefined): tok is Token =>
+  tok?.type === 'number';
+
 const skipAssignments = (tokens: Token[]) => {
   if (
     tokens.at(0)?.type === 'identifier' &&
@@ -59,8 +64,11 @@ const skipAssignments = (tokens: Token[]) => {
   }
 };
 
-const isFormulaStart = (tok: Token | undefined): tok is Token =>
-  tok?.type === 'number' || tok?.type === 'currency';
+const skipPrefixes = (tokens: Token[]) => {
+  while (['minus', 'currency'].includes(tokens.at(0)?.type ?? '')) {
+    tokens.shift();
+  }
+};
 
 export function isBasicStatement(exp: AST.Statement): boolean {
   switch (exp.type) {

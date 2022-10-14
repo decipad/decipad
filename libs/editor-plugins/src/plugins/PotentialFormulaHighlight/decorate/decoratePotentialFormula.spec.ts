@@ -39,6 +39,15 @@ it('supports some units', () => {
   `);
 });
 
+it('finds negative numbers', () => {
+  expect(testFindFormulas('-1 also hi = -1')).toMatchInlineSnapshot(`
+    Array [
+      "-1",
+      "hi = -1",
+    ]
+  `);
+});
+
 it('resists token errors', () => {
   // This test only makes sense if ' is an error token
   expect(tokenize("a quote'").find((t) => t.type === 'error')).toBeDefined();
