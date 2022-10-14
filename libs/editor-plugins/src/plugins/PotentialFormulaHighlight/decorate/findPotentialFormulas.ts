@@ -6,12 +6,19 @@ interface FormulaLoc {
   focus: number;
 }
 
+type MyToken = Token & { followsWhitespace?: boolean };
+
 export function findPotentialFormulas(text: string): FormulaLoc[] {
   const locs: FormulaLoc[] = [];
   const allTokens = errorProofTokenize(text); // Mutated!
 
   while (allTokens.length) {
     const anchor = allTokens[0].offset;
+
+    if (!allTokens[0].followsWhitespace) {
+      allTokens.shift();
+      continue;
+    }
 
     // Potential formula start and any "-" or "$"
     skipAssignments(allTokens);
@@ -51,10 +58,10 @@ export function findPotentialFormulas(text: string): FormulaLoc[] {
   return locs;
 }
 
-const isFormulaStart = (tok: Token | undefined): tok is Token =>
+const isFormulaStart = (tok: MyToken | undefined): tok is MyToken =>
   tok?.type === 'number';
 
-const skipAssignments = (tokens: Token[]) => {
+const skipAssignments = (tokens: MyToken[]) => {
   if (
     tokens.at(0)?.type === 'identifier' &&
     tokens.at(1)?.type === 'equalSign'
@@ -64,7 +71,7 @@ const skipAssignments = (tokens: Token[]) => {
   }
 };
 
-const skipPrefixes = (tokens: Token[]) => {
+const skipPrefixes = (tokens: MyToken[]) => {
   while (['minus', 'currency'].includes(tokens.at(0)?.type ?? '')) {
     tokens.shift();
   }
@@ -118,8 +125,8 @@ export function isPotentialFormula(text: string): true | 'incomplete' | false {
 }
 
 /** Tokenize while skipping "error" tokens */
-function errorProofTokenize(text: string): Token[] {
-  return tokenize(text).flatMap((token) => {
+function errorProofTokenize(text: string): MyToken[] {
+  return tokenize(text).flatMap((token, i, all) => {
     if (token.type === 'ws') {
       return [];
     }
@@ -133,6 +140,7 @@ function errorProofTokenize(text: string): Token[] {
         offset: restTok.offset + offset,
       }));
     }
-    return [token];
+    const followsWhitespace = i === 0 || all.at(i - 1)?.type === 'ws';
+    return [{ ...token, followsWhitespace }];
   });
 }
