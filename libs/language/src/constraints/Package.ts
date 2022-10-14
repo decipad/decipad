@@ -28,10 +28,13 @@ export class Package {
     list: List<T>,
     variable: LogicVar
   ): Binding | false {
-    if (list === EMPTY_LIST || list.is_empty()) return false;
-    else if (is_binding(list.first) && list.first.variable === variable)
+    if (list === EMPTY_LIST || list.is_empty()) {
+      return false;
+    } else if (is_binding(list.first) && list.first.variable === variable) {
       return list.first;
-    else return this.lookup_binding_helper(getDefined(list.rest), variable);
+    } else {
+      return this.lookup_binding_helper(getDefined(list.rest), variable);
+    }
   }
 
   lookup_binding(variable: LogicVar) {
@@ -66,7 +69,7 @@ export class Package {
     return new Package(
       this.frame,
       this.store,
-      this.domains.extend(make_binding(v, d))
+      this.domains.extend(make_binding(v as LogicVar, d))
     );
   }
 
@@ -97,8 +100,8 @@ export class Package {
   // walk(x, |x=y|) ==> y
   // walk(x, |x=y;y=w;w=2|) ==> 2
   // walk(x, |w=y|) ==> x
-  find(variable: LogicVar | Val) {
-    return this.frame.find(variable);
+  find(variable: LogicVar | Val): LogicVar | Val {
+    return this.frame.find(variable) as LogicVar | Val;
   }
 
   get_value(variable: LogicVar): Val | undefined {

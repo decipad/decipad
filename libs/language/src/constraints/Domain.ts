@@ -133,6 +133,9 @@ export function get_domain(
   if (x == null) {
     return REAL_DOMAIN;
   }
+  if (is_domain(x)) {
+    return x;
+  }
   if (is_lvar(x)) {
     const d = pack.lookup_domain_binding(x);
     if (!d) return REAL_DOMAIN;
@@ -141,9 +144,6 @@ export function get_domain(
     }
     return make_domain(d.val, d.val);
   } else {
-    if (is_domain(x)) {
-      return x;
-    }
     return make_domain(x, x);
   }
 }

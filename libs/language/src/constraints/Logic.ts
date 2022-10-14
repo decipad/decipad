@@ -64,8 +64,8 @@ export const less_equal_c: ConstraintFn = (
   y: LogicVar | Val
 ) => {
   return (p: Package) => {
-    const wx = p.walk(x);
-    const wy = p.walk(y);
+    const wx = p.find(x);
+    const wy = p.find(y);
     const dx = get_domain(p, wx);
     const dy = get_domain(p, wy);
     const di = intersection(dx, make_domain(minus_inf, dy.max));
@@ -132,14 +132,20 @@ export const mul_c: ConstraintFn = (
     let dz: Domain | false = get_domain(p, wz);
     dz = intersection(dz, dx.mul(dy));
     if (dz) {
-      dx = intersection(dx, dz.div(dy));
-      if (dx) {
-        dy = intersection(dy, dz.div(dx));
-        if (dy) {
-          return p
-            .extend_domain(x, dx)
-            .extend_domain(y, dy)
-            .extend_domain(z, dz);
+      const divided = dz.div(dy);
+      if (divided) {
+        dx = intersection(dx, divided);
+        if (dx) {
+          const divided2 = dz.div(dx);
+          if (divided2) {
+            dy = intersection(dy, divided2);
+            if (dy) {
+              return p
+                .extend_domain(x, dx)
+                .extend_domain(y, dy)
+                .extend_domain(z, dz);
+            }
+          }
         }
       }
     }
@@ -159,13 +165,11 @@ export const unify = (
   b = frame.find(b);
   if (a === b) return frame;
   else if (is_lvar(a)) {
-    console.log('u1', a, b);
     // is variable
-    return frame.extend(make_binding(a, b));
+    return frame.extend(make_binding(a, b as Val));
   } else if (is_lvar(b)) {
-    console.log('u2', a, b);
     // is variable
-    return frame.extend(make_binding(b, a));
+    return frame.extend(make_binding(b, a as Val));
   } else if (is_logic_list(a) && is_logic_list(b)) {
     // are both lists
     // match two arrays
@@ -190,15 +194,18 @@ export const eq = (
     const f = p.frame;
     const f2 = unify(a, b, f);
     if (f2) {
-      // if(f!=f2 && !p.domains.is_empty() && (!intersection(get_domain(p, a), get_domain(p, b)))) //take care of constraints
-      // return logic.fail()
       const p2 = p.set_frame(f2);
-      if (f === f2 || p.store.is_empty()) return win(p2);
+      if (f === f2 || p.store.is_empty()) {
+        return win(p2);
+      }
       // check constraints first
       const p3 = run_constraints(p2.store, p2);
-      if (p3) return win(p3);
-      else return fail();
-    } else return fail();
+      console.log('p3', p3);
+      if (p3) {
+        return win(p3);
+      }
+    }
+    return fail();
   };
 };
 

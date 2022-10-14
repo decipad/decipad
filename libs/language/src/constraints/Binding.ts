@@ -3,7 +3,7 @@ import { has_type } from './utils';
 import { LogicVar } from './LogicVar';
 import { Domain } from './Domain';
 
-export const is_binding = (v: unknown): v is Binding => has_type(v, 'list');
+export const is_binding = (v: unknown): v is Binding => has_type(v, 'binding');
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Val = Domain | string | number;

@@ -76,7 +76,6 @@ export const run = (g: Goal, v1: LogicVar | LogicVar[], n = inf) => {
   // n is optional (n=n or infinity)
   // v is variable or array of variables
   let s = g(nil);
-  console.log('s:', s);
   const result = [];
   const vs = Array.isArray(v1) ? v1 : [v1];
   for (let i = 0; i < n && !s.is_empty(); ++i) {

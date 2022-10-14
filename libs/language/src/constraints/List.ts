@@ -100,13 +100,13 @@ export class List<T extends ToStringable> {
     variable: LogicVar | Val | LogicList | undefined
   ): Val | LogicVar | LogicList | undefined {
     if (is_lvar(variable)) {
-      const result = this.walk<Val | undefined>((binding: T) =>
+      const result = this.walk((binding: T) =>
         is_binding(binding) && binding.variable === variable
           ? binding.val
           : undefined
       );
-      if (result == null) {
-        return variable;
+      if (result != null) {
+        return result;
       }
     }
     return variable;
