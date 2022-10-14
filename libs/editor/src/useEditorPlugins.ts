@@ -28,16 +28,15 @@ export const useEditorPlugins = ({
     () =>
       !computer || !events
         ? undefined
-        : [
-            ...configuration.plugins({
-              readOnly,
-              computer,
-              events,
-              interactions,
-              notebookTitle,
-              onNotebookTitleChange,
-            }),
-          ],
+        : configuration.plugins({
+            readOnly,
+            computer,
+            events,
+            interactions,
+            notebookTitle,
+            onNotebookTitleChange,
+          }),
+
     [
       computer,
       events,
