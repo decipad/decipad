@@ -1,7 +1,7 @@
 import { MyPlatePlugin } from '@decipad/editor-types';
 import { DRAG_SMART_REF } from '@decipad/editor-utils';
 import { Computer } from '@decipad/computer';
-import { onDropSmartRef } from './onDropSmartRef';
+import { onDropSmartRef } from './onDrop/onDropSmartRef';
 
 /**
  * Plugin that enables dropping smart refs in the document.
