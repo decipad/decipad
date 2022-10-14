@@ -59,8 +59,8 @@ Specify the units of any number to provide context to your calculations.
 * To **add units to a number**, write your unit after any number and Decipad will understand it.
 
 ```deci live
-2 days + 5 days
-==> 7 days
+2 days + 1 week
+==> 9 days
 ```
 
 ## Create Variables
