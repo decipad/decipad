@@ -70,6 +70,10 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
             display: 'none',
           },
         },
+
+        'body>textarea + div': {
+          zIndex: '100 !important',
+        },
       }}
     />
     <GlobalTextStyles />

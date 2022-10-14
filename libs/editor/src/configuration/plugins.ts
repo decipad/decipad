@@ -34,18 +34,15 @@ import {
   createNormalizeVoidPlugin,
   createOperationsBlackboxPlugin,
   createPlotPlugin,
+  createPotentialFormulaHighlightPlugin,
   createSelectionShortcutPlugin,
   createSmartRefPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createTrailingParagraphPlugin,
   createUpdateComputerPlugin,
-  createWithDocSyncHistoryPlugin,
   createUserEventPlugin,
-  createSmartRefPlugin,
-  createTrailingParagraphPlugin,
-  createSelectionShortcutPlugin,
-  createPotentialFormulaHighlightPlugin,
+  createWithDocSyncHistoryPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {

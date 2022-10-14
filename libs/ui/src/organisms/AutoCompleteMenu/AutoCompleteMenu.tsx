@@ -39,7 +39,7 @@ const styles = (top: boolean, rounded: boolean) =>
     width: '280px',
     maxHeight: '293px',
     boxSizing: 'border-box',
-    zIndex: 1,
+    zIndex: 2,
   });
 
 const mainStyles = css({

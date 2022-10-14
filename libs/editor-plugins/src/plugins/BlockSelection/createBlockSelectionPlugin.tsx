@@ -8,34 +8,24 @@ import {
 export const createBlockSelectionPlugin = (): MyPlatePlugin =>
   _createBlockSelectionPlugin({
     renderAboveEditable: ({ children }) => (
-      <BlockSelectionArea
-        getBoundaries={() => ['html']}
-        style={{
-          width: '100%',
-          display: 'flex',
-          justifyContent: 'space-between',
-        }}
-      >
+      <BlockSelectionArea getBoundaries={() => ['html']}>
         <BlockStartArea
           placement="left"
+          size="50vw"
           style={{
             top: -104,
-            position: 'relative',
-            flexGrow: 1,
-            height: 'auto',
-            marginRight: 48,
+            zIndex: 0,
+          }}
+        />
+        <BlockStartArea
+          placement="right"
+          size="50vw"
+          style={{
+            top: -104,
+            zIndex: 0,
           }}
         />
         {children}
-        <BlockStartArea
-          placement="right"
-          style={{
-            top: -104,
-            position: 'relative',
-            flexGrow: 1,
-            height: 'auto',
-          }}
-        />
       </BlockSelectionArea>
     ),
   });

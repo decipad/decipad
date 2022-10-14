@@ -12,7 +12,8 @@ export const EditorLayout = forwardRef<HTMLDivElement, { children: ReactNode }>(
         css={{
           '[data-slate-editor]': {
             maxWidth: slimBlockWidth,
-            width: '100%',
+            margin: '0 auto',
+            zIndex: 1,
           },
         }}
         data-stop-animate-query
