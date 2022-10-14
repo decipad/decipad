@@ -200,7 +200,6 @@ export const eq = (
       }
       // check constraints first
       const p3 = run_constraints(p2.store, p2);
-      console.log('p3', p3);
       if (p3) {
         return win(p3);
       }

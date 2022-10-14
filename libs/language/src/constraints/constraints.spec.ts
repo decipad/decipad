@@ -1,4 +1,4 @@
-import { or, and, eq, run, lvar } from '.';
+import { or, and, eq, run, lvar, add, sub } from '.';
 
 describe('constraints', () => {
   it('can equal a var to a number', () => {
@@ -54,5 +54,73 @@ describe('constraints', () => {
         ],
       ]
     `);
+  });
+
+  it('solves a simple equation', () => {
+    const x = lvar('X');
+
+    const g = add(x, 3, 8); // x + 3 = 8
+    expect(run(g, [x])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          5,
+        ],
+      ]
+    `);
+  });
+
+  it('solves a system of 2 simple equations', () => {
+    const x = lvar('X');
+    const y = lvar('Y');
+
+    const g1 = add(x, 8, y); // y = x + 8
+    const g2 = eq(x, 10); // x = 10
+    const g = and(g1, g2);
+    expect(run(g, [x, y])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          10,
+          18,
+        ],
+      ]
+    `);
+  });
+
+  it('solves another', () => {
+    const x = lvar('X');
+    const y = lvar('Y');
+    const z = lvar('Y');
+
+    const g = or(
+      and(add(x, 1, z), eq(x, 2)),
+      or(
+        and(sub(x, 1, z), eq(x, 2)),
+        and(sub(x, y, z), and(eq(x, 2), eq(y, 3)))
+      )
+    );
+
+    // (x + 1 = z and x = 2) or ((x - 1 = z and x = 2)  or ((x - y = z) and x = 2 and x = 3))
+
+    expect(run(g, [x, y, z])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          2,
+          undefined,
+          3,
+        ],
+        Array [
+          2,
+          undefined,
+          1,
+        ],
+        Array [
+          2,
+          3,
+          -1,
+        ],
+      ]
+    `);
+
+    // solutions: (x = 2, z = 3) or (x = 2, z = 1) or (x = 2, y = 3, z = -1)
   });
 });
