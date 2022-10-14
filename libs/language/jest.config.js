@@ -20,6 +20,7 @@ module.exports = {
     ...coveragePathIgnorePatterns,
     '/node_modules/',
     'src/testUtils',
+    'src/constraints',
   ],
   coverageThreshold: {
     global: {
