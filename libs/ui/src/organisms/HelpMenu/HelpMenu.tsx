@@ -11,7 +11,6 @@ const menuItemWrapperStyles = css({
   textDecoration: 'none',
 });
 
-
 const menuItemSmallTextStyles = css(
   p12Regular,
   setCssVar('normalTextColor', 'weakerTextColor')
