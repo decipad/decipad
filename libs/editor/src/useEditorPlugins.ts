@@ -1,8 +1,7 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { Computer } from '@decipad/computer';
-import { DocSyncEditor } from '@decipad/docsync';
 import { useNotebookTitlePlugin } from '@decipad/editor-plugins';
-import { createTPlateEditor, MyEditor } from '@decipad/editor-types';
+import { MyPlatePlugin } from '@decipad/editor-types';
 import { useContext, useMemo } from 'react';
 import { UserInteraction } from '@decipad/react-contexts';
 import { Subject } from 'rxjs';
@@ -17,14 +16,13 @@ export interface CreateEditorProps {
   interactions: Subject<UserInteraction>;
 }
 
-export const useCreateEditor = ({
-  notebookId,
+export const useEditorPlugins = ({
   readOnly = false,
   computer,
   notebookTitle,
   onNotebookTitleChange,
   interactions,
-}: CreateEditorProps): MyEditor | undefined => {
+}: CreateEditorProps): MyPlatePlugin[] | undefined => {
   const notebookTitlePlugin = useNotebookTitlePlugin({
     notebookTitle,
     onNotebookTitleChange,
@@ -33,7 +31,7 @@ export const useCreateEditor = ({
 
   const events = useContext(ClientEventsContext);
 
-  const editorPlugins = useMemo(
+  return useMemo(
     () =>
       !computer || !events
         ? undefined
@@ -43,20 +41,4 @@ export const useCreateEditor = ({
           ],
     [computer, notebookTitlePlugin, events, interactions]
   );
-
-  const editor = useMemo(() => {
-    const ed =
-      editorPlugins &&
-      createTPlateEditor({
-        id: notebookId,
-        plugins: editorPlugins,
-        disableCorePlugins: { history: true },
-      });
-    if (ed) {
-      (ed as DocSyncEditor).isDocSyncEnabled = true;
-    }
-    return ed;
-  }, [editorPlugins, notebookId]);
-
-  return editor;
 };
