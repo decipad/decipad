@@ -28,4 +28,8 @@ export const createBlockSelectionPlugin = (): MyPlatePlugin =>
         {children}
       </BlockSelectionArea>
     ),
+    inject: {
+      // BlockSelectable is rendered below DraggableBlock
+      aboveComponent: null,
+    },
   });
