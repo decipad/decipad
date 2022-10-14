@@ -1,4 +1,5 @@
-import { or, and, eq, run, lvar, add, sub } from '.';
+/* eslint-disable camelcase */
+import { or, and, eq, run, lvar, add, sub, less_equal } from '.';
 
 describe('constraints', () => {
   it('can equal a var to a number', () => {
@@ -81,6 +82,32 @@ describe('constraints', () => {
         Array [
           10,
           18,
+        ],
+      ]
+    `);
+  });
+
+  it('solves for ranges', () => {
+    const x = lvar('X');
+    const y = lvar('Y');
+
+    const g = and(
+      and(less_equal(x, 8.4), less_equal(3.2, x)),
+      add(x, 100.1, y)
+    );
+    expect(run(g, [x, y])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          Domain {
+            "max": 8.4,
+            "min": 3.200000000000003,
+            "type": "domain",
+          },
+          Domain {
+            "max": 108.5,
+            "min": 103.3,
+            "type": "domain",
+          },
         ],
       ]
     `);
