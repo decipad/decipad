@@ -6,6 +6,7 @@ import {
   ELEMENT_TABLE_COLUMN_FORMULA,
   MARK_MAGICNUMBER,
   MyEditor,
+  MyElement,
   RichText,
   SmartRefElement,
 } from '@decipad/editor-types';
@@ -35,39 +36,22 @@ export const onDropSmartRef =
       selectEventRange(editor)(event);
 
       const blockId = event.dataTransfer.getData(DRAG_BLOCK_ID_CONTENT_TYPE);
-      if (!blockId) return;
+      if (!blockId) {
+        return;
+      }
 
       const blockAbove = getBlockAbove(editor) ?? [];
       const [block] = blockAbove;
-      if (!block) return;
+      if (!block) {
+        return;
+      }
 
       const result = computer.getBlockIdResult$.get(blockId);
-      if (!result) return;
-
-      switch (block.type) {
-        case ELEMENT_CODE_LINE:
-        case ELEMENT_TABLE_COLUMN_FORMULA: {
-          const smartRef: SmartRefElement = {
-            id: nanoid(),
-            type: ELEMENT_SMART_REF,
-            blockId,
-            children: [{ text: '' }],
-          };
-
-          insertNodes(editor, [smartRef, { text: '' }]);
-          break;
-        }
-
-        case ELEMENT_PARAGRAPH: {
-          const elm: RichText = {
-            text: getExprRef(blockId),
-            [MARK_MAGICNUMBER]: true,
-          };
-
-          editor.insertNode(elm);
-          break;
-        }
+      if (!result) {
+        return;
       }
+
+      insertSmartRef(editor, (block as MyElement).type, blockId);
 
       // When dragging from another source into the editor, it's possible
       // that the current editor does not have focus.
@@ -76,3 +60,34 @@ export const onDropSmartRef =
       }
     }
   };
+
+export function insertSmartRef(
+  editor: MyEditor,
+  blockType: MyElement['type'],
+  blockId: string
+) {
+  switch (blockType) {
+    case ELEMENT_CODE_LINE:
+    case ELEMENT_TABLE_COLUMN_FORMULA: {
+      const smartRef: SmartRefElement = {
+        id: nanoid(),
+        type: ELEMENT_SMART_REF,
+        blockId,
+        children: [{ text: '' }],
+      };
+
+      insertNodes(editor, [smartRef, { text: '' }]);
+      break;
+    }
+
+    case ELEMENT_PARAGRAPH: {
+      const magicNum: RichText = {
+        text: getExprRef(blockId),
+        [MARK_MAGICNUMBER]: true,
+      };
+
+      insertNodes(editor, [magicNum]);
+      break;
+    }
+  }
+}
