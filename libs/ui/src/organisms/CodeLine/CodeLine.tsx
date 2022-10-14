@@ -10,12 +10,15 @@ import {
   p14Medium,
   p14Regular,
   setCssVar,
+  smallestDesktop,
 } from '../../primitives';
 import { codeBlock } from '../../styles';
 import { isTabularType } from '../../utils';
 import { CodeResultProps } from '../../types';
 
 const { lineHeight } = codeBlock;
+
+const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 const highlightedLineStyles = {
   borderColor: cssVar('strongerHighlightColor'),
@@ -57,7 +60,7 @@ const codeLineStyles = (
       ? {
           display: 'grid',
           gridGap: '0 16px',
-          // `minmax(0, 70%)` prevents a grid blowout when code line is made out of huge consecutive text.
+          // `minmax(0, X)` prevents a grid blowout when code line is made out of huge consecutive text.
           gridTemplate: `
     "code            inline-res  " 1fr
     "expanded-res    expanded-res" auto
@@ -78,6 +81,13 @@ const inlineStyles = css({
 
   userSelect: 'all',
   cursor: 'grab',
+
+  [smallScreenQuery]: {
+    // When in mobile, the inline result, if there is one,  will occupy the space dedicated to
+    // expanded results (i.e. tables, lists, etc.).
+    gridArea: 'expanded-res',
+    width: '100%',
+  },
 });
 
 const codeStyles = css(code, {
@@ -85,6 +95,11 @@ const codeStyles = css(code, {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   lineHeight,
   whiteSpace: 'pre-wrap',
+
+  [smallScreenQuery]: {
+    // When in mobile we want to use that extra right-space that usually belongs to inline results.
+    gridArea: '1 / span 2',
+  },
 });
 
 const placeholderStyles = css(codeStyles, {
@@ -105,6 +120,10 @@ const inlineResultStyles = css(p14Regular, {
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '8px',
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+
+  [smallScreenQuery]: {
+    width: '100%',
+  },
 });
 
 const expandedResultStyles = css(p14Medium, {
