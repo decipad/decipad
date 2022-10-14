@@ -24,7 +24,9 @@ export const decoratePotentialFormula = filterDecorate(
         }
 
         return node.children.flatMap((child, index) => {
-          if (!isText(child)) return [];
+          if (!isText(child)) {
+            return [];
+          }
 
           const path = [...parentPath, index];
 
