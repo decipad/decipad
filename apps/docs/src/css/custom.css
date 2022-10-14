@@ -14,9 +14,6 @@
   /* font-family */
   --ifm-font-family-base: 'Inter';
 
-  /* selection*/
-  --deci-selection: rgb(205 255 128 / 50%);
-
   /* max width*/
   --deci-max-width: inherit;
 
