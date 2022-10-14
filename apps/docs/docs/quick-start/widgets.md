@@ -4,7 +4,7 @@ sidebar_position: 6
 
 # Create a Widget
 
-Widgets blocks everyone can interact with. <br></br>
+Widgets are blocks everyone can interact with. <br></br>
 They allow you to create notebooks with assumptions that readers can explore.
 
 ## Create a New Widget
