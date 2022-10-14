@@ -1,6 +1,6 @@
 import {
-  blue100,
   blue500,
+  blue700,
   brand100,
   brand200,
   brand500,
@@ -66,8 +66,7 @@ export const darkTheme: Record<
 
   ...setCssVar('magicNumberTextColor', brand200.rgb),
 
-  ...setCssVar('tableSelectionBackgroundColor', blue100.rgb),
-
+  ...setCssVar('tableSelectionBackgroundColor', blue700.rgb),
   ...setCssVar('liveDataBackgroundColor', purple200.rgb),
   ...setCssVar('tableFocusColor', blue500.rgb),
   ...setCssVar('liveDataBackgroundColor', purple200.rgb),
