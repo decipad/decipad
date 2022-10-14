@@ -1,4 +1,3 @@
-/* eslint-disable camelcase */
 import { getDefined } from '@decipad/utils';
 import { Val } from './Binding';
 import type { List } from './List';
@@ -33,7 +32,7 @@ export class Constraint {
   }
 }
 
-export const make_constraint = (
+export const makeConstraint = (
   fn: ConstraintFn,
   args: Array<LogicVar | Val>,
   name: string
@@ -41,10 +40,10 @@ export const make_constraint = (
   return new Constraint(fn, args, name);
 };
 
-export const run_constraints = (store: ConstraintStore, p0: Package) => {
+export const runConstraints = (store: ConstraintStore, p0: Package) => {
   let p: Package | false = p0;
   let cs = store;
-  while (!cs.is_empty()) {
+  while (!cs.isEmpty()) {
     const c = cs.first;
     p = c.proc(p);
     if (p === false) return false;

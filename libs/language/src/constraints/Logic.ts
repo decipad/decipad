@@ -1,24 +1,23 @@
-/* eslint-disable camelcase */
-import { inf, minus_inf } from './consts';
-import { Domain, get_domain, intersection, make_domain } from './Domain';
+import { inf, minusInf } from './consts';
+import { Domain, getDomain, intersection, makeDomain } from './Domain';
 import { EMPTY_PACKAGE, Package } from './Package';
-import { ConstraintFn, run_constraints } from './Constraint';
-import { EMPTY_STREAM, make_stream } from './Stream';
-import { is_lvar, LogicVar } from './LogicVar';
-import { make_binding, Val } from './Binding';
+import { ConstraintFn, runConstraints } from './Constraint';
+import { EMPTY_STREAM, makeStream } from './Stream';
+import { isLvar, LogicVar } from './LogicVar';
+import { makeBinding, Val } from './Binding';
 import { Frame } from './Frame';
-import { is_logic_list, LogicList } from './LogicList';
-import { Goal, goal_construct } from './Goal';
+import { isLogicList, LogicList } from './LogicList';
+import { Goal, makeGoal } from './Goal';
 
 export const dom = (x: LogicVar, min: number, max: number) => {
   return (p: Package) => {
-    const d = make_domain(min, max);
+    const d = makeDomain(min, max);
     // const wx = p.walk(x);
-    const dx = get_domain(p, x);
+    const dx = getDomain(p, x);
     const di = intersection(dx, d);
     // di returns false when it fails
     // in that case, the goal will fail
-    if (di) return win(p.extend_domain(x, di));
+    if (di) return win(p.extendDomain(x, di));
     else return fail();
   };
 };
@@ -28,7 +27,7 @@ export const add = (
   y: LogicVar | Val,
   z: LogicVar | Val
 ) => {
-  return goal_construct(add_c, [x, y, z], '+');
+  return makeGoal(addC, [x, y, z], '+');
 };
 
 export const sub = (
@@ -44,7 +43,7 @@ export const mul = (
   y: LogicVar | Val,
   z: LogicVar | Val
 ) => {
-  return goal_construct(mul_c, [x, y, z], '*');
+  return makeGoal(mulC, [x, y, z], '*');
 };
 
 export const div = (
@@ -55,25 +54,25 @@ export const div = (
   return mul(z, y, x); // x/y=z is the same as x=z*y
 };
 
-export const less_equal = (x: LogicVar | Val, y: LogicVar | Val): Goal => {
-  return goal_construct(less_equal_c, [x, y], '<=');
+export const lessEqual = (x: LogicVar | Val, y: LogicVar | Val): Goal => {
+  return makeGoal(lessEqualC, [x, y], '<=');
 };
 
-export const less_equal_c: ConstraintFn = (
+export const lessEqualC: ConstraintFn = (
   x: LogicVar | Val,
   y: LogicVar | Val
 ) => {
   return (p: Package) => {
     const wx = p.find(x);
     const wy = p.find(y);
-    const dx = get_domain(p, wx);
-    const dy = get_domain(p, wy);
-    const di = intersection(dx, make_domain(minus_inf, dy.max));
+    const dx = getDomain(p, wx);
+    const dy = getDomain(p, wy);
+    const di = intersection(dx, makeDomain(minusInf, dy.max));
     if (di) {
-      const di2 = intersection(dy, make_domain(dx.min, inf));
+      const di2 = intersection(dy, makeDomain(dx.min, inf));
       if (di2) {
-        const p1 = p.extend_domain(x, di);
-        const p2 = p1.extend_domain(y, di2);
+        const p1 = p.extendDomain(x, di);
+        const p2 = p1.extendDomain(y, di2);
         return p2;
       }
     }
@@ -81,7 +80,7 @@ export const less_equal_c: ConstraintFn = (
   };
 };
 
-export const add_c: ConstraintFn = (
+export const addC: ConstraintFn = (
   x: LogicVar | Val,
   y: LogicVar | Val,
   z: LogicVar | Val
@@ -94,19 +93,16 @@ export const add_c: ConstraintFn = (
     const wx = p.find(x);
     const wy = p.find(y);
     const wz = p.find(z);
-    let dx: Domain | false = get_domain(p, wx);
-    let dy: Domain | false = get_domain(p, wy);
-    let dz: Domain | false = get_domain(p, wz);
+    let dx: Domain | false = getDomain(p, wx);
+    let dy: Domain | false = getDomain(p, wy);
+    let dz: Domain | false = getDomain(p, wz);
     dz = intersection(dz, dx.add(dy));
     if (dz) {
       dx = intersection(dx, dz.sub(dy));
       if (dx) {
         dy = intersection(dy, dz.sub(dx));
         if (dy) {
-          return p
-            .extend_domain(x, dx)
-            .extend_domain(y, dy)
-            .extend_domain(z, dz);
+          return p.extendDomain(x, dx).extendDomain(y, dy).extendDomain(z, dz);
         }
       }
     }
@@ -114,7 +110,7 @@ export const add_c: ConstraintFn = (
   };
 };
 
-export const mul_c: ConstraintFn = (
+export const mulC: ConstraintFn = (
   x: LogicVar | Val,
   y: LogicVar | Val,
   z: LogicVar | Val
@@ -127,9 +123,9 @@ export const mul_c: ConstraintFn = (
     const wx = p.find(x);
     const wy = p.find(y);
     const wz = p.find(z);
-    let dx: Domain | false = get_domain(p, wx);
-    let dy: Domain | false = get_domain(p, wy);
-    let dz: Domain | false = get_domain(p, wz);
+    let dx: Domain | false = getDomain(p, wx);
+    let dy: Domain | false = getDomain(p, wy);
+    let dz: Domain | false = getDomain(p, wz);
     dz = intersection(dz, dx.mul(dy));
     if (dz) {
       const divided = dz.div(dy);
@@ -141,9 +137,9 @@ export const mul_c: ConstraintFn = (
             dy = intersection(dy, divided2);
             if (dy) {
               return p
-                .extend_domain(x, dx)
-                .extend_domain(y, dy)
-                .extend_domain(z, dz);
+                .extendDomain(x, dx)
+                .extendDomain(y, dy)
+                .extendDomain(z, dz);
             }
           }
         }
@@ -164,13 +160,13 @@ export const unify = (
   a = frame.find(a);
   b = frame.find(b);
   if (a === b) return frame;
-  else if (is_lvar(a)) {
+  else if (isLvar(a)) {
     // is variable
-    return frame.extend(make_binding(a, b as Val));
-  } else if (is_lvar(b)) {
+    return frame.extend(makeBinding(a, b as Val));
+  } else if (isLvar(b)) {
     // is variable
-    return frame.extend(make_binding(b, a as Val));
-  } else if (is_logic_list(a) && is_logic_list(b)) {
+    return frame.extend(makeBinding(b, a as Val));
+  } else if (isLogicList(a) && isLogicList(b)) {
     // are both lists
     // match two arrays
     if (a.length !== b.length) return false;
@@ -195,11 +191,11 @@ export const eq = (
     const f2 = unify(a, b, f);
     if (f2) {
       const p2 = p.set_frame(f2);
-      if (f === f2 || p.store.is_empty()) {
+      if (f === f2 || p.store.isEmpty()) {
         return win(p2);
       }
       // check constraints first
-      const p3 = run_constraints(p2.store, p2);
+      const p3 = runConstraints(p2.store, p2);
       if (p3) {
         return win(p3);
       }
@@ -208,6 +204,6 @@ export const eq = (
   };
 };
 
-export const win = (pack: Package) => make_stream(pack || nil);
+export const win = (pack: Package) => makeStream(pack || nil);
 
 export const fail = () => EMPTY_STREAM;

@@ -1,12 +1,12 @@
 /* eslint-disable camelcase */
 
 import { Val } from './Binding';
-import { inf, minus_inf } from './consts';
-import { is_lvar, LogicVar } from './LogicVar';
+import { inf, minusInf } from './consts';
+import { isLvar, LogicVar } from './LogicVar';
 import { Package } from './Package';
-import { has_type } from './utils';
+import { hasType } from './utils';
 
-export const is_domain = (d: unknown): d is Domain => has_type(d, 'domain');
+export const isDomain = (d: unknown): d is Domain => hasType(d, 'domain');
 
 export class Domain {
   type = 'domain';
@@ -42,14 +42,14 @@ export class Domain {
   }
 
   add(d2: Domain) {
-    return make_domain(
+    return makeDomain(
       this.getMinNumber() + d2.getMinNumber(),
       this.getMaxNumber() + d2.getMaxNumber()
     );
   }
 
   sub(d2: Domain) {
-    return make_domain(
+    return makeDomain(
       this.getMinNumber() - d2.getMaxNumber(),
       this.getMaxNumber() - d2.getMinNumber()
     );
@@ -64,7 +64,7 @@ export class Domain {
     ];
     const min = Math.min.apply(null, obj);
     const max = Math.max.apply(null, obj);
-    return make_domain(min, max);
+    return makeDomain(min, max);
   }
 
   div(d2: Domain) {
@@ -76,7 +76,7 @@ export class Domain {
         return false;
       } else if (d2.min === 0) {
         max = inf;
-        return make_domain(
+        return makeDomain(
           Math.min(
             this.getMinNumber() / d2.getMaxNumber(),
             this.getMaxNumber() / d2.getMaxNumber()
@@ -84,9 +84,9 @@ export class Domain {
           inf
         );
       } else if (d2.max === 0) {
-        min = minus_inf;
-        return make_domain(
-          minus_inf,
+        min = minusInf;
+        return makeDomain(
+          minusInf,
           Math.max(
             this.getMinNumber() / d2.getMinNumber(),
             this.getMaxNumber() / d2.getMaxNumber()
@@ -96,7 +96,7 @@ export class Domain {
     }
     if (!(Number.isFinite(d2.min) && Number.isFinite(d2.max))) {
       // infinity is involved...
-      if (d2.min === minus_inf && d2.max === inf) {
+      if (d2.min === minusInf && d2.max === inf) {
         return REAL_DOMAIN;
       }
     }
@@ -109,11 +109,11 @@ export class Domain {
     min = Math.min.apply(null, obj);
     max = Math.max.apply(null, obj);
     // write('obj',obj,d1,d2)
-    return make_domain(min, max);
+    return makeDomain(min, max);
   }
 }
 
-export function make_domain(min: number | string, max: number | string) {
+export function makeDomain(min: number | string, max: number | string) {
   return new Domain(min, max);
 }
 
@@ -121,29 +121,29 @@ export function intersection(d1: Domain, d2: Domain) {
   const min = d1.min < d2.min ? d2.min : d1.min;
   const max = d1.max > d2.max ? d2.max : d1.max;
   if (max < min) return false;
-  return make_domain(min, max);
+  return makeDomain(min, max);
 }
 
-export const REAL_DOMAIN = make_domain(minus_inf, inf);
+export const REAL_DOMAIN = makeDomain(minusInf, inf);
 
-export function get_domain(
+export function getDomain(
   pack: Package,
   x: LogicVar | Val | undefined
 ): Domain {
   if (x == null) {
     return REAL_DOMAIN;
   }
-  if (is_domain(x)) {
+  if (isDomain(x)) {
     return x;
   }
-  if (is_lvar(x)) {
+  if (isLvar(x)) {
     const d = pack.lookup_domain_binding(x);
     if (!d) return REAL_DOMAIN;
-    if (is_domain(d.val)) {
+    if (isDomain(d.val)) {
       return d.val;
     }
-    return make_domain(d.val, d.val);
+    return makeDomain(d.val, d.val);
   } else {
-    return make_domain(x, x);
+    return makeDomain(x, x);
   }
 }

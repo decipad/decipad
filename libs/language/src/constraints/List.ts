@@ -3,9 +3,9 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 import { getDefined } from '@decipad/utils';
 import { ToStringable } from './types';
-import { has_type } from './utils';
-import { is_binding, Val } from './Binding';
-import { LogicVar, is_lvar } from './LogicVar';
+import { hasType } from './utils';
+import { isBinding, Val } from './Binding';
+import { LogicVar, isLvar } from './LogicVar';
 import { LogicList } from './LogicList';
 
 type IteratorFn<T> = (a: T) => unknown;
@@ -13,7 +13,7 @@ type MapFn<T, R> = (a: T) => R;
 type ReducerFn<T> = (initial: T, other: T) => T;
 
 export const is_list = <T extends ToStringable>(v: unknown): v is List<T> =>
-  has_type(v, 'list');
+  hasType(v, 'list');
 
 export class List<T extends ToStringable> {
   readonly type = 'list';
@@ -24,25 +24,25 @@ export class List<T extends ToStringable> {
     this.first = a;
     this.rest = b;
   }
-  is_empty() {
+  isEmpty() {
     const s = this;
     return typeof s.rest === 'undefined';
   }
 
   append(s2: List<T>): List<T> {
     const s1 = this;
-    if (s1.is_empty()) return s2;
+    if (s1.isEmpty()) return s2;
     else return make_list(s1.first, s1.append(s2));
   }
 
   interleave(s2: List<T>): List<T> {
     const s1 = this;
-    if (s1.is_empty()) return s2;
+    if (s1.isEmpty()) return s2;
     else return make_list(s1.first, s2.interleave(getDefined(s1.rest)));
   }
 
   forEach(f: IteratorFn<T>): void {
-    if (!this.is_empty()) {
+    if (!this.isEmpty()) {
       f(this.first);
       getDefined(this.rest).forEach(f);
     }
@@ -50,7 +50,7 @@ export class List<T extends ToStringable> {
 
   foldr(f: ReducerFn<T>, initial: T): T {
     const s = this;
-    if (s.is_empty()) {
+    if (s.isEmpty()) {
       return initial;
     } else {
       return f(s.first, getDefined(s.rest).foldr(f, initial));
@@ -58,7 +58,7 @@ export class List<T extends ToStringable> {
   }
 
   map<R extends ToStringable>(f: MapFn<T, R>): List<R> {
-    if (this.is_empty()) return EMPTY_LIST;
+    if (this.isEmpty()) return EMPTY_LIST;
     else {
       const _rest = getDefined(this.rest).map(f);
       return make_list(f(this.first), _rest);
@@ -72,8 +72,8 @@ export class List<T extends ToStringable> {
   toString() {
     let str = '|';
     let s: List<T> = this;
-    while (!s.is_empty()) {
-      str += s.first.toString() + (getDefined(s.rest).is_empty() ? '' : '; ');
+    while (!s.isEmpty()) {
+      str += s.first.toString() + (getDefined(s.rest).isEmpty() ? '' : '; ');
       s = getDefined(s.rest);
     }
     str += '|';
@@ -92,16 +92,16 @@ export class List<T extends ToStringable> {
         return last;
       }
       l = l.rest;
-    } while (l && !l.is_empty());
+    } while (l && !l.isEmpty());
     return undefined;
   }
 
   find(
     variable: LogicVar | Val | LogicList | undefined
   ): Val | LogicVar | LogicList | undefined {
-    if (is_lvar(variable)) {
+    if (isLvar(variable)) {
       const result = this.walk((binding: T) =>
-        is_binding(binding) && binding.variable === variable
+        isBinding(binding) && binding.variable === variable
           ? binding.val
           : undefined
       );

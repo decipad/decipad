@@ -1,16 +1,15 @@
-/* eslint-disable camelcase */
 import { Domain } from './Domain';
 import { EMPTY_LIST, List } from './List';
-import { has_type } from './utils';
-import { Binding, is_binding, make_binding, Val } from './Binding';
-import { is_lvar, LogicVar } from './LogicVar';
+import { hasType } from './utils';
+import { Binding, isBinding, makeBinding, Val } from './Binding';
+import { isLvar, LogicVar } from './LogicVar';
 import { Constraint } from './Constraint';
 import { Frame } from './Frame';
 import { getDefined } from '../utils';
 import { ToStringable } from './types';
 
-export const is_package = <T extends ToStringable>(v: unknown): v is List<T> =>
-  has_type(v, 'package');
+export const isPackage = <T extends ToStringable>(v: unknown): v is List<T> =>
+  hasType(v, 'package');
 
 export class Package {
   readonly type = 'package';
@@ -28,9 +27,9 @@ export class Package {
     list: List<T>,
     variable: LogicVar
   ): Binding | false {
-    if (list === EMPTY_LIST || list.is_empty()) {
+    if (list === EMPTY_LIST || list.isEmpty()) {
       return false;
-    } else if (is_binding(list.first) && list.first.variable === variable) {
+    } else if (isBinding(list.first) && list.first.variable === variable) {
       return list.first;
     } else {
       return this.lookup_binding_helper(getDefined(list.rest), variable);
@@ -45,49 +44,49 @@ export class Package {
     return this.lookup_binding_helper(this.domains, variable);
   }
 
-  is_empty() {
-    return this.frame.is_empty();
+  isEmpty() {
+    return this.frame.isEmpty();
   }
 
   set_frame(f: Frame) {
-    return make_package(f, this.store, this.domains);
+    return makePackage(f, this.store, this.domains);
   }
 
   extend_binding(variable: LogicVar, val: Val) {
-    return make_package(
-      this.frame.extend(make_binding(variable, val)),
+    return makePackage(
+      this.frame.extend(makeBinding(variable, val)),
       this.store,
       this.domains
     );
   }
 
-  extend_domain(v: LogicVar | Val, d: Domain): Package {
+  extendDomain(v: LogicVar | Val, d: Domain): Package {
     if (d.min === d.max) {
-      if (is_lvar(v)) return this.extend_binding(v, d.min);
+      if (isLvar(v)) return this.extend_binding(v, d.min);
       else return this;
     }
     return new Package(
       this.frame,
       this.store,
-      this.domains.extend(make_binding(v as LogicVar, d))
+      this.domains.extend(makeBinding(v as LogicVar, d))
     );
   }
 
   extend_constraint(c: Constraint): Package {
-    return make_package(this.frame, this.store.extend(c), this.domains);
+    return makePackage(this.frame, this.store.extend(c), this.domains);
   }
 
   extend(binding: Binding) {
-    return make_package(this.frame.extend(binding), this.store, this.domains);
+    return makePackage(this.frame.extend(binding), this.store, this.domains);
   }
 
   toString() {
     return `{${
-      this.frame.is_empty()
+      this.frame.isEmpty()
         ? ''
-        : this.frame.toString() + (this.store.is_empty() ? '' : ', ')
-    }${this.store.is_empty() ? '' : `${this.store}, `}${
-      this.domains.is_empty() ? '' : this.domains
+        : this.frame.toString() + (this.store.isEmpty() ? '' : ', ')
+    }${this.store.isEmpty() ? '' : `${this.store}, `}${
+      this.domains.isEmpty() ? '' : this.domains
     }}`;
   }
 
@@ -121,7 +120,7 @@ export const EMPTY_PACKAGE = new Package(
   EMPTY_LIST
 );
 
-export const make_package = (
+export const makePackage = (
   f: Frame,
   cs: List<Constraint>,
   ds: List<Domain | Binding>

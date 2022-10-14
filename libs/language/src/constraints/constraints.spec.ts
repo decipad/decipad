@@ -1,5 +1,5 @@
 /* eslint-disable camelcase */
-import { or, and, eq, run, lvar, add, sub, less_equal } from '.';
+import { or, and, eq, run, lvar, add, sub, lessEqual } from '.';
 
 describe('constraints', () => {
   it('can equal a var to a number', () => {
@@ -91,10 +91,7 @@ describe('constraints', () => {
     const x = lvar('X');
     const y = lvar('Y');
 
-    const g = and(
-      and(less_equal(x, 8.4), less_equal(3.2, x)),
-      add(x, 100.1, y)
-    );
+    const g = and(and(lessEqual(x, 8.4), lessEqual(3.2, x)), add(x, 100.1, y));
     expect(run(g, [x, y])).toMatchInlineSnapshot(`
       Array [
         Array [
