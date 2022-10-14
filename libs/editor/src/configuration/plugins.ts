@@ -32,6 +32,7 @@ import {
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
   createNormalizeVoidPlugin,
+  createNotebookTitlePlugin,
   createOperationsBlackboxPlugin,
   createPlotPlugin,
   createPotentialFormulaHighlightPlugin,
@@ -42,11 +43,6 @@ import {
   createTrailingParagraphPlugin,
   createUpdateComputerPlugin,
   createUserEventPlugin,
-  createSmartRefPlugin,
-  createTrailingParagraphPlugin,
-  createSelectionShortcutPlugin,
-  createPotentialFormulaHighlightPlugin,
-  createNotebookTitlePlugin,
   createWithDocSyncHistoryPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
