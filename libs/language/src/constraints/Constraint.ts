@@ -1,20 +1,22 @@
 /* eslint-disable camelcase */
 import { getDefined } from '@decipad/utils';
+import { Val } from './Binding';
 import type { List } from './List';
+import { LogicVar } from './LogicVar';
 import type { Package } from './Package';
 
 export type ConstraintFn = (
-  ...args: Array<unknown>
+  ...args: Array<LogicVar | Val>
 ) => (p: Package) => Package | false;
 
 export type ConstraintStore = List<Constraint>;
 
 export class Constraint {
   fn: ConstraintFn;
-  args: unknown[];
+  args: Array<LogicVar | Val>;
   name: string;
 
-  constructor(fn: ConstraintFn, args: unknown[] = [], name = '') {
+  constructor(fn: ConstraintFn, args: Array<LogicVar | Val> = [], name = '') {
     this.fn = fn;
     this.args = args;
     this.name = name || '';
@@ -31,9 +33,9 @@ export class Constraint {
   }
 }
 
-export const make_constraint = <T>(
+export const make_constraint = (
   fn: ConstraintFn,
-  args: T[],
+  args: Array<LogicVar | Val>,
   name: string
 ) => {
   return new Constraint(fn, args, name);

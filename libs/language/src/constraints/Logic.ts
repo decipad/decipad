@@ -1,14 +1,14 @@
 /* eslint-disable camelcase */
 import { inf, minus_inf } from './consts';
-import { get_domain, intersection, make_domain } from './Domain';
+import { Domain, get_domain, intersection, make_domain } from './Domain';
 import { EMPTY_PACKAGE, Package } from './Package';
-import { run_constraints } from './Constraint';
+import { ConstraintFn, run_constraints } from './Constraint';
 import { EMPTY_STREAM, make_stream } from './Stream';
 import { is_lvar, LogicVar } from './LogicVar';
 import { make_binding, Val } from './Binding';
 import { Frame } from './Frame';
 import { is_logic_list, LogicList } from './LogicList';
-import { goal_construct } from './Goal';
+import { Goal, goal_construct } from './Goal';
 
 export const dom = (x: LogicVar, min: number, max: number) => {
   return (p: Package) => {
@@ -55,11 +55,14 @@ export const div = (
   return mul(z, y, x); // x/y=z is the same as x=z*y
 };
 
-export const less_equal = (x: LogicVar | Val, y: LogicVar | Val) => {
+export const less_equal = (x: LogicVar | Val, y: LogicVar | Val): Goal => {
   return goal_construct(less_equal_c, [x, y], '<=');
 };
 
-export const less_equal_c = (x: LogicVar | Val, y: LogicVar | Val) => {
+export const less_equal_c: ConstraintFn = (
+  x: LogicVar | Val,
+  y: LogicVar | Val
+) => {
   return (p: Package) => {
     const wx = p.walk(x);
     const wy = p.walk(y);
@@ -72,12 +75,13 @@ export const less_equal_c = (x: LogicVar | Val, y: LogicVar | Val) => {
         const p1 = p.extend_domain(x, di);
         const p2 = p1.extend_domain(y, di2);
         return p2;
-      } else return false;
-    } else return false;
+      }
+    }
+    return false;
   };
 };
 
-export const add_c = (
+export const add_c: ConstraintFn = (
   x: LogicVar | Val,
   y: LogicVar | Val,
   z: LogicVar | Val
@@ -87,12 +91,12 @@ export const add_c = (
   // x=z-y
   // y=z-x
   return (p: Package) => {
-    const wx = p.walk(x);
-    const wy = p.walk(y);
-    const wz = p.walk(z);
-    let dx = get_domain(p, wx);
-    let dy = get_domain(p, wy);
-    let dz = get_domain(p, wz);
+    const wx = p.find(x);
+    const wy = p.find(y);
+    const wz = p.find(z);
+    let dx: Domain | false = get_domain(p, wx);
+    let dy: Domain | false = get_domain(p, wy);
+    let dz: Domain | false = get_domain(p, wz);
     dz = intersection(dz, dx.add(dy));
     if (dz) {
       dx = intersection(dx, dz.sub(dy));
@@ -110,7 +114,7 @@ export const add_c = (
   };
 };
 
-export const mul_c = (
+export const mul_c: ConstraintFn = (
   x: LogicVar | Val,
   y: LogicVar | Val,
   z: LogicVar | Val
@@ -120,12 +124,12 @@ export const mul_c = (
   // x=z/y
   // y=z/x
   return (p: Package): Package | false => {
-    const wx = p.walk(x);
-    const wy = p.walk(y);
-    const wz = p.walk(z);
-    let dx = get_domain(p, wx);
-    let dy = get_domain(p, wy);
-    let dz = get_domain(p, wz);
+    const wx = p.find(x);
+    const wy = p.find(y);
+    const wz = p.find(z);
+    let dx: Domain | false = get_domain(p, wx);
+    let dy: Domain | false = get_domain(p, wy);
+    let dz: Domain | false = get_domain(p, wz);
     dz = intersection(dz, dx.mul(dy));
     if (dz) {
       dx = intersection(dx, dz.div(dy));
@@ -146,21 +150,23 @@ export const mul_c = (
 export const nil = EMPTY_PACKAGE; // a goal needs a package; therefore it initially receives 'nil' (the first package)
 
 export const unify = (
-  a: LogicVar | LogicList | Val,
-  b: LogicVar | LogicList | Val,
+  a: LogicVar | LogicList | Val | undefined,
+  b: LogicVar | LogicList | Val | undefined,
   frame: Frame | false
 ): Frame | false => {
   if (frame === false) return false;
   a = frame.find(a);
   b = frame.find(b);
   if (a === b) return frame;
-  else if (is_lvar(a))
+  else if (is_lvar(a)) {
+    console.log('u1', a, b);
     // is variable
     return frame.extend(make_binding(a, b));
-  else if (is_lvar(b))
+  } else if (is_lvar(b)) {
+    console.log('u2', a, b);
     // is variable
     return frame.extend(make_binding(b, a));
-  else if (is_logic_list(a) && is_logic_list(b)) {
+  } else if (is_logic_list(a) && is_logic_list(b)) {
     // are both lists
     // match two arrays
     if (a.length !== b.length) return false;

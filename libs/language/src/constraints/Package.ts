@@ -58,7 +58,7 @@ export class Package {
     );
   }
 
-  extend_domain(v: Val, d: Domain): Package {
+  extend_domain(v: LogicVar | Val, d: Domain): Package {
     if (d.min === d.max) {
       if (is_lvar(v)) return this.extend_binding(v, d.min);
       else return this;
@@ -97,7 +97,7 @@ export class Package {
   // walk(x, |x=y|) ==> y
   // walk(x, |x=y;y=w;w=2|) ==> 2
   // walk(x, |w=y|) ==> x
-  walk(variable: LogicVar | Val) {
+  find(variable: LogicVar | Val) {
     return this.frame.find(variable);
   }
 

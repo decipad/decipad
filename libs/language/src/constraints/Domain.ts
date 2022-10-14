@@ -4,18 +4,32 @@ import { Val } from './Binding';
 import { inf, minus_inf } from './consts';
 import { is_lvar, LogicVar } from './LogicVar';
 import { Package } from './Package';
+import { has_type } from './utils';
 
-/*
-	domains (for clp)
-*/
+export const is_domain = (d: unknown): d is Domain => has_type(d, 'domain');
 
 export class Domain {
-  readonly min: number;
-  readonly max: number;
+  type = 'domain';
+  readonly min: number | string;
+  readonly max: number | string;
 
-  constructor(min: number, max: number) {
+  constructor(min: number | string, max: number | string) {
     this.min = min;
     this.max = max;
+  }
+
+  getMinNumber(): number {
+    if (typeof this.min !== 'number') {
+      throw new Error('not a number');
+    }
+    return this.min;
+  }
+
+  getMaxNumber(): number {
+    if (typeof this.max !== 'number') {
+      throw new Error('not a number');
+    }
+    return this.max;
   }
 
   toString() {
@@ -28,19 +42,25 @@ export class Domain {
   }
 
   add(d2: Domain) {
-    return make_domain(this.min + d2.min, this.max + d2.max);
+    return make_domain(
+      this.getMinNumber() + d2.getMinNumber(),
+      this.getMaxNumber() + d2.getMaxNumber()
+    );
   }
 
   sub(d2: Domain) {
-    return make_domain(this.min - d2.max, this.max - d2.min);
+    return make_domain(
+      this.getMinNumber() - d2.getMaxNumber(),
+      this.getMaxNumber() - d2.getMinNumber()
+    );
   }
 
   mul(d2: Domain) {
     const obj = [
-      this.min * d2.min,
-      this.min * d2.max,
-      this.max * d2.min,
-      this.max * d2.max,
+      this.getMinNumber() * d2.getMinNumber(),
+      this.getMinNumber() * d2.getMaxNumber(),
+      this.getMaxNumber() * d2.getMinNumber(),
+      this.getMaxNumber() * d2.getMaxNumber(),
     ];
     const min = Math.min.apply(null, obj);
     const max = Math.max.apply(null, obj);
@@ -56,12 +76,21 @@ export class Domain {
         return false;
       } else if (d2.min === 0) {
         max = inf;
-        return make_domain(Math.min(this.min / d2.max, this.max / d2.max), inf);
+        return make_domain(
+          Math.min(
+            this.getMinNumber() / d2.getMaxNumber(),
+            this.getMaxNumber() / d2.getMaxNumber()
+          ),
+          inf
+        );
       } else if (d2.max === 0) {
         min = minus_inf;
         return make_domain(
           minus_inf,
-          Math.max(this.min / d2.min, this.max / d2.max)
+          Math.max(
+            this.getMinNumber() / d2.getMinNumber(),
+            this.getMaxNumber() / d2.getMaxNumber()
+          )
         );
       }
     }
@@ -72,10 +101,10 @@ export class Domain {
       }
     }
     const obj = [
-      this.min / d2.min,
-      this.min / d2.max,
-      this.max / d2.min,
-      this.max / d2.max,
+      this.getMinNumber() / d2.getMinNumber(),
+      this.getMinNumber() / d2.getMaxNumber(),
+      this.getMaxNumber() / d2.getMinNumber(),
+      this.getMaxNumber() / d2.getMaxNumber(),
     ];
     min = Math.min.apply(null, obj);
     max = Math.max.apply(null, obj);
@@ -84,7 +113,7 @@ export class Domain {
   }
 }
 
-export function make_domain(min: number, max: number) {
+export function make_domain(min: number | string, max: number | string) {
   return new Domain(min, max);
 }
 
@@ -97,12 +126,24 @@ export function intersection(d1: Domain, d2: Domain) {
 
 export const REAL_DOMAIN = make_domain(minus_inf, inf);
 
-export function get_domain(pack: Package, x: LogicVar | Val) {
+export function get_domain(
+  pack: Package,
+  x: LogicVar | Val | undefined
+): Domain {
+  if (x == null) {
+    return REAL_DOMAIN;
+  }
   if (is_lvar(x)) {
     const d = pack.lookup_domain_binding(x);
     if (!d) return REAL_DOMAIN;
-    return d.val;
+    if (is_domain(d.val)) {
+      return d.val;
+    }
+    return make_domain(d.val, d.val);
   } else {
+    if (is_domain(x)) {
+      return x;
+    }
     return make_domain(x, x);
   }
 }

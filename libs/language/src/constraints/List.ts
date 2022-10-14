@@ -4,8 +4,9 @@
 import { getDefined } from '@decipad/utils';
 import { ToStringable } from './types';
 import { has_type } from './utils';
-import { Binding, is_binding, Val } from './Binding';
+import { is_binding, Val } from './Binding';
 import { LogicVar, is_lvar } from './LogicVar';
+import { LogicList } from './LogicList';
 
 type IteratorFn<T> = (a: T) => unknown;
 type MapFn<T, R> = (a: T) => R;
@@ -86,22 +87,27 @@ export class List<T extends ToStringable> {
   walk<R>(fn: (v: T) => R | undefined): R | undefined {
     let l: List<T> | undefined = this;
     do {
-      const last = fn(this.first);
+      const last = fn(l.first);
       if (last != null) {
         return last;
       }
-      l = this.rest;
+      l = l.rest;
     } while (l && !l.is_empty());
     return undefined;
   }
 
-  find(variable: LogicVar | Val): Binding['val'] | undefined {
+  find(
+    variable: LogicVar | Val | LogicList | undefined
+  ): Val | LogicVar | LogicList | undefined {
     if (is_lvar(variable)) {
-      return this.walk<Binding>((binding: T) =>
+      const result = this.walk<Val | undefined>((binding: T) =>
         is_binding(binding) && binding.variable === variable
           ? binding.val
           : undefined
       );
+      if (result == null) {
+        return variable;
+      }
     }
     return variable;
   }
