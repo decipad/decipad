@@ -66,7 +66,7 @@ const Notebook: FC = () => {
   const [checklistResult] = useUserQuery();
 
   const checklistState = checklistResult.data?.selfFulfilledGoals;
-  const checklistShow = checklistResult.data?.self?.hideChecklist;
+  const checklistHide = checklistResult.data?.self?.hideChecklist;
 
   const [, renameNotebook] = useRenameNotebookMutation();
   const [, createGoal] = useFulfilGoalMutation();
@@ -154,7 +154,7 @@ const Notebook: FC = () => {
                 nonEditorGoals: {
                   shared: isPublic,
                 },
-                hide: !!checklistShow,
+                hide: !!checklistHide,
               }}
               onChecklistStateChange={handleChecklistStateChange}
             />
