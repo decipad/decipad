@@ -1,6 +1,5 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { Computer } from '@decipad/computer';
-import { useNotebookTitlePlugin } from '@decipad/editor-plugins';
 import { MyPlatePlugin } from '@decipad/editor-types';
 import { useContext, useMemo } from 'react';
 import { UserInteraction } from '@decipad/react-contexts';
@@ -23,12 +22,6 @@ export const useEditorPlugins = ({
   onNotebookTitleChange,
   interactions,
 }: CreateEditorProps): MyPlatePlugin[] | undefined => {
-  const notebookTitlePlugin = useNotebookTitlePlugin({
-    notebookTitle,
-    onNotebookTitleChange,
-    readOnly,
-  });
-
   const events = useContext(ClientEventsContext);
 
   return useMemo(
@@ -36,9 +29,22 @@ export const useEditorPlugins = ({
       !computer || !events
         ? undefined
         : [
-            ...configuration.plugins(computer, events, interactions),
-            notebookTitlePlugin,
+            ...configuration.plugins({
+              readOnly,
+              computer,
+              events,
+              interactions,
+              notebookTitle,
+              onNotebookTitleChange,
+            }),
           ],
-    [computer, notebookTitlePlugin, events, interactions]
+    [
+      computer,
+      events,
+      interactions,
+      notebookTitle,
+      onNotebookTitleChange,
+      readOnly,
+    ]
   );
 };
