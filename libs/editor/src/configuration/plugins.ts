@@ -171,7 +171,7 @@ export const plugins = ({
       createCodeLinePlugin(),
       createUpdateComputerPlugin(computer),
       createVariableDefPlugin(),
-      createPotentialFormulaHighlightPlugin(),
+      createPotentialFormulaHighlightPlugin(readOnly),
 
       // tables
       createTablePlugin(computer),
