@@ -19,9 +19,8 @@ import {
 import { isLvar, LogicVar } from './LogicVar';
 import { Package } from './Package';
 import { LogicNumber } from './types';
-import { hasType } from './utils';
 
-export const isDomain = (d: unknown): d is Domain => hasType(d, 'domain');
+export const isDomain = (d: unknown): d is Domain => d instanceof Domain;
 
 export class Domain {
   readonly type = 'domain';

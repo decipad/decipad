@@ -69,7 +69,7 @@ describe('constraints', () => {
     `);
   });
 
-  it('solves another', () => {
+  it('solves another with divs', () => {
     const x = lvar('X');
     const y = lvar('Y');
     const z = lvar('Y');

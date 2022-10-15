@@ -1,9 +1,8 @@
-import { hasType } from './utils';
 import { LogicVar } from './LogicVar';
 import { Domain } from './Domain';
 import { LogicNumber } from './types';
 
-export const isBinding = (v: unknown): v is Binding => hasType(v, 'binding');
+export const isBinding = (v: unknown): v is Binding => v instanceof Binding;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Val = Domain | LogicNumber;
