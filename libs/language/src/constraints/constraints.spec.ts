@@ -1,5 +1,5 @@
 /* eslint-disable camelcase */
-import { or, and, eq, run, lvar, add, sub, lessEqual } from '.';
+import { or, and, eq, run, lvar, add, lessEqual, mul, div } from '.';
 import { F } from '../utils';
 
 describe('constraints', () => {
@@ -50,6 +50,7 @@ describe('constraints', () => {
       and(lessEqual(x, F(84, 10)), lessEqual(F(32, 10), x)),
       add(x, F(1001, 10), y)
     );
+    // (x <= 8.4 and x > 3.2) and (y = x + 100.1)
     expect(run(g, [x, y])).toMatchInlineSnapshot(`
       Array [
         Array [
@@ -73,18 +74,62 @@ describe('constraints', () => {
     const y = lvar('Y');
     const z = lvar('Y');
 
-    const g = or(
-      and(add(x, F(1), z), eq(x, F(2))),
-      or(
-        and(sub(x, F(1), z), eq(x, F(2))),
-        and(sub(x, y, z), and(eq(x, F(2)), eq(y, F(3))))
-      )
+    // z = x + 1 and x = 2
+    const g1 = and(mul(x, F(2.5), z), eq(x, F(2)));
+    expect(run(g1, [x, y, z])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          Fraction(2),
+          undefined,
+          Fraction(5),
+        ],
+      ]
+    `);
+
+    // ((z = x / 3) and (x = 1)) or ((z = x / y) and (x = 2 and z = 3))
+    const g2 = or(
+      and(div(x, F(3), z), eq(x, F(1))),
+      and(div(x, y, z), and(eq(x, F(2)), eq(z, F(3))))
     );
+    expect(run(g2, [x, y, z])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          Fraction(1),
+          undefined,
+          Fraction(0.(3)),
+        ],
+        Array [
+          Fraction(2),
+          Fraction(0.(6)),
+          Fraction(3),
+        ],
+      ]
+    `);
+
+    const g = or(g1, g2);
 
     // (x + 1 = z and x = 2) or ((x - 1 = z and x = 2)  or ((x - y = z) and x = 2 and x = 3))
 
-    expect(run(g, [x, y, z])).toMatchInlineSnapshot(`Array []`);
+    expect(run(g, [x, y, z])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          Fraction(2),
+          undefined,
+          Fraction(5),
+        ],
+        Array [
+          Fraction(1),
+          undefined,
+          Fraction(0.(3)),
+        ],
+        Array [
+          Fraction(2),
+          Fraction(0.(6)),
+          Fraction(3),
+        ],
+      ]
+    `);
 
-    // solutions: (x = 2, z = 3) or (x = 2, z = 1) or (x = 2, y = 3, z = -1)
+    // solutions: (x = 2, z = 3) or (x = 1, z = 1/3) or (x = 2, y = 2/3, z = 3)
   });
 });

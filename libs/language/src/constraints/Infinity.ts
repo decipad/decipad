@@ -119,16 +119,16 @@ export const sub = (a: LogicNumber, b: LogicNumber): LogicNumber => {
 };
 
 export const mul = (a: LogicNumber, b: LogicNumber): LogicNumber => {
-  if (a === inf || b === inf) {
-    return inf;
-  }
-  if (a === minusInf && !isInfinity(b)) {
-    return minusInf;
-  }
-  if (b === minusInf && !isInfinity(a)) {
-    return minusInf;
+  if (isInfinity(a) && isInfinity(b) && a === b) {
+    return a;
   }
   if (isInfinity(a) || isInfinity(b)) {
+    if (isInfinity(a)) {
+      return a;
+    }
+    if (isInfinity(b)) {
+      return b;
+    }
     throw new Error(
       `Dont know how to multiply ${a.toString()} to ${b.toString()}`
     );
