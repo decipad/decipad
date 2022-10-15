@@ -2,7 +2,6 @@
 /* eslint-disable no-underscore-dangle */
 import { getDefined } from '@decipad/utils';
 import { win, fail, nil } from './Logic';
-import { inf } from './consts';
 import { isLvar, LogicVar } from './LogicVar';
 import { Package } from './Package';
 import { Stream } from './Stream';
@@ -62,7 +61,7 @@ export const implies = (g1: Goal, g2: Goal, g3: Goal): Goal => {
   };
 };
 
-export const run = (g: Goal, v1: LogicVar | LogicVar[], n = inf) => {
+export const run = (g: Goal, v1: LogicVar | LogicVar[], n = Infinity) => {
   // runs goal getting the first n results of variables
   // n is optional (n=n or infinity)
   // v is variable or array of variables

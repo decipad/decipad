@@ -1,67 +1,85 @@
 /* eslint-disable camelcase */
 
+import Fraction, { ZERO } from '@decipad/fraction';
 import { Val } from './Binding';
 import { inf, minusInf } from './consts';
+import {
+  greaterThanOrEqualTo,
+  lessOrEqualThan,
+  lessThan,
+  greaterThan,
+  add,
+  sub,
+  mul,
+  div,
+  min as minNumber,
+  max as maxNumber,
+  equals,
+} from './Infinity';
 import { isLvar, LogicVar } from './LogicVar';
 import { Package } from './Package';
+import { LogicNumber } from './types';
 import { hasType } from './utils';
 
 export const isDomain = (d: unknown): d is Domain => hasType(d, 'domain');
 
 export class Domain {
   readonly type = 'domain';
-  readonly min: number;
-  readonly max: number;
+  readonly min: LogicNumber;
+  readonly max: LogicNumber;
 
-  constructor(min: number, max: number) {
+  constructor(min: LogicNumber, max: LogicNumber) {
     this.min = min;
     this.max = max;
   }
 
   toString() {
-    const str = `[${this.min}, ${this.max}]`;
+    const str = `[${this.min.toString()}, ${this.max.toString()}]`;
     return str;
   }
 
-  is_member(v: number) {
-    return v >= this.min && v <= this.max;
+  is_member(v: Fraction) {
+    return greaterThanOrEqualTo(v, this.min) && lessOrEqualThan(v, this.max);
   }
 
   add(d2: Domain) {
-    return makeDomain(this.min + d2.min, this.max + d2.max);
+    return makeDomain(add(this.min, d2.min), add(this.max, d2.max));
   }
 
   sub(d2: Domain) {
-    return makeDomain(this.min - d2.max, this.max - d2.min);
+    return makeDomain(sub(this.min, d2.max), sub(this.max, d2.min));
   }
 
   mul(d2: Domain) {
-    const obj = [
-      this.min * d2.min,
-      this.min * d2.max,
-      this.max * d2.min,
-      this.max * d2.max,
+    const obj: Array<LogicNumber> = [
+      mul(this.min, d2.min),
+      mul(this.min, d2.max),
+      mul(this.max, d2.min),
+      mul(this.max, d2.max),
     ];
-    const min = Math.min.apply(null, obj);
-    const max = Math.max.apply(null, obj);
+    const min = minNumber(...obj);
+    const max = maxNumber(...obj);
     return makeDomain(min, max);
   }
 
   div(d2: Domain) {
-    let min: number;
-    let max: number;
-    if (d2.min <= 0 && d2.max >= 0) {
+    let min: LogicNumber;
+    let max: LogicNumber;
+    if (lessOrEqualThan(d2.min, ZERO) && greaterThanOrEqualTo(d2.max, ZERO)) {
       // zero is involved.
-      if (d2.min === 0 && d2.max === 0) {
+      if (equals(d2.min, ZERO) && equals(d2.max, ZERO)) {
         return false;
-      } else if (d2.min === 0) {
+      } else if (equals(d2.min, ZERO)) {
         max = inf;
-        return makeDomain(Math.min(this.min / d2.max, this.max / d2.max), inf);
-      } else if (d2.max === 0) {
+        return makeDomain(
+          minNumber(div(this.min, d2.max), div(this.max, d2.max)),
+          inf
+        );
+      } else if (equals(d2.max, ZERO)) {
         min = minusInf;
         return makeDomain(
           minusInf,
-          Math.max(this.min / d2.min, this.max / d2.max)
+          maxNumber(div(this.min, d2.min), div(this.max, d2.max))
         );
       }
     }
@@ -71,27 +89,27 @@ export class Domain {
         return REAL_DOMAIN;
       }
     }
-    const obj = [
-      this.min / d2.min,
-      this.min / d2.max,
-      this.max / d2.min,
-      this.max / d2.max,
+    const obj: Array<LogicNumber> = [
+      div(this.min, d2.min),
+      div(this.min, d2.max),
+      div(this.max, d2.min),
+      div(this.max, d2.max),
     ];
-    min = Math.min.apply(null, obj);
-    max = Math.max.apply(null, obj);
+    min = minNumber(...obj);
+    max = maxNumber(...obj);
     // write('obj',obj,d1,d2)
     return makeDomain(min, max);
   }
 }
 
-export function makeDomain(min: number, max: number) {
+export function makeDomain(min: LogicNumber, max: LogicNumber) {
   return new Domain(min, max);
 }
 
 export function intersection(d1: Domain, d2: Domain) {
-  const min = d1.min < d2.min ? d2.min : d1.min;
-  const max = d1.max > d2.max ? d2.max : d1.max;
-  if (max < min) return false;
+  const min = lessThan(d1.min, d2.min) ? d2.min : d1.min;
+  const max = greaterThan(d1.max, d2.max) ? d2.max : d1.max;
+  if (lessThan(max, min)) return false;
   return makeDomain(min, max);
 }
 

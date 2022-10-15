@@ -1,3 +1,4 @@
+import Fraction from '@decipad/fraction';
 import { inf, minusInf } from './consts';
 import { Domain, getDomain, intersection, makeDomain } from './Domain';
 import { EMPTY_PACKAGE, Package } from './Package';
@@ -9,7 +10,7 @@ import { Frame } from './Frame';
 import { isLogicList, LogicList } from './LogicList';
 import { Goal, makeGoal } from './Goal';
 
-export const dom = (x: LogicVar, min: number, max: number) => {
+export const dom = (x: LogicVar, min: Fraction, max: Fraction) => {
   return (p: Package) => {
     const d = makeDomain(min, max);
     // const wx = p.walk(x);
