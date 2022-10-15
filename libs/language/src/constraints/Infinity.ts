@@ -1,8 +1,6 @@
 import Fraction, {
   lessThanOrEqualTo as lessThanOrEqualToF,
   lessThan as lessThanF,
-  greaterThanOrEqualTo as greaterThanOrEqualToF,
-  greaterThan as greaterThanF,
   ZERO,
 } from '@decipad/fraction';
 import { inf, minusInf } from './consts';
@@ -14,7 +12,7 @@ export const isInfinity = (n: unknown): n is Infinity => {
 
 // comparations
 
-export const lessOrEqualThan = (a: LogicNumber, b: LogicNumber): boolean => {
+export const lessThanOrEqualTo = (a: LogicNumber, b: LogicNumber): boolean => {
   if (a === minusInf && b !== minusInf) {
     return true;
   }
@@ -41,36 +39,11 @@ export const lessThan = (a: LogicNumber, b: LogicNumber): boolean => {
   return false;
 };
 
-export const greaterThanOrEqualTo = (
-  a: LogicNumber,
-  b: LogicNumber
-): boolean => {
-  if (a === inf && b !== inf) {
-    return true;
-  }
-  if (b === minusInf && a !== minusInf) {
-    return true;
-  }
+export const greaterThanOrEqualTo = (a: LogicNumber, b: LogicNumber) =>
+  lessThan(b, a);
 
-  if (!isInfinity(a) && !isInfinity(b)) {
-    return greaterThanOrEqualToF(a, b);
-  }
-  return false;
-};
-
-export const greaterThan = (a: LogicNumber, b: LogicNumber): boolean => {
-  if (a === inf && b !== inf) {
-    return true;
-  }
-  if (b === minusInf && a !== minusInf) {
-    return true;
-  }
-
-  if (!isInfinity(a) && !isInfinity(b)) {
-    return greaterThanF(a, b);
-  }
-  return false;
-};
+export const greaterThan = (a: LogicNumber, b: LogicNumber) =>
+  lessThanOrEqualTo(b, a);
 
 export const equals = (a: LogicNumber, b: LogicNumber): boolean => {
   if (isInfinity(a) || isInfinity(b)) {

@@ -5,7 +5,7 @@ import { Val } from './Binding';
 import { inf, minusInf } from './consts';
 import {
   greaterThanOrEqualTo,
-  lessOrEqualThan,
+  lessThanOrEqualTo,
   lessThan,
   greaterThan,
   add,
@@ -34,7 +34,7 @@ export class Domain {
   }
 
   is_member(v: Fraction) {
-    return greaterThanOrEqualTo(v, this.min) && lessOrEqualThan(v, this.max);
+    return greaterThanOrEqualTo(v, this.min) && lessThanOrEqualTo(v, this.max);
   }
 
   add(d2: Domain) {
@@ -60,7 +60,7 @@ export class Domain {
   div(d2: Domain) {
     let min: LogicNumber;
     let max: LogicNumber;
-    if (lessOrEqualThan(d2.min, ZERO) && greaterThanOrEqualTo(d2.max, ZERO)) {
+    if (lessThanOrEqualTo(d2.min, ZERO) && greaterThanOrEqualTo(d2.max, ZERO)) {
       // zero is involved.
       if (equals(d2.min, ZERO) && equals(d2.max, ZERO)) {
         return false;
