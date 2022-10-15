@@ -201,8 +201,7 @@ export const max = (...ns: LogicNumber[]): LogicNumber => {
     throw new Error('dont know the maximum of an empty set');
   }
 
-  const [a, ...rest] = ns;
-  return rest.reduce((a, b) => {
+  return ns.reduce((a, b) => {
     if (isInfinity(b)) {
       if (b === inf) {
         return b;
@@ -223,5 +222,5 @@ export const max = (...ns: LogicNumber[]): LogicNumber => {
       return a;
     }
     return b;
-  }, a);
+  });
 };
