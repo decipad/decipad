@@ -54,10 +54,7 @@ export const implies = (g1: Goal, g2: Goal, g3: Goal): Goal => {
   return (p: Package) => {
     const s1 = g1(p);
     if (s1.isEmpty()) return g3 ? g3(p) : win(p);
-    else
-      return s1.flatMap((p) => {
-        return g2(p);
-      });
+    else return s1.flatMap(g2);
   };
 };
 
