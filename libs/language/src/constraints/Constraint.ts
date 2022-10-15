@@ -21,10 +21,6 @@ export class Constraint {
     this.name = name || '';
   }
 
-  toString() {
-    return `[${this.name} ${this.args}]`;
-  }
-
   // calls constraint
   // c->proc takes a package and returns a modified package or false
   proc(p: Package): Package | false {

@@ -17,12 +17,6 @@ export class Binding {
     this.variable = variable;
     this.val = val;
   }
-
-  toString() {
-    return `${
-      typeof this.variable.name !== 'undefined' ? this.variable.name : '_'
-    }=${this.val.toString()}`;
-  }
 }
 
 export const makeBinding = (variable: LogicVar, val: Val) =>

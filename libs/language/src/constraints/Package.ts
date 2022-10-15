@@ -1,6 +1,5 @@
 import { Domain } from './Domain';
 import { EMPTY_LIST, List } from './List';
-import { hasType } from './utils';
 import { Binding, isBinding, makeBinding, Val } from './Binding';
 import { isLvar, LogicVar } from './LogicVar';
 import { Constraint } from './Constraint';
@@ -8,9 +7,6 @@ import { Frame } from './Frame';
 import { getDefined } from '../utils';
 import { ToStringable } from './types';
 import { equals } from './Infinity';
-
-export const isPackage = <T extends ToStringable>(v: unknown): v is List<T> =>
-  hasType(v, 'package');
 
 export class Package {
   readonly type = 'package';
@@ -49,7 +45,7 @@ export class Package {
     return this.frame.isEmpty();
   }
 
-  set_frame(f: Frame) {
+  setFrame(f: Frame) {
     return makePackage(f, this.store, this.domains);
   }
 
@@ -79,20 +75,6 @@ export class Package {
 
   extend(binding: Binding) {
     return makePackage(this.frame.extend(binding), this.store, this.domains);
-  }
-
-  toString() {
-    return `{${
-      this.frame.isEmpty()
-        ? ''
-        : this.frame.toString() + (this.store.isEmpty() ? '' : ', ')
-    }${this.store.isEmpty() ? '' : `${this.store}, `}${
-      this.domains.isEmpty() ? '' : this.domains
-    }}`;
-  }
-
-  write() {
-    console.log(this.toString());
   }
 
   // finds out what value a variable is associated with, e.g.

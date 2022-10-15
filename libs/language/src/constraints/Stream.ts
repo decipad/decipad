@@ -88,21 +88,6 @@ export class Stream<T extends ToStringable> {
   extend(val: T): Stream<T> {
     return makeStream(val, () => this);
   }
-
-  toString() {
-    let str = '(';
-    // eslint-disable-next-line @typescript-eslint/no-this-alias
-    let s: Stream<T> = this;
-    while (!s.isEmpty()) {
-      str += s.first.toString() + (getDefined(s.rest)().isEmpty() ? '' : ', ');
-      s = getDefined(s.rest)();
-    }
-    str += ')';
-    return str;
-  }
-  write() {
-    console.log(this.toString());
-  }
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

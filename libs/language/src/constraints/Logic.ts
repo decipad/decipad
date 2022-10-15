@@ -194,7 +194,7 @@ export const eq = (
     const f = p.frame;
     const f2 = unify(a, b, f);
     if (f2) {
-      const p2 = p.set_frame(f2);
+      const p2 = p.setFrame(f2);
       if (f === f2 || p.store.isEmpty()) {
         return win(p2);
       }

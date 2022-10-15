@@ -33,11 +33,6 @@ export class Domain {
     this.max = max;
   }
 
-  toString() {
-    const str = `[${this.min.toString()}, ${this.max.toString()}]`;
-    return str;
-  }
-
   is_member(v: Fraction) {
     return greaterThanOrEqualTo(v, this.min) && lessOrEqualThan(v, this.max);
   }

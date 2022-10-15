@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 import { getDefined } from '@decipad/utils';
 import { ToStringable } from './types';
-import { hasType } from './utils';
 import { isBinding, Val } from './Binding';
 import { LogicVar, isLvar } from './LogicVar';
 import { LogicList } from './LogicList';
@@ -10,9 +9,6 @@ import { LogicList } from './LogicList';
 type IteratorFn<T> = (a: T) => unknown;
 type MapFn<T, R> = (a: T) => R;
 type ReducerFn<T> = (initial: T, other: T) => T;
-
-export const isList = <T extends ToStringable>(v: unknown): v is List<T> =>
-  hasType(v, 'list');
 
 export class List<T extends ToStringable> {
   readonly type = 'list';
@@ -66,21 +62,6 @@ export class List<T extends ToStringable> {
 
   extend(val: T): List<T> {
     return makeList(val, this);
-  }
-
-  toString() {
-    let str = '|';
-    let s: List<T> = this;
-    while (!s.isEmpty()) {
-      str += s.first.toString() + (getDefined(s.rest).isEmpty() ? '' : '; ');
-      s = getDefined(s.rest);
-    }
-    str += '|';
-    return str;
-  }
-
-  write() {
-    console.log(this.toString());
   }
 
   walk<R>(fn: (v: T) => R | undefined): R | undefined {
