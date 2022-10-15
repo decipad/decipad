@@ -1,4 +1,4 @@
-import {
+import Fraction, {
   lessOrEqualThan as lessOrEqualThanF,
   lessThan as lessThanF,
   greaterThanOrEqualTo as greaterThanOrEqualToF,
@@ -94,7 +94,6 @@ export const add = (a: LogicNumber, b: LogicNumber): LogicNumber => {
   if (b === minusInf && !isInfinity(a)) {
     return minusInf;
   }
-
   if (isInfinity(a) || isInfinity(b)) {
     throw new Error(`Dont know how to add ${a.toString()} to ${b.toString()}`);
   }
@@ -141,11 +140,27 @@ export const div = (a: LogicNumber, b: LogicNumber): LogicNumber => {
   if (isInfinity(a) && isInfinity(b)) {
     throw new Error('dont know how to divide two infinite numbers');
   }
-  if (isInfinity(b)) {
+  if (isInfinity(b) && !isInfinity(a)) {
     return ZERO;
   }
-  if (isInfinity(a)) {
+  if (isInfinity(a) && !isInfinity(b)) {
     return a;
+  }
+  if (
+    b instanceof Fraction &&
+    b.equals(ZERO) &&
+    !isInfinity(a) &&
+    !a.equals(ZERO)
+  ) {
+    if (a.compare(ZERO) < 0) {
+      return minusInf;
+    }
+    return inf;
+  }
+  if (isInfinity(a) || isInfinity(b)) {
+    throw new Error(
+      `Dont know how to divide ${a.toString()} to ${b.toString()}`
+    );
   }
   return a.div(b);
 };
