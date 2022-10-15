@@ -7,7 +7,6 @@ import { EMPTY_STREAM, makeStream } from './Stream';
 import { isLvar, LogicVar } from './LogicVar';
 import { makeBinding, Val } from './Binding';
 import { Frame } from './Frame';
-import { isLogicList, LogicList } from './LogicList';
 import { Goal, makeGoal } from './Goal';
 import { isLogicNumber } from './utils';
 import { equals } from './Infinity';
@@ -155,8 +154,8 @@ export const mulC: ConstraintFn = (
 export const nil = EMPTY_PACKAGE; // a goal needs a package; therefore it initially receives 'nil' (the first package)
 
 export const unify = (
-  a: LogicVar | LogicList | Val | undefined,
-  b: LogicVar | LogicList | Val | undefined,
+  a: LogicVar | Val | undefined,
+  b: LogicVar | Val | undefined,
   frame: Frame | false
 ): Frame | false => {
   if (frame === false) return false;
@@ -170,14 +169,6 @@ export const unify = (
   } else if (isLvar(b)) {
     // is variable
     return frame.extend(makeBinding(b, a as Val));
-  } else if (isLogicList(a) && isLogicList(b)) {
-    // are both lists
-    // match two arrays
-    if (a.length !== b.length) return false;
-    for (let i = 0; i < a.length; ++i) {
-      frame = unify(a[i], b[i], frame);
-    }
-    return frame;
   } else return false;
 };
 
@@ -185,10 +176,7 @@ export const unify = (
 	a goal/relation takes a package and returns a stream of packages (an empty stream stands for a 'fail'/'false' goal)
 */
 
-export const eq = (
-  a: LogicVar | LogicList | Val,
-  b: LogicVar | LogicList | Val
-) => {
+export const eq = (a: LogicVar | Val, b: LogicVar | Val) => {
   // 'goal' version of unify
   return (p: Package) => {
     const f = p.frame;

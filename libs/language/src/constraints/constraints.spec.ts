@@ -1,5 +1,18 @@
 /* eslint-disable camelcase */
-import { or, and, eq, run, lvar, add, lessEqual, mul, div, sub } from '.';
+import {
+  or,
+  and,
+  eq,
+  run,
+  lvar,
+  add,
+  lessEqual,
+  mul,
+  div,
+  sub,
+  implies,
+  fail,
+} from '.';
 import { F } from '../utils';
 
 describe('constraints', () => {
@@ -188,6 +201,48 @@ describe('constraints', () => {
           Fraction(2),
           Fraction(3),
           Fraction(-1),
+        ],
+      ]
+    `);
+  });
+
+  it('can handle if branches', () => {
+    const x = lvar('X');
+    const y = lvar('Y');
+
+    const g1 = eq(x, F(0));
+    const g2 = eq(y, F(1));
+    const g3 = eq(y, F(2));
+
+    expect(run(implies(g1, g2, g3), [x, y])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          Fraction(0),
+          Fraction(1),
+        ],
+      ]
+    `);
+    expect(run(implies(fail, g2, g3), [x, y])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          undefined,
+          Fraction(2),
+        ],
+      ]
+    `);
+    expect(run(implies(g1, g2), [x, y])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          Fraction(0),
+          Fraction(1),
+        ],
+      ]
+    `);
+    expect(run(implies(fail, g2), [x, y])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          undefined,
+          undefined,
         ],
       ]
     `);

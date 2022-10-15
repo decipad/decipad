@@ -4,7 +4,6 @@ import { getDefined } from '@decipad/utils';
 import { ToStringable } from './types';
 import { isBinding, Val } from './Binding';
 import { LogicVar, isLvar } from './LogicVar';
-import { LogicList } from './LogicList';
 
 type IteratorFn<T> = (a: T) => unknown;
 type MapFn<T, R> = (a: T) => R;
@@ -76,9 +75,7 @@ export class List<T extends ToStringable> {
     return undefined;
   }
 
-  find(
-    variable: LogicVar | Val | LogicList | undefined
-  ): Val | LogicVar | LogicList | undefined {
+  find(variable: LogicVar | Val | undefined): Val | LogicVar | undefined {
     if (isLvar(variable)) {
       const result = this.walk((binding: T) =>
         isBinding(binding) && binding.variable === variable

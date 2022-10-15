@@ -49,7 +49,7 @@ export const and = (...args: Goal[]): Goal => {
   return conj(args[0], and(...args.slice(1)));
 };
 
-export const implies = (g1: Goal, g2: Goal, g3: Goal): Goal => {
+export const implies = (g1: Goal, g2: Goal, g3?: Goal): Goal => {
   // g1 -> g2 ; g3
   return (p: Package) => {
     const s1 = g1(p);
