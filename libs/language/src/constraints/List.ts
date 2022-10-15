@@ -1,5 +1,4 @@
 /* eslint-disable no-underscore-dangle */
-/* eslint-disable camelcase */
 /* eslint-disable @typescript-eslint/no-this-alias */
 import { getDefined } from '@decipad/utils';
 import { ToStringable } from './types';
@@ -12,7 +11,7 @@ type IteratorFn<T> = (a: T) => unknown;
 type MapFn<T, R> = (a: T) => R;
 type ReducerFn<T> = (initial: T, other: T) => T;
 
-export const is_list = <T extends ToStringable>(v: unknown): v is List<T> =>
+export const isList = <T extends ToStringable>(v: unknown): v is List<T> =>
   hasType(v, 'list');
 
 export class List<T extends ToStringable> {
@@ -32,13 +31,13 @@ export class List<T extends ToStringable> {
   append(s2: List<T>): List<T> {
     const s1 = this;
     if (s1.isEmpty()) return s2;
-    else return make_list(s1.first, s1.append(s2));
+    else return makeList(s1.first, s1.append(s2));
   }
 
   interleave(s2: List<T>): List<T> {
     const s1 = this;
     if (s1.isEmpty()) return s2;
-    else return make_list(s1.first, s2.interleave(getDefined(s1.rest)));
+    else return makeList(s1.first, s2.interleave(getDefined(s1.rest)));
   }
 
   forEach(f: IteratorFn<T>): void {
@@ -61,12 +60,12 @@ export class List<T extends ToStringable> {
     if (this.isEmpty()) return EMPTY_LIST;
     else {
       const _rest = getDefined(this.rest).map(f);
-      return make_list(f(this.first), _rest);
+      return makeList(f(this.first), _rest);
     }
   }
 
   extend(val: T): List<T> {
-    return make_list(val, this);
+    return makeList(val, this);
   }
 
   toString() {
@@ -116,7 +115,7 @@ export class List<T extends ToStringable> {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const EMPTY_LIST = new List<any>(undefined, undefined);
 
-export const make_list = <T extends ToStringable>(
+export const makeList = <T extends ToStringable>(
   a: T,
   b: List<T> = EMPTY_LIST
 ): List<T> => new List<T>(a, b);
