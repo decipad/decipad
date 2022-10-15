@@ -25,7 +25,7 @@ export class List<T extends ToStringable> {
   }
   isEmpty() {
     const s = this;
-    return typeof s.rest === 'undefined';
+    return s.rest == null;
   }
 
   append(s2: List<T>): List<T> {
@@ -41,8 +41,8 @@ export class List<T extends ToStringable> {
   }
 
   forEach(f: IteratorFn<T>): void {
+    f(this.first);
     if (!this.isEmpty()) {
-      f(this.first);
       getDefined(this.rest).forEach(f);
     }
   }

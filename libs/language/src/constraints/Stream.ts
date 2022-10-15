@@ -24,15 +24,17 @@ export class Stream<T extends ToStringable> {
   }
 
   iterate(f: IteratorFn<T>, j = 0, i = 0): void {
-    if (i < j && !this.isEmpty()) {
+    if (i < j) {
       f(this.first);
-      getDefined(this.rest)().iterate(f, j, i + 1);
+      if (!this.isEmpty()) {
+        getDefined(this.rest)().iterate(f, j, i + 1);
+      }
     }
   }
 
   forEach(f: IteratorFn<T>) {
+    f(this.first);
     if (!this.isEmpty()) {
-      f(this.first);
       getDefined(this.rest)().iterate(f);
     }
   }
