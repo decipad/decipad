@@ -1,5 +1,5 @@
 import Fraction, {
-  lessOrEqualThan as lessOrEqualThanF,
+  lessThanOrEqualTo as lessThanOrEqualToF,
   lessThan as lessThanF,
   greaterThanOrEqualTo as greaterThanOrEqualToF,
   greaterThan as greaterThanF,
@@ -22,7 +22,7 @@ export const lessOrEqualThan = (a: LogicNumber, b: LogicNumber): boolean => {
     return true;
   }
   if (!isInfinity(a) && !isInfinity(b)) {
-    return lessOrEqualThanF(a, b);
+    return lessThanOrEqualToF(a, b);
   }
   return false;
 };
