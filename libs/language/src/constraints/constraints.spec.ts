@@ -86,6 +86,8 @@ describe('constraints', () => {
       ]
     `);
 
+    // solution: x = 2, z = 5
+
     // ((z = x / 3) and (x = 1)) or ((z = x / y) and (x = 2 and z = 3))
     const g2 = or(
       and(div(x, F(3), z), eq(x, F(1))),
@@ -105,10 +107,9 @@ describe('constraints', () => {
         ],
       ]
     `);
+    // solutions: (x = 1, z = 1/3) or (x = 2, y + 2/3, z = 3)
 
     const g = or(g1, g2);
-
-    // (x + 1 = z and x = 2) or ((x - 1 = z and x = 2)  or ((x - y = z) and x = 2 and x = 3))
 
     expect(run(g, [x, y, z])).toMatchInlineSnapshot(`
       Array [
@@ -130,6 +131,6 @@ describe('constraints', () => {
       ]
     `);
 
-    // solutions: (x = 2, z = 3) or (x = 1, z = 1/3) or (x = 2, y = 2/3, z = 3)
+    // solutions: (x = 2, z = 5) or (x = 1, z = 1/3) or (x = 2, y = 2/3, z = 3)
   });
 });
