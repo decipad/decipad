@@ -23,7 +23,7 @@ export class Package {
     this.domains = d;
   }
 
-  lookup_binding_helper<T extends ToStringable>(
+  lookupBindingHelper<T extends ToStringable>(
     list: List<T>,
     variable: LogicVar
   ): Binding | false {
@@ -32,16 +32,16 @@ export class Package {
     } else if (isBinding(list.first) && list.first.variable === variable) {
       return list.first;
     } else {
-      return this.lookup_binding_helper(getDefined(list.rest), variable);
+      return this.lookupBindingHelper(getDefined(list.rest), variable);
     }
   }
 
-  lookup_binding(variable: LogicVar) {
-    return this.lookup_binding_helper(this.frame, variable);
+  lookupBinding(variable: LogicVar) {
+    return this.lookupBindingHelper(this.frame, variable);
   }
 
   lookup_domain_binding(variable: LogicVar): Binding | false {
-    return this.lookup_binding_helper(this.domains, variable);
+    return this.lookupBindingHelper(this.domains, variable);
   }
 
   isEmpty() {
@@ -52,7 +52,7 @@ export class Package {
     return makePackage(f, this.store, this.domains);
   }
 
-  extend_binding(variable: LogicVar, val: Val) {
+  extendBinding(variable: LogicVar, val: Val) {
     return makePackage(
       this.frame.extend(makeBinding(variable, val)),
       this.store,
@@ -62,7 +62,7 @@ export class Package {
 
   extendDomain(v: LogicVar | Val, d: Domain): Package {
     if (d.min === d.max) {
-      if (isLvar(v)) return this.extend_binding(v, d.min);
+      if (isLvar(v)) return this.extendBinding(v, d.min);
       else return this;
     }
     return new Package(
@@ -72,7 +72,7 @@ export class Package {
     );
   }
 
-  extend_constraint(c: Constraint): Package {
+  extendConstraint(c: Constraint): Package {
     return makePackage(this.frame, this.store.extend(c), this.domains);
   }
 
@@ -103,8 +103,8 @@ export class Package {
     return this.frame.find(variable) as LogicVar | Val;
   }
 
-  get_value(variable: LogicVar): Val | undefined {
-    const result = this.lookup_binding(variable);
+  getValue(variable: LogicVar): Val | undefined {
+    const result = this.lookupBinding(variable);
     if (result) {
       return result.val;
     } else {

@@ -17,7 +17,7 @@ export const makeGoal = (
 ): Goal => {
   const c = makeConstraint(fn, args, name);
   return (p: Package) => {
-    const pc = p.extend_constraint(c);
+    const pc = p.extendConstraint(c);
     const p2 = c.proc(pc);
     if (p2) return win(p2);
     else return fail();
@@ -75,7 +75,7 @@ export const run = (g: Goal, v1: LogicVar | LogicVar[], n = Infinity) => {
     const vals = [];
     for (const v of vs) {
       const v2 = frame.find(v);
-      const _temp = isLvar(v2) ? pack.get_value(v2) : v2;
+      const _temp = isLvar(v2) ? pack.getValue(v2) : v2;
       vals.push(_temp);
     }
     result.push(vals);
