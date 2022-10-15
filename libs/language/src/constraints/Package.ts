@@ -7,6 +7,7 @@ import { Constraint } from './Constraint';
 import { Frame } from './Frame';
 import { getDefined } from '../utils';
 import { ToStringable } from './types';
+import { equals } from './Infinity';
 
 export const isPackage = <T extends ToStringable>(v: unknown): v is List<T> =>
   hasType(v, 'package');
@@ -61,7 +62,7 @@ export class Package {
   }
 
   extendDomain(v: LogicVar | Val, d: Domain): Package {
-    if (d.min === d.max) {
+    if (equals(d.min, d.max)) {
       if (isLvar(v)) return this.extendBinding(v, d.min);
       else return this;
     }

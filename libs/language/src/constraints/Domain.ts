@@ -15,6 +15,7 @@ import {
   min as minNumber,
   max as maxNumber,
   equals,
+  isInfinity,
 } from './Infinity';
 import { isLvar, LogicVar } from './LogicVar';
 import { Package } from './Package';
@@ -102,8 +103,9 @@ export function makeDomain(min: LogicNumber, max: LogicNumber) {
 }
 
 export function intersection(d1: Domain, d2: Domain) {
-  const min = lessThan(d1.min, d2.min) ? d2.min : d1.min;
-  const max = greaterThan(d1.max, d2.max) ? d2.max : d1.max;
+  const min = lessThan(d1.min, d2.min) && !isInfinity(d2.min) ? d2.min : d1.min;
+  const max =
+    greaterThan(d1.max, d2.max) && !isInfinity(d2.max) ? d2.max : d1.max;
   if (lessThan(max, min)) return false;
   return makeDomain(min, max);
 }

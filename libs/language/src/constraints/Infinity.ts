@@ -8,7 +8,7 @@ import Fraction, {
 import { inf, minusInf } from './consts';
 import { LogicNumber, Infinity } from './types';
 
-export const isInfinity = (n: LogicNumber): n is Infinity => {
+export const isInfinity = (n: unknown): n is Infinity => {
   return n === inf || n === minusInf;
 };
 
@@ -82,17 +82,14 @@ export const equals = (a: LogicNumber, b: LogicNumber): boolean => {
 // operations
 
 export const add = (a: LogicNumber, b: LogicNumber): LogicNumber => {
-  if (a === inf || b === inf) {
-    return inf;
+  if (isInfinity(a) && !isInfinity(b)) {
+    return a;
   }
-  if (a === minusInf && b === minusInf) {
-    return minusInf;
+  if (isInfinity(b) && !isInfinity(a)) {
+    return b;
   }
-  if (a === minusInf && !isInfinity(b)) {
-    return minusInf;
-  }
-  if (b === minusInf && !isInfinity(a)) {
-    return minusInf;
+  if (isInfinity(a) && isInfinity(b) && a === b) {
+    return a;
   }
   if (isInfinity(a) || isInfinity(b)) {
     throw new Error(`Dont know how to add ${a.toString()} to ${b.toString()}`);
@@ -101,14 +98,20 @@ export const add = (a: LogicNumber, b: LogicNumber): LogicNumber => {
 };
 
 export const sub = (a: LogicNumber, b: LogicNumber): LogicNumber => {
-  if (a === inf || b === inf) {
+  if (isInfinity(a) && !isInfinity(b)) {
+    return a;
+  }
+  if (isInfinity(b) && !isInfinity(a)) {
+    return b;
+  }
+  if (isInfinity(a) && isInfinity(b) && a === b) {
+    return a;
+  }
+  if (isInfinity(a) && isInfinity(b)) {
+    if (a === b && b === minusInf) {
+      return minusInf;
+    }
     return inf;
-  }
-  if (a === minusInf && !isInfinity(b)) {
-    return minusInf;
-  }
-  if (b === minusInf && !isInfinity(a)) {
-    return minusInf;
   }
   if (isInfinity(a) || isInfinity(b)) {
     throw new Error(
@@ -169,30 +172,35 @@ export const div = (a: LogicNumber, b: LogicNumber): LogicNumber => {
 
 export const min = (...ns: LogicNumber[]): LogicNumber => {
   if (ns.length < 1) {
-    throw new Error('dont know the minimum of an empty set');
+    throw new Error("don't know the minimum of an empty set");
   }
 
   return ns.reduce((a, b) => {
-    if (isInfinity(b)) {
-      if (b === inf) {
-        return a;
-      }
-      if (b === minusInf) {
-        return b;
-      }
+    if (isInfinity(a) && isInfinity(b) && a === b) {
+      return a;
     }
-    if (isInfinity(a)) {
-      if (a === inf) {
-        return b;
-      }
+    if (isInfinity(a) && !isInfinity(b)) {
       if (a === minusInf) {
         return a;
       }
+      return b;
     }
-    if (a.compare(b) < 0) {
+
+    if (isInfinity(b) && !isInfinity(a)) {
+      if (b === minusInf) {
+        return b;
+      }
       return a;
     }
-    return b;
+
+    if (isInfinity(a) || isInfinity(b)) {
+      if (a === minusInf || b === minusInf) {
+        return minusInf;
+      }
+      return inf;
+    }
+
+    return a.compare(b) < 0 ? a : b;
   });
 };
 
@@ -202,25 +210,30 @@ export const max = (...ns: LogicNumber[]): LogicNumber => {
   }
 
   return ns.reduce((a, b) => {
-    if (isInfinity(b)) {
-      if (b === inf) {
-        return b;
-      }
-      if (b === minusInf) {
-        return a;
-      }
+    if (isInfinity(a) && isInfinity(b) && a === b) {
+      return a;
     }
-    if (isInfinity(a)) {
+    if (isInfinity(a) && !isInfinity(b)) {
       if (a === inf) {
         return a;
       }
-      if (a === minusInf) {
+      return b;
+    }
+
+    if (isInfinity(b) && !isInfinity(a)) {
+      if (b === inf) {
         return b;
       }
-    }
-    if (a.compare(b) > 0) {
       return a;
     }
-    return b;
+
+    if (isInfinity(a) || isInfinity(b)) {
+      if (a === inf || b === inf) {
+        return inf;
+      }
+      return minusInf;
+    }
+
+    return a.compare(b) > 0 ? a : b;
   });
 };

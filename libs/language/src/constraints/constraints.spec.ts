@@ -1,5 +1,5 @@
 /* eslint-disable camelcase */
-import { or, and, eq, run, lvar, add, lessEqual, mul, div } from '.';
+import { or, and, eq, run, lvar, add, lessEqual, mul, div, sub } from '.';
 import { F } from '../utils';
 
 describe('constraints', () => {
@@ -22,11 +22,7 @@ describe('constraints', () => {
     expect(run(g, [x])).toMatchInlineSnapshot(`
       Array [
         Array [
-          Domain {
-            "max": Fraction(5),
-            "min": Fraction(5),
-            "type": "domain",
-          },
+          Fraction(5),
         ],
       ]
     `);
@@ -39,7 +35,14 @@ describe('constraints', () => {
     const g1 = add(x, F(8), y); // y = x + 8
     const g2 = eq(x, F(10)); // x = 10
     const g = and(g1, g2);
-    expect(run(g, [x, y])).toMatchInlineSnapshot(`Array []`);
+    expect(run(g, [x, y])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          Fraction(10),
+          Fraction(18),
+        ],
+      ]
+    `);
   });
 
   it('solves for ranges', () => {
@@ -132,5 +135,61 @@ describe('constraints', () => {
     `);
 
     // solutions: (x = 2, z = 5) or (x = 1, z = 1/3) or (x = 2, y = 2/3, z = 3)
+  });
+
+  it('solves with additions and subtractions', () => {
+    const x = lvar('X');
+    const y = lvar('Y');
+    const z = lvar('Y');
+
+    const g1 = and(add(x, F(1), z), eq(x, F(2)));
+
+    expect(run(g1, [x, z])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          Fraction(2),
+          Fraction(3),
+        ],
+      ]
+    `);
+
+    const g2 = and(add(x, F(1), z), eq(z, F(2)));
+    expect(run(g2, [x, y, z])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          Fraction(1),
+          undefined,
+          Fraction(2),
+        ],
+      ]
+    `);
+
+    const g3 = or(
+      and(add(x, F(1), z), eq(x, F(2))),
+      or(
+        and(sub(x, F(1), z), eq(x, F(2))),
+        and(sub(x, y, z), and(eq(x, F(2)), eq(y, F(3))))
+      )
+    );
+    // solutions: [ [ 2, undefined, 3 ], [ 2, undefined, 1 ], [ 2, 3, -1 ] ]
+    expect(run(g3, [x, y, z])).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          Fraction(2),
+          undefined,
+          Fraction(3),
+        ],
+        Array [
+          Fraction(2),
+          undefined,
+          Fraction(1),
+        ],
+        Array [
+          Fraction(2),
+          Fraction(3),
+          Fraction(-1),
+        ],
+      ]
+    `);
   });
 });

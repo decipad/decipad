@@ -9,6 +9,8 @@ import { makeBinding, Val } from './Binding';
 import { Frame } from './Frame';
 import { isLogicList, LogicList } from './LogicList';
 import { Goal, makeGoal } from './Goal';
+import { isLogicNumber } from './utils';
+import { equals } from './Infinity';
 
 export const dom = (x: LogicVar, min: Fraction, max: Fraction) => {
   return (p: Package) => {
@@ -160,7 +162,8 @@ export const unify = (
   if (frame === false) return false;
   a = frame.find(a);
   b = frame.find(b);
-  if (a === b) return frame;
+  if (a === b || (isLogicNumber(a) && isLogicNumber(b) && equals(a, b)))
+    return frame;
   else if (isLvar(a)) {
     // is variable
     return frame.extend(makeBinding(a, b as Val));

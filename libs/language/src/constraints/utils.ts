@@ -1,3 +1,7 @@
+import Fraction from 'fraction.js/bigfraction';
+import { isInfinity } from './Infinity';
+import { LogicNumber } from './types';
+
 interface WithType {
   type: string;
 }
@@ -8,4 +12,8 @@ export const hasType = (obj: unknown, type: string): boolean => {
     typeof (obj as WithType).type !== 'undefined' &&
     (obj as WithType).type === type
   );
+};
+
+export const isLogicNumber = (o: unknown): o is LogicNumber => {
+  return isInfinity(o) || o instanceof Fraction;
 };
