@@ -13,49 +13,6 @@ describe('constraints', () => {
       ]
     `);
   });
-  // eslint-disable-next-line jest/no-disabled-tests
-  it('handles logic formation and runs goals', () => {
-    // creates two unique logic variables
-    const x = lvar('X');
-    const y = lvar('Y');
-
-    // creates a 'goal'
-    const g1 = or(and(eq(x, 2), eq(y, 3)), and(eq(x, y), eq(y, 'dog')));
-
-    // runs goal asking for the possible values of x and y
-    expect(run(g1, x)).toMatchInlineSnapshot(`
-      Array [
-        Array [
-          2,
-        ],
-        Array [
-          "dog",
-        ],
-      ]
-    `);
-    expect(run(g1, y)).toMatchInlineSnapshot(`
-      Array [
-        Array [
-          3,
-        ],
-        Array [
-          "dog",
-        ],
-      ]
-    `);
-    expect(run(g1, [x, y])).toMatchInlineSnapshot(`
-      Array [
-        Array [
-          2,
-          3,
-        ],
-        Array [
-          "dog",
-          "dog",
-        ],
-      ]
-    `);
-  });
 
   it('solves a simple equation', () => {
     const x = lvar('X');

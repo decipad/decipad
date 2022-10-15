@@ -5,7 +5,7 @@ import { Domain } from './Domain';
 export const isBinding = (v: unknown): v is Binding => hasType(v, 'binding');
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type Val = Domain | string | number;
+export type Val = Domain | number;
 
 export class Binding {
   readonly type = 'binding';

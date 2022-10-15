@@ -9,27 +9,13 @@ import { hasType } from './utils';
 export const isDomain = (d: unknown): d is Domain => hasType(d, 'domain');
 
 export class Domain {
-  type = 'domain';
-  readonly min: number | string;
-  readonly max: number | string;
+  readonly type = 'domain';
+  readonly min: number;
+  readonly max: number;
 
-  constructor(min: number | string, max: number | string) {
+  constructor(min: number, max: number) {
     this.min = min;
     this.max = max;
-  }
-
-  getMinNumber(): number {
-    if (typeof this.min !== 'number') {
-      throw new Error('not a number');
-    }
-    return this.min;
-  }
-
-  getMaxNumber(): number {
-    if (typeof this.max !== 'number') {
-      throw new Error('not a number');
-    }
-    return this.max;
   }
 
   toString() {
@@ -42,25 +28,19 @@ export class Domain {
   }
 
   add(d2: Domain) {
-    return makeDomain(
-      this.getMinNumber() + d2.getMinNumber(),
-      this.getMaxNumber() + d2.getMaxNumber()
-    );
+    return makeDomain(this.min + d2.min, this.max + d2.max);
   }
 
   sub(d2: Domain) {
-    return makeDomain(
-      this.getMinNumber() - d2.getMaxNumber(),
-      this.getMaxNumber() - d2.getMinNumber()
-    );
+    return makeDomain(this.min - d2.max, this.max - d2.min);
   }
 
   mul(d2: Domain) {
     const obj = [
-      this.getMinNumber() * d2.getMinNumber(),
-      this.getMinNumber() * d2.getMaxNumber(),
-      this.getMaxNumber() * d2.getMinNumber(),
-      this.getMaxNumber() * d2.getMaxNumber(),
+      this.min * d2.min,
+      this.min * d2.max,
+      this.max * d2.min,
+      this.max * d2.max,
     ];
     const min = Math.min.apply(null, obj);
     const max = Math.max.apply(null, obj);
@@ -76,21 +56,12 @@ export class Domain {
         return false;
       } else if (d2.min === 0) {
         max = inf;
-        return makeDomain(
-          Math.min(
-            this.getMinNumber() / d2.getMaxNumber(),
-            this.getMaxNumber() / d2.getMaxNumber()
-          ),
-          inf
-        );
+        return makeDomain(Math.min(this.min / d2.max, this.max / d2.max), inf);
       } else if (d2.max === 0) {
         min = minusInf;
         return makeDomain(
           minusInf,
-          Math.max(
-            this.getMinNumber() / d2.getMinNumber(),
-            this.getMaxNumber() / d2.getMaxNumber()
-          )
+          Math.max(this.min / d2.min, this.max / d2.max)
         );
       }
     }
@@ -101,10 +72,10 @@ export class Domain {
       }
     }
     const obj = [
-      this.getMinNumber() / d2.getMinNumber(),
-      this.getMinNumber() / d2.getMaxNumber(),
-      this.getMaxNumber() / d2.getMinNumber(),
-      this.getMaxNumber() / d2.getMaxNumber(),
+      this.min / d2.min,
+      this.min / d2.max,
+      this.max / d2.min,
+      this.max / d2.max,
     ];
     min = Math.min.apply(null, obj);
     max = Math.max.apply(null, obj);
@@ -113,7 +84,7 @@ export class Domain {
   }
 }
 
-export function makeDomain(min: number | string, max: number | string) {
+export function makeDomain(min: number, max: number) {
   return new Domain(min, max);
 }
 
