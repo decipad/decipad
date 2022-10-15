@@ -33,7 +33,7 @@ export class Domain {
     this.max = max;
   }
 
-  is_member(v: Fraction) {
+  isMember(v: Fraction) {
     return greaterThanOrEqualTo(v, this.min) && lessThanOrEqualTo(v, this.max);
   }
 
@@ -118,7 +118,7 @@ export function getDomain(
     return x;
   }
   if (isLvar(x)) {
-    const d = pack.lookup_domain_binding(x);
+    const d = pack.lookupDomainBinding(x);
     if (!d) return REAL_DOMAIN;
     if (isDomain(d.val)) {
       return d.val;

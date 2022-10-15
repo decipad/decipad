@@ -37,7 +37,7 @@ export class Package {
     return this.lookupBindingHelper(this.frame, variable);
   }
 
-  lookup_domain_binding(variable: LogicVar): Binding | false {
+  lookupDomainBinding(variable: LogicVar): Binding | false {
     return this.lookupBindingHelper(this.domains, variable);
   }
 
@@ -91,7 +91,7 @@ export class Package {
     if (result) {
       return result.val;
     } else {
-      const inDomain = this.lookup_domain_binding(variable);
+      const inDomain = this.lookupDomainBinding(variable);
       return inDomain ? inDomain.val : undefined;
     }
   }
