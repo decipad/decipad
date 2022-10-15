@@ -83,11 +83,8 @@ export class Domain {
         );
       }
     }
-    if (!(Number.isFinite(d2.min) && Number.isFinite(d2.max))) {
-      // infinity is involved...
-      if (d2.min === minusInf && d2.max === inf) {
-        return REAL_DOMAIN;
-      }
+    if (d2.min === minusInf && d2.max === inf) {
+      return REAL_DOMAIN;
     }
     const obj: Array<LogicNumber> = [
       div(this.min, d2.min),
@@ -97,7 +94,6 @@ export class Domain {
     ];
     min = minNumber(...obj);
     max = maxNumber(...obj);
-    // write('obj',obj,d1,d2)
     return makeDomain(min, max);
   }
 }

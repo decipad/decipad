@@ -8,7 +8,7 @@ import {
 import { inf, minusInf } from './consts';
 import { LogicNumber, Infinity } from './types';
 
-const isInfinity = (n: LogicNumber): n is Infinity => {
+export const isInfinity = (n: LogicNumber): n is Infinity => {
   return n === inf || n === minusInf;
 };
 
