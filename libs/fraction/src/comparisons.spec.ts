@@ -6,7 +6,7 @@ import {
   F,
 } from '.';
 
-test('max', () => {
+test('comparisons', () => {
   expect(lessThan(F(1), F(2))).toEqual(true);
   expect(lessThan(F(2), F(1))).toEqual(false);
   expect(lessThanOrEqualTo(F(2), F(2))).toEqual(true);
