@@ -6,10 +6,10 @@ module.exports = {
   displayName: 'fraction',
   coverageThreshold: {
     global: {
-      statements: 63,
-      branches: 31,
-      functions: 50,
-      lines: 63,
+      statements: 69,
+      branches: 38,
+      functions: 68,
+      lines: 67,
     },
   },
 };
