@@ -38,7 +38,7 @@ export const importGsheet = async (
   computer: Computer,
   importURL: URL,
   options: ImportOptions
-): Promise<ImportResult> => {
+): Promise<ImportResult[]> => {
   const { sheetId, gid } = getSheetRequestDataFromUrl(importURL);
   const meta = await getSheetMeta(sheetId);
   const url = await getDataUrlFromSheetMeta(sheetId, gid, meta);
@@ -46,10 +46,10 @@ export const importGsheet = async (
   try {
     resp = await fetch(url);
   } catch (err) {
-    return errorResult((err as Error).message);
+    return [errorResult((err as Error).message)];
   }
   if (!resp.ok) {
-    return errorResult(resp.statusText);
+    return [errorResult(resp.statusText)];
   }
   const result = (await handleGsheetsResponse(
     computer,
@@ -57,11 +57,13 @@ export const importGsheet = async (
     options
   )) as Result.Result;
 
-  return {
-    meta: {
-      title: meta.properties.title,
-      importedAt: new Date(),
+  return [
+    {
+      meta: {
+        title: meta.properties.title,
+        importedAt: new Date(),
+      },
+      result,
     },
-    result,
-  };
+  ];
 };

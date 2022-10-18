@@ -19,7 +19,7 @@ export const tryImport = (
   url: URL,
   provider?: ImportElementSource,
   options: ImportOptions = {}
-): Promise<ImportResult> => {
+): Promise<ImportResult[]> => {
   if (provider) {
     switch (provider) {
       case 'gsheets':
