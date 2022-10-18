@@ -6,7 +6,7 @@ import { getSheetMeta } from './getSheetMeta';
 import { getSheetRequestDataFromUrl } from './getSheetRequestDataFromUrl';
 import { getDataUrlFromSheetMeta } from './getDataUrlFromSheetUrl';
 import { trimSheet } from '../../utils/trimSheet';
-import { findAllIslands } from '../../utils/dataIslands';
+import { findAllIslands } from '../../utils/sheetIslands';
 
 const errorResult = (err: string): ImportResult => {
   return {
