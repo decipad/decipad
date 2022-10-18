@@ -1,7 +1,6 @@
 import { docs, workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { useSession } from 'next-auth/react';
 import { ComponentProps, FC, useContext, useEffect, useState } from 'react';
 import { BehaviorSubject } from 'rxjs';
 import { ClientEventsContext } from '@decipad/client-events';
@@ -99,7 +98,6 @@ export const NotebookTopbar = ({
   hasLocalChanges: hasLocalChanges$,
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
-  const { status: sessionStatus } = useSession();
   const isWriter = permission === 'ADMIN' || permission === 'WRITE';
   const clientEvent = useContext(ClientEventsContext);
   const [hasLocalChanges, setHasLocalChanges] = useState(false);
@@ -178,28 +176,25 @@ export const NotebookTopbar = ({
           <Button onClick={() => onRevertChanges()}>Revert changes</Button>
         )}
 
-        {sessionStatus === 'authenticated' ? (
-          isWriter ? (
+        <div
+          css={{
+            position: 'fixed',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: 80,
+            display: 'flex',
+            alignItems: 'center',
+            justifyItems: 'center',
+            // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+          }}
+        >
+          {isWriter ? (
             <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
           ) : (
-            <Button onClick={() => onDuplicateNotebook()}>
-              Duplicate notebook
-            </Button>
-          )
-        ) : (
-          <Button
-            href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd"
-            // Analytics
-            onClick={() =>
-              clientEvent({
-                type: 'action',
-                action: 'try decipad',
-              })
-            }
-          >
-            Try Decipad
-          </Button>
-        )}
+            <Button onClick={() => onDuplicateNotebook()}>Edit Notebook</Button>
+          )}
+        </div>
       </div>
     </div>
   );
