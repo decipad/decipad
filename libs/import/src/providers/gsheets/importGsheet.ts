@@ -1,6 +1,6 @@
 import { Computer, Result } from '@decipad/computer';
 import { inferTable } from '@decipad/parse';
-import { ImportResult, Sheet, SheetMeta } from '../../types';
+import { ImportResult, Sheet } from '../../types';
 import { ImportOptions } from '../../import';
 import { getSheetMeta } from './getSheetMeta';
 import { getSheetRequestDataFromUrl } from './getSheetRequestDataFromUrl';
@@ -36,13 +36,7 @@ const handleGsheetsResponse = async (
 };
 
 const loadSheet =
-  (computer: Computer, rootMeta: SheetMeta, options: ImportOptions) =>
-  async (sheet: SheetMeta) => {
-    const url = getDataUrlFromSheetMeta(
-      rootMeta.properties.sheetId.toString(),
-      sheet.properties.sheetId,
-      sheet
-    );
+  (computer: Computer, options: ImportOptions) => async (url: URL) => {
     return handleGsheetsResponse(computer, await fetch(url), options);
   };
 
@@ -53,15 +47,21 @@ const loadAllSubsheets = async (
 ): Promise<ImportResult[]> => {
   const { sheetId } = getSheetRequestDataFromUrl(importURL);
   const meta = await getSheetMeta(sheetId);
-  const loader = loadSheet(computer, meta, options);
+  const loader = loadSheet(computer, options);
   const results: ImportResult[] = [];
   for (const subsheet of meta.sheets) {
+    const url = getDataUrlFromSheetMeta(
+      meta.properties.sheetId.toString(),
+      subsheet.properties.sheetId,
+      subsheet
+    );
     try {
       // eslint-disable-next-line no-await-in-loop
-      const result = await loader(subsheet);
+      const result = await loader(url);
       const subMeta = {
         title: subsheet.properties.title,
         importedAt: new Date(),
+        sourceUrl: url,
       };
       results.push({
         meta: subMeta,

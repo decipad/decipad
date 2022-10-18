@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import { Result } from '@decipad/computer';
-import { ImportResult } from '../types';
+import { ImportResult, SheetMeta } from '../types';
 
 const neighbourDiffs = [
   [-1, -1],
@@ -13,7 +13,7 @@ const neighbourDiffs = [
   [1, 1],
 ] as const;
 
-interface Island {
+export interface Island {
   firstCol: number;
   firstRow: number;
   lastCol: number;
@@ -79,7 +79,11 @@ const islandToResult =
       .map((column) => column.slice(island.firstRow, island.lastRow + 1)),
   });
 
-const partition = (sheet: Result.Result<'table'>): ImportResult[] => {
+const partition = (imported: ImportResult): ImportResult[] => {
+  if (imported.result.type.kind !== 'table') {
+    return [];
+  }
+  const sheet = imported.result as Result.Result<'table'>;
   const columnCount = sheet.type.columnTypes.length;
   const rowCount = Math.max(...sheet.value.map((col) => col.length));
   const visited = Array.from({ length: columnCount }).map(() =>
@@ -116,9 +120,17 @@ const partition = (sheet: Result.Result<'table'>): ImportResult[] => {
     }
   }
 
-  return islands.map(islandToResult(sheet)).map((result) => ({
-    result,
-  }));
+  return islands.map((island, islandIndex) => {
+    const result = islandToResult(sheet)(island);
+    return {
+      result,
+      meta: {
+        importedAt: new Date(),
+        title: `Island ${islandIndex}`,
+        sourceUrl: 
+      },
+    };
+  });
 };
 
 export const findAllIslands = (sheet: ImportResult): ImportResult[] => {
@@ -127,5 +139,5 @@ export const findAllIslands = (sheet: ImportResult): ImportResult[] => {
     return [sheet];
   }
 
-  return partition(sheet.result as Result.Result<'table'>);
+  return partition(sheet);
 };
