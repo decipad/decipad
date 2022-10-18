@@ -4,9 +4,11 @@ import {
   useEffect,
   useMemo,
   useState,
+  useContext,
 } from 'react';
 import { BehaviorSubject } from 'rxjs';
 import { DocSyncEditor } from '@decipad/docsync';
+import { OverrideWritableContext } from '@decipad/react-contexts';
 import { MyEditor } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
@@ -59,6 +61,7 @@ export const useNotebookStateAndActions = ({
 }: useNotebookStateAndActionsProps): UseNotebookStateAndActionsResult => {
   // ------- internal hooks -------
   const toast = useToast();
+  const { overrideWritable } = useContext(OverrideWritableContext);
 
   // ------- state -------
   const [error, setError] = useState<Error | undefined>();
@@ -68,8 +71,13 @@ export const useNotebookStateAndActions = ({
   const hasLocalChanges = useMemo(() => docsync?.hasLocalChanges(), [docsync]);
   const isSavedRemotely = useMemo(() => docsync?.isSavedRemotely(), [docsync]);
   const isReadOnly = useMemo(
-    () => (notebook ? notebook.myPermissionType === 'READ' : true),
-    [notebook]
+    () =>
+      overrideWritable
+        ? false
+        : notebook
+        ? notebook.myPermissionType === 'READ'
+        : true,
+    [notebook, overrideWritable]
   );
   const isPublic = useMemo(
     () => (notebook ? notebook.isPublic ?? false : false),

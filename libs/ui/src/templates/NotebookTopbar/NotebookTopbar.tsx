@@ -3,6 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useContext, useEffect, useState } from 'react';
 import { BehaviorSubject } from 'rxjs';
+import { OverrideWritableContext } from '@decipad/react-contexts';
 import { ClientEventsContext } from '@decipad/client-events';
 import { Button, IconButton } from '../../atoms';
 import { Deci, LeftArrow, Sheet } from '../../icons';
@@ -108,6 +109,10 @@ export const NotebookTopbar = ({
     };
   }, [hasLocalChanges$]);
 
+  const { setOverrideWritable, overrideWritable } = useContext(
+    OverrideWritableContext
+  );
+
   return (
     <div css={wrapperStyles}>
       {/* Left side */}
@@ -176,25 +181,27 @@ export const NotebookTopbar = ({
           <Button onClick={() => onRevertChanges()}>Revert changes</Button>
         )}
 
-        <div
-          css={{
-            position: 'fixed',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: 80,
-            display: 'flex',
-            alignItems: 'center',
-            justifyItems: 'center',
-            // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-          }}
-        >
-          {isWriter ? (
-            <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
-          ) : (
-            <Button onClick={() => onDuplicateNotebook()}>Edit Notebook</Button>
-          )}
-        </div>
+        {isWriter || overrideWritable ? (
+          <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
+        ) : (
+          <div
+            css={{
+              position: 'fixed',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 80,
+              display: 'flex',
+              alignItems: 'center',
+              justifyItems: 'center',
+              // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+            }}
+          >
+            <Button onClick={() => setOverrideWritable(true)}>
+              Edit Notebook
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

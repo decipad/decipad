@@ -1,6 +1,9 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
-import { StarterChecklistStateChange } from '@decipad/react-contexts';
+import {
+  StarterChecklistStateChange,
+  OverrideWritableContext,
+} from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import {
   EditorPlaceholder,
@@ -9,7 +12,7 @@ import {
   NotebookPage,
   TopbarPlaceholder,
 } from '@decipad/ui';
-import { FC, lazy, useCallback, useState } from 'react';
+import { FC, lazy, useCallback, useState, useMemo } from 'react';
 import {
   useRenameNotebookMutation,
   useFulfilGoalMutation,
@@ -197,4 +200,17 @@ const Notebook: FC = () => {
   );
 };
 
-export default Notebook;
+export default function NotebookWritableSwitchWrapper() {
+  const [overrideWritable, setOverrideWritable] = useState(false);
+
+  const timeToEdit = useMemo(
+    () => ({ overrideWritable, setOverrideWritable }),
+    [overrideWritable]
+  );
+
+  return (
+    <OverrideWritableContext.Provider value={timeToEdit}>
+      <Notebook key={String(overrideWritable)} />
+    </OverrideWritableContext.Provider>
+  );
+}

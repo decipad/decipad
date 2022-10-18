@@ -1,6 +1,11 @@
 import { noop } from '@decipad/utils';
 import { createContext, useContext, useEffect } from 'react';
 
+export const OverrideWritableContext = createContext({
+  overrideWritable: false,
+  setOverrideWritable: (_newOverride: boolean) => {},
+});
+
 export const EditorReadOnlyContext = createContext<{
   readOnly: boolean;
   lockWriting: () => () => void;
