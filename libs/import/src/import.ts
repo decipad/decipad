@@ -9,6 +9,7 @@ import { decipad, gsheets } from './providers';
 import { ImportResult } from './types';
 
 export interface ImportOptions {
+  identifyIslands?: boolean;
   useFirstRowAsHeader?: boolean;
   columnTypeCoercions?: Record<ColIndex, TableCellType>;
   doNotTryExpressionNumbersParse?: boolean;
