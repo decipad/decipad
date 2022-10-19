@@ -1,6 +1,7 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import cssVars from 'css-vars-ponyfill';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { InlineMenuItem } from '../../atoms';
 import { InlineMenuGroup } from '../../molecules';
@@ -21,6 +22,8 @@ const styles = (overflow: boolean, empty: boolean) =>
     ...(!overflow
       ? {
           position: 'fixed',
+          zIndex: 10000,
+          backgroundColor: cssVar('backgroundColor'),
           bottom: empty ? 500 : -300,
           left: 0,
           transition: 'all 0.5s ease-in-out',
