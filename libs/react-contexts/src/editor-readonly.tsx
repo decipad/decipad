@@ -6,6 +6,11 @@ export const OverrideWritableContext = createContext({
   setOverrideWritable: (_newOverride: boolean) => {},
 });
 
+export const CreatingAccountContext = createContext({
+  creatingAccount: false,
+  setCreatingAccount: (_newCreating: boolean) => {},
+});
+
 export const EditorReadOnlyContext = createContext<{
   readOnly: boolean;
   lockWriting: () => () => void;

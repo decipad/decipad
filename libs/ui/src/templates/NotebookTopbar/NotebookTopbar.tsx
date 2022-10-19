@@ -3,7 +3,10 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useContext, useEffect, useState } from 'react';
 import { BehaviorSubject } from 'rxjs';
-import { OverrideWritableContext } from '@decipad/react-contexts';
+import {
+  OverrideWritableContext,
+  CreatingAccountContext,
+} from '@decipad/react-contexts';
 import { ClientEventsContext } from '@decipad/client-events';
 import { Button, IconButton } from '../../atoms';
 import { Deci, LeftArrow, Sheet } from '../../icons';
@@ -101,6 +104,7 @@ export const NotebookTopbar = ({
 }: NotebookTopbarProps): ReturnType<FC> => {
   const isWriter = permission === 'ADMIN' || permission === 'WRITE';
   const clientEvent = useContext(ClientEventsContext);
+  const { setCreatingAccount } = useContext(CreatingAccountContext);
   const [hasLocalChanges, setHasLocalChanges] = useState(false);
   useEffect(() => {
     const subscription = hasLocalChanges$?.subscribe(setHasLocalChanges);
@@ -181,7 +185,25 @@ export const NotebookTopbar = ({
           <Button onClick={() => onRevertChanges()}>Revert changes</Button>
         )}
 
-        {isWriter || overrideWritable ? (
+        {overrideWritable ? (
+          <div
+            css={{
+              position: 'fixed',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 80,
+              display: 'flex',
+              alignItems: 'center',
+              justifyItems: 'center',
+              // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+            }}
+          >
+            <Button onClick={() => setCreatingAccount(true)}>
+              Save Notebook
+            </Button>
+          </div>
+        ) : isWriter ? (
           <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
         ) : (
           <div

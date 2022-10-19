@@ -3,6 +3,7 @@ import { MyEditor } from '@decipad/editor-types';
 import {
   StarterChecklistStateChange,
   OverrideWritableContext,
+  CreatingAccountContext,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import {
@@ -213,11 +214,6 @@ export default function NotebookWritableSwitchWrapper() {
   const prevOverrideWritable = useRef(overrideWritable);
   const [instructionsModal, setInstructionsModal] = useState(false);
 
-  const timeToEdit = useMemo(
-    () => ({ overrideWritable, setOverrideWritable }),
-    [overrideWritable]
-  );
-
   useEffect(() => {
     if (overrideWritable && prevOverrideWritable.current === false) {
       setInstructionsModal(true);
@@ -226,33 +222,79 @@ export default function NotebookWritableSwitchWrapper() {
     prevOverrideWritable.current = overrideWritable;
   }, [overrideWritable]);
 
+  const [creatingAccount, setCreatingAccount] = useState(false);
+  const prevCreatingAccount = useRef(creatingAccount);
+  useEffect(() => {
+    if (creatingAccount && prevCreatingAccount.current === false) {
+      setCreatingAccount(true);
+    }
+
+    prevCreatingAccount.current = creatingAccount;
+  }, [creatingAccount]);
+
   return (
-    <OverrideWritableContext.Provider value={timeToEdit}>
-      {instructionsModal && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            background: 'rgba(0,0,0,0.3)',
-            zIndex: 420,
-          }}
-          onClick={() => setInstructionsModal(false)}
-        >
-          <div
-            style={{ background: 'white' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            I am instructions modal
-            <button onClick={() => setInstructionsModal(false)}>
-              Close instructions modal
-            </button>
-          </div>
-        </div>
+    <CreatingAccountContext.Provider
+      value={useMemo(
+        () => ({ creatingAccount, setCreatingAccount }),
+        [creatingAccount]
       )}
-      <Notebook key={String(overrideWritable)} />
-    </OverrideWritableContext.Provider>
+    >
+      <OverrideWritableContext.Provider
+        value={useMemo(
+          () => ({ overrideWritable, setOverrideWritable }),
+          [overrideWritable]
+        )}
+      >
+        {instructionsModal && (
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              background: 'rgba(0,0,0,0.3)',
+              zIndex: 420,
+            }}
+            onClick={() => setInstructionsModal(false)}
+          >
+            <div
+              style={{ background: 'white' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              I am instructions modal
+              <button onClick={() => setInstructionsModal(false)}>
+                Close instructions modal
+              </button>
+            </div>
+          </div>
+        )}
+        {creatingAccount && (
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              background: 'rgba(0,0,0,0.3)',
+              zIndex: 420,
+            }}
+            onClick={() => setCreatingAccount(false)}
+          >
+            <div
+              style={{ background: 'white' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              I am creating account
+              <button onClick={() => setCreatingAccount(false)}>
+                Close creating account modal
+              </button>
+            </div>
+          </div>
+        )}
+        <Notebook key={String(overrideWritable)} />
+      </OverrideWritableContext.Provider>
+    </CreatingAccountContext.Provider>
   );
 }
