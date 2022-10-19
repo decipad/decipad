@@ -12,7 +12,15 @@ import {
   NotebookPage,
   TopbarPlaceholder,
 } from '@decipad/ui';
-import { FC, lazy, useCallback, useState, useMemo } from 'react';
+import {
+  FC,
+  lazy,
+  useCallback,
+  useRef,
+  useState,
+  useMemo,
+  useEffect,
+} from 'react';
 import {
   useRenameNotebookMutation,
   useFulfilGoalMutation,
@@ -202,14 +210,48 @@ const Notebook: FC = () => {
 
 export default function NotebookWritableSwitchWrapper() {
   const [overrideWritable, setOverrideWritable] = useState(false);
+  const prevOverrideWritable = useRef(overrideWritable);
+  const [instructionsModal, setInstructionsModal] = useState(false);
 
   const timeToEdit = useMemo(
     () => ({ overrideWritable, setOverrideWritable }),
     [overrideWritable]
   );
 
+  useEffect(() => {
+    if (overrideWritable && prevOverrideWritable.current === false) {
+      setInstructionsModal(true);
+    }
+
+    prevOverrideWritable.current = overrideWritable;
+  }, [overrideWritable]);
+
   return (
     <OverrideWritableContext.Provider value={timeToEdit}>
+      {instructionsModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            background: 'rgba(0,0,0,0.3)',
+            zIndex: 420,
+          }}
+          onClick={() => setInstructionsModal(false)}
+        >
+          <div
+            style={{ background: 'white' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            I am instructions modal
+            <button onClick={() => setInstructionsModal(false)}>
+              Close instructions modal
+            </button>
+          </div>
+        </div>
+      )}
       <Notebook key={String(overrideWritable)} />
     </OverrideWritableContext.Provider>
   );
