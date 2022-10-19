@@ -214,7 +214,10 @@ export const SlashCommandsMenu: FC<SlashCommandsMenuProps> = (props) => {
         command: 'template',
         title: notebook.title,
         icon: <TableSlash />,
-        description: 'imported from workspace',
+        description:
+          notebook.children[1].type === 'p'
+            ? notebook.children[1].children[0].text
+            : 'imported from workspace',
         enabled: true,
         nodes: notebook.children.slice(1),
         extraSearchTerms: [],
