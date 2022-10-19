@@ -23,7 +23,7 @@ async function checkAccess(
 
 export const handler = handle(async (event): Promise<HttpResponse> => {
   const [{ user }] = await expectAuthenticated(event);
-  let padId = getDefined(event.pathParameters).padid;
+  let padId = getDefined(event.queryStringParameters).padid;
   if (!padId) {
     const workspace = await ensurePrivateWorkspaceForUser(user);
     const newNotebook = await createNotebook(
@@ -34,7 +34,7 @@ export const handler = handle(async (event): Promise<HttpResponse> => {
     padId = newNotebook.id;
   }
   const url = getDefined(
-    getDefined(event.pathParameters).url,
+    getDefined(event.queryStringParameters).url,
     'need a url parameter'
   );
   await checkAccess(user, padId);
