@@ -16,7 +16,7 @@ export const getDataUrlFromSheetMeta = (
   });
 
   const subSheet = sheetMeta.sheets.find(
-    (sheet) => sheet.properties.sheetId === Number(gid)
+    (sheet) => sheet.properties.sheetId === gid
   );
   const subSheetName =
     (subSheet?.properties.title &&

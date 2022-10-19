@@ -1,6 +1,7 @@
 /* eslint-disable no-param-reassign */
 import { Result } from '@decipad/computer';
 import { getDefined } from '@decipad/utils';
+import { dequal } from 'dequal';
 import { getDataRangeUrlFromSheet } from '../providers/gsheets/getDataRangeUrlFromSheet';
 import { ImportResult } from '../types';
 import { matrix } from './matrix';
@@ -43,14 +44,6 @@ const islandExtension = (
   lastRow: Math.max(newRow, island.lastRow),
 });
 
-type TableData = Result.Result<'table'>['value'];
-
-type Cell = TableData[number][number];
-
-const isEmpty = (cell: Cell) => {
-  return typeof cell === 'string' ? cell.trim().length === 0 : cell != null;
-};
-
 const islandToResult =
   (sheet: Result.Result<'table'>) =>
   (island: Island): Result.Result => ({
@@ -78,6 +71,7 @@ const partition = (imported: ImportResult): ImportResult[] => {
   if (imported.result.type.kind !== 'table') {
     return [];
   }
+  console.log('partition', imported.result.value);
   const sheet = imported.result as Result.Result<'table'>;
   const columnCount = sheet.type.columnTypes.length;
   const rowCount = Math.max(...sheet.value.map((col) => col.length));
@@ -89,8 +83,12 @@ const partition = (imported: ImportResult): ImportResult[] => {
 
   const extendIsland = (island: Island, colIndex: number, rowIndex: number) => {
     const extension = islandExtension(island, colIndex, rowIndex);
+    if (dequal(island, extension)) {
+      return island;
+    }
     islands.delete(island);
     islands.add(extension);
+    console.log('extended island', extension);
     return extension;
   };
 
@@ -103,6 +101,20 @@ const partition = (imported: ImportResult): ImportResult[] => {
     );
   };
 
+  const hasValue = (col: number, row: number): boolean => {
+    const value = sheetColumns[col][row];
+    if (value == null) {
+      return false;
+    }
+    if (typeof value === 'string') {
+      return value.trim().length > 0;
+    }
+    if (typeof value === 'number') {
+      return true;
+    }
+    return false;
+  };
+
   const visitNeighbours = (col: number, row: number, currentIsland: Island) => {
     for (const diff of neighbourDiffs) {
       const nextColIndex = col + diff[0];
@@ -110,33 +122,35 @@ const partition = (imported: ImportResult): ImportResult[] => {
       if (!withinRange(nextColIndex, nextRowIndex)) {
         continue;
       }
-      if (!visited[nextColIndex][nextRowIndex]) {
+      if (
+        !visited[nextColIndex][nextRowIndex] &&
+        hasValue(nextColIndex, nextRowIndex)
+      ) {
         visited[nextColIndex][nextRowIndex] = true;
-        if (!isEmpty(sheetColumns[nextColIndex]?.[nextRowIndex])) {
-          visitNeighbours(
-            nextColIndex,
-            nextRowIndex,
-            extendIsland(currentIsland, nextColIndex, nextRowIndex)
-          );
-        }
+        visitNeighbours(
+          nextColIndex,
+          nextRowIndex,
+          extendIsland(currentIsland, nextColIndex, nextRowIndex)
+        );
       }
     }
   };
 
   for (let col = 0; col < columnCount; col += 1) {
     for (let row = 0; row < rowCount; row += 1) {
-      if (!visited[col][row]) {
+      if (!visited[col][row] && hasValue(col, row)) {
+        const island = makeIsland(col, row);
+        console.log('created island', col, row);
+        islands.add(island);
         visited[col][row] = true;
-        if (!isEmpty(sheetColumns[col][row])) {
-          const island = makeIsland(col, row);
-          islands.add(island);
-          visitNeighbours(col, row, island);
-        }
+        visitNeighbours(col, row, island);
       }
     }
   }
 
-  const newResults = Array.from(islands).map((island) => {
+  console.log('islands:', [...islands]);
+
+  const newResults = [...islands].map((island) => {
     const result = islandToResult(sheet)(island);
     const meta = getDefined(imported.meta);
     const { sheetId, gid } = meta;

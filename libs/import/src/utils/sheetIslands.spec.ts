@@ -13,7 +13,7 @@ const sheetToResult = (
       sourceMeta: {
         spreadsheetId: 'sheetid',
         properties: {
-          sheetId: 1,
+          sheetId: '1',
           title: 'title',
         },
         sheets: [],
@@ -214,6 +214,211 @@ describe('findAllIslands', () => {
                 "1",
                 "1",
                 "1",
+              ],
+            ],
+          },
+        },
+        Object {
+          "meta": Object {
+            "sheetId": "sheetid",
+            "sourceMeta": Object {
+              "properties": Object {
+                "sheetId": 1,
+                "title": "title",
+              },
+              "sheets": Array [],
+              "spreadsheetId": "sheetid",
+            },
+            "sourceUrl": "https://content-sheets.googleapis.com/v4/spreadsheets/sheetid/values/Sheet1!E0%3AG2?majorDimension=COLUMNS&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING&key=AIzaSyC1rl_w_G-RMx6hJJZRJ9rSbyD00POLIEM",
+          },
+          "result": Object {
+            "type": Object {
+              "columnNames": Array [
+                "col",
+                "col",
+                "col",
+              ],
+              "columnTypes": Array [
+                Object {
+                  "kind": "string",
+                },
+                Object {
+                  "kind": "string",
+                },
+                Object {
+                  "kind": "string",
+                },
+              ],
+              "kind": "table",
+              "tableLength": 3,
+            },
+            "value": Array [
+              Array [
+                "2",
+                "2",
+                "2",
+              ],
+              Array [
+                "2",
+                "2",
+                "2",
+              ],
+              Array [
+                "2",
+                "2",
+                "2",
+              ],
+            ],
+          },
+        },
+      ]
+    `);
+  });
+
+  it('works on a disjoint 3 island sheet', () => {
+    const columns = matrix(3, 3, '1')
+      .concat(matrix(1, 3, ''))
+      .concat(matrix(3, 3, '2'))
+      .map((column) => [...column, ''])
+      .map((column) => [...column, '3', '3']);
+
+    const r = sheetToResult(columns, columns.length);
+    const islands = findAllIslands(r);
+    expect(islands).toHaveLength(3);
+
+    expect(islands).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "meta": Object {
+            "sheetId": "sheetid",
+            "sourceMeta": Object {
+              "properties": Object {
+                "sheetId": 1,
+                "title": "title",
+              },
+              "sheets": Array [],
+              "spreadsheetId": "sheetid",
+            },
+            "sourceUrl": "https://content-sheets.googleapis.com/v4/spreadsheets/sheetid/values/Sheet1!A0%3AC2?majorDimension=COLUMNS&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING&key=AIzaSyC1rl_w_G-RMx6hJJZRJ9rSbyD00POLIEM",
+          },
+          "result": Object {
+            "type": Object {
+              "columnNames": Array [
+                "col",
+                "col",
+                "col",
+              ],
+              "columnTypes": Array [
+                Object {
+                  "kind": "string",
+                },
+                Object {
+                  "kind": "string",
+                },
+                Object {
+                  "kind": "string",
+                },
+              ],
+              "kind": "table",
+              "tableLength": 3,
+            },
+            "value": Array [
+              Array [
+                "1",
+                "1",
+                "1",
+              ],
+              Array [
+                "1",
+                "1",
+                "1",
+              ],
+              Array [
+                "1",
+                "1",
+                "1",
+              ],
+            ],
+          },
+        },
+        Object {
+          "meta": Object {
+            "sheetId": "sheetid",
+            "sourceMeta": Object {
+              "properties": Object {
+                "sheetId": 1,
+                "title": "title",
+              },
+              "sheets": Array [],
+              "spreadsheetId": "sheetid",
+            },
+            "sourceUrl": "https://content-sheets.googleapis.com/v4/spreadsheets/sheetid/values/Sheet1!A4%3AG5?majorDimension=COLUMNS&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING&key=AIzaSyC1rl_w_G-RMx6hJJZRJ9rSbyD00POLIEM",
+          },
+          "result": Object {
+            "type": Object {
+              "columnNames": Array [
+                "col",
+                "col",
+                "col",
+                "col",
+                "col",
+                "col",
+                "col",
+              ],
+              "columnTypes": Array [
+                Object {
+                  "kind": "string",
+                },
+                Object {
+                  "kind": "string",
+                },
+                Object {
+                  "kind": "string",
+                },
+                Object {
+                  "kind": "string",
+                },
+                Object {
+                  "kind": "string",
+                },
+                Object {
+                  "kind": "string",
+                },
+                Object {
+                  "kind": "string",
+                },
+              ],
+              "kind": "table",
+              "tableLength": 2,
+            },
+            "value": Array [
+              Array [
+                "3",
+                "3",
+              ],
+              Array [
+                "3",
+                "3",
+              ],
+              Array [
+                "3",
+                "3",
+              ],
+              Array [
+                "3",
+                "3",
+              ],
+              Array [
+                "3",
+                "3",
+              ],
+              Array [
+                "3",
+                "3",
+              ],
+              Array [
+                "3",
+                "3",
               ],
             ],
           },

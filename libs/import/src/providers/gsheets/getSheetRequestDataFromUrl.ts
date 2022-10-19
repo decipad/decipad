@@ -1,6 +1,6 @@
 export interface SheetRequestData {
   sheetId: string;
-  gid?: string;
+  gid: string;
 }
 
 const getSheetRequestDataFromApiUrl = (sheetUrl: URL): SheetRequestData => {
@@ -28,7 +28,7 @@ const getSheetRequestDataFromUserUrl = (sheetUrl: URL): SheetRequestData => {
   }
 
   const hashMatch = sheetUrl.hash.match(/gid=([0-9]+)/);
-  const gid = (hashMatch && hashMatch[1]) ?? undefined;
+  const gid = (hashMatch && hashMatch[1]) ?? '';
 
   return { sheetId, gid };
 };
