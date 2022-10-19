@@ -6,6 +6,9 @@ import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { InlineMenuItem } from '../../atoms';
 import { InlineMenuGroup } from '../../molecules';
 import {
+    black,
+  brand500,
+  brand900,
   cssVar,
   offBlack,
   p14Regular,
@@ -21,16 +24,20 @@ const styles = (overflow: boolean, empty: boolean) =>
     transition: 'all 0.5s ease-in-out',
     ...(!overflow
       ? {
+          boxShadow: `10px -2px 11px 0px ${brand500.rgb}`,
           height: '60vh',
+          width: '100vw',
+          paddingLeft: 200,
+          paddingRight: 200,
           position: 'fixed',
           zIndex: 10000,
           backgroundColor: cssVar('backgroundColor'),
-          bottom: empty ? '40vh' : '-55vh',
+          bottom: empty ? '5vh' : '-55vh',
           left: 0,
           transition: 'all 0.5s ease-in-out',
           ...(!empty && {
             ':hover': {
-              bottom: 0,
+              bottom: '-20vh',
             },
           }),
         }
