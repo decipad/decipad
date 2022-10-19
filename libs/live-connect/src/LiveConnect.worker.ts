@@ -73,7 +73,7 @@ const schedule = (computer: Computer, subscriptionId: SubscriptionId) => {
   if (sub) {
     setTimeout(
       () => tryImportHere(computer, subscriptionId),
-      (sub.params.pollIntervalSeconds || 10) * 1000
+      (sub.params.pollIntervalSeconds || 30) * 1000
     );
   }
 };

@@ -90,14 +90,14 @@ export const useInteractiveMenu = (
   const computer = useComputer();
 
   const onInteractionMenuExecute = useCallback(
-    (command: string) => {
+    async (command: string) => {
       setShowInteractionMenu(false);
       switch (command) {
         case 'import': {
           if (
             isInteractionOfType(lastInterestingUserInteraction, 'pasted-link')
           ) {
-            insertImport(
+            await insertImport(
               computer,
               editor,
               lastInterestingUserInteraction.source,
@@ -111,7 +111,7 @@ export const useInteractiveMenu = (
           if (
             isInteractionOfType(lastInterestingUserInteraction, 'pasted-link')
           ) {
-            insertLiveConnection(
+            await insertLiveConnection(
               computer,
               editor,
               lastInterestingUserInteraction.source,
@@ -123,7 +123,7 @@ export const useInteractiveMenu = (
       }
       cleanupAfterCommand(lastInterestingUserInteraction);
     },
-    [cleanupAfterCommand, editor, lastInterestingUserInteraction]
+    [cleanupAfterCommand, computer, editor, lastInterestingUserInteraction]
   );
 
   const onKeyDown = useCallback(

@@ -32,7 +32,7 @@ const makeIsland = (col: number, row: number): Island => {
   };
 };
 
-const extendIsland = (
+const islandExtension = (
   island: Island,
   newCol: number,
   newRow: number
@@ -85,7 +85,14 @@ const partition = (imported: ImportResult): ImportResult[] => {
 
   const { value: sheetColumns } = sheet;
 
-  const islands: Island[] = [];
+  const islands = new Set<Island>();
+
+  const extendIsland = (island: Island, colIndex: number, rowIndex: number) => {
+    const extension = islandExtension(island, colIndex, rowIndex);
+    islands.delete(island);
+    islands.add(extension);
+    return extension;
+  };
 
   const withinRange = (colIndex: number, rowIndex: number): boolean => {
     return (
@@ -122,14 +129,14 @@ const partition = (imported: ImportResult): ImportResult[] => {
         visited[col][row] = true;
         if (!isEmpty(sheetColumns[col][row])) {
           const island = makeIsland(col, row);
-          islands.push(island);
+          islands.add(island);
           visitNeighbours(col, row, island);
         }
       }
     }
   }
 
-  const newResults = islands.map((island) => {
+  const newResults = Array.from(islands).map((island) => {
     const result = islandToResult(sheet)(island);
     const meta = getDefined(imported.meta);
     const { sheetId, gid } = meta;

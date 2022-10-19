@@ -19,12 +19,10 @@ export const insertLiveConnection = async (
 ) => {
   const { selection } = editor;
   if (isCollapsed(selection) && selection?.anchor && url) {
+    const insertAt = requirePathBelowBlock(editor, selection.anchor.path);
     const imports = await tryImport(computer, new URL(url), source, {
       identifyIslands: true,
     });
-    console.log('IMPORTS:', imports);
-
-    const insertAt = requirePathBelowBlock(editor, selection.anchor.path);
 
     withoutNormalizing(editor, () => {
       for (const imp of imports) {
