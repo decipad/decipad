@@ -24,7 +24,7 @@ const styles = (overflow: boolean, empty: boolean) =>
           position: 'fixed',
           zIndex: 10000,
           backgroundColor: cssVar('backgroundColor'),
-          bottom: empty ? 500 : -300,
+          bottom: empty ? 0 : -300,
           left: 0,
           transition: 'all 0.5s ease-in-out',
           ...(!empty && {
