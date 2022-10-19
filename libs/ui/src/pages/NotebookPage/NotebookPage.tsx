@@ -1,8 +1,9 @@
 import { css } from '@emotion/react';
-import { ReactNode } from 'react';
+import { ReactNode, useContext } from 'react';
 import { grey100, smallestMobile } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { MoreArtsThing } from './MoreArtsThing';
+import { OverrideWritableContext } from '@decipad/react-contexts';
 
 const smallestScreenQuery = `@media (max-width: ${smallestMobile.landscape.width}px)`;
 
@@ -49,23 +50,27 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   notebookIcon,
   notebook,
 }) => {
+  const { overrideWritable } = useContext(OverrideWritableContext);
+
   return (
     <article css={styles}>
       <main css={notebookStyles}>
         {notebookIcon}
         {notebook}
-        <div
-          css={{
-            display: 'flex',
-            justifyContent: 'center',
-            backgroundColor: grey100.rgb,
-            paddingTop: '48px',
-            paddingBottom: '69px',
-            margin: '0 -69px -120px',
-          }}
-        >
-          <MoreArtsThing css={{ marginLeft: '-32px' }} />
-        </div>
+        {!overrideWritable && (
+          <div
+            css={{
+              display: 'flex',
+              justifyContent: 'center',
+              backgroundColor: grey100.rgb,
+              paddingTop: '48px',
+              paddingBottom: '69px',
+              margin: '0 -69px -120px',
+            }}
+          >
+            <MoreArtsThing css={{ marginLeft: '-32px' }} />
+          </div>
+        )}
       </main>
       {topbar && <header css={headerStyles}>{topbar}</header>}
     </article>

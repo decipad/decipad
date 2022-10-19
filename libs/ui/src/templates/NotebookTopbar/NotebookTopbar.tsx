@@ -289,9 +289,7 @@ const SaveNotebook: React.FC<{ onSave(): void }> = ({ onSave }) => {
     >
       <div>
         {/* <Heading2 Heading="h3">Play with editor</Heading2> */}
-        <Paragraph>
-          This is a placeholder text, please fill in the gaps later. TODO:
-        </Paragraph>
+        <Paragraph>Sign up to Decipad to save this notebook </Paragraph>
       </div>
 
       <div
