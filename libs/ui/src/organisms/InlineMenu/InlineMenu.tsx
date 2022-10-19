@@ -12,11 +12,25 @@ import {
   transparency,
 } from '../../primitives';
 
-const styles = (overflow: boolean) =>
+const styles = (overflow: boolean, empty: boolean) =>
   css({
-    gridTemplateColumns: 'repeat(2, 1fr)',
-    gridColumnGap: 16,
-    padding: 64,
+    gridTemplateColumns: 'repeat(4, 1fr)',
+    gridColumnGap: 60,
+    padding: 16,
+    transition: 'all 0.5s ease-in-out',
+    ...(!overflow
+      ? {
+          position: 'fixed',
+          bottom: empty ? 500 : -300,
+          left: 0,
+          transition: 'all 0.5s ease-in-out',
+          ...(!empty && {
+            ':hover': {
+              bottom: 0,
+            },
+          }),
+        }
+      : {}),
     ...(overflow && {
       maxWidth: '80vw',
       maxHeight: '40vh',
@@ -27,7 +41,7 @@ const styles = (overflow: boolean) =>
       border: `1px solid ${cssVar('strongHighlightColor')}`,
       borderRadius: '8px',
       boxShadow: `0px 2px 24px -4px ${transparency(offBlack, 0.08).rgba}`,
-    padding: '12px',
+      padding: '12px',
     }),
     display: 'grid',
 
@@ -59,12 +73,14 @@ interface InlineMenuProps {
   readonly groups: Array<MenuCommandGroup>;
   readonly search?: string;
   readonly overflow?: boolean;
+  readonly empty?: boolean;
 }
 export const InlineMenu: FC<InlineMenuProps> = ({
   groups,
   onExecute = noop,
   search = '',
   overflow = true,
+  empty = true,
 }) => {
   const groupsWithItemsFiltered = groups.map(({ items, ...group }) => {
     const groupMatchesSearch = group.title
@@ -128,7 +144,7 @@ export const InlineMenu: FC<InlineMenuProps> = ({
   );
   useWindowListener('keydown', onKeyDown, true);
   return (
-    <div role="menu" aria-orientation="vertical" css={styles(overflow)}>
+    <div role="menu" aria-orientation="vertical" css={styles(overflow, empty)}>
       {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
         matchingItems.length ? (
           <InlineMenuGroup key={i} {...group}>

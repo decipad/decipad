@@ -115,20 +115,19 @@ export const Editor = (props: EditorProps) => {
                       onHideChecklist={hideChecklist}
                     />
                   )}
-                {showCommands && (
-                  <SlashCommandsMenu
-                    onExecute={(command) => {
-                      execute({
-                        editor,
-                        path: [1],
-                        command,
-                        getAvailableIdentifier:
-                          computer.getAvailableIdentifier.bind(computer),
-                      });
-                    }}
-                    overflow={false}
-                  />
-                )}
+                <SlashCommandsMenu
+                  onExecute={(command) => {
+                    execute({
+                      editor,
+                      path: [1],
+                      command,
+                      getAvailableIdentifier:
+                        computer.getAvailableIdentifier.bind(computer),
+                    });
+                  }}
+                  overflow={false}
+                  empty={showCommands}
+                />
                 <InsidePlate {...props} containerRef={containerRef} />
               </Plate>
             </EditorLayout>

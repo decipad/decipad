@@ -63,6 +63,8 @@ const Notebook: FC = () => {
     docsync,
   });
 
+  console.log(notebook);
+
   const [checklistResult] = useUserQuery();
 
   const checklistState = checklistResult.data?.selfFulfilledGoals;
