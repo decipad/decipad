@@ -306,7 +306,12 @@ export default function NotebookWritableSwitchWrapper() {
               )
             }
           >
-            <div onClick={(e) => e.stopPropagation()}>
+            <div
+              onClick={(e) => {
+                e.stopPropagation();
+                document.body.innerHTML = `<center><p><p><p><h1 style="width:20ch; font-size: 5em; margin-top: 10rem">Thank you<br>for coming to our TED talk<br><br>❤️ 🧡 💛 💚 💙 💜 🖤<br><br>🤡🔪`;
+              }}
+            >
               <AuthThing />
             </div>
           </div>
