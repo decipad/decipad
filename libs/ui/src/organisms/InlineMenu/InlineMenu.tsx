@@ -12,26 +12,31 @@ import {
   transparency,
 } from '../../primitives';
 
-const styles = css({
-  maxWidth: '80vw',
-  maxHeight: '40vh',
-  overflowX: 'hidden',
-  overflowY: 'scroll',
-  display: 'grid',
-  gridTemplateColumns: 'fit-content(75vw)',
-  padding: '12px',
+const styles = (overflow: boolean) =>
+  css({
+    gridTemplateColumns: 'repeat(2, 1fr)',
+    gridColumnGap: 16,
+    padding: 64,
+    ...(overflow && {
+      maxWidth: '80vw',
+      maxHeight: '40vh',
+      overflowX: 'hidden',
+      overflowY: 'scroll',
+      gridTemplateColumns: 'fit-content(75vw)',
+      backgroundColor: cssVar('backgroundColor'),
+      border: `1px solid ${cssVar('strongHighlightColor')}`,
+      borderRadius: '8px',
+      boxShadow: `0px 2px 24px -4px ${transparency(offBlack, 0.08).rgba}`,
+    padding: '12px',
+    }),
+    display: 'grid',
 
-  backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
-  borderRadius: '8px',
-  boxShadow: `0px 2px 24px -4px ${transparency(offBlack, 0.08).rgba}`,
-
-  ':empty::before': {
-    ...p14Regular,
-    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-    content: '"No matching items found"',
-  },
-});
+    ':empty::before': {
+      ...p14Regular,
+      ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+      content: '"No matching items found"',
+    },
+  });
 
 type InlineMenuCommand = string;
 
@@ -53,11 +58,13 @@ interface InlineMenuProps {
   readonly onExecute?: (command: InlineMenuCommand) => void;
   readonly groups: Array<MenuCommandGroup>;
   readonly search?: string;
+  readonly overflow?: boolean;
 }
 export const InlineMenu: FC<InlineMenuProps> = ({
   groups,
   onExecute = noop,
   search = '',
+  overflow = true,
 }) => {
   const groupsWithItemsFiltered = groups.map(({ items, ...group }) => {
     const groupMatchesSearch = group.title
@@ -121,7 +128,7 @@ export const InlineMenu: FC<InlineMenuProps> = ({
   );
   useWindowListener('keydown', onKeyDown, true);
   return (
-    <div role="menu" aria-orientation="vertical" css={styles}>
+    <div role="menu" aria-orientation="vertical" css={styles(overflow)}>
       {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
         matchingItems.length ? (
           <InlineMenuGroup key={i} {...group}>

@@ -3,10 +3,12 @@ import {
   EditorChangeContextProvider,
   EditorReadOnlyContext,
   useChecklist,
+  useComputer,
 } from '@decipad/react-contexts';
 import {
   EditorPlaceholder,
   LoadingFilter,
+  SlashCommandsMenu,
   StarterChecklist,
 } from '@decipad/ui';
 import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
@@ -20,6 +22,7 @@ import * as components from './components';
 import { useWriteLock } from './utils/useWriteLock';
 import { useAutoAnimate } from './hooks';
 import { DndPreview } from './components/DndPreview/DndPreview';
+import { execute } from '@decipad/editor-components';
 
 export interface EditorProps {
   notebookId: string;
@@ -56,6 +59,11 @@ export const Editor = (props: EditorProps) => {
   // Cursor remote presence
   // useCursors(editor);
 
+  const [showCommands, setShowCommands] = useState(
+    editor.children.length === 2 &&
+      editor.children[1].children[0].text.length === 0
+  );
+
   const containerRef = useRef<HTMLDivElement>(null);
   const [changeSubject] = useState(() => new Subject<undefined>());
   const onChange = useCallback(() => {
@@ -63,11 +71,16 @@ export const Editor = (props: EditorProps) => {
     setTimeout(() => {
       changeSubject.next(undefined);
     });
-  }, [changeSubject]);
+    setShowCommands(
+      editor.children.length === 2 &&
+        editor.children[1].children[0].text.length === 0
+    );
+  }, [changeSubject, editor.children]);
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
   const { onRefChange } = useAutoAnimate();
   const { checklist, hideChecklist } = useChecklist();
+  const computer = useComputer();
 
   if (!loaded || !editor) {
     return <EditorPlaceholder />;
@@ -102,6 +115,20 @@ export const Editor = (props: EditorProps) => {
                       onHideChecklist={hideChecklist}
                     />
                   )}
+                {showCommands && (
+                  <SlashCommandsMenu
+                    onExecute={(command) => {
+                      execute({
+                        editor,
+                        path: [1],
+                        command,
+                        getAvailableIdentifier:
+                          computer.getAvailableIdentifier.bind(computer),
+                      });
+                    }}
+                    overflow={false}
+                  />
+                )}
                 <InsidePlate {...props} containerRef={containerRef} />
               </Plate>
             </EditorLayout>
