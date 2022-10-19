@@ -24,7 +24,7 @@ const styles = (overflow: boolean, empty: boolean) =>
           position: 'fixed',
           zIndex: 10000,
           backgroundColor: cssVar('backgroundColor'),
-          bottom: empty ? 0 : -300,
+          bottom: empty ? '40vh' : '-27vh',
           left: 0,
           transition: 'all 0.5s ease-in-out',
           ...(!empty && {
@@ -152,7 +152,7 @@ export const InlineMenu: FC<InlineMenuProps> = ({
     <div role="menu" aria-orientation="vertical" css={styles(overflow, empty)}>
       {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
         matchingItems.length ? (
-          <InlineMenuGroup key={i} {...group}>
+          <InlineMenuGroup key={i} {...group} initial={!overflow}>
             {matchingItems.map(({ command, extraSearchTerms, ...item }) => (
               <InlineMenuItem
                 {...item}
