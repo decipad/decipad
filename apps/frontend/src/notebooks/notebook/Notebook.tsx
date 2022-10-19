@@ -65,7 +65,9 @@ const Notebook: FC = () => {
     docsync,
   });
 
-  const [result] = useGetWorkspacesQuery();
+  const [result] = useGetWorkspacesQuery({
+    requestPolicy: 'network-only',
+  });
   const allNotebookState = result.data?.workspaces[0].pads.items
     .map((pad) => {
       const newDoc = new Doc();
