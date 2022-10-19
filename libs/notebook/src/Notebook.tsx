@@ -11,17 +11,11 @@ import {
   StarterChecklistContextProvider,
   StarterChecklistInitialState,
   StarterChecklistStateChange,
+  AllNotebookContext,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
-import {
-  FC,
-  ReactNode,
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from 'react';
+import { FC, ReactNode, useEffect, useState } from 'react';
 import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,
@@ -55,9 +49,6 @@ type NotebookStarterChecklistProps = {
   checklistState: StarterChecklistInitialState;
   onChecklistStateChange: (props: StarterChecklistStateChange) => void;
 };
-
-const AllNotebookContext = createContext<Array<AllNotebookType>>([]);
-export const useAllNotebook = () => useContext(AllNotebookContext);
 
 const InsideNotebookState = ({
   notebookId,

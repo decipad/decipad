@@ -1,6 +1,7 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useAllNotebook } from '@decipad/react-contexts';
 import { ComponentProps, FC } from 'react';
-import { useAllNotebook } from '@decipad/notebook';
+import { cloneDeep } from 'lodash';
 import {
   Blockquote,
   Calculations,
@@ -16,7 +17,6 @@ import {
   Result,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
-import { cloneDeep } from 'lodash';
 
 const dataItems = [
   {
@@ -206,13 +206,14 @@ type SlashCommandsMenuProps = Pick<
 >;
 
 export const SlashCommandsMenu: FC<SlashCommandsMenuProps> = (props) => {
-  const notebooks = useAllNotebook();
+  // const notebooks = useAllNotebook();
   const newTemplates = cloneDeep(templates);
+  const notebooks = useAllNotebook();
   notebooks.forEach((notebook) => {
-    if (notebook.title.startsWith('template')) {
+    if (notebook.title.startsWith('template ')) {
       newTemplates.items.push({
         command: 'template',
-        title: notebook.title,
+        title: notebook.title.slice(9),
         icon: <TableSlash />,
         description:
           notebook.children[1].type === 'p'

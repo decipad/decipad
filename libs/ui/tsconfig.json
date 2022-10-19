@@ -7,7 +7,6 @@
   },
   "include": ["src", "storybook"],
   "references": [
-    { "path": "../notebook"},
     { "path": "../dom-test-utils" },
     { "path": "../computer" },
     { "path": "../react-contexts" },
