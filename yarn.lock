@@ -15679,11 +15679,6 @@ evp_bytestokey@^1.0.0, evp_bytestokey@^1.0.3:
     md5.js "^1.3.4"
     safe-buffer "^5.1.1"
 
-excel-column-name@^1.0.1:
-  version "1.0.1"
-  resolved "https://registry.yarnpkg.com/excel-column-name/-/excel-column-name-1.0.1.tgz#b9fd255ea5f7c80593a6f131360d6188b966b26e"
-  integrity sha512-TzkCbwap5k1g0g/ZiY7ZojHe97EGS/zED9aaqwzVRGbICESLRE9bYBs7qFWige6IiWxKVDBSLkQgWI+LOpqDhA==
-
 exec-sh@^0.3.2:
   version "0.3.6"
   resolved "https://registry.yarnpkg.com/exec-sh/-/exec-sh-0.3.6.tgz#ff264f9e325519a60cb5e273692943483cca63bc"

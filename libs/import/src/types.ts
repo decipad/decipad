@@ -8,6 +8,7 @@ export interface Provider {
 }
 
 export interface SheetMeta {
+  spreadsheetId: string;
   properties: {
     sheetId: number;
     title: string;
@@ -33,6 +34,9 @@ export interface ImportResultMeta {
   title?: string;
   sourceUrl?: URL;
   importedAt?: Date;
+  sheetId?: string;
+  gid?: number;
+  sourceMeta?: SheetMeta;
 }
 
 export interface ImportResult {

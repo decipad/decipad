@@ -1,6 +1,9 @@
 /* eslint-disable no-param-reassign */
 import { Result } from '@decipad/computer';
-import { ImportResult, SheetMeta } from '../types';
+import { getDefined } from '@decipad/utils';
+import { getDataRangeUrlFromSheet } from '../providers/gsheets/getDataRangeUrlFromSheet';
+import { ImportResult } from '../types';
+import { matrix } from './matrix';
 
 const neighbourDiffs = [
   [-1, -1],
@@ -85,25 +88,33 @@ const partition = (imported: ImportResult): ImportResult[] => {
   }
   const sheet = imported.result as Result.Result<'table'>;
   const columnCount = sheet.type.columnTypes.length;
+  console.log('columnCount', columnCount);
   const rowCount = Math.max(...sheet.value.map((col) => col.length));
-  const visited = Array.from({ length: columnCount }).map(() =>
-    Array.from({ length: rowCount })
-  );
+  console.log('rowCount', rowCount);
+  const visited = matrix(columnCount, rowCount, false);
+  console.log('visited', visited);
+
   const { value: sheetColumns } = sheet;
 
   const islands: Island[] = [];
 
   const visitNeighbours = (col: number, row: number, currentIsland: Island) => {
     for (const diff of neighbourDiffs) {
-      const nextCol = col + diff[0];
-      const nextRow = row + diff[1];
-      if (nextCol >= 0 && nextRow >= 0 && !visited[nextCol][nextRow]) {
-        visited[nextCol][nextRow] = true;
-        if (!isEmpty(sheetColumns[nextCol]?.[nextRow])) {
+      const nextColIndex = col + diff[0];
+      if (nextColIndex < 0 || nextColIndex >= columnCount) {
+        continue;
+      }
+      const nextRowIndex = row + diff[1];
+      if (nextRowIndex < 0 || nextRowIndex >= rowCount) {
+        continue;
+      }
+      if (!visited[nextColIndex][nextRowIndex]) {
+        if (!isEmpty(sheetColumns[nextColIndex]?.[nextRowIndex])) {
+          visited[nextColIndex][nextRowIndex] = true;
           visitNeighbours(
-            nextCol,
-            nextRow,
-            extendIsland(currentIsland, nextCol, nextRow)
+            nextColIndex,
+            nextRowIndex,
+            extendIsland(currentIsland, nextColIndex, nextRowIndex)
           );
         }
       }
@@ -120,14 +131,20 @@ const partition = (imported: ImportResult): ImportResult[] => {
     }
   }
 
-  return islands.map((island, islandIndex) => {
+  return islands.map((island) => {
     const result = islandToResult(sheet)(island);
+    const meta = getDefined(imported.meta);
+    const { sheetId, gid } = meta;
     return {
       result,
       meta: {
-        importedAt: new Date(),
-        title: `Island ${islandIndex}`,
-        sourceUrl: 
+        ...meta,
+        sourceUrl: getDataRangeUrlFromSheet(
+          getDefined(sheetId),
+          gid,
+          getDefined(meta.sourceMeta),
+          island
+        ),
       },
     };
   });

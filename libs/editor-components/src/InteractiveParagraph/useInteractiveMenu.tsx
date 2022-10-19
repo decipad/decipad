@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useObservable } from 'rxjs-hooks';
 import {
   isInteractionOfType,
+  useComputer,
   useEditorUserInteractions,
   useEditorUserInteractionsContext,
   UserInteraction,
@@ -86,6 +87,8 @@ export const useInteractiveMenu = (
     [editor, element]
   );
 
+  const computer = useComputer();
+
   const onInteractionMenuExecute = useCallback(
     (command: string) => {
       setShowInteractionMenu(false);
@@ -95,6 +98,7 @@ export const useInteractiveMenu = (
             isInteractionOfType(lastInterestingUserInteraction, 'pasted-link')
           ) {
             insertImport(
+              computer,
               editor,
               lastInterestingUserInteraction.source,
               lastInterestingUserInteraction.url
@@ -108,6 +112,7 @@ export const useInteractiveMenu = (
             isInteractionOfType(lastInterestingUserInteraction, 'pasted-link')
           ) {
             insertLiveConnection(
+              computer,
               editor,
               lastInterestingUserInteraction.source,
               lastInterestingUserInteraction.url

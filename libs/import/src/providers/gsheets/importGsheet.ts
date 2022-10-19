@@ -45,23 +45,26 @@ const loadAllSubsheets = async (
   importURL: URL,
   options: ImportOptions
 ): Promise<ImportResult[]> => {
-  const { sheetId } = getSheetRequestDataFromUrl(importURL);
+  const { sheetId, gid } = getSheetRequestDataFromUrl(importURL);
   const meta = await getSheetMeta(sheetId);
   const loader = loadSheet(computer, options);
   const results: ImportResult[] = [];
   for (const subsheet of meta.sheets) {
     const url = getDataUrlFromSheetMeta(
-      meta.properties.sheetId.toString(),
+      meta.spreadsheetId,
       subsheet.properties.sheetId,
-      subsheet
+      meta
     );
     try {
       // eslint-disable-next-line no-await-in-loop
       const result = await loader(url);
-      const subMeta = {
+      const subMeta: ImportResult['meta'] = {
         title: subsheet.properties.title,
         importedAt: new Date(),
         sourceUrl: url,
+        sheetId,
+        gid,
+        sourceMeta: meta,
       };
       results.push({
         meta: subMeta,
@@ -84,14 +87,11 @@ const importGsheetIslands = async (
   );
 };
 
-export const importGsheet = async (
+const importOneGsheet = async (
   computer: Computer,
   importURL: URL,
   options: ImportOptions
-): Promise<ImportResult[]> => {
-  if (options.identifyIslands) {
-    return importGsheetIslands(computer, importURL, options);
-  }
+) => {
   const { sheetId, gid } = getSheetRequestDataFromUrl(importURL);
   const meta = await getSheetMeta(sheetId);
   const url = await getDataUrlFromSheetMeta(sheetId, gid, meta);
@@ -119,4 +119,16 @@ export const importGsheet = async (
       result,
     },
   ];
+};
+
+export const importGsheet = async (
+  computer: Computer,
+  importURL: URL,
+  options: ImportOptions
+): Promise<ImportResult[]> => {
+  return (options.identifyIslands ? importGsheetIslands : importOneGsheet)(
+    computer,
+    importURL,
+    options
+  );
 };

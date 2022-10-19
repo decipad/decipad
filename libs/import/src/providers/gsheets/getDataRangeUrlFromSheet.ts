@@ -1,13 +1,13 @@
 import { thirdParty } from '@decipad/client-config';
 import { stringify as encodeQuery } from 'querystring';
 import { SheetMeta } from '../../types';
+import { sheetColumnName } from '../../utils/sheetColumnName';
 import { Island } from '../../utils/sheetIslands';
-import { columnIndexToColumnName } from './columnName';
 
 const islandToRange = (sheetName: string, island: Island): string => {
-  return `${sheetName}!${columnIndexToColumnName(island.firstCol + 1)}${
+  return `${sheetName}!${sheetColumnName(island.firstCol + 1)}${
     island.firstRow
-  }:${columnIndexToColumnName(island.lastCol + 1)}${island.lastRow}`;
+  }:${sheetColumnName(island.lastCol + 1)}${island.lastRow}`;
 };
 
 export const getDataRangeUrlFromSheet = (
