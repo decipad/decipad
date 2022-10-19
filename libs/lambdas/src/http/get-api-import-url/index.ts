@@ -50,5 +50,8 @@ export const handler = handle(async (event): Promise<HttpResponse> => {
   return {
     statusCode: 200,
     body: JSON.stringify(response),
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+    },
   };
 });
