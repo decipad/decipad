@@ -14,7 +14,14 @@ import {
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
-import { FC, ReactNode, useEffect, useState } from 'react';
+import {
+  FC,
+  ReactNode,
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,
@@ -24,6 +31,11 @@ import { InitialSelection } from './InitialSelection';
 export interface NotebookConnectionParams {
   url: string;
   token: string;
+}
+
+interface AllNotebookType {
+  title: string;
+  children: Array<object>;
 }
 
 export interface NotebookProps {
@@ -36,12 +48,16 @@ export interface NotebookProps {
   initialState?: string;
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
+  allNotebookState: Array<AllNotebookType>;
 }
 
 type NotebookStarterChecklistProps = {
   checklistState: StarterChecklistInitialState;
   onChecklistStateChange: (props: StarterChecklistStateChange) => void;
 };
+
+const AllNotebookContext = createContext<Array<AllNotebookType>>([]);
+export const useAllNotebook = () => useContext(AllNotebookContext);
 
 const InsideNotebookState = ({
   notebookId,
@@ -53,6 +69,7 @@ const InsideNotebookState = ({
   initialState,
   onEditor,
   onDocsync,
+  allNotebookState,
 }: NotebookProps) => {
   // User warning
   const toast = useToast();
@@ -151,16 +168,18 @@ const InsideNotebookState = ({
   if (editor) {
     return (
       <ComputerContextProvider computer={computer}>
-        <BubbleEditor>
-          <Editor
-            notebookId={notebookId}
-            loaded={loaded}
-            editor={editor}
-            readOnly={readOnly}
-          >
-            <InitialSelection loaded={loaded} editor={editor} />
-          </Editor>
-        </BubbleEditor>
+        <AllNotebookContext.Provider value={allNotebookState}>
+          <BubbleEditor>
+            <Editor
+              notebookId={notebookId}
+              loaded={loaded}
+              editor={editor}
+              readOnly={readOnly}
+            >
+              <InitialSelection loaded={loaded} editor={editor} />
+            </Editor>
+          </BubbleEditor>
+        </AllNotebookContext.Provider>
       </ComputerContextProvider>
     );
   }

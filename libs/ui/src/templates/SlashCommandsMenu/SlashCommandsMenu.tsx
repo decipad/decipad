@@ -1,5 +1,6 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { ComponentProps, FC } from 'react';
+import { useAllNotebook } from '@decipad/notebook';
 import {
   Blockquote,
   Calculations,
@@ -15,6 +16,7 @@ import {
   Result,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
+import { cloneDeep } from 'lodash';
 
 const dataItems = [
   {
@@ -204,13 +206,28 @@ type SlashCommandsMenuProps = Pick<
 >;
 
 export const SlashCommandsMenu: FC<SlashCommandsMenuProps> = (props) => {
+  const notebooks = useAllNotebook();
+  const newTemplates = cloneDeep(templates);
+  notebooks.forEach((notebook) => {
+    if (notebook.title.startsWith('template')) {
+      newTemplates.items.push({
+        command: 'template',
+        title: notebook.title,
+        icon: <TableSlash />,
+        description: 'imported from workspace',
+        enabled: true,
+        nodes: notebook.children.slice(1),
+        extraSearchTerms: [],
+      });
+    }
+  });
   return (
     <InlineMenu
       {...props}
       groups={
         props.overflow === undefined || props.overflow
-          ? [...groups, templates]
-          : [templates, ...groups]
+          ? [...groups, newTemplates]
+          : [newTemplates, ...groups]
       }
     />
   );

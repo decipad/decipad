@@ -10,11 +10,13 @@ import {
   TopbarPlaceholder,
 } from '@decipad/ui';
 import { FC, lazy, useCallback, useState } from 'react';
+import { applyUpdate, Doc } from 'yjs';
 import {
   useRenameNotebookMutation,
   useFulfilGoalMutation,
   useUpdateUserMutation,
   useUserQuery,
+  useGetWorkspacesQuery,
 } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
@@ -63,7 +65,22 @@ const Notebook: FC = () => {
     docsync,
   });
 
-  console.log(notebook);
+  const [result] = useGetWorkspacesQuery();
+  const allNotebookState = result.data?.workspaces[0].pads.items
+    .map((pad) => {
+      const newDoc = new Doc();
+      try {
+        const update = Buffer.from(pad.initialState, 'base64');
+        applyUpdate(newDoc, update);
+        return {
+          title: pad.name,
+          children: newDoc.getArray().toJSON(),
+        };
+      } catch {
+        return undefined;
+      }
+    })
+    .filter((pad) => pad);
 
   const [checklistResult] = useUserQuery();
 
@@ -159,6 +176,7 @@ const Notebook: FC = () => {
                 hide: !!checklistHide,
               }}
               onChecklistStateChange={handleChecklistStateChange}
+              allNotebookState={allNotebookState}
             />
           </Frame>
         }

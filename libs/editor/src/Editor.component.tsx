@@ -112,7 +112,8 @@ export const Editor = (props: EditorProps) => {
               >
                 {!checklist.hidden &&
                   !readOnly &&
-                  isFlagEnabled('ONBOARDING_CHECKLIST') && (
+                  isFlagEnabled('ONBOARDING_CHECKLIST') &&
+                  false && (
                     <StarterChecklist
                       checklist={checklist}
                       onHideChecklist={hideChecklist}

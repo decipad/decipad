@@ -3,6 +3,7 @@ fragment WorkspaceNotebook on Pad {
   name
   icon
   createdAt
+  initialState
 }
 
 fragment DashboardWorkspace on Workspace {

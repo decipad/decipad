@@ -10,6 +10,7 @@ import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
 import { FC, lazy, useCallback, useMemo } from 'react';
 import { Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import { applyUpdate, Doc } from 'yjs';
 import { loadNotebooks } from '../../App';
 import {
   useCreateNotebookMutation,
