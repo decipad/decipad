@@ -5,6 +5,8 @@ import { APIGatewayProxyResultV2 as HttpResponse } from 'aws-lambda';
 import Boom from '@hapi/boom';
 import { app } from '@decipad/config';
 import { expectAuthorized } from '@decipad/services/authorization';
+import { create as createNotebook } from '@decipad/services/notebooks';
+import { ensurePrivateWorkspaceForUser } from '@decipad/services/workspaces';
 import handle from '../handle';
 
 async function checkAccess(
@@ -20,15 +22,21 @@ async function checkAccess(
 }
 
 export const handler = handle(async (event): Promise<HttpResponse> => {
-  const padId = getDefined(
-    getDefined(event.pathParameters).padid,
-    'need a padid argument'
-  );
+  const [{ user }] = await expectAuthenticated(event);
+  let padId = getDefined(event.pathParameters).padid;
+  if (!padId) {
+    const workspace = await ensurePrivateWorkspaceForUser(user);
+    const newNotebook = await createNotebook(
+      workspace.id,
+      { name: 'import' },
+      user
+    );
+    padId = newNotebook.id;
+  }
   const url = getDefined(
     getDefined(event.pathParameters).url,
     'need a url parameter'
   );
-  const [{ user }] = await expectAuthenticated(event);
   await checkAccess(user, padId);
 
   return {
