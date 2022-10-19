@@ -8,13 +8,13 @@ import {
   CreatingAccountContext,
 } from '@decipad/react-contexts';
 import { ClientEventsContext } from '@decipad/client-events';
-import { Button, Heading2, IconButton } from '../../atoms';
+import { Button, Heading2, IconButton, Paragraph } from '../../atoms';
 import { Deci, LeftArrow, Sheet } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp } from '../../organisms';
 import {
-  brand500,
   cssVar,
+  grey200,
   grey50,
   p14Medium,
   smallestDesktop,
@@ -182,33 +182,36 @@ export const NotebookTopbar = ({
           </div>
         )}
         {isWriter && <VerticalDivider />}
-        <NotebookAvatars
-          isWriter={isWriter}
-          usersWithAccess={usersWithAccess}
-        />
+        {false && (
+          <NotebookAvatars
+            isWriter={isWriter}
+            usersWithAccess={usersWithAccess}
+          />
+        )}
+        {true && (
+          <Button
+            onClick={() => {
+              setCreatingAccount(true);
+            }}
+          >
+            Sign up
+          </Button>
+        )}
 
         {!isWriter && hasLocalChanges && (
           <Button onClick={() => onRevertChanges()}>Revert changes</Button>
         )}
 
         {overrideWritable ? (
-          <div
-            css={{
-              position: 'fixed',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: 80,
-              display: 'flex',
-              alignItems: 'center',
-              justifyItems: 'center',
-              // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+          <SaveNotebook
+            onSave={() => {
+              setCreatingAccount(true);
+              clientEvent({
+                type: 'action',
+                action: 'playground notebook saved',
+              });
             }}
-          >
-            <Button onClick={() => setCreatingAccount(true)}>
-              Save Notebook
-            </Button>
-          </div>
+          />
         ) : isWriter ? (
           <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
         ) : (
@@ -240,20 +243,67 @@ const EditNotebook: React.FC<{ onEdit(): void }> = ({ onEdit }) => {
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: grey50.rgb,
+        borderTop: `1px solid ${grey200.rgb}`,
         // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       }}
     >
-      <Heading2 Heading="h3">Make up Sally's Calculations</Heading2>
+      <div>
+        <Heading2 Heading="h3">Experiment with this notebook</Heading2>
+        {/* <Paragraph>
+          This is a placeholder text, please fill in the gaps later. TODO:
+        </Paragraph> */}
+      </div>
 
       <div
         css={{
           flex: 0,
-          minWidth: '148px',
+          width: 'fit-content',
+          minWidth: '178px',
           marginLeft: '24px',
         }}
       >
         <Button onClick={onEdit} type="primaryBrand" size="extraLarge">
-          Edit notebook
+          Open in playground
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+const SaveNotebook: React.FC<{ onSave(): void }> = ({ onSave }) => {
+  return (
+    <div
+      css={{
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: 80,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: grey50.rgb,
+        borderTop: `1px solid ${grey200.rgb}`,
+        // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      }}
+    >
+      <div>
+        {/* <Heading2 Heading="h3">Play with editor</Heading2> */}
+        <Paragraph>
+          This is a placeholder text, please fill in the gaps later. TODO:
+        </Paragraph>
+      </div>
+
+      <div
+        css={{
+          flex: 0,
+          width: 'fit-content',
+          minWidth: '178px',
+          marginLeft: '24px',
+        }}
+      >
+        <Button onClick={onSave} type="primaryBrand" size="extraLarge">
+          Save this notebook
         </Button>
       </div>
     </div>

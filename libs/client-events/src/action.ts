@@ -7,6 +7,7 @@ type Action =
   // Visitor
   | { action: 'try decipad'; props?: undefined }
   | { action: 'shared notebook edited'; props?: undefined }
+  | { action: 'playground notebook saved'; props?: undefined }
   // Editor actions
   | { action: 'number field updated'; props: { isReadOnly: boolean } }
   | { action: 'notebook share link copied'; props?: undefined }

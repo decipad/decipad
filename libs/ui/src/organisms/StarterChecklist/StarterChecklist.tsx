@@ -18,7 +18,7 @@ const wrapperStyles = css({
   width: 356,
   height: 400,
   position: 'fixed',
-  bottom: 0,
+  bottom: `${69 + 23}px`,
   left: 0,
   padding: 16,
   transition: 'all 0.75s',
@@ -30,7 +30,8 @@ const innerStyles = css({
   backgroundColor: cssVar('highlightColor'),
   borderRadius: 8,
   padding: 16,
-  boxShadow: `0px 0px 13px 13px ${mediumShadow.rgba}`,
+  boxShadow:
+    '0px 8px 10px 0px rgb(0 0 0 / 10%), 0px 1px 1px 0px rgb(0 0 0 / 10%)',
   display: 'flex',
   flexDirection: 'column',
   gap: 16,

@@ -21,6 +21,7 @@ import {
   useState,
   useMemo,
   useEffect,
+  useContext,
 } from 'react';
 import {
   useRenameNotebookMutation,
@@ -29,8 +30,10 @@ import {
   useUserQuery,
 } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
+import { AuthThing } from './AuthThing';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
+import { LeftThing } from './LeftThing';
 
 const loadTopbar = () =>
   import(/* webpackChunkName: "notebook-topbar" */ './Topbar');
@@ -122,6 +125,8 @@ const Notebook: FC = () => {
     [handleChecklistStateChange, setNotebookPublic]
   );
 
+  const { overrideWritable } = useContext(OverrideWritableContext);
+
   useAnimateMutations();
 
   if (error) {
@@ -146,6 +151,17 @@ const Notebook: FC = () => {
             title={null}
             suspenseFallback={<EditorPlaceholder />}
           >
+            {!overrideWritable && (
+              <LeftThing
+                css={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: '114px',
+                  transform: 'translateX(-50%)',
+                  marginLeft: '-480px',
+                }}
+              />
+            )}
             <Editor
               notebookTitle={notebook?.name ?? ''}
               onNotebookTitleChange={(newName) => {
@@ -290,20 +306,8 @@ export default function NotebookWritableSwitchWrapper() {
               )
             }
           >
-            <div
-              style={{ background: 'white' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              I am creating account
-              <button
-                onClick={() =>
-                  alert(
-                    'And now an account is created\n\nThank you for coming to our TED talk.'
-                  )
-                }
-              >
-                Close creating account modal
-              </button>
+            <div onClick={(e) => e.stopPropagation()}>
+              <AuthThing />
             </div>
           </div>
         )}
