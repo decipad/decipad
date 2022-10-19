@@ -21,10 +21,11 @@ const styles = (overflow: boolean, empty: boolean) =>
     transition: 'all 0.5s ease-in-out',
     ...(!overflow
       ? {
+          height: '60vh',
           position: 'fixed',
           zIndex: 10000,
           backgroundColor: cssVar('backgroundColor'),
-          bottom: empty ? '40vh' : '-27vh',
+          bottom: empty ? '40vh' : '-55vh',
           left: 0,
           transition: 'all 0.5s ease-in-out',
           ...(!empty && {
