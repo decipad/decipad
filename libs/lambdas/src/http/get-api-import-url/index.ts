@@ -39,10 +39,16 @@ export const handler = handle(async (event): Promise<HttpResponse> => {
   );
   await checkAccess(user, padId);
 
+  const importUrl = `${app().urlBase}/n/${encodeURIComponent(
+    padId
+  )}?import=${encodeURIComponent(url)}`;
+
+  const response = {
+    url: importUrl,
+    user,
+  };
   return {
     statusCode: 200,
-    body: `${app().urlBase}/n/${encodeURIComponent(
-      padId
-    )}?import=${encodeURIComponent(url)}`,
+    body: JSON.stringify(response),
   };
 });
