@@ -5,7 +5,7 @@ sidebar_position: 6
 # Create a Widget
 
 Widgets are blocks everyone can interact with. <br></br>
-They allow you to create notebooks with assumptions that readers can explore.
+They allow you to create notebooks with assumptions readers can explore.
 
 ## Create a New Widget
 
@@ -13,13 +13,13 @@ To **add a new widget** to your notebook:
 1. Click the `+` button next to an empty line,
 2. Select `Input`, `Slider` or `Result` from the menu. 
 
-Alternatively, to add a widget with the keyboard, open up the block menu by typing `/` on an empty paragraph, select `Input`, `Slider` or `Widget` using the `arrow keys` and press `enter`.
+Alternatively, to add a widget with the keyboard, open up the block menu by typing `/` on an empty paragraph, select `Input`, `Slider`, or `Widget` using the `arrow keys`, and press `enter`.
 
 <br></br>
 
 ## Input Widget
 
-Inputs widgets highlight a number on your notebook that you or anyone reading the notebook can update. 
+Inputs widgets highlight a number in your notebook that you or anyone reading the notebook can update. 
 
 * To **create a new input widget**, click the `+` button next to an empty line, and select `Input` from the menu.
 

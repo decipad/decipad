@@ -13,7 +13,7 @@ To **add a new block** to your notebook:
 1. Click the `+` button next to an empty line,
 2. Select any block from the menu. 
 
-Alternatively, to add a block with the keyboard, open up the block menu by typing `/` on an empty paragraph and select any block by typing its name and pressing `enter`.
+Alternatively, to add a block with the keyboard, open up the block menu by typing `/` on a new empty like and write the name of the block. Press `Enter` to select and add the block to your notebook.
 
 ## Move a Block
 
