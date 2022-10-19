@@ -8,11 +8,17 @@ import {
   CreatingAccountContext,
 } from '@decipad/react-contexts';
 import { ClientEventsContext } from '@decipad/client-events';
-import { Button, IconButton } from '../../atoms';
+import { Button, Heading2, IconButton } from '../../atoms';
 import { Deci, LeftArrow, Sheet } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp } from '../../organisms';
-import { cssVar, p14Medium, smallestDesktop } from '../../primitives';
+import {
+  brand500,
+  cssVar,
+  grey50,
+  p14Medium,
+  smallestDesktop,
+} from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
 
@@ -206,24 +212,49 @@ export const NotebookTopbar = ({
         ) : isWriter ? (
           <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
         ) : (
-          <div
-            css={{
-              position: 'fixed',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: 80,
-              display: 'flex',
-              alignItems: 'center',
-              justifyItems: 'center',
-              // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+          <EditNotebook
+            onEdit={() => {
+              setOverrideWritable(true);
+              clientEvent({
+                type: 'action',
+                action: 'shared notebook edited',
+              });
             }}
-          >
-            <Button onClick={() => setOverrideWritable(true)}>
-              Edit Notebook
-            </Button>
-          </div>
+          />
         )}
+      </div>
+    </div>
+  );
+};
+
+const EditNotebook: React.FC<{ onEdit(): void }> = ({ onEdit }) => {
+  return (
+    <div
+      css={{
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: 80,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: grey50.rgb,
+        // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      }}
+    >
+      <Heading2 Heading="h3">Make up Sally's Calculations</Heading2>
+
+      <div
+        css={{
+          flex: 0,
+          minWidth: '148px',
+          marginLeft: '24px',
+        }}
+      >
+        <Button onClick={onEdit} type="primaryBrand" size="extraLarge">
+          Edit notebook
+        </Button>
       </div>
     </div>
   );
