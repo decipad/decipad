@@ -15,7 +15,7 @@ export const createOperationsBlackboxPlugin = createOverrideApplyPluginFactory({
       const { type } = operation;
 
       // eslint-disable-next-line no-console
-      console.debug(`%c${type}`, logsColor, operation);
+      console.debug(`%c${type}`, logsColor, operation, editor.children);
 
       return apply(operation);
     };
