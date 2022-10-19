@@ -137,7 +137,7 @@ export const InlineMenu: FC<InlineMenuProps> = ({
                 {...item}
                 key={command}
                 focused={focusedCommand === command}
-                onExecute={() => onExecute(command)}
+                onExecute={() => onExecute(command, item.nodes)}
               />
             ))}
           </InlineMenuGroup>

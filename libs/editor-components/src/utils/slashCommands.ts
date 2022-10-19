@@ -13,6 +13,7 @@ import { deleteText } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { Path } from 'slate';
 import {
+  insertBlockBelow,
   insertBlockOfTypeBelow,
   insertCodeLineBelow,
   insertDividerBelow,
@@ -46,6 +47,7 @@ export const execute = ({
   editor,
   path,
   getAvailableIdentifier,
+  nodes,
 }: ExecuteProps): void => {
   switch (command) {
     case 'calculation-block':
@@ -90,6 +92,8 @@ export const execute = ({
     case 'eval':
       insertBlockOfTypeBelow(editor, path, ELEMENT_EVAL);
       break;
+    case 'template':
+      insertBlockBelow(editor, path, nodes);
   }
   deleteText(editor, { at: requireBlockParentPath(editor, path) });
 };

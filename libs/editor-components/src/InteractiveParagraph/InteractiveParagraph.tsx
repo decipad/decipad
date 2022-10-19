@@ -47,7 +47,7 @@ export const InteractiveParagraph =
             }}
           >
             <SlashCommandsMenu
-              onExecute={(command) => {
+              onExecute={(command, nodes) => {
                 elementPath &&
                   execute({
                     editor,
@@ -55,6 +55,7 @@ export const InteractiveParagraph =
                     command,
                     getAvailableIdentifier:
                       computer.getAvailableIdentifier.bind(computer),
+                    nodes,
                   });
                 clientEvent({
                   type: 'action',

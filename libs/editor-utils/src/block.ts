@@ -8,6 +8,7 @@ import {
   InlineNumberElement,
   MyEditor,
   MyElement,
+  MyDescendant,
 } from '@decipad/editor-types';
 import {
   getEndPoint,
@@ -121,6 +122,16 @@ export const insertDividerBelow = (
     const end = getEndPoint(editor, nextPath);
     setSelection(editor, { anchor: end, focus: end });
   }
+};
+
+export const insertBlockBelow = (
+  editor: MyEditor,
+  path: Path,
+  block: any
+): void => {
+  insertNodes<any>(editor, block, {
+    at: requirePathBelowBlock(editor, path),
+  });
 };
 
 export const insertBlockOfTypeBelow = (
