@@ -1,25 +1,25 @@
 import {
   alwaysWritableElementTypes,
-  ELEMENT_PARAGRAPH,
   MyElement,
   MyReactEditor,
   useTEditorRef,
+  ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import {
   findNodePath,
-  focusEditor,
-  getEndPoint,
-  getNextNode,
-  getNodeString,
   getStartPoint,
   hasNode,
   insertElements,
-  insertNodes,
-  insertText,
   removeNodes,
+  insertNodes,
   select,
   setSelection,
+  getNodeString,
+  insertText,
+  getNextNode,
+  getEndPoint,
+  focusEditor,
 } from '@udecode/plate';
 import {
   ComponentProps,
@@ -38,14 +38,13 @@ import {
 import { useSelected } from 'slate-react';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
-  DraggableBlock as UIDraggableBlock,
   EditorBlock,
+  DraggableBlock as UIDraggableBlock,
   useMergedRef,
 } from '@decipad/ui';
 import { nanoid } from 'nanoid';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
-import { dndStore, useDnd, UseDndNodeOptions } from '../utils/useDnd';
-import { BlockSelectable } from '../BlockSelection/BlockSelectable';
+import { useDnd, UseDndNodeOptions } from '../utils/useDnd';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -117,7 +116,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       previewRef,
       nodeRef: blockRef,
     });
-    const draggingIds = dndStore.use.draggingIds();
 
     const ref = useMergedRef(blockRef, forwardedRef);
 
@@ -221,7 +219,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         blockRef={ref}
         previewRef={previewRef}
         dropLine={dropLine || undefined}
-        isBeingDragged={isDragging || draggingIds.has(element.id)}
+        isBeingDragged={isDragging}
         onDelete={parentOnDelete === false ? false : onDelete}
         onDuplicate={onDuplicate}
         onShowHide={(a) => {
@@ -237,9 +235,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           )
         }
       >
-        <BlockSelectable element={element}>
-          <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
-        </BlockSelectable>
+        <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
       </UIDraggableBlock>
     );
   }

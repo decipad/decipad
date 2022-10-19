@@ -41,7 +41,7 @@ export const InteractiveParagraph =
             contentEditable={false}
             css={{
               position: 'absolute',
-              zIndex: 2,
+              zIndex: 1,
               // To prevent blurring the editor when clicking around in the menu
               userSelect: 'none',
             }}
@@ -80,7 +80,7 @@ export const InteractiveParagraph =
               contentEditable={false}
               css={{
                 position: 'absolute',
-                zIndex: 2,
+                zIndex: 1,
                 // To prevent blurring the editor when clicking around in the menu
                 userSelect: 'none',
               }}

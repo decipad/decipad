@@ -4,7 +4,7 @@ import { dropLineWidth } from '../../styles/drop-line';
 
 const dropLineCommonStyles = css({
   backgroundColor: blue300.rgb,
-  zIndex: 2,
+  zIndex: 1,
 });
 
 const dropLineBlockStyles = css({

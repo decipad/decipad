@@ -193,7 +193,7 @@ export const TableResult = ({
                           position: 'absolute',
                           top: 4,
                           right: 4,
-                          zIndex: 2,
+                          zIndex: 1,
                         }}
                       >
                         <button
