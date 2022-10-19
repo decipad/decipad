@@ -64,6 +64,8 @@ export const Editor = (props: EditorProps) => {
       editor.children[1].children[0].text.length === 0
   );
 
+  const [childrenL, setChildrenL] = useState(editor.children.length);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const [changeSubject] = useState(() => new Subject<undefined>());
   const onChange = useCallback(() => {
@@ -75,6 +77,7 @@ export const Editor = (props: EditorProps) => {
       editor.children.length === 2 &&
         editor.children[1].children[0].text.length === 0
     );
+    setChildrenL(editor.children.length);
   }, [changeSubject, editor.children]);
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
@@ -116,13 +119,14 @@ export const Editor = (props: EditorProps) => {
                     />
                   )}
                 <SlashCommandsMenu
-                  onExecute={(command) => {
+                  onExecute={(command, nodes) => {
                     execute({
                       editor,
-                      path: [1],
+                      path: [childrenL - 1],
                       command,
                       getAvailableIdentifier:
                         computer.getAvailableIdentifier.bind(computer),
+                      nodes,
                     });
                   }}
                   overflow={false}
