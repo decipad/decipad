@@ -211,9 +211,10 @@ const Notebook: FC = () => {
 
 export default function NotebookWritableSwitchWrapper() {
   const [overrideWritable, setOverrideWritable] = useState(false);
-  const prevOverrideWritable = useRef(overrideWritable);
+  // const prevOverrideWritable = useRef(overrideWritable);
   const [instructionsModal, setInstructionsModal] = useState(false);
 
+  /*
   useEffect(() => {
     if (overrideWritable && prevOverrideWritable.current === false) {
       setInstructionsModal(true);
@@ -221,6 +222,7 @@ export default function NotebookWritableSwitchWrapper() {
 
     prevOverrideWritable.current = overrideWritable;
   }, [overrideWritable]);
+  */
 
   const [creatingAccount, setCreatingAccount] = useState(false);
   const prevCreatingAccount = useRef(creatingAccount);
