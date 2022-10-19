@@ -6,12 +6,15 @@ import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { InlineMenuItem } from '../../atoms';
 import { InlineMenuGroup } from '../../molecules';
 import {
-    black,
+  black,
+  blue200,
+  blue500,
   brand500,
   brand900,
   cssVar,
   offBlack,
   p14Regular,
+  pink200,
   setCssVar,
   transparency,
 } from '../../primitives';
@@ -23,8 +26,8 @@ const styles = (overflow: boolean, empty: boolean) =>
     padding: 16,
     transition: 'all 0.5s ease-in-out',
     ...(!overflow
-      ? {
-          boxShadow: `10px -2px 11px 0px ${brand500.rgb}`,
+      && {
+          boxShadow: `10px -2px 11px 0px #DDDDDD`,
           height: '60vh',
           width: '100vw',
           paddingLeft: 200,
@@ -41,7 +44,7 @@ const styles = (overflow: boolean, empty: boolean) =>
             },
           }),
         }
-      : {}),
+    ),
     ...(overflow && {
       maxWidth: '80vw',
       maxHeight: '40vh',
