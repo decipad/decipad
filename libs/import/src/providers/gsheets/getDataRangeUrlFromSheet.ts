@@ -6,8 +6,8 @@ import { Island } from '../../utils/sheetIslands';
 
 const islandToRange = (sheetName: string, island: Island): string => {
   return `${sheetName}!${sheetColumnName(island.firstCol + 1)}${
-    island.firstRow
-  }:${sheetColumnName(island.lastCol + 1)}${island.lastRow}`;
+    island.firstRow + 1
+  }:${sheetColumnName(island.lastCol + 1)}${island.lastRow + 1}`;
 };
 
 export const getDataRangeUrlFromSheet = (
