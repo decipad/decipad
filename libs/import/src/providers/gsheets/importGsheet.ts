@@ -29,7 +29,8 @@ const handleGsheetsResponse = async (
   options: ImportOptions
 ): Promise<Result.Result<'table'>> => {
   const body = (await resp.json()) as unknown as Sheet;
-  return inferTable(computer, trimSheet(body), {
+  const trimmedBody = options.identifyIslands ? body : trimSheet(body);
+  return inferTable(computer, trimmedBody, {
     ...options,
     doNotTryExpressionNumbersParse: true,
   });

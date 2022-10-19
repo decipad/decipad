@@ -6,7 +6,7 @@ export const sheetColumnName = (columnIndex: number): string => {
   while (dividend > 0) {
     rest = (dividend - 1) % 26;
     colName = String.fromCharCode(65 + rest) + colName;
-    dividend = Number((dividend - rest) / 26);
+    dividend = parseInt(`${(dividend - rest) / 26}`, 10);
   }
   return colName;
 };

@@ -36,28 +36,19 @@ const extendIsland = (
   island: Island,
   newCol: number,
   newRow: number
-): Island => {
-  if (newCol < island.firstCol) {
-    island.firstCol = newCol;
-  }
-  if (newCol > island.lastCol) {
-    island.lastCol = newCol;
-  }
-  if (newRow < island.firstRow) {
-    island.firstRow = newRow;
-  }
-  if (newRow > island.lastRow) {
-    island.lastRow = newRow;
-  }
-  return island;
-};
+): Island => ({
+  firstCol: Math.min(newCol, island.firstCol),
+  lastCol: Math.max(newCol, island.lastCol),
+  firstRow: Math.min(newRow, island.firstRow),
+  lastRow: Math.max(newRow, island.lastRow),
+});
 
 type TableData = Result.Result<'table'>['value'];
 
 type Cell = TableData[number][number];
 
 const isEmpty = (cell: Cell) => {
-  return cell != null;
+  return typeof cell === 'string' ? cell.trim().length === 0 : cell != null;
 };
 
 const islandToResult =
@@ -73,6 +64,7 @@ const islandToResult =
         island.firstCol,
         island.lastCol + 1
       ),
+      tableLength: island.lastRow - island.firstRow + 1,
     },
     value: sheet.value
       .filter(
@@ -88,29 +80,32 @@ const partition = (imported: ImportResult): ImportResult[] => {
   }
   const sheet = imported.result as Result.Result<'table'>;
   const columnCount = sheet.type.columnTypes.length;
-  console.log('columnCount', columnCount);
   const rowCount = Math.max(...sheet.value.map((col) => col.length));
-  console.log('rowCount', rowCount);
   const visited = matrix(columnCount, rowCount, false);
-  console.log('visited', visited);
 
   const { value: sheetColumns } = sheet;
 
   const islands: Island[] = [];
 
+  const withinRange = (colIndex: number, rowIndex: number): boolean => {
+    return (
+      colIndex >= 0 &&
+      colIndex < columnCount &&
+      rowIndex >= 0 &&
+      rowIndex < rowCount
+    );
+  };
+
   const visitNeighbours = (col: number, row: number, currentIsland: Island) => {
     for (const diff of neighbourDiffs) {
       const nextColIndex = col + diff[0];
-      if (nextColIndex < 0 || nextColIndex >= columnCount) {
-        continue;
-      }
       const nextRowIndex = row + diff[1];
-      if (nextRowIndex < 0 || nextRowIndex >= rowCount) {
+      if (!withinRange(nextColIndex, nextRowIndex)) {
         continue;
       }
       if (!visited[nextColIndex][nextRowIndex]) {
+        visited[nextColIndex][nextRowIndex] = true;
         if (!isEmpty(sheetColumns[nextColIndex]?.[nextRowIndex])) {
-          visited[nextColIndex][nextRowIndex] = true;
           visitNeighbours(
             nextColIndex,
             nextRowIndex,
@@ -124,14 +119,17 @@ const partition = (imported: ImportResult): ImportResult[] => {
   for (let col = 0; col < columnCount; col += 1) {
     for (let row = 0; row < rowCount; row += 1) {
       if (!visited[col][row]) {
-        const island = makeIsland(col, row);
-        islands.push(island);
-        visitNeighbours(col, row, island);
+        visited[col][row] = true;
+        if (!isEmpty(sheetColumns[col][row])) {
+          const island = makeIsland(col, row);
+          islands.push(island);
+          visitNeighbours(col, row, island);
+        }
       }
     }
   }
 
-  return islands.map((island) => {
+  const newResults = islands.map((island) => {
     const result = islandToResult(sheet)(island);
     const meta = getDefined(imported.meta);
     const { sheetId, gid } = meta;
@@ -148,13 +146,9 @@ const partition = (imported: ImportResult): ImportResult[] => {
       },
     };
   });
+
+  return newResults;
 };
 
-export const findAllIslands = (sheet: ImportResult): ImportResult[] => {
-  const { type } = sheet.result;
-  if (type.kind !== 'table') {
-    return [sheet];
-  }
-
-  return partition(sheet);
-};
+export const findAllIslands = (sheet: ImportResult): ImportResult[] =>
+  partition(sheet);
