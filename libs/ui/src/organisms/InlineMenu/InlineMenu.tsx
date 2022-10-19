@@ -138,14 +138,14 @@ export const InlineMenu: FC<InlineMenuProps> = ({
           event.stopPropagation();
           event.preventDefault();
           break;
-        case event.key === 'Enter' && focusedCommand === undefined:
+        case event.key === 'Enter' && focusedCommand === undefined && !overflow:
           setFocusedCommand(matchingCommands[0]);
           event.stopPropagation();
           event.preventDefault();
           break;
       }
     },
-    [focusedCommand, matchingCommands]
+    [focusedCommand, matchingCommands, overflow]
   );
   useWindowListener('keydown', onKeyDown, true);
   return (
