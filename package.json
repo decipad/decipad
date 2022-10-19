@@ -259,7 +259,7 @@
     "@nrwl/jest": "12.9.0",
     "@nrwl/linter": "12.9.0",
     "@nrwl/node": "12.9.0",
-    "@nrwl/nx-cloud": "14.0.5",
+    "@nrwl/nx-cloud": "15.0.0",
     "@nrwl/react": "12.9.0",
     "@nrwl/storybook": "12.9.0",
     "@nrwl/tao": "12.9.0",
