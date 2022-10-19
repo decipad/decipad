@@ -140,15 +140,12 @@ const partition = (imported: ImportResult): ImportResult[] => {
     for (let row = 0; row < rowCount; row += 1) {
       if (!visited[col][row] && hasValue(col, row)) {
         const island = makeIsland(col, row);
-        console.log('created island', col, row);
         islands.add(island);
         visited[col][row] = true;
         visitNeighbours(col, row, island);
       }
     }
   }
-
-  console.log('islands:', [...islands]);
 
   const newResults = [...islands].map((island) => {
     const result = islandToResult(sheet)(island);

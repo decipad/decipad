@@ -2,19 +2,14 @@ import { Computer } from '@decipad/computer';
 import {
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+  ELEMENT_PARAGRAPH,
   ImportElementSource,
   LiveConnectionElement,
   MyEditor,
   ParagraphElement,
 } from '@decipad/editor-types';
-import { requirePathBelowBlock } from '@decipad/editor-utils';
 import { tryImport } from '@decipad/import';
-import {
-  ELEMENT_PARAGRAPH,
-  insertNodes,
-  isCollapsed,
-  withoutNormalizing,
-} from '@udecode/plate';
+import { insertNodes, isCollapsed, withoutNormalizing } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 
