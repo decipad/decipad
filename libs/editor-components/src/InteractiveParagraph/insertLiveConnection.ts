@@ -57,7 +57,7 @@ export const insertLiveConnection = async (
         const paragraphEl: ParagraphElement = {
           id: nanoid(),
           type: ELEMENT_PARAGRAPH,
-          children: [{ text: 'Add your explanation here' }],
+          children: [{ text: 'Add your explanation here', italic: true }],
         };
         insertNodes(editor, paragraphEl, {
           at: nextPath(),
