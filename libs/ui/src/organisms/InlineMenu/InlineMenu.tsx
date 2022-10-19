@@ -107,8 +107,10 @@ export const InlineMenu: FC<InlineMenuProps> = ({
 
   const firstMatch = matchingCommands[0];
   useEffect(() => {
-    setFocusedCommand(firstMatch);
-  }, [firstMatch]);
+    if (overflow) {
+      setFocusedCommand(firstMatch);
+    }
+  }, [overflow, firstMatch]);
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
