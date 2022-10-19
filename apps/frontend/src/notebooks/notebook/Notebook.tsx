@@ -232,6 +232,8 @@ export default function NotebookWritableSwitchWrapper() {
     prevCreatingAccount.current = creatingAccount;
   }, [creatingAccount]);
 
+  /* eslint-disable no-alert */
+
   return (
     <CreatingAccountContext.Provider
       value={useMemo(
@@ -280,14 +282,24 @@ export default function NotebookWritableSwitchWrapper() {
               background: 'rgba(0,0,0,0.3)',
               zIndex: 420,
             }}
-            onClick={() => setCreatingAccount(false)}
+            onClick={() =>
+              alert(
+                'And now an account is created\n\nThank you for coming to our TED talk.'
+              )
+            }
           >
             <div
               style={{ background: 'white' }}
               onClick={(e) => e.stopPropagation()}
             >
               I am creating account
-              <button onClick={() => setCreatingAccount(false)}>
+              <button
+                onClick={() =>
+                  alert(
+                    'And now an account is created\n\nThank you for coming to our TED talk.'
+                  )
+                }
+              >
                 Close creating account modal
               </button>
             </div>
