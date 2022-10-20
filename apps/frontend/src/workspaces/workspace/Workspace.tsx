@@ -8,7 +8,7 @@ import {
 } from '@decipad/ui';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
-import { FC, lazy, useMemo } from 'react';
+import { FC, lazy, useCallback, useMemo } from 'react';
 import { Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { loadNotebooks } from '../../App';
 import {
@@ -59,6 +59,12 @@ const Workspace: FC = () => {
   const createWorkspace = useCreateWorkspaceMutation()[1];
   const renameWorkspace = useRenameWorkspaceMutation()[1];
   const deleteWorkspace = useDeleteWorkspaceMutation()[1];
+
+  const signoutCallback = useCallback(() => {
+    // Checklist show is stored in db, no longer needed on logout.
+    // Because after any refresh it persists.
+    signOut();
+  }, []);
 
   const { data: workspaceData } = result;
 
@@ -147,6 +153,11 @@ const Workspace: FC = () => {
                     onCreateWorkspace={() =>
                       navigate(currentWorkspaceRoute.createNew({}).$)
                     }
+                    onEditWorkspace={(id) => {
+                      navigate(
+                        workspaces({}).workspace({ workspaceId: id }).edit({}).$
+                      );
+                    }}
                     onPointerEnter={() =>
                       loadEditWorkspaceModal().then(loadCreateWorkspaceModal)
                     }
@@ -164,7 +175,7 @@ const Workspace: FC = () => {
                     email={session.user.email || 'me@example.com'}
                     numberOfNotebooks={currentWorkspace.pads.items.length}
                     onCreateNotebook={handleCreateNotebook}
-                    onLogout={signOut}
+                    onLogout={signoutCallback}
                     onPointerEnter={loadNotebooks}
                   />
                 </Frame>

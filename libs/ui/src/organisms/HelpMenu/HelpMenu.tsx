@@ -1,4 +1,3 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
 import { ComponentProps } from 'react';
 import { Link, MenuItem, MenuSeparator } from '../../atoms';
@@ -23,11 +22,13 @@ const triggerStyles = css({
   right: '16px',
 });
 
-const linkStyles = css({ textDecoration: 'none' });
+const linkStyles = css({
+  textDecoration: 'none',
+});
 
 interface CustomMenuItemProps
   extends Omit<ComponentProps<typeof MenuItem>, 'children'> {
-  description: string;
+  description?: string;
   title: string;
   to?: string;
 }
@@ -60,17 +61,15 @@ const CustomMenuItem = ({
 interface HelpMenuProps {
   readonly discordUrl?: string;
   readonly docsUrl?: string;
+  readonly feedbackUrl?: string;
   readonly onSelectSupport?: () => void;
-  readonly onSelectFeedback?: () => void;
-  readonly onSelectFeature?: () => void;
 }
 
 export const HelpMenu = ({
   discordUrl,
   docsUrl,
   onSelectSupport,
-  onSelectFeedback,
-  onSelectFeature,
+  feedbackUrl,
 }: HelpMenuProps) => {
   return (
     <MenuList
@@ -92,20 +91,15 @@ export const HelpMenu = ({
       <CustomMenuItem
         onSelect={onSelectSupport}
         title="Contact Support"
-        description="Contact us by email or chat"
+        description="Chat with the team"
       />
       <CustomMenuItem
         to={discordUrl}
         title="Join us on Discord"
         description="Ask or share in the community"
       />
-      {isFlagEnabled('FEATURE_REQUEST') && (
-        <>
-          <MenuSeparator />
-          <MenuItem onSelect={onSelectFeedback}>Submit feedback</MenuItem>
-          <MenuItem onSelect={onSelectFeature}>Request a feature</MenuItem>
-        </>
-      )}
+      <MenuSeparator />
+      <CustomMenuItem to={feedbackUrl} title="Share feedback" />
     </MenuList>
   );
 };

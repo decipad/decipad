@@ -24,7 +24,7 @@ const innerStyles = css({
   width: '32px',
 
   'button:hover > &': {
-    backgroundColor: cssVar('highlightColor'),
+    backgroundColor: cssVar('strongHighlightColor'),
   },
 
   '> svg': {
@@ -43,6 +43,7 @@ export const HelpButton = (): ReturnType<React.FC> => {
           </span>
         </button>
       }
+      align="end"
     >
       Help and resources ✨
     </Tooltip>

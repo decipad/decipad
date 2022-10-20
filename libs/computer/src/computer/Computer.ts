@@ -199,18 +199,22 @@ export class Computer {
   /**
    * Get names for the autocomplete, and information about them
    */
-  getNamesDefined(): AutocompleteName[] {
+  getNamesDefined(blockId?: string): AutocompleteName[] {
     const program = getGoodBlocks(this.previouslyParsed);
+    const symbol = blockId && this.getDefinedSymbolInBlock(blockId);
     return Array.from(
       findNames(
         this.computationRealm,
         program,
-        this.automaticallyGeneratedNames
+        this.automaticallyGeneratedNames,
+        symbol
       )
     );
   }
 
-  getNamesDefined$ = listenerHelper(this.results, () => this.getNamesDefined());
+  getNamesDefined$ = listenerHelper(this.results, (_, blockId?: string) =>
+    this.getNamesDefined(blockId)
+  );
 
   getFunctionDefinition(funcName: string): AST.FunctionDefinition | undefined {
     return this.computationRealm.inferContext.functionDefinitions.get(funcName);
