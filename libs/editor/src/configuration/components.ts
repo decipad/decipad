@@ -1,7 +1,6 @@
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
-  ELEMENT_CODE_LINE,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -30,7 +29,6 @@ import {
   Bold,
   Callout,
   Code,
-  CodeLine,
   Divider,
   Heading1,
   Heading2,
