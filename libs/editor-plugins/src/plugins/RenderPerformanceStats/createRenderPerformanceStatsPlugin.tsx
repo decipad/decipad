@@ -49,19 +49,19 @@ const showStats = () => {
   stats.clear();
 };
 
+interface Deci {
+  showStats: () => void;
+}
+interface WithDeci {
+  deci: Deci;
+}
+
+(global as unknown as WithDeci).deci = {
+  showStats,
+};
+
 export const createRenderPerformanceStatsPlugin = createPluginFactory({
   key: 'PLUGIN_RENDER_PERFORMANCE_STATS',
-  handlers: {
-    onKeyDown: () => (ev) => {
-      if (process.env.NODE_ENV !== 'production') {
-        if (ev.key === 'S' && ev.ctrlKey && ev.shiftKey) {
-          showStats();
-          ev.stopPropagation();
-          ev.preventDefault();
-        }
-      }
-    },
-  },
   withOverrides: (editor) => {
     if (process.env.NODE_ENV === 'production') {
       return editor;
