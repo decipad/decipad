@@ -11,6 +11,8 @@ import {
   cssVar,
   darkTheme,
   GlobalTextStyles,
+  grey100,
+  grey500,
 } from '../../primitives';
 import { ALLOW_DARK_THEME_LOCAL_STORAGE_KEY } from '../../utils';
 
@@ -37,10 +39,17 @@ const dateCellStyles = {
   color: 'black',
 };
 
+const datePickerHeaderStyles = {
+  backgroundColor: 'white',
+};
+
 const DatePickerStyles: FC = () => {
   return (
     <Global
       styles={{
+        '.react-datepicker': {
+          padding: '8px',
+        },
         '.react-datepicker__year-text.react-datepicker__year-text--keyboard-selected':
           dateCellStyles,
         '.react-datepicker__year-text.react-datepicker__year-text--selected':
@@ -55,6 +64,24 @@ const DatePickerStyles: FC = () => {
           dateCellStyles,
         '.react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item--selected[aria-selected]':
           dateCellStyles,
+        '.react-datepicker__year--container .react-datepicker__header':
+          datePickerHeaderStyles,
+        '.react-datepicker__month-container .react-datepicker__header':
+          datePickerHeaderStyles,
+        '.react-datepicker__time-container .react-datepicker__header':
+          datePickerHeaderStyles,
+        '.react-datepicker .react-datepicker__header': {
+          borderBottom: '1px solid',
+          borderBottomColor: grey100.rgb,
+        },
+        '.react-datepicker .react-datepicker__time-container': {
+          borderLeft: '1px solid',
+          borderLeftColor: grey100.rgb,
+        },
+        '.react-datepicker .react-datepicker__day-name , .react-datepicker .react-datepicker__time-name':
+          {
+            color: grey500.rgb,
+          },
       }}
     />
   );
