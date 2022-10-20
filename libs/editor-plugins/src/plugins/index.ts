@@ -35,7 +35,6 @@ export * from './SelectionShortcutPlugin';
 export * from './SentryBreadcrumbsPlugin';
 export * from './SmartRef';
 export * from './SoftBreakPlugin';
-export * from './SkipHiddenElements';
 export * from './SyntaxErrorHighlight';
 export * from './KeyboardNavigation';
 export * from './UniqueElementId';
