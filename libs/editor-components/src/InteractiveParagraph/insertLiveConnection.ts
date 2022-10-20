@@ -9,6 +9,7 @@ import {
   ParagraphElement,
 } from '@decipad/editor-types';
 import { tryImport } from '@decipad/import';
+import { timeout } from '@decipad/utils';
 import { insertNodes, isCollapsed, withoutNormalizing } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
@@ -37,8 +38,9 @@ export const insertLiveConnection = async (
       identifyIslands: true,
     });
 
-    withoutNormalizing(editor, () => {
-      for (const imp of imports) {
+    await Promise.all(
+      imports.map(async (imp) => {
+        await timeout(2000);
         const liveConnEl: LiveConnectionElement = {
           id: nanoid(),
           type: ELEMENT_LIVE_CONNECTION,
@@ -59,13 +61,15 @@ export const insertLiveConnection = async (
           type: ELEMENT_PARAGRAPH,
           children: [{ text: 'Add your explanation here', italic: true }],
         };
-        insertNodes(editor, paragraphEl, {
-          at: nextPath(),
+        withoutNormalizing(editor, () => {
+          insertNodes(editor, paragraphEl, {
+            at: nextPath(),
+          });
+          insertNodes(editor, liveConnEl, {
+            at: nextPath(),
+          });
         });
-        insertNodes(editor, liveConnEl, {
-          at: nextPath(),
-        });
-      }
-    });
+      })
+    );
   }
 };
