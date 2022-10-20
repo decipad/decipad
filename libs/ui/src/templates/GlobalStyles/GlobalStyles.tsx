@@ -5,8 +5,13 @@ import { CSSReset as ChakraCssReset } from '@chakra-ui/css-reset';
 import { Global } from '@emotion/react';
 import emotionNormalize from 'emotion-normalize';
 import emotionReset from 'emotion-reset';
-
-import { cssVar, darkTheme, GlobalTextStyles } from '../../primitives';
+import { FC } from 'react';
+import {
+  brand500,
+  cssVar,
+  darkTheme,
+  GlobalTextStyles,
+} from '../../primitives';
 import { ALLOW_DARK_THEME_LOCAL_STORAGE_KEY } from '../../utils';
 
 const allowDarkTheme = () =>
@@ -25,6 +30,34 @@ const DarkThemeStyles = (): ReturnType<React.FC> => {
       }}
     />
   ) : null;
+};
+
+const dateCellStyles = {
+  backgroundColor: brand500.rgb,
+  color: 'black',
+};
+
+const DatePickerStyles: FC = () => {
+  return (
+    <Global
+      styles={{
+        '.react-datepicker__year-text.react-datepicker__year-text--keyboard-selected':
+          dateCellStyles,
+        '.react-datepicker__year-text.react-datepicker__year-text--selected':
+          dateCellStyles,
+        '.react-datepicker__year-text.react-datepicker__year--keyboard-selected':
+          dateCellStyles,
+        '.react-datepicker__month-text.react-datepicker__month-text--keyboard-selected':
+          dateCellStyles,
+        '.react-datepicker__day.react-datepicker__day--selected':
+          dateCellStyles,
+        '.react-datepicker__day.react-datepicker__day--keyboard-selected':
+          dateCellStyles,
+        '.react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item--selected[aria-selected]':
+          dateCellStyles,
+      }}
+    />
+  );
 };
 
 export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
@@ -70,6 +103,7 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
     />
     <GlobalTextStyles />
     <DarkThemeStyles />
+    <DatePickerStyles />
     {children}
   </>
 );
