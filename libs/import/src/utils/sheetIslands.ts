@@ -71,7 +71,6 @@ const partition = (imported: ImportResult): ImportResult[] => {
   if (imported.result.type.kind !== 'table') {
     return [];
   }
-  console.log('partition', imported.result.value);
   const sheet = imported.result as Result.Result<'table'>;
   const columnCount = sheet.type.columnTypes.length;
   const rowCount = Math.max(...sheet.value.map((col) => col.length));
@@ -88,7 +87,6 @@ const partition = (imported: ImportResult): ImportResult[] => {
     }
     islands.delete(island);
     islands.add(extension);
-    console.log('extended island', extension);
     return extension;
   };
 
