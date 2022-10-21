@@ -41,8 +41,14 @@ export const Card = ({ children, title, description, img, notebook, icon, author
         justifyContent: 'space-between',
         }}>
         <div>
-          <b>{title}</b>
-          <br></br>
+          <h2
+          style={{
+            fontSize: '16px',
+            lineHeight: '22px',
+            letterSpacing: '-0.004em',
+            marginBottom: '0px',
+          }}
+          >{title}</h2>
           <span
           style={{
             color: '#777E89',
@@ -51,10 +57,9 @@ export const Card = ({ children, title, description, img, notebook, icon, author
           >
           by {author}
           </span>
-          <br></br>
           <span
             style={{
-              marginTop: '5px',
+              marginTop: '16px',
               display: 'block',
               fontSize: '0.8em',
               lineHeight: '1.5em',
@@ -65,12 +70,16 @@ export const Card = ({ children, title, description, img, notebook, icon, author
           </div>
           <div
           style={{
+            display: 'flex',
             marginTop: '15px',
             width: '24px',
             height: '24px',
             background: `var(${cardColor})`,
             borderRadius: '4px',
             textAlign: 'center',
+            justifyContent: 'center',
+            alignItems: 'center',
+            fontSize: '12px',
             }}
           >{icon}
           </div>
