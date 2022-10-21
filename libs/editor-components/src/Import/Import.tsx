@@ -17,8 +17,7 @@ import { formatError } from '@decipad/format';
 import { DraggableBlock } from '../block-management';
 import { importTable } from './importTable';
 
-const MAX_IMPORT_TABLE_LENGTH = 100;
-const MAX_IMPORT_COLUMN_COUNT = 30;
+const MAX_IMPORT_CELL_COUNT = 500;
 
 export const Import: PlateComponent = ({ attributes, element }) => {
   assertElementType(element, ELEMENT_IMPORT);
@@ -44,8 +43,10 @@ export const Import: PlateComponent = ({ attributes, element }) => {
           );
           if (
             imported.result.type.kind === 'table' &&
-            (imported.result.type.tableLength > MAX_IMPORT_TABLE_LENGTH ||
-              imported.result.type.columnTypes.length > MAX_IMPORT_COLUMN_COUNT)
+            imported.result.type.tableLength !== 'unknown' &&
+            imported.result.type.tableLength *
+              imported.result.type.columnTypes.length >
+              MAX_IMPORT_CELL_COUNT
           ) {
             setError(
               'This table is too big to import. Please use a live connection instead.'
