@@ -1,6 +1,7 @@
 import { Result } from '@decipad/computer';
 import { toFraction } from '@decipad/fraction';
 import { columnNameFromIndex } from '@decipad/parse';
+import { max } from 'lodash';
 import { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
 import { sameType } from './utils/sameType';
@@ -54,6 +55,7 @@ const importTableFromObject = (
   obj: Record<string, unknown>,
   options: ImportOptions
 ): Result.Result => {
+  console.log('importTableFromObject', obj);
   const keys = Object.keys(obj);
   if (keys.length < 0) {
     return errorResult('Don`t know how to import an empty object');
@@ -61,6 +63,20 @@ const importTableFromObject = (
   const results = keys
     .map((key) => obj[key])
     .map((o) => importFromUnknownJson(o, options));
+
+  console.log('results', results);
+  const value = results.map((res) => {
+    if (res.value == null) {
+      return Result.UnknownValue.getData();
+    }
+    if (res.type.kind === 'column') {
+      return res.value as Result.Result['value'];
+    }
+    if (res.type.kind === 'type-error') {
+      return res.value as Result.Result['value'];
+    }
+    return [res.value] as Result.Result['value'];
+  }) as Result.Result<'table'>['value'];
   const r: Result.Result<'table'> = {
     type: {
       kind: 'table',
@@ -71,21 +87,10 @@ const importTableFromObject = (
         }
         return res.type;
       }),
-      tableLength: keys.length,
+      tableLength: Math.max(...value.map((col) => col.length)),
       indexName: keys[0],
     },
-    value: results.map((res) => {
-      if (res.value == null) {
-        return Result.UnknownValue.getData();
-      }
-      if (res.type.kind === 'column') {
-        return res.value as Result.Result['value'];
-      }
-      if (res.type.kind === 'type-error') {
-        return res.value as Result.Result['value'];
-      }
-      return [res.value] as Result.Result['value'];
-    }) as Result.Result<'table'>['value'],
+    value,
   };
 
   return r as Result.Result;
