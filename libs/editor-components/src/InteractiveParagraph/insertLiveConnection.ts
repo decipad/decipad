@@ -40,7 +40,6 @@ export const insertLiveConnection = async (
 
     await Promise.all(
       imports.map(async (imp) => {
-        await timeout(2000);
         const liveConnEl: LiveConnectionElement = {
           id: nanoid(),
           type: ELEMENT_LIVE_CONNECTION,
@@ -69,6 +68,7 @@ export const insertLiveConnection = async (
             at: nextPath(),
           });
         });
+        await timeout(2000);
       })
     );
   }
