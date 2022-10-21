@@ -55,7 +55,6 @@ const importTableFromObject = (
   obj: Record<string, unknown>,
   options: ImportOptions
 ): Result.Result => {
-  console.log('importTableFromObject', obj);
   const keys = Object.keys(obj);
   if (keys.length < 0) {
     return errorResult('Don`t know how to import an empty object');
@@ -64,7 +63,6 @@ const importTableFromObject = (
     .map((key) => obj[key])
     .map((o) => importFromUnknownJson(o, options));
 
-  console.log('results', results);
   const value = results.map((res) => {
     if (res.value == null) {
       return Result.UnknownValue.getData();

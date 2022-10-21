@@ -89,8 +89,6 @@ export const TableResult = ({
     [hiddenRowsCount, tableLength]
   );
 
-  console.log('tableLength:', tableLength);
-
   return (
     <div
       css={[
