@@ -107,6 +107,15 @@ export const importFromUnknownJson = (
     return importFromArray(json, options);
   }
   const tof = typeof json;
+  if ((tof === 'number' || tof === 'bigint') && cohersion?.kind === 'date') {
+    return {
+      type: {
+        ...cohersion,
+      },
+      value: BigInt(json as number),
+    };
+  }
+
   if (
     tof === 'number' ||
     tof === 'bigint' ||
