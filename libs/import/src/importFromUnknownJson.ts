@@ -1,6 +1,7 @@
 import { Result } from '@decipad/computer';
+import { ColIndex, TableCellType } from '@decipad/editor-types';
 import { toFraction } from '@decipad/fraction';
-import { columnNameFromIndex } from '@decipad/parse';
+import { columnNameFromIndex, parseBoolean } from '@decipad/parse';
 import { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
 import { sameType } from './utils/sameType';
@@ -59,8 +60,14 @@ const importTableFromObject = (
     return errorResult('Don`t know how to import an empty object');
   }
   const results = keys
-    .map((key) => obj[key])
-    .map((o) => importFromUnknownJson(o, options));
+    .map((key) => [key, obj[key]])
+    .map(([key, value]) =>
+      importFromUnknownJson(
+        value,
+        options,
+        options.columnTypeCoercions?.[key as ColIndex]
+      )
+    );
   const r: Result.Result<'table'> = {
     type: {
       kind: 'table',
@@ -93,27 +100,36 @@ const importTableFromObject = (
 
 export const importFromUnknownJson = (
   json: unknown,
-  options: ImportOptions
+  options: ImportOptions,
+  cohersion?: TableCellType
 ): Result.Result => {
   if (Array.isArray(json)) {
     return importFromArray(json, options);
   }
   const tof = typeof json;
-  if (tof === 'number' || tof === 'bigint') {
+  if (
+    tof === 'number' ||
+    tof === 'bigint' ||
+    (tof === 'string' && cohersion?.kind === 'number')
+  ) {
     return {
       type: {
         kind: 'number',
         unit: null,
       },
-      value: toFraction(json as number | bigint),
+      value: toFraction(json as number | bigint | string),
     };
   }
-  if (tof === 'boolean') {
+  if (
+    tof === 'boolean' ||
+    (tof === 'string' && cohersion?.kind === 'boolean')
+  ) {
     return {
       type: {
         kind: 'boolean',
       },
-      value: json as boolean,
+      value:
+        tof === 'boolean' ? (json as boolean) : parseBoolean(json as string),
     };
   }
   if (tof === 'string') {
