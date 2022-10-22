@@ -1,6 +1,10 @@
 import { dequal } from 'dequal';
 import { useCallback, useEffect, useState } from 'react';
-import { useUserQuery } from '../../../graphql';
+import {
+  useUserQuery,
+  useFulfilGoalMutation,
+  useUpdateUserMutation,
+} from '../../../graphql';
 
 interface NonEditorGoals {
   shared: boolean;
@@ -16,10 +20,20 @@ interface UseChecklistProps {
   isPublic: boolean;
 }
 
+interface UseChecklistValue {
+  checklistState: ChecklistState;
+  createGoal: ReturnType<typeof useFulfilGoalMutation>['1'];
+  updateUser: ReturnType<typeof useUpdateUserMutation>['1'];
+}
+
 export const useChecklist = ({
   isPublic,
-}: UseChecklistProps): ChecklistState => {
+}: UseChecklistProps): UseChecklistValue => {
   const [checklistResult] = useUserQuery();
+
+  const [, createGoal] = useFulfilGoalMutation();
+  const [, updateUser] = useUpdateUserMutation();
+
   const getState = useCallback((): ChecklistState => {
     const checklistState = checklistResult.data?.selfFulfilledGoals;
     const checklistHide = checklistResult.data?.self?.hideChecklist;
@@ -45,5 +59,5 @@ export const useChecklist = ({
     }
   }, [checklistState, getState]);
 
-  return checklistState;
+  return { checklistState, createGoal, updateUser };
 };

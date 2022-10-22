@@ -10,11 +10,7 @@ import {
   TopbarPlaceholder,
 } from '@decipad/ui';
 import { FC, lazy, useCallback, useState } from 'react';
-import {
-  useRenameNotebookMutation,
-  useFulfilGoalMutation,
-  useUpdateUserMutation,
-} from '../../graphql';
+import { useRenameNotebookMutation } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useChecklist } from './hooks/useChecklist';
@@ -64,8 +60,8 @@ const Notebook: FC = () => {
   });
 
   const [, renameNotebook] = useRenameNotebookMutation();
-  const [, createGoal] = useFulfilGoalMutation();
-  const [, updateUser] = useUpdateUserMutation();
+
+  const { checklistState, createGoal, updateUser } = useChecklist({ isPublic });
 
   const handleChecklistStateChange = useCallback(
     (props: StarterChecklistStateChange) => {
@@ -116,8 +112,6 @@ const Notebook: FC = () => {
     },
     [notebookId, renameNotebook]
   );
-
-  const checklistState = useChecklist({ isPublic });
 
   if (error) {
     if (/no such/i.test(error?.message))
