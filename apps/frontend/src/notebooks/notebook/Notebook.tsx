@@ -112,6 +112,16 @@ const Notebook: FC = () => {
 
   useAnimateMutations();
 
+  const onNotebookTitleChange = useCallback(
+    (newName: string) => {
+      renameNotebook({
+        id: notebookId,
+        name: newName,
+      });
+    },
+    [notebookId, renameNotebook]
+  );
+
   if (error) {
     if (/no such/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
@@ -136,12 +146,7 @@ const Notebook: FC = () => {
           >
             <Editor
               notebookTitle={notebook?.name ?? ''}
-              onNotebookTitleChange={(newName) => {
-                renameNotebook({
-                  id: notebookId,
-                  name: newName,
-                });
-              }}
+              onNotebookTitleChange={onNotebookTitleChange}
               notebookId={notebookId}
               readOnly={isReadOnly}
               secret={secret}
