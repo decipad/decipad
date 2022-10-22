@@ -1,7 +1,7 @@
 import { Result } from '@decipad/computer';
 import { ColIndex, TableCellType } from '@decipad/editor-types';
 import { toFraction } from '@decipad/fraction';
-import { columnNameFromIndex, parseBoolean } from '@decipad/parse';
+import { columnNameFromIndex, parseBoolean, parseDate } from '@decipad/parse';
 import { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
 import { sameType } from './utils/sameType';
@@ -135,6 +135,15 @@ export const importFromUnknownJson = (
   if (tof === 'string') {
     const value = (json as string).trim();
     if (value) {
+      if (cohersion?.kind === 'date') {
+        const date = parseDate(value, cohersion.date);
+        if (date) {
+          return {
+            type: { ...cohersion },
+            value: BigInt(date.date.getTime()),
+          };
+        }
+      }
       return {
         type: {
           kind: 'string',
