@@ -9,7 +9,7 @@ import {
   NotebookPage,
   TopbarPlaceholder,
 } from '@decipad/ui';
-import { FC, lazy, useCallback, useState } from 'react';
+import { FC, lazy, useCallback, useMemo, useState } from 'react';
 import {
   useRenameNotebookMutation,
   useFulfilGoalMutation,
@@ -122,6 +122,17 @@ const Notebook: FC = () => {
     [notebookId, renameNotebook]
   );
 
+  const checklistStateMemo = useMemo(
+    () => ({
+      goals: !checklistState ? [] : checklistState,
+      nonEditorGoals: {
+        shared: isPublic,
+      },
+      hide: !!checklistHide,
+    }),
+    [checklistHide, checklistState, isPublic]
+  );
+
   if (error) {
     if (/no such/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
@@ -154,13 +165,7 @@ const Notebook: FC = () => {
               initialState={initialState}
               onEditor={setEditor}
               onDocsync={setDocsync}
-              checklistState={{
-                goals: !checklistState ? [] : checklistState,
-                nonEditorGoals: {
-                  shared: isPublic,
-                },
-                hide: !!checklistHide,
-              }}
+              checklistState={checklistStateMemo}
               onChecklistStateChange={handleChecklistStateChange}
             />
           </Frame>
