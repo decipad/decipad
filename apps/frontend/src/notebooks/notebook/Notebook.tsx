@@ -9,15 +9,15 @@ import {
   NotebookPage,
   TopbarPlaceholder,
 } from '@decipad/ui';
-import { FC, lazy, useCallback, useMemo, useState } from 'react';
+import { FC, lazy, useCallback, useState } from 'react';
 import {
   useRenameNotebookMutation,
   useFulfilGoalMutation,
   useUpdateUserMutation,
-  useUserQuery,
 } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
+import { useChecklist } from './hooks/useChecklist';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
 
 const loadTopbar = () =>
@@ -62,11 +62,6 @@ const Notebook: FC = () => {
     editor,
     docsync,
   });
-
-  const [checklistResult] = useUserQuery();
-
-  const checklistState = checklistResult.data?.selfFulfilledGoals;
-  const checklistHide = checklistResult.data?.self?.hideChecklist;
 
   const [, renameNotebook] = useRenameNotebookMutation();
   const [, createGoal] = useFulfilGoalMutation();
@@ -122,16 +117,7 @@ const Notebook: FC = () => {
     [notebookId, renameNotebook]
   );
 
-  const checklistStateMemo = useMemo(
-    () => ({
-      goals: !checklistState ? [] : checklistState,
-      nonEditorGoals: {
-        shared: isPublic,
-      },
-      hide: !!checklistHide,
-    }),
-    [checklistHide, checklistState, isPublic]
-  );
+  const checklistState = useChecklist({ isPublic });
 
   if (error) {
     if (/no such/i.test(error?.message))
@@ -165,7 +151,7 @@ const Notebook: FC = () => {
               initialState={initialState}
               onEditor={setEditor}
               onDocsync={setDocsync}
-              checklistState={checklistStateMemo}
+              checklistState={checklistState}
               onChecklistStateChange={handleChecklistStateChange}
             />
           </Frame>
