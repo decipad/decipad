@@ -1,6 +1,5 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
-import { StarterChecklistStateChange } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import {
   EditorPlaceholder,
@@ -61,26 +60,9 @@ const Notebook: FC = () => {
 
   const [, renameNotebook] = useRenameNotebookMutation();
 
-  const { checklistState, createGoal, updateUser } = useChecklist({ isPublic });
-
-  const handleChecklistStateChange = useCallback(
-    (props: StarterChecklistStateChange) => {
-      if (props.type === 'newGoal') {
-        createGoal({
-          props: {
-            goalName: props.goalName,
-          },
-        }).catch((err) => console.warn(err));
-      } else {
-        updateUser({
-          props: {
-            hideChecklist: true,
-          },
-        }).catch((err) => console.warn(err));
-      }
-    },
-    [createGoal, updateUser]
-  );
+  const { checklistState, handleChecklistStateChange } = useChecklist({
+    isPublic,
+  });
 
   const duplicateNotebook = useCallback(() => {
     handleChecklistStateChange({

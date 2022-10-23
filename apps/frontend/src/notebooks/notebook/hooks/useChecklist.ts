@@ -1,5 +1,6 @@
 import { dequal } from 'dequal';
 import { useCallback, useEffect, useState } from 'react';
+import { StarterChecklistStateChange } from '@decipad/react-contexts';
 import {
   useUserQuery,
   useFulfilGoalMutation,
@@ -22,8 +23,7 @@ interface UseChecklistProps {
 
 interface UseChecklistValue {
   checklistState: ChecklistState;
-  createGoal: ReturnType<typeof useFulfilGoalMutation>['1'];
-  updateUser: ReturnType<typeof useUpdateUserMutation>['1'];
+  handleChecklistStateChange: (props: StarterChecklistStateChange) => void;
 }
 
 export const useChecklist = ({
@@ -59,5 +59,24 @@ export const useChecklist = ({
     }
   }, [checklistState, getState]);
 
-  return { checklistState, createGoal, updateUser };
+  const handleChecklistStateChange = useCallback(
+    (props: StarterChecklistStateChange) => {
+      if (props.type === 'newGoal') {
+        createGoal({
+          props: {
+            goalName: props.goalName,
+          },
+        }).catch((err) => console.warn(err));
+      } else {
+        updateUser({
+          props: {
+            hideChecklist: true,
+          },
+        }).catch((err) => console.warn(err));
+      }
+    },
+    [createGoal, updateUser]
+  );
+
+  return { checklistState, handleChecklistStateChange };
 };
