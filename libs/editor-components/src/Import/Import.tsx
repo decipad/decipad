@@ -40,7 +40,10 @@ export const Import: PlateComponent = ({ attributes, element }) => {
             element.source
           );
           if (results.length > 0) {
+            setError(undefined);
             setResult(results[0]);
+          } else {
+            setError(`Could not load from ${element.url}`);
           }
         } catch (err) {
           console.error('Error caught while importing', err);
