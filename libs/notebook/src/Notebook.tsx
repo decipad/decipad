@@ -157,7 +157,12 @@ const InsideNotebookState = ({
     const importThing = qs.get('import');
     if (loaded && computer && editor && importThing) {
       (async () => {
-        await insertLiveConnection(computer, editor, 'gsheets', importThing);
+        await insertLiveConnection({
+          computer,
+          editor,
+          source: 'gsheets',
+          url: importThing,
+        });
       })();
     }
   }, [computer, editor, loaded, qs]);

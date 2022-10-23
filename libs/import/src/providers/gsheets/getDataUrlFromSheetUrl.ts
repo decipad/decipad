@@ -15,9 +15,10 @@ export const getDataUrlFromSheetMeta = (
     key: googleSheets.apiKey,
   });
 
-  const subSheet = sheetMeta.sheets.find(
-    (sheet) => sheet.properties.sheetId === gid
-  );
+  const subSheet =
+    sheetMeta.sheets.find((sheet) => sheet.properties.sheetId === gid) ??
+    sheetMeta.sheets[Number(gid)];
+
   const subSheetName =
     (subSheet?.properties.title &&
       encodeURIComponent(subSheet.properties.title)) ??

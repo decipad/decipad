@@ -15,16 +15,25 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 
-export const insertImport = async (
-  computer: Computer,
-  editor: MyEditor,
-  source?: ImportElementSource,
-  url?: string
-) => {
+export interface InsertImportProps {
+  computer: Computer;
+  editor: MyEditor;
+  source?: ImportElementSource;
+  url?: string;
+  identifyIslands?: boolean;
+}
+
+export const insertImport = async ({
+  computer,
+  editor,
+  source,
+  url,
+  identifyIslands,
+}: InsertImportProps) => {
   const { selection } = editor;
   if (isCollapsed(selection) && selection?.anchor && url) {
     const imports = await tryImport(computer, new URL(url), source, {
-      identifyIslands: true,
+      identifyIslands,
     });
     const insertPath = requirePathBelowBlock(editor, selection.anchor.path);
     const selBefore = selection;

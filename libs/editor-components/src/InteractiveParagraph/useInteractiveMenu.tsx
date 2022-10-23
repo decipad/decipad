@@ -93,30 +93,34 @@ export const useInteractiveMenu = (
     async (command: string) => {
       setShowInteractionMenu(false);
       switch (command) {
-        case 'import': {
+        case 'import-all':
+        case 'import-islands': {
           if (
             isInteractionOfType(lastInterestingUserInteraction, 'pasted-link')
           ) {
-            await insertImport(
+            await insertImport({
               computer,
               editor,
-              lastInterestingUserInteraction.source,
-              lastInterestingUserInteraction.url
-            );
+              source: lastInterestingUserInteraction.source,
+              url: lastInterestingUserInteraction.url,
+              identifyIslands: command === 'import-islands',
+            });
             setLastInterestingUserInteraction(undefined);
           }
           break;
         }
-        case 'connect': {
+        case 'connect-all':
+        case 'connect-islands': {
           if (
             isInteractionOfType(lastInterestingUserInteraction, 'pasted-link')
           ) {
-            await insertLiveConnection(
+            await insertLiveConnection({
               computer,
               editor,
-              lastInterestingUserInteraction.source,
-              lastInterestingUserInteraction.url
-            );
+              source: lastInterestingUserInteraction.source,
+              url: lastInterestingUserInteraction.url,
+              identifyIslands: command === 'connect-islands',
+            });
             setLastInterestingUserInteraction(undefined);
           }
         }

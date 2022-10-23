@@ -19,12 +19,21 @@ const nextBlock = (path: Path): Path => {
   return [block + 1, ...rest];
 };
 
-export const insertLiveConnection = async (
-  computer: Computer,
-  editor: MyEditor,
-  source?: ImportElementSource,
-  url?: string
-) => {
+export interface InsertLiveConnectionProps {
+  computer: Computer;
+  editor: MyEditor;
+  source?: ImportElementSource;
+  url?: string;
+  identifyIslands?: boolean;
+}
+
+export const insertLiveConnection = async ({
+  computer,
+  editor,
+  source,
+  url,
+  identifyIslands,
+}: InsertLiveConnectionProps) => {
   const { selection } = editor;
   if (isCollapsed(selection) && selection?.anchor && url) {
     let blockPath = [selection.anchor.path[0]];
@@ -35,7 +44,7 @@ export const insertLiveConnection = async (
     };
 
     const imports = await tryImport(computer, new URL(url), source, {
-      identifyIslands: true,
+      identifyIslands,
     });
 
     await Promise.all(
