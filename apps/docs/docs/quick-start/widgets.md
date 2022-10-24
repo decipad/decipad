@@ -26,14 +26,18 @@ To **place widgets side-by-side**:
 
 <br></br>
 
-## Input Widget
+## Widget Types
+
+You can add **Inputs**, **Sliders** and **Result** widgets to your Notebooks.
+
+### Input Widget
 
 Inputs widgets highlight a number in your notebook that you or anyone reading the notebook can update. 
 
 * To **create a new input widget**, click the `+` button next to an empty line, and select `Input` from the menu.
 
 
-## Slider Widget
+### Slider Widget
 
 Slider widgets let you or anyone reading the notebook use a slider to explore a range of options and visualize its effects on your model instantly.
 
@@ -46,7 +50,7 @@ Slider widgets let you or anyone reading the notebook use a slider to explore a 
 * To **update the slider range**, click the `•••` button to access the menu. Update the *Minimum*, *Maximum*, and *Step*
 
 
-## Result Widget
+### Result Widget
 
 Result widgets let you highlight any result on your Notebook.
 
