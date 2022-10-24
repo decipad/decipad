@@ -17,6 +17,8 @@ import { formatError } from '@decipad/format';
 import { DraggableBlock } from '../block-management';
 import { importTable } from './importTable';
 
+const MAX_IMPORT_CELL_COUNT = 500;
+
 export const Import: PlateComponent = ({ attributes, element }) => {
   assertElementType(element, ELEMENT_IMPORT);
 
@@ -34,16 +36,30 @@ export const Import: PlateComponent = ({ attributes, element }) => {
       if (!fetched && !fetching) {
         setFetching(true);
         try {
-          const results = await tryImport(
+          const imported = await tryImport(
             computer,
             new URL(element.url),
             element.source
           );
-          if (results.length > 0) {
+          if (imported.length > 0) {
             setError(undefined);
-            setResult(results[0]);
+            setResult(imported[0]);
           } else {
             setError(`Could not load from ${element.url}`);
+          }
+          const firstImported = imported[0];
+          if (
+            firstImported.result.type.kind === 'table' &&
+            firstImported.result.type.tableLength !== 'unknown' &&
+            firstImported.result.type.tableLength *
+              firstImported.result.type.columnTypes.length >
+              MAX_IMPORT_CELL_COUNT
+          ) {
+            setError(
+              'This table is too big to import. Please use a live connection instead.'
+            );
+          } else {
+            setResult(firstImported);
           }
         } catch (err) {
           console.error('Error caught while importing', err);
