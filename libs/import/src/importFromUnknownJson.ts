@@ -1,7 +1,6 @@
 import { Result } from '@decipad/computer';
 import { toFraction } from '@decipad/fraction';
 import { columnNameFromIndex } from '@decipad/parse';
-import { max } from 'lodash';
 import { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
 import { sameType } from './utils/sameType';
