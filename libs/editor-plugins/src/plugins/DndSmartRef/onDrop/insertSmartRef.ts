@@ -9,6 +9,7 @@ import {
   RichText,
   SmartRefElement,
 } from '@decipad/editor-types';
+import { last } from '@decipad/utils';
 import { nanoid } from 'nanoid';
 import { Text } from 'slate';
 
@@ -33,6 +34,12 @@ const surroundWithPlusSigns = (
         `${precedingText + textBefore}smartRef${textAfter}${followingText}`
       ).solution
     ) {
+      if (textBefore[0] === ' ' && last(precedingText) === ' ') {
+        textBefore = textBefore.slice(1);
+      }
+      if (last(textAfter) === ' ' && followingText[0] === ' ') {
+        textAfter = textAfter.slice(0, -1);
+      }
       return { textBefore, textAfter };
     }
   }

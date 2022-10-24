@@ -3,6 +3,7 @@ import {
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
+import { Text } from 'slate';
 import { insertSmartRef } from './insertSmartRef';
 
 jest.mock('nanoid', () => ({ nanoid: () => 'randomId' }));
@@ -92,5 +93,25 @@ it('adds + if it will parse to something good', () => {
         "text": " ",
       },
     ]
+  `);
+});
+
+it('eliminates spurious spaces', () => {
+  const [before, , after] = insertSmartRef(
+    ELEMENT_CODE_LINE,
+    'block-id',
+    'hello ',
+    ' world'
+  ) as Text[];
+
+  expect(before).toMatchInlineSnapshot(`
+    Object {
+      "text": "+ ",
+    }
+  `);
+  expect(after).toMatchInlineSnapshot(`
+    Object {
+      "text": " +",
+    }
   `);
 });
