@@ -1,7 +1,5 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { useTEditorState } from '@decipad/editor-types';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { cssVar, grey100, grey50, mediumShadow } from '../../primitives';
 import { CurvedArrow } from '../../icons/CurvedArrow/CurvedArrow';
 
@@ -33,11 +31,21 @@ const buttonStyles = css({
   },
 });
 
-export interface NotebookStateProps {}
+export interface NotebookStateProps {
+  undo: () => void;
+  redo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  readOnly: boolean;
+}
 
-export const NotebookState: FC<NotebookStateProps> = () => {
-  const editor = useTEditorState();
-  const readOnly = useIsEditorReadOnly();
+export const NotebookState: FC<NotebookStateProps> = ({
+  undo,
+  redo,
+  canUndo,
+  canRedo,
+  readOnly,
+}) => {
   return (
     <div
       css={[
@@ -48,22 +56,13 @@ export const NotebookState: FC<NotebookStateProps> = () => {
       ]}
     >
       <div css={buttonStyles}>
-        <div css={{ width: 24, height: 24 }} onClick={() => editor.undo()}>
-          <CurvedArrow
-            direction="left"
-            active={!!editor.undoManager?.canUndo?.()}
-          />
+        <div css={{ width: 24, height: 24 }} onClick={undo}>
+          <CurvedArrow direction="left" active={canUndo} />
         </div>
       </div>
       <div css={buttonStyles}>
-        <div
-          css={{ width: 24, height: 24, backgroundColor: grey100.rgb }}
-          onClick={() => editor.redo()}
-        >
-          <CurvedArrow
-            direction="right"
-            active={!!editor.undoManager?.canRedo?.()}
-          />
+        <div css={{ width: 24, height: 24 }} onClick={redo}>
+          <CurvedArrow direction="right" active={canRedo} />
         </div>
       </div>
     </div>

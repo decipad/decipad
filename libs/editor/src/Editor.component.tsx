@@ -7,7 +7,6 @@ import {
 import {
   EditorPlaceholder,
   LoadingFilter,
-  NotebookState,
   StarterChecklist,
 } from '@decipad/ui';
 import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
@@ -21,6 +20,7 @@ import * as components from './components';
 import { useWriteLock } from './utils/useWriteLock';
 import { useAutoAnimate } from './hooks';
 import { DndPreview } from './components/DndPreview/DndPreview';
+import { NotebookState } from './components/NotebookState/NotebookState';
 
 export interface EditorProps {
   notebookId: string;
