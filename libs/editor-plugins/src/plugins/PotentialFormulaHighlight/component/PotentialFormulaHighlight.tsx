@@ -106,8 +106,4 @@ export const commitPotentialFormula = (
   insertNodes(editor, [codeLineBelow], {
     at: Editor.end(editor as any, insertionPath[1]),
   });
-
-  // Transforms.insertNodes(editor, [codeLineBelow], {
-  //   at: Editor.end(editor, insertionPath[1]),
-  // });
 };

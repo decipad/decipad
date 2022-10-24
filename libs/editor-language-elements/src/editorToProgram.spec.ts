@@ -117,6 +117,7 @@ describe('editorToProgram', () => {
           ColName (column \\"CellData\\")))"
     `);
   });
+});
 
 function prettyPrintAll(program: Program): string[] {
   return program.map((block) => {
