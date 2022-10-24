@@ -103,8 +103,14 @@ const codeStyles = css(code, {
 });
 
 const placeholderStyles = css(codeStyles, {
+  gridArea: 'code',
   opacity: 0.4,
   pointerEvents: 'none',
+
+  [smallScreenQuery]: {
+    // When in mobile we want to use that extra right-space that usually belongs to inline results.
+    gridArea: '1 / span 2',
+  },
 });
 
 const inlineResultStyles = css(p14Regular, {
@@ -187,7 +193,7 @@ export const CodeLine = ({
       ]}
       spellCheck={false}
     >
-      <code css={codeStyles}>{children}</code>
+      {!isEmpty && <code css={codeStyles}>{children}</code>}
       {placeholder && isEmpty && (
         <span css={placeholderStyles} contentEditable={false}>
           {placeholder}
