@@ -81,7 +81,7 @@ Total = Shopping - Discount
 **Shopping**, **Discount** and **Total** are variables and **Shopping** and **Discount** were used to calculate your **Total**.
 
 
-### Rules when choosing variable names:
+### Rules for variable names
 
 - Emojis can be used as variable names 😎
 - Variable names are case-sensitive. For Instance, `Discount` is a different variable from `discount`
