@@ -5,6 +5,7 @@ import { NotebookState } from './NotebookState';
 const args: ComponentProps<typeof NotebookState> = {
   undo: () => {},
   redo: () => {},
+  revertChanges: () => {},
   canUndo: true,
   canRedo: true,
   readOnly: true,

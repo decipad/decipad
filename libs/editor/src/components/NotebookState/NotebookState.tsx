@@ -10,10 +10,17 @@ export const NotebookState: FC = () => {
   const canUndo = !!editor.undoManager?.canUndo?.();
   const canRedo = !!editor.undoManager?.canRedo?.();
 
+  const revertChanges = () => {
+    while (editor.undoManager?.canUndo?.()) {
+      editor.undo();
+    }
+  };
+
   return (
     <UINotebookState
       undo={editor.undo}
       redo={editor.redo}
+      revertChanges={revertChanges}
       canUndo={canUndo}
       canRedo={canRedo}
       readOnly={readOnly}

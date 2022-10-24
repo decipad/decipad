@@ -34,6 +34,7 @@ const buttonStyles = css({
 export interface NotebookStateProps {
   undo: () => void;
   redo: () => void;
+  revertChanges: () => void;
   canUndo: boolean;
   canRedo: boolean;
   readOnly: boolean;
@@ -42,6 +43,7 @@ export interface NotebookStateProps {
 export const NotebookState: FC<NotebookStateProps> = ({
   undo,
   redo,
+  revertChanges,
   canUndo,
   canRedo,
   readOnly,
@@ -65,6 +67,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
           <CurvedArrow direction="right" active={canRedo} />
         </div>
       </div>
+      <button onClick={revertChanges}>Revert Changes</button>
     </div>
   );
 };
