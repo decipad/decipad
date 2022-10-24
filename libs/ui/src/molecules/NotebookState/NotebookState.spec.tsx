@@ -1,0 +1,16 @@
+import { ComponentProps } from 'react';
+import { render } from '@testing-library/react';
+import { NotebookState } from './NotebookState';
+
+const args: ComponentProps<typeof NotebookState> = {
+  undo: () => {},
+  redo: () => {},
+  canUndo: true,
+  canRedo: true,
+  readOnly: true,
+};
+
+it('renders', () => {
+  const { container } = render(<NotebookState {...args} />);
+  expect(container).toBeInTheDocument();
+});

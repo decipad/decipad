@@ -32,6 +32,7 @@ export { Coffee } from './Coffee/Coffee';
 export { Compass } from './Compass/Compass';
 export { Create } from './Create/Create';
 export { Crown } from './Crown/Crown';
+export { CurvedArrow } from './CurvedArrow/CurvedArrow';
 export { DatePicker } from './DatePicker/DatePicker';
 export { Deci } from './Deci/Deci';
 export { Delete } from './Delete/Delete';
