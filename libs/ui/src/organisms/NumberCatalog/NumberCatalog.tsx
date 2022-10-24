@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { SmartRefDragCallback } from '@decipad/editor-utils';
-import { p12Bold, smallestDesktop } from '../../primitives';
+import { cssVar, p12Bold, smallestDesktop } from '../../primitives';
 import { NumberCatalogItem } from './NumberCatalogItem';
 
 interface NumberCatalogProps {
@@ -51,7 +51,7 @@ const floatyStyles = css({
 const borderRadius = '12px';
 
 const menuStyles = css({
-  border: '1px solid #E5E9F0',
+  border: `1px solid ${cssVar('strongerHighlightColor')}`,
   borderRadius,
   width: '280px',
   userSelect: 'none',
@@ -60,16 +60,16 @@ const menuStyles = css({
 const menuHeaderStyles = css({
   ...p12Bold,
   padding: '11px 15px 9px',
-  backgroundColor: '#f9fbff',
+  backgroundColor: cssVar('tintedBackgroundColor'),
   textTransform: 'uppercase',
   borderRadius,
   borderBottomLeftRadius: 0,
   borderBottomRightRadius: 0,
-  color: '#AAB1BD',
+  color: cssVar('weakerTextColor'),
 });
 
 const menuBodyStyles = css({
-  background: '#fff',
+  background: cssVar('backgroundColor'),
   borderRadius,
   borderTopLeftRadius: 0,
   borderTopRightRadius: 0,
