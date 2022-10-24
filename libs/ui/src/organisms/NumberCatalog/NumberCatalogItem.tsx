@@ -10,6 +10,7 @@ import {
   shortAnimationDuration,
 } from '../../primitives';
 import { DragHandle } from '../../icons/DragHandle/DragHandle';
+import { useDelayedValue } from '@decipad/react-utils';
 
 interface NumberProps {
   name: string;
@@ -22,7 +23,9 @@ export const NumberCatalogItem = ({
   blockId,
   onDragStart,
 }: NumberProps) => {
-  const result = useComputer().getBlockIdResult$.use(blockId);
+  const undebouncedResult = useComputer().getBlockIdResult$.use(blockId)
+
+  const result = useDelayedValue(undebouncedResult, undebouncedResult?.result == null);
 
   if (!result?.result) {
     return null;

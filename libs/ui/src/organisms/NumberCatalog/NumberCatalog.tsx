@@ -1,5 +1,3 @@
-import { AutocompleteName } from '@decipad/language';
-import { useComputer } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { p12Bold, smallestDesktop } from '../../primitives';
@@ -7,12 +5,10 @@ import { NumberCatalogItem } from './NumberCatalogItem';
 
 interface NumberCatalogProps {
   onDragStart: SmartRefDragCallback;
+  names: {name:string,blockId: string}[]
 }
 
-export const NumberCatalog = ({ onDragStart }: NumberCatalogProps) => {
-  const computer = useComputer();
-  const names = computer.getNamesDefined$.useWithSelector(selectCatalogNames);
-
+export const NumberCatalog = ({ onDragStart, names = [] }: NumberCatalogProps) => {
   if (!names.length) {
     return null;
   }
@@ -35,21 +31,6 @@ export const NumberCatalog = ({ onDragStart }: NumberCatalogProps) => {
     </div>
   );
 };
-
-function selectCatalogNames(items: AutocompleteName[]) {
-  return items.flatMap(({ kind, type, name, blockId }) => {
-    if (
-      kind === 'variable' &&
-      name &&
-      blockId &&
-      ['boolean', 'date', 'number', 'string', 'range'].includes(type.kind)
-    ) {
-      return [{ name, blockId }];
-    }
-
-    return [];
-  });
-}
 
 const floatyStyles = css({
   position: 'fixed',
