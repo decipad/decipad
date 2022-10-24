@@ -1,7 +1,7 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
 import { useTEditorState } from '@decipad/editor-types';
-import { cssVar, grey100, mediumShadow } from '../../primitives';
+import { cssVar, grey100, grey50, mediumShadow } from '../../primitives';
 import { CurvedArrow } from '../../icons/CurvedArrow/CurvedArrow';
 
 const wrapperStyles = css({
@@ -19,23 +19,27 @@ const wrapperStyles = css({
   right: '64px',
 });
 
+const buttonStyles = css({
+  width: 32,
+  height: 32,
+  backgroundColor: grey100.rgb,
+  borderRadius: 6,
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  transition: 'all 0.5s ease-in-out',
+  ':hover': {
+    backgroundColor: grey50.rgb,
+  },
+});
+
 export interface NotebookStateProps {}
 
 export const NotebookState: FC<NotebookStateProps> = () => {
   const editor = useTEditorState();
   return (
     <div css={wrapperStyles}>
-      <div
-        css={{
-          width: 32,
-          height: 32,
-          backgroundColor: grey100.rgb,
-          borderRadius: 6,
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
+      <div css={buttonStyles}>
         <div css={{ width: 24, height: 24 }} onClick={() => editor.undo()}>
           <CurvedArrow
             direction="left"
@@ -43,17 +47,7 @@ export const NotebookState: FC<NotebookStateProps> = () => {
           />
         </div>
       </div>
-      <div
-        css={{
-          width: 32,
-          height: 32,
-          backgroundColor: grey100.rgb,
-          borderRadius: 6,
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
+      <div css={buttonStyles}>
         <div
           css={{ width: 24, height: 24, backgroundColor: grey100.rgb }}
           onClick={() => editor.redo()}

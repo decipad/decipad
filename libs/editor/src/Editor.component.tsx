@@ -104,7 +104,7 @@ export const Editor = (props: EditorProps) => {
                     />
                   )}
                 <InsidePlate {...props} containerRef={containerRef} />
-                <NotebookState />
+                {readOnly && <NotebookState />}
               </Plate>
             </EditorLayout>
           </EditorBlockParentRefProvider>
