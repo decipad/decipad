@@ -17,7 +17,7 @@ Alternatively, to add a widget with the keyboard, open up the block menu by typi
 
 ## Place Widgets Side-by-side
 
-Widgets can be place next to each other to save space.
+Place widgets next to each other to save space.
 
 To **place widgets side-by-side**:
 1. Hover the widget you want to move. 
