@@ -2,6 +2,7 @@ import { useComputer } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
+import { useDelayedValue } from '@decipad/react-utils';
 import { CodeResult } from '../CodeResult/CodeResult';
 import {
   grey200,
@@ -10,7 +11,6 @@ import {
   shortAnimationDuration,
 } from '../../primitives';
 import { DragHandle } from '../../icons/DragHandle/DragHandle';
-import { useDelayedValue } from '@decipad/react-utils';
 
 interface NumberProps {
   name: string;
@@ -23,9 +23,12 @@ export const NumberCatalogItem = ({
   blockId,
   onDragStart,
 }: NumberProps) => {
-  const undebouncedResult = useComputer().getBlockIdResult$.use(blockId)
+  const undebouncedResult = useComputer().getBlockIdResult$.use(blockId);
 
-  const result = useDelayedValue(undebouncedResult, undebouncedResult?.result == null);
+  const result = useDelayedValue(
+    undebouncedResult,
+    undebouncedResult?.result == null
+  );
 
   if (!result?.result) {
     return null;

@@ -5,10 +5,13 @@ import { NumberCatalogItem } from './NumberCatalogItem';
 
 interface NumberCatalogProps {
   onDragStart: SmartRefDragCallback;
-  names: {name:string,blockId: string}[]
+  names: { name: string; blockId: string }[];
 }
 
-export const NumberCatalog = ({ onDragStart, names = [] }: NumberCatalogProps) => {
+export const NumberCatalog = ({
+  onDragStart,
+  names = [],
+}: NumberCatalogProps) => {
   if (!names.length) {
     return null;
   }

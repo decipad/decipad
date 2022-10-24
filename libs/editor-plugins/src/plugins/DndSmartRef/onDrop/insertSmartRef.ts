@@ -27,7 +27,7 @@ const surroundWithPlusSigns = (
     [' ', ' + '],
     [' + ', ' '],
   ];
-  for (const [textBefore, textAfter] of hypotheses) {
+  for (let [textBefore, textAfter] of hypotheses) {
     if (
       parseStatement(
         `${precedingText + textBefore}smartRef${textAfter}${followingText}`
