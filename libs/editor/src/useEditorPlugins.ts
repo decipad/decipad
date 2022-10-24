@@ -44,7 +44,6 @@ export const useEditorPlugins = ({
             notebookTitle: title.current,
             onNotebookTitleChange,
           }),
-
     [computer, events, interactions, onNotebookTitleChange, readOnly]
   );
 };
