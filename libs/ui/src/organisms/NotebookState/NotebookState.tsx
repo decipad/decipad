@@ -1,6 +1,7 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
 import { useTEditorState } from '@decipad/editor-types';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { cssVar, grey100, grey50, mediumShadow } from '../../primitives';
 import { CurvedArrow } from '../../icons/CurvedArrow/CurvedArrow';
 
@@ -16,7 +17,6 @@ const wrapperStyles = css({
   boxShadow: `0px 2px 24px -4px ${mediumShadow}`,
   borderRadius: '8px',
   bottom: '16px',
-  right: '64px',
 });
 
 const buttonStyles = css({
@@ -37,8 +37,16 @@ export interface NotebookStateProps {}
 
 export const NotebookState: FC<NotebookStateProps> = () => {
   const editor = useTEditorState();
+  const readOnly = useIsEditorReadOnly();
   return (
-    <div css={wrapperStyles}>
+    <div
+      css={[
+        wrapperStyles,
+        {
+          right: readOnly ? '32px' : '64px',
+        },
+      ]}
+    >
       <div css={buttonStyles}>
         <div css={{ width: 24, height: 24 }} onClick={() => editor.undo()}>
           <CurvedArrow
