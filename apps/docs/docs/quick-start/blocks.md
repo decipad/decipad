@@ -17,7 +17,7 @@ Alternatively, to add a block with the keyboard, open up the block menu by typin
 
 ## Move a Block
 
-All blocks can be rearranged in the notebook.
+Rearrange all blocks in the notebook.
 
 To **move a block** on your notebook:
 1. Hover the block you want to move,
@@ -33,7 +33,7 @@ To **move a block** on your notebook:
 * To **duplicate a block**, hover the block you want to duplicate. Click the **`⋮⋮`** button that appears on the left and select **Duplicate**.
 
 ## Hide a Block from a Reader
-You can hide blocks when you [publish your notebook](/docs/quick-start/publish).
+Hide blocks from readers when your [publish your notebook](/docs/quick-start/publish).
 
 * To **hide a block from a reader**, hover the block you want to hide. Click the **`⋮⋮`** button that appears on the left and select **Hide from reader**. <br></br>
 Notice how your block fades and a new hidden icon appears on the left of the block.
