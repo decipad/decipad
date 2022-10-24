@@ -27,6 +27,7 @@ export { Chevron } from './Chevron/Chevron';
 export { Clock } from './Clock/Clock';
 export { Close } from './Close/Close';
 export { Cloud } from './Cloud/Cloud';
+export { CircularArrow } from './CircularArrow/CircularArrow';
 export { Code } from './Code/Code';
 export { Coffee } from './Coffee/Coffee';
 export { Compass } from './Compass/Compass';

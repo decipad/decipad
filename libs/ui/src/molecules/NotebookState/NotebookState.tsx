@@ -1,7 +1,18 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { cssVar, grey100, grey50, mediumShadow } from '../../primitives';
+import {
+  brand100,
+  brand600,
+  cssVar,
+  grey100,
+  grey50,
+  mediumShadow,
+  orange100,
+  orange300,
+  p12Bold,
+} from '../../primitives';
 import { CurvedArrow } from '../../icons/CurvedArrow/CurvedArrow';
+import { CircularArrow } from '../../icons';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -18,8 +29,8 @@ const wrapperStyles = css({
 });
 
 const buttonStyles = css({
-  width: 32,
-  height: 32,
+  width: '32px',
+  height: '32px',
   backgroundColor: grey100.rgb,
   borderRadius: 6,
   display: 'flex',
@@ -30,6 +41,54 @@ const buttonStyles = css({
     backgroundColor: grey50.rgb,
   },
 });
+
+const revertChangesStyles = css([
+  {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingLeft: '16px',
+    paddingRight: '16px',
+    gap: '4px',
+  },
+  p12Bold,
+]);
+
+type State = 'saved' | 'unsaved';
+
+const getColour = (
+  state: State
+): { background: string; foreground: string } => {
+  switch (state) {
+    case 'saved':
+      return { background: brand100.rgb, foreground: brand600.rgb };
+    case 'unsaved':
+      return { background: orange100.rgb, foreground: orange300.rgb };
+  }
+};
+
+const stateStyles = (state: State) => {
+  const colours = getColour(state);
+  return css({
+    width: '32px',
+    height: '32px',
+    borderRadius: '6px',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    transition: 'all 0.2s ease-in-out',
+    ':hover': {
+      backgroundColor: colours.background,
+    },
+    ':after': {
+      content: '""',
+      width: '6px',
+      borderRadius: '6px',
+      height: '6px',
+      backgroundColor: colours.foreground,
+    },
+  });
+};
 
 export interface NotebookStateProps {
   undo: () => void;
@@ -67,7 +126,15 @@ export const NotebookState: FC<NotebookStateProps> = ({
           <CurvedArrow direction="right" active={canRedo} />
         </div>
       </div>
-      <button onClick={revertChanges}>Revert Changes</button>
+      {readOnly && (
+        <button css={revertChangesStyles} onClick={revertChanges}>
+          <div css={{ width: 16, height: 16 }}>
+            <CircularArrow />
+          </div>
+          Revert Changes
+        </button>
+      )}
+      <div css={stateStyles('saved')}></div>
     </div>
   );
 };
