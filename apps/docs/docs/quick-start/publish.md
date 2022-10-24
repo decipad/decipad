@@ -3,12 +3,12 @@ sidebar_position: 7
 ---
 
 # Publish your Work
-Publish your Notebook link, so anyone can follow your calculations.
+Share your Notebook, so anyone can follow your calculations.
 
 ## Make a Notebook Public
-Make your notebook public to make it accessible with the link.
+Make a notebook public with the link.
 
-* To **make a notebook public**, open the notebook you want to make public. Click the `Share` button on the top right and **enable** the `Share public link` switch.
+* To **make a notebook public**, open the notebook you want to make public. Click the `Share` button on the top right and **enable** the `Share public link` switch. You can now share the link with anyone.
 
 ## Make a Notebook Private
 Make your notebook private, so only you can access it.
