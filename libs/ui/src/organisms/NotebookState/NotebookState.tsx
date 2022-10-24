@@ -10,7 +10,7 @@ const wrapperStyles = css({
   padding: '4px',
   gap: '4px',
   position: 'fixed',
-  height: '40px',
+  height: '42px',
   backgroundColor: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('highlightColor')}`,
   boxShadow: `0px 2px 24px -4px ${mediumShadow}`,
