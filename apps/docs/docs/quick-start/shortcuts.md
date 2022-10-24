@@ -5,7 +5,7 @@ hide_table_of_contents: false
 
 # Keyboard Shortcuts
 
-Decipad has several keyboard shortcuts to make editing and writing faster.
+Keyboard shortcuts make editing and writing faster.
 
 ## Shortcuts to Create Blocks
 
