@@ -1,5 +1,6 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
+import { useTEditorState } from '@decipad/editor-types';
 import { cssVar, mediumShadow } from '../../primitives';
 import { CurvedArrow } from '../../icons/CurvedArrow/CurvedArrow';
 
@@ -19,26 +20,23 @@ const wrapperStyles = css({
   borderRadius: '8px',
 });
 
-export interface NotebookStateProps {
-  isUndoAvailable: boolean;
-  onUndo: () => void;
-  isRedoAvailable: boolean;
-  onRedo: () => void;
-}
+export interface NotebookStateProps {}
 
-export const NotebookState: FC<NotebookStateProps> = ({
-  isUndoAvailable,
-  onUndo,
-  isRedoAvailable,
-  onRedo,
-}) => {
+export const NotebookState: FC<NotebookStateProps> = () => {
+  const editor = useTEditorState();
   return (
     <div css={wrapperStyles}>
-      <div css={{ width: 24, height: 24 }} onClick={() => onUndo()}>
-        <CurvedArrow direction="left" active={isUndoAvailable} />
+      <div css={{ width: 24, height: 24 }} onClick={() => editor.undo()}>
+        <CurvedArrow
+          direction="left"
+          active={!!editor.undoManager?.canUndo?.()}
+        />
       </div>
-      <div css={{ width: 24, height: 24 }} onClick={() => onRedo()}>
-        <CurvedArrow direction="right" active={isRedoAvailable} />
+      <div css={{ width: 24, height: 24 }} onClick={() => editor.redo()}>
+        <CurvedArrow
+          direction="right"
+          active={!!editor.undoManager?.canRedo?.()}
+        />
       </div>
       Revert changes thing
     </div>

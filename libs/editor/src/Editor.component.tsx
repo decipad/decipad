@@ -104,12 +104,7 @@ export const Editor = (props: EditorProps) => {
                     />
                   )}
                 <InsidePlate {...props} containerRef={containerRef} />
-                <NotebookState
-                  isUndoAvailable={!!editor.undoManager?.canUndo?.()}
-                  isRedoAvailable={!!editor.undoManager?.canRedo?.()}
-                  onUndo={editor.undo}
-                  onRedo={editor.redo}
-                />
+                <NotebookState />
               </Plate>
             </EditorLayout>
           </EditorBlockParentRefProvider>
