@@ -6,13 +6,16 @@ import {
   cssVar,
   grey100,
   grey50,
+  grey500,
   mediumShadow,
   orange100,
   orange300,
   p12Bold,
+  p12Medium,
 } from '../../primitives';
 import { CurvedArrow } from '../../icons/CurvedArrow/CurvedArrow';
 import { CircularArrow } from '../../icons';
+import { Tooltip } from '../../atoms';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -134,7 +137,26 @@ export const NotebookState: FC<NotebookStateProps> = ({
           Revert Changes
         </button>
       )}
-      <div css={stateStyles('saved')}></div>
+      <Tooltip
+        trigger={<div css={stateStyles(readOnly ? 'unsaved' : 'saved')}></div>}
+        align="end"
+      >
+        <div css={[p12Medium, { maxWidth: '200px' }]}>
+          {readOnly ? (
+            <>
+              <p>Changes not saved, just play 🕹️</p>
+              <p>
+                <u>Duplicate </u>
+                <span css={{ color: grey500.rgb }}>
+                  this model to save your changes and edit
+                </span>
+              </p>
+            </>
+          ) : (
+            <p>Published and saved 🤝</p>
+          )}
+        </div>
+      </Tooltip>
     </div>
   );
 };
