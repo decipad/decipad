@@ -15,6 +15,15 @@ To **add a new widget** to your notebook:
 
 Alternatively, to add a widget with the keyboard, open up the block menu by typing `/` on an empty paragraph, select `Input`, `Slider`, or `Widget` using the `arrow keys`, and press `enter`.
 
+## Place Widgets Side-by-side
+
+Widgets can be place next to each other to save space.
+
+To **place widgets side-by-side**:
+1. Hover the widget you want to move. 
+2. Hold the **`⋮⋮`** button that appears on the left and move the widget to the side of another widget. 
+3. A blue vertical line should appear to confirm the new location. Let got of the **`⋮⋮`** button to place the widget on its new location.
+
 <br></br>
 
 ## Input Widget
