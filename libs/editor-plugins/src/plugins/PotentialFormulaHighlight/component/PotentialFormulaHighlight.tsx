@@ -21,7 +21,7 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
-import { BaseRange, Editor, Path, Point } from 'slate';
+import { BaseRange, Path, Point } from 'slate';
 import { useSelected } from 'slate-react';
 import type { PotentialFormulaDecoration } from '../decorate/interface';
 
