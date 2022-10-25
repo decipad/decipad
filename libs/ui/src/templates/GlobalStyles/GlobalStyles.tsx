@@ -13,6 +13,7 @@ import {
   GlobalTextStyles,
   grey100,
   grey500,
+  grey300,
 } from '../../primitives';
 import { ALLOW_DARK_THEME_LOCAL_STORAGE_KEY } from '../../utils';
 
@@ -47,9 +48,35 @@ const DatePickerStyles: FC = () => {
   return (
     <Global
       styles={{
-        '.react-datepicker': {
+        'div.react-datepicker': {
           padding: '8px',
+          borderRadius: '8px',
+          border: `1px solid ${grey300.rgb}`,
         },
+        'div.react-datepicker-popper[data-placement^=bottom] div.react-datepicker__triangle':
+          {
+            borderBottomColor: grey300.rgb,
+          },
+        'div.react-datepicker-popper[data-placement^=top] div.react-datepicker__triangle':
+          {
+            borderTopColor: grey300.rgb,
+          },
+        'div.react-datepicker-popper[data-placement^=bottom] div.react-datepicker__triangle::before':
+          {
+            borderBottomColor: grey300.rgb,
+          },
+        'div.react-datepicker-popper[data-placement^=top] div.react-datepicker__triangle::before':
+          {
+            borderTopColor: grey300.rgb,
+          },
+        'div.react-datepicker-popper[data-placement^=bottom] div.react-datepicker__triangle::after':
+          {
+            borderBottomColor: cssVar('backgroundColor'),
+          },
+        'div.react-datepicker-popper[data-placement^=top] div.react-datepicker__triangle::after':
+          {
+            borderTopColor: cssVar('backgroundColor'),
+          },
         '.react-datepicker__year-text.react-datepicker__year-text--keyboard-selected':
           dateCellStyles,
         '.react-datepicker__year-text.react-datepicker__year-text--selected':
