@@ -103,6 +103,10 @@ const importTableFromObject = (
   return r as Result.Result;
 };
 
+interface ToStringable {
+  toString: () => string;
+}
+
 export const importFromUnknownJson = (
   json: unknown,
   options: ImportOptions,
@@ -112,6 +116,15 @@ export const importFromUnknownJson = (
     return importFromArray(json, options);
   }
   const tof = typeof json;
+  if (cohersion?.kind === 'string') {
+    return {
+      type: {
+        ...cohersion,
+      },
+      value: (json as ToStringable).toString(),
+    };
+  }
+
   if ((tof === 'number' || tof === 'bigint') && cohersion?.kind === 'date') {
     return {
       type: {
