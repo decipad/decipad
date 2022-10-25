@@ -7,7 +7,6 @@ import { TouchBackend } from 'react-dnd-touch-backend';
 import { BrowserRouter } from 'react-router-dom';
 
 import { AnalyticsProvider } from './AnalyticsProvider';
-import { FeedbackProvider } from './FeedbackProvider';
 import { IntercomProvider } from './IntercomProvider';
 import { GraphqlProvider } from './GraphqlProvider';
 import { UpdatesHandler } from './UpdatesHandler';
@@ -20,7 +19,6 @@ export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
       <BrowserRouter>
         <GraphqlProvider>
           <AnalyticsProvider>
-            <FeedbackProvider>
               <IntercomProvider>
                 <DndProvider backend={backendForDND}>
                   <ToastDisplay>
@@ -29,7 +27,6 @@ export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
                   </ToastDisplay>
                 </DndProvider>
               </IntercomProvider>
-            </FeedbackProvider>
           </AnalyticsProvider>
         </GraphqlProvider>
       </BrowserRouter>
