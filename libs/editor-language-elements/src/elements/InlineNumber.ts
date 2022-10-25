@@ -8,9 +8,9 @@ import { getNodeString } from '@udecode/plate';
 
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { InteractiveLanguageElement } from '../types';
-import { parseElementVariableAssignment } from '../utils/parseElementVariableAssignment';
+import { parseElementAsVariableAssignment } from '../utils/parseElementAsVariableAssignment';
 
-export const getUnparsedBlockFromInlineNumber = async (
+const getParsedBlockFromInlineNumber = async (
   _editor: MyEditor,
   _computer: Computer,
   block: MyElement
@@ -20,7 +20,7 @@ export const getUnparsedBlockFromInlineNumber = async (
   const varName = cleanUpVarName(block.name);
   const expression = cleanUpExpression(getNodeString(block));
 
-  return [parseElementVariableAssignment(block.id, varName, expression)];
+  return parseElementAsVariableAssignment(block.id, varName, expression);
 };
 
 const cleanUpVarName = (text: string): string =>
@@ -35,6 +35,6 @@ const cleanUpExpression = (expr: string): string =>
 export const InlineNumber: InteractiveLanguageElement = {
   type: ELEMENT_INLINE_NUMBER,
   getParsedBlockFromElement: weakMapMemoizeInteractiveElementOutput(
-    getUnparsedBlockFromInlineNumber
+    getParsedBlockFromInlineNumber
   ),
 };

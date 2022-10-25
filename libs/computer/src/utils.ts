@@ -1,6 +1,6 @@
 import { AST, SyntaxError, BracketError, walkAst } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
-import { ParseRet } from './computer/parse';
+import { IdentifiedError, IdentifiedResult, ProgramBlock } from './types';
 
 export const getStatement = (
   program: AST.Block[],
@@ -54,7 +54,10 @@ export const getDefinedSymbol = (
   }
 };
 
-export const getGoodBlocks = (parsed: ParseRet[]) =>
+export const symbolToVarName = (varName: string) =>
+  varName.split(':').pop() ?? '';
+
+export const getGoodBlocks = (parsed: ProgramBlock[]) =>
   parsed.flatMap((b) => {
     if (b.type === 'identified-block') return [b.block];
     else return [];
@@ -134,6 +137,29 @@ export const isBracketError = (error: unknown): error is BracketError => {
     'type' in error &&
     ('close' in error || 'open' in error)
   );
+};
+
+export const isTypeError = (
+  error?: IdentifiedResult | IdentifiedError | null
+): error is IdentifiedResult & {
+  type: { kind: 'type-error' };
+} => {
+  return Boolean(
+    error &&
+      error.type === 'computer-result' &&
+      error.result.type.kind === 'type-error'
+  );
+};
+
+export const identifiedErrorToMessage = (error: IdentifiedError): string => {
+  switch (error.errorKind) {
+    case 'parse-error': {
+      return error.error.message;
+    }
+    case 'dependency-cycle': {
+      return "Number's value depends on itself";
+    }
+  }
 };
 
 export const hasBracketError = (

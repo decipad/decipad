@@ -1,11 +1,11 @@
 import { AST, astNode as n, prettyPrintAST } from '@decipad/language';
-import type { IdentifiedBlock, UnparsedBlock } from '../types';
+import { ProgramBlock } from '@decipad/computer';
+import type { IdentifiedBlock } from '../types';
 import { replaceExprRefsWithPrettyRefs } from './makeNamesFromIds';
 import { getIdentifiedBlocks } from '../testUtils';
 
 const b = (id: string, stat: AST.Statement): IdentifiedBlock => ({
   type: 'identified-block',
-  source: '',
   id,
   block: n('block', stat),
 });
@@ -24,7 +24,7 @@ const stat3 = b(
 const assignVarMessy = b('1', n('assign', n('def', '@ +'), n('noop')));
 const useVarMessy = b('2', n('ref', 'exprRef_1'));
 
-const stringify = (b: IdentifiedBlock | UnparsedBlock) =>
+const stringify = (b: ProgramBlock) =>
   b.type === 'identified-block' ? prettyPrintAST(b.block.args[0]) : b.source;
 
 it('creates names for the computer to use', () => {

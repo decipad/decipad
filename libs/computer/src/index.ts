@@ -42,7 +42,13 @@ export {
   isStatement,
 } from '@decipad/language';
 
-export { isSyntaxError, isBracketError, hasBracketError } from './utils';
+export {
+  isSyntaxError,
+  isBracketError,
+  hasBracketError,
+  identifiedErrorToMessage,
+  isTypeError,
+} from './utils';
 
 export type {
   AutocompleteName,

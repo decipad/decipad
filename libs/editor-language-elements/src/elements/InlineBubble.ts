@@ -2,7 +2,7 @@ import { ELEMENT_BUBBLE, MyEditor, MyElement } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { InteractiveLanguageElement } from '../types';
-import { parseElementVariableAssignment } from '../utils/parseElementVariableAssignment';
+import { parseElementAsVariableAssignment } from '../utils/parseElementAsVariableAssignment';
 
 export const getUnparsedBlockFromInlineBubble = async (
   _editor: MyEditor,
@@ -10,13 +10,11 @@ export const getUnparsedBlockFromInlineBubble = async (
   block: MyElement
 ) => {
   if (block.type === ELEMENT_BUBBLE) {
-    return [
-      parseElementVariableAssignment(
-        block.id,
-        block.formula.name,
-        block.formula.expression
-      ),
-    ];
+    return parseElementAsVariableAssignment(
+      block.id,
+      block.formula.name,
+      block.formula.expression
+    );
   }
   return [];
 };

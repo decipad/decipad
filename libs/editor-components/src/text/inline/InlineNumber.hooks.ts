@@ -43,7 +43,7 @@ export const useInlineNumberSyntaxFixer = (bubble: InlineNumberElement) => {
 const useIsInvalid = (bubbleId: string) => {
   const result = useResult(bubbleId);
 
-  const hasSyntaxError = result?.type === 'computer-parse-error';
+  const hasSyntaxError = result?.type === 'identified-error';
   const hasTypeError = result?.result?.type.kind === 'type-error';
   return hasTypeError || hasSyntaxError;
 };
