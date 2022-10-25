@@ -55,44 +55,49 @@ const importTableFromObject = (
   obj: Record<string, unknown>,
   options: ImportOptions
 ): Result.Result => {
-  const keys = Object.keys(obj);
-  if (keys.length < 0) {
+  const entries = Object.entries(obj);
+  if (entries.length < 0) {
     return errorResult('Don`t know how to import an empty object');
   }
-  const results = keys
-    .map((key) => [key, obj[key]])
-    .map(([key, value]) =>
+  const results = entries
+    .map(([, value], index) => [index, value])
+    .map(([index, value]) =>
       importFromUnknownJson(
         value,
         options,
-        options.columnTypeCoercions?.[key as ColIndex]
+        options.columnTypeCoercions?.[index as ColIndex]
       )
     );
+
+  const value = results.map((res) => {
+    if (res.value == null) {
+      return Result.UnknownValue.getData();
+    }
+    if (res.type.kind === 'column') {
+      return res.value as Result.Result['value'];
+    }
+    if (res.type.kind === 'type-error') {
+      return res.value as Result.Result['value'];
+    }
+    return [res.value] as Result.Result['value'];
+  }) as Result.Result<'table'>['value'];
+
+  const columnNames = Object.keys(obj);
+
   const r: Result.Result<'table'> = {
     type: {
       kind: 'table',
-      columnNames: keys,
+      columnNames,
       columnTypes: results.map((res) => {
         if (res.type.kind === 'column') {
           return res.type.cellType;
         }
         return res.type;
       }),
-      tableLength: keys.length,
-      indexName: keys[0],
+      tableLength: Math.max(...value.map((col) => col.length)),
+      indexName: columnNames[0],
     },
-    value: results.map((res) => {
-      if (res.value == null) {
-        return Result.UnknownValue.getData();
-      }
-      if (res.type.kind === 'column') {
-        return res.value as Result.Result['value'];
-      }
-      if (res.type.kind === 'type-error') {
-        return res.value as Result.Result['value'];
-      }
-      return [res.value] as Result.Result['value'];
-    }) as Result.Result<'table'>['value'],
+    value,
   };
 
   return r as Result.Result;
