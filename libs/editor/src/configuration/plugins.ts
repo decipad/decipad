@@ -36,6 +36,7 @@ import {
   createOperationsBlackboxPlugin,
   createPlotPlugin,
   createPotentialFormulaHighlightPlugin,
+  createRenderPerformanceStatsPlugin,
   createSelectionShortcutPlugin,
   createSmartRefPlugin,
   createSoftBreakPlugin,
@@ -44,13 +45,6 @@ import {
   createUpdateComputerPlugin,
   createUserEventPlugin,
   createWithDocSyncHistoryPlugin,
-  createUserEventPlugin,
-  createSmartRefPlugin,
-  createTrailingParagraphPlugin,
-  createSelectionShortcutPlugin,
-  createRenderPerformanceStatsPlugin,
-  createPotentialFormulaHighlightPlugin,
-  createNotebookTitlePlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
