@@ -1,5 +1,6 @@
 import {
   CodeLineElement,
+  ELEMENT_INLINE_NUMBER,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
   PlateComponent,
@@ -13,18 +14,16 @@ import { PotentialFormulaHighlight as UIPotentialFormulaHighlight } from '@decip
 import { noop } from '@decipad/utils';
 import {
   findNodePath,
+  getEndPoint,
   getNodeString,
-  insertFragment,
   insertNodes,
   isCollapsed,
-  setNodes,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
-import { Editor, Path } from 'slate';
+import { BaseRange, Editor, Path, Point } from 'slate';
 import { useSelected } from 'slate-react';
 import type { PotentialFormulaDecoration } from '../decorate/interface';
-import { ELEMENT_INLINE_NUMBER } from '../../../../../editor-types/src';
 
 export const PotentialFormulaHighlight: PlateComponent<{
   leaf: PotentialFormulaDecoration & RichText;
@@ -94,16 +93,17 @@ export const commitPotentialFormula = (
 
   if (!insertionPath) return;
 
-  insertNodes(editor, [inlineNumberInstead], {
+  const expressionRange: BaseRange = {
+    anchor: { path, offset: leaf.location.anchor },
+    focus: { path, offset: leaf.location.focus },
+  };
+
+  insertNodes(editor, inlineNumberInstead, {
     voids: true,
-    at: {
-      anchor: { path, offset: leaf.location.anchor },
-      focus: { path, offset: leaf.location.focus },
-      offset: leaf.location.anchor,
-    },
+    at: expressionRange,
   });
 
-  insertNodes(editor, [codeLineBelow], {
-    at: Editor.end(editor as any, insertionPath[1]),
-  });
+  const currentBlockEnd: Point = getEndPoint(editor, [path[0]]);
+
+  insertNodes(editor, codeLineBelow, { at: currentBlockEnd });
 };
