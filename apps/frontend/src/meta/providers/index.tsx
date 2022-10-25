@@ -5,7 +5,6 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { TouchBackend } from 'react-dnd-touch-backend';
 import { BrowserRouter } from 'react-router-dom';
-
 import { AnalyticsProvider } from './AnalyticsProvider';
 import { IntercomProvider } from './IntercomProvider';
 import { GraphqlProvider } from './GraphqlProvider';
@@ -19,14 +18,14 @@ export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
       <BrowserRouter>
         <GraphqlProvider>
           <AnalyticsProvider>
-              <IntercomProvider>
-                <DndProvider backend={backendForDND}>
-                  <ToastDisplay>
-                    <GlobalStyles>{children}</GlobalStyles>
-                    <UpdatesHandler />
-                  </ToastDisplay>
-                </DndProvider>
-              </IntercomProvider>
+            <IntercomProvider>
+              <DndProvider backend={backendForDND}>
+                <ToastDisplay>
+                  <GlobalStyles>{children}</GlobalStyles>
+                  <UpdatesHandler />
+                </ToastDisplay>
+              </DndProvider>
+            </IntercomProvider>
           </AnalyticsProvider>
         </GraphqlProvider>
       </BrowserRouter>
