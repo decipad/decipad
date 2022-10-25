@@ -44,6 +44,13 @@ import {
   createUpdateComputerPlugin,
   createUserEventPlugin,
   createWithDocSyncHistoryPlugin,
+  createUserEventPlugin,
+  createSmartRefPlugin,
+  createTrailingParagraphPlugin,
+  createSelectionShortcutPlugin,
+  createRenderPerformanceStatsPlugin,
+  createPotentialFormulaHighlightPlugin,
+  createNotebookTitlePlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -198,6 +205,8 @@ export const plugins = ({
 
       // shortcuts
       createSelectionShortcutPlugin(),
+
+      createRenderPerformanceStatsPlugin(),
     ],
     {
       components: components(computer),
