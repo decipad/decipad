@@ -2,8 +2,7 @@ import { css } from '@emotion/react';
 import { InlineNumberElement, PlateComponent } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { brand700, CodeResult, cssVar } from '@decipad/ui';
-import { useCallback, useState, useRef } from 'react';
-import { useComputer, useEditorBubblesContext } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { useSelected } from 'slate-react';
 
 export const InlineNumber: PlateComponent = ({
@@ -14,34 +13,10 @@ export const InlineNumber: PlateComponent = ({
   const element = getDefined(rest?.element as InlineNumberElement);
   const blockId = element.id;
 
-  const numberRef = useRef<HTMLSpanElement>(null);
-  const portalRef = useRef<HTMLSpanElement>(null);
-
-  const bubbles = useEditorBubblesContext();
-
   const calcId = element.blockId || '';
   const result = useComputer().getBlockIdResult$.use(calcId);
 
   const isSelected = useSelected();
-
-  const [isEditing, setIsEditing] = useState(false);
-  const editSource = useCallback(() => {
-    // TODO: we need to change selection afterwards
-
-    if (!isEditing && portalRef.current) {
-      const number = numberRef.current || { offsetTop: 0, offsetHeight: 0 };
-
-      bubbles.setCodeLine({
-        id: calcId,
-        portal: portalRef.current,
-        numberOffsetY: number.offsetTop + number.offsetHeight,
-      });
-      setIsEditing(true);
-    } else {
-      setIsEditing(false);
-      bubbles.setCodeLine(undefined);
-    }
-  }, [isEditing, setIsEditing, bubbles.setCodeLine]);
 
   return (
     <>
@@ -49,13 +24,8 @@ export const InlineNumber: PlateComponent = ({
         data-highlight-changes
         {...attributes}
         id={blockId}
-        css={css(containerStyle, [
-          isEditing && { cursor: 'pointer' },
-          isSelected && selectedStyle,
-        ])}
-        onClick={editSource}
+        css={css(containerStyle, [isSelected && selectedStyle])}
         data-testid="inline-number-element"
-        ref={numberRef}
       >
         {result?.result && (
           <span contentEditable={false}>
@@ -64,7 +34,6 @@ export const InlineNumber: PlateComponent = ({
         )}
         {children}
       </span>
-      <span ref={portalRef} css={{ display: isEditing ? undefined : 'none' }} />
     </>
   );
 };

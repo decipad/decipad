@@ -1,19 +1,8 @@
 import { createContext, useContext } from 'react';
 
-export type EditingCodeLine = {
-  id: string;
-  portal: HTMLElement;
-  numberOffsetY: number;
-};
+export type EditorBubblesContextValue = Readonly<{}>;
 
-export type EditorBubblesContextValue = Readonly<{
-  codeLine?: EditingCodeLine;
-  setCodeLine(line?: EditingCodeLine): void;
-}>;
-
-const defaultValue: EditorBubblesContextValue = {
-  setCodeLine() {},
-};
+const defaultValue: EditorBubblesContextValue = {};
 
 export const EditorBubblesContext =
   createContext<EditorBubblesContextValue>(defaultValue);
