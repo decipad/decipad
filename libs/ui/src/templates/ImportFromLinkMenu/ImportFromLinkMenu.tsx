@@ -11,12 +11,14 @@ const sourceToName: Record<ImportElementSource, string> = {
   arrow: 'an Arrow file',
 };
 
-const groups = (source?: ImportElementSource) => {
+const groups = (
+  source?: ImportElementSource
+): ComponentProps<typeof InlineMenu>['groups'] => {
   const sourceName = source ? sourceToName[source] : 'unknown source';
   return [
     {
       items: [
-        {
+        source === 'gsheets' && {
           command: 'connect-islands',
           title: 'Connect to islands',
           description: `Connect as live data from individual items of ${sourceName} `,
@@ -26,13 +28,13 @@ const groups = (source?: ImportElementSource) => {
         },
         {
           command: 'connect-all',
-          title: 'Connect to all',
+          title: 'Connect',
           description: `Connect to live data from all items from ${sourceName}`,
           icon: <Calculations />,
           enabled: true,
           extraSearchTerms: ['connect', 'live'],
         },
-        {
+        source === 'gsheets' && {
           command: 'import-islands',
           title: 'Import islands of data',
           description: `Import each item from ${sourceName}`,
@@ -42,15 +44,15 @@ const groups = (source?: ImportElementSource) => {
         },
         {
           command: 'import-all',
-          title: 'Import all',
+          title: 'Import',
           description: `Import all data from ${sourceName}`,
           icon: <Import />,
           enabled: true,
           extraSearchTerms: ['import', 'google', 'sheets'],
         },
-      ],
+      ].filter(Boolean),
     },
-  ];
+  ] as ComponentProps<typeof InlineMenu>['groups'];
 };
 
 type ImportFromLinkMenuProps = Pick<
