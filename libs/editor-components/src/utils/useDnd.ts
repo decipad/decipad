@@ -39,7 +39,6 @@ interface DragItemNode {
   id: string;
   selectedIds: Set<string>;
   type: ElementKind;
-  getPaths: () => Path[];
   [key: string]: unknown;
 }
 
