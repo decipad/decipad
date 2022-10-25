@@ -4,6 +4,7 @@ import { getDefined } from '@decipad/utils';
 import { brand700, CodeResult, cssVar } from '@decipad/ui';
 import { useComputer } from '@decipad/react-contexts';
 import { useSelected } from 'slate-react';
+import { useDelayedTrue, useDelayedValue } from '@decipad/react-utils';
 
 export const InlineNumber: PlateComponent = ({
   attributes,
@@ -13,10 +14,9 @@ export const InlineNumber: PlateComponent = ({
   const element = getDefined(rest?.element as InlineNumberElement);
   const blockId = element.id;
 
-  const calcId = element.blockId || '';
-  const result = useComputer().getBlockIdResult$.use(calcId);
-
   const isSelected = useSelected();
+
+  const debouncedResult = useDebouncedResult(blockId);
 
   return (
     <>
@@ -27,11 +27,7 @@ export const InlineNumber: PlateComponent = ({
         css={css(containerStyle, [isSelected && selectedStyle])}
         data-testid="inline-number-element"
       >
-        {result?.result && (
-          <span contentEditable={false}>
-            <CodeResult {...result.result} />
-          </span>
-        )}
+        <span contentEditable={false}>{debouncedResult}</span>
         {children}
       </span>
     </>
@@ -48,3 +44,27 @@ const containerStyle = css({
 const selectedStyle = css({
   backgroundColor: `${cssVar('highlightColor')}`,
 });
+
+function useDebouncedResult(blockId: string) {
+  const { result, error } = useComputer().getBlockIdResultOrError$.use(blockId);
+  /**
+   * If we *just* mounted, a missing-block error probably means the computer
+   * is still working on the first result
+   * */
+  const wasRecentlyMounted = useDelayedTrue(true);
+  const renderedResult = (() => {
+    switch (error) {
+      case 'missing-block': {
+        return wasRecentlyMounted ? null : 'missing block omg';
+      }
+      case 'syntax-error': {
+        return 'syntax error omg';
+      }
+      case undefined: {
+        return <CodeResult {...result} />;
+      }
+    }
+  })();
+
+  return useDelayedValue(renderedResult, error != null);
+}
