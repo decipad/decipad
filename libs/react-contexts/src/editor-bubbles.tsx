@@ -1,7 +1,6 @@
 import { createContext, useContext } from 'react';
 
 export type EditorBubblesContextValue = Readonly<{}>;
-
 const defaultValue: EditorBubblesContextValue = {};
 
 export const EditorBubblesContext =

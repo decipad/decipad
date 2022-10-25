@@ -1,13 +1,11 @@
-import { EditingCodeLine, EditorBubblesContext } from '@decipad/react-contexts';
-import React, { PropsWithChildren, useState } from 'react';
+import { EditorBubblesContext } from '@decipad/react-contexts';
+import React, { PropsWithChildren } from 'react';
 
 type BubbleEditorProps = PropsWithChildren<{}>;
 
 export const BubbleEditor: React.FC<BubbleEditorProps> = ({ children }) => {
-  const [codeLine, setCodeLine] = useState<EditingCodeLine>();
-
   return (
-    <EditorBubblesContext.Provider value={{ codeLine, setCodeLine }}>
+    <EditorBubblesContext.Provider value={{}}>
       {children}
     </EditorBubblesContext.Provider>
   );

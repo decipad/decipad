@@ -1,8 +1,6 @@
 import { focusOnBody, setUp, waitForEditorToLoad } from './page-utils/Pad';
 
-// TODO: unskip before merge!!!
-// eslint-disable-next-line jest/no-disabled-tests
-describe.skip('notebook starter checklist', () => {
+describe('notebook starter checklist', () => {
   beforeAll(() =>
     setUp({
       showChecklist: true,
