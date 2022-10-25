@@ -1,6 +1,7 @@
 import { Result } from '@decipad/computer';
+import { ColIndex, TableCellType } from '@decipad/editor-types';
 import { toFraction } from '@decipad/fraction';
-import { columnNameFromIndex } from '@decipad/parse';
+import { columnNameFromIndex, parseBoolean, parseDate } from '@decipad/parse';
 import { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
 import { sameType } from './utils/sameType';
@@ -54,71 +55,122 @@ const importTableFromObject = (
   obj: Record<string, unknown>,
   options: ImportOptions
 ): Result.Result => {
-  const keys = Object.keys(obj);
-  if (keys.length < 0) {
+  const entries = Object.entries(obj);
+  if (entries.length < 0) {
     return errorResult('Don`t know how to import an empty object');
   }
-  const results = keys
-    .map((key) => obj[key])
-    .map((o) => importFromUnknownJson(o, options));
+  const results = entries
+    .map(([, value], index) => [index, value])
+    .map(([index, value]) =>
+      importFromUnknownJson(
+        value,
+        options,
+        options.columnTypeCoercions?.[index as ColIndex]
+      )
+    );
+
+  const value = results.map((res) => {
+    if (res.value == null) {
+      return Result.UnknownValue.getData();
+    }
+    if (res.type.kind === 'column') {
+      return res.value as Result.Result['value'];
+    }
+    if (res.type.kind === 'type-error') {
+      return res.value as Result.Result['value'];
+    }
+    return [res.value] as Result.Result['value'];
+  }) as Result.Result<'table'>['value'];
+
+  const columnNames = Object.keys(obj);
+
   const r: Result.Result<'table'> = {
     type: {
       kind: 'table',
-      columnNames: keys,
+      columnNames,
       columnTypes: results.map((res) => {
         if (res.type.kind === 'column') {
           return res.type.cellType;
         }
         return res.type;
       }),
-      tableLength: keys.length,
-      indexName: keys[0],
+      tableLength: Math.max(...value.map((col) => col.length)),
+      indexName: columnNames[0],
     },
-    value: results.map((res) => {
-      if (res.value == null) {
-        return Result.UnknownValue.getData();
-      }
-      if (res.type.kind === 'column') {
-        return res.value as Result.Result['value'];
-      }
-      if (res.type.kind === 'type-error') {
-        return res.value as Result.Result['value'];
-      }
-      return [res.value] as Result.Result['value'];
-    }) as Result.Result<'table'>['value'],
+    value,
   };
 
   return r as Result.Result;
 };
 
+interface ToStringable {
+  toString: () => string;
+}
+
 export const importFromUnknownJson = (
   json: unknown,
-  options: ImportOptions
+  options: ImportOptions,
+  cohersion?: TableCellType
 ): Result.Result => {
   if (Array.isArray(json)) {
     return importFromArray(json, options);
   }
   const tof = typeof json;
-  if (tof === 'number' || tof === 'bigint') {
+  if (cohersion?.kind === 'string') {
+    return {
+      type: {
+        ...cohersion,
+      },
+      value: (json as ToStringable).toString(),
+    };
+  }
+
+  if ((tof === 'number' || tof === 'bigint') && cohersion?.kind === 'date') {
+    return {
+      type: {
+        ...cohersion,
+      },
+      value: BigInt(json as number),
+    };
+  }
+
+  if (
+    tof === 'number' ||
+    tof === 'bigint' ||
+    (tof === 'string' && cohersion?.kind === 'number')
+  ) {
     return {
       type: {
         kind: 'number',
         unit: null,
       },
-      value: toFraction(json as number | bigint),
+      value: toFraction(json as number | bigint | string),
     };
   }
-  if (tof === 'boolean') {
+  if (
+    tof === 'boolean' ||
+    (tof === 'string' && cohersion?.kind === 'boolean')
+  ) {
     return {
       type: {
         kind: 'boolean',
       },
-      value: json as boolean,
+      value:
+        tof === 'boolean' ? (json as boolean) : parseBoolean(json as string),
     };
   }
   if (tof === 'string') {
     const value = (json as string).trim();
     if (value) {
+      if (cohersion?.kind === 'date') {
+        const date = parseDate(value, cohersion.date);
+        if (date) {
+          return {
+            type: { ...cohersion },
+            value: BigInt(date.date.getTime()),
+          };
+        }
+      }
       return {
         type: {
           kind: 'string',
