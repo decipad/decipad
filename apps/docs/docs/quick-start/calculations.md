@@ -50,6 +50,7 @@ Percentages are supported on calculations.
 Specify the units of any number to provide context to your calculations.
 
 * To **add units to a number**, write your unit after any number and Decipad will understand it.
+
 ![Units](https://user-images.githubusercontent.com/12210180/197987100-ac541d8b-26e6-41c9-8c02-708936e28f2e.png)
 
 
@@ -60,6 +61,7 @@ Variables are labels for your numbers. They provide context to your calculations
 - To **create a new variable**, start by [creating a calculation block](/docs/quick-start/calculations#add-a-calculation-block) and write the variable name for your number. Then add an `=` sign next to your name and write your number.
 
 Take a look at this example:
+
 ![Example](https://user-images.githubusercontent.com/12210180/197987167-6340b647-e08b-40af-bba0-196878331644.png)
 
 
