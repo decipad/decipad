@@ -20,24 +20,24 @@ Alternatively, to add a new calculation block with the keyboard, type `=` on an
 Calculations Blocks support all the operations you except:
 
 #### Addition 
-![Addition](https://user-images.githubusercontent.com/12210180/197982631-7a41c295-5e6e-470c-95d2-ca0d71b55a32.png)
+![Addition](https://user-images.githubusercontent.com/12210180/197984519-a31f088e-19d6-4ea1-bdec-f460b215772b.png)
 
 #### Subtraction
-![Subtraction](https://user-images.githubusercontent.com/12210180/197982685-86bdb9d3-1b13-43b8-adfb-24a7505cdaac.png)
+![Subtraction](https://user-images.githubusercontent.com/12210180/197984540-ed34305a-9091-472b-a270-ffc99748ca7c.png)
 
 #### Multiplication
-![Multiplication](https://user-images.githubusercontent.com/12210180/197982715-9f00079f-3bd6-465a-9818-61d7ac056a62.png)
+![Multiplication](https://user-images.githubusercontent.com/12210180/197984571-dcab6859-20ed-4190-81c1-187c8492b11f.png)
 
 #### Division
-![Division](https://user-images.githubusercontent.com/12210180/197983601-ddbdc9e9-21d3-4bd9-9f94-cfa9bb5e6273.png)
+![Division](https://user-images.githubusercontent.com/12210180/197984595-53906494-678a-439f-bbff-aca3f0f0f5a0.png)
 
 #### Exponents
-![Exponent](https://user-images.githubusercontent.com/12210180/197982854-bbef899b-4caf-4035-8e0d-caeaec14b01a.png)
-
+![Exponent]("https://user-images.githubusercontent.com/12210180/197984610-4a8135a7-bda1-4b6b-af54-9891693cb274.png)
 
 ## Use Percentages
 Percentages are supported on calculations.
-![Percentage](https://user-images.githubusercontent.com/12210180/197982905-d0956202-ef3b-40a6-a1ba-ed19d6a49acf.png)
+![Percentage](https://user-images.githubusercontent.com/12210180/197984632-eed55668-d7d2-4c9f-b065-00631adcd9fc.png)
+
 
 
 ## Add Units
@@ -53,7 +53,8 @@ Variables are labels for your numbers. They provide context to your calculations
 - To **create a new variable**, start by [creating a calculation block](/docs/quick-start/calculations#add-a-calculation-block) and write the variable name for your number. Then add an `=` sign next to your name and write your number.
 
 Take a look at this example:
-![Example](https://user-images.githubusercontent.com/12210180/197983004-797b5a04-d30e-4e2f-a40c-a691ba31f044.png)
+![Example](https://user-images.githubusercontent.com/12210180/197984948-11bae160-9363-40b6-a61a-454bd749845d.png)
+
 
 **Shopping**, **Discount** and **Total** are variables and **Shopping** and **Discount** were used to calculate your **Total**.
 
