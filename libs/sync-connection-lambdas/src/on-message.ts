@@ -153,7 +153,7 @@ export const onMessage = async (connId: string, message: Uint8Array) => {
   try {
     return await _onMessage(connId, message);
   } catch (err) {
-    captureException(err as Error);
+    await captureException(err as Error);
     return { statusCode: 200 };
   }
 };
