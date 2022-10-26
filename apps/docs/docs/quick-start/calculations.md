@@ -73,7 +73,7 @@ Variables are labels for your numbers. They make your calculations easy to follo
 
 Take a look at this example:
 
-![Example](https://user-images.githubusercontent.com/12210180/197995179-08f9e3a6-d239-4a19-8437-19a2c1aa2aad.png)
+![Example](https://user-images.githubusercontent.com/12210180/198087756-c287223e-e255-4406-9ac7-010d15884f8f.png)
 
 
 
