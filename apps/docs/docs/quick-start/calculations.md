@@ -15,7 +15,7 @@ To **add a new calculation block** to your notebook:
 
 Alternatively, to add a new calculation block with the keyboard, type `=` on an empty paragraph.
 
-## Supported Operations
+## Supported Operations on Calculations
 
 Calculations Blocks support all the operations you except:
 
