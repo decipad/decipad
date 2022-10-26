@@ -1,6 +1,6 @@
 import { MyPlatePlugin } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
-import { getNodeEntry, getNodeString } from '@udecode/plate';
+import { getNodeEntry, getNodeString, hasNode } from '@udecode/plate';
 import { debounce } from 'lodash';
 
 export interface UseNotebookTitlePluginOptions {
@@ -9,22 +9,29 @@ export interface UseNotebookTitlePluginOptions {
   onNotebookTitleChange?: (newValue: string) => void;
 }
 
+const key = 'ON_CHANGE_NOTEBOOK_TITLE_PLUGIN';
+
 export const createNotebookTitlePlugin = ({
   readOnly,
   notebookTitle = '',
   onNotebookTitleChange = noop,
 }: UseNotebookTitlePluginOptions): MyPlatePlugin => ({
-  key: 'ON_CHANGE_NOTEBOOK_TITLE_PLUGIN',
-  handlers: {
-    onChange: (editor) => {
-      const onNotebookTitleChangeDebounced = debounce(
-        onNotebookTitleChange,
-        1000
-      );
-      let lastNotebookTitle = notebookTitle;
-      return () => {
-        if (!readOnly) {
-          try {
+  key,
+  withOverrides: (editor) => {
+    const onNotebookTitleChangeDebounced = debounce(
+      onNotebookTitleChange,
+      1000
+    );
+
+    const { onChange } = editor;
+    let lastNotebookTitle = notebookTitle;
+
+    // eslint-disable-next-line no-param-reassign
+    editor.onChange = () => {
+      onChange();
+      if (!readOnly) {
+        try {
+          if (hasNode(editor, [0, 0])) {
             const [node] = getNodeEntry(editor, [0, 0]);
             const newTitle = getNodeString(node);
 
@@ -32,11 +39,12 @@ export const createNotebookTitlePlugin = ({
               lastNotebookTitle = newTitle;
               onNotebookTitleChangeDebounced(newTitle);
             }
-          } catch (err) {
-            console.error('Error in onChangeNotebookTitle', err);
           }
+        } catch (err) {
+          console.error('Error in onChangeNotebookTitle', err);
         }
-      };
-    },
+      }
+    };
+    return editor;
   },
 });
