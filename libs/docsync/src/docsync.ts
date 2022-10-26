@@ -151,9 +151,6 @@ export function createDocSyncEditor(
   let loadedRemotely = false;
 
   const onLoaded = (source: 'remote' | 'local') => {
-    if (source !== 'remote' && source !== 'local') {
-      throw new Error('invalid source', source);
-    }
     if (!loadedRemotely && (!ws || source === 'remote')) {
       ensureInitialDocument(editor);
     }
