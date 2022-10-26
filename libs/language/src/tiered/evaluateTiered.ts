@@ -9,7 +9,6 @@ import {
   Value,
 } from '../interpreter';
 import { AST } from '../parser';
-import { autoconvertArguments } from '../units';
 import { getIdentifierString, getInstanceof } from '../utils';
 import { predicateSymbols } from './inferTiered';
 
@@ -40,6 +39,24 @@ const collectTieredDef = (
   return [predicateOrTier, result];
 };
 
+const collectDefs = (tierDefs: AST.TieredDef[]) => {
+  const predicates: Predicates = {};
+  const tiers: Array<Tier> = [];
+
+  // collect defs
+  for (const tierDef of tierDefs) {
+    const [predicateOrTierSizeExp, predicateOrTierValueExp] =
+      collectTieredDef(tierDef);
+    if (typeof predicateOrTierSizeExp === 'string') {
+      predicates[predicateOrTierSizeExp] = predicateOrTierValueExp;
+    } else {
+      tiers.push([predicateOrTierSizeExp, predicateOrTierValueExp]);
+    }
+  }
+
+  return { predicates, tiers };
+};
+
 const evaluateTier = async (
   realm: Realm,
   tierValueExp: AST.Expression,
@@ -56,6 +73,36 @@ const evaluateTier = async (
   });
 };
 
+interface IterateTierResult {
+  slice: FFraction;
+  tierResult: FFraction;
+  tierCutOff: FFraction;
+}
+
+const iterateTier = async (
+  realm: Realm,
+  tier: Tier,
+  tierIndex: number,
+  remaining: FFraction,
+  previousCutoff: FFraction
+): Promise<IterateTierResult> => {
+  const [tierSizeExp, tierValueExp] = tier;
+  const tierCutOff = getInstanceof(
+    (await evaluate(realm, tierSizeExp)).getData(),
+    FFraction
+  );
+  const tierSize = tierCutOff.sub(previousCutoff);
+  if (tierSize.compare(ZERO) < 0) {
+    throw new RuntimeError(
+      `Error on tier definition number ${tierIndex}. Each tier level needs to be bigger than the previous one`
+    );
+  }
+  const slice = min(remaining, tierSize);
+  const tierResult = await evaluateTier(realm, tierValueExp, slice);
+
+  return { tierResult, slice, tierCutOff };
+};
+
 export const evaluateTiered = async (
   realm: Realm,
   node: AST.Tiered
@@ -65,19 +112,8 @@ export const evaluateTiered = async (
     (await evaluate(realm, initial)).getData(),
     FFraction
   );
-  const predicates: Predicates = {};
-  const tiers: Array<Tier> = [];
 
-  // collect defs
-  for (const tierDef of tierDefs) {
-    const [predicateOrTierSizeExp, predicateOrTierValueExp] =
-      collectTieredDef(tierDef);
-    if (typeof predicateOrTierSizeExp === 'string') {
-      predicates[predicateOrTierSizeExp] = predicateOrTierValueExp;
-    } else {
-      tiers.push([predicateOrTierSizeExp, predicateOrTierValueExp]);
-    }
-  }
+  const { predicates, tiers } = collectDefs(tierDefs);
 
   // evaluate
   let remaining = initialNumber;
@@ -88,19 +124,13 @@ export const evaluateTiered = async (
     tierIndex += 1;
     const tier = tiers.shift();
     if (tier) {
-      const [tierSizeExp, tierValueExp] = tier;
-      const tierCutOff = getInstanceof(
-        (await evaluate(realm, tierSizeExp)).getData(),
-        FFraction
+      const { slice, tierResult, tierCutOff } = await iterateTier(
+        realm,
+        tier,
+        tierIndex,
+        remaining,
+        previousCutoff
       );
-      const tierSize = tierCutOff.sub(previousCutoff);
-      if (tierSize.compare(ZERO) < 0) {
-        throw new RuntimeError(
-          `Error on tier definition number ${tierIndex}. Each tier level needs to be bigger than the previous one`
-        );
-      }
-      const slice = min(remaining, tierSize);
-      const tierResult = await evaluateTier(realm, tierValueExp, slice);
       acc = acc.add(tierResult);
       remaining = remaining.sub(slice);
       previousCutoff = tierCutOff;
