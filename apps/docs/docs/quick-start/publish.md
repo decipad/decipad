@@ -8,6 +8,9 @@ Share your Notebook, so anyone can follow your calculations.
 ## Make a Notebook Public
 Make a notebook public with the link.
 
+![Publish](https://user-images.githubusercontent.com/12210180/198083883-9ce40254-d19d-4176-b93d-fa6b4e2565c0.gif)
+
+
 * To **make a notebook public**, open the notebook you want to make public. Click the `Share` button on the top right and **enable** the `Share public link` switch. You can now share the link with anyone.
 
 ## Make a Notebook Private
