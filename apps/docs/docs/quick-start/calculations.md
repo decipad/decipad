@@ -84,4 +84,4 @@ Take a look at this example:
 ---
 # Continue Exploring:
 - For more complex calculations, check out Decipad’s [Built-in Formulas](/docs/formulas)
-- [Create calculations on Tables](/docs/quick-start/table-calculations)
+- [Create Calculations on Tables](/docs/quick-start/table-calculations)

@@ -21,4 +21,4 @@ Make your notebook private, so only you can access it.
 
 ---
 # Continue Exploring:
-- Check our [gallery](/docs/gallery) of published notebooks
+- Check our [Gallery](/docs/gallery) of published notebooks
