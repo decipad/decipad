@@ -42,3 +42,4 @@ export * from './useNodeText';
 export * from './useTableColumnFormulaResultForColumn';
 export * from './normalizeSmartRefs';
 export * from './generateHash';
+export * from './getAboveNodeSafe';
