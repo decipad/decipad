@@ -9,7 +9,9 @@ import {
   Value,
 } from '../interpreter';
 import { AST } from '../parser';
-import { getIdentifierString, getInstanceof } from '../utils';
+import { Type } from '../type';
+import { convertBetweenUnits } from '../units';
+import { getDefined, getIdentifierString, getInstanceof } from '../utils';
 import { predicateSymbols } from './inferTiered';
 
 interface Predicates {
@@ -60,17 +62,23 @@ const collectDefs = (tierDefs: AST.TieredDef[]) => {
 const evaluateTier = async (
   realm: Realm,
   tierValueExp: AST.Expression,
-  tierSize: FFraction
+  tierSize: FFraction,
+  tierResultType: Type
 ): Promise<FFraction> => {
-  return realm.stack.withPush(async () => {
-    const tierSizeValue = FractionValue.fromValue(tierSize);
+  const tierValueType = getDefined(
+    realm.inferContext.nodeTypes.get(tierValueExp)
+  );
+  const tierSizeValue = FractionValue.fromValue(tierSize);
+  const tierValue = await realm.stack.withPush(async () => {
     realm.stack.set('tier', tierSizeValue);
     realm.stack.set('slice', tierSizeValue);
-    return getInstanceof(
-      (await evaluate(realm, tierValueExp)).getData(),
-      FFraction
-    );
+    return evaluate(realm, tierValueExp);
   });
+  return convertBetweenUnits(
+    getInstanceof(tierValue.getData(), FFraction),
+    tierValueType.unit ?? [],
+    tierResultType.unit ?? []
+  );
 };
 
 interface IterateTierResult {
@@ -81,15 +89,22 @@ interface IterateTierResult {
 
 const iterateTier = async (
   realm: Realm,
+  globalTierSizeType: Type,
+  tierResultType: Type,
   tier: Tier,
   tierIndex: number,
   remaining: FFraction,
   previousCutoff: FFraction
 ): Promise<IterateTierResult> => {
   const [tierSizeExp, tierValueExp] = tier;
-  const tierCutOff = getInstanceof(
-    (await evaluate(realm, tierSizeExp)).getData(),
-    FFraction
+  const tierSizeType = getDefined(
+    realm.inferContext.nodeTypes.get(tierSizeExp)
+  );
+
+  const tierCutOff = convertBetweenUnits(
+    getInstanceof((await evaluate(realm, tierSizeExp)).getData(), FFraction),
+    tierSizeType.unit ?? [],
+    globalTierSizeType.unit ?? []
   );
   const tierSize = tierCutOff.sub(previousCutoff);
   if (tierSize.compare(ZERO) < 0) {
@@ -98,7 +113,12 @@ const iterateTier = async (
     );
   }
   const slice = min(remaining, tierSize);
-  const tierResult = await evaluateTier(realm, tierValueExp, slice);
+  const tierResult = await evaluateTier(
+    realm,
+    tierValueExp,
+    slice,
+    tierResultType
+  );
 
   return { tierResult, slice, tierCutOff };
 };
@@ -112,6 +132,8 @@ export const evaluateTiered = async (
     (await evaluate(realm, initial)).getData(),
     FFraction
   );
+  const tierSizeType = getDefined(realm.inferContext.nodeTypes.get(initial));
+  const resultType = getDefined(realm.inferContext.nodeTypes.get(node));
 
   const { predicates, tiers } = collectDefs(tierDefs);
 
@@ -126,6 +148,8 @@ export const evaluateTiered = async (
     if (tier) {
       const { slice, tierResult, tierCutOff } = await iterateTier(
         realm,
+        tierSizeType,
+        resultType,
         tier,
         tierIndex,
         remaining,
@@ -140,7 +164,12 @@ export const evaluateTiered = async (
   if (remaining.compare(ZERO) > 0) {
     const { rest } = predicates;
     if (rest) {
-      const restValue = await evaluateTier(realm, rest, remaining);
+      const restValue = await evaluateTier(
+        realm,
+        rest,
+        remaining,
+        tierSizeType
+      );
       acc = acc.add(restValue);
     }
   }

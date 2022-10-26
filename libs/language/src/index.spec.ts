@@ -2206,7 +2206,7 @@ describe('percentages', () => {
   });
 });
 
-describe.only('tiered function', () => {
+describe('tiered function', () => {
   it('works with no units', async () => {
     const tiered = `
     BaseValue = 4
@@ -2253,7 +2253,7 @@ describe.only('tiered function', () => {
     expect(await runCode(tiered)).toMatchInlineSnapshot(`
       Object {
         "type": EUR,
-        "value": Fraction(28),
+        "value": Fraction(104),
       }
     `);
   });
