@@ -30,6 +30,7 @@ it('turns a decoration into a magic number and a code line', () => {
       text: '1 + 1',
       location: { anchor: 3, focus: 8 },
     },
+    'inline',
     'id-of-thingy'
   );
 

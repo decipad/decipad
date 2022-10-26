@@ -1,3 +1,4 @@
+import { getExprRef } from '@decipad/computer';
 import {
   CodeLineElement,
   ELEMENT_INLINE_NUMBER,
@@ -8,6 +9,7 @@ import {
   useTEditorRef,
   InlineNumberElement,
   MyEditor,
+  MARK_MAGICNUMBER,
 } from '@decipad/editor-types';
 import { getAboveNodeSafe, isElementOfType } from '@decipad/editor-utils';
 import { PotentialFormulaHighlight as UIPotentialFormulaHighlight } from '@decipad/ui';
@@ -71,12 +73,25 @@ export const commitPotentialFormula = (
   editor: MyEditor,
   path: Path,
   leaf: RichText & PotentialFormulaDecoration,
+  mode: 'magic' | 'inline',
   id = nanoid()
 ) => {
+  const insertionPath = getAboveNodeSafe(editor as MyEditor, {
+    at: path,
+    match: (x) => isElementOfType(x, ELEMENT_PARAGRAPH),
+  });
+
+  if (!insertionPath) return;
+
   const codeLineBelow: CodeLineElement = {
     type: ELEMENT_CODE_LINE,
     id,
     children: [{ text: getNodeString(leaf as RichText) }],
+  };
+
+  const magicNumberInstead = {
+    [MARK_MAGICNUMBER]: true,
+    text: getExprRef(id),
   };
 
   const inlineNumberInstead: InlineNumberElement = {
@@ -86,19 +101,15 @@ export const commitPotentialFormula = (
     children: [{ text: '' }],
   };
 
-  const insertionPath = getAboveNodeSafe(editor as MyEditor, {
-    at: path,
-    match: (x) => isElementOfType(x, ELEMENT_PARAGRAPH),
-  });
-
-  if (!insertionPath) return;
+  const viewInstead =
+    mode === 'inline' ? inlineNumberInstead : magicNumberInstead;
 
   const expressionRange: BaseRange = {
     anchor: { path, offset: leaf.location.anchor },
     focus: { path, offset: leaf.location.focus },
   };
 
-  insertNodes(editor, inlineNumberInstead, {
+  insertNodes(editor, viewInstead, {
     voids: true,
     at: expressionRange,
   });
