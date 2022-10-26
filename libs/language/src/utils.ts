@@ -303,11 +303,11 @@ export const getIdentifierString = (node: AST.Identifier): string => {
   return args[0];
 };
 
-export type GetNodeMessage = string | (() => string);
+export type ErrorMessage = string | (() => string);
 
 export const getDefined = <T>(
   anything: T | null | undefined,
-  message: GetNodeMessage = 'getDefined did not expect null or undefined'
+  message: ErrorMessage = 'getDefined did not expect null or undefined'
 ): T => {
   if (anything == null) {
     throw new Error(

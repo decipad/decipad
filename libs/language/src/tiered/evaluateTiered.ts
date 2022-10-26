@@ -9,6 +9,7 @@ import {
   Value,
 } from '../interpreter';
 import { AST } from '../parser';
+import { autoconvertArguments } from '../units';
 import { getIdentifierString, getInstanceof } from '../utils';
 import { predicateSymbols } from './inferTiered';
 

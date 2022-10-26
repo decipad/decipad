@@ -21,18 +21,21 @@ const inferTieredDef = async (
   return ctx.stack.withPush(async () => {
     ctx.stack.set('tier', initialType);
     ctx.stack.set('slice', initialType);
+    // linkToAST(ctx, def);
 
     const [condition, result] = def.args;
+    let conditionType: Type | undefined;
     if (!isPredicate(condition)) {
-      console.log('condition', condition.args);
-      const conditionType = (await inferExpression(ctx, condition))
+      conditionType = (await inferExpression(ctx, condition))
         .isScalar('number')
         .sameAs(initialType);
-      if (conditionType.errorCause) {
-        return conditionType;
-      }
     }
-    return inferExpression(ctx, result);
+    const resultType = await inferExpression(ctx, result);
+    if (conditionType?.errorCause) {
+      console.log('condition type errored', conditionType.errorCause);
+      return conditionType;
+    }
+    return resultType;
   });
 };
 
@@ -41,18 +44,11 @@ export const inferTiered = async (
   node: AST.Tiered
 ): Promise<Type> => {
   const [initial, ...tieredDefs] = node.args;
-  const initialType = (await inferExpression(ctx, initial)).isScalar('number');
-  if (initialType.errorCause) {
-    return initialType;
-  }
+  const argType = (await inferExpression(ctx, initial)).isScalar('number');
 
-  return tieredDefs.reduce(async (type, def) => {
-    const initialType = await type;
-
-    const t = initialType
-      .sameAs(await inferTieredDef(initialType, ctx, def))
-      .isScalar('number');
-    console.log('T:', t);
-    return t;
-  }, Promise.resolve(initialType));
+  return (
+    await Promise.all(
+      tieredDefs.map((def) => inferTieredDef(argType, ctx, def))
+    )
+  ).reduce((type, other) => type.sameAs(other));
 };
