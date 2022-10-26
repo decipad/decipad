@@ -57,7 +57,7 @@ Specify the units of any number to add extra context to your calculations.
 
 ## Create Variables
 
-Variables are labels for your numbers. They provide context to your calculations and let you reference the results of previous calculations.
+Variables are labels for your numbers. They make your calculations easy to follow and let you reference the results of previous calculations.
 
 - To **create a new variable**, start by [creating a calculation block](/docs/quick-start/calculations#add-a-calculation-block) and write the variable name for your number. Then add an `=` sign next to your name and write your number.
 
