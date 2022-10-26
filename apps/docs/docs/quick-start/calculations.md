@@ -15,6 +15,9 @@ To **add a new calculation block** to your notebook:
 
 Alternatively, to add a new calculation block with the keyboard, type `=` on an empty paragraph.
 
+![Calculation](https://user-images.githubusercontent.com/12210180/198014154-40d0b051-a0a1-4f98-8c92-a4f996bef3ba.gif)
+
+
 ## Create a Calculation
 
 Calculation blocks let you add calculations on the left and get the result on the right.
