@@ -1,4 +1,4 @@
-import { useOnBlurNormalizeSmartRefs } from '@decipad/editor-components';
+import { useOnBlurNormalize } from '@decipad/editor-components';
 import {
   ELEMENT_TABLE_COLUMN_FORMULA,
   PlateComponent,
@@ -28,7 +28,7 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
   })!;
 
   // transform variable references in column formulas into smart refs on blur
-  useOnBlurNormalizeSmartRefs(editor, element, entry[0]);
+  useOnBlurNormalize(editor, element, entry[0]);
 
   return (
     <CodeLine

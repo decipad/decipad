@@ -25,7 +25,7 @@ import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
-import { useOnBlurNormalizeSmartRefs } from '../hooks';
+import { useOnBlurNormalize } from '../hooks';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE);
@@ -54,7 +54,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   useCodeLineClickReference(editor, selected, codeLineContent);
 
   // transform variable references into smart refs on blur
-  useOnBlurNormalizeSmartRefs(editor, element);
+  useOnBlurNormalize(editor, element);
 
   const computer = useComputer();
   const { id: lineId } = element;
