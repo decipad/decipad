@@ -1,2 +1,2 @@
 export * from './useTextTypeInference';
-export * from './useOnBlurNormalizeSmartRefs';
+export * from './useOnBlurNormalize';
