@@ -40,7 +40,8 @@ export const PotentialFormulaHighlight: PlateComponent<{
       return;
     }
 
-    commitPotentialFormula(editor, path, leaf);
+    // FIXME: Opt out to use inline numbers in ENG-1293
+    commitPotentialFormula(editor, path, leaf, 'magic');
   }, [editor, text, leaf]);
 
   useEffect(() => {
