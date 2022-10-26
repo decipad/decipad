@@ -151,6 +151,16 @@ export const isTypeError = (
   );
 };
 
+export const hasBracketError = (
+  error: unknown
+): error is { bracketError: BracketError } => {
+  return (
+    error instanceof Object &&
+    'bracketError' in error &&
+    isBracketError((error as { bracketError: BracketError }).bracketError)
+  );
+};
+
 export const identifiedErrorToMessage = (error: IdentifiedError): string => {
   switch (error.errorKind) {
     case 'parse-error': {
@@ -160,14 +170,4 @@ export const identifiedErrorToMessage = (error: IdentifiedError): string => {
       return "Number's value depends on itself";
     }
   }
-};
-
-export const hasBracketError = (
-  error: unknown
-): error is { bracketError: BracketError } => {
-  return (
-    error instanceof Object &&
-    'bracketError' in error &&
-    isBracketError((error as { bracketError: BracketError }).bracketError)
-  );
 };
