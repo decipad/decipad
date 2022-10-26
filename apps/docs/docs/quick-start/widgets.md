@@ -15,6 +15,22 @@ To **add a new widget** to your notebook:
 
 Alternatively, to add a widget with the keyboard, open up the block menu by typing `/` on an empty paragraph, select `Input`, `Slider`, or `Widget` using the `arrow keys`, and press `enter`.
 
+<br></br>
+
+## Update a Widget Name
+
+New widgets are assigned default names when created (Input1, Slider1, ... ) <br></br>
+Update your widget name, so it is easy to identify.
+
+* To **update a widget name**, replace the old name on the top left of the widget.
+
+## Update a Widget Color and Icon
+New widgets are assigned default colors and icons.  <br></br>
+Pick new widget colors and icons to give personality to your notebook without impacting your model.
+
+* To **update a widget color and icon**, click the pencil icon next to the widget name, and choose a new color and icon from the menu.
+
+
 ## Place Widgets Side-by-side
 
 Place widgets on the same line to save space.

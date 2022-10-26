@@ -18,7 +18,7 @@ Alternatively, to add a table with the keyboard, open up the block menu by typin
 <br></br>
 
 ## Update a Table Name
-New tables are always assigned default names (Table1, Table2, ... ) <br></br>
+New tables are assigned default names when created(Table1, Table2, ... ) <br></br>
 Update your table name, so it is easy to identify.
 
 * To **update a table name**, replace the old name on the top left of the table.
@@ -30,7 +30,7 @@ Update your column names to make them easier to identify on your calculations.
 * To **update a column name**, replace the old name by clicking it and picking a new one.
 
 ## Update a Table Color and Icon
-New tables are always assigned default colors and icons.  <br></br>
+New tables are assigned default colors and icons.  <br></br>
 Pick new table colors and icons to give personality to your notebook without impacting your model.
 
 * To **update a table color and icon**, click the grid icon next to the table name, and choose a new color and icon from the menu.
