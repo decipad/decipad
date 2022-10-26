@@ -175,17 +175,31 @@ export const evaluateTiered = async (
   }
 
   if (predicates.min) {
-    const minimumValue = getInstanceof(
-      (await evaluate(realm, predicates.min)).getData(),
-      FFraction
+    const minType = getDefined(
+      realm.inferContext.nodeTypes.get(predicates.min)
+    );
+    const minimumValue = convertBetweenUnits(
+      getInstanceof(
+        (await evaluate(realm, predicates.min)).getData(),
+        FFraction
+      ),
+      minType.unit ?? [],
+      resultType.unit ?? []
     );
     acc = max(acc, minimumValue);
   }
 
   if (predicates.max) {
-    const maximumValue = getInstanceof(
-      (await evaluate(realm, predicates.max)).getData(),
-      FFraction
+    const maxType = getDefined(
+      realm.inferContext.nodeTypes.get(predicates.max)
+    );
+    const maximumValue = convertBetweenUnits(
+      getInstanceof(
+        (await evaluate(realm, predicates.max)).getData(),
+        FFraction
+      ),
+      maxType.unit ?? [],
+      resultType.unit ?? []
     );
     acc = min(acc, maximumValue);
   }
