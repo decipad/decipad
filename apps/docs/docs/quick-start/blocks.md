@@ -10,6 +10,10 @@ Some of the available blocks are **tables**, **images**, **paragraphs**, **calcu
 ## Add a Block
 
 To **add a new block** to your notebook:
+
+![AddBlock](https://user-images.githubusercontent.com/12210180/198082774-643cbb40-4f1b-4077-954b-4b9f992a8094.gif)
+
+
 1. Click the `+` button next to an empty line,
 2. Select any block from the menu. 
 
