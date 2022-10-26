@@ -63,7 +63,8 @@ Variables are labels for your numbers. They make your calculations easy to follo
 
 Take a look at this example:
 
-![Example](https://user-images.githubusercontent.com/12210180/197987167-6340b647-e08b-40af-bba0-196878331644.png)
+![Example](https://user-images.githubusercontent.com/12210180/197995179-08f9e3a6-d239-4a19-8437-19a2c1aa2aad.png)
+
 
 
 **Shopping**, **Discount** and **Total** are variables and **Shopping** and **Discount** were used to calculate your **Total**.
