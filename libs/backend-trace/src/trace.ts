@@ -35,12 +35,13 @@ export const initTrace = (options: TraceOptions = {}) => {
   }
 };
 
-export const captureException = (err: Error): Boom => {
+export const captureException = async (err: Error): Promise<Boom> => {
   initTrace();
   const error = boomify(err as Error);
   if (error.isServer) {
     SentryAWSLambda.captureException(error);
   }
+  await SentryAWSLambda.flush();
   return error;
 };
 
@@ -73,7 +74,7 @@ function handleErrors(handle: Handler): Handler {
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error('Error caught', err);
-        const error = captureException(err as Error);
+        const error = await captureException(err as Error);
         return {
           statusCode: error.output.statusCode,
         };
