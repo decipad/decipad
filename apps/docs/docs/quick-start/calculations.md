@@ -39,15 +39,15 @@ Calculations Blocks support all the operations you except:
 ![Exponent](https://user-images.githubusercontent.com/12210180/197986883-f4f67a89-a718-4bf9-8c90-eabc6f2cac3d.png)
 
 
-## Percentages
+## Percentages on Calculations
 Percentages are supported on calculations.
 ![Percentage](https://user-images.githubusercontent.com/12210180/197986934-266c9c20-9162-40bb-b2c1-84d80aa820b0.png)
 
 
 
 
-## Add Units
-Specify the units of any number to provide context to your calculations.
+## Units on Calculations
+Specify the units of any number to add extra context to your calculations.
 
 * To **add units to a number**, write your unit after any number and Decipad will understand it.
 
