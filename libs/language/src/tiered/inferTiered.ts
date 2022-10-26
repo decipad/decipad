@@ -32,7 +32,6 @@ const inferTieredDef = async (
     }
     const resultType = await inferExpression(ctx, result);
     if (conditionType?.errorCause) {
-      console.log('condition type errored', conditionType.errorCause);
       return conditionType;
     }
     return resultType;
