@@ -20,23 +20,29 @@ Alternatively, to add a new calculation block with the keyboard, type `=` on an
 Calculations Blocks support all the operations you except:
 
 #### Addition 
-![Addition](https://user-images.githubusercontent.com/12210180/197984519-a31f088e-19d6-4ea1-bdec-f460b215772b.png)
+![Addition](https://user-images.githubusercontent.com/12210180/197986787-cb99ca09-4a2a-48cf-b20b-2f09311edf3f.png)
+
 
 #### Subtraction
-![Subtraction](https://user-images.githubusercontent.com/12210180/197984540-ed34305a-9091-472b-a270-ffc99748ca7c.png)
+![Subtraction](https://user-images.githubusercontent.com/12210180/197986807-467c764a-cbc7-4ce1-bf34-3e5f57bf23fc.png)
+
 
 #### Multiplication
-![Multiplication](https://user-images.githubusercontent.com/12210180/197984571-dcab6859-20ed-4190-81c1-187c8492b11f.png)
+![Multiplication](https://user-images.githubusercontent.com/12210180/197986825-b9848e16-c283-4fbe-9b4c-7fe9072890c8.png)
+
 
 #### Division
-![Division](https://user-images.githubusercontent.com/12210180/197984595-53906494-678a-439f-bbff-aca3f0f0f5a0.png)
+![Division](https://user-images.githubusercontent.com/12210180/197986846-8163fa75-4c0c-461c-81bb-2d3b516dfe36.png)
+
 
 #### Exponents
-![Exponent]("https://user-images.githubusercontent.com/12210180/197984610-4a8135a7-bda1-4b6b-af54-9891693cb274.png)
+![Exponent](https://user-images.githubusercontent.com/12210180/197986883-f4f67a89-a718-4bf9-8c90-eabc6f2cac3d.png)
+
 
 ## Use Percentages
 Percentages are supported on calculations.
-![Percentage](https://user-images.githubusercontent.com/12210180/197984632-eed55668-d7d2-4c9f-b065-00631adcd9fc.png)
+![Percentage](https://user-images.githubusercontent.com/12210180/197986934-266c9c20-9162-40bb-b2c1-84d80aa820b0.png)
+
 
 
 
@@ -44,7 +50,8 @@ Percentages are supported on calculations.
 Specify the units of any number to provide context to your calculations.
 
 * To **add units to a number**, write your unit after any number and Decipad will understand it.
-![Units](https://user-images.githubusercontent.com/12210180/197982973-96bc5f4c-0aea-45be-94a4-74fea677afc1.png)
+![Units](https://user-images.githubusercontent.com/12210180/197987100-ac541d8b-26e6-41c9-8c02-708936e28f2e.png)
+
 
 ## Create Variables
 
@@ -53,7 +60,7 @@ Variables are labels for your numbers. They provide context to your calculations
 - To **create a new variable**, start by [creating a calculation block](/docs/quick-start/calculations#add-a-calculation-block) and write the variable name for your number. Then add an `=` sign next to your name and write your number.
 
 Take a look at this example:
-![Example](https://user-images.githubusercontent.com/12210180/197984948-11bae160-9363-40b6-a61a-454bd749845d.png)
+![Example](https://user-images.githubusercontent.com/12210180/197987167-6340b647-e08b-40af-bba0-196878331644.png)
 
 
 **Shopping**, **Discount** and **Total** are variables and **Shopping** and **Discount** were used to calculate your **Total**.
