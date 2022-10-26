@@ -10,6 +10,10 @@ They allow you to create notebooks with assumptions readers can explore.
 ## Create a New Widget
 
 To **add a new widget** to your notebook:
+
+![Add Slider](https://user-images.githubusercontent.com/12210180/198076697-455cf53e-09b1-4cac-96a2-3a6e32c8ed4b.gif)
+
+
 1. Click the `+` button next to an empty line,
 2. Select `Input`, `Slider` or `Result` from the menu. 
 
