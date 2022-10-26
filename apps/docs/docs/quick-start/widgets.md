@@ -67,16 +67,18 @@ Slider widgets let you or anyone reading the notebook use a slider to explore a 
 
 #### Update Slider Range
 
-* To **update the slider range**, click the `•••` button to access the menu. Update the *Minimum*, *Maximum*, and *Step*
-
 ![Edit Slider](https://user-images.githubusercontent.com/12210180/198077877-3e208029-808b-4cb7-8326-4b83b21b7ebf.png)
+
+* To **update the slider range**, click the `•••` button to access the menu. Update the *Minimum*, *Maximum*, and *Step*
 
 
 ### Result Widget
 
 Result widgets let you highlight any result on your Notebook.
 
-* To **create a new result widget**, click the `+` button next to an empty line, and select `Result` from the menu. Once placed, click the dropdown selector to pick a variable to display.
+* To **create an empty result widget**, click the `+` button next to an empty line, and select `Result` from the menu. Once placed, click the dropdown selector to pick a result to display.
+
+* To **create a result widget with a calculation result**, click any result on the right side of a calculation block, and a result widget with that value will appear on the notebook.
 
 
 <br></br>
