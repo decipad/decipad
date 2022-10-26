@@ -69,6 +69,8 @@ Slider widgets let you or anyone reading the notebook use a slider to explore a 
 
 * To **update the slider range**, click the `•••` button to access the menu. Update the *Minimum*, *Maximum*, and *Step*
 
+![Edit Slider](https://user-images.githubusercontent.com/12210180/198077877-3e208029-808b-4cb7-8326-4b83b21b7ebf.png)
+
 
 ### Result Widget
 
