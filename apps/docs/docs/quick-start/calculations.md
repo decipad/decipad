@@ -75,7 +75,7 @@ Take a look at this example:
 
 ![Example](https://user-images.githubusercontent.com/12210180/198111866-1475915c-bedc-4a08-ae4a-da904cda6d22.png)
 
-**Shopping**, **Discount** and **Total** are variables and **Shopping** and **Discount** were used to calculate your **Total**.
+**Shopping**, **Discount** and **Total** are variables and **Shopping** and **Discount** are used to calculate your **Total**.
 
 
 ### Variable Names Rules
