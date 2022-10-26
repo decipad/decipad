@@ -19,7 +19,7 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { ReactEditor, useSelected } from 'slate-react';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { DraggableBlock } from '../block-management';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
@@ -32,6 +32,12 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const selected = useSelected();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
   const isEmpty = !codeLineContent.trim() && element.children.length <= 1;
+
+  useEffect(() => {
+    if (!selected) {
+      editor.normalizeNode([element, findNodePath(editor, element)!]);
+    }
+  }, [selected]);
 
   const siblingCodeLines = useEditorChangeState(
     (editor) => ({
