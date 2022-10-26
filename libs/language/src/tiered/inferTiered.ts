@@ -21,7 +21,6 @@ const inferTieredDef = async (
   return ctx.stack.withPush(async () => {
     ctx.stack.set('tier', initialType);
     ctx.stack.set('slice', initialType);
-    // linkToAST(ctx, def);
 
     const [condition, result] = def.args;
     let conditionType: Type | undefined;
