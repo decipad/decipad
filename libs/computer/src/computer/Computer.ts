@@ -12,7 +12,7 @@ import {
   evaluateStatement,
   ExternalDataMap,
   inferExpression,
-  parseOneExpression,
+  parseExpressionOrThrow,
   Result,
   SerializedTypes,
   serializeType,
@@ -204,7 +204,7 @@ export class Computer {
   );
 
   expressionResultFromText$(decilang: string) {
-    const exp = parseOneExpression(decilang);
+    const exp = parseExpressionOrThrow(decilang);
 
     return this.results.pipe(
       concatMap(async () => this.expressionResult(exp)),

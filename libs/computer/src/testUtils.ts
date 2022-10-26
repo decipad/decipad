@@ -1,6 +1,6 @@
 import { formatError } from '@decipad/format';
 import Fraction from '@decipad/fraction';
-import { astNode, parseBlock, parseOneStatement } from '@decipad/language';
+import { astNode, parseBlock, parseStatementOrThrow } from '@decipad/language';
 import { AST } from '.';
 import {
   ComputePanic,
@@ -13,7 +13,7 @@ import {
 export const testBlocks = (...blocks: (AST.Block | string)[]): AST.Block[] => {
   return blocks.map((item, index) => {
     if (typeof item === 'string') {
-      item = astNode('block', parseOneStatement(item));
+      item = astNode('block', parseStatementOrThrow(item));
     }
     item.id = `block-${index}`;
     return item;

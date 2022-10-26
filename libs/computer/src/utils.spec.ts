@@ -1,4 +1,4 @@
-import { parseOneStatement } from '@decipad/language';
+import { parseStatementOrThrow } from '@decipad/language';
 import { program } from './testUtils';
 import {
   findSymbolsUsed,
@@ -9,16 +9,16 @@ import {
 } from './utils';
 
 it('figures out what symbol a statement creates, if any', () => {
-  expect(getDefinedSymbol(parseOneStatement('A=1'))).toEqual('var:A');
-  expect(getDefinedSymbol(parseOneStatement('"no-op"'))).toEqual(null);
+  expect(getDefinedSymbol(parseStatementOrThrow('A=1'))).toEqual('var:A');
+  expect(getDefinedSymbol(parseStatementOrThrow('"no-op"'))).toEqual(null);
   expect(
-    getDefinedSymbol(parseOneStatement('Set = categories [ Exp ]'))
+    getDefinedSymbol(parseStatementOrThrow('Set = categories [ Exp ]'))
   ).toEqual('var:Set');
-  expect(getDefinedSymbol(parseOneStatement('Mat[Set] = Exp'))).toEqual(
+  expect(getDefinedSymbol(parseStatementOrThrow('Mat[Set] = Exp'))).toEqual(
     'var:Mat'
   );
-  expect(getDefinedSymbol(parseOneStatement('Mat[Set]'))).toEqual(null);
-  expect(getDefinedSymbol(parseOneStatement('table.Col = 1'))).toEqual(
+  expect(getDefinedSymbol(parseStatementOrThrow('Mat[Set]'))).toEqual(null);
+  expect(getDefinedSymbol(parseStatementOrThrow('table.Col = 1'))).toEqual(
     'var:table'
   );
 });
@@ -30,21 +30,21 @@ it('intersects two sets of strings', () => {
 });
 
 it('figures out what symbols a statement uses, if any', () => {
-  expect(findSymbolsUsed(parseOneStatement('A + 1'))).toEqual([
+  expect(findSymbolsUsed(parseStatementOrThrow('A + 1'))).toEqual([
     'fn:+',
     'var:A',
   ]);
-  expect(findSymbolsUsed(parseOneStatement('"no-op"'))).toEqual([]);
-  expect(findSymbolsUsed(parseOneStatement('Mat[Set]'))).toEqual([
+  expect(findSymbolsUsed(parseStatementOrThrow('"no-op"'))).toEqual([]);
+  expect(findSymbolsUsed(parseStatementOrThrow('Mat[Set]'))).toEqual([
     'var:Mat',
     'var:Set',
   ]);
-  expect(findSymbolsUsed(parseOneStatement('Mat[Set] = Exp'))).toEqual([
+  expect(findSymbolsUsed(parseStatementOrThrow('Mat[Set] = Exp'))).toEqual([
     'var:Set',
     'var:Exp',
     'var:Mat',
   ]);
-  expect(findSymbolsUsed(parseOneStatement('Table.Col = Hello'))).toEqual([
+  expect(findSymbolsUsed(parseStatementOrThrow('Table.Col = Hello'))).toEqual([
     'var:Hello',
     'var:Table',
   ]);
