@@ -164,12 +164,7 @@ export const evaluateTiered = async (
   if (remaining.compare(ZERO) > 0) {
     const { rest } = predicates;
     if (rest) {
-      const restValue = await evaluateTier(
-        realm,
-        rest,
-        remaining,
-        tierSizeType
-      );
+      const restValue = await evaluateTier(realm, rest, remaining, resultType);
       acc = acc.add(restValue);
     }
   }
