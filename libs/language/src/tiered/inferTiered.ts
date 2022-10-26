@@ -24,9 +24,10 @@ const inferTieredDef = async (
 
     const [condition, result] = def.args;
     if (!isPredicate(condition)) {
-      const conditionType = (await inferExpression(ctx, condition)).isScalar(
-        'number'
-      );
+      console.log('condition', condition.args);
+      const conditionType = (await inferExpression(ctx, condition))
+        .isScalar('number')
+        .sameAs(initialType);
       if (conditionType.errorCause) {
         return conditionType;
       }
@@ -47,8 +48,11 @@ export const inferTiered = async (
 
   return tieredDefs.reduce(async (type, def) => {
     const initialType = await type;
-    return initialType
+
+    const t = initialType
       .sameAs(await inferTieredDef(initialType, ctx, def))
       .isScalar('number');
+    console.log('T:', t);
+    return t;
   }, Promise.resolve(initialType));
 };

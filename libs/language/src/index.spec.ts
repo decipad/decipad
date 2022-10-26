@@ -2205,3 +2205,22 @@ describe('percentages', () => {
     `);
   });
 });
+
+describe.only('tiered function', () => {
+  it('calculates correct units', async () => {
+    const tiered = `
+    BaseValue = 4 EUR / day
+    T(x) = tiered x {
+      2 interviews/month: tier * BaseValue * 2
+      4 interviews/month: tier * BaseValue * 1
+      6 interviews/month: tier * BaseValue * 20
+    }
+    T(5 interviews/month)`;
+    expect(await runCode(tiered)).toMatchInlineSnapshot(`
+      Object {
+        "type": InferError expected-unit,
+        "value": Fraction(128),
+      }
+    `);
+  });
+});
