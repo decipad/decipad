@@ -17,10 +17,11 @@ export const useOnBlurNormalizeSmartRefs = (
   const selected = useSelected();
   useEffect(() => {
     if (!selected) {
-      editor.normalizeNode([
-        nodeToNormalize ?? element,
-        findNodePath(editor, nodeToNormalize ?? element)!,
-      ]);
+      const path = findNodePath(editor, nodeToNormalize || element);
+      // in some CodeLine component tests path won't be defined
+      if (path) {
+        editor.normalizeNode([nodeToNormalize || element, path!]);
+      }
     }
-  }, [selected]);
+  }, [selected, editor, element, nodeToNormalize]);
 };
