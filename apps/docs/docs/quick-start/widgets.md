@@ -43,7 +43,7 @@ Slider widgets let you or anyone reading the notebook use a slider to explore a 
 
 #### Create a Slider
 
-* To **create a new slider widget**, click the `+` button next to an empty line, and select `Slider`from the menu.
+* To **create a new slider widget**, click the `+` button next to an empty line, and select `Slider` from the menu.
 
 #### Update Slider Range
 
