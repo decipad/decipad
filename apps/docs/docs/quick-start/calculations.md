@@ -73,9 +73,7 @@ Variables are labels for your numbers. They make your calculations easy to follo
 
 Take a look at this example:
 
-![Example](https://user-images.githubusercontent.com/12210180/198090477-fcf0e311-10af-4602-9aa7-97501e970337.png)
-
-
+![Example](https://user-images.githubusercontent.com/12210180/198111866-1475915c-bedc-4a08-ae4a-da904cda6d22.png)
 
 **Shopping**, **Discount** and **Total** are variables and **Shopping** and **Discount** were used to calculate your **Total**.
 
