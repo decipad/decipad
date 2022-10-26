@@ -19,12 +19,13 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { ReactEditor, useSelected } from 'slate-react';
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import { DraggableBlock } from '../block-management';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
+import { useOnBlurNormalizeSmartRefs } from '../hooks';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE);
@@ -32,12 +33,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const selected = useSelected();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
   const isEmpty = !codeLineContent.trim() && element.children.length <= 1;
-
-  useEffect(() => {
-    if (!selected) {
-      editor.normalizeNode([element, findNodePath(editor, element)!]);
-    }
-  }, [selected]);
 
   const siblingCodeLines = useEditorChangeState(
     (editor) => ({
@@ -57,6 +52,9 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const editor = useTEditorRef();
   useCodeLineClickReference(editor, selected, codeLineContent);
+
+  // transform variable references into smart refs on blur
+  useOnBlurNormalizeSmartRefs(editor, element);
 
   const computer = useComputer();
   const { id: lineId } = element;
