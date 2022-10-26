@@ -41,6 +41,7 @@ Calculations Blocks support all the operations you except:
 
 ## Percentages on Calculations
 Percentages are supported on calculations.
+
 ![Percentage](https://user-images.githubusercontent.com/12210180/197986934-266c9c20-9162-40bb-b2c1-84d80aa820b0.png)
 
 
@@ -49,7 +50,7 @@ Percentages are supported on calculations.
 ## Units on Calculations
 Specify the units of any number to add extra context to your calculations.
 
-* To **add units to a number**, write your unit after any number and Decipad will understand it.
+* To **add units to a number**, write the unit after any number and Decipad will understand it.
 
 ![Units](https://user-images.githubusercontent.com/12210180/197987100-ac541d8b-26e6-41c9-8c02-708936e28f2e.png)
 
