@@ -1,7 +1,7 @@
 /* eslint-disable no-await-in-loop */
 import { Context, inferExpression } from '../infer';
 import { AST } from '../parser';
-import { Type } from '../type';
+import { Type, build as t } from '../type';
 import { getIdentifierString } from '../utils';
 
 export const predicateSymbols = new Set(['rest', 'max', 'min']);
@@ -44,6 +44,9 @@ export const inferTiered = async (
   const [initial, ...tieredDefs] = node.args;
   const argType = (await inferExpression(ctx, initial)).isScalar('number');
 
+  if (!tieredDefs.length) {
+    return t.impossible('tiered definitions are empty');
+  }
   return (
     await Promise.all(
       tieredDefs.map((def) => inferTieredDef(argType, ctx, def))
