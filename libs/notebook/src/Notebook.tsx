@@ -12,10 +12,8 @@ import {
   StarterChecklistInitialState,
   StarterChecklistStateChange,
 } from '@decipad/react-contexts';
-import { useToast } from '@decipad/toast';
 import { insertLiveConnection } from 'libs/editor-components/src/InteractiveParagraph/insertLiveConnection';
-import { useSession } from 'next-auth/react';
-import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
+import { FC, ReactNode, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   EditorUserInteractionsProvider,
@@ -56,10 +54,6 @@ const InsideNotebookState = ({
   onEditor,
   onDocsync,
 }: NotebookProps) => {
-  // User warning
-  const toast = useToast();
-  const { data: session } = useSession();
-
   const {
     initComputer,
     initEditor,
@@ -67,7 +61,6 @@ const InsideNotebookState = ({
     computer,
     loadedFromRemote,
     timedOutLoadingFromRemote,
-    hasLocalChanges,
     destroy,
   } = useNotebookState();
 
@@ -133,24 +126,6 @@ const InsideNotebookState = ({
       onDocsync(editor);
     }
   }, [editor, onDocsync]);
-
-  // changes warning
-
-  const warning: string | false =
-    readOnly &&
-    `Changes to this notebook are not saved${
-      (session?.user &&
-        '. Please duplicate to customize and make it your own.') ||
-      ''
-    }`;
-  const [toastedWarning, setToastedWarning] = useState(false);
-
-  useEffect(() => {
-    if (warning && hasLocalChanges && !toastedWarning) {
-      setToastedWarning(true);
-      toast(warning as string, 'warning', { autoDismiss: false });
-    }
-  }, [editor, hasLocalChanges, toast, toastedWarning, warning]);
 
   // import external doc
   const { search } = useLocation();
