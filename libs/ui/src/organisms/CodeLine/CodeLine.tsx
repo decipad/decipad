@@ -155,6 +155,7 @@ interface CodeLineProps {
   readonly result?: Result.Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
   readonly isEmpty?: boolean;
+  readonly isShadow?: boolean;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
   readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
   readonly onClickedResult?: (arg0: Result.Result) => void;
@@ -170,6 +171,7 @@ export const CodeLine = ({
   placeholder,
   syntaxError,
   isEmpty = false,
+  isShadow = false,
   onDragStartInlineResult,
   onDragStartCell,
   onClickedResult,
@@ -197,7 +199,9 @@ export const CodeLine = ({
       ]}
       spellCheck={false}
     >
-      <code css={codeStyles}>{children}</code>
+      <code css={codeStyles} contentEditable={isShadow ? false : undefined}>
+        {children}
+      </code>
       {placeholder && isEmpty && (
         <span css={placeholderStyles} contentEditable={false}>
           {placeholder}

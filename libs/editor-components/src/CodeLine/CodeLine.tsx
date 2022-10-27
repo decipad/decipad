@@ -72,6 +72,9 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     lineId
   );
 
+  // TODO: Remove me, only for testing [ENG-1249]
+  const isShadow = codeLineContent.startsWith('skip');
+
   const onClickedResult = useCallback(
     (result: Result.Result) => {
       if (
@@ -115,6 +118,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         placeholder="Distance = 60 km/h * Time"
         syntaxError={syntaxError}
         isEmpty={isEmpty}
+        isShadow={isShadow}
         onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
         onDragStartCell={onDragStartTableCellResult(editor)}
         onClickedResult={onClickedResult}
