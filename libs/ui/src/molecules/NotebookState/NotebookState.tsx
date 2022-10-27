@@ -117,7 +117,7 @@ const getText = (readOnly: boolean, saved: boolean) => {
     );
   }
   if (!saved) {
-    return <p>Docsync doing its thing...</p>;
+    return <p>Notebook is being saved ⌛</p>;
   }
   return <p>Published and saved 🤝</p>;
 };
