@@ -192,28 +192,31 @@ export const AutoCompleteMenu = ({
   const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
   return allItems.length ? (
     <span css={{ position: 'relative' }} className="test-auto-complete-menu">
-      <div contentEditable={false} role="menu" aria-orientation="vertical">
-        <div css={[styles(top), isResult ? resultStyles : null]}>
-          <div css={mainStyles}>
-            {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
-              matchingItems.length ? (
-                <AutoCompleteMenuGroup key={i} {...group}>
-                  {matchingItems.slice(0, 5).map(({ ...item }) => (
-                    <AutoCompleteMenuItem
-                      {...item}
-                      key={item.identifier}
-                      focused={focusedItem === item.identifier}
-                      onExecute={() => onExecuteItem?.(item)}
-                    />
-                  ))}
-                </AutoCompleteMenuGroup>
-              ) : null
-            )}
-          </div>
-          <div css={footerStyles}>
-            Press <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
-            {isResult ? ' select' : ' dismiss'}
-          </div>
+      <div
+        contentEditable={false}
+        role="menu"
+        aria-orientation="vertical"
+        css={[styles(top), isResult ? resultStyles : null]}
+      >
+        <div css={mainStyles}>
+          {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
+            matchingItems.length ? (
+              <AutoCompleteMenuGroup key={i} {...group}>
+                {matchingItems.slice(0, 5).map(({ ...item }) => (
+                  <AutoCompleteMenuItem
+                    {...item}
+                    key={item.identifier}
+                    focused={focusedItem === item.identifier}
+                    onExecute={() => onExecuteItem?.(item)}
+                  />
+                ))}
+              </AutoCompleteMenuGroup>
+            ) : null
+          )}
+        </div>
+        <div css={footerStyles}>
+          Press <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
+          {isResult ? ' select' : ' dismiss'}
         </div>
       </div>
     </span>
