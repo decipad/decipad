@@ -5,11 +5,13 @@ import { ComputationRealm } from '../computer/ComputationRealm';
 export function* findNames(
   realm: ComputationRealm,
   program: AST.Block[],
-  ignoreNames: Set<string>
+  ignoreNames: Set<string>,
+  inSymbol?: string
 ): Iterable<AutocompleteName> {
   const seenSymbols = new Set<string>();
   const { nodeTypes } = realm.inferContext;
   // Our search stops at this statement
+
   for (const block of program) {
     for (const statement of block.args) {
       const symbol = getSymbolOrColumn(statement);
@@ -34,10 +36,15 @@ export function* findNames(
           for (const col of statement.args[1].args) {
             const colType = nodeTypes.get(col);
             if (colType) {
+              const tableName = statement.args[0].args[0];
+              const columnName = col.args[0].args[0];
+              const isLocal = inSymbol != null && inSymbol === tableName;
+              const name = isLocal ? columnName : `${tableName}.${columnName}`;
               yield {
                 kind: 'column',
                 type: serializeType(colType),
-                name: `${statement.args[0].args[0]}.${col.args[0].args[0]}`,
+                name,
+                isLocal,
               };
             }
           }
@@ -45,10 +52,15 @@ export function* findNames(
       }
 
       if (statement.type === 'table-column-assign') {
+        const tableName = statement.args[0].args[0];
+        const columnName = statement.args[1].args[0];
+        const isLocal = inSymbol != null && inSymbol === tableName;
+        const name = isLocal ? columnName : `${tableName}.${columnName}`;
         yield {
           kind: 'column',
           type: serializeType(type),
-          name: `${statement.args[0].args[0]}.${statement.args[1].args[0]}`,
+          name,
+          isLocal,
         };
       }
 

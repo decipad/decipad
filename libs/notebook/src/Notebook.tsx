@@ -1,15 +1,22 @@
 import { DocSyncEditor } from '@decipad/docsync';
-import { Editor, useCreateEditor } from '@decipad/editor';
+import { Editor, useEditorPlugins } from '@decipad/editor';
 import { BubbleEditor } from '@decipad/editor-components';
 import { MyEditor } from '@decipad/editor-types';
 import {
   NotebookStateProvider,
   useNotebookState,
 } from '@decipad/notebook-state';
-import { ComputerContextProvider } from '@decipad/react-contexts';
+import {
+  ComputerContextProvider,
+  StarterChecklistContextProvider,
+  StarterChecklistInitialState,
+  StarterChecklistStateChange,
+} from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
+import { insertLiveConnection } from 'libs/editor-components/src/InteractiveParagraph/insertLiveConnection';
 import { useSession } from 'next-auth/react';
-import { FC, useEffect, useState } from 'react';
+import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,
@@ -33,6 +40,11 @@ export interface NotebookProps {
   onDocsync: (docsync: DocSyncEditor) => void;
 }
 
+type NotebookStarterChecklistProps = {
+  checklistState: StarterChecklistInitialState;
+  onChecklistStateChange: (props: StarterChecklistStateChange) => void;
+};
+
 const InsideNotebookState = ({
   notebookId,
   notebookTitle,
@@ -49,10 +61,10 @@ const InsideNotebookState = ({
   const { data: session } = useSession();
 
   const {
-    docSyncEditor,
-    computer,
     initComputer,
-    initDocSync,
+    initEditor,
+    editor,
+    computer,
     loadedFromRemote,
     timedOutLoadingFromRemote,
     hasLocalChanges,
@@ -61,7 +73,7 @@ const InsideNotebookState = ({
 
   const interactions = useEditorUserInteractionsContext();
 
-  const editor = useCreateEditor({
+  const plugins = useEditorPlugins({
     notebookId,
     computer,
     readOnly,
@@ -80,32 +92,35 @@ const InsideNotebookState = ({
   useEffect(() => {
     if (!computer) {
       initComputer();
-    } else if (!docSyncEditor && editor) {
-      initDocSync(notebookId, {
-        editor,
-        authSecret: secret,
-        connectionParams,
-        initialState,
+    } else if (!editor && plugins) {
+      initEditor(notebookId, {
+        plugins,
+        docsync: {
+          readOnly,
+          authSecret: secret,
+          connectionParams,
+          initialState,
+        },
       });
     }
   }, [
-    initComputer,
-    initDocSync,
-    destroy,
-    notebookId,
-    secret,
-    connectionParams,
     computer,
-    docSyncEditor,
+    connectionParams,
     editor,
+    initComputer,
+    initEditor,
     initialState,
+    notebookId,
+    plugins,
+    readOnly,
+    secret,
   ]);
 
   useEffect(() => {
-    if (docSyncEditor && docSyncEditor.id !== notebookId) {
+    if (editor && editor.id !== notebookId) {
       destroy();
     }
-  }, [destroy, docSyncEditor, notebookId]);
+  }, [destroy, editor, notebookId]);
 
   useEffect(() => {
     return destroy; // always destroy the editor on unmount
@@ -114,10 +129,10 @@ const InsideNotebookState = ({
   // docSync
 
   useEffect(() => {
-    if (docSyncEditor) {
-      onDocsync(docSyncEditor);
+    if (editor) {
+      onDocsync(editor);
     }
-  }, [docSyncEditor, onDocsync]);
+  }, [editor, onDocsync]);
 
   // changes warning
 
@@ -136,6 +151,23 @@ const InsideNotebookState = ({
       toast(warning as string, 'warning', { autoDismiss: false });
     }
   }, [editor, hasLocalChanges, toast, toastedWarning, warning]);
+
+  // import external doc
+  const { search } = useLocation();
+  const qs = useMemo(() => new URLSearchParams(search), [search]);
+  useEffect(() => {
+    const importThing = qs.get('import');
+    if (loaded && computer && editor && importThing) {
+      (async () => {
+        await insertLiveConnection({
+          computer,
+          editor,
+          source: 'gsheets',
+          url: importThing,
+        });
+      })();
+    }
+  }, [computer, editor, loaded, qs]);
 
   if (editor) {
     return (
@@ -156,12 +188,39 @@ const InsideNotebookState = ({
   return null;
 };
 
-export const Notebook: FC<NotebookProps> = (props) => {
+export const Notebook: FC<NotebookStarterChecklistProps & NotebookProps> = (
+  props
+) => {
+  const { checklistState, onChecklistStateChange, ...rest } = props;
   return (
     <NotebookStateProvider>
       <EditorUserInteractionsProvider>
-        <InsideNotebookState {...props}></InsideNotebookState>
+        <NotebookWithChecklist
+          checklistState={checklistState}
+          onChecklistStateChange={onChecklistStateChange}
+        >
+          <InsideNotebookState {...rest} />
+        </NotebookWithChecklist>
       </EditorUserInteractionsProvider>
     </NotebookStateProvider>
+  );
+};
+
+const NotebookWithChecklist: FC<
+  NotebookStarterChecklistProps & { children: ReactNode }
+> = ({ checklistState, onChecklistStateChange, children }) => {
+  const { loadedFromLocal, loadedFromRemote, timedOutLoadingFromRemote } =
+    useNotebookState();
+
+  return (
+    <StarterChecklistContextProvider
+      loaded={
+        loadedFromLocal && (loadedFromRemote || timedOutLoadingFromRemote)
+      }
+      initialState={checklistState}
+      onStateChange={onChecklistStateChange}
+    >
+      {children}
+    </StarterChecklistContextProvider>
   );
 };

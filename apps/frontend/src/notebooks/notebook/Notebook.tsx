@@ -8,9 +8,11 @@ import {
   NotebookPage,
   TopbarPlaceholder,
 } from '@decipad/ui';
-import { FC, lazy, useState } from 'react';
+import { FC, lazy, useCallback, useState } from 'react';
 import { useRenameNotebookMutation } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
+import { useAnimateMutations } from './hooks/useAnimateMutations';
+import { useChecklist } from './hooks/useChecklist';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
 
 const loadTopbar = () =>
@@ -58,6 +60,41 @@ const Notebook: FC = () => {
 
   const [, renameNotebook] = useRenameNotebookMutation();
 
+  const { checklistState, handleChecklistStateChange } = useChecklist({
+    isPublic,
+  });
+
+  const duplicateNotebook = useCallback(() => {
+    handleChecklistStateChange({
+      type: 'newGoal',
+      goalName: 'Duplicate this notebook',
+    });
+    duplicate();
+  }, [handleChecklistStateChange, duplicate]);
+
+  const setNotebookPublicCallback = useCallback(
+    (state: boolean) => {
+      handleChecklistStateChange({
+        type: 'newGoal',
+        goalName: 'Share this notebook',
+      });
+      setNotebookPublic(state);
+    },
+    [handleChecklistStateChange, setNotebookPublic]
+  );
+
+  useAnimateMutations();
+
+  const onNotebookTitleChange = useCallback(
+    (newName: string) => {
+      renameNotebook({
+        id: notebookId,
+        name: newName,
+      });
+    },
+    [notebookId, renameNotebook]
+  );
+
   if (error) {
     if (/no such/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
@@ -82,12 +119,7 @@ const Notebook: FC = () => {
           >
             <Editor
               notebookTitle={notebook?.name ?? ''}
-              onNotebookTitleChange={(newName) => {
-                renameNotebook({
-                  id: notebookId,
-                  name: newName,
-                });
-              }}
+              onNotebookTitleChange={onNotebookTitleChange}
               notebookId={notebookId}
               readOnly={isReadOnly}
               secret={secret}
@@ -95,6 +127,8 @@ const Notebook: FC = () => {
               initialState={initialState}
               onEditor={setEditor}
               onDocsync={setDocsync}
+              checklistState={checklistState}
+              onChecklistStateChange={handleChecklistStateChange}
             />
           </Frame>
         }
@@ -124,9 +158,9 @@ const Notebook: FC = () => {
               notebook={notebook}
               isNotebookPublic={isPublic}
               hasLocalChanges={hasLocalChanges}
-              duplicateNotebook={duplicate}
+              duplicateNotebook={duplicateNotebook}
               removeLocalChanges={removeLocalChanges}
-              setNotebookPublic={setNotebookPublic}
+              setNotebookPublic={setNotebookPublicCallback}
             />
           </Frame>
         }

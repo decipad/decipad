@@ -22,8 +22,9 @@ const wrapperStyles = css({
   cursor: 'pointer',
 });
 
-const baseCreatorStyles = css({
-  color: cssVar('variableHighlightTextColor'),
+const highlightStyles = css({
+  color: cssVar('magicNumberTextColor'),
+  borderBottom: `1px dashed ${cssVar('magicNumberTextColor')}`,
 });
 
 interface ExprRefLinkProps {
@@ -59,20 +60,24 @@ const ExprRefLink: FC<ExprRefLinkProps> = ({ expression }) => {
 
 interface ResultResultProps {
   children?: ReactNode;
+  readOnly: boolean;
   expression?: string;
 }
 
 const IntrospectMagicNumber: FC<ResultResultProps> = ({
   expression,
+  readOnly,
   children,
 }) => {
   return (
     <Tooltip trigger={<span>{children}</span>}>
-      {expression?.startsWith('exprRef_') ? (
+      {expression?.startsWith('exprRef_') && !readOnly ? (
         <ExprRefLink expression={expression} />
+      ) : readOnly ? (
+        `Live Result`
       ) : (
         <span>
-          expression: <pre>{expression}</pre>
+          Formula: <pre>{expression}</pre>
         </span>
       )}
     </Tooltip>
@@ -88,17 +93,16 @@ export const MagicNumber = ({
 }: MagicNumberProps): ReturnType<React.FC> => {
   const hasResult = !!result && !loadingState;
   return (
-    <span
-      onClick={onClick}
-      css={[wrapperStyles, !readOnly && baseCreatorStyles]}
-    >
+    <span onClick={onClick} css={[wrapperStyles]}>
       <span
         title={result ? result.value?.toString() : 'Loading'}
         contentEditable={false}
       >
-        <IntrospectMagicNumber expression={expression}>
+        <IntrospectMagicNumber expression={expression} readOnly={readOnly}>
           {hasResult ? (
-            <CodeResult tooltip={false} variant="inline" {...result} />
+            <span css={!readOnly && highlightStyles}>
+              <CodeResult tooltip={false} variant="inline" {...result} />
+            </span>
           ) : (
             <span
               css={css({

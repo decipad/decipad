@@ -1,6 +1,5 @@
 export { AccountMenu } from './AccountMenu/AccountMenu';
 export { BlockDragHandle } from './BlockDragHandle/BlockDragHandle';
-export { BubbleEditor } from './BubbleEditor/BubbleEditor';
 export { ClosableModal } from './ClosableModal/ClosableModal';
 export { FormulasDrawer } from './FormulasDrawer/FormulasDrawer';
 export { CodeLine } from './CodeLine/CodeLine';
@@ -37,8 +36,8 @@ export { ToggleCollapsed } from './ToggleCollapsed/ToggleCollapsed';
 export { VariableEditor } from './VariableEditor/VariableEditor';
 export { VariableEditorMenu } from './VariableEditorMenu/VariableEditorMenu';
 export { WorkspaceMenu } from './WorkspaceMenu/WorkspaceMenu';
-export { WorkspaceNavigation } from './WorkspaceNavigation/WorkspaceNavigation';
 export { WorkspaceSwitcher } from './WorkspaceSwitcher/WorkspaceSwitcher';
 export { ErrorBlock } from './ErrorBlock/ErrorBlock';
 export { Select } from './Select/Select';
+export { StarterChecklist } from './StarterChecklist/StarterChecklist';
 export { DisplayWidget } from './DisplayWidget/DisplayWidget';

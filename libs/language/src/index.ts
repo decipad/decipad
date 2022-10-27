@@ -44,6 +44,7 @@ export {
   parse,
   parseBlock,
   parseStatement,
+  parseExpression,
   Parser,
   SyntaxError,
 } from './parser';
@@ -96,6 +97,7 @@ export interface AutocompleteName {
   type: SerializedType;
   name: string;
   blockId?: string;
+  isLocal?: boolean;
 }
 
 let cachedBuiltins: AutocompleteName[] | null = null;
