@@ -21,7 +21,7 @@ import {
   insertNodes,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect } from 'react';
 import { BaseRange, Path, Point } from 'slate';
 
 import type { PotentialFormulaDecoration } from '../decorate/interface';
@@ -31,8 +31,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
   leaf: PotentialFormulaDecoration & RichText;
 }> = ({ attributes, children, text, leaf }) => {
   const editor = useTEditorRef();
-  const rootElm = useRef<HTMLSpanElement | null>(null);
-  const selected = useIsPotentialFormulaSelected(editor, leaf, rootElm);
+  const selected = useIsPotentialFormulaSelected(editor, leaf);
 
   const onCommit = useCallback(() => {
     const path = text && findNodePath(editor, text);
@@ -68,8 +67,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
     <UIPotentialFormulaHighlight
       attributes={attributes}
       onCommit={onCommit}
-      forceTooltipOpen={selected}
-      ref={rootElm}
+      tooltipOpen={selected}
     >
       {children}
     </UIPotentialFormulaHighlight>

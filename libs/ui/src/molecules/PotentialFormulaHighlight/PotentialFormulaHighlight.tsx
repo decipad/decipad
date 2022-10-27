@@ -32,7 +32,7 @@ interface PotentialFormulaHighlightProps {
   attributes?: LeafAttributes;
   onClick?: () => void;
   onCommit?: () => void;
-  forceTooltipOpen?: boolean | undefined;
+  tooltipOpen?: boolean | undefined;
   children?: ReactNode;
 }
 
@@ -41,28 +41,19 @@ export const PotentialFormulaHighlight = forwardRef<
   PotentialFormulaHighlightProps
 >(
   (
-    {
-      attributes,
-      onCommit = noop,
-      forceTooltipOpen = false,
-      onClick,
-      children,
-    },
+    { attributes, onCommit = noop, tooltipOpen = false, onClick, children },
     ref
   ) => {
-    // `undefined` means we'll let Tooltip decide itself
-    const tooltipOpen = forceTooltipOpen ? true : undefined;
-
     return (
       <span {...attributes} css={highlightStyles} ref={ref} onClick={onClick}>
-        <Tooltip trigger={<span>{children}</span>} open={tooltipOpen}>
+        <Tooltip
+          onClick={onCommit}
+          trigger={<span>{children}</span>}
+          open={tooltipOpen}
+        >
           <span css={tooltipContentStyles}>
-            We detected a Number.
-            <br />
-            <button css={activateStyles} onClick={onCommit}>
-              Activate it
-            </button>{' '}
-            (or use <kbd css={tabKeyStyles}>TAB</kbd>)
+            <button css={activateStyles}>Click to activate</button> (or use{' '}
+            <kbd css={tabKeyStyles}>TAB</kbd>)
           </span>
         </Tooltip>
       </span>

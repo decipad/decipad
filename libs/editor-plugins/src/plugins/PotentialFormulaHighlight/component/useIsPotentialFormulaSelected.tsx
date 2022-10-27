@@ -2,7 +2,7 @@ import { MyEditor } from '@decipad/editor-types';
 import { EditorChangeContext } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { isCollapsed } from '@udecode/plate';
-import { MutableRefObject, useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { concat, of } from 'rxjs';
 import { useSelected } from 'slate-react';
 import type { PotentialFormulaDecoration } from '../decorate/interface';
@@ -10,15 +10,14 @@ import type { PotentialFormulaDecoration } from '../decorate/interface';
 /** Do we show the tooltip? */
 export function useIsPotentialFormulaSelected(
   editor: MyEditor,
-  decoration: PotentialFormulaDecoration,
-  rootElmRef: MutableRefObject<HTMLElement | null>
+  decoration: PotentialFormulaDecoration
 ) {
   const editorChange$ = useContext(EditorChangeContext);
   const parentSelected = useSelected();
 
   const [selected, setSelected] = useState(false);
 
-  // Sync editor changes to `selected` but don't subscribe to them unless the paragraph is selected
+  // Sync editor.selection to `selected` but don't subscribe unless the paragraph is selected
   useEffect(() => {
     if (!parentSelected) {
       setSelected(false);
@@ -42,22 +41,12 @@ export function useIsPotentialFormulaSelected(
         setSelected(false);
       }
     };
-    const onMouseDown = (ev: MouseEvent) => {
-      if (
-        ev.target instanceof HTMLElement &&
-        rootElmRef.current?.contains(ev.target) === false
-      ) {
-        setSelected(false);
-      }
-    };
 
     document.addEventListener('keydown', onKeyDown, true);
-    document.addEventListener('mouseup', onMouseDown, true);
     return () => {
       document.removeEventListener('keydown', onKeyDown, true);
-      document.removeEventListener('mouseup', onMouseDown, true);
     };
-  }, [editor, parentSelected, editorChange$, selected, rootElmRef, decoration]);
+  }, [editor, parentSelected, editorChange$, selected, decoration]);
 
   return selected;
 }
