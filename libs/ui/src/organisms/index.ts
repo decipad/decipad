@@ -1,6 +1,5 @@
 export { AccountMenu } from './AccountMenu/AccountMenu';
 export { BlockDragHandle } from './BlockDragHandle/BlockDragHandle';
-export { BubbleEditor } from './BubbleEditor/BubbleEditor';
 export { ClosableModal } from './ClosableModal/ClosableModal';
 export { FormulasDrawer } from './FormulasDrawer/FormulasDrawer';
 export { CodeLine } from './CodeLine/CodeLine';
@@ -19,6 +18,7 @@ export { InlineColumnResult } from './InlineColumnResult/InlineColumnResult';
 export { InlineRowResult } from './InlineRowResult/InlineRowResult';
 export { InlineMenu } from './InlineMenu/InlineMenu';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
+export { NotebookPublishingPopUp } from './NotebookPublishingPopUp/NotebookPublishingPopUp';
 export { NotebookSharingPopUp } from './NotebookSharingPopUp/NotebookSharingPopUp';
 export { PlotBlock } from './PlotBlock/PlotBlock';
 export { PlotParams } from './PlotParams/PlotParams';
