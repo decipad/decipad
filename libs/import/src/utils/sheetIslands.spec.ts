@@ -13,7 +13,7 @@ const sheetToResult = (
       sourceMeta: {
         spreadsheetId: 'sheetid',
         properties: {
-          sheetId: '1',
+          sheetId: 1,
           title: 'title',
         },
         sheets: [],
