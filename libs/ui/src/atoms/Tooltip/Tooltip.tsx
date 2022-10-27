@@ -7,6 +7,7 @@ import {
   Portal,
 } from '@radix-ui/react-hover-card';
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
+import { SerializedStyles } from '@storybook/theming/dist/ts3.9/_modules/@emotion-cache-node_modules-@emotion-utils-types-index';
 import { noop } from 'lodash';
 import { FC } from 'react';
 import {
@@ -61,6 +62,8 @@ interface TooltipProps {
 
   readonly open?: boolean;
   readonly onChangeOpen?: (open: boolean) => void;
+
+  readonly wrapperStyles?: SerializedStyles;
 }
 
 export const Tooltip = ({
@@ -72,6 +75,7 @@ export const Tooltip = ({
   variant,
   side,
   align,
+  wrapperStyles = css(),
 }: TooltipProps): ReturnType<FC> => {
   const isDragging = useIsDragging();
   // eslint-disable-next-line no-param-reassign
@@ -114,6 +118,7 @@ export const Tooltip = ({
           css={[
             contentWrapperStyles,
             variant === 'small' && smallVariantStyles,
+            wrapperStyles,
           ]}
         >
           <Arrow css={arrowStyles} width={18} height={9} offset={6} />
