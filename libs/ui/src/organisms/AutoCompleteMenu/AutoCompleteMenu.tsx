@@ -54,7 +54,6 @@ const styles = (top: boolean) =>
     flexDirection: 'column',
     alignItems: 'flex-start',
     overflowX: 'hidden',
-    overflowY: 'auto',
     top: top ? '26px' : '0px',
     left: 0,
     userSelect: 'none',
@@ -65,7 +64,6 @@ const styles = (top: boolean) =>
     boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
     position: 'absolute',
     width: '280px',
-    maxHeight: '293px',
     boxSizing: 'border-box',
     zIndex: 1,
   });
@@ -190,7 +188,7 @@ export const AutoCompleteMenu = ({
             {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
               matchingItems.length ? (
                 <AutoCompleteMenuGroup key={i} {...group}>
-                  {matchingItems.map(({ ...item }) => (
+                  {matchingItems.slice(0, 5).map(({ ...item }) => (
                     <AutoCompleteMenuItem
                       {...item}
                       key={item.identifier}
