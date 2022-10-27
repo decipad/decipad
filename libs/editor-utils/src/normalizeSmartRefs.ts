@@ -160,14 +160,16 @@ const handleTextNode = (
   const fullStr = getNodeString(node);
   const nextTokens = tokenize(fullStr);
 
-  // dont turn LHS of a  declaration into smart ref
-  if (nextTokens.some((t) => t.type === 'equalSign')) {
-    return false;
-  }
+  const eqSignStart =
+    nextTokens.find((t) => t.type === 'equalSign')?.offset || -1;
 
   const tokens = getUsedIdentifiers(fullStr);
 
   for (const token of tokens) {
+    // dont turn token in the LHS of a declaration into smart ref
+    if (token.start < eqSignStart) {
+      continue;
+    }
     if (!token.isDeclaration) {
       const blockId = namesToIds[token.text];
       if (blockId) {
