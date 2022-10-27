@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
-import { cssVar, mediumShadow } from '../../primitives';
+import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
 
 type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
@@ -20,7 +20,35 @@ type AutoCompleteGroup = Omit<
   readonly items: ReadonlyArray<Identifier>;
 };
 
-const styles = (top: boolean, rounded: boolean) =>
+const hotKeyStyle = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+
+  boxSizing: 'border-box',
+  borderRadius: '6px',
+  padding: '0 6px',
+  border: `1px ${cssVar('strongerHighlightColor')} solid`,
+  backgroundColor: cssVar('backgroundColor'),
+  color: cssVar('weakTextColor'),
+});
+
+const footerStyles = css(
+  p13Medium,
+  {
+    padding: '6px 0px 8px 16px',
+    width: '100%',
+    bottom: '0px',
+    height: '38px',
+    lineHeight: '24px',
+    background: cssVar('highlightColor'),
+    boxShadow: `0px -1px 0px ${cssVar('strongHighlightColor')}`,
+    margin: '0px 0px',
+  },
+  setCssVar('currentTextColor', cssVar('weakTextColor'))
+);
+
+const styles = (top: boolean) =>
   css({
     display: 'flex',
     flexDirection: 'column',
@@ -33,7 +61,7 @@ const styles = (top: boolean, rounded: boolean) =>
 
     backgroundColor: cssVar('backgroundColor'),
     border: `1px solid ${cssVar('strongHighlightColor')}`,
-    borderRadius: rounded ? '12px' : '0px 12px 12px 12px',
+    borderRadius: '12px',
     boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
     position: 'absolute',
     width: '280px',
@@ -58,7 +86,7 @@ export interface AutoCompleteMenuProps {
   readonly search?: string;
   readonly onExecuteItem?: (identifier: Identifier) => void;
   readonly top?: boolean;
-  readonly rounded?: boolean;
+  readonly result?: boolean;
 }
 
 export const AutoCompleteMenu = ({
@@ -66,7 +94,7 @@ export const AutoCompleteMenu = ({
   identifiers,
   onExecuteItem,
   top = true,
-  rounded = false,
+  result = false,
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(
     () => [
@@ -156,27 +184,28 @@ export const AutoCompleteMenu = ({
 
   return allItems.length ? (
     <span css={{ position: 'relative' }} className="test-auto-complete-menu">
-      <div
-        contentEditable={false}
-        role="menu"
-        aria-orientation="vertical"
-        css={styles(top, rounded)}
-      >
-        <div css={mainStyles}>
-          {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
-            matchingItems.length ? (
-              <AutoCompleteMenuGroup key={i} {...group}>
-                {matchingItems.map(({ ...item }) => (
-                  <AutoCompleteMenuItem
-                    {...item}
-                    key={item.identifier}
-                    focused={focusedItem === item.identifier}
-                    onExecute={() => onExecuteItem?.(item)}
-                  />
-                ))}
-              </AutoCompleteMenuGroup>
-            ) : null
-          )}
+      <div contentEditable={false} role="menu" aria-orientation="vertical">
+        <div css={styles(top)}>
+          <div css={mainStyles}>
+            {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
+              matchingItems.length ? (
+                <AutoCompleteMenuGroup key={i} {...group}>
+                  {matchingItems.map(({ ...item }) => (
+                    <AutoCompleteMenuItem
+                      {...item}
+                      key={item.identifier}
+                      focused={focusedItem === item.identifier}
+                      onExecute={() => onExecuteItem?.(item)}
+                    />
+                  ))}
+                </AutoCompleteMenuGroup>
+              ) : null
+            )}
+          </div>
+          <div css={footerStyles}>
+            Press <span css={hotKeyStyle}>{result ? 'Enter' : 'Esc'}</span> to
+            {result ? ' select' : ' dismiss'}
+          </div>
         </div>
       </div>
     </span>
