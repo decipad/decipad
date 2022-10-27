@@ -48,6 +48,11 @@ const footerStyles = css(
   setCssVar('currentTextColor', cssVar('weakTextColor'))
 );
 
+const resultStyles = css({
+  marginTop: '8px',
+  width: '100%',
+});
+
 const styles = (top: boolean) =>
   css({
     display: 'flex',
@@ -84,7 +89,7 @@ export interface AutoCompleteMenuProps {
   readonly search?: string;
   readonly onExecuteItem?: (identifier: Identifier) => void;
   readonly top?: boolean;
-  readonly result?: boolean;
+  readonly result?: string | null;
 }
 
 export const AutoCompleteMenu = ({
@@ -92,14 +97,20 @@ export const AutoCompleteMenu = ({
   identifiers,
   onExecuteItem,
   top = true,
-  result = false,
+  result = '',
 }: AutoCompleteMenuProps): ReturnType<FC> => {
+  const isResult = result !== '';
   const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(
     () => [
       {
         title: 'Variables',
         items: identifiers
           .filter((i) => i.kind === 'variable' || i.kind === 'function')
+          .filter(
+            // in results, dont show currently selected result
+            (i) =>
+              !(isResult && i.kind === 'variable' && i.identifier === result)
+          )
           .map((i) => ({
             identifier: i.identifier,
             kind: 'variable' as const,
@@ -107,7 +118,7 @@ export const AutoCompleteMenu = ({
           })),
       },
     ],
-    [identifiers]
+    [identifiers, isResult, result]
   );
   const groupsWithItemsFiltered = useMemo(
     () =>
@@ -173,17 +184,16 @@ export const AutoCompleteMenu = ({
   useWindowListener('keydown', onKeyDown, true);
 
   useEffect(() => {
-    if (matchingIdentifiers.length > 0) {
+    if (matchingIdentifiers.length > 0 && !isResult) {
       setFocusedItem(matchingIdentifiers[0]);
     }
-  }, [matchingIdentifiers]);
+  }, [isResult, matchingIdentifiers]);
 
   const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
-
   return allItems.length ? (
     <span css={{ position: 'relative' }} className="test-auto-complete-menu">
       <div contentEditable={false} role="menu" aria-orientation="vertical">
-        <div css={styles(top)}>
+        <div css={[styles(top), isResult ? resultStyles : null]}>
           <div css={mainStyles}>
             {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
               matchingItems.length ? (
@@ -201,8 +211,8 @@ export const AutoCompleteMenu = ({
             )}
           </div>
           <div css={footerStyles}>
-            Press <span css={hotKeyStyle}>{result ? 'Enter' : 'Esc'}</span> to
-            {result ? ' select' : ' dismiss'}
+            Press <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
+            {isResult ? ' select' : ' dismiss'}
           </div>
         </div>
       </div>
