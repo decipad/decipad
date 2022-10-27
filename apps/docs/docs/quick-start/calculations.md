@@ -78,7 +78,7 @@ Take a look at this example:
 **Shopping**, **Discount** and **Total** are variables and **Shopping** and **Discount** are used to calculate your **Total**.
 
 
-### Variable Names Rules
+### Variable Name Rules
 
 - Emojis can be used as variable names 😎
 - Variable names are case-sensitive. For Instance, `Discount` is a different variable from `discount`
