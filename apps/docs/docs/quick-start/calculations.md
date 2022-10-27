@@ -64,6 +64,7 @@ Specify the units of any number to add extra context to your calculations.
 
 ![Units](https://user-images.githubusercontent.com/12210180/197987100-ac541d8b-26e6-41c9-8c02-708936e28f2e.png)
 
+Check the [list of units Decipad supports by default](/docs/basic-concepts/supported-units).
 
 ## Create Variables
 

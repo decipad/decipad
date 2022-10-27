@@ -25,3 +25,5 @@ Make your notebook private, so only you can access it.
 ---
 # Continue Exploring:
 - Check our [Gallery](/docs/gallery) of published notebooks
+- [Hide notebook blocks from readers](/docs/quick-start/blocks#hide-a-block-from-a-reader)
+- [Add widgets readers can explore](/docs/quick-start/widgets#create-a-new-widget)
