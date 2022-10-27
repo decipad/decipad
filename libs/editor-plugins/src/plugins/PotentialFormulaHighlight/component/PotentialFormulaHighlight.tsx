@@ -50,7 +50,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
     }
 
     const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === 'Tab') {
+      if (ev.key === '=') {
         ev.preventDefault();
         ev.stopPropagation();
         onCommit();
