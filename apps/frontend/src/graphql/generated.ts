@@ -774,6 +774,14 @@ export type UpdateUserMutationVariables = Exact<{
 
 export type UpdateUserMutation = { __typename?: 'Mutation', updateSelf: { __typename?: 'User', name: string, hideChecklist?: boolean | null } };
 
+export type CreateOrUpdateNotebookSnapshotMutationVariables = Exact<{
+  notebookId: Scalars['ID'];
+  name: Scalars['String'];
+}>;
+
+
+export type CreateOrUpdateNotebookSnapshotMutation = { __typename?: 'Mutation', createOrUpdateSnapshot?: { __typename?: 'PadSnapshot', name: string, createdAt?: any | null, updatedAt?: any | null, pad?: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, isPublic?: boolean | null, initialState?: string | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string } }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } } | null } | null };
+
 export type EditorNotebookFragment = { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, isPublic?: boolean | null, initialState?: string | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string } }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } };
 
 export type GetNotebookByIdQueryVariables = Exact<{
@@ -1013,6 +1021,22 @@ export const UpdateUserDocument = gql`
 
 export function useUpdateUserMutation() {
   return Urql.useMutation<UpdateUserMutation, UpdateUserMutationVariables>(UpdateUserDocument);
+};
+export const CreateOrUpdateNotebookSnapshotDocument = gql`
+    mutation CreateOrUpdateNotebookSnapshot($notebookId: ID!, $name: String!) {
+  createOrUpdateSnapshot(notebookId: $notebookId, name: $name) {
+    name
+    createdAt
+    updatedAt
+    pad {
+      ...EditorNotebook
+    }
+  }
+}
+    ${EditorNotebookFragmentDoc}`;
+
+export function useCreateOrUpdateNotebookSnapshotMutation() {
+  return Urql.useMutation<CreateOrUpdateNotebookSnapshotMutation, CreateOrUpdateNotebookSnapshotMutationVariables>(CreateOrUpdateNotebookSnapshotDocument);
 };
 export const GetNotebookByIdDocument = gql`
     query GetNotebookById($id: ID!) {

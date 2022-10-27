@@ -10,8 +10,8 @@ type TopbarProps = {
   readonly hasLocalChanges: BehaviorSubject<boolean> | undefined;
   readonly duplicateNotebook?: () => void;
   readonly removeLocalChanges?: () => void;
-  readonly isNotebookPublic?: boolean;
-  readonly setNotebookPublic?: (isPublic: boolean) => void;
+  readonly publishNotebook?: () => void;
+  readonly unpublishNotebook?: () => void;
 };
 
 const Topbar: FC<TopbarProps> = ({
@@ -20,13 +20,9 @@ const Topbar: FC<TopbarProps> = ({
   hasLocalChanges,
   duplicateNotebook,
   removeLocalChanges,
-  isNotebookPublic,
-  setNotebookPublic = noop,
+  publishNotebook = noop,
+  unpublishNotebook = noop,
 }) => {
-  const handleToggleMakePublic = () => {
-    setNotebookPublic(!isNotebookPublic);
-  };
-
   if (!notebook) {
     return null;
   }
@@ -40,11 +36,12 @@ const Topbar: FC<TopbarProps> = ({
       workspace={notebook.workspace}
       usersWithAccess={notebook.access.users}
       permission={notebook.myPermissionType}
-      onToggleMakePublic={handleToggleMakePublic}
-      isPublic={notebook.isPublic || undefined}
+      isPublished={notebook.isPublic || undefined}
       onRevertChanges={removeLocalChanges}
       hasLocalChanges={hasLocalChanges}
       onDuplicateNotebook={duplicateNotebook}
+      onPublish={publishNotebook}
+      onUnpublish={unpublishNotebook}
     />
   );
 };

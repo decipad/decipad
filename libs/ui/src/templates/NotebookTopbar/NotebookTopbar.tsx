@@ -8,7 +8,7 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { Button, IconButton } from '../../atoms';
 import { Deci, LeftArrow, Sheet } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
-import { NotebookSharingPopUp } from '../../organisms';
+import { NotebookPublishingPopUp } from '../../organisms';
 import { cssVar, p14Medium, smallestDesktop } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
@@ -81,7 +81,7 @@ export type NotebookTopbarProps = Pick<
   ComponentProps<typeof NotebookAvatars>,
   'usersWithAccess'
 > &
-  ComponentProps<typeof NotebookSharingPopUp> & {
+  Omit<ComponentProps<typeof NotebookPublishingPopUp>, 'hasLocalChanges'> & {
     permission?: PermissionType | null;
     workspace?: { id: string; name: string } | null;
     onDuplicateNotebook?: () => void;
@@ -180,7 +180,11 @@ export const NotebookTopbar = ({
 
         {sessionStatus === 'authenticated' ? (
           isWriter ? (
-            <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
+            <NotebookPublishingPopUp
+              notebook={notebook}
+              hasLocalChanges={hasLocalChanges}
+              {...sharingProps}
+            />
           ) : (
             <Button onClick={() => onDuplicateNotebook()}>
               Duplicate notebook

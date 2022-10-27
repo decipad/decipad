@@ -12,6 +12,7 @@ import { useToast } from '@decipad/toast';
 import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
 import {
   GetNotebookByIdQuery,
+  useCreateOrUpdateNotebookSnapshotMutation,
   useGetNotebookByIdQuery,
   useSetNotebookPublicMutation,
   useUpdateNotebookIconMutation,
@@ -50,7 +51,11 @@ interface UseNotebookStateAndActionsResult {
   updateIcon: (icon: Icon) => void;
   updateIconColor: (icon: IconColor) => void;
   setNotebookPublic: (isPublic: boolean) => void;
+  publishNotebook: () => void;
+  unpublishNotebook: () => void;
 }
+
+const SNAPSHOT_NAME = 'Published 1';
 
 export const useNotebookStateAndActions = ({
   notebookId,
@@ -86,6 +91,9 @@ export const useNotebookStateAndActions = ({
   });
   const [, remoteUpdateNotebookIcon] = useUpdateNotebookIconMutation();
   const [, remoteUpdateNotebookIsPublic] = useSetNotebookPublicMutation();
+
+  const [, createOrUpdateSnapshot] =
+    useCreateOrUpdateNotebookSnapshotMutation();
 
   // ------- actions -------
   const duplicate = useCallback(async () => {
@@ -190,6 +198,16 @@ export const useNotebookStateAndActions = ({
     [notebookId, remoteUpdateNotebookIsPublic]
   );
 
+  const publishNotebook = useCallback(() => {
+    createOrUpdateSnapshot({ notebookId, name: SNAPSHOT_NAME }).then(() => {
+      setNotebookPublic(true);
+    });
+  }, [createOrUpdateSnapshot, notebookId, setNotebookPublic]);
+
+  const unpublishNotebook = useCallback(() => {
+    setNotebookPublic(false);
+  }, [setNotebookPublic]);
+
   return {
     error,
     notebook,
@@ -207,5 +225,8 @@ export const useNotebookStateAndActions = ({
     setNotebookPublic,
     updateIcon,
     updateIconColor,
+
+    publishNotebook,
+    unpublishNotebook,
   };
 };
