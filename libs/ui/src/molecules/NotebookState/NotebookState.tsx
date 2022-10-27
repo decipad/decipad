@@ -140,16 +140,16 @@ export const NotebookState: FC<NotebookStateProps> = ({
         },
       ]}
     >
-      <button css={buttonStyles}>
-        <div css={{ width: 24, height: 24 }} onClick={undo}>
+      <div css={buttonStyles}>
+        <button css={{ width: 24, height: 24 }} onClick={undo}>
           <CurvedArrow direction="left" active={canUndo} />
-        </div>
-      </button>
-      <button css={buttonStyles}>
-        <div css={{ width: 24, height: 24 }} onClick={redo}>
+        </button>
+      </div>
+      <div css={buttonStyles}>
+        <button css={{ width: 24, height: 24 }} onClick={redo}>
           <CurvedArrow direction="right" active={canRedo} />
-        </div>
-      </button>
+        </button>
+      </div>
       {readOnly && (
         <button css={revertChangesStyles} onClick={revertChanges}>
           <div css={{ width: 16, height: 16 }}>
