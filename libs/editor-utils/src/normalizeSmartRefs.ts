@@ -10,12 +10,14 @@ import {
   getNextNode,
   getNodeString,
   getPreviousNode,
+  getRange,
   getStartPoint,
   insertNodes,
   insertText,
   isElement,
   removeNodes,
   setSelection,
+  withoutNormalizing,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Location, Path, Point, Range } from 'slate';
@@ -32,111 +34,155 @@ export const normalizeSmartRefs = (
     .getNamesDefined()
     .filter((n) => n.kind === 'variable')
     .map((n) => [n.name, n.blockId]);
-  const namesToIds = Object.fromEntries(names);
-  const idsToNames = Object.fromEntries(names.map((n) => [n[1], n[0]]));
+  const namesToIds: { [name: string]: string } = Object.fromEntries(names);
+  const idsToNames: { [blockId: string]: string } = Object.fromEntries(
+    names.map((n) => [n[1], n[0]])
+  );
 
   // text
   if (!isElement(node)) {
-    const fullStr = getNodeString(node);
-    const tokens = getUsedIdentifiers(fullStr);
-
-    for (const token of tokens) {
-      if (!token.isDeclaration) {
-        const blockId = namesToIds[token.text];
-        if (blockId) {
-          const start = { path, offset: token.start };
-          const end = { path, offset: token.end };
-          const textRange = { anchor: start, focus: end };
-          const inside =
-            editor.selection &&
-            !!Range.intersection(editor.selection, textRange);
-
-          // dont replace if selection is inside or right next to the var name
-          if (inside) {
-            return false;
-          }
-          replaceTextWithSmartRef(editor, textRange, blockId);
-          return true;
-        }
-      }
-    }
-    return false;
+    return handleTextNode(node, path, editor, namesToIds);
   }
   // smart ref
   if (node.type === ELEMENT_SMART_REF) {
-    const curName = idsToNames[node.blockId];
+    return handleSmartRefNode(node, path, editor, namesToIds, idsToNames);
+  }
 
-    const nextEntry = getNextNode(editor, { at: path });
-    if (nextEntry) {
-      const [nextNode, nextPath] = nextEntry;
-      const nextNodeStr = getNodeString(nextNode);
-      const nextToken = tokenize(nextNodeStr)[0];
+  return false;
+};
 
-      if (nextToken) {
-        const nodeStartPoint = getStartPoint(editor, path);
-        const tokenEndPoint = {
-          path: nextPath,
-          offset: nextToken.offset + nextToken.text.length,
-        };
+const handleSmartRefNode = (
+  node: SmartRefElement,
+  path: Path,
+  editor: MyEditor,
+  namesToIds: { [name: string]: string },
+  idsToNames: { [blockId: string]: string }
+) => {
+  const curName = idsToNames[node.blockId];
+  if (!curName) {
+    return false;
+  }
 
-        if (tokenTypesAllowed.includes(nextToken.type || '')) {
-          const newText = curName + nextToken.text;
-          const blockId = namesToIds[newText];
-          const textRange = { anchor: nodeStartPoint, focus: tokenEndPoint };
-          const notInside =
-            !editor.selection ||
-            !Range.intersection(editor.selection, textRange);
+  const nextEntry = getNextNode(editor, { at: path });
+  if (nextEntry) {
+    const [nextNode, nextPath] = nextEntry;
+    const nextNodeStr = getNodeString(nextNode);
+    const nextTokens = tokenize(nextNodeStr);
 
-          // smart ref name char + following chars match another var name
-          // replace current smart ref with another
-          if (blockId && notInside) {
-            replaceTextWithSmartRef(editor, textRange, blockId);
-            removeNodes(editor, { at: path });
-            return true;
-          }
-          // no match, replace smart ref with text
-          insertText(editor, newText, { at: textRange });
+    // turn smart ref into text if it's in the LHS of a declaration
+    if (nextTokens.some((t) => t.type === 'equalSign')) {
+      withoutNormalizing(editor, () => {
+        const [_, nextPath] = nextEntry;
+        insertText(editor, curName, {
+          at: { path: nextPath, offset: 0 },
+        });
+        removeNodes(editor, { at: path });
+      });
+      return true;
+    }
+
+    const nextToken = nextTokens[0];
+
+    if (nextToken) {
+      const nodeStartPoint = getStartPoint(editor, path);
+      const tokenEndPoint = {
+        path: nextPath,
+        offset: nextToken.offset + nextToken.text.length,
+      };
+
+      if (tokenTypesAllowed.includes(nextToken.type || '')) {
+        const newText = curName + nextToken.text;
+        const blockId = namesToIds[newText];
+        const textRange = { anchor: nodeStartPoint, focus: tokenEndPoint };
+        const notInside =
+          !editor.selection || !Range.intersection(editor.selection, textRange);
+
+        // smart ref name char + following chars match another var name
+        // replace current smart ref with another
+        if (blockId && notInside) {
+          replaceTextWithSmartRef(editor, textRange, blockId);
+          removeNodes(editor, { at: path });
           return true;
         }
+        // no match, replace smart ref with text
+        insertText(editor, newText, { at: textRange });
+        return true;
       }
     }
-    const prevEntry = getPreviousNode(editor, { at: path });
-    if (prevEntry) {
-      const [prevNode, prevPath] = prevEntry;
-      const prevNodeStr = getNodeString(prevNode);
-      const tokens = tokenize(prevNodeStr);
-      const prevToken = tokens[tokens.length - 1];
+  }
 
-      if (prevToken) {
-        const nodeEndPoint = getEndPoint(editor, path);
-        const tokenStartPoint = {
-          path: prevPath,
-          offset: prevToken.offset,
-        };
+  const prevEntry = getPreviousNode(editor, { at: path });
+  if (prevEntry) {
+    const [prevNode, prevPath] = prevEntry;
+    const prevNodeStr = getNodeString(prevNode);
+    const tokens = tokenize(prevNodeStr);
+    const prevToken = tokens[tokens.length - 1];
 
-        if (tokenTypesAllowed.includes(prevToken.type || '')) {
-          const newText = prevToken.text + curName;
-          const blockId = namesToIds[newText];
-          const textRange = { focus: nodeEndPoint, anchor: tokenStartPoint };
-          const notInside =
-            !editor.selection ||
-            !Range.intersection(editor.selection, textRange);
+    if (prevToken) {
+      const nodeEndPoint = getEndPoint(editor, path);
+      const tokenStartPoint = {
+        path: prevPath,
+        offset: prevToken.offset,
+      };
 
-          // smart ref name char + following chars match another var name
-          // replace current smart ref with another
-          if (blockId && notInside) {
-            replaceTextWithSmartRef(editor, textRange, blockId);
-            removeNodes(editor, { at: path });
-            return true;
-          }
-          // no match, replace smart ref with text
-          const tokenEndPoint = {
-            path: tokenStartPoint.path,
-            offset: tokenStartPoint.offset + prevToken.text.length,
-          };
-          smartRefToText(editor, path, newText, tokenEndPoint);
+      if (tokenTypesAllowed.includes(prevToken.type || '')) {
+        const newText = prevToken.text + curName;
+        const blockId = namesToIds[newText];
+        const textRange = { focus: nodeEndPoint, anchor: tokenStartPoint };
+        const notInside =
+          !editor.selection || !Range.intersection(editor.selection, textRange);
+
+        // smart ref name char + following chars match another var name
+        // replace current smart ref with another
+        if (blockId && notInside) {
+          replaceTextWithSmartRef(editor, textRange, blockId);
+          removeNodes(editor, { at: path });
           return true;
         }
+        // no match, replace smart ref with text
+        const tokenEndPoint = {
+          path: tokenStartPoint.path,
+          offset: tokenStartPoint.offset + prevToken.text.length,
+        };
+        smartRefToText(editor, path, newText, tokenEndPoint);
+        return true;
+      }
+    }
+  }
+  return false;
+};
+const handleTextNode = (
+  node: MyNode,
+  path: Path,
+  editor: MyEditor,
+  namesToIds: { [name: string]: string }
+) => {
+  const fullStr = getNodeString(node);
+  const nextTokens = tokenize(fullStr);
+
+  // dont turn LHS of a  declaration into smart ref
+  if (nextTokens.some((t) => t.type === 'equalSign')) {
+    return false;
+  }
+
+  const tokens = getUsedIdentifiers(fullStr);
+
+  for (const token of tokens) {
+    if (!token.isDeclaration) {
+      const blockId = namesToIds[token.text];
+      if (blockId) {
+        const start = { path, offset: token.start };
+        const end = { path, offset: token.end };
+        const textRange = { anchor: start, focus: end };
+        const inside =
+          editor.selection && !!Range.intersection(editor.selection, textRange);
+
+        // dont replace if selection is inside or right next to the var name
+        if (inside) {
+          return false;
+        }
+        replaceTextWithSmartRef(editor, textRange, blockId);
+        return true;
       }
     }
   }
