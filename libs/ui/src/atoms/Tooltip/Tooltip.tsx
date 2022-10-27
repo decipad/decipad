@@ -1,4 +1,4 @@
-import { css } from '@emotion/react';
+import { css, SerializedStyles } from '@emotion/react';
 import {
   Arrow,
   Content,
@@ -7,7 +7,6 @@ import {
   Portal,
 } from '@radix-ui/react-hover-card';
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
-import { SerializedStyles } from '@storybook/theming/dist/ts3.9/_modules/@emotion-cache-node_modules-@emotion-utils-types-index';
 import { noop } from 'lodash';
 import { FC } from 'react';
 import {
