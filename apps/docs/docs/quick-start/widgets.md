@@ -5,7 +5,7 @@ sidebar_position: 6
 # Create a Widget
 
 Widgets are blocks everyone can interact with. <br></br>
-They allow you to create notebooks with assumptions readers can explore.
+They create notebooks with assumptions readers can explore.
 
 ## Create a New Widget
 
@@ -67,14 +67,12 @@ Slider widgets let you or anyone reading the notebook use a slider to explore a 
 
 #### Update Slider Range
 
-![Edit Slider](https://user-images.githubusercontent.com/12210180/198077877-3e208029-808b-4cb7-8326-4b83b21b7ebf.png)
-
 * To **update the slider range**, click the `•••` button to access the menu. Update the *Minimum*, *Maximum*, and *Step*
 
 
 ### Result Widget
 
-Result widgets let you highlight any result on your Notebook.
+Result widgets let you highlight any result on your notebook.
 
 * To **create an empty result widget**, click the `+` button next to an empty line, and select `Result` from the menu. Once placed, click the dropdown selector to pick a result to display.
 
@@ -86,7 +84,7 @@ Result widgets let you highlight any result on your Notebook.
 ---
 # Continue Exploring:
 
-Check how inputs work on a Notebook:
+Check how inputs work on a notebook:
 
 1.  Access this example Notebook: [Simple Cashflow](https://alpha.decipad.com/n/Simple-Cashflow%3Ak1Zw0l2QmvbU5DIJ_XWxu?secret=vgzyDwDdJhTNN1SccetIe)
 2.  Update the `InitialInvestment` input widget from 100£ to 200£;

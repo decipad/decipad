@@ -27,7 +27,7 @@ Calculation blocks let you add calculations on the left and get the result on th
 
 ## Supported Operations on Calculations
 
-Calculations Blocks support all the operations you except:
+Calculations Blocks support all the operations you except.
 
 #### Addition 
 ![Addition](https://user-images.githubusercontent.com/12210180/197986787-cb99ca09-4a2a-48cf-b20b-2f09311edf3f.png)

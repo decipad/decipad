@@ -10,7 +10,7 @@ Share your ideas and needs to help us improve data importing [here](mailto:suppo
 :::
 
 ## Copy & Paste Tables
-Copy and paste tables from the web or any document directly to your Decipad Notebook to create a table quickly.
+Copy and paste tables from the web or any document directly to your Decipad notebook to create a table quickly.
 
 ## Import Data From a Google Sheet or CSV Link
 Create a Decipad Table from a Google Sheet or CSV table using just their link.
