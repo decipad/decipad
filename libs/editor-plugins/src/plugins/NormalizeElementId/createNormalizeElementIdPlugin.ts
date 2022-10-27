@@ -84,6 +84,15 @@ const normalizeElementIdPlugin = (editor: MyEditor) => {
             });
           }
         }
+        break;
+      }
+      case 'merge_node': {
+        if ('id' in op.properties) {
+          const { id } = op.properties as NodeWithId;
+          if (id != null) {
+            store.delete(id);
+          }
+        }
       }
     }
     apply(op);
