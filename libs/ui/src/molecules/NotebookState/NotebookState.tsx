@@ -4,7 +4,6 @@ import {
   brand100,
   brand600,
   cssVar,
-  grey100,
   grey50,
   grey500,
   mediumShadow,
@@ -25,7 +24,7 @@ const wrapperStyles = css({
   position: 'fixed',
   height: '42px',
   backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('highlightColor')}`,
+  border: `1px solid ${cssVar('strongHighlightColor')}`,
   boxShadow: `0px 2px 24px -4px ${mediumShadow}`,
   borderRadius: '8px',
   bottom: '16px',
@@ -34,7 +33,7 @@ const wrapperStyles = css({
 const buttonStyles = css({
   width: '32px',
   height: '32px',
-  backgroundColor: grey100.rgb,
+  backgroundColor: cssVar('highlightColor'),
   borderRadius: 6,
   display: 'flex',
   justifyContent: 'center',
@@ -141,16 +140,16 @@ export const NotebookState: FC<NotebookStateProps> = ({
         },
       ]}
     >
-      <div css={buttonStyles}>
+      <button css={buttonStyles}>
         <div css={{ width: 24, height: 24 }} onClick={undo}>
           <CurvedArrow direction="left" active={canUndo} />
         </div>
-      </div>
-      <div css={buttonStyles}>
+      </button>
+      <button css={buttonStyles}>
         <div css={{ width: 24, height: 24 }} onClick={redo}>
           <CurvedArrow direction="right" active={canRedo} />
         </div>
-      </div>
+      </button>
       {readOnly && (
         <button css={revertChangesStyles} onClick={revertChanges}>
           <div css={{ width: 16, height: 16 }}>
