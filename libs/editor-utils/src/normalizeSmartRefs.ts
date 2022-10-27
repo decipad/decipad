@@ -10,7 +10,6 @@ import {
   getNextNode,
   getNodeString,
   getPreviousNode,
-  getRange,
   getStartPoint,
   insertNodes,
   insertText,
@@ -72,7 +71,6 @@ const handleSmartRefNode = (
     // turn smart ref into text if it's in the LHS of a declaration
     if (nextTokens.some((t) => t.type === 'equalSign')) {
       withoutNormalizing(editor, () => {
-        const [_, nextPath] = nextEntry;
         insertText(editor, curName, {
           at: { path: nextPath, offset: 0 },
         });
