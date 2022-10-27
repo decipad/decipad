@@ -101,7 +101,7 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes, children }) => {
 
   const onExecuteItem = useCallback(
     (item: MenuItem) => {
-      if (word && showAutoComplete) {
+      if (showAutoComplete) {
         // deleteBackword('word') was misbehaving with ^ and + operators.
         for (let i = 0; i < word.length; i += 1) {
           editor.deleteBackward('character');
@@ -113,7 +113,7 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes, children }) => {
         insertText(editor, ' ');
       }
     },
-    [editor, showAutoComplete, word]
+    [editor, showAutoComplete]
   );
 
   const identifiers = computer.getNamesDefined$.useWithSelector(

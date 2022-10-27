@@ -113,16 +113,17 @@ export const decorateCode = (
           Path.isCommon(path, selection.focus.path) &&
           !nextIsWordChar(editor, selection.focus)
         ) {
-          const { start } = findWordStart(editor, selection.focus);
-
-          const r = [
-            {
-              anchor: start,
-              focus: start,
-              [DECORATE_AUTO_COMPLETE_MENU]: true,
-            },
-          ];
-          return r;
+          const { word, start } = findWordStart(editor, selection.focus);
+          if (word) {
+            const r = [
+              {
+                anchor: start,
+                focus: start,
+                [DECORATE_AUTO_COMPLETE_MENU]: true,
+              },
+            ];
+            return r;
+          }
         }
         return [];
       };
