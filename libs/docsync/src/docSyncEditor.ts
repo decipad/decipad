@@ -44,7 +44,7 @@ export function docSyncEditor<E extends MyEditor>(
     });
     ws.on('saved', function onWsSaved() {
       events.emit('saved', 'remote');
-      isSavedRemotely.next(false);
+      isSavedRemotely.next(true);
     });
     ws.on('status', function onWsStatus(event: StatusEvent) {
       if (event.status === 'connected') {

@@ -1,9 +1,21 @@
-import { FC } from 'react';
+import { FC, useState, useEffect } from 'react';
+import { BehaviorSubject } from 'rxjs';
 import { useTEditorState } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { NotebookState as UINotebookState } from '@decipad/ui';
 
-export const NotebookState: FC = () => {
+interface NotebookStateProps {
+  isSavedRemotely: BehaviorSubject<boolean>;
+}
+
+export const NotebookState: FC<NotebookStateProps> = ({ isSavedRemotely }) => {
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    const sub = isSavedRemotely.subscribe((newSaved) => setSaved(newSaved));
+    return () => sub.unsubscribe();
+  }, [isSavedRemotely]);
+
   const editor = useTEditorState();
   const readOnly = useIsEditorReadOnly();
 
@@ -24,6 +36,7 @@ export const NotebookState: FC = () => {
       canUndo={canUndo}
       canRedo={canRedo}
       readOnly={readOnly}
+      saved={saved}
     />
   );
 };

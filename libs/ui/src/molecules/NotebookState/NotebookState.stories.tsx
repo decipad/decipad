@@ -9,6 +9,7 @@ const args: ComponentProps<typeof NotebookState> = {
   canUndo: true,
   canRedo: true,
   readOnly: true,
+  saved: true,
 };
 
 export default {

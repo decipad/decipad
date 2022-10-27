@@ -100,7 +100,28 @@ export interface NotebookStateProps {
   canUndo: boolean;
   canRedo: boolean;
   readOnly: boolean;
+  saved: boolean;
 }
+
+const getText = (readOnly: boolean, saved: boolean) => {
+  if (readOnly) {
+    return (
+      <>
+        <p>Changes not saved, just play 🕹️</p>
+        <p>
+          <u>Duplicate </u>
+          <span css={{ color: grey500.rgb }}>
+            this model to save your changes and edit
+          </span>
+        </p>
+      </>
+    );
+  }
+  if (!saved) {
+    return <p>Docsync doing its thing...</p>;
+  }
+  return <p>Published and saved 🤝</p>;
+};
 
 export const NotebookState: FC<NotebookStateProps> = ({
   undo,
@@ -109,6 +130,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
   canUndo,
   canRedo,
   readOnly,
+  saved,
 }) => {
   return (
     <div
@@ -138,23 +160,15 @@ export const NotebookState: FC<NotebookStateProps> = ({
         </button>
       )}
       <Tooltip
-        trigger={<div css={stateStyles(readOnly ? 'unsaved' : 'saved')}></div>}
+        trigger={
+          <div
+            css={stateStyles(readOnly || !saved ? 'unsaved' : 'saved')}
+          ></div>
+        }
         align="end"
       >
         <div css={[p12Medium, { maxWidth: '200px' }]}>
-          {readOnly ? (
-            <>
-              <p>Changes not saved, just play 🕹️</p>
-              <p>
-                <u>Duplicate </u>
-                <span css={{ color: grey500.rgb }}>
-                  this model to save your changes and edit
-                </span>
-              </p>
-            </>
-          ) : (
-            <p>Published and saved 🤝</p>
-          )}
+          {getText(readOnly, saved)}
         </div>
       </Tooltip>
     </div>
