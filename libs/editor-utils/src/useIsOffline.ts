@@ -4,10 +4,8 @@ export const useIsOffline = () => {
   const [isOffline, setIsOffline] = useState(false);
 
   const handleOfflineStatusChange = useCallback(() => {
-    if (navigator.onLine !== !isOffline) {
-      setIsOffline(!navigator.onLine);
-    }
-  }, [isOffline]);
+    setIsOffline(!navigator.onLine);
+  }, []);
 
   useEffect(() => {
     global.addEventListener('online', handleOfflineStatusChange);
