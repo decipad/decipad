@@ -76,7 +76,15 @@ const padResource = Resource({
 
 const resolvers = {
   Query: {
-    getPadById: padResource.getById,
+    async getPadById(
+      _: unknown,
+      params: { id: ID; snapshotName?: string },
+      context: GraphqlContext
+    ) {
+      // So we can set `initialState` to be the last published snapshot.
+      context.snapshotName = params.snapshotName;
+      return padResource.getById(_, params, context);
+    },
 
     async pads(
       _: unknown,
@@ -167,8 +175,11 @@ const resolvers = {
       };
     },
 
-    async initialState(pad: PadRecord) {
-      const initialState = await getNotebookInitialState(pad.id);
+    async initialState(pad: PadRecord, __: unknown, context: GraphqlContext) {
+      const initialState = await getNotebookInitialState(
+        pad.id,
+        context.snapshotName // Defined in `getPadById` query
+      );
       return initialState
         ? Buffer.from(initialState).toString('base64')
         : undefined;

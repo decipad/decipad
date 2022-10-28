@@ -45,7 +45,6 @@ interface UseNotebookStateAndActionsResult {
   isSavedRemotely: BehaviorSubject<boolean> | undefined;
   connectionParams?: NotebookConnectionParams;
   initialState?: string;
-  publishedState?: string;
   hasUnpublishedChanges: boolean;
 
   duplicate: () => Promise<void>;
@@ -85,7 +84,10 @@ export const useNotebookStateAndActions = ({
 
   // ------- remote api -------
   const [getNotebookResult] = useGetNotebookByIdQuery({
-    variables: { id: notebookId },
+    variables: {
+      id: notebookId,
+      snapshotName: isReadOnly ? SNAPSHOT_NAME : undefined,
+    },
   });
   const [remoteDuplicateNotebook] = useDuplicateNotebook({
     id: notebookId,
@@ -204,7 +206,7 @@ export const useNotebookStateAndActions = ({
     // TODO: this must invalidate the Pad since snapshots are a property of Pad. One way to do
     // this is if the mutation returns a Pad instead of a PadSnapshot. Another way to do it is to
     // programatically invalidate/update cache, either here or in the urql config.
-    createOrUpdateSnapshot({ notebookId, name: SNAPSHOT_NAME })
+    createOrUpdateSnapshot({ notebookId, snapshotName: SNAPSHOT_NAME })
       .then(() => {
         return setNotebookPublic(true);
       })
@@ -228,7 +230,6 @@ export const useNotebookStateAndActions = ({
     isSavedRemotely,
     connectionParams: notebook?.padConnectionParams,
     initialState: notebook?.initialState ?? undefined,
-    publishedState: notebook?.snapshots?.[0]?.data ?? undefined,
     hasUnpublishedChanges: !(
       notebook?.snapshots?.[0]?.version &&
       docsync?.equals(notebook?.snapshots?.[0]?.version)

@@ -348,7 +348,7 @@ docsyncsnapshots
 
 docsyncsnapshots
   docsync_id *String
-  name **String
+  snapshotName **String
   name byDocsyncIdAndName
 
 @queues

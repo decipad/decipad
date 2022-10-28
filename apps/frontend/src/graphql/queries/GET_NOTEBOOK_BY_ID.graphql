@@ -1,5 +1,5 @@
 fragment NotebookSnapshot on PadSnapshot {
-  name
+  snapshotName
   createdAt
   updatedAt
   data
@@ -35,8 +35,8 @@ fragment EditorNotebook on Pad {
   }
 }
 
-query GetNotebookById($id: ID!) {
-  getPadById(id: $id) {
+query GetNotebookById($id: ID!, $snapshotName: String) {
+  getPadById(id: $id, snapshotName: $snapshotName) {
     ...EditorNotebook
   }
 }

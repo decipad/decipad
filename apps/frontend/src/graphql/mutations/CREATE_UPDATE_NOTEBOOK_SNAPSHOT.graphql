@@ -1,5 +1,8 @@
-mutation CreateOrUpdateNotebookSnapshot($notebookId: ID!, $name: String!) {
-  createOrUpdateSnapshot(notebookId: $notebookId, name: $name) {
+mutation CreateOrUpdateNotebookSnapshot(
+  $notebookId: ID!
+  $snapshotName: String!
+) {
+  createOrUpdateSnapshot(notebookId: $notebookId, snapshotName: $snapshotName) {
     id
     snapshots {
       ...NotebookSnapshot

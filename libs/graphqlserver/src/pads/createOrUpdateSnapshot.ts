@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid';
-import { GraphqlContext, ID, PadSnapshot } from '@decipad/backendtypes';
+import { GraphqlContext, ID, PadRecord } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { snapshot } from '@decipad/services/notebooks';
 import Boom from '@hapi/boom';
@@ -8,9 +8,9 @@ import { isAuthenticatedAndAuthorized } from '../authorization';
 
 export const createOrUpdateSnapshot = async (
   _: unknown,
-  { notebookId, name }: { notebookId: ID; name: string },
+  { notebookId, snapshotName }: { notebookId: ID; snapshotName: string },
   context: GraphqlContext
-): Promise<PadSnapshot> => {
+): Promise<PadRecord> => {
   const resource = `/pads/${notebookId}`;
   await isAuthenticatedAndAuthorized(resource, context, 'WRITE');
 
@@ -33,7 +33,7 @@ export const createOrUpdateSnapshot = async (
       createdAt: timestamp(),
       updatedAt: timestamp(),
       docsync_id: notebookId,
-      name,
+      snapshotName,
       ...snapshotData,
     };
   } else {

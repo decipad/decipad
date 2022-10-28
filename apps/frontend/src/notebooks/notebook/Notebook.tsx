@@ -41,7 +41,6 @@ const Notebook: FC = () => {
     error,
     notebook,
     initialState,
-    publishedState,
     connectionParams,
     hasLocalChanges,
     hasUnpublishedChanges,
@@ -124,7 +123,7 @@ const Notebook: FC = () => {
               readOnly={isReadOnly}
               secret={secret}
               connectionParams={connectionParams}
-              initialState={isReadOnly ? publishedState : initialState}
+              initialState={initialState}
               onEditor={setEditor}
               onDocsync={setDocsync}
               checklistState={checklistState}

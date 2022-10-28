@@ -51,7 +51,7 @@ export default gql`
   }
 
   type PadSnapshot {
-    name: String!
+    snapshotName: String!
     createdAt: DateTime
     updatedAt: DateTime
     data: String
@@ -59,7 +59,7 @@ export default gql`
   }
 
   extend type Query {
-    getPadById(id: ID!): Pad
+    getPadById(id: ID!, snapshotName: String): Pad
     pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
   }
 
@@ -105,7 +105,7 @@ export default gql`
 
     unshareNotebookWithSecret(id: ID!, secret: String!): Boolean
 
-    createOrUpdateSnapshot(notebookId: ID!, name: String!): Pad!
+    createOrUpdateSnapshot(notebookId: ID!, snapshotName: String!): Pad!
   }
 
   extend type Subscription {
