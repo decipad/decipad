@@ -100,9 +100,10 @@ export interface NotebookStateProps {
   canRedo: boolean;
   readOnly: boolean;
   saved: boolean;
+  isOffline: boolean;
 }
 
-const getText = (readOnly: boolean, saved: boolean) => {
+const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
   if (readOnly) {
     return (
       <>
@@ -117,6 +118,9 @@ const getText = (readOnly: boolean, saved: boolean) => {
     );
   }
   if (!saved) {
+    if (isOffline) {
+      return <p>You are offline 📡</p>;
+    }
     return <p>Notebook is being saved ⌛</p>;
   }
   return <p>Published and saved 🤝</p>;
@@ -130,6 +134,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
   canRedo,
   readOnly,
   saved,
+  isOffline,
 }) => {
   return (
     <div
@@ -171,7 +176,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
         })}
       >
         <div css={[p12Medium, { maxWidth: '200px' }]}>
-          {getText(readOnly, saved)}
+          {getText(readOnly, saved, isOffline)}
         </div>
       </Tooltip>
     </div>
