@@ -125,9 +125,9 @@ const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
     return <p>You are off-line</p>;
   }
   if (!saved) {
-    return <p>Notebook is being saved ⌛</p>;
+    return <p>Notebook is being saved</p>;
   }
-  return <p>Published and saved 🤝</p>;
+  return <p>Published and saved</p>;
 };
 
 export const NotebookState: FC<NotebookStateProps> = ({
