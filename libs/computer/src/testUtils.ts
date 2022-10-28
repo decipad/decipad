@@ -1,13 +1,14 @@
 import { formatError } from '@decipad/format';
 import Fraction from '@decipad/fraction';
 import { astNode, parseBlock, parseStatementOrThrow } from '@decipad/language';
-import { AST } from '.';
+import { AST, prettyPrintAST } from '.';
 import {
   ComputePanic,
   ComputeResponse,
   IdentifiedBlock,
   IdentifiedError,
   IdentifiedResult,
+  ProgramBlock,
 } from './types';
 
 export const testBlocks = (...blocks: (AST.Block | string)[]): AST.Block[] => {
@@ -55,6 +56,13 @@ export const programContainingError = testBlocks(
 export function getIdentifiedBlocks(...sources: string[]) {
   return sources.map((source, i) => getIdentifiedBlock(source, i));
 }
+
+export const prettyPrintProgramBlock = (block: ProgramBlock) => {
+  if (block.type === 'identified-block') {
+    return prettyPrintAST(block.block);
+  }
+  return `Syntax error: ${block.error?.message}`;
+};
 
 export function getIdentifiedBlock(
   source: string,

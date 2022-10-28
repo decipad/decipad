@@ -1,17 +1,10 @@
-import { getOnly } from '@decipad/utils';
 import { createProgramFromMultipleStatements } from './parseUtils';
-import { IdentifiedBlock, Program } from '../types';
-import { prettyPrintAST } from '..';
+import { Program } from '../types';
+import { prettyPrintProgramBlock } from '../testUtils';
 
 it('creates multiple statements for legacy multi-statement usage', () => {
   const prettyPrint = (p: Program) =>
-    p.map((block) => {
-      if (block.type === 'identified-block') {
-        const node = getOnly((block as IdentifiedBlock).block.args);
-        return prettyPrintAST(node);
-      }
-      return `Syntax error: ${block.error?.message}`;
-    });
+    p.map((block) => prettyPrintProgramBlock(block));
 
   expect(prettyPrint(createProgramFromMultipleStatements('1\n2')))
     .toMatchInlineSnapshot(`
