@@ -122,7 +122,7 @@ const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
     );
   }
   if (isOffline) {
-    return <p>You are offline 📡</p>;
+    return <p>You are off-line</p>;
   }
   if (!saved) {
     return <p>Notebook is being saved ⌛</p>;
