@@ -50,6 +50,7 @@ const footerStyles = css(
 
 const resultStyles = css({
   marginTop: '8px',
+  transform: 'translateX(-20px)', // hack
 });
 
 const styles = (top: boolean) =>
@@ -195,7 +196,7 @@ export const AutoCompleteMenu = ({
         contentEditable={false}
         role="menu"
         aria-orientation="vertical"
-        css={[styles(top), isResult ? resultStyles : null]}
+        css={[styles(top), isResult && resultStyles]}
       >
         <div
           css={[
