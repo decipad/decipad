@@ -6,11 +6,8 @@ import {
   SmartRefElement,
 } from '@decipad/editor-types';
 import {
-  getEndPoint,
   getNextNode,
   getNodeString,
-  getPreviousNode,
-  getStartPoint,
   insertNodes,
   insertText,
   isElement,
@@ -20,8 +17,6 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Location, Path, Point, Range } from 'slate';
-
-const tokenTypesAllowed = ['identifier', 'number'];
 
 export const normalizeSmartRefs = (
   node: MyNode,
@@ -44,7 +39,7 @@ export const normalizeSmartRefs = (
   }
   // smart ref
   if (node.type === ELEMENT_SMART_REF) {
-    return handleSmartRefNode(node, path, editor, namesToIds, idsToNames);
+    return handleSmartRefNode(node, path, editor, idsToNames);
   }
 
   return false;
@@ -54,7 +49,6 @@ const handleSmartRefNode = (
   node: SmartRefElement,
   path: Path,
   editor: MyEditor,
-  namesToIds: { [name: string]: string },
   idsToNames: { [blockId: string]: string }
 ) => {
   const curName = idsToNames[node.blockId];
@@ -77,74 +71,6 @@ const handleSmartRefNode = (
         removeNodes(editor, { at: path });
       });
       return true;
-    }
-
-    const nextToken = nextTokens[0];
-
-    if (nextToken) {
-      const nodeStartPoint = getStartPoint(editor, path);
-      const tokenEndPoint = {
-        path: nextPath,
-        offset: nextToken.offset + nextToken.text.length,
-      };
-
-      if (tokenTypesAllowed.includes(nextToken.type || '')) {
-        const newText = curName + nextToken.text;
-        const blockId = namesToIds[newText];
-        const textRange = { anchor: nodeStartPoint, focus: tokenEndPoint };
-        const notInside =
-          !editor.selection || !Range.intersection(editor.selection, textRange);
-
-        // smart ref name char + following chars match another var name
-        // replace current smart ref with another
-        if (blockId && notInside) {
-          replaceTextWithSmartRef(editor, textRange, blockId);
-          removeNodes(editor, { at: path });
-          return true;
-        }
-        // no match, replace smart ref with text
-        insertText(editor, newText, { at: textRange });
-        return true;
-      }
-    }
-  }
-
-  const prevEntry = getPreviousNode(editor, { at: path });
-  if (prevEntry) {
-    const [prevNode, prevPath] = prevEntry;
-    const prevNodeStr = getNodeString(prevNode);
-    const tokens = tokenize(prevNodeStr);
-    const prevToken = tokens[tokens.length - 1];
-
-    if (prevToken) {
-      const nodeEndPoint = getEndPoint(editor, path);
-      const tokenStartPoint = {
-        path: prevPath,
-        offset: prevToken.offset,
-      };
-
-      if (tokenTypesAllowed.includes(prevToken.type || '')) {
-        const newText = prevToken.text + curName;
-        const blockId = namesToIds[newText];
-        const textRange = { focus: nodeEndPoint, anchor: tokenStartPoint };
-        const notInside =
-          !editor.selection || !Range.intersection(editor.selection, textRange);
-
-        // smart ref name char + following chars match another var name
-        // replace current smart ref with another
-        if (blockId && notInside) {
-          replaceTextWithSmartRef(editor, textRange, blockId);
-          removeNodes(editor, { at: path });
-          return true;
-        }
-        // no match, replace smart ref with text
-        const tokenEndPoint = {
-          path: tokenStartPoint.path,
-          offset: tokenStartPoint.offset + prevToken.text.length,
-        };
-        smartRefToText(editor, path, newText, tokenEndPoint);
-        return true;
-      }
     }
   }
   return false;
@@ -216,5 +142,4 @@ const replaceTextWithSmartRef = (
   insertNodes(editor, [{ text: '' }, smartRef, { text: '' }], {
     at: textRange,
   });
-  // setSelection(editor, { focus: point, anchor: point });
 };

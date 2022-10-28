@@ -26,35 +26,6 @@ describe('normalize smart refs', () => {
       .length;
     expect(newSrCount).toBe(1); // no new smart refs
   });
-
-  it('creates new bigger smart ref if text after matches a bigger name', async () => {
-    await createCalculationBlockBelow('var2 = 20');
-    await page.keyboard.press('Enter');
-    await createCalculationBlockBelow('z = var ');
-
-    const smartRef = (await page.$$('span[data-slate-node="element"]')).pop();
-    const text = await smartRef!.textContent();
-    expect(cleanText(text)).toBe('var');
-
-    await keyPress('Backspace');
-    await page.keyboard.type('2 ');
-    const newSmartRef = (
-      await page.$$('span[data-slate-node="element"]')
-    ).pop();
-    const newText = await newSmartRef!.textContent();
-    expect(cleanText(newText)).toBe('var2');
-  });
-
-  it('removes smart ref if text after does not match a bigger name', async () => {
-    await createCalculationBlockBelow('w = var ');
-    const srCount = (await page.$$('span[data-slate-node="element"]')).length;
-
-    await keyPress('Backspace');
-    await page.keyboard.type('3 ');
-    const newSrCount = (await page.$$('span[data-slate-node="element"]'))
-      .length;
-    expect(srCount - newSrCount).toBe(1);
-  });
 });
 
 describe('deleting smart refs', () => {
