@@ -26,7 +26,7 @@ const testProgram = getIdentifiedBlocks(
 );
 let computer: Computer;
 beforeEach(() => {
-  computer = new Computer({ requestDebounceMs: 1 });
+  computer = new Computer({ requestDebounceMs: 0 });
 });
 
 const computeOnTestComputer = async (req: ComputeRequestWithExternalData) => {
@@ -221,7 +221,7 @@ describe('uses previous value', () => {
 it('can reset itself', async () => {
   // Make the cache dirty
   await computer.pushCompute({ program: testProgram });
-  await timeout(200); // give time to compute
+  await timeout(0); // give time to compute
   expect(computer.results.getValue().blockResults).not.toEqual({});
 
   computer.reset();
@@ -299,12 +299,11 @@ describe('tooling data', () => {
   it('can get a statement', () => {
     computeOnTestComputer({ program: getIdentifiedBlocks('1 + 1') });
 
-    expect(computer.getStatement('block-0', 0)?.args[1]).toMatchObject({
+    expect(computer.getStatement('block-0')?.args[1]).toMatchObject({
       type: 'function-call',
     });
 
-    expect(computer.getStatement('block-0', 999)).toEqual(null);
-    expect(computer.getStatement('block-1', 0)).toEqual(null);
+    expect(computer.getStatement('block-1')).toEqual(undefined);
   });
 });
 
@@ -411,6 +410,17 @@ describe('getVarBlockId$', () => {
   });
 });
 
+it('can get a result by var', async () => {
+  computer.pushCompute({
+    program: getIdentifiedBlocks('Foo = 420'),
+  });
+  await timeout(0);
+
+  expect(computer.getVarResult$.get('Foo')?.variableName).toMatchInlineSnapshot(
+    `"Foo"`
+  );
+});
+
 it('can get a defined symbol, in block', async () => {
   await computeOnTestComputer({
     program: getIdentifiedBlocks('C = 1', 'C + 2 + A'),
@@ -429,7 +439,7 @@ it('can stream imperative errors', async () => {
 
   computer.imperativelySetParseError('1', { elementId: '1', error: 'err' });
 
-  await timeout(1);
+  await timeout(0);
 
   expect(error).toMatchInlineSnapshot(`
     Object {
@@ -439,7 +449,7 @@ it('can stream imperative errors', async () => {
   `);
 
   computer.imperativelyUnsetParseError('1');
-  await timeout(1);
+  await timeout(0);
   expect(error).toEqual(undefined);
 });
 

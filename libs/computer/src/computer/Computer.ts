@@ -355,12 +355,12 @@ export class Computer {
     this.wireRequestsToResults();
   }
 
-  getStatement(blockId: string, statementIndex: number): AST.Statement | null {
+  getStatement(blockId: string): AST.Statement | undefined {
     const block = this.latestProgram.find(
       (block) => block.id === blockId
     )?.block;
 
-    return block?.args[statementIndex] ?? null;
+    return block?.args[0];
   }
 
   getAvailableIdentifier(prefix: string, start: number): string {
