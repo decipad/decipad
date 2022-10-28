@@ -2,6 +2,7 @@ import { nanoid } from 'nanoid';
 import { GraphqlContext, ID, PadSnapshot } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { snapshot } from '@decipad/services/notebooks';
+import Boom from '@hapi/boom';
 import timestamp from '../utils/timestamp';
 import { isAuthenticatedAndAuthorized } from '../authorization';
 
@@ -33,16 +34,23 @@ export const createOrUpdateSnapshot = async (
       updatedAt: timestamp(),
       docsync_id: notebookId,
       name,
-      data: snapshotData,
+      ...snapshotData,
     };
   } else {
-    existingSnapshot.data = snapshotData;
+    existingSnapshot.data = snapshotData.data;
+    existingSnapshot.version = snapshotData.version;
     existingSnapshot.updatedAt = timestamp();
   }
 
   await data.docsyncsnapshots.put(existingSnapshot);
 
-  return existingSnapshot;
+  const pad = await data.pads.get({ id: notebookId });
+
+  if (!pad) {
+    throw Boom.notFound();
+  }
+
+  return pad;
 };
 
 export const getSnapshots = async ({ notebookId }: { notebookId: ID }) => {

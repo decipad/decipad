@@ -230,8 +230,8 @@ export const useNotebookStateAndActions = ({
     initialState: notebook?.initialState ?? undefined,
     publishedState: notebook?.snapshots?.[0]?.data ?? undefined,
     hasUnpublishedChanges: !(
-      notebook?.snapshots?.[0]?.data &&
-      docsync?.equals(notebook?.snapshots?.[0]?.data)
+      notebook?.snapshots?.[0]?.version &&
+      docsync?.equals(notebook?.snapshots?.[0]?.version)
     ),
 
     duplicate,

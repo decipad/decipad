@@ -55,6 +55,7 @@ export default gql`
     createdAt: DateTime
     updatedAt: DateTime
     data: String
+    version: String
   }
 
   extend type Query {
@@ -104,7 +105,7 @@ export default gql`
 
     unshareNotebookWithSecret(id: ID!, secret: String!): Boolean
 
-    createOrUpdateSnapshot(notebookId: ID!, name: String!): PadSnapshot
+    createOrUpdateSnapshot(notebookId: ID!, name: String!): Pad!
   }
 
   extend type Subscription {

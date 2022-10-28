@@ -3,6 +3,7 @@ fragment NotebookSnapshot on PadSnapshot {
   createdAt
   updatedAt
   data
+  version
 }
 
 fragment EditorNotebook on Pad {
