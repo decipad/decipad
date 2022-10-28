@@ -371,12 +371,10 @@ class WebsocketProvider
           }
         }
       }, resyncInterval);
-
-      this._onOfflineOnlineStatusChange =
-        this._onOfflineOnlineStatusChange.bind(this);
-      global.addEventListener('online', this._onOfflineOnlineStatusChange);
-      global.addEventListener('offline', this._onOfflineOnlineStatusChange);
     }
+
+    global.addEventListener('online', this._onOfflineOnlineStatusChange);
+    global.addEventListener('offline', this._onOfflineOnlineStatusChange);
 
     this._updateHandler = this._updateHandler.bind(this);
     this._beforeUnloadHandler = this._beforeUnloadHandler.bind(this);
@@ -490,7 +488,7 @@ class WebsocketProvider
     );
   }
 
-  private _onOfflineOnlineStatusChange() {
+  private _onOfflineOnlineStatusChange = () => {
     // if the navigator turns offline, we need to close the websocket so that
     // we know the messages are not being able to be sent
     if (!navigator.onLine && this.ws && (this.ws.CONNECTING || this.ws?.OPEN)) {
@@ -502,7 +500,7 @@ class WebsocketProvider
         console.warn('Error closing websocket:', err);
       }
     }
-  }
+  };
 
   get synced(): boolean {
     return this._synced;
