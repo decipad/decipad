@@ -198,11 +198,19 @@ export const AutoCompleteMenu = ({
         aria-orientation="vertical"
         css={[styles(top), isResult ? resultStyles : null]}
       >
-        <div css={mainStyles}>
+        <div
+          css={[
+            mainStyles,
+            allItems.length > 5 && {
+              height: '200px',
+              overflowY: 'scroll',
+            },
+          ]}
+        >
           {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
             matchingItems.length ? (
               <AutoCompleteMenuGroup key={i} {...group}>
-                {matchingItems.slice(0, 5).map(({ ...item }) => (
+                {matchingItems.map(({ ...item }) => (
                   <AutoCompleteMenuItem
                     {...item}
                     key={item.identifier}
