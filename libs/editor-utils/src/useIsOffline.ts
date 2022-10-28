@@ -3,8 +3,13 @@ import { useCallback, useEffect, useState } from 'react';
 export const useIsOffline = () => {
   const [isOffline, setIsOffline] = useState(false);
 
-  const handleOfflineStatusChange = useCallback(() => {
-    setIsOffline(!navigator.onLine);
+  const handleOfflineStatusChange = useCallback(async () => {
+    if (!navigator.onLine) {
+      const resp = await fetch(window.location.href);
+      setIsOffline(!resp.ok);
+    } else {
+      setIsOffline(false);
+    }
   }, []);
 
   useEffect(() => {

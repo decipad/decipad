@@ -1,9 +1,9 @@
+import { FC, useState, useEffect, useCallback } from 'react';
+import { BehaviorSubject, debounceTime } from 'rxjs';
 import { useTEditorState } from '@decipad/editor-types';
 import { useIsOffline } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { NotebookState as UINotebookState } from '@decipad/ui';
-import { FC, useCallback, useEffect, useState } from 'react';
-import { BehaviorSubject, debounceTime } from 'rxjs';
 
 interface NotebookStateProps {
   isSavedRemotely: BehaviorSubject<boolean>;
