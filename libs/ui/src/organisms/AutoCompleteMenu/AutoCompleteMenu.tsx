@@ -50,7 +50,6 @@ const footerStyles = css(
 
 const resultStyles = css({
   marginTop: '8px',
-  width: '100%',
 });
 
 const styles = (top: boolean) =>
