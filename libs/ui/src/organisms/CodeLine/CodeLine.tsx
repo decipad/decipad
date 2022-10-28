@@ -26,22 +26,23 @@ const highlightedLineStyles = {
 
 const wiggle = keyframes`20% {
     box-shadow:  inset -5px 0 5px 0 rgba(0,0,0,.4);
-    transform: rotate(7deg);
+    transform: rotate(3deg);
+    transform-origin: center center;
   }
 
   40% {
     box-shadow:  inset -11px 0 5px 0 rgba(0,0,0,.4);
-    transform: rotate(-14deg);
+    transform: rotate(-7deg);
   }
 
   60% {
     box-shadow:  inset -5px 0 5px 0 rgba(0,0,0,.4);
-    transform: rotate(4deg);
+    transform: rotate(2deg);
   }
 
   80% {
     box-shadow:  inset -8px 0 5px 0 rgba(0,0,0,.4);
-    transform: rotate(-2deg);
+    transform: rotate(-1deg);
   }
 
   100% {
@@ -51,23 +52,23 @@ const wiggle = keyframes`20% {
 `;
 
 const antiwiggle = keyframes`20% {
-    transform: translateX(4px) rotate(-7deg);
+    transform:  rotate(-3deg);
   }
 
   40% {
-    transform: translateX(-8px)  rotate(14deg);
+    transform:   rotate(7deg);
   }
 
   60% {
-    transform: translateX(2px)  rotate(-4deg);
+    transform:   rotate(-2deg);
   }
 
   80% {
-    transform: translateX(-1px)  rotate(2deg);
+    transform:   rotate(1deg);
   }
 
   100% {
-    transform: translateX(0px) rotate(0deg);
+    transform:  rotate(0deg);
   }
 `;
 
@@ -161,12 +162,12 @@ const placeholderStyles = css(codeStyles, {
 const inlineResultStyles = css(p14Regular, {
   ':empty': { display: 'none' },
   ':hover': {
-    animation: `${antiwiggle} 1s ease-in-out`,
+    animation: `${antiwiggle} 0.5s ease-in-out`,
   },
 
   ':hover:after': {
     backgroundColor: 'blue',
-    animation: `${wiggle} 1s ease-in-out`,
+    animation: `${wiggle} 0.5s ease-in-out`,
   },
 
   overflow: 'hidden',

@@ -49,8 +49,10 @@ const footerStyles = css(
 );
 
 const resultStyles = css({
+  display: 'block',
+  maxWidth: '237px',
+  minWidth: '149px',
   marginTop: '8px',
-  transform: 'translateX(-20px)', // hack
 });
 
 const styles = (top: boolean) =>
