@@ -24,7 +24,8 @@ const highlightedLineStyles = {
   borderColor: cssVar('strongerHighlightColor'),
 };
 
-const wiggle = keyframes`20% {
+const wiggle = keyframes`
+  20% {
     box-shadow:  inset -5px 0 5px 0 rgba(0,0,0,.4);
     transform: rotate(3deg);
     transform-origin: center center;
