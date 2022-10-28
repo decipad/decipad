@@ -11,6 +11,8 @@ import {
   orange300,
   p12Bold,
   p12Medium,
+  red100,
+  red300,
 } from '../../primitives';
 import { CurvedArrow } from '../../icons/CurvedArrow/CurvedArrow';
 import { CircularArrow } from '../../icons';
@@ -56,7 +58,7 @@ const revertChangesStyles = css([
   p12Bold,
 ]);
 
-type State = 'saved' | 'unsaved';
+type State = 'saved' | 'unsaved' | 'offline';
 
 const getColour = (
   state: State
@@ -66,6 +68,8 @@ const getColour = (
       return { background: brand100.rgb, foreground: brand600.rgb };
     case 'unsaved':
       return { background: orange100.rgb, foreground: orange300.rgb };
+    case 'offline':
+      return { background: red100.rgb, foreground: red300.rgb };
   }
 };
 
@@ -166,7 +170,9 @@ export const NotebookState: FC<NotebookStateProps> = ({
       <Tooltip
         trigger={
           <div
-            css={stateStyles(readOnly || !saved ? 'unsaved' : 'saved')}
+            css={stateStyles(
+              isOffline ? 'offline' : readOnly || !saved ? 'unsaved' : 'saved'
+            )}
           ></div>
         }
         side="top"
