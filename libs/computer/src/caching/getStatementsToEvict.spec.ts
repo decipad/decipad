@@ -16,16 +16,16 @@ describe('findSymbolErrors', () => {
 
     expect(
       findSymbolErrors(testBlocks('A = 1', 'Unrelated = 2', 'A = 4'))
-    ).toEqual(new Set(['var:A']));
+    ).toEqual(new Set(['A']));
 
     expect(findSymbolErrors(testBlocks('A = 0', 'A = 1'))).toEqual(
-      new Set(['var:A'])
+      new Set(['A'])
     );
   });
 
   it('finds symbols which are being used before being assigned', () => {
     expect(findSymbolErrors(testBlocks('A = B', 'B = 1'))).toEqual(
-      new Set(['var:B'])
+      new Set(['B'])
     );
   });
 
@@ -78,15 +78,15 @@ describe('findSymbolsAffectedByChange', () => {
   it('finds symbols in changed blocks', () => {
     expect(
       findSymbolsAffectedByChange(testBlocks('A = 1'), testBlocks('B = 1'))
-    ).toEqual(new Set(['var:A', 'var:B']));
+    ).toEqual(new Set(['A', 'B']));
 
     expect(
       findSymbolsAffectedByChange(testBlocks('A = 1'), testBlocks())
-    ).toEqual(new Set(['var:A']));
+    ).toEqual(new Set(['A']));
 
     expect(
       findSymbolsAffectedByChange(testBlocks(), testBlocks('A = 1'))
-    ).toEqual(new Set(['var:A']));
+    ).toEqual(new Set(['A']));
   });
 });
 

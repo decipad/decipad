@@ -49,7 +49,7 @@ import type {
   UserParseError,
   ProgramBlock,
 } from '../types';
-import { getDefinedSymbol, getGoodBlocks, symbolToVarName } from '../utils';
+import { getDefinedSymbol, getGoodBlocks } from '../utils';
 import { ComputationRealm } from './ComputationRealm';
 import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
@@ -124,8 +124,7 @@ export class Computer {
       if (varName === getExprRef(p.id)) {
         return true;
       } else if (p.type === 'identified-block' && p.block.args.length > 0) {
-        const symbol = getDefinedSymbol(p.block.args[0]);
-        return symbol === `var:${mainIdentifier}`;
+        return getDefinedSymbol(p.block.args[0]) === mainIdentifier;
       } else {
         return false;
       }
@@ -159,10 +158,8 @@ export class Computer {
       if (firstNode) {
         const symbol = getDefinedSymbol(firstNode);
         if (symbol) {
-          const name = symbolToVarName(symbol);
-
-          if (!this.automaticallyGeneratedNames.has(name)) {
-            return name;
+          if (!this.automaticallyGeneratedNames.has(symbol)) {
+            return symbol;
           }
         }
       }

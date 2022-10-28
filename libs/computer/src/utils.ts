@@ -36,26 +36,21 @@ export const getDefinedSymbol = (
 ) => {
   switch (stmt.type) {
     case 'function-definition':
-      return `fn:${getIdentifierString(stmt.args[0])}`;
     case 'assign':
-      return `var:${getIdentifierString(stmt.args[0])}`;
     case 'categories':
-      return `var:${getIdentifierString(stmt.args[0])}`;
+      return getIdentifierString(stmt.args[0]);
     case 'matrix-assign':
       return findIncrementalDefinitions
-        ? `var:${getIdentifierString(stmt.args[0])}`
+        ? getIdentifierString(stmt.args[0])
         : null;
     case 'table-column-assign':
       return findIncrementalDefinitions
-        ? `var:${getIdentifierString(stmt.args[0])}`
+        ? getIdentifierString(stmt.args[0])
         : null;
     default:
       return null;
   }
 };
-
-export const symbolToVarName = (varName: string) =>
-  varName.split(':').pop() ?? '';
 
 export const getGoodBlocks = (parsed: ProgramBlock[]) =>
   parsed.flatMap((b) => {
@@ -63,18 +58,12 @@ export const getGoodBlocks = (parsed: ProgramBlock[]) =>
     else return [];
   });
 
-export const getDefinedSymbolAt = (program: AST.Block[], blockId: string) => {
-  const stmt = getStatement(program, blockId);
-
-  return stmt != null ? getDefinedSymbol(stmt) : null;
-};
-
 export const getAllSymbolsDefined = (blocks: AST.Block[]) =>
   blocks.flatMap((block) =>
     block.args.flatMap((statement) => {
       const sym = getDefinedSymbol(statement);
       if (sym != null) return [sym];
-      return [];
+      else return [];
     })
   );
 
@@ -88,26 +77,15 @@ export function* getSymbolsDefinedInBlocks(
   }
 }
 
-export const getReferredSymbol = (node: AST.Node) => {
+const getReferredSymbol = (node: AST.Node) => {
   switch (node.type) {
     case 'ref':
-      return `var:${getIdentifierString(node)}`;
     case 'funcref':
-      return `fn:${getIdentifierString(node)}`;
     case 'externalref':
-      return `externaldata:${getIdentifierString(node)}`;
+      return getIdentifierString(node);
     default:
       return null;
   }
-};
-
-export const parseDefName = (sym: string): ['var' | 'fn', string] => {
-  const [, type, rest] = getDefined(
-    sym.match(/^(var|fn):(.*)$/),
-    'Expected defname to be in the format var:{name} or fn:{name}'
-  );
-
-  return [type as 'var' | 'fn', rest];
 };
 
 export const findSymbolsUsed = (stmt: AST.Statement) => {
