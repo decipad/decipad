@@ -359,5 +359,5 @@ const getIdentifiedBlock = (id: string, source: string) =>
     type: 'identified-block',
     id,
     source,
-    block: getDefined(parseBlock(source).solution),
+    block: getDefined(parseBlock(source, id).solution),
   } as const);
