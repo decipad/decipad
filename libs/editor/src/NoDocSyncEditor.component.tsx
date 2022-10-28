@@ -13,7 +13,7 @@ import { MyValue } from '@decipad/editor-types';
 import { NumberCatalog } from '@decipad/editor-components';
 import { ClientEventsContext } from '@decipad/client-events';
 import { Subject } from 'rxjs';
-import { NumberTooltip, Tooltip } from './components';
+import { Tooltip } from './components';
 import * as configuration from './configuration';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
 import { POPULATE_PLAYGROUND } from './utils/storage';
@@ -73,7 +73,6 @@ export const NoDocSyncEditorInternal: FC = () => {
             >
               <NumberCatalog />
               <Tooltip />
-              <NumberTooltip />
             </Plate>
           </EditorLayout>
         </LoadingFilter>
