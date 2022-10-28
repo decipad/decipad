@@ -126,7 +126,7 @@ const padLinkTextStyles = css(
 
 interface NotebookSharingPopUpProps {
   notebook: { id: string; name: string };
-  hasLocalChanges?: boolean;
+  hasUnpublishedChanges?: boolean;
   isPublished?: boolean;
   onPublish?: () => void;
   onUnpublish?: () => void;
@@ -139,7 +139,7 @@ interface NotebookSharingPopUpProps {
  */
 export const NotebookPublishingPopUp = ({
   notebook,
-  hasLocalChanges = false,
+  hasUnpublishedChanges = false,
   isPublished = false,
   onPublish = noop,
   onUnpublish = noop,
@@ -165,7 +165,7 @@ export const NotebookPublishingPopUp = ({
         type="primaryBrand"
         onClick={() => setShareMenuOpen(!shareMenuOpen)}
       >
-        Share & Publish
+        {isPublished && hasUnpublishedChanges ? 'Republish' : 'Publish'}
       </Button>
 
       <div>
@@ -185,7 +185,7 @@ export const NotebookPublishingPopUp = ({
                       Publish notebook
                     </Button>
                   </>
-                ) : hasLocalChanges ? (
+                ) : hasUnpublishedChanges ? (
                   <>
                     <p css={descriptionStyles}>
                       Your notebook is{' '}
@@ -206,9 +206,9 @@ export const NotebookPublishingPopUp = ({
                     <Button onClick={onUnpublish}>Unpublish</Button>
                   </>
                 )}
-                {hasLocalChanges && isPublished && (
+                {hasUnpublishedChanges && isPublished && (
                   <p css={css(unpublishStyles)} onClick={onUnpublish}>
-                    You can always{' '}
+                    Or click here to{' '}
                     <strong css={css(p13SemiBold)}>Unpublish</strong>
                   </p>
                 )}

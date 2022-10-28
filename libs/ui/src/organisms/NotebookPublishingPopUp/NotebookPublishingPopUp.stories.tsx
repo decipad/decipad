@@ -6,7 +6,7 @@ const args = {
     id: 'nbid',
     name: 'My notebook',
   },
-  hasLocalChanges: false,
+  hasUnpublishedChanges: false,
   isPublished: false,
 };
 
@@ -36,6 +36,6 @@ export const Republish: Story<typeof args> = (props) => (
   <NotebookPublishingPopUp {...props} />
 );
 Republish.args = {
-  hasLocalChanges: true,
+  hasUnpublishedChanges: true,
   isPublished: true,
 };

@@ -81,7 +81,7 @@ export type NotebookTopbarProps = Pick<
   ComponentProps<typeof NotebookAvatars>,
   'usersWithAccess'
 > &
-  Omit<ComponentProps<typeof NotebookPublishingPopUp>, 'hasLocalChanges'> & {
+  ComponentProps<typeof NotebookPublishingPopUp> & {
     permission?: PermissionType | null;
     workspace?: { id: string; name: string } | null;
     onDuplicateNotebook?: () => void;
@@ -97,6 +97,7 @@ export const NotebookTopbar = ({
   usersWithAccess,
   permission,
   hasLocalChanges: hasLocalChanges$,
+  hasUnpublishedChanges,
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
   const { status: sessionStatus } = useSession();
@@ -182,7 +183,7 @@ export const NotebookTopbar = ({
           isWriter ? (
             <NotebookPublishingPopUp
               notebook={notebook}
-              hasLocalChanges={hasLocalChanges}
+              hasUnpublishedChanges={hasUnpublishedChanges}
               {...sharingProps}
             />
           ) : (
