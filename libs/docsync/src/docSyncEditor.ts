@@ -2,7 +2,7 @@ import { CursorEditor, YjsEditor } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { TWebSocketProvider } from '@decipad/y-websocket';
 import EventEmitter from 'events';
-import { Doc as YDoc } from 'yjs';
+import { applyUpdate, Doc as YDoc } from 'yjs';
 import { BehaviorSubject } from 'rxjs';
 import { MyEditor } from '@decipad/editor-types';
 import {
@@ -140,6 +140,23 @@ export function docSyncEditor<E extends MyEditor>(
     isDocSyncEnabled: true,
     markVersion: (version: string) => store.markVersion(version),
     sameVersion: (version: string) => store.sameVersion(version),
+    equals: (data: string) => {
+      // HACK: feels very hack-ish! I dunno why I can't just compare the initialState with this
+      // value, they're both base64 representation of the notebook state up to that point.
+      try {
+        const dataDoc = new YDoc();
+        const update = Buffer.from(data, 'base64');
+        applyUpdate(dataDoc, update);
+        return (
+          JSON.stringify(doc.getArray().toJSON()) ===
+          JSON.stringify(dataDoc.getArray().toJSON())
+        );
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.error('Error comparing versions', err);
+      }
+      return false;
+    },
   });
 
   return useEditor;

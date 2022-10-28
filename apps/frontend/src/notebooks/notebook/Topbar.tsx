@@ -8,6 +8,7 @@ type TopbarProps = {
   readonly notebookId: string;
   readonly notebook: Notebook;
   readonly hasLocalChanges: BehaviorSubject<boolean> | undefined;
+  readonly hasUnpublishedChanges: boolean;
   readonly duplicateNotebook?: () => void;
   readonly removeLocalChanges?: () => void;
   readonly publishNotebook?: () => void;
@@ -18,6 +19,7 @@ const Topbar: FC<TopbarProps> = ({
   notebookId,
   notebook,
   hasLocalChanges,
+  hasUnpublishedChanges,
   duplicateNotebook,
   removeLocalChanges,
   publishNotebook = noop,
@@ -39,6 +41,7 @@ const Topbar: FC<TopbarProps> = ({
       isPublished={notebook.isPublic || undefined}
       onRevertChanges={removeLocalChanges}
       hasLocalChanges={hasLocalChanges}
+      hasUnpublishedChanges={hasUnpublishedChanges}
       onDuplicateNotebook={duplicateNotebook}
       onPublish={publishNotebook}
       onUnpublish={unpublishNotebook}

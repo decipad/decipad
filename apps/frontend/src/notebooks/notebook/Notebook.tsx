@@ -44,6 +44,7 @@ const Notebook: FC = () => {
     publishedState,
     connectionParams,
     hasLocalChanges,
+    hasUnpublishedChanges,
     isReadOnly,
     isPublic,
     icon,
@@ -156,6 +157,7 @@ const Notebook: FC = () => {
               notebookId={notebookId}
               notebook={notebook}
               hasLocalChanges={hasLocalChanges}
+              hasUnpublishedChanges={hasUnpublishedChanges}
               duplicateNotebook={duplicateNotebook}
               removeLocalChanges={removeLocalChanges}
               publishNotebook={publishNotebookWithMetrics}

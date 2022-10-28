@@ -46,6 +46,7 @@ interface UseNotebookStateAndActionsResult {
   connectionParams?: NotebookConnectionParams;
   initialState?: string;
   publishedState?: string;
+  hasUnpublishedChanges: boolean;
 
   duplicate: () => Promise<void>;
   removeLocalChanges: () => Promise<void>;
@@ -228,6 +229,10 @@ export const useNotebookStateAndActions = ({
     connectionParams: notebook?.padConnectionParams,
     initialState: notebook?.initialState ?? undefined,
     publishedState: notebook?.snapshots?.[0]?.data ?? undefined,
+    hasUnpublishedChanges: !(
+      notebook?.snapshots?.[0]?.data &&
+      docsync?.equals(notebook?.snapshots?.[0]?.data)
+    ),
 
     duplicate,
     removeLocalChanges,
