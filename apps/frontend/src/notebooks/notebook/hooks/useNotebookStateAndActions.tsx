@@ -203,10 +203,14 @@ export const useNotebookStateAndActions = ({
     // TODO: this must invalidate the Pad since snapshots are a property of Pad. One way to do
     // this is if the mutation returns a Pad instead of a PadSnapshot. Another way to do it is to
     // programatically invalidate/update cache, either here or in the urql config.
-    createOrUpdateSnapshot({ notebookId, name: SNAPSHOT_NAME }).then(() => {
-      setNotebookPublic(true);
-    });
-  }, [createOrUpdateSnapshot, notebookId, setNotebookPublic]);
+    createOrUpdateSnapshot({ notebookId, name: SNAPSHOT_NAME })
+      .then(() => {
+        return setNotebookPublic(true);
+      })
+      .catch((err) => {
+        toast(`Error publishing notebook: ${(err as Error).message}`, 'error');
+      });
+  }, [createOrUpdateSnapshot, notebookId, setNotebookPublic, toast]);
 
   const unpublishNotebook = useCallback(() => {
     setNotebookPublic(false);
