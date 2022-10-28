@@ -1,7 +1,5 @@
 mutation CreateOrUpdateNotebookSnapshot($notebookId: ID!, $name: String!) {
   createOrUpdateSnapshot(notebookId: $notebookId, name: $name) {
-    name
-    createdAt
-    updatedAt
+    ...NotebookSnapshot
   }
 }

@@ -34,6 +34,7 @@ export default gql`
     icon: String
     padConnectionParams: PadConnectionParams!
     initialState: String
+    snapshots: [PadSnapshot!]!
   }
 
   type PagedPadResult {
@@ -53,7 +54,7 @@ export default gql`
     name: String!
     createdAt: DateTime
     updatedAt: DateTime
-    pad: Pad
+    data: String
   }
 
   extend type Query {

@@ -28,7 +28,7 @@ import { accessTokenFor } from '../utils/accessTokenFor';
 import { duplicatePad } from './duplicatePad';
 import { setPadPublic } from './setPadPublic';
 import { importPad } from './importPad';
-import { createOrUpdateSnapshot } from './createOrUpdateSnapshot';
+import { createOrUpdateSnapshot, getSnapshots } from './createOrUpdateSnapshot';
 
 const padResource = Resource({
   resourceTypeName: 'pads',
@@ -172,6 +172,12 @@ const resolvers = {
       return initialState
         ? Buffer.from(initialState).toString('base64')
         : undefined;
+    },
+
+    async snapshots(pad: PadRecord) {
+      return getSnapshots({
+        notebookId: pad.id,
+      });
     },
   },
 

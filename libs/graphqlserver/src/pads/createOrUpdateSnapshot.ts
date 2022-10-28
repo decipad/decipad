@@ -44,3 +44,16 @@ export const createOrUpdateSnapshot = async (
 
   return existingSnapshot;
 };
+
+export const getSnapshots = async ({ notebookId }: { notebookId: ID }) => {
+  const data = await tables();
+  return (
+    await data.docsyncsnapshots.query({
+      IndexName: 'byDocsyncId',
+      KeyConditionExpression: 'docsync_id = :docsync_id',
+      ExpressionAttributeValues: {
+        ':docsync_id': notebookId,
+      },
+    })
+  ).Items;
+};

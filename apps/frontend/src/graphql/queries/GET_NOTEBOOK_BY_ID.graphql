@@ -1,3 +1,10 @@
+fragment NotebookSnapshot on PadSnapshot {
+  name
+  createdAt
+  updatedAt
+  data
+}
+
 fragment EditorNotebook on Pad {
   id
   name
@@ -22,6 +29,9 @@ fragment EditorNotebook on Pad {
     token
   }
   initialState
+  snapshots {
+    ...NotebookSnapshot
+  }
 }
 
 query GetNotebookById($id: ID!) {
