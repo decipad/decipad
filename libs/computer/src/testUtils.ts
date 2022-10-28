@@ -1,6 +1,7 @@
 import { formatError } from '@decipad/format';
 import Fraction from '@decipad/fraction';
 import { astNode, parseBlock, parseStatementOrThrow } from '@decipad/language';
+import { getOnly } from '@decipad/utils';
 import { AST, prettyPrintAST } from '.';
 import {
   ComputePanic,
@@ -59,7 +60,7 @@ export function getIdentifiedBlocks(...sources: string[]) {
 
 export const prettyPrintProgramBlock = (block: ProgramBlock) => {
   if (block.type === 'identified-block') {
-    return prettyPrintAST(block.block);
+    return prettyPrintAST(getOnly(block.block.args));
   }
   return `Syntax error: ${block.error?.message}`;
 };
