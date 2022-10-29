@@ -4,7 +4,7 @@ import { cssVar } from '../../primitives';
 export interface CurvedArrowProps {
   direction: 'left' | 'right';
   active: boolean;
-  title: string;
+  title?: string;
 }
 
 export const CurvedArrow = ({

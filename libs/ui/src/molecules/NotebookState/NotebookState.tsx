@@ -183,6 +183,11 @@ export const NotebookState: FC<NotebookStateProps> = ({
   saved,
   isOffline,
 }) => {
+  const state = isOffline
+    ? 'offline'
+    : readOnly || !saved
+    ? 'unsaved'
+    : 'saved';
   return (
     <div
       css={[
@@ -225,13 +230,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
         </button>
       )}
       <Tooltip
-        trigger={
-          <div
-            css={stateStyles(
-              isOffline ? 'offline' : readOnly || !saved ? 'unsaved' : 'saved'
-            )}
-          ></div>
-        }
+        trigger={<div aria-label={state} css={stateStyles(state)}></div>}
         side="top"
         wrapperStyles={css({
           marginRight: '16px',
