@@ -5,6 +5,7 @@ import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
 import { DragHandle } from '../../icons/index';
 import { TableHeaderRow, TableRow } from '../../molecules';
+import { cssVar } from '../../primitives';
 import { table } from '../../styles';
 import {
   defaultMaxRows,
@@ -185,15 +186,24 @@ export const TableResult = ({
                         css={{
                           display: 'none',
                           position: 'absolute',
-                          top: 4,
+                          top: 8,
                           right: 4,
                           zIndex: 1,
+                          height: 18,
+                          width: 18,
+                          borderRadius: 6,
+                          ':hover': {
+                            background: cssVar('highlightColor'),
+                          },
                         }}
                       >
                         <button
                           css={{
                             width: '8px',
-                            position: 'sticky',
+                            height: 9,
+                            transform: 'translateY(50%)',
+                            display: 'block',
+                            margin: 'auto',
                             cursor: 'grab',
                           }}
                         >
