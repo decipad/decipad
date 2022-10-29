@@ -40,11 +40,11 @@ const gridStyles = once(() =>
 const dragHandleStyles = css({
   gridArea: 'handle',
   cursor: 'grab',
-  width: '16px',
-  padding: '4px',
-  borderRadius: '2px',
+  width: '18px',
+  height: '18px',
+  borderRadius: '6px',
+  padding: '5px',
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-
   ':hover': {
     background: cssVar('highlightColor'),
   },
