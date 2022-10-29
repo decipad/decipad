@@ -5,10 +5,10 @@ import { MenuItem, Tooltip } from '../../atoms';
 import { DragHandle, Trash } from '../../icons/index';
 import {
   cssVar,
-  setCssVar,
   mouseMovingOverTransitionDelay,
   p12Bold,
   p12Regular,
+  setCssVar,
   shortAnimationDuration,
 } from '../../primitives';
 import { editorLayout } from '../../styles';
@@ -41,6 +41,7 @@ const dragHandleStyles = css({
   gridArea: 'handle',
   cursor: 'grab',
   width: '16px',
+  padding: '4px',
   borderRadius: '2px',
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 

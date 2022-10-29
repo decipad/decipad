@@ -5,8 +5,8 @@ import { MenuItem } from '../../atoms';
 import { Crown, DragHandle } from '../../icons/index';
 import {
   cssVar,
-  setCssVar,
   mouseMovingOverTransitionDelay,
+  setCssVar,
   shortAnimationDuration,
 } from '../../primitives';
 import { editorLayout } from '../../styles';
@@ -35,7 +35,7 @@ const dragHandleStyles = css({
   width: '16px',
   borderRadius: '2px',
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-
+  padding: '4px',
   ':hover': {
     background: cssVar('highlightColor'),
   },

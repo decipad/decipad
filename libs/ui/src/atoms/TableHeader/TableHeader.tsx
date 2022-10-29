@@ -56,8 +56,8 @@ const childrenWrapperStyles = css({
 });
 
 const dragHandleStyles = css({
-  width: '12px',
-  height: '14px',
+  width: '7px',
+  height: '7px',
   pointerEvents: 'all',
   marginTop: '-1px',
   'svg > rect': {

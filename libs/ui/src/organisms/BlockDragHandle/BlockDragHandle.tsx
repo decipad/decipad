@@ -5,12 +5,12 @@ import { FC, useCallback, useState } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
 import {
   Delete,
-  Hide,
-  Show,
   DragHandle,
-  Plus,
   Duplicate,
+  Hide,
   Link,
+  Plus,
+  Show,
 } from '../../icons';
 import { MenuList } from '../../molecules';
 import { cssVar, p12Bold, p12Regular, setCssVar } from '../../primitives';
@@ -100,15 +100,16 @@ export const BlockDragHandle = ({
     onDelete !== false && onChangeMenuOpen(!menuOpen);
   }, [menuOpen, onChangeMenuOpen, onDelete]);
 
+  const showHidden = showEyeLabel && !isHovered;
   const menuButton = (
     <button
       data-testid="drag-handle"
       onMouseEnter={setHovered}
       onMouseLeave={setNotHovered}
       onClick={onClick}
-      css={handleStyle}
+      css={[handleStyle, !showHidden && css({ padding: '4px' })]}
     >
-      {showEyeLabel && !isHovered ? <EyeLabel /> : <DragHandle />}
+      {showHidden ? <EyeLabel /> : <DragHandle />}
     </button>
   );
 
