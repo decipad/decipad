@@ -232,6 +232,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
       <Tooltip
         trigger={<div aria-label={state} css={stateStyles(state)}></div>}
         side="top"
+        hoverOnly
         wrapperStyles={css({
           marginRight: '16px',
           borderRadius: '8px',
