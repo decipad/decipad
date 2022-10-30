@@ -16,8 +16,8 @@ export const UpdatesHandler = () => {
   const onUpdateFound = useCallback(() => {
     if (!foundUpdate) {
       setFoundUpdate(true);
-      toast(<UpdatePrompt onReload={onReload} />, 'warning', {
-        autoDismiss: false,
+      toast(<UpdatePrompt onReload={onReload} />, 'info', {
+        autoDismiss: true,
       });
     }
   }, [foundUpdate, onReload, toast]);
