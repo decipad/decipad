@@ -3,6 +3,7 @@ import { cssVar } from '../../primitives';
 
 export const DragHandle = (): ReturnType<FC> => (
   <svg viewBox="0 0 9 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <title>Drag Handle</title>
     <path
       fillRule="evenodd"
       clipRule="evenodd"
