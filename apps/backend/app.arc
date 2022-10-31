@@ -342,14 +342,11 @@ externaldatasourcekeys
 usergoals
   user_id *String
   name byUserId
+
 docsyncsnapshots
   docsync_id *String
   name byDocsyncId
 
-docsyncsnapshots
-  docsync_id *String
-  snapshotName **String
-  name byDocsyncIdAndSnapshotName
 
 @queues
 sendemail
