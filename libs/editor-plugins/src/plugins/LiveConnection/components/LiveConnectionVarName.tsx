@@ -9,6 +9,7 @@ import {
 import { assertElementType, useNodePath } from '@decipad/editor-utils';
 import { EditableLiveDataCaption } from '@decipad/ui';
 import { parseSourceUrl, SourceUrlParseResponse } from '@decipad/import';
+import pluralize from 'pluralize';
 
 export const LiveConnectionVarName: PlateComponent = ({
   element,
@@ -23,14 +24,17 @@ export const LiveConnectionVarName: PlateComponent = ({
     [editor, path]
   );
 
-  const source = parent?.[0].source;
+  const source = parent?.[0].source ?? '';
   const url = parent?.[0].url;
   const sourceName = useMemo(() => {
     const sourceParams =
       (source && url && parseSourceUrl(source, url)) ||
       ({} as SourceUrlParseResponse);
     const { isRange, range } = sourceParams;
-    return isRange ? `${source} (from ${range?.join(' to ')})` : source;
+    return (
+      pluralize.singular(source) +
+      (isRange ? ` (from ${range?.join(' to ')})` : '')
+    );
   }, [source, url]);
 
   return (
