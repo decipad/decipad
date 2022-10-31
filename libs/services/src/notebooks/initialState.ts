@@ -28,7 +28,7 @@ const fetchSnapshot = async (
   const data = await tables();
   const updates: Uint8Array[] = [];
   for await (const snapshot of allPages(data.docsyncsnapshots, {
-    IndexName: 'byDocsyncIdAndName',
+    IndexName: 'byDocsyncIdAndSnapshotName',
     KeyConditionExpression: 'docsync_id = :docsync_id AND snapshotName = :n', // TODO: this should be possible in `KeyConditionExpression` and not here!
     ExpressionAttributeValues: {
       ':docsync_id': padId,

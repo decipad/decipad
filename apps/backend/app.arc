@@ -349,7 +349,7 @@ docsyncsnapshots
 docsyncsnapshots
   docsync_id *String
   snapshotName **String
-  name byDocsyncIdAndName
+  name byDocsyncIdAndSnapshotName
 
 @queues
 sendemail
