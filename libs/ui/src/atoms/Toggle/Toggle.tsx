@@ -5,8 +5,8 @@ import { cssVar, shortAnimationDuration } from '../../primitives';
 
 const toggleStyles = css({
   backgroundColor: cssVar('strongHighlightColor'),
-  width: '34px',
-  height: '18px',
+  width: '46px',
+  height: '24px',
   borderRadius: '100vmax',
   display: 'flex',
   alignItems: 'center',
@@ -21,8 +21,8 @@ const activeToggleStyles = css({
 
 const toggleSwitchStyles = css({
   backgroundColor: cssVar('backgroundColor'),
-  width: '14px',
-  height: '14px',
+  width: '18px',
+  height: '18px',
   borderRadius: '100vmax',
   position: 'absolute',
   left: '2px',
@@ -30,7 +30,7 @@ const toggleSwitchStyles = css({
 });
 
 const activeSwitchStyles = css({
-  left: 'calc(100% - 16px)',
+  left: 'calc(100% - 20px)',
 });
 
 export interface ToggleProps {

@@ -9,7 +9,6 @@ import {
   Calendar,
   CheckboxSelected,
   Close,
-  Formula,
   Number as NumberIcon,
   Shapes,
   Text,
@@ -132,13 +131,6 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
             selected={type?.kind === 'number' && type.unit == null}
           >
             Number
-          </MenuItem>
-          <MenuItem
-            icon={<Formula />}
-            onSelect={() => onChangeType({ kind: 'anything' })}
-            selected={type?.kind === 'anything'}
-          >
-            Formula
           </MenuItem>
           <MenuItem
             icon={<CheckboxSelected />}

@@ -86,6 +86,14 @@ const groups = [
         extraSearchTerms: ['input', 'number', 'publish'],
       },
       {
+        command: 'switch',
+        title: 'Switch',
+        description: 'A yes/no value you can interact with',
+        icon: <Input />,
+        enabled: true,
+        extraSearchTerms: ['switch', 'toggle', 'boolean'],
+      },
+      {
         command: 'datepicker',
         title: 'Date',
         description: 'An interactive date',

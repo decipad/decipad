@@ -54,6 +54,9 @@ export const execute = ({
     case 'input':
       insertInputBelow(editor, path);
       break;
+    case 'switch':
+      insertInputBelow(editor, path, 'boolean');
+      break;
     case 'slider':
       insertSliderInputBelow(editor, path);
       break;

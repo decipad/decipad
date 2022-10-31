@@ -13,15 +13,21 @@ import {
   getElementUniqueName,
   requirePathBelowBlock,
 } from '@decipad/editor-utils';
+import type { SerializedTypeKind } from '@decipad/computer';
 import { insertNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 
-const getInitialInputElement = () => {
+const getInitialInputElement = (kind?: SerializedTypeKind) => {
   return {
     id: nanoid(),
     type: ELEMENT_VARIABLE_DEF,
     variant: 'expression',
+    ...(kind && {
+      coerceToType: {
+        kind,
+      },
+    }),
     children: [
       {
         id: nanoid(),
@@ -37,8 +43,12 @@ const getInitialInputElement = () => {
   } as VariableDefinitionElement;
 };
 
-export const insertInputBelow = (editor: MyEditor, path: Path): void => {
-  const input = getInitialInputElement();
+export const insertInputBelow = (
+  editor: MyEditor,
+  path: Path,
+  kind?: SerializedTypeKind
+): void => {
+  const input = getInitialInputElement(kind);
   input.children[0].children[0].text = getElementUniqueName(
     editor,
     ELEMENT_VARIABLE_DEF,
