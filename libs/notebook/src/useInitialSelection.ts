@@ -29,6 +29,15 @@ const getSelection = (editor: MyEditor): BaseSelection => {
   } as BaseSelection;
 };
 
+const selectPath = (paths: Path[]): Path => {
+  return paths.reduce((path, newPath) => {
+    if (Path.isBefore(newPath, path)) {
+      return newPath;
+    }
+    return path;
+  });
+};
+
 export const useInitialSelection = (loaded: boolean, editor?: MyEditor) => {
   // cursor
   const selection = useEditorSelector((ed) => ed.selection);
@@ -52,7 +61,10 @@ export const useInitialSelection = (loaded: boolean, editor?: MyEditor) => {
           focusEditor(editor, initialSel);
 
           if (initialSel.focus?.path || initialSel.anchor?.path) {
-            const at = initialSel.focus?.path ?? initialSel.anchor?.path;
+            const at = selectPath([
+              initialSel.focus?.path,
+              initialSel.anchor?.path,
+            ]);
             const node = getNode(editor, at);
             if (node) {
               const path = at.slice(0, -1);
