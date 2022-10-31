@@ -32,8 +32,6 @@ import { memoizeDecorate } from './memoizeDecorate';
 const isNotExpreRef = (range: RangeWithVariableInfo) =>
   !isExprRef(range.variableName);
 
-type VariableRanges = RangeWithVariableInfo[];
-
 interface SubNode {
   start: number;
   path: number[];
@@ -76,9 +74,7 @@ const subNodeCoords = (entry: MyElementEntry): SubNode[] => {
 };
 
 export interface AutocompleteDecorationProps {
-  variableName: string;
-  closestBlockId: string;
-  variableRange: Range;
+  variableUnderCursor: RangeWithVariableInfo;
   [DECORATE_AUTO_COMPLETE_MENU]: true;
 }
 
@@ -96,7 +92,9 @@ export const decorateCode = (
         return ranges;
       };
 
-      const variableDecorations = (variableRanges: VariableRanges): Range[] => {
+      const variableDecorations = (
+        variableRanges: RangeWithVariableInfo[]
+      ): Range[] => {
         return variableRanges
           .map((range) => ({
             ...range,
@@ -107,7 +105,7 @@ export const decorateCode = (
 
       const autoCompleteMenuDecoration = (
         [, path]: MyNodeEntry,
-        variableRanges: VariableRanges
+        variableRanges: RangeWithVariableInfo[]
       ): (Range & AutocompleteDecorationProps)[] => {
         const { selection } = editor;
 
@@ -115,28 +113,23 @@ export const decorateCode = (
           selection?.focus?.path &&
           Path.isCommon(path, selection.focus.path)
         ) {
-          const varUnderCursor = getVariableUnderCursor(
+          const variableUnderCursor = getVariableUnderCursor(
             selection.focus,
             variableRanges
           );
 
-          if (varUnderCursor != null) {
+          if (variableUnderCursor != null) {
             const pointAfter = getPointAfter(editor, selection.focus, {
               distance: 1,
               unit: 'character',
             });
 
-            if (
-              !selectionIsPlacedInsideAnIdentifier(pointAfter, variableRanges)
-            ) {
-              const { anchor, focus } = varUnderCursor;
+            if (!cursorInsideVariable(pointAfter, variableUnderCursor)) {
               return [
                 {
-                  anchor,
-                  focus: anchor,
-                  variableName: varUnderCursor.variableName,
-                  closestBlockId: varUnderCursor.blockId,
-                  variableRange: { anchor, focus },
+                  anchor: variableUnderCursor.anchor,
+                  focus: variableUnderCursor.anchor,
+                  variableUnderCursor,
                   [DECORATE_AUTO_COMPLETE_MENU]: true,
                 },
               ];
@@ -152,6 +145,7 @@ export const decorateCode = (
         if (node.type !== elementType) {
           return [];
         }
+
         let nodeId = node.id as string;
         if (node.type === ELEMENT_TABLE_COLUMN_FORMULA) {
           const table = getAboveNode<TableElement>(editor, {
@@ -173,7 +167,7 @@ export const decorateCode = (
         const sourceStrings = node.children.map((c) =>
           isElementOfType(c, ELEMENT_SMART_REF) ? '' : getNodeString(c)
         );
-        const variableRanges: VariableRanges = sourceStrings.flatMap(
+        const variableRanges: RangeWithVariableInfo[] = sourceStrings.flatMap(
           (source, i) => {
             const varPath = [...path, i];
             return getVariableRanges(source, varPath, nodeId);
@@ -199,21 +193,16 @@ export const decorateCode = (
 
 function getVariableUnderCursor(
   cursor: BasePoint,
-  variableRanges: VariableRanges
+  variableRanges: RangeWithVariableInfo[]
 ) {
   return variableRanges.find((varRange) => {
     return !varRange.isDeclaration && Range.includes(varRange, cursor);
   });
 }
 
-function selectionIsPlacedInsideAnIdentifier(
+function cursorInsideVariable(
   pointAfter: BasePoint | undefined,
-  variableRanges: VariableRanges
+  varName: Range
 ) {
-  return (
-    pointAfter != null &&
-    variableRanges.some((rng) => {
-      return Range.includes(rng, pointAfter);
-    })
-  );
+  return pointAfter != null && Range.includes(varName, pointAfter);
 }
