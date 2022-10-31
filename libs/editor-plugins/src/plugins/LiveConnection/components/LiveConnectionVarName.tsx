@@ -8,6 +8,7 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType, useNodePath } from '@decipad/editor-utils';
 import { EditableLiveDataCaption } from '@decipad/ui';
+import { parseSourceUrl, SourceUrlParseResponse } from '@decipad/import';
 
 export const LiveConnectionVarName: PlateComponent = ({
   element,
@@ -21,12 +22,20 @@ export const LiveConnectionVarName: PlateComponent = ({
     () => path && getParentNode<LiveConnectionElement>(editor, path),
     [editor, path]
   );
+
+  const source = parent?.[0].source;
+  const url = parent?.[0].url;
+  const sourceName = useMemo(() => {
+    const sourceParams =
+      (source && url && parseSourceUrl(source, url)) ||
+      ({} as SourceUrlParseResponse);
+    const { isRange, range } = sourceParams;
+    return isRange ? `${source} (from ${range?.join(' to ')})` : source;
+  }, [source, url]);
+
   return (
     <div {...attributes}>
-      <EditableLiveDataCaption
-        source={parent?.[0].source}
-        url={parent?.[0].url}
-      >
+      <EditableLiveDataCaption source={sourceName} url={url}>
         {children}
       </EditableLiveDataCaption>
     </div>
