@@ -219,11 +219,6 @@ export const useNotebookStateAndActions = ({
     setNotebookPublic(false);
   }, [setNotebookPublic]);
 
-  console.log(
-    notebook,
-    notebook?.snapshots?.[0]?.version &&
-      docsync?.equals(notebook?.snapshots?.[0]?.version)
-  );
   return {
     error,
     notebook,
