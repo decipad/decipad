@@ -6,6 +6,12 @@ import { getDataRangeUrlFromSheet } from '../providers/gsheets/getDataRangeUrlFr
 import { ImportResult } from '../types';
 import { matrix } from './matrix';
 
+interface VisitStackElement {
+  col: number;
+  row: number;
+  island: Island;
+}
+
 const neighbourDiffs = [
   [-1, -1],
   [0, -1],
@@ -79,6 +85,7 @@ const partition = (imported: ImportResult): ImportResult[] => {
   const { value: sheetColumns } = sheet;
 
   const islands = new Set<Island>();
+  const stack: Array<VisitStackElement> = [];
 
   const extendIsland = (island: Island, colIndex: number, rowIndex: number) => {
     const extension = islandExtension(island, colIndex, rowIndex);
@@ -125,11 +132,11 @@ const partition = (imported: ImportResult): ImportResult[] => {
         hasValue(nextColIndex, nextRowIndex)
       ) {
         visited[nextColIndex][nextRowIndex] = true;
-        visitNeighbours(
-          nextColIndex,
-          nextRowIndex,
-          extendIsland(currentIsland, nextColIndex, nextRowIndex)
-        );
+        stack.push({
+          col: nextColIndex,
+          row: nextRowIndex,
+          island: extendIsland(currentIsland, nextColIndex, nextRowIndex),
+        });
       }
     }
   };
@@ -140,9 +147,14 @@ const partition = (imported: ImportResult): ImportResult[] => {
         const island = makeIsland(col, row);
         islands.add(island);
         visited[col][row] = true;
-        visitNeighbours(col, row, island);
+        stack.push({ col, row, island });
       }
     }
+  }
+
+  while (stack.length) {
+    const visit = getDefined(stack.pop());
+    visitNeighbours(visit.col, visit.row, visit.island);
   }
 
   const newResults = [...islands].map((island) => {
