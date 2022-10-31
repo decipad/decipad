@@ -2,9 +2,9 @@ import { Path, Range } from 'slate';
 import { getUsedIdentifiers } from '@decipad/computer';
 
 export type RangeWithVariableInfo = Range & {
-  readonly variableName?: string;
-  readonly blockId?: string;
-  readonly isDeclaration?: boolean;
+  readonly variableName: string;
+  readonly blockId: string;
+  readonly isDeclaration: boolean;
 };
 
 export const getVariableRanges = (

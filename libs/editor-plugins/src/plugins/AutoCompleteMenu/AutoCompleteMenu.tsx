@@ -2,8 +2,8 @@ import type { ComponentProps } from 'react';
 import { useComputer, useEditorSelector } from '@decipad/react-contexts';
 import { AutoCompleteMenu as UIAutoCompleteMenu } from '@decipad/ui';
 import { useFocused, useSelected } from 'slate-react';
-import { findWordStart, useSelection } from '@decipad/editor-utils';
-import { useCallback, useEffect, useState } from 'react';
+import { useSelection } from '@decipad/editor-utils';
+import { useCallback, useState } from 'react';
 import { useWindowListener } from '@decipad/react-utils';
 import {
   MyEditor,
@@ -22,6 +22,9 @@ import {
   isCollapsed,
   TNodeEntry,
 } from '@udecode/plate';
+import { getDefined } from '@decipad/utils';
+import { BaseEditor, Transforms } from 'slate';
+import type { AutocompleteDecorationProps } from '@decipad/editor-utils';
 import { insertSmartRefOrText } from './insertSmartRefOrText';
 
 const compareNames = (a: AutocompleteName, b: AutocompleteName) => {
@@ -51,7 +54,11 @@ type MenuItem = Parameters<
   NonNullable<ComponentProps<typeof UIAutoCompleteMenu>['onExecuteItem']>
 >[0];
 
-export const AutoCompleteMenu: PlateComponent = ({ attributes, children }) => {
+export const AutoCompleteMenu: PlateComponent<{
+  leaf: AutocompleteDecorationProps;
+}> = ({ attributes, children, leaf }) => {
+  const word = getDefined(leaf.variableName);
+
   const computer = useComputer();
   const selected = useSelected();
   const focused = useFocused();
@@ -59,7 +66,6 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes, children }) => {
   const selection = useSelection();
 
   const [menuSuppressed, setMenuSuppressed] = useState(false);
-  const [word, setWord] = useState('');
   const showAutoComplete = selected && focused && word && !menuSuppressed;
 
   const selectTable = useCallback(
@@ -93,20 +99,11 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes, children }) => {
   );
   useWindowListener('keydown', onGlobalKeyDown, true);
 
-  useEffect(() => {
-    if (selection) {
-      const { word: w } = findWordStart(editor, selection.focus, true);
-      setWord(w);
-    }
-  }, [editor, selection, selection?.focus]);
-
   const onExecuteItem = useCallback(
     (item: MenuItem) => {
       if (word && showAutoComplete) {
-        // deleteBackword('word') was misbehaving with ^ and + operators.
-        for (let i = 0; i < word.length; i += 1) {
-          editor.deleteBackward('character');
-        }
+        Transforms.select(editor as BaseEditor, leaf.variableRange);
+        Transforms.delete(editor as BaseEditor);
       }
       insertSmartRefOrText(editor, computer, item.identifier);
 
@@ -114,7 +111,7 @@ export const AutoCompleteMenu: PlateComponent = ({ attributes, children }) => {
         insertText(editor, ' ');
       }
     },
-    [computer, editor, showAutoComplete, word]
+    [computer, editor, showAutoComplete, word, leaf]
   );
 
   const identifiers = computer.getNamesDefined$.useWithSelector(
