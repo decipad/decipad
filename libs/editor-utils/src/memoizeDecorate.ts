@@ -1,4 +1,5 @@
 import { MyDecorate, MyNodeEntry } from '@decipad/editor-types';
+import { Path } from 'slate';
 
 interface CacheEntry {
   /** The same object might deserve a second annotate call */
@@ -11,7 +12,12 @@ export const memoizeDecorate = (decorate: MyDecorate): MyDecorate => {
 
   return (editor, ...args) =>
     (entry) => {
-      const dedupeKey = JSON.stringify({ sel: editor.selection, entry });
+      const selectionKey =
+        editor.selection != null &&
+        Path.common(entry[1], editor.selection.anchor.path)
+          ? editor.selection
+          : null;
+      const dedupeKey = JSON.stringify({ selectionKey, entry });
 
       const cacheEntry = cache.get(entry[0]);
       if (cacheEntry && cacheEntry.dedupeKey === dedupeKey) {
