@@ -23,6 +23,7 @@ const wrapperStyles = css({
   boxShadow: `0px 2px 24px -4px ${mediumShadow}`,
   borderRadius: '8px',
   bottom: '16px',
+  right: '64px',
 });
 
 const buttonStyles = css({
@@ -189,14 +190,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
     ? 'unsaved'
     : 'saved';
   return (
-    <div
-      css={[
-        wrapperStyles,
-        {
-          right: readOnly ? '32px' : '64px',
-        },
-      ]}
-    >
+    <div css={[wrapperStyles]}>
       <div css={[buttonStyles, canUndo && activeButtonStyles]}>
         <button css={{ width: 24, height: 24 }} onClick={undo}>
           <CurvedArrow
