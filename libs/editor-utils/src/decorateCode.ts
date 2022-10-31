@@ -74,7 +74,7 @@ const subNodeCoords = (entry: MyElementEntry): SubNode[] => {
 };
 
 export interface AutocompleteDecorationProps {
-  variableUnderCursor: RangeWithVariableInfo;
+  variableInfo: RangeWithVariableInfo;
   [DECORATE_AUTO_COMPLETE_MENU]: true;
 }
 
@@ -94,7 +94,7 @@ export const decorateCode = (
 
       const variableDecorations = (
         variableRanges: RangeWithVariableInfo[]
-      ): Range[] => {
+      ): RangeWithVariableInfo[] => {
         return variableRanges
           .map((range) => ({
             ...range,
@@ -113,23 +113,23 @@ export const decorateCode = (
           selection?.focus?.path &&
           Path.isCommon(path, selection.focus.path)
         ) {
-          const variableUnderCursor = getVariableUnderCursor(
+          const variableInfo = getVariableUnderCursor(
             selection.focus,
             variableRanges
           );
 
-          if (variableUnderCursor != null) {
+          if (variableInfo != null) {
             const pointAfter = getPointAfter(editor, selection.focus, {
               distance: 1,
               unit: 'character',
             });
 
-            if (!cursorInsideVariable(pointAfter, variableUnderCursor)) {
+            if (!cursorInsideVariable(pointAfter, variableInfo)) {
               return [
                 {
-                  anchor: variableUnderCursor.anchor,
-                  focus: variableUnderCursor.anchor,
-                  variableUnderCursor,
+                  anchor: variableInfo.anchor,
+                  focus: variableInfo.anchor,
+                  variableInfo,
                   [DECORATE_AUTO_COMPLETE_MENU]: true,
                 },
               ];

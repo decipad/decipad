@@ -43,8 +43,8 @@ type MenuItem = Parameters<
 
 export const AutoCompleteMenu: PlateComponent<{
   leaf: AutocompleteDecorationProps;
-}> = ({ attributes, children, leaf: { variableUnderCursor } }) => {
-  const word = variableUnderCursor.variableName;
+}> = ({ attributes, children, leaf: { variableInfo } }) => {
+  const word = variableInfo.variableName;
 
   const computer = useComputer();
   const selected = useSelected();
@@ -73,7 +73,7 @@ export const AutoCompleteMenu: PlateComponent<{
   const onExecuteItem = useCallback(
     (item: MenuItem) => {
       if (word && showAutoComplete) {
-        Transforms.select(editor as BaseEditor, variableUnderCursor);
+        Transforms.select(editor as BaseEditor, variableInfo);
         Transforms.delete(editor as BaseEditor);
       }
       insertSmartRefOrText(editor, computer, item.identifier);
@@ -82,12 +82,12 @@ export const AutoCompleteMenu: PlateComponent<{
         insertText(editor, ' ');
       }
     },
-    [computer, editor, showAutoComplete, word, variableUnderCursor]
+    [computer, editor, showAutoComplete, word, variableInfo]
   );
 
   const identifiers = computer.getNamesDefined$.useWithSelector(
     selectNames,
-    variableUnderCursor.blockId
+    variableInfo.blockId
   );
 
   if (showAutoComplete && identifiers?.length) {

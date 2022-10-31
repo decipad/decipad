@@ -1,13 +1,14 @@
 import {
   CodeLineElement,
   DECORATE_AUTO_COMPLETE_MENU,
+  DECORATE_CODE_VARIABLE,
   ELEMENT_CODE_LINE,
   ELEMENT_H1,
   MyEditor,
   MyValue,
 } from '@decipad/editor-types';
 import { getOnly } from '@decipad/utils';
-import { createPlateEditor } from '@udecode/plate';
+import { createPlateEditor, getSelectionText } from '@udecode/plate';
 import { BaseEditor, NodeEntry, Path, Transforms } from 'slate';
 import { decorateCode } from './decorateCode';
 
@@ -42,7 +43,42 @@ const mkCursor = (path: Path, offset = 0) => ({
   focus: { offset, path: [...path] },
 });
 
-describe('autocomplete', () => {
+describe('finds what might be variable references', () => {
+  const testCodeVars = (...args: Parameters<typeof testDecorate>) => {
+    const items =
+      testDecorate(...args)?.filter(
+        (thing) => DECORATE_CODE_VARIABLE in thing
+      ) ?? [];
+
+    return items?.map((item) => {
+      editor.selection = item;
+      return getSelectionText(editor);
+    });
+  };
+
+  it('finds variables', () => {
+    const place = testCodeVars('var');
+
+    expect(place).toMatchInlineSnapshot(`
+      Array [
+        "var",
+      ]
+    `);
+  });
+
+  it('finds local', () => {
+    const place = testCodeVars('f(x) = x * 2');
+
+    expect(place).toMatchInlineSnapshot(`
+      Array [
+        "x",
+        "x",
+      ]
+    `);
+  });
+});
+
+describe('inserts autocomplete where appropriate', () => {
   const testAutocomplete = (...args: Parameters<typeof testDecorate>) => {
     const items = testDecorate(...args)?.filter(
       (thing) => DECORATE_AUTO_COMPLETE_MENU in thing
