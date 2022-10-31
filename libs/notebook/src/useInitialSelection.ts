@@ -61,7 +61,7 @@ export const useInitialSelection = (loaded: boolean, editor?: MyEditor) => {
                 const block = toDOMNode(editor, editorBlock);
                 if (block) {
                   const bounding = block.getBoundingClientRect();
-                  if (bounding.bottom > window.innerHeight) {
+                  if (bounding.top > window.innerHeight) {
                     block.scrollIntoView();
                   }
                 }
