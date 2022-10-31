@@ -10,7 +10,6 @@ import {
   getBuiltinsForAutocomplete,
 } from '@decipad/computer';
 import { insertText } from '@udecode/plate';
-import { getDefined } from '@decipad/utils';
 import { BaseEditor, Transforms } from 'slate';
 import type { AutocompleteDecorationProps } from '@decipad/editor-utils';
 import { insertSmartRefOrText } from './insertSmartRefOrText';
@@ -44,8 +43,8 @@ type MenuItem = Parameters<
 
 export const AutoCompleteMenu: PlateComponent<{
   leaf: AutocompleteDecorationProps;
-}> = ({ attributes, children, leaf }) => {
-  const word = getDefined(leaf.variableName);
+}> = ({ attributes, children, leaf: autocompleteProps }) => {
+  const word = autocompleteProps.variableName;
 
   const computer = useComputer();
   const selected = useSelected();
@@ -74,7 +73,10 @@ export const AutoCompleteMenu: PlateComponent<{
   const onExecuteItem = useCallback(
     (item: MenuItem) => {
       if (word && showAutoComplete) {
-        Transforms.select(editor as BaseEditor, leaf.variableRange);
+        Transforms.select(
+          editor as BaseEditor,
+          autocompleteProps.variableRange
+        );
         Transforms.delete(editor as BaseEditor);
       }
       insertSmartRefOrText(editor, computer, item.identifier);
@@ -83,12 +85,12 @@ export const AutoCompleteMenu: PlateComponent<{
         insertText(editor, ' ');
       }
     },
-    [computer, editor, showAutoComplete, word, leaf]
+    [computer, editor, showAutoComplete, word, autocompleteProps.variableRange]
   );
 
   const identifiers = computer.getNamesDefined$.useWithSelector(
     selectNames,
-    leaf.closestBlockId
+    autocompleteProps.closestBlockId
   );
 
   if (showAutoComplete && identifiers?.length) {
