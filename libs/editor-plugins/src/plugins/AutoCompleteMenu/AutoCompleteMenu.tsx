@@ -1,27 +1,15 @@
 import type { ComponentProps } from 'react';
-import { useComputer, useEditorSelector } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { AutoCompleteMenu as UIAutoCompleteMenu } from '@decipad/ui';
 import { useFocused, useSelected } from 'slate-react';
-import { useSelection } from '@decipad/editor-utils';
 import { useCallback, useState } from 'react';
 import { useWindowListener } from '@decipad/react-utils';
-import {
-  MyEditor,
-  PlateComponent,
-  useTEditorRef,
-  ELEMENT_TABLE,
-  TableElement,
-} from '@decipad/editor-types';
+import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
 import {
   AutocompleteName,
   getBuiltinsForAutocomplete,
 } from '@decipad/computer';
-import {
-  getAboveNode,
-  insertText,
-  isCollapsed,
-  TNodeEntry,
-} from '@udecode/plate';
+import { insertText } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
 import { BaseEditor, Transforms } from 'slate';
 import type { AutocompleteDecorationProps } from '@decipad/editor-utils';
@@ -63,25 +51,9 @@ export const AutoCompleteMenu: PlateComponent<{
   const selected = useSelected();
   const focused = useFocused();
   const editor = useTEditorRef();
-  const selection = useSelection();
 
   const [menuSuppressed, setMenuSuppressed] = useState(false);
   const showAutoComplete = selected && focused && word && !menuSuppressed;
-
-  const selectTable = useCallback(
-    (e: MyEditor) =>
-      (selection &&
-        isCollapsed(selection) &&
-        (getAboveNode(e, {
-          match: { type: ELEMENT_TABLE },
-          at: selection.anchor.path,
-        }) as TNodeEntry<TableElement> | undefined)) ||
-      undefined,
-    [selection]
-  );
-  const tableAncestor = useEditorSelector<TNodeEntry<TableElement> | undefined>(
-    selectTable
-  );
 
   const onGlobalKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -116,7 +88,7 @@ export const AutoCompleteMenu: PlateComponent<{
 
   const identifiers = computer.getNamesDefined$.useWithSelector(
     selectNames,
-    tableAncestor?.[0].id
+    leaf.closestBlockId
   );
 
   if (showAutoComplete && identifiers?.length) {
