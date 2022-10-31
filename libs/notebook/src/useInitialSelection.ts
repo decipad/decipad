@@ -29,6 +29,8 @@ const getSelection = (editor: MyEditor): BaseSelection => {
   } as BaseSelection;
 };
 
+const MIN_SCROLL_PATH = 3;
+
 export const useInitialSelection = (loaded: boolean, editor?: MyEditor) => {
   // cursor
   const selection = useEditorSelector((ed) => ed.selection);
@@ -55,7 +57,10 @@ export const useInitialSelection = (loaded: boolean, editor?: MyEditor) => {
           const node = getNode(editor, at);
           if (node) {
             const path = at.slice(0, -1);
-            const editorBlock = isText(node) ? getNode(editor, path) : node;
+            const editorBlock =
+              path[0] > MIN_SCROLL_PATH && isText(node)
+                ? getNode(editor, path)
+                : node;
             if (editorBlock && isElement(editorBlock)) {
               const block = toDOMNode(editor, editorBlock);
               if (block) {
