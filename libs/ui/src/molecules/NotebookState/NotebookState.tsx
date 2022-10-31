@@ -196,7 +196,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
         wrapperStyles,
         {
           right:
-            readOnly && session.status !== 'authenticated' ? '32px' : '64px',
+            readOnly && session.status !== 'authenticated' ? '16px' : '64px',
         },
       ]}
     >
