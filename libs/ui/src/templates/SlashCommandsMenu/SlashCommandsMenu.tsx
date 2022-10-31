@@ -98,7 +98,7 @@ const groups = [
         title: 'Date',
         description: 'An interactive date',
         icon: <DatePicker />,
-        enabled: false,
+        enabled: true,
         extraSearchTerms: ['input', 'date', 'calendar', 'publish'],
       },
       {

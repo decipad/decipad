@@ -26,6 +26,7 @@ const getInitialInputElement = (kind?: SerializedTypeKind) => {
     ...(kind && {
       coerceToType: {
         kind,
+        date: 'month',
       },
     }),
     children: [
