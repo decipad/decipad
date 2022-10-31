@@ -1,10 +1,9 @@
-import { FC, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
 import { docs, notebooks, playground, workspaces } from '@decipad/routing';
 import { HelpMenu } from '@decipad/ui';
+import { FC, lazy } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { useIntercom } from 'react-use-intercom';
-import { useSession } from 'next-auth/react';
-import { ErrorPage, RequireSession, LazyRoute, RouteEvents } from './meta';
+import { ErrorPage, LazyRoute, RequireSession, RouteEvents } from './meta';
 import { NotebookRedirect, WorkspaceRedirect } from './url-compat';
 
 export const loadWorkspaces = () =>
@@ -19,7 +18,6 @@ const Playground = lazy(loadPlayground);
 
 export const App: FC = () => {
   const { show } = useIntercom();
-  const session = useSession();
 
   return (
     <>
@@ -63,14 +61,12 @@ export const App: FC = () => {
         <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
       </Routes>
 
-      {session.status === 'authenticated' && (
-        <HelpMenu
-          discordUrl="https://discord.com/invite/HwDMqwbGmc"
-          docsUrl={docs({}).$}
-          onSelectSupport={show}
-          feedbackUrl="https://feedback.decipad.com/"
-        />
-      )}
+      <HelpMenu
+        discordUrl="https://discord.com/invite/HwDMqwbGmc"
+        docsUrl={docs({}).$}
+        onSelectSupport={show}
+        feedbackUrl="https://feedback.decipad.com/"
+      />
     </>
   );
 };
