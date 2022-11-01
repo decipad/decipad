@@ -13,7 +13,12 @@ import {
   getElementUniqueName,
   requirePathBelowBlock,
 } from '@decipad/editor-utils';
-import { getEndPoint, insertNodes, setSelection } from '@udecode/plate';
+import {
+  getEndPoint,
+  getStartPoint,
+  insertNodes,
+  setSelection,
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 
@@ -54,8 +59,9 @@ export const insertInputBelow = (editor: MyEditor, path: Path): void => {
   });
 
   const valuePath = [...insertPath, 1];
-  const captionEnd = getEndPoint(editor, valuePath);
-  setSelection(editor, { anchor: captionEnd, focus: captionEnd });
+  const valueEnd = getEndPoint(editor, valuePath);
+  const valueStart = getStartPoint(editor, valuePath);
+  setSelection(editor, { anchor: valueStart, focus: valueEnd });
 };
 
 const getSliderInputElement = () => {
