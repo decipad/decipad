@@ -1,7 +1,6 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import format from 'date-fns/format';
-import { Divider } from '../../atoms';
 import { Calendar } from '../../icons';
 import { cssVar, p12Medium, p14Medium } from '../../primitives';
 import { card } from '../../styles';
@@ -10,18 +9,22 @@ const styles = css({
   ...card.styles,
   padding: '6px 6px',
   width: '170px',
+  boxShadow:
+    '0px 1px 2px rgb(119 126 137 / 2%), 0px 2px 12px rgb(119 126 137 / 8%)',
 });
 const actionStyles = css(p14Medium, {
   display: 'grid',
   borderRadius: '8px',
+  rowGap: '10px',
   '&:hover': {
     backgroundColor: cssVar('highlightColor'),
   },
   '& button, & a': {
     ...p14Medium,
     padding: '6px',
-    lineHeight: '26px',
+    lineHeight: '20px',
   },
+  marginBottom: '4px',
 });
 
 const calendarIconStyles = css({
@@ -33,10 +36,14 @@ const calendarIconStyles = css({
 
 const creationDateStyles = css(p12Medium, {
   paddingTop: '8px',
-  paddingLeft: '6px',
-  verticalAlign: 'bottom',
-  lineHeight: '30px',
-  color: cssVar('weakerTextColor'),
+  lineHeight: '20px',
+  backgroundColor: cssVar('highlightColor'),
+  color: cssVar('weakTextColor'),
+  margin: '-8px',
+  marginTop: 0,
+  borderRadius: '0 0 8px 8px',
+  padding: 4,
+  paddingLeft: 8,
 });
 
 interface NotebookListItemActionsProps {
@@ -82,17 +89,12 @@ export const NotebookListItemActions = ({
           </button>
         </li>
         {creationDate && (
-          <>
-            <li>
-              <Divider />
-            </li>
-            <li css={creationDateStyles}>
-              <span css={calendarIconStyles}>
-                <Calendar />
-              </span>{' '}
-              <span>{format(creationDate, 'E, MMM do Y')}</span>
-            </li>
-          </>
+          <li css={creationDateStyles}>
+            <span css={calendarIconStyles}>
+              <Calendar />
+            </span>{' '}
+            <span>{format(creationDate, 'E, MMM do Y')}</span>
+          </li>
         )}
       </ul>
     </nav>
