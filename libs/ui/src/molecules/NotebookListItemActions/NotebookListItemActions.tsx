@@ -1,6 +1,5 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Divider } from '../../atoms';
 import { Delete } from '../../icons';
 import { p14Regular } from '../../primitives';
 import { card } from '../../styles';
@@ -35,7 +34,6 @@ export const NotebookListItemActions = ({
       <ul>
         <li css={actionStyles}>
           <Anchor href={href}>Open</Anchor>
-          <Divider />
         </li>
         <li css={actionStyles}>
           <a
@@ -48,13 +46,11 @@ export const NotebookListItemActions = ({
           >
             Export
           </a>
-          <Divider />
         </li>
         <li css={actionStyles}>
           <button css={{ display: 'flex' }} onClick={onDuplicate}>
             Duplicate
           </button>
-          <Divider />
         </li>
         <li css={actionStyles}>
           <button
