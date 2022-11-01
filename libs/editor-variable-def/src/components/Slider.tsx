@@ -35,6 +35,13 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
     selectElement
   );
 
+  const onChange = useCallback(
+    (newValue: number) => {
+      onValueChange(newValue.toString());
+    },
+    [onValueChange]
+  );
+
   const { color } = useVariableEditorContext();
 
   return (
@@ -42,7 +49,11 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
       {children}
       <UISlider
         {...element}
-        onChange={onValueChange}
+        min={Number(element.min)}
+        max={Number(element.max)}
+        step={Number(element.step)}
+        onChange={onChange}
+        value={Number(element.value)}
         onFocus={selectElement}
         color={color}
       />

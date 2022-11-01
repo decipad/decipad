@@ -15,48 +15,8 @@ const thumbBorderWidth = 1;
 const thumbSize = 20;
 const trackHeight = 4;
 
-// const previousTrackStyles = {
-//   borderRadius: '8px',
-
-//   width: '100%',
-//   height: `${trackHeight}px`,
-
-//   background: cssVar('highlightColor'),
-
-//   cursor: 'pointer',
-// };
-
-// const progressStyles = {
-//   color: cssVar('strongerHighlightColor'),
-//   background: cssVar('strongerHighlightColor'),
-// };
-
-// const styles = css({
-//   padding: `calc(${thumbSize}px / 2 - ${trackHeight}px / 2) 0`,
-//   width: '100%', // Specific width is required for Firefox.
-
-//   background: 'transparent', // Otherwise white in Chrome.
-
-//   WebkitAppearance: 'progress-bar-value', // Remove the vendor slider styles so that it can be customized.
-//   '::-webkit-slider-thumb': {
-//     ...thumbStyles,
-//     marginTop: `calc(-${thumbSize}px / 2 + ${thumbBorderWidth}px * 2)`, // Need to center the thumb in Chrome.
-//     WebkitAppearance: 'none', // Remove the vendor slider styles.
-//   },
-//   '::-webkit-slider-runnable-track': previousTrackStyles,
-//   // // '::-webkit-': progressStyles,
-
-//   '::-moz-range-thumb': thumbStyles,
-//   '::-moz-range-track': previousTrackStyles,
-//   '::-moz-range-progress': progressStyles,
-
-//   ':focus': {
-//     outline: 'none', // Removes the blue border. You should probably do some kind of focus styling for accessibility reasons though.
-//   },
-// });
-
 const sliderWrapperStyles = css({
-  padding: `calc(${thumbSize}px / 2 - ${trackHeight}px / 2) 0`,
+  padding: `calc(${thumbSize}px / 2 - ${trackHeight}px / 2) 7px`,
   width: '100%', // Specific width is required for Firefox.
 });
 
@@ -66,11 +26,7 @@ const sliderStyles = css({
   alignItems: 'center',
   userSelect: 'none',
   touchAction: 'none',
-  width: '100%',
-
-  '&[data-orientation="horizontal"]': {
-    height: 20,
-  },
+  width: '280',
 });
 
 const trackStyles = css({
@@ -78,7 +34,7 @@ const trackStyles = css({
   position: 'relative',
   flexGrow: 1,
   borderRadius: '9999px',
-  height: 4,
+  height: trackHeight,
 });
 
 const rangeStyles = css({
@@ -99,13 +55,10 @@ const thumbStyles = css({
   height: `${thumbSize}px`,
   width: `${thumbSize}px`,
 
-  background: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundColor'),
 
   cursor: 'pointer',
   display: 'block',
-  backgroundColor: cssVar('backgroundColor'),
-  // '&:hover': { backgroundColor: 'rgba(47, 65, 95, 0.04)' },
-  // '&:focus': { boxShadow: `0 0 0 5px rgba(47, 65, 95, 0.04)` },
 });
 
 interface SliderProps {
@@ -127,7 +80,7 @@ export const Slider = ({
   value,
   color: colorName,
 }: SliderProps): ReturnType<FC> => {
-  const color = baseSwatches[colorName || 'Perfume'];
+  const color = baseSwatches[colorName || 'Sulu'];
   return (
     <div css={sliderWrapperStyles}>
       <SliderUI.Root
@@ -136,7 +89,7 @@ export const Slider = ({
         onValueChange={(values) => values.map(onChange)}
         onFocus={onFocus}
         min={min}
-        max={max}
+        max={Math.max(Number(max), Number(value))}
         step={step}
       >
         <SliderUI.Track css={trackStyles}>
