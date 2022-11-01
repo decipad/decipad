@@ -33,6 +33,7 @@ import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { ComponentProps, useCallback, useState } from 'react';
 import { Editor, Path } from 'slate';
+import { VariableEditorContextProvider } from './VariableEditorContext';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -186,7 +187,11 @@ export const VariableDef: PlateComponent = ({
         value={getNodeString(element.children[1])}
         onChangeValue={onChangeValue}
       >
-        {children}
+        <VariableEditorContextProvider
+          value={{ color: element.children[0].color as AvailableSwatchColor }}
+        >
+          {children}
+        </VariableEditorContextProvider>
       </VariableEditor>
     </DraggableBlock>
   );

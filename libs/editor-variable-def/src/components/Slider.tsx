@@ -8,6 +8,7 @@ import {
 import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { ReactEditor } from 'slate-react';
 import { setSelection } from '@udecode/plate';
+import { useVariableEditorContext } from './VariableEditorContext';
 
 export const Slider: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_SLIDER) {
@@ -34,10 +35,17 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
     selectElement
   );
 
+  const { color } = useVariableEditorContext();
+
   return (
     <div {...attributes} contentEditable={false}>
       {children}
-      <UISlider {...element} onChange={onValueChange} onFocus={selectElement} />
+      <UISlider
+        {...element}
+        onChange={onValueChange}
+        onFocus={selectElement}
+        color={color}
+      />
     </div>
   );
 };
