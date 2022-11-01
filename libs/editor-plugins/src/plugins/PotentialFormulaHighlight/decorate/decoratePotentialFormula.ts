@@ -2,17 +2,21 @@ import { Range } from 'slate';
 import {
   DECORATE_POTENTIAL_FORMULA,
   ELEMENT_PARAGRAPH,
-  MARK_MAGICNUMBER,
+  markKinds,
+  MyText,
 } from '@decipad/editor-types';
 import {
   assertElementType,
   filterDecorate,
   memoizeDecorate,
 } from '@decipad/editor-utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { isText } from '@udecode/plate';
 import { findPotentialFormulas } from './findPotentialFormulas';
 import { PotentialFormulaDecoration } from './interface';
+
+const allMarks = new Set<string>(Object.values(markKinds));
+const hasTextMark = (text: MyText) =>
+  Object.keys(text).some((key) => allMarks.has(key));
 
 export const decoratePotentialFormula = filterDecorate(
   memoizeDecorate(
@@ -20,12 +24,8 @@ export const decoratePotentialFormula = filterDecorate(
       ([node, parentPath]): (PotentialFormulaDecoration & Range)[] => {
         assertElementType(node, ELEMENT_PARAGRAPH);
 
-        if (!isFlagEnabled('POTENTIAL_FORMULA_DETECTION')) {
-          return [];
-        }
-
         return node.children.flatMap((child, index) => {
-          if (!isText(child) || child[MARK_MAGICNUMBER]) {
+          if (!isText(child) || hasTextMark(child)) {
             return [];
           }
 
