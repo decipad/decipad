@@ -89,7 +89,7 @@ export const useDnd = ({
       const selectedIds = blockSelectionSelectors.selectedIds();
 
       if (blockSelectionSelectors.isSelecting() && !selectedIds.has(id)) {
-        blockSelectionActions.reset();
+        blockSelectionActions.unselect();
       }
 
       return {
