@@ -37,19 +37,20 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const siblingCodeLines = useEditorChangeState(
     (editor) => {
       const currentPath = ReactEditor.findPath(editor as ReactEditor, element);
-      const isSiblingCodeLine = (n: unknown, p: Path) =>
+      const isNearbyCodeLine = (n: unknown, p: Path) =>
         isElement(n) &&
         n.type === ELEMENT_CODE_LINE &&
-        Path.isSibling(currentPath, p);
+        (Path.equals(Path.next(currentPath), p) ||
+          Path.equals(Path.previous(currentPath), p));
 
       return {
         hasNext: !!getNextNode<MyElement>(editor, {
           at: currentPath,
-          match: isSiblingCodeLine,
+          match: isNearbyCodeLine,
         }),
         hasPrevious: !!getPreviousNode<MyElement>(editor, {
           at: currentPath,
-          match: isSiblingCodeLine,
+          match: isNearbyCodeLine,
         }),
       };
     },
