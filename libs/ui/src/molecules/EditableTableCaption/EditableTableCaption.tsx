@@ -119,7 +119,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             <TableButton
               setState={setCollapsed}
               isInState={isCollapsed}
-              captions={['Show Table', 'Hide Table']}
+              captions={['Show table', 'Hide table']}
               isExpandButton
             />
           ) : null}
