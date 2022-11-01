@@ -61,6 +61,9 @@ export const tableWrapperStyles = css({
     transform: `translateX(-${tableControlWidth})`,
     minWidth: '0',
   },
+  '&:hover button': {
+    visibility: 'unset',
+  },
 });
 
 export const tableOverflowStyles = css({
@@ -76,7 +79,9 @@ const tableAddColumnButtonStyles = css({
   marginLeft: '8px',
   borderRadius: '8px',
   padding: '8px',
+  visibility: 'hidden',
   '&:hover': {
+    visibility: 'unset',
     backgroundColor: cssVar('strongHighlightColor'),
   },
 });
