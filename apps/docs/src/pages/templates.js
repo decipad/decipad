@@ -14,6 +14,7 @@ export const Card = ({
 }) => (
   <a
     href={notebook}
+    class="card-gallery"
     style={{
       textDecoration: 'none',
       height: 'auto',
@@ -102,7 +103,6 @@ export const GridContainer = ({ children }) => {
     <div
       style={{
         display: 'flex',
-        flex: '0 1 calc(25% - 1em)',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
       }}
@@ -140,6 +140,7 @@ export default function Templates() {
           >
             <center>
               <h1
+                class="title-gallery"
                 style={{
                   fontFamily: 'Alliance, sans-serif',
                   fontSize: '80px',

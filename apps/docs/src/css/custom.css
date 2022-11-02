@@ -94,6 +94,15 @@ h1 {
 
 }
 
+@media only screen and (max-width: 700px) {
+  .card-gallery {
+    min-width: 100%;
+  }
+  .title-gallery {
+    font-size: 7vw;
+  }
+}
+
 h2 {
   font-style: normal;
   font-weight: 600;
