@@ -1,4 +1,3 @@
-import { useEditorStylesContext } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode, useCallback, useState, useMemo } from 'react';
@@ -135,26 +134,16 @@ export const EditorTable: FC<EditorTableProps> = ({
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
 
-  const { color: defaultColor } = useEditorStylesContext();
-
   const tableStyleContextValue = useMemo(
     () => ({
       icon,
-      color: color ?? defaultColor,
+      color,
       isCollapsed,
       setIcon: onChangeIcon,
       setColor: onChangeColor,
       setCollapsed: onSetCollapsed,
     }),
-    [
-      color,
-      defaultColor,
-      icon,
-      isCollapsed,
-      onChangeColor,
-      onChangeIcon,
-      onSetCollapsed,
-    ]
+    [color, icon, isCollapsed, onChangeColor, onChangeIcon, onSetCollapsed]
   );
 
   const [mouseOver, setMouseOver] = useState(false);
