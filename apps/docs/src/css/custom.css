@@ -98,8 +98,9 @@ h1 {
   .card-gallery {
     min-width: 100%;
   }
+
   .title-gallery {
-    font-size: 7vw;
+    font-size: 15vw !important;
   }
 }
 
