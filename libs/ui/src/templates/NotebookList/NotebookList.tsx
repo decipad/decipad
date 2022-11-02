@@ -9,6 +9,7 @@ import {
 } from '../../organisms';
 import { smallestDesktop } from '../../primitives';
 import { notebookList } from '../../styles';
+import { WorkspaceCard } from './WorkspaceCard';
 
 const mobileQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
@@ -54,6 +55,7 @@ export const NotebookList = ({
   return (
     <div css={notebookListWrapperStyles} onPointerEnter={onPointerEnter}>
       <DragAndDropImportNotebook onImport={onImport}>
+        <WorkspaceCard />
         {notebooks.length ? (
           <div css={{ alignSelf: 'start' }}>
             <ol className="notebookList">
