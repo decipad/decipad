@@ -1,16 +1,16 @@
-import { FC, ReactNode, useCallback } from 'react';
-import { css } from '@emotion/react';
-import { ConnectDropTarget } from 'react-dnd';
 import { noop } from '@decipad/utils';
+import { css } from '@emotion/react';
 import pluralize from 'pluralize';
-import { cssVar } from '../../primitives';
-import { tableRowCounter } from '../../utils';
-import { useAutoAnimate } from '../../hooks';
-import { table } from '../../styles';
+import { FC, ReactNode, useCallback } from 'react';
+import { ConnectDropTarget } from 'react-dnd';
 import { TextAndIconButton } from '../../atoms';
+import { useAutoAnimate } from '../../hooks';
 import { Eye } from '../../icons';
+import { cssVar, tableBorderColor } from '../../primitives';
+import { table } from '../../styles';
+import { tableRowCounter } from '../../utils';
 
-const regularBorder = `1px solid ${cssVar('strongHighlightColor')}`;
+const regularBorder = `1px solid ${tableBorderColor}`;
 const liveResultBorder = `1px solid ${cssVar('liveDataBackgroundColor')}`;
 const borderRadius = '6px';
 
@@ -46,10 +46,10 @@ const borderRadiusStyles = css({
     {
       borderTopRightRadius: borderRadius,
     },
-  '> tfoot > tr:last-of-type > td:first-of-type': {
+  '> tfoot > tr:first-of-type > td:first-of-type': {
     borderBottomLeftRadius: borderRadius,
   },
-  '> tfoot > tr:last-of-type > td:last-of-type': {
+  '> tfoot > tr:first-of-type > td:last-of-type': {
     borderBottomRightRadius: borderRadius,
   },
 });

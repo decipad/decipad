@@ -1,7 +1,7 @@
 import { useEditorStylesContext } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Children, FC, ReactNode, useCallback, useState, useMemo } from 'react';
+import { Children, FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { Table } from '..';
 import { Add } from '../../icons';
@@ -59,7 +59,7 @@ export const tableWrapperStyles = css({
   display: 'flex',
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
-    transform: `translateX(-${tableControlWidth})`,
+    transform: `translateX(-40px)`,
     minWidth: '0',
   },
 });
@@ -182,11 +182,12 @@ export const EditorTable: FC<EditorTableProps> = ({
                 foot={
                   !previewMode && (
                     <>
-                      {smartRow}
                       <AddTableRowButton
                         colSpan={columns.length + 1}
                         onAddRow={onAddRow}
                       />
+
+                      {smartRow}
                     </>
                   )
                 }

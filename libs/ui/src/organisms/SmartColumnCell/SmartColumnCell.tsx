@@ -46,7 +46,7 @@ const inlineResultStyles = css({
 });
 
 const smartColumnCellStyles = css(p12Regular, {
-  color: cssVar('weakerTextColor'),
+  color: cssVar('normalTextColor'),
   display: 'inline-flex',
   padding: '10px',
   alignItems: 'center',
