@@ -17,13 +17,13 @@ const smartRefWrapperStyles = (hasPrevious: boolean, hasNext: boolean) =>
   css({
     ...(hasPrevious
       ? {
-        marginLeft: '3px',
-      }
+          marginLeft: '3px',
+        }
       : {}),
     ...(hasNext
       ? {
-        marginRight: '3px',
-      }
+          marginRight: '3px',
+        }
       : {}),
     display: 'inline-flex',
     cursor: 'pointer',
