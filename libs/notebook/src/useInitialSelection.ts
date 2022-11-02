@@ -51,29 +51,38 @@ export const useInitialSelection = (loaded: boolean, editor?: MyEditor) => {
 
         setTimeout(() => {
           try {
-            if (initialSel.focus?.path || initialSel.anchor?.path) {
-              const at = initialSel.anchor?.path;
-              const node = getNode(editor, at);
-              if (node) {
-                const path = at.slice(0, -1);
-                const editorBlock = isText(node) ? getNode(editor, path) : node;
-                if (editorBlock && isElement(editorBlock)) {
-                  const block = toDOMNode(editor, editorBlock);
-                  if (block) {
-                    const bounding = block.getBoundingClientRect();
-                    if (bounding.top > window.innerHeight) {
-                      block.scrollIntoView();
-                    }
-                    const point = getPointSafe(editor, initialSel.focus);
-                    if (point) {
-                      focusEditor(editor, initialSel.focus);
-                    }
-                  }
-                }
-              }
+            const focusSel = initialSel.focus;
+            if (!focusSel) {
+              return;
             }
+            const at = focusSel?.path;
+            if (!at) {
+              return;
+            }
+            const node = getNode(editor, at);
+            if (!node) {
+              return;
+            }
+            const path = at.slice(0, -1);
+            const editorBlock = isText(node) ? getNode(editor, path) : node;
+            if (!editorBlock || !isElement(editorBlock)) {
+              return;
+            }
+            const block = toDOMNode(editor, editorBlock);
+            if (!block) {
+              return;
+            }
+            const point = getPointSafe(editor, initialSel.focus);
+            if (!point) {
+              return;
+            }
+            const bounding = block.getBoundingClientRect();
+            if (bounding.top > window.innerHeight) {
+              block.scrollIntoView();
+            }
+            focusEditor(editor, initialSel.focus);
           } catch (err) {
-            console.warn('error setting the initial selection');
+            console.warn('error setting the initial selection', err);
           }
         }, 0);
       }
