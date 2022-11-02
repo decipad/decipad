@@ -5,7 +5,7 @@ export type EditorStylesContextValue = Readonly<{
 }>;
 
 const defaultValue: EditorStylesContextValue = {
-  color: 'Perfume',
+  color: 'Catskill',
 };
 
 export const EditorStylesContext =

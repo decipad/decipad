@@ -157,8 +157,6 @@ export const TableHeader = ({
 
   const thRef = useMergedRef(attributes?.ref, dropTarget);
 
-  // const useBackGroundColor = variant === 'bland' ? color : 'Perfume';
-
   return (
     <th
       {...attributes}
