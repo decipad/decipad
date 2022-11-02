@@ -97,7 +97,6 @@ export const NotebookTopbar = ({
   usersWithAccess,
   permission,
   hasLocalChanges: hasLocalChanges$,
-  hasUnpublishedChanges,
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
   const { status: sessionStatus } = useSession();
@@ -181,11 +180,7 @@ export const NotebookTopbar = ({
 
         {sessionStatus === 'authenticated' ? (
           isWriter ? (
-            <NotebookPublishingPopUp
-              notebook={notebook}
-              hasUnpublishedChanges={hasUnpublishedChanges}
-              {...sharingProps}
-            />
+            <NotebookPublishingPopUp notebook={notebook} {...sharingProps} />
           ) : (
             <Button onClick={() => onDuplicateNotebook()}>
               Duplicate notebook

@@ -9,6 +9,7 @@ import { BehaviorSubject } from 'rxjs';
 import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
+import { isEmpty } from 'lodash';
 import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
 import {
   GetNotebookByIdQuery,
@@ -192,6 +193,32 @@ export const useNotebookStateAndActions = ({
     ]
   );
 
+  // -------- publishing -------------
+
+  const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
+
+  // Grabbing the snapshot here so the effect can depend on it instead of the whole notebook. The
+  // notebook appears to be a mutable reference from the local cache and so we'd miss effects.
+  const snapshot = notebook?.snapshots[0];
+  useEffect(() => {
+    if (!docsync || !snapshot || !isPublic) {
+      return;
+    }
+
+    const listener = () =>
+      setHasUnpublishedChanges(
+        !(snapshot?.version && docsync.equals(snapshot?.version))
+      );
+
+    // Trigger one initial run for good measure.
+    if (!isEmpty(docsync.children)) {
+      listener();
+    }
+
+    docsync.onSaved(listener);
+    return () => docsync?.offSaved(listener);
+  }, [docsync, isPublic, snapshot, setHasUnpublishedChanges]);
+
   const setNotebookPublic = useCallback(
     async (newIsPublic: boolean) => {
       await remoteUpdateNotebookIsPublic({
@@ -230,10 +257,7 @@ export const useNotebookStateAndActions = ({
     isSavedRemotely,
     connectionParams: notebook?.padConnectionParams,
     initialState: notebook?.initialState ?? undefined,
-    hasUnpublishedChanges: !(
-      notebook?.snapshots?.[0]?.version &&
-      docsync?.equals(notebook?.snapshots?.[0]?.version)
-    ),
+    hasUnpublishedChanges,
 
     duplicate,
     removeLocalChanges,
