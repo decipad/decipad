@@ -141,7 +141,7 @@ export default function Templates() {
             <center>
               <h1
                 style={{
-                  fontFamily: 'Alliance',
+                  fontFamily: 'Alliance, sans-serif',
                   fontSize: '80px',
                   lineHeight: '120%',
                   fontWeight: '500',
