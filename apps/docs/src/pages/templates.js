@@ -1,5 +1,6 @@
 import React from 'react';
 import Layout from '@theme/Layout';
+import '../css/custom.css';
 
 export const Card = ({
   children,
@@ -114,10 +115,15 @@ export const GridContainer = ({ children }) => {
 export default function Templates() {
   return (
     <div
+    style={{
+      backgroundImage: 'radial-gradient(circle farthest-corner at 50% -30%, #fafcff, #f2f5f9 30%, #fff 90%)',
+    }}
+    >
+    <div
       style={{
         maxWidth: '800px',
         margin: 'auto',
-        marginTop: '70px',
+        marginTop: '100px',
         marginBottom: '120px',
       }}
     >
@@ -128,12 +134,25 @@ export default function Templates() {
       >
         <div
           style={{
-            marginBottom: '60px',
+            marginBottom: '90px',
           }}
         >
           <center>
-            <h1>Decipad Templates</h1>
-            <p>A new way to explore numbers</p>
+            <h1
+                  style={{
+                    fontFamily: 'Alliance',
+                    fontSize: '80px',
+                    lineHeight: '120%',
+                  }}
+            >Decipad Templates</h1>
+            <p
+                              style={{
+                                fontFamily: 'Inter, sans-serif',
+                                fontSize: '20px',
+                                color: '#5f6486',
+                              }}
+
+            >A new way to explore numbers</p>
           </center>
         </div>
 
@@ -304,16 +323,24 @@ export default function Templates() {
         <br></br>
 
         <hr></hr>
-<br></br>
-        <center><h1>Didn't find what you need?</h1>
-<br></br>
-        <p>
-          We can help you buil it!
-          Talk to us on <u><a href="https://discord.com/invite/HwDMqwbGmc">Discord</a></u>, or via
-          email <u><a href="support@decipad.com">mailto:support@decipad.com</a></u>.
-        </p>
+        <br></br>
+        <center>
+          <h1>Didn't find what you need?</h1>
+          <br></br>
+          <p>
+            We can help you buil it! Talk to us on{' '}
+            <u>
+              <a href="https://discord.com/invite/HwDMqwbGmc">Discord</a>
+            </u>
+            , or via email{' '}
+            <u>
+              <a href="support@decipad.com">mailto:support@decipad.com</a>
+            </u>
+            .
+          </p>
         </center>
       </div>
+    </div>
     </div>
   );
 }
