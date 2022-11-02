@@ -80,7 +80,7 @@ export const useInitialSelection = (loaded: boolean, editor?: MyEditor) => {
             if (bounding.top > window.innerHeight) {
               block.scrollIntoView();
             }
-            focusEditor(editor, initialSel.focus);
+            focusEditor(editor, point);
           } catch (err) {
             console.warn('error setting the initial selection', err);
           }
