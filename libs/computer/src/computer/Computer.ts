@@ -137,9 +137,9 @@ export class Computer {
     this.results,
     (
       results,
-      blockId: string
+      blockId?: string | null
     ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined =>
-      results.blockResults[blockId]
+      results.blockResults[blockId ?? '']
   );
 
   getVarBlockId$ = listenerHelper(this.results, (_, varName: string) =>
@@ -178,13 +178,12 @@ export class Computer {
   getNamesDefined(blockId?: string): AutocompleteName[] {
     const program = getGoodBlocks(this.latestProgram);
     const symbol = blockId && this.getDefinedSymbolInBlock(blockId);
+    const toIgnore = new Set(this.automaticallyGeneratedNames);
+    if (symbol) {
+      toIgnore.add(symbol);
+    }
     return Array.from(
-      findNames(
-        this.computationRealm,
-        program,
-        this.automaticallyGeneratedNames,
-        symbol
-      )
+      findNames(this.computationRealm, program, toIgnore, symbol)
     );
   }
 

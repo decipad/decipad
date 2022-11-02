@@ -34,7 +34,7 @@ export interface ImportResultMeta {
   title?: string;
   sourceUrl?: URL;
   importedAt?: Date;
-  sheetId?: string;
+  sheetId?: string | number;
   gid?: number | string;
   sourceMeta?: SheetMeta;
 }
@@ -42,4 +42,10 @@ export interface ImportResultMeta {
 export interface ImportResult {
   meta?: ImportResultMeta;
   result: Result.Result;
+}
+
+export interface SourceUrlParseResponse {
+  subsheetName?: string;
+  isRange?: boolean;
+  range?: string[];
 }
