@@ -334,7 +334,7 @@ export default function Templates() {
             <h1>Didn't find what you need?</h1>
             <br></br>
             <p>
-              We can help you buil it! Talk to us on{' '}
+              We can help you build it! Talk to us on{' '}
               <u>
                 <a href="https://discord.com/invite/HwDMqwbGmc">Discord</a>
               </u>
