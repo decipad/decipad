@@ -35,11 +35,16 @@ export interface ImportResultMeta {
   sourceUrl?: URL;
   importedAt?: Date;
   sheetId?: string;
-  gid?: number;
+  gid?: number | string;
   sourceMeta?: SheetMeta;
 }
 
 export interface ImportResult {
   meta?: ImportResultMeta;
   result: Result.Result;
+}
+
+export interface SourceUrlParseResponse {
+  isRange?: boolean;
+  range?: string[];
 }

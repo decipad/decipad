@@ -2,17 +2,17 @@ import { css, SerializedStyles } from '@emotion/react';
 import {
   Arrow,
   Content,
+  Portal,
   Root,
   Trigger,
-  Portal,
 } from '@radix-ui/react-hover-card';
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
 import { noop } from 'lodash';
 import { FC } from 'react';
 import {
-  offBlack,
   cssVar,
   darkTheme,
+  offBlack,
   p12Medium,
   setCssVar,
   white,
@@ -49,6 +49,10 @@ const arrowStyles = css({
   fill: cssVar('strongTextColor'),
 });
 
+const clickableStyles = css({
+  cursor: 'pointer',
+});
+
 interface TooltipProps {
   readonly children?: React.ReactNode;
   readonly trigger?: React.ReactNode;
@@ -58,6 +62,7 @@ interface TooltipProps {
   readonly variant?: 'normal' | 'small';
   readonly side?: 'top' | 'right' | 'bottom' | 'left';
   readonly hoverOnly?: boolean;
+  readonly onClick?: () => void;
 
   readonly open?: boolean;
   readonly onChangeOpen?: (open: boolean) => void;
@@ -70,8 +75,9 @@ export const Tooltip = ({
   trigger,
   open,
   onChangeOpen,
-  hoverOnly,
+  hoverOnly = false,
   variant,
+  onClick,
   side,
   align,
   wrapperStyles = css(),
@@ -117,8 +123,10 @@ export const Tooltip = ({
           css={[
             contentWrapperStyles,
             variant === 'small' && smallVariantStyles,
+            onClick && clickableStyles,
             wrapperStyles,
           ]}
+          onClick={onClick}
         >
           <Arrow css={arrowStyles} width={18} height={9} offset={6} />
           <div css={contentStyles}>{children}</div>
