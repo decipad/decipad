@@ -106,7 +106,7 @@ const Notebook: FC = () => {
   }
 
   return (
-    <EditorStylesContext.Provider value={{ color: iconColor }}>
+    <EditorStylesContext.Provider value={useMemo(() => ({ color: iconColor }), [iconColor])}>
       <Frame
         Heading="h1"
         title={notebook?.name ?? ''}
