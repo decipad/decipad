@@ -309,8 +309,8 @@ export default function Templates() {
 <br></br>
         <p>
           We can help you buil it!
-          Talk to us on <a href="https://discord.com/invite/HwDMqwbGmc">Discord</a>, or via
-          email <a href="support@decipad.com">mailto:support@decipad.com</a>.
+          Talk to us on <u><a href="https://discord.com/invite/HwDMqwbGmc">Discord</a></u>, or via
+          email <u><a href="support@decipad.com">mailto:support@decipad.com</a></u>.
         </p>
         </center>
       </div>
