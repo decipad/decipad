@@ -11,6 +11,8 @@ const woprkspaceCTACardWrapperStyles = css({
   [smallScreenQuery]: {
     display: 'none',
   },
+  height: '210px',
+  overflow: 'hidden',
 });
 
 interface WorkspaceCTACardProps {
