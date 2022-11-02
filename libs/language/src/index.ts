@@ -3,7 +3,6 @@ import { operators } from './builtins';
 import type { Result } from './result';
 import { build as t, SerializedType, serializeType, Unit } from './type';
 
-export { ExternalData } from './data';
 export { parseUTCDate, stringifyDate, Time } from './date';
 export {
   identifierRegExpGlobal,

@@ -8,13 +8,11 @@ import {
   multiplyMultipliers,
 } from '../utils';
 import { dateNodeToTimeUnit, getDateFromAstForm } from '../date';
-import { resolve as resolveData } from '../data';
 import { expandDirectiveToValue } from '../directives';
 
 import { Realm } from './Realm';
 import { Scalar, Range, DateValue, Column, Value, UnknownValue } from './Value';
 import { evaluateTable, getProperty } from '../tables/evaluate';
-import { evaluateData } from './data';
 import { getDateSequenceIncrement } from '../infer/sequence';
 import { isPreviousRef } from '../previous-ref';
 import { evaluateMatrixRef, evaluateMatrixAssign } from '../matrix';
@@ -205,12 +203,6 @@ export async function evaluate(
       // Typecheck ensures this isn't used as a result
       // but we want to always return something
       return UnknownValue;
-    }
-    case 'fetch-data': {
-      const [url, contentType] = node.args;
-      return evaluateData(
-        await resolveData({ url, contentType, fetch: realm.inferContext.fetch })
-      );
     }
     case 'directive': {
       const [name, ...args] = node.args;
