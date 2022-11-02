@@ -7,9 +7,9 @@ import {
   EmptyWorkspaceCta,
   NotebookListItem,
 } from '../../organisms';
-import { smallestDesktop } from '../../primitives';
+import { smallestDesktop, p15Medium, cssVar } from '../../primitives';
 import { notebookList } from '../../styles';
-import { WorkspaceCard } from './WorkspaceCard';
+import { WorkspaceCTACard } from './WorkspaceCTACard';
 
 const mobileQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
@@ -38,6 +38,11 @@ type NotebookListProps = {
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> &
   ComponentProps<typeof EmptyWorkspaceCta>;
 
+const listHeadingStyles = css(p15Medium, {
+  color: cssVar('weakerTextColor'),
+  marginBottom: '0.5rem',
+});
+
 export const NotebookList = ({
   notebooks,
   onDuplicate = noop,
@@ -55,9 +60,10 @@ export const NotebookList = ({
   return (
     <div css={notebookListWrapperStyles} onPointerEnter={onPointerEnter}>
       <DragAndDropImportNotebook onImport={onImport}>
-        <WorkspaceCard />
+        <WorkspaceCTACard />
         {notebooks.length ? (
           <div css={{ alignSelf: 'start' }}>
+            <Heading css={listHeadingStyles}>Name</Heading>
             <ol className="notebookList">
               {notebooks.map(({ id, ...notebook }, i) => (
                 <li
