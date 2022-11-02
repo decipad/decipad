@@ -1,7 +1,7 @@
 import pSeries from 'p-series';
 
 import { AST } from '..';
-import { InferError, Type, build as t, deserializeType, build } from '../type';
+import { InferError, Type, build as t, deserializeType } from '../type';
 import { matchUnitArraysForColumn } from '../type/units';
 import { getDefined, getIdentifierString } from '../utils';
 import { getDateFromAstForm } from '../date';
@@ -84,9 +84,9 @@ export const inferExpression = wrap(
         const [id] = expr.args;
         const data = ctx.externalData.get(id);
         if (data) {
-          return data.type;
+          return deserializeType(data.type);
         }
-        return build.impossible(
+        return t.impossible(
           new InferError({ errType: 'unknown-reference' }),
           expr
         );

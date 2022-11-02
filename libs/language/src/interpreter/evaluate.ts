@@ -24,6 +24,7 @@ import { evaluateMatch } from '../match/evaluateMatch';
 import { evaluateTiered } from '../tiered/evaluateTiered';
 import { RuntimeError } from '.';
 import { fromDateSequence, fromSequence } from './sequences';
+import { resultToValue } from '../result';
 
 // Gets a single value from an expanded AST.
 
@@ -92,7 +93,7 @@ export async function evaluate(
     case 'externalref': {
       const data = realm.externalData.get(node.args[0]);
       if (data) {
-        return data.value;
+        return resultToValue(data);
       }
       return UnknownValue;
     }

@@ -1,9 +1,10 @@
 import { AnyMapping, anyMappingToMap } from '@decipad/utils';
 
-import { AST, ExternalData, ExternalDataMap, InjectableExternalData } from '..';
+import { AST, ExternalData, ExternalDataMap } from '..';
 import { Type, SerializedType } from '../type';
 import { Stack } from '../stack';
 import defaultFetch from '../data/default-fetch';
+import { Result } from '../result';
 
 export interface Context {
   stack: Stack<Type>;
@@ -19,7 +20,7 @@ export interface Context {
 interface MakeContextArgs {
   initialGlobalScope: AnyMapping<Type>;
   fetch: ExternalData.FetchFunction;
-  externalData: AnyMapping<InjectableExternalData>;
+  externalData: AnyMapping<Result>;
   inAssignment: string | null;
 }
 
