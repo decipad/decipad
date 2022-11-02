@@ -1,6 +1,9 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
-import { EditorStylesContext } from '@decipad/react-contexts';
+import {
+  EditorStylesContext,
+  EditorStylesContextValue,
+} from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import {
   EditorPlaceholder,
@@ -9,7 +12,7 @@ import {
   NotebookPage,
   TopbarPlaceholder,
 } from '@decipad/ui';
-import { FC, lazy, useCallback, useState } from 'react';
+import { FC, lazy, useCallback, useMemo, useState } from 'react';
 import { useRenameNotebookMutation } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
@@ -96,6 +99,11 @@ const Notebook: FC = () => {
     [notebookId, renameNotebook]
   );
 
+  const styles = useMemo(
+    () => ({ color: iconColor }),
+    [iconColor]
+  ) as EditorStylesContextValue;
+
   if (error) {
     if (/no such/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
@@ -106,7 +114,7 @@ const Notebook: FC = () => {
   }
 
   return (
-    <EditorStylesContext.Provider value={useMemo(() => ({ color: iconColor }), [iconColor])}>
+    <EditorStylesContext.Provider value={styles}>
       <Frame
         Heading="h1"
         title={notebook?.name ?? ''}

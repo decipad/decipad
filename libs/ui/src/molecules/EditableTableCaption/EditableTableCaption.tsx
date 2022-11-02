@@ -1,8 +1,5 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
-import {
-  useEditorStylesContext,
-  useIsEditorReadOnly,
-} from '@decipad/react-contexts';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
 import * as icons from '../../icons';
@@ -103,8 +100,6 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
     hideAddDataViewButton,
   } = useContext(TableStyleContext);
 
-  const { color: defaultColor } = useEditorStylesContext();
-
   const Icon = icons[icon];
   const EyeIcon = icons.Eye;
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
@@ -118,7 +113,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               <Icon />
             ) : (
               <IconPopover
-                color={(color ?? defaultColor) as AvailableSwatchColor}
+                color={color as AvailableSwatchColor}
                 trigger={
                   <button>
                     <Icon />
