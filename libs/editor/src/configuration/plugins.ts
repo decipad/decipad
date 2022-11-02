@@ -34,6 +34,7 @@ import {
   createNormalizeVoidPlugin,
   createNotebookTitlePlugin,
   createOperationsBlackboxPlugin,
+  createPersistSelectionPlugin,
   createPlotPlugin,
   createPotentialFormulaHighlightPlugin,
   createRenderPerformanceStatsPlugin,
@@ -199,8 +200,10 @@ export const plugins = ({
 
       // shortcuts
       createSelectionShortcutPlugin(),
-
       createRenderPerformanceStatsPlugin(),
+
+      // selection
+      createPersistSelectionPlugin(),
     ],
     {
       components: components(computer),
