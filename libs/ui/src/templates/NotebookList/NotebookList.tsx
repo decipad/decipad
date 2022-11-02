@@ -1,14 +1,18 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, useState } from 'react';
+import { ComponentProps, useState, lazy, Suspense } from 'react';
 import { Divider } from '../../atoms';
 import {
   DragAndDropImportNotebook,
   EmptyWorkspaceCta,
   NotebookListItem,
 } from '../../organisms';
-import { smallestDesktop } from '../../primitives';
+import { smallestDesktop, p15Medium, cssVar } from '../../primitives';
 import { notebookList } from '../../styles';
+
+const loadWorkspaceCta = () =>
+  import(/* webpackChunkName: "workspace-cta" */ './WorkspaceCTACard');
+const WorkspaceCta = lazy(loadWorkspaceCta);
 
 const mobileQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
@@ -32,20 +36,30 @@ type NotebookListProps = {
   readonly onDuplicate?: (id: string) => void;
   readonly onDelete?: (id: string) => void;
   readonly onExport?: (id: string) => void;
+  readonly showCTA?: boolean;
+  readonly onCTADismiss?: () => void;
+  readonly onCreateNotebook?: () => void;
 
   readonly onPointerEnter?: () => void;
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> &
   ComponentProps<typeof EmptyWorkspaceCta>;
 
+const listHeadingStyles = css(p15Medium, {
+  color: cssVar('weakerTextColor'),
+  marginBottom: '0.5rem',
+});
+
 export const NotebookList = ({
   notebooks,
   onDuplicate = noop,
   onDelete = noop,
+  showCTA = false,
+  onCTADismiss = noop,
 
   onImport,
 
   Heading,
-  onCreateNotebook,
+  onCreateNotebook = noop,
 
   onPointerEnter,
 }: NotebookListProps): ReturnType<React.FC> => {
@@ -54,8 +68,17 @@ export const NotebookList = ({
   return (
     <div css={notebookListWrapperStyles} onPointerEnter={onPointerEnter}>
       <DragAndDropImportNotebook onImport={onImport}>
+        {showCTA && (
+          <Suspense fallback={<></>}>
+            <WorkspaceCta
+              onDismiss={onCTADismiss}
+              onCreateNewNotebook={onCreateNotebook}
+            />
+          </Suspense>
+        )}
         {notebooks.length ? (
           <div css={{ alignSelf: 'start' }}>
+            <Heading css={listHeadingStyles}>Name</Heading>
             <ol className="notebookList">
               {notebooks.map(({ id, ...notebook }, i) => (
                 <li
