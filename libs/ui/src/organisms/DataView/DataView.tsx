@@ -1,6 +1,7 @@
 import { Children, FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
+import { useEditorStylesContext } from '@decipad/react-contexts';
 import {
   AvailableSwatchColor,
   TableStyleContext,
@@ -66,7 +67,7 @@ interface DataViewProps {
   readonly availableVariableNames: string[];
   readonly variableName: string;
   readonly icon: UserIconKey;
-  readonly color: AvailableSwatchColor;
+  readonly color?: AvailableSwatchColor;
   readonly onChangeVariableName?: (varName: string) => void;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
@@ -86,12 +87,13 @@ export const DataView: FC<DataViewProps> = ({
   children,
 }): ReturnType<FC> => {
   const [caption, thead, addNewColumnComponent] = Children.toArray(children);
+  const { color: defaultColor } = useEditorStylesContext();
   return (
     <div>
       <TableStyleContext.Provider
         value={{
           icon,
-          color,
+          color: (color ?? defaultColor) as AvailableSwatchColor,
           setIcon: onChangeIcon,
           setColor: onChangeColor,
           hideAddDataViewButton: true,

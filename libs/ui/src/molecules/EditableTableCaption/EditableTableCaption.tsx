@@ -1,12 +1,15 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import {
+  useEditorStylesContext,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
 import * as icons from '../../icons';
 import { FormulasDrawer, ToggleCollapsed } from '../../organisms';
 import { cssVar, display, p16Bold, setCssVar } from '../../primitives';
 import { slimBlockWidth, wideBlockWidth } from '../../styles/editor-layout';
-import { TableStyleContext } from '../../utils';
+import { AvailableSwatchColor, TableStyleContext } from '../../utils';
 import { IconPopover } from '../IconPopover/IconPopover';
 
 const tableCaptionWideStyles = css({
@@ -99,6 +102,9 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
     setCollapsed,
     hideAddDataViewButton,
   } = useContext(TableStyleContext);
+
+  const { color: defaultColor } = useEditorStylesContext();
+
   const Icon = icons[icon];
   const EyeIcon = icons.Eye;
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
@@ -112,7 +118,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               <Icon />
             ) : (
               <IconPopover
-                color={color}
+                color={(color ?? defaultColor) as AvailableSwatchColor}
                 trigger={
                   <button>
                     <Icon />

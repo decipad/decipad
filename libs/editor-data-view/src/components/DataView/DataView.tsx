@@ -73,7 +73,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         onChangeIcon={saveIcon}
         onChangeColor={saveColor}
         icon={(element.icon ?? 'Table') as UserIconKey}
-        color={(element.color ?? 'Catskill') as AvailableSwatchColor}
+        color={element.color as AvailableSwatchColor | undefined}
         data={
           (sortedColumns && (
             <DataViewData
