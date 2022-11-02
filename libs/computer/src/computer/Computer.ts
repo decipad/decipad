@@ -90,7 +90,10 @@ export class Computer {
       .pipe(
         combineLatestWith(this.externalData),
         // Debounce to give React an easier time
-        throttleTime(this.requestDebounceMs),
+        throttleTime(this.requestDebounceMs, undefined, {
+          leading: false,
+          trailing: true,
+        }),
         map(([computeReq, externalData]) => ({ ...computeReq, externalData })),
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
