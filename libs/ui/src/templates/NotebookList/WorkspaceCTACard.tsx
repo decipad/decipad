@@ -1,8 +1,15 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
+import { smallestDesktop } from '../../primitives';
+
+const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 const woprkspaceCTACardWrapperStyles = css({
   marginBottom: '2rem',
+  width: '100%',
+  [smallScreenQuery]: {
+    display: 'none',
+  },
 });
 
 interface WorkspaceCTACardProps {
