@@ -47,17 +47,6 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
       const hasNext =
         !/^\s/.test(nextStr) || nextElement?.type === ELEMENT_SMART_REF;
 
-      console.log('XXXXXXXXXXXx', {
-        hasPrevious,
-        hasNext,
-        previousNode,
-        previousElement,
-        previousStr,
-        nextNode,
-        nextElement,
-        nextStr,
-      });
-
       return {
         hasPrevious,
         hasNext,
