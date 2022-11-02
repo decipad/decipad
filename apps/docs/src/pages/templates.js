@@ -118,7 +118,7 @@ export default function Templates() {
         maxWidth: '800px',
         margin: 'auto',
         marginTop: '70px',
-        marginBottom: '200px',
+        marginBottom: '120px',
       }}
     >
       <div
