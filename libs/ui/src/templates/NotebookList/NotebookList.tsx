@@ -33,6 +33,9 @@ type NotebookListProps = {
   readonly onDuplicate?: (id: string) => void;
   readonly onDelete?: (id: string) => void;
   readonly onExport?: (id: string) => void;
+  readonly showCTA?: boolean;
+  readonly onCTADismiss?: () => void;
+  readonly onCreateNotebook?: () => void;
 
   readonly onPointerEnter?: () => void;
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> &
@@ -47,11 +50,13 @@ export const NotebookList = ({
   notebooks,
   onDuplicate = noop,
   onDelete = noop,
+  showCTA = false,
+  onCTADismiss = noop,
 
   onImport,
 
   Heading,
-  onCreateNotebook,
+  onCreateNotebook = noop,
 
   onPointerEnter,
 }: NotebookListProps): ReturnType<React.FC> => {
@@ -60,7 +65,12 @@ export const NotebookList = ({
   return (
     <div css={notebookListWrapperStyles} onPointerEnter={onPointerEnter}>
       <DragAndDropImportNotebook onImport={onImport}>
-        <WorkspaceCTACard />
+        {showCTA && (
+          <WorkspaceCTACard
+            onDismiss={onCTADismiss}
+            onCreateNewNotebook={onCreateNotebook}
+          />
+        )}
         {notebooks.length ? (
           <div css={{ alignSelf: 'start' }}>
             <Heading css={listHeadingStyles}>Name</Heading>
