@@ -3,14 +3,12 @@ import {
   MyElement,
   PlateComponent,
 } from '@decipad/editor-types';
-import { assertElementType, useNodePath } from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
 import { useComputer, useEditorChangeState } from '@decipad/react-contexts';
 import { SmartRef as UISmartRef } from '@decipad/ui';
 import {
   getNextNode,
-  getNextSiblingNodes,
   getNodeString,
-  getParentNode,
   getPreviousNode,
   isElement,
   isText,
