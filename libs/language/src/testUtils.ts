@@ -3,7 +3,7 @@ import { AnyMapping, zip } from '@decipad/utils';
 import type { AST } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
 import { Realm, run } from './interpreter';
-import { fromJS, FromJSArg, Table } from './interpreter/Value';
+import { fromJS, FromJSArg, Table } from './value';
 import { OneResult, Result } from './result';
 import { parseBlockOrThrow } from './run';
 import {

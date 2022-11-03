@@ -11,7 +11,16 @@ import { dateNodeToTimeUnit, getDateFromAstForm } from '../date';
 import { expandDirectiveToValue } from '../directives';
 
 import { Realm } from './Realm';
-import { Scalar, Range, DateValue, Column, Value, UnknownValue } from './Value';
+import {
+  Scalar,
+  Range,
+  DateValue,
+  Column,
+  Value,
+  UnknownValue,
+  columnFromDateSequence,
+  columnFromSequence,
+} from '../value';
 import { evaluateTable, getProperty } from '../tables/evaluate';
 import { getDateSequenceIncrement } from '../infer/sequence';
 import { isPreviousRef } from '../previous-ref';
@@ -21,7 +30,6 @@ import { evaluateColumnAssign } from '../tables/column-assign';
 import { evaluateMatch } from '../match/evaluateMatch';
 import { evaluateTiered } from '../tiered/evaluateTiered';
 import { RuntimeError } from '.';
-import { fromDateSequence, fromSequence } from './sequences';
 import { resultToValue } from '../result';
 
 // Gets a single value from an expanded AST.
@@ -158,12 +166,12 @@ export async function evaluate(
         );
 
         const step = getDateSequenceIncrement(node.args[2], startUnit, endUnit);
-        return fromDateSequence(start, end, step);
+        return columnFromDateSequence(start, end, step);
       } else {
         const step = node.args[2]
           ? await evaluate(realm, node.args[2])
           : undefined;
-        return fromSequence(start, end, step);
+        return columnFromSequence(start, end, step);
       }
     }
     case 'date': {

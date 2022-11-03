@@ -20,24 +20,16 @@ export {
   makeContext,
 } from './infer';
 export type { Context } from './infer';
+export type { ColumnLike, Value } from './value';
+export { isColumnLike, CompareValues, getColumnLike } from './value';
 export {
-  CompareValues,
   evaluateStatement,
-  isColumnLike,
   Realm,
   runBlock,
   RuntimeError,
 } from './interpreter';
-export type { ColumnLike, Interpreter, Value } from './interpreter';
-export {
-  Column,
-  DateValue,
-  fromJS,
-  Range,
-  Row,
-  Scalar,
-  Table,
-} from './interpreter/Value';
+export type { Interpreter } from './interpreter';
+export { Column, DateValue, fromJS, Range, Row, Scalar, Table } from './value';
 export {
   AST,
   parse,
