@@ -17,7 +17,6 @@ import {
   SerializedTypes,
   serializeType,
   Unit,
-  InjectableExternalData,
   SerializedType,
   parseExpression,
 } from '@decipad/language';
@@ -28,10 +27,10 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import {
   combineLatestWith,
   concatMap,
-  debounceTime,
   distinctUntilChanged,
   map,
   shareReplay,
+  throttleTime,
 } from 'rxjs/operators';
 import { findNames } from '../autocomplete/findNames';
 import { computeProgram } from '../compute/computeProgram';
@@ -90,7 +89,10 @@ export class Computer {
       .pipe(
         combineLatestWith(this.externalData),
         // Debounce to give React an easier time
-        debounceTime(this.requestDebounceMs),
+        throttleTime(this.requestDebounceMs, undefined, {
+          leading: false,
+          trailing: true,
+        }),
         map(([computeReq, externalData]) => ({ ...computeReq, externalData })),
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
@@ -326,21 +328,16 @@ export class Computer {
     this.computeRequests.next(req);
   }
 
-  public pushExternalDataUpdate(
-    key: string,
-    value: InjectableExternalData
-  ): void {
+  public pushExternalDataUpdate(key: string, value: Result.Result): void {
     const newValue = new Map(this.externalData.getValue());
     newValue.set(key, value);
     this.externalData.next(newValue);
   }
 
   public pushExternalDataDelete(key: string): void {
-    this.externalData.next(
-      produce(this.externalData.getValue(), (externalData) => {
-        externalData.delete(key);
-      })
-    );
+    const newValue = new Map(this.externalData.getValue());
+    newValue.delete(key);
+    this.externalData.next(newValue);
   }
 
   /**
