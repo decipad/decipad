@@ -313,7 +313,7 @@
     "@typescript-eslint/eslint-plugin": "5.42.0",
     "@typescript-eslint/parser": "5.42.0",
     "@udecode/plate-test-utils": "13.4.0",
-    "apollo-server-plugin-base": "3.6.2",
+    "apollo-server-plugin-base": "3.7.1",
     "ascii-table": "^0.0.9",
     "babel-eslint": "10.1.0",
     "babel-jest": "27.5.1",
