@@ -14,12 +14,11 @@ import {
   requirePathBelowBlock,
 } from '@decipad/editor-utils';
 import type { SerializedTypeKind } from '@decipad/computer';
-import { insertNodes } from '@udecode/plate';
 import {
   getEndPoint,
   getStartPoint,
-  insertNodes,
   setSelection,
+  insertNodes,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
