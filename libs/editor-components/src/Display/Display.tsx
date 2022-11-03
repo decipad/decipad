@@ -4,7 +4,7 @@ import {
   ELEMENT_VARIABLE_DEF,
   MyElement,
   PlateComponent,
-  useTEditorState,
+  useTEditorRef,
 } from '@decipad/editor-types';
 import { useFocused, useSelected } from 'slate-react';
 import {
@@ -59,7 +59,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     }
   }, [selected, focused]);
 
-  const editor = useTEditorState();
+  const editor = useTEditorRef();
   const changeBlockId = useElementMutatorCallback(editor, element, 'blockId');
   const res = useResult(element.blockId);
   const computer = useComputer();
@@ -188,7 +188,9 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
       <DraggableBlock
         blockKind="interactive"
         element={element}
-        accept={[ELEMENT_DISPLAY]}
+        accept={
+          isHorizontal ? [ELEMENT_VARIABLE_DEF, ELEMENT_DISPLAY] : undefined
+        }
         getAxis={getAxis}
         onDrop={onDrop}
       >

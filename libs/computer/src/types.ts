@@ -1,10 +1,5 @@
 import type { AnyMapping } from '@decipad/utils';
-import type {
-  AST,
-  InjectableExternalData,
-  Result,
-  Parser,
-} from '@decipad/language';
+import type { AST, Result, Parser } from '@decipad/language';
 import type { VisibleVariables } from './computer/getVisibleVariables';
 
 export interface IdentifiedBlock {
@@ -20,7 +15,6 @@ type BaseParseError = {
   // So we can use it interchangeably with IdentifiedResult
   result?: undefined;
   visibleVariables?: undefined;
-  variableName?: undefined;
   // So we can use it interchangeably with IdentifiedBlock
   block?: undefined;
 };
@@ -40,7 +34,6 @@ export type IdentifiedError =
 export interface IdentifiedResult {
   type: 'computer-result';
   id: string;
-  variableName?: string;
   result: Result.Result;
   visibleVariables?: VisibleVariables;
   // So we can use it interchangeably with IdentifiedError
@@ -59,7 +52,7 @@ export interface ComputeRequest {
 }
 
 export type ComputeRequestWithExternalData = ComputeRequest & {
-  externalData?: AnyMapping<InjectableExternalData>;
+  externalData?: AnyMapping<Result.Result>;
 };
 
 // User facing

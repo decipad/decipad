@@ -43,14 +43,14 @@ const headerWrapperStyles = css({
 
 const columnTypeStyles = css({
   display: 'inline-block',
-  width: '12px',
-  height: '12px',
+  width: '16px',
+  height: '16px',
 });
 
 const iconTypeStyles = css(columnTypeStyles, {
   svg: {
-    width: '12px',
-    height: '12px',
+    width: '16px',
+    height: '16px',
   },
 });
 
@@ -58,6 +58,9 @@ const childrenWrapperStyles = css({
   whiteSpace: 'nowrap',
   overflow: 'hidden',
   textAlign: 'left',
+  minWidth: '5px',
+  padding: '0 4px',
+  borderRadius: '6px',
 });
 
 const dragHandleStyles = css({
@@ -118,10 +121,10 @@ const DropSourceAndTarget = forwardRef<
 
 const thStyles = (color: AvailableSwatchColor) =>
   css({
-    backgroundColor:
-      color &&
-      transparency(baseSwatches[color as AvailableSwatchColor], strongOpacity)
-        .rgba,
+    backgroundColor: color
+      ? transparency(baseSwatches[color as AvailableSwatchColor], strongOpacity)
+          .rgba
+      : cssVar('strongHighlightColor'),
     // Keep hover effect when hovered, focused or the dropdown menu is opened.
     '&:hover, &:focus-within, &[data-highlight="true"]': {
       backgroundColor: color && baseSwatches[color as AvailableSwatchColor].rgb,
@@ -168,12 +171,10 @@ export const TableHeader = ({
 
   const thRef = useMergedRef(attributes?.ref, dropTarget);
 
-  // const useBackGroundColor = variant === 'bland' ? color : 'Perfume';
-
   return (
     <th
       {...attributes}
-      css={[columnStyles, thStyles(color)]}
+      css={[columnStyles, thStyles(color as AvailableSwatchColor)]}
       ref={thRef}
       data-highlight={highlight}
     >
@@ -189,15 +190,17 @@ export const TableHeader = ({
             onSelectColumn={onSelectColumn}
           />
         )}
-        <div css={[childrenWrapperStyles]} spellCheck={false}>
-          {children}
-        </div>
-        {menu}
-        {showIcon && (
+        {showIcon && type.kind !== 'anything' && (
           <span contentEditable={false} css={iconTypeStyles}>
             <Icon />
           </span>
         )}
+
+        <div css={[childrenWrapperStyles]} spellCheck={false}>
+          {children}
+        </div>
+
+        {menu}
       </div>
 
       {isEditable && dropDirection === 'right' && (
