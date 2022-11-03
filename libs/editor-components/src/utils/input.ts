@@ -69,13 +69,14 @@ export const insertInputBelow = (
   path: Path,
   kind?: SerializedTypeKind
 ): void => {
+  const [variant, placeholder] = getVariantAndHolder(kind);
   const name = getElementUniqueName(
     editor,
     ELEMENT_VARIABLE_DEF,
-    'expression',
+    variant,
     'Input'
   );
-  const [variant, placeholder] = getVariantAndHolder(kind);
+
   const input = getInitialInputElement(kind, name, placeholder, variant);
   const insertPath = requirePathBelowBlock(editor, path);
 
