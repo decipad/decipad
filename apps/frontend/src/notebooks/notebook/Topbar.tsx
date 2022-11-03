@@ -5,7 +5,6 @@ import { BehaviorSubject } from 'rxjs';
 import { Notebook } from './hooks/useNotebookStateAndActions';
 
 type TopbarProps = {
-  readonly notebookId: string;
   readonly notebook: Notebook;
   readonly hasLocalChanges: BehaviorSubject<boolean> | undefined;
   readonly hasUnpublishedChanges: boolean;
@@ -16,7 +15,6 @@ type TopbarProps = {
 };
 
 const Topbar: FC<TopbarProps> = ({
-  notebookId,
   notebook,
   hasLocalChanges,
   hasUnpublishedChanges,
@@ -31,10 +29,7 @@ const Topbar: FC<TopbarProps> = ({
 
   return (
     <NotebookTopbar
-      notebook={{
-        id: notebookId,
-        name: notebook.name,
-      }}
+      notebook={notebook}
       workspace={notebook.workspace}
       usersWithAccess={notebook.access.users}
       permission={notebook.myPermissionType}

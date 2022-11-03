@@ -163,7 +163,6 @@ const Notebook: FC = () => {
               suspenseFallback={<TopbarPlaceholder />}
             >
               <Topbar
-                notebookId={notebookId}
                 notebook={notebook}
                 hasLocalChanges={hasLocalChanges}
                 hasUnpublishedChanges={hasUnpublishedChanges}

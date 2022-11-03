@@ -125,7 +125,7 @@ const padLinkTextStyles = css(
 );
 
 interface NotebookSharingPopUpProps {
-  notebook: { id: string; name: string; snapshots?: { createdAt: string }[] };
+  notebook: { id: string; name: string; snapshots?: { createdAt?: string }[] };
   hasUnpublishedChanges?: boolean;
   isPublished?: boolean;
   onPublish?: () => void;
@@ -196,7 +196,7 @@ export const NotebookPublishingPopUp = ({
                     ariaRoleDescription="enable publishing"
                     active={isPublished}
                     onChange={(newIsPublished) =>
-                      newIsPublished ? onUnpublish() : onPublish()
+                      newIsPublished ? onPublish() : onUnpublish()
                     }
                   />
                 </div>
