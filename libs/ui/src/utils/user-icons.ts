@@ -11,7 +11,7 @@ export const userIconKeys = [
   'Table',
   'AnnotationWarning',
   'Frame',
-  'DollarCircle',
+  'Paperclip',
   'Wallet',
   'Star',
   'Crown',
