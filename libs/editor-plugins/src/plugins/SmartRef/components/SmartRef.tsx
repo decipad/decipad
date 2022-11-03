@@ -31,8 +31,9 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
         at: ReactEditor.findPath(editor as ReactEditor, element),
         match: (node) => isElement(node),
       })?.[0];
-      const hasPrevious =
-        !/\s$/.test(previousStr) || previousElement?.type === ELEMENT_SMART_REF;
+      const hasPrevious = previousStr.length
+        ? !/\s$/.test(previousStr)
+        : previousElement?.type === ELEMENT_SMART_REF;
 
       const nextNode = getNextNode<MyElement>(editor, {
         at: ReactEditor.findPath(editor as ReactEditor, element),
@@ -42,8 +43,9 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
         at: ReactEditor.findPath(editor as ReactEditor, element),
         match: (node) => isElement(node),
       })?.[0];
-      const hasNext =
-        !/^\s/.test(nextStr) || nextElement?.type === ELEMENT_SMART_REF;
+      const hasNext = nextStr.length
+        ? !/^\s/.test(nextStr)
+        : nextElement?.type === ELEMENT_SMART_REF;
 
       return {
         hasPrevious,
