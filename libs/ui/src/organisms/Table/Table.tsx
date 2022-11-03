@@ -220,6 +220,7 @@ export const Table = ({
 
   return (
     <table
+      contentEditable={true}
       ref={dropRef}
       css={[
         tableBaseStyles,

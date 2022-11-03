@@ -168,8 +168,11 @@ export const EditorTable: FC<EditorTableProps> = ({
           {!previewMode && <div css={tableCaptionWrapperStyles}>{caption}</div>}
 
           {!isCollapsed ? (
-            <div css={tableWrapperStyles}>
-              <div css={tableOverflowStyles} contentEditable={false} />
+            // False content editable to remove the long cursor bug,
+            // I suspect a stray slate node.
+            // The very first element of `Table`, declares contentEditable as true.
+            <div css={tableWrapperStyles} contentEditable={false}>
+              <div css={tableOverflowStyles} />
               <Table
                 isReadOnly={false}
                 columnCount={columns.length}
@@ -192,7 +195,6 @@ export const EditorTable: FC<EditorTableProps> = ({
                 }
                 onMouseOver={setMouseOver}
               ></Table>
-
               {!previewMode && (
                 <div
                   css={tableAddColumnButtonWrapperStyles}
