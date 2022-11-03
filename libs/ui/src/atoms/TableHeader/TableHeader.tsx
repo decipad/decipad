@@ -10,12 +10,7 @@ import {
 } from 'react-dnd';
 import { useMergedRef } from '../../hooks/index';
 import { DragHandle as DragHandleIcon } from '../../icons';
-import {
-  p13Medium,
-  strongOpacity,
-  transparency,
-  weakOpacity,
-} from '../../primitives';
+import { p13Medium, strongOpacity, transparency } from '../../primitives';
 import { table } from '../../styles';
 import {
   AvailableSwatchColor,
@@ -55,20 +50,14 @@ const iconTypeStyles = css(columnTypeStyles, {
   },
 });
 
-const childrenWrapperStyles = (color: AvailableSwatchColor) => {
-  return css({
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textAlign: 'left',
-    minWidth: '5px',
-    padding: '0 4px',
-    borderRadius: '6px',
-    backgroundColor: baseSwatches[color].rgb,
-    '> span': {
-      backgroundColor: transparency(baseSwatches[color], weakOpacity).rgba,
-    },
-  });
-};
+const childrenWrapperStyles = css({
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textAlign: 'left',
+  minWidth: '5px',
+  padding: '0 4px',
+  borderRadius: '6px',
+});
 
 const dragHandleStyles = css({
   width: '12px',
@@ -197,10 +186,7 @@ export const TableHeader = ({
           </span>
         )}
 
-        <div
-          css={[childrenWrapperStyles(useColor as AvailableSwatchColor)]}
-          spellCheck={false}
-        >
+        <div css={[childrenWrapperStyles]} spellCheck={false}>
           {children}
         </div>
 

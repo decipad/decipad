@@ -7,12 +7,13 @@ interface SmartRowProps {
 
 export const SmartRow: FC<SmartRowProps> = ({ smartCells }) => {
   return (
-    <tr css={[css({ position: 'relative' })]} contentEditable={false}>
-      <th key="firstcol"></th>
-      {smartCells.map((smartCell, index) => (
-        <th key={index}>{index > 0 && smartCell}</th>
-      ))}
+    <>
+      {smartCells
+        .filter((_, i) => i !== 0)
+        .map((smartCell, index) => (
+          <th key={index}>{smartCell}</th>
+        ))}
       <th css={css({ display: 'none' })}></th>
-    </tr>
+    </>
   );
 };

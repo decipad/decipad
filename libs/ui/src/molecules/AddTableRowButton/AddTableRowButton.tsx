@@ -1,8 +1,8 @@
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { noop } from '@decipad/utils';
-import { cssVar, p13Medium, setCssVar } from '../../primitives';
 import { Create } from '../../icons';
+import { cssVar, p13Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
 
 const tdStyles = css({
@@ -34,25 +34,23 @@ const iconWrapperStyles = css({
 });
 
 interface AddTableRowButtonProps {
-  readonly colSpan: number;
   readonly onAddRow?: () => void;
 }
 
 export const AddTableRowButton = ({
-  colSpan,
   onAddRow = noop,
 }: AddTableRowButtonProps): ReturnType<FC> => {
   return (
-    <tr contentEditable={false} css={{}}>
-      <th css={{}} />
-      <td css={tdStyles} colSpan={colSpan}>
+    <>
+      <th></th>
+      <th css={tdStyles} key="firstcol">
         <button css={buttonStyles} onClick={onAddRow}>
           <span css={iconWrapperStyles}>
             <Create />
           </span>
           <span>Add row</span>
         </button>
-      </td>
-    </tr>
+      </th>
+    </>
   );
 };

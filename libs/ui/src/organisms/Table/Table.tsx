@@ -47,10 +47,10 @@ const borderRadiusStyles = css({
     {
       borderTopRightRadius: borderRadius,
     },
-  '> tfoot > tr:first-of-type > td:first-of-type': {
+  '> tbody > tr:last-of-type > td:first-of-type': {
     borderBottomLeftRadius: borderRadius,
   },
-  '> tfoot > tr:first-of-type > td:last-of-type': {
+  '> tbody > tr:last-of-type > td:last-of-type': {
     borderBottomRightRadius: borderRadius,
   },
 });
@@ -188,7 +188,9 @@ export type TableWidth = 'SLIM' | 'WIDE';
 interface TableProps {
   readonly head?: ReactNode;
   readonly body: ReactNode;
-  readonly foot?: ReactNode;
+  readonly addTable?: ReactNode;
+  readonly smartRow?: ReactNode;
+  readonly previewMode?: boolean;
   readonly columnCount?: number;
   readonly border?: Border;
   readonly dropRef?: ConnectDropTarget;
@@ -206,7 +208,9 @@ interface TableProps {
 export const Table = ({
   head,
   body,
-  foot,
+  smartRow,
+  addTable,
+  previewMode = true,
   border: b = 'all',
   columnCount = 1,
   dropRef,
@@ -258,7 +262,14 @@ export const Table = ({
         )}
       </tbody>
 
-      <tfoot>{foot}</tfoot>
+      <tfoot>
+        {previewMode && (
+          <tr contentEditable={false} css={[css({ position: 'relative' })]}>
+            {addTable}
+            {smartRow}
+          </tr>
+        )}
+      </tfoot>
     </table>
   );
 };

@@ -53,6 +53,7 @@ export const tableWrapperStyles = css({
   width: '100vw',
   minWidth: editorLayout.slimBlockWidth,
   overflowX: 'auto',
+  overflowY: 'hidden',
   position: 'relative',
   whiteSpace: 'nowrap',
   left: tableControlWidth,
@@ -179,18 +180,9 @@ export const EditorTable: FC<EditorTableProps> = ({
                 hiddenRowCount={hiddenRowCount}
                 head={thead}
                 body={tbody}
-                foot={
-                  !previewMode && (
-                    <>
-                      <AddTableRowButton
-                        colSpan={columns.length + 1}
-                        onAddRow={onAddRow}
-                      />
-
-                      {smartRow}
-                    </>
-                  )
-                }
+                previewMode={previewMode}
+                addTable={<AddTableRowButton onAddRow={onAddRow} />}
+                smartRow={smartRow}
                 onMouseOver={setMouseOver}
               ></Table>
 
