@@ -11,6 +11,7 @@ import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
 
 const regularBorder = `1px solid ${tableBorderColor}`;
+const tableResultBorder = `0px`;
 const liveResultBorder = `1px solid ${cssVar('liveDataBackgroundColor')}`;
 const borderRadius = '6px';
 
@@ -52,6 +53,10 @@ const borderRadiusStyles = css({
   '> tfoot > tr:first-of-type > td:last-of-type': {
     borderBottomRightRadius: borderRadius,
   },
+});
+
+const readOnlyBorderStyles = css({
+  border: tableResultBorder,
 });
 
 // Tables inside another table cell should only render their inner borders.
@@ -223,15 +228,17 @@ export const Table = ({
       ref={dropRef}
       css={[
         tableBaseStyles,
-        b === 'all' && [
-          borderRadiusStyles,
-          allBorderStyles(border, regularBorder),
-        ],
+        b === 'all' &&
+          !isReadOnly && [
+            borderRadiusStyles,
+            allBorderStyles(border, regularBorder),
+          ],
         b === 'inner' && innerBorderStyles,
         tableWidth === 'WIDE' && wideTableStyles,
         isSelectingCell && hiddenSelectionStyles,
         isReadOnly && readOnlyTableStyles,
         isLiveResult && liveResultStyles,
+        isReadOnly && readOnlyBorderStyles,
       ]}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
