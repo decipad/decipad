@@ -340,7 +340,7 @@ export default function Templates() {
               </u>
               , or via email{' '}
               <u>
-                <a href="support@decipad.com">mailto:support@decipad.com</a>
+                <a href="mailto:support@decipad.com">support@decipad.com</a>
               </u>
               .
             </p>
