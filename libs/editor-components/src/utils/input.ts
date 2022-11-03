@@ -18,7 +18,12 @@ import { insertNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 
-const getInitialInputElement = (kind?: SerializedTypeKind) => {
+const DEFAULT_INPUT_VALUE = '100$';
+const getInitialInputElement = (
+  kind?: SerializedTypeKind,
+  caption = '',
+  value = ''
+) => {
   return {
     id: nanoid(),
     type: ELEMENT_VARIABLE_DEF,
@@ -33,12 +38,12 @@ const getInitialInputElement = (kind?: SerializedTypeKind) => {
       {
         id: nanoid(),
         type: ELEMENT_CAPTION,
-        children: [{ text: '' }],
+        children: [{ text: caption }],
       },
       {
         id: nanoid(),
         type: ELEMENT_EXPRESSION,
-        children: [{ text: '' }],
+        children: [{ text: value }],
       },
     ],
   } as VariableDefinitionElement;
@@ -49,13 +54,13 @@ export const insertInputBelow = (
   path: Path,
   kind?: SerializedTypeKind
 ): void => {
-  const input = getInitialInputElement(kind);
-  input.children[0].children[0].text = getElementUniqueName(
+  const name = getElementUniqueName(
     editor,
     ELEMENT_VARIABLE_DEF,
     'expression',
     'Input'
   );
+  const input = getInitialInputElement(kind, name, DEFAULT_INPUT_VALUE);
   insertNodes<VariableDefinitionElement>(editor, input, {
     at: requirePathBelowBlock(editor, path),
   });
