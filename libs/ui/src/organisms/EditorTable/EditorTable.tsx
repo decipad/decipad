@@ -181,7 +181,12 @@ export const EditorTable: FC<EditorTableProps> = ({
                 head={thead}
                 body={tbody}
                 previewMode={previewMode}
-                addTable={<AddTableRowButton onAddRow={onAddRow} />}
+                addTable={
+                  <AddTableRowButton
+                    mouseOver={mouseOver}
+                    onAddRow={onAddRow}
+                  />
+                }
                 smartRow={smartRow}
                 onMouseOver={setMouseOver}
               ></Table>

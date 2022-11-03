@@ -11,7 +11,14 @@ export const SmartRow: FC<SmartRowProps> = ({ smartCells }) => {
       {smartCells
         .filter((_, i) => i !== 0)
         .map((smartCell, index) => (
-          <th key={index}>{smartCell}</th>
+          <th
+            css={css({
+              verticalAlign: 'middle',
+            })}
+            key={index}
+          >
+            {smartCell}
+          </th>
         ))}
       <th css={css({ display: 'none' })}></th>
     </>
