@@ -31,6 +31,7 @@ import {
   createNormalizeVoidPlugin,
   createExitBreakPlugin,
   createOperationsBlackboxPlugin,
+  createPersistSelectionPlugin,
   createPlotPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
@@ -121,7 +122,7 @@ export const plugins = ({
       createNormalizeRichTextBlockPlugin(),
       createNormalizePlainTextBlockPlugin(),
       createNormalizeCodeBlockPlugin(),
-      createNormalizeCodeLinePlugin(),
+      createNormalizeCodeLinePlugin(computer),
       createNormalizeListPlugin(),
       createNormalizeLinkPlugin(),
       createNormalizeImagePlugin(),
@@ -197,8 +198,10 @@ export const plugins = ({
 
       // shortcuts
       createSelectionShortcutPlugin(),
-
       createRenderPerformanceStatsPlugin(),
+
+      // selection
+      createPersistSelectionPlugin(),
     ],
     {
       components: components(computer),

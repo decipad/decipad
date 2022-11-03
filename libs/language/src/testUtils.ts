@@ -1,11 +1,11 @@
 import FFraction, { toFraction } from '@decipad/fraction';
 import { AnyMapping, zip } from '@decipad/utils';
-import type { AST, InjectableExternalData } from '.';
+import type { AST } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
 import { Realm, run } from './interpreter';
-import { fromJS, FromJSArg, Table } from './interpreter/Value';
-import { OneResult } from './result';
-import { parseOneBlock } from './run';
+import { fromJS, FromJSArg, Table } from './value';
+import { OneResult, Result } from './result';
+import { parseBlockOrThrow } from './run';
 import {
   build as t,
   convertToMultiplierUnit,
@@ -20,7 +20,7 @@ import { isSerializedType } from './type/SerializedType';
 
 export const runAST = async (
   block: AST.Block,
-  { externalData }: { externalData?: AnyMapping<InjectableExternalData> } = {}
+  { externalData }: { externalData?: AnyMapping<Result> } = {}
 ) => {
   const ctx = makeContext({ externalData });
 
@@ -41,7 +41,7 @@ export const runCodeForVariables = async (
   source: string,
   wantedVariables: string[]
 ) => {
-  const program = [parseOneBlock(source)];
+  const program = [parseBlockOrThrow(source)];
 
   const inferResult = await inferProgram(program);
 
@@ -105,7 +105,7 @@ export const evaluateForVariables = async (
   wantedVariables: string[],
   asUser = true
 ) => {
-  const program = [parseOneBlock(source)];
+  const program = [parseBlockOrThrow(source)];
 
   const inferResult = await inferProgram(program);
 

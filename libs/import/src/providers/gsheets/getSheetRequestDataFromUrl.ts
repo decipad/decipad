@@ -13,7 +13,6 @@ const getSheetRequestDataFromApiUrl = (sheetUrl: URL): SheetRequestData => {
   }
 
   const [, sheetId, gid] = match;
-
   return { sheetId, gid };
 };
 

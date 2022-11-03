@@ -5,6 +5,7 @@ const args = {
   notebook: {
     id: 'nbid',
     name: 'My notebook',
+    snapshots: [{ createdAt: '1970-01-20T07:09:01.191Z' }],
   },
   hasUnpublishedChanges: false,
   isPublished: false,
