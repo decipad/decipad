@@ -7,7 +7,7 @@ const authMagiclink: EmailGenerator<{ url: string; expires: string }> = ({
   url,
   expires,
 }) => ({
-  subject: `Sign in to Decipad`,
+  subject: `Log in to Decipad`,
   body: `
   <!doctype html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
