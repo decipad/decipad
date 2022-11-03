@@ -6,7 +6,7 @@ import { Interpreter, Time } from '..';
 import { addTime, cleanDate } from '../date';
 import { Dimension, EmptyColumn, lowLevelGet } from '../lazy';
 import { filterUnzipped } from '../utils';
-import { RuntimeError } from '../interpreter/RuntimeError';
+import { RuntimeError } from '.';
 import { Unknown } from './Unknown';
 import { getLabelIndex } from '../dimtools/getLabelIndex';
 import {

@@ -8,9 +8,9 @@ import {
   Row,
   Table,
   ValueTransforms,
+  RuntimeError,
 } from '../../value';
 import { OneResult } from '../../interpreter/interpreter-types';
-import { RuntimeError } from '../../interpreter/RuntimeError';
 import { ConcatenatedColumn } from '../../lazy/ConcatenatedColumn';
 import { build as t, Type } from '../../type';
 import { getInstanceof, zip } from '../../utils';

@@ -5,8 +5,8 @@ import Fraction, {
 } from '@decipad/fraction';
 import { zip } from '@decipad/utils';
 import { DeepReadonly } from 'utility-types';
-import { RuntimeError } from '../interpreter/RuntimeError';
 import {
+  RuntimeError,
   Value,
   FractionValue,
   StringValue,

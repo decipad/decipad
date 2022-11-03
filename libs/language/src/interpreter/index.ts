@@ -1,5 +1,5 @@
 export { evaluate, evaluateStatement } from './evaluate';
 export { Realm } from './Realm';
 export * as Interpreter from './interpreter-types';
-export { RuntimeError } from './RuntimeError';
+export { RuntimeError } from '../value';
 export { run, runOne, runBlock } from './runInInterpreter';

@@ -7,7 +7,7 @@ export class RuntimeError extends Error {
     if (typeof message === 'string') {
       super(message);
     } else {
-      super('Runtime error');
+      super('Type error');
       this.inferError = message;
     }
   }
