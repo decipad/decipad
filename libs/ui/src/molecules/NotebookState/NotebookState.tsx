@@ -1,4 +1,5 @@
 import { css } from '@emotion/react';
+import { useSession } from 'next-auth/react';
 import { FC } from 'react';
 import { Tooltip } from '../../atoms';
 import { CircularArrow } from '../../icons';
@@ -34,6 +35,14 @@ const buttonStyles = css({
   justifyContent: 'center',
   alignItems: 'center',
 });
+
+const inactiveStyles = {
+  cursor: 'default',
+};
+
+const activeStyles = {
+  cursor: 'pointer',
+};
 
 const activeButtonStyles = css({
   transition: 'all 1.25s ease-in-out',
@@ -183,6 +192,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
   saved,
   isOffline,
 }) => {
+  const session = useSession();
   const state = isOffline
     ? 'offline'
     : readOnly || !saved
@@ -193,12 +203,20 @@ export const NotebookState: FC<NotebookStateProps> = ({
       css={[
         wrapperStyles,
         {
-          right: readOnly ? '32px' : '64px',
+          right:
+            readOnly && session.status !== 'authenticated' ? '16px' : '64px',
         },
       ]}
     >
       <div css={[buttonStyles, canUndo && activeButtonStyles]}>
-        <button css={{ width: 24, height: 24 }} onClick={undo}>
+        <button
+          css={[
+            { width: 24, height: 24 },
+            inactiveStyles,
+            canUndo && activeStyles,
+          ]}
+          onClick={undo}
+        >
           <CurvedArrow
             title={canUndo ? 'Undo ⌘ + Z' : ''}
             direction="left"
@@ -207,7 +225,14 @@ export const NotebookState: FC<NotebookStateProps> = ({
         </button>
       </div>
       <div css={[buttonStyles, canRedo && activeButtonStyles]}>
-        <button css={{ width: 24, height: 24 }} onClick={redo}>
+        <button
+          css={[
+            { width: 24, height: 24 },
+            inactiveStyles,
+            canRedo && activeStyles,
+          ]}
+          onClick={redo}
+        >
           <CurvedArrow
             title={canRedo ? 'Redo ⌘ + SHIFT + Z' : ''}
             direction="right"
@@ -219,12 +244,14 @@ export const NotebookState: FC<NotebookStateProps> = ({
         <button
           css={[
             revertChangesStyles,
-            !(!canUndo && canRedo) && activeRevertChangesStyles,
+            inactiveStyles,
+            canUndo && activeStyles,
+            canUndo && activeRevertChangesStyles,
           ]}
           onClick={revertChanges}
         >
           <div css={{ width: 16, height: 16 }}>
-            <CircularArrow active={!canUndo && canRedo} />
+            <CircularArrow active={!canUndo} />
           </div>
           Reset Changes
         </button>
