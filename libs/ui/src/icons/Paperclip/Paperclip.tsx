@@ -13,6 +13,3 @@ export const Paperclip = (): ReturnType<FC> => (
     />
   </svg>
 );
-
-
-
