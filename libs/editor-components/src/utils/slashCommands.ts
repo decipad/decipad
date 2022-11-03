@@ -54,7 +54,7 @@ export const execute = ({
     case 'input':
       insertInputBelow(editor, path);
       break;
-    case 'switch':
+    case 'toggle':
       insertInputBelow(editor, path, 'boolean');
       break;
     case 'datepicker':

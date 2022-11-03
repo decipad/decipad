@@ -13,6 +13,7 @@ import {
   Slider,
   TableSlash,
   Result,
+  Toggle,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
 
@@ -86,10 +87,10 @@ const groups = [
         extraSearchTerms: ['input', 'number', 'publish'],
       },
       {
-        command: 'switch',
-        title: 'Switch',
+        command: 'toggle',
+        title: 'Toggle',
         description: 'A yes/no value you can interact with',
-        icon: <Input />,
+        icon: <Toggle />,
         enabled: true,
         extraSearchTerms: ['switch', 'toggle', 'boolean'],
       },
