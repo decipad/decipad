@@ -1,6 +1,5 @@
 import type { CellValueType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
-import { useEditorStylesContext } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC, forwardRef, useContext } from 'react';
 import {
@@ -155,16 +154,14 @@ export const TableHeader = ({
   onSelectColumn,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
-  const defaultColor = useEditorStylesContext();
   const { color } = useContext(TableStyleContext);
-  const useColor = color || defaultColor.color;
 
   const thRef = useMergedRef(attributes?.ref, dropTarget);
 
   return (
     <th
       {...attributes}
-      css={[columnStyles, thStyles(useColor as AvailableSwatchColor)]}
+      css={[columnStyles, thStyles(color as AvailableSwatchColor)]}
       ref={thRef}
       data-highlight={highlight}
     >

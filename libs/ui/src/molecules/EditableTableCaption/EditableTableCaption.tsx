@@ -61,6 +61,7 @@ type EditableTableCaptionProps = PropsWithChildren<{
   onAddDataViewButtonPress: (e: any) => void;
   isForWideTable?: boolean;
   empty?: boolean;
+  readOnly?: boolean;
   formulaEditor?: boolean;
   showToggleCollapsedButton?: boolean;
 }>;
@@ -69,6 +70,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
   formulaEditor = true,
   isForWideTable = false,
+  readOnly = false,
   onAddDataViewButtonPress,
   children,
   showToggleCollapsedButton = false,
@@ -124,7 +126,9 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               isExpandButton
             />
           ) : null}
-          {hideAddDataViewButton || !isFlagEnabled('DATA_VIEW') ? null : (
+          {hideAddDataViewButton ||
+          !isFlagEnabled('DATA_VIEW') ||
+          readOnly ? null : (
             <TableButton
               setState={onAddDataViewButtonPress}
               captions={['Create view']}
