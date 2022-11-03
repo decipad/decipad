@@ -10,7 +10,9 @@ import {
 } from '@decipad/editor-types';
 import {
   getNodeChildren,
+  getNodeString,
   insertNodes,
+  insertText,
   isEditor,
   isElement,
   isText,
@@ -44,6 +46,12 @@ const normalizeEditor = (editor: MyEditor) => (entry: MyNodeEntry) => {
 
       if (blockPath[0] === 0) {
         // Enforce leading H1
+        const h1Text = getNodeString(blockNode);
+        if (h1Text.includes('\n')) {
+          insertText(editor, h1Text.replaceAll('\n', ''), {
+            at: blockPath,
+          });
+        }
         if (isText(blockNode)) {
           wrapNodes(
             editor,
