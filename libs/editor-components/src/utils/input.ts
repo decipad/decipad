@@ -1,5 +1,6 @@
 import {
   DisplayElement,
+  ElementVariants,
   ELEMENT_CAPTION,
   ELEMENT_DISPLAY,
   ELEMENT_EXPRESSION,
@@ -27,12 +28,13 @@ const DEFAULT_INPUT_VALUE = '100$';
 const getInitialInputElement = (
   kind?: SerializedTypeKind,
   caption = '',
-  value = ''
+  value = '',
+  variant: ElementVariants = 'expression'
 ) => {
   return {
     id: nanoid(),
     type: ELEMENT_VARIABLE_DEF,
-    variant: 'expression',
+    variant,
     ...(kind && {
       coerceToType: {
         kind,
@@ -54,6 +56,14 @@ const getInitialInputElement = (
   } as VariableDefinitionElement;
 };
 
+const getVariantAndHolder = (
+  kind: SerializedTypeKind | undefined
+): [ElementVariants, string] => {
+  if (kind === 'boolean') return ['toggle', ''];
+  if (kind === 'date') return ['date', '2022-11-03'];
+  return ['expression', DEFAULT_INPUT_VALUE];
+};
+
 export const insertInputBelow = (
   editor: MyEditor,
   path: Path,
@@ -65,7 +75,8 @@ export const insertInputBelow = (
     'expression',
     'Input'
   );
-  const input = getInitialInputElement(kind, name, DEFAULT_INPUT_VALUE);
+  const [variant, placeholder] = getVariantAndHolder(kind);
+  const input = getInitialInputElement(kind, name, placeholder, variant);
   const insertPath = requirePathBelowBlock(editor, path);
 
   insertNodes<VariableDefinitionElement>(editor, input, {
