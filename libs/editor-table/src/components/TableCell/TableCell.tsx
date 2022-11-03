@@ -119,19 +119,17 @@ export const TableCell: PlateComponent = ({
     [editor, element]
   );
 
-  // When I start editing and the cell type is anything,
-  // Align right until I unfocus editing.
-  const [editingWhileCellTypeAnything, setEditingWhileCellTypeAnything] =
-    useState(false);
+  // When I start editing and the cell type is anything, align right until I unfocus.
+  const [forceAlignRight, setForceAlignRight] = useState(false);
   useEffect(() => {
     if (isColumnSelected && cellType?.kind === 'anything') {
-      setEditingWhileCellTypeAnything(true);
+      setForceAlignRight(true);
     }
 
-    if (!isColumnSelected && editingWhileCellTypeAnything) {
-      setEditingWhileCellTypeAnything(false);
+    if (!isColumnSelected && forceAlignRight) {
+      setForceAlignRight(false);
     }
-  }, [cellType?.kind, isColumnSelected, editingWhileCellTypeAnything]);
+  }, [cellType?.kind, isColumnSelected, forceAlignRight]);
 
   if (formulaResult != null) {
     // IMPORTANT NOTE: do not remove the children elements from rendering.
@@ -166,7 +164,7 @@ export const TableCell: PlateComponent = ({
       type={cellType}
       value={nodeText}
       onChangeValue={onChangeValue}
-      alignRight={editingWhileCellTypeAnything || isCellAlignRight(cellType)}
+      alignRight={forceAlignRight || isCellAlignRight(cellType)}
       parseError={showParseError ? parseErrorMessage : undefined}
     >
       {dropLine === 'top' && <RowDropLine dropLine={dropLine} />}
