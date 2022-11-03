@@ -19,7 +19,7 @@ export const userIconKeys = [
   'Happy',
   'Key',
   'Moon',
-  'Refresh',
+  'LightBulb',
   'Health',
   'Card',
   'Music',

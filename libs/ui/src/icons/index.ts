@@ -69,6 +69,7 @@ export { Italic } from './Italic/Italic';
 export { Key } from './Key/Key';
 export { Leaf } from './Leaf/Leaf';
 export { LeftArrow } from './LeftArrow/LeftArrow';
+export { LightBulb } from './LightBulb/LightBulb';
 export { Link } from './Link/Link';
 export { Loading } from './Loading/Loading';
 export { Logout } from './Logout/Logout';
