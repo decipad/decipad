@@ -64,12 +64,17 @@ const codeLineStyles = (
           gridGap: '0 16px',
           // `minmax(0, X)` prevents a grid blowout when code line is made out of huge consecutive text.
           gridTemplate: `
-    "code            inline-res  " 1fr
-    "expanded-res    expanded-res" auto
-    /minmax(0, 66%)  34%
-  `,
+  "code            inline-res  " 1fr
+  "expanded-res    expanded-res" auto
+  /minmax(0, 66%) 1fr
+`,
         }
-      : {}),
+      : {
+          display: 'grid',
+          gridGap: '0 16px',
+          gridTemplateAreas: `"code inline-res"`,
+          gridTemplateColumns: 'minmax(0, 90%) 1fr',
+        }),
   });
 
 const inlineStyles = css({
