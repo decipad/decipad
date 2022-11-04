@@ -32,7 +32,7 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
         match: (node) => isElement(node),
       })?.[0];
       const hasPrevious = previousStr.length
-        ? !/\s$/.test(previousStr)
+        ? /\w$/.test(previousStr)
         : previousElement?.type === ELEMENT_SMART_REF;
 
       const nextNode = getNextNode<MyElement>(editor, {
@@ -44,7 +44,7 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
         match: (node) => isElement(node),
       })?.[0];
       const hasNext = nextStr.length
-        ? !/^\s/.test(nextStr)
+        ? /^\w/.test(nextStr)
         : nextElement?.type === ELEMENT_SMART_REF;
 
       return {
@@ -60,8 +60,7 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
   const [lastVariableName, setLastVariableName] = useState(() => symbolName);
   const errorMessage =
     (symbolName == null &&
-      `The variable ${
-        (lastVariableName != null && `"${lastVariableName}"`) || ''
+      `The variable ${(lastVariableName != null && `"${lastVariableName}"`) || ''
       } is no longer defined`) ||
     undefined;
 
