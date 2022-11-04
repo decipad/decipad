@@ -16,9 +16,11 @@ export const useWriteLock = (editor: ReactEditor) => {
           const newCount = prevCount - 1;
           if (newCount === 0) {
             // Slightly risky hack to re-focus the editor after it lost focus because it was temporarily readonly
-            if (selection) {
-              focusEditor(editor as MyEditor, selection);
-            }
+            setTimeout(() => {
+              if (selection) {
+                focusEditor(editor as MyEditor, selection);
+              }
+            }, 0);
           }
           return newCount;
         });
