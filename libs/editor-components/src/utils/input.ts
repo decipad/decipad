@@ -1,5 +1,6 @@
 import {
   DisplayElement,
+  ElementVariants,
   ELEMENT_CAPTION,
   ELEMENT_DISPLAY,
   ELEMENT_EXPRESSION,
@@ -13,21 +14,38 @@ import {
   getElementUniqueName,
   requirePathBelowBlock,
 } from '@decipad/editor-utils';
+import type { SerializedTypeKind } from '@decipad/computer';
 import {
   getEndPoint,
   getStartPoint,
-  insertNodes,
   setSelection,
+  insertNodes,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 
 const DEFAULT_INPUT_VALUE = '100$';
-const getInitialInputElement = (caption = '', value = '') => {
+const getInitialInputElement = ({
+  caption = '',
+  value = '',
+  variant = 'expression',
+  kind = 'number',
+}: {
+  caption: string;
+  value: string;
+  variant: ElementVariants;
+  kind: SerializedTypeKind;
+}) => {
   return {
     id: nanoid(),
     type: ELEMENT_VARIABLE_DEF,
-    variant: 'expression',
+    variant,
+    ...(kind && {
+      coerceToType: {
+        kind,
+        date: 'day',
+      },
+    }),
     children: [
       {
         id: nanoid(),
@@ -43,15 +61,28 @@ const getInitialInputElement = (caption = '', value = '') => {
   } as VariableDefinitionElement;
 };
 
-export const insertInputBelow = (editor: MyEditor, path: Path): void => {
-  const name = getElementUniqueName(
-    editor,
-    ELEMENT_VARIABLE_DEF,
-    'expression',
-    'Input'
-  );
+const getVariantAndHolder = (
+  kind: SerializedTypeKind | undefined
+): [ElementVariants, string] => {
+  if (kind === 'boolean') return ['toggle', 'false'];
+  if (kind === 'date') return ['date', '2022-11-03'];
+  return ['expression', DEFAULT_INPUT_VALUE];
+};
 
-  const input = getInitialInputElement(name, DEFAULT_INPUT_VALUE);
+export const insertInputBelow = (
+  editor: MyEditor,
+  path: Path,
+  kind: SerializedTypeKind = 'number'
+): void => {
+  const [variant, placeholder] = getVariantAndHolder(kind);
+  const name = getElementUniqueName(editor, ELEMENT_VARIABLE_DEF, 'Input');
+
+  const input = getInitialInputElement({
+    kind,
+    caption: name,
+    value: placeholder,
+    variant,
+  });
   const insertPath = requirePathBelowBlock(editor, path);
 
   insertNodes<VariableDefinitionElement>(editor, input, {
@@ -98,7 +129,6 @@ export const insertSliderInputBelow = (editor: MyEditor, path: Path): void => {
   input.children[0].children[0].text = getElementUniqueName(
     editor,
     ELEMENT_VARIABLE_DEF,
-    'slider',
     'Slider'
   );
   insertNodes<VariableSliderElement>(
