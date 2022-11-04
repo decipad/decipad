@@ -1,3 +1,5 @@
+import { ImageElement, MyElement, PlateComponent } from '@decipad/editor-types';
+import { css } from '@emotion/react';
 import {
   Box,
   Caption,
@@ -8,9 +10,10 @@ import {
   Resizable,
 } from '@udecode/plate';
 import { ComponentProps, FC, ReactNode } from 'react';
-import { ImageElement, MyElement, PlateComponent } from '@decipad/editor-types';
-import { css } from '@emotion/react';
 import { useFocused, useSelected } from 'slate-react';
+import { imageLoad } from '../../images';
+import { cssVar } from '../../primitives';
+import { Div, FigCaption } from '../../utils/resizing';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
 import { FloatingMedia } from '../FloatingMedia/FloatingMedia';
 import {
@@ -21,10 +24,8 @@ import {
   handleLeftStyles,
   handleRightStyles,
   handleSelectedStyles,
-  resizableSelectedStyles,
   resizableStyles,
 } from '../MediaEmbed/styles';
-import { Div, FigCaption } from '../../utils/resizing';
 
 export const imgStyles = css({
   display: 'block',
@@ -35,6 +36,30 @@ export const imgStyles = css({
   cursor: 'pointer',
   objectFit: 'cover',
   borderRadius: 8,
+  border: 0,
+});
+
+const imagePlaceholderStyles = css({
+  background: `
+  url(${imageLoad}) no-repeat center,
+  radial-gradient(
+    ellipse at center,
+    ${cssVar('tintedBackgroundColor')} 0%,
+    transparent 100%
+  ),
+  linear-gradient(
+    180deg, ${cssVar('highlightColor')} 30.41%, ${cssVar(
+    'tintedBackgroundColor'
+  )} 100%
+  )
+`,
+});
+
+const resizableImagePlaceholderStyles = css({
+  background: `
+  url(${imageLoad}) no-repeat center ${cssVar(
+    'tableSelectionBackgroundColor'
+  )}`,
 });
 
 type ImageComponent = PlateComponent<{
@@ -73,7 +98,11 @@ export const Image: ImageComponent = ({
         >
           <figure css={figureStyles} contentEditable={false}>
             <Resizable
-              css={[resizableStyles, isSelected && resizableSelectedStyles]}
+              css={[
+                resizableStyles,
+                imagePlaceholderStyles,
+                isSelected && resizableImagePlaceholderStyles,
+              ]}
               handleComponent={{
                 left: (
                   <Box
@@ -90,10 +119,19 @@ export const Image: ImageComponent = ({
                 ),
               }}
               readOnly={readOnly}
-              minWidth={150}
+              minWidth={200}
+              minHeight={200}
               as={Div}
             >
-              <PlateImage css={imgStyles} />
+              <PlateImage
+                css={imgStyles}
+                onError={(event: {
+                  target: { style: { display: string } };
+                }) => {
+                  // eslint-disable-next-line no-param-reassign
+                  event.target.style.display = 'none';
+                }}
+              />
             </Resizable>
 
             <Caption.Root
@@ -103,7 +141,7 @@ export const Image: ImageComponent = ({
             >
               <Caption.Textarea
                 readOnly={readOnly}
-                css={captionTextareaStyles}
+                css={[captionTextareaStyles]}
                 placeholder="Description of your image..."
               />
             </Caption.Root>
