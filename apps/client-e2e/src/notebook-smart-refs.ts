@@ -27,7 +27,7 @@ describe('normalize smart refs', () => {
     expect(newSrCount).toBe(1); // no new smart refs
   });
 
-  it.only('no infinite loops on code table column declaration', async () => {
+  it('no infinite loops on code table column declaration', async () => {
     await createCalculationBlockBelow('A = 5');
     await page.keyboard.press('Enter');
 
@@ -36,8 +36,6 @@ describe('normalize smart refs', () => {
 
     const srCount = (await page.$$('span[data-slate-node="element"]')).length;
     expect(srCount).toBe(2); // no new smart refs
-
-    expect(true);
   });
 });
 
