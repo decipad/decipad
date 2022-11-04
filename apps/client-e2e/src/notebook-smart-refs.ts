@@ -38,12 +38,11 @@ describe('smart refs in code tables', () => {
     await createCalculationBlockBelow('Tab = {Col1 = A, Col2 = A}');
     await page.keyboard.press('Enter');
 
-    await timeout(30000);
+    await timeout(10000);
 
     const srCount = (await page.$$('span[data-slate-node="element"]')).length;
     expect(srCount).toBe(2);
   });
-
 });
 
 describe('deleting smart refs', () => {
