@@ -141,7 +141,7 @@ export const Image: ImageComponent = ({
             >
               <Caption.Textarea
                 readOnly={readOnly}
-                css={captionTextareaStyles}
+                css={[captionTextareaStyles]}
                 placeholder="Description of your image..."
               />
             </Caption.Root>
