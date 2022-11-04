@@ -46,9 +46,9 @@ export const InlineNumber: PlateComponent = ({
   return (
     <>
       <span
-        data-highlight-changes
         {...attributes}
         id={blockId}
+        data-highlight-changes
         css={css(containerStyle, [
           isEditing && { cursor: 'pointer' },
           isSelected && selectedStyle,
@@ -64,7 +64,11 @@ export const InlineNumber: PlateComponent = ({
         )}
         {children}
       </span>
-      <span ref={portalRef} css={{ display: isEditing ? undefined : 'none' }} />
+      <span
+        ref={portalRef}
+        css={{ display: isEditing ? undefined : 'none' }}
+        contentEditable={true}
+      />
     </>
   );
 };
