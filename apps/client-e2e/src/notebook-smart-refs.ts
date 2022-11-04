@@ -35,9 +35,7 @@ describe('normalize smart refs', () => {
     await page.keyboard.press('Enter');
 
     const srCount = (await page.$$('span[data-slate-node="element"]')).length;
-    expect(srCount).toBe(2); // no new smart refs
-
-    expect(true);
+    expect(srCount).toBe(2);
   });
 });
 
