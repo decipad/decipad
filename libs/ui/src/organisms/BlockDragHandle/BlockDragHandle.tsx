@@ -55,7 +55,7 @@ const handleStyle = css(handleButtonStyle, {
   cursor: 'grab',
   height: '20px',
   width: '20px',
-  marginLeft: '8px',
+  marginLeft: '2px',
 });
 
 const plusStyle = css(handleButtonStyle, {

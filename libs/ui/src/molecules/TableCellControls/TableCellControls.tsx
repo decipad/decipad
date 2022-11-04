@@ -4,14 +4,13 @@ import { forwardRef, useState } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
 import { DragHandle, Trash } from '../../icons/index';
 import {
-  cssVar,
   mouseMovingOverTransitionDelay,
   p12Bold,
   p12Regular,
-  setCssVar,
   shortAnimationDuration,
 } from '../../primitives';
 import { editorLayout } from '../../styles';
+import { importTableDragHandleStyles } from '../../styles/table';
 import { MenuList } from '../MenuList/MenuList';
 
 export interface TableCellControlsProps {
@@ -37,19 +36,6 @@ const gridStyles = once(() =>
   })
 );
 
-const dragHandleStyles = css({
-  gridArea: 'handle',
-  cursor: 'grab',
-  width: '18px',
-  height: '18px',
-  borderRadius: '6px',
-  padding: '5px',
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-  ':hover': {
-    background: cssVar('highlightColor'),
-  },
-});
-
 export const TableCellControls = forwardRef<
   HTMLTableHeaderCellElement,
   TableCellControlsProps
@@ -64,7 +50,7 @@ export const TableCellControls = forwardRef<
   };
 
   const menuButton = (
-    <button onClick={() => handleMenuClick()} css={dragHandleStyles}>
+    <button onClick={() => handleMenuClick()} css={importTableDragHandleStyles}>
       <DragHandle />
     </button>
   );

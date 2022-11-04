@@ -11,6 +11,7 @@ import { useMergedRef } from '../../hooks/index';
 import { DragHandle as DragHandleIcon } from '../../icons';
 import {
   cssVar,
+  dragHandleHighlight,
   p13Medium,
   strongOpacity,
   transparency,
@@ -106,7 +107,7 @@ const DropSourceAndTarget = forwardRef<
           alignItems: 'center',
           borderRadius: '6px',
           ':hover': {
-            background: cssVar('highlightColor'),
+            background: dragHandleHighlight,
           },
         },
       ])}

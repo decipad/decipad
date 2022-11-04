@@ -4,12 +4,11 @@ import { FC, useState } from 'react';
 import { MenuItem } from '../../atoms';
 import { Crown, DragHandle } from '../../icons/index';
 import {
-  cssVar,
   mouseMovingOverTransitionDelay,
-  setCssVar,
   shortAnimationDuration,
 } from '../../primitives';
 import { editorLayout } from '../../styles';
+import { importTableDragHandleStyles } from '../../styles/table';
 import { MenuList } from '../MenuList/MenuList';
 
 export interface ImportTableRowControlsProps {
@@ -28,19 +27,6 @@ const gridStyles = once(() =>
     justifyContent: 'end',
   })
 );
-
-const dragHandleStyles = css({
-  gridArea: 'handle',
-  cursor: 'grab',
-  width: '18px',
-  height: '18px',
-  borderRadius: '6px',
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-  padding: '5px',
-  ':hover': {
-    background: cssVar('highlightColor'),
-  },
-});
 
 const importTableRowControlsWrapperStyles = css({
   '*:hover > &': {
@@ -70,7 +56,7 @@ export const ImportTableRowControls: FC<ImportTableRowControlsProps> = ({
   };
 
   const menuButton = (
-    <button onClick={() => handleMenuClick()} css={dragHandleStyles}>
+    <button onClick={() => handleMenuClick()} css={importTableDragHandleStyles}>
       <DragHandle />
     </button>
   );
