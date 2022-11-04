@@ -66,7 +66,6 @@ export const TableCellControls = forwardRef<
         },
         transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
         verticalAlign: 'middle',
-        paddingRight: '6px',
       }}
     >
       {!readOnly ? (

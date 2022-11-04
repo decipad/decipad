@@ -34,7 +34,6 @@ const importTableRowControlsWrapperStyles = css({
   },
   transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
   verticalAlign: 'middle',
-  paddingRight: '6px',
 });
 
 const menuOpenedStyles = css({
