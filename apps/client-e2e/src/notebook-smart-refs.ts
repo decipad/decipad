@@ -2,7 +2,6 @@ import { createCalculationBlockBelow } from './page-utils/Block';
 import { keyPress, setUp, waitForEditorToLoad } from './page-utils/Pad';
 import { cleanText } from './utils';
 
-// eslint-disable-next-line jest/no-disabled-tests
 describe('normalize smart refs', () => {
   beforeAll(setUp);
   beforeAll(waitForEditorToLoad);
