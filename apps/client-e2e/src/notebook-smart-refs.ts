@@ -26,6 +26,11 @@ describe('normalize smart refs', () => {
       .length;
     expect(newSrCount).toBe(1); // no new smart refs
   });
+});
+
+describe('smart refs in code tables', () => {
+  beforeAll(setUp);
+  beforeAll(waitForEditorToLoad);
 
   it('no infinite loops on code table column declaration', async () => {
     await createCalculationBlockBelow('A = 5');
@@ -36,6 +41,11 @@ describe('normalize smart refs', () => {
 
     const srCount = (await page.$$('span[data-slate-node="element"]')).length;
     expect(srCount).toBe(2);
+  });
+
+  it('no highlight in column declarations in code tables', async () => {
+    const srCount = (await page.$$('code [data-state="closed"]')).length; // var decorations
+    expect(srCount).toMatchInlineSnapshot(`4`);
   });
 });
 
