@@ -2,6 +2,7 @@ import { Result } from '@decipad/computer';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import React, { ComponentProps, ReactNode, useState } from 'react';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
 import {
@@ -18,7 +19,6 @@ import { codeBlock } from '../../styles';
 import { CodeResultProps } from '../../types';
 import { isTabularType } from '../../utils';
 import { DrawingPin } from '../../icons';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 const { lineHeight } = codeBlock;
 
@@ -139,9 +139,9 @@ const inlineResultStyles = css(p14Regular, {
 });
 
 const pinButtonStyles = css({
-  position: 'relative',
+  position: 'absolute',
   top: '8px',
-  marginRight: '4px',
+  left: '-1.5rem',
 
   width: '1.5rem',
   height: '1.5rem',
