@@ -123,7 +123,7 @@ export const plugins = ({
       createNormalizeRichTextBlockPlugin(),
       createNormalizePlainTextBlockPlugin(),
       createNormalizeCodeBlockPlugin(),
-      createNormalizeCodeLinePlugin(),
+      createNormalizeCodeLinePlugin(computer),
       createNormalizeListPlugin(),
       createNormalizeLinkPlugin(),
       createNormalizeImagePlugin(),

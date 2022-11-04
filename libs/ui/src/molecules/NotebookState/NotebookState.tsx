@@ -2,8 +2,7 @@ import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { FC } from 'react';
 import { Tooltip } from '../../atoms';
-import { CircularArrow } from '../../icons';
-import { CurvedArrow } from '../../icons/CurvedArrow/CurvedArrow';
+import { CircularArrow, CurvedArrow } from '../../icons';
 import {
   cssVar,
   grey500,
@@ -11,6 +10,7 @@ import {
   p12Bold,
   p12Medium,
 } from '../../primitives';
+import { hideOnPrint } from '../../styles/editor-layout';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -35,6 +35,14 @@ const buttonStyles = css({
   justifyContent: 'center',
   alignItems: 'center',
 });
+
+const inactiveStyles = {
+  cursor: 'default',
+};
+
+const activeStyles = {
+  cursor: 'pointer',
+};
 
 const activeButtonStyles = css({
   transition: 'all 1.25s ease-in-out',
@@ -194,6 +202,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
     <div
       css={[
         wrapperStyles,
+        hideOnPrint,
         {
           right:
             readOnly && session.status !== 'authenticated' ? '16px' : '64px',
@@ -201,33 +210,44 @@ export const NotebookState: FC<NotebookStateProps> = ({
       ]}
     >
       <div css={[buttonStyles, canUndo && activeButtonStyles]}>
-        <button css={{ width: 24, height: 24 }} onClick={undo}>
-          <CurvedArrow
-            title={canUndo ? 'Undo ⌘ + Z' : ''}
-            direction="left"
-            active={canUndo}
-          />
+        <button
+          css={[
+            { width: 24, height: 24 },
+            inactiveStyles,
+            canUndo && activeStyles,
+          ]}
+          onClick={undo}
+          title={canUndo ? 'Undo ⌘ + Z' : ''}
+        >
+          <CurvedArrow direction="left" active={canUndo} />
         </button>
       </div>
       <div css={[buttonStyles, canRedo && activeButtonStyles]}>
-        <button css={{ width: 24, height: 24 }} onClick={redo}>
-          <CurvedArrow
-            title={canRedo ? 'Redo ⌘ + SHIFT + Z' : ''}
-            direction="right"
-            active={canRedo}
-          />
+        <button
+          css={[
+            { width: 24, height: 24 },
+            inactiveStyles,
+            canRedo && activeStyles,
+          ]}
+          onClick={redo}
+          title={canRedo ? 'Redo ⌘ + SHIFT + Z' : ''}
+        >
+          <CurvedArrow direction="right" active={canRedo} />
         </button>
       </div>
       {readOnly && (
         <button
           css={[
             revertChangesStyles,
-            !(!canUndo && canRedo) && activeRevertChangesStyles,
+            inactiveStyles,
+            canUndo && activeStyles,
+            canUndo && activeRevertChangesStyles,
           ]}
           onClick={revertChanges}
+          title={!canUndo ? 'Reset all changes to the document' : ''}
         >
           <div css={{ width: 16, height: 16 }}>
-            <CircularArrow active={!canUndo && canRedo} />
+            <CircularArrow active={!canUndo} />
           </div>
           Reset Changes
         </button>
