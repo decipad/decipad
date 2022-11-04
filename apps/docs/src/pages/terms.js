@@ -25,7 +25,7 @@ export default function Terms() {
         >
           <div
             style={{
-              marginBottom: '90px',
+              marginBottom: '50px',
             }}
           >
             <center>
@@ -55,7 +55,6 @@ export default function Terms() {
               </p>
             </center>
           </div>
-          <br></br>
           <p>
             These terms and conditions (‘Terms’) apply to the Decipad service
             (“Service”). Please read them carefully, as they contain important
