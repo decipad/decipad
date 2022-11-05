@@ -32,8 +32,7 @@ export const DataViewColumnHeader: PlateComponent = ({
   const path = getDefined(useNodePath(element));
   const dataView = useMemo(() => {
     const dataViewPath = Path.parent(Path.parent(path));
-    const [dv] = getNodeEntry<DataViewElement>(editor, dataViewPath);
-    return dv;
+    return getNodeEntry<DataViewElement>(editor, dataViewPath)[0];
   }, [editor, path]);
 
   const [{ overDirection }, connectDropTarget] = useDropColumn(
