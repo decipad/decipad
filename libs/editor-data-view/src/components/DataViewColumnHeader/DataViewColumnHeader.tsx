@@ -12,6 +12,7 @@ import { DataViewColumnHeader as UIDataViewColumnHeader } from '@decipad/ui';
 import { getDefined } from '@decipad/utils';
 import { Path } from 'slate';
 import { findNodePath, getNodeEntry } from '@udecode/plate';
+import { useMemo } from 'react';
 import { isCellAlignRight } from 'libs/editor-table/src/components';
 import { useDataView, useDragColumn, useDropColumn } from '../../hooks';
 import { availableAggregationTypesForColumnOf } from '../../utils/availableAggregationTypesForColumnOf';
@@ -36,6 +37,11 @@ export const DataViewColumnHeader: PlateComponent = ({
     element
   );
 
+  const availableAggregations = useMemo(
+    () => [''].concat(availableAggregationTypesForColumnOf(element.cellType)),
+    [element.cellType]
+  );
+
   const onAggregationChange = useElementMutatorCallback(
     editor,
     element,
@@ -54,9 +60,7 @@ export const DataViewColumnHeader: PlateComponent = ({
       type={element.cellType}
       attributes={attributes}
       selectedAggregation={element.aggregation}
-      availableAggregations={[''].concat(
-        availableAggregationTypesForColumnOf(element.cellType)
-      )}
+      availableAggregations={availableAggregations}
       onAggregationChange={onAggregationChange}
       onDeleteColumn={handleColumnDelete}
       connectDragSource={connectDragSource}
