@@ -104,6 +104,30 @@ h1 {
   }
 }
 
+.fadeIn {
+  animation: fadeInAnimation 0.5s ease-in;
+}
+
+.zoom {
+  transition: 0.3s all ease-in-out;
+}
+
+.zoom:hover {
+  transform: scale(1.02);
+}
+
+
+@keyframes fadeInAnimation {
+  0% {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 h2 {
   font-style: normal;
   font-weight: 600;
@@ -501,4 +525,6 @@ summary{
  .theme-back-to-top-button{
   display: none !important;
  }
+
+
 

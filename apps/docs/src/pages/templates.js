@@ -14,7 +14,7 @@ export const Card = ({
 }) => (
   <a
     href={notebook}
-    class="card-gallery"
+    class="card-gallery zoom"
     style={{
       textDecoration: 'none',
       height: 'auto',
@@ -115,11 +115,14 @@ export const GridContainer = ({ children }) => {
 export default function Templates() {
   return (
     <div
+      class="fadeIn"
       style={{
         backgroundImage:
           'radial-gradient(circle farthest-corner at 50% -30%, #fafcff, #f2f5f9 30%, #fff 90%)',
       }}
     >
+
+
       <div
         style={{
           maxWidth: '800px',
