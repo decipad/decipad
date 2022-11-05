@@ -58,7 +58,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   values,
   types,
   aggregationTypes,
-  collapsedGroups,
+  collapsedGroups = [],
   onChangeCollapsedGroups,
 }: DataViewLayoutProps) => {
   const groups = useDataViewLayoutData(
