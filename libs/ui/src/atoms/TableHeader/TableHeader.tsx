@@ -9,7 +9,13 @@ import {
 } from 'react-dnd';
 import { useMergedRef } from '../../hooks/index';
 import { DragHandle as DragHandleIcon } from '../../icons';
-import { p13Medium, strongOpacity, transparency } from '../../primitives';
+import {
+  cssVar,
+  dragHandleHighlight,
+  p13Medium,
+  strongOpacity,
+  transparency,
+} from '../../primitives';
 import { table } from '../../styles';
 import {
   AvailableSwatchColor,
@@ -53,17 +59,23 @@ const childrenWrapperStyles = css({
   whiteSpace: 'nowrap',
   overflow: 'hidden',
   textAlign: 'left',
+  minWidth: '5px',
+  padding: '0 4px',
+  borderRadius: '6px',
 });
 
 const dragHandleStyles = css({
-  width: '12px',
-  height: '14px',
+  width: '8px',
+  height: 9,
+  transform: 'translateY(50%)',
+  display: 'block',
+  margin: 'auto',
+  cursor: 'grab',
   pointerEvents: 'all',
-  marginTop: '-1px',
+  marginTop: 0,
   'svg > rect': {
     fill: 'transparent',
   },
-  cursor: 'grab',
 });
 
 const DragHandle = () => {
@@ -89,9 +101,14 @@ const DropSourceAndTarget = forwardRef<
         columnTypeStyles,
         {
           pointerEvents: draggingOver ? 'all' : 'none', // IMPORTANT!
-          height: '32px',
+          height: '18px',
+          width: '18px',
           display: 'flex',
           alignItems: 'center',
+          borderRadius: '6px',
+          ':hover': {
+            background: dragHandleHighlight,
+          },
         },
       ])}
       ref={ref}
@@ -105,10 +122,10 @@ const DropSourceAndTarget = forwardRef<
 
 const thStyles = (color: AvailableSwatchColor) =>
   css({
-    backgroundColor:
-      color &&
-      transparency(baseSwatches[color as AvailableSwatchColor], strongOpacity)
-        .rgba,
+    backgroundColor: color
+      ? transparency(baseSwatches[color as AvailableSwatchColor], strongOpacity)
+          .rgba
+      : cssVar('strongHighlightColor'),
     // Keep hover effect when hovered, focused or the dropdown menu is opened.
     '&:hover, &:focus-within, &[data-highlight="true"]': {
       backgroundColor: color && baseSwatches[color as AvailableSwatchColor].rgb,
@@ -174,7 +191,7 @@ export const TableHeader = ({
             onSelectColumn={onSelectColumn}
           />
         )}
-        {showIcon && (
+        {showIcon && type.kind !== 'anything' && (
           <span contentEditable={false} css={iconTypeStyles}>
             <Icon />
           </span>

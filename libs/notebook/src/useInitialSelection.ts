@@ -8,17 +8,22 @@ import {
   isElement,
   toDOMNode,
 } from '@udecode/plate';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { BaseSelection, Path, Selection } from 'slate';
 import { MyEditor } from '@decipad/editor-types';
 import { getPersistedSelection } from '@decipad/editor-plugins';
 import { getPointSafe } from '@decipad/editor-utils';
+import { useNotebookState } from '@decipad/notebook-state';
 
 const defaultSelection = [1] as Path;
 
-const getDefaultSelection = (editor: MyEditor): Selection => {
-  const initialPoint = getStartPoint(editor, defaultSelection);
-  return { focus: initialPoint, anchor: initialPoint };
+const getDefaultSelection = (editor: MyEditor): Selection | undefined => {
+  try {
+    const initialPoint = getStartPoint(editor, defaultSelection);
+    return { focus: initialPoint, anchor: initialPoint };
+  } catch (err) {
+    return undefined;
+  }
 };
 
 const getSelection = (editor: MyEditor): BaseSelection => {
@@ -31,13 +36,11 @@ const getSelection = (editor: MyEditor): BaseSelection => {
 };
 
 export const useInitialSelection = (loaded: boolean, editor?: MyEditor) => {
-  // cursor
   const selection = useEditorSelector((ed) => ed.selection);
+  const { initialFocusDone, setInitialFocusDone } = useNotebookState();
 
-  // place the cursor on the notebook
-  const setInitialSelection = useRef(false);
   useEffect(() => {
-    if (!setInitialSelection.current && editor && loaded) {
+    if (!initialFocusDone && editor && loaded) {
       const initialSel = getSelection(editor);
       if (
         initialSel &&
@@ -47,7 +50,7 @@ export const useInitialSelection = (loaded: boolean, editor?: MyEditor) => {
         hasNode(editor, initialSel?.focus.path) &&
         !selection
       ) {
-        setInitialSelection.current = true;
+        setInitialFocusDone();
 
         setTimeout(() => {
           try {
@@ -80,12 +83,12 @@ export const useInitialSelection = (loaded: boolean, editor?: MyEditor) => {
             if (bounding.top > window.innerHeight) {
               block.scrollIntoView();
             }
-            focusEditor(editor, point);
+            focusEditor(editor, point.path);
           } catch (err) {
             console.warn('error setting the initial selection', err);
           }
         }, 0);
       }
     }
-  }, [editor, loaded, selection]);
+  }, [editor, initialFocusDone, loaded, selection, setInitialFocusDone]);
 };
