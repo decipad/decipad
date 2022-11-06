@@ -12,6 +12,7 @@ Make a copy with the `Duplicate` button on the top right of each notebook.
 export const Card = ({ children, title, description, img, notebook, icon, author,cardColor }) => (
   <a
     href={notebook}
+    class="card-gallery zoom"
     style={{
       textDecoration: 'none',
       height: 'auto',
@@ -34,7 +35,8 @@ export const Card = ({ children, title, description, img, notebook, icon, author
             height: '100%',
             }}
       >
-        <div style={{ padding: '16px',
+        <div style={{
+        padding: '16px',
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
