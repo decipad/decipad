@@ -1,5 +1,4 @@
 import React from 'react';
-import Layout from '@theme/Layout';
 import '../css/custom.css';
 
 export const Card = ({
