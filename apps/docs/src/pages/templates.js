@@ -124,9 +124,7 @@ export default function Templates() {
           gridTemplateColumns: '1fr 1fr',
         }}
       >
-        <div
-          class="header-gallery"
-        >
+        <div class="header-gallery">
           <a href="https://www.decipad.com">
             <img
               src="https://uploads-ssl.webflow.com/61dda5267f2552f1a1c52b1f/622257a785a56d257a078fa0_Logomark.svg"
@@ -191,7 +189,7 @@ export default function Templates() {
           }}
         >
           <div
-          class="fadeIn"
+            class="fadeIn"
             style={{
               margin: '20px',
             }}
@@ -390,6 +388,116 @@ export default function Templates() {
             </GridContainer>
 
             <br></br>
+            <h2>Commercial Teams</h2>
+            <p>
+              SDR Compensation Package (Note: Needs work anonymising and making
+              into template)
+            </p>
+
+            <br></br>
+            <h2>Human Resources</h2>
+            <p>
+              Offer Letter Template (Note: Needs work anonymising and making
+              into template)
+            </p>
+            <p>
+              Adjusting employee compensation when moving countries (Note: Needs
+              review)
+            </p>
+            <p>Understanding stock options</p>
+
+            <br></br>
+            <h2>Software Engineering</h2>
+            <p>Picking the right github plan for your team</p>
+
+            <br></br>
+            <h2>Starting your first business</h2>
+            <p>Start a candle business</p>
+            <p>Pricing a consulting project</p>
+            <p>How much money do I need to start my business?</p>
+            <p>Invoice template</p>
+            <p>
+              Build a new gym (Note: Needs work anonymising, new title, and
+              making into template)
+            </p>
+            <p>Lunch menu pricing</p>
+            <p>
+              Trojan Financials (Note: Needs work anonymising, new title, and
+              making into template)
+            </p>
+
+            <br></br>
+            <h2>Venture funding</h2>
+            <p>Pro-rata calculator for your next round (Note: Needs review)</p>
+            <p>A founders guide to pricing your first round</p>
+            <p>A founder's guide to liquidation preference</p>
+            <p>
+              Profit sharing with founders for a VC fund (Note: Needs work
+              anonymising, new title, and making into template)
+            </p>
+
+            <br></br>
+            <h2>Corporate Finance</h2>
+            <p>$AAPL, interest rates and the stock market</p>
+            <p>
+              era Cruz (Note: Needs work anonymising, new title, and making into
+              template)
+            </p>
+
+            <br></br>
+            <h2>Personal Finance</h2>
+            <p>When can I retire?</p>
+            <p>Can I afford all these subscriptions? (Note: Typo underlined)</p>
+            <p>Should you negotiate your salary?</p>
+            <p>Interest Rates? How much are they costing me?</p>
+            <p>
+              Should we put money in a savings account? (Note: Needs work making
+              into template)
+            </p>
+
+            <br></br>
+            <h2>Climate Change</h2>
+            <p>Cost effectiveness of solar panels</p>
+            <p>Should I buy an electric car? (Note: Needs review)</p>
+            <p>
+              Should I change my electric car energy tariff (Note: Needs big
+              review)
+            </p>
+            <p>How much can I save if I stop using my air conditioning?</p>
+            <p>Earth Overshoot Day</p>
+
+            <br></br>
+
+            <h2>Sports</h2>
+            <p>How to build up your runs this summer</p>
+            <p>Comparing your triathlon times to olympic gold winners</p>
+            <p>Improving your 5k time</p>
+            <p>What size should my skis be?</p>
+
+            <br></br>
+            <h2>Current affairs</h2>
+            <p>Revenue from Twitter Verification</p>
+
+            <br></br>
+            <h2>Health</h2>
+            <p>Sleep cycle calculator</p>
+            <p>What's the real price of social media</p>
+
+            <br></br>
+            <h2>Fun</h2>
+            <p>How to make the perfect cup of coffee?</p>
+            <p>Bitcoins, or burgers?</p>
+            <p>Rounding, fact checking xkcd </p>
+
+            <br></br>
+            <h2>Science</h2>
+            <p>How does gravity work?</p>
+
+            <br></br>
+            <h2>Kids</h2>
+            <p>Step to bunny hop converter</p>
+            <p>Roman Numerals</p>
+            <p>Alice in feathers</p>
 
             <hr></hr>
             <br></br>

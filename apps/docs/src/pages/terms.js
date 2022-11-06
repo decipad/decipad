@@ -4,6 +4,65 @@ import '../css/custom.css';
 
 export default function Terms() {
   return (
+    <>
+          <div
+        style={{
+          background: '#f4f6fa',
+          display: 'grid',
+          gridAutoColumns: '1fr',
+          MsGridColumns: '1fr 1fr',
+          gridTemplateColumns: '1fr 1fr',
+        }}
+      >
+        <div class="header-gallery">
+          <a href="https://www.decipad.com">
+            <img
+              src="https://uploads-ssl.webflow.com/61dda5267f2552f1a1c52b1f/622257a785a56d257a078fa0_Logomark.svg"
+              loading="eager"
+              alt=""
+              className="logo-svg"
+              style={{ backgroundColor: 'transparent' }}
+            />
+          </a>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            marginRight: '40px',
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+          }}
+        >
+          <div class="login-gallery">
+            <div
+              style={{
+                marginRight: '0px',
+                marginLeft: '8px',
+                padding: '7px 12px 8px',
+                borderRadius: '10px',
+                backgroundColor: 'rgba(29, 32, 36, 0.08)',
+                color: '#121213',
+                fontFamily: 'Inter, sans-serif',
+                fontWeight: '500',
+                fontSize: '15px',
+                height: '30.5px',
+                lineHeight: '15px',
+              }}
+            >
+              <a
+                href="https://alpha.decipad.com/"
+                style={{
+                  color: '#121213',
+                  fontSize: '14px',
+                  textDecoration: 'none',
+                }}
+              >
+                Login
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
     <div
       style={{
         backgroundImage:
@@ -19,6 +78,7 @@ export default function Terms() {
         }}
       >
         <div
+        class="fadeIn"
           style={{
             margin: '20px',
           }}
@@ -104,5 +164,6 @@ export default function Terms() {
         </div>
       </div>
     </div>
+    </>
   );
 }
