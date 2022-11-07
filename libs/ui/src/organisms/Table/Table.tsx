@@ -11,7 +11,6 @@ import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
 
 export const regularBorder = `1px solid ${tableBorderColor}`;
-const tableResultBorder = `0px`;
 const liveResultBorder = `1px solid ${cssVar('liveDataBackgroundColor')}`;
 const borderRadius = '6px';
 
@@ -25,10 +24,33 @@ const tableBaseStyles = css({
   counterReset: tableRowCounter,
   display: 'inline-table',
   backgroundColor: cssVar('backgroundColor'),
+  'tr td': {
+    borderBottom: regularBorder,
+  },
+  td: {
+    borderLeft: regularBorder,
+  },
+  'td:last-child': {
+    borderRight: regularBorder,
+  },
+});
+
+const nestedStyles = css({
+  borderBottom: 0,
+  'tr:last-child td': {
+    borderBottom: 0,
+  },
+  'td:first-child': {
+    borderLeft: 0,
+  },
 });
 
 const readOnlyTableStyles = css({
   width: '100%',
+  marginBottom: '12px',
+  table: {
+    marginBottom: 0,
+  },
 });
 
 const wideTableStyles = css({
@@ -53,10 +75,6 @@ const borderRadiusStyles = css({
   '> tbody > tr:last-of-type > td:last-of-type': {
     borderBottomRightRadius: borderRadius,
   },
-});
-
-const readOnlyBorderStyles = css({
-  border: tableResultBorder,
 });
 
 const allBorderStyles = (outerBorder: string, innerBorder: string) =>
@@ -134,16 +152,6 @@ const showMoreWrapperStyles = css({
 const showMoreButtonWrapperStyles = css({
   display: 'flex',
   flexDirection: 'row',
-});
-
-const nestedStyles = css({
-  'tr:last-child &': {},
-  'tr:not(:last-child) td': {
-    borderBottom: regularBorder,
-  },
-  td: {
-    borderLeft: regularBorder,
-  },
 });
 
 const ShowAllRows: FC<ShowAllRowsProps> = ({
@@ -238,10 +246,9 @@ export const Table = ({
           ],
         tableWidth === 'WIDE' && wideTableStyles,
         isSelectingCell && hiddenSelectionStyles,
-        isReadOnly && readOnlyTableStyles,
         isLiveResult && liveResultStyles,
-        isReadOnly && readOnlyBorderStyles,
         b === 'inner' && nestedStyles,
+        isReadOnly && readOnlyTableStyles,
       ]}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
