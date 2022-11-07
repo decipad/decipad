@@ -221,73 +221,70 @@ export default function Templates() {
                 </p>
               </center>
             </div>
-
-            <h2>Personal Finances</h2>
-
+            {/*
+            <h2>Commercial Teams</h2>
             <GridContainer>
               <Card
-                author="Simão Dias"
+                author="Nuno Job"
                 cardColor="--card-green"
-                icon="🔥"
-                title="When can I retire?"
+                icon="🤒"
+                title="SDR Compensation Package"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://alpha.decipad.com/n/-Decode-F-I-R-E-%3AD8PUgXa8VQxoCIWi7Tq4A?secret=JTq7qfP3q_qbNGsYAm_Uu"
-                description="Use the F.I.R.E model (Financial Independence, Retire Early) to understand how you can become work optional"
+                notebook="https://app.decipad.com"
+                description="Missing"
               />
+            </GridContainer>
+                */}
+            <br></br>
+            <h2>Human Resources</h2>
+            <GridContainer>
               <Card
-                author="Simão Dias"
-                cardColor="--card-yellow"
-                icon="💰"
-                title="Can I afford all these subcriptions?"
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Offer Letter Template"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://alpha.decipad.com/n/-Subscription-Tracker%3Awy0DuDrADXjoUOsW59iTc?secret=DpImmwlNWuLdw4XYUhldd"
-                description="Everything is using a subscription model nowadays. Use this model to understand your expenses"
+                notebook="https://app.decipad.com"
+                description="Missing"
               />
               <Card
                 author="Nuno Job"
-                cardColor="--card-blue"
-                icon="🚙"
-                title="Should I buy an electric car?"
+                cardColor="--card-purple"
+                icon="💵"
+                title="Adjusting employee compensation when moving countries"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://alpha.decipad.com/n/-Should-I-buy-an-electric-car-%3AX94KlVvqJDUvIqt-9mv93"
-                description="Want to make the switch to electric? Use this model to understand how to calculate your savings potential"
+                notebook="https://alpha.decipad.com/n/Emily-in-Paris%3AmCTaRvBPOskMxCEKeKKxt?secret=Zhm1ToqvarE6ZzXHJU2Cn"
+                description="Use this model to understand how salary changes between London and Paris"
               />
               <Card
-                author="Kelly McEttrick"
+                author="Nuno Job"
                 cardColor="--card-green"
-                icon="📈"
-                title="$AAPL, interest rates and the stock market"
+                icon="🤒"
+                title="Understanding stock options"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://alpha.decipad.com/n/Rising-interest-rates-and-AAPL-share-price%3AGwKX8lzGM5tDFJ3aV6eTJ"
-                description="You’ve probably been hearing a lot about interest rates lately. Check out this model that shows why they have been making the markets go wild"
-              />
-              <Card
-                author="Simão Dias"
-                cardColor="--card-green"
-                icon="💸"
-                title="Should you negotiate your salary?"
-                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://alpha.decipad.com/n/How-much-are-you-losing-during-your-lifetime-if-you-don-t-negotiate-your-salary-%3Ah65Y4c99Swzn9smvVNyMC"
-                description="Your salary is much like investing: where you start impacts your total return. Explore the numbers on this notebook to see how much you would be losing"
-              />
-              <Card
-                author="Simão Dias"
-                cardColor="--card-white"
-                icon="🏦"
-                title="Interest Rates? How much are they costing me?"
-                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://alpha.decipad.com/n/Interest-Rates-How-much-are-they-costing-me-%3AKQ6BCwfuv1ijdQcSmiki7"
-                description="It's important to understand how much of your monthly payment is going to the principal (ie. to repay your owed money) and how much is going to fees and interest"
+                notebook="https://app.decipad.com"
+                description="Missing"
               />
             </GridContainer>
 
-            <p></p>
-            <p></p>
-
-            <h2>Bussiness</h2>
-
+            <br></br>
+            <h2>Software Engineering</h2>
             <GridContainer>
               <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Picking the right github plan for your team"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Explores different plan scenarios depending on your team's situation"
+              />
+            </GridContainer>
+
+            <br></br>
+            <h2>Starting your first business</h2>
+            <GridContainer>
+            <Card
                 author="Simão Dias"
                 cardColor="--card-green"
                 icon="🕯"
@@ -300,19 +297,10 @@ export default function Templates() {
                 author="João Pena"
                 cardColor="--card-blue"
                 icon="📈"
-                title="How much should I price this project?"
+                title="Pricing a consulting project"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/-Consulting-Projects-Fee-Estimation%3A8Kx9X0612rXUElUSVFl0S?secret=qdQBEsgCdMvnh-D6_JGxp"
                 description="Landed a new project? Use this model to understand how to calculate staff allocation, project expenses, and target rates"
-              />
-              <Card
-                author="Nuno Job"
-                cardColor="--card-purple"
-                icon="💵"
-                title="What is fair international employee compensation?"
-                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://alpha.decipad.com/n/Emily-in-Paris%3AmCTaRvBPOskMxCEKeKKxt?secret=Zhm1ToqvarE6ZzXHJU2Cn"
-                description="Use this model to understand how salary changes between London and Paris"
               />
               <Card
                 author="Nuno Job"
@@ -332,14 +320,234 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/Invoice-for-Professional-Services%3AbvG3oSIDSMoZxx5oFHQ4r"
                 description="This notebook showcases how you can create an invoice on Decipad"
               ></Card>
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title=" Build a new gym"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Lunch menu pricing"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title=" Trojan Financials"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
             </GridContainer>
 
-            <p></p>
-            <p></p>
-
-            <h2>Hobbies</h2>
+            <br></br>
+            <h2>Venture funding</h2>
 
             <GridContainer>
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Pro-rata calculator for your next round"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="A founders guide to pricing your first round"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
+                            <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="A founder's guide to liquidation preference"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
+                                          <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Profit sharing with founders for a VC fund"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
+            </GridContainer>
+
+            <br></br>
+            <h2>Corporate Finance</h2>
+            <GridContainer>
+            <Card
+                author="Kelly McEttrick"
+                cardColor="--card-green"
+                icon="📈"
+                title="$AAPL, interest rates and the stock market"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://alpha.decipad.com/n/Rising-interest-rates-and-AAPL-share-price%3AGwKX8lzGM5tDFJ3aV6eTJ"
+                description="You’ve probably been hearing a lot about interest rates lately. Check out this model that shows why they have been making the markets go wild"
+              />
+             {/*
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Vera Cruz"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
+              */}
+            </GridContainer>
+
+
+            <br></br>
+            <h2>Personal Finance</h2>
+            <GridContainer>
+            <Card
+                author="Simão Dias"
+                cardColor="--card-green"
+                icon="🔥"
+                title="When can I retire?"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://alpha.decipad.com/n/-Decode-F-I-R-E-%3AD8PUgXa8VQxoCIWi7Tq4A?secret=JTq7qfP3q_qbNGsYAm_Uu"
+                description="Use the F.I.R.E model (Financial Independence, Retire Early) to understand how you can become work optional"
+              />
+              <Card
+                author="Simão Dias"
+                cardColor="--card-yellow"
+                icon="💰"
+                title="Can I afford all these subscriptions?"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://alpha.decipad.com/n/-Subscription-Tracker%3Awy0DuDrADXjoUOsW59iTc?secret=DpImmwlNWuLdw4XYUhldd"
+                description="Everything is using a subscription model nowadays. Use this model to understand your expenses"
+              />
+              <Card
+                author="Simão Dias"
+                cardColor="--card-green"
+                icon="💸"
+                title="Should you negotiate your salary?"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://alpha.decipad.com/n/How-much-are-you-losing-during-your-lifetime-if-you-don-t-negotiate-your-salary-%3Ah65Y4c99Swzn9smvVNyMC"
+                description="Your salary is much like investing: where you start impacts your total return. Explore the numbers on this notebook to see how much you would be losing"
+              />
+              <Card
+                author="Simão Dias"
+                cardColor="--card-white"
+                icon="🏦"
+                title="Interest Rates? How much are they costing me?"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://alpha.decipad.com/n/Interest-Rates-How-much-are-they-costing-me-%3AKQ6BCwfuv1ijdQcSmiki7"
+                description="It's important to understand how much of your monthly payment is going to the principal (ie. to repay your owed money) and how much is going to fees and interest"
+              />
+                                          <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Should we put money in a savings account"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
+            </GridContainer>
+
+            <br></br>
+            <h2>Climate Change</h2>
+            <GridContainer>
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Cost effectiveness of solar panels"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
+              <Card
+                author="Nuno Job"
+                cardColor="--card-blue"
+                icon="🚙"
+                title="Should I buy an electric car?"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://alpha.decipad.com/n/-Should-I-buy-an-electric-car-%3AX94KlVvqJDUvIqt-9mv93"
+                description="Want to make the switch to electric? Use this model to understand how to calculate your savings potential"
+              />
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Should I change my electric car energy tariff"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="How much can I save if I stop using my air conditioning?"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="As Europe copes with rising energy prices, the Spanish government has asked citizens to turn down the A/C"
+              />
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Earth Overshoot Day"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Each year's #EarthOvershootDay
+                marks when humanity’s demand for ecological resources exceeds what the earth can regenerate in a year. Have you ever wondered how it is calculated?"
+              />
+            </GridContainer>
+
+            <br></br>
+            <h2>Sports</h2>
+            <GridContainer>
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="How to build up your runs this summer"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Comparing your triathlon times to olympic gold winners"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Improving your 5k time"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
               <Card
                 author="Giulia Camargo"
                 cardColor="--card-blue"
@@ -351,31 +559,49 @@ export default function Templates() {
               />
             </GridContainer>
 
-            <p></p>
-            <p></p>
-
-            <h2>Other Themes</h2>
-
+            <br></br>
+            <h2>Current affairs</h2>
             <GridContainer>
               <Card
                 author="Nuno Job"
                 cardColor="--card-green"
                 icon="🤒"
-                title="What is the right medicine dosage for a child?"
+                title="Revenue from Twitter Verification"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://alpha.decipad.com/n/VlKVyJVuK1rKveg7YLzpK?secret=JkHVzPOQKxmsSga-BObkK"
-                description="How does the NHS calculate the right paracetamol dosage for a child under 6? Use this model to find out"
+                notebook="https://app.decipad.com"
+                description="How much revenue could Twitter bring in with this change?"
+              />
+            </GridContainer>
+
+            <br></br>
+            <h2>Health</h2>
+            <GridContainer>
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Sleep cycle calculator"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Wondering why you’re waking up tired? Maybe it’s because you’re not respecting your sleep cycle!"
               />
               <Card
-                author="João Pena"
-                cardColor="--card-yellow"
-                icon="🪨"
-                title="How does gravity work?"
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="What's the real price of social media"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://alpha.decipad.com/n/Q5sDRcpQ4lYSg84Hrs3gf?secret=Bf2nWPe5ZAuDJL9MEWP1L"
-                description="How much force do you exert on earth? Use this model to learn some physics fundamentals!"
+                notebook="https://app.decipad.com"
+                description="What would happen if you reallocated a portion of your social media time into productive work hours
+                ?"
               />
-              <Card
+            </GridContainer>
+
+
+            <br></br>
+            <h2>Fun</h2>
+            <GridContainer>
+            <Card
                 author="Nuno Job"
                 cardColor="--card-white"
                 icon="☕"
@@ -384,119 +610,74 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/The-Perfect-Coffee-Drip-Brew-%3Aqi0EWqpCXpIq5b95aP1uj"
                 description="Brewing coffee is a science. This Notebook will help you understand the math behind it and help you with some instructions to make drip coffee"
               />
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Bitcoins, or Burgers?"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤒"
+                title="Rounding, fact checking xkcd "
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Missing"
+              />
             </GridContainer>
 
             <br></br>
-            <h2>Commercial Teams</h2>
-            <p>
-              SDR Compensation Package (Note: Needs work anonymising and making
-              into template)
-            </p>
-
-            <br></br>
-            <h2>Human Resources</h2>
-            <p>
-              Offer Letter Template (Note: Needs work anonymising and making
-              into template)
-            </p>
-            <p>
-              Adjusting employee compensation when moving countries (Note: Needs
-              review)
-            </p>
-            <p>Understanding stock options</p>
-
-            <br></br>
-            <h2>Software Engineering</h2>
-            <p>Picking the right github plan for your team</p>
-
-            <br></br>
-            <h2>Starting your first business</h2>
-            <p>Start a candle business</p>
-            <p>Pricing a consulting project</p>
-            <p>How much money do I need to start my business?</p>
-            <p>Invoice template</p>
-            <p>
-              Build a new gym (Note: Needs work anonymising, new title, and
-              making into template)
-            </p>
-            <p>Lunch menu pricing</p>
-            <p>
-              Trojan Financials (Note: Needs work anonymising, new title, and
-              making into template)
-            </p>
-
-            <br></br>
-            <h2>Venture funding</h2>
-            <p>Pro-rata calculator for your next round (Note: Needs review)</p>
-            <p>A founders guide to pricing your first round</p>
-            <p>A founder's guide to liquidation preference</p>
-            <p>
-              Profit sharing with founders for a VC fund (Note: Needs work
-              anonymising, new title, and making into template)
-            </p>
-
-            <br></br>
-            <h2>Corporate Finance</h2>
-            <p>$AAPL, interest rates and the stock market</p>
-            <p>
-              era Cruz (Note: Needs work anonymising, new title, and making into
-              template)
-            </p>
-
-            <br></br>
-            <h2>Personal Finance</h2>
-            <p>When can I retire?</p>
-            <p>Can I afford all these subscriptions? (Note: Typo underlined)</p>
-            <p>Should you negotiate your salary?</p>
-            <p>Interest Rates? How much are they costing me?</p>
-            <p>
-              Should we put money in a savings account? (Note: Needs work making
-              into template)
-            </p>
-
-            <br></br>
-            <h2>Climate Change</h2>
-            <p>Cost effectiveness of solar panels</p>
-            <p>Should I buy an electric car? (Note: Needs review)</p>
-            <p>
-              Should I change my electric car energy tariff (Note: Needs big
-              review)
-            </p>
-            <p>How much can I save if I stop using my air conditioning?</p>
-            <p>Earth Overshoot Day</p>
-
-            <br></br>
-
-            <h2>Sports</h2>
-            <p>How to build up your runs this summer</p>
-            <p>Comparing your triathlon times to olympic gold winners</p>
-            <p>Improving your 5k time</p>
-            <p>What size should my skis be?</p>
-
-            <br></br>
-            <h2>Current affairs</h2>
-            <p>Revenue from Twitter Verification</p>
-
-            <br></br>
-            <h2>Health</h2>
-            <p>Sleep cycle calculator</p>
-            <p>What's the real price of social media</p>
-
-            <br></br>
-            <h2>Fun</h2>
-            <p>How to make the perfect cup of coffee?</p>
-            <p>Bitcoins, or burgers?</p>
-            <p>Rounding, fact checking xkcd </p>
-
-            <br></br>
             <h2>Science</h2>
-            <p>How does gravity work?</p>
+            <GridContainer>
+            <Card
+                author="João Pena"
+                cardColor="--card-yellow"
+                icon="🪨"
+                title="How does gravity work?"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://alpha.decipad.com/n/Q5sDRcpQ4lYSg84Hrs3gf?secret=Bf2nWPe5ZAuDJL9MEWP1L"
+                description="How much force do you exert on earth? Use this model to learn some physics fundamentals!"
+              />
+            </GridContainer>
+
 
             <br></br>
             <h2>Kids</h2>
-            <p>Step to bunny hop converter</p>
-            <p>Roman Numerals</p>
-            <p>Alice in feathers</p>
+            <GridContainer>
+              <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🐇"
+                title="Step to Bunny Hop Converter"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Interactive Playground to calculate bunny hops"
+              />
+              <Card
+                author="Nuno Job"
+                cardColor="--card-blue"
+                icon="🏛"
+                title="Roman Numerals"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Roman numerals using the Decipad Language"
+              />
+              <Card
+                author="Nuno Job"
+                cardColor="--card-yellow"
+                icon="🪶"
+                title="Alice in Feathers"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com"
+                description="Powerful unit conversion with the Decipad Language"
+              />
+            </GridContainer>
+
+
 
             <hr></hr>
             <br></br>
