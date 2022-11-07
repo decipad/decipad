@@ -33,6 +33,18 @@ const tableBaseStyles = css({
   'td:last-child': {
     borderRight: regularBorder,
   },
+  table: {
+    marginBottom: 0,
+    'tr:last-child td': {
+      borderBottom: 0,
+    },
+    'tr td:first-child': {
+      borderLeft: 0,
+    },
+    'tr td:last-child': {
+      borderRight: 0,
+    },
+  },
 });
 
 const nestedStyles = css({
@@ -48,9 +60,6 @@ const nestedStyles = css({
 const readOnlyTableStyles = css({
   width: '100%',
   marginBottom: '12px',
-  table: {
-    marginBottom: 0,
-  },
 });
 
 const wideTableStyles = css({
