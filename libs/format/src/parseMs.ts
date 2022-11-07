@@ -48,7 +48,7 @@ const SECOND_ROUNDING_EPSILON = 0.000_000_1;
 
 export default function prettyTime(
   time: number,
-  options: Options = {}
+  options: Options
 ): DeciNumberPart[] {
   if (options.colonNotation) {
     options.formatSubTime = false;
@@ -70,7 +70,7 @@ export default function prettyTime(
     value: number,
     long: string,
     short: string,
-    valueString?: string
+    valueString: string = value.toString()
   ) => {
     if (
       (result.length === 0 || !options.colonNotation) &&
@@ -80,7 +80,6 @@ export default function prettyTime(
       return;
     }
 
-    valueString = (valueString || value || '0').toString();
     let prefix;
     let suffix;
     if (options.colonNotation) {

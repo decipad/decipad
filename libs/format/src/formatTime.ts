@@ -37,13 +37,10 @@ export function formatTime(
   const [inMsTF, simplify] = fromTimeUnitToTimeBase(units, n);
   const value = inMsTF.valueOf();
 
-  const isPrecise = value < 1; // TODO this is not what isPrecise means
-  const asStringPrecise = `${n.valueOf()} ${pluralize(
-    units[0].unit,
-    n.valueOf()
-  )}`;
+  const unitStr = pluralize(units[0].unit, n.valueOf());
+  const asStringPrecise = `${n.valueOf()} ${unitStr}`;
 
-  if (!simplify || value === 0) {
+  if (!simplify || (value < 1 && !args.formatSubTime)) {
     return {
       ...formatAnyUnit(locale, units, n),
       asStringPrecise,
@@ -51,11 +48,8 @@ export function formatTime(
   }
   return {
     asStringPrecise,
-    isPrecise,
-    partsOf: getPrettyPartsOfTime(value, {
-      ...args,
-      ...(isPrecise ? { formatSubTime: true, verbose: false } : {}),
-    }),
+    isPrecise: true,
+    partsOf: getPrettyPartsOfTime(value, args),
     value: inMsTF.div(1000).valueOf(),
   };
 }
