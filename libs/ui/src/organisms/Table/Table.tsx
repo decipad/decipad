@@ -10,7 +10,7 @@ import { cssVar, tableBorderColor } from '../../primitives';
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
 
-const regularBorder = `1px solid ${tableBorderColor}`;
+export const regularBorder = `1px solid ${tableBorderColor}`;
 const tableResultBorder = `0px`;
 const liveResultBorder = `1px solid ${cssVar('liveDataBackgroundColor')}`;
 const borderRadius = '6px';
@@ -59,20 +59,9 @@ const readOnlyBorderStyles = css({
   border: tableResultBorder,
 });
 
-// Tables inside another table cell should only render their inner borders.
-const innerBorderStyles = css({
-  '> thead > tr > th, > tbody > tr:not(:last-child) > td, > tfoot > tr > td': {
-    borderBottom: regularBorder,
-  },
-  '> thead > tr > th:not(:last-child), > tbody > tr > td:not(:last-child), > tfoot > tr > td:not(:last-child)':
-    {
-      borderRight: regularBorder,
-    },
-});
-
 const allBorderStyles = (outerBorder: string, innerBorder: string) =>
-  css(innerBorderStyles, {
-    '> thead > tr > th, > tbody > tr > td, > tfoot > tr > td': {
+  css({
+    '': {
       borderRight: innerBorder,
       borderBottom: innerBorder,
     },
@@ -145,6 +134,16 @@ const showMoreWrapperStyles = css({
 const showMoreButtonWrapperStyles = css({
   display: 'flex',
   flexDirection: 'row',
+});
+
+const nestedStyles = css({
+  'tr:last-child &': {},
+  'tr:not(:last-child) td': {
+    borderBottom: regularBorder,
+  },
+  td: {
+    borderLeft: regularBorder,
+  },
 });
 
 const ShowAllRows: FC<ShowAllRowsProps> = ({
@@ -237,12 +236,12 @@ export const Table = ({
             borderRadiusStyles,
             allBorderStyles(border, regularBorder),
           ],
-        b === 'inner' && innerBorderStyles,
         tableWidth === 'WIDE' && wideTableStyles,
         isSelectingCell && hiddenSelectionStyles,
         isReadOnly && readOnlyTableStyles,
         isLiveResult && liveResultStyles,
         isReadOnly && readOnlyBorderStyles,
+        b === 'inner' && nestedStyles,
       ]}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
