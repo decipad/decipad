@@ -38,7 +38,7 @@ const dismissWrapperStyles = css({
 });
 
 const createNewNotebookButtonWrapperStyles = css({
-  zIndex: 1000,
+  zIndex: 1,
   position: 'absolute',
   left: '36px',
   top: '80px',
