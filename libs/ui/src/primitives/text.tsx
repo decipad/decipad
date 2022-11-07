@@ -1,5 +1,5 @@
 import { CSSObject, Global } from '@emotion/react';
-import { allianceNo1Medium } from '../fonts';
+import { abcDiatype, allianceNo1Medium } from '../fonts';
 import { cssVar, setCssVar } from './var';
 
 /** When the browser is being automated by a test driver, use the fallback font */
@@ -33,7 +33,7 @@ const usualRemPxs = 16;
 // heading
 
 const hFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
-  'Inter, "Neue Haas Grotesk Display Pro", Helvetica, "Open Sans"',
+  `${abcDiatype.name}, "Neue Haas Grotesk Display Pro", Helvetica, "Open Sans"`,
   'sans-serif'
 );
 const hDefault: TypographyStyles = {
@@ -77,7 +77,7 @@ export const h2: TypographyStyles = {
 // paragraph
 
 const pFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
-  'Inter',
+  abcDiatype.name,
   'sans-serif'
 );
 
@@ -211,7 +211,7 @@ export const p32Medium: TypographyStyles = {
 // monospace
 
 const mFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
-  '"ABCDiatypeMono-Regular"',
+  abcDiatype.name,
   'monospace'
 );
 
@@ -234,7 +234,6 @@ export const GlobalTextStyles = (): ReturnType<React.FC> => (
     {/* @import is not as good for performance as <link rel>, but the web font URLs will need to change with changes to the styles above,
         so it's good to have them co-located, which if using <link> would be more difficult to achieve.
         While these text styles are still undergoing frequent changes, let's keep it like this. */}
-    <Global styles="@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');" />
     <Global styles={allianceNo1Medium.atRule} />
     <Global
       styles={{

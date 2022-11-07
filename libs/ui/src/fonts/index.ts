@@ -1,2 +1,2 @@
-export * as abcDiatypeMonoRegular from './ABCDiatypeMonoRegular';
+export * as abcDiatype from './ABCDiatype';
 export * as allianceNo1Medium from './AllianceNo1Medium';
