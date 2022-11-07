@@ -40,7 +40,7 @@ export function formatTime(
   const unitStr = pluralize(units[0].unit, n.valueOf());
   const asStringPrecise = `${n.valueOf()} ${unitStr}`;
 
-  if (!simplify || (value < 1 && !args.formatSubTime)) {
+  if (!simplify || value === 0) {
     return {
       ...formatAnyUnit(locale, units, n),
       asStringPrecise,
@@ -49,7 +49,10 @@ export function formatTime(
   return {
     asStringPrecise,
     isPrecise: true,
-    partsOf: getPrettyPartsOfTime(value, args),
+    partsOf: getPrettyPartsOfTime(
+      value,
+      value < 1 ? { ...args, formatSubTime: true, verbose: false } : args
+    ),
     value: inMsTF.div(1000).valueOf(),
   };
 }

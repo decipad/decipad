@@ -328,7 +328,7 @@ describe('formatTime', () => {
 
     it('1/1000000 seconds in subtime = 1µs', () => {
       const [value, unit] = makeFractionUnitTuple(F(1, 1000000), 'seconds');
-      const res = formatTime('en-US', unit, value, { formatSubTime: true });
+      const res = formatTime('en-US', unit, value);
       expect(res).toEqual({
         asStringPrecise: '0.000001 seconds',
         isPrecise: true,
