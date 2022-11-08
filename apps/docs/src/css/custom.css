@@ -503,10 +503,6 @@ summary{
     min-width: 100%;
   }
 
-  .title-gallery {
-    font-size: 10vw !important;
-    margin-top: -40px;
-  }
 }
 .logo-gallery{
   transform: scale(1);
@@ -598,6 +594,9 @@ summary{
     margin-right: 40px;
     margin-top: 20px;
   }
+  .title-gallery {
+    font-size: 10vw !important;
+  }
 }
 
 @media only screen and (max-width: 480px) {
@@ -608,6 +607,10 @@ summary{
   }
   .login-gallery{
     margin-right: 20px;
+  }
+
+  .title-gallery {
+    font-size: 10vw !important;
   }
 }
 

@@ -206,9 +206,10 @@ export default function Templates() {
                     fontFamily: 'Inter, sans-serif',
                     fontSize: '20px',
                     color: '#5f6486',
+                    margin: '0px 50px',
                   }}
                 >
-                  A new way to explore numbers
+                  Explore templates and notebooks from the team and community
                 </p>
               </center>
             </div>
