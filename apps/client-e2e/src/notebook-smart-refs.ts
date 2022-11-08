@@ -27,6 +27,29 @@ describe('normalize smart refs', () => {
   });
 });
 
+describe('smart refs in Table.Column identifiers', () => {
+  beforeAll(setUp);
+  beforeAll(waitForEditorToLoad);
+
+  it('replaces table part of Table.Column identifier', async () => {
+    await createCalculationBlockBelow('A = {B = 1}');
+    await page.keyboard.press('Enter');
+    await createCalculationBlockBelow('.B ');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.type('A');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    const smartRef = await page.waitForSelector(
+      'span[data-slate-node="element"]'
+    );
+    const text = await smartRef.textContent();
+    expect(cleanText(text)).toBe('A');
+  });
+});
+
 describe('smart refs in code tables', () => {
   beforeAll(setUp);
   beforeAll(waitForEditorToLoad);
