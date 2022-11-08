@@ -1,5 +1,6 @@
 import { ComponentProps } from 'react';
 import { render } from '@testing-library/react';
+import { SessionProvider } from 'next-auth/react';
 import { NotebookState } from './NotebookState';
 
 const args: ComponentProps<typeof NotebookState> = {
@@ -14,6 +15,10 @@ const args: ComponentProps<typeof NotebookState> = {
 };
 
 it('renders', () => {
-  const { container } = render(<NotebookState {...args} />);
+  const { container } = render(
+    <SessionProvider>
+      <NotebookState {...args} />
+    </SessionProvider>
+  );
   expect(container).toBeInTheDocument();
 });

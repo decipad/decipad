@@ -64,7 +64,7 @@ describe('Notebook Topbar', () => {
       );
       expect(getByText(/try decipad/i)).toHaveAttribute(
         'href',
-        expect.stringMatching(/typeform/i)
+        expect.stringMatching('/')
       );
     }
   });
