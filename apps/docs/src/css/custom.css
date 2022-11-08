@@ -607,7 +607,7 @@ summary{
     transform: scale(0.95);
   }
   .login-gallery{
-    margin-right: -20px;
+    margin-right: 20px;
   }
 }
 
