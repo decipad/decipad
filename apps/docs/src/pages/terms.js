@@ -39,7 +39,7 @@ export default function Terms() {
                 marginLeft: '8px',
                 padding: '7px 12px 8px',
                 borderRadius: '10px',
-                backgroundColor: 'rgba(29, 32, 36, 0.08)',
+                backgroundColor: '#fff',
                 color: '#121213',
                 fontFamily: 'Inter, sans-serif',
                 fontWeight: '500',
