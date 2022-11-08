@@ -238,7 +238,7 @@ export default function Templates() {
                 title="Offer Letter Template"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
-                description="A template for communicating performance-based compensation adjustments."
+                description="A template for communicating performance-based compensation adjustments"
               />
               <Card
                 author="Nuno Job"
@@ -247,7 +247,7 @@ export default function Templates() {
                 title="Adjusting employee compensation when moving countries"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/Emily-in-Paris%3AmCTaRvBPOskMxCEKeKKxt?secret=Zhm1ToqvarE6ZzXHJU2Cn"
-                description="Use this model to understand how salary changes between London and Paris"
+                description="Understand how salary changes between London and Paris"
               />
               <Card
                 author="Kelly McEttrick"
@@ -255,8 +255,8 @@ export default function Templates() {
                 icon="📈"
                 title="Understanding stock options"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
-                description="You have an offer that includes stock options, but you don't know how Equity Compensation works. How much will your stock options be worth in the future? Check out this model to find out."
+                notebook="https://app.decipad.com/n/Understanding-stock-options-at-an-early-stage-startup-Example-for-Chis-%3ArSztWxWyHRz3wp-1sm13M"
+                description="How Equity Compensation works? How much will your stock options be worth in the future?"
               />
             </GridContainer>
 
@@ -269,8 +269,8 @@ export default function Templates() {
                 icon="⚙️"
                 title="Picking the right github plan for your team"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
-                description="Explores different plan scenarios depending on your team's situation"
+                notebook="https://app.decipad.com/n/Should-I-upgrade-to-Github-s-Enterprise-plan-%3AFlwvRkd6oiuePyH7MNzan"
+                description="Explores different plan scenarios depending on your team's GitHub usage"
               />
             </GridContainer>
 
@@ -328,8 +328,8 @@ export default function Templates() {
                 icon="👩‍🍳"
                 title="Restaurant Pricing"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
-                description="Use this model to understand how you should price the meals at your restaurant in order to be profitable. "
+                notebook="https://app.decipad.com/n/Is-my-restaurant-profitable-%3AJ0dGd6P-2FCtBN-RaULz4"
+                description="Use this model to understand how you should price the meals at your restaurant in order to be profitable"
               />
               {/* <Card
                 author="Nuno Job"
@@ -370,8 +370,8 @@ export default function Templates() {
                 icon="👩‍💻"
                 title="A founder's guide to liquidation preference"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
-                description="When negotiating your term sheet, you will likely find liquidation preference as one of the terms. So, what does this text mean?"
+                notebook="https://app.decipad.com/n/A-founder-s-guide-to-liquidation-preference-startup-demo%3A789aAn-CwBN1JoxDCZxjn"
+                description="When negotiating your term sheet, you will likely find liquidation preference as one of the terms. So, what does it mean?"
               />
               {/* <Card
                 author="Nuno Job"
@@ -495,7 +495,7 @@ export default function Templates() {
                 icon="🌡"
                 title="How much can I save if I stop using my air conditioning?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
+                notebook="https://app.decipad.com/n/Copy-of-How-much-can-I-save-if-I-stop-using-my-air-conditioning-Yen-%3AuzEyS4KVhhLGRq8RWO0Ua"
                 description="As Europe copes with rising energy prices, the Spanish government has asked citizens to turn down the A/C"
               />
               <Card
@@ -504,7 +504,7 @@ export default function Templates() {
                 icon="🍃"
                 title="Earth Overshoot Day"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
+                notebook="https://app.decipad.com/n/Earth-Overshoot-Day%3AafAklYs-D00_535FlF4qJ"
                 description="Each year's #EarthOvershootDay
                 marks when humanity’s demand for ecological resources exceeds what the earth can regenerate in a year. Have you ever wondered how it is calculated?"
               />
@@ -519,8 +519,8 @@ export default function Templates() {
                 icon="🏃‍♀️"
                 title="How to build up your runs this summer"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
-                description="Missing"
+                notebook="https://app.decipad.com/n/How-to-build-up-your-runs-this-summer-consumer-demo%3ApBMgmhZf4YbMZhvkm1bBM"
+                description="Make a plan to increase the distance you can run"
               />
               <Card
                 author="Nuno Job"
@@ -528,8 +528,8 @@ export default function Templates() {
                 icon="🏅"
                 title="Comparing your triathlon times to olympic gold winners"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
-                description="Missing"
+                notebook="https://app.decipad.com/n/Triathlon-times-demo-consumer%3ABiAU1Doi3hknMbRVJ7wj0"
+                description="Ever wonder how your triathlon time can compare to elite athletes? Explore the calculations"
               />
               <Card
                 author="Peyton Swift"
@@ -537,8 +537,8 @@ export default function Templates() {
                 icon="💪"
                 title="Improving your 5k time"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
-                description="Missing"
+                notebook="https://app.decipad.com/n/Improving-your-5k-time-demo-consumer%3Aauj_wnWdSnuTw2XjNn_nP"
+                description="Simple calculations on how to improve running times"
               />
               <Card
                 author="Giulia Camargo"
@@ -560,8 +560,8 @@ export default function Templates() {
                 icon="🐦"
                 title="Revenue from Twitter Verification"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
-                description="How much revenue could Twitter bring in with this change?"
+                notebook="https://app.decipad.com/n/Let-s-do-the-Math-Revenue-from-Twitter-Verification:pFbOpkpXR_5O-hJGIjTSy"
+                description="How much revenue could Twitter bring by charging for verification?"
               />
             </GridContainer>
 
@@ -583,9 +583,8 @@ export default function Templates() {
                 icon="💰"
                 title="What's the real price of social media"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
-                description="What would happen if you reallocated a portion of your social media time into productive work hours
-                ?"
+                notebook="https://app.decipad.com/n/Sleep-Cycle-Calculator%3AAbwnpuSIBDV4Kx6gl1kAw"
+                description="What would happen if you reallocated a portion of your social media time into productive work hours?"
               />
             </GridContainer>
 
@@ -607,8 +606,8 @@ export default function Templates() {
                 icon="🍔"
                 title="Bitcoins, or Burgers?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
-                description="Missing"
+                notebook="https://app.decipad.com/n/-%3AzH4JLD-2SrX1cAaLGnWQm"
+                description="Notebooks that compares Bitcoin market price and how many hamburgers you can buy"
               />
               <Card
                 author="Nuno Job"
@@ -616,11 +615,11 @@ export default function Templates() {
                 icon="🤔"
                 title="Rounding, fact checking xkcd "
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
-                description="Missing"
+                notebook="https://dev.decipad.com/n/Rounding-xkcd-2585-demo-consumer%3AMi0x3omXZH0mJ0C9JEuP0"
+                description="Using the Decipad language to fact xkcd"
               />
             </GridContainer>
-
+{/*
             <br></br>
             <h2>Science</h2>
             <GridContainer>
@@ -634,10 +633,12 @@ export default function Templates() {
                 description="How much force do you exert on earth? Use this model to learn some physics fundamentals!"
               />
             </GridContainer>
-
+*/}
+{/*
             <br></br>
             <h2>Kids</h2>
             <GridContainer>
+
               <Card
                 author="Simão Dias"
                 cardColor="--card-green"
@@ -645,7 +646,7 @@ export default function Templates() {
                 title="Step to Bunny Hop Converter"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
-                description="Interactive Playground to calculate bunny hops"
+                description="Interactive playground to calculate bunny hops"
               />
               <Card
                 author="Nuno Job"
@@ -666,6 +667,7 @@ export default function Templates() {
                 description="Powerful unit conversion with the Decipad Language"
               />
             </GridContainer>
+            */}
             <hr></hr>
             <br></br>
             <center>
