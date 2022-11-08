@@ -1,7 +1,11 @@
 import { css } from '@emotion/react';
 import { FC, useCallback, useRef, useState } from 'react';
 import { InputField, Button } from '../../atoms';
-import { AuthContent, SignUpContent } from '../../molecules';
+import {
+  AuthContent,
+  SignUpContent,
+  SignUpConditionsContent,
+} from '../../molecules';
 import { cssVar } from '../../primitives';
 
 const outerBorderStyles = css({
@@ -19,8 +23,8 @@ const outerWrapperStyles = css({
 
 const wrapperStyles = css({
   display: 'grid',
-  width: '374px',
-  gridTemplateColumns: 'min(374px, 100%)',
+  width: '440px',
+  gridTemplateColumns: 'min(400px, 100%)',
 
   justifyContent: 'center',
   justifyItems: 'center',
@@ -62,44 +66,49 @@ export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
     <div css={outerWrapperStyles}>
       <div css={[wrapperStyles, outerBorderStyles]}>
         <AuthContent
-          title="Log in to Decipad"
-          description="A new way to make sense of numbers"
+          title={
+            usingEmail ? 'Continue with an email link' : 'Log in to Decipad'
+          }
+          description={
+            usingEmail
+              ? 'Enter your email and we will send you a link'
+              : 'A new way to make sense of numbers'
+          }
         />
         {usingEmail ? (
-          <form
-            ref={formRef}
-            css={{
-              justifySelf: 'stretch',
+          <>
+            <form
+              ref={formRef}
+              css={{
+                justifySelf: 'stretch',
 
-              display: 'grid',
-              gridGap: '12px',
-            }}
-            onSubmit={async (event) => {
-              event.preventDefault();
-              setIsSubmitting(true);
-              try {
-                await onSubmit(email);
-              } finally {
-                setIsSubmitting(false);
-              }
-            }}
-          >
-            <InputField
-              autoFocus
-              placeholder="Your Email"
-              type="email"
-              required
-              value={email}
-              onChange={onChangeEmail}
-            />
-            <Button
-              type="primaryBrand"
-              size="extraLarge"
-              disabled={!formValid || isSubmitting}
+                display: 'grid',
+                gridGap: '12px',
+              }}
+              onSubmit={async (event) => {
+                event.preventDefault();
+                setIsSubmitting(true);
+                try {
+                  await onSubmit(email);
+                } finally {
+                  setIsSubmitting(false);
+                }
+              }}
             >
-              Continue
-            </Button>
-          </form>
+              <InputField
+                autoFocus
+                placeholder="Your Email"
+                type="email"
+                required
+                value={email}
+                onChange={onChangeEmail}
+              />
+              <Button size="extraLarge" disabled={!formValid || isSubmitting}>
+                {isSubmitting ? 'Please wait...' : 'Submit'}
+              </Button>
+            </form>
+            <SignUpConditionsContent />
+          </>
         ) : (
           <div css={actionWrapperStyles}>
             <Button onClick={continueWithEmail}>Continue with email</Button>

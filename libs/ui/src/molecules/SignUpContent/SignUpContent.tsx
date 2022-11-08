@@ -1,7 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { cssVar, p12Regular, p13Regular, p13SemiBold } from '../../primitives';
-import { ContentSeparator } from '../../atoms';
+import { cssVar, p13Regular, p13SemiBold } from '../../primitives';
 
 const signupContentWrapperStyles = css({
   width: '100%',
@@ -14,7 +13,6 @@ const signupContentWrapperStyles = css({
 const signupTeaserWrapperStyles = css({
   width: '100%',
   textAlign: 'center',
-  marginBottom: '1rem',
   marginTop: '0.5rem',
 });
 
@@ -25,16 +23,6 @@ const teaserStyles = css(p13Regular, {
 const joinStyles = css(p13SemiBold, {
   marginTop: '0.25rem',
   color: cssVar('normalTextColor'),
-});
-
-const conditionLinksWrapperStyles = css(p12Regular, {
-  marginTop: '10px',
-  fontSize: '60%',
-  color: cssVar('weakerTextColor'),
-});
-
-const linkStyles = css({
-  textDecoration: 'underline',
 });
 
 export const SignUpContent: FC = () => {
@@ -50,17 +38,6 @@ export const SignUpContent: FC = () => {
             Join our private beta waitlist
           </a>
         </p>
-      </div>
-      <ContentSeparator />
-      <div css={conditionLinksWrapperStyles}>
-        By logging in, you agree to our{' '}
-        <a css={linkStyles} href="/docs/terms">
-          Terms of Service
-        </a>{' '}
-        and{' '}
-        <a css={linkStyles} href="/docs/privacy">
-          Privacy Policy
-        </a>
       </div>
     </div>
   );

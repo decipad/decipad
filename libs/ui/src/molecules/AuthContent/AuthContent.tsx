@@ -40,6 +40,7 @@ const headingStyles = css(
 
 const descriptionStyles = css(p14Regular, {
   color: cssVar('weakTextColor'),
+  textAlign: 'center',
 });
 
 export interface AuthContentProps {
