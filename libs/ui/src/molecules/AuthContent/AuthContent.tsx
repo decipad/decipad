@@ -5,10 +5,10 @@ import {
   cssVar,
   brand500,
   brand400,
-  p16Regular,
   p24Bold,
   setCssVar,
   transparency,
+  p14Regular,
 } from '../../primitives';
 
 const deciLogoWrapper = css({
@@ -23,6 +23,13 @@ const deciLogoWrapper = css({
   marginBottom: '24px',
 });
 
+const authContentWrapperStyles = css({
+  display: 'grid',
+  justifyContent: 'center',
+  justifyItems: 'center',
+  alignContent: 'center',
+});
+
 const headingStyles = css(
   p24Bold,
   setCssVar('currentTextColor', cssVar('strongTextColor')),
@@ -30,6 +37,10 @@ const headingStyles = css(
     paddingBottom: '6px',
   }
 );
+
+const descriptionStyles = css(p14Regular, {
+  color: cssVar('weakTextColor'),
+});
 
 export interface AuthContentProps {
   title: string;
@@ -41,12 +52,12 @@ export const AuthContent = ({
   description,
 }: AuthContentProps): ReturnType<FC> => {
   return (
-    <>
+    <div css={authContentWrapperStyles}>
       <div css={deciLogoWrapper}>
         <Deci />
       </div>
       <h1 css={headingStyles}>{title}</h1>
-      <p css={css(p16Regular)}>{description}</p>
-    </>
+      <p css={css(descriptionStyles)}>{description}</p>
+    </div>
   );
 };
