@@ -1,5 +1,5 @@
 import { getDefined, zip } from '@decipad/utils';
-import { AST } from '..';
+import type { AST } from '..';
 import { refersToOtherColumnsByName } from './inference';
 import { Column, ColumnLike, isColumnLike, Row, Table, Value } from '../value';
 import { mapWithPrevious } from '../interpreter/previous';
@@ -31,7 +31,7 @@ export const evaluateTableColumn = async (
   realm: Realm,
   tableColumns: Map<string, ColumnLike>,
   column: AST.Expression,
-  rowCount: number
+  rowCount?: number
 ): Promise<ColumnLike> => {
   if (
     refersToOtherColumnsByName(column, tableColumns) ||
@@ -41,12 +41,12 @@ export const evaluateTableColumn = async (
       realm,
       tableColumns,
       column,
-      rowCount
+      rowCount ?? 1
     );
   }
 
   // Evaluate the column as a whole
-  return coerceToColumn(await evaluate(realm, column), rowCount);
+  return coerceToColumn(await evaluate(realm, column), rowCount ?? 1);
 };
 
 export const evaluateTableColumnIteratively = async (
@@ -85,21 +85,24 @@ export const evaluateTable = async (
 ): Promise<Table> => {
   const tableColumns = new Map<string, ColumnLike>();
   const { args: items } = table;
-  const { tableLength, indexName } = realm.getTypeAt(table);
+  const tableName = getDefined(realm.getTypeAt(table).indexName);
 
-  if (typeof tableLength !== 'number') {
-    if (items.length === 0) {
-      return Table.fromMapping({});
-    } else {
-      throw new Error('panic: unknown table length');
-    }
+  if (items.length === 0) {
+    return Table.fromMapping({});
   }
 
+  let tableLength: number | undefined;
   return realm.stack.withPush(async () => {
     const addColumn = (name: string, value: ColumnLike) => {
+      if (tableLength == null) {
+        tableLength = value.rowCount;
+      } else if (tableLength !== value.rowCount) {
+        throw new Error('Bad table length lol'); // TODO
+      }
+
       tableColumns.set(name, value);
       realm.stack.set(name, value);
-      realm.stack.set(getDefined(indexName), Table.fromMapping(tableColumns));
+      realm.stack.set(tableName, Table.fromMapping(tableColumns));
     };
 
     for (const item of items) {

@@ -19,7 +19,6 @@ it('can get cardinality', () => {
   expect(
     getCardinality(
       t.table({
-        length: 123,
         columnNames: ['A', 'B'],
         columnTypes: [t.number(), t.column(t.number(), 6)],
       })
