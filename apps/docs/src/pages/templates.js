@@ -667,9 +667,6 @@ export default function Templates() {
                 description="Powerful unit conversion with the Decipad Language"
               />
             </GridContainer>
-
-
-
             <hr></hr>
             <br></br>
             <center>
