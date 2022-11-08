@@ -52,7 +52,7 @@ const nestedStyles = css({
   'tr:last-child td': {
     borderBottom: 0,
   },
-  'td:first-child': {
+  'td:first-of-type': {
     borderLeft: 0,
   },
 });
