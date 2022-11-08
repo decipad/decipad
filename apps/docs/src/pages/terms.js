@@ -97,7 +97,7 @@ export default function Terms() {
                     fontWeight: '500',
                   }}
                 >
-                  Terms and Conditions
+                  Terms of Service
                 </h1>
                 <p
                   style={{
@@ -106,10 +106,10 @@ export default function Terms() {
                     color: '#5f6486',
                   }}
                 >
-                  Laste Updated on November 4th 2022
+                  Laste Updated on November 8th 2022
                 </p>
                 <p>
-                  See also <u>Privacy Policy</u> <u>Cookie Policy</u>{' '}
+                  See also <u><a href="https://app.decipad.com/docs/privacy">Privacy Policy</a></u> <u>Cookie Policy</u>{' '}
                   <u>Copyright Notice</u>
                 </p>
               </center>
