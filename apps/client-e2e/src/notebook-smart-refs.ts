@@ -34,14 +34,15 @@ describe('smart refs in Table.Column identifiers', () => {
   it('replaces table part of Table.Column identifier', async () => {
     await createCalculationBlockBelow('A = {B = 1}');
     await page.keyboard.press('Enter');
+
     await createCalculationBlockBelow('.B ');
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('ArrowLeft');
+
     await page.keyboard.type('A');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowUp');
+
     const smartRef = await page.waitForSelector(
       'span[data-slate-node="element"]'
     );
