@@ -128,7 +128,7 @@ export default function Terms() {
             </p>
 
             <p>
-              <b>
+              <b><i>
                 PLEASE READ THESE TERMS OF SERVICE CAREFULLY, AS THEY CONTAIN AN
                 AGREEMENT TO ARBITRATE AND OTHER IMPORTANT INFORMATION REGARDING
                 YOUR LEGAL RIGHTS, REMEDIES, AND OBLIGATIONS. THE AGREEMENT TO
@@ -140,7 +140,7 @@ export default function Terms() {
                 YOU WILL ONLY BE PERMITTED TO SEEK RELIEF (INCLUDING MONETARY,
                 INJUNCTIVE, AND DECLARATORY RELIEF) ON AN INDIVIDUAL BASIS, AND
                 (3) YOU MAY NOT BE ABLE TO HAVE ANY CLAIMS YOU HAVE AGAINST US
-                RESOLVED BY A JURY OR IN A COURT OF LAW.
+                RESOLVED BY A JURY OR IN A COURT OF LAW.</i>
               </b>
             </p>
             <p>
@@ -582,7 +582,9 @@ export default function Terms() {
             </p>
             <br></br>
             <h2>
-              Dispute Resolution By Binding Arbitration: PLEASE READ THIS
+              Dispute Resolution By Binding Arbitration:
+              <br></br>
+              PLEASE READ THIS
               SECTION CAREFULLY AS IT
             </h2>
             <br></br>
@@ -617,7 +619,7 @@ export default function Terms() {
             </h3>
 
             <p>
-              <b>
+              <b><i>
                 YOU AND DECIPAD AGREE THAT EACH OF US MAY BRING CLAIMS AGAINST
                 THE OTHER ONLY ON AN INDIVIDUAL BASIS AND NOT AS A PLAINTIFF OR
                 CLASS MEMBER IN ANY PURPORTED CLASS OR REPRESENTATIVE ACTION OR
@@ -631,7 +633,7 @@ export default function Terms() {
                 RELIEF NECESSITATED BY THAT PARTY’S INDIVIDUAL CLAIM(S), EXCEPT
                 THAT YOU MAY PURSUE A CLAIM FOR AND THE ARBITRATOR MAY AWARD
                 PUBLIC INJUNCTIVE RELIEF UNDER APPLICABLE LAW TO THE EXTENT
-                REQUIRED FOR THE ENFORCEABILITY OF THIS PROVISION.
+                REQUIRED FOR THE ENFORCEABILITY OF THIS PROVISION.</i>
               </b>
             </p>
 
