@@ -15,7 +15,7 @@ export const Toggle: FC = () => (
           height="13.3"
           rx="6.65"
           stroke={teal500.rgb}
-          stroke-width="1.3"
+          strokeWidth="1.3"
         />
       </g>
     </g>
