@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { cssVar, p12Regular, p13Regular, p14Medium } from '../../primitives';
+import { cssVar, p12Regular, p13Regular, p13SemiBold } from '../../primitives';
 import { ContentSeparator } from '../../atoms';
 
 const signupContentWrapperStyles = css({
@@ -15,21 +15,22 @@ const signupTeaserWrapperStyles = css({
   width: '100%',
   textAlign: 'center',
   marginBottom: '1rem',
-  marginTop: '0.25rem',
+  marginTop: '0.5rem',
 });
 
 const teaserStyles = css(p13Regular, {
   color: cssVar('weakTextColor'),
 });
 
-const joinStyles = css(p14Medium, {
-  fontWeight: 'bold',
+const joinStyles = css(p13SemiBold, {
   marginTop: '0.25rem',
+  color: cssVar('normalTextColor'),
 });
 
 const conditionLinksWrapperStyles = css(p12Regular, {
+  marginTop: '10px',
   fontSize: '60%',
-  color: cssVar('weakTextColor'),
+  color: cssVar('weakerTextColor'),
 });
 
 const linkStyles = css({

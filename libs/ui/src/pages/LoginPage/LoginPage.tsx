@@ -31,6 +31,7 @@ const wrapperStyles = css({
 });
 
 const actionWrapperStyles = css({
+  marginTop: '10px',
   display: 'grid',
   width: '100%',
 });

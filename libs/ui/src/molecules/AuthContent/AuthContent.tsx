@@ -5,10 +5,10 @@ import {
   cssVar,
   brand500,
   brand400,
-  p24Bold,
   setCssVar,
   transparency,
   p14Regular,
+  p24Medium,
 } from '../../primitives';
 
 const deciLogoWrapper = css({
@@ -20,7 +20,7 @@ const deciLogoWrapper = css({
   } 75.32%, ${brand500.rgb} 94.81%)`,
   borderRadius: '12px',
   padding: '12px',
-  marginBottom: '24px',
+  marginBottom: '16px',
 });
 
 const authContentWrapperStyles = css({
@@ -31,7 +31,7 @@ const authContentWrapperStyles = css({
 });
 
 const headingStyles = css(
-  p24Bold,
+  p24Medium,
   setCssVar('currentTextColor', cssVar('strongTextColor')),
   {
     paddingBottom: '6px',
