@@ -235,7 +235,7 @@ export default function Templates() {
                 author="Kelly McEttrick"
                 cardColor="--card-yellow"
                 icon="📝"
-                title="Offer Letter Template"
+                title="Offer letter template"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/You-re-hired-Offer-Letter%3Am5plUls5fkWflsneZcJNQ"
                 description="A template for communicating performance-based compensation adjustments"
@@ -255,7 +255,7 @@ export default function Templates() {
                 icon="📈"
                 title="Understanding stock options"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com/n/Understanding-stock-options-at-an-early-stage-startup-Example-for-Chis-%3ArSztWxWyHRz3wp-1sm13M"
+                notebook="https://app.decipad.com/n/Understanding-stock-options-at-an-early-stage-startup%3ArSztWxWyHRz3wp-1sm13M"
                 description="How Equity Compensation works? How much will your stock options be worth in the future?"
               />
             </GridContainer>
@@ -267,7 +267,7 @@ export default function Templates() {
                 author="Simão Dias"
                 cardColor="--card-green"
                 icon="⚙️"
-                title="Picking the right github plan for your team"
+                title="Picking the right GitHub plan for your team"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Should-I-upgrade-to-Github-s-Enterprise-plan-%3AFlwvRkd6oiuePyH7MNzan"
                 description="Explores different plan scenarios depending on your team's GitHub usage"
@@ -526,7 +526,7 @@ export default function Templates() {
                 author="Nuno Job"
                 cardColor="--card-white"
                 icon="🏅"
-                title="Comparing your triathlon times to olympic gold winners"
+                title="Comparing your triathlon times to Olympic gold winners"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Triathlon-times-demo-consumer%3ABiAU1Doi3hknMbRVJ7wj0"
                 description="Ever wonder how your triathlon time can compare to elite athletes? Explore the calculations"
@@ -574,7 +574,7 @@ export default function Templates() {
                 icon="😴"
                 title="Sleep cycle calculator"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
+                notebook="https://app.decipad.com/n/Sleep-Cycle-Calculator%3AAbwnpuSIBDV4Kx6gl1kAw"
                 description="Wondering why you’re waking up tired? Maybe it’s because you’re not respecting your sleep cycle!"
               />
               <Card
@@ -583,7 +583,7 @@ export default function Templates() {
                 icon="💰"
                 title="What's the real price of social media"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com/n/Sleep-Cycle-Calculator%3AAbwnpuSIBDV4Kx6gl1kAw"
+                notebook="https://app.decipad.com/n/Copy-of-What-s-the-real-price-of-social-media-%3AERjndAreui5OGaP_lqZRM"
                 description="What would happen if you reallocated a portion of your social media time into productive work hours?"
               />
             </GridContainer>
@@ -597,7 +597,7 @@ export default function Templates() {
                 icon="☕"
                 title="How to make the perfect cup of coffee?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://alpha.decipad.com/n/The-Perfect-Coffee-Drip-Brew-%3Aqi0EWqpCXpIq5b95aP1uj"
+                notebook="https://app.decipad.com/n/How-to-make-the-perfect-cup-of-coffee-%3AhSp6SmazqhsvafYO9QRsZ"
                 description="Brewing coffee is a science. This Notebook will help you understand the math behind it and help you with some instructions to make drip coffee"
               />
               <Card
@@ -606,7 +606,7 @@ export default function Templates() {
                 icon="🍔"
                 title="Bitcoins, or Burgers?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com/n/-%3AzH4JLD-2SrX1cAaLGnWQm"
+                notebook="https://app.decipad.com/n/Bitcoins-or-Burgers-%3AuMSqYhchnox64XIQm4iwe"
                 description="Notebooks that compares Bitcoin market price and how many hamburgers you can buy"
               />
               {/*
