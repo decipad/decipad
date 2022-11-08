@@ -3,23 +3,15 @@ import '../css/custom.css';
 
 export default function Terms() {
   return (
-    <>
-      <div
-        style={{
-          background: '#f4f6fa',
-          display: 'grid',
-          gridAutoColumns: '1fr',
-          MsGridColumns: '1fr 1fr',
-          gridTemplateColumns: '1fr 1fr',
-        }}
-      >
+    <><div class="navbar-gallery-wrapper">
+      <div class="navbar-gallery">
         <div class="header-gallery">
           <a href="https://www.decipad.com">
             <img
               src="https://uploads-ssl.webflow.com/61dda5267f2552f1a1c52b1f/622257a785a56d257a078fa0_Logomark.svg"
               loading="eager"
               alt=""
-              className="logo-svg"
+              className="logo-svg logo-gallery"
               style={{ backgroundColor: 'transparent' }}
             />
           </a>
@@ -27,7 +19,6 @@ export default function Terms() {
         <div
           style={{
             display: 'flex',
-            marginRight: '40px',
             justifyContent: 'flex-end',
             alignItems: 'center',
           }}
@@ -35,7 +26,6 @@ export default function Terms() {
           <div class="login-gallery">
             <div
               style={{
-                marginRight: '0px',
                 marginLeft: '8px',
                 padding: '7px 12px 8px',
                 borderRadius: '10px',
@@ -46,6 +36,7 @@ export default function Terms() {
                 fontSize: '15px',
                 height: '30.5px',
                 lineHeight: '15px',
+                marginTop: '-0.3px',
               }}
             >
               <a
@@ -62,6 +53,7 @@ export default function Terms() {
           </div>
         </div>
       </div>
+                </div>
       <div
         style={{
           backgroundImage:
