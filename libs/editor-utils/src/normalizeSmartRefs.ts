@@ -60,7 +60,7 @@ const handleSmartRefNode = (
   if (nextEntry) {
     const [nextNode, nextPath] = nextEntry;
     const nextNodeStr = getNodeString(nextNode);
-    const nextTokens = tokenize(nextNodeStr);
+    const nextTokens = tokenize(nextNodeStr).filter((t) => t?.type !== 'ws');
 
     // turn smart ref into text if it's in the LHS of a declaration
     if (nextTokens[0]?.type === 'equalSign') {
