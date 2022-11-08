@@ -231,12 +231,12 @@ export default function Templates() {
             <GridContainer>
               <Card
                 author="Nuno Job"
-                cardColor="--card-green"
-                icon="🤒"
+                cardColor="--card-yellow"
+                icon="📝"
                 title="Offer Letter Template"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
-                description="Missing"
+                description="A template for communicating performance-based compensation adjustments."
               />
               <Card
                 author="Nuno Job"
@@ -249,12 +249,12 @@ export default function Templates() {
               />
               <Card
                 author="Nuno Job"
-                cardColor="--card-green"
-                icon="🤒"
+                cardColor="--card-blue"
+                icon="📈"
                 title="Understanding stock options"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
-                description="Missing"
+                description="You have an offer that includes stock options, but you don't know how Equity Compensation works. How much will your stock options be worth in the future? Check out this model to find out."
               />
             </GridContainer>
 
@@ -264,7 +264,7 @@ export default function Templates() {
               <Card
                 author="Nuno Job"
                 cardColor="--card-green"
-                icon="🤒"
+                icon="⚙️"
                 title="Picking the right github plan for your team"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
@@ -277,7 +277,7 @@ export default function Templates() {
             <GridContainer>
             <Card
                 author="Simão Dias"
-                cardColor="--card-green"
+                cardColor="--card-yellow"
                 icon="🕯"
                 title="Start a candle business"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
@@ -286,7 +286,7 @@ export default function Templates() {
               />
               <Card
                 author="João Pena"
-                cardColor="--card-blue"
+                cardColor="--card-green"
                 icon="📈"
                 title="Pricing a consulting project"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
@@ -304,7 +304,7 @@ export default function Templates() {
               ></Card>*/}
               <Card
                 author="Kelly McEttrick"
-                cardColor="--card-yellow"
+                cardColor="--card-blue"
                 icon="🧾"
                 title="Invoice Template"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
@@ -322,12 +322,12 @@ export default function Templates() {
             />*/}
               <Card
                 author="Nuno Job"
-                cardColor="--card-green"
-                icon="🤒"
-                title="Lunch menu pricing"
+                cardColor="--card-white"
+                icon="👩‍🍳"
+                title="Restaurant Pricing"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
-                description="Missing"
+                description="Use this model to understand how you should price the meals at your restaurant in order to be profitable. "
               />
               {/*<Card
                 author="Nuno Job"
@@ -364,14 +364,14 @@ export default function Templates() {
       />*/}
                             <Card
                 author="Nuno Job"
-                cardColor="--card-green"
-                icon="🤒"
+                cardColor="--card-yellow"
+                icon="👩‍💻"
                 title="A founder's guide to liquidation preference"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
-                description="Missing"
+                description="When negotiating your term sheet, you will likely find liquidation preference as one of the terms. So, what does this text mean?"
     />
-                                          <Card
+                                         {/* <Card
                 author="Nuno Job"
                 cardColor="--card-green"
                 icon="🤒"
@@ -379,7 +379,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
                 description="Missing"
-              />
+    />*/}
             </GridContainer>
 
             <br></br>
@@ -431,7 +431,7 @@ export default function Templates() {
               />
               <Card
                 author="Simão Dias"
-                cardColor="--card-green"
+                cardColor="--card-blue"
                 icon="💸"
                 title="Should you negotiate your salary?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
@@ -447,7 +447,7 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/Interest-Rates-How-much-are-they-costing-me-%3AKQ6BCwfuv1ijdQcSmiki7"
                 description="It's important to understand how much of your monthly payment is going to the principal (ie. to repay your owed money) and how much is going to fees and interest"
               />
-                                          <Card
+                                         {/* <Card
                 author="Nuno Job"
                 cardColor="--card-green"
                 icon="🤒"
@@ -455,7 +455,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
                 description="Missing"
-              />
+            />*/}
             </GridContainer>
 
             <br></br>
@@ -491,7 +491,7 @@ export default function Templates() {
               <Card
                 author="Nuno Job"
                 cardColor="--card-green"
-                icon="🤒"
+                icon="🌡"
                 title="How much can I save if I stop using my air conditioning?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
@@ -500,7 +500,7 @@ export default function Templates() {
               <Card
                 author="Nuno Job"
                 cardColor="--card-green"
-                icon="🤒"
+                icon="🍃"
                 title="Earth Overshoot Day"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
@@ -515,7 +515,7 @@ export default function Templates() {
               <Card
                 author="Nuno Job"
                 cardColor="--card-green"
-                icon="🤒"
+                icon="🏃‍♀️"
                 title="How to build up your runs this summer"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
@@ -523,8 +523,8 @@ export default function Templates() {
               />
               <Card
                 author="Nuno Job"
-                cardColor="--card-green"
-                icon="🤒"
+                cardColor="--card-white"
+                icon="🏅"
                 title="Comparing your triathlon times to olympic gold winners"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
@@ -532,8 +532,8 @@ export default function Templates() {
               />
               <Card
                 author="Nuno Job"
-                cardColor="--card-green"
-                icon="🤒"
+                cardColor="--card-blue"
+                icon="💪"
                 title="Improving your 5k time"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
@@ -541,7 +541,7 @@ export default function Templates() {
               />
               <Card
                 author="Giulia Camargo"
-                cardColor="--card-blue"
+                cardColor="--card-yellow"
                 icon="⛷"
                 title="What size should my skis be?"
                 img="https://user-images.githubusercontent.com/12210180/174139877-d558a1ac-b995-4848-a7a7-f42cd53e3401.png"
@@ -556,7 +556,7 @@ export default function Templates() {
               <Card
                 author="Nuno Job"
                 cardColor="--card-green"
-                icon="🤒"
+                icon="🐦"
                 title="Revenue from Twitter Verification"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
@@ -569,8 +569,8 @@ export default function Templates() {
             <GridContainer>
               <Card
                 author="Nuno Job"
-                cardColor="--card-green"
-                icon="🤒"
+                cardColor="--card-purple"
+                icon="😴"
                 title="Sleep cycle calculator"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
@@ -578,8 +578,8 @@ export default function Templates() {
               />
               <Card
                 author="Nuno Job"
-                cardColor="--card-green"
-                icon="🤒"
+                cardColor="--card-yellow"
+                icon="💰"
                 title="What's the real price of social media"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
@@ -604,7 +604,7 @@ export default function Templates() {
               <Card
                 author="Nuno Job"
                 cardColor="--card-green"
-                icon="🤒"
+                icon="🍔"
                 title="Bitcoins, or Burgers?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
@@ -613,7 +613,7 @@ export default function Templates() {
               <Card
                 author="Nuno Job"
                 cardColor="--card-green"
-                icon="🤒"
+                icon="🤔"
                 title="Rounding, fact checking xkcd "
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
