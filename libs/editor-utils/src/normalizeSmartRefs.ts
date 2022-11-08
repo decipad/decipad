@@ -88,8 +88,9 @@ const handleTextNode = (
   );
   const identifs = getUsedIdentifiers(fullStr);
 
-  for (const token of identifs) {
+  for (let token of identifs) {
     const tPos = tokenPositions[token.start];
+
     // don't turn token in the LHS of a declaration into smart ref
     if (allTokens[tPos + 1]?.type === 'equalSign') {
       continue;
@@ -98,6 +99,19 @@ const handleTextNode = (
     if (allTokens[tPos - 1]?.type === 'dot') {
       continue;
     }
+    // smart-refy table part of Table.Column Identifier
+    // getUsedIdentifiers returns Table.Column and Column, but no Table
+    let parts = token.text.split('.');
+    if (parts.length > 1) {
+      const [tableName, _] = parts;
+      token = {
+        start: token.start,
+        end: token.start + tableName.length,
+        text: tableName,
+        isDeclaration: token.isDeclaration,
+      };
+    }
+
     if (!token.isDeclaration) {
       const blockId = namesToIds[token.text];
       if (blockId) {
