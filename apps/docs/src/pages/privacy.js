@@ -105,12 +105,13 @@ export default function Terms() {
             </div>
             <p>
               This Privacy Policy applies to Personal Data (defined below)
-              collected and processed by N1N, Inc. and its affiliates
-              (<b>“Decipad,”</b> <b>“we,”</b> <b>“us,”</b> or <b>“our”</b>) in the course of providing our
-              low-code notebook designed to gather data, build interactive
-              models and share reports, as collected from our websites (the
-              “Sites”) our web and mobile applications (the <b>“Apps”</b>), and our
-              related online service offerings (collectively with the <b>“Sites”</b>
+              collected and processed by N1N, Inc. and its affiliates (
+              <b>“Decipad,”</b> <b>“we,”</b> <b>“us,”</b> or <b>“our”</b>) in
+              the course of providing our low-code notebook designed to gather
+              data, build interactive models and share reports, as collected
+              from our websites (the “Sites”) our web and mobile applications
+              (the <b>“Apps”</b>), and our related online service offerings
+              (collectively with the <b>“Sites”</b>
               and the <b>“Apps”</b>, the <b>“Service”</b>).
             </p>
             <p>
@@ -132,25 +133,28 @@ export default function Terms() {
 
             <p>
               We collect information that alone or in combination with other
-              information in our possession personally identifies you (<b>“Personal
-              Data”</b>) as follows:
+              information in our possession personally identifies you (
+              <b>“Personal Data”</b>) as follows:
             </p>
 
             <p>
-            <b>Personal Data You Provide:</b> We collect Personal Data when you visit
-              the Sites, register to use the Service, in connection with your
-              use of the Service, and in other instances where you may provide
-              it to us. The Personal Data collected during these interactions
-              may vary based on what you choose to share with us. When you
-              register for an account, it will generally include your name,
-              email address, and mailing address.
+              <b>Personal Data You Provide:</b> We collect Personal Data when
+              you visit the Sites, register to use the Service, in connection
+              with your use of the Service, and in other instances where you may
+              provide it to us. The Personal Data collected during these
+              interactions may vary based on what you choose to share with us.
+              When you register for an account, it will generally include your
+              name, email address, and mailing address.
             </p>
 
             <p>
-            <b>Personal Data We Receive Automatically From Your Use of the
-              Service:</b> When you visit, use and interact with the Service, we may
-              receive certain information about your visit, use or interactions.
-              For example, we may monitor the number of people that visit the
+              <b>
+                Personal Data We Receive Automatically From Your Use of the
+                Service:
+              </b>{' '}
+              When you visit, use and interact with the Service, we may receive
+              certain information about your visit, use or interactions. For
+              example, we may monitor the number of people that visit the
               Service, peak hours of visits, which page(s) are visited, the
               domains our visitors come from (e.g., google.com), and which
               browsers people use to access the Service (e.g., Google Chrome,
@@ -161,77 +165,131 @@ export default function Terms() {
 
             <ul>
               <li>
-              <b>Log data:</b> Information that your browser automatically sends
-                whenever you visit the Service (<b>“Log Data”</b>). Log Data includes
-                your Internet Protocol address, browser type and settings, the
-                date and time of your request, and how you interacted with the
-                Service.
-              </li>
-              <li >
-              <b>Cookies:</b> Please see the “<u><a href="#cookies">Cookies</a></u>” section below to learn more
-                about how we use cookies.
+                <b>Log data:</b> Information that your browser automatically
+                sends whenever you visit the Service (<b>“Log Data”</b>). Log
+                Data includes your Internet Protocol address, browser type and
+                settings, the date and time of your request, and how you
+                interacted with the Service.
               </li>
               <li>
-              <b>Device information:</b> Includes name of the device, operating
-                system, device address or ID, device type, and browser you are
-                using. Information collected may depend on the type of device
-                you use and its settings.
+                <b>Cookies:</b> Please see the “
+                <u>
+                  <a href="#cookies">Cookies</a>
+                </u>
+                ” section below to learn more about how we use cookies.
               </li>
               <li>
-              <b>Usage Information:</b> We collect information about how you use our
-                Service, such as the types of content that you view or engage
-                with, the features you use, the actions you take, and the time,
-                frequency and duration of your activities.
+                <b>Device information:</b> Includes name of the device,
+                operating system, device address or ID, device type, and browser
+                you are using. Information collected may depend on the type of
+                device you use and its settings.
+              </li>
+              <li>
+                <b>Usage Information:</b> We collect information about how you
+                use our Service, such as the types of content that you view or
+                engage with, the features you use, the actions you take, and the
+                time, frequency and duration of your activities.
               </li>
             </ul>
 
             <p id="cookies">
-            <b>Cookies:</b> We may use cookies to operate and administer our Service,
-              gather usage data on our Service, and improve your experience. A
-              “cookie” is a piece of information sent to your browser by a
-              website you visit. Cookies can be stored on your computer for
-              different periods of time. Some cookies expire after a certain
-              amount of time, or upon logging out (session cookies), others
-              survive after your browser is closed until a defined expiration
-              date set in the cookie (as determined by the third party placing
-              it), and help recognize your computer when you open your browser
-              and browse the Internet again (persistent cookies). For more
-              details on cookies please visit <u><a href="https://www.allaboutcookies.org" target="_blank">All About Cookies</a></u>.
+              <b>Cookies:</b> We may use cookies to operate and administer our
+              Service, gather usage data on our Service, and improve your
+              experience. A “cookie” is a piece of information sent to your
+              browser by a website you visit. Cookies can be stored on your
+              computer for different periods of time. Some cookies expire after
+              a certain amount of time, or upon logging out (session cookies),
+              others survive after your browser is closed until a defined
+              expiration date set in the cookie (as determined by the third
+              party placing it), and help recognize your computer when you open
+              your browser and browse the Internet again (persistent cookies).
+              For more details on cookies please visit{' '}
+              <u>
+                <a
+                  href="https://www.allaboutcookies.org"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  All About Cookies
+                </a>
+              </u>
+              .
             </p>
 
             <p>
-            <b>Analytics:</b> We may use certain third-party analytics providers,
-              such as Fathom Analytics, to help us analyze how users use the
-              Service and enhance your experience when you use the Service.
+              <b>Analytics:</b> We may use certain third-party analytics
+              providers, such as Fathom Analytics, to help us analyze how users
+              use the Service and enhance your experience when you use the
+              Service.
             </p>
 
             <p>
-            <b>Online Tracking and Do Not Track Signals:</b> We and our third-party
-              service providers may use cookies, pixels or other tracking
-              technologies to collect information about your browsing activities
-              over time and across different websites following your use of the
-              Service and use that information to send targeted advertisements.
-              Our Service currently does not respond to “Do Not Track” (“DNT”)
-              signals and operates as described in this Privacy Policy whether
-              or not a DNT signal is received. If we do respond to DNT signals
-              in the future, we will update this Privacy Policy to describe how
-              we do so.
+              <b>Online Tracking and Do Not Track Signals:</b> We and our
+              third-party service providers may use cookies, pixels or other
+              tracking technologies to collect information about your browsing
+              activities over time and across different websites following your
+              use of the Service and use that information to send targeted
+              advertisements. Our Service currently does not respond to “Do Not
+              Track” (“DNT”) signals and operates as described in this Privacy
+              Policy whether or not a DNT signal is received. If we do respond
+              to DNT signals in the future, we will update this Privacy Policy
+              to describe how we do so.
             </p>
 
             <p>
-            <b>Your Choices.</b> On most web browsers, you will find a “help” section
-              on the toolbar. Please refer to this section for information on
-              how to receive a notification when you are receiving a new cookie
-              and how to turn cookies off. Please see the links below for
-              guidance on how to modify your web browser’s settings on the most
-              popular browsers:
+              <b>Your Choices.</b> On most web browsers, you will find a “help”
+              section on the toolbar. Please refer to this section for
+              information on how to receive a notification when you are
+              receiving a new cookie and how to turn cookies off. Please see the
+              links below for guidance on how to modify your web browser’s
+              settings on the most popular browsers:
             </p>
 
             <ul>
-              <li>Microsoft Edge</li>
-              <li>Mozilla Firefox</li>
-              <li>Google Chrome</li>
-              <li>Apple Safari</li>
+              <li>
+                <u>
+                  <a
+                    href="https://support.microsoft.com/en-us/search?query=disable%20cookies%20in%20microsoft%20edge"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Microsoft Edge
+                  </a>
+                </u>
+              </li>
+              <li>
+                <u>
+                  <a
+                    href="https://support.mozilla.org/en-US/kb/enable-and-disable-cookies-website-preferences?esab=a&s=cookies&r=6&as=s"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Mozilla Firefox
+                  </a>
+                </u>
+              </li>
+              <li>
+                <u>
+                  <a
+                    href="https://support.google.com/accounts/answer/61416?hl=en"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Google Chrome
+                  </a>
+                </u>
+              </li>
+              <li>
+                <u>
+                  <a
+                    href="https://support.apple.com/guide/safari/manage-cookies-and-website-data-sfri11471/mac"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Apple Safari
+                  </a>
+                </u>
+              </li>
             </ul>
 
             <p>
@@ -246,8 +304,17 @@ export default function Terms() {
               cookies. Most advertising networks offer you a way to opt out of
               targeted advertising. If you would like to find out more
               information, please visit the Network Advertising Initiative’s
-              online resources at <u><a href="http://www.networkadvertising.org/" target="_blank">http://www.networkadvertising.org</a></u> and follow
-              the opt-out instructions there.
+              online resources at{' '}
+              <u>
+                <a
+                  href="http://www.networkadvertising.org/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  http://www.networkadvertising.org
+                </a>
+              </u>{' '}
+              and follow the opt-out instructions there.
             </p>
 
             <p>
@@ -299,24 +366,25 @@ export default function Terms() {
             </ul>
 
             <p>
-            <b>Aggregated or Anonymized Information.</b> We may collect or generate
-              aggregated and/or anonymized Personal Data and use the aggregated
-              and/or anonymized information to analyze the effectiveness of our
-              Service, to improve and add features to our Service, and for any
-              other lawful purpose. In addition, we may share aggregated and/or
-              anonymized information with our business partners and other third
-              parties. We may collect or generate aggregated and/or anonymized
-              information through the Service, through cookies, and through
-              other means described in this Privacy Policy.
+              <b>Aggregated or Anonymized Information.</b> We may collect or
+              generate aggregated and/or anonymized Personal Data and use the
+              aggregated and/or anonymized information to analyze the
+              effectiveness of our Service, to improve and add features to our
+              Service, and for any other lawful purpose. In addition, we may
+              share aggregated and/or anonymized information with our business
+              partners and other third parties. We may collect or generate
+              aggregated and/or anonymized information through the Service,
+              through cookies, and through other means described in this Privacy
+              Policy.
             </p>
 
             <p>
-            <b>Marketing.</b> We may use your Personal Data to contact you to tell
-              you about products or services we believe may be of interest to
-              you. For instance, if you elect to provide your email, we may use
-              that information to send you certain offers. You may opt out of
-              receiving emails by following the instructions contained in each
-              promotional email we send you, or by emailing us at
+              <b>Marketing.</b> We may use your Personal Data to contact you to
+              tell you about products or services we believe may be of interest
+              to you. For instance, if you elect to provide your email, we may
+              use that information to send you certain offers. You may opt out
+              of receiving emails by following the instructions contained in
+              each promotional email we send you, or by emailing us at
               privacy@decipad.com. If you unsubscribe from our marketing lists
               you will no longer receive marketing communications, but we will
               continue to contact you regarding management of your account,
@@ -350,12 +418,18 @@ export default function Terms() {
                 providers and payment processors, customer relationship
                 management and customer support services, and web analytics
                 services (for more details on the third parties that place
-                cookies through the Service, please see the <u><a href="#cookies">Cookies</a></u> section
-                above). We take commercially reasonable steps to ensure our
-                service providers adhere to the <u><a href="#security-standards">security standards</a></u> we apply to
-                your Personal Data, and to limit their use and other processing
-                of your Personal Data in connection with the performance of
-                their services for us.
+                cookies through the Service, please see the{' '}
+                <u>
+                  <a href="#cookies">Cookies</a>
+                </u>{' '}
+                section above). We take commercially reasonable steps to ensure
+                our service providers adhere to the{' '}
+                <u>
+                  <a href="#security-standards">security standards</a>
+                </u>{' '}
+                we apply to your Personal Data, and to limit their use and other
+                processing of your Personal Data in connection with the
+                performance of their services for us.
               </li>
               <li>
                 <b>Business Transfers:</b> If we are involved in a merger,
