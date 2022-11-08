@@ -293,7 +293,7 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/-Consulting-Projects-Fee-Estimation%3A8Kx9X0612rXUElUSVFl0S?secret=qdQBEsgCdMvnh-D6_JGxp"
                 description="Landed a new project? Use this model to understand how to calculate staff allocation, project expenses, and target rates"
               />
-              <Card
+              {/*<Card
                 author="Nuno Job"
                 cardColor="--card-green"
                 icon="🤔"
@@ -301,7 +301,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/Simple-Cashflow%3Ak1Zw0l2QmvbU5DIJ_XWxu?secret=vgzyDwDdJhTNN1SccetIe"
                 description="Use this notebook to understand your cashflow and project the initial investment you need"
-              ></Card>
+              ></Card>*/}
               <Card
                 author="Kelly McEttrick"
                 cardColor="--card-yellow"
@@ -311,7 +311,7 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/Invoice-for-Professional-Services%3AbvG3oSIDSMoZxx5oFHQ4r"
                 description="This notebook showcases how you can create an invoice on Decipad"
               ></Card>
-              <Card
+              {/*<Card
                 author="Nuno Job"
                 cardColor="--card-green"
                 icon="🤒"
@@ -319,7 +319,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
                 description="Missing"
-              />
+            />*/}
               <Card
                 author="Nuno Job"
                 cardColor="--card-green"
@@ -329,7 +329,7 @@ export default function Templates() {
                 notebook="https://app.decipad.com"
                 description="Missing"
               />
-              <Card
+              {/*<Card
                 author="Nuno Job"
                 cardColor="--card-green"
                 icon="🤒"
@@ -337,14 +337,14 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
                 description="Missing"
-              />
+          />*/}
             </GridContainer>
 
             <br></br>
             <h2>Venture funding</h2>
 
             <GridContainer>
-              <Card
+              {/*<Card
                 author="Nuno Job"
                 cardColor="--card-green"
                 icon="🤒"
@@ -352,8 +352,8 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
                 description="Missing"
-              />
-              <Card
+        />*/}
+              {/*<Card
                 author="Nuno Job"
                 cardColor="--card-green"
                 icon="🤒"
@@ -361,7 +361,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
                 description="Missing"
-              />
+      />*/}
                             <Card
                 author="Nuno Job"
                 cardColor="--card-green"
@@ -370,7 +370,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
                 description="Missing"
-              />
+    />
                                           <Card
                 author="Nuno Job"
                 cardColor="--card-green"
@@ -461,7 +461,7 @@ export default function Templates() {
             <br></br>
             <h2>Climate Change</h2>
             <GridContainer>
-              <Card
+              {/*<Card
                 author="Nuno Job"
                 cardColor="--card-green"
                 icon="🤒"
@@ -469,7 +469,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
                 description="Missing"
-              />
+            />*/}
               <Card
                 author="Nuno Job"
                 cardColor="--card-blue"
@@ -479,7 +479,7 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/-Should-I-buy-an-electric-car-%3AX94KlVvqJDUvIqt-9mv93"
                 description="Want to make the switch to electric? Use this model to understand how to calculate your savings potential"
               />
-              <Card
+              {/*<Card
                 author="Nuno Job"
                 cardColor="--card-green"
                 icon="🤒"
@@ -487,7 +487,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com"
                 description="Missing"
-              />
+          />*/}
               <Card
                 author="Nuno Job"
                 cardColor="--card-green"
