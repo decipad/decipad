@@ -135,7 +135,6 @@ export default function Terms() {
             </p>
 
             <br></br>
-
             <hr></hr>
             <br></br>
             <center>
@@ -143,9 +142,8 @@ export default function Terms() {
               <p>
                 Have any questions? Send us an email at{' '}
                 <u>
-                  <a href="mailto:support@decipad.com">support@decipad.com</a>
+                  <a href="mailto:privacy@decipad.com">privacy@decipad.com</a>
                 </u>{' '}
-                or write us at:
               </p>
             </center>
           </div>
