@@ -142,7 +142,7 @@ export default function Terms() {
               <p>
                 Have any questions? Send us an email at{' '}
                 <u>
-                  <a href="mailto:privacy@decipad.com">privacy@decipad.com</a>
+                  <a href="mailto:support@decipad.com">support@decipad.com</a>
                 </u>{' '}
               </p>
             </center>
