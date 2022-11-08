@@ -237,7 +237,7 @@ export default function Templates() {
                 icon="📝"
                 title="Offer Letter Template"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
+                notebook="https://app.decipad.com/n/You-re-hired-Offer-Letter%3Am5plUls5fkWflsneZcJNQ"
                 description="A template for communicating performance-based compensation adjustments"
               />
               <Card
@@ -609,6 +609,7 @@ export default function Templates() {
                 notebook="https://app.decipad.com/n/-%3AzH4JLD-2SrX1cAaLGnWQm"
                 description="Notebooks that compares Bitcoin market price and how many hamburgers you can buy"
               />
+              {/*
               <Card
                 author="Nuno Job"
                 cardColor="--card-green"
@@ -618,6 +619,7 @@ export default function Templates() {
                 notebook="https://dev.decipad.com/n/Rounding-xkcd-2585-demo-consumer%3AMi0x3omXZH0mJ0C9JEuP0"
                 description="Using the Decipad language to fact xkcd"
               />
+        */}
             </GridContainer>
 {/*
             <br></br>
