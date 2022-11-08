@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { mockConsoleError } from '@decipad/testutils';
 import { signIn, SignInResponse } from 'next-auth/react';
@@ -21,6 +21,7 @@ afterEach(() =>
 
 it('disables the login button while the signin request is processed', async () => {
   const { findByText, findByPlaceholderText } = render(<Login />);
+  act(async () => (await findByText('Continue with email')).click());
   await userEvent.type(
     await findByPlaceholderText(/e-?mail/i),
     'me@example.com'
@@ -32,6 +33,7 @@ it('disables the login button while the signin request is processed', async () =
 
 it('shows a message when the signin request is processed', async () => {
   const { findByText, findByPlaceholderText } = render(<Login />);
+  act(async () => (await findByText('Continue with email')).click());
   await userEvent.type(
     await findByPlaceholderText(/e-?mail/i),
     'me@example.com'
@@ -47,6 +49,7 @@ describe('if the signin request fails', () => {
 
   it('shows an error message if the signin request fails', async () => {
     const { findByText, findByPlaceholderText } = render(<Login />);
+    act(async () => (await findByText('Continue with email')).click());
     await userEvent.type(
       await findByPlaceholderText(/e-?mail/i),
       'me@example.com'
