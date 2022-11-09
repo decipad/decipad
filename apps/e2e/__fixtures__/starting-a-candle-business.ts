@@ -1,5 +1,3 @@
-import { Document } from '@decipad/editor-types';
-
 export default {
   children: [
     {
@@ -3499,4 +3497,4 @@ export default {
       id: 'fWjCbaUynBRB2GTnKD3Fa',
     },
   ],
-} as Document;
+};
