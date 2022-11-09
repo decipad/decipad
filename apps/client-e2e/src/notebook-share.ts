@@ -20,7 +20,7 @@ describe('notebook publish', () => {
       return expect(calculations).toBeTruthy();
     });
 
-    expect(await page.$$('[data-slate-editor] p')).toHaveLength(3);
+    expect(await page.$$('[data-slate-editor] p')).toHaveLength(2);
 
     await snapshot(page as Page, 'Notebook: Slash Command');
 
