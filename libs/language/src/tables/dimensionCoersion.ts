@@ -13,12 +13,11 @@ import { Column, ColumnLike, isColumnLike, Value } from '../value';
  * Table.MoreColumn = ...  # Exact same semantics as defining a column inside the {}
  * Table = { A = 1 }  # Has 1 row
  * Table = { Sizer = [1, 2, 3], A = 1 }  # A turns into [1, 2, 3]
- * Table = { A = 1, Sizer = [1, 2, 3] }  # Crash! Please don't do this
+ * Table = { A = 1, Sizer = [1, 2, 3] }  # Crash! Inconsistent column sizes
  * Table = { ...OtherTable }  # Gains same length as OtherTable, same index (not well tested)
  * Table = { ...Cols, TwoD = Table.Nums * OtherTable.Nums }  # TwoD indexed by [Table, OtherTable.Nums]
  * Table = { ...Cols, TwoD = OtherTable.Nums * Table.Nums }  # Same as above even though the operation would've flipped dims
  * ```
- *
  */
 
 /** Make {type} columnar and place {indexName} on top if {type} more than 1D */

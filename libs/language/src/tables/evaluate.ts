@@ -1,7 +1,7 @@
 import { getDefined, zip } from '@decipad/utils';
-import type { AST } from '..';
+import { AST } from '..';
 import { refersToOtherColumnsByName } from './inference';
-import { Column, ColumnLike, Row, Table, Value } from '../value';
+import { Column, ColumnLike, Row, RuntimeError, Table, Value } from '../value';
 import { mapWithPrevious } from '../interpreter/previous';
 import {
   walkAst,
@@ -92,10 +92,11 @@ export const evaluateTable = async (
   let tableLength: number | undefined;
   return realm.stack.withPush(async () => {
     const addColumn = (name: string, value: ColumnLike) => {
-      if (tableLength == null) {
-        tableLength = value.rowCount;
-      } else if (tableLength !== value.rowCount) {
-        throw new Error('Bad table length lol'); // TODO
+      tableLength ??= value.rowCount;
+
+      if (tableLength !== value.rowCount) {
+        // UI tables will never place us in this situation
+        throw new RuntimeError('Inconsistent table column sizes');
       }
 
       tableColumns.set(name, value);

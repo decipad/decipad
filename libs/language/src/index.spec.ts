@@ -1044,7 +1044,7 @@ describe('Units', () => {
         u('months', { known: true, exp: F(-1) }),
       ]),
     });
-    expect(value.valueOf()).toEqual(6000);
+    expect(value?.valueOf()).toEqual(6000);
   });
 });
 
