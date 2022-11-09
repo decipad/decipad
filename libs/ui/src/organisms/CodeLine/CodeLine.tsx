@@ -17,6 +17,7 @@ import {
 import { codeBlock } from '../../styles';
 import { CodeResultProps } from '../../types';
 import { isTabularType } from '../../utils';
+import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
 const { lineHeight } = codeBlock;
 
@@ -187,7 +188,7 @@ export const CodeLine = ({
 }: CodeLineProps): ReturnType<React.FC> => {
   const [grabbing, setGrabbing] = useState(false);
 
-  const freshResult = renderPotentiallyExpandedResult({
+  const freshResult = PotentiallyExpandedResult({
     result,
     syntaxError,
     onDragStartCell,
@@ -231,7 +232,7 @@ export const CodeLine = ({
   );
 };
 
-function renderPotentiallyExpandedResult({
+function PotentiallyExpandedResult({
   result,
   syntaxError,
   onDragStartCell,
@@ -240,6 +241,12 @@ function renderPotentiallyExpandedResult({
   CodeLineProps,
   'result' | 'syntaxError' | 'onDragStartCell' | 'onClickedResult'
 >): { inline?: ReactNode; expanded?: ReactNode; errored?: boolean } {
+  const onOutputClick = useMouseEventNoEffect(() => {
+    if (onClickedResult && result) {
+      onClickedResult(result);
+    }
+  });
+
   // Return early when syntax errors
   if (syntaxError) {
     return {
@@ -274,14 +281,7 @@ function renderPotentiallyExpandedResult({
   // Any other result
   return {
     inline: (
-      <output
-        css={inlineResultStyles}
-        onClick={() => {
-          if (onClickedResult) {
-            onClickedResult(result);
-          }
-        }}
-      >
+      <output css={inlineResultStyles} onClick={onOutputClick}>
         <CodeResult {...result} variant="inline" />
       </output>
     ),

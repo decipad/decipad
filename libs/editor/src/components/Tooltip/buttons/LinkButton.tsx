@@ -7,7 +7,7 @@ import {
 } from '@udecode/plate';
 import { ComponentProps, FC } from 'react';
 import { ELEMENT_LINK, useTEditorRef } from '@decipad/editor-types';
-import { FloatingButton } from '@decipad/ui';
+import { FloatingButton, useMouseEventNoEffect } from '@decipad/ui';
 
 export const LinkButton = (
   props: ComponentProps<typeof FloatingButton>
@@ -23,11 +23,8 @@ export const LinkButton = (
       onMouseDown={(event) => {
         event.preventDefault();
       }}
-      onClick={(event) => {
+      onClick={useMouseEventNoEffect(() => {
         if (!editor) return;
-
-        event.preventDefault();
-        event.stopPropagation();
 
         focusEditor(editor, editor.selection ?? editor.prevSelection!);
 
@@ -38,7 +35,7 @@ export const LinkButton = (
           }
           triggerFloatingLink(editor, { focused: true });
         }, 0);
-      }}
+      })}
       {...props}
     ></FloatingButton>
   );
