@@ -2,6 +2,7 @@ import { BrowserContext, expect, Page, test } from '@playwright/test';
 import { setUp, waitForEditorToLoad } from '../utils/page/Editor';
 import {
   duplicatePad,
+  exportPad,
   followPad,
   getPadList,
   navigateToWorkspacePage,
@@ -76,12 +77,66 @@ test.describe('Duplicating a notebook', () => {
         'copy of my notebook titlepad title here'
     );
 
-    await page.pause();
     expect(padCopyIndex).toBeGreaterThanOrEqual(0);
     await followPad({ page }, padCopyIndex);
     await waitForEditorToLoad({ page });
     await page.waitForSelector('text=Copy of My notebook titlepad title here');
-    await page.pause();
     expect(await page.$$('[data-slate-editor] p')).toHaveLength(4);
+    await navigateToWorkspacePage({ page });
+  });
+
+  test('Can export a notebook', async () => {
+    expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
+    expect(JSON.parse(await exportPad({ page }, padToCopyIndex))).toMatchObject(
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'Copy of My notebook titlepad title here',
+              },
+            ],
+            type: 'h1',
+            id: expect.any(String),
+          },
+          {
+            children: [
+              {
+                text: 'this is the first paragraph',
+              },
+            ],
+            type: 'p',
+            id: expect.any(String),
+          },
+          {
+            children: [
+              {
+                text: 'this is the second paragraph',
+              },
+            ],
+            type: 'p',
+            id: expect.any(String),
+          },
+          {
+            children: [
+              {
+                text: 'this is the third paragraph',
+              },
+            ],
+            type: 'p',
+            id: expect.any(String),
+          },
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            type: 'p',
+            id: expect.any(String),
+          },
+        ],
+      }
+    );
   });
 });
