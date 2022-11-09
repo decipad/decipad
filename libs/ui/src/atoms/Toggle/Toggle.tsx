@@ -17,7 +17,6 @@ const BooleanCheckboxSelectedsvgString = encodeURIComponent(
 );
 const BooleanCheckboxSelectedsvgStringdataUri = `url("data:image/svg+xml,${BooleanCheckboxSelectedsvgString}")`;
 
-
 const BooleanCheckboxUnselectedsvgString = encodeURIComponent(
   renderToStaticMarkup(<BooleanCheckboxUnselected />)
 );
