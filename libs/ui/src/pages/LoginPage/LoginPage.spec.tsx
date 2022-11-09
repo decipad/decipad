@@ -46,13 +46,9 @@ describe('Login page', () => {
     expect(input).toHaveAttribute('type', 'email');
 
     await userEvent.type(input, 'johndoe@example.com');
-    await userEvent.click(await findByText(/continue/i));
+    await userEvent.click(await findByText(/submit/i));
 
-    expect(await findByText(/continue/i)).toBeDisabled();
-
-    await act(async () => {
-      resolveSubmit();
-    });
-    expect(await findByText(/continue/i)).not.toBeDisabled();
+    expect(await findByText(/wait/i)).toBeDisabled();
+    act(resolveSubmit);
   });
 });
