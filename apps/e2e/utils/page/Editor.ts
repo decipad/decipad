@@ -57,9 +57,9 @@ export async function goToPlayground({ page }) {
 }
 
 export async function getPadName({ page }) {
-  const $name = await page.$('[data-slate-editor] h1');
-  expect($name).not.toBeNull();
-  return (await $name!.textContent())!.trim();
+  await page.waitForSelector('[data-slate-editor] h1');
+  const name = await page.$('[data-slate-editor] h1');
+  return (await name!.textContent())!.trim();
 }
 
 export async function focusOnBody({ page }) {
