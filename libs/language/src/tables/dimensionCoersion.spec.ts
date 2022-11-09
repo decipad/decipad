@@ -4,17 +4,13 @@ import { typeSnapshotSerializer } from '../testUtils';
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 
 it('non-indexed columns must have sizes consistent with the table', async () => {
-  await expect(
-    testGrowTable({ startingColumns: ['A = 1'], newColumn: '[1, 2]' })
-  ).rejects.toThrowErrorMatchingInlineSnapshot(
-    `"Inconsistent table column sizes"`
-  );
+  expect(
+    await testGrowTable({ startingColumns: ['A = 1'], newColumn: '[1, 2]' })
+  ).toMatchInlineSnapshot(`"Error: Inconsistent table column sizes"`);
 
-  await expect(
-    testGrowTable({ startingColumns: ['A = [1]'], newColumn: '[1, 2]' })
-  ).rejects.toThrowErrorMatchingInlineSnapshot(
-    `"Inconsistent table column sizes"`
-  );
+  expect(
+    await testGrowTable({ startingColumns: ['A = [1]'], newColumn: '[1, 2]' })
+  ).toMatchInlineSnapshot(`"Error: Inconsistent table column sizes"`);
 
   expect(
     await testGrowTable({
@@ -182,6 +178,76 @@ it('juggles dimensions so the tables dimension is on top (3)', async () => {
   `);
 });
 
+it('juggles dimensions so the tables dimension is on top (4)', async () => {
+  expect(
+    await testGrowTable({
+      startingColumns: ['X = [1, 2, 3]'],
+      newColumn: 'OtherTable.Nums',
+    })
+  ).toMatchInlineSnapshot(`"Error: Inconsistent table column sizes"`);
+});
+
+it('usage of previous() does not affect length rules', async () => {
+  expect(
+    await testGrowTable({
+      startingColumns: ['A = 1'],
+      newColumn: 'previous(0) + 100',
+    })
+  ).toMatchInlineSnapshot(`
+    Object {
+      "type": table<A = number, NewCol = number>,
+      "value": Array [
+        Array [
+          Fraction(1),
+        ],
+        Array [
+          Fraction(100),
+        ],
+      ],
+    }
+  `);
+
+  expect(
+    await testGrowTable({
+      startingColumns: ['A = [1, 2]'],
+      newColumn: 'previous(0) + 100',
+    })
+  ).toMatchInlineSnapshot(`
+    Object {
+      "type": table<A = number, NewCol = number>,
+      "value": Array [
+        Array [
+          Fraction(1),
+          Fraction(2),
+        ],
+        Array [
+          Fraction(100),
+          Fraction(200),
+        ],
+      ],
+    }
+  `);
+
+  expect(
+    await testGrowTable({
+      startingColumns: ['A = previous(0) + 1'],
+      newColumn: 'previous(0) + 100',
+    })
+  ).toMatchInlineSnapshot(`
+    Object {
+      "type": table<A = number, NewCol = number>,
+      "value": Array [
+        Array [
+          Fraction(1),
+        ],
+        Array [
+          Fraction(100),
+        ],
+      ],
+    }
+  `);
+});
+
 async function testGrowTable({
   startingColumns = [],
   newColumn,
@@ -201,7 +267,9 @@ async function testGrowTable({
       NewCol = ${newColumn}
     }
   `;
-  const resultAllInOneTable = await runCode(codeAllInOneExpression, {});
+  const resultAllInOneTable = await runCode(codeAllInOneExpression, {}).catch(
+    String
+  );
 
   // Evaluate adding one column
   const codeAddingOneColumn = `
@@ -211,7 +279,9 @@ async function testGrowTable({
     }
     Table.NewCol = ${newColumn}
   `;
-  const resultAddingOneColumn = await runCode(codeAddingOneColumn, {});
+  const resultAddingOneColumn = await runCode(codeAddingOneColumn, {}).catch(
+    String
+  );
   expect(resultAddingOneColumn).toEqual(resultAllInOneTable);
 
   // Evaluate adding preceding columns one by one
@@ -221,24 +291,21 @@ async function testGrowTable({
     ${startingColumns.map((colAssign) => `Table.${colAssign}`).join('\n')}
     Table.NewCol = ${newColumn}
   `;
-  const resultColByCol = await runCode(codeColByCol, {});
+  const resultColByCol = await runCode(codeColByCol, {}).catch(String);
   expect(resultColByCol).toEqual(resultAllInOneTable);
 
-  /* Evaluate by inheriting from another table and adding one column
-  TODO: test this
   const codeExtending = `
     ${prefixCode}
-    BaseTable = {
+    Table = {
       ${startingColumns.join(', ')}
     }
-    Table = {
-      ...BaseTable
+    ExtendedTable = {
+      ...Table
       NewCol = ${newColumn}
     }
-  `
-  const resultExtending = await runCode(codeExtending, {});
+  `;
+  const resultExtending = await runCode(codeExtending, {}).catch(String);
   expect(resultExtending).toEqual(resultAllInOneTable);
-  */
 
   // Evaluate by inheriting from another table and adding one column
   const codeJustCopying = `
@@ -249,7 +316,7 @@ async function testGrowTable({
     }
     NewTable = { ...Table }
   `;
-  const resultJustCopying = await runCode(codeJustCopying, {});
+  const resultJustCopying = await runCode(codeJustCopying, {}).catch(String);
   expect(resultJustCopying).toEqual(resultAllInOneTable);
 
   return resultAllInOneTable;

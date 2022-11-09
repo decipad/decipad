@@ -2,7 +2,13 @@ import { produce } from 'immer';
 import { Type, build as t } from '../type';
 import { linearizeType } from '../dimtools/common';
 import { dimSwapTypes, dimSwapValues } from '../dimtools';
-import { Column, ColumnLike, isColumnLike, Value } from '../value';
+import {
+  Column,
+  ColumnLike,
+  isColumnLike,
+  Value,
+  RuntimeError,
+} from '../value';
 
 /**
  * This module specifies how tables work with 0-dimensional and 2+ dimensional columns.
@@ -10,13 +16,18 @@ import { Column, ColumnLike, isColumnLike, Value } from '../value';
  * Here's how they work!
  *
  * ```
- * Table.MoreColumn = ...  # Exact same semantics as defining a column inside the {}
- * Table = { A = 1 }  # Has 1 row
- * Table = { Sizer = [1, 2, 3], A = 1 }  # A turns into [1, 2, 3]
- * Table = { A = 1, Sizer = [1, 2, 3] }  # Crash! Inconsistent column sizes
- * Table = { ...OtherTable }  # Gains same length as OtherTable, same index (not well tested)
- * Table = { ...Cols, TwoD = Table.Nums * OtherTable.Nums }  # TwoD indexed by [Table, OtherTable.Nums]
- * Table = { ...Cols, TwoD = OtherTable.Nums * Table.Nums }  # Same as above even though the operation would've flipped dims
+ * Tbl = { A = 1 }  # Has 1 row
+ * Tbl = { Sizer = [1, 2, 3], A = 1 }  # A turns into [1, 2, 3]
+ * Tbl = { A = 1, Sizer = [1, 2, 3] }  # Crash! Inconsistent column sizes
+ * Tbl = { Nums = [1, 2], TwoD = Tbl.Nums * OtherTable.Nums }  # TwoD indexed by [Tbl, OtherTable.Nums]
+ * Tbl = { Nums = [1, 2], TwoD = OtherTable.Nums * Tbl.Nums }  # Same as above even though the operation would've flipped dims
+ * ```
+ *
+ * Extending is the same as defining col by col
+ *
+ * ```
+ * Tbl.MoreColumn = ...  # Exact same semantics as defining a column inside the {}
+ * Tbl = { ...BaseTbl }  # Same as defining all cols manually but the table's index is "BaseTbl"
  * ```
  */
 
@@ -39,16 +50,24 @@ export const coerceTableColumnIndices = (
   type: Type,
   value: ColumnLike | Value,
   indexName: string,
-  tableLength: number
+  tableLength?: number
 ): ColumnLike => {
   if (!isColumnLike(value)) {
-    return Column.fromValues(repeat(value, tableLength));
+    return Column.fromValues(repeat(value, tableLength ?? 1));
   } else if (linearizeType(type).some((t) => t.indexedBy === indexName)) {
-    return dimSwapValues(indexName, type, value);
+    return validateLength(dimSwapValues(indexName, type, value), tableLength);
   } else {
-    return value;
+    return validateLength(value, tableLength);
   }
 };
 
 const repeat = <T>(value: T, length: number) =>
   Array.from({ length }, () => value);
+
+const validateLength = (value: ColumnLike, wanted: number | undefined) => {
+  if (wanted != null && wanted !== value.rowCount) {
+    // UI tables will never place us in this situation
+    throw new RuntimeError('Inconsistent table column sizes');
+  }
+  return value;
+};

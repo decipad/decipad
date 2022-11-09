@@ -52,7 +52,7 @@ export const evaluateTableColumn = async (
     realm.getTypeAt(column),
     await evaluate(realm, column),
     indexName,
-    rowCount ?? 1
+    rowCount
   );
 };
 
