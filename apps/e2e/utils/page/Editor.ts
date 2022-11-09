@@ -67,12 +67,6 @@ export async function focusOnBody({ page }) {
   await firstP.click();
 }
 
-export async function waitForSaveFlush({ page }) {
-  // TODO: this is bad. Should wait for local storage to flush instead.
-  await page.waitForLoadState('networkidle');
-  await page.waitForLoadState('networkidle');
-}
-
 export async function keyPress({ page }, k: string) {
   await page.keyboard.press(k);
   await page.waitForTimeout(Timeouts.typing);

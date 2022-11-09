@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   focusOnBody,
   goToPlayground,
+  keyPress,
   waitForEditorToLoad,
 } from '../utils/page/Editor';
 
@@ -21,5 +22,22 @@ test.describe('Editor markdown marks', () => {
     expect(await linkElement.getAttribute('href')).toEqual(
       'https://example.com/'
     );
+  });
+
+  test('inserts a magic number', async ({ page }) => {
+    await focusOnBody({ page });
+    await keyPress({ page }, 'Enter');
+    await page.keyboard.type('= Foo = 4');
+    await keyPress({ page }, 'Enter');
+    await page.keyboard.type('The sentence meaning of life is %Foo%');
+    const magicNumber = await page.$('"is 1"');
+    expect(magicNumber).toBeDefined();
+  });
+
+  test('deleted a magic number', async ({ page }) => {
+    await focusOnBody({ page });
+    await keyPress({ page }, 'Backspace');
+    const noMagic = await page.$('"1"');
+    expect(noMagic).toBeNull();
   });
 });

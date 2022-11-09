@@ -59,7 +59,6 @@ test.describe('Loading and snapshot of big notebook', () => {
       )
     ).toBeDefined();
 
-    await page.pause();
     await page.waitForSelector('text="This is a string"');
 
     await snapshot(page as Page, 'Notebook: All elements');

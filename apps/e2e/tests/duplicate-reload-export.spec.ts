@@ -44,6 +44,17 @@ test.describe('Duplicating a notebook', () => {
 
     await page.waitForSelector('text=this is the third paragraph');
     await page.waitForTimeout(Timeouts.syncDelay);
+  });
+
+  test('Can reload', async () => {
+    await page.reload();
+    await waitForEditorToLoad({ page });
+    const lastParagraph = await page.waitForSelector(
+      '[data-slate-editor] p >> nth=-2'
+    );
+    expect(await lastParagraph.textContent()).toBe(
+      'this is the third paragraph'
+    );
     await navigateToWorkspacePage({ page });
   });
 
