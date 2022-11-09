@@ -16,7 +16,14 @@ beforeEach(() => {
   );
 });
 afterEach(() =>
-  resolveSignIn({ ok: true, error: undefined, status: 200, url: null })
+  act(async () =>
+    resolveSignIn({
+      ok: true,
+      error: undefined,
+      status: 200,
+      url: null,
+    })
+  )
 );
 
 it('disables the login button while the signin request is processed', async () => {
@@ -27,8 +34,8 @@ it('disables the login button while the signin request is processed', async () =
     'me@example.com'
   );
 
-  await userEvent.click(await findByText(/continue/i));
-  expect(await findByText(/continue/i)).toBeDisabled();
+  await userEvent.click(await findByText(/submit/i));
+  expect(await findByText(/wait/i)).toBeDisabled();
 });
 
 it('shows a message when the signin request is processed', async () => {
@@ -38,9 +45,11 @@ it('shows a message when the signin request is processed', async () => {
     await findByPlaceholderText(/e-?mail/i),
     'me@example.com'
   );
-  await userEvent.click(await findByText(/continue/i));
+  await userEvent.click(await findByText(/submit/i));
 
-  resolveSignIn({ ok: true, error: undefined, status: 200, url: null });
+  act(async () =>
+    resolveSignIn({ ok: true, error: undefined, status: 200, url: null })
+  );
   expect(await findByText(/confirmation.+link/i)).toBeVisible();
 });
 
@@ -54,7 +63,7 @@ describe('if the signin request fails', () => {
       await findByPlaceholderText(/e-?mail/i),
       'me@example.com'
     );
-    await userEvent.click(await findByText(/continue/i));
+    await userEvent.click(await findByText(/submit/i));
 
     rejectSignIn(new Error('oopsie'));
     expect(await findByText(/sorry.+wrong/i)).toBeVisible();
