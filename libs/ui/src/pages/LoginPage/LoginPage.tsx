@@ -40,19 +40,11 @@ const actionWrapperStyles = css({
   width: '100%',
 });
 
-export interface LoginPageProps {
-  onSubmit: (email: string) => void | Promise<void>;
-}
-
-export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
-  const [usingEmail, setUsingEmail] = useState(false);
+const LoginForm = ({ onSubmit }: LoginPageProps) => {
   const formRef = useRef<HTMLFormElement>(null);
   const [formValid, setFormValid] = useState(false);
   const [email, setEmail] = useState('');
-
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const continueWithEmail = useCallback(() => setUsingEmail(true), []);
 
   const onChangeEmail = (newEmail: string) => {
     setEmail(newEmail);
@@ -61,6 +53,52 @@ export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     setFormValid(formRef.current!.checkValidity());
   };
+
+  return (
+    <>
+      <form
+        ref={formRef}
+        css={{
+          justifySelf: 'stretch',
+
+          display: 'grid',
+          gridGap: '12px',
+        }}
+        onSubmit={async (event) => {
+          event.preventDefault();
+          setIsSubmitting(true);
+          try {
+            await onSubmit(email);
+          } finally {
+            setIsSubmitting(false);
+          }
+        }}
+      >
+        <InputField
+          autoFocus
+          placeholder="Your Email"
+          type="email"
+          required
+          value={email}
+          onChange={onChangeEmail}
+        />
+        <Button submit disabled={!formValid || isSubmitting}>
+          {isSubmitting ? 'Please wait...' : 'Submit'}
+        </Button>
+      </form>
+      <SignUpConditionsContent />
+    </>
+  );
+};
+
+export interface LoginPageProps {
+  onSubmit: (email: string) => void | Promise<void>;
+}
+
+export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
+  const [usingEmail, setUsingEmail] = useState(false);
+
+  const continueWithEmail = useCallback(() => setUsingEmail(true), []);
 
   return (
     <div css={outerWrapperStyles}>
@@ -76,39 +114,7 @@ export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
           }
         />
         {usingEmail ? (
-          <>
-            <form
-              ref={formRef}
-              css={{
-                justifySelf: 'stretch',
-
-                display: 'grid',
-                gridGap: '12px',
-              }}
-              onSubmit={async (event) => {
-                event.preventDefault();
-                setIsSubmitting(true);
-                try {
-                  await onSubmit(email);
-                } finally {
-                  setIsSubmitting(false);
-                }
-              }}
-            >
-              <InputField
-                autoFocus
-                placeholder="Your Email"
-                type="email"
-                required
-                value={email}
-                onChange={onChangeEmail}
-              />
-              <Button size="extraLarge" disabled={!formValid || isSubmitting}>
-                {isSubmitting ? 'Please wait...' : 'Submit'}
-              </Button>
-            </form>
-            <SignUpConditionsContent />
-          </>
+          <LoginForm onSubmit={onSubmit} />
         ) : (
           <div css={actionWrapperStyles}>
             <Button onClick={continueWithEmail}>Continue with email</Button>
