@@ -8,9 +8,9 @@ import {
   waitForEditorToLoad,
 } from './page-utils/Pad';
 import { snapshot, withTestUser } from './utils';
-import notebookSource from './__fixtures__/001-notebook';
 import { createWorkspace } from './utils/create-workspace';
 import { importNotebook } from './utils/import-notebook';
+import notebookSource from './__fixtures__/001-notebook';
 
 describe('notebook load json', () => {
   let publishedNotebookLink: string;
@@ -35,7 +35,6 @@ describe('notebook load json', () => {
   it('navigates to notebook and loads it', async () => {
     await navigateToNotebook(notebookId);
     // some time for the notebook to render
-    await page.waitForTimeout(1000);
     await waitForEditorToLoad();
     expect(await getPadName()).toBe('Everything, everywhere, all at once');
 
@@ -61,7 +60,6 @@ describe('notebook load json', () => {
   it('old-style URLs work and pass on search params', async () => {
     await navigateToNotebookWithClassicUrl(notebookId, '?searchParam=foo');
     // some time for the notebook to render
-    await page.waitForTimeout(1000);
     await waitForEditorToLoad();
     expect(await getPadName()).toBe('Everything, everywhere, all at once');
     expect(new URL(page.url()).searchParams.get('searchParam')).toEqual('foo');

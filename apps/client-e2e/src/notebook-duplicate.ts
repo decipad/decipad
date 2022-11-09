@@ -1,7 +1,6 @@
 /* eslint-disable jest/expect-expect */
 import { initialWorkspace } from '@decipad/initial-workspace';
 import { timeout } from '@decipad/utils';
-import waitForExpect from 'wait-for-expect';
 import { setUp, waitForEditorToLoad } from './page-utils/Pad';
 import {
   duplicatePad,

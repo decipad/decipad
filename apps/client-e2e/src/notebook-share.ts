@@ -28,7 +28,6 @@ describe('notebook publish', () => {
   });
 
   test('click publish button and extract text', async () => {
-    await page.waitForTimeout(1000);
     await page.click('text=Publish');
     await page.click('[aria-roledescription="enable publishing"]');
 

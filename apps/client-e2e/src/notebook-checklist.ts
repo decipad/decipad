@@ -23,7 +23,6 @@ describe('notebook starter checklist', () => {
     // would create a calculation line.
     await page.keyboard.type('/');
     await page.locator('text=Calculations').click();
-    await page.waitForTimeout(200);
 
     const goal = await page
       .locator('text=Create your first calculation')
@@ -38,7 +37,6 @@ describe('notebook starter checklist', () => {
     const changeCalculationGoal = page.locator('text=Edit the calculation');
 
     // Race condition for the css to be applied properly.
-    await page.waitForTimeout(200);
     const goal = await changeCalculationGoal.evaluate((e) =>
       window.getComputedStyle(e).getPropertyValue('text-decoration')
     );
@@ -51,7 +49,6 @@ describe('notebook starter checklist', () => {
     await page.locator('svg:has(title:has-text("Input"))').click();
 
     await page.keyboard.type('100');
-    await page.waitForTimeout(200);
 
     const editVarGoal = page.locator('text=Create your first input variable');
 

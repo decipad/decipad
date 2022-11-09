@@ -1,6 +1,6 @@
 import waitForExpect from 'wait-for-expect';
 import { createCalculationBlockBelow } from './page-utils/Block';
-import { waitForEditorToLoad, setUp, focusOnBody } from './page-utils/Pad';
+import { focusOnBody, setUp, waitForEditorToLoad } from './page-utils/Pad';
 
 // eslint-disable-next-line jest/no-disabled-tests
 describe.skip('notebook result widget', () => {
@@ -69,7 +69,6 @@ describe.skip('notebook result widget', () => {
     await createCalculationBlockBelow('table = { hello = [1, 2, 3] }');
     await createCalculationBlockBelow('f(x) = x + 10');
 
-    await page.waitForTimeout(200);
     await page.locator('[data-testid="result-widget"]').click();
 
     await waitForExpect(async () => {

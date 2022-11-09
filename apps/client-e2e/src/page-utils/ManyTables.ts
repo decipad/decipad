@@ -1,11 +1,11 @@
-import { TableColumnHeader, TableRow } from '../utils/types';
 import { toAsciiTable } from '../utils/asciiTable';
+import { TableColumnHeader, TableRow } from '../utils/types';
 
 const tableNameSelector = (tableSelector: string): string => {
   return `${tableSelector} [aria-roledescription="table name"]`;
 };
 
-const fetchTableName = async (tableSelector: string) => {
+const fetchTableName = async ({ page }, tableSelector: string) => {
   return page.textContent(tableNameSelector(tableSelector));
 };
 
@@ -19,7 +19,10 @@ const filterCellText = (text: string): string => {
   return text.trim();
 };
 
-const fetchAllStringElements = async (selector: string): Promise<string[]> => {
+const fetchAllStringElements = async (
+  { page },
+  selector: string
+): Promise<string[]> => {
   const handles = await page.locator(selector).elementHandles();
 
   const texts = await Promise.all(
@@ -29,28 +32,37 @@ const fetchAllStringElements = async (selector: string): Promise<string[]> => {
 };
 
 const fetchAllSlateStringElements = async (
+  { page },
   selector: string
 ): Promise<string[]> =>
-  fetchAllStringElements(`${selector} [data-slate-string]`);
+  fetchAllStringElements({ page }, `${selector} [data-slate-string]`);
 
 const fetchColumnHeaders = async (
   tableSelector: string
 ): Promise<TableColumnHeader[]> => {
   const headerTexts = await fetchAllSlateStringElements(
+    { page },
     tableRowSelector(tableSelector, 0)
   );
   return headerTexts.map((text) => ({ name: text }));
 };
 
-const fetchDataRowCount = async (tableSelector: string): Promise<number> => {
+const fetchDataRowCount = async (
+  { page },
+  tableSelector: string
+): Promise<number> => {
   return page.locator(`${tableSelector} tbody  tr`).count();
 };
 
-const fetchDataRows = async (tableSelector: string): Promise<TableRow[]> => {
-  const rowCount = await fetchDataRowCount(tableSelector);
+const fetchDataRows = async (
+  { page },
+  tableSelector: string
+): Promise<TableRow[]> => {
+  const rowCount = await fetchDataRowCount({ page }, tableSelector);
   const rows: TableRow[] = [];
   for (let i = 1; i <= rowCount; i += 1) {
     const cells = await fetchAllStringElements(
+      { page },
       `${tableRowSelector(tableSelector, i)} td`
     );
     rows.push({
@@ -61,10 +73,13 @@ const fetchDataRows = async (tableSelector: string): Promise<TableRow[]> => {
   return rows;
 };
 
-export const fetchTable = async (tableSelector: string): Promise<string> => {
+export const fetchTable = async (
+  { page },
+  tableSelector: string
+): Promise<string> => {
   return toAsciiTable({
-    name: (await fetchTableName(tableSelector)) ?? '',
+    name: (await fetchTableName({ page }, tableSelector)) ?? '',
     columnHeaders: await fetchColumnHeaders(tableSelector),
-    rows: await fetchDataRows(tableSelector),
+    rows: await fetchDataRows({ page }, tableSelector),
   });
 };

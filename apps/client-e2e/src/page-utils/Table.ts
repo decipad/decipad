@@ -61,7 +61,6 @@ export function addRow() {
 
 export async function addColumn() {
   await page.locator('button[title="Add Column"]').click({ force: true });
-  await page.waitForTimeout(1000);
 }
 
 export function openColumnMenu(col: number) {

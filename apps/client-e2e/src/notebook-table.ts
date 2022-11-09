@@ -1,5 +1,11 @@
 import waitForExpect from 'wait-for-expect';
 import {
+  focusOnBody,
+  goToPlayground,
+  keyPress,
+  waitForEditorToLoad,
+} from './page-utils/Pad';
+import {
   addColumn,
   addRow,
   createTable,
@@ -8,12 +14,6 @@ import {
   openRowMenu,
   writeInTable,
 } from './page-utils/Table';
-import {
-  focusOnBody,
-  goToPlayground,
-  keyPress,
-  waitForEditorToLoad,
-} from './page-utils/Pad';
 
 describe('notebook table', () => {
   beforeAll(goToPlayground);
@@ -58,7 +58,6 @@ describe('notebook table', () => {
   });
 
   it('can write spaces in a table cell', async () => {
-    await page.waitForTimeout(2000);
     await writeInTable(
       'The rain  in   spain    falls     mainly in the plane!',
       1,
@@ -101,7 +100,6 @@ describe('notebook table', () => {
     expect(codeBlockText.split('\n')[0]).toBe('Property3 =  1 + 1');
 
     // some time for the computer to update
-    await page.waitForTimeout(1000);
 
     expect((await getFromTable(1, 2, true))?.trim()).toBe('2');
   });

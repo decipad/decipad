@@ -22,7 +22,6 @@ describe('notebook icon', () => {
     const green = await page.waitForSelector('button[aria-label="Sulu"]');
     await green?.click();
 
-    await page.waitForTimeout(200);
     await snapshot(page as Page, 'Notebook: Icon selection');
 
     const buttonColor = await page

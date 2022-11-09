@@ -28,8 +28,6 @@ describe('important notebook examples', () => {
 
     await page.waitForSelector('[data-slate-editor] h1');
 
-    await page.waitForTimeout(1000);
-
     expect(await fetchTable('[id="ddTJXSKZzWh56A8NMCZmM"]'))
       .toMatchInlineSnapshot(`
       ".------------------------------------------------.

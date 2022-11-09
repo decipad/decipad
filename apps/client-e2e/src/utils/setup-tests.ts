@@ -17,7 +17,6 @@ beforeAll(async () => {
   await waitForExpect(
     async () => {
       await tryFetch();
-      await page.waitForTimeout(2000);
       // try again, just to make sure
       await tryFetch();
     },

@@ -31,7 +31,6 @@ export async function waitForEditorToLoad(
   }
 
   await browserPage.locator('[data-slate-editor] h1').click();
-  await page.waitForTimeout(2000);
 }
 
 export async function setUp(options: SetupOptions = {}) {
@@ -84,11 +83,10 @@ export async function focusOnBody() {
 export async function waitForSaveFlush() {
   // TODO: this is bad. Should wait for local storage to flush instead.
   await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(5_010);
   await page.waitForLoadState('networkidle');
 }
 
-export async function keyPress(k: string) {
+export async function keyPress({ page }, k: string) {
   await page.keyboard.press(k);
   await timeout(200);
 }

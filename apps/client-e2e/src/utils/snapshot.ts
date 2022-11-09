@@ -10,7 +10,6 @@ export const snapshot = async (
     return;
   }
   await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(3000);
 
   try {
     await percySnapshot(page, name, {

@@ -7,7 +7,6 @@ import { withTestUser } from './utils/with-test-user';
 describe('auth flow', () => {
   beforeAll(async () => {
     await setUp();
-    page.waitForTimeout(5000);
   });
 
   test('Should display welcome message', async () => {
