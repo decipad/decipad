@@ -17,10 +17,10 @@ import notebookSource from '../__fixtures__/001-notebook';
 test.describe('Loading and snapshot of big notebook', () => {
   test.describe.configure({ mode: 'serial' });
 
-  let publishedNotebookLink: string;
   let publishedNotebookPage: Page;
   let notebookId: string;
   let workspaceId: string;
+  let link: string;
   let page: Page;
   let context: BrowserContext;
   let incognito: BrowserContext;
@@ -45,6 +45,10 @@ test.describe('Loading and snapshot of big notebook', () => {
     );
   });
 
+  test.afterAll(async () => {
+    await page.close();
+  });
+
   test('navigates to notebook and loads it', async () => {
     await navigateToNotebook({ page }, notebookId);
     // some time for the notebook to render
@@ -64,6 +68,13 @@ test.describe('Loading and snapshot of big notebook', () => {
     await snapshot(page as Page, 'Notebook: All elements');
   });
 
+  test('click publish button and extract text', async () => {
+    await page.click('text=Publish');
+    await page.click('[aria-roledescription="enable publishing"]');
+
+    await snapshot(page as Page, 'Notebook: Publish Popover');
+  });
+
   test('old-style URLs work and pass on search params', async () => {
     await navigateToNotebookWithClassicUrl(
       { page },
@@ -79,28 +90,43 @@ test.describe('Loading and snapshot of big notebook', () => {
   });
 
   test('navigates to published notebook link', async () => {
-    const linkSelector = 'text=//n/Everything-everywhere-all-at-once/';
     await page.click('button:has-text("Publish")');
+    await page.waitForSelector(
+      '[aria-roledescription="enable publishing"] >> visible=true'
+    );
     await page.click('[aria-roledescription="enable publishing"]');
+    await page.click('[aria-roledescription="enable publishing"]');
+    await page.waitForSelector('role=button[name="Link Copy"]');
 
-    await page.waitForSelector(linkSelector);
-
-    publishedNotebookLink = await page.innerText(linkSelector);
-    expect(publishedNotebookLink.length).toBeGreaterThan(0);
     publishedNotebookPage = await randomUser.newPage();
 
     await withTestUser({ context: randomUser, page: publishedNotebookPage });
 
-    await publishedNotebookPage.goto(publishedNotebookLink);
+    await navigateToNotebook({ page: publishedNotebookPage }, notebookId);
+
     await waitForEditorToLoad({ page: publishedNotebookPage });
     // make sure screenshot is captured
-    expect(page).toBeDefined();
+    expect(publishedNotebookPage).toBeDefined();
+  });
+
+  test('a random user can duplicate', async () => {
+    await publishedNotebookPage.click('text=Duplicate notebook');
+
+    await waitForEditorToLoad({ page: publishedNotebookPage });
+    await publishedNotebookPage.waitForSelector(
+      'text="Everything, everywhere, all at once"'
+    );
+
+    await publishedNotebookPage.pause();
+    expect(
+      await publishedNotebookPage.$$('[data-slate-editor] p')
+    ).toHaveLength(30);
   });
 
   test('navigates to published notebook link incognito', async () => {
     publishedNotebookPage = (await incognito.newPage()) as Page;
 
-    await publishedNotebookPage.goto(publishedNotebookLink);
+    await navigateToNotebook({ page: publishedNotebookPage }, notebookId);
     await waitForEditorToLoad({ page: publishedNotebookPage });
     // make sure screenshot is captured
     expect(publishedNotebookPage).toBeDefined();

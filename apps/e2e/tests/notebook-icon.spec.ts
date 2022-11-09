@@ -2,7 +2,7 @@ import { expect, Page, test } from '@playwright/test';
 import { goToPlayground, waitForEditorToLoad } from '../utils/page/Editor';
 import { snapshot } from '../utils/src';
 
-test.describe('Editor markdown marks', () => {
+test.describe('Icons on the editor title', () => {
   test.beforeEach(async ({ page }) => {
     await goToPlayground({ page });
     await waitForEditorToLoad({ page });

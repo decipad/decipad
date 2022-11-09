@@ -21,4 +21,4 @@ fi
 
 services_setup
 
-npx playwright test --retries=3
+npx playwright test --retries=5

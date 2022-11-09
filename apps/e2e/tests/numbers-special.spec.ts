@@ -21,7 +21,7 @@ const getInlineNumberContent = async ({ page }) => {
   return content?.replace(/\u2060/gi, '');
 };
 
-test.describe('notebook inline numbers', () => {
+test.describe('Inline numbers', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
