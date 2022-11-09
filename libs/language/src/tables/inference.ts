@@ -1,23 +1,11 @@
 import { getDefined, unzip, zip } from '@decipad/utils';
-import { produce } from 'immer';
 
 import type { AST } from '..';
 import { Type, build as t, InferError } from '../type';
 import { getIdentifierString, getOfType, walkAst } from '../utils';
 import { inferExpression, linkToAST } from '../infer';
 import { Context, pushStackAndPrevious } from '../infer/context';
-
-const coerceIndices = (type: Type, indexName: string | null) => {
-  if (type.columnSize == null) {
-    // Because we're so very nice, allow `Column = 1` as syntax sugar.
-    return t.column(type, 'unknown', indexName);
-  }
-
-  // We want our table index on top
-  return produce(type, (t) => {
-    t.indexedBy = indexName;
-  });
-};
+import { coerceTableColumnTypeIndices } from './dimensionCoersion';
 
 const getIndexName = async (ctx: Context, table: AST.Table) => {
   const spread = table.args.find((col) => col.type === 'table-spread');
@@ -62,23 +50,19 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
     };
 
     const addColumn = (name: string, type: Type) => {
-      type = coerceIndices(type, indexName);
-
       columns.set(name, type);
       ctx.stack.set(getDefined(indexName), getCurrentTable());
     };
 
     for (const tableItem of table.args) {
       if (tableItem.type === 'table-column') {
-        const [colDef, expr] = tableItem.args;
-        const name = getIdentifierString(colDef);
+        const name = getIdentifierString(tableItem.args[0]);
 
         // eslint-disable-next-line no-await-in-loop
         const type = await inferTableColumn(ctx, {
-          indexName,
+          indexName: getDefined(indexName),
           otherColumns: columns,
-          columnAst: expr,
-          linkTo: tableItem,
+          columnAst: tableItem,
         });
 
         // Bail on error
@@ -114,20 +98,23 @@ export async function inferTableColumn(
   {
     otherColumns,
     columnAst,
-    linkTo = columnAst,
     indexName,
   }: {
     otherColumns: Map<string, Type>;
-    columnAst: AST.Expression;
-    linkTo?: AST.Node;
-    indexName: string | null;
+    columnAst: AST.TableColumnAssign | AST.TableColumn;
+    indexName: string;
   }
 ): Promise<Type> {
-  const type = refersToOtherColumnsByName(columnAst, otherColumns)
-    ? await inferTableColumnPerCell(ctx, otherColumns, columnAst)
-    : await inferExpression(ctx, columnAst);
+  const exp: AST.Expression =
+    columnAst.type === 'table-column' ? columnAst.args[1] : columnAst.args[2];
 
-  return coerceIndices(linkToAST(ctx, linkTo, type), indexName);
+  const type = refersToOtherColumnsByName(exp, otherColumns)
+    ? await inferTableColumnPerCell(ctx, otherColumns, exp)
+    : coerceTableColumnTypeIndices(await inferExpression(ctx, exp), indexName);
+
+  linkToAST(ctx, columnAst, type);
+
+  return type;
 }
 
 export async function inferTableColumnPerCell(

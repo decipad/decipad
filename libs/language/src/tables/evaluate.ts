@@ -1,7 +1,7 @@
 import { getDefined, zip } from '@decipad/utils';
 import type { AST } from '..';
 import { refersToOtherColumnsByName } from './inference';
-import { Column, ColumnLike, isColumnLike, Row, Table, Value } from '../value';
+import { Column, ColumnLike, Row, Table, Value } from '../value';
 import { mapWithPrevious } from '../interpreter/previous';
 import {
   walkAst,
@@ -10,6 +10,7 @@ import {
   getInstanceof,
 } from '../utils';
 import { Realm, evaluate } from '../interpreter';
+import { coerceTableColumnIndices } from './dimensionCoersion';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -31,6 +32,7 @@ export const evaluateTableColumn = async (
   realm: Realm,
   tableColumns: Map<string, ColumnLike>,
   column: AST.Expression,
+  indexName: string,
   rowCount?: number
 ): Promise<ColumnLike> => {
   if (
@@ -46,7 +48,12 @@ export const evaluateTableColumn = async (
   }
 
   // Evaluate the column as a whole
-  return coerceToColumn(await evaluate(realm, column), rowCount ?? 1);
+  return coerceTableColumnIndices(
+    realm.getTypeAt(column),
+    await evaluate(realm, column),
+    indexName,
+    rowCount ?? 1
+  );
 };
 
 export const evaluateTableColumnIteratively = async (
@@ -69,15 +76,6 @@ export const evaluateTableColumnIteratively = async (
 
     return Column.fromValues(cells);
   });
-
-const repeat = <T>(value: T, length: number) =>
-  Array.from({ length }, () => value);
-
-const coerceToColumn = (
-  value: ColumnLike | Value,
-  tableLength: number
-): ColumnLike =>
-  !isColumnLike(value) ? Column.fromValues(repeat(value, tableLength)) : value;
 
 export const evaluateTable = async (
   realm: Realm,
@@ -114,6 +112,7 @@ export const evaluateTable = async (
           realm,
           tableColumns,
           column,
+          tableName,
           tableLength
         );
 

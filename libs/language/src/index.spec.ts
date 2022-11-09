@@ -705,14 +705,8 @@ describe('Tables', () => {
             type: 'number',
           },
           {
-            cellType: {
-              cellType: {
-                type: 'number',
-              },
-              columnSize: 1,
-            },
-            columnSize: 3,
-            indexedBy: 'Fuel',
+            cellType: { cellType: { type: 'number' }, indexedBy: null },
+            indexedBy: 'Cars',
           },
         ],
         indexName: 'Fuel',
@@ -720,8 +714,9 @@ describe('Tables', () => {
       value: [
         [F(1), F(2), F(3)],
         [
-          [[F(100)], [F(200)], [F(300)]],
-          [[F(200)], [F(400)], [F(600)]],
+          [[F(100)], [F(200)]],
+          [[F(200)], [F(400)]],
+          [[F(300)], [F(600)]],
         ],
       ],
     });
@@ -737,24 +732,47 @@ describe('Tables', () => {
             type: 'number',
           },
           {
-            cellType: {
-              cellType: {
-                type: 'number',
-              },
-              columnSize: 3,
-              indexedBy: 'Fuel',
-            },
-            columnSize: 1,
+            cellType: { cellType: { type: 'number' }, indexedBy: null },
+            indexedBy: 'Cars',
           },
         ],
         indexName: 'Fuel',
       },
       value: [
         [F(1), F(2), F(3)],
-        [[[F(100), F(200), F(300)]], [[F(200), F(400), F(600)]]],
+        [
+          [[F(100)], [F(200)]],
+          [[F(200)], [F(400)]],
+          [[F(300)], [F(600)]],
+        ],
       ],
     });
   });
+
+  /**
+   * TODO Test these examples
+   * > Table2 = { A = [ 1, 2, 3 ] }
+   * > Table.As = Table2.A
+   * > Table
+   * > Table.Bs = [1,2]
+   * > Table
+   * {
+   *   As = [ 1, 2, 3 ],
+   *   Bs = [ 1, 2 ]
+   * }
+   *
+   * ----
+   *
+   * > Table = {}
+   * > Table.A = 1
+   * > Table
+   *
+   * ----
+   *
+   * Table = {}
+   * Table.WithPrev = 1 + previous(0)
+   */
+  it.todo('empty table behavior');
 
   it('Regression: splitby + lookup issue', async () => {
     expect(
