@@ -1,10 +1,10 @@
-import { inferStatement, makeContext } from '../infer';
+import { inferExpression, inferStatement, makeContext } from '../infer';
 import { build as t } from '../type';
 import { c, col, l, r, tableColAssign } from '../utils';
 import { typeSnapshotSerializer } from '../testUtils';
 import { evaluateColumnAssign, inferColumnAssign } from './column-assign';
 import { Realm } from '../interpreter';
-import { Table } from '..';
+import { AST, Table } from '..';
 import { jsCol } from '../lazy/testUtils';
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
@@ -129,8 +129,7 @@ describe('Column assignment evaluation', () => {
   let realm = new Realm(ctx);
   const columnFormula = c('+', r('Col1'), l(2));
   const columnFormulaWithPrevious = c('+', c('previous', l(2)), l(1));
-  const getColNames = () =>
-    (realm.stack.globalVariables.get('Table') as Table).columnNames;
+
   beforeEach(async () => {
     realm = new Realm(ctx);
     realm.stack.globalVariables.set(
@@ -143,38 +142,33 @@ describe('Column assignment evaluation', () => {
     await inferStatement(ctx, columnFormulaWithPrevious);
   });
 
+  const testColumnAssign = async (column: AST.Expression) => {
+    await inferExpression(realm.inferContext, column);
+    return evaluateColumnAssign(realm, tableColAssign('Table', 'Col2', column));
+  };
+  const getColNames = () =>
+    (realm.stack.globalVariables.get('Table') as Table).columnNames;
+
   it('whole-column assignment', async () => {
-    const assigned = await evaluateColumnAssign(
-      realm,
-      tableColAssign('Table', 'Col2', col(3, 4))
-    );
+    const assigned = await testColumnAssign(col(3, 4));
     expect(assigned.getData().toString()).toMatchInlineSnapshot(`"1,2,3,4"`);
     expect(getColNames()).toEqual(['Col1', 'Col2']);
   });
 
   it('can assign a scalar to a column', async () => {
-    const assigned = await evaluateColumnAssign(
-      realm,
-      tableColAssign('Table', 'Col2', l(1))
-    );
+    const assigned = await testColumnAssign(l(1));
     expect(assigned.getData().toString()).toMatchInlineSnapshot(`"1,2,1,1"`);
     expect(getColNames()).toEqual(['Col1', 'Col2']);
   });
 
   it('formula assignment', async () => {
-    const assigned = await evaluateColumnAssign(
-      realm,
-      tableColAssign('Table', 'Col2', columnFormula)
-    );
+    const assigned = await testColumnAssign(columnFormula);
     expect(assigned.getData().toString()).toMatchInlineSnapshot(`"1,2,3,4"`);
     expect(getColNames()).toEqual(['Col1', 'Col2']);
   });
 
   it('formula with previous', async () => {
-    const assigned = await evaluateColumnAssign(
-      realm,
-      tableColAssign('Table', 'Col2', columnFormulaWithPrevious)
-    );
+    const assigned = await testColumnAssign(columnFormulaWithPrevious);
     expect(assigned.getData().toString()).toMatchInlineSnapshot(`"1,2,3,4"`);
     expect(getColNames()).toEqual(['Col1', 'Col2']);
   });

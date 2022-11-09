@@ -31,7 +31,7 @@ export async function inferColumnAssign(
 
   const columnNames = getDefined(table.columnNames);
   const columnTypes = getDefined(table.columnTypes);
-  const { indexName } = table;
+  const indexName = getDefined(table.indexName);
 
   const newColumn = await pushStackAndPrevious(ctx, async () => {
     const otherColumnsEntries = zip(columnNames, columnTypes).map(
