@@ -342,14 +342,15 @@ externaldatasourcekeys
 usergoals
   user_id *String
   name byUserId
+
 docsyncsnapshots
   docsync_id *String
   name byDocsyncId
 
 docsyncsnapshots
   docsync_id *String
-  name **String
-  name byDocsyncIdAndName
+  snapshotName **String
+  name byDocsyncIdAndSnapshotName
 
 @queues
 sendemail
@@ -366,6 +367,7 @@ allowlist-changes
 
 @plugins
 s3
+custom-domain
 
 @aws
 region eu-west-2
