@@ -13,7 +13,7 @@ test.describe('Auto complete menu', () => {
     page = await browser.newPage();
     context = await page.context();
     await setUp({ page, context });
-    await waitForEditorToLoad({ page });
+    await waitForEditorToLoad(page);
   });
 
   test.afterAll(async () => {
@@ -21,14 +21,14 @@ test.describe('Auto complete menu', () => {
   });
 
   test('creates a variable', async () => {
-    await createCalculationBlockBelow({ page }, 'MyVar = 68 + 1');
-    await keyPress({ page }, 'Enter');
-    await createCalculationBlockBelow({ page }, 'OtherVare = 419 + 1');
+    await createCalculationBlockBelow(page, 'MyVar = 68 + 1');
+    await keyPress(page, 'Enter');
+    await createCalculationBlockBelow(page, 'OtherVare = 419 + 1');
     await page.waitForSelector("span:has-text('69')");
   });
 
   test('opens menu when cursor is at the end of a word', async () => {
-    await createCalculationBlockBelow({ page }, 'MyV');
+    await createCalculationBlockBelow(page, 'MyV');
     await page.waitForSelector('text=Press Esc to dismiss');
     // Wait for result to appear. Avoids flaky snapshots.
     await page.waitForSelector("span:has-text('1 MyV')");

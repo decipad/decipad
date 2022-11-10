@@ -29,7 +29,7 @@ test.describe('Dashboard snapshot', () => {
   });
 
   test('should display the initial notebooks', async () => {
-    const pads = await (await getPadList({ page })).sort(byName);
+    const pads = await (await getPadList(page)).sort(byName);
     expect(pads).toMatchObject(
       ['Meet Decipad! Learn the basics', 'Weekend Trip - Example Notebook']
         .map((notebook) => ({
@@ -58,7 +58,7 @@ test.describe('Dashboard operations', () => {
   });
 
   test('creates a new pad and navigates to pad detail', async () => {
-    await clickNewPadButton({ page });
+    await clickNewPadButton(page);
     await expect(
       page.waitForNavigation({ url: '/n/*' })
     ).resolves.not.toThrow();
@@ -66,32 +66,32 @@ test.describe('Dashboard operations', () => {
   });
 
   test('can remove pad', async () => {
-    const padIndex = (await getPadList({ page })).findIndex(
+    const padIndex = (await getPadList(page)).findIndex(
       (pad) => pad.name !== 'My first pad'
     );
     expect(padIndex).toBeGreaterThanOrEqual(0);
-    await removePad({ page }, padIndex);
+    await removePad(page, padIndex);
 
     await page.waitForTimeout(Timeouts.syncDelay);
-    const pads = await getPadList({ page });
+    const pads = await getPadList(page);
     expect(pads).toHaveLength(2);
   });
 
   test('can duplicate pad', async () => {
-    await duplicatePad({ page }, 0);
+    await duplicatePad(page, 0);
     await page.waitForTimeout(Timeouts.syncDelay);
 
-    let pads = await getPadList({ page });
+    let pads = await getPadList(page);
 
     expect(pads).toHaveLength(3);
 
-    pads = await getPadList({ page });
+    pads = await getPadList(page);
     const copyIndex = pads.findIndex((pad) => pad.name?.startsWith('Copy of'));
     expect(copyIndex).toBeGreaterThanOrEqual(0);
   });
 
   test('can navigate to pad detail', async () => {
-    const pads = await getPadList({ page });
+    const pads = await getPadList(page);
     expect(pads.length).toBeGreaterThan(0);
     const pad = pads[0];
     await pad.anchor.click();

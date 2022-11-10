@@ -3,6 +3,7 @@ import { setUp } from '../utils/page/Editor';
 import { fetchTable } from '../utils/page/ManyTables';
 import { createWorkspace, importNotebook } from '../utils/src';
 import startingACandleBusiness from '../__fixtures__/starting-a-candle-business';
+
 test.describe('Use case: building a candle business', () => {
   test.describe.configure({ mode: 'serial' });
 
@@ -38,7 +39,7 @@ test.describe('Use case: building a candle business', () => {
 
     await page.waitForSelector('[data-slate-editor] h1');
 
-    expect(await fetchTable({ page }, '[id="ddTJXSKZzWh56A8NMCZmM"]')).toBe(
+    expect(await fetchTable(page, '[id="ddTJXSKZzWh56A8NMCZmM"]')).toBe(
       `.------------------------------------------------.
 |                    Revenue                     |
 |------------------------------------------------|
@@ -53,7 +54,7 @@ test.describe('Use case: building a candle business', () => {
 '------------------------------------------------'`
     );
 
-    expect(await fetchTable({ page }, '[id="HFm_s7Zp8559ZZsUzDnbH"]')).toBe(
+    expect(await fetchTable(page, '[id="HFm_s7Zp8559ZZsUzDnbH"]')).toBe(
       `.---------------------------------------------.
 |                    COGS                     |
 |---------------------------------------------|
@@ -68,7 +69,7 @@ test.describe('Use case: building a candle business', () => {
 '---------------------------------------------'`
     );
 
-    expect(await fetchTable({ page }, '[id="hOM1pr8pzdFI19V4lubQD"]')).toBe(
+    expect(await fetchTable(page, '[id="hOM1pr8pzdFI19V4lubQD"]')).toBe(
       `.--------------------------------------------.
 |                GrossMargin                 |
 |--------------------------------------------|
@@ -83,7 +84,7 @@ test.describe('Use case: building a candle business', () => {
 '--------------------------------------------'`
     );
 
-    expect(await fetchTable({ page }, '[id="NOnNrYjbMXL7-mNf0_HYD"]')).toBe(
+    expect(await fetchTable(page, '[id="NOnNrYjbMXL7-mNf0_HYD"]')).toBe(
       `.--------------------------------------------------------------------.
 |                                OPEX                                |
 |--------------------------------------------------------------------|
@@ -98,7 +99,7 @@ test.describe('Use case: building a candle business', () => {
 '--------------------------------------------------------------------'`
     );
 
-    expect(await fetchTable({ page }, '[id="-farwyIZskJw6c8lgrotZ"]')).toBe(
+    expect(await fetchTable(page, '[id="-farwyIZskJw6c8lgrotZ"]')).toBe(
       `.--------------------------------------------------------------.
 |                             EBIT                             |
 |--------------------------------------------------------------|
@@ -113,7 +114,7 @@ test.describe('Use case: building a candle business', () => {
 '--------------------------------------------------------------'`
     );
 
-    expect(await fetchTable({ page }, '[id="Kqjhk4bqXwF7Y4lKcLZIH"]')).toBe(
+    expect(await fetchTable(page, '[id="Kqjhk4bqXwF7Y4lKcLZIH"]')).toBe(
       `.----------------------------.
 |            Tax             |
 |----------------------------|
@@ -128,7 +129,7 @@ test.describe('Use case: building a candle business', () => {
 '----------------------------'`
     );
 
-    expect(await fetchTable({ page }, '[id="dx3xX7M8CauTJALImf5vt"]')).toBe(
+    expect(await fetchTable(page, '[id="dx3xX7M8CauTJALImf5vt"]')).toBe(
       `.------------------------------------------------------------.
 |                         NetIncome                          |
 |------------------------------------------------------------|

@@ -19,7 +19,7 @@ test.describe('Calculation Blocks', () => {
     page = await browser.newPage();
     context = await page.context();
     await setUp({ page, context });
-    await waitForEditorToLoad({ page });
+    await waitForEditorToLoad(page);
   });
 
   test.afterAll(async () => {
@@ -28,15 +28,15 @@ test.describe('Calculation Blocks', () => {
 
   test('Calculates 1 + 1', async () => {
     const lineText = '1 + 1';
-    await keyPress({ page }, 'ArrowDown');
-    await createCalculationBlockBelow({ page }, lineText);
+    await keyPress(page, 'ArrowDown');
+    await createCalculationBlockBelow(page, lineText);
 
     lineNo += 1;
 
-    const line = await getCodeLineContent({ page }, lineNo);
+    const line = await getCodeLineContent(page, lineNo);
     expect(line).toBe(lineText);
 
-    const result = await getResult({ page }, lineNo);
+    const result = await getResult(page, lineNo);
     expect(await result.allTextContents()).toMatchObject([
       expect.stringMatching(/2/i),
     ]);
@@ -44,36 +44,36 @@ test.describe('Calculation Blocks', () => {
 
   test('Enter does a soft break inside parentesis', async () => {
     const lineText = '(10 + 2)';
-    await keyPress({ page }, 'ArrowDown');
-    await createCalculationBlockBelow({ page }, lineText);
+    await keyPress(page, 'ArrowDown');
+    await createCalculationBlockBelow(page, lineText);
 
     lineNo += 1;
 
-    const lineBefore = await getCodeLineContent({ page }, lineNo);
+    const lineBefore = await getCodeLineContent(page, lineNo);
     expect(lineBefore).toBe(lineText);
 
-    await keyPress({ page }, 'ArrowLeft');
-    await keyPress({ page }, 'ArrowLeft');
-    await keyPress({ page }, 'Enter');
+    await keyPress(page, 'ArrowLeft');
+    await keyPress(page, 'ArrowLeft');
+    await keyPress(page, 'Enter');
 
     const [left, right] = [lineText.slice(0, -2), lineText.slice(-2)];
     const brokenLine = `${left}\n${right}`;
-    const lineAfter = await getCodeLineContent({ page }, lineNo);
+    const lineAfter = await getCodeLineContent(page, lineNo);
     expect(lineAfter).toBe(brokenLine);
   });
 
   test('Enter moves caret to the end', async () => {
     const lineText = '3 + 7';
-    await keyPress({ page }, 'ArrowDown');
-    await createCalculationBlockBelow({ page }, lineText);
+    await keyPress(page, 'ArrowDown');
+    await createCalculationBlockBelow(page, lineText);
 
     lineNo += 1;
 
-    await keyPress({ page }, 'ArrowLeft');
-    await keyPress({ page }, 'ArrowLeft');
+    await keyPress(page, 'ArrowLeft');
+    await keyPress(page, 'ArrowLeft');
     const caretBefore = await getCaretPosition(page);
 
-    await keyPress({ page }, 'Enter');
+    await keyPress(page, 'Enter');
 
     const caretAfter = await getCaretPosition(page);
     expect(caretBefore).toBeDefined();

@@ -20,7 +20,6 @@ test.describe('Loading and snapshot of big notebook', () => {
   let publishedNotebookPage: Page;
   let notebookId: string;
   let workspaceId: string;
-  let link: string;
   let page: Page;
   let context: BrowserContext;
   let incognito: BrowserContext;
@@ -50,12 +49,10 @@ test.describe('Loading and snapshot of big notebook', () => {
   });
 
   test('navigates to notebook and loads it', async () => {
-    await navigateToNotebook({ page }, notebookId);
+    await navigateToNotebook(page, notebookId);
     // some time for the notebook to render
-    await waitForEditorToLoad({ page });
-    expect(await getPadName({ page })).toBe(
-      'Everything, everywhere, all at once'
-    );
+    await waitForEditorToLoad(page);
+    expect(await getPadName(page)).toBe('Everything, everywhere, all at once');
 
     expect(
       await page.$(
@@ -77,15 +74,13 @@ test.describe('Loading and snapshot of big notebook', () => {
 
   test('old-style URLs work and pass on search params', async () => {
     await navigateToNotebookWithClassicUrl(
-      { page },
+      page,
       notebookId,
       '?searchParam=foo'
     );
     // some time for the notebook to render
-    await waitForEditorToLoad({ page });
-    expect(await getPadName({ page })).toBe(
-      'Everything, everywhere, all at once'
-    );
+    await waitForEditorToLoad(page);
+    expect(await getPadName(page)).toBe('Everything, everywhere, all at once');
     expect(new URL(page.url()).searchParams.get('searchParam')).toEqual('foo');
   });
 
@@ -102,9 +97,9 @@ test.describe('Loading and snapshot of big notebook', () => {
 
     await withTestUser({ context: randomUser, page: publishedNotebookPage });
 
-    await navigateToNotebook({ page: publishedNotebookPage }, notebookId);
+    await navigateToNotebook(publishedNotebookPage, notebookId);
 
-    await waitForEditorToLoad({ page: publishedNotebookPage });
+    await waitForEditorToLoad(publishedNotebookPage);
     // make sure screenshot is captured
     expect(publishedNotebookPage).toBeDefined();
   });
@@ -112,7 +107,7 @@ test.describe('Loading and snapshot of big notebook', () => {
   test('a random user can duplicate', async () => {
     await publishedNotebookPage.click('text=Duplicate notebook');
 
-    await waitForEditorToLoad({ page: publishedNotebookPage });
+    await waitForEditorToLoad(publishedNotebookPage);
     await publishedNotebookPage.waitForSelector(
       'text="Everything, everywhere, all at once"'
     );
@@ -125,8 +120,8 @@ test.describe('Loading and snapshot of big notebook', () => {
   test('navigates to published notebook link incognito', async () => {
     publishedNotebookPage = (await incognito.newPage()) as Page;
 
-    await navigateToNotebook({ page: publishedNotebookPage }, notebookId);
-    await waitForEditorToLoad({ page: publishedNotebookPage });
+    await navigateToNotebook(publishedNotebookPage, notebookId);
+    await waitForEditorToLoad(publishedNotebookPage);
     // make sure screenshot is captured
     expect(publishedNotebookPage).toBeDefined();
 

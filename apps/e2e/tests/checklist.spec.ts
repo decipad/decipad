@@ -11,12 +11,9 @@ test.describe('Starter list', () => {
     page = await browser.newPage();
     context = await page.context();
     await setUp({ page, context }, { showChecklist: true });
-    await waitForEditorToLoad(
-      { page },
-      {
-        showChecklist: true,
-      }
-    );
+    await waitForEditorToLoad(page, {
+      showChecklist: true,
+    });
   });
 
   test.afterAll(async () => {
@@ -25,7 +22,7 @@ test.describe('Starter list', () => {
 
   test('checks off the create calculation goal', async () => {
     await page.waitForSelector('text=👋 Welcome to Decipad!');
-    await focusOnBody({ page });
+    await focusOnBody(page);
     // not using createCodeLineBelow() because this is most likely how the user
     // would create a calculation line.
     await page.keyboard.type('/');

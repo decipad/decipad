@@ -1,4 +1,4 @@
-import { BrowserContext, expect, Page, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import { createCalculationBlockBelow } from '../utils/page/Block';
 import {
   focusOnBody,
@@ -10,13 +10,11 @@ test.describe('Results widgets', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
-  let context: BrowserContext;
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    context = await page.context();
-    await goToPlayground({ page });
-    await waitForEditorToLoad({ page });
+    await goToPlayground(page);
+    await waitForEditorToLoad(page);
   });
 
   test.afterAll(async () => {
@@ -24,7 +22,7 @@ test.describe('Results widgets', () => {
   });
 
   test('creates an empty result widget', async () => {
-    await focusOnBody({ page });
+    await focusOnBody(page);
     await page.keyboard.type('/result');
     await page.locator('button >> span >> svg').click();
 
@@ -34,9 +32,9 @@ test.describe('Results widgets', () => {
   });
 
   test('shows the available calculations', async () => {
-    await focusOnBody({ page });
-    await createCalculationBlockBelow({ page }, 'Hello = 5 + 1');
-    await createCalculationBlockBelow({ page }, 'World = 5 + 3');
+    await focusOnBody(page);
+    await createCalculationBlockBelow(page, 'Hello = 5 + 1');
+    await createCalculationBlockBelow(page, 'World = 5 + 3');
 
     await page.locator('[data-testid="result-widget"]').click();
 
@@ -59,11 +57,8 @@ test.describe('Results widgets', () => {
   });
 
   test('doesnt show tables nor formulas on widget dropdown', async () => {
-    await createCalculationBlockBelow(
-      { page },
-      'table = { hello = [1, 2, 3] }'
-    );
-    await createCalculationBlockBelow({ page }, 'f(x) = x + 10');
+    await createCalculationBlockBelow(page, 'table = { hello = [1, 2, 3] }');
+    await createCalculationBlockBelow(page, 'f(x) = x + 10');
 
     await page.locator('[data-testid="result-widget"]').click();
     await page.waitForSelector('button >> span + div >> visible=true');

@@ -4,7 +4,7 @@ import { snapshot, withTestUser } from '../utils/src';
 
 test.describe('Authentication flow', () => {
   test.beforeEach(async ({ page }) => {
-    await setUp({ page });
+    await setUp(page);
   });
 
   test('Should display welcome message', async ({ page }) => {
@@ -34,7 +34,7 @@ test.describe('Authentication flow', () => {
     page,
     context,
   }) => {
-    await setUp({ page });
+    await setUp(page);
     await withTestUser({ page, context });
     await page.goto('/');
     await page.waitForSelector('text=/Workspace/i');

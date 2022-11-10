@@ -21,12 +21,9 @@ test.describe('Duplicating a notebook', () => {
     page = await browser.newPage();
     context = await page.context();
     await setUp({ page, context }, { showChecklist: true });
-    await waitForEditorToLoad(
-      { page },
-      {
-        showChecklist: true,
-      }
-    );
+    await waitForEditorToLoad(page, {
+      showChecklist: true,
+    });
   });
 
   test.afterAll(async () => {
@@ -48,14 +45,14 @@ test.describe('Duplicating a notebook', () => {
 
   test('Can reload', async () => {
     await page.reload();
-    await waitForEditorToLoad({ page });
+    await waitForEditorToLoad(page);
     const lastParagraph = await page.waitForSelector(
       '[data-slate-editor] p >> nth=-2'
     );
     expect(await lastParagraph.textContent()).toBe(
       'this is the third paragraph'
     );
-    await navigateToWorkspacePage({ page });
+    await navigateToWorkspacePage(page);
   });
 
   test('Check if notebook has 4 paragraphs', async () => {
@@ -63,11 +60,11 @@ test.describe('Duplicating a notebook', () => {
     await page.click('text=My notebook titlepad title here');
     await page.waitForSelector('text=this is the third paragraph');
     expect(await page.$$('[data-slate-editor] p')).toHaveLength(4);
-    await navigateToWorkspacePage({ page });
+    await navigateToWorkspacePage(page);
   });
 
   test('Notebook is listed', async () => {
-    const pads = await getPadList({ page });
+    const pads = await getPadList(page);
     await page.waitForSelector('text=My notebook titlepad title here');
     padToCopyIndex = pads.findIndex(
       (pad) => pad.name === 'My notebook titlepad title here'
@@ -78,9 +75,9 @@ test.describe('Duplicating a notebook', () => {
 
   test('It can duplicate a pad', async () => {
     expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
-    await duplicatePad({ page }, padToCopyIndex);
+    await duplicatePad(page, padToCopyIndex);
 
-    const pads = await getPadList({ page });
+    const pads = await getPadList(page);
     await page.waitForSelector('text=Copy of My notebook titlepad title here');
     padCopyIndex = pads.findIndex(
       (pad) =>
@@ -89,65 +86,63 @@ test.describe('Duplicating a notebook', () => {
     );
 
     expect(padCopyIndex).toBeGreaterThanOrEqual(0);
-    await followPad({ page }, padCopyIndex);
-    await waitForEditorToLoad({ page });
+    await followPad(page, padCopyIndex);
+    await waitForEditorToLoad(page);
     await page.waitForSelector('text=Copy of My notebook titlepad title here');
     expect(await page.$$('[data-slate-editor] p')).toHaveLength(4);
-    await navigateToWorkspacePage({ page });
+    await navigateToWorkspacePage(page);
   });
 
   test('Can export a notebook', async () => {
     expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
-    expect(JSON.parse(await exportPad({ page }, padToCopyIndex))).toMatchObject(
-      {
-        children: [
-          {
-            children: [
-              {
-                text: 'Copy of My notebook titlepad title here',
-              },
-            ],
-            type: 'h1',
-            id: expect.any(String),
-          },
-          {
-            children: [
-              {
-                text: 'this is the first paragraph',
-              },
-            ],
-            type: 'p',
-            id: expect.any(String),
-          },
-          {
-            children: [
-              {
-                text: 'this is the second paragraph',
-              },
-            ],
-            type: 'p',
-            id: expect.any(String),
-          },
-          {
-            children: [
-              {
-                text: 'this is the third paragraph',
-              },
-            ],
-            type: 'p',
-            id: expect.any(String),
-          },
-          {
-            children: [
-              {
-                text: '',
-              },
-            ],
-            type: 'p',
-            id: expect.any(String),
-          },
-        ],
-      }
-    );
+    expect(JSON.parse(await exportPad(page, padToCopyIndex))).toMatchObject({
+      children: [
+        {
+          children: [
+            {
+              text: 'Copy of My notebook titlepad title here',
+            },
+          ],
+          type: 'h1',
+          id: expect.any(String),
+        },
+        {
+          children: [
+            {
+              text: 'this is the first paragraph',
+            },
+          ],
+          type: 'p',
+          id: expect.any(String),
+        },
+        {
+          children: [
+            {
+              text: 'this is the second paragraph',
+            },
+          ],
+          type: 'p',
+          id: expect.any(String),
+        },
+        {
+          children: [
+            {
+              text: 'this is the third paragraph',
+            },
+          ],
+          type: 'p',
+          id: expect.any(String),
+        },
+        {
+          children: [
+            {
+              text: '',
+            },
+          ],
+          type: 'p',
+          id: expect.any(String),
+        },
+      ],
+    });
   });
 });

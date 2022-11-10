@@ -1,4 +1,4 @@
-import { BrowserContext, expect, Page, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import {
   focusOnBody,
   goToPlayground,
@@ -11,13 +11,11 @@ test.describe('Writing in the editor', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
-  let context: BrowserContext;
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    context = await page.context();
-    await goToPlayground({ page });
-    await waitForEditorToLoad({ page });
+    await goToPlayground(page);
+    await waitForEditorToLoad(page);
   });
 
   test.afterAll(async () => {
@@ -30,7 +28,7 @@ test.describe('Writing in the editor', () => {
   });
 
   test('allows changing the first paragraph on the body', async () => {
-    await focusOnBody({ page });
+    await focusOnBody(page);
     await page.keyboard.type('this is the content for the first paragraph');
     const firstParagraph = await page.waitForSelector(
       '[data-slate-editor] p >> nth=0'
@@ -94,7 +92,7 @@ test.describe('Writing in the editor', () => {
   });
 
   test('allows to create a new paragraph', async () => {
-    await keyPress({ page }, 'Enter');
+    await keyPress(page, 'Enter');
     expect(await page.$$('[data-slate-editor] p')).toHaveLength(3);
   });
   test('allows to type in the second paragraph', async () => {
@@ -106,7 +104,7 @@ test.describe('Writing in the editor', () => {
   });
 
   test('allows to create even another new paragraph', async () => {
-    await keyPress({ page }, 'Enter');
+    await keyPress(page, 'Enter');
     expect(await page.$$('[data-slate-editor] p')).toHaveLength(4);
   });
   test('allows to type in the third paragraph', async () => {
@@ -121,12 +119,12 @@ test.describe('Writing in the editor', () => {
     const [, p2] = await page.$$('[data-slate-editor] p');
 
     // navigate to the element with flake redundancy
-    await keyPress({ page }, 'ArrowUp');
+    await keyPress(page, 'ArrowUp');
     // navigate to the end with flake redundancy
-    await keyPress({ page }, 'End');
+    await keyPress(page, 'End');
 
     for (let i = 0; i < ' paragraph'.length; i += 1) {
-      await keyPress({ page }, 'Backspace');
+      await keyPress(page, 'Backspace');
     }
     expect(await p2.textContent()).toBe('this is the content for the second');
   });
@@ -141,9 +139,9 @@ test.describe('Writing in the editor', () => {
 
   test('can split a paragraph in two', async () => {
     for (let i = 0; i < 'second para-graph'.length; i += 1) {
-      await keyPress({ page }, 'ArrowLeft');
+      await keyPress(page, 'ArrowLeft');
     }
-    await keyPress({ page }, 'Enter');
+    await keyPress(page, 'Enter');
     expect(await page.$$('[data-slate-editor] p')).toHaveLength(5);
 
     const [, p2, p3] = await page.$$('[data-slate-editor] p');

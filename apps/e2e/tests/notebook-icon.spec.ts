@@ -4,8 +4,8 @@ import { snapshot } from '../utils/src';
 
 test.describe('Icons on the editor title', () => {
   test.beforeEach(async ({ page }) => {
-    await goToPlayground({ page });
-    await waitForEditorToLoad({ page });
+    await goToPlayground(page);
+    await waitForEditorToLoad(page);
   });
 
   test('renders the initial color and icon', async ({ page }) => {
