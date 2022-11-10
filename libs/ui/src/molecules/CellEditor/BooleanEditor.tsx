@@ -1,5 +1,5 @@
-import type { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
+import type { FC, ReactNode } from 'react';
 import { Toggle } from '../../atoms';
 import { p12Medium, p24Bold } from '../../primitives';
 
@@ -32,12 +32,12 @@ export const BooleanEditor: FC<BooleanEditorProps> = ({
   return (
     <div contentEditable={false} css={wrapperStyles}>
       <Toggle
-        active={value !== 'false' && value !== 'no' && value.trim() !== ''}
+        active={value !== 'false' && value.trim() !== ''}
         onChange={(newValue) => onChangeValue(newValue ? 'true' : 'false')}
         parentType={parentType}
       />
       <span css={parentType === 'input' ? p24Bold : p12Medium}>
-        {value === 'true' ? 'On' : 'Off'}
+        {parentType !== 'input' ? '' : value === 'true' ? 'On' : 'Off'}
       </span>
       <div css={hiddenChildrenStyles}>{children}</div>
     </div>
