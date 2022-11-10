@@ -77,6 +77,7 @@ export async function focusOnBody(page: Page) {
 }
 
 export async function keyPress(page: Page, k: string) {
+  await page.waitForTimeout(Timeouts.typing);
   await page.keyboard.press(k);
   await page.waitForTimeout(Timeouts.typing);
 }

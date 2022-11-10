@@ -3,8 +3,10 @@ import { createCalculationBlockBelow } from '../utils/page/Block';
 import {
   focusOnBody,
   goToPlayground,
+  keyPress,
   waitForEditorToLoad,
 } from '../utils/page/Editor';
+import { Timeouts } from '../utils/src';
 
 test.describe('Results widgets', () => {
   test.describe.configure({ mode: 'serial' });
@@ -50,8 +52,9 @@ test.describe('Results widgets', () => {
 
   test('updates the result when calculation changes', async () => {
     await page.locator('text=Hello = 5 + 1').click();
-    await page.keyboard.press('End');
+    await keyPress('End');
     await page.keyboard.type(' + 4');
+    await page.waitForTimeout(Timeouts.typing);
 
     await page.waitForSelector('[data-testid="result-widget"]:has-text("10")');
   });
