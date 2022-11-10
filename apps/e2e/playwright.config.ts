@@ -51,6 +51,14 @@ const config: PlaywrightTestConfig = {
       use: {
         ...devices['Desktop Chrome'],
       },
+      grepInvert: /\.snapshot\./,
+    },
+    {
+      name: 'snapshots',
+      use: {
+        ...devices['Desktop Chrome'],
+      },
+      grep: /\.snapshot\./,
     },
 
     /* Test against mobile viewports. */

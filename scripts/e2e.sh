@@ -23,4 +23,9 @@ services_setup
 
 cd apps/e2e
 
-npx playwright test --retries=5
+npx playwright test --retries=3  --project chromium
+
+if [[ -z "$CI" ]]; then
+  echo "taking snapshots..."
+  npx percy exec -- npx playwright test --retries=1  --project snapshots
+fi
