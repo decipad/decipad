@@ -86,20 +86,20 @@ const config: PlaywrightTestConfig = {
   // outputDir: 'test-results/',
 
   /* Run your local dev server before starting the tests */
-  webServer: [
-    {
-      command: 'nx serve frontend',
-      port: 3000,
-      timeout: 120 * 1000,
-      reuseExistingServer: !process.env.CI,
-    },
-    {
-      command: 'nx serve backend',
-      port: 3333,
-      timeout: 120 * 1000,
-      reuseExistingServer: !process.env.CI,
-    },
-  ],
+  // webServer: [
+  //   {
+  //     command: 'nx serve frontend',
+  //     port: 3000,
+  //     timeout: 120 * 1000,
+  //     reuseExistingServer: !process.env.CI,
+  //   },
+  //   {
+  //     command: 'nx serve backend',
+  //     port: 3333,
+  //     timeout: 120 * 1000,
+  //     reuseExistingServer: !process.env.CI,
+  //   },
+  // ],
 };
 
 export default config;
