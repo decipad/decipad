@@ -1,10 +1,12 @@
-import { FC, useEffect, useState } from 'react';
+import { DragEvent, FC, useCallback, useEffect, useState } from 'react';
 import { SmartCell as UISmartCell } from '@decipad/ui';
 import { useComputer } from '@decipad/react-contexts';
 import { Result } from '@decipad/computer';
 import { EMPTY } from 'rxjs';
+import { useTEditorRef } from '@decipad/editor-types';
 import { SmartProps } from '../DataViewDataLayout';
 import { maybeAggregate } from '../../utils/maybeAggregate';
+import { onDragStartSmartCell } from './onDragStartSmartCell';
 
 export const SmartCell: FC<SmartProps> = ({
   column,
@@ -18,6 +20,7 @@ export const SmartCell: FC<SmartProps> = ({
   subproperties,
 }: SmartProps) => {
   const computer = useComputer();
+  const editor = useTEditorRef();
   const [result, setResult] = useState<Result.Result | null>(null);
 
   const expressionFilter = subproperties
@@ -50,6 +53,15 @@ export const SmartCell: FC<SmartProps> = ({
     return () => sub.unsubscribe();
   }, [computer, expression]);
 
+  const onDragStart = useCallback(
+    (ev: DragEvent) => {
+      expression &&
+        typeof expression === 'string' &&
+        onDragStartSmartCell(editor)(expression)(ev);
+    },
+    [editor, expression]
+  );
+
   return result === null || aggregationType === undefined ? (
     <td />
   ) : (
@@ -61,6 +73,7 @@ export const SmartCell: FC<SmartProps> = ({
       onHover={onHover}
       hover={hover}
       alignRight={alignRight}
+      onDragStart={onDragStart}
     ></UISmartCell>
   );
 };

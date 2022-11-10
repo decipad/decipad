@@ -1,12 +1,14 @@
-import { FC, useCallback } from 'react';
+import { DragEvent, FC, useCallback } from 'react';
 import { css } from '@emotion/react';
 import type { Result } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { ErrorMessage } from '../../atoms';
 import { cssVar, p12Medium, p14Medium } from '../../primitives';
 import { CodeResult } from '../../organisms';
+import { DragHandle } from '../../icons/index';
 
 const smartCellStyles = css(p14Medium, {
+  position: 'relative',
   whiteSpace: 'nowrap',
   textAlign: 'left',
   fontWeight: '700',
@@ -25,6 +27,14 @@ const alignRightStyles = css({
   textAlign: 'right',
 });
 
+const draggableStyles = css({
+  ':hover': {
+    '.drag-handle': {
+      display: 'block',
+    },
+  },
+});
+
 export interface ColumnAggregation {
   type?: Result.Result['type'];
   value?: Result.Result['value'];
@@ -36,6 +46,7 @@ export interface SmartRowProps {
   rowSpan?: number;
   colSpan?: number;
   onHover?: (hover: boolean) => void;
+  onDragStart?: (e: DragEvent) => void;
   hover?: boolean;
   alignRight?: boolean;
 }
@@ -43,6 +54,7 @@ export interface SmartRowProps {
 export function SmartCell({
   result,
   aggregationType,
+  onDragStart,
   rowSpan = 1,
   colSpan = 1,
   onHover = noop,
@@ -63,6 +75,7 @@ export function SmartCell({
     <td
       css={[
         smartCellStyles,
+        onDragStart && draggableStyles,
         hover && hoverCellStyles,
         alignRight && alignRightStyles,
       ]}
@@ -72,6 +85,35 @@ export function SmartCell({
       onMouseOut={onMouseOut}
     >
       <>
+        <div
+          draggable
+          onDragStart={onDragStart}
+          className={onDragStart && 'drag-handle'}
+          css={{
+            display: 'none',
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            zIndex: 2,
+            height: 18,
+            width: 18,
+            borderRadius: 6,
+          }}
+        >
+          <button
+            css={{
+              width: '8px',
+              height: 9,
+              transform: 'translateY(50%)',
+              display: 'block',
+              margin: 'auto',
+              cursor: 'grab',
+            }}
+          >
+            <DragHandle />
+          </button>
+        </div>
+
         <span css={labelStyles}>
           {(aggregationType && `${aggregationType}: `) || null}
         </span>
