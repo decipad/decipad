@@ -364,15 +364,15 @@ export default function Templates() {
                 notebook="https://app.decipad.com"
                 description="Missing"
         /> */}
-              {/* <Card
+              <Card
                 author="Nuno Job"
                 cardColor="--card-green"
-                icon="🤒"
+                icon="🤔"
                 title="A founders guide to pricing your first round"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com"
-                description="Missing"
-      /> */}
+                notebook="https://app.decipad.com/n/A-founders-guide-to-pricing-your-first-round%3AEIfsPUrmoNZDMtGHYuxMW"
+                description="Before you negotiate your first VC round, you might have a simple cap. This Notebook goes over the math and breaks it down"
+      />
               <Card
                 author="Nuno Job"
                 cardColor="--card-yellow"
