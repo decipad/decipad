@@ -52,7 +52,7 @@ test.describe('Results widgets', () => {
 
   test('updates the result when calculation changes', async () => {
     await page.locator('text=Hello = 5 + 1').click();
-    await keyPress('End');
+    await keyPress(page, 'End');
     await page.keyboard.type(' + 4');
     await page.waitForTimeout(Timeouts.typing);
 
