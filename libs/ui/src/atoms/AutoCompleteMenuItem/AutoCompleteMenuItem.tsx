@@ -2,10 +2,11 @@ import { css } from '@emotion/react';
 import { useWindowListener } from '@decipad/react-utils';
 import { FC, useCallback, useRef } from 'react';
 import { noop } from '@decipad/utils';
-import { Calendar, Formula, Number, Table, Text } from '../../icons';
+import { Calendar, Close, Formula, Number, Table, Text } from '../../icons';
 import { setCssVar, cssVar, p14Medium, teal600 } from '../../primitives';
 
 const styles = css({
+  width: '100%',
   display: 'grid',
   gridTemplateColumns: 'auto 1fr',
   alignItems: 'center',
@@ -40,12 +41,16 @@ interface AutoCompleteMenuItemProps {
    */
   readonly focused?: boolean;
   readonly onExecute?: () => void;
+  readonly onRemove?: () => void;
+  readonly dropdown?: boolean;
 }
 export const AutoCompleteMenuItem = ({
   identifier,
   focused,
   type,
   onExecute = noop,
+  onRemove = noop,
+  dropdown = false,
 }: AutoCompleteMenuItemProps): ReturnType<FC> => {
   const itemRef = useRef<HTMLButtonElement>(null);
 
@@ -74,29 +79,42 @@ export const AutoCompleteMenuItem = ({
   }
 
   return (
-    <button
-      role="menuitem"
-      css={styles}
-      onMouseDown={(event) => {
-        onExecute();
-        event.stopPropagation();
-        event.preventDefault();
+    <div
+      css={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
       }}
-      data-focused={focused}
-      ref={itemRef}
     >
-      <span css={iconStyles}>
-        {{
-          number: <Number />,
-          string: <Text />,
-          date: <Calendar />,
-          table: <Table />,
-          function: <Formula />,
-        }[type] || <Number />}
-      </span>
-      <div css={textStyles}>
-        <strong css={css(p14Medium)}>{identifier}</strong>
-      </div>
-    </button>
+      <button
+        role="menuitem"
+        css={styles}
+        onMouseDown={(event) => {
+          onExecute();
+          event.stopPropagation();
+          event.preventDefault();
+        }}
+        data-focused={focused}
+        ref={itemRef}
+      >
+        <span css={iconStyles}>
+          {{
+            number: <Number />,
+            string: <Text />,
+            date: <Calendar />,
+            table: <Table />,
+            function: <Formula />,
+          }[type] || <Number />}
+        </span>
+        <div css={textStyles}>
+          <strong css={css(p14Medium)}>{identifier}</strong>
+        </div>
+      </button>
+      {dropdown && (
+        <div css={{ width: 16, height: 16 }} onClick={onRemove}>
+          <Close />
+        </div>
+      )}
+    </div>
   );
 };

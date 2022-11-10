@@ -44,6 +44,10 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     elementChangeOptions([...element.options, newOption]);
   };
 
+  const removeOption = (removeOptionn: string) => {
+    elementChangeOptions(element.options.filter((n) => n !== removeOptionn));
+  };
+
   const changeOptions = (newOption: string) => {
     insertText(editor, newOption, {
       at: path,
@@ -86,6 +90,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
           }}
           dropdown={true}
           addNew={addOption}
+          removeOption={removeOption}
         />
       )}
     </div>

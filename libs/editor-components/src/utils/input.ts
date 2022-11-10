@@ -173,7 +173,7 @@ const getDropdownElement = () =>
       {
         id: nanoid(),
         type: ELEMENT_DROPDOWN,
-        options: ['50 + 100', 'world'],
+        options: [],
         children: [{ text: 'this is text!' }],
       } as DropdownElement,
     ],

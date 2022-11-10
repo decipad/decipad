@@ -1,4 +1,5 @@
 import { useWindowListener } from '@decipad/react-utils';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { dequal } from 'dequal';
 import {
@@ -98,6 +99,7 @@ export interface AutoCompleteMenuProps {
   readonly result?: string | null;
   readonly dropdown?: boolean;
   readonly addNew?: (newOption: string) => void;
+  readonly removeOption?: (i: string) => void;
 }
 
 export const AutoCompleteMenu = ({
@@ -107,7 +109,8 @@ export const AutoCompleteMenu = ({
   top = true,
   result = '',
   dropdown = false,
-  addNew = () => {},
+  addNew = noop,
+  removeOption = noop,
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const isResult = result !== '';
   const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(
@@ -203,7 +206,7 @@ export const AutoCompleteMenu = ({
   const [addingNew, setAddingNew] = useState(false);
 
   const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
-  return allItems.length ? (
+  return allItems.length || dropdown ? (
     <span css={{ position: 'relative' }} className="test-auto-complete-menu">
       <div
         contentEditable={false}
@@ -225,10 +228,16 @@ export const AutoCompleteMenu = ({
               <AutoCompleteMenuGroup key={i} {...group}>
                 {matchingItems.map(({ ...item }) => (
                   <AutoCompleteMenuItem
+                    dropdown={dropdown}
                     {...item}
                     key={item.identifier}
                     focused={focusedItem === item.identifier}
                     onExecute={() => onExecuteItem?.(item)}
+                    onRemove={() => {
+                      if (dropdown) {
+                        removeOption(item.identifier);
+                      }
+                    }}
                   />
                 ))}
               </AutoCompleteMenuGroup>
@@ -241,6 +250,7 @@ export const AutoCompleteMenu = ({
             onChange={(e) => setNewOption(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
+                e.preventDefault();
                 addNew(newOption);
               }
             }}
