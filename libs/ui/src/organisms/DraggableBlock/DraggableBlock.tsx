@@ -21,7 +21,7 @@ export const draggingOpacity: Opacity = 0.4;
 const horizontalDropLineStyle = css({
   position: 'absolute',
   width: '100%',
-  zIndex: 1,
+  zIndex: 2,
 });
 
 // This positioning puts the dropLine in line with the NewElementLine.
@@ -33,7 +33,7 @@ const verticalDropLineStyle = css({
   width: 'auto',
   height: '100%',
   top: 0,
-  zIndex: 1,
+  zIndex: 2,
 });
 const leftDropLineStyle = css({ left: `-6px` });
 const rightDropLineStyle = css({ right: '-6px' });
@@ -68,6 +68,8 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly showLine?: boolean;
 
   readonly children: ReactNode;
+
+  readonly disableDrag?: boolean;
 }
 export const DraggableBlock = ({
   isSelected = false,
@@ -91,6 +93,8 @@ export const DraggableBlock = ({
 
   blockKind,
   children,
+
+  disableDrag = false,
 
   ...props
 }: DraggableBlockProps): ReturnType<FC> => {
@@ -162,18 +166,20 @@ export const DraggableBlock = ({
             draggableCss,
           ]}
         >
-          <BlockDragHandle
-            menuOpen={menuOpen}
-            isHidden={isHidden}
-            onChangeMenuOpen={setMenuOpen}
-            onPlus={onPlus}
-            onDelete={onDelete}
-            onDuplicate={onDuplicate}
-            onShowHide={onShowHide}
-            showEyeLabel={showEyeLabel}
-            showAddBlock={!isHidden}
-            onCopyHref={onCopyHref}
-          />
+          {!disableDrag && (
+            <BlockDragHandle
+              menuOpen={menuOpen}
+              isHidden={isHidden}
+              onChangeMenuOpen={setMenuOpen}
+              onPlus={onPlus}
+              onDelete={onDelete}
+              onDuplicate={onDuplicate}
+              onShowHide={onShowHide}
+              showEyeLabel={showEyeLabel}
+              showAddBlock={!isHidden}
+              onCopyHref={onCopyHref}
+            />
+          )}
         </div>
         <div
           css={[
