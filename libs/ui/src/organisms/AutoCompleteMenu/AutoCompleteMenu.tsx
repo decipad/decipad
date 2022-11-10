@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 import { AutoCompleteMenuItem } from '../../atoms';
+import { Plus } from '../../icons';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
 
@@ -44,6 +45,9 @@ const footerStyles = css(
     background: cssVar('highlightColor'),
     boxShadow: `0px -1px 0px ${cssVar('strongHighlightColor')}`,
     margin: '0px 0px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
   },
   setCssVar('currentTextColor', cssVar('weakTextColor'))
 );
@@ -241,6 +245,7 @@ export const AutoCompleteMenu = ({
               }
             }}
             placeholder="Type here..."
+            css={footerStyles}
           />
         )}
         {!dropdown ? (
@@ -250,6 +255,9 @@ export const AutoCompleteMenu = ({
           </div>
         ) : (
           <div css={footerStyles} onClick={() => setAddingNew(true)}>
+            <div css={{ width: 20, height: 20 }}>
+              <Plus />
+            </div>
             Add new
           </div>
         )}

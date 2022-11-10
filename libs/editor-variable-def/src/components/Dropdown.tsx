@@ -34,10 +34,14 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const editor = useTPlateEditorState();
   const path = useNodePath(element);
 
-  const test = useElementMutatorCallback(editor, element, 'options');
+  const elementChangeOptions = useElementMutatorCallback(
+    editor,
+    element,
+    'options'
+  );
 
   const addOption = (newOption: string) => {
-    test([...element.options, newOption]);
+    elementChangeOptions([...element.options, newOption]);
   };
 
   const changeOptions = (newOption: string) => {
