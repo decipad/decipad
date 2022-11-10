@@ -23,9 +23,11 @@ services_setup
 
 cd apps/e2e
 
-npx playwright test --retries=3  --project chromium
+npx playwright test --retries=3
 
 if [[ -z "$CI" ]]; then
-  echo "taking snapshots..."
-  npx percy exec -- npx playwright test --retries=1  --project snapshots
+  echo "Percy is not taking snapshots because the CI env var is not defined."
+else
+  echo "Taking snapshots..."
+  npx percy exec -- npx playwright test --retries=1
 fi
