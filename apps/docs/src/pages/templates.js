@@ -451,7 +451,7 @@ export default function Templates() {
                <Card
                 author="Nuno Job"
                 cardColor="--card-green"
-                icon="🤒"
+                icon="🏦"
                 title="How much money do I get on a savings account? Template"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/How-much-money-do-I-get-on-a-savings-account-Template%3AynrEw3tTP1a6MVrUYbM_3"
