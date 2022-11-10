@@ -1,9 +1,14 @@
 import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
 import {
+  ELEMENT_EXCALIDRAW,
+  TExcalidrawElement,
+} from '@udecode/plate-ui-excalidraw';
+import {
+  DEPRECATED_ELEMENT_CODE_BLOCK,
+  DEPRECATED_ELEMENT_TABLE_INPUT,
   ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
-  DEPRECATED_ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_COLUMNS,
   ELEMENT_EVAL,
@@ -22,7 +27,6 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
   ELEMENT_TABLE,
-  DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
   EvalElement,
   InteractiveElement,
@@ -34,11 +38,11 @@ import {
   DataViewHeaderRowElement,
 } from './data-view';
 import {
-  ELEMENT_LIVE_CONNECTION,
-  ELEMENT_IMPORT,
   ELEMENT_DATA_VIEW,
-  ELEMENT_VARIABLE_DEF,
+  ELEMENT_IMPORT,
+  ELEMENT_LIVE_CONNECTION,
   ELEMENT_SMART_REF,
+  ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
 import {
   CaptionElement,
@@ -49,13 +53,13 @@ import {
   VariableDefinitionElement,
 } from './interactive-elements';
 import {
+  DeprecatedTableInputElement,
   TableCaptionElement,
   TableCellElement,
   TableColumnFormulaElement,
   TableElement,
   TableHeaderElement,
   TableHeaderRowElement,
-  DeprecatedTableInputElement,
   TableRowElement,
   TableVariableNameElement,
 } from './table';
@@ -109,6 +113,11 @@ export interface ImageElement extends TImageElement, BaseElement {
 }
 export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
   type: typeof ELEMENT_MEDIA_EMBED;
+  children: [EmptyText];
+}
+
+export interface DrawElement extends TExcalidrawElement, BaseElement {
+  type: typeof ELEMENT_EXCALIDRAW;
   children: [EmptyText];
 }
 
@@ -194,6 +203,7 @@ export type BlockElement =
   // Media
   | ImageElement
   | MediaEmbedElement
+  | DrawElement
   // Code
   | DeprecatedCodeBlockElement
   | CodeLineElement
@@ -243,6 +253,7 @@ export type MyValue = [
     | EvalElement
     | ImageElement
     | MediaEmbedElement
+    | DrawElement
     | CodeLineElement
     | DeprecatedCodeBlockElement
     | UnorderedListElement

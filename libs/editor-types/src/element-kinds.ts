@@ -7,17 +7,18 @@ export {
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_IMAGE,
-  ELEMENT_MEDIA_EMBED,
   ELEMENT_LI,
   ELEMENT_LIC,
   // Inline
   ELEMENT_LINK,
+  ELEMENT_MEDIA_EMBED,
   ELEMENT_OL,
   // Text blocks
   ELEMENT_PARAGRAPH,
   // Lists
   ELEMENT_UL,
 } from '@udecode/plate';
+export { ELEMENT_EXCALIDRAW } from '@udecode/plate-ui-excalidraw';
 
 // Layout
 export const ELEMENT_CALLOUT = 'callout';

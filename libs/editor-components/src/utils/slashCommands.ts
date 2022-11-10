@@ -2,6 +2,7 @@ import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
   ELEMENT_EVAL,
+  ELEMENT_EXCALIDRAW,
   ELEMENT_FETCH,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -13,7 +14,6 @@ import {
   insertBlockOfTypeBelow,
   insertCodeLineBelow,
   insertDividerBelow,
-  insertImageBelow,
   requireBlockParentPath,
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
@@ -101,11 +101,7 @@ export const execute = ({
       insertBlockOfTypeBelow(editor, path, ELEMENT_EVAL);
       break;
     case 'sketch':
-      insertImageBelow(
-        editor,
-        path,
-        'https://media.tenor.com/Aco92NOJhloAAAAd/simple-shrimple.gif'
-      );
+      insertBlockOfTypeBelow(editor, path, ELEMENT_EXCALIDRAW);
       break;
   }
 
