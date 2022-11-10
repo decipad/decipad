@@ -25,7 +25,7 @@ cd apps/e2e
 
 npx playwright test --retries=3
 
-if [[ -z "$CI" ]]; then
+if [[ -z "${CI:-}" ]]; then
   echo "Percy is not taking snapshots because the CI env var is not defined."
 else
   echo "Taking snapshots..."
