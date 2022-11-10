@@ -117,7 +117,6 @@ test.describe('Loading and snapshot of big notebook', () => {
       'text="Everything, everywhere, all at once"'
     );
 
-    await publishedNotebookPage.pause();
     expect(
       await publishedNotebookPage.$$('[data-slate-editor] p')
     ).toHaveLength(30);

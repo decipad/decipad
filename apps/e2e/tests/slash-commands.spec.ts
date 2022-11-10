@@ -25,7 +25,6 @@ test.describe('Loading and snapshot of big notebook', () => {
 
     const linkSelector = 'text=Calculations';
 
-    await page.pause();
     const calculations = await page.$(linkSelector);
     expect(calculations).toBeTruthy();
 
