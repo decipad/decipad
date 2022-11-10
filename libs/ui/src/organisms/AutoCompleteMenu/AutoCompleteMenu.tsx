@@ -92,6 +92,8 @@ export interface AutoCompleteMenuProps {
   readonly onExecuteItem?: (identifier: Identifier) => void;
   readonly top?: boolean;
   readonly result?: string | null;
+  readonly dropdown?: boolean;
+  readonly addNew?: (newOption: string) => void;
 }
 
 export const AutoCompleteMenu = ({
@@ -100,6 +102,8 @@ export const AutoCompleteMenu = ({
   onExecuteItem,
   top = true,
   result = '',
+  dropdown = false,
+  addNew = () => {},
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const isResult = result !== '';
   const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(
@@ -191,6 +195,9 @@ export const AutoCompleteMenu = ({
     }
   }, [isResult, matchingIdentifiers]);
 
+  const [newOption, setNewOption] = useState('');
+  const [addingNew, setAddingNew] = useState(false);
+
   const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
   return allItems.length ? (
     <span css={{ position: 'relative' }} className="test-auto-complete-menu">
@@ -224,10 +231,28 @@ export const AutoCompleteMenu = ({
             ) : null
           )}
         </div>
-        <div css={footerStyles}>
-          Press <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
-          {isResult ? ' select' : ' dismiss'}
-        </div>
+        {dropdown && addingNew && (
+          <input
+            value={newOption}
+            onChange={(e) => setNewOption(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                addNew(newOption);
+              }
+            }}
+            placeholder="Type here..."
+          />
+        )}
+        {!dropdown ? (
+          <div css={footerStyles}>
+            Press <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
+            {isResult ? ' select' : ' dismiss'}
+          </div>
+        ) : (
+          <div css={footerStyles} onClick={() => setAddingNew(true)}>
+            Add new
+          </div>
+        )}
       </div>
     </span>
   ) : null;

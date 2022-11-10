@@ -21,6 +21,7 @@ import {
 } from '@decipad/editor-utils';
 import {
   insertDisplayBelow,
+  insertDropdownBelow,
   insertInputBelow,
   insertSliderInputBelow,
 } from './input';
@@ -68,6 +69,9 @@ export const execute = ({
       break;
     case 'display':
       insertDisplayBelow(editor, path);
+      break;
+    case 'dropdown':
+      insertDropdownBelow(editor, path);
       break;
     case 'table':
       insertTableBelow(editor, path, getAvailableIdentifier);
