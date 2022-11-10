@@ -3,10 +3,10 @@
   "sourceRoot": "apps/e2e/tests",
   "projectType": "application",
   "targets": {
-    "e2e": {
+    "test": {
       "executor": "@nrwl/workspace:run-commands",
       "options": {
-        "jestConfig": "./scripts/e2e.sh"
+        "command": "./scripts/e2e.sh"
       }
     },
     "lint": {
