@@ -27,7 +27,8 @@ export const DataViewColumnHeader: PlateComponent = ({
   const editor = useTEditorRef();
   const [, connectDragSource, connectDragPreview] = useDragColumn(
     editor,
-    element.id
+    element.id,
+    'DataViewColumn'
   );
   const path = getDefined(useNodePath(element));
   const dataView = useMemo(() => {
@@ -38,7 +39,8 @@ export const DataViewColumnHeader: PlateComponent = ({
   const [{ overDirection }, connectDropTarget] = useDropColumn(
     editor,
     dataView,
-    element
+    element,
+    'DataViewColumn'
   );
 
   const availableAggregations = useMemo(

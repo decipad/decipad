@@ -8,6 +8,7 @@ import {
   getHoverDirection,
 } from '@decipad/editor-table';
 import { useDataViewActions } from './useDataViewActions';
+import { ColumnType } from './useDragColumn';
 
 interface CollectedProps {
   isOver: boolean;
@@ -18,7 +19,8 @@ interface CollectedProps {
 export const useDropColumn = (
   editor: MyEditor,
   table: DataViewElement,
-  column: MyElement
+  column: MyElement,
+  columnType: ColumnType = 'TableColumn'
 ) => {
   const { onMoveColumn } = useDataViewActions(editor, table);
   const [timer, setTimer] = useState(0);
@@ -40,7 +42,7 @@ export const useDropColumn = (
 
   return useDrop<DragColumnItem, void, CollectedProps>(
     {
-      accept: 'column',
+      accept: columnType,
       collect: (monitor) => ({
         isOver: monitor.isOver(),
         overDirection:
