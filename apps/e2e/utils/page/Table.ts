@@ -1,4 +1,6 @@
-export async function createTable({ page }) {
+import { Page } from 'playwright';
+
+export async function createTable(page: Page) {
   await page.click('[data-slate-editor] p >> nth=-1');
 
   await page.keyboard.insertText('/table');
@@ -9,77 +11,67 @@ export async function createTable({ page }) {
   await page.waitForSelector('[data-slate-editor] table');
 }
 
-export function tableRowLocator({ page }, line: number) {
+export function tableRowLocator(line: number) {
   const parentType = line === 0 ? 'thead' : 'tbody';
   const lineNumber = line > 0 ? line - 1 : line;
   return `table > ${parentType} > tr:nth-child(${lineNumber + 1})`;
 }
 
-export function tableCellLocator({ page }, line: number, col = 0) {
+export function tableCellLocator(line: number, col = 0) {
   const cellType = line === 0 ? 'th' : 'td';
-  return `${tableRowLocator({ page }, line)} > ${cellType}:nth-child(${
-    col + 2
-  })`;
+  return `${tableRowLocator(line)} > ${cellType}:nth-child(${col + 2})`;
 }
 
-export function tableCellTextLocator({ page }, line: number, col = 0) {
-  return `${tableCellLocator(
-    { page },
-    line,
-    col
-  )} span[data-slate-string="true"]`;
+export function tableCellTextLocator(line: number, col = 0) {
+  return `${tableCellLocator(line, col)} span[data-slate-string="true"]`;
 }
 
 export async function getFromTable(
-  { page },
+  page: Page,
   line: number,
   col = 0,
   formula = false
 ) {
   return page
     .locator(
-      formula
-        ? tableCellLocator({ page }, line, col)
-        : tableCellTextLocator({ page }, line, col)
+      formula ? tableCellLocator(line, col) : tableCellTextLocator(line, col)
     )
     .textContent();
 }
 
-export function clickCell({ page }, line: number, col = 0) {
-  return page.locator(tableCellLocator({ page }, line, col)).click();
+export function clickCell(page: Page, line: number, col = 0) {
+  return page.locator(tableCellLocator(line, col)).click();
 }
 
 export async function writeInTable(
-  { page },
+  page: Page,
   text: string,
   line: number,
   col = 0
 ) {
-  await clickCell({ page }, line, col);
+  await clickCell(page, line, col);
   await page.keyboard.type(text);
 }
 
-export function openRowMenu({ page }, line: number) {
+export function openRowMenu(page: Page, line: number) {
   return page
-    .locator(
-      `${tableRowLocator({ page }, line)} > th > div > button:nth-child(2)`
-    )
+    .locator(`${tableRowLocator(line)} > th > div > button:nth-child(2)`)
     .click();
 }
 
-export function addRow({ page }) {
+export function addRow(page: Page) {
   return page
     .locator('table > tfoot > tr > th > button')
     .click({ force: true });
 }
 
-export async function addColumn({ page }) {
+export async function addColumn(page: Page) {
   await page.locator('button[title="Add Column"]').click({ force: true });
 }
 
-export function openColumnMenu({ page }, col: number) {
+export function openColumnMenu(page: Page, col: number) {
   return page.click(
-    `${tableRowLocator({ page }, 0)} > th:nth-child(${
+    `${tableRowLocator(0)} > th:nth-child(${
       col + 2
     }) button:has-text("Caret down")`
   );

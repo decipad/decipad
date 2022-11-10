@@ -3,7 +3,7 @@ import { readFile } from 'fs/promises';
 import { nanoid } from 'nanoid';
 import os from 'os';
 import path from 'path';
-import { ElementHandle, Page } from 'playwright';
+import { ElementHandle, Page, BrowserContext } from 'playwright';
 import { URL } from 'url';
 import { withTestUser } from '../src/with-test-user';
 
@@ -20,7 +20,7 @@ function isOnWorkspacePage(page: Page | URL): boolean {
   return url.pathname.match(/^\/w\/[^/]+$/) !== null;
 }
 
-export async function navigateToWorkspacePage({ page }) {
+export async function navigateToWorkspacePage(page: Page) {
   if (!isOnWorkspacePage(page as Page)) {
     await page.goto('/');
 
@@ -33,13 +33,18 @@ export async function navigateToWorkspacePage({ page }) {
   await page.waitForSelector('.notebookList > li');
 }
 
-export async function setUp({ page, context }) {
-  await page.goto('/api/auth/signout');
-  await withTestUser({ page, context });
-  await navigateToWorkspacePage({ page });
+interface SetupProps {
+  page: Page;
+  context: BrowserContext;
 }
 
-export async function getPadList({ page }): Promise<PadList> {
+export async function setUp({ page, context }: SetupProps) {
+  await page.goto('/api/auth/signout');
+  await withTestUser({ page, context });
+  await navigateToWorkspacePage(page);
+}
+
+export async function getPadList(page: Page): Promise<PadList> {
   // wait for notebooks to show up
   await page.waitForSelector('//main//li//a//strong');
 
@@ -58,7 +63,7 @@ export async function getPadList({ page }): Promise<PadList> {
   return pads;
 }
 
-function waitForDownload({ page }): Promise<Buffer> {
+function waitForDownload(page: Page): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     try {
       page.once('download', async (download) => {
@@ -76,33 +81,33 @@ function waitForDownload({ page }): Promise<Buffer> {
   });
 }
 
-export async function clickNewPadButton({ page }) {
+export async function clickNewPadButton(page: Page) {
   await page.locator('text=/create notebook/i').click();
 }
 
-export async function removePad({ page }, index = 0) {
+export async function removePad(page: Page, index = 0) {
   await page.click(`//main//li[${index + 1}]//button`);
   const removeButton = (await page.$(`button:has-text("Delete")`))!;
   await Promise.all([page.waitForRequest('/graphql'), removeButton.click()]);
 }
 
-export async function duplicatePad({ page }, index = 0) {
+export async function duplicatePad(page: Page, index = 0) {
   await page.click(`//main//li[${index + 1}]//button`);
   const duplicateButton = (await page.$(`button:has-text("Duplicate")`))!;
   await Promise.all([page.waitForRequest('/graphql'), duplicateButton.click()]);
 }
 
-export async function exportPad({ page }, index = 0): Promise<string> {
+export async function exportPad(page: Page, index = 0): Promise<string> {
   await page.click(`//main//li[${index + 1}]//button`);
   const exportButton = (await page.$(`a:has-text("Export")`))!;
   const [fileContent] = await Promise.all([
-    waitForDownload({ page }),
+    waitForDownload(page),
     exportButton.click(),
   ]);
   return fileContent.toString('utf8');
 }
 
-export async function followPad({ page }, index: number) {
-  const pads = await getPadList({ page });
+export async function followPad(page: Page, index: number) {
+  const pads = await getPadList(page);
   await page.goto(getDefined(pads[index]?.href));
 }

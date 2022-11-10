@@ -71,11 +71,11 @@ test.describe('Calculation Blocks', () => {
 
     await keyPress({ page }, 'ArrowLeft');
     await keyPress({ page }, 'ArrowLeft');
-    const caretBefore = await getCaretPosition({ page });
+    const caretBefore = await getCaretPosition(page);
 
     await keyPress({ page }, 'Enter');
 
-    const caretAfter = await getCaretPosition({ page });
+    const caretAfter = await getCaretPosition(page);
     expect(caretBefore).toBeDefined();
     expect(caretAfter).toBe(caretBefore! + 2);
   });

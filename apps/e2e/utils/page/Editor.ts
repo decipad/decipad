@@ -1,3 +1,4 @@
+import { Page, BrowserContext } from 'playwright';
 import { Timeouts, withTestUser } from '../src';
 import { signOut } from './Home';
 import { navigateToPlayground } from './Playground';
@@ -9,7 +10,7 @@ interface SetupOptions {
 }
 
 export async function waitForEditorToLoad(
-  { page },
+  page: Page,
   options: SetupOptions = { showChecklist: false }
 ) {
   await page.waitForSelector('[data-slate-editor] h1', {
@@ -28,17 +29,25 @@ export async function waitForEditorToLoad(
   await page.locator('[data-slate-editor] h1').click();
 }
 
-export async function setUp({ page, context }, options: SetupOptions = {}) {
-  await signOut({ page });
+interface SetupProps {
+  page: Page;
+  context: BrowserContext;
+}
+
+export async function setUp(
+  { page, context }: SetupProps,
+  options: SetupOptions = {}
+) {
+  await signOut(page);
   const { createAndNavigateToNewPad = true } = options;
   const newUser = await withTestUser({ page, context });
-  await navigateToWorkspacePage({ page });
+  await navigateToWorkspacePage(page);
   if (createAndNavigateToNewPad) {
     await Promise.all([
       page.waitForNavigation({ url: '/n/*' }),
-      clickNewPadButton({ page }),
+      clickNewPadButton(page),
     ]);
-    await waitForEditorToLoad({ page }, options);
+    await waitForEditorToLoad(page, options);
   }
   if (createAndNavigateToNewPad) {
     await page.waitForSelector('[data-slate-editor] h1');
@@ -50,34 +59,34 @@ export async function setUp({ page, context }, options: SetupOptions = {}) {
   return newUser;
 }
 
-export async function goToPlayground({ page }) {
-  await navigateToPlayground({ page });
-  await waitForEditorToLoad({ page });
+export async function goToPlayground(page: Page) {
+  await navigateToPlayground(page);
+  await waitForEditorToLoad(page);
   await page.click('[data-slate-editor] h1');
 }
 
-export async function getPadName({ page }) {
+export async function getPadName(page: Page) {
   await page.waitForSelector('[data-slate-editor] h1');
   const name = await page.$('[data-slate-editor] h1');
   return (await name!.textContent())!.trim();
 }
 
-export async function focusOnBody({ page }) {
+export async function focusOnBody(page: Page) {
   const firstP = await page.waitForSelector('[data-slate-editor] p >> nth=0');
   await firstP.click();
 }
 
-export async function keyPress({ page }, k: string) {
+export async function keyPress(page: Page, k: string) {
   await page.keyboard.press(k);
   await page.waitForTimeout(Timeouts.typing);
 }
 
-export async function navigateToNotebook({ page }, notebookId: string) {
+export async function navigateToNotebook(page: Page, notebookId: string) {
   await page.goto(`/n/pad-title:${notebookId}`);
 }
 
 export async function navigateToNotebookWithClassicUrl(
-  { page },
+  page: Page,
   notebookId: string,
   searchParams = ''
 ) {

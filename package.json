@@ -230,6 +230,7 @@
     "vega": "5.22.1",
     "vega-lib": "4.4.0",
     "vega-lite": "5.6.0",
+    "wait-for-expect": "^3.0.2",
     "web-vitals": "3.0.2",
     "workbox-webpack-plugin": "6.5.4",
     "y-protocols": "1.0.5",

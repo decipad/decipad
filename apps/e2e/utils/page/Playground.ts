@@ -6,7 +6,7 @@ function isOnPlayground(page: Page | URL): boolean {
   return url.pathname.match(/playground/) !== null;
 }
 
-export async function navigateToPlayground({ page }) {
+export async function navigateToPlayground(page: Page) {
   if (!isOnPlayground(page as Page)) {
     await page.goto('/playground');
     if (!isOnPlayground(page as Page)) {
