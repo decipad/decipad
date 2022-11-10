@@ -21,4 +21,6 @@ fi
 
 services_setup
 
+cd apps/e2e
+
 npx playwright test --retries=5

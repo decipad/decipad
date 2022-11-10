@@ -77,8 +77,8 @@ test.describe('Duplicating a notebook', () => {
     expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
     await duplicatePad(page, padToCopyIndex);
 
-    const pads = await getPadList(page);
     await page.waitForSelector('text=Copy of My notebook titlepad title here');
+    const pads = await getPadList(page);
     padCopyIndex = pads.findIndex(
       (pad) =>
         pad.name.toLocaleLowerCase() ===
