@@ -41,10 +41,30 @@ const exalidrawContainerStyles = css({
   },
 });
 
+const excalidrawReadOnlyStyles = css({
+  '.excalidraw': {
+    pointerEvents: 'none',
+  },
+});
+
+//
+// this is a hack, we only write if we get new elements
+// if a user changes an element and that's the last thing
+// the user does, it will not be changed
+//
+// reason for this is that excalidraw is very noisy with updates
+// i suspect its because it doesnt expect so much to be happening
+// around it (i.e. a full editor) but didnt dig in
+//
+let numberOfElements = 0;
+
 const storeChange =
   (saveSketch: (state: ExcalidrawData) => void) =>
-  (elements: any, appState: any) => {
-    saveSketch({ elements, state: appState });
+  (elements: any[], appState: any) => {
+    if (elements.length !== numberOfElements) {
+      numberOfElements = elements.length;
+      saveSketch({ elements, state: appState });
+    }
   };
 
 export const Draw: DrawComponent = ({
@@ -64,11 +84,11 @@ export const Draw: DrawComponent = ({
       draggableCss={drawStyles}
     >
       <ExcalidrawElement
-        css={exalidrawContainerStyles}
+        css={[exalidrawContainerStyles, readOnly && excalidrawReadOnlyStyles]}
         excalidrawProps={{
           onChange: readOnly
             ? noop
-            : _.debounce(storeChange(saveSketch), 10_000),
+            : _.debounce(storeChange(saveSketch), 1_000),
           gridModeEnabled: !readOnly,
           zenModeEnabled: true,
           viewModeEnabled: readOnly,
