@@ -30,7 +30,7 @@ const templateBadge = (
       display: 'flex',
       marginTop: '15px',
       height: '24px',
-      background: '#F5F7FA',
+      backgroundColor: '#fff',
       borderRadius: '4px',
       textAlign: 'center',
       justifyContent: 'center',
@@ -145,12 +145,24 @@ export const Card = ({
               {title}
             </h2>
             <span
+            style={{
+              display: 'flex',
+              marginTop: '5px',
+            }}
+            >
+              <img  style={{
+                width: '24px',
+                height: '24px',
+                marginRight: '5px',
+              }} src="/docs/img/avatars/fabio.png" ></img>
+            <span
               style={{
                 color: '#777E89',
                 fontSize: '13px',
               }}
             >
               by {author}
+            </span>
             </span>
             <span
               style={{

@@ -12,3 +12,9 @@
   position: absolute;
   left: -1.4em;
 }
+
+:root {
+  --avatar-fabio: "../static/avatars/fabio.png";
+  --avatar-giulia: "../static/avatars/giulia.png";
+  --avatar-simao: "../static/avatars/simao.png";
+}
