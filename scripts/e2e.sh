@@ -21,13 +21,6 @@ fi
 
 services_setup
 
+echo "running E2E tests and snapshots..."
 cd apps/e2e
-
-npx playwright test --retries=3
-
-if [[ -z "${CI:-}" ]]; then
-  echo "Percy is not taking snapshots because the CI env var is not defined."
-else
-  echo "Taking snapshots..."
-  npx percy exec -- npx playwright test --retries=1
-fi
+npx percy exec -- npx playwright test --retries=3
