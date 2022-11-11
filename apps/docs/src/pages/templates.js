@@ -222,7 +222,9 @@ export const GridContainer = ({ children }) => {
 
 export default function Templates() {
   return (
-    <>
+    <div class="gallery" style={{
+      backgroundColor: '#f4f6fa',
+    }}>
       <div class="navbar-gallery-wrapper">
         <div class="navbar-gallery">
           <div class="header-gallery">
@@ -816,6 +818,6 @@ export default function Templates() {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
