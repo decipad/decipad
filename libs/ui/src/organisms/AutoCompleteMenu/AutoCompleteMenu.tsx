@@ -8,6 +8,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { AutoCompleteMenuItem } from '../../atoms';
@@ -41,7 +42,7 @@ const footerStyles = css(
     padding: '6px 0px 8px 16px',
     width: '100%',
     bottom: '0px',
-    height: '38px',
+    height: '32px',
     lineHeight: '24px',
     background: cssVar('highlightColor'),
     boxShadow: `0px -1px 0px ${cssVar('strongHighlightColor')}`,
@@ -52,6 +53,17 @@ const footerStyles = css(
   },
   setCssVar('currentTextColor', cssVar('weakTextColor'))
 );
+
+const inputOptionStyles = css(p13Medium, {
+  marginTop: '2px',
+  padding: '6px 6px 6px 8px',
+  width: '100%',
+  height: '32px',
+  backgroundColor: cssVar('highlightColor'),
+  borderRadius: '6px',
+  display: 'flex',
+  alignItems: 'center',
+});
 
 const resultStyles = css({
   display: 'block',
@@ -81,7 +93,7 @@ const styles = (top: boolean) =>
   });
 
 const mainStyles = css({
-  padding: '4px 2px',
+  padding: '6px',
   width: '100%',
 });
 
@@ -204,6 +216,13 @@ export const AutoCompleteMenu = ({
 
   const [newOption, setNewOption] = useState('');
   const [addingNew, setAddingNew] = useState(false);
+  const newOptionRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (addingNew) {
+      newOptionRef.current?.focus();
+    }
+  }, [newOptionRef, addingNew]);
 
   const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
   return allItems.length || dropdown ? (
@@ -243,29 +262,41 @@ export const AutoCompleteMenu = ({
               </AutoCompleteMenuGroup>
             ) : null
           )}
-        </div>
-        {dropdown && addingNew && (
           <input
+            ref={newOptionRef}
             value={newOption}
             onChange={(e) => setNewOption(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
-                e.preventDefault();
                 addNew(newOption);
+                setNewOption('');
+                setAddingNew(false);
               }
             }}
-            placeholder="Type here..."
-            css={footerStyles}
+            placeholder="Type here"
+            css={[
+              inputOptionStyles,
+              !dropdown ||
+                (!addingNew && {
+                  display: 'none',
+                }),
+            ]}
           />
-        )}
+        </div>
         {!dropdown ? (
           <div css={footerStyles}>
             Press <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
             {isResult ? ' select' : ' dismiss'}
           </div>
         ) : (
-          <div css={footerStyles} onClick={() => setAddingNew(true)}>
-            <div css={{ width: 20, height: 20 }}>
+          <div
+            css={footerStyles}
+            onClick={() => {
+              newOptionRef.current?.focus();
+              setAddingNew(true);
+            }}
+          >
+            <div css={{ width: 16, height: 16 }}>
               <Plus />
             </div>
             Add new

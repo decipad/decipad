@@ -11,12 +11,6 @@ const styles = css({
   gridTemplateColumns: 'auto 1fr',
   alignItems: 'center',
   columnGap: '4px',
-  padding: '6px 4px',
-  margin: '2px 0',
-  ':hover, &[data-focused="true"]': {
-    backgroundColor: cssVar('highlightColor'),
-    borderRadius: '6px',
-  },
 });
 
 const iconStyles = css(setCssVar('currentTextColor', teal600.rgb), {
@@ -84,6 +78,11 @@ export const AutoCompleteMenuItem = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
+        padding: '6px',
+        ':hover, &[data-focused="true"]': {
+          backgroundColor: cssVar('highlightColor'),
+          borderRadius: '6px',
+        },
       }}
     >
       <button
@@ -97,21 +96,26 @@ export const AutoCompleteMenuItem = ({
         data-focused={focused}
         ref={itemRef}
       >
-        <span css={iconStyles}>
-          {{
-            number: <Number />,
-            string: <Text />,
-            date: <Calendar />,
-            table: <Table />,
-            function: <Formula />,
-          }[type] || <Number />}
-        </span>
+        {!dropdown && (
+          <span css={iconStyles}>
+            {{
+              number: <Number />,
+              string: <Text />,
+              date: <Calendar />,
+              table: <Table />,
+              function: <Formula />,
+            }[type] || <Number />}
+          </span>
+        )}
         <div css={textStyles}>
           <strong css={css(p14Medium)}>{identifier}</strong>
         </div>
       </button>
       {dropdown && (
-        <div css={{ width: 16, height: 16 }} onClick={onRemove}>
+        <div
+          css={{ width: 16, height: 16, cursor: 'pointer' }}
+          onClick={onRemove}
+        >
           <Close />
         </div>
       )}
