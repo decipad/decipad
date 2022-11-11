@@ -1,5 +1,4 @@
 import { MyEditor, MyElement, DataViewElement } from '@decipad/editor-types';
-import { useEffect, useState } from 'react';
 import { useDrop } from 'react-dnd';
 import {
   ColumnDndDirection,
@@ -13,6 +12,7 @@ import { ColumnType } from './useDragColumn';
 interface CollectedProps {
   isOver: boolean;
   overDirection: ColumnDndDirection;
+  isOverCurrent: boolean;
 }
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
@@ -23,16 +23,6 @@ export const useDropColumn = (
   columnType: ColumnType = 'TableColumn'
 ) => {
   const { onMoveColumn } = useDataViewActions(editor, table);
-  const [timer, setTimer] = useState(0);
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTimer(timer + 1);
-    }, 500);
-
-    return () => {
-      clearInterval(interval);
-    };
-  }, [timer]);
 
   const swapCtx = {
     editor,
@@ -45,6 +35,7 @@ export const useDropColumn = (
       accept: columnType,
       collect: (monitor) => ({
         isOver: monitor.isOver(),
+        isOverCurrent: monitor.isOver({ shallow: true }),
         overDirection:
           (monitor.isOver() &&
             getHoverDirection(editor, { monitor, element: column })) ||
@@ -56,7 +47,6 @@ export const useDropColumn = (
           onMoveColumn(...columns);
         }
       },
-    },
-    [timer] // every 0.5 seconds this reavaluates
+    } // every 0.5 seconds this reavaluates
   );
 };

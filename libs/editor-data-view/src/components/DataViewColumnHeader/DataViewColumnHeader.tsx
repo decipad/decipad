@@ -36,7 +36,7 @@ export const DataViewColumnHeader: PlateComponent = ({
     return getNodeEntry<DataViewElement>(editor, dataViewPath)[0];
   }, [editor, path]);
 
-  const [{ overDirection }, connectDropTarget] = useDropColumn(
+  const [{ overDirection, isOverCurrent }, connectDropTarget] = useDropColumn(
     editor,
     dataView,
     element,
@@ -75,6 +75,7 @@ export const DataViewColumnHeader: PlateComponent = ({
       connectDragPreview={connectDragPreview}
       connectDropTarget={connectDropTarget}
       overDirection={overDirection}
+      isOverCurrent={isOverCurrent}
       alignRight={isCellAlignRight(element.cellType)}
     >
       {children}

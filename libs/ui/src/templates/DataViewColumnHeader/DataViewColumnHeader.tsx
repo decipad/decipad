@@ -26,12 +26,12 @@ export interface DataViewColumnHeaderProps<TAggregation extends string> {
   connectDragPreview?: ConnectDragPreview;
   connectDropTarget?: ConnectDropTarget;
   overDirection?: 'left' | 'right';
+  isOverCurrent?: boolean;
   alignRight?: boolean;
 }
 
 const dataViewColumnHeaderStyles = css({
-  whiteSpace: 'nowrap',
-  position: 'relative',
+  // whiteSpace: 'nowrap',
 });
 
 const dataViewColumnHeaderSelectWrapperStyles = css({
@@ -60,6 +60,7 @@ export function DataViewColumnHeader<TAggregation extends string>({
   connectDragSource,
   connectDropTarget,
   overDirection,
+  isOverCurrent,
   alignRight = false,
 }: DataViewColumnHeaderProps<TAggregation>): ReturnType<FC> {
   const [menuListOpened, setMenuListOpened] = useState(false);
@@ -75,15 +76,24 @@ export function DataViewColumnHeader<TAggregation extends string>({
     alignItems: 'center',
     width: '16px',
   });
+  const borderLeftStyles = css({
+    borderLeft: '1px solid black',
+  });
+
+  const borderRightStyles = css({
+    borderLeft: '1px solid black',
+  });
 
   return (
-    <th {...attributes} css={dataViewColumnHeaderStyles}>
+    <th
+      {...attributes}
+      css={[
+        dataViewColumnHeaderStyles,
+        isOverCurrent && overDirection === 'left' && borderLeftStyles,
+        isOverCurrent && overDirection === 'right' && borderRightStyles,
+      ]}
+    >
       <div ref={connectDropTarget} contentEditable={false}>
-        {overDirection === 'left' && (
-          <div contentEditable={false}>
-            <DropLine variant="inline" />
-          </div>
-        )}
         <div
           ref={connectDragSource}
           // eslint-disable-next-line no-sparse-arrays
@@ -142,11 +152,6 @@ export function DataViewColumnHeader<TAggregation extends string>({
 
           <div>{children}</div>
         </div>
-        {overDirection === 'right' && (
-          <div contentEditable={false}>
-            <DropLine variant="inline" />
-          </div>
-        )}
       </div>
     </th>
   );
