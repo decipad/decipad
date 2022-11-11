@@ -86,7 +86,8 @@ export const Card = ({
           height: '100%',
           display: 'flex',
           justifyContent: 'flex-end',
-        }}*/}
+        }}
+      */}
       >
         {/*
         <div
