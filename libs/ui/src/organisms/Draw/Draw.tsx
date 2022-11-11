@@ -9,7 +9,7 @@ import { css } from '@emotion/react';
 import { ExcalidrawElement } from '@udecode/plate-ui-excalidraw';
 import _ from 'lodash';
 import { ComponentProps, FC, ReactNode } from 'react';
-import { blue300 } from '../../primitives';
+import { blue100, blue300, cssVar } from '../../primitives';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
 
 export const drawStyles = css({
@@ -38,6 +38,9 @@ const exalidrawContainerStyles = css({
   },
   '.excalidraw': {
     '--color-primary': blue300.rgb,
+    '--icon-fill-color': cssVar('normalTextColor'),
+    '--button-gray-1': cssVar('highlightColor'),
+    '--button-gray-2': blue100.rgb,
   },
 });
 
