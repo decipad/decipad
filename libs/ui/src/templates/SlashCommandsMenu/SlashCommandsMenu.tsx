@@ -14,6 +14,7 @@ import {
   TableSlash,
   Result,
   Toggle,
+  Dropdown,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
 
@@ -121,8 +122,8 @@ const groups = [
       {
         command: 'dropdown',
         title: 'Dropdown',
-        description: 'Multiple options',
-        icon: <Result />,
+        description: 'Specify and select from a range of values',
+        icon: <Dropdown />,
         enabled: true,
         extraSearchTerms: ['dropdown', 'droppy', 'select'],
       },
