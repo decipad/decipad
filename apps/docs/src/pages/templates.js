@@ -30,7 +30,7 @@ const templateBadge = (
       display: 'flex',
       marginTop: '15px',
       height: '24px',
-      backgroundColor: '#fff',
+      background: '#F5F7FA',
       borderRadius: '4px',
       textAlign: 'center',
       justifyContent: 'center',
