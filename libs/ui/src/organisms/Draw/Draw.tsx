@@ -54,6 +54,7 @@ export const Draw: DrawComponent = ({
   ...props
 }) => {
   const { children, element } = props;
+  const initialState = element && element.data;
 
   // ExcalidrawProps for all the configuration options
   return (
@@ -71,6 +72,7 @@ export const Draw: DrawComponent = ({
           gridModeEnabled: !readOnly,
           zenModeEnabled: true,
           viewModeEnabled: readOnly,
+          initialData: initialState,
           UIOptions: {
             canvasActions: {
               export: false,

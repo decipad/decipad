@@ -208,7 +208,7 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
         },
         // excalidraw
 
-        '.excalidraw button[aria-label="Menu"], .excalidraw button[aria-label="Undo"], .excalidraw button[aria-label="Redo"], .excalidraw .popover, .excalidraw label.ToolIcon:has(.ToolIcon_lock, .ToolIcon_type_checkbox)':
+        '.excalidraw button[aria-label="Menu"], .excalidraw button[aria-label="Undo"], .excalidraw button[aria-label="Redo"], .excalidraw .popover, .excalidraw label.ToolIcon:has(.ToolIcon_lock, .ToolIcon_type_checkbox, .Shape)':
           {
             display: 'none',
           },
@@ -219,6 +219,7 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
             border: '0',
             backgroundColor: 'transparent',
           },
+        // other stuff
         'body>textarea + div': {
           zIndex: '100 !important',
         },
