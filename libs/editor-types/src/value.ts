@@ -1,6 +1,7 @@
 import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
 import {
   ELEMENT_EXCALIDRAW,
+  ExcalidrawDataState,
   TExcalidrawElement,
 } from '@udecode/plate-ui-excalidraw';
 import {
@@ -119,6 +120,7 @@ export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
 export interface DrawElement extends TExcalidrawElement, BaseElement {
   type: typeof ELEMENT_EXCALIDRAW;
   children: [EmptyText];
+  data?: ExcalidrawData;
 }
 
 // Code
@@ -186,6 +188,11 @@ export interface ColumnsElement extends BaseElement {
 export type EmptyText = {
   text: '';
 };
+export type ExcalidrawData = {
+  elements: ExcalidrawDataState['elements'];
+  state: ExcalidrawDataState['appState'];
+} | null;
+
 export type PlainText = EmptyText | { text: string };
 export type RichText = PlainText & Partial<Record<MarkKind, true>>;
 export type Text = PlainText | RichText;
