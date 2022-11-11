@@ -15,6 +15,8 @@ import {
 import notebookSource from '../__fixtures__/001-notebook';
 
 test.describe('Loading and snapshot of big notebook', () => {
+  test.describe.configure({ mode: 'serial' });
+
   let publishedNotebookPage: Page;
   let notebookId: string;
   let workspaceId: string;

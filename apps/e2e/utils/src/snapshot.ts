@@ -1,14 +1,17 @@
 import percySnapshot from '@percy/playwright';
 import { Page } from 'playwright-core';
 
+const snapshotsTaken = new Set<string>();
+
 export const snapshot = async (
   page: Page,
   name: string,
   options = { mobile: false }
 ): Promise<void> => {
-  if (!process.env.PERCY_TOKEN) {
+  if (!process.env.PERCY_TOKEN || snapshotsTaken.has(name)) {
     return;
   }
+  snapshotsTaken.add(name);
   await page.waitForLoadState('networkidle');
 
   try {
