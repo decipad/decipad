@@ -2,6 +2,7 @@ import { DrawElement, MyElement, PlateComponent } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { ExcalidrawElement } from '@udecode/plate-ui-excalidraw';
 import { ComponentProps, FC, ReactNode } from 'react';
+import { blue300, setCssVar } from '../../primitives';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
 
 export const drawStyles = css({
@@ -23,6 +24,15 @@ type DrawComponent = PlateComponent<{
   readOnly?: boolean;
 }>;
 
+const exalidrawContainerStyles = css({
+  '& > div > div': {
+    height: '400px',
+  },
+  '.excalidraw': {
+    '--color-primary': blue300.rgb,
+  },
+});
+
 export const Draw: DrawComponent = ({
   draggableBlock: Draggable,
   readOnly,
@@ -38,6 +48,7 @@ export const Draw: DrawComponent = ({
       draggableCss={drawStyles}
     >
       <ExcalidrawElement
+        css={exalidrawContainerStyles}
         excalidrawProps={{
           gridModeEnabled: !readOnly,
           zenModeEnabled: true,
