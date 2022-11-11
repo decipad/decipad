@@ -1,14 +1,15 @@
 import {
   DrawElement,
   ExcalidrawData,
+  ExcalidrawElements,
+  ExcalidrawState,
   MyElement,
   PlateComponent,
 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ExcalidrawElement } from '@udecode/plate-ui-excalidraw';
-import _ from 'lodash';
-import { ComponentProps, FC, ReactNode } from 'react';
+import { ComponentProps, FC, ReactNode, useCallback } from 'react';
 import { blue100, blue300, cssVar } from '../../primitives';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
 
@@ -29,7 +30,7 @@ type DrawComponent = PlateComponent<{
     }
   >;
   readOnly?: boolean;
-  saveSketch?: (state: ExcalidrawData) => void;
+  onChange?: (state: ExcalidrawData) => void;
 }>;
 
 const exalidrawContainerStyles = css({
@@ -50,34 +51,24 @@ const excalidrawReadOnlyStyles = css({
   },
 });
 
-//
-// this is a hack, we only write if we get new elements
-// if a user changes an element and that's the last thing
-// the user does, it will not be changed
-//
-// reason for this is that excalidraw is very noisy with updates
-// i suspect its because it doesnt expect so much to be happening
-// around it (i.e. a full editor) but didnt dig in
-//
-let numberOfElements = 0;
-
-const storeChange =
-  (saveSketch: (state: ExcalidrawData) => void) =>
-  (elements: any[], appState: any) => {
-    if (elements.length !== numberOfElements) {
-      numberOfElements = elements.length;
-      saveSketch({ elements, state: appState });
-    }
-  };
-
 export const Draw: DrawComponent = ({
   draggableBlock: Draggable,
   readOnly,
-  saveSketch = noop,
+  onChange = noop,
   ...props
 }) => {
   const { children, element } = props;
   const initialState = element && element.data;
+
+  const onExcalidrawChange = useCallback(
+    (elements: ExcalidrawElements, appState: ExcalidrawState) => {
+      onChange({
+        elements,
+        state: appState,
+      });
+    },
+    [onChange]
+  );
 
   // ExcalidrawProps for all the configuration options
   return (
@@ -89,9 +80,7 @@ export const Draw: DrawComponent = ({
       <ExcalidrawElement
         css={[exalidrawContainerStyles, readOnly && excalidrawReadOnlyStyles]}
         excalidrawProps={{
-          onChange: readOnly
-            ? noop
-            : _.debounce(storeChange(saveSketch), 1_000),
+          onChange: readOnly ? noop : onExcalidrawChange,
           gridModeEnabled: !readOnly,
           zenModeEnabled: true,
           viewModeEnabled: readOnly,

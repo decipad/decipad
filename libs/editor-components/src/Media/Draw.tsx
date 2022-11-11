@@ -9,7 +9,10 @@ import {
 } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { Draw as UIDraw } from '@decipad/ui';
+import { useDebouncedCallback } from 'use-debounce';
 import { DraggableBlock } from '../block-management';
+
+const DEBOUNCE_SAVE_SKETCH_MS = 1_000;
 
 export const Draw: PlateComponent = (props) => {
   const { element } = props;
@@ -17,15 +20,18 @@ export const Draw: PlateComponent = (props) => {
   assertElementType(element, ELEMENT_EXCALIDRAW);
 
   const editor = useTEditorRef();
-
-  const saveSketch = useElementMutatorCallback(editor, element, 'data');
   const readOnly = useIsEditorReadOnly();
+
+  const onChange = useDebouncedCallback(
+    useElementMutatorCallback(editor, element, 'data'),
+    DEBOUNCE_SAVE_SKETCH_MS
+  );
 
   return (
     <UIDraw
       draggableBlock={DraggableBlock}
       readOnly={readOnly}
-      saveSketch={saveSketch}
+      onChange={onChange}
       {...props}
     />
   );

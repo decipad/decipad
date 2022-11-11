@@ -1,8 +1,8 @@
 import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
 import {
   ELEMENT_EXCALIDRAW,
-  ExcalidrawDataState,
   TExcalidrawElement,
+  TExcalidrawProps,
 } from '@udecode/plate-ui-excalidraw';
 import {
   DEPRECATED_ELEMENT_CODE_BLOCK,
@@ -188,9 +188,15 @@ export interface ColumnsElement extends BaseElement {
 export type EmptyText = {
   text: '';
 };
+export type ExcalidrawElements = Parameters<
+  NonNullable<TExcalidrawProps['onChange']>
+>['0'];
+export type ExcalidrawState = Parameters<
+  NonNullable<TExcalidrawProps['onChange']>
+>['1'];
 export type ExcalidrawData = {
-  elements: ExcalidrawDataState['elements'];
-  state: ExcalidrawDataState['appState'];
+  elements: ExcalidrawElements;
+  state: ExcalidrawState;
 } | null;
 
 export type PlainText = EmptyText | { text: string };
