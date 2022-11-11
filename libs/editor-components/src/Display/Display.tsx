@@ -109,13 +109,15 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           // Smart refs are used instead of variable names,
           // and in order to display these properly, we need to get the
           // smart ref name and create a string from this.
-          const text = node.children.reduce((prev, next) => {
-            if (next.type === 'smart-ref') {
-              const varName = computer.getNamesDefined(next.id)[0].name;
-              return prev + varName;
+          let text = '';
+          for (const c of node.children) {
+            if ((c as MyElement)?.type === 'smart-ref') {
+              const varName = computer.getNamesDefined((c as MyElement)?.id)[0]
+                .name;
+              text += varName;
             }
-            return prev + getNodeString(next);
-          }, '');
+            text += getNodeString(c);
+          }
 
           if (text.length === 0) return undefined;
 
