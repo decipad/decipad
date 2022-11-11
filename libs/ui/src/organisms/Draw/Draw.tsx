@@ -6,13 +6,17 @@ import {
 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import { THEME } from '@excalidraw/excalidraw';
 import { ExcalidrawElement } from '@udecode/plate-ui-excalidraw';
 import _ from 'lodash';
 import { ComponentProps, FC, ReactNode } from 'react';
-import { blue100, blue300, cssVar } from '../../primitives';
+import { delay, fromEvent, map } from 'rxjs';
+import { useObservable } from 'rxjs-hooks';
+import { blue200, blue300, cssVar } from '../../primitives';
+import { ALLOW_DARK_THEME_LOCAL_STORAGE_KEY } from '../../utils';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
 
-export const drawStyles = css({
+const drawStyles = css({
   display: 'block',
   width: '100%',
   maxWidth: '100%',
@@ -20,6 +24,9 @@ export const drawStyles = css({
   borderRadius: 8,
   border: 0,
 });
+
+const allowDarkTheme = () =>
+  window.localStorage.getItem(ALLOW_DARK_THEME_LOCAL_STORAGE_KEY) === 'true';
 
 type DrawComponent = PlateComponent<{
   draggableBlock: FC<
@@ -32,7 +39,7 @@ type DrawComponent = PlateComponent<{
   saveSketch?: (state: ExcalidrawData) => void;
 }>;
 
-const exalidrawContainerStyles = css({
+const excalidrawContainerStyles = css({
   '& > div > div': {
     height: '400px',
   },
@@ -40,7 +47,12 @@ const exalidrawContainerStyles = css({
     '--color-primary': blue300.rgb,
     '--icon-fill-color': cssVar('normalTextColor'),
     '--button-gray-1': cssVar('highlightColor'),
-    '--button-gray-2': blue100.rgb,
+    '--button-gray-2': blue200.rgb,
+    '--theme-filter': 'none',
+  },
+  '.excalidraw.theme--dark': {
+    '--default-bg-color': cssVar('backgroundColor'),
+    '--theme-filter': 'none',
   },
 });
 
@@ -79,6 +91,11 @@ export const Draw: DrawComponent = ({
   const { children, element } = props;
   const initialState = element && element.data;
 
+  const darkTheme = useObservable(
+    () => fromEvent(window, 'storage').pipe(delay(0), map(allowDarkTheme)),
+    allowDarkTheme()
+  );
+
   // ExcalidrawProps for all the configuration options
   return (
     <Draggable
@@ -87,7 +104,7 @@ export const Draw: DrawComponent = ({
       draggableCss={drawStyles}
     >
       <ExcalidrawElement
-        css={[exalidrawContainerStyles, readOnly && excalidrawReadOnlyStyles]}
+        css={[excalidrawContainerStyles, readOnly && excalidrawReadOnlyStyles]}
         excalidrawProps={{
           onChange: readOnly
             ? noop
@@ -96,6 +113,7 @@ export const Draw: DrawComponent = ({
           zenModeEnabled: true,
           viewModeEnabled: readOnly,
           initialData: initialState,
+          theme: darkTheme ? THEME.DARK : THEME.LIGHT,
           UIOptions: {
             canvasActions: {
               export: false,
@@ -104,7 +122,7 @@ export const Draw: DrawComponent = ({
               saveToActiveFile: false,
               saveAsImage: false,
               changeViewBackgroundColor: false,
-              theme: false,
+              theme: !darkTheme,
             },
           },
         }}
