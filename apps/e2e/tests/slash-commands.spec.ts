@@ -1,5 +1,5 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
-import { setUp } from '../utils/page/Editor';
+import { keyPress, setUp } from '../utils/page/Editor';
 import { snapshot } from '../utils/src';
 
 test.describe('Loading and snapshot of big notebook', () => {
@@ -18,9 +18,9 @@ test.describe('Loading and snapshot of big notebook', () => {
   });
 
   test('screenshots the slash commands', async () => {
-    await page.keyboard.press('Enter');
+    await keyPress(page, 'Enter');
     await page.keyboard.type('hello world');
-    await page.keyboard.press('Enter');
+    await keyPress(page, 'Enter');
     await page.keyboard.type('/');
 
     const linkSelector = 'text=Calculations';
@@ -32,6 +32,6 @@ test.describe('Loading and snapshot of big notebook', () => {
 
     await snapshot(page as Page, 'Notebook: Slash Command');
 
-    await page.keyboard.press('Backspace');
+    await keyPress(page, 'Backspace');
   });
 });
