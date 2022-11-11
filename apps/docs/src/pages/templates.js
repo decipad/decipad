@@ -1,6 +1,53 @@
 import React from 'react';
 import '../css/custom.css';
 
+const newNotebookBadge = (
+  <div
+    style={{
+      display: 'flex',
+      marginTop: '15px',
+      height: '24px',
+      background: '#F5F7FA',
+      borderRadius: '4px',
+      textAlign: 'center',
+      justifyContent: 'center',
+      alignItems: 'center',
+      fontSize: '12px',
+      padding: '0px 6px',
+      fontWeight: '500',
+      fontSize: '12px',
+      marginLeft: '8px',
+      color: '#4D5664',
+    }}
+  >
+    New
+  </div>
+);
+
+const templateBadge = (
+  <div
+    style={{
+      display: 'flex',
+      marginTop: '15px',
+      height: '24px',
+      background: '#F5F7FA',
+      borderRadius: '4px',
+      textAlign: 'center',
+      justifyContent: 'center',
+      alignItems: 'center',
+      fontSize: '12px',
+      padding: '0px 6px',
+      fontWeight: '500',
+      fontSize: '12px',
+      marginLeft: '8px',
+      fontStyle: 'normal',
+      color: '#4D5664',
+    }}
+  >
+    Template
+  </div>
+);
+
 export const Card = ({
   children,
   title,
@@ -10,6 +57,8 @@ export const Card = ({
   icon,
   author,
   cardColor,
+  newNotebook,
+  template,
 }) => (
   <a
     href={notebook}
@@ -32,10 +81,55 @@ export const Card = ({
       }}
     >
       <div
+      {/*
         style={{
           height: '100%',
-        }}
+          display: 'flex',
+          justifyContent: 'flex-end',
+        }}*/}
       >
+        {/*
+        <div
+          style={{
+            height: '20px',
+            display: 'flex',
+            position: 'absolute',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              padding: '6px',
+              gap: '10px',
+              backgroundColor: '#F5F7FA',
+              borderRadius: '0px 0px 4px 4px',
+              fontWeight: '500',
+              fontSize: '12px',
+              marginRight: '8px',
+            }}
+          >
+            New
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              padding: '6px',
+              gap: '10px',
+              backgroundColor: '#F5F7FA',
+              borderRadius: '0px 0px 4px 4px',
+              fontWeight: '500',
+              fontSize: '12px',
+              marginRight: '12px',
+            }}
+          >
+            Template
+          </div>
+        </div>
+          */}
         <div
           style={{
             padding: '16px',
@@ -78,18 +172,27 @@ export const Card = ({
           <div
             style={{
               display: 'flex',
-              marginTop: '15px',
-              width: '24px',
-              height: '24px',
-              background: `var(${cardColor})`,
-              borderRadius: '4px',
-              textAlign: 'center',
-              justifyContent: 'center',
-              alignItems: 'center',
-              fontSize: '12px',
             }}
           >
-            {icon}
+            <div
+              style={{
+                display: 'flex',
+                marginTop: '15px',
+                width: '24px',
+                height: '24px',
+                background: `var(${cardColor})`,
+                borderRadius: '4px',
+                textAlign: 'center',
+                justifyContent: 'center',
+                alignItems: 'center',
+                fontSize: '12px',
+              }}
+            >
+              {icon}
+            </div>
+            {newNotebook && newNotebookBadge}
+
+            {template && templateBadge}
           </div>
         </div>
       </div>
@@ -233,21 +336,25 @@ export default function Templates() {
             <GridContainer>
               <Card
                 author="Kelly McEttrick"
-                cardColor="--card-yellow"
+                cardColor="--card-blue"
                 icon="✨"
-                title="Performance summary letter. Template"
+                title="Performance summary letter template"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/-Template-Performance-summary-letter-%3AjuzNZDn4zNSqn2Rz14pKn"
                 description="A template for communicating performance-based compensation adjustments"
+                newNotebook
+                template
               />
               <Card
                 author="Kelly McEttrick"
                 cardColor="--card-yellow"
                 icon="📝"
-                title="Offer letter. Template"
+                title="Offer letter template"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/You-re-hired-Offer-Letter%3Am5plUls5fkWflsneZcJNQ"
                 description="A template to send an offer letter, explain stock base compensation and next steps"
+                newNotebook
+                template
               />
               <Card
                 author="Nuno Job"
@@ -317,10 +424,12 @@ export default function Templates() {
                 author="Kelly McEttrick"
                 cardColor="--card-blue"
                 icon="🧾"
-                title="Invoice Template"
+                title="Invoice template"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/Invoice-for-Professional-Services%3AbvG3oSIDSMoZxx5oFHQ4r"
                 description="This notebook showcases how you can create an invoice on Decipad"
+                newNotebook
+                template
               ></Card>
               {/* <Card
                 author="Nuno Job"
@@ -372,7 +481,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/A-founders-guide-to-pricing-your-first-round%3AEIfsPUrmoNZDMtGHYuxMW"
                 description="Before you negotiate your first VC round, you might have a simple cap. This Notebook goes over the math and breaks it down"
-      />
+              />
               <Card
                 author="Nuno Job"
                 cardColor="--card-yellow"
@@ -457,15 +566,17 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/Interest-Rates-How-much-are-they-costing-me-%3AKQ6BCwfuv1ijdQcSmiki7"
                 description="It's important to understand how much of your monthly payment is going to the principal (ie. to repay your owed money) and how much is going to fees and interest"
               />
-               <Card
+              <Card
                 author="Nuno Job"
                 cardColor="--card-green"
                 icon="🏦"
-                title="How much money do I get on a savings account? Template"
+                title="How much money do I get on a savings account?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/How-much-money-do-I-get-on-a-savings-account-Template%3AynrEw3tTP1a6MVrUYbM_3"
                 description="Some institutions pay interest when you open a savings account. Use this template to check how much money you will get after taxes"
-            />
+                newNotebook
+                template
+              />
             </GridContainer>
 
             <br></br>
@@ -630,7 +741,7 @@ export default function Templates() {
               />
         */}
             </GridContainer>
-{/*
+            {/*
             <br></br>
             <h2>Science</h2>
             <GridContainer>
@@ -645,7 +756,7 @@ export default function Templates() {
               />
             </GridContainer>
 */}
-{/*
+            {/*
             <br></br>
             <h2>Kids</h2>
             <GridContainer>
