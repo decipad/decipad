@@ -51,8 +51,10 @@ const excalidrawContainerStyles = css({
     '--theme-filter': 'none',
   },
   '.excalidraw.theme--dark': {
-    '--default-bg-color': cssVar('backgroundColor'),
-    '--theme-filter': 'none',
+    '--theme-filter': 'invert(1)',
+    canvas: {
+      'mix-blend-mode': 'screen',
+    },
   },
 });
 
@@ -121,7 +123,7 @@ export const Draw: DrawComponent = ({
               loadScene: false,
               saveToActiveFile: false,
               saveAsImage: false,
-              changeViewBackgroundColor: false,
+              changeViewBackgroundColor: true,
               theme: !darkTheme,
             },
           },

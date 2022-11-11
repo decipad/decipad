@@ -213,6 +213,11 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
           {
             display: 'none',
           },
+        '.excalidraw main': {
+          backgroundColor: cssVar('backgroundColor'),
+          width: '100%',
+          height: '100%',
+        },
         '.excalidraw div .ToolIcon__icon': {
           width: '32px',
           height: '32px',
