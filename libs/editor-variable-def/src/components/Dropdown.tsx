@@ -80,6 +80,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
           identifiers={dropdownIds}
           onExecuteItem={(i) => {
             changeOptions(i.identifier);
+            setDropdownOpen(false);
           }}
           dropdown={true}
           addNew={addOption}
