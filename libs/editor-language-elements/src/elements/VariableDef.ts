@@ -10,7 +10,7 @@ import { inferType } from '@decipad/parse';
 import { getDefined } from '@decipad/utils';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { InteractiveLanguageElement } from '../types';
-import { parseElementVariableAssignment } from '../utils/parseElementVariableAssignment';
+import { parseElementAsVariableAssignment } from '../utils/parseElementAsVariableAssignment';
 
 export const VariableDef: InteractiveLanguageElement = {
   type: ELEMENT_VARIABLE_DEF,
@@ -26,7 +26,11 @@ export const VariableDef: InteractiveLanguageElement = {
       const variableName = getNodeString(children[0]);
       let expression: string | AST.Expression = getNodeString(children[1]);
 
-      if (element.variant === 'expression') {
+      if (
+        element.variant === 'expression' ||
+        element.variant === 'date' ||
+        element.variant === 'toggle'
+      ) {
         const { type, coerced } = await inferType(computer, expression, {
           type: element.coerceToType,
         });
@@ -40,7 +44,7 @@ export const VariableDef: InteractiveLanguageElement = {
         }
       }
 
-      return [parseElementVariableAssignment(id, variableName, expression)];
+      return parseElementAsVariableAssignment(id, variableName, expression);
     }
   ),
 };

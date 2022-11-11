@@ -1,14 +1,15 @@
 import { Locator } from 'playwright-core';
 import waitForExpect from 'wait-for-expect';
+import { cleanText } from '../utils';
 
 export async function createInputBelow(identifier: string, value: number) {
-  await page.click('[contenteditable] p >> nth=-1');
+  await page.click('[data-slate-editor] p >> nth=-1');
 
   await page.keyboard.insertText('/input');
 
   await waitForExpect(async () =>
     expect(
-      await page.$$('[contenteditable] [role="menuitem"]')
+      await page.$$('[data-slate-editor] [role="menuitem"]')
     ).not.toHaveLength(0)
   );
 
@@ -19,22 +20,22 @@ export async function createInputBelow(identifier: string, value: number) {
 
   await page.keyboard.type(identifier);
 
-  await page.click('div [aria-placeholder="1 km"]');
+  await page.click('div [data-testid="input-widget-name"]');
 
   await page.keyboard.type(value.toString());
 }
 
 export async function createCalculationBlockBelow(decilang: string) {
-  await page.click('[contenteditable] p >> nth=-1');
+  await page.click('[data-slate-editor] p >> nth=-1');
 
-  const { length: numCodeElements } = await page.$$('[contenteditable] code');
+  const { length: numCodeElements } = await page.$$('[data-slate-editor] code');
 
   await page.waitForTimeout(100);
   await page.keyboard.type('=');
 
   await waitForExpect(
     async () =>
-      expect(await page.$$('[contenteditable] code')).toHaveLength(
+      expect(await page.$$('[data-slate-editor] code')).toHaveLength(
         numCodeElements + 1
       ),
     10_000
@@ -43,18 +44,13 @@ export async function createCalculationBlockBelow(decilang: string) {
   await page.keyboard.type(decilang);
 
   await waitForExpect(async () => {
-    const lastCodeLine = await page.$('[contenteditable] code >> nth=-1');
+    const lastCodeLine = await page.$('[data-slate-editor] code >> nth=-1');
     expect(lastCodeLine).toBeDefined();
-
-    const textContent = await lastCodeLine?.textContent();
-    const cleanContent = textContent?.replace(/\uFEFF/g, '');
-
-    expect(cleanContent).toContain(decilang);
   });
 }
 
 export function getCodeLineBlockLocator() {
-  return page.locator('//*[@contenteditable][//code]') as Locator;
+  return page.locator('//*[@data-slate-editor][//code]') as Locator;
 }
 
 export function getCodeLines() {
@@ -66,9 +62,8 @@ export function getResults() {
 }
 
 export async function getCodeLineContent(n: number) {
-  return (await getCodeLines().nth(n).allTextContents())
-    .join()
-    .replace(/\uFEFF/g, '');
+  const lineContent = (await getCodeLines().nth(n).allTextContents()).join();
+  return cleanText(lineContent);
 }
 
 export async function getResult(n: number) {

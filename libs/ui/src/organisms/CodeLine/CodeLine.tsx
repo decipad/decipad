@@ -1,20 +1,22 @@
 import { Result } from '@decipad/computer';
+import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import React, { ComponentProps, ReactNode, useState } from 'react';
-import { useDelayedValue } from '@decipad/react-utils';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
 import {
+  antiwiggle,
   code,
   cssVar,
   p14Medium,
   p14Regular,
   setCssVar,
   smallestDesktop,
+  wiggle,
 } from '../../primitives';
 import { codeBlock } from '../../styles';
-import { isTabularType } from '../../utils';
 import { CodeResultProps } from '../../types';
+import { isTabularType } from '../../utils';
 
 const { lineHeight } = codeBlock;
 
@@ -62,17 +64,21 @@ const codeLineStyles = (
           gridGap: '0 16px',
           // `minmax(0, X)` prevents a grid blowout when code line is made out of huge consecutive text.
           gridTemplate: `
-    "code            inline-res  " 1fr
-    "expanded-res    expanded-res" auto
-    /minmax(0, 66%)  34%
-  `,
+  "code            inline-res  " 1fr
+  "expanded-res    expanded-res" auto
+  /minmax(0, 66%) 1fr
+`,
         }
-      : {}),
+      : {
+          display: 'grid',
+          gridGap: '0 16px',
+          gridTemplateAreas: `"code inline-res"`,
+          gridTemplateColumns: 'minmax(0, 90%) 1fr',
+        }),
   });
 
 const inlineStyles = css({
   gridArea: 'inline-res',
-
   maxWidth: '100%',
   display: 'flex',
   justifySelf: 'end',
@@ -114,6 +120,14 @@ const placeholderStyles = css(codeStyles, {
 
 const inlineResultStyles = css(p14Regular, {
   ':empty': { display: 'none' },
+  ':hover': {
+    animation: `${antiwiggle} 0.5s ease-in-out`,
+  },
+
+  ':hover:after': {
+    backgroundColor: 'blue',
+    animation: `${wiggle} 0.5s ease-in-out`,
+  },
 
   overflow: 'hidden',
   textOverflow: 'ellipsis',

@@ -4,7 +4,7 @@ import { dropLineWidth } from '../../styles/drop-line';
 
 const dropLineCommonStyles = css({
   backgroundColor: blue300.rgb,
-  zIndex: 1,
+  zIndex: 2,
 });
 
 const dropLineBlockStyles = css({
@@ -21,6 +21,8 @@ const dropLineTableStyles = css({
 const dropLineVerticalStyles = css({
   position: 'absolute',
   height: '100%',
+  left: '0',
+  top: '0',
   width: `${dropLineWidth}px`,
 });
 

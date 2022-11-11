@@ -17,9 +17,9 @@ export {
   identifierRegExpGlobal,
   InferError,
   isExpression,
-  parseOneBlock,
-  parseOneStatement,
-  parseOneExpression,
+  parseBlockOrThrow,
+  parseStatementOrThrow,
+  parseExpressionOrThrow,
   parseStatement,
   parseExpression,
   parseBlock,
@@ -42,13 +42,15 @@ export {
   isStatement,
 } from '@decipad/language';
 
-export { isSyntaxError, isBracketError, hasBracketError } from './utils';
+export {
+  isSyntaxError,
+  isBracketError,
+  hasBracketError,
+  identifiedErrorToMessage,
+  isTypeError,
+} from './utils';
 
-export type {
-  AutocompleteName,
-  ErrSpec,
-  InjectableExternalData,
-} from '@decipad/language';
+export type { AutocompleteName, ErrSpec } from '@decipad/language';
 export * from './computer';
 
 export * from './reporting';

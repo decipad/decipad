@@ -106,6 +106,7 @@ const actionWrapperStyles = css({
 type NotebookListItemProps = {
   readonly id: string;
   readonly name: string;
+  readonly creationDate?: Date;
 
   readonly actionsOpen?: boolean;
   readonly onExport?: () => void;
@@ -118,13 +119,14 @@ type NotebookListItemProps = {
 export const NotebookListItem = ({
   id,
   name,
+  creationDate,
   actionsOpen = false,
   toggleActionsOpen = noop,
   onDuplicate = noop,
   onDelete = noop,
   onExport = noop,
   icon = 'Rocket',
-  iconColor = 'Catskill',
+  iconColor = 'Sulu',
 }: NotebookListItemProps): ReturnType<FC> => {
   const Icon = icons[icon];
 
@@ -142,7 +144,11 @@ export const NotebookListItem = ({
           {name || 'My notebook title'}
         </strong>
         <div css={[actionsStyles]}>
-          <IconButton roundedSquare onClick={toggleActionsOpen}>
+          <IconButton
+            roleDescription="open menu"
+            roundedSquare
+            onClick={toggleActionsOpen}
+          >
             <icons.Ellipsis />
           </IconButton>
         </div>
@@ -151,6 +157,7 @@ export const NotebookListItem = ({
         <div css={actionWrapperStyles}>
           <NotebookListItemActions
             href={href}
+            creationDate={creationDate}
             onDuplicate={onDuplicate}
             onDelete={onDelete}
             onExport={onExport}

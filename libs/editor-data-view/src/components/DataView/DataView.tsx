@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { DraggableBlock } from '@decipad/editor-components';
 import {
   ELEMENT_DATA_VIEW,
@@ -16,6 +16,7 @@ import {
   DataViewMenu,
 } from '@decipad/ui';
 import { AutocompleteName } from '@decipad/computer';
+import { useEditorStylesContext } from '@decipad/react-contexts';
 import { DataViewData } from '../DataViewData';
 import { useDataView } from '../../hooks';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
@@ -56,14 +57,18 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
 
   const wideTable = (sortedColumns?.[0].length || 0) >= WIDE_MIN_COL_COUNT;
 
+  const { color: defaultColor } = useEditorStylesContext();
+
+  const onBlockDelete = useCallback(() => {
+    setDeleted(true);
+    onDelete();
+  }, [onDelete]);
+
   return !deleted ? (
     <DraggableBlock
       element={element}
       blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
-      onDelete={() => {
-        setDeleted(true);
-        onDelete();
-      }}
+      onDelete={onBlockDelete}
       {...attributes}
     >
       <UIDataView
@@ -73,7 +78,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         onChangeIcon={saveIcon}
         onChangeColor={saveColor}
         icon={(element.icon ?? 'Table') as UserIconKey}
-        color={(element.color ?? 'Catskill') as AvailableSwatchColor}
+        color={(element.color ?? defaultColor) as AvailableSwatchColor}
         data={
           (sortedColumns && (
             <DataViewData
@@ -82,7 +87,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
               values={sortedColumns[2]}
               types={sortedColumns[1]}
               aggregationTypes={selectedAggregationTypes}
-              collapsedGroups={element.collapsedGroups || []}
+              collapsedGroups={element.collapsedGroups}
               onChangeCollapsedGroups={saveCollapsedGroups}
             />
           )) ||

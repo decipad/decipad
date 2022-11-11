@@ -3,6 +3,7 @@ import { ComponentProps } from 'react';
 import { Link, MenuItem, MenuSeparator } from '../../atoms';
 import { HelpButton, MenuList } from '../../molecules';
 import { p12Regular, p14Medium, setCssVar } from '../../primitives';
+import { hideOnPrint } from '../../styles/editor-layout';
 
 const menuItemWrapperStyles = css({
   display: 'flex',
@@ -16,10 +17,11 @@ const menuItemSmallTextStyles = css(
   setCssVar('normalTextColor', 'weakerTextColor')
 );
 
-const triggerStyles = css({
+const helpMenuStyles = css({
   position: 'fixed',
   bottom: '16px',
   right: '16px',
+  zIndex: 2,
 });
 
 const linkStyles = css({
@@ -42,7 +44,9 @@ const CustomMenuItem = ({
   const children = (
     <div css={menuItemWrapperStyles}>
       <span css={p14Medium}>{title}</span>
-      <small css={menuItemSmallTextStyles}>{description}</small>
+      {description !== undefined && (
+        <small css={menuItemSmallTextStyles}>{description}</small>
+      )}
     </div>
   );
   return (
@@ -76,7 +80,7 @@ export const HelpMenu = ({
       root
       dropdown
       trigger={
-        <div css={triggerStyles}>
+        <div css={[helpMenuStyles, hideOnPrint]}>
           <HelpButton />
         </div>
       }
@@ -85,8 +89,8 @@ export const HelpMenu = ({
     >
       <CustomMenuItem
         to={docsUrl}
-        title="Help content"
-        description="Explore the Decipad Docs"
+        title="Help Center"
+        description="Documentation and tutorials"
       />
       <CustomMenuItem
         onSelect={onSelectSupport}
@@ -99,7 +103,7 @@ export const HelpMenu = ({
         description="Ask or share in the community"
       />
       <MenuSeparator />
-      <CustomMenuItem to={feedbackUrl} title="Share feedback" />
+      <CustomMenuItem to={feedbackUrl} title="Share Feedback" />
     </MenuList>
   );
 };

@@ -6,7 +6,7 @@ import { snapshot, withTestUser } from './utils';
 waitForExpect.defaults.interval = 1000;
 let link: string;
 
-describe('notebook share', () => {
+describe('notebook publish', () => {
   beforeAll(setUp);
 
   test('screenshots the slash commands', async () => {
@@ -20,24 +20,25 @@ describe('notebook share', () => {
       return expect(calculations).toBeTruthy();
     });
 
-    expect(await page.$$('[contenteditable] p')).toHaveLength(2);
+    expect(await page.$$('[data-slate-editor] p')).toHaveLength(2);
 
     await snapshot(page as Page, 'Notebook: Slash Command');
 
     await page.keyboard.press('Backspace');
   });
 
-  test('click share button and extract text', async () => {
-    const linkSelector = 'text=//n/hello-world/';
-    await page.click('text=share');
-    await page.click('[aria-roledescription="enable sharing"]');
+  test('click publish button and extract text', async () => {
+    await page.waitForTimeout(1000);
+    await page.click('text=Publish');
+    await page.click('[aria-roledescription="enable publishing"]');
 
+    const linkSelector = 'text=//n/My-notebook-titlehello-world/';
     await page.waitForSelector(linkSelector);
 
     link = await page.innerText(linkSelector);
     expect(link.length).toBeGreaterThan(0);
 
-    await snapshot(page as Page, 'Notebook: Share Popover');
+    await snapshot(page as Page, 'Notebook: Publish Popover');
   }, 60000);
 
   let otherUserPage: Page;
@@ -53,19 +54,19 @@ describe('notebook share', () => {
 
     await otherUserPage.waitForSelector('text=hello world');
     await waitForExpect(async () =>
-      expect(await otherUserPage.$$('[contenteditable] p')).toHaveLength(2)
+      expect(await otherUserPage.$$('[data-slate-editor] p')).toHaveLength(2)
     );
   });
 
   test('the other user can duplicate', async () => {
     await otherUserPage.click('text=Duplicate notebook');
-    await otherUserPage.click('text=Copy of hello world');
+    await otherUserPage.click('text=My notebook titlehello world');
 
     await waitForEditorToLoad(otherUserPage);
     await otherUserPage.waitForSelector('text=hello world');
 
     await waitForExpect(async () =>
-      expect(await otherUserPage.$$('[contenteditable] p')).toHaveLength(2)
+      expect(await otherUserPage.$$('[data-slate-editor] p')).toHaveLength(2)
     );
   }, 60000);
 
@@ -79,7 +80,9 @@ describe('notebook share', () => {
 
     await incognitoUserPage.waitForSelector('text=hello world');
     await waitForExpect(async () =>
-      expect(await incognitoUserPage.$$('[contenteditable] p')).toHaveLength(2)
+      expect(await incognitoUserPage.$$('[data-slate-editor] p')).toHaveLength(
+        2
+      )
     );
   });
 });

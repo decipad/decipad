@@ -1,6 +1,7 @@
-import { FC, useState, useEffect } from 'react';
-import { BehaviorSubject } from 'rxjs';
-import { useTEditorState } from '@decipad/editor-types';
+import { FC, useState, useEffect, useCallback } from 'react';
+import { BehaviorSubject, debounceTime } from 'rxjs';
+import { useTPlateEditorState } from '@decipad/editor-types';
+import { useIsOffline } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { NotebookState as UINotebookState } from '@decipad/ui';
 
@@ -8,25 +9,33 @@ interface NotebookStateProps {
   isSavedRemotely: BehaviorSubject<boolean>;
 }
 
+// In milliseconds
+const DEBOUNCE_TIME = 2000;
+
 export const NotebookState: FC<NotebookStateProps> = ({ isSavedRemotely }) => {
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(true);
 
   useEffect(() => {
-    const sub = isSavedRemotely.subscribe((newSaved) => setSaved(newSaved));
+    const sub = isSavedRemotely
+      .pipe(debounceTime(DEBOUNCE_TIME))
+      .subscribe((newSaved) => setSaved(newSaved));
     return () => sub.unsubscribe();
   }, [isSavedRemotely]);
 
-  const editor = useTEditorState();
+  // State editor because this component needs to re-render on state changes.
+  const editor = useTPlateEditorState();
   const readOnly = useIsEditorReadOnly();
 
   const canUndo = !!editor.undoManager?.canUndo?.();
   const canRedo = !!editor.undoManager?.canRedo?.();
 
-  const revertChanges = () => {
+  const revertChanges = useCallback(() => {
     while (editor.undoManager?.canUndo?.()) {
       editor.undo();
     }
-  };
+  }, [editor]);
+
+  const { isOffline } = useIsOffline();
 
   return (
     <UINotebookState
@@ -37,6 +46,7 @@ export const NotebookState: FC<NotebookStateProps> = ({ isSavedRemotely }) => {
       canRedo={canRedo}
       readOnly={readOnly}
       saved={saved}
+      isOffline={isOffline}
     />
   );
 };

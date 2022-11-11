@@ -151,6 +151,7 @@ export const VariableEditor = ({
   ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
+
   const Icon = useMemo(
     () => (type && getTypeIcon(type, true)) ?? Virus,
     [type]
@@ -215,7 +216,7 @@ export const VariableEditor = ({
             </div>
           </>
         </div>
-        {menuProps.variant !== 'display' && (
+        {menuProps.variant !== 'display' && childrenArray.length > 1 && (
           <CellEditor
             type={type}
             value={value}
