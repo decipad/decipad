@@ -5,10 +5,10 @@ import {
   useTPlateEditorState,
 } from '@decipad/editor-types';
 import { useElementMutatorCallback, useNodePath } from '@decipad/editor-utils';
-import { AutoCompleteMenu, cssVar } from '@decipad/ui';
+import { AutoCompleteMenu, WidgetDisplay } from '@decipad/ui';
 import { insertText } from '@udecode/plate';
 import { Identifier } from 'libs/ui/src/organisms/AutoCompleteMenu/AutoCompleteMenu';
-import { Caret } from 'libs/ui/src/icons';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_DROPDOWN) {
@@ -24,6 +24,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
 
   const editor = useTPlateEditorState();
   const path = useNodePath(element);
+  const readOnly = useIsEditorReadOnly();
 
   const elementChangeOptions = useElementMutatorCallback(
     editor,
@@ -56,32 +57,13 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
 
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
-      <div
-        css={{
-          width: '100%',
-          borderRadius: 8,
-          padding: '0px 6px 0px 8px',
-          fontSize: 24,
-          minHeight: 44,
-          height: '100%',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          transition: 'all 0.2s ease-in-out',
-          ...(dropdownOpen && { backgroundColor: cssVar('highlightColor') }),
-          border: `1px solid ${cssVar('strongerHighlightColor')}`,
-          ':hover': {
-            backgroundColor: cssVar('highlightColor'),
-          },
-          cursor: 'pointer',
-        }}
-        onClick={() => setDropdownOpen(!dropdownOpen)}
+      <WidgetDisplay
+        openMenu={dropdownOpen}
+        setOpenMenu={setDropdownOpen}
+        readOnly={readOnly}
       >
         {children}
-        <div css={{ width: 20, height: 20 }}>
-          <Caret variant={dropdownOpen ? 'up' : 'down'} color="normal" />
-        </div>
-      </div>
+      </WidgetDisplay>
       {dropdownOpen && (
         <AutoCompleteMenu
           top={false}

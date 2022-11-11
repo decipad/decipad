@@ -5,6 +5,22 @@ import { noop } from '@decipad/utils';
 import { Calendar, Close, Formula, Number, Table, Text } from '../../icons';
 import { setCssVar, cssVar, p14Medium, teal600 } from '../../primitives';
 
+const wrapperStyles = (focused: boolean) =>
+  css({
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '6px',
+    ':hover': {
+      backgroundColor: cssVar('highlightColor'),
+      borderRadius: '6px',
+    },
+    ...(focused && {
+      backgroundColor: cssVar('highlightColor'),
+      borderRadius: '6px',
+    }),
+  });
+
 const styles = css({
   width: '100%',
   display: 'grid',
@@ -40,8 +56,8 @@ interface AutoCompleteMenuItemProps {
 }
 export const AutoCompleteMenuItem = ({
   identifier,
-  focused,
   type,
+  focused = false,
   onExecute = noop,
   onRemove = noop,
   dropdown = false,
@@ -73,18 +89,7 @@ export const AutoCompleteMenuItem = ({
   }
 
   return (
-    <div
-      css={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '6px',
-        ':hover, &[data-focused="true"]': {
-          backgroundColor: cssVar('highlightColor'),
-          borderRadius: '6px',
-        },
-      }}
-    >
+    <div css={wrapperStyles(focused)}>
       <button
         role="menuitem"
         css={styles}
@@ -93,7 +98,6 @@ export const AutoCompleteMenuItem = ({
           event.stopPropagation();
           event.preventDefault();
         }}
-        data-focused={focused}
         ref={itemRef}
       >
         {!dropdown && (

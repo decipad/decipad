@@ -276,10 +276,9 @@ export const AutoCompleteMenu = ({
             placeholder="Type here"
             css={[
               inputOptionStyles,
-              !dropdown ||
-                (!addingNew && {
-                  display: 'none',
-                }),
+              !(dropdown && addingNew) && {
+                display: 'none',
+              },
             ]}
           />
         </div>
