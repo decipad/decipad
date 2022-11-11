@@ -8,6 +8,7 @@ import { useElementMutatorCallback, useNodePath } from '@decipad/editor-utils';
 import { AutoCompleteMenu, cssVar } from '@decipad/ui';
 import { insertText } from '@udecode/plate';
 import { Identifier } from 'libs/ui/src/organisms/AutoCompleteMenu/AutoCompleteMenu';
+import { Caret } from 'libs/ui/src/icons';
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_DROPDOWN) {
@@ -68,6 +69,9 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         onClick={() => setDropdownOpen(!dropdownOpen)}
       >
         {children}
+        <div css={{ width: 20, height: 20 }}>
+          <Caret variant={dropdownOpen ? 'up' : 'down'} color="normal" />
+        </div>
       </div>
       {dropdownOpen && (
         <AutoCompleteMenu
