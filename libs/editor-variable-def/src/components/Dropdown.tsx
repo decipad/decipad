@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ELEMENT_DROPDOWN,
   PlateComponent,
@@ -31,19 +31,28 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     'options'
   );
 
-  const addOption = (newOption: string) => {
-    elementChangeOptions([...element.options, newOption]);
-  };
+  const addOption = useCallback(
+    (newOption: string) => {
+      elementChangeOptions([...element.options, newOption]);
+    },
+    [element.options, elementChangeOptions]
+  );
 
-  const removeOption = (removeOptionn: string) => {
-    elementChangeOptions(element.options.filter((n) => n !== removeOptionn));
-  };
+  const removeOption = useCallback(
+    (removeOptionn: string) => {
+      elementChangeOptions(element.options.filter((n) => n !== removeOptionn));
+    },
+    [element.options, elementChangeOptions]
+  );
 
-  const changeOptions = (newOption: string) => {
-    insertText(editor, newOption, {
-      at: path,
-    });
-  };
+  const changeOptions = useCallback(
+    (newOption: string) => {
+      insertText(editor, newOption, {
+        at: path,
+      });
+    },
+    [editor, path]
+  );
 
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
