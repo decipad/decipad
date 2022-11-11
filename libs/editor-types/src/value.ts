@@ -1,10 +1,5 @@
 import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
 import {
-  ELEMENT_EXCALIDRAW,
-  TExcalidrawElement,
-  TExcalidrawProps,
-} from '@udecode/plate-ui-excalidraw';
-import {
   DEPRECATED_ELEMENT_CODE_BLOCK,
   DEPRECATED_ELEMENT_TABLE_INPUT,
   ElementKind,
@@ -64,6 +59,19 @@ import {
   TableRowElement,
   TableVariableNameElement,
 } from './table';
+import {
+  DrawElement,
+  ExcalidrawElements,
+  ExcalidrawState,
+  ExcalidrawData,
+} from './draw';
+
+export type {
+  DrawElement,
+  ExcalidrawElements,
+  ExcalidrawState,
+  ExcalidrawData,
+};
 
 // Defining specific elements
 
@@ -115,12 +123,6 @@ export interface ImageElement extends TImageElement, BaseElement {
 export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
   type: typeof ELEMENT_MEDIA_EMBED;
   children: [EmptyText];
-}
-
-export interface DrawElement extends TExcalidrawElement, BaseElement {
-  type: typeof ELEMENT_EXCALIDRAW;
-  children: [EmptyText];
-  data?: ExcalidrawData;
 }
 
 // Code
@@ -188,17 +190,6 @@ export interface ColumnsElement extends BaseElement {
 export type EmptyText = {
   text: '';
 };
-export type ExcalidrawElements = Parameters<
-  NonNullable<TExcalidrawProps['onChange']>
->['0'];
-export type ExcalidrawState = Parameters<
-  NonNullable<TExcalidrawProps['onChange']>
->['1'];
-export type ExcalidrawData = {
-  elements: ExcalidrawElements;
-  state: ExcalidrawState;
-} | null;
-
 export type PlainText = EmptyText | { text: string };
 export type RichText = PlainText & Partial<Record<MarkKind, true>>;
 export type Text = PlainText | RichText;
