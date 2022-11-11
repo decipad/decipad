@@ -23,6 +23,10 @@ type DrawComponent = PlateComponent<{
   readOnly?: boolean;
 }>;
 
+const exalidrawContainerStyles = css({
+  height: '200px',
+});
+
 export const Draw: DrawComponent = ({
   draggableBlock: Draggable,
   readOnly,
@@ -38,6 +42,7 @@ export const Draw: DrawComponent = ({
       draggableCss={drawStyles}
     >
       <ExcalidrawElement
+        css={exalidrawContainerStyles}
         excalidrawProps={{
           gridModeEnabled: !readOnly,
           zenModeEnabled: true,

@@ -207,9 +207,12 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
           },
         },
         // excalidraw
-        'div.App-bottom-bar > div > footer > div > button:nth-child(1)': {
-          display: 'none',
-        },
+
+        '.excalidraw button[aria-label="Menu"], .excalidraw button[aria-label="Undo"], .excalidraw button[aria-label="Redo"], .excalidraw .popover, .excalidraw label.ToolIcon:has(.ToolIcon_lock, .ToolIcon_type_checkbox)':
+          {
+            display: 'none',
+          },
+
         'div.App-bottom-bar > div.Island, div.App-bottom-bar > div.Island > footer.App-toolbar':
           {
             boxShadow: 'none',
