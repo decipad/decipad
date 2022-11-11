@@ -206,7 +206,16 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
             display: 'none',
           },
         },
-
+        // excalidraw
+        'div.App-bottom-bar > div > footer > div > button:nth-child(1)': {
+          display: 'none',
+        },
+        'div.App-bottom-bar > div.Island, div.App-bottom-bar > div.Island > footer.App-toolbar':
+          {
+            boxShadow: 'none',
+            border: '0',
+            backgroundColor: 'transparent',
+          },
         'body>textarea + div': {
           zIndex: '100 !important',
         },

@@ -3,18 +3,12 @@ import { css } from '@emotion/react';
 import { ExcalidrawElement } from '@udecode/plate-ui-excalidraw';
 import { ComponentProps, FC, ReactNode } from 'react';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
-import { draggableStyles } from '../MediaEmbed/styles';
-
-const outerDrawStyles = css({ maxHeight: '100px' });
 
 export const drawStyles = css({
   display: 'block',
-  paddingLeft: '0',
-  paddingRight: '0',
   width: '100%',
   maxWidth: '100%',
   cursor: 'pointer',
-  objectFit: 'cover',
   borderRadius: 8,
   border: 0,
 });
@@ -38,22 +32,31 @@ export const Draw: DrawComponent = ({
 
   // ExcalidrawProps for all the configuration options
   return (
-    <div css={outerDrawStyles}>
-      <Draggable
-        blockKind="media"
-        element={element as DrawElement}
-        draggableCss={draggableStyles}
-      >
-        <ExcalidrawElement
-          excalidrawProps={{
-            gridModeEnabled: !readOnly,
-            zenModeEnabled: true,
-            viewModeEnabled: readOnly,
-          }}
-          {...(props as any)}
-        />
-        {children}
-      </Draggable>
-    </div>
+    <Draggable
+      blockKind="draw"
+      element={element as DrawElement}
+      draggableCss={drawStyles}
+    >
+      <ExcalidrawElement
+        excalidrawProps={{
+          gridModeEnabled: !readOnly,
+          zenModeEnabled: true,
+          viewModeEnabled: readOnly,
+          UIOptions: {
+            canvasActions: {
+              export: false,
+              clearCanvas: false,
+              loadScene: false,
+              saveToActiveFile: false,
+              saveAsImage: false,
+              changeViewBackgroundColor: false,
+              theme: false,
+            },
+          },
+        }}
+        {...(props as any)}
+      />
+      {children}
+    </Draggable>
   );
 };
