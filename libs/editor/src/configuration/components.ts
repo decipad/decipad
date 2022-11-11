@@ -6,7 +6,6 @@ import {
   Code,
   Display,
   Divider,
-  Draw,
   Heading1,
   Heading2,
   Highlight,
@@ -28,7 +27,6 @@ import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
   ELEMENT_DISPLAY,
-  ELEMENT_EXCALIDRAW,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -70,7 +68,6 @@ export const components = (computer: Computer): PlateComponents => ({
   // Media
   [ELEMENT_IMAGE]: Image,
   [ELEMENT_MEDIA_EMBED]: MediaEmbed,
-  [ELEMENT_EXCALIDRAW]: Draw,
 
   // Lists
   [ELEMENT_UL]: UnorderedList,

@@ -12,6 +12,7 @@ import {
   createDisplayPlugin,
   createDividerPlugin,
   createDragOverCursorPlugin,
+  createDrawPlugin,
   createEditorApplyErrorReporterPlugin,
   createEvalPlugin,
   createExitBreakPlugin,
@@ -169,6 +170,7 @@ export const plugins = ({
       createAutoFormatCodeLinePlugin(),
       createImportPlugin(interactions),
       createLiveConnectionPlugin(),
+      createDrawPlugin(),
 
       // code editing
       createCodeVariableHighlightPlugin(),

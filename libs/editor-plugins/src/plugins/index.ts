@@ -7,6 +7,7 @@ export * from './CodeLine';
 export * from './CodeVariableHighlight';
 export * from './Divider';
 export * from './DragOverCursor';
+export * from './Draw';
 export * from './EditorApplyErrorReporter';
 export * from './Eval';
 export * from './ExternalData';
