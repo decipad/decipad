@@ -73,6 +73,6 @@ const menuBodyStyles = css({
   borderTopLeftRadius: 0,
   borderTopRightRadius: 0,
   maxHeight: '50vh',
-  minHeight: '200px',
+  minHeight: '40px',
   overflowY: 'scroll',
 });
