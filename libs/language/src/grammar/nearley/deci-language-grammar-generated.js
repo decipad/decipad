@@ -1257,12 +1257,12 @@ let ParserRules = [
   { name: 'tableItem$subexpression$1', symbols: [{ literal: '...' }] },
   {
     name: 'tableItem',
-    symbols: ['tableItem$subexpression$1', 'ref'],
+    symbols: ['tableItem$subexpression$1', '_', 'ref'],
     postprocess: (d) => {
       return addArrayLoc(
         {
           type: 'table-spread',
-          args: [d[1]],
+          args: [d[2]],
         },
         d
       );
@@ -1546,7 +1546,6 @@ let ParserRules = [
   { name: 'expression', symbols: ['tiered'], postprocess: id },
   { name: 'expression', symbols: ['match'], postprocess: id },
   { name: 'expression', symbols: ['overExp'], postprocess: id },
-  { name: 'expression', symbols: ['fetchData'], postprocess: id },
   { name: 'overExp', symbols: ['asExp'], postprocess: id },
   {
     name: 'overExp',
@@ -1925,23 +1924,6 @@ let ParserRules = [
     name: 'sequenceThrough',
     symbols: ['_', 'sequenceThrough$subexpression$1', '_'],
     postprocess: () => null,
-  },
-  {
-    name: 'fetchData',
-    symbols: [
-      { literal: 'fetch' },
-      '__',
-      tokenizer.has('string') ? { type: 'string' } : string,
-    ],
-    postprocess: (d) => {
-      return addArrayLoc(
-        {
-          type: 'fetch-data',
-          args: [d[2].value],
-        },
-        d
-      );
-    },
   },
   {
     name: 'functionDef',

@@ -18,7 +18,10 @@ import {
   mutateText,
   useNodePath,
 } from '@decipad/editor-utils';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import {
+  useEditorStylesContext,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
 import { VariableEditor } from '@decipad/ui';
 import {
   findNode,
@@ -33,6 +36,7 @@ import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { ComponentProps, useCallback, useState } from 'react';
 import { Editor, Path } from 'slate';
+import { VariableEditorContextProvider } from './VariableEditorContext';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -95,7 +99,6 @@ export const VariableDef: PlateComponent = ({
   );
 
   const path = useNodePath(element);
-  // The following line might break if the element was deleted.
   const isHorizontal = !deleted && path && hasLayoutAncestor(editor, path);
 
   const getAxis = useCallback<
@@ -143,11 +146,12 @@ export const VariableDef: PlateComponent = ({
     [editor, element.id, isHorizontal, path]
   );
 
+  const { color: defaultColor } = useEditorStylesContext();
+
   if (deleted) {
     return <></>;
   }
-
-  const { color } = element.children[0];
+  const { color = defaultColor } = element.children[0];
 
   return (
     <DraggableBlock
@@ -164,31 +168,37 @@ export const VariableDef: PlateComponent = ({
       id={element.id}
       {...attributes}
     >
-      <VariableEditor
-        variant={element.variant}
-        onDelete={onDelete}
-        onCopy={onCopy}
-        onChangeMax={onChangeMax}
-        onChangeMin={onChangeMin}
-        onChangeStep={onChangeStep}
-        max={
-          element.variant === 'slider' ? element.children[2]?.max : undefined
-        }
-        min={
-          element.variant === 'slider' ? element.children[2]?.min : undefined
-        }
-        step={
-          element.variant === 'slider' ? element.children[2]?.step : undefined
-        }
-        color={color as AvailableSwatchColor}
-        readOnly={readOnly}
-        type={element.coerceToType ?? inferredType}
-        onChangeType={onChangeType}
-        value={getNodeString(element.children[1])}
-        onChangeValue={onChangeValue}
+      <VariableEditorContextProvider
+        value={{
+          color: color as AvailableSwatchColor,
+        }}
       >
-        {children}
-      </VariableEditor>
+        <VariableEditor
+          variant={element.variant}
+          onDelete={onDelete}
+          onCopy={onCopy}
+          onChangeMax={onChangeMax}
+          onChangeMin={onChangeMin}
+          onChangeStep={onChangeStep}
+          max={
+            element.variant === 'slider' ? element.children[2]?.max : undefined
+          }
+          min={
+            element.variant === 'slider' ? element.children[2]?.min : undefined
+          }
+          step={
+            element.variant === 'slider' ? element.children[2]?.step : undefined
+          }
+          color={color as AvailableSwatchColor}
+          readOnly={readOnly}
+          type={element.coerceToType ?? inferredType}
+          onChangeType={onChangeType}
+          value={getNodeString(element.children[1])}
+          onChangeValue={onChangeValue}
+        >
+          {children}
+        </VariableEditor>
+      </VariableEditorContextProvider>
     </DraggableBlock>
   );
 };

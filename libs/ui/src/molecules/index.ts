@@ -45,3 +45,5 @@ export { UnorderedList } from './UnorderedList/UnorderedList';
 export { VariableNameSelector } from './VariableNameSelector/VariableNameSelector';
 export { WorkspaceItem } from './WorkspaceItem/WorkspaceItem';
 export { NotebookState } from './NotebookState/NotebookState';
+export { SignUpContent } from './SignUpContent/SignUpContent';
+export { SignUpConditionsContent } from './SignupConditionsContent/SignupConditionsContent';

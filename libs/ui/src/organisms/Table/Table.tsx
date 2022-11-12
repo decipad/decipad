@@ -1,16 +1,16 @@
-import { FC, ReactNode } from 'react';
-import { css } from '@emotion/react';
-import { ConnectDropTarget } from 'react-dnd';
 import { noop } from '@decipad/utils';
+import { css } from '@emotion/react';
 import pluralize from 'pluralize';
-import { cssVar } from '../../primitives';
-import { tableRowCounter } from '../../utils';
-import { useAutoAnimate } from '../../hooks';
-import { table } from '../../styles';
+import { FC, ReactNode, useCallback } from 'react';
+import { ConnectDropTarget } from 'react-dnd';
 import { TextAndIconButton } from '../../atoms';
+import { useAutoAnimate } from '../../hooks';
 import { Eye } from '../../icons';
+import { cssVar, tableBorderColor } from '../../primitives';
+import { table } from '../../styles';
+import { tableRowCounter } from '../../utils';
 
-const regularBorder = `1px solid ${cssVar('strongHighlightColor')}`;
+export const regularBorder = `1px solid ${tableBorderColor}`;
 const liveResultBorder = `1px solid ${cssVar('liveDataBackgroundColor')}`;
 const borderRadius = '6px';
 
@@ -24,10 +24,42 @@ const tableBaseStyles = css({
   counterReset: tableRowCounter,
   display: 'inline-table',
   backgroundColor: cssVar('backgroundColor'),
+  'tr td': {
+    borderBottom: regularBorder,
+  },
+  td: {
+    borderLeft: regularBorder,
+  },
+  'td:last-child': {
+    borderRight: regularBorder,
+  },
+  table: {
+    marginBottom: 0,
+    'tr:last-child td': {
+      borderBottom: 0,
+    },
+    'tr td:first-of-type': {
+      borderLeft: 0,
+    },
+    'tr td:last-child': {
+      borderRight: 0,
+    },
+  },
+});
+
+const nestedStyles = css({
+  borderBottom: 0,
+  'tr:last-child td': {
+    borderBottom: 0,
+  },
+  'td:first-of-type': {
+    borderLeft: 0,
+  },
 });
 
 const readOnlyTableStyles = css({
   width: '100%',
+  marginBottom: '12px',
 });
 
 const wideTableStyles = css({
@@ -46,28 +78,17 @@ const borderRadiusStyles = css({
     {
       borderTopRightRadius: borderRadius,
     },
-  '> tfoot > tr:last-of-type > td:first-of-type': {
+  '> tbody > tr:last-of-type > td:first-of-type': {
     borderBottomLeftRadius: borderRadius,
   },
-  '> tfoot > tr:last-of-type > td:last-of-type': {
+  '> tbody > tr:last-of-type > td:last-of-type': {
     borderBottomRightRadius: borderRadius,
   },
 });
 
-// Tables inside another table cell should only render their inner borders.
-const innerBorderStyles = css({
-  '> thead > tr > th, > tbody > tr:not(:last-child) > td, > tfoot > tr > td': {
-    borderBottom: regularBorder,
-  },
-  '> thead > tr > th:not(:last-child), > tbody > tr > td:not(:last-child), > tfoot > tr > td:not(:last-child)':
-    {
-      borderRight: regularBorder,
-    },
-});
-
 const allBorderStyles = (outerBorder: string, innerBorder: string) =>
-  css(innerBorderStyles, {
-    '> thead > tr > th, > tbody > tr > td, > tfoot > tr > td': {
+  css({
+    '': {
       borderRight: innerBorder,
       borderBottom: innerBorder,
     },
@@ -183,7 +204,9 @@ export type TableWidth = 'SLIM' | 'WIDE';
 interface TableProps {
   readonly head?: ReactNode;
   readonly body: ReactNode;
-  readonly foot?: ReactNode;
+  readonly addTable?: ReactNode;
+  readonly smartRow?: ReactNode;
+  readonly previewMode?: boolean;
   readonly columnCount?: number;
   readonly border?: Border;
   readonly dropRef?: ConnectDropTarget;
@@ -195,12 +218,15 @@ interface TableProps {
   readonly isCollapsed?: boolean;
   readonly isReadOnly?: boolean;
   readonly isLiveResult?: boolean;
+  readonly onMouseOver?: (over: boolean) => void;
 }
 
 export const Table = ({
   head,
   body,
-  foot,
+  smartRow,
+  addTable,
+  previewMode = true,
   border: b = 'all',
   columnCount = 1,
   dropRef,
@@ -210,24 +236,31 @@ export const Table = ({
   handleSetShowALlRowsButtonPress = noop,
   isReadOnly = false,
   isLiveResult = false,
+  onMouseOver = noop,
 }: TableProps): ReturnType<FC> => {
   const [animateBody] = useAutoAnimate<HTMLTableSectionElement>();
   const border = isLiveResult ? liveResultBorder : regularBorder;
+  const onMouseEnter = useCallback(() => onMouseOver(true), [onMouseOver]);
+  const onMouseLeave = useCallback(() => onMouseOver(false), [onMouseOver]);
+
   return (
     <table
       ref={dropRef}
       css={[
         tableBaseStyles,
-        b === 'all' && [
-          borderRadiusStyles,
-          allBorderStyles(border, regularBorder),
-        ],
-        b === 'inner' && innerBorderStyles,
+        b === 'all' &&
+          !isReadOnly && [
+            borderRadiusStyles,
+            allBorderStyles(border, regularBorder),
+          ],
         tableWidth === 'WIDE' && wideTableStyles,
         isSelectingCell && hiddenSelectionStyles,
-        isReadOnly && readOnlyTableStyles,
         isLiveResult && liveResultStyles,
+        b === 'inner' && nestedStyles,
+        isReadOnly && readOnlyTableStyles,
       ]}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       {head && <thead>{head}</thead>}
       <tbody ref={animateBody}>
@@ -244,7 +277,14 @@ export const Table = ({
         )}
       </tbody>
 
-      <tfoot>{foot}</tfoot>
+      <tfoot>
+        {previewMode && (
+          <tr contentEditable={false} css={[css({ position: 'relative' })]}>
+            {addTable}
+            {smartRow}
+          </tr>
+        )}
+      </tfoot>
     </table>
   );
 };

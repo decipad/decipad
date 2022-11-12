@@ -1,15 +1,21 @@
+import { ClientEventContextType } from '@decipad/client-events';
+import type { Computer } from '@decipad/computer';
+import { createDataViewPlugin } from '@decipad/editor-data-view';
 import {
   createAutoCompleteMenuPlugin,
   createAutoFormatCodeLinePlugin,
   createAutoPairsPlugin,
+  createBlockSelectionPlugin,
   createCalloutPlugin,
   createCodeLinePlugin,
   createCodeVariableHighlightPlugin,
-  createDividerPlugin,
   createDisplayPlugin,
+  createDividerPlugin,
+  createDndSmartRefPlugin,
   createDragOverCursorPlugin,
   createEditorApplyErrorReporterPlugin,
   createEvalPlugin,
+  createExitBreakPlugin,
   createImagePlugin,
   createImportPlugin,
   createLayoutColumnsPlugin,
@@ -17,6 +23,7 @@ import {
   createLiveConnectionPlugin,
   createMarksPlugins,
   createMediaEmbedPlugin,
+  createNavigationPlugin,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
   createNormalizeColumnsPlugin,
@@ -29,22 +36,20 @@ import {
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
   createNormalizeVoidPlugin,
-  createExitBreakPlugin,
+  createNotebookTitlePlugin,
   createOperationsBlackboxPlugin,
+  createPersistSelectionPlugin,
   createPlotPlugin,
+  createPotentialFormulaHighlightPlugin,
+  createRenderPerformanceStatsPlugin,
+  createSelectionShortcutPlugin,
+  createSmartRefPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
-  createNavigationPlugin,
-  createUpdateComputerPlugin,
-  createWithDocSyncHistoryPlugin,
-  createUserEventPlugin,
-  createSmartRefPlugin,
   createTrailingParagraphPlugin,
-  createSelectionShortcutPlugin,
-  createDndSmartRefPlugin,
-  createRenderPerformanceStatsPlugin,
-  createPotentialFormulaHighlightPlugin,
-  createNotebookTitlePlugin,
+  createUpdateComputerPlugin,
+  createUserEventPlugin,
+  createWithDocSyncHistoryPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -54,6 +59,8 @@ import {
   MyEditor,
   MyValue,
 } from '@decipad/editor-types';
+import { createVariableDefPlugin } from '@decipad/editor-variable-def';
+import type { UserInteraction } from '@decipad/react-contexts';
 import {
   createBlockquotePlugin,
   createDeserializeDocxPlugin,
@@ -65,15 +72,10 @@ import {
   createResetNodePlugin,
   createSelectOnBackspacePlugin,
 } from '@udecode/plate';
-import { ClientEventContextType } from '@decipad/client-events';
-import type { Computer } from '@decipad/computer';
-import { createVariableDefPlugin } from '@decipad/editor-variable-def';
-import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createJuicePlugin } from '@udecode/plate-juice';
-import type { UserInteraction } from '@decipad/react-contexts';
 import { Subject } from 'rxjs';
-import { components } from './components';
 import { autoformatRules } from './autoformat';
+import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
@@ -122,7 +124,7 @@ export const plugins = ({
       createNormalizeRichTextBlockPlugin(),
       createNormalizePlainTextBlockPlugin(),
       createNormalizeCodeBlockPlugin(),
-      createNormalizeCodeLinePlugin(),
+      createNormalizeCodeLinePlugin(computer),
       createNormalizeListPlugin(),
       createNormalizeLinkPlugin(),
       createNormalizeImagePlugin(),
@@ -138,8 +140,14 @@ export const plugins = ({
       createExitBreakPlugin({ options: exitBreakOptions }),
       createSoftBreakPlugin(),
       createResetNodePlugin({ options: resetBlockTypeOptions }),
-      createDndPlugin(),
+      createDndPlugin({
+        options: {
+          enableScroller: true,
+          scrollerProps: { strengthMultiplier: 30 },
+        },
+      }),
       createDragOverCursorPlugin(),
+      createBlockSelectionPlugin(),
 
       // media elements
       createSelectOnBackspacePlugin({
@@ -201,8 +209,10 @@ export const plugins = ({
 
       // shortcuts
       createSelectionShortcutPlugin(),
-
       createRenderPerformanceStatsPlugin(),
+
+      // selection
+      createPersistSelectionPlugin(),
     ],
     {
       components: components(computer),

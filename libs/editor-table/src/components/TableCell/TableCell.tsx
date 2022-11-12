@@ -25,7 +25,7 @@ import {
   insertText,
   isCollapsed,
 } from '@udecode/plate';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
 import {
   useCellType,
@@ -100,10 +100,12 @@ export const TableCell: PlateComponent = ({
       ? computer.formatUnit(cellType.unit)
       : undefined;
 
-  const parseError = computer.getParseError$.useWithSelector(
+  const parseError = computer.getImperativeParseError$.useWithSelector(
     (elm) => elm?.error,
     element.id
   );
+  const parseErrorMessage =
+    typeof parseError === 'string' ? parseError : parseError?.message;
 
   const showParseError = useDelayedTrue(Boolean(parseError));
 
@@ -116,6 +118,18 @@ export const TableCell: PlateComponent = ({
     },
     [editor, element]
   );
+
+  // When I start editing and the cell type is anything, align right until I unfocus.
+  const [forceAlignRight, setForceAlignRight] = useState(false);
+  useEffect(() => {
+    if (isColumnSelected && cellType?.kind === 'anything') {
+      setForceAlignRight(true);
+    }
+
+    if (!isColumnSelected && forceAlignRight) {
+      setForceAlignRight(false);
+    }
+  }, [cellType?.kind, isColumnSelected, forceAlignRight]);
 
   if (formulaResult != null) {
     // IMPORTANT NOTE: do not remove the children elements from rendering.
@@ -150,8 +164,8 @@ export const TableCell: PlateComponent = ({
       type={cellType}
       value={nodeText}
       onChangeValue={onChangeValue}
-      alignRight={isColumnSelected || isCellAlignRight(cellType)}
-      parseError={showParseError ? parseError : undefined}
+      alignRight={forceAlignRight || isCellAlignRight(cellType)}
+      parseError={showParseError ? parseErrorMessage : undefined}
     >
       {dropLine === 'top' && <RowDropLine dropLine={dropLine} />}
       {direction === 'left' && <ColumnDropLine dropDirection={direction} />}

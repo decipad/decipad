@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Interpreter, Result, SerializedType } from '@decipad/computer';
 import { zip } from '@decipad/utils';
 import { BehaviorSubject } from 'rxjs';
@@ -98,17 +98,16 @@ export const group = async (
           0 ||
         (restDataSlice[0] && restDataSlice[0].rowCount <= 1);
 
-      const smartRow =
-        !restDataSlice || !restDataSlice[0] || smartRowShouldHide
-          ? undefined
-          : generateSmartRow(
-              zip(restOfTypes, restDataSlice),
-              columnNames,
-              columnIndex + 1,
-              aggregationTypes,
-              newSubproperties,
-              parentHighlight$
-            );
+      const smartRow = smartRowShouldHide
+        ? null
+        : generateSmartRow(
+            zip(restOfTypes, restDataSlice),
+            columnNames,
+            columnIndex + 1,
+            aggregationTypes,
+            newSubproperties,
+            parentHighlight$
+          );
 
       const newGroup = await group(
         columnNames,
@@ -125,10 +124,8 @@ export const group = async (
       const includesGroupId =
         collapsedGroups && collapsedGroups.includes(groupId);
 
-      const smartRowHasLength = smartRow && smartRow.children.length >= 1;
-
       const children = !includesGroupId
-        ? ([smartRowHasLength ? smartRow : undefined, ...newGroup].filter(
+        ? ([smartRow?.column ? smartRow : undefined, ...newGroup].filter(
             Boolean
           ) as DataGroup[])
         : smartRow
@@ -181,21 +178,25 @@ export const useDataViewLayoutData = (
   aggregationTypes: (AggregationKind | undefined)[],
   collapsedGroups: string[] | undefined
 ): DataGroup[] => {
-  const [dataGroups, setDataGroups] = useState<DataGroup[]>([]);
+  const dataGroups = useMemo(
+    () =>
+      layoutPowerData(
+        columnNames,
+        data,
+        columnTypes,
+        aggregationTypes,
+        collapsedGroups
+      ),
+    [aggregationTypes, collapsedGroups, columnNames, columnTypes, data]
+  );
+
+  const [resolvedDataGroups, setResolvedDataGroups] = useState<DataGroup[]>([]);
 
   useEffect(() => {
     (async () => {
-      setDataGroups(
-        await layoutPowerData(
-          columnNames,
-          data,
-          columnTypes,
-          aggregationTypes,
-          collapsedGroups
-        )
-      );
+      setResolvedDataGroups(await dataGroups);
     })();
-  }, [aggregationTypes, collapsedGroups, columnNames, columnTypes, data]);
+  }, [dataGroups]);
 
-  return dataGroups;
+  return resolvedDataGroups;
 };

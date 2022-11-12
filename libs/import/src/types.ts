@@ -34,12 +34,19 @@ export interface ImportResultMeta {
   title?: string;
   sourceUrl?: URL;
   importedAt?: Date;
-  sheetId?: string;
-  gid?: number;
+  sheetId?: string | number;
+  gid?: number | string;
   sourceMeta?: SheetMeta;
 }
 
 export interface ImportResult {
   meta?: ImportResultMeta;
   result: Result.Result;
+}
+
+export interface SourceUrlParseResponse {
+  subsheetName?: string;
+  isRange?: boolean;
+  range?: string[];
+  userUrl: string;
 }
