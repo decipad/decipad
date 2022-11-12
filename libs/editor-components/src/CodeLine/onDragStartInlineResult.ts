@@ -1,7 +1,7 @@
 import { CodeLineElement, MyEditor } from '@decipad/editor-types';
-import React from 'react';
 import { onDragStartSmartRef, setSlateFragment } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import React from 'react';
 
 export const DRAG_INLINE_RESULT = 'inline-result';
 

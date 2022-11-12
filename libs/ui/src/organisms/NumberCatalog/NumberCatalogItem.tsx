@@ -1,16 +1,16 @@
-import { useComputer } from '@decipad/react-contexts';
-import { css } from '@emotion/react';
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
+import { useComputer } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
-import { CodeResult } from '../CodeResult/CodeResult';
+import { css } from '@emotion/react';
+import { DragHandle } from '../../icons/DragHandle/DragHandle';
 import {
-  grey200,
-  p14Bold,
+  cssVar,
   mouseMovingOverTransitionDelay,
+  p14Bold,
   shortAnimationDuration,
 } from '../../primitives';
-import { DragHandle } from '../../icons/DragHandle/DragHandle';
+import { CodeResult } from '../CodeResult/CodeResult';
 
 interface NumberProps {
   name: string;
@@ -37,37 +37,48 @@ export const NumberCatalogItem = ({
   const asText = formatResultPreview(result.result);
 
   return (
-    <div
-      css={numberItemStyles}
-      draggable
-      onDragStart={onDragStart({ blockId, asText })}
-    >
-      <span css={varNameStyles}>{name}</span>{' '}
-      <span css={resultStyles}>
-        <CodeResult {...result.result} />
-      </span>
-      <span data-drag-handle css={dragHandleStyles}>
-        <DragHandle />
-      </span>
+    <div css={gridWrapperStylesForNumberCat}>
+      <div
+        css={numberItemStyles}
+        draggable
+        onDragStart={onDragStart({ blockId, asText })}
+      >
+        <span css={varNameStyles}>{name}</span>{' '}
+        <span css={resultStyles}>
+          <CodeResult {...result.result} />
+        </span>
+      </div>
+      <div css={dragHandleGridStyles}>
+        <span data-drag-handle css={dragHandleStyles}>
+          <DragHandle />
+        </span>
+      </div>
     </div>
   );
 };
 
+const gridWrapperStylesForNumberCat = css({
+  display: 'grid',
+  borderTop: `1px solid ${cssVar('strongHighlightColor')}`,
+  gridTemplateColumns: 'repeat(8, 1fr)',
+  gap: '1px',
+  maxHeight: '40px',
+  gridAutoColumns: 'minmax(auto, 20px)',
+});
+
 const numberItemStyles = css({
   ...p14Bold,
-  padding: '11px 15px 9px',
-  borderTop: '1px solid #E5E9F0',
+  padding: '11px 0px 9px 15px',
   display: 'flex',
   cursor: 'grab',
-  ':hover [data-drag-handle]': {
-    opacity: 1,
-  },
+  gridColumn: '1 / 8',
+  gridRow: '1',
 });
 
 const varNameStyles = css({
   textAlign: 'left',
   verticalAlign: 'top',
-  color: '#161F2C',
+  color: cssVar('strongTextColor'),
 });
 
 const resultStyles = css({
@@ -75,18 +86,30 @@ const resultStyles = css({
   verticalAlign: 'top',
   pointerEvents: 'none',
   margin: '0 4px',
-  color: '#8ccf1f',
+  width: '100%',
+  textOverflow: 'ellipsis',
+  overflowX: 'hidden',
+  color: cssVar('magicNumberTextColor'),
+});
+
+const dragHandleGridStyles = css({
+  gridColumn: '8',
+  gridRow: 1,
+  display: 'flex',
+  margin: 'auto',
 });
 
 const dragHandleStyles = css({
-  opacity: 0, // shown by numberItemStyles
-  width: '1em',
-  padding: '2px 1px',
-  marginTop: -2,
-  marginLeft: 'auto',
-  flexShrink: 0,
-  boxSizing: 'content-box',
+  ...p14Bold,
+  opacity: 0,
+  height: '20px',
+  width: '20px',
   borderRadius: 4,
+  padding: '5px',
   transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
-  backgroundColor: grey200.rgb,
+  backgroundColor: cssVar('highlightColor'),
+  ':hover': {
+    opacity: 1,
+    cursor: 'grab',
+  },
 });

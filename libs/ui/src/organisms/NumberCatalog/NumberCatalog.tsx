@@ -1,5 +1,5 @@
-import { css } from '@emotion/react';
 import { SmartRefDragCallback } from '@decipad/editor-utils';
+import { css } from '@emotion/react';
 import { cssVar, p12Bold, smallestDesktop } from '../../primitives';
 import { NumberCatalogItem } from './NumberCatalogItem';
 
@@ -39,9 +39,8 @@ const floatyStyles = css({
   position: 'fixed',
   left: '32px',
   width: '300px',
-  top: 0,
-  bottom: 0,
-  display: 'flex',
+  top: '80px',
+  display: 'block',
   alignItems: 'center',
   [`@media (max-width: ${smallestDesktop.landscape.width}px)`]: {
     display: 'none',
@@ -73,4 +72,7 @@ const menuBodyStyles = css({
   borderRadius,
   borderTopLeftRadius: 0,
   borderTopRightRadius: 0,
+  maxHeight: '50vh',
+  minHeight: '200px',
+  overflowY: 'scroll',
 });
