@@ -1,6 +1,17 @@
 import React from 'react';
 import '../css/custom.css';
 
+const avatarFabio = "/docs/img/avatars/fabio.jpeg";
+const avatarGiulia =  "/docs/img/avatars/giulia.jpeg";
+const avatarSimao = "/docs/img/avatars/simao.jpeg";
+const avatarPeyton = "/docs/img/avatars/peyton.jpeg";
+const avatarKelly =  "/docs/img/avatars/kelly.png";
+const avatarJohn =  "/docs/img/avatars/john.jpeg";
+const avatarNuno = "/docs/img/avatars/nuno.jpeg";
+const avatarAnna =  "/docs/img/avatars/anna.jpeg";
+
+
+
 const newNotebookBadge = (
   <div
     style={{
@@ -59,6 +70,7 @@ export const Card = ({
   cardColor,
   newNotebook,
   template,
+  avatar
 }) => (
   <a
     href={notebook}
@@ -154,7 +166,8 @@ export const Card = ({
                 width: '24px',
                 height: '24px',
                 marginRight: '5px',
-              }} src="/docs/img/avatars/fabio.png" ></img>
+                borderRadius: '50%',
+              }} src={avatar} ></img>
             <span
               style={{
                 color: '#777E89',
@@ -350,8 +363,8 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/-Template-Performance-summary-letter-%3AjuzNZDn4zNSqn2Rz14pKn"
                 description="A template for communicating performance-based compensation adjustments"
-                newNotebook
                 template
+                avatar={avatarKelly}
               />
               <Card
                 author="Kelly McEttrick"
@@ -361,8 +374,8 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/You-re-hired-Offer-Letter%3Am5plUls5fkWflsneZcJNQ"
                 description="A template to send an offer letter, explain stock base compensation and next steps"
-                newNotebook
                 template
+                avatar={avatarKelly}
               />
               <Card
                 author="Nuno Job"
@@ -372,6 +385,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/Emily-in-Paris%3AmCTaRvBPOskMxCEKeKKxt?secret=Zhm1ToqvarE6ZzXHJU2Cn"
                 description="Understand how salary changes between London and Paris"
+                avatar={avatarNuno}
               />
               <Card
                 author="Kelly McEttrick"
@@ -381,6 +395,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Understanding-stock-options-at-an-early-stage-startup%3ArSztWxWyHRz3wp-1sm13M"
                 description="How Equity Compensation works? How much will your stock options be worth in the future?"
+                avatar={avatarKelly}
               />
             </GridContainer>
 
@@ -395,6 +410,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Should-I-upgrade-to-Github-s-Enterprise-plan-%3AFlwvRkd6oiuePyH7MNzan"
                 description="Explores different plan scenarios depending on your team's GitHub usage"
+                avatar={avatarFabio}
               />
             </GridContainer>
 
@@ -409,15 +425,17 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/-Starting-a-Candle-Business%3AJTYAmhcwfINZobogKoEbU"
                 description="Finance is a key component of starting a business. Yet, many entrepreneurs struggle to understand how to create a basic business model"
+                avatar={avatarSimao}
               />
               <Card
-                author="João Pena"
+                author="Giulia Camargo"
                 cardColor="--card-green"
                 icon="📈"
                 title="Pricing a consulting project"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/-Consulting-Projects-Fee-Estimation%3A8Kx9X0612rXUElUSVFl0S?secret=qdQBEsgCdMvnh-D6_JGxp"
                 description="Landed a new project? Use this model to understand how to calculate staff allocation, project expenses, and target rates"
+                avatar={avatarGiulia}
               />
               {/* <Card
                 author="Nuno Job"
@@ -436,8 +454,8 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/Invoice-for-Professional-Services%3AbvG3oSIDSMoZxx5oFHQ4r"
                 description="This notebook showcases how you can create an invoice on Decipad"
-                newNotebook
                 template
+                avatar={avatarKelly}
               ></Card>
               {/* <Card
                 author="Nuno Job"
@@ -456,6 +474,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Is-my-restaurant-profitable-%3AJ0dGd6P-2FCtBN-RaULz4"
                 description="Use this model to understand how you should price the meals at your restaurant in order to be profitable"
+                avatar={avatarGiulia}
               />
               {/* <Card
                 author="Nuno Job"
@@ -489,6 +508,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/A-founders-guide-to-pricing-your-first-round%3AEIfsPUrmoNZDMtGHYuxMW"
                 description="Before you negotiate your first VC round, you might have a simple cap. This Notebook goes over the math and breaks it down"
+                avatar={avatarNuno}
               />
               <Card
                 author="Nuno Job"
@@ -498,6 +518,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/A-founder-s-guide-to-liquidation-preference-startup-demo%3A789aAn-CwBN1JoxDCZxjn"
                 description="When negotiating your term sheet, you will likely find liquidation preference as one of the terms. So, what does it mean?"
+                avatar={avatarNuno}
               />
               {/* <Card
                 author="Nuno Job"
@@ -521,6 +542,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/Rising-interest-rates-and-AAPL-share-price%3AGwKX8lzGM5tDFJ3aV6eTJ"
                 description="You’ve probably been hearing a lot about interest rates lately. Check out this model that shows why they have been making the markets go wild"
+                avatar={avatarKelly}
               />
               {/*
               <Card
@@ -546,6 +568,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/-Decode-F-I-R-E-%3AD8PUgXa8VQxoCIWi7Tq4A?secret=JTq7qfP3q_qbNGsYAm_Uu"
                 description="Use the F.I.R.E model (Financial Independence, Retire Early) to understand how you can become work optional"
+                avatar={avatarPeyton}
               />
               <Card
                 author="PeytonSwift"
@@ -555,6 +578,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/-Subscription-Tracker%3Awy0DuDrADXjoUOsW59iTc?secret=DpImmwlNWuLdw4XYUhldd"
                 description="Everything is using a subscription model nowadays. Use this model to understand your expenses"
+                avatar={avatarPeyton}
               />
               <Card
                 author="Kelly McEttrick"
@@ -564,6 +588,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/How-much-are-you-losing-during-your-lifetime-if-you-don-t-negotiate-your-salary-%3Ah65Y4c99Swzn9smvVNyMC"
                 description="Your salary is much like investing: where you start impacts your total return. Explore the numbers on this notebook to see how much you would be losing"
+                avatar={avatarKelly}
               />
               <Card
                 author="Simão Dias"
@@ -573,6 +598,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/Interest-Rates-How-much-are-they-costing-me-%3AKQ6BCwfuv1ijdQcSmiki7"
                 description="It's important to understand how much of your monthly payment is going to the principal (ie. to repay your owed money) and how much is going to fees and interest"
+                avatar={avatarSimao}
               />
               <Card
                 author="Nuno Job"
@@ -582,8 +608,9 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/How-much-money-do-I-get-on-a-savings-account-Template%3AynrEw3tTP1a6MVrUYbM_3"
                 description="Some institutions pay interest when you open a savings account. Use this template to check how much money you will get after taxes"
-                newNotebook
                 template
+                newNotebook
+                avatar={avatarNuno}
               />
             </GridContainer>
 
@@ -607,6 +634,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/-Should-I-buy-an-electric-car-%3AX94KlVvqJDUvIqt-9mv93"
                 description="Want to make the switch to electric? Use this model to understand how to calculate your savings potential"
+                avatar={avatarNuno}
               />
               {/* <Card
                 author="Nuno Job"
@@ -625,6 +653,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Copy-of-How-much-can-I-save-if-I-stop-using-my-air-conditioning-Yen-%3AuzEyS4KVhhLGRq8RWO0Ua"
                 description="As Europe copes with rising energy prices, the Spanish government has asked citizens to turn down the A/C"
+                avatar={avatarPeyton}
               />
               <Card
                 author="Giulia Camargo"
@@ -635,6 +664,7 @@ export default function Templates() {
                 notebook="https://app.decipad.com/n/Earth-Overshoot-Day%3AafAklYs-D00_535FlF4qJ"
                 description="Each year's #EarthOvershootDay
                 marks when humanity’s demand for ecological resources exceeds what the earth can regenerate in a year. Have you ever wondered how it is calculated?"
+                avatar={avatarGiulia}
               />
             </GridContainer>
 
@@ -649,6 +679,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/How-to-build-up-your-runs-this-summer-consumer-demo%3ApBMgmhZf4YbMZhvkm1bBM"
                 description="Make a plan to increase the distance you can run"
+                avatar={avatarKelly}
               />
               <Card
                 author="Nuno Job"
@@ -658,6 +689,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Triathlon-times-demo-consumer%3ABiAU1Doi3hknMbRVJ7wj0"
                 description="Ever wonder how your triathlon time can compare to elite athletes? Explore the calculations"
+                avatar={avatarFabio}
               />
               <Card
                 author="Peyton Swift"
@@ -667,6 +699,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Improving-your-5k-time-demo-consumer%3Aauj_wnWdSnuTw2XjNn_nP"
                 description="Simple calculations on how to improve running times"
+                avatar={avatarPeyton}
               />
               <Card
                 author="Giulia Camargo"
@@ -676,6 +709,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/174139877-d558a1ac-b995-4848-a7a7-f42cd53e3401.png"
                 notebook="https://alpha.decipad.com/n/-What-size-skis-do-I-need-%3AHAxnPfO0e4H9MHoig3zFG?secret=VDoYnnowEi8imsPqvUyWT"
                 description="Going to the mountains? Use this model to learn how to calculate your perfect ski size"
+                avatar={avatarGiulia}
               />
             </GridContainer>
 
@@ -690,6 +724,8 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Let-s-do-the-Math-Revenue-from-Twitter-Verification:pFbOpkpXR_5O-hJGIjTSy"
                 description="How much revenue could Twitter bring by charging for verification?"
+                avatar={avatarSimao}
+                newNotebook
               />
             </GridContainer>
 
@@ -704,6 +740,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Sleep-Cycle-Calculator%3AAbwnpuSIBDV4Kx6gl1kAw"
                 description="Wondering why you’re waking up tired? Maybe it’s because you’re not respecting your sleep cycle!"
+                avatar={avatarAnna}
               />
               <Card
                 author="John Costa"
@@ -713,6 +750,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Copy-of-What-s-the-real-price-of-social-media-%3AERjndAreui5OGaP_lqZRM"
                 description="What would happen if you reallocated a portion of your social media time into productive work hours?"
+                avatar={avatarJohn}
               />
             </GridContainer>
 
@@ -727,6 +765,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/How-to-make-the-perfect-cup-of-coffee-%3AhSp6SmazqhsvafYO9QRsZ"
                 description="Brewing coffee is a science. This Notebook will help you understand the math behind it and help you with some instructions to make drip coffee"
+                avatar={avatarNuno}
               />
               <Card
                 author="Simão Dias"
@@ -736,6 +775,7 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Bitcoins-or-Burgers-%3AuMSqYhchnox64XIQm4iwe"
                 description="Notebooks that compares Bitcoin market price and how many hamburgers you can buy"
+                avatar={avatarSimao}
               />
               {/*
               <Card
