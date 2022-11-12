@@ -135,6 +135,10 @@ const DatePickerStyles: FC = () => {
             paddingTop: '16px',
           },
         'div.react-datepicker .react-datepicker__header': { border: 'none' },
+        '.react-datepicker__day--outside-month': {
+          color: `${cssVar('strongHighlightColor')} !important`,
+          pointerEvents: 'none',
+        },
         '.react-datepicker .react-datepicker__time-container': {
           border: `none`,
           right: '-95px',
@@ -183,6 +187,10 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
         'button, [type="button"], [type="reset"], [type="submit"]': {
           WebkitAppearance: 'none',
         },
+        '.slate-selection-area': {
+          background: '#4f90f22d',
+          border: '1px solid #4f90f2',
+        },
         // further resets
         '*:focus-visible': {
           outline: 'none',
@@ -197,6 +205,10 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
           header: {
             display: 'none',
           },
+        },
+
+        'body>textarea + div': {
+          zIndex: '100 !important',
         },
       }}
     />
