@@ -76,6 +76,7 @@ const numberItemStyles = css({
 });
 
 const varNameStyles = css({
+  ...p14Bold,
   textAlign: 'left',
   verticalAlign: 'top',
   color: cssVar('strongTextColor'),
@@ -88,6 +89,7 @@ const resultStyles = css({
   margin: '0 4px',
   width: '100%',
   textOverflow: 'ellipsis',
+  flexShrink: '0',
   overflowX: 'hidden',
   color: cssVar('magicNumberTextColor'),
 });
@@ -100,7 +102,6 @@ const dragHandleGridStyles = css({
 });
 
 const dragHandleStyles = css({
-  ...p14Bold,
   opacity: 0,
   height: '20px',
   width: '20px',
