@@ -1,4 +1,7 @@
 import {
+  blue100,
+  blue200,
+  blue300,
   blue500,
   blue700,
   brand100,
@@ -63,6 +66,12 @@ export const darkTheme: Record<
   ...setCssVar('strongTextColor', white.rgb),
 
   ...setCssVar('iconColorDark', offBlack.rgb),
+
+  ...setCssVar('weakerSlashIconColor', blue100.rgb),
+  ...setCssVar('weakSlashIconColor', blue200.rgb),
+  ...setCssVar('strongSlashIconColor', blue500.rgb),
+
+  ...setCssVar('normalDroplineColor', blue300.rgb),
 
   ...setCssVar('errorDialogColor', red50.rgb),
   ...setCssVar('errorDialogWarning', orange700.rgb),

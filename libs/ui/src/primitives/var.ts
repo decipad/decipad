@@ -1,7 +1,9 @@
 import type { Property } from 'csstype';
 import {
   blue100,
+  blue200,
   blue300,
+  blue500,
   brand100,
   brand300,
   brand600,
@@ -72,6 +74,14 @@ export interface CssVariables {
   // dark on both modes
   readonly iconColorDark: Property.Color;
 
+  // slash command colors
+  readonly weakerSlashIconColor: Property.Color;
+  readonly weakSlashIconColor: Property.Color;
+  readonly strongSlashIconColor: Property.Color;
+
+  // dropline
+  readonly normalDroplineColor: Property.Color;
+
   // error dialog
   readonly errorDialogColor: Property.Color;
   readonly errorDialogWarning: Property.Color;
@@ -131,6 +141,14 @@ const defaults: CssVariables = {
   strongTextColor: offBlack.rgb,
 
   iconColorDark: offBlack.rgb,
+
+  // slash icons
+  weakerSlashIconColor: blue100.rgb,
+  weakSlashIconColor: blue200.rgb,
+  strongSlashIconColor: blue500.rgb,
+
+  // dropline
+  normalDroplineColor: blue300.rgb,
 
   errorDialogColor: orange700.rgb,
   errorDialogWarning: orange50.rgb,
