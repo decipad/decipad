@@ -10,6 +10,7 @@ import {
   isText,
   isElement,
   toDOMNode,
+  isVoid,
 } from '@udecode/plate';
 import { useEffect } from 'react';
 import { BaseSelection, Path, Selection } from 'slate';
@@ -77,6 +78,10 @@ export const useInitialSelection = (loaded: boolean, editor?: MyEditor) => {
             if (!editorBlock || !isElement(editorBlock)) {
               return;
             }
+            if (isVoid(editor, editorBlock)) {
+              return;
+            }
+
             const block = toDOMNode(editor, editorBlock);
             if (!block) {
               return;
