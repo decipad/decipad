@@ -18,7 +18,6 @@ import {
   orange300,
   orange50,
   orange700,
-  purple200,
   red100,
   red300,
   red50,
@@ -28,7 +27,9 @@ import {
   teal800,
   white,
   yellow200,
+  yellow400,
   yellow600,
+  yellow800,
 } from './color';
 
 export interface CssVariables {
@@ -97,6 +98,7 @@ export interface CssVariables {
 
   // Live data
   readonly liveDataBackgroundColor: Property.Color;
+  readonly liveDataTextColor: Property.Color;
 }
 
 const defaults: CssVariables = {
@@ -155,7 +157,8 @@ const defaults: CssVariables = {
   tableSelectionBackgroundColor: blue100.rgb,
   tableFocusColor: blue300.rgb,
 
-  liveDataBackgroundColor: purple200.rgb,
+  liveDataBackgroundColor: yellow400.rgb,
+  liveDataTextColor: yellow800.rgb,
 };
 
 const cssVariablePrefix = '--deci-';

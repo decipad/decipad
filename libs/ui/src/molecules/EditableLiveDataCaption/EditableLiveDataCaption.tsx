@@ -2,11 +2,12 @@ import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren } from 'react';
 import { Tag } from '../../atoms';
 import * as icons from '../../icons';
-import { cssVar, p16Bold } from '../../primitives';
+import { cssVar, p13Medium } from '../../primitives';
 import { slimBlockWidth } from '../../styles/editor-layout';
 
 const editableLiveCaptionStyles = css({
   maxWidth: `${slimBlockWidth}px`,
+  marginBottom: '8px',
 });
 
 const tableTitleWrapper = css({
@@ -14,31 +15,31 @@ const tableTitleWrapper = css({
   display: 'flex',
   gap: '9px',
   lineBreak: 'unset',
+  width: 'min-content',
+  background: cssVar('liveDataBackgroundColor'),
+  borderRadius: '8px',
+  padding: '2px 12px 2px 8px',
 });
 
 const iconWrapperStyles = css({
-  backgroundColor: cssVar('liveDataBackgroundColor'),
   padding: '4px',
-  borderRadius: '4px',
-  height: '20px',
-  width: '20px',
+  height: '16px',
+  width: '16px',
   marginTop: '0',
+  transform: 'translateY(-7%)',
+});
+
+const iconSvgStyles = css({
   'svg > path': {
-    fill: cssVar('normalTextColor'),
+    fill: cssVar('liveDataBackgroundColor'),
+    stroke: cssVar('liveDataTextColor'),
   },
 });
 
-const inlineArrowStyles = css({
-  fontWeight: 'bolder',
-  bottom: '4px',
+const editableTableCaptionStyles = css({
+  ...p13Medium,
+  color: cssVar('liveDataTextColor'),
 });
-
-const arrowStyles = css(inlineArrowStyles, {
-  fontSize: '6px',
-  position: 'absolute',
-});
-
-const editableTableCaptionStyles = css(p16Bold);
 type EditableTableCaptionProps = PropsWithChildren<{
   empty?: boolean;
   source?: string;
@@ -52,11 +53,12 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
   children,
 }) => {
   const [caption] = Children.toArray(children);
+
   return (
     <div css={editableLiveCaptionStyles}>
       <div css={tableTitleWrapper}>
-        <div css={iconWrapperStyles} contentEditable={false}>
-          <icons.Bolt />
+        <div css={[iconWrapperStyles, iconSvgStyles]} contentEditable={false}>
+          <icons.Zap />
         </div>
         <div
           aria-placeholder={empty ? 'LiveConnection' : ''}
@@ -69,12 +71,19 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
             explanation={
               url && (
                 <a href={url} rel="noreferrer" target="_blank">
-                  {url} <span css={inlineArrowStyles}>↗</span>
+                  {url} [{source.trim()}]
                 </a>
               )
             }
           >
-            {source} <span css={arrowStyles}>↗</span>
+            <span
+              css={css({
+                textTransform: 'uppercase',
+                color: 'rgba(106, 95, 33, 0.5)',
+              })}
+            >
+              LIVE
+            </span>
           </Tag>
         )}
       </div>

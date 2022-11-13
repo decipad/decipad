@@ -122,3 +122,4 @@ export { Virus } from './Virus/Virus';
 export { Wallet } from './Wallet/Wallet';
 export { Warning } from './Warning/Warning';
 export { World } from './World/World';
+export { Zap } from './Zap/Zap';

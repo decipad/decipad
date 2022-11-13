@@ -17,6 +17,7 @@ import {
   orange300,
   orange700,
   purple200,
+  purple800,
   red100,
   red300,
   red50,
@@ -84,6 +85,6 @@ export const darkTheme: Record<
 
   ...setCssVar('tableSelectionBackgroundColor', blue700.rgb),
   ...setCssVar('liveDataBackgroundColor', purple200.rgb),
+  ...setCssVar('liveDataTextColor', purple800.rgb),
   ...setCssVar('tableFocusColor', blue500.rgb),
-  ...setCssVar('liveDataBackgroundColor', purple200.rgb),
 };
