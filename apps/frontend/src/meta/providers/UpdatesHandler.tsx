@@ -1,6 +1,7 @@
 import { useToast } from '@decipad/toast';
 import { toastTransitionDelay, UpdatePrompt } from '@decipad/ui';
 import { useCallback, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
 const initialTimeoutMs = 10_000;
 const checkForUpdatesIntervalMs = 60_000;
@@ -9,19 +10,18 @@ export const UpdatesHandler = () => {
   const toast = useToast();
   const [foundUpdate, setFoundUpdate] = useState(false);
 
-  const onReload = useCallback(() => {
-    window.location.reload();
-  }, []);
+  const onReload = useCallback(() => window.location.reload(), []);
 
+  const { pathname } = useLocation();
   const onUpdateFound = useCallback(() => {
-    if (!foundUpdate) {
-      setFoundUpdate(true);
+    setFoundUpdate(true);
+    if (!pathname.startsWith('/n/')) {
       toast(<UpdatePrompt onReload={onReload} />, 'info', {
         autoDismiss: true,
       });
       setTimeout(onReload, toastTransitionDelay);
     }
-  }, [foundUpdate, onReload, toast]);
+  }, [onReload, pathname, toast]);
 
   useEffect(() => {
     let registration: ServiceWorkerRegistration | undefined;
