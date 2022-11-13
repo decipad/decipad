@@ -8,6 +8,7 @@ import { assertElementType } from '@decipad/editor-utils';
 import { useEditorChange, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { Draw as UIDraw } from '@decipad/ui';
 import { findNodePath } from '@udecode/plate';
+import { dequal } from 'dequal';
 import { MutableRefObject, useCallback, useRef, useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 import { DraggableBlock } from '../block-management';
@@ -22,14 +23,18 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
   const [isInteracting, setIsInteracting] = useState(false);
+  const [previousElements, setPreviousElements] = useState<
+    DrawElements | undefined
+  >();
 
   const updateScene = useCallback(() => {
     const excalidrawApi = excalidrawRef.current;
-    if (excalidrawApi) {
+    if (excalidrawApi && !dequal(previousElements, element.children)) {
       const api = excalidrawApi as ExcalidrawImperativeAPI;
       api.updateScene({ elements: element.children });
+      setPreviousElements(element.children);
     }
-  }, [element.children]);
+  }, [element.children, previousElements]);
 
   const onChange = useDebouncedCallback(
     useCallback(
