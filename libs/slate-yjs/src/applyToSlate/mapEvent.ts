@@ -16,6 +16,17 @@ export default function translateMapEvent(
   const targetPath = toSlatePath(event.path);
   const targetSyncElement = event.target as SyncElement;
   const targetElement = getNode(editor, targetPath);
+  if (!targetElement) {
+    return [];
+  }
+  const keepSync = (targetElement.keepSync ?? []) as Array<string>;
+  if (keepSync.length) {
+    for (const p of event.path) {
+      if (typeof p === 'string' && keepSync.includes(p)) {
+        return [];
+      }
+    }
+  }
 
   const keyChanges = Array.from(event.changes.keys.entries());
   const newProperties = Object.fromEntries(

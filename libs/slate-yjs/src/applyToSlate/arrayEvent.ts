@@ -16,6 +16,14 @@ export default function translateArrayEvent(
   const targetPath = toSlatePath(event.path);
   const targetElement = getNode<MyElement>(editor, targetPath);
   if (!targetElement) return [];
+  const keepSync = (targetElement.keepSync ?? []) as Array<string>;
+  if (keepSync.length) {
+    for (const p of event.path) {
+      if (typeof p === 'string' && keepSync.includes(p)) {
+        return [];
+      }
+    }
+  }
 
   invariant(!isText(targetElement), 'Cannot apply array event to text node');
 
