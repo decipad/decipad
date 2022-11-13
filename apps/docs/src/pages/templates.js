@@ -1662,8 +1662,8 @@ export default function Templates() {
               />
               <Card
                 author="PeytonSwift"
-                cardColor="--card-yellow"
-                icon="💰"
+                cardColor="--card-green"
+                icon={IconRocket}
                 title="Can I afford all these subscriptions?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/-Subscription-Tracker%3Awy0DuDrADXjoUOsW59iTc?secret=DpImmwlNWuLdw4XYUhldd"
@@ -1672,8 +1672,8 @@ export default function Templates() {
               />
               <Card
                 author="Kelly McEttrick"
-                cardColor="--card-blue"
-                icon="💸"
+                cardColor="--card-green"
+                icon={IconRocket}
                 title="Should you negotiate your salary?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/How-much-are-you-losing-during-your-lifetime-if-you-don-t-negotiate-your-salary-%3Ah65Y4c99Swzn9smvVNyMC"
@@ -1683,7 +1683,7 @@ export default function Templates() {
               <Card
                 author="Simão Dias"
                 cardColor="--card-white"
-                icon="🏦"
+                icon={IconAnnotationWarning}
                 title="Interest Rates? How much are they costing me?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/Interest-Rates-How-much-are-they-costing-me-%3AKQ6BCwfuv1ijdQcSmiki7"
@@ -1693,7 +1693,7 @@ export default function Templates() {
               <Card
                 author="Nuno Job"
                 cardColor="--card-green"
-                icon="🏦"
+                icon={IconRocket}
                 title="How much money do I get on a savings account?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/How-much-money-do-I-get-on-a-savings-account-Template%3AynrEw3tTP1a6MVrUYbM_3"
@@ -1719,7 +1719,7 @@ export default function Templates() {
               <Card
                 author="Nuno Job"
                 cardColor="--card-blue"
-                icon="🚙"
+                icon={IconCar}
                 title="Should I buy an electric car?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/-Should-I-buy-an-electric-car-%3AX94KlVvqJDUvIqt-9mv93"
@@ -1737,8 +1737,8 @@ export default function Templates() {
           /> */}
               <Card
                 author="Peyton Swift"
-                cardColor="--card-green"
-                icon="🌡"
+                cardColor="--card-yellow"
+                icon={IconAnnouncement}
                 title="How much can I save if I stop using my air conditioning?"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Copy-of-How-much-can-I-save-if-I-stop-using-my-air-conditioning-Yen-%3AuzEyS4KVhhLGRq8RWO0Ua"
@@ -1748,7 +1748,7 @@ export default function Templates() {
               <Card
                 author="Giulia Camargo"
                 cardColor="--card-green"
-                icon="🍃"
+                icon={IconRocket}
                 title="Earth Overshoot Day"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Earth-Overshoot-Day%3AafAklYs-D00_535FlF4qJ"
@@ -1764,7 +1764,7 @@ export default function Templates() {
               <Card
                 author="Kelly McEttrick"
                 cardColor="--card-green"
-                icon="🏃‍♀️"
+                icon={IconRocket}
                 title="How to build up your runs this summer"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/How-to-build-up-your-runs-this-summer-consumer-demo%3ApBMgmhZf4YbMZhvkm1bBM"
@@ -1773,18 +1773,18 @@ export default function Templates() {
               />
               <Card
                 author="Nuno Job"
-                cardColor="--card-white"
-                icon="🏅"
+                cardColor="--card-green"
+                icon={IconRocket}
                 title="Comparing your triathlon times to Olympic gold winners"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Triathlon-times-demo-consumer%3ABiAU1Doi3hknMbRVJ7wj0"
                 description="Ever wonder how your triathlon time can compare to elite athletes? Explore the calculations"
-                avatar={avatarFabio}
+                avatar={avatarNuno}
               />
               <Card
                 author="Peyton Swift"
-                cardColor="--card-blue"
-                icon="💪"
+                cardColor="--card-green"
+                icon={IconRocket}
                 title="Improving your 5k time"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Improving-your-5k-time-demo-consumer%3Aauj_wnWdSnuTw2XjNn_nP"
@@ -1793,8 +1793,8 @@ export default function Templates() {
               />
               <Card
                 author="Giulia Camargo"
-                cardColor="--card-yellow"
-                icon="⛷"
+                cardColor="--card-blue"
+                icon={IconVirus}
                 title="What size should my skis be?"
                 img="https://user-images.githubusercontent.com/12210180/174139877-d558a1ac-b995-4848-a7a7-f42cd53e3401.png"
                 notebook="https://alpha.decipad.com/n/-What-size-skis-do-I-need-%3AHAxnPfO0e4H9MHoig3zFG?secret=VDoYnnowEi8imsPqvUyWT"
@@ -1809,7 +1809,7 @@ export default function Templates() {
               <Card
                 author="Simão Dias"
                 cardColor="--card-green"
-                icon="🐦"
+                icon={IconRocket}
                 title="Revenue from Twitter Verification"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Let-s-do-the-Math-Revenue-from-Twitter-Verification:pFbOpkpXR_5O-hJGIjTSy"
