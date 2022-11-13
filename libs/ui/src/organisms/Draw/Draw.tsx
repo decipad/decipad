@@ -1,8 +1,6 @@
 import {
   DrawElement,
-  ExcalidrawData,
-  ExcalidrawElements,
-  ExcalidrawState,
+  DrawElements,
   MyElement,
   PlateComponent,
 } from '@decipad/editor-types';
@@ -37,7 +35,8 @@ type DrawComponent = PlateComponent<{
     }
   >;
   readOnly?: boolean;
-  onChange?: (state: ExcalidrawData) => void;
+  elements: DrawElements;
+  onChange?: (elements: DrawElements) => void;
 }>;
 
 const excalidrawContainerStyles = css({
@@ -68,18 +67,15 @@ const excalidrawReadOnlyStyles = css({
 export const Draw: DrawComponent = ({
   draggableBlock: Draggable,
   readOnly,
+  elements,
   onChange = noop,
   ...props
 }) => {
   const { children, element } = props;
-  const initialState = element && element.data;
 
   const onExcalidrawChange = useCallback(
-    (elements: ExcalidrawElements, appState: ExcalidrawState) => {
-      onChange({
-        elements,
-        state: appState,
-      });
+    (newElements: DrawElements) => {
+      onChange(newElements);
     },
     [onChange]
   );
@@ -103,7 +99,7 @@ export const Draw: DrawComponent = ({
           gridModeEnabled: !readOnly,
           zenModeEnabled: true,
           viewModeEnabled: readOnly,
-          initialData: initialState,
+          initialData: { elements },
           theme: darkTheme ? THEME.DARK : THEME.LIGHT,
           UIOptions: {
             canvasActions: {

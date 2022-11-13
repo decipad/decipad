@@ -1,23 +1,21 @@
+import type { Array as YArray, Map as YMap } from 'yjs';
+
 import {
   TExcalidrawProps,
   ELEMENT_EXCALIDRAW,
-  TExcalidrawElement,
 } from '@udecode/plate-ui-excalidraw';
+import { Mutable } from 'utility-types';
 import { BaseElement, EmptyText } from './value';
 
-export type ExcalidrawElements = Parameters<
-  NonNullable<TExcalidrawProps['onChange']>
->['0'];
-export type ExcalidrawState = Parameters<
-  NonNullable<TExcalidrawProps['onChange']>
->['1'];
-export type ExcalidrawData = {
-  elements: ExcalidrawElements;
-  state: ExcalidrawState;
-} | null;
+export type DrawElements = Mutable<
+  Parameters<NonNullable<TExcalidrawProps['onChange']>>['0']
+>;
+export type ConcurrentDrawElement = YMap<DrawElements[number]>;
+export type ConcurrentDrawElements = YArray<ConcurrentDrawElement>;
 
-export interface DrawElement extends TExcalidrawElement, BaseElement {
+export interface DrawElement extends BaseElement {
   type: typeof ELEMENT_EXCALIDRAW;
   children: [EmptyText];
-  data?: ExcalidrawData;
+  elements: ConcurrentDrawElements;
+  readonly keepSync: ['elements'];
 }

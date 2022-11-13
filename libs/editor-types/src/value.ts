@@ -61,16 +61,16 @@ import {
 } from './table';
 import {
   DrawElement,
-  ExcalidrawElements,
-  ExcalidrawState,
-  ExcalidrawData,
+  DrawElements,
+  ConcurrentDrawElement,
+  ConcurrentDrawElements,
 } from './draw';
 
 export type {
   DrawElement,
-  ExcalidrawElements,
-  ExcalidrawState,
-  ExcalidrawData,
+  DrawElements,
+  ConcurrentDrawElement,
+  ConcurrentDrawElements,
 };
 
 // Defining specific elements
@@ -79,6 +79,7 @@ export interface BaseElement extends TElement {
   type: ElementKind;
   id: string;
   isHidden?: boolean;
+  keepSync?: Array<keyof this>; // list of attributes to keep sync information
 }
 
 // Headings

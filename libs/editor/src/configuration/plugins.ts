@@ -74,7 +74,6 @@ import {
   createSelectOnBackspacePlugin,
 } from '@udecode/plate';
 import { createJuicePlugin } from '@udecode/plate-juice';
-import { createExcalidrawPlugin } from '@udecode/plate-ui-excalidraw';
 import { Subject } from 'rxjs';
 import { autoformatRules } from './autoformat';
 import { components } from './components';
@@ -163,7 +162,6 @@ export const plugins = ({
       createLinkPlugin(),
       createImagePlugin(),
       createMediaEmbedPlugin(),
-      createExcalidrawPlugin(),
       createTAutoformatPlugin({
         options: { rules: autoformatRules },
       }),

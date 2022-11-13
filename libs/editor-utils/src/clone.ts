@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid';
-import { AnyElement, Text } from '@decipad/editor-types';
+import { AnyElement, ELEMENT_EXCALIDRAW, Text } from '@decipad/editor-types';
 import { AnyObject, isText } from '@udecode/plate';
 import produce, { Draft } from 'immer';
 import { Computer } from '@decipad/computer';
@@ -29,6 +29,12 @@ export function clone<T extends AnyElement | Text>(
     return el;
   }
   if (isElement(el)) {
+    if (el.type === ELEMENT_EXCALIDRAW) {
+      return {
+        ...el,
+        elements: el.elements.clone(),
+      };
+    }
     return produce(el, (e) => {
       deduplicateVarNameInBlock(computer, deduplicateId(e));
       if (Array.isArray(e.children)) {

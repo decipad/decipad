@@ -1,29 +1,40 @@
 import {
+  DrawElements,
   ELEMENT_EXCALIDRAW,
   PlateComponent,
-  useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  useElementMutatorCallback,
-} from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { Draw as UIDraw } from '@decipad/ui';
+import { useCallback, useMemo, useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 import { DraggableBlock } from '../block-management';
+import { serializeDrawElements } from './serializeDrawElements';
+import { applyDrawDataDiff } from './applyDrawDataDiff';
 
 const DEBOUNCE_SAVE_SKETCH_MS = 1_000;
 
-export const Draw: PlateComponent = (props) => {
-  const { element } = props;
-
+export const Draw: PlateComponent = ({ element, attributes }) => {
   assertElementType(element, ELEMENT_EXCALIDRAW);
 
-  const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
+  const [previousElements, setPreviousElements] = useState(() =>
+    serializeDrawElements(element.elements)
+  );
+
+  const applyDiff = useMemo(
+    () => applyDrawDataDiff(element.elements),
+    [element.elements]
+  );
 
   const onChange = useDebouncedCallback(
-    useElementMutatorCallback(editor, element, 'data'),
+    useCallback(
+      (newElements: DrawElements) => {
+        applyDiff(previousElements, newElements);
+        setPreviousElements(serializeDrawElements(element.elements));
+      },
+      [applyDiff, element.elements, previousElements]
+    ),
     DEBOUNCE_SAVE_SKETCH_MS
   );
 
@@ -31,8 +42,10 @@ export const Draw: PlateComponent = (props) => {
     <UIDraw
       draggableBlock={DraggableBlock}
       readOnly={readOnly}
+      elements={previousElements}
       onChange={onChange}
-      {...props}
+      element={element}
+      attributes={attributes}
     />
   );
 };

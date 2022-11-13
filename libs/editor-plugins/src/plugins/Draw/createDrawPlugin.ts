@@ -11,5 +11,6 @@ const LazyDraw = lazyElementComponent(
 export const createDrawPlugin = createTPluginFactory({
   key: ELEMENT_EXCALIDRAW,
   isElement: true,
+  isVoid: true,
   component: LazyDraw,
 });
