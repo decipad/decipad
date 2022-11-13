@@ -1,8 +1,11 @@
 import { Array as YArray, Map as YMap, Doc as YDoc, Text as YText } from 'yjs';
 import { ELEMENT_PARAGRAPH } from '@udecode/plate';
-import { ELEMENT_EXCALIDRAW } from '@udecode/plate-ui-excalidraw';
 import invariant from 'tiny-invariant';
-import { ConcurrentDrawElements, DrawElement } from '@decipad/editor-types';
+import {
+  ConcurrentDrawElements,
+  DrawElement,
+  ELEMENT_DRAW,
+} from '@decipad/editor-types';
 import { toSyncElement, toSlateNode } from './convert';
 import { SyncElement } from '../model';
 
@@ -80,7 +83,7 @@ describe('converts element from sync to slate node', () => {
     const syncElement = testElement(
       toSyncElement({
         id: 'id',
-        type: ELEMENT_EXCALIDRAW,
+        type: ELEMENT_DRAW,
         children: [{ text: '' }],
         elements: YArray.from([
           'elements',
@@ -105,7 +108,7 @@ describe('converts element from sync to slate node', () => {
         "keepSync": Array [
           "data",
         ],
-        "type": "excalidraw",
+        "type": "draw",
       }
     `);
   });

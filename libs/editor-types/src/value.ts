@@ -35,6 +35,7 @@ import {
 } from './data-view';
 import {
   ELEMENT_DATA_VIEW,
+  ELEMENT_DRAW,
   ELEMENT_IMPORT,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_SMART_REF,
@@ -303,4 +304,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_VARIABLE_DEF,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_IMPORT,
+  ELEMENT_DRAW,
 ];

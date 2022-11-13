@@ -54,7 +54,7 @@ import {
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
-  ELEMENT_EXCALIDRAW,
+  ELEMENT_DRAW,
   ELEMENT_IMAGE,
   ELEMENT_MEDIA_EMBED,
   MyEditor,
@@ -131,7 +131,7 @@ export const plugins = ({
       createNormalizeImagePlugin(),
       createNormalizeElementIdPlugin(),
       createNormalizeTextPlugin(),
-      // createTrailingParagraphPlugin(),
+      createTrailingParagraphPlugin(),
       createNormalizeColumnsPlugin(),
 
       // block manipulation
@@ -151,7 +151,7 @@ export const plugins = ({
       createSelectOnBackspacePlugin({
         options: {
           query: {
-            allow: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED, ELEMENT_EXCALIDRAW],
+            allow: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED, ELEMENT_DRAW],
           },
         },
       }),
@@ -168,7 +168,6 @@ export const plugins = ({
       createAutoFormatCodeLinePlugin(),
       createImportPlugin(interactions),
       createLiveConnectionPlugin(),
-      createDrawPlugin(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
@@ -212,6 +211,9 @@ export const plugins = ({
 
       // selection
       createPersistSelectionPlugin(),
+
+      // drawings
+      createDrawPlugin(),
     ],
     {
       components: components(computer),

@@ -1,6 +1,6 @@
 import {
   DrawElements,
-  ELEMENT_EXCALIDRAW,
+  ELEMENT_DRAW,
   PlateComponent,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
@@ -15,7 +15,7 @@ import { applyDrawDataDiff } from './applyDrawDataDiff';
 const DEBOUNCE_SAVE_SKETCH_MS = 1_000;
 
 export const Draw: PlateComponent = ({ element, attributes }) => {
-  assertElementType(element, ELEMENT_EXCALIDRAW);
+  assertElementType(element, ELEMENT_DRAW);
 
   const readOnly = useIsEditorReadOnly();
   const [previousElements, setPreviousElements] = useState(() =>

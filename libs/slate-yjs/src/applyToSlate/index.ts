@@ -42,6 +42,7 @@ export function applyYjsEvents(
   editor: YjsEditor,
   events: Y.YEvent<any>[]
 ): void {
+  console.log('-> applyYjsEvents');
   const { selection } = editor;
   withoutNormalizing(editor, () => {
     events.forEach((event) =>
@@ -57,4 +58,5 @@ export function applyYjsEvents(
       }
     }
   });
+  console.log('<- applyYjsEvents');
 }

@@ -18,7 +18,6 @@ export {
   // Lists
   ELEMENT_UL,
 } from '@udecode/plate';
-export { ELEMENT_EXCALIDRAW } from '@udecode/plate-ui-excalidraw';
 
 // Layout
 export const ELEMENT_CALLOUT = 'callout';
@@ -66,3 +65,4 @@ export const ELEMENT_SMART_REF = 'smart-ref';
 
 // others
 export const ELEMENT_CAPTION = 'caption';
+export const ELEMENT_DRAW = 'draw';

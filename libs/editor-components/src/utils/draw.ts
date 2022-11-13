@@ -1,17 +1,13 @@
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 import { Array as YArray } from 'yjs';
-import {
-  MyEditor,
-  DrawElement,
-  ELEMENT_EXCALIDRAW,
-} from '@decipad/editor-types';
+import { MyEditor, DrawElement, ELEMENT_DRAW } from '@decipad/editor-types';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
 import { insertNodes } from '@udecode/plate';
 
 const getDrawElement = (): DrawElement => ({
   id: nanoid(),
-  type: ELEMENT_EXCALIDRAW,
+  type: ELEMENT_DRAW,
   elements: new YArray(),
   keepSync: ['elements'],
   children: [{ text: '' }],
