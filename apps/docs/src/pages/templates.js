@@ -63,6 +63,30 @@ const templateBadge = (
   </div>
 );
 
+const educationBadge = (
+  <div
+    style={{
+      display: 'flex',
+      marginTop: '15px',
+      height: '24px',
+      background: '#F5F7FA',
+      borderRadius: '4px',
+      textAlign: 'center',
+      justifyContent: 'center',
+      alignItems: 'center',
+      fontSize: '12px',
+      padding: '0px 6px',
+      fontWeight: '500',
+      fontSize: '12px',
+      marginLeft: '8px',
+      fontStyle: 'normal',
+      color: '#4D5664',
+    }}
+  >
+    Education
+  </div>
+);
+
 /* Icons */
 
 const IconAnnouncement = (
@@ -1150,6 +1174,7 @@ export const Card = ({
   newNotebook,
   template,
   avatar,
+  education,
 }) => (
   <a
     href={notebook}
@@ -1299,6 +1324,8 @@ export const Card = ({
             {newNotebook && newNotebookBadge}
 
             {template && templateBadge}
+
+            {education && educationBadge}
           </div>
         </div>
       </div>
@@ -1447,23 +1474,34 @@ export default function Templates() {
             <GridContainer>
               <Card
                 author="Kelly McEttrick"
-                cardColor="--card-blue"
-                icon={IconPercentage}
-                title="Performance summary letter template"
-                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com/n/-Template-Performance-summary-letter-%3AjuzNZDn4zNSqn2Rz14pKn"
-                description="A template for communicating performance-based compensation adjustments"
-                template
-                avatar={avatarKelly}
-              />
-              <Card
-                author="Kelly McEttrick"
                 cardColor="--card-yellow"
                 icon={IconLeaf}
                 title="Offer letter template"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/You-re-hired-Offer-Letter%3Am5plUls5fkWflsneZcJNQ"
-                description="A template to send an offer letter, explain stock base compensation and next steps"
+                description="Offer letters at startups most often include stock base compensation. Use this template to explain how these work and next steps"
+                template
+                avatar={avatarKelly}
+              />
+              <Card
+                author="Kelly McEttrick"
+                cardColor="--card-green"
+                icon={IconLeaf}
+                title="Understanding stock options"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com/n/Understanding-stock-options-at-an-early-stage-startup%3ArSztWxWyHRz3wp-1sm13M"
+                description="How equity compensation works? How much will your stock options be worth in the future?"
+                avatar={avatarKelly}
+                education
+              />
+              <Card
+                author="Kelly McEttrick"
+                cardColor="--card-blue"
+                icon={IconPercentage}
+                title="Performance summary letter template"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com/n/-Template-Performance-summary-letter-%3AjuzNZDn4zNSqn2Rz14pKn"
+                description="Compensation adjustments are often based on performance and a formula. Use this template to communicate adjustments"
                 template
                 avatar={avatarKelly}
               />
@@ -1474,18 +1512,9 @@ export default function Templates() {
                 title="Adjusting employee compensation when moving countries"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/Emily-in-Paris%3AmCTaRvBPOskMxCEKeKKxt?secret=Zhm1ToqvarE6ZzXHJU2Cn"
-                description="Understand how salary changes between London and Paris"
+                description="A notebook that breaks down the calculations behind salary adjustments when moving cities"
                 avatar={avatarNuno}
-              />
-              <Card
-                author="Kelly McEttrick"
-                cardColor="--card-green"
-                icon={IconLeaf}
-                title="Understanding stock options"
-                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com/n/Understanding-stock-options-at-an-early-stage-startup%3ArSztWxWyHRz3wp-1sm13M"
-                description="How Equity Compensation works? How much will your stock options be worth in the future?"
-                avatar={avatarKelly}
+                education
               />
             </GridContainer>
 
@@ -1507,36 +1536,7 @@ export default function Templates() {
             <br></br>
             <h2>Starting your first business</h2>
             <GridContainer>
-              <Card
-                author="Simão Dias"
-                cardColor="--card-purple"
-                icon={IconSparkles}
-                title="Start a candle business"
-                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://alpha.decipad.com/n/-Starting-a-Candle-Business%3AJTYAmhcwfINZobogKoEbU"
-                description="Finance is a key component of starting a business. Yet, many entrepreneurs struggle to understand how to create a basic business model"
-                avatar={avatarSimao}
-              />
-              <Card
-                author="Giulia Camargo"
-                cardColor="--card-yellow"
-                icon={IconStar}
-                title="Pricing a consulting project"
-                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://alpha.decipad.com/n/-Consulting-Projects-Fee-Estimation%3A8Kx9X0612rXUElUSVFl0S?secret=qdQBEsgCdMvnh-D6_JGxp"
-                description="Landed a new project? Use this model to understand how to calculate staff allocation, project expenses, and target rates"
-                avatar={avatarGiulia}
-              />
-              {/* <Card
-                author="Nuno Job"
-                cardColor="--card-green"
-                icon="🤔"
-                title="How much money do I need to start my business?"
-                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://alpha.decipad.com/n/Simple-Cashflow%3Ak1Zw0l2QmvbU5DIJ_XWxu?secret=vgzyDwDdJhTNN1SccetIe"
-                description="Use this notebook to understand your cashflow and project the initial investment you need"
-              ></Card> */}
-              <Card
+            <Card
                 author="Kelly McEttrick"
                 cardColor="--card-green"
                 icon={IconCard}
@@ -1547,6 +1547,37 @@ export default function Templates() {
                 template
                 avatar={avatarKelly}
               ></Card>
+              <Card
+                author="Simão Dias"
+                cardColor="--card-purple"
+                icon={IconSparkles}
+                title="Start a business"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://alpha.decipad.com/n/-Starting-a-Candle-Business%3AJTYAmhcwfINZobogKoEbU"
+                description="Example on how to break down and forecast financials of a businees before starting a business"
+                avatar={avatarSimao}
+                education
+              />
+              <Card
+                author="Giulia Camargo"
+                cardColor="--card-yellow"
+                icon={IconStar}
+                title="Pricing a consulting project"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://alpha.decipad.com/n/-Consulting-Projects-Fee-Estimation%3A8Kx9X0612rXUElUSVFl0S?secret=qdQBEsgCdMvnh-D6_JGxp"
+                description="Landed a new project? Use this model to understand how to calculate staff allocation, project expenses, and target rates"
+                avatar={avatarGiulia}
+                education
+              />
+              {/* <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon="🤔"
+                title="How much money do I need to start my business?"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://alpha.decipad.com/n/Simple-Cashflow%3Ak1Zw0l2QmvbU5DIJ_XWxu?secret=vgzyDwDdJhTNN1SccetIe"
+                description="Use this notebook to understand your cashflow and project the initial investment you need"
+              ></Card> */}
               {/* <Card
                 author="Nuno Job"
                 cardColor="--card-green"
@@ -1599,6 +1630,7 @@ export default function Templates() {
                 notebook="https://app.decipad.com/n/A-founders-guide-to-pricing-your-first-round%3AEIfsPUrmoNZDMtGHYuxMW"
                 description="Before you negotiate your first VC round, you might have a simple cap. This Notebook goes over the math and breaks it down"
                 avatar={avatarNuno}
+                education
               />
               <Card
                 author="Nuno Job"
@@ -1609,6 +1641,7 @@ export default function Templates() {
                 notebook="https://app.decipad.com/n/A-founder-s-guide-to-liquidation-preference-startup-demo%3A789aAn-CwBN1JoxDCZxjn"
                 description="When negotiating your term sheet, you will likely find liquidation preference as one of the terms. So, what does it mean?"
                 avatar={avatarNuno}
+                education
               />
               {/* <Card
                 author="Nuno Job"
@@ -1650,6 +1683,18 @@ export default function Templates() {
             <br></br>
             <h2>Personal Finance</h2>
             <GridContainer>
+            <Card
+                author="Nuno Job"
+                cardColor="--card-green"
+                icon={IconRocket}
+                title="How much money do I get on a savings account?"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com/n/How-much-money-do-I-get-on-a-savings-account-Template%3AynrEw3tTP1a6MVrUYbM_3"
+                description="Some institutions pay interest when you open a savings account. Use this template to check how much money you will get after taxes"
+                template
+                newNotebook
+                avatar={avatarNuno}
+              />
               <Card
                 author="Peyton Swift"
                 cardColor="--card-green"
@@ -1679,6 +1724,7 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/How-much-are-you-losing-during-your-lifetime-if-you-don-t-negotiate-your-salary-%3Ah65Y4c99Swzn9smvVNyMC"
                 description="Your salary is much like investing: where you start impacts your total return. Explore the numbers on this notebook to see how much you would be losing"
                 avatar={avatarKelly}
+                education
               />
               <Card
                 author="Simão Dias"
@@ -1689,18 +1735,7 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/Interest-Rates-How-much-are-they-costing-me-%3AKQ6BCwfuv1ijdQcSmiki7"
                 description="It's important to understand how much of your monthly payment is going to the principal (ie. to repay your owed money) and how much is going to fees and interest"
                 avatar={avatarSimao}
-              />
-              <Card
-                author="Nuno Job"
-                cardColor="--card-green"
-                icon={IconRocket}
-                title="How much money do I get on a savings account?"
-                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com/n/How-much-money-do-I-get-on-a-savings-account-Template%3AynrEw3tTP1a6MVrUYbM_3"
-                description="Some institutions pay interest when you open a savings account. Use this template to check how much money you will get after taxes"
-                template
-                newNotebook
-                avatar={avatarNuno}
+                education
               />
             </GridContainer>
 
@@ -1755,6 +1790,7 @@ export default function Templates() {
                 description="Each year's #EarthOvershootDay
                 marks when humanity’s demand for ecological resources exceeds what the earth can regenerate in a year. Have you ever wondered how it is calculated?"
                 avatar={avatarGiulia}
+                education
               />
             </GridContainer>
 
