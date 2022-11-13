@@ -1,8 +1,5 @@
 import { Array as YArray, Map as YMap, Doc as YDoc, Text as YText } from 'yjs';
 import { ELEMENT_PARAGRAPH } from '@udecode/plate';
-import invariant from 'tiny-invariant';
-import { DrawElement, ELEMENT_DRAW } from '@decipad/editor-types';
-import { DrawElementDescendant } from 'libs/editor-types/src/draw';
 import { toSyncElement, toSlateNode } from './convert';
 import { SyncElement } from '../model';
 
@@ -72,33 +69,6 @@ describe('converts element from sync to slate node', () => {
         ],
         "id": "id",
         "type": "p",
-      }
-    `);
-  });
-
-  it('keeps sync attributes intact', () => {
-    const syncElement = testElement(
-      toSyncElement({
-        id: 'id',
-        type: ELEMENT_DRAW,
-        children: [{ text: '' } as DrawElementDescendant],
-      })
-    );
-    const element = toSlateNode(syncElement) as DrawElement;
-    invariant(element.data instanceof YMap);
-    expect(element.data.get('elements')).toBeInstanceOf(YArray);
-    expect(element.data.get('state')).toBeInstanceOf(YMap);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { data, ...elementWithoutData } = element;
-    expect(elementWithoutData).toMatchInlineSnapshot(`
-      Object {
-        "children": Array [
-          Object {
-            "text": "",
-          },
-        ],
-        "id": "id",
-        "type": "draw",
       }
     `);
   });

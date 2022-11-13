@@ -228,7 +228,9 @@ export type BlockElement =
   | DataViewElement
   | DataViewHeaderRowElement
   | DataViewHeader
-  | TableColumnFormulaElement;
+  | TableColumnFormulaElement
+  // Draw Elements
+  | DrawElementDescendant;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 

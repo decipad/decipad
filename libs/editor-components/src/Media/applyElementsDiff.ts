@@ -1,11 +1,9 @@
 import {
   DrawElement,
-  DrawElements,
   DrawElementDescendant,
   MyEditor,
 } from '@decipad/editor-types';
 import {
-  findNode,
   findNodePath,
   insertNodes,
   removeNodes,
@@ -13,12 +11,12 @@ import {
   withoutNormalizing,
 } from '@udecode/plate';
 import { dequal } from 'dequal';
-import { NodeEntry, Path } from 'slate';
+import { NodeEntry } from 'slate';
 
 const removeRemoved = (
   editor: MyEditor,
-  elementsBefore: DrawElements,
-  elementsAfter: DrawElements
+  elementsBefore: Array<DrawElementDescendant>,
+  elementsAfter: Array<DrawElementDescendant>
 ) => {
   for (const elBefore of elementsBefore) {
     if (!elementsAfter.find((el) => el.id === elBefore.id)) {
@@ -33,8 +31,8 @@ const removeRemoved = (
 const addAdded = (
   editor: MyEditor,
   parent: NodeEntry<DrawElement>,
-  elementsBefore: DrawElements,
-  elementsAfter: DrawElements
+  elementsBefore: Array<DrawElementDescendant>,
+  elementsAfter: Array<DrawElementDescendant>
 ) => {
   for (const elAfter of elementsAfter) {
     if (!elementsBefore.find((el) => el.id === elAfter.id)) {
@@ -42,7 +40,7 @@ const addAdded = (
       const insertNode = {
         ...elAfter,
         children: [{ text: '' }],
-      };
+      } as DrawElementDescendant;
       insertNodes(editor, [insertNode], { at: newElementPath });
     }
   }
@@ -74,8 +72,8 @@ const diffElements = (
 
 const modifyModified = (
   editor: MyEditor,
-  elementsBefore: DrawElements,
-  elementsAfter: DrawElements
+  elementsBefore: Array<DrawElementDescendant>,
+  elementsAfter: Array<DrawElementDescendant>
 ) => {
   for (const elBefore of elementsBefore) {
     const elAfter = elementsAfter.find((el) => el.id === elBefore.id);
@@ -95,8 +93,8 @@ const modifyModified = (
 export const applyElementsDiff = (
   editor: MyEditor,
   parent: NodeEntry<DrawElement>,
-  elementsBefore: DrawElements,
-  elementsAfter: DrawElements
+  elementsBefore: Array<DrawElementDescendant>,
+  elementsAfter: Array<DrawElementDescendant>
 ): void => {
   withoutNormalizing(editor, () => {
     removeRemoved(editor, elementsBefore, elementsAfter);

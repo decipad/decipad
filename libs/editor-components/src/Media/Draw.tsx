@@ -5,20 +5,19 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { useEditorChange, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { Draw as UIDraw } from '@decipad/ui';
 import { findNodePath } from '@udecode/plate';
-import { useCallback } from 'react';
+import { MutableRefObject, useCallback, useRef } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 import { DraggableBlock } from '../block-management';
 import { applyElementsDiff } from './applyElementsDiff';
+import { ExcalidrawRef, ExcalidrawImperativeAPI } from './types';
 
 const DEBOUNCE_SAVE_SKETCH_MS = 1_000;
 
 export const Draw: PlateComponent = ({ element, attributes }) => {
   assertElementType(element, ELEMENT_DRAW);
-
-  console.log('CHILDREN:', element.children);
 
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
@@ -41,8 +40,22 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
     DEBOUNCE_SAVE_SKETCH_MS
   );
 
+  const excalidrawRef: ExcalidrawRef | MutableRefObject<undefined> = useRef();
+
+  useEditorChange(
+    () => {
+      const excalidrawApi = excalidrawRef.current;
+      if (excalidrawApi) {
+        const api = excalidrawApi as ExcalidrawImperativeAPI;
+        api.updateScene({ elements: element.children });
+      }
+    },
+    () => element
+  );
+
   return (
     <UIDraw
+      excalidrawRef={excalidrawRef}
       draggableBlock={DraggableBlock}
       readOnly={readOnly}
       elements={element.children}

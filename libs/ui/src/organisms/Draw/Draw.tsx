@@ -1,5 +1,6 @@
 import {
   DrawElement,
+  DrawElementDescendant,
   DrawElements,
   MyElement,
   PlateComponent,
@@ -7,7 +8,10 @@ import {
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { THEME } from '@excalidraw/excalidraw';
-import { ExcalidrawElement } from '@udecode/plate-ui-excalidraw';
+import {
+  ExcalidrawElement,
+  ExcalidrawElementProps,
+} from '@udecode/plate-ui-excalidraw';
 import { ComponentProps, FC, ReactNode, useCallback, useRef } from 'react';
 import { delay, fromEvent, map } from 'rxjs';
 import { useObservable } from 'rxjs-hooks';
@@ -27,7 +31,13 @@ const drawStyles = css({
 const allowDarkTheme = () =>
   window.localStorage.getItem(ALLOW_DARK_THEME_LOCAL_STORAGE_KEY) === 'true';
 
-type DrawComponent = PlateComponent<{
+type ExcalidrawProps = NonNullable<
+  ExcalidrawElementProps<DrawElementDescendant[]>['excalidrawProps']
+>;
+type ExcalidrawRef = NonNullable<ExcalidrawProps['excalidrawRef']>;
+
+interface DrawComponentProps {
+  excalidrawRef: ExcalidrawRef;
   draggableBlock: FC<
     ComponentProps<typeof DraggableBlock> & {
       readonly element: MyElement;
@@ -37,7 +47,9 @@ type DrawComponent = PlateComponent<{
   readOnly?: boolean;
   elements: DrawElements;
   onChange?: (elements: DrawElements) => void;
-}>;
+}
+
+type DrawComponent = PlateComponent<DrawComponentProps>;
 
 const excalidrawContainerStyles = css({
   '& > div > div': {
@@ -66,6 +78,7 @@ const excalidrawReadOnlyStyles = css({
 
 export const Draw: DrawComponent = ({
   draggableBlock: Draggable,
+  excalidrawRef,
   readOnly,
   elements,
   onChange = noop,
@@ -100,6 +113,7 @@ export const Draw: DrawComponent = ({
       <ExcalidrawElement
         css={[excalidrawContainerStyles, readOnly && excalidrawReadOnlyStyles]}
         excalidrawProps={{
+          ref: excalidrawRef,
           onChange: readOnly ? noop : onExcalidrawChange,
           gridModeEnabled: !readOnly,
           zenModeEnabled: true,
