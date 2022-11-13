@@ -74,9 +74,7 @@ export const Draw: DrawComponent = ({
   const { children, element } = props;
 
   const onExcalidrawChange = useCallback(
-    (newElements: DrawElements) => {
-      onChange(newElements);
-    },
+    (newElements: DrawElements) => onChange(newElements),
     [onChange]
   );
 

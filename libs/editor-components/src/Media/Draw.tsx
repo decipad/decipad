@@ -6,7 +6,7 @@ import {
 import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { Draw as UIDraw } from '@decipad/ui';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 import { DraggableBlock } from '../block-management';
 import { serializeDrawElements } from './serializeDrawElements';
@@ -22,18 +22,13 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
     serializeDrawElements(element.elements)
   );
 
-  const applyDiff = useMemo(
-    () => applyDrawDataDiff(element.elements),
-    [element.elements]
-  );
-
   const onChange = useDebouncedCallback(
     useCallback(
       (newElements: DrawElements) => {
-        applyDiff(previousElements, newElements);
+        applyDrawDataDiff(element.elements, previousElements, newElements);
         setPreviousElements(serializeDrawElements(element.elements));
       },
-      [applyDiff, element.elements, previousElements]
+      [element.elements, previousElements]
     ),
     DEBOUNCE_SAVE_SKETCH_MS
   );

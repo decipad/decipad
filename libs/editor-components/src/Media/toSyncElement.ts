@@ -15,8 +15,4 @@ const toSync = <T>(v: T): YArray<T> | YMap<T> | T => {
 
 export const toSyncElement = (
   elem: DrawElements[number]
-): ConcurrentDrawElement => {
-  return new YMap(
-    Object.entries(elem).map(([key, value]) => [key, toSync(value)])
-  );
-};
+): ConcurrentDrawElement => toSync(elem) as ConcurrentDrawElement;
