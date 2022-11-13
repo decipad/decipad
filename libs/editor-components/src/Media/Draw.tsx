@@ -28,7 +28,12 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
       (newElements: DrawElements) => {
         const path = findNodePath(editor, element);
         if (path) {
-          applyElementsDiff(editor, path, element.children, newElements);
+          applyElementsDiff(
+            editor,
+            [element, path],
+            element.children,
+            newElements
+          );
         }
       },
       [editor, element]

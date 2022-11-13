@@ -41,7 +41,6 @@ export default function applySlateOps(
   ops: TOperation[],
   origin: unknown
 ): SharedType {
-  console.log('-> applySlateOps');
   invariant(sharedType.doc, 'Shared type without attached document');
 
   if (ops.length > 0) {
@@ -49,8 +48,6 @@ export default function applySlateOps(
       ops.forEach((op) => applySlateOp(sharedType, op));
     }, origin);
   }
-
-  console.log('<- applySlateOps');
 
   return sharedType;
 }

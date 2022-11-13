@@ -13,7 +13,7 @@ import {
   withoutNormalizing,
 } from '@udecode/plate';
 import { dequal } from 'dequal';
-import { Path } from 'slate';
+import { NodeEntry, Path } from 'slate';
 
 const removeRemoved = (
   editor: MyEditor,
@@ -32,20 +32,18 @@ const removeRemoved = (
 
 const addAdded = (
   editor: MyEditor,
-  parentPath: Path,
+  parent: NodeEntry<DrawElement>,
   elementsBefore: DrawElements,
   elementsAfter: DrawElements
 ) => {
   for (const elAfter of elementsAfter) {
-    console.log('parentPath:', parentPath);
     if (!elementsBefore.find((el) => el.id === elAfter.id)) {
-      const parent = findNode<DrawElement>(editor, { at: parentPath });
-      if (parent) {
-        console.log('parent:', parent[0]);
-        const newElementPath = [...parentPath, parent[0].children.length];
-        console.log('inserting element at', newElementPath);
-        insertNodes(editor, [elAfter], { at: newElementPath });
-      }
+      const newElementPath = [...parent[1], parent[0].children.length];
+      const insertNode = {
+        ...elAfter,
+        children: [{ text: '' }],
+      };
+      insertNodes(editor, [insertNode], { at: newElementPath });
     }
   }
 };
@@ -96,13 +94,13 @@ const modifyModified = (
 
 export const applyElementsDiff = (
   editor: MyEditor,
-  parentPath: Path,
+  parent: NodeEntry<DrawElement>,
   elementsBefore: DrawElements,
   elementsAfter: DrawElements
 ): void => {
   withoutNormalizing(editor, () => {
     removeRemoved(editor, elementsBefore, elementsAfter);
-    addAdded(editor, parentPath, elementsBefore, elementsAfter);
+    addAdded(editor, parent, elementsBefore, elementsAfter);
     modifyModified(editor, elementsBefore, elementsAfter);
   });
   // removed elements
