@@ -17,7 +17,7 @@ export const createDragOverCursorPlugin = (): MyPlatePlugin => ({
           key: 'drag',
           data: {
             style: {
-              backgroundColor: cssVar('normalDroplineColor'),
+              backgroundColor: cssVar('droplineColor'),
               width: 2,
             },
           },

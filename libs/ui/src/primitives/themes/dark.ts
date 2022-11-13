@@ -35,9 +35,13 @@ import {
 import { cssVar, CssVariables } from '../var';
 
 export const theme: CssVariables = {
-  successColor: brand500.rgb,
-  dangerColor: red500.rgb,
-  warningColor: yellow500.rgb,
+  toastOk: brand500.rgb,
+  toastDanger: red500.rgb,
+  toastWarning: yellow500.rgb,
+
+  cellDateSelected: brand500.rgb,
+
+  errorColor: red500.rgb,
 
   notebookStateDangerLight: red300.rgb,
   notebookStateDangerHeavy: red100.rgb,
@@ -73,11 +77,11 @@ export const theme: CssVariables = {
   strongSlashIconColor: blue500.rgb,
 
   // dropline
-  normalDroplineColor: blue300.rgb,
+  droplineColor: blue300.rgb,
 
-  errorDialogColor: red50.rgb,
-  errorDialogWarning: orange700.rgb,
-  errorDialogError: red700.rgb,
+  errorBlockColor: red50.rgb,
+  errorBlockWarning: orange700.rgb,
+  errorBlockError: red700.rgb,
 
   errorPageGradientEnd: teal800.rgb,
 

@@ -3,7 +3,7 @@ import { cssVar } from '../../primitives';
 import { dropLineWidth } from '../../styles/drop-line';
 
 const dropLineCommonStyles = css({
-  backgroundColor: cssVar('normalDroplineColor'),
+  backgroundColor: cssVar('droplineColor'),
   zIndex: 2,
 });
 
@@ -11,7 +11,7 @@ const dropLineBlockStyles = css({
   height: `${dropLineWidth}px`,
   border: 'none',
   borderRadius: '4px',
-  backgroundColor: cssVar('normalDroplineColor'),
+  backgroundColor: cssVar('droplineColor'),
 });
 
 const dropLineTableStyles = css({

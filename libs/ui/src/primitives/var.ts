@@ -2,9 +2,42 @@ import type { Property } from 'csstype';
 import { theme as lightTheme } from './themes/light';
 
 export interface CssVariables {
-  readonly successColor: Property.Color;
-  readonly dangerColor: Property.Color;
-  readonly warningColor: Property.Color;
+  //
+  // Toast
+  //
+  readonly toastOk: Property.Color;
+  readonly toastDanger: Property.Color;
+  readonly toastWarning: Property.Color;
+
+  //
+  // Tables
+  //
+  readonly cellDateSelected: Property.Color;
+  readonly tableFocusColor: Property.Color;
+  readonly tableSelectionBackgroundColor: Property.Color;
+  readonly liveDataBackgroundColor: Property.Color;
+
+  //
+  // Errors
+  //
+  readonly errorColor: Property.Color;
+  readonly errorBlockColor: Property.Color;
+  readonly errorBlockWarning: Property.Color;
+  readonly errorBlockError: Property.Color;
+
+  //
+  // Pages
+  //
+  readonly errorPageGradientEnd: Property.Color;
+
+  //
+  // Drag&Drop: Dropline
+  //
+  readonly droplineColor: Property.Color;
+
+  //
+  // Notebook state
+  //
   readonly notebookStateDangerLight: Property.Color;
   readonly notebookStateDangerHeavy: Property.Color;
   readonly notebookStateWarningLight: Property.Color;
@@ -13,36 +46,56 @@ export interface CssVariables {
   readonly notebookStateOkHeavy: Property.Color;
   readonly notebookStateDisabledLight: Property.Color;
   readonly notebookStateDisabledHeavy: Property.Color;
+
+  //
+  // Icons
+  //
+  readonly weakerSlashIconColor: Property.Color;
+  readonly weakSlashIconColor: Property.Color;
+  readonly strongSlashIconColor: Property.Color;
+  readonly iconBackgroundColor: Property.Color;
+  readonly iconColorDark: Property.Color;
+
+  //
+  // Numbers & Bubbles
+  //
+  readonly magicNumberTextColor: Property.Color;
+  readonly bubbleColor: Property.Color;
+  readonly bubbleBackground: Property.Color;
+  readonly variableHighlightTextColor: Property.Color;
+  readonly variableHighlightColor: Property.Color;
+
+  //
+  // UI
+  //
+  readonly mutationAnimationColor: Property.Color;
+  readonly offColor: Property.Color;
+
+  //
+  // Background
+  //
   readonly backgroundColor: Property.Color;
   readonly tintedBackgroundColor: Property.Color;
-  readonly iconBackgroundColor: Property.Color;
-  readonly offColor: Property.Color;
+
+  //
+  // Highlights
+  //
   readonly highlightColor: Property.Color;
   readonly strongHighlightColor: Property.Color;
   readonly strongerHighlightColor: Property.Color;
+
+  //
+  // Text
+  //
   readonly weakerTextColor: Property.Color;
   readonly weakTextColor: Property.Color;
   readonly normalTextColor: Property.Color;
   readonly strongTextColor: Property.Color;
+
+  //
+  // Change text color
+  //
   readonly currentTextColor: Property.Color;
-  readonly iconColorDark: Property.Color;
-  readonly weakerSlashIconColor: Property.Color;
-  readonly weakSlashIconColor: Property.Color;
-  readonly strongSlashIconColor: Property.Color;
-  readonly normalDroplineColor: Property.Color;
-  readonly errorDialogColor: Property.Color;
-  readonly errorDialogWarning: Property.Color;
-  readonly errorDialogError: Property.Color;
-  readonly bubbleColor: Property.Color;
-  readonly bubbleBackground: Property.Color;
-  readonly errorPageGradientEnd: Property.Color;
-  readonly mutationAnimationColor: Property.Color;
-  readonly variableHighlightTextColor: Property.Color;
-  readonly variableHighlightColor: Property.Color;
-  readonly magicNumberTextColor: Property.Color;
-  readonly tableSelectionBackgroundColor: Property.Color;
-  readonly tableFocusColor: Property.Color;
-  readonly liveDataBackgroundColor: Property.Color;
 }
 
 const defaults: CssVariables = lightTheme;
