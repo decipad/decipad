@@ -60,19 +60,9 @@ import {
   TableRowElement,
   TableVariableNameElement,
 } from './table';
-import {
-  DrawElement,
-  DrawElements,
-  ConcurrentDrawElement,
-  ConcurrentDrawElements,
-} from './draw';
+import { DrawElement, DrawElements, DrawElementDescendant } from './draw';
 
-export type {
-  DrawElement,
-  DrawElements,
-  ConcurrentDrawElement,
-  ConcurrentDrawElements,
-};
+export type { DrawElement, DrawElements, DrawElementDescendant };
 
 // Defining specific elements
 
@@ -80,7 +70,6 @@ export interface BaseElement extends TElement {
   type: ElementKind;
   id: string;
   isHidden?: boolean;
-  keepSync?: Array<keyof this>; // list of attributes to keep sync information
 }
 
 // Headings

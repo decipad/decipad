@@ -1,11 +1,8 @@
 import { Array as YArray, Map as YMap, Doc as YDoc, Text as YText } from 'yjs';
 import { ELEMENT_PARAGRAPH } from '@udecode/plate';
 import invariant from 'tiny-invariant';
-import {
-  ConcurrentDrawElements,
-  DrawElement,
-  ELEMENT_DRAW,
-} from '@decipad/editor-types';
+import { DrawElement, ELEMENT_DRAW } from '@decipad/editor-types';
+import { DrawElementDescendant } from 'libs/editor-types/src/draw';
 import { toSyncElement, toSlateNode } from './convert';
 import { SyncElement } from '../model';
 
@@ -84,11 +81,7 @@ describe('converts element from sync to slate node', () => {
       toSyncElement({
         id: 'id',
         type: ELEMENT_DRAW,
-        children: [{ text: '' }],
-        elements: YArray.from([
-          'elements',
-        ]) as unknown as ConcurrentDrawElements,
-        keepSync: ['elements'],
+        children: [{ text: '' } as DrawElementDescendant],
       })
     );
     const element = toSlateNode(syncElement) as DrawElement;
@@ -105,9 +98,6 @@ describe('converts element from sync to slate node', () => {
           },
         ],
         "id": "id",
-        "keepSync": Array [
-          "data",
-        ],
         "type": "draw",
       }
     `);

@@ -8,7 +8,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { THEME } from '@excalidraw/excalidraw';
 import { ExcalidrawElement } from '@udecode/plate-ui-excalidraw';
-import { ComponentProps, FC, ReactNode, useCallback } from 'react';
+import { ComponentProps, FC, ReactNode, useCallback, useRef } from 'react';
 import { delay, fromEvent, map } from 'rxjs';
 import { useObservable } from 'rxjs-hooks';
 import { blue200, blue300, cssVar } from '../../primitives';
@@ -69,14 +69,18 @@ export const Draw: DrawComponent = ({
   readOnly,
   elements,
   onChange = noop,
+  attributes,
   ...props
 }) => {
   const { children, element } = props;
 
-  console.log('Draw');
+  const appState = useRef<unknown>({});
 
   const onExcalidrawChange = useCallback(
-    (newElements: DrawElements) => onChange(newElements),
+    (newElements: DrawElements, newAppState: unknown) => {
+      appState.current = newAppState;
+      onChange(newElements);
+    },
     [onChange]
   );
 
@@ -91,6 +95,7 @@ export const Draw: DrawComponent = ({
       blockKind="draw"
       element={element as DrawElement}
       draggableCss={drawStyles}
+      {...attributes}
     >
       <ExcalidrawElement
         css={[excalidrawContainerStyles, readOnly && excalidrawReadOnlyStyles]}
@@ -99,7 +104,7 @@ export const Draw: DrawComponent = ({
           gridModeEnabled: !readOnly,
           zenModeEnabled: true,
           viewModeEnabled: readOnly,
-          initialData: { elements },
+          initialData: { elements, appState: appState.current },
           theme: darkTheme ? THEME.DARK : THEME.LIGHT,
           UIOptions: {
             canvasActions: {

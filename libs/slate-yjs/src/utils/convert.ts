@@ -8,7 +8,6 @@ import {
 import { Path } from 'slate';
 import * as Y from 'yjs';
 import { isElement, isText } from '@udecode/plate';
-import invariant from 'tiny-invariant';
 import { SharedType, SyncElement } from '../model';
 
 /**
@@ -31,17 +30,10 @@ export function toSlateNode(element: SyncElement): MyNode {
   }
 
   const entries = element.entries();
-  const keepSync = element.get('keepSync') ?? [];
-  invariant(Array.isArray(keepSync), 'keepSync attribute is not array');
 
   Array.from(entries).forEach(([key, value]) => {
     if (key !== 'children' && key !== 'text') {
-      if (!keepSync.includes(key)) {
-        (node as Record<string, unknown>)[key] = value;
-      } else {
-        const syncValue = element.get(key);
-        (node as Record<string, unknown>)[key] = syncValue;
-      }
+      (node as Record<string, unknown>)[key] = value;
     }
   });
 
