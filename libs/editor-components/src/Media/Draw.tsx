@@ -8,7 +8,7 @@ import { assertElementType } from '@decipad/editor-utils';
 import { useEditorChange, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { Draw as UIDraw } from '@decipad/ui';
 import { findNodePath } from '@udecode/plate';
-import { MutableRefObject, useCallback, useRef } from 'react';
+import { MutableRefObject, useCallback, useRef, useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 import { DraggableBlock } from '../block-management';
 import { applyElementsDiff } from './applyElementsDiff';
@@ -21,6 +21,15 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
 
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
+  const [isInteracting, setIsInteracting] = useState(false);
+
+  const updateScene = useCallback(() => {
+    const excalidrawApi = excalidrawRef.current;
+    if (excalidrawApi) {
+      const api = excalidrawApi as ExcalidrawImperativeAPI;
+      api.updateScene({ elements: element.children });
+    }
+  }, [element.children]);
 
   const onChange = useDebouncedCallback(
     useCallback(
@@ -33,9 +42,12 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
             element.children,
             newElements
           );
+          if (!isInteracting) {
+            updateScene();
+          }
         }
       },
-      [editor, element]
+      [editor, element, isInteracting, updateScene]
     ),
     DEBOUNCE_SAVE_SKETCH_MS
   );
@@ -43,13 +55,11 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
   const excalidrawRef: ExcalidrawRef | MutableRefObject<undefined> = useRef();
 
   useEditorChange(
-    () => {
-      const excalidrawApi = excalidrawRef.current;
-      if (excalidrawApi) {
-        const api = excalidrawApi as ExcalidrawImperativeAPI;
-        api.updateScene({ elements: element.children });
+    useCallback(() => {
+      if (!isInteracting) {
+        updateScene();
       }
-    },
+    }, [isInteracting, updateScene]),
     () => element
   );
 
@@ -60,6 +70,7 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
       readOnly={readOnly}
       elements={element.children}
       onChange={onChange}
+      onInteractingChange={setIsInteracting}
       element={element}
       attributes={attributes}
     />

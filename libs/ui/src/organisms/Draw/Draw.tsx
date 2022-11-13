@@ -11,6 +11,7 @@ import { THEME } from '@excalidraw/excalidraw';
 import {
   ExcalidrawElement,
   ExcalidrawElementProps,
+  ExcalidrawDataState,
 } from '@udecode/plate-ui-excalidraw';
 import { ComponentProps, FC, ReactNode, useCallback, useRef } from 'react';
 import { delay, fromEvent, map } from 'rxjs';
@@ -36,6 +37,8 @@ type ExcalidrawProps = NonNullable<
 >;
 type ExcalidrawRef = NonNullable<ExcalidrawProps['excalidrawRef']>;
 
+export type AppState = NonNullable<ExcalidrawDataState['appState']>;
+
 interface DrawComponentProps {
   excalidrawRef: ExcalidrawRef;
   draggableBlock: FC<
@@ -47,6 +50,7 @@ interface DrawComponentProps {
   readOnly?: boolean;
   elements: DrawElements;
   onChange?: (elements: DrawElements) => void;
+  onInteractingChange: (interacting: boolean) => void;
 }
 
 type DrawComponent = PlateComponent<DrawComponentProps>;
@@ -76,12 +80,22 @@ const excalidrawReadOnlyStyles = css({
   },
 });
 
+const inferInteracting = (appState: AppState): boolean => {
+  return (
+    !!appState.draggingElement ||
+    !!appState.editingElement ||
+    !!appState.editingLinearElement ||
+    !!appState.resizingElement
+  );
+};
+
 export const Draw: DrawComponent = ({
   draggableBlock: Draggable,
   excalidrawRef,
   readOnly,
   elements,
   onChange = noop,
+  onInteractingChange = noop,
   attributes,
   ...props
 }) => {
@@ -90,9 +104,10 @@ export const Draw: DrawComponent = ({
   const appState = useRef<unknown>({});
 
   const onExcalidrawChange = useCallback(
-    (newElements: DrawElements, newAppState: unknown) => {
+    (newElements: DrawElements, newAppState: AppState) => {
       appState.current = newAppState;
       onChange(newElements);
+      onInteractingChange(inferInteracting(newAppState));
     },
     [onChange]
   );

@@ -7,7 +7,9 @@ import { insertNodes } from '@udecode/plate';
 const getDrawElement = (): DrawElement => ({
   id: nanoid(),
   type: ELEMENT_DRAW,
-  children: [{ id: nanoid(), type: 'freedraw', children: [{ text: '' }] }],
+  children: [
+    { id: nanoid(), type: 'freedraw', points: [], children: [{ text: '' }] },
+  ],
 });
 
 export const insertDrawBelow = (editor: MyEditor, path: Path): void => {
