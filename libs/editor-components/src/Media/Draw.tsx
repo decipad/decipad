@@ -33,6 +33,8 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
   const [, setIsInteracting] = useState(false);
   const elementRef = useRef(element);
   elementRef.current = element;
+  const updating = useRef(false);
+  const needsUpdate = useRef(false);
 
   const previousElements = useRef<DrawElements>(
     unfixElements(cloneDeep(element.children))
@@ -53,9 +55,10 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
     }
   }, []);
 
-  const onChange = useDebouncedCallback(
+  const onDebouncedChange = useDebouncedCallback(
     useCallback(
       (newElements: Readonly<ExcalidrawDrawElement[]>) => {
+        updating.current = false;
         const path = findNodePath(editor, element);
         if (path) {
           const elements = cloneDeep(fixElements(newElements));
@@ -67,10 +70,28 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
             elements
           );
         }
+        if (needsUpdate.current) {
+          needsUpdate.current = false;
+          nextElements.current = cloneDeep(elementRef.current.children);
+          updateScene();
+        }
       },
-      [editor, element]
+      [editor, element, updateScene]
     ),
     DEBOUNCE_SAVE_SKETCH_MS
+  );
+
+  const lastValue = useRef<Readonly<ExcalidrawDrawElement[]> | undefined>();
+
+  const onChange = useCallback(
+    (newElements: Readonly<ExcalidrawDrawElement[]>) => {
+      if (!dequal(lastValue.current, newElements)) {
+        updating.current = true;
+        lastValue.current = cloneDeep(newElements);
+        onDebouncedChange(newElements);
+      }
+    },
+    [onDebouncedChange]
   );
 
   const excalidrawRef: ExcalidrawRef | MutableRefObject<undefined> = useRef();
@@ -81,8 +102,12 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
         (draw?: DrawElement) => {
           // if (!isInteracting) {
           if (draw) {
-            nextElements.current = cloneDeep(draw.children);
-            updateScene();
+            if (updating.current) {
+              needsUpdate.current = true;
+            } else {
+              nextElements.current = cloneDeep(draw.children);
+              updateScene();
+            }
           }
           // }
         },

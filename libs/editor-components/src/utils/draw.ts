@@ -17,6 +17,7 @@ const getDrawElement = (): DrawElement => ({
       id: nanoid(),
       type: ELEMENT_FREEDRAW,
       points: [],
+      pressures: [],
       __dummy: true, // IMPORTANT
       children: [{ text: '' }],
     },

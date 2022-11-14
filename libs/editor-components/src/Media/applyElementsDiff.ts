@@ -3,6 +3,7 @@
 import {
   DrawElement,
   DrawElementDescendant,
+  ELEMENT_FREEDRAW,
   MyEditor,
 } from '@decipad/editor-types';
 import {
@@ -47,8 +48,10 @@ const removeRemoved = (
   // will mess up our block
   if (childrenCountAfter === 0) {
     const dummyElement: DrawElementDescendant = {
-      type: 'text',
+      type: ELEMENT_FREEDRAW,
       id: nanoid(),
+      points: [],
+      pressures: [],
       children: [{ text: '' }],
     };
     insertNodes(editor, [dummyElement], { at: [...parent[1], 0] });
