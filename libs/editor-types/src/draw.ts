@@ -1,8 +1,9 @@
 import { TExcalidrawProps } from '@udecode/plate-ui-excalidraw';
 import { Mutable } from 'utility-types';
 import type { BaseElement } from './value';
-import type { ELEMENT_DRAW, ELEMENT_DRAW_IMAGE } from './element-kinds';
-import {
+import type {
+  ELEMENT_DRAW,
+  ELEMENT_DRAW_IMAGE,
   ELEMENT_DIAMOND,
   ELEMENT_ELLIPSE,
   ELEMENT_FREEDRAW,
@@ -11,7 +12,7 @@ import {
   ELEMENT_RECTANGLE,
   ELEMENT_SELECTION,
   ELEMENT_TEXT,
-} from '.';
+} from './element-kinds';
 
 type DrawElementData = Partial<
   Omit<
