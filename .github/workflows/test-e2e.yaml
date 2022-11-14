@@ -6,7 +6,7 @@ on:
     # future PRs.
     branches: [main]
   pull_request:
-    types: [opened, reopened]
+    types: [opened, reopened, updated]
 
 jobs:
   build:
