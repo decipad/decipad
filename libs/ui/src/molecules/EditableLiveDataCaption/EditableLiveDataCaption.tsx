@@ -3,7 +3,14 @@ import { Children, FC, PropsWithChildren } from 'react';
 import { useSelected } from 'slate-react';
 import { Tag } from '../../atoms';
 import * as icons from '../../icons';
-import { cssVar, p13Medium, setCssVar } from '../../primitives';
+import {
+  cssVar,
+  normalOpacity,
+  offBlack,
+  p13Medium,
+  setCssVar,
+  transparency,
+} from '../../primitives';
 import { slimBlockWidth } from '../../styles/editor-layout';
 
 const editableLiveCaptionStyles = css({
@@ -96,7 +103,7 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
             <span
               css={css({
                 textTransform: 'uppercase',
-                color: 'rgba(106, 95, 33, 0.5)',
+                color: `${transparency(offBlack, normalOpacity).rgba}`,
               })}
             >
               {range !== '' ? `${range}` : 'LIVE'}
