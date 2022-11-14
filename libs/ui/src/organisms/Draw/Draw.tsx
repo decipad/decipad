@@ -14,7 +14,14 @@ import {
   ExcalidrawElementProps,
   ExcalidrawDataState,
 } from '@udecode/plate-ui-excalidraw';
-import { ComponentProps, FC, ReactNode, useCallback, useRef } from 'react';
+import {
+  ComponentProps,
+  FC,
+  MouseEvent,
+  ReactNode,
+  useCallback,
+  useRef,
+} from 'react';
 import { delay, fromEvent, map } from 'rxjs';
 import { useObservable } from 'rxjs-hooks';
 import { blue200, blue300, cssVar } from '../../primitives';
@@ -123,6 +130,10 @@ export const Draw: DrawComponent = ({
     allowDarkTheme()
   );
 
+  const stopClickPropagation = useCallback((event: MouseEvent) => {
+    event.stopPropagation();
+  }, []);
+
   // ExcalidrawProps for all the configuration options
   return (
     <Draggable
@@ -131,30 +142,35 @@ export const Draw: DrawComponent = ({
       draggableCss={drawStyles}
       {...attributes}
     >
-      <ExcalidrawElementWithRef
-        css={[excalidrawContainerStyles, readOnly && excalidrawReadOnlyStyles]}
-        excalidrawProps={{
-          ref: excalidrawRef,
-          onChange: readOnly ? noop : onExcalidrawChange,
-          gridModeEnabled: !readOnly,
-          zenModeEnabled: true,
-          viewModeEnabled: readOnly,
-          initialData: { elements, appState: appState.current },
-          theme: darkTheme ? THEME.DARK : THEME.LIGHT,
-          UIOptions: {
-            canvasActions: {
-              export: false,
-              clearCanvas: false,
-              loadScene: false,
-              saveToActiveFile: false,
-              saveAsImage: false,
-              changeViewBackgroundColor: false,
-              theme: !darkTheme,
+      <div onClick={stopClickPropagation}>
+        <ExcalidrawElementWithRef
+          css={[
+            excalidrawContainerStyles,
+            readOnly && excalidrawReadOnlyStyles,
+          ]}
+          excalidrawProps={{
+            ref: excalidrawRef,
+            onChange: readOnly ? noop : onExcalidrawChange,
+            gridModeEnabled: !readOnly,
+            zenModeEnabled: true,
+            viewModeEnabled: readOnly,
+            initialData: { elements, appState: appState.current },
+            theme: darkTheme ? THEME.DARK : THEME.LIGHT,
+            UIOptions: {
+              canvasActions: {
+                export: false,
+                clearCanvas: false,
+                loadScene: false,
+                saveToActiveFile: false,
+                saveAsImage: false,
+                changeViewBackgroundColor: false,
+                theme: !darkTheme,
+              },
             },
-          },
-        }}
-        {...(props as any)}
-      />
+          }}
+          {...(props as any)}
+        />
+      </div>
       {children}
     </Draggable>
   );
