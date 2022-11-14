@@ -14,12 +14,12 @@ const inputOptionStyles = css(p13Medium, {
 });
 
 interface DropdownAddOptionProps {
-  show: boolean;
-  value: string;
-  setValue: (a: string) => void;
+  readonly show: boolean;
+  readonly value: string;
+  readonly setValue: (a: string) => void;
 }
 
-export const DropdownAddOption: FC<DropdownAddOptionProps> = ({
+export const DropdownOption: FC<DropdownAddOptionProps> = ({
   show,
   value,
   setValue,

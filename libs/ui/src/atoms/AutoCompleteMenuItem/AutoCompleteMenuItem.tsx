@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { useWindowListener } from '@decipad/react-utils';
-import { FC, useCallback, useRef } from 'react';
+import { FC, useCallback, useRef, useState } from 'react';
 import { noop } from '@decipad/utils';
 import {
   Calendar,
@@ -12,6 +12,7 @@ import {
   Text,
 } from '../../icons';
 import { setCssVar, cssVar, p14Medium, teal600 } from '../../primitives';
+import { DropdownOption } from '../../molecules';
 
 const wrapperStyles = (focused: boolean) =>
   css({
@@ -60,9 +61,10 @@ interface AutoCompleteMenuItemProps {
   readonly focused?: boolean;
   readonly onExecute?: () => void;
   readonly onRemove?: () => void;
-  readonly onEdit?: () => void;
+  readonly onEdit?: (o: string, n: string) => void;
   readonly dropdown?: boolean;
 }
+
 export const AutoCompleteMenuItem = ({
   identifier,
   type,
@@ -70,22 +72,27 @@ export const AutoCompleteMenuItem = ({
   onExecute = noop,
   onRemove = noop,
   dropdown = false,
+  onEdit = noop,
 }: AutoCompleteMenuItemProps): ReturnType<FC> => {
   const itemRef = useRef<HTMLButtonElement>(null);
 
+  const [editing, setEditing] = useState(false);
+  const [newValue, setNewValue] = useState(identifier);
+
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
-      if (
-        focused &&
-        (event.key === 'Enter' || event.key === 'Tab') &&
-        !event.shiftKey
-      ) {
-        onExecute();
-        event.stopPropagation();
-        event.preventDefault();
+      if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey) {
+        if (!dropdown && focused) {
+          onExecute();
+          event.stopPropagation();
+          event.preventDefault();
+        } else if (dropdown && editing) {
+          setEditing(false);
+          onEdit(identifier, newValue);
+        }
       }
     },
-    [onExecute, focused]
+    [onExecute, focused, dropdown, editing, identifier, newValue, onEdit]
   );
   useWindowListener('keydown', onKeyDown, true);
 
@@ -95,6 +102,12 @@ export const AutoCompleteMenuItem = ({
       block: 'nearest',
       inline: 'nearest',
     });
+  }
+
+  if (dropdown && editing) {
+    return (
+      <DropdownOption show={editing} value={newValue} setValue={setNewValue} />
+    );
   }
 
   return (
@@ -128,7 +141,7 @@ export const AutoCompleteMenuItem = ({
         <>
           <div
             css={{ width: 24, height: 24, cursor: 'pointer' }}
-            onClick={onRemove}
+            onClick={() => setEditing(true)}
           >
             <Edit />
           </div>

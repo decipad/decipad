@@ -20,6 +20,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     kind: 'variable',
     identifier: n,
     type: 'var',
+    editing: false,
   }));
 
   const editor = useTPlateEditorState();
@@ -55,6 +56,19 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     [editor, path]
   );
 
+  const editOption = useCallback(
+    (old: string, newV: string) => {
+      const newOps = element.options.map((e) => {
+        if (e === old) {
+          return newV;
+        }
+        return e;
+      });
+      elementChangeOptions(newOps);
+    },
+    [element.options, elementChangeOptions]
+  );
+
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
       <WidgetDisplay
@@ -76,6 +90,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
           dropdown={true}
           addNew={addOption}
           removeOption={removeOption}
+          editOption={editOption}
         />
       )}
     </div>

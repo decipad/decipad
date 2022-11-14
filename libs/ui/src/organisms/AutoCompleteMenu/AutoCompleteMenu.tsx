@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { AutoCompleteMenuItem } from '../../atoms';
 import { Plus } from '../../icons';
-import { AutoCompleteMenuGroup, DropdownAddOption } from '../../molecules';
+import { AutoCompleteMenuGroup, DropdownOption } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
 
 type AutoCompleteGroup = Omit<
@@ -89,6 +89,7 @@ export type Identifier = {
   kind: 'variable' | 'function';
   identifier: string;
   type: string;
+  editing?: boolean;
 };
 
 export interface AutoCompleteMenuProps {
@@ -100,6 +101,7 @@ export interface AutoCompleteMenuProps {
   readonly dropdown?: boolean;
   readonly addNew?: (newOption: string) => void;
   readonly removeOption?: (i: string) => void;
+  readonly editOption?: (o: string, n: string) => void;
 }
 
 export const AutoCompleteMenu = ({
@@ -111,6 +113,7 @@ export const AutoCompleteMenu = ({
   dropdown = false,
   addNew = noop,
   removeOption = noop,
+  editOption = noop,
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const isResult = result !== '';
   const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(
@@ -245,12 +248,13 @@ export const AutoCompleteMenu = ({
                         removeOption(item.identifier);
                       }
                     }}
+                    onEdit={editOption}
                   />
                 ))}
               </AutoCompleteMenuGroup>
             ) : null
           )}
-          <DropdownAddOption
+          <DropdownOption
             value={newOption}
             setValue={setNewOption}
             show={!(allItems.length > 0 && !(dropdown && addingNew))}
