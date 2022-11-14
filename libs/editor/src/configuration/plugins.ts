@@ -1,3 +1,6 @@
+import { ClientEventContextType } from '@decipad/client-events';
+import type { Computer } from '@decipad/computer';
+import { createDataViewPlugin } from '@decipad/editor-data-view';
 import {
   createAutoCompleteMenuPlugin,
   createAutoFormatCodeLinePlugin,
@@ -8,7 +11,9 @@ import {
   createCodeVariableHighlightPlugin,
   createDisplayPlugin,
   createDividerPlugin,
+  createDndSmartRefPlugin,
   createDragOverCursorPlugin,
+  createDrawPlugin,
   createEditorApplyErrorReporterPlugin,
   createEvalPlugin,
   createExitBreakPlugin,
@@ -50,11 +55,14 @@ import {
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
+  ELEMENT_DRAW,
   ELEMENT_IMAGE,
   ELEMENT_MEDIA_EMBED,
   MyEditor,
   MyValue,
 } from '@decipad/editor-types';
+import { createVariableDefPlugin } from '@decipad/editor-variable-def';
+import type { UserInteraction } from '@decipad/react-contexts';
 import {
   createBlockquotePlugin,
   createDeserializeDocxPlugin,
@@ -66,15 +74,10 @@ import {
   createResetNodePlugin,
   createSelectOnBackspacePlugin,
 } from '@udecode/plate';
-import { ClientEventContextType } from '@decipad/client-events';
-import type { Computer } from '@decipad/computer';
-import { createVariableDefPlugin } from '@decipad/editor-variable-def';
-import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createJuicePlugin } from '@udecode/plate-juice';
-import type { UserInteraction } from '@decipad/react-contexts';
 import { Subject } from 'rxjs';
-import { components } from './components';
 import { autoformatRules } from './autoformat';
+import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
@@ -129,8 +132,11 @@ export const plugins = ({
       createNormalizeImagePlugin(),
       createNormalizeElementIdPlugin(),
       createNormalizeTextPlugin(),
-      // createTrailingParagraphPlugin(),
+      createTrailingParagraphPlugin(),
       createNormalizeColumnsPlugin(),
+
+      // Drag and drop entities
+      createDndSmartRefPlugin(computer),
 
       // block manipulation
       createExitBreakPlugin({ options: exitBreakOptions }),
@@ -149,7 +155,7 @@ export const plugins = ({
       createSelectOnBackspacePlugin({
         options: {
           query: {
-            allow: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED],
+            allow: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED, ELEMENT_DRAW],
           },
         },
       }),
@@ -209,6 +215,9 @@ export const plugins = ({
 
       // selection
       createPersistSelectionPlugin(),
+
+      // drawings
+      createDrawPlugin(),
     ],
     {
       components: components(computer),
