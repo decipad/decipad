@@ -55,7 +55,7 @@ import {
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
-  ELEMENT_EXCALIDRAW,
+  ELEMENT_DRAW,
   ELEMENT_IMAGE,
   ELEMENT_MEDIA_EMBED,
   MyEditor,
@@ -75,7 +75,6 @@ import {
   createSelectOnBackspacePlugin,
 } from '@udecode/plate';
 import { createJuicePlugin } from '@udecode/plate-juice';
-import { createExcalidrawPlugin } from '@udecode/plate-ui-excalidraw';
 import { Subject } from 'rxjs';
 import { autoformatRules } from './autoformat';
 import { components } from './components';
@@ -133,7 +132,7 @@ export const plugins = ({
       createNormalizeImagePlugin(),
       createNormalizeElementIdPlugin(),
       createNormalizeTextPlugin(),
-      // createTrailingParagraphPlugin(),
+      createTrailingParagraphPlugin(),
       createNormalizeColumnsPlugin(),
 
       // Drag and drop entities
@@ -156,7 +155,7 @@ export const plugins = ({
       createSelectOnBackspacePlugin({
         options: {
           query: {
-            allow: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED, ELEMENT_EXCALIDRAW],
+            allow: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED, ELEMENT_DRAW],
           },
         },
       }),
@@ -167,14 +166,12 @@ export const plugins = ({
       createLinkPlugin(),
       createImagePlugin(),
       createMediaEmbedPlugin(),
-      createExcalidrawPlugin(),
       createTAutoformatPlugin({
         options: { rules: autoformatRules },
       }),
       createAutoFormatCodeLinePlugin(),
       createImportPlugin(interactions),
       createLiveConnectionPlugin(),
-      createDrawPlugin(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
@@ -218,6 +215,9 @@ export const plugins = ({
 
       // selection
       createPersistSelectionPlugin(),
+
+      // drawings
+      createDrawPlugin(),
     ],
     {
       components: components(computer),

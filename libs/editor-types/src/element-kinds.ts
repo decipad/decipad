@@ -18,7 +18,6 @@ export {
   // Lists
   ELEMENT_UL,
 } from '@udecode/plate';
-export { ELEMENT_EXCALIDRAW } from '@udecode/plate-ui-excalidraw';
 
 // Layout
 export const ELEMENT_CALLOUT = 'callout';
@@ -63,6 +62,18 @@ export const ELEMENT_LIVE_CONNECTION_VARIABLE_NAME = 'live-var-name';
 
 // smart refs
 export const ELEMENT_SMART_REF = 'smart-ref';
+
+// draws
+export const ELEMENT_DRAW = 'draw';
+export const ELEMENT_SELECTION = 'selection';
+export const ELEMENT_RECTANGLE = 'rectangle';
+export const ELEMENT_DIAMOND = 'diamond';
+export const ELEMENT_ELLIPSE = 'ellipse';
+export const ELEMENT_TEXT = 'text';
+export const ELEMENT_LINEAR = 'linear';
+export const ELEMENT_LINE = 'line';
+export const ELEMENT_FREEDRAW = 'freedraw';
+export const ELEMENT_DRAW_IMAGE = 'image';
 
 // others
 export const ELEMENT_CAPTION = 'caption';

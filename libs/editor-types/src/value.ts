@@ -1,10 +1,5 @@
 import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
 import {
-  ELEMENT_EXCALIDRAW,
-  TExcalidrawElement,
-  TExcalidrawProps,
-} from '@udecode/plate-ui-excalidraw';
-import {
   DEPRECATED_ELEMENT_CODE_BLOCK,
   DEPRECATED_ELEMENT_TABLE_INPUT,
   ElementKind,
@@ -40,6 +35,7 @@ import {
 } from './data-view';
 import {
   ELEMENT_DATA_VIEW,
+  ELEMENT_DRAW,
   ELEMENT_IMPORT,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_SMART_REF,
@@ -64,6 +60,9 @@ import {
   TableRowElement,
   TableVariableNameElement,
 } from './table';
+import { DrawElement, DrawElements, DrawElementDescendant } from './draw';
+
+export type { DrawElement, DrawElements, DrawElementDescendant };
 
 // Defining specific elements
 
@@ -115,12 +114,6 @@ export interface ImageElement extends TImageElement, BaseElement {
 export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
   type: typeof ELEMENT_MEDIA_EMBED;
   children: [EmptyText];
-}
-
-export interface DrawElement extends TExcalidrawElement, BaseElement {
-  type: typeof ELEMENT_EXCALIDRAW;
-  children: [EmptyText];
-  data?: ExcalidrawData;
 }
 
 // Code
@@ -188,17 +181,6 @@ export interface ColumnsElement extends BaseElement {
 export type EmptyText = {
   text: '';
 };
-export type ExcalidrawElements = Parameters<
-  NonNullable<TExcalidrawProps['onChange']>
->['0'];
-export type ExcalidrawState = Parameters<
-  NonNullable<TExcalidrawProps['onChange']>
->['1'];
-export type ExcalidrawData = {
-  elements: ExcalidrawElements;
-  state: ExcalidrawState;
-} | null;
-
 export type PlainText = EmptyText | { text: string };
 export type RichText = PlainText & Partial<Record<MarkKind, true>>;
 export type Text = PlainText | RichText;
@@ -246,7 +228,9 @@ export type BlockElement =
   | DataViewElement
   | DataViewHeaderRowElement
   | DataViewHeader
-  | TableColumnFormulaElement;
+  | TableColumnFormulaElement
+  // Draw Elements
+  | DrawElementDescendant;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 
@@ -311,4 +295,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_VARIABLE_DEF,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_IMPORT,
+  ELEMENT_DRAW,
 ];

@@ -2,7 +2,6 @@ import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
   ELEMENT_EVAL,
-  ELEMENT_EXCALIDRAW,
   ELEMENT_FETCH,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -21,6 +20,7 @@ import { deleteText } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { Location, Path } from 'slate';
 import { insertDataViewBelow } from './data-view';
+import { insertDrawBelow } from './draw';
 import {
   insertDisplayBelow,
   insertInputBelow,
@@ -101,7 +101,7 @@ export const execute = ({
       insertBlockOfTypeBelow(editor, path, ELEMENT_EVAL);
       break;
     case 'sketch':
-      insertBlockOfTypeBelow(editor, path, ELEMENT_EXCALIDRAW);
+      insertDrawBelow(editor, path);
       break;
   }
 

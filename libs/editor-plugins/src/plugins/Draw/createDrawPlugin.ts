@@ -1,7 +1,4 @@
-import {
-  createTPluginFactory,
-  ELEMENT_EXCALIDRAW,
-} from '@decipad/editor-types';
+import { createTPluginFactory, ELEMENT_DRAW } from '@decipad/editor-types';
 import { lazyElementComponent } from '../../utils/lazyElement';
 
 const LazyDraw = lazyElementComponent(
@@ -9,7 +6,8 @@ const LazyDraw = lazyElementComponent(
 );
 
 export const createDrawPlugin = createTPluginFactory({
-  key: ELEMENT_EXCALIDRAW,
+  key: ELEMENT_DRAW,
   isElement: true,
+  isVoid: true,
   component: LazyDraw,
 });
