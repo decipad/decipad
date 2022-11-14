@@ -9,6 +9,7 @@ export type Flag =
   | 'EXPR_REFS'
   | 'ONBOARDING_CHECKLIST'
   | 'NUMBER_CATALOG'
+  | 'COLOR_SIDEBAR'
   | 'FEATURE_REQUEST';
 
 export type Flags = Partial<Record<Flag, boolean>>;

@@ -81,6 +81,7 @@ export { Moon } from './Moon/Moon';
 export { Movie } from './Movie/Movie';
 export { Music } from './Music/Music';
 export { Number } from './Number/Number';
+export { Package } from './Package/Package';
 export { Paperclip } from './Paperclip/Paperclip';
 export { People } from './People/People';
 export { Percentage } from './Percentage/Percentage';
