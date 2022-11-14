@@ -174,7 +174,7 @@ const getDropdownElement = () =>
         id: nanoid(),
         type: ELEMENT_DROPDOWN,
         options: [],
-        children: [{ text: 'this is text!' }],
+        children: [{ text: 'Select' }],
       } as DropdownElement,
     ],
   } as VariableDropdownElement);

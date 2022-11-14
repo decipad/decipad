@@ -11,6 +11,7 @@ export { CodeVariableTooltip } from './CodeVariableTooltip/CodeVariableTooltip';
 export { DataViewMenu } from './DataViewMenu/DataViewMenu';
 export { DataViewRow } from './DataViewRow/DataViewRow';
 export { DividerBlock } from './DividerBlock/DividerBlock';
+export { DropdownAddOption } from './DropdownAddOption/DropdownAddOption';
 export { EditableLiveDataCaption } from './EditableLiveDataCaption/EditableLiveDataCaption';
 export { EditableTableCaption } from './EditableTableCaption/EditableTableCaption';
 export { EditorTitle } from './EditorTitle/EditorTitle';

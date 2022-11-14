@@ -2,7 +2,15 @@ import { css } from '@emotion/react';
 import { useWindowListener } from '@decipad/react-utils';
 import { FC, useCallback, useRef } from 'react';
 import { noop } from '@decipad/utils';
-import { Calendar, Close, Formula, Number, Table, Text } from '../../icons';
+import {
+  Calendar,
+  Close,
+  Edit,
+  Formula,
+  Number,
+  Table,
+  Text,
+} from '../../icons';
 import { setCssVar, cssVar, p14Medium, teal600 } from '../../primitives';
 
 const wrapperStyles = (focused: boolean) =>
@@ -52,6 +60,7 @@ interface AutoCompleteMenuItemProps {
   readonly focused?: boolean;
   readonly onExecute?: () => void;
   readonly onRemove?: () => void;
+  readonly onEdit?: () => void;
   readonly dropdown?: boolean;
 }
 export const AutoCompleteMenuItem = ({
@@ -116,12 +125,20 @@ export const AutoCompleteMenuItem = ({
         </div>
       </button>
       {dropdown && (
-        <div
-          css={{ width: 16, height: 16, cursor: 'pointer' }}
-          onClick={onRemove}
-        >
-          <Close />
-        </div>
+        <>
+          <div
+            css={{ width: 24, height: 24, cursor: 'pointer' }}
+            onClick={onRemove}
+          >
+            <Edit />
+          </div>
+          <div
+            css={{ width: 24, height: 24, cursor: 'pointer' }}
+            onClick={onRemove}
+          >
+            <Close />
+          </div>
+        </>
       )}
     </div>
   );

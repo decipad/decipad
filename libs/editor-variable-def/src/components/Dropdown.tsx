@@ -67,7 +67,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
       {dropdownOpen && (
         <AutoCompleteMenu
           top={false}
-          result="I am the result bitches"
+          result=""
           identifiers={dropdownIds}
           onExecuteItem={(i) => {
             changeOptions(i.identifier);

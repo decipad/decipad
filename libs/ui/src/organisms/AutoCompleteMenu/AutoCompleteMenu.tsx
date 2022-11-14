@@ -8,12 +8,11 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import { AutoCompleteMenuItem } from '../../atoms';
 import { Plus } from '../../icons';
-import { AutoCompleteMenuGroup } from '../../molecules';
+import { AutoCompleteMenuGroup, DropdownAddOption } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
 
 type AutoCompleteGroup = Omit<
@@ -53,17 +52,6 @@ const footerStyles = css(
   },
   setCssVar('currentTextColor', cssVar('weakTextColor'))
 );
-
-const inputOptionStyles = css(p13Medium, {
-  marginTop: '2px',
-  padding: '6px 6px 6px 8px',
-  width: '100%',
-  height: '32px',
-  backgroundColor: cssVar('highlightColor'),
-  borderRadius: '6px',
-  display: 'flex',
-  alignItems: 'center',
-});
 
 const resultStyles = css({
   display: 'block',
@@ -179,6 +167,11 @@ export const AutoCompleteMenu = ({
   // AutoCompleteMenuItems do not use real browser focus, see their docs
   const [focusedItem, setFocusedItem] = useState<string>();
 
+  const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
+
+  const [newOption, setNewOption] = useState('');
+  const [addingNew, setAddingNew] = useState(allItems.length === 0 && dropdown);
+
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
       switch (true) {
@@ -202,9 +195,15 @@ export const AutoCompleteMenu = ({
           event.stopPropagation();
           event.preventDefault();
           break;
+        case event.key === 'Enter' && dropdown && addingNew:
+          addNew(newOption);
+          setNewOption('');
+          setAddingNew(false);
+          event.preventDefault();
+          event.stopPropagation();
       }
     },
-    [focusedItem, matchingIdentifiers]
+    [focusedItem, matchingIdentifiers, dropdown, addNew, newOption, addingNew]
   );
   useWindowListener('keydown', onKeyDown, true);
 
@@ -214,17 +213,6 @@ export const AutoCompleteMenu = ({
     }
   }, [isResult, matchingIdentifiers]);
 
-  const [newOption, setNewOption] = useState('');
-  const [addingNew, setAddingNew] = useState(false);
-  const newOptionRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (addingNew) {
-      newOptionRef.current?.focus();
-    }
-  }, [newOptionRef, addingNew]);
-
-  const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
   return allItems.length || dropdown ? (
     <span css={{ position: 'relative' }} className="test-auto-complete-menu">
       <div
@@ -251,7 +239,7 @@ export const AutoCompleteMenu = ({
                     {...item}
                     key={item.identifier}
                     focused={focusedItem === item.identifier}
-                    onExecute={() => onExecuteItem?.(item)}
+                    onExecute={() => !addingNew && onExecuteItem?.(item)}
                     onRemove={() => {
                       if (dropdown) {
                         removeOption(item.identifier);
@@ -262,24 +250,10 @@ export const AutoCompleteMenu = ({
               </AutoCompleteMenuGroup>
             ) : null
           )}
-          <input
-            ref={newOptionRef}
+          <DropdownAddOption
             value={newOption}
-            onChange={(e) => setNewOption(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                addNew(newOption);
-                setNewOption('');
-                setAddingNew(false);
-              }
-            }}
-            placeholder="Type here"
-            css={[
-              inputOptionStyles,
-              !(dropdown && addingNew) && {
-                display: 'none',
-              },
-            ]}
+            setValue={setNewOption}
+            show={!(allItems.length > 0 && !(dropdown && addingNew))}
           />
         </div>
         {!dropdown ? (
@@ -291,8 +265,14 @@ export const AutoCompleteMenu = ({
           <div
             css={footerStyles}
             onClick={() => {
-              newOptionRef.current?.focus();
-              setAddingNew(true);
+              if (addingNew) {
+                addNew(newOption);
+                setNewOption('');
+                setAddingNew(false);
+              } else {
+                // newOptionRef.current?.focus();
+                setAddingNew(true);
+              }
             }}
           >
             <div css={{ width: 16, height: 16 }}>
