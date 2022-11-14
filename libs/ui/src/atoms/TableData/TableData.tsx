@@ -31,7 +31,7 @@ const tdBaseStyles = css(p14Medium, {
 
   background: cssVar('backgroundColor'),
 
-  minHeight: table.tdMinHeight,
+  height: table.tdMinHeight,
   minWidth: table.tdMinWidth,
   maxWidth: table.tdMaxWidth,
   whiteSpace: 'break-spaces',

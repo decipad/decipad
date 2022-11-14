@@ -60,14 +60,7 @@ const codeLineStyles = (
 
     ...(variant === 'standalone'
       ? {
-          display: 'grid',
-          gridGap: '0 16px',
-          // `minmax(0, X)` prevents a grid blowout when code line is made out of huge consecutive text.
-          gridTemplate: `
-  "code            inline-res  " 1fr
-  "expanded-res    expanded-res" auto
-  /minmax(0, 66%) 1fr
-`,
+          display: 'block',
         }
       : {
           display: 'grid',
@@ -78,21 +71,30 @@ const codeLineStyles = (
   });
 
 const inlineStyles = css({
-  gridArea: 'inline-res',
   maxWidth: '100%',
   display: 'flex',
+  float: 'right',
+
   justifySelf: 'end',
   alignSelf: 'flex-start',
   padding: '5px 0',
 
   userSelect: 'all',
   cursor: 'grab',
+});
 
+const inlineTopStyles = css({
   [smallScreenQuery]: {
-    // When in mobile, the inline result, if there is one,  will occupy the space dedicated to
-    // expanded results (i.e. tables, lists, etc.).
-    gridArea: 'expanded-res',
-    width: '100%',
+    display: 'none',
+    float: 'none',
+  },
+});
+const inlineBottomStyles = css({
+  display: 'none',
+  float: 'none',
+  [smallScreenQuery]: {
+    display: 'block',
+    float: 'none',
   },
 });
 
@@ -156,6 +158,33 @@ const grabbingStyles = css({
   cursor: 'grabbing',
 });
 
+const DisplayInlineResults = (
+  isEmpty: boolean,
+  grabbing: boolean,
+  onDragStart: React.DragEventHandler<HTMLDivElement> | undefined,
+  onDragEnd: React.DragEventHandler<HTMLDivElement> | undefined,
+  inline: ReactNode,
+  top = true
+) => {
+  return (
+    !isEmpty && (
+      <div
+        css={[
+          inlineStyles,
+          top ? inlineTopStyles : inlineBottomStyles,
+          grabbing && grabbingStyles,
+        ]}
+        contentEditable={false}
+        draggable
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+      >
+        {inline}
+      </div>
+    )
+  );
+};
+
 interface CodeLineProps {
   readonly variant?: 'table' | 'standalone';
   readonly children: ReactNode;
@@ -198,6 +227,13 @@ export const CodeLine = ({
     freshResult.errored === true
   );
 
+  const fDragStart = (e: React.DragEvent<Element>) => {
+    onDragStartInlineResult?.(e);
+    setGrabbing(true);
+  };
+
+  const fDragEnd = () => setGrabbing(false);
+
   return (
     <div
       css={[
@@ -206,25 +242,20 @@ export const CodeLine = ({
       ]}
       spellCheck={false}
     >
+      {DisplayInlineResults(isEmpty, grabbing, fDragStart, fDragEnd, inline)}
       <code css={codeStyles}>{children}</code>
       {placeholder && isEmpty && (
         <span css={placeholderStyles} contentEditable={false}>
           {placeholder}
         </span>
       )}
-      {!isEmpty && (
-        <div
-          css={[inlineStyles, grabbing && grabbingStyles]}
-          contentEditable={false}
-          draggable
-          onDragStart={(e) => {
-            onDragStartInlineResult?.(e);
-            setGrabbing(true);
-          }}
-          onDragEnd={() => setGrabbing(false)}
-        >
-          {inline}
-        </div>
+      {DisplayInlineResults(
+        isEmpty,
+        grabbing,
+        fDragStart,
+        fDragEnd,
+        inline,
+        false
       )}
       {!isEmpty && expanded}
     </div>
