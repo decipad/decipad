@@ -66,7 +66,6 @@ export function createDocSyncEditor(
     initialState,
   }: DocSyncOptions
 ) {
-  console.log('createDocSyncEditor');
   (editor as PlateEditor).children = [];
   const doc = new YDoc();
   const store = new IndexeddbPersistence(docId, doc);
