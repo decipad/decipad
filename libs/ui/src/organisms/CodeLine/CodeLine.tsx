@@ -1,7 +1,7 @@
 import { Result } from '@decipad/computer';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import React, { ComponentProps, ReactNode, useState } from 'react';
+import React, { ComponentProps, ReactNode, useState, useCallback } from 'react';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
 import {
@@ -72,8 +72,6 @@ const codeLineStyles = (
 
 const inlineStyles = css({
   maxWidth: '100%',
-  display: 'flex',
-  float: 'right',
 
   justifySelf: 'end',
   alignSelf: 'flex-start',
@@ -84,11 +82,14 @@ const inlineStyles = css({
 });
 
 const inlineTopStyles = css({
+  display: 'flex',
+  float: 'right',
   [smallScreenQuery]: {
     display: 'none',
     float: 'none',
   },
 });
+
 const inlineBottomStyles = css({
   display: 'none',
   float: 'none',
@@ -159,32 +160,29 @@ const grabbingStyles = css({
   cursor: 'grabbing',
 });
 
-const DisplayInlineResults = (
-  isEmpty: boolean,
-  grabbing: boolean,
-  onDragStart: React.DragEventHandler<HTMLDivElement> | undefined,
-  onDragEnd: React.DragEventHandler<HTMLDivElement> | undefined,
-  inline: ReactNode,
-  top = true
-) => {
-  return (
-    !isEmpty && (
-      <div
-        css={[
-          inlineStyles,
-          top ? inlineTopStyles : inlineBottomStyles,
-          grabbing && grabbingStyles,
-        ]}
-        contentEditable={false}
-        draggable
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-      >
-        {inline}
-      </div>
-    )
+const DisplayInlineResults: React.FC<{
+  isEmpty: boolean;
+  grabbing: boolean;
+  onDragStart: React.DragEventHandler<HTMLDivElement> | undefined;
+  onDragEnd: React.DragEventHandler<HTMLDivElement> | undefined;
+  inline: ReactNode;
+  top?: boolean;
+}> = ({ isEmpty, grabbing, onDragStart, onDragEnd, inline, top }) =>
+  isEmpty ? null : (
+    <div
+      css={[
+        inlineStyles,
+        top ? inlineTopStyles : inlineBottomStyles,
+        grabbing && grabbingStyles,
+      ]}
+      contentEditable={false}
+      draggable
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+    >
+      {inline}
+    </div>
   );
-};
 
 interface CodeLineProps {
   readonly variant?: 'table' | 'standalone';
@@ -228,12 +226,19 @@ export const CodeLine = ({
     freshResult.errored === true
   );
 
-  const fDragStart = (e: React.DragEvent<Element>) => {
-    onDragStartInlineResult?.(e);
-    setGrabbing(true);
+  const resultData = {
+    isEmpty,
+    inline,
+    grabbing,
+    onDragStart: useCallback(
+      (e: React.DragEvent<Element>) => {
+        onDragStartInlineResult?.(e);
+        setGrabbing(true);
+      },
+      [onDragStartInlineResult, setGrabbing]
+    ),
+    onDragEnd: useCallback(() => setGrabbing(false), [setGrabbing]),
   };
-
-  const fDragEnd = () => setGrabbing(false);
 
   return (
     <div
@@ -243,21 +248,14 @@ export const CodeLine = ({
       ]}
       spellCheck={false}
     >
-      {DisplayInlineResults(isEmpty, grabbing, fDragStart, fDragEnd, inline)}
+      <DisplayInlineResults top {...resultData} />
       <code css={codeStyles}>{children}</code>
       {placeholder && isEmpty && (
         <span css={placeholderStyles} contentEditable={false}>
           {placeholder}
         </span>
       )}
-      {DisplayInlineResults(
-        isEmpty,
-        grabbing,
-        fDragStart,
-        fDragEnd,
-        inline,
-        false
-      )}
+      <DisplayInlineResults {...resultData} />
       {!isEmpty && expanded}
     </div>
   );
