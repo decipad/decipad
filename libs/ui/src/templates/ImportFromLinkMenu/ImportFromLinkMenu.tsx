@@ -1,7 +1,12 @@
 import { ImportElementSource } from '@decipad/editor-types';
 import pluralize from 'pluralize';
 import { ComponentProps, FC } from 'react';
-import { Calculations, Import } from '../../icons';
+import {
+  ConnectRanges,
+  ConnectTable,
+  ImportRangeCopies,
+  ImportTable,
+} from '../../icons';
 import { InlineMenu } from '../../organisms';
 
 const sourceToName: Record<ImportElementSource, string> = {
@@ -21,37 +26,37 @@ const groups = (
       items: [
         source === 'gsheets' && {
           command: 'connect-islands',
-          title: 'Find and connect to ranges',
-          description: `Tries to find tables in your google sheets and connect them`,
-          icon: <Calculations />,
+          title: 'Connect to table ranges',
+          description: `Tries to find tables in your google sheets and create a live connection`,
+          icon: <ConnectRanges />,
           enabled: true,
           extraSearchTerms: ['connect', 'live'],
         },
         {
           command: 'connect-all',
-          title: 'Connect',
-          description: `Connect to live data from this ${pluralize.singular(
-            sourceName
-          )}`,
-          icon: <Calculations />,
+          title: 'Connect to sheet',
+          description: `Connect to live data from this ${pluralize
+            .singular(sourceName)
+            .toLocaleLowerCase()}`,
+          icon: <ConnectTable />,
           enabled: true,
           extraSearchTerms: ['connect', 'live'],
         },
         source === 'gsheets' && {
           command: 'import-islands',
-          title: 'Import ranges of data',
+          title: 'Import table ranges',
           description: `Tries to find tables in your google sheets and import them`,
-          icon: <Import />,
+          icon: <ImportRangeCopies />,
           enabled: true,
           extraSearchTerms: ['import', 'google', 'sheets'],
         },
         {
           command: 'import-all',
-          title: 'Import',
-          description: `Import all data in this ${pluralize.singular(
-            sourceName
-          )}`,
-          icon: <Import />,
+          title: 'Import sheet',
+          description: `Import all data in this ${pluralize
+            .singular(sourceName)
+            .toLocaleLowerCase()}`,
+          icon: <ImportTable />,
           enabled: true,
           extraSearchTerms: ['import', 'google', 'sheets'],
         },
