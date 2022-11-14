@@ -148,7 +148,7 @@ export const Draw: DrawComponent = ({
               loadScene: false,
               saveToActiveFile: false,
               saveAsImage: false,
-              changeViewBackgroundColor: true,
+              changeViewBackgroundColor: false,
               theme: !darkTheme,
             },
           },

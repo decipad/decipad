@@ -1,39 +1,42 @@
-import { blue100, blue300, blue500 } from '../../primitives';
+import { cssVar } from '../../primitives';
 
 export const Callout = (): ReturnType<React.FC> => (
   <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
     <title>Callout</title>
-    <rect width={40} height={40} rx={6} fill={blue100.rgb} />
     <path
-      fillRule="evenodd"
-      clipRule="evenodd"
-      d="M32 10.5C32 10.7761 31.7761 11 31.5 11H8.5C8.22386 11 8 10.7761 8 10.5C8 10.2239 8.22386 10 8.5 10H31.5C31.7761 10 32 10.2239 32 10.5Z"
-      fill={blue300.rgb}
-    />
-    <rect x={8} y={14} width={24} height={8} rx={1} fill={blue500.rgb} />
-    <rect x={9} y={15} width={2} height={2} rx={1} fill={blue300.rgb} />
-    <path
-      fillRule="evenodd"
-      clipRule="evenodd"
-      d="M32 25.5C32 25.7761 31.7761 26 31.5 26H8.5C8.22386 26 8 25.7761 8 25.5C8 25.2239 8.22386 25 8.5 25H31.5C31.7761 25 32 25.2239 32 25.5Z"
-      fill={blue300.rgb}
+      d="M0 9.6C0 6.23969 0 4.55953 0.653961 3.27606C1.2292 2.14708 2.14708 1.2292 3.27606 0.653961C4.55953 0 6.23969 0 9.6 0H30.4C33.7603 0 35.4405 0 36.7239 0.653961C37.8529 1.2292 38.7708 2.14708 39.346 3.27606C40 4.55953 40 6.23969 40 9.6V30.4C40 33.7603 40 35.4405 39.346 36.7239C38.7708 37.8529 37.8529 38.7708 36.7239 39.346C35.4405 40 33.7603 40 30.4 40H9.6C6.23969 40 4.55953 40 3.27606 39.346C2.14708 38.7708 1.2292 37.8529 0.653961 36.7239C0 35.4405 0 33.7603 0 30.4V9.6Z"
+      fill={cssVar('weakerSlashIconColor')}
     />
     <path
       fillRule="evenodd"
       clipRule="evenodd"
-      d="M32 29.5C32 29.7761 31.7761 30 31.5 30H8.5C8.22386 30 8 29.7761 8 29.5C8 29.2239 8.22386 29 8.5 29H31.5C31.7761 29 32 29.2239 32 29.5Z"
-      fill={blue300.rgb}
+      d="M32 12H8V11H32V12Z"
+      fill={cssVar('weakSlashIconColor')}
+    />
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M32 18C32 18.5523 31.5523 19 31 19H9C8.44772 19 8 18.5523 8 18V17C8 16.4477 8.44772 16 9 16H31C31.5523 16 32 16.4477 32 17V18Z"
+      fill={cssVar('strongSlashIconColor')}
+    />
+    <rect
+      x="10"
+      y="17"
+      width="1"
+      height="1"
+      fill={cssVar('weakerSlashIconColor')}
+    />
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M32 24H8V23H32V24Z"
+      fill={cssVar('weakSlashIconColor')}
+    />
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M32 29H8V28H32V29Z"
+      fill={cssVar('weakSlashIconColor')}
     />
   </svg>
 );
-
-/*
-<svg width={40} height={40} viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width={40} height={40} rx={6} fill="#D6E0FD" />
-  <path fillRule="evenodd" clipRule="evenodd" d="M32 10.5C32 10.7761 31.7761 11 31.5 11H8.5C8.22386 11 8 10.7761 8 10.5C8 10.2239 8.22386 10 8.5 10H31.5C31.7761 10 32 10.2239 32 10.5Z" fill="#84A3F9" />
-  <rect x={8} y={14} width={24} height={8} rx={1} fill="#3266F5" />
-  <rect x={9} y={15} width={2} height={2} rx={1} fill="#84A3F9" />
-  <path fillRule="evenodd" clipRule="evenodd" d="M32 25.5C32 25.7761 31.7761 26 31.5 26H8.5C8.22386 26 8 25.7761 8 25.5C8 25.2239 8.22386 25 8.5 25H31.5C31.7761 25 32 25.2239 32 25.5Z" fill="#84A3F9" />
-  <path fillRule="evenodd" clipRule="evenodd" d="M32 29.5C32 29.7761 31.7761 30 31.5 30H8.5C8.22386 30 8 29.7761 8 29.5C8 29.2239 8.22386 29 8.5 29H31.5C31.7761 29 32 29.2239 32 29.5Z" fill="#84A3F9" />
-</svg>
-*/

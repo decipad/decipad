@@ -11,6 +11,7 @@ import {
   createCodeVariableHighlightPlugin,
   createDisplayPlugin,
   createDividerPlugin,
+  createDndSmartRefPlugin,
   createDragOverCursorPlugin,
   createDrawPlugin,
   createEditorApplyErrorReporterPlugin,
@@ -133,6 +134,9 @@ export const plugins = ({
       createNormalizeTextPlugin(),
       createTrailingParagraphPlugin(),
       createNormalizeColumnsPlugin(),
+
+      // Drag and drop entities
+      createDndSmartRefPlugin(computer),
 
       // block manipulation
       createExitBreakPlugin({ options: exitBreakOptions }),
