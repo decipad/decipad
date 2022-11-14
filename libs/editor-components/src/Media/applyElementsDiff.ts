@@ -52,6 +52,7 @@ const removeRemoved = (
       id: nanoid(),
       points: [],
       pressures: [],
+      __dummy: true,
       children: [{ text: '' }],
     };
     insertNodes(editor, [dummyElement], { at: [...parent[1], 0] });
