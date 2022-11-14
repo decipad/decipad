@@ -21,6 +21,7 @@ const groups = (
   source?: ImportElementSource
 ): ComponentProps<typeof InlineMenu>['groups'] => {
   const sourceName = source ? sourceToName[source] : 'unknown source';
+  const ppSource = pluralize.singular(sourceName).toLocaleLowerCase();
   return [
     {
       items: [
@@ -34,10 +35,8 @@ const groups = (
         },
         {
           command: 'connect-all',
-          title: 'Connect to sheet',
-          description: `Connect to live data from this ${pluralize
-            .singular(sourceName)
-            .toLocaleLowerCase()}`,
+          title: `Connect to ${ppSource}`,
+          description: `Connect to live data from this ${ppSource}`,
           icon: <ConnectTable />,
           enabled: true,
           extraSearchTerms: ['connect', 'live'],
@@ -52,10 +51,8 @@ const groups = (
         },
         {
           command: 'import-all',
-          title: 'Import sheet',
-          description: `Import all data in this ${pluralize
-            .singular(sourceName)
-            .toLocaleLowerCase()}`,
+          title: `Import from ${ppSource}`,
+          description: `Import all data in this ${ppSource}`,
           icon: <ImportTable />,
           enabled: true,
           extraSearchTerms: ['import', 'google', 'sheets'],

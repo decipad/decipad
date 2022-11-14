@@ -22,6 +22,19 @@ export interface CssVariables {
   readonly liveDataTextColor: Property.Color;
 
   //
+  // Live Data Icons
+  //
+  readonly liveDataIconStrokeColor: Property.Color;
+  readonly liveDataIconAccentColor: Property.Color;
+  readonly liveDataIconDarkStrokeColor: Property.Color;
+  readonly liveDataIconBgColor: Property.Color;
+
+  readonly importDataIconStrokeColor: Property.Color;
+  readonly importDataIconAccentColor: Property.Color;
+  readonly importDataIconDarkStrokeColor: Property.Color;
+  readonly importDataIconBgColor: Property.Color;
+
+  //
   // Errors
   //
   readonly errorColor: Property.Color;
