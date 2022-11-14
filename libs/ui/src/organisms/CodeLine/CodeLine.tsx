@@ -113,9 +113,10 @@ const codeStyles = css(code, {
 const placeholderStyles = css(codeStyles, {
   opacity: 0.4,
   pointerEvents: 'none',
+  position: 'absolute',
+  top: '6px',
 
   [smallScreenQuery]: {
-    position: 'absolute',
     left: '12px',
   },
 });
