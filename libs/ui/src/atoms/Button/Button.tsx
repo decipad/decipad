@@ -196,7 +196,7 @@ export const Button = ({
         sizeStyles[size],
         disabled ? disabledStyles : enabledStyles,
       ])}
-      onClick={onButtonClick}
+      onClick={submit ? onClick : onButtonClick}
     >
       {children}
     </button>
