@@ -1554,7 +1554,7 @@ export default function Templates() {
                 title="Start a business"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://alpha.decipad.com/n/-Starting-a-Candle-Business%3AJTYAmhcwfINZobogKoEbU"
-                description="Example on how to break down and forecast financials of a businees before starting a business"
+                description="Example on how to break down and forecast financials of a businees before starting"
                 avatar={avatarSimao}
                 education
               />
