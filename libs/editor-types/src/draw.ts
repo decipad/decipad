@@ -16,7 +16,7 @@ import {
 type DrawElementData = Partial<
   Omit<
     Mutable<Parameters<NonNullable<TExcalidrawProps['onChange']>>['0'][number]>,
-    'text'
+    'text' | 'type'
   >
 >;
 
@@ -25,6 +25,8 @@ export type DrawElementDescendant = Omit<BaseElement, 'type'> &
     id: string;
     children: [{ text: '' }];
     isHidden?: boolean;
+    __text?: string;
+    __dummy?: boolean;
     type:
       | typeof ELEMENT_DRAW
       | typeof ELEMENT_SELECTION
@@ -38,7 +40,7 @@ export type DrawElementDescendant = Omit<BaseElement, 'type'> &
       | typeof ELEMENT_DRAW_IMAGE;
   };
 
-export type DrawElements = Array<DrawElementDescendant>;
+export type DrawElements = Array<Readonly<DrawElementDescendant>>;
 export interface DrawElement extends BaseElement {
   type: typeof ELEMENT_DRAW;
   children: DrawElements;

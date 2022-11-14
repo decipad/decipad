@@ -1,67 +1,107 @@
+/* eslint-disable no-underscore-dangle */
+/* eslint-disable no-prototype-builtins */
 import {
   DrawElement,
   DrawElementDescendant,
   MyEditor,
 } from '@decipad/editor-types';
 import {
-  findNodePath,
+  deleteText,
   insertNodes,
-  removeNodes,
   setNodes,
   withoutNormalizing,
 } from '@udecode/plate';
 import { dequal } from 'dequal';
+import { nanoid } from 'nanoid';
 import { NodeEntry } from 'slate';
+import invariant from 'tiny-invariant';
+import { fixElement } from './fixElement';
 
 const removeRemoved = (
   editor: MyEditor,
-  elementsBefore: Array<DrawElementDescendant>,
-  elementsAfter: Array<DrawElementDescendant>
-) => {
-  for (const elBefore of elementsBefore) {
-    if (!elementsAfter.find((el) => el.id === elBefore.id)) {
-      const path = findNodePath(editor, elBefore);
-      if (path) {
-        removeNodes(editor, { at: path });
-      }
+  parent: NodeEntry<DrawElement>,
+  elementsBefore: Readonly<Array<DrawElementDescendant>>,
+  elementsAfter: Readonly<Array<DrawElementDescendant>>
+): boolean => {
+  let hasAdditions = false;
+  let elIndex = elementsBefore.length;
+  const childrenCountBefore = elementsBefore.length;
+  let childrenCountAfter = childrenCountBefore;
+  for (const elBefore of [...elementsBefore].reverse()) {
+    elIndex -= 1;
+    if (elBefore.__dummy) {
+      // dummy node that should not be removed
+      // to prevent slate from ruining this parent block
+      continue;
+    }
+    const foundElement = elementsAfter.find((el) => el.id === elBefore.id);
+    const deleted = !foundElement || foundElement.isDeleted;
+    if (deleted) {
+      const path = [...parent[1], elIndex];
+      deleteText(editor, { at: path, unit: 'block', voids: true });
+      hasAdditions = true;
+      childrenCountAfter -= 1;
     }
   }
+  // if we removed all children we need to add a child otherwise slate
+  // will mess up our block
+  if (childrenCountAfter === 0) {
+    const dummyElement: DrawElementDescendant = {
+      type: 'text',
+      id: nanoid(),
+      children: [{ text: '' }],
+    };
+    insertNodes(editor, [dummyElement], { at: [...parent[1], 0] });
+  }
+  return hasAdditions;
 };
 
 const addAdded = (
   editor: MyEditor,
   parent: NodeEntry<DrawElement>,
-  elementsBefore: Array<DrawElementDescendant>,
-  elementsAfter: Array<DrawElementDescendant>
-) => {
+  elementsBefore: Readonly<Array<DrawElementDescendant>>,
+  elementsAfter: Readonly<Array<DrawElementDescendant>>
+): boolean => {
+  let hasAdditions = false;
   for (const elAfter of elementsAfter) {
-    if (!elementsBefore.find((el) => el.id === elAfter.id)) {
+    if (
+      !elAfter.isDeleted &&
+      !elementsBefore.find((el) => el.id === elAfter.id)
+    ) {
       const newElementPath = [...parent[1], parent[0].children.length];
-      const insertNode = {
-        ...elAfter,
-        children: [{ text: '' }],
-      } as DrawElementDescendant;
-      insertNodes(editor, [insertNode], { at: newElementPath });
+      insertNodes(editor, [fixElement(elAfter)], { at: newElementPath });
+      hasAdditions = true;
     }
   }
+  return hasAdditions;
 };
 
 const diffElements = (
   elementBefore: DrawElementDescendant,
   elementAfter: DrawElementDescendant
 ): Partial<DrawElementDescendant> => {
+  if (
+    elementBefore.version != null &&
+    elementAfter.version != null &&
+    elementBefore.version > elementAfter.version
+  ) {
+    return {};
+  }
   const diff: Partial<DrawElementDescendant> = {};
+  invariant(
+    elementAfter.id === elementBefore.id,
+    'expected both elements to have the same id'
+  );
   // get modified props
   for (const [key, value] of Object.entries(elementBefore)) {
     const valueAfter = elementAfter[key as keyof typeof elementAfter];
     if (!dequal(value, valueAfter)) {
-      Object.assign(diff, { [key]: valueAfter });
+      diff[key] = valueAfter;
     }
   }
 
   // get new props
   for (const [key, value] of Object.entries(elementAfter)) {
-    // eslint-disable-next-line no-prototype-builtins
     if (!elementBefore.hasOwnProperty(key)) {
       diff[key as keyof DrawElementDescendant] = value;
     }
@@ -72,34 +112,57 @@ const diffElements = (
 
 const modifyModified = (
   editor: MyEditor,
-  elementsBefore: Array<DrawElementDescendant>,
-  elementsAfter: Array<DrawElementDescendant>
-) => {
+  parent: NodeEntry<DrawElement>,
+  elementsBefore: Readonly<Array<DrawElementDescendant>>,
+  elementsAfter: Readonly<Array<DrawElementDescendant>>
+): boolean => {
+  let hasModifications = false;
+  let beforeIndex = -1;
   for (const elBefore of elementsBefore) {
+    beforeIndex += 1;
+    if (elBefore.__dummy) {
+      continue;
+    }
     const elAfter = elementsAfter.find((el) => el.id === elBefore.id);
-    if (elAfter && !dequal(elBefore, elAfter)) {
-      const path = findNodePath(editor, elBefore);
-      if (path) {
-        const diff = diffElements(elBefore, elAfter);
-        if (!diff.children) {
-          diff.children = [{ text: '' }];
-        }
-        setNodes(editor, diff, { at: path });
+    if (elAfter) {
+      const diff = diffElements(elBefore, elAfter);
+      if (Object.keys(diff).length === 0) {
+        continue;
       }
+      const path = [...parent[1], beforeIndex];
+      setNodes(editor, fixElement(diff), { at: path, voids: true });
+      hasModifications = true;
     }
   }
+  return hasModifications;
 };
 
 export const applyElementsDiff = (
   editor: MyEditor,
   parent: NodeEntry<DrawElement>,
-  elementsBefore: Array<DrawElementDescendant>,
-  elementsAfter: Array<DrawElementDescendant>
-): void => {
+  elementsBefore: Readonly<Array<DrawElementDescendant>>,
+  elementsAfter: Readonly<Array<DrawElementDescendant>>
+): boolean => {
+  let hasModifications = false;
   withoutNormalizing(editor, () => {
-    removeRemoved(editor, elementsBefore, elementsAfter);
-    addAdded(editor, parent, elementsBefore, elementsAfter);
-    modifyModified(editor, elementsBefore, elementsAfter);
+    hasModifications ||= modifyModified(
+      editor,
+      parent,
+      elementsBefore,
+      elementsAfter
+    );
+    hasModifications ||= addAdded(
+      editor,
+      parent,
+      elementsBefore,
+      elementsAfter
+    );
+    hasModifications ||= removeRemoved(
+      editor,
+      parent,
+      elementsBefore,
+      elementsAfter
+    );
   });
-  // removed elements
+  return hasModifications;
 };

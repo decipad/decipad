@@ -2,6 +2,7 @@ import {
   DrawElement,
   DrawElementDescendant,
   DrawElements,
+  MyEditor,
   MyElement,
   PlateComponent,
 } from '@decipad/editor-types';
@@ -36,8 +37,8 @@ type ExcalidrawProps = NonNullable<
   ExcalidrawElementProps<DrawElementDescendant[]>['excalidrawProps']
 >;
 type ExcalidrawRef = NonNullable<ExcalidrawProps['excalidrawRef']>;
-
-export type AppState = NonNullable<ExcalidrawDataState['appState']>;
+type AppState = NonNullable<ExcalidrawDataState['appState']>;
+type ExcalidrawDrawElement = Omit<DrawElementDescendant, 'children'>;
 
 interface DrawComponentProps {
   excalidrawRef: ExcalidrawRef;
@@ -49,8 +50,9 @@ interface DrawComponentProps {
   >;
   readOnly?: boolean;
   elements: DrawElements;
-  onChange?: (elements: DrawElements) => void;
+  onChange?: (elements: Readonly<ExcalidrawDrawElement[]>) => void;
   onInteractingChange: (interacting: boolean) => void;
+  editor: MyEditor;
 }
 
 type DrawComponent = PlateComponent<DrawComponentProps>;
@@ -89,6 +91,12 @@ const inferInteracting = (appState: AppState): boolean => {
   );
 };
 
+const ExcalidrawElementWithRef: FC<
+  ComponentProps<typeof ExcalidrawElement> & {
+    excalidrawProps?: { ref?: ExcalidrawRef };
+  }
+> = ExcalidrawElement;
+
 export const Draw: DrawComponent = ({
   draggableBlock: Draggable,
   excalidrawRef,
@@ -96,20 +104,18 @@ export const Draw: DrawComponent = ({
   elements,
   onChange = noop,
   onInteractingChange = noop,
-  attributes,
   ...props
 }) => {
-  const { children, element } = props;
-
+  const { attributes, children, element } = props;
   const appState = useRef<unknown>({});
 
   const onExcalidrawChange = useCallback(
-    (newElements: DrawElements, newAppState: AppState) => {
+    (newElements: Readonly<ExcalidrawDrawElement[]>, newAppState: AppState) => {
       appState.current = newAppState;
       onChange(newElements);
       onInteractingChange(inferInteracting(newAppState));
     },
-    [onChange]
+    [onChange, onInteractingChange]
   );
 
   const darkTheme = useObservable(
@@ -125,7 +131,7 @@ export const Draw: DrawComponent = ({
       draggableCss={drawStyles}
       {...attributes}
     >
-      <ExcalidrawElement
+      <ExcalidrawElementWithRef
         css={[excalidrawContainerStyles, readOnly && excalidrawReadOnlyStyles]}
         excalidrawProps={{
           ref: excalidrawRef,

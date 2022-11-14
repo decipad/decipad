@@ -15,3 +15,5 @@ export declare type ExcalidrawAPIRefValue =
     };
 
 export type ExcalidrawRef = MutableRefObject<ExcalidrawAPIRefValue>;
+
+export type ExcalidrawDrawElement = Omit<DrawElementDescendant, 'children'>;

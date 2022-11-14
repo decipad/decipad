@@ -1,6 +1,11 @@
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
-import { MyEditor, DrawElement, ELEMENT_DRAW } from '@decipad/editor-types';
+import {
+  MyEditor,
+  DrawElement,
+  ELEMENT_DRAW,
+  ELEMENT_FREEDRAW,
+} from '@decipad/editor-types';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
 import { insertNodes } from '@udecode/plate';
 
@@ -8,7 +13,13 @@ const getDrawElement = (): DrawElement => ({
   id: nanoid(),
   type: ELEMENT_DRAW,
   children: [
-    { id: nanoid(), type: 'freedraw', points: [], children: [{ text: '' }] },
+    {
+      id: nanoid(),
+      type: ELEMENT_FREEDRAW,
+      points: [],
+      __dummy: true, // IMPORTANT
+      children: [{ text: '' }],
+    },
   ],
 });
 
