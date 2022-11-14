@@ -104,10 +104,10 @@
     "@radix-ui/react-slider": "^1.1.0",
     "@radix-ui/react-use-controllable-state": "1.0.0",
     "@segment/analytics-next": "1.45.0",
-    "@sentry/browser": "7.17.1",
-    "@sentry/react": "7.17.1",
-    "@sentry/serverless": "7.17.1",
-    "@sentry/tracing": "7.17.1",
+    "@sentry/browser": "7.19.0",
+    "@sentry/react": "7.19.0",
+    "@sentry/serverless": "7.19.0",
+    "@sentry/tracing": "7.19.0",
     "@storybook/addon-actions": "6.5.12",
     "@storybook/addon-essentials": "6.5.12",
     "@storybook/react": "6.5.12",
@@ -377,7 +377,7 @@
     "tsconfig-paths-webpack-plugin": "4.0.0",
     "typescript": "4.8.4",
     "url-loader": "4.1.1",
-    "webpack": "5.74.0",
+    "webpack": "5.75.0",
     "ws": "8.11.0"
   },
   "resolutions": {
