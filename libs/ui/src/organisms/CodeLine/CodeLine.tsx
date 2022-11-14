@@ -1,7 +1,7 @@
 import { Result } from '@decipad/computer';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import React, { ComponentProps, ReactNode, useState } from 'react';
+import React, { ComponentProps, ReactNode, useCallback, useState } from 'react';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
 import {
@@ -241,11 +241,13 @@ function PotentiallyExpandedResult({
   CodeLineProps,
   'result' | 'syntaxError' | 'onDragStartCell' | 'onClickedResult'
 >): { inline?: ReactNode; expanded?: ReactNode; errored?: boolean } {
-  const onOutputClick = useMouseEventNoEffect(() => {
-    if (onClickedResult && result) {
-      onClickedResult(result);
-    }
-  });
+  const onOutputClick = useMouseEventNoEffect(
+    useCallback(() => {
+      if (onClickedResult && result) {
+        onClickedResult(result);
+      }
+    }, [onClickedResult, result])
+  );
 
   // Return early when syntax errors
   if (syntaxError) {
