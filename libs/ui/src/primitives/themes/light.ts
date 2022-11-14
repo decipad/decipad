@@ -34,6 +34,7 @@ import {
 import { cssVar, CssVariables } from '../var';
 
 export const theme: CssVariables = {
+  theme: 'light',
   toastOk: brand300.rgb,
   toastDanger: red500.rgb,
   toastWarning: yellow600.rgb,

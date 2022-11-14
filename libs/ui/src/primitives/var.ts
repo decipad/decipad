@@ -2,6 +2,9 @@ import type { Property } from 'csstype';
 import { theme as lightTheme } from './themes/light';
 
 export interface CssVariables {
+  // Enum for current theme
+  readonly theme: 'light' | 'dark';
+
   //
   // Toast
   //
