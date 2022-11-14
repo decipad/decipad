@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 /* eslint-disable import/no-extraneous-dependencies */
+import { onDragStartInlineResult } from '@decipad/editor-components';
 import {
   CodeLineElement,
   createTPlateEditor,
@@ -8,10 +9,9 @@ import {
   MARK_MAGICNUMBER,
   MyEditor,
 } from '@decipad/editor-types';
+import { disable, reset } from '@decipad/feature-flags';
 import * as plate from '@udecode/plate-core';
 import { DragEvent } from 'react';
-import { onDragStartInlineResult } from '@decipad/editor-components';
-import { reset, disable } from '@decipad/feature-flags';
 import { onDropInlineResult } from './onDropInlineResult';
 
 const testStorage = new Map();
@@ -85,7 +85,7 @@ describe('onDropInlineResult', () => {
       expect(editor.children).toEqual([
         {
           type: ELEMENT_PARAGRAPH,
-          children: [{ [MARK_MAGICNUMBER]: true, text: 'a' }],
+          children: [{ [MARK_MAGICNUMBER]: true, text: expect.any(String) }],
         },
         codeLine,
       ]);
