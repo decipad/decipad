@@ -1,7 +1,6 @@
 import { PadRecord, User } from '@decipad/backendtypes';
 import { MyValue } from '@decipad/editor-types';
 import Boom from '@hapi/boom';
-import { Element as SlateElement } from 'slate';
 import { create as createContent } from '../pad-content';
 import { create as createPad } from './create';
 
@@ -22,11 +21,6 @@ export async function importDoc({
   if (typeof source === 'string') {
     try {
       const root = JSON.parse(source);
-      if (!SlateElement.isElement(root)) {
-        throw Boom.badData(
-          "Cannot import notebook because it's not a valid Slate Element"
-        );
-      }
       doc = root.children as MyValue;
     } catch (err) {
       throw Boom.notAcceptable(
