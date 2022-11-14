@@ -23,19 +23,21 @@ export const LinkButton = (
       onMouseDown={useCallback((event: MouseEvent) => {
         event.preventDefault();
       }, [])}
-      onClick={useMouseEventNoEffect(() => {
-        if (!editor) return;
+      onClick={useMouseEventNoEffect(
+        useCallback(() => {
+          if (!editor) return;
 
-        focusEditor(editor, editor.selection ?? editor.prevSelection!);
+          focusEditor(editor, editor.selection ?? editor.prevSelection!);
 
-        setTimeout(() => {
-          if (isLink) {
-            unwrapLink(editor);
-            return;
-          }
-          triggerFloatingLink(editor, { focused: true });
-        }, 0);
-      })}
+          setTimeout(() => {
+            if (isLink) {
+              unwrapLink(editor);
+              return;
+            }
+            triggerFloatingLink(editor, { focused: true });
+          }, 0);
+        }, [editor, isLink])
+      )}
       {...props}
     ></FloatingButton>
   );
