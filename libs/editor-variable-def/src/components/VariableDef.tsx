@@ -34,8 +34,9 @@ import {
 import copy from 'copy-to-clipboard';
 import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { ComponentProps, useCallback, useState } from 'react';
+import { ComponentProps, useCallback, useState, Children } from 'react';
 import { Editor, Path } from 'slate';
+import { SubEditor } from '../../../editor/src/SubEditor.component';
 import { VariableEditorContextProvider } from './VariableEditorContext';
 
 export const VariableDef: PlateComponent = ({
@@ -153,6 +154,8 @@ export const VariableDef: PlateComponent = ({
   }
   const { color = defaultColor } = element.children[0];
 
+  const [childTitle, ...childrenRest] = Children.toArray(children);
+
   return (
     <DraggableBlock
       blockKind="interactive"
@@ -196,7 +199,8 @@ export const VariableDef: PlateComponent = ({
           value={getNodeString(element.children[1])}
           onChangeValue={onChangeValue}
         >
-          {children}
+          <SubEditor id={element.children[0].id} childToRenderSoAsToAvoidPlateCrash={childTitle} />
+          {childrenRest}
         </VariableEditor>
       </VariableEditorContextProvider>
     </DraggableBlock>
