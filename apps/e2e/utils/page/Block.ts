@@ -47,7 +47,7 @@ export async function createCalculationBlockBelow(
 
   await keyPress(page, '=');
 
-  await page.waitForSelector('[data-slate-editor] code');
+  await page.waitForSelector('[data-slate-editor] code', { state: 'attached' });
 
   await page.keyboard.type(decilang);
 
