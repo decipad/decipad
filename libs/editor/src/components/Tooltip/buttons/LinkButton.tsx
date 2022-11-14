@@ -5,7 +5,7 @@ import {
   triggerFloatingLink,
   unwrapLink,
 } from '@udecode/plate';
-import { ComponentProps, FC } from 'react';
+import { ComponentProps, FC, MouseEvent, useCallback } from 'react';
 import { ELEMENT_LINK, useTEditorRef } from '@decipad/editor-types';
 import { FloatingButton, useMouseEventNoEffect } from '@decipad/ui';
 
@@ -20,9 +20,9 @@ export const LinkButton = (
   return (
     <FloatingButton
       isActive={isLink}
-      onMouseDown={(event) => {
+      onMouseDown={useCallback((event: MouseEvent) => {
         event.preventDefault();
-      }}
+      }, [])}
       onClick={useMouseEventNoEffect(() => {
         if (!editor) return;
 
