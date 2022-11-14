@@ -54,6 +54,7 @@ const notSelectedAriaStyles = css({
 type EditableTableCaptionProps = PropsWithChildren<{
   empty?: boolean;
   source?: string;
+  range?: string;
   url?: string;
 }>;
 
@@ -61,6 +62,7 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
   empty = false,
   source,
   url,
+  range,
   children,
 }) => {
   const [caption] = Children.toArray(children);
@@ -83,7 +85,10 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
             explanation={
               url && (
                 <a href={url} rel="noreferrer" target="_blank">
-                  {url} [{source.trim()}]
+                  {url}
+                  <br />
+                  <br />
+                  {source.trim()}
                 </a>
               )
             }
@@ -94,7 +99,7 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
                 color: 'rgba(106, 95, 33, 0.5)',
               })}
             >
-              LIVE
+              {range !== '' ? `${range}` : 'LIVE'}
             </span>
           </Tag>
         )}

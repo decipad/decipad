@@ -25,7 +25,7 @@ export const LiveConnectionVarName: PlateComponent = ({
     [editor, path]
   );
 
-  const { sourceName, url } = useMemo(() => {
+  const { sourceName, url, returnRange } = useMemo(() => {
     const source = parent?.[0].source ?? '';
     const parentUrl = getDefined(parent?.[0].url);
 
@@ -34,13 +34,15 @@ export const LiveConnectionVarName: PlateComponent = ({
       parseSourceUrl(source, parentUrl)) || { userUrl: parentUrl };
 
     const { isRange, range, subsheetName, userUrl } = sourceParams;
+    const formattedRange = range?.join(':') || '';
     const rangeExplanation =
       subsheetName && subsheetName !== '0'
-        ? `(${subsheetName}${isRange ? `, from ${range?.join(' to ')}` : ''})`
+        ? `(${subsheetName}${isRange ? `, ${formattedRange}` : ''})`
         : '';
     return {
       url: userUrl,
       sourceName: `${pluralize.singular(source)} ${rangeExplanation}`,
+      returnRange: subsheetName && subsheetName !== '0' ? formattedRange : '',
     };
   }, [parent]);
 
@@ -50,6 +52,7 @@ export const LiveConnectionVarName: PlateComponent = ({
         source={sourceName}
         url={url}
         empty={getNodeString(element).length === 0}
+        range={returnRange}
       >
         {children}
       </EditableLiveDataCaption>
