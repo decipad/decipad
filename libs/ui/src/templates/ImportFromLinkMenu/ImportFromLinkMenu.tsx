@@ -22,7 +22,7 @@ const groups = (
         source === 'gsheets' && {
           command: 'connect-islands',
           title: 'Find and connect to ranges',
-          description: `Find individual blocks and create a connection for each one in this gsheet`,
+          description: `Tries to find tables in your google sheets and connect them`,
           icon: <Calculations />,
           enabled: true,
           extraSearchTerms: ['connect', 'live'],
@@ -39,8 +39,8 @@ const groups = (
         },
         source === 'gsheets' && {
           command: 'import-islands',
-          title: 'Import islands of data',
-          description: `Find individual blocks in this gsheet and import each range as a separate table`,
+          title: 'Import ranges of data',
+          description: `Tries to find tables in your google sheets and import them`,
           icon: <Import />,
           enabled: true,
           extraSearchTerms: ['import', 'google', 'sheets'],
