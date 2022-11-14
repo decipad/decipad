@@ -1,16 +1,16 @@
-import { useMemo } from 'react';
-import { getParentNode } from '@udecode/plate';
 import {
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   LiveConnectionElement,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { getDefined } from '@decipad/utils';
 import { assertElementType, useNodePath } from '@decipad/editor-utils';
-import { EditableLiveDataCaption } from '@decipad/ui';
 import { parseSourceUrl, SourceUrlParseResponse } from '@decipad/import';
+import { EditableLiveDataCaption } from '@decipad/ui';
+import { getDefined } from '@decipad/utils';
+import { getNodeString, getParentNode } from '@udecode/plate';
 import pluralize from 'pluralize';
+import { useMemo } from 'react';
 
 export const LiveConnectionVarName: PlateComponent = ({
   element,
@@ -46,7 +46,11 @@ export const LiveConnectionVarName: PlateComponent = ({
 
   return (
     <div {...attributes}>
-      <EditableLiveDataCaption source={sourceName} url={url}>
+      <EditableLiveDataCaption
+        source={sourceName}
+        url={url}
+        empty={getNodeString(element).length === 0}
+      >
         {children}
       </EditableLiveDataCaption>
     </div>

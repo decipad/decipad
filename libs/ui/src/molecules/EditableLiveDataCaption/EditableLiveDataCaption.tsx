@@ -1,8 +1,9 @@
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren } from 'react';
+import { useSelected } from 'slate-react';
 import { Tag } from '../../atoms';
 import * as icons from '../../icons';
-import { cssVar, p13Medium } from '../../primitives';
+import { cssVar, p13Medium, setCssVar } from '../../primitives';
 import { slimBlockWidth } from '../../styles/editor-layout';
 
 const editableLiveCaptionStyles = css({
@@ -17,8 +18,9 @@ const tableTitleWrapper = css({
   lineBreak: 'unset',
   width: 'min-content',
   background: cssVar('liveDataBackgroundColor'),
-  borderRadius: '8px',
-  padding: '2px 12px 2px 8px',
+  borderRadius: '6px',
+  padding: '2px 8px',
+  marginTop: '2.5px',
 });
 
 const iconWrapperStyles = css({
@@ -39,7 +41,16 @@ const iconSvgStyles = css({
 const editableTableCaptionStyles = css({
   ...p13Medium,
   color: cssVar('liveDataTextColor'),
+  minWidth: '1rem',
 });
+
+const notSelectedAriaStyles = css({
+  '::before': {
+    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    content: 'attr(aria-placeholder)',
+  },
+});
+
 type EditableTableCaptionProps = PropsWithChildren<{
   empty?: boolean;
   source?: string;
@@ -53,16 +64,17 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
   children,
 }) => {
   const [caption] = Children.toArray(children);
+  const selected = useSelected();
 
   return (
     <div css={editableLiveCaptionStyles}>
-      <div css={tableTitleWrapper}>
+      <div css={tableTitleWrapper} contentEditable={!empty}>
         <div css={[iconWrapperStyles, iconSvgStyles]} contentEditable={false}>
           <icons.Zap />
         </div>
         <div
           aria-placeholder={empty ? 'LiveConnection' : ''}
-          css={[editableTableCaptionStyles]}
+          css={[editableTableCaptionStyles, !selected && notSelectedAriaStyles]}
         >
           {caption}
         </div>

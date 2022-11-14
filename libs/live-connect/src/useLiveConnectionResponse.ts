@@ -3,8 +3,9 @@ import {
   ImportElementSource,
   TableCellType,
 } from '@decipad/editor-types';
-import { useEffect, useState } from 'react';
+import { formatError } from '@decipad/format';
 import { ImportResult } from '@decipad/import';
+import { useEffect, useState } from 'react';
 import { Unsubscribe } from './types';
 import { useLiveConnectionWorker } from './useLiveConnectionWorker';
 
@@ -55,7 +56,15 @@ export const useLiveConnectionResponse = ({
               if (!canceled) {
                 setError(err);
                 if (res) {
-                  setResult(res);
+                  if (res.result.type.kind === 'type-error') {
+                    setError(
+                      new Error(
+                        formatError('en-US', res.result.type.errorCause)
+                      )
+                    );
+                  } else {
+                    setResult(res);
+                  }
                 }
               }
             }
