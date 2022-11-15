@@ -10,6 +10,7 @@ import {
 import {
   BaseRange,
   createEditor,
+  Editor,
   Path,
   Range,
   SetSelectionOperation,
@@ -42,21 +43,45 @@ export function createSubEditor(
     editor: childSlateEditor as never as MyEditor,
   });
 
-  const prevLastApply = parentEditor.lastApply;
-  parentEditor.lastApply = (op) => {
-    if (!createdByParentSync.has(op)) {
-      syncOperationToChild(op, parentEditor, childEditor, childEditorId);
-    }
-    prevLastApply(op);
+  const parentOnChange = parentEditor.onChange;
+  parentEditor.onChange = () => {
+    const [childNode, path] = findNodeInParentEditor(
+      parentEditor,
+      childEditorId
+    );
+    const childRange = {
+      anchor: {
+        path: [...path, 0],
+        offset: 0,
+      },
+      focus: {
+        path: [...path, 0],
+        offset: getNodeString(childNode).length - 1,
+      },
+    };
+    childEditor.children = [childNode];
+    childEditor.selection =
+      parentEditor.selection &&
+      Range.includes(childRange, parentEditor.selection?.anchor) &&
+      Range.includes(childRange, parentEditor.selection?.focus)
+        ? {
+            anchor: {
+              ...parentEditor.selection.anchor,
+              path: [0, 0],
+            },
+            focus: {
+              ...parentEditor.selection.focus,
+              path: [0, 0],
+            },
+          }
+        : null;
+
+    parentOnChange();
   };
 
   const childApply = childEditor.apply;
   childEditor.apply = (op) => {
-    childApply(op);
-
-    if (!createdByParentSync.has(op)) {
-      syncOperationToParent(op, parentEditor, childEditor, childEditorId);
-    }
+    syncOperationToParent(op, parentEditor, childEditor, childEditorId);
   };
 
   return childEditor;
@@ -96,6 +121,29 @@ function syncOperationToParent(
   switch (op.type) {
     case 'set_selection': {
       // TODO what do?
+      loopFreeApply(parentEditor, {
+        ...op,
+        properties: {
+          anchor: {
+            ...op.properties?.anchor,
+            path: [...pathAtParent, 0],
+          },
+          focus: {
+            ...op.properties?.focus,
+            path: [...pathAtParent, 0],
+          },
+        },
+        newProperties: {
+          anchor: {
+            ...op.newProperties?.anchor,
+            path: [...pathAtParent, 0],
+          },
+          focus: {
+            ...op.newProperties?.focus,
+            path: [...pathAtParent, 0],
+          },
+        },
+      });
       return op;
     }
     case 'insert_text':
@@ -121,7 +169,7 @@ function syncOperationToParent(
       return noNode;
     }
     default: {
-      throw new Error('unknown operation type ' + op.type);
+      throw new Error(`unknown operation type ${op.type}`);
     }
   }
 }
@@ -186,7 +234,8 @@ function syncOperationToChild(
       } as SetSelectionOperation);
 
       return op;
-    } else if (oldPathSelected && !newPathSelected) {
+    }
+    if (oldPathSelected && !newPathSelected) {
       // Lost selection
 
       loopFreeApply(childEditor, {
@@ -196,9 +245,8 @@ function syncOperationToChild(
       } as SetSelectionOperation);
 
       return op;
-    } else {
-      return op;
     }
+    return op;
   }
 
   console.log('child op', op);
@@ -216,7 +264,7 @@ function syncOperationToChild(
       return op;
     }
     default: {
-      throw new Error('unknown operation type ' + op.type);
+      throw new Error(`unknown operation type ${op.type}`);
     }
   }
 }
