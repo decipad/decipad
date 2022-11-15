@@ -101,13 +101,13 @@ function syncOperationToParent(
   switch (op.type) {
     case 'set_selection': {
       // TODO what do?
-      parentEditor.apply(translateOperation(op, translatePath));
+      parentEditor.apply(translateOperation(translatePath, op));
       return op;
     }
     case 'insert_text':
     case 'remove_text': {
       // translate path to parent path
-      parentEditor.apply(translateOperation(op, translatePath));
+      parentEditor.apply(translateOperation(translatePath, op));
       return op;
     }
     case 'insert_node': {

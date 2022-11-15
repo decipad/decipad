@@ -41,8 +41,8 @@ export const translateRange = (
 };
 
 export const translateOperation = (
-  operation: TOperation,
-  translatePath: (path: Path) => Path
+  translatePath: (path: Path) => Path,
+  operation: TOperation
 ): TOperation => {
   switch (operation.type) {
     case 'set_selection': {
