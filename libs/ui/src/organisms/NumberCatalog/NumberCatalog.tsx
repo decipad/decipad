@@ -1,27 +1,65 @@
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { Chevron } from '../../icons';
 import { cssVar, p12Bold, smallestDesktop } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { NumberCatalogItem } from './NumberCatalogItem';
 
+type NumberCatalogItemType = { name: string; blockId: string; type: string };
+
 interface NumberCatalogProps {
   onDragStart: SmartRefDragCallback;
-  names: { name: string; blockId: string }[];
+  items: NumberCatalogItemType[];
   alignment?: 'right' | 'left';
   startCollapsed?: boolean;
 }
 
 export const NumberCatalog = ({
   onDragStart,
-  names = [],
+  items = [],
   alignment = 'left',
   startCollapsed = true,
 }: NumberCatalogProps) => {
   const [collapsed, setCollapsed] = useState(startCollapsed);
 
-  if (!names.length) {
+  function getNumberCatalogItemComponent(
+    item: NumberCatalogItemType
+  ): ReactNode {
+    switch (item.type) {
+      case 'number':
+        return (
+          <NumberCatalogItem
+            key={item.blockId}
+            name={item.name}
+            blockId={item.blockId}
+            onDragStart={onDragStart}
+          />
+        );
+      case 'h1':
+        return (
+          <h1 css={[numberCatalogHeadingStyles, heading1Styles]}>
+            {item.name}
+          </h1>
+        );
+      case 'h2':
+        return (
+          <h2 css={[numberCatalogHeadingStyles, heading2Styles]}>
+            {item.name}
+          </h2>
+        );
+      case 'h3':
+        return (
+          <h3 css={[numberCatalogHeadingStyles, heading3Styles]}>
+            {item.name}
+          </h3>
+        );
+      default:
+        return <div>{item.name}</div>;
+    }
+  }
+
+  if (!items.length) {
     return null;
   }
 
@@ -49,7 +87,7 @@ export const NumberCatalog = ({
                 marginLeft: '6px',
               })}
             >
-              {names.length}
+              {items.length}
             </span>
           </div>
           <div css={menuHeaderChevronStyles}>
@@ -59,14 +97,7 @@ export const NumberCatalog = ({
         <div
           css={[menuBodyStyles, collapsed ? css({ display: 'none' }) : null]}
         >
-          {names.map(({ name, blockId }) => (
-            <NumberCatalogItem
-              key={blockId}
-              name={name}
-              blockId={blockId}
-              onDragStart={onDragStart}
-            />
-          ))}
+          {items.map((item) => getNumberCatalogItemComponent(item))}
         </div>
       </div>
     </div>
@@ -83,6 +114,27 @@ const floatyStyles = css({
     display: 'none',
   },
   zIndex: 1000,
+});
+
+const numberCatalogHeadingStyles = css({
+  padding: '12px 16px',
+  borderTop: `1px solid ${cssVar('strongHighlightColor')}`,
+});
+
+const heading1Styles = css({
+  fontSize: '14px',
+  fontWeight: '700',
+});
+
+const heading2Styles = css({
+  fontSize: '14px',
+  borderLeft: '4px',
+  opacity: 0.75,
+});
+
+const heading3Styles = css({
+  fontSize: '12px',
+  opacity: 0.75,
 });
 
 const borderRadius = '12px';
