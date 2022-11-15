@@ -209,6 +209,19 @@ export const plugins = ({
 
       // selection
       createPersistSelectionPlugin(),
+
+      {
+        withOverrides: (editor) => {
+          const prevApply = editor.apply;
+
+          editor.apply = (op) => {
+            prevApply(op);
+            editor._lastApply?.(op);
+          };
+
+          return editor;
+        },
+      },
     ],
     {
       components: components(computer),

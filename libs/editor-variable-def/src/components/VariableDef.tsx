@@ -22,7 +22,7 @@ import {
   useEditorStylesContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import { VariableEditor } from '@decipad/ui';
+import { VariableEditor, Caption as UICaption } from '@decipad/ui';
 import {
   findNode,
   findNodePath,
@@ -33,10 +33,17 @@ import {
 } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
-import { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { ComponentProps, useCallback, useState, Children } from 'react';
+import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
+import {
+  ComponentProps,
+  useCallback,
+  useState,
+  Children,
+  useMemo,
+} from 'react';
 import { Editor, Path } from 'slate';
 import { SubEditor } from '../../../editor/src/SubEditor.component';
+import { Caption } from './Caption';
 import { VariableEditorContextProvider } from './VariableEditorContext';
 
 export const VariableDef: PlateComponent = ({
@@ -199,7 +206,13 @@ export const VariableDef: PlateComponent = ({
           value={getNodeString(element.children[1])}
           onChangeValue={onChangeValue}
         >
-          <SubEditor id={element.children[0].id} childToRenderSoAsToAvoidPlateCrash={childTitle} />
+          <Caption attributes={{}} element={element.children[0]}>
+            <SubEditor
+              id={element.children[0].id}
+              childToRenderSoAsToAvoidPlateCrash={childTitle}
+              extraPlugins={useMemo(() => [], [])}
+            />
+          </Caption>
           {childrenRest}
         </VariableEditor>
       </VariableEditorContextProvider>

@@ -1,0 +1,226 @@
+import {
+  MyDescendant,
+  MyEditor,
+  MyElement,
+  MyValue,
+  PlainText,
+} from '@decipad/editor-types';
+import { getDefined, noop } from '@decipad/utils';
+import {
+  createPlateEditor,
+  findNode,
+  getNodeString,
+  isElement,
+  TOperation,
+} from '@udecode/plate';
+import {
+  BaseRange,
+  createEditor,
+  Path,
+  Point,
+  Range,
+  SetSelectionOperation,
+} from 'slate';
+
+const createdByParentSync = new WeakSet<Operation>();
+/** Sync to another editor without an infinite loop */
+const loopFreeApply = (editor: MyEditor, op: Operation) => {
+  createdByParentSync.add(op);
+  editor.apply(op);
+};
+
+type Operation = TOperation<MyDescendant>;
+export function createSubEditor(
+  parentEditor: MyEditor,
+  childEditorId: string,
+  options: Parameters<typeof createPlateEditor<MyValue>>[0]
+) {
+  const [initialChild] = findNodeInParentEditor(parentEditor, childEditorId);
+
+  const childSlateEditor = createEditor();
+  childSlateEditor.children = [initialChild];
+
+  const childEditor = createPlateEditor({
+    ...options,
+    id: childEditorId,
+    editor: childSlateEditor,
+  });
+
+  const prevLastApply = parentEditor._lastApply ?? noop;
+  parentEditor._lastApply = (op) => {
+    if (!createdByParentSync.has(op)) {
+      syncOperationToChild(op, parentEditor, childEditor, childEditorId);
+    }
+    prevLastApply(op);
+  };
+
+  const childApply = childEditor.apply;
+  childEditor.apply = (op) => {
+    childApply(op);
+
+    if (!createdByParentSync.has(op)) {
+      syncOperationToParent(op, parentEditor, childEditor, childEditorId);
+    }
+  };
+
+  return childEditor;
+}
+
+function findNodeInParentEditor(parentEditor: MyEditor, id: string) {
+  const [nodeAtParent, pathAtParent] = getDefined(
+    findNode(parentEditor, { at: [], match: { id } }),
+    `node with ID ${id} must be guaranteed to exist`
+  );
+
+  if (
+    !isElement(nodeAtParent) ||
+    isElement(nodeAtParent.children[0]) ||
+    nodeAtParent.children.length !== 1
+  ) {
+    throw new Error("SubEditor can only be used for leaf nodes' parents");
+  }
+
+  return [
+    nodeAtParent as MyElement & { children: [PlainText] },
+    pathAtParent,
+  ] as const;
+}
+
+function syncOperationToParent(
+  op: Operation,
+  parentEditor: MyEditor,
+  childEditor: MyEditor,
+  childEditorId: string
+): Operation {
+  const [nodeAtParent, pathAtParent] = findNodeInParentEditor(
+    parentEditor,
+    childEditorId
+  );
+
+  switch (op.type) {
+    case 'set_selection': {
+      // TODO what do?
+      return op;
+    }
+    case 'insert_text':
+    case 'remove_text': {
+      // translate path to parent path
+      loopFreeApply(parentEditor, {
+        ...op,
+        path: [...pathAtParent, 0],
+      });
+      return op;
+    }
+    case 'insert_node': {
+      const noNode: Operation = {
+        type: 'insert_text',
+        offset: 0,
+        path: op.path,
+        text: getNodeString(op.node),
+      };
+      loopFreeApply(parentEditor, {
+        ...noNode,
+        path: [...pathAtParent, 0],
+      });
+      return noNode;
+    }
+    default: {
+      throw new Error('unknown operation type ' + op.type);
+    }
+  }
+}
+
+function syncOperationToChild(
+  op: Operation,
+  parentEditor: MyEditor,
+  childEditor: MyEditor,
+  childEditorId: string
+): Operation {
+  const [nodeAtParent, pathAtParent] = findNodeInParentEditor(
+    parentEditor,
+    childEditorId
+  );
+
+  const toChildPath = (
+    props: Partial<BaseRange> | null
+  ): Partial<BaseRange> | null => {
+    if (!props) return props;
+
+    return Object.fromEntries(
+      Object.entries(props).map(([prop, point]) => [
+        prop,
+        point && { ...point, path: [0, 0] },
+      ])
+    );
+  };
+
+  if (op.type === 'set_selection') {
+    console.log('child op', op);
+    const oldSelection: Range | undefined = op.properties?.anchor &&
+      parentEditor.selection?.anchor &&
+      op.properties?.focus &&
+      parentEditor.selection?.focus && {
+        anchor: op.properties?.anchor ?? parentEditor.selection?.anchor,
+        focus: op.properties?.focus ?? parentEditor.selection?.focus,
+      };
+    const newSelection: Range | undefined = op.newProperties?.anchor &&
+      parentEditor.selection?.anchor &&
+      op.newProperties?.focus &&
+      parentEditor.selection?.focus && {
+        anchor: op.newProperties?.anchor ?? parentEditor.selection?.anchor,
+        focus: op.newProperties?.focus ?? parentEditor.selection?.focus,
+      };
+
+    const selectingSame = (range: Range | undefined) =>
+      range &&
+      ((Path.equals(range.anchor.path, [...pathAtParent, 0]) &&
+        Path.equals(range.focus.path, [...pathAtParent, 0])) ||
+        (Path.equals(range.anchor.path, [...pathAtParent]) &&
+          Path.equals(range.focus.path, [...pathAtParent])));
+
+    const oldPathSelected = oldSelection && selectingSame(oldSelection);
+    const newPathSelected = newSelection && selectingSame(newSelection);
+
+    if (newPathSelected) {
+      // Gained or changed selection
+      loopFreeApply(childEditor, {
+        ...op,
+        properties: toChildPath(op.properties),
+        newProperties: toChildPath(op.newProperties),
+      } as SetSelectionOperation);
+
+      return op;
+    } else if (oldPathSelected && !newPathSelected) {
+      // Lost selection
+
+      loopFreeApply(childEditor, {
+        ...op,
+        properties: toChildPath(op.properties),
+        newProperties: null,
+      } as SetSelectionOperation);
+
+      return op;
+    } else {
+      return op;
+    }
+  }
+
+  console.log('child op', op);
+  if (!Path.equals(op.path, [...pathAtParent, 0])) {
+    return op; // This pertains to some other element
+  }
+
+  switch (op.type) {
+    case 'insert_text':
+    case 'remove_text': {
+      loopFreeApply(childEditor, {
+        ...op,
+        path: [0, 0],
+      });
+      return op;
+    }
+    default: {
+      throw new Error('unknown operation type ' + op.type);
+    }
+  }
+}
