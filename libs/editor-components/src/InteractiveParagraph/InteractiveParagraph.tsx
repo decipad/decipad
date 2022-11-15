@@ -14,6 +14,7 @@ import { assertElementType } from '@decipad/editor-utils';
 import { execute } from '../utils/slashCommands';
 import { useSlashMenu } from './useSlashMenu';
 import { useInteractiveMenu } from './useInteractiveMenu';
+import { useIsPlusClicked } from '@decipad/react-contexts';
 
 export const InteractiveParagraph =
   (computer: Computer): PlateComponent =>
@@ -23,6 +24,11 @@ export const InteractiveParagraph =
 
     const editor = useTEditorRef();
     const clientEvent = useContext(ClientEventsContext);
+
+    const plusClicked = useIsPlusClicked();
+    // TODO: WTF?
+    // eslint-disable-next-line no-console
+    console.log('interactive paragraph', { plusClicked });
 
     // slash commands menu
     const { showSlashCommands, menuRef, elementPath, search } =

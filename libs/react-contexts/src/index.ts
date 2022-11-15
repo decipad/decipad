@@ -1,4 +1,5 @@
 export * from './block';
+export * from './block-plus';
 export * from './computer';
 export * from './editor-readonly';
 export * from './results';

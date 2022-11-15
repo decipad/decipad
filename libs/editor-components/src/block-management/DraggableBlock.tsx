@@ -5,7 +5,11 @@ import {
   useTEditorRef,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
+import {
+  BlockPlusProvider,
+  useComputer,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
 import {
   findNodePath,
   getStartPoint,
@@ -15,11 +19,11 @@ import {
   insertNodes,
   select,
   setSelection,
-  getNodeString,
-  insertText,
-  getNextNode,
-  getEndPoint,
-  focusEditor,
+  // getNodeString,
+  // insertText,
+  // getNextNode,
+  // getEndPoint,
+  // focusEditor,
 } from '@udecode/plate';
 import {
   ComponentProps,
@@ -154,39 +158,60 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       select(editor, path);
     }, [editor, element]);
 
+    const [isPlusClicked, setIsPlusClicked] = useState(false);
+
     const onPlus = useCallback(() => {
-      const value = getNodeString(element);
-      const isParagraph = element.type === ELEMENT_PARAGRAPH;
-      const path = findNodePath(editor, element);
+      setIsPlusClicked(true);
+      return;
 
-      const createNewParagraph = value || !isParagraph;
+      // const value = getNodeString(element);
+      // const path = findNodePath(editor, element);
 
-      if (!path) return;
-      if (value === '/') return;
+      // if (!path) return;
+      // if (value === '/') return;
 
-      if (createNewParagraph) {
-        const nextNode = getNextNode(editor, { at: path });
-        const [, nextPath] = nextNode || [];
-        if (!nextPath) return;
+      // const nextNode = getNextNode(editor, { at: path });
+      // const [nextElement, nextPath] = nextNode || [];
 
-        insertNodes(
-          editor,
-          {
-            id: nanoid(),
-            type: ELEMENT_PARAGRAPH,
-            children: [{ text: '/' }],
-          },
-          {
-            at: nextPath,
-          }
-        );
-        select(editor, getEndPoint(editor, nextPath));
-        focusEditor(editor);
-      } else {
-        insertText(editor, '/', { at: path });
-        select(editor, getEndPoint(editor, path));
-        focusEditor(editor);
-      }
+      // const isParagraph = element.type === ELEMENT_PARAGRAPH;
+      // const isNextParagraph =
+      //   nextElement != null &&
+      //   'type' in nextElement &&
+      //   nextElement.type === ELEMENT_PARAGRAPH;
+
+      // const createNewParagraph = !isParagraph;
+
+      // if (isParagraph) {
+      //   const endPoint = getEndPoint(editor, path);
+      //   insertText(editor, '/', { at: endPoint });
+      //   select(editor, getEndPoint(editor, getEndPoint(editor, path)));
+      //   focusEditor(editor);
+      //   return;
+      // }
+
+      // if (createNewParagraph) {
+      //   const nextNode = getNextNode(editor, { at: path });
+      //   const [, nextPath] = nextNode || [];
+      //   if (!nextPath) return;
+
+      //   insertNodes(
+      //     editor,
+      //     {
+      //       id: nanoid(),
+      //       type: ELEMENT_PARAGRAPH,
+      //       children: [{ text: '/' }],
+      //     },
+      //     {
+      //       at: nextPath,
+      //     }
+      //   );
+      //   select(editor, getEndPoint(editor, nextPath));
+      //   focusEditor(editor);
+      // } else {
+      //   insertText(editor, '/', { at: path });
+      //   select(editor, getEndPoint(editor, path));
+      //   focusEditor(editor);
+      // }
     }, [editor, element]);
 
     const onCopyHref = useCallback(() => {
@@ -213,6 +238,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       );
     }
 
+    console.log({ isPlusClicked });
+
     return (
       <UIDraggableBlock
         {...props}
@@ -238,7 +265,11 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           )
         }
       >
-        <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
+        <BlockErrorBoundary element={element}>
+          <BlockPlusProvider clicked={isPlusClicked}>
+            {children}
+          </BlockPlusProvider>
+        </BlockErrorBoundary>
       </UIDraggableBlock>
     );
   }
