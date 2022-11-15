@@ -4,6 +4,7 @@ import {
   ELEMENT_VARIABLE_DEF,
   MyElement,
   PlateComponent,
+  SmartRefElement,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { useFocused, useSelected } from 'slate-react';
@@ -112,8 +113,9 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           let text = '';
           for (const c of node.children) {
             if ((c as MyElement)?.type === 'smart-ref') {
-              const varName = computer.getNamesDefined((c as MyElement)?.id)[0]
-                .name;
+              const varName = computer.getDefinedSymbolInBlock(
+                (c as SmartRefElement).blockId
+              );
               text += varName;
             }
             text += getNodeString(c);
