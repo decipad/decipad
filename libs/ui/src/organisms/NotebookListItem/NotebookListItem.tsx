@@ -107,7 +107,6 @@ const actionWrapperStyles = css({
 type NotebookListItemProps = {
   readonly id: string;
   readonly name: string;
-  readonly status: TColorStatus;
   readonly creationDate?: Date;
 
   readonly actionsOpen?: boolean;
@@ -119,6 +118,7 @@ type NotebookListItemProps = {
 
   readonly icon: UserIconKey;
   readonly iconColor: AvailableSwatchColor;
+  readonly status: TColorStatus;
 };
 export const NotebookListItem = ({
   id,

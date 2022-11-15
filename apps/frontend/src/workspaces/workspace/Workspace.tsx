@@ -99,13 +99,13 @@ const Workspace: FC = () => {
   ).map((notebook) => {
     const { icon = 'Rocket', iconColor = 'Catskill' } =
       parseIconColorFromIdentifier(notebook?.icon);
-    const status: TColorStatus = notebook?.status || 'To Do';
+    const status: string = notebook?.status || 'To Do';
 
     return {
       ...notebook,
       icon,
       iconColor,
-      status,
+      status: status as TColorStatus,
       onExport: exportNotebook(notebook.id),
       creationDate: new Date(notebook.createdAt),
     };

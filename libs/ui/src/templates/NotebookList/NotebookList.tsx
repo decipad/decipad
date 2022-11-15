@@ -110,9 +110,9 @@ export const NotebookList = ({
                     onDuplicate={() => onDuplicate(id)}
                     onDelete={() => onDelete(id)}
                     onExport={notebook.onExport}
-                    onChangeStatus={(status: TColorStatus) =>
-                      onChangeStatus(id, status as TColorStatus)
-                    }
+                    onChangeStatus={(status: TColorStatus) => {
+                      onChangeStatus(id, status as TColorStatus);
+                    }}
                   />
                 </li>
               ))}
