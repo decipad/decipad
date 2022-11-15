@@ -1,8 +1,14 @@
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
 import { ReactNode, useState } from 'react';
-import { Chevron } from '../../icons';
-import { cssVar, p12Bold, smallestDesktop } from '../../primitives';
+import { Chevron, Link } from '../../icons';
+import {
+  cssVar,
+  p12Bold,
+  p12Medium,
+  p14Medium,
+  smallestDesktop,
+} from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { NumberCatalogItem } from './NumberCatalogItem';
 
@@ -36,23 +42,23 @@ export const NumberCatalog = ({
             onDragStart={onDragStart}
           />
         );
-      case 'h1':
-        return (
-          <h1 css={[numberCatalogHeadingStyles, heading1Styles]}>
-            {item.name}
-          </h1>
-        );
       case 'h2':
         return (
-          <h2 css={[numberCatalogHeadingStyles, heading2Styles]}>
-            {item.name}
-          </h2>
+          <a href={`#${item.blockId}`}>
+            <h2 css={[numberCatalogHeadingStyles, heading2Styles]}>
+              <Link />
+              <span>{item.name}</span>
+            </h2>
+          </a>
         );
       case 'h3':
         return (
-          <h3 css={[numberCatalogHeadingStyles, heading3Styles]}>
-            {item.name}
-          </h3>
+          <a href={`#${item.blockId}`}>
+            <h3 css={[numberCatalogHeadingStyles, heading3Styles]}>
+              <Link />
+              <span>{item.name}</span>
+            </h3>
+          </a>
         );
       default:
         return <div>{item.name}</div>;
@@ -116,26 +122,34 @@ const floatyStyles = css({
   zIndex: 1000,
 });
 
-const numberCatalogHeadingStyles = css({
+const numberCatalogHeadingStyles = css(p12Medium, {
   padding: '12px 16px',
   borderTop: `1px solid ${cssVar('strongHighlightColor')}`,
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+  borderLeft: `4px solid ${cssVar('strongHighlightColor')}`,
+  '&:hover': {
+    cursor: 'pointer',
+    backgroundColor: cssVar('strongHighlightColor'),
+  },
+  span: {
+    flex: 1,
+    whiteSpace: 'nowrap',
+    textOverflow: 'ellipsis',
+    overflow: 'hidden',
+  },
+  svg: {
+    flex: '0 0 16px',
+    width: '16px',
+    height: '16px',
+    display: 'inline',
+  },
 });
 
-const heading1Styles = css({
-  fontSize: '14px',
-  fontWeight: '700',
-});
+const heading2Styles = css({});
 
-const heading2Styles = css({
-  fontSize: '14px',
-  borderLeft: '4px',
-  opacity: 0.75,
-});
-
-const heading3Styles = css({
-  fontSize: '12px',
-  opacity: 0.75,
-});
+const heading3Styles = css({});
 
 const borderRadius = '12px';
 

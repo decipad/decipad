@@ -19,7 +19,7 @@ export function NumberCatalog() {
   const computer = useComputer();
   const [names, setNames] = useState<NamesObservable[]>([]);
 
-  const headingTags = ['h1', 'h2', 'h3'];
+  const headingTags = ['h2', 'h3'];
 
   const namesAndHeadings = names.reduce(
     (acc: NamesProp, curr: { name: string; blockId: string }) => {

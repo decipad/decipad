@@ -7,6 +7,7 @@ import { DragHandle } from '../../icons/DragHandle/DragHandle';
 import {
   cssVar,
   mouseMovingOverTransitionDelay,
+  p12Medium,
   p14Bold,
   shortAnimationDuration,
 } from '../../primitives';
@@ -63,11 +64,12 @@ const gridWrapperStylesForNumberCat = css({
   gridTemplateColumns: 'repeat(8, 1fr)',
   gap: '1px',
   maxHeight: '40px',
+  paddingLeft: '30px',
   gridAutoColumns: 'minmax(auto, 20px)',
 });
 
 const numberItemStyles = css({
-  ...p14Bold,
+  ...p12Medium,
   padding: '11px 0px 9px 15px',
   display: 'flex',
   cursor: 'grab',
@@ -76,7 +78,7 @@ const numberItemStyles = css({
 });
 
 const varNameStyles = css({
-  ...p14Bold,
+  ...p12Medium,
   textAlign: 'left',
   verticalAlign: 'top',
   color: cssVar('strongTextColor'),
