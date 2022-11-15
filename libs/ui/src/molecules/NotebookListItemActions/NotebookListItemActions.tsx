@@ -3,7 +3,10 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import format from 'date-fns/format';
 import { ColorStatus, Divider } from '../../atoms';
-import { AvailableColorStatus } from '../../atoms/ColorStatus/ColorStatus';
+import {
+  AvailableColorStatus,
+  TColorStatus,
+} from '../../atoms/ColorStatus/ColorStatus';
 import { Calendar } from '../../icons';
 import { cssVar, p12Medium, p14Medium } from '../../primitives';
 import { card } from '../../styles';
@@ -55,6 +58,7 @@ interface NotebookListItemActionsProps {
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
   readonly onExport?: () => void;
+  readonly onChangeStatus?: (status: TColorStatus) => void;
   readonly creationDate?: Date;
 }
 export const NotebookListItemActions = ({
@@ -62,6 +66,7 @@ export const NotebookListItemActions = ({
   onDuplicate = noop,
   onDelete = noop,
   onExport = noop,
+  onChangeStatus = noop,
   creationDate,
 }: NotebookListItemActionsProps): ReturnType<React.FC> => {
   return (
@@ -93,7 +98,7 @@ export const NotebookListItemActions = ({
                 <li css={actionStyles}>
                   <button
                     css={{ display: 'flex', alignItems: 'center', gap: '5px' }}
-                    onClick={noop}
+                    onClick={() => onChangeStatus(label)}
                   >
                     <ColorStatus name={label} />
                     <span>{label}</span>

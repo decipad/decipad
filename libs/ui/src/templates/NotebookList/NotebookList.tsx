@@ -2,6 +2,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, lazy, Suspense, useState } from 'react';
 import { Divider } from '../../atoms';
+import { TColorStatus } from '../../atoms/ColorStatus/ColorStatus';
 import {
   DragAndDropImportNotebook,
   EmptyWorkspaceCta,
@@ -35,6 +36,7 @@ type NotebookListProps = {
   >;
   readonly onDuplicate?: (id: string) => void;
   readonly onDelete?: (id: string) => void;
+  readonly onChangeStatus?: (id: string, status: TColorStatus) => void;
   readonly onExport?: (id: string) => void;
   readonly showCTA?: boolean;
   readonly onCTADismiss?: () => void;
@@ -52,6 +54,7 @@ const listHeadingStyles = css(p15Medium, {
 export const NotebookList = ({
   notebooks,
   onDuplicate = noop,
+  onChangeStatus = noop,
   onDelete = noop,
   showCTA = false,
   onCTADismiss = noop,
@@ -101,6 +104,9 @@ export const NotebookList = ({
                     onDuplicate={() => onDuplicate(id)}
                     onDelete={() => onDelete(id)}
                     onExport={notebook.onExport}
+                    onChangeStatus={(status: TColorStatus) =>
+                      onChangeStatus(id, status as TColorStatus)
+                    }
                   />
                 </li>
               ))}

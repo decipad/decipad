@@ -3,6 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { IconButton } from '../../atoms';
+import { TColorStatus } from '../../atoms/ColorStatus/ColorStatus';
 import * as icons from '../../icons';
 import { NotebookListItemActions } from '../../molecules';
 import {
@@ -113,6 +114,8 @@ type NotebookListItemProps = {
   readonly toggleActionsOpen?: () => void;
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
+  readonly onChangeStatus?: (status: TColorStatus) => void;
+
   readonly icon: UserIconKey;
   readonly iconColor: AvailableSwatchColor;
 };
@@ -125,6 +128,7 @@ export const NotebookListItem = ({
   onDuplicate = noop,
   onDelete = noop,
   onExport = noop,
+  onChangeStatus = noop,
   icon = 'Rocket',
   iconColor = 'Sulu',
 }: NotebookListItemProps): ReturnType<FC> => {
@@ -161,6 +165,7 @@ export const NotebookListItem = ({
             onDuplicate={onDuplicate}
             onDelete={onDelete}
             onExport={onExport}
+            onChangeStatus={(status: TColorStatus) => onChangeStatus(status)}
           />
         </div>
       )}
