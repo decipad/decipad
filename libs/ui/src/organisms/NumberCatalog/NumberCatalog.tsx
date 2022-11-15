@@ -82,6 +82,7 @@ const floatyStyles = css({
   [`@media (max-width: ${smallestDesktop.landscape.width}px)`]: {
     display: 'none',
   },
+  zIndex: 1000,
 });
 
 const borderRadius = '12px';
