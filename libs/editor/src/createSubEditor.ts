@@ -10,7 +10,6 @@ import {
 import {
   BaseRange,
   createEditor,
-  Editor,
   Path,
   Range,
   SetSelectionOperation,
@@ -28,10 +27,6 @@ export function createSubEditor(
   childEditorId: string,
   options: Parameters<typeof createPlateEditor<MyValue>>[0]
 ) {
-  if (!isEditorSupportingSubEditor(parentEditor)) {
-    throw new Error('editor does not support subeditors');
-  }
-
   const [initialChild] = findNodeInParentEditor(parentEditor, childEditorId);
 
   const childSlateEditor = createEditor();
@@ -79,7 +74,6 @@ export function createSubEditor(
     parentOnChange();
   };
 
-  const childApply = childEditor.apply;
   childEditor.apply = (op) => {
     syncOperationToParent(op, parentEditor, childEditor, childEditorId);
   };
@@ -267,13 +261,4 @@ function syncOperationToChild(
       throw new Error(`unknown operation type ${op.type}`);
     }
   }
-}
-
-export type EditorSupportingSubEditor = MyEditor & {
-  lastApply: (op: TOperation) => void;
-};
-export function isEditorSupportingSubEditor(
-  editor: MyEditor
-): editor is EditorSupportingSubEditor {
-  return 'lastApply' in editor && typeof editor.lastApply === 'function';
 }

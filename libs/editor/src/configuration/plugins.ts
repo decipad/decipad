@@ -80,11 +80,6 @@ import { autoformatRules } from './autoformat';
 import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
-import {
-  EditorSupportingSubEditor,
-  isEditorSupportingSubEditor,
-} from '../createSubEditor';
-import { noop } from '@decipad/utils';
 
 interface PluginOptions {
   computer: Computer;
@@ -223,23 +218,6 @@ export const plugins = ({
 
       // drawings
       createDrawPlugin(),
-
-      // sub-editors
-      {
-        withOverrides: (editor) => {
-          const prevApply = editor.apply;
-
-          (editor as EditorSupportingSubEditor).lastApply = noop;
-          editor.apply = (op) => {
-            prevApply(op);
-            if (isEditorSupportingSubEditor(editor)) {
-              editor.lastApply(op);
-            }
-          };
-
-          return editor;
-        },
-      },
     ],
     {
       components: components(computer),
