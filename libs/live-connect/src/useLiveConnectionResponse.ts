@@ -8,6 +8,7 @@ import { ImportResult } from '@decipad/import';
 import { useEffect, useState } from 'react';
 import { Unsubscribe } from './types';
 import { useLiveConnectionWorker } from './useLiveConnectionWorker';
+import { isFatalError } from './utils/isFatalError';
 
 export interface LiveConnectionResponseResult {
   error?: Error;
@@ -54,6 +55,9 @@ export const useLiveConnectionResponse = ({
             },
             (err, res) => {
               if (!canceled) {
+                if (err && !isFatalError(err)) {
+                  return;
+                }
                 setError(err);
                 if (res) {
                   if (res.result.type.kind === 'type-error') {
@@ -70,6 +74,9 @@ export const useLiveConnectionResponse = ({
             }
           );
         } catch (err) {
+          if (err && !isFatalError(err as Error)) {
+            return;
+          }
           console.error(err);
           setError(err as Error);
         }
@@ -94,7 +101,7 @@ export const useLiveConnectionResponse = ({
 
   useEffect(() => {
     worker?.worker.addEventListener('error', (ev) => {
-      if (ev.message.startsWith('Uncaught')) {
+      if (!isFatalError(ev.error)) {
         return;
       }
       console.error('Error detected on worker', ev);

@@ -92,7 +92,7 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({ element }) => {
         ></LiveConnectionResult>
       )}
       {error ? (
-        error.message?.includes('TypeError') ? (
+        error.message?.includes('Could not find the result') ? (
           <CodeError
             message={"We don't support importing this block type yet"}
             url={'/docs/'}
