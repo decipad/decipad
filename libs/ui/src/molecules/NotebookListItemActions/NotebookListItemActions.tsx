@@ -1,6 +1,9 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import format from 'date-fns/format';
+import { ColorStatus, Divider } from '../../atoms';
+import { AvailableColorStatus } from '../../atoms/ColorStatus/ColorStatus';
 import { Calendar } from '../../icons';
 import { cssVar, p12Medium, p14Medium } from '../../primitives';
 import { card } from '../../styles';
@@ -80,6 +83,27 @@ export const NotebookListItemActions = ({
           <button css={{ display: 'flex' }} onClick={onDuplicate}>
             Duplicate
           </button>
+        </li>
+        {isFlagEnabled('DASHBOARD_STATUS')
+          ? [
+              <li css={actionStyles}>
+                <Divider />
+              </li>,
+              AvailableColorStatus.map((label) => (
+                <li css={actionStyles}>
+                  <button
+                    css={{ display: 'flex', alignItems: 'center', gap: '5px' }}
+                    onClick={noop}
+                  >
+                    <ColorStatus name={label} />
+                    <span>{label}</span>
+                  </button>
+                </li>
+              )),
+            ]
+          : null}
+        <li css={actionStyles}>
+          <Divider />
         </li>
         <li css={actionStyles}>
           <button

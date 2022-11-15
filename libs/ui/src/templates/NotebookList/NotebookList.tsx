@@ -1,13 +1,13 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, useState, lazy, Suspense } from 'react';
+import { ComponentProps, lazy, Suspense, useState } from 'react';
 import { Divider } from '../../atoms';
 import {
   DragAndDropImportNotebook,
   EmptyWorkspaceCta,
   NotebookListItem,
 } from '../../organisms';
-import { smallestDesktop, p15Medium, cssVar } from '../../primitives';
+import { cssVar, p15Medium, smallestDesktop } from '../../primitives';
 import { notebookList } from '../../styles';
 
 const loadWorkspaceCta = () =>
