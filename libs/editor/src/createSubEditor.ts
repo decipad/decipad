@@ -1,11 +1,5 @@
-import {
-  MyDescendant,
-  MyEditor,
-  MyElement,
-  MyValue,
-  PlainText,
-} from '@decipad/editor-types';
-import { getDefined, noop } from '@decipad/utils';
+import { MyEditor, MyElement, MyValue, PlainText } from '@decipad/editor-types';
+import { getDefined } from '@decipad/utils';
 import {
   createPlateEditor,
   findNode,
@@ -17,24 +11,26 @@ import {
   BaseRange,
   createEditor,
   Path,
-  Point,
   Range,
   SetSelectionOperation,
 } from 'slate';
 
-const createdByParentSync = new WeakSet<Operation>();
+const createdByParentSync = new WeakSet<TOperation>();
 /** Sync to another editor without an infinite loop */
-const loopFreeApply = (editor: MyEditor, op: Operation) => {
+const loopFreeApply = (editor: MyEditor, op: TOperation) => {
   createdByParentSync.add(op);
   editor.apply(op);
 };
 
-type Operation = TOperation<MyDescendant>;
 export function createSubEditor(
   parentEditor: MyEditor,
   childEditorId: string,
   options: Parameters<typeof createPlateEditor<MyValue>>[0]
 ) {
+  if (!isEditorSupportingSubEditor(parentEditor)) {
+    throw new Error('editor does not support subeditors');
+  }
+
   const [initialChild] = findNodeInParentEditor(parentEditor, childEditorId);
 
   const childSlateEditor = createEditor();
@@ -43,11 +39,11 @@ export function createSubEditor(
   const childEditor = createPlateEditor({
     ...options,
     id: childEditorId,
-    editor: childSlateEditor,
+    editor: childSlateEditor as never as MyEditor,
   });
 
-  const prevLastApply = parentEditor._lastApply ?? noop;
-  parentEditor._lastApply = (op) => {
+  const prevLastApply = parentEditor.lastApply;
+  parentEditor.lastApply = (op) => {
     if (!createdByParentSync.has(op)) {
       syncOperationToChild(op, parentEditor, childEditor, childEditorId);
     }
@@ -87,11 +83,11 @@ function findNodeInParentEditor(parentEditor: MyEditor, id: string) {
 }
 
 function syncOperationToParent(
-  op: Operation,
+  op: TOperation,
   parentEditor: MyEditor,
   childEditor: MyEditor,
   childEditorId: string
-): Operation {
+): TOperation {
   const [nodeAtParent, pathAtParent] = findNodeInParentEditor(
     parentEditor,
     childEditorId
@@ -112,7 +108,7 @@ function syncOperationToParent(
       return op;
     }
     case 'insert_node': {
-      const noNode: Operation = {
+      const noNode: TOperation = {
         type: 'insert_text',
         offset: 0,
         path: op.path,
@@ -131,11 +127,11 @@ function syncOperationToParent(
 }
 
 function syncOperationToChild(
-  op: Operation,
+  op: TOperation,
   parentEditor: MyEditor,
   childEditor: MyEditor,
   childEditorId: string
-): Operation {
+): TOperation {
   const [nodeAtParent, pathAtParent] = findNodeInParentEditor(
     parentEditor,
     childEditorId
@@ -223,4 +219,13 @@ function syncOperationToChild(
       throw new Error('unknown operation type ' + op.type);
     }
   }
+}
+
+export type EditorSupportingSubEditor = MyEditor & {
+  lastApply: (op: TOperation) => void;
+};
+export function isEditorSupportingSubEditor(
+  editor: MyEditor
+): editor is EditorSupportingSubEditor {
+  return 'lastApply' in editor && typeof editor.lastApply === 'function';
 }
