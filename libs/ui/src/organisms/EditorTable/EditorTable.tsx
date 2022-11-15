@@ -15,6 +15,7 @@ import {
   TableStyleContext,
   UserIconKey,
 } from '../../utils';
+import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 import { TableWidth } from '../Table/Table';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
@@ -31,10 +32,6 @@ const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px
 
 const wrapperStyles = css({
   margin: '0',
-});
-
-const wrapperInnerStyles = css({
-  width: 'min-content',
 });
 
 const tableCaptionWrapperStyles = css({
@@ -162,10 +159,12 @@ export const EditorTable: FC<EditorTableProps> = ({
   const onMouseEnter = useCallback(() => setMouseOver(true), []);
   const onMouseLeave = useCallback(() => setMouseOver(false), []);
 
+  const onAddColumnClick = useMouseEventNoEffect(onAddColumn);
+
   return (
     <TableStyleContext.Provider value={tableStyleContextValue}>
       <div css={wrapperStyles}>
-        <div css={wrapperInnerStyles}>
+        <div>
           {!previewMode && <div css={tableCaptionWrapperStyles}>{caption}</div>}
 
           {!isCollapsed ? (
@@ -198,7 +197,7 @@ export const EditorTable: FC<EditorTableProps> = ({
                   onMouseLeave={onMouseLeave}
                 >
                   <button
-                    onClick={onAddColumn}
+                    onClick={onAddColumnClick}
                     css={[
                       tableAddColumnButtonStyles,
                       mouseOver && mouseOverAddColumnButtonStyles,
