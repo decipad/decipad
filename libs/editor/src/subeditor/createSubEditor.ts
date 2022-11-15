@@ -12,7 +12,7 @@ import {
   pathTranslators,
   translateOperation,
   translateRange,
-} from './subeditor/pathSpaceTranslation';
+} from './pathSpaceTranslation';
 
 const createdByParentSync = new WeakSet<TOperation>();
 /** Sync to another editor without an infinite loop */

@@ -7,7 +7,7 @@ import {
 import { EditorReadOnlyContext } from '@decipad/react-contexts';
 import { createPlugins, Plate } from '@udecode/plate';
 import { FC, memo, ReactNode, useContext, useState } from 'react';
-import { createSubEditor } from './createSubEditor';
+import { createSubEditor } from './subeditor/createSubEditor';
 
 interface SubEditorProps {
   id: string;

@@ -22,7 +22,7 @@ import {
   useEditorStylesContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import { VariableEditor, Caption as UICaption } from '@decipad/ui';
+import { VariableEditor } from '@decipad/ui';
 import {
   findNode,
   findNodePath,
@@ -33,7 +33,7 @@ import {
 } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
-import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
+import { AvailableSwatchColor } from 'libs/ui/src/utils';
 import {
   ComponentProps,
   useCallback,
