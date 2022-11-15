@@ -7,14 +7,16 @@ import {
   ParagraphElement,
   RichText,
 } from '@decipad/editor-types';
-import { pluginStore } from '@decipad/editor-utils';
+import { insertCodeLineBelow, pluginStore } from '@decipad/editor-utils';
 import {
   getBlockAbove,
   getNodeString,
+  isCollapsed,
   isElement,
   setNodes,
 } from '@udecode/plate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
+import { getTextBeforeCursor } from './utils';
 
 type LastFormattedBlock = null | {
   readonly id: string;
@@ -46,7 +48,13 @@ export const createAutoFormatCodeLinePlugin = createOnKeyDownPluginFactory({
 
         const [node] = entry;
 
-        if (node.type !== ELEMENT_PARAGRAPH || node.children.length !== 1) {
+        const { selection } = editor;
+
+        if (!selection || !isCollapsed(selection)) {
+          return;
+        }
+
+        if (node.type !== ELEMENT_PARAGRAPH) {
           return;
         }
 
@@ -54,6 +62,7 @@ export const createAutoFormatCodeLinePlugin = createOnKeyDownPluginFactory({
         const paragraph = node as ParagraphElement & { children: [RichText] };
 
         const nodeText = `${getNodeString(paragraph)}=`;
+        const textBefore = `${getTextBeforeCursor(editor, selection.focus)}=`;
 
         if (nodeText.trim() === '=') {
           event.preventDefault();
@@ -64,6 +73,10 @@ export const createAutoFormatCodeLinePlugin = createOnKeyDownPluginFactory({
             id: node.id,
             oldText: nodeText,
           };
+        } else if (textBefore.endsWith(' =')) {
+          event.preventDefault();
+
+          insertCodeLineBelow(editor, selection.focus.path, true);
         }
       } else if (!hasModifiers && event.key === 'Backspace') {
         const entry = getBlockAbove<CodeLineElement>(editor, {
