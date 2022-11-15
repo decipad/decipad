@@ -7,13 +7,12 @@ import {
   isElement,
   TOperation,
 } from '@udecode/plate';
+import { BaseEditor, createEditor, Editor, Range } from 'slate';
 import {
-  BaseRange,
-  createEditor,
-  Path,
-  Range,
-  SetSelectionOperation,
-} from 'slate';
+  pathTranslators,
+  translateOperation,
+  translateRange,
+} from './subeditor/pathSpaceTranslation';
 
 const createdByParentSync = new WeakSet<TOperation>();
 /** Sync to another editor without an infinite loop */
@@ -39,37 +38,32 @@ export function createSubEditor(
   });
 
   const parentOnChange = parentEditor.onChange;
+  // eslint-disable-next-line no-param-reassign
   parentEditor.onChange = () => {
     const [childNode, path] = findNodeInParentEditor(
       parentEditor,
       childEditorId
     );
-    const childRange = {
-      anchor: {
-        path: [...path, 0],
-        offset: 0,
-      },
-      focus: {
-        path: [...path, 0],
-        offset: getNodeString(childNode).length - 1,
-      },
-    };
+
     childEditor.children = [childNode];
-    childEditor.selection =
+
+    const childRange = Editor.range(parentEditor as BaseEditor, path);
+
+    const intersection =
       parentEditor.selection &&
-      Range.includes(childRange, parentEditor.selection?.anchor) &&
-      Range.includes(childRange, parentEditor.selection?.focus)
-        ? {
-            anchor: {
-              ...parentEditor.selection.anchor,
-              path: [0, 0],
-            },
-            focus: {
-              ...parentEditor.selection.focus,
-              path: [0, 0],
-            },
-          }
-        : null;
+      Range.intersection(parentEditor.selection, childRange);
+    childEditor.selection = translateRange(
+      pathTranslators.toChild(path),
+      intersection
+    );
+
+    const prevIntersection =
+      parentEditor.selection &&
+      Range.intersection(parentEditor.selection, childRange);
+    childEditor.prevSelection = translateRange(
+      pathTranslators.toChild(path),
+      prevIntersection
+    );
 
     parentOnChange();
   };
@@ -107,46 +101,20 @@ function syncOperationToParent(
   childEditor: MyEditor,
   childEditorId: string
 ): TOperation {
-  const [nodeAtParent, pathAtParent] = findNodeInParentEditor(
-    parentEditor,
-    childEditorId
-  );
+  const [, pathAtParent] = findNodeInParentEditor(parentEditor, childEditorId);
+
+  const translatePath = pathTranslators.toParent(pathAtParent);
 
   switch (op.type) {
     case 'set_selection': {
       // TODO what do?
-      loopFreeApply(parentEditor, {
-        ...op,
-        properties: {
-          anchor: {
-            ...op.properties?.anchor,
-            path: [...pathAtParent, 0],
-          },
-          focus: {
-            ...op.properties?.focus,
-            path: [...pathAtParent, 0],
-          },
-        },
-        newProperties: {
-          anchor: {
-            ...op.newProperties?.anchor,
-            path: [...pathAtParent, 0],
-          },
-          focus: {
-            ...op.newProperties?.focus,
-            path: [...pathAtParent, 0],
-          },
-        },
-      });
+      loopFreeApply(parentEditor, translateOperation(op, translatePath));
       return op;
     }
     case 'insert_text':
     case 'remove_text': {
       // translate path to parent path
-      loopFreeApply(parentEditor, {
-        ...op,
-        path: [...pathAtParent, 0],
-      });
+      loopFreeApply(parentEditor, translateOperation(op, translatePath));
       return op;
     }
     case 'insert_node': {
@@ -161,101 +129,6 @@ function syncOperationToParent(
         path: [...pathAtParent, 0],
       });
       return noNode;
-    }
-    default: {
-      throw new Error(`unknown operation type ${op.type}`);
-    }
-  }
-}
-
-function syncOperationToChild(
-  op: TOperation,
-  parentEditor: MyEditor,
-  childEditor: MyEditor,
-  childEditorId: string
-): TOperation {
-  const [nodeAtParent, pathAtParent] = findNodeInParentEditor(
-    parentEditor,
-    childEditorId
-  );
-
-  const toChildPath = (
-    props: Partial<BaseRange> | null
-  ): Partial<BaseRange> | null => {
-    if (!props) return props;
-
-    return Object.fromEntries(
-      Object.entries(props).map(([prop, point]) => [
-        prop,
-        point && { ...point, path: [0, 0] },
-      ])
-    );
-  };
-
-  if (op.type === 'set_selection') {
-    console.log('child op', op);
-    const oldSelection: Range | undefined = op.properties?.anchor &&
-      parentEditor.selection?.anchor &&
-      op.properties?.focus &&
-      parentEditor.selection?.focus && {
-        anchor: op.properties?.anchor ?? parentEditor.selection?.anchor,
-        focus: op.properties?.focus ?? parentEditor.selection?.focus,
-      };
-    const newSelection: Range | undefined = op.newProperties?.anchor &&
-      parentEditor.selection?.anchor &&
-      op.newProperties?.focus &&
-      parentEditor.selection?.focus && {
-        anchor: op.newProperties?.anchor ?? parentEditor.selection?.anchor,
-        focus: op.newProperties?.focus ?? parentEditor.selection?.focus,
-      };
-
-    const selectingSame = (range: Range | undefined) =>
-      range &&
-      ((Path.equals(range.anchor.path, [...pathAtParent, 0]) &&
-        Path.equals(range.focus.path, [...pathAtParent, 0])) ||
-        (Path.equals(range.anchor.path, [...pathAtParent]) &&
-          Path.equals(range.focus.path, [...pathAtParent])));
-
-    const oldPathSelected = oldSelection && selectingSame(oldSelection);
-    const newPathSelected = newSelection && selectingSame(newSelection);
-
-    if (newPathSelected) {
-      // Gained or changed selection
-      loopFreeApply(childEditor, {
-        ...op,
-        properties: toChildPath(op.properties),
-        newProperties: toChildPath(op.newProperties),
-      } as SetSelectionOperation);
-
-      return op;
-    }
-    if (oldPathSelected && !newPathSelected) {
-      // Lost selection
-
-      loopFreeApply(childEditor, {
-        ...op,
-        properties: toChildPath(op.properties),
-        newProperties: null,
-      } as SetSelectionOperation);
-
-      return op;
-    }
-    return op;
-  }
-
-  console.log('child op', op);
-  if (!Path.equals(op.path, [...pathAtParent, 0])) {
-    return op; // This pertains to some other element
-  }
-
-  switch (op.type) {
-    case 'insert_text':
-    case 'remove_text': {
-      loopFreeApply(childEditor, {
-        ...op,
-        path: [0, 0],
-      });
-      return op;
     }
     default: {
       throw new Error(`unknown operation type ${op.type}`);
