@@ -34,7 +34,7 @@ export const useLiveConnectionResponse = ({
   timeoutMs = 5000,
   maxCellCount,
 }: LiveConnectionProps): LiveConnectionResponseResult => {
-  const worker = useLiveConnectionWorker(source, url);
+  const worker = useLiveConnectionWorker();
   const [error, setError] = useState<Error | undefined>();
   const [result, setResult] = useState<ImportResult | undefined>();
 
@@ -46,14 +46,16 @@ export const useLiveConnectionResponse = ({
         try {
           unsubscribe = await worker.subscribe(
             {
+              url,
               options,
+              source,
               useFirstRowAsHeader,
               columnTypeCoercions,
               maxCellCount,
             },
             (err, res) => {
               if (!canceled) {
-                if (err && !isFatalError(err)) {
+                if (err && !isFatalError(err.message)) {
                   return;
                 }
                 setError(err);
@@ -72,7 +74,7 @@ export const useLiveConnectionResponse = ({
             }
           );
         } catch (err) {
-          if (err && !isFatalError(err as Error)) {
+          if (err && !isFatalError((err as Error).message)) {
             return;
           }
           console.error(err);
@@ -99,7 +101,7 @@ export const useLiveConnectionResponse = ({
 
   useEffect(() => {
     worker?.worker.addEventListener('error', (ev) => {
-      if (!isFatalError(ev.error)) {
+      if (!isFatalError(ev.message)) {
         return;
       }
       console.error('Error detected on worker', ev);

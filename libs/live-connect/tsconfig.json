@@ -2,9 +2,7 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "lib": ["esnext", "dom", "dom.iterable", "WebWorker"],
-    "module": "esnext",
-    "jsx": "react-jsx",
-    "jsxImportSource": "@emotion/react"
+    "module": "esnext"
   },
   "include": ["src"],
   "references": [
@@ -13,7 +11,6 @@
     { "path": "../import" },
     { "path": "../react-contexts" },
     { "path": "../docsync" },
-    { "path": "../editor-language-elements" },
-    { "path": "../toast" }
+    { "path": "../editor-language-elements" }
   ]
 }

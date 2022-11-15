@@ -10,7 +10,6 @@
     { "path": "../editor-types" },
     { "path": "../utils" },
     { "path": "../client-events/" },
-    { "path": "../feature-flags" },
-    { "path": "../notebook-state" }
+    { "path": "../feature-flags" }
   ]
 }
