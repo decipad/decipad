@@ -7,7 +7,7 @@ import { dashboard } from '../../styles';
 const mobileQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 const dashboardSidebarStyles = css({
-  paddingTop: dashboard.topPadding,
+  padding: `${dashboard.topPadding}`,
 
   display: 'grid',
   gridTemplateRows: '[switcher] auto [navigation] 1fr',
