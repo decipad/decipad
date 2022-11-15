@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import {
+  ELEMENT_TABLE,
   ELEMENT_TD,
   ELEMENT_TH,
+  ELEMENT_TR,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
@@ -24,10 +26,13 @@ import {
   getNodeString,
   insertText,
   isCollapsed,
+  useElement,
 } from '@udecode/plate';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
+import { NewElementLine } from '@decipad/ui/src/atoms/NewElementLine/NewElementLine';
 import {
+  addRowFromCell,
   useCellType,
   useColumnDropDirection,
   useDropColumn,
@@ -51,6 +56,14 @@ export const TableCell: PlateComponent = ({
 
   const [, dropTarget] = useDropColumn(editor, element!);
   const direction = useColumnDropDirection(editor, element!);
+  const interLine = useTableRowStore().get.interLine();
+  const setInterLine = useTableRowStore().set.interLine();
+  const lastInterLine = useTableRowStore().get.lastInterLine();
+  const setLastInterLine = useTableRowStore().set.lastInterLine();
+  const table = useElement(ELEMENT_TABLE);
+  const row = useElement(ELEMENT_TR);
+
+  const isLastRow = table.children[table.children.length - 1] === row;
 
   if (
     !isElementOfType(element, ELEMENT_TH) &&
@@ -133,6 +146,29 @@ export const TableCell: PlateComponent = ({
 
   const DropLine = (
     <>
+      {!dropLine && (
+        <NewElementLine
+          onMouseEnter={() => setInterLine(true)}
+          onMouseLeave={() => setInterLine(false)}
+          onAdd={addRowFromCell}
+          show={interLine}
+          isTable
+        />
+      )}
+
+      {!dropLine && isLastRow && (
+        <NewElementLine
+          onMouseEnter={() => setLastInterLine(true)}
+          onMouseLeave={() => setLastInterLine(false)}
+          onAdd={() =>
+            addRowFromCell(editor, { offset: 1, cellElement: element })
+          }
+          show={lastInterLine}
+          isTable
+          reverse
+        />
+      )}
+
       {dropLine === 'top' && <RowDropLine dropLine={dropLine} />}
       {direction === 'left' && <ColumnDropLine dropDirection={direction} />}
       {direction === 'right' && <ColumnDropLine dropDirection={direction} />}

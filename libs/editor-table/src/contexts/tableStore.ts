@@ -12,6 +12,8 @@ export const { useTableRowStore } = createAtomStore(
   {
     // Drop line direction for rows (horizontal)
     dropLine: '',
+    interLine: false,
+    lastInterLine: false,
   },
   { name: 'tableRow', scope: ELEMENT_TR }
 );
