@@ -1,6 +1,7 @@
 import { Computer } from '@decipad/computer';
 import { DocSyncEditor, DocSyncOptions } from '@decipad/docsync';
 import { MyPlatePlugin } from '@decipad/editor-types';
+import { LiveConnectionsState } from './liveConnections';
 
 interface InitNotebookStateOptions {
   docsync: Omit<DocSyncOptions, 'editor'>;
@@ -23,4 +24,5 @@ export interface NotebookState {
   notebookHref?: string;
   setInitialFocusDone: () => void;
   initialFocusDone: boolean;
+  liveConnections: LiveConnectionsState;
 }

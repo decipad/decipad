@@ -1,23 +1,21 @@
 import { createDocSyncEditor } from '@decipad/docsync';
-import { FC, ReactNode } from 'react';
 import create from 'zustand';
-import createContext from 'zustand/context';
 import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
 import { createTPlateEditor } from '@decipad/editor-types';
 import { NotebookState } from './state';
+import { liveConnections } from './liveConnections';
 
-interface NotebookStateProviderProps {
-  children?: ReactNode;
-}
-
-const { Provider, useStore } = createContext();
 const LOAD_TIMEOUT_MS = 5000;
 
 const initialState: Omit<
   NotebookState,
-  'initComputer' | 'initEditor' | 'destroy' | 'setInitialFocusDone'
+  | 'initComputer'
+  | 'initEditor'
+  | 'destroy'
+  | 'setInitialFocusDone'
+  | 'liveConnections'
 > = {
   syncClientState: 'idle',
   editor: undefined,
@@ -30,7 +28,7 @@ const initialState: Omit<
   initialFocusDone: false,
 };
 
-const createStore = () =>
+export const createStore = () =>
   create<NotebookState>((set, get) => ({
     ...initialState,
     initComputer: () => {
@@ -101,19 +99,13 @@ const createStore = () =>
       set({ initialFocusDone: true });
     },
     destroy: () => {
-      const { syncClientState, editor } = get();
+      const { syncClientState, editor, liveConnections: liveConns } = get();
       if (syncClientState === 'created') {
         editor?.disconnect();
         editor?.destroy();
+        liveConns.closeAll();
         set(initialState);
       }
     },
+    liveConnections: liveConnections(),
   }));
-
-export const NotebookStateProvider: FC<NotebookStateProviderProps> = ({
-  children,
-}) => <Provider createStore={createStore}>{children}</Provider>;
-
-export const useNotebookState = (): NotebookState => {
-  return useStore() as NotebookState;
-};

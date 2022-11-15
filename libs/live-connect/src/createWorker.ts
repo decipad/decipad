@@ -1,4 +1,5 @@
 import { RPC } from '@mixer/postmessage-rpc';
+import { ImportElementSource } from '@decipad/editor-types';
 import { createResponse } from './createResponse';
 import {
   LiveConnectionWorker,
@@ -45,7 +46,10 @@ type Notification = {
   error?: string;
 };
 
-export const createWorker = async (): Promise<LiveConnectionWorker> => {
+export const createWorker = async (
+  source: ImportElementSource,
+  url: string
+): Promise<LiveConnectionWorker> => {
   const listeners = new Map<SubscriptionId, SubscriptionListener>();
   const { worker, rpc } = await createRPCWorker();
 
@@ -66,7 +70,11 @@ export const createWorker = async (): Promise<LiveConnectionWorker> => {
 
   return {
     subscribe: async (params, listener) => {
-      const subscriptionId = await rpc.call<string>('subscribe', params);
+      const subscriptionId = await rpc.call<string>('subscribe', {
+        ...params,
+        source,
+        url,
+      });
       listeners.set(subscriptionId, listener);
       return async () => {
         listeners.delete(subscriptionId);

@@ -9,3 +9,4 @@ export * from './editor-block-parent-ref';
 export * from './starter-checklist';
 export * from './editor-user-interactions';
 export * from './editor-styles';
+export * from './notebook-state';

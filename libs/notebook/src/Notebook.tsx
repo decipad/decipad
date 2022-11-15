@@ -3,14 +3,12 @@ import { Editor, useEditorPlugins } from '@decipad/editor';
 import { BubbleEditor } from '@decipad/editor-components';
 import { MyEditor } from '@decipad/editor-types';
 import {
-  NotebookStateProvider,
-  useNotebookState,
-} from '@decipad/notebook-state';
-import {
   ComputerContextProvider,
   StarterChecklistContextProvider,
   StarterChecklistInitialState,
   StarterChecklistStateChange,
+  NotebookStateProvider,
+  useNotebookState,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { insertLiveConnection } from 'libs/editor-components/src/InteractiveParagraph/insertLiveConnection';

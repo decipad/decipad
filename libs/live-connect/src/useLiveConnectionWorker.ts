@@ -1,32 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
+import { ImportElementSource } from '@decipad/editor-types';
+import { useEffect, useState } from 'react';
+import { useNotebookState } from '@decipad/react-contexts';
+import { useToast } from '@decipad/toast';
 import { LiveConnectionWorker } from './types';
 
-export const useLiveConnectionWorker = (): LiveConnectionWorker | undefined => {
-  const workerRef = useRef<LiveConnectionWorker>();
+export const useLiveConnectionWorker = (
+  source: ImportElementSource,
+  url: string
+): LiveConnectionWorker | undefined => {
+  const { liveConnections } = useNotebookState();
   const [worker, setWorker] = useState<LiveConnectionWorker | undefined>();
+  const toast = useToast();
 
   useEffect(() => {
-    let cancelled = false;
-    if (!workerRef.current) {
-      (async () => {
-        const { createWorker } = await import('./createWorker');
-        const w = await createWorker();
-        workerRef.current = w;
-        if (cancelled) return;
-        setWorker(w);
-      })();
-    }
-    return () => {
-      cancelled = true;
-
-      const w = workerRef.current;
-      if (w) {
-        workerRef.current = undefined;
-        setWorker(undefined);
-        w.terminate();
-      }
-    };
-  }, []);
+    liveConnections
+      .getOrCreateWorker(source, url)
+      .then(setWorker)
+      .catch((err: Error) => {
+        toast(`Error starting worker: ${err.message}`, 'error');
+      });
+  }, [liveConnections, source, toast, url]);
 
   return worker;
 };

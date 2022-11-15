@@ -20,8 +20,6 @@ export type Unsubscribe = () => void;
 export interface LiveConnectionWorker {
   subscribe: (
     props: {
-      url: string;
-      source?: ImportElementSource;
       options: RequestInit | undefined;
       useFirstRowAsHeader?: boolean;
       columnTypeCoercions: Record<ColIndex, TableCellType>;

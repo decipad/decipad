@@ -32,7 +32,7 @@ export const useLiveConnectionResponse = ({
   timeoutMs = 5000,
   maxCellCount,
 }: LiveConnectionProps): LiveConnectionResponseResult => {
-  const worker = useLiveConnectionWorker();
+  const worker = useLiveConnectionWorker(source, url);
   const [error, setError] = useState<Error | undefined>();
   const [result, setResult] = useState<ImportResult | undefined>();
 
@@ -44,9 +44,7 @@ export const useLiveConnectionResponse = ({
         try {
           unsubscribe = await worker.subscribe(
             {
-              url,
               options,
-              source,
               useFirstRowAsHeader,
               columnTypeCoercions,
               maxCellCount,
