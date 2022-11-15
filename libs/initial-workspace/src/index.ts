@@ -18,13 +18,13 @@ export const initialWorkspace: InitialWorkspace = {
       title: 'Weekend Trip - Example Notebook',
       content: tutorialNotebook as Document,
       icon: 'Beach-Sulu',
-      status: 'Done',
+      status: 'No Status',
     },
     {
       title: 'Meet Decipad! Learn the basics',
       content: gettingStarted as Document,
       icon: 'Message-Sun',
-      status: 'Done',
+      status: 'No Status',
     },
   ],
 };
