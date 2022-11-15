@@ -3,6 +3,7 @@ import { noop } from 'lodash';
 import { FC } from 'react';
 import { transparency, weakOpacity } from '../../primitives';
 import { colorSwatches } from '../../utils';
+import { ColorStatusCircle } from './ColorStatusCircle';
 
 export type TColorStatus =
   | 'No Status'
@@ -21,28 +22,28 @@ export const AvailableColorStatus: TColorStatus[] = [
 
 export const statusColors = {
   'No Status': {
-    stroke: colorSwatches.Catskill.highlight.rgb,
-    bg: colorSwatches.Catskill.base.rgb,
+    stroke: colorSwatches.Catskill.highlight,
+    bg: colorSwatches.Catskill.base,
   },
   'To Do': {
-    stroke: colorSwatches.Perfume.highlight.rgb,
-    bg: colorSwatches.Perfume.base.rgb,
+    stroke: colorSwatches.Perfume.highlight,
+    bg: colorSwatches.Perfume.base,
   },
   'In Progress': {
-    stroke: colorSwatches.Malibu.highlight.rgb,
-    bg: colorSwatches.Malibu.base.rgb,
+    stroke: colorSwatches.Malibu.highlight,
+    bg: colorSwatches.Malibu.base,
   },
   Review: {
-    stroke: colorSwatches.Rose.highlight.rgb,
-    bg: colorSwatches.Rose.base.rgb,
+    stroke: colorSwatches.Rose.highlight,
+    bg: colorSwatches.Rose.base,
   },
   Done: {
-    stroke: colorSwatches.Sulu.highlight.rgb,
-    bg: colorSwatches.Sulu.base.rgb,
+    stroke: colorSwatches.Sulu.highlight,
+    bg: colorSwatches.Sulu.base,
   },
 };
 
-type ColorStatusProps = {
+export type ColorStatusProps = {
   readonly name: TColorStatus;
   readonly selected?: boolean;
   readonly onChangeStatus?: (status: TColorStatus) => void;
@@ -60,7 +61,7 @@ export const ColorStatus = ({
         selected &&
           css({
             backgroundColor: transparency(
-              colorSwatches.Malibu.base,
+              statusColors[name].stroke,
               weakOpacity
             ).rgba,
             borderRadius: '8px',
@@ -68,22 +69,7 @@ export const ColorStatus = ({
       ]}
       onClick={() => onChangeStatus(name)}
     >
-      <span
-        css={css({
-          height: '12px',
-          width: '12px',
-          borderRadius: 999999,
-          backgroundColor: statusColors[name].bg,
-          border: `1.1px solid ${statusColors[name].stroke}`,
-          '> svg > path': {
-            stroke: `${statusColors[name].stroke}`,
-          },
-          '> svg': {
-            height: '100%',
-            width: '100%',
-          },
-        })}
-      ></span>
+      <ColorStatusCircle name={name} />
       <span>{name}</span>
     </button>
   );

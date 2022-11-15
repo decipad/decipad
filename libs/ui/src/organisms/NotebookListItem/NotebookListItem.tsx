@@ -1,8 +1,8 @@
 import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC } from 'react';
-import { IconButton } from '../../atoms';
+import { FC, useState } from 'react';
+import { ColorStatusCircle, IconButton } from '../../atoms';
 import { TColorStatus } from '../../atoms/ColorStatus/ColorStatus';
 import * as icons from '../../icons';
 import { NotebookListItemActions } from '../../molecules';
@@ -137,6 +137,7 @@ export const NotebookListItem = ({
   const Icon = icons[icon];
 
   const href = notebooks({}).notebook({ notebook: { id, name } }).$;
+  const [feStatus, setFeStatus] = useState<TColorStatus>(status);
 
   return (
     <div css={wrapperStyles}>
@@ -144,6 +145,19 @@ export const NotebookListItem = ({
         <div
           css={[iconStyles, { backgroundColor: baseSwatches[iconColor].rgb }]}
         >
+          <div
+            css={css({
+              position: 'absolute',
+              display: 'inline-flex',
+              top: '12px',
+              transform: 'translateX(13px)',
+            })}
+          >
+            {feStatus !== 'No Status' ? (
+              <ColorStatusCircle name={feStatus} />
+            ) : null}
+          </div>
+
           <Icon />
         </div>
         <strong css={[nameStyles, name || noNameNameStyles]}>
@@ -163,14 +177,15 @@ export const NotebookListItem = ({
         <div css={actionWrapperStyles}>
           <NotebookListItemActions
             href={href}
-            status={status}
+            status={feStatus}
             creationDate={creationDate}
             onDuplicate={onDuplicate}
             onDelete={onDelete}
             onExport={onExport}
-            onChangeStatus={(changeStatus: TColorStatus) =>
-              onChangeStatus(changeStatus)
-            }
+            onChangeStatus={(changeStatus: TColorStatus) => {
+              onChangeStatus(changeStatus);
+              setFeStatus(changeStatus);
+            }}
           />
         </div>
       )}

@@ -224,15 +224,15 @@ const Workspace: FC = () => {
                         toast('Failed to duplicate notebook.', 'error');
                       })
                     }
-                    onChangeStatus={(id, status: TColorStatus) =>
+                    onChangeStatus={(id, status: TColorStatus) => {
                       changeNotebookStatus({
                         id,
                         status,
                       }).catch((err) => {
                         console.error('Failed to change status. Error:', err);
                         toast('Failed to change notebook status', 'error');
-                      })
-                    }
+                      });
+                    }}
                     onImport={(source) =>
                       importNotebook({ workspaceId, source }).catch((err) => {
                         console.error('Failed to import notebook. Error:', err);

@@ -77,18 +77,6 @@ export const NotebookListItemActions = ({
     <nav css={styles}>
       <ul>
         <li css={actionStyles}>
-          <a
-            href={href}
-            onClick={(ev) => {
-              ev.preventDefault();
-              ev.stopPropagation();
-              onExport();
-            }}
-          >
-            Export
-          </a>
-        </li>
-        <li css={actionStyles}>
           <button css={{ display: 'flex' }} onClick={onDuplicate}>
             Duplicate
           </button>
@@ -111,6 +99,18 @@ export const NotebookListItemActions = ({
           : null}
         <li css={actionStyles}>
           <Divider />
+        </li>
+        <li css={actionStyles}>
+          <a
+            href={href}
+            onClick={(ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              onExport();
+            }}
+          >
+            Export
+          </a>
         </li>
         <li css={actionStyles}>
           <button
