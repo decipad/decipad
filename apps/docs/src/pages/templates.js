@@ -1492,7 +1492,6 @@ export default function Templates() {
                 notebook="https://app.decipad.com/n/Understanding-stock-options-at-an-early-stage-startup%3ArSztWxWyHRz3wp-1sm13M"
                 description="How equity compensation works? How much will your stock options be worth in the future?"
                 avatar={avatarKelly}
-                education
               />
               <Card
                 author="Kelly McEttrick"
@@ -1514,7 +1513,6 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/Emily-in-Paris%3AmCTaRvBPOskMxCEKeKKxt?secret=Zhm1ToqvarE6ZzXHJU2Cn"
                 description="A notebook that breaks down the calculations behind salary adjustments when moving cities"
                 avatar={avatarNuno}
-                education
               />
             </GridContainer>
 
@@ -1556,7 +1554,6 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/-Starting-a-Candle-Business%3AJTYAmhcwfINZobogKoEbU"
                 description="Example on how to break down and forecast financials of a businees before starting"
                 avatar={avatarSimao}
-                education
               />
               <Card
                 author="Giulia Camargo"
@@ -1567,7 +1564,6 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/-Consulting-Projects-Fee-Estimation%3A8Kx9X0612rXUElUSVFl0S?secret=qdQBEsgCdMvnh-D6_JGxp"
                 description="Landed a new project? Use this model to understand how to calculate staff allocation, project expenses, and target rates"
                 avatar={avatarGiulia}
-                education
               />
               {/* <Card
                 author="Nuno Job"
@@ -1630,7 +1626,6 @@ export default function Templates() {
                 notebook="https://app.decipad.com/n/A-founders-guide-to-pricing-your-first-round%3AEIfsPUrmoNZDMtGHYuxMW"
                 description="Before you negotiate your first VC round, you might have a simple cap. This Notebook goes over the math and breaks it down"
                 avatar={avatarNuno}
-                education
               />
               <Card
                 author="Nuno Job"
@@ -1641,7 +1636,6 @@ export default function Templates() {
                 notebook="https://app.decipad.com/n/A-founder-s-guide-to-liquidation-preference-startup-demo%3A789aAn-CwBN1JoxDCZxjn"
                 description="When negotiating your term sheet, you will likely find liquidation preference as one of the terms. So, what does it mean?"
                 avatar={avatarNuno}
-                education
               />
               {/* <Card
                 author="Nuno Job"
@@ -1724,7 +1718,6 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/How-much-are-you-losing-during-your-lifetime-if-you-don-t-negotiate-your-salary-%3Ah65Y4c99Swzn9smvVNyMC"
                 description="Your salary is much like investing: where you start impacts your total return. Explore the numbers on this notebook to see how much you would be losing"
                 avatar={avatarKelly}
-                education
               />
               <Card
                 author="Simão Dias"
@@ -1735,7 +1728,6 @@ export default function Templates() {
                 notebook="https://alpha.decipad.com/n/Interest-Rates-How-much-are-they-costing-me-%3AKQ6BCwfuv1ijdQcSmiki7"
                 description="It's important to understand how much of your monthly payment is going to the principal (ie. to repay your owed money) and how much is going to fees and interest"
                 avatar={avatarSimao}
-                education
               />
             </GridContainer>
 
@@ -1790,7 +1782,6 @@ export default function Templates() {
                 description="Each year's #EarthOvershootDay
                 marks when humanity’s demand for ecological resources exceeds what the earth can regenerate in a year. Have you ever wondered how it is calculated?"
                 avatar={avatarGiulia}
-                education
               />
             </GridContainer>
 
