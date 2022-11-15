@@ -45,7 +45,7 @@ const addElementLine = css({
 interface NewElementLineProps
   extends Pick<
     HTMLAttributes<HTMLDivElement>,
-    'onMouseEnter' | 'onMouseLeave'
+    'onMouseEnter' | 'onMouseLeave' | 'onClick'
   > {
   readonly onAdd: (() => void) | undefined;
   readonly show: boolean;
@@ -68,6 +68,7 @@ export const NewElementLine = ({
   reverse,
   onMouseLeave,
   onMouseEnter,
+  onClick,
 }: NewElementLineProps): ReturnType<FC> => {
   const [clicked, setClicked] = useState<boolean>(false);
 
@@ -92,6 +93,7 @@ export const NewElementLine = ({
       contentEditable={false}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onClick={onClick}
     >
       <div
         css={[addElementLineWrapper, isTable && show && { opacity: 1 }]}

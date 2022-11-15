@@ -5,6 +5,8 @@ import {
   ELEMENT_TH,
   ELEMENT_TR,
   PlateComponent,
+  TableCellElement,
+  TableRowElement,
   useTEditorRef,
 } from '@decipad/editor-types';
 import {
@@ -56,14 +58,16 @@ export const TableCell: PlateComponent = ({
 
   const [, dropTarget] = useDropColumn(editor, element!);
   const direction = useColumnDropDirection(editor, element!);
-  const interLine = useTableRowStore().get.interLine();
-  const setInterLine = useTableRowStore().set.interLine();
-  const lastInterLine = useTableRowStore().get.lastInterLine();
-  const setLastInterLine = useTableRowStore().set.lastInterLine();
+  const hoveredRowId = useTableStore().get.hoveredRowId();
+  const setHoveredRowId = useTableStore().set.hoveredRowId();
+  const hoveredRowBottomId = useTableStore().get.hoveredRowBottomId();
+  const setHoveredRowBottomId = useTableStore().set.hoveredRowBottomId();
   const table = useElement(ELEMENT_TABLE);
-  const row = useElement(ELEMENT_TR);
+  const row = useElement<TableRowElement>(ELEMENT_TR);
 
+  const isRowHovered = hoveredRowId === row.id;
   const isLastRow = table.children[table.children.length - 1] === row;
+  const isLastRowHovered = hoveredRowBottomId === row.id && isLastRow;
 
   if (
     !isElementOfType(element, ELEMENT_TH) &&
@@ -148,22 +152,35 @@ export const TableCell: PlateComponent = ({
     <>
       {!dropLine && (
         <NewElementLine
-          onMouseEnter={() => setInterLine(true)}
-          onMouseLeave={() => setInterLine(false)}
-          onAdd={addRowFromCell}
-          show={interLine}
+          onMouseEnter={() => setHoveredRowId(row.id)}
+          onMouseLeave={() => setHoveredRowId(null)}
+          onClick={() => setHoveredRowId(null)}
+          onAdd={() =>
+            addRowFromCell(editor, {
+              cellElement: element as TableCellElement,
+            })
+          }
+          show={isRowHovered}
           isTable
         />
       )}
 
       {!dropLine && isLastRow && (
         <NewElementLine
-          onMouseEnter={() => setLastInterLine(true)}
-          onMouseLeave={() => setLastInterLine(false)}
+          onMouseEnter={() => {
+            setHoveredRowBottomId(row.id);
+          }}
+          onMouseLeave={() => {
+            setHoveredRowBottomId(null);
+          }}
+          onClick={() => setHoveredRowBottomId(null)}
           onAdd={() =>
-            addRowFromCell(editor, { offset: 1, cellElement: element })
+            addRowFromCell(editor, {
+              offset: 1,
+              cellElement: element as TableCellElement,
+            })
           }
-          show={lastInterLine}
+          show={isLastRowHovered}
           isTable
           reverse
         />
