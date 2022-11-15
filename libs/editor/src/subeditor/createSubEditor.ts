@@ -14,13 +14,6 @@ import {
   translateRange,
 } from './pathSpaceTranslation';
 
-const createdByParentSync = new WeakSet<TOperation>();
-/** Sync to another editor without an infinite loop */
-const loopFreeApply = (editor: MyEditor, op: TOperation) => {
-  createdByParentSync.add(op);
-  editor.apply(op);
-};
-
 export function createSubEditor(
   parentEditor: MyEditor,
   childEditorId: string,
@@ -108,13 +101,13 @@ function syncOperationToParent(
   switch (op.type) {
     case 'set_selection': {
       // TODO what do?
-      loopFreeApply(parentEditor, translateOperation(op, translatePath));
+      parentEditor.apply(translateOperation(op, translatePath));
       return op;
     }
     case 'insert_text':
     case 'remove_text': {
       // translate path to parent path
-      loopFreeApply(parentEditor, translateOperation(op, translatePath));
+      parentEditor.apply(translateOperation(op, translatePath));
       return op;
     }
     case 'insert_node': {
@@ -124,7 +117,7 @@ function syncOperationToParent(
         path: op.path,
         text: getNodeString(op.node),
       };
-      loopFreeApply(parentEditor, {
+      parentEditor.apply({
         ...noNode,
         path: [...pathAtParent, 0],
       });
