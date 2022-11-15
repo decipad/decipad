@@ -2,9 +2,10 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import format from 'date-fns/format';
-import { ColorStatus, Divider } from '../../atoms';
+import { Divider } from '../../atoms';
 import {
   AvailableColorStatus,
+  ColorStatus,
   TColorStatus,
 } from '../../atoms/ColorStatus/ColorStatus';
 import { Calendar } from '../../icons';
@@ -55,6 +56,7 @@ const creationDateStyles = css(p12Medium, {
 
 interface NotebookListItemActionsProps {
   readonly href: string;
+  readonly status?: TColorStatus;
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
   readonly onExport?: () => void;
@@ -63,12 +65,14 @@ interface NotebookListItemActionsProps {
 }
 export const NotebookListItemActions = ({
   href,
+  status = 'No Status',
   onDuplicate = noop,
   onDelete = noop,
   onExport = noop,
   onChangeStatus = noop,
   creationDate,
 }: NotebookListItemActionsProps): ReturnType<React.FC> => {
+  const currentStatus = status;
   return (
     <nav css={styles}>
       <ul>
@@ -96,13 +100,11 @@ export const NotebookListItemActions = ({
               </li>,
               AvailableColorStatus.map((label) => (
                 <li css={actionStyles}>
-                  <button
-                    css={{ display: 'flex', alignItems: 'center', gap: '5px' }}
-                    onClick={() => onChangeStatus(label)}
-                  >
-                    <ColorStatus name={label} />
-                    <span>{label}</span>
-                  </button>
+                  <ColorStatus
+                    onChangeStatus={onChangeStatus}
+                    name={label}
+                    selected={currentStatus === label}
+                  />
                 </li>
               )),
             ]

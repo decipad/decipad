@@ -107,6 +107,7 @@ const actionWrapperStyles = css({
 type NotebookListItemProps = {
   readonly id: string;
   readonly name: string;
+  readonly status: TColorStatus;
   readonly creationDate?: Date;
 
   readonly actionsOpen?: boolean;
@@ -122,6 +123,7 @@ type NotebookListItemProps = {
 export const NotebookListItem = ({
   id,
   name,
+  status,
   creationDate,
   actionsOpen = false,
   toggleActionsOpen = noop,
@@ -161,11 +163,14 @@ export const NotebookListItem = ({
         <div css={actionWrapperStyles}>
           <NotebookListItemActions
             href={href}
+            status={status}
             creationDate={creationDate}
             onDuplicate={onDuplicate}
             onDelete={onDelete}
             onExport={onExport}
-            onChangeStatus={(status: TColorStatus) => onChangeStatus(status)}
+            onChangeStatus={(changeStatus: TColorStatus) =>
+              onChangeStatus(changeStatus)
+            }
           />
         </div>
       )}

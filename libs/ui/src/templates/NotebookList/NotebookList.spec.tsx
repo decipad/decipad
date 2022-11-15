@@ -30,12 +30,14 @@ it('renders a list of notebooks', () => {
             name: 'First',
             icon: 'Rocket',
             iconColor: 'Catskill',
+            status: 'To Do',
           },
           {
             id: '1',
             name: 'Second',
             icon: 'Rocket',
             iconColor: 'Catskill',
+            status: 'To Do',
           },
         ]}
       />
@@ -60,12 +62,14 @@ it('renders an item with actions open on top', async () => {
             name: 'First',
             icon: 'Rocket',
             iconColor: 'Catskill',
+            status: 'To Do',
           },
           {
             id: '1',
             name: 'Second',
             icon: 'Rocket',
             iconColor: 'Catskill',
+            status: 'To Do',
           },
         ]}
       />
@@ -93,12 +97,14 @@ it('only allows one open actions menu at a time', async () => {
             name: 'First',
             icon: 'Rocket',
             iconColor: 'Catskill',
+            status: 'To Do',
           },
           {
             id: '1',
             name: 'Second',
             icon: 'Rocket',
             iconColor: 'Catskill',
+            status: 'To Do',
           },
         ]}
       />
@@ -126,12 +132,14 @@ it('emits duplicate events', async () => {
             name: 'First',
             icon: 'Rocket',
             iconColor: 'Catskill',
+            status: 'To Do',
           },
           {
             id: '1',
             name: 'Second',
             icon: 'Rocket',
             iconColor: 'Catskill',
+            status: 'To Do',
           },
         ]}
         onDuplicate={handleDuplicate}
@@ -157,12 +165,14 @@ it('emits delete events', async () => {
             name: 'First',
             icon: 'Rocket',
             iconColor: 'Catskill',
+            status: 'To Do',
           },
           {
             id: '1',
             name: 'Second',
             icon: 'Rocket',
             iconColor: 'Catskill',
+            status: 'To Do',
           },
         ]}
         onDelete={handleDelete}
