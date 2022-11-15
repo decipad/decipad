@@ -3,12 +3,12 @@ import { formatResultPreview } from '@decipad/format';
 import { useComputer } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
+import { Bolt } from '../../icons';
 import { DragHandle } from '../../icons/DragHandle/DragHandle';
 import {
   cssVar,
   mouseMovingOverTransitionDelay,
   p12Medium,
-  p14Bold,
   shortAnimationDuration,
 } from '../../primitives';
 import { CodeResult } from '../CodeResult/CodeResult';
@@ -44,7 +44,10 @@ export const NumberCatalogItem = ({
         draggable
         onDragStart={onDragStart({ blockId, asText })}
       >
-        <span css={varNameStyles}>{name}</span>{' '}
+        <span css={varNameStyles}>
+          <Bolt />
+          <span> {name}</span>
+        </span>{' '}
         <span css={resultStyles}>
           <CodeResult {...result.result} />
         </span>
@@ -64,7 +67,7 @@ const gridWrapperStylesForNumberCat = css({
   gridTemplateColumns: 'repeat(8, 1fr)',
   gap: '1px',
   maxHeight: '40px',
-  paddingLeft: '30px',
+  paddingLeft: '5px',
   gridAutoColumns: 'minmax(auto, 20px)',
 });
 
@@ -82,6 +85,14 @@ const varNameStyles = css({
   textAlign: 'left',
   verticalAlign: 'top',
   color: cssVar('strongTextColor'),
+  display: 'inline-flex',
+  gap: '8px',
+  svg: {
+    flex: '0 0 16px',
+    width: '16px',
+    height: '16px',
+    display: 'inline',
+  },
 });
 
 const resultStyles = css({

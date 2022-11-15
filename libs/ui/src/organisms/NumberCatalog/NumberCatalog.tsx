@@ -2,13 +2,7 @@ import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
 import { ReactNode, useState } from 'react';
 import { Chevron, Link } from '../../icons';
-import {
-  cssVar,
-  p12Bold,
-  p12Medium,
-  p14Medium,
-  smallestDesktop,
-} from '../../primitives';
+import { cssVar, p12Bold, p12Medium, smallestDesktop } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { NumberCatalogItem } from './NumberCatalogItem';
 
