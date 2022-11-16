@@ -3,7 +3,6 @@
 import {
   DrawElement,
   DrawElementDescendant,
-  ELEMENT_FREEDRAW,
   MyEditor,
 } from '@decipad/editor-types';
 import {
@@ -13,9 +12,9 @@ import {
   withoutNormalizing,
 } from '@udecode/plate';
 import { dequal } from 'dequal';
-import { nanoid } from 'nanoid';
 import { NodeEntry } from 'slate';
 import invariant from 'tiny-invariant';
+import { drawDummyElement } from './drawDummyElement';
 import { fixElement } from './fixElement';
 
 const removeRemoved = (
@@ -47,15 +46,7 @@ const removeRemoved = (
   // if we removed all children we need to add a child otherwise slate
   // will mess up our block
   if (childrenCountAfter === 0) {
-    const dummyElement: DrawElementDescendant = {
-      type: ELEMENT_FREEDRAW,
-      id: nanoid(),
-      points: [],
-      pressures: [],
-      __dummy: true,
-      children: [{ text: '' }],
-    };
-    insertNodes(editor, [dummyElement], { at: [...parent[1], 0] });
+    insertNodes(editor, [drawDummyElement()], { at: [...parent[1], 0] });
   }
   return hasAdditions;
 };
