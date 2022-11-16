@@ -57,10 +57,13 @@ const creationDateStyles = css(p12Medium, {
 interface NotebookListItemActionsProps {
   readonly href: string;
   readonly status?: TColorStatus;
+
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
   readonly onExport?: () => void;
   readonly onChangeStatus?: (status: TColorStatus) => void;
+  readonly toggleActionsOpen?: () => void;
+
   readonly creationDate?: Date;
 }
 export const NotebookListItemActions = ({
@@ -70,14 +73,22 @@ export const NotebookListItemActions = ({
   onDelete = noop,
   onExport = noop,
   onChangeStatus = noop,
+  toggleActionsOpen = noop,
   creationDate,
 }: NotebookListItemActionsProps): ReturnType<React.FC> => {
   const currentStatus = status;
+
   return (
     <nav css={styles}>
       <ul>
         <li css={actionStyles}>
-          <button css={{ display: 'flex' }} onClick={onDuplicate}>
+          <button
+            css={{ display: 'flex' }}
+            onClick={() => {
+              onDuplicate();
+              toggleActionsOpen();
+            }}
+          >
             Duplicate
           </button>
         </li>
@@ -89,6 +100,7 @@ export const NotebookListItemActions = ({
               AvailableColorStatus.map((label) => (
                 <li css={actionStyles}>
                   <ColorStatus
+                    toggleActionsOpen={toggleActionsOpen}
                     onChangeStatus={onChangeStatus}
                     name={label}
                     selected={currentStatus === label}
@@ -107,6 +119,7 @@ export const NotebookListItemActions = ({
               ev.preventDefault();
               ev.stopPropagation();
               onExport();
+              toggleActionsOpen();
             }}
           >
             Export
@@ -114,7 +127,10 @@ export const NotebookListItemActions = ({
         </li>
         <li css={actionStyles}>
           <button
-            onClick={onDelete}
+            onClick={() => {
+              onDelete();
+              toggleActionsOpen();
+            }}
             css={{ display: 'flex', alignItems: 'center' }}
           >
             Delete

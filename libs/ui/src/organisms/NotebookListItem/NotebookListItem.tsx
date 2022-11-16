@@ -149,12 +149,12 @@ export const NotebookListItem = ({
             css={css({
               position: 'absolute',
               display: 'inline-flex',
-              top: '12px',
-              transform: 'translateX(13px)',
+              top: '11px',
+              transform: 'translateX(15px)',
             })}
           >
             {feStatus !== 'No Status' ? (
-              <ColorStatusCircle name={feStatus} />
+              <ColorStatusCircle name={feStatus} variantStyles={true} />
             ) : null}
           </div>
 
@@ -182,6 +182,7 @@ export const NotebookListItem = ({
             onDuplicate={onDuplicate}
             onDelete={onDelete}
             onExport={onExport}
+            toggleActionsOpen={toggleActionsOpen}
             onChangeStatus={(changeStatus: TColorStatus) => {
               onChangeStatus(changeStatus);
               setFeStatus(changeStatus);
