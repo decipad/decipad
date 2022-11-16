@@ -13,6 +13,7 @@ import {
   translateOperation,
   translateRange,
 } from './pathSpaceTranslation';
+import { SubEditor } from './types';
 
 export function createSubEditor(
   parentEditor: MyEditor,
@@ -28,11 +29,18 @@ export function createSubEditor(
     ...options,
     id: childEditorId,
     editor: childSlateEditor as never as MyEditor,
-  });
+  }) as SubEditor;
+
+  let destroyed = false;
 
   const parentOnChange = parentEditor.onChange;
   // eslint-disable-next-line no-param-reassign
   parentEditor.onChange = () => {
+    if (destroyed || !parentEditorHasNode(parentEditor, childEditorId)) {
+      childEditor.destroy();
+      return parentOnChange();
+    }
+
     const [childNode, path] = findNodeInParentEditor(
       parentEditor,
       childEditorId
@@ -65,6 +73,10 @@ export function createSubEditor(
     syncOperationToParent(op, parentEditor, childEditor, childEditorId);
   };
 
+  childEditor.destroy = () => {
+    destroyed = true; // TODO unsubscribe from onchange
+  };
+
   return childEditor;
 }
 
@@ -86,6 +98,10 @@ function findNodeInParentEditor(parentEditor: MyEditor, id: string) {
     nodeAtParent as MyElement & { children: [PlainText] },
     pathAtParent,
   ] as const;
+}
+
+function parentEditorHasNode(parentEditor: MyEditor, id: string) {
+  return findNode(parentEditor, { at: [], match: { id } }) != null;
 }
 
 function syncOperationToParent(

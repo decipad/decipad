@@ -6,7 +6,7 @@ import {
 } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { createPlugins, Plate } from '@udecode/plate';
-import { FC, memo, ReactNode, useState } from 'react';
+import { FC, memo, ReactNode, useEffect, useState } from 'react';
 import { createSubEditor } from './subeditor/createSubEditor';
 
 interface SubEditorProps {
@@ -28,6 +28,10 @@ export const SubEditorInternal: FC<SubEditorProps> = ({
       plugins: createPlugins<MyValue, MyEditor>(extraPlugins ?? []),
     })
   );
+
+  useEffect(() => {
+    return () => editor.destroy();
+  }, [editor]);
 
   const globalEditable = !useIsEditorReadOnly();
 
