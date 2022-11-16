@@ -101,7 +101,7 @@ export const MagicNumber = ({
       >
         <IntrospectMagicNumber expression={expression} readOnly={readOnly}>
           {hasResult ? (
-            <span css={!readOnly && highlightStyles}>
+            <span css={highlightStyles}>
               <CodeResult tooltip={false} variant="inline" {...result} />
             </span>
           ) : (
