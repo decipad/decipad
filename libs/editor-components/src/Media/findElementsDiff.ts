@@ -1,34 +1,16 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-prototype-builtins */
-import {
-  DrawElement,
-  DrawElementDescendant,
-  MyEditor,
-} from '@decipad/editor-types';
-import {
-  deleteText,
-  insertNodes,
-  setNodes,
-  withoutNormalizing,
-} from '@udecode/plate';
+import { DrawElementDescendant } from '@decipad/editor-types';
 import { dequal } from 'dequal';
-import { NodeEntry } from 'slate';
 import invariant from 'tiny-invariant';
-import { drawDummyElement } from './drawDummyElement';
-import { fixElement } from './fixElement';
+import { DrawElementsDiff } from './types';
 
-const removeRemoved = (
-  editor: MyEditor,
-  parent: NodeEntry<DrawElement>,
+const findRemoved = (
   elementsBefore: Readonly<Array<DrawElementDescendant>>,
   elementsAfter: Readonly<Array<DrawElementDescendant>>
-): boolean => {
-  let hasAdditions = false;
-  let elIndex = elementsBefore.length;
-  const childrenCountBefore = elementsBefore.length;
-  let childrenCountAfter = childrenCountBefore;
+): DrawElementsDiff['removed'] => {
+  const deletedIds: string[] = [];
   for (const elBefore of [...elementsBefore].reverse()) {
-    elIndex -= 1;
     if (elBefore.__dummy) {
       // dummy node that should not be removed
       // to prevent slate from ruining this parent block
@@ -37,38 +19,26 @@ const removeRemoved = (
     const foundElement = elementsAfter.find((el) => el.id === elBefore.id);
     const deleted = !foundElement || foundElement.isDeleted;
     if (deleted) {
-      const path = [...parent[1], elIndex];
-      deleteText(editor, { at: path, unit: 'block', voids: true });
-      hasAdditions = true;
-      childrenCountAfter -= 1;
+      deletedIds.push(elBefore.id);
     }
   }
-  // if we removed all children we need to add a child otherwise slate
-  // will mess up our block
-  if (childrenCountAfter === 0) {
-    insertNodes(editor, [drawDummyElement()], { at: [...parent[1], 0] });
-  }
-  return hasAdditions;
+  return deletedIds;
 };
 
-const addAdded = (
-  editor: MyEditor,
-  parent: NodeEntry<DrawElement>,
+const findAdded = (
   elementsBefore: Readonly<Array<DrawElementDescendant>>,
   elementsAfter: Readonly<Array<DrawElementDescendant>>
-): boolean => {
-  let hasAdditions = false;
+): DrawElementsDiff['added'] => {
+  const added: Array<DrawElementDescendant> = [];
   for (const elAfter of elementsAfter) {
     if (
       !elAfter.isDeleted &&
       !elementsBefore.find((el) => el.id === elAfter.id)
     ) {
-      const newElementPath = [...parent[1], parent[0].children.length];
-      insertNodes(editor, [fixElement(elAfter)], { at: newElementPath });
-      hasAdditions = true;
+      added.push(elAfter);
     }
   }
-  return hasAdditions;
+  return added;
 };
 
 const diffElements = (
@@ -105,16 +75,12 @@ const diffElements = (
   return diff;
 };
 
-const modifyModified = (
-  editor: MyEditor,
-  parent: NodeEntry<DrawElement>,
+const findModified = (
   elementsBefore: Readonly<Array<DrawElementDescendant>>,
   elementsAfter: Readonly<Array<DrawElementDescendant>>
-): boolean => {
-  let hasModifications = false;
-  let beforeIndex = -1;
+): DrawElementsDiff['modified'] => {
+  const modified: Array<Partial<DrawElementDescendant> & { id: string }> = [];
   for (const elBefore of elementsBefore) {
-    beforeIndex += 1;
     if (elBefore.__dummy) {
       continue;
     }
@@ -124,40 +90,19 @@ const modifyModified = (
       if (Object.keys(diff).length === 0) {
         continue;
       }
-      const path = [...parent[1], beforeIndex];
-      setNodes(editor, fixElement(diff), { at: path, voids: true });
-      hasModifications = true;
+      modified.push({ ...diff, id: elBefore.id });
     }
   }
-  return hasModifications;
+  return modified;
 };
 
-export const applyElementsDiff = (
-  editor: MyEditor,
-  parent: NodeEntry<DrawElement>,
+export const findElementsDiff = (
   elementsBefore: Readonly<Array<DrawElementDescendant>>,
   elementsAfter: Readonly<Array<DrawElementDescendant>>
-): boolean => {
-  let hasModifications = false;
-  withoutNormalizing(editor, () => {
-    hasModifications ||= modifyModified(
-      editor,
-      parent,
-      elementsBefore,
-      elementsAfter
-    );
-    hasModifications ||= addAdded(
-      editor,
-      parent,
-      elementsBefore,
-      elementsAfter
-    );
-    hasModifications ||= removeRemoved(
-      editor,
-      parent,
-      elementsBefore,
-      elementsAfter
-    );
-  });
-  return hasModifications;
+): DrawElementsDiff => {
+  return {
+    added: findAdded(elementsBefore, elementsAfter),
+    removed: findRemoved(elementsBefore, elementsAfter),
+    modified: findModified(elementsBefore, elementsAfter),
+  };
 };

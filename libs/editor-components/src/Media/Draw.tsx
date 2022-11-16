@@ -1,5 +1,6 @@
 import {
   DrawElement,
+  DrawElementDescendant,
   DrawElements,
   ELEMENT_DRAW,
   PlateComponent,
@@ -10,20 +11,21 @@ import { useEditorChange, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { Draw as UIDraw } from '@decipad/ui';
 import { findNodePath, getNode } from '@udecode/plate';
 import { dequal } from 'dequal';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, extend } from 'lodash';
 import { MutableRefObject, useCallback, useRef, useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 import { DraggableBlock } from '../block-management';
-import { applyElementsDiff } from './applyElementsDiff';
+import { applyElementsDiffToEditor } from './applyElementsDiffToEditor';
 import { fixElements, unfixElements } from './fixElement';
 import {
   ExcalidrawRef,
   ExcalidrawImperativeAPI,
   ExcalidrawDrawElement,
+  DrawElementsDiff,
 } from './types';
+import { findElementsDiff } from './findElementsDiff';
 
 const DEBOUNCE_SAVE_SKETCH_MS = 500;
-const DEBOUNCE_EDITOR_CHANGE_MS = 1_000;
 
 export const Draw: PlateComponent = ({ element, attributes }) => {
   assertElementType(element, ELEMENT_DRAW);
@@ -36,9 +38,7 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
   const updating = useRef(false);
   const needsUpdate = useRef(false);
 
-  const previousElements = useRef<DrawElements>(
-    unfixElements(cloneDeep(element.children))
-  );
+  const previousElements = useRef<DrawElements>(cloneDeep(element.children));
   const nextElements = useRef<Readonly<DrawElements> | undefined>();
 
   const updateScene = useCallback(() => {
@@ -49,30 +49,29 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
       !dequal(previousElements.current, nextElements.current)
     ) {
       const api = excalidrawApi as ExcalidrawImperativeAPI;
-      const elements = cloneDeep(unfixElements(nextElements.current));
-      api.updateScene({ elements });
-      previousElements.current = elements;
+      const elements = nextElements.current;
+      api.updateScene({
+        elements: unfixElements(cloneDeep(nextElements.current)),
+      });
+      previousElements.current = cloneDeep(
+        elements
+      ) as typeof previousElements.current;
     }
   }, []);
 
-  const onDebouncedChange = useDebouncedCallback(
+  const onDebouncedUserChange = useDebouncedCallback(
     useCallback(
       (newElements: Readonly<ExcalidrawDrawElement[]>) => {
         updating.current = false;
         const path = findNodePath(editor, element);
         if (path) {
-          const elements = cloneDeep(fixElements(newElements));
-          nextElements.current = elements;
-          applyElementsDiff(
-            editor,
-            [element, path],
-            elementRef.current.children,
-            elements
-          );
+          const elements = fixElements(newElements);
+          const diff = findElementsDiff(elementRef.current.children, elements);
+          applyElementsDiffToEditor(editor, [element, path], diff);
+          nextElements.current = cloneDeep(elements);
         }
         if (needsUpdate.current && !isInteracting) {
           needsUpdate.current = false;
-          nextElements.current = cloneDeep(elementRef.current.children);
           updateScene();
         }
       },
@@ -81,39 +80,54 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
     DEBOUNCE_SAVE_SKETCH_MS
   );
 
-  const lastValue = useRef<Readonly<ExcalidrawDrawElement[]> | undefined>();
+  const lastUserValue = useRef<Readonly<ExcalidrawDrawElement[]> | undefined>();
 
-  const onChange = useCallback(
+  const onUserChange = useCallback(
     (newElements: Readonly<ExcalidrawDrawElement[]>) => {
-      if (!dequal(lastValue.current, newElements)) {
-        updating.current = true;
-        lastValue.current = cloneDeep(newElements);
-        onDebouncedChange(newElements);
-      }
+      updating.current = true;
+      lastUserValue.current = cloneDeep(newElements);
+      onDebouncedUserChange(newElements);
     },
-    [onDebouncedChange]
+    [onDebouncedUserChange]
   );
 
   const excalidrawRef: ExcalidrawRef | MutableRefObject<undefined> = useRef();
 
+  const previousEditorElements = useRef(
+    element.children as Readonly<DrawElementDescendant[]>
+  );
+
+  const applyElementsDiffToDrawing = useCallback(
+    (diff: DrawElementsDiff) => {
+      let newScene = cloneDeep(previousElements.current);
+      for (const a of diff.added) {
+        newScene.push(a);
+      }
+      for (const m of diff.modified) {
+        const el = newScene.find((e) => e.id === m.id);
+        if (el) {
+          extend(el, m);
+        }
+      }
+      newScene = newScene.filter((el) => !diff.removed.includes(el.id));
+      nextElements.current = newScene;
+      updateScene();
+    },
+    [updateScene]
+  );
+
   useEditorChange(
-    useDebouncedCallback(
-      useCallback(
-        (draw?: DrawElement) => {
-          // if (!isInteracting) {
-          if (draw) {
-            if (updating.current) {
-              needsUpdate.current = true;
-            } else {
-              nextElements.current = cloneDeep(draw.children);
-              updateScene();
-            }
-          }
-          // }
-        },
-        [updateScene]
-      ),
-      DEBOUNCE_EDITOR_CHANGE_MS
+    useCallback(
+      (draw?: DrawElement) => {
+        if (draw) {
+          const diff = findElementsDiff(
+            previousEditorElements.current,
+            draw.children
+          );
+          applyElementsDiffToDrawing(diff);
+        }
+      },
+      [applyElementsDiffToDrawing]
     ),
     (): DrawElement | undefined => {
       // refetch the element
@@ -131,7 +145,7 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
       draggableBlock={DraggableBlock}
       readOnly={readOnly}
       elements={cloneDeep(previousElements.current)}
-      onChange={onChange}
+      onChange={onUserChange}
       onInteractingChange={setIsInteracting}
       element={element}
       attributes={attributes}
