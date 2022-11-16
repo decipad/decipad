@@ -1,5 +1,5 @@
 import { CSSObject, Global } from '@emotion/react';
-import { abcDiatype, allianceNo1Medium } from '../fonts';
+import { abcDiatype, abcDiatypeMono, allianceNo1Medium } from '../fonts';
 import { cssVar, setCssVar } from './var';
 
 /** When the browser is being automated by a test driver, use the fallback font */
@@ -218,7 +218,7 @@ export const p32Medium: TypographyStyles = {
 // monospace
 
 const mFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
-  'monospace',
+  abcDiatypeMono.name,
   'monospace'
 );
 
@@ -241,8 +241,9 @@ export const GlobalTextStyles = (): ReturnType<React.FC> => (
     {/* @import is not as good for performance as <link rel>, but the web font URLs will need to change with changes to the styles above,
         so it's good to have them co-located, which if using <link> would be more difficult to achieve.
         While these text styles are still undergoing frequent changes, let's keep it like this. */}
-    <Global styles={allianceNo1Medium.atRule} />
     <Global styles={abcDiatype.atRule} />
+    <Global styles={abcDiatypeMono.atRule} />
+    <Global styles={allianceNo1Medium.atRule} />
     <Global
       styles={{
         html: {
