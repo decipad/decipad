@@ -330,5 +330,6 @@ export const units: UnitOfMeasure[] = [
     pretty: 'ua',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    superBaseQuantity,
   },
 ];
