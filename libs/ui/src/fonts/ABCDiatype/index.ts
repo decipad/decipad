@@ -21,10 +21,7 @@ export const atRule = `
     font-family: ${name};
     src: url('${mediumWoff2}') format('woff2'), url('${mediumWoff}') format('woff');
     font-display: swap;
-    ${
-      /* An alternative to refactoring all usages of 500 to 700 into a single value. */ ''
-    }
-    font-weight: 500 700;
+    font-weight: 500 600;
     font-style: normal;
   }
 

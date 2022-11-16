@@ -142,6 +142,13 @@ export const p13SemiBold: TypographyStyles = {
   lineHeight: 1.36,
   letterSpacing: '-0.008em',
 };
+export const p13Bold: TypographyStyles = {
+  ...pDefault,
+  fontWeight: 700,
+  fontSize: `${13 / usualRemPxs}rem`,
+  lineHeight: 1.36,
+  letterSpacing: '-0.008em',
+};
 export const p14Regular: TypographyStyles = {
   ...pDefault,
   fontSize: `${14 / usualRemPxs}rem`,
@@ -211,7 +218,7 @@ export const p32Medium: TypographyStyles = {
 // monospace
 
 const mFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
-  abcDiatype.name,
+  'monospace',
   'monospace'
 );
 
@@ -235,6 +242,7 @@ export const GlobalTextStyles = (): ReturnType<React.FC> => (
         so it's good to have them co-located, which if using <link> would be more difficult to achieve.
         While these text styles are still undergoing frequent changes, let's keep it like this. */}
     <Global styles={allianceNo1Medium.atRule} />
+    <Global styles={abcDiatype.atRule} />
     <Global
       styles={{
         html: {
