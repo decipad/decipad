@@ -44,7 +44,7 @@ const recursiveRowCount = (r: Result.Result): number => {
 };
 
 const liveTableWrapperStyles = css({
-  left: '-40px',
+  left: '20px',
 });
 
 const liveTableOverflowStyles = css({
