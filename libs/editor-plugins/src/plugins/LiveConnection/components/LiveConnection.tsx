@@ -10,7 +10,6 @@ import {
 import {
   assertElementType,
   pluginStore,
-  useCache,
   useElementMutatorCallback,
   useNodePath,
 } from '@decipad/editor-utils';
@@ -44,19 +43,14 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({
   const computer = useComputer();
   const path = useNodePath(element);
 
-  const { error, result: liveConnectionResult } = useLiveConnection(computer, {
+  const { error, result } = useLiveConnection(computer, {
     blockId: element.id,
     url: element.url,
     source: element.source,
     useFirstRowAsHeader: element.isFirstRowHeaderRow,
     columnTypeCoercions: element.columnTypeCoercions,
     maxCellCount: MAX_CELL_COUNT,
-  });
-
-  const result = useCache({
-    element,
     deleted,
-    value: liveConnectionResult,
   });
 
   const onChangeColumnType = useCallback(

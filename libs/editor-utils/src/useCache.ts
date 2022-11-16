@@ -1,8 +1,7 @@
-import { MyElement } from '@decipad/editor-types';
 import { useEffect, useMemo, useState } from 'react';
 
-interface UseCacheProps<E extends MyElement, V> {
-  element: E;
+interface UseCacheProps<V> {
+  blockId: string;
   value: V | undefined;
   deleted: boolean;
   cacheKey?: string;
@@ -28,17 +27,17 @@ const saveValue = <V>(key: string, value: V): void => {
   }
 };
 
-export const useCache = <E extends MyElement, V>({
-  element,
+export const useCache = <V>({
+  blockId,
   value,
   deleted,
   cacheKey = 'cache',
-}: UseCacheProps<E, V>): V | undefined => {
+}: UseCacheProps<V>): V | undefined => {
   const [cachedValue, setCachedValue] = useState(() => value);
 
   const fullCacheKey = useMemo(
-    () => `${element.id}:${cacheKey}`,
-    [cacheKey, element.id]
+    () => `${blockId}:${cacheKey}`,
+    [cacheKey, blockId]
   );
   useEffect(() => {
     if (deleted) {
