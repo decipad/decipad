@@ -6,8 +6,9 @@ import {
 } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { createPlugins, Plate } from '@udecode/plate';
-import { FC, memo, ReactNode, useEffect, useState } from 'react';
+import { FC, memo, ReactNode, useContext, useEffect, useState } from 'react';
 import { createSubEditor } from './subeditor/createSubEditor';
+import { SubEditorContext } from './subeditor/SubEditorContext';
 
 interface SubEditorProps {
   id: string;
@@ -23,10 +24,17 @@ export const SubEditorInternal: FC<SubEditorProps> = ({
 }) => {
   const parentEditor = useTEditorRef();
 
+  const parentEventHandler = useContext(SubEditorContext);
+
   const [editor] = useState(() =>
-    createSubEditor(parentEditor, id, {
-      plugins: createPlugins<MyValue, MyEditor>(extraPlugins ?? []),
-    })
+    createSubEditor(
+      parentEditor,
+      id,
+      {
+        plugins: createPlugins<MyValue, MyEditor>(extraPlugins ?? []),
+      },
+      parentEventHandler
+    )
   );
 
   useEffect(() => {

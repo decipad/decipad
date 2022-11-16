@@ -49,6 +49,7 @@ import { Expression } from './Expression';
 import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
 import { CodeSyntax, Slider } from '.';
 import { decorateExpression } from '../utils/decorateExpression';
+import { SubEditorBlockBuddy } from '../../../editor/src/subeditor/SubEditorBlockBuddy.component';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -198,56 +199,64 @@ export const VariableDef: PlateComponent = ({
       id={element.id}
       {...attributes}
     >
-      <VariableEditorContextProvider
-        value={{
-          color: color as AvailableSwatchColor,
-        }}
-      >
-        <VariableEditor
-          variant={element.variant}
-          onDelete={onDelete}
-          onCopy={onCopy}
-          onChangeMax={onChangeMax}
-          onChangeMin={onChangeMin}
-          onChangeStep={onChangeStep}
-          max={
-            element.variant === 'slider' ? element.children[2]?.max : undefined
-          }
-          min={
-            element.variant === 'slider' ? element.children[2]?.min : undefined
-          }
-          step={
-            element.variant === 'slider' ? element.children[2]?.step : undefined
-          }
-          color={color as AvailableSwatchColor}
-          readOnly={readOnly}
-          type={element.coerceToType ?? inferredType}
-          onChangeType={onChangeType}
-          value={getNodeString(element.children[1])}
-          onChangeValue={onChangeValue}
+      <SubEditorBlockBuddy blockId={element.id}>
+        <VariableEditorContextProvider
+          value={{
+            color: color as AvailableSwatchColor,
+          }}
         >
-          <Caption attributes={{}} element={element.children[0]}>
-            <SubEditor
-              id={element.children[0].id}
-              editable={isCaptionEditable}
-              childToRenderSoAsToAvoidPlateCrash={childTitle}
-            />
-          </Caption>
-          <Expression attributes={{}} element={element.children[1]}>
-            <SubEditor
-              id={element.children[1].id}
-              childToRenderSoAsToAvoidPlateCrash={childExp}
-              extraPlugins={expressionPlugins}
-            />
-          </Expression>
-          {childSliderMaybe && element.children[2] && (
-            <>
-              <Slider attributes={{}} element={element.children[2]} />
-              <div style={{ display: 'none' }}>{childSliderMaybe}</div>
-            </>
-          )}
-        </VariableEditor>
-      </VariableEditorContextProvider>
+          <VariableEditor
+            variant={element.variant}
+            onDelete={onDelete}
+            onCopy={onCopy}
+            onChangeMax={onChangeMax}
+            onChangeMin={onChangeMin}
+            onChangeStep={onChangeStep}
+            max={
+              element.variant === 'slider'
+                ? element.children[2]?.max
+                : undefined
+            }
+            min={
+              element.variant === 'slider'
+                ? element.children[2]?.min
+                : undefined
+            }
+            step={
+              element.variant === 'slider'
+                ? element.children[2]?.step
+                : undefined
+            }
+            color={color as AvailableSwatchColor}
+            readOnly={readOnly}
+            type={element.coerceToType ?? inferredType}
+            onChangeType={onChangeType}
+            value={getNodeString(element.children[1])}
+            onChangeValue={onChangeValue}
+          >
+            <Caption attributes={{}} element={element.children[0]}>
+              <SubEditor
+                id={element.children[0].id}
+                editable={isCaptionEditable}
+                childToRenderSoAsToAvoidPlateCrash={childTitle}
+              />
+            </Caption>
+            <Expression attributes={{}} element={element.children[1]}>
+              <SubEditor
+                id={element.children[1].id}
+                childToRenderSoAsToAvoidPlateCrash={childExp}
+                extraPlugins={expressionPlugins}
+              />
+            </Expression>
+            {childSliderMaybe && element.children[2] && (
+              <>
+                <Slider attributes={{}} element={element.children[2]} />
+                <div style={{ display: 'none' }}>{childSliderMaybe}</div>
+              </>
+            )}
+          </VariableEditor>
+        </VariableEditorContextProvider>
+      </SubEditorBlockBuddy>
     </DraggableBlock>
   );
 };

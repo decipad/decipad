@@ -13,12 +13,13 @@ import {
   translateOperation,
   translateRange,
 } from './pathSpaceTranslation';
-import { SubEditor } from './types';
+import { SubEditor, SubEditorEventHandler } from './types';
 
 export function createSubEditor(
   parentEditor: MyEditor,
   childEditorId: string,
-  options: Parameters<typeof createPlateEditor<MyValue>>[0]
+  options: Parameters<typeof createPlateEditor<MyValue>>[0],
+  handleEventAtParent: SubEditorEventHandler
 ) {
   const [initialChild] = findNodeInParentEditor(parentEditor, childEditorId);
 
@@ -30,6 +31,9 @@ export function createSubEditor(
     id: childEditorId,
     editor: childSlateEditor as never as MyEditor,
   }) as SubEditor;
+
+  childEditor.undo = () => handleEventAtParent({ type: 'undo' });
+  childEditor.redo = () => handleEventAtParent({ type: 'redo' });
 
   let destroyed = false;
 
@@ -70,7 +74,13 @@ export function createSubEditor(
   };
 
   childEditor.apply = (op) => {
-    syncOperationToParent(op, parentEditor, childEditor, childEditorId);
+    syncOperationToParent(
+      op,
+      parentEditor,
+      childEditor,
+      childEditorId,
+      handleEventAtParent
+    );
   };
 
   childEditor.destroy = () => {
@@ -108,7 +118,8 @@ function syncOperationToParent(
   op: TOperation,
   parentEditor: MyEditor,
   childEditor: MyEditor,
-  childEditorId: string
+  childEditorId: string,
+  handleEventAtParent: SubEditorEventHandler
 ): TOperation {
   const [, pathAtParent] = findNodeInParentEditor(parentEditor, childEditorId);
 
@@ -138,6 +149,10 @@ function syncOperationToParent(
         path: [...pathAtParent, 0],
       });
       return noNode;
+    }
+    case 'split_node': {
+      handleEventAtParent(op);
+      return op;
     }
     default: {
       throw new Error(`unknown operation type ${op.type}`);
