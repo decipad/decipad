@@ -4,32 +4,38 @@ import {
   MyValue,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { EditorReadOnlyContext } from '@decipad/react-contexts';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { createPlugins, Plate } from '@udecode/plate';
-import { FC, memo, ReactNode, useContext, useState } from 'react';
+import { FC, memo, ReactNode, useState } from 'react';
 import { createSubEditor } from './subeditor/createSubEditor';
 
 interface SubEditorProps {
   id: string;
-  extraPlugins: MyPlatePlugin[];
+  extraPlugins?: MyPlatePlugin[];
+  /** Override useIsEditorReadOnly() for this subeditor */
+  editable?: boolean;
 }
 
-export const SubEditorInternal: FC<SubEditorProps> = ({ id, extraPlugins }) => {
+export const SubEditorInternal: FC<SubEditorProps> = ({
+  id,
+  extraPlugins,
+  editable,
+}) => {
   const parentEditor = useTEditorRef();
 
   const [editor] = useState(() =>
     createSubEditor(parentEditor, id, {
-      plugins: subEditorPlugins(extraPlugins),
+      plugins: createPlugins<MyValue, MyEditor>(extraPlugins ?? []),
     })
   );
 
-  const { readOnly } = useContext(EditorReadOnlyContext);
+  const globalEditable = !useIsEditorReadOnly();
 
   return (
     <Plate<MyValue>
       id={id}
       editor={editor}
-      editableProps={{ readOnly }}
+      editableProps={{ readOnly: !(editable ?? globalEditable) }}
       disableCorePlugins
     />
   );
@@ -45,23 +51,3 @@ export const SubEditor: FC<
     <SubEditorInternal key={props.id} {...props} />
   </span>
 ));
-
-export const subEditorPlugins = (extraPlugins: MyPlatePlugin[]) =>
-  createPlugins<MyValue, MyEditor>(
-    [{ key: 'subeditor-root', isElement: true, isLeaf: true }, ...extraPlugins],
-    {
-      components: {
-        'subeditor-root': ({ attributes, children, element }) => {
-          if (!element) {
-            throw new Error('Subeditor root is not a leaf');
-          }
-
-          return (
-            <span data-subeditor={'true'} {...attributes}>
-              {children}
-            </span>
-          );
-        },
-      },
-    }
-  );

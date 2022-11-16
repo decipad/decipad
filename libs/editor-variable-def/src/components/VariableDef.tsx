@@ -45,6 +45,10 @@ import { Editor, Path } from 'slate';
 import { SubEditor } from '../../../editor/src/SubEditor.component';
 import { Caption } from './Caption';
 import { VariableEditorContextProvider } from './VariableEditorContext';
+import { Expression } from './Expression';
+import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
+import { CodeSyntax, Slider } from '.';
+import { decorateExpression } from '../utils/decorateExpression';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -156,12 +160,28 @@ export const VariableDef: PlateComponent = ({
 
   const { color: defaultColor } = useEditorStylesContext();
 
+  // Captions are not editable in read mode.
+  const isCaptionEditable = !useIsEditorReadOnly();
+
+  const expressionPlugins = useMemo(
+    () => [
+      {
+        key: DECORATION_EXPRESSION_SYNTAX,
+        type: DECORATION_EXPRESSION_SYNTAX,
+        isLeaf: true,
+        decorate: decorateExpression(editor),
+        component: CodeSyntax,
+      },
+    ],
+    [editor]
+  );
+
   if (deleted) {
     return <></>;
   }
   const { color = defaultColor } = element.children[0];
 
-  const [childTitle, ...childrenRest] = Children.toArray(children);
+  const [childTitle, childExp, childSliderMaybe] = Children.toArray(children);
 
   return (
     <DraggableBlock
@@ -173,7 +193,7 @@ export const VariableDef: PlateComponent = ({
       }
       getAxis={getAxis}
       onDrop={onDrop}
-      contentEditable={true}
+      contentEditable={false}
       suppressContentEditableWarning
       id={element.id}
       {...attributes}
@@ -209,11 +229,23 @@ export const VariableDef: PlateComponent = ({
           <Caption attributes={{}} element={element.children[0]}>
             <SubEditor
               id={element.children[0].id}
+              editable={isCaptionEditable}
               childToRenderSoAsToAvoidPlateCrash={childTitle}
-              extraPlugins={useMemo(() => [], [])}
             />
           </Caption>
-          {childrenRest}
+          <Expression attributes={{}} element={element.children[1]}>
+            <SubEditor
+              id={element.children[1].id}
+              childToRenderSoAsToAvoidPlateCrash={childExp}
+              extraPlugins={expressionPlugins}
+            />
+          </Expression>
+          {childSliderMaybe && element.children[2] && (
+            <>
+              <Slider attributes={{}} element={element.children[2]} />
+              <div style={{ display: 'none' }}>{childSliderMaybe}</div>
+            </>
+          )}
         </VariableEditor>
       </VariableEditorContextProvider>
     </DraggableBlock>
