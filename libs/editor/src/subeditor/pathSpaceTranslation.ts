@@ -1,5 +1,5 @@
 import { TOperation } from '@udecode/plate';
-import { Path, BaseRange, SetSelectionOperation } from 'slate';
+import { Path, BaseRange, SetSelectionOperation, Point } from 'slate';
 
 /**
  * Construct a Path=>Path translator that you can pass to other functions in this module
@@ -28,7 +28,9 @@ export const translatePartialRange = (
   return Object.fromEntries(
     Object.entries(props).map(([prop, point]) => [
       prop,
-      point && { ...point, path: translatePath(point.path) },
+      Point.isPoint(point)
+        ? { ...point, path: translatePath(point.path) }
+        : point,
     ])
   );
 };

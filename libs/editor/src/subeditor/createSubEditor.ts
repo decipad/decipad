@@ -1,13 +1,19 @@
-import { MyEditor, MyElement, MyValue, PlainText } from '@decipad/editor-types';
+import {
+  MyEditor,
+  MyElement,
+  MyPlatePlugin,
+  PlainText,
+} from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import {
   createPlateEditor,
+  createPlugins,
   findNode,
   getNodeString,
   isElement,
   TOperation,
 } from '@udecode/plate';
-import { BaseEditor, createEditor, Editor, Range } from 'slate';
+import { BaseEditor, createEditor, Editor, Range, Transforms } from 'slate';
 import {
   pathTranslators,
   translateOperation,
@@ -18,7 +24,7 @@ import { SubEditor, SubEditorEventHandler } from './types';
 export function createSubEditor(
   parentEditor: MyEditor,
   childEditorId: string,
-  options: Parameters<typeof createPlateEditor<MyValue>>[0],
+  extraPlugins: MyPlatePlugin[] | undefined,
   handleEventAtParent: SubEditorEventHandler
 ) {
   const [initialChild] = findNodeInParentEditor(parentEditor, childEditorId);
@@ -26,8 +32,31 @@ export function createSubEditor(
   const childSlateEditor = createEditor();
   childSlateEditor.children = [initialChild];
 
+  const plugins: MyPlatePlugin[] = createPlugins([
+    ...(extraPlugins ?? []),
+    {
+      key: 'copypastahandler',
+      handlers: {
+        onPaste: (editor) => (event) => {
+          const asText = event.clipboardData.getData('text/plain');
+          if (asText != null && !asText.includes('\n')) {
+            // single-line
+            event.preventDefault();
+            Transforms.insertText(editor, asText);
+          } else {
+            // multi-line
+            handleEventAtParent({
+              type: 'paste',
+              event,
+            });
+          }
+        },
+      },
+    },
+  ]);
+
   const childEditor = createPlateEditor({
-    ...options,
+    plugins,
     id: childEditorId,
     editor: childSlateEditor as never as MyEditor,
   }) as SubEditor;
