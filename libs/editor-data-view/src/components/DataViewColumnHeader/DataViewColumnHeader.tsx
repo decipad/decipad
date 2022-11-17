@@ -12,7 +12,7 @@ import {
 import { DataViewColumnHeader as UIDataViewColumnHeader } from '@decipad/ui';
 import { Path } from 'slate';
 import { getNodeEntry } from '@udecode/plate';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { getDefined } from '@decipad/utils';
 import { isCellAlignRight } from 'libs/editor-table/src/components';
 import { useDataView, useDragColumn, useDropColumn } from '../../hooks';
@@ -35,11 +35,13 @@ export const DataViewColumnHeader: PlateComponent = ({
     const dataViewPath = Path.parent(Path.parent(path));
     return getNodeEntry<DataViewElement>(editor, dataViewPath)[0];
   }, [editor, path]);
+  const columnHeaderRef = useRef<HTMLTableCellElement>(null);
 
-  const [{ overDirection, isOverCurrent }, connectDropTarget] = useDropColumn(
+  const [{ isOverCurrent }, connectDropTarget, hoverDirection] = useDropColumn(
     editor,
     dataView,
     element,
+    columnHeaderRef,
     'DataViewColumn'
   );
 
@@ -74,9 +76,10 @@ export const DataViewColumnHeader: PlateComponent = ({
       connectDragSource={connectDragSource}
       connectDragPreview={connectDragPreview}
       connectDropTarget={connectDropTarget}
-      overDirection={overDirection}
+      hoverDirection={hoverDirection}
       isOverCurrent={isOverCurrent}
       alignRight={isCellAlignRight(element.cellType)}
+      ref={columnHeaderRef}
     >
       {children}
     </UIDataViewColumnHeader>

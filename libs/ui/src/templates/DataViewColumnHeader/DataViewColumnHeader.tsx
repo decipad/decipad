@@ -1,4 +1,4 @@
-import { FC, ReactNode, useCallback, useState } from 'react';
+import { FC, forwardRef, ReactNode, useCallback, useState } from 'react';
 import type { SerializedType } from '@decipad/computer';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import {
@@ -12,26 +12,49 @@ import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { Caret, Code, Trash } from '../../icons';
 import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
+import { useMergedRef } from '../../hooks';
 
-export interface DataViewColumnHeaderProps<TAggregation extends string> {
+export interface DataViewColumnHeaderProps {
   name: string;
   type: SerializedType;
   attributes?: PlateComponentAttributes;
   children?: ReactNode;
-  selectedAggregation?: TAggregation;
-  availableAggregations: Array<TAggregation>;
-  onAggregationChange: (aggregation: TAggregation | undefined) => void;
+  selectedAggregation?: string;
+  availableAggregations: Array<string>;
+  onAggregationChange: (aggregation: string | undefined) => void;
   onDeleteColumn: (columnName: string) => void;
   connectDragSource?: ConnectDragSource;
   connectDragPreview?: ConnectDragPreview;
   connectDropTarget?: ConnectDropTarget;
-  overDirection?: 'left' | 'right';
+  hoverDirection?: 'left' | 'right';
   isOverCurrent?: boolean;
   alignRight?: boolean;
 }
 
+export type Ref = HTMLTableCellElement;
+
 const dataViewColumnHeaderStyles = css({
-  // whiteSpace: 'nowrap',
+  '&::before, &::after': {
+    display: 'block',
+    content: ' attr(aria-placeholder)',
+    width: '1px',
+    background: 'transparent',
+    height: 'calc(100% - 12px)',
+    position: 'absolute',
+    top: 0,
+  },
+});
+
+const triggerStyles = css({
+  display: 'grid',
+  alignItems: 'center',
+  width: '16px',
+});
+const borderLeftStyles = css({
+  '&::before': {
+    background: 'blue',
+    translate: '-8px',
+  },
 });
 
 const dataViewColumnHeaderSelectWrapperStyles = css({
@@ -49,20 +72,26 @@ const alignRightStyles = css({
   justifyContent: 'flex-end',
 });
 
-export function DataViewColumnHeader<TAggregation extends string>({
-  name,
-  attributes,
-  children,
-  availableAggregations,
-  selectedAggregation,
-  onAggregationChange,
-  onDeleteColumn,
-  connectDragSource,
-  connectDropTarget,
-  overDirection,
-  isOverCurrent,
-  alignRight = false,
-}: DataViewColumnHeaderProps<TAggregation>): ReturnType<FC> {
+export const DataViewColumnHeader = forwardRef<
+  HTMLTableCellElement,
+  DataViewColumnHeaderProps
+>(function DataViewColumnHeaderWithoutRef(
+  {
+    name,
+    attributes,
+    children,
+    availableAggregations,
+    selectedAggregation,
+    onAggregationChange,
+    onDeleteColumn,
+    connectDragSource,
+    connectDropTarget,
+    hoverDirection,
+    isOverCurrent,
+    alignRight = false,
+  }: DataViewColumnHeaderProps,
+  ref
+): ReturnType<FC> {
   const [menuListOpened, setMenuListOpened] = useState(false);
 
   const onTriggerClick = useMouseEventNoEffect(
@@ -70,18 +99,20 @@ export function DataViewColumnHeader<TAggregation extends string>({
       setMenuListOpened(!menuListOpened);
     }, [menuListOpened])
   );
+  const refs = useMergedRef(ref, connectDragSource, connectDropTarget);
 
-  const triggerStyles = css({
-    display: 'grid',
-    alignItems: 'center',
-    width: '16px',
-  });
-  const borderLeftStyles = css({
-    borderLeft: '1px solid black',
-  });
+  const getBorderRightTranslation = () => {
+    if (typeof ref !== 'function' && ref && ref.current) {
+      return ref.current.offsetWidth - 8;
+    }
+    return 0;
+  };
 
   const borderRightStyles = css({
-    borderLeft: '1px solid black',
+    '&::after': {
+      background: 'blue',
+      translate: getBorderRightTranslation(),
+    },
   });
 
   return (
@@ -89,11 +120,11 @@ export function DataViewColumnHeader<TAggregation extends string>({
       {...attributes}
       css={[
         dataViewColumnHeaderStyles,
-        isOverCurrent && overDirection === 'left' && borderLeftStyles,
-        isOverCurrent && overDirection === 'right' && borderRightStyles,
+        isOverCurrent && hoverDirection === 'left' && borderLeftStyles,
+        isOverCurrent && hoverDirection === 'right' && borderRightStyles,
       ]}
-      ref={connectDropTarget}
       contentEditable={false}
+      ref={refs}
     >
       <div
         // eslint-disable-next-line no-sparse-arrays
@@ -102,7 +133,6 @@ export function DataViewColumnHeader<TAggregation extends string>({
           alignRight ? alignRightStyles : null,
         ]}
         contentEditable={false}
-        ref={connectDragSource}
       >
         <span css={dataViewColumnHeaderNameStyles}>{name}</span>
 
@@ -153,4 +183,4 @@ export function DataViewColumnHeader<TAggregation extends string>({
       </div>
     </th>
   );
-}
+});
