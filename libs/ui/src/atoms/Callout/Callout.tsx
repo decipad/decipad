@@ -16,7 +16,7 @@ const styles = css(
   callout.typography,
   setCssVar('currentTextColor', cssVar('weakTextColor')),
   {
-    borderRadius: '8px',
+    borderRadius: '12px',
 
     display: 'grid',
     gridTemplateColumns: '16px 1fr',
