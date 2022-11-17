@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
 import { noop } from 'lodash';
 import { FC } from 'react';
-import { transparency, weakOpacity } from '../../primitives';
-import { colorSwatches } from '../../utils';
+import { normalOpacity, transparency } from '../../primitives';
+import { baseSwatches } from '../../utils';
 import { ColorStatusCircle } from './ColorStatusCircle';
 
 export type TColorStatus =
@@ -12,36 +12,17 @@ export type TColorStatus =
   | 'Review'
   | 'Done';
 
-export const AvailableColorStatus: TColorStatus[] = [
-  'No Status',
-  'To Do',
-  'In Progress',
-  'Review',
-  'Done',
-];
-
 export const statusColors = {
-  'No Status': {
-    stroke: colorSwatches.Catskill.highlight,
-    bg: colorSwatches.Catskill.base,
-  },
-  'To Do': {
-    stroke: colorSwatches.Perfume.highlight,
-    bg: colorSwatches.Perfume.base,
-  },
-  'In Progress': {
-    stroke: colorSwatches.Malibu.highlight,
-    bg: colorSwatches.Malibu.base,
-  },
-  Review: {
-    stroke: colorSwatches.Rose.highlight,
-    bg: colorSwatches.Rose.base,
-  },
-  Done: {
-    stroke: colorSwatches.Sulu.highlight,
-    bg: colorSwatches.Sulu.base,
-  },
+  'No Status': baseSwatches.Catskill,
+  'To Do': baseSwatches.Malibu,
+  'In Progress': baseSwatches.Perfume,
+  Review: baseSwatches.Grapefruit,
+  Done: baseSwatches.Sulu,
 };
+
+export const AvailableColorStatus: TColorStatus[] = Object.keys(
+  statusColors
+) as TColorStatus[];
 
 export type ColorStatusProps = {
   readonly name: TColorStatus;
@@ -63,10 +44,8 @@ export const ColorStatus = ({
         { display: 'flex', alignItems: 'center', gap: '5px' },
         selected &&
           css({
-            backgroundColor: transparency(
-              statusColors[name].stroke,
-              weakOpacity
-            ).rgba,
+            backgroundColor: transparency(statusColors[name], normalOpacity)
+              .rgba,
             borderRadius: '8px',
           }),
       ]}

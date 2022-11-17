@@ -99,7 +99,7 @@ const Workspace: FC = () => {
   ).map((notebook) => {
     const { icon = 'Rocket', iconColor = 'Catskill' } =
       parseIconColorFromIdentifier(notebook?.icon);
-    const status: string = notebook?.status || 'To Do';
+    const status: string = notebook?.status || 'No Status';
 
     return {
       ...notebook,

@@ -9,7 +9,7 @@ export const ColorStatusCircle = ({
 }: ColorStatusProps): ReturnType<FC> => {
   const strokeColor = variantStyles
     ? cssVar('backgroundColor')
-    : statusColors[name].stroke.rgb;
+    : statusColors[name].rgb;
   const strokeWidth = variantStyles ? '2px' : '1.1px';
   return (
     <span
@@ -17,7 +17,7 @@ export const ColorStatusCircle = ({
         height: '12px',
         width: '12px',
         borderRadius: 999999,
-        backgroundColor: statusColors[name].bg.rgb,
+        backgroundColor: statusColors[name].rgb,
         border: `${strokeWidth} solid ${strokeColor}`,
         '> svg > path': {
           stroke: `${strokeColor}`,
