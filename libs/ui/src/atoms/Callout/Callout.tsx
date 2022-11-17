@@ -4,7 +4,13 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import * as icons from '../../icons';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
-import { cssVar, setCssVar, transparency } from '../../primitives';
+import {
+  black,
+  cssVar,
+  setCssVar,
+  strongOpacity,
+  transparency,
+} from '../../primitives';
 import { blockAlignment } from '../../styles';
 import { AvailableSwatchColor, baseSwatches, UserIconKey } from '../../utils';
 
@@ -34,7 +40,7 @@ const iconWrapperStyles = css({
   width: '16px',
   mixBlendMode: 'overlay',
   'svg > path': {
-    stroke: 'black(50%)',
+    stroke: `${transparency(black, strongOpacity).rgba}`,
   },
 });
 
@@ -60,7 +66,7 @@ export const Callout = ({
         styles,
         {
           backgroundColor: transparency(baseSwatches[color], 0.4).rgba,
-          color: 'rgba(0, 0, 0, 0.5)',
+          color: transparency(black, 0.5).rgba,
           mixBlendMode: 'overlay',
         },
       ]}

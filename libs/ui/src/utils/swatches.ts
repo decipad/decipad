@@ -7,6 +7,9 @@ import {
   malibu700,
   malibu900,
   OpaqueColor,
+  orange300,
+  orange700,
+  orange900,
   perfume200,
   perfume700,
   perfume900,
@@ -18,9 +21,6 @@ import {
   sun500,
   sun700,
   sun900,
-  orange300,
-  orange700,
-  orange900,
 } from '../primitives';
 
 export type AvailableSwatchColor =
@@ -85,11 +85,5 @@ export const swatchNames: AvailableSwatchColor[] = Object.keys(
 export const baseSwatches: Swatch = swatchNames.reduce((store, currentKey) => {
   // eslint-disable-next-line no-param-reassign
   store[currentKey] = colorSwatches[currentKey].base;
-  return store;
-}, {} as Swatch);
-
-export const highlightSwatches: Swatch = swatchNames.reduce((store, currentKey) => {
-  // eslint-disable-next-line no-param-reassign
-  store[currentKey] = colorSwatches[currentKey].highlight;
   return store;
 }, {} as Swatch);
