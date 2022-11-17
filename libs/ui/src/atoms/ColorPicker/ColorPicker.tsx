@@ -40,9 +40,6 @@ export const ColorPicker = ({
         {
           backgroundColor: color.rgb,
           border: `1px solid ${cssVar('backgroundColor')}`,
-          boxShadow: `inset 0 0 0 1px ${
-            transparency(offBlack, weakOpacity).rgba
-          }`,
           ':hover, :focus': {
             boxShadow: `inset 0 0 0 1px ${
               transparency(offBlack, weakOpacity).rgba

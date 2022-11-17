@@ -18,12 +18,16 @@ import {
   sun500,
   sun700,
   sun900,
+  orange300,
+  orange700,
+  orange900,
 } from '../primitives';
 
 export type AvailableSwatchColor =
   | 'Catskill'
   | 'Sulu'
   | 'Sun'
+  | 'Grapefruit'
   | 'Rose'
   | 'Perfume'
   | 'Malibu';
@@ -52,6 +56,11 @@ export const colorSwatches: Swatches = {
     base: sun500,
     highlight: sun700,
     dark: sun900,
+  },
+  Grapefruit: {
+    base: orange300,
+    highlight: orange700,
+    dark: orange900,
   },
   Rose: {
     base: pink200,
