@@ -1,5 +1,4 @@
 import { useWindowListener } from '@decipad/react-utils';
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { dequal } from 'dequal';
 import {
@@ -11,8 +10,7 @@ import {
   useState,
 } from 'react';
 import { AutoCompleteMenuItem } from '../../atoms';
-import { Plus } from '../../icons';
-import { AutoCompleteMenuGroup, DropdownOption } from '../../molecules';
+import { AutoCompleteMenuGroup } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
 
 type AutoCompleteGroup = Omit<
@@ -99,10 +97,6 @@ export interface AutoCompleteMenuProps {
   readonly onExecuteItem?: (identifier: Identifier) => void;
   readonly top?: boolean;
   readonly result?: string | null;
-  readonly dropdown?: boolean;
-  readonly addNew?: (newOption: string) => void;
-  readonly removeOption?: (i: string) => void;
-  readonly editOption?: (o: string, n: string) => void;
 }
 
 export const AutoCompleteMenu = ({
@@ -111,10 +105,6 @@ export const AutoCompleteMenu = ({
   onExecuteItem,
   top = true,
   result = '',
-  dropdown = false,
-  addNew = noop,
-  removeOption = noop,
-  editOption = noop,
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const isResult = result !== '';
   const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(
@@ -170,9 +160,6 @@ export const AutoCompleteMenu = ({
 
   const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
 
-  const [newOption, setNewOption] = useState('');
-  const [addingNew, setAddingNew] = useState(allItems.length === 0 && dropdown);
-
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
       switch (true) {
@@ -196,15 +183,9 @@ export const AutoCompleteMenu = ({
           event.stopPropagation();
           event.preventDefault();
           break;
-        case event.key === 'Enter' && dropdown && addingNew:
-          addNew(newOption);
-          setNewOption('');
-          setAddingNew(false);
-          event.preventDefault();
-          event.stopPropagation();
       }
     },
-    [focusedItem, matchingIdentifiers, dropdown, addNew, newOption, addingNew]
+    [focusedItem, matchingIdentifiers]
   );
   useWindowListener('keydown', onKeyDown, true);
 
@@ -214,7 +195,7 @@ export const AutoCompleteMenu = ({
     }
   }, [isResult, matchingIdentifiers]);
 
-  return allItems.length || dropdown ? (
+  return allItems.length ? (
     <span css={{ position: 'relative' }} className="test-auto-complete-menu">
       <div
         contentEditable={false}
@@ -236,53 +217,20 @@ export const AutoCompleteMenu = ({
               <AutoCompleteMenuGroup key={i} {...group}>
                 {matchingItems.map(({ ...item }) => (
                   <AutoCompleteMenuItem
-                    dropdown={dropdown}
                     {...item}
                     key={item.identifier}
                     focused={focusedItem === item.identifier || item.focused}
-                    onExecute={() => !addingNew && onExecuteItem?.(item)}
-                    onRemove={() => {
-                      if (dropdown) {
-                        removeOption(item.identifier);
-                      }
-                    }}
-                    onEdit={editOption}
+                    onExecute={() => onExecuteItem?.(item)}
                   />
                 ))}
               </AutoCompleteMenuGroup>
             ) : null
           )}
-          <DropdownOption
-            value={newOption}
-            setValue={setNewOption}
-            show={!(allItems.length > 0 && !(dropdown && addingNew))}
-          />
         </div>
-        {!dropdown ? (
-          <div css={footerStyles}>
-            Press <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
-            {isResult ? ' select' : ' dismiss'}
-          </div>
-        ) : (
-          <div
-            css={footerStyles}
-            onClick={() => {
-              if (addingNew) {
-                addNew(newOption);
-                setNewOption('');
-                setAddingNew(false);
-              } else {
-                // newOptionRef.current?.focus();
-                setAddingNew(true);
-              }
-            }}
-          >
-            <div css={{ width: 16, height: 16 }}>
-              <Plus />
-            </div>
-            Add new
-          </div>
-        )}
+        <div css={footerStyles}>
+          Press <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
+          {isResult ? ' select' : ' dismiss'}
+        </div>
       </div>
     </span>
   ) : null;

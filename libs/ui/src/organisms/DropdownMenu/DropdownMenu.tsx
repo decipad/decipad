@@ -1,15 +1,24 @@
+import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import {
+  ComponentProps,
+  FC,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { SelectItem } from '../../atoms';
 import { Plus } from '../../icons';
-import { cssVar, mediumShadow } from '../../primitives';
+import { DropdownOption } from '../../molecules';
+import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
 
 const styles = css({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'flex-start',
   overflowX: 'hidden',
-  top: '26px',
+  top: '50px',
   left: 0,
   userSelect: 'none',
 
@@ -21,15 +30,141 @@ const styles = css({
   width: '280px',
   boxSizing: 'border-box',
   zIndex: 2,
-  padding: '6px',
 });
 
-export const DropdownMenu: FC = () => {
+const mainStyles = css({
+  padding: '6px',
+  width: '100%',
+});
+
+const footerStyles = css(
+  p13Medium,
+  {
+    padding: '6px 0px 8px 16px',
+    width: '100%',
+    bottom: '0px',
+    height: '32px',
+    lineHeight: '24px',
+    background: cssVar('highlightColor'),
+    boxShadow: `0px -1px 0px ${cssVar('strongHighlightColor')}`,
+    margin: '0px 0px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+  },
+  setCssVar('currentTextColor', cssVar('weakTextColor'))
+);
+
+interface DropdownMenuProps {
+  readonly open: boolean;
+  readonly items: Array<
+    ComponentProps<typeof SelectItem> & { editing: boolean }
+  >;
+  readonly addOption: (a: string) => void;
+  readonly removeOption: (a: string) => void;
+  readonly editOptions: (a: string, b: string) => void;
+  readonly onExecute: (a: string) => void;
+}
+
+export const DropdownMenu: FC<DropdownMenuProps> = ({
+  open,
+  items,
+  addOption,
+  removeOption,
+  editOptions,
+  onExecute,
+}) => {
+  const ref = useRef<HTMLInputElement>(null);
+
+  const [inputValue, setInputValue] = useState('');
+  const [addingNew, setAddingNew] = useState(false);
+  const [focusedIndex, setFocusedIndex] = useState<number>(-1);
+
+  const showInput = !(items.length > 0 && !addingNew);
+
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      switch (true) {
+        case event.key === 'ArrowDown' && !event.shiftKey:
+          setFocusedIndex(
+            focusedIndex === items.length - 1 ? 0 : focusedIndex + 1
+          );
+          break;
+        case event.key === 'ArrowUp' && !event.shiftKey:
+          setFocusedIndex(
+            focusedIndex === 0 ? items.length - 1 : focusedIndex - 1
+          );
+          break;
+        case event.key === 'Enter':
+          if (addingNew) {
+            addOption(inputValue);
+            setInputValue('');
+            setAddingNew(false);
+          } else if (!addingNew && focusedIndex >= 0) {
+            onExecute(items[focusedIndex].item);
+          }
+          event.preventDefault();
+          event.stopPropagation();
+          break;
+      }
+    },
+    [addOption, inputValue, items, focusedIndex, addingNew, onExecute]
+  );
+
+  useWindowListener('keydown', onKeyDown, true);
+
+  useEffect(() => {
+    if (showInput) {
+      ref.current?.focus();
+    }
+  }, [showInput]);
+
+  if (!open) return null;
+
   return (
     <div css={styles}>
-      <SelectItem item="Hello World" icon={<Plus />} focused={false} />
-      <SelectItem item="Hello World" icon={<Plus />} focused={false} />
-      <SelectItem item="Hello World" icon={<Plus />} focused={false} />
+      <div
+        css={[
+          mainStyles,
+          items.length > 5 && {
+            height: '200px',
+            overflowY: 'scroll',
+          },
+        ]}
+      >
+        {items.map((item, index) => (
+          <SelectItem
+            item={item.item}
+            icon={item.icon}
+            focused={item.focused || index === focusedIndex}
+            onClick={(newItem) => onExecute(newItem)}
+            removeOption={removeOption}
+            editOption={editOptions}
+          />
+        ))}
+        <DropdownOption
+          value={inputValue}
+          setValue={setInputValue}
+          show={addingNew}
+        />
+      </div>
+      <div
+        css={footerStyles}
+        onClick={() => {
+          if (addingNew) {
+            addOption(inputValue);
+            setInputValue('');
+            setAddingNew(false);
+          } else {
+            setAddingNew(true);
+          }
+        }}
+      >
+        <div css={{ width: 16, height: 16 }}>
+          <Plus />
+        </div>
+        Add new
+      </div>
     </div>
   );
 };

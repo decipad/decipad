@@ -5,10 +5,15 @@ import {
   useTPlateEditorState,
 } from '@decipad/editor-types';
 import { useElementMutatorCallback, useNodePath } from '@decipad/editor-utils';
-import { AutoCompleteMenu, WidgetDisplay } from '@decipad/ui';
-import { insertText } from '@udecode/plate';
-import { Identifier } from 'libs/ui/src/organisms/AutoCompleteMenu/AutoCompleteMenu';
+import { DropdownMenu, WidgetDisplay } from '@decipad/ui';
+import { getNodeString, insertText } from '@udecode/plate';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
+
+interface SelectItemProps {
+  item: string;
+  focused: boolean;
+  editing: boolean;
+}
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_DROPDOWN) {
@@ -16,10 +21,19 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   }
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
+  /*
   const dropdownIds: Identifier[] = element.options.map((n) => ({
     kind: 'variable',
     identifier: n,
     type: 'var',
+    editing: false,
+  }));
+  */
+
+  const selected = getNodeString(element);
+  const dropdownIds: SelectItemProps[] = element.options.map((n) => ({
+    item: n,
+    focused: selected === n,
     editing: false,
   }));
 
@@ -78,21 +92,17 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
       >
         {children}
       </WidgetDisplay>
-      {dropdownOpen && (
-        <AutoCompleteMenu
-          top={false}
-          result=""
-          identifiers={dropdownIds}
-          onExecuteItem={(i) => {
-            changeOptions(i.identifier);
-            setDropdownOpen(false);
-          }}
-          dropdown={true}
-          addNew={addOption}
-          removeOption={removeOption}
-          editOption={editOption}
-        />
-      )}
+      <DropdownMenu
+        open={dropdownOpen}
+        items={dropdownIds}
+        addOption={addOption}
+        removeOption={removeOption}
+        editOptions={editOption}
+        onExecute={(i) => {
+          changeOptions(i);
+          setDropdownOpen(false);
+        }}
+      />
     </div>
   );
 };
