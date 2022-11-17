@@ -11,9 +11,9 @@ import {
   identifiedErrorToMessage,
 } from '@decipad/computer';
 import { createTPlateEditor } from '@decipad/editor-types';
+import { getURLComponents } from '@decipad/editor-utils';
 import type { Observe, Subscription } from '../types';
 import { liveConnections } from './liveConnections';
-import { getURLComponents } from './getUrlComponents';
 
 const debounceGetValueMs = 500;
 

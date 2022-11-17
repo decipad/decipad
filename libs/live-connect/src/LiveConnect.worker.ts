@@ -2,6 +2,7 @@
 import './utils/workerPolyfills';
 import { ImportResult, tryImport } from '@decipad/import';
 import { Computer } from '@decipad/computer';
+import { getNotebook, getURLComponents } from '@decipad/editor-utils';
 import { RPC } from '@mixer/postmessage-rpc';
 import { nanoid } from 'nanoid';
 import { dequal } from 'dequal';
@@ -12,8 +13,6 @@ import type {
   Subscription,
   SubscriptionId,
 } from './types';
-import { getNotebook } from './notebook/getNotebook';
-import { getURLComponents } from './notebook/getUrlComponents';
 
 const rpc = new RPC({
   target: {
@@ -181,13 +180,15 @@ const subscribeInternal = async (
   if (params.source === 'decipad') {
     const { startNotebook } = await import('./notebook');
     const { docId } = getURLComponents(subscription.params.url);
-    const { exists, isPublic } = await getNotebook(docId);
-    if (!exists) {
-      deferError('Notebook does not exist');
+    const { hasAccess, exists } = await getNotebook(docId);
+    const error = !exists
+      ? 'Notebook does not exist'
+      : !hasAccess
+      ? "You don't have access to this notebook"
+      : undefined;
+    if (error) {
+      deferError(error);
       return;
-    }
-    if (!isPublic) {
-      deferError('Can only create a live connection to a public notebook');
     }
     await startNotebook(
       subscription,
