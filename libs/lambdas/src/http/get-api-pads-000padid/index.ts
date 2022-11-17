@@ -15,15 +15,13 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   if (!padId) {
     throw Boom.notAcceptable('missing parameter padid');
   }
-  console.log('padid', padId);
   const resource = `/pads/${padId}`;
   await expectAuthorized({ resource, user, permissionType: 'READ' });
 
   const data = await tables();
   const notebook = await data.pads.get({ id: padId });
-  console.log('notebook:', notebook);
   if (!notebook) {
-    throw Boom.notFound('No such attachment');
+    throw Boom.notFound('No such notebook');
   }
 
   return {
