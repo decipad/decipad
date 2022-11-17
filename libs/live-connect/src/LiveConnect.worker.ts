@@ -12,6 +12,8 @@ import type {
   Subscription,
   SubscriptionId,
 } from './types';
+import { getNotebook } from './notebook/getNotebook';
+import { getURLComponents } from './notebook/getUrlComponents';
 
 const rpc = new RPC({
   target: {
@@ -158,18 +160,35 @@ const onError =
     );
     rpc.call('notify', {
       subscriptionId,
-      error: (err as Error).message,
+      error: err.message,
     });
+  };
+
+const deferringError =
+  (subscriptionId: string, params: SubscribeParams) => (message: string) => {
+    setTimeout(() => {
+      onError(subscriptionId, params)(new Error(message));
+    }, 0);
   };
 
 const subscribeInternal = async (
   subscriptionId: string,
   subscription: Subscription
 ) => {
+  const deferError = deferringError(subscriptionId, subscription.params);
   subscriptions.set(subscriptionId, subscription);
   const { params } = subscription;
   if (params.source === 'decipad') {
     const { startNotebook } = await import('./notebook');
+    const { docId } = getURLComponents(subscription.params.url);
+    const { exists, isPublic } = await getNotebook(docId);
+    if (!exists) {
+      deferError('Notebook does not exist');
+      return;
+    }
+    if (!isPublic) {
+      deferError('Can only create a live connection to a public notebook');
+    }
     await startNotebook(
       subscription,
       observe(subscriptionId),
