@@ -8,7 +8,7 @@ import { cssVar, setCssVar, transparency } from '../../primitives';
 import { blockAlignment } from '../../styles';
 import {
   AvailableSwatchColor,
-  darkSwatches,
+  highlightSwatches,
   baseSwatches,
   UserIconKey,
 } from '../../utils';
@@ -64,7 +64,7 @@ export const Callout = ({
         styles,
         {
           backgroundColor: transparency(baseSwatches[color], 0.4).rgba,
-          color: transparency(darkSwatches[color], 1).rgba,
+          color: transparency(highlightSwatches[color], 1).rgba,
         },
       ]}
     >
