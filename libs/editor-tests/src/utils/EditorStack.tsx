@@ -10,6 +10,7 @@ import { Computer } from '@decipad/computer';
 import { NotebookStateProvider } from '@decipad/notebook-state';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import { BehaviorSubject } from 'rxjs';
 
 interface EditorStackProps {
   notebookId: string;
@@ -22,6 +23,7 @@ export const EditorStack: FC<EditorStackProps> = ({
   editor,
   computer,
 }) => {
+  const remoteSaved = new BehaviorSubject<boolean>(false);
   return (
     <DndProvider backend={HTML5Backend}>
       <NotebookStateProvider>
@@ -33,6 +35,7 @@ export const EditorStack: FC<EditorStackProps> = ({
                 editor={editor}
                 loaded
                 readOnly={false}
+                isSavedRemotely={remoteSaved}
               ></Editor>
             </BubbleEditor>
           </ComputerContextProvider>
