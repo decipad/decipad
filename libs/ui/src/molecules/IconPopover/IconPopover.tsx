@@ -85,7 +85,7 @@ export const IconPopover = ({
           css={{
             display: 'flex',
             gap: '8px',
-            justifyContent: 'center',
+            justifyContent: 'space-between',
           }}
         >
           {swatchNames.map((key) => {
