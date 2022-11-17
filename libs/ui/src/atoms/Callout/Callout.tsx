@@ -6,7 +6,12 @@ import * as icons from '../../icons';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
 import { cssVar, setCssVar, transparency } from '../../primitives';
 import { blockAlignment } from '../../styles';
-import { AvailableSwatchColor, baseSwatches, UserIconKey } from '../../utils';
+import {
+  AvailableSwatchColor,
+  darkSwatches,
+  baseSwatches,
+  UserIconKey,
+} from '../../utils';
 
 const { callout } = blockAlignment;
 
@@ -57,7 +62,10 @@ export const Callout = ({
     <p
       css={[
         styles,
-        { backgroundColor: transparency(baseSwatches[color], 0.4).rgba },
+        {
+          backgroundColor: transparency(baseSwatches[color], 0.4).rgba,
+          color: transparency(darkSwatches[color], 1).rgba,
+        },
       ]}
     >
       {useIsEditorReadOnly() ? (

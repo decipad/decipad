@@ -87,3 +87,9 @@ export const baseSwatches: Swatch = swatchNames.reduce((store, currentKey) => {
   store[currentKey] = colorSwatches[currentKey].base;
   return store;
 }, {} as Swatch);
+
+export const darkSwatches: Swatch = swatchNames.reduce((store, currentKey) => {
+  // eslint-disable-next-line no-param-reassign
+  store[currentKey] = colorSwatches[currentKey].dark;
+  return store;
+}, {} as Swatch);
