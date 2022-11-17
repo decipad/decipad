@@ -40,8 +40,8 @@ export const NumberCatalog = ({
         return (
           <a href={`#${item.blockId}`}>
             <h2 css={[numberCatalogHeadingStyles, heading2Styles]}>
-              <Link />
               <span>{item.name}</span>
+              <Link />
             </h2>
           </a>
         );
@@ -49,8 +49,8 @@ export const NumberCatalog = ({
         return (
           <a href={`#${item.blockId}`}>
             <h3 css={[numberCatalogHeadingStyles, heading3Styles]}>
-              <Link />
               <span>{item.name}</span>
+              <Link />
             </h3>
           </a>
         );
@@ -98,7 +98,7 @@ export const NumberCatalog = ({
                 marginLeft: '6px',
               })}
             >
-              {items.length}
+              {items.filter((item) => item.type === 'number').length}
             </span>
           </div>
           <div css={menuHeaderChevronStyles}>
@@ -128,7 +128,7 @@ const floatyStyles = css({
 });
 
 const numberCatalogHeadingStyles = css(p12Medium, {
-  padding: '12px 16px',
+  padding: '12px 6px 12px 16px',
   borderTop: `1px solid ${cssVar('strongHighlightColor')}`,
   display: 'flex',
   alignItems: 'center',

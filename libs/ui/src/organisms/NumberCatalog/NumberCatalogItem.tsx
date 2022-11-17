@@ -3,7 +3,7 @@ import { formatResultPreview } from '@decipad/format';
 import { useComputer } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { Bolt } from '../../icons';
+import { NestIndicator } from '../../icons';
 import { DragHandle } from '../../icons/DragHandle/DragHandle';
 import {
   cssVar,
@@ -45,7 +45,7 @@ export const NumberCatalogItem = ({
         onDragStart={onDragStart({ blockId, asText })}
       >
         <span css={varNameStyles}>
-          <Bolt />
+          <NestIndicator />
           <span> {name}</span>
         </span>{' '}
         <span css={resultStyles}>
