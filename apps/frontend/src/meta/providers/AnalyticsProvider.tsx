@@ -1,32 +1,18 @@
+/* eslint-disable no-console */
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
-import { Analytics, AnalyticsBrowser } from '@segment/analytics-next';
+import { AnalyticsBrowser } from '@segment/analytics-next';
 import { useSession } from 'next-auth/react';
 import { ReactNode, useEffect, useState } from 'react';
+import * as Sentry from '@sentry/react';
 
-const writeKey = process.env.REACT_APP_ANALYTICS_WRITE_KEY;
-let analyticsInstance: Analytics | undefined;
-let analyticsInitialized = false;
-const loadAnalytics = async (): Promise<Analytics | void> => {
-  if (!analyticsInitialized) {
-    analyticsInitialized = true;
-    if (!writeKey) {
-      console.info('No analytics write key, skipping analytics initialization');
-      return;
+export const useAnalytics = (): AnalyticsBrowser | undefined => {
+  const [analytics] = useState<AnalyticsBrowser | undefined>(() => {
+    const writeKey = process.env.REACT_APP_ANALYTICS_WRITE_KEY;
+    if (writeKey) {
+      return AnalyticsBrowser.load({ writeKey });
     }
-    [analyticsInstance] = await AnalyticsBrowser.load({ writeKey });
-  }
-  return analyticsInstance;
-};
-
-const useAnalytics = (): Analytics | void => {
-  const [analytics, setAnalytics] = useState<Analytics | void>();
-
-  useEffect(() => {
-    (async () => {
-      setAnalytics(await loadAnalytics());
-    })();
-  }, []);
-
+    return undefined;
+  });
   return analytics;
 };
 
@@ -46,11 +32,21 @@ const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
     ) {
       setUserId(session.user.id);
       setUserEmail(session.user.email);
+      console.debug('analytics: identifying user with id', session.user.id);
       analytics.identify(session.user.id, {
         email: session.user.email,
       });
     }
   }, [analytics, session, userId, userEmail]);
+
+  useEffect(() => {
+    if (session?.user.id) {
+      Sentry.setUser({
+        id: session.user.id,
+        email: session.user.email,
+      });
+    }
+  }, [session?.user.email, session?.user.id]);
 
   return <>{children}</>;
 };

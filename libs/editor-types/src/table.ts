@@ -1,24 +1,28 @@
 import type { SerializedTypes } from '@decipad/computer';
 
-import type { EmptyText, Text } from '.';
+import type { EmptyText, PlainText, SmartRefElement, Text } from '.';
 import type {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TABLE_COLUMN_FORMULA,
   ELEMENT_TABLE_VARIABLE_NAME,
-  ELEMENT_TABLE_INPUT,
+  DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
 } from './element-kinds';
 import type { BaseElement } from './value';
 
+export type SeriesType = 'date'; // only date for now, but we could have others
+
 export type TableCellType =
   | SerializedTypes.Number
   | SerializedTypes.String
   | SerializedTypes.Boolean
   | SerializedTypes.Date
-  | Readonly<{ kind: 'table-formula' }>;
+  | SerializedTypes.Anything
+  | Readonly<{ kind: 'table-formula' }>
+  | Readonly<{ kind: 'series'; seriesType: SeriesType }>;
 
 export interface TableColumn {
   columnName: string;
@@ -34,7 +38,7 @@ export interface TableData {
 export interface TableColumnFormulaElement extends BaseElement {
   type: typeof ELEMENT_TABLE_COLUMN_FORMULA;
   columnId: string;
-  children: [Text];
+  children: (PlainText | SmartRefElement)[];
 }
 
 export interface TableVariableNameElement extends BaseElement {
@@ -60,6 +64,7 @@ export interface TableHeaderElement extends BaseElement {
   type: typeof ELEMENT_TH;
   cellType: TableCellType;
   autoCreated?: boolean;
+  aggregation?: string;
   children: [Text];
 }
 
@@ -73,11 +78,12 @@ export interface TableElement extends BaseElement {
   children: [TableCaptionElement, TableHeaderRowElement, ...TableRowElement[]];
   color?: string;
   icon?: string;
+  isCollapsed?: boolean;
 }
 
 // legacy
-export interface TableInputElement extends BaseElement {
-  type: typeof ELEMENT_TABLE_INPUT;
+export interface DeprecatedTableInputElement extends BaseElement {
+  type: typeof DEPRECATED_ELEMENT_TABLE_INPUT;
   tableData: TableData; // legacy table data
   children: [EmptyText];
 }

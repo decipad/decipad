@@ -1,36 +1,30 @@
 import { MyEditor } from '@decipad/editor-types';
-import { Program } from '@decipad/computer';
-import { elementToLanguageBlock } from './elementToLanguageBlock';
-import { ParseError } from './types';
+import type { Computer, ComputeRequest, Program } from '@decipad/computer';
+import { elementToLanguageBlocks } from './elementToLanguageBlock';
 
-export interface DocumentToProgramReturn {
-  program: Program;
-  parseErrors: ParseError[];
-}
-
-export const editorToProgram = (editor: MyEditor): DocumentToProgramReturn => {
-  let program: Program = [];
-  let parseErrors: ParseError[] = [];
+export const editorToProgram = async (
+  editor: MyEditor,
+  computer: Computer
+): Promise<ComputeRequest> => {
+  const program: Program = [];
 
   for (const element of editor.children) {
     if (!('type' in element) || !('id' in element)) {
       continue;
     }
 
-    const blockResult = elementToLanguageBlock(editor, element);
+    // eslint-disable-next-line no-await-in-loop
+    const blockResult = await elementToLanguageBlocks(
+      editor,
+      computer,
+      element
+    );
     if (!blockResult) {
       continue;
     }
 
-    const { program: elementProgram, parseErrors: elementParseErrors } =
-      blockResult;
-    if (elementProgram != null) {
-      program = program.concat(elementProgram);
-    }
-    if (elementParseErrors) {
-      parseErrors = parseErrors.concat(elementParseErrors);
-    }
+    program.push(...blockResult);
   }
 
-  return { program, parseErrors };
+  return { program };
 };

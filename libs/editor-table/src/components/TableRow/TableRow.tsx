@@ -1,46 +1,43 @@
-import {
-  findNodePath,
-  getNodeEntry,
-  useDndNode,
-  withProviders,
-} from '@udecode/plate';
+import { getNodeEntry, useDndNode } from '@udecode/plate';
 import { Path } from 'slate';
-import { molecules, useMergedRef } from '@decipad/ui';
+import {
+  TableHeaderRow,
+  TableRow as UITableRow,
+  TableStyleContext,
+} from '@decipad/ui';
 import {
   ELEMENT_TR,
   PlateComponent,
   TableElement,
   useTPlateEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
+import { assertElementType, useNodePath } from '@decipad/editor-utils';
 import { getDefined } from '@decipad/utils';
-import { useEffect, useRef } from 'react';
-import { Provider, useAtom } from 'jotai';
+import { useContext, useEffect, useRef } from 'react';
 import { useTableActions } from '../../hooks';
-import { dropLineAtom, trScope } from '../../contexts/tableAtoms';
 import { selectRow } from '../../utils/selectRow';
+import { MAX_UNCOLLAPSED_TABLE_ROWS } from '../../constants';
+import { useTableRowStore } from '../../contexts/tableStore';
 
 const DRAG_ITEM_ROW = 'row';
 
-export const TableRow: PlateComponent = withProviders([
-  Provider,
-  { scope: trScope },
-])(({ attributes, children, element }) => {
+export const TableRow: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TR);
   const editor = getDefined(useTPlateEditorRef());
-  const path = getDefined(findNodePath(editor, element));
+  const path = getDefined(useNodePath(element));
+
+  const { isCollapsed } = useContext(TableStyleContext);
+
+  const isVisible =
+    !isCollapsed || path[path.length - 1] <= MAX_UNCOLLAPSED_TABLE_ROWS + 1;
   const tablePath = Path.parent(path);
   const [table] = getNodeEntry<TableElement>(editor, tablePath);
-  const { onAddColumn, onRemoveRow } = useTableActions(editor, table);
+  const { onRemoveRow } = useTableActions(editor, table);
 
   const { id } = element;
   const trRef = useRef<HTMLTableRowElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
-  const {
-    dragRef: dragSource,
-    dropLine,
-    isDragging,
-  } = useDndNode({
+  const { dragRef, dropLine, isDragging } = useDndNode({
     type: DRAG_ITEM_ROW,
     id,
     nodeRef: trRef,
@@ -49,9 +46,7 @@ export const TableRow: PlateComponent = withProviders([
     },
   });
 
-  const dragRef = useMergedRef<HTMLDivElement>(previewRef, dragSource);
-
-  const [, setDropLine] = useAtom(dropLineAtom, trScope);
+  const setDropLine = useTableRowStore().set.dropLine();
 
   useEffect(() => {
     setDropLine(dropLine);
@@ -60,27 +55,24 @@ export const TableRow: PlateComponent = withProviders([
   const firstRow = path[path.length - 1] === 1;
   if (firstRow) {
     return (
-      <molecules.TableHeaderRow
-        attributes={attributes}
-        readOnly={false}
-        actionsColumn={true}
-        onAddColumn={onAddColumn}
-      >
+      <TableHeaderRow attributes={attributes} readOnly={false}>
         {children}
-      </molecules.TableHeaderRow>
+      </TableHeaderRow>
     );
   }
   return (
-    <molecules.TableRow
+    <UITableRow
       attributes={attributes}
       readOnly={false}
       onRemove={() => onRemoveRow(element.id)}
       onSelect={() => selectRow(editor, path)}
       dragRef={dragRef}
+      previewRef={previewRef}
       ref={trRef}
       isBeingDragged={isDragging}
+      isVisible={isVisible}
     >
       {children}
-    </molecules.TableRow>
+    </UITableRow>
   );
-});
+};

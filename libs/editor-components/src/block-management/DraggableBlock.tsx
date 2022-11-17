@@ -1,39 +1,65 @@
 import {
   alwaysWritableElementTypes,
+  ELEMENT_PARAGRAPH,
+  MyEditor,
   MyElement,
   MyReactEditor,
-  useTEditorState,
+  useTEditorRef,
 } from '@decipad/editor-types';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { atoms, organisms } from '@decipad/ui';
+import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import {
-  deleteText,
   findNodePath,
+  focusEditor,
+  getEndPoint,
+  getNextNode,
+  getNode,
+  getNodeString,
   getStartPoint,
   hasNode,
+  insertElements,
+  insertNodes,
+  insertText,
+  removeNodes,
+  select,
   setSelection,
-  useDndBlock,
 } from '@udecode/plate';
 import {
   ComponentProps,
-  createContext,
+  forwardRef,
   ReactNode,
   useCallback,
-  useContext,
   useRef,
   useState,
 } from 'react';
+import copyToClipboard from 'copy-to-clipboard';
+import {
+  clone,
+  requirePathBelowBlock,
+  useElementMutatorCallback,
+} from '@decipad/editor-utils';
+import { useSelected } from 'slate-react';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import {
+  DraggableBlock as UIDraggableBlock,
+  EditorBlock,
+  useMergedRef,
+} from '@decipad/ui';
+import { nanoid } from 'nanoid';
+import { noop } from 'lodash';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
-
-const InDraggableBlock = createContext(false);
+import { dndStore, useDnd, UseDndNodeOptions } from '../utils/useDnd';
+import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
   readonly children: ReactNode;
+  readonly [key: string]: unknown; // For organisms.DraggableBlock
+  readonly onceDeleted?: () => void;
 } & Pick<
-  ComponentProps<typeof organisms.DraggableBlock>,
-  'blockKind' | 'onDelete'
->;
+  ComponentProps<typeof UIDraggableBlock>,
+  'blockKind' | 'disableDrag' | 'onDelete'
+> &
+  Pick<UseDndNodeOptions, 'accept' | 'getAxis' | 'onDrop'>;
 
 type OnDelete = (() => void) | false | undefined;
 
@@ -46,9 +72,8 @@ const defaultOnDelete = (
 
   const onDelete = () => {
     if (path) {
-      deleteText(editor, {
+      removeNodes(editor, {
         at: path,
-        unit: 'block',
       });
       if (hasNode(editor, path)) {
         const point = getStartPoint(editor, path);
@@ -65,67 +90,182 @@ const defaultOnDelete = (
   }
 };
 
-export const DraggableBlock: React.FC<DraggableBlockProps> = ({
-  children,
-  element,
-  onDelete: parentOnDelete,
-  ...props
-}) => {
-  const [deleted, setDeleted] = useState(false);
-  const editor = useTEditorState();
-  const readOnly = useIsEditorReadOnly();
-  const isInDraggableBlock = useContext(InDraggableBlock);
-  const { id } = element;
-
-  const blockRef = useRef<HTMLDivElement>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
-  const { dragRef, dropLine, isDragging } = useDndBlock({
-    id,
-    nodeRef: blockRef,
-    preview: {
-      ref: previewRef,
+export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
+  HTMLDivElement,
+  DraggableBlockProps
+>(
+  (
+    {
+      children,
+      element,
+      onDelete: parentOnDelete,
+      onceDeleted = noop,
+      accept,
+      getAxis,
+      onDrop,
+      ...props
     },
-  });
+    forwardedRef
+  ) => {
+    const [deleted, setDeleted] = useState(false);
+    const editor = useTEditorRef();
+    const readOnly = useIsEditorReadOnly();
+    const computer = useComputer();
 
-  const onDelete = useCallback(() => {
-    setDeleted(true);
-    defaultOnDelete(editor, element, parentOnDelete);
-  }, [parentOnDelete, editor, element]);
+    const selected = useSelected();
+    const setIsHidden = useElementMutatorCallback(editor, element, 'isHidden');
 
-  if (deleted) {
-    return <></>;
-  }
-  if (readOnly) {
-    return (
-      <div
-        contentEditable={
-          !readOnly || alwaysWritableElementTypes.includes(element.type)
+    const blockRef = useRef<HTMLDivElement>(null);
+    const previewRef = useRef<HTMLDivElement>(null);
+    const { dragRef, dropLine, isDragging } = useDnd({
+      accept,
+      element,
+      getAxis,
+      onDrop,
+      previewRef,
+      nodeRef: blockRef,
+    });
+    const draggingIds = dndStore.use.draggingIds();
+
+    const ref = useMergedRef(blockRef, forwardedRef);
+
+    const onDelete = useCallback(() => {
+      setDeleted(true);
+      defaultOnDelete(editor, element, parentOnDelete);
+      onceDeleted();
+    }, [editor, element, parentOnDelete, onceDeleted]);
+
+    const onDuplicate = useCallback(() => {
+      const path = findNodePath(editor, element);
+      if (path) {
+        const newEl = clone(computer, element);
+        insertElements(editor, newEl, {
+          at: requirePathBelowBlock(editor, path),
+        });
+      }
+    }, [computer, editor, element]);
+
+    const onAdd = useCallback(() => {
+      const path = findNodePath(editor, element);
+      if (path === undefined) return;
+      insertNodes(
+        editor,
+        {
+          id: nanoid(),
+          type: ELEMENT_PARAGRAPH,
+          children: [{ text: '' }],
+        },
+        {
+          at: path,
         }
-        suppressContentEditableWarning
+      );
+      select(editor, path);
+    }, [editor, element]);
+
+    const onPlus = useCallback(
+      () => openSlashMenu(editor, element),
+      [editor, element]
+    );
+
+    const onCopyHref = useCallback(() => {
+      const url = new URL(window.location.toString());
+      url.hash = element.id;
+      copyToClipboard(url.toString());
+    }, [element.id]);
+
+    if (deleted || (readOnly && element.isHidden)) {
+      return null;
+    }
+    if (readOnly) {
+      return (
+        <EditorBlock
+          {...props}
+          ref={ref}
+          contentEditable={
+            !readOnly || alwaysWritableElementTypes.includes(element.type)
+          }
+          suppressContentEditableWarning
+        >
+          <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
+        </EditorBlock>
+      );
+    }
+
+    return (
+      <UIDraggableBlock
+        {...props}
+        isHidden={element.isHidden}
+        isSelected={selected}
+        dragSource={dragRef}
+        blockRef={ref}
+        previewRef={previewRef}
+        dropLine={dropLine || undefined}
+        isBeingDragged={isDragging || draggingIds.has(element.id)}
+        onDelete={parentOnDelete === false ? false : onDelete}
+        onDuplicate={onDuplicate}
+        onShowHide={(a) => {
+          a === 'show' ? setIsHidden(false) : setIsHidden(true);
+        }}
+        onAdd={onAdd}
+        onPlus={onPlus}
+        onCopyHref={isFlagEnabled('COPY_HREF') ? onCopyHref : undefined}
+        showLine={
+          !(
+            editor.children.length === 2 &&
+            editor.children[1].children[0].text === ''
+          )
+        }
       >
-        <atoms.EditorBlock blockKind={props.blockKind}>
-          <BlockErrorBoundary>{children}</BlockErrorBoundary>
-        </atoms.EditorBlock>
-      </div>
+        <BlockSelectable element={element}>
+          <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
+        </BlockSelectable>
+      </UIDraggableBlock>
     );
   }
-  // Nested Draggables (such as lists) do not work well enough with useDndBlock; they are very buggy.
-  // If we want this, we need to build a better dnd.
-  if (isInDraggableBlock) return <>{children}</>;
+);
 
-  return (
-    <organisms.DraggableBlock
-      {...props}
-      dragSource={dragRef}
-      blockRef={blockRef}
-      previewRef={previewRef}
-      dropLine={dropLine || undefined}
-      isBeingDragged={isDragging}
-      onDelete={parentOnDelete === false ? false : onDelete}
-    >
-      <InDraggableBlock.Provider value={true}>
-        <BlockErrorBoundary>{children}</BlockErrorBoundary>
-      </InDraggableBlock.Provider>
-    </organisms.DraggableBlock>
-  );
+const openSlashMenu = (editor: MyEditor, element: MyElement) => {
+  const selectedBlock = editor.selection?.anchor.path[0];
+  const selectedNode = selectedBlock ? getNode(editor, [selectedBlock]) : null;
+  const selectedLine = selectedNode ? getNodeString(selectedNode) : null;
+  const slashAlreadyCreated = selectedLine === '/' && selectedBlock;
+
+  if (slashAlreadyCreated) {
+    select(editor, getEndPoint(editor, [selectedBlock]));
+    focusEditor(editor);
+    return;
+  }
+
+  const path = findNodePath(editor, element);
+  const currentLine = getNodeString(element);
+  const isParagraph = element.type === ELEMENT_PARAGRAPH;
+
+  if (!path) return;
+  if (currentLine === '/') return;
+
+  const createNewParagraph = currentLine || !isParagraph;
+
+  if (createNewParagraph) {
+    const nextNode = getNextNode(editor, { at: path });
+    const [, nextPath] = nextNode || [];
+    if (!nextPath) return;
+
+    insertNodes(
+      editor,
+      {
+        id: nanoid(),
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: '/' }],
+      },
+      {
+        at: nextPath,
+      }
+    );
+    select(editor, getEndPoint(editor, nextPath));
+    focusEditor(editor);
+  } else {
+    insertText(editor, '/', { at: path });
+    select(editor, getEndPoint(editor, path));
+    focusEditor(editor);
+  }
 };

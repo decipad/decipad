@@ -1,19 +1,22 @@
+import { useEditorStylesContext } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
-import type { TableColumn } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { Children, FC, ReactNode } from 'react';
+import { Children, FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { Table } from '..';
+import { Add } from '../../icons';
 import { AddTableRowButton } from '../../molecules';
+import { cssVar, smallestDesktop } from '../../primitives';
 import { editorLayout } from '../../styles';
+import { tableControlWidth } from '../../styles/table';
+import { Column } from '../../types';
 import {
   AvailableSwatchColor,
   TableStyleContext,
   UserIconKey,
 } from '../../utils';
+import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 import { TableWidth } from '../Table/Table';
-import { smallestDesktop } from '../../primitives';
-import { tableControlWidth } from '../../styles/table';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = '100vw';
@@ -29,12 +32,6 @@ const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px
 
 const wrapperStyles = css({
   margin: '0',
-  marginBottom: '8px',
-  paddingBottom: '6px',
-});
-
-const wrapperInnerStyles = css({
-  width: 'min-content',
 });
 
 const tableCaptionWrapperStyles = css({
@@ -48,27 +45,56 @@ const tableCaptionWrapperStyles = css({
   },
 });
 
-const tableWrapperStyles = css({
-  transform: `translateX(-${tableControlWidth})`,
-  width: 'min-content',
+export const tableWrapperStyles = css({
+  transform: `translateX(calc((((100vw - 580px) / 2) + ${tableControlWidth}) * -1 ))`,
+  width: '100vw',
   minWidth: editorLayout.slimBlockWidth,
-  maxWidth: restWidthBlock,
-  overflowX: 'scroll',
-  display: 'inline-block',
+  overflowX: 'auto',
+  overflowY: 'hidden',
+  position: 'relative',
+  whiteSpace: 'nowrap',
+  left: tableControlWidth,
+  display: 'flex',
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
+    transform: `translateX(-40px)`,
     minWidth: '0',
   },
 });
 
-interface Column {
-  name: string;
-  cellType: TableColumn['cellType'];
-}
+export const tableOverflowStyles = css({
+  display: 'inline-block',
+  height: '20px',
+  minWidth: `calc(((100vw - 580px) / 2) - ${tableControlWidth})`,
+});
+
+const tableAddColumnButtonWrapperStyles = css({
+  width: '40px',
+  minWidth: '40px',
+  paddingLeft: '8px',
+  position: 'relative',
+});
+
+const tableAddColumnButtonStyles = css({
+  width: '40px',
+  minWidth: '40px',
+  backgroundColor: cssVar('highlightColor'),
+  borderRadius: '8px',
+  padding: '8px',
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  visibility: 'hidden',
+});
+
+const mouseOverAddColumnButtonStyles = css({
+  visibility: 'unset',
+});
 
 interface EditorTableProps {
   readonly icon: UserIconKey;
   readonly color: AvailableSwatchColor;
+  readonly isCollapsed?: boolean;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
 
@@ -76,52 +102,114 @@ interface EditorTableProps {
   readonly children?: ReactNode;
   readonly dropRef?: ConnectDropTarget;
   readonly onAddRow?: () => void;
+  readonly onAddColumn?: () => void;
+  readonly previewMode?: boolean;
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
+  readonly showAllRows?: boolean;
+  readonly hiddenRowCount?: number;
+  readonly onSetCollapsed?: (collapsed: boolean) => void;
+
+  readonly smartRow?: ReactNode;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
   onAddRow,
+  onAddColumn,
   columns,
   children,
   dropRef,
   icon,
   color,
+  isCollapsed,
   tableWidth,
   isSelectingCell,
   onChangeIcon = noop,
   onChangeColor = noop,
+  onSetCollapsed = noop,
+  hiddenRowCount = 0,
+  smartRow,
+  previewMode,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
 
+  const { color: defaultColor } = useEditorStylesContext();
+
+  const tableStyleContextValue = useMemo(
+    () => ({
+      icon,
+      color: color ?? defaultColor,
+      isCollapsed,
+      setIcon: onChangeIcon,
+      setColor: onChangeColor,
+      setCollapsed: onSetCollapsed,
+    }),
+    [
+      color,
+      defaultColor,
+      icon,
+      isCollapsed,
+      onChangeColor,
+      onChangeIcon,
+      onSetCollapsed,
+    ]
+  );
+
+  const [mouseOver, setMouseOver] = useState(false);
+  const onMouseEnter = useCallback(() => setMouseOver(true), []);
+  const onMouseLeave = useCallback(() => setMouseOver(false), []);
+
+  const onAddColumnClick = useMouseEventNoEffect(onAddColumn);
+
   return (
-    <TableStyleContext.Provider
-      value={{
-        icon,
-        color,
-        setIcon: onChangeIcon,
-        setColor: onChangeColor,
-      }}
-    >
+    <TableStyleContext.Provider value={tableStyleContextValue}>
       <div css={wrapperStyles}>
-        <div css={wrapperInnerStyles}>
-          <div css={tableCaptionWrapperStyles}>{caption}</div>
-          <div css={tableWrapperStyles}>
-            <Table
-              dropRef={dropRef}
-              tableWidth={tableWidth}
-              isSelectingCell={isSelectingCell}
-            >
-              <thead>{thead}</thead>
-              <tbody>{tbody}</tbody>
-              <tfoot contentEditable={false}>
-                <AddTableRowButton
-                  colSpan={columns.length + 1}
-                  onAddRow={onAddRow}
-                />
-              </tfoot>
-            </Table>
-          </div>
+        <div>
+          {!previewMode && <div css={tableCaptionWrapperStyles}>{caption}</div>}
+
+          {!isCollapsed ? (
+            <div css={tableWrapperStyles}>
+              <div css={tableOverflowStyles} contentEditable={false} />
+              <Table
+                isReadOnly={false}
+                columnCount={columns.length}
+                dropRef={dropRef}
+                tableWidth={tableWidth}
+                isSelectingCell={isSelectingCell}
+                hiddenRowCount={hiddenRowCount}
+                head={thead}
+                body={tbody}
+                previewMode={previewMode}
+                addTable={
+                  <AddTableRowButton
+                    mouseOver={mouseOver}
+                    onAddRow={onAddRow}
+                  />
+                }
+                smartRow={smartRow}
+                onMouseOver={setMouseOver}
+              ></Table>
+
+              {!previewMode && (
+                <div
+                  css={tableAddColumnButtonWrapperStyles}
+                  onMouseEnter={onMouseEnter}
+                  onMouseLeave={onMouseLeave}
+                >
+                  <button
+                    onClick={onAddColumnClick}
+                    css={[
+                      tableAddColumnButtonStyles,
+                      mouseOver && mouseOverAddColumnButtonStyles,
+                    ]}
+                    title="Add Column"
+                  >
+                    <Add />
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : null}
         </div>
       </div>
     </TableStyleContext.Provider>

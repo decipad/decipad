@@ -1,13 +1,14 @@
 import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC } from 'react';
-import { IconButton } from '../../atoms';
+import { FC, useState } from 'react';
+import { ColorStatusCircle, IconButton } from '../../atoms';
+import { TColorStatus } from '../../atoms/ColorStatus/ColorStatus';
 import * as icons from '../../icons';
 import { NotebookListItemActions } from '../../molecules';
 import {
-  offBlack,
   cssVar,
+  offBlack,
   p14Medium,
   setCssVar,
   shortAnimationDuration,
@@ -22,7 +23,13 @@ import {
 } from '../../utils';
 
 const { gridStyles } = notebookList;
-const styles = css(gridStyles, {
+
+const wrapperStyles = css({
+  // height: '72px',
+  position: 'relative',
+});
+
+const anchorStyles = css(gridStyles, {
   padding: `16px 0`,
   whiteSpace: 'nowrap',
 
@@ -52,10 +59,11 @@ const iconStyles = css({
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '4px',
   backgroundColor: cssVar('backgroundColor'),
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('iconColorDark')),
 
   boxShadow: `0px 2px 24px -4px ${transparency(offBlack, 0.08).rgba}`,
 });
+
 const nameStyles = css({
   gridArea: 'title',
   gridColumnEnd: 'emptycol',
@@ -70,24 +78,11 @@ const nameStyles = css({
   ...p14Medium,
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
 });
-const noDescriptionNameStyles = css({
-  gridRowEnd: 'description',
-  alignSelf: 'center',
-});
+
 const noNameNameStyles = css({
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 });
-// const descriptionStyles = css(p13Regular, {
-//   gridArea: 'description',
-//   gridColumnEnd: 'emptycol',
-//   alignSelf: 'start',
 
-//   overflowX: 'clip',
-//   '@supports not (overflow-x: clip)': {
-//     overflowX: 'hidden',
-//   },
-//   textOverflow: 'ellipsis',
-// });
 const actionsStyles = css({
   gridArea: 'actions',
 
@@ -97,89 +92,101 @@ const actionsStyles = css({
   transition: `opacity ${shortAnimationDuration} ease-out`,
 
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+
+  position: 'relative',
+  opacity: 1,
+});
+
+const actionWrapperStyles = css({
+  position: 'absolute',
+  top: 'calc(100% - 12px)',
+  right: 0,
+  width: '156px',
 });
 
 type NotebookListItemProps = {
   readonly id: string;
   readonly name: string;
-  readonly description?: string;
-
-  readonly exportHref: string;
-  readonly exportFileName: string;
+  readonly creationDate?: Date;
 
   readonly actionsOpen?: boolean;
+  readonly onExport?: () => void;
   readonly toggleActionsOpen?: () => void;
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
+  readonly onChangeStatus?: (status: TColorStatus) => void;
+
   readonly icon: UserIconKey;
   readonly iconColor: AvailableSwatchColor;
+  readonly status: TColorStatus;
 };
 export const NotebookListItem = ({
   id,
   name,
-  description,
-  exportHref,
-  exportFileName,
+  status,
+  creationDate,
   actionsOpen = false,
   toggleActionsOpen = noop,
   onDuplicate = noop,
   onDelete = noop,
+  onExport = noop,
+  onChangeStatus = noop,
   icon = 'Rocket',
-  iconColor = 'Catskill',
+  iconColor = 'Sulu',
 }: NotebookListItemProps): ReturnType<FC> => {
   const Icon = icons[icon];
 
   const href = notebooks({}).notebook({ notebook: { id, name } }).$;
+  const [feStatus, setFeStatus] = useState<TColorStatus>(status);
 
   return (
-    <div css={{ position: 'relative' }}>
-      <Anchor href={href} css={styles}>
+    <div css={wrapperStyles}>
+      <Anchor href={href} css={anchorStyles}>
         <div
           css={[iconStyles, { backgroundColor: baseSwatches[iconColor].rgb }]}
         >
+          <div
+            css={css({
+              position: 'absolute',
+              display: 'inline-flex',
+              top: '11px',
+              transform: 'translateX(15px)',
+            })}
+          >
+            {feStatus !== 'No Status' ? (
+              <ColorStatusCircle name={feStatus} variantStyles={true} />
+            ) : null}
+          </div>
+
           <Icon />
         </div>
-        <strong
-          css={[
-            nameStyles,
-            name || noNameNameStyles,
-            description || noDescriptionNameStyles,
-          ]}
-        >
+        <strong css={[nameStyles, name || noNameNameStyles]}>
           {name || 'My notebook title'}
         </strong>
-        {/* <div css={descriptionStyles}>{description}</div> */}
-        <div
-          css={[
-            actionsStyles,
-            { position: 'relative', opacity: 1 },
-            actionsOpen || {
-              '@media (pointer: fine)': {
-                '*:not(:hover):not(:focus) > &': { opacity: 0 },
-              },
-            },
-          ]}
-        >
-          <IconButton roundedSquare onClick={toggleActionsOpen}>
+        <div css={[actionsStyles]}>
+          <IconButton
+            roleDescription="open menu"
+            roundedSquare
+            onClick={toggleActionsOpen}
+          >
             <icons.Ellipsis />
           </IconButton>
         </div>
       </Anchor>
       {actionsOpen && (
-        <div
-          css={{
-            position: 'absolute',
-            top: 'calc(100% - 12px)',
-            right: 0,
-            width: '156px',
-          }}
-        >
+        <div css={actionWrapperStyles}>
           <NotebookListItemActions
             href={href}
-            exportHref={exportHref}
-            exportFileName={exportFileName}
+            status={feStatus}
+            creationDate={creationDate}
             onDuplicate={onDuplicate}
             onDelete={onDelete}
+            onExport={onExport}
+            toggleActionsOpen={toggleActionsOpen}
+            onChangeStatus={(changeStatus: TColorStatus) => {
+              onChangeStatus(changeStatus);
+              setFeStatus(changeStatus);
+            }}
           />
         </div>
       )}

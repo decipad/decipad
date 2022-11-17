@@ -9,8 +9,7 @@ type ColorId = Exclude<
 
 const wrapperStyle = {
   display: 'grid',
-  gridGap: '5px',
-  gridTemplateColumns: '100px 100px 100px',
+  gridTemplateColumns: 'repeat(6, 1fr)',
 };
 
 const colorNames: Record<ColorId, string> = {
@@ -38,6 +37,7 @@ const colorNames: Record<ColorId, string> = {
   brand800: 'Brand 800',
   brand900: 'Brand 900',
 
+  red50: 'Red 50',
   red100: 'Red 100',
   red200: 'Red 200',
   red300: 'Red 300',
@@ -59,6 +59,7 @@ const colorNames: Record<ColorId, string> = {
   yellow800: 'Yellow 800',
   yellow900: 'Yellow 900',
 
+  orange50: 'Orange 50',
   orange100: 'Orange 100',
   orange200: 'Orange 200',
   orange300: 'Orange 300',
@@ -122,6 +123,8 @@ const colorNames: Record<ColorId, string> = {
 
   lavender000: 'Lavender 000',
 
+  gleb700: 'Gleb 700',
+
   normalOpacity: 'Normal Opacity',
   weakOpacity: 'Weak Opacity',
   strongOpacity: 'Strong Opacity',
@@ -138,8 +141,10 @@ export const Normal: Story = () => (
       <div
         role="presentation"
         css={{
-          width: '100px',
-          height: '24px',
+          height: '200px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           backgroundColor: (colors[colorName as ColorId] as OpaqueColor).rgb,
         }}
       >
@@ -148,3 +153,4 @@ export const Normal: Story = () => (
     ))}
   </div>
 );
+Normal.storyName = 'Color';

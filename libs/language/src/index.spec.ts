@@ -1,20 +1,19 @@
 // E2e tests
-import Fraction from '@decipad/fraction';
-import { build as t, units } from './type';
+import { toFraction } from '@decipad/fraction';
+import { date, parseUTCDate } from './date';
 import { runCode } from './run';
 import {
-  runCodeForVariables,
   objectToTableType,
   objectToTableValue,
-  resultSnapshotSerializer,
   runAST,
+  runCodeForVariables,
+  typeSnapshotSerializer,
 } from './testUtils';
-import { date, parseUTCDate } from './date';
-import { Column, Scalar } from './interpreter/Value';
-import { block, n, F, U, u, c } from './utils';
+import { build as t, InferError, serializeType } from './type';
 import { number } from './type/build';
+import { block, c, F, n, U, u } from './utils';
 
-expect.addSnapshotSerializer(resultSnapshotSerializer);
+expect.addSnapshotSerializer(typeSnapshotSerializer);
 
 describe('basic code', () => {
   it('runs basic operations', async () => {
@@ -23,8 +22,10 @@ describe('basic code', () => {
         [
           1 + 1,
           -1,
-          55 % 2,
+          55 mod 2,
           101%,
+          1000‰,
+          10000‱,
           1/4,
           2^4,
           sqrt(16)
@@ -32,7 +33,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { cellType: { type: 'number' } },
-      value: [F(2), F(-1), F(1), F(101, 100), F(1, 4), F(16), F(4)],
+      value: [F(2), F(-1), F(1), F(101, 100), F(1), F(1), F(1, 4), F(16), F(4)],
     });
   });
 
@@ -56,7 +57,10 @@ describe('basic code', () => {
   it('boolean ops support dates', async () => {
     const eq = c('==', date('2021-01', 'month'), date('2021-01', 'month'));
 
-    expect(await runAST(block(eq))).toMatchInlineSnapshot(`Result(true)`);
+    expect(await runAST(block(eq))).toMatchObject({
+      type: { type: 'boolean' },
+      value: true,
+    });
   });
 
   it('boolean ops support booleans', async () => {
@@ -68,7 +72,10 @@ describe('basic code', () => {
           false == false
         ]
       `)
-    ).toMatchInlineSnapshot(`Result([ true, true, true ])`);
+    ).toMatchObject({
+      type: { cellType: { type: 'boolean' } },
+      value: [true, true, true],
+    });
   });
 
   it('has correct operator precedence', async () => {
@@ -114,7 +121,10 @@ describe('basic code', () => {
 
         [Variable == "expect this", OnceRemoved("do not expect this")]
       `)
-    ).toMatchInlineSnapshot(`Result([ true, true ])`);
+    ).toMatchObject({
+      type: { cellType: { type: 'boolean' } },
+      value: [true, true],
+    });
   });
 
   it('Can perform operations between columns', async () => {
@@ -226,11 +236,13 @@ describe('basic code', () => {
         TableWrong = { Correct = [false] }
         if 1 < 3 then TableCorrect else TableWrong
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Correct = [ true ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Correct'],
+        columnTypes: [{ type: 'boolean' }],
+      },
+      value: [[true]],
+    });
   });
 });
 
@@ -244,7 +256,12 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (X.Col / 10)
       `)
     ).toMatchObject({
-      type: t.column(t.column(t.number(), 2, 'Y', 0), 3, 'X', 0),
+      type: t.column(
+        t.column(t.number(), 'unknown', 'Y', 0),
+        'unknown',
+        'X',
+        0
+      ),
       value: [
         [F(1011, 10), F(2011, 10)],
         [F(511, 5), F(1011, 5)],
@@ -260,7 +277,12 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (Y.Col / 1000)
       `)
     ).toMatchObject({
-      type: t.column(t.column(t.number(), 2, 'Y', 0), 3, 'X', 0),
+      type: t.column(
+        t.column(t.number(), 'unknown', 'Y', 0),
+        'unknown',
+        'X',
+        0
+      ),
       value: [
         [F(1011, 10), F(1006, 5)],
         [F(1021, 10), F(1011, 5)],
@@ -275,14 +297,42 @@ describe('Multidimensional operations', () => {
         X = { Nums = [1, 2, 3] }
         total([100, 1000] * X.Nums)
       `)
-    ).toMatchInlineSnapshot(`Result([ 600, 6000 ])`);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          type: 'number',
+        },
+      },
+      value: [F(600), F(6000)],
+    });
 
     expect(
       await runCode(`
         X = { Nums = [1, 2, 3] }
         total(([100, 1000] * X.Nums) over X)
       `)
-    ).toMatchInlineSnapshot(`Result([ 1100, 2200, 3300 ])`);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          type: 'number',
+        },
+        columnSize: 'unknown',
+      },
+      value: [F(1100), F(2200), F(3300)],
+    });
+  });
+
+  it('errors when not 1D', async () => {
+    await expect(
+      runCode(`total(1)`)
+    ).rejects.toThrowErrorMatchingInlineSnapshot(
+      `"panic: cardinality is too low"`
+    );
+    await expect(
+      runCode(`cat(1, 1)`)
+    ).rejects.toThrowErrorMatchingInlineSnapshot(
+      `"panic: one or more cardinalities are too low"`
+    );
   });
 });
 
@@ -293,7 +343,7 @@ describe('Tables', () => {
         `Table = { Column1 = [1.1, 2.2, 3.3], Column2 = Column1 * 2 }`
       )
     ).toMatchObject({
-      type: objectToTableType('Table', 3, {
+      type: objectToTableType('Table', {
         Column1: t.number(),
         Column2: t.number(),
       }),
@@ -313,7 +363,7 @@ describe('Tables', () => {
         }
       `)
     ).toEqual({
-      type: objectToTableType('Table', 3, {
+      type: objectToTableType('Table', {
         Column1: t.number(),
         Column2: t.number(),
       }),
@@ -332,12 +382,13 @@ describe('Tables', () => {
           Cell = max([Index, 2])
         }
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Index = [ 1, 2, 3, 4 ],
-        Cell = [ 2, 2, 3, 4 ]
-      })
-    `);
+    ).toMatchObject({
+      type: { columnNames: ['Index', 'Cell'] },
+      value: [
+        [F(1), F(2), F(3), F(4)],
+        [F(2), F(2), F(3), F(4)],
+      ],
+    });
   });
 
   it('can perform calculations between columns', async () => {
@@ -350,14 +401,14 @@ describe('Tables', () => {
         }
       `)
     ).toMatchObject({
-      type: objectToTableType('Table', 3, {
+      type: objectToTableType('Table', {
         Column1: t.number(),
         Column2: t.number(),
         Column3: t.boolean(),
       }),
       value: objectToTableValue({
         Column1: [F(1), F(2), F(3)],
-        Column2: [new Fraction(1, 2), 1n, new Fraction(3, 2)],
+        Column2: [toFraction(1, 2), 1n, toFraction(3, 2)],
         Column3: [false, false, true],
       }),
     });
@@ -373,7 +424,7 @@ describe('Tables', () => {
         Table.Col
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 3, 'Table', 0),
+      type: t.column(t.number(), 'unknown', 'Table', 0),
       value: [F(1), F(2), F(3)],
     });
   });
@@ -389,21 +440,7 @@ describe('Tables', () => {
         Table.Col2
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 3, 'Table', 1),
-      value: [F(1), F(1), F(1)],
-    });
-
-    expect(
-      await runCode(`
-        Table = {
-          Col = 1,
-          Col2 = [1, 2, 3]
-        }
-
-        Table.Col
-      `)
-    ).toMatchObject({
-      type: t.column(t.number(), 3, 'Table', 0),
+      type: t.column(t.number(), 'unknown', 'Table', 1),
       value: [F(1), F(1), F(1)],
     });
   });
@@ -417,13 +454,21 @@ describe('Tables', () => {
           MoneyInTheBank = stepgrowth(Growth.Profit)
         }
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Period = [ 1, 2, 3 ],
-        Profit = [ 1, 1, 1 ],
-        MoneyInTheBank = [ 1, 0, 0 ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Period', 'Profit', 'MoneyInTheBank'],
+        columnTypes: [
+          { type: 'number' },
+          { type: 'number' },
+          { type: 'number' },
+        ],
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [F(1), F(1), F(1)],
+        [F(1), F(0), F(0)],
+      ],
+    });
   });
 
   it('can be splitby() a 2d column', async () => {
@@ -438,16 +483,22 @@ describe('Tables', () => {
 
         splitby(Table, Table.Numbers)
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Numbers = [ [ 3, 4 ], [ 6, 8 ] ],
-        Values = [ {
-        Names = [ 'First' ]
-      }, {
-        Names = [ 'Second' ]
-      } ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Numbers', 'Values'],
+        columnTypes: [
+          { cellType: { type: 'number' }, columnSize: 'unknown' },
+          { columnNames: ['Names'], columnTypes: [{ type: 'string' }] },
+        ],
+      },
+      value: [
+        [
+          [F(3), F(4)],
+          [F(6), F(8)],
+        ],
+        [[['First']], [['Second']]],
+      ],
+    });
   });
 
   it('Regression: tables inside tables', async () => {
@@ -457,11 +508,16 @@ describe('Tables', () => {
         C = { A = A }
         C.A
       `)
-    ).toMatchInlineSnapshot(`
-      Result([ {
-        B = [ 1, 2, 3 ]
-      } ])
-    `);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          columnNames: ['B'],
+          columnTypes: [{ type: 'number' }],
+        },
+        indexedBy: 'C',
+      },
+      value: [[[F(1), F(2), F(3)]]],
+    });
   });
 
   it('can call functions with auto-expanded columns as arguments (2)', async () => {
@@ -473,13 +529,21 @@ describe('Tables', () => {
           MoneyInTheBank = stepgrowth(Growth.Profit)
         }
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Period = [ 1, 2, 3 ],
-        Profit = [ 500 $, 1000 $, 1500 $ ],
-        MoneyInTheBank = [ 500 $, 500 $, 500 $ ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Period', 'Profit', 'MoneyInTheBank'],
+        columnTypes: [
+          { type: 'number' },
+          { type: 'number', unit: U('USD', { known: true }) },
+          { type: 'number', unit: U('USD', { known: true }) },
+        ],
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [F(500), F(1000), F(1500)],
+        [F(500), F(500), F(500)],
+      ],
+    });
   });
 
   it('can create per-cell formulae', async () => {
@@ -490,12 +554,16 @@ describe('Tables', () => {
           CumulativeSum = Column + previous(0)
         }
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Column = [ 1, 2, 0, 0, 3, -3, -3 ],
-        CumulativeSum = [ 1, 3, 3, 3, 6, 3, 0 ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Column', 'CumulativeSum'],
+        columnTypes: [{ type: 'number' }, { type: 'number' }],
+      },
+      value: [
+        [F(1), F(2), F(0), F(0), F(3), F(-3), F(-3)],
+        [F(1), F(3), F(3), F(3), F(6), F(3), F(0)],
+      ],
+    });
 
     await expect(
       runCode(`
@@ -520,7 +588,6 @@ describe('Tables', () => {
       `)
     ).toMatchObject({
       type: t.table({
-        length: 2,
         indexName: 'OldTable',
         columnNames: ['Idx', 'NewCol'],
         columnTypes: [t.string(), t.string()],
@@ -542,11 +609,13 @@ describe('Tables', () => {
 
         select(SourceTable, ThisOne)
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        ThisOne = [ 1 ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['ThisOne'],
+        columnTypes: [{ type: 'number' }],
+      },
+      value: [[F(1)]],
+    });
   });
 
   it('Can use a spread table to dictate the tables length', async () => {
@@ -561,12 +630,16 @@ describe('Tables', () => {
           Item = 1
         }
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Col = [ 1, 2, 3 ],
-        Item = [ 1, 1, 1 ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Col', 'Item'],
+        columnTypes: [{ type: 'number' }, { type: 'number' }],
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [F(1), F(1), F(1)],
+      ],
+    });
   });
 
   it('can have multidimensional columns', async () => {
@@ -580,55 +653,126 @@ describe('Tables', () => {
     `;
 
     const result = await runCode(fuelTable('Fuel.Years * Cars.Num'));
-    expect(result).toMatchInlineSnapshot(`
-      Result({
-        Years = [ 1, 2, 3 ],
-        Cost = [ [ 100, 200 ], [ 200, 400 ], [ 300, 600 ] ]
-      })
-    `);
-    expect(result.type.toString()).toMatchInlineSnapshot(
-      `"table (3) { Years = <number>, Cost = <number> x 2 }"`
-    );
+    expect(result).toMatchObject({
+      type: {
+        columnNames: ['Years', 'Cost'],
+        columnTypes: [
+          { type: 'number' },
+          { cellType: { type: 'number' }, indexedBy: 'Cars' },
+        ],
+        indexName: 'Fuel',
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [
+          [F(100), F(200)],
+          [F(200), F(400)],
+          [F(300), F(600)],
+        ],
+      ],
+    });
 
     const resultInvertedDims = await runCode(
       fuelTable('Cars.Num * Fuel.Years')
     );
-    expect(resultInvertedDims).toMatchInlineSnapshot(`
-      Result({
-        Years = [ 1, 2, 3 ],
-        Cost = [ [ 100, 200, 300 ], [ 200, 400, 600 ] ]
-      })
-    `);
-    expect(resultInvertedDims.type.toString()).toMatchInlineSnapshot(
-      `"table (3) { Years = <number>, Cost = <number> x 3 }"`
-    );
+    expect(resultInvertedDims).toMatchObject({
+      type: {
+        columnNames: ['Years', 'Cost'],
+        columnTypes: [
+          { type: 'number' },
+          { cellType: { type: 'number' }, indexedBy: 'Cars' },
+        ],
+        indexName: 'Fuel',
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [
+          [F(100), F(200)],
+          [F(200), F(400)],
+          [F(300), F(600)],
+        ],
+      ],
+    });
 
     const resultExtraDim = await runCode(
       fuelTable('Cars.Num * Fuel.Years * [1]')
     );
-    expect(resultExtraDim).toMatchInlineSnapshot(`
-      Result({
-        Years = [ 1, 2, 3 ],
-        Cost = [ [ [ 100 ], [ 200 ], [ 300 ] ], [ [ 200 ], [ 400 ], [ 600 ] ] ]
-      })
-    `);
-    expect(resultExtraDim.type.toString()).toMatchInlineSnapshot(
-      `"table (3) { Years = <number>, Cost = <number> x 1 x 3 }"`
-    );
+    expect(resultExtraDim).toMatchObject({
+      type: {
+        columnNames: ['Years', 'Cost'],
+        columnTypes: [
+          {
+            type: 'number',
+          },
+          {
+            cellType: { cellType: { type: 'number' }, indexedBy: null },
+            indexedBy: 'Cars',
+          },
+        ],
+        indexName: 'Fuel',
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [
+          [[F(100)], [F(200)]],
+          [[F(200)], [F(400)]],
+          [[F(300)], [F(600)]],
+        ],
+      ],
+    });
 
     const resultExtraDim2 = await runCode(
       fuelTable('Cars.Num * [1] * Fuel.Years')
     );
-    expect(resultExtraDim2).toMatchInlineSnapshot(`
-      Result({
-        Years = [ 1, 2, 3 ],
-        Cost = [ [ [ 100, 200, 300 ] ], [ [ 200, 400, 600 ] ] ]
-      })
-    `);
-    expect(resultExtraDim2.type.toString()).toMatchInlineSnapshot(
-      `"table (3) { Years = <number>, Cost = <number> x 3 (Fuel) x 1 }"`
-    );
+    expect(resultExtraDim2).toMatchObject({
+      type: {
+        columnNames: ['Years', 'Cost'],
+        columnTypes: [
+          {
+            type: 'number',
+          },
+          {
+            cellType: { cellType: { type: 'number' }, indexedBy: null },
+            indexedBy: 'Cars',
+          },
+        ],
+        indexName: 'Fuel',
+      },
+      value: [
+        [F(1), F(2), F(3)],
+        [
+          [[F(100)], [F(200)]],
+          [[F(200)], [F(400)]],
+          [[F(300)], [F(600)]],
+        ],
+      ],
+    });
   });
+
+  /**
+   * TODO Test these examples
+   * > Table2 = { A = [ 1, 2, 3 ] }
+   * > Table.As = Table2.A
+   * > Table
+   * > Table.Bs = [1,2]
+   * > Table
+   * {
+   *   As = [ 1, 2, 3 ],
+   *   Bs = [ 1, 2 ]
+   * }
+   *
+   * ----
+   *
+   * > Table = {}
+   * > Table.A = 1
+   * > Table
+   *
+   * ----
+   *
+   * Table = {}
+   * Table.WithPrev = 1 + previous(0)
+   */
+  it.todo('empty table behavior');
 
   it('Regression: splitby + lookup issue', async () => {
     expect(
@@ -640,14 +784,27 @@ describe('Tables', () => {
         Countries = splitby(Table, Table.Country)
         lookup(Countries, Countries.Country == "🇬🇧")
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Country = '🇬🇧',
-        Values = {
-        Name = [ 'Eva', 'Adam' ]
-      }
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        rowCellNames: ['Country', 'Values'],
+        rowCellTypes: [
+          {
+            type: 'string',
+          },
+          {
+            columnNames: ['Name'],
+            columnSize: null,
+            columnTypes: [
+              {
+                type: 'string',
+              },
+            ],
+            indexName: 'Table',
+          },
+        ],
+      },
+      value: ['🇬🇧', [['Eva', 'Adam']]],
+    });
   });
 
   it('looked-up rows can be accessed', async () => {
@@ -659,7 +816,28 @@ describe('Tables', () => {
         }
         lookup(Table, Table.Names == "World").Numbers
       `)
-    ).toMatchInlineSnapshot(`Result(1)`);
+    ).toMatchObject({
+      type: {
+        type: 'number',
+      },
+      value: F(1),
+    });
+  });
+
+  it('can be empty and built-up afterwards', async () => {
+    expect(
+      await runCode(`
+        Table = {}
+        Table.Index = [1, 2, 3]
+        Table.Formula = Index + 3
+        sum(Table.Formula)
+      `)
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(15),
+      }
+    `);
   });
 });
 
@@ -674,7 +852,17 @@ describe('Matrices', () => {
         ${createVars}
         CoffeePrice[Cities] = 1.20 EUR
       `)
-    ).toMatchInlineSnapshot(`Result([ 1.2 €, 1.2 € ])`);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          type: 'number',
+          unit: U('EUR', { known: true }),
+        },
+        columnSize: 2,
+        indexedBy: 'Cities',
+      },
+      value: [F(12, 10), F(12, 10)],
+    });
   });
 
   it('can assign partial contents', async () => {
@@ -683,7 +871,16 @@ describe('Matrices', () => {
         ${createVars}
         CoffeePrice[Cities == "Faro"] = 1.20 EUR
       `)
-    ).toMatchInlineSnapshot(`Result([ 0.7 €, 1.2 € ])`);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          type: 'number',
+          unit: U('EUR', { known: true }),
+        },
+        columnSize: 2,
+      },
+      value: [F(7, 10), F(12, 10)],
+    });
   });
 
   it('can read contents', async () => {
@@ -693,7 +890,17 @@ describe('Matrices', () => {
         CoffeePrice[Cities == "Faro"] = 1.20 EUR
         CoffeePrice[Cities]
       `)
-    ).toMatchInlineSnapshot(`Result([ 0.7 €, 1.2 € ])`);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          type: 'number',
+          unit: U('EUR', { known: true }),
+        },
+        columnSize: 'unknown',
+        indexedBy: 'Cities',
+      },
+      value: [F(7, 10), F(12, 10)],
+    });
   });
 
   it('can read partial contents', async () => {
@@ -703,7 +910,17 @@ describe('Matrices', () => {
         CoffeePrice[Cities == "Faro"] = 1.2
         CoffeePrice[Cities == "Faro"]
       `)
-    ).toMatchInlineSnapshot(`Result([ 1.2 € ])`);
+    ).toMatchObject({
+      type: {
+        cellType: {
+          type: 'number',
+          unit: U('EUR', { known: true }),
+        },
+        columnSize: 'unknown',
+        indexedBy: 'Cities',
+      },
+      value: [F(12, 10)],
+    });
   });
 });
 
@@ -715,20 +932,20 @@ describe('Units', () => {
       `)
     ).toMatchObject({
       type: {
-        unit: units(
+        unit: [
           {
             exp: F(1),
             known: true,
-            multiplier: new Fraction(1),
+            multiplier: toFraction(1),
             unit: 'meters',
           },
           {
             exp: F(-1),
             known: true,
-            multiplier: new Fraction(1),
+            multiplier: toFraction(1),
             unit: 'seconds',
-          }
-        ),
+          },
+        ],
       },
       value: F(1),
     });
@@ -745,20 +962,20 @@ describe('Units', () => {
     ).toMatchObject({
       value: F(1),
       type: {
-        unit: units(
+        unit: [
           {
             exp: F(1),
             known: true,
-            multiplier: new Fraction(1),
+            multiplier: toFraction(1),
             unit: 'meters',
           },
           {
             exp: F(-1),
             known: true,
-            multiplier: new Fraction(1),
+            multiplier: toFraction(1),
             unit: 'seconds',
-          }
-        ),
+          },
+        ],
       },
     });
   });
@@ -773,12 +990,14 @@ describe('Units', () => {
     ).toMatchObject({
       value: F(6),
       type: {
-        unit: units({
-          exp: F(1),
-          known: true,
-          multiplier: new Fraction(1),
-          unit: 'meters',
-        }),
+        unit: [
+          {
+            exp: F(1),
+            known: true,
+            multiplier: toFraction(1),
+            unit: 'meters',
+          },
+        ],
       },
     });
   });
@@ -793,13 +1012,24 @@ describe('Units', () => {
     ).toMatchObject({
       value: F(2),
       type: {
-        unit: units({
-          exp: F(-1),
-          known: true,
-          multiplier: new Fraction(1),
-          unit: 'seconds',
-        }),
+        unit: [
+          {
+            exp: F(-1),
+            known: true,
+            multiplier: toFraction(1),
+            unit: 'seconds',
+          },
+        ],
       },
+    });
+  });
+
+  it('per acts as /', async () => {
+    expect(await runCode('kw per hour')).toMatchObject({
+      value: F(1000),
+      type: t.number(
+        U([u('hours', { exp: F(-1) }), u('w', { multiplier: F(1000) })])
+      ),
     });
   });
 
@@ -807,8 +1037,14 @@ describe('Units', () => {
     const { type, value } = await runCode(
       '(120 meter^2) * (50 USD/meter^2/month)'
     );
-    expect(type.toString()).toEqual('$ per month');
-    expect(value.valueOf()).toEqual(6000);
+    expect(type).toMatchObject({
+      type: 'number',
+      unit: U([
+        u('USD', { known: true }),
+        u('months', { known: true, exp: F(-1) }),
+      ]),
+    });
+    expect(value?.valueOf()).toEqual(6000);
   });
 });
 
@@ -857,53 +1093,116 @@ describe('Dates', () => {
           Days = Months == MaybeEqualMonths
         }
       `)
-    ).toMatchInlineSnapshot(`
-      Result({
-        Months = [ month 2020-09, month 2020-10, month 2020-11 ],
-        MaybeEqualMonths = [ month 2020-09, month 2020-11, month 2020-10 ],
-        Days = [ true, false, false ]
-      })
-    `);
+    ).toMatchObject({
+      type: {
+        columnNames: ['Months', 'MaybeEqualMonths', 'Days'],
+        columnTypes: [
+          {
+            date: 'month',
+          },
+          {
+            date: 'month',
+          },
+          {
+            type: 'boolean',
+          },
+        ],
+      },
+      value: [
+        [1598918400000n, 1601510400000n, 1604188800000n],
+        [1598918400000n, 1604188800000n, 1601510400000n],
+        [true, false, false],
+      ],
+    });
   });
 
   it('can get the max of a list of dates', async () => {
     expect(
       await runCode(`max([date(2050-Jan-01), date(2025-Jun-01)])`)
-    ).toMatchInlineSnapshot(`Result(day 2050-01-01)`);
+    ).toMatchObject({
+      type: {
+        date: 'day',
+      },
+      value: 2524608000000n,
+    });
   });
 
   it('can operate between dates', async () => {
-    expect(await runCode(`date(2020) - date(2010)`)).toMatchInlineSnapshot(
-      `Result(10 years)`
-    );
-    expect(
-      await runCode(`date(2020-01) - date(2010-01)`)
-    ).toMatchInlineSnapshot(`Result(120 months)`);
-    expect(
-      await runCode(`date(2020-01-01) - date(2010-01-01)`)
-    ).toMatchInlineSnapshot(`Result(3652 days)`);
+    expect(await runCode(`date(2020) - date(2010)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('year', { known: true }),
+      },
+      value: F(10),
+    });
+    expect(await runCode(`date(2020-01) - date(2010-01)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('month', { known: true }),
+      },
+      value: F(120),
+    });
+    expect(await runCode(`date(2020-01-01) - date(2010-01-01)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('day', { known: true }),
+      },
+      value: F(3652),
+    });
     expect(
       await runCode(`date(2020-01-01T10:30) - date(2020-01-01T09:30)`)
-    ).toMatchInlineSnapshot(`Result(60 minutes)`);
+    ).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('minute', { known: true }),
+      },
+      value: F(60),
+    });
     expect(
       await runCode(`date(2020-01-01T10:30:16) - date(2020-01-01T10:30:00)`)
-    ).toMatchInlineSnapshot(`Result(16 seconds)`);
+    ).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('second', { known: true }),
+      },
+      value: F(16),
+    });
 
-    expect(await runCode(`1 year + date(2020)`)).toMatchInlineSnapshot(
-      `Result(year 2021)`
-    );
-    expect(await runCode(`date(2020-01) + 12 months`)).toMatchInlineSnapshot(
-      `Result(month 2021-01)`
-    );
-    expect(await runCode(`date(2020-01) + 1 year`)).toMatchInlineSnapshot(
-      `Result(month 2021-01)`
-    );
-    expect(
-      await runCode(`[ date(2020-01) ] + [ 1 year ]`)
-    ).toMatchInlineSnapshot(`Result([ month 2021-01 ])`);
+    expect(await runCode(`1 year + date(2020)`)).toMatchObject({
+      type: {
+        date: 'year',
+      },
+      value: 1609459200000n,
+    });
+    expect(await runCode(`date(2020-01) + 12 months`)).toMatchObject({
+      type: {
+        date: 'month',
+      },
+      value: 1609459200000n,
+    });
+    expect(await runCode(`date(2020-01) + 1 year`)).toMatchObject({
+      type: {
+        date: 'month',
+      },
+      value: 1609459200000n,
+    });
+    expect(await runCode(`[ date(2020-01) ] + [ 1 year ]`)).toMatchObject({
+      type: {
+        cellType: {
+          date: 'month',
+        },
+        columnSize: 1,
+      },
+      value: [1609459200000n],
+    });
     expect(
       await runCode(`date(2020-01-01T10:30:16) - 16 seconds`)
-    ).toMatchInlineSnapshot(`Result(second 2020-01-01 10:30)`);
+    ).toMatchObject({
+      type: {
+        date: 'second',
+      },
+      value: 1577874600000n,
+    });
   });
 });
 
@@ -913,11 +1212,8 @@ describe('Injected external data', () => {
       await runAST(block(n('externalref', 'random-id')), {
         externalData: {
           'random-id': {
-            type: t.column(t.string(), 2),
-            value: Column.fromValues([
-              Scalar.fromValue('Hello'),
-              Scalar.fromValue('World'),
-            ]),
+            type: serializeType(t.column(t.string(), 2)),
+            value: ['Hello', 'World'],
           },
         },
       })
@@ -939,34 +1235,28 @@ describe('number units work together', () => {
   it('handles unknown units', async () => {
     expect(await runCode(`1 banana + 2 bananas`)).toMatchObject({
       value: F(3),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'bananas',
-            exp: F(1),
-            multiplier: new Fraction(1),
-            known: false,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'bananas',
+          exp: F(1),
+          multiplier: toFraction(1),
+          known: false,
+        },
+      ]),
     });
   });
 
   it('handles known units', async () => {
     expect(await runCode(`1 meter + 2 meters`)).toMatchObject({
       value: F(3),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(1),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'meters',
+          exp: F(1),
+          multiplier: toFraction(1),
+          known: true,
+        },
+      ]),
     });
   });
 
@@ -999,17 +1289,14 @@ describe('number units work together', () => {
       `)
     ).toMatchObject({
       value: F(12, 100),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(1),
-            multiplier: new Fraction(0.01),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'meters',
+          exp: F(1),
+          multiplier: toFraction(0.01),
+          known: true,
+        },
+      ]),
     });
   });
 
@@ -1027,17 +1314,14 @@ describe('number units work together', () => {
   it('handles exponentiated known units with multipliers', async () => {
     expect(await runCode(`1 centimeters^2 + 2 meters^2`)).toMatchObject({
       value: F(20001, 10000),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(2),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'meters',
+          exp: F(2),
+          multiplier: toFraction(1),
+          known: true,
+        },
+      ]),
     });
   });
 
@@ -1069,17 +1353,14 @@ describe('number units work together', () => {
   it('cancels out units', async () => {
     expect(await runCode(`4 miles/hour * 2 hour`)).toMatchObject({
       value: F(8),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'miles',
-            exp: F(1),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number([
+        {
+          unit: 'miles',
+          exp: F(1),
+          multiplier: toFraction(1),
+          known: true,
+        },
+      ]),
     });
   });
 
@@ -1101,7 +1382,7 @@ describe('number units work together', () => {
 
   it('calculates date difference', async () => {
     expect(await runCode(`date(2021) - date(2020)`)).toMatchObject({
-      value: new Fraction(1),
+      value: toFraction(1),
       type: t.number(U('year')),
     });
   });
@@ -1128,18 +1409,34 @@ describe('number units work together', () => {
   });
 
   it('(historical dates regression): can subtract dates', async () => {
-    expect(
-      await runCode(`date(1883-12) - date(1883-10)`)
-    ).toMatchInlineSnapshot(`Result(2 months)`);
-    expect(
-      await runCode(`date(1884-01) - date(1883-01)`)
-    ).toMatchInlineSnapshot(`Result(12 months)`);
-    expect(await runCode(`date(1900) - date(1883)`)).toMatchInlineSnapshot(
-      `Result(17 years)`
-    );
-    expect(await runCode(`date(2200) - date(1883)`)).toMatchInlineSnapshot(
-      `Result(317 years)`
-    );
+    expect(await runCode(`date(1883-12) - date(1883-10)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('month', { known: true }),
+      },
+      value: F(2),
+    });
+    expect(await runCode(`date(1884-01) - date(1883-01)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('month', { known: true }),
+      },
+      value: F(12),
+    });
+    expect(await runCode(`date(1900) - date(1883)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('year', { known: true }),
+      },
+      value: F(17),
+    });
+    expect(await runCode(`date(2200) - date(1883)`)).toMatchObject({
+      type: {
+        type: 'number',
+        unit: U('year', { known: true }),
+      },
+      value: F(317),
+    });
   });
 
   it('calculates number from time quantity decade', async () => {
@@ -1258,7 +1555,7 @@ describe('number units work together', () => {
       value: F(209216129000, 16129),
       type: t.number(
         U([
-          u('g', { multiplier: new Fraction(1000) }),
+          u('g', { multiplier: toFraction(1000) }),
           u('seconds', { exp: F(-2) }),
         ])
       ),
@@ -1324,7 +1621,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1000),
-      type: t.number(U([u('w', { multiplier: new Fraction(1000) }), u('h')])),
+      type: t.number(U([u('w', { multiplier: toFraction(1000) }), u('h')])),
     });
   });
 
@@ -1333,7 +1630,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 100),
-      type: t.number(U([u('m', { multiplier: new Fraction(0.001) })])),
+      type: t.number(U([u('m', { multiplier: toFraction(0.001) })])),
     });
   });
 
@@ -1342,7 +1639,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 10),
-      type: t.number(U([u('metre', { multiplier: new Fraction(0.01) })])),
+      type: t.number(U([u('metre', { multiplier: toFraction(0.01) })])),
     });
   });
 
@@ -1351,7 +1648,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 100),
-      type: t.number(U([u('metre', { multiplier: new Fraction(1, 1000) })])),
+      type: t.number(U([u('metre', { multiplier: toFraction(1, 1000) })])),
     });
   });
 
@@ -1360,9 +1657,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 1000),
-      type: t.number(
-        U([u('m', { multiplier: new Fraction(1, 1_000_000_000) })])
-      ),
+      type: t.number(U([u('m', { multiplier: toFraction(1, 1_000_000_000) })])),
     });
   });
 
@@ -1371,7 +1666,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 1000),
-      type: t.number(U([u('m', { multiplier: new Fraction(0.000001) })])),
+      type: t.number(U([u('m', { multiplier: toFraction(0.000001) })])),
     });
   });
 
@@ -1380,7 +1675,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(2, 100),
-      type: t.number(U([u('F', { multiplier: new Fraction(1, 100) })])),
+      type: t.number(U([u('F', { multiplier: toFraction(1, 100) })])),
     });
   });
 
@@ -1389,7 +1684,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(2, 100),
-      type: t.number(U([u('farads', { multiplier: new Fraction(1, 100) })])),
+      type: t.number(U([u('farads', { multiplier: toFraction(1, 100) })])),
     });
   });
 
@@ -1523,7 +1818,6 @@ describe('number units work together', () => {
       ],
       type: t.table({
         indexName: 'Fuel',
-        length: 2,
         columnTypes: [
           t.number(),
           t.number(),
@@ -1586,7 +1880,7 @@ describe('unit conversion', () => {
         F(2461375, 2950464),
         F(12306875, 5900928),
       ],
-      type: t.column(t.number(U('hours')), 3, 'Animals'),
+      type: t.column(t.number(U('hours')), 'unknown', 'Animals'),
     });
   });
 
@@ -1620,9 +1914,24 @@ describe('unit conversion', () => {
 
         [Hours, Hours2, Hours3]
     `)
-    ).toMatchInlineSnapshot(
-      `Result([ [ 1.68 hours, 0.83 hours ], [ 1.68 hours, 0.83 hours ], [ 1.68 hours, 0.83 hours ] ])`
-    );
+    ).toMatchObject({
+      type: {
+        cellType: {
+          cellType: {
+            type: 'number',
+            unit: U('hours', { known: true }),
+          },
+          columnSize: 'unknown',
+          indexedBy: 'Animals',
+        },
+        columnSize: 3,
+      },
+      value: [
+        [F(168, 100), F(83, 100)],
+        [F(168, 100), F(83, 100)],
+        [F(168, 100), F(83, 100)],
+      ],
+    });
   });
 
   it('converts autoexpanding units correctly', async () => {
@@ -1691,18 +2000,6 @@ describe('math operators', () => {
       type: t.number(U('grams')),
     });
   });
-  it('rounds a list of numbers', async () => {
-    expect(await runCode(`round([1.7 grams, 3.4 grams])`)).toMatchObject({
-      value: [F(2), F(3)],
-      type: t.column(t.number(U('grams')), 2),
-    });
-  });
-  it('rounds a list of lists of numbers', async () => {
-    expect(await runCode(`round([[1.7 grams, 3.4 grams]])`)).toMatchObject({
-      value: [[F(2), F(3)]],
-      type: t.column(t.column(t.number(U('grams')), 2), 1),
-    });
-  });
   it('sqrt works on units', async () => {
     expect(await runCode(`sqrt(1 banana)`)).toMatchObject({
       value: F(1),
@@ -1719,27 +2016,23 @@ describe('math operators', () => {
 
 describe('len', () => {
   it('len a column', async () => {
-    expect(await runCode('len([1])')).toMatchInlineSnapshot(`Result(1)`);
-    expect(await runCode('len(1)')).toMatchInlineSnapshot(`Result(1)`);
-    expect(await runCode('len("contents")')).toMatchInlineSnapshot(`Result(1)`);
-    expect(await runCode('len(["contents"])')).toMatchInlineSnapshot(
-      `Result(1)`
-    );
-  });
-  it('len a column of dates', async () => {
-    expect(await runCode(`len([date(2020), date(2021)])`)).toMatchObject({
-      value: F(2),
-      type: t.number(U('year')),
-    });
-    expect(await runCode(`len(date(2020))`)).toMatchObject({
+    expect(await runCode('len([1])')).toMatchObject({
+      type: {
+        type: 'number',
+      },
       value: F(1),
-      type: t.number(U('year')),
+    });
+    expect(await runCode('len(["contents"])')).toMatchObject({
+      type: {
+        type: 'number',
+      },
+      value: F(1),
     });
   });
 });
 
-describe('type cohercion', () => {
-  it('can type coherce column cells to the same unit', async () => {
+describe('type coercion', () => {
+  it('can type coerce column cells to the same unit', async () => {
     expect(await runCode(`[1 centigram, 2]`)).toMatchObject({
       value: [F(1, 100), F(2, 100)],
       type: t.column(t.number(U('grams', { multiplier: F(1, 100) })), 2),
@@ -1747,7 +2040,7 @@ describe('type cohercion', () => {
   });
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('can coherce the arguments of an autoconverted function', async () => {
+  it.skip('can coerce the arguments of an autoconverted function', async () => {
     expect(await runCode(`1 centigram + 2`)).toMatchObject({
       value: F(3, 100),
       type: t.number(U('grams', { multiplier: F(1, 100) })),
@@ -1757,9 +2050,12 @@ describe('type cohercion', () => {
 
 describe('unit qualities', () => {
   it('cannot be applied to numbers without units', async () => {
-    expect(await runCode('3 of sugar')).toMatchInlineSnapshot(
-      `Result(Fraction { 3 } Error: Need one and only one unit)`
-    );
+    expect(await runCode('3 of sugar')).toMatchObject({
+      type: {
+        errorCause: InferError.needOneAndOnlyOneUnit(),
+      },
+      value: F(3),
+    });
   });
 
   it('applies to numbers with single unit', async () => {
@@ -1807,5 +2103,164 @@ describe('unit qualities', () => {
         ])
       ),
     });
+  });
+});
+
+describe('percentages', () => {
+  it('can be added and subtracted from numbers', async () => {
+    expect(await runCode('3%')).toMatchObject({
+      value: F(3, 100),
+      type: t.number(null, 'percentage'),
+    });
+    expect(await runCode('3% + 2')).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(2.03),
+      }
+    `);
+    expect(await runCode('2 + 3%')).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(2.06),
+      }
+    `);
+    expect(await runCode('3% + 1%')).toMatchInlineSnapshot(`
+      Object {
+        "type": percentage,
+        "value": Fraction(0.04),
+      }
+    `);
+
+    expect(await runCode('100 - 10%')).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(90),
+      }
+    `);
+  });
+
+  it('multiplies properly', async () => {
+    expect(await runCode('3% * 2')).toMatchObject({
+      value: F(6, 100),
+      type: t.number(),
+    });
+    expect(await runCode('2 * 3%')).toMatchObject({
+      value: F(6, 100),
+      type: t.number(),
+    });
+    expect(await runCode('3% * 3%')).toMatchObject({
+      value: F(9, 10000),
+      type: t.number(null, 'percentage'),
+    });
+  });
+
+  it('divides properly', async () => {
+    expect(await runCode('3% / 2')).toMatchObject({
+      value: F(15, 1000),
+      type: t.number(),
+    });
+    expect(await runCode('2 / 50%')).toMatchObject({
+      value: F(4),
+      type: t.number(),
+    });
+    expect(await runCode('100% / 10%')).toMatchObject({
+      value: F(10),
+      type: t.number(null, 'percentage'),
+    });
+  });
+
+  it('propagates units correctly', async () => {
+    expect(await runCode('3% / 2 meters')).toMatchObject({
+      value: F(15, 1000),
+      type: t.number(U('meters')),
+    });
+    expect(await runCode('8 meters * 50%')).toMatchObject({
+      value: F(4),
+      type: t.number(U('meters')),
+    });
+    expect(await runCode('100% + 2 meter')).toMatchObject({
+      value: F(3),
+      type: t.number(U('meters')),
+    });
+    expect(await runCode('100% + 50%')).toMatchObject({
+      value: F(3, 2),
+      type: t.number(null, 'percentage'),
+    });
+  });
+
+  it('can be converted from a number', async () => {
+    expect(await runCode('0.1 in %')).toMatchInlineSnapshot(`
+      Object {
+        "type": percentage,
+        "value": Fraction(0.1),
+      }
+    `);
+  });
+});
+
+describe('tiered function', () => {
+  it('works with no units', async () => {
+    const tiered = `
+    BaseValue = 4
+    T(x) = tiered x {
+      2: tier * BaseValue * 2
+      4: tier * BaseValue * 1
+      6: tier * BaseValue * 20
+    }
+    T(5)`;
+    expect(await runCode(tiered)).toMatchInlineSnapshot(`
+      Object {
+        "type": number,
+        "value": Fraction(104),
+      }
+    `);
+  });
+
+  it('works with units', async () => {
+    const tiered = `
+    BaseValue = 4 EUR / interview * month
+    T(x) = tiered x {
+      2 interviews/month: tier * BaseValue * 2
+      4 interviews/month: tier * BaseValue * 1
+      6 interviews/month: tier * BaseValue * 20
+    }
+    T(5 interviews/month)`;
+    expect(await runCode(tiered)).toMatchInlineSnapshot(`
+      Object {
+        "type": EUR,
+        "value": Fraction(104),
+      }
+    `);
+  });
+
+  it('works with unit conversions', async () => {
+    const tiered = `
+    BaseValue = 4 EUR / interview * month
+    T(x) = tiered x {
+      2 interviews/month: tier * BaseValue * 2
+      4 interviews/month: tier * BaseValue * 1
+      6 interviews/month: tier * BaseValue * 20
+    }
+    T(60 interviews/year)`;
+    expect(await runCode(tiered)).toMatchInlineSnapshot(`
+      Object {
+        "type": EUR,
+        "value": Fraction(104),
+      }
+    `);
+  });
+
+  it('infers and converts incomplete units correctly', async () => {
+    const tiered = `
+    Hewwo = tiered 10 {
+      1 : $10,
+      2 : 2
+    }`;
+    expect(await runCode(tiered)).toMatchInlineSnapshot(`
+      Object {
+        "type": $,
+        "value": Fraction(12),
+      }
+    `);
   });
 });

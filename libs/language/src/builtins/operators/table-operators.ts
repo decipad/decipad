@@ -1,16 +1,16 @@
 import { getDefined } from '@decipad/utils';
 import { dequal } from 'dequal';
 import produce from 'immer';
-import { compare } from '../../interpreter/compare-values';
-import { OneResult } from '../../interpreter/interpreter-types';
-import { RuntimeError } from '../../interpreter/RuntimeError';
 import {
+  compare,
   getColumnLike,
   isColumnLike,
   Row,
   Table,
   ValueTransforms,
-} from '../../interpreter/Value';
+  RuntimeError,
+} from '../../value';
+import { OneResult } from '../../interpreter/interpreter-types';
 import { ConcatenatedColumn } from '../../lazy/ConcatenatedColumn';
 import { build as t, Type } from '../../type';
 import { getInstanceof, zip } from '../../utils';
@@ -103,16 +103,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         ) {
           return t.impossible('Incompatible tables');
         } else {
-          return produce(tab1, (tab1) => {
-            if (
-              typeof tab1.tableLength === 'number' &&
-              typeof tab2.tableLength === 'number'
-            ) {
-              tab1.tableLength += tab2.tableLength;
-            } else {
-              tab1.tableLength = 'unknown';
-            }
-          });
+          return tab1;
         }
       }),
     fnValues: ([tab1, tab2]) => {
@@ -146,7 +137,6 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         column.isColumn().reduced().isScalar('boolean'),
         table.isTable(),
         produce((table) => {
-          table.tableLength = 'unknown';
           table.indexName = null;
         })
       ),
@@ -157,5 +147,11 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         ValueTransforms.applyFilterMap(col, filterMap)
       );
     },
+  },
+  grab: {
+    aliasFor: 'filter',
+  },
+  select: {
+    aliasFor: 'filter',
   },
 };

@@ -1,17 +1,27 @@
-import { CodeErrorHighlight } from '@decipad/editor-components';
-import {
-  createTPluginFactory,
-  DECORATE_SYNTAX_ERROR,
-} from '@decipad/editor-types';
+import { SyntaxErrorHighlight as UISyntaxErrorHighlight } from '@decipad/ui';
+import { ComponentProps } from 'react';
+import { PlateComponent } from '@decipad/editor-types';
+import { useDelayedTrue } from '@decipad/react-utils';
 
-export const createSyntaxErrorHighlightPlugin = createTPluginFactory({
-  key: DECORATE_SYNTAX_ERROR,
-  isLeaf: true,
-  component: (props) => (
-    <CodeErrorHighlight
-      {...props}
-      variant={props.leaf.variant}
-      error={props.leaf.error}
-    />
-  ),
-});
+export type SyntaxErrorHighlightProps = Pick<
+  ComponentProps<typeof UISyntaxErrorHighlight>,
+  'variant' | 'error'
+>;
+
+export const SyntaxErrorHighlight: PlateComponent<
+  SyntaxErrorHighlightProps
+> = ({ attributes, children, variant, error }) => {
+  const errorsVisible = useDelayedTrue(true);
+
+  return (
+    <span {...attributes}>
+      <UISyntaxErrorHighlight
+        hideError={!errorsVisible}
+        variant={variant}
+        error={error}
+      >
+        {children}
+      </UISyntaxErrorHighlight>
+    </span>
+  );
+};

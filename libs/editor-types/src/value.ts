@@ -1,57 +1,75 @@
-import { TElement } from '@udecode/plate';
+import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
 import {
+  DEPRECATED_ELEMENT_CODE_BLOCK,
+  DEPRECATED_ELEMENT_TABLE_INPUT,
+  ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
-  ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_COLUMNS,
+  ELEMENT_EVAL,
   ELEMENT_FETCH,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_HR,
+  ELEMENT_IMAGE,
+  ELEMENT_INLINE_NUMBER,
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_LINK,
+  ELEMENT_MEDIA_EMBED,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
   ELEMENT_TABLE,
-  ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
-  ElementKind,
-  InputElement,
+  EvalElement,
   InteractiveElement,
   MarkKind,
 } from '.';
 import {
+  DataViewElement,
+  DataViewHeader,
+  DataViewHeaderRowElement,
+} from './data-view';
+import {
+  ELEMENT_DATA_VIEW,
+  ELEMENT_DRAW,
+  ELEMENT_IMPORT,
+  ELEMENT_LIVE_CONNECTION,
+  ELEMENT_SMART_REF,
+  ELEMENT_VARIABLE_DEF,
+} from './element-kinds';
+import {
+  CaptionElement,
+  DisplayElement,
+  ExpressionElement,
+  LiveConnectionVarNameElement,
+  SliderElement,
+  VariableDefinitionElement,
+} from './interactive-elements';
+import {
+  DeprecatedTableInputElement,
   TableCaptionElement,
   TableCellElement,
+  TableColumnFormulaElement,
   TableElement,
   TableHeaderElement,
   TableHeaderRowElement,
-  TableInputElement,
   TableRowElement,
-  TableColumnFormulaElement,
   TableVariableNameElement,
 } from './table';
-import { ELEMENT_POWER_TABLE, ELEMENT_VARIABLE_DEF } from './element-kinds';
-import {
-  CaptionElement,
-  ExpressionElement,
-  SliderElement,
-} from './interactive-elements';
-import {
-  PowerTableElement,
-  PowerTableHeader,
-  PowerTableHeaderRowElement,
-} from './power-table';
+import { DrawElement, DrawElements, DrawElementDescendant } from './draw';
+
+export type { DrawElement, DrawElements, DrawElementDescendant };
 
 // Defining specific elements
 
 export interface BaseElement extends TElement {
   type: ElementKind;
   id: string;
+  isHidden?: boolean;
 }
 
 // Headings
@@ -88,13 +106,23 @@ export interface DividerElement extends BaseElement {
   children: [EmptyText];
 }
 
+// Media Blocks
+export interface ImageElement extends TImageElement, BaseElement {
+  type: typeof ELEMENT_IMAGE;
+  children: [EmptyText];
+}
+export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
+  type: typeof ELEMENT_MEDIA_EMBED;
+  children: [EmptyText];
+}
+
 // Code
 export interface CodeLineElement extends BaseElement {
   type: typeof ELEMENT_CODE_LINE;
-  children: PlainTextChildren;
+  children: Array<PlainText | SmartRefElement>;
 }
-export interface CodeBlockElement extends BaseElement {
-  type: typeof ELEMENT_CODE_BLOCK;
+export interface DeprecatedCodeBlockElement extends BaseElement {
+  type: typeof DEPRECATED_ELEMENT_CODE_BLOCK;
   children: Array<CodeLineElement>;
 }
 
@@ -126,10 +154,26 @@ export interface LinkElement extends BaseElement {
   url: string;
 }
 
+export interface InlineNumberElement extends BaseElement {
+  type: typeof ELEMENT_INLINE_NUMBER;
+  blockId: string;
+  children: [EmptyText];
+}
+
+export interface SmartRefElement extends BaseElement {
+  type: typeof ELEMENT_SMART_REF;
+  blockId: string;
+  children: [PlainText];
+}
+
 // Layout
 export interface ColumnsElement extends BaseElement {
   type: typeof ELEMENT_COLUMNS;
-  children: [InputElement, InputElement, ...Array<InputElement>];
+  children: [
+    VariableDefinitionElement,
+    VariableDefinitionElement,
+    ...Array<VariableDefinitionElement>
+  ];
 }
 
 // Overall node types
@@ -151,8 +195,12 @@ export type BlockElement =
   | BlockquoteElement
   | CalloutElement
   | DividerElement
+  // Media
+  | ImageElement
+  | MediaEmbedElement
+  | DrawElement
   // Code
-  | CodeBlockElement
+  | DeprecatedCodeBlockElement
   | CodeLineElement
   // Lists
   | UnorderedListElement
@@ -163,9 +211,9 @@ export type BlockElement =
   | ColumnsElement
   // Special elements
   | InteractiveElement
-  | InteractiveElement
+  | LiveConnectionVarNameElement
   // Table elements
-  | TableInputElement
+  | DeprecatedTableInputElement
   | TableElement
   | TableCaptionElement
   | TableVariableNameElement
@@ -174,14 +222,17 @@ export type BlockElement =
   | TableHeaderElement
   | TableCellElement
   | ExpressionElement
+  | DisplayElement
   | CaptionElement
   | SliderElement
-  | InteractiveElement
-  | PowerTableElement
-  | PowerTableHeaderRowElement
-  | PowerTableHeader
-  | TableColumnFormulaElement;
-type InlineElement = LinkElement;
+  | DataViewElement
+  | DataViewHeaderRowElement
+  | DataViewHeader
+  | TableColumnFormulaElement
+  // Draw Elements
+  | DrawElementDescendant;
+
+type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 
 export type MyValue = [
   H1Element,
@@ -191,14 +242,22 @@ export type MyValue = [
     | H3Element
     | ParagraphElement
     | BlockquoteElement
+    | InlineNumberElement
+    | SmartRefElement
     | CalloutElement
+    | CodeLineElement
     | DividerElement
-    | CodeBlockElement
+    | EvalElement
+    | ImageElement
+    | MediaEmbedElement
+    | DrawElement
+    | CodeLineElement
+    | DeprecatedCodeBlockElement
     | UnorderedListElement
     | OrderedListElement
     | ColumnsElement
     | InteractiveElement
-    | PowerTableElement
+    | DataViewElement
   >
 ];
 
@@ -211,6 +270,8 @@ type InlineDescendant = InlineElement | RichText;
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];
 
+export type AnyElement = BlockElement | InlineElement;
+
 export const topLevelBlockKinds: string[] = [
   ELEMENT_H1,
   ELEMENT_H2,
@@ -219,15 +280,20 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_PARAGRAPH,
   ELEMENT_CALLOUT,
   ELEMENT_BLOCKQUOTE,
-  ELEMENT_CODE_BLOCK, // Legacy
+  ELEMENT_IMAGE,
+  DEPRECATED_ELEMENT_CODE_BLOCK, // Legacy
   ELEMENT_CODE_LINE,
   ELEMENT_UL,
   ELEMENT_OL,
-  ELEMENT_TABLE_INPUT,
+  DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_TABLE,
-  ELEMENT_POWER_TABLE,
+  ELEMENT_DATA_VIEW,
   ELEMENT_FETCH,
   ELEMENT_PLOT,
   ELEMENT_COLUMNS,
+  ELEMENT_EVAL,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_LIVE_CONNECTION,
+  ELEMENT_IMPORT,
+  ELEMENT_DRAW,
 ];

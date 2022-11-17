@@ -6,7 +6,7 @@ const defaultEnvValues = {
   APP_ROOT_PATH: '/',
   AWS_REGION: 'eu-west-2',
 
-  DECI_FROM_EMAIL_ADDRESS: 'info@decipad.com',
+  DECI_FROM_EMAIL_ADDRESS: 'Decipad<info@decipad.com>',
   DECI_APP_URL_BASE: 'http://localhost:3000',
   DECI_PORT: '3000',
 
@@ -27,7 +27,7 @@ const defaultEnvValues = {
   DECI_MAX_ATTACHMENT_DOWNLOAD_TOKEN_EXPIRATION_SECONDS: '300',
 
   // Third-party auth:
-  DECI_DEFAULT_TOKEN_EXPIRATION_SECONDS: (60 * 60 * 24 * 30).toString(), // one month,
+  DECI_DEFAULT_TOKEN_EXPIRATION_SECONDS: (60 * 60 * 24).toString(), // one day,
   GITHUB_CLIENT_ID: '724d4d510a5e7301d70d',
   GITHUB_CLIENT_SECRET: '288ea1dc0c15a556524042cf2691f54faf393c69',
   DECI_GOOGLESHEETS_API_KEY: 'AIzaSyC1rl_w_G-RMx6hJJZRJ9rSbyD00POLIEM',
@@ -44,6 +44,8 @@ const defaultEnvValues = {
 
   DISCORD_PUBLIC_KEY: 'LjZeWHYTwsps07NJfu1J',
   DISCORD_APP_ID: 'discord app id',
+
+  REACT_APP_ANALYTICS_WRITE_KEY: '',
 
   // Tests-related
   DECI_TEST_USER_SECRET: '8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI',

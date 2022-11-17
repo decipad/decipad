@@ -1,91 +1,128 @@
+import { Result } from '@decipad/computer';
 import {
-  IdentifiedResult,
-  isBracketError,
-  isSyntaxError,
-} from '@decipad/computer';
-import {
+  DisplayElement,
   ELEMENT_CODE_LINE,
+  ELEMENT_DISPLAY,
+  MyElement,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useComputer, useResult } from '@decipad/react-contexts';
-import { docs } from '@decipad/routing';
-import { isNodeEmpty, organisms } from '@decipad/ui';
-import { useSelected } from 'slate-react';
+import { assertElementType, useNodeText } from '@decipad/editor-utils';
+import { useComputer, useEditorChangeState } from '@decipad/react-contexts';
+import { CodeLine as UICodeLine } from '@decipad/ui';
+import {
+  findNodePath,
+  insertNodes,
+  getNextNode,
+  isElement,
+  getPreviousNode,
+} from '@udecode/plate';
+import { nanoid } from 'nanoid';
+import { ReactEditor, useSelected } from 'slate-react';
+import { useCallback } from 'react';
+import { Path } from 'slate';
 import { DraggableBlock } from '../block-management';
+import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
-import { useCodeLineTutorials } from './useCodeLineTutorials';
+import { useCodeLineClickReference } from './useCodeLineClickReference';
+import { useOnBlurNormalize } from '../hooks';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
-  if (!element || element.type !== ELEMENT_CODE_LINE) {
-    throw new Error('CodeLine is meant to render code line elements');
-  }
-  if ('data-slate-leaf' in attributes) {
-    throw new Error('CodeLine is not a leaf');
-  }
+  assertElementType(element, ELEMENT_CODE_LINE);
+
+  const selected = useSelected();
+  const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
+  const isEmpty = !codeLineContent.trim() && element.children.length <= 1;
+
+  const siblingCodeLines = useEditorChangeState(
+    (editor) => {
+      const currentPath = ReactEditor.findPath(editor as ReactEditor, element);
+      const isNearbyCodeLine = (n: unknown, p: Path) =>
+        isElement(n) &&
+        n.type === ELEMENT_CODE_LINE &&
+        (Path.equals(Path.next(currentPath), p) ||
+          Path.equals(Path.previous(currentPath), p));
+
+      return {
+        hasNext: !!getNextNode<MyElement>(editor, {
+          at: currentPath,
+          match: isNearbyCodeLine,
+        }),
+        hasPrevious: !!getPreviousNode<MyElement>(editor, {
+          at: currentPath,
+          match: isNearbyCodeLine,
+        }),
+      };
+    },
+    { hasNext: false, hasPrevious: false }
+  );
+
+  const editor = useTEditorRef();
+
+  useCodeLineClickReference(editor, selected, codeLineContent);
+
+  // transform variable references into smart refs on blur
+  useOnBlurNormalize(editor, element);
 
   const computer = useComputer();
-  const selected = useSelected();
-  const editor = useTEditorRef();
-  const isEmpty = isNodeEmpty(children);
-
   const { id: lineId } = element;
-  const line = useResult(lineId);
-  const lineResult = line?.results[0];
+  const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
+    (line) => [getSyntaxError(line), line?.result] as const,
+    lineId
+  );
 
-  const { tips, placeholder } = useCodeLineTutorials(selected, isEmpty);
-  const statement = computer.getStatement(lineId, 0);
-  const syntaxError = getSyntaxError(line);
+  const onClickedResult = useCallback(
+    (result: Result.Result) => {
+      if (
+        result.type.kind !== 'number' &&
+        result.type.kind !== 'date' &&
+        result.type.kind !== 'string' &&
+        result.type.kind !== 'boolean'
+      ) {
+        return;
+      }
+
+      const path = findNodePath(editor, element);
+      if (!path) {
+        return;
+      }
+
+      const newDisplayElement: DisplayElement = {
+        id: nanoid(),
+        type: ELEMENT_DISPLAY,
+        blockId: element.id,
+        children: [{ text: '' }],
+      };
+
+      insertNodes(editor, newDisplayElement, {
+        at: [path[0] + 1],
+      });
+    },
+    [editor, element]
+  );
 
   return (
-    <div {...attributes} id={lineId}>
-      <DraggableBlock blockKind="codeLine" element={element}>
-        <organisms.CodeLine
-          displayInline={!computer.isLiteralValueOrAssignment(statement)}
-          highlight={selected}
-          result={lineResult}
-          tip={tips}
-          placeholder={placeholder}
-          syntaxError={syntaxError}
-          onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
-          onDragStartCell={onDragStartTableCellResult(editor)}
-        >
-          {children}
-        </organisms.CodeLine>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock
+      blockKind="codeLine"
+      element={element}
+      {...attributes}
+      id={lineId}
+    >
+      <UICodeLine
+        highlight={selected}
+        result={lineResult}
+        placeholder="Distance = 60 km/h * Time"
+        syntaxError={syntaxError}
+        isEmpty={isEmpty}
+        onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
+        onDragStartCell={onDragStartTableCellResult(editor)}
+        onClickedResult={onClickedResult}
+        hasNextSibling={siblingCodeLines?.hasNext}
+        hasPreviousSibling={siblingCodeLines?.hasPrevious}
+      >
+        {children}
+      </UICodeLine>
+    </DraggableBlock>
   );
 };
-
-function getSyntaxError(line: IdentifiedResult | null) {
-  if (!line || !line.error) {
-    return undefined;
-  }
-  const { error } = line;
-  if (!line.isSyntaxError) {
-    return {
-      message: error.message,
-      url: docs({}).page({ name: 'errors' }).$,
-    };
-  }
-  return isSyntaxError(error)
-    ? {
-        line: isSyntaxError(error) && error.line != null ? error.line : 1,
-        column: isSyntaxError(error) && error.column != null ? error.column : 1,
-        message: error.message,
-        detailMessage: error.detailMessage,
-        expected: error.expected,
-        url: `${docs({}).page({ name: 'errors' }).$}#syntax-error`,
-      }
-    : isBracketError(error.bracketError)
-    ? {
-        message: 'Bracket error',
-        bracketError: error.bracketError,
-        url: `${docs({}).page({ name: 'errors' }).$}#syntax-error`,
-      }
-    : {
-        message: error.message,
-        url: docs({}).page({ name: 'errors' }).$,
-      };
-}

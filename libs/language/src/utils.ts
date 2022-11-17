@@ -1,10 +1,13 @@
-import Fraction, { FractionLike, pow } from '@decipad/fraction';
+import Fraction, { FractionLike, pow, toFraction } from '@decipad/fraction';
 import { Class } from 'utility-types';
-import { AST, Unit, Units } from '.';
+import type { AST, Unit } from '.';
 
 export { date } from './date';
 
 type WalkFn = (node: AST.Node, path: number[]) => void;
+
+export const DEFAULT_PRECISION = 10;
+export const MAX_PRECISION = 15;
 
 export const walkAst = (node: AST.Node, fn: WalkFn, path: number[] = []) => {
   fn(node, path);
@@ -31,16 +34,32 @@ export function n<K extends AST.Node['type'], N extends AST.TypeToNode[K]>(
 
 export const block = (...contents: AST.Statement[]) => n('block', ...contents);
 
-type LitType = number | bigint | string | boolean;
+type LitType = number | bigint | string | boolean | Fraction;
 export function l(value: LitType): AST.Literal {
+  if (value instanceof Fraction) {
+    return n('literal', 'number', value);
+  }
   const t = typeof value;
   if (t === 'number' || t === 'bigint') {
-    const fraction = new Fraction(value as number | bigint);
+    const fraction = toFraction(value as number | bigint);
     return n('literal', 'number', fraction);
   } else if (t === 'boolean') {
     return n('literal', 'boolean', value as boolean);
   } else {
     return n('literal', 'string', value as string);
+  }
+}
+
+export function num(
+  num: Fraction | number | bigint,
+  format?: AST.NumberFormat
+) {
+  const numberFrac = num instanceof Fraction ? num : toFraction(num);
+
+  if (format) {
+    return n('literal', 'number', numberFrac, format);
+  } else {
+    return n('literal', 'number', numberFrac);
   }
 }
 
@@ -68,10 +87,6 @@ export function indexedCol(
     ),
     indexName != null ? genericIdent(indexName) : undefined
   );
-}
-
-export function fetchData(url: string, contentType?: string) {
-  return n('fetch-data', url, contentType);
 }
 
 export function seq(
@@ -153,6 +168,22 @@ export function as(left: AST.Expression, units: AST.Expression) {
   return n('directive', 'as', left, units);
 }
 
+export function match(...defs: AST.MatchDef[]) {
+  return n('match', ...defs);
+}
+
+export function matchDef(cond: AST.Expression, value: AST.Expression) {
+  return n('matchdef', cond, value);
+}
+
+export function tiered(arg: AST.Expression, ...defs: AST.TieredDef[]) {
+  return n('tiered', arg, ...defs);
+}
+
+export function tieredDef(tier: AST.Expression, value: AST.Expression) {
+  return n('tiered-def', tier, value);
+}
+
 export function funcDef(
   fName: string,
   args: string[],
@@ -206,6 +237,8 @@ const expressionTypesSet = new Set([
   'date',
   'matrix-ref',
   'directive',
+  'match',
+  'tiered',
 ]);
 
 export const isExpression = (
@@ -220,37 +253,62 @@ const statementTypesSet = new Set([
   'function-definition',
 ]);
 
-export const isStatement = (
-  value: unknown | AST.Statement
-): value is AST.Statement => isNode(value) && statementTypesSet.has(value.type);
+export const isStatement = (value: unknown): value is AST.Statement =>
+  isNode(value) && statementTypesSet.has(value.type);
 
-export const getIdentifierString = ({ type, args }: AST.Identifier): string => {
-  if (
-    (type !== 'ref' &&
-      type !== 'catdef' &&
-      type !== 'def' &&
-      type !== 'tablepartialdef' &&
-      type !== 'funcdef' &&
-      type !== 'generic-identifier' &&
-      type !== 'funcref' &&
-      type !== 'coldef' &&
-      type !== 'externalref') ||
-    typeof args[0] !== 'string'
-  ) {
-    throw new Error(
-      `panic: identifier expected on node of type ${type} and arg[0] of type ${typeof args[0]}`
+const assignmentTypesSet = new Set([
+  'assign',
+  'matrix-assign',
+  'function-definition',
+  'table-column-assign',
+]);
+
+export const isAssignment = (value: unknown): value is AST.GenericAssignment =>
+  isNode(value) && assignmentTypesSet.has(value.type);
+
+const identifierTypesSet = new Set([
+  'ref',
+  'catdef',
+  'def',
+  'tablepartialdef',
+  'funcdef',
+  'generic-identifier',
+  'funcref',
+  'coldef',
+  'externalref',
+]);
+
+export const isIdentifier = (value: unknown): value is AST.Identifier =>
+  isNode(value) && identifierTypesSet.has(value.type);
+
+export function assertIdentifier(
+  value: unknown
+): asserts value is AST.Identifier {
+  if (!isIdentifier(value)) {
+    throw new TypeError(
+      `panic: identifier expected on node of type ${
+        (value as AST.Statement)?.type
+      } and arg[0] of type ${typeof (value as AST.Statement)?.args[0]}`
     );
-  } else {
-    return args[0];
   }
+}
+
+export const getIdentifierString = (node: AST.Identifier): string => {
+  assertIdentifier(node);
+  const { args } = node;
+  return args[0];
 };
+
+export type ErrorMessage = string | (() => string);
 
 export const getDefined = <T>(
   anything: T | null | undefined,
-  message = 'getDefined did not expect null or undefined'
+  message: ErrorMessage = 'getDefined did not expect null or undefined'
 ): T => {
   if (anything == null) {
-    throw new Error(`panic: ${message}`);
+    throw new Error(
+      `panic: ${typeof message === 'function' ? message() : message}`
+    );
   } else {
     return anything;
   }
@@ -335,6 +393,16 @@ export function equalOrUnknown(a: number | 'unknown', b: number | 'unknown') {
   return a === b;
 }
 
+export function equalOrUndefined<T>(
+  a: T | null | undefined,
+  b: T | null | undefined
+) {
+  if (a == null || b == null) {
+    return true;
+  }
+  return a === b;
+}
+
 export function identity<T>(o: T): T {
   return o;
 }
@@ -342,7 +410,7 @@ export function identity<T>(o: T): T {
 export function invert(
   f: (n: Fraction) => Fraction
 ): (n: Fraction) => Fraction {
-  const reversingFactor = f(new Fraction(1)).inverse();
+  const reversingFactor = f(toFraction(1)).inverse();
   return (n) => n.mul(reversingFactor);
 }
 
@@ -353,28 +421,25 @@ export function F(
   d: number | bigint = 1n
 ) {
   return typeof n === 'number' || typeof n === 'bigint'
-    ? new Fraction(n, d)
-    : new Fraction(n as string);
+    ? toFraction(n, d)
+    : toFraction(n as string);
 }
 
 export function u(unit: string | Unit, opts: Partial<Unit> = {}): Unit {
   if (typeof unit === 'string') {
     unit = {
       unit,
-      exp: new Fraction(1),
-      multiplier: new Fraction(1),
+      exp: toFraction(1),
+      multiplier: toFraction(1),
       known: true,
     };
   }
   return { ...unit, ...opts };
 }
 
-export function U(units: string | Unit | Unit[], opts?: Partial<Unit>): Units {
+export function U(units: string | Unit | Unit[], opts?: Partial<Unit>): Unit[] {
   const unitsArr = Array.isArray(units) ? units : [units];
-  return {
-    type: 'units',
-    args: unitsArr.map((unit) => u(unit, opts)),
-  };
+  return unitsArr.map((unit) => u(unit, opts));
 }
 
 // ne = number expression
@@ -395,15 +460,24 @@ export function ne(n: number, unit: string): AST.Expression {
 }
 
 export function multiplyMultipliers(
-  units: Units | undefined | null,
+  units: Unit[] | undefined | null,
   start: Fraction = F(1)
 ): Fraction {
   if (!units) {
     return start;
   }
   let acc = start;
-  for (const unit of units.args) {
+  for (const unit of units) {
     acc = acc.mul(pow(unit.multiplier, unit.exp));
   }
   return acc;
+}
+
+export function safeNumberForPrecision(n: Fraction): [number, number] {
+  const rounded = n.round(MAX_PRECISION).valueOf();
+  const precise = n.valueOf();
+  return [
+    rounded,
+    Number.isNaN(precise) || !Number.isFinite(precise) ? rounded : precise,
+  ];
 }

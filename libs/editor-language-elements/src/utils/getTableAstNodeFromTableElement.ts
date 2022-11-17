@@ -1,83 +1,51 @@
-import {
-  ELEMENT_TABLE_COLUMN_FORMULA,
-  MyEditor,
-  TableElement,
-} from '@decipad/editor-types';
-import { AST, parseOneExpression } from '@decipad/computer';
-import {
-  astColumn,
-  astNode,
-  getNullReplacementValue,
-  parseCell,
-} from '@decipad/editor-utils';
-import Fraction from '@decipad/fraction';
+import { MyEditor, TableElement } from '@decipad/editor-types';
+import { AST, Computer, IdentifiedError } from '@decipad/computer';
 import { getNodeString } from '@udecode/plate';
-import { ParseError } from '../types';
+import { astNode } from '@decipad/editor-utils';
+import { getDefined } from '@decipad/utils';
+import { headerToColumn } from './headerToColumn';
+import { toColumnAssign } from './toColumnAssign';
 
-export const getTableAstNodeFromTableElement = (
+export interface ColumnAssign {
+  blockId: string;
+  column?: AST.TableColumnAssign;
+  errors: IdentifiedError[];
+}
+
+export interface GetTableAstNodeFromTableElementResult {
+  id: string;
+  name: string;
+  expression: AST.Table;
+  columnAssigns: ColumnAssign[];
+}
+
+export const getTableAstNodeFromTableElement = async (
   _editor: MyEditor,
+  computer: Computer,
   table: TableElement
-): { name: string; expression: AST.Table; parseErrors: ParseError[] } => {
+): Promise<GetTableAstNodeFromTableElementResult> => {
   const [caption, headerRow, ...dataRows] = table.children;
-  const parseErrors: ParseError[] = [];
-  const columns = headerRow.children.map((th, columnIndex) => {
-    const { cellType } = th;
-    const columnName = getNodeString(th);
+  const tableName = getNodeString(caption.children[0]);
 
-    const column = (() => {
-      if (cellType.kind === 'table-formula') {
-        const formula = table.children[0].children.find(
-          (child) =>
-            child.type === ELEMENT_TABLE_COLUMN_FORMULA &&
-            child.columnId === th.id
-        );
-
-        return formulaSourceToColumn(
-          formula ? getNodeString(formula) : '',
-          dataRows.length
-        );
-      }
-      const items = dataRows.map((tr) => {
-        const td = tr.children[columnIndex];
-        let parsed: AST.Expression | null = null;
-        if (td) {
-          const text = getNodeString(td);
-          parsed = parseCell(cellType, text);
-          if (!parsed) {
-            parseErrors.push({
-              error: `Invalid ${cellType.kind}`,
-              elementId: td.id,
-            });
-          }
-        }
-        if (!parsed) {
-          parsed = getNullReplacementValue(cellType);
-        }
-        return parsed;
+  const columnAssigns = await Promise.all(
+    headerRow.children.map(async (th, columnIndex) => {
+      const col = await headerToColumn({
+        computer,
+        th,
+        columnIndex,
+        tableName,
+        table,
+        dataRows,
       });
-      return astColumn(...items);
-    })();
 
-    return astNode('table-column', astNode('coldef', columnName), column);
-  });
+      return toColumnAssign(table.id, tableName, col);
+    })
+  );
 
   return {
-    name: getNodeString(caption.children[0]),
-    expression: astNode('table', ...columns),
-    parseErrors,
+    id: getDefined(table.id),
+    name: tableName,
+    expression: astNode('table'),
+    columnAssigns,
   };
 };
-
-export function formulaSourceToColumn(
-  source: string,
-  dataRowCount: number
-): AST.Expression {
-  try {
-    return parseOneExpression(source);
-  } catch (e) {
-    const items = Array.from({ length: dataRowCount }, () =>
-      astNode('literal', 'number', new Fraction(0))
-    );
-    return astColumn(...items);
-  }
-}

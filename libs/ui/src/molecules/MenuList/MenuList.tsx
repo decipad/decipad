@@ -1,20 +1,18 @@
 import { css } from '@emotion/react';
-import { ReactNode, Children, FC, createContext, useContext } from 'react';
-import { isElement } from 'react-is';
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
+import { createContext, FC, ReactElement, ReactNode, useContext } from 'react';
+import { isElement } from 'react-is';
 
-import { MenuItem, MenuSeparator, TriggerMenuItem } from '../../atoms';
-import { InputMenuItem, UnitMenuItem } from '..';
+import { TriggerMenuItem } from '../../atoms';
 import { cssVar, grey500, transparency } from '../../primitives';
 
-const Depth = createContext(0);
+export const Depth = createContext(0);
 
 const shadow1 = transparency(grey500, 0.02).rgba;
 const shadow2 = transparency(grey500, 0.08).rgba;
 
 const styles = css({
   padding: '6px',
-
   backgroundColor: cssVar('backgroundColor'),
   boxShadow: `0px 1px 2px ${shadow1}, 0px 2px 12px ${shadow2}`,
   border: `1px solid ${cssVar('strongHighlightColor')}`,
@@ -23,6 +21,10 @@ const styles = css({
 
 const undropdownifyContentStyles = css({
   '>[data-radix-popper-content-wrapper]': { display: 'contents' },
+});
+
+const alwaysTopContentStyles = css({
+  zIndex: 3,
 });
 
 interface RootMenuListProps {
@@ -56,7 +58,52 @@ type MenuListProps = (
 ) & {
   readonly children: ReactNode;
   readonly open?: boolean;
+  readonly portal?: boolean;
   readonly onChangeOpen?: (newOpen: boolean) => void;
+  readonly align?: 'center' | 'end' | 'start';
+  readonly side?: 'top' | 'right' | 'bottom' | 'left';
+  readonly sideOffset?: number;
+  readonly container?: HTMLElement;
+};
+
+function getSubElementType(isRoot: boolean | undefined) {
+  const DropdownMenuTopElement = isRoot
+    ? RadixDropdownMenu.Root
+    : RadixDropdownMenu.Sub;
+
+  const DropdownMenuContentElement = isRoot
+    ? RadixDropdownMenu.Content
+    : RadixDropdownMenu.SubContent;
+
+  const DropdownMenuTriggerElement = isRoot
+    ? RadixDropdownMenu.Trigger
+    : RadixDropdownMenu.SubTrigger;
+  return {
+    DropdownMenuTriggerElement,
+    DropdownMenuTopElement,
+    DropdownMenuContentElement,
+  };
+}
+
+type MenuListPortalComponentProps = {
+  portal: boolean;
+  children: ReactNode;
+  container?: HTMLElement;
+};
+
+const DropdownMenuPortalElement = ({
+  portal,
+  container,
+  children,
+}: MenuListPortalComponentProps): ReactElement<MenuListPortalComponentProps> => {
+  if (portal) {
+    return (
+      <RadixDropdownMenu.Portal container={container}>
+        {children}
+      </RadixDropdownMenu.Portal>
+    );
+  }
+  return <>{children}</>;
 };
 
 export const MenuList = ({
@@ -71,6 +118,11 @@ export const MenuList = ({
   onChangeOpen,
 
   dropdown = !root,
+  portal = true,
+  align = 'start',
+  side = 'bottom',
+  sideOffset = 0,
+  container,
 }: MenuListProps): ReturnType<FC> => {
   const depth = useContext(Depth) + 1;
 
@@ -81,10 +133,17 @@ export const MenuList = ({
     throw new Error('Non-root MenuList must be nested in another MenuList');
   }
 
+  const {
+    DropdownMenuTriggerElement,
+    DropdownMenuTopElement,
+    DropdownMenuContentElement,
+  } = getSubElementType(root);
+
   let triggerNode: ReactNode;
+
   if (root) {
     triggerNode = (
-      <RadixDropdownMenu.Trigger asChild>{trigger}</RadixDropdownMenu.Trigger>
+      <DropdownMenuTriggerElement asChild>{trigger}</DropdownMenuTriggerElement>
     );
   } else if (isElement(itemTrigger) && itemTrigger.type === TriggerMenuItem) {
     triggerNode = itemTrigger;
@@ -94,43 +153,31 @@ export const MenuList = ({
 
   return (
     <Depth.Provider value={depth}>
-      <RadixDropdownMenu.Root
+      <DropdownMenuTopElement
         open={open}
         onOpenChange={onChangeOpen}
         modal={dropdown}
       >
         {triggerNode}
-        <div css={dropdown || undropdownifyContentStyles}>
-          <RadixDropdownMenu.Content
-            css={styles}
-            align="start"
-            portalled={dropdown}
+        <DropdownMenuPortalElement portal={portal} container={container}>
+          <div
+            css={[
+              dropdown || undropdownifyContentStyles,
+              alwaysTopContentStyles,
+            ]}
           >
-            {Children.map(children, (child) => {
-              if (child == null) {
-                return null;
-              }
-              if (
-                isElement(child) &&
-                (child.type === MenuItem ||
-                  child.type === MenuList ||
-                  child.type === MenuSeparator ||
-                  child.type === InputMenuItem ||
-                  child.type === UnitMenuItem)
-              ) {
-                return child;
-              }
-              console.error(
-                'Received child that is not a menu list or menu item',
-                child
-              );
-              throw new Error(
-                'Expected all children to be menu lists or menu items'
-              );
-            })}
-          </RadixDropdownMenu.Content>
-        </div>
-      </RadixDropdownMenu.Root>
+            <DropdownMenuContentElement
+              css={styles}
+              align={align}
+              onFocusOutside={(e) => e.preventDefault()}
+              side={side}
+              sideOffset={sideOffset}
+            >
+              {children}
+            </DropdownMenuContentElement>
+          </div>
+        </DropdownMenuPortalElement>
+      </DropdownMenuTopElement>
     </Depth.Provider>
   );
 };

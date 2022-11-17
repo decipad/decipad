@@ -8,12 +8,17 @@ import { runCode } from '../../test-utils';
 import { TableResult } from '..';
 
 const code = 'my_table = { H1 = [1, 2], H2 = ["A", "B"]}';
+it('renders an empty table', async () => {
+  expect(
+    render(<TableResult {...await runCode('empty_table = {}')} />)
+  ).toBeDefined();
+});
 it('renders a table', async () => {
   const { getAllByRole } = render(<TableResult {...await runCode(code)} />);
 
   const headers = getAllByRole('columnheader');
   const cells = getAllByRole('cell');
-  expect(headers).toHaveLength(5);
+  expect(headers).toHaveLength(2);
   expect(cells).toHaveLength(4);
 
   const th = headers.slice(0, 3);
@@ -57,25 +62,5 @@ describe('dimensions', () => {
     );
 
     expect(dimensions).toHaveLength(2);
-  });
-
-  it('renders left padding on first column cells containing another dimension', async () => {
-    const { container } = render(
-      <TableResult {...await runCode(dimensionalCode)} />
-    );
-
-    const dimensions = getAllDescendantsByRole(
-      container.querySelector('table')!,
-      'table'
-    );
-
-    expect(
-      dimensions.map(
-        (cell) => findParentWithStyle(cell, 'paddingLeft')?.paddingLeft
-      )
-    ).toEqual([expect.stringMatching(/.+/), undefined]);
-    expect(
-      dimensions.map((cell) => findParentWithStyle(cell, 'padding')?.padding)
-    ).toEqual([undefined, undefined]);
   });
 });

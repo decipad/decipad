@@ -1,7 +1,6 @@
 import {
   GraphqlContext,
   ID,
-  Pad,
   PadInput,
   PadRecord,
   PageInput,
@@ -10,24 +9,26 @@ import {
   WorkspaceRecord,
 } from '@decipad/backendtypes';
 import Resource from '@decipad/graphqlresource';
-import {
-  create as createPad2,
-  duplicate as duplicateSharedDoc,
-  importDoc,
-  getNotebooks,
-} from 'libs/services/src/notebooks';
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
-import { identity } from '@decipad/utils';
-import { UserInputError } from 'apollo-server-lambda';
+import { getDefined, identity } from '@decipad/utils';
 import assert from 'assert';
+import {
+  getNotebookInitialState,
+  getNotebooks,
+} from 'libs/services/src/notebooks';
 import { nanoid } from 'nanoid';
 import {
   isAuthenticatedAndAuthorized,
   loadUser,
   requireUser,
 } from '../authorization';
+import { accessTokenFor } from '../utils/accessTokenFor';
 import timestamp from '../utils/timestamp';
+import { createOrUpdateSnapshot, getSnapshots } from './createOrUpdateSnapshot';
+import { duplicatePad } from './duplicatePad';
+import { importPad } from './importPad';
+import { setPadPublic } from './setPadPublic';
 
 const padResource = Resource({
   resourceTypeName: 'pads',
@@ -46,6 +47,7 @@ const padResource = Resource({
     id: nanoid(),
     name: pad.name,
     icon: pad.icon,
+    status: pad.status,
     workspace_id: workspaceId,
     createdAt: timestamp(),
   }),
@@ -75,7 +77,15 @@ const padResource = Resource({
 
 const resolvers = {
   Query: {
-    getPadById: padResource.getById,
+    async getPadById(
+      _: unknown,
+      params: { id: ID; snapshotName?: string },
+      context: GraphqlContext
+    ) {
+      // So we can set `initialState` to be the last published snapshot.
+      context.snapshotName = params.snapshotName;
+      return padResource.getById(_, params, context);
+    },
 
     async pads(
       _: unknown,
@@ -102,82 +112,10 @@ const resolvers = {
     sharePadWithSecret: padResource.shareWithSecret,
     unshareNotebookWithSecret: padResource.unshareWithSecret,
 
-    async duplicatePad(
-      _: unknown,
-      {
-        id,
-        targetWorkspace,
-        document,
-      }: { id: ID; targetWorkspace?: string; document?: string },
-      context: GraphqlContext
-    ): Promise<Pad> {
-      const resource = `/pads/${id}`;
-      const data = await tables();
-      const previousPad = await data.pads.get({ id });
-
-      if (!previousPad) {
-        throw new UserInputError('No such pad');
-      }
-
-      if (!previousPad.isPublic) {
-        await isAuthenticatedAndAuthorized(resource, context, 'READ');
-      }
-
-      previousPad.name = `Copy of ${previousPad.name}`;
-
-      const workspaceId = targetWorkspace || previousPad.workspace_id;
-
-      const workspaceResource = `/workspaces/${workspaceId}`;
-      const user = await isAuthenticatedAndAuthorized(
-        workspaceResource,
-        context,
-        'WRITE'
-      );
-
-      const clonedPad = await createPad2(workspaceId, previousPad, user);
-      if (document) {
-        return importDoc({
-          workspaceId,
-          source: document,
-          user,
-          pad: clonedPad,
-        });
-      }
-      await duplicateSharedDoc(id, clonedPad.id, previousPad.name);
-      return clonedPad;
-    },
-
-    async setPadPublic(
-      _: unknown,
-      { id, isPublic }: { id: ID; isPublic: boolean },
-      context: GraphqlContext
-    ): Promise<Pad> {
-      const resource = `/pads/${id}`;
-      await isAuthenticatedAndAuthorized(resource, context, 'ADMIN');
-      const data = await tables();
-      const pad = await data.pads.get({ id });
-      if (!pad) {
-        throw new UserInputError('No such pad');
-      }
-      pad.isPublic = isPublic;
-      await data.pads.put(pad);
-      return pad;
-    },
-
-    async importPad(
-      _: unknown,
-      { workspaceId, source }: { workspaceId: ID; source: string },
-      context: GraphqlContext
-    ): Promise<Pad> {
-      const workspaceResource = `/workspaces/${workspaceId}`;
-      const user = await isAuthenticatedAndAuthorized(
-        workspaceResource,
-        context,
-        'WRITE'
-      );
-
-      return importDoc({ workspaceId, source, user });
-    },
+    duplicatePad,
+    setPadPublic,
+    importPad,
+    createOrUpdateSnapshot,
   },
 
   Subscription: {
@@ -222,6 +160,36 @@ const resolvers = {
     async workspace(pad: PadRecord): Promise<WorkspaceRecord | undefined> {
       const data = await tables();
       return data.workspaces.get({ id: pad.workspace_id });
+    },
+
+    async padConnectionParams(
+      pad: PadRecord,
+      __: unknown,
+      context: GraphqlContext
+    ) {
+      return {
+        url: `${getDefined(
+          process.env.ARC_WSS_URL,
+          'need ARC_WSS_URL environment variable to be defined'
+        )}?doc=${encodeURIComponent(pad.id)}`,
+        token: await accessTokenFor(context.event, 'pubsub'),
+      };
+    },
+
+    async initialState(pad: PadRecord, __: unknown, context: GraphqlContext) {
+      const initialState = await getNotebookInitialState(
+        pad.id,
+        context.snapshotName // Defined in `getPadById` query
+      );
+      return initialState
+        ? Buffer.from(initialState).toString('base64')
+        : undefined;
+    },
+
+    async snapshots(pad: PadRecord) {
+      return getSnapshots({
+        notebookId: pad.id,
+      });
     },
   },
 

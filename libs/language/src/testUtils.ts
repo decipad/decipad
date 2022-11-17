@@ -1,21 +1,26 @@
-import FFraction from '@decipad/fraction';
+import FFraction, { toFraction } from '@decipad/fraction';
 import { AnyMapping, zip } from '@decipad/utils';
-import { AST, InjectableExternalData } from '.';
+import type { AST } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
 import { Realm, run } from './interpreter';
-import { fromJS, FromJSArg, Table } from './interpreter/Value';
-import { OneResult, stringifyResult } from './result';
-import { parseOneBlock } from './run';
+import { fromJS, FromJSArg, Table } from './value';
+import { OneResult, Result } from './result';
+import { parseBlockOrThrow } from './run';
 import {
   build as t,
   convertToMultiplierUnit,
-  normalizeUnitsOf,
+  getErrSpec,
+  normalizeUnits,
+  SerializedType,
+  serializeType,
   Type,
+  Unit,
 } from './type';
+import { isSerializedType } from './type/SerializedType';
 
 export const runAST = async (
   block: AST.Block,
-  { externalData }: { externalData?: AnyMapping<InjectableExternalData> } = {}
+  { externalData }: { externalData?: AnyMapping<Result> } = {}
 ) => {
   const ctx = makeContext({ externalData });
 
@@ -36,13 +41,13 @@ export const runCodeForVariables = async (
   source: string,
   wantedVariables: string[]
 ) => {
-  const program = [parseOneBlock(source)];
+  const program = [parseBlockOrThrow(source)];
 
   const inferResult = await inferProgram(program);
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
-  const erroredType = Object.values(types).find((t) => t.errorCause != null);
+  const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
       `runCodeForVariables found an error\n${erroredType.toString()}`
@@ -59,7 +64,7 @@ export const runCodeForVariables = async (
 
 const userValue = (type: Type, value: OneResult): OneResult => {
   if (value instanceof FFraction) {
-    const units = normalizeUnitsOf(type.unit);
+    const units = normalizeUnits(type.unit);
     return convertToMultiplierUnit(value, units);
   }
   return value;
@@ -100,13 +105,13 @@ export const evaluateForVariables = async (
   wantedVariables: string[],
   asUser = true
 ) => {
-  const program = [parseOneBlock(source)];
+  const program = [parseBlockOrThrow(source)];
 
   const inferResult = await inferProgram(program);
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
-  const erroredType = Object.values(types).find((t) => t.errorCause != null);
+  const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
       `runCodeForVariables found an error\n${erroredType.toString()}`
@@ -124,12 +129,10 @@ export const evaluateForVariables = async (
 
 export const objectToTableType = (
   indexName: string,
-  length: number,
   obj: Record<string, Type>
 ) =>
   t.table({
     indexName,
-    length,
     columnTypes: Object.values(obj),
     columnNames: Object.keys(obj),
   });
@@ -153,12 +156,91 @@ export function dataUrl(data: Buffer | string, contentType: string): string {
   return `data:${contentType};base64,${Buffer.from(data).toString('base64')}`;
 }
 
-export const resultSnapshotSerializer: jest.SnapshotSerializerPlugin = {
-  test: (arg) => arg?.type instanceof Type && arg.value != null,
-  serialize: ({ type, value }) => `Result(${stringifyResult(value, type)})`,
+/** Stringify units (for testing/snapshots ONLY) */
+export const snapshotUnit = (unit: Unit[]) => {
+  return unit
+    .map((u) => {
+      const exp = toFraction(u.exp).valueOf();
+
+      if (exp !== 1) {
+        return `${u.unit}^${exp}`;
+      } else {
+        return u.unit;
+      }
+    })
+    .join('.');
+};
+
+/** Stringify types (for testing/snapshots ONLY) */
+export const snapshotType = (type: Type | SerializedType): string => {
+  if (type instanceof Type) {
+    type = serializeType(type);
+  }
+
+  if (type.kind === 'anything') {
+    return type.symbol || 'anything';
+  }
+
+  switch (type.kind) {
+    case 'string':
+    case 'boolean':
+    case 'nothing':
+    case 'function': {
+      return type.kind;
+    }
+
+    case 'number': {
+      if (type.numberFormat) {
+        return type.numberFormat;
+      } else if (type.unit) {
+        return snapshotUnit(type.unit);
+      } else {
+        return 'number';
+      }
+    }
+
+    case 'table': {
+      const colsPairs = zip(type.columnNames, type.columnTypes).map(
+        ([name, colType]) => `${name} = ${snapshotType(colType)}`
+      );
+      return `table<${colsPairs.join(', ')}>`;
+    }
+
+    case 'column': {
+      let contents = snapshotType(type.cellType);
+
+      if (type.columnSize !== 'unknown') {
+        contents += `, ${type.columnSize}`;
+      }
+
+      if (type.indexedBy != null) {
+        contents += `, indexed by ${type.indexedBy}`;
+      }
+
+      return `column<${contents}>`;
+    }
+
+    case 'range': {
+      return `range<${snapshotType(type.rangeOf)}>`;
+    }
+
+    case 'row': {
+      return `row<${type.rowCellTypes.map((t) => snapshotType(t)).join(', ')}>`;
+    }
+
+    case 'date': {
+      return `date<${type.date}>`;
+    }
+
+    case 'type-error': {
+      return `InferError ${type.errorCause.errType}`;
+    }
+  }
 };
 
 export const typeSnapshotSerializer: jest.SnapshotSerializerPlugin = {
-  test: (item) => item instanceof Type,
-  serialize: (item: Type) => item.toString(),
+  test: (item) => item instanceof Type || isSerializedType(item),
+  serialize: (item: Type) => {
+    return snapshotType(item);
+  },
 };

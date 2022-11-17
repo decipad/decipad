@@ -1,85 +1,121 @@
 import type { Property } from 'csstype';
-import {
-  brand300,
-  grey100,
-  grey200,
-  grey300,
-  grey400,
-  grey50,
-  grey500,
-  grey600,
-  offBlack,
-  offWhite,
-  red500,
-  teal600,
-  white,
-  yellow600,
-} from './color';
+import { theme as lightTheme } from './themes/light';
 
 export interface CssVariables {
-  // Accent
+  // Enum for current theme
+  readonly theme: 'light' | 'dark';
 
-  readonly successColor: Property.Color;
-  readonly dangerColor: Property.Color;
-  readonly warningColor: Property.Color;
+  //
+  // Toast
+  //
+  readonly toastOk: Property.Color;
+  readonly toastDanger: Property.Color;
+  readonly toastWarning: Property.Color;
 
-  // Fill
+  //
+  // Tables
+  //
+  readonly cellDateSelected: Property.Color;
+  readonly tableFocusColor: Property.Color;
+  readonly tableSelectionBackgroundColor: Property.Color;
+  readonly liveDataBackgroundColor: Property.Color;
+  readonly liveDataTextColor: Property.Color;
 
-  readonly backgroundColor: Property.Color;
-  readonly tintedBackgroundColor: Property.Color;
+  //
+  // Live Data Icons
+  //
+  readonly liveDataIconStrokeColor: Property.Color;
+  readonly liveDataIconAccentColor: Property.Color;
+  readonly liveDataIconDarkStrokeColor: Property.Color;
+  readonly liveDataIconBgColor: Property.Color;
+
+  readonly importDataIconStrokeColor: Property.Color;
+  readonly importDataIconAccentColor: Property.Color;
+  readonly importDataIconDarkStrokeColor: Property.Color;
+  readonly importDataIconBgColor: Property.Color;
+
+  //
+  // Errors
+  //
+  readonly errorColor: Property.Color;
+  readonly errorBlockColor: Property.Color;
+  readonly errorBlockWarning: Property.Color;
+  readonly errorBlockError: Property.Color;
+
+  //
+  // Pages
+  //
+  readonly errorPageGradientEnd: Property.Color;
+
+  //
+  // Drag&Drop: Dropline
+  //
+  readonly droplineColor: Property.Color;
+
+  //
+  // Notebook state
+  //
+  readonly notebookStateDangerLight: Property.Color;
+  readonly notebookStateDangerHeavy: Property.Color;
+  readonly notebookStateWarningLight: Property.Color;
+  readonly notebookStateWarningHeavy: Property.Color;
+  readonly notebookStateOkLight: Property.Color;
+  readonly notebookStateOkHeavy: Property.Color;
+  readonly notebookStateDisabledLight: Property.Color;
+  readonly notebookStateDisabledHeavy: Property.Color;
+
+  //
+  // Icons
+  //
+  readonly weakerSlashIconColor: Property.Color;
+  readonly weakSlashIconColor: Property.Color;
+  readonly strongSlashIconColor: Property.Color;
   readonly iconBackgroundColor: Property.Color;
+  readonly iconColorDark: Property.Color;
+
+  //
+  // Numbers & Bubbles
+  //
+  readonly magicNumberTextColor: Property.Color;
+  readonly bubbleColor: Property.Color;
+  readonly bubbleBackground: Property.Color;
+  readonly variableHighlightTextColor: Property.Color;
+  readonly variableHighlightColor: Property.Color;
+
+  //
+  // UI
+  //
+  readonly mutationAnimationColor: Property.Color;
   readonly offColor: Property.Color;
 
-  // Highlighting
+  //
+  // Background
+  //
+  readonly backgroundColor: Property.Color;
+  readonly tintedBackgroundColor: Property.Color;
 
+  //
+  // Highlights
+  //
   readonly highlightColor: Property.Color;
   readonly strongHighlightColor: Property.Color;
   readonly strongerHighlightColor: Property.Color;
 
+  //
   // Text
+  //
   readonly weakerTextColor: Property.Color;
   readonly weakTextColor: Property.Color;
   readonly normalTextColor: Property.Color;
   readonly strongTextColor: Property.Color;
 
+  //
+  // Change text color
+  //
   readonly currentTextColor: Property.Color;
-
-  // Code
-  readonly variableHighlightTextColor: Property.Color;
-  readonly variableHighlightColor: Property.Color;
-
-  // Table
-  readonly tableSelectionBackgroundColor: Property.Color;
 }
 
-const defaults: CssVariables = {
-  successColor: brand300.rgb,
-  dangerColor: red500.rgb,
-  warningColor: yellow600.rgb,
-
-  backgroundColor: white.rgb,
-  tintedBackgroundColor: grey50.rgb,
-  iconBackgroundColor: grey200.rgb,
-  offColor: offWhite.rgb,
-
-  highlightColor: grey100.rgb,
-  strongHighlightColor: grey200.rgb,
-  strongerHighlightColor: grey300.rgb,
-
-  weakerTextColor: grey400.rgb,
-  weakTextColor: grey500.rgb,
-  normalTextColor: grey600.rgb,
-  strongTextColor: offBlack.rgb,
-
-  get currentTextColor() {
-    return cssVar('normalTextColor');
-  },
-
-  variableHighlightColor: grey200.rgb,
-  variableHighlightTextColor: teal600.rgb,
-
-  tableSelectionBackgroundColor: grey400.rgb,
-};
+const defaults: CssVariables = lightTheme;
 
 const cssVariablePrefix = '--deci-';
 export type CssVariableKey<V extends keyof CssVariables> =

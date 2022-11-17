@@ -1,6 +1,5 @@
 import { Doc as YDoc } from 'yjs';
-import { HttpResponse } from '@architect/functions';
-import Boom from '@hapi/boom';
+import { APIGatewayProxyResultV2 } from 'aws-lambda';
 import tables from '@decipad/tables';
 import { DynamodbPersistence } from '@decipad/y-dynamodb';
 import { LambdaWebsocketProvider } from '@decipad/y-lambdawebsocket';
@@ -13,11 +12,11 @@ export interface AfterConnectPayload {
 
 export async function afterConnect({
   connectionId,
-}: AfterConnectPayload): Promise<HttpResponse> {
+}: AfterConnectPayload): Promise<APIGatewayProxyResultV2> {
   const data = await tables();
   const conn = await data.connections.get({ id: connectionId });
   if (!conn) {
-    throw Boom.resourceGone();
+    return { statusCode: 410 };
   }
   const resource = getDefined(conn.room, 'no room in connection');
   const doc = new YDoc();

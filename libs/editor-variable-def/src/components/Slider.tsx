@@ -1,4 +1,5 @@
-import { atoms } from '@decipad/ui';
+import { useCallback } from 'react';
+import { Slider as UISlider } from '@decipad/ui';
 import {
   ELEMENT_SLIDER,
   PlateComponent,
@@ -7,15 +8,14 @@ import {
 import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { ReactEditor } from 'slate-react';
 import { setSelection } from '@udecode/plate';
-import { useCallback } from 'react';
+import { useVariableEditorContext } from './VariableEditorContext';
 
 export const Slider: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_SLIDER) {
     throw new Error(`Slider is meant to render slider elements`);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  const editor = useTPlateEditorRef()!;
+  const editor = useTPlateEditorRef();
 
   const selectElement = useCallback(() => {
     const point = {
@@ -35,13 +35,27 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
     selectElement
   );
 
+  const onChange = useCallback(
+    (newValue: number) => {
+      onValueChange(newValue.toString());
+    },
+    [onValueChange]
+  );
+
+  const { color } = useVariableEditorContext();
+
   return (
     <div {...attributes} contentEditable={false}>
       {children}
-      <atoms.Slider
+      <UISlider
         {...element}
-        onChange={onValueChange}
+        min={Number(element.min)}
+        max={Number(element.max)}
+        step={Number(element.step)}
+        onChange={onChange}
+        value={Number(element.value)}
         onFocus={selectElement}
+        color={color}
       />
     </div>
   );

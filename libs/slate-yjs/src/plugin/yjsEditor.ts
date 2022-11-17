@@ -1,6 +1,4 @@
 import {
-  hasNode,
-  isCollapsed,
   isHistoryEditor,
   TEditor,
   TOperation,
@@ -21,6 +19,7 @@ const SHARED_TYPES: WeakMap<TEditor, SharedType> = new WeakMap();
 export interface YjsEditor extends TEditor {
   sharedType: SharedType;
   destroy: () => void;
+  synchronizeValue: () => void;
 }
 
 export type WithYjsOptions = {
@@ -66,6 +65,20 @@ export const YjsEditor = {
       IS_REMOTE.delete(editor);
     }
   },
+  asLocal: <T>(editor: YjsEditor, fn: () => T): T => {
+    const wasRemote = YjsEditor.isRemote(editor);
+    if (wasRemote) {
+      IS_REMOTE.delete(editor);
+    }
+
+    const ret = fn();
+
+    if (wasRemote) {
+      IS_REMOTE.add(editor);
+    }
+
+    return ret;
+  },
 };
 
 function localOperations(editor: YjsEditor): Set<TOperation> {
@@ -84,15 +97,16 @@ function trackLocalOperations(editor: YjsEditor, operation: TOperation): void {
  * Applies a slate operations to the bound shared type.
  */
 function applyLocalOperations(editor: YjsEditor): void {
-  const editorLocalOperations = localOperations(editor);
+  const ops = localOperations(editor);
+  const editorLocalOperations = Array.from(ops).flat();
 
   applySlateOps(
     YjsEditor.sharedType(editor),
-    Array.from(editorLocalOperations),
+    editorLocalOperations,
     slateYjsSymbol
   );
 
-  editorLocalOperations.clear();
+  ops.clear();
 }
 
 /**
@@ -121,43 +135,29 @@ function applyRemoteYjsEvents(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   events: Y.YEvent<any>[]
 ): void {
-  if (isHistoryEditor(_editor)) {
-    withoutSavingHistory(_editor, () => {
+  try {
+    if (isHistoryEditor(_editor)) {
+      withoutSavingHistory(_editor, () => {
+        yjsApply(_editor, events);
+      });
+    } else {
       yjsApply(_editor, events);
-    });
-  } else {
-    yjsApply(_editor, events);
+    }
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('Error applying remote events', { error: err, events });
   }
 }
 
 export function withYjs<T extends TEditor>(
   editor: T,
-  sharedType: SharedType,
-  { synchronizeValue = true }: WithYjsOptions = {}
+  sharedType: SharedType
 ): T & YjsEditor {
   const e = editor as T & YjsEditor;
 
-  let destroyed = false;
   e.sharedType = sharedType;
   SHARED_TYPES.set(editor, sharedType);
   LOCAL_OPERATIONS.set(editor, new Set());
-
-  if (synchronizeValue) {
-    const { selection } = editor;
-    e.selection = null;
-    setTimeout(() => {
-      if (!destroyed) {
-        YjsEditor.synchronizeValue(e);
-        if (
-          selection?.focus &&
-          isCollapsed(selection) &&
-          hasNode(editor, selection.focus.path)
-        ) {
-          e.selection = selection;
-        }
-      }
-    }, 0);
-  }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const observer = (events: Y.YEvent<any>[]) => applyRemoteYjsEvents(e, events);
@@ -178,11 +178,14 @@ export function withYjs<T extends TEditor>(
   };
 
   e.destroy = () => {
-    destroyed = true;
     sharedType.unobserveDeep(observer);
     e.apply = apply;
     e.onChange = onChange;
     destroy.call(e);
+  };
+
+  e.synchronizeValue = () => {
+    YjsEditor.synchronizeValue(e);
   };
 
   return e;

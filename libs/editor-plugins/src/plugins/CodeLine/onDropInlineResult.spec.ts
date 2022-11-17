@@ -11,6 +11,7 @@ import {
 import * as plate from '@udecode/plate-core';
 import { DragEvent } from 'react';
 import { onDragStartInlineResult } from '@decipad/editor-components';
+import { reset, disable } from '@decipad/feature-flags';
 import { onDropInlineResult } from './onDropInlineResult';
 
 const testStorage = new Map();
@@ -21,10 +22,12 @@ describe('onDropInlineResult', () => {
   let codeLine2: CodeLineElement;
   let testEvent: DragEvent;
   beforeEach(() => {
+    disable('EXPR_REFS');
+
     editor = createTPlateEditor();
 
     codeLine = {
-      id: '1',
+      id: 'codeline1',
       type: ELEMENT_CODE_LINE,
       children: [
         {
@@ -34,7 +37,7 @@ describe('onDropInlineResult', () => {
     };
 
     codeLine2 = {
-      id: '2',
+      id: 'codeline2',
       type: ELEMENT_CODE_LINE,
       children: [
         {
@@ -53,6 +56,10 @@ describe('onDropInlineResult', () => {
     } as unknown as DragEvent;
 
     jest.spyOn(plate, 'isEditorFocused').mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    reset();
   });
 
   describe('when dragging a code line into a paragraph', () => {
@@ -78,7 +85,7 @@ describe('onDropInlineResult', () => {
       expect(editor.children).toEqual([
         {
           type: ELEMENT_PARAGRAPH,
-          children: [{ [MARK_MAGICNUMBER]: true, text: 'a' }],
+          children: [{ [MARK_MAGICNUMBER]: true, text: expect.any(String) }],
         },
         codeLine,
       ]);

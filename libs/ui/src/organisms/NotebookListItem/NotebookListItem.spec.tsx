@@ -5,9 +5,8 @@ import { NotebookListItem } from './NotebookListItem';
 const props: ComponentProps<typeof NotebookListItem> = {
   id: 'my-notebook',
   name: 'My Notebook',
-  exportFileName: '',
-  exportHref: '',
   icon: 'Rocket',
+  status: 'To Do',
   iconColor: 'Catskill',
 };
 

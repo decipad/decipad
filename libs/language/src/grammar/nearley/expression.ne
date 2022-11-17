@@ -47,15 +47,34 @@ const unaryMinusHandler = (d) => {
     ],
   }, d)
 };
+
+const powHandler = (d, _l, reject) => {
+  const left = d[0];
+  const right = d[4];
+
+  // disambiguate things like `2 - 1` <- this is not `2 * (- 1)`!
+  if (left.type === 'function-call') {
+    const funcRef = left.args[0];
+    if (funcRef.type === 'funcref') {
+      const funcName = funcRef.args[0];
+      if (funcName === 'unary-') {
+        return reject;
+      }
+    }
+  }
+  return basicBinop(d);
+};
 %}
+
 
 ##################
 ### Expression ###
 ##################
 
 
+expression    -> tiered                                 {% id %}
+expression    -> match                                  {% id %}
 expression    -> overExp                                {% id %}
-expression    -> fetchData                              {% id %}
 
 overExp       -> asExp                                  {% id %}
 overExp       -> overExp _ "over" _ genericIdentifier   {%
@@ -68,7 +87,7 @@ overExp       -> overExp _ "over" _ genericIdentifier   {%
                                                         %}
 
 asExp         -> orOp                                   {% id %}
-asExp         -> asExp _ ("as" | "to" | "in") _ orOp    {%
+asExp         -> asExp _ asWord _ orOp                  {%
                                                         (d) => {
                                                           const exp = d[0]
                                                           const unit = d[4]
@@ -78,6 +97,20 @@ asExp         -> asExp _ ("as" | "to" | "in") _ orOp    {%
                                                           }, d);
                                                         }
                                                         %}
+asExp         -> asExp _ asWord _ "%"                   {%
+                                                        (d) => {
+                                                          const percent = addLoc({
+                                                            type: 'generic-identifier',
+                                                            args: ['%']
+                                                          }, d[4]);
+                                                          return addArrayLoc({
+                                                            type: 'directive',
+                                                            args: ['as', d[0], percent]
+                                                          }, d);
+                                                        }
+                                                        %}
+
+asWord        -> ("as" | "to" | "in")                   {% id %}
 
 @{%
 function basicBinop([left, _spc, op, _spc2, right]) {
@@ -149,13 +182,14 @@ ofExp         -> ofExp _ "of" _ genericIdentifier       {%
 
 
 powOp              -> primary                           {% id %}
-powOp              -> primary _ powOperator _ powOp     {% basicBinop %}
+powOp              -> primary _ powOperator _ powOp     {% powHandler %}
 
 primary            -> literal                           {% id %}
 primary            -> functionCall                      {% id %}
 primary            -> select                            {% id %}
 primary            -> matrixRef                         {% id %}
 primary            -> ref                               {% id %}
+primary            -> currency                          {% id %}
 primary            -> parenthesizedExpression           {% id %}
 
 primary            -> "-" _ parenthesizedExpression     {% unaryMinusHandler %}
@@ -213,10 +247,10 @@ eqDiffOperator     -> ("==" | "!=")                     {% simpleOperator %}
 cmpOperator        -> (">" | "<" | "<=" | ">=")         {% simpleOperator %}
 smoothOperator     -> ("smooth")                        {% simpleOperator %}
 additiveOperator   -> ("-" | "+")                       {% simpleOperator %}
-divMulOperator     -> ("*" | "/" | "contains")          {% simpleOperator %}
-divMulOperator     -> __ ("%" | "mod" | "modulo")       {%
+divMulOperator     -> ("*" | "/" | "per" | "contains")  {% simpleOperator %}
+divMulOperator     -> __ ("mod" | "modulo")             {%
                                                         (d) => {
-                                                          return addArrayLoc({ name: '%' }, d)
+                                                          return addArrayLoc({ name: 'mod' }, d)
                                                         }
                                                         %}
 

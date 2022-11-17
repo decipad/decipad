@@ -1,8 +1,10 @@
-import { HttpHandler } from '@architect/functions';
 import { UserWithSecret } from '@decipad/backendtypes';
 import { app, auth as authConfig } from '@decipad/config';
 import { jwt } from '@decipad/services/authentication';
+import { identify, track } from '@decipad/backend-analytics';
 import NextAuth, { NextAuthOptions } from 'next-auth';
+import { APIGatewayProxyHandlerV2 } from 'aws-lambda';
+import tables from '@decipad/tables';
 import adaptReqRes from './adapt-req-res';
 import { adapter } from './db-adapter';
 import {
@@ -16,7 +18,7 @@ const {
   jwt: jwtConfig,
 } = authConfig();
 
-export function createAuthHandler(): HttpHandler {
+export function createAuthHandler(): APIGatewayProxyHandlerV2 {
   const providers = [
     // Github(githubConfig), // uncommment this when enabling Github logins
     Email(),
@@ -28,22 +30,57 @@ export function createAuthHandler(): HttpHandler {
       // if (account.provider === 'github' && metadata && metadata.id) {
       //   return signInGithub(user, account, metadata);
       // }
-      if (account.type === 'email') {
+      if (account?.type === 'email') {
         return signInEmail(user as UserWithSecret, account);
       }
       return false;
     },
 
-    async jwt(params) {
-      const { user, token } = params;
+    async jwt({ user, token }) {
       if (user) {
-        token.accessToken = user.secret;
+        token.accessToken = (user as { secret?: string }).secret;
         if (!token.accessToken) {
           throw new Error('no secret for user');
         }
       }
 
       return token;
+    },
+
+    async session({ session, user, token }) {
+      if (!user && token.email && session.user) {
+        const data = await tables();
+        const userKey = await data.userkeys.get({ id: `email:${token.email}` });
+        if (userKey) {
+          (session.user as { id?: string }).id = userKey.user_id;
+        }
+      }
+      return session;
+    },
+  };
+
+  const events: NextAuthOptions['events'] = {
+    signIn: async (message) => {
+      await identify(message.user.id, {
+        email: message.user.email,
+        fullName: message.user.name,
+      });
+      await track({
+        event: 'sign in',
+        userId: message.user.id,
+        properties: {
+          isNewUser: message.isNewUser,
+        },
+      });
+    },
+
+    signOut: async (message) => {
+      await track({
+        event: 'sign out',
+        properties: {
+          email: message.session?.user?.email,
+        },
+      });
     },
   };
 
@@ -59,6 +96,7 @@ export function createAuthHandler(): HttpHandler {
     },
     providers,
     callbacks,
+    events,
     jwt,
     adapter: adapter(adapterOptions),
     debug: !!process.env.DEBUG,
@@ -75,6 +113,5 @@ export function createAuthHandler(): HttpHandler {
     },
   };
 
-  // @ts-expect-error Because next-auth types are apparently mistaken
   return adaptReqRes(NextAuth(options));
 }

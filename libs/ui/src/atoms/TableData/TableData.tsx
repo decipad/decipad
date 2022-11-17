@@ -1,27 +1,44 @@
-import { ElementType, FC, HTMLAttributes } from 'react';
-import { ConnectDropTarget } from 'react-dnd';
+import { CellValueType, PlateComponentAttributes } from '@decipad/editor-types';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { PlateComponentAttributes } from '@decipad/editor-types';
-import { cssVar, p12Medium, p14Medium, setCssVar } from '../../primitives';
+import {
+  ComponentProps,
+  ElementType,
+  FC,
+  HTMLAttributes,
+  ReactNode,
+} from 'react';
+import { ConnectDropTarget } from 'react-dnd';
+import { useMergedRef } from '../../hooks';
+import { CellEditor, SyntaxErrorHighlight } from '../../molecules';
+import {
+  cssVar,
+  Opacity,
+  p12Medium,
+  p14Medium,
+  purple100,
+  setCssVar,
+  transparency,
+} from '../../primitives';
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
-import { useMergedRef } from '../../hooks';
 
 const lineNumberWidth = '22px';
-const minTdWidth = '80px';
 
 const tdBaseStyles = css(p14Medium, {
-  overflow: 'visible',
+  position: 'relative',
   alignItems: 'center',
-  whiteSpace: 'nowrap',
-  minWidth: minTdWidth,
 
   background: cssVar('backgroundColor'),
 
   minHeight: table.tdMinHeight,
+  minWidth: table.tdMinWidth,
+  maxWidth: table.tdMaxWidth,
+  whiteSpace: 'break-spaces',
+  cursor: 'default',
   verticalAlign: 'middle',
-
-  lineHeight: table.cellLineHeight,
+  paddingTop: table.tdVerticalPadding,
+  paddingBottom: table.tdVerticalPadding,
 });
 
 const tdPlaceholderStyles = css({
@@ -32,10 +49,11 @@ const tdPlaceholderStyles = css({
   '&:first-of-type': {
     paddingLeft: '34px',
   },
+
   '&:first-of-type::before': {
     ...setCssVar('normalTextColor', cssVar('weakTextColor')),
     ...p12Medium,
-    backgroundColor: cssVar('backgroundColor'),
+    backgroundColor: 'transparent',
 
     counterIncrement: tableRowCounter,
     content: `counter(${tableRowCounter})`,
@@ -45,64 +63,138 @@ const tdPlaceholderStyles = css({
     top: '50%',
     transform: 'translateY(-50%)',
     fontVariantNumeric: 'tabular-nums',
+    userSelect: 'none',
   },
 });
 
-const tdGridStyles = {
-  display: 'grid',
-};
+const tdGridStyles = {};
 
 const editableStyles = css({
   paddingLeft: '12px',
   paddingRight: '12px',
 });
 
-const draggableStyles = css({
-  userSelect: 'all',
-  cursor: 'grab',
+const tdDisabledStyles = css({
+  ...setCssVar('normalTextColor', cssVar('weakerTextColor')),
 });
 
-const grabbingStyles = css({
-  cursor: 'grabbing',
+const alignRightStyles = css({
+  textAlign: 'right',
+});
+
+const liveResultOpacity: Opacity = 0.4;
+
+const liveResultStyles = css({
+  background: transparency(purple100, liveResultOpacity).rgba,
+});
+
+const selectedStyles = css({
+  backgroundColor: cssVar('tableSelectionBackgroundColor'),
+});
+
+const focusedStyles = css({
+  boxShadow: `0 0 0 2px ${cssVar('tableFocusColor')} inset`,
+});
+
+const draggableStyles = css({
+  ':hover': {
+    '.drag-handle': {
+      display: 'block',
+    },
+  },
 });
 
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   as?: ElementType;
+  alignRight?: boolean;
   isEditable?: boolean;
+  isUserContent?: boolean;
+  isLiveResult?: boolean;
   contentEditable?: boolean;
   attributes?: PlateComponentAttributes;
   showPlaceholder?: boolean;
   grabbing?: boolean;
+  selected?: boolean;
+  focused?: boolean;
+  collapsed?: boolean;
+  disabled?: boolean;
+  type?: CellValueType;
+  value?: string;
+  onChangeValue?: ComponentProps<typeof CellEditor>['onChangeValue'];
+  unit?: string;
   dropTarget?: ConnectDropTarget;
+  parseError?: string;
+  firstChildren?: ReactNode;
+  lastBeforeMoreRowsHidden?: boolean;
 }
 
 export const TableData = ({
   as: Component = 'div',
   isEditable = false,
+  isUserContent = false,
+  isLiveResult = false,
   attributes,
   showPlaceholder = true,
   draggable,
   grabbing,
+  selected,
+  focused,
+  collapsed,
+  disabled = false,
   dropTarget,
+  lastBeforeMoreRowsHidden = false,
+  type,
+  unit,
+  value,
+  onChangeValue = noop,
+  alignRight,
+  children,
+  parseError,
+  firstChildren,
   ...props
 }: TableDataProps): ReturnType<FC> => {
   const existingRef =
     attributes && 'ref' in attributes ? attributes.ref : undefined;
   const tdRef = useMergedRef(existingRef, dropTarget);
+  const additionalProps = isEditable ? {} : { contentEditable: false };
 
   return (
     <Component
       {...attributes}
+      {...additionalProps}
       ref={tdRef}
       css={[
-        isEditable && editableStyles,
+        isUserContent && editableStyles,
         tdBaseStyles,
         tdGridStyles,
-        draggable && draggableStyles,
-        grabbing && grabbingStyles,
         showPlaceholder && tdPlaceholderStyles,
+        disabled && tdDisabledStyles,
+        selected && selectedStyles,
+        focused && focusedStyles,
+        alignRight && alignRightStyles,
+        isLiveResult && liveResultStyles,
+        draggable && draggableStyles,
       ]}
       {...props}
-    />
+    >
+      {firstChildren}
+
+      <CellEditor
+        focused={focused}
+        type={type}
+        value={value}
+        unit={unit}
+        onChangeValue={onChangeValue}
+        parentType="table"
+      >
+        <SyntaxErrorHighlight
+          variant="custom"
+          error={parseError}
+          hideError={!parseError}
+        >
+          {children}
+        </SyntaxErrorHighlight>
+      </CellEditor>
+    </Component>
   );
 };

@@ -1,13 +1,10 @@
-import { CodeBlockElement, CodeLineElement } from '@decipad/editor-types';
-
-function codeLineToCode(line: CodeLineElement): string {
-  return line.children[0].text;
-}
+import { DeprecatedCodeBlockElement } from '@decipad/editor-types';
+import { getNodeString } from '@udecode/plate';
 
 export function codeBlockToCode(
-  codeBlock: Omit<CodeBlockElement, 'id'>
+  codeBlock: Omit<DeprecatedCodeBlockElement, 'id'>
 ): string {
-  return (codeBlock as CodeBlockElement).children
-    .map(codeLineToCode)
+  return (codeBlock as DeprecatedCodeBlockElement).children
+    .map(getNodeString)
     .join('\n');
 }

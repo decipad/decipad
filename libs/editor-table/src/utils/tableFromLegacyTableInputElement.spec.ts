@@ -1,12 +1,12 @@
 import {
   ELEMENT_TABLE_CAPTION,
-  ELEMENT_TABLE_INPUT,
+  DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_TABLE_VARIABLE_NAME,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
   TableData,
-  TableInputElement,
+  DeprecatedTableInputElement,
 } from '@decipad/editor-types';
 import { F } from '@decipad/editor-utils';
 import { tableFromLegacyTableInputElement } from './tableFromLegacyTableInputElement';
@@ -20,17 +20,14 @@ describe('tableFromLegacyTableInputElement', () => {
           columnName: 'firstColumn',
           cellType: {
             kind: 'number',
-            unit: {
-              type: 'units',
-              args: [
-                {
-                  unit: 'bananas',
-                  exp: F(1),
-                  multiplier: F(1),
-                  known: false,
-                },
-              ],
-            },
+            unit: [
+              {
+                unit: 'bananas',
+                exp: F(1),
+                multiplier: F(1),
+                known: false,
+              },
+            ],
           },
           cells: ['1', '2', '3'],
         },
@@ -51,9 +48,9 @@ describe('tableFromLegacyTableInputElement', () => {
         },
       ],
     };
-    const tableInput: TableInputElement = {
+    const tableInput: DeprecatedTableInputElement = {
       id: 'tableid',
-      type: ELEMENT_TABLE_INPUT,
+      type: DEPRECATED_ELEMENT_TABLE_INPUT,
       tableData,
       children: [{ text: '' }],
     };
@@ -76,41 +73,20 @@ describe('tableFromLegacyTableInputElement', () => {
               type: ELEMENT_TH,
               cellType: {
                 kind: 'number',
-                unit: {
-                  type: 'units',
-                  args: [
-                    {
-                      exp: {
-                        d: 1n,
-                        n: 1n,
-                        s: 1n,
-                      },
-                      known: false,
-                      multiplier: {
-                        d: 1n,
-                        n: 1n,
-                        s: 1n,
-                      },
-                      unit: 'bananas',
-                    },
-                  ],
-                },
+                unit: [
+                  {
+                    exp: F(1),
+                    known: false,
+                    multiplier: F(1),
+                    unit: 'bananas',
+                  },
+                ],
               },
-              children: [
-                {
-                  text: 'firstColumn',
-                },
-              ],
+              children: [{ text: 'firstColumn' }],
             },
             {
-              cellType: {
-                kind: 'string',
-              },
-              children: [
-                {
-                  text: 'secondColumn',
-                },
-              ],
+              cellType: { kind: 'string' },
+              children: [{ text: 'secondColumn' }],
               type: ELEMENT_TH,
             },
             {
@@ -118,11 +94,7 @@ describe('tableFromLegacyTableInputElement', () => {
                 date: 'day',
                 kind: 'date',
               },
-              children: [
-                {
-                  text: 'thirdColumn',
-                },
-              ],
+              children: [{ text: 'thirdColumn' }],
               type: ELEMENT_TH,
             },
           ],
@@ -132,27 +104,15 @@ describe('tableFromLegacyTableInputElement', () => {
           children: [
             {
               type: ELEMENT_TD,
-              children: [
-                {
-                  text: '1',
-                },
-              ],
+              children: [{ text: '1' }],
             },
             {
               type: 'td',
-              children: [
-                {
-                  text: 'str 1',
-                },
-              ],
+              children: [{ text: 'str 1' }],
             },
             {
               type: 'td',
-              children: [
-                {
-                  text: 'date(2020-01-01)',
-                },
-              ],
+              children: [{ text: 'date(2020-01-01)' }],
             },
           ],
           type: ELEMENT_TR,
@@ -161,27 +121,15 @@ describe('tableFromLegacyTableInputElement', () => {
           children: [
             {
               type: ELEMENT_TD,
-              children: [
-                {
-                  text: '2',
-                },
-              ],
+              children: [{ text: '2' }],
             },
             {
               type: ELEMENT_TD,
-              children: [
-                {
-                  text: 'str 2',
-                },
-              ],
+              children: [{ text: 'str 2' }],
             },
             {
               type: 'td',
-              children: [
-                {
-                  text: 'date(2020-02-01)',
-                },
-              ],
+              children: [{ text: 'date(2020-02-01)' }],
             },
           ],
           type: 'tr',
@@ -191,27 +139,15 @@ describe('tableFromLegacyTableInputElement', () => {
           children: [
             {
               type: ELEMENT_TD,
-              children: [
-                {
-                  text: '3',
-                },
-              ],
+              children: [{ text: '3' }],
             },
             {
               type: ELEMENT_TD,
-              children: [
-                {
-                  text: 'str 3',
-                },
-              ],
+              children: [{ text: 'str 3' }],
             },
             {
               type: ELEMENT_TD,
-              children: [
-                {
-                  text: 'date(2020-03-01)',
-                },
-              ],
+              children: [{ text: 'date(2020-03-01)' }],
             },
           ],
         },

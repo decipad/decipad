@@ -22,11 +22,12 @@ import { tokenizer } from '../tokenizer'
 @include "./date.ne"
 @include "./column.ne"
 @include "./table.ne"
+@include "./tiered.ne"
 @include "./select.ne"
+@include "./match.ne"
 @include "./expression.ne"
 @include "./range.ne"
 @include "./sequence.ne"
-@include "./fetch-data.ne"
 @include "./functions.ne"
 
 
@@ -71,6 +72,15 @@ identifier -> %identifier                               {%
                                                         }
                                                         %}
 
+currency     -> %currency                               {%
+                                                        ([currency]) => {
+                                                          return addLoc({
+                                                            type: 'ref',
+                                                            args: [ currency.value ]
+                                                          }, currency)
+                                                        }
+                                                        %}
+
 genericIdentifier -> %identifier                        {%
                                                         (d) => {
                                                           return addArrayLoc({
@@ -80,9 +90,9 @@ genericIdentifier -> %identifier                        {%
                                                         }
                                                         %}
 
-ref          -> identifier                              {%
+ref          -> %identifier                             {%
                                                         (d, _l, reject) => {
-                                                          const name = d[0].name
+                                                          const name = d[0].value
                                                           if (reservedWords.has(name)) {
                                                             return reject
                                                           } else {
@@ -90,6 +100,13 @@ ref          -> identifier                              {%
                                                           }
                                                         }
                                                         %}
+
+
+###############
+### Aliases ###
+###############
+
+equalSign  -> _ ("=" | "is") _                          {% (d) => d[1] %}
 
 
 ###################

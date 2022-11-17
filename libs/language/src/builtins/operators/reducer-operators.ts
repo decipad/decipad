@@ -1,8 +1,7 @@
 /* eslint-disable no-underscore-dangle */
-import Fraction from '@decipad/fraction';
-import { BuiltinSpec } from '../interfaces';
-import { Value, fromJS } from '../../interpreter/Value';
-import { Type } from '../../type';
+import Fraction, { toFraction } from '@decipad/fraction';
+import type { BuiltinSpec } from '../interfaces';
+import { Value, fromJS } from '../../value';
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
@@ -11,7 +10,7 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCardinalities: [2],
     isReducer: true,
     fn: ([nums]: number[][]) => nums.reduce((a, b) => a + b, 0),
-    functor: ([nums]) => nums.reduced().isScalar('number'),
+    functionSignature: 'column<number:R> -> R',
   },
   sum: {
     aliasFor: 'total',
@@ -28,14 +27,10 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
         numbers.reduce<Fraction>(
           (count, elem, index) =>
             bools[index] ? count.add(elem as Fraction) : count,
-          new Fraction(0)
+          toFraction(0)
         )
       );
     },
-    functor: ([numbers, booleans]) =>
-      Type.combine(
-        booleans.reduced().isScalar('boolean'),
-        numbers.reduced().isScalar('number')
-      ),
+    functionSignature: 'column<number:R>, column<boolean> -> R',
   },
 };

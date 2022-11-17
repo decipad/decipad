@@ -1,5 +1,5 @@
-import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 
 /* Basic */
 
@@ -14,6 +14,9 @@ export type User = {
   email?: string | null;
   image?: string | null;
   createdAt?: number | Date;
+  last_login?: number;
+  first_login?: number;
+  hideChecklist?: boolean;
 };
 
 export interface UserInput {
@@ -22,6 +25,9 @@ export interface UserInput {
   image?: string | null;
   provider?: string;
   providerId?: string;
+  last_login?: number;
+  first_login?: number;
+  hideChecklist?: boolean;
 }
 
 export interface GithubUser extends UserInput {
@@ -101,9 +107,19 @@ export type Pad = {
   attachments?: Attachment[];
 };
 
+export type PadSnapshot = {
+  id: ID;
+  snapshotName: string;
+  createdAt?: number | Date;
+  updatedAt?: number | Date;
+  data?: string;
+  version?: string;
+};
+
 export type PadInput = {
   name: string;
   icon?: string;
+  status?: string;
 };
 
 export type VerificationRequest = {
@@ -217,6 +233,9 @@ export interface UserRecord extends TableRecordBase {
   image?: string | null;
   email?: string | null;
   secret?: string;
+  first_login?: number;
+  hideChecklist?: boolean;
+  completeChecklist?: boolean;
 }
 
 export interface UserKeyRecord extends TableRecordBase {
@@ -379,6 +398,7 @@ interface ConnectionRecord extends TableRecordBase {
   secret?: string;
   authorizationType?: string;
   gqlstate?: string;
+  versionName?: string;
 }
 
 export interface ExternalDataSourceRecord extends TableRecordBase {
@@ -386,6 +406,18 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   padId: ID;
   provider: ExternalDataSourceProvider;
   externalId: string;
+}
+
+// User goals
+export interface UserGoalRecord extends TableRecordBase {
+  id: string;
+  user_id: ID;
+  goalName: string;
+  fulfilledAt: number;
+}
+
+export interface GoalFulfilmentInput {
+  goalName: string;
 }
 
 export interface ExternalKeyRecord extends TableRecordBase {
@@ -439,6 +471,7 @@ export interface EnhancedDataTables {
   fileattachments: EnhancedDataTable<FileAttachmentRecord>;
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
+  usergoals: DataTable<UserGoalRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -453,6 +486,7 @@ export interface DataTables extends EnhancedDataTables {
   connections: DataTable<ConnectionRecord>;
   docsync: VersionedDataTable<DocSyncRecord>;
   docsyncupdates: DataTable<DocSyncUpdateRecord>;
+  docsyncsnapshots: DataTable<DocSyncSnapshotRecord>;
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
   superadminactionlogs: DataTable<SuperAdminActionLogRecord>;
@@ -475,7 +509,8 @@ export type ConcreteRecord =
   | VerificationRequestRecord
   | SubscriptionRecord
   | DocSyncRecord
-  | DocSyncUpdateRecord;
+  | DocSyncUpdateRecord
+  | DocSyncSnapshotRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
@@ -494,6 +529,7 @@ export interface DynamoDbQuery {
   FilterExpression?: string;
   Limit?: number;
   Select?: 'COUNT';
+  ConsistentRead?: boolean;
 }
 
 /* Versioned table records */
@@ -510,6 +546,14 @@ export interface DocSyncRecord extends VersionedTableRecord {
 export interface DocSyncUpdateRecord extends TableRecordBase {
   seq: string;
   data: string;
+}
+
+export interface DocSyncSnapshotRecord extends TableRecordBase {
+  docsync_id: ID;
+  snapshotName: string;
+  data: string;
+  updatedAt: number;
+  version: string;
 }
 
 export type AllowListRecord = TableRecordBase;
@@ -551,6 +595,7 @@ export type GraphqlContext = {
   user?: User;
   subscriptionId?: ID;
   connectionId?: ID;
+  snapshotName?: string;
   event: APIGatewayProxyEventV2;
 };
 

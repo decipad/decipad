@@ -1,22 +1,39 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import fetch from 'jest-fetch-mock';
+import { SessionProvider } from 'next-auth/react';
 import { InlineCodeError } from './InlineCodeError';
 
-it('renders error in tooltip', async () => {
-  render(
-    <InlineCodeError
-      type={{
-        kind: 'type-error',
-        errorCause: { errType: 'missing-variable', missingVariable: ['foo'] },
-      }}
-      value={null}
-    />
-  );
+describe('InlineCodeError', () => {
+  beforeAll(() => {
+    fetch.enableMocks();
+  });
 
-  await userEvent.hover(screen.getByTitle(/Warning/i));
+  afterAll(() => {
+    fetch.disableMocks();
+  });
 
-  const docLink = (await screen.findByText(/docs/i)).closest('a')!;
+  it('renders error in tooltip', async () => {
+    render(
+      <SessionProvider>
+        <InlineCodeError
+          type={{
+            kind: 'type-error',
+            errorCause: {
+              errType: 'missing-variable',
+              missingVariable: ['foo'],
+            },
+          }}
+          value={null}
+        />
+      </SessionProvider>
+    );
 
-  expect(screen.getByText(/foo/i)).toBeInTheDocument();
-  expect(docLink.href).toContain('missing-variable');
+    await userEvent.hover(screen.getByTitle(/Warning/i));
+
+    const docLink = (await screen.findByText(/docs/i)).closest('a')!;
+
+    expect(screen.getByText(/foo/i)).toBeInTheDocument();
+    expect(docLink.href).toContain('missing-variable');
+  });
 });

@@ -1,121 +1,63 @@
-import { MyEditor, MyElement, MyNode } from '@decipad/editor-types';
-import { AST, ProgramBlock } from '@decipad/computer';
-import { astNode } from '@decipad/editor-utils';
-import { interactiveElementsByElementType } from './interactiveElements';
-import { ParseError } from './types';
+import { MyEditor, MyElement } from '@decipad/editor-types';
+import type { Computer, Program } from '@decipad/computer';
+import { isElement } from '@udecode/plate';
 
-const getAssignmentBlock = (
-  id: string,
-  name: string,
-  value: AST.Expression
-): AST.Block => {
-  return {
-    type: 'block',
-    id,
-    args: [astNode('assign', astNode('def', name), value)],
-  };
-};
+import * as interactiveLanguageElements from './elements';
+import type { InteractiveLanguageElement } from './types';
 
-const mapChildAsElement = (editor: MyEditor) => (e: MyNode) =>
-  elementToLanguageBlock(editor, e as MyElement);
+const interactiveElementsByType = (() => {
+  const map: Array<[string, InteractiveLanguageElement]> = [];
+  for (const el of Object.values(
+    interactiveLanguageElements
+  ) as InteractiveLanguageElement[]) {
+    for (const t of [el.type].flat()) {
+      map.push([t, el]);
+    }
+  }
+  return new Map<string, InteractiveLanguageElement>(map);
+})();
 
-export interface ElementToLanguageBlockReturn {
-  program: ProgramBlock[];
-  parseErrors: ParseError[];
-}
-
-export const elementToLanguageBlock = (
+/**
+ * Given an element, what are the language expressions, blocks or assignments that it represents?
+ *
+ * The result of this function, called once an element changes, is fed into the computer.
+ */
+export const elementToLanguageBlocks = async (
   editor: MyEditor,
+  computer: Computer,
   element: MyElement
-): ElementToLanguageBlockReturn | null => {
-  const interactiveElement = interactiveElementsByElementType[element.type];
+): Promise<Program | null> => {
+  const interactiveElement = interactiveElementsByType.get(element.type);
   if (!interactiveElement) {
     return null;
   }
 
+  const blocks: Program = [];
   if (interactiveElement.isStructural) {
-    return element.children
-      .map(mapChildAsElement(editor))
-      .reduce<ElementToLanguageBlockReturn>(
-        (
-          result: ElementToLanguageBlockReturn,
-          childResult: ElementToLanguageBlockReturn | null
-        ) => {
-          if (childResult) {
-            const { program, parseErrors } = childResult;
-            // eslint-disable-next-line no-param-reassign
-            result.program = result.program.concat(program).flat();
-            // eslint-disable-next-line no-param-reassign
-            result.parseErrors = result.parseErrors.concat(parseErrors);
-          }
-          return result;
-        },
-        { program: [], parseErrors: [] }
-      );
-  }
-
-  if (interactiveElement.resultsInExpression) {
-    const result = interactiveElement.getExpressionFromElement(editor, element);
-    if (!result) {
-      return null;
+    for (const child of element.children) {
+      if (isElement(child)) {
+        blocks.push(
+          // eslint-disable-next-line no-await-in-loop
+          ...((await elementToLanguageBlocks(editor, computer, child)) ?? [])
+        );
+      }
     }
-    return {
-      program: [
-        {
-          type: 'parsed-block',
-          id: element.id,
-          block: {
-            type: 'block',
-            id: element.id,
-            args: [result.expression],
-          },
-        },
-      ],
-      parseErrors: result.parseErrors ?? [],
-    };
-  }
-
-  // blocks that return (name, element) pairs:
-  if (interactiveElement.resultsInNameAndExpression) {
-    const nameAndExpression =
-      interactiveElement.getNameAndExpressionFromElement(editor, element);
-    if (!nameAndExpression) {
-      return null;
-    }
-    const { name, expression, parseErrors } = nameAndExpression;
-    if (expression) {
-      return {
-        program: [
-          {
-            type: 'parsed-block',
-            id: element.id,
-            block:
-              expression && getAssignmentBlock(element.id, name, expression),
-          },
-        ],
-        parseErrors: parseErrors ?? [],
-      };
-    }
-    return {
-      program: [],
-      parseErrors: parseErrors ?? [],
-    };
   }
 
   // blocks that return unparsed code:
-  if (interactiveElement.resultsInUnparsedBlock) {
-    const unparsedBlock = interactiveElement.getUnparsedBlockFromElement(
-      editor,
-      element
-    );
-    if (!unparsedBlock) {
-      return null;
+  if (interactiveElement.getParsedBlockFromElement) {
+    try {
+      blocks.push(
+        ...(await interactiveElement.getParsedBlockFromElement(
+          editor,
+          computer,
+          element
+        ))
+      );
+    } catch (err) {
+      console.error('Error getting parsed block from element', err);
     }
-    return {
-      program: [unparsedBlock],
-      parseErrors: [],
-    };
   }
 
-  return null;
+  return blocks;
 };

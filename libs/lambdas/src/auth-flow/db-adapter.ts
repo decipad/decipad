@@ -115,43 +115,44 @@ export const adapter = ({ secret }: AdapterOptions): Adapter => {
 
     async linkAccount(account: Account) {
       // already linked, you don't have to do a thing
-      console.log('linkAccount', account);
+      console.log('auth: linkAccount', account);
     },
 
     async unlinkAccount(account: Account) {
-      console.log('unlinkAccount', account);
+      console.log('auth: unlinkAccount', account);
     },
 
     /* Only for username / password */
 
     async getUserByCredentials(credentials: any) {
-      console.log('getUserByCredentials', credentials);
+      console.log('auth: getUserByCredentials', credentials);
       return null;
     },
 
     /* for when not using JWTs */
 
     async createSession(session: any) {
-      console.log('createSession', session);
+      console.log('auth: createSession', session);
       return session;
     },
 
     async getSession() {
+      console.log('auth: getSession');
       return null;
     },
 
     async getSessionAndUser(sessionToken: string) {
-      console.log('getSessionAndUser', sessionToken);
+      console.log('auth: getSessionAndUser', sessionToken);
       return null;
     },
 
     async updateSession(session: any) {
-      console.log('updateSession', { session });
+      console.log('auth: updateSession', { session });
       return null;
     },
 
     async deleteSession(sessionToken: string) {
-      console.log('deleteSession', sessionToken);
+      console.log('auth: deleteSession', sessionToken);
       return null;
     },
 

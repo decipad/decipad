@@ -1,10 +1,8 @@
 /* eslint-disable no-param-reassign */
 import { getDefined } from '@decipad/utils';
 import { Buffer } from 'buffer';
-import * as bc from 'lib0/broadcastchannel';
 import * as decoding from 'lib0/decoding';
 import * as encoding from 'lib0/encoding';
-import * as math from 'lib0/math';
 import * as mutex from 'lib0/mutex';
 import { Observable } from 'lib0/observable';
 import * as time from 'lib0/time';
@@ -16,7 +14,6 @@ import { messageHandlers } from './messageHandlers';
 import {
   messageAwareness,
   MessageHandler,
-  messageQueryAwareness,
   messageSync,
   MessageType,
   TWebSocketProvider,
@@ -31,7 +28,6 @@ export interface WSStatus {
 export interface Options {
   readOnly?: boolean;
   connect?: boolean;
-  connectBc?: boolean;
   awareness?: awarenessProtocol.Awareness;
   params?: Record<string, string>;
   WebSocketPolyfill?: typeof WebSocket;
@@ -50,7 +46,7 @@ interface AwarenessUpdate {
 }
 
 const reconnectTimeoutBase = 1200;
-const maxReconnectTimeout = 2500;
+const maxReconnectTimeout = 5000;
 // @todo - this should depend on awareness.outdatedTime
 const messageReconnectTimeout = 30000;
 const debounceBroadcast = 1000;
@@ -130,20 +126,14 @@ export const readMessage = (
 
 const setupWS = async (provider: TWebSocketProvider) => {
   const scheduleReconnect = () => {
-    // Start with no reconnect timeout and increase timeout by
-    // log10(wsUnsuccessfulReconnects).
-    // The idea is to increase reconnect timeout slowly and have no reconnect
-    // timeout at the beginning (log(1) = 0)
     if (provider.shouldConnect) {
-      setTimeout(
-        setupWS,
-        math.min(
-          math.log10(provider.wsUnsuccessfulReconnects + 1) *
-            reconnectTimeoutBase,
-          maxReconnectTimeout
-        ),
-        provider
+      const timeout = Math.min(
+        Math.random() *
+          provider.wsUnsuccessfulReconnects *
+          reconnectTimeoutBase,
+        maxReconnectTimeout
       );
+      setTimeout(setupWS, timeout, provider);
     }
   };
 
@@ -180,7 +170,7 @@ const setupWS = async (provider: TWebSocketProvider) => {
         provider.wsLastMessageReceived = time.getUnixTime();
         try {
           const encoder = readMessage(provider, event.data, true, true);
-          if (encoder && encoding.length(encoder) > 1) {
+          if (!provider.readOnly && encoder && encoding.length(encoder) > 1) {
             const message = encoding.toUint8Array(encoder);
             provider.send(message);
           }
@@ -263,7 +253,7 @@ const setupWS = async (provider: TWebSocketProvider) => {
 };
 
 const broadcastMessage = (provider: WebsocketProvider, buf: Uint8Array) => {
-  if (provider.destroyed) {
+  if (provider.destroyed || provider.readOnly) {
     return;
   }
   if (provider.wsconnected) {
@@ -278,11 +268,6 @@ const broadcastMessage = (provider: WebsocketProvider, buf: Uint8Array) => {
       }
     }
   }
-  if (provider.bcconnected) {
-    provider.mux(() => {
-      bc.publish(getDefined(provider.bcChannel), buf);
-    });
-  }
 };
 
 class WebsocketProvider
@@ -294,8 +279,6 @@ class WebsocketProvider
   beforeConnect: Options['beforeConnect'];
   _WS: typeof WebSocket;
   awareness: awarenessProtocol.Awareness;
-  willConnectBc: boolean;
-  bcChannel?: string;
   url?: string;
   readOnly: boolean;
   shouldConnect: boolean;
@@ -303,7 +286,6 @@ class WebsocketProvider
   ws: WebSocket | undefined;
   wsconnected = false;
   wsconnecting = false;
-  bcconnected = false;
   wsLastMessageReceived = 0;
   wsUnsuccessfulReconnects = 0;
   messageHandlers: MessageHandler[];
@@ -330,7 +312,6 @@ class WebsocketProvider
     const {
       readOnly = false,
       connect = true,
-      connectBc = true,
       awareness,
       WebSocketPolyfill = WebSocket,
       resyncInterval = -1,
@@ -339,7 +320,6 @@ class WebsocketProvider
       onError,
     } = options;
 
-    // ensure that url is always ends with /
     this.readOnly = readOnly;
     this.doc = doc;
     this.protocol = protocol;
@@ -357,7 +337,6 @@ class WebsocketProvider
     this.messageHandlers = messageHandlers.slice();
     this.mux = mutex.createMutex();
     this.shouldConnect = connect;
-    this.willConnectBc = connectBc;
 
     if (resyncInterval > 0) {
       this._resyncInterval = setInterval(() => {
@@ -380,9 +359,13 @@ class WebsocketProvider
       }, resyncInterval);
     }
 
+    if ('addEventListener' in global) {
+      global.addEventListener('online', this._onOfflineOnlineStatusChange);
+      global.addEventListener('offline', this._onOfflineOnlineStatusChange);
+    }
+
     this._updateHandler = this._updateHandler.bind(this);
     this._beforeUnloadHandler = this._beforeUnloadHandler.bind(this);
-    this._bcSubscriber = this._bcSubscriber.bind(this);
     this._awarenessUpdateHandler = this._awarenessUpdateHandler.bind(this);
 
     if (!this.readOnly) {
@@ -405,6 +388,7 @@ class WebsocketProvider
       ) {
         // no message received in a long time - not even your own awareness
         // updates (which are updated every 15 seconds)
+        this.shouldConnect = true;
         this.ws?.close();
       }
     }, messageReconnectTimeout / 10);
@@ -414,10 +398,15 @@ class WebsocketProvider
     }
   }
 
-  set serverUrl(serverUrl: string) {
-    const url = new URL(serverUrl).href;
-    this.bcChannel = url;
-    this.url = url;
+  set serverUrl(serverUrl: string | undefined) {
+    if (serverUrl) {
+      const url = new URL(serverUrl).href;
+      this.url = url;
+    }
+  }
+
+  get serverUrl(): string | undefined {
+    return this.url;
   }
 
   send(message: Uint8Array): void {
@@ -426,17 +415,8 @@ class WebsocketProvider
     }
   }
 
-  private _bcSubscriber(data: ArrayBuffer) {
-    this.mux(() => {
-      const encoder = readMessage(this, new Uint8Array(data), false);
-      if (encoder && encoding.length(encoder) > 1) {
-        bc.publish(getDefined(this.bcChannel), encoding.toUint8Array(encoder));
-      }
-    });
-  }
-
   private _updateHandler(update: Uint8Array, origin: unknown) {
-    if (origin !== this && !this.readOnly) {
+    if (origin !== this && !this.readOnly && this.wsconnected) {
       this.outUpdates.push(update);
       this.debouncedBroadcastUpdateMessage();
     }
@@ -485,6 +465,20 @@ class WebsocketProvider
     );
   }
 
+  private _onOfflineOnlineStatusChange = () => {
+    // if the navigator turns offline, we need to close the websocket so that
+    // we know the messages are not being able to be sent
+    if (!navigator.onLine && this.ws && (this.ws.CONNECTING || this.ws?.OPEN)) {
+      this.shouldConnect = true;
+      try {
+        this.ws.close();
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.warn('Error closing websocket:', err);
+      }
+    }
+  };
+
   get synced(): boolean {
     return this._synced;
   }
@@ -518,77 +512,20 @@ class WebsocketProvider
     }
 
     this.doc.off('update', this._updateHandler);
+
+    if ('removeEventListener' in global) {
+      global.removeEventListener('online', this._onOfflineOnlineStatusChange);
+      global.removeEventListener('offline', this._onOfflineOnlineStatusChange);
+    }
+
     super.destroy();
   }
 
-  connectBc(): void {
-    if (!this.bcconnected) {
-      bc.subscribe(getDefined(this.bcChannel), this._bcSubscriber);
-      this.bcconnected = true;
-    }
-    // send sync step1 to bc
-    this.mux(() => {
-      // write sync step 1
-      const encoderSync = encoding.createEncoder();
-      encoding.writeVarUint(encoderSync, messageSync);
-      syncProtocol.writeSyncStep1(encoderSync, this.doc);
-      bc.publish(
-        getDefined(this.bcChannel),
-        encoding.toUint8Array(encoderSync)
-      );
-      // broadcast local state
-      const encoderState = encoding.createEncoder();
-      encoding.writeVarUint(encoderState, messageSync);
-      syncProtocol.writeSyncStep2(encoderState, this.doc);
-      bc.publish(
-        getDefined(this.bcChannel),
-        encoding.toUint8Array(encoderState)
-      );
-      // write queryAwareness
-      const encoderAwarenessQuery = encoding.createEncoder();
-      encoding.writeVarUint(encoderAwarenessQuery, messageQueryAwareness);
-      bc.publish(
-        getDefined(this.bcChannel),
-        encoding.toUint8Array(encoderAwarenessQuery)
-      );
-      // broadcast local awareness state
-      const encoderAwarenessState = encoding.createEncoder();
-      encoding.writeVarUint(encoderAwarenessState, messageAwareness);
-      encoding.writeVarUint8Array(
-        encoderAwarenessState,
-        awarenessProtocol.encodeAwarenessUpdate(this.awareness, [
-          this.doc.clientID,
-        ])
-      );
-      bc.publish(
-        getDefined(this.bcChannel),
-        encoding.toUint8Array(encoderAwarenessState)
-      );
-    });
-  }
-
-  disconnectBc(): void {
-    // broadcast message with local awareness state set to null (indicating disconnect)
-    const encoder = encoding.createEncoder();
-    encoding.writeVarUint(encoder, messageAwareness);
-    encoding.writeVarUint8Array(
-      encoder,
-      awarenessProtocol.encodeAwarenessUpdate(
-        this.awareness,
-        [this.doc.clientID],
-        new Map()
-      )
-    );
-    broadcastMessage(this, encoding.toUint8Array(encoder));
-    if (this.bcconnected) {
-      bc.unsubscribe(getDefined(this.bcChannel), this._bcSubscriber);
-      this.bcconnected = false;
-    }
-  }
-
   disconnect(): void {
+    if (this.wsconnected) {
+      this.broadcastPendingUpdateMessages();
+    }
     this.shouldConnect = false;
-    this.disconnectBc();
     if (this.ws != null) {
       try {
         this.ws.close();
@@ -607,9 +544,6 @@ class WebsocketProvider
     this.shouldConnect = true;
     if (!this.wsconnected && !this.ws) {
       await setupWS(this);
-      if (this.willConnectBc) {
-        this.connectBc();
-      }
     }
   }
 }

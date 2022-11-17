@@ -10,12 +10,10 @@ import {
   MyEditor,
 } from '@decipad/editor-types';
 import { F } from '@decipad/editor-utils';
-import { prettyPrintAST } from '@decipad/computer';
+import { Computer, prettyPrintAST } from '@decipad/computer';
 import { createPlateEditor } from '@udecode/plate';
-import {
-  formulaSourceToColumn,
-  getTableAstNodeFromTableElement,
-} from './getTableAstNodeFromTableElement';
+import { getTableAstNodeFromTableElement } from './getTableAstNodeFromTableElement';
+import { formulaSourceToColumnAssign } from './formulaSourceToColumnAssign';
 
 expect.addSnapshotSerializer({
   test: (node) => typeof node?.type === 'string' && Array.isArray(node.args),
@@ -24,7 +22,7 @@ expect.addSnapshotSerializer({
 
 describe('getTableAstNodeFromTableElement', () => {
   const editor = createPlateEditor() as MyEditor;
-  it('converts table element into table AST node', () => {
+  it('converts table element into table AST node', async () => {
     const node: TableElement = {
       id: 'table1',
       type: ELEMENT_TABLE,
@@ -50,17 +48,14 @@ describe('getTableAstNodeFromTableElement', () => {
               type: ELEMENT_TH,
               cellType: {
                 kind: 'number',
-                unit: {
-                  type: 'units',
-                  args: [
-                    {
-                      unit: 'bananas',
-                      exp: F(1),
-                      multiplier: F(1),
-                      known: false,
-                    },
-                  ],
-                },
+                unit: [
+                  {
+                    unit: 'bananas',
+                    exp: F(1),
+                    multiplier: F(1),
+                    known: false,
+                  },
+                ],
               },
               children: [{ text: 'column1' }],
             },
@@ -96,7 +91,7 @@ describe('getTableAstNodeFromTableElement', () => {
             {
               type: ELEMENT_TD,
               id: 'td13',
-              children: [{ text: 'date(2022-01-01)' }],
+              children: [{ text: '2022-01-01' }],
             },
           ],
         },
@@ -117,7 +112,7 @@ describe('getTableAstNodeFromTableElement', () => {
             {
               type: ELEMENT_TD,
               id: 'td23',
-              children: [{ text: 'date(2022-02-01)' }],
+              children: [{ text: '2022-02-01' }],
             },
           ],
         },
@@ -138,23 +133,41 @@ describe('getTableAstNodeFromTableElement', () => {
             {
               type: ELEMENT_TD,
               id: 'td33',
-              children: [{ text: 'date(2022-03-01)' }],
+              children: [{ text: '2022-03-01' }],
             },
           ],
         },
       ],
     };
 
-    expect(getTableAstNodeFromTableElement(editor, node).expression)
-      .toMatchInlineSnapshot(`
-        (table
-          column1 (column (implicit* 1 (ref banana)) (implicit* 2 (ref banana)) (implicit* 3 (ref banana)))
-          column2 (column "string 1" "string 2" "string 3")
-          column3 (column (date year 2020 month 1 day 1) (date year 2020 month 1 day 1) (date year 2020 month 1 day 1)))
-      `);
+    const result = await getTableAstNodeFromTableElement(
+      editor,
+      new Computer(),
+      node
+    );
+
+    expect(result.columnAssigns).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "blockId": "th1",
+          "column": (table-column-assign (tablepartialdef tableVariableName) (coldef column1) (column (implicit* 1 (ref bananas)) (implicit* 2 (ref bananas)) (implicit* 3 (ref bananas)))),
+          "errors": Array [],
+        },
+        Object {
+          "blockId": "th2",
+          "column": (table-column-assign (tablepartialdef tableVariableName) (coldef column2) (column "string 1" "string 2" "string 3")),
+          "errors": Array [],
+        },
+        Object {
+          "blockId": "th3",
+          "column": (table-column-assign (tablepartialdef tableVariableName) (coldef column3) (column (date year 2022 month 1 day 1) (date year 2022 month 2 day 1) (date year 2022 month 3 day 1))),
+          "errors": Array [],
+        },
+      ]
+    `);
   });
 
-  it('converts table formulas correctly', () => {
+  it('converts table formulas correctly', async () => {
     const node: TableElement = {
       id: 'table1',
       type: ELEMENT_TABLE,
@@ -215,19 +228,38 @@ describe('getTableAstNodeFromTableElement', () => {
       ],
     };
 
-    expect(getTableAstNodeFromTableElement(editor, node).expression)
-      .toMatchInlineSnapshot(`
-        (table
-          column1 (column "Hello")
-          column2 (+ 1 1))
-      `);
+    expect(
+      (await getTableAstNodeFromTableElement(editor, new Computer(), node))
+        .columnAssigns
+    ).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "blockId": "th1",
+          "column": (table-column-assign (tablepartialdef tableVariableName) (coldef column1) (column "Hello")),
+          "errors": Array [],
+        },
+        Object {
+          "blockId": "formula",
+          "column": (table-column-assign (tablepartialdef tableVariableName) (coldef column2) (+ 1 1)),
+          "errors": Array [],
+        },
+      ]
+    `);
   });
 });
 
 describe('formulaSourceToColumn', () => {
   it('catches parse errors', () => {
     expect(
-      formulaSourceToColumn('syntax //--// error', 3)
-    ).toMatchInlineSnapshot(`(column 0 0 0)`);
+      formulaSourceToColumnAssign(
+        'columnName',
+        'blockId',
+        'syntax //--// error'
+      ).errors[0]
+    ).toMatchObject({
+      error: {
+        token: { text: '/' },
+      },
+    });
   });
 });

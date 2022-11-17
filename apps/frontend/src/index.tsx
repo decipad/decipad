@@ -2,10 +2,10 @@ import { lazy, StrictMode, Suspense } from 'react';
 // React 18
 // import { createRoot } from 'react-dom/client';
 import { render } from 'react-dom';
-import { GlobalStyles } from '@decipad/ui';
-import { Loading } from './meta/Loading';
+import { GlobalStyles, LoadingLogo } from '@decipad/ui';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
+import { serviceWorker } from './serviceWorker';
 
 suppressWarnings();
 
@@ -16,7 +16,7 @@ const AppWithMeta = lazy(
 const AppLoader: React.FC = () => {
   return (
     <GlobalStyles>
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<LoadingLogo />}>
         <AppWithMeta />
       </Suspense>
     </GlobalStyles>
@@ -42,3 +42,5 @@ if (container) {
 // to log results (for example: reportWebVitals(console.log))
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
 reportWebVitals();
+
+serviceWorker();

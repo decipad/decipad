@@ -16,9 +16,6 @@ export default {
       control: { min: 0 },
     },
   },
-  parameters: {
-    chromatic: { viewports: [320, 1280] },
-  },
 } as Meta;
 
 export const Normal: Story<typeof args> = ({ numberOfNotebooks }) => (
@@ -35,7 +32,8 @@ export const Normal: Story<typeof args> = ({ numberOfNotebooks }) => (
           name: `Notebook ${i + 1}`,
           description: 'A really cool notebook',
           icon: 'Rocket',
-          iconColor: 'Catskill',
+          iconColor: 'Sulu',
+          status: 'To Do',
         }))}
     />
   </DndProvider>

@@ -4,6 +4,7 @@ import {
   ELEMENT_TH,
   ELEMENT_TR,
   MyEditor,
+  MyValue,
   TableCellElement,
   TableCellType,
   TableElement,
@@ -11,17 +12,20 @@ import {
   TableHeaderRowElement,
   TableRowElement,
 } from '@decipad/editor-types';
-import { withPath } from '@decipad/editor-utils';
+import { useElementMutatorCallback, withPath } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
 import {
-  deleteText,
+  findNodePath,
   getNodeChildren,
   getNodeEntry,
   hasNode,
   insertNodes,
+  InsertNodesOptions,
   insertText,
   moveNodes,
+  removeNodes,
+  setNodes,
   withoutNormalizing,
 } from '@udecode/plate';
 import { Path } from 'slate';
@@ -35,14 +39,30 @@ export interface TableActions {
     columnIndex: number,
     newColumnType: TableCellType
   ) => void;
+  onSetCollapsed: (collapsed: boolean) => void;
+  onChangeColumnAggregation: (
+    columnIndex: number,
+    newColumnAggregation: string | undefined
+  ) => void;
   onAddColumn: () => void;
   onRemoveColumn: (columnId: string) => void;
   onAddRow: () => void;
   onRemoveRow: (rowIndex: string) => void;
   onMoveColumn: (fromColumnIndex: number, toColumnIndex: number) => void;
+  onSaveIcon: (icon: unknown) => void;
+  onSaveColor: (color: unknown) => void;
 }
 
-export const addColumn = (editor: MyEditor, tablePath: Path) => {
+export const addColumn = (
+  editor: MyEditor,
+  {
+    tablePath,
+    cellType = { kind: 'anything' },
+  }: {
+    tablePath: Path;
+    cellType?: TableCellType;
+  }
+) => {
   const headerRowPath = [...tablePath, 1];
   const headerRowEntry = getNodeEntry<TableHeaderRowElement>(
     editor,
@@ -61,7 +81,7 @@ export const addColumn = (editor: MyEditor, tablePath: Path) => {
       {
         id: nanoid(),
         type: ELEMENT_TH,
-        cellType: { kind: 'string' },
+        cellType,
         children: [{ text: columnName }],
       },
       {
@@ -75,7 +95,6 @@ export const addColumn = (editor: MyEditor, tablePath: Path) => {
         {
           id: nanoid(),
           type: ELEMENT_TD,
-          cellType: { kind: 'string' },
           children: [{ text: '' }],
         },
         {
@@ -86,7 +105,11 @@ export const addColumn = (editor: MyEditor, tablePath: Path) => {
   });
 };
 
-export const addRow = (editor: MyEditor, tablePath: Path) => {
+export const addRow = (
+  editor: MyEditor,
+  tablePath: Path,
+  options?: InsertNodesOptions<MyValue>
+) => {
   const headerRowPath = [...tablePath, 1];
   const [table] = getNodeEntry(editor, tablePath);
   const elementCount = (table as TableElement).children.length;
@@ -106,8 +129,30 @@ export const addRow = (editor: MyEditor, tablePath: Path) => {
     type: ELEMENT_TR,
     children: emptyCells,
   };
+  // @ts-ignore
   insertNodes<TableRowElement>(editor, newRow, {
     at: [...tablePath, elementCount],
+    ...options,
+  });
+};
+
+export const addRowFromCell = (
+  editor: MyEditor,
+  {
+    cellElement,
+    offset = 0,
+  }: { cellElement: TableCellElement; offset?: number }
+) => {
+  const cellPath = findNodePath(editor, cellElement);
+  if (!cellPath) return;
+
+  const rowPath = cellPath.slice(0, cellPath.length - 1);
+  const rowIndex = rowPath[rowPath.length - 1];
+  const tablePath = rowPath.slice(0, rowPath.length - 1);
+
+  addRow(editor, tablePath, {
+    at: [...tablePath, rowIndex + offset],
+    select: true,
   });
 };
 
@@ -117,7 +162,9 @@ export const useTableActions = (
 ): TableActions => {
   const onDelete = useCallback(() => {
     withPath(editor, element, (path) => {
-      deleteText(editor, { at: path });
+      withoutNormalizing(editor, () => {
+        removeNodes(editor, { at: path });
+      });
     });
   }, [editor, element]);
 
@@ -138,7 +185,29 @@ export const useTableActions = (
   const onChangeColumnType = useCallback(
     (columnIndex: number, cellType: TableCellType) => {
       withPath(editor, element, (path) => {
-        changeColumnType(editor, path, cellType, columnIndex);
+        withoutNormalizing(editor, () => {
+          changeColumnType(editor, path, cellType, columnIndex);
+        });
+      });
+    },
+    [editor, element]
+  );
+
+  const onChangeColumnAggregation = useCallback(
+    (columnIndex: number, aggregation: string | undefined) => {
+      withPath(editor, element, (path) => {
+        const columnHeaderPath = [...path, 1, columnIndex];
+        if (hasNode(editor, columnHeaderPath)) {
+          withoutNormalizing(editor, () => {
+            setNodes<TableHeaderElement>(
+              editor,
+              { aggregation },
+              {
+                at: columnHeaderPath,
+              }
+            );
+          });
+        }
       });
     },
     [editor, element]
@@ -146,9 +215,22 @@ export const useTableActions = (
 
   const onAddColumn = useCallback(() => {
     withPath(editor, element, (path) => {
-      addColumn(editor, path);
+      withoutNormalizing(editor, () => {
+        addColumn(editor, {
+          tablePath: path,
+        });
+      });
     });
   }, [editor, element]);
+
+  const onSetCollapsed = useElementMutatorCallback(
+    editor,
+    element,
+    'isCollapsed'
+  );
+
+  const onSaveIcon = useElementMutatorCallback(editor, element, 'icon');
+  const onSaveColor = useElementMutatorCallback(editor, element, 'color');
 
   const onRemoveColumn = useCallback(
     (columnHeaderId: string) => {
@@ -169,7 +251,7 @@ export const useTableActions = (
                 return;
               }
               const cellToDeletePath = [...childPath, columnIndex];
-              deleteText(editor, {
+              removeNodes(editor, {
                 at: cellToDeletePath,
               });
             });
@@ -182,7 +264,9 @@ export const useTableActions = (
 
   const onAddRow = useCallback(() => {
     withPath(editor, element, (path) => {
-      addRow(editor, path);
+      withoutNormalizing(editor, () => {
+        addRow(editor, path);
+      });
     });
   }, [editor, element]);
 
@@ -194,7 +278,9 @@ export const useTableActions = (
         const rowIndex = rows.findIndex((row) => row.id === id);
         const rowPath = [...path, rowIndex];
         if (hasNode(editor, rowPath)) {
-          deleteText(editor, { at: rowPath });
+          withoutNormalizing(editor, () => {
+            removeNodes(editor, { at: rowPath });
+          });
         }
       });
     },
@@ -229,10 +315,14 @@ export const useTableActions = (
     onDelete,
     onChangeColumnName,
     onChangeColumnType,
+    onChangeColumnAggregation,
     onAddColumn,
     onRemoveColumn,
     onAddRow,
     onRemoveRow,
     onMoveColumn,
+    onSetCollapsed,
+    onSaveIcon,
+    onSaveColor,
   };
 };

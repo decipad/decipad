@@ -78,19 +78,20 @@
         "backendtypes"
       ]
     },
-    "docs": {
-      "tags": [],
-      "implicitDependencies": ["ui", "language", "computer", "react-contexts"]
+    "backend-analytics": {
+      "tags": []
     },
     "backend-test-sandbox": {
+      "tags": []
+    },
+    "backend-trace": {
       "tags": []
     },
     "backendtypes": {
       "tags": []
     },
-    "client-e2e": {
-      "tags": [],
-      "implicitDependencies": ["frontend", "backend", "config"]
+    "client-config": {
+      "tags": []
     },
     "client-events": {
       "tags": []
@@ -101,6 +102,10 @@
     "discord-customerservice-lambda": {
       "tags": []
     },
+    "docs": {
+      "tags": [],
+      "implicitDependencies": ["ui", "language", "computer", "react-contexts"]
+    },
     "docsync": {
       "tags": []
     },
@@ -109,6 +114,10 @@
     },
     "dynamodb-lock": {
       "tags": []
+    },
+    "e2e": {
+      "tags": [],
+      "implicitDependencies": ["frontend", "backend", "config"]
     },
     "editor": {
       "tags": []
@@ -152,6 +161,9 @@
     "fnqueue": {
       "tags": []
     },
+    "format": {
+      "tags": []
+    },
     "fraction": {
       "tags": []
     },
@@ -162,6 +174,9 @@
       "tags": []
     },
     "graphqlserver": {
+      "tags": []
+    },
+    "import": {
       "tags": []
     },
     "initial-workspace": {
@@ -176,6 +191,9 @@
     "language": {
       "tags": []
     },
+    "live-connect": {
+      "tags": []
+    },
     "meta": {
       "tags": []
     },
@@ -188,6 +206,9 @@
     "notebook-state": {
       "tags": []
     },
+    "parse": {
+      "tags": []
+    },
     "queries": {
       "tags": []
     },
@@ -195,6 +216,9 @@
       "tags": []
     },
     "react-utils": {
+      "tags": []
+    },
+    "repl": {
       "tags": []
     },
     "routing": {

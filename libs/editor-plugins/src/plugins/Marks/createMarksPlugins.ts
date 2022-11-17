@@ -12,7 +12,9 @@ import {
   WithRequired,
 } from '@udecode/plate';
 import { MyPlatePlugin } from '@decipad/editor-types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { createMagicNumberPlugin } from '../MagicNumber';
+import { createInlineNumberPlugin } from '../MagicNumber/createInlineNumberPlugin';
 
 export type StrictPlugin = WithRequired<
   MyPlatePlugin,
@@ -62,6 +64,15 @@ const magicNumberPlugin = () =>
     createMagicNumberPlugin() as StrictPlugin
   );
 
+const valueBubblePlugin = () =>
+  !isFlagEnabled('INLINE_BUBBLES')
+    ? []
+    : [
+        withHotkeyRestrictedToAllowedBlocks(
+          createInlineNumberPlugin() as StrictPlugin
+        ),
+      ];
+
 export const createMarksPlugins = (): StrictPlugin[] => [
   boldPlugin(),
   italicPlugin(),
@@ -70,4 +81,5 @@ export const createMarksPlugins = (): StrictPlugin[] => [
   strikethroughPlugin(),
   highlightPlugin(),
   magicNumberPlugin(),
+  ...valueBubblePlugin(),
 ];

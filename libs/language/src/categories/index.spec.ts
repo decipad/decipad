@@ -3,7 +3,7 @@ import { build as t } from '../type';
 import { inferCategories } from '.';
 import { Realm } from '../interpreter';
 import { Context, makeContext } from '..';
-import { fromJS } from '../interpreter/Value';
+import { fromJS } from '../value';
 
 let testRealm: Realm;
 let testContext: Context;
@@ -23,10 +23,13 @@ beforeEach(async () => {
 
 it('infers sets', async () => {
   expect(
-    (
-      await inferCategories(testContext, categories('Name', col(1, 2)))
-    ).toString()
-  ).toMatchInlineSnapshot(`"<number> x 2 (Name)"`);
+    await inferCategories(testContext, categories('Name', col(1, 2)))
+  ).toMatchObject({
+    columnSize: 2,
+    cellType: {
+      type: 'number',
+    },
+  });
 
   expect(testContext.stack.get('Name')).toBeDefined();
 });

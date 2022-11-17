@@ -1,18 +1,23 @@
 import { ComponentProps, ReactNode } from 'react';
 import { noop } from '@decipad/utils';
-import { isEnabled } from '@decipad/feature-flags';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { tokenRules } from '@decipad/language';
-import { MenuItem, MenuSeparator } from '../../atoms';
+import { CellValueType } from '@decipad/editor-types';
+import { MenuItem, MenuSeparator, TriggerMenuItem } from '../../atoms';
 import { InputMenuItem, MenuList } from '../../molecules';
+import { Calendar, Number as NumberIcon, Shapes, Text } from '../../icons';
+import { getDateType, getNumberType, getStringType } from '../../utils';
 
 type VariableEditorMenuProps = {
   readonly onCopy?: () => void;
   readonly onDelete?: () => void;
+  readonly type?: CellValueType;
+  readonly onChangeType?: (type: CellValueType | undefined) => void;
   readonly trigger: ReactNode;
 } & (
   | {
       // By marking this variant as optional, when not provided it will be assumed as the default.
-      readonly variant?: 'expression';
+      readonly variant?: 'expression' | 'toggle' | 'date';
       readonly onChangeMax?: never;
       readonly onChangeMin?: never;
       readonly onChangeStep?: never;
@@ -29,6 +34,15 @@ type VariableEditorMenuProps = {
       readonly min?: string;
       readonly step?: string;
     }
+  | {
+      readonly variant?: 'display';
+      readonly onChangeMax?: never;
+      readonly onChangeMin?: never;
+      readonly onChangeStep?: never;
+      readonly max?: never;
+      readonly min?: never;
+      readonly step?: never;
+    }
 );
 
 export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
@@ -37,59 +51,129 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
   onChangeStep,
   onCopy = noop,
   onDelete = noop,
+  type,
+  onChangeType = noop,
   max,
   min,
   step,
   trigger,
   variant = 'expression',
-}) => (
-  <MenuList root dropdown trigger={trigger}>
-    {variant === 'slider' && [
-      <InputMenuItem
-        error={
-          max != null && min != null && Number(min) > Number(max)
-            ? `Must be lower than ${max}`
-            : undefined
-        }
-        key="min"
-        label="Minimum"
-        onChange={onChangeMin}
-        pattern={tokenRules.main.number.source}
-        value={min}
-      />,
-      <InputMenuItem
-        error={
-          max != null && min != null && Number(max) < Number(min)
-            ? `Must be bigger than ${min}`
-            : undefined
-        }
-        key="max"
-        label="Maximum"
-        onChange={onChangeMax}
-        pattern={tokenRules.main.number.source}
-        value={max}
-      />,
-      <InputMenuItem
-        error={
-          max != null && min != null && step != null
-            ? Math.abs(Number(min) - Number(max)) < Number(step)
-              ? `Must be lower than ${Math.abs(Number(min) - Number(max))}`
-              : Number(step) <= 0
-              ? 'Must be bigger than 0'
+}) => {
+  return (
+    <MenuList root dropdown trigger={trigger}>
+      {variant === 'slider' && [
+        <InputMenuItem
+          error={
+            max != null && min != null && Number(min) > Number(max)
+              ? `Must be lower than ${max}`
               : undefined
-            : undefined
-        }
-        key="step"
-        label="Step"
-        onChange={onChangeStep}
-        pattern={tokenRules.main.number.source}
-        value={step}
-      />,
-      <MenuSeparator key="sep" />,
-    ]}
-    {isEnabled('INPUT_COPY') && <MenuItem onSelect={onCopy}>Copy</MenuItem>}
-    <MenuItem onSelect={onDelete}>
-      <div css={{ minWidth: '165px' }}>Delete</div>
-    </MenuItem>
-  </MenuList>
-);
+          }
+          key="min"
+          label="Minimum"
+          onChange={onChangeMin}
+          pattern={tokenRules.main.number.match.source}
+          value={min}
+        />,
+        <InputMenuItem
+          error={
+            max != null && min != null && Number(max) < Number(min)
+              ? `Must be bigger than ${min}`
+              : undefined
+          }
+          key="max"
+          label="Maximum"
+          onChange={onChangeMax}
+          pattern={tokenRules.main.number.match.source}
+          value={max}
+        />,
+        <InputMenuItem
+          error={
+            max != null && min != null && step != null
+              ? Math.abs(Number(min) - Number(max)) < Number(step)
+                ? `Must be lower than ${Math.abs(Number(min) - Number(max))}`
+                : Number(step) <= 0
+                ? 'Must be bigger than 0'
+                : undefined
+              : undefined
+          }
+          key="step"
+          label="Step"
+          onChange={onChangeStep}
+          pattern={tokenRules.main.number.match.source}
+          value={step}
+        />,
+        <MenuSeparator key="sep" />,
+      ]}
+      {variant === 'expression' ? (
+        <MenuList
+          itemTrigger={
+            <TriggerMenuItem icon={<Shapes />}>
+              <div css={{ minWidth: '132px' }}>Change type</div>
+            </TriggerMenuItem>
+          }
+        >
+          <MenuItem
+            icon={<NumberIcon />}
+            onSelect={() => onChangeType(getNumberType())}
+            selected={type?.kind === 'number' && type.unit == null}
+          >
+            Number
+          </MenuItem>
+          <MenuItem
+            icon={<Text />}
+            onSelect={() => onChangeType(getStringType())}
+            selected={type?.kind === 'string'}
+          >
+            Text
+          </MenuItem>
+        </MenuList>
+      ) : (
+        variant === 'date' && (
+          <MenuList
+            itemTrigger={
+              <TriggerMenuItem icon={<Shapes />}>
+                <div css={{ minWidth: '132px' }}>Change type</div>
+              </TriggerMenuItem>
+            }
+          >
+            <MenuItem
+              icon={<Calendar />}
+              onSelect={() => onChangeType(getDateType('year'))}
+              selected={type?.kind === 'date' && type.date === 'year'}
+            >
+              Year
+            </MenuItem>
+            <MenuItem
+              icon={<Calendar />}
+              onSelect={() => onChangeType(getDateType('month'))}
+              selected={type?.kind === 'date' && type.date === 'month'}
+            >
+              Month
+            </MenuItem>
+            <MenuItem
+              icon={<Calendar />}
+              onSelect={() => onChangeType(getDateType('day'))}
+              selected={type?.kind === 'date' && type.date === 'day'}
+            >
+              Day
+            </MenuItem>
+            <MenuItem
+              icon={<Calendar />}
+              onSelect={() => onChangeType(getDateType('minute'))}
+              selected={type?.kind === 'date' && type.date === 'minute'}
+            >
+              Time
+            </MenuItem>
+          </MenuList>
+        )
+      )}
+      {isFlagEnabled('INPUT_COPY') && (
+        <MenuItem onSelect={onCopy}>Copy</MenuItem>
+      )}
+
+      <MenuItem onSelect={onDelete}>
+        <div css={{ minWidth: '165px' }}>Delete</div>
+      </MenuItem>
+    </MenuList>
+  );
+};

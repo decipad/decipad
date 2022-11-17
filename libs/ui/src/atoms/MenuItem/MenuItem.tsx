@@ -1,4 +1,4 @@
-import { ComponentProps, FC, ReactNode } from 'react';
+import { ComponentProps, FC, ReactNode, useCallback } from 'react';
 import { css } from '@emotion/react';
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
 import { menu } from '../../styles';
@@ -15,29 +15,55 @@ const childrenWrapperStyles = css({
 export interface MenuItemProps {
   readonly children: ReactNode;
   readonly icon?: ReactNode;
+  readonly disabled?: boolean;
   readonly onPointerMove?: ComponentProps<
     typeof RadixDropdownMenu.Item
   >['onPointerMove'];
+  readonly onFocus?: ComponentProps<typeof RadixDropdownMenu.Item>['onFocus'];
   readonly onSelect?: () => void;
   readonly selected?: boolean;
+  readonly itemAlignment?: 'left' | 'right' | 'center';
 }
 
 export const MenuItem: FC<MenuItemProps> = ({
   children,
   icon,
   onPointerMove,
+  onFocus,
   onSelect,
   selected,
+  disabled,
+  itemAlignment,
 }) => {
+  const onSelectItem = useCallback(
+    (event: Event) => {
+      event.stopPropagation();
+      if (onSelect) {
+        onSelect();
+      }
+    },
+    [onSelect]
+  );
   return (
     <RadixDropdownMenu.Item
-      css={menu.itemStyles}
-      onSelect={onSelect}
+      css={disabled ? menu.itemDisabledStyles : menu.itemStyles}
+      onSelect={onSelectItem}
       data-selected={selected}
       onPointerMove={onPointerMove}
+      onFocus={onFocus}
+      disabled={disabled}
     >
       {icon != null && <span css={iconWrapperStyles}>{icon}</span>}
-      <span css={childrenWrapperStyles}>{children}</span>
+      <span
+        css={[
+          childrenWrapperStyles,
+          itemAlignment && {
+            textAlign: itemAlignment,
+          },
+        ]}
+      >
+        {children}
+      </span>
     </RadixDropdownMenu.Item>
   );
 };

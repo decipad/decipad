@@ -1,24 +1,24 @@
 ---
-sidebar_position: 5
+sidebar_position: 0
+hide_table_of_contents: false
+sidebar_class_name: start-icon
 ---
 
-# Meet Decipad
+# Start Here
 
-![image](https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png)
+Decipad is an interactive notebook where you can create and explain calculations, empowering you to make better decisions with numbers.
 
-Decipad is an interactive notebook where you can gather information, build models and bring data-driven ideas to life.
+## Who is Decipad for?
 
-Our journey of reimagining how people interact with data and numbers just began! You may run into bugs 🐞, glitches ⚡️ and missing features 🧐. Help us along our adventures! Share your findings with our team on our [Discord](https://discord.gg/XQTbStHH) channel or use the Feedback button on Decipad.
+- **Curious minds** who want to understand and explain numbers in their day-to-day life.
+- **Entrepreneurs**, ops, and other business-minded people that explore and explain numbers in their day-to-day work.
 
-## What can I build on Decipad?
+## We Are Just Starting
 
-Right now only simple use cases are possible on our editor, we are looking forward to expanding our features alongside our community.
+These are Decipad’s early days, and your feedback is essential to us!
 
-For examples of what is possible and inspiration [click here](/examples/).
+Decipad is being built on the web by a small group of tinkerer's alongside the community, and you are now part of it. We believe that crunching numbers is easier together, so join us and other decimates on our journey.
 
----
+## How Can I Start?
 
-# Learn More:
-
-- [Notebooks 101](/notebooks)
-- [Explore Numbers and Data](/notebooks/explore-numbers-and-data)
+- [Create your first Notebook](/docs/quick-start/notebooks.md)

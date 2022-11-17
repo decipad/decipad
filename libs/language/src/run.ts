@@ -1,29 +1,29 @@
 import { AnyMapping } from '@decipad/utils';
-import { AST, InjectableExternalData, isExpression, Type } from '.';
+import { AST, isExpression, Type } from '.';
 import { Context, inferBlock, makeContext } from './infer';
 import { Realm, run } from './interpreter';
 import { parseBlock } from './parser';
-import { OneResult, validateResult } from './result';
+import { OneResult, Result, validateResult } from './result';
 
-export const parseOneBlock = (source: string): AST.Block => {
-  const parsed = parseBlock({ id: 'block-id', source });
+export const parseBlockOrThrow = (source: string): AST.Block => {
+  const parsed = parseBlock(source);
 
-  if (parsed.errors.length > 0) {
-    throw new TypeError(parsed.errors[0].message);
+  if (parsed.error) {
+    throw new TypeError(parsed.error.message);
   }
 
-  return parsed.solutions[0];
+  return parsed.solution;
 };
 
-export const parseOneStatement = (source: string): AST.Statement => {
-  const block = parseOneBlock(source);
+export const parseStatementOrThrow = (source: string): AST.Statement => {
+  const block = parseBlockOrThrow(source);
   const item = block.args[0];
 
   return item;
 };
 
-export const parseOneExpression = (source: string): AST.Expression => {
-  const block = parseOneBlock(source);
+export const parseExpressionOrThrow = (source: string): AST.Expression => {
+  const block = parseBlockOrThrow(source);
   const item = block.args[0];
   if (!isExpression(item)) {
     throw new TypeError('Expected expression');
@@ -32,7 +32,7 @@ export const parseOneExpression = (source: string): AST.Expression => {
 };
 
 interface RunAstOptions {
-  externalData?: AnyMapping<InjectableExternalData>;
+  externalData?: AnyMapping<Result>;
   ctx?: Context;
   throwOnError?: boolean;
 }
@@ -54,7 +54,7 @@ export const runAST = async (
 
   const erroredType = type.errorCause != null ? type : null;
   if (erroredType && throwOnError) {
-    throw new TypeError(type.errorCause?.message || 'Type error');
+    throw new TypeError(`Type error: ${JSON.stringify(erroredType)}`);
   }
 
   const [value] = await run([block], [0], new Realm(ctx));
@@ -64,10 +64,7 @@ export const runAST = async (
   return { type, value };
 };
 
-export const runCode = async (
-  source: string,
-  { externalData }: { externalData?: AnyMapping<InjectableExternalData> } = {}
-) => {
-  const block = parseOneBlock(source);
-  return runAST(block, { externalData });
+export const runCode = async (source: string, opts: RunAstOptions = {}) => {
+  const block = parseBlockOrThrow(source);
+  return runAST(block, opts);
 };

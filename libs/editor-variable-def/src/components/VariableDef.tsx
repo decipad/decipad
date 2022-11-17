@@ -1,36 +1,52 @@
-import { DraggableBlock } from '@decipad/editor-components';
 import {
-  ELEMENT_CAPTION,
-  ELEMENT_EXPRESSION,
+  DraggableBlock,
+  useTextTypeInference,
+} from '@decipad/editor-components';
+import {
+  ELEMENT_DISPLAY,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
-  useTEditorState,
-  VariableDefinitionElement,
+  useTEditorRef,
   VariableSliderElement,
 } from '@decipad/editor-types';
 import {
-  insertNodeIntoColumns,
+  hasLayoutAncestor,
+  assertElementType,
   safeDelete,
   useElementMutatorCallback,
+  wrapIntoColumns,
+  mutateText,
+  useNodePath,
 } from '@decipad/editor-utils';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { organisms } from '@decipad/ui';
-import { findNodePath, PlateEditor, serializeHtml } from '@udecode/plate';
+import {
+  useEditorStylesContext,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
+import { VariableEditor } from '@decipad/ui';
+import {
+  findNode,
+  findNodePath,
+  moveNodes,
+  getNodeString,
+  PlateEditor,
+  serializeHtml,
+} from '@udecode/plate';
 import copy from 'copy-to-clipboard';
+import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { useCallback, useState } from 'react';
+import { ComponentProps, useCallback, useState } from 'react';
+import { Editor, Path } from 'slate';
+import { VariableEditorContextProvider } from './VariableEditorContext';
 
 export const VariableDef: PlateComponent = ({
   attributes,
   element,
   children,
 }) => {
+  assertElementType(element, ELEMENT_VARIABLE_DEF);
   const [deleted, setDeleted] = useState(false);
-  if (element?.type !== ELEMENT_VARIABLE_DEF) {
-    throw new Error(`VariableDef is meant to render variable def elements`);
-  }
 
-  const editor = useTEditorState();
+  const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
 
   const onDelete = useCallback(() => {
@@ -45,30 +61,6 @@ export const VariableDef: PlateComponent = ({
     copy(serializeHtml(editor as PlateEditor, { nodes: [element] }), {
       format: 'text/html',
     });
-  }, [editor, element]);
-
-  const onAdd = useCallback(() => {
-    const at = findNodePath(editor, element);
-    if (at) {
-      insertNodeIntoColumns(
-        editor,
-        {
-          type: ELEMENT_VARIABLE_DEF,
-          variant: element.variant,
-          children: [
-            {
-              type: ELEMENT_CAPTION,
-              children: [{ text: '' }],
-            },
-            {
-              type: ELEMENT_EXPRESSION,
-              children: [{ text: '' }],
-            },
-          ],
-        } as VariableDefinitionElement,
-        at
-      );
-    }
   }, [editor, element]);
 
   // Slider
@@ -88,29 +80,103 @@ export const VariableDef: PlateComponent = ({
     'step'
   );
 
+  const inferredType = useTextTypeInference(element);
+
+  const onChangeType = useElementMutatorCallback(
+    editor,
+    element,
+    'coerceToType'
+  );
+
+  const onChangeValue = useCallback(
+    (value: string | undefined) => {
+      const path = findNodePath(editor, element.children[1]);
+      if (path) {
+        mutateText(editor, path)(value?.toString() ?? '');
+      }
+    },
+    [editor, element]
+  );
+
+  const path = useNodePath(element);
+  const isHorizontal = !deleted && path && hasLayoutAncestor(editor, path);
+
+  const getAxis = useCallback<
+    NonNullable<ComponentProps<typeof DraggableBlock>['getAxis']>
+  >(
+    (_, monitor) => ({
+      horizontal:
+        monitor.getItemType() === ELEMENT_VARIABLE_DEF ||
+        monitor.getItemType() === ELEMENT_DISPLAY,
+      vertical: !isHorizontal,
+    }),
+    [isHorizontal]
+  );
+
+  const onDrop = useCallback<
+    NonNullable<ComponentProps<typeof DraggableBlock>['onDrop']>
+  >(
+    (item, _, direction) => {
+      if (!path || (direction !== 'left' && direction !== 'right')) {
+        return defaultMoveNode(editor, item, element.id, direction);
+      }
+
+      Editor.withoutNormalizing(editor as Editor, () => {
+        const dragPath = findNode(editor, {
+          at: [],
+          match: { id: item.id },
+        })?.[1];
+        let dropPath: Path = [];
+
+        if (isHorizontal) {
+          if (direction === 'left') {
+            dropPath = path;
+          }
+          if (direction === 'right') {
+            dropPath = Path.next(path);
+          }
+        } else {
+          dropPath = [...path, direction === 'left' ? 0 : 1];
+          wrapIntoColumns(editor, path);
+        }
+
+        moveNodes(editor, { at: dragPath, to: dropPath });
+      });
+    },
+    [editor, element.id, isHorizontal, path]
+  );
+
+  const { color: defaultColor } = useEditorStylesContext();
+
   if (deleted) {
     return <></>;
   }
-
-  const { color } = element.children[0];
+  const { color = defaultColor } = element.children[0];
 
   return (
-    <div
-      {...attributes}
+    <DraggableBlock
+      blockKind="interactive"
+      element={element}
+      onDelete={onDelete}
+      accept={
+        isHorizontal ? [ELEMENT_VARIABLE_DEF, ELEMENT_DISPLAY] : undefined
+      }
+      getAxis={getAxis}
+      onDrop={onDrop}
       contentEditable={true}
       suppressContentEditableWarning
       id={element.id}
+      {...attributes}
     >
-      <DraggableBlock
-        blockKind="interactive"
-        element={element}
-        onDelete={onDelete}
+      <VariableEditorContextProvider
+        value={{
+          color: color as AvailableSwatchColor,
+        }}
       >
-        <organisms.VariableEditor
+        <VariableEditor
           variant={element.variant}
           onDelete={onDelete}
           onCopy={onCopy}
-          onAdd={onAdd}
           onChangeMax={onChangeMax}
           onChangeMin={onChangeMin}
           onChangeStep={onChangeStep}
@@ -125,10 +191,14 @@ export const VariableDef: PlateComponent = ({
           }
           color={color as AvailableSwatchColor}
           readOnly={readOnly}
+          type={element.coerceToType ?? inferredType}
+          onChangeType={onChangeType}
+          value={getNodeString(element.children[1])}
+          onChangeValue={onChangeValue}
         >
           {children}
-        </organisms.VariableEditor>
-      </DraggableBlock>
-    </div>
+        </VariableEditor>
+      </VariableEditorContextProvider>
+    </DraggableBlock>
   );
 };

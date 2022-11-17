@@ -1,15 +1,17 @@
 import { ReactEditor } from 'slate-react';
-import { LoadingFilter } from '@decipad/ui';
+import { EditorLayout, LoadingFilter } from '@decipad/ui';
 import {
   ComputerContextProvider,
   EditorChangeContextProvider,
   EditorReadOnlyContext,
-  ResultsContext,
   useComputer,
+  useEditorUserInteractionsContext,
 } from '@decipad/react-contexts';
 import { Plate, createPlateEditor } from '@udecode/plate';
-import { FC, useCallback, useMemo, useState } from 'react';
+import { FC, useCallback, useContext, useMemo, useState, useRef } from 'react';
 import { MyValue } from '@decipad/editor-types';
+import { NumberCatalog } from '@decipad/editor-components';
+import { ClientEventsContext } from '@decipad/client-events';
 import { Subject } from 'rxjs';
 import { Tooltip } from './components';
 import * as configuration from './configuration';
@@ -17,14 +19,23 @@ import { emptyNotebook, introNotebook } from './exampleNotebooks';
 import { POPULATE_PLAYGROUND } from './utils/storage';
 import { useWriteLock } from './utils/useWriteLock';
 
-const NO_DOC_SYNC_EDITOR_ID = 'nodocsynceditorid';
-
 export const NoDocSyncEditorInternal: FC = () => {
   const computer = useComputer();
+  const events = useContext(ClientEventsContext);
+
+  const interactions = useEditorUserInteractionsContext();
+
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const editorPlugins = useMemo(
-    () => configuration.plugins(computer),
-    [computer]
+    () =>
+      configuration.plugins({
+        computer,
+        readOnly: false,
+        events,
+        interactions,
+      }),
+    [computer, events, interactions]
   );
 
   const [editor] = useState(() =>
@@ -33,20 +44,22 @@ export const NoDocSyncEditorInternal: FC = () => {
 
   const [changeSubject] = useState(() => new Subject<undefined>());
   const onChange = useCallback(() => {
-    changeSubject.next(undefined);
+    // Make sure all components have been updated with the new change.
+    setTimeout(() => {
+      changeSubject.next(undefined);
+    });
   }, [changeSubject]);
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
 
   return (
-    <ResultsContext.Provider value={computer.results.asObservable()}>
-      <EditorChangeContextProvider changeSubject={changeSubject}>
-        <EditorReadOnlyContext.Provider
-          value={{ readOnly: isWritingLocked, lockWriting }}
-        >
-          <LoadingFilter loading={isWritingLocked}>
+    <EditorChangeContextProvider changeSubject={changeSubject}>
+      <EditorReadOnlyContext.Provider
+        value={{ readOnly: isWritingLocked, lockWriting }}
+      >
+        <LoadingFilter loading={isWritingLocked}>
+          <EditorLayout ref={containerRef}>
             <Plate<MyValue>
-              id={NO_DOC_SYNC_EDITOR_ID}
               editor={editor}
               onChange={onChange}
               initialValue={
@@ -58,12 +71,13 @@ export const NoDocSyncEditorInternal: FC = () => {
                 readOnly: isWritingLocked,
               }}
             >
+              <NumberCatalog />
               <Tooltip />
             </Plate>
-          </LoadingFilter>
-        </EditorReadOnlyContext.Provider>
-      </EditorChangeContextProvider>
-    </ResultsContext.Provider>
+          </EditorLayout>
+        </LoadingFilter>
+      </EditorReadOnlyContext.Provider>
+    </EditorChangeContextProvider>
   );
 };
 

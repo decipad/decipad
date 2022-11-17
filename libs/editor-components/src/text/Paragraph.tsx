@@ -1,9 +1,26 @@
-import { PlateComponent, useTEditorState } from '@decipad/editor-types';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { atoms } from '@decipad/ui';
+import { MyEditor, MyElement, PlateComponent } from '@decipad/editor-types';
+import { getRangeSafe } from '@decipad/editor-utils';
+import {
+  useEditorChangeState,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
+import { Paragraph as UIParagraph, ParagraphPlaceholder } from '@decipad/ui';
 import { isElementEmpty, isSelectionExpanded } from '@udecode/plate';
-import { useSelected } from 'slate-react';
+import { Range } from 'slate';
+import { ReactEditor } from 'slate-react';
 import { DraggableBlock } from '../block-management';
+
+const isSelected = (editor: MyEditor, element: MyElement) => {
+  if (!editor.selection) {
+    return false;
+  }
+  const path = ReactEditor.findPath(editor as ReactEditor, element);
+  if (!path) {
+    return false;
+  }
+  const range = getRangeSafe(editor, path);
+  return !!(range && Range.intersection(range, editor.selection));
+};
 
 export const Paragraph: PlateComponent = ({
   attributes,
@@ -14,27 +31,29 @@ export const Paragraph: PlateComponent = ({
     throw new Error('Paragraph is not a leaf');
   }
 
-  const editor = useTEditorState();
   const readOnly = useIsEditorReadOnly();
 
-  const selected = useSelected();
+  // Performance improvement as opposed to use something like `useTEditorState()`.
+  // We couldn't use `useTEditorRef()` because we need the paragraph to re-render
+  // when the amount of editor children change.
+  const showPlaceHolder = useEditorChangeState(
+    (editor) =>
+      (editor.children.length === 2 && isElementEmpty(editor, element)) ||
+      (isElementEmpty(editor, element) &&
+        isSelected(editor, element) &&
+        !isSelectionExpanded(editor)),
+    false,
+    {
+      debounceTimeMs: 0,
+    }
+  );
+
+  const placeholder =
+    readOnly || !showPlaceHolder ? undefined : <ParagraphPlaceholder />;
 
   return (
-    <div {...attributes}>
-      <DraggableBlock blockKind="paragraph" element={element}>
-        <atoms.Paragraph
-          placeholder={
-            isElementEmpty(editor, element) &&
-            selected &&
-            !isSelectionExpanded(editor) &&
-            !readOnly
-              ? 'Type “/” for commands or write text'
-              : undefined
-          }
-        >
-          {children}
-        </atoms.Paragraph>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock blockKind="paragraph" element={element} {...attributes}>
+      <UIParagraph placeholder={placeholder}>{children}</UIParagraph>
+    </DraggableBlock>
   );
 };

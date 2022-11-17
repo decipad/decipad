@@ -1,6 +1,6 @@
 import { BuiltinSpec } from '../interfaces';
 import { Type, build as t, InferError } from '../../type';
-import { compare } from '../../interpreter/compare-values';
+import { compare } from '../../value';
 
 const cmpFunctor = ([left, right]: Type[]): Type => {
   if (left.type === 'boolean') {
@@ -14,20 +14,24 @@ export const comparisonOperators: Record<string, BuiltinSpec> = {
     argCount: 2,
     fn: ([a, b]) => compare(a, b) < 0,
     functor: cmpFunctor,
+    operatorKind: 'infix',
   },
   '>': {
     argCount: 2,
     fn: ([a, b]) => compare(a, b) > 0,
     functor: cmpFunctor,
+    operatorKind: 'infix',
   },
   '<=': {
     argCount: 2,
     fn: ([a, b]) => compare(a, b) <= 0,
     functor: cmpFunctor,
+    operatorKind: 'infix',
   },
   '>=': {
     argCount: 2,
     fn: ([a, b]) => compare(a, b) >= 0,
     functor: cmpFunctor,
+    operatorKind: 'infix',
   },
 };

@@ -1,32 +1,22 @@
-import { useReadOnly, useSelected } from 'slate-react';
-import {
-  getTableGridAbove,
-  selectedCellsAtom,
-  useEditorRef,
-} from '@udecode/plate';
-import { useAtom } from 'jotai';
+import { useSelected } from 'slate-react';
+import { getTableGridAbove, useEditorRef } from '@udecode/plate';
 import { useEffect } from 'react';
 import { dequal } from 'dequal';
-import { tableScope } from './Table';
+import { useTableStore } from '../../contexts/tableStore';
 
 export const useSelectedCells = () => {
-  const readOnly = useReadOnly();
   const selected = useSelected();
   const editor = useEditorRef();
 
-  const [selectedCells, setSelectedCells] = useAtom(
-    selectedCellsAtom,
-    tableScope
-  );
+  const [selectedCells, setSelectedCells] = useTableStore().use.selectedCells();
 
   useEffect(() => {
-    if (!selected || readOnly) setSelectedCells(null);
-  }, [selected, editor, setSelectedCells, readOnly]);
+    if (!selected) setSelectedCells(null);
+  }, [selected, editor, setSelectedCells]);
 
   useEffect(() => {
-    if (readOnly) return;
-
     const cellEntries = getTableGridAbove(editor, { format: 'cell' });
+
     if (cellEntries.length > 1) {
       const cells = cellEntries.map((entry) => entry[0]);
 
@@ -36,5 +26,5 @@ export const useSelectedCells = () => {
     } else if (selectedCells) {
       setSelectedCells(null);
     }
-  }, [editor, editor.selection, readOnly, selectedCells, setSelectedCells]);
+  }, [editor, editor.selection, selectedCells, setSelectedCells]);
 };

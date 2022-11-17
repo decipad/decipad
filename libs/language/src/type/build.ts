@@ -1,19 +1,26 @@
+import { toFraction } from '@decipad/fraction';
+import { getDefined } from '@decipad/utils';
 import produce from 'immer';
-import Fraction from '@decipad/fraction';
-import { AST, Time } from '..';
-import { InferError, Type, PrimitiveTypeName } from '.';
-import { getDefined } from '../utils';
-import { Unit, Units, units } from './unit-type';
+import { InferError, PrimitiveTypeName, Type } from '.';
+import type { AST, Time } from '..';
 import { timeUnitFromUnit } from '../date';
+import { Unit } from './unit-type';
 
 const primitive = (type: PrimitiveTypeName) =>
   produce(new Type(), (t) => {
     t.type = type;
   });
 
-export const number = (unit: Units | Unit[] | null = null) =>
+export const number = (
+  unit: Unit[] | null = null,
+  numberFormat: AST.NumberFormat | null = undefined
+) =>
   produce(primitive('number'), (t) => {
-    t.unit = Array.isArray(unit) ? units(...unit) : unit;
+    if (unit != null && numberFormat != null) {
+      throw new Error('Cannot specify both unit and numberFormat');
+    }
+    t.unit = unit?.length ? unit : null;
+    t.numberFormat = numberFormat ?? null;
   });
 
 export const string = () => primitive('string');
@@ -32,34 +39,27 @@ export const date = (specificity: Time.Specificity) =>
 
 export const timeQuantity = (timeUnits: (Unit | string)[]) =>
   produce(primitive('number'), (numberType) => {
-    numberType.unit = {
-      type: 'units',
-      args: timeUnits.map((unit) => ({
-        unit: timeUnitFromUnit(unit),
-        exp: new Fraction(1),
-        multiplier: new Fraction(1),
-        known: true,
-      })),
-    };
+    numberType.unit = timeUnits.map((unit) => ({
+      unit: timeUnitFromUnit(unit),
+      exp: toFraction(1),
+      multiplier: toFraction(1),
+      known: true,
+    }));
   });
 
 interface BuildTableArgs {
   indexName?: string | null;
-  length: number | 'unknown';
   columnTypes: Type[];
   columnNames: string[];
 }
 
-// TODO: use produce
 export const table = ({
   indexName,
-  length,
   columnTypes,
   columnNames,
 }: BuildTableArgs) => {
   const tableT = produce(new Type(), (t) => {
     t.indexName = indexName ?? null;
-    t.tableLength = length;
     t.columnTypes = columnTypes;
     t.columnNames = columnNames;
   });
@@ -89,14 +89,14 @@ export const row = (cells: Type[], cellNames: string[]) => {
 
 export const column = (
   cellType: Type,
-  columnSize: number | 'unknown',
+  columnSize?: number | 'unknown',
   indexedBy?: string | null,
   atParentIndex?: number | null
 ) => {
   const colT = produce(new Type(), (t) => {
     t.indexedBy = indexedBy ?? null;
     t.cellType = cellType;
-    t.columnSize = columnSize;
+    t.columnSize = columnSize ?? 'unknown';
     t.atParentIndex = atParentIndex ?? null;
   });
 
@@ -107,14 +107,24 @@ export const column = (
   }
 };
 
-export const functionPlaceholder = () =>
+export const functionPlaceholder = (
+  name: string,
+  argCount: number | undefined
+) =>
   produce(new Type(), (fType) => {
     fType.functionness = true;
+    fType.functionName = name;
+    fType.functionArgCount = argCount;
   });
 
 export const nothing = () =>
-  produce(new Type(), (fType) => {
-    fType.nothingness = true;
+  produce(new Type(), (nothingType) => {
+    nothingType.nothingness = true;
+  });
+
+export const anything = () =>
+  produce(new Type(), (anyType) => {
+    anyType.anythingness = true;
   });
 
 export const impossible = (

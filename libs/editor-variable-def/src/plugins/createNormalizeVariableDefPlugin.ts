@@ -15,7 +15,7 @@ import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { insertNodes, removeNodes, setNodes } from '@udecode/plate';
 import { isElementOfType } from '@decipad/editor-utils';
 
-const allowableVariant = new Set(['expression', 'slider']);
+const allowableVariant = new Set(['expression', 'slider', 'toggle', 'date']);
 
 const normalize =
   (editor: MyEditor) =>
@@ -50,10 +50,7 @@ const normalize =
       return true;
     }
 
-    if (
-      node.children.length < 2 &&
-      (node.variant === 'expression' || node.variant === 'slider')
-    ) {
+    if (node.children.length < 2) {
       insertNodes<ExpressionElement>(
         editor,
         {
@@ -66,10 +63,7 @@ const normalize =
       return true;
     }
 
-    if (
-      node.children[1].type !== ELEMENT_EXPRESSION &&
-      (node.variant === 'expression' || node.variant === 'slider')
-    ) {
+    if (node.children[1].type !== ELEMENT_EXPRESSION) {
       removeNodes(editor, {
         at: [...path, 1],
       });
@@ -108,7 +102,14 @@ const normalize =
 export const createNormalizeVariableDefPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_VARIABLE_DEF_PLUGIN',
   elementType: ELEMENT_VARIABLE_DEF,
-  acceptableElementProperties: ['variant', 'max', 'min', 'step', 'value'],
   acceptableSubElements: [ELEMENT_CAPTION, ELEMENT_EXPRESSION, ELEMENT_SLIDER],
+  acceptableElementProperties: [
+    'variant',
+    'max',
+    'min',
+    'step',
+    'value',
+    'coerceToType',
+  ],
   plugin: normalize,
 });

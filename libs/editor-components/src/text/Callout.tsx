@@ -1,39 +1,36 @@
 import {
   ELEMENT_CALLOUT,
   PlateComponent,
-  useTEditorState,
+  useTEditorRef,
 } from '@decipad/editor-types';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
-import { atoms } from '@decipad/ui';
+import {
+  assertElementType,
+  useElementMutatorCallback,
+} from '@decipad/editor-utils';
+import { useEditorStylesContext } from '@decipad/react-contexts';
+import { Callout as UICallout } from '@decipad/ui';
 import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
 import { DraggableBlock } from '../block-management';
 
 export const Callout: PlateComponent = ({ attributes, children, element }) => {
-  if (!element) {
-    throw new Error('Callout is not a leaf');
-  }
+  assertElementType(element, ELEMENT_CALLOUT);
 
-  if (element?.type !== ELEMENT_CALLOUT) {
-    throw new Error(`This should be a callout element, not ${element?.type}.`);
-  }
-
-  const editor = useTEditorState();
+  const editor = useTEditorRef();
 
   const saveIcon = useElementMutatorCallback(editor, element, 'icon');
   const saveColor = useElementMutatorCallback(editor, element, 'color');
+  const { color: defaultColor } = useEditorStylesContext();
 
   return (
-    <div {...attributes}>
-      <DraggableBlock blockKind="callout" element={element}>
-        <atoms.Callout
-          icon={element.icon as UserIconKey}
-          color={element.color as AvailableSwatchColor}
-          saveIcon={saveIcon}
-          saveColor={saveColor}
-        >
-          {children}
-        </atoms.Callout>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock blockKind="callout" element={element} {...attributes}>
+      <UICallout
+        icon={element.icon as UserIconKey}
+        color={(element.color ?? defaultColor) as AvailableSwatchColor}
+        saveIcon={saveIcon}
+        saveColor={saveColor}
+      >
+        {children}
+      </UICallout>
+    </DraggableBlock>
   );
 };

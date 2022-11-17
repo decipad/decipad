@@ -4,6 +4,7 @@ decipad-backend
 @sandbox
 useAws false
 no-hydrate true
+livereload false
 
 @sandbox-startup
 node scripts/sandbox_seed_db.js
@@ -31,9 +32,10 @@ get /api/externaldatasources/:id/auth
 get /api/externaldatasources/callback
 get /api/externaldatasources/:id/data
 get /api/pads/:padid/attachments/:attachmentid
-get /api/pads/:padid/export
+any /api/pads/:padid/export
 post /api/discord
 get /api/ws
+get /api/import/url
 
 @static
 folder public
@@ -49,6 +51,7 @@ users
   email String
   secret String
   encrypt true
+  hide_checklist Boolean
 
 userprofiles
   user_id *String
@@ -198,6 +201,12 @@ docsyncupdates
   id *String
   seq **String
 
+docsyncsnapshots
+  id *String
+  docsync_id String
+  name String
+  data String
+
 allowlist
   id *String
 
@@ -207,6 +216,11 @@ superadminusers
 superadminactionlogs
   id *String
   expiresAt TTL
+
+usergoals
+  id *String # /user/:id/goal/#tag
+  user_id String
+  fulfilledAt Number
 
 @tables-indexes
 users
@@ -324,6 +338,19 @@ fileattachments
 externaldatasourcekeys
   resource_uri *String
   name byResource
+
+usergoals
+  user_id *String
+  name byUserId
+
+docsyncsnapshots
+  docsync_id *String
+  name byDocsyncId
+
+docsyncsnapshots
+  docsync_id *String
+  snapshotName **String
+  name byDocsyncIdAndSnapshotName
 
 @queues
 sendemail

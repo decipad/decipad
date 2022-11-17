@@ -1,9 +1,15 @@
-import { useRouteParams, workspaces, notebooks } from '@decipad/routing';
+import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
-import { Dashboard, NotebookListPlaceholder } from '@decipad/ui';
+import {
+  Dashboard,
+  DashboardSidebarPlaceholder,
+  NotebookListPlaceholder,
+  TopbarPlaceholder,
+} from '@decipad/ui';
+import { TColorStatus } from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
-import { FC, lazy, useMemo } from 'react';
+import { FC, lazy, useCallback, useMemo, useState } from 'react';
 import { Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { loadNotebooks } from '../../App';
 import {
@@ -15,8 +21,10 @@ import {
   useGetWorkspacesQuery,
   useImportNotebookMutation,
   useRenameWorkspaceMutation,
+  useUpdateNotebookStatusMutation,
 } from '../../graphql';
-import { ErrorPage, Frame } from '../../meta';
+import { ErrorPage, Frame, LazyRoute } from '../../meta';
+import { exportNotebook } from '../../utils/exportNotebook';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
 
 const loadTopbar = () =>
@@ -39,6 +47,8 @@ const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
 // prefetch
 loadTopbar().then(loadNotebookList).then(loadSidebar);
 
+const workspaceCtaDismissKey = 'workspace-cta-dismiss';
+
 const Workspace: FC = () => {
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
   const navigate = useNavigate();
@@ -53,6 +63,21 @@ const Workspace: FC = () => {
   const createWorkspace = useCreateWorkspaceMutation()[1];
   const renameWorkspace = useRenameWorkspaceMutation()[1];
   const deleteWorkspace = useDeleteWorkspaceMutation()[1];
+  const changeNotebookStatus = useUpdateNotebookStatusMutation()[1];
+
+  const signoutCallback = useCallback(() => {
+    // Checklist show is stored in db, no longer needed on logout.
+    // Because after any refresh it persists.
+    signOut();
+  }, []);
+
+  const [ctaDismissed, setCtaDismissed] = useState(
+    () => global.localStorage.getItem(workspaceCtaDismissKey) === '1'
+  );
+  const onCTADismiss = useCallback(() => {
+    global.localStorage.setItem(workspaceCtaDismissKey, '1');
+    setCtaDismissed(true);
+  }, []);
 
   const { data: workspaceData } = result;
 
@@ -72,18 +97,17 @@ const Workspace: FC = () => {
     currentWorkspace?.pads?.items,
     (item) => -Date.parse(item.createdAt)
   ).map((notebook) => {
-    const { newIcon, newIconColor, ok } = parseIconColorFromIdentifier(
-      notebook?.icon
-    );
+    const { icon = 'Rocket', iconColor = 'Catskill' } =
+      parseIconColorFromIdentifier(notebook?.icon);
+    const status: string = notebook?.status || 'No Status';
 
-    const icon = ok && newIcon ? newIcon : 'Rocket';
-    const iconColor = ok && newIconColor ? newIconColor : 'Catskill';
     return {
       ...notebook,
       icon,
       iconColor,
-      exportHref: `/api/pads/${notebook.id}/export`,
-      exportFileName: `notebook-${notebook.id}.json`,
+      status: status as TColorStatus,
+      onExport: exportNotebook(notebook.id),
+      creationDate: new Date(notebook.createdAt),
     };
   });
 
@@ -95,7 +119,7 @@ const Workspace: FC = () => {
     try {
       const { data: createdNotebookData, error } = await createNotebook({
         workspaceId,
-        name: '',
+        name: 'My notebook title',
       });
       if (error) {
         console.error('Failed to create notebook. Error:', error);
@@ -119,10 +143,14 @@ const Workspace: FC = () => {
       <Route
         path="/"
         element={
-          <Frame Heading="h1" title={currentWorkspace.name}>
+          <LazyRoute title={currentWorkspace.name}>
             <Dashboard
               sidebar={
-                <Frame Heading="h1" title={null}>
+                <Frame
+                  Heading="h1"
+                  title={null}
+                  suspenseFallback={<DashboardSidebarPlaceholder />}
+                >
                   <Sidebar
                     Heading="h1"
                     activeWorkspace={{
@@ -141,6 +169,11 @@ const Workspace: FC = () => {
                     onCreateWorkspace={() =>
                       navigate(currentWorkspaceRoute.createNew({}).$)
                     }
+                    onEditWorkspace={(id) => {
+                      navigate(
+                        workspaces({}).workspace({ workspaceId: id }).edit({}).$
+                      );
+                    }}
                     onPointerEnter={() =>
                       loadEditWorkspaceModal().then(loadCreateWorkspaceModal)
                     }
@@ -148,13 +181,17 @@ const Workspace: FC = () => {
                 </Frame>
               }
               topbar={
-                <Frame Heading="h1" title={null}>
+                <Frame
+                  Heading="h1"
+                  title={null}
+                  suspenseFallback={<TopbarPlaceholder />}
+                >
                   <Topbar
                     name={session.user.name || 'Me'}
                     email={session.user.email || 'me@example.com'}
                     numberOfNotebooks={currentWorkspace.pads.items.length}
                     onCreateNotebook={handleCreateNotebook}
-                    onLogout={signOut}
+                    onLogout={signoutCallback}
                     onPointerEnter={loadNotebooks}
                   />
                 </Frame>
@@ -187,19 +224,30 @@ const Workspace: FC = () => {
                         toast('Failed to duplicate notebook.', 'error');
                       })
                     }
+                    onChangeStatus={(id, status: TColorStatus) => {
+                      changeNotebookStatus({
+                        id,
+                        status,
+                      }).catch((err) => {
+                        console.error('Failed to change status. Error:', err);
+                        toast('Failed to change notebook status', 'error');
+                      });
+                    }}
                     onImport={(source) =>
                       importNotebook({ workspaceId, source }).catch((err) => {
                         console.error('Failed to import notebook. Error:', err);
                         toast('Failed to import notebook.', 'error');
                       })
                     }
+                    onCTADismiss={onCTADismiss}
+                    showCTA={!ctaDismissed}
                     onPointerEnter={loadNotebooks}
                   />
                 </Frame>
               }
             />
             <Outlet />
-          </Frame>
+          </LazyRoute>
         }
       >
         <Route

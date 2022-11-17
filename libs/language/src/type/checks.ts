@@ -1,10 +1,11 @@
 import { dequal } from 'dequal';
-
-import type { Time } from '..';
-import { equalOrUnknown, getDefined, zip } from '../utils';
 import { PrimitiveTypeName, Type } from '.';
+import type { Time } from '..';
+import { equalOrUnknown, zip } from '../utils';
 import * as t from './build';
 import { InferError } from './InferError';
+import { propagatePercentage } from './percentages';
+import { Unit } from './unit-type';
 import {
   combineUnits,
   inverseExponent,
@@ -14,7 +15,6 @@ import {
   setUnit,
   timeUnits,
 } from './units';
-import { Units, units } from './unit-type';
 
 const checker = <Args extends unknown[]>(
   fn: (...args: Args) => Type
@@ -36,16 +36,20 @@ export const isScalar = checker((me: Type, type: PrimitiveTypeName) => {
   }
 });
 
-export const sameUnitsAs = checker((me: Type, other: Type) => {
-  if (!matchUnitArrays(me.unit, other.unit)) {
-    return me.withErrorCause(InferError.expectedUnit(other.unit, me.unit));
-  }
-  return me;
-});
+const sameNumbernessAs = (me: Type, other: Type) => {
+  me = propagatePercentage(me, other);
 
-export const noUnitsOrSameUnitsAs = checker((me: Type, other: Type) => {
-  return !me.unit ? me : me.sameUnitsAs(other);
-});
+  const matchingUnits = matchUnitArrays(me.unit, other.unit);
+  if (matchingUnits) {
+    return me;
+  }
+
+  const onlyOneHasAUnit = removeSingleUnitless(me, other);
+  if (onlyOneHasAUnit) {
+    return setUnit(me, onlyOneHasAUnit);
+  }
+  return me.withErrorCause(InferError.expectedUnit(other.unit, me.unit));
+};
 
 export const sameScalarnessAs = checker((me: Type, other: Type) => {
   const meScalar = me.type != null;
@@ -53,18 +57,15 @@ export const sameScalarnessAs = checker((me: Type, other: Type) => {
 
   if (meScalar && theyScalar) {
     const matchingTypes = me.type === other.type;
-    const matchingUnits = matchUnitArrays(me.unit, other.unit);
-    const onlyOneHasAUnit = removeSingleUnitless(me, other);
-
-    if (matchingTypes && matchingUnits) {
-      return me;
-    } else if (!matchingTypes) {
+    if (!matchingTypes) {
       return me.expected(other);
-    } else if (onlyOneHasAUnit != null) {
-      return setUnit(me, onlyOneHasAUnit);
-    } else {
-      return me.withErrorCause(InferError.expectedUnit(other.unit, me.unit));
     }
+
+    if (me.type === 'number') {
+      return sameNumbernessAs(me, other);
+    }
+
+    return me;
   } else if (!meScalar && !theyScalar) {
     return me;
   } else {
@@ -72,20 +73,34 @@ export const sameScalarnessAs = checker((me: Type, other: Type) => {
   }
 });
 
-export const isColumn = checker((me: Type, size?: number | 'unknown') => {
-  if (
-    (size === undefined && me.columnSize != null) ||
-    me.columnSize === size ||
-    me.columnSize === 'unknown' ||
-    size === 'unknown'
-  ) {
+export const sharePercentage = checker((me: Type, other: Type) => {
+  if (me.type === 'number' && other.type === 'number') {
+    return propagatePercentage(me, other);
+  }
+  return me;
+});
+
+export const isColumn = checker((me: Type) => {
+  if (me.columnSize != null) {
     return me;
   } else {
-    return me.withErrorCause(
-      `Incompatible column sizes: ${me.columnSize} and ${size ?? 'any'}`
-    );
+    return me.expected('column');
   }
 });
+
+export const withColumnSize = checker(
+  (me: Type, columnSize: number | 'unknown' | null) => {
+    return me.isColumn().mapType((me) => {
+      if (equalOrUnknown(me.columnSize ?? 'unknown', columnSize ?? 'unknown')) {
+        return me;
+      } else {
+        return me.withErrorCause(
+          `Incompatible column sizes: ${me.columnSize} and ${columnSize}`
+        );
+      }
+    });
+  }
+);
 
 export const isTable = checker((me: Type) => {
   if (me.columnNames != null && me.columnTypes != null) {
@@ -131,22 +146,6 @@ export const reducedToLowest = checker((me: Type) => {
   return me;
 });
 
-export const withColumnSize = checker(
-  (me: Type, columnSize: number | 'unknown' | null) => {
-    if (
-      me.columnSize === columnSize ||
-      me.columnSize === 'unknown' ||
-      columnSize === 'unknown'
-    ) {
-      return me;
-    } else {
-      return me.withErrorCause(
-        `Incompatible column sizes: ${me.columnSize} and ${columnSize}`
-      );
-    }
-  }
-);
-
 export const withMinimumColumnCount = checker(
   (me: Type, minColumns: number) => {
     const columnCount = (me.columnTypes ?? []).length;
@@ -173,17 +172,23 @@ export const withAtParentIndex = checker((me: Type) => {
 });
 
 export const sameColumnessAs = checker((me: Type, other: Type) => {
-  return me.withColumnSize(other.columnSize).mapType((t) => {
-    if (t.columnSize) {
-      // Recurse to make sure it's a colummn of the same size
-      return t
-        .reduced()
-        .sameAs(other.reduced())
-        .mapType(() => t);
-    } else {
-      return t;
-    }
-  });
+  if (me.columnSize != null && other.columnSize != null) {
+    return me.withColumnSize(other.columnSize).mapType((t) => {
+      if (t.columnSize) {
+        // Recurse to make sure it's a colummn of the same size
+        return t
+          .reduced()
+          .sameAs(other.reduced())
+          .mapType(() => t);
+      } else {
+        return t;
+      }
+    });
+  } else if (me.columnSize == null && other.columnSize == null) {
+    return me;
+  } else {
+    return me.expected(other);
+  }
 });
 
 export const isRange = checker((me: Type) => {
@@ -214,8 +219,7 @@ export const sameTablenessAs = checker((me: Type, other: Type) => {
       dequal(me.columnNames, other.columnNames) &&
       zip(me.columnTypes, other.columnTypes).every(
         ([myT, otherT]) => myT.sameAs(otherT).errorCause == null
-      ) &&
-      equalOrUnknown(getDefined(me.tableLength), getDefined(other.tableLength))
+      )
     ) {
       return me;
     } else {
@@ -231,8 +235,8 @@ export const sameTablenessAs = checker((me: Type, other: Type) => {
 export const isTimeQuantity = checker((me: Type) => {
   if (
     me.unit == null ||
-    me.unit.args.length === 0 ||
-    !me.unit.args.every((unit) => timeUnits.has(unit.unit))
+    me.unit.length === 0 ||
+    !me.unit.every((unit) => timeUnits.has(unit.unit))
   ) {
     return me.expected('time quantity');
   }
@@ -255,12 +259,12 @@ export const sameDatenessAs = checker((me: Type, other: Type) => {
   }
 });
 
-export const multiplyUnit = checker((me: Type, withUnits: Units | null) => {
+export const multiplyUnit = checker((me: Type, withUnits: Unit[] | null) => {
   return setUnit(me, combineUnits(me.unit, withUnits, { mult: true }));
 });
 
 export const divideUnit = checker(
-  (me: Type, divideBy: Units | number | null) => {
+  (me: Type, divideBy: Unit[] | number | null) => {
     if (typeof divideBy === 'number') {
       const multiplyBy = 1 / divideBy;
       if (me.unit) {
@@ -268,8 +272,8 @@ export const divideUnit = checker(
       }
       return me;
     } else {
-      const invTheirUnits = divideBy?.args.map((u) => inverseExponent(u)) ?? [];
-      const combinedUnits = combineUnits(me.unit, units(...invTheirUnits));
+      const invTheirUnits = divideBy?.map((u) => inverseExponent(u)) ?? [];
+      const combinedUnits = combineUnits(me.unit, invTheirUnits);
       return setUnit(me, combinedUnits);
     }
   }

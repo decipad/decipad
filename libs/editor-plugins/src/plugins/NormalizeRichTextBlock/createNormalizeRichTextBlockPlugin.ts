@@ -2,6 +2,7 @@
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
+  ELEMENT_INLINE_NUMBER,
   ELEMENT_LIC,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
@@ -18,7 +19,7 @@ const RICH_TEXT_BLOCK_TYPES = [
   ELEMENT_LIC,
   ELEMENT_CALLOUT,
 ];
-const ALLOWED_CHILD_TYPES = [ELEMENT_LINK];
+const ALLOWED_CHILD_TYPES = [ELEMENT_LINK, ELEMENT_INLINE_NUMBER];
 
 const normalizeRichTextBlock = (editor: MyEditor) => (entry: MyNodeEntry) => {
   const [node, path] = entry;

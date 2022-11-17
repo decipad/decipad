@@ -1,4 +1,5 @@
 import nearley, { Parser as NearleyParser } from 'nearley';
+import { getDefined } from '@decipad/utils';
 import { compiledGrammar, tokenize } from '../grammar';
 import { ParserNode } from './types';
 import { sourceMapDecorator } from './source-map-decorator';
@@ -89,19 +90,22 @@ export class Parser extends NearleyParser {
   }
 }
 
-function tryParse(source: string): ParserNode[] {
+function tryParse(source: string): ParserNode {
   const parser = new Parser(grammar);
   parser.feed(source);
   parser.finish();
 
-  const solutions: ParserNode[] = (parser.results as ParserNode[]).map(
+  const solutions = (parser.results as ParserNode[]).map(
     sourceMapDecorator(source)
   ) as ParserNode[];
 
   if (solutions.length > 1) {
-    solutions.forEach((solution) => {
-      console.error(prettyPrintAST(solution as AST.Node));
-    });
+    const printedSolutions = solutions.map((s) =>
+      prettyPrintAST(s as AST.Node)
+    );
+    console.error(
+      [`Source: ${source}`, ...printedSolutions].join('\n\n---\n\n')
+    );
 
     // If this ever happens, it's a problem with the grammar
     throw new SyntaxError({ message: 'panic: multiple solutions' });
@@ -112,10 +116,10 @@ function tryParse(source: string): ParserNode[] {
     throw new SyntaxError({ message: 'No solutions', token });
   }
 
-  return solutions;
+  return getDefined(solutions[0]);
 }
 
-export function parse(source: string): ParserNode[] {
+export function parse(source: string): ParserNode {
   try {
     return tryParse(source);
   } catch (err) {

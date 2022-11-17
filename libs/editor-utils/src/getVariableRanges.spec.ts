@@ -48,12 +48,11 @@ it('finds bubbles for external variables in function declarations', () => {
 });
 
 it('matches tables correctly', () => {
-  expect(testFindVariables('Table = { Col = 1, Col2 = 2 }'))
+  expect(testFindVariables('Table = { Col = 1, Col2 = Col }'))
     .toMatchInlineSnapshot(`
       Array [
         "Table",
         "Col",
-        "Col2",
       ]
     `);
 });

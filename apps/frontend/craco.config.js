@@ -1,9 +1,26 @@
 /* eslint-disable no-param-reassign */
+/* eslint-disable no-console */
+
 const path = require('path');
 const { ProvidePlugin } = require('webpack');
 const TsConfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 const ModuleScopePlugin = require('react-dev-utils/ModuleScopePlugin');
+const SentryPlugin = require('@sentry/webpack-plugin');
+const serviceWorkerConfig = require('./service-worker.config');
 
+const excludePlugins = ['ForkTsCheckerWarningWebpackPlugin'];
+
+const excludeInProductionPlugins = ['ReactRefreshPlugin'];
+
+const shouldIncludePlugin = (plugin) => {
+  const pluginName = plugin.constructor?.name;
+
+  return (
+    !excludePlugins.includes(pluginName) &&
+    (process.env.NODE_ENV !== 'production' ||
+      !excludeInProductionPlugins.includes(pluginName))
+  );
+};
 module.exports = {
   webpack: {
     configure: (config) => {
@@ -12,6 +29,10 @@ module.exports = {
       config.resolve.plugins = config.resolve.plugins.filter(
         (plugin) => !(plugin instanceof ModuleScopePlugin)
       );
+
+      // Remove expensive and ultimately ignored TS checks
+      config.plugins = config.plugins.filter(shouldIncludePlugin);
+
       // Add support for importing workspace projects.
       config.resolve.plugins.push(
         new TsConfigPathsPlugin({
@@ -20,6 +41,21 @@ module.exports = {
           mainFields: ['module', 'main'],
         })
       );
+
+      // add service worker plugin
+      if (process.env.NODE_ENV === 'production') {
+        config.plugins.push(serviceWorkerConfig());
+
+        if (process.env.SENTRY_DSN) {
+          config.plugins.push(
+            new SentryPlugin({
+              release: process.env.GIT_COMMIT_HASH,
+              dsn: process.env.SENTRY_DSN,
+              include: '../../dist/apps/frontend',
+            })
+          );
+        }
+      }
 
       // Configure babel-loader to handle workspace projects as well.
       const babelRule = config.module.rules[1].oneOf.find((r) => {
@@ -45,6 +81,7 @@ module.exports = {
       // Polyfill node core modules
       config.plugins.push(
         new ProvidePlugin({
+          process: 'process',
           Buffer: ['buffer', 'Buffer'],
         })
       );
@@ -77,6 +114,8 @@ module.exports = {
       return config;
     },
   },
+  eslint: { enable: false },
+  typescript: { enableTypeChecking: false },
   devServer: {
     open: [
       'http://localhost:3000/api/auth/8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI',

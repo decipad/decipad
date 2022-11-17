@@ -1,5 +1,5 @@
 import pSeries from 'p-series';
-import { AST } from '..';
+import { AST, prettyPrintAST } from '..';
 import { callBuiltin, getConstantByName } from '../builtins';
 import {
   getOfType,
@@ -8,19 +8,29 @@ import {
   multiplyMultipliers,
 } from '../utils';
 import { dateNodeToTimeUnit, getDateFromAstForm } from '../date';
-import { resolve as resolveData } from '../data';
 import { expandDirectiveToValue } from '../directives';
 
 import { Realm } from './Realm';
-import { Scalar, Range, Date, Column, Value, UnknownValue } from './Value';
+import {
+  Scalar,
+  Range,
+  DateValue,
+  Column,
+  Value,
+  UnknownValue,
+  columnFromDateSequence,
+  columnFromSequence,
+} from '../value';
 import { evaluateTable, getProperty } from '../tables/evaluate';
-import { evaluateData } from './data';
 import { getDateSequenceIncrement } from '../infer/sequence';
-import { RuntimeError } from '.';
 import { isPreviousRef } from '../previous-ref';
 import { evaluateMatrixRef, evaluateMatrixAssign } from '../matrix';
 import { evaluateCategories } from '../categories';
 import { evaluateColumnAssign } from '../tables/column-assign';
+import { evaluateMatch } from '../match/evaluateMatch';
+import { evaluateTiered } from '../tiered/evaluateTiered';
+import { RuntimeError } from '.';
+import { resultToValue } from '../result';
 
 // Gets a single value from an expanded AST.
 
@@ -78,6 +88,7 @@ export async function evaluate(
       if (value != null) {
         return value;
       }
+
       const type = realm.getTypeAt(node);
       const unit = getDefined(
         type.unit,
@@ -86,8 +97,11 @@ export async function evaluate(
       return Scalar.fromValue(multiplyMultipliers(unit));
     }
     case 'externalref': {
-      const { value } = getDefined(realm.externalData.get(node.args[0]));
-      return value;
+      const data = realm.externalData.get(node.args[0]);
+      if (data) {
+        return resultToValue(data);
+      }
+      return UnknownValue;
     }
     case 'function-call': {
       const funcName = getIdentifierString(node.args[0]);
@@ -123,7 +137,10 @@ export async function evaluate(
         });
       } else {
         const argTypes = funcArgs.map((arg) =>
-          getDefined(realm.inferContext.nodeTypes.get(arg))
+          getDefined(
+            realm.inferContext.nodeTypes.get(arg),
+            () => `Could not get type for node ${prettyPrintAST(arg)}`
+          )
         );
         const returnType = getDefined(realm.inferContext.nodeTypes.get(node));
         return callBuiltin(realm, funcName, args, argTypes, returnType);
@@ -140,7 +157,7 @@ export async function evaluate(
       const start = await evaluate(realm, getDefined(node.args[0]));
       const end = await evaluate(realm, getDefined(node.args[1]));
 
-      if (start instanceof Date && end instanceof Date) {
+      if (start instanceof DateValue && end instanceof DateValue) {
         const startUnit = dateNodeToTimeUnit(
           getOfType('date', node.args[0]).args
         );
@@ -148,22 +165,18 @@ export async function evaluate(
           getOfType('date', node.args[1]).args
         );
 
-        return Column.fromDateSequence(
-          start,
-          end,
-          getDateSequenceIncrement(node.args[2], startUnit, endUnit)
-        );
+        const step = getDateSequenceIncrement(node.args[2], startUnit, endUnit);
+        return columnFromDateSequence(start, end, step);
       } else {
-        return Column.fromSequence(
-          start,
-          end,
-          node.args[2] ? await evaluate(realm, node.args[2]) : undefined
-        );
+        const step = node.args[2]
+          ? await evaluate(realm, node.args[2])
+          : undefined;
+        return columnFromSequence(start, end, step);
       }
     }
     case 'date': {
       const [dateMs, specificity] = getDateFromAstForm(node.args);
-      return Date.fromDateAndSpecificity(dateMs, specificity);
+      return DateValue.fromDateAndSpecificity(dateMs, specificity);
     }
     case 'column': {
       const values: Value[] = await pSeries(
@@ -199,15 +212,15 @@ export async function evaluate(
       // but we want to always return something
       return UnknownValue;
     }
-    case 'fetch-data': {
-      const [url, contentType] = node.args;
-      return evaluateData(
-        await resolveData({ url, contentType, fetch: realm.inferContext.fetch })
-      );
-    }
     case 'directive': {
       const [name, ...args] = node.args;
       return expandDirectiveToValue(node, realm, name, args);
+    }
+    case 'match': {
+      return evaluateMatch(realm, node);
+    }
+    case 'tiered': {
+      return evaluateTiered(realm, node);
     }
   }
 }

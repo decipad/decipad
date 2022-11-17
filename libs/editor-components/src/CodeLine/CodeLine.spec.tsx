@@ -8,7 +8,10 @@ import { DndProvider } from 'react-dnd';
 
 describe('Placeholders', () => {
   // @ts-ignore
-  const dumbElement: CodeLineElement = { type: ELEMENT_CODE_LINE };
+  const dumbElement: CodeLineElement = {
+    type: ELEMENT_CODE_LINE,
+    children: [{ text: '' }],
+  };
   const attributes = {
     'data-slate-node': 'element' as 'element',
     ref: createRef(),
@@ -20,7 +23,7 @@ describe('Placeholders', () => {
         <CodeLine element={dumbElement} attributes={attributes} />
       </TestProvider>
     );
-    expect(getByText('Distance = 42 km')).toBeVisible();
+    expect(getByText((text) => text.startsWith('Distance = '))).toBeVisible();
   });
 
   it('should hide if there are content', () => {

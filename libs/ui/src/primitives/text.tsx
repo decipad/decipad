@@ -1,6 +1,14 @@
 import { CSSObject, Global } from '@emotion/react';
-import { cssVar, setCssVar } from './var';
 import { allianceNo1Medium } from '../fonts';
+import { cssVar, setCssVar } from './var';
+
+/** When the browser is being automated by a test driver, use the fallback font */
+const simpleFontIfTesting = (font: string, fallback: string) => {
+  if (globalThis.navigator?.webdriver) {
+    return fallback;
+  }
+  return `${font}, ${fallback}`;
+};
 
 export type TypographyStyles = Readonly<
   Required<
@@ -24,9 +32,10 @@ const usualRemPxs = 16;
 
 // heading
 
-const hFontFamily: TypographyStyles['fontFamily'] =
-  'Inter, "Neue Haas Grotesk Display Pro", Helvetica, "Open Sans", sans-serif';
-
+const hFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
+  'Inter, "Neue Haas Grotesk Display Pro", Helvetica, "Open Sans"',
+  'sans-serif'
+);
 const hDefault: TypographyStyles = {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   color: cssVar('currentTextColor'),
@@ -67,7 +76,10 @@ export const h2: TypographyStyles = {
 
 // paragraph
 
-const pFontFamily: TypographyStyles['fontFamily'] = 'Inter, sans-serif';
+const pFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
+  'Inter',
+  'sans-serif'
+);
 
 const pDefault: TypographyStyles = {
   ...setCssVar('currentTextColor', cssVar('normalTextColor')),
@@ -142,6 +154,12 @@ export const p14Medium: TypographyStyles = {
   fontSize: `${14 / usualRemPxs}rem`,
   lineHeight: 1.4,
 };
+export const p14Bold: TypographyStyles = {
+  ...pDefault,
+  fontWeight: 700,
+  fontSize: `${14 / usualRemPxs}rem`,
+  lineHeight: 1.4,
+};
 export const p15Regular: TypographyStyles = {
   ...pDefault,
   fontSize: `${15 / usualRemPxs}rem`,
@@ -156,14 +174,14 @@ export const p15Medium: TypographyStyles = {
 };
 export const p16Regular: TypographyStyles = {
   ...pDefault,
-  lineHeight: 1.7,
+  lineHeight: 1.625,
   letterSpacing: '-0.004em',
   fontFeatureSettings: "'ss04' on, 'ss02' on",
 };
 export const p16Bold: TypographyStyles = {
   ...pDefault,
   fontWeight: 600,
-  lineHeight: 1.7,
+  lineHeight: 1.625,
   letterSpacing: '-0.004em',
   fontFeatureSettings: "'ss04' on, 'ss02' on",
 };
@@ -178,10 +196,15 @@ export const p20Medium: TypographyStyles = {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   fontWeight: 500,
 };
-export const p24Bold: TypographyStyles = {
+export const p24Medium: TypographyStyles = {
   ...pDefault,
-  fontWeight: 600,
+  fontWeight: 500,
   fontSize: `${24 / usualRemPxs}rem`,
+  lineHeight: 1.3,
+};
+export const p24Bold: TypographyStyles = {
+  ...p24Medium,
+  fontWeight: 600,
 };
 export const p32Medium: TypographyStyles = {
   ...pDefault,
@@ -193,7 +216,10 @@ export const p32Medium: TypographyStyles = {
 
 // monospace
 
-const mFontFamily: TypographyStyles['fontFamily'] = '"Inter", monospace';
+const mFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
+  '"ABCDiatypeMono-Regular"',
+  'monospace'
+);
 
 export const code: TypographyStyles = {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),

@@ -1,44 +1,107 @@
-import { forwardRef } from 'react';
-import { tableControlWidth } from '../../styles/table';
+import { css } from '@emotion/react';
+import { once } from 'ramda';
+import { forwardRef, useState } from 'react';
+import { MenuItem, Tooltip } from '../../atoms';
+import { DragHandle, Trash } from '../../icons/index';
 import {
   mouseMovingOverTransitionDelay,
+  p12Bold,
+  p12Regular,
   shortAnimationDuration,
-} from '../../primitives/index';
-import { DragHandle } from '../../icons/index';
+} from '../../primitives';
+import { editorLayout } from '../../styles';
+import { importTableDragHandleStyles } from '../../styles/table';
+import { MenuList } from '../MenuList/MenuList';
 
 export interface TableCellControlsProps {
   readonly onSelect?: () => void;
+  readonly onRemove?: () => void;
   readonly readOnly?: boolean;
 }
+
+export interface MenuButtonProps {
+  readonly setMenuIsOpen: (menuIsOpen: boolean) => void;
+  readonly menuIsOpen: boolean;
+}
+
+const gridStyles = once(() =>
+  css({
+    display: 'grid',
+    gridTemplate: `
+      ".                          handle                             " ${editorLayout.gutterHandleHeight()}
+      "menu                       .                                  " auto
+      /minmax(max-content, 144px) ${editorLayout.gutterHandleWidth()}
+    `,
+    justifyContent: 'end',
+  })
+);
 
 export const TableCellControls = forwardRef<
   HTMLTableHeaderCellElement,
   TableCellControlsProps
->(({ readOnly, onSelect }, ref) => {
+>(({ readOnly, onSelect, onRemove }, ref) => {
+  const [menuIsOpen, setMenuIsOpen] = useState(false);
+
+  const handleMenuClick = () => {
+    if (onSelect) {
+      onSelect();
+    }
+    setMenuIsOpen(!menuIsOpen);
+  };
+
+  const menuButton = (
+    <button onClick={() => handleMenuClick()} css={importTableDragHandleStyles}>
+      <DragHandle />
+    </button>
+  );
+
   return (
     <th
       contentEditable={false}
       ref={ref}
       css={{
-        position: 'sticky',
-        left: `-${tableControlWidth}`,
-        zIndex: 1,
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-
-        opacity: 0,
+        opacity: menuIsOpen ? 1 : 0,
         '*:hover > &': {
           opacity: 'unset',
         },
         transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
+        verticalAlign: 'middle',
       }}
     >
-      {!readOnly && (
-        <button css={{ gridArea: 'handle', width: 16 }} onClick={onSelect}>
-          <DragHandle />
-        </button>
-      )}
+      {!readOnly ? (
+        <div css={gridStyles()}>
+          <MenuList
+            root
+            open={menuIsOpen}
+            onChangeOpen={setMenuIsOpen}
+            trigger={menuButton}
+            dropdown
+          >
+            {onRemove ? (
+              <MenuItem
+                icon={<Trash />}
+                onSelect={() => onRemove()}
+                selected={false}
+              >
+                Delete row
+              </MenuItem>
+            ) : null}
+          </MenuList>
+
+          <Tooltip trigger={menuButton} side="left">
+            <span
+              css={css(p12Regular, {
+                whiteSpace: 'nowrap',
+                textAlign: 'center',
+              })}
+            >
+              <strong css={css(p12Bold)}>Drag</strong> to move
+              <br />
+              <strong css={css(p12Bold)}>Click</strong> for options
+            </span>
+          </Tooltip>
+        </div>
+      ) : null}
     </th>
   );
 });

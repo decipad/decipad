@@ -1,51 +1,52 @@
-import { useUploadDataPlugin } from '@decipad/editor-plugins';
+import { NumberCatalog } from '@decipad/editor-components';
+import { MyEditor, MyValue } from '@decipad/editor-types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
+  EditorBlockParentRefProvider,
   EditorChangeContextProvider,
   EditorReadOnlyContext,
+  useChecklist,
 } from '@decipad/react-contexts';
-import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
-import { RefObject, useCallback, useRef, useState } from 'react';
+import {
+  EditorPlaceholder,
+  LoadingFilter,
+  StarterChecklist,
+} from '@decipad/ui';
 import { Plate } from '@udecode/plate';
-import { MyEditor, MyValue } from '@decipad/editor-types';
-import { Subject } from 'rxjs';
+import { EditorLayout } from 'libs/ui/src/atoms';
+import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
 import * as components from './components';
+import { DndPreview } from './components/DndPreview/DndPreview';
+import { NotebookState } from './components/NotebookState/NotebookState';
+import { useAutoAnimate } from './hooks';
 import { useWriteLock } from './utils/useWriteLock';
 
 export interface EditorProps {
   notebookId: string;
   loaded: boolean;
+  isSavedRemotely: BehaviorSubject<boolean>;
   readOnly: boolean;
   editor: MyEditor;
+  children?: ReactNode;
 }
 
 const InsidePlate = ({
-  notebookId,
-  editor,
   containerRef,
+  children,
+  readOnly,
 }: EditorProps & {
   containerRef: RefObject<HTMLDivElement>;
 }) => {
   // upload / fetch data
-  const {
-    startUpload,
-    uploadState,
-    clearAll: clearAllUploads,
-  } = useUploadDataPlugin({ editor });
-
   return (
     <>
       <components.Tooltip />
-      <components.DropFile
-        editor={editor}
-        startUpload={startUpload}
-        notebookId={notebookId}
-      />
-      <components.UploadDialogue
-        uploadState={uploadState}
-        clearAll={clearAllUploads}
-      />
       <components.CursorOverlay containerRef={containerRef} />
+      {readOnly ? null : <NumberCatalog />}
+      <DndPreview />
+      {children}
     </>
   );
 };
@@ -54,18 +55,23 @@ const InsidePlate = ({
  * TODO: remove Plate.id after plate patch
  */
 export const Editor = (props: EditorProps) => {
-  const { loaded, editor, readOnly } = props;
+  const { loaded, isSavedRemotely, editor, readOnly } = props;
 
   // Cursor remote presence
   // useCursors(editor);
 
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [changeSubject] = useState(() => new Subject<undefined>());
   const onChange = useCallback(() => {
-    changeSubject.next(undefined);
+    // Make sure all components have been updated with the new change.
+    setTimeout(() => {
+      changeSubject.next(undefined);
+    });
   }, [changeSubject]);
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
+  const { onRefChange } = useAutoAnimate();
+  const { checklist, hideChecklist } = useChecklist();
 
   if (!loaded || !editor) {
     return <EditorPlaceholder />;
@@ -77,21 +83,34 @@ export const Editor = (props: EditorProps) => {
     >
       <EditorChangeContextProvider changeSubject={changeSubject}>
         <LoadingFilter loading={isWritingLocked}>
-          <div ref={containerRef} style={{ position: 'relative' }}>
-            <Plate<MyValue>
-              editor={editor}
-              id={editor.id}
-              onChange={onChange}
-              editableProps={{
-                // Only respect write locks here and not the readOnly prop.
-                // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
-                // The rest are controlled via EditorReadOnlyContext.
-                readOnly: isWritingLocked,
-              }}
-            >
-              <InsidePlate {...props} containerRef={containerRef} />
-            </Plate>
-          </div>
+          <EditorBlockParentRefProvider onRefChange={onRefChange}>
+            <EditorLayout ref={containerRef}>
+              <Plate<MyValue>
+                editor={editor}
+                onChange={onChange}
+                editableProps={{
+                  // Only respect write locks here and not the readOnly prop.
+                  // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
+                  // The rest are controlled via EditorReadOnlyContext.
+                  readOnly: isWritingLocked,
+                }}
+                disableCorePlugins={{
+                  history: true,
+                }}
+              >
+                {!checklist.hidden &&
+                  !readOnly &&
+                  isFlagEnabled('ONBOARDING_CHECKLIST') && (
+                    <StarterChecklist
+                      checklist={checklist}
+                      onHideChecklist={hideChecklist}
+                    />
+                  )}
+                <InsidePlate {...props} containerRef={containerRef} />
+                <NotebookState isSavedRemotely={isSavedRemotely} />
+              </Plate>
+            </EditorLayout>
+          </EditorBlockParentRefProvider>
         </LoadingFilter>
       </EditorChangeContextProvider>
     </EditorReadOnlyContext.Provider>

@@ -1,4 +1,5 @@
 export * from './any-mapping-to-map';
+export * from './containsNumber';
 export * from './get-defined';
 export * from './get-only';
 export * from './get-defined-promise';
@@ -7,6 +8,7 @@ export * from './identity';
 export * from './last';
 export * from './lenient-zip';
 export * from './memoize';
+export * from './memoizePrimitive';
 export * from './noop';
 export * from './thro';
 export * from './timeout';
@@ -15,3 +17,4 @@ export * from './zip';
 export * from './assert-defined';
 export * from './unique';
 export * from './byDesc';
+export * from './varnamify';

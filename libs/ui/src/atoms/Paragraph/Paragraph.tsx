@@ -9,33 +9,27 @@ const placeholderStyles = css({
 
   // overlap content (blinking caret) and placeholder
   display: 'grid',
-  '> span, ::before': {
+  '> span, label': {
     gridArea: '1 / 1',
   },
 
-  '::before': {
+  label: {
     ...p16Regular,
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
     pointerEvents: 'none',
-
-    content: 'attr(aria-placeholder)',
+    userSelect: 'none',
   },
 });
 
-const { paddingTop } = blockAlignment.paragraph;
-const paddingBottom = '4px';
 const styles = css(blockAlignment.paragraph.typography, placeholderStyles, {
-  paddingTop,
-  paddingBottom,
   wordBreak: 'break-word',
 });
 
-const topClipInset = `calc(${paddingTop} - ${paddingBottom})`;
 const activeStyles = css({
   backgroundColor: cssVar('highlightColor'),
   boxShadow: `0px 0px 0px 100vmin ${cssVar('highlightColor')}`,
-  clipPath: `inset(${topClipInset} -8px 0 -8px round 8px)`,
+  clipPath: `inset(0 -8px 0 -8px round 8px)`,
 });
 
 interface ParagraphProps {
@@ -45,7 +39,7 @@ interface ParagraphProps {
    * it is up to the consumer to ensure the placeholder is removed
    * when there is content in the children that it could overlap with.
    */
-  readonly placeholder?: string;
+  readonly placeholder?: JSX.Element | string;
 }
 
 export const Paragraph = ({
@@ -55,11 +49,11 @@ export const Paragraph = ({
   const isBlockActive = useIsBlockActive();
 
   return (
-    <p
-      aria-placeholder={placeholder}
-      css={[styles, isBlockActive && activeStyles]}
-    >
-      <span>{children}</span>
+    <p css={[styles, isBlockActive && activeStyles]}>
+      <label data-testid="paragraph-placeholder" contentEditable={false}>
+        {placeholder}
+      </label>
+      <span data-testid="paragraph-content">{children}</span>
     </p>
   );
 };

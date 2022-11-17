@@ -1,24 +1,21 @@
 import { ELEMENT_CODE_LINE, MyEditor, MyElement } from '@decipad/editor-types';
-import { UnparsedBlock } from '@decipad/computer';
-import { getNodeString } from '@udecode/plate';
+import { Computer } from '@decipad/computer';
+import { getCodeLineSource } from '@decipad/editor-utils';
 import { InteractiveLanguageElement } from '../types';
+import { parseElementAsSourceCode } from '../utils/parseElementAsSourceCode';
 
-export const getUnparsedBlockFromCodeLine = (
+export const getUnparsedBlockFromCodeLine = async (
   _editor: MyEditor,
+  _computer: Computer,
   block: MyElement
-): UnparsedBlock | null => {
+) => {
   if (block.type === ELEMENT_CODE_LINE) {
-    return {
-      type: 'unparsed-block',
-      id: block.id,
-      source: getNodeString(block),
-    };
+    return parseElementAsSourceCode(block.id, getCodeLineSource(block));
   }
-  return null;
+  return [];
 };
 
 export const CodeLine: InteractiveLanguageElement = {
   type: ELEMENT_CODE_LINE,
-  resultsInUnparsedBlock: true,
-  getUnparsedBlockFromElement: getUnparsedBlockFromCodeLine,
+  getParsedBlockFromElement: getUnparsedBlockFromCodeLine,
 };

@@ -6,6 +6,7 @@ import {
   maybeEnrich as maybeEnrichUser,
 } from '@decipad/services/users';
 import { isAllowedToLogIn } from './is-allowed';
+import timestamp from '../common/timestamp';
 
 export async function signInEmail(
   user: UserWithSecret & { provider?: string; providerId?: string },
@@ -13,8 +14,10 @@ export async function signInEmail(
 ) {
   const { email } = user;
   if (!email || !(await isAllowedToLogIn(email))) {
+    console.log(`user ${email} not allowed to log in`);
     return false;
   }
+  console.log(`user ${email} IS allowed to log in`);
 
   let existingUser;
   const data = await tables();
@@ -31,6 +34,7 @@ export async function signInEmail(
     if (!existingUser.name) {
       userInput.name = userInput.email as string | undefined;
     }
+    userInput.last_login = timestamp();
     existingUser = await maybeEnrichUser(existingUser, userInput);
   } else {
     // If the user does not exist, we just create a new one.
@@ -39,7 +43,7 @@ export async function signInEmail(
 
     existingUser = (
       await createUser({
-        name: account.userId,
+        name: account.userId ?? '',
         email: account.userId,
         provider: account.provider,
       })

@@ -1,13 +1,18 @@
+import { SerializedType } from '@decipad/language';
 import { css } from '@emotion/react';
-import { FC, ReactNode, ComponentProps, useEffect, useRef } from 'react';
+import { ComponentProps, FC, ReactNode, useEffect, useRef } from 'react';
 import { CodeError } from '../../atoms';
 import {
   cssVar,
   display,
   Opacity,
+  p24Medium,
   p32Medium,
   setCssVar,
+  smallestDesktop,
 } from '../../primitives';
+
+const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 const baseWrapperStyles = css({
   width: '100%',
@@ -15,11 +20,11 @@ const baseWrapperStyles = css({
   overflow: 'hidden',
 });
 
-const expressionInputStyles = css(p32Medium, {
+const expressionInputStyles = css({
   color: cssVar('strongTextColor'),
   borderRadius: '8px',
   minWidth: 0,
-  padding: '3px 8px',
+  padding: '0 8px',
   ':hover': {
     backgroundColor: cssVar('highlightColor'),
   },
@@ -31,7 +36,7 @@ const focusedExpressionInputStyles = css({
 
 const placeholderOpacity: Opacity = 0.4;
 
-const placeholderStyles = css(p32Medium, {
+const placeholderStyles = css({
   cursor: 'text',
 
   // overlap content (blinking caret) and placeholder
@@ -46,7 +51,11 @@ const placeholderStyles = css(p32Medium, {
     pointerEvents: 'none',
     content: 'attr(aria-placeholder)',
     opacity: placeholderOpacity,
+
+    [smallScreenQuery]: p24Medium,
   },
+
+  [smallScreenQuery]: p24Medium,
 });
 
 const lineStyles = css({
@@ -62,6 +71,7 @@ const errorContainerStyles = css({
 });
 
 interface VariableEditorProps {
+  type?: SerializedType;
   error?: ComponentProps<typeof CodeError>;
   focused?: boolean;
   placeholder?: string;
@@ -69,6 +79,7 @@ interface VariableEditorProps {
 }
 
 export const Expression = ({
+  type,
   error,
   focused = false,
   placeholder = '',
@@ -90,6 +101,7 @@ export const Expression = ({
     >
       <div
         css={[
+          type?.kind !== 'date' ? p32Medium : p24Medium,
           expressionInputStyles,
           placeholderStyles,
           focused && focusedExpressionInputStyles,

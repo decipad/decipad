@@ -10,11 +10,7 @@ export default {
   component: CodeLine,
   decorators: [withCode('1 + 1')],
   args: {
-    displayInline: true,
     children: '1 + 1',
-  },
-  parameters: {
-    chromatic: { viewports: [320, 1280] },
   },
 } as Meta;
 
@@ -30,7 +26,6 @@ export const WithHighlightedLine: Story<
   <CodeLine {...props} result={{ type, value }} />
 );
 WithHighlightedLine.args = {
-  displayInline: true,
   highlight: true,
 };
 
@@ -41,7 +36,6 @@ export const WithExpandedResult: Story<
 );
 WithExpandedResult.decorators = [withCode('[1, 2, 3]')];
 WithExpandedResult.args = {
-  displayInline: false,
   children: '[1, 2, 3]',
 };
 
@@ -53,4 +47,13 @@ export const WithError: Story<
 WithError.args = {
   children: '[1, 2,',
   syntaxError: { message: 'Syntax Error', url: docs({}).$ },
+};
+
+export const WithPlaceholder: Story<
+  ComponentProps<typeof CodeLine> & Result.Result
+> = ({ type, value, ...props }) => <CodeLine {...props} />;
+WithPlaceholder.args = {
+  children: '',
+  isEmpty: true,
+  placeholder: 'Distance = 60km/h * Time',
 };

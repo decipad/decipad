@@ -1,26 +1,28 @@
-import { molecules } from '@decipad/ui';
+import { Caption as UICaption } from '@decipad/ui';
 import {
   ELEMENT_CAPTION,
   PlateComponent,
-  useTEditorState,
+  useTEditorRef,
 } from '@decipad/editor-types';
 import { getNodeString } from '@udecode/plate';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
-import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
+import { UserIconKey } from 'libs/ui/src/utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { useVariableEditorContext } from './VariableEditorContext';
 
 export const Caption: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_CAPTION) {
     throw new Error(`Caption is meant to render caption elements`);
   }
 
-  const editor = useTEditorState();
+  const editor = useTEditorRef();
 
   const setIcon = useElementMutatorCallback(editor, element, 'icon');
   const setColor = useElementMutatorCallback(editor, element, 'color');
 
   // Captions are not editable in read mode.
   const isEditable = !useIsEditorReadOnly();
+  const { color } = useVariableEditorContext();
 
   return (
     <div
@@ -28,15 +30,15 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
       contentEditable={isEditable}
       suppressContentEditableWarning
     >
-      <molecules.Caption
-        color={element.color as AvailableSwatchColor}
+      <UICaption
+        color={color}
         onChangeIcon={setIcon}
         onChangeColor={setColor}
         icon={element.icon as UserIconKey}
         empty={getNodeString(element).length === 0}
       >
         {children}
-      </molecules.Caption>
+      </UICaption>
     </div>
   );
 };

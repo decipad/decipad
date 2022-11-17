@@ -1,16 +1,15 @@
 import { singular } from 'pluralize';
 import { DateTime } from 'luxon';
 
-import Fraction from '@decipad/fraction';
+import Fraction, { toFraction } from '@decipad/fraction';
 import { AST, Unit } from '..';
 import { n, pairwise, getDefined } from '../utils';
-import { Date as LanguageDate } from '../interpreter/Value';
+import { DateValue } from '../value';
 
 import * as Time from './time-types';
 
 export * from './time-quantities';
 
-export { TimeQuantity } from './TimeQuantity';
 export { Time };
 
 /*
@@ -20,8 +19,8 @@ export { Time };
 /**
  * Create a Luxon DateTime without a timezone offset from a date-like arg
  */
-export const toLuxonUTC = (date: bigint | number | LanguageDate | DateTime) => {
-  if (date instanceof LanguageDate) {
+export const toLuxonUTC = (date: bigint | number | DateValue | DateTime) => {
+  if (date instanceof DateValue) {
     date = date.getData();
   }
   if (typeof date === 'bigint') {
@@ -335,8 +334,8 @@ export const getDateFromAstForm = (
 };
 
 export const subtractDates = (
-  d1: LanguageDate,
-  d2: LanguageDate,
+  d1: DateValue,
+  d2: DateValue,
   specificity: Time.Specificity
 ): Fraction => {
   const dateTime1 = toLuxonUTC(d1.getData());
@@ -344,13 +343,13 @@ export const subtractDates = (
 
   switch (specificity) {
     case 'year': {
-      return new Fraction(dateTime1.diff(dateTime2, 'years').years * 12);
+      return toFraction(dateTime1.diff(dateTime2, 'years').years * 12);
     }
     case 'month': {
-      return new Fraction(dateTime1.diff(dateTime2, 'months').months);
+      return toFraction(dateTime1.diff(dateTime2, 'months').months);
     }
     default: {
-      return new Fraction(
+      return toFraction(
         dateTime1.diff(dateTime2, 'milliseconds').milliseconds,
         1000n
       );

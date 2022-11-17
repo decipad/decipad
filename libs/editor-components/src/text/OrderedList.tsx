@@ -1,5 +1,5 @@
 import { PlateComponent } from '@decipad/editor-types';
-import { molecules } from '@decipad/ui';
+import { OrderedList as UIOrderedList } from '@decipad/ui';
 import { DraggableBlock } from '../block-management';
 
 export const OrderedList: PlateComponent = ({
@@ -12,10 +12,8 @@ export const OrderedList: PlateComponent = ({
   }
 
   return (
-    <div {...attributes}>
-      <DraggableBlock blockKind="list" element={element}>
-        <molecules.OrderedList>{children}</molecules.OrderedList>
-      </DraggableBlock>
-    </div>
+    <DraggableBlock blockKind="list" element={element} {...attributes}>
+      <UIOrderedList>{children}</UIOrderedList>
+    </DraggableBlock>
   );
 };

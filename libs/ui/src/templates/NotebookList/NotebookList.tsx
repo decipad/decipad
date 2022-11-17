@@ -1,19 +1,31 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, useState } from 'react';
+import { ComponentProps, lazy, Suspense, useState } from 'react';
 import { Divider } from '../../atoms';
+import { TColorStatus } from '../../atoms/ColorStatus/ColorStatus';
 import {
   DragAndDropImportNotebook,
   EmptyWorkspaceCta,
   NotebookListItem,
 } from '../../organisms';
-import { cssVar, p13Regular, setCssVar } from '../../primitives';
+import { cssVar, p15Medium, smallestDesktop } from '../../primitives';
 import { notebookList } from '../../styles';
 
-const styles = css({
+const loadWorkspaceCta = () =>
+  import(/* webpackChunkName: "workspace-cta" */ './WorkspaceCTACard');
+const WorkspaceCta = lazy(loadWorkspaceCta);
+
+const mobileQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
+
+const notebookListWrapperStyles = css({
   padding: `${notebookList.verticalPadding} ${notebookList.horizontalPadding}`,
   display: 'grid',
+  [mobileQuery]: {
+    paddingTop: '16px',
+  },
 });
+
+const listItemStyles = css({ position: 'relative' });
 
 type NotebookListProps = {
   readonly notebooks: ReadonlyArray<
@@ -21,54 +33,71 @@ type NotebookListProps = {
       ComponentProps<typeof NotebookListItem>,
       | 'id'
       | 'name'
-      | 'description'
-      | 'exportHref'
-      | 'exportFileName'
+      | 'onExport'
       | 'icon'
       | 'iconColor'
+      | 'creationDate'
+      | 'status'
     > & { readonly id: string }
   >;
   readonly onDuplicate?: (id: string) => void;
   readonly onDelete?: (id: string) => void;
+  readonly onChangeStatus?: (id: string, status: TColorStatus) => void;
+  readonly onExport?: (id: string) => void;
+  readonly showCTA?: boolean;
+  readonly onCTADismiss?: () => void;
+  readonly onCreateNotebook?: () => void;
 
   readonly onPointerEnter?: () => void;
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> &
   ComponentProps<typeof EmptyWorkspaceCta>;
+
+const listHeadingStyles = css(p15Medium, {
+  color: cssVar('weakerTextColor'),
+  marginBottom: '0.5rem',
+});
+
 export const NotebookList = ({
   notebooks,
   onDuplicate = noop,
+  onChangeStatus = noop,
   onDelete = noop,
+  showCTA = false,
+  onCTADismiss = noop,
 
   onImport,
 
   Heading,
-  onCreateNotebook,
+  onCreateNotebook = noop,
 
   onPointerEnter,
 }: NotebookListProps): ReturnType<React.FC> => {
   const [openActionsId, setOpenActionsId] = useState<string>();
 
   return (
-    <div css={styles} onPointerEnter={onPointerEnter}>
+    <div css={notebookListWrapperStyles} onPointerEnter={onPointerEnter}>
       <DragAndDropImportNotebook onImport={onImport}>
+        {showCTA && (
+          <Suspense fallback={<></>}>
+            <WorkspaceCta
+              onDismiss={onCTADismiss}
+              onCreateNewNotebook={onCreateNotebook}
+            />
+          </Suspense>
+        )}
         {notebooks.length ? (
           <div css={{ alignSelf: 'start' }}>
-            <strong
-              css={css(
-                p13Regular,
-                setCssVar('currentTextColor', cssVar('weakTextColor'))
-              )}
-            >
-              Name
-            </strong>
+            <Heading css={listHeadingStyles}>Name</Heading>
             <ol className="notebookList">
               {notebooks.map(({ id, ...notebook }, i) => (
                 <li
                   key={id}
-                  css={{
-                    position: 'relative',
-                    zIndex: openActionsId === id ? 1 : 0,
-                  }}
+                  css={[
+                    listItemStyles,
+                    {
+                      zIndex: openActionsId === id ? 1 : 0,
+                    },
+                  ]}
                 >
                   {i === 0 || <Divider />}
                   <NotebookListItem
@@ -80,6 +109,10 @@ export const NotebookList = ({
                     }
                     onDuplicate={() => onDuplicate(id)}
                     onDelete={() => onDelete(id)}
+                    onExport={notebook.onExport}
+                    onChangeStatus={(status: TColorStatus) => {
+                      onChangeStatus(id, status as TColorStatus);
+                    }}
                   />
                 </li>
               ))}

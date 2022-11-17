@@ -1,19 +1,18 @@
-import { HttpResponse } from '@architect/functions';
-import { WSRequest } from '@decipad/backendtypes';
 import { authenticate, AuthResult } from '@decipad/services/authentication';
-import { wrapHandler } from '@decipad/services/monitor';
 import { onConnect } from '@decipad/sync-connection-lambdas';
 import { getDefined } from '@decipad/utils';
+import { trace } from '@decipad/backend-trace';
 import Boom, { boomify } from '@hapi/boom';
+import { APIGatewayProxyHandlerV2 } from 'aws-lambda';
 import { docIdFromPath } from '../path';
 
 function isValidAuthResult(authResult: AuthResult): boolean {
   return !!authResult.secret || !!authResult.user;
 }
 
-export const handler = wrapHandler(async function ws(
-  event: WSRequest
-): Promise<HttpResponse> {
+export const handler: APIGatewayProxyHandlerV2 = trace(async function ws(
+  event
+) {
   try {
     const authResult = (await authenticate(event)).filter(isValidAuthResult);
 
@@ -23,8 +22,9 @@ export const handler = wrapHandler(async function ws(
     if (!docId) {
       throw Boom.notAcceptable('no doc id');
     }
+    const version = docIdFromPath(qs.version || '');
     const resource = `/pads/${docId}`;
-    await onConnect(connId, resource, authResult);
+    await onConnect(connId, resource, version, authResult);
 
     const wsProtocol =
       event.headers['sec-websocket-protocol'] ||

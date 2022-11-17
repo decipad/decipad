@@ -1,258 +1,83 @@
 import {
+  DeciNumber,
+  formatError,
+  formatNumber,
+  formatUnit,
+} from '@decipad/format';
+import FFraction from '@decipad/fraction';
+import {
   AST,
   AutocompleteName,
-  buildType as t,
+  ErrSpec,
   evaluateStatement,
   ExternalDataMap,
   inferExpression,
-  inferStatement,
-  isExpression,
-  parseBlock,
-  parseOneBlock,
-  parseOneExpression,
+  parseExpressionOrThrow,
   Result,
-  RuntimeError,
-  SerializedUnits,
-  serializeResult,
+  SerializedTypes,
   serializeType,
-  serializeUnit,
-  validateResult,
-  Value,
+  Unit,
+  SerializedType,
+  parseExpression,
 } from '@decipad/language';
-import { anyMappingToMap, getDefined } from '@decipad/utils';
-import assert from 'assert';
+import { anyMappingToMap, identity } from '@decipad/utils';
 import { dequal } from 'dequal';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import produce from 'immer';
+import { BehaviorSubject, Subject } from 'rxjs';
 import {
+  combineLatestWith,
   concatMap,
-  debounceTime,
   distinctUntilChanged,
   map,
   shareReplay,
+  throttleTime,
 } from 'rxjs/operators';
+import { findNames } from '../autocomplete/findNames';
+import { computeProgram } from '../compute/computeProgram';
+import { getExprRef, makeNamesFromIds } from '../exprRefs';
+import { listenerHelper } from '../hooks';
 import { captureException } from '../reporting';
-import {
+import type {
   ComputePanic,
   ComputeRequest,
+  ComputeRequestWithExternalData,
   ComputeResponse,
-  ComputerParseStatementResult,
-  IdentifiedBlock,
+  IdentifiedError,
   IdentifiedResult,
-  InBlockResult,
-  ResultsContextItem,
+  NotebookResults,
   UserParseError,
-  ValueLocation,
+  ProgramBlock,
 } from '../types';
-import {
-  getAllBlockLocations,
-  getDefinedSymbol,
-  getGoodBlocks,
-  getStatement,
-} from '../utils';
+import { getDefinedSymbol, getGoodBlocks } from '../utils';
 import { ComputationRealm } from './ComputationRealm';
 import { defaultComputerResults } from './defaultComputerResults';
-import { getDelayedBlockId } from './delayErrors';
-import { getVisibleVariables } from './getVisibleVariables';
-import { ParseRet, updateParse } from './parse';
+import { updateChangedProgramBlocks } from './parseUtils';
+import { topologicalSort } from './topologicalSort';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
-
-/*
- - Skip cached stuff
- - Infer this statement
- - Evaluate the statement if it's not a type error
- */
-const computeStatement = async (
-  program: AST.Block[],
-  location: ValueLocation,
-  realm: ComputationRealm
-): Promise<[InBlockResult, Value | undefined]> => {
-  const result = realm.getFromCache(location);
-  let value: Value | undefined;
-
-  if (result) {
-    return [getDefined(result.result), result.value];
-  }
-
-  const [blockId, statementIndex] = location;
-  const statement = getStatement(program, location);
-  const valueType = await inferStatement(
-    realm.inferContext,
-    statement,
-    undefined
-  );
-
-  if (!(valueType.errorCause != null && !valueType.functionness)) {
-    value = await evaluateStatement(realm.interpreterRealm, statement);
-  }
-
-  if (value) {
-    validateResult(valueType, value.getData());
-  }
-
-  const newResult = {
-    result: {
-      blockId,
-      statementIndex,
-      ...serializeResult(valueType, value?.getData()),
-      visibleVariables: getVisibleVariables(
-        program,
-        location[0],
-        realm.inferContext
-      ),
-    },
-    value,
-  };
-  realm.addToCache(location, newResult);
-  return [newResult.result, value];
-};
-
-const resultsToUpdates = (results: InBlockResult[]) => {
-  const ret: IdentifiedResult[] = [];
-
-  for (const result of results) {
-    const { blockId } = result;
-    let identifiedResult = ret.find((r) => r.blockId === blockId);
-
-    if (identifiedResult == null) {
-      identifiedResult = {
-        blockId,
-        isSyntaxError: false,
-        results: [],
-      };
-      ret.push(identifiedResult);
-    }
-
-    identifiedResult.results.push(result);
-  }
-
-  return ret;
-};
-
-export const resultFromError = (
-  error: Error,
-  location: ValueLocation
-): InBlockResult => {
-  const [blockId, statementIndex] = location;
-
-  // Not a user-facing error, so let's hide internal details
-  const message = error.message.replace(
-    /^panic: (.+)$/,
-    'Internal Error: $1. Please contact support'
-  );
-
-  if (!(error instanceof RuntimeError)) {
-    captureException(error);
-  }
-
-  return {
-    blockId,
-    statementIndex,
-    ...serializeResult(t.impossible(message), null),
-    visibleVariables: {
-      global: new Set(),
-      local: new Set(),
-    },
-  };
-};
-
-export const computeProgram = async (
-  program: AST.Block[],
-  realm: ComputationRealm
-): Promise<InBlockResult[]> => {
-  const results: InBlockResult[] = [];
-  for (const location of getAllBlockLocations(program)) {
-    try {
-      // eslint-disable-next-line no-await-in-loop
-      const [result, value] = await computeStatement(program, location, realm);
-      realm.inferContext.previousStatement = result.type;
-      realm.interpreterRealm.previousStatementValue = value;
-      results.push(result);
-    } catch (err) {
-      results.push(resultFromError(err as Error, location));
-      realm.inferContext.previousStatement = undefined;
-      realm.interpreterRealm.previousStatementValue = undefined;
-    }
-  }
-
-  return results;
-};
-
-function* findNames(
-  realm: ComputationRealm,
-  program: AST.Block[],
-  [blockId, stmtIdx]: ValueLocation,
-  stopIfNotFound: boolean
-): Iterable<AutocompleteName> {
-  const seenSymbols = new Set<string>();
-  const { nodeTypes } = realm.inferContext;
-  // Our search stops at this statement
-  const findUntil = program.find((b) => b.id === blockId)?.args[stmtIdx];
-  if (stopIfNotFound && !findUntil) {
-    return;
-  }
-  for (const block of program) {
-    for (const statement of block.args) {
-      if (statement === findUntil) return;
-
-      const symbol = getDefinedSymbol(statement);
-      if (symbol) {
-        if (seenSymbols.has(symbol)) continue;
-        seenSymbols.add(symbol);
-      }
-
-      const type = nodeTypes.get(statement);
-
-      if (statement.type === 'assign' && type) {
-        yield {
-          kind: 'variable',
-          type: serializeType(type),
-          name: statement.args[0].args[0],
-        };
-
-        if (statement.args[1].type === 'table') {
-          for (const col of statement.args[1].args) {
-            const colType = nodeTypes.get(col);
-            if (colType) {
-              yield {
-                kind: 'column',
-                type: serializeType(colType),
-                name: `${statement.args[0].args[0]}.${col.args[0].args[0]}`,
-              };
-            }
-          }
-        }
-      }
-
-      if (statement.type === 'function-definition' && type) {
-        yield {
-          kind: 'function',
-          type: serializeType(type),
-          name: statement.args[0].args[0],
-        };
-      }
-    }
-  }
-}
 
 interface ComputerOpts {
   requestDebounceMs: number;
 }
 
+type ParseErrorMap = Map<string, UserParseError>;
+
 export class Computer {
-  private previouslyParsed: ParseRet[] = [];
-  private previousExternalData: ExternalDataMap = new Map();
-  private computationRealm = new ComputationRealm();
+  private locale = 'en-US';
+  private latestProgram: ProgramBlock[] = [];
+  private latestExternalData: ExternalDataMap = new Map();
+  computationRealm = new ComputationRealm();
   private computing = false;
-  private cursorBlockId: string | null = null;
   private requestDebounceMs: number;
-  private parseErrors: Map<string, UserParseError> = new Map();
+  private externalData = new BehaviorSubject<ExternalDataMap>(new Map());
+  private automaticallyGeneratedNames = new Set<string>();
+
+  /** @deprecated Imperative parse errors */
+  private imperativeParseErrors = new BehaviorSubject<ParseErrorMap>(new Map());
 
   // streams
   private readonly computeRequests = new Subject<ComputeRequest>();
-  public results = new BehaviorSubject<ResultsContextItem>(
-    defaultComputerResults
-  );
+  public results = new BehaviorSubject<NotebookResults>(defaultComputerResults);
 
   constructor({ requestDebounceMs = 100 }: Partial<ComputerOpts> = {}) {
     this.requestDebounceMs = requestDebounceMs;
@@ -262,25 +87,29 @@ export class Computer {
   private wireRequestsToResults() {
     this.computeRequests
       .pipe(
+        combineLatestWith(this.externalData),
         // Debounce to give React an easier time
-        debounceTime(this.requestDebounceMs),
+        throttleTime(this.requestDebounceMs, undefined, {
+          leading: false,
+          trailing: true,
+        }),
+        map(([computeReq, externalData]) => ({ ...computeReq, externalData })),
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
-        concatMap((req) => this.computeRequest(req)),
-        map((res): ResultsContextItem => {
+        concatMap(async (req): Promise<NotebookResults> => {
+          const res = await this.computeRequest(req);
+
           if (res.type === 'compute-panic') {
             captureException(new Error(res.message));
             return defaultComputerResults;
           }
-          const blockResults = Object.fromEntries(
-            res.updates.map((result) => [result.blockId, result])
-          );
 
           return {
-            blockResults,
+            blockResults: Object.fromEntries(
+              res.updates.map((result) => [result.id, result])
+            ),
             indexLabels: res.indexLabels,
-            delayedResultBlockId: getDelayedBlockId(res, this.cursorBlockId),
           };
         }),
         shareReplay(1)
@@ -288,154 +117,197 @@ export class Computer {
       .subscribe(this.results);
   }
 
-  getVariable(varName: string): Result.Result | null {
-    const { inferContext, interpreterRealm } = this.computationRealm;
-    const type = inferContext.stack.get(varName, 'global');
-    const value = interpreterRealm.stack.get(varName, 'global');
-    return type && value
-      ? { type: serializeType(type), value: value.getData() }
-      : null;
-  }
-
-  getBlockId$(varName: string): Observable<string | undefined> {
+  getVarBlockId(varName: string) {
     const mainIdentifier = varName.includes('.') // table.name
       ? varName.split('.')[0]
       : varName;
-    return this.results.pipe(
-      map(() => {
-        return this.previouslyParsed.find((p) => {
-          if (p.type === 'identified-block' && p.block.args.length > 0) {
-            const symbol = getDefinedSymbol(p.block.args[0]);
-            return symbol === `var:${mainIdentifier}`;
-          } else {
-            return false;
+
+    return this.latestProgram.find((p) => {
+      if (varName === getExprRef(p.id)) {
+        return true;
+      } else if (p.type === 'identified-block' && p.block.args.length > 0) {
+        return getDefinedSymbol(p.block.args[0]) === mainIdentifier;
+      } else {
+        return false;
+      }
+    })?.id;
+  }
+
+  results$ = listenerHelper(this.results, identity);
+
+  getBlockIdResult$ = listenerHelper(
+    this.results,
+    (
+      results,
+      blockId?: string | null
+    ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined =>
+      results.blockResults[blockId ?? '']
+  );
+
+  getVarBlockId$ = listenerHelper(this.results, (_, varName: string) =>
+    this.getVarBlockId(varName)
+  );
+
+  getVarResult$ = listenerHelper(this.results, (results, varName: string) => {
+    const blockId = this.getVarBlockId(varName);
+    return blockId ? results.blockResults[blockId] : undefined;
+  });
+
+  getDefinedSymbolInBlock(blockId: string): string | undefined {
+    const parsed = this.latestProgram.find((p) => p.id === blockId);
+    if (parsed && parsed.type === 'identified-block') {
+      const firstNode = parsed.block.args[0];
+      if (firstNode) {
+        const symbol = getDefinedSymbol(firstNode);
+        if (symbol) {
+          if (!this.automaticallyGeneratedNames.has(symbol)) {
+            return symbol;
           }
-        })?.id;
-      }),
-      distinctUntilChanged()
-    );
-  }
-
-  getNamesDefinedBefore$(
-    location: ValueLocation,
-    stopIfNotFound = true
-  ): Observable<AutocompleteName[]> {
-    return this.results.pipe(
-      map(() => this.getNamesDefinedBefore(location, stopIfNotFound)),
-      distinctUntilChanged(dequal)
-    );
-  }
-
-  getVariable$(varName: string): Observable<Result.Result | null> {
-    return this.results.pipe(
-      map(() => this.getVariable(varName)),
-      distinctUntilChanged()
-    );
-  }
-
-  expressionResultFromText$(
-    decilang: string
-  ): Observable<Result.Result | null> {
-    const computerExpression = this.expressionResult$(
-      parseOneExpression(decilang)
-    );
-    return computerExpression;
-  }
-
-  expressionResult$(expression: AST.Expression): Observable<Result.Result> {
-    return this.results.pipe(
-      concatMap(async (): Promise<Result.Result> => {
-        const type = await inferExpression(
-          this.computationRealm.inferContext,
-          expression
-        );
-
-        try {
-          const value = await evaluateStatement(
-            this.computationRealm.interpreterRealm,
-            expression
-          );
-
-          return {
-            value: value.getData(),
-            type: serializeType(type),
-          };
-        } catch (err) {
-          return {
-            value: null,
-            type: {
-              kind: 'type-error',
-              errorCause: {
-                errType: 'free-form',
-                message: 'Magic does not believe in errors',
-              },
-            },
-          };
         }
-      }),
+      }
+    }
+    return undefined;
+  }
+
+  getDefinedSymbolInBlock$ = listenerHelper(
+    this.results,
+    (_, blockId: string) => this.getDefinedSymbolInBlock(blockId)
+  );
+
+  /**
+   * Get names for the autocomplete, and information about them
+   */
+  getNamesDefined(blockId?: string): AutocompleteName[] {
+    const program = getGoodBlocks(this.latestProgram);
+    const symbol = blockId && this.getDefinedSymbolInBlock(blockId);
+    const toIgnore = new Set(this.automaticallyGeneratedNames);
+    if (symbol) {
+      toIgnore.add(symbol);
+    }
+    return Array.from(
+      findNames(this.computationRealm, program, toIgnore, symbol)
+    );
+  }
+
+  getNamesDefined$ = listenerHelper(this.results, (_, blockId?: string) =>
+    this.getNamesDefined(blockId)
+  );
+
+  getFunctionDefinition(funcName: string): AST.FunctionDefinition | undefined {
+    return this.computationRealm.inferContext.functionDefinitions.get(funcName);
+  }
+
+  getFunctionDefinition$ = listenerHelper(this.results, (_, funcName: string) =>
+    this.getFunctionDefinition(funcName)
+  );
+
+  expressionResultFromText$(decilang: string) {
+    const exp = parseExpressionOrThrow(decilang);
+
+    return this.results.pipe(
+      concatMap(async () => this.expressionResult(exp)),
       distinctUntilChanged(dequal)
     );
+  }
+
+  async expressionResult(expression: AST.Expression): Promise<Result.Result> {
+    const type = await inferExpression(
+      this.computationRealm.inferContext,
+      expression
+    );
+
+    if (type.errorCause) {
+      return { value: null, type: serializeType(type) };
+    }
+
+    try {
+      const value = await evaluateStatement(
+        this.computationRealm.interpreterRealm,
+        expression
+      );
+
+      return {
+        value: value.getData(),
+        type: serializeType(type),
+      };
+    } catch (err) {
+      return {
+        value: null,
+        type: {
+          kind: 'type-error',
+          errorCause: {
+            errType: 'free-form',
+            message: (err as Error).message,
+          },
+        },
+      };
+    }
+  }
+
+  async expressionType(expression: AST.Expression): Promise<SerializedType> {
+    const type = await inferExpression(
+      this.computationRealm.inferContext,
+      expression
+    );
+    return serializeType(type);
   }
 
   private ingestComputeRequest({
     program,
     externalData,
-    parseErrors,
-  }: ComputeRequest) {
+  }: ComputeRequestWithExternalData) {
+    const newParse = updateChangedProgramBlocks(program, this.latestProgram);
+    const sortedParse = topologicalSort(newParse);
     const newExternalData = anyMappingToMap(externalData ?? new Map());
-    const newParse = updateParse(program, this.previouslyParsed);
 
     this.computationRealm.evictCache({
-      oldBlocks: getGoodBlocks(this.previouslyParsed),
-      newBlocks: getGoodBlocks(newParse),
-      oldExternalData: this.previousExternalData,
+      oldBlocks: getGoodBlocks(this.latestProgram),
+      newBlocks: getGoodBlocks(sortedParse),
+      oldExternalData: this.latestExternalData,
       newExternalData,
     });
 
     this.computationRealm.setExternalData(newExternalData);
-    this.previousExternalData = newExternalData;
-    this.previouslyParsed = newParse;
+    this.latestExternalData = newExternalData;
+    this.latestProgram = sortedParse;
 
-    if (parseErrors) {
-      this.parseErrors = new Map(
-        parseErrors.map((parseError) => [parseError.elementId, parseError])
-      );
-    }
-
-    return newParse;
+    return sortedParse;
   }
 
   public async computeRequest(
-    req: ComputeRequest
+    req: ComputeRequestWithExternalData
   ): Promise<ComputeResponse | ComputePanic> {
     /* istanbul ignore catch */
     try {
-      assert(
-        !this.computing,
-        'the computer does not allow concurrent requests'
-      );
+      if (this.computing) {
+        throw new Error('the computer does not allow concurrent requests');
+      }
       this.computing = true;
-      const blocks = this.ingestComputeRequest(req);
+      const [programWithPrettyNames, automaticallyGeneratedNames] =
+        makeNamesFromIds(req.program);
+      this.automaticallyGeneratedNames = automaticallyGeneratedNames;
+      this.computationRealm.inferContext.autoGeneratedVarNames =
+        automaticallyGeneratedNames;
+
+      const blocks = this.ingestComputeRequest({
+        ...req,
+        program: programWithPrettyNames,
+      });
       const goodBlocks = getGoodBlocks(blocks);
       const computeResults = await computeProgram(
         goodBlocks,
         this.computationRealm
       );
 
-      const updates: IdentifiedResult[] = [];
+      const updates: (IdentifiedError | IdentifiedResult)[] = [];
 
       for (const block of blocks) {
         if (block.type === 'identified-error') {
-          updates.push({
-            blockId: block.id,
-            isSyntaxError: true,
-            error: block.error,
-            results: [],
-          });
+          updates.push(block);
         }
       }
 
-      updates.push(...resultsToUpdates(computeResults));
+      updates.push(...computeResults);
 
       return {
         type: 'compute-response',
@@ -458,51 +330,47 @@ export class Computer {
     this.computeRequests.next(req);
   }
 
-  public setCursorBlockId(blockId: string | null): void {
-    this.cursorBlockId = blockId;
+  public pushExternalDataUpdate(key: string, value: Result.Result): void {
+    const newValue = new Map(this.externalData.getValue());
+    newValue.set(key, value);
+    this.externalData.next(newValue);
+  }
+
+  public pushExternalDataDelete(key: string): void {
+    const newValue = new Map(this.externalData.getValue());
+    newValue.delete(key);
+    this.externalData.next(newValue);
   }
 
   /**
    * Reset computer's state -- called when it panicks
    */
   reset() {
-    this.previouslyParsed = [];
-    this.previousExternalData = new Map();
+    this.latestProgram = [];
+    this.latestExternalData = new Map();
     this.computationRealm = new ComputationRealm();
-    this.results = new BehaviorSubject<ResultsContextItem>(
-      defaultComputerResults
-    );
+    this.results = new BehaviorSubject<NotebookResults>(defaultComputerResults);
     this.wireRequestsToResults();
   }
 
-  /**
-   * Get names for the autocomplete, and information about them
-   */
-  getNamesDefinedBefore(
-    location: ValueLocation,
-    stopIfNotFound = true
-  ): AutocompleteName[] {
-    const program = getGoodBlocks(this.previouslyParsed);
-    return Array.from(
-      findNames(this.computationRealm, program, location, stopIfNotFound)
-    );
-  }
-
-  getStatement(blockId: string, statementIndex: number): AST.Statement | null {
-    const block = (
-      this.previouslyParsed.find(
-        (block) => block.id === blockId
-      ) as IdentifiedBlock
+  getStatement(blockId: string): AST.Statement | undefined {
+    const block = this.latestProgram.find(
+      (block) => block.id === blockId
     )?.block;
 
-    return block?.args[statementIndex] ?? null;
+    return block?.args[0];
   }
 
   getAvailableIdentifier(prefix: string, start: number): string {
-    const existingVars = new Set(
-      this.computationRealm.inferContext.stack.globalVariables.keys()
-    );
+    const existingVars = new Set([
+      ...this.computationRealm.inferContext.stack.globalVariables.keys(),
+      ...this.computationRealm.inferContext.externalData.keys(),
+    ]);
     let num = start;
+    const firstProposal = prefix;
+    if (existingVars.has(firstProposal)) {
+      return firstProposal;
+    }
     const nextProposal = () => `${prefix}${num}`;
     let proposal = nextProposal();
     while (existingVars.has(proposal)) {
@@ -512,37 +380,63 @@ export class Computer {
     return proposal;
   }
 
-  isLiteralValueOrAssignment(stmt: AST.Statement | null): boolean {
-    return (
-      stmt != null &&
-      (stmt.type === 'literal' ||
-        (stmt.type === 'assign' && stmt.args[1].type === 'literal') ||
-        (stmt.type === 'matrix-assign' && stmt.args[2].type === 'literal'))
-    );
-  }
-
-  async getUnitFromText(text: string): Promise<SerializedUnits | null> {
-    const ast = parseOneBlock(text);
-    if (!isExpression(ast.args[0])) {
+  async getUnitFromText(text: string): Promise<Unit[] | null> {
+    const ast = parseExpression(text).solution;
+    if (!ast) {
       return null;
     }
-    const expr = await inferExpression(
-      this.computationRealm.inferContext,
-      ast.args[0]
-    );
-    return serializeUnit(expr.unit);
+    const expr = await inferExpression(this.computationRealm.inferContext, ast);
+    return expr.unit;
   }
 
-  parseStatement(source: string): ComputerParseStatementResult {
-    const { solutions, errors } = parseBlock({ id: 'block-id', source });
-    return { statement: solutions[0]?.args[0], error: errors[0] };
+  /** @deprecated */
+  private updateImperativeParseError(
+    updater: (map: ParseErrorMap) => void
+  ): void {
+    const nextValue = produce(this.imperativeParseErrors.getValue(), updater);
+    this.imperativeParseErrors.next(nextValue);
   }
 
-  isExpression(statement: AST.Statement): statement is AST.Expression {
-    return isExpression(statement);
+  /** @deprecated */
+  imperativelySetParseError(id: string, error: UserParseError): void {
+    this.updateImperativeParseError((map) => {
+      map.set(id, error);
+    });
   }
 
-  getParseErrorForElement(elementId: string): UserParseError | undefined {
-    return this.parseErrors.get(elementId);
+  /** @deprecated */
+  imperativelyUnsetParseError(id: string): void {
+    this.updateImperativeParseError((map) => {
+      map.delete(id);
+    });
+  }
+
+  /** @deprecated */
+  hasImperativelySetParseError(id: string): boolean {
+    return this.imperativeParseErrors.getValue().has(id);
+  }
+
+  /** @deprecated */
+  getImperativeParseError$ = listenerHelper(
+    this.imperativeParseErrors,
+    (errors, blockId: string) => errors.get(blockId)
+  );
+
+  // locale
+
+  setLocale(locale: string) {
+    this.locale = locale;
+  }
+
+  formatNumber(type: SerializedTypes.Number, value: FFraction): DeciNumber {
+    return formatNumber(this.locale, type.unit, value, type.numberFormat);
+  }
+
+  formatUnit(unit: Unit[], value?: FFraction): string {
+    return formatUnit(this.locale, unit, value);
+  }
+
+  formatError(error: ErrSpec): string {
+    return formatError(this.locale, error);
   }
 }

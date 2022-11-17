@@ -1,5 +1,5 @@
 import { getDefined } from '@decipad/utils';
-import { fromJS } from '../../interpreter/Value';
+import { fromJS } from '../../value';
 import { InferError, build as t } from '../../type';
 import { col, c, n, l, F, U } from '../../utils';
 import { mathOperators, mathOperators as operators } from './math-operators';
@@ -69,6 +69,13 @@ describe('math operators', () => {
         "value": Fraction(2),
       }
     `);
+  });
+
+  it('median of a list of numbers', () => {
+    expect(operators.median.fnValues?.([fromJS([3, 4, 2])])).toEqual(fromJS(3));
+    expect(operators.median.fnValues?.([fromJS([3, 4, 2, 5])])).toEqual(
+      fromJS(3.5)
+    );
   });
 
   it('calculates sqrt', () => {
@@ -222,7 +229,9 @@ describe('math operators', () => {
 
   it('implements the smooth operator', () => {
     const smooth = getDefined(mathOperators.smooth);
-    expect(smooth.functor?.([]).toString()).toMatchInlineSnapshot(`"<number>"`);
+    expect(smooth.functor?.([])).toMatchObject({
+      type: 'number',
+    });
     expect(smooth.fn?.([1, 2])).toMatchInlineSnapshot(`69`);
     expect(smooth.fn?.([3, 4])).toMatchInlineSnapshot(`69`);
   });

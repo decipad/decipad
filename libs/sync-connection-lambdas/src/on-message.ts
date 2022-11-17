@@ -1,6 +1,7 @@
+/* eslint-disable no-underscore-dangle */
 import { Doc as YDoc } from 'yjs';
 import { nanoid } from 'nanoid';
-import arc, { HttpResponse } from '@architect/functions';
+import { ws } from '@architect/functions';
 import Boom from '@hapi/boom';
 import tables from '@decipad/tables';
 import { DynamodbPersistence } from '@decipad/y-dynamodb';
@@ -15,6 +16,8 @@ import {
   hasMinimumPermission,
   parsePermissionType,
 } from '@decipad/services/authorization';
+import { APIGatewayProxyResultV2 } from 'aws-lambda';
+import { captureException } from '@decipad/backend-trace';
 
 type ErrorWithCode = Error & {
   code: string;
@@ -22,7 +25,7 @@ type ErrorWithCode = Error & {
 
 async function send(connId: string, message: Uint8Array): Promise<void> {
   const payload = Buffer.from(message).toString('base64');
-  await arc.ws.send({ id: connId, payload });
+  await ws.send({ id: connId, payload });
 }
 
 async function trySend(connId: string, payload: Uint8Array): Promise<void> {
@@ -32,8 +35,6 @@ async function trySend(connId: string, payload: Uint8Array): Promise<void> {
     if (!(err as ErrorWithCode)?.code?.match('Gone')) {
       throw err;
     }
-    // eslint-disable-next-line no-console
-    console.warn(`Could not send message to ${connId}: `, err);
   }
 }
 
@@ -91,10 +92,11 @@ async function processMessage(
   resource: string,
   message: Uint8Array,
   connId: string,
+  version: string | undefined,
   readOnly: boolean
 ): Promise<void> {
   const doc = new YDoc();
-  const persistence = new DynamodbPersistence(resource, doc, readOnly);
+  const persistence = new DynamodbPersistence(resource, doc, version, readOnly);
   const comms = new LambdaWebsocketProvider(resource, connId, doc);
   await persistence.flush();
 
@@ -108,10 +110,10 @@ async function processMessage(
   doc.destroy();
 }
 
-export async function onMessage(
+export async function _onMessage(
   connId: string,
   message: Uint8Array
-): Promise<HttpResponse> {
+): Promise<APIGatewayProxyResultV2> {
   const data = await tables();
   const conn = await data.connections.get({ id: connId });
   if (!conn) {
@@ -131,10 +133,13 @@ export async function onMessage(
     return { statusCode: 401 };
   }
 
-  const canWrite = hasMinimumPermission('WRITE')(permissions);
+  const canWrite =
+    hasMinimumPermission('WRITE')(permissions) && !conn.versionName;
 
   const resource = getDefined(conn.room, 'no room in connection');
-  const ops = [processMessage(resource, message, connId, !!canRead)];
+  const ops = [
+    processMessage(resource, message, connId, conn.versionName, !!canRead),
+  ];
   if (canWrite) {
     ops.push(broadcast(resource, message, connId));
     ops.push(maybeStoreMessage(resource, message));
@@ -143,3 +148,12 @@ export async function onMessage(
 
   return { statusCode: 200 };
 }
+
+export const onMessage = async (connId: string, message: Uint8Array) => {
+  try {
+    return await _onMessage(connId, message);
+  } catch (err) {
+    await captureException(err as Error);
+    return { statusCode: 200 };
+  }
+};

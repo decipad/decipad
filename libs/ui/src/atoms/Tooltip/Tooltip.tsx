@@ -1,11 +1,18 @@
-import { css } from '@emotion/react';
-import { Arrow, Content, Root, Trigger } from '@radix-ui/react-hover-card';
+import { css, SerializedStyles } from '@emotion/react';
+import {
+  Arrow,
+  Content,
+  Portal,
+  Root,
+  Trigger,
+} from '@radix-ui/react-hover-card';
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
+import { noop } from 'lodash';
 import { FC } from 'react';
 import {
-  offBlack,
   cssVar,
   darkTheme,
+  offBlack,
   p12Medium,
   setCssVar,
   white,
@@ -20,6 +27,8 @@ const contentWrapperStyles = css({
 
   maxWidth: '300px',
   padding: '12px 16px',
+  wordBreak: 'break-all',
+  zIndex: '1000',
 });
 
 const smallVariantStyles = css({
@@ -40,14 +49,25 @@ const arrowStyles = css({
   fill: cssVar('strongTextColor'),
 });
 
+const clickableStyles = css({
+  cursor: 'pointer',
+});
+
 interface TooltipProps {
   readonly children?: React.ReactNode;
   readonly trigger?: React.ReactNode;
 
+  readonly align?: 'start' | 'center' | 'end';
+
   readonly variant?: 'normal' | 'small';
+  readonly side?: 'top' | 'right' | 'bottom' | 'left';
+  readonly hoverOnly?: boolean;
+  readonly onClick?: () => void;
 
   readonly open?: boolean;
   readonly onChangeOpen?: (open: boolean) => void;
+
+  readonly wrapperStyles?: SerializedStyles;
 }
 
 export const Tooltip = ({
@@ -55,7 +75,12 @@ export const Tooltip = ({
   trigger,
   open,
   onChangeOpen,
+  hoverOnly = false,
   variant,
+  onClick,
+  side,
+  align,
+  wrapperStyles = css(),
 }: TooltipProps): ReturnType<FC> => {
   const isDragging = useIsDragging();
   // eslint-disable-next-line no-param-reassign
@@ -69,7 +94,7 @@ export const Tooltip = ({
       openDelay={100}
       closeDelay={100}
       open={open && !isDragging}
-      onOpenChange={onChangeOpen}
+      onOpenChange={hoverOnly ? noop : onChangeOpen}
     >
       <Trigger
         onMouseMove={(e) => {
@@ -77,16 +102,36 @@ export const Tooltip = ({
             onChangeOpen?.(false);
           }
         }}
+        onMouseOut={() => {
+          if (hoverOnly) {
+            onChangeOpen?.(false);
+          }
+        }}
+        onMouseOver={() => {
+          if (hoverOnly) {
+            onChangeOpen?.(true);
+          }
+        }}
         asChild
       >
         {trigger}
       </Trigger>
-      <Content
-        css={[contentWrapperStyles, variant === 'small' && smallVariantStyles]}
-      >
-        <Arrow css={arrowStyles} width={18} height={9} offset={6} />
-        <div css={contentStyles}>{children}</div>
-      </Content>
+      <Portal>
+        <Content
+          side={side}
+          align={align}
+          css={[
+            contentWrapperStyles,
+            variant === 'small' && smallVariantStyles,
+            onClick && clickableStyles,
+            wrapperStyles,
+          ]}
+          onClick={onClick}
+        >
+          <Arrow css={arrowStyles} width={18} height={9} offset={6} />
+          <div css={contentStyles}>{children}</div>
+        </Content>
+      </Portal>
     </Root>
   );
 };

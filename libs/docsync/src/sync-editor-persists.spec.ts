@@ -1,6 +1,7 @@
 import waitForExpect from 'wait-for-expect';
 import { getDefined } from '@decipad/utils';
-import { createPlateEditor, TElement } from '@udecode/plate';
+import { TElement } from '@udecode/plate';
+import { createTPlateEditor } from '@decipad/editor-types';
 import { createDocSyncEditor, DocSyncEditor } from '.';
 
 describe('pad editor persistence', () => {
@@ -19,8 +20,9 @@ describe('pad editor persistence', () => {
   };
 
   beforeAll(() => {
-    editor = createDocSyncEditor(createPlateEditor(), 'docid', {
+    editor = createDocSyncEditor('docid', {
       ws: false,
+      editor: createTPlateEditor(),
     });
     editor.onLoaded(onLoaded);
     editor.onSaved(onSaved);
@@ -68,34 +70,31 @@ describe('pad editor persistence', () => {
       expect(saved).toBe(true);
     });
 
-    expect(e.children).toMatchInlineSnapshot(`
-Array [
-  Object {
-    "children": Array [
-      Object {
-        "text": "A new string of text to be inserted.",
+    expect(e.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'A new string of text to be inserted.',
+          },
+        ],
       },
-    ],
-  },
-  Object {
-    "children": Array [
-      Object {
-        "text": "",
+      {
+        children: [
+          {
+            text: 'My notebook title',
+          },
+        ],
+        type: 'h1',
       },
-    ],
-    "type": "h1",
-  },
-  Object {
-    "children": Array [
-      Object {
-        "text": "",
+      {
+        children: [
+          {
+            text: '',
+          },
+        ],
+        type: 'p',
       },
-    ],
-    "type": "p",
-  },
-]
-`);
-
+    ]);
     e.destroy();
   });
 
@@ -105,8 +104,9 @@ Array [
       expect(source).toBe('local');
       loaded = true;
     };
-    const editor2 = createDocSyncEditor(createPlateEditor(), 'docid', {
+    const editor2 = createDocSyncEditor('docid', {
       ws: false,
+      editor: createTPlateEditor(),
     });
     editor2.onLoaded(onLoaded2);
 
@@ -114,32 +114,30 @@ Array [
       expect(loaded).toBe(true);
     });
 
-    expect(editor2.children).toMatchInlineSnapshot(`
-Array [
-  Object {
-    "children": Array [
-      Object {
-        "text": "A new string of text to be inserted.",
+    expect(editor2.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'A new string of text to be inserted.',
+          },
+        ],
       },
-    ],
-  },
-  Object {
-    "children": Array [
-      Object {
-        "text": "",
+      {
+        children: [
+          {
+            text: 'My notebook title',
+          },
+        ],
+        type: 'h1',
       },
-    ],
-    "type": "h1",
-  },
-  Object {
-    "children": Array [
-      Object {
-        "text": "",
+      {
+        children: [
+          {
+            text: '',
+          },
+        ],
+        type: 'p',
       },
-    ],
-    "type": "p",
-  },
-]
-`);
+    ]);
   });
 });

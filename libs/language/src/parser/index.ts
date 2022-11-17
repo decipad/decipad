@@ -1,4 +1,4 @@
-import { n } from '../utils';
+import { isExpression, n } from '../utils';
 import * as AST from './ast-types';
 import * as Parser from './parser-types';
 import { tokenizer, BracketCounter } from '../grammar/tokenizer';
@@ -7,47 +7,63 @@ import { SyntaxError } from './SyntaxError';
 
 export { AST, Parser, n, SyntaxError };
 
-export function parseBlock({
-  source,
-  id,
-}: Parser.UnparsedBlock): Parser.ParsedBlock {
-  const ensureId = (block: AST.Block) => ({ ...block, id });
-
+export function parseBlock(source: string, id?: string): Parser.ParsedBlock {
   if (source.trim() === '') {
-    return { id, solutions: [ensureId(n('block', n('noop')))], errors: [] };
+    return { solution: n('block', n('noop')) };
   } else {
     const bracketError = validateBrackets(source);
     if (bracketError) {
       return {
-        id,
-        solutions: [],
-        errors: [{ blockId: id, message: 'Bracket error', bracketError }],
+        error: { message: 'Bracket error', bracketError },
       };
     }
 
     try {
-      const solutions = (languageParse(source.trimEnd()) as AST.Block[]).map(
-        ensureId
-      );
+      const solution = languageParse(source.trimEnd()) as AST.Block;
 
-      return { id, solutions, errors: [] };
+      if (id) {
+        solution.id = id;
+      }
+
+      return { solution };
     } catch (err) {
       return {
-        id,
-        solutions: [],
-        errors: [fromParseError(id, err as Error)],
+        error: fromParseError(err as Error),
       };
     }
   }
 }
 
-export function parse(blocks: Parser.UnparsedBlock[]): Parser.ParsedBlock[] {
+export function parseStatement(source: string): Parser.ParsedStatement {
+  const parsed = parseBlock(source);
+
+  if (parsed.error) return parsed;
+
+  return {
+    solution: parsed.solution.args[0],
+  };
+}
+
+export function parseExpression(source: string): Parser.ParsedExpression {
+  const parsed = parseStatement(source);
+
+  if (parsed.error) return parsed;
+
+  if (!isExpression(parsed.solution)) {
+    return { error: { message: 'Expected expression' } };
+  }
+
+  return {
+    solution: parsed.solution,
+  };
+}
+
+export function parse(blocks: string[]): Parser.ParsedBlock[] {
   return blocks.map((block) => parseBlock(block));
 }
 
-function fromParseError(blockId: string, err: Error): Parser.ParserError {
+function fromParseError(err: Error): Parser.ParserError {
   const resultError: Parser.ParserError = {
-    blockId,
     message: err.message,
     token: (err as unknown as { token?: moo.Token }).token,
   };

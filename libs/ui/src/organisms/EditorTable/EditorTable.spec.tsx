@@ -46,5 +46,21 @@ it('renders the add row button', () => {
       </tr>
     </EditorTable>
   );
-  expect(getByText(/add.+row/i)).toBeVisible();
+  expect(getByText(/add.+row/i)).not.toBeVisible();
+});
+
+it('renders the add new column button', () => {
+  const { getByTitle } = render(
+    <EditorTable {...defaultProps}>
+      <span>Caption</span>
+      <tr>
+        <th>children th</th>
+      </tr>
+      <tr>
+        <td>children td</td>
+      </tr>
+    </EditorTable>
+  );
+
+  expect(getByTitle('Add Column')).not.toBeVisible();
 });

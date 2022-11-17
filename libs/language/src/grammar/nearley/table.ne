@@ -39,16 +39,16 @@ tableItem -> identifier                                 {%
                                                         }
                                                         %}
 
-tableItem -> ("…" | "...") ref                          {%
+tableItem -> ("…" | "...") _ ref                          {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'table-spread',
-                                                            args: [d[1]]
+                                                            args: [d[2]]
                                                           }, d)
                                                         }
                                                         %}
 
-tableItem -> identifier _ "=" _ expression              {%
+tableItem -> identifier equalSign expression            {%
                                                         (d) => {
                                                           const ref = d[0]
 
@@ -59,7 +59,7 @@ tableItem -> identifier _ "=" _ expression              {%
 
                                                           return addArrayLoc({
                                                             type: 'table-column',
-                                                            args: [colDef, d[4]]
+                                                            args: [colDef, d[2]]
                                                           }, d)
                                                         }
                                                         %}

@@ -36,7 +36,7 @@ const config = {
   baseUrl: '/docs/',
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
-  favicon: '/img/deci-logo-brand.png',
+  favicon: '/img/favicon.png',
   organizationName: 'decipad', // Usually your GitHub org/user name.
   projectName: 'decipad', // Usually your repo name.
 
@@ -48,6 +48,7 @@ const config = {
         docs: {
           routeBasePath: '/',
           sidebarPath: require.resolve('./sidebars.js'),
+          breadcrumbs: false,
           /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
           async sidebarItemsGenerator({
             defaultSidebarItemsGenerator,
@@ -97,7 +98,7 @@ const config = {
     ({
       colorMode: {
         defaultMode: 'light',
-        disableSwitch: false,
+        disableSwitch: true,
         respectPrefersColorScheme: false,
         // switchConfig: {
         //   darkIcon: ' ',
@@ -119,13 +120,13 @@ const config = {
           },
           {
             type: 'doc',
-            docId: 'examples/examples',
+            docId: 'gallery',
             position: 'left',
-            label: 'Get Inspiration',
+            label: 'Gallery',
           },
           {
             type: 'doc',
-            docId: 'quick-start/help-and-support',
+            docId: 'help-and-support',
             position: 'left',
             label: 'Support',
           },
@@ -135,19 +136,28 @@ const config = {
         style: 'light',
         links: [
           {
-            title: 'Documentation',
+            title: 'Learn',
             items: [
               {
-                label: 'Getting started',
+                label: 'Getting Started',
                 to: '/docs/quick-start/get-started-with-decipad',
               },
               {
-                label: 'Help & Support',
-                to: '/docs/quick-start/help-and-support',
+                label: 'Create a Notebook',
+                to: '/docs/quick-start/notebooks',
               },
               {
-                label: 'Technical Documentation',
-                to: '/docs/language',
+                label: 'Create a Table',
+                to: '/docs/quick-start/tables',
+              },
+            ],
+          },
+          {
+            title: 'Help & Support',
+            items: [
+              {
+                label: 'Contact Support',
+                href: 'mailto:support@decipad.com',
               },
             ],
           },
@@ -155,15 +165,11 @@ const config = {
             title: 'Community',
             items: [
               {
-                label: 'Stack Overflow',
-                href: 'https://stackoverflow.com/questions/tagged/decipad',
-              },
-              {
-                label: 'Discord',
+                label: 'Join our Discord',
                 href: 'https://discordapp.com/invite/HwDMqwbGmc',
               },
               {
-                label: 'Twitter',
+                label: 'Follow our Twitter',
                 href: 'https://twitter.com/decipad',
               },
             ],
@@ -172,17 +178,20 @@ const config = {
             title: 'More',
             items: [
               {
-                label: 'Website',
-                to: 'https://decipad.com',
+                label: 'Decipad.com',
+                href: 'https://decipad.com',
               },
               {
-                label: 'GitHub',
-                href: 'https://github.com/decipad/documentation',
+                label: 'Read our Blog',
+                href: 'https://decipad.com/blog',
+              },
+              {
+                label: 'Subscribe our Newsletter',
+                href: 'https://www.getrevue.co/profile/Decipad',
               },
             ],
           },
         ],
-        copyright: `Copyright © ${new Date().getFullYear()} N1N, Ltd.`,
       },
       prism: {
         theme: lightCodeTheme,

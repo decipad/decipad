@@ -1,14 +1,14 @@
 @lexer tokenizer
 @{%
 
-import Fraction from '@decipad/fraction';
+import Fraction, { toFraction } from '@decipad/fraction';
 
-function makeNumber(parentNode, n) {
-  const fraction = n instanceof Fraction ? n : new Fraction(n);
+function makeNumber(parentNode, n, numberFormat = undefined) {
+  const fraction = toFraction(n);
 
   const node = {
     type: 'literal',
-    args: ['number', fraction]
+    args: numberFormat ? ['number', fraction, numberFormat] : ['number', fraction],
   };
   if (Array.isArray(parentNode)) {
     return addArrayLoc(node, parentNode);
@@ -22,26 +22,95 @@ function makeNumber(parentNode, n) {
 ### Number ###
 ##############
 
-number       -> unsignedNumber                          {%
+number       -> negPosNumber                            {% id %}
+number       -> currency negPosNumber                   {%
+                                                        (d) => {
+                                                          const [currency, num] = d
+                                                          return addArrayLoc({
+                                                            type: 'function-call',
+                                                            args: [
+                                                              addArrayLoc({
+                                                                type: 'funcref',
+                                                                args: ['implicit*']
+                                                              }, d),
+                                                              addArrayLoc({
+                                                                type: 'argument-list',
+                                                                args: [currency, num]
+                                                              }, d)
+                                                            ]
+                                                          }, d)
+                                                        }
+                                                        %}
+
+number       -> negPosNumber currency                   {%
+                                                        (d) => {
+                                                          const [num, currency] = d
+                                                          return addArrayLoc({
+                                                            type: 'function-call',
+                                                            args: [
+                                                              addArrayLoc({
+                                                                type: 'funcref',
+                                                                args: ['implicit*']
+                                                              }, d),
+                                                              addArrayLoc({
+                                                                type: 'argument-list',
+                                                                args: d
+                                                              }, d)
+                                                            ]
+                                                          }, d)
+                                                        }
+                                                        %}
+
+negPosNumber -> unsignedNumber                          {%
                                                         (d) => {
                                                           return makeNumber(d, d[0].n);
                                                         }
                                                         %}
-number       -> "-" unsignedNumber                      {%
+
+negPosNumber -> "-" unsignedNumber                      {%
                                                         (d) => {
-                                                          return makeNumber(d, new Fraction(d[1].n).neg())
+                                                          return makeNumber(d, toFraction(d[1].n).neg());
                                                         }
                                                         %}
-percentage -> "-" decimal "%"                           {%
+
+percentage -> "-" decimal _ "%"                         {%
                                                         (d) => {
-                                                          return makeNumber(d, new Fraction((d[1].n).neg()).div(new Fraction(100)))
+                                                          const n = toFraction((d[1].n).neg()).div(toFraction(100));
+                                                          return makeNumber(d, n, 'percentage');
                                                         }
                                                         %}
-percentage -> decimal "%"                               {%
+
+percentage -> decimal _ "%"                             {%
                                                         (d) => {
-                                                          return makeNumber(d, new Fraction((d[0].n)).div(new Fraction(100)))
+                                                          const n = toFraction((d[0].n)).div(toFraction(100));
+                                                          return makeNumber(d, n, 'percentage');
                                                         }
                                                         %}
+
+permille -> "-" decimal "‰"                             {%
+                                                        (d) => {
+                                                          return makeNumber(d, toFraction((d[1].n).neg()).div(toFraction(1000)))
+                                                        }
+                                                        %}
+
+permille -> decimal "‰"                                 {%
+                                                        (d) => {
+                                                          return makeNumber(d, toFraction((d[0].n)).div(toFraction(1000)))
+                                                        }
+                                                        %}
+
+permyriad -> "-" decimal "‱"                          {%
+                                                        (d) => {
+                                                          return makeNumber(d, toFraction((d[1].n).neg()).div(toFraction(10000)))
+                                                        }
+                                                        %}
+
+permyriad -> decimal "‱"                              {%
+                                                        (d) => {
+                                                          return makeNumber(d, toFraction((d[0].n)).div(toFraction(10000)))
+                                                        }
+                                                        %}
+
 
 unsignedNumber -> %number                               {%
                                                         ([number]) => {
@@ -76,7 +145,7 @@ decimal -> %number                                      {%
                                                             return reject
                                                           } else {
                                                             return addLoc({
-                                                              n: new Fraction(number.value)
+                                                              n: toFraction(number.value)
                                                             }, number)
                                                           }
                                                         }

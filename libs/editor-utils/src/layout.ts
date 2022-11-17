@@ -12,12 +12,27 @@ import {
   MyEditor,
   MyElementOrText,
 } from '@decipad/editor-types';
+import { nanoid } from 'nanoid';
 
 export const hasLayoutAncestor = (editor: MyEditor, path: Path): boolean => {
   return !!getAboveNode(editor, {
     at: path,
     match: (node) => isElement(node) && node.type === ELEMENT_COLUMNS,
   });
+};
+
+export const wrapIntoColumns = (editor: MyEditor, path: Path) => {
+  const hasLayoutAncestorElement = hasLayoutAncestor(editor, path);
+  if (!hasLayoutAncestorElement) {
+    wrapNodes(
+      editor,
+      {
+        id: nanoid(),
+        type: ELEMENT_COLUMNS,
+      } as ColumnsElement,
+      { at: path }
+    );
+  }
 };
 
 export const insertNodeIntoColumns = (
@@ -28,13 +43,7 @@ export const insertNodeIntoColumns = (
   withoutNormalizing(editor, () => {
     const hasLayoutAncestorElement = hasLayoutAncestor(editor, path);
     if (!hasLayoutAncestorElement) {
-      wrapNodes(
-        editor,
-        {
-          type: ELEMENT_COLUMNS,
-        } as ColumnsElement,
-        { at: path }
-      );
+      wrapIntoColumns(editor, path);
     }
 
     insertNodes(editor, node, {

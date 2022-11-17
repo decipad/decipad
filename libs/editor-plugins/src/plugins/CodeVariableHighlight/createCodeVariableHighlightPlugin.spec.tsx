@@ -1,19 +1,16 @@
 import { applyCssVars, findParentWithStyle } from '@decipad/dom-test-utils';
 import {
-  CodeBlockElement,
+  DeprecatedCodeBlockElement,
   CodeLineElement,
-  ELEMENT_CODE_BLOCK,
+  DEPRECATED_ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   MyValue,
 } from '@decipad/editor-types';
 import { render } from '@testing-library/react';
 import { Plate } from '@udecode/plate';
-import { Computer } from '@decipad/computer';
-import { timeout } from '@decipad/utils';
-import {
-  ComputerContextProvider,
-  ResultsContext,
-} from '@decipad/react-contexts';
+import { Computer, parseBlock } from '@decipad/computer';
+import { getDefined, timeout } from '@decipad/utils';
+import { ComputerContextProvider } from '@decipad/react-contexts';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { createCodeLinePlugin, createCodeVariableHighlightPlugin } from '..';
@@ -21,41 +18,30 @@ import { createCodeLinePlugin, createCodeVariableHighlightPlugin } from '..';
 let cleanup: undefined | (() => void);
 afterEach(() => cleanup?.());
 
-const PlateWrapper = ({
-  children,
-  computer,
-}: Pick<CodeBlockElement, 'children'> & { computer: Computer }) => (
+type PlateWrapperProps = Pick<DeprecatedCodeBlockElement, 'children'> & {
+  computer: Computer;
+};
+const PlateWrapper = ({ children, computer }: PlateWrapperProps) => (
   <DndProvider backend={HTML5Backend}>
-    <ResultsContext.Provider value={computer.results}>
-      <ComputerContextProvider computer={computer}>
-        <Plate<MyValue>
-          initialValue={[
-            {
-              type: ELEMENT_CODE_BLOCK,
-              children,
-            } as never,
-          ]}
-          plugins={[
-            createCodeLinePlugin(computer),
-            createCodeVariableHighlightPlugin(),
-          ]}
-        />
-      </ComputerContextProvider>
-    </ResultsContext.Provider>
+    <ComputerContextProvider computer={computer}>
+      <Plate<MyValue>
+        initialValue={[
+          {
+            type: DEPRECATED_ELEMENT_CODE_BLOCK,
+            children,
+          } as never,
+        ]}
+        plugins={[createCodeLinePlugin(), createCodeVariableHighlightPlugin()]}
+      />
+    </ComputerContextProvider>
   </DndProvider>
 );
 
 describe('variable highlights', () => {
   it('show bubbles in variable declarations', async () => {
     const computer = new Computer({ requestDebounceMs: 0 });
-    await computer.pushCompute({
-      program: [
-        {
-          type: 'unparsed-block',
-          id: 'x1',
-          source: 'id = 42',
-        },
-      ],
+    computer.pushCompute({
+      program: [getIdentifiedBlock('x1', 'id = 42')],
     });
 
     await timeout(0);
@@ -87,18 +73,10 @@ describe('variable highlights', () => {
 
   it('show bubbles in usages of defined variables', async () => {
     const computer = new Computer({ requestDebounceMs: 0 });
-    await computer.pushCompute({
+    computer.pushCompute({
       program: [
-        {
-          type: 'unparsed-block',
-          id: 'x1',
-          source: 'x=42',
-        },
-        {
-          type: 'unparsed-block',
-          id: 'x2',
-          source: 'y=x',
-        },
+        getIdentifiedBlock('x1', 'x=42'),
+        getIdentifiedBlock('x2', 'y=x'),
       ],
     });
 
@@ -138,18 +116,10 @@ describe('variable highlights', () => {
 
   it('highlights defined columns of a table', async () => {
     const computer = new Computer({ requestDebounceMs: 0 });
-    await computer.pushCompute({
+    computer.pushCompute({
       program: [
-        {
-          type: 'unparsed-block',
-          id: 'x1',
-          source: 'MyTable = { A = [1] }',
-        },
-        {
-          type: 'unparsed-block',
-          id: 'x2',
-          source: 'MyTable.A',
-        },
+        getIdentifiedBlock('x1', 'MyTable = { A = [1] }'),
+        getIdentifiedBlock('x2', 'MyTable.A'),
       ],
     });
 
@@ -192,25 +162,17 @@ describe('variable highlights', () => {
     );
 
     expect(tableDecl!.backgroundColor).toEqual(colDecl!.backgroundColor);
-    expect(tableDecl!.backgroundColor).toEqual(colUse!.backgroundColor);
+    expect(tableDecl!.backgroundColor).not.toEqual(colUse!.backgroundColor);
 
     expect(tableDecl?.backgroundColor).not.toEqual(notCol?.backgroundColor);
   });
 
   it('highlights column access inside table', async () => {
     const computer = new Computer({ requestDebounceMs: 0 });
-    await computer.pushCompute({
+    computer.pushCompute({
       program: [
-        {
-          type: 'unparsed-block',
-          id: 'defining t for test purposes',
-          source: 't = {A = 1}',
-        },
-        {
-          type: 'unparsed-block',
-          id: 'x1',
-          source: 'x = {\n  A = 1\n  B = A\n  C = t.A\n}',
-        },
+        getIdentifiedBlock('defining t for test purposes', 't = {A = 1}'),
+        getIdentifiedBlock('x1', 'x = {\n  A = 1\n  B = A\n  C = t.A\n}'),
       ],
     });
 
@@ -232,11 +194,11 @@ describe('variable highlights', () => {
     cleanup = await applyCssVars();
     expect(
       findParentWithStyle(colDecl, 'backgroundColor')!.backgroundColor
-    ).toEqual(
+    ).not.toEqual(
       findParentWithStyle(colUsage1, 'backgroundColor')!.backgroundColor
     );
     expect(
-      findParentWithStyle(colDecl, 'backgroundColor')!.backgroundColor
+      findParentWithStyle(colUsage1, 'backgroundColor')!.backgroundColor
     ).toEqual(
       findParentWithStyle(colUsage2, 'backgroundColor')!.backgroundColor
     );
@@ -244,14 +206,8 @@ describe('variable highlights', () => {
 
   it('highlights column access with spaces', async () => {
     const computer = new Computer({ requestDebounceMs: 0 });
-    await computer.pushCompute({
-      program: [
-        {
-          type: 'unparsed-block',
-          id: 'x1',
-          source: 'x = {\n  A = 1\n  B = x . A\n}',
-        },
-      ],
+    computer.pushCompute({
+      program: [getIdentifiedBlock('x1', 'x = {\n  A = 1\n  B = x . A\n}')],
     });
 
     await timeout(0);
@@ -273,7 +229,7 @@ describe('variable highlights', () => {
     cleanup = await applyCssVars();
     expect(
       findParentWithStyle(colDecl, 'backgroundColor')!.backgroundColor
-    ).toEqual(
+    ).not.toEqual(
       findParentWithStyle(colUsage, 'backgroundColor')!.backgroundColor
     );
     expect(
@@ -285,18 +241,10 @@ describe('variable highlights', () => {
 
   it('show bubbles in table spreads', async () => {
     const computer = new Computer({ requestDebounceMs: 0 });
-    await computer.pushCompute({
+    computer.pushCompute({
       program: [
-        {
-          type: 'unparsed-block',
-          id: 'x1',
-          source: 'x = { A = [1]}',
-        },
-        {
-          type: 'unparsed-block',
-          id: 'x2',
-          source: 'y = { ...x }',
-        },
+        getIdentifiedBlock('x1', 'x = { A = [1]}'),
+        getIdentifiedBlock('x2', 'y = { ...x }'),
       ],
     });
 
@@ -326,25 +274,14 @@ describe('variable highlights', () => {
     ).toEqual(findParentWithStyle(xUsage, 'backgroundColor')!.backgroundColor);
   });
 
-  it('does not mistake a table column access for another declared variable', async () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('does not mistake a table column access for another declared variable', async () => {
     const computer = new Computer({ requestDebounceMs: 0 });
-    await computer.pushCompute({
+    computer.pushCompute({
       program: [
-        {
-          type: 'unparsed-block',
-          id: 'x1',
-          source: 'x = { A = [1]}',
-        },
-        {
-          type: 'unparsed-block',
-          id: 'x2',
-          source: 'B = 2',
-        },
-        {
-          type: 'unparsed-block',
-          id: 'x3',
-          source: 'x.B',
-        },
+        getIdentifiedBlock('x1', 'x = { A = [1]}'),
+        getIdentifiedBlock('x2', 'B = 2'),
+        getIdentifiedBlock('x3', 'x.B'),
       ],
     });
 
@@ -383,18 +320,10 @@ describe('variable highlights', () => {
 
   it('show bubbles for external variables in function declarations', async () => {
     const computer = new Computer({ requestDebounceMs: 0 });
-    await computer.pushCompute({
+    computer.pushCompute({
       program: [
-        {
-          type: 'unparsed-block',
-          id: 'x1',
-          source: 'X=3',
-        },
-        {
-          type: 'unparsed-block',
-          id: 'x2',
-          source: 'F(A) = A+X',
-        },
+        getIdentifiedBlock('x1', 'X=3'),
+        getIdentifiedBlock('x2', 'F(A) = A+X'),
       ],
     });
 
@@ -424,3 +353,11 @@ describe('variable highlights', () => {
     ).toEqual(findParentWithStyle(xUsage, 'backgroundColor')!.backgroundColor);
   });
 });
+
+const getIdentifiedBlock = (id: string, source: string) =>
+  ({
+    type: 'identified-block',
+    id,
+    source,
+    block: getDefined(parseBlock(source, id).solution),
+  } as const);

@@ -1,18 +1,20 @@
+import { track } from '@decipad/backend-analytics';
 import {
-  UserInput,
+  PadRecord,
   User,
+  UserInput,
   UserWithSecret,
   WorkspaceRecord,
-  PadRecord,
 } from '@decipad/backendtypes';
-import { nanoid } from 'nanoid';
+import { MyElement } from '@decipad/editor-types';
 import { initialWorkspace } from '@decipad/initial-workspace';
 import tables from '@decipad/tables';
-import { MyElement } from '@decipad/editor-types';
-import { create as createWorkspace } from '../workspaces/create';
+import { timeout } from '@decipad/utils';
+import { nanoid } from 'nanoid';
+import timestamp from '../common/timestamp';
 import { create as createPad } from '../notebooks';
 import { create as createContent } from '../pad-content';
-import timestamp from '../common/timestamp';
+import { create as createWorkspace } from '../workspaces/create';
 
 export interface UserCreationResult {
   user: UserWithSecret;
@@ -39,12 +41,16 @@ async function createInitialWorkspace(
       {
         name: notebook.title,
         icon: notebook.icon,
+        status: notebook.status,
       },
       user
     );
-
     await createContent(pad.id, notebook.content.children as MyElement[]);
     notebooks.push(pad);
+
+    // Giving it some time so the notebooks won't end up with the same timestamp and therefore
+    // random order in the frontend.
+    await timeout(1000);
   }
   /* eslint-enable no-await-in-loop */
 
@@ -93,6 +99,12 @@ export async function create(user: UserInput): Promise<UserCreationResult> {
     workspaceName,
     newUser
   );
+
+  await track({
+    event: 'user created',
+    userId: newUser.id,
+    properties: { email: user.email, firstName },
+  });
 
   return {
     user: newUser,

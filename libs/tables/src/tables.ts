@@ -31,6 +31,7 @@ type Arc = typeof arc & {
 const enhancedTables: (keyof EnhancedDataTables)[] = [
   'users',
   'userkeys',
+  'usergoals',
   'permissions',
   'workspaces',
   'pads',
@@ -70,7 +71,7 @@ export default async function tables(userId?: string): Promise<DataTables> {
             tables,
             enhancedTableName as TableName,
             tables._doc,
-            services
+            services as ArcServices
           );
         }
         for (const observedTable of observedTables) {

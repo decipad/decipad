@@ -4,6 +4,7 @@ export default gql`
   input PadInput {
     name: String
     icon: String
+    status: String
     tags: [String!]
   }
 
@@ -18,6 +19,11 @@ export default gql`
     secrets: [SecretAccess!]
   }
 
+  type PadConnectionParams {
+    url: String!
+    token: String!
+  }
+
   type Pad {
     id: ID!
     name: String!
@@ -27,6 +33,10 @@ export default gql`
     createdAt: DateTime
     isPublic: Boolean
     icon: String
+    status: String
+    padConnectionParams: PadConnectionParams!
+    initialState: String
+    snapshots: [PadSnapshot!]!
   }
 
   type PagedPadResult {
@@ -42,8 +52,16 @@ export default gql`
     updated: [Pad!]!
   }
 
+  type PadSnapshot {
+    snapshotName: String!
+    createdAt: DateTime
+    updatedAt: DateTime
+    data: String
+    version: String
+  }
+
   extend type Query {
-    getPadById(id: ID!): Pad
+    getPadById(id: ID!, snapshotName: String): Pad
     pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
   }
 
@@ -88,6 +106,8 @@ export default gql`
     ): String!
 
     unshareNotebookWithSecret(id: ID!, secret: String!): Boolean
+
+    createOrUpdateSnapshot(notebookId: ID!, snapshotName: String!): Pad!
   }
 
   extend type Subscription {

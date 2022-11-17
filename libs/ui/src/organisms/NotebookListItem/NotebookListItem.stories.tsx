@@ -1,18 +1,21 @@
 import { Meta, Story } from '@storybook/react';
 import { ComponentProps } from 'react';
+import {
+  AvailableColorStatus,
+  TColorStatus,
+} from '../../atoms/ColorStatus/ColorStatus';
 import { UserIconKey } from '../../utils';
 import { AvailableSwatchColor, swatchNames } from '../../utils/swatches';
 import { NotebookListItem } from './NotebookListItem';
 
 const args: Pick<
   ComponentProps<typeof NotebookListItem>,
-  'name' | 'description' | 'iconColor' | 'icon'
+  'name' | 'iconColor' | 'icon' | 'status'
 > = {
   iconColor: 'Malibu' as AvailableSwatchColor,
   icon: 'Rocket' as UserIconKey,
   name: 'Getting started with Decipad',
-  description:
-    'Decipad is a low-code notebook that is easy and frictionless to use.',
+  status: 'To Do' as TColorStatus,
 };
 
 export default {
@@ -20,13 +23,11 @@ export default {
   component: NotebookListItem,
   argTypes: {
     iconColor: { options: swatchNames, control: { type: 'radio' } },
+    status: { options: AvailableColorStatus, control: { type: 'radio' } },
     icon: {
       options: ['Rocket' as UserIconKey, 'Coffee' as UserIconKey],
       control: { type: 'radio' },
     },
-  },
-  parameters: {
-    chromatic: { viewports: [320, 1280] },
   },
   decorators: [
     (St) => (
@@ -39,5 +40,5 @@ export default {
 } as Meta<typeof args>;
 
 export const Normal: Story<typeof args> = (props) => (
-  <NotebookListItem {...props} id="nb" exportFileName="" exportHref="" />
+  <NotebookListItem {...props} id="nb" />
 );

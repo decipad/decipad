@@ -1,22 +1,23 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
+import {
+  EditorStylesContext,
+  EditorStylesContextValue,
+} from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
-import { NotebookPage } from '@decipad/ui';
 import {
-  ComponentProps,
-  FC,
-  lazy,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
-import {
-  useGetNotebookByIdQuery,
-  useRenameNotebookMutation,
-  useUpdateNotebookIconMutation,
-} from '../../graphql';
+  EditorPlaceholder,
+  LoadingLogo,
+  NotebookIconPlaceholder,
+  NotebookPage,
+  TopbarPlaceholder,
+} from '@decipad/ui';
+import { FC, lazy, useCallback, useMemo, useState } from 'react';
+import { useRenameNotebookMutation } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
-import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
+import { useAnimateMutations } from './hooks/useAnimateMutations';
+import { useChecklist } from './hooks/useChecklist';
+import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
 
 const loadTopbar = () =>
   import(/* webpackChunkName: "notebook-topbar" */ './Topbar');
@@ -31,9 +32,6 @@ const Editor = lazy(loadEditor);
 // prefetch
 loadTopbar().then(loadEditorIcon).then(loadEditor);
 
-type Icon = ComponentProps<typeof EditorIcon>['icon'];
-type IconColor = ComponentProps<typeof EditorIcon>['color'];
-
 const Notebook: FC = () => {
   const [editor, setEditor] = useState<MyEditor | undefined>();
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
@@ -43,103 +41,141 @@ const Notebook: FC = () => {
     secret,
   } = useRouteParams(notebooks({}).notebook);
 
-  const [result] = useGetNotebookByIdQuery({ variables: { id: notebookId } });
-
-  const { data: notebookData, error: notebookError } = result;
-  const notebook = notebookData?.getPadById;
-
-  const isReadOnly = notebook?.myPermissionType === 'READ';
-
-  const [icon, setIcon] = useState<Icon>('Rocket');
-  const [iconColor, setIconColor] = useState<IconColor>('Catskill');
+  const {
+    error,
+    notebook,
+    initialState,
+    connectionParams,
+    hasLocalChanges,
+    hasUnpublishedChanges,
+    isReadOnly,
+    isPublic,
+    icon,
+    iconColor,
+    updateIcon,
+    updateIconColor,
+    duplicate,
+    removeLocalChanges,
+    publishNotebook,
+    unpublishNotebook,
+  } = useNotebookStateAndActions({
+    notebookId,
+    editor,
+    docsync,
+  });
 
   const [, renameNotebook] = useRenameNotebookMutation();
-  const [, updateNotebookIcon] = useUpdateNotebookIconMutation();
 
-  const handleIconChange = useCallback(
-    (newIcon: string) => {
-      updateNotebookIcon({
+  const { checklistState, handleChecklistStateChange } = useChecklist({
+    isPublic,
+  });
+
+  const duplicateNotebook = useCallback(() => {
+    handleChecklistStateChange({
+      type: 'newGoal',
+      goalName: 'Duplicate this notebook',
+    });
+    duplicate();
+  }, [handleChecklistStateChange, duplicate]);
+
+  const publishNotebookWithMetrics = useCallback(() => {
+    handleChecklistStateChange({
+      type: 'newGoal',
+      goalName: 'Share this notebook',
+    });
+    publishNotebook();
+  }, [handleChecklistStateChange, publishNotebook]);
+
+  useAnimateMutations();
+
+  const onNotebookTitleChange = useCallback(
+    (newName: string) => {
+      renameNotebook({
         id: notebookId,
-        icon: newIcon,
+        name: newName,
       });
     },
-    [notebookId, updateNotebookIcon]
+    [notebookId, renameNotebook]
   );
 
-  const handleIconColorChange = useCallback(
-    (newIconColor: string) => {
-      setIconColor(newIconColor as IconColor);
-      updateNotebookIcon({
-        id: notebookId,
-        icon: `${icon}-${newIconColor}`,
-      });
-    },
-    [icon, notebookId, updateNotebookIcon]
-  );
+  const styles = useMemo(
+    () => ({ color: iconColor }),
+    [iconColor]
+  ) as EditorStylesContextValue;
 
-  // Set the share toggle button to be active if the notebook has secrets
-  useEffect(() => {
-    const { newIcon, newIconColor, ok } = parseIconColorFromIdentifier(
-      notebook?.icon
-    );
-
-    if (ok && newIcon && newIconColor) {
-      setIcon(newIcon as Icon);
-      setIconColor(newIconColor as IconColor);
-    }
-  }, [notebook]);
-
-  if (notebookError) {
-    if (/no such/i.test(notebookError?.message))
+  if (error) {
+    if (/no such/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
-    throw notebookError;
-  }
-  if (!notebook) {
-    throw new Error('Missing notebook');
+    if (/forbidden/i.test(error?.message)) {
+      return <ErrorPage Heading="h1" wellKnown="403" />;
+    }
+    throw error;
   }
 
   return (
-    <Frame Heading="h1" title={notebook.name}>
-      <NotebookPage
-        notebook={
-          <Frame Heading="h1" title={null}>
-            <Editor
-              notebookTitle={notebook.name}
-              onNotebookTitleChange={(newName) => {
-                renameNotebook({
-                  id: notebook.id,
-                  name: newName,
-                });
-              }}
-              notebookId={notebookId}
-              readOnly={isReadOnly}
-              secret={secret}
-              onEditor={setEditor}
-              onDocsync={setDocsync}
-            />
-          </Frame>
-        }
-        notebookIcon={
-          <Frame Heading="h1" title={null}>
-            <EditorIcon
-              color={iconColor}
-              icon={icon}
-              onChangeIcon={(newIcon) => {
-                setIcon(newIcon as Icon);
-                handleIconChange(`${newIcon}-${iconColor}`);
-              }}
-              onChangeColor={handleIconColorChange}
-              readOnly={isReadOnly}
-            />
-          </Frame>
-        }
-        topbar={
-          <Frame Heading="h1" title={null}>
-            <Topbar notebookId={notebookId} docsync={docsync} editor={editor} />
-          </Frame>
-        }
-      />
-    </Frame>
+    <EditorStylesContext.Provider value={styles}>
+      <Frame
+        Heading="h1"
+        title={notebook?.name ?? ''}
+        suspenseFallback={<LoadingLogo />}
+      >
+        <NotebookPage
+          notebook={
+            <Frame
+              Heading="h1"
+              title={null}
+              suspenseFallback={<EditorPlaceholder />}
+            >
+              <Editor
+                notebookTitle={notebook?.name ?? ''}
+                onNotebookTitleChange={onNotebookTitleChange}
+                notebookId={notebookId}
+                readOnly={isReadOnly}
+                secret={secret}
+                connectionParams={connectionParams}
+                initialState={initialState}
+                onEditor={setEditor}
+                onDocsync={setDocsync}
+                checklistState={checklistState}
+                onChecklistStateChange={handleChecklistStateChange}
+              />
+            </Frame>
+          }
+          notebookIcon={
+            <Frame
+              Heading="h1"
+              title={null}
+              suspenseFallback={<NotebookIconPlaceholder />}
+            >
+              <EditorIcon
+                color={iconColor}
+                icon={icon ?? 'Rocket'}
+                onChangeIcon={updateIcon}
+                onChangeColor={updateIconColor}
+                readOnly={isReadOnly}
+              />
+            </Frame>
+          }
+          topbar={
+            <Frame
+              Heading="h1"
+              title={null}
+              suspenseFallback={<TopbarPlaceholder />}
+            >
+              <Topbar
+                notebook={notebook}
+                hasLocalChanges={hasLocalChanges}
+                hasUnpublishedChanges={hasUnpublishedChanges}
+                duplicateNotebook={duplicateNotebook}
+                removeLocalChanges={removeLocalChanges}
+                publishNotebook={publishNotebookWithMetrics}
+                unpublishNotebook={unpublishNotebook}
+              />
+            </Frame>
+          }
+        />
+      </Frame>
+    </EditorStylesContext.Provider>
   );
 };
 

@@ -1,5 +1,7 @@
-import { Time, Type, Units } from '..';
-import { stringifyUnits } from './units';
+import { immerable } from 'immer';
+import type { Time, Unit } from '..';
+import type { SerializedType } from './SerializedType';
+import { Type } from './Type';
 
 export type ErrSpec =
   | {
@@ -28,10 +30,9 @@ export type ErrSpec =
     }
   | {
       errType: 'expected-unit';
-      expectedUnit: [Units | null, Units | null];
+      expectedUnit: [Unit[] | null, Unit[] | null];
     }
   | { errType: 'unexpected-empty-column' }
-  | { errType: 'unexpected-empty-table' }
   | {
       errType: 'forbidden-inside-function';
       forbiddenThing: 'table' | 'category';
@@ -53,8 +54,8 @@ export type ErrSpec =
     }
   | {
       errType: 'cannot-convert-between-units';
-      fromUnit: Units;
-      toUnit: Units;
+      fromUnit: Unit[];
+      toUnit: Unit[];
     }
   | {
       errType: 'formula-cannot-call-itself';
@@ -62,7 +63,7 @@ export type ErrSpec =
     }
   | {
       errType: 'cannot-convert-to-unit';
-      toUnit: Units;
+      toUnit: Unit[];
     }
   | {
       errType: 'unknown-category';
@@ -98,122 +99,27 @@ export type ErrSpec =
     }
   | {
       errType: 'need-one-only-one-unit';
+    }
+  | {
+      errType: 'unknown-reference';
     };
 
 // exhaustive switch
-function specToString(spec: ErrSpec): string {
-  switch (spec.errType) {
-    case 'free-form': {
-      return spec.message;
-    }
-    case 'missing-variable': {
-      const [name] = spec.missingVariable;
-      return `The variable ${name} is missing`;
-    }
-    case 'missing-formula': {
-      return `The formula ${spec.formulaName}() does not exist`;
-    }
-    case 'expected-but-got': {
-      const [expected, got] = spec.expectedButGot.map((t) =>
-        typeof t === 'string' ? t : t.toBasicString()
-      );
+export class InferError extends Error {
+  [immerable] = true;
 
-      return `This operation requires a ${expected} and a ${got} was entered`;
-    }
-    case 'expected-primitive': {
-      const got = spec.butGot.toBasicString();
-
-      return `This operation requires a primitive value (string, number, boolean or date) and a ${got} was entered`;
-    }
-    case 'expected-unit': {
-      return 'This operation requires compatible units';
-    }
-    case 'expected-arg-count': {
-      const [fname, expected, got] = spec.expectedArgCount;
-
-      return `The function ${fname} requires ${expected} parameters and ${got} parameters were entered`;
-    }
-    case 'unexpected-empty-column': {
-      return `Unexpected empty column`;
-    }
-    case 'unexpected-empty-table': {
-      return `Unexpected empty table`;
-    }
-    case 'forbidden-inside-function': {
-      const opType = { table: 'Table', category: 'Category' }[
-        spec.forbiddenThing
-      ];
-      return `${opType} operations are forbidden inside functions`;
-    }
-    case 'mismatched-specificity': {
-      const { expectedSpecificity, gotSpecificity } = spec;
-      return `Expected time specific up to the ${expectedSpecificity}, but got ${gotSpecificity}`;
-    }
-    case 'column-contains-inconsistent-type': {
-      const { cellType, got } = spec;
-      return `Column cannot contain both ${cellType.toBasicString()} and ${got.toBasicString()}`;
-    }
-    case 'bad-overloaded-builtin-call': {
-      const gotArgTypes = spec.gotArgTypes
-        .map((argType) => argType.toBasicString())
-        .join(', ');
-      return `The function ${spec.functionName} cannot be called with (${gotArgTypes})`;
-    }
-    case 'cannot-convert-between-units': {
-      return `Don't know how to convert between units ${stringifyUnits(
-        spec.fromUnit
-      )} and ${stringifyUnits(spec.toUnit)}`;
-    }
-    case 'formula-cannot-call-itself': {
-      return `${spec.fname}() cannot be used in its own definition`;
-    }
-    case 'cannot-convert-to-unit': {
-      return `Cannot convert to unit ${stringifyUnits(spec.toUnit)}`;
-    }
-    case 'unknown-category': {
-      return `Unknown category ${spec.dimensionId}`;
-    }
-    case 'duplicated-table-column': {
-      return `The column ${spec.columnName} already exists in this table`;
-    }
-    case 'expected-table-and-associated-column': {
-      return `Expected table and associated column`;
-    }
-    case 'duplicated-name': {
-      return `The name ${spec.duplicatedName} is already being used. You cannot have duplicate names`;
-    }
-    case 'complex-expression-exponent': {
-      return `Complex expressions not supported in exponents`;
-    }
-    case 'sequence-step-zero': {
-      return `Sequence step must not be zero`;
-    }
-    case 'invalid-sequence-step': {
-      const dir = spec.start < spec.end ? 'ascending' : 'descending';
-      const stepSignal = Math.sign(spec.by) > 0 ? 'positive' : 'negative';
-      return `Invalid step in sequence: sequence is ${dir} but step is ${stepSignal}`;
-    }
-    case 'no-previous-statement': {
-      return 'No previous statement';
-    }
-    case 'need-one-only-one-unit': {
-      return 'Need one and only one unit';
-    }
-  }
-}
-
-export class InferError {
   spec: ErrSpec;
+  pathToError: ('range' | 'column')[] = [];
 
   constructor(spec: string | ErrSpec) {
     if (typeof spec === 'string') {
-      this.spec = {
+      spec = {
         errType: 'free-form',
         message: spec,
       };
-    } else {
-      this.spec = spec;
     }
+    super(`Inference Error: ${spec.errType}`);
+    this.spec = spec;
   }
 
   static missingVariable(varName: string) {
@@ -255,7 +161,7 @@ export class InferError {
     });
   }
 
-  static expectedUnit(expected: Units | null, got: Units | null) {
+  static expectedUnit(expected: Unit[] | null, got: Unit[] | null) {
     return new InferError({
       errType: 'expected-unit',
       expectedUnit: [expected, got],
@@ -265,12 +171,6 @@ export class InferError {
   static unexpectedEmptyColumn() {
     return new InferError({
       errType: 'unexpected-empty-column',
-    });
-  }
-
-  static unexpectedEmptyTable() {
-    return new InferError({
-      errType: 'unexpected-empty-table',
     });
   }
 
@@ -308,7 +208,7 @@ export class InferError {
     });
   }
 
-  static cannotConvertBetweenUnits(fromUnit: Units, toUnit: Units) {
+  static cannotConvertBetweenUnits(fromUnit: Unit[], toUnit: Unit[]) {
     return new InferError({
       errType: 'cannot-convert-between-units',
       fromUnit,
@@ -320,7 +220,7 @@ export class InferError {
     return new InferError({ errType: 'formula-cannot-call-itself', fname });
   }
 
-  static cannotConvertToUnit(toUnit: Units) {
+  static cannotConvertToUnit(toUnit: Unit[]) {
     return new InferError({
       errType: 'cannot-convert-to-unit',
       toUnit,
@@ -392,11 +292,21 @@ export class InferError {
     });
   }
 
-  get message() {
-    return specToString(this.spec);
-  }
-
   get url() {
-    return `/docs/language/language-errors#${this.spec.errType}`;
+    return `/docs/basic-concepts/language-errors#${this.spec.errType}`;
+  }
+}
+
+export function getErrSpec(
+  type: Type | SerializedType | null | undefined
+): ErrSpec | undefined {
+  if (type == null) {
+    return undefined;
+  } else if (type instanceof Type) {
+    return type.errorCause?.spec;
+  } else if (type.kind === 'type-error') {
+    return type.errorCause;
+  } else {
+    return undefined;
   }
 }

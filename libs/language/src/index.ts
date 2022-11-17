@@ -1,100 +1,107 @@
 /* istanbul ignore file: just config and re-export */
-import { builtinsForAutocomplete } from './builtins';
-import { Value } from './interpreter/Value';
-import {
-  build as t,
-  SerializedType,
-  serializeType,
-  Type,
-  Unit,
-  Units,
-  units,
-} from './type';
+import { operators } from './builtins';
+import type { Result } from './result';
+import { build as t, SerializedType, serializeType, Unit } from './type';
 
-export { ExternalData } from './data';
-export { Time, parseUTCDate, stringifyDate } from './date';
+export { parseUTCDate, stringifyDate, Time } from './date';
 export {
   identifierRegExpGlobal,
   STATEMENT_SEP_TOKEN_TYPE,
   tokenize,
   tokenRules,
 } from './grammar';
-export { previousRefSymbols } from './previous-ref';
 export type { Token } from './grammar';
 export * from './grammar/containmentCounting';
 export {
   inferBlock,
-  makeContext,
-  inferProgram,
   inferExpression,
+  inferProgram,
   inferStatement,
+  makeContext,
 } from './infer';
 export type { Context } from './infer';
-export type { Interpreter, Value, ColumnLike } from './interpreter';
+export type { ColumnLike, Value } from './value';
+export { isColumnLike, CompareValues, getColumnLike } from './value';
 export {
   evaluateStatement,
-  RuntimeError,
   Realm,
-  isColumnLike,
-  CompareValues,
+  runBlock,
+  RuntimeError,
 } from './interpreter';
+export type { Interpreter } from './interpreter';
+export { Column, DateValue, fromJS, Range, Row, Scalar, Table } from './value';
 export {
-  Column,
-  Date,
-  Range,
-  Row,
-  Scalar,
-  Table,
-  fromJS,
-} from './interpreter/Value';
-export { AST, parse, Parser, parseBlock, SyntaxError } from './parser';
+  AST,
+  parse,
+  parseBlock,
+  parseStatement,
+  parseExpression,
+  Parser,
+  SyntaxError,
+} from './parser';
 export { prettyPrintAST } from './parser/utils';
-export { serializeResult, stringifyResult, validateResult } from './result';
+export * from './pluralize';
+export { previousRefSymbols } from './previous-ref';
+export { serializeResult, validateResult } from './result';
 export * as Result from './result';
 export * from './run';
 export {
   build as buildType,
   convertToMultiplierUnit,
   deserializeType,
-  deserializeUnit,
-  normalizeUnitsOf,
   InferError,
+  inverseExponent,
+  normalizeUnits,
+  pluralizeUnit,
   serializeType,
-  serializeUnit,
-  stringifyUnits,
+  simplifyUnits,
   Type,
 } from './type';
 export type {
+  ErrSpec,
   SerializedType,
-  SerializedTypes,
   SerializedTypeKind,
-  SerializedUnits,
+  SerializedTypes,
 } from './type';
-export { isExpression, walkAst, n as astNode } from './utils';
-export { units };
-export type { Unit, Units };
+export * from './units';
+export {
+  DEFAULT_PRECISION,
+  isAssignment,
+  isExpression,
+  isIdentifier,
+  MAX_PRECISION,
+  n as astNode,
+  safeNumberForPrecision,
+  walkAst,
+  isStatement,
+} from './utils';
+export type { Unit };
 
-export interface InjectableExternalData {
-  type: Type;
-  value: Value;
-}
-export type ExternalDataMap = Map<string, InjectableExternalData>;
+export type ExternalDataMap = Map<string, Result>;
 
 export interface AutocompleteName {
   kind: 'function' | 'variable' | 'column';
   type: SerializedType;
   name: string;
+  blockId?: string;
+  isLocal?: boolean;
 }
 
 let cachedBuiltins: AutocompleteName[] | null = null;
 /* Always returns the same array. It's a function, so as to avoid an import cycle */
 export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
   if (!cachedBuiltins) {
-    cachedBuiltins = builtinsForAutocomplete.map((name) => ({
-      kind: 'function',
-      type: serializeType(t.functionPlaceholder()),
-      name,
-    }));
+    cachedBuiltins = Object.entries(operators).flatMap(([name, operator]) => {
+      if (operator.operatorKind) {
+        return [];
+      }
+      return {
+        kind: 'function',
+        type: serializeType(t.functionPlaceholder(name, undefined)),
+        name,
+        blockId: undefined,
+      };
+    });
   }
 
   return cachedBuiltins;

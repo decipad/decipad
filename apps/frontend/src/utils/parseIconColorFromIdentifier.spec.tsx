@@ -11,11 +11,11 @@ const validCombos: string[] = [
   'Beach-Sulu',
   'Star-Rose',
   'Key-Sun',
-  'Dollar Circle-Rose',
+  'Paperclip-Rose',
   'Wallet-Rose',
   'Music-Sulu',
   'Heart-Malibu',
-  'Dollar Circle-Sulu',
+  'Paperclip-Sulu',
   'Percentage-Rose',
   'Heart-Malibu',
   'Key-Sun',
@@ -39,7 +39,7 @@ const validCombos: string[] = [
   'Key-Sun',
   'Key-Sun',
   'Battery-Sulu',
-  'Dollar Circle-Malibu',
+  'Paperclip-Malibu',
   'Sunrise-Sun',
   'Annotation Warning-Sun',
   'Crown-Sun',
@@ -66,18 +66,18 @@ const badCombos = [
 
 describe.each(validCombos)('With valid combo %s', (combo) => {
   it(`should parse ${combo}`, () => {
-    const { ok, newIcon, newIconColor } = parseIconColorFromIdentifier(combo);
+    const { ok, icon, iconColor } = parseIconColorFromIdentifier(combo);
     expect(ok).toBeTruthy();
-    expect(userIconKeys).toContain(newIcon);
-    expect(swatchNames).toContain(newIconColor);
+    expect(userIconKeys).toContain(icon);
+    expect(swatchNames).toContain(iconColor);
   });
 });
 
 describe.each(badCombos)('With valid combo %s', (combo) => {
   it(`should not parse ${combo} with a bad term`, () => {
-    const { ok, newIcon, newIconColor } = parseIconColorFromIdentifier(combo);
-    expect(newIcon).toBeUndefined();
-    expect(newIconColor).toBeUndefined();
+    const { ok, icon, iconColor } = parseIconColorFromIdentifier(combo);
+    expect(icon).toBeUndefined();
+    expect(iconColor).toBeUndefined();
     expect(ok).toBeFalsy();
   });
 });

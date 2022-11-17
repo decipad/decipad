@@ -17,6 +17,8 @@
     { "path": "../feature-flags" },
     { "path": "../client-events" },
     { "path": "../editor-types" },
-    { "path": "../toast" }
+    { "path": "../editor-utils" },
+    { "path": "../toast" },
+    { "path": "../format" }
   ]
 }

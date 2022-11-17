@@ -36,6 +36,7 @@ import { enumerate } from '@decipad/utils';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 import { createTableCaption } from './createTableCaption';
+import { convertLegacyType } from './convertLegacyType';
 
 const normalizeTableStructure = (
   editor: MyEditor,
@@ -62,9 +63,11 @@ const normalizeTableStructure = (
     insertNodes(
       editor,
       {
+        id: nanoid(),
         type: ELEMENT_TR,
         children: [
           {
+            id: nanoid(),
             type: ELEMENT_TH,
             cellType: {
               kind: 'string',
@@ -112,9 +115,10 @@ const normalizeTableCaption = (
       insertNodes(
         editor,
         {
+          id: nanoid(),
           type: ELEMENT_TABLE_VARIABLE_NAME,
           children: [{ text: '' }],
-        } as TableVariableNameElement,
+        },
         { at: [...caption[1], 0] }
       );
       return true;
@@ -183,6 +187,24 @@ const normalizeTableHeaderCell = (
       at: path,
     });
     return true;
+  }
+
+  if (typeof th.cellType === 'string') {
+    const insert: Partial<TableHeaderElement> = {
+      cellType: { kind: th.cellType },
+    };
+    setNodes(editor, insert, {
+      at: path,
+    });
+    return true;
+  }
+
+  if (th.cellType.kind === 'number') {
+    const newCellType = convertLegacyType(th.cellType);
+    if (newCellType) {
+      setNodes(editor, { cellType: newCellType }, { at: path });
+      return true;
+    }
   }
 
   let childIndex = -1;
@@ -338,9 +360,10 @@ const normalizeTableRowColumnCount = (
         insertNodes(
           editor,
           {
+            id: nanoid(),
             type: ELEMENT_TD,
             children: [{ text: '' }],
-          } as TableCellElement,
+          },
           { at: insertAt }
         );
         return true;
@@ -361,14 +384,16 @@ const normalizeTableRowCount = (
       insertNodes(
         editor,
         {
+          id: nanoid(),
           type: ELEMENT_TR,
           children: [
             {
+              id: nanoid(),
               type: ELEMENT_TD,
               children: [{ text: '' }],
             },
           ],
-        } as TableRowElement,
+        },
         { at: firstDataRowPath }
       );
       return true;

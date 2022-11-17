@@ -1,24 +1,63 @@
-import { isElement } from '@udecode/plate';
+import type { SerializedType } from '@decipad/computer';
 import {
   BaseElement,
   BlockElement,
+  ELEMENT_EVAL,
   ELEMENT_FETCH,
-  ELEMENT_INPUT,
+  DEPRECATED_ELEMENT_INPUT,
   ELEMENT_PLOT,
-  ELEMENT_TABLE_INPUT,
   EmptyText,
-  MyNode,
   PlainText,
 } from '.';
 import {
   ELEMENT_CAPTION,
+  ELEMENT_DISPLAY,
   ELEMENT_EXPRESSION,
+  ELEMENT_IMPORT,
+  ELEMENT_LIVE_CONNECTION,
+  ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
-import type { TableElement, TableInputElement } from './table';
+import type {
+  TableCellType,
+  TableElement,
+  DeprecatedTableInputElement,
+} from './table';
 
 export type { TableElement };
+
+export type ImportElementSource =
+  | 'decipad'
+  | 'gsheets'
+  | 'csv'
+  | 'json'
+  | 'arrow';
+export interface ImportElement extends BaseElement {
+  type: typeof ELEMENT_IMPORT;
+  source?: ImportElementSource;
+  url: string;
+  children: [EmptyText];
+}
+
+export interface LiveConnectionVarNameElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
+  children: [PlainText];
+}
+
+// live connection
+
+export type ColIndex = number;
+export interface LiveConnectionElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_CONNECTION;
+  url: string;
+  source?: ImportElementSource;
+  isFirstRowHeaderRow: boolean;
+  columnTypeCoercions: Record<ColIndex, TableCellType>;
+  children: [LiveConnectionVarNameElement];
+}
+
+// legacy FetchElement
 export interface FetchElement extends BaseElement {
   type: typeof ELEMENT_FETCH;
   children: [EmptyText];
@@ -31,6 +70,7 @@ export interface FetchElement extends BaseElement {
   'data-provider': string;
   'data-varname': string;
 }
+
 export interface PlotElement extends BaseElement {
   type: typeof ELEMENT_PLOT;
   title?: string;
@@ -52,13 +92,19 @@ export interface PlotElement extends BaseElement {
   thetaColumnName: string;
   children: [EmptyText];
 }
-export interface InputElement extends BaseElement {
-  type: typeof ELEMENT_INPUT;
+export interface DeprecatedInputElement extends BaseElement {
+  type: typeof DEPRECATED_ELEMENT_INPUT;
   children: [EmptyText];
   value: string;
   variableName: string;
   icon: string;
   color: string;
+}
+
+export interface EvalElement extends BaseElement {
+  type: typeof ELEMENT_EVAL;
+  result: string;
+  children: [PlainText];
 }
 
 export interface CaptionElement extends BaseElement {
@@ -73,6 +119,12 @@ export interface ExpressionElement extends BaseElement {
   children: [PlainText];
 }
 
+export interface DisplayElement extends BaseElement {
+  type: typeof ELEMENT_DISPLAY;
+  blockId: string;
+  children: [EmptyText];
+}
+
 export interface SliderElement extends BaseElement {
   type: typeof ELEMENT_SLIDER;
   max: string;
@@ -82,15 +134,34 @@ export interface SliderElement extends BaseElement {
   children: [EmptyText];
 }
 
-export interface VariableBaseElement<V extends string, T extends BlockElement[]>
-  extends BaseElement {
+export type ElementVariants =
+  | 'expression'
+  | 'toggle'
+  | 'date'
+  | 'slider'
+  | 'display';
+export interface VariableBaseElement<
+  V extends ElementVariants,
+  T extends BlockElement[]
+> extends BaseElement {
   type: typeof ELEMENT_VARIABLE_DEF;
   variant: V;
   children: [CaptionElement, ...T];
+  coerceToType?: SerializedType;
 }
 
 export type VariableExpressionElement = VariableBaseElement<
   'expression',
+  [ExpressionElement]
+>;
+
+export type VariableToggleElement = VariableBaseElement<
+  'toggle',
+  [ExpressionElement]
+>;
+
+export type VariableDateElement = VariableBaseElement<
+  'date',
   [ExpressionElement]
 >;
 
@@ -100,31 +171,21 @@ export type VariableSliderElement = VariableBaseElement<
 >;
 
 export type VariableDefinitionElement =
+  | VariableToggleElement
+  | VariableDateElement
   | VariableExpressionElement
   | VariableSliderElement;
 
 export type InteractiveElement =
-  | TableInputElement
+  | DeprecatedTableInputElement
   | TableElement
   | FetchElement
+  | ImportElement
+  | LiveConnectionElement
   | PlotElement
-  | InputElement
+  | EvalElement
+  | DisplayElement
+  | DeprecatedInputElement
   | VariableDefinitionElement;
 
 export type VariableElement = VariableDefinitionElement | VariableSliderElement;
-
-export const interactiveElementKinds: ReadonlyArray<
-  InteractiveElement['type']
-> = [
-  ELEMENT_FETCH,
-  ELEMENT_INPUT,
-  ELEMENT_TABLE_INPUT,
-  ELEMENT_PLOT,
-  ELEMENT_VARIABLE_DEF,
-] as const;
-
-export const isInteractiveElement = (
-  node: MyNode
-): node is InteractiveElement =>
-  isElement(node) &&
-  interactiveElementKinds.includes(node.type as InteractiveElement['type']);

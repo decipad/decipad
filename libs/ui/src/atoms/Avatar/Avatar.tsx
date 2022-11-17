@@ -10,12 +10,13 @@ import {
 
 const containerStyles = css(p12Bold, {
   aspectRatio: '1 / 1',
-  minWidth: '24px',
-  minHeight: '24px',
+  minWidth: '28px',
+  minHeight: '28px',
 
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
+  cursor: 'default',
 
   '@supports not (aspect-ratio: 1 / 1)': {
     position: 'relative',

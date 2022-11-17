@@ -1,4 +1,3 @@
-import { HttpResponse } from '@architect/functions';
 import { badRequest } from '@hapi/boom';
 import { encode } from 'next-auth/jwt';
 import tables from '@decipad/tables';
@@ -7,6 +6,7 @@ import {
   maybeEnrich as maybeEnrichUser,
 } from '@decipad/services/users';
 import { jwt as jwtConf } from '@decipad/services/authentication';
+import { APIGatewayProxyResultV2 } from 'aws-lambda';
 import { isAllowedToLogIn } from './is-allowed';
 import { UserInput } from '../types';
 
@@ -17,12 +17,13 @@ const tokenCookieName = isSecureCookie
   ? '__Secure-next-auth.session-token'
   : 'next-auth.session-token';
 
-export const testUserAuth = async (url: URL): Promise<HttpResponse> => {
+export const testUserAuth = async (
+  url: URL
+): Promise<APIGatewayProxyResultV2> => {
   const email = url.searchParams.get('email') || defaultTestUserEmail;
   if (!(await isAllowedToLogIn(email))) {
     throw badRequest();
   }
-  console.log('TEST USER AUTH', email);
 
   let existingUser;
   const data = await tables();
@@ -37,7 +38,7 @@ export const testUserAuth = async (url: URL): Promise<HttpResponse> => {
       email,
     };
     if (!existingUser.name) {
-      userInput.name = userInput.email as string | undefined;
+      userInput.name = 'Test User';
     }
     existingUser = await maybeEnrichUser(existingUser, userInput);
   } else {
@@ -47,7 +48,7 @@ export const testUserAuth = async (url: URL): Promise<HttpResponse> => {
 
     existingUser = (
       await createUser({
-        name: email,
+        name: 'Test User',
         email,
         provider: 'email',
       })
@@ -59,7 +60,7 @@ export const testUserAuth = async (url: URL): Promise<HttpResponse> => {
     token: {
       accessToken: existingUser.secret,
     },
-    maxAge: 5 * 60,
+    maxAge: 24 * 60 * 60,
   });
 
   let cookie = `${tokenCookieName}=${token}`;

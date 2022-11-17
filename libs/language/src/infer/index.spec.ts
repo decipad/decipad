@@ -15,7 +15,6 @@ import {
   date,
   tableDef,
   prop,
-  fetchData,
   assign,
   block,
 } from '../utils';
@@ -169,7 +168,9 @@ describe('columns', () => {
         nilCtx,
         col(c('*', l(1), r('cm')), c('*', l(1), r('ft')))
       )
-    ).toMatchInlineSnapshot(`Error: Column cannot contain both cm and ft`);
+    ).toMatchObject({
+      errorCause: { spec: { errType: 'column-contains-inconsistent-type' } },
+    });
   });
 
   it('column-ness is infectious', async () => {
@@ -219,7 +220,6 @@ describe('tables', () => {
 
     const expectedType = t.table({
       indexName: 'Table',
-      length: 3,
       columnTypes: [t.number(), t.number()],
       columnNames: ['Col1', 'Col2'],
     });
@@ -237,12 +237,6 @@ describe('tables', () => {
     expect(tableContext.stack.get('Table')).toEqual(expectedType);
   });
 
-  it('Errors on empty tables', async () => {
-    expect(
-      await inferStatement(makeContext(), tableDef('Table', {}))
-    ).toMatchInlineSnapshot(`Error: Unexpected empty table`);
-  });
-
   it('References to table columns', async () => {
     const block = n(
       'block',
@@ -255,14 +249,13 @@ describe('tables', () => {
     );
 
     expect((await inferProgram([block])).stack.get('Col')).toEqual(
-      t.column(t.number(), 3, 'Table', 0)
+      t.column(t.number(), 'unknown', 'Table', 0)
     );
   });
 
   it('"previous" references', async () => {
     const expectedType = t.table({
       indexName: 'Table',
-      length: 3,
       columnTypes: [t.number(), t.number(), t.string()],
       columnNames: ['Col1', 'Col2', 'Col3'],
     });
@@ -285,22 +278,10 @@ describe('tables', () => {
     expect(await inferStatement(makeContext(), table)).toEqual(
       t.table({
         indexName: 'Table',
-        length: 2,
         columnTypes: [t.number(), t.number()],
         columnNames: ['Col1', 'Col2'],
       })
     );
-  });
-
-  it('complains about incompatible table sizes', async () => {
-    const table = tableDef('Table', {
-      Col1: col(1),
-      Col2: col(1, 2),
-    });
-
-    expect(
-      (await inferStatement(makeContext(), table)).errorCause
-    ).not.toBeNull();
   });
 
   it('Supports single items tables', async () => {
@@ -312,7 +293,6 @@ describe('tables', () => {
     expect(await inferStatement(makeContext(), table)).toEqual(
       t.table({
         indexName: 'Table',
-        length: 1,
         columnTypes: [t.string(), t.number()],
         columnNames: ['Col1', 'Col2'],
       })
@@ -328,7 +308,6 @@ describe('tables', () => {
     expect(await inferStatement(makeContext(), table)).toEqual(
       t.table({
         indexName: 'Table',
-        length: 1,
         columnTypes: [t.string(), t.number()],
         columnNames: ['Col1', 'Col2'],
       })
@@ -344,25 +323,28 @@ describe('tables', () => {
             Col1: prop(r('MissingVar'), 'nosuchprop'),
           })
         )
-      ).errorCause?.message
-    ).toMatch(/MissingVar/);
+      ).errorCause?.spec.errType
+    ).toBe('expected-but-got');
   });
 
   it('tracks the index through columns', async () => {
     expect(
-      (
-        await inferStatement(
-          makeContext(),
-          tableDef('Table', {
-            Col1: col(1, 2, 3),
-            Col2: l(2),
-            Col3: c('>', n('ref', 'Col1'), n('ref', 'Col2')),
-          })
-        )
-      ).toString()
-    ).toMatchInlineSnapshot(
-      `"table (3) { Col1 = <number>, Col2 = <number>, Col3 = <boolean> }"`
-    );
+      await inferStatement(
+        makeContext(),
+        tableDef('Table', {
+          Col1: col(1, 2, 3),
+          Col2: l(2),
+          Col3: c('>', n('ref', 'Col1'), n('ref', 'Col2')),
+        })
+      )
+    ).toMatchObject({
+      columnNames: ['Col1', 'Col2', 'Col3'],
+      columnTypes: [
+        { type: 'number' },
+        { type: 'number' },
+        { type: 'boolean' },
+      ],
+    });
   });
 
   describe('table spreads', () => {
@@ -371,9 +353,10 @@ describe('tables', () => {
       assign('Extended', n('table', n('table-spread', r('Base')), ...cols));
 
     it('extending with no new columns is just a copy', async () => {
-      expect(await inferBlock(block(base, extend()))).toMatchInlineSnapshot(
-        `table (2) { Idx = <string> }`
-      );
+      expect(await inferBlock(block(base, extend()))).toMatchObject({
+        columnNames: ['Idx'],
+        columnTypes: [{ type: 'string' }],
+      });
     });
 
     it('can add a column', async () => {
@@ -381,15 +364,20 @@ describe('tables', () => {
         await inferBlock(
           block(base, extend(n('table-column', n('coldef', 'New'), col(1, 2))))
         )
-      ).toMatchInlineSnapshot(`table (2) { Idx = <string>, New = <number> }`);
+      ).toMatchObject({
+        columnNames: ['Idx', 'New'],
+        columnTypes: [{ type: 'string' }, { type: 'number' }],
+      });
     });
 
     it('needs the source table to be a table', async () => {
       expect(
         await inferBlock(block(assign('Base', l(1)), extend()))
-      ).toMatchInlineSnapshot(
-        `Error: This operation requires a table and a number was entered`
-      );
+      ).toMatchObject({
+        errorCause: {
+          spec: { errType: 'expected-but-got' },
+        },
+      });
     });
 
     it('supports (previous)', async () => {
@@ -406,9 +394,10 @@ describe('tables', () => {
             )
           )
         )
-      ).toMatchInlineSnapshot(
-        `table (2) { Idx = <string>, WithPrev = <boolean> }`
-      );
+      ).toMatchObject({
+        columnNames: ['Idx', 'WithPrev'],
+        columnTypes: [{ type: 'string' }, { type: 'boolean' }],
+      });
     });
   });
 
@@ -421,18 +410,17 @@ describe('tables', () => {
       })
     );
 
-    expect(
-      (await inferProgram([block])).stack.get('Table')?.toString()
-    ).toMatchInlineSnapshot(
-      `"table (3) { MaybeNegative = <number>, Positive = <number> }"`
-    );
+    expect((await inferProgram([block])).stack.get('Table')).toMatchObject({
+      columnNames: ['MaybeNegative', 'Positive'],
+      columnTypes: [{ type: 'number' }, { type: 'number' }],
+    });
   });
 });
 
 describe('Property access', () => {
   const scopeWithTable = makeContext({
     initialGlobalScope: [
-      ['Table', objectToTableType('Table', 3, { Col: t.number() })],
+      ['Table', objectToTableType('Table', { Col: t.number() })],
       ['Row', t.row([t.string()], ['Name'])],
       ['NotATable', t.number()],
     ],
@@ -440,12 +428,14 @@ describe('Property access', () => {
 
   it('Accesses columns in tables', async () => {
     expect(
-      (await inferExpression(scopeWithTable, prop('Table', 'Col'))).toString()
-    ).toMatchInlineSnapshot(`"<number> x 3 (Table)"`);
+      await inferExpression(scopeWithTable, prop('Table', 'Col'))
+    ).toMatchObject({
+      cellType: { type: 'number' },
+    });
 
     expect(
-      (await inferExpression(scopeWithTable, prop('Row', 'Name'))).toString()
-    ).toMatchInlineSnapshot(`"<string>"`);
+      await inferExpression(scopeWithTable, prop('Row', 'Name'))
+    ).toMatchObject({ type: 'string' });
   });
 
   it('Property access errors', async () => {
@@ -465,7 +455,7 @@ describe('Property access', () => {
       (await inferExpression(scopeWithTable, prop('MissingVar', 'Col')))
         .errorCause?.spec
     ).toMatchInlineSnapshot(
-      `ErrSpec:expected-but-got("expectedButGot" => ["table or row",{"node":null,"errorCause":null,"type":"number","unit":{"type":"units","args":[{"unit":"MissingVar","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":false}]},"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"columnSize":null,"atParentIndex":null,"tableLength":null,"columnTypes":null,"columnNames":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"nothingness":false}])`
+      `ErrSpec:expected-but-got("expectedButGot" => ["table or row",{"node":null,"errorCause":null,"type":"number","unit":[{"unit":"MissingVar","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":false}],"numberFormat":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"columnSize":null,"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"nothingness":false,"anythingness":false,"symbol":null}])`
     );
   });
 });
@@ -550,37 +540,8 @@ describe('inferProgram', () => {
   });
 });
 
-jest.mock('../data', () => ({
-  // Mock fetchData
-  resolve: jest.fn(() => ({
-    numCols: 0,
-    length: 0,
-  })),
-}));
-
-describe('Data', () => {
-  // eslint-disable-next-line jest/no-disabled-tests
-  it('infers imported data', async () => {
-    const ctx = makeContext();
-    expect(
-      await inferStatement(
-        ctx,
-        assign(
-          'IndexName',
-          fetchData(
-            'data:text/csv;base64,TnVtYmEsU3RyYWluZyxCdWxpYW4sRG9pdGUKMSxoZXlhLHRydWUsMjAyMC0wMS0wMQoyLHRoZXJlLGZhbHNlLDIwMjAtMDEtMzE=',
-            'text/csv'
-          )
-        )
-      )
-    ).toMatchInlineSnapshot(
-      `table (2) { Numba = <number>, Straing = <string>, Bulian = <boolean>, Doite = millisecond }`
-    );
-  });
-});
-
 it('expands directives such as `as`', async () => {
-  expect(await inferExpression(nilCtx, as(l(3), ne(1, 'celsius')))).toEqual(
-    t.number([degC])
-  );
+  expect(
+    await inferExpression(nilCtx, as(l(3), ne(1, 'celsius')))
+  ).toMatchObject(t.number([degC]));
 });

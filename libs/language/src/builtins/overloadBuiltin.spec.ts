@@ -1,4 +1,4 @@
-import { Date, fromJS } from '../interpreter/Value';
+import { DateValue, fromJS } from '../value';
 import { InferError, build as t } from '../type';
 import { getDefined } from '../utils';
 import {
@@ -46,7 +46,7 @@ describe('utils', () => {
     expect(getOverloadedTypeFromValue(fromJS('hi'))).toEqual('string');
     expect(getOverloadedTypeFromValue(fromJS(10))).toEqual('number');
     expect(
-      getOverloadedTypeFromValue(Date.fromDateAndSpecificity(0n, 'hour'))
+      getOverloadedTypeFromValue(DateValue.fromDateAndSpecificity(0n, 'hour'))
     ).toEqual('date');
   });
 
@@ -56,9 +56,7 @@ describe('utils', () => {
     expect(getOverloadedTypeFromType(t.boolean())).toEqual('boolean');
     expect(getOverloadedTypeFromType(t.date('day'))).toEqual('date');
     expect(
-      getOverloadedTypeFromType(
-        t.table({ length: 1, columnTypes: [], columnNames: [] })
-      )
+      getOverloadedTypeFromType(t.table({ columnTypes: [], columnNames: [] }))
     ).toEqual(null);
     expect(getOverloadedTypeFromType(t.row([t.string()], ['A']))).toEqual(null);
     expect(getOverloadedTypeFromType(t.column(t.number(), 123))).toEqual(null);

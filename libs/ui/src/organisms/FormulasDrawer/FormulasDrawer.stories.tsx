@@ -6,14 +6,12 @@ import { FormulasDrawer } from './FormulasDrawer';
 
 const lines = [
   {
-    displayInline: true,
     syntaxError: {
       message: 'SyntaxError',
       url: docs({}).$,
     },
   },
   {
-    displayInline: true,
     displayExpanded: true,
     open: true,
     result: {
@@ -31,9 +29,6 @@ const lines = [
 export default {
   title: 'Organisms / Editor / Table / FormulasDrawer',
   component: FormulasDrawer,
-  parameters: {
-    chromatic: { viewports: [320, 1280] },
-  },
 } as Meta;
 
 export const Normal: Story = () => (

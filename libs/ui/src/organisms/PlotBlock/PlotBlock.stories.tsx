@@ -44,7 +44,7 @@ const props: ComponentProps<typeof PlotBlock> = {
       'source var name option 2',
     ],
     columnNameOptions: ['column name option 1', 'column name option 2'],
-    markType: 'circle',
+    markType: 'line',
     xColumnName: 'x column name',
     yColumnName: 'y column name',
     sizeColumnName: 'size column name',
@@ -59,6 +59,8 @@ const props: ComponentProps<typeof PlotBlock> = {
     setColorColumnName: setter('colorColumnName'),
     setThetaColumnName: setter('thetaColumnName'),
     setColorScheme: setter('colorScheme'),
+    shape: '',
+    setShape: setter('shape'),
   },
   result: plotResult,
 };
@@ -66,9 +68,6 @@ const props: ComponentProps<typeof PlotBlock> = {
 export default {
   title: 'Organisms / Editor / Charts / Block',
   component: PlotBlock,
-  parameters: {
-    chromatic: { viewports: [320, 1280] },
-  },
 } as Meta;
 
 export const Normal: Story = () => <PlotBlock {...props} />;
