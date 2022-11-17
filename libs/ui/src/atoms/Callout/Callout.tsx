@@ -6,12 +6,7 @@ import * as icons from '../../icons';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
 import { cssVar, setCssVar, transparency } from '../../primitives';
 import { blockAlignment } from '../../styles';
-import {
-  AvailableSwatchColor,
-  highlightSwatches,
-  baseSwatches,
-  UserIconKey,
-} from '../../utils';
+import { AvailableSwatchColor, baseSwatches, UserIconKey } from '../../utils';
 
 const { callout } = blockAlignment;
 
