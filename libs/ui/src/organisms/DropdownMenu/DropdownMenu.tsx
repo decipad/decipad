@@ -87,7 +87,12 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           );
           break;
         case event.key === 'Enter':
-          if (addingNew) {
+          // TODO: How to show errors here.
+          if (
+            addingNew &&
+            inputValue.length > 0 &&
+            !items.some((i) => i.item === inputValue)
+          ) {
             addOption(inputValue);
             setInputValue('');
             setAddingNew(false);
