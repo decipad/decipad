@@ -89,7 +89,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
         case event.key === 'Enter':
           // TODO: How to show errors here.
           if (
-            addingNew &&
+            showInput &&
             inputValue.length > 0 &&
             !items.some((i) => i.item === inputValue)
           ) {
@@ -104,7 +104,15 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           break;
       }
     },
-    [addOption, inputValue, items, focusedIndex, addingNew, onExecute]
+    [
+      addOption,
+      inputValue,
+      items,
+      focusedIndex,
+      addingNew,
+      onExecute,
+      showInput,
+    ]
   );
 
   useWindowListener('keydown', onKeyDown, true);
@@ -115,15 +123,13 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   );
 
   useEffect(() => {
-    if (showInput) {
+    if (showInput && open) {
       ref.current?.focus();
     }
-  }, [showInput]);
-
-  if (!open) return null;
+  }, [showInput, open]);
 
   return (
-    <div css={styles}>
+    <div css={[styles, !open && { display: 'none' }]}>
       <div
         css={[
           mainStyles,
@@ -147,7 +153,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           ref={ref}
           value={inputValue}
           setValue={setInputValue}
-          show={addingNew}
+          show={showInput}
         />
       </div>
       <div

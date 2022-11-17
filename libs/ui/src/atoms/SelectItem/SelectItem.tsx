@@ -1,4 +1,4 @@
-import { FC, ReactNode, useCallback, useRef, useState } from 'react';
+import { FC, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { useWindowListener } from '@decipad/react-utils';
@@ -63,7 +63,7 @@ export const SelectItem: FC<SelectItemProps> = ({
   const keydown = useCallback(
     (event: KeyboardEvent) => {
       switch (true) {
-        case event.key === 'Enter' && editing:
+        case (event.key === 'Enter' || event.key === 'Escape') && editing:
           event.preventDefault();
           event.stopPropagation();
           setEditing(false);
@@ -74,6 +74,12 @@ export const SelectItem: FC<SelectItemProps> = ({
     [editOption, editing, item, newValue]
   );
   useWindowListener('keydown', keydown, true);
+
+  useEffect(() => {
+    if (editing) {
+      itemRef.current?.focus();
+    }
+  }, [editing]);
 
   if (editing) {
     return (
