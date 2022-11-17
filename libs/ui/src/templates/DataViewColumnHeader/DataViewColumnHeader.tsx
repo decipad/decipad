@@ -8,7 +8,7 @@ import {
 } from 'react-dnd';
 import { css } from '@emotion/react';
 import { capitalize } from 'lodash';
-import { DropLine, MenuItem, TriggerMenuItem } from '../../atoms';
+import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { Caret, Code, Trash } from '../../icons';
 import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
@@ -92,66 +92,64 @@ export function DataViewColumnHeader<TAggregation extends string>({
         isOverCurrent && overDirection === 'left' && borderLeftStyles,
         isOverCurrent && overDirection === 'right' && borderRightStyles,
       ]}
+      ref={connectDropTarget}
+      contentEditable={false}
     >
-      <div ref={connectDropTarget} contentEditable={false}>
-        <div
-          ref={connectDragSource}
-          // eslint-disable-next-line no-sparse-arrays
-          css={[
-            dataViewColumnHeaderSelectWrapperStyles,
-            alignRight ? alignRightStyles : null,
-          ]}
-          contentEditable={false}
+      <div
+        // eslint-disable-next-line no-sparse-arrays
+        css={[
+          dataViewColumnHeaderSelectWrapperStyles,
+          alignRight ? alignRightStyles : null,
+        ]}
+        contentEditable={false}
+        ref={connectDragSource}
+      >
+        <span css={dataViewColumnHeaderNameStyles}>{name}</span>
+
+        <MenuList
+          root
+          dropdown
+          open={menuListOpened}
+          onChangeOpen={setMenuListOpened}
+          trigger={
+            <button css={triggerStyles} onClick={onTriggerClick}>
+              <Caret color="normal" variant="down" />
+            </button>
+          }
         >
-          <span css={dataViewColumnHeaderNameStyles}>{name}</span>
-
-          <MenuList
-            root
-            dropdown
-            open={menuListOpened}
-            onChangeOpen={setMenuListOpened}
-            trigger={
-              <button css={triggerStyles} onClick={onTriggerClick}>
-                <Caret color="normal" variant="down" />
-              </button>
-            }
-          >
-            <MenuItem onSelect={() => onDeleteColumn(name)} icon={<Trash />}>
-              Remove column
-            </MenuItem>
-            {availableAggregations.length > 1 ? (
-              <MenuList
-                itemTrigger={
-                  <TriggerMenuItem icon={<Code />}>Aggregate</TriggerMenuItem>
-                }
+          <MenuItem onSelect={() => onDeleteColumn(name)} icon={<Trash />}>
+            Remove column
+          </MenuItem>
+          {availableAggregations.length > 1 ? (
+            <MenuList
+              itemTrigger={
+                <TriggerMenuItem icon={<Code />}>Aggregate</TriggerMenuItem>
+              }
+            >
+              <MenuItem
+                onSelect={() => onAggregationChange(undefined)}
+                selected={selectedAggregation === undefined}
               >
-                <MenuItem
-                  onSelect={() => onAggregationChange(undefined)}
-                  selected={selectedAggregation === undefined}
-                >
-                  None
-                </MenuItem>
-                {availableAggregations
-                  .filter((n) => n)
-                  .map((availableAggregation, index) => {
-                    return (
-                      <MenuItem
-                        onSelect={() =>
-                          onAggregationChange(availableAggregation)
-                        }
-                        selected={availableAggregation === selectedAggregation}
-                        key={index}
-                      >
-                        {capitalize(availableAggregation)}
-                      </MenuItem>
-                    );
-                  })}
-              </MenuList>
-            ) : null}
-          </MenuList>
+                None
+              </MenuItem>
+              {availableAggregations
+                .filter((n) => n)
+                .map((availableAggregation, index) => {
+                  return (
+                    <MenuItem
+                      onSelect={() => onAggregationChange(availableAggregation)}
+                      selected={availableAggregation === selectedAggregation}
+                      key={index}
+                    >
+                      {capitalize(availableAggregation)}
+                    </MenuItem>
+                  );
+                })}
+            </MenuList>
+          ) : null}
+        </MenuList>
 
-          <div>{children}</div>
-        </div>
+        <div contentEditable={false}>{children}</div>
       </div>
     </th>
   );
