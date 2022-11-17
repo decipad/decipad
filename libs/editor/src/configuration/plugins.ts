@@ -47,6 +47,7 @@ import {
   createSmartRefPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
+  createTodoListPlugin,
   createTrailingParagraphPlugin,
   createUpdateComputerPlugin,
   createUserEventPlugin,
@@ -105,6 +106,7 @@ export const plugins = ({
       createBlockquotePlugin(),
       createHeadingPlugin({ options: { levels: 3 } }),
       createListPlugin(),
+      createTodoListPlugin(),
 
       createCalloutPlugin(),
       createDividerPlugin(),

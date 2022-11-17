@@ -4,10 +4,17 @@ import {
   ELEMENT_UL,
   MyAutoformatRule,
 } from '@decipad/editor-types';
-import { toggleList } from '@udecode/plate';
+import { ELEMENT_TODO_LI, toggleList } from '@udecode/plate';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
 export const autoformatLists: MyAutoformatRule[] = [
+  {
+    mode: 'block',
+    type: ELEMENT_TODO_LI,
+    match: ['* [ ]', '* []'],
+    query: doesSelectionAllowTextStyling,
+    format: (editor) => toggleList(editor, { type: ELEMENT_UL }),
+  },
   {
     mode: 'block',
     type: ELEMENT_LI,

@@ -1,17 +1,17 @@
 import {
   ELEMENT_CALLOUT,
-  ELEMENT_PARAGRAPH,
-  MARK_MAGICNUMBER,
   ELEMENT_LI,
-  ELEMENT_OL,
   ELEMENT_LIC,
+  ELEMENT_OL,
+  ELEMENT_PARAGRAPH,
   ELEMENT_UL,
+  MARK_MAGICNUMBER,
 } from '@decipad/editor-types';
 import { magicNumberId } from '@decipad/editor-utils';
-import { getNodeString } from '@udecode/plate';
-import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
+import { ELEMENT_TODO_LI, getNodeString } from '@udecode/plate';
 import { InteractiveLanguageElement } from '../types';
 import { parseElementAsSourceCode } from '../utils/parseElementAsSourceCode';
+import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 
 export const Paragraph: InteractiveLanguageElement = {
   type: [
@@ -21,6 +21,7 @@ export const Paragraph: InteractiveLanguageElement = {
     ELEMENT_OL,
     ELEMENT_LIC,
     ELEMENT_UL,
+    ELEMENT_TODO_LI,
   ],
   isStructural: true,
   getParsedBlockFromElement: weakMapMemoizeInteractiveElementOutput(

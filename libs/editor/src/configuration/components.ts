@@ -19,6 +19,7 @@ import {
   OrderedList,
   Strikethrough,
   Title,
+  TodoList,
   Underline,
   UnorderedList,
 } from '@decipad/editor-components';
@@ -38,6 +39,7 @@ import {
   ELEMENT_MEDIA_EMBED,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
+  ELEMENT_TODO_LI,
   ELEMENT_UL,
   MarkKind,
   MARK_BOLD,
@@ -74,6 +76,7 @@ export const components = (computer: Computer): PlateComponents => ({
   [ELEMENT_OL]: OrderedList,
   [ELEMENT_LI]: ListItem,
   [ELEMENT_LIC]: ListItemContent,
+  [ELEMENT_TODO_LI]: TodoList,
 
   // Inlines
   [ELEMENT_LINK]: Link,

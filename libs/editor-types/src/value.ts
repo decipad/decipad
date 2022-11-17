@@ -23,6 +23,7 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
   ELEMENT_TABLE,
+  ELEMENT_TODO_LI,
   ELEMENT_UL,
   EvalElement,
   InteractiveElement,
@@ -33,6 +34,7 @@ import {
   DataViewHeader,
   DataViewHeaderRowElement,
 } from './data-view';
+import { DrawElement, DrawElementDescendant, DrawElements } from './draw';
 import {
   ELEMENT_DATA_VIEW,
   ELEMENT_DRAW,
@@ -60,7 +62,6 @@ import {
   TableRowElement,
   TableVariableNameElement,
 } from './table';
-import { DrawElement, DrawElements, DrawElementDescendant } from './draw';
 
 export type { DrawElement, DrawElements, DrawElementDescendant };
 
@@ -142,6 +143,13 @@ export interface ListItemElement extends BaseElement {
   type: typeof ELEMENT_LI;
   children: [ListItemContentElement];
 }
+
+export interface TodoListItemElement extends BaseElement {
+  type: typeof ELEMENT_TODO_LI;
+  checked: boolean;
+  children: [ListItemContentElement];
+}
+
 export interface ListItemContentElement extends BaseElement {
   type: typeof ELEMENT_LIC;
   children: InlineChildren;
@@ -285,6 +293,7 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_CODE_LINE,
   ELEMENT_UL,
   ELEMENT_OL,
+  ELEMENT_TODO_LI,
   DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_TABLE,
   ELEMENT_DATA_VIEW,

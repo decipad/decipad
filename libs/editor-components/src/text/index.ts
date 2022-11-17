@@ -10,4 +10,5 @@ export * from './mark';
 export { OrderedList } from './OrderedList';
 export { Paragraph } from './Paragraph';
 export { Title } from './Title';
+export { TodoList } from './TodoList';
 export { UnorderedList } from './UnorderedList';

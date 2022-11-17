@@ -15,6 +15,7 @@ export {
   ELEMENT_OL,
   // Text blocks
   ELEMENT_PARAGRAPH,
+  ELEMENT_TODO_LI,
   // Lists
   ELEMENT_UL,
 } from '@udecode/plate';

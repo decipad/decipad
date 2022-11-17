@@ -1,4 +1,3 @@
-import { createListPlugin, select, TEditor } from '@udecode/plate';
 import {
   createTAutoformatPlugin,
   createTPlateEditor,
@@ -8,6 +7,12 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_UL,
 } from '@decipad/editor-types';
+import {
+  createListPlugin,
+  ELEMENT_TODO_LI,
+  select,
+  TEditor,
+} from '@udecode/plate';
 
 import { autoformatLists } from './autoformatLists';
 
@@ -42,6 +47,20 @@ describe('a block', () => {
       {
         type: ELEMENT_OL,
         children: [{ type: ELEMENT_LI }],
+      },
+    ]);
+  });
+  it('can be changed from a paragraph to a todo list', () => {
+    editor.insertText('*');
+    editor.insertText(' ');
+    editor.insertText('[');
+    editor.insertText(' ');
+    editor.insertText(']');
+    editor.insertText(' ');
+    expect(editor.children).toMatchObject([
+      {
+        type: ELEMENT_UL,
+        children: [{ type: ELEMENT_TODO_LI }],
       },
     ]);
   });
