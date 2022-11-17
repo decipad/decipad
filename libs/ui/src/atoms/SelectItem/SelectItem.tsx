@@ -28,14 +28,19 @@ const iconStyles = css({
   cursor: 'pointer',
 });
 
+export interface SelectItems {
+  item: string;
+  focused: boolean;
+  editing: boolean;
+  icon?: ReactNode;
+}
+
 export interface SelectItemProps {
-  readonly item: string;
+  readonly item: SelectItems;
   readonly focused: boolean;
-  readonly editable?: boolean;
   readonly onClick?: (e: string) => void;
   readonly removeOption?: (o: string) => void;
   readonly editOption?: (o: string, n: string) => void;
-  readonly icon?: ReactNode;
 }
 
 /*
@@ -45,23 +50,24 @@ export interface SelectItemProps {
  */
 export const SelectItem: FC<SelectItemProps> = ({
   item,
-  icon,
+  focused,
   onClick = noop,
   removeOption = noop,
   editOption = noop,
-  focused = false,
 }) => {
-  const itemRef = useRef<HTMLDivElement>(null);
+  const itemRef = useRef<HTMLInputElement>(null);
 
-  const [newValue, setNewValue] = useState(item);
+  const [newValue, setNewValue] = useState(item.item);
   const [editing, setEditing] = useState(false);
 
   const keydown = useCallback(
     (event: KeyboardEvent) => {
       switch (true) {
         case event.key === 'Enter' && editing:
+          event.preventDefault();
+          event.stopPropagation();
           setEditing(false);
-          editOption(item, newValue);
+          editOption(item.item, newValue);
           break;
       }
     },
@@ -69,23 +75,19 @@ export const SelectItem: FC<SelectItemProps> = ({
   );
   useWindowListener('keydown', keydown, true);
 
-  if (focused) {
-    itemRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-      inline: 'nearest',
-    });
-  }
-
   if (editing) {
     return (
-      <DropdownOption show={true} value={newValue} setValue={setNewValue} />
+      <DropdownOption
+        ref={itemRef}
+        show={true}
+        value={newValue}
+        setValue={setNewValue}
+      />
     );
   }
 
   return (
     <div
-      ref={itemRef}
       css={[
         wrapper,
         focused && {
@@ -93,11 +95,11 @@ export const SelectItem: FC<SelectItemProps> = ({
           borderRadius: '6px',
         },
       ]}
-      onClick={() => onClick(item)}
+      onClick={() => onClick(item.item)}
     >
       <div css={{ display: 'flex', gap: '4px' }}>
-        {icon && <div css={{ width: 16, height: 16 }}>{icon}</div>}
-        <div css={textStyles}>{item}</div>
+        {item.icon && <div css={{ width: 16, height: 16 }}>{item.icon}</div>}
+        <div css={textStyles}>{item.item}</div>
       </div>
       <div css={{ display: 'flex' }}>
         <div
@@ -109,7 +111,7 @@ export const SelectItem: FC<SelectItemProps> = ({
         >
           <Edit />
         </div>
-        <div css={iconStyles} onClick={() => removeOption(item)}>
+        <div css={iconStyles} onClick={() => removeOption(item.item)}>
           <Close />
         </div>
       </div>

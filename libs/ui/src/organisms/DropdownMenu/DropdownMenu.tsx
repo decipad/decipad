@@ -1,14 +1,7 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import {
-  ComponentProps,
-  FC,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import { SelectItem } from '../../atoms';
+import { FC, useCallback, useEffect, useRef, useState } from 'react';
+import { SelectItem, SelectItems } from '../../atoms';
 import { Plus } from '../../icons';
 import { DropdownOption } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
@@ -57,9 +50,7 @@ const footerStyles = css(
 
 interface DropdownMenuProps {
   readonly open: boolean;
-  readonly items: Array<
-    ComponentProps<typeof SelectItem> & { editing: boolean }
-  >;
+  readonly items: Array<SelectItems>;
   readonly addOption: (a: string) => void;
   readonly removeOption: (a: string) => void;
   readonly editOptions: (a: string, b: string) => void;
@@ -113,6 +104,11 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
 
   useWindowListener('keydown', onKeyDown, true);
 
+  const onSelect = useCallback(
+    (newItem: string) => onExecute(newItem),
+    [onExecute]
+  );
+
   useEffect(() => {
     if (showInput) {
       ref.current?.focus();
@@ -134,15 +130,16 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
       >
         {items.map((item, index) => (
           <SelectItem
-            item={item.item}
-            icon={item.icon}
+            key={item.item}
+            item={item}
             focused={item.focused || index === focusedIndex}
-            onClick={(newItem) => onExecute(newItem)}
+            onClick={onSelect}
             removeOption={removeOption}
             editOption={editOptions}
           />
         ))}
         <DropdownOption
+          ref={ref}
           value={inputValue}
           setValue={setInputValue}
           show={addingNew}

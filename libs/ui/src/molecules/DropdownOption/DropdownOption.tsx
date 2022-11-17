@@ -1,4 +1,4 @@
-import { FC, useEffect, useRef } from 'react';
+import { FC, forwardRef } from 'react';
 import { css } from '@emotion/react';
 import { cssVar, p13Medium } from '../../primitives';
 
@@ -19,19 +19,10 @@ interface DropdownAddOptionProps {
   readonly setValue: (a: string) => void;
 }
 
-export const DropdownOption: FC<DropdownAddOptionProps> = ({
-  show,
-  value,
-  setValue,
-}) => {
-  const ref = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (show) {
-      ref.current?.focus();
-    }
-  }, [show]);
-
+export const DropdownOption = forwardRef<
+  HTMLInputElement,
+  DropdownAddOptionProps
+>(({ show, value, setValue }, ref): ReturnType<FC> => {
   return (
     <input
       ref={ref}
@@ -46,4 +37,4 @@ export const DropdownOption: FC<DropdownAddOptionProps> = ({
       ]}
     />
   );
-};
+});
