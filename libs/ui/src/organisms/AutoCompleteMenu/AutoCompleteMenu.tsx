@@ -90,6 +90,7 @@ export type Identifier = {
   identifier: string;
   type: string;
   editing?: boolean;
+  focused?: boolean;
 };
 
 export interface AutoCompleteMenuProps {
@@ -122,15 +123,12 @@ export const AutoCompleteMenu = ({
         title: 'Variables',
         items: identifiers
           .filter((i) => i.kind === 'variable' || i.kind === 'function')
-          .filter(
-            // in results, dont show currently selected result
-            (i) =>
-              !(isResult && i.kind === 'variable' && i.identifier === result)
-          )
           .map((i) => ({
             identifier: i.identifier,
             kind: 'variable' as const,
             type: i.type,
+            focused:
+              isResult && i.kind === 'variable' && i.identifier === result,
           })),
       },
     ],
@@ -241,7 +239,7 @@ export const AutoCompleteMenu = ({
                     dropdown={dropdown}
                     {...item}
                     key={item.identifier}
-                    focused={focusedItem === item.identifier}
+                    focused={focusedItem === item.identifier || item.focused}
                     onExecute={() => !addingNew && onExecuteItem?.(item)}
                     onRemove={() => {
                       if (dropdown) {
