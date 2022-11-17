@@ -54,6 +54,7 @@ export * from './placeholders';
 export { PlotFunction } from './PlotFunction/PlotFunction';
 export { InlineMenuItem } from './InlineMenuItem/InlineMenuItem';
 export { RemoveNodeButton } from './RemoveNodeButton/RemoveNodeButton';
+export { SelectItem } from './SelectItem/SelectItem';
 export { Slider } from './Slider/Slider';
 export { SmartRef } from './SmartRef/SmartRef';
 export { Spinner } from './Spinner/Spinner';
