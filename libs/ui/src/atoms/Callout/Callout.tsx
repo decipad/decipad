@@ -37,8 +37,9 @@ const iconWrapperStyles = css({
   display: 'grid',
   height: `calc(${callout.typography?.fontSize} * ${callout.typography?.lineHeight})`,
   width: '16px',
+  mixBlendMode: 'overlay',
   'svg > path': {
-    stroke: cssVar('currentTextColor'),
+    stroke: 'black(50%)',
   },
 });
 
@@ -64,7 +65,8 @@ export const Callout = ({
         styles,
         {
           backgroundColor: transparency(baseSwatches[color], 0.4).rgba,
-          color: transparency(highlightSwatches[color], 1).rgba,
+          color: 'rgba(0, 0, 0, 0.5)',
+          mixBlendMode: 'overlay',
         },
       ]}
     >
