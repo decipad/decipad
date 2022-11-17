@@ -11,6 +11,7 @@ import { NotebookStateProvider } from '@decipad/notebook-state';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BehaviorSubject } from 'rxjs';
+import { SessionProvider } from 'next-auth/react';
 
 interface EditorStackProps {
   notebookId: string;
@@ -25,22 +26,29 @@ export const EditorStack: FC<EditorStackProps> = ({
 }) => {
   const remoteSaved = new BehaviorSubject<boolean>(false);
   return (
-    <DndProvider backend={HTML5Backend}>
-      <NotebookStateProvider>
-        <EditorUserInteractionsProvider>
-          <ComputerContextProvider computer={computer}>
-            <BubbleEditor>
-              <Editor
-                notebookId={notebookId}
-                editor={editor}
-                loaded
-                readOnly={false}
-                isSavedRemotely={remoteSaved}
-              ></Editor>
-            </BubbleEditor>
-          </ComputerContextProvider>
-        </EditorUserInteractionsProvider>
-      </NotebookStateProvider>
-    </DndProvider>
+    <SessionProvider
+      session={{
+        user: {},
+        expires: new Date(Date.now() + 100000000).toISOString(),
+      }}
+    >
+      <DndProvider backend={HTML5Backend}>
+        <NotebookStateProvider>
+          <EditorUserInteractionsProvider>
+            <ComputerContextProvider computer={computer}>
+              <BubbleEditor>
+                <Editor
+                  notebookId={notebookId}
+                  editor={editor}
+                  loaded
+                  readOnly={false}
+                  isSavedRemotely={remoteSaved}
+                ></Editor>
+              </BubbleEditor>
+            </ComputerContextProvider>
+          </EditorUserInteractionsProvider>
+        </NotebookStateProvider>
+      </DndProvider>
+    </SessionProvider>
   );
 };
