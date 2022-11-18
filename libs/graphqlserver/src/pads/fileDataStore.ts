@@ -3,7 +3,7 @@ import { s3 as s3Config } from '@decipad/config';
 
 export const storeFileData = async (
   path: string,
-  data: string
+  data: Buffer
 ): Promise<void> => {
   const { buckets, ...config } = s3Config();
   const options = {
@@ -14,10 +14,15 @@ export const storeFileData = async (
     signatureVersion: 'v4',
   };
 
-  console.log('S3 options:', options);
-
   const Bucket = buckets.pads;
   const s3 = new S3(options);
 
-  await s3.putObject({ Bucket, Key: path, Body: data }).promise();
+  await s3
+    .putObject({
+      Bucket,
+      Key: path,
+      Body: data,
+      ContentType: 'application/x-deci-snapshot',
+    })
+    .promise();
 };

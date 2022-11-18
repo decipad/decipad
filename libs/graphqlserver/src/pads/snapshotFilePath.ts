@@ -1,2 +1,2 @@
 export const snapshotFilePath = (notebookId: string, versionName: string) =>
-  `/${notebookId}/versions/${versionName}`;
+  `${notebookId}/versions/${versionName}`;

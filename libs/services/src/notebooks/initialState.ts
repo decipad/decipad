@@ -42,7 +42,7 @@ const fetchSnapshot = async (
       } else if (snapshot.data_file_path) {
         const snap = await fetchSnapshotFromFile(snapshot.data_file_path);
         if (snap) {
-          updates.push(Buffer.from(snap, 'base64'));
+          updates.push(snap);
         }
       }
     }
