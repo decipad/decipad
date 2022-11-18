@@ -22,7 +22,7 @@ const styles = css({
   position: 'absolute',
   width: '280px',
   boxSizing: 'border-box',
-  zIndex: 2,
+  zIndex: 3,
 });
 
 const mainStyles = css({
@@ -71,8 +71,10 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   const [addingNew, setAddingNew] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
-  const showInput = !(items.length > 0 && !addingNew);
+  const showInput = items.length === 0 || addingNew;
 
+  // Handles keyboard selection of items (up and down), as well as
+  // Enter press when user is adding new option
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
       switch (true) {
@@ -86,47 +88,28 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
             focusedIndex === 0 ? items.length - 1 : focusedIndex - 1
           );
           break;
-        case event.key === 'Enter':
+        case event.key === 'Enter' && showInput && inputValue.length > 0:
           // TODO: How to show errors here.
-          if (
-            showInput &&
-            inputValue.length > 0 &&
-            !items.some((i) => i.item === inputValue)
-          ) {
-            addOption(inputValue);
-            setInputValue('');
-            setAddingNew(false);
-          } else if (!addingNew && focusedIndex >= 0) {
-            onExecute(items[focusedIndex].item);
-          }
+          addOption(inputValue);
+          setInputValue('');
+          setAddingNew(false);
           event.preventDefault();
           event.stopPropagation();
           break;
       }
     },
-    [
-      addOption,
-      inputValue,
-      items,
-      focusedIndex,
-      addingNew,
-      onExecute,
-      showInput,
-    ]
+    [addOption, inputValue, items, focusedIndex, showInput]
   );
 
   useWindowListener('keydown', onKeyDown, true);
-
-  const onSelect = useCallback(
-    (newItem: string) => onExecute(newItem),
-    [onExecute]
-  );
 
   useEffect(() => {
     if (showInput && open) {
       ref.current?.focus();
     }
   }, [showInput, open]);
+
+  if (!open) return null;
 
   return (
     <div css={[styles, !open && { display: 'none' }]}>
@@ -143,8 +126,8 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           <SelectItem
             key={item.item}
             item={item}
-            focused={item.focused || index === focusedIndex}
-            onClick={onSelect}
+            focused={!addingNew && index === focusedIndex}
+            onSelect={onExecute}
             removeOption={removeOption}
             editOption={editOptions}
           />

@@ -38,7 +38,7 @@ export interface SelectItems {
 export interface SelectItemProps {
   readonly item: SelectItems;
   readonly focused: boolean;
-  readonly onClick?: (e: string) => void;
+  readonly onSelect?: (e: string) => void;
   readonly removeOption?: (o: string) => void;
   readonly editOption?: (o: string, n: string) => void;
 }
@@ -51,7 +51,7 @@ export interface SelectItemProps {
 export const SelectItem: FC<SelectItemProps> = ({
   item,
   focused,
-  onClick = noop,
+  onSelect = noop,
   removeOption = noop,
   editOption = noop,
 }) => {
@@ -62,16 +62,18 @@ export const SelectItem: FC<SelectItemProps> = ({
 
   const keydown = useCallback(
     (event: KeyboardEvent) => {
-      switch (true) {
-        case (event.key === 'Enter' || event.key === 'Escape') && editing:
-          event.preventDefault();
-          event.stopPropagation();
-          setEditing(false);
-          editOption(item.item, newValue);
-          break;
+      if (
+        (event.key === 'Enter' || event.key === 'Tab') &&
+        !editing &&
+        focused
+      ) {
+        onSelect(item.item);
+      } else if ((event.key === 'Enter' || event.key === 'Escape') && editing) {
+        setEditing(false);
+        editOption(item.item, newValue);
       }
     },
-    [editOption, editing, item, newValue]
+    [editOption, editing, item, newValue, onSelect, focused]
   );
   useWindowListener('keydown', keydown, true);
 
@@ -101,7 +103,7 @@ export const SelectItem: FC<SelectItemProps> = ({
           borderRadius: '6px',
         },
       ]}
-      onClick={() => onClick(item.item)}
+      onClick={() => onSelect(item.item)}
     >
       <div css={{ display: 'flex', gap: '4px' }}>
         {item.icon && <div css={{ width: 16, height: 16 }}>{item.icon}</div>}
