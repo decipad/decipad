@@ -59,7 +59,14 @@ const config = {
           },
         },
         blog: {
-          showReadingTime: true,
+          showReadingTime: false,
+          routeBasePath: '/release-notes',
+          blogSidebarCount: 'ALL',
+          postsPerPage: 20,
+          blogTitle: 'Decipad Releases',
+          blogSidebarTitle: 'All Releases',
+          blogDescription:
+          'Keep yourself up-to-date about new features in every release',
           /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
         },
         theme: {
@@ -68,28 +75,6 @@ const config = {
       }),
     ],
   ],
-
-  plugins: [
-    [
-      '@docusaurus/plugin-content-blog',
-      {
-        id: 'release-notes',
-        routeBasePath: '/release-notes',
-        path: './relese-notes',
-        postsPerPage: 3,
-        feedOptions: {
-          type: 'all',
-          title: 'Docusaurus Tests Blog',
-          copyright: `Copyright © ${new Date().getFullYear()} Facebook, Inc.`,
-        },
-        readingTime: ({content, frontMatter, defaultReadingTime}) =>
-          frontMatter.hide_reading_time
-            ? undefined
-            : defaultReadingTime({content, options: {wordsPerMinute: 5}}),
-        sortPosts: 'ascending',
-      },
-    ],
-],
 
   themes: ['./src/lib/deci-language-live-codeblock'],
 
@@ -129,6 +114,11 @@ const config = {
             docId: 'help-and-support',
             position: 'left',
             label: 'Support',
+          },
+          {
+            to: 'release-notes',
+            position: 'left',
+            label: 'Releases',
           },
         ],
       },
