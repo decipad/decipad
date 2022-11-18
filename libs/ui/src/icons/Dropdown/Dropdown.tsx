@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { teal100, teal500 } from '../../primitives';
+import { teal100, teal200, teal500 } from '../../primitives';
 
 export const Dropdown: FC = () => (
   <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -23,7 +23,7 @@ export const Dropdown: FC = () => (
     />
     <rect x="11" y="14" width="8" height="1.3" rx="0.65" fill={teal100.rgb} />
     <rect x="11" y="23" width="18" height="1.3" rx="0.65" fill={teal500.rgb} />
-    <rect x="11" y="28" width="18" height="1.3" rx="0.65" fill={teal100.rgb} />
+    <rect x="11" y="28" width="18" height="1.3" rx="0.65" fill={teal200.rgb} />
     <path
       d="M26 15L26.8586 14.1414C26.9367 14.0633 27.0633 14.0633 27.1414 14.1414L28 15"
       stroke={teal500.rgb}
