@@ -196,7 +196,10 @@ export const AutoCompleteMenu = ({
   }, [isResult, matchingIdentifiers]);
 
   return allItems.length ? (
-    <span css={{ position: 'relative' }} className="test-auto-complete-menu">
+    <span
+      css={{ position: 'relative', zIndex: 3 }}
+      className="test-auto-complete-menu"
+    >
       <div
         contentEditable={false}
         role="menu"
