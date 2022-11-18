@@ -82,6 +82,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
 
   const [inputValue, setInputValue] = useState('');
   const [addingNew, setAddingNew] = useState(false);
+  const [error, setError] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
   const showInput = items.length === 0 || addingNew;
@@ -102,12 +103,15 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           );
           break;
         case event.key === 'Enter' && showInput && inputValue.length > 0:
-          // TODO: How to show errors here.
-          addOption(inputValue);
-          setInputValue('');
-          setAddingNew(false);
-          event.preventDefault();
-          event.stopPropagation();
+          if (items.some((i) => i.item === inputValue)) {
+            setError(true);
+          } else {
+            addOption(inputValue);
+            setInputValue('');
+            setAddingNew(false);
+            event.preventDefault();
+            event.stopPropagation();
+          }
           break;
       }
     },
@@ -121,6 +125,12 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
       ref.current?.focus();
     }
   }, [showInput, open]);
+
+  useEffect(() => {
+    if (error && !items.some((i) => i.item === inputValue)) {
+      setError(false);
+    }
+  }, [error, inputValue, items]);
 
   if (!open) return null;
 
@@ -150,6 +160,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           value={inputValue}
           setValue={setInputValue}
           show={showInput}
+          error={error}
         />
       </div>
       <div
