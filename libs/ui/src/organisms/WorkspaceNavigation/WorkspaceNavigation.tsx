@@ -39,9 +39,6 @@ export const WorkspaceNavigation = ({
           <span css={itemTextStyles}>Feedback</span>
         </NavigationItem>
       </NavigationList>
-      <div role="presentation" css={{ padding: '3px 0' }}>
-        <Divider />
-      </div>
       <NavigationList>
         <NavigationItem
           href={activeWorkspaceRoute.edit({}).$}
