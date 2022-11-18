@@ -20,7 +20,8 @@ const styles = css({
   borderRadius: '12px',
   boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
   position: 'absolute',
-  width: '280px',
+  width: '100%',
+  maxWidth: '244px',
   boxSizing: 'border-box',
   zIndex: 3,
 });
@@ -40,7 +41,6 @@ const footerStyles = css(
     lineHeight: '24px',
     background: cssVar('highlightColor'),
     boxShadow: `0px -1px 0px ${cssVar('strongHighlightColor')}`,
-    margin: '0px 0px',
     display: 'flex',
     alignItems: 'center',
     gap: '4px',

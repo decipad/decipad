@@ -53,7 +53,7 @@ const footerStyles = css(
 
 const resultStyles = css({
   display: 'block',
-  maxWidth: '237px',
+  maxWidth: '244px',
   minWidth: '149px',
   marginTop: '8px',
 });
