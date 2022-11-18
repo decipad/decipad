@@ -44,7 +44,7 @@ const hDefault: TypographyStyles = {
   fontWeight: 500,
   fontSize: `${24 / usualRemPxs}rem`,
   lineHeight: 1.3,
-  letterSpacing: '0.01em',
+  letterSpacing: 'unset',
   fontFeatureSettings: 'unset',
 };
 
@@ -53,13 +53,11 @@ export const banner: TypographyStyles = {
   fontFamily: allianceNo1Medium.name,
   fontSize: `${56 / usualRemPxs}rem`,
   fontWeight: 400,
-  letterSpacing: '-0.01em',
   lineHeight: 1.05,
 };
 export const display: TypographyStyles = {
   ...hDefault,
   fontSize: `${32 / usualRemPxs}rem`,
-  letterSpacing: '-0.01em',
   lineHeight: 1.21,
   fontFeatureSettings: "'ss04' on, 'ss08' on, 'ss06' on",
 };
@@ -117,7 +115,6 @@ export const p13Regular: TypographyStyles = {
   ...pDefault,
   fontSize: `${13 / usualRemPxs}rem`,
   lineHeight: 1.36,
-  letterSpacing: '-0.008em',
 };
 export const p13Medium: TypographyStyles = {
   ...p13Regular,
@@ -131,7 +128,6 @@ export const p14Regular: TypographyStyles = {
   ...pDefault,
   fontSize: `${14 / usualRemPxs}rem`,
   lineHeight: 1.4,
-  letterSpacing: '-0.002em',
 };
 export const p14Medium: TypographyStyles = {
   ...p14Regular,
@@ -141,7 +137,6 @@ export const p15Regular: TypographyStyles = {
   ...pDefault,
   fontSize: `${15 / usualRemPxs}rem`,
   lineHeight: 1.4,
-  letterSpacing: '-0.002em',
 };
 export const p15Medium: TypographyStyles = {
   ...p15Regular,
@@ -151,8 +146,6 @@ export const p15Medium: TypographyStyles = {
 export const p16Regular: TypographyStyles = {
   ...pDefault,
   lineHeight: 1.625,
-  letterSpacing: '-0.004em',
-  fontFeatureSettings: "'ss04' on, 'ss02' on",
 };
 export const p16Medium: TypographyStyles = {
   ...p16Regular,
@@ -166,7 +159,6 @@ export const p18Regular: TypographyStyles = {
   ...pDefault,
   fontSize: `${18 / usualRemPxs}rem`,
   lineHeight: 1.45,
-  letterSpacing: '-0.2px',
 };
 export const p20Medium: TypographyStyles = {
   ...pDefault,
@@ -184,7 +176,6 @@ export const p32Medium: TypographyStyles = {
   fontWeight: 500,
   fontSize: `${32 / usualRemPxs}rem`,
   lineHeight: 1.36,
-  letterSpacing: '-0.8%',
 };
 
 // monospace
@@ -202,7 +193,7 @@ export const code: TypographyStyles = {
   fontWeight: 'normal',
   fontSize: `${14 / usualRemPxs}rem`,
   lineHeight: 1.4,
-  letterSpacing: '-0.8%',
+  letterSpacing: 'unset',
   fontFeatureSettings: 'unset',
 };
 
