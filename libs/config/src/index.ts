@@ -1,3 +1,4 @@
+import { Endpoint } from 'aws-sdk/lib/endpoint';
 import { Buffer } from 'buffer';
 import { defaultEnv, SupportedEnvKey } from './default';
 
@@ -96,9 +97,28 @@ function env(name: SupportedEnvKey): string {
 
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 
+const awsEndpoint = (_url: string): Endpoint => {
+  let url = _url;
+  if (!url.startsWith('http')) {
+    url =
+      (process.env.NODE_ENV === 'production' ? 'https://' : 'http://') + url;
+  }
+  const parsed = new URL(url);
+  const href = parsed.href.endsWith('/')
+    ? parsed.href.slice(0, -1)
+    : parsed.href;
+  return {
+    host: parsed.host,
+    hostname: parsed.hostname,
+    href,
+    protocol: parsed.protocol,
+    port: Number(parsed.port),
+  };
+};
+
 export function s3() {
   return {
-    endpoint: env('DECI_S3_ENDPOINT'),
+    endpoint: awsEndpoint(env('DECI_S3_ENDPOINT')),
     accessKeyId: env('DECI_S3_ACCESS_KEY_ID'),
     secretAccessKey: env('DECI_S3_SECRET_ACCESS_KEY'),
     buckets: {
