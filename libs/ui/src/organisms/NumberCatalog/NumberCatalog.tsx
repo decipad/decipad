@@ -39,19 +39,19 @@ export const NumberCatalog = ({
       case 'h2':
         return (
           <a href={`#${item.blockId}`}>
-            <h2 css={[numberCatalogHeadingStyles, heading2Styles]}>
+            <span css={[numberCatalogHeadingStyles, heading2Styles]}>
               <span>{item.name}</span>
               <Link />
-            </h2>
+            </span>
           </a>
         );
       case 'h3':
         return (
           <a href={`#${item.blockId}`}>
-            <h3 css={[numberCatalogHeadingStyles, heading3Styles]}>
+            <span css={[numberCatalogHeadingStyles, heading3Styles]}>
               <span>{item.name}</span>
               <Link />
-            </h3>
+            </span>
           </a>
         );
       default:
