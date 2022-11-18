@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { useWindowListener } from '@decipad/react-utils';
 import { cssVar, p14Medium } from '../../primitives';
-import { Close, Edit } from '../../icons';
+import { Edit, Trash } from '../../icons';
 import { DropdownOption } from '../../molecules';
 
 const wrapper = css({
@@ -22,10 +22,18 @@ const textStyles = css(p14Medium, {
   textAlign: 'start',
 });
 
+const iconWrapper = css({
+  ':hover': {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+  },
+});
+
 const iconStyles = css({
+  cursor: 'pointer',
   width: 24,
   height: 24,
-  cursor: 'pointer',
 });
 
 export interface SelectItems {
@@ -109,7 +117,7 @@ export const SelectItem: FC<SelectItemProps> = ({
         {item.icon && <div css={{ width: 16, height: 16 }}>{item.icon}</div>}
         <div css={textStyles}>{item.item}</div>
       </div>
-      <div css={{ display: 'flex' }}>
+      <div css={iconWrapper}>
         <div
           css={iconStyles}
           onClick={(e) => {
@@ -119,8 +127,11 @@ export const SelectItem: FC<SelectItemProps> = ({
         >
           <Edit />
         </div>
-        <div css={iconStyles} onClick={() => removeOption(item.item)}>
-          <Close />
+        <div
+          css={[iconStyles, { width: 16, height: 16 }]}
+          onClick={() => removeOption(item.item)}
+        >
+          <Trash />
         </div>
       </div>
     </div>
