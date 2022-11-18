@@ -181,6 +181,11 @@ const getDropdownElement = () =>
 
 export const insertDropdownBelow = (editor: MyEditor, path: Path): void => {
   const dropdown = getDropdownElement();
+  dropdown.children[0].children[0].text = getElementUniqueName(
+    editor,
+    ELEMENT_VARIABLE_DEF,
+    'Dropdown'
+  );
   insertNodes(editor, dropdown, {
     at: requirePathBelowBlock(editor, path),
   });
