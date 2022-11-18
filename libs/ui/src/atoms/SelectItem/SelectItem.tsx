@@ -8,6 +8,7 @@ import { DropdownOption } from '../../molecules';
 
 const wrapper = css({
   width: '100%',
+  height: '32px',
   padding: '6px',
   display: 'flex',
   alignItems: 'center',
@@ -23,7 +24,7 @@ const textStyles = css(p14Medium, {
 });
 
 const iconWrapper = css({
-  display: 'flex',
+  display: 'none',
   alignItems: 'center',
   gap: '4px',
 });
@@ -65,6 +66,7 @@ export const SelectItem: FC<SelectItemProps> = ({
 
   const [newValue, setNewValue] = useState(item.item);
   const [editing, setEditing] = useState(false);
+  const [hovered, setHovered] = useState(false);
 
   const keydown = useCallback(
     (event: KeyboardEvent) => {
@@ -110,12 +112,14 @@ export const SelectItem: FC<SelectItemProps> = ({
         },
       ]}
       onClick={() => onSelect(item.item)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
       <div css={{ display: 'flex', gap: '4px' }}>
         {item.icon && <div css={{ width: 16, height: 16 }}>{item.icon}</div>}
         <div css={textStyles}>{item.item}</div>
       </div>
-      <div css={iconWrapper}>
+      <div css={[iconWrapper, hovered && { display: 'flex' }]}>
         <div
           css={iconStyles}
           onClick={(e) => {
@@ -126,7 +130,7 @@ export const SelectItem: FC<SelectItemProps> = ({
           <Edit />
         </div>
         <div
-          css={[iconStyles, { width: 16, height: 16 }]}
+          css={[iconStyles, { width: 14, height: 14 }]}
           onClick={() => removeOption(item.item)}
         >
           <Trash />
