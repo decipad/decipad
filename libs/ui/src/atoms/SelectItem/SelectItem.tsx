@@ -8,9 +8,9 @@ import { DropdownOption } from '../../molecules';
 
 const wrapper = css({
   width: '100%',
+  padding: '6px',
   display: 'flex',
   alignItems: 'center',
-  padding: '6px',
   justifyContent: 'space-between',
   ':hover': {
     backgroundColor: cssVar('highlightColor'),
@@ -23,11 +23,9 @@ const textStyles = css(p14Medium, {
 });
 
 const iconWrapper = css({
-  ':hover': {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '4px',
-  },
+  display: 'flex',
+  alignItems: 'center',
+  gap: '4px',
 });
 
 const iconStyles = css({
