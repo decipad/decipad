@@ -1,16 +1,51 @@
-import { useTEditorRef } from '@decipad/editor-types';
+import { MyEditor, useTEditorRef } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { AutocompleteName } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
 import { delayValueTimeout } from '@decipad/react-utils';
 import { NumberCatalog as UINumberCatalog } from '@decipad/ui';
-import { ComponentProps, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { debounceTime } from 'rxjs';
 
-type NamesProp = ComponentProps<typeof UINumberCatalog>['items'];
-
 type NamesObservable = { name: string; blockId: string };
+
+type NamesObservableWithType = NamesObservable & {
+  type: string;
+};
+
+type ReducedEditorItem = {
+  type: string;
+  id: string;
+  children: { text?: string }[];
+};
+const headingTags = ['h2', 'h3'];
+
+function reduceChildren(items: MyEditor['children']) {
+  return items.reduce((acc, curr) => {
+    const reducedChildren: MyEditor['children'] =
+      curr.children && Array.isArray(curr.children)
+        ? reduceChildren(curr.children as MyEditor['children'])
+        : ([] as unknown as MyEditor['children']);
+
+    const newEditorItem =
+      curr.type && curr.id
+        ? [
+            {
+              type: curr.type,
+              id: curr.id,
+              children: curr.children,
+            },
+          ]
+        : [];
+
+    return [
+      ...acc,
+      ...newEditorItem,
+      ...reducedChildren,
+    ] as MyEditor['children'];
+  }, [] as unknown as MyEditor['children']);
+}
 
 export function NumberCatalog() {
   const editor = useTEditorRef();
@@ -19,41 +54,33 @@ export function NumberCatalog() {
   const computer = useComputer();
   const [names, setNames] = useState<NamesObservable[]>([]);
 
-  const headingTags = ['h2', 'h3'];
+  const editorNamesHeadings = reduceChildren(
+    editor.children
+  ) as ReducedEditorItem[];
 
-  const namesAndHeadings = names.reduce(
-    (acc: NamesProp, curr: { name: string; blockId: string }) => {
-      const blockIndex = editor.children.findIndex(
-        (child) => child.id === curr.blockId
-      );
+  const namesAndHeadings: NamesObservableWithType[] =
+    editorNamesHeadings.reduce((acc, curr) => {
+      const matchingName = names.find((name) => name.blockId === curr.id);
 
-      const editorChildrenBeforeIndex = editor.children.slice(0, blockIndex);
+      const matchingNameItem = matchingName
+        ? [
+            {
+              name: matchingName.name,
+              blockId: matchingName.blockId,
+              type: 'number',
+            },
+          ]
+        : ([] as NamesObservableWithType[]);
 
-      const accHeadings = acc.filter((item) => headingTags.includes(item.type));
+      const headingItem: NamesObservableWithType[] | undefined =
+        headingTags.includes(curr.type) && curr.children[0].text
+          ? [{ name: curr.children[0].text, blockId: curr.id, type: curr.type }]
+          : undefined;
 
-      const headings = editorChildrenBeforeIndex.filter(
-        (child) =>
-          headingTags.includes(child.type) &&
-          accHeadings.findIndex((accItem) => accItem.blockId === child.id) ===
-            -1
-      );
+      const newNameHeadingItem = headingItem || matchingNameItem || undefined;
 
-      return [
-        ...acc,
-        ...(headings
-          ? headings.map((heading) => {
-              return {
-                name: heading.children[0].text as string,
-                blockId: heading.id,
-                type: heading.type,
-              };
-            })
-          : ([] as NamesProp)),
-        { name: curr.name, blockId: curr.blockId, type: 'number' },
-      ];
-    },
-    [] as NamesProp
-  );
+      return newNameHeadingItem ? [...acc, ...newNameHeadingItem] : acc;
+    }, [] as NamesObservableWithType[]);
 
   useEffect(() => {
     const sub = computer.getNamesDefined$
