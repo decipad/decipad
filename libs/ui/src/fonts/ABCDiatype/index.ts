@@ -1,11 +1,13 @@
-import boldWoff from './ABCDiatype-Bold-Trial.woff';
-import boldWoff2 from './ABCDiatype-Bold-Trial.woff2';
-import mediumWoff from './ABCDiatype-Medium-Trial.woff';
-import mediumWoff2 from './ABCDiatype-Medium-Trial.woff2';
-import regularWoff from './ABCDiatype-Regular-Trial.woff';
-import regularWoff2 from './ABCDiatype-Regular-Trial.woff2';
-import regularItalicWoff from './ABCDiatype-RegularItalic-Trial.woff';
-import regularItalicWoff2 from './ABCDiatype-RegularItalic-Trial.woff2';
+import boldWoff from './ABCDiatype-Bold.woff';
+import boldWoff2 from './ABCDiatype-Bold.woff2';
+import boldItalicWoff from './ABCDiatype-BoldItalic.woff';
+import boldItalicWoff2 from './ABCDiatype-BoldItalic.woff2';
+import mediumWoff from './ABCDiatype-Medium.woff';
+import mediumWoff2 from './ABCDiatype-Medium.woff2';
+import regularWoff from './ABCDiatype-Regular.woff';
+import regularWoff2 from './ABCDiatype-Regular.woff2';
+import regularItalicWoff from './ABCDiatype-RegularItalic.woff';
+import regularItalicWoff2 from './ABCDiatype-RegularItalic.woff2';
 
 export const name = '"ABC Diatype"';
 export const atRule = `
@@ -15,6 +17,14 @@ export const atRule = `
     font-display: swap;
     font-weight: bold;
     font-style: normal;
+  }
+
+  @font-face {
+    font-family: ${name};
+    src: url('${boldItalicWoff2}') format('woff2'), url('${boldItalicWoff}') format('woff');
+    font-display: swap;
+    font-weight: bold;
+    font-style: italic;
   }
 
   @font-face {

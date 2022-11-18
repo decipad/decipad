@@ -1,5 +1,5 @@
-import woff from './ABCDiatypeMono-Regular-Trial.woff';
-import woff2 from './ABCDiatypeMono-Regular-Trial.woff2';
+import woff from './ABCDiatypeMono-Regular.woff';
+import woff2 from './ABCDiatypeMono-Regular.woff2';
 
 export const name = '"ABCDiatypeMono"';
 export const atRule = `
