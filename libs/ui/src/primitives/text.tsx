@@ -160,6 +160,10 @@ export const p18Regular: TypographyStyles = {
   fontSize: `${18 / usualRemPxs}rem`,
   lineHeight: 1.45,
 };
+export const p18Medium: TypographyStyles = {
+  ...pDefault,
+  fontWeight: 500,
+};
 export const p20Medium: TypographyStyles = {
   ...pDefault,
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
