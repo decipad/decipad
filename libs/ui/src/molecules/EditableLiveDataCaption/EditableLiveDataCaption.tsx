@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren } from 'react';
 import { Tag } from '../../atoms';
 import * as icons from '../../icons';
-import { cssVar, p16Bold } from '../../primitives';
+import { cssVar, p16Medium } from '../../primitives';
 import { slimBlockWidth } from '../../styles/editor-layout';
 
 const editableLiveCaptionStyles = css({
@@ -38,7 +38,7 @@ const arrowStyles = css(inlineArrowStyles, {
   position: 'absolute',
 });
 
-const editableTableCaptionStyles = css(p16Bold);
+const editableTableCaptionStyles = css(p16Medium);
 type EditableTableCaptionProps = PropsWithChildren<{
   empty?: boolean;
   source?: string;

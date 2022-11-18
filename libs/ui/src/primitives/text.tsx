@@ -41,7 +41,7 @@ const hDefault: TypographyStyles = {
   color: cssVar('currentTextColor'),
   fontFamily: hFontFamily,
   fontStyle: 'normal',
-  fontWeight: 600,
+  fontWeight: 500,
   fontSize: `${24 / usualRemPxs}rem`,
   lineHeight: 1.3,
   letterSpacing: '0.01em',
@@ -59,7 +59,6 @@ export const banner: TypographyStyles = {
 export const display: TypographyStyles = {
   ...hDefault,
   fontSize: `${32 / usualRemPxs}rem`,
-  fontWeight: 500,
   letterSpacing: '-0.01em',
   lineHeight: 1.21,
   fontFeatureSettings: "'ss04' on, 'ss08' on, 'ss06' on",
@@ -100,54 +99,33 @@ export const p8Regular: TypographyStyles = {
   lineHeight: 1,
 };
 export const p8Medium: TypographyStyles = {
-  ...pDefault,
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-  fontSize: `${8 / usualRemPxs}rem`,
+  ...p8Regular,
   fontWeight: 500,
 };
 export const p12Regular: TypographyStyles = {
   ...pDefault,
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
   fontSize: `${12 / usualRemPxs}rem`,
-};
-export const p12Medium: TypographyStyles = {
-  ...pDefault,
-  fontWeight: 500,
-  fontSize: `${12 / usualRemPxs}rem`,
   lineHeight: 1.4,
 };
-export const p12Bold: TypographyStyles = {
-  ...pDefault,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
-  fontWeight: 600,
-  fontSize: `${12 / usualRemPxs}rem`,
-  lineHeight: 1.36,
-  letterSpacing: '-0.008em',
+export const p12Medium: TypographyStyles = {
+  ...p12Regular,
+  fontWeight: 500,
 };
+
 export const p13Regular: TypographyStyles = {
   ...pDefault,
   fontSize: `${13 / usualRemPxs}rem`,
+  lineHeight: 1.36,
+  letterSpacing: '-0.008em',
 };
 export const p13Medium: TypographyStyles = {
-  ...pDefault,
+  ...p13Regular,
   fontWeight: 500,
-  fontSize: `${13 / usualRemPxs}rem`,
-  lineHeight: 1.36,
-  letterSpacing: '-0.008em',
-};
-export const p13SemiBold: TypographyStyles = {
-  ...pDefault,
-  fontWeight: 600,
-  fontSize: `${13 / usualRemPxs}rem`,
-  lineHeight: 1.36,
-  letterSpacing: '-0.008em',
 };
 export const p13Bold: TypographyStyles = {
-  ...pDefault,
+  ...p13Regular,
   fontWeight: 700,
-  fontSize: `${13 / usualRemPxs}rem`,
-  lineHeight: 1.36,
-  letterSpacing: '-0.008em',
 };
 export const p14Regular: TypographyStyles = {
   ...pDefault,
@@ -156,10 +134,8 @@ export const p14Regular: TypographyStyles = {
   letterSpacing: '-0.002em',
 };
 export const p14Medium: TypographyStyles = {
-  ...pDefault,
+  ...p14Regular,
   fontWeight: 500,
-  fontSize: `${14 / usualRemPxs}rem`,
-  lineHeight: 1.4,
 };
 export const p15Regular: TypographyStyles = {
   ...pDefault,
@@ -168,10 +144,9 @@ export const p15Regular: TypographyStyles = {
   letterSpacing: '-0.002em',
 };
 export const p15Medium: TypographyStyles = {
-  ...pDefault,
+  ...p15Regular,
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   fontWeight: 500,
-  fontSize: `${15 / usualRemPxs}rem`,
 };
 export const p16Regular: TypographyStyles = {
   ...pDefault,
@@ -179,12 +154,13 @@ export const p16Regular: TypographyStyles = {
   letterSpacing: '-0.004em',
   fontFeatureSettings: "'ss04' on, 'ss02' on",
 };
+export const p16Medium: TypographyStyles = {
+  ...p16Regular,
+  fontWeight: 500,
+};
 export const p16Bold: TypographyStyles = {
-  ...pDefault,
-  fontWeight: 600,
-  lineHeight: 1.625,
-  letterSpacing: '-0.004em',
-  fontFeatureSettings: "'ss04' on, 'ss02' on",
+  ...p16Regular,
+  fontWeight: 700,
 };
 export const p18Regular: TypographyStyles = {
   ...pDefault,
@@ -202,10 +178,6 @@ export const p24Medium: TypographyStyles = {
   fontWeight: 500,
   fontSize: `${24 / usualRemPxs}rem`,
   lineHeight: 1.3,
-};
-export const p24Bold: TypographyStyles = {
-  ...p24Medium,
-  fontWeight: 600,
 };
 export const p32Medium: TypographyStyles = {
   ...pDefault,
