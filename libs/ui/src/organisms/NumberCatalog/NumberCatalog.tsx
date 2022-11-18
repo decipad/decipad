@@ -27,15 +27,6 @@ export const NumberCatalog = ({
     item: NumberCatalogItemType
   ): ReactNode {
     switch (item.type) {
-      case 'number':
-        return (
-          <NumberCatalogItem
-            key={item.blockId}
-            name={item.name}
-            blockId={item.blockId}
-            onDragStart={onDragStart}
-          />
-        );
       case 'h2':
         return (
           <a href={`#${item.blockId}`}>
@@ -55,7 +46,14 @@ export const NumberCatalog = ({
           </a>
         );
       default:
-        return <div>{item.name}</div>;
+        return (
+          <NumberCatalogItem
+            key={item.blockId}
+            name={item.name}
+            blockId={item.blockId}
+            onDragStart={onDragStart}
+          />
+        );
     }
   }
 

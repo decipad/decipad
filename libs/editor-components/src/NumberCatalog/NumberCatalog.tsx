@@ -67,7 +67,7 @@ export function NumberCatalog() {
             {
               name: matchingName.name,
               blockId: matchingName.blockId,
-              type: 'number',
+              type: curr.type,
             },
           ]
         : ([] as NamesObservableWithType[]);
