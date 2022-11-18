@@ -53,7 +53,6 @@ export const TableHeaderCell: PlateComponent = ({
       readOnly={false}
       empty={getNodeString(element).length === 0}
       focused={focused}
-      isFirst={nThChild === 0}
       onChangeColumnType={(newType) => onChangeColumnType(nThChild, newType)}
       onRemoveColumn={() => onRemoveColumn(element.id)}
       onSelectColumn={() => selectColumn(editor, path)}

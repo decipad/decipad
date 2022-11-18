@@ -136,7 +136,6 @@ export const TableResult = ({
                 <TableColumnHeader
                   key={index}
                   type={toTableHeaderType(columnTypes[index])}
-                  isFirst={index === 0}
                   isForImportedColumn={isLiveResult}
                   onChangeColumnType={(columnType) =>
                     onChangeColumnType?.(index, columnType)

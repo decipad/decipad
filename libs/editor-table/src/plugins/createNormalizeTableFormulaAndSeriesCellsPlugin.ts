@@ -1,8 +1,6 @@
 import {
   getChildren,
   getNodeString,
-  hasNode,
-  insertNodes,
   insertText,
   isElement,
   setSelection,
@@ -12,18 +10,15 @@ import { createNormalizerPlugin } from '@decipad/editor-plugins';
 import {
   ELEMENT_TABLE,
   ELEMENT_TD,
-  ELEMENT_TH,
   ELEMENT_TR,
   MyEditor,
   MyNodeEntry,
-  TableCellElement,
   TableElement,
   TableHeaderElement,
   TableHeaderRowElement,
   TableRowElement,
 } from '@decipad/editor-types';
 import { enumerate, getDefined } from '@decipad/utils';
-import { nanoid } from 'nanoid';
 import { NodeEntry } from 'slate';
 import { Computer } from '@decipad/computer';
 import { dequal } from 'dequal';
@@ -34,20 +29,6 @@ const tableIsSquare = ({
 }: TableElement) =>
   headerRow?.children?.length > 0 &&
   dataRows.every((tr) => tr.children?.length === headerRow.children?.length);
-
-const getBlankCell = (isHeader: boolean) => {
-  const id = nanoid();
-  const children = [{ text: '' }];
-
-  return isHeader
-    ? ({
-        id,
-        type: ELEMENT_TH,
-        children,
-        cellType: { kind: 'string' },
-      } as TableHeaderElement)
-    : ({ id, type: ELEMENT_TD, children } as TableCellElement);
-};
 
 const normalizeFormulaColumns = (
   editor: MyEditor,
@@ -65,27 +46,6 @@ const normalizeFormulaColumns = (
 
   if (formulaColIndices.length === 0) {
     return false;
-  }
-
-  // Prevent formula columns from being the first column
-  if (formulaColIndices[0] === 0) {
-    let didTransform = false;
-    for (const [rowIndex, row] of enumerate(table.children)) {
-      if (row.type !== ELEMENT_TR) {
-        continue;
-      }
-
-      const newCellPath = [...tablePath, rowIndex, 0];
-
-      if (hasNode(editor, newCellPath)) {
-        const newCell = getBlankCell(row.children[0].type === ELEMENT_TH);
-
-        insertNodes(editor, [newCell], { at: newCellPath });
-        didTransform = true;
-      }
-    }
-
-    if (didTransform) return true;
   }
 
   // Empty formula cells. They must have no text (results come from off-document)

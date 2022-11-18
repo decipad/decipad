@@ -34,7 +34,7 @@ type TableColumnHeaderProps = PropsWithChildren<
   > &
     Pick<
       ComponentProps<typeof TableColumnMenu>,
-      'onChangeColumnType' | 'onRemoveColumn' | 'parseUnit' | 'isFirst'
+      'onChangeColumnType' | 'onRemoveColumn' | 'parseUnit'
     > & {
       as?: ElementType;
       empty?: boolean;
@@ -49,7 +49,6 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   onChangeColumnType,
   onRemoveColumn,
   parseUnit,
-  isFirst,
   type = getStringType(),
   readOnly = false,
   isForImportedColumn = false,
@@ -74,7 +73,6 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
             onChangeColumnType={onChangeColumnType}
             onRemoveColumn={onRemoveColumn}
             parseUnit={parseUnit}
-            isFirst={isFirst}
             type={type}
             isForImportedColumn={isForImportedColumn}
           />

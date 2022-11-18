@@ -44,7 +44,6 @@ interface TableColumnMenuProps
     Pick<ComponentProps<typeof UnitMenuItem>, 'parseUnit'> {
   readonly onChangeColumnType?: (type: TableCellType) => void;
   readonly onRemoveColumn?: () => void;
-  readonly isFirst?: boolean;
   readonly trigger: ReactNode;
   readonly type: CellValueType;
   readonly isForImportedColumn?: boolean;
@@ -79,7 +78,6 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   onChangeColumnType = noop,
   onRemoveColumn = noop,
   parseUnit,
-  isFirst = false,
   trigger,
   type,
   isForImportedColumn = false,
@@ -162,7 +160,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             ))}
           </MenuList>
 
-          {!isForImportedColumn && !isFirst && (
+          {!isForImportedColumn && (
             <MenuItem
               icon={<Formula />}
               onSelect={() => onChangeColumnType(getFormulaType())}
