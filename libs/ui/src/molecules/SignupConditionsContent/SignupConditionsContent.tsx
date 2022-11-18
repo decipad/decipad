@@ -7,6 +7,8 @@ const conditionLinksWrapperStyles = css(p12Regular, {
   textAlign: 'center',
   fontSize: '75%',
   color: cssVar('weakerTextColor'),
+
+  lineHeight: 1.36,
 });
 
 const linkStyles = css({
