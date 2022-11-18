@@ -48,6 +48,19 @@ const footerStyles = css(
   setCssVar('currentTextColor', cssVar('weakTextColor'))
 );
 
+const hotKeyStyle = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+
+  boxSizing: 'border-box',
+  borderRadius: '6px',
+  padding: '0 6px',
+  border: `1px ${cssVar('strongerHighlightColor')} solid`,
+  backgroundColor: cssVar('backgroundColor'),
+  color: cssVar('weakTextColor'),
+});
+
 interface DropdownMenuProps {
   readonly open: boolean;
   readonly items: Array<SelectItems>;
@@ -151,10 +164,18 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           }
         }}
       >
-        <div css={{ width: 16, height: 16 }}>
-          <Plus />
-        </div>
-        Add new
+        {addingNew ? (
+          <>
+            Press <span css={hotKeyStyle}>Enter</span> to save
+          </>
+        ) : (
+          <>
+            <div css={{ width: 16, height: 16 }}>
+              <Plus />
+            </div>
+            Add new
+          </>
+        )}
       </div>
     </div>
   );
