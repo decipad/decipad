@@ -114,6 +114,7 @@ export const SelectItem: FC<SelectItemProps> = ({
       onClick={() => onSelect(item.item)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      data-testid="dropdownOption"
     >
       <div css={{ display: 'flex', gap: '4px' }}>
         {item.icon && <div css={{ width: 16, height: 16 }}>{item.icon}</div>}
