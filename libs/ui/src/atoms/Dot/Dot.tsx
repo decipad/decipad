@@ -1,28 +1,46 @@
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
-import { cssVar, orange500 } from '../../primitives';
+import { ReactNode } from 'react';
+import { cssVar, OpaqueColor, orange500 } from '../../primitives';
 
-const styles = css({
-  position: 'relative',
-  display: 'inline-flex',
+const styles = (color: OpaqueColor) =>
+  css({
+    position: 'relative',
+    display: 'contents',
 
-  '::before': {
-    position: 'absolute',
+    '::before': {
+      position: 'absolute',
 
-    top: -5,
-    right: -5,
+      border: `2px solid ${cssVar('backgroundColor')}`,
+      borderRadius: '50%',
+      width: '10px',
+      height: '10px',
 
-    border: `2px solid ${cssVar('backgroundColor')}`,
-    borderRadius: '50%',
-    width: '10px',
-    height: '10px',
+      backgroundColor: color.rgb,
 
-    backgroundColor: orange500.rgb,
+      content: '" "',
+    },
+  });
 
-    content: '" "',
-  },
-});
+type DotProps = {
+  readonly children: ReactNode;
+  readonly top?: number;
+  readonly left?: number;
+  readonly right?: number;
+  readonly bottom?: number;
+  readonly color?: OpaqueColor;
+};
 
-export const Dot: FC<{ children: ReactNode }> = ({ children }) => (
-  <span css={styles}>{children}</span>
+export const Dot = ({
+  children,
+  top,
+  left,
+  right,
+  bottom,
+  color = orange500,
+}: DotProps) => (
+  <span
+    css={[styles(color), css({ '::before': { top, left, right, bottom } })]}
+  >
+    {children}
+  </span>
 );
