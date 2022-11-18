@@ -30,6 +30,7 @@ const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${
 
 const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
+
 const wrapperStyles = css({
   margin: '0',
 });
@@ -48,6 +49,7 @@ const tableCaptionWrapperStyles = css({
 export const tableWrapperStyles = css({
   transform: `translateX(calc((((100vw - 580px) / 2) + ${tableControlWidth}) * -1 ))`,
   width: '100vw',
+  paddingRight: `calc((((100vw - 580px) / 2) + ${tableControlWidth}) * -1 + 515px )`,
   minWidth: editorLayout.slimBlockWidth,
   overflowX: 'auto',
   overflowY: 'hidden',
@@ -59,6 +61,7 @@ export const tableWrapperStyles = css({
     maxWidth: `calc(100vw - ${gutterWidth})`,
     transform: `translateX(-40px)`,
     minWidth: '0',
+    paddingRight: '0px',
   },
 });
 
