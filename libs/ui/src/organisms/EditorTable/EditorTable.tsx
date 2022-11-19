@@ -53,10 +53,13 @@ export const tableWrapperStyles = css({
   minWidth: editorLayout.slimBlockWidth,
   overflowX: 'auto',
   overflowY: 'hidden',
+  scrollbarWidth: 'none',
+  msOverflowStyle: 'none',
   position: 'relative',
   whiteSpace: 'nowrap',
   left: tableControlWidth,
   display: 'flex',
+  '&::-webkit-scrollbar': { width: 0, },
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
     transform: `translateX(-40px)`,
@@ -182,8 +185,8 @@ export const EditorTable: FC<EditorTableProps> = ({
 
           {!isCollapsed ? (
             <div css={tableWrapperStyles}>
-                <div css={tableOverflowStyles} contentEditable={false} />
-                <div css={tableScroll}>
+              <div css={tableOverflowStyles} contentEditable={false} />
+              <div css={tableScroll}>
                 <Table
                   isReadOnly={false}
                   columnCount={columns.length}
@@ -203,26 +206,25 @@ export const EditorTable: FC<EditorTableProps> = ({
                   smartRow={smartRow}
                   onMouseOver={setMouseOver}
                 ></Table>
-                </div>
-                {!previewMode && (
-                  <div
-                    css={tableAddColumnButtonWrapperStyles}
-                    onMouseEnter={onMouseEnter}
-                    onMouseLeave={onMouseLeave}
+              </div>
+              {!previewMode && (
+                <div
+                  css={tableAddColumnButtonWrapperStyles}
+                  onMouseEnter={onMouseEnter}
+                  onMouseLeave={onMouseLeave}
+                >
+                  <button
+                    onClick={onAddColumnClick}
+                    css={[
+                      tableAddColumnButtonStyles,
+                      mouseOver && mouseOverAddColumnButtonStyles,
+                    ]}
+                    title="Add Column"
                   >
-                    <button
-                      onClick={onAddColumnClick}
-                      css={[
-                        tableAddColumnButtonStyles,
-                        mouseOver && mouseOverAddColumnButtonStyles,
-                      ]}
-                      title="Add Column"
-                    >
-                      <Add />
-                    </button>
-                  </div>
-                )}
-
+                    <Add />
+                  </button>
+                </div>
+              )}
             </div>
           ) : null}
         </div>
