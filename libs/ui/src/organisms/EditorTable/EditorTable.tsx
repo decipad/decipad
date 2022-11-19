@@ -59,7 +59,10 @@ export const tableWrapperStyles = css({
   whiteSpace: 'nowrap',
   left: tableControlWidth,
   display: 'flex',
-  '&::-webkit-scrollbar': { width: 0, height: 0,},
+  '&:hover': {
+    scrollbarWidth: 'inherit',
+    msOverflowStyle: 'inherit',
+  },
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
     transform: `translateX(-40px)`,
