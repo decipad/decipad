@@ -79,6 +79,7 @@ export const NumberCatalogItem = ({
               textOverflow: 'ellipsis',
               overflow: 'hidden',
               minWidth: 0,
+              display: 'inherit',
             })}
           >
             {name}
