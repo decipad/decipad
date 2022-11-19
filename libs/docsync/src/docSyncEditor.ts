@@ -1,4 +1,4 @@
-import { CursorEditor, YjsEditor } from '@decipad/slate-yjs';
+import { YjsEditor } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { TWebSocketProvider } from '@decipad/y-websocket';
 import EventEmitter from 'events';
@@ -17,7 +17,7 @@ export interface StatusEvent {
 }
 
 export function docSyncEditor<E extends MyEditor>(
-  editor: E & YjsEditor & CursorEditor,
+  editor: E & YjsEditor,
   doc: YDoc,
   store: IndexeddbPersistence,
   ws?: TWebSocketProvider

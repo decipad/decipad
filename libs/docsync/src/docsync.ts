@@ -133,7 +133,9 @@ export function createDocSyncEditor(
   });
 
   // Cursor editor
-  const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
+  const cursorEditor = readOnly
+    ? yjsEditor
+    : withCursor(yjsEditor, getDefined(awareness));
 
   const { normalizeNode } = cursorEditor;
   cursorEditor.normalizeNode = (entry) =>

@@ -1,5 +1,5 @@
 import { MyEditor } from '@decipad/editor-types';
-import { CursorEditor, YjsEditor } from '@decipad/slate-yjs';
+import { YjsEditor } from '@decipad/slate-yjs';
 import { BehaviorSubject } from 'rxjs';
 import { Array as YArray, Text as YText, Map as YMap } from 'yjs';
 
@@ -17,8 +17,7 @@ export type OnConnectedCallback = () => void;
 export type OnDisconnectedCallback = () => void;
 
 export type DocSyncEditor = MyEditor &
-  YjsEditor &
-  CursorEditor & {
+  YjsEditor & {
     onLoaded: (cb: OnLoadedCallback) => void;
     offLoaded: (cb: OnLoadedCallback) => void;
     onSaved: (cb: OnSavedCallback) => void;
