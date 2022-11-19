@@ -236,14 +236,15 @@ export const useNotebookStateAndActions = ({
     createOrUpdateSnapshot({ notebookId, snapshotName: SNAPSHOT_NAME })
       .then((ret) => {
         if (ret.error) {
-          toast(`Error publishing notebook: ${ret.error.message}`, 'error');
+          console.error(`Error publishing notebook: ${ret.error.message}`);
+          toast('Error publishing notebook', 'error');
           return;
         }
         return setNotebookPublic(true);
       })
       .catch((err) => {
         console.error(err);
-        toast(`Error publishing notebook: ${(err as Error).message}`, 'error');
+        toast('Error publishing notebook', 'error');
       });
   }, [createOrUpdateSnapshot, notebookId, setNotebookPublic, toast]);
 
