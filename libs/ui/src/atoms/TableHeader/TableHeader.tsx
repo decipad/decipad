@@ -15,7 +15,6 @@ import {
   p13Medium,
   strongOpacity,
   transparency,
-  setCssVar,
 } from '../../primitives';
 import { table } from '../../styles';
 import {

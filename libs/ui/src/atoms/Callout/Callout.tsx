@@ -4,13 +4,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import * as icons from '../../icons';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
-import {
-  black,
-  cssVar,
-  setCssVar,
-  strongOpacity,
-  transparency,
-} from '../../primitives';
+import { black, cssVar, setCssVar, transparency } from '../../primitives';
 import { blockAlignment } from '../../styles';
 import { AvailableSwatchColor, baseSwatches, UserIconKey } from '../../utils';
 
