@@ -1,9 +1,22 @@
 import { SmartRefDragCallback } from '@decipad/editor-utils';
+import { useEditorStylesContext } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactNode, useState } from 'react';
 import { Chevron, Link } from '../../icons';
-import { cssVar, p12Bold, p12Medium, smallestDesktop } from '../../primitives';
+import {
+  black,
+  boldOpacity,
+  cssVar,
+  normalOpacity,
+  p14Bold,
+  p14Medium,
+  smallestDesktop,
+  strongOpacity,
+  transparency,
+  white,
+} from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
+import { AvailableSwatchColor, baseSwatches } from '../../utils';
 import { NumberCatalogItem } from './NumberCatalogItem';
 
 type NumberCatalogItemType = { name: string; blockId: string; type: string };
@@ -22,6 +35,7 @@ export const NumberCatalog = ({
   startCollapsed = true,
 }: NumberCatalogProps) => {
   const [collapsed, setCollapsed] = useState(startCollapsed);
+  const { color } = useEditorStylesContext();
 
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType
@@ -73,7 +87,7 @@ export const NumberCatalog = ({
         alignment === 'left' ? css({ left: '32px' }) : css({ right: '-12px' }),
       ]}
     >
-      <div css={menuStyles}>
+      <div css={numberCatalogMenuStyles(color as AvailableSwatchColor)}>
         <div
           css={[
             gridHeaderNumberCatStyles,
@@ -87,17 +101,7 @@ export const NumberCatalog = ({
           onClick={handleCollapsedClick}
         >
           <div css={menuHeaderStyles}>
-            <span css={css({ color: cssVar('normalTextColor') })}>Numbers</span>
-            <span
-              css={css({
-                padding: '4px 6px',
-                background: cssVar('highlightColor'),
-                borderRadius: '4px',
-                marginLeft: '6px',
-              })}
-            >
-              {items.filter((item) => item.type === 'number').length}
-            </span>
+            <span css={numberFontStyles}>Numbers</span>
           </div>
           <div css={menuHeaderChevronStyles}>
             <Chevron type={collapsed ? 'expand' : 'collapse'} />
@@ -122,10 +126,10 @@ const floatyStyles = css({
   [`@media (max-width: ${smallestDesktop.landscape.width}px)`]: {
     display: 'none',
   },
-  zIndex: 1000,
+  zIndex: 2,
 });
 
-const numberCatalogHeadingStyles = css(p12Medium, {
+const numberCatalogHeadingStyles = css(p14Medium, {
   padding: '12px 6px 12px 16px',
   borderTop: `1px solid ${cssVar('strongHighlightColor')}`,
   display: 'flex',
@@ -154,45 +158,46 @@ const heading2Styles = css({});
 
 const heading3Styles = css({});
 
-const borderRadius = '12px';
+const borderRadius = '16px';
 
 const gridHeaderNumberCatStyles = css({
   display: 'grid',
   gridTemplateColumns: 'auto 32px',
   gridColumnGap: '16px',
-  borderTopLeftRadius: borderRadius,
-  borderTopRightRadius: borderRadius,
-  backgroundColor: cssVar('tintedBackgroundColor'),
   cursor: 'pointer',
 });
 
-const menuStyles = css({
-  border: `1px solid ${cssVar('strongerHighlightColor')}`,
-  borderRadius,
-  width: '260px',
-  userSelect: 'none',
-});
+const numberCatalogMenuStyles = (color: AvailableSwatchColor) =>
+  css({
+    borderRadius,
+    backgroundColor: transparency(baseSwatches[color], normalOpacity).rgba,
+    padding: '8px',
+    width: '300px',
+    userSelect: 'none',
+  });
 
 const menuHeaderStyles = css({
-  ...p12Bold,
+  ...p14Bold,
   padding: '11px 15px 9px',
-  textTransform: 'uppercase',
   borderRadius,
   borderBottomLeftRadius: 0,
   borderBottomRightRadius: 0,
-  color: cssVar('weakerTextColor'),
 });
 
 const menuHeaderChevronStyles = css({
   padding: '14.5px 12px',
-  color: cssVar('weakerTextColor'),
+  color: transparency(black, boldOpacity).rgba,
+  mixBlendMode: 'overlay',
+});
+
+const numberFontStyles = css({
+  color: transparency(black, boldOpacity).rgba,
+  mixBlendMode: 'overlay',
 });
 
 const menuBodyStyles = css({
-  background: cssVar('backgroundColor'),
-  borderRadius,
-  borderTopLeftRadius: 0,
-  borderTopRightRadius: 0,
+  backgroundColor: transparency(white, strongOpacity).rgba,
+  borderRadius: '10px',
   maxHeight: '50vh',
   minHeight: '40px',
   overflowY: 'auto',
