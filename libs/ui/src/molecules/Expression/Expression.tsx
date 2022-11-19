@@ -21,6 +21,7 @@ const baseWrapperStyles = css({
 });
 
 const expressionInputStyles = css({
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
   borderRadius: '8px',
   minWidth: 0,
   padding: '0 8px',
@@ -46,7 +47,7 @@ const placeholderStyles = css({
   },
   '::before': {
     ...display,
-    ...p32Medium,
+    ...p24Medium,
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
     pointerEvents: 'none',
     content: 'attr(aria-placeholder)',
