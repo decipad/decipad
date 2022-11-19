@@ -1,5 +1,5 @@
 import { BrowserContext, Page, test } from '@playwright/test';
-import { setUp } from '../utils/page/Editor';
+import { setUp, waitForEditorToLoad } from '../utils/page/Editor';
 import { snapshot } from '../utils/src';
 
 test.describe('Tests the number catalog', () => {
@@ -19,6 +19,7 @@ test.describe('Tests the number catalog', () => {
 
   test('screenshots the number catalog and first article', async () => {
     await page.locator('.notebookList > li').nth(1).click();
+    await waitForEditorToLoad(page);
     await snapshot(page as Page, 'Notebook: Number Catalog');
   });
 });
