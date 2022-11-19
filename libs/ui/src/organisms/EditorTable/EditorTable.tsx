@@ -62,7 +62,48 @@ export const tableWrapperStyles = css({
   '&:hover': {
     scrollbarWidth: 'inherit',
     msOverflowStyle: 'inherit',
+    '&::-webkit-scrollbar': {
+      display: 'block',
+    },
   },
+  '&::-webkit-scrollbar': {
+    width: '100px',
+    height: '8px',
+    display: 'none',
+  },
+
+  '&::-webkit-scrollbar-thumb': {
+    width: '3px',
+    height: '3px',
+    backgroundColor: cssVar('highlightColor'),
+    borderRadius: '8px',
+  },
+
+  '&::-webkit-scrollbar-track': {
+    backgroundColor: 'transparent',
+    height: '3px',
+  },
+
+  '&::-webkit-scrollbar-button': {
+    width: `calc((100vw - 580px)/4)`,
+  },
+
+  '&::-ms-scrollbar-thumb': {
+    width: '3px',
+    height: '3px',
+    backgroundColor: cssVar('highlightColor'),
+    borderRadius: '8px',
+  },
+
+  '&::-ms-scrollbar-track': {
+    backgroundColor: 'transparent',
+    height: '3px',
+  },
+
+  '&::-ms-scrollbar-button': {
+    width: `calc((100vw - 580px)/4)`,
+  },
+
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
     transform: `translateX(-40px)`,
