@@ -62,20 +62,19 @@ export const tableWrapperStyles = css({
   '&:hover': {
     scrollbarWidth: 'inherit',
     msOverflowStyle: 'inherit',
-    '&::-webkit-scrollbar': {
-      display: 'block',
+    '&::-webkit-scrollbar-thumb': {
+      backgroundColor: cssVar('highlightColor'),
     },
   },
   '&::-webkit-scrollbar': {
     width: '100px',
     height: '8px',
-    display: 'none',
   },
 
   '&::-webkit-scrollbar-thumb': {
     width: '3px',
     height: '3px',
-    backgroundColor: cssVar('highlightColor'),
+    backgroundColor: 'transparent',
     borderRadius: '8px',
   },
 
