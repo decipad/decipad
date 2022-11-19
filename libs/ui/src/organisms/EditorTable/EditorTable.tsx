@@ -59,7 +59,8 @@ export const tableWrapperStyles = css({
   whiteSpace: 'nowrap',
   left: tableControlWidth,
   display: 'flex',
-  '&::-webkit-scrollbar': { width: 0, },
+  backgroundColor: 'pink',
+  '&::-webkit-scrollbar': { width: 0, height: 0,},
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
     transform: `translateX(-40px)`,
