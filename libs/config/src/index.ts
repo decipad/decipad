@@ -94,7 +94,7 @@ function env(name: SupportedEnvKey): string {
   }
 }
 
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
+const defaultPort = () => (process.env.NODE_ENV === 'production' ? 443 : 80);
 
 const awsEndpoint = (_url: string) => {
   let url = _url;
@@ -106,12 +106,13 @@ const awsEndpoint = (_url: string) => {
   const href = parsed.href.endsWith('/')
     ? parsed.href.slice(0, -1)
     : parsed.href;
+  const port = Number(parsed.port);
   return {
     host: parsed.host,
     hostname: parsed.hostname,
     href,
     protocol: parsed.protocol,
-    port: Number(parsed.port),
+    port: Number.isNaN(port) ? defaultPort() : port,
   };
 };
 
