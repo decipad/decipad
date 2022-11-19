@@ -2,14 +2,11 @@ import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { useEditorStylesContext } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactNode, useState } from 'react';
-import { Chevron, Link } from '../../icons';
+import { Chevron } from '../../icons';
 import {
   black,
   boldOpacity,
-  cssVar,
-  normalOpacity,
   p14Bold,
-  p14Medium,
   smallestDesktop,
   strongOpacity,
   transparency,
@@ -17,6 +14,7 @@ import {
 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { AvailableSwatchColor, baseSwatches } from '../../utils';
+import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
 
 type NumberCatalogItemType = { name: string; blockId: string; type: string };
@@ -42,28 +40,16 @@ export const NumberCatalog = ({
   ): ReactNode {
     switch (item.type) {
       case 'h2':
-        return (
-          <a href={`#${item.blockId}`}>
-            <span css={[numberCatalogHeadingStyles, heading2Styles]}>
-              <span>{item.name}</span>
-              <Link />
-            </span>
-          </a>
-        );
+        return <NumberCatalogHeading {...item} headingLevel={2} />;
+
       case 'h3':
-        return (
-          <a href={`#${item.blockId}`}>
-            <span css={[numberCatalogHeadingStyles, heading3Styles]}>
-              <span>{item.name}</span>
-              <Link />
-            </span>
-          </a>
-        );
+        return <NumberCatalogHeading {...item} headingLevel={2} />;
       default:
         return (
           <NumberCatalogItem
             key={item.blockId}
             name={item.name}
+            color={color}
             blockId={item.blockId}
             onDragStart={onDragStart}
           />
@@ -129,35 +115,6 @@ const floatyStyles = css({
   zIndex: 2,
 });
 
-const numberCatalogHeadingStyles = css(p14Medium, {
-  padding: '12px 6px 12px 16px',
-  borderTop: `1px solid ${cssVar('strongHighlightColor')}`,
-  display: 'flex',
-  alignItems: 'center',
-  gap: '8px',
-  borderLeft: `4px solid ${cssVar('strongHighlightColor')}`,
-  '&:hover': {
-    cursor: 'pointer',
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
-  span: {
-    flex: 1,
-    whiteSpace: 'nowrap',
-    textOverflow: 'ellipsis',
-    overflow: 'hidden',
-  },
-  svg: {
-    flex: '0 0 16px',
-    width: '16px',
-    height: '16px',
-    display: 'inline',
-  },
-});
-
-const heading2Styles = css({});
-
-const heading3Styles = css({});
-
 const borderRadius = '16px';
 
 const gridHeaderNumberCatStyles = css({
@@ -170,7 +127,7 @@ const gridHeaderNumberCatStyles = css({
 const numberCatalogMenuStyles = (color: AvailableSwatchColor) =>
   css({
     borderRadius,
-    backgroundColor: transparency(baseSwatches[color], normalOpacity).rgba,
+    backgroundColor: transparency(baseSwatches[color], 0.3).rgba,
     padding: '8px',
     width: '300px',
     userSelect: 'none',
@@ -198,7 +155,7 @@ const numberFontStyles = css({
 const menuBodyStyles = css({
   backgroundColor: transparency(white, strongOpacity).rgba,
   borderRadius: '10px',
-  maxHeight: '50vh',
+  maxHeight: '52vh',
   minHeight: '40px',
   overflowY: 'auto',
   overflowX: 'hidden',
