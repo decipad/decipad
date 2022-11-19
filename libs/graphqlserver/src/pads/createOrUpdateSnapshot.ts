@@ -8,7 +8,7 @@ import { isAuthenticatedAndAuthorized } from '../authorization';
 import { storeFileData } from './fileDataStore';
 import { snapshotFilePath } from './snapshotFilePath';
 
-const MAX_DATA_SIZE_BYTES = 1; // TODO: this should be 100_000
+const MAX_DATA_SIZE_BYTES = 100_000;
 
 export const createOrUpdateSnapshot = async (
   _: unknown,
