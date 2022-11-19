@@ -1,4 +1,3 @@
-import { Endpoint } from 'aws-sdk/lib/endpoint';
 import { Buffer } from 'buffer';
 import { defaultEnv, SupportedEnvKey } from './default';
 
@@ -97,7 +96,7 @@ function env(name: SupportedEnvKey): string {
 
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 
-const awsEndpoint = (_url: string): Endpoint => {
+const awsEndpoint = (_url: string) => {
   let url = _url;
   if (!url.startsWith('http')) {
     url =
