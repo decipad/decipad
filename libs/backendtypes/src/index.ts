@@ -1,5 +1,5 @@
-import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 
 /* Basic */
 
@@ -119,6 +119,7 @@ export type PadSnapshot = {
 export type PadInput = {
   name: string;
   icon?: string;
+  status?: string;
 };
 
 export type VerificationRequest = {
@@ -527,8 +528,9 @@ export interface DynamoDbQuery {
   ExclusiveStartKey?: string;
   FilterExpression?: string;
   Limit?: number;
-  Select?: 'COUNT';
   ConsistentRead?: boolean;
+  Select?: 'COUNT' | 'SPECIFIC_ATTRIBUTES';
+  ProjectionExpression?: string;
 }
 
 /* Versioned table records */
@@ -550,7 +552,8 @@ export interface DocSyncUpdateRecord extends TableRecordBase {
 export interface DocSyncSnapshotRecord extends TableRecordBase {
   docsync_id: ID;
   snapshotName: string;
-  data: string;
+  data?: string;
+  data_file_path?: string;
   updatedAt: number;
   version: string;
 }
