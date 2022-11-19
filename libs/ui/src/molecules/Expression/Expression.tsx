@@ -21,10 +21,10 @@ const baseWrapperStyles = css({
 });
 
 const expressionInputStyles = css({
-  color: cssVar('strongTextColor'),
   borderRadius: '8px',
   minWidth: 0,
   padding: '0 8px',
+  fontSize: '24px',
   ':hover': {
     backgroundColor: cssVar('highlightColor'),
   },
