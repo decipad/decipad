@@ -52,8 +52,8 @@ const wrapperStyles = ({ variant }: Variant, color: string) =>
 const widgetWrapperStyles = css({
   alignItems: 'center',
   display: 'grid',
-  gap: '8px',
-  padding: '8px 8px 16px',
+  gap: '5px',
+  padding: '6px 6px 10px',
 });
 
 const headerWrapperStyles = css({
@@ -62,7 +62,7 @@ const headerWrapperStyles = css({
   gridAutoColumns: 'auto',
   minWidth: 0,
   gap: '4px',
-  padding: '0 4px',
+  padding: '0 2px',
 });
 
 const iconWrapperStyles = ({ variant }: Variant) =>
