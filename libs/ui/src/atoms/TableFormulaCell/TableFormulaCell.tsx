@@ -7,7 +7,7 @@ import { tableRowCounter } from '../../utils';
 
 const lineNumberWidth = '22px';
 
-const tdBaseStyles = css(p14Medium, {
+const tdFormulaCellBaseStyles = css(p14Medium, {
   alignItems: 'center',
   backgroundColor: cssVar('tintedBackgroundColor'),
   minHeight: table.tdMinHeight,
@@ -60,7 +60,7 @@ export const TableFormulaCell = ({
   return (
     <td
       {...attributes}
-      css={[tdBaseStyles, !hiddenCounter && tdCounterStyles]}
+      css={[tdFormulaCellBaseStyles, !hiddenCounter && tdCounterStyles]}
       className={className}
     >
       {children}

@@ -6,6 +6,7 @@ import { TableFormulaCell } from '../../atoms';
 
 const tdLineStyles = css(p14Medium, {
   marginLeft: '12px',
+  lineHeight: '35.59px',
 });
 
 const selectedStyles = css({
