@@ -5,8 +5,8 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Divider, NavigationItem } from '../../atoms';
 import {
+  Archive,
   Chat,
-  Delete,
   Docs,
   Folder,
   FolderCross,
@@ -46,7 +46,7 @@ export const WorkspaceNavigation = ({
               <NavigationItem icon={<Globe />} onClick={noop}>
                 <span css={itemTextStyles}>Published</span>
               </NavigationItem>,
-              <NavigationItem icon={<Delete />} onClick={noop}>
+              <NavigationItem icon={<Archive />} onClick={noop}>
                 <span css={itemTextStyles}>Archived</span>
               </NavigationItem>,
             ]
