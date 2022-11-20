@@ -130,7 +130,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           !isFlagEnabled('DATA_VIEW') ||
           readOnly ? null : (
             <TableButton
-              setState={onAddDataViewButtonPress}
+              onClick={onAddDataViewButtonPress}
               captions={['Create view']}
             />
           )}
