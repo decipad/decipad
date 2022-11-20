@@ -4,7 +4,15 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Divider, NavigationItem } from '../../atoms';
-import { Chat, Delete, Docs, Folder, Globe, Settings } from '../../icons';
+import {
+  Chat,
+  Delete,
+  Docs,
+  Folder,
+  FolderCross,
+  Globe,
+  Settings,
+} from '../../icons';
 import { NavigationList } from '../../molecules';
 
 const styles = (flagEnabled: boolean) =>
@@ -32,7 +40,7 @@ export const WorkspaceNavigation = ({
         </NavigationItem>
         {isFlagEnabled('COLOR_SIDEBAR')
           ? [
-              <NavigationItem icon={<Folder />} onClick={noop}>
+              <NavigationItem icon={<FolderCross />} onClick={noop}>
                 <span css={itemTextStyles}>Private</span>
               </NavigationItem>,
               <NavigationItem icon={<Globe />} onClick={noop}>
