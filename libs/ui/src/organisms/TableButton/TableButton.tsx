@@ -1,5 +1,6 @@
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useCallback } from 'react';
 import { TextAndIconButton } from '../../atoms';
 import { Chevron, Eye } from '../../icons';
 import { hideOnPrint } from '../../styles/editor-layout';
@@ -15,7 +16,7 @@ const showMoreButtonWrapperStyles = css({
 });
 
 interface TableButtonProps {
-  readonly setState: (state?: any) => void;
+  readonly setState?: (state: boolean) => void;
   readonly isInState?: boolean;
   readonly captions: string[];
   readonly isExpandButton?: boolean;
@@ -23,13 +24,13 @@ interface TableButtonProps {
 
 export const TableButton: FC<TableButtonProps> = ({
   isInState,
-  setState,
+  setState = noop,
   captions,
   isExpandButton = false,
 }) => {
-  const handleClick = () => {
+  const handleClick = useCallback(() => {
     setState(!isInState);
-  };
+  }, [isInState, setState]);
 
   const textToShow = captions[1]
     ? isInState && isExpandButton
