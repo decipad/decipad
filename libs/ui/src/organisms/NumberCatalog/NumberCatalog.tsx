@@ -43,7 +43,7 @@ export const NumberCatalog = ({
         return <NumberCatalogHeading {...item} headingLevel={2} />;
 
       case 'h3':
-        return <NumberCatalogHeading {...item} headingLevel={2} />;
+        return <NumberCatalogHeading {...item} headingLevel={3} />;
       default:
         return (
           <NumberCatalogItem
