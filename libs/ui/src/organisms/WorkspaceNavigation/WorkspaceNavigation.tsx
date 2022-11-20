@@ -4,6 +4,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Divider, NavigationItem } from '../../atoms';
+import { Dot } from '../../atoms/Dot/Dot';
 import {
   Archive,
   Chat,
@@ -15,7 +16,7 @@ import {
 } from '../../icons';
 import { NavigationList } from '../../molecules';
 import { cssVar, p13Medium } from '../../primitives';
-import { swatchNames } from '../../utils';
+import { baseSwatches, swatchNames } from '../../utils';
 
 const styles = (flagEnabled: boolean) =>
   css({
@@ -72,9 +73,14 @@ export const WorkspaceNavigation = ({
               Sections
             </div>,
             <NavigationList>
-              {swatchNames.map((label) => (
-                <NavigationItem icon={<Folder />} onClick={noop}>
-                  <span css={itemTextStyles}>{label}</span>
+              {swatchNames.map((color) => (
+                <NavigationItem
+                  icon={
+                    <Dot color={baseSwatches[color]} size={15} variant={true} />
+                  }
+                  onClick={noop}
+                >
+                  <span css={itemTextStyles}>{color}</span>
                 </NavigationItem>
               ))}
             </NavigationList>,
