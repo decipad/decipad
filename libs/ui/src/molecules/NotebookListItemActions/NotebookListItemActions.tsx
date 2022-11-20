@@ -105,13 +105,7 @@ export const NotebookListItemActions = ({
               toggleActionsOpen();
             }}
           >
-            <button
-              css={css({ display: 'inline-flex', gap: '5px' })}
-              onClick={() => {
-                onDuplicate();
-                toggleActionsOpen();
-              }}
-            >
+            <button css={css({ display: 'inline-flex', gap: '5px' })}>
               <span css={css({ height: '20px', width: '20px' })}>
                 <Download />
               </span>
