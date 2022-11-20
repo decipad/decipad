@@ -109,7 +109,7 @@ export const NotebookListItemActions = ({
               <span css={css({ height: '20px', width: '20px' })}>
                 <Download />
               </span>
-              Export
+              Download
             </button>
           </a>
         </li>
@@ -149,7 +149,7 @@ export const NotebookListItemActions = ({
             <span css={calendarIconStyles}>
               <Calendar />
             </span>{' '}
-            <span>{format(creationDate, 'E, MMM do Y')}</span>
+            <span>Created: {format(creationDate, 'd MMM Y')}</span>
           </li>
         )}
       </ul>
