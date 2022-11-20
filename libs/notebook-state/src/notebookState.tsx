@@ -5,7 +5,8 @@ import createContext from 'zustand/context';
 import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
-import { createTPlateEditor } from '@decipad/editor-types';
+import { createTPlateEditor, MyEditor } from '@decipad/editor-types';
+import { createTEditor } from '@udecode/plate';
 import { NotebookState } from './state';
 
 interface NotebookStateProviderProps {
@@ -52,20 +53,25 @@ const createStore = () =>
         }
       }
 
-      const editor = createTPlateEditor({
-        id: notebookId,
-        plugins,
-        disableCorePlugins: { history: true },
-      });
+      const editor = createTEditor() as MyEditor;
 
       const loadTimeout = setTimeout(() => {
         set({ timedOutLoadingFromRemote: true });
       }, LOAD_TIMEOUT_MS);
-      const docSyncEditor = createDocSyncEditor(notebookId, {
+
+      let docSyncEditor = createDocSyncEditor(notebookId, {
         ...docsync,
         editor,
         onError: captureException,
       });
+
+      docSyncEditor = createTPlateEditor({
+        id: notebookId,
+        editor: docSyncEditor,
+        plugins,
+        disableCorePlugins: { history: true },
+      }) as any;
+
       docSyncEditor.onConnected(() => {
         set({ connected: true });
       });
