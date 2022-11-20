@@ -78,14 +78,14 @@ export const numberCatalogListStyles = css(p14Medium, {
   gridTemplateColumns: 'minmax(0, 1fr) 24px',
   alignItems: 'center',
   gap: '8px',
-  cursor: 'pointer',
+  cursor: 'grab',
   minWidth: 0,
   minHeight: 0,
   '*:hover > &': {
-    cursor: 'pointer',
     backgroundColor: transparency(white, 0.5).rgba,
-    'span span:last-child': {
+    'span:last-child span:last-child': {
       opacity: 1,
+      cursor: 'pointer',
     },
   },
 });

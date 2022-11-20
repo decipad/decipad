@@ -121,7 +121,6 @@ const gridHeaderNumberCatStyles = css({
   display: 'grid',
   gridTemplateColumns: 'auto 32px',
   gridColumnGap: '16px',
-  cursor: 'pointer',
 });
 
 const numberCatalogMenuStyles = (color: AvailableSwatchColor) =>
