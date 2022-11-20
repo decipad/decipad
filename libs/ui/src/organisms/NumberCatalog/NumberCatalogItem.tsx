@@ -7,6 +7,7 @@ import { DragHandle, NestIndicator } from '../../icons';
 import {
   black,
   boldOpacity,
+  cssVar,
   p14Medium,
   transparency,
   weakOpacity,
@@ -114,6 +115,9 @@ const dragHandleStyles = css({
   svg: {
     width: '10px',
     height: '10px',
+  },
+  'svg > path': {
+    fill: cssVar('weakTextColor'),
   },
 });
 

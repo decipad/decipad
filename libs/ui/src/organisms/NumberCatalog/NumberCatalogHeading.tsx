@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { Heading1, Heading2, Link } from '../../icons';
+import { ArrowDiagonalTopRight, Heading1, Heading2 } from '../../icons';
 import {
   black,
   p14Medium,
@@ -64,7 +64,7 @@ export const NumberCatalogHeading = ({
               },
             })}
           >
-            <Link />
+            <ArrowDiagonalTopRight />
           </span>
         </span>
       </span>

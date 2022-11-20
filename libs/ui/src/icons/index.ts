@@ -3,6 +3,7 @@ export { Add } from './Add/Add';
 export { All } from './All/All';
 export { AnnotationWarning } from './AnnotationWarning/AnnotationWarning';
 export { Announcement } from './Announcement/Announcement';
+export { ArrowDiagonalTopRight } from './ArrowDiagonalTopRight/ArrowDiagonalTopRight';
 export { ArrowOutlined } from './ArrowOutlined/ArrowOutlined';
 export { Bank } from './Bank/Bank';
 export { Battery } from './Battery/Battery';
