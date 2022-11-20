@@ -14,11 +14,15 @@ import {
   Settings,
 } from '../../icons';
 import { NavigationList } from '../../molecules';
+import { cssVar, p13Medium } from '../../primitives';
+import { swatchNames } from '../../utils';
 
 const styles = (flagEnabled: boolean) =>
   css({
     display: 'grid',
-    gridTemplateRows: `auto ${flagEnabled ? 'auto' : ''} 1fr auto auto auto`,
+    gridTemplateRows: `auto ${
+      flagEnabled ? 'auto' : ''
+    } auto auto 1fr auto auto auto`,
   });
 
 const itemTextStyles = css({ padding: '8px 0' });
@@ -58,13 +62,25 @@ export const WorkspaceNavigation = ({
 
       {isFlagEnabled('COLOR_SIDEBAR')
         ? [
+            <div
+              role="presentation"
+              css={css(p13Medium, {
+                padding: '12px 0',
+                color: cssVar('weakerTextColor'),
+              })}
+            >
+              Sections
+            </div>,
             <NavigationList>
-              <NavigationItem icon={<Folder />} onClick={noop}>
-                <span css={itemTextStyles}>Blue</span>
-              </NavigationItem>
+              {swatchNames.map((label) => (
+                <NavigationItem icon={<Folder />} onClick={noop}>
+                  <span css={itemTextStyles}>{label}</span>
+                </NavigationItem>
+              ))}
             </NavigationList>,
           ]
         : null}
+      <div></div>
       <div role="presentation" css={{ padding: '12px 0' }}>
         <Divider />
       </div>
