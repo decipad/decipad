@@ -154,7 +154,7 @@ const numberFontStyles = css({
 const menuBodyStyles = css({
   backgroundColor: transparency(white, strongOpacity).rgba,
   borderRadius: '10px',
-  maxHeight: '52vh',
+  maxHeight: '54vh',
   minHeight: '40px',
   overflowY: 'auto',
   overflowX: 'hidden',

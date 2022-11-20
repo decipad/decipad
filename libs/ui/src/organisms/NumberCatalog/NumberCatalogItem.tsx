@@ -138,5 +138,9 @@ export const numberCatalogListItemStyles = css(p14Medium, {
     span: {
       color: transparency(black, boldOpacity).rgba,
     },
+    'span:last-child span': {
+      mixBlendMode: 'initial',
+      color: cssVar('magicNumberTextColor'),
+    },
   },
 });
