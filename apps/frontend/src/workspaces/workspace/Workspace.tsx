@@ -15,12 +15,12 @@ import { loadNotebooks } from '../../App';
 import {
   useCreateNotebookMutation,
   useCreateWorkspaceMutation,
-  useDeleteNotebookMutation,
   useDeleteWorkspaceMutation,
   useDuplicateNotebookMutation,
   useGetWorkspacesQuery,
   useImportNotebookMutation,
   useRenameWorkspaceMutation,
+  useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
 } from '../../graphql';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
@@ -57,7 +57,7 @@ const Workspace: FC = () => {
   const [result] = useGetWorkspacesQuery();
 
   const createNotebook = useCreateNotebookMutation()[1];
-  const deleteNotebook = useDeleteNotebookMutation()[1];
+  const deleteNotebook = useUpdateNotebookArchiveMutation()[1]; // soft delete
   const duplicateNotebook = useDuplicateNotebookMutation()[1];
   const importNotebook = useImportNotebookMutation()[1];
   const createWorkspace = useCreateWorkspaceMutation()[1];
@@ -207,9 +207,12 @@ const Workspace: FC = () => {
                     notebooks={allNotebooks}
                     onCreateNotebook={handleCreateNotebook}
                     onDelete={(id) =>
-                      deleteNotebook({ id }).catch((err) => {
-                        console.error('Failed to delete notebook. Error:', err);
-                        toast('Failed to delete notebook.', 'error');
+                      deleteNotebook({ id, archived: true }).catch((err) => {
+                        console.error(
+                          'Failed to archive notebook. Error:',
+                          err
+                        );
+                        toast('Failed to archive notebook.', 'error');
                       })
                     }
                     onDuplicate={(id) =>

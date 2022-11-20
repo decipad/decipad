@@ -120,6 +120,7 @@ export type PadInput = {
   name: string;
   icon?: string;
   status?: string;
+  archived?: boolean;
 };
 
 export type VerificationRequest = {

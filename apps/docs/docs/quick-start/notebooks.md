@@ -27,11 +27,11 @@ Notebooks are a place where you can combine numbers and narrative.
 
 - To **duplicate your notebook**, on your workspace, hover the notebook you wish to duplicate, click the `•••` button on the right, and click `Duplicate`.
 
-## Delete a Notebook
+## Archive a Notebook
 
-Delete a notebook forever.
+Archive a notebook.
 
-- To **delete a notebook**, on your workspace, hover the notebook you wish to delete, click the `•••` button on the right, and click `Delete`.
+- To **archive a notebook**, on your workspace, hover the notebook you wish to delete, click the `•••` button on the right, and click `Archive`.
 
 ## Export a Notebook
 

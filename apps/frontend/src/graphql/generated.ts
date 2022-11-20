@@ -368,6 +368,7 @@ export type MutationUpdateWorkspaceArgs = {
 export type Pad = {
   __typename?: 'Pad';
   access: PadAccess;
+  archived?: Maybe<Scalars['Boolean']>;
   attachments: Array<Attachment>;
   createdAt?: Maybe<Scalars['DateTime']>;
   icon?: Maybe<Scalars['String']>;
@@ -404,6 +405,7 @@ export type PadConnectionParams = {
 };
 
 export type PadInput = {
+  archived?: InputMaybe<Scalars['Boolean']>;
   icon?: InputMaybe<Scalars['String']>;
   name?: InputMaybe<Scalars['String']>;
   status?: InputMaybe<Scalars['String']>;
@@ -772,6 +774,14 @@ export type UnshareNotebookWithSecretMutationVariables = Exact<{
 
 export type UnshareNotebookWithSecretMutation = { __typename?: 'Mutation', unshareNotebookWithSecret?: boolean | null };
 
+export type UpdateNotebookArchiveMutationVariables = Exact<{
+  id: Scalars['ID'];
+  archived: Scalars['Boolean'];
+}>;
+
+
+export type UpdateNotebookArchiveMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, isPublic?: boolean | null, initialState?: string | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string } }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, data?: string | null, version?: string | null }> } };
+
 export type UpdateNotebookIconMutationVariables = Exact<{
   id: Scalars['ID'];
   icon: Scalars['String'];
@@ -1042,6 +1052,17 @@ export const UnshareNotebookWithSecretDocument = gql`
 export function useUnshareNotebookWithSecretMutation() {
   return Urql.useMutation<UnshareNotebookWithSecretMutation, UnshareNotebookWithSecretMutationVariables>(UnshareNotebookWithSecretDocument);
 };
+export const UpdateNotebookArchiveDocument = gql`
+    mutation UpdateNotebookArchive($id: ID!, $archived: Boolean!) {
+  updatePad(id: $id, pad: {archived: $archived}) {
+    ...EditorNotebook
+  }
+}
+    ${EditorNotebookFragmentDoc}`;
+
+export function useUpdateNotebookArchiveMutation() {
+  return Urql.useMutation<UpdateNotebookArchiveMutation, UpdateNotebookArchiveMutationVariables>(UpdateNotebookArchiveDocument);
+};
 export const UpdateNotebookIconDocument = gql`
     mutation UpdateNotebookIcon($id: ID!, $icon: String!) {
   updatePad(id: $id, pad: {icon: $icon}) {
@@ -1213,6 +1234,7 @@ export type GraphCacheResolvers = {
   },
   Pad?: {
     access?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, WithTypename<PadAccess> | string>,
+    archived?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['Boolean'] | string>,
     attachments?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Array<WithTypename<Attachment> | string>>,
     createdAt?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['DateTime'] | string>,
     icon?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['String'] | string>,
