@@ -10,6 +10,7 @@ export type Flag =
   | 'ONBOARDING_CHECKLIST'
   | 'NUMBER_CATALOG'
   | 'COLOR_SIDEBAR'
+  | 'DASHBOARD_STATUS'
   | 'FEATURE_REQUEST';
 
 export type Flags = Partial<Record<Flag, boolean>>;

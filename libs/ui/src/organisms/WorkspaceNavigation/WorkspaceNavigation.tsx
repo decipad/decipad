@@ -44,24 +44,22 @@ export const WorkspaceNavigation = ({
             ]
           : null}
       </NavigationList>
+      <div role="presentation" css={{ padding: '12px 0' }}>
+        <Divider />
+      </div>
 
-      {isFlagEnabled('COLOR_SIDEBAR') ? (
-        [
-          <div role="presentation" css={{ padding: '12px 0' }}>
-            <Divider />
-          </div>,
-          <NavigationList>
-            <NavigationItem icon={<Folder />} onClick={noop}>
-              <span css={itemTextStyles}>Blue</span>
-            </NavigationItem>
-          </NavigationList>,
-        ]
-      ) : (
-        <div role="presentation" css={{ padding: '12px 0' }}>
-          <Divider />
-        </div>
-      )}
-
+      {isFlagEnabled('COLOR_SIDEBAR')
+        ? [
+            <NavigationList>
+              <NavigationItem icon={<Folder />} onClick={noop}>
+                <span css={itemTextStyles}>Blue</span>
+              </NavigationItem>
+            </NavigationList>,
+          ]
+        : null}
+      <div role="presentation" css={{ padding: '12px 0' }}>
+        <Divider />
+      </div>
       <NavigationList>
         <NavigationItem href={docs({}).$} icon={<Docs />}>
           <span css={itemTextStyles}>Documentation</span>
@@ -70,9 +68,6 @@ export const WorkspaceNavigation = ({
           <span css={itemTextStyles}>Feedback</span>
         </NavigationItem>
       </NavigationList>
-      <div role="presentation" css={{ padding: '3px 0' }}>
-        <Divider />
-      </div>
       <NavigationList>
         <NavigationItem
           href={activeWorkspaceRoute.edit({}).$}
