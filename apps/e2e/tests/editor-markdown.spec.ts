@@ -12,6 +12,20 @@ test.describe('Editor markdown marks', () => {
     await waitForEditorToLoad(page);
   });
 
+  test('can create a heading', async ({ page }) => {
+    await focusOnBody(page);
+    await keyPress(page, 'Enter');
+    await page.keyboard.type('# Heading');
+    await keyPress(page, 'Enter');
+    await page.keyboard.type('The sentence meaning of life.');
+    await page.waitForSelector('[data-slate-editor] h2');
+    const deleteButton = page.locator(
+      `[data-type="heading1"] div div >> text=Delete`
+    );
+    await deleteButton.click();
+    await page.pause();
+  });
+
   test('inserts a link using markdown syntax', async ({ page }) => {
     await focusOnBody(page);
     await page.keyboard.type('[text](https://example.com/)');
