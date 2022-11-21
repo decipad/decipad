@@ -6,6 +6,7 @@ interface GetNotebooksProps {
   user?: User;
   workspaceId: string;
   page: PageInput;
+  filters: { archived?: boolean };
 }
 
 const outputPad = (pad: PadRecord): PadRecord => {
@@ -19,18 +20,32 @@ export const getNotebooks = async ({
   user,
   workspaceId,
   page,
+  filters,
 }: GetNotebooksProps): Promise<PagedResult<PadRecord>> => {
   const data = await tables();
+
+  let filterExpression = 'parent_resource_uri = :parent_resource_uri';
+
+  if (filters.archived) {
+    filterExpression += ' AND archived = :archived';
+  } else {
+    filterExpression +=
+      ' AND (NOT is_defined (#archived) OR archived = :archived) ';
+  }
 
   const query = {
     IndexName: 'byUserId',
     KeyConditionExpression:
       'user_id = :user_id and resource_type = :resource_type',
-    FilterExpression: 'parent_resource_uri = :parent_resource_uri',
+    FilterExpression: filterExpression,
     ExpressionAttributeValues: {
       ':user_id': user?.id || 'null',
+      ':archived': !!filters.archived,
       ':resource_type': 'pads',
       ':parent_resource_uri': `/workspaces/${workspaceId}`,
+    },
+    ExpressionAttributeNames: {
+      '#archived': 'archived',
     },
   };
 

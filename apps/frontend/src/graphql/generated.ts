@@ -412,6 +412,10 @@ export type PadInput = {
   tags?: InputMaybe<Array<Scalars['String']>>;
 };
 
+export type PadQueryFilterInput = {
+  archived: Scalars['Boolean'];
+};
+
 export type PadSnapshot = {
   __typename?: 'PadSnapshot';
   createdAt?: Maybe<Scalars['DateTime']>;
@@ -508,6 +512,7 @@ export type QueryGetWorkspaceByIdArgs = {
 
 
 export type QueryPadsArgs = {
+  filter?: InputMaybe<PadQueryFilterInput>;
   page: PageInput;
   workspaceId: Scalars['ID'];
 };

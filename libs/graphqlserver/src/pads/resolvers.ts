@@ -90,13 +90,18 @@ const resolvers = {
 
     async pads(
       _: unknown,
-      { page, workspaceId }: { page: PageInput; workspaceId: ID },
+      {
+        page,
+        workspaceId,
+        filters = {},
+      }: { page: PageInput; workspaceId: ID; filters?: { archived?: boolean } },
       context: GraphqlContext
     ) {
       return getNotebooks({
         user: loadUser(context),
         workspaceId,
         page,
+        filters,
       });
     },
   },

@@ -10,7 +10,6 @@ fragment DashboardWorkspace on Workspace {
   id
   name
   pads(page: { maxItems: 10000 }) {
-    # items: { filter: { archived: true } }
     items {
       ...WorkspaceNotebook
     }
