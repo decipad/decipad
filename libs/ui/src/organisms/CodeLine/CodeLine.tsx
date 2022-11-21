@@ -1,8 +1,8 @@
 import { Result } from '@decipad/computer';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import React, { ComponentProps, ReactNode, useState } from 'react';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import React, { ComponentProps, ReactNode, useCallback, useState } from 'react';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
 import {
@@ -19,6 +19,7 @@ import { codeBlock } from '../../styles';
 import { CodeResultProps } from '../../types';
 import { isTabularType } from '../../utils';
 import { DrawingPin } from '../../icons';
+import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
 const { lineHeight } = codeBlock;
 
@@ -60,14 +61,23 @@ const codeLineStyles = (
     ':hover': highlightedLineStyles,
     position: 'relative',
 
-    display: 'grid',
-    gridGap: '0 16px',
-    // `minmax(0, X)` prevents a grid blowout when code line is made out of huge consecutive text.
-    gridTemplate: `
-    "code            inline-res  " 1fr
-    "expanded-res    expanded-res" auto
-    /minmax(0, 66%)  34%
-  `,
+    ...(variant === 'standalone'
+      ? {
+          display: 'grid',
+          gridGap: '0 16px',
+          // `minmax(0, X)` prevents a grid blowout when code line is made out of huge consecutive text.
+          gridTemplate: `
+  "code            inline-res  " 1fr
+  "expanded-res    expanded-res" auto
+  /minmax(0, 66%) 1fr
+`,
+        }
+      : {
+          display: 'grid',
+          gridGap: '0 16px',
+          gridTemplateAreas: `"code inline-res"`,
+          gridTemplateColumns: 'minmax(0, 90%) 1fr',
+        }),
   });
 
 const inlineStyles = css({
@@ -79,7 +89,6 @@ const inlineStyles = css({
   padding: '5px 0',
 
   userSelect: 'all',
-  cursor: 'grab',
 
   [smallScreenQuery]: {
     // When in mobile, the inline result, if there is one,  will occupy the space dedicated to
@@ -113,14 +122,6 @@ const placeholderStyles = css(codeStyles, {
 
 const inlineResultStyles = css(p14Regular, {
   ':empty': { display: 'none' },
-  ':hover': {
-    animation: `${antiwiggle} 0.5s ease-in-out`,
-  },
-
-  ':hover:after': {
-    backgroundColor: 'blue',
-    animation: `${wiggle} 0.5s ease-in-out`,
-  },
 
   overflow: 'hidden',
   textOverflow: 'ellipsis',
@@ -155,6 +156,19 @@ const expandedResultStyles = css(p14Medium, {
   display: 'grid',
   marginTop: '4px',
   overflowX: 'auto',
+});
+
+const canGrabStyles = css({
+  cursor: 'grab',
+
+  ':hover': {
+    animation: `${antiwiggle} 0.5s ease-in-out`,
+  },
+
+  ':hover:after': {
+    backgroundColor: 'blue',
+    animation: `${wiggle} 0.5s ease-in-out`,
+  },
 });
 
 const grabbingStyles = css({
@@ -198,7 +212,7 @@ export const CodeLine = ({
 }: CodeLineProps): ReturnType<React.FC> => {
   const [grabbing, setGrabbing] = useState(false);
 
-  const freshResult = renderPotentiallyExpandedResult({
+  const freshResult = PotentiallyExpandedResult({
     result,
     syntaxError,
     onDragStartCell,
@@ -234,7 +248,12 @@ export const CodeLine = ({
       )}
       {!isEmpty && (
         <div
-          css={[inlineStyles, grabbing && grabbingStyles]}
+          css={[
+            inlineStyles,
+            (onDragStartInlineResult || onDragStartCell || onClickedResult) &&
+              canGrabStyles,
+            grabbing && grabbingStyles,
+          ]}
           contentEditable={false}
           draggable
           onDragStart={(e) => {
@@ -251,7 +270,7 @@ export const CodeLine = ({
   );
 };
 
-function renderPotentiallyExpandedResult({
+function PotentiallyExpandedResult({
   result,
   syntaxError,
   onDragStartCell,
@@ -260,6 +279,14 @@ function renderPotentiallyExpandedResult({
   CodeLineProps,
   'result' | 'syntaxError' | 'onDragStartCell' | 'onClickedResult'
 >): { inline?: ReactNode; expanded?: ReactNode; errored?: boolean } {
+  const onOutputClick = useMouseEventNoEffect(
+    useCallback(() => {
+      if (onClickedResult && result) {
+        onClickedResult(result);
+      }
+    }, [onClickedResult, result])
+  );
+
   // Return early when syntax errors
   if (syntaxError) {
     return {
@@ -294,14 +321,7 @@ function renderPotentiallyExpandedResult({
   // Any other result
   return {
     inline: (
-      <output
-        css={inlineResultStyles}
-        onClick={() => {
-          if (onClickedResult) {
-            onClickedResult(result);
-          }
-        }}
-      >
+      <output css={inlineResultStyles} onClick={onOutputClick}>
         <CodeResult {...result} variant="inline" />
       </output>
     ),

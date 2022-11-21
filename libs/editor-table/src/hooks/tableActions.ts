@@ -4,6 +4,7 @@ import {
   ELEMENT_TH,
   ELEMENT_TR,
   MyEditor,
+  MyValue,
   TableCellElement,
   TableCellType,
   TableElement,
@@ -15,10 +16,12 @@ import { useElementMutatorCallback, withPath } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
 import {
+  findNodePath,
   getNodeChildren,
   getNodeEntry,
   hasNode,
   insertNodes,
+  InsertNodesOptions,
   insertText,
   moveNodes,
   removeNodes,
@@ -28,7 +31,6 @@ import {
 import { Path } from 'slate';
 import { getColumnName } from '../utils';
 import { changeColumnType } from '../utils/changeColumnType';
-import { afterTableMenuInteraction } from '../utils/afterTableMenuInteraction';
 
 export interface TableActions {
   onDelete: () => void;
@@ -103,7 +105,11 @@ export const addColumn = (
   });
 };
 
-export const addRow = (editor: MyEditor, tablePath: Path) => {
+export const addRow = (
+  editor: MyEditor,
+  tablePath: Path,
+  options?: InsertNodesOptions<MyValue>
+) => {
   const headerRowPath = [...tablePath, 1];
   const [table] = getNodeEntry(editor, tablePath);
   const elementCount = (table as TableElement).children.length;
@@ -123,8 +129,30 @@ export const addRow = (editor: MyEditor, tablePath: Path) => {
     type: ELEMENT_TR,
     children: emptyCells,
   };
+  // @ts-ignore
   insertNodes<TableRowElement>(editor, newRow, {
     at: [...tablePath, elementCount],
+    ...options,
+  });
+};
+
+export const addRowFromCell = (
+  editor: MyEditor,
+  {
+    cellElement,
+    offset = 0,
+  }: { cellElement: TableCellElement; offset?: number }
+) => {
+  const cellPath = findNodePath(editor, cellElement);
+  if (!cellPath) return;
+
+  const rowPath = cellPath.slice(0, cellPath.length - 1);
+  const rowIndex = rowPath[rowPath.length - 1];
+  const tablePath = rowPath.slice(0, rowPath.length - 1);
+
+  addRow(editor, tablePath, {
+    at: [...tablePath, rowIndex + offset],
+    select: true,
   });
 };
 
@@ -136,7 +164,6 @@ export const useTableActions = (
     withPath(editor, element, (path) => {
       withoutNormalizing(editor, () => {
         removeNodes(editor, { at: path });
-        afterTableMenuInteraction(editor, path);
       });
     });
   }, [editor, element]);
@@ -160,7 +187,6 @@ export const useTableActions = (
       withPath(editor, element, (path) => {
         withoutNormalizing(editor, () => {
           changeColumnType(editor, path, cellType, columnIndex);
-          afterTableMenuInteraction(editor, path, columnIndex);
         });
       });
     },
@@ -180,7 +206,6 @@ export const useTableActions = (
                 at: columnHeaderPath,
               }
             );
-            afterTableMenuInteraction(editor, path, columnIndex);
           });
         }
       });
@@ -194,7 +219,6 @@ export const useTableActions = (
         addColumn(editor, {
           tablePath: path,
         });
-        afterTableMenuInteraction(editor, path);
       });
     });
   }, [editor, element]);
@@ -230,7 +254,6 @@ export const useTableActions = (
               removeNodes(editor, {
                 at: cellToDeletePath,
               });
-              afterTableMenuInteraction(editor, path);
             });
           });
         }
@@ -243,7 +266,6 @@ export const useTableActions = (
     withPath(editor, element, (path) => {
       withoutNormalizing(editor, () => {
         addRow(editor, path);
-        afterTableMenuInteraction(editor, path);
       });
     });
   }, [editor, element]);
@@ -258,7 +280,6 @@ export const useTableActions = (
         if (hasNode(editor, rowPath)) {
           withoutNormalizing(editor, () => {
             removeNodes(editor, { at: rowPath });
-            afterTableMenuInteraction(editor, path);
           });
         }
       });
@@ -284,7 +305,6 @@ export const useTableActions = (
               moveNodes(editor, { at: sourcePath, to: targetPath });
             }
           }
-          afterTableMenuInteraction(editor, path, toIndex);
         });
       });
     },

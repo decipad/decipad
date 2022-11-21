@@ -1,6 +1,6 @@
 import { dequal } from 'dequal';
 import { map, debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { debounce } from 'lodash';
+import { debounce, noop } from 'lodash';
 import { createDocSyncEditor } from '@decipad/docsync';
 import { getDefined } from '@decipad/utils';
 import { editorToProgram } from '@decipad/editor-language-elements';
@@ -11,32 +11,11 @@ import {
   identifiedErrorToMessage,
 } from '@decipad/computer';
 import { createTPlateEditor } from '@decipad/editor-types';
+import { getURLComponents } from '@decipad/editor-utils';
 import type { Observe, Subscription } from '../types';
 import { liveConnections } from './liveConnections';
 
 const debounceGetValueMs = 500;
-
-type GetURLComponentsResult = {
-  docId: string;
-  blockId: string;
-};
-
-const getURLComponents = (source: string): GetURLComponentsResult => {
-  const url = new URL(source);
-  const docIdMatch = getDefined(
-    url.pathname.match(/^\/n\/(.*)/),
-    `Could not find notebook id from URL${url}`
-  );
-  const blockId = url.hash.slice(1);
-  let docId = decodeURIComponent(
-    getDefined(docIdMatch[1], `no doc id on URL ${url}`)
-  );
-  if (docId.indexOf(':') >= 0) {
-    docId = docId.slice(docId.indexOf(':') + 1);
-  }
-
-  return { docId, blockId };
-};
 
 export type OnErrorCallback = (error: Error) => void;
 
@@ -46,9 +25,11 @@ export const startNotebook = async (
   onError: OnErrorCallback
 ): Promise<Computer> => {
   const { docId, blockId } = getURLComponents(subscription.params.url);
+  const editor = createTPlateEditor();
+  editor.normalizeNode = noop;
   const syncEditor = createDocSyncEditor(docId, {
     readOnly: true,
-    editor: createTPlateEditor(),
+    editor,
   });
 
   const computer = new Computer();

@@ -8,7 +8,11 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, useNodeText } from '@decipad/editor-utils';
-import { useComputer, useEditorChangeState } from '@decipad/react-contexts';
+import {
+  useComputer,
+  useEditorChangeState,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
 import { CodeLine as UICodeLine } from '@decipad/ui';
 import {
   findNodePath,
@@ -113,6 +117,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       ? portal.codeLine
       : undefined;
 
+  const isReadOnly = useIsEditorReadOnly();
+
   return (
     <DraggableBlock
       blockKind="codeLine"
@@ -136,9 +142,15 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           isShadow={isShadow}
           isUnpinned={element.isUnpinned}
           onPinButtonClick={() => setUnpinned(!element.isUnpinned)}
-          onDragStartInlineResult={onDragStartInlineResult(editor, { element })}
-          onDragStartCell={onDragStartTableCellResult(editor)}
-          onClickedResult={onClickedResult}
+          onDragStartInlineResult={
+            isReadOnly
+              ? undefined
+              : onDragStartInlineResult(editor, { element })
+          }
+          onDragStartCell={
+            isReadOnly ? undefined : onDragStartTableCellResult(editor)
+          }
+          onClickedResult={isReadOnly ? undefined : onClickedResult}
           hasNextSibling={siblingCodeLines?.hasNext}
           hasPreviousSibling={siblingCodeLines?.hasPrevious}
         >

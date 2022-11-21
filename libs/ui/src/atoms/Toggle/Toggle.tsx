@@ -1,42 +1,95 @@
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { noop } from '@decipad/utils';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { cssVar, shortAnimationDuration } from '../../primitives';
+import {
+  BooleanCheckboxSelected,
+  BooleanCheckboxUnselected,
+} from '../../icons';
 
 // Skinny = true means the toggle will be in a table.
 // Therefore needs to be smaller
-const toggleStyles = (skinny: boolean) =>
-  css({
-    backgroundColor: cssVar('strongHighlightColor'),
-    width: skinny ? '34px' : '46px',
-    height: skinny ? '18px' : '24px',
-    borderRadius: '100vmax',
-    display: 'flex',
-    alignItems: 'center',
-    padding: '2px',
-    transition: `background-color ${shortAnimationDuration} ease-in-out`,
-    position: 'relative',
-  });
+const toggleStyles = (skinny: boolean) => (skinny ? makeCheckbox : makeToggle);
 
-const activeToggleStyles = css({
+const BooleanCheckboxSelectedsvgString = encodeURIComponent(
+  renderToStaticMarkup(<BooleanCheckboxSelected />)
+);
+const BooleanCheckboxSelectedsvgStringdataUri = `url("data:image/svg+xml,${BooleanCheckboxSelectedsvgString}")`;
+
+const BooleanCheckboxUnselectedsvgString = encodeURIComponent(
+  renderToStaticMarkup(<BooleanCheckboxUnselected />)
+);
+const BooleanCheckboxUnselectedsvgStringdataUri = `url("data:image/svg+xml,${BooleanCheckboxUnselectedsvgString}")`;
+
+const makeCheckbox = css({
+  background: BooleanCheckboxUnselectedsvgStringdataUri,
+  width: '16px',
+  height: '16px',
+  display: 'flex',
+  alignItems: 'center',
+  position: 'relative',
+  backgroundRepeat: 'no-repeat',
+});
+
+const makeToggle = css({
+  backgroundColor: cssVar('strongHighlightColor'),
+  width: '46px',
+  height: '24px',
+  borderRadius: '100vmax',
+  display: 'flex',
+  alignItems: 'center',
+  padding: '2px',
+  transition: `background-color ${shortAnimationDuration} ease-in-out`,
+  position: 'relative',
+});
+
+const activeSwitchBgStyles = css({
   backgroundColor: cssVar('normalTextColor'),
 });
 
-const toggleSwitchStyles = (skinny: boolean) =>
-  css({
-    backgroundColor: cssVar('backgroundColor'),
-    width: skinny ? '14px' : '18px',
-    height: skinny ? '14px' : '18px',
-    borderRadius: '100vmax',
-    position: 'absolute',
-    left: '2px',
-    transition: `left ${shortAnimationDuration} ease-out`,
-  });
+const activeCheckboxBgStyles = css({
+  background: BooleanCheckboxUnselectedsvgStringdataUri,
+  width: '16px',
+  height: '16px',
+  display: 'flex',
+  alignItems: 'center',
+  position: 'relative',
+});
 
-const activeSwitchStyles = (skinny: boolean) =>
-  css({
-    left: `calc(100% - ${skinny ? '16px' : '20px'})`,
-  });
+const toggleSwitchStyles = css({
+  backgroundColor: cssVar('backgroundColor'),
+  width: '18px',
+  height: '18px',
+  borderRadius: '100vmax',
+  position: 'absolute',
+  left: '2px',
+  transition: `left ${shortAnimationDuration} ease-out`,
+});
+
+const checkboxSwitchStyles = css({
+  background: BooleanCheckboxUnselectedsvgStringdataUri,
+  width: '16px',
+  height: '16px',
+  display: 'flex',
+  alignItems: 'center',
+  position: 'relative',
+  backgroundRepeat: 'no-repeat',
+});
+
+const activeSwitchStyles = css({
+  left: `calc(100% - 20px)`,
+});
+
+const activeCheckboxStyles = css({
+  background: BooleanCheckboxSelectedsvgStringdataUri,
+  width: '16px',
+  height: '16px',
+  display: 'flex',
+  alignItems: 'center',
+  position: 'relative',
+  backgroundRepeat: 'no-repeat',
+});
 
 export interface ToggleProps {
   parentType?: 'table' | 'input';
@@ -55,7 +108,12 @@ export const Toggle = ({
   return (
     <button
       aria-roledescription={ariaRoleDescription}
-      css={[toggleStyles(skinny), active && activeToggleStyles]}
+      css={[
+        toggleStyles(skinny),
+        skinny
+          ? active && activeCheckboxBgStyles
+          : active && activeSwitchBgStyles,
+      ]}
       onClick={() => {
         onChange(!active);
       }}
@@ -63,7 +121,12 @@ export const Toggle = ({
       <span
         role="checkbox"
         aria-checked={active}
-        css={[toggleSwitchStyles(skinny), active && activeSwitchStyles(skinny)]}
+        css={[
+          skinny ? checkboxSwitchStyles : toggleSwitchStyles,
+          skinny
+            ? active && activeCheckboxStyles
+            : active && activeSwitchStyles,
+        ]}
       />
     </button>
   );

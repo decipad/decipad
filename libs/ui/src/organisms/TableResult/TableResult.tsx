@@ -1,39 +1,50 @@
+import { Result, SerializedTypes } from '@decipad/computer';
+import { zip } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useMemo, useState } from 'react';
-import { SerializedType, SerializedTypes } from '@decipad/computer';
 import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
+import { DragHandle } from '../../icons/index';
 import { TableHeaderRow, TableRow } from '../../molecules';
-import { CodeResultProps } from '../../types';
-import { isTabularType, toTableHeaderType } from '../../utils';
+import { cssVar } from '../../primitives';
+import { table } from '../../styles';
 import {
   defaultMaxRows,
   tableControlWidth,
   tableParentStyles,
 } from '../../styles/table';
-import { table } from '../../styles';
-import { DragHandle } from '../../icons/index';
-import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
+import { CodeResultProps } from '../../types';
+import { isTabularType, toTableHeaderType } from '../../utils';
 import {
   tableOverflowStyles,
   tableWrapperStyles,
 } from '../EditorTable/EditorTable';
+import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
 
-const recursiveRowCount = (t: SerializedType): number => {
-  if (t.kind === 'table' && t.tableLength !== 'unknown') {
+const recursiveRowCount = (r: Result.Result): number => {
+  if (r.type.kind === 'table') {
+    const { type, value } = r as Result.Result<'table'>;
+
+    const tableLength = Math.max(...value.map((v) => v.length));
     return (
-      Math.max(...t.columnTypes.map((ct) => recursiveRowCount(ct))) *
-      t.tableLength
+      Math.max(
+        ...zip(type.columnTypes, value).map(([ct, cv]) =>
+          recursiveRowCount({ type: ct, value: cv[0] })
+        )
+      ) * tableLength
     );
   }
-  if (t.kind === 'column' && t.columnSize !== 'unknown') {
-    return recursiveRowCount(t.cellType) * t.columnSize;
+  if (r.type.kind === 'column') {
+    const { type, value } = r as Result.Result<'column'>;
+    return (
+      recursiveRowCount({ type: type.cellType, value: value[0] }) * value.length
+    );
   }
   return 1;
 };
 
 const liveTableWrapperStyles = css({
-  left: '-40px',
+  left: '20px',
 });
 
 const liveTableOverflowStyles = css({
@@ -66,10 +77,12 @@ export const TableResult = ({
     setShowAllRows(true);
   };
 
-  const tableLength =
-    type.tableLength === 'unknown' ? value[0]?.length : type.tableLength;
+  const tableLength = value.at(0)?.length;
 
-  const tableRecursiveLength = useMemo(() => recursiveRowCount(type), [type]);
+  const tableRecursiveLength = useMemo(
+    () => recursiveRowCount({ type, value }),
+    [type, value]
+  );
 
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
 
@@ -88,10 +101,11 @@ export const TableResult = ({
     return Math.floor(tableLength * proportionOfTableToHide);
   }, [isNested, tableLength, showAllRows, tableRecursiveLength]);
 
-  const showRowLength = useMemo(
-    () => tableLength - hiddenRowsCount,
-    [hiddenRowsCount, tableLength]
-  );
+  if (tableLength == null) {
+    return null;
+  }
+
+  const showRowLength = tableLength - hiddenRowsCount;
 
   return (
     <div
@@ -185,14 +199,25 @@ export const TableResult = ({
                         css={{
                           display: 'none',
                           position: 'absolute',
-                          top: 4,
+                          top: 8,
                           right: 4,
-                          zIndex: 1,
+                          zIndex: 2,
+                          height: 18,
+                          width: 18,
+                          borderRadius: 6,
+                          ':hover': {
+                            background: cssVar('highlightColor'),
+                          },
                         }}
                       >
                         <button
                           css={{
-                            width: '16px',
+                            width: '8px',
+                            height: 9,
+                            transform: 'translateY(50%)',
+                            display: 'block',
+                            margin: 'auto',
+                            cursor: 'grab',
                           }}
                         >
                           <DragHandle />

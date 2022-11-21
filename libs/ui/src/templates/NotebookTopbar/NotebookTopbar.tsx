@@ -3,12 +3,12 @@ import { docs, workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
-import { ComponentProps, FC, useContext } from 'react';
+import { ComponentProps, FC, useCallback, useContext } from 'react';
 import { BehaviorSubject } from 'rxjs';
-import { Button, IconButton } from '../../atoms';
+import { Button, IconButton, Link } from '../../atoms';
 import { Deci, LeftArrow, Sheet } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
-import { NotebookSharingPopUp } from '../../organisms';
+import { NotebookPublishingPopUp } from '../../organisms';
 import { cssVar, p14Medium, smallestDesktop } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
@@ -81,7 +81,7 @@ export type NotebookTopbarProps = Pick<
   ComponentProps<typeof NotebookAvatars>,
   'usersWithAccess'
 > &
-  ComponentProps<typeof NotebookSharingPopUp> & {
+  ComponentProps<typeof NotebookPublishingPopUp> & {
     permission?: PermissionType | null;
     workspace?: { id: string; name: string } | null;
     onDuplicateNotebook?: () => void;
@@ -102,6 +102,20 @@ export const NotebookTopbar = ({
   const { status: sessionStatus } = useSession();
   const isWriter = permission === 'ADMIN' || permission === 'WRITE';
   const clientEvent = useContext(ClientEventsContext);
+  const onGalleryClick = useCallback(
+    () =>
+      clientEvent({
+        type: 'action',
+        action: 'notebook get inspiration link clicked',
+      }),
+    [clientEvent]
+  );
+  const onTryDecipadClick = useCallback(() => {
+    clientEvent({
+      type: 'action',
+      action: 'try decipad',
+    });
+  }, [clientEvent]);
 
   return (
     <div css={wrapperStyles}>
@@ -117,7 +131,9 @@ export const NotebookTopbar = ({
           </div>
         ) : (
           <span css={{ display: 'grid', height: '16px', width: '16px' }}>
-            <Deci />
+            <Link href="https://decipad.com">
+              <Deci />
+            </Link>
           </span>
         )}
         <NotebookPath
@@ -125,6 +141,7 @@ export const NotebookTopbar = ({
             isWriter ? notebook.name : 'Decipad — interactive notebook'
           }
           workspaceName={isWriter ? workspace?.name : undefined}
+          href={!isWriter ? 'https://decipad.com' : undefined}
         />
         <BetaBadge />
       </div>
@@ -137,12 +154,7 @@ export const NotebookTopbar = ({
               <Anchor
                 href={docs({}).page({ name: 'gallery' }).$}
                 // Analytics
-                onClick={() =>
-                  clientEvent({
-                    type: 'action',
-                    action: 'notebook get inspiration link clicked',
-                  })
-                }
+                onClick={onGalleryClick}
               >
                 <span
                   css={{
@@ -169,22 +181,15 @@ export const NotebookTopbar = ({
 
         {sessionStatus === 'authenticated' ? (
           isWriter ? (
-            <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
+            <NotebookPublishingPopUp notebook={notebook} {...sharingProps} />
           ) : (
-            <Button onClick={() => onDuplicateNotebook()}>
-              Duplicate notebook
-            </Button>
+            <Button onClick={onDuplicateNotebook}>Duplicate notebook</Button>
           )
         ) : (
           <Button
-            href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd"
+            href="/"
             // Analytics
-            onClick={() =>
-              clientEvent({
-                type: 'action',
-                action: 'try decipad',
-              })
-            }
+            onClick={onTryDecipadClick}
           >
             Try Decipad
           </Button>
