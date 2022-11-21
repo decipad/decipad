@@ -14,7 +14,7 @@ export const normalizeInsertNodeText = (
   if (isText(node)) {
     if (node.text.includes(' ')) {
       // eslint-disable-next-line no-param-reassign
-      node.text = node.text.replaceAll(' ', ' ');
+      node.text = node.text.replaceAll('\u00a0', ' ');
     }
   }
 };
