@@ -1,190 +1,160 @@
-import { EventInterceptor, EventInterceptorResolutions, InterceptableEvent, MyEditor, MyElementEntry, MyPlatePlugin } from '@decipad/editor-types';
-import { last } from '@decipad/utils';
+import {
+  ELEMENT_COLUMNS,
+  InterceptableEvent,
+  MyEditor,
+  MyElementEntry,
+  MyPlatePlugin,
+} from '@decipad/editor-types';
 import { getNode, isCollapsed, isEditor, isElement } from '@udecode/plate';
-import { BaseEditor, Editor, Location, Path, Transforms } from 'slate';
+import { BaseEditor, Editor, Location } from 'slate';
+import { findClosestBlockOrColumn } from './findClosestBlockOrColumn';
 
 /**
  * Prevents default slate/browser weird behavior through allowing to intercept events.
  * Interceptor functions are registered with `createEventInterceptorPluginFactory`
- * 
+ *
  * This plugin must be the first in the chain, because it has to be the first to see user events.
  */
 export const createEventInterceptionSuperHandlerPlugin = (): MyPlatePlugin => {
   return {
     key: 'EVENT_INTERCEPTION_PLUGIN',
     handlers: {
-      onPaste: editor => event => {
-        bubbleCancelableEvent(
-          editor,
-          { type: 'paste', event },
-          () => false
-        );
+      onPaste: (editor) => (event) => {
+        bubbleCancelableEvent(editor, { type: 'paste', event });
       },
-      onDrop: editor => event => {
+      onDrop: (editor) => (event) => {
         if (event.dataTransfer) {
-          bubbleCancelableEvent(
-            editor,
-            { type: 'drop', event },
-            () => false
-          );
+          bubbleCancelableEvent(editor, { type: 'drop', event });
         }
       },
-      onKeyDownCapture: editor => event => {
-        const cursorPath = editor.selection && isCollapsed(editor.selection) && editor.selection.focus.path
+      onKeyDownCapture: (editor) => (event) => {
+        const cursorPath =
+          editor.selection &&
+          isCollapsed(editor.selection) &&
+          editor.selection.focus.path;
 
         const leafNodeInCollapsedSelection = () => {
-          const node = cursorPath &&
-            getNode(editor, cursorPath)
-          return node && !isEditor(node) && !isElement(node) && ('text' in node) && node
-        }
+          const node = cursorPath && getNode(editor, cursorPath);
+          return (
+            node &&
+            !isEditor(node) &&
+            !isElement(node) &&
+            'text' in node &&
+            node
+          );
+        };
 
-        switch (event.key) {
-          case 'Backspace': {
-            // Handle problematic delete (at start of text node)
+        const topLevel =
+          cursorPath && findClosestBlockOrColumn(editor, cursorPath);
 
-            if (leafNodeInCollapsedSelection() && editor.selection?.focus.offset === 0) {
-              let wasHandled = true
-              bubbleCancelableEvent(
-                editor,
-                { type: 'delete-text-start', event },
-                () => {
-                  wasHandled = false
-                  return false
-                }
-              );
+        if (topLevel) {
+          const prevBlock = Editor.previous(editor as BaseEditor, {
+            at: topLevel[1],
+          });
+          const nextBlock = Editor.next(editor as BaseEditor, {
+            at: topLevel[1],
+          });
 
-              if (!wasHandled) {
-                // Didn't handle it locally!
-                // What does the block *before* me think about this?
+          switch (event.key) {
+            case 'Backspace': {
+              // Handle problematic delete (at start of text node)
 
-                const myTopLevelBlock = [cursorPath[0]]
-                const prevBlock = Editor.previous(editor, {
-                  at: myTopLevelBlock,
-                })
-
-                if (!prevBlock) {
-                  return
-                }
-
-                bubbleCancelableEvent(
+              if (
+                leafNodeInCollapsedSelection() &&
+                editor.selection?.focus.offset === 0
+              ) {
+                const wasHandled = !bubbleCancelableEvent(
                   editor,
-                  { type: 'delete-block', event },
-                  () => false,
-                  prevBlock[1]
-                )
-              }
+                  { type: 'delete-text-start', event },
+                  cursorPath
+                );
 
-              return
+                if (!wasHandled && prevBlock != null) {
+                  // Didn't handle it locally!
+                  // What does the block *before* me think about this?
+
+                  bubbleCancelableEvent(
+                    editor,
+                    { type: 'delete-block', event },
+                    prevBlock[1]
+                  );
+                }
+              }
+              // TODO handle problematic delete of whole selection
+              return;
             }
 
-            // TODO handle problematic delete of whole selection
-            return
-          }
+            case 'Delete': {
+              // Handle problematic delete (at end of text node)
 
-          case 'Delete': {
-            // Handle problematic delete (at end of text node)
+              const leafNode = leafNodeInCollapsedSelection();
+              const cursorAtEnd =
+                leafNode &&
+                editor.selection?.focus.offset === leafNode.text.length;
 
-            const leafNode = leafNodeInCollapsedSelection()
-            const cursorAtEnd = leafNode && editor.selection?.focus.offset === leafNode.text.length
-
-            if (cursorAtEnd) {
-              let wasHandled = true
-              bubbleCancelableEvent(
-                editor,
-                { type: 'delete-text-end', event },
-                () => {
-                  wasHandled = false
-                  return false
-                }
-              );
-
-              if (!wasHandled) {
-                // Didn't handle it locally!
-                // What does the block *before* me think about this?
-
-                const myTopLevelBlock = [cursorPath[0]]
-                const nextBlock = Editor.next(editor, {
-                  at: myTopLevelBlock,
-                })
-
-                if (!nextBlock) {
-                  return
-                }
-
-                bubbleCancelableEvent(
+              if (cursorAtEnd) {
+                const wasHandled = !bubbleCancelableEvent(
                   editor,
-                  { type: 'delete-block', event },
-                  () => false,
-                  nextBlock[1]
-                )
+                  { type: 'delete-text-end', event },
+                  cursorPath
+                );
+
+                if (!wasHandled && nextBlock != null) {
+                  // Didn't handle it locally!
+                  // What does the block *after* me think about this?
+
+                  bubbleCancelableEvent(
+                    editor,
+                    { type: 'delete-block', event },
+                    nextBlock[1]
+                  );
+                }
               }
 
-              return
+              // TODO handle problematic delete of whole selection
             }
-
-            // TODO handle problematic delete of whole selection
-            return
           }
         }
-      }
-    }
-  }
-}
-
-function bubbleCancelableEvent(editor: MyEditor, interceptableEvent: InterceptableEvent, defaultResolution: EventInterceptor, bubbleAt?: Location) {
-  const resolutions = (entry: MyElementEntry): EventInterceptorResolutions => ({
-    moveSelectionToPreviousChildOrCancel: () => {
-      const blockPath = [entry[1][0]]
-      const prev = Editor.previous(editor)
-      if (prev && Path.isDescendant(prev[1], blockPath)) {
-        const endOfPrev = Editor.end(editor, prev[1])
-        Transforms.select(editor, endOfPrev)
-      }
-      return false
+      },
     },
-  });
+  };
+};
 
-  const elementsBubblePath = [...Editor.levels(editor as BaseEditor, {
-    match: isElement,
-    reverse: true,
-    at: bubbleAt
-  })] as MyElementEntry[]
+/** goes through event target, parent, grandparent, etc, looking for interceptors */
+function bubbleCancelableEvent(
+  editor: MyEditor,
+  interceptableEvent: InterceptableEvent,
+  bubbleAt?: Location
+): boolean {
+  const elementsBubblePath = [
+    ...Editor.levels(editor as BaseEditor, {
+      match: isElement,
+      reverse: true,
+      at: bubbleAt,
+    }),
+  ] as MyElementEntry[];
 
-  let didHandle = false
+  const cancel = () => {
+    interceptableEvent.event.preventDefault();
+    interceptableEvent.event.stopPropagation();
+  };
+
   for (const entry of elementsBubblePath) {
+    if (entry[0].type === ELEMENT_COLUMNS) {
+      return true;
+    }
+
     const interceptionRet = editor.interceptEvent?.(
       editor,
       entry,
-      interceptableEvent,
-      resolutions(entry)
+      interceptableEvent
     );
 
     if (interceptionRet === false) {
-      didHandle = true
-      break; // stop bubbling
+      cancel();
+      return false;
     }
   }
 
-  const lastEntry = last(elementsBubblePath)
-
-  const lastRet = lastEntry &&
-    defaultResolution(
-      editor,
-      lastEntry,
-      interceptableEvent,
-      resolutions(lastEntry)
-    )
-
-  if (lastRet === false) {
-    didHandle = true
-  }
-
-  // If nobody dealt with it, we prevent it
-  if (!didHandle) {
-    console.warn('EVENT_INTERCEPTION_PLUGIN did not handle an event', interceptableEvent);
-  }
-
-  interceptableEvent.event.preventDefault();
-  interceptableEvent.event.stopPropagation();
+  return true;
 }
-

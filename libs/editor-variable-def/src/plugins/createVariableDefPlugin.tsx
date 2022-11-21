@@ -6,7 +6,10 @@ import {
   ELEMENT_VARIABLE_DEF,
   MyPlatePlugin,
 } from '@decipad/editor-types';
-import {createEventInterceptorPluginFactory}from '@decipad/editor-plugins'
+import {
+  createEventInterceptorPluginFactory,
+  defaultBlockInterceptor,
+} from '@decipad/editor-plugins';
 import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
 import {
   Caption,
@@ -23,8 +26,6 @@ import { createEnterOnExpressionPlugin } from './createEnterOnExpressionPlugin';
 import { decorateExpression } from '../utils/decorateExpression';
 import { createNormalizeSliderPlugin } from './createNormalizeSliderPlugin';
 import { createSliderExpressionSyncPlugin } from './createSliderExpressionSyncPlugin';
-import { Transforms } from 'slate';
-import {defaultBlockInterceptor} from '../../../editor-plugins/src/plugins/EventInterception/defaultBlockInterceptor';
 
 export const createVariableDefPlugin = (): MyPlatePlugin => ({
   key: ELEMENT_VARIABLE_DEF,
@@ -119,24 +120,14 @@ export const createVariableDefPlugin = (): MyPlatePlugin => ({
     createNormalizeSliderPlugin(),
     createSliderExpressionSyncPlugin(),
     createEventInterceptorPluginFactory({
-      name: 'PASTE_VAR_DEF',
-      interceptor: (editor, entry, event, resolutions) => {
+      name: 'INTERCEPT_VAR_DEF',
+      interceptor: (editor, entry, event) => {
         if (entry[0].type !== ELEMENT_VARIABLE_DEF) {
-          return
+          return;
         }
 
-        switch (event.type) {
-          case 'delete-text-start': {
-            return resolutions.moveSelectionToPreviousChildOrCancel()
-          }
-          case 'delete-text-end': {
-            return false
-          }
-          default: {
-            return defaultBlockInterceptor(editor, entry, event, resolutions)
-          }
-        }
-      }
-    })()
+        return defaultBlockInterceptor(editor, entry, event);
+      },
+    })(),
   ],
 });

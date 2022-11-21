@@ -5,6 +5,10 @@ import {
 } from '@decipad/editor-types';
 import { createPluginFactory } from '@udecode/plate';
 import {
+  createEventInterceptorPluginFactory,
+  defaultBlockInterceptor,
+} from '@decipad/editor-plugins';
+import {
   DataView,
   DataViewColumnHeader,
   DataViewColumnHeaderRow,
@@ -26,5 +30,15 @@ export const createDataViewPlugin = createPluginFactory({
       isElement: true,
       component: DataViewColumnHeader,
     },
+    createEventInterceptorPluginFactory({
+      name: 'INTERCEPT_DATA_VIEW',
+      interceptor: (editor, entry, event) => {
+        if (entry[0].type !== ELEMENT_DATA_VIEW) {
+          return;
+        }
+
+        return defaultBlockInterceptor(editor, entry, event);
+      },
+    })(),
   ],
 });
