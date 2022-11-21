@@ -207,7 +207,7 @@ const Workspace: FC = () => {
                     notebooks={allNotebooks}
                     onCreateNotebook={handleCreateNotebook}
                     onDelete={(id) =>
-                      deleteNotebook({ id, archived: true }).catch((err) => {
+                      deleteNotebook({ id }).catch((err) => {
                         console.error(
                           'Failed to archive notebook. Error:',
                           err
