@@ -29,7 +29,7 @@ describe('when inserting an element with invalid text node', () => {
       },
     ] as never;
 
-    const node = { text: ' ' };
+    const node = { text: '\u00a0' };
 
     normalizeInsertNodeText(editor, { type: 'p', children: [node, node] });
 
