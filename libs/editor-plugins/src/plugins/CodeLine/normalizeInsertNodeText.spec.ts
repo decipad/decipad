@@ -11,7 +11,7 @@ describe('when inserting an invalid text node', () => {
       },
     ] as never;
 
-    const node = { text: ' ' };
+    const node = { text: '\u00a0' };
 
     normalizeInsertNodeText(editor, node);
 
