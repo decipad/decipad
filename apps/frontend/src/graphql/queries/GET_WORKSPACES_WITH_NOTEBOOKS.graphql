@@ -9,7 +9,7 @@ fragment WorkspaceNotebook on Pad {
 fragment DashboardWorkspace on Workspace {
   id
   name
-  pads(page: { maxItems: 10000 }) {
+  pads(page: { maxItems: 10000 }, filter: { archived: false }) {
     items {
       ...WorkspaceNotebook
     }

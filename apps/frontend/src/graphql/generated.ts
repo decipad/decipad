@@ -663,6 +663,7 @@ export type Workspace = {
 
 
 export type WorkspacePadsArgs = {
+  filter?: InputMaybe<PadQueryFilterInput>;
   page: PageInput;
 };
 
@@ -781,7 +782,6 @@ export type UnshareNotebookWithSecretMutation = { __typename?: 'Mutation', unsha
 
 export type UpdateNotebookArchiveMutationVariables = Exact<{
   id: Scalars['ID'];
-  archived: Scalars['Boolean'];
 }>;
 
 
@@ -901,7 +901,7 @@ export const DashboardWorkspaceFragmentDoc = gql`
     fragment DashboardWorkspace on Workspace {
   id
   name
-  pads(page: {maxItems: 10000}) {
+  pads(page: {maxItems: 10000}, filter: {archived: false}) {
     items {
       ...WorkspaceNotebook
     }
@@ -1058,8 +1058,8 @@ export function useUnshareNotebookWithSecretMutation() {
   return Urql.useMutation<UnshareNotebookWithSecretMutation, UnshareNotebookWithSecretMutationVariables>(UnshareNotebookWithSecretDocument);
 };
 export const UpdateNotebookArchiveDocument = gql`
-    mutation UpdateNotebookArchive($id: ID!, $archived: Boolean!) {
-  updatePad(id: $id, pad: {archived: $archived}) {
+    mutation UpdateNotebookArchive($id: ID!) {
+  updatePad(id: $id, pad: {archived: true}) {
     ...EditorNotebook
   }
 }

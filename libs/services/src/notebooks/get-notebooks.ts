@@ -30,7 +30,7 @@ export const getNotebooks = async ({
     filterExpression += ' AND archived = :archived';
   } else {
     filterExpression +=
-      ' AND (NOT is_defined (#archived) OR archived = :archived) ';
+      ' AND (NOT attribute_exists (#archived) OR archived = :archived) ';
   }
 
   const query = {

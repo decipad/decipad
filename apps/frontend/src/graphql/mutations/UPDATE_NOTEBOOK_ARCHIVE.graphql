@@ -1,5 +1,5 @@
-mutation UpdateNotebookArchive($id: ID!, $archived: Boolean!) {
-  updatePad(id: $id, pad: { archived: $archived }) {
+mutation UpdateNotebookArchive($id: ID!) {
+  updatePad(id: $id, pad: { archived: true }) {
     ...EditorNotebook
   }
 }

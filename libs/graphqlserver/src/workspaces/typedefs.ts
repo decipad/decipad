@@ -9,7 +9,7 @@ export default gql`
     id: ID!
     name: String!
     roles: [Role!]!
-    pads(page: PageInput!): PagedPadResult!
+    pads(page: PageInput!, filter: PadQueryFilterInput): PagedPadResult!
     createdAt: DateTime
     isPublic: Boolean
   }
