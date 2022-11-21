@@ -11,10 +11,8 @@ export const normalizeInsertNodeText = (
     });
   }
 
-  if (isText(node)) {
-    if (node.text.includes('\u00a0')) {
-      // eslint-disable-next-line no-param-reassign
-      node.text = node.text.replaceAll('\u00a0', ' ');
-    }
+  if (isText(node) && node.text.includes('\u00a0')) {
+    // eslint-disable-next-line no-param-reassign
+    node.text = node.text.replaceAll('\u00a0', ' ');
   }
 };
