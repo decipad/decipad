@@ -8,6 +8,7 @@ import {
   black,
   boldOpacity,
   cssVar,
+  p12Medium,
   p14Medium,
   transparency,
   weakOpacity,
@@ -85,13 +86,18 @@ export const NumberCatalogItem = ({
           >
             {name}
             <span
-              css={css({
+              css={css(p12Medium, {
                 marginLeft: '8px',
+                alignSelf: 'center',
                 color: transparency(black, boldOpacity).rgba,
                 mixBlendMode: 'overlay',
               })}
             >
-              <CodeResult {...result.result} />
+              {result.result.type.kind === 'table' ? (
+                'Table'
+              ) : (
+                <CodeResult {...result.result} />
+              )}
             </span>
           </span>
         </span>
