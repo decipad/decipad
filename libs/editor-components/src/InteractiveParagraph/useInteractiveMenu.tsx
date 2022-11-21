@@ -1,8 +1,5 @@
-import {
-  ImportElementSource,
-  MyElement,
-  useTEditorRef,
-} from '@decipad/editor-types';
+import { useCallback, useEffect, useState } from 'react';
+import { useObservable } from 'rxjs-hooks';
 import {
   isInteractionOfType,
   useComputer,
@@ -10,8 +7,13 @@ import {
   useEditorUserInteractionsContext,
   UserInteraction,
 } from '@decipad/react-contexts';
+import { useSelected } from 'slate-react';
+import {
+  ImportElementSource,
+  MyElement,
+  useTEditorRef,
+} from '@decipad/editor-types';
 import { useWindowListener } from '@decipad/react-utils';
-import { useToast } from '@decipad/toast';
 import {
   findNode,
   findNodePath,
@@ -20,9 +22,7 @@ import {
   isText,
   removeNodes,
 } from '@udecode/plate';
-import { useCallback, useEffect, useState } from 'react';
-import { useObservable } from 'rxjs-hooks';
-import { useSelected } from 'slate-react';
+import { useToast } from '@decipad/toast';
 import { insertImport } from './insertImport';
 import { insertLiveConnection } from './insertLiveConnection';
 
@@ -126,7 +126,10 @@ export const useInteractiveMenu = (
                 identifyIslands: command === 'connect-islands',
               });
             } catch (err) {
-              toast((err as Error).message, 'error');
+              toast(
+                `Error inserting live connection: ${(err as Error).message}`,
+                'error'
+              );
             }
             setLastInterestingUserInteraction(undefined);
           }
