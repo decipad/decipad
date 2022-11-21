@@ -28,7 +28,9 @@ export type Opacity =
   | 0.06
   | 0.08
   | 0.16
+  | 0.3
   | 0.4
+  | 0.5
   | 0.65
   | 0.8
   | 1;
@@ -196,6 +198,11 @@ export const sun900 = color(77, 67, 15);
 // lavender
 //
 export const lavender000 = color(95, 100, 134);
+
+//
+// gleb's colours
+//
+export const gleb700 = color(72, 122, 0);
 
 //
 // Opacity

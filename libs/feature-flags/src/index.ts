@@ -2,10 +2,14 @@ export type Flag =
   | 'INPUT_COPY'
   | 'INLINE_BUBBLES'
   | 'UNSAFE_JS_EVAL'
+  | 'SKETCH'
   | 'COPY_HREF'
   | 'PERSISTENT_EXAMPLE'
   | 'DATA_VIEW'
+  | 'EXPR_REFS'
   | 'ONBOARDING_CHECKLIST'
+  | 'NUMBER_CATALOG'
+  | 'DASHBOARD_STATUS'
   | 'FEATURE_REQUEST';
 
 export type Flags = Partial<Record<Flag, boolean>>;
