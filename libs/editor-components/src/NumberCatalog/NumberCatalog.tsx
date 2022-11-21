@@ -10,16 +10,7 @@ import {
   useState,
   useContext,
 } from 'react';
-import {
-  debounceTime,
-  map,
-  concat,
-  of,
-  combineLatestWith,
-  filter,
-  distinctUntilChanged,
-} from 'rxjs';
-import { dequal } from 'dequal';
+import { debounceTime, map, concat, of, combineLatestWith, filter } from 'rxjs';
 import { selectCatalogNames } from './selectCatalogNames';
 import { catalogItems } from './catalogItems';
 import { toVar } from './toVar';
@@ -53,7 +44,6 @@ export function NumberCatalog() {
         debounceTime(debounceEditorChangesMs),
         map(([, e]) => Array.isArray(e) && e.map(toVar)),
         filter(Boolean),
-        distinctUntilChanged(dequal),
         map(catalog)
       )
       .subscribe(setItems);
