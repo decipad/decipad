@@ -1,4 +1,3 @@
-import { ELEMENT_H2, ELEMENT_H3 } from '@decipad/editor-types';
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { useEditorStylesContext } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
@@ -21,7 +20,7 @@ import { NumberCatalogItem } from './NumberCatalogItem';
 type NumberCatalogItemType = {
   name: string;
   blockId: string;
-  type: typeof ELEMENT_H2 | typeof ELEMENT_H3 | 'var';
+  type: 'h2' | 'h3' | 'var';
 };
 
 interface NumberCatalogProps {
@@ -44,12 +43,12 @@ export const NumberCatalog = ({
     item: NumberCatalogItemType
   ): ReactNode {
     switch (item.type) {
-      case ELEMENT_H2:
+      case 'h2':
         return (
           <NumberCatalogHeading key={item.blockId} {...item} headingLevel={2} />
         );
 
-      case ELEMENT_H3:
+      case 'h3':
         return (
           <NumberCatalogHeading key={item.blockId} {...item} headingLevel={3} />
         );
