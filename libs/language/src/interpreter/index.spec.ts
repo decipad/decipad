@@ -11,8 +11,8 @@ import {
   tableDef,
   prop,
   block,
-  assign,
   r,
+  tableColAssign,
 } from '../utils';
 import { parseUTCDate } from '../date';
 import { runAST } from '../testUtils';
@@ -340,24 +340,16 @@ describe('Tables', () => {
   it('can spread another table and add columns', async () => {
     const { value } = await runAST(
       block(
-        tableDef('OldTable', {
+        tableDef('Table', {
           Idx: col('One', 'Two'),
         }),
-
-        assign(
-          'Extended',
-          n(
-            'table',
-            n('table-spread', r('OldTable')),
-            n('table-column', n('coldef', 'Col'), col(1, 2)),
-            n(
-              'table-column',
-              n('coldef', 'UsingPrevious'),
-              c('+', l(1), c('previous', l(10)))
-            ),
-            n('table-column', n('coldef', 'JustOne'), l(1))
-          )
-        )
+        tableColAssign('Table', 'Col', col(1, 2)),
+        tableColAssign(
+          'Table',
+          'UsingPrevious',
+          c('+', l(1), c('previous', l(10)))
+        ),
+        tableColAssign('Table', 'JustOne', l(1))
       )
     );
 

@@ -206,44 +206,6 @@ Flights.PassengerCount - 100
 ==> [ 0, 50, 100 ]
 ```
 
-## Augmenting tables
-
-If you have a table, you can copy it to another table using the `...` sign:
-
-```deci live
-Flights = {
-  Number = ["TP123", "BA456", "EJ789"]
-  PassengerCount = [100, 150, 200]
-}
-
-Flights2 = {
-  ...Flights
-}
-==> {
-  Number = [ 'TP123', 'BA456', 'EJ789' ],
-  PassengerCount = [ 100, 150, 200 ]
-}
-```
-
-Now you can add some columns of their own:
-
-```deci live
-Flights = {
-  Number = ["TP123", "BA456", "EJ789"]
-  PassengerCount = [100, 150, 200]
-}
-
-Flights2 = {
-  ...Flights
-  AccumulatedPassengerCount = previous(0) + PassengerCount
-}
-==> {
-  Number = [ 'TP123', 'BA456', 'EJ789' ],
-  PassengerCount = [ 100, 150, 200 ],
-  AccumulatedPassengerCount = [ 100, 250, 450 ]
-}
-```
-
 ## Re-using columns
 
 If you want to display just the flight number and `AccumulatedPassengerCount` you can:
@@ -254,14 +216,11 @@ Flights = {
   PassengerCount = [100, 150, 200]
 }
 
-Flights2 = {
-  ...Flights
-  AccumulatedPassengerCount = previous(0) + PassengerCount
-}
+Flights.AccumulatedPassengerCount = previous(0) + PassengerCount
 
-Flights3 = {
-  Number = Flights2.Number,
-  Acc = Flights2.AccumulatedPassengerCount
+Flights2 = {
+  Number = Flights.Number,
+  Acc = Flights.AccumulatedPassengerCount
 }
 ==> {
   Number = [ 'TP123', 'BA456', 'EJ789' ],

@@ -35,9 +35,6 @@ function findRefs(node: AST.Node): string[] {
     case 'range':
     case 'table':
     case 'table-column-assign':
-    case 'table-spread': {
-      return unique(node.args.flatMap(findRefs));
-    }
     case 'assign':
     case 'categories': {
       return unique(node.args.slice(1).flatMap(findRefs));
