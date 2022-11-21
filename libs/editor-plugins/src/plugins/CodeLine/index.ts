@@ -1,3 +1,3 @@
 export * from './createCodeLinePlugin';
-export * from './dragDrop/onDropInlineResult';
-export * from './dragDrop/onDropTableCellResult';
+export * from './onDropInlineResult';
+export * from './onDropTableCellResult';
