@@ -24,14 +24,8 @@ export const getNotebooks = async ({
 }: GetNotebooksProps): Promise<PagedResult<PadRecord>> => {
   const data = await tables();
 
-  let filterExpression = 'parent_resource_uri = :parent_resource_uri';
-
-  if (filters.archived) {
-    filterExpression += ' AND archived = :archived';
-  } else {
-    filterExpression +=
-      ' AND (NOT attribute_exists (#archived) OR archived = :archived) ';
-  }
+  const filterExpression = 'parent_resource_uri = :parent_resource_uri';
+  const archived = !filters.archived;
 
   const query = {
     IndexName: 'byUserId',
@@ -40,15 +34,17 @@ export const getNotebooks = async ({
     FilterExpression: filterExpression,
     ExpressionAttributeValues: {
       ':user_id': user?.id || 'null',
-      ':archived': !!filters.archived,
       ':resource_type': 'pads',
       ':parent_resource_uri': `/workspaces/${workspaceId}`,
     },
-    ExpressionAttributeNames: {
-      '#archived': 'archived',
-    },
   };
 
+  // fixme: im broken cause archived meta information
+  //        is not stored in permission level, but pad level
+  //        however this query is at permission not pad level
+  //
+  // this is how all sites end up with broken pagination.
+  //
   const paged = await paginate(
     data.permissions,
     query,
@@ -56,7 +52,6 @@ export const getNotebooks = async ({
     (perm) => perm.resource_id
   );
   const { items: notebookIds } = paged;
-
   let items: PadRecord[] = [];
   for (let i = 0; i < notebookIds.length; i += 99) {
     const notebookIdsSlice = notebookIds.slice(i, i + 99);
@@ -64,9 +59,17 @@ export const getNotebooks = async ({
     const sliceItems = await data.pads.batchGet(notebookIdsSlice);
     items = items.concat(sliceItems);
   }
-  const sortedItems = items.sort(byDesc('createdAt'));
+
+  const sortedItems = items
+    // this breaks pagination
+    .filter((i) => {
+      return i.archived !== archived;
+    })
+    .sort(byDesc('createdAt'));
+
   return {
     ...paged,
+
     items: sortedItems.map(outputPad),
   };
 };

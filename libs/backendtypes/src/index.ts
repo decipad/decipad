@@ -294,6 +294,7 @@ export interface PadRecord extends TableRecordBase {
   isPublic?: boolean;
   icon?: string;
   createdAt: number;
+  archived?: boolean;
 }
 
 export interface WorkspaceRecord extends TableRecordBase {

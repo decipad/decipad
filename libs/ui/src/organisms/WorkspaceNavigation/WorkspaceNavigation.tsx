@@ -75,6 +75,7 @@ export const WorkspaceNavigation = ({
             <NavigationList>
               {swatchNames.map((color) => (
                 <NavigationItem
+                  key={`section-${color}`}
                   icon={
                     <Dot color={baseSwatches[color]} size={15} variant={true} />
                   }
