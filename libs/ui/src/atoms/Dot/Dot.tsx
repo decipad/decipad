@@ -1,28 +1,67 @@
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
-import { cssVar, orange500 } from '../../primitives';
+import { ReactNode } from 'react';
+import {
+  black,
+  cssVar,
+  OpaqueColor,
+  orange500,
+  transparency,
+} from '../../primitives';
 
-const styles = css({
-  position: 'relative',
-  display: 'inline-flex',
+const styles = (color: OpaqueColor, size: number, variant: boolean) => {
+  const stroke = variant
+    ? transparency(black, 0.3).rgba
+    : cssVar('backgroundColor');
+  const strokeWidth = variant ? '1.11px' : '2px';
+  return css({
+    position: 'relative',
+    display: 'contents',
 
-  '::before': {
-    position: 'absolute',
+    '::before': {
+      position: 'absolute',
 
-    top: -5,
-    right: -5,
+      border: `${strokeWidth} solid ${stroke}`,
+      borderRadius: '50%',
+      width: size,
+      height: size,
 
-    border: `2px solid ${cssVar('backgroundColor')}`,
-    borderRadius: '50%',
-    width: '10px',
-    height: '10px',
+      backgroundColor: color.rgb,
 
-    backgroundColor: orange500.rgb,
+      content: '" "',
+    },
+  });
+};
 
-    content: '" "',
-  },
-});
+type DotProps = {
+  readonly children?: ReactNode;
+  readonly top?: number;
+  readonly left?: number;
+  readonly right?: number;
+  readonly bottom?: number;
+  readonly size?: number;
+  readonly variant?: boolean;
+  readonly visible?: boolean;
+  readonly color?: OpaqueColor;
+};
 
-export const Dot: FC<{ children: ReactNode }> = ({ children }) => (
-  <span css={styles}>{children}</span>
+export const Dot = ({
+  top,
+  left,
+  right,
+  bottom,
+  size = 10,
+  variant = false,
+  color = orange500,
+  visible = true,
+  children,
+}: DotProps) => (
+  <span
+    css={[
+      styles(color, size, variant),
+      !visible && css({ '::before': { opacity: 0 } }),
+      css({ '::before': { top, left, right, bottom } }),
+    ]}
+  >
+    {children}
+  </span>
 );

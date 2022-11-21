@@ -1,7 +1,7 @@
 import { Result } from '@decipad/computer';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import React, { ComponentProps, ReactNode, useState } from 'react';
+import React, { ComponentProps, ReactNode, useCallback, useState } from 'react';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
 import {
@@ -17,6 +17,7 @@ import {
 import { codeBlock } from '../../styles';
 import { CodeResultProps } from '../../types';
 import { isTabularType } from '../../utils';
+import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
 const { lineHeight } = codeBlock;
 
@@ -86,7 +87,6 @@ const inlineStyles = css({
   padding: '5px 0',
 
   userSelect: 'all',
-  cursor: 'grab',
 
   [smallScreenQuery]: {
     // When in mobile, the inline result, if there is one,  will occupy the space dedicated to
@@ -120,14 +120,6 @@ const placeholderStyles = css(codeStyles, {
 
 const inlineResultStyles = css(p14Regular, {
   ':empty': { display: 'none' },
-  ':hover': {
-    animation: `${antiwiggle} 0.5s ease-in-out`,
-  },
-
-  ':hover:after': {
-    backgroundColor: 'blue',
-    animation: `${wiggle} 0.5s ease-in-out`,
-  },
 
   overflow: 'hidden',
   textOverflow: 'ellipsis',
@@ -150,6 +142,19 @@ const expandedResultStyles = css(p14Medium, {
   display: 'grid',
   marginTop: '4px',
   overflowX: 'auto',
+});
+
+const canGrabStyles = css({
+  cursor: 'grab',
+
+  ':hover': {
+    animation: `${antiwiggle} 0.5s ease-in-out`,
+  },
+
+  ':hover:after': {
+    backgroundColor: 'blue',
+    animation: `${wiggle} 0.5s ease-in-out`,
+  },
 });
 
 const grabbingStyles = css({
@@ -187,7 +192,7 @@ export const CodeLine = ({
 }: CodeLineProps): ReturnType<React.FC> => {
   const [grabbing, setGrabbing] = useState(false);
 
-  const freshResult = renderPotentiallyExpandedResult({
+  const freshResult = PotentiallyExpandedResult({
     result,
     syntaxError,
     onDragStartCell,
@@ -214,7 +219,12 @@ export const CodeLine = ({
       )}
       {!isEmpty && (
         <div
-          css={[inlineStyles, grabbing && grabbingStyles]}
+          css={[
+            inlineStyles,
+            (onDragStartInlineResult || onDragStartCell || onClickedResult) &&
+              canGrabStyles,
+            grabbing && grabbingStyles,
+          ]}
           contentEditable={false}
           draggable
           onDragStart={(e) => {
@@ -231,7 +241,7 @@ export const CodeLine = ({
   );
 };
 
-function renderPotentiallyExpandedResult({
+function PotentiallyExpandedResult({
   result,
   syntaxError,
   onDragStartCell,
@@ -240,6 +250,14 @@ function renderPotentiallyExpandedResult({
   CodeLineProps,
   'result' | 'syntaxError' | 'onDragStartCell' | 'onClickedResult'
 >): { inline?: ReactNode; expanded?: ReactNode; errored?: boolean } {
+  const onOutputClick = useMouseEventNoEffect(
+    useCallback(() => {
+      if (onClickedResult && result) {
+        onClickedResult(result);
+      }
+    }, [onClickedResult, result])
+  );
+
   // Return early when syntax errors
   if (syntaxError) {
     return {
@@ -274,14 +292,7 @@ function renderPotentiallyExpandedResult({
   // Any other result
   return {
     inline: (
-      <output
-        css={inlineResultStyles}
-        onClick={() => {
-          if (onClickedResult) {
-            onClickedResult(result);
-          }
-        }}
-      >
+      <output css={inlineResultStyles} onClick={onOutputClick}>
         <CodeResult {...result} variant="inline" />
       </output>
     ),
