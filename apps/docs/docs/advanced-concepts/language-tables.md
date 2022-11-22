@@ -154,18 +154,35 @@ Table = {
 Add new columns to a defined table with `.` followed by their name. Their sizes must match the existing table columns.
 
 ```deci live
- MyTable = {
-   A = [1, 2, 3]
-   B = [4, 5, 6]
- }
- MyTable.C = [7, 8, 9]
- MyTable
+MyTable = {
+  A = [1, 2, 3]
+  B = [4, 5, 6]
+}
+MyTable.C = [7, 8, 9]
+MyTable
 ==> {
   A = [ 1, 2, 3 ],
   B = [ 4, 5, 6 ],
   C = [ 7, 8, 9 ]
 }
 ```
+
+## Extend tables (deprecated)
+
+It used to be possible to extend existing tables and create a new one:
+
+```
+MyTable = {
+  A = [1, 2, 3]
+  B = [4, 5, 6]
+}
+MyTableWithC = {
+  ...MyTable
+  C = [7, 8, 9]
+}
+```
+
+But the preferred way to do this is the `MyTable.C = ...` method which is described above
 
 ## Index column
 
