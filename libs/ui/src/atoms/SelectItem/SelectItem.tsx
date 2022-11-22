@@ -24,6 +24,7 @@ const textStyles = css(p14Medium, {
   textAlign: 'start',
   overflow: 'hidden',
   whiteSpace: 'nowrap',
+  flexGrow: 0,
 });
 
 const iconWrapper = css({
@@ -119,7 +120,7 @@ export const SelectItem: FC<SelectItemProps> = ({
       onMouseLeave={() => setHovered(false)}
       data-testid="dropdownOption"
     >
-      <div css={{ display: 'flex', gap: '4px', maxWidth: '180px' }}>
+      <div css={{ display: 'flex', gap: '4px', maxWidth: '100%' }}>
         {item.icon && <div css={{ width: 16, height: 16 }}>{item.icon}</div>}
         <span css={textStyles}>{item.item}</span>
       </div>

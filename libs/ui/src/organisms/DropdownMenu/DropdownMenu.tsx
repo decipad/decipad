@@ -70,6 +70,7 @@ interface DropdownMenuProps {
   readonly removeOption: (a: string) => void;
   readonly editOptions: (a: string, b: string) => void;
   readonly onExecute: (a: string) => void;
+  readonly dropdownOpen: (b: boolean) => void;
 }
 
 export const DropdownMenu: FC<DropdownMenuProps> = ({
@@ -79,6 +80,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   removeOption,
   editOptions,
   onExecute,
+  dropdownOpen,
 }) => {
   const ref = useRef<HTMLInputElement>(null);
 
@@ -115,9 +117,11 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
             event.stopPropagation();
           }
           break;
+        case event.key === 'Escape':
+          dropdownOpen(false);
       }
     },
-    [addOption, inputValue, items, focusedIndex, showInput]
+    [addOption, inputValue, items, focusedIndex, showInput, dropdownOpen]
   );
 
   useWindowListener('keydown', onKeyDown, true);
@@ -133,8 +137,6 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
       setError(false);
     }
   }, [error, inputValue, items]);
-
-  if (!open) return null;
 
   return (
     <div css={[styles, !open && { display: 'none' }]}>

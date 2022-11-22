@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ELEMENT_DROPDOWN,
   PlateComponent,
@@ -7,6 +7,7 @@ import {
 import { useElementMutatorCallback, useNodePath } from '@decipad/editor-utils';
 import { DropdownMenu, SelectItems, WidgetDisplay } from '@decipad/ui';
 import { getNodeString, insertText } from '@udecode/plate';
+import { useFocused } from 'slate-react';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
@@ -25,6 +26,14 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const editor = useTPlateEditorRef();
   const path = useNodePath(element);
   const readOnly = useIsEditorReadOnly();
+
+  const isFocused = useFocused();
+
+  useEffect(() => {
+    if (!isFocused) {
+      setDropdownOpen(false);
+    }
+  }, [isFocused]);
 
   const elementChangeOptions = useElementMutatorCallback(
     editor,
@@ -97,6 +106,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         removeOption={removeOption}
         editOptions={editOption}
         onExecute={onExecute}
+        dropdownOpen={setDropdownOpen}
       />
     </div>
   );
