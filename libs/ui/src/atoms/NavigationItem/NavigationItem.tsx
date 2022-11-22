@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { cssVar, p14Regular, setCssVar } from '../../primitives';
 import { Anchor } from '../../utils';
+import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
 const containerStyles = css({
   display: 'grid',
@@ -18,6 +19,9 @@ const styles = css(p14Regular, {
   display: 'flex',
   alignItems: 'center',
   columnGap: '4px',
+
+  margin: '0 8px',
+  width: 'calc(100% - 16px)',
 
   clipPath: 'inset(0 -8px 0 -8px round 8px)',
   ':hover, :focus': activeStyles,
@@ -69,10 +73,11 @@ export const NavigationItem = ({
   onClick,
 }: NavigationItemProps): ReturnType<FC> => {
   const styledIcon = icon && <span css={iconStyles}>{icon}</span>;
+  const onButtonClick = useMouseEventNoEffect(onClick);
   return (
     <div css={containerStyles}>
       {onClick ? (
-        <button css={styles} onClick={onClick}>
+        <button css={styles} onClick={onButtonClick}>
           {styledIcon}
           {children}
         </button>

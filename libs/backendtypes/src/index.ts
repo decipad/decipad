@@ -1,5 +1,5 @@
-import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 
 /* Basic */
 
@@ -109,14 +109,17 @@ export type Pad = {
 
 export type PadSnapshot = {
   id: ID;
-  name: string;
+  snapshotName: string;
   createdAt?: number | Date;
   updatedAt?: number | Date;
+  data?: string;
+  version?: string;
 };
 
 export type PadInput = {
   name: string;
   icon?: string;
+  status?: string;
 };
 
 export type VerificationRequest = {
@@ -525,8 +528,9 @@ export interface DynamoDbQuery {
   ExclusiveStartKey?: string;
   FilterExpression?: string;
   Limit?: number;
-  Select?: 'COUNT';
   ConsistentRead?: boolean;
+  Select?: 'COUNT' | 'SPECIFIC_ATTRIBUTES';
+  ProjectionExpression?: string;
 }
 
 /* Versioned table records */
@@ -547,9 +551,11 @@ export interface DocSyncUpdateRecord extends TableRecordBase {
 
 export interface DocSyncSnapshotRecord extends TableRecordBase {
   docsync_id: ID;
-  name: string;
-  data: string;
+  snapshotName: string;
+  data?: string;
+  data_file_path?: string;
   updatedAt: number;
+  version: string;
 }
 
 export type AllowListRecord = TableRecordBase;
@@ -591,6 +597,7 @@ export type GraphqlContext = {
   user?: User;
   subscriptionId?: ID;
   connectionId?: ID;
+  snapshotName?: string;
   event: APIGatewayProxyEventV2;
 };
 

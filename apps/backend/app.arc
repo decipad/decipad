@@ -33,6 +33,7 @@ get /api/externaldatasources/callback
 get /api/externaldatasources/:id/data
 get /api/pads/:padid/attachments/:attachmentid
 any /api/pads/:padid/export
+get /api/pads/:padid
 post /api/discord
 get /api/ws
 get /api/import/url
@@ -342,14 +343,15 @@ externaldatasourcekeys
 usergoals
   user_id *String
   name byUserId
+
 docsyncsnapshots
   docsync_id *String
   name byDocsyncId
 
 docsyncsnapshots
   docsync_id *String
-  name **String
-  name byDocsyncIdAndName
+  snapshotName **String
+  name byDocsyncIdAndSnapshotName
 
 @queues
 sendemail

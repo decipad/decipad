@@ -21,6 +21,7 @@ const initialReservedWords = new Set([
   'categories',
   'true',
   'false',
+  'for',
   'if',
   'then',
   'else',
@@ -1257,12 +1258,12 @@ let ParserRules = [
   { name: 'tableItem$subexpression$1', symbols: [{ literal: '...' }] },
   {
     name: 'tableItem',
-    symbols: ['tableItem$subexpression$1', 'ref'],
+    symbols: ['tableItem$subexpression$1', '_', 'ref'],
     postprocess: (d) => {
       return addArrayLoc(
         {
           type: 'table-spread',
-          args: [d[1]],
+          args: [d[2]],
         },
         d
       );
@@ -1546,7 +1547,6 @@ let ParserRules = [
   { name: 'expression', symbols: ['tiered'], postprocess: id },
   { name: 'expression', symbols: ['match'], postprocess: id },
   { name: 'expression', symbols: ['overExp'], postprocess: id },
-  { name: 'expression', symbols: ['fetchData'], postprocess: id },
   { name: 'overExp', symbols: ['asExp'], postprocess: id },
   {
     name: 'overExp',
@@ -1805,6 +1805,7 @@ let ParserRules = [
     symbols: ['additiveOperator$subexpression$1'],
     postprocess: simpleOperator,
   },
+  { name: 'divMulOperator$subexpression$1', symbols: [{ literal: 'for' }] },
   { name: 'divMulOperator$subexpression$1', symbols: [{ literal: '*' }] },
   { name: 'divMulOperator$subexpression$1', symbols: [{ literal: '/' }] },
   { name: 'divMulOperator$subexpression$1', symbols: [{ literal: 'per' }] },
