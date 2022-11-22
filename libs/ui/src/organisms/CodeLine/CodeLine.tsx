@@ -235,7 +235,7 @@ export const CodeLine = ({
       ]}
       spellCheck={false}
     >
-      <code css={codeStyles} contentEditable={isEditable ? false : undefined}>
+      <code css={codeStyles} contentEditable={isEditable ? undefined : false}>
         {pinIcon}
         {children}
       </code>
