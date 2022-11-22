@@ -4,21 +4,6 @@ import { NodeEntry, Path } from 'slate';
 import { CatalogHeadingItem, CatalogItems, CatalogItemVar } from './types';
 import { findParent } from './findParent';
 
-const firstIsAfterTheSecond = (path1: Path, path2: Path): boolean => {
-  const maxIndex = Math.min(path1.length, path2.length) - 1;
-  for (let i = 0; i <= maxIndex; i += 1) {
-    const p1 = path1[i];
-    const p2 = path2[i];
-    if (p1 > p2) {
-      return true;
-    }
-    if (p2 < p1) {
-      return false;
-    }
-  }
-  return false;
-};
-
 const insertInOrder = (
   items: CatalogItems,
   heading: CatalogHeadingItem,
@@ -31,8 +16,7 @@ const insertInOrder = (
     const current = items[insertAt];
     if (
       !current ||
-      (current.type !== 'var' &&
-        firstIsAfterTheSecond(current.path, heading.path))
+      (current.type !== 'var' && Path.isAfter(current.path, heading.path))
     ) {
       found = true;
     }
