@@ -7,7 +7,11 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, useNodeText } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  useNodeText,
+  useElementMutatorCallback,
+} from '@decipad/editor-utils';
 import {
   useComputer,
   useEditorChangeState,
@@ -26,6 +30,7 @@ import { ReactEditor, useSelected } from 'slate-react';
 import { useCallback } from 'react';
 import { Path } from 'slate';
 import { DraggableBlock } from '../block-management';
+import { CodeLineTeleport, useCodeLinePortal } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
@@ -64,6 +69,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   );
 
   const editor = useTEditorRef();
+  const setUnpinned = useElementMutatorCallback(editor, element, 'isUnpinned');
 
   useCodeLineClickReference(editor, selected, codeLineContent);
 
@@ -107,7 +113,16 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     [editor, element]
   );
 
+  const portal = useCodeLinePortal(element.id);
+
+  const editingCodeLine = portal?.codeLine;
+  const teleport =
+    element.isUnpinned && editingCodeLine ? editingCodeLine : undefined;
+
   const isReadOnly = useIsEditorReadOnly();
+  const draggableBlockStyle = element.isUnpinned
+    ? { display: 'none' }
+    : undefined;
 
   const turnIntoProps = useTurnIntoProps(element);
 
@@ -118,25 +133,38 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       {...turnIntoProps}
       {...attributes}
       id={lineId}
+      css={draggableBlockStyle}
     >
-      <UICodeLine
-        highlight={selected}
-        result={lineResult}
-        placeholder="Distance = 60 km/h * Time"
-        syntaxError={syntaxError}
-        isEmpty={isEmpty}
-        onDragStartInlineResult={
-          isReadOnly ? undefined : onDragStartInlineResult(editor, { element })
-        }
-        onDragStartCell={
-          isReadOnly ? undefined : onDragStartTableCellResult(editor)
-        }
-        onClickedResult={isReadOnly ? undefined : onClickedResult}
-        hasNextSibling={siblingCodeLines?.hasNext}
-        hasPreviousSibling={siblingCodeLines?.hasPrevious}
+      <CodeLineTeleport
+        codeLine={teleport}
+        onBlur={() => {
+          portal?.hide();
+        }}
       >
-        {children}
-      </UICodeLine>
+        <UICodeLine
+          highlight={selected}
+          result={lineResult}
+          placeholder="Distance = 60 km/h * Time"
+          syntaxError={syntaxError}
+          isEmpty={isEmpty}
+          isUnpinned={element.isUnpinned}
+          onPinButtonClick={() => setUnpinned(!element.isUnpinned)}
+          isEditable={editingCodeLine != null || !element.isUnpinned}
+          onDragStartInlineResult={
+            isReadOnly
+              ? undefined
+              : onDragStartInlineResult(editor, { element })
+          }
+          onDragStartCell={
+            isReadOnly ? undefined : onDragStartTableCellResult(editor)
+          }
+          onClickedResult={isReadOnly ? undefined : onClickedResult}
+          hasNextSibling={siblingCodeLines?.hasNext}
+          hasPreviousSibling={siblingCodeLines?.hasPrevious}
+        >
+          {children}
+        </UICodeLine>
+      </CodeLineTeleport>
     </DraggableBlock>
   );
 };

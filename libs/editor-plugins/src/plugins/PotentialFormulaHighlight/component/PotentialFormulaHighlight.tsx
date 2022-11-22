@@ -1,4 +1,3 @@
-import { getExprRef } from '@decipad/computer';
 import {
   CodeLineElement,
   ELEMENT_INLINE_NUMBER,
@@ -23,7 +22,7 @@ import {
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
 import { BaseRange, Path, Point } from 'slate';
-
+import { getExprRef } from '@decipad/computer';
 import type { PotentialFormulaDecoration } from '../decorate/interface';
 import { useIsPotentialFormulaSelected } from './useIsPotentialFormulaSelected';
 
@@ -41,7 +40,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
     }
 
     // FIXME: Opt out to use inline numbers in ENG-1293
-    commitPotentialFormula(editor, path, leaf, 'magic');
+    commitPotentialFormula(editor, path, leaf, 'inline');
   }, [editor, text, leaf]);
 
   useEffect(() => {

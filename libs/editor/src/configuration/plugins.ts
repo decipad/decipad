@@ -51,6 +51,7 @@ import {
   createTrailingParagraphPlugin,
   createUpdateComputerPlugin,
   createUserEventPlugin,
+  createSkipHiddenElementsPlugin,
   createWithDocSyncHistoryPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
@@ -181,6 +182,9 @@ export const plugins = ({
       createAutoPairsPlugin(),
       createNavigationPlugin(),
       createSmartRefPlugin(),
+
+      // cursor
+      createSkipHiddenElementsPlugin(),
 
       // language
       ...createEvalPlugin(computer),
