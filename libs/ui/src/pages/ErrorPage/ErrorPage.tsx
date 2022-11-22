@@ -49,8 +49,7 @@ const styles = css({
 const headingStyles = css(banner, setCssVar('currentTextColor', offBlack.rgb));
 const subHeadingStyles = css(
   p18Regular,
-  setCssVar('currentTextColor', lavender000.rgb),
-  { paddingTop: '20px' }
+  setCssVar('currentTextColor', lavender000.rgb)
 );
 const errorCodeStyles = css(
   p16Regular,

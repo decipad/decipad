@@ -1,5 +1,5 @@
 import { CSSObject, Global } from '@emotion/react';
-import { abcDiatype, abcDiatypeMono, allianceNo1Medium } from '../fonts';
+import { abcDiatype, abcDiatypeMono } from '../fonts';
 import { cssVar, setCssVar } from './var';
 
 /** When the browser is being automated by a test driver, use the fallback font */
@@ -50,10 +50,7 @@ const hDefault: TypographyStyles = {
 
 export const banner: TypographyStyles = {
   ...hDefault,
-  fontFamily: allianceNo1Medium.name,
   fontSize: `${56 / usualRemPxs}rem`,
-  fontWeight: 400,
-  lineHeight: 1.05,
 };
 export const display: TypographyStyles = {
   ...hDefault,
@@ -210,7 +207,6 @@ export const GlobalTextStyles = (): ReturnType<React.FC> => (
         While these text styles are still undergoing frequent changes, let's keep it like this. */}
     <Global styles={abcDiatype.atRule} />
     <Global styles={abcDiatypeMono.atRule} />
-    <Global styles={allianceNo1Medium.atRule} />
     <Global
       styles={{
         html: {
