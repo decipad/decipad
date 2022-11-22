@@ -353,10 +353,7 @@ describe('tables', () => {
     it('can add a column', async () => {
       expect(
         await inferBlock(block(base, tableColAssign('Base', 'New', col(1, 2))))
-      ).toMatchObject({
-        columnNames: ['Idx', 'New'],
-        columnTypes: [{ type: 'string' }, { type: 'number' }],
-      });
+      ).toMatchObject({ cellType: t.number() });
     });
 
     it('supports (previous)', async () => {
@@ -367,10 +364,7 @@ describe('tables', () => {
             tableColAssign('Base', 'WithPrev', c('previous', l(false)))
           )
         )
-      ).toMatchObject({
-        columnNames: ['Idx', 'WithPrev'],
-        columnTypes: [{ type: 'string' }, { type: 'boolean' }],
-      });
+      ).toMatchObject({ cellType: t.boolean() });
     });
   });
 

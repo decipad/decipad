@@ -353,12 +353,7 @@ describe('Tables', () => {
       )
     );
 
-    expect(value).toEqual([
-      ['One', 'Two'],
-      [F(1), F(2)],
-      [F(11), F(12)],
-      [F(1), F(1)],
-    ]);
+    expect(value).toEqual([F(1), F(1)]);
   });
 
   it('Refers to other columns by name (and gets a cell)', async () => {
