@@ -10,7 +10,13 @@ import { TColorStatus } from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
 import { FC, lazy, useCallback, useMemo, useState } from 'react';
-import { Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import {
+  Outlet,
+  Route,
+  Routes,
+  useNavigate,
+  useParams,
+} from 'react-router-dom';
 import { loadNotebooks } from '../../App';
 import {
   useCreateNotebookMutation,
@@ -52,6 +58,7 @@ const workspaceCtaDismissKey = 'workspace-cta-dismiss';
 const Workspace: FC = () => {
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
   const navigate = useNavigate();
+  const { '*': subpath } = useParams();
   const { data: session } = useSession();
   const toast = useToast();
   const [result] = useGetWorkspacesQuery();
@@ -204,7 +211,9 @@ const Workspace: FC = () => {
                 >
                   <NotebookList
                     Heading="h1"
-                    notebooks={allNotebooks}
+                    notebooks={
+                      subpath === 'archived' ? allNotebooks : allNotebooks // insert graphql query here
+                    }
                     onCreateNotebook={handleCreateNotebook}
                     onDelete={(id) =>
                       deleteNotebook({ id }).catch((err) => {
