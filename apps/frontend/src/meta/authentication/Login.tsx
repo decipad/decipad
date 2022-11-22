@@ -1,9 +1,9 @@
-import { FC, useReducer } from 'react';
+import { FC, useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { ErrorPage, LoginPage, VerifyEmail } from '@decipad/ui';
 import { loadWorkspaces } from '../../App';
 
-type State =
+type Status =
   | {
       kind: 'initial';
     }
@@ -16,10 +16,7 @@ type State =
     };
 
 export const Login: FC = () => {
-  const [status, setStatus] = useReducer(
-    (_: State, newState: State) => ({ ...newState }),
-    { kind: 'initial' }
-  );
+  const [status, setStatus] = useState<Status>({ kind: 'initial' });
 
   switch (status.kind) {
     case 'initial':
