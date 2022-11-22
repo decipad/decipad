@@ -138,6 +138,8 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
     }
   }, [error, inputValue, items]);
 
+  if (!open) return null;
+
   return (
     <div css={[styles, !open && { display: 'none' }]}>
       <div
