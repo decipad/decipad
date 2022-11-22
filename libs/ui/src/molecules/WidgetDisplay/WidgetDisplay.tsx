@@ -6,6 +6,7 @@ import { Caret } from '../../icons';
 const mainStyles = (readOnly: boolean, selected: boolean) =>
   css({
     width: '100%',
+    maxWidth: '244px',
     borderRadius: 8,
     padding: '0px 6px 0px 8px',
     fontSize: 24,
@@ -25,6 +26,14 @@ const mainStyles = (readOnly: boolean, selected: boolean) =>
     }),
   });
 
+const lineStyles = css({
+  width: '100%',
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
+  scrollSnapAlign: 'start',
+  fontVariantNumeric: 'tabular-nums',
+});
+
 export interface WidgetDisplayProps {
   readonly openMenu: boolean;
   readonly setOpenMenu: (a: boolean) => void;
@@ -43,10 +52,12 @@ export const WidgetDisplay: FC<WidgetDisplayProps> = ({
       css={mainStyles(readOnly, openMenu)}
       onClick={() => !readOnly && setOpenMenu(!openMenu)}
     >
-      {children}
+      <span css={lineStyles}>{children}</span>
       {!readOnly && (
-        <div css={{ width: 20, height: 20 }}>
-          <Caret variant={openMenu ? 'up' : 'down'} color="normal" />
+        <div css={{ width: '20px' }}>
+          <div css={{ width: 20, height: 20 }}>
+            <Caret variant={openMenu ? 'up' : 'down'} color="normal" />
+          </div>
         </div>
       )}
     </div>

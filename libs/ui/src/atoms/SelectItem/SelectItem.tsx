@@ -8,6 +8,7 @@ import { DropdownOption } from '../../molecules';
 
 const wrapper = css({
   width: '100%',
+  overflow: 'hidden',
   height: '32px',
   padding: '6px',
   display: 'flex',
@@ -21,6 +22,8 @@ const wrapper = css({
 
 const textStyles = css(p14Medium, {
   textAlign: 'start',
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
 });
 
 const iconWrapper = css({
@@ -116,9 +119,9 @@ export const SelectItem: FC<SelectItemProps> = ({
       onMouseLeave={() => setHovered(false)}
       data-testid="dropdownOption"
     >
-      <div css={{ display: 'flex', gap: '4px' }}>
+      <div css={{ display: 'flex', gap: '4px', maxWidth: '180px' }}>
         {item.icon && <div css={{ width: 16, height: 16 }}>{item.icon}</div>}
-        <div css={textStyles}>{item.item}</div>
+        <span css={textStyles}>{item.item}</span>
       </div>
       <div css={[iconWrapper, hovered && { display: 'flex' }]}>
         <div
@@ -132,7 +135,12 @@ export const SelectItem: FC<SelectItemProps> = ({
         </div>
         <div
           css={[iconStyles, { width: 14, height: 14 }]}
-          onClick={() => removeOption(item.item)}
+          onClick={(e) => {
+            // Prevents parent onClick from firing
+            e.preventDefault();
+            e.stopPropagation();
+            removeOption(item.item);
+          }}
         >
           <Trash />
         </div>

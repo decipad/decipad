@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import {
   ELEMENT_DROPDOWN,
   PlateComponent,
-  useTPlateEditorState,
+  useTPlateEditorRef,
 } from '@decipad/editor-types';
 import { useElementMutatorCallback, useNodePath } from '@decipad/editor-utils';
 import { DropdownMenu, SelectItems, WidgetDisplay } from '@decipad/ui';
@@ -22,7 +22,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     editing: false,
   }));
 
-  const editor = useTPlateEditorState();
+  const editor = useTPlateEditorRef();
   const path = useNodePath(element);
   const readOnly = useIsEditorReadOnly();
 
@@ -39,13 +39,6 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     [element.options, elementChangeOptions]
   );
 
-  const removeOption = useCallback(
-    (removeOptionn: string) => {
-      elementChangeOptions(element.options.filter((n) => n !== removeOptionn));
-    },
-    [element.options, elementChangeOptions]
-  );
-
   const changeOptions = useCallback(
     (newOption: string) => {
       insertText(editor, newOption, {
@@ -53,6 +46,18 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
       });
     },
     [editor, path]
+  );
+
+  const removeOption = useCallback(
+    (removeOptionn: string) => {
+      elementChangeOptions(element.options.filter((n) => n !== removeOptionn));
+      if (removeOptionn === selected) {
+        insertText(editor, 'Select', {
+          at: path,
+        });
+      }
+    },
+    [element.options, elementChangeOptions, editor, path, selected]
   );
 
   const editOption = useCallback(
