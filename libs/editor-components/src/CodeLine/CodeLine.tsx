@@ -114,12 +114,9 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   );
 
   const portal = useCodeLinePortal(element.id);
-
-  const editingCodeLine = portal?.codeLine;
-  const teleport =
-    element.isUnpinned && editingCodeLine ? editingCodeLine : undefined;
-
   const isReadOnly = useIsEditorReadOnly();
+
+  const teleport = portal?.codeLine;
   const draggableBlockStyle = element.isUnpinned
     ? { display: 'none' }
     : undefined;
@@ -149,7 +146,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           isEmpty={isEmpty}
           isUnpinned={element.isUnpinned}
           onPinButtonClick={() => setUnpinned(!element.isUnpinned)}
-          isEditable={editingCodeLine != null || !element.isUnpinned}
+          isEditable={teleport != null || !element.isUnpinned}
           onDragStartInlineResult={
             isReadOnly
               ? undefined
