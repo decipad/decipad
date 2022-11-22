@@ -104,7 +104,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
         />,
         <MenuSeparator key="sep" />,
       ]}
-      {variant === 'expression' ? (
+      {variant === 'expression' || variant === 'dropdown' ? (
         <MenuList
           itemTrigger={
             <TriggerMenuItem icon={<Shapes />}>

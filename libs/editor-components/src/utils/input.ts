@@ -164,6 +164,9 @@ const getDropdownElement = () =>
     id: nanoid(),
     type: ELEMENT_VARIABLE_DEF,
     variant: 'dropdown',
+    coerceToType: {
+      kind: 'string',
+    },
     children: [
       {
         id: nanoid(),
