@@ -59,18 +59,8 @@ const dataItems = [
   },
 ];
 
-const jsEvalCmd = !isFlagEnabled('UNSAFE_JS_EVAL')
+const jsEvalCmd = isFlagEnabled('UNSAFE_JS_EVAL')
   ? [
-      {
-        command: 'eval',
-        title: 'Javascript',
-        icon: <CodeBlock />,
-        description: 'Let users to run javascript code',
-        enabled: !isFlagEnabled('UNSAFE_JS_EVAL'),
-        extraSearchTerms: ['eval', 'javascript', 'js'],
-      },
-    ]
-  : [
       {
         command: 'eval',
         title: 'Javascript',
@@ -79,20 +69,11 @@ const jsEvalCmd = !isFlagEnabled('UNSAFE_JS_EVAL')
         enabled: true,
         extraSearchTerms: ['eval', 'javascript', 'js'],
       },
-    ];
+    ]
+  : [];
 
-const sketchCmd = !isFlagEnabled('SKETCH')
+const sketchCmd = isFlagEnabled('SKETCH')
   ? [
-      {
-        command: 'sketch',
-        title: 'Sketch',
-        icon: <Sketch />,
-        description: 'Express yourself with a drawing',
-        enabled: !isFlagEnabled('SKETCH'),
-        extraSearchTerms: ['draw', 'paint'],
-      },
-    ]
-  : [
       {
         command: 'sketch',
         title: 'Sketch',
@@ -101,7 +82,8 @@ const sketchCmd = !isFlagEnabled('SKETCH')
         enabled: true,
         extraSearchTerms: ['draw', 'paint'],
       },
-    ];
+    ]
+  : [];
 
 const groups = [
   {
