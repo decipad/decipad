@@ -84,6 +84,7 @@ export type Identifier = {
   kind: 'variable' | 'function';
   identifier: string;
   type: string;
+  focused?: boolean;
 };
 
 export interface AutoCompleteMenuProps {
@@ -108,15 +109,12 @@ export const AutoCompleteMenu = ({
         title: 'Variables',
         items: identifiers
           .filter((i) => i.kind === 'variable' || i.kind === 'function')
-          .filter(
-            // in results, dont show currently selected result
-            (i) =>
-              !(isResult && i.kind === 'variable' && i.identifier === result)
-          )
           .map((i) => ({
             identifier: i.identifier,
             kind: 'variable' as const,
             type: i.type,
+            focused:
+              isResult && i.kind === 'variable' && i.identifier === result,
           })),
       },
     ],
@@ -193,7 +191,10 @@ export const AutoCompleteMenu = ({
 
   const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
   return allItems.length ? (
-    <span css={{ position: 'relative' }} className="test-auto-complete-menu">
+    <span
+      css={{ position: 'relative', zIndex: 3 }}
+      className="test-auto-complete-menu"
+    >
       <div
         contentEditable={false}
         role="menu"
@@ -216,7 +217,7 @@ export const AutoCompleteMenu = ({
                   <AutoCompleteMenuItem
                     {...item}
                     key={item.identifier}
-                    focused={focusedItem === item.identifier}
+                    focused={focusedItem === item.identifier || item.focused}
                     onExecute={() => onExecuteItem?.(item)}
                   />
                 ))}
