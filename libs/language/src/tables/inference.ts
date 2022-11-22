@@ -80,7 +80,7 @@ export async function inferTableColumn(
     columnAst.type === 'table-column' ? columnAst.args[1] : columnAst.args[2];
 
   const type = refersToOtherColumnsByName(exp, otherColumns)
-    ? await inferTableColumnPerCell(ctx, otherColumns, exp)
+    ? await inferTableColumnPerCell(ctx, otherColumns, exp, indexName)
     : coerceTableColumnTypeIndices(await inferExpression(ctx, exp), indexName);
 
   linkToAST(ctx, columnAst, type);
@@ -91,7 +91,8 @@ export async function inferTableColumn(
 export async function inferTableColumnPerCell(
   ctx: Context,
   otherColumns: Map<string, Type>,
-  columnAst: AST.Expression
+  columnAst: AST.Expression,
+  indexName: string
 ) {
   const cellType = await pushStackAndPrevious(ctx, async () => {
     // Make other cells in this row available
@@ -102,7 +103,7 @@ export async function inferTableColumnPerCell(
     return inferExpression(ctx, columnAst);
   });
 
-  return t.column(cellType, 'unknown');
+  return t.column(cellType, 'unknown', indexName);
 }
 
 export function refersToOtherColumnsByName(

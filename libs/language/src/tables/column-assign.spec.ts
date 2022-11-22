@@ -33,28 +33,32 @@ describe('Column assignment inference', () => {
       ctx,
       tableColAssign('Table', 'Col2', col(1, 2))
     );
-    expect(newColumn).toMatchObject({ cellType: t.number() });
+    expect(newColumn).toMatchObject(t.column(t.number(), 2, 'Table'));
   });
   it('can create a new column with scalar number', async () => {
     const expandedNum = await inferColumnAssign(
       ctx,
       tableColAssign('Table', 'Col2', l(1))
     );
-    expect(expandedNum).toMatchObject({ cellType: t.number() });
+    expect(expandedNum).toMatchObject(t.column(t.number(), 'unknown', 'Table'));
   });
   it('can create a new column with a formula', async () => {
     const expandedFormula = await inferColumnAssign(
       ctx,
       tableColAssign('Table', 'Col2', c('+', r('Col1'), l(1)))
     );
-    expect(expandedFormula).toMatchObject({ cellType: t.number() });
+    expect(expandedFormula).toMatchObject(
+      t.column(t.number(), 'unknown', 'Table')
+    );
   });
   it('can create a new column with a formula using previous', async () => {
     const usingPrevious = await inferColumnAssign(
       ctx,
       tableColAssign('Table', 'Col2', c('+', c('previous', l(1)), l(1)))
     );
-    expect(usingPrevious).toMatchObject({ cellType: t.number() });
+    expect(usingPrevious).toMatchObject(
+      t.column(t.number(), 'unknown', 'Table')
+    );
   });
 
   it('only works in global scope', async () => {
