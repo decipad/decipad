@@ -51,6 +51,7 @@ export { Docs } from './Docs/Docs';
 export { DollarCircle } from './DollarCircle/DollarCircle';
 export { Download } from './Download/Download';
 export { DragHandle } from './DragHandle/DragHandle';
+export { Dropdown } from './Dropdown/Dropdown';
 export { Duplicate } from './Duplicate/Duplicate';
 export { Edit } from './Edit/Edit';
 export { Education } from './Education/Education';
