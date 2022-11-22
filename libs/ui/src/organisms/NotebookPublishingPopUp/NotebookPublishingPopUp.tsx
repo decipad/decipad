@@ -5,7 +5,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { format } from 'date-fns';
 import { isEmpty } from 'lodash';
-import { FC, useContext, useState } from 'react';
+import { FC, MouseEvent, useCallback, useContext, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { Button, Dot, Toggle, Tooltip } from '../../atoms';
 import { Link } from '../../icons';
@@ -21,6 +21,7 @@ import {
 
 const wrapperStyles = css({
   position: 'relative',
+  zIndex: 3,
 });
 
 const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
@@ -125,7 +126,7 @@ const padLinkTextStyles = css(
 );
 
 interface NotebookSharingPopUpProps {
-  notebook: { id: string; name: string; snapshots?: { createdAt: string }[] };
+  notebook: { id: string; name: string; snapshots?: { createdAt?: string }[] };
   hasUnpublishedChanges?: boolean;
   isPublished?: boolean;
   onPublish?: () => void;
@@ -143,7 +144,7 @@ export const NotebookPublishingPopUp = ({
   hasUnpublishedChanges = false,
   isPublished = false,
   onPublish = noop,
-  onRestore = noop,
+  // onRestore = noop,
   onUnpublish = noop,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
@@ -166,21 +167,24 @@ export const NotebookPublishingPopUp = ({
   };
 
   return (
-    <div css={wrapperStyles} onClick={(e) => e.stopPropagation()}>
+    <div
+      css={wrapperStyles}
+      onClick={useCallback((ev: MouseEvent) => ev.stopPropagation(), [])}
+    >
       {isPublished ? (
         hasUnpublishedChanges ? (
-          <Dot>
+          <Dot top={-5} right={-5}>
             <Button type="primaryBrand" {...buttonProps}>
-              Republish
+              Publish
             </Button>
           </Dot>
         ) : (
-          <Button type="primaryBrand" {...buttonProps}>
-            Published
+          <Button type="secondary" {...buttonProps}>
+            Publish
           </Button>
         )
       ) : (
-        <Button type="secondary" {...buttonProps}>
+        <Button type="primaryBrand" {...buttonProps}>
           Publish
         </Button>
       )}
@@ -196,7 +200,7 @@ export const NotebookPublishingPopUp = ({
                     ariaRoleDescription="enable publishing"
                     active={isPublished}
                     onChange={(newIsPublished) =>
-                      newIsPublished ? onUnpublish() : onPublish()
+                      newIsPublished ? onPublish() : onUnpublish()
                     }
                   />
                 </div>
@@ -261,9 +265,9 @@ export const NotebookPublishingPopUp = ({
                       )}
                     </p>
                     <div css={horizontalGroupStyles}>
-                      <Button type="secondary" onClick={onRestore}>
+                      {/* <Button type="secondary" onClick={onRestore}>
                         Restore
-                      </Button>
+                      </Button> */}
                       <Button type="primaryBrand" onClick={onPublish}>
                         Publish New Changes
                       </Button>

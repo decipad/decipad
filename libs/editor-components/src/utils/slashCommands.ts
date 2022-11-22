@@ -8,16 +8,19 @@ import {
   ELEMENT_HR,
   MyEditor,
 } from '@decipad/editor-types';
-import { SlashCommandsMenu } from '@decipad/ui';
-import { deleteText } from '@udecode/plate';
-import { ComponentProps } from 'react';
-import { Path } from 'slate';
 import {
+  focusAndSetSelection,
   insertBlockOfTypeBelow,
   insertCodeLineBelow,
   insertDividerBelow,
   requireBlockParentPath,
 } from '@decipad/editor-utils';
+import { SlashCommandsMenu } from '@decipad/ui';
+import { deleteText } from '@udecode/plate';
+import { ComponentProps } from 'react';
+import { Location, Path } from 'slate';
+import { insertDataViewBelow } from './data-view';
+import { insertDrawBelow } from './draw';
 import {
   insertDisplayBelow,
   insertInputBelow,
@@ -25,7 +28,6 @@ import {
 } from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
-import { insertDataViewBelow } from './data-view';
 
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof SlashCommandsMenu>['onExecute'],
@@ -37,6 +39,7 @@ export type GetAvailableIdentifier = (prefix: string, start: number) => string;
 export interface ExecuteProps {
   editor: MyEditor;
   path: Path;
+  deleteFragment?: Location;
   command: SlashCommand;
   getAvailableIdentifier: GetAvailableIdentifier;
 }
@@ -46,6 +49,7 @@ export const execute = ({
   editor,
   path,
   getAvailableIdentifier,
+  deleteFragment,
 }: ExecuteProps): void => {
   switch (command) {
     case 'calculation-block':
@@ -96,6 +100,16 @@ export const execute = ({
     case 'eval':
       insertBlockOfTypeBelow(editor, path, ELEMENT_EVAL);
       break;
+    case 'sketch':
+      insertDrawBelow(editor, path);
+      break;
   }
-  deleteText(editor, { at: requireBlockParentPath(editor, path) });
+
+  if (deleteFragment) {
+    const nextBlock = [path[0] + 1, 0];
+    focusAndSetSelection(editor, nextBlock);
+    deleteText(editor, { at: deleteFragment });
+  } else {
+    deleteText(editor, { at: requireBlockParentPath(editor, path) });
+  }
 };
