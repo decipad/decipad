@@ -1,2 +1,1 @@
-export * from './createEventInterceptionSuperHandlerPlugin'
-export * from './defaultBlockInterceptor'
+export * from './createEventInterceptionSuperHandlerPlugin';

@@ -19,14 +19,6 @@ export const createEventInterceptionSuperHandlerPlugin = (): MyPlatePlugin => {
   return {
     key: 'EVENT_INTERCEPTION_PLUGIN',
     handlers: {
-      onPaste: (editor) => (event) => {
-        bubbleCancelableEvent(editor, { type: 'paste', event });
-      },
-      onDrop: (editor) => (event) => {
-        if (event.dataTransfer) {
-          bubbleCancelableEvent(editor, { type: 'drop', event });
-        }
-      },
       onKeyDownCapture: (editor) => (event) => {
         const cursorPath =
           editor.selection &&

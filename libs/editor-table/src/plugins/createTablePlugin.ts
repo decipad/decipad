@@ -11,10 +11,7 @@ import {
 import { Computer } from '@decipad/computer';
 import { decorateCode } from '@decipad/editor-utils';
 import { TablePlugin } from '@udecode/plate';
-import {
-  createEventInterceptorPluginFactory,
-  defaultBlockInterceptor,
-} from '@decipad/editor-plugins';
+import { createEventInterceptorPluginFactory } from '@decipad/editor-plugins';
 import {
   Table,
   TableCaption,
@@ -134,12 +131,12 @@ export const createTablePlugin = (
     },
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_TABLE',
-      interceptor: (editor, entry, event) => {
+      interceptor: (_editor, entry) => {
         if (entry[0].type !== ELEMENT_TABLE) {
           return;
         }
 
-        return defaultBlockInterceptor(editor, entry, event);
+        return false;
       },
     })(),
   ],

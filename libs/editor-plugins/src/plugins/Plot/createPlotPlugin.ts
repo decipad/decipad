@@ -1,8 +1,5 @@
 import { createTPluginFactory, ELEMENT_PLOT } from '@decipad/editor-types';
-import {
-  createEventInterceptorPluginFactory,
-  defaultBlockInterceptor,
-} from '@decipad/editor-plugins';
+import { createEventInterceptorPluginFactory } from '../../pluginFactories';
 import { lazyElementComponent } from '../../utils/lazyElement';
 
 const LazyPlot = lazyElementComponent(
@@ -16,12 +13,12 @@ export const createPlotPlugin = createTPluginFactory({
   plugins: [
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_PLOT',
-      interceptor: (editor, entry, event) => {
+      interceptor: (_editor, entry) => {
         if (entry[0].type !== ELEMENT_PLOT) {
           return;
         }
 
-        return defaultBlockInterceptor(editor, entry, event);
+        return false;
       },
     })(),
   ],

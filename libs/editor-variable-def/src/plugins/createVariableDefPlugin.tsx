@@ -6,10 +6,7 @@ import {
   ELEMENT_VARIABLE_DEF,
   MyPlatePlugin,
 } from '@decipad/editor-types';
-import {
-  createEventInterceptorPluginFactory,
-  defaultBlockInterceptor,
-} from '@decipad/editor-plugins';
+import { createEventInterceptorPluginFactory } from '@decipad/editor-plugins';
 import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
 import {
   Caption,
@@ -121,12 +118,12 @@ export const createVariableDefPlugin = (): MyPlatePlugin => ({
     createSliderExpressionSyncPlugin(),
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_VAR_DEF',
-      interceptor: (editor, entry, event) => {
+      interceptor: (_editor, entry) => {
         if (entry[0].type !== ELEMENT_VARIABLE_DEF) {
           return;
         }
 
-        return defaultBlockInterceptor(editor, entry, event);
+        return false;
       },
     })(),
   ],
