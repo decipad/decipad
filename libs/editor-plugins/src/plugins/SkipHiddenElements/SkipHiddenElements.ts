@@ -24,6 +24,9 @@ export const createSkipHiddenElementsPlugin = createOverrideApplyPluginFactory({
       const newSelection = getNewCollapsedSelection(editor, operation);
       if (newSelection) {
         const { path } = newSelection.anchor;
+        // FIXME: we cannot detect shadow elements because it's in react state
+        // proper solution is fixing slate-react to support contenteditable=false
+        // see ENG-1188
         const isInShadow = isElementInShadow(editor, path);
         if (!isInShadow) return apply(operation);
 
@@ -105,7 +108,9 @@ const isElementInShadow = (editor: MyEditor, path: Path) => {
   const [blockElement] = getNodeEntry<MyElement>(editor, rootLevel);
 
   if (blockElement.type === ELEMENT_CODE_LINE) {
-    return blockElement.isUnpinned;
+    // FIXME: we cannot detect shadow elements because it's in react state
+    // FIXME: get rid of this hack
+    //   return blockElement.isUnpinned;
   }
 
   return false;

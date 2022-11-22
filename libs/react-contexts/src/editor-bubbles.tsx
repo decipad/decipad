@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 export type EditingCodeLine = {
   id: string;
   portal: HTMLElement;
-  numberOffsetY: number;
+  numberOffsetY: number; // FIXME: not used anymore
 };
 
 export type EditorBubblesContextValue = Readonly<{

@@ -7,7 +7,11 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, useNodeText } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  useNodeText,
+  useElementMutatorCallback,
+} from '@decipad/editor-utils';
 import {
   useComputer,
   useEditorChangeState,
@@ -32,7 +36,6 @@ import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useOnBlurNormalize } from '../hooks';
-import { useElementMutatorCallback } from '../../../editor-utils/src/useElementMutatorCallback';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE);
@@ -110,14 +113,15 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   );
 
   const portal = useCodeLinePortal(element.id);
-  // element.isShadow
-  const isShadow = element.isUnpinned && portal?.codeLine == null;
+
+  const editingCodeLine = portal?.codeLine;
   const teleport =
-    element.isUnpinned && portal?.codeLine != null
-      ? portal.codeLine
-      : undefined;
+    element.isUnpinned && editingCodeLine ? editingCodeLine : undefined;
 
   const isReadOnly = useIsEditorReadOnly();
+  const draggableBlockStyle = element.isUnpinned
+    ? { display: 'none' }
+    : undefined;
 
   return (
     <DraggableBlock
@@ -125,7 +129,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       element={element}
       {...attributes}
       id={lineId}
-      css={{ display: isShadow ? 'none' : undefined }}
+      css={draggableBlockStyle}
     >
       <CodeLineTeleport
         codeLine={teleport}
@@ -139,9 +143,9 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           placeholder="Distance = 60 km/h * Time"
           syntaxError={syntaxError}
           isEmpty={isEmpty}
-          isShadow={isShadow}
           isUnpinned={element.isUnpinned}
           onPinButtonClick={() => setUnpinned(!element.isUnpinned)}
+          isEditable={editingCodeLine != null || !element.isUnpinned}
           onDragStartInlineResult={
             isReadOnly
               ? undefined

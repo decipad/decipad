@@ -1,10 +1,15 @@
 import { css } from '@emotion/react';
-import { InlineNumberElement, PlateComponent } from '@decipad/editor-types';
+import {
+  ElementAttributes,
+  InlineNumberElement,
+  PlateComponent,
+} from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { brand700, CodeResult, cssVar } from '@decipad/ui';
 import { useCallback, useState, useRef } from 'react';
 import { useComputer, useEditorBubblesContext } from '@decipad/react-contexts';
 import { useSelected } from 'slate-react';
+import { useMergedRef } from '@decipad/ui/src/hooks/useMergedRef';
 
 export const InlineNumber: PlateComponent = ({
   attributes,
@@ -16,6 +21,7 @@ export const InlineNumber: PlateComponent = ({
 
   const numberRef = useRef<HTMLSpanElement>(null);
   const portalRef = useRef<HTMLSpanElement>(null);
+  const elementRef = (attributes as ElementAttributes).ref;
 
   const { setCodeLine } = useEditorBubblesContext();
 
@@ -55,7 +61,7 @@ export const InlineNumber: PlateComponent = ({
         ])}
         onClick={editSource}
         data-testid="inline-number-element"
-        ref={numberRef}
+        ref={useMergedRef(numberRef, elementRef)}
       >
         {result?.result && (
           <span contentEditable={false}>

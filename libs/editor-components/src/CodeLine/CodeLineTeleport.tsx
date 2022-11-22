@@ -34,12 +34,12 @@ export const CodeLineTeleport: React.FC<
     codeLine?: EditingCodeLine;
     onBlur?(): void;
   }>
-> = ({ codeLine, children, onBlur = noop }) => {
+> = ({ codeLine, children }) => {
   const portal = codeLine?.portal;
   const isVisible = codeLine != null && portal != null;
   // const shouldLock = isVisible;
 
-  useEffect(() => onBlur, [onBlur]);
+  // useEffect(() => onBlur, [onBlur]);
   // useEffect(() => {
   //   if (!isVisible && onBlur) onBlur();
   // }, [isVisible]);

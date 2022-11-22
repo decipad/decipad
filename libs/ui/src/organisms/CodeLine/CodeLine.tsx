@@ -183,7 +183,7 @@ interface CodeLineProps {
   readonly result?: Result.Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
   readonly isEmpty?: boolean;
-  readonly isShadow?: boolean;
+  readonly isEditable?: boolean;
   readonly isUnpinned?: boolean;
   readonly onPinButtonClick?: () => void;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
@@ -201,7 +201,7 @@ export const CodeLine = ({
   placeholder,
   syntaxError,
   isEmpty = false,
-  isShadow = false,
+  isEditable = true,
   isUnpinned,
   onPinButtonClick,
   onDragStartInlineResult,
@@ -237,7 +237,7 @@ export const CodeLine = ({
       ]}
       spellCheck={false}
     >
-      <code css={codeStyles} contentEditable={isShadow ? false : undefined}>
+      <code css={codeStyles} contentEditable={isEditable ? false : undefined}>
         {pinIcon}
         {children}
       </code>
