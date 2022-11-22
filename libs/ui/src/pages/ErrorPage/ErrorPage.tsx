@@ -31,19 +31,7 @@ const styles = css({
   right: 0,
   top: 0,
 
-  background: `
-    radial-gradient(
-      ellipse at center,
-      ${cssVar('tintedBackgroundColor')} 0%,
-      transparent 100%
-    ),
-    center repeat url(${gridTile}),
-    linear-gradient(
-      180deg, ${cssVar('tintedBackgroundColor')} 30.41%, ${cssVar(
-    'errorPageGradientEnd'
-  )} 90.69%
-    )
-  `,
+  background: `no-repeat bottom url(${gridTile})`,
 });
 
 const headingStyles = css(banner, setCssVar('currentTextColor', offBlack.rgb));
@@ -56,7 +44,7 @@ const errorCodeStyles = css(
   setCssVar('currentTextColor', cssVar('weakerTextColor')),
   { paddingTop: '8px' }
 );
-const buttonStyles = css({ paddingTop: '36px' });
+const buttonStyles = css({ paddingTop: '24px' });
 
 const message = (errorCode: ErrorPageProps['wellKnown']): string => {
   switch (errorCode) {
