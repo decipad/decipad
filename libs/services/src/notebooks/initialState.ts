@@ -2,6 +2,7 @@ import tables, { allPages } from '@decipad/tables';
 import { Buffer } from 'buffer';
 import { mergeUpdates } from 'yjs';
 import { getDefined } from '@decipad/utils';
+import { fetchSnapshotFromFile } from './fetchSnapshotFromFile';
 
 const fetchUpdates = async (padId: string): Promise<Uint8Array[]> => {
   const data = await tables();
@@ -28,16 +29,22 @@ const fetchSnapshot = async (
   const data = await tables();
   const updates: Uint8Array[] = [];
   for await (const snapshot of allPages(data.docsyncsnapshots, {
-    IndexName: 'byDocsyncIdAndName',
-    KeyConditionExpression: 'docsync_id = :docsync_id AND name = :name',
+    IndexName: 'byDocsyncIdAndSnapshotName',
+    KeyConditionExpression: 'docsync_id = :docsync_id AND snapshotName = :n',
     ExpressionAttributeValues: {
       ':docsync_id': padId,
-      ':name': getDefined(version),
+      ':n': getDefined(version),
     },
-    ConsistentRead: true,
   })) {
-    if (snapshot && snapshot.data) {
-      updates.push(Buffer.from(snapshot.data, 'base64'));
+    if (snapshot) {
+      if (snapshot.data) {
+        updates.push(Buffer.from(snapshot.data, 'base64'));
+      } else if (snapshot.data_file_path) {
+        const snap = await fetchSnapshotFromFile(snapshot.data_file_path);
+        if (snap) {
+          updates.push(snap);
+        }
+      }
     }
   }
   return updates;
@@ -50,7 +57,7 @@ export const getNotebookInitialState = async (
   const id = `/pads/${padId}`;
 
   const updates = await (version
-    ? fetchSnapshot(id, version)
+    ? fetchSnapshot(padId, version)
     : fetchUpdates(id));
 
   if (updates.length) {
