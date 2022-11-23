@@ -6,7 +6,7 @@ import {
 } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { PlotBlock } from '@decipad/ui';
-import { DraggableBlock } from '@decipad/editor-components';
+import { DraggableBlock, VoidBlock } from '@decipad/editor-components';
 import {
   assertElementType,
   useElementMutatorCallback,
@@ -39,21 +39,23 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
       contentEditable={false}
       {...attributes}
     >
-      <PlotBlock
-        readOnly={readOnly}
-        plotParams={plotParams as unknown as PlotParamsProps}
-        result={
-          spec &&
-          data &&
-          ({
-            spec,
-            data,
-          } as PlotBlockProps['result'])
-        }
-        title={element.title || DEFAULT_TITLE}
-        onTitleChange={onTitleChange}
-      />
-      {children}
+      <VoidBlock>
+        <PlotBlock
+          readOnly={readOnly}
+          plotParams={plotParams as unknown as PlotParamsProps}
+          result={
+            spec &&
+            data &&
+            ({
+              spec,
+              data,
+            } as PlotBlockProps['result'])
+          }
+          title={element.title || DEFAULT_TITLE}
+          onTitleChange={onTitleChange}
+        />
+        {children}
+      </VoidBlock>
     </DraggableBlock>
   );
 };

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { DraggableBlock } from '@decipad/editor-components';
+import { DraggableBlock, VoidBlock } from '@decipad/editor-components';
 import {
   ELEMENT_DATA_VIEW,
   PlateComponent,
@@ -71,35 +71,37 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
       onDelete={onBlockDelete}
       {...attributes}
     >
-      <UIDataView
-        availableVariableNames={variableNames.filter(isTable).map(varName)}
-        variableName={element.varName || ''}
-        onChangeVariableName={onVariableNameChange}
-        onChangeIcon={saveIcon}
-        onChangeColor={saveColor}
-        icon={(element.icon ?? 'Table') as UserIconKey}
-        color={(element.color ?? defaultColor) as AvailableSwatchColor}
-        data={
-          (sortedColumns && (
-            <DataViewData
-              tableName={tableName}
-              columnNames={sortedColumns[0]}
-              values={sortedColumns[2]}
-              types={sortedColumns[1]}
-              aggregationTypes={selectedAggregationTypes}
-              collapsedGroups={element.collapsedGroups}
-              onChangeCollapsedGroups={saveCollapsedGroups}
-            />
-          )) ||
-          null
-        }
-      >
-        {children}
-        <DataViewMenu
-          availableColumns={availableColumns}
-          onInsertColumn={onInsertColumn}
-        />
-      </UIDataView>
+      <VoidBlock>
+        <UIDataView
+          availableVariableNames={variableNames.filter(isTable).map(varName)}
+          variableName={element.varName || ''}
+          onChangeVariableName={onVariableNameChange}
+          onChangeIcon={saveIcon}
+          onChangeColor={saveColor}
+          icon={(element.icon ?? 'Table') as UserIconKey}
+          color={(element.color ?? defaultColor) as AvailableSwatchColor}
+          data={
+            (sortedColumns && (
+              <DataViewData
+                tableName={tableName}
+                columnNames={sortedColumns[0]}
+                values={sortedColumns[2]}
+                types={sortedColumns[1]}
+                aggregationTypes={selectedAggregationTypes}
+                collapsedGroups={element.collapsedGroups}
+                onChangeCollapsedGroups={saveCollapsedGroups}
+              />
+            )) ||
+            null
+          }
+        >
+          {children}
+          <DataViewMenu
+            availableColumns={availableColumns}
+            onInsertColumn={onInsertColumn}
+          />
+        </UIDataView>
+      </VoidBlock>
     </DraggableBlock>
   ) : null;
 };
