@@ -27,7 +27,6 @@ const workspaceCTACardSuperWrapperStyles = css({
 
 const dismissWrapperStyles = css({
   position: 'absolute',
-  zIndex: 1,
   right: '8px',
   top: '8px',
   cursor: 'pointer',
