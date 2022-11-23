@@ -145,6 +145,7 @@ export const p15Medium: TypographyStyles = {
   ...p15Regular,
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   fontWeight: 500,
+  lineHeight: 1,
 };
 export const p16Regular: TypographyStyles = {
   ...pDefault,
