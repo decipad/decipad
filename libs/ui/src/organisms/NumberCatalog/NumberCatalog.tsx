@@ -6,6 +6,7 @@ import { Chevron } from '../../icons';
 import {
   black,
   boldOpacity,
+  normalOpacity,
   p14Bold,
   smallestDesktop,
   strongOpacity,
@@ -96,6 +97,20 @@ export const NumberCatalog = ({
         >
           <div css={menuHeaderStyles}>
             <span css={numberFontStyles}>Numbers</span>
+            <span
+              css={css({
+                padding: '4px 6px',
+                background: transparency(
+                  baseSwatches[color as AvailableSwatchColor],
+                  0.3
+                ).rgba,
+                color: transparency(black, normalOpacity).rgba,
+                borderRadius: '6px',
+                marginLeft: '6px',
+              })}
+            >
+              {items.filter((item) => item.type === 'var').length}
+            </span>
           </div>
           <div css={menuHeaderChevronStyles}>
             <Chevron type={collapsed ? 'expand' : 'collapse'} />
