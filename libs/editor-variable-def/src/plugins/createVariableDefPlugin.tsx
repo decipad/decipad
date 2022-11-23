@@ -136,12 +136,9 @@ export const createVariableDefPlugin = (): MyPlatePlugin => ({
     createSliderExpressionSyncPlugin(),
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_VAR_DEF',
-      interceptor: (_editor, entry) => {
-        if (entry[0].type !== ELEMENT_VARIABLE_DEF) {
-          return;
-        }
-
-        return false;
+      elementTypes: [ELEMENT_VARIABLE_DEF],
+      interceptor: () => {
+        return true;
       },
     })(),
   ],

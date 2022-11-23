@@ -5,7 +5,7 @@ export type EventInterceptor = (
   editor: MyEditor,
   target: MyElementEntry,
   ev: InterceptableEvent
-) => boolean | void;
+) => boolean;
 
 export type InterceptableEvent =
   | { type: 'delete-text-start'; event: KeyboardEvent }

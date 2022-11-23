@@ -56,12 +56,9 @@ export const createNotebookTitlePlugin = ({
   plugins: [
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_TITLE',
-      interceptor: (_editor, entry) => {
-        if (entry[0].type !== ELEMENT_H1) {
-          return;
-        }
-
-        return false;
+      elementTypes: [ELEMENT_H1],
+      interceptor: () => {
+        return true;
       },
     })(),
   ],

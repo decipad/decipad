@@ -31,12 +31,9 @@ export const createDataViewPlugin = createPluginFactory({
     createNormalizeDataViewPlugin(),
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_DATA_VIEW',
-      interceptor: (_editor, entry) => {
-        if (entry[0].type !== ELEMENT_DATA_VIEW) {
-          return;
-        }
-
-        return false;
+      elementTypes: [ELEMENT_DATA_VIEW],
+      interceptor: () => {
+        return true;
       },
     })(),
   ],

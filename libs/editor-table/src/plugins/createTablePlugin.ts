@@ -131,12 +131,9 @@ export const createTablePlugin = (
     },
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_TABLE',
-      interceptor: (_editor, entry) => {
-        if (entry[0].type !== ELEMENT_TABLE) {
-          return;
-        }
-
-        return false;
+      elementTypes: [ELEMENT_TABLE],
+      interceptor: () => {
+        return true;
       },
     })(),
   ],

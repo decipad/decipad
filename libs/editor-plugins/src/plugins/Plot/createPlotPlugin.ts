@@ -13,12 +13,9 @@ export const createPlotPlugin = createTPluginFactory({
   plugins: [
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_PLOT',
-      interceptor: (_editor, entry) => {
-        if (entry[0].type !== ELEMENT_PLOT) {
-          return;
-        }
-
-        return false;
+      elementTypes: [ELEMENT_PLOT],
+      interceptor: () => {
+        return true;
       },
     })(),
   ],

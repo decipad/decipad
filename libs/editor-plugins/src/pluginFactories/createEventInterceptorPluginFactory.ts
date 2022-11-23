@@ -1,8 +1,12 @@
-import { createTPluginFactory, EventInterceptor } from '@decipad/editor-types';
-import { noop } from '@decipad/utils';
+import {
+  createTPluginFactory,
+  EventInterceptor,
+  MyElement,
+} from '@decipad/editor-types';
 
 interface EventInterceptorPluginProps {
   name: string;
+  elementTypes: MyElement['type'][];
   interceptor: EventInterceptor;
 }
 
@@ -13,22 +17,25 @@ interface EventInterceptorPluginProps {
  */
 export const createEventInterceptorPluginFactory = ({
   name,
+  elementTypes,
   interceptor,
 }: EventInterceptorPluginProps) => {
   return createTPluginFactory({
     key: name,
     withOverrides: (editor) => {
-      const prevInterceptor = editor.interceptEvent ?? noop;
+      const prevInterceptor = editor.interceptEvent ?? (() => false);
 
       // eslint-disable-next-line no-param-reassign
-      editor.interceptEvent = (...args) => {
-        const ret = interceptor(...args);
+      editor.interceptEvent = (editorParam, entry, event) => {
+        if (elementTypes.includes(entry?.[0].type)) {
+          const wasHandled = interceptor(editorParam, entry, event);
 
-        if (ret === false) {
-          return false;
+          if (wasHandled) {
+            return true;
+          }
         }
 
-        return prevInterceptor(...args);
+        return prevInterceptor(editorParam, entry, event);
       };
 
       return editor;

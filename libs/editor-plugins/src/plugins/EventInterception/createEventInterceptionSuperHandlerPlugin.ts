@@ -55,7 +55,7 @@ export const createEventInterceptionSuperHandlerPlugin = (): MyPlatePlugin => {
                 leafNodeInCollapsedSelection() &&
                 editor.selection?.focus.offset === 0
               ) {
-                const wasHandled = !bubbleCancelableEvent(
+                const wasHandled = bubbleCancelableEvent(
                   editor,
                   { type: 'delete-text-start', event },
                   cursorPath
@@ -85,7 +85,7 @@ export const createEventInterceptionSuperHandlerPlugin = (): MyPlatePlugin => {
                 editor.selection?.focus.offset === leafNode.text.length;
 
               if (cursorAtEnd) {
-                const wasHandled = !bubbleCancelableEvent(
+                const wasHandled = bubbleCancelableEvent(
                   editor,
                   { type: 'delete-text-end', event },
                   cursorPath
@@ -136,17 +136,17 @@ function bubbleCancelableEvent(
       return true;
     }
 
-    const interceptionRet = editor.interceptEvent?.(
+    const wasHandled = editor.interceptEvent?.(
       editor,
       entry,
       interceptableEvent
     );
 
-    if (interceptionRet === false) {
+    if (wasHandled === true) {
       cancel();
-      return false;
+      return true;
     }
   }
 
-  return true;
+  return false;
 }
