@@ -424,7 +424,12 @@ describe('can provide information for rendering matrices', () => {
   });
 
   it('can retrieve labels', () => {
-    expect(computer.explainDimensions$.get('block-1')).toMatchInlineSnapshot(`
+    expect(
+      computer.explainDimensions$.get(
+        computer.getBlockIdResult$.get('block-1')
+          ?.result as Result.Result<'column'>
+      )
+    ).toMatchInlineSnapshot(`
       Array [
         Object {
           "dimensionLength": 2,
@@ -445,12 +450,10 @@ describe('can provide information for rendering matrices', () => {
   });
 
   it('can turn nested matrices to a tabular data format', () => {
-    const dimExplanation = getDefined(
-      computer.explainDimensions$.get('block-1')
-    );
     const result = getDefined(
       computer.getBlockIdResult$.get('block-1')?.result
     ) as Result.Result<'column'>;
+    const dimExplanation = getDefined(computer.explainDimensions$.get(result));
 
     const aTable = new AsciiTable('Matrix');
 

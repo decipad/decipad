@@ -232,7 +232,6 @@ export class Computer {
       const deepLengths = getDeepLengths(result.value);
 
       return zip(dimensions, deepLengths).map(([type, dimensionLength]) => {
-        console.log({ type, dimensionLength });
         return {
           indexedBy: type.indexedBy ?? undefined,
           labels: results.indexLabels.get(type.indexedBy ?? ''),
