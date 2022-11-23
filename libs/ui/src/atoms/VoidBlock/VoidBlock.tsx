@@ -1,10 +1,17 @@
-import { useMouseEventNoEffect } from '@decipad/ui';
+import { useEventNoEffect } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { FC, PropsWithChildren } from 'react';
 
 export const VoidBlock: FC<PropsWithChildren> = ({ children }) => {
+  const discardEvents = useEventNoEffect(noop);
   return (
-    <div contentEditable={false} onClick={useMouseEventNoEffect(noop)}>
+    <div
+      contentEditable={false}
+      onClick={discardEvents}
+      onPointerDown={discardEvents}
+      onMouseDown={discardEvents}
+      onDrop={discardEvents}
+    >
       {children}
     </div>
   );

@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { cssVar } from '../../primitives';
 import { Anchor } from '../../utils';
-import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
+import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 const styles = css({
   display: 'inline-block',
@@ -52,7 +52,7 @@ export const IconButton = ({
   onClick,
   href,
 }: IconButtonProps): ReturnType<FC> => {
-  const onButtonClick = useMouseEventNoEffect(onClick);
+  const onButtonClick = useEventNoEffect(onClick);
   return onClick ? (
     <button
       aria-roledescription={roleDescription}
