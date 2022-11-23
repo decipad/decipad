@@ -11,6 +11,7 @@ export const VoidBlock: FC<PropsWithChildren> = ({ children }) => {
       onPointerDown={discardEvents}
       onMouseDown={discardEvents}
       onDrop={discardEvents}
+      onKeyDown={discardEvents}
     >
       {children}
     </div>
