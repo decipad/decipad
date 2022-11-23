@@ -1,10 +1,10 @@
-import { ComponentProps } from 'react';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ComponentProps } from 'react';
 
-import { WorkspaceSwitcher } from './WorkspaceSwitcher';
+import { WorkspaceOptions } from './WorkspaceOptions';
 
-const props: ComponentProps<typeof WorkspaceSwitcher> = {
+const props: ComponentProps<typeof WorkspaceOptions> = {
   Heading: 'h1',
   activeWorkspace: {
     id: '42',
@@ -16,7 +16,7 @@ const props: ComponentProps<typeof WorkspaceSwitcher> = {
 
 it('shows the active workspace name', () => {
   const { getByText } = render(
-    <WorkspaceSwitcher
+    <WorkspaceOptions
       {...props}
       activeWorkspace={{ ...props.activeWorkspace, name: 'My WS' }}
     />
@@ -26,7 +26,7 @@ it('shows the active workspace name', () => {
 
 it('opens and closes a workspace menu', async () => {
   const { getByText, queryByText, getByTitle } = render(
-    <WorkspaceSwitcher
+    <WorkspaceOptions
       {...props}
       otherWorkspaces={[{ name: 'Other WS', id: '0', numberOfMembers: 1 }]}
     />

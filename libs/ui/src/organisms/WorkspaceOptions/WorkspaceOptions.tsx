@@ -28,10 +28,10 @@ const chevronStyles = css(
   }
 );
 
-type WorkspaceSwitcherProps = ComponentProps<typeof WorkspaceMenu>;
+type WorkspaceOptionsProps = ComponentProps<typeof WorkspaceMenu>;
 
-export const WorkspaceSwitcher = (
-  props: WorkspaceSwitcherProps
+export const WorkspaceOptions = (
+  props: WorkspaceOptionsProps
 ): ReturnType<FC> => {
   const [menuOpen, setMenuOpen] = useState(false);
 

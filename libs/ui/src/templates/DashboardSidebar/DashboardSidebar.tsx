@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
-import { WorkspaceNavigation, WorkspaceSwitcher } from '../../organisms';
+import { WorkspaceNavigation, WorkspaceOptions } from '../../organisms';
 import { smallestDesktop } from '../../primitives';
 import { dashboard } from '../../styles';
 
@@ -17,7 +17,13 @@ const dashboardSidebarStyles = css({
   },
 });
 
-type DashboardSidebarProps = ComponentProps<typeof WorkspaceSwitcher> & {
+const dashboardMainSidebarStyles = css({
+  display: 'grid',
+  gridTemplateColumns: '[workspaceselector] auto [action] 1fr',
+  columnGap: '20px',
+});
+
+type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> & {
   readonly onPointerEnter?: () => void;
 };
 
@@ -26,12 +32,20 @@ export const DashboardSidebar = ({
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
   return (
-    <div css={dashboardSidebarStyles} onPointerEnter={onPointerEnter}>
-      <div css={{ gridRow: 'navigation', display: 'grid' }}>
-        <WorkspaceNavigation {...props} />
-      </div>
-      <div css={{ gridRow: 'switcher', display: 'grid' }}>
-        <WorkspaceSwitcher {...props} />
+    <div css={dashboardMainSidebarStyles} onPointerEnter={onPointerEnter}>
+      <div css={{ gridColumn: 'workspaceselector', display: 'grid' }}></div>
+      <div
+        css={[
+          { gridColumn: 'action', display: 'grid' },
+          dashboardSidebarStyles,
+        ]}
+      >
+        <div css={{ gridRow: 'navigation', display: 'grid' }}>
+          <WorkspaceNavigation {...props} />
+        </div>
+        <div css={{ gridRow: 'switcher', display: 'grid' }}>
+          <WorkspaceOptions {...props} />
+        </div>
       </div>
     </div>
   );
