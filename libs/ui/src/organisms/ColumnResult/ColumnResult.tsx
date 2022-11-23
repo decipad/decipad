@@ -1,10 +1,7 @@
-import { FC, useMemo } from 'react';
+import { FC } from 'react';
 import { css } from '@emotion/react';
 import { useComputer } from '@decipad/react-contexts';
-import { SerializedType } from '@decipad/language';
-import { getDefined } from '@decipad/utils';
-import { OneResult } from 'libs/language/src/result';
-import { ResultColumn } from 'libs/language/src/interpreter/interpreter-types';
+import { unnestTableRows } from '@decipad/computer';
 import { cssVar, setCssVar } from '../../primitives';
 import { TableData } from '../../atoms';
 import { TableRow } from '../../molecules';
@@ -20,91 +17,72 @@ const rowLabelStyles = css(cellLeftPaddingStyles, {
   lineHeight: 1.2,
 });
 
-export const linearizeType = (type: SerializedType): SerializedType[] =>
-  type.kind === 'column' && type.cellType
-    ? [type, ...linearizeType(type.cellType)]
-    : [type];
-
-export const getDeepLengths = (value: OneResult): number[] =>
-  Array.isArray(value) ? [value.length, ...getDeepLengths(value[0])] : [];
-
-export function* getAllValuesInMatrix(value: ResultColumn) {
-  for (const row of value) {
-    if (Array.isArray(row)) {
-      yield* row;
-    } else {
-      yield row;
-    }
-  }
-}
-
 export const ColumnResult = ({
   type,
   value,
 }: CodeResultProps<'column'>): ReturnType<FC> => {
   const computer = useComputer();
 
-  const linearizedType = useMemo(() => {
-    const typeArray = linearizeType(type);
-    const tip = getDefined(typeArray.pop());
-    return [typeArray, tip] as const;
-  }, [type]);
+  const labels = computer.explainDimensions$.use({ type, value });
 
-  const labels = computer.results$.useWithSelector((results) =>
-    linearizedType[0].map((item) =>
-      item.kind === 'column' && item.indexedBy
-        ? results.indexLabels.get(item.indexedBy)
-        : undefined
-    )
-  );
-
-  const deepLengths = useMemo(() => {
-    const valueArray = getDeepLengths(value);
-    return valueArray;
-  }, [value]);
-
-  return (
+  return labels ? (
     <Table
       isReadOnly={true}
-      columnCount={linearizedType[0].length + 1}
+      columnCount={labels[0].dimensionLength}
       body={
         <>
-          {Array.from(getAllValuesInMatrix(value)).map((matrixValue, i) => (
-            <TableRow readOnly>
-              {linearizedType[0].map((_, index) => {
-                const lengthOfDimension: number = deepLengths[index + 1] ?? 1;
-                return i % lengthOfDimension === 0 ? (
-                  <TableData
-                    as="td"
-                    rowSpan={lengthOfDimension}
-                    showPlaceholder={false}
-                  >
-                    <span
-                      css={[
-                        css(table.getCellWrapperStyles(type.cellType)),
-                        // In case there is a nested dimension but no labels (ie. the nested dimension
-                        // will render in the first column), we need to give it some space from the row
-                        // number
-                        !labels && table.cellLeftPaddingStyles,
-                        rowLabelStyles,
-                      ]}
-                    >
-                      {labels[index]?.[
-                        (i / lengthOfDimension) % deepLengths[index]
-                      ] ?? null}
+          {Array.from(unnestTableRows(labels, { type, value })).map(
+            (matrixValue) => {
+              return (
+                <TableRow readOnly>
+                  {matrixValue.labelInfo.map((_, index) => {
+                    const restLabelInfo = matrixValue.labelInfo.slice(
+                      index + 1
+                    );
+                    const productOfRemainingLengths = restLabelInfo.reduce(
+                      (acc, { lengthAtThisDimension }) =>
+                        acc * lengthAtThisDimension,
+                      1
+                    );
+                    const indexesOfRemainingLengthsAreZero =
+                      restLabelInfo.every(
+                        ({ indexAtThisDimension }) => indexAtThisDimension === 0
+                      );
+                    return indexesOfRemainingLengthsAreZero ? (
+                      <TableData
+                        as="td"
+                        rowSpan={productOfRemainingLengths}
+                        showPlaceholder={false}
+                      >
+                        <span
+                          css={[
+                            css(table.getCellWrapperStyles(type.cellType)),
+                            // In case there is a nested dimension but no labels (ie. the nested dimension
+                            // will render in the first column), we need to give it some space from the row
+                            // number
+                            !labels && table.cellLeftPaddingStyles,
+                            rowLabelStyles,
+                          ]}
+                        >
+                          {_.label ?? _.indexAtThisDimension + 1}
+                        </span>
+                      </TableData>
+                    ) : null;
+                  })}
+                  <TableData as="td" showPlaceholder={false}>
+                    <span css={rowLabelStyles}>
+                      <CodeResult
+                        type={matrixValue.result.type}
+                        value={matrixValue.result.value}
+                      />
                     </span>
                   </TableData>
-                ) : null;
-              })}
-              <TableData as="td" showPlaceholder={false}>
-                <span css={rowLabelStyles}>
-                  <CodeResult type={linearizedType[1]} value={matrixValue} />
-                </span>
-              </TableData>
-            </TableRow>
-          ))}
+                </TableRow>
+              );
+            }
+          )}
         </>
       }
     />
-  );
+  ) : null;
 };

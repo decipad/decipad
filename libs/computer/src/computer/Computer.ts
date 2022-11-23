@@ -19,7 +19,7 @@ import {
   Unit,
   SerializedType,
   parseExpression,
-  isColumnLike,
+  deserializeType,
 } from '@decipad/language';
 import { anyMappingToMap, identity, zip } from '@decipad/utils';
 import { dequal } from 'dequal';
@@ -216,39 +216,29 @@ export class Computer {
    */
   explainDimensions$ = listenerHelper(
     this.results,
-    (results, blockId: string): DimensionExplanation[] | undefined => {
-      const atBlock = results.blockResults[blockId];
-      const symbol = this.getDefinedSymbolInBlock(blockId);
-      const type = this.computationRealm.inferContext.stack.get(symbol ?? '');
-      const value = this.computationRealm.interpreterRealm.stack.get(
-        symbol ?? ''
-      );
-      if (
-        atBlock?.type !== 'computer-result' ||
-        !symbol ||
-        !type ||
-        !value ||
-        !isColumnLike(value)
-      ) {
-        return undefined;
-      }
-
+    (
+      results,
+      result: Result.Result<'column'>
+    ): DimensionExplanation[] | undefined => {
       // We now have a column or matrix
 
-      const dimensions = linearizeType(type);
+      const getDeepLengths = (value: Result.OneResult): number[] =>
+        Array.isArray(value) ? [value.length, ...getDeepLengths(value[0])] : [];
+
+      const dimensions = linearizeType(deserializeType(result.type));
+
       dimensions.pop(); // remove tip
 
-      const valueDimensions = value.dimensions;
+      const deepLengths = getDeepLengths(result.value);
 
-      return zip(dimensions, valueDimensions).map(
-        ([type, { dimensionLength }]) => {
-          return {
-            indexedBy: type.indexedBy ?? undefined,
-            labels: results.indexLabels.get(type.indexedBy ?? ''),
-            dimensionLength,
-          };
-        }
-      );
+      return zip(dimensions, deepLengths).map(([type, dimensionLength]) => {
+        console.log({ type, dimensionLength });
+        return {
+          indexedBy: type.indexedBy ?? undefined,
+          labels: results.indexLabels.get(type.indexedBy ?? ''),
+          dimensionLength,
+        };
+      });
     }
   );
 
