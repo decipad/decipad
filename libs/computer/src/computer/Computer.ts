@@ -19,10 +19,12 @@ import {
   Unit,
   SerializedType,
   parseExpression,
+  isColumnLike,
 } from '@decipad/language';
-import { anyMappingToMap, identity } from '@decipad/utils';
+import { anyMappingToMap, identity, zip } from '@decipad/utils';
 import { dequal } from 'dequal';
 import produce from 'immer';
+import { linearizeType } from 'libs/language/src/dimtools/common';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
   combineLatestWith,
@@ -55,6 +57,12 @@ import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
+
+export interface DimensionExplanation {
+  indexedBy: string | undefined;
+  labels: readonly string[] | undefined;
+  dimensionLength: number;
+}
 
 interface ComputerOpts {
   requestDebounceMs: number;
@@ -199,6 +207,49 @@ export class Computer {
 
   getFunctionDefinition$ = listenerHelper(this.results, (_, funcName: string) =>
     this.getFunctionDefinition(funcName)
+  );
+
+  /**
+   * Finds a Column, and identifies its 1 or more dimensions in an array.
+   *
+   * The array contains how many values each dimension has.
+   */
+  explainDimensions$ = listenerHelper(
+    this.results,
+    (results, blockId: string): DimensionExplanation[] | undefined => {
+      const atBlock = results.blockResults[blockId];
+      const symbol = this.getDefinedSymbolInBlock(blockId);
+      const type = this.computationRealm.inferContext.stack.get(symbol ?? '');
+      const value = this.computationRealm.interpreterRealm.stack.get(
+        symbol ?? ''
+      );
+      if (
+        atBlock?.type !== 'computer-result' ||
+        !symbol ||
+        !type ||
+        !value ||
+        !isColumnLike(value)
+      ) {
+        return undefined;
+      }
+
+      // We now have a column or matrix
+
+      const dimensions = linearizeType(type);
+      dimensions.pop(); // remove tip
+
+      const valueDimensions = value.dimensions;
+
+      return zip(dimensions, valueDimensions).map(
+        ([type, { dimensionLength }]) => {
+          return {
+            indexedBy: type.indexedBy ?? undefined,
+            labels: results.indexLabels.get(type.indexedBy ?? ''),
+            dimensionLength,
+          };
+        }
+      );
+    }
   );
 
   expressionResultFromText$(decilang: string) {
