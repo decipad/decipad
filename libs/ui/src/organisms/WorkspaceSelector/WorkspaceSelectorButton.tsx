@@ -18,7 +18,7 @@ export const WorkspaceButtonSelector = ({
   onClickWorkspace = noop,
 }: WorkspaceSelectorButtonProps): ReturnType<FC> => {
   return (
-    <div>
+    <div css={workspaceButtonWrapperStyles}>
       <span css={workspaceIsSelectedStyles} />
       <button
         onClick={useMouseEventNoEffect(
@@ -42,10 +42,22 @@ export const WorkspaceButtonSelector = ({
 
 const workspaceIsSelectedStyles = css({
   position: 'absolute',
-  left: '3px',
+  left: '-8px',
+  top: '0',
   width: '4px',
-  height: '30px',
+  height: '38px',
   borderRadius: '2px',
   transform: 'translateY(2px)',
   backgroundColor: cssVar('droplineColor'),
+});
+
+const workspaceButtonWrapperStyles = css({
+  position: 'relative',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '40px',
+  height: '40px',
+  cursor: 'pointer',
 });

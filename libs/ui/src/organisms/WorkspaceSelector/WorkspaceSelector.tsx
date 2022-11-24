@@ -86,4 +86,5 @@ const workspaceSelectorStyles = css({
 
 const workspaceAvatars = css({
   cursor: 'pointer',
+  display: 'flex',
 });
