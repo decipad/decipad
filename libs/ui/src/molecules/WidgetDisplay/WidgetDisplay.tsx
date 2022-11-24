@@ -10,7 +10,7 @@ const mainStyles = (readOnly: boolean, selected: boolean) =>
     borderRadius: 8,
     padding: '0px 6px 0px 8px',
     fontSize: 24,
-    minHeight: 44,
+    minHeight: 40,
     height: '100%',
     display: 'flex',
     justifyContent: 'space-between',

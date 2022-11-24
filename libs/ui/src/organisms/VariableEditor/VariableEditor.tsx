@@ -52,7 +52,6 @@ const wrapperStyles = ({ variant }: Variant, color: string) =>
 const widgetWrapperStyles = css({
   alignItems: 'center',
   display: 'grid',
-  gap: '5px',
   padding: '6px 6px 10px',
 });
 

@@ -18,6 +18,8 @@ const baseWrapperStyles = css({
   width: '100%',
   display: 'grid',
   overflow: 'hidden',
+  alignItems: 'center',
+  minHeight: '40px',
 });
 
 const expressionInputStyles = css({
@@ -26,6 +28,8 @@ const expressionInputStyles = css({
   minWidth: 0,
   padding: '0 8px',
   fontSize: '24px',
+  minHeight: '40px',
+  alignItems: 'center',
   ':hover': {
     backgroundColor: cssVar('highlightColor'),
   },

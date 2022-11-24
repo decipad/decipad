@@ -3,7 +3,7 @@ import { formatResultPreview } from '@decipad/format';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { ArrowOutlined, Caret } from '../../icons';
-import { cssVar, p14Regular, p32Medium } from '../../primitives';
+import { cssVar, p14Regular, p24Medium } from '../../primitives';
 import {
   AutoCompleteMenu,
   Identifier,
@@ -22,12 +22,13 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
     borderRadius: 8,
     padding: '0px 6px 0px 8px',
     fontSize: 24,
-    minHeight: 44,
+    minHeight: 40,
     height: '100%',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     transition: 'all 0.2s ease-in-out',
+    marginTop: '4px',
     ...(selected && { backgroundColor: cssVar('highlightColor') }),
     ...(!readOnly && {
       border: `1px solid ${cssVar('strongerHighlightColor')}`,
@@ -102,7 +103,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
       >
         <span
           css={[
-            p32Medium,
+            p24Medium,
             !lineResult?.result && { color: cssVar('weakerTextColor') },
           ]}
         >

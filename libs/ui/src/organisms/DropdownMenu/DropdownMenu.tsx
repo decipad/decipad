@@ -11,7 +11,7 @@ const styles = css({
   flexDirection: 'column',
   alignItems: 'flex-start',
   overflowX: 'hidden',
-  top: '50px',
+  top: '48px',
   left: 0,
   userSelect: 'none',
 
