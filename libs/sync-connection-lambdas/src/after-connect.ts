@@ -20,11 +20,20 @@ export async function afterConnect({
   }
   const resource = getDefined(conn.room, 'no room in connection');
   const doc = new YDoc();
+  if (conn.client_id) {
+    doc.clientID = conn.client_id;
+  }
+
+  const user = await data.users.get({ id: getDefined(conn.user_id) });
+  if (!user) {
+    return { statusCode: 410 };
+  }
+
   const persistence = new DynamodbPersistence(resource, doc);
   const comms = new LambdaWebsocketProvider(resource, connectionId, doc);
   await persistence.flush();
 
-  await comms.onOpen();
+  await comms.onOpen(user);
 
   await comms.flush();
   await persistence.flush();

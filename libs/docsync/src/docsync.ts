@@ -1,6 +1,5 @@
 import { fetch } from '@decipad/fetch';
 import { SyncElement, withCursor, withYjs } from '@decipad/slate-yjs';
-import { getDefined } from '@decipad/utils';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import {
   TWebSocketProvider,
@@ -46,8 +45,10 @@ async function fetchToken(): Promise<string> {
   return resp?.text();
 }
 
-async function wsAddress(docId: string): Promise<string> {
-  return `${await (await fetch('/api/ws'))?.text()}?doc=${docId}`;
+async function wsAddress(docId: string, clientID: string): Promise<string> {
+  return `${await (await fetch('/api/ws'))?.text()}?doc=${encodeURIComponent(
+    docId
+  )}&clientID=${encodeURIComponent(clientID)}`;
 }
 
 export function createDocSyncEditor(
@@ -77,7 +78,9 @@ export function createDocSyncEditor(
 
   const beforeConnect = async (provider: TWebSocketProvider) => {
     try {
-      provider.serverUrl = connectionParams?.url || (await wsAddress(docId));
+      provider.serverUrl =
+        connectionParams?.url ||
+        (await wsAddress(docId, doc.clientID.toString()));
       provider.protocol = authSecret || getToken() || (await fetchToken());
     } catch (err) {
       // eslint-disable-next-line no-console
@@ -133,7 +136,7 @@ export function createDocSyncEditor(
   });
 
   // Cursor editor
-  const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
+  const cursorEditor = withCursor(yjsEditor, awareness);
 
   const { normalizeNode } = cursorEditor;
   cursorEditor.normalizeNode = (entry) =>

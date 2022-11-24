@@ -32,12 +32,21 @@ function secretFromAny(authResults: AuthResult[]): string | undefined {
   return authResults.find((result) => !!result.secret)?.secret;
 }
 
-export async function onConnect(
-  connId: string,
-  resource: string,
-  versionName: string,
-  auth: AuthResult[]
-): Promise<void> {
+interface OnConnectProps {
+  connId: string;
+  clientID: number;
+  resource: string;
+  versionName: string;
+  auth: AuthResult[];
+}
+
+export async function onConnect({
+  connId,
+  clientID,
+  resource,
+  versionName,
+  auth,
+}: OnConnectProps): Promise<void> {
   let permissionTypes: PermissionType[];
   if (
     !auth.length &&
@@ -62,6 +71,7 @@ export async function onConnect(
   await data.connections.put({
     id: connId,
     user_id: userFromAny(auth)?.id,
+    client_id: clientID,
     room: resource,
     authorizationType: maximumPermissionIn(permissionTypes),
     secret: secretFromAny(auth),

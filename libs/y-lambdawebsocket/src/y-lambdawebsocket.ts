@@ -11,6 +11,7 @@ import arc from '@architect/functions';
 import tables from '@decipad/tables';
 import { fnQueue } from '@decipad/fnqueue';
 import { noop } from '@decipad/utils';
+import { UserRecord } from '@decipad/backendtypes';
 
 interface Options {
   awareness?: awarenessProtocol.Awareness;
@@ -301,7 +302,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
     });
   }
 
-  onOpen(): void {
+  onOpen(user: UserRecord): void {
     this.mux.push(async () => {
       this.emit('status', [
         {
@@ -319,9 +320,20 @@ export class LambdaWebsocketProvider extends Observable<string> {
         encoding.writeVarUint(encoderAwarenessState, messageAwareness);
         encoding.writeVarUint8Array(
           encoderAwarenessState,
-          awarenessProtocol.encodeAwarenessUpdate(this.awareness, [
-            this.doc.clientID,
-          ])
+          awarenessProtocol.encodeAwarenessUpdate(
+            this.awareness,
+            [this.doc.clientID],
+            new Map([
+              [
+                this.doc.clientID,
+                {
+                  id: user.id,
+                  name: user.name,
+                  email: user.email,
+                },
+              ],
+            ])
+          )
         );
         await this.send(encoding.toUint8Array(encoderAwarenessState));
       }
@@ -332,7 +344,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
     awarenessProtocol.removeAwarenessStates(
       this.awareness,
       Array.from(this.awareness.getStates().keys()).filter(
-        (client) => client !== this.doc.clientID
+        (client) => client === this.doc.clientID
       ),
       this
     );

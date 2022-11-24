@@ -88,14 +88,27 @@ async function maybeStoreMessage(
   }
 }
 
-async function processMessage(
-  resource: string,
-  message: Uint8Array,
-  connId: string,
-  version: string | undefined,
-  readOnly: boolean
-): Promise<void> {
+interface ProcessMessageProps {
+  resource: string;
+  message: Uint8Array;
+  connId: string;
+  clientId?: number;
+  version: string | undefined;
+  readOnly: boolean;
+}
+
+async function processMessage({
+  resource,
+  message,
+  connId,
+  clientId,
+  version,
+  readOnly,
+}: ProcessMessageProps): Promise<void> {
   const doc = new YDoc();
+  if (clientId && !Number.isNaN(clientId)) {
+    doc.clientID = clientId;
+  }
   const persistence = new DynamodbPersistence(resource, doc, version, readOnly);
   const comms = new LambdaWebsocketProvider(resource, connId, doc);
   await persistence.flush();
@@ -138,7 +151,14 @@ export async function _onMessage(
 
   const resource = getDefined(conn.room, 'no room in connection');
   const ops = [
-    processMessage(resource, message, connId, conn.versionName, !!canRead),
+    processMessage({
+      resource,
+      message,
+      connId,
+      clientId: conn.client_id,
+      version: conn.versionName,
+      readOnly: !!canRead,
+    }),
   ];
   if (canWrite) {
     ops.push(broadcast(resource, message, connId));
