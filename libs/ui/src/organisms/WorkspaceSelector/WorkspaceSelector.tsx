@@ -96,6 +96,7 @@ const createWorkspaceButton = css({
   alignItems: 'center',
   justifyContent: 'center',
   '& button': {
-    width: '32px',
+    width: '34px',
+    height: '34px',
   },
 });

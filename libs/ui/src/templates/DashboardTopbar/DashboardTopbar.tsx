@@ -4,10 +4,10 @@ import { ComponentProps, useCallback, useState } from 'react';
 import { Button } from '../../atoms';
 import { AccountAvatar, NotebookListHeader } from '../../molecules';
 import { AccountMenu } from '../../organisms';
-import { cssVar, smallScreenQuery } from '../../primitives';
+import { smallScreenQuery } from '../../primitives';
 import { dashboard, notebookList } from '../../styles';
 
-const styles = css({
+const dashboardTopbarWrapperStyles = css({
   padding: `
     ${dashboard.topPadding}
     ${notebookList.horizontalPadding}
@@ -26,9 +26,7 @@ const leftStyles = css({
   display: 'grid',
   alignItems: 'end',
   [smallScreenQuery]: {
-    backgroundColor: cssVar('highlightColor'),
     padding: '16px 16.5px',
-    boxShadow: `0px 0px 0px 12px ${cssVar('highlightColor')}`,
     borderRadius: '6px',
   },
 });
@@ -71,7 +69,7 @@ export const DashboardTopbar = ({
   const toggleMenuOpen = useCallback(() => setMenuOpen((o) => !o), []);
 
   return (
-    <div css={styles} onPointerEnter={onPointerEnter}>
+    <div css={dashboardTopbarWrapperStyles} onPointerEnter={onPointerEnter}>
       <div css={leftStyles}>
         <NotebookListHeader
           Heading="h1"

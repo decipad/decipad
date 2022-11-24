@@ -44,7 +44,6 @@ export const WorkspaceMenu = ({
   allWorkspaces,
   onCreateWorkspace = noop,
   onEditWorkspace = noop,
-  onClickWorkspace = noop,
 }: WorkspaceMenuProps): ReturnType<FC> => {
   return (
     <nav css={styles}>

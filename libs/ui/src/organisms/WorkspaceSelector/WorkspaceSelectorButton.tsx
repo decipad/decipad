@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback } from 'react';
 import { Avatar } from '../../atoms';
 import { WorkspaceItem } from '../../molecules';
-import { cssVar } from '../../primitives';
+import { cssVar, smallScreenQuery } from '../../primitives';
 import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
 interface WorkspaceSelectorButtonProps {
@@ -19,7 +19,12 @@ export const WorkspaceButtonSelector = ({
 }: WorkspaceSelectorButtonProps): ReturnType<FC> => {
   return (
     <div css={workspaceButtonWrapperStyles}>
-      <span css={workspaceIsSelectedStyles} />
+      <span
+        css={
+          thisWorkspace.name === activeWorkspace.name &&
+          workspaceIsSelectedStyles
+        }
+      />
       <button
         onClick={useMouseEventNoEffect(
           useCallback(() => {
@@ -29,12 +34,7 @@ export const WorkspaceButtonSelector = ({
           }, [thisWorkspace.id, onClickWorkspace])
         )}
       >
-        <Avatar
-          name={thisWorkspace.name}
-          cursor={'pointer'}
-          greyedOut={thisWorkspace.name !== activeWorkspace.name}
-          roundedSquare
-        />
+        <Avatar name={thisWorkspace.name} cursor={'pointer'} roundedSquare />
       </button>
     </div>
   );
@@ -49,6 +49,13 @@ const workspaceIsSelectedStyles = css({
   borderRadius: '2px',
   transform: 'translateY(2px)',
   backgroundColor: cssVar('droplineColor'),
+  [smallScreenQuery]: {
+    left: 0,
+    top: '-10px',
+    height: '4px',
+    width: '30px',
+    transform: 'translateX(2px)',
+  },
 });
 
 const workspaceButtonWrapperStyles = css({
