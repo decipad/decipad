@@ -20,11 +20,11 @@ import {
   SerializedType,
   parseExpression,
   deserializeType,
+  linearizeType,
 } from '@decipad/language';
 import { anyMappingToMap, identity, zip } from '@decipad/utils';
 import { dequal } from 'dequal';
 import produce from 'immer';
-import { linearizeType } from 'libs/language/src/dimtools/common';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
   combineLatestWith,
