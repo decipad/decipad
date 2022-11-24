@@ -13,7 +13,7 @@ import { AvailableSwatchColor, baseSwatches } from '../../utils';
 
 const thumbBorderWidth = 1.28;
 const thumbSize = 16;
-const trackHeight = 2;
+const trackHeight = 3;
 
 const sliderWrapperStyles = css({
   padding: `calc(${thumbSize}px / 2 / 2) 7px`,

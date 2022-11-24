@@ -18,7 +18,7 @@ import {
 import { VariableEditorMenu } from '..';
 import { AvailableSwatchColor, baseSwatches, getTypeIcon } from '../../utils';
 
-const leftBarSize = 3;
+const leftBarSize = 2;
 const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 type Variant = Pick<ComponentProps<typeof VariableEditorMenu>, 'variant'>;
