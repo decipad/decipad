@@ -11,13 +11,17 @@ import {
 } from '../../primitives';
 import { AvailableSwatchColor, baseSwatches } from '../../utils';
 
-const thumbBorderWidth = 1;
+const thumbBorderWidth = 1.22;
 const thumbSize = 16;
 const trackHeight = 4;
 
 const sliderWrapperStyles = css({
   padding: `calc(${thumbSize}px / 2 / 2) 7px`,
   width: '100%', // Specific width is required for Firefox.
+  position: 'absolute',
+  marginTop: '-8px',
+  height: '0px',
+  gap: '0px',
 });
 
 const sliderStyles = css({
@@ -46,14 +50,14 @@ const rangeStyles = css({
 
 const thumbStyles = css({
   all: 'unset',
-  boxShadow: `0px 2px 20px ${transparency(grey700, 0.04)},
+  boxShadow: `0px 2px 20px ${transparency(grey700, 0.06)},
   0px 2px 8px ${transparency(offBlack, 0.02)}`,
 
   border: `${thumbBorderWidth}px solid ${cssVar('strongerHighlightColor')}`,
   borderRadius: '8px',
 
-  height: `${thumbSize}px`,
-  width: `${thumbSize}px`,
+  height: `10px`,
+  width: `20px`,
 
   backgroundColor: cssVar('backgroundColor'),
 

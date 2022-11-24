@@ -222,7 +222,7 @@ export const VariableEditor = ({
             onChangeValue={onChangeValue}
             focused={selected}
           >
-            <div css={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <div css={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
               {childrenArray.slice(1)}
             </div>
           </CellEditor>
