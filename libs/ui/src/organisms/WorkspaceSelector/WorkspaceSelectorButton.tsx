@@ -43,9 +43,9 @@ export const WorkspaceButtonSelector = ({
 const workspaceIsSelectedStyles = css({
   position: 'absolute',
   left: '-8px',
-  top: '0',
+  top: '-2px',
   width: '4px',
-  height: '38px',
+  height: '34px',
   borderRadius: '2px',
   transform: 'translateY(2px)',
   backgroundColor: cssVar('droplineColor'),
@@ -57,7 +57,7 @@ const workspaceButtonWrapperStyles = css({
   flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
-  width: '40px',
-  height: '40px',
+  width: '34px',
+  height: '34px',
   cursor: 'pointer',
 });

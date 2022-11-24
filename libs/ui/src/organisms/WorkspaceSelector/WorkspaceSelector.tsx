@@ -55,9 +55,11 @@ export const WorkspaceSelector = ({
           side="right"
           variant="small"
           trigger={
-            <IconButton roundedSquare onClick={onCreateWorkspace}>
-              <Create />
-            </IconButton>
+            <div css={createWorkspaceButton}>
+              <IconButton roundedSquare onClick={onCreateWorkspace}>
+                <Create />
+              </IconButton>
+            </div>
           }
         >
           Create a new workspace
@@ -87,4 +89,13 @@ const workspaceSelectorStyles = css({
 const workspaceAvatars = css({
   cursor: 'pointer',
   display: 'flex',
+});
+
+const createWorkspaceButton = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  '& button': {
+    width: '32px',
+  },
 });
