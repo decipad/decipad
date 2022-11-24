@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ELEMENT_DROPDOWN,
   PlateComponent,
@@ -7,20 +7,91 @@ import {
 import { useElementMutatorCallback, useNodePath } from '@decipad/editor-utils';
 import { DropdownMenu, SelectItems, WidgetDisplay } from '@decipad/ui';
 import { getNodeString, insertText } from '@udecode/plate';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
+import { Result, SerializedTypeKind } from '@decipad/computer';
+import { formatResultPreview } from '@decipad/format';
+
+type Col = {
+  name: string;
+  type: SerializedTypeKind;
+  colValues: Result.Result[];
+};
+
+type TableColumns = {
+  tableName: string;
+  columns: Col[];
+};
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_DROPDOWN) {
     throw new Error('Dropdown is meant to render dropdown element');
   }
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [selectedCol, setSelectedCol] = useState<string | null>(null);
 
   const selected = getNodeString(element);
-  const dropdownIds: SelectItems[] = element.options.map((n) => ({
-    item: n,
-    focused: selected === n,
-    editing: false,
-  }));
+
+  const computer = useComputer();
+  const tables: TableColumns[] = [];
+  computer.results$.useWithSelector(({ blockResults }) => {
+    Object.values(blockResults).forEach((b) => {
+      if (!b.result) return;
+
+      if (b.result.type.kind === 'table') {
+        const newEntry: TableColumns = {
+          tableName: b.result.type.indexName || '',
+          columns: b.result.type.columnNames.map((c, i) => ({
+            name: c,
+            colValues: [],
+            type: b.result.type.columnTypes[i].kind,
+          })),
+        };
+        newEntry.columns = newEntry.columns.map((c, index) => ({
+          colValues: [...b.result.value[index]],
+          name: `${newEntry.tableName}.${c.name}`,
+          type: c.type,
+        }));
+
+        tables.push(newEntry);
+      }
+    });
+  });
+
+  const tableNames = tables
+    .flatMap((t) => t.columns.map((c) => c.name))
+    .map((t) => ({
+      name: t,
+      selected: false,
+    }));
+
+  const getThing = (): SelectItems[] => {
+    if (selectedCol) {
+      const splitName = selectedCol.split('.');
+      if (splitName.length !== 2) return [];
+
+      const table = tables.find((t) => t.tableName === splitName[0]);
+      if (!table) return [];
+
+      const col = table.columns.find((c) => c.name === selectedCol);
+      if (!col) return [];
+
+      return col.colValues.map((v) => ({
+        item: formatResultPreview({ type: { kind: col.type }, value: v }),
+        focused: false,
+        editing: false,
+      }));
+    }
+    return [];
+  };
+
+  const dropdownIds: SelectItems[] = [
+    ...element.options.map((n) => ({
+      item: n,
+      focused: selected === n,
+      editing: false,
+    })),
+    ...getThing(),
+  ];
 
   const editor = useTPlateEditorRef();
   const path = useNodePath(element);
@@ -93,6 +164,8 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
       </WidgetDisplay>
       <DropdownMenu
         open={dropdownOpen}
+        columns={tableNames}
+        setColumn={setSelectedCol}
         isReadOnly={readOnly}
         items={dropdownIds}
         addOption={addOption}

@@ -2,6 +2,7 @@ import { FC, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { useWindowListener } from '@decipad/react-utils';
+import { Result } from '@decipad/computer';
 import { cssVar, p14Medium } from '../../primitives';
 import { Edit, Trash } from '../../icons';
 import { DropdownOption } from '../../molecules';
@@ -41,6 +42,7 @@ const iconStyles = css({
 
 export interface SelectItems {
   item: string;
+  itemValue?: Result.Result;
   focused: boolean;
   editing: boolean;
   icon?: ReactNode;

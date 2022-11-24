@@ -66,7 +66,9 @@ const hotKeyStyle = css({
 interface DropdownMenuProps {
   readonly open: boolean;
   readonly isReadOnly: boolean;
+  readonly columns: Array<{ selected: boolean; name: string }>;
   readonly items: Array<SelectItems>;
+  readonly setColumn: (a: string) => void;
   readonly addOption: (a: string) => void;
   readonly removeOption: (a: string) => void;
   readonly editOptions: (a: string, b: string) => void;
@@ -78,11 +80,13 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   open,
   isReadOnly,
   items,
+  columns,
   addOption,
   removeOption,
   editOptions,
   onExecute,
   dropdownOpen,
+  setColumn,
 }) => {
   const ref = useRef<HTMLInputElement>(null);
 
@@ -153,6 +157,17 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           },
         ]}
       >
+        {columns.map((item) => (
+          <SelectItem
+            key={item.name}
+            item={{ item: item.name, focused: false, editing: false }}
+            focused={false}
+            onSelect={() => setColumn(item.name)}
+            removeOption={() => {}}
+            editOption={() => {}}
+          />
+        ))}
+        <div css={{ width: '100%', height: 4, backgroundColor: 'red' }} />
         {items.map((item, index) => (
           <SelectItem
             key={item.item}
