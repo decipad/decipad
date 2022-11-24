@@ -42,7 +42,7 @@ export const WorkspaceButtonSelector = ({
 
 const workspaceIsSelectedStyles = css({
   position: 'absolute',
-  left: '-8px',
+  left: '-10px',
   top: '-2px',
   width: '4px',
   height: '34px',

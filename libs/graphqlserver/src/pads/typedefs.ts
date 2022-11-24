@@ -62,17 +62,9 @@ export default gql`
     version: String
   }
 
-  input PadQueryFilterInput {
-    archived: Boolean!
-  }
-
   extend type Query {
     getPadById(id: ID!, snapshotName: String): Pad
-    pads(
-      workspaceId: ID!
-      page: PageInput!
-      filter: PadQueryFilterInput
-    ): PagedPadResult!
+    pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
   }
 
   extend type Mutation {

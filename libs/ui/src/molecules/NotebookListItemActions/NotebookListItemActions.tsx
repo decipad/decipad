@@ -8,7 +8,7 @@ import {
   ColorStatus,
   TColorStatus,
 } from '../../atoms/ColorStatus/ColorStatus';
-import { Archive, Calendar, Copy, Download } from '../../icons';
+import { Archive, Calendar, Copy, Download, Trash } from '../../icons';
 import { cssVar, p12Medium, p14Medium } from '../../primitives';
 import { card } from '../../styles';
 
@@ -57,6 +57,7 @@ const creationDateStyles = css(p12Medium, {
 interface NotebookListItemActionsProps {
   readonly href: string;
   readonly status?: TColorStatus;
+  readonly archivePage?: boolean;
 
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
@@ -75,6 +76,7 @@ export const NotebookListItemActions = ({
   onChangeStatus = noop,
   toggleActionsOpen = noop,
   creationDate,
+  archivePage,
 }: NotebookListItemActionsProps): ReturnType<React.FC> => {
   const currentStatus = status;
 
@@ -122,9 +124,9 @@ export const NotebookListItemActions = ({
             css={css({ display: 'inline-flex', gap: '5px' })}
           >
             <span css={css({ height: '20px', width: '20px' })}>
-              <Archive />
+              {archivePage ? <Trash /> : <Archive />}
             </span>
-            Archive
+            {archivePage ? 'Delete' : 'Archive'}
           </button>
         </li>
         {isFlagEnabled('DASHBOARD_STATUS')

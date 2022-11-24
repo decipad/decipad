@@ -3,7 +3,9 @@ import { css } from '@emotion/react';
 import { ComponentProps, lazy, Suspense, useState } from 'react';
 import { Divider } from '../../atoms';
 import { TColorStatus } from '../../atoms/ColorStatus/ColorStatus';
+import { Generic } from '../../icons';
 import {
+  DashboardDialogCTA,
   DragAndDropImportNotebook,
   EmptyWorkspaceCta,
   NotebookListItem,
@@ -49,6 +51,7 @@ type NotebookListProps = {
   readonly onPointerEnter?: () => void;
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> & {
     readonly Heading: 'h1';
+    readonly archivePage: boolean;
   };
 
 const listHeadingStyles = css(p15Medium, {
@@ -63,6 +66,7 @@ export const NotebookList = ({
   onDelete = noop,
   showCTA = false,
   onCTADismiss = noop,
+  archivePage = false,
 
   onImport,
 
@@ -108,6 +112,7 @@ export const NotebookList = ({
                     }
                     onDuplicate={() => onDuplicate(id)}
                     onDelete={() => onDelete(id)}
+                    archivePage={archivePage}
                     onExport={notebook.onExport}
                     onChangeStatus={(status: TColorStatus) => {
                       onChangeStatus(id, status as TColorStatus);
@@ -117,9 +122,19 @@ export const NotebookList = ({
               ))}
             </ol>
           </div>
-        ) : (
+        ) : !archivePage ? (
           <div css={emptywRapperStyles}>
             <EmptyWorkspaceCta onCreateNotebook={onCreateNotebook} />
+          </div>
+        ) : (
+          <div css={emptywRapperStyles}>
+            <DashboardDialogCTA
+              icon={<Generic />}
+              primaryText={'No archived notebooks'}
+              secondaryText={
+                'When you archive your notebooks they stay here until you delete them'
+              }
+            />
           </div>
         )}
       </DragAndDropImportNotebook>

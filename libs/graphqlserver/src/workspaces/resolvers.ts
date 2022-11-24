@@ -211,17 +211,13 @@ export default {
 
     async pads(
       workspace: Workspace,
-      {
-        page,
-        filters = {},
-      }: { page: PageInput; filters?: { archived?: boolean } },
+      { page }: { page: PageInput },
       context: GraphqlContext
     ): Promise<PagedResult<PadRecord>> {
       const notebooks = await getNotebooks({
         user: loadUser(context),
         workspaceId: workspace.id,
         page,
-        filters,
       });
       return notebooks;
     },

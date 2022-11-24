@@ -6,7 +6,6 @@ interface GetNotebooksProps {
   user?: User;
   workspaceId: string;
   page: PageInput;
-  filters: { archived?: boolean };
 }
 
 const outputPad = (pad: PadRecord): PadRecord => {
@@ -20,12 +19,10 @@ export const getNotebooks = async ({
   user,
   workspaceId,
   page,
-  filters,
 }: GetNotebooksProps): Promise<PagedResult<PadRecord>> => {
   const data = await tables();
 
   const filterExpression = 'parent_resource_uri = :parent_resource_uri';
-  const archived = !filters.archived;
 
   const query = {
     IndexName: 'byUserId',
@@ -60,12 +57,7 @@ export const getNotebooks = async ({
     items = items.concat(sliceItems);
   }
 
-  const sortedItems = items
-    // this breaks pagination
-    .filter((i) => {
-      return i.archived !== archived;
-    })
-    .sort(byDesc('createdAt'));
+  const sortedItems = items.sort(byDesc('createdAt'));
 
   return {
     ...paged,

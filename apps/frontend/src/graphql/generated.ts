@@ -902,7 +902,7 @@ export const DashboardWorkspaceFragmentDoc = gql`
     fragment DashboardWorkspace on Workspace {
   id
   name
-  pads(page: {maxItems: 10000}, filter: {archived: false}) {
+  pads(page: {maxItems: 10000}) {
     items {
       ...WorkspaceNotebook
     }

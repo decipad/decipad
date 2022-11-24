@@ -21,6 +21,7 @@ import { loadNotebooks } from '../../App';
 import {
   useCreateNotebookMutation,
   useCreateWorkspaceMutation,
+  useDeleteNotebookMutation,
   useDeleteWorkspaceMutation,
   useDuplicateNotebookMutation,
   useGetWorkspacesQuery,
@@ -61,10 +62,13 @@ const Workspace: FC = () => {
   const { '*': subpath } = useParams();
   const { data: session } = useSession();
   const toast = useToast();
+
+  const inSearchOfArchived = subpath === 'archived';
   const [result] = useGetWorkspacesQuery();
 
   const createNotebook = useCreateNotebookMutation()[1];
   const deleteNotebook = useUpdateNotebookArchiveMutation()[1]; // soft delete
+  const finalDeleteNotenook = useDeleteNotebookMutation()[1];
   const duplicateNotebook = useDuplicateNotebookMutation()[1];
   const importNotebook = useImportNotebookMutation()[1];
   const createWorkspace = useCreateWorkspaceMutation()[1];
@@ -92,30 +96,42 @@ const Workspace: FC = () => {
     () => workspaceData?.workspaces.find((w) => w.id === workspaceId),
     [workspaceData?.workspaces, workspaceId]
   );
+
+  const allNotebooks = useMemo(
+    () =>
+      sortBy(
+        currentWorkspace?.pads?.items,
+        (item) => -Date.parse(item.createdAt)
+      )
+        .filter((notebook) => {
+          console.log(notebook);
+          return inSearchOfArchived
+            ? notebook.archived === true
+            : notebook.archived !== true;
+        })
+        .map((notebook) => {
+          const { icon = 'Rocket', iconColor = 'Catskill' } =
+            parseIconColorFromIdentifier(notebook?.icon);
+          const status: string = notebook?.status || 'No Status';
+
+          return {
+            ...notebook,
+            icon,
+            iconColor,
+            status: status as TColorStatus,
+            onExport: exportNotebook(notebook.id),
+            creationDate: new Date(notebook.createdAt),
+          };
+        }),
+    [inSearchOfArchived, currentWorkspace?.pads?.items]
+  );
+
   if (!currentWorkspace || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
   }
 
   const currentWorkspaceRoute = workspaces({}).workspace({
     workspaceId,
-  });
-
-  const allNotebooks = sortBy(
-    currentWorkspace?.pads?.items,
-    (item) => -Date.parse(item.createdAt)
-  ).map((notebook) => {
-    const { icon = 'Rocket', iconColor = 'Catskill' } =
-      parseIconColorFromIdentifier(notebook?.icon);
-    const status: string = notebook?.status || 'No Status';
-
-    return {
-      ...notebook,
-      icon,
-      iconColor,
-      status: status as TColorStatus,
-      onExport: exportNotebook(notebook.id),
-      creationDate: new Date(notebook.createdAt),
-    };
   });
 
   const handleCreateNotebook = async () => {
@@ -183,7 +199,7 @@ const Workspace: FC = () => {
       <Topbar
         name={session.user.name || 'Me'}
         email={session.user.email || 'me@example.com'}
-        numberOfNotebooks={currentWorkspace.pads.items.length}
+        numberOfNotebooks={allNotebooks.length}
         onCreateNotebook={handleCreateNotebook}
         onLogout={signoutCallback}
         onPointerEnter={loadNotebooks}
@@ -199,16 +215,16 @@ const Workspace: FC = () => {
     >
       <NotebookList
         Heading="h1"
-        notebooks={
-          subpath === 'archived' ? allNotebooks : allNotebooks // insert graphql query here
-        }
+        notebooks={allNotebooks}
+        archivePage={inSearchOfArchived}
         onCreateNotebook={handleCreateNotebook}
-        onDelete={(id) =>
-          deleteNotebook({ id }).catch((err) => {
+        onDelete={(id) => {
+          const fn = inSearchOfArchived ? finalDeleteNotenook : deleteNotebook;
+          return fn({ id }).catch((err) => {
             console.error('Failed to archive notebook. Error:', err);
             toast('Failed to archive notebook.', 'error');
-          })
-        }
+          });
+        }}
         onDuplicate={(id) =>
           duplicateNotebook({
             id,
@@ -249,7 +265,7 @@ const Workspace: FC = () => {
             <Dashboard
               sidebar={sidebarWrapper}
               topbar={topBarWrapper}
-              notebookList={<p>aaaa</p>}
+              notebookList={notebookListWrapper}
             />
             <Outlet />
           </LazyRoute>
