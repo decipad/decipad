@@ -10,6 +10,6 @@ export const Normal: Story = () => (
   <DashboardSidebar
     Heading="h1"
     activeWorkspace={{ name: 'Active Workspace', id: '42', numberOfMembers: 1 }}
-    otherWorkspaces={[]}
+    allWorkspaces={[]}
   />
 );

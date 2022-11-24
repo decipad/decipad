@@ -2,50 +2,55 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import {
   grey200,
+  OpaqueColor,
   p12Bold,
-  purple300,
   shortAnimationDuration,
   transparency,
 } from '../../primitives';
+import { colorSwatches, swatchNames } from '../../utils';
 
-const containerStyles = css(p12Bold, {
-  aspectRatio: '1 / 1',
-  minWidth: '28px',
-  minHeight: '28px',
+const containerStyles = (cursor: string) =>
+  css(p12Bold, {
+    aspectRatio: '1 / 1',
+    minWidth: '28px',
+    minHeight: '28px',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    cursor,
 
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  cursor: 'default',
-
-  '@supports not (aspect-ratio: 1 / 1)': {
-    position: 'relative',
-    paddingBottom: '100%',
-    '> *': {
-      position: 'absolute',
-      top: 0,
-      left: 0,
+    '@supports not (aspect-ratio: 1 / 1)': {
+      position: 'relative',
+      paddingBottom: '100%',
+      '> *': {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+      },
     },
-  },
-});
+  });
+
+const baseColors = swatchNames
+  .filter((color) => color !== 'Catskill')
+  .map((colorName) => colorSwatches[colorName].base);
 
 const initialBackgroundStyles = (
-  // eslint-disable-next-line default-param-last
-  hoverSelector = 'svg:hover',
-  greyedOut: boolean
+  color: OpaqueColor,
+  greyedOut: boolean,
+  hoverSelector = 'svg:hover'
 ) =>
   css({
     transition: `fill ${shortAnimationDuration} ease-in-out`,
-    fill: greyedOut ? grey200.rgb : purple300.rgb,
+    fill: greyedOut ? grey200.rgb : color.rgb,
     [`${hoverSelector} &`]: {
-      fill: transparency(greyedOut ? grey200 : purple300, 0.65).rgba,
+      fill: transparency(greyedOut ? grey200 : color, 0.65).rgba,
     },
   });
 const initialTextStyles = css(p12Bold, {
   dominantBaseline: 'central',
   textAnchor: 'middle',
-
   textTransform: 'uppercase',
+  fontSize: '1.2em',
 });
 
 interface AvatarProps {
@@ -54,6 +59,7 @@ interface AvatarProps {
 
   readonly hoverSelector?: string;
   readonly greyedOut?: boolean;
+  readonly cursor?: string;
 }
 
 export const Avatar = ({
@@ -61,12 +67,18 @@ export const Avatar = ({
   roundedSquare = false,
   hoverSelector,
   greyedOut = false,
+  cursor = 'default',
 }: AvatarProps): ReturnType<FC> => {
+  const hashString = name
+    .split('')
+    .map((c: string) => c.charCodeAt(0))
+    .reduce((a: number, b: number) => a + b, 0);
+  const avatarColor = baseColors[hashString % baseColors.length];
   return (
     <div
       role="img"
       aria-label={`Avatar of user ${name[0]}`}
-      css={containerStyles}
+      css={containerStyles(cursor)}
     >
       <svg
         css={{
@@ -78,7 +90,7 @@ export const Avatar = ({
         <rect
           width="100%"
           height="100%"
-          css={initialBackgroundStyles(hoverSelector, greyedOut)}
+          css={initialBackgroundStyles(avatarColor, greyedOut, hoverSelector)}
         />
         <text x="50%" y="50%" css={initialTextStyles}>
           {name[0]}

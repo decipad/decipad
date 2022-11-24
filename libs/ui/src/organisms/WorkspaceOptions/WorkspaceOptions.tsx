@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useState } from 'react';
 import { WorkspaceMenu } from '..';
-import { Avatar, NavigationItem } from '../../atoms';
+import { NavigationItem } from '../../atoms';
 import { Chevron } from '../../icons';
 import { cssVar, p15Medium, setCssVar } from '../../primitives';
 
@@ -38,10 +38,7 @@ export const WorkspaceOptions = (
   const toggleMenuOpen = useCallback(() => setMenuOpen((open) => !open), []);
   return (
     <div css={{ position: 'relative' }}>
-      <NavigationItem
-        icon={<Avatar name={props.activeWorkspace.name} roundedSquare />}
-        onClick={toggleMenuOpen}
-      >
+      <NavigationItem onClick={toggleMenuOpen}>
         <strong css={nameStyles}>
           {props.activeWorkspace.name}
           <span css={chevronStyles}>

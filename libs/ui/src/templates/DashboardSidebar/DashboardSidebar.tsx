@@ -1,6 +1,10 @@
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
-import { WorkspaceNavigation, WorkspaceOptions } from '../../organisms';
+import {
+  WorkspaceNavigation,
+  WorkspaceOptions,
+  WorkspaceSelector,
+} from '../../organisms';
 import { smallestDesktop } from '../../primitives';
 import { dashboard } from '../../styles';
 
@@ -33,7 +37,9 @@ export const DashboardSidebar = ({
 }: DashboardSidebarProps): ReturnType<FC> => {
   return (
     <div css={dashboardMainSidebarStyles} onPointerEnter={onPointerEnter}>
-      <div css={{ gridColumn: 'workspaceselector', display: 'grid' }}></div>
+      <div css={{ gridColumn: 'workspaceselector', display: 'grid' }}>
+        <WorkspaceSelector {...props}></WorkspaceSelector>
+      </div>
       <div
         css={[
           { gridColumn: 'action', display: 'grid' },

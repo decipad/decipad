@@ -20,7 +20,7 @@ const styles = css({
     gridTemplate: `
       "sidebar topbar       " auto
       "sidebar notebook-list" 1fr
-      /272px   1fr
+      /347px   1fr
     `,
   },
 

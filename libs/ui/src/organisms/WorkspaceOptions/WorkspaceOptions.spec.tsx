@@ -11,7 +11,7 @@ const props: ComponentProps<typeof WorkspaceOptions> = {
     name: 'Active Workspace',
     numberOfMembers: 2,
   },
-  otherWorkspaces: [],
+  allWorkspaces: [],
 };
 
 it('shows the active workspace name', () => {
@@ -28,7 +28,7 @@ it('opens and closes a workspace menu', async () => {
   const { getByText, queryByText, getByTitle } = render(
     <WorkspaceOptions
       {...props}
-      otherWorkspaces={[{ name: 'Other WS', id: '0', numberOfMembers: 1 }]}
+      allWorkspaces={[{ name: 'Other WS', id: '0', numberOfMembers: 1 }]}
     />
   );
 

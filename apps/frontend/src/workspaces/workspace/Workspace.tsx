@@ -118,10 +118,6 @@ const Workspace: FC = () => {
     };
   });
 
-  const allOtherWorkspaces = workspaceData?.workspaces.filter(
-    (w) => w.id !== workspaceId
-  );
-
   const handleCreateNotebook = async () => {
     try {
       const { data: createdNotebookData, error } = await createNotebook({
@@ -164,8 +160,8 @@ const Workspace: FC = () => {
                       ...currentWorkspace,
                       numberOfMembers: 1,
                     }}
-                    otherWorkspaces={
-                      allOtherWorkspaces?.map((workspace) => ({
+                    allWorkspaces={
+                      workspaceData?.workspaces?.map((workspace) => ({
                         ...workspace,
                         href: workspaces({}).workspace({
                           workspaceId: workspace.id,
@@ -180,6 +176,9 @@ const Workspace: FC = () => {
                       navigate(
                         workspaces({}).workspace({ workspaceId: id }).edit({}).$
                       );
+                    }}
+                    onClickWorkspace={(id) => {
+                      navigate(workspaces({}).workspace({ workspaceId: id }).$);
                     }}
                     onPointerEnter={() =>
                       loadEditWorkspaceModal().then(loadCreateWorkspaceModal)
