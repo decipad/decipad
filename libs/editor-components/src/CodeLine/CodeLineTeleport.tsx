@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import { PropsWithChildren, useEffect } from 'react';
+import { PropsWithChildren, useEffect, useRef } from 'react';
 import { noop } from 'lodash';
 import { useDelayedTrue } from '@decipad/react-utils';
 import { ShadowCalcPortal } from '@decipad/react-contexts';
@@ -18,13 +18,21 @@ export const CodeLineTeleport: React.FC<
   const portal = codeLine?.element;
   const isVisible = codeLine != null && portal != null;
 
+  // TODO: ENG-1398 It maybe better to use overlay behind teleport element
   const shouldLock = useDelayedTrue(isVisible, 100);
 
   useLockInteractions(shouldLock, onBlur);
 
-  useEffect(() => {
-    if (isVisible && onTeleport) onTeleport();
-  }, [isVisible, onTeleport]);
+  const teleportRef = useRef<typeof onTeleport>(null);
+
+  // eslint-disable-next-line no-param-reassign
+  // @ts-ignore
+  teleportRef.current = onTeleport;
+
+  useEffect(
+    () => (isVisible ? teleportRef.current?.() : noop()),
+    [isVisible, teleportRef]
+  );
 
   if (!isVisible) {
     return <>{children}</>;
@@ -70,6 +78,7 @@ export const CodeLineTeleport: React.FC<
   return createPortal(editable, portal);
 };
 
+// FIXME: ENG-1398
 const useLockInteractions = (lock: boolean, onBlur: () => void) => {
   useEffect(() => {
     if (!lock) return noop;

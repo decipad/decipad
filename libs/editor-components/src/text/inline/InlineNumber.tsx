@@ -67,10 +67,12 @@ export const InlineNumber: PlateComponent = ({
         data-testid="inline-number-element"
         ref={useMergedRef(numberRef, elementRef)}
       >
-        {result?.result && (
+        {result?.result ? (
           <span contentEditable={false}>
             <CodeResult {...result.result} />
           </span>
+        ) : (
+          '...'
         )}
         {children}
       </span>
