@@ -11,7 +11,7 @@ import {
 } from '../../primitives';
 import { AvailableSwatchColor, baseSwatches } from '../../utils';
 
-const thumbBorderWidth = 1.22;
+const thumbBorderWidth = 1.28;
 const thumbSize = 16;
 const trackHeight = 4;
 
@@ -50,14 +50,14 @@ const rangeStyles = css({
 
 const thumbStyles = css({
   all: 'unset',
-  boxShadow: `0px 2px 20px ${transparency(grey700, 0.06)},
+  boxShadow: `0px 2px 20px ${transparency(grey700, 1)},
   0px 2px 8px ${transparency(offBlack, 0.02)}`,
 
   border: `${thumbBorderWidth}px solid ${cssVar('strongerHighlightColor')}`,
   borderRadius: '8px',
 
   height: `10px`,
-  width: `20px`,
+  width: `25px`,
 
   backgroundColor: cssVar('backgroundColor'),
 
