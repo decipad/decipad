@@ -23,6 +23,7 @@ import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
 import { BaseRange, Path, Point } from 'slate';
 import { getExprRef } from '@decipad/computer';
+import { useEditorBubblesContext } from '@decipad/react-contexts';
 import type { PotentialFormulaDecoration } from '../decorate/interface';
 import { useIsPotentialFormulaSelected } from './useIsPotentialFormulaSelected';
 
@@ -32,6 +33,8 @@ export const PotentialFormulaHighlight: PlateComponent<{
   const editor = useTEditorRef();
   const selected = useIsPotentialFormulaSelected(editor, leaf);
 
+  const { openEditor } = useEditorBubblesContext();
+
   const onCommit = useCallback(() => {
     const path = text && findNodePath(editor, text);
 
@@ -40,8 +43,12 @@ export const PotentialFormulaHighlight: PlateComponent<{
     }
 
     // FIXME: Opt out to use inline numbers in ENG-1293
-    commitPotentialFormula(editor, path, leaf, 'inline');
-  }, [editor, text, leaf]);
+    const reference = commitPotentialFormula(editor, path, leaf, 'inline');
+
+    if (reference) {
+      openEditor(reference);
+    }
+  }, [editor, text, leaf, openEditor]);
 
   useEffect(() => {
     if (!selected) {
@@ -91,6 +98,7 @@ export const commitPotentialFormula = (
     type: ELEMENT_CODE_LINE,
     id,
     children: [{ text: getNodeString(leaf as RichText) }],
+    isUnpinned: true,
   };
 
   const magicNumberInstead = {
@@ -121,4 +129,9 @@ export const commitPotentialFormula = (
   const currentBlockEnd: Point = getEndPoint(editor, [path[0]]);
 
   insertNodes(editor, codeLineBelow, { at: currentBlockEnd });
+
+  return {
+    codeLineId: codeLineBelow.id,
+    numberId: inlineNumberInstead.id,
+  };
 };

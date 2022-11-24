@@ -1,50 +1,30 @@
 import { createPortal } from 'react-dom';
-import { PropsWithChildren, useCallback, useEffect } from 'react';
-import {
-  EditingCodeLine,
-  useEditorBubblesContext,
-} from '@decipad/react-contexts';
+import { PropsWithChildren, useEffect } from 'react';
 import { noop } from 'lodash';
+import { useDelayedTrue } from '@decipad/react-utils';
+import { ShadowCalcPortal } from '@decipad/react-contexts';
 import { grey50 } from '@decipad/ui';
-
-/**
- * Moves code line to an active number for editing
- */
-export const useCodeLinePortal = (
-  elementId: string
-): { codeLine: EditingCodeLine; hide: () => void } | null => {
-  const { codeLine, setCodeLine } = useEditorBubblesContext();
-
-  const hide = useCallback(() => {
-    setCodeLine(undefined);
-  }, [setCodeLine]);
-
-  if (!codeLine) return null;
-  if (codeLine.portal == null) return null;
-  if (codeLine.id !== elementId) return null;
-
-  return { codeLine, hide };
-};
 
 /**
  * Moves code line to an active number for editing
  */
 export const CodeLineTeleport: React.FC<
   PropsWithChildren<{
-    codeLine?: EditingCodeLine;
+    codeLine?: ShadowCalcPortal;
     onBlur?(): void;
+    onTeleport?(): void;
   }>
-> = ({ codeLine, children }) => {
-  const portal = codeLine?.portal;
+> = ({ codeLine, children, onBlur = noop, onTeleport = noop }) => {
+  const portal = codeLine?.element;
   const isVisible = codeLine != null && portal != null;
-  // const shouldLock = isVisible;
 
-  // useEffect(() => onBlur, [onBlur]);
-  // useEffect(() => {
-  //   if (!isVisible && onBlur) onBlur();
-  // }, [isVisible]);
+  const shouldLock = useDelayedTrue(isVisible, 100);
 
-  // useLockInteractions(shouldLock, onBlur);
+  useLockInteractions(shouldLock, onBlur);
+
+  useEffect(() => {
+    if (isVisible && onTeleport) onTeleport();
+  }, [isVisible, onTeleport]);
 
   if (!isVisible) {
     return <>{children}</>;
@@ -55,7 +35,7 @@ export const CodeLineTeleport: React.FC<
       css={{
         pointerEvents: 'all',
         position: 'absolute',
-        top: `${codeLine.numberOffsetY}`,
+        top: `${codeLine.offsetY}`,
         width: '100%',
         zIndex: 10,
 
@@ -90,8 +70,6 @@ export const CodeLineTeleport: React.FC<
   return createPortal(editable, portal);
 };
 
-// @ts-ignore
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const useLockInteractions = (lock: boolean, onBlur: () => void) => {
   useEffect(() => {
     if (!lock) return noop;

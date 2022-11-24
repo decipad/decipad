@@ -1,18 +1,35 @@
 import { createContext, useContext } from 'react';
 
+export type ShadowCalcReference = {
+  numberId: string;
+  codeLineId: string;
+};
+
+export type ShadowCalcPortal = {
+  element: HTMLElement;
+  offsetY: number;
+};
+
 export type EditingCodeLine = {
-  id: string;
+  codeLineId: string;
+  inlineNumberId: string;
   portal: HTMLElement;
   numberOffsetY: number; // FIXME: not used anymore
 };
 
 export type EditorBubblesContextValue = Readonly<{
-  codeLine?: EditingCodeLine;
-  setCodeLine(line?: EditingCodeLine): void;
+  editing?: ShadowCalcReference;
+  portal?: ShadowCalcPortal;
+
+  setPortal(portal: ShadowCalcPortal): void;
+  openEditor(params: ShadowCalcReference): void;
+  closeEditor(codeLineId?: string): void;
 }>;
 
 const defaultValue: EditorBubblesContextValue = {
-  setCodeLine() {},
+  setPortal() {},
+  openEditor() {},
+  closeEditor() {},
 };
 
 export const EditorBubblesContext =

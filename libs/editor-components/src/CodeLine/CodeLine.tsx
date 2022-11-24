@@ -11,11 +11,13 @@ import {
   assertElementType,
   useNodeText,
   useElementMutatorCallback,
+  focusAndSetSelection,
 } from '@decipad/editor-utils';
 import {
   useComputer,
   useEditorChangeState,
   useIsEditorReadOnly,
+  useEditorBubblesContext,
 } from '@decipad/react-contexts';
 import { CodeLine as UICodeLine } from '@decipad/ui';
 import {
@@ -30,7 +32,7 @@ import { ReactEditor, useSelected } from 'slate-react';
 import { useCallback } from 'react';
 import { Path } from 'slate';
 import { DraggableBlock } from '../block-management';
-import { CodeLineTeleport, useCodeLinePortal } from './CodeLineTeleport';
+import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
@@ -113,10 +115,12 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     [editor, element]
   );
 
-  const portal = useCodeLinePortal(element.id);
   const isReadOnly = useIsEditorReadOnly();
 
-  const teleport = portal?.codeLine;
+  const { closeEditor, portal, editing } = useEditorBubblesContext();
+
+  const teleport = editing?.codeLineId === element.id ? portal : undefined;
+
   const draggableBlockStyle = element.isUnpinned
     ? { display: 'none' }
     : undefined;
@@ -135,7 +139,14 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       <CodeLineTeleport
         codeLine={teleport}
         onBlur={() => {
-          portal?.hide();
+          closeEditor(element.id);
+        }}
+        onTeleport={() => {
+          const currentPath = ReactEditor.findPath(
+            editor as ReactEditor,
+            element
+          );
+          focusAndSetSelection(editor, currentPath);
         }}
       >
         <UICodeLine
@@ -145,7 +156,10 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           syntaxError={syntaxError}
           isEmpty={isEmpty}
           isUnpinned={element.isUnpinned}
-          onPinButtonClick={() => setUnpinned(!element.isUnpinned)}
+          onPinButtonClick={() => {
+            setUnpinned(!element.isUnpinned);
+            closeEditor();
+          }}
           isEditable={teleport != null || !element.isUnpinned}
           onDragStartInlineResult={
             isReadOnly
