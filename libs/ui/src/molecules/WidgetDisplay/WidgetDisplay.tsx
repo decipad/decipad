@@ -38,6 +38,7 @@ export interface WidgetDisplayProps {
   readonly openMenu: boolean;
   readonly setOpenMenu: (a: boolean) => void;
   readonly readOnly: boolean;
+  readonly allowOpen: boolean;
   readonly children: ReactNode;
 }
 
@@ -45,12 +46,13 @@ export const WidgetDisplay: FC<WidgetDisplayProps> = ({
   openMenu,
   setOpenMenu,
   readOnly,
+  allowOpen,
   children,
 }) => {
   return (
     <div
-      css={mainStyles(readOnly, openMenu)}
-      onClick={() => !readOnly && setOpenMenu(!openMenu)}
+      css={mainStyles(!allowOpen && readOnly, openMenu)}
+      onClick={() => !readOnly && allowOpen && setOpenMenu(!openMenu)}
     >
       <span css={lineStyles}>{children}</span>
       {!readOnly && (
