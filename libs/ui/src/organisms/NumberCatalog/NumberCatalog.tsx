@@ -7,7 +7,7 @@ import {
   black,
   boldOpacity,
   p14Bold,
-  smallestDesktop,
+  smallScreenQuery,
   strongOpacity,
   transparency,
   white,
@@ -117,7 +117,7 @@ const floatyStyles = css({
   top: '80px',
   display: 'block',
   alignItems: 'center',
-  [`@media (max-width: ${smallestDesktop.landscape.width}px)`]: {
+  [smallScreenQuery]: {
     display: 'none',
   },
   zIndex: 2,

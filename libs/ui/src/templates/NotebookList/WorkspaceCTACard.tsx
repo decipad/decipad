@@ -5,7 +5,7 @@ import { Close } from '../../icons';
 import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 import background from './cta-background.png';
 
-const smallScreenQuery = `@media (max-width: 1000px)`;
+const workspaceCTAScreenQuery = `@media (max-width: 1000px)`;
 
 const workspaceCTACardSuperWrapperStyles = css({
   minWidth: 10,
@@ -19,7 +19,7 @@ const workspaceCTACardSuperWrapperStyles = css({
   backgroundSize: '636px',
   backgroundPosition: 'right 20px center',
   backgroundRepeat: 'no-repeat',
-  [smallScreenQuery]: {
+  [workspaceCTAScreenQuery]: {
     display: 'none',
   },
 });

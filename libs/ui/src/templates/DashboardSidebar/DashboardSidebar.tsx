@@ -5,10 +5,8 @@ import {
   WorkspaceOptions,
   WorkspaceSelector,
 } from '../../organisms';
-import { smallestDesktop } from '../../primitives';
+import { smallScreenQuery } from '../../primitives';
 import { dashboard } from '../../styles';
-
-const mobileQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 const dashboardSidebarStyles = css({
   padding: `${dashboard.topPadding}`,
@@ -16,8 +14,14 @@ const dashboardSidebarStyles = css({
   display: 'grid',
   gridTemplateRows: '[switcher] auto [navigation] 1fr',
   rowGap: '20px',
-  [mobileQuery]: {
+  [smallScreenQuery]: {
     padding: `${dashboard.topPadding} 24px 0px`,
+  },
+});
+
+const dashboardPartHideOnMobile = css({
+  [smallScreenQuery]: {
+    display: 'none',
   },
 });
 
@@ -25,6 +29,19 @@ const dashboardMainSidebarStyles = css({
   display: 'grid',
   gridTemplateColumns: '[workspaceselector] auto [action] 1fr',
   columnGap: '20px',
+  [smallScreenQuery]: {
+    display: 'flex',
+    gap: '20px',
+  },
+});
+
+const workspaceSwitcherStyles = css({
+  gridColumn: 'workspaceselector',
+  display: 'grid',
+  [smallScreenQuery]: {
+    display: 'inline-flex',
+    gridColumn: 'initial',
+  },
 });
 
 type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> & {
@@ -37,13 +54,14 @@ export const DashboardSidebar = ({
 }: DashboardSidebarProps): ReturnType<FC> => {
   return (
     <div css={dashboardMainSidebarStyles} onPointerEnter={onPointerEnter}>
-      <div css={{ gridColumn: 'workspaceselector', display: 'grid' }}>
+      <div css={workspaceSwitcherStyles}>
         <WorkspaceSelector {...props}></WorkspaceSelector>
       </div>
       <div
         css={[
           { gridColumn: 'action', display: 'grid' },
           dashboardSidebarStyles,
+          dashboardPartHideOnMobile,
         ]}
       >
         <div css={{ gridRow: 'navigation', display: 'grid' }}>

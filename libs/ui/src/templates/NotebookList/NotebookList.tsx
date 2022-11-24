@@ -8,19 +8,17 @@ import {
   EmptyWorkspaceCta,
   NotebookListItem,
 } from '../../organisms';
-import { cssVar, p15Medium, smallestDesktop } from '../../primitives';
+import { cssVar, p15Medium, smallScreenQuery } from '../../primitives';
 import { notebookList } from '../../styles';
 
 const loadWorkspaceCta = () =>
   import(/* webpackChunkName: "workspace-cta" */ './WorkspaceCTACard');
 const WorkspaceCta = lazy(loadWorkspaceCta);
 
-const mobileQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
-
 const notebookListWrapperStyles = css({
   padding: `${notebookList.verticalPadding} ${notebookList.horizontalPadding}`,
   display: 'grid',
-  [mobileQuery]: {
+  [smallScreenQuery]: {
     paddingTop: '16px',
   },
 });

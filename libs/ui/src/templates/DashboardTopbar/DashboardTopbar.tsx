@@ -4,10 +4,8 @@ import { ComponentProps, useCallback, useState } from 'react';
 import { Button } from '../../atoms';
 import { AccountAvatar, NotebookListHeader } from '../../molecules';
 import { AccountMenu } from '../../organisms';
-import { cssVar, smallestDesktop } from '../../primitives';
+import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard, notebookList } from '../../styles';
-
-const mobileQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 const styles = css({
   padding: `
@@ -27,7 +25,7 @@ const leftStyles = css({
 
   display: 'grid',
   alignItems: 'end',
-  [mobileQuery]: {
+  [smallScreenQuery]: {
     backgroundColor: cssVar('highlightColor'),
     padding: '16px 16.5px',
     boxShadow: `0px 0px 0px 12px ${cssVar('highlightColor')}`,
@@ -42,7 +40,7 @@ const rightStyles = css({
   justifyContent: 'space-between',
   alignItems: 'center',
   columnGap: '16px',
-  [mobileQuery]: {
+  [smallScreenQuery]: {
     display: 'none',
   },
 });
