@@ -20,7 +20,7 @@ import { Path } from 'slate';
 
 export const filterStatementSeparator =
   (editor: MyEditor) =>
-  (entry: MyNodeEntry, computer: Computer): boolean => {
+  (_entry: MyNodeEntry, computer: Computer): boolean => {
     const anchor = editor.selection?.anchor?.offset ?? 0;
     const focus = editor.selection?.focus?.offset ?? 0;
     let cursorStart = anchor < focus ? anchor : focus;
