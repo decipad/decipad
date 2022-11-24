@@ -3,7 +3,10 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
+import { GenericTable } from '../../icons';
 import { cssVar, grey50 } from '../../primitives';
+import { emptywRapperStyles } from '../../templates/NotebookList/NotebookList';
+import { DashboardDialogCTA } from '../DashboardDialogCTA/DashboardDialogCTA';
 
 const acceptableFileTypes = ['application/json'];
 const maxFileSizeBytes = 1_000_000;
@@ -90,7 +93,19 @@ export const DragAndDropImportNotebook = ({
   });
   return (
     <div css={isOver && canDrop && dropStyles} ref={drop}>
-      {children}
+      {isOver ? (
+        <div css={emptywRapperStyles}>
+          <DashboardDialogCTA
+            icon={<GenericTable />}
+            primaryText={'Drag and drop your notebooks here'}
+            secondaryText={
+              'Quickly import decipad notebooks, csv, and other files...'
+            }
+          />
+        </div>
+      ) : (
+        children
+      )}
     </div>
   );
 };

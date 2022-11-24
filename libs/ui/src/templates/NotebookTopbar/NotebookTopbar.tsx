@@ -164,7 +164,7 @@ export const NotebookTopbar = ({
                 >
                   <span css={iconStyles}>
                     <Sheet />
-                  </span>{' '}
+                  </span>
                   Gallery
                 </span>
               </Anchor>

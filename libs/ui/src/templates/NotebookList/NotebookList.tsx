@@ -47,8 +47,9 @@ type NotebookListProps = {
   readonly onCreateNotebook?: () => void;
 
   readonly onPointerEnter?: () => void;
-} & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> &
-  ComponentProps<typeof EmptyWorkspaceCta>;
+} & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> & {
+    readonly Heading: 'h1';
+  };
 
 const listHeadingStyles = css(p15Medium, {
   color: cssVar('weakerTextColor'),
@@ -117,14 +118,21 @@ export const NotebookList = ({
             </ol>
           </div>
         ) : (
-          <div css={{ alignSelf: 'center' }}>
-            <EmptyWorkspaceCta
-              Heading={Heading}
-              onCreateNotebook={onCreateNotebook}
-            />
+          <div css={emptywRapperStyles}>
+            <EmptyWorkspaceCta onCreateNotebook={onCreateNotebook} />
           </div>
         )}
       </DragAndDropImportNotebook>
     </div>
   );
 };
+
+export const emptywRapperStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  flexWrap: 'nowrap',
+  alignContent: 'space-around',
+  justifyContent: 'space-around',
+  alignItems: 'center',
+  height: '100%',
+});

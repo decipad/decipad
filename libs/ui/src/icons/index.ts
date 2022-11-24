@@ -64,6 +64,8 @@ export { FolderOpen } from './FolderOpen/FolderOpen';
 export { Formula } from './Formula/Formula';
 export { Frame } from './Frame/Frame';
 export { Generic } from './Generic/Generic';
+export { GenericCursorAdd } from './GenericCursorAdd/GenericCursorAdd';
+export { GenericTable } from './GenericTable/GenericTable';
 export { Globe } from './Globe/Globe';
 export { Happy } from './Happy/Happy';
 export { Heading } from './Heading/Heading';

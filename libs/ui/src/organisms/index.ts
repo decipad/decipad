@@ -5,6 +5,7 @@ export { ClosableModal } from './ClosableModal/ClosableModal';
 export { CodeLine } from './CodeLine/CodeLine';
 export { CodeResult } from './CodeResult/CodeResult';
 export { ColumnResult } from './ColumnResult/ColumnResult';
+export { DashboardDialogCTA } from './DashboardDialogCTA/DashboardDialogCTA';
 export { DataView } from './DataView/DataView';
 export { DisplayWidget } from './DisplayWidget/DisplayWidget';
 export { DragAndDropImportNotebook } from './DragAndDropImportNotebook/DragAndDropImportNotebook';

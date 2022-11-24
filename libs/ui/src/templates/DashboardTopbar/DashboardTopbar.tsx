@@ -21,8 +21,6 @@ const dashboardTopbarWrapperStyles = css({
   rowGap: '32px',
 });
 const leftStyles = css({
-  flexGrow: 9999,
-
   display: 'grid',
   alignItems: 'end',
   [smallScreenQuery]: {
@@ -31,11 +29,8 @@ const leftStyles = css({
   },
 });
 const rightStyles = css({
-  flexGrow: 1,
-
   display: 'grid',
   gridAutoFlow: 'column',
-  justifyContent: 'space-between',
   alignItems: 'center',
   columnGap: '16px',
   [smallScreenQuery]: {
