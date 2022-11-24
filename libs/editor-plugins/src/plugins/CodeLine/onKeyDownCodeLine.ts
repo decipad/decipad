@@ -9,6 +9,10 @@ import {
 } from '@decipad/editor-types';
 import { focusEditor, getBlockAbove, getEndPoint } from '@udecode/plate';
 import { filterStatementSeparator } from './filterStatementSeparator';
+import {
+  focusAndSetSelection,
+  insertCodeLineBelow,
+} from '@decipad/editor-utils';
 
 const jumpToCodeLineEnd = (editor: MyEditor, nodeEntry: MyNodeEntry) => {
   const loc = editor.selection?.focus;
@@ -36,14 +40,17 @@ export const onKeyDownCodeLine =
   (editor: MyEditor) => (event: React.KeyboardEvent<Element>) => {
     if (event.key !== 'Enter') return;
 
-    //if (event.shiftKey) {
-    //  event.preventDefault();
-    //  editor.insertText('\n');
-    //  return;
-    //}
-
     const codeLine = findCodeLineParentEntry(editor);
     if (!codeLine) return;
+    const path = codeLine[1];
+
+    if (event.shiftKey) {
+      event.preventDefault();
+      insertCodeLineBelow(editor, path);
+      const nextBlock = [path[0] + 1, 0];
+      focusAndSetSelection(editor, nextBlock);
+      return;
+    }
 
     const shouldSoftBreak = filterStatementSeparator(editor)(codeLine);
 
