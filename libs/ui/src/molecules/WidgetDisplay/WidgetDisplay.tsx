@@ -52,7 +52,7 @@ export const WidgetDisplay: FC<WidgetDisplayProps> = ({
   return (
     <div
       css={mainStyles(!allowOpen && readOnly, openMenu)}
-      onClick={() => !readOnly && allowOpen && setOpenMenu(!openMenu)}
+      onClick={() => (!readOnly || allowOpen) && setOpenMenu(!openMenu)}
     >
       <span css={lineStyles}>{children}</span>
       {!readOnly && (
