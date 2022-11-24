@@ -49,13 +49,14 @@ export const WidgetDisplay: FC<WidgetDisplayProps> = ({
   allowOpen,
   children,
 }) => {
+  const showMenu = !readOnly || allowOpen;
   return (
     <div
       css={mainStyles(!allowOpen && readOnly, openMenu)}
-      onClick={() => (!readOnly || allowOpen) && setOpenMenu(!openMenu)}
+      onClick={() => showMenu && setOpenMenu(!openMenu)}
     >
       <span css={lineStyles}>{children}</span>
-      {!readOnly && (
+      {showMenu && (
         <div css={{ width: '20px' }}>
           <div css={{ width: 20, height: 20 }}>
             <Caret variant={openMenu ? 'up' : 'down'} color="normal" />
