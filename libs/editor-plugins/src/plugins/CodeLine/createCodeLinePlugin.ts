@@ -6,8 +6,9 @@ import { onDropCodeLine } from './onDropCodeLine';
 import CodeLine from './CodeLine';
 import { withCodeLine } from './withCodeLine';
 import { onKeyDownCodeLine } from './onKeyDownCodeLine';
+import { Computer } from '@decipad/computer';
 
-export const createCodeLinePlugin = (): MyPlatePlugin => ({
+export const createCodeLinePlugin = (computer: Computer): MyPlatePlugin => ({
   key: ELEMENT_CODE_LINE,
   isElement: true,
   component: CodeLine,
@@ -17,6 +18,6 @@ export const createCodeLinePlugin = (): MyPlatePlugin => ({
   withOverrides: withCodeLine,
   handlers: {
     onDrop: onDropCodeLine,
-    onKeyDown: onKeyDownCodeLine,
+    onKeyDown: onKeyDownCodeLine(computer),
   },
 });
