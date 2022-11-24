@@ -51,7 +51,7 @@ type NotebookListProps = {
   readonly onPointerEnter?: () => void;
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> & {
     readonly Heading: 'h1';
-    readonly archivePage: boolean;
+    readonly archivePage?: boolean;
   };
 
 const listHeadingStyles = css(p15Medium, {

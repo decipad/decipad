@@ -104,7 +104,6 @@ const Workspace: FC = () => {
         (item) => -Date.parse(item.createdAt)
       )
         .filter((notebook) => {
-          console.log(notebook);
           return inSearchOfArchived
             ? notebook.archived === true
             : notebook.archived !== true;
@@ -259,19 +258,6 @@ const Workspace: FC = () => {
   return (
     <Routes>
       <Route
-        path={currentWorkspaceRoute.archived.template}
-        element={
-          <LazyRoute title={currentWorkspace.name}>
-            <Dashboard
-              sidebar={sidebarWrapper}
-              topbar={topBarWrapper}
-              notebookList={notebookListWrapper}
-            />
-            <Outlet />
-          </LazyRoute>
-        }
-      />
-      <Route
         path="/"
         element={
           <LazyRoute title={currentWorkspace.name}>
@@ -284,6 +270,7 @@ const Workspace: FC = () => {
           </LazyRoute>
         }
       >
+        <Route path={currentWorkspaceRoute.archived.template} element={<></>} />
         <Route
           path={currentWorkspaceRoute.createNew.template}
           element={
