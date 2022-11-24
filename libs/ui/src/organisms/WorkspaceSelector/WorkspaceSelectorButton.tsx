@@ -1,7 +1,9 @@
 import { noop } from '@decipad/utils';
+import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback } from 'react';
 import { Avatar } from '../../atoms';
 import { WorkspaceItem } from '../../molecules';
+import { cssVar } from '../../primitives';
 import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
 interface WorkspaceSelectorButtonProps {
@@ -16,21 +18,34 @@ export const WorkspaceButtonSelector = ({
   onClickWorkspace = noop,
 }: WorkspaceSelectorButtonProps): ReturnType<FC> => {
   return (
-    <button
-      onClick={useMouseEventNoEffect(
-        useCallback(() => {
-          // Doing navigation programatically instead of using an <Anchor> component because <a>
-          // inside of an <a> is semantically forbidden.
-          onClickWorkspace(thisWorkspace.id);
-        }, [thisWorkspace.id, onClickWorkspace])
-      )}
-    >
-      <Avatar
-        name={thisWorkspace.name}
-        cursor={'pointer'}
-        greyedOut={thisWorkspace.name !== activeWorkspace.name}
-        roundedSquare
-      />
-    </button>
+    <div>
+      <span css={workspaceIsSelectedStyles} />
+      <button
+        onClick={useMouseEventNoEffect(
+          useCallback(() => {
+            // Doing navigation programatically instead of using an <Anchor> component because <a>
+            // inside of an <a> is semantically forbidden.
+            onClickWorkspace(thisWorkspace.id);
+          }, [thisWorkspace.id, onClickWorkspace])
+        )}
+      >
+        <Avatar
+          name={thisWorkspace.name}
+          cursor={'pointer'}
+          greyedOut={thisWorkspace.name !== activeWorkspace.name}
+          roundedSquare
+        />
+      </button>
+    </div>
   );
 };
+
+const workspaceIsSelectedStyles = css({
+  position: 'absolute',
+  left: '3px',
+  width: '4px',
+  height: '30px',
+  borderRadius: '2px',
+  transform: 'translateY(2px)',
+  backgroundColor: cssVar('droplineColor'),
+});

@@ -4,7 +4,7 @@ import { ComponentProps, FC } from 'react';
 import { IconButton, Tooltip } from '../../atoms';
 import { Create } from '../../icons';
 import { WorkspaceItem } from '../../molecules';
-import { cssVar } from '../../primitives';
+import { cssVar, smallScreenQuery } from '../../primitives';
 import { WorkspaceButtonSelector } from './WorkspaceSelectorButton';
 
 interface WorkspaceSelectorProps {
@@ -28,6 +28,10 @@ export const WorkspaceSelector = ({
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
+          [smallScreenQuery]: {
+            flexDirection: 'row',
+            width: '100%',
+          },
         }}
       >
         {allWorkspaces.map((thisWorkspace) => (
@@ -67,10 +71,17 @@ const workspaceSelectorStyles = css({
   width: '75px',
   overflowX: 'hidden',
   backgroundColor: cssVar('highlightColor'),
-  display: 'flex',
+  display: 'inline-flex',
   flexShrink: 0,
   flexDirection: 'column',
   borderRight: `1px solid ${cssVar('strongerHighlightColor')}`,
+  [smallScreenQuery]: {
+    border: 0,
+    borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
+    width: '100%',
+    flexDirection: 'row',
+    height: '75px',
+  },
 });
 
 const workspaceAvatars = css({

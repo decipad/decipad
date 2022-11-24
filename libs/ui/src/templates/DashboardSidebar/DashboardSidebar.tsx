@@ -41,6 +41,7 @@ const workspaceSwitcherStyles = css({
   [smallScreenQuery]: {
     display: 'inline-flex',
     gridColumn: 'initial',
+    width: '100%',
   },
 });
 
