@@ -9,6 +9,8 @@ export type LabelInfo = {
   label?: string;
   indexAtThisDimension: number;
   lengthAtThisDimension: number;
+  productOfRemainingLengths?: number;
+  indexesOfRemainingLengthsAreZero?: boolean;
 };
 
 export type ResultAndLabelInfo = {
@@ -39,7 +41,10 @@ export function* unnestTableRows(
     }
 
     if (dims.length === 0) {
-      yield { labelInfo, result: { type: scalarType, value: deepValue } };
+      yield {
+        labelInfo,
+        result: { type: scalarType, value: deepValue },
+      };
       return;
     }
 
@@ -61,5 +66,39 @@ export function* unnestTableRows(
     }
   }
 
-  yield* recurseDimensions(r, result.value);
+  const recursedDimensions = [...recurseDimensions(r, result.value)];
+
+  const resultAndLabelInfoWithIndexesOfRemainingLengthsAreZero =
+    recursedDimensions.map((resultAndLabelInfo) => {
+      const mappedLabelInfo = resultAndLabelInfo.labelInfo.map(
+        (labelInfo, labelInfoIndex) => {
+          const restLabelInfo = resultAndLabelInfo.labelInfo.slice(
+            labelInfoIndex + 1
+          );
+
+          console.log({ restLabelInfoRecur: restLabelInfo });
+
+          const indexesOfRemainingLengthsAreZero = restLabelInfo.every(
+            ({ indexAtThisDimension }) => indexAtThisDimension === 0
+          );
+          const productOfRemainingLengths = restLabelInfo.reduce(
+            (acc, { lengthAtThisDimension }) => acc * lengthAtThisDimension,
+            1
+          );
+
+          return {
+            ...labelInfo,
+            indexesOfRemainingLengthsAreZero,
+            productOfRemainingLengths,
+          };
+        }
+      );
+
+      return {
+        result: resultAndLabelInfo.result,
+        labelInfo: mappedLabelInfo,
+      };
+    });
+
+  yield* resultAndLabelInfoWithIndexesOfRemainingLengthsAreZero;
 }

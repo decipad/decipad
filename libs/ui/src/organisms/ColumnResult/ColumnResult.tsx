@@ -35,23 +35,11 @@ export const ColumnResult = ({
             (matrixValue) => {
               return (
                 <TableRow readOnly>
-                  {matrixValue.labelInfo.map((_, index) => {
-                    const restLabelInfo = matrixValue.labelInfo.slice(
-                      index + 1
-                    );
-                    const productOfRemainingLengths = restLabelInfo.reduce(
-                      (acc, { lengthAtThisDimension }) =>
-                        acc * lengthAtThisDimension,
-                      1
-                    );
-                    const indexesOfRemainingLengthsAreZero =
-                      restLabelInfo.every(
-                        ({ indexAtThisDimension }) => indexAtThisDimension === 0
-                      );
-                    return indexesOfRemainingLengthsAreZero ? (
+                  {matrixValue.labelInfo.map((labelInfo) => {
+                    return labelInfo.indexesOfRemainingLengthsAreZero ? (
                       <TableData
                         as="td"
-                        rowSpan={productOfRemainingLengths}
+                        rowSpan={labelInfo.productOfRemainingLengths}
                         showPlaceholder={false}
                       >
                         <span
@@ -64,7 +52,8 @@ export const ColumnResult = ({
                             rowLabelStyles,
                           ]}
                         >
-                          {_.label ?? _.indexAtThisDimension + 1}
+                          {labelInfo.label ??
+                            labelInfo.indexAtThisDimension + 1}
                         </span>
                       </TableData>
                     ) : null;
