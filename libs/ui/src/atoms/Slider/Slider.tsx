@@ -13,13 +13,13 @@ import { AvailableSwatchColor, baseSwatches } from '../../utils';
 
 const thumbBorderWidth = 1.28;
 const thumbSize = 16;
-const trackHeight = 4;
+const trackHeight = 2;
 
 const sliderWrapperStyles = css({
   padding: `calc(${thumbSize}px / 2 / 2) 7px`,
   width: '100%', // Specific width is required for Firefox.
   position: 'absolute',
-  marginTop: '-8px',
+  marginTop: '-5px',
   height: '0px',
   gap: '0px',
 });
