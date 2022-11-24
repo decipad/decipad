@@ -1,6 +1,10 @@
-import { deserializeType, Result, serializeType } from '@decipad/language';
+import {
+  deserializeType,
+  Result,
+  serializeType,
+  linearizeType,
+} from '@decipad/language';
 import { OneResult } from 'libs/language/src/result';
-import { linearizeType } from 'libs/language/src/dimtools/common';
 import { enumerate, getDefined, last } from '@decipad/utils';
 import { DimensionExplanation } from '../computer/Computer';
 
