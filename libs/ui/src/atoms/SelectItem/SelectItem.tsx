@@ -51,6 +51,7 @@ export interface SelectItems {
 export interface SelectItemProps {
   readonly item: SelectItems;
   readonly focused: boolean;
+  readonly isEditAllowed?: boolean;
   readonly onSelect?: (e: string) => void;
   readonly removeOption?: (o: string) => void;
   readonly editOption?: (o: string, n: string) => void;
@@ -64,6 +65,7 @@ export interface SelectItemProps {
 export const SelectItem: FC<SelectItemProps> = ({
   item,
   focused,
+  isEditAllowed = false,
   onSelect = noop,
   removeOption = noop,
   editOption = noop,
@@ -117,7 +119,9 @@ export const SelectItem: FC<SelectItemProps> = ({
           borderRadius: '6px',
         },
       ]}
-      onClick={() => onSelect(item.item)}
+      onClick={() => {
+        onSelect(item.item);
+      }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       data-testid="dropdownOption"
@@ -126,28 +130,30 @@ export const SelectItem: FC<SelectItemProps> = ({
         {item.icon && <div css={{ width: 16, height: 16 }}>{item.icon}</div>}
         <span css={textStyles}>{item.item}</span>
       </div>
-      <div css={[iconWrapper, hovered && { display: 'flex' }]}>
-        <div
-          css={iconStyles}
-          onClick={(e) => {
-            e.stopPropagation();
-            setEditing(true);
-          }}
-        >
-          <Edit />
+      {isEditAllowed && (
+        <div css={[iconWrapper, hovered && { display: 'flex' }]}>
+          <div
+            css={iconStyles}
+            onClick={(e) => {
+              e.stopPropagation();
+              setEditing(true);
+            }}
+          >
+            <Edit />
+          </div>
+          <div
+            css={[iconStyles, { width: 14, height: 14 }]}
+            onClick={(e) => {
+              // Prevents parent onClick from firing
+              e.preventDefault();
+              e.stopPropagation();
+              removeOption(item.item);
+            }}
+          >
+            <Trash />
+          </div>
         </div>
-        <div
-          css={[iconStyles, { width: 14, height: 14 }]}
-          onClick={(e) => {
-            // Prevents parent onClick from firing
-            e.preventDefault();
-            e.stopPropagation();
-            removeOption(item.item);
-          }}
-        >
-          <Trash />
-        </div>
-      </div>
+      )}
     </div>
   );
 };

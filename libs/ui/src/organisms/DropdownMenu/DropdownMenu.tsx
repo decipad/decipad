@@ -2,7 +2,7 @@ import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { SelectItem, SelectItems } from '../../atoms';
-import { Plus } from '../../icons';
+import { Plus, Table } from '../../icons';
 import { DropdownOption } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
 
@@ -157,20 +157,25 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           },
         ]}
       >
+        <div css={{ marginTop: 4, marginBottom: 4 }}>Tables</div>
         {columns.map((item) => (
           <SelectItem
             key={item.name}
-            item={{ item: item.name, focused: false, editing: false }}
-            focused={false}
+            item={{
+              item: item.name,
+              focused: false,
+              editing: false,
+              icon: <Table />,
+            }}
+            focused={item.selected}
             onSelect={() => setColumn(item.name)}
-            removeOption={() => {}}
-            editOption={() => {}}
           />
         ))}
-        <div css={{ width: '100%', height: 4, backgroundColor: 'red' }} />
+        <div css={{ marginTop: 4, marginBottom: 4 }}>Variables</div>
         {items.map((item, index) => (
           <SelectItem
             key={item.item}
+            isEditAllowed={true}
             item={item}
             focused={!addingNew && index === focusedIndex}
             onSelect={onExecute}

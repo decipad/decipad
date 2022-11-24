@@ -43,7 +43,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
           columns: b.result.type.columnNames.map((c, i) => ({
             name: c,
             colValues: [],
-            type: b.result.type.columnTypes[i].kind,
+            type: (b.result as Result.Result<'table'>).type.columnTypes[i].kind,
           })),
         };
         newEntry.columns = newEntry.columns.map((c, index) => ({
@@ -61,7 +61,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     .flatMap((t) => t.columns.map((c) => c.name))
     .map((t) => ({
       name: t,
-      selected: false,
+      selected: selectedCol === t,
     }));
 
   const getThing = (): SelectItems[] => {
@@ -77,6 +77,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
 
       return col.colValues.map((v) => ({
         item: formatResultPreview({ type: { kind: col.type }, value: v }),
+        itemValue: v,
         focused: false,
         editing: false,
       }));
