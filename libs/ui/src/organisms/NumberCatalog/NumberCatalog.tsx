@@ -134,7 +134,7 @@ const gridHeaderNumberCatStyles = css({
 const numberCatalogMenuStyles = (color: AvailableSwatchColor) =>
   css({
     borderRadius,
-    backgroundColor: transparency(baseSwatches[color], 0.3).rgba,
+    backgroundColor: transparency(baseSwatches[color], 0.65).rgba,
     padding: '8px',
     width: '300px',
     userSelect: 'none',
