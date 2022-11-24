@@ -8,8 +8,8 @@ import {
   MyNodeEntry,
 } from '@decipad/editor-types';
 import { focusEditor, getBlockAbove, getEndPoint } from '@udecode/plate';
-import { filterStatementSeparator } from './filterStatementSeparator';
 import { Computer } from '@decipad/computer';
+import { filterStatementSeparator } from './filterStatementSeparator';
 
 const jumpToCodeLineEnd = (editor: MyEditor, nodeEntry: MyNodeEntry) => {
   const loc = editor.selection?.focus;

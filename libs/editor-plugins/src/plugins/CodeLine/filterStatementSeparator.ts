@@ -20,7 +20,7 @@ import { Path } from 'slate';
 
 export const filterStatementSeparator =
   (editor: MyEditor) =>
-  (_: MyNodeEntry, computer: Computer): boolean => {
+  (entry: MyNodeEntry, computer: Computer): boolean => {
     const anchor = editor.selection?.anchor?.offset ?? 0;
     const focus = editor.selection?.focus?.offset ?? 0;
     let cursorStart = anchor < focus ? anchor : focus;
@@ -38,7 +38,7 @@ export const filterStatementSeparator =
     const children = getChildren(codeLineEntry);
 
     const nText = children.reduce(
-      (acc, [n, _]) =>
+      (acc, [n]) =>
         isElement(n) && n.type === ELEMENT_SMART_REF
           ? acc + (computer.getDefinedSymbolInBlock(n.blockId) || '')
           : acc + getNodeString(n),
@@ -51,7 +51,7 @@ export const filterStatementSeparator =
           Path.isBefore(path, editor.selection!.anchor.path)
         )
         .reduce(
-          (acc, [n, _]) =>
+          (acc, [n]) =>
             isElement(n) && n.type === ELEMENT_SMART_REF
               ? acc + (computer.getDefinedSymbolInBlock(n.blockId) || '').length
               : acc + getNodeString(n).length,
