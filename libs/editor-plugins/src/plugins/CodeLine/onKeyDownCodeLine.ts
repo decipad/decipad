@@ -36,6 +36,12 @@ export const onKeyDownCodeLine =
   (editor: MyEditor) => (event: React.KeyboardEvent<Element>) => {
     if (event.key !== 'Enter') return;
 
+    //if (event.shiftKey) {
+    //  event.preventDefault();
+    //  editor.insertText('\n');
+    //  return;
+    //}
+
     const codeLine = findCodeLineParentEntry(editor);
     if (!codeLine) return;
 

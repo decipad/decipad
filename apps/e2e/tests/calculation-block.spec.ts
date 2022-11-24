@@ -62,6 +62,26 @@ test.describe('Calculation Blocks', () => {
     expect(lineAfter).toBe(brokenLine);
   });
 
+  test('Enter does a soft break with Shift+Enter', async () => {
+    const lineText = 'a = 10';
+    await keyPress(page, 'ArrowDown');
+    await createCalculationBlockBelow(page, lineText);
+
+    lineNo += 1;
+
+    const lineBefore = await getCodeLineContent(page, lineNo);
+    expect(lineBefore).toBe(lineText);
+
+    await keyPress(page, 'ArrowLeft');
+    await keyPress(page, 'ArrowLeft');
+    await keyPress(page, 'Shift+Enter');
+
+    const [left, right] = [lineText.slice(0, -2), lineText.slice(-2)];
+    const brokenLine = `${left}\n${right}`;
+    const lineAfter = await getCodeLineContent(page, lineNo);
+    expect(lineAfter).toBe(brokenLine);
+  });
+
   test('Enter moves caret to the end', async () => {
     const lineText = '3 + 7';
     await keyPress(page, 'ArrowDown');
