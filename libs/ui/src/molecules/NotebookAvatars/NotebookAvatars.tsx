@@ -64,6 +64,7 @@ export const NotebookAvatars = ({
               <div css={avatarStyles}>
                 <Avatar
                   name={avatar.user.name}
+                  email={avatar.user.name}
                   greyedOut={avatar.permission !== 'ADMIN'}
                 />
               </div>
@@ -78,6 +79,7 @@ export const NotebookAvatars = ({
           <div key={index} css={avatarStyles}>
             <Avatar
               name={avatar.user.name}
+              email={avatar.user.name}
               greyedOut={avatar.permission !== 'ADMIN'}
             />
           </div>

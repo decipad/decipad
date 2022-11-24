@@ -1,6 +1,6 @@
+import { css } from '@emotion/react';
 import { nanoid } from 'nanoid';
 import { ComponentProps, useState } from 'react';
-import { css } from '@emotion/react';
 
 import { noop } from '@decipad/utils';
 import { Avatar } from '../../atoms';
@@ -48,7 +48,7 @@ export const AccountAvatar = ({
       className={hoverTargetClassName}
       css={styles}
     >
-      <Avatar hoverSelector={hoverSelector} {...props} />
+      <Avatar email={props.name} hoverSelector={hoverSelector} {...props} />
       <div css={chevronStyles(hoverSelector)}>
         <Chevron type={menuOpen ? 'collapse' : 'expand'} />
       </div>

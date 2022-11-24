@@ -1,5 +1,7 @@
 import { css } from '@emotion/react';
+import md5 from 'md5';
 import { FC } from 'react';
+import Gravatar from 'react-gravatar';
 import {
   grey200,
   OpaqueColor,
@@ -17,6 +19,8 @@ const containerStyles = (cursor: string) =>
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
+    position: 'relative',
+
     cursor,
 
     '@supports not (aspect-ratio: 1 / 1)': {
@@ -55,8 +59,8 @@ const initialTextStyles = css(p12Bold, {
 
 interface AvatarProps {
   readonly name: string;
+  readonly email?: string;
   readonly roundedSquare?: boolean;
-
   readonly hoverSelector?: string;
   readonly greyedOut?: boolean;
   readonly cursor?: string;
@@ -64,6 +68,7 @@ interface AvatarProps {
 
 export const Avatar = ({
   name,
+  email = 'thisemaildoesnthaveagravatar@n1n.co',
   roundedSquare = false,
   hoverSelector,
   greyedOut = false,
@@ -80,22 +85,38 @@ export const Avatar = ({
       aria-label={`Avatar of user ${name[0]}`}
       css={containerStyles(cursor)}
     >
-      <svg
-        css={{
-          width: '100%',
-          height: '100%',
-          borderRadius: roundedSquare ? '8px' : '50%',
-        }}
-      >
-        <rect
-          width="100%"
-          height="100%"
-          css={initialBackgroundStyles(avatarColor, greyedOut, hoverSelector)}
+      <div css={{ display: 'flex', height: '100%', width: '100%' }}>
+        <div css={{ width: '100%' }}>
+          <svg
+            css={{
+              width: '100%',
+              height: '100%',
+              borderRadius: roundedSquare ? '8px' : '50%',
+              zIndex: 1,
+            }}
+          >
+            <rect
+              width="100"
+              height="100"
+              css={initialBackgroundStyles(
+                avatarColor,
+                greyedOut,
+                hoverSelector
+              )}
+            />
+            <text x="50%" y="50%" css={initialTextStyles}>
+              {name[0]}
+            </text>
+          </svg>
+        </div>
+      </div>
+      <div css={{ position: 'absolute' }}>
+        <Gravatar
+          md5={md5(email, { encoding: 'binary' })}
+          style={{ borderRadius: roundedSquare ? '8px' : '50%', zIndex: 2 }}
+          default={'blank'}
         />
-        <text x="50%" y="50%" css={initialTextStyles}>
-          {name[0]}
-        </text>
-      </svg>
+      </div>
     </div>
   );
 };
