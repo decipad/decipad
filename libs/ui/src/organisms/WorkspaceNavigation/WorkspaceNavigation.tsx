@@ -51,7 +51,10 @@ export const WorkspaceNavigation = ({
               <NavigationItem icon={<Globe />} onClick={noop}>
                 <span css={itemTextStyles}>Published</span>
               </NavigationItem>,
-              <NavigationItem icon={<Archive />} onClick={noop}>
+              <NavigationItem
+                icon={<Archive />}
+                href={activeWorkspaceRoute.archived({}).$}
+              >
                 <span css={itemTextStyles}>Archived</span>
               </NavigationItem>,
             ]
@@ -88,9 +91,6 @@ export const WorkspaceNavigation = ({
           ]
         : null}
       <div></div>
-      <div role="presentation" css={{ padding: '12px 0' }}>
-        <Divider />
-      </div>
       <NavigationList>
         <NavigationItem href={docs({}).$} icon={<Docs />}>
           <span css={itemTextStyles}>Documentation</span>
@@ -99,12 +99,15 @@ export const WorkspaceNavigation = ({
           <span css={itemTextStyles}>Feedback</span>
         </NavigationItem>
       </NavigationList>
+      <div role="presentation" css={{ padding: '12px 0' }}>
+        <Divider />
+      </div>
       <NavigationList>
         <NavigationItem
           href={activeWorkspaceRoute.edit({}).$}
           icon={<Settings />}
         >
-          <span css={itemTextStyles}>Settings</span>
+          <span css={itemTextStyles}>Workspace settings</span>
         </NavigationItem>
       </NavigationList>
     </nav>

@@ -141,121 +141,128 @@ const Workspace: FC = () => {
     }
   };
 
+  const sidebarWrapper = (
+    <Frame
+      Heading="h1"
+      title={null}
+      suspenseFallback={<DashboardSidebarPlaceholder />}
+    >
+      <Sidebar
+        Heading="h1"
+        activeWorkspace={{
+          ...currentWorkspace,
+          numberOfMembers: 1,
+        }}
+        allWorkspaces={
+          workspaceData?.workspaces?.map((workspace) => ({
+            ...workspace,
+            href: workspaces({}).workspace({
+              workspaceId: workspace.id,
+            }).$,
+            numberOfMembers: 1,
+          })) ?? []
+        }
+        onCreateWorkspace={() =>
+          navigate(currentWorkspaceRoute.createNew({}).$)
+        }
+        onEditWorkspace={(id) => {
+          navigate(workspaces({}).workspace({ workspaceId: id }).edit({}).$);
+        }}
+        onClickWorkspace={(id) => {
+          navigate(workspaces({}).workspace({ workspaceId: id }).$);
+        }}
+        onPointerEnter={() =>
+          loadEditWorkspaceModal().then(loadCreateWorkspaceModal)
+        }
+      />
+    </Frame>
+  );
+
+  const topBarWrapper = (
+    <Frame Heading="h1" title={null} suspenseFallback={<TopbarPlaceholder />}>
+      <Topbar
+        name={session.user.name || 'Me'}
+        email={session.user.email || 'me@example.com'}
+        numberOfNotebooks={currentWorkspace.pads.items.length}
+        onCreateNotebook={handleCreateNotebook}
+        onLogout={signoutCallback}
+        onPointerEnter={loadNotebooks}
+      />
+    </Frame>
+  );
+
+  const notebookListWrapper = (
+    <Frame
+      Heading="h1"
+      title={null}
+      suspenseFallback={<NotebookListPlaceholder />}
+    >
+      <NotebookList
+        Heading="h1"
+        notebooks={
+          subpath === 'archived' ? allNotebooks : allNotebooks // insert graphql query here
+        }
+        onCreateNotebook={handleCreateNotebook}
+        onDelete={(id) =>
+          deleteNotebook({ id }).catch((err) => {
+            console.error('Failed to archive notebook. Error:', err);
+            toast('Failed to archive notebook.', 'error');
+          })
+        }
+        onDuplicate={(id) =>
+          duplicateNotebook({
+            id,
+            targetWorkspace: workspaceId,
+          }).catch((err) => {
+            console.error('Failed to duplicate notebook. Error:', err);
+            toast('Failed to duplicate notebook.', 'error');
+          })
+        }
+        onChangeStatus={(id, status: TColorStatus) => {
+          changeNotebookStatus({
+            id,
+            status,
+          }).catch((err) => {
+            console.error('Failed to change status. Error:', err);
+            toast('Failed to change notebook status', 'error');
+          });
+        }}
+        onImport={(source) =>
+          importNotebook({ workspaceId, source }).catch((err) => {
+            console.error('Failed to import notebook. Error:', err);
+            toast('Failed to import notebook.', 'error');
+          })
+        }
+        onCTADismiss={onCTADismiss}
+        showCTA={!ctaDismissed}
+        onPointerEnter={loadNotebooks}
+      />
+    </Frame>
+  );
+
   return (
     <Routes>
+      <Route
+        path={currentWorkspaceRoute.archived.template}
+        element={
+          <LazyRoute title={currentWorkspace.name}>
+            <Dashboard
+              sidebar={sidebarWrapper}
+              topbar={topBarWrapper}
+              notebookList={<p>aaaa</p>}
+            />
+            <Outlet />
+          </LazyRoute>
+        }
+      />
       <Route
         path="/"
         element={
           <LazyRoute title={currentWorkspace.name}>
             <Dashboard
-              sidebar={
-                <Frame
-                  Heading="h1"
-                  title={null}
-                  suspenseFallback={<DashboardSidebarPlaceholder />}
-                >
-                  <Sidebar
-                    Heading="h1"
-                    activeWorkspace={{
-                      ...currentWorkspace,
-                      numberOfMembers: 1,
-                    }}
-                    allWorkspaces={
-                      workspaceData?.workspaces?.map((workspace) => ({
-                        ...workspace,
-                        href: workspaces({}).workspace({
-                          workspaceId: workspace.id,
-                        }).$,
-                        numberOfMembers: 1,
-                      })) ?? []
-                    }
-                    onCreateWorkspace={() =>
-                      navigate(currentWorkspaceRoute.createNew({}).$)
-                    }
-                    onEditWorkspace={(id) => {
-                      navigate(
-                        workspaces({}).workspace({ workspaceId: id }).edit({}).$
-                      );
-                    }}
-                    onClickWorkspace={(id) => {
-                      navigate(workspaces({}).workspace({ workspaceId: id }).$);
-                    }}
-                    onPointerEnter={() =>
-                      loadEditWorkspaceModal().then(loadCreateWorkspaceModal)
-                    }
-                  />
-                </Frame>
-              }
-              topbar={
-                <Frame
-                  Heading="h1"
-                  title={null}
-                  suspenseFallback={<TopbarPlaceholder />}
-                >
-                  <Topbar
-                    name={session.user.name || 'Me'}
-                    email={session.user.email || 'me@example.com'}
-                    numberOfNotebooks={currentWorkspace.pads.items.length}
-                    onCreateNotebook={handleCreateNotebook}
-                    onLogout={signoutCallback}
-                    onPointerEnter={loadNotebooks}
-                  />
-                </Frame>
-              }
-              notebookList={
-                <Frame
-                  Heading="h1"
-                  title={null}
-                  suspenseFallback={<NotebookListPlaceholder />}
-                >
-                  <NotebookList
-                    Heading="h1"
-                    notebooks={
-                      subpath === 'archived' ? allNotebooks : allNotebooks // insert graphql query here
-                    }
-                    onCreateNotebook={handleCreateNotebook}
-                    onDelete={(id) =>
-                      deleteNotebook({ id }).catch((err) => {
-                        console.error(
-                          'Failed to archive notebook. Error:',
-                          err
-                        );
-                        toast('Failed to archive notebook.', 'error');
-                      })
-                    }
-                    onDuplicate={(id) =>
-                      duplicateNotebook({
-                        id,
-                        targetWorkspace: workspaceId,
-                      }).catch((err) => {
-                        console.error(
-                          'Failed to duplicate notebook. Error:',
-                          err
-                        );
-                        toast('Failed to duplicate notebook.', 'error');
-                      })
-                    }
-                    onChangeStatus={(id, status: TColorStatus) => {
-                      changeNotebookStatus({
-                        id,
-                        status,
-                      }).catch((err) => {
-                        console.error('Failed to change status. Error:', err);
-                        toast('Failed to change notebook status', 'error');
-                      });
-                    }}
-                    onImport={(source) =>
-                      importNotebook({ workspaceId, source }).catch((err) => {
-                        console.error('Failed to import notebook. Error:', err);
-                        toast('Failed to import notebook.', 'error');
-                      })
-                    }
-                    onCTADismiss={onCTADismiss}
-                    showCTA={!ctaDismissed}
-                    onPointerEnter={loadNotebooks}
-                  />
-                </Frame>
-              }
+              sidebar={sidebarWrapper}
+              topbar={topBarWrapper}
+              notebookList={notebookListWrapper}
             />
             <Outlet />
           </LazyRoute>
