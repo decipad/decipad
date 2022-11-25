@@ -5,6 +5,8 @@ import { useDelayedTrue } from '@decipad/react-utils';
 import { ShadowCalcPortal } from '@decipad/react-contexts';
 import { grey50 } from '@decipad/ui';
 
+const DISMISS_KEYS = ['Escape', 'Enter'];
+
 /**
  * Moves code line to an active number for editing
  */
@@ -33,6 +35,22 @@ export const CodeLineTeleport: React.FC<
     () => (isVisible ? teleportRef.current?.() : noop()),
     [isVisible, teleportRef]
   );
+
+  useEffect(() => {
+    if (!isVisible) return noop;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (DISMISS_KEYS.includes(event.key)) {
+        event.stopPropagation();
+        event.preventDefault();
+        onBlur();
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown, true);
+
+    return () => document.removeEventListener('keydown', onKeyDown, true);
+  }, [isVisible, onBlur]);
 
   if (!isVisible) {
     return <>{children}</>;
