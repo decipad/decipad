@@ -15,7 +15,8 @@ export type Flag =
 
 export type Flags = Partial<Record<Flag, boolean>>;
 let overrides: Flags = {
-  SHADOW_CODE_LINES: localStorage.getItem('shadowCodeLines') === 'true',
+  // FIXME: enable this before merging
+  // SHADOW_CODE_LINES: localStorage.getItem('shadowCodeLines') === 'true',
 };
 
 const envDefaults: Record<string, boolean> = {
