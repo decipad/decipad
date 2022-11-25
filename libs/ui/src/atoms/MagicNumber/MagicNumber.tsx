@@ -1,10 +1,8 @@
 import { Result } from '@decipad/computer';
-import { useComputer, useShadowCodeLine } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, MouseEvent, ReactNode, useCallback, useRef } from 'react';
-import { nanoid } from 'nanoid';
-import { isFlagEnabled } from '@decipad/feature-flags';
+import { FC, MouseEvent, ReactNode, useCallback } from 'react';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
@@ -12,6 +10,7 @@ import { Tooltip } from '../Tooltip/Tooltip';
 import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
 type MagicNumberProps = {
+  readonly tempId?: string;
   readonly result?: Result.Result | undefined;
   readonly loadingState?: boolean;
   readOnly?: boolean;
@@ -92,34 +91,20 @@ const IntrospectMagicNumber: FC<ResultResultProps> = ({
 };
 
 export const MagicNumber = ({
+  tempId,
   result,
   loadingState = false,
   readOnly = false,
   onClick = noop,
   expression,
 }: MagicNumberProps): ReturnType<React.FC> => {
-  const computer = useComputer();
   const hasResult = !!result && !loadingState;
-
-  const numberTempId = useRef(`m:${nanoid()}`).current;
-
-  const shadow = useShadowCodeLine(numberTempId);
 
   return (
     <span
-      onClick={useMouseEventNoEffect(() => {
-        // FIXME: move this logic level up
-        if (!isFlagEnabled('SHADOW_CODE_LINES')) return onClick();
-        if (!expression) return onClick();
-
-        const blockId = computer.getVarBlockId(expression.trim());
-        if (!blockId) return onClick();
-
-        shadow.editSource(blockId);
-      })}
+      onClick={useMouseEventNoEffect(onClick)}
       css={[wrapperStyles]}
-      ref={shadow.numberRef}
-      data-number-id={numberTempId}
+      data-number-id={tempId}
     >
       <span
         title={result ? result.value?.toString() : 'Loading'}
@@ -145,7 +130,6 @@ export const MagicNumber = ({
           )}
         </IntrospectMagicNumber>
       </span>
-      {shadow.portal}
     </span>
   );
 };

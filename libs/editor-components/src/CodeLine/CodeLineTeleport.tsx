@@ -47,6 +47,7 @@ export const CodeLineTeleport: React.FC<
         top: `${codeLine.offsetY}px`,
         width: '100%',
         zIndex: 10,
+        marginTop: '2px',
 
         cursor: 'initial',
 
