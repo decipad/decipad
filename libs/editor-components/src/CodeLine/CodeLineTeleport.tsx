@@ -43,9 +43,12 @@ export const CodeLineTeleport: React.FC<
       css={{
         pointerEvents: 'all',
         position: 'absolute',
-        top: `${codeLine.offsetY}`,
+        left: 0,
+        top: `${codeLine.offsetY}px`,
         width: '100%',
         zIndex: 10,
+
+        cursor: 'initial',
 
         borderRadius: '12px',
         backgroundColor: grey50.rgb,

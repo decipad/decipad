@@ -18,6 +18,7 @@ import {
   getEndPoint,
   getNodeString,
   insertNodes,
+  toDOMNode,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
@@ -42,12 +43,8 @@ export const PotentialFormulaHighlight: PlateComponent<{
       return;
     }
 
-    // FIXME: Opt out to use inline numbers in ENG-1293
-    const reference = commitPotentialFormula(editor, path, leaf, 'inline');
-
-    if (reference) {
-      openEditor(reference);
-    }
+    // FIXME: Opt out to use inline numbers in ENG-1401
+    commitPotentialFormula(editor, path, leaf, 'magic', openEditor);
   }, [editor, text, leaf, openEditor]);
 
   useEffect(() => {
@@ -85,6 +82,7 @@ export const commitPotentialFormula = (
   path: Path,
   leaf: RichText & PotentialFormulaDecoration,
   mode: 'magic' | 'inline',
+  onCommit: (ref: { codeLineId: string; numberId: string }) => void,
   id = nanoid()
 ) => {
   const insertionPath = getAboveNodeSafe(editor as MyEditor, {
@@ -130,8 +128,16 @@ export const commitPotentialFormula = (
 
   insertNodes(editor, codeLineBelow, { at: currentBlockEnd });
 
-  return {
-    codeLineId: codeLineBelow.id,
-    numberId: inlineNumberInstead.id,
-  };
+  setTimeout(() => {
+    const domNode = toDOMNode(editor, magicNumberInstead);
+    const dataNode = domNode?.querySelector<HTMLElement>('[data-number-id]');
+    const numberId = dataNode?.dataset.numberId;
+
+    if (!numberId) return;
+
+    onCommit({
+      numberId,
+      codeLineId: codeLineBelow.id,
+    });
+  }, 100);
 };
