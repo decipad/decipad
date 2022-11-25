@@ -1,6 +1,7 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import { nanoid } from 'nanoid';
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { EditItemsOptions, SelectItem, SelectItems } from '../../atoms';
 import { Plus } from '../../icons';
@@ -69,7 +70,7 @@ type DropdownMenuProps = EditItemsOptions & {
   readonly open: boolean;
   readonly isReadOnly: boolean;
   readonly items: Array<SelectItems>;
-  readonly colItems?: Array<SelectItems>;
+  readonly otherItems: Array<Array<SelectItems>>;
   readonly addOption: (a: string) => void;
   readonly dropdownOpen: (b: boolean) => void;
 };
@@ -78,6 +79,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   open,
   isReadOnly,
   items,
+  otherItems,
   addOption,
   onExecute,
   dropdownOpen,
@@ -158,6 +160,13 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           },
         ]}
       >
+        {otherItems.map((group) => (
+          <DropdownMenuGroup
+            key={nanoid()}
+            items={group}
+            onExecute={onExecute}
+          />
+        ))}
         <DropdownMenuGroup
           items={items}
           isEditingAllowed={true}

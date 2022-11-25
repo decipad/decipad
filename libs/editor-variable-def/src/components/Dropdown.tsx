@@ -5,7 +5,12 @@ import {
   useTPlateEditorRef,
 } from '@decipad/editor-types';
 import { useElementMutatorCallback, useNodePath } from '@decipad/editor-utils';
-import { DropdownMenu, SelectItems, WidgetDisplay } from '@decipad/ui';
+import {
+  DropdownMenu,
+  SelectItems,
+  SelectItemTypes,
+  WidgetDisplay,
+} from '@decipad/ui';
 import { getNodeString, insertText } from '@udecode/plate';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { Result, SerializedTypeKind } from '@decipad/computer';
@@ -32,8 +37,8 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const selected = getNodeString(element);
 
   const computer = useComputer();
-  const tables: TableColumns[] = [];
-  computer.results$.useWithSelector(({ blockResults }) => {
+  const columns = computer.results$.useWithSelector(({ blockResults }) => {
+    const tables: TableColumns[] = [];
     Object.values(blockResults).forEach((b) => {
       if (!b.result) return;
 
@@ -55,33 +60,8 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         tables.push(newEntry);
       }
     });
+    return tables.flatMap((t) => t.columns);
   });
-
-  const tableNames = tables
-    .flatMap((t) => t.columns.map((c) => c.name))
-    .map((t) => ({
-      name: t,
-      selected: selectedCol === t,
-    }));
-
-  const getColumnValues = (): SelectItems[] => {
-    if (selectedCol) {
-      const splitName = selectedCol.split('.');
-      if (splitName.length !== 2) return [];
-
-      const table = tables.find((t) => t.tableName === splitName[0]);
-      if (!table) return [];
-
-      const col = table.columns.find((c) => c.name === selectedCol);
-      if (!col) return [];
-
-      return col.colValues.map((v) => ({
-        item: formatResultPreview({ type: { kind: col.type }, value: v }),
-        itemValue: v,
-      }));
-    }
-    return [];
-  };
 
   const dropdownIds: SelectItems[] = element.options.map((n) => ({
     item: n,
@@ -145,16 +125,41 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   );
 
   const onExecute = useCallback(
-    (item: string) => {
-      if (selected === item) {
-        changeOptions('Select');
+    (item: string, type?: SelectItemTypes) => {
+      if (type === 'column') {
+        setSelectedCol(item);
       } else {
-        changeOptions(item);
+        if (selected === item) {
+          changeOptions('Select');
+        } else {
+          changeOptions(item);
+        }
+        setDropdownOpen(false);
       }
-      setDropdownOpen(false);
     },
     [changeOptions, selected]
   );
+
+  const otherItems: SelectItems[][] = [
+    columns.map((c) => ({
+      item: c.name,
+      type: 'column',
+    })),
+  ];
+
+  const colValues = columns.find((c) => c.name === selectedCol);
+  if (colValues) {
+    otherItems.push(
+      colValues.colValues.map((v) => ({
+        item: formatResultPreview({
+          value: v,
+          type: {
+            kind: colValues.type,
+          },
+        }),
+      }))
+    );
+  }
 
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
@@ -170,7 +175,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         open={dropdownOpen}
         isReadOnly={readOnly}
         items={dropdownIds}
-        colItems={getColumnValues()}
+        otherItems={otherItems}
         addOption={addOption}
         onRemoveOption={removeOption}
         onEditOption={editOption}

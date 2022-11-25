@@ -40,8 +40,10 @@ const iconStyles = css({
   height: 24,
 });
 
+export type SelectItemTypes = 'column';
 export interface SelectItems {
   item: string;
+  type?: SelectItemTypes;
   focused?: boolean;
   itemValue?: Result.Result;
   icon?: ReactNode;
@@ -50,7 +52,7 @@ export interface SelectItems {
 export type EditItemsOptions = {
   readonly onRemoveOption?: (a: string) => void;
   readonly onEditOption?: (a: string, b: string) => void;
-  readonly onExecute: (a: string) => void;
+  readonly onExecute: (a: string, t?: SelectItemTypes) => void;
 };
 
 type SelectItemProps = EditItemsOptions & {
@@ -120,7 +122,7 @@ export const SelectItem: FC<SelectItemProps> = ({
         },
       ]}
       onClick={() => {
-        onExecute(item.item);
+        onExecute(item.item, item.type);
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
