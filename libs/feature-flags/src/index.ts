@@ -1,7 +1,7 @@
 export type Flag =
   | 'INPUT_COPY'
   | 'INLINE_BUBBLES'
-  | 'UNPINNED_CALCULATIONS'
+  | 'SHADOW_CODE_LINES'
   | 'UNSAFE_JS_EVAL'
   | 'SKETCH'
   | 'COPY_HREF'
@@ -14,7 +14,9 @@ export type Flag =
   | 'FEATURE_REQUEST';
 
 export type Flags = Partial<Record<Flag, boolean>>;
-let overrides: Flags = {};
+let overrides: Flags = {
+  SHADOW_CODE_LINES: localStorage.getItem('shadowCodeLines') === 'true',
+};
 
 const envDefaults: Record<string, boolean> = {
   test: true,

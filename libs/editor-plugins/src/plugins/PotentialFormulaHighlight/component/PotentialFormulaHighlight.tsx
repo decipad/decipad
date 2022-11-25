@@ -25,6 +25,7 @@ import { useCallback, useEffect } from 'react';
 import { BaseRange, Path, Point } from 'slate';
 import { getExprRef } from '@decipad/computer';
 import { useEditorBubblesContext } from '@decipad/react-contexts';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import type { PotentialFormulaDecoration } from '../decorate/interface';
 import { useIsPotentialFormulaSelected } from './useIsPotentialFormulaSelected';
 
@@ -43,8 +44,10 @@ export const PotentialFormulaHighlight: PlateComponent<{
       return;
     }
 
+    const afterCommit = isFlagEnabled('SHADOW_CODE_LINES') ? openEditor : noop;
+
     // FIXME: Opt out to use inline numbers in ENG-1401
-    commitPotentialFormula(editor, path, leaf, 'magic', openEditor);
+    commitPotentialFormula(editor, path, leaf, 'magic', afterCommit);
   }, [editor, text, leaf, openEditor]);
 
   useEffect(() => {
@@ -96,7 +99,7 @@ export const commitPotentialFormula = (
     type: ELEMENT_CODE_LINE,
     id,
     children: [{ text: getNodeString(leaf as RichText) }],
-    isUnpinned: true,
+    isUnpinned: isFlagEnabled('SHADOW_CODE_LINES'),
   };
 
   const magicNumberInstead = {

@@ -221,7 +221,7 @@ export const CodeLine = ({
     freshResult.errored === true
   );
 
-  const pinIcon = isFlagEnabled('UNPINNED_CALCULATIONS') ? (
+  const pinIcon = isFlagEnabled('SHADOW_CODE_LINES') ? (
     <span css={pinButtonStyles} onClick={onPinButtonClick}>
       <DrawingPin isOutline={isUnpinned} />
     </span>

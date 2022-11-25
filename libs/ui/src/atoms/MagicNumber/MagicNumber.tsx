@@ -4,6 +4,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, MouseEvent, ReactNode, useCallback, useRef } from 'react';
 import { nanoid } from 'nanoid';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
@@ -107,6 +108,8 @@ export const MagicNumber = ({
   return (
     <span
       onClick={useMouseEventNoEffect(() => {
+        // FIXME: move this logic level up
+        if (!isFlagEnabled('SHADOW_CODE_LINES')) return onClick();
         if (!expression) return onClick();
 
         const blockId = computer.getVarBlockId(expression.trim());
