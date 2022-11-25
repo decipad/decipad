@@ -181,6 +181,9 @@ const Workspace: FC = () => {
     >
       <Sidebar
         Heading="h1"
+        name={session.user.name || 'Me'}
+        email={session.user.email || 'me@example.com'}
+        onLogout={signoutCallback}
         activeWorkspace={{
           ...currentWorkspace,
           numberOfMembers: 1,
@@ -213,11 +216,8 @@ const Workspace: FC = () => {
   const topBarWrapper = (
     <Frame Heading="h1" title={null} suspenseFallback={<TopbarPlaceholder />}>
       <Topbar
-        name={session.user.name || 'Me'}
-        email={session.user.email || 'me@example.com'}
         numberOfNotebooks={allNotebooks.length}
         onCreateNotebook={handleCreateNotebook}
-        onLogout={signoutCallback}
         onPointerEnter={loadNotebooks}
       />
     </Frame>

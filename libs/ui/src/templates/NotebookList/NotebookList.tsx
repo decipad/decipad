@@ -18,7 +18,7 @@ const loadWorkspaceCta = () =>
 const WorkspaceCta = lazy(loadWorkspaceCta);
 
 const notebookListWrapperStyles = css({
-  padding: `${notebookList.verticalPadding} ${notebookList.horizontalPadding}`,
+  padding: `2px ${notebookList.horizontalPadding}`,
   display: 'grid',
   [smallScreenQuery]: {
     paddingTop: '16px',
@@ -90,7 +90,12 @@ export const NotebookList = ({
           </Suspense>
         )}
         {notebooks.length ? (
-          <div css={{ alignSelf: 'start' }}>
+          <div
+            css={{
+              alignSelf: 'start',
+              paddingTop: '2px',
+            }}
+          >
             <Heading css={listHeadingStyles}>Name</Heading>
             <ol className="notebookList">
               {notebooks.map(({ id, ...notebook }, i) => (

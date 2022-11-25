@@ -3,6 +3,7 @@ import md5 from 'md5';
 import { FC } from 'react';
 import Gravatar from 'react-gravatar';
 import {
+  cssVar,
   grey200,
   OpaqueColor,
   p12Bold,
@@ -11,59 +12,13 @@ import {
 } from '../../primitives';
 import { colorSwatches, swatchNames } from '../../utils';
 
-const containerStyles = (cursor: string) =>
-  css(p12Bold, {
-    aspectRatio: '1 / 1',
-    minWidth: '28px',
-    minHeight: '28px',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    position: 'relative',
-
-    cursor,
-
-    '@supports not (aspect-ratio: 1 / 1)': {
-      position: 'relative',
-      paddingBottom: '100%',
-      '> *': {
-        position: 'absolute',
-        top: 0,
-        left: 0,
-      },
-    },
-  });
-
-const baseColors = swatchNames
-  .filter((color) => color !== 'Catskill')
-  .map((colorName) => colorSwatches[colorName].base);
-
-const initialBackgroundStyles = (
-  color: OpaqueColor,
-  greyedOut: boolean,
-  hoverSelector = 'svg:hover'
-) =>
-  css({
-    transition: `fill ${shortAnimationDuration} ease-in-out`,
-    fill: greyedOut ? grey200.rgb : color.rgb,
-    [`${hoverSelector} &`]: {
-      fill: transparency(greyedOut ? grey200 : color, 0.65).rgba,
-    },
-  });
-const initialTextStyles = css(p12Bold, {
-  dominantBaseline: 'central',
-  textAnchor: 'middle',
-  textTransform: 'uppercase',
-  fontSize: '1.2em',
-});
-
 interface AvatarProps {
   readonly name: string;
   readonly email?: string;
   readonly roundedSquare?: boolean;
   readonly hoverSelector?: string;
   readonly greyedOut?: boolean;
-  readonly cursor?: string;
+  readonly variant?: boolean;
 }
 
 export const Avatar = ({
@@ -72,7 +27,7 @@ export const Avatar = ({
   roundedSquare = false,
   hoverSelector,
   greyedOut = false,
-  cursor = 'default',
+  variant = false,
 }: AvatarProps): ReturnType<FC> => {
   const hashString = name
     .split('')
@@ -83,10 +38,17 @@ export const Avatar = ({
     <div
       role="img"
       aria-label={`Avatar of user ${name[0]}`}
-      css={containerStyles(cursor)}
+      css={containerStyles(variant)}
     >
       <div css={{ display: 'flex', height: '100%', width: '100%' }}>
-        <div css={{ width: '100%' }}>
+        <div
+          css={[
+            { width: '100%', borderRadius: roundedSquare ? '8px' : '50%' },
+            variant && {
+              border: `1px solid ${cssVar('strongHighlightColor')}`,
+            },
+          ]}
+        >
           <svg
             css={{
               width: '100%',
@@ -101,6 +63,7 @@ export const Avatar = ({
               css={initialBackgroundStyles(
                 avatarColor,
                 greyedOut,
+                variant,
                 hoverSelector
               )}
             />
@@ -120,3 +83,56 @@ export const Avatar = ({
     </div>
   );
 };
+
+const containerStyles = (variant: boolean) =>
+  css([
+    p12Bold,
+    variant && { cursor: 'pointer' },
+    {
+      aspectRatio: '1 / 1',
+      minWidth: '28px',
+      minHeight: '28px',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      position: 'relative',
+
+      '@supports not (aspect-ratio: 1 / 1)': {
+        position: 'relative',
+        paddingBottom: '100%',
+        '> *': {
+          position: 'absolute',
+          top: 0,
+          left: 0,
+        },
+      },
+    },
+  ]);
+
+const baseColors = swatchNames
+  .filter((color) => color !== 'Catskill')
+  .map((colorName) => colorSwatches[colorName].base);
+
+const initialBackgroundStyles = (
+  color: OpaqueColor,
+  greyedOut: boolean,
+  variant: boolean,
+  hoverSelector = 'svg:hover'
+) =>
+  css({
+    transition: `fill ${shortAnimationDuration} ease-in-out`,
+    fill: variant
+      ? cssVar('backgroundColor')
+      : greyedOut
+      ? grey200.rgb
+      : color.rgb,
+    [`${hoverSelector} &`]: {
+      fill: transparency(greyedOut ? grey200 : color, 0.65).rgba,
+    },
+  });
+const initialTextStyles = css(p12Bold, {
+  dominantBaseline: 'central',
+  textAnchor: 'middle',
+  textTransform: 'uppercase',
+  fontSize: '1.2em',
+});

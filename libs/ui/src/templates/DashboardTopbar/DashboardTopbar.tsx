@@ -1,9 +1,8 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, useCallback, useState } from 'react';
+import { ComponentProps } from 'react';
 import { Button } from '../../atoms';
-import { AccountAvatar, NotebookListHeader } from '../../molecules';
-import { AccountMenu } from '../../organisms';
+import { NotebookListHeader } from '../../molecules';
 import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard, notebookList } from '../../styles';
 
@@ -47,13 +46,11 @@ const rightStyles = css({
 type DashboardTopbarProps = Pick<
   ComponentProps<typeof NotebookListHeader>,
   'numberOfNotebooks'
-> &
-  Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
-  ComponentProps<typeof AccountMenu> & {
-    readonly onCreateNotebook?: () => void;
+> & {
+  readonly onCreateNotebook?: () => void;
 
-    readonly onPointerEnter?: () => void;
-  };
+  readonly onPointerEnter?: () => void;
+};
 
 export const DashboardTopbar = ({
   numberOfNotebooks,
@@ -66,9 +63,6 @@ export const DashboardTopbar = ({
 
   onPointerEnter,
 }: DashboardTopbarProps): ReturnType<React.FC> => {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const toggleMenuOpen = useCallback(() => setMenuOpen((o) => !o), []);
-
   return (
     <div
       css={css({
@@ -88,27 +82,6 @@ export const DashboardTopbar = ({
           <Button type="primary" size="extraSlim" onClick={onCreateNotebook}>
             Create Notebook
           </Button>
-          <div css={{ position: 'relative' }}>
-            <AccountAvatar
-              menuOpen={menuOpen}
-              name={name}
-              onClick={toggleMenuOpen}
-            />
-            {menuOpen && (
-              <div
-                css={{
-                  position: 'absolute',
-                  minWidth: '120px',
-                  width: 'max-content',
-                  maxWidth: '50vw',
-                  top: 'calc(100% + 8px)',
-                  right: 0,
-                }}
-              >
-                <AccountMenu name={name} email={email} onLogout={onLogout} />
-              </div>
-            )}
-          </div>
         </div>
       </div>
     </div>

@@ -28,7 +28,7 @@ export const WorkspaceButtonSelector = ({
           }, [thisWorkspace.id, onClickWorkspace])
         )}
       >
-        <Avatar name={thisWorkspace.name} cursor={'pointer'} roundedSquare />
+        <Avatar name={thisWorkspace.name} variant roundedSquare />
       </button>
       <span
         css={
@@ -46,7 +46,6 @@ const workspaceIsSelectedStyles = css({
   height: '24px',
   borderTopRightRadius: '4px',
   borderBottomRightRadius: '4px',
-  transform: 'translateY(4px)',
   backgroundColor: purple300.rgb,
   [smallScreenQuery]: {
     left: 'unset',
@@ -55,14 +54,14 @@ const workspaceIsSelectedStyles = css({
     top: 0,
     height: '4px',
     width: '24px',
-    transform: 'translateX(4px)',
   },
 });
 
 const workspaceButtonWrapperStyles = css({
   display: 'flex',
   flexDirection: 'column',
-
+  alignItems: 'center',
+  justifyContent: 'center',
   minWidth: '16px',
   minHeight: '16px',
   maxWidth: '32px',

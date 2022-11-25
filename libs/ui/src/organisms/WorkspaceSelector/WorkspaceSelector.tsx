@@ -27,7 +27,7 @@ export const WorkspaceSelector = ({
           margin: '20px 10.5px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '20px',
+          gap: '8px',
           [smallScreenQuery]: {
             flexDirection: 'row',
             margin: '10.5px 20px',
@@ -87,6 +87,8 @@ const workspaceSelectorStyles = css({
 const workspaceAvatars = css({
   cursor: 'pointer',
   display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
 });
 
 const createWorkspaceButton = css({
@@ -94,7 +96,7 @@ const createWorkspaceButton = css({
   alignItems: 'center',
   justifyContent: 'center',
   '& button': {
-    width: '34px',
-    height: '34px',
+    width: '32px',
+    height: '32px',
   },
 });

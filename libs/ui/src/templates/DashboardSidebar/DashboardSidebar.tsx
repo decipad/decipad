@@ -1,12 +1,90 @@
 import { css } from '@emotion/react';
-import { ComponentProps, FC } from 'react';
+import { ComponentProps, FC, useCallback, useState } from 'react';
+import { AccountAvatar } from '../../molecules';
 import {
+  AccountMenu,
   WorkspaceNavigation,
   WorkspaceOptions,
   WorkspaceSelector,
 } from '../../organisms';
 import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard } from '../../styles';
+
+type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
+  Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
+  ComponentProps<typeof AccountMenu> & {
+    readonly onPointerEnter?: () => void;
+  };
+
+export const DashboardSidebar = ({
+  onPointerEnter,
+  name,
+  email,
+  onLogout,
+  ...props
+}: DashboardSidebarProps): ReturnType<FC> => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const toggleMenuOpen = useCallback(() => setMenuOpen((o) => !o), []);
+  return (
+    <div css={dashboardMainSidebarStyles} onPointerEnter={onPointerEnter}>
+      <div css={workspaceSwitcherStyles}>
+        <div css={workspaceSwitcherFlexyStyles}>
+          <WorkspaceSelector {...props}></WorkspaceSelector>
+          <div css={themeSwitcherAndConfigStyles}>
+            <div>
+              <AccountAvatar
+                menuOpen={menuOpen}
+                name={name}
+                onClick={toggleMenuOpen}
+              />
+              {menuOpen && (
+                <div
+                  css={{
+                    position: 'absolute',
+                    minWidth: '120px',
+                    width: 'max-content',
+                    maxWidth: '50vw',
+                    bottom: 20,
+                    left: '60px',
+                    zIndex: 2,
+                  }}
+                >
+                  <AccountMenu name={name} email={email} onLogout={onLogout} />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        css={[
+          {
+            gridColumn: 'action',
+            display: 'grid',
+          },
+          dashboardSidebarStyles,
+          dashboardPartHideOnMobile,
+          { padding: '12px 16px' },
+        ]}
+      >
+        <div css={{ gridRow: 'navigation', display: 'grid' }}>
+          <WorkspaceNavigation {...props} />
+        </div>
+        <div css={{ gridRow: 'switcher', display: 'grid' }}>
+          <WorkspaceOptions {...props} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const workspaceSwitcherFlexyStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  flexWrap: 'nowrap',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+});
 
 const dashboardSidebarStyles = css({
   padding: dashboard.topPadding,
@@ -51,37 +129,10 @@ const workspaceSwitcherStyles = css({
   },
 });
 
-type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> & {
-  readonly onPointerEnter?: () => void;
-};
-
-export const DashboardSidebar = ({
-  onPointerEnter,
-  ...props
-}: DashboardSidebarProps): ReturnType<FC> => {
-  return (
-    <div css={dashboardMainSidebarStyles} onPointerEnter={onPointerEnter}>
-      <div css={workspaceSwitcherStyles}>
-        <WorkspaceSelector {...props}></WorkspaceSelector>
-      </div>
-      <div
-        css={[
-          {
-            gridColumn: 'action',
-            display: 'grid',
-          },
-          dashboardSidebarStyles,
-          dashboardPartHideOnMobile,
-          { padding: '12px 16px' },
-        ]}
-      >
-        <div css={{ gridRow: 'navigation', display: 'grid' }}>
-          <WorkspaceNavigation {...props} />
-        </div>
-        <div css={{ gridRow: 'switcher', display: 'grid' }}>
-          <WorkspaceOptions {...props} />
-        </div>
-      </div>
-    </div>
-  );
-};
+const themeSwitcherAndConfigStyles = css({
+  marginBottom: '22px',
+  [smallScreenQuery]: {
+    display: 'none',
+    marginBottom: '0px',
+  },
+});

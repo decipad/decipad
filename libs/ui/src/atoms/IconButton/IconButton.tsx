@@ -59,10 +59,10 @@ export const IconButton = ({
 const mainIconButtonStyles = css({
   display: 'inline-block',
   borderRadius: '100vmax',
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('strongHighlightColor'),
 
   ':hover, :focus': {
-    backgroundColor: cssVar('strongHighlightColor'),
+    backgroundColor: cssVar('strongerHighlightColor'),
   },
 });
 const roundedSquareStyles = css({
