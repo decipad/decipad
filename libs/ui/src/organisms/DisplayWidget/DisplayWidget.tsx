@@ -109,7 +109,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         >
           {lineResult?.result?.type.kind !== 'type-error' && lineResult?.result
             ? formatResultPreview(lineResult.result)
-            : '0'}
+            : 'Select'}
         </span>
         {!readOnly && (
           <div css={{ width: 20, height: 20 }}>

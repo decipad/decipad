@@ -1,10 +1,10 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { cssVar } from '../../primitives';
+import { cssVar, p24Medium } from '../../primitives';
 import { Caret } from '../../icons';
 
 const mainStyles = (readOnly: boolean, selected: boolean) =>
-  css({
+  css(p24Medium, {
     width: '100%',
     maxWidth: '244px',
     borderRadius: 8,

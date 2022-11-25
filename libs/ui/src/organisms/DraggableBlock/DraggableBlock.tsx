@@ -25,7 +25,7 @@ const horizontalDropLineStyle = css({
 });
 
 // This positioning puts the dropLine in line with the NewElementLine.
-const topDropLineStyle = css({ top: '4px' });
+const topDropLineStyle = css({ top: '-6px' });
 const bottomDropLineStyle = css({ bottom: '-6px' });
 
 const verticalDropLineStyle = css({

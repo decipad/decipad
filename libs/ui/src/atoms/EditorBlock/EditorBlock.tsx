@@ -9,41 +9,41 @@ const defaultVerticalSpacing = `calc(${p16Regular.fontSize} * ${p16Regular.lineH
 // Here lies the main responsability of this block, to define the edge cases of spacings between
 // different components.
 const spacingStyles = css({
-  paddingTop: defaultVerticalSpacing,
+  marginTop: defaultVerticalSpacing,
   // Headings
   '&[data-type^=heading] + *': {
-    paddingTop: `calc(${defaultVerticalSpacing} / 2)`,
+    marginTop: `calc(${defaultVerticalSpacing} / 2)`,
   },
   '&[data-type^=heading] + [data-type=divider] + *': {
-    paddingTop: `calc(${defaultVerticalSpacing} / 2)`,
+    marginTop: `calc(${defaultVerticalSpacing} / 2)`,
   },
 
   // Paragraphs
   '&[data-type=paragraph] + [data-type=list]': {
-    paddingTop: `8px`,
+    marginTop: `8px`,
   },
 
   // Lists
   '&[data-type=list] [data-type=list]': {
-    paddingTop: 0,
+    marginTop: 0,
   },
 
   // Code Lines
   '&[data-type=codeLine] + [data-type=codeLine]': {
-    paddingTop: 0,
+    marginTop: 0,
   },
 
   // Tables
   '&[data-type$=Table]': {
-    paddingTop: '40px',
+    marginTop: '40px',
   },
   '&[data-type$=Table] + *': {
-    paddingTop: '40px',
+    marginTop: '40px',
   },
 
   // Columns
   '&[data-type$=columns]': {
-    paddingTop: 0,
+    marginTop: 0,
   },
 });
 

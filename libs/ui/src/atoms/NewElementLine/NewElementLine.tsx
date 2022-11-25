@@ -24,8 +24,8 @@ const tableReverseStyles = css({
 const addElementLineWrapper = css({
   width: '100%',
   height: 10,
-  paddingTop: 4,
-  paddingBottom: 4,
+  paddingTop: 10,
+  marginTop: -20,
   justifyContent: 'center',
   alignItems: 'center',
   display: 'flex',
