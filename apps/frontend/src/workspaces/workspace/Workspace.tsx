@@ -11,6 +11,7 @@ import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
 import { FC, lazy, useCallback, useMemo, useState } from 'react';
 import {
+  matchPath,
   Outlet,
   Route,
   Routes,
@@ -58,17 +59,25 @@ const workspaceCtaDismissKey = 'workspace-cta-dismiss';
 
 const Workspace: FC = () => {
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
+  const currentWorkspaceRoute = workspaces({}).workspace({
+    workspaceId,
+  });
   const navigate = useNavigate();
   const { '*': subpath } = useParams();
+  const { params } = (subpath &&
+    matchPath(
+      currentWorkspaceRoute.section.templateWithQuery,
+      `/${subpath}`
+    )) || { params: { sectionId: null } };
+  const sectionId = params && params.sectionId;
   const { data: session } = useSession();
   const toast = useToast();
-
   const inSearchOfArchived = subpath === 'archived';
   const [result] = useGetWorkspacesQuery();
 
   const createNotebook = useCreateNotebookMutation()[1];
   const deleteNotebook = useUpdateNotebookArchiveMutation()[1]; // soft delete
-  const finalDeleteNotenook = useDeleteNotebookMutation()[1];
+  const finalDeleteNotebook = useDeleteNotebookMutation()[1];
   const duplicateNotebook = useDuplicateNotebookMutation()[1];
   const importNotebook = useImportNotebookMutation()[1];
   const createWorkspace = useCreateWorkspaceMutation()[1];
@@ -103,11 +112,11 @@ const Workspace: FC = () => {
         currentWorkspace?.pads?.items,
         (item) => -Date.parse(item.createdAt)
       )
-        .filter((notebook) => {
-          return inSearchOfArchived
+        .filter((notebook) =>
+          inSearchOfArchived
             ? notebook.archived === true
-            : notebook.archived !== true;
-        })
+            : notebook.archived !== true
+        )
         .map((notebook) => {
           const { icon = 'Rocket', iconColor = 'Catskill' } =
             parseIconColorFromIdentifier(notebook?.icon);
@@ -121,17 +130,16 @@ const Workspace: FC = () => {
             onExport: exportNotebook(notebook.id),
             creationDate: new Date(notebook.createdAt),
           };
-        }),
-    [inSearchOfArchived, currentWorkspace?.pads?.items]
+        })
+        .filter((notebook) =>
+          sectionId ? notebook.iconColor === sectionId : true
+        ),
+    [inSearchOfArchived, sectionId, currentWorkspace?.pads?.items]
   );
 
   if (!currentWorkspace || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
   }
-
-  const currentWorkspaceRoute = workspaces({}).workspace({
-    workspaceId,
-  });
 
   const handleCreateNotebook = async () => {
     try {
@@ -218,7 +226,7 @@ const Workspace: FC = () => {
         archivePage={inSearchOfArchived}
         onCreateNotebook={handleCreateNotebook}
         onDelete={(id) => {
-          const fn = inSearchOfArchived ? finalDeleteNotenook : deleteNotebook;
+          const fn = inSearchOfArchived ? finalDeleteNotebook : deleteNotebook;
           return fn({ id }).catch((err) => {
             console.error('Failed to archive notebook. Error:', err);
             toast('Failed to archive notebook.', 'error');
@@ -271,6 +279,10 @@ const Workspace: FC = () => {
         }
       >
         <Route path={currentWorkspaceRoute.archived.template} element={<></>} />
+        <Route
+          path={currentWorkspaceRoute.section.templateWithQuery}
+          element={<></>}
+        />
         <Route
           path={currentWorkspaceRoute.createNew.template}
           element={

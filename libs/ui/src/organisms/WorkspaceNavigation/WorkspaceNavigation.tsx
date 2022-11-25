@@ -79,10 +79,14 @@ export const WorkspaceNavigation = ({
               {swatchNames.map((color) => (
                 <NavigationItem
                   key={`section-${color}`}
+                  href={
+                    activeWorkspaceRoute.section({
+                      sectionId: color.toString(),
+                    }).$
+                  }
                   icon={
                     <Dot color={baseSwatches[color]} size={15} variant={true} />
                   }
-                  onClick={noop}
                 >
                   <span css={itemTextStyles}>{color}</span>
                 </NavigationItem>
