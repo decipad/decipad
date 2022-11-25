@@ -42,6 +42,7 @@ import {
   createPersistSelectionPlugin,
   createPlotPlugin,
   createPotentialFormulaHighlightPlugin,
+  createRemoteCursorsPlugin,
   createRenderPerformanceStatsPlugin,
   createSelectionShortcutPlugin,
   createSmartRefPlugin,
@@ -218,6 +219,9 @@ export const plugins = ({
 
       // drawings
       createDrawPlugin(),
+
+      // remote cursors,
+      createRemoteCursorsPlugin(),
     ],
     {
       components: components(computer),

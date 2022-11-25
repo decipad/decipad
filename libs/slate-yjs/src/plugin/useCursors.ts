@@ -3,7 +3,7 @@ import { BaseRange, Path, Range } from 'slate';
 import { isText } from '@udecode/plate';
 import { MyDecorateEntry } from '@decipad/editor-types';
 import { Cursor } from '../model';
-import { relativePositionToAbsolutePosition } from '../cursor/utils';
+import { relativePositionToAbsolutePosition } from '../utils';
 import { CursorEditor } from './cursorEditor';
 
 interface WithData {

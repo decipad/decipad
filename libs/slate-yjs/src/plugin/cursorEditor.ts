@@ -1,7 +1,6 @@
 import { TEditor } from '@udecode/plate';
 import invariant from 'tiny-invariant';
 import { Awareness } from 'y-protocols/awareness';
-import { absolutePositionToRelativePosition } from '../cursor/utils';
 import { YjsEditor } from './yjsEditor';
 
 const AWARENESS: WeakMap<TEditor, Awareness> = new WeakMap();
@@ -20,19 +19,14 @@ export const CursorEditor = {
 
   updateCursor: (editor: CursorEditor): void => {
     try {
-      const sharedType = YjsEditor.sharedType(editor);
       const { selection } = editor;
 
-      const anchor =
-        selection &&
-        absolutePositionToRelativePosition(sharedType, selection.anchor);
-
-      const focus =
-        selection &&
-        absolutePositionToRelativePosition(sharedType, selection.focus);
+      const { anchor } = selection ?? {};
+      const { focus } = selection ?? {};
 
       const awareness = CursorEditor.awareness(editor);
-      awareness.setLocalState({ ...awareness.getLocalState(), anchor, focus });
+      const newState = { ...awareness.getLocalState(), anchor, focus };
+      awareness.setLocalState(newState);
     } catch (err) {
       // don't care for now
     }

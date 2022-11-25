@@ -8,7 +8,12 @@ import {
   withYjs,
   YjsEditor,
 } from './plugin';
-import { toSharedType, toSlateDoc, toSyncElement } from './utils';
+import {
+  toSharedType,
+  toSlateDoc,
+  toSyncElement,
+  relativePositionToAbsolutePosition,
+} from './utils';
 
 export {
   CursorEditor,
@@ -24,6 +29,7 @@ export {
   translateYjsEvent,
   applyYjsEvents,
   applySlateOps,
+  relativePositionToAbsolutePosition,
 };
 
 export type { SharedType };
