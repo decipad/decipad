@@ -14,7 +14,7 @@ export const handler: APIGatewayProxyHandlerV2 = trace(async function ws(
   event
 ) {
   try {
-    const auth = (await authenticate(event)).filter(isValidAuthResult);
+    const authResult = (await authenticate(event)).filter(isValidAuthResult);
 
     const connId = event.requestContext.connectionId;
     const qs = getDefined(event.queryStringParameters);
@@ -22,16 +22,9 @@ export const handler: APIGatewayProxyHandlerV2 = trace(async function ws(
     if (!docId) {
       throw Boom.notAcceptable('no doc id');
     }
-    const { clientID } = qs;
-    const versionName = docIdFromPath(qs.version || '');
+    const version = docIdFromPath(qs.version || '');
     const resource = `/pads/${docId}`;
-    await onConnect({
-      connId,
-      resource,
-      versionName,
-      auth,
-      clientID: clientID ? Number(clientID) : undefined,
-    });
+    await onConnect(connId, resource, version, authResult);
 
     const wsProtocol =
       event.headers['sec-websocket-protocol'] ||

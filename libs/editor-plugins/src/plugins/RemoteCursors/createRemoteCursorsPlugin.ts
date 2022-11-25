@@ -12,8 +12,7 @@ export const createRemoteCursorsPlugin = (): MyPlatePlugin => ({
         const newCursorData = Array.from(editor.awareness.getStates())
           .filter(([clientId]) => clientId !== editor.sharedType.doc?.clientID)
           .map(([clientID, awareness]) => {
-            const { anchor } = awareness;
-            const { focus } = awareness;
+            const { anchor, focus } = awareness;
 
             return {
               key: clientID,

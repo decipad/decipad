@@ -9,6 +9,7 @@ import { Awareness } from 'y-protocols/awareness';
 import { applyUpdate, Doc as YDoc } from 'yjs';
 import { MyEditor } from '@decipad/editor-types';
 import { PlateEditor } from '@udecode/plate';
+import { Session } from 'next-auth';
 import { docSyncEditor } from './docSyncEditor';
 import { ensureInitialDocument } from './utils/ensureInitialDocument';
 import { setupUndo } from './setupUndo';
@@ -45,10 +46,10 @@ async function fetchToken(): Promise<string> {
   return resp?.text();
 }
 
-async function wsAddress(docId: string, clientID: string): Promise<string> {
+async function wsAddress(docId: string): Promise<string> {
   return `${await (await fetch('/api/ws'))?.text()}?doc=${encodeURIComponent(
     docId
-  )}&clientID=${encodeURIComponent(clientID)}`;
+  )}`;
 }
 
 export function createDocSyncEditor(
@@ -63,7 +64,8 @@ export function createDocSyncEditor(
     WebSocketPolyfill,
     connectionParams,
     initialState,
-  }: DocSyncOptions
+  }: DocSyncOptions,
+  getSession: () => Session | undefined = () => undefined
 ) {
   (editor as PlateEditor).children = [];
   const doc = new YDoc();
@@ -78,10 +80,9 @@ export function createDocSyncEditor(
 
   const beforeConnect = async (provider: TWebSocketProvider) => {
     try {
-      const url = connectionParams?.url
-        ? `${connectionParams.url}&clientID=${encodeURIComponent(doc.clientID)}`
-        : await wsAddress(docId, doc.clientID.toString());
-      provider.serverUrl = url;
+      provider.serverUrl = connectionParams?.url
+        ? `${connectionParams.url}`
+        : await wsAddress(docId);
       provider.protocol = authSecret || getToken() || (await fetchToken());
     } catch (err) {
       // eslint-disable-next-line no-console
@@ -137,7 +138,7 @@ export function createDocSyncEditor(
   });
 
   // Cursor editor
-  const cursorEditor = withCursor(yjsEditor, awareness);
+  const cursorEditor = withCursor(yjsEditor, awareness, getSession);
 
   const { normalizeNode } = cursorEditor;
   cursorEditor.normalizeNode = (entry) =>

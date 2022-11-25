@@ -19,10 +19,6 @@ export async function onDisconnect(
 
   const resource = getDefined(conn.room, 'no room in connection');
   const doc = new YDoc();
-
-  if (conn.client_id) {
-    doc.clientID = conn.client_id;
-  }
   const persistence = new DynamodbPersistence(resource, doc);
   const comms = new LambdaWebsocketProvider(resource, connId, doc);
   await persistence.flush();

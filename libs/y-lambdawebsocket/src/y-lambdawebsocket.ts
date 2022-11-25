@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import { Buffer } from 'buffer';
-import { Doc as YDoc, Map as YMap } from 'yjs';
+import { Doc as YDoc } from 'yjs';
 import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
 import * as syncProtocol from 'y-protocols/sync';
@@ -11,7 +11,6 @@ import arc from '@architect/functions';
 import tables from '@decipad/tables';
 import { fnQueue } from '@decipad/fnqueue';
 import { noop } from '@decipad/utils';
-import { UserRecord } from '@decipad/backendtypes';
 
 interface Options {
   awareness?: awarenessProtocol.Awareness;
@@ -302,7 +301,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
     });
   }
 
-  onOpen(user: UserRecord): void {
+  onOpen(): void {
     this.mux.push(async () => {
       this.emit('status', [
         {
@@ -314,31 +313,6 @@ export class LambdaWebsocketProvider extends Observable<string> {
       encoding.writeVarUint(encoder, messageSync);
       syncProtocol.writeSyncStep1(encoder, this.doc);
       this.send(encoding.toUint8Array(encoder));
-      // broadcast local awareness state
-      if (this.awareness.getLocalState() !== null) {
-        const encoderAwarenessState = encoding.createEncoder();
-        encoding.writeVarUint(encoderAwarenessState, messageAwareness);
-        encoding.writeVarUint8Array(
-          encoderAwarenessState,
-          awarenessProtocol.encodeAwarenessUpdate(
-            this.awareness,
-            [this.doc.clientID],
-            new Map([
-              [
-                this.doc.clientID,
-                new YMap(
-                  Object.entries({
-                    id: user.id,
-                    name: user.name,
-                    email: user.email,
-                  })
-                ),
-              ],
-            ])
-          )
-        );
-        await this.send(encoding.toUint8Array(encoderAwarenessState));
-      }
     });
   }
 
