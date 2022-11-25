@@ -11,7 +11,7 @@ import {
   white,
 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
-import { AvailableSwatchColor, colorSwatches } from '../../utils';
+import { AvailableSwatchColor, baseSwatches, colorSwatches } from '../../utils';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
 
@@ -97,7 +97,16 @@ export const NumberCatalog = ({
               Numbers
             </span>
           </div>
-          <div css={menuHeaderChevronStyles}>
+          <div
+            css={[
+              menuHeaderChevronStyles,
+              {
+                'svg > path': {
+                  stroke: baseSwatches[color as AvailableSwatchColor].rgb,
+                },
+              },
+            ]}
+          >
             <Chevron type={collapsed ? 'expand' : 'collapse'} />
           </div>
         </div>
