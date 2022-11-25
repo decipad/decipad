@@ -1,6 +1,6 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { FC, useCallback, useEffect, useRef, useState } from 'react';
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SelectItem, SelectItems } from '../../atoms';
 import { Plus, Table } from '../../icons';
 import { DropdownOption } from '../../molecules';
@@ -68,6 +68,7 @@ interface DropdownMenuProps {
   readonly isReadOnly: boolean;
   readonly columns: Array<{ selected: boolean; name: string }>;
   readonly items: Array<SelectItems>;
+  readonly colItems?: Array<SelectItems>;
   readonly setColumn: (a: string) => void;
   readonly addOption: (a: string) => void;
   readonly removeOption: (a: string) => void;
@@ -87,6 +88,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   onExecute,
   dropdownOpen,
   setColumn,
+  colItems = [],
 }) => {
   const ref = useRef<HTMLInputElement>(null);
 
@@ -95,7 +97,13 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   const [error, setError] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
-  const showInput = items.length === 0 || addingNew;
+  // Unselect item when menu closes.
+  useEffect(() => {
+    setFocusedIndex(-1);
+  }, [open]);
+
+  const allItems = useMemo(() => [...items, ...colItems], [colItems, items]);
+  const showInput = allItems.length === 0 || addingNew;
 
   // Handles keyboard selection of items (up and down), as well as
   // Enter press when user is adding new option
@@ -113,7 +121,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           );
           break;
         case event.key === 'Enter' && showInput && inputValue.length > 0:
-          if (items.some((i) => i.item === inputValue)) {
+          if (allItems.some((i) => i.item === inputValue)) {
             setError(true);
           } else {
             addOption(inputValue);
@@ -127,7 +135,15 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           dropdownOpen(false);
       }
     },
-    [addOption, inputValue, items, focusedIndex, showInput, dropdownOpen]
+    [
+      addOption,
+      inputValue,
+      items,
+      focusedIndex,
+      showInput,
+      dropdownOpen,
+      allItems,
+    ]
   );
 
   useWindowListener('keydown', onKeyDown, true);
@@ -163,12 +179,24 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
             key={item.name}
             item={{
               item: item.name,
-              focused: false,
-              editing: false,
               icon: <Table />,
             }}
             focused={item.selected}
             onSelect={() => setColumn(item.name)}
+          />
+        ))}
+        {colItems.length > 0 && (
+          <div css={{ marginTop: 4, marginBottom: 4 }}>Column Variables</div>
+        )}
+        {colItems.map((item, index) => (
+          <SelectItem
+            key={item.item}
+            isEditAllowed={false}
+            item={item}
+            focused={!addingNew && index === focusedIndex}
+            onSelect={onExecute}
+            removeOption={removeOption}
+            editOption={editOptions}
           />
         ))}
         <div css={{ marginTop: 4, marginBottom: 4 }}>Variables</div>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ELEMENT_DROPDOWN,
   PlateComponent,
@@ -47,7 +47,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
           })),
         };
         newEntry.columns = newEntry.columns.map((c, index) => ({
-          colValues: [...b.result.value[index]],
+          colValues: (b.result as Result.Result<'table'>).value[index],
           name: `${newEntry.tableName}.${c.name}`,
           type: c.type,
         }));
@@ -64,7 +64,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
       selected: selectedCol === t,
     }));
 
-  const getThing = (): SelectItems[] => {
+  const getColumnValues = (): SelectItems[] => {
     if (selectedCol) {
       const splitName = selectedCol.split('.');
       if (splitName.length !== 2) return [];
@@ -78,21 +78,14 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
       return col.colValues.map((v) => ({
         item: formatResultPreview({ type: { kind: col.type }, value: v }),
         itemValue: v,
-        focused: false,
-        editing: false,
       }));
     }
     return [];
   };
 
-  const dropdownIds: SelectItems[] = [
-    ...element.options.map((n) => ({
-      item: n,
-      focused: selected === n,
-      editing: false,
-    })),
-    ...getThing(),
-  ];
+  const dropdownIds: SelectItems[] = element.options.map((n) => ({
+    item: n,
+  }));
 
   const editor = useTPlateEditorRef();
   const path = useNodePath(element);
@@ -147,10 +140,14 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
 
   const onExecute = useCallback(
     (item: string) => {
-      changeOptions(item);
+      if (selected === item) {
+        changeOptions('Select');
+      } else {
+        changeOptions(item);
+      }
       setDropdownOpen(false);
     },
-    [changeOptions]
+    [changeOptions, selected]
   );
 
   return (
@@ -169,6 +166,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         setColumn={setSelectedCol}
         isReadOnly={readOnly}
         items={dropdownIds}
+        colItems={getColumnValues()}
         addOption={addOption}
         removeOption={removeOption}
         editOptions={editOption}

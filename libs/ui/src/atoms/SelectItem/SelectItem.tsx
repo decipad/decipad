@@ -43,14 +43,12 @@ const iconStyles = css({
 export interface SelectItems {
   item: string;
   itemValue?: Result.Result;
-  focused: boolean;
-  editing: boolean;
   icon?: ReactNode;
 }
 
 export interface SelectItemProps {
   readonly item: SelectItems;
-  readonly focused: boolean;
+  readonly focused?: boolean;
   readonly isEditAllowed?: boolean;
   readonly onSelect?: (e: string) => void;
   readonly removeOption?: (o: string) => void;
@@ -64,7 +62,7 @@ export interface SelectItemProps {
  */
 export const SelectItem: FC<SelectItemProps> = ({
   item,
-  focused,
+  focused = false,
   isEditAllowed = false,
   onSelect = noop,
   removeOption = noop,
