@@ -53,6 +53,7 @@ export const MagicNumber: PlateComponent = ({
     <span {...attributes}>
       <span ref={shadow.numberRef}>
         <UIMagicNumber
+          tempId={blockId}
           loadingState={loadingState}
           result={result}
           expression={exp}
