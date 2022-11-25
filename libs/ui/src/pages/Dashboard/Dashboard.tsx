@@ -30,7 +30,7 @@ const styles = css({
 });
 const sidebarStyles = css({
   [crossBarsQuery]: {
-    borderRight: `1px solid ${cssVar('highlightColor')}`,
+    borderRight: `1px solid ${cssVar('strongerHighlightColor')}`,
   },
 });
 

@@ -19,11 +19,6 @@ export const WorkspaceButtonSelector = ({
 }: WorkspaceSelectorButtonProps): ReturnType<FC> => {
   return (
     <div css={workspaceButtonWrapperStyles}>
-      <span
-        css={
-          thisWorkspace.id === activeWorkspace.id && workspaceIsSelectedStyles
-        }
-      />
       <button
         onClick={useMouseEventNoEffect(
           useCallback(() => {
@@ -35,26 +30,32 @@ export const WorkspaceButtonSelector = ({
       >
         <Avatar name={thisWorkspace.name} cursor={'pointer'} roundedSquare />
       </button>
+      <span
+        css={
+          thisWorkspace.id === activeWorkspace.id && workspaceIsSelectedStyles
+        }
+      />
     </div>
   );
 };
 
 const workspaceIsSelectedStyles = css({
   position: 'absolute',
-  left: '-10px',
-  top: '3px',
+  left: '0px',
   width: '4px',
   height: '24px',
   borderTopRightRadius: '4px',
   borderBottomRightRadius: '4px',
-  transform: 'translateY(2px)',
+  transform: 'translateY(4px)',
   backgroundColor: purple300.rgb,
   [smallScreenQuery]: {
-    left: 0,
-    top: '-10px',
+    left: 'unset',
+    borderTopRightRadius: 0,
+    borderBottomLeftRadius: '4px',
+    top: 0,
     height: '4px',
-    width: '30px',
-    transform: 'translateX(2px)',
+    width: '24px',
+    transform: 'translateX(4px)',
   },
 });
 

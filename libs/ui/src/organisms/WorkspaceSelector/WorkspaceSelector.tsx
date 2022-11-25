@@ -4,7 +4,7 @@ import { ComponentProps, FC } from 'react';
 import { IconButton, Tooltip } from '../../atoms';
 import { Create } from '../../icons';
 import { WorkspaceItem } from '../../molecules';
-import { cssVar, smallScreenQuery } from '../../primitives';
+import { smallScreenQuery } from '../../primitives';
 import { WorkspaceButtonSelector } from './WorkspaceSelectorButton';
 
 interface WorkspaceSelectorProps {
@@ -30,6 +30,7 @@ export const WorkspaceSelector = ({
           gap: '20px',
           [smallScreenQuery]: {
             flexDirection: 'row',
+            margin: '10.5px 20px',
             width: '100%',
           },
         }}
@@ -77,8 +78,6 @@ const workspaceSelectorStyles = css({
   flexShrink: 0,
   flexDirection: 'column',
   [smallScreenQuery]: {
-    border: 0,
-    borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
     width: '100%',
     flexDirection: 'row',
     height: '55px',
