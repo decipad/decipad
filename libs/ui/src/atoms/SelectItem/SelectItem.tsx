@@ -42,18 +42,21 @@ const iconStyles = css({
 
 export interface SelectItems {
   item: string;
+  focused?: boolean;
   itemValue?: Result.Result;
   icon?: ReactNode;
 }
 
-export interface SelectItemProps {
+export type EditItemsOptions = {
+  readonly onRemoveOption?: (a: string) => void;
+  readonly onEditOption?: (a: string, b: string) => void;
+  readonly onExecute: (a: string) => void;
+};
+
+type SelectItemProps = EditItemsOptions & {
   readonly item: SelectItems;
-  readonly focused?: boolean;
   readonly isEditAllowed?: boolean;
-  readonly onSelect?: (e: string) => void;
-  readonly removeOption?: (o: string) => void;
-  readonly editOption?: (o: string, n: string) => void;
-}
+};
 
 /*
  * SelectItem is a component used in SelectMenu to display a "Select" menu of options
@@ -62,11 +65,10 @@ export interface SelectItemProps {
  */
 export const SelectItem: FC<SelectItemProps> = ({
   item,
-  focused = false,
+  onExecute,
   isEditAllowed = false,
-  onSelect = noop,
-  removeOption = noop,
-  editOption = noop,
+  onRemoveOption = noop,
+  onEditOption = noop,
 }) => {
   const itemRef = useRef<HTMLInputElement>(null);
 
@@ -79,15 +81,15 @@ export const SelectItem: FC<SelectItemProps> = ({
       if (
         (event.key === 'Enter' || event.key === 'Tab') &&
         !editing &&
-        focused
+        item.focused
       ) {
-        onSelect(item.item);
+        onExecute(item.item);
       } else if ((event.key === 'Enter' || event.key === 'Escape') && editing) {
         setEditing(false);
-        editOption(item.item, newValue);
+        onEditOption(item.item, newValue);
       }
     },
-    [editOption, editing, item, newValue, onSelect, focused]
+    [onEditOption, editing, item, newValue, onExecute]
   );
   useWindowListener('keydown', keydown, true);
 
@@ -112,13 +114,13 @@ export const SelectItem: FC<SelectItemProps> = ({
     <div
       css={[
         wrapper,
-        focused && {
+        item.focused && {
           backgroundColor: cssVar('highlightColor'),
           borderRadius: '6px',
         },
       ]}
       onClick={() => {
-        onSelect(item.item);
+        onExecute(item.item);
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -145,7 +147,7 @@ export const SelectItem: FC<SelectItemProps> = ({
               // Prevents parent onClick from firing
               e.preventDefault();
               e.stopPropagation();
-              removeOption(item.item);
+              onRemoveOption(item.item);
             }}
           >
             <Trash />

@@ -85,6 +85,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
 
   const dropdownIds: SelectItems[] = element.options.map((n) => ({
     item: n,
+    focused: n === selected,
   }));
 
   const editor = useTPlateEditorRef();
@@ -133,9 +134,14 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         }
         return e;
       });
+
+      if (old === selected) {
+        changeOptions(newV);
+      }
+
       elementChangeOptions(newOps);
     },
-    [element.options, elementChangeOptions]
+    [element.options, elementChangeOptions, changeOptions, selected]
   );
 
   const onExecute = useCallback(
@@ -162,14 +168,12 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
       </WidgetDisplay>
       <DropdownMenu
         open={dropdownOpen}
-        columns={tableNames}
-        setColumn={setSelectedCol}
         isReadOnly={readOnly}
         items={dropdownIds}
         colItems={getColumnValues()}
         addOption={addOption}
-        removeOption={removeOption}
-        editOptions={editOption}
+        onRemoveOption={removeOption}
+        onEditOption={editOption}
         onExecute={onExecute}
         dropdownOpen={setDropdownOpen}
       />

@@ -1,10 +1,12 @@
 import { useWindowListener } from '@decipad/react-utils';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SelectItem, SelectItems } from '../../atoms';
-import { Plus, Table } from '../../icons';
+import { FC, useCallback, useEffect, useRef, useState } from 'react';
+import { EditItemsOptions, SelectItem, SelectItems } from '../../atoms';
+import { Plus } from '../../icons';
 import { DropdownOption } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
+import { DropdownMenuGroup } from '../DropdownMenuGroup/DropdownMenuGroup';
 
 const styles = css({
   display: 'flex',
@@ -63,32 +65,24 @@ const hotKeyStyle = css({
   color: cssVar('weakTextColor'),
 });
 
-interface DropdownMenuProps {
+type DropdownMenuProps = EditItemsOptions & {
   readonly open: boolean;
   readonly isReadOnly: boolean;
-  readonly columns: Array<{ selected: boolean; name: string }>;
   readonly items: Array<SelectItems>;
   readonly colItems?: Array<SelectItems>;
-  readonly setColumn: (a: string) => void;
   readonly addOption: (a: string) => void;
-  readonly removeOption: (a: string) => void;
-  readonly editOptions: (a: string, b: string) => void;
-  readonly onExecute: (a: string) => void;
   readonly dropdownOpen: (b: boolean) => void;
-}
+};
 
 export const DropdownMenu: FC<DropdownMenuProps> = ({
   open,
   isReadOnly,
   items,
-  columns,
   addOption,
-  removeOption,
-  editOptions,
   onExecute,
   dropdownOpen,
-  setColumn,
-  colItems = [],
+  onEditOption = noop,
+  onRemoveOption = noop,
 }) => {
   const ref = useRef<HTMLInputElement>(null);
 
@@ -102,8 +96,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
     setFocusedIndex(-1);
   }, [open]);
 
-  const allItems = useMemo(() => [...items, ...colItems], [colItems, items]);
-  const showInput = allItems.length === 0 || addingNew;
+  const showInput = items.length === 0 || addingNew;
 
   // Handles keyboard selection of items (up and down), as well as
   // Enter press when user is adding new option
@@ -121,7 +114,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           );
           break;
         case event.key === 'Enter' && showInput && inputValue.length > 0:
-          if (allItems.some((i) => i.item === inputValue)) {
+          if (items.some((i) => i.item === inputValue)) {
             setError(true);
           } else {
             addOption(inputValue);
@@ -135,15 +128,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           dropdownOpen(false);
       }
     },
-    [
-      addOption,
-      inputValue,
-      items,
-      focusedIndex,
-      showInput,
-      dropdownOpen,
-      allItems,
-    ]
+    [addOption, inputValue, items, focusedIndex, showInput, dropdownOpen]
   );
 
   useWindowListener('keydown', onKeyDown, true);
@@ -163,7 +148,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   if (!open) return null;
 
   return (
-    <div css={[styles, !open && { display: 'none' }]}>
+    <div css={styles}>
       <div
         css={[
           mainStyles,
@@ -173,44 +158,13 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           },
         ]}
       >
-        <div css={{ marginTop: 4, marginBottom: 4 }}>Tables</div>
-        {columns.map((item) => (
-          <SelectItem
-            key={item.name}
-            item={{
-              item: item.name,
-              icon: <Table />,
-            }}
-            focused={item.selected}
-            onSelect={() => setColumn(item.name)}
-          />
-        ))}
-        {colItems.length > 0 && (
-          <div css={{ marginTop: 4, marginBottom: 4 }}>Column Variables</div>
-        )}
-        {colItems.map((item, index) => (
-          <SelectItem
-            key={item.item}
-            isEditAllowed={false}
-            item={item}
-            focused={!addingNew && index === focusedIndex}
-            onSelect={onExecute}
-            removeOption={removeOption}
-            editOption={editOptions}
-          />
-        ))}
-        <div css={{ marginTop: 4, marginBottom: 4 }}>Variables</div>
-        {items.map((item, index) => (
-          <SelectItem
-            key={item.item}
-            isEditAllowed={true}
-            item={item}
-            focused={!addingNew && index === focusedIndex}
-            onSelect={onExecute}
-            removeOption={removeOption}
-            editOption={editOptions}
-          />
-        ))}
+        <DropdownMenuGroup
+          items={items}
+          isEditingAllowed={true}
+          onExecute={onExecute}
+          onRemoveOption={onRemoveOption}
+          onEditOption={onEditOption}
+        />
         {!isReadOnly && (
           <DropdownOption
             ref={ref}
