@@ -39,19 +39,25 @@ export const WorkspaceNavigation = ({
   });
   return (
     <nav css={styles(isFlagEnabled('COLOR_SIDEBAR'))}>
-      <NavigationList>
-        <NavigationItem exact href={activeWorkspaceRoute.$} icon={<Folder />}>
+      <NavigationList key={0}>
+        <NavigationItem
+          exact
+          key={0}
+          href={activeWorkspaceRoute.$}
+          icon={<Folder />}
+        >
           <span css={itemTextStyles}>All Notebooks</span>
         </NavigationItem>
         {isFlagEnabled('COLOR_SIDEBAR')
           ? [
-              <NavigationItem icon={<FolderCross />} onClick={noop}>
+              <NavigationItem key={1} icon={<FolderCross />} onClick={noop}>
                 <span css={itemTextStyles}>Private</span>
               </NavigationItem>,
-              <NavigationItem icon={<Globe />} onClick={noop}>
+              <NavigationItem key={2} icon={<Globe />} onClick={noop}>
                 <span css={itemTextStyles}>Published</span>
               </NavigationItem>,
               <NavigationItem
+                key={3}
                 icon={<Archive />}
                 href={activeWorkspaceRoute.archived({}).$}
               >
@@ -60,7 +66,7 @@ export const WorkspaceNavigation = ({
             ]
           : null}
       </NavigationList>
-      <div role="presentation" css={{ padding: '12px 0' }}>
+      <div key="div-0" role="presentation" css={{ padding: '12px 0' }}>
         <Divider />
       </div>
 
@@ -75,10 +81,10 @@ export const WorkspaceNavigation = ({
             >
               Sections
             </div>,
-            <NavigationList>
-              {swatchNames.map((color) => (
+            <NavigationList key={1}>
+              {swatchNames.map((color, i) => (
                 <NavigationItem
-                  key={`section-${color}`}
+                  key={i}
                   href={
                     activeWorkspaceRoute.section({
                       sectionId: color.toString(),
@@ -87,6 +93,8 @@ export const WorkspaceNavigation = ({
                   icon={
                     <Dot color={baseSwatches[color]} size={15} variant={true} />
                   }
+                  backgroundColor={baseSwatches[color]}
+                  ellipsisClick={noop}
                 >
                   <span css={itemTextStyles}>{color}</span>
                 </NavigationItem>
@@ -95,19 +103,24 @@ export const WorkspaceNavigation = ({
           ]
         : null}
       <div></div>
-      <NavigationList>
-        <NavigationItem href={docs({}).$} icon={<Docs />}>
+      <NavigationList key={2}>
+        <NavigationItem href={docs({}).$} key={0} icon={<Docs />}>
           <span css={itemTextStyles}>Documentation</span>
         </NavigationItem>
-        <NavigationItem href="https://feedback.decipad.com" icon={<Chat />}>
+        <NavigationItem
+          href="https://feedback.decipad.com"
+          key={1}
+          icon={<Chat />}
+        >
           <span css={itemTextStyles}>Feedback</span>
         </NavigationItem>
       </NavigationList>
-      <div role="presentation" css={{ padding: '12px 0' }}>
+      <div key="div-1" role="presentation" css={{ padding: '12px 0' }}>
         <Divider />
       </div>
-      <NavigationList>
+      <NavigationList key={3}>
         <NavigationItem
+          key={0}
           href={activeWorkspaceRoute.edit({}).$}
           icon={<Settings />}
         >

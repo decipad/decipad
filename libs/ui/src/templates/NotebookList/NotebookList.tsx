@@ -52,6 +52,7 @@ type NotebookListProps = {
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> & {
     readonly Heading: 'h1';
     readonly archivePage?: boolean;
+    readonly mainWorkspaceRoute?: boolean;
   };
 
 const listHeadingStyles = css(p15Medium, {
@@ -67,7 +68,7 @@ export const NotebookList = ({
   showCTA = false,
   onCTADismiss = noop,
   archivePage = false,
-
+  mainWorkspaceRoute = false,
   onImport,
 
   Heading,
@@ -122,7 +123,7 @@ export const NotebookList = ({
               ))}
             </ol>
           </div>
-        ) : !archivePage ? (
+        ) : mainWorkspaceRoute ? (
           <div css={emptywRapperStyles}>
             <EmptyWorkspaceCta onCreateNotebook={onCreateNotebook} />
           </div>
@@ -130,9 +131,9 @@ export const NotebookList = ({
           <div css={emptywRapperStyles}>
             <DashboardDialogCTA
               icon={<Generic />}
-              primaryText={'No archived notebooks'}
+              primaryText={'No documents to list'}
               secondaryText={
-                'When you archive your notebooks they stay here until you delete them'
+                'When you create a document they will show up here'
               }
             />
           </div>

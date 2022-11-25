@@ -224,6 +224,7 @@ const Workspace: FC = () => {
         Heading="h1"
         notebooks={allNotebooks}
         archivePage={inSearchOfArchived}
+        mainWorkspaceRoute={!subpath}
         onCreateNotebook={handleCreateNotebook}
         onDelete={(id) => {
           const fn = inSearchOfArchived ? finalDeleteNotebook : deleteNotebook;

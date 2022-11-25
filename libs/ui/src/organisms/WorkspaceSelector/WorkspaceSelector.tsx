@@ -34,8 +34,8 @@ export const WorkspaceSelector = ({
           },
         }}
       >
-        {allWorkspaces.map((thisWorkspace) => (
-          <div css={workspaceAvatars}>
+        {allWorkspaces.map((thisWorkspace, i) => (
+          <div key={i} css={workspaceAvatars}>
             <Tooltip
               side="right"
               variant="small"
