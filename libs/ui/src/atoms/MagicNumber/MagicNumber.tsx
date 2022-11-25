@@ -78,6 +78,10 @@ const IntrospectMagicNumber: FC<ResultResultProps> = ({
   readOnly,
   children,
 }) => {
+  if (expression?.startsWith('exprRef_')) {
+    return <span>{children}</span>;
+  }
+
   return (
     <Tooltip trigger={<span>{children}</span>}>
       {expression?.startsWith('exprRef_') && !readOnly ? (
