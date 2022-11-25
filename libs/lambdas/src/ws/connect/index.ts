@@ -30,7 +30,7 @@ export const handler: APIGatewayProxyHandlerV2 = trace(async function ws(
       resource,
       versionName,
       auth,
-      clientID: Number(clientID),
+      clientID: clientID ? Number(clientID) : undefined,
     });
 
     const wsProtocol =

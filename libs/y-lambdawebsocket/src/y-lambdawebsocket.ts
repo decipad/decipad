@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import { Buffer } from 'buffer';
-import { Doc as YDoc } from 'yjs';
+import { Doc as YDoc, Map as YMap } from 'yjs';
 import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
 import * as syncProtocol from 'y-protocols/sync';
@@ -326,11 +326,13 @@ export class LambdaWebsocketProvider extends Observable<string> {
             new Map([
               [
                 this.doc.clientID,
-                {
-                  id: user.id,
-                  name: user.name,
-                  email: user.email,
-                },
+                new YMap(
+                  Object.entries({
+                    id: user.id,
+                    name: user.name,
+                    email: user.email,
+                  })
+                ),
               ],
             ])
           )
@@ -341,13 +343,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
   }
 
   onClose(): void {
-    awarenessProtocol.removeAwarenessStates(
-      this.awareness,
-      Array.from(this.awareness.getStates().keys()).filter(
-        (client) => client === this.doc.clientID
-      ),
-      this
-    );
+    this.awareness.setLocalState(null);
     this.emit('status', [
       {
         status: 'disconnected',

@@ -78,9 +78,10 @@ export function createDocSyncEditor(
 
   const beforeConnect = async (provider: TWebSocketProvider) => {
     try {
-      provider.serverUrl =
-        connectionParams?.url ||
-        (await wsAddress(docId, doc.clientID.toString()));
+      const url = connectionParams?.url
+        ? `${connectionParams.url}&clientID=${encodeURIComponent(doc.clientID)}`
+        : await wsAddress(docId, doc.clientID.toString());
+      provider.serverUrl = url;
       provider.protocol = authSecret || getToken() || (await fetchToken());
     } catch (err) {
       // eslint-disable-next-line no-console

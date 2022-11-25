@@ -34,7 +34,7 @@ function secretFromAny(authResults: AuthResult[]): string | undefined {
 
 interface OnConnectProps {
   connId: string;
-  clientID: number;
+  clientID?: number;
   resource: string;
   versionName: string;
   auth: AuthResult[];
