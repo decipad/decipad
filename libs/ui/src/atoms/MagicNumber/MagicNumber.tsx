@@ -1,15 +1,8 @@
 import { Result } from '@decipad/computer';
-import { useComputer, useEditorBubblesContext } from '@decipad/react-contexts';
+import { useComputer, useShadowCodeLine } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import {
-  FC,
-  MouseEvent,
-  ReactNode,
-  useCallback,
-  useRef,
-  useEffect,
-} from 'react';
+import { FC, MouseEvent, ReactNode, useCallback, useRef } from 'react';
 import { nanoid } from 'nanoid';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
@@ -152,48 +145,4 @@ export const MagicNumber = ({
       {shadow.portal}
     </span>
   );
-};
-
-const useShadowCodeLine = (elementId: string) => {
-  const numberRef = useRef<HTMLSpanElement>(null);
-  const portalRef = useRef<HTMLSpanElement>(null);
-
-  const { setPortal, openEditor, editing } = useEditorBubblesContext();
-
-  const isEditing = elementId === editing?.numberId;
-
-  const editSource = useCallback(
-    (calcId: string) => {
-      if (isEditing) return;
-
-      openEditor({
-        codeLineId: calcId,
-        numberId: elementId,
-      });
-    },
-    [isEditing, openEditor, elementId]
-  );
-
-  useEffect(() => {
-    if (!isEditing) return;
-
-    if (portalRef.current) {
-      const number = numberRef.current || { offsetTop: 0, offsetHeight: 0 };
-
-      setPortal({
-        element: portalRef.current,
-        offsetY: number.offsetTop + number.offsetHeight,
-      });
-    }
-  }, [isEditing, setPortal, portalRef]);
-
-  const portal = (
-    <span
-      ref={portalRef}
-      css={{ display: isEditing ? undefined : 'none' }}
-      contentEditable={true}
-    />
-  );
-
-  return { portal, editSource, numberRef };
 };
