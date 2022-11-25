@@ -1,7 +1,6 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, lazy, Suspense, useState } from 'react';
-import { Divider } from '../../atoms';
 import { TColorStatus } from '../../atoms/ColorStatus/ColorStatus';
 import { Generic } from '../../icons';
 import {
@@ -108,7 +107,6 @@ export const NotebookList = ({
                     },
                   ]}
                 >
-                  {i === 0 || <Divider />}
                   <NotebookListItem
                     {...notebook}
                     id={id}
