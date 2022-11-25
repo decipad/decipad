@@ -18,15 +18,20 @@ import { NavigationList } from '../../molecules';
 import { cssVar, p13Medium } from '../../primitives';
 import { baseSwatches, swatchNames } from '../../utils';
 
-const styles = (flagEnabled: boolean) =>
+const workspaceNavContainerStyles = (flagEnabled: boolean) =>
   css({
     display: 'grid',
     gridTemplateRows: `auto ${
-      flagEnabled ? 'auto' : ''
-    } auto auto 1fr auto auto auto`,
+      flagEnabled ? 'auto auto' : ''
+    } auto 1fr auto auto auto`,
   });
 
 const itemTextStyles = css({ padding: '8px 0' });
+const hrStyles = css({
+  padding: '12px 0',
+  transform: 'translateX(-15px)',
+  width: 'calc(100% + 30px)',
+});
 
 interface WorkspaceNavigationProps {
   readonly activeWorkspace: { readonly id: string };
@@ -37,8 +42,9 @@ export const WorkspaceNavigation = ({
   const activeWorkspaceRoute = workspaces({}).workspace({
     workspaceId: activeWorkspace.id,
   });
+  const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR') && false;
   return (
-    <nav css={styles(isFlagEnabled('COLOR_SIDEBAR'))}>
+    <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
       <NavigationList key={0}>
         <NavigationItem
           exact
@@ -48,29 +54,34 @@ export const WorkspaceNavigation = ({
         >
           <span css={itemTextStyles}>All Notebooks</span>
         </NavigationItem>
-        {isFlagEnabled('COLOR_SIDEBAR')
-          ? [
-              <NavigationItem key={1} icon={<FolderCross />} onClick={noop}>
-                <span css={itemTextStyles}>Private</span>
-              </NavigationItem>,
-              <NavigationItem key={2} icon={<Globe />} onClick={noop}>
-                <span css={itemTextStyles}>Published</span>
-              </NavigationItem>,
-              <NavigationItem
-                key={3}
-                icon={<Archive />}
-                href={activeWorkspaceRoute.archived({}).$}
-              >
-                <span css={itemTextStyles}>Archived</span>
-              </NavigationItem>,
-            ]
-          : null}
+
+        <NavigationItem
+          key={1}
+          icon={<FolderCross />}
+          href={activeWorkspaceRoute.privateNotebooks({}).$}
+        >
+          <span css={itemTextStyles}>Private</span>
+        </NavigationItem>
+        <NavigationItem
+          key={2}
+          icon={<Globe />}
+          href={activeWorkspaceRoute.published({}).$}
+        >
+          <span css={itemTextStyles}>Published</span>
+        </NavigationItem>
+        <NavigationItem
+          key={3}
+          icon={<Archive />}
+          href={activeWorkspaceRoute.archived({}).$}
+        >
+          <span css={itemTextStyles}>Archived</span>
+        </NavigationItem>
       </NavigationList>
-      <div key="div-0" role="presentation" css={{ padding: '12px 0' }}>
+      <div key="div-0" role="presentation" css={hrStyles}>
         <Divider />
       </div>
 
-      {isFlagEnabled('COLOR_SIDEBAR')
+      {sectionsEnabled
         ? [
             <div
               role="presentation"
@@ -115,7 +126,7 @@ export const WorkspaceNavigation = ({
           <span css={itemTextStyles}>Feedback</span>
         </NavigationItem>
       </NavigationList>
-      <div key="div-1" role="presentation" css={{ padding: '12px 0' }}>
+      <div key="div-1" role="presentation" css={hrStyles}>
         <Divider />
       </div>
       <NavigationList key={3}>

@@ -24,7 +24,7 @@ export const WorkspaceSelector = ({
     <div css={workspaceSelectorStyles}>
       <div
         css={{
-          margin: '20px',
+          margin: '20px 10.5px',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
@@ -39,6 +39,7 @@ export const WorkspaceSelector = ({
             <Tooltip
               side="right"
               variant="small"
+              hoverOnly
               trigger={
                 <WorkspaceButtonSelector
                   activeWorkspace={activeWorkspace}
@@ -70,19 +71,17 @@ export const WorkspaceSelector = ({
 };
 
 const workspaceSelectorStyles = css({
-  width: '75px',
+  width: '55px',
   overflowX: 'hidden',
-  backgroundColor: cssVar('highlightColor'),
   display: 'inline-flex',
   flexShrink: 0,
   flexDirection: 'column',
-  borderRight: `1px solid ${cssVar('strongerHighlightColor')}`,
   [smallScreenQuery]: {
     border: 0,
     borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
     width: '100%',
     flexDirection: 'row',
-    height: '75px',
+    height: '55px',
   },
 });
 

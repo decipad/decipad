@@ -4,9 +4,7 @@ import { WorkspaceMenu } from '..';
 import { p15Medium } from '../../primitives';
 
 const nameStyles = css(p15Medium, {
-  height: '40px',
   maxWidth: '200px',
-  padding: '12px 0',
   whiteSpace: 'nowrap',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
@@ -18,7 +16,7 @@ export const WorkspaceOptions = (
   props: WorkspaceOptionsProps
 ): ReturnType<FC> => {
   return (
-    <div css={{ position: 'relative' }}>
+    <div css={{ position: 'relative', padding: '8px' }}>
       <strong css={nameStyles}>{props.activeWorkspace.name}</strong>
     </div>
   );

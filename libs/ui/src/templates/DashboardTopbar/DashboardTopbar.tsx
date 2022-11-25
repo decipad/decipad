@@ -22,7 +22,7 @@ const dashboardTopbarWrapperStyles = css({
 });
 const leftStyles = css({
   display: 'grid',
-  alignItems: 'end',
+  alignItems: 'baseline',
   [smallScreenQuery]: {
     padding: '16px 16.5px',
     borderRadius: '6px',

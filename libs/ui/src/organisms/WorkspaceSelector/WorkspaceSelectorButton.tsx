@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback } from 'react';
 import { Avatar } from '../../atoms';
 import { WorkspaceItem } from '../../molecules';
-import { cssVar, smallScreenQuery } from '../../primitives';
+import { purple300, smallScreenQuery } from '../../primitives';
 import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
 interface WorkspaceSelectorButtonProps {
@@ -21,8 +21,7 @@ export const WorkspaceButtonSelector = ({
     <div css={workspaceButtonWrapperStyles}>
       <span
         css={
-          thisWorkspace.name === activeWorkspace.name &&
-          workspaceIsSelectedStyles
+          thisWorkspace.id === activeWorkspace.id && workspaceIsSelectedStyles
         }
       />
       <button
@@ -43,12 +42,13 @@ export const WorkspaceButtonSelector = ({
 const workspaceIsSelectedStyles = css({
   position: 'absolute',
   left: '-10px',
-  top: '-2px',
+  top: '3px',
   width: '4px',
-  height: '34px',
-  borderRadius: '2px',
+  height: '24px',
+  borderTopRightRadius: '4px',
+  borderBottomRightRadius: '4px',
   transform: 'translateY(2px)',
-  backgroundColor: cssVar('droplineColor'),
+  backgroundColor: purple300.rgb,
   [smallScreenQuery]: {
     left: 0,
     top: '-10px',
@@ -59,12 +59,11 @@ const workspaceIsSelectedStyles = css({
 });
 
 const workspaceButtonWrapperStyles = css({
-  position: 'relative',
   display: 'flex',
   flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: '34px',
-  height: '34px',
-  cursor: 'pointer',
+
+  minWidth: '16px',
+  minHeight: '16px',
+  maxWidth: '32px',
+  maxHeight: '32px',
 });

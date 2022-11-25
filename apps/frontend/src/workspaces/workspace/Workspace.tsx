@@ -63,16 +63,16 @@ const Workspace: FC = () => {
     workspaceId,
   });
   const navigate = useNavigate();
-  const { '*': subpath } = useParams();
-  const { params } = (subpath &&
+  const { '*': maybeWorkspaceFolder } = useParams();
+  const { params } = (maybeWorkspaceFolder &&
     matchPath(
       currentWorkspaceRoute.section.templateWithQuery,
-      `/${subpath}`
+      `/${maybeWorkspaceFolder}`
     )) || { params: { sectionId: null } };
   const sectionId = params && params.sectionId;
   const { data: session } = useSession();
   const toast = useToast();
-  const inSearchOfArchived = subpath === 'archived';
+
   const [result] = useGetWorkspacesQuery();
 
   const createNotebook = useCreateNotebookMutation()[1];
@@ -113,15 +113,24 @@ const Workspace: FC = () => {
         (item) => -Date.parse(item.createdAt)
       )
         .filter((notebook) =>
-          inSearchOfArchived
+          maybeWorkspaceFolder === 'archived'
             ? notebook.archived === true
             : notebook.archived !== true
+        )
+        .filter((notebook) =>
+          maybeWorkspaceFolder && maybeWorkspaceFolder === 'published'
+            ? notebook.isPublic === true
+            : true
+        )
+        .filter((notebook) =>
+          maybeWorkspaceFolder && maybeWorkspaceFolder === 'private'
+            ? notebook.isPublic !== true
+            : true
         )
         .map((notebook) => {
           const { icon = 'Rocket', iconColor = 'Catskill' } =
             parseIconColorFromIdentifier(notebook?.icon);
           const status: string = notebook?.status || 'No Status';
-
           return {
             ...notebook,
             icon,
@@ -134,7 +143,7 @@ const Workspace: FC = () => {
         .filter((notebook) =>
           sectionId ? notebook.iconColor === sectionId : true
         ),
-    [inSearchOfArchived, sectionId, currentWorkspace?.pads?.items]
+    [maybeWorkspaceFolder, sectionId, currentWorkspace?.pads?.items]
   );
 
   if (!currentWorkspace || !session) {
@@ -223,11 +232,14 @@ const Workspace: FC = () => {
       <NotebookList
         Heading="h1"
         notebooks={allNotebooks}
-        archivePage={inSearchOfArchived}
-        mainWorkspaceRoute={!subpath}
+        archivePage={maybeWorkspaceFolder === 'archived'}
+        mainWorkspaceRoute={!maybeWorkspaceFolder}
         onCreateNotebook={handleCreateNotebook}
         onDelete={(id) => {
-          const fn = inSearchOfArchived ? finalDeleteNotebook : deleteNotebook;
+          const fn =
+            maybeWorkspaceFolder === 'archived'
+              ? finalDeleteNotebook
+              : deleteNotebook;
           return fn({ id }).catch((err) => {
             console.error('Failed to archive notebook. Error:', err);
             toast('Failed to archive notebook.', 'error');
@@ -280,6 +292,14 @@ const Workspace: FC = () => {
         }
       >
         <Route path={currentWorkspaceRoute.archived.template} element={<></>} />
+        <Route
+          path={currentWorkspaceRoute.privateNotebooks.template}
+          element={<></>}
+        />
+        <Route
+          path={currentWorkspaceRoute.published.template}
+          element={<></>}
+        />
         <Route
           path={currentWorkspaceRoute.section.templateWithQuery}
           element={<></>}

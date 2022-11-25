@@ -5,15 +5,19 @@ import {
   WorkspaceOptions,
   WorkspaceSelector,
 } from '../../organisms';
-import { smallScreenQuery } from '../../primitives';
+import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard } from '../../styles';
 
 const dashboardSidebarStyles = css({
-  padding: `${dashboard.topPadding}`,
+  padding: dashboard.topPadding,
 
   display: 'grid',
   gridTemplateRows: '[switcher] auto [navigation] 1fr',
   rowGap: '20px',
+  borderLeft: `1px solid ${cssVar('strongerHighlightColor')}`,
+  borderTopLeftRadius: '20px',
+  borderBottomLeftRadius: '20px',
+  backgroundColor: cssVar('backgroundColor'),
   [smallScreenQuery]: {
     padding: `${dashboard.topPadding} 24px 0px`,
   },
@@ -27,8 +31,9 @@ const dashboardPartHideOnMobile = css({
 
 const dashboardMainSidebarStyles = css({
   display: 'grid',
+  backgroundColor: cssVar('highlightColor'),
+
   gridTemplateColumns: '[workspaceselector] auto [action] 1fr',
-  columnGap: '20px',
   [smallScreenQuery]: {
     display: 'flex',
     gap: '20px',
@@ -37,6 +42,7 @@ const dashboardMainSidebarStyles = css({
 
 const workspaceSwitcherStyles = css({
   gridColumn: 'workspaceselector',
+
   display: 'grid',
   [smallScreenQuery]: {
     display: 'inline-flex',
@@ -60,9 +66,13 @@ export const DashboardSidebar = ({
       </div>
       <div
         css={[
-          { gridColumn: 'action', display: 'grid' },
+          {
+            gridColumn: 'action',
+            display: 'grid',
+          },
           dashboardSidebarStyles,
           dashboardPartHideOnMobile,
+          { padding: '12px 16px' },
         ]}
       >
         <div css={{ gridRow: 'navigation', display: 'grid' }}>

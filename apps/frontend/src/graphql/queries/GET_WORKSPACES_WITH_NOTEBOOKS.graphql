@@ -5,6 +5,7 @@ fragment WorkspaceNotebook on Pad {
   status
   createdAt
   archived
+  isPublic
 }
 
 fragment DashboardWorkspace on Workspace {
