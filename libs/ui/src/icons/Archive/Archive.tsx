@@ -2,6 +2,7 @@ import { cssVar } from '../../primitives';
 
 export const Archive = (): ReturnType<React.FC> => (
   <svg fill="none" viewBox="0 0 24 24">
+    <title>Archive</title>
     <path
       stroke={cssVar('currentTextColor')}
       strokeLinecap="round"

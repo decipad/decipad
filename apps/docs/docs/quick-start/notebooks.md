@@ -33,6 +33,12 @@ Archive a notebook.
 
 - To **archive a notebook**, on your workspace, hover the notebook you wish to delete, click the `•••` button on the right, and click `Archive`.
 
+## Delete a Notebook
+
+Delete a notebook forever. You can only delete notebooks that have been archived, to prevent accidental loss of data.
+
+- To **delete a notebook**, in the dashboard, on your archived notebooks section, hover the notebook you wish to delete, click the `•••` button on the right, and click `Delete`.
+
 ## Export a Notebook
 
 Download a copy of the contents of your notebook as a `json` file.

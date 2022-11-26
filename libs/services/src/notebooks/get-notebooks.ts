@@ -36,12 +36,6 @@ export const getNotebooks = async ({
     },
   };
 
-  // fixme: im broken cause archived meta information
-  //        is not stored in permission level, but pad level
-  //        however this query is at permission not pad level
-  //
-  // this is how all sites end up with broken pagination.
-  //
   const paged = await paginate(
     data.permissions,
     query,
@@ -56,12 +50,9 @@ export const getNotebooks = async ({
     const sliceItems = await data.pads.batchGet(notebookIdsSlice);
     items = items.concat(sliceItems);
   }
-
   const sortedItems = items.sort(byDesc('createdAt'));
-
   return {
     ...paged,
-
     items: sortedItems.map(outputPad),
   };
 };
