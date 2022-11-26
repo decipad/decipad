@@ -34,11 +34,10 @@ test.describe('Workspace flows', () => {
       })
       .getByRole('button', { name: 'Ellipsis' })
       .click();
-    await page.getByRole('button', { name: 'Archive' }).click();
-    await page.getByRole('link', { name: 'Archived' }).click();
+    await page.click('main li > button:has-text("Archive")');
+    await page.click('aside nav > ul > li a span:has-text("Archived")');
     await page.getByRole('button', { name: 'Ellipsis' }).click();
-    await page.getByRole('button', { name: 'Trash Delete' }).click();
-
+    await page.click('main li > button:has-text("Delete")');
     await page.waitForSelector('span:has-text("generic")');
   });
 
