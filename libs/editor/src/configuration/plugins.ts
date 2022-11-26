@@ -16,6 +16,7 @@ import {
   createDrawPlugin,
   createEditorApplyErrorReporterPlugin,
   createEvalPlugin,
+  createEventInterceptionSuperHandlerPlugin,
   createExitBreakPlugin,
   createImagePlugin,
   createImportPlugin,
@@ -184,7 +185,7 @@ export const plugins = ({
 
       // language
       ...createEvalPlugin(computer),
-      createCodeLinePlugin(),
+      createCodeLinePlugin(computer),
       createUpdateComputerPlugin(computer),
       createVariableDefPlugin(),
       createPotentialFormulaHighlightPlugin(readOnly),
@@ -222,6 +223,9 @@ export const plugins = ({
 
       // remote cursors,
       createRemoteCursorsPlugin(),
+
+      // event interception
+      createEventInterceptionSuperHandlerPlugin(),
     ],
     {
       components: components(computer),
