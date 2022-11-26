@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    runs-on: Beast
+    runs-on: ubuntu-latest
 
     strategy:
       matrix:
