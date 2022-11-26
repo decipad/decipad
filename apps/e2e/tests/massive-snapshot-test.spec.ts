@@ -2,7 +2,6 @@ import { BrowserContext, expect, Page, test } from '@playwright/test';
 import {
   getPadName,
   navigateToNotebook,
-  navigateToNotebookWithClassicUrl,
   setUp,
   waitForEditorToLoad,
 } from '../utils/page/Editor';
@@ -70,18 +69,6 @@ test.describe('Loading and snapshot of big notebook', () => {
     await page.click('[aria-roledescription="enable publishing"]');
 
     await snapshot(page as Page, 'Notebook: Publish Popover');
-  });
-
-  test('old-style URLs work and pass on search params', async () => {
-    await navigateToNotebookWithClassicUrl(
-      page,
-      notebookId,
-      '?searchParam=foo'
-    );
-    // some time for the notebook to render
-    await waitForEditorToLoad(page);
-    expect(await getPadName(page)).toBe('Everything, everywhere, all at once');
-    expect(new URL(page.url()).searchParams.get('searchParam')).toEqual('foo');
   });
 
   test('navigates to published notebook link', async () => {
