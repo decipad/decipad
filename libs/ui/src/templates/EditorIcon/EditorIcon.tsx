@@ -26,15 +26,17 @@ const iconWrapperStyles = css({
   height: '32px',
   display: 'grid',
   placeItems: 'center',
-  borderRadius: '6px',
+  borderRadius: '8px',
   transition: `background-color ${shortAnimationDuration} ease-out`,
   zIndex: 2,
 });
 
 const iconStyles = css(p14Regular, {
-  ...setCssVar('currentTextColor', cssVar('iconColorDark')),
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   width: '24px',
   height: '24px',
+  mixBlendMode: 'luminosity',
+  opacity: '90%',
 });
 
 type EditorIconProps = {

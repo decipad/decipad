@@ -7,7 +7,7 @@ import { FormulasDrawer, TableButton } from '../../organisms';
 import {
   cssVar,
   display,
-  p16Bold,
+  p16Medium,
   placeholderOpacity,
   setCssVar,
 } from '../../primitives';
@@ -43,12 +43,12 @@ const tableIconSizeStyles = css({
   height: '16px',
 });
 
-const placeholderStyles = css(p16Bold, {
+const placeholderStyles = css(p16Medium, {
   cursor: 'text',
   display: 'flex',
   '&::before': {
     ...display,
-    ...p16Bold,
+    ...p16Medium,
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
     pointerEvents: 'none',
     content: 'attr(aria-placeholder)',
@@ -56,9 +56,9 @@ const placeholderStyles = css(p16Bold, {
   },
 });
 
-const editableTableCaptionStyles = css(p16Bold);
+const editableTableCaptionStyles = css(p16Medium);
 type EditableTableCaptionProps = PropsWithChildren<{
-  onAddDataViewButtonPress: (e: any) => void;
+  onAddDataViewButtonPress: () => void;
   isForWideTable?: boolean;
   empty?: boolean;
   readOnly?: boolean;
@@ -79,9 +79,11 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
     color,
     icon,
     isCollapsed,
+    hideFormulas,
     setIcon,
     setColor,
     setCollapsed,
+    setHideFormulas,
     hideAddDataViewButton,
   } = useContext(TableStyleContext);
 
@@ -126,20 +128,29 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               isExpandButton
             />
           ) : null}
+          {!hideAddDataViewButton && setHideFormulas ? (
+            <TableButton
+              setState={setHideFormulas}
+              isInState={hideFormulas}
+              captions={['Show formulas', 'Hide formulas']}
+              isExpandButton
+            />
+          ) : null}
           {hideAddDataViewButton ||
           !isFlagEnabled('DATA_VIEW') ||
           readOnly ? null : (
             <TableButton
-              setState={onAddDataViewButtonPress}
+              onClick={onAddDataViewButtonPress}
               captions={['Create view']}
             />
           )}
         </div>
       </div>
 
-      {formulaEditor && !isCollapsed && tableFormulaEditors.length > 0 && (
-        <FormulasDrawer>{tableFormulaEditors}</FormulasDrawer>
-      )}
+      {formulaEditor &&
+        !isCollapsed &&
+        tableFormulaEditors.length > 0 &&
+        !hideFormulas && <FormulasDrawer>{tableFormulaEditors}</FormulasDrawer>}
     </div>
   );
 };

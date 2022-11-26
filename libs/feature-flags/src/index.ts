@@ -8,7 +8,7 @@ export type Flag =
   | 'DATA_VIEW'
   | 'EXPR_REFS'
   | 'ONBOARDING_CHECKLIST'
-  | 'NUMBER_CATALOG'
+  | 'DASHBOARD_STATUS'
   | 'FEATURE_REQUEST';
 
 export type Flags = Partial<Record<Flag, boolean>>;

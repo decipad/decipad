@@ -129,12 +129,10 @@ export const evaluateForVariables = async (
 
 export const objectToTableType = (
   indexName: string,
-  length: number,
   obj: Record<string, Type>
 ) =>
   t.table({
     indexName,
-    length,
     columnTypes: Object.values(obj),
     columnNames: Object.keys(obj),
   });
@@ -192,12 +190,13 @@ export const snapshotType = (type: Type | SerializedType): string => {
     }
 
     case 'number': {
+      const precision = type.numberError ? '~' : '';
       if (type.numberFormat) {
-        return type.numberFormat;
+        return precision + type.numberFormat;
       } else if (type.unit) {
-        return snapshotUnit(type.unit);
+        return precision + snapshotUnit(type.unit);
       } else {
-        return 'number';
+        return `${precision}number`;
       }
     }
 

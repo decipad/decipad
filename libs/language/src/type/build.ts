@@ -13,7 +13,8 @@ const primitive = (type: PrimitiveTypeName) =>
 
 export const number = (
   unit: Unit[] | null = null,
-  numberFormat: AST.NumberFormat | null = undefined
+  numberFormat: Type['numberFormat'] | undefined = undefined,
+  numberError: Type['numberError'] | undefined = undefined
 ) =>
   produce(primitive('number'), (t) => {
     if (unit != null && numberFormat != null) {
@@ -21,6 +22,7 @@ export const number = (
     }
     t.unit = unit?.length ? unit : null;
     t.numberFormat = numberFormat ?? null;
+    t.numberError = numberError ?? null;
   });
 
 export const string = () => primitive('string');
@@ -37,33 +39,31 @@ export const date = (specificity: Time.Specificity) =>
     t.date = specificity;
   });
 
-export const timeQuantity = (timeUnits: (Unit | string)[]) =>
+export const timeQuantity = (timeUnit: Unit | string) =>
   produce(primitive('number'), (numberType) => {
-    numberType.unit = timeUnits.map((unit) => ({
-      unit: timeUnitFromUnit(unit),
-      exp: toFraction(1),
-      multiplier: toFraction(1),
-      known: true,
-    }));
+    numberType.unit = [
+      {
+        unit: timeUnitFromUnit(timeUnit),
+        exp: toFraction(1),
+        multiplier: toFraction(1),
+        known: true,
+      },
+    ];
   });
 
 interface BuildTableArgs {
   indexName?: string | null;
-  length: number | 'unknown';
   columnTypes: Type[];
   columnNames: string[];
 }
 
-// TODO: use produce
 export const table = ({
   indexName,
-  length,
   columnTypes,
   columnNames,
 }: BuildTableArgs) => {
   const tableT = produce(new Type(), (t) => {
     t.indexName = indexName ?? null;
-    t.tableLength = length;
     t.columnTypes = columnTypes;
     t.columnNames = columnNames;
   });

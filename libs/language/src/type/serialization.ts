@@ -22,11 +22,10 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         cellType: serializeType(type.cellType),
         columnSize: type.columnSize,
       };
-    } else if (type.columnTypes && type.columnNames && type.tableLength) {
+    } else if (type.columnTypes && type.columnNames) {
       return {
         kind: 'table',
         indexName: type.indexName,
-        tableLength: type.tableLength,
         columnTypes: type.columnTypes.map((t) => serializeType(t)),
         columnNames: type.columnNames,
       };
@@ -45,6 +44,14 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         return {
           kind: 'number',
           numberFormat: type.numberFormat,
+        };
+      }
+
+      if (type.numberError) {
+        return {
+          kind: 'number',
+          unit: type.unit?.length ? type.unit : null,
+          numberError: type.numberError,
         };
       }
 
@@ -97,7 +104,7 @@ export function deserializeType(type: Type | SerializedType): Type {
     (() => {
       switch (type.kind) {
         case 'number':
-          return t.number(type.unit, type.numberFormat);
+          return t.number(type.unit, type.numberFormat, type.numberError);
         case 'string':
           return t.string();
         case 'boolean':
@@ -109,9 +116,8 @@ export function deserializeType(type: Type | SerializedType): Type {
         case 'column':
           return t.column(deserializeType(type.cellType), type.columnSize);
         case 'table':
-          const { tableLength, columnTypes, columnNames } = type;
+          const { columnTypes, columnNames } = type;
           return t.table({
-            length: tableLength,
             columnTypes: columnTypes.map((t) => deserializeType(t)),
             columnNames,
           });
