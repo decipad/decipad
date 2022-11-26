@@ -65,19 +65,12 @@ test.describe('Loading and snapshot of big notebook', () => {
   });
 
   test('click publish button and extract text', async () => {
-    await page.click('text=Publish');
-    await page.click('[aria-roledescription="enable publishing"]');
-
+    await page.getByRole('button', { name: 'Publish' }).click();
+    await page.locator('[aria-roledescription="enable publishing"]').click();
     await snapshot(page as Page, 'Notebook: Publish Popover');
   });
 
   test('navigates to published notebook link', async () => {
-    await page.click('button:has-text("Publish")');
-    await page.waitForSelector(
-      '[aria-roledescription="enable publishing"] >> visible=true'
-    );
-    await page.click('[aria-roledescription="enable publishing"]');
-    await page.click('[aria-roledescription="enable publishing"]');
     await page.waitForSelector('role=button[name="Link Copy"]');
 
     publishedNotebookPage = await randomUser.newPage();
