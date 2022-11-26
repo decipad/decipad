@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import type { FC, ReactNode } from 'react';
 import { Toggle } from '../../atoms';
-import { p24Medium, p12Medium } from '../../primitives';
+import { p12Medium, p24Medium } from '../../primitives';
 
 const wrapperStyles = css({
   display: 'flex',
