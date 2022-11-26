@@ -57,10 +57,6 @@ export const DashboardTopbar = ({
 
   onCreateNotebook = noop,
 
-  name,
-  email,
-  onLogout,
-
   onPointerEnter,
 }: DashboardTopbarProps): ReturnType<React.FC> => {
   return (

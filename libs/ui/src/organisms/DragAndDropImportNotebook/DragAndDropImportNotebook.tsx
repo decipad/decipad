@@ -4,7 +4,6 @@ import { FC, ReactNode } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
 import { GenericTable } from '../../icons';
-import { cssVar, grey50 } from '../../primitives';
 import { emptywRapperStyles } from '../../templates/NotebookList/NotebookList';
 import { DashboardDialogCTA } from '../DashboardDialogCTA/DashboardDialogCTA';
 
@@ -48,17 +47,18 @@ const validateItemAndGetFile = (item: DataTransferItem) => {
 };
 
 const dropStyles = css({
-  backgroundColor: grey50.rgb,
-  background: cssVar('tintedBackgroundColor'),
+  zIndex: 2,
 });
 
 interface DragAndDropImportNotebookProps {
+  readonly enabled?: boolean;
   readonly onImport?: (source: string) => void;
   readonly children?: ReactNode;
 }
 
 export const DragAndDropImportNotebook = ({
   onImport = noop,
+  enabled = true,
   children,
 }: DragAndDropImportNotebookProps): ReturnType<FC> => {
   const [{ canDrop, isOver }, drop] = useDrop({
@@ -91,7 +91,9 @@ export const DragAndDropImportNotebook = ({
       };
     },
   });
-  return (
+  return !enabled ? (
+    <div>{children}</div>
+  ) : (
     <div css={isOver && canDrop && dropStyles} ref={drop}>
       {isOver ? (
         <div css={emptywRapperStyles}>

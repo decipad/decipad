@@ -79,7 +79,10 @@ export const NotebookList = ({
 
   return (
     <div css={notebookListWrapperStyles} onPointerEnter={onPointerEnter}>
-      <DragAndDropImportNotebook onImport={onImport}>
+      <DragAndDropImportNotebook
+        enabled={mainWorkspaceRoute}
+        onImport={onImport}
+      >
         {showCTA && (
           <Suspense fallback={<></>}>
             <WorkspaceCta
@@ -99,7 +102,7 @@ export const NotebookList = ({
             <ol className="notebookList">
               {notebooks.map(({ id, ...notebook }, i) => (
                 <li
-                  key={id}
+                  key={i}
                   css={[
                     listItemStyles,
                     {

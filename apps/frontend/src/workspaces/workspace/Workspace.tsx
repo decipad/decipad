@@ -172,7 +172,6 @@ const Workspace: FC = () => {
       toast('Failed to create notebook.', 'error');
     }
   };
-
   const sidebarWrapper = (
     <Frame
       Heading="h1"
