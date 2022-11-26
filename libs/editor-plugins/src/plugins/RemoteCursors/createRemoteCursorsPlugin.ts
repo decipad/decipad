@@ -1,7 +1,7 @@
 import { MyEditor, MyPlatePlugin } from '@decipad/editor-types';
 import { CursorEditor } from '@decipad/slate-yjs';
-import { cssVar } from '@decipad/ui';
 import { cursorStore } from '../../stores/cursorStore';
+import { cursorColor } from './cursorColor';
 
 export const createRemoteCursorsPlugin = (): MyPlatePlugin => ({
   key: 'PLUGIN_REMOTE_CURSORS',
@@ -23,7 +23,7 @@ export const createRemoteCursorsPlugin = (): MyPlatePlugin => ({
               data: {
                 ...awareness,
                 style: {
-                  backgroundColor: cssVar('droplineColor'),
+                  backgroundColor: cursorColor(clientID),
                   width: 2,
                 },
               },
