@@ -23,4 +23,4 @@ services_setup
 
 echo "running E2E tests and snapshots..."
 cd apps/e2e
-npx percy exec -- npx playwright test --retries=5
+npx percy exec -- npx playwright test --retries=3
