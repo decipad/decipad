@@ -6,11 +6,11 @@ import {
   cssVar,
   grey200,
   OpaqueColor,
-  p12Bold,
+  p12Medium,
+  purple300,
   shortAnimationDuration,
   transparency,
 } from '../../primitives';
-import { colorSwatches, swatchNames } from '../../utils';
 
 interface AvatarProps {
   readonly name: string;
@@ -86,7 +86,7 @@ export const Avatar = ({
 
 const containerStyles = (variant: boolean) =>
   css([
-    p12Bold,
+    p12Medium,
     variant && { cursor: 'pointer' },
     {
       aspectRatio: '1 / 1',
@@ -109,9 +109,7 @@ const containerStyles = (variant: boolean) =>
     },
   ]);
 
-const baseColors = swatchNames
-  .filter((color) => color !== 'Catskill')
-  .map((colorName) => colorSwatches[colorName].base);
+const baseColors = [purple300];
 
 const initialBackgroundStyles = (
   color: OpaqueColor,
@@ -130,7 +128,7 @@ const initialBackgroundStyles = (
       fill: transparency(greyedOut ? grey200 : color, 0.65).rgba,
     },
   });
-const initialTextStyles = css(p12Bold, {
+const initialTextStyles = css(p12Medium, {
   dominantBaseline: 'central',
   textAnchor: 'middle',
   textTransform: 'uppercase',
