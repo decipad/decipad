@@ -235,8 +235,8 @@ export const CodeLine = ({
       ]}
       spellCheck={false}
     >
+      {pinIcon}
       <code css={codeStyles} contentEditable={isEditable ? undefined : false}>
-        {pinIcon}
         {children}
       </code>
       {placeholder && isEmpty && (
