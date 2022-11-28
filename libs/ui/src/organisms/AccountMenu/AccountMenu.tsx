@@ -1,11 +1,12 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 
+import { users } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { Divider, NavigationItem } from '../../atoms';
-import { Logout } from '../../icons';
+import { Logout, Settings } from '../../icons';
 import { NavigationList } from '../../molecules';
-import { cssVar, p14Medium, p12Regular } from '../../primitives';
+import { cssVar, p12Regular, p14Medium } from '../../primitives';
 
 const styles = css({
   display: 'grid',
@@ -30,11 +31,13 @@ export interface AccountMenuProps {
   readonly onLogout?: () => void;
   readonly name: string;
   readonly email: string;
+  readonly userId: string;
 }
 
 export const AccountMenu = ({
   name,
   email,
+  userId,
   onLogout = noop,
 }: AccountMenuProps): ReturnType<FC> => {
   return (
@@ -45,6 +48,13 @@ export const AccountMenu = ({
         <Divider />
       </div>
       <NavigationList>
+        <NavigationItem
+          icon={<Settings />}
+          exact
+          href={users({}).user({ userId }).edit({}).$}
+        >
+          Account Settings
+        </NavigationItem>
         <NavigationItem icon={<Logout />} onClick={onLogout}>
           Log out
         </NavigationItem>

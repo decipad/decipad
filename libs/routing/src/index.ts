@@ -5,6 +5,7 @@
 export { default as workspaces } from './workspaces';
 export { default as notebooks } from './notebooks';
 export { default as playground } from './playground';
+export { default as users } from './users';
 
 // server side routes
 

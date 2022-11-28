@@ -14,12 +14,14 @@ type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
   ComponentProps<typeof AccountMenu> & {
     readonly onPointerEnter?: () => void;
+    readonly userId: string;
   };
 
 export const DashboardSidebar = ({
   onPointerEnter,
   name,
   email,
+  userId,
   onLogout,
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
@@ -41,7 +43,7 @@ export const DashboardSidebar = ({
                 <div
                   css={{
                     position: 'absolute',
-                    minWidth: '120px',
+                    minWidth: '240px',
                     width: 'max-content',
                     maxWidth: '50vw',
                     bottom: 20,
@@ -49,7 +51,12 @@ export const DashboardSidebar = ({
                     zIndex: 2,
                   }}
                 >
-                  <AccountMenu name={name} email={email} onLogout={onLogout} />
+                  <AccountMenu
+                    name={name}
+                    email={email}
+                    userId={userId}
+                    onLogout={onLogout}
+                  />
                 </div>
               )}
             </div>

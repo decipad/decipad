@@ -100,6 +100,7 @@ const Workspace: FC = () => {
   }, []);
 
   const { data: workspaceData } = result;
+  const userId = session?.user.id;
 
   const currentWorkspace = useMemo(
     () => workspaceData?.workspaces.find((w) => w.id === workspaceId),
@@ -181,6 +182,7 @@ const Workspace: FC = () => {
       <Sidebar
         Heading="h1"
         name={session.user.name || 'Me'}
+        userId={userId}
         email={session.user.email || 'me@example.com'}
         onLogout={signoutCallback}
         activeWorkspace={{
