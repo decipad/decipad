@@ -3,7 +3,6 @@ import {
   DisplayElement,
   ELEMENT_CODE_LINE,
   ELEMENT_DISPLAY,
-  MyElement,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
@@ -15,28 +14,21 @@ import {
 } from '@decipad/editor-utils';
 import {
   useComputer,
-  useEditorChangeState,
   useIsEditorReadOnly,
   useEditorBubblesContext,
 } from '@decipad/react-contexts';
 import { CodeLine as UICodeLine } from '@decipad/ui';
-import {
-  findNodePath,
-  insertNodes,
-  getNextNode,
-  isElement,
-  getPreviousNode,
-} from '@udecode/plate';
+import { findNodePath, insertNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { ReactEditor, useSelected } from 'slate-react';
 import { useCallback } from 'react';
-import { Path } from 'slate';
 import { DraggableBlock } from '../block-management';
 import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
+import { useSiblingCodeLines } from './useSiblingCodeLines';
 import { useOnBlurNormalize } from '../hooks';
 import { useTurnIntoProps } from '../utils';
 
@@ -47,28 +39,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
   const isEmpty = !codeLineContent.trim() && element.children.length <= 1;
 
-  const siblingCodeLines = useEditorChangeState(
-    (editor) => {
-      const currentPath = ReactEditor.findPath(editor as ReactEditor, element);
-      const isNearbyCodeLine = (n: unknown, p: Path) =>
-        isElement(n) &&
-        n.type === ELEMENT_CODE_LINE &&
-        (Path.equals(Path.next(currentPath), p) ||
-          Path.equals(Path.previous(currentPath), p));
-
-      return {
-        hasNext: !!getNextNode<MyElement>(editor, {
-          at: currentPath,
-          match: isNearbyCodeLine,
-        }),
-        hasPrevious: !!getPreviousNode<MyElement>(editor, {
-          at: currentPath,
-          match: isNearbyCodeLine,
-        }),
-      };
-    },
-    { hasNext: false, hasPrevious: false }
-  );
+  const siblingCodeLines = useSiblingCodeLines(element);
 
   const editor = useTEditorRef();
   const setUnpinned = useElementMutatorCallback(editor, element, 'isUnpinned');
