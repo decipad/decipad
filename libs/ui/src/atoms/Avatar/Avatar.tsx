@@ -3,13 +3,13 @@ import { FC } from 'react';
 import {
   grey200,
   OpaqueColor,
-  p12Bold,
+  p12Medium,
   purple300,
   shortAnimationDuration,
   transparency,
 } from '../../primitives';
 
-const containerStyles = css(p12Bold, {
+const containerStyles = css(p12Medium, {
   aspectRatio: '1 / 1',
   minWidth: '28px',
   minHeight: '28px',
@@ -49,7 +49,8 @@ const initialBackgroundStyles = (
     },
   });
 };
-const initialTextStyles = css(p12Bold, {
+
+const initialTextStyles = css(p12Medium, {
   dominantBaseline: 'central',
   textAnchor: 'middle',
 
