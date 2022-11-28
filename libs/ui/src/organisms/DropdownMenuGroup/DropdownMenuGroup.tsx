@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { EditItemsOptions, SelectItem, SelectItems } from '../../atoms';
-import { p14Medium } from '../../primitives';
+import { cssVar, p14Medium } from '../../primitives';
 
 type DropdownMenuGroupProps = EditItemsOptions & {
   readonly items: Array<SelectItems>;
@@ -15,8 +15,19 @@ export const DropdownMenuGroup: FC<DropdownMenuGroupProps> = ({
   ...itemProps
 }) => {
   return (
-    <div>
-      {title && <p css={p14Medium}>{title}</p>}
+    <div css={{ padding: '6px 6px' }}>
+      {title && (
+        <p
+          css={[
+            p14Medium,
+            {
+              color: cssVar('weakTextColor'),
+            },
+          ]}
+        >
+          {title}
+        </p>
+      )}
       {items.map((i) => (
         <SelectItem
           key={i.item}

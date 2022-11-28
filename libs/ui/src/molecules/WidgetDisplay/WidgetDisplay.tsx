@@ -1,6 +1,5 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { formatResultPreview } from '@decipad/format';
 import { Result } from '@decipad/computer';
 import { cssVar } from '../../primitives';
 import { Caret } from '../../icons';

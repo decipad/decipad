@@ -13,20 +13,8 @@ import {
 } from '@decipad/ui';
 import { getNodeString, insertText } from '@udecode/plate';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
-import { Result, SerializedTypeKind } from '@decipad/computer';
 import { formatResultPreview } from '@decipad/format';
 import { Table } from 'libs/ui/src/icons';
-
-type Col = {
-  name: string;
-  type: SerializedTypeKind;
-  colValues: Result.Result[];
-};
-
-type TableColumns = {
-  tableName: string;
-  columns: Col[];
-};
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_DROPDOWN) {
@@ -36,33 +24,9 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const [selectedCol, setSelectedCol] = useState<string | null>(null);
 
   const selected = getNodeString(element);
-
   const computer = useComputer();
-  const columns = computer.results$.useWithSelector(({ blockResults }) => {
-    const tables: TableColumns[] = [];
-    Object.values(blockResults).forEach((b) => {
-      if (!b.result) return;
 
-      if (b.result.type.kind === 'table') {
-        const newEntry: TableColumns = {
-          tableName: b.result.type.indexName || '',
-          columns: b.result.type.columnNames.map((c, i) => ({
-            name: c,
-            colValues: [],
-            type: (b.result as Result.Result<'table'>).type.columnTypes[i].kind,
-          })),
-        };
-        newEntry.columns = newEntry.columns.map((c, index) => ({
-          colValues: (b.result as Result.Result<'table'>).value[index],
-          name: `${newEntry.tableName}.${c.name}`,
-          type: c.type,
-        }));
-
-        tables.push(newEntry);
-      }
-    });
-    return tables.flatMap((t) => t.columns);
-  });
+  const columns = computer.getAllColumns$.use();
 
   const dropdownIds: SelectItems[] = element.options.map((n) => ({
     item: n,
@@ -122,7 +86,6 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
       if (old === selected) {
         changeOptions(newV);
       }
-
       elementChangeOptions(newOps);
     },
     [element.options, elementChangeOptions, changeOptions, selected]
@@ -162,9 +125,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
       items: colValues.colValues.map((v) => ({
         item: formatResultPreview({
           value: v,
-          type: {
-            kind: colValues.type,
-          },
+          type: colValues.type,
         }),
       })),
     });
