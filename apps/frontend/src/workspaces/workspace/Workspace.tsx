@@ -245,8 +245,18 @@ const Workspace: FC = () => {
               ? finalDeleteNotebook
               : deleteNotebook;
           return fn({ id }).catch((err) => {
-            console.error('Failed to archive notebook. Error:', err);
-            toast('Failed to archive notebook.', 'error');
+            console.error(
+              `Failed to ${
+                maybeWorkspaceFolder === 'archived' ? 'delete' : 'archive'
+              } notebook. Error:`,
+              err
+            );
+            toast(
+              `Failed to ${
+                maybeWorkspaceFolder === 'archived' ? 'delete' : 'archive'
+              } notebook`,
+              'error'
+            );
           });
         }}
         onDuplicate={(id) =>
@@ -258,9 +268,22 @@ const Workspace: FC = () => {
             toast('Failed to duplicate notebook.', 'error');
           })
         }
-        onMoveToWorkspace={(id, targetWorkspaceId) =>
-          toast(`testing this crap ${id} @${targetWorkspaceId}`, 'info')
-        }
+        onMoveToWorkspace={(id, targetWorkspaceId) => {
+          duplicateNotebook({
+            id,
+            targetWorkspace: targetWorkspaceId,
+          })
+            .catch((err) => {
+              console.error('Failed to duplicate notebook. Error:', err);
+              toast('Failed to move notebook to workspace.', 'error');
+            })
+            .then(() => {
+              finalDeleteNotebook({ id }).catch((err) => {
+                console.error('Failed to delete notebook. Error:', err);
+                toast('Failed to move notebook to workspace.', 'error');
+              });
+            });
+        }}
         onChangeStatus={(id, status: TColorStatus) => {
           changeNotebookStatus({
             id,
