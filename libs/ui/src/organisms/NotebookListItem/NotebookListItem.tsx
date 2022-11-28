@@ -1,17 +1,28 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import format from 'date-fns/format';
 import { FC, useState } from 'react';
-import { Dot, IconButton } from '../../atoms';
 import {
+  ColorStatusCircle,
+  Divider,
+  Dot,
+  MenuItem,
+  TriggerMenuItem,
+} from '../../atoms';
+import {
+  AvailableColorStatus,
   statusColors,
   TColorStatus,
 } from '../../atoms/ColorStatus/ColorStatus';
+import { mainIconButtonStyles } from '../../atoms/IconButton/IconButton';
 import * as icons from '../../icons';
-import { NotebookListItemActions } from '../../molecules';
+import { MenuList } from '../../molecules';
 import {
   cssVar,
   offBlack,
+  p12Medium,
   p14Medium,
   setCssVar,
   shortAnimationDuration,
@@ -24,6 +35,182 @@ import {
   baseSwatches,
   UserIconKey,
 } from '../../utils';
+
+type NotebookListItemProps = {
+  readonly id: string;
+  readonly name: string;
+  readonly creationDate?: Date;
+  readonly archivePage?: boolean;
+
+  readonly actionsOpen?: boolean;
+  readonly onExport?: () => void;
+  readonly toggleActionsOpen?: () => void;
+  readonly onDuplicate?: () => void;
+  readonly onDelete?: () => void;
+  readonly onChangeStatus?: (status: TColorStatus) => void;
+
+  readonly icon: UserIconKey;
+  readonly iconColor: AvailableSwatchColor;
+  readonly status: TColorStatus;
+  readonly workspaces?: { id: string; name: string }[];
+};
+
+export const NotebookListItem = ({
+  id,
+  name,
+  status,
+  creationDate,
+  actionsOpen = false,
+  toggleActionsOpen = noop,
+  onDuplicate = noop,
+  onDelete = noop,
+  onExport = noop,
+  onChangeStatus = noop,
+  icon = 'Rocket',
+  iconColor = 'Sulu',
+  archivePage,
+  workspaces,
+}: NotebookListItemProps): ReturnType<FC> => {
+  const Icon = icons[icon];
+
+  const href = notebooks({}).notebook({ notebook: { id, name } }).$;
+  const [feStatus, setFeStatus] = useState<TColorStatus>(status);
+
+  return (
+    <div css={wrapperStyles}>
+      <Anchor href={href} css={anchorStyles}>
+        <Dot
+          left={26}
+          top={12}
+          visible={feStatus !== 'No Status'}
+          color={statusColors[feStatus]}
+        >
+          <div
+            css={[iconStyles, { backgroundColor: baseSwatches[iconColor].rgb }]}
+          >
+            <Icon />
+          </div>
+        </Dot>
+        <strong css={[nameStyles, name || noNameNameStyles]}>
+          {name || 'My notebook title'}
+        </strong>
+        <div css={[menuActionsStyles]}>
+          <MenuList
+            root
+            dropdown
+            align="end"
+            side="bottom"
+            sideOffset={10}
+            open={actionsOpen}
+            onChangeOpen={toggleActionsOpen}
+            trigger={
+              <div css={[mainIconButtonStyles, { borderRadius: '6px' }]}>
+                <span
+                  css={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    minWidth: '16px',
+                    minHeight: '16px',
+                    maxWidth: '32px',
+                    maxHeight: '32px',
+                    padding: '20%',
+                  }}
+                >
+                  <icons.Ellipsis />
+                </span>
+              </div>
+            }
+          >
+            <MenuItem
+              icon={<icons.Copy />}
+              onSelect={() => {
+                onDuplicate();
+                toggleActionsOpen();
+              }}
+            >
+              <div css={{ minWidth: '132px' }}>Duplicate</div>
+            </MenuItem>
+            {workspaces?.length !== 0 ? (
+              <MenuList
+                itemTrigger={
+                  <TriggerMenuItem icon={<icons.Switch />}>
+                    <div css={{ minWidth: '132px' }}>Switch workspace</div>
+                  </TriggerMenuItem>
+                }
+              >
+                {workspaces?.map((workspace) => (
+                  <MenuItem icon={<icons.AddToWorkspace />} onSelect={noop}>
+                    {workspace.name}
+                  </MenuItem>
+                ))}
+              </MenuList>
+            ) : null}
+            <MenuItem
+              icon={<icons.Download />}
+              onSelect={() => {
+                onExport();
+                toggleActionsOpen();
+              }}
+            >
+              Download
+            </MenuItem>
+            <MenuItem
+              icon={archivePage ? <icons.Trash /> : <icons.Archive />}
+              onSelect={() => {
+                onDelete();
+                toggleActionsOpen();
+              }}
+            >
+              {archivePage ? 'Delete' : 'Archive'}
+            </MenuItem>
+            {isFlagEnabled('DASHBOARD_STATUS')
+              ? [
+                  <li css={menuActionHRStyles}>
+                    <Divider />
+                  </li>,
+                  AvailableColorStatus.map((label) => (
+                    <MenuItem
+                      icon={<ColorStatusCircle name={label} />}
+                      onSelect={() => {
+                        onChangeStatus(label);
+                        setFeStatus(label);
+                        toggleActionsOpen();
+                      }}
+                      selected={feStatus === label}
+                    >
+                      <span>{label}</span>
+                    </MenuItem>
+                  )),
+                ]
+              : null}
+            {creationDate && (
+              <li css={creationDateStyles}>
+                <span css={calendarIconStyles}>
+                  <icons.Calendar />
+                </span>
+                <span> Created: {format(creationDate, 'd MMM Y')}</span>
+              </li>
+            )}
+          </MenuList>
+        </div>
+      </Anchor>
+    </div>
+  );
+};
+
+const menuActionHRStyles = css(p14Medium, {
+  display: 'grid',
+  borderRadius: '8px',
+  '&:hover': {
+    backgroundColor: cssVar('highlightColor'),
+  },
+  '& button, & a button': {
+    ...p14Medium,
+    padding: '6px',
+    lineHeight: '20px',
+  },
+  margin: '4px 0',
+});
 
 const { gridStyles } = notebookList;
 
@@ -86,7 +273,7 @@ const noNameNameStyles = css({
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 });
 
-const actionsStyles = css({
+const menuActionsStyles = css({
   gridArea: 'actions',
 
   display: 'grid',
@@ -100,97 +287,22 @@ const actionsStyles = css({
   opacity: 1,
 });
 
-const actionWrapperStyles = css({
-  position: 'absolute',
-  top: 'calc(100% - 12px)',
-  right: 0,
-  width: '156px',
+const calendarIconStyles = css({
+  display: 'inline-block',
+  width: '16px',
+  height: '13px',
+  opacity: 0.5,
 });
 
-type NotebookListItemProps = {
-  readonly id: string;
-  readonly name: string;
-  readonly creationDate?: Date;
-  readonly archivePage?: boolean;
-
-  readonly actionsOpen?: boolean;
-  readonly onExport?: () => void;
-  readonly toggleActionsOpen?: () => void;
-  readonly onDuplicate?: () => void;
-  readonly onDelete?: () => void;
-  readonly onChangeStatus?: (status: TColorStatus) => void;
-
-  readonly icon: UserIconKey;
-  readonly iconColor: AvailableSwatchColor;
-  readonly status: TColorStatus;
-};
-
-export const NotebookListItem = ({
-  id,
-  name,
-  status,
-  creationDate,
-  actionsOpen = false,
-  toggleActionsOpen = noop,
-  onDuplicate = noop,
-  onDelete = noop,
-  onExport = noop,
-  onChangeStatus = noop,
-  icon = 'Rocket',
-  iconColor = 'Sulu',
-  archivePage,
-}: NotebookListItemProps): ReturnType<FC> => {
-  const Icon = icons[icon];
-
-  const href = notebooks({}).notebook({ notebook: { id, name } }).$;
-  const [feStatus, setFeStatus] = useState<TColorStatus>(status);
-
-  return (
-    <div css={wrapperStyles}>
-      <Anchor href={href} css={anchorStyles}>
-        <Dot
-          left={26}
-          top={12}
-          visible={feStatus !== 'No Status'}
-          color={statusColors[feStatus]}
-        >
-          <div
-            css={[iconStyles, { backgroundColor: baseSwatches[iconColor].rgb }]}
-          >
-            <Icon />
-          </div>
-        </Dot>
-        <strong css={[nameStyles, name || noNameNameStyles]}>
-          {name || 'My notebook title'}
-        </strong>
-        <div css={[actionsStyles]}>
-          <IconButton
-            roleDescription="open menu"
-            roundedSquare
-            onClick={toggleActionsOpen}
-          >
-            <icons.Ellipsis />
-          </IconButton>
-        </div>
-      </Anchor>
-      {actionsOpen && (
-        <div css={actionWrapperStyles}>
-          <NotebookListItemActions
-            archivePage={archivePage}
-            href={href}
-            status={feStatus}
-            creationDate={creationDate}
-            onDuplicate={onDuplicate}
-            onDelete={onDelete}
-            onExport={onExport}
-            toggleActionsOpen={toggleActionsOpen}
-            onChangeStatus={(changeStatus: TColorStatus) => {
-              onChangeStatus(changeStatus);
-              setFeStatus(changeStatus);
-            }}
-          />
-        </div>
-      )}
-    </div>
-  );
-};
+const creationDateStyles = css(p12Medium, {
+  paddingTop: '8px',
+  lineHeight: '20px',
+  backgroundColor: cssVar('highlightColor'),
+  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  color: cssVar('weakTextColor'),
+  margin: '-7px',
+  borderRadius: '0 0 8px 8px',
+  padding: '4px 8px',
+  listStyle: 'none',
+  marginTop: '4px',
+});

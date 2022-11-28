@@ -172,6 +172,16 @@ const Workspace: FC = () => {
       toast('Failed to create notebook.', 'error');
     }
   };
+
+  const allWorkspaces =
+    workspaceData?.workspaces?.map((workspace) => ({
+      ...workspace,
+      href: workspaces({}).workspace({
+        workspaceId: workspace.id,
+      }).$,
+      numberOfMembers: 1,
+    })) ?? [];
+
   const sidebarWrapper = (
     <Frame
       Heading="h1"
@@ -187,15 +197,7 @@ const Workspace: FC = () => {
           ...currentWorkspace,
           numberOfMembers: 1,
         }}
-        allWorkspaces={
-          workspaceData?.workspaces?.map((workspace) => ({
-            ...workspace,
-            href: workspaces({}).workspace({
-              workspaceId: workspace.id,
-            }).$,
-            numberOfMembers: 1,
-          })) ?? []
-        }
+        allWorkspaces={allWorkspaces}
         onCreateWorkspace={() =>
           navigate(currentWorkspaceRoute.createNew({}).$)
         }
@@ -234,6 +236,9 @@ const Workspace: FC = () => {
         archivePage={maybeWorkspaceFolder === 'archived'}
         mainWorkspaceRoute={!maybeWorkspaceFolder}
         onCreateNotebook={handleCreateNotebook}
+        workspaces={allWorkspaces
+          .filter((workspace) => workspace.id !== currentWorkspace.id)
+          .map((workspace) => workspace)}
         onDelete={(id) => {
           const fn =
             maybeWorkspaceFolder === 'archived'

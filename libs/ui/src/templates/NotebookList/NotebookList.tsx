@@ -37,6 +37,7 @@ type NotebookListProps = {
       | 'iconColor'
       | 'creationDate'
       | 'status'
+      | 'workspaces'
     > & { readonly id: string }
   >;
   readonly onDuplicate?: (id: string) => void;
@@ -72,7 +73,7 @@ export const NotebookList = ({
 
   Heading,
   onCreateNotebook = noop,
-
+  workspaces = [],
   onPointerEnter,
 }: NotebookListProps): ReturnType<React.FC> => {
   const [openActionsId, setOpenActionsId] = useState<string>();
@@ -117,6 +118,7 @@ export const NotebookList = ({
                     toggleActionsOpen={() =>
                       setOpenActionsId(openActionsId === id ? undefined : id)
                     }
+                    workspaces={workspaces}
                     onDuplicate={() => onDuplicate(id)}
                     onDelete={() => onDelete(id)}
                     archivePage={archivePage}
