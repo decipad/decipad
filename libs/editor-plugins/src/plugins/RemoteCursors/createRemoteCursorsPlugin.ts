@@ -13,6 +13,7 @@ export const createRemoteCursorsPlugin = (): MyPlatePlugin => ({
           .filter(([clientId]) => clientId !== editor.sharedType.doc?.clientID)
           .map(([clientID, awareness]) => {
             const { anchor, focus } = awareness;
+            const color = cursorColor(clientID);
 
             return {
               key: clientID,
@@ -23,7 +24,8 @@ export const createRemoteCursorsPlugin = (): MyPlatePlugin => ({
               data: {
                 ...awareness,
                 style: {
-                  backgroundColor: cursorColor(clientID),
+                  _backgroundColor: color,
+                  backgroundColor: color.rgb,
                   width: 2,
                 },
               },

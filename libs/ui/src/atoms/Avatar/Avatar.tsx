@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import {
   grey200,
+  OpaqueColor,
   p12Bold,
   purple300,
   shortAnimationDuration,
@@ -32,15 +33,22 @@ const containerStyles = css(p12Bold, {
 const initialBackgroundStyles = (
   // eslint-disable-next-line default-param-last
   hoverSelector = 'svg:hover',
-  greyedOut: boolean
-) =>
-  css({
+  greyedOut: boolean,
+  backgroundColor?: OpaqueColor
+) => {
+  const fill =
+    backgroundColor?.rgb ?? (greyedOut ? grey200.rgb : purple300.rgb);
+  return css({
     transition: `fill ${shortAnimationDuration} ease-in-out`,
-    fill: greyedOut ? grey200.rgb : purple300.rgb,
+    fill,
     [`${hoverSelector} &`]: {
-      fill: transparency(greyedOut ? grey200 : purple300, 0.65).rgba,
+      fill: transparency(
+        backgroundColor ?? greyedOut ? grey200 : purple300,
+        0.65
+      ).rgba,
     },
   });
+};
 const initialTextStyles = css(p12Bold, {
   dominantBaseline: 'central',
   textAnchor: 'middle',
@@ -54,6 +62,7 @@ interface AvatarProps {
 
   readonly hoverSelector?: string;
   readonly greyedOut?: boolean;
+  readonly backgroundColor?: OpaqueColor;
 }
 
 export const Avatar = ({
@@ -61,6 +70,7 @@ export const Avatar = ({
   roundedSquare = false,
   hoverSelector,
   greyedOut = false,
+  backgroundColor,
 }: AvatarProps): ReturnType<FC> => {
   return (
     <div
@@ -78,7 +88,11 @@ export const Avatar = ({
         <rect
           width="100%"
           height="100%"
-          css={initialBackgroundStyles(hoverSelector, greyedOut)}
+          css={initialBackgroundStyles(
+            hoverSelector,
+            greyedOut,
+            backgroundColor
+          )}
         />
         <text x="50%" y="50%" css={initialTextStyles}>
           {name[0]}
