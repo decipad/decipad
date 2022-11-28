@@ -48,7 +48,7 @@ type NotebookListItemProps = {
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
   readonly onChangeStatus?: (status: TColorStatus) => void;
-
+  readonly onMoveToWorkspace?: (workspaceId: string) => void;
   readonly icon: UserIconKey;
   readonly iconColor: AvailableSwatchColor;
   readonly status: TColorStatus;
@@ -63,6 +63,7 @@ export const NotebookListItem = ({
   actionsOpen = false,
   toggleActionsOpen = noop,
   onDuplicate = noop,
+  onMoveToWorkspace = noop,
   onDelete = noop,
   onExport = noop,
   onChangeStatus = noop,
@@ -139,7 +140,10 @@ export const NotebookListItem = ({
                 }
               >
                 {workspaces?.map((workspace) => (
-                  <MenuItem icon={<icons.AddToWorkspace />} onSelect={noop}>
+                  <MenuItem
+                    icon={<icons.AddToWorkspace />}
+                    onSelect={() => onMoveToWorkspace(workspace.id)}
+                  >
                     {workspace.name}
                   </MenuItem>
                 ))}

@@ -258,6 +258,9 @@ const Workspace: FC = () => {
             toast('Failed to duplicate notebook.', 'error');
           })
         }
+        onMoveToWorkspace={(id, targetWorkspaceId) =>
+          toast(`testing this crap ${id} @${targetWorkspaceId}`, 'info')
+        }
         onChangeStatus={(id, status: TColorStatus) => {
           changeNotebookStatus({
             id,
