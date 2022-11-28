@@ -10,13 +10,6 @@ export type ShadowCalcPortal = {
   offsetY: number;
 };
 
-export type EditingCodeLine = {
-  codeLineId: string;
-  inlineNumberId: string;
-  portal: HTMLElement;
-  numberOffsetY: number; // FIXME: not used anymore
-};
-
 export type EditorBubblesContextValue = Readonly<{
   editing?: ShadowCalcReference;
   portal?: ShadowCalcPortal;

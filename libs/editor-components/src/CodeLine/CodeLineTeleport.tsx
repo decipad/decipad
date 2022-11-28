@@ -1,9 +1,9 @@
 import { createPortal } from 'react-dom';
-import { PropsWithChildren, useEffect, useRef } from 'react';
+import { PropsWithChildren, useEffect, useRef, useState } from 'react';
 import { noop } from 'lodash';
 import { useDelayedTrue } from '@decipad/react-utils';
 import { ShadowCalcPortal } from '@decipad/react-contexts';
-import { grey50 } from '@decipad/ui';
+import { grey50, cssVar } from '@decipad/ui';
 
 const DISMISS_KEYS = ['Escape', 'Enter'];
 
@@ -52,8 +52,19 @@ export const CodeLineTeleport: React.FC<
     return () => document.removeEventListener('keydown', onKeyDown, true);
   }, [isVisible, onBlur]);
 
+  const [contentHeight, setContentHeight] = useState(0);
+  const codeLineRef = useRef<HTMLSpanElement>(null);
+  const currentHeight = codeLineRef.current?.offsetHeight || 0;
+
+  useEffect(() => {
+    if (isVisible) return;
+    if (currentHeight === 0) return;
+
+    setContentHeight(currentHeight);
+  }, [isVisible, currentHeight, setContentHeight]);
+
   if (!isVisible) {
-    return <>{children}</>;
+    return <span ref={codeLineRef}>{children}</span>;
   }
 
   const editable = (
@@ -97,8 +108,25 @@ export const CodeLineTeleport: React.FC<
     </div>
   );
 
-  return createPortal(editable, portal);
+  return (
+    <>
+      <CodeLinePlaceholder height={contentHeight} />
+      {createPortal(editable, portal)}
+    </>
+  );
 };
+
+const CodeLinePlaceholder: React.FC<{ height: number }> = ({ height }) => (
+  <div
+    css={{
+      borderRadius: '10px',
+      height: `${height}px`,
+      background: cssVar('tintedBackgroundColor'),
+    }}
+  >
+    &nbsp;
+  </div>
+);
 
 // FIXME: ENG-1398
 const useLockInteractions = (lock: boolean, onBlur: () => void) => {
