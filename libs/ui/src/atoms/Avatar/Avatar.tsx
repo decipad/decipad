@@ -34,11 +34,13 @@ const initialBackgroundStyles = (
   // eslint-disable-next-line default-param-last
   hoverSelector = 'svg:hover',
   greyedOut: boolean,
-  backgroundColor?: OpaqueColor
+  backgroundColor?: OpaqueColor,
+  backgroundImage?: string
 ) => {
   const fill =
     backgroundColor?.rgb ?? (greyedOut ? grey200.rgb : purple300.rgb);
   return css({
+    backgroundImage,
     transition: `fill ${shortAnimationDuration} ease-in-out`,
     fill,
     [`${hoverSelector} &`]: {
@@ -59,6 +61,7 @@ const initialTextStyles = css(p12Medium, {
 
 interface AvatarProps {
   readonly name: string;
+  readonly email?: string;
   readonly roundedSquare?: boolean;
 
   readonly hoverSelector?: string;
@@ -68,6 +71,7 @@ interface AvatarProps {
 
 export const Avatar = ({
   name,
+  email,
   roundedSquare = false,
   hoverSelector,
   greyedOut = false,
@@ -92,7 +96,8 @@ export const Avatar = ({
           css={initialBackgroundStyles(
             hoverSelector,
             greyedOut,
-            backgroundColor
+            backgroundColor,
+            email
           )}
         />
         <text x="50%" y="50%" css={initialTextStyles}>
