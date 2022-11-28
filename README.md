@@ -167,7 +167,7 @@ yarn e2e
 `cd` to the `apps/e2e` folder, and run:
 
 ```bash
-npx playwright test --headed tests/calculation-block.spec.ts
+npx playwright test <<test-name-pattern>>  [--debug]
 ```
 
 > To run the E2E tests individually you will need the local sandbox server running (which you can start with `yarn serve:all` on a different terminal).
