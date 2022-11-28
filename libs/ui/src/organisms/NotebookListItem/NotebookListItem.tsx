@@ -16,7 +16,6 @@ import {
   statusColors,
   TColorStatus,
 } from '../../atoms/ColorStatus/ColorStatus';
-import { mainIconButtonStyles } from '../../atoms/IconButton/IconButton';
 import * as icons from '../../icons';
 import { MenuList } from '../../molecules';
 import {
@@ -29,6 +28,7 @@ import {
   transparency,
 } from '../../primitives';
 import { notebookList } from '../../styles';
+import { mainIconButtonStyles } from '../../styles/buttons';
 import {
   Anchor,
   AvailableSwatchColor,
