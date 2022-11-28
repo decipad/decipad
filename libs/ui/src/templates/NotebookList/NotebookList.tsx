@@ -49,7 +49,7 @@ type NotebookListProps = {
   readonly showCTA?: boolean;
   readonly onCTADismiss?: () => void;
   readonly onCreateNotebook?: () => void;
-  readonly workspaces: { id: string; name: string }[];
+  readonly workspaces?: { id: string; name: string }[];
   readonly onPointerEnter?: () => void;
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> & {
     readonly Heading: 'h1';
