@@ -70,7 +70,7 @@ type DropdownMenuProps = EditItemsOptions & {
   readonly open: boolean;
   readonly isReadOnly: boolean;
   readonly items: Array<SelectItems>;
-  readonly otherItems: Array<Array<SelectItems>>;
+  readonly otherItems: Array<{ title?: string; items: Array<SelectItems> }>;
   readonly addOption: (a: string) => void;
   readonly dropdownOpen: (b: boolean) => void;
 };
@@ -163,8 +163,9 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
         {otherItems.map((group) => (
           <DropdownMenuGroup
             key={nanoid()}
-            items={group}
+            items={group.items}
             onExecute={onExecute}
+            title={group.title}
           />
         ))}
         <DropdownMenuGroup

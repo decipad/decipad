@@ -4,6 +4,7 @@ import { formatResultPreview } from '@decipad/format';
 import { Result } from '@decipad/computer';
 import { cssVar } from '../../primitives';
 import { Caret } from '../../icons';
+import { CodeResult } from '../../organisms';
 
 const mainStyles = (readOnly: boolean, selected: boolean) =>
   css({
@@ -60,7 +61,9 @@ export const WidgetDisplay: FC<WidgetDisplayProps> = ({
       onClick={() => showMenu && setOpenMenu(!openMenu)}
     >
       {result ? (
-        <span css={lineStyles}>{formatResultPreview(result)}</span>
+        <span css={lineStyles}>
+          <CodeResult value={result.value} type={result.type} />
+        </span>
       ) : (
         <span css={lineStyles}>{children}</span>
       )}

@@ -15,6 +15,7 @@ import { getNodeString, insertText } from '@udecode/plate';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { Result, SerializedTypeKind } from '@decipad/computer';
 import { formatResultPreview } from '@decipad/format';
+import { Table } from 'libs/ui/src/icons';
 
 type Col = {
   name: string;
@@ -72,6 +73,9 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const path = useNodePath(element);
   const readOnly = useIsEditorReadOnly();
 
+  // For the dropdown options to be permenant in the editor state,
+  // I save to a field in the dropdown child, this array can be
+  // modifiedwith this functions
   const elementChangeOptions = useElementMutatorCallback(
     editor,
     element,
@@ -140,25 +144,30 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     [changeOptions, selected]
   );
 
-  const otherItems: SelectItems[][] = [
-    columns.map((c) => ({
-      item: c.name,
-      type: 'column',
-    })),
+  const otherItems: Array<{ title?: string; items: Array<SelectItems> }> = [
+    {
+      title: 'Table category',
+      items: columns.map((c) => ({
+        item: c.name,
+        type: 'column',
+        icon: <Table />,
+      })),
+    },
   ];
 
   const colValues = columns.find((c) => c.name === selectedCol);
   if (colValues) {
-    otherItems.push(
-      colValues.colValues.map((v) => ({
+    otherItems.push({
+      title: 'Values',
+      items: colValues.colValues.map((v) => ({
         item: formatResultPreview({
           value: v,
           type: {
             kind: colValues.type,
           },
         }),
-      }))
-    );
+      })),
+    });
   }
 
   return (
