@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
-import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { FC, PropsWithChildren } from 'react';
+import { slimBlockWidth } from '../../styles/editor-layout';
 import { smallestDesktop } from '../../primitives';
 
 const remoteAvatarOverlayWrapperStyles = css({
