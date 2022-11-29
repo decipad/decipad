@@ -70,7 +70,7 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly showLine?: boolean;
 
   readonly onTurnInto?: (value: string) => void;
-  readonly turnInto?: { title: string; value: string }[];
+  readonly turnInto?: { icon: ReactNode; title: string; value: string }[];
 
   readonly children: ReactNode;
 
@@ -196,7 +196,10 @@ export const DraggableBlock = ({
                   }
                 >
                   {turnInto.map((option) => (
-                    <MenuItem onSelect={() => onTurnInto?.(option.value)}>
+                    <MenuItem
+                      icon={option.icon}
+                      onSelect={() => onTurnInto?.(option.value)}
+                    >
                       {option.title}
                     </MenuItem>
                   ))}
