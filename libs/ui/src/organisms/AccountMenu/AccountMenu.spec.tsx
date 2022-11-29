@@ -7,6 +7,7 @@ import { AccountMenu } from './AccountMenu';
 const props: ComponentProps<typeof AccountMenu> = {
   name: 'John Doe',
   email: 'john.doe@example.com',
+  userId: '123',
 };
 
 it('shows the username', () => {

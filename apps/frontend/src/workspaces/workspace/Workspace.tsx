@@ -100,7 +100,7 @@ const Workspace: FC = () => {
   }, []);
 
   const { data: workspaceData } = result;
-  const userId = session?.user.id;
+  const userId = session?.user.id || '';
 
   const currentWorkspace = useMemo(
     () => workspaceData?.workspaces.find((w) => w.id === workspaceId),
