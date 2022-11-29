@@ -3,7 +3,12 @@ import {
   ShadowCalcPortal,
   ShadowCalcReference,
 } from '@decipad/react-contexts';
-import React, { PropsWithChildren, useCallback, useState } from 'react';
+import React, {
+  PropsWithChildren,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
 
 type BubbleEditorProps = PropsWithChildren<{}>;
 
@@ -32,16 +37,19 @@ export const BubbleEditor: React.FC<BubbleEditorProps> = ({ children }) => {
     [setEditingVal]
   );
 
+  const value = useMemo(
+    () => ({
+      portal,
+      editing,
+      setPortal,
+      openEditor,
+      closeEditor,
+    }),
+    [portal, editing, setPortal, openEditor, closeEditor]
+  );
+
   return (
-    <EditorBubblesContext.Provider
-      value={{
-        portal,
-        editing,
-        setPortal,
-        openEditor,
-        closeEditor,
-      }}
-    >
+    <EditorBubblesContext.Provider value={value}>
       {children}
     </EditorBubblesContext.Provider>
   );

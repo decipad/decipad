@@ -14,10 +14,23 @@ export type Flag =
   | 'FEATURE_REQUEST';
 
 export type Flags = Partial<Record<Flag, boolean>>;
+
+const queryStringFlags: Flag[] = ['SHADOW_CODE_LINES'];
+
+const getQueryStringOverrides = (): Flags => {
+  const flags: Flags = {};
+  const search = 'location' in globalThis ? globalThis.location.search : '';
+  const params = new URLSearchParams(search);
+
+  for (const key of queryStringFlags) {
+    flags[key] = params.get(key) === 'true';
+  }
+
+  return flags;
+};
+
 let overrides: Flags = {
-  SHADOW_CODE_LINES:
-    'localStorage' in globalThis &&
-    globalThis.localStorage.getItem('shadowCodeLines') === 'true',
+  ...getQueryStringOverrides(),
 };
 
 const envDefaults: Record<string, boolean> = {
