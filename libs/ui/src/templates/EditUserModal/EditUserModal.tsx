@@ -28,7 +28,7 @@ export const EditUserModal = ({
     <ClosableModal
       Heading="h2"
       {...props}
-      title={`Account settings`}
+      title="Account settings"
       closeAction={closeHref}
     >
       <div css={{ display: 'grid', rowGap: '24px' }}>

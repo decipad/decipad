@@ -1,14 +1,14 @@
-import { AuthenticationError } from 'apollo-server-lambda';
+import { identify } from '@decipad/backend-analytics';
 import {
-  UserInput,
-  User,
-  GraphqlContext,
   GoalFulfilmentInput,
+  GraphqlContext,
   SetUsernameInput,
+  User,
+  UserInput,
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
-import { identify } from '@decipad/backend-analytics';
 import Boom from '@hapi/boom';
+import { AuthenticationError } from 'apollo-server-lambda';
 import { loadUser, requireUser } from '../authorization';
 import timestamp from '../utils/timestamp';
 import { forbiddenUsernamePrefixes } from './forbiddenUsernamePrefixes';
@@ -96,7 +96,12 @@ export default {
     ): Promise<boolean> {
       const user = requireUser(context);
 
-      const { username } = props;
+      let { username } = props;
+
+      if (username.startsWith('@')) {
+        username = username.replace(/^@(.*)/, '$1');
+      }
+
       if (!username.match(/^[a-z,0-9]+$/)) {
         throw Boom.notAcceptable(
           `username must be lower case and contain only numbers or letters`
