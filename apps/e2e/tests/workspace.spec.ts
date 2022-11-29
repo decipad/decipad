@@ -53,7 +53,7 @@ test.describe('Workspace flows', () => {
   });
 
   test('user can logout', async ({ page }) => {
-    await page.getByRole('button', { name: 'Avatar of user M' }).click();
+    await page.getByRole('button', { name: 'Avatar of user T' }).click();
     await page.getByRole('button', { name: 'Logout Log out' }).click();
     const loginHeading = await page.getByRole('heading', {
       name: 'Log in to Decipad',

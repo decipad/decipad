@@ -19,6 +19,7 @@ interface AvatarProps {
   readonly hoverSelector?: string;
   readonly greyedOut?: boolean;
   readonly variant?: boolean;
+  readonly title?: string;
 }
 
 export const Avatar = ({
@@ -28,6 +29,7 @@ export const Avatar = ({
   hoverSelector,
   greyedOut = false,
   variant = false,
+  title,
 }: AvatarProps): ReturnType<FC> => {
   const hashString = name
     .split('')
@@ -37,7 +39,7 @@ export const Avatar = ({
   return (
     <div
       role="img"
-      aria-label={`Avatar of user ${name[0]}`}
+      aria-label={title ?? `Avatar of user ${name[0]}`}
       css={containerStyles(variant)}
     >
       <div css={{ display: 'flex', height: '100%', width: '100%' }}>
