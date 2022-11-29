@@ -4,11 +4,22 @@ import {
   User,
   GraphqlContext,
   GoalFulfilmentInput,
+  SetUsernameInput,
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { identify } from '@decipad/backend-analytics';
+import Boom from '@hapi/boom';
 import { loadUser, requireUser } from '../authorization';
 import timestamp from '../utils/timestamp';
+
+const minimumUsernameCharCount = 1;
+const forbiddenUsernames = new Set([
+  'admin',
+  'root',
+  'deci',
+  'decipad',
+  'manager',
+]);
 
 export default {
   Query: {
@@ -81,6 +92,45 @@ export default {
         });
         return false;
       }
+      return true;
+    },
+
+    async setUsername(
+      _: unknown,
+      { props }: { props: SetUsernameInput },
+      context: GraphqlContext
+    ): Promise<boolean> {
+      const user = requireUser(context);
+
+      const { username } = props;
+      if (!username.match(/^[a-z,0-9]+$/)) {
+        throw Boom.notAcceptable(
+          `username must be lower case and contain only numbers or letters`
+        );
+      }
+      if (username.length < minimumUsernameCharCount) {
+        throw Boom.notAcceptable(
+          `username must have at least ${minimumUsernameCharCount} letters or numbers`
+        );
+      }
+
+      if (forbiddenUsernames.has(username)) {
+        throw Boom.notAcceptable(`selected username is forbidden`);
+      }
+
+      const key = `username:${username}`;
+      const data = await tables();
+
+      const existingKey = await data.userkeys.get({ id: key });
+      if (existingKey) {
+        return existingKey.user_id === user.id;
+      }
+      await data.userkeys.put({
+        id: key,
+        user_id: user.id,
+        createdAt: timestamp(),
+      });
+
       return true;
     },
   },
