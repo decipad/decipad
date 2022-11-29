@@ -196,7 +196,10 @@ export const DraggableBlock = ({
                   }
                 >
                   {turnInto.map((option) => (
-                    <MenuItem onSelect={() => onTurnInto?.(option.value)}>
+                    <MenuItem
+                      key={option.value}
+                      onSelect={() => onTurnInto?.(option.value)}
+                    >
                       {option.title}
                     </MenuItem>
                   ))}
