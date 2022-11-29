@@ -40,6 +40,11 @@ export async function evaluate(
   realm: Realm,
   node: AST.Statement
 ): Promise<Value> {
+  const maybeYield = realm.getThreadYield?.();
+  if (maybeYield instanceof Promise) {
+    await maybeYield;
+  }
+
   switch (node.type) {
     case 'noop': {
       return UnknownValue;

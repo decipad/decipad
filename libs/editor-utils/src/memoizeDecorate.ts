@@ -1,5 +1,5 @@
 import { MyDecorate, MyNodeEntry } from '@decipad/editor-types';
-import { Path } from 'slate';
+import { BaseEditor, Editor, Range } from 'slate';
 
 interface CacheEntry {
   /** The same object might deserve a second annotate call */
@@ -12,11 +12,14 @@ export const memoizeDecorate = (decorate: MyDecorate): MyDecorate => {
 
   return (editor, ...args) =>
     (entry) => {
-      const selectionKey =
+      const selectionIntersectsPath =
         editor.selection != null &&
-        Path.common(entry[1], editor.selection.anchor.path)
-          ? editor.selection
-          : null;
+        Range.intersection(
+          Editor.range(editor as BaseEditor, entry[1]),
+          editor.selection
+        ) != null;
+
+      const selectionKey = selectionIntersectsPath ? editor.selection : null;
       const dedupeKey = JSON.stringify({ selectionKey, entry });
 
       const cacheEntry = cache.get(entry[0]);
