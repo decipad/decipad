@@ -13,13 +13,13 @@ import { loadUser, requireUser } from '../authorization';
 import timestamp from '../utils/timestamp';
 
 const minimumUsernameCharCount = 1;
-const forbiddenUsernames = new Set([
+const forbiddenUsernamePrefixes = [
   'admin',
   'root',
   'deci',
   'decipad',
   'manager',
-]);
+];
 
 export default {
   Query: {
@@ -114,7 +114,11 @@ export default {
         );
       }
 
-      if (forbiddenUsernames.has(username)) {
+      if (
+        forbiddenUsernamePrefixes.some((forbiddenPrefix) =>
+          username.startsWith(forbiddenPrefix)
+        )
+      ) {
         throw Boom.notAcceptable(`selected username is forbidden`);
       }
 
