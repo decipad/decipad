@@ -11,15 +11,9 @@ import { identify } from '@decipad/backend-analytics';
 import Boom from '@hapi/boom';
 import { loadUser, requireUser } from '../authorization';
 import timestamp from '../utils/timestamp';
+import { forbiddenUsernamePrefixes } from './forbiddenUsernamePrefixes';
 
 const minimumUsernameCharCount = 1;
-const forbiddenUsernamePrefixes = [
-  'admin',
-  'root',
-  'deci',
-  'decipad',
-  'manager',
-];
 
 export default {
   Query: {
