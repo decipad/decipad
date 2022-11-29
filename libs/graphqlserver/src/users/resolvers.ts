@@ -101,15 +101,14 @@ export default {
       if (username.startsWith('@')) {
         username = username.replace(/^@(.*)/, '$1');
       }
-
       if (!username.match(/^[a-z,0-9]+$/)) {
         throw Boom.notAcceptable(
-          `username must be lower case and contain only numbers or letters`
+          `Username must be lower case and contain only numbers or letters`
         );
       }
       if (username.length < minimumUsernameCharCount) {
         throw Boom.notAcceptable(
-          `username must have at least ${minimumUsernameCharCount} letters or numbers`
+          `Username must have at least ${minimumUsernameCharCount} letters or numbers`
         );
       }
 
@@ -118,7 +117,7 @@ export default {
           username.startsWith(forbiddenPrefix)
         )
       ) {
-        throw Boom.notAcceptable(`selected username is forbidden`);
+        throw Boom.notAcceptable(`Selected username is reserved`);
       }
 
       const key = `username:${username}`;

@@ -6,7 +6,6 @@ import {
   NotebookListPlaceholder,
   TopbarPlaceholder,
 } from '@decipad/ui';
-import { noop } from '@decipad/utils';
 import { TColorStatus } from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
@@ -29,8 +28,10 @@ import {
   useGetWorkspacesQuery,
   useImportNotebookMutation,
   useRenameWorkspaceMutation,
+  useSetUsernameMutation,
   useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
+  useUpdateUserMutation,
 } from '../../graphql';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
 import { exportNotebook } from '../../utils/exportNotebook';
@@ -77,6 +78,8 @@ const Workspace: FC = () => {
   const { data: session } = useSession();
   const toast = useToast();
 
+  const [name, setName] = useState(session?.user.name || '');
+  const [username, setUsername] = useState(session?.user.username || '');
   const [result] = useGetWorkspacesQuery();
 
   const createNotebook = useCreateNotebookMutation()[1];
@@ -88,7 +91,8 @@ const Workspace: FC = () => {
   const renameWorkspace = useRenameWorkspaceMutation()[1];
   const deleteWorkspace = useDeleteWorkspaceMutation()[1];
   const changeNotebookStatus = useUpdateNotebookStatusMutation()[1];
-
+  const updateUser = useUpdateUserMutation()[1];
+  const setUsernameMutation = useSetUsernameMutation()[1];
   const signoutCallback = useCallback(() => {
     // Checklist show is stored in db, no longer needed on logout.
     // Because after any refresh it persists.
@@ -304,15 +308,50 @@ const Workspace: FC = () => {
           path={currentWorkspaceRoute.accountSettings.template}
           element={
             <EditUserModal
-              name={
-                session.user.name !== session.user.email
-                  ? session.user.name
-                  : ''
-              }
-              username={session.user?.username}
+              name={name !== session.user.email ? name : ''}
+              username={username}
               closeHref={currentWorkspaceRoute.$}
-              onChangeName={(newName) => noop}
-              onChangeUsername={(newUsername) => noop}
+              onChangeName={(newName) => {
+                setName(newName);
+                updateUser({
+                  props: {
+                    name: newName,
+                  },
+                }).catch((err) => {
+                  console.error('Failed to update user. Error:', err);
+                  toast('Could not change your name', 'error');
+                });
+              }}
+              onChangeUsername={(newUsername) => {
+                setUsernameMutation({
+                  props: {
+                    username: newUsername,
+                  },
+                })
+                  .then((res) => {
+                    const dta = res.data;
+                    const err = res.error;
+
+                    if (dta) {
+                      if (dta?.setUsername.valueOf() === false) {
+                        toast(
+                          `Username ${newUsername} is already taken`,
+                          'error'
+                        );
+                      } else {
+                        toast(`Username ${newUsername} is yours!`, 'success');
+                        setUsername(newUsername);
+                      }
+                    } else if (err) {
+                      console.error('Failed change username. Error:', err);
+                      toast(err.graphQLErrors.toString(), 'error');
+                    }
+                  })
+                  .catch((err) => {
+                    console.error('Failed change username. Error:', err);
+                    toast('Could not change your username', 'error');
+                  });
+              }}
             />
           }
         />
@@ -330,8 +369,8 @@ const Workspace: FC = () => {
             <CreateWorkspaceModal
               Heading="h2"
               closeHref={currentWorkspaceRoute.$}
-              onCreate={(name) => {
-                createWorkspace({ name })
+              onCreate={(workspaceName) => {
+                createWorkspace({ name: workspaceName })
                   .then((res) => {
                     if (res.data) {
                       navigate(

@@ -45,7 +45,7 @@ export const EditUserModal = ({
           title="Username"
           onSubmit={onChangeUsername}
           isSubmitting={isSubmitting}
-          placeholderLabel={'@decipad'}
+          placeholderLabel={'@aspen'}
           setIsSubmitting={setIsSubmitting}
         />
         <h3>Avatar</h3>
@@ -62,7 +62,7 @@ export const EditUserModal = ({
           >
             Gravatar.com
           </a>{' '}
-          and set it up there.
+          to set it up.
         </p>
       </div>
     </ClosableModal>
