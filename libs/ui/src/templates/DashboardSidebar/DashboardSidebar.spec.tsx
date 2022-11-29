@@ -51,7 +51,7 @@ const aWorkspace = {
 const props: ComponentProps<typeof DashboardSidebar> = {
   name: 'John Doe',
   email: 'john.doe@example.com',
-  userId: '123',
+  settingsHref: '123',
   Heading: 'h1',
   activeWorkspace: aWorkspace,
   allWorkspaces: [aWorkspace].map((workspace) => ({

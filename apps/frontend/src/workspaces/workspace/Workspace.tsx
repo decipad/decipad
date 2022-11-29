@@ -6,6 +6,7 @@ import {
   NotebookListPlaceholder,
   TopbarPlaceholder,
 } from '@decipad/ui';
+import { noop } from '@decipad/utils';
 import { TColorStatus } from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
@@ -51,6 +52,9 @@ const CreateWorkspaceModal = lazy(loadCreateWorkspaceModal);
 const loadEditWorkspaceModal = () =>
   import(/* webpackChunkName: "edit-workspace-modal" */ './EditWorkspaceModal');
 const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
+const loadEditUserModal = () =>
+  import(/* webpackChunkName: "edit-user-modal" */ './EditUserModal');
+const EditUserModal = lazy(loadEditUserModal);
 
 // prefetch
 loadTopbar().then(loadNotebookList).then(loadSidebar);
@@ -100,7 +104,6 @@ const Workspace: FC = () => {
   }, []);
 
   const { data: workspaceData } = result;
-  const userId = session?.user.id || '';
 
   const currentWorkspace = useMemo(
     () => workspaceData?.workspaces.find((w) => w.id === workspaceId),
@@ -182,7 +185,7 @@ const Workspace: FC = () => {
       <Sidebar
         Heading="h1"
         name={session.user.name || 'Me'}
-        userId={userId}
+        settingsHref={currentWorkspaceRoute.accountSettings({}).$}
         email={session.user.email || 'me@example.com'}
         onLogout={signoutCallback}
         activeWorkspace={{
@@ -296,6 +299,20 @@ const Workspace: FC = () => {
         <Route
           path={currentWorkspaceRoute.privateNotebooks.template}
           element={<></>}
+        />
+        <Route
+          path={currentWorkspaceRoute.accountSettings.template}
+          element={
+            <EditUserModal
+              name={session.user.name}
+              id={session.user.id}
+              username={session.user.username || null}
+              closeHref={currentWorkspaceRoute.$}
+              onChangeName={(newName) => noop}
+              onChangeEmail={(newEmail) => noop}
+              onChangeUsername={(newUsername) => noop}
+            />
+          }
         />
         <Route
           path={currentWorkspaceRoute.published.template}

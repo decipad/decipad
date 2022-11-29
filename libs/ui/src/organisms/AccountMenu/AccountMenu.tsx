@@ -1,7 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 
-import { users } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { Divider, NavigationItem } from '../../atoms';
 import { Logout, Settings } from '../../icons';
@@ -31,13 +30,13 @@ export interface AccountMenuProps {
   readonly onLogout?: () => void;
   readonly name: string;
   readonly email: string;
-  readonly userId: string;
+  readonly settingsHref: string;
 }
 
 export const AccountMenu = ({
   name,
   email,
-  userId,
+  settingsHref,
   onLogout = noop,
 }: AccountMenuProps): ReturnType<FC> => {
   return (
@@ -48,11 +47,7 @@ export const AccountMenu = ({
         <Divider />
       </div>
       <NavigationList>
-        <NavigationItem
-          icon={<Settings />}
-          exact
-          href={users({}).user({ userId }).edit({}).$}
-        >
+        <NavigationItem icon={<Settings />} exact href={settingsHref}>
           Account Settings
         </NavigationItem>
         <NavigationItem icon={<Logout />} onClick={onLogout}>

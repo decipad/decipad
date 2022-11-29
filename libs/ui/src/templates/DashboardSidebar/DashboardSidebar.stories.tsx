@@ -10,7 +10,7 @@ export const Normal: Story = () => (
   <DashboardSidebar
     name="John Doe"
     email="john.doe@example.com"
-    userId="123"
+    settingsHref="123"
     Heading="h1"
     activeWorkspace={{ name: 'Active Workspace', id: '42', numberOfMembers: 1 }}
     allWorkspaces={[]}
