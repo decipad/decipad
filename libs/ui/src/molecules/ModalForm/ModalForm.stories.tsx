@@ -4,7 +4,8 @@ import { ModalForm } from './ModalForm';
 
 const args = {
   onSubmit: noop,
-  previousLabel: 'Cat',
+  title: 'Animals',
+  label: 'Cat',
   placeholderLabel: 'Animal',
 };
 

@@ -304,12 +304,14 @@ const Workspace: FC = () => {
           path={currentWorkspaceRoute.accountSettings.template}
           element={
             <EditUserModal
-              name={session.user.name}
-              id={session.user.id}
-              username={session.user.username || null}
+              name={
+                session.user.name !== session.user.email
+                  ? session.user.name
+                  : ''
+              }
+              username={session.user?.username}
               closeHref={currentWorkspaceRoute.$}
               onChangeName={(newName) => noop}
-              onChangeEmail={(newEmail) => noop}
               onChangeUsername={(newUsername) => noop}
             />
           }

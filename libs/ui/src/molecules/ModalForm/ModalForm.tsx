@@ -4,20 +4,22 @@ import { Button, InputField } from '../../atoms';
 
 type ModalFormProps = {
   readonly onSubmit: (label: string) => void;
-  readonly previousLabel: string;
-  readonly placeholderLabel: string;
+  readonly title: string;
+  readonly label?: string;
+  readonly placeholderLabel?: string;
   readonly setIsSubmitting?: (isIt: boolean) => void;
   readonly isSubmitting?: boolean;
 };
 
 export const ModalForm = ({
   onSubmit,
-  previousLabel,
-  placeholderLabel,
+  title,
+  label = '',
+  placeholderLabel = 'Insert here',
   setIsSubmitting = noop,
   isSubmitting = false,
 }: ModalFormProps): ReturnType<React.FC> => {
-  const [newLabel, setNewLabel] = useState(previousLabel);
+  const [newLabel, setNewLabel] = useState(label);
   return (
     <form
       css={{ display: 'grid', rowGap: '12px' }}
@@ -31,7 +33,7 @@ export const ModalForm = ({
         }
       }}
     >
-      <h1>Name</h1>
+      <h1>{title}</h1>
       <InputField
         required
         placeholder={placeholderLabel}
@@ -41,7 +43,7 @@ export const ModalForm = ({
       <Button
         type="secondary"
         submit
-        disabled={!newLabel || newLabel === previousLabel || isSubmitting}
+        disabled={!newLabel || newLabel === label || isSubmitting}
       >
         Save changes
       </Button>

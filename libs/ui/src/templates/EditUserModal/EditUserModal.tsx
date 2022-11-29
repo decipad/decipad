@@ -1,69 +1,69 @@
 import { useSafeState } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
-import { useState } from 'react';
-import { Button, InputField } from '../../atoms';
+import { css } from '@emotion/react';
+import { ModalForm } from '../../molecules';
 import { ClosableModal } from '../../organisms';
+import { cssVar, p13Regular } from '../../primitives';
 
 type EditUserModalProps = {
   readonly name: string;
-  readonly email: string;
-  readonly username?: string;
   readonly closeHref: string;
   readonly onChangeName: (newName: string) => void;
-  readonly onChangeEmail: (newEmail: string) => void;
-  readonly onChangeUsername: (newUsername: string) => void;
+  readonly username?: string;
+  readonly onChangeUsername?: (newUsername: string) => void;
 };
 
 export const EditUserModal = ({
   name,
-  email,
   username,
   closeHref,
   onChangeName = noop,
-  onChangeEmail = noop,
   onChangeUsername = noop,
 
   ...props
 }: EditUserModalProps): ReturnType<React.FC> => {
-  const [newName, setNewName] = useState(name);
-  const [newEmail, setNewEmail] = useState(email);
-  const [newUsername, setNewUsername] = useState(username || '');
   const [isSubmitting, setIsSubmitting] = useSafeState(false);
 
   return (
     <ClosableModal
+      Heading="h2"
       {...props}
-      title={`${name} Preferences`}
+      title={`Account settings`}
       closeAction={closeHref}
     >
       <div css={{ display: 'grid', rowGap: '24px' }}>
-        <form
-          css={{ display: 'grid', rowGap: '12px' }}
-          onSubmit={async (event) => {
-            event.preventDefault();
-            setIsSubmitting(true);
-            try {
-              await onChangeName(newName);
-            } finally {
-              setIsSubmitting(false);
-            }
-          }}
-        >
-          <h1>Name</h1>
-          <InputField
-            required
-            placeholder="Aspen Vaccaro"
-            value={newName}
-            onChange={setNewName}
-          />
-          <Button
-            type="secondary"
-            submit
-            disabled={!newName || newName === name || isSubmitting}
+        <ModalForm
+          label={name}
+          title="Name"
+          onSubmit={onChangeName}
+          isSubmitting={isSubmitting}
+          placeholderLabel={'Aspen Vaccaro'}
+          setIsSubmitting={setIsSubmitting}
+        />
+        <ModalForm
+          label={username}
+          title="Username"
+          onSubmit={onChangeUsername}
+          isSubmitting={isSubmitting}
+          placeholderLabel={'@decipad'}
+          setIsSubmitting={setIsSubmitting}
+        />
+        <h3>Avatar</h3>
+        <p css={css(p13Regular)}>
+          If you want to setup your account avatar go to{' '}
+          <a
+            css={{
+              color: cssVar('droplineColor'),
+              textDecoration: 'underline',
+            }}
+            href="https://gravatar.com"
+            target="_blank"
+            rel="noreferrer"
           >
-            Save changes
-          </Button>
-        </form>
+            Gravatar.com
+          </a>{' '}
+          and set it up there.
+        </p>
       </div>
     </ClosableModal>
   );
