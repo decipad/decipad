@@ -79,6 +79,7 @@ const Workspace: FC = () => {
   const toast = useToast();
 
   const [name, setName] = useState(session?.user.name || '');
+  // fixme: not working
   const [username, setUsername] = useState(session?.user.username || '');
   const [result] = useGetWorkspacesQuery();
 
@@ -333,7 +334,8 @@ const Workspace: FC = () => {
                     const err = res.error;
 
                     if (dta) {
-                      if (dta?.setUsername.valueOf() === false) {
+                      if (!dta?.setUsername.valueOf()) {
+                        // fixme: not working
                         toast(
                           `Username ${newUsername} is already taken`,
                           'error'
