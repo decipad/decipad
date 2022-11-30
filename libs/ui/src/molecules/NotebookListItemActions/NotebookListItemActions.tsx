@@ -143,9 +143,7 @@ export const NotebookListItemActions = ({
               </button>
             </a>
           </li>
-        ) : (
-          noop
-        )}
+        ) : null}
         <li css={actionStyles}>
           <button
             onClick={() => {
