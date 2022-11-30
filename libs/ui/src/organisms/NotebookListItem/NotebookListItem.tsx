@@ -135,7 +135,7 @@ export const NotebookListItem = ({
               <MenuList
                 itemTrigger={
                   <TriggerMenuItem icon={<icons.Switch />}>
-                    <div css={{ minWidth: '132px' }}>Switch workspace</div>
+                    <div css={{ minWidth: '132px' }}>Move to workspace</div>
                   </TriggerMenuItem>
                 }
               >
