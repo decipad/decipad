@@ -237,8 +237,7 @@ const Workspace: FC = () => {
         mainWorkspaceRoute={!maybeWorkspaceFolder}
         onCreateNotebook={handleCreateNotebook}
         workspaces={allWorkspaces
-          .filter((workspace) => workspace.id !== currentWorkspace.id)
-          .map((workspace) => workspace)}
+          .filter((workspace) => workspace.id !== currentWorkspace.id)}
         onDelete={(id) => {
           const fn =
             maybeWorkspaceFolder === 'archived'
