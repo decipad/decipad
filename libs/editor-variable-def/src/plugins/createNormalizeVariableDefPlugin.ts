@@ -107,9 +107,15 @@ const normalize =
     }
 
     if (node.variant !== 'slider' && node.children.length > 2) {
-      removeNodes(editor, {
-        at: [...path, 2],
-      });
+      // HACK: This particular removal seems to always happen concurrently during a re-render that
+      // will then fail to get the node and break the app. Using a timeout fixes it. Unfortunately
+      // it cannot fix my pride.
+      setTimeout(() => {
+        removeNodes(editor, {
+          at: [...path, 2],
+          voids: true,
+        });
+      }, 0);
       return true;
     }
 
