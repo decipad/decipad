@@ -68,6 +68,7 @@ interface NotebookListItemActionsProps {
 
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
+  readonly onUnarchive?: () => void;
   readonly onExport?: () => void;
   readonly onChangeStatus?: (status: TColorStatus) => void;
   readonly toggleActionsOpen?: () => void;
@@ -80,6 +81,7 @@ export const NotebookListItemActions = ({
   onDuplicate = noop,
   onDelete = noop,
   onExport = noop,
+  onUnarchive = noop,
   onChangeStatus = noop,
   toggleActionsOpen = noop,
   creationDate,
@@ -129,6 +131,7 @@ export const NotebookListItemActions = ({
               onClick={(ev) => {
                 ev.preventDefault();
                 ev.stopPropagation();
+                onUnarchive();
                 toggleActionsOpen();
               }}
             >
