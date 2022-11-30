@@ -106,6 +106,13 @@ const normalize =
       }
     }
 
+    if (node.variant !== 'slider' && node.children.length > 2) {
+      removeNodes(editor, {
+        at: [...path, 2],
+      });
+      return true;
+    }
+
     return false;
   };
 
