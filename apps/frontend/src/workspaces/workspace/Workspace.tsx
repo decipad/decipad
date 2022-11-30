@@ -334,18 +334,19 @@ const Workspace: FC = () => {
                     const err = res.error;
 
                     if (dta) {
-                      if (!dta?.setUsername.valueOf()) {
-                        // fixme: not working
+                      const { setUsername: usenameChangeSuccessful } = dta;
+                      if (usenameChangeSuccessful) {
+                        toast(`You are now ${newUsername}`, 'success');
+                        setUsername(newUsername);
+                      } else {
                         toast(
                           `Username ${newUsername} is already taken`,
                           'error'
                         );
-                      } else {
-                        toast(`Username ${newUsername} is yours!`, 'success');
-                        setUsername(newUsername);
                       }
                     } else if (err) {
                       console.error('Failed change username. Error:', err);
+                      // this are created by us, not generic error messages.
                       toast(err.graphQLErrors.toString(), 'error');
                     }
                   })
