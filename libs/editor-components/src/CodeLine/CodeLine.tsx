@@ -109,6 +109,11 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const turnIntoProps = useTurnIntoProps(element);
 
+  const onPinButtonClick = useCallback(() => {
+    setUnpinned(!element.isUnpinned);
+    closeEditor();
+  }, [setUnpinned, closeEditor, element.isUnpinned]);
+
   const onTeleport = useCallback(() => {
     const currentPath = ReactEditor.findPath(editor as ReactEditor, element);
     focusAndSetSelection(editor, currentPath);
@@ -139,10 +144,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           syntaxError={syntaxError}
           isEmpty={isEmpty}
           isUnpinned={element.isUnpinned}
-          onPinButtonClick={() => {
-            setUnpinned(!element.isUnpinned);
-            closeEditor();
-          }}
+          onPinButtonClick={onPinButtonClick}
           isEditable={teleport != null || !element.isUnpinned}
           onDragStartInlineResult={handleDragStartInlineResult}
           onDragStartCell={handleDragStartCell}
