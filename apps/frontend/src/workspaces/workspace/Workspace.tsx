@@ -241,8 +241,9 @@ const Workspace: FC = () => {
         archivePage={maybeWorkspaceFolder === 'archived'}
         mainWorkspaceRoute={!maybeWorkspaceFolder}
         onCreateNotebook={handleCreateNotebook}
-        workspaces={allWorkspaces
-          .filter((workspace) => workspace.id !== currentWorkspace.id)}
+        otherWorkspaces={allWorkspaces.filter(
+          (workspace) => workspace.id !== currentWorkspace.id
+        )}
         onDelete={(id) => {
           const fn =
             maybeWorkspaceFolder === 'archived'

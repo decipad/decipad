@@ -8,7 +8,7 @@ import { NotebookList } from './NotebookList';
 
 const props: ComponentProps<typeof NotebookList> = {
   notebooks: [],
-  workspaces: [],
+  otherWorkspaces: [],
   Heading: 'h1',
 };
 

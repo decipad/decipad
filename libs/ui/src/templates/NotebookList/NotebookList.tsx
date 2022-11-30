@@ -49,7 +49,7 @@ type NotebookListProps = {
   readonly showCTA?: boolean;
   readonly onCTADismiss?: () => void;
   readonly onCreateNotebook?: () => void;
-  readonly workspaces?: { id: string; name: string }[];
+  readonly otherWorkspaces?: { id: string; name: string }[];
   readonly onPointerEnter?: () => void;
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> & {
     readonly Heading: 'h1';
@@ -76,7 +76,7 @@ export const NotebookList = ({
 
   Heading,
   onCreateNotebook = noop,
-  workspaces = [],
+  otherWorkspaces = [],
   onPointerEnter,
 }: NotebookListProps): ReturnType<React.FC> => {
   const [openActionsId, setOpenActionsId] = useState<string>();
@@ -121,7 +121,7 @@ export const NotebookList = ({
                     toggleActionsOpen={() =>
                       setOpenActionsId(openActionsId === id ? undefined : id)
                     }
-                    workspaces={workspaces}
+                    otherWorkspaces={otherWorkspaces}
                     onDuplicate={() => onDuplicate(id)}
                     onDelete={() => onDelete(id)}
                     onMoveToWorkspace={(workspaceId) =>

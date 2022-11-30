@@ -52,7 +52,7 @@ type NotebookListItemProps = {
   readonly icon: UserIconKey;
   readonly iconColor: AvailableSwatchColor;
   readonly status: TColorStatus;
-  readonly workspaces?: { id: string; name: string }[];
+  readonly otherWorkspaces?: { id: string; name: string }[];
 };
 
 export const NotebookListItem = ({
@@ -70,7 +70,7 @@ export const NotebookListItem = ({
   icon = 'Rocket',
   iconColor = 'Sulu',
   archivePage,
-  workspaces,
+  otherWorkspaces,
 }: NotebookListItemProps): ReturnType<FC> => {
   const Icon = icons[icon];
 
@@ -131,7 +131,7 @@ export const NotebookListItem = ({
             >
               <div css={{ minWidth: '132px' }}>Duplicate</div>
             </MenuItem>
-            {workspaces?.length !== 0 ? (
+            {otherWorkspaces?.length !== 0 ? (
               <MenuList
                 itemTrigger={
                   <TriggerMenuItem icon={<icons.Switch />}>
@@ -139,7 +139,7 @@ export const NotebookListItem = ({
                   </TriggerMenuItem>
                 }
               >
-                {workspaces?.map((workspace) => (
+                {otherWorkspaces?.map((workspace) => (
                   <MenuItem
                     icon={<icons.AddToWorkspace />}
                     onSelect={() => onMoveToWorkspace(workspace.id)}
