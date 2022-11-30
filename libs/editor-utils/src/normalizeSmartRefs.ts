@@ -26,7 +26,7 @@ export const normalizeSmartRefs = (
 ) => {
   const names = computer
     .getNamesDefined()
-    .filter((n) => n.kind === 'variable')
+    .filter((n) => n.kind === 'variable' || n.kind === 'column')
     .map((n) => [n.name, n.blockId]);
   const namesToIds: { [name: string]: string } = Object.fromEntries(names);
   const idsToNames: { [blockId: string]: string } = Object.fromEntries(
@@ -88,16 +88,21 @@ const handleTextNode = (
   );
   const identifs = getUsedIdentifiers(fullStr);
 
-  for (const token of identifs) {
+  for (let i = 0; i < identifs.length; i++) {
+    const token = identifs[i];
     const tPos = tokenPositions[token.start];
     // don't turn token in the LHS of a declaration into smart ref
     if (allTokens[tPos + 1]?.type === 'equalSign') {
       continue;
     }
-    // don't turn column name in table.column into a smart ref
-    if (allTokens[tPos - 1]?.type === 'dot') {
+
+    // don't turn table name in table.column into a smart ref
+    let nextTokenStart = tokenPositions[token.end];
+    let nextToken = allTokens[nextTokenStart];
+    if (nextToken?.type === 'dot') {
       continue;
     }
+
     if (!token.isDeclaration) {
       const blockId = namesToIds[token.text];
       if (blockId) {

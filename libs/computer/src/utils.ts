@@ -45,7 +45,9 @@ export const getDefinedSymbol = (
         : null;
     case 'table-column-assign':
       return findIncrementalDefinitions
-        ? getIdentifierString(stmt.args[0])
+        ? getIdentifierString(stmt.args[0]) +
+        '.' +
+        getIdentifierString(stmt.args[1])
         : null;
     default:
       return null;
@@ -124,8 +126,8 @@ export const isTypeError = (
 } => {
   return Boolean(
     error &&
-      error.type === 'computer-result' &&
-      error.result.type.kind === 'type-error'
+    error.type === 'computer-result' &&
+    error.result.type.kind === 'type-error'
   );
 };
 
