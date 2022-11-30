@@ -1,9 +1,9 @@
 import { createPortal } from 'react-dom';
 import { PropsWithChildren, useEffect, useRef, useState } from 'react';
 import { noop } from 'lodash';
-import { useDelayedTrue } from '@decipad/react-utils';
+import { useDelayedTrue, useWindowListener } from '@decipad/react-utils';
 import { ShadowCalcPortal } from '@decipad/react-contexts';
-import { grey50, cssVar } from '@decipad/ui';
+import { CodeLinePlaceholder, CodeLineFloat } from '@decipad/ui';
 
 const DISMISS_KEYS = ['Escape', 'Enter'];
 
@@ -31,26 +31,19 @@ export const CodeLineTeleport: React.FC<
   // @ts-ignore
   teleportRef.current = onTeleport;
 
-  useEffect(
-    () => (isVisible ? teleportRef.current?.() : noop()),
-    [isVisible, teleportRef]
-  );
-
   useEffect(() => {
-    if (!isVisible) return noop;
+    if (isVisible) {
+      teleportRef.current?.();
+    }
+  }, [isVisible, teleportRef]);
 
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (DISMISS_KEYS.includes(event.key)) {
-        event.stopPropagation();
-        event.preventDefault();
-        onBlur();
-      }
-    };
-
-    document.addEventListener('keydown', onKeyDown, true);
-
-    return () => document.removeEventListener('keydown', onKeyDown, true);
-  }, [isVisible, onBlur]);
+  useWindowListener('keydown', (event) => {
+    if (DISMISS_KEYS.includes(event.key)) {
+      event.stopPropagation();
+      event.preventDefault();
+      onBlur();
+    }
+  });
 
   const [contentHeight, setContentHeight] = useState(0);
   const codeLineRef = useRef<HTMLSpanElement>(null);
@@ -68,44 +61,7 @@ export const CodeLineTeleport: React.FC<
   }
 
   const editable = (
-    <div
-      css={{
-        pointerEvents: 'all',
-        position: 'absolute',
-        left: 0,
-        top: `${codeLine.offsetY}px`,
-        width: '100%',
-        zIndex: 10,
-        marginTop: '2px',
-
-        cursor: 'initial',
-
-        borderRadius: '12px',
-        backgroundColor: grey50.rgb,
-      }}
-      onClick={(ev) => {
-        ev.stopPropagation();
-      }}
-    >
-      {children}
-
-      <div
-        css={{
-          height: '36px',
-          fontSize: '12px',
-          fontWeight: 500,
-
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-
-          padding: '0 12px',
-        }}
-      >
-        <div css={{ width: '1.5rem' }}></div>
-        <div>Close with ESC or ENTER</div>
-      </div>
-    </div>
+    <CodeLineFloat offsetTop={codeLine.offsetY}>{children}</CodeLineFloat>
   );
 
   return (
@@ -115,21 +71,6 @@ export const CodeLineTeleport: React.FC<
     </>
   );
 };
-
-const CodeLinePlaceholder: React.FC<{ height: number }> = ({ height }) => (
-  <div
-    css={{
-      opacity: 0.6,
-      borderRadius: '10px',
-      height: `${height}px`,
-
-      border: `1px solid ${cssVar('strongHighlightColor')}`,
-      backgroundColor: cssVar('highlightColor'),
-    }}
-  >
-    &nbsp;
-  </div>
-);
 
 // FIXME: ENG-1398
 const useLockInteractions = (lock: boolean, onBlur: () => void) => {

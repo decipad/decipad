@@ -21,7 +21,7 @@ import { CodeLine as UICodeLine } from '@decipad/ui';
 import { findNodePath, insertNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { ReactEditor, useSelected } from 'slate-react';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { DraggableBlock } from '../block-management';
 import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
@@ -88,6 +88,17 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const isReadOnly = useIsEditorReadOnly();
 
+  const handleDragStartCell = useMemo(
+    () => (isReadOnly ? undefined : onDragStartTableCellResult(editor)),
+    [editor, isReadOnly]
+  );
+
+  const handleDragStartInlineResult = useMemo(
+    () =>
+      isReadOnly ? undefined : onDragStartInlineResult(editor, { element }),
+    [editor, element, isReadOnly]
+  );
+
   const { closeEditor, portal, editing } = useEditorBubblesContext();
 
   const teleport = editing?.codeLineId === element.id ? portal : undefined;
@@ -97,6 +108,15 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     : undefined;
 
   const turnIntoProps = useTurnIntoProps(element);
+
+  const onTeleport = useCallback(() => {
+    const currentPath = ReactEditor.findPath(editor as ReactEditor, element);
+    focusAndSetSelection(editor, currentPath);
+  }, [editor, element]);
+
+  const onCodeTeleportBlur = useCallback(() => {
+    closeEditor(element.id);
+  }, [closeEditor, element.id]);
 
   return (
     <DraggableBlock
@@ -109,16 +129,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     >
       <CodeLineTeleport
         codeLine={teleport}
-        onBlur={() => {
-          closeEditor(element.id);
-        }}
-        onTeleport={() => {
-          const currentPath = ReactEditor.findPath(
-            editor as ReactEditor,
-            element
-          );
-          focusAndSetSelection(editor, currentPath);
-        }}
+        onBlur={onCodeTeleportBlur}
+        onTeleport={onTeleport}
       >
         <UICodeLine
           highlight={selected}
@@ -132,14 +144,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
             closeEditor();
           }}
           isEditable={teleport != null || !element.isUnpinned}
-          onDragStartInlineResult={
-            isReadOnly
-              ? undefined
-              : onDragStartInlineResult(editor, { element })
-          }
-          onDragStartCell={
-            isReadOnly ? undefined : onDragStartTableCellResult(editor)
-          }
+          onDragStartInlineResult={handleDragStartInlineResult}
+          onDragStartCell={handleDragStartCell}
           onClickedResult={isReadOnly ? undefined : onClickedResult}
           hasNextSibling={siblingCodeLines?.hasNext}
           hasPreviousSibling={siblingCodeLines?.hasPrevious}
