@@ -90,7 +90,7 @@ const ellipsisSelector = (n: number): string => {
 };
 
 export async function removePad(page: Page, index = 0) {
-  await page.click(ellipsisSelector(index + 1));
+  await page.click(ellipsisSelector(index));
   const removeButton = (await page.$(
     'div[role="menuitem"] span:has-text("Archive")'
   ))!;
@@ -98,7 +98,7 @@ export async function removePad(page: Page, index = 0) {
 }
 
 export async function duplicatePad(page: Page, index = 0) {
-  await page.click(ellipsisSelector(index + 1));
+  await page.click(ellipsisSelector(index));
   const duplicateButton = (await page.$(
     'div[role="menuitem"] span:has-text("Duplicate")'
   ))!;
@@ -106,8 +106,10 @@ export async function duplicatePad(page: Page, index = 0) {
 }
 
 export async function exportPad(page: Page, index = 0): Promise<string> {
-  await page.click(ellipsisSelector(index + 1));
-  const exportButton = (await page.$(`a:has-text("Download")`))!;
+  await page.click(ellipsisSelector(index));
+  const exportButton = (await page.$(
+    'div[role="menuitem"] span:has-text("Download")'
+  ))!;
   const [fileContent] = await Promise.all([
     waitForDownload(page),
     exportButton.click(),
