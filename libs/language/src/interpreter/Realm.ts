@@ -13,8 +13,6 @@ export class Realm {
   previousValue: Value | null = null;
   inferContext: Context;
   previousStatementValue?: Value;
-  /** Attach this callback to tell evaluate() when to yield control */
-  getThreadYield?: () => Promise<void> | undefined;
 
   get externalData() {
     return this.inferContext.externalData;
@@ -34,27 +32,7 @@ export class Realm {
     );
   }
 
-  constructor(context: Context, waitForIdleToCompute = false) {
+  constructor(context: Context) {
     this.inferContext = context;
-
-    if (waitForIdleToCompute && typeof requestIdleCallback === 'function') {
-      let lastYield = 0;
-      this.getThreadYield = () => {
-        if (lastYield === 0) lastYield = Date.now();
-        if (Date.now() > lastYield + 50) {
-          // Yield until the thread is less busy
-          return new Promise<void>((resolve) => {
-            requestIdleCallback(
-              () => {
-                lastYield = Date.now();
-                resolve();
-              },
-              { timeout: 50 }
-            );
-          });
-        }
-        return undefined;
-      };
-    }
   }
 }

@@ -314,6 +314,7 @@ export class Computer {
     });
   }
 
+  /** Take stock of new program (came from editorToProgram) and update caching */
   private ingestComputeRequest({
     program,
     externalData,

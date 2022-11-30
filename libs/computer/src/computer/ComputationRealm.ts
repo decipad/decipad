@@ -24,7 +24,7 @@ export type CacheContents = {
 
 export class ComputationRealm {
   inferContext = makeInferContext();
-  interpreterRealm = new Realm(this.inferContext, true);
+  interpreterRealm = new Realm(this.inferContext);
   locCache = new Map<string, CacheContents>();
   errorLocs = new Set<string>();
 
