@@ -37,13 +37,17 @@ export const CodeLineTeleport: React.FC<
     }
   }, [isVisible, teleportRef]);
 
-  useWindowListener('keydown', (event) => {
-    if (DISMISS_KEYS.includes(event.key)) {
-      event.stopPropagation();
-      event.preventDefault();
-      onBlur();
-    }
-  });
+  useWindowListener(
+    'keydown',
+    (event) => {
+      if (DISMISS_KEYS.includes(event.key)) {
+        event.stopPropagation();
+        event.preventDefault();
+        onBlur();
+      }
+    },
+    true
+  );
 
   const [contentHeight, setContentHeight] = useState(0);
   const codeLineRef = useRef<HTMLSpanElement>(null);

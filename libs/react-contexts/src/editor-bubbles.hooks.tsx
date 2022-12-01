@@ -1,3 +1,4 @@
+import { TNode } from '@udecode/plate';
 import { useCallback, useRef, useEffect } from 'react';
 import { useEditorBubblesContext } from './editor-bubbles';
 
@@ -10,12 +11,13 @@ export const useShadowCodeLine = (elementId: string) => {
   const isEditing = elementId === editing?.numberId;
 
   const editSource = useCallback(
-    (calcId: string) => {
+    (calcId: string, numberNode: TNode) => {
       if (isEditing) return;
 
       openEditor({
-        codeLineId: calcId,
+        numberNode,
         numberId: elementId,
+        codeLineId: calcId,
       });
     },
     [isEditing, openEditor, elementId]

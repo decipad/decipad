@@ -36,7 +36,7 @@ export const EditorStack: FC<EditorStackProps> = ({
         <NotebookStateProvider>
           <EditorUserInteractionsProvider>
             <ComputerContextProvider computer={computer}>
-              <BubbleEditor>
+              <BubbleEditor editor={editor}>
                 <Editor
                   notebookId={notebookId}
                   editor={editor}

@@ -9,7 +9,6 @@ import {
 import {
   assertElementType,
   useNodeText,
-  useElementMutatorCallback,
   focusAndSetSelection,
 } from '@decipad/editor-utils';
 import {
@@ -42,7 +41,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const siblingCodeLines = useSiblingCodeLines(element);
 
   const editor = useTEditorRef();
-  const setUnpinned = useElementMutatorCallback(editor, element, 'isUnpinned');
 
   useCodeLineClickReference(editor, selected, codeLineContent);
 
@@ -103,16 +101,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const teleport = editing?.codeLineId === element.id ? portal : undefined;
 
-  const draggableBlockStyle = element.isUnpinned
-    ? { display: 'none' }
-    : undefined;
-
   const turnIntoProps = useTurnIntoProps(element);
-
-  const onPinButtonClick = useCallback(() => {
-    setUnpinned(!element.isUnpinned);
-    closeEditor();
-  }, [setUnpinned, closeEditor, element.isUnpinned]);
 
   const onTeleport = useCallback(() => {
     const currentPath = ReactEditor.findPath(editor as ReactEditor, element);
@@ -130,7 +119,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       {...turnIntoProps}
       {...attributes}
       id={lineId}
-      css={draggableBlockStyle}
     >
       <CodeLineTeleport
         codeLine={teleport}
@@ -143,9 +131,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           placeholder="Distance = 60 km/h * Time"
           syntaxError={syntaxError}
           isEmpty={isEmpty}
-          isUnpinned={element.isUnpinned}
-          onPinButtonClick={onPinButtonClick}
-          isEditable={teleport != null || !element.isUnpinned}
           onDragStartInlineResult={handleDragStartInlineResult}
           onDragStartCell={handleDragStartCell}
           onClickedResult={isReadOnly ? undefined : onClickedResult}

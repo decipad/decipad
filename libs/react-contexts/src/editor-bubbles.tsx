@@ -1,7 +1,9 @@
+import { TNode } from '@udecode/plate';
 import { createContext, useContext } from 'react';
 
 export type ShadowCalcReference = {
   numberId: string;
+  numberNode: TNode;
   codeLineId: string;
 };
 

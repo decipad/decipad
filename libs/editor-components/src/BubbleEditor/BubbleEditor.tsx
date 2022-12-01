@@ -1,8 +1,11 @@
+import { MyEditor } from '@decipad/editor-types';
+import { focusAndSetSelection } from '@decipad/editor-utils';
 import {
   EditorBubblesContext,
   ShadowCalcPortal,
   ShadowCalcReference,
 } from '@decipad/react-contexts';
+import { findNodePath } from '@udecode/plate';
 import React, {
   PropsWithChildren,
   useCallback,
@@ -10,31 +13,40 @@ import React, {
   useState,
 } from 'react';
 
-type BubbleEditorProps = PropsWithChildren<{}>;
+type BubbleEditorProps = PropsWithChildren<{ editor: MyEditor }>;
 
-export const BubbleEditor: React.FC<BubbleEditorProps> = ({ children }) => {
-  const [portal, setPortalVal] = useState<ShadowCalcPortal>();
-  const [editing, setEditingVal] = useState<ShadowCalcReference>();
+export const BubbleEditor: React.FC<BubbleEditorProps> = ({
+  children,
+  editor,
+}) => {
+  const [portal, setPortal] = useState<ShadowCalcPortal>();
+  const [editing, setEditing] = useState<ShadowCalcReference>();
 
-  const setPortal = useCallback(
-    (newPortal: ShadowCalcPortal) => setPortalVal(newPortal),
-    [setPortalVal]
-  );
+  const focusNumber = useCallback(() => {
+    const node = editing?.numberNode;
+    const path = node ? findNodePath(editor, node) : null;
 
-  const openEditor = useCallback(
-    (ref: ShadowCalcReference) => setEditingVal(ref),
-    [setEditingVal]
-  );
+    if (path) {
+      focusAndSetSelection(editor, path);
+    }
+  }, [editor, editing?.numberNode]);
 
   const closeEditor = useCallback(
     (codeLineId?: string) =>
-      setEditingVal((old) => {
-        if (codeLineId == null) return undefined;
-        if (old?.codeLineId === codeLineId) return undefined;
+      setEditing((old) => {
+        const anyCodeLine = codeLineId == null;
+        const matchingCodeLine = old?.codeLineId === codeLineId;
+
+        const shouldClose = anyCodeLine || matchingCodeLine;
+
+        if (shouldClose) {
+          focusNumber();
+          return undefined;
+        }
 
         return old;
       }),
-    [setEditingVal]
+    [focusNumber, setEditing]
   );
 
   const value = useMemo(
@@ -42,10 +54,10 @@ export const BubbleEditor: React.FC<BubbleEditorProps> = ({ children }) => {
       portal,
       editing,
       setPortal,
-      openEditor,
       closeEditor,
+      openEditor: setEditing,
     }),
-    [portal, editing, setPortal, openEditor, closeEditor]
+    [portal, editing, setPortal, setEditing, closeEditor]
   );
 
   return (
