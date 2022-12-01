@@ -183,31 +183,34 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           />
         )}
       </div>
-      <div
-        css={footerStyles}
-        onClick={() => {
-          if (addingNew) {
-            addOption(inputValue);
-            setInputValue('');
-            setAddingNew(false);
-          } else {
-            setAddingNew(true);
-          }
-        }}
-      >
-        {addingNew ? (
-          <>
-            Press <span css={hotKeyStyle}>Enter</span> to save
-          </>
-        ) : (
-          <>
-            <div css={{ width: 16, height: 16 }}>
-              <Plus />
-            </div>
-            Add new
-          </>
-        )}
-      </div>
+
+      {!isReadOnly && (
+        <div
+          css={footerStyles}
+          onClick={() => {
+            if (addingNew) {
+              addOption(inputValue);
+              setInputValue('');
+              setAddingNew(false);
+            } else {
+              setAddingNew(true);
+            }
+          }}
+        >
+          {addingNew ? (
+            <>
+              Press <span css={hotKeyStyle}>Enter</span> to save
+            </>
+          ) : (
+            <>
+              <div css={{ width: 16, height: 16 }}>
+                <Plus />
+              </div>
+              Add new
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 };
