@@ -435,7 +435,7 @@ const Workspace: FC = () => {
         </Route>
         <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
       </Routes>
-      {userSettings && (
+      <div style={{ display: userSettings ? 'block' : 'none' }}>
         <EditUserModal
           name={name !== session.user.email ? name : ''}
           username={username}
@@ -482,7 +482,7 @@ const Workspace: FC = () => {
               });
           }}
         />
-      )}
+      </div>
     </>
   );
 };
