@@ -82,6 +82,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const codeLines = computer.results$
     .useWithSelector(({ blockResults }) =>
       Object.keys(blockResults).map((blockId) => {
+        if (!openMenu) return undefined;
         const kind = blockResults[blockId].result?.type.kind;
         if (
           kind === 'string' ||
