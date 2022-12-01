@@ -239,7 +239,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
             selectedId={element.blockId}
             setSelectedId={changeResult}
             lineResult={res}
-            result={element.varName || ''}
+            result={element.varName || 'Name'}
             readOnly={readOnly}
           >
             {children}
