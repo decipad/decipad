@@ -108,7 +108,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
             focusedIndex === 0 ? items.length - 1 : focusedIndex - 1
           );
           break;
-        case event.key === 'Enter' && showInput && inputValue.length > 0:
+        case event.key === 'Enter' && inputValue.length > 0 && showInput:
           if (items.some((i) => i.item === inputValue)) {
             setError(true);
           } else {
@@ -119,14 +119,25 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
             event.stopPropagation();
           }
           break;
+        case event.key === 'Enter' && !showInput:
+          onExecute(items[focusedIndex].item);
+          break;
         case event.key === 'Escape':
           dropdownOpen(false);
       }
     },
-    [addOption, inputValue, items, focusedIndex, showInput, dropdownOpen]
+    [
+      addOption,
+      inputValue,
+      items,
+      focusedIndex,
+      showInput,
+      dropdownOpen,
+      onExecute,
+    ]
   );
 
-  useWindowListener('keydown', onKeyDown, true);
+  useWindowListener('keydown', onKeyDown);
 
   useEffect(() => {
     if (showInput && open) {

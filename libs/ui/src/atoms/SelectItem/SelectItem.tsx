@@ -72,18 +72,14 @@ export const SelectItem: FC<SelectItemProps> = ({
 
   const keydown = useCallback(
     (event: KeyboardEvent) => {
-      if (
-        (event.key === 'Enter' || event.key === 'Tab') &&
-        !editing &&
-        focused
-      ) {
-        onSelect(item.item);
-      } else if ((event.key === 'Enter' || event.key === 'Escape') && editing) {
+      if ((event.key === 'Enter' || event.key === 'Escape') && editing) {
+        event.preventDefault();
+        event.stopPropagation();
         setEditing(false);
         editOption(item.item, newValue);
       }
     },
-    [editOption, editing, item, newValue, onSelect, focused]
+    [editOption, editing, item, newValue]
   );
   useWindowListener('keydown', keydown, true);
 
