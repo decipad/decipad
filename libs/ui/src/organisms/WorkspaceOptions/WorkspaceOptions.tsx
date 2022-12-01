@@ -16,7 +16,7 @@ export const WorkspaceOptions = (
   props: WorkspaceOptionsProps
 ): ReturnType<FC> => {
   return (
-    <div css={{ position: 'relative', padding: '8px' }}>
+    <div css={{ position: 'relative', padding: '12px 8px' }}>
       <strong css={nameStyles}>{props.activeWorkspace.name}</strong>
     </div>
   );

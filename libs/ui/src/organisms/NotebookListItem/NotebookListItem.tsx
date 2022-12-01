@@ -28,7 +28,6 @@ import {
 const { gridStyles } = notebookList;
 
 const wrapperStyles = css({
-  // height: '72px',
   position: 'relative',
 });
 
