@@ -14,15 +14,14 @@ type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
   ComponentProps<typeof AccountMenu> & {
     readonly onPointerEnter?: () => void;
-    readonly settingsHref: string;
   };
 
 export const DashboardSidebar = ({
   onPointerEnter,
   name,
   email,
-  settingsHref,
   onLogout,
+  onOpenSettings,
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -52,7 +51,7 @@ export const DashboardSidebar = ({
                   }}
                 >
                   <AccountMenu
-                    settingsHref={settingsHref}
+                    onOpenSettings={onOpenSettings}
                     name={name}
                     email={email}
                     onLogout={onLogout}

@@ -5,7 +5,6 @@ const edit = route('/edit', {}, {});
 const archived = route('/archived', {}, {});
 const published = route('/published', {}, {});
 const privateNotebooks = route('/private', {}, {});
-const accountSettings = route('/account-settings', {}, {});
 
 const section = route('/section/:sectionId', { sectionId: stringParser }, {});
 
@@ -19,7 +18,6 @@ const workspace = route(
     section,
     published,
     privateNotebooks,
-    accountSettings,
   }
 );
 

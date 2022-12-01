@@ -30,13 +30,13 @@ export interface AccountMenuProps {
   readonly onLogout?: () => void;
   readonly name: string;
   readonly email: string;
-  readonly settingsHref: string;
+  readonly onOpenSettings: (a: boolean) => void;
 }
 
 export const AccountMenu = ({
   name,
   email,
-  settingsHref,
+  onOpenSettings,
   onLogout = noop,
 }: AccountMenuProps): ReturnType<FC> => {
   return (
@@ -47,7 +47,10 @@ export const AccountMenu = ({
         <Divider />
       </div>
       <NavigationList>
-        <NavigationItem icon={<Settings />} exact href={settingsHref}>
+        <NavigationItem
+          icon={<Settings />}
+          onClick={() => onOpenSettings(true)}
+        >
           Account Settings
         </NavigationItem>
         <NavigationItem icon={<Logout />} onClick={onLogout}>

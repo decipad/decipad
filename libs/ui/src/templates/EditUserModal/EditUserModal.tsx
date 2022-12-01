@@ -7,16 +7,16 @@ import { cssVar, p13Regular } from '../../primitives';
 
 type EditUserModalProps = {
   readonly name: string;
-  readonly closeHref: string;
   readonly onChangeName: (newName: string) => void;
   readonly username?: string;
   readonly onChangeUsername?: (newUsername: string) => void;
+  readonly onClose: () => void;
 };
 
 export const EditUserModal = ({
   name,
   username,
-  closeHref,
+  onClose,
   onChangeName = noop,
   onChangeUsername = noop,
 
@@ -29,7 +29,7 @@ export const EditUserModal = ({
       Heading="h2"
       {...props}
       title="Account settings"
-      closeAction={closeHref}
+      closeAction={onClose}
     >
       <div css={{ display: 'grid', rowGap: '24px' }}>
         <ModalForm

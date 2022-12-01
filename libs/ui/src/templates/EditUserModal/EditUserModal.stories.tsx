@@ -3,11 +3,11 @@ import { Meta, Story } from '@storybook/react';
 import { EditUserModal } from './EditUserModal';
 
 const args = {
-  closeHref: '/',
   name: 'Aspen Vaccaro',
   username: '@aspen',
   onChangeName: noop,
   onChangeUsername: noop,
+  onClose: noop,
 };
 
 export default {
@@ -17,5 +17,5 @@ export default {
 } as Meta;
 
 export const Normal: Story<typeof args> = (props) => (
-  <EditUserModal {...props} closeHref="" />
+  <EditUserModal {...props} />
 );
