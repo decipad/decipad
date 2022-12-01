@@ -111,18 +111,21 @@ type NotebookListItemProps = {
   readonly id: string;
   readonly name: string;
   readonly creationDate?: Date;
+  readonly archivePage?: boolean;
 
   readonly actionsOpen?: boolean;
   readonly onExport?: () => void;
   readonly toggleActionsOpen?: () => void;
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
+  readonly onUnarchive?: () => void;
   readonly onChangeStatus?: (status: TColorStatus) => void;
 
   readonly icon: UserIconKey;
   readonly iconColor: AvailableSwatchColor;
   readonly status: TColorStatus;
 };
+
 export const NotebookListItem = ({
   id,
   name,
@@ -133,9 +136,11 @@ export const NotebookListItem = ({
   onDuplicate = noop,
   onDelete = noop,
   onExport = noop,
+  onUnarchive = noop,
   onChangeStatus = noop,
   icon = 'Rocket',
   iconColor = 'Sulu',
+  archivePage,
 }: NotebookListItemProps): ReturnType<FC> => {
   const Icon = icons[icon];
 
@@ -173,11 +178,13 @@ export const NotebookListItem = ({
       {actionsOpen && (
         <div css={actionWrapperStyles}>
           <NotebookListItemActions
+            archivePage={archivePage}
             href={href}
             status={feStatus}
             creationDate={creationDate}
             onDuplicate={onDuplicate}
             onDelete={onDelete}
+            onUnarchive={onUnarchive}
             onExport={onExport}
             toggleActionsOpen={toggleActionsOpen}
             onChangeStatus={(changeStatus: TColorStatus) => {

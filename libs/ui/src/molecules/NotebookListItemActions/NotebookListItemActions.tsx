@@ -8,7 +8,14 @@ import {
   ColorStatus,
   TColorStatus,
 } from '../../atoms/ColorStatus/ColorStatus';
-import { Calendar } from '../../icons';
+import {
+  Archive,
+  Calendar,
+  Copy,
+  Download,
+  FolderOpen,
+  Trash,
+} from '../../icons';
 import { cssVar, p12Medium, p14Medium } from '../../primitives';
 import { card } from '../../styles';
 
@@ -26,7 +33,7 @@ const actionStyles = css(p14Medium, {
   '&:hover': {
     backgroundColor: cssVar('highlightColor'),
   },
-  '& button, & a': {
+  '& button, & a button': {
     ...p14Medium,
     padding: '6px',
     lineHeight: '20px',
@@ -57,9 +64,11 @@ const creationDateStyles = css(p12Medium, {
 interface NotebookListItemActionsProps {
   readonly href: string;
   readonly status?: TColorStatus;
+  readonly archivePage?: boolean;
 
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
+  readonly onUnarchive?: () => void;
   readonly onExport?: () => void;
   readonly onChangeStatus?: (status: TColorStatus) => void;
   readonly toggleActionsOpen?: () => void;
@@ -72,9 +81,11 @@ export const NotebookListItemActions = ({
   onDuplicate = noop,
   onDelete = noop,
   onExport = noop,
+  onUnarchive = noop,
   onChangeStatus = noop,
   toggleActionsOpen = noop,
   creationDate,
+  archivePage,
 }: NotebookListItemActionsProps): ReturnType<React.FC> => {
   const currentStatus = status;
 
@@ -83,13 +94,68 @@ export const NotebookListItemActions = ({
       <ul>
         <li css={actionStyles}>
           <button
-            css={{ display: 'flex' }}
+            css={css({ display: 'inline-flex', gap: '5px' })}
             onClick={() => {
               onDuplicate();
               toggleActionsOpen();
             }}
           >
+            <span css={css({ height: '20px', width: '20px' })}>
+              <Copy />
+            </span>
             Duplicate
+          </button>
+        </li>
+        <li css={actionStyles}>
+          <a
+            href={href}
+            onClick={(ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              onExport();
+              toggleActionsOpen();
+            }}
+          >
+            <button css={css({ display: 'inline-flex', gap: '5px' })}>
+              <span css={css({ height: '20px', width: '20px' })}>
+                <Download />
+              </span>
+              Download
+            </button>
+          </a>
+        </li>
+        {archivePage ? (
+          <li css={actionStyles}>
+            <a
+              href={href}
+              onClick={(ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                onUnarchive();
+                toggleActionsOpen();
+              }}
+            >
+              <button css={css({ display: 'inline-flex', gap: '5px' })}>
+                <span css={css({ height: '20px', width: '20px' })}>
+                  <FolderOpen />
+                </span>
+                Put back
+              </button>
+            </a>
+          </li>
+        ) : null}
+        <li css={actionStyles}>
+          <button
+            onClick={() => {
+              onDelete();
+              toggleActionsOpen();
+            }}
+            css={css({ display: 'inline-flex', gap: '5px' })}
+          >
+            <span css={css({ height: '20px', width: '20px' })}>
+              {archivePage ? <Trash /> : <Archive />}
+            </span>
+            {archivePage ? 'Delete' : 'Archive'}
           </button>
         </li>
         {isFlagEnabled('DASHBOARD_STATUS')
@@ -109,39 +175,12 @@ export const NotebookListItemActions = ({
               )),
             ]
           : null}
-        <li css={actionStyles}>
-          <Divider />
-        </li>
-        <li css={actionStyles}>
-          <a
-            href={href}
-            onClick={(ev) => {
-              ev.preventDefault();
-              ev.stopPropagation();
-              onExport();
-              toggleActionsOpen();
-            }}
-          >
-            Export
-          </a>
-        </li>
-        <li css={actionStyles}>
-          <button
-            onClick={() => {
-              onDelete();
-              toggleActionsOpen();
-            }}
-            css={{ display: 'flex', alignItems: 'center' }}
-          >
-            Delete
-          </button>
-        </li>
         {creationDate && (
           <li css={creationDateStyles}>
             <span css={calendarIconStyles}>
               <Calendar />
             </span>{' '}
-            <span>{format(creationDate, 'E, MMM do Y')}</span>
+            <span>Created: {format(creationDate, 'd MMM Y')}</span>
           </li>
         )}
       </ul>
