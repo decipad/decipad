@@ -49,6 +49,7 @@ type NotebookListItemProps = {
   readonly onDelete?: () => void;
   readonly onChangeStatus?: (status: TColorStatus) => void;
   readonly onMoveToWorkspace?: (workspaceId: string) => void;
+  readonly onUnarchive?: () => void;
   readonly icon: UserIconKey;
   readonly iconColor: AvailableSwatchColor;
   readonly status: TColorStatus;
@@ -66,6 +67,7 @@ export const NotebookListItem = ({
   onMoveToWorkspace = noop,
   onDelete = noop,
   onExport = noop,
+  onUnarchive = noop,
   onChangeStatus = noop,
   icon = 'Rocket',
   iconColor = 'Sulu',
@@ -158,6 +160,17 @@ export const NotebookListItem = ({
             >
               Download
             </MenuItem>
+            {archivePage ? (
+              <MenuItem
+                icon={<icons.FolderOpen />}
+                onSelect={() => {
+                  onUnarchive();
+                  toggleActionsOpen();
+                }}
+              >
+                Put back
+              </MenuItem>
+            ) : null}
             <MenuItem
               icon={archivePage ? <icons.Trash /> : <icons.Archive />}
               onSelect={() => {
