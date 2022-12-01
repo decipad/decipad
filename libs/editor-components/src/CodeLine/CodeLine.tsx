@@ -14,7 +14,7 @@ import {
 import {
   useComputer,
   useIsEditorReadOnly,
-  useEditorBubblesContext,
+  useEditorTeleportContext,
 } from '@decipad/react-contexts';
 import { CodeLine as UICodeLine } from '@decipad/ui';
 import { findNodePath, insertNodes } from '@udecode/plate';
@@ -97,7 +97,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     [editor, element, isReadOnly]
   );
 
-  const { closeEditor, portal, editing } = useEditorBubblesContext();
+  const { closeEditor, portal, editing } = useEditorTeleportContext();
 
   const teleport = editing?.codeLineId === element.id ? portal : undefined;
 

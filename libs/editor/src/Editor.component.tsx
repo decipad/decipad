@@ -1,4 +1,4 @@
-import { BubbleEditor, NumberCatalog } from '@decipad/editor-components';
+import { TeleportEditor, NumberCatalog } from '@decipad/editor-components';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
@@ -98,7 +98,7 @@ export const Editor = (props: EditorProps) => {
         <LoadingFilter loading={isWritingLocked}>
           <EditorBlockParentRefProvider onRefChange={onRefChange}>
             <EditorLayout ref={containerRef}>
-              <BubbleEditor editor={editor}>
+              <TeleportEditor editor={editor}>
                 <Plate<MyValue>
                   editor={editor}
                   onChange={onChange}
@@ -123,7 +123,7 @@ export const Editor = (props: EditorProps) => {
                   <InsidePlate {...props} containerRef={containerRef} />
                   <NotebookState isSavedRemotely={isSavedRemotely} />
                 </Plate>
-              </BubbleEditor>
+              </TeleportEditor>
             </EditorLayout>
           </EditorBlockParentRefProvider>
         </LoadingFilter>

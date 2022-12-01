@@ -10,7 +10,7 @@ import {
 import { Plate, createPlateEditor } from '@udecode/plate';
 import { FC, useCallback, useContext, useMemo, useState, useRef } from 'react';
 import { MyValue } from '@decipad/editor-types';
-import { BubbleEditor, NumberCatalog } from '@decipad/editor-components';
+import { TeleportEditor, NumberCatalog } from '@decipad/editor-components';
 import { ClientEventsContext } from '@decipad/client-events';
 import { Subject } from 'rxjs';
 import { Tooltip } from './components';
@@ -59,7 +59,7 @@ export const NoDocSyncEditorInternal: FC = () => {
       >
         <LoadingFilter loading={isWritingLocked}>
           <EditorLayout ref={containerRef}>
-            <BubbleEditor editor={editor}>
+            <TeleportEditor editor={editor}>
               <Plate<MyValue>
                 editor={editor}
                 onChange={onChange}
@@ -75,7 +75,7 @@ export const NoDocSyncEditorInternal: FC = () => {
                 <NumberCatalog />
                 <Tooltip />
               </Plate>
-            </BubbleEditor>
+            </TeleportEditor>
           </EditorLayout>
         </LoadingFilter>
       </EditorReadOnlyContext.Provider>

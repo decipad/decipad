@@ -12,7 +12,7 @@ export type ShadowCalcPortal = {
   offsetY: number;
 };
 
-export type EditorBubblesContextValue = Readonly<{
+export type EditorTeleportContextValue = Readonly<{
   editing?: ShadowCalcReference;
   portal?: ShadowCalcPortal;
 
@@ -21,15 +21,15 @@ export type EditorBubblesContextValue = Readonly<{
   closeEditor(codeLineId?: string): void;
 }>;
 
-const defaultValue: EditorBubblesContextValue = {
+const defaultValue: EditorTeleportContextValue = {
   setPortal() {},
   openEditor() {},
   closeEditor() {},
 };
 
-export const EditorBubblesContext =
-  createContext<EditorBubblesContextValue>(defaultValue);
+export const EditorTeleportContext =
+  createContext<EditorTeleportContextValue>(defaultValue);
 
-export const useEditorBubblesContext = (): EditorBubblesContextValue => {
-  return useContext(EditorBubblesContext);
+export const useEditorTeleportContext = (): EditorTeleportContextValue => {
+  return useContext(EditorTeleportContext);
 };

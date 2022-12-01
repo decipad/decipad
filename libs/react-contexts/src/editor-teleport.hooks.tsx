@@ -1,12 +1,12 @@
 import { TNode } from '@udecode/plate';
 import { useCallback, useRef, useEffect } from 'react';
-import { useEditorBubblesContext } from './editor-bubbles';
+import { useEditorTeleportContext } from './editor-teleport';
 
 export const useShadowCodeLine = (elementId: string) => {
   const numberRef = useRef<HTMLSpanElement>(null);
   const portalRef = useRef<HTMLSpanElement>(null);
 
-  const { setPortal, openEditor, editing } = useEditorBubblesContext();
+  const { setPortal, openEditor, editing } = useEditorTeleportContext();
 
   const isEditing = elementId === editing?.numberId;
 

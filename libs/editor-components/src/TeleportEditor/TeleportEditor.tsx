@@ -1,7 +1,7 @@
 import { MyEditor } from '@decipad/editor-types';
 import { focusAndSetSelection } from '@decipad/editor-utils';
 import {
-  EditorBubblesContext,
+  EditorTeleportContext,
   ShadowCalcPortal,
   ShadowCalcReference,
 } from '@decipad/react-contexts';
@@ -13,9 +13,9 @@ import React, {
   useState,
 } from 'react';
 
-type BubbleEditorProps = PropsWithChildren<{ editor: MyEditor }>;
+type TeleportEditorProps = PropsWithChildren<{ editor: MyEditor }>;
 
-export const BubbleEditor: React.FC<BubbleEditorProps> = ({
+export const TeleportEditor: React.FC<TeleportEditorProps> = ({
   children,
   editor,
 }) => {
@@ -61,8 +61,8 @@ export const BubbleEditor: React.FC<BubbleEditorProps> = ({
   );
 
   return (
-    <EditorBubblesContext.Provider value={value}>
+    <EditorTeleportContext.Provider value={value}>
       {children}
-    </EditorBubblesContext.Provider>
+    </EditorTeleportContext.Provider>
   );
 };

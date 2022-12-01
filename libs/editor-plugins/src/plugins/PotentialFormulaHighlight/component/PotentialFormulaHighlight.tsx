@@ -25,7 +25,7 @@ import { useCallback, useEffect } from 'react';
 import { BaseRange, Path, Point } from 'slate';
 import { getExprRef } from '@decipad/computer';
 import {
-  useEditorBubblesContext,
+  useEditorTeleportContext,
   ShadowCalcReference,
 } from '@decipad/react-contexts';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -38,7 +38,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
   const editor = useTEditorRef();
   const selected = useIsPotentialFormulaSelected(editor, leaf);
 
-  const { openEditor } = useEditorBubblesContext();
+  const { openEditor } = useEditorTeleportContext();
 
   const onCommit = useCallback(() => {
     const path = text && findNodePath(editor, text);
