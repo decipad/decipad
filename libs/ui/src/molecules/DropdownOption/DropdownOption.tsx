@@ -1,4 +1,4 @@
-import { FC, forwardRef } from 'react';
+import { FC } from 'react';
 import { css } from '@emotion/react';
 import {
   cssVar,
@@ -36,14 +36,16 @@ interface DropdownAddOptionProps {
   readonly setValue: (a: string) => void;
 }
 
-export const DropdownOption = forwardRef<
-  HTMLInputElement,
-  DropdownAddOptionProps
->(({ show, value, setValue, error = false }, ref): ReturnType<FC> => {
+export const DropdownOption = ({
+  show,
+  value,
+  setValue,
+  error = false,
+}: DropdownAddOptionProps): ReturnType<FC> => {
   return (
     <div css={wrapperStyles}>
       <input
-        ref={ref}
+        autoFocus
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder="Type here"
@@ -72,4 +74,4 @@ export const DropdownOption = forwardRef<
       )}
     </div>
   );
-});
+};

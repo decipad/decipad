@@ -165,7 +165,6 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
         ))}
         {!isReadOnly && (
           <DropdownOption
-            ref={ref}
             value={inputValue}
             setValue={setInputValue}
             show={showInput}

@@ -1,4 +1,4 @@
-import { FC, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { FC, ReactNode, useCallback, useState } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { useWindowListener } from '@decipad/react-utils';
@@ -66,8 +66,6 @@ export const SelectItem: FC<SelectItemProps> = ({
   removeOption = noop,
   editOption = noop,
 }) => {
-  const itemRef = useRef<HTMLInputElement>(null);
-
   const [newValue, setNewValue] = useState(item.item);
   const [editing, setEditing] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -89,20 +87,9 @@ export const SelectItem: FC<SelectItemProps> = ({
   );
   useWindowListener('keydown', keydown, true);
 
-  useEffect(() => {
-    if (editing) {
-      itemRef.current?.focus();
-    }
-  }, [editing]);
-
   if (editing) {
     return (
-      <DropdownOption
-        ref={itemRef}
-        show={true}
-        value={newValue}
-        setValue={setNewValue}
-      />
+      <DropdownOption show={true} value={newValue} setValue={setNewValue} />
     );
   }
 
