@@ -1,6 +1,8 @@
 import { css } from '@emotion/react';
-import { ComponentProps, FC, useCallback, useState } from 'react';
+import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
+import { ThemePicker } from '../../atoms';
 import { AccountAvatar } from '../../molecules';
+
 import {
   AccountMenu,
   WorkspaceNavigation,
@@ -9,6 +11,7 @@ import {
 } from '../../organisms';
 import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard } from '../../styles';
+import { ALLOW_DARK_THEME_LOCAL_STORAGE_KEY } from '../../utils';
 
 type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
@@ -24,6 +27,15 @@ export const DashboardSidebar = ({
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // fix me, i need to understand the decorator code
+  const currentThemeIsDark =
+    localStorage.getItem(ALLOW_DARK_THEME_LOCAL_STORAGE_KEY) === 'true';
+  const [darkMode, setDarkMode] = useState(currentThemeIsDark);
+  useEffect(() => {
+    localStorage.setItem(ALLOW_DARK_THEME_LOCAL_STORAGE_KEY, String(darkMode));
+  }, [darkMode]);
+
   const toggleMenuOpen = useCallback(() => setMenuOpen((o) => !o), []);
   return (
     <div css={dashboardMainSidebarStyles} onPointerEnter={onPointerEnter}>
@@ -31,7 +43,20 @@ export const DashboardSidebar = ({
         <div css={workspaceSwitcherFlexyStyles}>
           <WorkspaceSelector {...props}></WorkspaceSelector>
           <div css={themeSwitcherAndConfigStyles}>
-            <div>
+            <div
+              css={{
+                display: 'flex',
+                flexDirection: 'column',
+                flexWrap: 'nowrap',
+                alignItems: 'center',
+                gap: 32,
+              }}
+            >
+              <ThemePicker
+                active={darkMode}
+                onChange={setDarkMode}
+                ariaRoleDescription={'theme picker'}
+              ></ThemePicker>
               <AccountAvatar
                 menuOpen={menuOpen}
                 name={name}
