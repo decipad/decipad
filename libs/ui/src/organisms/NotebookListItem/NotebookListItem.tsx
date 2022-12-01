@@ -38,10 +38,6 @@ const anchorStyles = css(gridStyles, {
 
   clipPath: 'inset(0 -12px 0 -12px round 12px)',
   transition: `background-color ${shortAnimationDuration} ease-out, box-shadow ${shortAnimationDuration} ease-out`,
-  ':hover, :focus': {
-    backgroundColor: cssVar('highlightColor'),
-    boxShadow: `0px 0px 0px 12px ${cssVar('highlightColor')}`,
-  },
 });
 
 const iconStyles = css({
@@ -149,7 +145,18 @@ export const NotebookListItem = ({
 
   return (
     <div css={wrapperStyles}>
-      <Anchor href={href} css={anchorStyles}>
+      <Anchor
+        href={href}
+        css={[
+          anchorStyles,
+          !actionsOpen && {
+            ':hover, :focus': {
+              backgroundColor: cssVar('highlightColor'),
+              boxShadow: `0px 0px 0px 12px ${cssVar('highlightColor')}`,
+            },
+          },
+        ]}
+      >
         <Dot
           left={26}
           top={12}
