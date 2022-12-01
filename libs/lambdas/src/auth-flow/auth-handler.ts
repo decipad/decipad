@@ -1,18 +1,15 @@
+import { identify, track } from '@decipad/backend-analytics';
 import { UserWithSecret } from '@decipad/backendtypes';
 import { app, auth as authConfig } from '@decipad/config';
 import { jwt } from '@decipad/services/authentication';
-import { identify, track } from '@decipad/backend-analytics';
-import NextAuth, { NextAuthOptions } from 'next-auth';
-import { APIGatewayProxyHandlerV2 } from 'aws-lambda';
 import tables from '@decipad/tables';
+import { APIGatewayProxyHandlerV2 } from 'aws-lambda';
 import { extend, pick } from 'lodash';
+import NextAuth, { NextAuthOptions } from 'next-auth';
 import adaptReqRes from './adapt-req-res';
 import { adapter } from './db-adapter';
-import {
-  Email,
-  // Github // uncommment this when enabling Github logins
-} from './providers';
 import { signInEmail } from './email';
+import { Email } from './providers';
 
 const {
   // providers: { github: githubConfig }, // uncommment this when enabling Github logins
@@ -79,10 +76,14 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
 
         if (userKeys.length) {
           const [userKey] = userKeys;
-          extend(session.user, {
-            username: userKey.id.slice(userKey.id.indexOf(':')),
-          });
+          const username = userKey.id.split(':')[1];
+          if (username) {
+            extend(session.user, {
+              username: `@${username}`,
+            });
+          }
         }
+        console.log(userKeys);
       }
       return session;
     },

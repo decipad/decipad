@@ -33,7 +33,6 @@ export { ModalForm } from './ModalForm/ModalForm';
 export { NavigationList } from './NavigationList/NavigationList';
 export { NotebookAvatars } from './NotebookAvatars/NotebookAvatars';
 export { NotebookListHeader } from './NotebookListHeader/NotebookListHeader';
-export { NotebookListItemActions } from './NotebookListItemActions/NotebookListItemActions';
 export { NotebookListItemPlaceholder } from './NotebookListItemPlaceholder/NotebookListItemPlaceholder';
 export { NotebookPath } from './NotebookPath/NotebookPath';
 export { NotebookState } from './NotebookState/NotebookState';

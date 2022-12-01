@@ -43,7 +43,12 @@ export const ModalForm = ({
       <Button
         type="secondary"
         submit
-        disabled={!newLabel || newLabel === label || isSubmitting}
+        disabled={
+          !newLabel ||
+          newLabel === label ||
+          `@${newLabel}` === label ||
+          isSubmitting
+        }
       >
         Save changes
       </Button>
