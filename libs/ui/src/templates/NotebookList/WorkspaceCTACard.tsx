@@ -22,7 +22,7 @@ const workspaceCTACardSuperWrapperStyles = (variant: boolean) =>
 
     backgroundColor: grey100.rgb,
     backgroundImage: `url(${variant ? backgroundPublish : background})`,
-    backgroundPosition: 'right 20px bottom',
+    backgroundPosition: 'right 0px bottom',
     backgroundSize: '1057px 210px',
     backgroundRepeat: 'no-repeat',
     [workspaceCTAScreenQuery]: {
