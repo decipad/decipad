@@ -40,7 +40,7 @@ export const CodeLineTeleport: React.FC<
   useWindowListener(
     'keydown',
     (event) => {
-      if (DISMISS_KEYS.includes(event.key)) {
+      if (isVisible && DISMISS_KEYS.includes(event.key)) {
         event.stopPropagation();
         event.preventDefault();
         onBlur();
