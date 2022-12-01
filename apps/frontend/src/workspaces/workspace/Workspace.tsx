@@ -29,6 +29,7 @@ import {
   useImportNotebookMutation,
   useRenameWorkspaceMutation,
   useSetUsernameMutation,
+  useUnarchiveNotebookMutation,
   useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
   useUpdateUserMutation,
@@ -94,6 +95,8 @@ const Workspace: FC = () => {
   const changeNotebookStatus = useUpdateNotebookStatusMutation()[1];
   const updateUser = useUpdateUserMutation()[1];
   const setUsernameMutation = useSetUsernameMutation()[1];
+  const unarchiveNotebook = useUnarchiveNotebookMutation()[1];
+
   const signoutCallback = useCallback(() => {
     // Checklist show is stored in db, no longer needed on logout.
     // Because after any refresh it persists.
@@ -281,6 +284,14 @@ const Workspace: FC = () => {
           importNotebook({ workspaceId, source }).catch((err) => {
             console.error('Failed to import notebook. Error:', err);
             toast('Failed to import notebook.', 'error');
+          })
+        }
+        onUnarchive={(id: string) =>
+          unarchiveNotebook({
+            id,
+          }).catch((err) => {
+            console.error('Failed to un-archive notebook. Error:', err);
+            toast('Failed to move notebook to all notebooks.', 'error');
           })
         }
         onCTADismiss={onCTADismiss}
