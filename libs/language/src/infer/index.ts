@@ -58,7 +58,6 @@ export const inferExpression = wrap(
   // exhaustive switch
   // eslint-disable-next-line consistent-return
   async (ctx: Context, expr: AST.Expression): Promise<Type> => {
-    console.log('YYYYYY 5', { ctx, expr });
     switch (expr.type) {
       case 'noop': {
         return t.nothing();
@@ -229,10 +228,8 @@ export const inferStatement = wrap(
     switch (statement.type) {
       case 'assign': {
         const [nName, nValue] = statement.args;
-        console.log('YYYYYY 3', { statement, nName, nValue });
 
         const varName = getIdentifierString(nName);
-        console.log('YYYYYY 4', { varName });
 
         ctx.inAssignment = varName;
         const constant = getConstantByName(varName);

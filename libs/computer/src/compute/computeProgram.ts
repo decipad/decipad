@@ -39,8 +39,6 @@ const computeStatement = async (
     undefined
   );
 
-  console.log('YYYYYY 2', { blockId, statement, valueType });
-
   if (!(valueType.errorCause != null && !valueType.functionness)) {
     value = await evaluateStatement(realm.interpreterRealm, statement);
   }
@@ -105,7 +103,6 @@ export const computeProgram = async (
   // console.log('compute program', program.map(prettyPrintAST));
 
   let resultsToCache: CacheContents[] = [];
-  console.log('YYYYYY 1', { program });
   for (const block of program) {
     try {
       // eslint-disable-next-line no-await-in-loop
