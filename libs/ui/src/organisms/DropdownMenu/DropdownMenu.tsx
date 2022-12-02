@@ -151,15 +151,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
 
   return (
     <div css={styles}>
-      <div
-        css={[
-          mainStyles,
-          items.length > 5 && {
-            height: '200px',
-            overflowY: 'scroll',
-          },
-        ]}
-      >
+      <div css={mainStyles}>
         {otherItems.map((group) => (
           <DropdownMenuGroup
             key={nanoid()}

@@ -15,7 +15,7 @@ export const DropdownMenuGroup: FC<DropdownMenuGroupProps> = ({
   ...itemProps
 }) => {
   return (
-    <div css={{ padding: '6px 6px' }}>
+    <div css={{ padding: '6px 6px', maxHeight: '200px', overflowY: 'auto' }}>
       {title && (
         <p
           css={[
