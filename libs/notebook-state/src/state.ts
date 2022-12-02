@@ -20,7 +20,6 @@ export interface NotebookState {
     getSession: () => Session | undefined
   ) => void;
   destroy: () => void;
-  connected: boolean;
   loadedFromLocal: boolean;
   loadedFromRemote: boolean;
   timedOutLoadingFromRemote: boolean;
