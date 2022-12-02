@@ -42,7 +42,7 @@ export const createAutoPairsPlugin = (computer: Computer) =>
                 (acc, [n]) =>
                   isElementOfType(n, ELEMENT_SMART_REF)
                     ? acc +
-                      (computer.getDefinedSymbolInBlock(n.blockId) || '').length
+                    (computer.getDefinedSymbolInBlock(n.blockId) || '').length
                     : acc + getNodeString(n).length,
                 0
               ) + cursorOffset;
@@ -50,7 +50,13 @@ export const createAutoPairsPlugin = (computer: Computer) =>
           if (isElementOfType(node, ELEMENT_CODE_LINE)) {
             const activePair = pairs.find((pair) => pair.start === event.key);
 
-            const nodeText = getNodeString(node); /// TODO create getNodeStringWithNames and getNodeStringWithRefs
+            const nodeText = getChildren(parentEntry).reduce(
+              (acc, [n]) =>
+                isElementOfType(n, ELEMENT_SMART_REF)
+                  ? acc + (computer.getDefinedSymbolInBlock(n.blockId) || '')
+                  : acc + getNodeString(n),
+              ''
+            );
 
             if (activePair && isAtEndOfLine(nodeText, cursorOffset)) {
               event.preventDefault();
@@ -63,7 +69,7 @@ export const createAutoPairsPlugin = (computer: Computer) =>
             }
 
             const endPair = pairs.find((pair) => pair.end === event.key);
-            if (endPair && nodeText[cursor.offset] === endPair.end) {
+            if (endPair && nodeText[cursorOffset] === endPair.end) {
               event.preventDefault();
               moveSelection(editor, {
                 distance: 1,
@@ -73,9 +79,9 @@ export const createAutoPairsPlugin = (computer: Computer) =>
 
             if (event.key === 'Backspace') {
               const startPair = pairs.find(
-                (p) => p.start === nodeText[cursor.offset - 1]
+                (p) => p.start === nodeText[cursorOffset - 1]
               );
-              const end = pairs.find((p) => p.end === nodeText[cursor.offset]);
+              const end = pairs.find((p) => p.end === nodeText[cursorOffset]);
 
               if (startPair && end && startPair === end) {
                 moveSelection(editor, { unit: 'offset', distance: 1 });
