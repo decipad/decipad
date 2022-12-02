@@ -5,7 +5,7 @@ import { keyPress } from './Editor';
 export async function createInputBelow(
   page: Page,
   identifier: string,
-  value: number
+  value: number | string
 ) {
   await page.click('[data-slate-editor] p >> nth=-1');
 
