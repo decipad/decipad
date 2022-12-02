@@ -71,6 +71,7 @@ export async function inferColumnAssign(
   }
 
   ctx.stack.set(tableName, updatedTable, 'global');
+  ctx.stack.set(`${tableName}.${colName}`, newColumn, 'global');
 
   return updatedTable;
 }

@@ -44,11 +44,12 @@ export const getDefinedSymbol = (
         ? getIdentifierString(stmt.args[0])
         : null;
     case 'table-column-assign':
-      return findIncrementalDefinitions
-        ? getIdentifierString(stmt.args[0]) +
+      return (
+        getIdentifierString(stmt.args[0]) +
         '.' +
         getIdentifierString(stmt.args[1])
-        : null;
+      );
+
     default:
       return null;
   }
