@@ -99,7 +99,9 @@ export const VariableDef: PlateComponent = ({
     (type: CellValueType | 'smart-selection' | undefined) => {
       // Used for dropdown widget
       if (type === 'smart-selection') {
-        onChangeSmartSelection(true);
+        onChangeSmartSelection(
+          !(element as VariableDropdownElement).children[1].smartSelection
+        );
         onChangeTypeMutator({
           kind: 'number',
         });
@@ -107,7 +109,7 @@ export const VariableDef: PlateComponent = ({
         onChangeTypeMutator(type);
       }
     },
-    [onChangeTypeMutator, onChangeSmartSelection]
+    [onChangeTypeMutator, onChangeSmartSelection, element]
   );
 
   const onChangeValue = useCallback(

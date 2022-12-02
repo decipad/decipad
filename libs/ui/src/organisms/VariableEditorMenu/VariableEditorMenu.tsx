@@ -12,7 +12,9 @@ type VariableEditorMenuProps = {
   readonly onCopy?: () => void;
   readonly onDelete?: () => void;
   readonly type?: CellValueType;
-  readonly onChangeType?: (type: CellValueType | undefined) => void;
+  readonly onChangeType?: (
+    type: CellValueType | 'smart-selection' | undefined
+  ) => void;
   readonly trigger: ReactNode;
 } & (
   | {

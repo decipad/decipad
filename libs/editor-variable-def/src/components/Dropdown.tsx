@@ -154,7 +154,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         open={dropdownOpen}
         isReadOnly={readOnly}
         items={!element.smartSelection ? dropdownIds : []}
-        otherItems={otherItems}
+        otherItems={element.smartSelection ? otherItems : []}
         addOption={addOption}
         onRemoveOption={removeOption}
         onEditOption={editOption}
