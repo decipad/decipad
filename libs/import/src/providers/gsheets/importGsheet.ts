@@ -8,24 +8,10 @@ import { getSheetRequestDataFromUrl } from './getSheetRequestDataFromUrl';
 import { getDataUrlFromSheetMeta } from './getDataUrlFromSheetUrl';
 import { trimSheet } from '../../utils/trimSheet';
 import { findAllIslands } from '../../utils/sheetIslands';
+import { errorResult } from '../../utils/errorResult';
 
 const sumLength = <T>(acc: number, col: T[]): number => {
   return acc + col.length;
-};
-
-const errorResult = (err: string): ImportResult => {
-  return {
-    result: {
-      type: {
-        kind: 'type-error',
-        errorCause: {
-          errType: 'free-form',
-          message: err,
-        },
-      },
-      value: Result.UnknownValue.getData(),
-    },
-  };
 };
 
 const handleGsheetsResponse = async (

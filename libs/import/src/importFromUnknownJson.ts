@@ -11,7 +11,7 @@ const importTableFromArray = (
   options: ImportOptions
 ): Result.Result => {
   if (arr.length === 0) {
-    return errorResult('Don`t know how to import empty array');
+    return errorResult('Don`t know how to import empty array').result;
   }
   return importTableFromObject(
     Object.fromEntries(
@@ -38,7 +38,7 @@ const importFromArray = (
   }
   const results = arr.map((cell) => importFromUnknownJson(cell, options));
   if (!sameType(results.map(({ type }) => type))) {
-    return errorResult('not all elements of array are of same type');
+    return errorResult('not all elements of array are of same type').result;
   }
   return {
     type: {
@@ -57,7 +57,7 @@ const importTableFromObject = (
 ): Result.Result => {
   const entries = Object.entries(obj);
   if (entries.length < 0) {
-    return errorResult('Don`t know how to import an empty object');
+    return errorResult('Don`t know how to import an empty object').result;
   }
   const results = entries
     .map(([, value], index) => [index, value])

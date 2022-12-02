@@ -6,7 +6,9 @@ export interface InferTableOptions {
   doNotTryExpressionNumbersParse?: boolean;
 }
 
-export type SpreadsheetValue = string | boolean | number;
+export type SpreadsheetValue = Readonly<
+  string | boolean | number | undefined | Record<string, string> | Array<string>
+>;
 
 export type SpreadsheetRow = SpreadsheetValue[];
 

@@ -17,7 +17,9 @@ const withColumnNames = (
 ): WithColumnNamesResult => {
   if (options.useFirstRowAsHeader) {
     return {
-      columnNames: data.values.map((column) => varNamify(column[0].toString())),
+      columnNames: data.values.map((column) =>
+        varNamify(column[0]?.toString() ?? 'unknown')
+      ),
       columnValues: data.values.map((column) => column.slice(1)),
     };
   }
@@ -49,7 +51,7 @@ function toValue(
         case 'string':
           return (elem as string) ?? '';
         default:
-          return elem.toString();
+          return elem?.toString() ?? 'unknown';
       }
     });
   });

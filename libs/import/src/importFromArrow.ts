@@ -152,5 +152,5 @@ export const importFromArrow = async (
       value: Result.UnknownValue.getData(),
     };
   }
-  return errorResult(`Unexpected result of type ${type.kind}`);
+  return errorResult(`Unexpected result of type ${type.kind}`).result;
 };

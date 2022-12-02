@@ -1,14 +1,17 @@
 import { Result } from '@decipad/computer';
+import { ImportResult } from '../types';
 
-export const errorResult = (message: string): Result.Result => {
+export const errorResult = (message: string): ImportResult => {
   return {
-    type: {
-      kind: 'type-error',
-      errorCause: {
-        errType: 'free-form',
-        message,
+    result: {
+      type: {
+        kind: 'type-error',
+        errorCause: {
+          errType: 'free-form',
+          message,
+        },
       },
+      value: Result.UnknownValue.getData(),
     },
-    value: Result.UnknownValue.getData(),
   };
 };
