@@ -30,7 +30,7 @@ const styles = css({
 });
 
 const mainStyles = css({
-  padding: '6px',
+  padding: '2px',
   marginTop: '2px',
   marginBottom: '2px',
   width: '100%',

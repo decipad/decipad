@@ -11,9 +11,9 @@ const wrapper = css({
   width: '100%',
   overflow: 'hidden',
   height: '32px',
-  paddingLeft: '6px',
-  paddingRight: '6px',
   display: 'flex',
+  paddingLeft: '2px',
+  paddingRight: '2px',
   alignItems: 'center',
   justifyContent: 'space-between',
   ':hover': {

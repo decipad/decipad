@@ -122,6 +122,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
       items: columns.map((c) => ({
         item: c.name,
         type: 'column',
+        focused: selectedCol === c.name,
         icon: <Table />,
       })),
     },
