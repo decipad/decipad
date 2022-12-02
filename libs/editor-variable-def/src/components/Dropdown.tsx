@@ -20,13 +20,18 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_DROPDOWN) {
     throw new Error('Dropdown is meant to render dropdown element');
   }
+
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedCol, setSelectedCol] = useState<string | null>(null);
 
   const selected = getNodeString(element);
   const computer = useComputer();
 
-  const columns = computer.getAllColumns$.use();
+  const computerColumns = computer.getAllColumns$.use();
+  // Computer getAllColumns returns some duplicates but will need help to fix.
+  const columns = computerColumns.filter(
+    (c, pos) => computerColumns.findIndex((i) => c.name === i.name) === pos
+  );
 
   const dropdownIds: SelectItems[] = element.options.map((n) => ({
     item: n,
@@ -94,7 +99,11 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const onExecute = useCallback(
     (item: string, type?: SelectItemTypes) => {
       if (type === 'column') {
-        setSelectedCol(item);
+        if (selectedCol === item) {
+          setSelectedCol(null);
+        } else {
+          setSelectedCol(item);
+        }
       } else {
         if (selected === item) {
           changeOptions('Select');
@@ -104,7 +113,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         setDropdownOpen(false);
       }
     },
-    [changeOptions, selected]
+    [changeOptions, selected, selectedCol]
   );
 
   const otherItems: Array<{ title?: string; items: Array<SelectItems> }> = [
@@ -144,7 +153,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
       <DropdownMenu
         open={dropdownOpen}
         isReadOnly={readOnly}
-        items={dropdownIds}
+        items={!element.smartSelection ? dropdownIds : []}
         otherItems={otherItems}
         addOption={addOption}
         onRemoveOption={removeOption}

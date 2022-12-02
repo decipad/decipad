@@ -3,10 +3,12 @@ import {
   useTextTypeInference,
 } from '@decipad/editor-components';
 import {
+  CellValueType,
   ELEMENT_DISPLAY,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
   useTEditorRef,
+  VariableDropdownElement,
   VariableSliderElement,
 } from '@decipad/editor-types';
 import {
@@ -80,12 +82,32 @@ export const VariableDef: PlateComponent = ({
     'step'
   );
 
+  const onChangeSmartSelection = useElementMutatorCallback(
+    editor,
+    (element as VariableDropdownElement).children[1],
+    'smartSelection'
+  );
+
   const inferredType = useTextTypeInference(element);
 
-  const onChangeType = useElementMutatorCallback(
+  const onChangeTypeMutator = useElementMutatorCallback(
     editor,
     element,
     'coerceToType'
+  );
+  const onChangeType = useCallback(
+    (type: CellValueType | 'smart-selection' | undefined) => {
+      // Used for dropdown widget
+      if (type === 'smart-selection') {
+        onChangeSmartSelection(true);
+        onChangeTypeMutator({
+          kind: 'number',
+        });
+      } else {
+        onChangeTypeMutator(type);
+      }
+    },
+    [onChangeTypeMutator, onChangeSmartSelection]
   );
 
   const onChangeValue = useCallback(

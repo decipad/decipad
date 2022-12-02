@@ -126,6 +126,15 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
           >
             Text
           </MenuItem>
+          {variant === 'dropdown' && (
+            <MenuItem
+              icon={<Text />}
+              onSelect={() => onChangeType('smart-selection')}
+              selected={true}
+            >
+              Smart Selection
+            </MenuItem>
+          )}
         </MenuList>
       ) : (
         variant === 'date' && (
