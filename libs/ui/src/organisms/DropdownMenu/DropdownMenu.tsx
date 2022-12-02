@@ -30,7 +30,7 @@ const styles = css({
 });
 
 const mainStyles = css({
-  padding: '2px',
+  padding: '4px',
   marginTop: '2px',
   marginBottom: '2px',
   width: '100%',
@@ -168,13 +168,15 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
             title={group.title}
           />
         ))}
-        <DropdownMenuGroup
-          items={items}
-          isEditingAllowed={true}
-          onExecute={onExecute}
-          onRemoveOption={onRemoveOption}
-          onEditOption={onEditOption}
-        />
+        {items.length > 0 && (
+          <DropdownMenuGroup
+            items={items}
+            isEditingAllowed={true}
+            onExecute={onExecute}
+            onRemoveOption={onRemoveOption}
+            onEditOption={onEditOption}
+          />
+        )}
         {!isReadOnly && (
           <DropdownOption
             ref={ref}
