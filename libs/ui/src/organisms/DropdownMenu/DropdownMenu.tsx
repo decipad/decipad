@@ -34,6 +34,8 @@ const mainStyles = css({
   marginTop: '2px',
   marginBottom: '2px',
   width: '100%',
+  overflowY: 'auto',
+  maxHeight: '300px',
 });
 
 const footerStyles = css(
@@ -169,7 +171,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
             onEditOption={onEditOption}
           />
         )}
-        {!isReadOnly && (
+        {!isReadOnly && items.length > 0 && (
           <DropdownOption
             ref={ref}
             value={inputValue}
