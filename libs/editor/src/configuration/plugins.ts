@@ -1,15 +1,23 @@
+import { ClientEventContextType } from '@decipad/client-events';
+import type { Computer } from '@decipad/computer';
+import { createDataViewPlugin } from '@decipad/editor-data-view';
 import {
   createAutoCompleteMenuPlugin,
   createAutoFormatCodeLinePlugin,
   createAutoPairsPlugin,
+  createBlockSelectionPlugin,
   createCalloutPlugin,
   createCodeLinePlugin,
   createCodeVariableHighlightPlugin,
-  createDividerPlugin,
   createDisplayPlugin,
+  createDividerPlugin,
+  createDndSmartRefPlugin,
   createDragOverCursorPlugin,
+  createDrawPlugin,
   createEditorApplyErrorReporterPlugin,
   createEvalPlugin,
+  createEventInterceptionSuperHandlerPlugin,
+  createExitBreakPlugin,
   createImagePlugin,
   createImportPlugin,
   createLayoutColumnsPlugin,
@@ -17,6 +25,7 @@ import {
   createLiveConnectionPlugin,
   createMarksPlugins,
   createMediaEmbedPlugin,
+  createNavigationPlugin,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
   createNormalizeColumnsPlugin,
@@ -29,26 +38,32 @@ import {
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
   createNormalizeVoidPlugin,
-  createExitBreakPlugin,
+  createNotebookTitlePlugin,
   createOperationsBlackboxPlugin,
+  createPersistSelectionPlugin,
   createPlotPlugin,
+  createPotentialFormulaHighlightPlugin,
+  createRenderPerformanceStatsPlugin,
+  createSelectionShortcutPlugin,
+  createSmartRefPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
-  createNavigationPlugin,
-  createUpdateComputerPlugin,
-  createWithDocSyncHistoryPlugin,
-  createSmartRefPlugin,
   createTrailingParagraphPlugin,
-  createSelectionShortcutPlugin,
+  createUpdateComputerPlugin,
+  createUserEventPlugin,
+  createWithDocSyncHistoryPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
+  ELEMENT_DRAW,
   ELEMENT_IMAGE,
   ELEMENT_MEDIA_EMBED,
   MyEditor,
   MyValue,
 } from '@decipad/editor-types';
+import { createVariableDefPlugin } from '@decipad/editor-variable-def';
+import type { UserInteraction } from '@decipad/react-contexts';
 import {
   createBlockquotePlugin,
   createDeserializeDocxPlugin,
@@ -60,21 +75,30 @@ import {
   createResetNodePlugin,
   createSelectOnBackspacePlugin,
 } from '@udecode/plate';
-import type { Computer } from '@decipad/computer';
-import { createVariableDefPlugin } from '@decipad/editor-variable-def';
-import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createJuicePlugin } from '@udecode/plate-juice';
-import type { UserInteraction } from '@decipad/react-contexts';
 import { Subject } from 'rxjs';
-import { components } from './components';
 import { autoformatRules } from './autoformat';
+import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
-export const plugins = (
-  computer: Computer,
-  interactions?: Subject<UserInteraction>
-) =>
+interface PluginOptions {
+  computer: Computer;
+  events: ClientEventContextType;
+  readOnly: boolean;
+  notebookTitle?: string;
+  onNotebookTitleChange?: (newTitle: string) => void;
+  interactions?: Subject<UserInteraction>;
+}
+
+export const plugins = ({
+  computer,
+  events,
+  readOnly,
+  notebookTitle,
+  onNotebookTitleChange,
+  interactions,
+}: PluginOptions) =>
   createPlugins<MyValue, MyEditor>(
     [
       // basic blocks
@@ -88,6 +112,12 @@ export const plugins = (
 
       createDisplayPlugin(),
 
+      createNotebookTitlePlugin({
+        readOnly,
+        notebookTitle,
+        onNotebookTitleChange,
+      }),
+
       // Layout blocks
       createLayoutColumnsPlugin(),
 
@@ -97,27 +127,36 @@ export const plugins = (
       createNormalizeRichTextBlockPlugin(),
       createNormalizePlainTextBlockPlugin(),
       createNormalizeCodeBlockPlugin(),
-      createNormalizeCodeLinePlugin(),
+      createNormalizeCodeLinePlugin(computer),
       createNormalizeListPlugin(),
       createNormalizeLinkPlugin(),
       createNormalizeImagePlugin(),
       createNormalizeElementIdPlugin(),
       createNormalizeTextPlugin(),
-      // createTrailingParagraphPlugin(),
+      createTrailingParagraphPlugin(),
       createNormalizeColumnsPlugin(),
+
+      // Drag and drop entities
+      createDndSmartRefPlugin(computer),
 
       // block manipulation
       createExitBreakPlugin({ options: exitBreakOptions }),
       createSoftBreakPlugin(),
       createResetNodePlugin({ options: resetBlockTypeOptions }),
-      createDndPlugin(),
+      createDndPlugin({
+        options: {
+          enableScroller: true,
+          scrollerProps: { strengthMultiplier: 30 },
+        },
+      }),
       createDragOverCursorPlugin(),
+      createBlockSelectionPlugin(),
 
       // media elements
       createSelectOnBackspacePlugin({
         options: {
           query: {
-            allow: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED],
+            allow: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED, ELEMENT_DRAW],
           },
         },
       }),
@@ -145,9 +184,10 @@ export const plugins = (
 
       // language
       ...createEvalPlugin(computer),
-      createCodeLinePlugin(),
+      createCodeLinePlugin(computer),
       createUpdateComputerPlugin(computer),
       createVariableDefPlugin(),
+      createPotentialFormulaHighlightPlugin(readOnly),
 
       // tables
       createTablePlugin(computer),
@@ -167,10 +207,21 @@ export const plugins = (
       // history
       createWithDocSyncHistoryPlugin(),
 
+      createUserEventPlugin(events),
       createTrailingParagraphPlugin(),
 
       // shortcuts
       createSelectionShortcutPlugin(),
+      createRenderPerformanceStatsPlugin(),
+
+      // selection
+      createPersistSelectionPlugin(),
+
+      // drawings
+      createDrawPlugin(),
+
+      // event interception
+      createEventInterceptionSuperHandlerPlugin(),
     ],
     {
       components: components(computer),

@@ -7,8 +7,10 @@ import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
 type MagicNumberProps = {
+  readonly tempId?: string;
   readonly result?: Result.Result | undefined;
   readonly loadingState?: boolean;
   readOnly?: boolean;
@@ -22,8 +24,9 @@ const wrapperStyles = css({
   cursor: 'pointer',
 });
 
-const baseCreatorStyles = css({
-  color: cssVar('variableHighlightTextColor'),
+const highlightStyles = css({
+  color: cssVar('magicNumberTextColor'),
+  borderBottom: `1px dashed ${cssVar('magicNumberTextColor')}`,
 });
 
 interface ExprRefLinkProps {
@@ -59,20 +62,28 @@ const ExprRefLink: FC<ExprRefLinkProps> = ({ expression }) => {
 
 interface ResultResultProps {
   children?: ReactNode;
+  readOnly: boolean;
   expression?: string;
 }
 
 const IntrospectMagicNumber: FC<ResultResultProps> = ({
   expression,
+  readOnly,
   children,
 }) => {
+  if (expression?.startsWith('exprRef_')) {
+    return <span>{children}</span>;
+  }
+
   return (
     <Tooltip trigger={<span>{children}</span>}>
-      {expression?.startsWith('exprRef_') ? (
+      {expression?.startsWith('exprRef_') && !readOnly ? (
         <ExprRefLink expression={expression} />
+      ) : readOnly ? (
+        `Live Result`
       ) : (
         <span>
-          expression: <pre>{expression}</pre>
+          Formula: <pre>{expression}</pre>
         </span>
       )}
     </Tooltip>
@@ -80,6 +91,7 @@ const IntrospectMagicNumber: FC<ResultResultProps> = ({
 };
 
 export const MagicNumber = ({
+  tempId,
   result,
   loadingState = false,
   readOnly = false,
@@ -87,21 +99,28 @@ export const MagicNumber = ({
   expression,
 }: MagicNumberProps): ReturnType<React.FC> => {
   const hasResult = !!result && !loadingState;
+
   return (
     <span
-      onClick={onClick}
-      css={[wrapperStyles, !readOnly && baseCreatorStyles]}
+      onClick={useMouseEventNoEffect(onClick)}
+      css={[wrapperStyles]}
+      data-number-id={tempId}
     >
       <span
         title={result ? result.value?.toString() : 'Loading'}
         contentEditable={false}
       >
-        <IntrospectMagicNumber expression={expression}>
+        <IntrospectMagicNumber expression={expression} readOnly={readOnly}>
           {hasResult ? (
-            <CodeResult tooltip={false} variant="inline" {...result} />
+            <span css={!readOnly && highlightStyles}>
+              <CodeResult tooltip={false} variant="inline" {...result} />
+            </span>
           ) : (
             <span
               css={css({
+                paddingTop: '3px',
+                minHeight: '19px',
+                display: 'inline-block',
                 margin: 'auto',
                 '> svg': { height: '16px', display: 'block', margin: '0 auto' },
               })}

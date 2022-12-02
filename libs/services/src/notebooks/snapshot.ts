@@ -1,7 +1,9 @@
 import tables, { allPages } from '@decipad/tables';
-import { mergeUpdates } from 'yjs';
+import { applyUpdate, Doc, encodeStateVector, mergeUpdates } from 'yjs';
 
-export const snapshot = async (notebookId: string): Promise<string> => {
+export const snapshot = async (
+  notebookId: string
+): Promise<{ data: Buffer; version: string }> => {
   const data = await tables();
 
   const updates: Buffer[] = [];
@@ -11,11 +13,19 @@ export const snapshot = async (notebookId: string): Promise<string> => {
     ExpressionAttributeValues: {
       ':id': resource,
     },
+    ConsistentRead: true,
   })) {
     if (update) {
       updates.push(Buffer.from(update.data, 'base64'));
     }
   }
 
-  return Buffer.from(mergeUpdates(updates)).toString('base64');
+  const mergedUpdates = mergeUpdates(updates);
+  const doc = new Doc();
+  applyUpdate(doc, mergedUpdates);
+
+  return {
+    data: Buffer.from(mergedUpdates),
+    version: Buffer.from(encodeStateVector(doc)).toString('hex'),
+  };
 };

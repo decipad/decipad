@@ -1,20 +1,22 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { once } from 'ramda';
-import { FC, useCallback, useState } from 'react';
+import { FC, ReactNode, useCallback, useState } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
 import {
   Delete,
-  Hide,
-  Show,
   DragHandle,
-  Plus,
   Duplicate,
+  Hide,
   Link,
+  Plus,
+  Show,
 } from '../../icons';
 import { MenuList } from '../../molecules';
-import { cssVar, p12Bold, p12Regular, setCssVar } from '../../primitives';
+import { cssVar, p12Medium, p12Regular, setCssVar } from '../../primitives';
 import { editorLayout } from '../../styles';
+import { hideOnPrint } from '../../styles/editor-layout';
+import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
 const gridStyles = once(() =>
   css({
@@ -29,7 +31,7 @@ const gridStyles = once(() =>
 );
 
 const handleButtonStyle = css({
-  borderRadius: '2px',
+  borderRadius: '6px',
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
   ':hover': {
@@ -39,8 +41,8 @@ const handleButtonStyle = css({
 
 const eyeLabelStyles = css(handleButtonStyle, {
   height: '20px',
-  width: '16px',
-
+  width: '20px',
+  padding: '2px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -54,8 +56,8 @@ const handleStyle = css(handleButtonStyle, {
   gridArea: 'handle',
   cursor: 'grab',
   height: '20px',
-  width: '16px',
-  marginLeft: '8px',
+  width: '20px',
+  marginLeft: '2px',
 });
 
 const plusStyle = css(handleButtonStyle, {
@@ -67,10 +69,12 @@ const plusStyle = css(handleButtonStyle, {
 });
 
 interface BlockDragHandleProps {
+  readonly children?: ReactNode;
   readonly menuOpen?: boolean;
   readonly onChangeMenuOpen?: (newMenuOpen: boolean) => void;
   readonly isHidden?: boolean;
   readonly showEyeLabel?: boolean;
+  readonly showAddBlock?: boolean;
   readonly onPlus?: () => void;
   readonly onDelete?: (() => void) | false;
   readonly onDuplicate?: () => void;
@@ -79,10 +83,12 @@ interface BlockDragHandleProps {
 }
 
 export const BlockDragHandle = ({
+  children,
   menuOpen = false,
   isHidden = false,
   onShowHide = noop,
   showEyeLabel = false,
+  showAddBlock = true,
   onChangeMenuOpen = noop,
   onPlus = noop,
   onDelete = noop,
@@ -96,15 +102,20 @@ export const BlockDragHandle = ({
   const setHovered = useCallback(() => setIsHovered(true), [setIsHovered]);
   const setNotHovered = useCallback(() => setIsHovered(false), [setIsHovered]);
 
+  const onClick = useCallback(() => {
+    onDelete !== false && onChangeMenuOpen(!menuOpen);
+  }, [menuOpen, onChangeMenuOpen, onDelete]);
+
+  const showHidden = showEyeLabel && !isHovered;
   const menuButton = (
     <button
       data-testid="drag-handle"
       onMouseEnter={setHovered}
       onMouseLeave={setNotHovered}
-      onClick={() => onDelete !== false && onChangeMenuOpen(!menuOpen)}
-      css={handleStyle}
+      onClick={onClick}
+      css={[handleStyle, !showHidden && css({ padding: '5px' })]}
     >
-      {showEyeLabel && !isHovered ? <EyeLabel /> : <DragHandle />}
+      {showHidden ? <EyeLabel /> : <DragHandle />}
     </button>
   );
 
@@ -119,60 +130,66 @@ export const BlockDragHandle = ({
   );
 
   const plusButton = (
-    <button onClick={onPlus} css={plusStyle}>
+    <button onClick={useMouseEventNoEffect(onPlus)} css={plusStyle}>
       <Plus />
     </button>
   );
 
   return (
-    <div css={gridStyles()}>
-      <Tooltip trigger={plusButton} side="bottom" hoverOnly>
-        <span
-          css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
+    <div css={[gridStyles(), hideOnPrint]}>
+      {showAddBlock && (
+        <Tooltip trigger={plusButton} side="bottom" hoverOnly>
+          <span
+            css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
+          >
+            <strong css={css(p12Medium)}>Click</strong> to add block below
+          </span>
+        </Tooltip>
+      )}
+
+      {menuOpen && (
+        <MenuList
+          root
+          open={menuOpen}
+          onChangeOpen={onChangeMenuOpen}
+          trigger={menuButton}
+          dropdown
+          side="left"
         >
-          <strong css={css(p12Bold)}>Click</strong> to add block below
-        </span>
-      </Tooltip>
+          {showHideButton}
 
-      <MenuList
-        root
-        open={menuOpen}
-        onChangeOpen={onChangeMenuOpen}
-        trigger={menuButton}
-        dropdown
-        side="left"
-      >
-        {showHideButton}
-
-        <MenuItem icon={<Duplicate />} onSelect={onDuplicate}>
-          Duplicate
-        </MenuItem>
-
-        {onCopyHref && (
-          <MenuItem icon={<Link />} onSelect={onCopyHref}>
-            Copy reference
+          <MenuItem icon={<Duplicate />} onSelect={onDuplicate}>
+            Duplicate
           </MenuItem>
-        )}
 
-        <MenuItem disabled>
-          <hr css={{ color: cssVar('highlightColor') }} />
-        </MenuItem>
+          {onCopyHref && (
+            <MenuItem icon={<Link />} onSelect={onCopyHref}>
+              Copy reference
+            </MenuItem>
+          )}
 
-        {/* onDelete is only false when disabled by the parent component */}
-        {onDelete !== false && (
-          <MenuItem icon={<Delete />} onSelect={onDelete}>
-            Delete
+          {children}
+
+          <MenuItem disabled>
+            <hr css={{ color: cssVar('highlightColor') }} />
           </MenuItem>
-        )}
-      </MenuList>
+
+          {/* onDelete is only false when disabled by the parent component */}
+          {onDelete !== false && (
+            <MenuItem icon={<Delete />} onSelect={onDelete}>
+              Delete
+            </MenuItem>
+          )}
+        </MenuList>
+      )}
 
       <Tooltip trigger={menuButton} side="bottom" hoverOnly>
         <span
           css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
         >
-          <strong css={css(p12Bold)}>Drag</strong> to move
+          <strong css={css(p12Medium)}>Drag</strong> to move
           <br />
-          <strong css={css(p12Bold)}>Click</strong> for options
+          <strong css={css(p12Medium)}>Click</strong> for options
         </span>
       </Tooltip>
     </div>

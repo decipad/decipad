@@ -1,56 +1,56 @@
-import { BubbleFormula } from '@decipad/editor-types';
 import {
-  EditingBubble,
   EditorBubblesContext,
-  useResult,
+  ShadowCalcPortal,
+  ShadowCalcReference,
 } from '@decipad/react-contexts';
-import React, { PropsWithChildren, useCallback, useState } from 'react';
-import { BubbleEditor as UIBubbleEditor } from '@decipad/ui';
+import React, {
+  PropsWithChildren,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
 
 type BubbleEditorProps = PropsWithChildren<{}>;
 
 export const BubbleEditor: React.FC<BubbleEditorProps> = ({ children }) => {
-  const [editing, setEditing] = useState<EditingBubble>();
+  const [portal, setPortalVal] = useState<ShadowCalcPortal>();
+  const [editing, setEditingVal] = useState<ShadowCalcReference>();
 
-  const blockId = editing?.blockId || '';
-
-  const result = useResult(blockId);
-  const codeResult = result?.result;
-
-  const updateFormula = useCallback(
-    (value: Partial<BubbleFormula>) => {
-      if (!editing) return;
-
-      setEditing((old) => {
-        if (!old) return old;
-
-        const formula = {
-          ...editing.formula,
-          ...value,
-        };
-
-        editing.updateValue(formula);
-
-        return { ...old, formula };
-      });
-    },
-    [editing, setEditing]
+  const setPortal = useCallback(
+    (newPortal: ShadowCalcPortal) => setPortalVal(newPortal),
+    [setPortalVal]
   );
 
-  const editorBubblesContextValue = { editing, setEditing, codeResult };
-  return (
-    <EditorBubblesContext.Provider value={editorBubblesContextValue}>
-      {children}
+  const openEditor = useCallback(
+    (ref: ShadowCalcReference) => setEditingVal(ref),
+    [setEditingVal]
+  );
 
-      {editing && (
-        <UIBubbleEditor
-          key={blockId}
-          onChange={updateFormula}
-          defaultName={editing.formula.name}
-          defaultExpr={editing.formula.expression}
-          onClose={() => setEditing(undefined)}
-        />
-      )}
+  const closeEditor = useCallback(
+    (codeLineId?: string) =>
+      setEditingVal((old) => {
+        if (codeLineId == null) return undefined;
+        if (old?.codeLineId === codeLineId) return undefined;
+
+        return old;
+      }),
+    [setEditingVal]
+  );
+
+  const value = useMemo(
+    () => ({
+      portal,
+      editing,
+      setPortal,
+      openEditor,
+      closeEditor,
+    }),
+    [portal, editing, setPortal, openEditor, closeEditor]
+  );
+
+  return (
+    <EditorBubblesContext.Provider value={value}>
+      {children}
     </EditorBubblesContext.Provider>
   );
 };

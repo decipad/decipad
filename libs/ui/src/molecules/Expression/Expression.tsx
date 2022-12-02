@@ -1,14 +1,15 @@
 import { SerializedType } from '@decipad/language';
 import { css } from '@emotion/react';
-import { FC, ReactNode, ComponentProps, useEffect, useRef } from 'react';
+import { ComponentProps, FC, ReactNode, useEffect, useRef } from 'react';
 import { CodeError } from '../../atoms';
 import {
   cssVar,
   display,
   Opacity,
-  p15Regular,
+  p24Medium,
   p32Medium,
   setCssVar,
+  smallScreenQuery,
 } from '../../primitives';
 
 const baseWrapperStyles = css({
@@ -21,7 +22,7 @@ const expressionInputStyles = css({
   color: cssVar('strongTextColor'),
   borderRadius: '8px',
   minWidth: 0,
-  padding: '3px 8px',
+  padding: '0 8px',
   ':hover': {
     backgroundColor: cssVar('highlightColor'),
   },
@@ -48,7 +49,11 @@ const placeholderStyles = css({
     pointerEvents: 'none',
     content: 'attr(aria-placeholder)',
     opacity: placeholderOpacity,
+
+    [smallScreenQuery]: p24Medium,
   },
+
+  [smallScreenQuery]: p24Medium,
 });
 
 const lineStyles = css({
@@ -94,7 +99,7 @@ export const Expression = ({
     >
       <div
         css={[
-          type?.kind !== 'date' ? p32Medium : p15Regular,
+          type?.kind !== 'date' ? p32Medium : p24Medium,
           expressionInputStyles,
           placeholderStyles,
           focused && focusedExpressionInputStyles,

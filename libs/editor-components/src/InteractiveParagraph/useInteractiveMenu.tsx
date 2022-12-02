@@ -1,18 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useObservable } from 'rxjs-hooks';
-import {
-  isInteractionOfType,
-  useEditorUserInteractions,
-  useEditorUserInteractionsContext,
-  UserInteraction,
-} from '@decipad/react-contexts';
-import { useSelected } from 'slate-react';
 import {
   ImportElementSource,
   MyElement,
   useTEditorRef,
 } from '@decipad/editor-types';
+import {
+  isInteractionOfType,
+  useComputer,
+  useEditorUserInteractions,
+  useEditorUserInteractionsContext,
+  UserInteraction,
+} from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
+import { useToast } from '@decipad/toast';
 import {
   findNode,
   findNodePath,
@@ -21,6 +20,9 @@ import {
   isText,
   removeNodes,
 } from '@udecode/plate';
+import { useCallback, useEffect, useState } from 'react';
+import { useObservable } from 'rxjs-hooks';
+import { useSelected } from 'slate-react';
 import { insertImport } from './insertImport';
 import { insertLiveConnection } from './insertLiveConnection';
 
@@ -86,39 +88,59 @@ export const useInteractiveMenu = (
     [editor, element]
   );
 
+  const computer = useComputer();
+
+  const toast = useToast();
+
   const onInteractionMenuExecute = useCallback(
-    (command: string) => {
+    async (command: string) => {
       setShowInteractionMenu(false);
       switch (command) {
-        case 'import': {
+        case 'import-all':
+        case 'import-islands': {
           if (
             isInteractionOfType(lastInterestingUserInteraction, 'pasted-link')
           ) {
-            insertImport(
+            await insertImport({
+              computer,
               editor,
-              lastInterestingUserInteraction.source,
-              lastInterestingUserInteraction.url
-            );
+              source: lastInterestingUserInteraction.source,
+              url: lastInterestingUserInteraction.url,
+              identifyIslands: command === 'import-islands',
+            });
             setLastInterestingUserInteraction(undefined);
           }
           break;
         }
-        case 'connect': {
+        case 'connect-all':
+        case 'connect-islands': {
           if (
             isInteractionOfType(lastInterestingUserInteraction, 'pasted-link')
           ) {
-            insertLiveConnection(
-              editor,
-              lastInterestingUserInteraction.source,
-              lastInterestingUserInteraction.url
-            );
+            try {
+              await insertLiveConnection({
+                computer,
+                editor,
+                source: lastInterestingUserInteraction.source,
+                url: lastInterestingUserInteraction.url,
+                identifyIslands: command === 'connect-islands',
+              });
+            } catch (err) {
+              toast((err as Error).message, 'error');
+            }
             setLastInterestingUserInteraction(undefined);
           }
         }
       }
       cleanupAfterCommand(lastInterestingUserInteraction);
     },
-    [cleanupAfterCommand, editor, lastInterestingUserInteraction]
+    [
+      cleanupAfterCommand,
+      computer,
+      editor,
+      lastInterestingUserInteraction,
+      toast,
+    ]
   );
 
   const onKeyDown = useCallback(

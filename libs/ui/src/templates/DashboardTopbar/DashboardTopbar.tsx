@@ -1,12 +1,12 @@
-import { css } from '@emotion/react';
-import { ComponentProps, useState } from 'react';
 import { noop } from '@decipad/utils';
+import { css } from '@emotion/react';
+import { ComponentProps } from 'react';
 import { Button } from '../../atoms';
-import { AccountAvatar, NotebookListHeader } from '../../molecules';
-import { AccountMenu } from '../../organisms';
+import { NotebookListHeader } from '../../molecules';
+import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard, notebookList } from '../../styles';
 
-const styles = css({
+const dashboardTopbarWrapperStyles = css({
   padding: `
     ${dashboard.topPadding}
     ${notebookList.horizontalPadding}
@@ -18,78 +18,66 @@ const styles = css({
 
   flexWrap: 'wrap-reverse',
   rowGap: '32px',
+  [smallScreenQuery]: {
+    borderTop: `1px solid ${cssVar('strongerHighlightColor')}`,
+    borderTopLeftRadius: '20px',
+    borderTopRightRadius: '20px',
+    backgroundColor: cssVar('backgroundColor'),
+  },
 });
 const leftStyles = css({
-  flexGrow: 9999,
-
   display: 'grid',
-  alignItems: 'end',
+  alignItems: 'baseline',
+  [smallScreenQuery]: {
+    padding: '16px 16.5px',
+    borderRadius: '6px',
+  },
 });
 const rightStyles = css({
-  flexGrow: 1,
-
   display: 'grid',
   gridAutoFlow: 'column',
-  justifyContent: 'space-between',
   alignItems: 'center',
   columnGap: '16px',
+  [smallScreenQuery]: {
+    display: 'none',
+  },
 });
 
 type DashboardTopbarProps = Pick<
   ComponentProps<typeof NotebookListHeader>,
   'numberOfNotebooks'
-> &
-  Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
-  ComponentProps<typeof AccountMenu> & {
-    readonly onCreateNotebook?: () => void;
+> & {
+  readonly onCreateNotebook?: () => void;
 
-    readonly onPointerEnter?: () => void;
-  };
+  readonly onPointerEnter?: () => void;
+};
 
 export const DashboardTopbar = ({
   numberOfNotebooks,
 
   onCreateNotebook = noop,
 
-  name,
-  email,
-  onLogout,
-
   onPointerEnter,
 }: DashboardTopbarProps): ReturnType<React.FC> => {
-  const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <div css={styles} onPointerEnter={onPointerEnter}>
-      <div css={leftStyles}>
-        <NotebookListHeader
-          Heading="h1"
-          numberOfNotebooks={numberOfNotebooks}
-        />
-      </div>
-      <div css={rightStyles}>
-        <Button type="primary" size="extraSlim" onClick={onCreateNotebook}>
-          Create Notebook
-        </Button>
-        <div css={{ position: 'relative' }}>
-          <AccountAvatar
-            menuOpen={menuOpen}
-            name={name}
-            onClick={() => setMenuOpen(!menuOpen)}
+    <div
+      css={css({
+        [smallScreenQuery]: {
+          backgroundColor: cssVar('highlightColor'),
+        },
+      })}
+    >
+      <div css={dashboardTopbarWrapperStyles} onPointerEnter={onPointerEnter}>
+        <div css={leftStyles}>
+          <NotebookListHeader
+            Heading="h1"
+            numberOfNotebooks={numberOfNotebooks}
           />
-          {menuOpen && (
-            <div
-              css={{
-                position: 'absolute',
-                minWidth: '120px',
-                width: 'max-content',
-                maxWidth: '50vw',
-                top: 'calc(100% + 8px)',
-                right: 0,
-              }}
-            >
-              <AccountMenu name={name} email={email} onLogout={onLogout} />
-            </div>
-          )}
+        </div>
+        <div css={rightStyles}>
+          <Button type="primary" size="extraSlim" onClick={onCreateNotebook}>
+            Create Notebook
+          </Button>
         </div>
       </div>
     </div>

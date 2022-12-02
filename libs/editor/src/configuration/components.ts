@@ -1,7 +1,32 @@
+import { Computer } from '@decipad/computer';
 import {
+  Blockquote,
+  Bold,
+  Callout,
+  Code,
+  Display,
+  Divider,
+  Heading1,
+  Heading2,
+  Highlight,
+  Image,
+  InteractiveParagraph,
+  Italic,
+  Link,
+  ListItem,
+  ListItemContent,
+  MediaEmbed,
+  OrderedList,
+  Strikethrough,
+  Title,
+  Underline,
+  UnorderedList,
+} from '@decipad/editor-components';
+import {
+  ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
-  ELEMENT_CODE_LINE,
+  ELEMENT_DISPLAY,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -14,42 +39,15 @@ import {
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_UL,
-  ElementKind,
+  MarkKind,
   MARK_BOLD,
   MARK_CODE,
   MARK_HIGHLIGHT,
   MARK_ITALIC,
   MARK_STRIKETHROUGH,
   MARK_UNDERLINE,
-  MarkKind,
   PlateComponent,
-  ELEMENT_DISPLAY,
 } from '@decipad/editor-types';
-import {
-  Blockquote,
-  Bold,
-  Callout,
-  Code,
-  CodeLine,
-  Divider,
-  Heading1,
-  Heading2,
-  Highlight,
-  Image,
-  Italic,
-  Link,
-  ListItem,
-  ListItemContent,
-  MediaEmbed,
-  OrderedList,
-  InteractiveParagraph,
-  Strikethrough,
-  Title,
-  Underline,
-  UnorderedList,
-  Display,
-} from '@decipad/editor-components';
-import { Computer } from '@decipad/computer';
 
 export type PlateComponents = Partial<
   Record<ElementKind | MarkKind, PlateComponent>
@@ -70,9 +68,6 @@ export const components = (computer: Computer): PlateComponents => ({
   // Media
   [ELEMENT_IMAGE]: Image,
   [ELEMENT_MEDIA_EMBED]: MediaEmbed,
-
-  // Code
-  [ELEMENT_CODE_LINE]: CodeLine,
 
   // Lists
   [ELEMENT_UL]: UnorderedList,

@@ -7,9 +7,11 @@ import * as icons from '../../icons';
 import {
   cssVar,
   display,
-  Opacity,
+  p13Regular,
   p16Regular,
+  placeholderOpacity,
   setCssVar,
+  smallScreenQuery,
 } from '../../primitives';
 import { AvailableSwatchColor, UserIconKey } from '../../utils';
 import { IconPopover } from '../IconPopover/IconPopover';
@@ -38,10 +40,13 @@ const iconWrapperStyles = css(
     height: '20px',
     width: '20px',
     flexShrink: 0,
+
+    [smallScreenQuery]: {
+      height: '16px',
+      width: '16px',
+    },
   }
 );
-
-const placeholderOpacity: Opacity = 0.4;
 
 const placeholderStyles = css(p16Regular, {
   display: 'grid',
@@ -60,7 +65,11 @@ const placeholderStyles = css(p16Regular, {
     pointerEvents: 'none',
     content: 'attr(aria-placeholder)',
     opacity: placeholderOpacity,
+
+    [smallScreenQuery]: p13Regular,
   },
+
+  [smallScreenQuery]: p13Regular,
 });
 
 export const Caption = ({
@@ -94,6 +103,7 @@ export const Caption = ({
         css={placeholderStyles}
         aria-placeholder={empty ? 'Name your input' : ''}
         spellCheck={false}
+        data-testid="input-widget-name"
       >
         <span>
           <span>{children}</span>

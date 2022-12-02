@@ -1,22 +1,22 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { FC, useContext } from 'react';
-import { css } from '@emotion/react';
 import { BracketError } from '@decipad/computer';
+import { css } from '@emotion/react';
+import { FC, useContext } from 'react';
+import { Tooltip } from '..';
 import { Warning } from '../../icons';
 import {
-  red600,
-  setCssVar,
-  p12Regular,
-  red200,
-  white,
   p12Medium,
+  p12Regular,
+  red100,
+  red500,
+  setCssVar,
+  white,
 } from '../../primitives';
-import { Tooltip } from '..';
 import { Anchor } from '../../utils';
 
 const iconWrapperStyles = css({
-  ...setCssVar('iconBackgroundColor', red200.rgb),
-  ...setCssVar('currentTextColor', red600.rgb),
+  ...setCssVar('iconBackgroundColor', red100.rgb),
+  ...setCssVar('currentTextColor', red500.rgb),
 
   display: 'inline-flex',
   //
@@ -46,6 +46,7 @@ interface CodeErrorProps {
   url: string;
   detailMessage?: string;
   bracketError?: BracketError;
+  defaultDocsMessage?: string;
 }
 
 const bracketErrorMessage = (err: BracketError) => {
@@ -64,6 +65,7 @@ export const CodeError = ({
   detailMessage,
   url,
   bracketError,
+  defaultDocsMessage = 'Check our docs',
 }: CodeErrorProps): ReturnType<FC> => {
   const clientEvent = useContext(ClientEventsContext);
   return (
@@ -90,7 +92,7 @@ export const CodeError = ({
           })
         }
       >
-        Check our docs
+        {defaultDocsMessage}
       </Anchor>
     </Tooltip>
   );

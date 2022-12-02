@@ -1,9 +1,9 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
 import { ComponentProps } from 'react';
 import { Link, MenuItem, MenuSeparator } from '../../atoms';
 import { HelpButton, MenuList } from '../../molecules';
 import { p12Regular, p14Medium, setCssVar } from '../../primitives';
+import { hideOnPrint } from '../../styles/editor-layout';
 
 const menuItemWrapperStyles = css({
   display: 'flex',
@@ -17,17 +17,20 @@ const menuItemSmallTextStyles = css(
   setCssVar('normalTextColor', 'weakerTextColor')
 );
 
-const triggerStyles = css({
+const helpMenuStyles = css({
   position: 'fixed',
   bottom: '16px',
   right: '16px',
+  zIndex: 2,
 });
 
-const linkStyles = css({ textDecoration: 'none' });
+const linkStyles = css({
+  textDecoration: 'none',
+});
 
 interface CustomMenuItemProps
   extends Omit<ComponentProps<typeof MenuItem>, 'children'> {
-  description: string;
+  description?: string;
   title: string;
   to?: string;
 }
@@ -41,7 +44,9 @@ const CustomMenuItem = ({
   const children = (
     <div css={menuItemWrapperStyles}>
       <span css={p14Medium}>{title}</span>
-      <small css={menuItemSmallTextStyles}>{description}</small>
+      {description !== undefined && (
+        <small css={menuItemSmallTextStyles}>{description}</small>
+      )}
     </div>
   );
   return (
@@ -60,24 +65,22 @@ const CustomMenuItem = ({
 interface HelpMenuProps {
   readonly discordUrl?: string;
   readonly docsUrl?: string;
+  readonly feedbackUrl?: string;
   readonly onSelectSupport?: () => void;
-  readonly onSelectFeedback?: () => void;
-  readonly onSelectFeature?: () => void;
 }
 
 export const HelpMenu = ({
   discordUrl,
   docsUrl,
   onSelectSupport,
-  onSelectFeedback,
-  onSelectFeature,
+  feedbackUrl,
 }: HelpMenuProps) => {
   return (
     <MenuList
       root
       dropdown
       trigger={
-        <div css={triggerStyles}>
+        <div css={[helpMenuStyles, hideOnPrint]}>
           <HelpButton />
         </div>
       }
@@ -86,26 +89,21 @@ export const HelpMenu = ({
     >
       <CustomMenuItem
         to={docsUrl}
-        title="Help content"
-        description="Explore the Decipad Docs"
+        title="Help Center"
+        description="Documentation and tutorials"
       />
       <CustomMenuItem
         onSelect={onSelectSupport}
         title="Contact Support"
-        description="Contact us by email or chat"
+        description="Chat with the team"
       />
       <CustomMenuItem
         to={discordUrl}
         title="Join us on Discord"
         description="Ask or share in the community"
       />
-      {isFlagEnabled('FEATURE_REQUEST') && (
-        <>
-          <MenuSeparator />
-          <MenuItem onSelect={onSelectFeedback}>Submit feedback</MenuItem>
-          <MenuItem onSelect={onSelectFeature}>Request a feature</MenuItem>
-        </>
-      )}
+      <MenuSeparator />
+      <CustomMenuItem to={feedbackUrl} title="Share Feedback" />
     </MenuList>
   );
 };

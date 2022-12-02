@@ -17,10 +17,11 @@ export {
   identifierRegExpGlobal,
   InferError,
   isExpression,
-  parseOneBlock,
-  parseOneStatement,
-  parseOneExpression,
+  parseBlockOrThrow,
+  parseStatementOrThrow,
+  parseExpressionOrThrow,
   parseStatement,
+  parseExpression,
   parseBlock,
   runCode,
   Result,
@@ -36,17 +37,22 @@ export {
   Column,
   areUnitsConvertible,
   convertBetweenUnits,
+  getUnitByName,
   currencyUnits,
   isStatement,
 } from '@decipad/language';
 
-export { isSyntaxError, isBracketError, hasBracketError } from './utils';
+export {
+  isSyntaxError,
+  isBracketError,
+  hasBracketError,
+  identifiedErrorToMessage,
+  isTypeError,
+} from './utils';
 
-export type {
-  AutocompleteName,
-  ErrSpec,
-  InjectableExternalData,
-} from '@decipad/language';
+export { unnestTableRows } from './tools';
+
+export type { AutocompleteName, ErrSpec } from '@decipad/language';
 export * from './computer';
 
 export * from './reporting';

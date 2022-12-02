@@ -30,7 +30,6 @@ export interface DocSyncOptions {
   onError?: (event: Error | Event) => void;
   ws?: boolean;
   connect?: boolean;
-  connectBc?: boolean;
   connectionParams?: DocSyncConnectionParams;
   initialState?: string;
 }
@@ -60,7 +59,6 @@ export function createDocSyncEditor(
     onError,
     ws = true,
     connect = ws,
-    connectBc = true,
     WebSocketPolyfill,
     connectionParams,
     initialState,
@@ -68,7 +66,7 @@ export function createDocSyncEditor(
 ) {
   (editor as PlateEditor).children = [];
   const doc = new YDoc();
-  const store = new IndexeddbPersistence(docId, doc);
+  const store = new IndexeddbPersistence(docId, doc, { readOnly });
   const initialTokenTime = Date.now();
 
   const isInitialTokenStale = () =>
@@ -89,13 +87,14 @@ export function createDocSyncEditor(
 
   let wsp: TWebSocketProvider | undefined;
   let awareness: Awareness | undefined;
-  if (ws) {
+
+  const startWebsocket = ws && (!readOnly || !initialState);
+  if (startWebsocket) {
     wsp = createWebsocketProvider(doc, {
       WebSocketPolyfill,
       readOnly,
       connect: false,
       beforeConnect,
-      connectBc,
       resyncInterval: 60000,
       onError,
     });
@@ -111,8 +110,13 @@ export function createDocSyncEditor(
   yjsEditor.synchronizeValue();
 
   let destroyed = false;
+  let synced = false;
 
   store.once('synced', () => {
+    if (synced) {
+      return;
+    }
+    synced = true;
     if (connect && !destroyed) {
       if (initialState) {
         try {
@@ -148,7 +152,7 @@ export function createDocSyncEditor(
   let loadedLocally = false;
   let loadedRemotely = false;
 
-  const onLoaded = (source: string) => {
+  const onLoaded = (source: 'remote' | 'local') => {
     if (!loadedRemotely && (!ws || source === 'remote')) {
       ensureInitialDocument(editor);
     }

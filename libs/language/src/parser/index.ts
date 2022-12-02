@@ -1,4 +1,4 @@
-import { n } from '../utils';
+import { isExpression, n } from '../utils';
 import * as AST from './ast-types';
 import * as Parser from './parser-types';
 import { tokenizer, BracketCounter } from '../grammar/tokenizer';
@@ -7,7 +7,7 @@ import { SyntaxError } from './SyntaxError';
 
 export { AST, Parser, n, SyntaxError };
 
-export function parseBlock(source: string): Parser.ParsedBlock {
+export function parseBlock(source: string, id?: string): Parser.ParsedBlock {
   if (source.trim() === '') {
     return { solution: n('block', n('noop')) };
   } else {
@@ -20,6 +20,10 @@ export function parseBlock(source: string): Parser.ParsedBlock {
 
     try {
       const solution = languageParse(source.trimEnd()) as AST.Block;
+
+      if (id) {
+        solution.id = id;
+      }
 
       return { solution };
     } catch (err) {
@@ -37,6 +41,20 @@ export function parseStatement(source: string): Parser.ParsedStatement {
 
   return {
     solution: parsed.solution.args[0],
+  };
+}
+
+export function parseExpression(source: string): Parser.ParsedExpression {
+  const parsed = parseStatement(source);
+
+  if (parsed.error) return parsed;
+
+  if (!isExpression(parsed.solution)) {
+    return { error: { message: 'Expected expression' } };
+  }
+
+  return {
+    solution: parsed.solution,
   };
 }
 

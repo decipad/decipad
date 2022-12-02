@@ -4,6 +4,8 @@ import {
   GetWorkspacesQuery,
   GraphCacheConfig,
   Pad,
+  UserDocument,
+  UserQuery,
   Workspace,
 } from './generated';
 import * as schema from './schema.generated.json';
@@ -13,8 +15,8 @@ const addNotebookToItsWorkspace = (cache: Cache, notebook: Pad) => {
     { query: GetWorkspacesDocument },
     (data) => {
       data?.workspaces
-        .find(({ id }) => notebook?.workspace?.id === id)
-        ?.pads.items.push(notebook);
+        .find(({ id }) => notebook.workspace?.id === id)
+        ?.pads.items.push(notebook as Pad);
       return data;
     }
   );
@@ -31,6 +33,14 @@ export const graphCacheConfig: GraphCacheConfig = {
     },
     UserAccess() {
       return null;
+    },
+  },
+  resolvers: {
+    PadSnapshot: {
+      createdAt: (parent) => {
+        // Correct server timestamps
+        return new Date(new Date(parent.createdAt).getTime() * 1000);
+      },
     },
   },
   updates: {
@@ -58,6 +68,9 @@ export const graphCacheConfig: GraphCacheConfig = {
       },
       importPad: (result, _args, cache) => {
         addNotebookToItsWorkspace(cache, result.importPad as Pad);
+      },
+      updatePad: (_result, args, cache) => {
+        cache.invalidate({ __typename: 'Pad', id: args.id });
       },
       removePad: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Pad', id: args.id });
@@ -96,6 +109,21 @@ export const graphCacheConfig: GraphCacheConfig = {
         //     return data;
         //   }
         // );
+      },
+      fulfilGoal: (_result, args, cache) => {
+        cache.updateQuery<UserQuery>({ query: UserDocument }, (data) => {
+          data?.selfFulfilledGoals.push(args.props.goalName);
+          return data;
+        });
+      },
+      updateSelf: (_result, args, cache) => {
+        cache.updateQuery<UserQuery>({ query: UserDocument }, (data) => {
+          if (args.props.hideChecklist && data?.self) {
+            /* eslint-disable no-param-reassign */
+            data.self.hideChecklist = true;
+          }
+          return data;
+        });
       },
     },
   },

@@ -1,53 +1,101 @@
 import {
   DisplayElement,
+  DropdownElement,
+  ElementVariants,
   ELEMENT_CAPTION,
   ELEMENT_DISPLAY,
+  ELEMENT_DROPDOWN,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
   MyEditor,
   VariableDefinitionElement,
+  VariableDropdownElement,
   VariableSliderElement,
 } from '@decipad/editor-types';
 import {
   getElementUniqueName,
   requirePathBelowBlock,
 } from '@decipad/editor-utils';
-import { insertNodes } from '@udecode/plate';
+import type { SerializedTypeKind } from '@decipad/computer';
+import {
+  getEndPoint,
+  getStartPoint,
+  setSelection,
+  insertNodes,
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 
-const getInitialInputElement = () => {
+const DEFAULT_INPUT_VALUE = '100$';
+const getInitialInputElement = ({
+  caption = '',
+  value = '',
+  variant = 'expression',
+  kind = 'number',
+}: {
+  caption: string;
+  value: string;
+  variant: ElementVariants;
+  kind: SerializedTypeKind;
+}) => {
   return {
     id: nanoid(),
     type: ELEMENT_VARIABLE_DEF,
-    variant: 'expression',
+    variant,
+    ...(kind && {
+      coerceToType: {
+        kind,
+        date: 'day',
+      },
+    }),
     children: [
       {
         id: nanoid(),
         type: ELEMENT_CAPTION,
-        children: [{ text: '' }],
+        children: [{ text: caption }],
       },
       {
         id: nanoid(),
         type: ELEMENT_EXPRESSION,
-        children: [{ text: '' }],
+        children: [{ text: value }],
       },
     ],
   } as VariableDefinitionElement;
 };
 
-export const insertInputBelow = (editor: MyEditor, path: Path): void => {
-  const input = getInitialInputElement();
-  input.children[0].children[0].text = getElementUniqueName(
-    editor,
-    ELEMENT_VARIABLE_DEF,
-    'expression',
-    'Input'
-  );
-  insertNodes<VariableDefinitionElement>(editor, input, {
-    at: requirePathBelowBlock(editor, path),
+const getVariantAndHolder = (
+  kind: SerializedTypeKind | undefined
+): [ElementVariants, string] => {
+  if (kind === 'boolean') return ['toggle', 'false'];
+  if (kind === 'date') return ['date', '2022-11-03'];
+  return ['expression', DEFAULT_INPUT_VALUE];
+};
+
+export const insertInputBelow = (
+  editor: MyEditor,
+  path: Path,
+  kind: SerializedTypeKind = 'number'
+): void => {
+  const [variant, placeholder] = getVariantAndHolder(kind);
+  const name = getElementUniqueName(editor, ELEMENT_VARIABLE_DEF, 'Input');
+
+  const input = getInitialInputElement({
+    kind,
+    caption: name,
+    value: placeholder,
+    variant,
   });
+  const insertPath = requirePathBelowBlock(editor, path);
+
+  insertNodes<VariableDefinitionElement>(editor, input, {
+    at: insertPath,
+  });
+
+  const valuePath = [...insertPath, 1];
+  const valueEnd = getEndPoint(editor, valuePath);
+  const valueStart = getStartPoint(editor, valuePath);
+  setSelection(editor, { anchor: valueStart, focus: valueEnd });
 };
 
 const getSliderInputElement = () => {
@@ -84,7 +132,6 @@ export const insertSliderInputBelow = (editor: MyEditor, path: Path): void => {
   input.children[0].children[0].text = getElementUniqueName(
     editor,
     ELEMENT_VARIABLE_DEF,
-    'slider',
     'Slider'
   );
   insertNodes<VariableSliderElement>(
@@ -108,6 +155,41 @@ const getDisplayElement = () => {
 export const insertDisplayBelow = (editor: MyEditor, path: Path): void => {
   const display = getDisplayElement();
   insertNodes(editor, display, {
+    at: requirePathBelowBlock(editor, path),
+  });
+};
+
+const getDropdownElement = () =>
+  ({
+    id: nanoid(),
+    type: ELEMENT_VARIABLE_DEF,
+    variant: 'dropdown',
+    coerceToType: {
+      kind: 'string',
+    },
+    children: [
+      {
+        id: nanoid(),
+        type: ELEMENT_CAPTION,
+        children: [{ text: 'Dropdown' }],
+      },
+      {
+        id: nanoid(),
+        type: ELEMENT_DROPDOWN,
+        options: [],
+        children: [{ text: 'Select' }],
+      } as DropdownElement,
+    ],
+  } as VariableDropdownElement);
+
+export const insertDropdownBelow = (editor: MyEditor, path: Path): void => {
+  const dropdown = getDropdownElement();
+  dropdown.children[0].children[0].text = getElementUniqueName(
+    editor,
+    ELEMENT_VARIABLE_DEF,
+    'Dropdown'
+  );
+  insertNodes(editor, dropdown, {
     at: requirePathBelowBlock(editor, path),
   });
 };

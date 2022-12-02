@@ -1,6 +1,6 @@
 import type { Computer, Result, SerializedType } from '@decipad/computer';
-import Fraction from '@decipad/fraction';
-import { getDefined } from '@decipad/utils';
+import { toFraction, ZERO } from '@decipad/fraction';
+import { getDefined, varNamify } from '@decipad/utils';
 import { columnNameFromIndex } from './columnNameFromIndex';
 import { inferColumn } from './inferColumn';
 import { parseDate } from './parseDate';
@@ -11,17 +11,13 @@ interface WithColumnNamesResult {
   columnValues: Sheet['values'];
 }
 
-function tableLength(columns: SpreadsheetColumn[]): number {
-  return Math.max(...columns.map((col) => col.length));
-}
-
 const withColumnNames = (
   data: Sheet,
   options: InferTableOptions
 ): WithColumnNamesResult => {
   if (options.useFirstRowAsHeader) {
     return {
-      columnNames: data.values.map((column) => column[0].toString()),
+      columnNames: data.values.map((column) => varNamify(column[0].toString())),
       columnValues: data.values.map((column) => column.slice(1)),
     };
   }
@@ -40,7 +36,14 @@ function toValue(
     return col.map((elem) => {
       switch (type?.kind) {
         case 'number':
-          return new Fraction(elem as number);
+          try {
+            return toFraction(elem as number);
+          } catch (err) {
+            if (typeof elem === 'string' && !elem.trim().length) {
+              return ZERO;
+            }
+            throw err;
+          }
         case 'date':
           return BigInt(getDefined(parseDate(elem as string)).date.getTime());
         case 'string':
@@ -72,7 +75,6 @@ export const inferTable = async (
   return {
     type: {
       kind: 'table',
-      tableLength: tableLength(columnValues),
       columnTypes,
       columnNames,
       indexName: columnNames[0],

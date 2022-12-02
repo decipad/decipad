@@ -1,5 +1,9 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
+import {
+  EditorStylesContext,
+  EditorStylesContextValue,
+} from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import {
   EditorPlaceholder,
@@ -8,9 +12,11 @@ import {
   NotebookPage,
   TopbarPlaceholder,
 } from '@decipad/ui';
-import { FC, lazy, useState } from 'react';
+import { FC, lazy, useCallback, useMemo, useState } from 'react';
 import { useRenameNotebookMutation } from '../../graphql';
 import { ErrorPage, Frame } from '../../meta';
+import { useAnimateMutations } from './hooks/useAnimateMutations';
+import { useChecklist } from './hooks/useChecklist';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
 
 const loadTopbar = () =>
@@ -41,6 +47,7 @@ const Notebook: FC = () => {
     initialState,
     connectionParams,
     hasLocalChanges,
+    hasUnpublishedChanges,
     isReadOnly,
     isPublic,
     icon,
@@ -49,7 +56,8 @@ const Notebook: FC = () => {
     updateIconColor,
     duplicate,
     removeLocalChanges,
-    setNotebookPublic,
+    publishNotebook,
+    unpublishNotebook,
   } = useNotebookStateAndActions({
     notebookId,
     editor,
@@ -57,6 +65,43 @@ const Notebook: FC = () => {
   });
 
   const [, renameNotebook] = useRenameNotebookMutation();
+
+  const { checklistState, handleChecklistStateChange } = useChecklist({
+    isPublic,
+  });
+
+  const duplicateNotebook = useCallback(() => {
+    handleChecklistStateChange({
+      type: 'newGoal',
+      goalName: 'Duplicate this notebook',
+    });
+    duplicate();
+  }, [handleChecklistStateChange, duplicate]);
+
+  const publishNotebookWithMetrics = useCallback(() => {
+    handleChecklistStateChange({
+      type: 'newGoal',
+      goalName: 'Share this notebook',
+    });
+    publishNotebook();
+  }, [handleChecklistStateChange, publishNotebook]);
+
+  useAnimateMutations();
+
+  const onNotebookTitleChange = useCallback(
+    (newName: string) => {
+      renameNotebook({
+        id: notebookId,
+        name: newName,
+      });
+    },
+    [notebookId, renameNotebook]
+  );
+
+  const styles = useMemo(
+    () => ({ color: iconColor }),
+    [iconColor]
+  ) as EditorStylesContextValue;
 
   if (error) {
     if (/no such/i.test(error?.message))
@@ -68,70 +113,69 @@ const Notebook: FC = () => {
   }
 
   return (
-    <Frame
-      Heading="h1"
-      title={notebook?.name ?? ''}
-      suspenseFallback={<LoadingLogo />}
-    >
-      <NotebookPage
-        notebook={
-          <Frame
-            Heading="h1"
-            title={null}
-            suspenseFallback={<EditorPlaceholder />}
-          >
-            <Editor
-              notebookTitle={notebook?.name ?? ''}
-              onNotebookTitleChange={(newName) => {
-                renameNotebook({
-                  id: notebookId,
-                  name: newName,
-                });
-              }}
-              notebookId={notebookId}
-              readOnly={isReadOnly}
-              secret={secret}
-              connectionParams={connectionParams}
-              initialState={initialState}
-              onEditor={setEditor}
-              onDocsync={setDocsync}
-            />
-          </Frame>
-        }
-        notebookIcon={
-          <Frame
-            Heading="h1"
-            title={null}
-            suspenseFallback={<NotebookIconPlaceholder />}
-          >
-            <EditorIcon
-              color={iconColor ?? 'Catskill'}
-              icon={icon ?? 'Rocket'}
-              onChangeIcon={updateIcon}
-              onChangeColor={updateIconColor}
-              readOnly={isReadOnly}
-            />
-          </Frame>
-        }
-        topbar={
-          <Frame
-            Heading="h1"
-            title={null}
-            suspenseFallback={<TopbarPlaceholder />}
-          >
-            <Topbar
-              notebookId={notebookId}
-              notebook={notebook}
-              isNotebookPublic={isPublic}
-              hasLocalChanges={hasLocalChanges}
-              duplicateNotebook={duplicate}
-              removeLocalChanges={removeLocalChanges}
-              setNotebookPublic={setNotebookPublic}
-            />
-          </Frame>
-        }
-      />
-    </Frame>
+    <EditorStylesContext.Provider value={styles}>
+      <Frame
+        Heading="h1"
+        title={notebook?.name ?? ''}
+        suspenseFallback={<LoadingLogo />}
+      >
+        <NotebookPage
+          notebook={
+            <Frame
+              Heading="h1"
+              title={null}
+              suspenseFallback={<EditorPlaceholder />}
+            >
+              <Editor
+                notebookTitle={notebook?.name ?? ''}
+                onNotebookTitleChange={onNotebookTitleChange}
+                notebookId={notebookId}
+                readOnly={isReadOnly}
+                secret={secret}
+                connectionParams={connectionParams}
+                initialState={initialState}
+                onEditor={setEditor}
+                onDocsync={setDocsync}
+                checklistState={checklistState}
+                onChecklistStateChange={handleChecklistStateChange}
+              />
+            </Frame>
+          }
+          notebookIcon={
+            <Frame
+              Heading="h1"
+              title={null}
+              suspenseFallback={<NotebookIconPlaceholder />}
+            >
+              <EditorIcon
+                color={iconColor}
+                icon={icon ?? 'Rocket'}
+                onChangeIcon={updateIcon}
+                onChangeColor={updateIconColor}
+                readOnly={isReadOnly}
+              />
+            </Frame>
+          }
+          topbar={
+            <Frame
+              Heading="h1"
+              title={null}
+              suspenseFallback={<TopbarPlaceholder />}
+            >
+              <Topbar
+                notebook={notebook}
+                hasLocalChanges={hasLocalChanges}
+                hasUnpublishedChanges={hasUnpublishedChanges}
+                duplicateNotebook={duplicateNotebook}
+                removeLocalChanges={removeLocalChanges}
+                publishNotebook={publishNotebookWithMetrics}
+                unpublishNotebook={unpublishNotebook}
+              />
+            </Frame>
+          }
+        />
+      </Frame>
+    </EditorStylesContext.Provider>
   );
 };
 

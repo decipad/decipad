@@ -1,6 +1,5 @@
 import {
   ELEMENT_CODE_LINE,
-  ELEMENT_DISPLAY,
   ELEMENT_PARAGRAPH,
   MARK_MAGICNUMBER,
   MyEditor,
@@ -8,8 +7,8 @@ import {
 } from '@decipad/editor-types';
 import React from 'react';
 import {
+  dndStore,
   findNode,
-  findNodePath,
   focusEditor,
   getBlockAbove,
   getEditorString,
@@ -18,7 +17,6 @@ import {
   getPointBefore,
   isDefined,
   isEditorFocused,
-  setNodes,
   TElement,
 } from '@udecode/plate';
 import {
@@ -28,7 +26,6 @@ import {
 } from '@decipad/editor-utils';
 import { DRAG_INLINE_RESULT } from '@decipad/editor-components';
 import { getExprRef } from '@decipad/computer';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const onDropInlineResult =
   (editor: MyEditor) => (event: React.DragEvent) => {
@@ -36,6 +33,7 @@ export const onDropInlineResult =
       // eslint-disable-next-line no-param-reassign
       editor.dragging = null;
 
+      dndStore.set.isDragging(false);
       event.preventDefault();
       event.stopPropagation();
 
@@ -105,20 +103,10 @@ export const onDropInlineResult =
 
           // Paragraphs can have a magic number injected with the pill
           if (block.type === ELEMENT_PARAGRAPH) {
-            if (isFlagEnabled('EXPR_REFS')) {
-              filteredFragment.push({
-                text: getExprRef(blockId), // 🔴
-                [MARK_MAGICNUMBER]: true,
-              });
-            } else if (variable?.variableName) {
-              filteredFragment.push({
-                text: variable.variableName,
-                [MARK_MAGICNUMBER]: true,
-              });
-            }
-          } else if (block.type === ELEMENT_DISPLAY) {
-            const nodePath = findNodePath(editor, block);
-            setNodes(editor, { blockId }, { at: nodePath });
+            filteredFragment.push({
+              text: getExprRef(blockId), // 🔴
+              [MARK_MAGICNUMBER]: true,
+            });
           }
         }
       });

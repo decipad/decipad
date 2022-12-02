@@ -1,11 +1,13 @@
 import { isElement } from '@udecode/plate';
 import {
   ELEMENT_CAPTION,
+  ELEMENT_DROPDOWN,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
   MyPlatePlugin,
 } from '@decipad/editor-types';
+import { createEventInterceptorPluginFactory } from '@decipad/editor-plugins';
 import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
 import {
   Caption,
@@ -22,6 +24,7 @@ import { createEnterOnExpressionPlugin } from './createEnterOnExpressionPlugin';
 import { decorateExpression } from '../utils/decorateExpression';
 import { createNormalizeSliderPlugin } from './createNormalizeSliderPlugin';
 import { createSliderExpressionSyncPlugin } from './createSliderExpressionSyncPlugin';
+import { Dropdown } from '../components/Dropdown';
 
 export const createVariableDefPlugin = (): MyPlatePlugin => ({
   key: ELEMENT_VARIABLE_DEF,
@@ -90,6 +93,22 @@ export const createVariableDefPlugin = (): MyPlatePlugin => ({
       ),
     },
     {
+      key: ELEMENT_DROPDOWN,
+      isElement: true,
+      component: Dropdown,
+      deserializeHtml: {
+        rules: [
+          {
+            validNodeName: 'caption',
+            validAttribute: { 'data-type': 'expression' },
+          },
+        ],
+      },
+      serializeHtml: (props) => (
+        <div data-type="expression">{props.children}</div>
+      ),
+    },
+    {
       key: DECORATION_EXPRESSION_SYNTAX,
       type: DECORATION_EXPRESSION_SYNTAX,
       isLeaf: true,
@@ -115,5 +134,12 @@ export const createVariableDefPlugin = (): MyPlatePlugin => ({
     },
     createNormalizeSliderPlugin(),
     createSliderExpressionSyncPlugin(),
+    createEventInterceptorPluginFactory({
+      name: 'INTERCEPT_VAR_DEF',
+      elementTypes: [ELEMENT_VARIABLE_DEF],
+      interceptor: () => {
+        return true;
+      },
+    })(),
   ],
 });

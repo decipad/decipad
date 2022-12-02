@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
-import { cssVar, mediumShadow, white } from '../../primitives';
+import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
 
 type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
@@ -20,31 +20,66 @@ type AutoCompleteGroup = Omit<
   readonly items: ReadonlyArray<Identifier>;
 };
 
-const styles = (top: boolean, rounded: boolean) =>
+const hotKeyStyle = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+
+  boxSizing: 'border-box',
+  borderRadius: '6px',
+  padding: '0 6px',
+  border: `1px ${cssVar('strongerHighlightColor')} solid`,
+  backgroundColor: cssVar('backgroundColor'),
+  color: cssVar('weakTextColor'),
+});
+
+const footerStyles = css(
+  p13Medium,
+  {
+    padding: '6px 0px 8px 16px',
+    width: '100%',
+    bottom: '0px',
+    height: '32px',
+    lineHeight: '24px',
+    background: cssVar('highlightColor'),
+    boxShadow: `0px -1px 0px ${cssVar('strongHighlightColor')}`,
+    margin: '0px 0px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+  },
+  setCssVar('currentTextColor', cssVar('weakTextColor'))
+);
+
+const resultStyles = css({
+  display: 'block',
+  maxWidth: '244px',
+  minWidth: '149px',
+  marginTop: '8px',
+});
+
+const styles = (top: boolean) =>
   css({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'flex-start',
     overflowX: 'hidden',
-    overflowY: 'auto',
     top: top ? '26px' : '0px',
     left: 0,
     userSelect: 'none',
 
     backgroundColor: cssVar('backgroundColor'),
     border: `1px solid ${cssVar('strongHighlightColor')}`,
-    borderRadius: rounded ? '12px' : '0px 12px 12px 12px',
+    borderRadius: '12px',
     boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
     position: 'absolute',
     width: '280px',
-    maxHeight: '293px',
-    background: white.rgb,
     boxSizing: 'border-box',
-    zIndex: 1,
+    zIndex: 2,
   });
 
 const mainStyles = css({
-  padding: '4px 2px',
+  padding: '6px',
   width: '100%',
 });
 
@@ -52,6 +87,8 @@ export type Identifier = {
   kind: 'variable' | 'function';
   identifier: string;
   type: string;
+  editing?: boolean;
+  focused?: boolean;
 };
 
 export interface AutoCompleteMenuProps {
@@ -59,7 +96,7 @@ export interface AutoCompleteMenuProps {
   readonly search?: string;
   readonly onExecuteItem?: (identifier: Identifier) => void;
   readonly top?: boolean;
-  readonly rounded?: boolean;
+  readonly result?: string | null;
 }
 
 export const AutoCompleteMenu = ({
@@ -67,8 +104,9 @@ export const AutoCompleteMenu = ({
   identifiers,
   onExecuteItem,
   top = true,
-  rounded = false,
+  result = '',
 }: AutoCompleteMenuProps): ReturnType<FC> => {
+  const isResult = result !== '';
   const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(
     () => [
       {
@@ -79,10 +117,12 @@ export const AutoCompleteMenu = ({
             identifier: i.identifier,
             kind: 'variable' as const,
             type: i.type,
+            focused:
+              isResult && i.kind === 'variable' && i.identifier === result,
           })),
       },
     ],
-    [identifiers]
+    [identifiers, isResult, result]
   );
   const groupsWithItemsFiltered = useMemo(
     () =>
@@ -118,6 +158,8 @@ export const AutoCompleteMenu = ({
   // AutoCompleteMenuItems do not use real browser focus, see their docs
   const [focusedItem, setFocusedItem] = useState<string>();
 
+  const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
+
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
       switch (true) {
@@ -148,22 +190,31 @@ export const AutoCompleteMenu = ({
   useWindowListener('keydown', onKeyDown, true);
 
   useEffect(() => {
-    if (matchingIdentifiers.length > 0) {
+    if (matchingIdentifiers.length > 0 && !isResult) {
       setFocusedItem(matchingIdentifiers[0]);
     }
-  }, [matchingIdentifiers]);
-
-  const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
+  }, [isResult, matchingIdentifiers]);
 
   return allItems.length ? (
-    <span css={{ position: 'relative' }} className="test-auto-complete-menu">
+    <span
+      css={{ position: 'relative', zIndex: 3 }}
+      className="test-auto-complete-menu"
+    >
       <div
         contentEditable={false}
         role="menu"
         aria-orientation="vertical"
-        css={styles(top, rounded)}
+        css={[styles(top), isResult && resultStyles]}
       >
-        <div css={mainStyles}>
+        <div
+          css={[
+            mainStyles,
+            allItems.length > 5 && {
+              height: '200px',
+              overflowY: 'scroll',
+            },
+          ]}
+        >
           {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
             matchingItems.length ? (
               <AutoCompleteMenuGroup key={i} {...group}>
@@ -171,13 +222,17 @@ export const AutoCompleteMenu = ({
                   <AutoCompleteMenuItem
                     {...item}
                     key={item.identifier}
-                    focused={focusedItem === item.identifier}
+                    focused={focusedItem === item.identifier || item.focused}
                     onExecute={() => onExecuteItem?.(item)}
                   />
                 ))}
               </AutoCompleteMenuGroup>
             ) : null
           )}
+        </div>
+        <div css={footerStyles}>
+          Press <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
+          {isResult ? ' select' : ' dismiss'}
         </div>
       </div>
     </span>

@@ -11,12 +11,12 @@ import {
   Value,
   isColumnLike,
   FractionValue,
-} from '../../interpreter/Value';
+  compare,
+} from '../../value';
 import { AST } from '../../parser';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec } from '../interfaces';
-import { compare } from '../../interpreter/compare-values';
 import { Context } from '../../infer';
 
 import { simpleExpressionEvaluate } from '../../interpreter/simple-expression-evaluate';
@@ -406,6 +406,10 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   // this is added when we use implicit multiplication instead of '*'
   // there is a separate function because this way we can tell it apart from '*'
   'implicit*': {
+    aliasFor: '*',
+    operatorKind: 'prefix',
+  },
+  for: {
     aliasFor: '*',
     operatorKind: 'prefix',
   },

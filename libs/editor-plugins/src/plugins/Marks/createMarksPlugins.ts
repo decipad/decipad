@@ -1,7 +1,9 @@
+import { MyPlatePlugin } from '@decipad/editor-types';
 import {
   allowsTextStyling,
   getPathContainingSelection,
 } from '@decipad/editor-utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   createBoldPlugin,
   createCodePlugin,
@@ -11,17 +13,9 @@ import {
   createUnderlinePlugin,
   WithRequired,
 } from '@udecode/plate';
-import { MyPlatePlugin } from '@decipad/editor-types';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import {
-  createMagicNumberPlugin,
-  createValueBubblePlugin,
-} from '../MagicNumber';
+import { createMagicNumberPlugin } from '../MagicNumber';
 import { createInlineNumberPlugin } from '../MagicNumber/createInlineNumberPlugin';
-import {
-  createBubblesHotkeysPlugin,
-  createNumberBubblesPlugin,
-} from '../NumberBubblesPlugin';
+import { createSpoilerPlugin } from './createSpoilerPlugin';
 
 export type StrictPlugin = WithRequired<
   MyPlatePlugin,
@@ -71,21 +65,15 @@ const magicNumberPlugin = () =>
     createMagicNumberPlugin() as StrictPlugin
   );
 
+const spoilerPlugin = () =>
+  withHotkeyRestrictedToAllowedBlocks(createSpoilerPlugin() as StrictPlugin);
+
 const valueBubblePlugin = () =>
   !isFlagEnabled('INLINE_BUBBLES')
     ? []
     : [
         withHotkeyRestrictedToAllowedBlocks(
-          createValueBubblePlugin() as StrictPlugin
-        ),
-        withHotkeyRestrictedToAllowedBlocks(
           createInlineNumberPlugin() as StrictPlugin
-        ),
-        withHotkeyRestrictedToAllowedBlocks(
-          createNumberBubblesPlugin() as StrictPlugin
-        ),
-        withHotkeyRestrictedToAllowedBlocks(
-          createBubblesHotkeysPlugin() as StrictPlugin
         ),
       ];
 
@@ -97,5 +85,6 @@ export const createMarksPlugins = (): StrictPlugin[] => [
   strikethroughPlugin(),
   highlightPlugin(),
   magicNumberPlugin(),
+  spoilerPlugin(),
   ...valueBubblePlugin(),
 ];

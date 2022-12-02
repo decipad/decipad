@@ -1,20 +1,22 @@
+import { useEditorStylesContext } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Children, FC, ReactNode } from 'react';
+import { Children, FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { Table } from '..';
+import { Add } from '../../icons';
 import { AddTableRowButton } from '../../molecules';
+import { cssVar, smallScreenQuery } from '../../primitives';
 import { editorLayout } from '../../styles';
+import { tableControlWidth } from '../../styles/table';
+import { Column } from '../../types';
 import {
   AvailableSwatchColor,
   TableStyleContext,
   UserIconKey,
 } from '../../utils';
+import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 import { TableWidth } from '../Table/Table';
-import { smallestDesktop } from '../../primitives';
-import { tableControlWidth } from '../../styles/table';
-import { Column } from '../../types';
-import { Add } from '../../icons';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = '100vw';
@@ -26,14 +28,10 @@ const gutterWidth = '60px';
 const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
 const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
 
-const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
+const scrollRightOffset = `(((100vw - 610px) / 2) + ${tableControlWidth})`;
 
 const wrapperStyles = css({
   margin: '0',
-});
-
-const wrapperInnerStyles = css({
-  width: 'min-content',
 });
 
 const tableCaptionWrapperStyles = css({
@@ -52,14 +50,68 @@ export const tableWrapperStyles = css({
   width: '100vw',
   minWidth: editorLayout.slimBlockWidth,
   overflowX: 'auto',
+  overflowY: 'hidden',
+  scrollbarWidth: 'none',
+  msOverflowStyle: 'none',
   position: 'relative',
   whiteSpace: 'nowrap',
   left: tableControlWidth,
   display: 'flex',
+  '&:hover': {
+    scrollbarWidth: 'inherit',
+    msOverflowStyle: 'inherit',
+    '&::-webkit-scrollbar-thumb': {
+      backgroundColor: cssVar('highlightColor'),
+    },
+  },
+  '&::-webkit-scrollbar': {
+    width: '100px',
+    height: '8px',
+  },
+
+  '&::-webkit-scrollbar-thumb': {
+    width: '3px',
+    height: '3px',
+    backgroundColor: 'transparent',
+    borderRadius: '8px',
+  },
+
+  '&::-webkit-scrollbar-track': {
+    backgroundColor: 'transparent',
+    height: '3px',
+  },
+
+  '&::-webkit-scrollbar-button': {
+    width: `calc((100vw - 580px)/4)`,
+  },
+
+  '&::-ms-scrollbar-thumb': {
+    width: '3px',
+    height: '3px',
+    backgroundColor: cssVar('highlightColor'),
+    borderRadius: '8px',
+  },
+
+  '&::-ms-scrollbar-track': {
+    backgroundColor: 'transparent',
+    height: '3px',
+  },
+
+  '&::-ms-scrollbar-button': {
+    width: `calc((100vw - 580px)/4)`,
+  },
+
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
-    transform: `translateX(-${tableControlWidth})`,
+    transform: `translateX(-40px)`,
     minWidth: '0',
+  },
+});
+
+export const tableScroll = css({
+  paddingRight: `calc(${scrollRightOffset})`,
+  [smallScreenQuery]: {
+    paddingRight: '0px',
   },
 });
 
@@ -69,22 +121,38 @@ export const tableOverflowStyles = css({
   minWidth: `calc(((100vw - 580px) / 2) - ${tableControlWidth})`,
 });
 
+const tableAddColumnButtonWrapperStyles = css({
+  width: '40px',
+  minWidth: '40px',
+  paddingLeft: '8px',
+  position: 'relative',
+  marginLeft: `calc(${scrollRightOffset} *-1)`,
+  [smallScreenQuery]: {
+    marginLeft: '0px',
+  },
+});
+
 const tableAddColumnButtonStyles = css({
   width: '40px',
   minWidth: '40px',
-  backgroundColor: '#F2F4F7',
-  marginLeft: '8px',
+  backgroundColor: cssVar('highlightColor'),
   borderRadius: '8px',
   padding: '8px',
-  '&:hover': {
-    backgroundColor: '#DDE0E5',
-  },
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  visibility: 'hidden',
+});
+
+const mouseOverAddColumnButtonStyles = css({
+  visibility: 'unset',
 });
 
 interface EditorTableProps {
   readonly icon: UserIconKey;
   readonly color: AvailableSwatchColor;
   readonly isCollapsed?: boolean;
+  readonly hideFormulas?: boolean;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
 
@@ -99,6 +167,7 @@ interface EditorTableProps {
   readonly showAllRows?: boolean;
   readonly hiddenRowCount?: number;
   readonly onSetCollapsed?: (collapsed: boolean) => void;
+  readonly onSetHideFormulas?: (isHidden: boolean) => void;
 
   readonly smartRow?: ReactNode;
 }
@@ -112,65 +181,98 @@ export const EditorTable: FC<EditorTableProps> = ({
   icon,
   color,
   isCollapsed,
+  hideFormulas,
   tableWidth,
   isSelectingCell,
   onChangeIcon = noop,
   onChangeColor = noop,
   onSetCollapsed = noop,
+  onSetHideFormulas = noop,
   hiddenRowCount = 0,
   smartRow,
   previewMode,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
 
-  const tableStyleContextValue = {
-    icon,
-    color,
-    isCollapsed,
-    setIcon: onChangeIcon,
-    setColor: onChangeColor,
-    setCollapsed: onSetCollapsed,
-  };
+  const { color: defaultColor } = useEditorStylesContext();
+
+  const tableStyleContextValue = useMemo(
+    () => ({
+      icon,
+      color: color ?? defaultColor,
+      isCollapsed,
+      hideFormulas,
+      setIcon: onChangeIcon,
+      setColor: onChangeColor,
+      setCollapsed: onSetCollapsed,
+      setHideFormulas: onSetHideFormulas,
+    }),
+    [
+      color,
+      defaultColor,
+      icon,
+      isCollapsed,
+      hideFormulas,
+      onChangeColor,
+      onChangeIcon,
+      onSetCollapsed,
+      onSetHideFormulas,
+    ]
+  );
+
+  const [mouseOver, setMouseOver] = useState(false);
+  const onMouseEnter = useCallback(() => setMouseOver(true), []);
+  const onMouseLeave = useCallback(() => setMouseOver(false), []);
+
+  const onAddColumnClick = useMouseEventNoEffect(onAddColumn);
 
   return (
     <TableStyleContext.Provider value={tableStyleContextValue}>
       <div css={wrapperStyles}>
-        <div css={wrapperInnerStyles}>
+        <div>
           {!previewMode && <div css={tableCaptionWrapperStyles}>{caption}</div>}
 
           {!isCollapsed ? (
             <div css={tableWrapperStyles}>
               <div css={tableOverflowStyles} contentEditable={false} />
-              <Table
-                isReadOnly={false}
-                columnCount={columns.length}
-                dropRef={dropRef}
-                tableWidth={tableWidth}
-                isSelectingCell={isSelectingCell}
-                hiddenRowCount={hiddenRowCount}
-                head={thead}
-                body={tbody}
-                foot={
-                  !previewMode && (
-                    <>
-                      {smartRow}
-                      <AddTableRowButton
-                        colSpan={columns.length + 1}
-                        onAddRow={onAddRow}
-                      />
-                    </>
-                  )
-                }
-              ></Table>
-
+              <div css={tableScroll}>
+                <Table
+                  isReadOnly={false}
+                  columnCount={columns.length}
+                  dropRef={dropRef}
+                  tableWidth={tableWidth}
+                  isSelectingCell={isSelectingCell}
+                  hiddenRowCount={hiddenRowCount}
+                  head={thead}
+                  body={tbody}
+                  previewMode={previewMode}
+                  addTable={
+                    <AddTableRowButton
+                      mouseOver={mouseOver}
+                      onAddRow={onAddRow}
+                    />
+                  }
+                  smartRow={smartRow}
+                  onMouseOver={setMouseOver}
+                ></Table>
+              </div>
               {!previewMode && (
-                <button
-                  onClick={onAddColumn}
-                  css={tableAddColumnButtonStyles}
-                  title="Add Column"
+                <div
+                  css={tableAddColumnButtonWrapperStyles}
+                  onMouseEnter={onMouseEnter}
+                  onMouseLeave={onMouseLeave}
                 >
-                  <Add />
-                </button>
+                  <button
+                    onClick={onAddColumnClick}
+                    css={[
+                      tableAddColumnButtonStyles,
+                      mouseOver && mouseOverAddColumnButtonStyles,
+                    ]}
+                    title="Add Column"
+                  >
+                    <Add />
+                  </button>
+                </div>
               )}
             </div>
           ) : null}

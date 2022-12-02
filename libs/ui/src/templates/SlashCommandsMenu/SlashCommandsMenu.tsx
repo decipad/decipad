@@ -5,14 +5,18 @@ import {
   Calculations,
   Callout,
   Chart,
+  CodeBlock,
   DatePicker,
   Divider,
   Heading1,
   Heading2,
   Input,
+  Result,
+  Sketch,
   Slider,
   TableSlash,
-  Result,
+  Toggle,
+  Dropdown,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
 
@@ -56,19 +60,6 @@ const dataItems = [
   },
 ];
 
-const jsEvalCmd = !isFlagEnabled('UNSAFE_JS_EVAL')
-  ? []
-  : [
-      {
-        command: 'eval',
-        title: 'Eval',
-        icon: <Slider />,
-        description: 'Let users to run unsafe code',
-        enabled: true,
-        extraSearchTerms: ['eval', 'fork-bomb', 'shit-bomb'],
-      },
-    ];
-
 const groups = [
   {
     title: 'Numbers',
@@ -86,11 +77,19 @@ const groups = [
         extraSearchTerms: ['input', 'number', 'publish'],
       },
       {
+        command: 'toggle',
+        title: 'Toggle',
+        description: 'A yes/no value you can interact with',
+        icon: <Toggle />,
+        enabled: true,
+        extraSearchTerms: ['switch', 'toggle', 'boolean'],
+      },
+      {
         command: 'datepicker',
         title: 'Date',
         description: 'An interactive date',
         icon: <DatePicker />,
-        enabled: false,
+        enabled: true,
         extraSearchTerms: ['input', 'date', 'calendar', 'publish'],
       },
       {
@@ -109,11 +108,26 @@ const groups = [
         enabled: true,
         extraSearchTerms: ['display', 'result', 'show'],
       },
-      ...jsEvalCmd,
+      {
+        command: 'dropdown',
+        title: 'Dropdown',
+        description: 'Specify and select from a range of values',
+        icon: <Dropdown />,
+        enabled: true,
+        extraSearchTerms: ['dropdown', 'droppy', 'select'],
+      },
+      {
+        command: 'eval',
+        title: 'Javascript',
+        icon: <CodeBlock />,
+        description: 'Let users to run javascript code',
+        enabled: isFlagEnabled('UNSAFE_JS_EVAL'),
+        extraSearchTerms: ['eval', 'javascript', 'js'],
+      },
     ],
   },
   {
-    title: 'Text',
+    title: 'Writing',
     items: [
       {
         command: 'heading1',
@@ -154,6 +168,14 @@ const groups = [
         icon: <Divider />,
         enabled: true,
         extraSearchTerms: ['hr', 'divider', '-'],
+      },
+      {
+        command: 'sketch',
+        title: 'Sketch',
+        icon: <Sketch />,
+        description: 'Express yourself with a drawing',
+        enabled: isFlagEnabled('SKETCH'),
+        extraSearchTerms: ['draw', 'paint'],
       },
     ],
   },

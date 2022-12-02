@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import { Button } from '../../atoms';
-import { orange50, orange700, p16Regular, red50 } from '../../primitives';
+import { cssVar, p16Regular, smallScreenQuery } from '../../primitives';
+import { slimBlockWidth } from '../../styles/editor-layout';
 
 const centeredFlex = css({
   display: 'flex',
@@ -12,7 +13,12 @@ const errorBlock = css(centeredFlex, {
   padding: '16px 24px 16px 24px',
   gap: 8,
   borderRadius: 8,
-  width: 716,
+  width: slimBlockWidth,
+  [smallScreenQuery]: {
+    minWidth: '360px',
+    maxWidth: slimBlockWidth,
+    width: '100%',
+  },
 });
 
 const errorBlockWrapperStyles = css(centeredFlex, {
@@ -21,7 +27,7 @@ const errorBlockWrapperStyles = css(centeredFlex, {
 });
 
 const errorMessageStypes = css(p16Regular, {
-  color: orange700.rgb,
+  color: cssVar('errorBlockColor'),
 });
 
 const errorBlockRowStyles = css(centeredFlex, {
@@ -87,8 +93,8 @@ export const ErrorBlock: React.FC<ErrorBlockProps> = ({
     <div
       css={[
         type === 'warning'
-          ? { backgroundColor: orange50.rgb }
-          : { backgroundColor: red50.rgb },
+          ? { backgroundColor: cssVar('errorBlockWarning') }
+          : { backgroundColor: cssVar('errorBlockError') },
         errorBlock,
       ]}
       contentEditable={false}

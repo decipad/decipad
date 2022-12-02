@@ -3,7 +3,7 @@ import { ComponentProps, FC, Fragment, ReactNode, Ref, useState } from 'react';
 import { ConnectDragSource } from 'react-dnd';
 import { css, SerializedStyles } from '@emotion/react';
 import { BlockDragHandle } from '..';
-import { DropLine, EditorBlock } from '../../atoms';
+import { DropLine, EditorBlock, MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   mouseMovingOverTransitionDelay,
   Opacity,
@@ -12,6 +12,8 @@ import {
 import { blockAlignment, editorLayout } from '../../styles';
 import { NewElementLine } from '../../atoms/NewElementLine/NewElementLine';
 import { slimBlockWidth } from '../../styles/editor-layout';
+import { MenuList } from '../../molecules';
+import { CircularArrow } from '../../icons';
 
 const handleWidth = 16;
 const totalSpaceWithGap = handleWidth + editorLayout.gutterGap;
@@ -21,7 +23,7 @@ export const draggingOpacity: Opacity = 0.4;
 const horizontalDropLineStyle = css({
   position: 'absolute',
   width: '100%',
-  zIndex: 1,
+  zIndex: 2,
 });
 
 // This positioning puts the dropLine in line with the NewElementLine.
@@ -33,7 +35,7 @@ const verticalDropLineStyle = css({
   width: 'auto',
   height: '100%',
   top: 0,
-  zIndex: 1,
+  zIndex: 2,
 });
 const leftDropLineStyle = css({ left: `-6px` });
 const rightDropLineStyle = css({ right: '-6px' });
@@ -67,7 +69,12 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly onCopyHref?: () => void;
   readonly showLine?: boolean;
 
+  readonly onTurnInto?: (value: string) => void;
+  readonly turnInto?: { title: string; value: string }[];
+
   readonly children: ReactNode;
+
+  readonly disableDrag?: boolean;
 }
 export const DraggableBlock = ({
   isSelected = false,
@@ -89,8 +96,13 @@ export const DraggableBlock = ({
   onShowHide,
   onCopyHref,
 
+  onTurnInto,
+  turnInto,
+
   blockKind,
   children,
+
+  disableDrag = false,
 
   ...props
 }: DraggableBlockProps): ReturnType<FC> => {
@@ -162,17 +174,39 @@ export const DraggableBlock = ({
             draggableCss,
           ]}
         >
-          <BlockDragHandle
-            menuOpen={menuOpen}
-            isHidden={isHidden}
-            onChangeMenuOpen={setMenuOpen}
-            onPlus={onPlus}
-            onDelete={onDelete}
-            onDuplicate={onDuplicate}
-            onShowHide={onShowHide}
-            showEyeLabel={showEyeLabel}
-            onCopyHref={onCopyHref}
-          />
+          {!disableDrag && (
+            <BlockDragHandle
+              menuOpen={menuOpen}
+              isHidden={isHidden}
+              onChangeMenuOpen={setMenuOpen}
+              onPlus={onPlus}
+              onDelete={onDelete}
+              onDuplicate={onDuplicate}
+              onShowHide={onShowHide}
+              showEyeLabel={showEyeLabel}
+              showAddBlock={!isHidden}
+              onCopyHref={onCopyHref}
+            >
+              {turnInto != null && turnInto.length > 0 && (
+                <MenuList
+                  itemTrigger={
+                    <TriggerMenuItem icon={<CircularArrow />}>
+                      Turn into
+                    </TriggerMenuItem>
+                  }
+                >
+                  {turnInto.map((option) => (
+                    <MenuItem
+                      key={option.value}
+                      onSelect={() => onTurnInto?.(option.value)}
+                    >
+                      {option.title}
+                    </MenuItem>
+                  ))}
+                </MenuList>
+              )}
+            </BlockDragHandle>
+          )}
         </div>
         <div
           css={[

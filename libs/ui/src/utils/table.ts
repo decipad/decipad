@@ -4,7 +4,7 @@ import type {
   CellValueType,
   TableCellType,
 } from '@decipad/editor-types';
-import { createContext, FunctionComponent } from 'react';
+import { createContext, FunctionComponent, ElementType } from 'react';
 import {
   All,
   Calendar,
@@ -13,7 +13,6 @@ import {
   DollarCircle,
   Formula,
   Number,
-  QuestionMark,
   Text,
   Warning,
 } from '../icons';
@@ -26,7 +25,7 @@ const isCurrencyUnit = (unit: Unit[] | null | undefined): boolean =>
 export function getTypeIcon(
   type: CellValueType,
   onExpressionEditor = false
-): FunctionComponent {
+): FunctionComponent | ElementType {
   switch (type.kind) {
     case 'date':
       return Calendar;
@@ -43,7 +42,7 @@ export function getTypeIcon(
     case 'series':
       return Calendar; // only calendar for now
     case 'anything':
-      return onExpressionEditor ? Code : QuestionMark;
+      return onExpressionEditor ? Code : 'span';
     case 'type-error':
       return Warning;
     default:
@@ -89,6 +88,7 @@ export function toTableHeaderType(
     case 'number':
     case 'string':
     case 'date':
+    case 'boolean':
       return type;
     default:
       return undefined;
@@ -97,20 +97,23 @@ export function toTableHeaderType(
 
 interface TableStyleContextValue {
   readonly icon: UserIconKey;
-  readonly color: AvailableSwatchColor;
+  readonly color?: AvailableSwatchColor;
   readonly isCollapsed?: boolean;
+  readonly hideFormulas?: boolean;
 
   readonly setIcon: (newIcon: UserIconKey) => void;
   readonly setColor: (newColor: AvailableSwatchColor) => void;
   readonly setCollapsed?: (collapsed: boolean) => void;
+  readonly setHideFormulas?: (isHidden: boolean) => void;
 
   readonly hideAddDataViewButton?: boolean;
 }
 export const TableStyleContext = createContext<TableStyleContextValue>({
   icon: 'Table',
-  color: 'Catskill',
+  color: undefined,
   hideAddDataViewButton: false,
   isCollapsed: false,
+  hideFormulas: false,
   setIcon: () => {
     throw new Error('No way to change the icon provided');
   },
@@ -119,5 +122,8 @@ export const TableStyleContext = createContext<TableStyleContextValue>({
   },
   setCollapsed: () => {
     throw new Error('No way to set collapsed');
+  },
+  setHideFormulas: () => {
+    throw new Error('No way to set hide formulas');
   },
 });

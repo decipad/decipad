@@ -1,9 +1,11 @@
 import { css } from '@emotion/react';
-import { useCallback, useState } from 'react';
+import { ReactNode, useCallback, useState } from 'react';
 import { MenuItem } from '../../atoms';
 import { Caret } from '../../icons';
 import { MenuList } from '../../molecules';
 import { p12Regular } from '../../primitives';
+import { hideOnPrint } from '../../styles/editor-layout';
+import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
 const selectWrapperStyles = css({
   position: 'relative',
@@ -18,6 +20,11 @@ const itemStyles = css(p12Regular, {
   whiteSpace: 'nowrap',
 });
 
+const selectButtonStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+});
+
 const triggerStyles = css({
   display: 'grid',
   alignItems: 'center',
@@ -29,6 +36,7 @@ interface SelectProps<T extends string> {
   caretColor?: 'weak' | 'normal';
   options: T[];
   value?: T;
+  label?: ReactNode;
   onChange: (newSelected: T | undefined) => void;
   clear?: boolean;
 }
@@ -37,13 +45,16 @@ export function Select<T extends string>({
   options,
   value,
   onChange,
+  label,
   caretColor = 'normal',
   clear = false,
 }: SelectProps<T>) {
   const [opened, setOpened] = useState(false);
-  const onTriggerClick = useCallback(() => {
-    setOpened(!opened);
-  }, [opened]);
+  const onTriggerClick = useMouseEventNoEffect(
+    useCallback(() => {
+      setOpened((o) => !o);
+    }, [])
+  );
   return (
     <div css={selectWrapperStyles}>
       <div css={menuListWrapperStyles}>
@@ -53,8 +64,17 @@ export function Select<T extends string>({
           open={opened}
           onChangeOpen={setOpened}
           trigger={
-            <button css={triggerStyles} onClick={onTriggerClick}>
-              <Caret color={caretColor} variant="down" />
+            <button
+              css={[
+                selectButtonStyles,
+                label === 'Calculate' ? hideOnPrint : null,
+              ]}
+              onClick={onTriggerClick}
+            >
+              {label}
+              <span css={[triggerStyles, hideOnPrint]}>
+                <Caret color={caretColor} variant="down" />
+              </span>
             </button>
           }
         >
@@ -65,7 +85,7 @@ export function Select<T extends string>({
               key="clear"
               onSelect={() => onChange(undefined)}
             >
-              <span css={itemStyles}>- clear -</span>
+              <span css={itemStyles}>Reset</span>
             </MenuItem>
           )}
           {options.map((text, index) => (

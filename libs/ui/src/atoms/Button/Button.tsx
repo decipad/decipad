@@ -1,9 +1,9 @@
-import { noop } from '@decipad/utils';
 import { css, CSSObject } from '@emotion/react';
+import { ReactNode } from 'react';
 import {
   offBlack,
   brand500,
-  p13SemiBold,
+  p13Bold,
   transparency,
   white,
   setCssVar,
@@ -21,9 +21,10 @@ import {
   orange800,
   orange300,
 } from '../../primitives';
-import { Anchor, TextChildren } from '../../utils';
+import { Anchor } from '../../utils';
+import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
-const styles = css(p13SemiBold, {
+const styles = css(p13Bold, {
   flexGrow: 1,
 
   display: 'flex',
@@ -151,7 +152,7 @@ type ButtonProps = {
     | 'darkDanger'
     | 'darkWarning'
     | 'darkWarningText';
-  readonly children: TextChildren;
+  readonly children: ReactNode;
   readonly disabled?: boolean;
   readonly size?: 'normal' | 'extraSlim' | 'extraLarge';
 
@@ -167,9 +168,11 @@ export const Button = ({
   disabled = false,
 
   children,
-  onClick = noop,
+  onClick,
   href,
 }: ButtonProps): ReturnType<React.FC> => {
+  const onButtonClick = useMouseEventNoEffect(onClick);
+
   return href ? (
     <Anchor
       href={disabled ? '' : href}
@@ -193,7 +196,7 @@ export const Button = ({
         sizeStyles[size],
         disabled ? disabledStyles : enabledStyles,
       ])}
-      onClick={onClick}
+      onClick={submit ? onClick : onButtonClick}
     >
       {children}
     </button>

@@ -75,7 +75,6 @@ const powHandler = (d, _l, reject) => {
 expression    -> tiered                                 {% id %}
 expression    -> match                                  {% id %}
 expression    -> overExp                                {% id %}
-expression    -> fetchData                              {% id %}
 
 overExp       -> asExp                                  {% id %}
 overExp       -> overExp _ "over" _ genericIdentifier   {%
@@ -248,7 +247,7 @@ eqDiffOperator     -> ("==" | "!=")                     {% simpleOperator %}
 cmpOperator        -> (">" | "<" | "<=" | ">=")         {% simpleOperator %}
 smoothOperator     -> ("smooth")                        {% simpleOperator %}
 additiveOperator   -> ("-" | "+")                       {% simpleOperator %}
-divMulOperator     -> ("*" | "/" | "per" | "contains")  {% simpleOperator %}
+divMulOperator     -> ("for" | "*" | "/" | "per" | "contains")  {% simpleOperator %}
 divMulOperator     -> __ ("mod" | "modulo")             {%
                                                         (d) => {
                                                           return addArrayLoc({ name: 'mod' }, d)

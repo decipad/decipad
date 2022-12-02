@@ -1,10 +1,10 @@
 import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
 import {
+  DEPRECATED_ELEMENT_CODE_BLOCK,
+  DEPRECATED_ELEMENT_TABLE_INPUT,
   ElementKind,
   ELEMENT_BLOCKQUOTE,
-  ELEMENT_BUBBLE,
   ELEMENT_CALLOUT,
-  DEPRECATED_ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_COLUMNS,
   ELEMENT_EVAL,
@@ -23,7 +23,6 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
   ELEMENT_TABLE,
-  DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
   EvalElement,
   InteractiveElement,
@@ -35,31 +34,36 @@ import {
   DataViewHeaderRowElement,
 } from './data-view';
 import {
-  ELEMENT_LIVE_CONNECTION,
-  ELEMENT_IMPORT,
   ELEMENT_DATA_VIEW,
-  ELEMENT_VARIABLE_DEF,
+  ELEMENT_DRAW,
+  ELEMENT_IMPORT,
+  ELEMENT_LIVE_CONNECTION,
   ELEMENT_SMART_REF,
+  ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
 import {
   CaptionElement,
   DisplayElement,
+  DropdownElement,
   ExpressionElement,
   LiveConnectionVarNameElement,
   SliderElement,
   VariableDefinitionElement,
 } from './interactive-elements';
 import {
+  DeprecatedTableInputElement,
   TableCaptionElement,
   TableCellElement,
   TableColumnFormulaElement,
   TableElement,
   TableHeaderElement,
   TableHeaderRowElement,
-  DeprecatedTableInputElement,
   TableRowElement,
   TableVariableNameElement,
 } from './table';
+import { DrawElement, DrawElements, DrawElementDescendant } from './draw';
+
+export type { DrawElement, DrawElements, DrawElementDescendant };
 
 // Defining specific elements
 
@@ -117,6 +121,7 @@ export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
 export interface CodeLineElement extends BaseElement {
   type: typeof ELEMENT_CODE_LINE;
   children: Array<PlainText | SmartRefElement>;
+  isUnpinned?: boolean;
 }
 export interface DeprecatedCodeBlockElement extends BaseElement {
   type: typeof DEPRECATED_ELEMENT_CODE_BLOCK;
@@ -151,23 +156,10 @@ export interface LinkElement extends BaseElement {
   url: string;
 }
 
-export interface BubbleFormula {
-  name: string;
-  expression: string;
-}
-
-export interface BubbleElement extends BaseElement {
-  type: typeof ELEMENT_BUBBLE;
-  opened?: boolean;
-  formula: BubbleFormula;
-  children: [EmptyText];
-}
-
 export interface InlineNumberElement extends BaseElement {
   type: typeof ELEMENT_INLINE_NUMBER;
-  name: string;
-  children: [PlainText];
-  allowEditingName?: boolean;
+  blockId: string;
+  children: [EmptyText];
 }
 
 export interface SmartRefElement extends BaseElement {
@@ -208,6 +200,7 @@ export type BlockElement =
   // Media
   | ImageElement
   | MediaEmbedElement
+  | DrawElement
   // Code
   | DeprecatedCodeBlockElement
   | CodeLineElement
@@ -237,13 +230,12 @@ export type BlockElement =
   | DataViewElement
   | DataViewHeaderRowElement
   | DataViewHeader
-  | TableColumnFormulaElement;
+  | DropdownElement
+  | TableColumnFormulaElement
+  // Draw Elements
+  | DrawElementDescendant;
 
-type InlineElement =
-  | LinkElement
-  | BubbleElement
-  | InlineNumberElement
-  | SmartRefElement;
+type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 
 export type MyValue = [
   H1Element,
@@ -253,7 +245,6 @@ export type MyValue = [
     | H3Element
     | ParagraphElement
     | BlockquoteElement
-    | BubbleElement
     | InlineNumberElement
     | SmartRefElement
     | CalloutElement
@@ -262,6 +253,7 @@ export type MyValue = [
     | EvalElement
     | ImageElement
     | MediaEmbedElement
+    | DrawElement
     | CodeLineElement
     | DeprecatedCodeBlockElement
     | UnorderedListElement
@@ -306,4 +298,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_VARIABLE_DEF,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_IMPORT,
+  ELEMENT_DRAW,
 ];

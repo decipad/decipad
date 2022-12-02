@@ -1,17 +1,36 @@
 export type Flag =
   | 'INPUT_COPY'
   | 'INLINE_BUBBLES'
-  | 'EXPR_REFS'
+  | 'SHADOW_CODE_LINES'
   | 'UNSAFE_JS_EVAL'
+  | 'SKETCH'
   | 'COPY_HREF'
   | 'PERSISTENT_EXAMPLE'
   | 'DATA_VIEW'
+  | 'EXPR_REFS'
+  | 'ONBOARDING_CHECKLIST'
+  | 'COLOR_SIDEBAR'
+  | 'DASHBOARD_STATUS'
   | 'FEATURE_REQUEST';
 
 export type Flags = Partial<Record<Flag, boolean>>;
+
+const queryStringFlags: Flag[] = ['SHADOW_CODE_LINES'];
+
+const getQueryStringOverrides = (): Flags => {
+  const flags: Flags = {};
+  const search = 'location' in globalThis ? globalThis.location.search : '';
+  const params = new URLSearchParams(search);
+
+  for (const key of queryStringFlags) {
+    flags[key] = params.get(key) === 'true';
+  }
+
+  return flags;
+};
+
 let overrides: Flags = {
-  // flags already live in prod are set to true here
-  // can also be used to manually disable a flag in development by setting to false
+  ...getQueryStringOverrides(),
 };
 
 const envDefaults: Record<string, boolean> = {

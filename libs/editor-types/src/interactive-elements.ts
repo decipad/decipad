@@ -12,6 +12,7 @@ import {
 import {
   ELEMENT_CAPTION,
   ELEMENT_DISPLAY,
+  ELEMENT_DROPDOWN,
   ELEMENT_EXPRESSION,
   ELEMENT_IMPORT,
   ELEMENT_LIVE_CONNECTION,
@@ -125,6 +126,12 @@ export interface DisplayElement extends BaseElement {
   children: [EmptyText];
 }
 
+export interface DropdownElement extends BaseElement {
+  type: typeof ELEMENT_DROPDOWN;
+  options: Array<string>;
+  children: [PlainText];
+}
+
 export interface SliderElement extends BaseElement {
   type: typeof ELEMENT_SLIDER;
   max: string;
@@ -134,8 +141,17 @@ export interface SliderElement extends BaseElement {
   children: [EmptyText];
 }
 
-export interface VariableBaseElement<V extends string, T extends BlockElement[]>
-  extends BaseElement {
+export type ElementVariants =
+  | 'expression'
+  | 'toggle'
+  | 'date'
+  | 'slider'
+  | 'dropdown'
+  | 'display';
+export interface VariableBaseElement<
+  V extends ElementVariants,
+  T extends BlockElement[]
+> extends BaseElement {
   type: typeof ELEMENT_VARIABLE_DEF;
   variant: V;
   children: [CaptionElement, ...T];
@@ -147,13 +163,31 @@ export type VariableExpressionElement = VariableBaseElement<
   [ExpressionElement]
 >;
 
+export type VariableToggleElement = VariableBaseElement<
+  'toggle',
+  [ExpressionElement]
+>;
+
+export type VariableDateElement = VariableBaseElement<
+  'date',
+  [ExpressionElement]
+>;
+
+export type VariableDropdownElement = VariableBaseElement<
+  'dropdown',
+  [DropdownElement]
+>;
+
 export type VariableSliderElement = VariableBaseElement<
   'slider',
   [ExpressionElement, SliderElement]
 >;
 
 export type VariableDefinitionElement =
+  | VariableToggleElement
+  | VariableDateElement
   | VariableExpressionElement
+  | VariableDropdownElement
   | VariableSliderElement;
 
 export type InteractiveElement =

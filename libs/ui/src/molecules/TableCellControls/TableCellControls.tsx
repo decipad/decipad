@@ -4,14 +4,13 @@ import { forwardRef, useState } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
 import { DragHandle, Trash } from '../../icons/index';
 import {
-  cssVar,
-  setCssVar,
   mouseMovingOverTransitionDelay,
-  p12Bold,
+  p12Medium,
   p12Regular,
   shortAnimationDuration,
 } from '../../primitives';
 import { editorLayout } from '../../styles';
+import { importTableDragHandleStyles } from '../../styles/table';
 import { MenuList } from '../MenuList/MenuList';
 
 export interface TableCellControlsProps {
@@ -37,18 +36,6 @@ const gridStyles = once(() =>
   })
 );
 
-const dragHandleStyles = css({
-  gridArea: 'handle',
-  cursor: 'grab',
-  width: '16px',
-  borderRadius: '2px',
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-
-  ':hover': {
-    background: cssVar('highlightColor'),
-  },
-});
-
 export const TableCellControls = forwardRef<
   HTMLTableHeaderCellElement,
   TableCellControlsProps
@@ -63,7 +50,7 @@ export const TableCellControls = forwardRef<
   };
 
   const menuButton = (
-    <button onClick={() => handleMenuClick()} css={dragHandleStyles}>
+    <button onClick={() => handleMenuClick()} css={importTableDragHandleStyles}>
       <DragHandle />
     </button>
   );
@@ -79,7 +66,6 @@ export const TableCellControls = forwardRef<
         },
         transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
         verticalAlign: 'middle',
-        paddingRight: '6px',
       }}
     >
       {!readOnly ? (
@@ -97,7 +83,7 @@ export const TableCellControls = forwardRef<
                 onSelect={() => onRemove()}
                 selected={false}
               >
-                Delete
+                Delete row
               </MenuItem>
             ) : null}
           </MenuList>
@@ -109,9 +95,9 @@ export const TableCellControls = forwardRef<
                 textAlign: 'center',
               })}
             >
-              <strong css={css(p12Bold)}>Drag</strong> to move
+              <strong css={css(p12Medium)}>Drag</strong> to move
               <br />
-              <strong css={css(p12Bold)}>Click</strong> for options
+              <strong css={css(p12Medium)}>Click</strong> for options
             </span>
           </Tooltip>
         </div>

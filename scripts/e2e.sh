@@ -21,4 +21,12 @@ fi
 
 services_setup
 
-nx e2e client-e2e --skip-nx-cache $@ || nx e2e client-e2e --skip-nx-cache $@ || nx e2e client-e2e --skip-nx-cache $@
+echo "running E2E tests and snapshots..."
+cd apps/e2e
+if [ -n "${CI:-}" ]; then
+  npx percy exec -- npx playwright test --retries=3
+else
+  npx playwright test --retries=3
+fi
+
+services_teardown

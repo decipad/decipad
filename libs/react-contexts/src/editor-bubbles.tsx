@@ -1,22 +1,28 @@
 import { createContext, useContext } from 'react';
-import { Result } from '@decipad/computer';
-import { BubbleFormula } from '@decipad/editor-types';
 
-export type EditingBubble = {
-  blockId: string;
-  formula: BubbleFormula;
-  deleteBubble(): void;
-  updateValue(newFormula: BubbleFormula): void;
+export type ShadowCalcReference = {
+  numberId: string;
+  codeLineId: string;
+};
+
+export type ShadowCalcPortal = {
+  element: HTMLElement;
+  offsetY: number;
 };
 
 export type EditorBubblesContextValue = Readonly<{
-  editing?: EditingBubble;
-  codeResult?: Result.Result;
-  setEditing(bubble?: EditingBubble): void;
+  editing?: ShadowCalcReference;
+  portal?: ShadowCalcPortal;
+
+  setPortal(portal: ShadowCalcPortal): void;
+  openEditor(params: ShadowCalcReference): void;
+  closeEditor(codeLineId?: string): void;
 }>;
 
 const defaultValue: EditorBubblesContextValue = {
-  setEditing() {},
+  setPortal() {},
+  openEditor() {},
+  closeEditor() {},
 };
 
 export const EditorBubblesContext =

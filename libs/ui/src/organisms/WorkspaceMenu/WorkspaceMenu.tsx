@@ -30,15 +30,20 @@ interface WorkspaceMenuProps {
   readonly Heading: 'h1';
 
   readonly activeWorkspace: ComponentProps<typeof WorkspaceItem>;
-  readonly otherWorkspaces: ReadonlyArray<ComponentProps<typeof WorkspaceItem>>;
+  readonly allWorkspaces: ReadonlyArray<ComponentProps<typeof WorkspaceItem>>;
   readonly onCreateWorkspace?: () => void;
+  readonly onEditWorkspace?: ComponentProps<
+    typeof WorkspaceItem
+  >['onClickEdit'];
+  readonly onClickWorkspace?: (id: string) => void;
 }
 
 export const WorkspaceMenu = ({
   Heading,
   activeWorkspace,
-  otherWorkspaces,
+  allWorkspaces,
   onCreateWorkspace = noop,
+  onEditWorkspace = noop,
 }: WorkspaceMenuProps): ReturnType<FC> => {
   return (
     <nav css={styles}>
@@ -48,13 +53,17 @@ export const WorkspaceMenu = ({
           <Create />
         </IconButton>
       </div>
-      <WorkspaceItem {...activeWorkspace} />
-      {otherWorkspaces.length ? (
+      <WorkspaceItem {...activeWorkspace} onClickEdit={onEditWorkspace} />
+      {allWorkspaces.length ? (
         <>
           <Divider />
           <NavigationList>
-            {otherWorkspaces.map((workspace) => (
-              <WorkspaceItem key={workspace.id} {...workspace} />
+            {allWorkspaces.map((workspace) => (
+              <WorkspaceItem
+                key={workspace.id}
+                onClickEdit={onEditWorkspace}
+                {...workspace}
+              />
             ))}
           </NavigationList>
         </>

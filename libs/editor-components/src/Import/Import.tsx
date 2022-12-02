@@ -17,6 +17,8 @@ import { formatError } from '@decipad/format';
 import { DraggableBlock } from '../block-management';
 import { importTable } from './importTable';
 
+const MAX_IMPORT_CELL_COUNT = 300;
+
 export const Import: PlateComponent = ({ attributes, element }) => {
   assertElementType(element, ELEMENT_IMPORT);
 
@@ -34,9 +36,22 @@ export const Import: PlateComponent = ({ attributes, element }) => {
       if (!fetched && !fetching) {
         setFetching(true);
         try {
-          setResult(
-            await tryImport(computer, new URL(element.url), element.source)
+          const imported = await tryImport(
+            computer,
+            new URL(element.url),
+            element.source,
+            {
+              maxCellCount: MAX_IMPORT_CELL_COUNT,
+            }
           );
+          if (imported.length > 0) {
+            setError(undefined);
+            setResult(imported[0]);
+          } else {
+            setError(`Could not load from ${element.url}`);
+          }
+          const firstImported = imported[0];
+          setResult(firstImported);
         } catch (err) {
           console.error('Error caught while importing', err);
           setError((err as Error).message);
@@ -53,12 +68,11 @@ export const Import: PlateComponent = ({ attributes, element }) => {
       const computerResult = result.result;
       if (computerResult?.type.kind === 'type-error') {
         setError(formatError('en-US', computerResult.type.errorCause));
-      }
-      if (computerResult?.type.kind !== 'table') {
+      } else if (computerResult?.type.kind !== 'table') {
         setError('Expected result to be a table');
         return;
       }
-      if (path && computerResult) {
+      if (path && computerResult && computerResult.type.kind === 'table') {
         try {
           const insertPath = requirePathBelowBlock(editor, path);
           withoutNormalizing(editor, () => {

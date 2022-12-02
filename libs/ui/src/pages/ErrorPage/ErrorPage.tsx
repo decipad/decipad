@@ -4,12 +4,10 @@ import { Button } from '../../atoms';
 import { gridTile } from '../../images';
 import {
   banner,
-  offBlack,
-  grey200,
-  grey400,
-  grey50,
+  cssVar,
   largestDesktop,
   lavender000,
+  offBlack,
   p16Regular,
   p18Regular,
   setCssVar,
@@ -25,32 +23,28 @@ const styles = css({
   justifyItems: 'center',
   textAlign: 'center',
 
-  background: `
-    radial-gradient(
-      ellipse at center,
-      ${grey50.rgb} 0%,
-      transparent 100%
-    ),
-    center repeat url(${gridTile}),
-    linear-gradient(
-      180deg, ${grey50.rgb} 30.41%, ${grey200.rgb} 90.69%
-    )
-  `,
+  position: 'absolute',
+  zIndex: 1000,
+  minWidth: '100%',
+  minHeight: '100vh',
+  left: 0,
+  right: 0,
+  top: 0,
+
+  background: `no-repeat bottom url(${gridTile})`,
 });
 
-// TODO no dark mode on this page atm
 const headingStyles = css(banner, setCssVar('currentTextColor', offBlack.rgb));
 const subHeadingStyles = css(
   p18Regular,
-  setCssVar('currentTextColor', lavender000.rgb),
-  { paddingTop: '20px' }
+  setCssVar('currentTextColor', lavender000.rgb)
 );
 const errorCodeStyles = css(
   p16Regular,
-  setCssVar('currentTextColor', grey400.rgb),
+  setCssVar('currentTextColor', cssVar('weakerTextColor')),
   { paddingTop: '8px' }
 );
-const buttonStyles = css({ paddingTop: '36px' });
+const buttonStyles = css({ paddingTop: '24px' });
 
 const message = (errorCode: ErrorPageProps['wellKnown']): string => {
   switch (errorCode) {

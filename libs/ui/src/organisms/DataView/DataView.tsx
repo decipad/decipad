@@ -1,14 +1,14 @@
-import { Children, FC, ReactNode } from 'react';
-import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
+import { css } from '@emotion/react';
+import { Children, FC, ReactNode } from 'react';
+import { VariableNameSelector } from '../../molecules';
+import { p14Regular, smallScreenQuery } from '../../primitives';
+import { editorLayout } from '../../styles';
 import {
   AvailableSwatchColor,
   TableStyleContext,
   UserIconKey,
 } from '../../utils';
-import { VariableNameSelector } from '../../molecules';
-import { p14Regular, smallestDesktop } from '../../primitives';
-import { editorLayout } from '../../styles';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = '100vw';
@@ -20,13 +20,10 @@ const gutterWidth = '60px';
 const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
 const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
 
-const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
-
 const tableCaptionWrapperStyles = css({
   width: '100%',
   minWidth: editorLayout.slimBlockWidth,
   maxWidth: restWidthBlock,
-  overflowX: 'scroll',
   display: 'inline-block',
   [smallScreenQuery]: {
     maxWidth: `calc(100vw - ${gutterWidth})`,
@@ -67,7 +64,7 @@ interface DataViewProps {
   readonly availableVariableNames: string[];
   readonly variableName: string;
   readonly icon: UserIconKey;
-  readonly color: AvailableSwatchColor;
+  readonly color?: AvailableSwatchColor;
   readonly onChangeVariableName?: (varName: string) => void;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
@@ -92,7 +89,7 @@ export const DataView: FC<DataViewProps> = ({
       <TableStyleContext.Provider
         value={{
           icon,
-          color,
+          color: color as AvailableSwatchColor,
           setIcon: onChangeIcon,
           setColor: onChangeColor,
           hideAddDataViewButton: true,

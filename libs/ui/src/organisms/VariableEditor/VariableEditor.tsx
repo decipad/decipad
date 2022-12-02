@@ -1,20 +1,21 @@
-import { css } from '@emotion/react';
-import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { CellValueType } from '@decipad/editor-types';
+import { css } from '@emotion/react';
 import { noop } from 'lodash';
+import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { useSelected } from 'slate-react';
-import { CellEditor } from '../../molecules';
+import { VariableEditorMenu } from '..';
 import { Ellipsis, Virus } from '../../icons';
+import { CellEditor } from '../../molecules';
 import {
-  offBlack,
   cssVar,
   grey300,
   grey700,
+  offBlack,
   setCssVar,
+  smallScreenQuery,
   transparency,
   white,
 } from '../../primitives';
-import { VariableEditorMenu } from '..';
 import { AvailableSwatchColor, baseSwatches, getTypeIcon } from '../../utils';
 
 const leftBarSize = 6;
@@ -42,7 +43,7 @@ const wrapperStyles = ({ variant }: Variant, color: string) =>
      -${leftBarSize}px 0px ${color}`,
     marginLeft: `${leftBarSize}px`,
 
-    maxWidth: `324px`,
+    maxWidth: `262px`,
     minWidth: '175px',
     width: '100%',
   });
@@ -50,8 +51,8 @@ const wrapperStyles = ({ variant }: Variant, color: string) =>
 const widgetWrapperStyles = css({
   alignItems: 'center',
   display: 'grid',
-  gap: '4px',
-  padding: '8px',
+  gap: '8px',
+  padding: '8px 8px 16px',
 });
 
 const headerWrapperStyles = css({
@@ -73,6 +74,11 @@ const iconWrapperStyles = ({ variant }: Variant) =>
       top: 0,
       right: 0,
     }),
+
+    [smallScreenQuery]: {
+      height: '16px',
+      width: '16px',
+    },
   });
 
 const buttonWrapperStyles = ({ variant }: Variant) =>
@@ -143,6 +149,7 @@ export const VariableEditor = ({
   ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
+
   const Icon = useMemo(
     () => (type && getTypeIcon(type, true)) ?? Virus,
     [type]
@@ -207,14 +214,16 @@ export const VariableEditor = ({
             </div>
           </>
         </div>
-        {menuProps.variant !== 'display' && (
+        {menuProps.variant !== 'display' && childrenArray.length > 1 && (
           <CellEditor
             type={type}
             value={value}
             onChangeValue={onChangeValue}
             focused={selected}
           >
-            {childrenArray.slice(1)}
+            <div css={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              {childrenArray.slice(1)}
+            </div>
           </CellEditor>
         )}
       </div>

@@ -9,7 +9,7 @@ import {
   fromJS,
   getColumnLike,
   ValueTransforms,
-} from '../../interpreter/Value';
+} from '../../value';
 import { SwappedHypercube, ConcatenatedColumn } from '../../lazy';
 import { Type, build as t } from '../../type';
 import { getInstanceof } from '../../utils';
@@ -167,7 +167,6 @@ export const listOperators: Record<string, BuiltinSpec> = {
         columnName.isScalar('string')
       ).mapType(() =>
         t.table({
-          length: 'unknown',
           columnNames: getDefined(table.columnNames),
           columnTypes: getDefined(table.columnTypes),
         })
