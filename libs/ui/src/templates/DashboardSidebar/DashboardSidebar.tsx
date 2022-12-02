@@ -1,5 +1,6 @@
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
+import { ComponentProps, FC, useCallback, useState } from 'react';
 import { ThemePicker } from '../../atoms';
 import { AccountAvatar } from '../../molecules';
 
@@ -11,7 +12,6 @@ import {
 } from '../../organisms';
 import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard } from '../../styles';
-import { ALLOW_DARK_THEME_LOCAL_STORAGE_KEY } from '../../utils';
 
 type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
@@ -27,14 +27,7 @@ export const DashboardSidebar = ({
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
   const [menuOpen, setMenuOpen] = useState(false);
-
-  // fix me, i need to understand the decorator code
-  const currentThemeIsDark =
-    localStorage.getItem(ALLOW_DARK_THEME_LOCAL_STORAGE_KEY) === 'true';
-  const [darkMode, setDarkMode] = useState(currentThemeIsDark);
-  useEffect(() => {
-    localStorage.setItem(ALLOW_DARK_THEME_LOCAL_STORAGE_KEY, String(darkMode));
-  }, [darkMode]);
+  const [darkTheme, setDarkTheme] = useThemeFromStore();
 
   const toggleMenuOpen = useCallback(() => setMenuOpen((o) => !o), []);
   return (
@@ -53,8 +46,8 @@ export const DashboardSidebar = ({
               }}
             >
               <ThemePicker
-                active={darkMode}
-                onChange={setDarkMode}
+                active={darkTheme}
+                onChange={setDarkTheme}
                 ariaRoleDescription={'theme picker'}
               ></ThemePicker>
               <AccountAvatar
