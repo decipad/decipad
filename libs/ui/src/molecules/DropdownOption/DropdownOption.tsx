@@ -30,14 +30,12 @@ const inputOptionStyles = css(p13Medium, {
 });
 
 interface DropdownAddOptionProps {
-  readonly show: boolean;
   readonly value: string;
   readonly error?: boolean;
   readonly setValue: (a: string) => void;
 }
 
 export const DropdownOption = ({
-  show,
   value,
   setValue,
   error = false,
@@ -49,12 +47,7 @@ export const DropdownOption = ({
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder="Type here"
-        css={[
-          inputOptionStyles,
-          !show && {
-            display: 'none',
-          },
-        ]}
+        css={inputOptionStyles}
       />
       {error && (
         <Tooltip

@@ -84,9 +84,7 @@ export const SelectItem: FC<SelectItemProps> = ({
   useWindowListener('keydown', keydown, true);
 
   if (editing) {
-    return (
-      <DropdownOption show={true} value={newValue} setValue={setNewValue} />
-    );
+    return <DropdownOption value={newValue} setValue={setNewValue} />;
   }
 
   return (

@@ -174,11 +174,10 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
             editOption={editOptions}
           />
         ))}
-        {!isReadOnly && (
+        {!isReadOnly && showInput && (
           <DropdownOption
             value={inputValue}
             setValue={setInputValue}
-            show={showInput}
             error={error}
           />
         )}
