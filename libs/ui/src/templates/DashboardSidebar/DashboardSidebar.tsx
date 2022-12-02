@@ -1,3 +1,4 @@
+import { useActiveElement } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useState } from 'react';
 import { AccountAvatar } from '../../molecules';
@@ -24,8 +25,8 @@ export const DashboardSidebar = ({
   onOpenSettings,
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const toggleMenuOpen = useCallback(() => setMenuOpen((o) => !o), []);
+  const { ref, isActive, setIsActive } = useActiveElement(false);
+
   return (
     <div css={dashboardMainSidebarStyles} onPointerEnter={onPointerEnter}>
       <div css={workspaceSwitcherStyles}>
@@ -33,13 +34,16 @@ export const DashboardSidebar = ({
           <WorkspaceSelector {...props}></WorkspaceSelector>
           <div css={themeSwitcherAndConfigStyles}>
             <div>
-              <AccountAvatar
-                menuOpen={menuOpen}
-                name={name}
-                onClick={toggleMenuOpen}
-              />
-              {menuOpen && (
+              <div ref={ref}>
+                <AccountAvatar
+                  menuOpen={isActive}
+                  name={name}
+                  onClick={() => setIsActive(!isActive)}
+                />
+              </div>
+              {isActive && (
                 <div
+                  ref={ref}
                   css={{
                     position: 'absolute',
                     minWidth: '240px',
