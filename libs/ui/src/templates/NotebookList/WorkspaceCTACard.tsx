@@ -2,9 +2,9 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Button } from '../../atoms';
 import { Close } from '../../icons';
-import { grey100, p18Medium } from '../../primitives';
-import background from './card-image.svg';
+import { cssVar, p18Medium } from '../../primitives';
 import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
+import background from './card-image.svg';
 
 const workspaceCTAScreenQuery = `@media (max-width: 1000px)`;
 
@@ -16,7 +16,7 @@ const workspaceCTACardSuperWrapperStyles = css({
 
   position: 'relative',
 
-  backgroundColor: grey100.rgb,
+  backgroundColor: cssVar('highlightColor'),
   backgroundImage: `url(${background})`,
   backgroundPosition: 'right 20px bottom',
   backgroundRepeat: 'no-repeat',
