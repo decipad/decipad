@@ -1,6 +1,6 @@
 import { useActiveElement } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, useCallback, useState } from 'react';
+import { ComponentProps, FC, useState } from 'react';
 import { AccountAvatar } from '../../molecules';
 import {
   AccountMenu,
@@ -25,7 +25,11 @@ export const DashboardSidebar = ({
   onOpenSettings,
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
-  const { ref, isActive, setIsActive } = useActiveElement(false);
+  const [openMenu, setOpenMenu] = useState(false);
+
+  const ref = useActiveElement(() => {
+    setOpenMenu(false);
+  });
 
   return (
     <div css={dashboardMainSidebarStyles} onPointerEnter={onPointerEnter}>
@@ -33,17 +37,14 @@ export const DashboardSidebar = ({
         <div css={workspaceSwitcherFlexyStyles}>
           <WorkspaceSelector {...props}></WorkspaceSelector>
           <div css={themeSwitcherAndConfigStyles}>
-            <div>
-              <div ref={ref}>
-                <AccountAvatar
-                  menuOpen={isActive}
-                  name={name}
-                  onClick={() => setIsActive(!isActive)}
-                />
-              </div>
-              {isActive && (
+            <div ref={ref}>
+              <AccountAvatar
+                menuOpen={openMenu}
+                name={name}
+                onClick={() => setOpenMenu(!openMenu)}
+              />
+              {openMenu && (
                 <div
-                  ref={ref}
                   css={{
                     position: 'absolute',
                     minWidth: '240px',

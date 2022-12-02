@@ -1,15 +1,17 @@
-import { useCallback, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useWindowListener } from './event-listener';
 
-export function useActiveElement(initialValue: boolean) {
-  const [isActive, setIsActive] = useState(initialValue);
-  const ref = useRef<HTMLElement>(null);
-
-  const checkIsActive = useCallback((e: MouseEvent) => {
-    setIsActive(ref.current && ref.current.contains(e.target));
-  }, []);
-
-  useWindowListener('mousedown', checkIsActive);
-
-  return { ref, isActive, setIsActive };
+/**
+ * Detects when the user clicks outside of the element.
+ * @param {() => void} onClickOutside - The callback function when the user clicks outside the element
+ */
+export function useActiveElement(onClickOutside: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  function handleClickOutside(event: Event) {
+    if (ref.current && !ref.current.contains(event.target as Node)) {
+      onClickOutside();
+    }
+  }
+  useWindowListener('mousedown', handleClickOutside);
+  return ref;
 }
