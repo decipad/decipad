@@ -1,5 +1,9 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
-import { createInputBelow } from '../utils/page/Block';
+import {
+  createDateBelow,
+  createInputBelow,
+  createToggleBelow,
+} from '../utils/page/Block';
 import { keyPress, setUp, waitForEditorToLoad } from '../utils/page/Editor';
 
 test.describe('Turn Into', () => {
@@ -19,7 +23,7 @@ test.describe('Turn Into', () => {
     await page.close();
   });
 
-  test('Calculates 1 + 1', async () => {
+  test('Converts between widgets with different elements and sizes', async () => {
     await keyPress(page, 'ArrowDown');
     await createInputBelow(page, 'Input1', 'true');
 
@@ -37,5 +41,32 @@ test.describe('Turn Into', () => {
     await page.locator('role=menuitem', { hasText: 'toggle' }).click();
 
     await expect(await page.getByRole('checkbox')).toBeVisible();
+  });
+
+  test('Converts a Widget into a Code Line', async () => {
+    await keyPress(page, 'ArrowDown');
+    await createToggleBelow(page, 'Input2');
+
+    await expect(await page.getByText('Off', { exact: true })).toBeVisible();
+
+    await page.click('[data-testid=drag-handle] >> nth=1');
+    await page.locator('role=menuitem', { hasText: 'turn into' }).hover();
+    await page.locator('role=menuitem', { hasText: 'calculation' }).click();
+
+    await expect(
+      await page.getByText('Off', { exact: true })
+    ).not.toBeVisible();
+    await expect(await page.getByText('Input2 = false')).toBeVisible();
+  });
+
+  test('Converts a Date Widget into a Code Line with proper syntax', async () => {
+    await keyPress(page, 'ArrowDown');
+    await createDateBelow(page, 'Input3');
+
+    await page.click('[data-testid=drag-handle] >> nth=2');
+    await page.locator('role=menuitem', { hasText: 'turn into' }).hover();
+    await page.locator('role=menuitem', { hasText: 'calculation' }).click();
+
+    await expect(await page.getByText(`Input3 = date(`)).toBeVisible();
   });
 });
