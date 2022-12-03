@@ -3,7 +3,7 @@ import { docs, workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Divider, NavigationItem } from '../../atoms';
+import { Divider, IconButton, NavigationItem, Tooltip } from '../../atoms';
 import { Dot } from '../../atoms/Dot/Dot';
 import {
   Archive,
@@ -12,6 +12,7 @@ import {
   Folder,
   FolderCross,
   Globe,
+  Plus,
   Settings,
 } from '../../icons';
 import { NavigationList } from '../../molecules';
@@ -88,9 +89,40 @@ export const WorkspaceNavigation = ({
               css={css(p13Medium, {
                 padding: '12px 0',
                 color: cssVar('weakerTextColor'),
+                display: 'inline-flex',
+                flexDirection: 'row',
+                flexWrap: 'nowrap',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
               })}
             >
-              Sections
+              <span>Sections</span>
+              <Tooltip
+                side="right"
+                variant="small"
+                trigger={
+                  <span
+                    css={{
+                      display: 'inline-flex',
+                      flexDirection: 'row',
+                      minWidth: '16px',
+                      minHeight: '16px',
+                      maxWidth: '32px',
+                      maxHeight: '32px',
+                      flexWrap: 'nowrap',
+                      alignContent: 'center',
+                      alignItems: 'flex-start',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <IconButton roundedSquare onClick={noop}>
+                      <Plus />
+                    </IconButton>
+                  </span>
+                }
+              >
+                Create a new section
+              </Tooltip>
             </div>,
             <NavigationList key={1}>
               {swatchNames.map((color, i) => (
