@@ -71,8 +71,10 @@ const normalize =
     }
 
     if (
-      node.children[1].type !== ELEMENT_EXPRESSION &&
-      node.variant !== 'dropdown'
+      (node.children[1].type !== ELEMENT_EXPRESSION &&
+        node.variant !== 'dropdown') ||
+      (node.children[1].type !== ELEMENT_DROPDOWN &&
+        node.variant === 'dropdown')
     ) {
       removeNodes(editor, {
         at: [...path, 1],
@@ -106,17 +108,16 @@ const normalize =
       }
     }
 
-    if (node.variant !== 'slider' && node.children.length > 2) {
+    const num = node.variant === 'slider' ? 3 : 2;
+    if (node.children.length > num) {
       // HACK: This particular removal seems to always happen concurrently during a re-render that
       // will then fail to get the node and break the app. Using a timeout fixes it. Unfortunately
       // it cannot fix my pride.
       setTimeout(() => {
         removeNodes(editor, {
-          at: [...path, 2],
-          voids: true,
+          at: [...path, node.children.length - 1],
         });
-      }, 0);
-      return true;
+      });
     }
 
     return false;
