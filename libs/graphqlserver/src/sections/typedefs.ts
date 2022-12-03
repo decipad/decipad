@@ -18,7 +18,7 @@ export default gql`
 
   extend type Mutation {
     createSection(workspaceId: ID!, section: SectionInput!): Section!
-    updateSection(id: ID!, pad: SectionInput!): Section!
+    updateSection(id: ID!, section: SectionInput!): Section!
     removeSection(id: ID!): Boolean
   }
 

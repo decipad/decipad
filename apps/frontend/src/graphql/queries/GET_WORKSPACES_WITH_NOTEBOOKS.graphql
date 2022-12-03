@@ -23,9 +23,7 @@ fragment DashboardWorkspace on Workspace {
     }
   }
   sections {
-    items {
-      ...WorkspaceSection
-    }
+    ...WorkspaceSection
   }
 }
 
