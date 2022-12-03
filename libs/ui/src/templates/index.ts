@@ -1,3 +1,4 @@
+export { CreateSectionModal } from './CreateSectionModal/CreateSectionModal';
 export { CreateWorkspaceModal } from './CreateWorkspaceModal/CreateWorkspaceModal';
 export { DashboardPlaceholder } from './DashboardPlaceholder/DashboardPlaceholder';
 export { DashboardSidebar } from './DashboardSidebar/DashboardSidebar';

@@ -51,6 +51,10 @@ const loadCreateWorkspaceModal = () =>
     /* webpackChunkName: "create-workspace-modal" */ './CreateWorkspaceModal'
   );
 const CreateWorkspaceModal = lazy(loadCreateWorkspaceModal);
+const loadCreateSectionModal = () =>
+  import(/* webpackChunkName: "create-section-modal" */ './CreateSectionModal');
+const CreateSectionModal = lazy(loadCreateSectionModal);
+
 const loadEditWorkspaceModal = () =>
   import(/* webpackChunkName: "edit-workspace-modal" */ './EditWorkspaceModal');
 const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
@@ -98,6 +102,8 @@ const Workspace: FC = () => {
   const updateUser = useUpdateUserMutation()[1];
   const setUsernameMutation = useSetUsernameMutation()[1];
   const unarchiveNotebook = useUnarchiveNotebookMutation()[1];
+  const createSection = ({ name: sectionName }: { name: string }) =>
+    toast(`${sectionName} created`, 'warning');
 
   const signoutCallback = useCallback(() => {
     // Checklist show is stored in db, no longer needed on logout.
@@ -227,7 +233,9 @@ const Workspace: FC = () => {
           navigate(workspaces({}).workspace({ workspaceId: id }).$);
         }}
         onPointerEnter={() =>
-          loadEditWorkspaceModal().then(loadCreateWorkspaceModal)
+          loadEditWorkspaceModal()
+            .then(loadCreateWorkspaceModal)
+            .then(loadCreateSectionModal)
         }
         onOpenSettings={setUserSettings}
       />
@@ -392,6 +400,33 @@ const Workspace: FC = () => {
                     .catch((err) => {
                       console.error('Failed to create workspace. Error:', err);
                       toast('Failed to create workspace.', 'error');
+                    });
+                }}
+              />
+            }
+          />
+          <Route
+            path={currentWorkspaceRoute.createSection.template}
+            element={
+              <CreateSectionModal
+                closeHref={currentWorkspaceRoute.$}
+                onCreate={(sectionName: string) => {
+                  createSection({ name: sectionName })
+                    .then((res) => {
+                      if (res.data) {
+                        navigate(
+                          currentWorkspaceRoute.section({
+                            sectionId: res.data.createSection.id,
+                          }).$
+                        );
+                      } else {
+                        console.error('Failed to create section.', res);
+                        toast('Failed to create section.', 'error');
+                      }
+                    })
+                    .catch((err) => {
+                      console.error('Failed to create section. Error:', err);
+                      toast('Failed to create section.', 'error');
                     });
                 }}
               />

@@ -3,6 +3,7 @@ import { docs, workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Divider, IconButton, NavigationItem, Tooltip } from '../../atoms';
 import { Dot } from '../../atoms/Dot/Dot';
 import {
@@ -43,6 +44,7 @@ export const WorkspaceNavigation = ({
   const activeWorkspaceRoute = workspaces({}).workspace({
     workspaceId: activeWorkspace.id,
   });
+  const navigate = useNavigate();
   const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR');
   return (
     <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
@@ -115,7 +117,12 @@ export const WorkspaceNavigation = ({
                       justifyContent: 'space-between',
                     }}
                   >
-                    <IconButton roundedSquare onClick={noop}>
+                    <IconButton
+                      roundedSquare
+                      onClick={() =>
+                        navigate(activeWorkspaceRoute.createSection({}).$)
+                      }
+                    >
                       <Plus />
                     </IconButton>
                   </span>

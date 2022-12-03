@@ -6,6 +6,7 @@ const archived = route('/archived', {}, {});
 const published = route('/published', {}, {});
 const privateNotebooks = route('/private', {}, {});
 
+const createSection = route('/create-section', {}, {});
 const section = route('/section/:sectionId', { sectionId: stringParser }, {});
 
 const workspace = route(
@@ -18,6 +19,7 @@ const workspace = route(
     section,
     published,
     privateNotebooks,
+    createSection,
   }
 );
 
