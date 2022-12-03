@@ -1,7 +1,22 @@
-import { MyEditor, MyElement, useTEditorRef } from '@decipad/editor-types';
-import { setNodes, findNodePath } from '@udecode/plate';
+import {
+  MyEditor,
+  MyElement,
+  useTEditorRef,
+  VariableDefinitionElement,
+} from '@decipad/editor-types';
+import {
+  setNodes,
+  findNodePath,
+  getNodeEntry,
+  ELEMENT_CODE_LINE,
+  getNodeString,
+  insertNodes,
+  removeNodes,
+} from '@udecode/plate';
 import { Path } from 'slate';
 import { useMemo } from 'react';
+import { requirePathBelowBlock } from '@decipad/editor-utils';
+import { nanoid } from 'nanoid';
 
 export const defaultWidgetConversions: { title: string; value: string }[] = [
   { title: 'Input', value: 'expression' },
@@ -13,6 +28,37 @@ export const defaultWidgetConversions: { title: string; value: string }[] = [
 
 export const defaultConvertInto =
   (editor: MyEditor, at?: Path) => (value: string) => {
+    if (!at) {
+      return;
+    }
+
+    if (value === 'calculation') {
+      const [node] = getNodeEntry<VariableDefinitionElement>(editor, at);
+      const [caption, expression] = node.children;
+      const symbol = getNodeString(caption);
+      const code =
+        node.variant === 'date'
+          ? `date(${getNodeString(expression)})`
+          : getNodeString(expression);
+
+      insertNodes(
+        editor,
+        {
+          id: nanoid(),
+          type: ELEMENT_CODE_LINE,
+          children: [
+            {
+              text: `${symbol} = ${code}`,
+            },
+          ],
+        },
+        { at: requirePathBelowBlock(editor, at) }
+      );
+      setTimeout(() => {
+        removeNodes(editor, { at });
+      }, 0);
+    }
+
     const coercedKind =
       value === 'toggle'
         ? 'boolean'
@@ -37,8 +83,12 @@ export const useTurnIntoProps = (element: MyElement) => {
     [editor, element]
   );
   const turnInto = useMemo(
-    () =>
-      defaultWidgetConversions.filter(({ value }) => value !== element.variant),
+    () => [
+      { title: 'Calculation', value: 'calculation' },
+      ...defaultWidgetConversions.filter(
+        ({ value }) => value !== element.variant
+      ),
+    ],
     [element]
   );
 
