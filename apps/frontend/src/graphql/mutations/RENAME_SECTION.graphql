@@ -1,0 +1,6 @@
+mutation RenameSection($id: ID!, $name: String!) {
+  updateSection(id: $id, section: { name: $name }) {
+    id
+    name
+  }
+}

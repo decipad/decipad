@@ -1,0 +1,6 @@
+mutation CreateSection($workspaceId: ID!, $name: String!) {
+  createSection(workspaceId: $workspaceId, section: { name: $name }) {
+    id
+    name
+  }
+}

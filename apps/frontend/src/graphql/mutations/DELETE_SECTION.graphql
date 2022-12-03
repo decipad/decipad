@@ -1,0 +1,3 @@
+mutation DeleteSection($sectionId: ID!) {
+  removeSection(sectionId: $sectionId)
+}

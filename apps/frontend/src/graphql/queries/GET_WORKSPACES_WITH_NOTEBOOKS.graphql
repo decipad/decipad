@@ -16,6 +16,12 @@ fragment DashboardWorkspace on Workspace {
       ...WorkspaceNotebook
     }
   }
+  section() {
+    items {
+      id
+      name
+    }
+  }
 }
 
 query GetWorkspaces {
