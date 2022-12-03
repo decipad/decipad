@@ -42,7 +42,7 @@ export const WorkspaceNavigation = ({
   const activeWorkspaceRoute = workspaces({}).workspace({
     workspaceId: activeWorkspace.id,
   });
-  const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR') && false;
+  const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR');
   return (
     <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
       <NavigationList key={0}>
@@ -102,7 +102,7 @@ export const WorkspaceNavigation = ({
                     }).$
                   }
                   icon={
-                    <Dot color={baseSwatches[color]} size={15} variant={true} />
+                    <Dot color={baseSwatches[color]} size={12} variant={true} />
                   }
                   backgroundColor={baseSwatches[color]}
                   ellipsisClick={noop}
