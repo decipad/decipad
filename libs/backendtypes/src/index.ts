@@ -107,6 +107,11 @@ export type Pad = {
   attachments?: Attachment[];
 };
 
+export type Section = {
+  id: ID;
+  name: string;
+};
+
 export type PadSnapshot = {
   id: ID;
   snapshotName: string;
@@ -121,6 +126,10 @@ export type PadInput = {
   icon?: string;
   status?: string;
   archived?: boolean;
+};
+
+export type SectionInput = {
+  name: string;
 };
 
 export type VerificationRequest = {
@@ -297,6 +306,12 @@ export interface PadRecord extends TableRecordBase {
   archived?: boolean;
 }
 
+export interface SectionRecord extends TableRecordBase {
+  name: string;
+  workspace_id: ID;
+  createdAt: number;
+}
+
 export interface WorkspaceRecord extends TableRecordBase {
   name: string;
   isPublic?: boolean;
@@ -471,6 +486,7 @@ export interface EnhancedDataTables {
   permissions: EnhancedDataTable<PermissionRecord>;
   workspaces: EnhancedDataTable<WorkspaceRecord>;
   pads: EnhancedDataTable<PadRecord>;
+  sections: EnhancedDataTable<SectionRecord>;
   workspaceroles: EnhancedDataTable<RoleRecord>;
   invites: EnhancedDataTable<InviteRecord>;
   futurefileattachments: EnhancedDataTable<FutureFileAttachmentRecord>;
@@ -504,6 +520,7 @@ export type ConcreteRecord =
   | UserKeyRecord
   | PermissionRecord
   | WorkspaceRecord
+  | SectionRecord
   | PadRecord
   | RoleRecord
   | InviteRecord

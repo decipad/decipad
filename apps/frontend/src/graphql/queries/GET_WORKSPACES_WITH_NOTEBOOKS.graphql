@@ -8,6 +8,12 @@ fragment WorkspaceNotebook on Pad {
   isPublic
 }
 
+fragment WorkspaceSection on Section {
+  id
+  name
+  createdAt
+}
+
 fragment DashboardWorkspace on Workspace {
   id
   name
@@ -16,10 +22,9 @@ fragment DashboardWorkspace on Workspace {
       ...WorkspaceNotebook
     }
   }
-  section() {
+  sections {
     items {
-      id
-      name
+      ...WorkspaceSection
     }
   }
 }

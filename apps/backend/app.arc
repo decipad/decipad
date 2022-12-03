@@ -150,6 +150,11 @@ pads
   icon String
   workspace_id String
 
+sections
+  id *String
+  name String
+  workspace_id String
+
 tags
   id *String
   tag String
@@ -247,6 +252,11 @@ invites
   name byUser
 
 pads
+  workspace_id *String
+  sequence **Number
+  name byWorkspace
+
+sections
   workspace_id *String
   sequence **Number
   name byWorkspace
