@@ -26,7 +26,7 @@ export const getSections = async ({
       ':parent_resource_uri': `/workspaces/${workspaceId}`,
     },
   };
-
+  console.log(query);
   const paged = await paginate(
     data.permissions,
     query,

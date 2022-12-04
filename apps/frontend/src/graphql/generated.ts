@@ -512,6 +512,7 @@ export type Query = {
   me?: Maybe<User>;
   pads: PagedPadResult;
   padsByTag: PagedPadResult;
+  sections: Array<Section>;
   self?: Maybe<User>;
   selfFulfilledGoals: Array<Scalars['String']>;
   tags: Array<Scalars['String']>;
@@ -562,6 +563,11 @@ export type QueryPadsArgs = {
 export type QueryPadsByTagArgs = {
   page: PageInput;
   tag: Scalars['String'];
+  workspaceId: Scalars['ID'];
+};
+
+
+export type QuerySectionsArgs = {
   workspaceId: Scalars['ID'];
 };
 
@@ -1378,6 +1384,7 @@ export type GraphCacheResolvers = {
     me?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, WithTypename<User> | string>,
     pads?: GraphCacheResolver<WithTypename<Query>, QueryPadsArgs, WithTypename<PagedPadResult> | string>,
     padsByTag?: GraphCacheResolver<WithTypename<Query>, QueryPadsByTagArgs, WithTypename<PagedPadResult> | string>,
+    sections?: GraphCacheResolver<WithTypename<Query>, QuerySectionsArgs, Array<WithTypename<Section> | string>>,
     self?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, WithTypename<User> | string>,
     selfFulfilledGoals?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, Array<Scalars['String'] | string>>,
     tags?: GraphCacheResolver<WithTypename<Query>, QueryTagsArgs, Array<Scalars['String'] | string>>,

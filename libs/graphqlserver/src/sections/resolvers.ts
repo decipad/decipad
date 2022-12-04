@@ -10,8 +10,13 @@ import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
 import { identity } from '@decipad/utils';
 import assert from 'assert';
+import { getSections } from 'libs/services/src/sections';
 import { nanoid } from 'nanoid';
-import { isAuthenticatedAndAuthorized, requireUser } from '../authorization';
+import {
+  isAuthenticatedAndAuthorized,
+  loadUser,
+  requireUser,
+} from '../authorization';
 import timestamp from '../utils/timestamp';
 
 const sectionResource = Resource({
@@ -67,6 +72,16 @@ const resolvers = {
       context: GraphqlContext
     ) {
       return sectionResource.getById(_, params, context);
+    },
+    async sections(
+      _: unknown,
+      { workspaceId }: { workspaceId: ID },
+      context: GraphqlContext
+    ) {
+      return getSections({
+        user: loadUser(context),
+        workspaceId,
+      });
     },
   },
 

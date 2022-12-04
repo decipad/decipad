@@ -17,6 +17,7 @@ export default gql`
 
   extend type Query {
     getSectionById(id: ID!): Section
+    sections(workspaceId: ID!): [Section!]!
   }
 
   extend type Mutation {
