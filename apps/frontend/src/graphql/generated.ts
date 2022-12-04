@@ -612,7 +612,7 @@ export type Section = {
   id: Scalars['ID'];
   name: Scalars['String'];
   pads?: Maybe<Array<Pad>>;
-  workspace?: Maybe<Workspace>;
+  workspace: Workspace;
 };
 
 export type SectionChanges = {

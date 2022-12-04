@@ -9,7 +9,7 @@ export default gql`
     id: ID!
     name: String!
     pads: [Pad!]
-    workspace: Workspace
+    workspace: Workspace!
     createdAt: DateTime
   }
 

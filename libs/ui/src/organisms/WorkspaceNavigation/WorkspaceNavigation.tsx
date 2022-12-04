@@ -44,6 +44,7 @@ export const WorkspaceNavigation = ({
   const activeWorkspaceRoute = workspaces({}).workspace({
     workspaceId: activeWorkspace.id,
   });
+
   const navigate = useNavigate();
   const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR');
   return (
