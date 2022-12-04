@@ -48,10 +48,10 @@ export const WorkspaceNavigation = ({
   const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR');
   return (
     <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
-      <NavigationList key={0}>
+      <NavigationList key={'workspace-nav-0'}>
         <NavigationItem
           exact
-          key={0}
+          key={'folder-0'}
           href={activeWorkspaceRoute.$}
           icon={<Folder />}
         >
@@ -59,21 +59,21 @@ export const WorkspaceNavigation = ({
         </NavigationItem>
 
         <NavigationItem
-          key={1}
+          key={'folder-cross-1'}
           icon={<FolderCross />}
           href={activeWorkspaceRoute.privateNotebooks({}).$}
         >
           <span css={itemTextStyles}>Private</span>
         </NavigationItem>
         <NavigationItem
-          key={2}
+          key={'globe-2'}
           icon={<Globe />}
           href={activeWorkspaceRoute.published({}).$}
         >
           <span css={itemTextStyles}>Published</span>
         </NavigationItem>
         <NavigationItem
-          key={3}
+          key={'archive-3'}
           icon={<Archive />}
           href={activeWorkspaceRoute.archived({}).$}
         >
@@ -88,6 +88,7 @@ export const WorkspaceNavigation = ({
         ? [
             <div
               role="presentation"
+              key="sections-part-0"
               css={css(p13Medium, {
                 padding: '12px 0',
                 color: cssVar('weakerTextColor'),
@@ -131,10 +132,10 @@ export const WorkspaceNavigation = ({
                 Create a new section
               </Tooltip>
             </div>,
-            <NavigationList key={1}>
+            <NavigationList key={'sections-1'}>
               {swatchNames.map((color, i) => (
                 <NavigationItem
-                  key={i}
+                  key={`section-${i}`}
                   href={
                     activeWorkspaceRoute.section({
                       sectionId: color.toString(),
@@ -153,13 +154,17 @@ export const WorkspaceNavigation = ({
           ]
         : null}
       <div></div>
-      <NavigationList key={2}>
-        <NavigationItem href={docs({}).$} key={0} icon={<Docs />}>
+      <NavigationList key={'navigation-footer-0'}>
+        <NavigationItem
+          href={docs({}).$}
+          key={'navfoot-docs-0'}
+          icon={<Docs />}
+        >
           <span css={itemTextStyles}>Documentation</span>
         </NavigationItem>
         <NavigationItem
           href="https://feedback.decipad.com"
-          key={1}
+          key={'navfoot-feedback-1'}
           icon={<Chat />}
         >
           <span css={itemTextStyles}>Feedback</span>
@@ -168,9 +173,9 @@ export const WorkspaceNavigation = ({
       <div key="div-1" role="presentation" css={hrStyles}>
         <Divider />
       </div>
-      <NavigationList key={3}>
+      <NavigationList key={'settings-0'}>
         <NavigationItem
-          key={0}
+          key={'navfoot-settings-2'}
           href={activeWorkspaceRoute.edit({}).$}
           icon={<Settings />}
         >

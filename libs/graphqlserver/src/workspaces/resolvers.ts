@@ -226,7 +226,7 @@ export default {
     async sections(
       workspace: Workspace,
       context: GraphqlContext
-    ): Promise<PagedResult<SectionRecord>> {
+    ): Promise<SectionRecord[]> {
       const sct = await sections.getSections({
         user: loadUser(context),
         workspaceId: workspace.id,

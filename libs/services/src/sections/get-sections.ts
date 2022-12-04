@@ -1,4 +1,4 @@
-import { PagedResult, SectionRecord, User } from '@decipad/backendtypes';
+import { SectionRecord, User } from '@decipad/backendtypes';
 import tables, { paginate } from '@decipad/tables';
 import { byDesc } from '@decipad/utils';
 
@@ -7,17 +7,10 @@ interface GetSectionsProps {
   workspaceId: string;
 }
 
-const outputSection = (section: SectionRecord): SectionRecord => {
-  return {
-    ...section,
-    createdAt: Number(section.createdAt) * 1000,
-  };
-};
-
 export const getSections = async ({
   user,
   workspaceId,
-}: GetSectionsProps): Promise<PagedResult<SectionRecord>> => {
+}: GetSectionsProps): Promise<SectionRecord[]> => {
   const data = await tables();
 
   const filterExpression = 'parent_resource_uri = :parent_resource_uri';
@@ -48,9 +41,5 @@ export const getSections = async ({
     const sliceItems = await data.pads.batchGet(sectionIdsSlice);
     items = items.concat(sliceItems);
   }
-  const sortedItems = items.sort(byDesc('createdAt'));
-  return {
-    ...paged,
-    items: sortedItems.map(outputSection),
-  };
+  return items.sort(byDesc('createdAt'));
 };
