@@ -3,11 +3,13 @@ import { gql } from 'apollo-server-lambda';
 export default gql`
   input SectionInput {
     name: String
+    color: String
   }
 
   type Section {
     id: ID!
     name: String!
+    color: String!
     pads: [Pad!]
     workspace: Workspace!
     createdAt: DateTime

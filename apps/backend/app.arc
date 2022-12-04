@@ -153,6 +153,7 @@ pads
 sections
   id *String
   name String
+  color String
   workspace_id String
 
 tags

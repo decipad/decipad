@@ -38,7 +38,7 @@ export const getSections = async ({
   for (let i = 0; i < sectionsIds.length; i += 99) {
     const sectionIdsSlice = sectionsIds.slice(i, i + 99);
     // eslint-disable-next-line no-await-in-loop
-    const sliceItems = await data.pads.batchGet(sectionIdsSlice);
+    const sliceItems = await data.sections.batchGet(sectionIdsSlice);
     items = items.concat(sliceItems);
   }
   return items.sort(byDesc('createdAt'));

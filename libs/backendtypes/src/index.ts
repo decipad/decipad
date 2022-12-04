@@ -110,6 +110,8 @@ export type Pad = {
 export type Section = {
   id: ID;
   name: string;
+  color: string;
+  workspace: Workspace;
 };
 
 export type PadSnapshot = {
@@ -130,6 +132,7 @@ export type PadInput = {
 
 export type SectionInput = {
   name: string;
+  color: string;
 };
 
 export type VerificationRequest = {
@@ -308,6 +311,8 @@ export interface PadRecord extends TableRecordBase {
 
 export interface SectionRecord extends TableRecordBase {
   name: string;
+  // fixme: this breaks typecheck, so was left deliberately to talk
+  color: string;
   workspace_id: ID;
   createdAt: number;
 }

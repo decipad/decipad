@@ -608,6 +608,7 @@ export type SecretAccess = {
 
 export type Section = {
   __typename?: 'Section';
+  color: Scalars['String'];
   createdAt?: Maybe<Scalars['DateTime']>;
   id: Scalars['ID'];
   name: Scalars['String'];
@@ -623,6 +624,7 @@ export type SectionChanges = {
 };
 
 export type SectionInput = {
+  color?: InputMaybe<Scalars['String']>;
   name?: InputMaybe<Scalars['String']>;
 };
 
@@ -763,7 +765,7 @@ export type CreateSectionMutationVariables = Exact<{
 }>;
 
 
-export type CreateSectionMutation = { __typename?: 'Mutation', createSection: { __typename?: 'Section', id: string, name: string } };
+export type CreateSectionMutation = { __typename?: 'Mutation', createSection: { __typename?: 'Section', id: string, name: string, color: string } };
 
 export type CreateOrUpdateNotebookSnapshotMutationVariables = Exact<{
   notebookId: Scalars['ID'];
@@ -1047,9 +1049,13 @@ export function useCreateNotebookMutation() {
 };
 export const CreateSectionDocument = gql`
     mutation CreateSection($workspaceId: ID!, $name: String!) {
-  createSection(workspaceId: $workspaceId, section: {name: $name}) {
+  createSection(
+    workspaceId: $workspaceId
+    section: {name: $name, color: "#ffffff"}
+  ) {
     id
     name
+    color
   }
 }
     `;
@@ -1500,6 +1506,7 @@ export type GraphCacheResolvers = {
     secret?: GraphCacheResolver<WithTypename<SecretAccess>, Record<string, never>, Scalars['String'] | string>
   },
   Section?: {
+    color?: GraphCacheResolver<WithTypename<Section>, Record<string, never>, Scalars['String'] | string>,
     createdAt?: GraphCacheResolver<WithTypename<Section>, Record<string, never>, Scalars['DateTime'] | string>,
     id?: GraphCacheResolver<WithTypename<Section>, Record<string, never>, Scalars['ID'] | string>,
     name?: GraphCacheResolver<WithTypename<Section>, Record<string, never>, Scalars['String'] | string>,
