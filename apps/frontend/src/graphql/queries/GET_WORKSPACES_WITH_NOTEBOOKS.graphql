@@ -11,6 +11,7 @@ fragment WorkspaceNotebook on Pad {
 fragment WorkspaceSection on Section {
   id
   name
+  color
   createdAt
 }
 

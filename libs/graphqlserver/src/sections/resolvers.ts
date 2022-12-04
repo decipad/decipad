@@ -28,6 +28,7 @@ const sectionResource = Resource({
   }) => ({
     id: nanoid(),
     name: section.name,
+    color: section.color,
     workspace_id: workspaceId,
     createdAt: timestamp(),
   }),
