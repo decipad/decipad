@@ -8,6 +8,7 @@ export default gql`
   type Section {
     id: ID!
     name: String!
+    pads: [Pad!]
     workspace: Workspace
     createdAt: DateTime
   }
@@ -19,7 +20,9 @@ export default gql`
   extend type Mutation {
     createSection(workspaceId: ID!, section: SectionInput!): Section!
     updateSection(id: ID!, section: SectionInput!): Section!
-    removeSection(id: ID!): Boolean
+    removeSection(id: ID!): Boolean!
+    addPadToSection(id: ID!, pad: PadInput!): Boolean!
+    removePadFromSection(id: ID!, pad: PadInput!): Boolean!
   }
 
   type SectionChanges {

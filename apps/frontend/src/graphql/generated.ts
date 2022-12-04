@@ -92,6 +92,7 @@ export type KeyValue = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  addPadToSection: Scalars['Boolean'];
   addTagToPad?: Maybe<Scalars['Boolean']>;
   attachFileToPad?: Maybe<Attachment>;
   createExternalDataSource?: Maybe<ExternalDataSource>;
@@ -110,8 +111,9 @@ export type Mutation = {
   removeAttachmentFromPad?: Maybe<Scalars['Boolean']>;
   removeExternalDataSource?: Maybe<Scalars['Boolean']>;
   removePad?: Maybe<Scalars['Boolean']>;
+  removePadFromSection: Scalars['Boolean'];
   removeRole?: Maybe<Scalars['Boolean']>;
-  removeSection?: Maybe<Scalars['Boolean']>;
+  removeSection: Scalars['Boolean'];
   removeSelfFromRole?: Maybe<Scalars['Boolean']>;
   removeTagFromPad?: Maybe<Scalars['Boolean']>;
   removeUserFromRole?: Maybe<Scalars['Boolean']>;
@@ -136,6 +138,12 @@ export type Mutation = {
   updateSection: Section;
   updateSelf: User;
   updateWorkspace: Workspace;
+};
+
+
+export type MutationAddPadToSectionArgs = {
+  id: Scalars['ID'];
+  pad: PadInput;
 };
 
 
@@ -230,6 +238,12 @@ export type MutationRemoveExternalDataSourceArgs = {
 
 export type MutationRemovePadArgs = {
   id: Scalars['ID'];
+};
+
+
+export type MutationRemovePadFromSectionArgs = {
+  id: Scalars['ID'];
+  pad: PadInput;
 };
 
 
@@ -597,6 +611,7 @@ export type Section = {
   createdAt?: Maybe<Scalars['DateTime']>;
   id: Scalars['ID'];
   name: Scalars['String'];
+  pads?: Maybe<Array<Pad>>;
   workspace?: Maybe<Workspace>;
 };
 
@@ -777,7 +792,7 @@ export type DeleteSectionMutationVariables = Exact<{
 }>;
 
 
-export type DeleteSectionMutation = { __typename?: 'Mutation', removeSection?: boolean | null };
+export type DeleteSectionMutation = { __typename?: 'Mutation', removeSection: boolean };
 
 export type DeleteWorkspaceMutationVariables = Exact<{
   id: Scalars['ID'];
@@ -1488,6 +1503,7 @@ export type GraphCacheResolvers = {
     createdAt?: GraphCacheResolver<WithTypename<Section>, Record<string, never>, Scalars['DateTime'] | string>,
     id?: GraphCacheResolver<WithTypename<Section>, Record<string, never>, Scalars['ID'] | string>,
     name?: GraphCacheResolver<WithTypename<Section>, Record<string, never>, Scalars['String'] | string>,
+    pads?: GraphCacheResolver<WithTypename<Section>, Record<string, never>, Array<WithTypename<Pad> | string>>,
     workspace?: GraphCacheResolver<WithTypename<Section>, Record<string, never>, WithTypename<Workspace> | string>
   },
   SectionChanges?: {
@@ -1556,6 +1572,7 @@ export type GraphCacheResolvers = {
 };
 
 export type GraphCacheOptimisticUpdaters = {
+  addPadToSection?: GraphCacheOptimisticMutationResolver<MutationAddPadToSectionArgs, Scalars['Boolean']>,
   addTagToPad?: GraphCacheOptimisticMutationResolver<MutationAddTagToPadArgs, Maybe<Scalars['Boolean']>>,
   attachFileToPad?: GraphCacheOptimisticMutationResolver<MutationAttachFileToPadArgs, Maybe<WithTypename<Attachment>>>,
   createExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationCreateExternalDataSourceArgs, Maybe<WithTypename<ExternalDataSource>>>,
@@ -1574,8 +1591,9 @@ export type GraphCacheOptimisticUpdaters = {
   removeAttachmentFromPad?: GraphCacheOptimisticMutationResolver<MutationRemoveAttachmentFromPadArgs, Maybe<Scalars['Boolean']>>,
   removeExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationRemoveExternalDataSourceArgs, Maybe<Scalars['Boolean']>>,
   removePad?: GraphCacheOptimisticMutationResolver<MutationRemovePadArgs, Maybe<Scalars['Boolean']>>,
+  removePadFromSection?: GraphCacheOptimisticMutationResolver<MutationRemovePadFromSectionArgs, Scalars['Boolean']>,
   removeRole?: GraphCacheOptimisticMutationResolver<MutationRemoveRoleArgs, Maybe<Scalars['Boolean']>>,
-  removeSection?: GraphCacheOptimisticMutationResolver<MutationRemoveSectionArgs, Maybe<Scalars['Boolean']>>,
+  removeSection?: GraphCacheOptimisticMutationResolver<MutationRemoveSectionArgs, Scalars['Boolean']>,
   removeSelfFromRole?: GraphCacheOptimisticMutationResolver<MutationRemoveSelfFromRoleArgs, Maybe<Scalars['Boolean']>>,
   removeTagFromPad?: GraphCacheOptimisticMutationResolver<MutationRemoveTagFromPadArgs, Maybe<Scalars['Boolean']>>,
   removeUserFromRole?: GraphCacheOptimisticMutationResolver<MutationRemoveUserFromRoleArgs, Maybe<Scalars['Boolean']>>,
@@ -1604,6 +1622,7 @@ export type GraphCacheOptimisticUpdaters = {
 
 export type GraphCacheUpdaters = {
   Mutation?: {
+    addPadToSection?: GraphCacheUpdateResolver<{ addPadToSection: Scalars['Boolean'] }, MutationAddPadToSectionArgs>,
     addTagToPad?: GraphCacheUpdateResolver<{ addTagToPad: Maybe<Scalars['Boolean']> }, MutationAddTagToPadArgs>,
     attachFileToPad?: GraphCacheUpdateResolver<{ attachFileToPad: Maybe<WithTypename<Attachment>> }, MutationAttachFileToPadArgs>,
     createExternalDataSource?: GraphCacheUpdateResolver<{ createExternalDataSource: Maybe<WithTypename<ExternalDataSource>> }, MutationCreateExternalDataSourceArgs>,
@@ -1622,8 +1641,9 @@ export type GraphCacheUpdaters = {
     removeAttachmentFromPad?: GraphCacheUpdateResolver<{ removeAttachmentFromPad: Maybe<Scalars['Boolean']> }, MutationRemoveAttachmentFromPadArgs>,
     removeExternalDataSource?: GraphCacheUpdateResolver<{ removeExternalDataSource: Maybe<Scalars['Boolean']> }, MutationRemoveExternalDataSourceArgs>,
     removePad?: GraphCacheUpdateResolver<{ removePad: Maybe<Scalars['Boolean']> }, MutationRemovePadArgs>,
+    removePadFromSection?: GraphCacheUpdateResolver<{ removePadFromSection: Scalars['Boolean'] }, MutationRemovePadFromSectionArgs>,
     removeRole?: GraphCacheUpdateResolver<{ removeRole: Maybe<Scalars['Boolean']> }, MutationRemoveRoleArgs>,
-    removeSection?: GraphCacheUpdateResolver<{ removeSection: Maybe<Scalars['Boolean']> }, MutationRemoveSectionArgs>,
+    removeSection?: GraphCacheUpdateResolver<{ removeSection: Scalars['Boolean'] }, MutationRemoveSectionArgs>,
     removeSelfFromRole?: GraphCacheUpdateResolver<{ removeSelfFromRole: Maybe<Scalars['Boolean']> }, MutationRemoveSelfFromRoleArgs>,
     removeTagFromPad?: GraphCacheUpdateResolver<{ removeTagFromPad: Maybe<Scalars['Boolean']> }, MutationRemoveTagFromPadArgs>,
     removeUserFromRole?: GraphCacheUpdateResolver<{ removeUserFromRole: Maybe<Scalars['Boolean']> }, MutationRemoveUserFromRoleArgs>,

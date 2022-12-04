@@ -73,6 +73,8 @@ const resolvers = {
     createSection: sectionResource.create,
     updateSection: sectionResource.update,
     removeSection: sectionResource.remove,
+    // addPadToSection,
+    // removePadFromSection,
   },
 
   Subscription: {
