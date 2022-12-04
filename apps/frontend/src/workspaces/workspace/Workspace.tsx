@@ -21,6 +21,7 @@ import {
 import { loadNotebooks } from '../../App';
 import {
   useCreateNotebookMutation,
+  useCreateSectionMutation,
   useCreateWorkspaceMutation,
   useDeleteNotebookMutation,
   useDeleteWorkspaceMutation,
@@ -102,8 +103,7 @@ const Workspace: FC = () => {
   const updateUser = useUpdateUserMutation()[1];
   const setUsernameMutation = useSetUsernameMutation()[1];
   const unarchiveNotebook = useUnarchiveNotebookMutation()[1];
-  const createSection = ({ name: sectionName }: { name: string }) =>
-    toast(`${sectionName} created`, 'warning');
+  const createSection = useCreateSectionMutation()[1];
 
   const signoutCallback = useCallback(() => {
     // Checklist show is stored in db, no longer needed on logout.
@@ -411,7 +411,7 @@ const Workspace: FC = () => {
               <CreateSectionModal
                 closeHref={currentWorkspaceRoute.$}
                 onCreate={(sectionName: string) => {
-                  createSection({ name: sectionName })
+                  createSection({ workspaceId, name: sectionName })
                     .then((res) => {
                       if (res.data) {
                         navigate(
