@@ -1,9 +1,8 @@
 import { Computer, Result } from '@decipad/computer';
-import type { ImportOptions } from './import';
 import { importFromArrow } from './importFromArrow';
 import { importFromCsv } from './importFromCsv';
 import { importFromUnknownJson } from './importFromUnknownJson';
-import { ImportResult } from './types';
+import { ImportOptions, ImportResult } from './types';
 
 const importFromUnknownResponse = async (
   computer: Computer,

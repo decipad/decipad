@@ -39,8 +39,7 @@ const enhancedTables: (keyof EnhancedDataTables)[] = [
   'invites',
   'futurefileattachments',
   'fileattachments',
-  'externaldatasources',
-  'externaldatasourcekeys',
+  'externalkeys',
 ];
 
 const observedTables: (keyof DataTables)[] = [

@@ -28,9 +28,9 @@ get /api/auth/*
 
 get /api/invites/:inviteid/accept
 get /api/userkeyvalidations/:userkeyvalidationid/validate
-get /api/externaldatasources/:id/auth
-get /api/externaldatasources/callback
-get /api/externaldatasources/:id/data
+get /api/externalkeys/:provider
+get /api/externalkeys/:provider/auth
+get /api/externalkeys/:provider/callback
 get /api/pads/:padid/attachments/:attachmentid
 any /api/pads/:padid/export
 get /api/pads/:padid
@@ -184,14 +184,10 @@ fileattachments
   filetype String
   filesize Number
 
-externaldatasources
-  id *String
-
-externaldatasourcekeys
-  id *String
+externalkeys
+  user_id *String
+  provider **String
   resource_uri String
-  user_id String
-  status_code String
   expiresAt TTL
   encrypt true
 

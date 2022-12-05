@@ -13,7 +13,7 @@ import {
   getURLComponents,
   requirePathBelowBlock,
 } from '@decipad/editor-utils';
-import { tryImport } from '@decipad/import';
+import { KeyProvider, tryImport } from '@decipad/import';
 import { getDefined, noop, timeout } from '@decipad/utils';
 import { insertNodes, isCollapsed, withoutNormalizing } from '@udecode/plate';
 import { nanoid } from 'nanoid';
@@ -26,6 +26,7 @@ const nextBlock = (path: Path): Path => {
 
 export interface InsertLiveConnectionProps {
   computer: Computer;
+  keyProvider: KeyProvider;
   editor: MyEditor;
   source?: ImportElementSource;
   url?: string;
@@ -74,6 +75,7 @@ const justInsertLiveData = async ({
 
 const insertLiveConnectionToGsheets = async ({
   computer,
+  keyProvider,
   editor,
   source,
   url: _url,
@@ -90,7 +92,7 @@ const insertLiveConnectionToGsheets = async ({
 
   const url = getDefined(_url, 'undefined url');
 
-  const imports = await tryImport(computer, new URL(url), source, {
+  const imports = await tryImport(computer, keyProvider, new URL(url), source, {
     identifyIslands,
   });
 

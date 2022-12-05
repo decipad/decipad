@@ -2,7 +2,7 @@ import { Result } from '@decipad/computer';
 import { ColIndex, TableCellType } from '@decipad/editor-types';
 import { toFraction } from '@decipad/fraction';
 import { columnNameFromIndex, parseBoolean, parseDate } from '@decipad/parse';
-import { ImportOptions } from './import';
+import { ImportOptions } from './types';
 import { errorResult } from './utils/errorResult';
 import { sameType } from './utils/sameType';
 

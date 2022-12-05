@@ -1,16 +1,23 @@
-import { Computer } from '@decipad/computer';
 import Airtable from 'airtable';
-import { ImportResult } from '../../types';
+import { getDefined } from '@decipad/utils';
+import { Import, ImportResult } from '../../types';
 import { getAirtableDataFromURL } from './getAirtableDataFromURL';
 import { allRows } from './allRows';
 
-export const importAirtable = async (
-  computer: Computer,
-  importURL: URL
+export const importAirtable: Import = async (
+  computer,
+  keyProvider,
+  importURL
 ): Promise<ImportResult[]> => {
   const table = getAirtableDataFromURL(importURL);
 
-  const airtable = new Airtable();
+  const key = getDefined(
+    await keyProvider.getKey('airtable'),
+    'need authenticated key to import from Airtable'
+  );
+
+  const airtable = new Airtable({ apiKey: key.token });
+
   return [
     {
       result: await allRows(computer, airtable, table),

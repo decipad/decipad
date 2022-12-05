@@ -1,8 +1,6 @@
 import { app } from '@decipad/config';
-import { provider as externalDataProvider } from '@decipad/externaldata';
+import { providers } from '@decipad/externaldata';
 import { expectAuthenticated } from '@decipad/services/authentication';
-import { expectAuthorized } from '@decipad/services/authorization';
-import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import Boom from '@hapi/boom';
 import {
@@ -16,25 +14,18 @@ import handle from '../handle';
 
 export const handler = handle(
   async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResultV2> => {
-    const [credentials] = await expectAuthenticated(event);
-    const { user } = credentials;
-    const { id } = event.pathParameters || {};
-    if (!id) {
-      throw Boom.badRequest('missing parameters');
-    }
-    const resource = `/externaldatasources/${id}`;
-    await expectAuthorized({ resource, user, permissionType: 'READ' });
-
-    const data = await tables();
-    const externalDataSource = await data.externaldatasources.get({ id });
-    if (!externalDataSource) {
-      throw Boom.notFound();
+    await expectAuthenticated(event);
+    const { provider: providerName } = event.pathParameters || {};
+    if (!providerName) {
+      throw Boom.badRequest('missing provider');
     }
 
-    const provider = getDefined(
-      externalDataProvider(externalDataSource.provider),
-      'no such provider'
-    );
+    const createProvider = providers[providerName as keyof typeof providers];
+
+    if (!createProvider) {
+      throw Boom.notFound(`Unknown provider: ${providerName}`);
+    }
+    const provider = createProvider();
 
     const authorizationUrl = new URL(provider.authorizationUrl);
     const getThirdPartyBaseUrlFromHeaders =
@@ -58,19 +49,14 @@ export const handler = handle(
     const authorizeUrl = oauth2Client.getAuthorizeUrl({
       ...provider.authorizationParams,
       scope: provider.scope,
-      redirect_uri: `${config.urlBase}${config.apiPathBase}/externaldatasources/callback`,
+      redirect_uri: `${config.urlBase}${
+        config.apiPathBase
+      }/externalkeys/${encodeURIComponent(providerName)}/callback`,
       cacheBuster: nanoid(),
     });
 
     // set client cookies
-    const cookies = [
-      encodeCookie({
-        name: 'externaldatasourceid',
-        value: id,
-        httponly: true,
-        path: '/',
-      }),
-    ];
+    const cookies = [];
     const { redirect_uri: redirectUri } = event.queryStringParameters || {};
     if (redirectUri) {
       cookies.push(

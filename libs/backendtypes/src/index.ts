@@ -169,21 +169,6 @@ export interface ExternalDataSourceUpdateInput {
   name: string;
 }
 
-export interface ExternalDataSourceCreateInput
-  extends ExternalDataSourceUpdateInput {
-  id: ID;
-  padId: ID;
-  provider: ExternalDataSourceProvider;
-  externalId: string;
-}
-
-export interface ExternalDataSource extends ExternalDataSourceCreateInput {
-  dataUrl: string;
-  authUrl: string;
-}
-
-type ExternalDataSourceProvider = 'testdatasource' | 'googlesheets' | 'other';
-
 /* Pagination */
 
 export type PageInput = {
@@ -403,13 +388,6 @@ interface ConnectionRecord extends TableRecordBase {
   versionName?: string;
 }
 
-export interface ExternalDataSourceRecord extends TableRecordBase {
-  name: string;
-  padId: ID;
-  provider: ExternalDataSourceProvider;
-  externalId: string;
-}
-
 // User goals
 export interface UserGoalRecord extends TableRecordBase {
   id: string;
@@ -427,7 +405,8 @@ export interface SetUsernameInput {
 }
 
 export interface ExternalKeyRecord extends TableRecordBase {
-  resource_uri: string;
+  provider: string;
+  user_id: ID;
   access_token: string;
   refresh_token: string;
   token_type?: string;
@@ -475,8 +454,7 @@ export interface EnhancedDataTables {
   invites: EnhancedDataTable<InviteRecord>;
   futurefileattachments: EnhancedDataTable<FutureFileAttachmentRecord>;
   fileattachments: EnhancedDataTable<FileAttachmentRecord>;
-  externaldatasources: DataTable<ExternalDataSourceRecord>;
-  externaldatasourcekeys: DataTable<ExternalKeyRecord>;
+  externalkeys: DataTable<ExternalKeyRecord>;
   usergoals: DataTable<UserGoalRecord>;
 }
 
@@ -607,7 +585,7 @@ export type GraphqlContext = {
   event: APIGatewayProxyEventV2;
 };
 
-export type GraphqlObjectType = TableRecord | ExternalDataSource; // add others here
+export type GraphqlObjectType = TableRecord; // add others here
 
 /* Shared resources */
 

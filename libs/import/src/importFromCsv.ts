@@ -2,8 +2,7 @@ import { parse as parseCSV } from 'csv-parse';
 import { Computer, Result } from '@decipad/computer';
 import { inferTable } from '@decipad/parse';
 import { pivot } from './utils/pivot';
-import { Sheet, SpreadsheetValue } from './types';
-import { ImportOptions } from './import';
+import { ImportOptions, Sheet, SpreadsheetValue } from './types';
 import { trimSheet } from './utils/trimSheet';
 
 const toColumnOriented = (rowOrientedData: SpreadsheetValue[][]): Sheet => {

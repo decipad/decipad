@@ -60,7 +60,7 @@ export async function renewKey(
   if (refreshToken) {
     key.refresh_token = refreshToken;
   }
-  await data.externaldatasourcekeys.put(key);
+  await data.externalkeys.put(key);
 
   return key;
 }

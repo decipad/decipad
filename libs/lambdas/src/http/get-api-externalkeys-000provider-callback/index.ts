@@ -1,10 +1,7 @@
 import { ExternalKeyRecord } from '@decipad/backendtypes';
 import { app, thirdParty as thirdPartyConfig } from '@decipad/config';
-import { provider as externalDataProvider } from '@decipad/externaldata';
+import { providers } from '@decipad/externaldata';
 import { expectAuthenticated } from '@decipad/services/authentication';
-import { expectAuthorized } from '@decipad/services/authorization';
-import tables from '@decipad/tables';
-import Boom from '@hapi/boom';
 import {
   APIGatewayProxyEventQueryStringParameters,
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
@@ -13,6 +10,8 @@ import {
 import { nanoid } from 'nanoid';
 import { OAuth2 } from 'oauth';
 import { parse as decodeCookie } from 'simple-cookie';
+import Boom from '@hapi/boom';
+import tables from '@decipad/tables';
 import getDefined from '../../common/get-defined';
 import timestamp from '../../common/timestamp';
 import handle from '../handle';
@@ -22,30 +21,22 @@ export const handler = handle(
   async (event: APIGatewayProxyEvent): Promise<HttpResponse> => {
     const [{ user }] = await expectAuthenticated(event);
 
+    const { provider: providerName } = event.pathParameters || {};
+    if (!providerName) {
+      throw Boom.badRequest('missing provider');
+    }
+    const createProvider = providers[providerName];
+    if (!createProvider) {
+      throw Boom.notFound(`Unknown provider: ${providerName}`);
+    }
+    const provider = createProvider();
+
     const cookies = event.cookies?.map((c) => decodeCookie(c));
-    const id = cookies?.find((c) => c.name === 'externaldatasourceid')?.value;
     const { code } =
       event.queryStringParameters as APIGatewayProxyEventQueryStringParameters;
-    if (!id || !code) {
-      return {
-        statusCode: 401,
-        body: 'missing parameters',
-      };
+    if (!code) {
+      throw Boom.badRequest('missing code');
     }
-    const resource = `/externaldatasources/${id}`;
-    await expectAuthorized({ resource, user, permissionType: 'READ' });
-
-    const data = await tables();
-    const externalDataSource = await data.externaldatasources.get({ id });
-    if (!externalDataSource) {
-      throw Boom.notFound();
-    }
-
-    const provider = getDefined(
-      externalDataProvider(externalDataSource.provider),
-      `no such provider: ${externalDataSource.provider}`
-    );
-
     const authorizationUrl = new URL(provider.authorizationUrl);
     const getThirdPartyBaseUrlFromHeaders =
       provider.id === 'testdatasource' &&
@@ -71,7 +62,9 @@ export const handler = handle(
         {
           grant_type: 'authorization_code',
           scope: provider.scope,
-          redirect_uri: `${config.urlBase}${config.apiPathBase}/externaldatasources/callback`,
+          redirect_uri: `${config.urlBase}${
+            config.apiPathBase
+          }/externalkeys/${encodeURIComponent(providerName)}/callback`,
         },
         async (err, accessToken, refreshToken, results) => {
           if (err) {
@@ -97,7 +90,8 @@ export const handler = handle(
             }
             const keyRecord: ExternalKeyRecord = {
               id: nanoid(),
-              resource_uri: `/pads/${externalDataSource.padId}`,
+              provider: providerName,
+              user_id: user.id,
               // eslint-disable-next-line camelcase
               token_type,
               scope,
@@ -109,7 +103,8 @@ export const handler = handle(
                 (Number(results.expires_in) ||
                   thirdPartyConfig().defaultTokenExpirationSeconds),
             };
-            await data.externaldatasourcekeys.create(keyRecord);
+            const data = await tables();
+            await data.externalkeys.create(keyRecord);
 
             const redirectUri = cookies?.find(
               (c) => c.name === 'redirect_uri'

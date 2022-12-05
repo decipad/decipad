@@ -1,8 +1,7 @@
 import { Computer, Result } from '@decipad/computer';
 import { inferTable } from '@decipad/parse';
 import { getDefined } from '@decipad/utils';
-import { ImportResult, Sheet } from '../../types';
-import { ImportOptions } from '../../import';
+import { Import, ImportOptions, ImportResult, Sheet } from '../../types';
 import { getSheetMeta } from './getSheetMeta';
 import { getSheetRequestDataFromUrl } from './getSheetRequestDataFromUrl';
 import { getDataUrlFromSheetMeta } from './getDataUrlFromSheetUrl';
@@ -121,9 +120,10 @@ const importOneGsheet = async (
   return [importResult];
 };
 
-export const importGsheet = async (
-  computer: Computer,
-  importURL: URL,
+export const importGsheet: Import = async (
+  computer,
+  _keyProvider,
+  importURL,
   options: ImportOptions
 ): Promise<ImportResult[]> => {
   return (options.identifyIslands ? importGsheetIslands : importOneGsheet)(

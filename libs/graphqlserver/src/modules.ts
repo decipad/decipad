@@ -3,7 +3,6 @@ import attachments from './attachments';
 import auth from './auth';
 import base from './base';
 import date from './date';
-import externalData from './external-data';
 import glob from './global';
 import hello from './hello';
 import pads from './pads';
@@ -32,7 +31,6 @@ const modules: GraphqlModule[] = [
   pads,
   attachments,
   share,
-  externalData,
 ];
 
 if (process.env.NODE_ENV !== 'production') {

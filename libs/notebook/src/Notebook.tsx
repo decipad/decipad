@@ -8,15 +8,18 @@ import {
 } from '@decipad/notebook-state';
 import {
   ComputerContextProvider,
+  ExternalKeyProviderContext,
   StarterChecklistContextProvider,
   StarterChecklistInitialState,
   StarterChecklistStateChange,
+  useExternalKeyProvider,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { insertLiveConnection } from 'libs/editor-components/src/InteractiveParagraph/insertLiveConnection';
 import { useSession } from 'next-auth/react';
 import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { keyProvider as createKeyProvider } from '@decipad/import';
 import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,
@@ -155,6 +158,9 @@ const InsideNotebookState = ({
   // import external doc
   const { search } = useLocation();
   const qs = useMemo(() => new URLSearchParams(search), [search]);
+
+  const keyProvider = useExternalKeyProvider();
+
   useEffect(() => {
     const importThing = qs.get('import');
     if (loaded && computer && editor && importThing) {
@@ -162,6 +168,7 @@ const InsideNotebookState = ({
         try {
           await insertLiveConnection({
             computer,
+            keyProvider,
             editor,
             source: 'gsheets',
             url: importThing,
@@ -171,7 +178,7 @@ const InsideNotebookState = ({
         }
       })();
     }
-  }, [computer, editor, loaded, qs, toast]);
+  }, [computer, editor, keyProvider, loaded, qs, toast]);
 
   if (editor) {
     return (
@@ -197,15 +204,18 @@ export const Notebook: FC<NotebookStarterChecklistProps & NotebookProps> = (
   props
 ) => {
   const { checklistState, onChecklistStateChange, ...rest } = props;
+  const keyProvider = useMemo(() => createKeyProvider(), []);
   return (
     <NotebookStateProvider>
       <EditorUserInteractionsProvider>
-        <NotebookWithChecklist
-          checklistState={checklistState}
-          onChecklistStateChange={onChecklistStateChange}
-        >
-          <InsideNotebookState {...rest} />
-        </NotebookWithChecklist>
+        <ExternalKeyProviderContext.Provider value={keyProvider}>
+          <NotebookWithChecklist
+            checklistState={checklistState}
+            onChecklistStateChange={onChecklistStateChange}
+          >
+            <InsideNotebookState {...rest} />
+          </NotebookWithChecklist>
+        </ExternalKeyProviderContext.Provider>
       </EditorUserInteractionsProvider>
     </NotebookStateProvider>
   );

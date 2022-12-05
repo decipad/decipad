@@ -1,6 +1,6 @@
 /* eslint-disable no-restricted-globals */
 import './utils/workerPolyfills';
-import { ImportResult, tryImport } from '@decipad/import';
+import { ImportResult, KeyProvider, tryImport } from '@decipad/import';
 import { Computer } from '@decipad/computer';
 import { getNotebook, getURLComponents } from '@decipad/editor-utils';
 import { RPC } from '@mixer/postmessage-rpc';
@@ -13,6 +13,7 @@ import type {
   Subscription,
   SubscriptionId,
 } from './types';
+import { workerKeyProvider } from './workerKeyProvider';
 
 const rpc = new RPC({
   target: {
@@ -40,6 +41,7 @@ const subscriptions = new Map<SubscriptionId, Subscription>();
 
 const tryImportHere = async (
   computer: Computer,
+  keyProvider: KeyProvider,
   subscriptionId: SubscriptionId
 ) => {
   const sub = subscriptions.get(subscriptionId);
@@ -47,6 +49,7 @@ const tryImportHere = async (
     try {
       const results = await tryImport(
         computer,
+        keyProvider,
         new URL(sub.params.url),
         sub.params.source,
         {
@@ -65,16 +68,20 @@ const tryImportHere = async (
       );
       onError(subscriptionId, sub.params)(err as Error);
     } finally {
-      schedule(computer, subscriptionId);
+      schedule(computer, keyProvider, subscriptionId);
     }
   }
 };
 
-const schedule = (computer: Computer, subscriptionId: SubscriptionId) => {
+const schedule = (
+  computer: Computer,
+  keyProvider: KeyProvider,
+  subscriptionId: SubscriptionId
+) => {
   const sub = subscriptions.get(subscriptionId);
   if (sub) {
     setTimeout(
-      () => tryImportHere(computer, subscriptionId),
+      () => tryImportHere(computer, keyProvider, subscriptionId),
       (sub.params.pollIntervalSeconds || 30) * 1000
     );
   }
@@ -127,7 +134,8 @@ const observe =
         );
       }
       const subscriptionId = nanoid();
-      await subscribeInternal(subscriptionId, subscriptionRequest);
+      const keyProvider = workerKeyProvider();
+      await subscribeInternal(subscriptionId, keyProvider, subscriptionRequest);
       let closed = false;
       return {
         get closed() {
@@ -172,6 +180,7 @@ const deferringError =
 
 const subscribeInternal = async (
   subscriptionId: string,
+  keyProvider: KeyProvider,
   subscription: Subscription
 ) => {
   const deferError = deferringError(subscriptionId, subscription.params);
@@ -197,9 +206,9 @@ const subscribeInternal = async (
     );
   } else {
     const computer = new Computer();
-    schedule(computer, subscriptionId);
+    schedule(computer, keyProvider, subscriptionId);
     setTimeout(() => {
-      tryImportHere(computer, subscriptionId);
+      tryImportHere(computer, keyProvider, subscriptionId);
     }, 0);
   }
 };
@@ -207,7 +216,8 @@ const subscribeInternal = async (
 const subscribe = async (params: SubscribeParams) => {
   const subscriptionId = nanoid();
   const subscription: Subscription = { params, notify: notify(subscriptionId) };
-  await subscribeInternal(subscriptionId, subscription);
+  const keyProvider = workerKeyProvider();
+  await subscribeInternal(subscriptionId, keyProvider, subscription);
 
   return subscriptionId;
 };

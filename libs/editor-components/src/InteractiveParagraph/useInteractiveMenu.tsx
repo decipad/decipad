@@ -8,6 +8,7 @@ import {
   useComputer,
   useEditorUserInteractions,
   useEditorUserInteractionsContext,
+  useExternalKeyProvider,
   UserInteraction,
 } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
@@ -89,8 +90,8 @@ export const useInteractiveMenu = (
   );
 
   const computer = useComputer();
-
   const toast = useToast();
+  const keyProvider = useExternalKeyProvider();
 
   const onInteractionMenuExecute = useCallback(
     async (command: string) => {
@@ -103,6 +104,7 @@ export const useInteractiveMenu = (
           ) {
             await insertImport({
               computer,
+              keyProvider,
               editor,
               source: lastInterestingUserInteraction.source,
               url: lastInterestingUserInteraction.url,
@@ -120,6 +122,7 @@ export const useInteractiveMenu = (
             try {
               await insertLiveConnection({
                 computer,
+                keyProvider,
                 editor,
                 source: lastInterestingUserInteraction.source,
                 url: lastInterestingUserInteraction.url,
@@ -138,6 +141,7 @@ export const useInteractiveMenu = (
       cleanupAfterCommand,
       computer,
       editor,
+      keyProvider,
       lastInterestingUserInteraction,
       toast,
     ]

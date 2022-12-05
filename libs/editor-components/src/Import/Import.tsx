@@ -12,7 +12,7 @@ import {
 } from '@decipad/editor-utils';
 import { Import as UIImport } from '@decipad/ui';
 import { ImportResult, tryImport } from '@decipad/import';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useExternalKeyProvider } from '@decipad/react-contexts';
 import { formatError } from '@decipad/format';
 import { DraggableBlock } from '../block-management';
 import { importTable } from './importTable';
@@ -30,6 +30,7 @@ export const Import: PlateComponent = ({ attributes, element }) => {
   const [error, setError] = useState<string | undefined>();
   const [result, setResult] = useState<ImportResult | undefined>();
   const path = useNodePath(element);
+  const keyProvider = useExternalKeyProvider();
 
   useEffect(() => {
     (async () => {
@@ -38,6 +39,7 @@ export const Import: PlateComponent = ({ attributes, element }) => {
         try {
           const imported = await tryImport(
             computer,
+            keyProvider,
             new URL(element.url),
             element.source,
             {
@@ -61,7 +63,7 @@ export const Import: PlateComponent = ({ attributes, element }) => {
         }
       }
     })();
-  }, [computer, element.source, element.url, fetched, fetching]);
+  }, [computer, element.source, element.url, fetched, fetching, keyProvider]);
 
   useEffect(() => {
     if (result) {

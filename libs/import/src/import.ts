@@ -1,23 +1,12 @@
 import { Computer } from '@decipad/computer';
-import {
-  ColIndex,
-  ImportElementSource,
-  TableCellType,
-} from '@decipad/editor-types';
+import { ImportElementSource } from '@decipad/editor-types';
 import { importFromUnknown } from './importFromUnknown';
 import { providers } from './providers';
-import { ImportResult } from './types';
-
-export interface ImportOptions {
-  identifyIslands?: boolean;
-  useFirstRowAsHeader?: boolean;
-  columnTypeCoercions?: Record<ColIndex, TableCellType>;
-  doNotTryExpressionNumbersParse?: boolean;
-  maxCellCount?: number;
-}
+import { ImportOptions, ImportResult, KeyProvider } from './types';
 
 const internalTryImport = async (
   computer: Computer,
+  keyProvider: KeyProvider,
   url: URL,
   providerName?: ImportElementSource,
   options: ImportOptions = {}
@@ -25,7 +14,7 @@ const internalTryImport = async (
   if (providerName) {
     const provider = providers[providerName as keyof typeof providers];
     if (provider) {
-      return provider.import(computer, url, options);
+      return provider.import(computer, keyProvider, url, options);
     }
   }
   return importFromUnknown(computer, url, options);
@@ -33,14 +22,27 @@ const internalTryImport = async (
 
 export const tryImport = async (
   computer: Computer,
+  keyProvider: KeyProvider,
   url: URL,
   provider?: ImportElementSource,
   options: ImportOptions = {}
 ): Promise<ImportResult[]> => {
   const { identifyIslands, ...restOptions } = options;
-  let result = await internalTryImport(computer, url, provider, options);
+  let result = await internalTryImport(
+    computer,
+    keyProvider,
+    url,
+    provider,
+    options
+  );
   if (result.length === 1 && identifyIslands) {
-    result = await internalTryImport(computer, url, provider, restOptions);
+    result = await internalTryImport(
+      computer,
+      keyProvider,
+      url,
+      provider,
+      restOptions
+    );
   }
   return result;
 };

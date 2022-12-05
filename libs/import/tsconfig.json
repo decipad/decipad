@@ -10,6 +10,7 @@
     { "path": "../utils" },
     { "path": "../fraction" },
     { "path": "../client-config" },
-    { "path": "../parse" }
+    { "path": "../parse" },
+    { "path": "../fetch" }
   ]
 }
