@@ -35,8 +35,17 @@ const hrStyles = css({
   width: 'calc(100% + 30px)',
 });
 
+interface SectionProps {
+  id: string;
+  color: string;
+  name: string;
+}
+
 interface WorkspaceNavigationProps {
-  readonly activeWorkspace: { readonly id: string };
+  readonly activeWorkspace: {
+    id: string;
+    sections: SectionProps[];
+  };
 }
 export const WorkspaceNavigation = ({
   activeWorkspace,

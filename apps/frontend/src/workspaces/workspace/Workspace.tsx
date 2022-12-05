@@ -4,6 +4,8 @@ import {
   Dashboard,
   DashboardSidebarPlaceholder,
   NotebookListPlaceholder,
+  OpaqueColor,
+  opaqueColorToHex,
   TopbarPlaceholder,
 } from '@decipad/ui';
 import { TColorStatus } from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
@@ -413,15 +415,21 @@ const Workspace: FC = () => {
             element={
               <CreateSectionModal
                 closeHref={currentWorkspaceRoute.$}
-                onCreate={(sectionName: string) => {
-                  createSection({ workspaceId, name: sectionName })
+                onCreate={(sectionName: string, color: OpaqueColor) => {
+                  createSection({
+                    workspaceId,
+                    name: sectionName,
+                    color: opaqueColorToHex(color),
+                  })
                     .then((res) => {
                       if (res.data) {
-                        navigate(
-                          currentWorkspaceRoute.section({
-                            sectionId: res.data.addSectionToWorkspace?.id,
-                          }).$
-                        );
+                        if (res.data.addSectionToWorkspace?.id) {
+                          navigate(
+                            currentWorkspaceRoute.section({
+                              sectionId: res.data.addSectionToWorkspace.id,
+                            }).$
+                          );
+                        }
                       } else {
                         console.error('Failed to create section.', res);
                         toast('Failed to create section.', 'error');

@@ -2,13 +2,17 @@ import { useSafeState } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useState } from 'react';
-import { Button, InputField } from '../../atoms';
+import { Button, ColorPicker, InputField } from '../../atoms';
 import { ClosableModal } from '../../organisms';
-import { p13Regular } from '../../primitives';
+import { OpaqueColor, p13Regular } from '../../primitives';
+import { AvailableSwatchColor, baseSwatches, swatchNames } from '../../utils';
 
 type CreateSectionModalProps = {
   readonly closeHref: string;
-  readonly onCreate?: (name: string) => void | Promise<void>;
+  readonly onCreate?: (
+    name: string,
+    color: OpaqueColor
+  ) => void | Promise<void>;
 };
 
 export const CreateSectionModal = ({
@@ -18,7 +22,7 @@ export const CreateSectionModal = ({
 }: CreateSectionModalProps): ReturnType<React.FC> => {
   const [name, setName] = useState('');
   const [isSubmitting, setIsSubmitting] = useSafeState(false);
-
+  const [color, setColor] = useState('Catskill');
   return (
     <ClosableModal
       {...props}
@@ -32,7 +36,7 @@ export const CreateSectionModal = ({
           event.preventDefault();
           setIsSubmitting(true);
           try {
-            await onCreate(name);
+            await onCreate(name, baseSwatches[color as AvailableSwatchColor]);
           } finally {
             setIsSubmitting(false);
           }
@@ -50,6 +54,33 @@ export const CreateSectionModal = ({
           value={name}
           onChange={setName}
         />
+
+        <div
+          css={{
+            display: 'inline-flex',
+            flexDirection: 'row',
+            gap: 5,
+            flexWrap: 'nowrap',
+          }}
+        >
+          {swatchNames.map((key) => {
+            return (
+              <button
+                key={key}
+                aria-label={key}
+                onClick={(ev) => {
+                  ev.preventDefault();
+                  setColor(key);
+                }}
+              >
+                <ColorPicker
+                  color={baseSwatches[key]}
+                  selected={key === color}
+                />
+              </button>
+            );
+          })}
+        </div>
         <Button type="secondary" submit disabled={!name || isSubmitting}>
           Create Section
         </Button>

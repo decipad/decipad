@@ -758,6 +758,7 @@ export type CreateNotebookMutation = { __typename?: 'Mutation', createPad: { __t
 export type CreateSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID'];
   name: Scalars['String'];
+  color: Scalars['String'];
 }>;
 
 
@@ -1047,10 +1048,10 @@ export function useCreateNotebookMutation() {
   return Urql.useMutation<CreateNotebookMutation, CreateNotebookMutationVariables>(CreateNotebookDocument);
 };
 export const CreateSectionDocument = gql`
-    mutation CreateSection($workspaceId: ID!, $name: String!) {
+    mutation CreateSection($workspaceId: ID!, $name: String!, $color: String!) {
   addSectionToWorkspace(
     workspaceId: $workspaceId
-    section: {name: $name, color: "#ffffff"}
+    section: {name: $name, color: $color}
   ) {
     id
     name
