@@ -23,20 +23,19 @@ const requestTemplate = (
       gap: '0px',
 
       position: 'relative',
-      width: '407px',
+      maxWidth: '407px',
       height: '45px',
 
       background: '#FFFFFF',
       border: '0.8px solid #DADFF2',
       borderRadius: '8px',
-
     }}
   >
     <input
       type="text"
       id="fname"
       name="fname"
-      placeholder="Your Template"
+      placeholder="Template Name"
       style={{
         width: '100%',
         height: '45px',
@@ -57,6 +56,7 @@ const requestTemplate = (
     ></input>
     <input
       type="submit"
+      class="zoom"
       value="Request Template"
       style={{
         alignSelf: 'center',
@@ -83,11 +83,119 @@ const requestTemplate = (
         fontWeight: '600',
         fontSize: '14px',
         lineHeight: '150%',
-
       }}
     ></input>
   </form>
 );
+
+const feedbackRelease = (
+  <div
+    style={{
+      marginTop: '55px',
+    }}
+  >
+    <h3>How would you rate this?</h3>
+    <form
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        height: '45px',
+        position: 'relative',
+        maxWidth: '407px',
+        height: '45px',
+      }}
+    >
+      <span
+        style={{
+          margin: 'auto',
+          cursor: 'pointer',
+          fontSize: '32px',
+        }}
+      >
+        <input
+        class="zoomRating"
+          type="heart"
+          value="💚"
+          style={{
+            width: '60px',
+          }}
+        ></input>
+        <input
+        class="zoomRating"
+          type="clap"
+          value="👏"
+          style={{
+            width: '60px',
+          }}
+        ></input>
+        <input
+        class="zoomRating"
+          type="heart-eyes"
+          value="😍"
+          style={{
+            width: '60px',
+          }}
+        ></input>
+        <input
+        class="zoomRating"
+          type="party"
+          value="🎉"
+          style={{
+            width: '60px',
+          }}
+        ></input>
+      </span>
+    </form>
+  </div>
+);
+
+const feedbackDocs = (
+  <div
+    style={{
+      marginTop: '55px',
+    }}
+  >
+    <h3>Was this article useful?</h3>
+    <form
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        height: '45px',
+        position: 'relative',
+        maxWidth: '407px',
+        height: '45px',
+      }}
+    >
+      <span
+        style={{
+          margin: 'auto',
+          cursor: 'pointer',
+          fontSize: '32px',
+        }}
+      >
+        <input
+        class="zoomRating"
+          type="heart"
+          value="👍"
+          style={{
+            width: '60px',
+          }}
+        ></input>
+        <input
+        class="zoomRating"
+          type="clap"
+          value="👎"
+          style={{
+            width: '60px',
+          }}
+        ></input>
+      </span>
+    </form>
+  </div>
+);
+
 
 /* Badges */
 const newNotebookBadge = (
@@ -2082,8 +2190,10 @@ export default function Templates() {
             <br></br>
             <center>
               <br></br>
-              <h1>Didn't find what you need?</h1>
+              <h1>Didn't find the right template?</h1>
               {requestTemplate}
+              {feedbackDocs}
+              {feedbackRelease}
             </center>
           </div>
         </div>
