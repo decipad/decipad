@@ -69,5 +69,8 @@ async function sendVerificationRequest(
     }
   }
 
-  await track({ event: 'send verification request', properties: payload });
+  await track({
+    event: `send ${firstTime ? 'first ' : ''}verification request`,
+    properties: payload,
+  });
 }
