@@ -1,96 +1,119 @@
 import {
   GraphqlContext,
   ID,
+  PageInput,
+  Section,
   SectionInput,
-  SectionRecord,
-  WorkspaceRecord,
+  Workspace,
 } from '@decipad/backendtypes';
-import Resource from '@decipad/graphqlresource';
-import { subscribe } from '@decipad/services/pubsub';
-import tables from '@decipad/tables';
-import { identity } from '@decipad/utils';
+import tables, { allPages } from '@decipad/tables';
 import assert from 'assert';
-import { getSections } from 'libs/services/src/sections';
+
+import { subscribe } from '@decipad/services/pubsub';
 import { nanoid } from 'nanoid';
-import {
-  isAuthenticatedAndAuthorized,
-  loadUser,
-  requireUser,
-} from '../authorization';
+import { isAuthenticatedAndAuthorized, requireUser } from '../authorization';
 import timestamp from '../utils/timestamp';
-
-const sectionResource = Resource({
-  resourceTypeName: 'sections',
-  humanName: 'sections',
-  dataTable: async () => (await tables()).sections,
-  toGraphql: identity,
-  newRecordFrom: ({
-    workspaceId,
-    section,
-  }: {
-    workspaceId: ID;
-    section: SectionInput;
-  }) => ({
-    id: nanoid(),
-    name: section.name,
-    color: section.color,
-    workspace_id: workspaceId,
-    createdAt: timestamp(),
-  }),
-
-  updateRecordFrom: (
-    record: SectionRecord,
-    { section }: { section: SectionInput }
-  ) => {
-    return {
-      ...record,
-      ...section,
-    };
-  },
-
-  beforeCreate: async (
-    { workspaceId }: { workspaceId: ID },
-    context: GraphqlContext
-  ) => {
-    const workspaceResource = `/workspaces/${workspaceId}`;
-    await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
-  },
-
-  parentResourceUriFromCreateInput: ({ workspaceId }: { workspaceId: ID }) =>
-    `/workspaces/${workspaceId}`,
-  /* eslint-disable camelcase */
-  parentResourceUriFromRecord: ({ workspace_id }: { workspace_id: ID }) =>
-    /* eslint-disable camelcase */
-    `/workspaces/${workspace_id}`,
-});
 
 const resolvers = {
   Query: {
-    async getSectionById(
-      _: unknown,
-      params: { id: ID },
-      context: GraphqlContext
-    ) {
-      return sectionResource.getById(_, params, context);
-    },
     async sections(
       _: unknown,
       { workspaceId }: { workspaceId: ID },
       context: GraphqlContext
     ) {
-      return getSections({
-        user: loadUser(context),
+      const user = requireUser(context);
+
+      const data = await tables();
+      const query = {
+        IndexName: 'byUserAndWorkspace',
+        KeyConditionExpression:
+          'user_id = :user_id and workspace_id = :workspace_id',
+        ExpressionAttributeValues: {
+          ':user_id': user.id,
+          ':workspace_id': workspaceId,
+        },
+      };
+      const sections = [];
+      for await (const section of allPages(data.sections, query)) {
+        if (section) {
+          sections.push(section);
+        }
+      }
+
+      return sections.sort((x, z) => (x.createdAt > z.createdAt ? -1 : 1));
+    },
+
+    async workspaceBySection(
+      _: unknown,
+      {
         workspaceId,
-      });
+        sectionId,
+      }: { workspaceId: ID; sectionId: ID; page: PageInput },
+      context: GraphqlContext
+    ) {
+      const user = requireUser(context);
+
+      const query = {
+        IndexName: 'byUserAndSection',
+        KeyConditionExpression: 'user_id = :user_id and section = :section_id',
+        FilterExpression: 'workspace_id = :workspace_id',
+        ExpressionAttributeValues: {
+          ':user_id': user.id,
+          ':section_id': sectionId,
+          ':workspace_id': workspaceId,
+        },
+      };
+
+      const data = await tables();
+
+      const workspaces = [];
+
+      for await (const userSectionResource of allPages(
+        data.usersectionresources,
+        query
+      )) {
+        if (userSectionResource) {
+          workspaces.push(userSectionResource.workspace_id);
+        }
+      }
+
+      assert.strictEqual(workspaces.length, 1);
+
+      return data.workspaces.get({ id: workspaces[0] });
     },
   },
 
   Mutation: {
-    createSection: sectionResource.create,
-    updateSection: sectionResource.update,
-    removeSection: sectionResource.remove,
-    // addPadToSection,
-    // removePadFromSection,
+    async addSectionToWorkspace(
+      _: unknown,
+      { workspaceId, section }: { workspaceId: ID; section: SectionInput },
+      context: GraphqlContext
+    ) {
+      const resource = `/workspaces/${workspaceId}`;
+      await isAuthenticatedAndAuthorized(resource, context, 'WRITE');
+
+      const data = await tables();
+      const newSection = {
+        ...section,
+        id: `${resource}/sections/${nanoid()}`,
+        workspace_id: workspaceId,
+        createdAt: timestamp(),
+      };
+      await data.sections.put(newSection);
+    },
+
+    async removeSectionFromWorkspace(
+      _: unknown,
+      { workspaceId, sectionId }: { workspaceId: ID; sectionId: ID },
+      context: GraphqlContext
+    ) {
+      const resource = `/workspaces/${workspaceId}`;
+      await isAuthenticatedAndAuthorized(resource, context, 'WRITE');
+
+      const data = await tables();
+      const dbSectionId = `${resource}/sections/${sectionId}`;
+      await data.sections.delete({ id: dbSectionId });
+    },
   },
 
   Subscription: {
@@ -108,18 +131,31 @@ const resolvers = {
           connectionId: context.connectionId,
           user,
           type: 'sectionsChanged',
-          filter: JSON.stringify({ workspace_id: workspaceId }),
+          filter: JSON.stringify({ workspaceId }),
         });
       },
     },
   },
 
-  Section: {
-    async workspace(
-      section: SectionRecord
-    ): Promise<WorkspaceRecord | undefined> {
+  Workspace: {
+    async sections(workspace: Workspace): Promise<Section[]> {
+      const resource = `/workspaces/${workspace.id}`;
       const data = await tables();
-      return data.workspaces.get({ id: section.workspace_id });
+
+      const query = {
+        IndexName: 'byResource',
+        KeyConditionExpression: 'resource_uri = :resource_uri',
+        ExpressionAttributeValues: {
+          ':resource_uri': resource,
+        },
+      };
+      const sections = [];
+      for await (const section of allPages(data.section, query)) {
+        if (section) {
+          sections.push(section);
+        }
+      }
+      return sections.sort((x, z) => (x.createdAt > z.createdAt ? -1 : 1));
     },
   },
 };

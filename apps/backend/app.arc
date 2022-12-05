@@ -259,8 +259,18 @@ pads
 
 sections
   workspace_id *String
+  user_id *String
   sequence **Number
-  name byWorkspace
+  name byUserAndWorkspace
+
+sections
+  resource_uri *String
+  name byResource
+
+usersectionresources
+  user_id *String
+  section **String
+  name byUserAndSection
 
 permissions
   resource_uri *String

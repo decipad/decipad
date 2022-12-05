@@ -10,28 +10,33 @@ export default gql`
     id: ID!
     name: String!
     color: String!
-    pads: [Pad!]
-    workspace: Workspace!
+    pads: [Pad!]!
+    workspace_id: ID!
     createdAt: DateTime
   }
 
   extend type Query {
-    getSectionById(id: ID!): Section
+    workspaceBySection(
+      workspaceId: ID!
+      sectionId: ID!
+      page: PageInput!
+    ): Workspace!
     sections(workspaceId: ID!): [Section!]!
   }
 
   extend type Mutation {
-    createSection(workspaceId: ID!, section: SectionInput!): Section!
-    updateSection(id: ID!, section: SectionInput!): Section!
-    removeSection(id: ID!): Boolean!
-    addPadToSection(id: ID!, pad: PadInput!): Boolean!
-    removePadFromSection(id: ID!, pad: PadInput!): Boolean!
+    addSectionToWorkspace(workspaceId: ID!, section: SectionInput!): Boolean
+    removeSectionFromWorkspace(workspaceId: ID!, sectionId: ID!): Boolean
   }
 
   type SectionChanges {
     added: [Section!]!
     removed: [ID!]!
     updated: [Section!]!
+  }
+
+  extend type Workspace {
+    sections: [Section!]!
   }
 
   extend type Subscription {

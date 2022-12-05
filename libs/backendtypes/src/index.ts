@@ -111,7 +111,7 @@ export type Section = {
   id: ID;
   name: string;
   color: string;
-  workspace: Workspace;
+  workspace_id: ID;
 };
 
 export type PadSnapshot = {
@@ -311,7 +311,6 @@ export interface PadRecord extends TableRecordBase {
 
 export interface SectionRecord extends TableRecordBase {
   name: string;
-  // fixme: this breaks typecheck, so was left deliberately to talk
   color: string;
   workspace_id: ID;
   createdAt: number;
@@ -332,6 +331,12 @@ export interface UserTaggedResourceRecord extends TableRecordBase {
   tag: string;
   workspace_id: ID;
   resource_uri: string;
+}
+
+export interface UserSectionResourceRecord extends TableRecordBase {
+  user_id: ID;
+  section: string;
+  workspace_id: ID;
 }
 
 export interface UserTagRecord extends TableRecordBase {
@@ -504,7 +509,9 @@ export interface EnhancedDataTables {
 export interface DataTables extends EnhancedDataTables {
   _doc: DocumentClient;
   tags: DataTable<TagRecord>;
+  sections: DataTable<SectionRecord>;
   usertaggedresources: DataTable<UserTaggedResourceRecord>;
+  usersectionresources: DataTable<UserSectionResourceRecord>;
   usertags: DataTable<UserTagRecord>;
   verificationrequests: DataTable<VerificationRequestRecord>;
   subscriptions: DataTable<SubscriptionRecord>;
