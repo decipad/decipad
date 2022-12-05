@@ -1,8 +1,8 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { MoonTheme, Sun } from '../../icons';
 import { cssVar, shortAnimationDuration } from '../../primitives';
+import { MoonTheme, Sun } from '../../icons';
 
 export interface ToggleProps {
   active?: boolean;
