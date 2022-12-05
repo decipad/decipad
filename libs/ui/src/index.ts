@@ -12,4 +12,4 @@ export * from './primitives';
 export * from './templates';
 export * from './utils';
 // Some useful utilities
-export * from './utils/useMouseEventNoEffect';
+export * from './utils/useEventNoEffect';
