@@ -4,7 +4,7 @@
 export * from './atoms';
 export * from './hooks';
 // TODO temporary while some visual components are not in `ui`
-export * as icons from './icons';
+export * from './icons';
 export * from './molecules';
 export * from './organisms';
 export * from './pages';
