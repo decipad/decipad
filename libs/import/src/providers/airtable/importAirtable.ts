@@ -7,16 +7,18 @@ import { allRows } from './allRows';
 export const importAirtable = async (
   computer: Computer,
   importURL: URL
-): Promise<ImportResult> => {
+): Promise<ImportResult[]> => {
   const table = getAirtableDataFromURL(importURL);
 
   const airtable = new Airtable();
-  return {
-    result: await allRows(computer, airtable, table),
-    meta: {
-      importedAt: new Date(),
-      sourceUrl: importURL,
-      title: table.tableId,
+  return [
+    {
+      result: await allRows(computer, airtable, table),
+      meta: {
+        importedAt: new Date(),
+        sourceUrl: importURL,
+        title: table.tableId,
+      },
     },
-  };
+  ];
 };

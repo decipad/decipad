@@ -5,7 +5,7 @@ import {
   TableCellType,
 } from '@decipad/editor-types';
 import { importFromUnknown } from './importFromUnknown';
-import { airtable, decipad, gsheets } from './providers';
+import { providers } from './providers';
 import { ImportResult } from './types';
 
 export interface ImportOptions {
@@ -19,17 +19,13 @@ export interface ImportOptions {
 const internalTryImport = async (
   computer: Computer,
   url: URL,
-  provider?: ImportElementSource,
+  providerName?: ImportElementSource,
   options: ImportOptions = {}
 ): Promise<ImportResult[]> => {
-  if (provider) {
-    switch (provider) {
-      case 'gsheets':
-        return gsheets.import(computer, url, options);
-      case 'decipad':
-        return decipad.import();
-      case 'airtable':
-        return [await airtable.import(computer, url)];
+  if (providerName) {
+    const provider = providers[providerName as keyof typeof providers];
+    if (provider) {
+      return provider.import(computer, url, options);
     }
   }
   return importFromUnknown(computer, url, options);
