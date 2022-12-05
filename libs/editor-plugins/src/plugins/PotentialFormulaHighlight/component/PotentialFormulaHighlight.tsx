@@ -144,6 +144,7 @@ export const commitPotentialFormula = (
       numberId,
       codeLineId: codeLineBelow.id,
       numberNode: magicNumberInstead,
+      codeLineNode: codeLineBelow,
     });
   }, 100);
 };

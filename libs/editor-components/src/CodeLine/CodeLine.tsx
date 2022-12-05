@@ -6,11 +6,7 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  useNodeText,
-  focusAndSetSelection,
-} from '@decipad/editor-utils';
+import { assertElementType, useNodeText } from '@decipad/editor-utils';
 import {
   useComputer,
   useIsEditorReadOnly,
@@ -19,7 +15,7 @@ import {
 import { CodeLine as UICodeLine } from '@decipad/ui';
 import { findNodePath, insertNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { ReactEditor, useSelected } from 'slate-react';
+import { useSelected } from 'slate-react';
 import { useCallback, useMemo } from 'react';
 import { DraggableBlock } from '../block-management';
 import { CodeLineTeleport } from './CodeLineTeleport';
@@ -97,20 +93,20 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     [editor, element, isReadOnly]
   );
 
-  const { closeEditor, portal, editing } = useEditorTeleportContext();
+  const { closeEditor, focusNumber, portal, editing, useWatchTeleported } =
+    useEditorTeleportContext();
+
+  useWatchTeleported(lineId, element);
 
   const teleport = editing?.codeLineId === element.id ? portal : undefined;
 
   const turnIntoProps = useTurnIntoProps(element);
 
-  const onTeleport = useCallback(() => {
-    const currentPath = ReactEditor.findPath(editor as ReactEditor, element);
-    focusAndSetSelection(editor, currentPath);
-  }, [editor, element]);
-
-  const onCodeTeleportBlur = useCallback(() => {
-    closeEditor(element.id);
-  }, [closeEditor, element.id]);
+  const onTeleportDismiss = useCallback(() => {
+    closeEditor(element.id, () => {
+      focusNumber();
+    });
+  }, [focusNumber, closeEditor, element.id]);
 
   return (
     <DraggableBlock
@@ -120,11 +116,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       {...attributes}
       id={lineId}
     >
-      <CodeLineTeleport
-        codeLine={teleport}
-        onBlur={onCodeTeleportBlur}
-        onTeleport={onTeleport}
-      >
+      <CodeLineTeleport codeLine={teleport} onDismiss={onTeleportDismiss}>
         <UICodeLine
           highlight={selected}
           result={lineResult}
