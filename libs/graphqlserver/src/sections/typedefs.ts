@@ -27,6 +27,11 @@ export default gql`
   extend type Mutation {
     addSectionToWorkspace(workspaceId: ID!, section: SectionInput!): Boolean
     removeSectionFromWorkspace(workspaceId: ID!, sectionId: ID!): Boolean
+    updateSectionInWorkspace(
+      workspaceId: ID!
+      sectionId: ID!
+      section: SectionInput!
+    ): Boolean
   }
 
   type SectionChanges {

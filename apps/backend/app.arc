@@ -156,6 +156,12 @@ sections
   color String
   workspace_id String
 
+usersectionsresources
+  id *String
+  user_id String
+  section_id String
+  workspace_id String
+
 tags
   id *String
   tag String
@@ -264,12 +270,13 @@ sections
   name byUserAndWorkspace
 
 sections
-  resource_uri *String
+  workspace_id *String
   name byResource
 
-usersectionresources
+usersectionsresources
   user_id *String
-  section **String
+  section_id **String
+  workspace_id **String
   name byUserAndSection
 
 permissions

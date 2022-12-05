@@ -4,7 +4,6 @@ import {
   GetWorkspacesQuery,
   GraphCacheConfig,
   Pad,
-  Section,
   UserDocument,
   UserQuery,
   Workspace,
@@ -18,18 +17,6 @@ const addNotebookToItsWorkspace = (cache: Cache, notebook: Pad) => {
       data?.workspaces
         .find(({ id }) => notebook.workspace?.id === id)
         ?.pads.items.push(notebook as Pad);
-      return data;
-    }
-  );
-};
-
-const addSectionToItsWorkspace = (cache: Cache, section: Section) => {
-  cache.updateQuery<GetWorkspacesQuery>(
-    { query: GetWorkspacesDocument },
-    (data) => {
-      data?.workspaces
-        .find(({ id }) => section.workspace?.id === id)
-        ?.sections.push(section as Section);
       return data;
     }
   );
@@ -72,15 +59,6 @@ export const graphCacheConfig: GraphCacheConfig = {
           __typename: 'Workspace',
           id: args.id,
         });
-      },
-      createSection: (result, _args, cache) => {
-        addSectionToItsWorkspace(cache, result.createSection as Section);
-      },
-      updateSection: (_result, args, cache) => {
-        cache.invalidate({ __typename: 'Section', id: args.id });
-      },
-      removeSection: (_result, args, cache) => {
-        cache.invalidate({ __typename: 'Section', id: args.id });
       },
       createPad: (result, _args, cache) => {
         addNotebookToItsWorkspace(cache, result.createPad as Pad);

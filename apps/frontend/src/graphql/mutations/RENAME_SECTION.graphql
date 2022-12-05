@@ -1,6 +1,7 @@
-mutation RenameSection($id: ID!, $name: String!) {
-  updateSection(id: $id, section: { name: $name }) {
-    id
-    name
-  }
+mutation RenameSection($workspaceID: ID!, $id: ID!, $name: String!) {
+  updateSectionInWorkspace(
+    workspaceId: $workspaceID
+    sectionId: $id
+    section: { name: $name, color: "#ffffff" }
+  )
 }

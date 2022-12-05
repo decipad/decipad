@@ -335,7 +335,7 @@ export interface UserTaggedResourceRecord extends TableRecordBase {
 
 export interface UserSectionResourceRecord extends TableRecordBase {
   user_id: ID;
-  section: string;
+  section_id: ID;
   workspace_id: ID;
 }
 
@@ -511,7 +511,7 @@ export interface DataTables extends EnhancedDataTables {
   tags: DataTable<TagRecord>;
   sections: DataTable<SectionRecord>;
   usertaggedresources: DataTable<UserTaggedResourceRecord>;
-  usersectionresources: DataTable<UserSectionResourceRecord>;
+  usersectionsresources: DataTable<UserSectionResourceRecord>;
   usertags: DataTable<UserTagRecord>;
   verificationrequests: DataTable<VerificationRequestRecord>;
   subscriptions: DataTable<SubscriptionRecord>;

@@ -4,6 +4,7 @@ import {
   PageInput,
   Section,
   SectionInput,
+  SectionRecord,
   Workspace,
 } from '@decipad/backendtypes';
 import tables, { allPages } from '@decipad/tables';
@@ -13,6 +14,9 @@ import { subscribe } from '@decipad/services/pubsub';
 import { nanoid } from 'nanoid';
 import { isAuthenticatedAndAuthorized, requireUser } from '../authorization';
 import timestamp from '../utils/timestamp';
+
+const sortSections = (x: SectionRecord, z: SectionRecord) =>
+  x.createdAt > z.createdAt ? -1 : 1;
 
 const resolvers = {
   Query: {
@@ -40,7 +44,7 @@ const resolvers = {
         }
       }
 
-      return sections.sort((x, z) => (x.createdAt > z.createdAt ? -1 : 1));
+      return sections.sort(sortSections);
     },
 
     async workspaceBySection(
@@ -69,7 +73,7 @@ const resolvers = {
       const workspaces = [];
 
       for await (const userSectionResource of allPages(
-        data.usersectionresources,
+        data.usersectionsresources,
         query
       )) {
         if (userSectionResource) {
@@ -114,6 +118,31 @@ const resolvers = {
       const dbSectionId = `${resource}/sections/${sectionId}`;
       await data.sections.delete({ id: dbSectionId });
     },
+
+    async updateSectionInWorkspace(
+      _: unknown,
+      {
+        workspaceId,
+        sectionId,
+        newSection,
+      }: { workspaceId: ID; sectionId: ID; newSection: SectionInput },
+      context: GraphqlContext
+    ) {
+      const resource = `/workspaces/${workspaceId}`;
+      await isAuthenticatedAndAuthorized(resource, context, 'WRITE');
+
+      const data = await tables();
+      const dbSectionId = `${resource}/sections/${sectionId}`;
+      const oldSection = await data.sections.get({ id: dbSectionId });
+      const toUpdate = {
+        createdAt: timestamp(), // overwritten
+        ...oldSection,
+        ...newSection,
+        workspace_id: workspaceId,
+        id: sectionId,
+      };
+      await data.sections.put(toUpdate);
+    },
   },
 
   Subscription: {
@@ -139,23 +168,22 @@ const resolvers = {
 
   Workspace: {
     async sections(workspace: Workspace): Promise<Section[]> {
-      const resource = `/workspaces/${workspace.id}`;
       const data = await tables();
 
       const query = {
         IndexName: 'byResource',
-        KeyConditionExpression: 'resource_uri = :resource_uri',
+        KeyConditionExpression: 'workspace_id = :workspace_id',
         ExpressionAttributeValues: {
-          ':resource_uri': resource,
+          ':workspace_id': workspace.id,
         },
       };
       const sections = [];
-      for await (const section of allPages(data.section, query)) {
+      for await (const section of allPages(data.sections, query)) {
         if (section) {
           sections.push(section);
         }
       }
-      return sections.sort((x, z) => (x.createdAt > z.createdAt ? -1 : 1));
+      return sections.sort(sortSections);
     },
   },
 };
