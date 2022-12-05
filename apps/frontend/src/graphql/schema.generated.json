@@ -755,8 +755,8 @@
               }
             ],
             "type": {
-              "kind": "SCALAR",
-              "name": "Boolean",
+              "kind": "OBJECT",
+              "name": "Section",
               "ofType": null
             },
             "isDeprecated": false,

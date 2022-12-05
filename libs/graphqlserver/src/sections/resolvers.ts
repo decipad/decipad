@@ -7,16 +7,13 @@ import {
   SectionRecord,
   Workspace,
 } from '@decipad/backendtypes';
-import tables, { allPages } from '@decipad/tables';
-import assert from 'assert';
-
 import { subscribe } from '@decipad/services/pubsub';
+import tables, { allPages } from '@decipad/tables';
+import { byDesc } from '@decipad/utils';
+import assert from 'assert';
 import { nanoid } from 'nanoid';
 import { isAuthenticatedAndAuthorized, requireUser } from '../authorization';
 import timestamp from '../utils/timestamp';
-
-const sortSections = (x: SectionRecord, z: SectionRecord) =>
-  x.createdAt > z.createdAt ? -1 : 1;
 
 const resolvers = {
   Query: {
@@ -44,7 +41,7 @@ const resolvers = {
         }
       }
 
-      return sections.sort(sortSections);
+      return sections.sort(byDesc('createdAt'));
     },
 
     async workspaceBySection(
@@ -92,18 +89,19 @@ const resolvers = {
       _: unknown,
       { workspaceId, section }: { workspaceId: ID; section: SectionInput },
       context: GraphqlContext
-    ) {
+    ): Promise<SectionRecord> {
       const resource = `/workspaces/${workspaceId}`;
       await isAuthenticatedAndAuthorized(resource, context, 'WRITE');
 
       const data = await tables();
       const newSection = {
         ...section,
-        id: `${resource}/sections/${nanoid()}`,
+        id: nanoid(),
         workspace_id: workspaceId,
         createdAt: timestamp(),
       };
       await data.sections.put(newSection);
+      return newSection;
     },
 
     async removeSectionFromWorkspace(
@@ -183,7 +181,7 @@ const resolvers = {
           sections.push(section);
         }
       }
-      return sections.sort(sortSections);
+      return sections.sort(byDesc('createdAt'));
     },
   },
 };

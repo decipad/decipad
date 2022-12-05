@@ -279,6 +279,11 @@ usersectionsresources
   workspace_id **String
   name byUserAndSection
 
+usersectionsresources
+  user_id *String
+  workspace_id **String
+  name byUserAndWorkspace
+
 permissions
   resource_uri *String
   name byResource

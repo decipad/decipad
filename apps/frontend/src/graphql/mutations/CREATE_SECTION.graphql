@@ -2,5 +2,10 @@ mutation CreateSection($workspaceId: ID!, $name: String!) {
   addSectionToWorkspace(
     workspaceId: $workspaceId
     section: { name: $name, color: "#ffffff" }
-  )
+  ) {
+    id
+    name
+    color
+    createdAt
+  }
 }

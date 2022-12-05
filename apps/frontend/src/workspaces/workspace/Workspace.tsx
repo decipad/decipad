@@ -419,7 +419,7 @@ const Workspace: FC = () => {
                       if (res.data) {
                         navigate(
                           currentWorkspaceRoute.section({
-                            sectionId: res.data.createSection.id,
+                            sectionId: res.data.addSectionToWorkspace?.id,
                           }).$
                         );
                       } else {

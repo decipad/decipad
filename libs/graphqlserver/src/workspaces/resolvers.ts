@@ -4,7 +4,7 @@ import {
   PadRecord,
   PagedResult,
   PageInput,
-  SectionRecord,
+  UserSectionResourceRecord,
   Workspace,
   WorkspaceInput,
   WorkspaceRecord,
@@ -226,7 +226,7 @@ export default {
     async sections(
       workspace: Workspace,
       context: GraphqlContext
-    ): Promise<SectionRecord[]> {
+    ): Promise<UserSectionResourceRecord[]> {
       const sct = await sections.getSections({
         user: loadUser(context),
         workspaceId: workspace.id,
