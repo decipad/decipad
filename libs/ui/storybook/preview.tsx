@@ -1,5 +1,5 @@
-import { ALLOW_DARK_THEME_LOCAL_STORAGE_KEY } from '@decipad/utils';
 import { ArgTypes, DecoratorFn, Parameters } from '@storybook/react';
+import { ALLOW_DARK_THEME_LOCAL_STORAGE_KEY } from '@decipad/utils';
 import { useEffect } from 'react';
 import { useDarkMode } from 'storybook-dark-mode';
 import { GlobalStyles } from '../src';

@@ -6,7 +6,6 @@ import {
   MyElement,
   PlateComponent,
 } from '@decipad/editor-types';
-import { useThemeFromStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { THEME } from '@excalidraw/excalidraw';
@@ -15,6 +14,7 @@ import {
   ExcalidrawElement,
   ExcalidrawElementProps,
 } from '@udecode/plate-ui-excalidraw';
+import { useThemeFromStore } from '@decipad/react-contexts';
 import {
   ComponentProps,
   FC,
