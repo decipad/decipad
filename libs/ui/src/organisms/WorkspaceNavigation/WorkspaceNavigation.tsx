@@ -17,8 +17,8 @@ import {
   Settings,
 } from '../../icons';
 import { NavigationList } from '../../molecules';
-import { cssVar, p13Medium } from '../../primitives';
-import { baseSwatches, swatchNames } from '../../utils';
+import { cssVar, hexToOpaqueColor, p13Medium } from '../../primitives';
+import { colorSwatches } from '../../utils';
 
 const workspaceNavContainerStyles = (flagEnabled: boolean) =>
   css({
@@ -44,6 +44,7 @@ export const WorkspaceNavigation = ({
   const activeWorkspaceRoute = workspaces({}).workspace({
     workspaceId: activeWorkspace.id,
   });
+  const { sections } = activeWorkspace;
 
   const navigate = useNavigate();
   const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR');
@@ -133,22 +134,32 @@ export const WorkspaceNavigation = ({
                 Create a new section
               </Tooltip>
             </div>,
-            <NavigationList key={'sections-1'}>
-              {swatchNames.map((color, i) => (
+            <NavigationList key={'sections-list'}>
+              {sections.map((section, i) => (
                 <NavigationItem
-                  key={`section-${i}`}
+                  key={`section-${section.id}`}
                   href={
                     activeWorkspaceRoute.section({
-                      sectionId: color.toString(),
+                      sectionId: section.id,
                     }).$
                   }
                   icon={
-                    <Dot color={baseSwatches[color]} size={12} variant={true} />
+                    <Dot
+                      color={
+                        hexToOpaqueColor(section.color) ||
+                        colorSwatches.Catskill.base
+                      }
+                      size={12}
+                      variant={true}
+                    />
                   }
-                  backgroundColor={baseSwatches[color]}
+                  backgroundColor={
+                    hexToOpaqueColor(section.color) ||
+                    colorSwatches.Catskill.base
+                  }
                   ellipsisClick={noop}
                 >
-                  <span css={itemTextStyles}>{color}</span>
+                  <span css={itemTextStyles}>{section.name}</span>
                 </NavigationItem>
               ))}
             </NavigationList>,

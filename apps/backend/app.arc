@@ -271,7 +271,7 @@ sections
 
 sections
   workspace_id *String
-  name byResource
+  name byWorkspace
 
 usersectionsresources
   user_id *String

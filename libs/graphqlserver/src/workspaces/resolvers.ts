@@ -4,12 +4,11 @@ import {
   PadRecord,
   PagedResult,
   PageInput,
-  UserSectionResourceRecord,
   Workspace,
   WorkspaceInput,
   WorkspaceRecord,
 } from '@decipad/backendtypes';
-import { pads, sections } from '@decipad/services';
+import { pads } from '@decipad/services';
 import {
   queryAccessibleResources,
   removeAllPermissionsFor,
@@ -221,17 +220,6 @@ export default {
         page,
       });
       return nbs;
-    },
-
-    async sections(
-      workspace: Workspace,
-      context: GraphqlContext
-    ): Promise<UserSectionResourceRecord[]> {
-      const sct = await sections.getSections({
-        user: loadUser(context),
-        workspaceId: workspace.id,
-      });
-      return sct;
     },
   },
 };
