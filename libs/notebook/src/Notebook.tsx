@@ -2,24 +2,22 @@ import { DocSyncEditor } from '@decipad/docsync';
 import { Editor, useEditorPlugins } from '@decipad/editor';
 import { BubbleEditor } from '@decipad/editor-components';
 import { MyEditor } from '@decipad/editor-types';
+import { ExternalKeyProvider, useExternalKeyProvider } from '@decipad/import';
 import {
   NotebookStateProvider,
   useNotebookState,
 } from '@decipad/notebook-state';
 import {
   ComputerContextProvider,
-  ExternalKeyProviderContext,
   StarterChecklistContextProvider,
   StarterChecklistInitialState,
   StarterChecklistStateChange,
-  useExternalKeyProvider,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { insertLiveConnection } from 'libs/editor-components/src/InteractiveParagraph/insertLiveConnection';
 import { useSession } from 'next-auth/react';
 import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { keyProvider as createKeyProvider } from '@decipad/import';
 import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,
@@ -204,18 +202,18 @@ export const Notebook: FC<NotebookStarterChecklistProps & NotebookProps> = (
   props
 ) => {
   const { checklistState, onChecklistStateChange, ...rest } = props;
-  const keyProvider = useMemo(() => createKeyProvider(), []);
+
   return (
     <NotebookStateProvider>
       <EditorUserInteractionsProvider>
-        <ExternalKeyProviderContext.Provider value={keyProvider}>
+        <ExternalKeyProvider>
           <NotebookWithChecklist
             checklistState={checklistState}
             onChecklistStateChange={onChecklistStateChange}
           >
             <InsideNotebookState {...rest} />
           </NotebookWithChecklist>
-        </ExternalKeyProviderContext.Provider>
+        </ExternalKeyProvider>
       </EditorUserInteractionsProvider>
     </NotebookStateProvider>
   );

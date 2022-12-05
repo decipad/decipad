@@ -36,6 +36,10 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.DECI_GOOGLESHEETS_CLIENT_ID);
     case 'DECI_GOOGLESHEETS_CLIENT_SECRET':
       return valueOrDefault(name, process.env.DECI_GOOGLESHEETS_CLIENT_SECRET);
+    case 'DECI_AIRTABLE_CLIENT_ID':
+      return valueOrDefault(name, process.env.DECI_AIRTABLE_CLIENT_ID);
+    case 'DECI_AIRTABLE_CLIENT_SECRET':
+      return valueOrDefault(name, process.env.DECI_AIRTABLE_CLIENT_SECRET);
     case 'DECI_INVITE_EXPIRATION_SECONDS':
       return valueOrDefault(name, process.env.DECI_INVITE_EXPIRATION_SECONDS);
     case 'DECI_KEY_VALIDATION_EXPIRATION_SECONDS':
@@ -190,6 +194,12 @@ export function thirdParty() {
         apiKey: env('DECI_GOOGLESHEETS_API_KEY'),
         clientId: env('DECI_GOOGLESHEETS_CLIENT_ID'),
         clientSecret: env('DECI_GOOGLESHEETS_CLIENT_SECRET'),
+      },
+    },
+    airtable: {
+      api: {
+        clientId: env('DECI_AIRTABLE_CLIENT_ID'),
+        clientSecret: env('DECI_AIRTABLE_CLIENT_SECRET'),
       },
     },
     defaultTokenExpirationSeconds: Number(

@@ -1,20 +1,4 @@
-import { Table } from 'apache-arrow';
-import { ExternalKeyRecord } from '@decipad/backendtypes';
-import { ProviderOptions, Provider } from '.';
-import { request } from '../http/request';
-import { toTable } from '../to-table';
-
-async function fetch(
-  id: string,
-  key: ExternalKeyRecord,
-  _provider: Provider,
-  options: ProviderOptions
-): Promise<Table> {
-  const dataUrl = options.useThirdPartyUrl ? options.useThirdPartyUrl : id;
-
-  const { contentType, body } = await request(new URL(dataUrl), key);
-  return toTable(contentType, body as string);
-}
+import { Provider } from '.';
 
 export const testdatasource = (): Provider => ({
   id: 'testdatasource',
@@ -25,5 +9,4 @@ export const testdatasource = (): Provider => ({
   scope: 'testdatasourcescope',
   authorizationParams: {},
   headers: {},
-  fetch,
 });

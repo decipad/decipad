@@ -3,12 +3,12 @@ import {
   MyElement,
   useTEditorRef,
 } from '@decipad/editor-types';
+import { useExternalKeyProvider } from '@decipad/import';
 import {
   isInteractionOfType,
   useComputer,
   useEditorUserInteractions,
   useEditorUserInteractionsContext,
-  useExternalKeyProvider,
   UserInteraction,
 } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';

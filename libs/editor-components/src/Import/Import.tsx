@@ -11,8 +11,12 @@ import {
   useNodePath,
 } from '@decipad/editor-utils';
 import { Import as UIImport } from '@decipad/ui';
-import { ImportResult, tryImport } from '@decipad/import';
-import { useComputer, useExternalKeyProvider } from '@decipad/react-contexts';
+import {
+  ImportResult,
+  tryImport,
+  useExternalKeyProvider,
+} from '@decipad/import';
+import { useComputer } from '@decipad/react-contexts';
 import { formatError } from '@decipad/format';
 import { DraggableBlock } from '../block-management';
 import { importTable } from './importTable';

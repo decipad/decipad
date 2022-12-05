@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
-import { KeyProvider, keyProvider } from '@decipad/import';
+import { KeyProvider } from '../types';
+import { keyProvider } from '../keyProvider';
 
 export type ExternalKeyProviderContextValue = KeyProvider;
 

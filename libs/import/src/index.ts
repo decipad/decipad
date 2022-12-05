@@ -3,3 +3,4 @@ export * from './isImportUrl';
 export * from './import';
 export * from './parseSourceUrl';
 export * from './keyProvider';
+export * from './components';

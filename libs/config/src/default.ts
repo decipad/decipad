@@ -34,6 +34,9 @@ const defaultEnvValues = {
   DECI_GOOGLESHEETS_CLIENT_ID:
     '549815184000-f5fot2gqf2v0215i5jai3p4arcmujlj1.apps.googleusercontent.com',
   DECI_GOOGLESHEETS_CLIENT_SECRET: 'HLOZB7KuJlaQHF2GE1Tmnmov',
+  DECI_AIRTABLE_CLIENT_ID: '85be77ee-b0a8-4e8e-8b54-c4d4529b7413',
+  DECI_AIRTABLE_CLIENT_SECRET:
+    'ce9d2cd29efe3e535eb264f473fab2fd46debd8217660fb75ee3241d4579b614',
 
   JWT_MAX_AGE: '2592000', // 1 month (30 * 24 * 60 * 60)
   JWT_SECRET: 'catwalklrjqwr92309endasjkdn023eqhjdskajhaskj',
