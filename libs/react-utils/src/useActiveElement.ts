@@ -7,11 +7,11 @@ import { useWindowListener } from './event-listener';
  */
 export function useActiveElement(onClickOutside: () => void) {
   const ref = useRef<HTMLDivElement>(null);
-  function handleClickOutside(event: Event) {
+  const handleClickOutside = useCallback(function handleClickOutside(event: Event) {
     if (ref.current && !ref.current.contains(event.target as Node)) {
       onClickOutside();
     }
-  }
+  }, [onClickOutside])
   useWindowListener('mousedown', handleClickOutside);
   return ref;
 }
