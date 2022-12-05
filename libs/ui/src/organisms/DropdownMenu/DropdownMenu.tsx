@@ -165,16 +165,27 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   return (
     <div css={styles}>
       <div css={mainStyles}>
-        {otherItems.map((group) => (
+        {otherItems.length > 0 &&
+          otherItems.map((group) => (
+            <DropdownMenuGroup
+              key={nanoid()}
+              items={group.items}
+              onExecute={onExecute}
+              title={group.title}
+              onEditOption={onEditOption}
+              onRemoveOption={onRemoveOption}
+            />
+          ))}
+        {items.length > 0 && (
           <DropdownMenuGroup
             key={nanoid()}
-            items={group.items}
+            items={items}
             onExecute={onExecute}
-            title={group.title}
+            title="Variables"
             onEditOption={onEditOption}
             onRemoveOption={onRemoveOption}
           />
-        ))}
+        )}
         {!isReadOnly && showInput && (
           <DropdownOption
             value={inputValue}
