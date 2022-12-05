@@ -16,6 +16,7 @@ const iconColor = '#000000';
 const requestTemplate = (
   <form
     style={{
+      marginTop: '25px',
       display: 'flex',
       flexDirection: 'row',
       alignItems: 'flex-start',
@@ -28,13 +29,14 @@ const requestTemplate = (
       background: '#FFFFFF',
       border: '0.8px solid #DADFF2',
       borderRadius: '8px',
+
     }}
   >
     <input
       type="text"
       id="fname"
       name="fname"
-      placeholder="Your Template Request"
+      placeholder="Your Template"
       style={{
         width: '100%',
         height: '45px',
@@ -82,9 +84,6 @@ const requestTemplate = (
         fontSize: '14px',
         lineHeight: '150%',
 
-        '&:hover': {
-          backgroundColor: 'pink',
-        },
       }}
     ></input>
   </form>
@@ -2082,20 +2081,9 @@ export default function Templates() {
             <hr></hr>
             <br></br>
             <center>
+              <br></br>
               <h1>Didn't find what you need?</h1>
               {requestTemplate}
-              <br></br>
-              <p>
-                We can help you build it! Talk to us on{' '}
-                <u>
-                  <a href="https://discord.com/invite/HwDMqwbGmc">Discord</a>
-                </u>
-                , or via email{' '}
-                <u>
-                  <a href="mailto:support@decipad.com">support@decipad.com</a>
-                </u>
-                .
-              </p>
             </center>
           </div>
         </div>
