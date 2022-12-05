@@ -143,6 +143,7 @@ export const NotebookListItem = ({
               >
                 {otherWorkspaces?.map((workspace) => (
                   <MenuItem
+                    key={workspace.id}
                     icon={<icons.AddToWorkspace />}
                     onSelect={() => onMoveToWorkspace(workspace.id)}
                   >
@@ -182,11 +183,12 @@ export const NotebookListItem = ({
             </MenuItem>
             {isFlagEnabled('DASHBOARD_STATUS')
               ? [
-                  <li css={menuActionHRStyles}>
+                  <li css={menuActionHRStyles} key="divider">
                     <Divider />
                   </li>,
                   AvailableColorStatus.map((label) => (
                     <MenuItem
+                      key={label}
                       icon={<ColorStatusCircle name={label} />}
                       onSelect={() => {
                         onChangeStatus(label);
@@ -232,7 +234,6 @@ const menuActionHRStyles = css(p14Medium, {
 const { gridStyles } = notebookList;
 
 const wrapperStyles = css({
-  // height: '72px',
   position: 'relative',
 });
 
@@ -242,6 +243,10 @@ const anchorStyles = css(gridStyles, {
 
   clipPath: 'inset(0 -12px 0 -12px round 12px)',
   transition: `background-color ${shortAnimationDuration} ease-out, box-shadow ${shortAnimationDuration} ease-out`,
+  ':hover, :focus': {
+    backgroundColor: cssVar('highlightColor'),
+    boxShadow: `0px 0px 0px 12px ${cssVar('highlightColor')}`,
+  },
 });
 
 const iconStyles = css({
