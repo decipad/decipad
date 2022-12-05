@@ -6,6 +6,7 @@ interface Color {
 
 export interface OpaqueColor extends Color {
   readonly rgb: string;
+  readonly hex: string;
 }
 export function color(red: number, green: number, blue: number): OpaqueColor {
   return {
@@ -13,6 +14,7 @@ export function color(red: number, green: number, blue: number): OpaqueColor {
     green,
     blue,
     rgb: `rgb(${red}, ${green}, ${blue})`,
+    hex: opaqueColorToHex({ red, green, blue }),
   };
 }
 
@@ -34,10 +36,13 @@ export function hexToOpaqueColor(hex: string): OpaqueColor | null {
     green,
     blue,
     rgb: `rgb(${red}, ${green}, ${blue})`,
+    hex,
   };
 }
 
-export function opaqueColorToHex(clr: OpaqueColor): string {
+export function opaqueColorToHex(
+  clr: Pick<OpaqueColor, 'red' | 'green' | 'blue'>
+): string {
   return `#${componentToHex(clr.red)}${componentToHex(
     clr.green
   )}${componentToHex(clr.blue)}`;

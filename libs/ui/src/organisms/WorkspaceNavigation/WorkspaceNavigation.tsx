@@ -106,6 +106,8 @@ export const WorkspaceNavigation = ({
                 display: 'inline-flex',
                 flexDirection: 'row',
                 flexWrap: 'nowrap',
+                margin: '0 8px',
+
                 alignItems: 'flex-start',
                 justifyContent: 'space-between',
               })}
@@ -143,7 +145,14 @@ export const WorkspaceNavigation = ({
                 Create a new section
               </Tooltip>
             </div>,
-            <NavigationList key={'sections-list'}>
+            <NavigationList
+              wrapperStyles={css({
+                overflow: 'hidden',
+                overflowY: 'scroll',
+                height: '185px',
+              })}
+              key={'sections-list'}
+            >
               {sections.map((section, i) => (
                 <NavigationItem
                   key={`section-${section.id}`}
@@ -152,6 +161,7 @@ export const WorkspaceNavigation = ({
                       sectionId: section.id,
                     }).$
                   }
+                  iconDimensions={12}
                   icon={
                     <Dot
                       color={

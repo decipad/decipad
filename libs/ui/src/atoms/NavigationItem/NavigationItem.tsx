@@ -16,6 +16,7 @@ export type NavigationItemProps = {
   readonly children: ReactNode;
   readonly backgroundColor?: OpaqueColor | string;
   readonly icon?: React.ReactNode;
+  readonly iconDimensions?: number;
   readonly ellipsisClick?: () => void;
 } & (
   | {
@@ -37,13 +38,18 @@ export const NavigationItem = ({
   href,
   exact,
   ellipsisClick,
+  iconDimensions = 18,
   backgroundColor = cssVar('highlightColor'),
 
   onClick,
 }: NavigationItemProps): ReturnType<FC> => {
-  const styledIcon = icon && <span css={iconStyles}>{icon}</span>;
+  const styledIcon = icon && (
+    <span css={[iconStyles, { height: iconDimensions, width: iconDimensions }]}>
+      {icon}
+    </span>
+  );
   const onButtonClick = useEventNoEffect(onClick);
-  const ellipsisElement =
+  const maybeRightSide =
     typeof ellipsisClick === 'function' ? (
       <div css={workspaceColorActionsStyles}>
         <IconButton
@@ -56,28 +62,37 @@ export const NavigationItem = ({
         </IconButton>
       </div>
     ) : null;
+  const leftSide = (
+    <div css={leftSideStyles}>
+      {styledIcon}
+      {children}
+    </div>
+  );
   return (
     <div css={containerStyles}>
       {onClick ? (
         <button
-          css={navigationItemButtonStyles(backgroundColor)}
+          css={[
+            navigationItemButtonStyles(backgroundColor),
+            { justifyContent: 'space-between' },
+          ]}
           onClick={onButtonClick}
         >
-          {styledIcon}
-          {children}
-          {ellipsisElement}
+          {leftSide}
+          {maybeRightSide}
         </button>
       ) : (
         <Anchor
-          css={navigationItemButtonStyles(backgroundColor)}
+          css={[
+            navigationItemButtonStyles(backgroundColor),
+            { justifyContent: 'space-between' },
+          ]}
           activeStyles={activeStyles(backgroundColor)}
           href={href}
           exact={exact}
         >
-          {styledIcon}
-          {children}
-
-          {ellipsisElement}
+          {leftSide}
+          {maybeRightSide}
         </Anchor>
       )}
     </div>
@@ -112,15 +127,19 @@ const navigationItemButtonStyles = (backgroundColor: OpaqueColor | string) =>
 
     margin: '0 8px',
     width: 'calc(100% - 16px)',
-
     clipPath: 'inset(0 -8px 0 -8px round 8px)',
     ':hover, :focus': activeStyles(backgroundColor),
   });
 
+const leftSideStyles = css(p14Regular, {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '10px',
+});
+
 const iconStyles = css(
   setCssVar('currentTextColor', cssVar('normalTextColor')),
   {
-    height: 0,
     minHeight: '50%',
 
     display: 'flex',

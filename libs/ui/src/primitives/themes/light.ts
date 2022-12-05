@@ -42,81 +42,81 @@ import { cssVar, CssVariables } from '../var';
 
 export const theme: CssVariables = {
   theme: 'light',
-  toastOk: brand300.rgb,
-  toastDanger: red500.rgb,
-  toastWarning: yellow600.rgb,
+  toastOk: brand300.hex,
+  toastDanger: red500.hex,
+  toastWarning: yellow600.hex,
 
-  cellDateSelected: brand300.rgb,
+  cellDateSelected: brand300.hex,
 
-  errorColor: red500.rgb,
+  errorColor: red500.hex,
 
-  notebookStateDangerLight: red100.rgb,
-  notebookStateDangerHeavy: red300.rgb,
-  notebookStateWarningLight: orange100.rgb,
-  notebookStateWarningHeavy: orange300.rgb,
-  notebookStateOkLight: brand100.rgb,
-  notebookStateOkHeavy: brand600.rgb,
-  notebookStateDisabledLight: grey100.rgb,
-  notebookStateDisabledHeavy: grey600.rgb,
+  notebookStateDangerLight: red100.hex,
+  notebookStateDangerHeavy: red300.hex,
+  notebookStateWarningLight: orange100.hex,
+  notebookStateWarningHeavy: orange300.hex,
+  notebookStateOkLight: brand100.hex,
+  notebookStateOkHeavy: brand600.hex,
+  notebookStateDisabledLight: grey100.hex,
+  notebookStateDisabledHeavy: grey600.hex,
 
-  backgroundColor: white.rgb,
-  tintedBackgroundColor: grey50.rgb,
-  iconBackgroundColor: grey200.rgb,
-  offColor: offWhite.rgb,
-  spoilerColor: offBlack.rgb,
+  backgroundColor: white.hex,
+  tintedBackgroundColor: grey50.hex,
+  iconBackgroundColor: grey200.hex,
+  offColor: offWhite.hex,
+  spoilerColor: offBlack.hex,
 
-  highlightColor: grey100.rgb,
-  strongHighlightColor: grey200.rgb,
-  strongerHighlightColor: grey300.rgb,
+  highlightColor: grey100.hex,
+  strongHighlightColor: grey200.hex,
+  strongerHighlightColor: grey300.hex,
 
-  weakerTextColor: grey400.rgb,
-  weakTextColor: grey500.rgb,
-  normalTextColor: grey600.rgb,
-  strongTextColor: offBlack.rgb,
+  weakerTextColor: grey400.hex,
+  weakTextColor: grey500.hex,
+  normalTextColor: grey600.hex,
+  strongTextColor: offBlack.hex,
 
-  iconColorDark: offBlack.rgb,
+  iconColorDark: offBlack.hex,
 
   // slash icons
-  weakerSlashIconColor: blue100.rgb,
-  weakSlashIconColor: blue200.rgb,
-  strongSlashIconColor: blue500.rgb,
+  weakerSlashIconColor: blue100.hex,
+  weakSlashIconColor: blue200.hex,
+  strongSlashIconColor: blue500.hex,
 
   // dropline
-  droplineColor: blue300.rgb,
+  droplineColor: blue300.hex,
 
-  errorBlockColor: orange700.rgb,
-  errorBlockWarning: orange50.rgb,
-  errorBlockError: red50.rgb,
+  errorBlockColor: orange700.hex,
+  errorBlockWarning: orange50.hex,
+  errorBlockError: red50.hex,
 
-  errorPageGradientEnd: grey200.rgb,
+  errorPageGradientEnd: grey200.hex,
 
-  bubbleColor: teal800.rgb,
-  bubbleBackground: teal200.rgb,
+  bubbleColor: teal800.hex,
+  bubbleBackground: teal200.hex,
 
-  mutationAnimationColor: yellow200.rgb,
+  mutationAnimationColor: yellow200.hex,
 
   get currentTextColor() {
     return cssVar('normalTextColor');
   },
 
-  variableHighlightColor: grey200.rgb,
-  variableHighlightTextColor: teal600.rgb,
+  variableHighlightColor: grey200.hex,
+  variableHighlightTextColor: teal600.hex,
 
-  magicNumberTextColor: gleb700.rgb,
+  magicNumberTextColor: gleb700.hex,
 
-  tableSelectionBackgroundColor: blue100.rgb,
-  tableFocusColor: blue300.rgb,
+  tableSelectionBackgroundColor: blue100.hex,
+  tableFocusColor: blue300.hex,
 
-  liveDataBackgroundColor: yellow400.rgb,
-  liveDataTextColor: yellow800.rgb,
+  liveDataBackgroundColor: yellow400.hex,
+  liveDataTextColor: yellow800.hex,
 
-  liveDataIconStrokeColor: yellow500.rgb,
-  liveDataIconBgColor: yellow200.rgb,
-  liveDataIconDarkStrokeColor: yellow700.rgb,
-  liveDataIconAccentColor: yellow300.rgb,
+  liveDataIconStrokeColor: yellow500.hex,
+  liveDataIconBgColor: yellow200.hex,
+  liveDataIconDarkStrokeColor: yellow700.hex,
+  liveDataIconAccentColor: yellow300.hex,
 
-  importDataIconStrokeColor: orange500.rgb,
-  importDataIconBgColor: orange100.rgb,
-  importDataIconDarkStrokeColor: orange600.rgb,
-  importDataIconAccentColor: orange300.rgb,
+  importDataIconStrokeColor: orange500.hex,
+  importDataIconBgColor: orange100.hex,
+  importDataIconDarkStrokeColor: orange600.hex,
+  importDataIconAccentColor: orange300.hex,
 };

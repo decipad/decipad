@@ -18,7 +18,7 @@ const styles = (color: OpaqueColor, size: number, variant: boolean) => {
     display: 'contents',
 
     '::before': {
-      position: 'absolute',
+      position: 'relative',
 
       border: `${strokeWidth} solid ${stroke}`,
       borderRadius: '50%',
