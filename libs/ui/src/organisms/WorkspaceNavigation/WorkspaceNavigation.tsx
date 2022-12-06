@@ -4,7 +4,13 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Divider, IconButton, NavigationItem, Tooltip } from '../../atoms';
+import {
+  Divider,
+  IconButton,
+  MenuItem,
+  NavigationItem,
+  Tooltip,
+} from '../../atoms';
 import { Dot } from '../../atoms/Dot/Dot';
 import {
   Archive,
@@ -35,20 +41,23 @@ const hrStyles = css({
   width: 'calc(100% + 30px)',
 });
 
-interface SectionProps {
+export interface Section {
   id: string;
   color: string;
   name: string;
+  workspace_id: string;
 }
 
 interface WorkspaceNavigationProps {
+  readonly onDeleteSection;
   readonly activeWorkspace: {
     id: string;
-    sections: SectionProps[];
+    sections: Section[];
   };
 }
 export const WorkspaceNavigation = ({
   activeWorkspace,
+  onDeleteSection,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
   const activeWorkspaceRoute = workspaces({}).workspace({
     workspaceId: activeWorkspace.id,
@@ -179,7 +188,14 @@ export const WorkspaceNavigation = ({
                     hexToOpaqueColor(section.color) ||
                     colorSwatches.Catskill.base
                   }
-                  ellipsisClick={noop}
+                  menuItems={[
+                    <MenuItem onSelect={noop}>
+                      <div css={{ minWidth: '132px' }}>Rename</div>
+                    </MenuItem>,
+                    <MenuItem onSelect={() => onDeleteSection(section.id)}>
+                      <div css={{ minWidth: '132px' }}>Delete</div>
+                    </MenuItem>,
+                  ]}
                 >
                   <span css={itemTextStyles}>{section.name}</span>
                 </NavigationItem>

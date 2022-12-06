@@ -49,7 +49,6 @@ const observedTables: (keyof DataTables)[] = [
   'permissions',
   'tags',
   'usertaggedresources',
-  'usersectionsresources',
   'fileattachments',
   'docsyncupdates',
   'allowlist',

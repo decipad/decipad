@@ -18,6 +18,7 @@ type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
   ComponentProps<typeof AccountMenu> & {
     readonly onPointerEnter?: () => void;
+    readonly onDeleteSection?: (sectionId: string) => void | Promise<void>;
   };
 
 export const DashboardSidebar = ({

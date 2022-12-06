@@ -26,6 +26,7 @@ import {
   useCreateSectionMutation,
   useCreateWorkspaceMutation,
   useDeleteNotebookMutation,
+  useDeleteSectionMutation,
   useDeleteWorkspaceMutation,
   useDuplicateNotebookMutation,
   useGetWorkspacesQuery,
@@ -106,6 +107,7 @@ const Workspace: FC = () => {
   const setUsernameMutation = useSetUsernameMutation()[1];
   const unarchiveNotebook = useUnarchiveNotebookMutation()[1];
   const createSection = useCreateSectionMutation()[1];
+  const deleteSection = useDeleteSectionMutation()[1];
 
   const signoutCallback = useCallback(() => {
     // Checklist show is stored in db, no longer needed on logout.
@@ -236,6 +238,26 @@ const Workspace: FC = () => {
         }}
         onClickWorkspace={(id) => {
           navigate(workspaces({}).workspace({ workspaceId: id }).$);
+        }}
+        onDeleteSection={(sId: string) => {
+          deleteSection({
+            workspaceId,
+            sectionId: sId,
+          })
+            .then((res) => {
+              if (res.data) {
+                if (res.data.removeSectionFromWorkspace) {
+                  toast('section removed', 'success');
+                }
+              } else {
+                console.error('Failed to remove section.', res);
+                toast('Failed to remove section.', 'error');
+              }
+            })
+            .catch((err) => {
+              console.error('Failed to remove section. Error:', err);
+              toast('Failed to remove section.', 'error');
+            });
         }}
         onPointerEnter={() =>
           loadEditWorkspaceModal()

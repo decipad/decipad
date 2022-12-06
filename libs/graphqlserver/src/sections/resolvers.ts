@@ -43,8 +43,8 @@ const resolvers = {
       await isAuthenticatedAndAuthorized(resource, context, 'WRITE');
 
       const data = await tables();
-      const dbSectionId = `${resource}/sections/${sectionId}`;
-      await data.sections.delete({ id: dbSectionId });
+      await data.sections.delete({ id: sectionId });
+      return true;
     },
 
     async updateSectionInWorkspace(
@@ -60,10 +60,9 @@ const resolvers = {
       await isAuthenticatedAndAuthorized(resource, context, 'WRITE');
 
       const data = await tables();
-      const dbSectionId = `${resource}/sections/${sectionId}`;
-      const oldSection = await data.sections.get({ id: dbSectionId });
+      const oldSection = await data.sections.get({ id: sectionId });
       const toUpdate = {
-        createdAt: timestamp(), // overwritten
+        createdAt: timestamp(), // overwritten, for typescript
         ...oldSection,
         ...newSection,
         workspace_id: workspaceId,

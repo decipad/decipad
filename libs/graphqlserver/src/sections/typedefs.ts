@@ -16,11 +16,6 @@ export default gql`
   }
 
   extend type Query {
-    workspaceBySection(
-      workspaceId: ID!
-      sectionId: ID!
-      page: PageInput!
-    ): Workspace!
     sections(workspaceId: ID!): [Section!]!
   }
 

@@ -1,7 +1,9 @@
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useState } from 'react';
 import { IconButton } from '..';
 import { Ellipsis } from '../../icons';
+import { MenuList } from '../../molecules';
 import {
   cssVar,
   OpaqueColor,
@@ -17,7 +19,7 @@ export type NavigationItemProps = {
   readonly backgroundColor?: OpaqueColor | string;
   readonly icon?: React.ReactNode;
   readonly iconDimensions?: number;
-  readonly ellipsisClick?: () => void;
+  readonly menuItems?: ReactNode[];
 } & (
   | {
       readonly href: string;
@@ -37,7 +39,7 @@ export const NavigationItem = ({
 
   href,
   exact,
-  ellipsisClick,
+  menuItems,
   iconDimensions = 18,
   backgroundColor = cssVar('highlightColor'),
 
@@ -49,19 +51,31 @@ export const NavigationItem = ({
     </span>
   );
   const onButtonClick = useEventNoEffect(onClick);
-  const maybeRightSide =
-    typeof ellipsisClick === 'function' ? (
-      <div css={workspaceColorActionsStyles}>
-        <IconButton
-          roleDescription="open menu"
-          roundedSquare
-          onClick={ellipsisClick}
-          transparent
-        >
-          <Ellipsis />
-        </IconButton>
-      </div>
-    ) : null;
+  const [open, setOpen] = useState(false);
+  const maybeRightSide = menuItems ? (
+    <MenuList
+      root
+      dropdown
+      align="start"
+      side="bottom"
+      open={open}
+      onChangeOpen={setOpen}
+      trigger={
+        <div css={workspaceColorActionsStyles}>
+          <IconButton
+            onClick={noop}
+            roleDescription="open menu"
+            roundedSquare
+            transparent
+          >
+            <Ellipsis />
+          </IconButton>
+        </div>
+      }
+    >
+      {menuItems}
+    </MenuList>
+  ) : null;
   const leftSide = (
     <div css={leftSideStyles}>
       {styledIcon}
