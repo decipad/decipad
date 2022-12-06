@@ -1,5 +1,4 @@
-import { TNode } from '@udecode/plate';
-import { useTEditorRef } from '@decipad/editor-types';
+import { TNode, useEditorRef } from '@udecode/plate';
 import { useCallback, useRef, useEffect } from 'react';
 import { useEditorTeleportContext } from './editor-teleport';
 
@@ -7,7 +6,7 @@ export const useShadowCodeLine = (elementId: string) => {
   const numberRef = useRef<HTMLSpanElement>(null);
   const portalRef = useRef<HTMLSpanElement>(null);
 
-  const editor = useTEditorRef();
+  const editor = useEditorRef();
   const { setPortal, openEditor, editing } = useEditorTeleportContext();
 
   const isEditing = elementId === editing?.numberId;
