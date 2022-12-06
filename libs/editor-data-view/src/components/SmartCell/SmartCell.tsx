@@ -15,15 +15,14 @@ export const SmartCell: FC<SmartProps> = ({
   onHover,
   hover,
   alignRight,
-  subproperties,
+  subProperties,
 }: SmartProps) => {
   const computer = useComputer();
   const [result, setResult] = useState<Result.Result | null>(null);
 
-  const expressionFilter = subproperties
-    .slice()
-    .reverse()
-    .reduce((previous, current) => {
+  const expressionFilter =
+    column &&
+    subProperties.reduce((previous, current) => {
       const escapedValue =
         typeof current.value === 'string'
           ? JSON.stringify(current.value)
@@ -33,11 +32,14 @@ export const SmartCell: FC<SmartProps> = ({
         : `filter(${previous}, ${previous}.${current.name} == ${escapedValue})`;
     }, ``);
 
-  const expression = maybeAggregate(
-    `${expressionFilter}.${column.name}`,
-    column.type.kind,
-    aggregationType
-  );
+  const expression =
+    column &&
+    expressionFilter &&
+    maybeAggregate(
+      `${expressionFilter}.${column.name}`,
+      column.type.kind,
+      aggregationType
+    );
 
   useEffect(() => {
     const sub = (
