@@ -126,8 +126,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           onDragStartInlineResult={handleDragStartInlineResult}
           onDragStartCell={handleDragStartCell}
           onClickedResult={isReadOnly ? undefined : onClickedResult}
-          hasNextSibling={siblingCodeLines?.hasNext}
-          hasPreviousSibling={siblingCodeLines?.hasPrevious}
+          hasNextSibling={!teleport && siblingCodeLines?.hasNext}
+          hasPreviousSibling={!teleport && siblingCodeLines?.hasPrevious}
         >
           {children}
         </UICodeLine>
