@@ -150,7 +150,7 @@ export const WorkspaceNavigation = ({
                 sections.length > 5 && // see why below
                 css({
                   overflow: 'hidden',
-                  overflowY: 'scroll',
+                  overflowY: 'auto',
                   height: '185px', // about five items
                 })
               }
