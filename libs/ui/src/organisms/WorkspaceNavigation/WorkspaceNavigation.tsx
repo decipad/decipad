@@ -146,11 +146,14 @@ export const WorkspaceNavigation = ({
               </Tooltip>
             </div>,
             <NavigationList
-              wrapperStyles={css({
-                overflow: 'hidden',
-                overflowY: 'scroll',
-                height: '185px',
-              })}
+              wrapperStyles={
+                sections.length > 5 && // see why below
+                css({
+                  overflow: 'hidden',
+                  overflowY: 'scroll',
+                  height: '185px', // about five items
+                })
+              }
               key={'sections-list'}
             >
               {sections.map((section, i) => (

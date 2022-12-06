@@ -1,6 +1,7 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
+import { useActiveElement } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, useCallback, useState } from 'react';
+import { ComponentProps, FC, useState } from 'react';
 import { ThemePicker } from '../../atoms';
 import { AccountAvatar } from '../../molecules';
 
@@ -27,10 +28,13 @@ export const DashboardSidebar = ({
   onOpenSettings,
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [darkTheme, setDarkTheme] = useThemeFromStore();
+  const [openMenu, setOpenMenu] = useState(false);
 
-  const toggleMenuOpen = useCallback(() => setMenuOpen((o) => !o), []);
+  const ref = useActiveElement(() => {
+    setOpenMenu(false);
+  });
+
   return (
     <div css={dashboardMainSidebarStyles} onPointerEnter={onPointerEnter}>
       <div css={workspaceSwitcherStyles}>
@@ -51,31 +55,33 @@ export const DashboardSidebar = ({
                 onChange={setDarkTheme}
                 ariaRoleDescription={'theme picker'}
               ></ThemePicker>
-              <AccountAvatar
-                menuOpen={menuOpen}
-                name={name}
-                onClick={toggleMenuOpen}
-              />
-              {menuOpen && (
-                <div
-                  css={{
-                    position: 'absolute',
-                    minWidth: '240px',
-                    width: 'max-content',
-                    maxWidth: '50vw',
-                    bottom: 20,
-                    left: '60px',
-                    zIndex: 2,
-                  }}
-                >
-                  <AccountMenu
-                    onOpenSettings={onOpenSettings}
-                    name={name}
-                    email={email}
-                    onLogout={onLogout}
-                  />
-                </div>
-              )}
+              <div ref={ref}>
+                <AccountAvatar
+                  menuOpen={openMenu}
+                  name={name}
+                  onClick={() => setOpenMenu(!openMenu)}
+                />
+                {openMenu && (
+                  <div
+                    css={{
+                      position: 'absolute',
+                      minWidth: '240px',
+                      width: 'max-content',
+                      maxWidth: '50vw',
+                      bottom: 20,
+                      left: '60px',
+                      zIndex: 2,
+                    }}
+                  >
+                    <AccountMenu
+                      onOpenSettings={onOpenSettings}
+                      name={name}
+                      email={email}
+                      onLogout={onLogout}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

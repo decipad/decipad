@@ -75,6 +75,9 @@ export const graphCacheConfig: GraphCacheConfig = {
       removePad: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Pad', id: args.id });
       },
+      addSectionToWorkspace: (_result, args, cache) => {
+        console.log(_result, args);
+      },
       sharePadWithSecret: () => {
         // No need to update secret access since we're currently not fetching secret access
         // cache.updateQuery<GetNotebookTopbarQuery>(
