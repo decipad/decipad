@@ -14,11 +14,13 @@ enum FocusStatus {
 /**
  * After initial page load `editor.selection` is not set so `setSelection` does nothing.
  * We use this hack, but further investigation is needed ENG-1465.
+ * This way we also make selection differ from the next one, so editorApply is triggered.
+ *
  * @see  https://github.com/ianstormtaylor/slate/blob/f55026f0ba4eeea272ab33385ae2a43d3b3d65a0/packages/slate/src/transforms/selection.ts#L190-L192
  * */
-const ensureSelectionHack = (editor: MyEditor) => {
+const ensureSelectionHack = (editor: MyEditor, force?: boolean) => {
   const { selection } = editor;
-  if (!selection) {
+  if (!selection || force) {
     const path = [0];
     const hackSelection = {
       anchor: { path, offset: 0 },
@@ -64,8 +66,8 @@ export const useFocusControl = (
       const path = findNodePath(editor, element);
 
       if (path) {
-        ensureSelectionHack(editor);
         setFocusState(FocusStatus.Focusing);
+        ensureSelectionHack(editor, true);
         focusAndSetSelection(editor, path);
       }
     }, [shouldBeFocused, editor, element]);
