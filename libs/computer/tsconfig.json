@@ -7,7 +7,6 @@
   "references": [
     { "path": "../language" },
     { "path": "../format" },
-    { "path": "../fraction" },
-    { "path": "../parse" }
+    { "path": "../fraction" }
   ]
 }

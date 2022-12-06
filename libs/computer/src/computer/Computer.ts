@@ -35,7 +35,7 @@ import {
   shareReplay,
   throttleTime,
 } from 'rxjs/operators';
-import { astToParseable } from '@decipad/parse';
+import { astToParseable } from './astToParseable';
 import { findNames } from '../autocomplete/findNames';
 import { computeProgram } from '../compute/computeProgram';
 import { getExprRef, makeNamesFromIds } from '../exprRefs';

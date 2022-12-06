@@ -1,4 +1,4 @@
-import { Computer } from '@decipad/computer';
+import { Computer, Parseable, ParseableDate } from '@decipad/computer';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
@@ -8,7 +8,6 @@ import {
   VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
-import { Parseable, ParseableDate } from '@decipad/parse';
 import {
   findNodePath,
   getNodeString,
@@ -79,9 +78,9 @@ export const useTurnIntoProps = (
 
   const turnInto = useMemo(() => {
     if (symbol && parseableType) {
-      return [getWidgetOptionByType(parseableType)];
+      return getWidgetOptionByType(parseableType);
     }
-    return null;
+    return undefined;
   }, [parseableType, symbol]);
 
   return {
@@ -93,12 +92,12 @@ export const useTurnIntoProps = (
 const getWidgetOptionByType = (type: Parseable | ParseableDate) => {
   switch (type?.kind) {
     case 'boolean':
-      return { title: 'Toggle Widget', value: 'toggle' };
+      return [{ title: 'Toggle Widget', value: 'toggle' }];
     case 'date':
-      return { title: 'Date Widget', value: 'date' };
+      return [{ title: 'Date Widget', value: 'date' }];
     case 'number':
-      return { title: 'Input Widget', value: 'expression' };
+      return [{ title: 'Input Widget', value: 'expression' }];
     default:
-      return null;
+      return undefined;
   }
 };
