@@ -92,11 +92,13 @@ export const group = async (
       );
       const selfHighlight$ = new BehaviorSubject<boolean>(false);
 
+      console.log('restDataSlice', restDataSlice);
       const smartRowShouldHide =
         !aggregationTypes ||
-        aggregationTypes.filter((aggregationType) => aggregationType).length ===
-          0 ||
-        (restDataSlice[0] && restDataSlice[0].rowCount <= 1);
+        aggregationTypes.filter(Boolean).length === 0 ||
+        restDataSlice.length === 0;
+
+      console.log('smartRowShouldHide: ', smartRowShouldHide);
 
       const smartRow = smartRowShouldHide
         ? null
@@ -191,6 +193,7 @@ export const useDataViewLayoutData = (
   );
 
   const [resolvedDataGroups, setResolvedDataGroups] = useState<DataGroup[]>([]);
+  console.log('resolvedDataGroups', resolvedDataGroups);
 
   useEffect(() => {
     (async () => {
