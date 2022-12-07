@@ -2,7 +2,6 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveElement } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
 
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -83,6 +82,7 @@ export const WorkspaceNavigation = ({
   const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR');
 
   const [openMenu, setOpenMenu] = useState(false);
+  const [openRenameMenu, setOpenRenameMenu] = useState(false);
   const ref = useActiveElement(() => {
     setOpenMenu(false);
   });
@@ -243,7 +243,9 @@ export const WorkspaceNavigation = ({
                     colorSwatches.Catskill.base
                   }
                   menuItems={[
-                    <MenuItem onSelect={noop}>
+                    <MenuItem
+                      onSelect={() => setOpenRenameMenu(!openRenameMenu)}
+                    >
                       <div css={{ minWidth: '132px' }}>Rename</div>
                     </MenuItem>,
                     <MenuItem onSelect={() => onDeleteSection(section.id)}>
@@ -286,6 +288,34 @@ export const WorkspaceNavigation = ({
           <span css={itemTextStyles}>Workspace settings</span>
         </NavigationItem>
       </NavigationList>
+      {openRenameMenu && (
+        <CreateSectionModal
+          onClose={() => setOpenRenameMenu(!openRenameMenu)}
+          onCreate={(sectionName: string, color: OpaqueColor) => {
+            onCreateSection({
+              workspaceId: activeWorkspace.id,
+              name: sectionName,
+              color: opaqueColorToHex(color),
+            })
+              .then((res) => {
+                if (res.data) {
+                  if (res.data.addSectionToWorkspace?.id) {
+                    navigate(
+                      activeWorkspaceRoute.section({
+                        sectionId: res.data.addSectionToWorkspace.id,
+                      }).$
+                    );
+                  }
+                } else {
+                  console.error('Failed to create section.', res);
+                }
+              })
+              .catch((err) => {
+                console.error('Failed to create section. Error:', err);
+              });
+          }}
+        />
+      )}
     </nav>
   );
 };
