@@ -316,6 +316,11 @@ export interface SectionRecord extends TableRecordBase {
   createdAt: number;
 }
 
+export interface SectionPadRecord extends TableRecordBase {
+  pad_id: ID;
+  section_id: ID;
+}
+
 export interface WorkspaceRecord extends TableRecordBase {
   name: string;
   isPublic?: boolean;
@@ -491,6 +496,7 @@ export interface EnhancedDataTables {
   workspaces: EnhancedDataTable<WorkspaceRecord>;
   pads: EnhancedDataTable<PadRecord>;
   sections: EnhancedDataTable<SectionRecord>;
+  sectionpads: EnhancedDataTable<SectionPadRecord>;
   workspaceroles: EnhancedDataTable<RoleRecord>;
   invites: EnhancedDataTable<InviteRecord>;
   futurefileattachments: EnhancedDataTable<FutureFileAttachmentRecord>;

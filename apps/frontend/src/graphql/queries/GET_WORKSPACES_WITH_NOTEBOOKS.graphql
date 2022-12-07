@@ -12,6 +12,7 @@ fragment WorkspaceSection on Section {
   id
   name
   color
+  pads
   createdAt
 }
 

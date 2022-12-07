@@ -5,6 +5,7 @@ import {
   PadRecord,
   PageInput,
   RoleRecord,
+  Section,
   User,
   WorkspaceRecord,
 } from '@decipad/backendtypes';
@@ -102,7 +103,32 @@ const resolvers = {
   },
 
   Mutation: {
-    createPad: padResource.create,
+    async createPad(
+      _: unknown,
+      opts: { workspaceId: ID; pad: PadInput; sectionId: ID },
+      context: GraphqlContext
+    ) {
+      const resource = `/workspaces/${opts.workspaceId}`;
+      await isAuthenticatedAndAuthorized(resource, context, 'WRITE');
+
+      const newPad = await padResource.create(
+        _,
+        { workspaceId: opts.workspaceId, pad: opts.pad },
+        context
+      );
+
+      const data = await tables();
+      if (opts.sectionId) {
+        const sectionPad = {
+          id: nanoid(),
+          section_id: opts.sectionId,
+          pad_id: newPad.id,
+        };
+        await data.sectionpads.put(sectionPad);
+      }
+
+      return newPad;
+    },
     updatePad: padResource.update,
     removePad: padResource.remove,
     sharePadWithRole: padResource.shareWithRole,
@@ -200,6 +226,26 @@ const resolvers = {
     async role({ role_id }: { role_id: ID }): Promise<RoleRecord | undefined> {
       const data = await tables();
       return data.workspaceroles.get({ id: role_id });
+    },
+  },
+
+  Section: {
+    async pads(section: Section): Promise<PadRecord[]> {
+      const data = await tables();
+
+      const query = {
+        IndexName: 'bySection',
+        KeyConditionExpression: 'section_id = :section_id',
+        ExpressionAttributeValues: {
+          ':section_id': section.id,
+        },
+      };
+
+      const padIds = (await data.sectionpads.query(query)).Items.map(
+        (e) => e.pad_id
+      );
+
+      return data.pads.batchGet(padIds);
     },
   },
 

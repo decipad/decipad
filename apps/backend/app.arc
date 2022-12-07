@@ -156,6 +156,11 @@ sections
   color String
   workspace_id String
 
+sectionpads
+  id *String
+  section_id String
+  pad_id String
+
 tags
   id *String
   tag String
@@ -260,6 +265,10 @@ pads
 sections
   workspace_id *String
   name byWorkspace
+
+sectionpads
+  section_id *String
+  name bySection
 
 permissions
   resource_uri *String

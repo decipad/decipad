@@ -68,7 +68,7 @@ export default gql`
   }
 
   extend type Mutation {
-    createPad(workspaceId: ID!, pad: PadInput!): Pad!
+    createPad(workspaceId: ID!, pad: PadInput!, sectionId: ID): Pad!
     updatePad(id: ID!, pad: PadInput!): Pad!
     removePad(id: ID!): Boolean
     duplicatePad(id: ID!, targetWorkspace: ID!, document: String): Pad!
@@ -114,5 +114,9 @@ export default gql`
 
   extend type Subscription {
     padsChanged(workspaceId: ID!): PadChanges!
+  }
+
+  extend type Section {
+    pads: [Pad!]!
   }
 `;

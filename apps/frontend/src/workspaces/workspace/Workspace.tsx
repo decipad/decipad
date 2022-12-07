@@ -180,10 +180,13 @@ const Workspace: FC = () => {
 
   const handleCreateNotebook = async () => {
     try {
-      const { data: createdNotebookData, error } = await createNotebook({
+      const args = {
         workspaceId,
+        sectionId,
         name: 'My notebook title',
-      });
+      };
+
+      const { data: createdNotebookData, error } = await createNotebook(args);
       if (error) {
         console.error('Failed to create notebook. Error:', error);
         toast('Failed to create notebook.', 'error');
