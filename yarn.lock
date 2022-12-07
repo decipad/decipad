@@ -315,10 +315,10 @@
     chalk "4.1.2"
     update-notifier-cjs "5.1.6"
 
-"@architect/asap@5.0.1":
-  version "5.0.1"
-  resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-5.0.1.tgz#473cb12617a0311ea90ff586ccdd211006fd3452"
-  integrity sha512-/QI/ffbOCRNZZKwOvRj9iLcO/Wj4Zll/UBy/NCobc2nExzCTmtLpSTNcpIU0wM7vQdFhbjhHm5G7LMtFc8BkkQ==
+"@architect/asap@5.1.0", "@architect/asap@~5.1.0":
+  version "5.1.0"
+  resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-5.1.0.tgz#eea77c166490db66478ce8848db6223c28c856d8"
+  integrity sha512-eAP+o6SLyB9XOBOSvBc4hvuOpKIWokortmOBNRUFqa/Qw09OdfLyGhJd/3hbzB7b9PmybZHYx+KSTB0njP7E2Q==
 
 "@architect/asap@~4.0.0":
   version "4.0.0"
@@ -329,11 +329,6 @@
   version "5.0.2"
   resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-5.0.2.tgz#476016458a604ac4ebe03617c47dab62566ce7f2"
   integrity sha512-Ma4CdHNjH+W6p4xGl5Vu/HFwTVAtj9FVqGeUqIRAVYrOgCuvmcVHntW43ZcEJzjo4b3kFlrPPvqE6nzH7EVZlA==
-
-"@architect/asap@~5.1.0":
-  version "5.1.0"
-  resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-5.1.0.tgz#eea77c166490db66478ce8848db6223c28c856d8"
-  integrity sha512-eAP+o6SLyB9XOBOSvBc4hvuOpKIWokortmOBNRUFqa/Qw09OdfLyGhJd/3hbzB7b9PmybZHYx+KSTB0njP7E2Q==
 
 "@architect/create@4.1.3", "@architect/create@~4.1.1", "@architect/create@~4.1.2", "@architect/create@~4.1.3":
   version "4.1.3"
