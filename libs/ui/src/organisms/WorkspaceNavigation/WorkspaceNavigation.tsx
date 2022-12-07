@@ -68,6 +68,9 @@ interface SectionRecord {
 interface WorkspaceNavigationProps {
   readonly onDeleteSection: (sectionId: string) => void;
   readonly onCreateSection: (record: SectionRecord) => Promise<any>;
+  readonly onUpdateSection: (
+    record: SectionRecord & { sectionId: string }
+  ) => Promise<any>;
   readonly activeWorkspace: {
     id: string;
     sections: Section[];
@@ -77,6 +80,7 @@ export const WorkspaceNavigation = ({
   activeWorkspace,
   onDeleteSection,
   onCreateSection,
+  onUpdateSection,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
   const activeWorkspaceRoute = workspaces({}).workspace({
     workspaceId: activeWorkspace.id,
@@ -85,11 +89,11 @@ export const WorkspaceNavigation = ({
 
   const navigate = useNavigate();
   const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR');
-  const [placeholderSectionName, setPlaceholderSectionName] =
-    useState('My Section');
-  const [placeholderSectionColor, setPlaceholderSectionColor] = useState(
-    'Malibu' as AvailableSwatchColor
-  );
+  const [sectionStore, setSectionStore] = useState({
+    name: 'My Section',
+    color: 'Malibu' as AvailableSwatchColor,
+    id: '',
+  } as Section);
 
   const [openMenu, setOpenMenu] = useState(false);
   const [openRenameMenu, setOpenRenameMenu] = useState(false);
@@ -255,10 +259,15 @@ export const WorkspaceNavigation = ({
                   menuItems={[
                     <MenuItem
                       onSelect={() => {
+                        const updateStore = {
+                          name: section.name,
+                          id: section.id,
+                          color: 'Malibu' as AvailableSwatchColor,
+                        };
                         const colorName = hexBaseSwatches[section.color];
-                        setPlaceholderSectionName(section.name);
                         if (swatchNames.includes(colorName))
-                          setPlaceholderSectionColor(colorName);
+                          updateStore.color = colorName;
+                        setSectionStore(updateStore);
                         setOpenRenameMenu(!openRenameMenu);
                       }}
                     >
@@ -308,29 +317,28 @@ export const WorkspaceNavigation = ({
         <CreateOrEditSectionModal
           onClose={() => setOpenRenameMenu(!openRenameMenu)}
           op="edit"
-          placeholderName={placeholderSectionName}
-          placeholderColor={placeholderSectionColor}
+          placeholderName={sectionStore.name}
+          placeholderColor={sectionStore.color}
           onSubmit={(sectionName: string, color: OpaqueColor) => {
-            onCreateSection({
+            onUpdateSection({
               workspaceId: activeWorkspace.id,
               name: sectionName,
+              sectionId: sectionStore.id,
               color: opaqueColorToHex(color),
             })
               .then((res) => {
                 if (res.data) {
-                  if (res.data.addSectionToWorkspace?.id) {
-                    navigate(
-                      activeWorkspaceRoute.section({
-                        sectionId: res.data.addSectionToWorkspace.id,
-                      }).$
-                    );
-                  }
+                  navigate(
+                    activeWorkspaceRoute.section({
+                      sectionId: sectionStore.id,
+                    }).$
+                  );
                 } else {
-                  console.error('Failed to create section.', res);
+                  console.error('Failed to rename section.', res);
                 }
               })
               .catch((err) => {
-                console.error('Failed to create section. Error:', err);
+                console.error('Failed to rename section. Error:', err);
               });
           }}
         />

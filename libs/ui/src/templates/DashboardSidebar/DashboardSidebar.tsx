@@ -19,7 +19,7 @@ type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   ComponentProps<typeof AccountMenu> &
   Pick<
     ComponentProps<typeof WorkspaceNavigation>,
-    'onDeleteSection' | 'onCreateSection'
+    'onDeleteSection' | 'onCreateSection' | 'onUpdateSection'
   > & {
     readonly onPointerEnter?: () => void;
   };

@@ -57,6 +57,7 @@ const props: ComponentProps<typeof DashboardSidebar> = {
   onOpenSettings: noop,
   onDeleteSection: noop,
   onCreateSection: () => new Promise(noop),
+  onUpdateSection: () => new Promise(noop),
   activeWorkspace: aWorkspace,
   allWorkspaces: [aWorkspace].map((workspace) => ({
     ...workspace,

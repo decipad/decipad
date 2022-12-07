@@ -8,6 +8,7 @@ it('renders navigation links', () => {
       activeWorkspace={{ id: '42', sections: [] }}
       onDeleteSection={noop}
       onCreateSection={() => new Promise(noop)}
+      onUpdateSection={() => new Promise(noop)}
     />
   );
   expect(getAllByRole('listitem')).toHaveLength(4);

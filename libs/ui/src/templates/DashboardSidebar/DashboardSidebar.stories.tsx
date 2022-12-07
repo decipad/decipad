@@ -13,6 +13,7 @@ export const Normal: Story = () => (
     email="john.doe@example.com"
     onOpenSettings={noop}
     onDeleteSection={noop}
+    onUpdateSection={() => new Promise(noop)}
     onCreateSection={() => new Promise(noop)}
     Heading="h1"
     activeWorkspace={{

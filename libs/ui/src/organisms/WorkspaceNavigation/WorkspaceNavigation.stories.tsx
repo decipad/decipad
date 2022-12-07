@@ -11,6 +11,7 @@ export const Normal: Story = () => (
   <WorkspaceNavigation
     onDeleteSection={noop}
     onCreateSection={() => new Promise(noop)}
+    onUpdateSection={() => new Promise(noop)}
     activeWorkspace={{ id: '42', sections: [] }}
   />
 );

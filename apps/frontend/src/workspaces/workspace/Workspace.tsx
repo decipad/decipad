@@ -34,6 +34,7 @@ import {
   useUnarchiveNotebookMutation,
   useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
+  useUpdateSectionMutation,
   useUpdateUserMutation,
 } from '../../graphql';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
@@ -102,6 +103,7 @@ const Workspace: FC = () => {
   const unarchiveNotebook = useUnarchiveNotebookMutation()[1];
   const createSection = useCreateSectionMutation()[1];
   const deleteSection = useDeleteSectionMutation()[1];
+  const editSection = useUpdateSectionMutation()[1];
 
   const signoutCallback = useCallback(() => {
     // Checklist show is stored in db, no longer needed on logout.
@@ -234,6 +236,7 @@ const Workspace: FC = () => {
           navigate(workspaces({}).workspace({ workspaceId: id }).$);
         }}
         onCreateSection={createSection}
+        onUpdateSection={editSection}
         onDeleteSection={(sId: string) => {
           deleteSection({
             workspaceId,

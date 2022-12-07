@@ -52,8 +52,8 @@ const resolvers = {
       {
         workspaceId,
         sectionId,
-        newSection,
-      }: { workspaceId: ID; sectionId: ID; newSection: SectionInput },
+        section,
+      }: { workspaceId: ID; sectionId: ID; section: SectionInput },
       context: GraphqlContext
     ) {
       const resource = `/workspaces/${workspaceId}`;
@@ -64,10 +64,11 @@ const resolvers = {
       const toUpdate = {
         createdAt: timestamp(), // overwritten, for typescript
         ...oldSection,
-        ...newSection,
+        ...section,
         workspace_id: workspaceId,
         id: sectionId,
       };
+
       await data.sections.put(toUpdate);
     },
   },
