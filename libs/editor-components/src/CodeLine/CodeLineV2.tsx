@@ -8,21 +8,16 @@ import {
   ELEMENT_CODE_LINE_V2_CODE,
 } from '@decipad/editor-types';
 import { Result, SerializedType } from '@decipad/computer';
-import {
-  assertElementType,
-  useNodeText,
-  useElementMutatorCallback,
-  focusAndSetSelection,
-} from '@decipad/editor-utils';
+import { assertElementType, useNodeText } from '@decipad/editor-utils';
 import {
   useComputer,
   useIsEditorReadOnly,
-  useEditorBubblesContext,
+  useEditorTeleportContext,
 } from '@decipad/react-contexts';
 import { CodeLine as UICodeLine, CodeVariableDefinition } from '@decipad/ui';
 import { findNodePath, getNodeString, insertNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { ReactEditor, useSelected } from 'slate-react';
+import { useSelected } from 'slate-react';
 import {
   Children,
   createContext,
@@ -53,7 +48,6 @@ export const CodeLineV2: PlateComponent = ({
   const siblingCodeLines = useSiblingCodeLines(element);
 
   const editor = useTEditorRef();
-  const setUnpinned = useElementMutatorCallback(editor, element, 'isUnpinned');
 
   useCodeLineClickReference(editor, selected, codeLineContent);
 
@@ -112,7 +106,10 @@ export const CodeLineV2: PlateComponent = ({
   );
   */
 
-  const { closeEditor, portal, editing } = useEditorBubblesContext();
+  const { closeEditor, focusNumber, portal, editing, useWatchTeleported } =
+    useEditorTeleportContext();
+
+  useWatchTeleported(lineId, element);
 
   const teleport = editing?.codeLineId === element.id ? portal : undefined;
 
@@ -122,19 +119,11 @@ export const CodeLineV2: PlateComponent = ({
 
   const turnIntoProps = useTurnIntoProps(element);
 
-  const onPinButtonClick = useCallback(() => {
-    setUnpinned(!element.isUnpinned);
-    closeEditor();
-  }, [setUnpinned, closeEditor, element.isUnpinned]);
-
-  const onTeleport = useCallback(() => {
-    const currentPath = ReactEditor.findPath(editor as ReactEditor, element);
-    focusAndSetSelection(editor, currentPath);
-  }, [editor, element]);
-
-  const onCodeTeleportBlur = useCallback(() => {
-    closeEditor(element.id);
-  }, [closeEditor, element.id]);
+  const onTeleportDismiss = useCallback(() => {
+    closeEditor(element.id, () => {
+      focusNumber();
+    });
+  }, [focusNumber, closeEditor, element.id]);
 
   const childrenArray = Children.toArray(children);
   if (childrenArray.length !== 2) {
@@ -150,25 +139,18 @@ export const CodeLineV2: PlateComponent = ({
       id={lineId}
       css={[draggableBlockStyle]}
     >
-      <CodeLineTeleport
-        codeLine={teleport}
-        onBlur={onCodeTeleportBlur}
-        onTeleport={onTeleport}
-      >
+      <CodeLineTeleport codeLine={teleport} onDismiss={onTeleportDismiss}>
         <UICodeLine
           highlight={selected}
           result={lineResult}
           placeholder="Distance = 60 km/h * Time"
           syntaxError={syntaxError}
           isEmpty={isEmpty}
-          isUnpinned={element.isUnpinned}
-          onPinButtonClick={onPinButtonClick}
-          isEditable={teleport != null || !element.isUnpinned}
           /* onDragStartInlineResult={handleDragStartInlineResult} */
           onDragStartCell={handleDragStartCell}
           onClickedResult={isReadOnly ? undefined : onClickedResult}
-          hasNextSibling={siblingCodeLines?.hasNext}
-          hasPreviousSibling={siblingCodeLines?.hasPrevious}
+          hasNextSibling={!teleport && siblingCodeLines?.hasNext}
+          hasPreviousSibling={!teleport && siblingCodeLines?.hasPrevious}
         >
           <VarTypeContext.Provider value={lineResult?.type}>
             <span>{childrenArray[0]}</span>

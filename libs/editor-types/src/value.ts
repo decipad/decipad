@@ -124,7 +124,6 @@ export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
 export interface CodeLineElement extends BaseElement {
   type: typeof ELEMENT_CODE_LINE;
   children: Array<PlainText | SmartRefElement>;
-  isUnpinned?: boolean;
 }
 export interface CodeLineV2Element extends BaseElement {
   type: typeof ELEMENT_CODE_LINE_V2;
