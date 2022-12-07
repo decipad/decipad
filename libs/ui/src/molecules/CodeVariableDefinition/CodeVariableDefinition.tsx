@@ -20,6 +20,7 @@ const iconStyles = css({
   width: '16px',
   marginRight: '4px',
   pointerEvents: 'none',
+  userSelect: 'none',
 });
 
 const emptyStyles = css({

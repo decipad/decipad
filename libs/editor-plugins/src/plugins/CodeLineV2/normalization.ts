@@ -7,9 +7,13 @@ import {
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import { Computer } from '@decipad/computer';
-import { BaseEditor, Transforms } from 'slate';
 import { nanoid } from 'nanoid';
-import { getNodeChildren } from '@udecode/plate';
+import {
+  getNodeChildren,
+  insertNodes,
+  removeNodes,
+  setNodes,
+} from '@udecode/plate';
 import { normalizeCodeChildren } from '../NormalizeCodeLine/createNormalizeCodeLinePlugin';
 import { createNormalizerPlugin } from '../../pluginFactories';
 import { normalizePlainTextChildren } from '../../utils/normalizePlainTextChildren';
@@ -26,46 +30,57 @@ export const createNormalizeCodeLineV2Plugin = () =>
       (editor) =>
       ([node, path]) => {
         if (isElementOfType(node, ELEMENT_CODE_LINE_V2)) {
-          if (
-            !isElementOfType(node.children[0], ELEMENT_CODE_LINE_V2_VARNAME)
-          ) {
-            Transforms.insertNodes(
-              editor as BaseEditor,
+          if (!node.children) {
+            setNodes(editor, { children: [{ text: '' }] }, { at: path });
+            return true;
+          }
+
+          if (node.children.length < 1) {
+            insertNodes(
+              editor,
               {
                 type: ELEMENT_CODE_LINE_V2_VARNAME,
                 id: nanoid(),
                 children: [{ text: '' }],
               } as CodeLineV2ElementVarname,
-              {
-                at: path,
-              }
+              { at: [...path, 0] }
             );
 
-            return false;
+            return true;
           }
 
-          if (!isElementOfType(node.children[1], ELEMENT_CODE_LINE_V2_CODE)) {
-            Transforms.insertNodes(
-              editor as BaseEditor,
+          if (node.children.length < 2) {
+            insertNodes(
+              editor,
               {
                 type: ELEMENT_CODE_LINE_V2_CODE,
                 id: nanoid(),
                 children: [{ text: '' }],
               } as CodeLineV2ElementCode,
-              {
-                at: path,
-              }
+              { at: [...path, 1] }
             );
 
-            return false;
+            return true;
+          }
+
+          if (
+            !isElementOfType(node.children[0], ELEMENT_CODE_LINE_V2_VARNAME)
+          ) {
+            removeNodes(editor, { at: [...path, 0] });
+
+            return true;
+          }
+
+          if (!isElementOfType(node.children[1], ELEMENT_CODE_LINE_V2_CODE)) {
+            removeNodes(editor, { at: [...path, 1] });
+
+            return true;
           }
 
           if (node.children.length > 2) {
-            Transforms.removeNodes(editor as BaseEditor, {
-              at: [...path, 2],
-            });
+            removeNodes(editor, { at: [...path, 2] });
 
-            return false;
+            return true;
           }
         }
 
