@@ -49,19 +49,19 @@ export const sliceToGroup = async ({
       })) ||
     null;
 
-  const newGroup = isExpanded
-    ? await generateGroup({
-        columnNames,
-        columnData: restOfData,
-        columnTypes: restOfTypes,
-        columnIndex: columnIndex + 1,
-        subProperties,
-        parentHighlight$: selfHighlight$,
-        parentGroupId: groupId,
-      })
-    : [];
+  const newGroup = await generateGroup({
+    columnNames,
+    columnData: restOfData,
+    columnTypes: restOfTypes,
+    columnIndex: columnIndex + 1,
+    subProperties,
+    parentHighlight$: selfHighlight$,
+    parentGroupId: groupId,
+  });
 
-  const children = [smartRow, ...newGroup].filter(Boolean) as DataGroup[];
+  const children = [smartRow, ...(isExpanded ? newGroup : [])].filter(
+    Boolean
+  ) as DataGroup[];
 
   return {
     elementType: 'group',
