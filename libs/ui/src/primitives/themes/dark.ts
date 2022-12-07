@@ -71,6 +71,7 @@ export const theme: CssVariables = {
   highlightColor: grey600.rgb,
   strongHighlightColor: grey500.rgb,
   strongerHighlightColor: grey400.rgb,
+  evenStrongerHighlightColor: grey300.rgb,
 
   weakerTextColor: grey300.rgb,
   weakTextColor: grey200.rgb,

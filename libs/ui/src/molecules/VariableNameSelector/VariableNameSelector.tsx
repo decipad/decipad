@@ -7,6 +7,11 @@ const selectFontStyles = css(p12Medium);
 
 const selectStyles = css({
   backgroundColor: cssVar('highlightColor'),
+  fontWeight: 'bold',
+});
+
+const unselectedValueStyles = css({
+  color: cssVar('evenStrongerHighlightColor'),
 });
 
 interface SelectInputProps {
@@ -26,7 +31,11 @@ const SelectInput = ({
     <Label
       renderContent={(id) => (
         <select
-          css={[selectFontStyles, selectStyles]}
+          css={[
+            selectFontStyles,
+            selectStyles,
+            !value && unselectedValueStyles,
+          ]}
           id={id}
           onChange={(ev) => {
             setValue(ev.target.value);
@@ -62,8 +71,8 @@ export const VariableNameSelector: FC<VariableNameProps> = ({
         value={selectedVariableName}
         setValue={onChangeVariableName}
       >
-        <option key="empty" value={undefined}>
-          -
+        <option key="empty" value={''}>
+          Choose...
         </option>
         {variableNames.map((varName, index) => (
           <option key={index} value={varName}>

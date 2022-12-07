@@ -8,11 +8,13 @@ import { cssVar } from '../../primitives';
 // consider pulling up the bubble styles into some Bubble Label molecule
 // and making this just about the label text and id behavior.
 
-const bubbleStyles = css(codeBlock.variableStyles, {
+const labelContainerStyles = css({
   display: 'flex',
   flexWrap: 'nowrap',
   gap: '4px',
+});
 
+const bubbleStyles = css(codeBlock.variableStyles, {
   padding: '4px 8px',
   borderRadius: '8px',
 
@@ -20,8 +22,9 @@ const bubbleStyles = css(codeBlock.variableStyles, {
   border: `solid 1px ${cssVar('strongerHighlightColor')}`,
 });
 
-const labelStyles = css({
+const baseLabelStyles = css({
   whiteSpace: 'nowrap',
+  lineHeight: '1.5em',
 });
 
 interface LabelProps {
@@ -31,11 +34,11 @@ interface LabelProps {
 export const Label: React.FC<LabelProps> = ({ children, renderContent }) => {
   const id = `label-${useState(nanoid)[0]}`;
   return (
-    <div css={bubbleStyles}>
-      <label css={labelStyles} htmlFor={id}>
+    <div css={labelContainerStyles}>
+      <label css={baseLabelStyles} htmlFor={id}>
         {children}
       </label>
-      {renderContent(id)}
+      <div css={bubbleStyles}>{renderContent(id)}</div>
     </div>
   );
 };
