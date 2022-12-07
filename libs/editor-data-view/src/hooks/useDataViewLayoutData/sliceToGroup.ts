@@ -2,7 +2,7 @@ import { Result, SerializedType } from '@decipad/computer';
 import { zip } from '@decipad/utils';
 import { BehaviorSubject } from 'rxjs';
 import { DataGroup } from '../../types';
-import { GenerateGroup, GenerateSubSmartRow } from './generateGroup';
+import { GenerateGroups, GenerateSubSmartRow } from './generateGroups';
 
 interface SliceToGroupProps {
   isExpanded: boolean;
@@ -20,7 +20,7 @@ interface SliceToGroupProps {
     value: Result.Comparable;
     name: string;
   }[];
-  generateGroup: GenerateGroup;
+  generateGroups: GenerateGroups;
   generateSmartRow: GenerateSubSmartRow;
 }
 
@@ -36,7 +36,7 @@ export const sliceToGroup = async ({
   columnIndex,
   parentHighlight$,
   subProperties,
-  generateGroup,
+  generateGroups,
   generateSmartRow,
 }: SliceToGroupProps): Promise<DataGroup> => {
   const selfHighlight$ = new BehaviorSubject<boolean>(false);
@@ -53,7 +53,7 @@ export const sliceToGroup = async ({
       })) ||
     null;
 
-  const newGroup = await generateGroup({
+  const newGroups = await generateGroups({
     columnNames,
     columnData: restOfData,
     columnTypes: restOfTypes,
@@ -63,7 +63,7 @@ export const sliceToGroup = async ({
     parentGroupId: groupId,
   });
 
-  const children = [smartRow, ...(isExpanded ? newGroup : [])].filter(
+  const children = [smartRow, ...(isExpanded ? newGroups : [])].filter(
     Boolean
   ) as DataGroup[];
 
@@ -73,7 +73,7 @@ export const sliceToGroup = async ({
     value,
     type,
     children,
-    collapsible: newGroup.length > 1,
+    collapsible: newGroups.length > 1,
     selfHighlight$,
     parentHighlight$,
     columnIndex,

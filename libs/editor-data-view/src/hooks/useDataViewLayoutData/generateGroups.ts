@@ -7,7 +7,7 @@ import { sliceToGroup } from './sliceToGroup';
 
 const { ResultTransforms } = Result;
 
-export interface GenerateGroupProps {
+export interface GenerateGroupsProps {
   columnNames: string[];
   columnData: Result.ColumnLike<Result.Comparable>[];
   columnTypes: SerializedType[];
@@ -30,9 +30,11 @@ export type GenerateSubSmartRow = (
   props: GenerateSubSmartRowProps
 ) => DataGroup;
 
-export type GenerateGroup = (props: GenerateGroupProps) => Promise<DataGroup[]>;
+export type GenerateGroups = (
+  props: GenerateGroupsProps
+) => Promise<DataGroup[]>;
 
-export const generateGroup = async ({
+export const generateGroups = async ({
   columnNames,
   columnData,
   columnTypes,
@@ -42,7 +44,7 @@ export const generateGroup = async ({
   subProperties,
   parentHighlight$,
   parentGroupId,
-}: GenerateGroupProps & {
+}: GenerateGroupsProps & {
   aggregationTypes: (AggregationKind | undefined)[];
   collapsedGroups?: string[];
 }): Promise<DataGroup[]> => {
@@ -64,8 +66,8 @@ export const generateGroup = async ({
   );
   const slices = ResultTransforms.contiguousSlices(sortedFirstColumn);
 
-  const subGenerateGroup: GenerateGroup = (props) =>
-    generateGroup({ ...props, aggregationTypes, collapsedGroups });
+  const subGenerateGroups: GenerateGroups = (props) =>
+    generateGroups({ ...props, aggregationTypes, collapsedGroups });
 
   const subGenerateSmartRow: GenerateSubSmartRow = (props) =>
     generateSmartRow({ ...props, aggregationTypes });
@@ -103,7 +105,7 @@ export const generateGroup = async ({
       hideSmartRow,
       parentHighlight$,
       subProperties: sliceSubProperties,
-      generateGroup: subGenerateGroup,
+      generateGroups: subGenerateGroups,
       generateSmartRow: subGenerateSmartRow,
     });
   });
