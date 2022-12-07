@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from 'react';
+import { FC, useEffect, useMemo, useState } from 'react';
 import { SmartCell as UISmartCell } from '@decipad/ui';
 import { useComputer } from '@decipad/react-contexts';
 import { Result } from '@decipad/computer';
@@ -25,26 +25,32 @@ export const SmartCell: FC<SmartProps> = ({
   const computer = useComputer();
   const [result, setResult] = useState<Result.Result | null>(null);
 
-  const expressionFilter =
-    column &&
-    subProperties.reduce((previous, current) => {
-      const escapedValue =
-        typeof current.value === 'string'
-          ? JSON.stringify(current.value)
-          : current.value;
-      return previous === ``
-        ? `filter(${tableName}, ${tableName}.${current.name} == ${escapedValue})`
-        : `filter(${previous}, ${previous}.${current.name} == ${escapedValue})`;
-    }, ``);
-
-  const expression =
-    column &&
-    expressionFilter &&
-    maybeAggregate(
-      `${expressionFilter}.${column.name}`,
-      column.type.kind,
-      aggregationType
+  const expressionFilter = useMemo(() => {
+    return (
+      column &&
+      subProperties.reduce((previous, current) => {
+        const escapedValue =
+          typeof current.value === 'string'
+            ? JSON.stringify(current.value)
+            : current.value;
+        return previous === ``
+          ? `filter(${tableName}, ${tableName}.${current.name} == ${escapedValue})`
+          : `filter(${previous}, ${previous}.${current.name} == ${escapedValue})`;
+      }, ``)
     );
+  }, [column, subProperties, tableName]);
+
+  const expression = useMemo(() => {
+    return (
+      column &&
+      expressionFilter &&
+      maybeAggregate(
+        `${expressionFilter}.${column.name}`,
+        column.type.kind,
+        aggregationType
+      )
+    );
+  }, [aggregationType, column, expressionFilter]);
 
   useEffect(() => {
     const sub = (
