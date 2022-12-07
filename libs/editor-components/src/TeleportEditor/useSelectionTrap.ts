@@ -10,16 +10,14 @@ export const useSelectionTrap = (
     if (!shouldPreventJumpingOut) return;
 
     const { apply } = editor;
-    const tracker = trackLastEvent();
+    const tracker = trackArrowKeys();
 
     const overrideApply: typeof apply = (operation) => {
       if (operation.type === 'set_selection') {
-        const isKeydown = tracker.lastEvent === 'keydown';
-        const outsideBlock = !isSelectionInsideBlock(operation);
+        const shouldPreventAction =
+          tracker.arrowKeyUsed && !isSelectionInsideBlock(operation);
 
-        if (isKeydown && outsideBlock) {
-          return;
-        }
+        if (shouldPreventAction) return;
       }
       return apply(operation);
     };
@@ -51,26 +49,24 @@ const isSelectionInsideBlock = (operation: TOperation) => {
   );
 };
 
-type LastEvent = 'keydown' | 'mousedown' | undefined;
-
-const trackLastEvent = () => {
+const trackArrowKeys = () => {
   const tracker = {
-    lastEvent: undefined as LastEvent,
+    arrowKeyUsed: false,
     unsubscribe: () => {
-      document.removeEventListener('mousedown', onWindowMouseDown, true);
       document.removeEventListener('keydown', onWindowKeyDown, true);
     },
   };
 
-  const onWindowMouseDown = () => {
-    tracker.lastEvent = 'mousedown';
+  const onWindowKeyDown = (event: KeyboardEvent) => {
+    if (!event.key.startsWith('Arrow')) return;
+
+    tracker.arrowKeyUsed = true;
+
+    setTimeout(() => {
+      tracker.arrowKeyUsed = false;
+    }, 50);
   };
 
-  const onWindowKeyDown = () => {
-    tracker.lastEvent = 'keydown';
-  };
-
-  document.addEventListener('mousedown', onWindowMouseDown, true);
   document.addEventListener('keydown', onWindowKeyDown, true);
 
   return tracker;
