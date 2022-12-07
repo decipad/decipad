@@ -31,7 +31,7 @@ import {
   opaqueColorToHex,
   p13Medium,
 } from '../../primitives';
-import { CreateSectionModal } from '../../templates';
+import { CreateOrEditSectionModal } from '../../templates';
 import { colorSwatches } from '../../utils';
 
 const workspaceNavContainerStyles = (flagEnabled: boolean) =>
@@ -169,7 +169,7 @@ export const WorkspaceNavigation = ({
                       <Plus />
                     </IconButton>
                     {openMenu && (
-                      <CreateSectionModal
+                      <CreateOrEditSectionModal
                         onClose={() => setOpenMenu(!openMenu)}
                         onCreate={(sectionName: string, color: OpaqueColor) => {
                           onCreateSection({
@@ -289,7 +289,7 @@ export const WorkspaceNavigation = ({
         </NavigationItem>
       </NavigationList>
       {openRenameMenu && (
-        <CreateSectionModal
+        <CreateOrEditSectionModal
           onClose={() => setOpenRenameMenu(!openRenameMenu)}
           onCreate={(sectionName: string, color: OpaqueColor) => {
             onCreateSection({
