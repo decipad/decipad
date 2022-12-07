@@ -3,8 +3,13 @@ import { SmartCell as UISmartCell } from '@decipad/ui';
 import { useComputer } from '@decipad/react-contexts';
 import { Result } from '@decipad/computer';
 import { EMPTY } from 'rxjs';
+import { css } from '@emotion/react';
 import { SmartProps } from '../DataViewDataLayout';
 import { maybeAggregate } from '../../utils/maybeAggregate';
+
+const emptyCellStyles = css({
+  borderBottom: 0,
+});
 
 export const SmartCell: FC<SmartProps> = ({
   column,
@@ -53,7 +58,7 @@ export const SmartCell: FC<SmartProps> = ({
   }, [computer, expression]);
 
   return result === null || aggregationType === undefined ? (
-    <td />
+    <td css={emptyCellStyles} />
   ) : (
     <UISmartCell
       aggregationType={aggregationType}
