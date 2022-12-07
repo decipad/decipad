@@ -1,8 +1,8 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
+import * as icons from '../../icons';
 import { cssVar, shortAnimationDuration } from '../../primitives';
-import { MoonTheme, Sun } from '../../icons';
 
 export interface ToggleProps {
   active?: boolean;
@@ -29,10 +29,10 @@ export const ThemePicker = ({
         css={[toggleThemeSwitchStyles, active && activeThemeSwitchStyles]}
       />
       <span css={[themeIconStyles, { top: 8, left: 8 }]}>
-        <Sun />
+        <icons.Sun />
       </span>
       <span css={[themeIconStyles, { bottom: 8, left: 8 }]}>
-        <MoonTheme />
+        <icons.MoonTheme />
       </span>
     </button>
   );

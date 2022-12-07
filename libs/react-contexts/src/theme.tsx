@@ -1,30 +1,46 @@
 import { ALLOW_DARK_THEME_LOCAL_STORAGE_KEY } from '@decipad/utils';
-import { createStore } from '@udecode/plate';
+import { noop } from 'lodash';
 import { useCallback } from 'react';
+import create from 'zustand';
+
+const getItem =
+  'localStorage' in global
+    ? global.localStorage.getItem.bind(global.localStorage)
+    : (_key: string) => false;
+const setItem =
+  'localStorage' in global
+    ? global.localStorage.setItem.bind(global.localStorage)
+    : noop;
 
 const defaultTheme = (): boolean => {
-  const isInDarkTheme = window.localStorage.getItem(
-    ALLOW_DARK_THEME_LOCAL_STORAGE_KEY
-  );
+  const isInDarkTheme = getItem(ALLOW_DARK_THEME_LOCAL_STORAGE_KEY);
   return isInDarkTheme
     ? isInDarkTheme === 'true'
-    : matchMedia('(prefers-color-scheme: dark)').matches;
+    : 'matchMedia' in global
+    ? matchMedia('(prefers-color-scheme: dark)').matches
+    : false;
 };
 
-export const themeStore = createStore('theme')({
+interface ThemeStore {
+  theme: boolean;
+  setTheme: (isDarkTheme: boolean) => void;
+}
+
+export const themeStore = create<ThemeStore>((set) => ({
   theme: defaultTheme(),
-});
+  setTheme: (isDarkTheme: boolean) => set({ theme: isDarkTheme }),
+}));
 
 export const useThemeFromStore = (): [boolean, (newValue: boolean) => void] => {
-  const currentTheme = themeStore.use.theme();
+  const store = themeStore((st) => st);
   return [
-    currentTheme,
-    useCallback((isDarkTheme) => {
-      themeStore.set.theme(isDarkTheme);
-      window.localStorage.setItem(
-        ALLOW_DARK_THEME_LOCAL_STORAGE_KEY,
-        String(isDarkTheme)
-      );
-    }, []),
+    store.theme,
+    useCallback(
+      (isDarkTheme) => {
+        store.setTheme(isDarkTheme);
+        setItem(ALLOW_DARK_THEME_LOCAL_STORAGE_KEY, String(isDarkTheme));
+      },
+      [store]
+    ),
   ];
 };
