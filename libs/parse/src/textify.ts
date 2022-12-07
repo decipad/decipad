@@ -8,11 +8,10 @@ const textifyBoolean = (result: Result.Result<'boolean'>) =>
 const textifyDate = (result: Result.Result<'date'>) =>
   coerceToDate(new Date(Number(result.value)), result.type.date);
 
-const textifyNumber = (result: Result.Result<'number'>) => {
-  return `(${result.value.toFraction()}) ${
+const textifyNumber = (result: Result.Result<'number'>) =>
+  `(${result.value.toFraction()}) ${
     result.type.unit ? simpleFormatUnit(result.type.unit) : ''
   }`;
-};
 
 export const textify = (result: Result.Result): string => {
   switch (result.type.kind) {
