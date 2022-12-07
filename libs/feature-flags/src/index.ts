@@ -2,6 +2,7 @@ export type Flag =
   | 'INPUT_COPY'
   | 'INLINE_BUBBLES'
   | 'SHADOW_CODE_LINES'
+  | 'CODE_LINE_NAME_SEPARATED'
   | 'UNSAFE_JS_EVAL'
   | 'SKETCH'
   | 'COPY_HREF'
@@ -15,7 +16,10 @@ export type Flag =
 
 export type Flags = Partial<Record<Flag, boolean>>;
 
-const queryStringFlags: Flag[] = ['SHADOW_CODE_LINES'];
+const queryStringFlags: Flag[] = [
+  'SHADOW_CODE_LINES',
+  'CODE_LINE_NAME_SEPARATED',
+];
 
 const getQueryStringOverrides = (): Flags => {
   const flags: Flags = {};

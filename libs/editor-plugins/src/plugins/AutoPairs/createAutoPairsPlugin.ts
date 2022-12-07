@@ -4,7 +4,10 @@ import {
   getParentNode,
   moveSelection,
 } from '@udecode/plate';
-import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
+import {
+  ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2_CODE,
+} from '@decipad/editor-types';
 import { Range } from 'slate';
 import { isElementOfType } from '@decipad/editor-utils';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
@@ -30,7 +33,10 @@ export const createAutoPairsPlugin = createOnKeyDownPluginFactory({
       if (parentEntry) {
         const [node] = parentEntry;
 
-        if (isElementOfType(node, ELEMENT_CODE_LINE)) {
+        if (
+          isElementOfType(node, ELEMENT_CODE_LINE) ||
+          isElementOfType(node, ELEMENT_CODE_LINE_V2_CODE)
+        ) {
           const activePair = pairs.find((pair) => pair.start === event.key);
 
           const nodeText = getNodeString(node);

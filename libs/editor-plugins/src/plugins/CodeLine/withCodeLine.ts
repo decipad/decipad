@@ -1,5 +1,9 @@
-import { ELEMENT_CODE_LINE, MyWithOverride } from '@decipad/editor-types';
 import {
+  MyWithOverride,
+  ELEMENT_CODE_LINE_V2_CODE,
+} from '@decipad/editor-types';
+import {
+  ELEMENT_CODE_LINE,
   getEditorString,
   getPointBefore,
   getRange,
@@ -10,47 +14,49 @@ import {
 } from '@udecode/plate';
 import { normalizeInsertNodeText } from './normalizeInsertNodeText';
 
-export const withCodeLine: MyWithOverride = (editor) => {
-  const { insertText, apply } = editor;
+export const withCodeLine =
+  (
+    type: typeof ELEMENT_CODE_LINE_V2_CODE | typeof ELEMENT_CODE_LINE
+  ): MyWithOverride =>
+  (editor) => {
+    const { insertText, apply } = editor;
 
-  // eslint-disable-next-line no-param-reassign
-  editor.insertText = (text) => {
-    if (
-      text === '\n' &&
-      editor.selection &&
-      isCollapsed(editor.selection) &&
-      someNode(editor, {
-        match: { type: ELEMENT_CODE_LINE },
-      })
-    ) {
-      const previousChar = getEditorString(
-        editor,
-        getRange(
+    // eslint-disable-next-line no-param-reassign
+    editor.insertText = (text) => {
+      if (
+        text === '\n' &&
+        editor.selection &&
+        isCollapsed(editor.selection) &&
+        someNode(editor, { match: { type } })
+      ) {
+        const previousChar = getEditorString(
           editor,
-          editor.selection,
-          getPointBefore(editor, editor.selection)
-        )
-      );
+          getRange(
+            editor,
+            editor.selection,
+            getPointBefore(editor, editor.selection)
+          )
+        );
 
-      if (previousChar === '{') {
-        insertText('\n  \n');
-        moveSelection(editor, { reverse: true });
+        if (previousChar === '{') {
+          insertText('\n  \n');
+          moveSelection(editor, { reverse: true });
 
-        return;
+          return;
+        }
       }
-    }
 
-    insertText(text);
+      insertText(text);
+    };
+
+    // eslint-disable-next-line no-param-reassign
+    editor.apply = (op) => {
+      if (op.type === 'insert_node' && !isVoid(editor, op.node)) {
+        normalizeInsertNodeText(editor, op.node);
+      }
+
+      apply(op);
+    };
+
+    return editor;
   };
-
-  // eslint-disable-next-line no-param-reassign
-  editor.apply = (op) => {
-    if (op.type === 'insert_node' && !isVoid(editor, op.node)) {
-      normalizeInsertNodeText(editor, op.node);
-    }
-
-    apply(op);
-  };
-
-  return editor;
-};

@@ -11,37 +11,44 @@ import { getNodeChildren, isElement, unwrapNodes } from '@udecode/plate';
 import { createNormalizerPlugin } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
+export const normalizeCodeChildren = (
+  computer: Computer,
+  editor: MyEditor,
+  [_node, path]: MyNodeEntry
+) => {
+  const children = Array.from(getNodeChildren(editor, path));
+  for (const lineChild of children) {
+    const [lineChildNode, lineChildPath] = lineChild;
+
+    // Children must be text or SmartRef
+    if (isElement(lineChildNode) && lineChildNode.type !== ELEMENT_SMART_REF) {
+      unwrapNodes(editor, { at: lineChildPath });
+      return true;
+    }
+
+    // add or extend smart refs
+    if (normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)) {
+      return true;
+    }
+
+    // Text must be plain
+    if (
+      !isElement(lineChildNode) &&
+      normalizeExcessProperties(editor, lineChild)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+};
+
 const normalizeCodeLine =
   (computer: Computer) => (editor: MyEditor) => (entry: MyNodeEntry) => {
-    const [node, path] = entry;
+    assertElementType(entry[0], ELEMENT_CODE_LINE);
 
-    assertElementType(node, ELEMENT_CODE_LINE);
-    // Code line
-    const children = Array.from(getNodeChildren(editor, path));
-    for (const lineChild of children) {
-      const [lineChildNode, lineChildPath] = lineChild;
-
-      // Children must be text or SmartRef
-      if (
-        isElement(lineChildNode) &&
-        lineChildNode.type !== ELEMENT_SMART_REF
-      ) {
-        unwrapNodes(editor, { at: lineChildPath });
-        return true;
-      }
-
-      // add or extend smart refs
-      if (normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)) {
-        return true;
-      }
-
-      // Text must be plain
-      if (
-        !isElement(lineChildNode) &&
-        normalizeExcessProperties(editor, lineChild)
-      ) {
-        return true;
-      }
+    if (normalizeCodeChildren(computer, editor, entry)) {
+      return true;
     }
 
     return false;
