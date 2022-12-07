@@ -396,6 +396,7 @@ interface CollabRecord extends TableRecordBase {
 
 interface ConnectionRecord extends TableRecordBase {
   user_id?: ID;
+  client_id?: number;
   room?: string;
   secret?: string;
   authorizationType?: string;
@@ -420,6 +421,10 @@ export interface UserGoalRecord extends TableRecordBase {
 
 export interface GoalFulfilmentInput {
   goalName: string;
+}
+
+export interface SetUsernameInput {
+  username: string;
 }
 
 export interface ExternalKeyRecord extends TableRecordBase {
