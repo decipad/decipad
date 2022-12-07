@@ -66,6 +66,20 @@ loadTopbar().then(loadNotebookList).then(loadSidebar);
 
 const workspaceCtaDismissKey = 'workspace-cta-dismiss';
 
+const makeIcons = (notebook) => {
+  const { icon = 'Rocket', iconColor = 'Catskill' } =
+    parseIconColorFromIdentifier(notebook?.icon);
+  const status: string = notebook?.status || 'No Status';
+  return {
+    ...notebook,
+    icon,
+    iconColor,
+    status: status as TColorStatus,
+    onExport: exportNotebook(notebook.id),
+    creationDate: new Date(notebook.createdAt),
+  };
+};
+
 const Workspace: FC = () => {
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
   const currentWorkspaceRoute = workspaces({}).workspace({
@@ -78,14 +92,13 @@ const Workspace: FC = () => {
       currentWorkspaceRoute.section.templateWithQuery,
       `/${maybeWorkspaceFolder}`
     )) || { params: { sectionId: null } };
-  const sectionId = params && params.sectionId;
+  const sectionId = params?.sectionId;
   const { data: session } = useSession();
   const toast = useToast();
 
   const [userSettings, setUserSettings] = useState(false);
 
   const [name, setName] = useState(session?.user.name || '');
-  // fixme: not working
   const [username, setUsername] = useState(session?.user.username || '');
   const [result] = useGetWorkspacesQuery();
 
@@ -129,6 +142,14 @@ const Workspace: FC = () => {
     [workspaceData?.workspaces, workspaceId]
   );
 
+  const allSectionNotebooks = useMemo(
+    () =>
+      currentWorkspace?.sections
+        .find((sct) => sct.id === sectionId)
+        ?.pads.map(makeIcons),
+    [sectionId]
+  );
+
   const allNotebooks = useMemo(
     () =>
       sortBy(
@@ -155,24 +176,14 @@ const Workspace: FC = () => {
             ? notebook.isPublic !== true
             : true
         )
-        .map((notebook) => {
-          const { icon = 'Rocket', iconColor = 'Catskill' } =
-            parseIconColorFromIdentifier(notebook?.icon);
-          const status: string = notebook?.status || 'No Status';
-          return {
-            ...notebook,
-            icon,
-            iconColor,
-            status: status as TColorStatus,
-            onExport: exportNotebook(notebook.id),
-            creationDate: new Date(notebook.createdAt),
-          };
-        })
-        .filter((notebook) =>
-          sectionId ? notebook.iconColor === sectionId : true
-        ),
-    [maybeWorkspaceFolder, sectionId, currentWorkspace?.pads?.items]
+        .map(makeIcons),
+    [maybeWorkspaceFolder, currentWorkspace?.pads?.items]
   );
+  const showNotebooks = sectionId
+    ? allSectionNotebooks && allSectionNotebooks.length > 0
+      ? allSectionNotebooks
+      : []
+    : allNotebooks;
 
   if (!currentWorkspace || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
@@ -271,7 +282,7 @@ const Workspace: FC = () => {
   const topBarWrapper = (
     <Frame Heading="h1" title={null} suspenseFallback={<TopbarPlaceholder />}>
       <Topbar
-        numberOfNotebooks={allNotebooks.length}
+        numberOfNotebooks={showNotebooks.length}
         onCreateNotebook={handleCreateNotebook}
         onPointerEnter={loadNotebooks}
       />
@@ -286,7 +297,7 @@ const Workspace: FC = () => {
     >
       <NotebookList
         Heading="h1"
-        notebooks={allNotebooks}
+        notebooks={showNotebooks}
         page={maybeWorkspaceFolder}
         mainWorkspaceRoute={!maybeWorkspaceFolder}
         onCreateNotebook={handleCreateNotebook}

@@ -12,7 +12,9 @@ fragment WorkspaceSection on Section {
   id
   name
   color
-  pads
+  pads {
+    ...WorkspaceNotebook
+  }
   createdAt
 }
 
