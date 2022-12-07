@@ -18,6 +18,11 @@ export interface ParseableDate {
   dateGranularity: Time.Specificity;
 }
 
+/**
+ * Given an AST assignment Statement, it returns the type of the value being assigned. For now it
+ * serves a specific purpose for literal values such as booleans, strings, dates, numbers and
+ * numbers with units.
+ */
 export function astToParseable(
   ast: AST.Statement,
   depth = 0

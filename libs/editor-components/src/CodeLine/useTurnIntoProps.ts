@@ -10,6 +10,7 @@ import {
 import { requirePathBelowBlock } from '@decipad/editor-utils';
 import {
   findNodePath,
+  focusEditor,
   getNodeString,
   insertNodes,
   removeNodes,
@@ -71,6 +72,7 @@ export const useTurnIntoProps = (
           { at: requirePathBelowBlock(editor, path) }
         );
         removeNodes(editor, { at: path });
+        focusEditor(editor);
       });
     },
     [editor, element, parseableType, symbol]
