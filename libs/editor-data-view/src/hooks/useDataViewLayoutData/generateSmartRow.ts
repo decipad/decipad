@@ -9,7 +9,11 @@ export interface GenerateSmartRowProps {
   columnNames: string[];
   columnIndex: number;
   aggregationTypes: (AggregationKind | undefined)[];
-  subProperties: { value: Result.Comparable; name: string }[];
+  subProperties: {
+    type: SerializedType;
+    value: Result.Comparable;
+    name: string;
+  }[];
   parentHighlight$?: BehaviorSubject<boolean>;
 }
 

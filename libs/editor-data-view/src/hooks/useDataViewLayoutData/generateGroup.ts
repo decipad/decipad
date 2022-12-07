@@ -12,7 +12,11 @@ export interface GenerateGroupProps {
   columnData: Result.ColumnLike<Result.Comparable>[];
   columnTypes: SerializedType[];
   columnIndex: number;
-  subProperties: { value: Result.Comparable; name: string }[];
+  subProperties: {
+    type: SerializedType;
+    value: Result.Comparable;
+    name: string;
+  }[];
   parentGroupId?: string;
   parentHighlight$?: BehaviorSubject<boolean>;
 }
@@ -84,7 +88,7 @@ export const generateGroup = async ({
 
     const sliceSubProperties = [
       ...subProperties,
-      { value, name: columnNames[columnIndex] },
+      { type: firstType, value, name: columnNames[columnIndex] },
     ];
 
     return sliceToGroup({

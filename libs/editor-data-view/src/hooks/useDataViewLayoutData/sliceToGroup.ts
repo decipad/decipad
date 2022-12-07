@@ -15,7 +15,11 @@ interface SliceToGroupProps {
   groupId: string;
   columnIndex: number;
   parentHighlight$?: BehaviorSubject<boolean>;
-  subProperties: { value: Result.Comparable; name: string }[];
+  subProperties: {
+    type: SerializedType;
+    value: Result.Comparable;
+    name: string;
+  }[];
   generateGroup: GenerateGroup;
   generateSmartRow: GenerateSubSmartRow;
 }

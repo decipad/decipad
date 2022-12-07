@@ -4,6 +4,7 @@ import { useComputer } from '@decipad/react-contexts';
 import { Result } from '@decipad/computer';
 import { EMPTY } from 'rxjs';
 import { css } from '@emotion/react';
+import { textify } from '@decipad/parse';
 import { SmartProps } from '../DataViewDataLayout';
 import { maybeAggregate } from '../../utils/maybeAggregate';
 
@@ -29,10 +30,10 @@ export const SmartCell: FC<SmartProps> = ({
     return (
       column &&
       subProperties.reduce((previous, current) => {
-        const escapedValue =
-          typeof current.value === 'string'
-            ? JSON.stringify(current.value)
-            : current.value;
+        const escapedValue = textify({
+          type: current.type,
+          value: current.value as Result.Result['value'],
+        });
         return previous === ``
           ? `filter(${tableName}, ${tableName}.${current.name} == ${escapedValue})`
           : `filter(${previous}, ${previous}.${current.name} == ${escapedValue})`;
