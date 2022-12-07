@@ -12,6 +12,8 @@ export const Normal: Story = () => (
     name="John Doe"
     email="john.doe@example.com"
     onOpenSettings={noop}
+    onDeleteSection={noop}
+    onCreateSection={() => new Promise(noop)}
     Heading="h1"
     activeWorkspace={{
       name: 'Active Workspace',

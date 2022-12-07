@@ -1,10 +1,11 @@
+import { noop } from '@decipad/utils';
 import { act, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { CreateSectionModal } from './CreateSectionModal';
 
 const props: ComponentProps<typeof CreateSectionModal> = {
-  closeHref: '',
+  onClose: noop,
 };
 
 it('cannot create a section in its initial state', () => {

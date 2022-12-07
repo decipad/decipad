@@ -9,7 +9,8 @@ export default {
 
 export const Normal: Story = () => (
   <WorkspaceNavigation
-    activeWorkspace={{ id: '42', sections: [] }}
     onDeleteSection={noop}
+    onCreateSection={() => new Promise(noop)}
+    activeWorkspace={{ id: '42', sections: [] }}
   />
 );

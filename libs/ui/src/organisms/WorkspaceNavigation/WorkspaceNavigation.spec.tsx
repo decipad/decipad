@@ -7,6 +7,7 @@ it('renders navigation links', () => {
     <WorkspaceNavigation
       activeWorkspace={{ id: '42', sections: [] }}
       onDeleteSection={noop}
+      onCreateSection={() => new Promise(noop)}
     />
   );
   expect(getAllByRole('listitem')).toHaveLength(4);

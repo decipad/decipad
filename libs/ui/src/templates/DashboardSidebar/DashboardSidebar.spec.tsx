@@ -55,6 +55,8 @@ const props: ComponentProps<typeof DashboardSidebar> = {
   email: 'john.doe@example.com',
   Heading: 'h1',
   onOpenSettings: noop,
+  onDeleteSection: noop,
+  onCreateSection: () => new Promise(noop),
   activeWorkspace: aWorkspace,
   allWorkspaces: [aWorkspace].map((workspace) => ({
     ...workspace,

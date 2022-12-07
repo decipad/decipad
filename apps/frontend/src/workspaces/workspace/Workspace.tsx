@@ -4,8 +4,6 @@ import {
   Dashboard,
   DashboardSidebarPlaceholder,
   NotebookListPlaceholder,
-  OpaqueColor,
-  opaqueColorToHex,
   TopbarPlaceholder,
 } from '@decipad/ui';
 import { TColorStatus } from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
@@ -55,10 +53,6 @@ const loadCreateWorkspaceModal = () =>
     /* webpackChunkName: "create-workspace-modal" */ './CreateWorkspaceModal'
   );
 const CreateWorkspaceModal = lazy(loadCreateWorkspaceModal);
-const loadCreateSectionModal = () =>
-  import(/* webpackChunkName: "create-section-modal" */ './CreateSectionModal');
-const CreateSectionModal = lazy(loadCreateSectionModal);
-
 const loadEditWorkspaceModal = () =>
   import(/* webpackChunkName: "edit-workspace-modal" */ './EditWorkspaceModal');
 const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
@@ -239,6 +233,7 @@ const Workspace: FC = () => {
         onClickWorkspace={(id) => {
           navigate(workspaces({}).workspace({ workspaceId: id }).$);
         }}
+        onCreateSection={createSection}
         onDeleteSection={(sId: string) => {
           deleteSection({
             workspaceId,
@@ -260,9 +255,7 @@ const Workspace: FC = () => {
             });
         }}
         onPointerEnter={() =>
-          loadEditWorkspaceModal()
-            .then(loadCreateWorkspaceModal)
-            .then(loadCreateSectionModal)
+          loadEditWorkspaceModal().then(loadCreateWorkspaceModal)
         }
         onOpenSettings={setUserSettings}
       />
@@ -427,39 +420,6 @@ const Workspace: FC = () => {
                     .catch((err) => {
                       console.error('Failed to create workspace. Error:', err);
                       toast('Failed to create workspace.', 'error');
-                    });
-                }}
-              />
-            }
-          />
-          <Route
-            path={currentWorkspaceRoute.createSection.template}
-            element={
-              <CreateSectionModal
-                closeHref={currentWorkspaceRoute.$}
-                onCreate={(sectionName: string, color: OpaqueColor) => {
-                  createSection({
-                    workspaceId,
-                    name: sectionName,
-                    color: opaqueColorToHex(color),
-                  })
-                    .then((res) => {
-                      if (res.data) {
-                        if (res.data.addSectionToWorkspace?.id) {
-                          navigate(
-                            currentWorkspaceRoute.section({
-                              sectionId: res.data.addSectionToWorkspace.id,
-                            }).$
-                          );
-                        }
-                      } else {
-                        console.error('Failed to create section.', res);
-                        toast('Failed to create section.', 'error');
-                      }
-                    })
-                    .catch((err) => {
-                      console.error('Failed to create section. Error:', err);
-                      toast('Failed to create section.', 'error');
                     });
                 }}
               />

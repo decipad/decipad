@@ -16,9 +16,12 @@ import { dashboard } from '../../styles';
 
 type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
-  ComponentProps<typeof AccountMenu> & {
+  ComponentProps<typeof AccountMenu> &
+  Pick<
+    ComponentProps<typeof WorkspaceNavigation>,
+    'onDeleteSection' | 'onCreateSection'
+  > & {
     readonly onPointerEnter?: () => void;
-    readonly onDeleteSection?: (sectionId: string) => void | Promise<void>;
   };
 
 export const DashboardSidebar = ({

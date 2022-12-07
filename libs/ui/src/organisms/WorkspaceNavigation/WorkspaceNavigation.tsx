@@ -1,8 +1,10 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useActiveElement } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
+
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Divider,
@@ -23,7 +25,14 @@ import {
   Settings,
 } from '../../icons';
 import { NavigationList } from '../../molecules';
-import { cssVar, hexToOpaqueColor, p13Medium } from '../../primitives';
+import {
+  cssVar,
+  hexToOpaqueColor,
+  OpaqueColor,
+  opaqueColorToHex,
+  p13Medium,
+} from '../../primitives';
+import { CreateSectionModal } from '../../templates';
 import { colorSwatches } from '../../utils';
 
 const workspaceNavContainerStyles = (flagEnabled: boolean) =>
@@ -47,8 +56,14 @@ export interface Section {
   name: string;
 }
 
+interface SectionRecord {
+  name: string;
+  color: string;
+  workspaceId: string;
+}
 interface WorkspaceNavigationProps {
-  readonly onDeleteSection?: (sectionId: string) => void;
+  readonly onDeleteSection: (sectionId: string) => void;
+  readonly onCreateSection: (record: SectionRecord) => Promise<any>;
   readonly activeWorkspace: {
     id: string;
     sections: Section[];
@@ -56,7 +71,8 @@ interface WorkspaceNavigationProps {
 }
 export const WorkspaceNavigation = ({
   activeWorkspace,
-  onDeleteSection = noop,
+  onDeleteSection,
+  onCreateSection,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
   const activeWorkspaceRoute = workspaces({}).workspace({
     workspaceId: activeWorkspace.id,
@@ -65,6 +81,12 @@ export const WorkspaceNavigation = ({
 
   const navigate = useNavigate();
   const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR');
+
+  const [openMenu, setOpenMenu] = useState(false);
+  const ref = useActiveElement(() => {
+    setOpenMenu(false);
+  });
+
   return (
     <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
       <NavigationList key={'workspace-nav-0'}>
@@ -126,6 +148,7 @@ export const WorkspaceNavigation = ({
                 variant="small"
                 trigger={
                   <span
+                    ref={ref}
                     css={{
                       display: 'inline-flex',
                       flexDirection: 'row',
@@ -141,12 +164,42 @@ export const WorkspaceNavigation = ({
                   >
                     <IconButton
                       roundedSquare
-                      onClick={() =>
-                        navigate(activeWorkspaceRoute.createSection({}).$)
-                      }
+                      onClick={() => setOpenMenu(!openMenu)}
                     >
                       <Plus />
                     </IconButton>
+                    {openMenu && (
+                      <CreateSectionModal
+                        onClose={() => setOpenMenu(!openMenu)}
+                        onCreate={(sectionName: string, color: OpaqueColor) => {
+                          onCreateSection({
+                            workspaceId: activeWorkspace.id,
+                            name: sectionName,
+                            color: opaqueColorToHex(color),
+                          })
+                            .then((res) => {
+                              if (res.data) {
+                                if (res.data.addSectionToWorkspace?.id) {
+                                  navigate(
+                                    activeWorkspaceRoute.section({
+                                      sectionId:
+                                        res.data.addSectionToWorkspace.id,
+                                    }).$
+                                  );
+                                }
+                              } else {
+                                console.error('Failed to create section.', res);
+                              }
+                            })
+                            .catch((err) => {
+                              console.error(
+                                'Failed to create section. Error:',
+                                err
+                              );
+                            });
+                        }}
+                      />
+                    )}
                   </span>
                 }
               >

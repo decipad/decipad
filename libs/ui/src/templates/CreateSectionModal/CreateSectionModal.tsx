@@ -8,7 +8,7 @@ import { OpaqueColor, p13Regular } from '../../primitives';
 import { AvailableSwatchColor, baseSwatches, swatchNames } from '../../utils';
 
 type CreateSectionModalProps = {
-  readonly closeHref: string;
+  readonly onClose: () => void;
   readonly onCreate?: (
     name: string,
     color: OpaqueColor
@@ -16,7 +16,7 @@ type CreateSectionModalProps = {
 };
 
 export const CreateSectionModal = ({
-  closeHref,
+  onClose,
   onCreate = noop,
   ...props
 }: CreateSectionModalProps): ReturnType<React.FC> => {
@@ -28,7 +28,7 @@ export const CreateSectionModal = ({
       {...props}
       Heading="h1"
       title="Create new section"
-      closeAction={closeHref}
+      closeAction={onClose}
     >
       <form
         css={{ display: 'grid', rowGap: '12px' }}
@@ -39,6 +39,7 @@ export const CreateSectionModal = ({
             await onCreate(name, baseSwatches[color as AvailableSwatchColor]);
           } finally {
             setIsSubmitting(false);
+            onClose();
           }
         }}
       >
