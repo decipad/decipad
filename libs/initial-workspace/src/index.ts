@@ -8,11 +8,23 @@ export interface Notebook {
   status?: string;
   content: Document;
 }
+
+export interface Section {
+  name: string;
+  color: string;
+}
 export interface InitialWorkspace {
   notebooks: Array<Notebook>;
+  sections: Array<Section>;
 }
 
 export const initialWorkspace: InitialWorkspace = {
+  sections: [
+    {
+      name: 'Personal',
+      color: '#ecf0f6',
+    },
+  ],
   notebooks: [
     {
       title: 'Weekend Trip - Example Notebook',
