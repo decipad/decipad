@@ -32,7 +32,12 @@ import {
   p13Medium,
 } from '../../primitives';
 import { CreateOrEditSectionModal } from '../../templates';
-import { colorSwatches } from '../../utils';
+import {
+  AvailableSwatchColor,
+  colorSwatches,
+  hexBaseSwatches,
+  swatchNames,
+} from '../../utils';
 
 const workspaceNavContainerStyles = (flagEnabled: boolean) =>
   css({
@@ -80,6 +85,11 @@ export const WorkspaceNavigation = ({
 
   const navigate = useNavigate();
   const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR');
+  const [placeholderSectionName, setPlaceholderSectionName] =
+    useState('My Section');
+  const [placeholderSectionColor, setPlaceholderSectionColor] = useState(
+    'Malibu' as AvailableSwatchColor
+  );
 
   const [openMenu, setOpenMenu] = useState(false);
   const [openRenameMenu, setOpenRenameMenu] = useState(false);
@@ -171,7 +181,7 @@ export const WorkspaceNavigation = ({
                     {openMenu && (
                       <CreateOrEditSectionModal
                         onClose={() => setOpenMenu(!openMenu)}
-                        onCreate={(sectionName: string, color: OpaqueColor) => {
+                        onSubmit={(sectionName: string, color: OpaqueColor) => {
                           onCreateSection({
                             workspaceId: activeWorkspace.id,
                             name: sectionName,
@@ -244,7 +254,13 @@ export const WorkspaceNavigation = ({
                   }
                   menuItems={[
                     <MenuItem
-                      onSelect={() => setOpenRenameMenu(!openRenameMenu)}
+                      onSelect={() => {
+                        const colorName = hexBaseSwatches[section.color];
+                        setPlaceholderSectionName(section.name);
+                        if (swatchNames.includes(colorName))
+                          setPlaceholderSectionColor(colorName);
+                        setOpenRenameMenu(!openRenameMenu);
+                      }}
                     >
                       <div css={{ minWidth: '132px' }}>Rename</div>
                     </MenuItem>,
@@ -291,7 +307,10 @@ export const WorkspaceNavigation = ({
       {openRenameMenu && (
         <CreateOrEditSectionModal
           onClose={() => setOpenRenameMenu(!openRenameMenu)}
-          onCreate={(sectionName: string, color: OpaqueColor) => {
+          op="edit"
+          placeholderName={placeholderSectionName}
+          placeholderColor={placeholderSectionColor}
+          onSubmit={(sectionName: string, color: OpaqueColor) => {
             onCreateSection({
               workspaceId: activeWorkspace.id,
               name: sectionName,
