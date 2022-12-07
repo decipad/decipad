@@ -19,7 +19,7 @@ export const NavigationList = ({
   wrapperStyles,
 }: NavigationListProps): ReturnType<FC> => {
   return (
-    <ul css={[styles, wrapperStyles && wrapperStyles]}>
+    <ul css={[styles, wrapperStyles]}>
       {Children.map(children, (child) => {
         if (child == null) {
           return null;

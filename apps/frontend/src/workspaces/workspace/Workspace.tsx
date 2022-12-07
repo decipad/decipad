@@ -247,7 +247,7 @@ const Workspace: FC = () => {
             .then((res) => {
               if (res.data) {
                 if (res.data.removeSectionFromWorkspace) {
-                  toast('section removed', 'success');
+                  toast('Section removed', 'success');
                 }
               } else {
                 console.error('Failed to remove section.', res);

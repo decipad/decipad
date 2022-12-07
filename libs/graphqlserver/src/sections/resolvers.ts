@@ -7,7 +7,7 @@ import {
 } from '@decipad/backendtypes';
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
-import { byDesc } from '@decipad/utils';
+import { byAsc } from '@decipad/utils';
 import assert from 'assert';
 import { nanoid } from 'nanoid';
 import { isAuthenticatedAndAuthorized, requireUser } from '../authorization';
@@ -105,7 +105,7 @@ const resolvers = {
         },
       };
       const res = (await data.sections.query(query)).Items.sort(
-        byDesc('createdAt')
+        byAsc('createdAt')
       );
       return res;
     },

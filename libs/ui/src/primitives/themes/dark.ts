@@ -31,6 +31,7 @@ import {
   red300,
   red50,
   red500,
+  red600,
   red700,
   teal200,
   teal800,
@@ -44,9 +45,9 @@ import { cssVar, CssVariables } from '../var';
 
 export const theme: CssVariables = {
   theme: 'dark',
-  toastOk: brand500.hex,
-  toastDanger: red500.hex,
-  toastWarning: yellow500.hex,
+  toastOk: brand700.hex,
+  toastDanger: red600.hex,
+  toastWarning: yellow700.hex,
 
   cellDateSelected: brand500.hex,
 

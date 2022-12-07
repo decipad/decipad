@@ -13,7 +13,12 @@ export const Normal: Story = () => (
     email="john.doe@example.com"
     onOpenSettings={noop}
     Heading="h1"
-    activeWorkspace={{ name: 'Active Workspace', id: '42', numberOfMembers: 1 }}
+    activeWorkspace={{
+      name: 'Active Workspace',
+      id: '42',
+      numberOfMembers: 1,
+      sections: [],
+    }}
     allWorkspaces={[]}
   />
 );

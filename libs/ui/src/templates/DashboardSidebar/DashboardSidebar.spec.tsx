@@ -48,6 +48,7 @@ const sampleWorkspace = {
 const aWorkspace = {
   ...sampleWorkspace,
   numberOfMembers: 1,
+  sections: [],
 };
 const props: ComponentProps<typeof DashboardSidebar> = {
   name: 'John Doe',

@@ -45,11 +45,10 @@ export interface Section {
   id: string;
   color: string;
   name: string;
-  workspace_id: string;
 }
 
 interface WorkspaceNavigationProps {
-  readonly onDeleteSection;
+  readonly onDeleteSection?: (sectionId: string) => void;
   readonly activeWorkspace: {
     id: string;
     sections: Section[];
@@ -57,7 +56,7 @@ interface WorkspaceNavigationProps {
 }
 export const WorkspaceNavigation = ({
   activeWorkspace,
-  onDeleteSection,
+  onDeleteSection = noop,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
   const activeWorkspaceRoute = workspaces({}).workspace({
     workspaceId: activeWorkspace.id,
@@ -156,16 +155,18 @@ export const WorkspaceNavigation = ({
             </div>,
             <NavigationList
               wrapperStyles={
-                sections.length > 5 && // see why below
-                css({
-                  overflow: 'hidden',
-                  overflowY: 'auto',
-                  height: '185px', // about five items
-                })
+                // see why below
+                sections.length > 5
+                  ? css({
+                      overflow: 'hidden',
+                      overflowY: 'auto',
+                      height: '185px', // about five items
+                    })
+                  : css({})
               }
               key={'sections-list'}
             >
-              {sections.map((section, i) => (
+              {sections.map((section) => (
                 <NavigationItem
                   key={`section-${section.id}`}
                   href={
