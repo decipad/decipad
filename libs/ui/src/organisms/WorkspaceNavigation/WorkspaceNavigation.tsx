@@ -258,6 +258,7 @@ export const WorkspaceNavigation = ({
                   }
                   menuItems={[
                     <MenuItem
+                      key={`menu-item-rename-${section.id}`}
                       onSelect={() => {
                         const updateStore = {
                           name: section.name,
@@ -273,7 +274,10 @@ export const WorkspaceNavigation = ({
                     >
                       <div css={{ minWidth: '132px' }}>Rename</div>
                     </MenuItem>,
-                    <MenuItem onSelect={() => onDeleteSection(section.id)}>
+                    <MenuItem
+                      key={`menu-item-delete-${section.id}`}
+                      onSelect={() => onDeleteSection(section.id)}
+                    >
                       <div css={{ minWidth: '132px' }}>Delete</div>
                     </MenuItem>,
                   ]}
@@ -284,7 +288,7 @@ export const WorkspaceNavigation = ({
             </NavigationList>,
           ]
         : null}
-      <div></div>
+      <div key="div-empty-grid-spaces" role="presentation" />
       <NavigationList key={'navigation-footer-0'}>
         <NavigationItem
           href={docs({}).$}
@@ -314,34 +318,36 @@ export const WorkspaceNavigation = ({
         </NavigationItem>
       </NavigationList>
       {openRenameMenu && (
-        <CreateOrEditSectionModal
-          onClose={() => setOpenRenameMenu(!openRenameMenu)}
-          op="edit"
-          placeholderName={sectionStore.name}
-          placeholderColor={sectionStore.color}
-          onSubmit={(sectionName: string, color: OpaqueColor) => {
-            onUpdateSection({
-              workspaceId: activeWorkspace.id,
-              name: sectionName,
-              sectionId: sectionStore.id,
-              color: opaqueColorToHex(color),
-            })
-              .then((res) => {
-                if (res.data) {
-                  navigate(
-                    activeWorkspaceRoute.section({
-                      sectionId: sectionStore.id,
-                    }).$
-                  );
-                } else {
-                  console.error('Failed to rename section.', res);
-                }
+        <div key="div-section-modal" role="presentation">
+          <CreateOrEditSectionModal
+            onClose={() => setOpenRenameMenu(!openRenameMenu)}
+            op="edit"
+            placeholderName={sectionStore.name}
+            placeholderColor={sectionStore.color}
+            onSubmit={(sectionName: string, color: OpaqueColor) => {
+              onUpdateSection({
+                workspaceId: activeWorkspace.id,
+                name: sectionName,
+                sectionId: sectionStore.id,
+                color: opaqueColorToHex(color),
               })
-              .catch((err) => {
-                console.error('Failed to rename section. Error:', err);
-              });
-          }}
-        />
+                .then((res) => {
+                  if (res.data) {
+                    navigate(
+                      activeWorkspaceRoute.section({
+                        sectionId: sectionStore.id,
+                      }).$
+                    );
+                  } else {
+                    console.error('Failed to rename section.', res);
+                  }
+                })
+                .catch((err) => {
+                  console.error('Failed to rename section. Error:', err);
+                });
+            }}
+          />
+        </div>
       )}
     </nav>
   );

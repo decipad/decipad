@@ -147,7 +147,7 @@ const Workspace: FC = () => {
       currentWorkspace?.sections
         .find((sct) => sct.id === sectionId)
         ?.pads.map(makeIcons),
-    [sectionId]
+    [sectionId, currentWorkspace?.sections]
   );
 
   const allNotebooks = useMemo(
@@ -206,7 +206,14 @@ const Workspace: FC = () => {
         toast('Failed to create notebook.', 'error');
       } else {
         navigate(
-          notebooks({}).notebook({ notebook: createdNotebookData.createPad }).$
+          notebooks({}).notebook({
+            notebook: createdNotebookData.createPad,
+            ...(sectionId && {
+              backUrl: currentWorkspaceRoute.section({
+                sectionId,
+              }).$,
+            }),
+          }).$
         );
       }
     } catch (err) {

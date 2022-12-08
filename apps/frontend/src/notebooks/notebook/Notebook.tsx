@@ -38,9 +38,11 @@ const Notebook: FC = () => {
 
   const {
     notebook: { id: notebookId },
+    backUrl,
     secret,
   } = useRouteParams(notebooks({}).notebook);
 
+  console.log('test', useRouteParams(notebooks({}).notebook));
   const {
     error,
     notebook,
