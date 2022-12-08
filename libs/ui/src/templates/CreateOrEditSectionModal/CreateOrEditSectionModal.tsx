@@ -31,7 +31,7 @@ export const CreateOrEditSectionModal = ({
     <ClosableModal
       {...props}
       Heading="h1"
-      title={`${term} section`}
+      title={`${term} folder`}
       closeAction={onClose}
     >
       <form
@@ -49,9 +49,9 @@ export const CreateOrEditSectionModal = ({
       >
         {op === 'create' && (
           <p css={css(p13Regular)}>
-            Sections are how you can organise your documents within a workspace.
+            Folders are how you can organize your documents within a workspace.
             For instance, you can create a <em>personal</em> and a <em>work</em>{' '}
-            section in your default workspace.
+            folder in your default workspace.
           </p>
         )}
         <InputField
@@ -87,7 +87,7 @@ export const CreateOrEditSectionModal = ({
           })}
         </div>
         <Button type="secondary" submit disabled={!name || isSubmitting}>
-          {term} Section
+          {term} Folder
         </Button>
       </form>
     </ClosableModal>

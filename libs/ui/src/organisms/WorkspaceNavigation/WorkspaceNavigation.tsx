@@ -12,7 +12,6 @@ import {
   NavigationItem,
   Tooltip,
 } from '../../atoms';
-import { Dot } from '../../atoms/Dot/Dot';
 import {
   Archive,
   Chat,
@@ -25,11 +24,14 @@ import {
 } from '../../icons';
 import { NavigationList } from '../../molecules';
 import {
+  black,
   cssVar,
   hexToOpaqueColor,
   OpaqueColor,
   opaqueColorToHex,
   p13Medium,
+  strongOpacity,
+  transparency,
 } from '../../primitives';
 import { CreateOrEditSectionModal } from '../../templates';
 import {
@@ -156,7 +158,7 @@ export const WorkspaceNavigation = ({
                 justifyContent: 'space-between',
               })}
             >
-              <span>Sections</span>
+              <span>Folders</span>
               <Tooltip
                 side="right"
                 variant="small"
@@ -243,14 +245,18 @@ export const WorkspaceNavigation = ({
                   }
                   iconDimensions={12}
                   icon={
-                    <Dot
-                      color={
-                        hexToOpaqueColor(section.color) ||
-                        colorSwatches.Catskill.base
-                      }
-                      size={12}
-                      variant={true}
-                    />
+                    <span
+                      css={css({
+                        width: '16px',
+                        height: '16px',
+                        '> svg > path': {
+                          stroke: transparency(black, strongOpacity).rgba,
+                          fill: hexToOpaqueColor(section.color)?.rgb,
+                        },
+                      })}
+                    >
+                      <Folder />
+                    </span>
                   }
                   backgroundColor={
                     hexToOpaqueColor(section.color) ||
