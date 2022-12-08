@@ -3,8 +3,8 @@ import { ColorStatus } from './ColorStatus';
 
 describe('Color status', () => {
   it('renders the color status as the background', () => {
-    render(<ColorStatus name={'To Do'} selected={false} />);
-    expect(getComputedStyle(screen.getByText('To Do')).visibility).toBe(
+    render(<ColorStatus name={'Draft'} selected={false} />);
+    expect(getComputedStyle(screen.getByText('Draft')).visibility).toBe(
       'visible'
     );
   });

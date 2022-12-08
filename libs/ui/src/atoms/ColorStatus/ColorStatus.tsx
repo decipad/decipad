@@ -7,16 +7,16 @@ import { ColorStatusCircle } from './ColorStatusCircle';
 
 export type TColorStatus =
   | 'No Status'
-  | 'To Do'
-  | 'In Progress'
-  | 'Review'
+  | 'Draft'
+  | 'Feedback'
+  | 'In Review'
   | 'Done';
 
 export const statusColors = {
   'No Status': baseSwatches.Catskill,
-  'To Do': baseSwatches.Malibu,
-  'In Progress': baseSwatches.Perfume,
-  Review: baseSwatches.Grapefruit,
+  Draft: baseSwatches.Malibu,
+  Feedback: baseSwatches.Perfume,
+  'In Review': baseSwatches.Grapefruit,
   Done: baseSwatches.Sulu,
 };
 

@@ -3,7 +3,7 @@ import { ComponentProps } from 'react';
 import { ColorStatus } from './ColorStatus';
 
 const args: ComponentProps<typeof ColorStatus> = {
-  name: 'To Do',
+  name: 'Draft',
   selected: false,
 };
 
@@ -23,8 +23,8 @@ export default {
 export const Normal: Story<typeof args> = (props) => (
   <>
     <ColorStatus {...props} name={'No Status'} />
-    <ColorStatus {...props} name={'To Do'} />
-    <ColorStatus {...props} name={'In Progress'} />
+    <ColorStatus {...props} name={'Draft'} />
+    <ColorStatus {...props} name={'Feedback'} />
     <ColorStatus {...props} name={'Done'} />
   </>
 );
@@ -32,8 +32,8 @@ export const Normal: Story<typeof args> = (props) => (
 export const Selected: Story<typeof args> = (props) => (
   <>
     <ColorStatus {...props} selected={true} name={'No Status'} />
-    <ColorStatus {...props} selected={true} name={'To Do'} />
-    <ColorStatus {...props} selected={true} name={'In Progress'} />
+    <ColorStatus {...props} selected={true} name={'Draft'} />
+    <ColorStatus {...props} selected={true} name={'Feedback'} />
     <ColorStatus {...props} selected={true} name={'Done'} />
   </>
 );

@@ -15,7 +15,7 @@ const args: Pick<
   iconColor: 'Malibu' as AvailableSwatchColor,
   icon: 'Rocket' as UserIconKey,
   name: 'Getting started with Decipad',
-  status: 'To Do' as TColorStatus,
+  status: 'Draft' as TColorStatus,
 };
 
 export default {
