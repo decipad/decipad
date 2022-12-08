@@ -4,9 +4,8 @@ import { useEffect } from 'react';
 
 /**
  * This hook prevents editor from jumping out of the block.
- * When you reach beginning or end of the block arrow keys will not do anything, but you can still click outside of the block.
+ * Cursor will not move if you for example press left when the cursor is at the beginning of the block.
  * It prevents only navigation with arrow keys. You can still click outside of the block.
- *
  * Right now it is used in the teleported code lines.
  *
  * @param editor - Slate editor
