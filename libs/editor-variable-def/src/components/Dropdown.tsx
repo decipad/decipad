@@ -28,11 +28,13 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const selected = getNodeString(element);
   const computer = useComputer();
 
-  const computerColumns = computer.getAllColumns$.use();
-  // Computer getAllColumns returns some duplicates but will need help to fix.
-  const columns = computerColumns.filter(
-    (c, pos) => computerColumns.findIndex((i) => c.name === i.name) === pos
-  );
+  const columns = computer.getAllColumns$.useWithSelector((cols) => {
+    if (!dropdownOpen || !element.smartSelection) return [];
+    // STUB: Computer getAllColumns returns some duplicates but will need help to fix.
+    return cols.filter(
+      (c, pos) => cols.findIndex((i) => c.name === i.name) === pos
+    );
+  });
 
   const dropdownIds: SelectItems[] = element.options.map((n) => ({
     item: n,
