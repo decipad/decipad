@@ -136,6 +136,7 @@ interface VariableEditorProps
   onChangeValue?: (
     value: string | undefined // only booleans for now
   ) => void;
+  smartSelection?: boolean;
 }
 
 export const VariableEditor = ({

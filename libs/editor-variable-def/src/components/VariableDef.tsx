@@ -107,6 +107,10 @@ export const VariableDef: PlateComponent = ({
           kind: 'number',
         });
       } else {
+        // When dropdown widget changes to text ot input, it is no longer a smart selection
+        if (element.variant === 'dropdown') {
+          onChangeSmartSelection(false);
+        }
         onChangeTypeMutator(type);
       }
     },
@@ -223,6 +227,11 @@ export const VariableDef: PlateComponent = ({
           onChangeType={onChangeType}
           value={getNodeString(element.children[1])}
           onChangeValue={onChangeValue}
+          smartSelection={
+            element.variant === 'dropdown'
+              ? element.children[1].smartSelection
+              : false
+          }
         >
           {children}
         </VariableEditor>
