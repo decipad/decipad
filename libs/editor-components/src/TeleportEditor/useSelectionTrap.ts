@@ -17,7 +17,9 @@ export const useSelectionTrap = (
         const shouldPreventAction =
           tracker.arrowKeyUsed && !isSelectionInsideBlock(operation);
 
-        if (shouldPreventAction) return;
+        if (shouldPreventAction) {
+          return apply(cancelSetSelectionOperation(operation));
+        }
       }
       return apply(operation);
     };
@@ -36,17 +38,33 @@ export const useSelectionTrap = (
 const isSelectionInsideBlock = (operation: TOperation) => {
   if (operation.type !== 'set_selection') return null;
 
+  const newFocus = operation.newProperties?.focus?.path[0];
+  const newAnchor = operation.newProperties?.anchor?.path[0];
+
   const focusRoot = operation.properties?.focus?.path[0];
   const anchorRoot = operation.properties?.anchor?.path[0];
 
-  const newFocus = operation.newProperties?.focus?.path[0];
-  const newAnchor = operation.newProperties?.anchor?.path[0];
+  const allDefined = newFocus && newAnchor && focusRoot && anchorRoot;
+
+  if (allDefined == null) return true;
 
   return (
     focusRoot === anchorRoot &&
     focusRoot === newFocus &&
     anchorRoot === newAnchor
   );
+};
+
+const cancelSetSelectionOperation = (operation: TOperation): TOperation => {
+  if (operation.type !== 'set_selection') return operation;
+
+  if (!operation.properties) return operation;
+  if (!operation.newProperties) return operation;
+
+  return {
+    ...operation,
+    newProperties: operation.properties,
+  };
 };
 
 const trackArrowKeys = () => {
