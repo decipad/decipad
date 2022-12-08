@@ -208,11 +208,6 @@ const Workspace: FC = () => {
         navigate(
           notebooks({}).notebook({
             notebook: createdNotebookData.createPad,
-            ...(sectionId && {
-              backUrl: currentWorkspaceRoute.section({
-                sectionId,
-              }).$,
-            }),
           }).$
         );
       }

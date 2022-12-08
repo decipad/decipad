@@ -7,7 +7,6 @@ const notebook = route(
   {
     notebook: descriptiveIdParser,
     [SECRET_URL_PARAM]: stringParser,
-    backUrl: stringParser,
   },
   {}
 );
