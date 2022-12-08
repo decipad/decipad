@@ -2,6 +2,16 @@ import { MyEditor } from '@decipad/editor-types';
 import { TOperation } from '@udecode/plate';
 import { useEffect } from 'react';
 
+/**
+ * This hook prevents editor from jumping out of the block.
+ * When you reach beginning or end of the block arrow keys will not do anything, but you can still click outside of the block.
+ * It prevents only navigation with arrow keys. You can still click outside of the block.
+ *
+ * Right now it is used in the teleported code lines.
+ *
+ * @param editor - Slate editor
+ * @param shouldPreventJumpingOut - If true, the editor will prevent jumping out of the block.
+ */
 export const useSelectionTrap = (
   editor: MyEditor,
   shouldPreventJumpingOut: boolean
