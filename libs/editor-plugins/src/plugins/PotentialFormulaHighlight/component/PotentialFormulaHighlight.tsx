@@ -83,6 +83,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
   );
 };
 
+// TODO: unify
 export const commitPotentialFormula = (
   editor: MyEditor,
   path: Path,
