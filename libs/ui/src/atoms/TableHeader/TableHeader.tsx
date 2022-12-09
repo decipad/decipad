@@ -21,9 +21,9 @@ import { table } from '../../styles';
 import {
   AvailableSwatchColor,
   baseSwatches,
-  colorSwatches,
   getStringType,
   getTypeIcon,
+  swatchesThemed,
   TableStyleContext,
 } from '../../utils';
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
@@ -133,9 +133,7 @@ const thStyles = (color: AvailableSwatchColor, darkMode: boolean) =>
     // Keep hover effect when hovered, focused or the dropdown menu is opened.
     '&:hover, &:focus-within, &[data-highlight="true"]': {
       backgroundColor:
-        color && darkMode
-          ? colorSwatches[color as AvailableSwatchColor].highlight.rgb
-          : baseSwatches[color as AvailableSwatchColor].rgb,
+        color && swatchesThemed(darkMode)[color as AvailableSwatchColor].rgb,
     },
 
     boxShadow:
