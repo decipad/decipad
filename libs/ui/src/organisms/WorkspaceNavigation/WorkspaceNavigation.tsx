@@ -4,7 +4,7 @@ import { docs, useQueryParam, workspaces } from '@decipad/routing';
 
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Divider,
   Dot,
@@ -13,7 +13,16 @@ import {
   NavigationItem,
   Tooltip,
 } from '../../atoms';
-import { Archive, Chat, Docs, Folder, Plus, Settings } from '../../icons';
+import {
+  Archive,
+  Chat,
+  Docs,
+  Folder,
+  FolderCross,
+  Globe,
+  Plus,
+  Settings,
+} from '../../icons';
 import { NavigationList } from '../../molecules';
 import {
   cssVar,
@@ -87,6 +96,8 @@ export const WorkspaceNavigation = ({
     initialQS
   );
   const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR');
+  const filtersEnabled = isFlagEnabled('DASHBOARD_FILTERS');
+
   const [sectionStore, setSectionStore] = useState({
     name: 'My Section',
     color: 'Malibu' as AvailableSwatchColor,
@@ -99,6 +110,8 @@ export const WorkspaceNavigation = ({
     setOpenMenu(false);
   });
 
+  const location = useLocation();
+
   return (
     <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
       <NavigationList key={'workspace-nav-0'}>
@@ -110,7 +123,7 @@ export const WorkspaceNavigation = ({
               { replace: true }
             )
           }
-          isActive={() => !notebookQS.archived}
+          isActive={!notebookQS.archived}
           icon={<Folder />}
         >
           <span css={itemTextStyles}>All Notebooks</span>
@@ -124,28 +137,57 @@ export const WorkspaceNavigation = ({
               { replace: true }
             )
           }
-          isActive={() => notebookQS.archived}
+          isActive={notebookQS.archived}
         >
           <span css={itemTextStyles}>Archived</span>
         </NavigationItem>
 
-        {/* [
-          <NavigationItem
-            key={'folder-cross-1'}
-            icon={<FolderCross />}
-            href={activeWorkspaceRoute.privateNotebooks({}).$}
-          >
-            <span css={itemTextStyles}>Private</span>
-          </NavigationItem>,
-          <NavigationItem
-            key={'globe-2'}
-            icon={<Globe />}
-            href={activeWorkspaceRoute.published({}).$}
-          >
-            <span css={itemTextStyles}>Published</span>
-          </NavigationItem>,
-
-        ] */}
+        {filtersEnabled
+          ? [
+              <NavigationItem
+                key={'folder-cross-1'}
+                icon={<FolderCross />}
+                onClick={() =>
+                  setNotebookQS(
+                    {
+                      ...initialQS,
+                      ...notebookQS,
+                      ...{
+                        published: notebookQS.published.includes('Private')
+                          ? [] // empty means both private and public
+                          : ['Private'],
+                      },
+                    },
+                    { replace: true }
+                  )
+                }
+                isActive={notebookQS.published.includes('Private')}
+              >
+                <span css={itemTextStyles}>Private</span>
+              </NavigationItem>,
+              <NavigationItem
+                key={'globe-2'}
+                icon={<Globe />}
+                onClick={() =>
+                  setNotebookQS(
+                    {
+                      ...initialQS,
+                      ...notebookQS,
+                      ...{
+                        published: notebookQS.published.includes('Public')
+                          ? []
+                          : ['Public'],
+                      },
+                    },
+                    { replace: true }
+                  )
+                }
+                isActive={notebookQS.published.includes('Public')}
+              >
+                <span css={itemTextStyles}>Published</span>
+              </NavigationItem>,
+            ]
+          : null}
       </NavigationList>
       <div key="div-0" role="presentation" css={hrStyles}>
         <Divider />
@@ -249,9 +291,14 @@ export const WorkspaceNavigation = ({
                 <NavigationItem
                   key={`section-${section.id}`}
                   href={
+                    location.pathname ===
                     activeWorkspaceRoute.section({
                       sectionId: section.id,
                     }).$
+                      ? activeWorkspaceRoute.$
+                      : activeWorkspaceRoute.section({
+                          sectionId: section.id,
+                        }).$
                   }
                   iconDimensions={12}
                   icon={

@@ -20,7 +20,7 @@ export type NavigationItemProps = {
   readonly icon?: React.ReactNode;
   readonly iconDimensions?: number;
   readonly menuItems?: ReactNode[];
-  readonly isActive?: () => boolean;
+  readonly isActive?: boolean;
 } & (
   | {
       readonly href: string;
@@ -42,7 +42,7 @@ export const NavigationItem = ({
   exact,
   menuItems,
   iconDimensions = 18,
-  isActive = () => false,
+  isActive = false,
   backgroundColor = cssVar('highlightColor'),
 
   onClick,
@@ -87,9 +87,7 @@ export const NavigationItem = ({
   return (
     <div css={containerStyles}>
       {onClick ? (
-        <span
-          css={isActive() && css({ button: activeStyles(backgroundColor) })}
-        >
+        <span css={isActive && css({ button: activeStyles(backgroundColor) })}>
           <button
             css={[
               navigationItemButtonStyles(backgroundColor),

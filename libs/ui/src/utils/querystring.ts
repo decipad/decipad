@@ -3,7 +3,7 @@ import { TColorStatus } from '../atoms/ColorStatus/ColorStatus';
 export interface NotebookQS {
   archived: boolean;
   status: TColorStatus[]; // select multiple
-  published: ('Public' | 'Private')[]; // select multiple
+  published: ('Public' | 'Private')[]; // select one
 }
 
 export const initialQS = {
