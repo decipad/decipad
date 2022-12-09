@@ -1,4 +1,4 @@
-import { FC, ReactNode, useCallback, useState } from 'react';
+import { FC, ReactNode, useCallback, useState, MouseEvent } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { useWindowListener } from '@decipad/react-utils';
@@ -16,9 +16,15 @@ const wrapper = css({
   paddingRight: '4px',
   alignItems: 'center',
   justifyContent: 'space-between',
-  ':hover': {
+  ':not(:hover) aside:last-child': {
+    display: 'none',
+  },
+  '&:hover': {
     backgroundColor: cssVar('highlightColor'),
     borderRadius: '6px',
+    'aside:last-child': {
+      display: 'flex',
+    },
   },
 });
 
@@ -30,7 +36,6 @@ const textStyles = css(p14Medium, {
 });
 
 const iconWrapper = css({
-  display: 'none',
   alignItems: 'center',
   gap: '4px',
 });
@@ -75,7 +80,6 @@ export const SelectItem: FC<SelectItemProps> = ({
 }) => {
   const [newValue, setNewValue] = useState(item.item);
   const [editing, setEditing] = useState(false);
-  const [hovered, setHovered] = useState(false);
 
   const keydown = useCallback(
     (event: KeyboardEvent) => {
@@ -90,6 +94,29 @@ export const SelectItem: FC<SelectItemProps> = ({
   );
   useWindowListener('keydown', keydown, true);
 
+  const onExecuteItem = useCallback(() => {
+    onExecute(item.item, item.type);
+  }, [onExecute, item.item, item.type]);
+
+  const onEdit = useCallback(
+    (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setEditing(true);
+    },
+    [setEditing]
+  );
+
+  const onRemove = useCallback(
+    (e: MouseEvent) => {
+      // Prevents parent onClick from firing
+      e.preventDefault();
+      e.stopPropagation();
+      onRemoveOption(item.item);
+    },
+    [item.item, onRemoveOption]
+  );
+
   if (editing) {
     return <DropdownOption value={newValue} setValue={setNewValue} />;
   }
@@ -103,11 +130,7 @@ export const SelectItem: FC<SelectItemProps> = ({
           borderRadius: '6px',
         },
       ]}
-      onClick={() => {
-        onExecute(item.item, item.type);
-      }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onClick={onExecuteItem}
       data-testid="dropdownOption"
     >
       <div css={{ display: 'flex', gap: '4px', maxWidth: '100%' }}>
@@ -115,28 +138,14 @@ export const SelectItem: FC<SelectItemProps> = ({
         <span css={textStyles}>{item.item}</span>
       </div>
       {isEditAllowed && (
-        <div css={[iconWrapper, hovered && { display: 'flex' }]}>
-          <div
-            css={iconStyles}
-            onClick={(e) => {
-              e.stopPropagation();
-              setEditing(true);
-            }}
-          >
+        <aside css={[iconWrapper]}>
+          <div css={iconStyles} onClick={onEdit}>
             <Edit />
           </div>
-          <div
-            css={[iconStyles, { width: 14, height: 14 }]}
-            onClick={(e) => {
-              // Prevents parent onClick from firing
-              e.preventDefault();
-              e.stopPropagation();
-              onRemoveOption(item.item);
-            }}
-          >
+          <div css={[iconStyles, { width: 14, height: 14 }]} onClick={onRemove}>
             <Trash />
           </div>
-        </div>
+        </aside>
       )}
     </div>
   );

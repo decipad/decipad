@@ -95,11 +95,6 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   const [error, setError] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
-  // Unselect item when menu closes.
-  useEffect(() => {
-    setFocusedIndex(-1);
-  }, [open]);
-
   const showInput = items.length === 0 || addingNew;
 
   // Handles keyboard selection of items (up and down), as well as
@@ -184,6 +179,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
             title="Variables"
             onEditOption={onEditOption}
             onRemoveOption={onRemoveOption}
+            isEditingAllowed={true}
           />
         )}
         {!isReadOnly && showInput && (

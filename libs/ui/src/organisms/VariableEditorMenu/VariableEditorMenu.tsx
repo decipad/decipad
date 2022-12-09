@@ -1,4 +1,4 @@
-import { ComponentProps, ReactNode } from 'react';
+import { ComponentProps, ReactNode, useCallback } from 'react';
 import { noop } from '@decipad/utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { tokenRules } from '@decipad/language';
@@ -69,6 +69,10 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
   variant = 'expression',
   smartSelection = false,
 }) => {
+  const onSmartSelection = useCallback(() => {
+    onChangeType('smart-selection');
+  }, [onChangeType]);
+
   return (
     <MenuList root dropdown trigger={trigger}>
       {variant === 'slider' && [
@@ -141,7 +145,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
           {variant === 'dropdown' && (
             <MenuItem
               icon={<Table />}
-              onSelect={() => onChangeType('smart-selection')}
+              onSelect={onSmartSelection}
               selected={smartSelection}
             >
               Smart Selection

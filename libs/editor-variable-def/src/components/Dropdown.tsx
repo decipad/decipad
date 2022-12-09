@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   ELEMENT_DROPDOWN,
   PlateComponent,
@@ -12,10 +12,17 @@ import {
   WidgetDisplay,
 } from '@decipad/ui';
 import { getNodeString, insertText } from '@udecode/plate';
-import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
+import {
+  EditorChangeContext,
+  useComputer,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
 import { formatResultPreview } from '@decipad/format';
 import { Table } from 'libs/ui/src/icons';
 import { useActiveElement } from '@decipad/react-utils';
+import { concat, of, combineLatestWith, map, distinctUntilChanged } from 'rxjs';
+import { dequal } from 'dequal';
+import { Result, SerializedType } from '@decipad/computer';
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_DROPDOWN) {
@@ -24,22 +31,57 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedCol, setSelectedCol] = useState<string | null>(null);
+  const [columns, setColumns] = useState<
+    Array<{
+      name: string;
+      colValues: Result.OneResult[];
+      type: SerializedType;
+    }>
+  >([]);
 
   const selected = getNodeString(element);
   const computer = useComputer();
 
-  const columns = computer.getAllColumns$.useWithSelector((cols) => {
-    if (!dropdownOpen || !element.smartSelection) return [];
-    // STUB: Computer getAllColumns returns some duplicates but will need help to fix.
-    return cols.filter(
-      (c, pos) => cols.findIndex((i) => c.name === i.name) === pos
-    );
-  });
+  const editorChanges = useContext(EditorChangeContext);
 
-  const dropdownIds: SelectItems[] = element.options.map((n) => ({
-    item: n,
-    focused: n === selected,
-  }));
+  useEffect(() => {
+    const editorChanges$ = concat(of(undefined), editorChanges);
+    const sub = editorChanges$
+      .pipe(
+        combineLatestWith(
+          concat(
+            of(undefined),
+            computer.getAllColumns$.observeWithSelector((cols) => {
+              if (!dropdownOpen || !element.smartSelection) return [];
+              // STUB: Computer getAllColumns returns duplicates. There is a fix inbound.
+              return cols.filter(
+                (c, pos) => cols.findIndex((i) => c.name === i.name) === pos
+              );
+            })
+          )
+        ),
+        map(([, c]) => Array.isArray(c) && c),
+        distinctUntilChanged(dequal)
+      )
+      .subscribe(setColumns);
+    return () => {
+      sub.unsubscribe();
+    };
+  }, [
+    computer.getAllColumns$,
+    editorChanges,
+    dropdownOpen,
+    element.smartSelection,
+  ]);
+
+  const dropdownIds: SelectItems[] = useMemo(
+    () =>
+      element.options.map((n) => ({
+        item: n,
+        focused: n === selected,
+      })),
+    [element.options, selected]
+  );
 
   const editor = useTPlateEditorRef();
   const path = useNodePath(element);
