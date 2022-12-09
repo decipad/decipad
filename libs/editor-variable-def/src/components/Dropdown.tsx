@@ -164,30 +164,33 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     [changeOptions, selected, selectedCol]
   );
 
-  const otherItems: Array<{ title?: string; items: Array<SelectItems> }> = [
-    {
-      title: 'Table category',
-      items: columns.map((c) => ({
-        item: c.name,
-        type: 'column',
-        focused: selectedCol === c.name,
-        icon: <Table />,
-      })),
-    },
-  ];
-
-  const colValues = columns.find((c) => c.name === selectedCol);
-  if (colValues) {
-    otherItems.push({
-      title: 'Values',
-      items: colValues.colValues.map((v) => ({
-        item: formatResultPreview({
-          value: v,
-          type: colValues.type,
-        }),
-      })),
-    });
-  }
+  const otherItems = useMemo(() => {
+    const colValues = columns.find((c) => c.name === selectedCol);
+    return [
+      {
+        title: 'Table category',
+        items: columns.map((c) => ({
+          item: c.name,
+          type: 'column',
+          focused: selectedCol === c.name,
+          icon: <Table />,
+        })),
+      },
+      ...(colValues
+        ? [
+            {
+              title: 'Values',
+              items: colValues.colValues.map((v) => ({
+                item: formatResultPreview({
+                  value: v,
+                  type: colValues.type,
+                }),
+              })),
+            },
+          ]
+        : []),
+    ];
+  }, [columns, selectedCol]);
 
   return (
     <div {...attributes} contentEditable={false} id={element.id} ref={ref}>
