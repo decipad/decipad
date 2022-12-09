@@ -1,4 +1,4 @@
-import { FC, ReactNode, useCallback, useState, MouseEvent } from 'react';
+import { FC, ReactNode, useCallback, useState } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { useWindowListener } from '@decipad/react-utils';
@@ -6,6 +6,7 @@ import { Result } from '@decipad/computer';
 import { cssVar, p14Medium } from '../../primitives';
 import { Edit, Trash } from '../../icons';
 import { DropdownOption } from '../../molecules';
+import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 const wrapper = css({
   width: '100%',
@@ -98,23 +99,16 @@ export const SelectItem: FC<SelectItemProps> = ({
     onExecute(item.item, item.type);
   }, [onExecute, item.item, item.type]);
 
-  const onEdit = useCallback(
-    (e: MouseEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
+  const onEdit = useEventNoEffect(
+    useCallback(() => {
       setEditing(true);
-    },
-    [setEditing]
+    }, [setEditing])
   );
 
-  const onRemove = useCallback(
-    (e: MouseEvent) => {
-      // Prevents parent onClick from firing
-      e.preventDefault();
-      e.stopPropagation();
+  const onRemove = useEventNoEffect(
+    useCallback(() => {
       onRemoveOption(item.item);
-    },
-    [item.item, onRemoveOption]
+    }, [item.item, onRemoveOption])
   );
 
   if (editing) {
