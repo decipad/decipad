@@ -41,18 +41,6 @@ export const sliceToGroup = async ({
 }: SliceToGroupProps): Promise<DataGroup> => {
   const selfHighlight$ = new BehaviorSubject<boolean>(false);
 
-  const smartRow =
-    (!hideSmartRow &&
-      columnIndex + 1 < columnNames.length &&
-      generateSmartRow({
-        columns: zip(restOfTypes, restOfData),
-        columnNames,
-        columnIndex: columnIndex + 1,
-        subProperties,
-        parentHighlight$,
-      })) ||
-    null;
-
   const newGroups = await generateGroups({
     columnNames,
     columnData: restOfData,
@@ -62,6 +50,21 @@ export const sliceToGroup = async ({
     parentHighlight$: selfHighlight$,
     parentGroupId: groupId,
   });
+
+  const collapsible = newGroups.length > 1;
+
+  const smartRow =
+    (!hideSmartRow &&
+      collapsible &&
+      columnIndex + 1 < columnNames.length &&
+      generateSmartRow({
+        columns: zip(restOfTypes, restOfData),
+        columnNames,
+        columnIndex: columnIndex + 1,
+        subProperties,
+        parentHighlight$,
+      })) ||
+    null;
 
   const children = [smartRow, ...(isExpanded ? newGroups : [])].filter(
     Boolean
@@ -73,7 +76,7 @@ export const sliceToGroup = async ({
     value,
     type,
     children,
-    collapsible: newGroups.length > 1,
+    collapsible,
     selfHighlight$,
     parentHighlight$,
     columnIndex,
