@@ -41,7 +41,6 @@ export const ColorStatus = ({
   return (
     <button
       css={[
-        { display: 'flex', alignItems: 'center', gap: '5px' },
         selected &&
           css({
             backgroundColor: transparency(statusColors[name], normalOpacity)

@@ -82,18 +82,19 @@ export const NotebookListItem = ({
   return (
     <div css={wrapperStyles}>
       <Anchor href={href} css={anchorStyles}>
-        <Dot
-          left={26}
-          top={12}
-          visible={feStatus !== 'No Status'}
-          color={statusColors[feStatus]}
+        <div
+          css={[iconStyles, { backgroundColor: baseSwatches[iconColor].rgb }]}
         >
-          <div
-            css={[iconStyles, { backgroundColor: baseSwatches[iconColor].rgb }]}
+          <Dot
+            left={26}
+            top={12}
+            visible={feStatus !== 'No Status'}
+            color={statusColors[feStatus]}
           >
             <Icon />
-          </div>
-        </Dot>
+          </Dot>
+        </div>
+
         <strong css={[nameStyles, name || noNameNameStyles]}>
           {name || 'My notebook title'}
         </strong>

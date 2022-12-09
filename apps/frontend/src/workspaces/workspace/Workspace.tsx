@@ -146,7 +146,8 @@ const Workspace: FC = () => {
     () =>
       currentWorkspace?.sections
         .find((sct) => sct.id === sectionId)
-        ?.pads.map(makeIcons),
+        ?.pads.filter((pad) => !pad.archived)
+        .map(makeIcons),
     [sectionId, currentWorkspace?.sections]
   );
 

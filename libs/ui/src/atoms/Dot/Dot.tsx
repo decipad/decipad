@@ -14,11 +14,11 @@ const styles = (color: OpaqueColor, size: number, variant: boolean) => {
     : cssVar('backgroundColor');
   const strokeWidth = variant ? '1.11px' : '2px';
   return css({
-    position: 'relative',
+    position: 'absolute',
     display: 'contents',
 
     '::before': {
-      position: 'relative',
+      position: 'absolute',
 
       border: `${strokeWidth} solid ${stroke}`,
       borderRadius: '50%',

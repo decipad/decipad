@@ -7,31 +7,20 @@ import { FC, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Divider,
+  Dot,
   IconButton,
   MenuItem,
   NavigationItem,
   Tooltip,
 } from '../../atoms';
-import {
-  Archive,
-  Chat,
-  Docs,
-  Folder,
-  FolderCross,
-  Globe,
-  Plus,
-  Settings,
-} from '../../icons';
+import { Archive, Chat, Docs, Folder, Plus, Settings } from '../../icons';
 import { NavigationList } from '../../molecules';
 import {
-  black,
   cssVar,
   hexToOpaqueColor,
   OpaqueColor,
   opaqueColorToHex,
   p13Medium,
-  strongOpacity,
-  transparency,
 } from '../../primitives';
 import { CreateOrEditSectionModal } from '../../templates';
 import {
@@ -115,20 +104,22 @@ export const WorkspaceNavigation = ({
           <span css={itemTextStyles}>All Notebooks</span>
         </NavigationItem>
 
-        <NavigationItem
-          key={'folder-cross-1'}
-          icon={<FolderCross />}
-          href={activeWorkspaceRoute.privateNotebooks({}).$}
-        >
-          <span css={itemTextStyles}>Private</span>
-        </NavigationItem>
-        <NavigationItem
-          key={'globe-2'}
-          icon={<Globe />}
-          href={activeWorkspaceRoute.published({}).$}
-        >
-          <span css={itemTextStyles}>Published</span>
-        </NavigationItem>
+        {/* [
+          <NavigationItem
+            key={'folder-cross-1'}
+            icon={<FolderCross />}
+            href={activeWorkspaceRoute.privateNotebooks({}).$}
+          >
+            <span css={itemTextStyles}>Private</span>
+          </NavigationItem>,
+          <NavigationItem
+            key={'globe-2'}
+            icon={<Globe />}
+            href={activeWorkspaceRoute.published({}).$}
+          >
+            <span css={itemTextStyles}>Published</span>
+          </NavigationItem>,
+        ] */}
         <NavigationItem
           key={'archive-3'}
           icon={<Archive />}
@@ -158,7 +149,7 @@ export const WorkspaceNavigation = ({
                 justifyContent: 'space-between',
               })}
             >
-              <span>Folders</span>
+              <span>Sections</span>
               <Tooltip
                 side="right"
                 variant="small"
@@ -245,18 +236,14 @@ export const WorkspaceNavigation = ({
                   }
                   iconDimensions={12}
                   icon={
-                    <span
-                      css={css({
-                        width: '16px',
-                        height: '16px',
-                        '> svg > path': {
-                          stroke: transparency(black, strongOpacity).rgba,
-                          fill: hexToOpaqueColor(section.color)?.rgb,
-                        },
-                      })}
-                    >
-                      <Folder />
-                    </span>
+                    <Dot
+                      color={
+                        hexToOpaqueColor(section.color) ||
+                        colorSwatches.Catskill.base
+                      }
+                      size={12}
+                      variant={true}
+                    />
                   }
                   backgroundColor={
                     hexToOpaqueColor(section.color) ||
