@@ -25,32 +25,50 @@ beforeEach(() => {
 });
 
 describe('in a code line', () => {
-  it('merges all text', () => {
-    editor.children = [
-      {
-        type: ELEMENT_CODE_LINE,
-        children: [
-          { text: 'code' },
-          { type: ELEMENT_PARAGRAPH, children: [{ text: '1' }] },
-          { text: '2' },
-          { type: ELEMENT_CODE_LINE, children: [{ text: '3' }] },
-        ],
-      },
-    ];
+  describe('when there is multiple children', () => {
+    it('should merge all text', () => {
+      editor.children = [
+        {
+          type: ELEMENT_CODE_LINE,
+          children: [
+            { text: 'code' },
+            { type: ELEMENT_PARAGRAPH, children: [{ text: '1' }] },
+            { text: '2' },
+            { type: ELEMENT_CODE_LINE, children: [{ text: '3' }] },
+          ],
+        },
+      ];
 
-    normalizeEditor(editor, { force: true });
-    expect(editor.children).toEqual([codeLine('code123')]);
+      normalizeEditor(editor, { force: true });
+      expect(editor.children).toEqual([codeLine('code123')]);
+    });
   });
 
-  it('does not allow marks', () => {
-    editor.children = [
-      {
-        type: ELEMENT_CODE_LINE,
-        children: [{ text: 'code', bold: true, italic: false }],
-      },
-    ];
+  describe('when there is marks', () => {
+    it('should remove marks', () => {
+      editor.children = [
+        {
+          type: ELEMENT_CODE_LINE,
+          children: [{ text: 'code', bold: true, italic: false }],
+        },
+      ];
 
-    normalizeEditor(editor, { force: true });
-    expect(editor.children).toEqual([codeLine('code')]);
+      normalizeEditor(editor, { force: true });
+      expect(editor.children).toEqual([codeLine('code')]);
+    });
+  });
+
+  describe('when there is spaces at start', () => {
+    it('should remove these', () => {
+      editor.children = [
+        {
+          type: ELEMENT_CODE_LINE,
+          children: [{ text: '   \ncode' }],
+        },
+      ];
+
+      normalizeEditor(editor, { force: true });
+      expect(editor.children).toEqual([codeLine('code')]);
+    });
   });
 });
