@@ -1,6 +1,6 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveElement } from '@decipad/react-utils';
-import { docs, workspaces } from '@decipad/routing';
+import { docs, useQueryParam, workspaces } from '@decipad/routing';
 
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
@@ -27,6 +27,9 @@ import {
   AvailableSwatchColor,
   colorSwatches,
   hexBaseSwatches,
+  initialQS,
+  keyQS,
+  NotebookQS,
   swatchNames,
 } from '../../utils';
 
@@ -79,6 +82,10 @@ export const WorkspaceNavigation = ({
   const { sections } = activeWorkspace;
 
   const navigate = useNavigate();
+  const [notebookQS, setNotebookQS] = useQueryParam<NotebookQS>(
+    keyQS,
+    initialQS
+  );
   const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR');
   const [sectionStore, setSectionStore] = useState({
     name: 'My Section',
@@ -96,12 +103,30 @@ export const WorkspaceNavigation = ({
     <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
       <NavigationList key={'workspace-nav-0'}>
         <NavigationItem
-          exact
           key={'folder-0'}
-          href={activeWorkspaceRoute.$}
+          onClick={() =>
+            setNotebookQS(
+              { ...initialQS, ...notebookQS, ...{ archived: false } },
+              { replace: true }
+            )
+          }
+          isActive={() => !notebookQS.archived}
           icon={<Folder />}
         >
           <span css={itemTextStyles}>All Notebooks</span>
+        </NavigationItem>
+        <NavigationItem
+          key={'archive-3'}
+          icon={<Archive />}
+          onClick={() =>
+            setNotebookQS(
+              { ...initialQS, ...notebookQS, ...{ archived: true } }, // fixme, this should be smarted cause setNotebookQS knows these
+              { replace: true }
+            )
+          }
+          isActive={() => notebookQS.archived}
+        >
+          <span css={itemTextStyles}>Archived</span>
         </NavigationItem>
 
         {/* [
@@ -119,14 +144,8 @@ export const WorkspaceNavigation = ({
           >
             <span css={itemTextStyles}>Published</span>
           </NavigationItem>,
+
         ] */}
-        <NavigationItem
-          key={'archive-3'}
-          icon={<Archive />}
-          href={activeWorkspaceRoute.archived({}).$}
-        >
-          <span css={itemTextStyles}>Archived</span>
-        </NavigationItem>
       </NavigationList>
       <div key="div-0" role="presentation" css={hrStyles}>
         <Divider />

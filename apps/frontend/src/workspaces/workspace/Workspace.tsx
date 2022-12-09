@@ -1,9 +1,17 @@
-import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
+import {
+  notebooks,
+  useQueryParam,
+  useRouteParams,
+  workspaces,
+} from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
   Dashboard,
   DashboardSidebarPlaceholder,
+  initialQS,
+  keyQS,
   NotebookListPlaceholder,
+  NotebookQS,
   TopbarPlaceholder,
 } from '@decipad/ui';
 import { TColorStatus } from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
@@ -66,7 +74,17 @@ loadTopbar().then(loadNotebookList).then(loadSidebar);
 
 const workspaceCtaDismissKey = 'workspace-cta-dismiss';
 
-const makeIcons = (notebook) => {
+export interface Notebook {
+  id: string;
+  title?: string;
+  icon?: string;
+  status?: TColorStatus;
+  createdAt: string;
+  archived?: boolean;
+  isPublic?: boolean;
+}
+
+const makeIcons = (notebook: Notebook) => {
   const { icon = 'Rocket', iconColor = 'Catskill' } =
     parseIconColorFromIdentifier(notebook?.icon);
   const status: string = notebook?.status || 'No Status';
@@ -74,10 +92,23 @@ const makeIcons = (notebook) => {
     ...notebook,
     icon,
     iconColor,
-    status: status as TColorStatus,
+    status,
     onExport: exportNotebook(notebook.id),
     creationDate: new Date(notebook.createdAt),
   };
+};
+
+const filterPads = (query: NotebookQS) => (notebook: Notebook) => {
+  const { archived, published, status } = query;
+  return (
+    (!archived ? notebook.archived !== true : true) &&
+    (archived ? notebook.archived === true : true) &&
+    (published.includes('Public') ? notebook.isPublic === true : true) &&
+    (published.includes('Private') ? notebook.isPublic !== true : true) &&
+    (status.length > 0 && notebook.status
+      ? status.includes(notebook.status)
+      : true)
+  );
 };
 
 const Workspace: FC = () => {
@@ -95,6 +126,10 @@ const Workspace: FC = () => {
   const sectionId = params?.sectionId;
   const { data: session } = useSession();
   const toast = useToast();
+
+  // we shouldnt be duplicating the hook, but re-using
+  // fixme: see WorkspaceNavigation for duplication
+  const [notebookQS] = useQueryParam<NotebookQS>(keyQS, initialQS);
 
   const [userSettings, setUserSettings] = useState(false);
 
@@ -142,13 +177,15 @@ const Workspace: FC = () => {
     [workspaceData?.workspaces, workspaceId]
   );
 
+  const filterNotebooks = useMemo(() => filterPads(notebookQS), [notebookQS]);
+
   const allSectionNotebooks = useMemo(
     () =>
       currentWorkspace?.sections
         .find((sct) => sct.id === sectionId)
-        ?.pads.filter((pad) => !pad.archived)
+        ?.pads.filter(filterNotebooks)
         .map(makeIcons),
-    [sectionId, currentWorkspace?.sections]
+    [currentWorkspace?.sections, filterNotebooks, sectionId]
   );
 
   const allNotebooks = useMemo(
@@ -157,34 +194,20 @@ const Workspace: FC = () => {
         currentWorkspace?.pads?.items,
         (item) => -Date.parse(item.createdAt)
       )
-        .filter((notebook) =>
-          (maybeWorkspaceFolder || '') === ''
-            ? notebook.archived !== true
-            : true
-        )
-        .filter((notebook) =>
-          maybeWorkspaceFolder === 'archived'
-            ? notebook.archived === true
-            : true
-        )
-        .filter((notebook) =>
-          maybeWorkspaceFolder && maybeWorkspaceFolder === 'published'
-            ? notebook.isPublic === true
-            : true
-        )
-        .filter((notebook) =>
-          maybeWorkspaceFolder && maybeWorkspaceFolder === 'private'
-            ? notebook.isPublic !== true
-            : true
-        )
+        .filter(filterNotebooks)
         .map(makeIcons),
-    [maybeWorkspaceFolder, currentWorkspace?.pads?.items]
+    [currentWorkspace?.pads?.items, filterNotebooks]
   );
-  const showNotebooks = sectionId
-    ? allSectionNotebooks && allSectionNotebooks.length > 0
-      ? allSectionNotebooks
-      : []
-    : allNotebooks;
+
+  const showNotebooks = useMemo(
+    () =>
+      sectionId
+        ? allSectionNotebooks && allSectionNotebooks.length > 0
+          ? allSectionNotebooks
+          : []
+        : allNotebooks,
+    [allNotebooks, allSectionNotebooks, sectionId]
+  );
 
   if (!currentWorkspace || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
@@ -398,18 +421,6 @@ const Workspace: FC = () => {
             </LazyRoute>
           }
         >
-          <Route
-            path={currentWorkspaceRoute.archived.template}
-            element={<></>}
-          />
-          <Route
-            path={currentWorkspaceRoute.privateNotebooks.template}
-            element={<></>}
-          />
-          <Route
-            path={currentWorkspaceRoute.published.template}
-            element={<></>}
-          />
           <Route
             path={currentWorkspaceRoute.section.templateWithQuery}
             element={<></>}
