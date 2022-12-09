@@ -32,22 +32,23 @@ export const createAutoPairsPlugin = (computer: Computer) =>
         if (parentEntry) {
           const [node] = parentEntry;
 
-          let cursorOffset = cursor.offset;
-          cursorOffset =
-            getChildren(parentEntry)
-              .filter(([_, path]) =>
-                Path.isBefore(path, editor.selection!.anchor.path)
-              )
-              .reduce(
-                (acc, [n]) =>
-                  isElementOfType(n, ELEMENT_SMART_REF)
-                    ? acc +
-                    (computer.getDefinedSymbolInBlock(n.blockId) || '').length
-                    : acc + getNodeString(n).length,
-                0
-              ) + cursorOffset;
-
           if (isElementOfType(node, ELEMENT_CODE_LINE)) {
+            let cursorOffset = cursor.offset;
+            cursorOffset =
+              getChildren(parentEntry)
+                .filter(([_, path]) =>
+                  Path.isBefore(path, editor.selection!.anchor.path)
+                )
+                .reduce(
+                  (acc, [n]) =>
+                    isElementOfType(n, ELEMENT_SMART_REF)
+                      ? acc +
+                      (computer.getDefinedSymbolInBlock(n.blockId) || '')
+                        .length
+                      : acc + getNodeString(n).length,
+                  0
+                ) + cursorOffset;
+
             const activePair = pairs.find((pair) => pair.start === event.key);
 
             const nodeText = getChildren(parentEntry).reduce(
