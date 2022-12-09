@@ -98,6 +98,7 @@ const getWidgetOptionByType = (type: Parseable | ParseableDate) => {
     case 'date':
       return [{ title: 'Date Widget', value: 'date' }];
     case 'number':
+    case 'string':
       return [{ title: 'Input Widget', value: 'expression' }];
     default:
       return undefined;
