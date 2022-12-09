@@ -24,6 +24,8 @@ interface SliceToGroupProps {
   generateSmartRow: GenerateSubSmartRow;
 }
 
+const isLeaf = (group: DataGroup) => group.children.length === 0;
+
 export const sliceToGroup = async ({
   isExpanded,
   restOfData,
@@ -51,7 +53,7 @@ export const sliceToGroup = async ({
     parentGroupId: groupId,
   });
 
-  const collapsible = newGroups.length > 1;
+  const collapsible = newGroups.length > 0 && !newGroups.some(isLeaf);
 
   const smartRow =
     (!hideSmartRow &&
