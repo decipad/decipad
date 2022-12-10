@@ -11,14 +11,11 @@ import {
   useEditorSelector,
   useResult,
 } from '@decipad/react-contexts';
-import {
-  Interpreter,
-  SerializedType,
-  AutocompleteName,
-} from '@decipad/computer';
+import { SerializedType, AutocompleteName, Result } from '@decipad/computer';
 import { findNode, findNodePath } from '@udecode/plate';
 import { Path } from 'slate';
 import { dequal } from 'dequal';
+import { ResultTable } from 'libs/language/src/interpreter/interpreter-types';
 import { useDataViewActions, useSortColumns } from '.';
 import { AggregationKind, Columns } from '../types';
 
@@ -78,17 +75,25 @@ export const useDataView = ({
     return () => sub.unsubscribe();
   }, [computer.getNamesDefined$]);
 
-  const result = useResult(element.varName || '')?.result;
+  const result = useResult(element.varName || '')?.result as
+    | Result.Result<'table'>
+    | undefined;
 
-  let availableColumns: Columns | undefined;
-
-  if (result?.type.kind === 'table' && result.value) {
-    availableColumns = [
-      [...result.type.columnNames],
-      [...result.type.columnTypes],
-      [...(result.value as Interpreter.ResultTable)],
-    ];
-  }
+  const availableColumns: Columns | undefined = useMemo(() => {
+    if (result?.type.kind === 'table' && result.value) {
+      return [
+        [...result.type.columnNames],
+        [...result.type.columnTypes],
+        [...(result.value as ResultTable)],
+      ];
+    }
+    return undefined;
+  }, [
+    result?.type.columnNames,
+    result?.type.columnTypes,
+    result?.type.kind,
+    result?.value,
+  ]);
 
   // sort column names and types according to user preferences
 
