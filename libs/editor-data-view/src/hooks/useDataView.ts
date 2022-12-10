@@ -49,6 +49,8 @@ const greaterOrEqualToZero = (n: number): boolean => n >= 0;
 const namesThatLookLikeTablesOnly = (name: AutocompleteName) =>
   name.name.indexOf('.') < 0;
 
+const isTable = (name: AutocompleteName): boolean => name.type.kind === 'table';
+
 export const useDataView = ({
   editor,
   element,
@@ -63,10 +65,20 @@ export const useDataView = ({
   } = useDataViewActions(editor, element);
 
   const tableName = element.varName || '';
+  const [tableNames, setTableNames] = useState<AutocompleteName[]>([]);
 
-  const variableNames = useComputer().getNamesDefined$.use();
+  const computer = useComputer();
+  useEffect(() => {
+    const sub = computer.getNamesDefined$
+      .observeWithSelector((names) =>
+        names.filter(isTable).filter(namesThatLookLikeTablesOnly)
+      )
+      .subscribe(setTableNames);
 
-  const result = useResult(element.id)?.result;
+    return () => sub.unsubscribe();
+  }, [computer.getNamesDefined$]);
+
+  const result = useResult(element.varName || '')?.result;
 
   let availableColumns: Columns | undefined;
 
@@ -158,7 +170,7 @@ export const useDataView = ({
   );
 
   return {
-    variableNames: variableNames.filter(namesThatLookLikeTablesOnly),
+    variableNames: tableNames,
     tableName,
     onDelete,
     onInsertColumn,
