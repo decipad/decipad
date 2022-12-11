@@ -7,34 +7,25 @@ import { FC, useState } from 'react';
 import {
   ColorStatusCircle,
   Divider,
-  Dot,
   MenuItem,
   TriggerMenuItem,
 } from '../../atoms';
 import {
   AvailableColorStatus,
-  statusColors,
   TColorStatus,
 } from '../../atoms/ColorStatus/ColorStatus';
 import * as icons from '../../icons';
-import { MenuList } from '../../molecules';
+import { MenuList, NotebookIcon } from '../../molecules';
 import {
   cssVar,
-  offBlack,
   p12Medium,
   p14Medium,
   setCssVar,
   shortAnimationDuration,
-  transparency,
 } from '../../primitives';
 import { notebookList } from '../../styles';
 import { mainIconButtonStyles } from '../../styles/buttons';
-import {
-  Anchor,
-  AvailableSwatchColor,
-  baseSwatches,
-  UserIconKey,
-} from '../../utils';
+import { Anchor, AvailableSwatchColor, UserIconKey } from '../../utils';
 
 type NotebookListItemProps = {
   readonly id: string;
@@ -74,26 +65,13 @@ export const NotebookListItem = ({
   archivePage,
   otherWorkspaces,
 }: NotebookListItemProps): ReturnType<FC> => {
-  const Icon = icons[icon];
-
   const href = notebooks({}).notebook({ notebook: { id, name } }).$;
   const [feStatus, setFeStatus] = useState<TColorStatus>(status);
 
   return (
     <div css={wrapperStyles}>
       <Anchor href={href} css={anchorStyles}>
-        <div
-          css={[iconStyles, { backgroundColor: baseSwatches[iconColor].rgb }]}
-        >
-          <Dot
-            left={26}
-            top={12}
-            visible={feStatus !== 'No Status'}
-            color={statusColors[feStatus]}
-          >
-            <Icon />
-          </Dot>
-        </div>
+        <NotebookIcon color={iconColor} status={feStatus} icon={icon} />
 
         <strong css={[nameStyles, name || noNameNameStyles]}>
           {name || 'My notebook title'}
@@ -248,29 +226,6 @@ const anchorStyles = css(gridStyles, {
     backgroundColor: cssVar('highlightColor'),
     boxShadow: `0px 0px 0px 12px ${cssVar('highlightColor')}`,
   },
-});
-
-const iconStyles = css({
-  gridArea: 'icon',
-  height: '38px',
-
-  display: 'grid',
-  placeItems: 'center',
-  justifyContent: 'center',
-  alignContent: 'center',
-  gridTemplateColumns: '14px',
-
-  '> svg': {
-    height: '18px',
-    width: '18px',
-  },
-
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
-  borderRadius: '4px',
-  backgroundColor: cssVar('backgroundColor'),
-  ...setCssVar('currentTextColor', cssVar('iconColorDark')),
-
-  boxShadow: `0px 2px 24px -4px ${transparency(offBlack, 0.08).rgba}`,
 });
 
 const nameStyles = css({

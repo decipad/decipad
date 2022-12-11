@@ -1,18 +1,26 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
+import { useDrop } from 'react-dnd';
 import { IconButton } from '..';
 import { Ellipsis } from '../../icons';
 import { MenuList } from '../../molecules';
 import {
   cssVar,
+  normalOpacity,
   OpaqueColor,
   p14Regular,
   setCssVar,
   transparency,
+  weakOpacity,
 } from '../../primitives';
-import { Anchor } from '../../utils';
+import { Anchor, DNDItemTypes } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
+
+type DNDType = {
+  target: string;
+  id: string;
+};
 
 export type NavigationItemProps = {
   readonly children: ReactNode;
@@ -20,6 +28,7 @@ export type NavigationItemProps = {
   readonly icon?: React.ReactNode;
   readonly iconDimensions?: number;
   readonly menuItems?: ReactNode[];
+  readonly dndInfo?: DNDType;
   readonly isActive?: boolean;
 } & (
   | {
@@ -40,6 +49,7 @@ export const NavigationItem = ({
 
   href,
   exact,
+  dndInfo,
   menuItems,
   iconDimensions = 18,
   isActive = false,
@@ -54,6 +64,20 @@ export const NavigationItem = ({
   );
   const onButtonClick = useEventNoEffect(onClick);
   const [open, setOpen] = useState(false);
+  const [{ isOver, canDrop }, drop] = useDrop(
+    () => ({
+      accept: DNDItemTypes.ICON,
+      drop: () => true,
+      canDrop: () => {
+        return !!dndInfo && dndInfo.target === DNDItemTypes.ICON;
+      },
+      collect: (monitor) => ({
+        isOver: !!monitor.isOver(),
+        canDrop: !!monitor.canDrop(),
+      }),
+    }),
+    []
+  );
   const maybeRightSide = menuItems ? (
     <MenuList
       root
@@ -85,7 +109,28 @@ export const NavigationItem = ({
     </div>
   );
   return (
-    <div css={containerStyles}>
+    <div
+      ref={drop}
+      css={[
+        containerStyles,
+        canDrop &&
+          css({
+            borderRadius: 5,
+            backgroundColor:
+              typeof backgroundColor === 'string'
+                ? backgroundColor
+                : transparency(backgroundColor, weakOpacity).rgba,
+          }),
+        canDrop &&
+          isOver &&
+          css({
+            backgroundColor:
+              typeof backgroundColor === 'string'
+                ? backgroundColor
+                : transparency(backgroundColor, normalOpacity).rgba,
+          }),
+      ]}
+    >
       {onClick ? (
         <span css={isActive && css({ button: activeStyles(backgroundColor) })}>
           <button

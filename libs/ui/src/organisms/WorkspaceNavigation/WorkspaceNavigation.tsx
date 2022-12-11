@@ -35,6 +35,7 @@ import { CreateOrEditSectionModal } from '../../templates';
 import {
   AvailableSwatchColor,
   colorSwatches,
+  DNDItemTypes,
   hexBaseSwatches,
   initialQS,
   keyQS,
@@ -290,6 +291,7 @@ export const WorkspaceNavigation = ({
               {sections.map((section) => (
                 <NavigationItem
                   key={`section-${section.id}`}
+                  dndInfo={{ target: DNDItemTypes.ICON, id: section.id }}
                   href={
                     location.pathname ===
                     activeWorkspaceRoute.section({
