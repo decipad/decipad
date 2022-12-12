@@ -25,7 +25,7 @@ import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSiblingCodeLines } from './useSiblingCodeLines';
 import { useOnBlurNormalize } from '../hooks';
-import { useTurnIntoProps } from '../utils';
+import { useTurnIntoProps } from './useTurnIntoProps';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE);
@@ -93,19 +93,23 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     [editor, element, isReadOnly]
   );
 
-  const { closeEditor, focusNumber, portal, editing, useWatchTeleported } =
-    useEditorTeleportContext();
+  const {
+    closeEditor,
+    focusNumber,
+    focusCodeLine,
+    portal,
+    editing,
+    useWatchTeleported,
+  } = useEditorTeleportContext();
 
   useWatchTeleported(lineId, element);
 
   const teleport = editing?.codeLineId === element.id ? portal : undefined;
 
-  const turnIntoProps = useTurnIntoProps(element);
+  const turnIntoProps = useTurnIntoProps(element, computer, lineId);
 
   const onTeleportDismiss = useCallback(() => {
-    closeEditor(element.id, () => {
-      focusNumber();
-    });
+    closeEditor(element.id, focusNumber);
   }, [focusNumber, closeEditor, element.id]);
 
   return (
@@ -116,7 +120,11 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       {...attributes}
       id={lineId}
     >
-      <CodeLineTeleport codeLine={teleport} onDismiss={onTeleportDismiss}>
+      <CodeLineTeleport
+        codeLine={teleport}
+        onDismiss={onTeleportDismiss}
+        onBringBack={focusCodeLine}
+      >
         <UICodeLine
           highlight={selected}
           result={lineResult}
