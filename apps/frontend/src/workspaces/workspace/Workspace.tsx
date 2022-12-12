@@ -442,6 +442,7 @@ const Workspace: FC = () => {
         <EditUserModal
           name={name !== session.user.email ? name : ''}
           username={username}
+          description={session.user.description ?? ''}
           // closeHref={currentWorkspaceRoute.$}
           onClose={() => setUserSettings(false)}
           onChangeName={(newName) => {
@@ -483,6 +484,16 @@ const Workspace: FC = () => {
                 console.error('Failed change username. Error:', err);
                 toast('Could not change your username', 'error');
               });
+          }}
+          onChangeDescription={(newDescription) => {
+            updateUser({
+              props: {
+                description: newDescription,
+              },
+            }).catch((err) => {
+              console.error('Failed to update user description. Error:', err);
+              toast('Could not change your description', 'error');
+            });
           }}
         />
       </div>
