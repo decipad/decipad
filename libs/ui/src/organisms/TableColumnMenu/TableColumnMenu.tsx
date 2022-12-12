@@ -49,6 +49,7 @@ interface TableColumnMenuProps
   readonly trigger: ReactNode;
   readonly type: CellValueType;
   readonly isForImportedColumn?: boolean;
+  readonly dropdownNames?: string[];
 }
 
 const isCurrencyUnit = (unit?: Unit[]): boolean => {
@@ -84,6 +85,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   trigger,
   type,
   isForImportedColumn = false,
+  dropdownNames = [],
 }) => {
   const computer = useComputer();
 

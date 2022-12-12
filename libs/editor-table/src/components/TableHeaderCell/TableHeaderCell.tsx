@@ -1,17 +1,19 @@
-import { useMemo } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import {
   ELEMENT_TH,
+  ELEMENT_VARIABLE_DEF,
   PlateComponent,
   TableElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useComputer } from '@decipad/react-contexts';
+import { EditorChangeContext, useComputer } from '@decipad/react-contexts';
 import { TableColumnHeader } from '@decipad/ui';
 import { assertElementType, useNodePath } from '@decipad/editor-utils';
 import { getNode, getNodeString } from '@udecode/plate';
 import { Path } from 'slate';
 import { useSelected } from 'slate-react';
 import { getDefined } from '@decipad/utils';
+import { concat, of } from 'rxjs';
 import { selectColumn } from '../../utils/selectColumn';
 import { useDragColumn } from '../../hooks/useDragColumn';
 import {
@@ -44,6 +46,28 @@ export const TableHeaderCell: PlateComponent = ({
     () => computer.getUnitFromText.bind(computer),
     [computer]
   );
+
+  const editorChanges = useContext(EditorChangeContext);
+
+  const [cols, setCols] = useState<string[][]>([]);
+  const dropdownNames = cols.map(c => c.slice(0, 1)[0]);
+
+  useEffect(() => {
+    const editorChanges$ = concat(of(undefined), editorChanges);
+    const sub = editorChanges$.subscribe(() => {
+      const dropdowns = editor.children.filter(
+        (c) => c.type === ELEMENT_VARIABLE_DEF && c.variant === 'dropdown'
+      );
+      const dropdownContent = dropdowns.map((d) => [
+        d.children[0].children[0].text,
+        ...d.children[1].options,
+      ]);
+      setCols(dropdownContent);
+    });
+    return () => {
+      sub.unsubscribe();
+    };
+  }, [editor.children, editorChanges]);
 
   const { type: inferredType } = useColumnInferredType(element);
 
