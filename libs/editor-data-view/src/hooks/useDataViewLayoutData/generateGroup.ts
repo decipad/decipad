@@ -64,7 +64,7 @@ export const generateGroup = async ({
   );
   const slices = ResultTransforms.contiguousSlices(sortedFirstColumn);
 
-  const subGenerateGroup: GenerateGroup = (props) =>
+  const subGenerateGroups: GenerateGroup = (props) =>
     generateGroup({ ...props, aggregationTypes, collapsedGroups });
 
   const subGenerateSmartRow: GenerateSubSmartRow = (props) =>
@@ -103,7 +103,7 @@ export const generateGroup = async ({
       hideSmartRow,
       parentHighlight$,
       subProperties: sliceSubProperties,
-      generateGroup: subGenerateGroup,
+      generateGroups: subGenerateGroups,
       generateSmartRow: subGenerateSmartRow,
     });
   });
