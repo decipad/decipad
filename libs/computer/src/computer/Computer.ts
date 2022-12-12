@@ -35,6 +35,7 @@ import {
   shareReplay,
   throttleTime,
 } from 'rxjs/operators';
+import { astToParseable } from './astToParseable';
 import { findNames } from '../autocomplete/findNames';
 import { computeProgram } from '../compute/computeProgram';
 import { getExprRef, makeNamesFromIds } from '../exprRefs';
@@ -183,6 +184,19 @@ export class Computer {
     (_, blockId: string) => this.getDefinedSymbolInBlock(blockId)
   );
 
+  getParseableTypeInBlock(blockId: string) {
+    const parsed = this.latestProgram.find((p) => p.id === blockId);
+    if (parsed && parsed.type === 'identified-block') {
+      return astToParseable(parsed.block.args[0]);
+    }
+    return null;
+  }
+
+  getParseableTypeInBlock$ = listenerHelper(
+    this.results,
+    (_, blockId: string) => this.getParseableTypeInBlock(blockId)
+  );
+
   /**
    * Get names for the autocomplete, and information about them
    */
@@ -241,6 +255,33 @@ export class Computer {
       });
     }
   );
+
+  public getAllTables$ = listenerHelper(this.results, (results) => {
+    return Object.entries(results.blockResults).flatMap(([id, b]) => {
+      if (!b.result) return [];
+
+      if (b.result.type.kind === 'table') {
+        return { id, tableName: b.result.type.indexName || '' };
+      }
+      return [];
+    });
+  });
+
+  public getAllColumns$ = listenerHelper(this.results, (results) => {
+    return Object.values(results.blockResults).flatMap((b) => {
+      if (!b.result) return [];
+
+      if (b.result.type.kind === 'table') {
+        const tableName = b.result.type.indexName || '';
+        return b.result.type.columnNames.map((c, i) => ({
+          name: `${tableName}.${c}`,
+          colValues: (b.result as Result.Result<'table'>).value[i],
+          type: (b.result as Result.Result<'table'>).type.columnTypes[i],
+        }));
+      }
+      return [];
+    });
+  });
 
   expressionResultFromText$(decilang: string) {
     const exp = parseExpressionOrThrow(decilang);
