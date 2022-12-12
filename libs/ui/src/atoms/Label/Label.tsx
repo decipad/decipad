@@ -20,6 +20,9 @@ const bubbleStyles = css(codeBlock.variableStyles, {
 
   backgroundColor: cssVar('highlightColor'),
   border: `solid 1px ${cssVar('strongerHighlightColor')}`,
+  ':hover': {
+    backgroundColor: cssVar('strongHighlightColor'),
+  },
 });
 
 const baseLabelStyles = css({

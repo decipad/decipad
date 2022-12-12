@@ -8,6 +8,9 @@ const selectFontStyles = css(p12Medium);
 const selectStyles = css({
   backgroundColor: cssVar('highlightColor'),
   fontWeight: 'bold',
+  ':hover': {
+    backgroundColor: cssVar('strongHighlightColor'),
+  },
 });
 
 const unselectedValueStyles = css({
