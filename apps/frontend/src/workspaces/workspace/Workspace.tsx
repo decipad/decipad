@@ -84,6 +84,9 @@ const Workspace: FC = () => {
   const [name, setName] = useState(session?.user.name || '');
   // fixme: not working
   const [username, setUsername] = useState(session?.user.username || '');
+  const [description, setDescription] = useState(
+    session?.user.description || ''
+  );
   const [result] = useGetWorkspacesQuery();
 
   const createNotebook = useCreateNotebookMutation()[1];
@@ -442,7 +445,7 @@ const Workspace: FC = () => {
         <EditUserModal
           name={name !== session.user.email ? name : ''}
           username={username}
-          description={session.user.description ?? ''}
+          description={description}
           // closeHref={currentWorkspaceRoute.$}
           onClose={() => setUserSettings(false)}
           onChangeName={(newName) => {
@@ -490,10 +493,14 @@ const Workspace: FC = () => {
               props: {
                 description: newDescription,
               },
-            }).catch((err) => {
-              console.error('Failed to update user description. Error:', err);
-              toast('Could not change your description', 'error');
-            });
+            })
+              .catch((err) => {
+                console.error('Failed to update user description. Error:', err);
+                toast('Could not change your description', 'error');
+              })
+              .finally(() => {
+                setDescription(newDescription);
+              });
           }}
         />
       </div>
