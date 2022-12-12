@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Interpreter, Result, SerializedType } from '@decipad/computer';
 import { AggregationKind, DataGroup } from '../../types';
-<<<<<<< HEAD
-import { generateGroup } from './generateGroup';
-=======
 import { generateGroups } from './generateGroups';
->>>>>>> main
 
 const { Column } = Result;
 
@@ -20,11 +16,7 @@ export const layoutPowerData = (
     Column.fromValues(column as Result.Comparable[])
   );
 
-<<<<<<< HEAD
-  return generateGroup({
-=======
   return generateGroups({
->>>>>>> main
     columnNames,
     columnData: sortableColumns,
     columnTypes,
