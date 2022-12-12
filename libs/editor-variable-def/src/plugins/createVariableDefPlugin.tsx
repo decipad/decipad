@@ -1,7 +1,6 @@
 import { isElement } from '@udecode/plate';
 import {
   ELEMENT_CAPTION,
-  ELEMENT_DISPLAY,
   ELEMENT_DROPDOWN,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
@@ -137,7 +136,7 @@ export const createVariableDefPlugin = (): MyPlatePlugin => ({
     createSliderExpressionSyncPlugin(),
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_VAR_DEF',
-      elementTypes: [ELEMENT_VARIABLE_DEF, ELEMENT_DISPLAY],
+      elementTypes: [ELEMENT_VARIABLE_DEF],
       interceptor: () => {
         return true;
       },
