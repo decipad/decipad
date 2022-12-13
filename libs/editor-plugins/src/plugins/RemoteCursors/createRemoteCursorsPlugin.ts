@@ -1,9 +1,11 @@
 import { MyEditor, MyPlatePlugin } from '@decipad/editor-types';
 import { CursorEditor } from '@decipad/slate-yjs';
+import { debounce } from 'lodash';
 import { cursorStore } from '../../stores/cursorStore';
 import { cursorColor } from './cursorColor';
 
 const RETRY_INTERVAL_MS = 1000;
+const DEBOUNCE_MS = 1000;
 
 const schedule = (_editor: MyEditor) => {
   setTimeout(() => {
@@ -11,33 +13,38 @@ const schedule = (_editor: MyEditor) => {
     if (!editor.awareness) {
       return schedule(_editor);
     }
-    editor.awareness.on('update', () => {
-      const newCursorData = Array.from(editor.awareness.getStates())
-        .filter(([clientId]) => clientId !== editor.sharedType.doc?.clientID)
-        .map(([clientID, awareness]) => {
-          const { anchor, focus } = awareness;
-          const color = cursorColor(clientID);
+    editor.awareness.on(
+      'update',
+      debounce(() => {
+        const newCursorData = Array.from(editor.awareness.getStates())
+          .filter(([clientId]) => clientId !== editor.sharedType.doc?.clientID)
+          .map(([clientID, awareness]) => {
+            const { anchor, focus } = awareness;
+            const color = cursorColor(clientID);
 
-          return {
-            key: clientID,
-            selection: {
-              anchor,
-              focus,
-            },
-            data: {
-              ...awareness,
-              style: {
-                _backgroundColor: color,
-                backgroundColor: color.rgb,
-                width: 2,
+            return {
+              key: clientID,
+              selection: {
+                anchor,
+                focus,
               },
-            },
-          };
-        })
-        .filter((cursor) => cursor.selection.anchor && cursor.selection.focus);
+              data: {
+                ...awareness,
+                style: {
+                  _backgroundColor: color,
+                  backgroundColor: color.rgb,
+                  width: 2,
+                },
+              },
+            };
+          })
+          .filter(
+            (cursor) => cursor.selection.anchor && cursor.selection.focus
+          );
 
-      cursorStore.set.cursors(newCursorData);
-    });
+        cursorStore.set.cursors(newCursorData);
+      }, DEBOUNCE_MS)
+    );
   }, RETRY_INTERVAL_MS);
 };
 
