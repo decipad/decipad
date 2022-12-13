@@ -100,7 +100,12 @@ export const simplifyInBlockResults = (results: IdentifiedResult[]) => {
       simpleUpdates.push(`${prefix}${formatError('en-us', type.errorCause)}`);
     } else {
       const asString =
-        value instanceof Fraction ? value.toString() : JSON.stringify(value);
+        value instanceof Fraction
+          ? value.toString()
+          : JSON.stringify(value, (_, val) => {
+              if (val instanceof Fraction) return val.toString();
+              return val;
+            });
       simpleUpdates.push(prefix + asString);
     }
   }

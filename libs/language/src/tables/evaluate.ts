@@ -1,7 +1,7 @@
 import { getDefined } from '@decipad/utils';
 import { AST } from '..';
 import { refersToOtherColumnsByName } from './inference';
-import { Column, ColumnLike, Row, RuntimeError, Table, Value } from '../value';
+import { Column, ColumnLike, Row, Table, Value } from '../value';
 import { mapWithPrevious } from '../interpreter/previous';
 import {
   walkAst,
@@ -82,26 +82,22 @@ export const evaluateTable = async (
   table: AST.Table
 ): Promise<Table> => {
   const tableColumns = new Map<string, ColumnLike>();
-  const { args: items } = table;
-  const tableName = getDefined(realm.getTypeAt(table).indexName);
+  const {
+    args: [tName, ...items],
+  } = table;
 
-  if (items.length === 0) {
-    return Table.fromMapping({});
-  }
+  const tableName = getIdentifierString(tName);
+  const indexName = getDefined(realm.getTypeAt(table).indexName);
+
+  realm.stack.createNamespace(tableName, 'function');
 
   let tableLength: number | undefined;
   return realm.stack.withPush(async () => {
     const addColumn = (name: string, value: ColumnLike) => {
       tableLength ??= value.rowCount;
 
-      if (tableLength !== value.rowCount) {
-        // UI tables will never place us in this situation
-        throw new RuntimeError('Inconsistent table column sizes');
-      }
-
       tableColumns.set(name, value);
-      realm.stack.set(name, value);
-      realm.stack.set(tableName, Table.fromMapping(tableColumns));
+      realm.stack.setNamespaced([tableName, name], value, 'function');
     };
 
     for (const item of items) {
@@ -113,7 +109,7 @@ export const evaluateTable = async (
           realm,
           tableColumns,
           column,
-          tableName,
+          indexName,
           tableLength
         );
 
@@ -125,7 +121,10 @@ export const evaluateTable = async (
       }
     }
 
-    return Table.fromMapping(tableColumns);
+    return getInstanceof(
+      getDefined(realm.stack.get(tableName, 'function')),
+      Table
+    );
   });
 };
 

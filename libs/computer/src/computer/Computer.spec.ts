@@ -154,6 +154,64 @@ describe('caching', () => {
       ]
     `);
   });
+
+  it('tricky caching problems (3)', async () => {
+    // Use a missing variable B
+    expect(
+      await computeOnTestComputer({
+        program: getIdentifiedBlocks(
+          'Table = {}',
+          'Table.A = [1]',
+          'Table.B = A + C',
+          'C = 1'
+        ),
+      })
+    ).toMatchInlineSnapshot(`
+      Array [
+        "block-0 -> [[\\"1\\"],[\\"2\\"]]",
+        "block-1 -> [[\\"1\\"]]",
+        "block-3 -> 1",
+        "block-2 -> [[\\"1\\"],[\\"2\\"]]",
+      ]
+    `);
+
+    // Define it out of order
+    expect(
+      await computeOnTestComputer({
+        program: getIdentifiedBlocks(
+          'Table = {}',
+          'Table.A = [1]',
+          'Table.B = A + C',
+          'C = 2'
+        ),
+      })
+    ).toMatchInlineSnapshot(`
+      Array [
+        "block-0 -> [[\\"1\\"],[\\"3\\"]]",
+        "block-1 -> [[\\"1\\"]]",
+        "block-3 -> 2",
+        "block-2 -> [[\\"1\\"],[\\"3\\"]]",
+      ]
+    `);
+
+    expect(
+      await computeOnTestComputer({
+        program: getIdentifiedBlocks(
+          'Table = {}',
+          'Table.A = [1]',
+          'Table.B = A + C + 1',
+          'C = 2'
+        ),
+      })
+    ).toMatchInlineSnapshot(`
+      Array [
+        "block-0 -> [[\\"1\\"],[\\"4\\"]]",
+        "block-1 -> [[\\"1\\"]]",
+        "block-3 -> 2",
+        "block-2 -> [[\\"1\\"],[\\"4\\"]]",
+      ]
+    `);
+  });
 });
 
 describe('expr refs', () => {
@@ -223,7 +281,7 @@ describe('uses previous value', () => {
 
 it('can reset itself', async () => {
   // Make the cache dirty
-  await computer.pushCompute({ program: testProgram });
+  computer.pushCompute({ program: testProgram });
   await timeout(0); // give time to compute
   expect(computer.results.getValue().blockResults).not.toEqual({});
 

@@ -20,6 +20,7 @@ function findRefs(node: AST.Node): string[] {
     case 'coldef':
     case 'date':
     case 'def':
+    case 'tabledef':
     case 'externalref':
     case 'funcdef':
     case 'generic-identifier':
@@ -33,12 +34,12 @@ function findRefs(node: AST.Node): string[] {
     case 'generic-list':
     case 'matrix-matchers':
     case 'range':
-    case 'table':
     case 'table-column-assign':
     case 'table-spread': {
       return unique(node.args.flatMap(findRefs));
     }
     case 'assign':
+    case 'table':
     case 'categories': {
       return unique(node.args.slice(1).flatMap(findRefs));
     }
@@ -124,11 +125,9 @@ export function findAllTables(nodes: AST.Node[]) {
   }
 
   for (const node of blocksToStatements(nodes)) {
-    if (node.type === 'assign' && node.args[1].type === 'table') {
-      const [name, table] = node.args;
-      const ns = getIdentifierString(name);
-
-      const colNames = getTableColNames(table, namespaces);
+    if (node.type === 'table') {
+      const ns = getIdentifierString(node.args[0]);
+      const colNames = getTableColNames(node, namespaces);
 
       namespaceAdd(ns, colNames);
     }
@@ -147,9 +146,11 @@ function getTableColNames(table: AST.Table, namespaces: TableNamespaces) {
   return table.args.flatMap((colDef) => {
     if (colDef.type === 'table-column') {
       return getIdentifierString(colDef.args[0]);
-    } else {
+    } else if (colDef.type === 'table-spread') {
       const spreadTableName = getIdentifierString(colDef.args[0]);
       return [...(namespaces.get(spreadTableName) ?? [])];
+    } else {
+      return [];
     }
   });
 }
@@ -161,9 +162,9 @@ function getLocalNames(
   const names = [];
 
   for (const node of blocksToStatements([nodeOrBlock])) {
-    if (node.type === 'assign' && node.args[1].type === 'table') {
+    if (node.type === 'table') {
       names.push(getIdentifierString(node.args[0]));
-      names.push(...getTableColNames(node.args[1], namespaces));
+      names.push(...getTableColNames(node, namespaces));
     }
     if (node.type === 'table-column-assign') {
       const tableName = getIdentifierString(node.args[0]);

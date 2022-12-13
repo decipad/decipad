@@ -12,26 +12,16 @@ expect.addSnapshotSerializer(typeSnapshotSerializer);
 let ctx = makeContext();
 beforeEach(() => {
   ctx = makeContext();
-  ctx.stack.setMulti({
-    Table: t.table({
-      indexName: 'Table',
-      columnNames: ['Col1'],
-      columnTypes: [t.number()],
-    }),
-    ColumnOfUnknownLength: t.column(t.number(), 'unknown'),
-    Empty: t.table({
-      indexName: 'Empty',
-      columnNames: [],
-      columnTypes: [],
-    }),
-  });
+  ctx.stack.setNamespaced(['Table', 'Col1'], t.number(), 'function');
+  ctx.stack.set('ColumnOfUnknownLength', t.column(t.number(), 'unknown'));
+  ctx.stack.createNamespace('Empty');
 });
 
 describe('Column assignment inference', () => {
   it('can create a new column with column data', async () => {
     const table = await inferColumnAssign(
       ctx,
-      tableColAssign('Table', 'Col2', col(1, 2))
+      tableColAssign('Table', 'Col2', col(123))
     );
     expect(table).toMatchInlineSnapshot(`column<number, indexed by Table>`);
   });
@@ -49,7 +39,9 @@ describe('Column assignment inference', () => {
       ctx,
       tableColAssign('Table', 'Col2', c('+', r('Col1'), l(1)))
     );
-    expect(expandedFormula).toMatchInlineSnapshot(`column<number>`);
+    expect(expandedFormula).toMatchInlineSnapshot(
+      `column<number, indexed by Table>`
+    );
   });
   it('can create a new column with a formula using previous', async () => {
     const usingPrevious = await inferColumnAssign(
@@ -75,13 +67,6 @@ describe('Column assignment inference', () => {
   });
 
   it('propagates multiple errors', async () => {
-    const missingTable = await inferColumnAssign(
-      ctx,
-      tableColAssign('UnknownTable', 'Col2', col(1, 2))
-    );
-    expect(missingTable.errorCause?.spec.errType).toEqual('missing-variable');
-    expect(ctx.stack.globalVariables.get('UnknownTable')).not.toBeDefined();
-
     const duplicatedColumn = await inferColumnAssign(
       ctx,
       tableColAssign('Table', 'Col1', col('1', '2'))
@@ -94,7 +79,7 @@ describe('Column assignment inference', () => {
       columnTypes: [{ type: 'number' }],
     });
 
-    ctx.stack.globalVariables.set('Num', t.number());
+    ctx.stack.set('Num', t.number());
     const assigningToNonTable = await inferStatement(
       ctx,
       tableColAssign('Num', 'Col', col(1, 2))
@@ -115,12 +100,8 @@ describe('Column assignment evaluation', () => {
 
   beforeEach(async () => {
     realm = new Realm(ctx);
-    realm.stack.globalVariables.set(
-      'Table',
-      Table.fromMapping({
-        Col1: jsCol([1, 2]),
-      })
-    );
+    realm.stack.createNamespace('Table');
+    realm.stack.setNamespaced(['Table', 'Col1'], jsCol([1, 2]), 'function');
     await inferStatement(ctx, columnFormula);
     await inferStatement(ctx, columnFormulaWithPrevious);
   });
