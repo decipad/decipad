@@ -4,11 +4,10 @@ import { astNode, parseBlock, parseStatementOrThrow } from '@decipad/language';
 import { getOnly } from '@decipad/utils';
 import { AST, prettyPrintAST } from '.';
 import {
-  ComputePanic,
-  ComputeResponse,
   IdentifiedBlock,
   IdentifiedError,
   IdentifiedResult,
+  NotebookResults,
   ProgramBlock,
 } from './types';
 
@@ -112,14 +111,12 @@ export const simplifyInBlockResults = (results: IdentifiedResult[]) => {
   return simpleUpdates;
 };
 
-export const simplifyComputeResponse = (
-  res: ComputeResponse | ComputePanic
-) => {
-  if (res.type === 'compute-panic') return [`panic: ${res.message ?? ''}`];
+export const simplifyComputeResponse = (res: NotebookResults | null) => {
+  if (res == null) return [`panic`];
 
   const simpleUpdates = [];
 
-  for (const up of res.updates) {
+  for (const [, up] of Object.entries(res.blockResults)) {
     if (up.type === 'identified-error') {
       simpleUpdates.push(`${up.id} -> Syntax Error`);
     } else {

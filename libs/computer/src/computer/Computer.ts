@@ -33,6 +33,7 @@ import {
   distinctUntilChanged,
   map,
   shareReplay,
+  switchMap,
   throttleTime,
 } from 'rxjs/operators';
 import { astToParseable } from './astToParseable';
@@ -42,10 +43,8 @@ import { getExprRef, makeNamesFromIds } from '../exprRefs';
 import { listenerHelper } from '../hooks';
 import { captureException } from '../reporting';
 import type {
-  ComputePanic,
   ComputeRequest,
   ComputeRequestWithExternalData,
-  ComputeResponse,
   IdentifiedError,
   IdentifiedResult,
   NotebookResults,
@@ -57,7 +56,7 @@ import { ComputationRealm } from './ComputationRealm';
 import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
-import { dropWhileComputing } from './dropWhileComputing';
+import { dropWhileComputing } from '../tools/dropWhileComputing';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 
@@ -111,21 +110,8 @@ export class Computer {
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
-        dropWhileComputing(async (req): Promise<NotebookResults> => {
-          const res = await this.computeRequest(req);
-
-          if (res.type === 'compute-panic') {
-            captureException(new Error(res.message));
-            return defaultComputerResults;
-          }
-
-          return {
-            blockResults: Object.fromEntries(
-              res.updates.map((result) => [result.id, result])
-            ),
-            indexLabels: res.indexLabels,
-          };
-        }),
+        dropWhileComputing((req) => this.computeRequest(req)),
+        switchMap((item) => (item == null ? [] : [item])),
         shareReplay(1)
       )
       .subscribe(this.results);
@@ -276,7 +262,7 @@ export class Computer {
     }
   );
 
-  public getAllTables$ = listenerHelper(this.results, (results) => {
+  getAllTables$ = listenerHelper(this.results, (results) => {
     return Object.entries(results.blockResults).flatMap(([id, b]) => {
       if (!b.result) return [];
 
@@ -287,7 +273,7 @@ export class Computer {
     });
   });
 
-  public getAllColumns$ = listenerHelper(this.results, (results) => {
+  getAllColumns$ = listenerHelper(this.results, (results) => {
     return Object.values(results.blockResults).flatMap((b) => {
       if (!b.result) return [];
 
@@ -400,7 +386,7 @@ export class Computer {
 
   public async computeRequest(
     req: ComputeRequestWithExternalData
-  ): Promise<ComputeResponse | ComputePanic> {
+  ): Promise<NotebookResults | null> {
     return this.enqueueComputation(async () => {
       /* istanbul ignore catch */
       try {
@@ -432,17 +418,16 @@ export class Computer {
         updates.push(...computeResults);
 
         return {
-          type: 'compute-response',
-          updates,
+          blockResults: Object.fromEntries(
+            updates.map((result) => [result.id, result])
+          ),
           indexLabels: this.computationRealm.getIndexLabels(),
         };
       } catch (error) {
         console.error(error);
         this.reset();
-        return {
-          type: 'compute-panic',
-          message: (error as Error).message,
-        };
+        captureException(error as Error);
+        return null;
       }
     }, true);
   }
