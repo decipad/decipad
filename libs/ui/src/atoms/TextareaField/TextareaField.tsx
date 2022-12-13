@@ -43,8 +43,7 @@ export const TextareaField = ({
       placeholder={placeholder}
       required={required}
       rows={height}
-    >
-      {value}
-    </textarea>
+      value={value}
+    />
   );
 };

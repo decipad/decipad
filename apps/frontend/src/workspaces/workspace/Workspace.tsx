@@ -494,12 +494,20 @@ const Workspace: FC = () => {
                 description: newDescription,
               },
             })
+              .then((r) => {
+                if (r.error) {
+                  console.error(
+                    'Failed to update user description. Error:',
+                    r.error
+                  );
+                  toast('Could not change your description', 'error');
+                } else {
+                  setDescription(newDescription);
+                }
+              })
               .catch((err) => {
                 console.error('Failed to update user description. Error:', err);
                 toast('Could not change your description', 'error');
-              })
-              .finally(() => {
-                setDescription(newDescription);
               });
           }}
         />
