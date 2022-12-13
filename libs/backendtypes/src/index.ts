@@ -446,7 +446,7 @@ export interface DataTable<T extends TableRecordBase> {
   ): Promise<void>;
   get(key: Record<string, string>): Promise<T | undefined>;
   create(doc: T, noEvents?: boolean): Promise<void>;
-  put(doc: T, noEvents?: boolean): Promise<void>;
+  put(doc: T, eventProbability?: boolean | number): Promise<void>;
   query(params: DynamoDbQuery): Promise<{
     Items: Array<T>;
     Count: number;
