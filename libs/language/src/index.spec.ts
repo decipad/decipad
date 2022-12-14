@@ -545,53 +545,6 @@ describe('Tables', () => {
     ).rejects.not.toBeNull();
   });
 
-  it('Can spread new tables', async () => {
-    expect(
-      await runCode(`
-        OldTable = { Idx = ["One", "Two"] }
-
-        NewTable = {
-          ...OldTable,
-          NewCol = Idx + " Apples"
-        }
-      `)
-    ).toMatchObject({
-      type: t.table({
-        indexName: 'OldTable',
-        columnNames: ['Idx', 'NewCol'],
-        columnTypes: [t.string(), t.string()],
-      }),
-      value: [
-        ['One', 'Two'],
-        ['One Apples', 'Two Apples'],
-      ],
-    });
-  });
-
-  it('Can use a spread table to dictate the tables length', async () => {
-    expect(
-      await runCode(`
-        LengthDictator = {
-          Col = [1, 2, 3]
-        }
-
-        DictatedLength = {
-          ...LengthDictator,
-          Item = 1
-        }
-      `)
-    ).toMatchObject({
-      type: {
-        columnNames: ['Col', 'Item'],
-        columnTypes: [{ type: 'number' }, { type: 'number' }],
-      },
-      value: [
-        [F(1), F(2), F(3)],
-        [F(1), F(1), F(1)],
-      ],
-    });
-  });
-
   it('can have multidimensional columns', async () => {
     const fuelTable = (costColumn = '') => `
       Cars = { Num = [100, 200] }
