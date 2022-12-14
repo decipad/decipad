@@ -61,10 +61,11 @@ export const useDataView = ({
     columnChanges$,
   } = useDataViewActions(editor, element);
 
-  const tableName = element.varName || '';
   const [tableNames, setTableNames] = useState<AutocompleteName[]>([]);
 
   const computer = useComputer();
+  const blockId = element.varName || '';
+  const tableName = computer.getDefinedSymbolInBlock(blockId);
   useEffect(() => {
     const sub = computer.getNamesDefined$
       .observeWithSelector((names) =>
