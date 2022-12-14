@@ -17,16 +17,16 @@ export const inferColumnAssign = async (
   }
 
   const [tableNameAst, colNameAst] = assign.args;
-  const indexName = getIdentifierString(tableNameAst);
+  const tableName = getIdentifierString(tableNameAst);
   const columnName = getIdentifierString(colNameAst);
 
-  const table = ctx.stack.get(indexName)?.isTable();
+  const table = ctx.stack.get(tableName)?.isTable();
 
-  if (table?.errorCause || !table) {
-    return table ?? t.impossible(InferError.missingVariable(indexName));
+  if (table == null || table?.errorCause) {
+    return table ?? t.impossible(InferError.missingVariable(tableName));
   }
 
-  if (ctx.stack.hasNamespaced([indexName, columnName], 'function')) {
+  if (ctx.stack.hasNamespaced([tableName, columnName], 'function')) {
     return t.impossible(InferError.duplicateTableColumn(columnName));
   }
 
@@ -34,7 +34,7 @@ export const inferColumnAssign = async (
 
   const newColumn = await inferTableColumn(ctx, {
     columnAst: assign,
-    indexName,
+    tableName,
     columnName,
   });
 
@@ -45,7 +45,7 @@ export const inferColumnAssign = async (
   return t.column(
     newColumn,
     'unknown',
-    indexName,
+    tableName,
     newColumnAtParentIndex
   );
 };
