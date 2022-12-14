@@ -1,4 +1,3 @@
-import { getExprRef } from '@decipad/computer';
 import {
   CodeLineElement,
   ELEMENT_INLINE_NUMBER,
@@ -19,11 +18,17 @@ import {
   getEndPoint,
   getNodeString,
   insertNodes,
+  toDOMNode,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
 import { BaseRange, Path, Point } from 'slate';
-
+import { getExprRef } from '@decipad/computer';
+import {
+  useEditorTeleportContext,
+  ShadowCalcReference,
+} from '@decipad/react-contexts';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import type { PotentialFormulaDecoration } from '../decorate/interface';
 import { useIsPotentialFormulaSelected } from './useIsPotentialFormulaSelected';
 
@@ -33,6 +38,8 @@ export const PotentialFormulaHighlight: PlateComponent<{
   const editor = useTEditorRef();
   const selected = useIsPotentialFormulaSelected(editor, leaf);
 
+  const { openEditor } = useEditorTeleportContext();
+
   const onCommit = useCallback(() => {
     const path = text && findNodePath(editor, text);
 
@@ -40,9 +47,11 @@ export const PotentialFormulaHighlight: PlateComponent<{
       return;
     }
 
-    // FIXME: Opt out to use inline numbers in ENG-1293
-    commitPotentialFormula(editor, path, leaf, 'magic');
-  }, [editor, text, leaf]);
+    const afterCommit = isFlagEnabled('SHADOW_CODE_LINES') ? openEditor : noop;
+
+    // FIXME: Opt out to use inline numbers in ENG-1401
+    commitPotentialFormula(editor, path, leaf, 'magic', afterCommit);
+  }, [editor, text, leaf, openEditor]);
 
   useEffect(() => {
     if (!selected) {
@@ -79,6 +88,7 @@ export const commitPotentialFormula = (
   path: Path,
   leaf: RichText & PotentialFormulaDecoration,
   mode: 'magic' | 'inline',
+  onCommit: (ref: ShadowCalcReference) => void,
   id = nanoid()
 ) => {
   const insertionPath = getAboveNodeSafe(editor as MyEditor, {
@@ -122,4 +132,19 @@ export const commitPotentialFormula = (
   const currentBlockEnd: Point = getEndPoint(editor, [path[0]]);
 
   insertNodes(editor, codeLineBelow, { at: currentBlockEnd });
+
+  setTimeout(() => {
+    const domNode = toDOMNode(editor, magicNumberInstead);
+    const dataNode = domNode?.querySelector<HTMLElement>('[data-number-id]');
+    const numberId = dataNode?.dataset.numberId;
+
+    if (!numberId) return;
+
+    onCommit({
+      numberId,
+      codeLineId: codeLineBelow.id,
+      numberNode: magicNumberInstead,
+      codeLineNode: codeLineBelow,
+    });
+  }, 100);
 };

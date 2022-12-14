@@ -3,7 +3,7 @@ import { operators } from './builtins';
 import type { Result } from './result';
 import { build as t, SerializedType, serializeType, Unit } from './type';
 
-export { parseUTCDate, stringifyDate, Time } from './date';
+export { parseUTCDate, stringifyDate, Time, getDateFromAstForm } from './date';
 export {
   identifierRegExpGlobal,
   STATEMENT_SEP_TOKEN_TYPE,
@@ -30,6 +30,7 @@ export {
 } from './interpreter';
 export type { Interpreter } from './interpreter';
 export { Column, DateValue, fromJS, Range, Row, Scalar, Table } from './value';
+export type { SliceRange, SlicesMap } from './value';
 export {
   AST,
   parse,
@@ -75,6 +76,7 @@ export {
   walkAst,
   isStatement,
 } from './utils';
+export { linearizeType } from './dimtools/common';
 export type { Unit };
 
 export type ExternalDataMap = Map<string, Result>;

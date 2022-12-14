@@ -8,9 +8,9 @@
   "author": "N1N",
   "license": "Proprietary",
   "dependencies": {
-    "@architect/architect": "10.7.0",
+    "@architect/architect": "10.8.0",
     "@architect/destroy": "decipad/destroy",
-    "apollo-server-core": "3.10.2",
+    "apollo-server-core": "3.11.1",
     "aws-sdk": "2.1227.0",
     "dotenv": "16.0.3",
     "form-data": "4.0.0",

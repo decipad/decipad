@@ -11,17 +11,15 @@ import {
   p14Medium,
   p14Regular,
   setCssVar,
-  smallestDesktop,
+  smallScreenQuery,
   wiggle,
 } from '../../primitives';
 import { codeBlock } from '../../styles';
 import { CodeResultProps } from '../../types';
 import { isTabularType } from '../../utils';
-import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
+import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 const { lineHeight } = codeBlock;
-
-const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 const highlightedLineStyles = {
   borderColor: cssVar('strongerHighlightColor'),
@@ -250,7 +248,7 @@ function PotentiallyExpandedResult({
   CodeLineProps,
   'result' | 'syntaxError' | 'onDragStartCell' | 'onClickedResult'
 >): { inline?: ReactNode; expanded?: ReactNode; errored?: boolean } {
-  const onOutputClick = useMouseEventNoEffect(
+  const onOutputClick = useEventNoEffect(
     useCallback(() => {
       if (onClickedResult && result) {
         onClickedResult(result);

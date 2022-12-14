@@ -16,6 +16,7 @@ import {
   createDrawPlugin,
   createEditorApplyErrorReporterPlugin,
   createEvalPlugin,
+  createEventInterceptionSuperHandlerPlugin,
   createExitBreakPlugin,
   createImagePlugin,
   createImportPlugin,
@@ -42,6 +43,7 @@ import {
   createPersistSelectionPlugin,
   createPlotPlugin,
   createPotentialFormulaHighlightPlugin,
+  createRemoteCursorsPlugin,
   createRenderPerformanceStatsPlugin,
   createSelectionShortcutPlugin,
   createSmartRefPlugin,
@@ -177,13 +179,13 @@ export const plugins = ({
       createCodeVariableHighlightPlugin(),
       createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
-      createAutoPairsPlugin(),
+      createAutoPairsPlugin(computer),
       createNavigationPlugin(),
       createSmartRefPlugin(),
 
       // language
       ...createEvalPlugin(computer),
-      createCodeLinePlugin(),
+      createCodeLinePlugin(computer),
       createUpdateComputerPlugin(computer),
       createVariableDefPlugin(),
       createPotentialFormulaHighlightPlugin(readOnly),
@@ -218,6 +220,12 @@ export const plugins = ({
 
       // drawings
       createDrawPlugin(),
+
+      // remote cursors,
+      createRemoteCursorsPlugin(),
+
+      // event interception
+      createEventInterceptionSuperHandlerPlugin(),
     ],
     {
       components: components(computer),

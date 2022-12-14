@@ -50,7 +50,14 @@ export {
   isTypeError,
 } from './utils';
 
-export type { AutocompleteName, ErrSpec } from '@decipad/language';
+export { unnestTableRows } from './tools';
+
+export type {
+  AutocompleteName,
+  ErrSpec,
+  SliceRange,
+  SlicesMap,
+} from '@decipad/language';
 export * from './computer';
 
 export * from './reporting';

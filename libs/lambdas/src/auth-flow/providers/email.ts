@@ -1,4 +1,5 @@
 import arc from '@architect/functions';
+import { track } from '@decipad/backend-analytics';
 import { auth } from '@decipad/config';
 import tables from '@decipad/tables';
 import { differenceInHours } from 'date-fns';
@@ -46,16 +47,19 @@ async function sendVerificationRequest(
 
   const expires = `${differenceInHours(expiresAt, new Date())} hours`;
 
-  await arc.queues.publish({
-    name: `sendemail`,
-    payload: {
-      template: firstTime ? 'auth-magiclink-first' : 'auth-magiclink',
-      email,
-      url,
-      token,
-      expires,
-    },
-  });
+  const payload = {
+    template: firstTime ? 'auth-magiclink-first' : 'auth-magiclink',
+    email,
+    url,
+    token,
+    expires,
+  };
+  if (!process.env.DECI_E2E) {
+    await arc.queues.publish({
+      name: `sendemail`,
+      payload,
+    });
+  }
 
   if (firstTime && key) {
     const user = await data.users.get({ id: key.user_id });
@@ -64,4 +68,9 @@ async function sendVerificationRequest(
       await data.users.put(user);
     }
   }
+
+  await track({
+    event: `send ${firstTime ? 'first ' : ''}verification request`,
+    properties: payload,
+  });
 }

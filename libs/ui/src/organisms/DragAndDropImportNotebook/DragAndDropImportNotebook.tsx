@@ -3,7 +3,9 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
-import { cssVar, grey50 } from '../../primitives';
+import { GenericTable } from '../../icons';
+import { emptywRapperStyles } from '../../templates/NotebookList/NotebookList';
+import { DashboardDialogCTA } from '../DashboardDialogCTA/DashboardDialogCTA';
 
 const acceptableFileTypes = ['application/json'];
 const maxFileSizeBytes = 1_000_000;
@@ -45,23 +47,25 @@ const validateItemAndGetFile = (item: DataTransferItem) => {
 };
 
 const dropStyles = css({
-  backgroundColor: grey50.rgb,
-  background: cssVar('tintedBackgroundColor'),
+  zIndex: 2,
 });
 
 interface DragAndDropImportNotebookProps {
+  readonly enabled?: boolean;
   readonly onImport?: (source: string) => void;
   readonly children?: ReactNode;
 }
 
 export const DragAndDropImportNotebook = ({
   onImport = noop,
+  enabled = true,
   children,
 }: DragAndDropImportNotebookProps): ReturnType<FC> => {
   const [{ canDrop, isOver }, drop] = useDrop({
     accept: [NativeTypes.FILE],
     drop: (data: DataTransfer) => {
-      Array.from(data.items).forEach(async (item) => {
+      const items = data?.items || [];
+      Array.from(items).forEach(async (item) => {
         // Async fire and forget
         try {
           const file = validateItemAndGetFile(item);
@@ -72,7 +76,8 @@ export const DragAndDropImportNotebook = ({
       });
     },
     canDrop: (data: DataTransfer) => {
-      return Array.from(data.items).some((item) => {
+      const items = data?.items || [];
+      return Array.from(items).some((item) => {
         try {
           validateItemAndGetFile(item);
           return true;
@@ -88,9 +93,23 @@ export const DragAndDropImportNotebook = ({
       };
     },
   });
-  return (
+  return !enabled ? (
+    <div>{children}</div>
+  ) : (
     <div css={isOver && canDrop && dropStyles} ref={drop}>
-      {children}
+      {isOver ? (
+        <div css={emptywRapperStyles(false)}>
+          <DashboardDialogCTA
+            icon={<GenericTable />}
+            primaryText={'Drag and drop your notebooks here'}
+            secondaryText={
+              'Quickly import decipad notebooks, csv, and other files...'
+            }
+          />
+        </div>
+      ) : (
+        children
+      )}
     </div>
   );
 };

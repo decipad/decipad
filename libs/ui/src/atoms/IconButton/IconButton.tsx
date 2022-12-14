@@ -1,38 +1,17 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar } from '../../primitives';
+import {
+  mainIconButtonStyles,
+  roundedSquareStyles,
+} from '../../styles/buttons';
 import { Anchor } from '../../utils';
-import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
-
-const styles = css({
-  display: 'inline-block',
-  borderRadius: '100vmax',
-  backgroundColor: cssVar('highlightColor'),
-
-  ':hover, :focus': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
-});
-const roundedSquareStyles = css({
-  borderRadius: '6px',
-});
-
-const iconStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-
-  minWidth: '16px',
-  minHeight: '16px',
-  maxWidth: '32px',
-  maxHeight: '32px',
-
-  padding: `20%`,
-});
+import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 type IconButtonProps = {
   readonly children: ReactNode;
   readonly roundedSquare?: boolean;
   readonly roleDescription?: string;
+  readonly transparent?: boolean;
 } & (
   | {
       readonly href: string;
@@ -48,15 +27,20 @@ export const IconButton = ({
   children,
   roundedSquare = false,
   roleDescription = 'button',
+  transparent = false,
 
   onClick,
   href,
 }: IconButtonProps): ReturnType<FC> => {
-  const onButtonClick = useMouseEventNoEffect(onClick);
+  const onButtonClick = useEventNoEffect(onClick);
   return onClick ? (
     <button
       aria-roledescription={roleDescription}
-      css={[styles, roundedSquare && roundedSquareStyles]}
+      css={[
+        mainIconButtonStyles,
+        roundedSquare && roundedSquareStyles,
+        transparent && { backgroundColor: 'transparent' },
+      ]}
       onClick={onButtonClick}
     >
       <span css={iconStyles}>{children}</span>
@@ -64,9 +48,25 @@ export const IconButton = ({
   ) : (
     <Anchor
       href={href}
-      css={css([styles, roundedSquare && roundedSquareStyles])}
+      css={css([
+        mainIconButtonStyles,
+        roundedSquare && roundedSquareStyles,
+        transparent && { backgroundColor: 'transparent' },
+      ])}
     >
       <span css={iconStyles}>{children}</span>
     </Anchor>
   );
 };
+
+const iconStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+
+  minWidth: '16px',
+  minHeight: '16px',
+  maxWidth: '32px',
+  maxHeight: '32px',
+
+  padding: `20%`,
+});

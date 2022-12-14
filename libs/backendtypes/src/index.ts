@@ -11,6 +11,7 @@ export type ID = string;
 export type User = {
   id: ID;
   name: string;
+  description?: string;
   email?: string | null;
   image?: string | null;
   createdAt?: number | Date;
@@ -21,6 +22,7 @@ export type User = {
 
 export interface UserInput {
   name: string;
+  description?: string;
   email?: string | null;
   image?: string | null;
   provider?: string;
@@ -120,6 +122,7 @@ export type PadInput = {
   name: string;
   icon?: string;
   status?: string;
+  archived?: boolean;
 };
 
 export type VerificationRequest = {
@@ -293,6 +296,7 @@ export interface PadRecord extends TableRecordBase {
   isPublic?: boolean;
   icon?: string;
   createdAt: number;
+  archived?: boolean;
 }
 
 export interface WorkspaceRecord extends TableRecordBase {
@@ -394,6 +398,7 @@ interface CollabRecord extends TableRecordBase {
 
 interface ConnectionRecord extends TableRecordBase {
   user_id?: ID;
+  client_id?: number;
   room?: string;
   secret?: string;
   authorizationType?: string;
@@ -418,6 +423,10 @@ export interface UserGoalRecord extends TableRecordBase {
 
 export interface GoalFulfilmentInput {
   goalName: string;
+}
+
+export interface SetUsernameInput {
+  username: string;
 }
 
 export interface ExternalKeyRecord extends TableRecordBase {
