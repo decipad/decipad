@@ -97,6 +97,13 @@ export const p8Medium: TypographyStyles = {
   ...p8Regular,
   fontWeight: 500,
 };
+export const p10Medium: TypographyStyles = {
+  ...pDefault,
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  fontSize: `${10 / usualRemPxs}rem`,
+  fontWeight: 500,
+  lineHeight: 1,
+};
 export const p12Regular: TypographyStyles = {
   ...pDefault,
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
