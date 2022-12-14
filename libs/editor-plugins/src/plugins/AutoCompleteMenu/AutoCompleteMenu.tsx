@@ -108,9 +108,7 @@ const AutoCompleteWrapper = ({
   ComponentProps<typeof UIAutoCompleteMenu>,
   'identifiers'
 >) => {
-  const computer = useComputer();
-
-  const identifiers = computer.getNamesDefined$.useWithSelector(
+  const identifiers = useComputer().getNamesDefined$.useWithSelector(
     selectNames,
     blockId
   );
