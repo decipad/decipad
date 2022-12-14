@@ -31,7 +31,7 @@ interface UseDataViewProps {
 
 interface UseDataViewReturnType {
   variableNames: AutocompleteName[];
-  tableName: string;
+  tableName?: string;
   onDelete: () => void;
   onInsertColumn: (name: string, serializedType: SerializedType) => void;
   onDeleteColumn: (dataViewHeaderPath: Path) => void;
