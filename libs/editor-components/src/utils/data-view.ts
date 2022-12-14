@@ -12,7 +12,7 @@ import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 
 const getInitialDataViewElement = (
-  blockId: string,
+  blockId?: string,
   varName?: string
 ): DataViewElement => {
   return {
@@ -46,7 +46,7 @@ const getInitialDataViewElement = (
 export const insertDataViewBelow = (
   editor: TEditor,
   path: Path,
-  blockId: string,
+  blockId?: string,
   varName?: string
 ): void => {
   const dataView = clone(
