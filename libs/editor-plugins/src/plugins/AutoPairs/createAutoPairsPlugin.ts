@@ -50,7 +50,7 @@ export const createAutoPairsPlugin = (computer: Computer) =>
                   (acc, [n]) =>
                     isElementOfType(n, ELEMENT_SMART_REF)
                       ? acc +
-                        (computer.getDefinedSymbolInBlock(n.blockId) || '')
+                        (computer.getSymbolDefinedInBlock(n.blockId) || '')
                           .length
                       : acc + getNodeString(n).length,
                   0
@@ -61,7 +61,7 @@ export const createAutoPairsPlugin = (computer: Computer) =>
             const nodeText = getChildren(parentEntry).reduce(
               (acc, [n]) =>
                 isElementOfType(n, ELEMENT_SMART_REF)
-                  ? acc + (computer.getDefinedSymbolInBlock(n.blockId) || '')
+                  ? acc + (computer.getSymbolDefinedInBlock(n.blockId) || '')
                   : acc + getNodeString(n),
               ''
             );
