@@ -60,6 +60,7 @@ export { Education } from './Education/Education';
 export { Ellipsis } from './Ellipsis/Ellipsis';
 export { Eye } from './Eye/Eye';
 export { File } from './File/File';
+export { FilePlus } from './FilePlus/FilePlus';
 export { Folder } from './Folder/Folder';
 export { FolderCross } from './FolderCross/FolderCross';
 export { FolderOpen } from './FolderOpen/FolderOpen';

@@ -333,6 +333,9 @@ const Workspace: FC = () => {
         otherWorkspaces={allWorkspaces.filter(
           (workspace) => workspace.id !== currentWorkspace.id
         )}
+        onMoveToSection={(pId, sId) => {
+          toast(`move pad#${pId} to section#${sId}`, 'info');
+        }}
         onDelete={(id) => {
           const fn =
             maybeWorkspaceFolder === 'archived'

@@ -46,6 +46,7 @@ type NotebookListProps = {
   readonly onUnarchive?: (id: string) => void;
   readonly onDelete?: (id: string) => void;
   readonly onChangeStatus?: (id: string, status: TColorStatus) => void;
+  readonly onMoveToSection?: (padId: string, sectionId: string) => void;
   readonly onExport?: (id: string) => void;
   readonly showCTA?: boolean;
   readonly onCTADismiss?: () => void;
@@ -68,6 +69,7 @@ export const NotebookList = ({
   onDuplicate = noop,
   onChangeStatus = noop,
   onMoveToWorkspace = noop,
+  onMoveToSection = noop,
   onDelete = noop,
   onUnarchive = noop,
   showCTA = false,
@@ -121,6 +123,7 @@ export const NotebookList = ({
                   <NotebookListItem
                     {...notebook}
                     id={id}
+                    onMoveToSection={onMoveToSection}
                     actionsOpen={openActionsId === id}
                     toggleActionsOpen={() =>
                       setOpenActionsId(openActionsId === id ? undefined : id)

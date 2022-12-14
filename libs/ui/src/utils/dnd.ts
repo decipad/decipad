@@ -1,3 +1,3 @@
 export const DNDItemTypes = {
-  ICON: 'notebookicon',
+  ICON: 'section',
 };

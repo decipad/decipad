@@ -67,7 +67,7 @@ export const NavigationItem = ({
   const [{ isOver, canDrop }, drop] = useDrop(
     () => ({
       accept: DNDItemTypes.ICON,
-      drop: () => true,
+      drop: () => ({ id: dndInfo?.id }),
       canDrop: () => {
         return !!dndInfo && dndInfo.target === DNDItemTypes.ICON;
       },
@@ -76,7 +76,7 @@ export const NavigationItem = ({
         canDrop: !!monitor.canDrop(),
       }),
     }),
-    []
+    [dndInfo]
   );
   const maybeRightSide = menuItems ? (
     <MenuList
@@ -108,6 +108,18 @@ export const NavigationItem = ({
       {children}
     </div>
   );
+  const weakColor =
+    typeof backgroundColor === 'string'
+      ? backgroundColor
+      : transparency(backgroundColor, weakOpacity).rgba;
+  const weakColor2 =
+    typeof backgroundColor === 'string'
+      ? backgroundColor
+      : transparency(backgroundColor, 0.06).rgba;
+  const strongColor =
+    typeof backgroundColor === 'string'
+      ? backgroundColor
+      : transparency(backgroundColor, normalOpacity).rgba;
   return (
     <div
       ref={drop}
@@ -116,18 +128,18 @@ export const NavigationItem = ({
         canDrop &&
           css({
             borderRadius: 5,
-            backgroundColor:
-              typeof backgroundColor === 'string'
-                ? backgroundColor
-                : transparency(backgroundColor, weakOpacity).rgba,
+            background: `repeating-linear-gradient(
+              45deg,
+              ${weakColor},
+              ${weakColor} 10px,
+              ${weakColor2} 10px,
+              ${weakColor2} 20px
+            )`,
           }),
         canDrop &&
           isOver &&
           css({
-            backgroundColor:
-              typeof backgroundColor === 'string'
-                ? backgroundColor
-                : transparency(backgroundColor, normalOpacity).rgba,
+            backgroundColor: strongColor,
           }),
       ]}
     >

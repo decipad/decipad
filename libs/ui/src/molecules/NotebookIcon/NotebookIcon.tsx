@@ -1,6 +1,5 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { useDrag } from 'react-dnd';
 import { Dot } from '../../atoms';
 import {
   statusColors,
@@ -8,12 +7,7 @@ import {
 } from '../../atoms/ColorStatus/ColorStatus';
 import * as icons from '../../icons';
 import { cssVar, offBlack, setCssVar, transparency } from '../../primitives';
-import {
-  AvailableSwatchColor,
-  baseSwatches,
-  DNDItemTypes,
-  UserIconKey,
-} from '../../utils';
+import { AvailableSwatchColor, baseSwatches, UserIconKey } from '../../utils';
 
 export interface NotebookIconProps {
   readonly icon: UserIconKey;
@@ -26,23 +20,11 @@ export const NotebookIcon = ({
   color = 'Catskill',
   status = 'No Status',
 }: NotebookIconProps): ReturnType<FC> => {
-  const [{ isDragging }, drag] = useDrag(() => ({
-    type: DNDItemTypes.ICON,
-    collect: (monitor) => ({
-      isDragging: !!monitor.isDragging(),
-    }),
-  }));
-
   const Icon = icons[icon];
 
   return (
     <div
-      ref={drag}
-      css={[
-        notebookIconStyles,
-        { backgroundColor: baseSwatches[color].hex },
-        isDragging && notebookIconGrabbingStyles,
-      ]}
+      css={[notebookIconStyles, { backgroundColor: baseSwatches[color].hex }]}
     >
       <Dot
         left={26}
@@ -55,11 +37,6 @@ export const NotebookIcon = ({
     </div>
   );
 };
-
-const notebookIconGrabbingStyles = css({
-  cursor: 'grabbing',
-  backgroundColor: cssVar('backgroundColor'),
-});
 
 const notebookIconStyles = css({
   gridArea: 'icon',

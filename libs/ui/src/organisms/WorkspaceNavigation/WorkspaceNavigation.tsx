@@ -20,6 +20,7 @@ import {
   Folder,
   FolderCross,
   Globe,
+  Minus,
   Plus,
   Settings,
 } from '../../icons';
@@ -288,64 +289,72 @@ export const WorkspaceNavigation = ({
               }
               key={'sections-list'}
             >
-              {sections.map((section) => (
-                <NavigationItem
-                  key={`section-${section.id}`}
-                  dndInfo={{ target: DNDItemTypes.ICON, id: section.id }}
-                  href={
-                    location.pathname ===
-                    activeWorkspaceRoute.section({
-                      sectionId: section.id,
-                    }).$
-                      ? activeWorkspaceRoute.$
-                      : activeWorkspaceRoute.section({
-                          sectionId: section.id,
-                        }).$
-                  }
-                  iconDimensions={12}
-                  icon={
-                    <Dot
-                      color={
-                        hexToOpaqueColor(section.color) ||
-                        colorSwatches.Catskill.base
-                      }
-                      size={12}
-                      variant={true}
-                    />
-                  }
-                  backgroundColor={
-                    hexToOpaqueColor(section.color) ||
-                    colorSwatches.Catskill.base
-                  }
-                  menuItems={[
-                    <MenuItem
-                      key={`menu-item-rename-${section.id}`}
-                      onSelect={() => {
-                        const updateStore = {
-                          name: section.name,
-                          id: section.id,
-                          color: 'Malibu' as AvailableSwatchColor,
-                        };
-                        const colorName = hexBaseSwatches[section.color];
-                        if (swatchNames.includes(colorName))
-                          updateStore.color = colorName;
-                        setSectionStore(updateStore);
-                        setOpenRenameMenu(!openRenameMenu);
-                      }}
-                    >
-                      <div css={{ minWidth: '132px' }}>Rename</div>
-                    </MenuItem>,
-                    <MenuItem
-                      key={`menu-item-delete-${section.id}`}
-                      onSelect={() => onDeleteSection(section.id)}
-                    >
-                      <div css={{ minWidth: '132px' }}>Delete</div>
-                    </MenuItem>,
-                  ]}
-                >
-                  <span css={itemTextStyles}>{section.name}</span>
-                </NavigationItem>
-              ))}
+              {sections.map((section) => {
+                const selected =
+                  location.pathname ===
+                  activeWorkspaceRoute.section({
+                    sectionId: section.id,
+                  }).$;
+                return (
+                  <NavigationItem
+                    key={`section-${section.id}`}
+                    dndInfo={{ target: DNDItemTypes.ICON, id: section.id }}
+                    href={
+                      selected
+                        ? activeWorkspaceRoute.$
+                        : activeWorkspaceRoute.section({
+                            sectionId: section.id,
+                          }).$
+                    }
+                    iconDimensions={12}
+                    icon={
+                      selected ? (
+                        <Minus />
+                      ) : (
+                        <Dot
+                          color={
+                            hexToOpaqueColor(section.color) ||
+                            colorSwatches.Catskill.base
+                          }
+                          size={12}
+                          variant={true}
+                        />
+                      )
+                    }
+                    backgroundColor={
+                      hexToOpaqueColor(section.color) ||
+                      colorSwatches.Catskill.base
+                    }
+                    menuItems={[
+                      <MenuItem
+                        key={`menu-item-rename-${section.id}`}
+                        onSelect={() => {
+                          const updateStore = {
+                            name: section.name,
+                            id: section.id,
+                            color: 'Malibu' as AvailableSwatchColor,
+                          };
+                          const colorName = hexBaseSwatches[section.color];
+                          if (swatchNames.includes(colorName))
+                            updateStore.color = colorName;
+                          setSectionStore(updateStore);
+                          setOpenRenameMenu(!openRenameMenu);
+                        }}
+                      >
+                        <div css={{ minWidth: '132px' }}>Rename</div>
+                      </MenuItem>,
+                      <MenuItem
+                        key={`menu-item-delete-${section.id}`}
+                        onSelect={() => onDeleteSection(section.id)}
+                      >
+                        <div css={{ minWidth: '132px' }}>Delete</div>
+                      </MenuItem>,
+                    ]}
+                  >
+                    <span css={itemTextStyles}>{section.name}</span>
+                  </NavigationItem>
+                );
+              })}
             </NavigationList>,
           ]
         : null}
