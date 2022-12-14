@@ -57,7 +57,7 @@ export const useLiveConnection = (
     const computerResult = result?.result;
     if (
       computerResult?.value != null &&
-      typeof computerResult.value !== 'symbol'
+      typeof computerResult?.value !== 'symbol'
     ) {
       computer.pushExternalDataUpdate(blockId, computerResult);
     } else {
