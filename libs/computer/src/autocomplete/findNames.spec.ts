@@ -67,7 +67,7 @@ it('finds names', async () => {
             "kind": "number",
             "unit": null,
           },
-          "columnSize": 1,
+          "columnSize": "unknown",
           "indexedBy": "Table1",
           "kind": "column",
         },
