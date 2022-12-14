@@ -118,6 +118,9 @@ export class Stack<T> {
 
   createNamespace(ns: string, varGroup: VarGroup = 'lexical') {
     const scope = this.getAssignmentScope(varGroup);
+    if (scope.get('')?.get(ns)) {
+      throw new Error(`panic: cannot create the namespace ${ns}`);
+    }
     if (!scope.has(ns)) scope.set(ns, new Map());
   }
 
@@ -132,6 +135,7 @@ export class Stack<T> {
   ) {
     let asSplitNs;
     if (ns === '' && (asSplitNs = this.namespaceSplitter(value))) {
+      this.createNamespace(name);
       for (const [colName, value] of asSplitNs) {
         this.setNamespaced([name, colName], value, varGroup);
       }

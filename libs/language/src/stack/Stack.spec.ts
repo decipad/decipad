@@ -1,4 +1,3 @@
-import { zip } from '@decipad/utils';
 import { Stack, VarGroup } from './index';
 
 let stack: Stack<string>;
@@ -8,8 +7,8 @@ beforeEach(() => {
     (nsContents) => JSON.stringify([...nsContents]),
     (table) => {
       try {
-        const [names, vals] = JSON.parse(table);
-        if (names && vals) return zip(names, vals);
+        const names = JSON.parse(table);
+        if (Array.isArray(names)) return new Map(names);
       } catch {
         return undefined;
       }
@@ -84,7 +83,7 @@ it('can use namespaces', () => {
     }
   `);
 
-  stack.set('TableToSplit', JSON.stringify([['ColName'], ['1']]));
+  stack.set('TableToSplit', JSON.stringify([['ColName', '1']]));
 
   expect(stack.get('TableToSplit')).toMatchInlineSnapshot(
     `"[[\\"ColName\\",\\"1\\"]]"`
@@ -92,6 +91,16 @@ it('can use namespaces', () => {
   expect(
     stack.getNamespaced(['TableToSplit', 'ColName'], 'function')
   ).toMatchInlineSnapshot(`"1"`);
+});
+
+it('can expand an empty namespace', () => {
+  stack.set('Table', JSON.stringify([]), 'global');
+  expect(stack.get('Table')).toMatchInlineSnapshot(`"[]"`);
+  expect(Object.fromEntries(stack.namespaces)).toMatchInlineSnapshot(`
+    Object {
+      "Table": Map {},
+    }
+  `);
 });
 
 describe('scope modifiers', () => {
