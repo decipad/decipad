@@ -28,16 +28,17 @@ export const SmartCell: FC<SmartProps> = ({
 
   const expressionFilter = useMemo(() => {
     return (
-      column &&
-      subProperties.reduce((previous, current) => {
-        const escapedValue = textify({
-          type: current.type,
-          value: current.value as Result.Result['value'],
-        });
-        return previous === ``
-          ? `filter(${tableName}, ${tableName}.${current.name} == ${escapedValue})`
-          : `filter(${previous}, ${previous}.${current.name} == ${escapedValue})`;
-      }, ``)
+      (column &&
+        subProperties.reduce((previous, current) => {
+          const escapedValue = textify({
+            type: current.type,
+            value: current.value as Result.Result['value'],
+          });
+          return previous === ``
+            ? `filter(${tableName}, ${tableName}.${current.name} == ${escapedValue})`
+            : `filter(${previous}, ${previous}.${current.name} == ${escapedValue})`;
+        }, '')) ||
+      tableName
     );
   }, [column, subProperties, tableName]);
 
@@ -56,6 +57,7 @@ export const SmartCell: FC<SmartProps> = ({
   useEffect(() => {
     const sub = (
       (typeof expression === 'string' &&
+        expression &&
         computer.expressionResultFromText$(expression)) ||
       EMPTY
     ).subscribe((r) => {
