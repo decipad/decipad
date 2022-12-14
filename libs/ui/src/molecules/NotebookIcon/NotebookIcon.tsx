@@ -58,7 +58,7 @@ export const NotebookIcon = ({
 
 const notebookIconGrabbingStyles = css({
   cursor: 'grabbing',
-  backgroundColor: cssVar('iconColorDark'),
+  backgroundColor: cssVar('backgroundColor'),
 });
 
 const notebookIconStyles = css({
