@@ -1,6 +1,7 @@
 import { FC, ReactNode, useState } from 'react';
-import { DropdownMenu } from '../../organisms';
 import { CellValueType } from '@decipad/editor-types';
+import { useActiveElement } from '@decipad/react-utils';
+import { DropdownMenu } from '../../organisms';
 
 export interface DropdownEditorPros {
   children?: ReactNode;
@@ -16,18 +17,22 @@ export const DropdownEditor: FC<DropdownEditorPros> = ({
   type,
 }) => {
   if (type?.kind !== 'dropdown') {
-    throw new Error("Dropdown Editor should only handle type dropdown");
+    throw new Error('Dropdown Editor should only handle type dropdown');
   }
 
   const [open, setOpen] = useState(false);
 
+  const ref = useActiveElement(() => {
+    setOpen(false);
+  });
+
   return (
-    <div contentEditable={false} onClick={() => setOpen(!open)}>
+    <div contentEditable={false} onClick={() => setOpen(!open)} ref={ref}>
       <DropdownMenu
         open={open}
         isReadOnly={true}
         dropdownOpen={setOpen}
-        items={type.options.map(v => ({
+        items={type.options.map((v) => ({
           item: v,
         }))}
         onExecute={(i) => {
