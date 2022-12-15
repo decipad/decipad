@@ -65,7 +65,7 @@ export const useDataView = ({
 
   const computer = useComputer();
   const blockId = element.varName || '';
-  const tableName = computer.getDefinedSymbolInBlock(blockId);
+  const tableName = computer.getSymbolDefinedInBlock$.use(blockId);
   useEffect(() => {
     const sub = computer.getNamesDefined$
       .observeWithSelector((names) =>

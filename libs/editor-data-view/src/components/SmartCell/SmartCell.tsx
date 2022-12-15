@@ -22,6 +22,7 @@ export const SmartCell: FC<SmartProps> = ({
   hover,
   alignRight,
   subProperties,
+  global = false,
 }: SmartProps) => {
   const computer = useComputer();
   const [result, setResult] = useState<Result.Result | null>(null);
@@ -77,6 +78,7 @@ export const SmartCell: FC<SmartProps> = ({
       onHover={onHover}
       hover={hover}
       alignRight={alignRight}
+      global={global}
     ></UISmartCell>
   );
 };

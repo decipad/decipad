@@ -1,6 +1,6 @@
 import { Result, SerializedType } from '@decipad/computer';
 import { zip } from '@decipad/utils';
-import { AggregationKind, DataGroup } from '../../types';
+import { AggregationKind, DataGroupElement } from '../../types';
 import { generateSmartRow } from './generateSmartRow';
 
 interface GenerateTotalGroupProps {
@@ -15,15 +15,27 @@ export const generateTotalGroup = ({
   columns,
   columnTypes,
   aggregationTypes,
-}: GenerateTotalGroupProps): DataGroup | undefined => {
+}: GenerateTotalGroupProps): DataGroupElement | undefined => {
   if (!aggregationTypes.some(Boolean)) {
     return undefined;
   }
-  return generateSmartRow({
-    columns: zip(columnTypes, columns),
-    columnNames,
-    columnIndex: 0,
-    aggregationTypes,
-    subProperties: [],
-  });
+  return {
+    elementType: 'group',
+    id: 'total',
+    type: { kind: 'string' },
+    value: 'Total' as Result.Comparable,
+    children: [
+      generateSmartRow({
+        columns: zip(columnTypes.slice(1), columns.slice(1)),
+        columnNames,
+        columnIndex: 1,
+        aggregationTypes,
+        subProperties: [],
+        global: true,
+      }),
+    ],
+    collapsible: false,
+    columnIndex: -1,
+    global: true,
+  };
 };
