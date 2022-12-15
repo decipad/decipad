@@ -82,6 +82,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
             isFirst={isFirst}
             type={type}
             isForImportedColumn={isForImportedColumn}
+            dropdownNames={dropdownNames}
           />
         )
       }

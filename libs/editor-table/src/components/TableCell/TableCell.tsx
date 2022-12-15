@@ -82,6 +82,8 @@ export const TableCell: PlateComponent = ({
 
   // series
   const cellType = useCellType(element);
+  console.log(cellType);
+
   const isColumnSelected = useIsColumnSelected(element);
   const isSeriesColumn = useMemo(
     () => cellType && cellType.kind === 'series',

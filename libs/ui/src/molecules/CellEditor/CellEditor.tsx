@@ -124,7 +124,12 @@ export const CellEditor: FC<CellEditorProps> = ({
   );
 
   return (
-    <div ref={wrapperRef} onClick={onClick} className="mycelleditorwrapper">
+    <div
+      ref={wrapperRef}
+      onClick={onClick}
+      className="mycelleditorwrapper"
+      contentEditable={type?.kind !== 'dropdown'}
+    >
       <EditorComponent
         open={opened}
         type={type}

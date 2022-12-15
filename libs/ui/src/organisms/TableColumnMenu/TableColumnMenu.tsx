@@ -38,7 +38,7 @@ const presentableCurrencyUnits = currencyUnits.filter((f) => {
   return !!f.pretty && f.pretty.length <= 3;
 });
 
-type ExpandableColumns = 'currency' | 'date' | 'series' | null;
+type ExpandableColumns = 'currency' | 'date' | 'series' | 'dropdowns' | null;
 
 interface TableColumnMenuProps
   extends Pick<ComponentProps<typeof MenuList>, 'open' | 'onChangeOpen'>,
@@ -188,6 +188,29 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           >
             Text
           </MenuItem>
+
+          <MenuList
+            itemTrigger={
+              <TriggerMenuItem
+                icon={<Calendar />}
+                selected={type.kind === 'date'}
+              >
+                <div css={{ minWidth: '116px' }}>Dropdowns</div>
+              </TriggerMenuItem>
+            }
+            open={currentOpen === 'dropdowns'}
+            onChangeOpen={() => onColumnExpand('dropdowns')}
+          >
+            {dropdownNames.map((d) => (
+              <MenuItem
+                icon={<Calendar />}
+                onSelect={() => onChangeColumnType({ kind: 'dropdown' })}
+                selected={false}
+              >
+                {d}
+              </MenuItem>
+            ))}
+          </MenuList>
           <MenuList
             itemTrigger={
               <TriggerMenuItem

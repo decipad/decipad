@@ -21,6 +21,7 @@ export type TableCellType =
   | SerializedTypes.Boolean
   | SerializedTypes.Date
   | SerializedTypes.Anything
+  | Readonly<{ kind: 'dropdown' }>
   | Readonly<{ kind: 'table-formula' }>
   | Readonly<{ kind: 'series'; seriesType: SeriesType }>;
 

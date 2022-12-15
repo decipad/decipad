@@ -69,6 +69,9 @@ export const TableHeaderCell: PlateComponent = ({
     };
   }, [editor.children, editorChanges]);
 
+  const colNames = cols.map(v => v[0]);
+  console.log(colNames);
+
   const { type: inferredType } = useColumnInferredType(element);
 
   return (
@@ -90,6 +93,7 @@ export const TableHeaderCell: PlateComponent = ({
       dropTarget={dropTarget}
       draggingOver={!isDragging && isOver}
       dropDirection={dropDirection}
+      dropdownNames={colNames}
     >
       {children}
     </TableColumnHeader>
