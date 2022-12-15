@@ -6,4 +6,8 @@ export default {
   component: AccountSetupFlow3,
 } as Meta;
 
-export const Normal: Story = () => <AccountSetupFlow3 />;
+export const Normal: Story = () => <AccountSetupFlow3 email="nobody@foo.bar" />;
+
+export const WithGravatar: Story = () => (
+  <AccountSetupFlow3 email="kelly@n1n.co" />
+);

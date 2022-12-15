@@ -1,6 +1,8 @@
 import { docs } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import md5 from 'md5';
+import Gravatar from 'react-gravatar';
 import { Button, TextareaField } from '../../atoms';
 import {
   h1,
@@ -10,6 +12,7 @@ import {
   setCssVar,
   blue400,
   p10Regular,
+  purple300,
 } from '../../primitives';
 import { AccountSetup } from '../../templates';
 import model3 from './model3.png';
@@ -39,6 +42,39 @@ const blueLinkStyles = css({
   color: blue400.rgb,
 });
 
+const avatarStyles = css({
+  position: 'relative',
+
+  border: `1px solid ${cssVar('backgroundColor')}`,
+  borderRadius: '8px',
+
+  '& + &': {
+    marginLeft: '-6px',
+  },
+
+  height: '40px',
+  width: '40px',
+
+  overflow: 'hidden',
+
+  backgroundColor: purple300.rgb,
+  '::before': {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: 'translate(-50%, -50%)',
+
+    fontSize: '16px',
+
+    content: 'attr(data-letter)',
+  },
+});
+
+const gravatarStyles = css({
+  position: 'absolute',
+  zIndex: 2,
+});
+
 const inputStyles = css({
   display: 'flex',
   flexDirection: 'column',
@@ -56,6 +92,8 @@ const bottomStyles = css({
   gap: '8px',
   alignItems: 'center',
   justifyContent: 'space-between',
+
+  marginTop: '6px',
 });
 
 const stepStyles = css(
@@ -75,11 +113,13 @@ const rightStyles = css({
 });
 
 interface AccountSetupFlow2Props {
+  email: string;
   description?: string;
   onChangeDescription?: (newDescription: string) => void;
 }
 
 export const AccountSetupFlow3 = ({
+  email,
   description = '',
   onChangeDescription = noop,
 }: AccountSetupFlow2Props) => {
@@ -101,6 +141,13 @@ export const AccountSetupFlow3 = ({
               </a>
               , we'll take your image from there, or you can upload it here
             </p>
+            <div css={avatarStyles} data-letter={email[0].toUpperCase()}>
+              <Gravatar
+                css={gravatarStyles}
+                md5={md5(email, { encoding: 'binary' })}
+                default={'blank'}
+              />
+            </div>
           </div>
           <div css={compactGroupStyles}>
             <label css={inputStyles}>
