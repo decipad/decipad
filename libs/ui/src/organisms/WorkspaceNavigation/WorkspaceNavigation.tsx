@@ -16,11 +16,11 @@ import {
 import {
   Archive,
   Chat,
+  Close,
   Docs,
   Folder,
   FolderCross,
   Globe,
-  Minus,
   Plus,
   Settings,
 } from '../../icons';
@@ -309,7 +309,7 @@ export const WorkspaceNavigation = ({
                     iconDimensions={12}
                     icon={
                       selected ? (
-                        <Minus />
+                        <Close />
                       ) : (
                         <Dot
                           color={
