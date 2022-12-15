@@ -35,8 +35,8 @@ export const layoutPowerData = async (
   });
 
   return Promise.all([
-    ...(totalGroup != null ? [totalGroup] : []),
     ...rootGroups,
+    ...(totalGroup != null ? [totalGroup] : []),
   ]);
 };
 

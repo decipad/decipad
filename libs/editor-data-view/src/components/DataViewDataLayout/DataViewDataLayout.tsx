@@ -108,6 +108,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
             isBeforeFullWidthRow={
               table[index + 1] && table[index + 1].length === maxCols
             }
+            global={row.some((r) => r.global)}
           >
             {row.map((element, elementIndex) => (
               <DataViewDataGroupElement
