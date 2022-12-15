@@ -94,7 +94,6 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     .useWithSelector(({ blockResults }) =>
       Object.keys(blockResults).map((blockId) => {
         if (!openMenu && loaded) return undefined;
-        if (!loaded) setLoaded(true);
         const kind = blockResults[blockId].result?.type.kind;
         if (
           kind === 'string' ||
@@ -217,6 +216,15 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     },
     [changeBlockId, changeVarName, codeLines]
   );
+
+  // When the component is mounted, and the result has not yet been loaded,
+  // we set the result name and value, this only happens once.
+  useEffect(() => {
+    if (codeLines.length > 0 && !loaded) {
+      changeResult(element.blockId);
+      setLoaded(true);
+    }
+  }, [changeResult, element.blockId, codeLines.length, loaded]);
 
   const readOnly = useIsEditorReadOnly();
 
