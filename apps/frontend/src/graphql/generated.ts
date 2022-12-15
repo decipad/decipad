@@ -92,6 +92,7 @@ export type KeyValue = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  addNotebookToSection?: Maybe<Scalars['Boolean']>;
   addSectionToWorkspace?: Maybe<Section>;
   addTagToPad?: Maybe<Scalars['Boolean']>;
   attachFileToPad?: Maybe<Attachment>;
@@ -136,6 +137,12 @@ export type Mutation = {
   updateSectionInWorkspace?: Maybe<Scalars['Boolean']>;
   updateSelf: User;
   updateWorkspace: Workspace;
+};
+
+
+export type MutationAddNotebookToSectionArgs = {
+  notebookId: Scalars['ID'];
+  sectionId: Scalars['ID'];
 };
 
 
@@ -909,6 +916,14 @@ export type UpdateSectionMutationVariables = Exact<{
 
 export type UpdateSectionMutation = { __typename?: 'Mutation', updateSectionInWorkspace?: boolean | null };
 
+export type UpdateSectionAddNotebookMutationVariables = Exact<{
+  sectionId: Scalars['ID'];
+  notebookId: Scalars['ID'];
+}>;
+
+
+export type UpdateSectionAddNotebookMutation = { __typename?: 'Mutation', addNotebookToSection?: boolean | null };
+
 export type UpdateUserMutationVariables = Exact<{
   props: UserInput;
 }>;
@@ -1275,6 +1290,15 @@ export const UpdateSectionDocument = gql`
 export function useUpdateSectionMutation() {
   return Urql.useMutation<UpdateSectionMutation, UpdateSectionMutationVariables>(UpdateSectionDocument);
 };
+export const UpdateSectionAddNotebookDocument = gql`
+    mutation UpdateSectionAddNotebook($sectionId: ID!, $notebookId: ID!) {
+  addNotebookToSection(sectionId: $sectionId, notebookId: $notebookId)
+}
+    `;
+
+export function useUpdateSectionAddNotebookMutation() {
+  return Urql.useMutation<UpdateSectionAddNotebookMutation, UpdateSectionAddNotebookMutationVariables>(UpdateSectionAddNotebookDocument);
+};
 export const UpdateUserDocument = gql`
     mutation UpdateUser($props: UserInput!) {
   updateSelf(props: $props) {
@@ -1583,6 +1607,7 @@ export type GraphCacheResolvers = {
 };
 
 export type GraphCacheOptimisticUpdaters = {
+  addNotebookToSection?: GraphCacheOptimisticMutationResolver<MutationAddNotebookToSectionArgs, Maybe<Scalars['Boolean']>>,
   addSectionToWorkspace?: GraphCacheOptimisticMutationResolver<MutationAddSectionToWorkspaceArgs, Maybe<WithTypename<Section>>>,
   addTagToPad?: GraphCacheOptimisticMutationResolver<MutationAddTagToPadArgs, Maybe<Scalars['Boolean']>>,
   attachFileToPad?: GraphCacheOptimisticMutationResolver<MutationAttachFileToPadArgs, Maybe<WithTypename<Attachment>>>,
@@ -1631,6 +1656,7 @@ export type GraphCacheOptimisticUpdaters = {
 
 export type GraphCacheUpdaters = {
   Mutation?: {
+    addNotebookToSection?: GraphCacheUpdateResolver<{ addNotebookToSection: Maybe<Scalars['Boolean']> }, MutationAddNotebookToSectionArgs>,
     addSectionToWorkspace?: GraphCacheUpdateResolver<{ addSectionToWorkspace: Maybe<WithTypename<Section>> }, MutationAddSectionToWorkspaceArgs>,
     addTagToPad?: GraphCacheUpdateResolver<{ addTagToPad: Maybe<Scalars['Boolean']> }, MutationAddTagToPadArgs>,
     attachFileToPad?: GraphCacheUpdateResolver<{ attachFileToPad: Maybe<WithTypename<Attachment>> }, MutationAttachFileToPadArgs>,

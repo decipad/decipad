@@ -34,6 +34,23 @@ const resolvers = {
       return newSection;
     },
 
+    async addNotebookToSection(
+      _: unknown,
+      { sectionId, notebookId }: { sectionId: ID; notebookId: ID },
+      context: GraphqlContext
+    ) {
+      const resource = `/pads/${notebookId}`;
+      await isAuthenticatedAndAuthorized(resource, context, 'WRITE');
+
+      const data = await tables();
+      // await data.sectionpads.batchDelete('pad_id', notebookId);
+      await data.sectionpads.put({
+        id: nanoid(),
+        pad_id: notebookId,
+        section_id: sectionId,
+      });
+    },
+
     async removeSectionFromWorkspace(
       _: unknown,
       { workspaceId, sectionId }: { workspaceId: ID; sectionId: ID },

@@ -42,6 +42,7 @@ import {
   useUnarchiveNotebookMutation,
   useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
+  useUpdateSectionAddNotebookMutation,
   useUpdateSectionMutation,
   useUpdateUserMutation,
 } from '../../graphql';
@@ -155,6 +156,7 @@ const Workspace: FC = () => {
   const createSection = useCreateSectionMutation()[1];
   const deleteSection = useDeleteSectionMutation()[1];
   const editSection = useUpdateSectionMutation()[1];
+  const movePadToSection = useUpdateSectionAddNotebookMutation()[1];
 
   const signoutCallback = useCallback(() => {
     // Checklist show is stored in db, no longer needed on logout.
@@ -334,7 +336,12 @@ const Workspace: FC = () => {
           (workspace) => workspace.id !== currentWorkspace.id
         )}
         onMoveToSection={(pId, sId) => {
-          toast(`move pad#${pId} to section#${sId}`, 'info');
+          return movePadToSection({ sectionId: sId, notebookId: pId }).catch(
+            (err) => {
+              console.error(`Failed to add notebook to section. Error:`, err);
+              toast('Failed to add notebook to section', 'error');
+            }
+          );
         }}
         onDelete={(id) => {
           const fn =
