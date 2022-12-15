@@ -11,6 +11,7 @@ import React, {
 } from 'react';
 import { BooleanEditor } from './BooleanEditor';
 import { DateEditor } from './DateEditor';
+import { DropdownEditor } from './DropdownEditor';
 
 interface SpecificEditorProps {
   open: boolean;
@@ -26,6 +27,7 @@ interface SpecificEditorProps {
 const editorComponents: Record<string, FC<SpecificEditorProps>> = {
   boolean: BooleanEditor,
   date: DateEditor,
+  dropdown: DropdownEditor,
 };
 
 interface CellEditorProps {
@@ -124,12 +126,7 @@ export const CellEditor: FC<CellEditorProps> = ({
   );
 
   return (
-    <div
-      ref={wrapperRef}
-      onClick={onClick}
-      className="mycelleditorwrapper"
-      contentEditable={type?.kind !== 'dropdown'}
-    >
+    <div ref={wrapperRef} onClick={onClick} className="mycelleditorwrapper">
       <EditorComponent
         open={opened}
         type={type}

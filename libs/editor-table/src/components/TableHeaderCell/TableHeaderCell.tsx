@@ -50,7 +50,6 @@ export const TableHeaderCell: PlateComponent = ({
   const editorChanges = useContext(EditorChangeContext);
 
   const [cols, setCols] = useState<string[][]>([]);
-  const dropdownNames = cols.map(c => c.slice(0, 1)[0]);
 
   useEffect(() => {
     const editorChanges$ = concat(of(undefined), editorChanges);
@@ -68,9 +67,6 @@ export const TableHeaderCell: PlateComponent = ({
       sub.unsubscribe();
     };
   }, [editor.children, editorChanges]);
-
-  const colNames = cols.map(v => v[0]);
-  console.log(colNames);
 
   const { type: inferredType } = useColumnInferredType(element);
 
@@ -93,7 +89,7 @@ export const TableHeaderCell: PlateComponent = ({
       dropTarget={dropTarget}
       draggingOver={!isDragging && isOver}
       dropDirection={dropDirection}
-      dropdownNames={colNames}
+      dropdownNames={cols}
     >
       {children}
     </TableColumnHeader>

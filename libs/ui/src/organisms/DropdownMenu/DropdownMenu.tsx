@@ -1,4 +1,5 @@
 import { useWindowListener } from '@decipad/react-utils';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { nanoid } from 'nanoid';
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
@@ -69,19 +70,19 @@ const hotKeyStyle = css({
 
 type DropdownMenuProps = EditItemsOptions & {
   readonly open: boolean;
-  readonly isReadOnly: boolean;
+  readonly isReadOnly?: boolean;
   readonly items: Array<SelectItems>;
-  readonly otherItems: Array<{ title?: string; items: Array<SelectItems> }>;
-  readonly addOption: (a: string) => void;
+  readonly otherItems?: Array<{ title?: string; items: Array<SelectItems> }>;
+  readonly addOption?: (a: string) => void;
   readonly dropdownOpen: (b: boolean) => void;
 };
 
 export const DropdownMenu: FC<DropdownMenuProps> = ({
   open,
-  isReadOnly,
+  isReadOnly = false,
   items,
-  otherItems,
-  addOption,
+  otherItems = [],
+  addOption = noop,
   onExecute,
   dropdownOpen,
   onEditOption,
