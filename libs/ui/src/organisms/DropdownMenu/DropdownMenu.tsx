@@ -3,6 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { nanoid } from 'nanoid';
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
+import * as Popover from '@radix-ui/react-popover';
 import { EditItemsOptions, SelectItems } from '../../atoms';
 import { Plus } from '../../icons';
 import { DropdownOption } from '../../molecules';
@@ -14,19 +15,15 @@ const styles = css({
   flexDirection: 'column',
   alignItems: 'flex-start',
   overflowX: 'hidden',
-  top: '50px',
-  left: 0,
-  userSelect: 'none',
-
+  marginTop: '8px',
   backgroundColor: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '12px',
   boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
-  position: 'absolute',
   width: '100%',
   maxWidth: '244px',
+  minWidth: '244px',
   boxSizing: 'border-box',
-  zIndex: 3,
 });
 
 const mainStyles = css({
@@ -70,23 +67,25 @@ const hotKeyStyle = css({
 
 type DropdownMenuProps = EditItemsOptions & {
   readonly open: boolean;
-  readonly isReadOnly?: boolean;
+  readonly setOpen: (a: boolean) => void;
+  readonly isReadOnly: boolean;
   readonly items: Array<SelectItems>;
-  readonly otherItems?: Array<{ title?: string; items: Array<SelectItems> }>;
-  readonly addOption?: (a: string) => void;
-  readonly dropdownOpen: (b: boolean) => void;
+  readonly otherItems: Array<{ title?: string; items: Array<SelectItems> }>;
+  readonly addOption: (a: string) => void;
+  readonly children: JSX.Element;
 };
 
 export const DropdownMenu: FC<DropdownMenuProps> = ({
   open,
-  isReadOnly = false,
+  setOpen,
+  isReadOnly,
   items,
   otherItems = [],
   addOption = noop,
   onExecute,
-  dropdownOpen,
   onEditOption,
   onRemoveOption,
+  children,
 }) => {
   const ref = useRef<HTMLInputElement>(null);
 
@@ -101,6 +100,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   // Enter press when user is adding new option
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
+      if (!open) return;
       switch (true) {
         case event.key === 'ArrowDown' && !event.shiftKey:
           setFocusedIndex(
@@ -123,20 +123,25 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
             event.stopPropagation();
           }
           break;
-        case event.key === 'Enter' && !showInput:
-          onExecute(items[focusedIndex].item);
+        case event.key === 'Enter' && !showInput: {
+          const item = items[focusedIndex];
+          if (item) {
+            onExecute(item.item);
+          }
           break;
+        }
         case event.key === 'Escape':
-          dropdownOpen(false);
+          setOpen(false);
       }
     },
     [
+      open,
       addOption,
       inputValue,
       items,
       focusedIndex,
       showInput,
-      dropdownOpen,
+      setOpen,
       onExecute,
     ]
   );
@@ -155,69 +160,72 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
     }
   }, [error, inputValue, items]);
 
-  if (!open) return null;
-
   return (
-    <div css={styles}>
-      <div css={mainStyles}>
-        {otherItems.length > 0 &&
-          otherItems.map((group) => (
-            <DropdownMenuGroup
-              key={nanoid()}
-              items={group.items}
-              onExecute={onExecute}
-              title={group.title}
-              onEditOption={onEditOption}
-              onRemoveOption={onRemoveOption}
-            />
-          ))}
-        {items.length > 0 && (
-          <DropdownMenuGroup
-            key={nanoid()}
-            items={items}
-            onExecute={onExecute}
-            title="Variables"
-            onEditOption={onEditOption}
-            onRemoveOption={onRemoveOption}
-            isEditingAllowed={!isReadOnly}
-          />
-        )}
-        {!isReadOnly && showInput && (
-          <DropdownOption
-            value={inputValue}
-            setValue={setInputValue}
-            error={error}
-          />
-        )}
-      </div>
+    <Popover.Root open={open}>
+      <Popover.Trigger css={{ width: '100%' }}>{children}</Popover.Trigger>
+      <Popover.Content>
+        <div css={styles}>
+          <div css={mainStyles}>
+            {otherItems.length > 0 &&
+              otherItems.map((group) => (
+                <DropdownMenuGroup
+                  key={nanoid()}
+                  items={group.items}
+                  onExecute={onExecute}
+                  title={group.title}
+                  onEditOption={onEditOption}
+                  onRemoveOption={onRemoveOption}
+                />
+              ))}
+            {items.length > 0 && (
+              <DropdownMenuGroup
+                key={nanoid()}
+                items={items}
+                onExecute={onExecute}
+                title="Variables"
+                onEditOption={onEditOption}
+                onRemoveOption={onRemoveOption}
+                isEditingAllowed={!isReadOnly}
+              />
+            )}
+            {!isReadOnly && showInput && (
+              <DropdownOption
+                value={inputValue}
+                setValue={setInputValue}
+                error={error}
+              />
+            )}
+          </div>
 
-      {!isReadOnly && (
-        <div
-          css={footerStyles}
-          onClick={() => {
-            if (addingNew) {
-              addOption(inputValue);
-              setInputValue('');
-              setAddingNew(false);
-            } else {
-              setAddingNew(true);
-            }
-          }}
-        >
-          {addingNew ? (
-            <>
-              Press <span css={hotKeyStyle}>Enter</span> to save
-            </>
-          ) : (
-            <>
-              <div css={{ width: 16, height: 16 }}>
-                <Plus />
-              </div>
-              Add new
-            </>
+          {!isReadOnly && (
+            <div
+              css={footerStyles}
+              onClick={() => {
+                if (addingNew) {
+                  addOption(inputValue);
+                  setInputValue('');
+                  setAddingNew(false);
+                } else {
+                  setAddingNew(true);
+                }
+              }}
+            >
+              {addingNew ? (
+                <>
+                  Press <span css={hotKeyStyle}>Enter</span> to save
+                </>
+              ) : (
+                <>
+                  <div css={{ width: 16, height: 16 }}>
+                    <Plus />
+                  </div>
+                  Add new
+                </>
+              )}
+            </div>
           )}
         </div>
-      )}
-    </div>
+      </Popover.Content>
+    </Popover.Root>
   );
 };
