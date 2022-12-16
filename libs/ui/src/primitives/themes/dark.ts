@@ -23,6 +23,7 @@ import {
   orange600,
   orange700,
   purple200,
+  purple500,
   purple600,
   purple700,
   purple800,
@@ -71,9 +72,10 @@ export const theme: CssVariables = {
   offColor: grey600.hex,
   spoilerColor: offWhite.hex,
 
-  highlightColor: purple800.hex,
-  strongHighlightColor: purple700.hex,
-  strongerHighlightColor: purple600.hex,
+  highlightColor: purple800.rgb,
+  strongHighlightColor: purple700.rgb,
+  strongerHighlightColor: purple600.rgb,
+  evenStrongerHighlightColor: purple500.rgb,
 
   weakerTextColor: grey300.hex,
   weakTextColor: grey200.hex,

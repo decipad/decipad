@@ -65,9 +65,10 @@ export const theme: CssVariables = {
   offColor: offWhite.hex,
   spoilerColor: offBlack.hex,
 
-  highlightColor: grey100.hex,
-  strongHighlightColor: grey200.hex,
-  strongerHighlightColor: grey300.hex,
+  highlightColor: grey100.rgb,
+  strongHighlightColor: grey200.rgb,
+  strongerHighlightColor: grey300.rgb,
+  evenStrongerHighlightColor: grey400.rgb,
 
   weakerTextColor: grey400.hex,
   weakTextColor: grey500.hex,
