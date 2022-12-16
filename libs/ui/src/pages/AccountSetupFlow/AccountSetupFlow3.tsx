@@ -100,7 +100,7 @@ const stepStyles = css(
   p12Medium,
   setCssVar('currentTextColor', cssVar('weakerTextColor')),
   {
-    flexGrow: 3,
+    flexGrow: 100,
     display: 'flex',
     justifyContent: 'end',
   }

@@ -1,23 +1,27 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { cssVar, transparency, white } from '../../primitives';
+import { cssVar, smallScreenQuery } from '../../primitives';
 
 const styles = css({
   display: 'grid',
-  gridTemplateColumns: '430px 590px',
+  gridTemplateColumns: '430px 1fr',
 
   border: `1px solid ${cssVar('strongerHighlightColor')}`,
   borderRadius: '32px',
 
   height: '552px',
-  width: '1020px',
-  maxWidth: '100%',
+  width: '100%',
+  maxWidth: '1020px',
 
   overflow: 'hidden',
 
-  background: `linear-gradient(5.43deg, ${cssVar('backgroundColor')} 31.4%, ${
-    transparency(white, 0).rgba
-  } 107.35%)`,
+  // background: `linear-gradient(5.43deg, ${cssVar('backgroundColor')} 31.4%, ${
+  //   transparency(white, 0).rgba
+  // } 107.35%)`,
+
+  [smallScreenQuery]: {
+    gridTemplateColumns: '1fr',
+  },
 });
 
 const leftSideStyles = css({
@@ -25,6 +29,10 @@ const leftSideStyles = css({
 });
 const rightSideStyles = css({
   background: cssVar('highlightColor'),
+
+  [smallScreenQuery]: {
+    display: 'none',
+  },
 });
 
 interface AccountSetupProps {
