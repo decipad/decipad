@@ -3,6 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import md5 from 'md5';
 import Gravatar from 'react-gravatar';
+import { isEmpty } from 'lodash';
 import { Button, TextareaField } from '../../atoms';
 import {
   h1,
@@ -13,10 +14,12 @@ import {
   blue400,
   p10Regular,
   purple300,
+  p14Medium,
+  p14Regular,
 } from '../../primitives';
 import { AccountSetup } from '../../templates';
 import model3 from './model3.png';
-import authorInfo from './author_info.png';
+import { Date, Sheet } from '../../icons';
 
 const leftStyles = css({
   display: 'flex',
@@ -107,22 +110,120 @@ const stepStyles = css(
 );
 
 const rightStyles = css({
+  position: 'relative',
+
   height: '100%',
   width: '100%',
-  background: `no-repeat center/70% url('${authorInfo}'), no-repeat bottom right/80% url('${model3}')`,
+  background: `no-repeat bottom right/80% url('${model3}')`,
+});
+
+const backCardStyles = css({
+  position: 'absolute',
+  top: '176px',
+  left: '10%',
+
+  borderRadius: '16px',
+  padding: '16px',
+  height: '146px',
+  width: '100%',
+  maxWidth: '375px',
+
+  display: 'flex',
+  flexDirection: 'column',
+
+  background: cssVar('highlightColor'),
+});
+
+const nameStyles = css(
+  p14Medium,
+  setCssVar('currentTextColor', cssVar('strongTextColor'))
+);
+
+const usernameStyles = css(
+  p14Regular,
+  setCssVar('currentTextColor', cssVar('weakTextColor'))
+);
+
+const backCardAvatarStyles = css({
+  flexGrow: 100,
+  display: 'flex',
+  alignItems: 'end',
+});
+
+const frontCardStyles = css({
+  position: 'absolute',
+  top: '226px',
+  left: '45%',
+
+  borderRadius: '16px',
+  padding: '16px',
+  height: '186px',
+  width: '100%',
+  maxWidth: '269px',
+
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
+
+  background: cssVar('highlightColor'),
+});
+
+const descriptionStyles = css(
+  p14Regular,
+  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  {
+    border: `1px dashed ${cssVar('weakerTextColor')}`,
+    borderRadius: '8px',
+    padding: '8px 12px',
+    minHeight: '80px',
+  }
+);
+
+const placeholderStyles = css(
+  descriptionStyles,
+  setCssVar('currentTextColor', cssVar('weakerTextColor'))
+);
+
+const frontCardBottomStyles = css(
+  p14Regular,
+  setCssVar('currentTextColor', cssVar('normalTextColor')),
+  {
+    display: 'flex',
+    gap: '8px',
+  }
+);
+
+const iconWrapperStyles = css({
+  display: 'flex',
+  height: '16px',
+  width: '16px',
 });
 
 interface AccountSetupFlow2Props {
   email: string;
+  name?: string;
+  username?: string;
   description?: string;
   onChangeDescription?: (newDescription: string) => void;
 }
 
 export const AccountSetupFlow3 = ({
   email,
+  name = 'Your Name',
+  username = '@username',
   description = '',
   onChangeDescription = noop,
 }: AccountSetupFlow2Props) => {
+  const placeholder = 'Share something about yourself';
+  const avatar = (
+    <div css={avatarStyles} data-letter={email[0].toUpperCase()}>
+      <Gravatar
+        css={gravatarStyles}
+        md5={md5(email, { encoding: 'binary' })}
+        default={'blank'}
+      />
+    </div>
+  );
   return (
     <AccountSetup
       left={
@@ -141,13 +242,7 @@ export const AccountSetupFlow3 = ({
               </a>
               , we'll take your image from there, or you can upload it here
             </p>
-            <div css={avatarStyles} data-letter={email[0].toUpperCase()}>
-              <Gravatar
-                css={gravatarStyles}
-                md5={md5(email, { encoding: 'binary' })}
-                default={'blank'}
-              />
-            </div>
+            {avatar}
           </div>
           <div css={compactGroupStyles}>
             <label css={inputStyles}>
@@ -155,7 +250,7 @@ export const AccountSetupFlow3 = ({
               <TextareaField
                 onChange={onChangeDescription}
                 value={description}
-                placeholder="Share something about yourself"
+                placeholder={placeholder}
               />
             </label>
             <p css={termsAndPrivacyStyles}>
@@ -186,7 +281,35 @@ export const AccountSetupFlow3 = ({
           </div>
         </div>
       }
-      right={<div css={rightStyles}></div>}
+      right={
+        <div css={rightStyles}>
+          <div css={backCardStyles}>
+            <p css={nameStyles}>Data story by: {name}</p>
+            <p css={usernameStyles}>{username}</p>
+            <div css={backCardAvatarStyles}>{avatar}</div>
+          </div>
+          <div css={frontCardStyles}>
+            <p css={nameStyles}>About author</p>
+            <div
+              css={isEmpty(description) ? placeholderStyles : descriptionStyles}
+            >
+              {isEmpty(description) ? placeholder : description}
+            </div>
+            <div css={frontCardBottomStyles}>
+              <span css={iconWrapperStyles}>
+                <Sheet />
+              </span>{' '}
+              Your published notebooks
+            </div>
+            <div css={frontCardBottomStyles}>
+              <span css={iconWrapperStyles}>
+                <Date />
+              </span>{' '}
+              Member since today 🎉
+            </div>
+          </div>
+        </div>
+      }
     />
   );
 };
