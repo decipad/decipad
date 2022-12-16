@@ -45,7 +45,7 @@ const dataViewColumnHeaderStyles = css({
     position: 'absolute',
     top: 0,
   },
-  borderBottom: '1px solid red',
+  borderBottom: '1px solid',
   borderBottomColor: cssVar('evenStrongerHighlightColor'),
 });
 
