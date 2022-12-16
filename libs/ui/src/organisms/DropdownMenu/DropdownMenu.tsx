@@ -70,8 +70,8 @@ type DropdownMenuProps = EditItemsOptions & {
   readonly setOpen: (a: boolean) => void;
   readonly isReadOnly: boolean;
   readonly items: Array<SelectItems>;
-  readonly otherItems: Array<{ title?: string; items: Array<SelectItems> }>;
-  readonly addOption: (a: string) => void;
+  readonly otherItems?: Array<{ title?: string; items: Array<SelectItems> }>;
+  readonly addOption?: (a: string) => void;
   readonly children: JSX.Element;
 };
 

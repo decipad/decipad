@@ -1,6 +1,5 @@
 import { FC, ReactNode, useState } from 'react';
 import { CellValueType } from '@decipad/editor-types';
-import { useActiveElement } from '@decipad/react-utils';
 import { DropdownMenu } from '../../organisms';
 
 export interface DropdownEditorPros {
@@ -22,24 +21,24 @@ export const DropdownEditor: FC<DropdownEditorPros> = ({
 
   const [open, setOpen] = useState(false);
 
-  const ref = useActiveElement(() => {
-    setOpen(false);
-  });
-
   return (
-    <div contentEditable={false} onClick={() => setOpen(!open)} ref={ref}>
+    <div contentEditable={false}>
       <DropdownMenu
         open={open}
         isReadOnly={true}
-        dropdownOpen={setOpen}
+        setOpen={setOpen}
         items={type.options.map((v) => ({
           item: v,
         }))}
         onExecute={(i) => {
           onChangeValue(i);
+          setOpen(false);
         }}
-      />
-      {children}
+      >
+        <div onClick={() => setOpen(!open)} css={{ textAlign: 'left' }}>
+          {children}
+        </div>
+      </DropdownMenu>
     </div>
   );
 };
