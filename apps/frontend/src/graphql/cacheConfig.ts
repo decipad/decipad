@@ -102,6 +102,9 @@ export const graphCacheConfig: GraphCacheConfig = {
       updateSectionInWorkspace: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Section', id: args.sectionId });
       },
+      addNotebookToSection: (_result, args, cache) => {
+        cache.invalidate({ __typename: 'Section', id: args.sectionId });
+      },
       removeSectionFromWorkspace: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Section', id: args.sectionId });
       },

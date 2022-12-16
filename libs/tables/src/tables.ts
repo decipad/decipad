@@ -211,21 +211,6 @@ function enhance(
       .then((data) => data.Responses?.[realTableName] ?? []);
   };
 
-  table.batchDelete = async function removeFromRelationship(
-    key: string,
-    id: string
-  ) {
-    const query = {
-      RequestItems: {
-        [realTableName]: { DeleteRequest: key },
-      },
-    };
-    return db
-      .batchWrite(query)
-      .promise()
-      .then((data) => data.$response);
-  };
-
   return table;
 }
 

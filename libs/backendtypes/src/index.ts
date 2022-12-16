@@ -129,6 +129,7 @@ export type PadInput = {
   name: string;
   icon?: string;
   status?: string;
+  section_id?: string;
   archived?: boolean;
 };
 
@@ -308,6 +309,7 @@ export interface PadRecord extends TableRecordBase {
   isPublic?: boolean;
   icon?: string;
   createdAt: number;
+  section_id?: string;
   archived?: boolean;
 }
 
@@ -318,7 +320,7 @@ export interface SectionRecord extends TableRecordBase {
   createdAt: number;
 }
 
-export interface SectionPadRecord extends TableRecordBase {
+export interface SectionPadRecord {
   pad_id: ID;
   section_id: ID;
 }
@@ -489,7 +491,6 @@ export interface EnhancedDataTable<T extends TableRecordBase>
   extends DataTable<T> {
   create(doc: T): Promise<void>;
   batchGet(ids: string[]): Promise<T[]>;
-  batchDelete(key: string, id: string): Promise<T[]>;
 }
 
 export interface EnhancedDataTables {
@@ -499,7 +500,6 @@ export interface EnhancedDataTables {
   workspaces: EnhancedDataTable<WorkspaceRecord>;
   pads: EnhancedDataTable<PadRecord>;
   sections: EnhancedDataTable<SectionRecord>;
-  sectionpads: EnhancedDataTable<SectionPadRecord>;
   workspaceroles: EnhancedDataTable<RoleRecord>;
   invites: EnhancedDataTable<InviteRecord>;
   futurefileattachments: EnhancedDataTable<FutureFileAttachmentRecord>;

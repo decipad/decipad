@@ -414,6 +414,7 @@ export type Pad = {
   myPermissionType?: Maybe<PermissionType>;
   name: Scalars['String'];
   padConnectionParams: PadConnectionParams;
+  section?: Maybe<Section>;
   snapshots: Array<PadSnapshot>;
   status?: Maybe<Scalars['String']>;
   tags: Array<Scalars['String']>;
@@ -444,6 +445,7 @@ export type PadInput = {
   archived?: InputMaybe<Scalars['Boolean']>;
   icon?: InputMaybe<Scalars['String']>;
   name?: InputMaybe<Scalars['String']>;
+  section_id?: InputMaybe<Scalars['String']>;
   status?: InputMaybe<Scalars['String']>;
   tags?: InputMaybe<Array<Scalars['String']>>;
 };
@@ -1462,6 +1464,7 @@ export type GraphCacheResolvers = {
     myPermissionType?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, PermissionType | string>,
     name?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['String'] | string>,
     padConnectionParams?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, WithTypename<PadConnectionParams> | string>,
+    section?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, WithTypename<Section> | string>,
     snapshots?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Array<WithTypename<PadSnapshot> | string>>,
     status?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['String'] | string>,
     tags?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Array<Scalars['String'] | string>>,

@@ -6,6 +6,7 @@ import {
   PageInput,
   RoleRecord,
   Section,
+  SectionRecord,
   User,
   WorkspaceRecord,
 } from '@decipad/backendtypes';
@@ -51,6 +52,7 @@ const padResource = Resource({
     status: pad.status,
     archived: pad.archived,
     workspace_id: workspaceId,
+    section_id: pad.section_id,
     createdAt: timestamp(),
   }),
 
@@ -111,21 +113,17 @@ const resolvers = {
       const resource = `/workspaces/${opts.workspaceId}`;
       await isAuthenticatedAndAuthorized(resource, context, 'WRITE');
 
+      const notebook = opts.pad;
+
+      if (opts.sectionId) {
+        notebook.section_id = opts.sectionId;
+      }
+
       const newPad = await padResource.create(
         _,
-        { workspaceId: opts.workspaceId, pad: opts.pad },
+        { workspaceId: opts.workspaceId, pad: notebook },
         context
       );
-
-      const data = await tables();
-      if (opts.sectionId) {
-        const sectionPad = {
-          id: nanoid(),
-          section_id: opts.sectionId,
-          pad_id: newPad.id,
-        };
-        await data.sectionpads.put(sectionPad);
-      }
 
       return newPad;
     },
@@ -189,6 +187,14 @@ const resolvers = {
       return data.workspaces.get({ id: pad.workspace_id });
     },
 
+    async section(pad: PadRecord): Promise<SectionRecord | undefined> {
+      if (!pad.section_id) {
+        return;
+      }
+      const data = await tables();
+      return data.sections.get({ id: pad.section_id });
+    },
+
     async padConnectionParams(
       pad: PadRecord,
       __: unknown,
@@ -241,10 +247,7 @@ const resolvers = {
         },
       };
 
-      const padIds = (await data.sectionpads.query(query)).Items.map(
-        (e) => e.pad_id
-      );
-
+      const padIds = (await data.pads.query(query)).Items.map((e) => e.id);
       return data.pads.batchGet(padIds);
     },
   },

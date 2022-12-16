@@ -8,6 +8,7 @@ import {
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
 import { byAsc } from '@decipad/utils';
+import Boom from '@hapi/boom';
 import assert from 'assert';
 import { nanoid } from 'nanoid';
 import { isAuthenticatedAndAuthorized, requireUser } from '../authorization';
@@ -43,12 +44,34 @@ const resolvers = {
       await isAuthenticatedAndAuthorized(resource, context, 'WRITE');
 
       const data = await tables();
-      // await data.sectionpads.batchDelete('pad_id', notebookId);
-      await data.sectionpads.put({
-        id: nanoid(),
-        pad_id: notebookId,
+
+      const pad = await data.pads.get({ id: notebookId });
+
+      if (!pad) {
+        throw Boom.notFound('Notebook does not exist');
+      }
+
+      const section = await data.sections.get({ id: sectionId });
+
+      if (!section) {
+        throw Boom.notFound('Section does not exist');
+      }
+
+      const workspaceResource = `/workspaces/${section.workspace_id}`;
+      await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
+
+      if (section.workspace_id !== pad.workspace_id) {
+        throw Boom.badRequest(
+          'Section and notebook are not in the same workspace'
+        );
+      }
+
+      const toUpdate = {
+        ...pad,
         section_id: sectionId,
-      });
+      };
+
+      await data.pads.put(toUpdate);
     },
 
     async removeSectionFromWorkspace(

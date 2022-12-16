@@ -6,6 +6,7 @@ export default gql`
     icon: String
     status: String
     archived: Boolean
+    section_id: String
     tags: [String!]
   }
 
@@ -36,6 +37,7 @@ export default gql`
     icon: String
     status: String
     archived: Boolean
+    section: Section
     padConnectionParams: PadConnectionParams!
     initialState: String
     snapshots: [PadSnapshot!]!
