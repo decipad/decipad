@@ -202,16 +202,9 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
 
   return (
     <div {...attributes} contentEditable={false} id={element.id} ref={ref}>
-      <WidgetDisplay
-        allowOpen={true}
-        openMenu={dropdownOpen}
-        setOpenMenu={setDropdownOpen}
-        readOnly={readOnly}
-      >
-        {children}
-      </WidgetDisplay>
       <DropdownMenu
         open={dropdownOpen}
+        setOpen={setDropdownOpen}
         isReadOnly={readOnly}
         items={!element.smartSelection ? dropdownIds : []}
         otherItems={element.smartSelection ? otherItems : []}
@@ -220,7 +213,16 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         onEditOption={onEditOption}
         onExecute={onExecute}
         dropdownOpen={setDropdownOpen}
-      />
+      >
+        <WidgetDisplay
+          allowOpen={true}
+          openMenu={dropdownOpen}
+          setOpenMenu={setDropdownOpen}
+          readOnly={readOnly}
+        >
+          {children}
+        </WidgetDisplay>
+      </DropdownMenu>
     </div>
   );
 };
