@@ -14,7 +14,7 @@ const styles = css({
   flexDirection: 'column',
   alignItems: 'flex-start',
   overflowX: 'hidden',
-
+  marginTop: '8px',
   backgroundColor: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '12px',
@@ -71,7 +71,6 @@ type DropdownMenuProps = EditItemsOptions & {
   readonly items: Array<SelectItems>;
   readonly otherItems: Array<{ title?: string; items: Array<SelectItems> }>;
   readonly addOption: (a: string) => void;
-  readonly dropdownOpen: (b: boolean) => void;
   readonly children: JSX.Element;
 };
 
@@ -83,7 +82,6 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   otherItems,
   addOption,
   onExecute,
-  dropdownOpen,
   onEditOption,
   onRemoveOption,
   children,
@@ -132,7 +130,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           break;
         }
         case event.key === 'Escape':
-          dropdownOpen(false);
+          setOpen(false);
       }
     },
     [
@@ -142,7 +140,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
       items,
       focusedIndex,
       showInput,
-      dropdownOpen,
+      setOpen,
       onExecute,
     ]
   );
@@ -162,7 +160,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   }, [error, inputValue, items]);
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root open={open}>
       <Popover.Trigger css={{ width: '100%' }}>{children}</Popover.Trigger>
       <Popover.Content>
         <div css={styles}>
