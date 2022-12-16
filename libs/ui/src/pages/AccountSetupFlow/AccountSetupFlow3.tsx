@@ -122,6 +122,7 @@ const backCardStyles = css({
   top: '176px',
   left: '10%',
 
+  border: `1px solid ${cssVar('strongerHighlightColor')}`,
   borderRadius: '16px',
   padding: '16px',
   height: '146px',
@@ -155,6 +156,7 @@ const frontCardStyles = css({
   top: '226px',
   left: '45%',
 
+  border: `1px solid ${cssVar('strongerHighlightColor')}`,
   borderRadius: '16px',
   padding: '16px',
   height: '186px',
