@@ -98,7 +98,7 @@ export const WorkspaceNavigation = ({
     initialQS
   );
   const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR');
-  const filtersEnabled = isFlagEnabled('DASHBOARD_FILTERS');
+  const filtersEnabled = isFlagEnabled('DASHBOARD_FILTERS') && false;
 
   const [sectionStore, setSectionStore] = useState({
     name: 'My Section',
@@ -128,7 +128,7 @@ export const WorkspaceNavigation = ({
           isActive={!notebookQS.archived}
           icon={<Folder />}
         >
-          <span css={itemTextStyles}>All Notebooks</span>
+          <span css={itemTextStyles}>My Notebooks</span>
         </NavigationItem>
         <NavigationItem
           key={'archive-3'}

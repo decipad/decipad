@@ -3,8 +3,9 @@ import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import format from 'date-fns/format';
-import { FC, useState } from 'react';
-import { useDrag } from 'react-dnd';
+import { FC, useEffect, useState } from 'react';
+import { useDrag, useDragLayer, XYCoord } from 'react-dnd';
+import { getEmptyImage } from 'react-dnd-html5-backend';
 import {
   ColorStatusCircle,
   Divider,
@@ -29,9 +30,82 @@ import { mainIconButtonStyles } from '../../styles/buttons';
 import {
   Anchor,
   AvailableSwatchColor,
+  colorSwatches,
   DNDItemTypes,
   UserIconKey,
 } from '../../utils';
+
+function CustomDragLayer() {
+  const {
+    itemType,
+    isDragging,
+    item,
+    initialOffset,
+    mousePosition,
+    currentOffset,
+  } = useDragLayer((monitor) => ({
+    item: monitor.getItem(),
+    itemType: monitor.getItemType(),
+    initialOffset: monitor.getInitialSourceClientOffset(),
+    currentOffset: monitor.getInitialClientOffset(),
+    mousePosition: monitor.getDifferenceFromInitialOffset(),
+    isDragging: monitor.isDragging(),
+  }));
+
+  const renderItem = () => {
+    const color = colorSwatches[item.color as AvailableSwatchColor].base;
+    const Icon = icons[item.icon as UserIconKey];
+    switch (itemType) {
+      case DNDItemTypes.ICON:
+        return (
+          <div
+            style={{
+              ...setCssVar('currentTextColor', cssVar('iconColorDark')),
+              backgroundColor: color.hex,
+              color: cssVar('currentTextColor'),
+              padding: 6,
+              borderRadius: 6,
+              display: 'inline-flex',
+              gap: 4,
+            }}
+          >
+            <span
+              css={{
+                height: 16,
+                width: 16,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Icon />
+            </span>
+            <span css={{ alignItems: 'center', justifyContent: 'center' }}>
+              {item.title}
+            </span>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  if (!isDragging) {
+    return null;
+  }
+
+  return (
+    <div
+      css={getDragLayerStyles(
+        initialOffset,
+        currentOffset,
+        mousePosition,
+        isDragging
+      )}
+    >
+      {renderItem()}
+    </div>
+  );
+}
 
 type NotebookListItemProps = {
   readonly id: string;
@@ -56,6 +130,9 @@ type NotebookListItemProps = {
 
 interface DropResult {
   id: string;
+  title: string;
+  icon: UserIconKey;
+  color: AvailableSwatchColor;
 }
 
 export const NotebookListItem = ({
@@ -79,9 +156,9 @@ export const NotebookListItem = ({
 }: NotebookListItemProps): ReturnType<FC> => {
   const href = notebooks({}).notebook({ notebook: { id, name } }).$;
   const [feStatus, setFeStatus] = useState<TColorStatus>(status);
-  const [{ isDragging }, drag] = useDrag(() => ({
+  const [{ isDragging }, drag, preview] = useDrag(() => ({
     type: DNDItemTypes.ICON,
-    item: { id },
+    item: { id, title: name, icon, color: iconColor },
     end: (item, monitor) => {
       const dropResult = monitor.getDropResult<DropResult>();
       if (item && dropResult) {
@@ -94,10 +171,16 @@ export const NotebookListItem = ({
     }),
   }));
 
+  useEffect(() => {
+    preview(getEmptyImage(), { captureDraggingState: true });
+  }, [preview]);
+
   return (
     <>
+      {isDragging ? <CustomDragLayer /> : null}
       <div
         ref={drag}
+        className="dragitem"
         css={[wrapperStyles, isDragging && notebookIconGrabbingStyles]}
       >
         <Anchor href={href} css={anchorStyles}>
@@ -315,3 +398,34 @@ const creationDateStyles = css(p12Medium, {
 const notebookIconGrabbingStyles = css({
   cursor: 'grabbing',
 });
+
+function getDragLayerStyles(
+  initialOffset: XYCoord | null,
+  currentOffset: XYCoord | null,
+  mousePosition: XYCoord | null,
+  isDragging: boolean
+) {
+  if (!initialOffset || !currentOffset || !mousePosition) {
+    return {
+      display: 'none',
+    };
+  }
+
+  const { x, y } = mousePosition;
+  const { x: iX, y: iY } = initialOffset;
+  const { x: jX, y: jY } = currentOffset;
+  const xDelta = Math.round(jX - iX + x);
+  const yDelta = Math.round(jY - iY + y);
+  const trailingBy = 5;
+  const transform = `translate3d(${xDelta + trailingBy}px, ${
+    yDelta + trailingBy
+  }px, 0)`;
+  return css({
+    transform,
+    position: 'fixed',
+    opacity: isDragging ? 1 : 0,
+    height: isDragging ? '' : 0,
+    WebkitTransform: transform,
+    zIndex: '10',
+  });
+}
