@@ -64,7 +64,7 @@ export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
     return null;
   }
 
-  const groupIsCollapsed = !expandedGroups.includes(groupId);
+  const groupIsExpanded = !collapsible || expandedGroups.includes(groupId);
 
   const resultWrapperStyles = css({
     display: 'inline-flex',
@@ -82,7 +82,7 @@ export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
     <DataViewTableHeader
       hover={hover}
       rowSpan={rowSpan}
-      colSpan={groupIsCollapsed ? 1 : colSpan}
+      colSpan={groupIsExpanded ? colSpan : 1}
       onHover={onHover}
       alignRight={alignRight}
       global={global}
@@ -95,7 +95,7 @@ export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
             type={type}
           />
           <span css={iconStyles}>
-            {groupIsCollapsed ? <Folder /> : <FolderOpen />}
+            {groupIsExpanded ? <FolderOpen /> : <Folder />}
           </span>
         </div>
       ) : (
