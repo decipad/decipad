@@ -15,10 +15,6 @@ export const DropdownEditor: FC<DropdownEditorPros> = ({
   onChangeValue,
   type,
 }) => {
-  if (type?.kind !== 'dropdown') {
-    throw new Error('Dropdown Editor should only handle type dropdown');
-  }
-
   const [open, setOpen] = useState(false);
 
   return (

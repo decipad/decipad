@@ -206,7 +206,12 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               <MenuItem
                 icon={<Calendar />}
                 onSelect={() =>
-                  onChangeColumnType({ kind: 'dropdown', name: d[0], options: d.slice(1) })
+                  onChangeColumnType({
+                    kind: 'anything',
+                    dropdown: true,
+                    name: d[0],
+                    options: d.slice(1),
+                  })
                 }
                 selected={false}
               >

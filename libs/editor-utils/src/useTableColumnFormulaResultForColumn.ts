@@ -35,6 +35,8 @@ function formulaResult$(
     }),
     map((table) => {
       let type = table.type.columnTypes.at(columnIndex);
+      console.log("Checking type");
+      console.log(type);
       let value: OneResult | undefined = table.value.at(columnIndex);
       if (value && rowIndex != null) {
         value = value[rowIndex];
@@ -88,7 +90,9 @@ export function useTableColumnFormulaResultForElement(
         computer.getBlockIdResult$.observe(tableContext.blockId),
         colIndex,
         rowIndex
-      ).subscribe(setResult);
+      ).subscribe((r) => {
+        setResult(r);
+      });
     } else {
       // When switching away from the "formula" type, remove the CodeResult element.
       setResult(null);

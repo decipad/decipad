@@ -120,10 +120,12 @@ export const CellEditor: FC<CellEditorProps> = ({
     [toggleOpened]
   );
 
-  const EditorComponent = useMemo(
-    () => (type && editorComponents[type.kind]) || DateEditor,
-    [type]
-  );
+  const EditorComponent = useMemo(() => {
+    if (type?.kind === 'anything' && type?.dropdown) {
+      return DropdownEditor;
+    }
+    return (type && editorComponents[type.kind]) || DateEditor;
+  }, [type]);
 
   return (
     <div ref={wrapperRef} onClick={onClick} className="mycelleditorwrapper">
