@@ -35,6 +35,7 @@ import {
   shareReplay,
   throttleTime,
 } from 'rxjs/operators';
+import { astToParseable } from './astToParseable';
 import { findNames } from '../autocomplete/findNames';
 import { computeProgram } from '../compute/computeProgram';
 import { getExprRef, makeNamesFromIds } from '../exprRefs';
@@ -91,6 +92,10 @@ export class Computer {
   constructor({ requestDebounceMs = 100 }: Partial<ComputerOpts> = {}) {
     this.requestDebounceMs = requestDebounceMs;
     this.wireRequestsToResults();
+  }
+
+  public pushCompute(req: ComputeRequest): void {
+    this.computeRequests.next(req);
   }
 
   private wireRequestsToResults() {
@@ -162,7 +167,7 @@ export class Computer {
     return blockId ? results.blockResults[blockId] : undefined;
   });
 
-  getDefinedSymbolInBlock(blockId: string): string | undefined {
+  getSymbolDefinedInBlock(blockId: string): string | undefined {
     const parsed = this.latestProgram.find((p) => p.id === blockId);
     if (parsed && parsed.type === 'identified-block') {
       const firstNode = parsed.block.args[0];
@@ -178,9 +183,22 @@ export class Computer {
     return undefined;
   }
 
-  getDefinedSymbolInBlock$ = listenerHelper(
+  getSymbolDefinedInBlock$ = listenerHelper(
     this.results,
-    (_, blockId: string) => this.getDefinedSymbolInBlock(blockId)
+    (_, blockId: string) => this.getSymbolDefinedInBlock(blockId)
+  );
+
+  getParseableTypeInBlock(blockId: string) {
+    const parsed = this.latestProgram.find((p) => p.id === blockId);
+    if (parsed && parsed.type === 'identified-block') {
+      return astToParseable(parsed.block.args[0]);
+    }
+    return null;
+  }
+
+  getParseableTypeInBlock$ = listenerHelper(
+    this.results,
+    (_, blockId: string) => this.getParseableTypeInBlock(blockId)
   );
 
   /**
@@ -188,7 +206,7 @@ export class Computer {
    */
   getNamesDefined(blockId?: string): AutocompleteName[] {
     const program = getGoodBlocks(this.latestProgram);
-    const symbol = blockId && this.getDefinedSymbolInBlock(blockId);
+    const symbol = blockId && this.getSymbolDefinedInBlock(blockId);
     const toIgnore = new Set(this.automaticallyGeneratedNames);
     if (symbol) {
       toIgnore.add(symbol);
@@ -241,6 +259,33 @@ export class Computer {
       });
     }
   );
+
+  public getAllTables$ = listenerHelper(this.results, (results) => {
+    return Object.entries(results.blockResults).flatMap(([id, b]) => {
+      if (!b.result) return [];
+
+      if (b.result.type.kind === 'table') {
+        return { id, tableName: b.result.type.indexName || '' };
+      }
+      return [];
+    });
+  });
+
+  public getAllColumns$ = listenerHelper(this.results, (results) => {
+    return Object.values(results.blockResults).flatMap((b) => {
+      if (!b.result) return [];
+
+      if (b.result.type.kind === 'table') {
+        const tableName = b.result.type.indexName || '';
+        return b.result.type.columnNames.map((c, i) => ({
+          name: `${tableName}.${c}`,
+          colValues: (b.result as Result.Result<'table'>).value[i],
+          type: (b.result as Result.Result<'table'>).type.columnTypes[i],
+        }));
+      }
+      return [];
+    });
+  });
 
   expressionResultFromText$(decilang: string) {
     const exp = parseExpressionOrThrow(decilang);
@@ -384,10 +429,6 @@ export class Computer {
         };
       }
     }, true);
-  }
-
-  public pushCompute(req: ComputeRequest): void {
-    this.computeRequests.next(req);
   }
 
   public pushExternalDataUpdate(key: string, value: Result.Result): void {

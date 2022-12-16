@@ -23,6 +23,7 @@ export interface HeaderProps {
   onChangeCollapsedGroups: (collapsedGroups: string[]) => void;
   groupLength: number;
   index: number;
+  global?: boolean;
 }
 
 export interface SmartProps {
@@ -38,8 +39,13 @@ export interface SmartProps {
   colSpan?: number;
   onHover: (hover: boolean) => void;
   hover: boolean;
-  subproperties: { value: Result.Comparable; name: string }[];
+  subProperties: {
+    type: SerializedType;
+    value: Result.Comparable;
+    name: string;
+  }[];
   alignRight?: boolean;
+  global?: boolean;
 }
 
 export interface DataViewLayoutProps {
@@ -102,6 +108,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
             isBeforeFullWidthRow={
               table[index + 1] && table[index + 1].length === maxCols
             }
+            global={row.some((r) => r.global)}
           >
             {row.map((element, elementIndex) => (
               <DataViewDataGroupElement
