@@ -61,14 +61,12 @@ export default function DesktopWrapper(props) {
                           color: 'darkgray',
                           fontSize: '0.8em',
                           fontWeight: '400',
-                    }}> Fixes: {item.formattedDate}</time>
+                    }}> Polish: {item.formattedDate}</time>
                     </>
                   )}
                 </Link>
               </li>
             ))}
-
-            {console.log(props.sidebar)}
           </ul>
         </nav>
       </aside>
