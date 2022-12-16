@@ -19,8 +19,8 @@ interface DataViewTableHeaderProps {
   onHover: (hover: boolean) => void;
   hover: boolean;
   alignRight?: boolean;
-  collapsedGroups: string[] | undefined;
-  onChangeCollapsedGroups: (collapsedGroups: string[]) => void;
+  expandedGroups: string[] | undefined;
+  onChangeExpandedGroups: (collapsedGroups: string[]) => void;
   groupId: string;
   global?: boolean;
 }
@@ -33,8 +33,8 @@ export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
   onHover,
   hover,
   alignRight,
-  collapsedGroups = [],
-  onChangeCollapsedGroups,
+  expandedGroups = [],
+  onChangeExpandedGroups,
   groupId,
   collapsible,
   global,
@@ -44,24 +44,24 @@ export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
       e.stopPropagation();
       e.preventDefault();
 
-      const matchingGroupIndex = collapsedGroups.indexOf(groupId);
+      const matchingGroupIndex = expandedGroups.indexOf(groupId);
 
       if (matchingGroupIndex !== -1) {
-        return onChangeCollapsedGroups(
-          collapsedGroups.filter((id) => id !== groupId)
+        return onChangeExpandedGroups(
+          expandedGroups.filter((id) => id !== groupId)
         );
       }
 
-      return onChangeCollapsedGroups([...collapsedGroups, groupId]);
+      return onChangeExpandedGroups([...expandedGroups, groupId]);
     },
-    [collapsedGroups, groupId, onChangeCollapsedGroups]
+    [expandedGroups, groupId, onChangeExpandedGroups]
   );
 
   if (type == null || value == null) {
     return null;
   }
 
-  const groupIsCollapsed = collapsedGroups.includes(groupId);
+  const groupIsCollapsed = !expandedGroups.includes(groupId);
 
   const resultWrapperStyles = css({
     display: 'inline-flex',
