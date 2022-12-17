@@ -100,12 +100,12 @@ const makeIcons = (notebook: Notebook) => {
 };
 
 const filterPads = (query: NotebookQS) => (notebook: Notebook) => {
-  const { archived, published, status } = query;
+  const { archived, visibility, status } = query;
   return (
     (!archived ? notebook.archived !== true : true) &&
     (archived ? notebook.archived === true : true) &&
-    (published.includes('Public') ? notebook.isPublic === true : true) &&
-    (published.includes('Private') ? notebook.isPublic !== true : true) &&
+    (visibility.includes('public') ? notebook.isPublic === true : true) &&
+    (visibility.includes('private') ? notebook.isPublic !== true : true) &&
     (status.length > 0 && notebook.status
       ? status.includes(notebook.status)
       : true)

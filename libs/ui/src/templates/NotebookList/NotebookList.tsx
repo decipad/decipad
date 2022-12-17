@@ -97,7 +97,7 @@ export const NotebookList = ({
               onDismiss={onCTADismiss}
               canDismiss={notebooks.length > 5}
               onCreateNewNotebook={onCreateNotebook}
-              variant={page === 'published'}
+              variant={page === 'published'} //fixme: doesnt work
             />
           </Suspense>
         )}
@@ -108,7 +108,6 @@ export const NotebookList = ({
               paddingTop: '2px',
             }}
           >
-            <Heading css={listHeadingStyles}>Name</Heading>
             <ol className="notebookList">
               {notebooks.map(({ id, ...notebook }, i) => (
                 <li

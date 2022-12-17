@@ -119,12 +119,12 @@ export const WorkspaceNavigation = ({
       <NavigationList key={'workspace-nav-0'}>
         <NavigationItem
           key={'folder-0'}
-          onClick={() =>
+          onClick={() => {
             setNotebookQS(
-              { ...initialQS, ...notebookQS, ...{ archived: false } },
+              { ...initialQS, ...notebookQS, archived: false },
               { replace: true }
-            )
-          }
+            );
+          }}
           isActive={!notebookQS.archived}
           icon={<Folder />}
         >
@@ -155,15 +155,15 @@ export const WorkspaceNavigation = ({
                       ...initialQS,
                       ...notebookQS,
                       ...{
-                        published: notebookQS.published.includes('Private')
+                        published: notebookQS.visibility.includes('private')
                           ? [] // empty means both private and public
-                          : ['Private'],
+                          : ['private'],
                       },
                     },
                     { replace: true }
                   )
                 }
-                isActive={notebookQS.published.includes('Private')}
+                isActive={notebookQS.visibility.includes('private')}
               >
                 <span css={itemTextStyles}>Private</span>
               </NavigationItem>,
@@ -176,15 +176,15 @@ export const WorkspaceNavigation = ({
                       ...initialQS,
                       ...notebookQS,
                       ...{
-                        published: notebookQS.published.includes('Public')
+                        published: notebookQS.visibility.includes('public')
                           ? []
-                          : ['Public'],
+                          : ['public'],
                       },
                     },
                     { replace: true }
                   )
                 }
-                isActive={notebookQS.published.includes('Public')}
+                isActive={notebookQS.visibility.includes('public')}
               >
                 <span css={itemTextStyles}>Published</span>
               </NavigationItem>,
