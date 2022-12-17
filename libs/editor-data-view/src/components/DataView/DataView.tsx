@@ -47,6 +47,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     selectedAggregationTypes,
     onInsertColumn,
     availableColumns,
+    ungroupedColumns,
   } = useDataView({
     editor,
     element,
@@ -86,6 +87,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
               aggregationTypes={selectedAggregationTypes}
               expandedGroups={element.expandedGroups}
               onChangeExpandedGroups={saveExpandedGroups}
+              ungroupedColumns={ungroupedColumns}
             />
           )) ||
           null

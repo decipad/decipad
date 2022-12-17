@@ -10,7 +10,7 @@ import { css } from '@emotion/react';
 import { capitalize } from 'lodash';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
-import { Caret, Code, Trash } from '../../icons';
+import { Caret, Folder, Formula, Trash } from '../../icons';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { useMergedRef } from '../../hooks';
 import { cssVar } from '../../primitives';
@@ -22,6 +22,8 @@ export interface DataViewColumnHeaderProps {
   children?: ReactNode;
   selectedAggregation?: string;
   availableAggregations: Array<string>;
+  groupedByColumn: boolean;
+  onGroupByColumnChange: (groupByColumn: boolean) => void;
   onAggregationChange: (aggregation: string | undefined) => void;
   onDeleteColumn: (columnName: string) => void;
   connectDragSource?: ConnectDragSource;
@@ -91,8 +93,10 @@ export const DataViewColumnHeader = forwardRef<
     children,
     availableAggregations,
     selectedAggregation,
+    groupedByColumn,
     onAggregationChange,
     onDeleteColumn,
+    onGroupByColumnChange,
     connectDragSource,
     connectDropTarget,
     hoverDirection,
@@ -158,13 +162,12 @@ export const DataViewColumnHeader = forwardRef<
             </button>
           }
         >
-          <MenuItem onSelect={() => onDeleteColumn(name)} icon={<Trash />}>
-            Remove column
-          </MenuItem>
           {availableAggregations.length > 1 ? (
             <MenuList
               itemTrigger={
-                <TriggerMenuItem icon={<Code />}>Aggregate</TriggerMenuItem>
+                <TriggerMenuItem icon={<Formula />}>
+                  Aggregation
+                </TriggerMenuItem>
               }
             >
               <MenuItem
@@ -188,6 +191,15 @@ export const DataViewColumnHeader = forwardRef<
                 })}
             </MenuList>
           ) : null}
+          <MenuItem
+            onSelect={() => onGroupByColumnChange(!groupedByColumn)}
+            icon={<Folder />}
+          >
+            {groupedByColumn ? 'Group' : 'Do not group'} by this column
+          </MenuItem>
+          <MenuItem onSelect={() => onDeleteColumn(name)} icon={<Trash />}>
+            Remove column
+          </MenuItem>
         </MenuList>
 
         <div contentEditable={false}>{children}</div>

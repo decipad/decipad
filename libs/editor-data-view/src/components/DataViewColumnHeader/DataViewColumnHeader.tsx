@@ -56,6 +56,12 @@ export const DataViewColumnHeader: PlateComponent = ({
     'aggregation'
   );
 
+  const onGroupByColumnChange = useElementMutatorCallback(
+    editor,
+    element,
+    'ungrouped'
+  );
+
   const { onDeleteColumn } = useDataView({ editor, element: dataView });
 
   const handleColumnDelete = useCallback(() => {
@@ -71,7 +77,9 @@ export const DataViewColumnHeader: PlateComponent = ({
       attributes={attributes}
       selectedAggregation={element.aggregation}
       availableAggregations={availableAggregations}
+      groupedByColumn={!!element.ungrouped}
       onAggregationChange={onAggregationChange}
+      onGroupByColumnChange={onGroupByColumnChange}
       onDeleteColumn={handleColumnDelete}
       connectDragSource={connectDragSource}
       connectDragPreview={connectDragPreview}

@@ -18,6 +18,7 @@ export interface DataViewHeader extends BaseElement {
   cellType: SerializedType;
   aggregation?: 'average' | 'max' | 'median' | 'min' | 'span' | 'sum';
   name: string;
+  ungrouped?: boolean;
   children: [EmptyText];
 }
 

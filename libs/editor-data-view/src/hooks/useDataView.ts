@@ -39,6 +39,7 @@ interface UseDataViewReturnType {
   availableColumns: Columns | undefined;
   sortedColumns: Columns | undefined;
   selectedAggregationTypes: Array<AggregationKind | undefined>;
+  ungroupedColumns: string[];
 }
 
 const greaterOrEqualToZero = (n: number): boolean => n >= 0;
@@ -175,6 +176,26 @@ export const useDataView = ({
     )
   );
 
+  const ungroupedColumns: string[] = useEditorSelector((e) => {
+    const tablePath = findNodePath(e, element);
+    if (!tablePath) {
+      return [];
+    }
+
+    const columnRowEntry = findNode(e, {
+      at: tablePath,
+      match: matchNodeType(ELEMENT_DATA_VIEW_TR),
+    });
+    if (!columnRowEntry) {
+      return [];
+    }
+
+    const [columnRow] = columnRowEntry;
+    assertElementType(columnRow, ELEMENT_DATA_VIEW_TR);
+    const columnHeaders = columnRow.children;
+    return columnHeaders.filter((ch) => !!ch.ungrouped).map((ch) => ch.name);
+  });
+
   return {
     variableNames: tableNames,
     tableName,
@@ -185,5 +206,6 @@ export const useDataView = ({
     sortedColumns,
     availableColumns,
     selectedAggregationTypes,
+    ungroupedColumns,
   };
 };

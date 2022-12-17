@@ -55,6 +55,7 @@ export interface DataViewLayoutProps {
   types: SerializedType[];
   aggregationTypes: Array<AggregationKind | undefined>;
   expandedGroups: string[] | undefined;
+  ungroupedColumns: string[];
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
 }
 
