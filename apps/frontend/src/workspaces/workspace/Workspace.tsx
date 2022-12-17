@@ -313,7 +313,6 @@ const Workspace: FC = () => {
   const topBarWrapper = (
     <Frame Heading="h1" title={null} suspenseFallback={<TopbarPlaceholder />}>
       <Topbar
-        numberOfNotebooks={showNotebooks.length}
         onCreateNotebook={handleCreateNotebook}
         onPointerEnter={loadNotebooks}
       />

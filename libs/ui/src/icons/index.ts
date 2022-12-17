@@ -115,6 +115,7 @@ export { Quote } from './Quote/Quote';
 export { Refresh } from './Refresh/Refresh';
 export { Result } from './Result/Result';
 export { Rocket } from './Rocket/Rocket';
+export { Search } from './Search/Search';
 export { Server } from './Server/Server';
 export { Settings } from './Settings/Settings';
 export { Shapes } from './Shapes/Shapes';
