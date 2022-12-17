@@ -4,7 +4,9 @@ import {
   ELEMENT_CODE_LINE,
   MyEditor,
 } from '@decipad/editor-types';
+import { setSelection } from '@udecode/plate';
 import { createCodeLinePlugin } from './createCodeLinePlugin';
+import { codeLine } from '../NormalizeCodeBlock/testUtils';
 
 describe('withCodeLine', () => {
   let editor: MyEditor;
@@ -63,6 +65,38 @@ describe('withCodeLine', () => {
           path: [0, 0],
         },
       });
+    });
+  });
+
+  describe('when there is spaces at start', () => {
+    it('should remove these', () => {
+      editor.children = [
+        {
+          type: ELEMENT_CODE_LINE,
+          children: [{ text: '   \ncode' }],
+        },
+        {
+          type: 'paragraph',
+          children: [{ text: '' }],
+        },
+      ] as any;
+      editor.selection = {
+        anchor: { path: [0, 0], offset: 0 },
+        focus: { path: [0, 0], offset: 0 },
+      };
+
+      setSelection(editor, {
+        anchor: { path: [1, 0], offset: 0 },
+        focus: { path: [1, 0], offset: 0 },
+      });
+
+      expect(editor.children).toEqual([
+        codeLine('code'),
+        {
+          type: 'paragraph',
+          children: [{ text: '' }],
+        },
+      ]);
     });
   });
 });

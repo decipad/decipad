@@ -58,17 +58,17 @@ describe('in a code line', () => {
     });
   });
 
-  describe('when there is spaces at start', () => {
-    it('should remove these', () => {
+  describe('when there is no space before "="', () => {
+    it('should insert space', () => {
       editor.children = [
         {
           type: ELEMENT_CODE_LINE,
-          children: [{ text: '   \ncode' }],
+          children: [{ text: 'a=' }],
         },
       ];
 
       normalizeEditor(editor, { force: true });
-      expect(editor.children).toEqual([codeLine('code')]);
+      expect(editor.children).toEqual([codeLine('a =')]);
     });
   });
 });
