@@ -6,13 +6,23 @@ import { generateTotalGroup } from './generateTotalGroup';
 
 const { Column } = Result;
 
-export const layoutPowerData = async (
-  columnNames: string[],
-  columns: Interpreter.ResultTable,
-  columnTypes: SerializedType[],
-  aggregationTypes: (AggregationKind | undefined)[],
-  expandedGroups: string[] | undefined
-): Promise<DataGroup[]> => {
+interface LayoutPowerDataProps {
+  columnNames: string[];
+  columns: Interpreter.ResultTable;
+  columnTypes: SerializedType[];
+  aggregationTypes?: (AggregationKind | undefined)[];
+  expandedGroups?: string[] | undefined;
+  ungroupedColumns?: string[];
+}
+
+export const layoutPowerData = async ({
+  columnNames,
+  columns,
+  columnTypes,
+  aggregationTypes = [],
+  expandedGroups = [],
+  ungroupedColumns = [],
+}: LayoutPowerDataProps): Promise<DataGroup[]> => {
   const sortableColumns = columns.map((column) =>
     Column.fromValues(column as Result.Comparable[])
   );
@@ -32,6 +42,7 @@ export const layoutPowerData = async (
     expandedGroups,
     columnIndex: 0,
     subProperties: [],
+    ungroupedColumns,
   });
 
   return Promise.all([
@@ -40,23 +51,41 @@ export const layoutPowerData = async (
   ]);
 };
 
-export const useDataViewLayoutData = (
-  columnNames: string[],
-  data: Interpreter.ResultTable,
-  columnTypes: SerializedType[],
-  aggregationTypes: (AggregationKind | undefined)[],
-  expandedGroups: string[] | undefined
-): DataGroup[] => {
+interface UseDataViewLayoutDataProps {
+  columnNames: string[];
+  data: Interpreter.ResultTable;
+  columnTypes: SerializedType[];
+  aggregationTypes: (AggregationKind | undefined)[];
+  expandedGroups: string[] | undefined;
+  ungroupedColumns: string[];
+}
+
+export const useDataViewLayoutData = ({
+  columnNames,
+  data,
+  columnTypes,
+  aggregationTypes,
+  expandedGroups,
+  ungroupedColumns,
+}: UseDataViewLayoutDataProps): DataGroup[] => {
   const dataGroups = useMemo(
     () =>
-      layoutPowerData(
+      layoutPowerData({
         columnNames,
-        data,
+        columns: data,
         columnTypes,
         aggregationTypes,
-        expandedGroups
-      ),
-    [aggregationTypes, expandedGroups, columnNames, columnTypes, data]
+        expandedGroups,
+        ungroupedColumns,
+      }),
+    [
+      aggregationTypes,
+      expandedGroups,
+      columnNames,
+      columnTypes,
+      data,
+      ungroupedColumns,
+    ]
   );
 
   const [resolvedDataGroups, setResolvedDataGroups] = useState<DataGroup[]>([]);

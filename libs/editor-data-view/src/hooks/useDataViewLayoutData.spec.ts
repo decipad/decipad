@@ -13,7 +13,11 @@ describe('layoutPowerData', () => {
       type: columnTypes,
     };
     expect(() =>
-      layoutPowerData(columnNames, table.value, table.type, [], [])
+      layoutPowerData({
+        columnNames,
+        columns: table.value,
+        columnTypes: table.type,
+      })
     ).toThrow();
   });
 
@@ -27,7 +31,11 @@ describe('layoutPowerData', () => {
       type: columnTypes,
     };
     expect(
-      layoutPowerData(columnNames, table.value, table.type, [], [])
+      layoutPowerData({
+        columnNames,
+        columns: table.value,
+        columnTypes: table.type,
+      })
     ).toEqual([]);
   });
 
@@ -41,7 +49,11 @@ describe('layoutPowerData', () => {
       type: columnTypes,
     };
     expect(
-      layoutPowerData(columnNames, table.value, table.type, [], [])
+      layoutPowerData({
+        columnNames,
+        columns: table.value,
+        columnTypes: table.type,
+      })
     ).toEqual([
       {
         rest: [],
@@ -65,7 +77,11 @@ describe('layoutPowerData', () => {
       type: columnTypes,
     };
     expect(
-      layoutPowerData(columnNames, table.value, table.type, [], [])
+      layoutPowerData({
+        columnNames,
+        columns: table.value,
+        columnTypes: table.type,
+      })
     ).toEqual([
       {
         value: F(1),
@@ -107,7 +123,11 @@ describe('layoutPowerData', () => {
       type: columnTypes,
     };
     expect(
-      layoutPowerData(columnNames, table.value, table.type, [], [])
+      layoutPowerData({
+        columnNames,
+        columns: table.value,
+        columnTypes: table.type,
+      })
     ).toEqual([
       {
         rest: [],
@@ -146,7 +166,11 @@ describe('layoutPowerData', () => {
       type: columnTypes,
     };
     expect(
-      layoutPowerData(columnNames, table.value, table.type, [], [])
+      layoutPowerData({
+        columnNames,
+        columns: table.value,
+        columnTypes: table.type,
+      })
     ).toEqual([
       {
         value: F(1),
@@ -224,7 +248,11 @@ describe('layoutPowerData', () => {
       type: columnTypes,
     };
     expect(
-      layoutPowerData(columnNames, table.value, table.type, [], [])
+      layoutPowerData({
+        columnNames,
+        columns: table.value,
+        columnTypes: table.type,
+      })
     ).toEqual([
       {
         rest: [

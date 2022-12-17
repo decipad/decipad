@@ -59,3 +59,7 @@ export function contiguousSlices(column: ColumnLike): SlicesMap {
 
   return slices;
 }
+
+export function thinnestSlices(column: ColumnLike): SlicesMap {
+  return column.values.map((_, index) => [index, index]);
+}

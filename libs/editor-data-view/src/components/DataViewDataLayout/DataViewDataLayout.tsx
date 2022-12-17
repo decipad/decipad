@@ -66,15 +66,17 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   types,
   aggregationTypes,
   expandedGroups = [],
+  ungroupedColumns,
   onChangeExpandedGroups,
 }: DataViewLayoutProps) => {
-  const groups = useDataViewLayoutData(
+  const groups = useDataViewLayoutData({
     columnNames,
-    values,
-    types,
+    data: values,
+    columnTypes: types,
     aggregationTypes,
-    expandedGroups
-  );
+    expandedGroups,
+    ungroupedColumns,
+  });
 
   const table = useMemo(
     () =>

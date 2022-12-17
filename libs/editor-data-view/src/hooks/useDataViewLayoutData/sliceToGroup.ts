@@ -20,6 +20,7 @@ interface SliceToGroupProps {
     value: Result.Comparable;
     name: string;
   }[];
+  ungroupedColumns: string[];
   generateGroups: GenerateGroups;
   generateSmartRow: GenerateSubSmartRow;
 }
@@ -36,6 +37,7 @@ export const sliceToGroup = async ({
   columnIndex,
   parentHighlight$,
   subProperties,
+  ungroupedColumns,
   generateGroups,
   generateSmartRow,
 }: SliceToGroupProps): Promise<DataGroup> => {
@@ -49,6 +51,7 @@ export const sliceToGroup = async ({
     subProperties,
     parentHighlight$: selfHighlight$,
     parentGroupId: groupId,
+    ungroupedColumns,
   });
 
   const expandable = newGroups.length > 1;

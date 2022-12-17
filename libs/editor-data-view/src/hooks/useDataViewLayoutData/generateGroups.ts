@@ -19,6 +19,7 @@ export interface GenerateGroupsProps {
   }[];
   parentGroupId?: string;
   parentHighlight$?: BehaviorSubject<boolean>;
+  ungroupedColumns: string[];
 }
 
 export type GenerateSubSmartRowProps = Omit<
@@ -44,6 +45,7 @@ export const generateGroups = async ({
   subProperties,
   parentHighlight$,
   parentGroupId,
+  ungroupedColumns,
 }: GenerateGroupsProps & {
   aggregationTypes: (AggregationKind | undefined)[];
   expandedGroups?: string[];
@@ -64,7 +66,11 @@ export const generateGroups = async ({
   const sortedRestOfColumns = restOfColumns.map((column) =>
     ResultTransforms.applyMap(column, sortMap)
   );
-  const slices = ResultTransforms.contiguousSlices(sortedFirstColumn);
+  const columnName = columnNames[columnIndex];
+  const ungrouped = ungroupedColumns.indexOf(columnName) >= 0;
+  const slices = ungrouped
+    ? ResultTransforms.thinnestSlices(sortedFirstColumn)
+    : ResultTransforms.contiguousSlices(sortedFirstColumn);
 
   const subGenerateGroups: GenerateGroups = (props) =>
     generateGroups({ ...props, aggregationTypes, expandedGroups });
@@ -90,7 +96,7 @@ export const generateGroups = async ({
 
     const sliceSubProperties = [
       ...subProperties,
-      { type: firstType, value, name: columnNames[columnIndex] },
+      { type: firstType, value, name: columnName },
     ];
 
     return sliceToGroup({
@@ -107,6 +113,7 @@ export const generateGroups = async ({
       subProperties: sliceSubProperties,
       generateGroups: subGenerateGroups,
       generateSmartRow: subGenerateSmartRow,
+      ungroupedColumns,
     });
   });
 
