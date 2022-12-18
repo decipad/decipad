@@ -90,7 +90,7 @@ const config = {
         showReadingTime: false,
         routeBasePath: '/release-notes',
         blogSidebarCount: 'ALL',
-        postsPerPage: 20,
+        postsPerPage: 5,
         blogTitle: 'Decipad Releases',
         blogSidebarTitle: 'Recent Releases',
         blogDescription: 'Latest Decipad Releases',

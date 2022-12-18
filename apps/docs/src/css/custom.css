@@ -141,11 +141,6 @@ hr {
   background: var(--deci-selection);
 }
 
-/* pagination*/
-.pagination-nav {
-  display: none;
-}
-
 /* Navbar */
 .navbar {
   font-size: 15px;

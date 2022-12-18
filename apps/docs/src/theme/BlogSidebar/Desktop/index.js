@@ -16,6 +16,7 @@ import { translate } from '@docusaurus/Translate';
 import styles from './styles.module.css';
 
 export default function DesktopWrapper(props) {
+  const maxPosts = 10;
   return (
     <>
       <aside className="col col--3">
@@ -31,7 +32,7 @@ export default function DesktopWrapper(props) {
             {props.sidebar.title}
           </div>
           <ul className={clsx(styles.sidebarItemList, 'clean-list')}>
-            {props.sidebar.items.map((item) => (
+            {props.sidebar.items.slice(0, maxPosts).map((item) => (
               <li key={item.permalink} className={styles.sidebarItem}>
                 <Link
                   isNavLink
