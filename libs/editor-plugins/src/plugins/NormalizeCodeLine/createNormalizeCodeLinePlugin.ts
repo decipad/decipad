@@ -82,8 +82,6 @@ const normalizeCodeLine =
       if (isText(lineChildNode)) {
         const { text } = lineChildNode;
 
-        console.log(text);
-
         // replace tabs by double space
         for (let charIndex = 0; charIndex < text.length; charIndex += 1) {
           const char = text[charIndex];
@@ -103,7 +101,7 @@ const normalizeCodeLine =
                   path: lineChildPath,
                 },
               });
-              return;
+              return false;
             }
           }
 
@@ -116,7 +114,7 @@ const normalizeCodeLine =
                   path: lineChildPath,
                 },
               });
-              return;
+              return false;
             }
 
             const charBefore = text[charIndex - 1];
@@ -128,7 +126,7 @@ const normalizeCodeLine =
                   path: lineChildPath,
                 },
               });
-              return;
+              return false;
             }
           }
 
