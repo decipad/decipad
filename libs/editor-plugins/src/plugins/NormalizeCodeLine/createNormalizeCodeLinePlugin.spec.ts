@@ -59,7 +59,7 @@ describe('in a code line', () => {
   });
 
   describe('when there is no space before "="', () => {
-    it('should insert space', () => {
+    it('should insert space before and after', () => {
       editor.children = [
         {
           type: ELEMENT_CODE_LINE,
@@ -68,7 +68,63 @@ describe('in a code line', () => {
       ];
 
       normalizeEditor(editor, { force: true });
-      expect(editor.children).toEqual([codeLine('a =')]);
+      expect(editor.children).toEqual([codeLine('a = ')]);
+    });
+  });
+
+  describe('when code line has {b', () => {
+    it('should insert "\n  " after {', () => {
+      editor.children = [
+        {
+          type: ELEMENT_CODE_LINE,
+          children: [{ text: 'a = {b' }],
+        },
+      ];
+
+      normalizeEditor(editor, { force: true });
+      expect(editor.children).toEqual([codeLine('a = {\n  b')]);
+    });
+  });
+
+  describe('when code line has {}', () => {
+    it('should not insert "\n  " after {', () => {
+      editor.children = [
+        {
+          type: ELEMENT_CODE_LINE,
+          children: [{ text: 'a = {}' }],
+        },
+      ];
+
+      normalizeEditor(editor, { force: true });
+      expect(editor.children).toEqual([codeLine('a = {}')]);
+    });
+  });
+
+  describe('when code line has a}', () => {
+    it('should insert "\n" before }', () => {
+      editor.children = [
+        {
+          type: ELEMENT_CODE_LINE,
+          children: [{ text: 'a = {\n  b}' }],
+        },
+      ];
+
+      normalizeEditor(editor, { force: true });
+      expect(editor.children).toEqual([codeLine('a = {\n  b\n}')]);
+    });
+  });
+
+  describe('when code line has tab', () => {
+    it('should replace it by double space', () => {
+      editor.children = [
+        {
+          type: ELEMENT_CODE_LINE,
+          children: [{ text: 'a = {\n\tb' }],
+        },
+      ];
+
+      normalizeEditor(editor, { force: true });
+      expect(editor.children).toEqual([codeLine('a = {\n  b')]);
     });
   });
 });
