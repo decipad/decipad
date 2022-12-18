@@ -21,34 +21,20 @@ function BlogSidebarMobileSecondaryMenu({ sidebar }: Props): JSX.Element {
             className="menu__link"
             activeClassName="menu__link--active"
           >
-            {item.tags[0].label === 'New' ? (
-              <>
-                {item.title}
-                <time
-                  dateTime={item.date}
-                  itemProp="datePublished"
-                  style={{
-                    color: 'darkgray',
-                    fontSize: '0.8em',
-                    fontWeight: '400',
-                  }}
-                >
-                  {item.formattedDate}
-                </time>
-              </>
-            ) : (
-              <>Fixes and Improvements
-                              <time
-                  dateTime={item.date}
-                  itemProp="datePublished"
-                  style={{
-                    color: 'darkgray',
-                    fontSize: '0.8em',
-                    fontWeight: '400',
-                  }}
-                >{item.formattedDate}</time>
-              </>
-            )}
+            <>
+              {item.title}
+              <time
+                dateTime={item.date}
+                itemProp="datePublished"
+                style={{
+                  color: 'darkgray',
+                  fontSize: '0.8em',
+                  fontWeight: '400',
+                }}
+              >
+                {item.formattedDate}
+              </time>
+            </>
           </Link>
         </li>
       ))}

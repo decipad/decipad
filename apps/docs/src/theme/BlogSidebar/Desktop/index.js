@@ -16,7 +16,7 @@ import { translate } from '@docusaurus/Translate';
 import styles from './styles.module.css';
 
 export default function DesktopWrapper(props) {
-  const maxPosts = 10;
+  const maxPosts = 8;
   return (
     <>
       <aside className="col col--3">
@@ -40,31 +40,19 @@ export default function DesktopWrapper(props) {
                   className={styles.sidebarItemLink}
                   activeClassName={styles.sidebarItemLinkActive}
                 >
-                  {item.tags[0].label === 'New' ? (
-                    <>
-                      {item.title}
-                      <br></br>
-                      <time
-                        dateTime={item.date}
-                        itemProp="datePublished"
-                        style={{
-                          color: 'darkgray',
-                          fontSize: '0.8em',
-                          fontWeight: '400',
-                        }}
-                      >
-                        New: {item.formattedDate}
-                      </time>
-                    </>
-                  ) : (
-                    <>
-                    <time style={{
-                          color: 'darkgray',
-                          fontSize: '0.8em',
-                          fontWeight: '400',
-                    }}> Polish: {item.formattedDate}</time>
-                    </>
-                  )}
+                  {item.title}
+                  <br></br>
+                  <time
+                    dateTime={item.date}
+                    itemProp="datePublished"
+                    style={{
+                      color: 'darkgray',
+                      fontSize: '0.8em',
+                      fontWeight: '400',
+                    }}
+                  >
+                    {item.formattedDate}
+                  </time>
                 </Link>
               </li>
             ))}
