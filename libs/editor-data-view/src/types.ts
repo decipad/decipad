@@ -24,7 +24,12 @@ export interface SmartRowElement extends BaseElement {
   children: DataGroup[];
   column: SmartRowColumn;
   columnIndex: number;
-  subproperties: { value: Result.Comparable; name: string }[];
+  subProperties: {
+    type: SerializedType;
+    value: Result.Comparable;
+    name: string;
+  }[];
+  global?: boolean;
 }
 
 export interface DataGroupElement extends BaseElement {
@@ -35,6 +40,7 @@ export interface DataGroupElement extends BaseElement {
   children: DataGroup[];
   collapsible?: boolean;
   column?: never;
+  global?: boolean;
 }
 
 export type DataGroup = DataGroupElement | SmartRowElement;
