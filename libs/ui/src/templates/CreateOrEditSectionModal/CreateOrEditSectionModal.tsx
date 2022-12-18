@@ -25,7 +25,7 @@ export const CreateOrEditSectionModal = ({
   const [name, setName] = useState(placeholderName || '');
   const [isSubmitting, setIsSubmitting] = useSafeState(false);
   const [color, setColor] = useState(placeholderColor);
-  const term = op === 'create' ? 'Create' : 'Rename';
+  const term = op === 'create' ? 'Create' : 'Edit';
 
   return (
     <ClosableModal

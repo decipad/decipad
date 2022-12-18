@@ -1,5 +1,5 @@
 import { noop } from '@decipad/utils';
-import { css } from '@emotion/react';
+import { css, SerializedStyles } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
 import { useDrop } from 'react-dnd';
 import { IconButton } from '..';
@@ -26,7 +26,8 @@ export type NavigationItemProps = {
   readonly children: ReactNode;
   readonly backgroundColor?: OpaqueColor | string;
   readonly icon?: React.ReactNode;
-  readonly iconDimensions?: number;
+  readonly iconStyles?: SerializedStyles;
+  readonly wrapperStyles?: SerializedStyles;
   readonly menuItems?: ReactNode[];
   readonly dndInfo?: DNDType;
   readonly isActive?: boolean;
@@ -51,17 +52,14 @@ export const NavigationItem = ({
   exact,
   dndInfo,
   menuItems,
-  iconDimensions = 18,
+  iconStyles = css({ height: 18, width: 18 }),
+  wrapperStyles = css({}),
   isActive = false,
   backgroundColor = cssVar('highlightColor'),
 
   onClick,
 }: NavigationItemProps): ReturnType<FC> => {
-  const styledIcon = icon && (
-    <span css={[iconStyles, { height: iconDimensions, width: iconDimensions }]}>
-      {icon}
-    </span>
-  );
+  const styledIcon = icon && <span css={[iconStylez, iconStyles]}>{icon}</span>;
   const onButtonClick = useEventNoEffect(onClick);
   const [open, setOpen] = useState(false);
   const [{ isOver, canDrop }, drop] = useDrop(
@@ -78,30 +76,31 @@ export const NavigationItem = ({
     }),
     [dndInfo]
   );
-  const maybeRightSide = menuItems ? (
-    <MenuList
-      root
-      dropdown
-      align="start"
-      side="bottom"
-      open={open}
-      onChangeOpen={setOpen}
-      trigger={
-        <div css={workspaceColorActionsStyles}>
-          <IconButton
-            onClick={noop}
-            roleDescription="open menu"
-            roundedSquare
-            transparent
-          >
-            <Ellipsis />
-          </IconButton>
-        </div>
-      }
-    >
-      {menuItems}
-    </MenuList>
-  ) : null;
+  const maybeRightSide =
+    isActive && menuItems ? (
+      <MenuList
+        root
+        dropdown
+        align="start"
+        side="bottom"
+        open={open}
+        onChangeOpen={setOpen}
+        trigger={
+          <div css={workspaceColorActionsStyles}>
+            <IconButton
+              onClick={noop}
+              roleDescription="open menu"
+              roundedSquare
+              transparent
+            >
+              <Ellipsis />
+            </IconButton>
+          </div>
+        }
+      >
+        {menuItems}
+      </MenuList>
+    ) : null;
   const leftSide = (
     <div css={leftSideStyles}>
       {styledIcon}
@@ -125,6 +124,7 @@ export const NavigationItem = ({
       ref={drop}
       css={[
         containerStyles,
+        wrapperStyles,
         canDrop &&
           css({
             borderRadius: 5,
@@ -162,7 +162,7 @@ export const NavigationItem = ({
             navigationItemButtonStyles(backgroundColor),
             { justifyContent: 'space-between' },
           ]}
-          activeStyles={activeStyles(backgroundColor)}
+          activeStyles={isActive ? activeStyles(backgroundColor) : {}}
           href={href}
           exact={exact}
         >
@@ -212,7 +212,7 @@ const leftSideStyles = css(p14Regular, {
   gap: '10px',
 });
 
-const iconStyles = css(
+const iconStylez = css(
   setCssVar('currentTextColor', cssVar('normalTextColor')),
   {
     minHeight: '50%',

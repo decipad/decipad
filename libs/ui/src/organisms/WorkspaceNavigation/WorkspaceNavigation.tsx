@@ -5,32 +5,14 @@ import { docs, useQueryParam, workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
-  Divider,
-  Dot,
-  IconButton,
-  MenuItem,
-  NavigationItem,
-  Tooltip,
-} from '../../atoms';
-import {
-  Archive,
-  Chat,
-  Close,
-  Docs,
-  Folder,
-  FolderCross,
-  Globe,
-  Plus,
-  Settings,
-} from '../../icons';
+import { Divider, Dot, MenuItem, NavigationItem, Tooltip } from '../../atoms';
+import { Archive, Chat, Docs, Home, Plus, Settings } from '../../icons';
 import { NavigationList } from '../../molecules';
 import {
   cssVar,
   hexToOpaqueColor,
   OpaqueColor,
   opaqueColorToHex,
-  p13Medium,
 } from '../../primitives';
 import { CreateOrEditSectionModal } from '../../templates';
 import {
@@ -97,8 +79,8 @@ export const WorkspaceNavigation = ({
     keyQS,
     initialQS
   );
-  const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR');
-  const filtersEnabled = isFlagEnabled('DASHBOARD_FILTERS') && false;
+  const sectionsEnabled =
+    !notebookQS.archived && isFlagEnabled('COLOR_SIDEBAR');
 
   const [sectionStore, setSectionStore] = useState({
     name: 'My Section',
@@ -119,125 +101,136 @@ export const WorkspaceNavigation = ({
       <NavigationList key={'workspace-nav-0'}>
         <NavigationItem
           key={'folder-0'}
-          onClick={() => {
-            setNotebookQS(
-              { ...initialQS, ...notebookQS, archived: false },
-              { replace: true }
-            );
-          }}
+          href={activeWorkspaceRoute.$}
           isActive={!notebookQS.archived}
-          icon={<Folder />}
+          icon={<Home />}
         >
           <span css={itemTextStyles}>My Notebooks</span>
         </NavigationItem>
-        <NavigationItem
-          key={'archive-3'}
-          icon={<Archive />}
-          onClick={() =>
-            setNotebookQS(
-              { ...initialQS, ...notebookQS, ...{ archived: true } }, // fixme, this should be smarted cause setNotebookQS knows these
-              { replace: true }
-            )
-          }
-          isActive={notebookQS.archived}
-        >
-          <span css={itemTextStyles}>Archived</span>
-        </NavigationItem>
-
-        {filtersEnabled
-          ? [
-              <NavigationItem
-                key={'folder-cross-1'}
-                icon={<FolderCross />}
-                onClick={() =>
-                  setNotebookQS(
-                    {
-                      ...initialQS,
-                      ...notebookQS,
-                      ...{
-                        published: notebookQS.visibility.includes('private')
-                          ? [] // empty means both private and public
-                          : ['private'],
-                      },
-                    },
-                    { replace: true }
-                  )
-                }
-                isActive={notebookQS.visibility.includes('private')}
-              >
-                <span css={itemTextStyles}>Private</span>
-              </NavigationItem>,
-              <NavigationItem
-                key={'globe-2'}
-                icon={<Globe />}
-                onClick={() =>
-                  setNotebookQS(
-                    {
-                      ...initialQS,
-                      ...notebookQS,
-                      ...{
-                        published: notebookQS.visibility.includes('public')
-                          ? []
-                          : ['public'],
-                      },
-                    },
-                    { replace: true }
-                  )
-                }
-                isActive={notebookQS.visibility.includes('public')}
-              >
-                <span css={itemTextStyles}>Published</span>
-              </NavigationItem>,
-            ]
-          : null}
       </NavigationList>
-      <div key="div-0" role="presentation" css={hrStyles}>
-        <Divider />
-      </div>
-
       {sectionsEnabled
         ? [
-            <div
-              role="presentation"
-              key="sections-part-0"
-              css={css(p13Medium, {
-                padding: '12px 0',
-                color: cssVar('weakerTextColor'),
-                display: 'inline-flex',
-                flexDirection: 'row',
-                flexWrap: 'nowrap',
-                margin: '0 8px',
-
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-              })}
+            <NavigationList
+              wrapperStyles={
+                // see why below
+                [
+                  css({ paddingTop: 6 }),
+                  sections.length > 5
+                    ? css({
+                        overflow: 'hidden',
+                        overflowY: 'auto',
+                        height: '185px', // about five items
+                      })
+                    : css({}),
+                ]
+              }
+              key={'sections-list'}
             >
-              <span>Sections</span>
+              {sections.map((section) => {
+                const selected =
+                  location.pathname ===
+                  activeWorkspaceRoute.section({
+                    sectionId: section.id,
+                  }).$;
+                return (
+                  <NavigationItem
+                    key={`section-${section.id}`}
+                    dndInfo={{ target: DNDItemTypes.ICON, id: section.id }}
+                    href={
+                      selected
+                        ? activeWorkspaceRoute.$
+                        : activeWorkspaceRoute.section({
+                            sectionId: section.id,
+                          }).$
+                    }
+                    iconStyles={css({ width: 12, height: 12 })}
+                    wrapperStyles={css({ paddingLeft: 16 })}
+                    isActive={selected}
+                    icon={
+                      selected ? (
+                        <Dot
+                          color={
+                            hexToOpaqueColor(section.color) ||
+                            colorSwatches.Catskill.base
+                          }
+                          size={12}
+                          variant
+                          square
+                          drunkMode
+                        />
+                      ) : (
+                        <Dot
+                          color={
+                            hexToOpaqueColor(section.color) ||
+                            colorSwatches.Catskill.base
+                          }
+                          size={12}
+                          variant
+                          square
+                        />
+                      )
+                    }
+                    backgroundColor={
+                      hexToOpaqueColor(section.color) ||
+                      colorSwatches.Catskill.base
+                    }
+                    menuItems={[
+                      <MenuItem
+                        key={`menu-item-rename-${section.id}`}
+                        onSelect={() => {
+                          const updateStore = {
+                            name: section.name,
+                            id: section.id,
+                            color: 'Malibu' as AvailableSwatchColor,
+                          };
+                          const colorName = hexBaseSwatches[section.color];
+                          if (swatchNames.includes(colorName))
+                            updateStore.color = colorName;
+                          setSectionStore(updateStore);
+                          setOpenRenameMenu(!openRenameMenu);
+                        }}
+                      >
+                        <div css={{ minWidth: '132px' }}>Edit</div>
+                      </MenuItem>,
+                      <MenuItem
+                        key={`menu-item-delete-${section.id}`}
+                        onSelect={() => onDeleteSection(section.id)}
+                      >
+                        <div css={{ minWidth: '132px' }}>Delete</div>
+                      </MenuItem>,
+                    ]}
+                  >
+                    <span css={itemTextStyles}>{section.name}</span>
+                  </NavigationItem>
+                );
+              })}
+            </NavigationList>,
+            <div role="presentation" key="sections-part-0">
               <Tooltip
                 side="right"
                 variant="small"
                 trigger={
-                  <span
-                    ref={ref}
-                    css={{
-                      display: 'inline-flex',
-                      flexDirection: 'row',
-                      minWidth: '16px',
-                      minHeight: '16px',
-                      maxWidth: '32px',
-                      maxHeight: '32px',
-                      flexWrap: 'nowrap',
-                      alignContent: 'center',
-                      alignItems: 'flex-start',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <IconButton
-                      roundedSquare
-                      onClick={() => setOpenMenu(!openMenu)}
-                    >
-                      <Plus />
-                    </IconButton>
+                  <span ref={ref}>
+                    <NavigationList key={'sections-new'}>
+                      <NavigationItem
+                        key={'section-new'}
+                        wrapperStyles={css({
+                          paddingLeft: 16,
+                          'button div': {
+                            color: cssVar('weakerTextColor'),
+                          },
+                          'button div span svg path': {
+                            stroke: cssVar('weakerTextColor'),
+                          },
+                        })}
+                        iconStyles={css({ width: 12, height: 12 })}
+                        onClick={() => setOpenMenu(!openMenu)}
+                        icon={<Plus />}
+                      >
+                        <span css={itemTextStyles}>New Section</span>
+                      </NavigationItem>
+                    </NavigationList>
+
                     {openMenu && (
                       <CreateOrEditSectionModal
                         onClose={() => setOpenMenu(!openMenu)}
@@ -276,88 +269,28 @@ export const WorkspaceNavigation = ({
                 Create a new section
               </Tooltip>
             </div>,
-            <NavigationList
-              wrapperStyles={
-                // see why below
-                sections.length > 5
-                  ? css({
-                      overflow: 'hidden',
-                      overflowY: 'auto',
-                      height: '185px', // about five items
-                    })
-                  : css({})
-              }
-              key={'sections-list'}
-            >
-              {sections.map((section) => {
-                const selected =
-                  location.pathname ===
-                  activeWorkspaceRoute.section({
-                    sectionId: section.id,
-                  }).$;
-                return (
-                  <NavigationItem
-                    key={`section-${section.id}`}
-                    dndInfo={{ target: DNDItemTypes.ICON, id: section.id }}
-                    href={
-                      selected
-                        ? activeWorkspaceRoute.$
-                        : activeWorkspaceRoute.section({
-                            sectionId: section.id,
-                          }).$
-                    }
-                    iconDimensions={12}
-                    icon={
-                      selected ? (
-                        <Close />
-                      ) : (
-                        <Dot
-                          color={
-                            hexToOpaqueColor(section.color) ||
-                            colorSwatches.Catskill.base
-                          }
-                          size={12}
-                          variant={true}
-                        />
-                      )
-                    }
-                    backgroundColor={
-                      hexToOpaqueColor(section.color) ||
-                      colorSwatches.Catskill.base
-                    }
-                    menuItems={[
-                      <MenuItem
-                        key={`menu-item-rename-${section.id}`}
-                        onSelect={() => {
-                          const updateStore = {
-                            name: section.name,
-                            id: section.id,
-                            color: 'Malibu' as AvailableSwatchColor,
-                          };
-                          const colorName = hexBaseSwatches[section.color];
-                          if (swatchNames.includes(colorName))
-                            updateStore.color = colorName;
-                          setSectionStore(updateStore);
-                          setOpenRenameMenu(!openRenameMenu);
-                        }}
-                      >
-                        <div css={{ minWidth: '132px' }}>Rename</div>
-                      </MenuItem>,
-                      <MenuItem
-                        key={`menu-item-delete-${section.id}`}
-                        onSelect={() => onDeleteSection(section.id)}
-                      >
-                        <div css={{ minWidth: '132px' }}>Delete</div>
-                      </MenuItem>,
-                    ]}
-                  >
-                    <span css={itemTextStyles}>{section.name}</span>
-                  </NavigationItem>
-                );
-              })}
-            </NavigationList>,
           ]
         : null}
+
+      <div key="div-0" role="presentation" css={hrStyles}>
+        <Divider />
+      </div>
+      <NavigationList key={'workspace-nav-01'}>
+        <NavigationItem
+          key={'archive-3'}
+          icon={<Archive />}
+          onClick={() =>
+            setNotebookQS(
+              { ...initialQS, ...notebookQS, ...{ archived: true } }, // fixme, this should be smarted cause setNotebookQS knows these
+              { replace: true }
+            )
+          }
+          isActive={notebookQS.archived}
+        >
+          <span css={itemTextStyles}>Archived</span>
+        </NavigationItem>
+      </NavigationList>
+
       <div key="div-empty-grid-spaces" role="presentation" />
       <NavigationList key={'navigation-footer-0'}>
         <NavigationItem
