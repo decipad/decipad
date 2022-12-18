@@ -9,9 +9,11 @@ import {Stars, Hammer, FancyTitle} from '@site/src/components/FancyTitle';
 
 ### <FancyTitle icon={Stars}>New Features</FancyTitle>
 
-- **Numbers are now automatically detected in text, allowing you to easily turn them into calculations.**
+![Detect Numbers Demo](./img/DetectNumbers.gif)
 
-- **Updating your calculations just got easier and more flexible**. When you rename a variable, it will update everywhere it is used, meaning your calculations will no longer break. The only exception is renaming column names. We’re actively working on this!
+- **Numbers are now automatically detected in text**, allowing you to easily turn them into calculations
+
+- **Updating your calculations just got easier and more flexible** <br></br>When you rename a variable, it will update everywhere it is used, meaning your calculations will no longer break. The only exception is renaming column names. We’re actively working on this!
 
 * **We’ve also added 3 new features to the bottom right of your notebook**:
   * `Undo` and `Redo` buttons to revert any steps on your notebook.
