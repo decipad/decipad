@@ -218,7 +218,7 @@ export const WorkspaceNavigation = ({
                       <NavigationItem
                         key={'section-new'}
                         wrapperStyles={css({
-                          paddingLeft: 16,
+                          'div[aria-label="lefty"]': { paddingLeft: 16 },
                           'button div': {
                             color: cssVar('weakerTextColor'),
                           },
