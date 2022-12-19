@@ -73,7 +73,7 @@ export const TeleportEditor: React.FC<TeleportEditorProps> = ({
       setEditing(ref);
     });
 
-    return sub.unsubscribe;
+    return () => sub.unsubscribe();
   }, [setEditing]);
 
   const value = useMemo(
