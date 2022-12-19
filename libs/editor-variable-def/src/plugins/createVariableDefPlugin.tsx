@@ -66,7 +66,7 @@ export const createVariableDefPlugin = (): MyPlatePlugin => ({
     createNormalizeVariableDefPlugin(),
     createNormalizeCaptionPlugin(),
     createNormalizeExpressionPlugin(),
-    createEnterOnExpressionPlugin(),
+    // createEnterOnExpressionPlugin(),
     {
       key: ELEMENT_CAPTION,
       isElement: true,
