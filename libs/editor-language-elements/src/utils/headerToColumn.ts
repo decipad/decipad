@@ -1,4 +1,4 @@
-import { AST, Computer, IdentifiedError } from '@decipad/computer';
+import { AST, Computer, getExprRef, IdentifiedError } from '@decipad/computer';
 import {
   ELEMENT_TABLE_COLUMN_FORMULA,
   TableElement,
@@ -94,6 +94,64 @@ const seriesColumnToColumn = async ({
   };
 };
 
+const dropdownColumnToColumn = async ({
+  computer,
+  th,
+  columnIndex,
+  dataRows,
+}: HeaderToColumnProps): Promise<ColumnParseReturn> => {
+  const errors: IdentifiedError[] = [];
+  const cellTexts: string[] = [];
+  const cellIds: string[] = [];
+  for (const tr of dataRows) {
+    const td = tr.children[columnIndex];
+    if (td) {
+      cellTexts.push(getNodeString(td));
+      cellIds.push(td.id);
+    }
+  }
+
+  if (th.cellType.kind !== 'dropdown') {
+    throw new Error('Dropdown column should have dropdown type');
+  }
+
+  const dropdownResult = computer.getVarResult$.get(th.cellType.name);
+  const columnType = dropdownResult?.result?.type;
+
+  if (!columnType) {
+    throw new Error('TODO: Error handle if result or dropdown are undefined');
+  }
+
+  const items = cellTexts.map((text): AST.Ref => {
+    // TODO: Fix types
+    return {
+      type: 'ref',
+      args: [getExprRef(text)],
+    };
+    /*
+      let parsed = await parseCell(computer, columnType, text);
+      if (!parsed) {
+        errors.push(simpleError(cellIds[index], `Invalid ${columnType.kind}`));
+      }
+      if (parsed instanceof Error) {
+        errors.push(simpleError(cellIds[index], parsed.message));
+        parsed = null;
+      }
+      if (!parsed) {
+        parsed = getNullReplacementValue(columnType);
+      }
+      return parsed;
+        */
+  });
+  const expression = astColumn(...items);
+  return {
+    expression,
+    errors,
+    columnName: getNodeString(th),
+    elementId: th.id,
+  };
+};
+
 const dataColumnToColumn = async ({
   computer,
   th,
@@ -150,5 +208,7 @@ export const headerToColumn = async (
     ? tableFormulaColumnToColumn(props)
     : cellType.kind === 'series' && dataRows.length > 0
     ? seriesColumnToColumn(props)
+    : cellType.kind === 'dropdown'
+    ? dropdownColumnToColumn(props)
     : dataColumnToColumn(props);
 };

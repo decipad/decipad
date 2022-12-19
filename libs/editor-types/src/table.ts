@@ -22,10 +22,9 @@ export type TableCellType =
   | SerializedTypes.Date
   | SerializedTypes.Anything
   | Readonly<{
-      kind: 'anything';
-      dropdown: true;
+      kind: 'dropdown';
       name: string;
-      options: string[];
+      options: Array<{ id: string; value: string }>;
     }>
   | Readonly<{ kind: 'table-formula' }>
   | Readonly<{ kind: 'series'; seriesType: SeriesType }>;

@@ -92,6 +92,7 @@ export const parseCell = memoize(
     if (
       cellType.kind === 'table-formula' ||
       cellType.kind === 'series' ||
+      cellType.kind === 'dropdown' ||
       !text.trim()
     ) {
       return null;

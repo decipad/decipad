@@ -43,6 +43,41 @@ export const VariableDef: InteractiveLanguageElement = {
         } else {
           expression = getDefined(coerced);
         }
+        if (element.variant === 'dropdown') {
+          const dropdownVariable = parseElementAsVariableAssignment(
+            id,
+            variableName,
+            expression
+          );
+          // TODO: Refactor this part into function.
+          const dropdownOptions = (
+            await Promise.all(
+              element.children[1].options.map(async (option) => {
+                let dropdownExpression: string | AST.Expression;
+                const dropdownType = await inferType(computer, option.value, {
+                  type: element.coerceToType,
+                });
+                if (
+                  dropdownType.type.kind === 'anything' ||
+                  dropdownType.type.kind === 'nothing'
+                ) {
+                  dropdownExpression = {
+                    type: 'noop',
+                    args: [],
+                  };
+                } else {
+                  dropdownExpression = getDefined(dropdownType.coerced);
+                }
+                return parseElementAsVariableAssignment(
+                  option.id,
+                  '',
+                  dropdownExpression
+                );
+              })
+            )
+          ).flat();
+          return [...dropdownVariable, ...dropdownOptions];
+        }
       }
 
       return parseElementAsVariableAssignment(id, variableName, expression);

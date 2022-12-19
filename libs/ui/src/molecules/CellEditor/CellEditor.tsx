@@ -121,7 +121,7 @@ export const CellEditor: FC<CellEditorProps> = ({
   );
 
   const EditorComponent = useMemo(() => {
-    if (type?.kind === 'anything' && type?.dropdown) {
+    if (type?.kind === 'dropdown') {
       return DropdownEditor;
     }
     return (type && editorComponents[type.kind]) || DateEditor;

@@ -35,8 +35,6 @@ function formulaResult$(
     }),
     map((table) => {
       let type = table.type.columnTypes.at(columnIndex);
-      console.log("Checking type");
-      console.log(type);
       let value: OneResult | undefined = table.value.at(columnIndex);
       if (value && rowIndex != null) {
         value = value[rowIndex];
@@ -48,8 +46,7 @@ function formulaResult$(
           indexedBy: table.type.indexName,
         };
       }
-
-      return type && value && { type, value };
+      return (type && value && { type, value }) || null;
     }),
     distinctUntilChanged(dequal)
   );

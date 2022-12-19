@@ -49,7 +49,7 @@ interface TableColumnMenuProps
   readonly trigger: ReactNode;
   readonly type: CellValueType;
   readonly isForImportedColumn?: boolean;
-  readonly dropdownNames?: string[][];
+  readonly dropdownNames?: Array<Array<{ id: string; value: string }>>;
 }
 
 const isCurrencyUnit = (unit?: Unit[]): boolean => {
@@ -190,35 +190,36 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             Text
           </MenuItem>
 
-          <MenuList
-            itemTrigger={
-              <TriggerMenuItem
-                icon={<Calendar />}
-                selected={type.kind === 'date'}
-              >
-                <div css={{ minWidth: '116px' }}>Dropdowns</div>
-              </TriggerMenuItem>
-            }
-            open={currentOpen === 'dropdowns'}
-            onChangeOpen={() => onColumnExpand('dropdowns')}
-          >
-            {dropdownNames.map((d) => (
-              <MenuItem
-                icon={<Calendar />}
-                onSelect={() =>
-                  onChangeColumnType({
-                    kind: 'anything',
-                    dropdown: true,
-                    name: d[0],
-                    options: d.slice(1),
-                  })
-                }
-                selected={false}
-              >
-                {d[0]}
-              </MenuItem>
-            ))}
-          </MenuList>
+          {!isFirst && (
+            <MenuList
+              itemTrigger={
+                <TriggerMenuItem
+                  icon={<Calendar />}
+                  selected={type.kind === 'date'}
+                >
+                  <div css={{ minWidth: '116px' }}>Dropdowns</div>
+                </TriggerMenuItem>
+              }
+              open={currentOpen === 'dropdowns'}
+              onChangeOpen={() => onColumnExpand('dropdowns')}
+            >
+              {dropdownNames.map((d) => (
+                <MenuItem
+                  icon={<Calendar />}
+                  onSelect={() =>
+                    onChangeColumnType({
+                      kind: 'dropdown',
+                      name: d[0].value,
+                      options: d.slice(1),
+                    })
+                  }
+                  selected={false}
+                >
+                  {d[0].value}
+                </MenuItem>
+              ))}
+            </MenuList>
+          )}
           <MenuList
             itemTrigger={
               <TriggerMenuItem

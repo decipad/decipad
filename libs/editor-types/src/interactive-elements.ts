@@ -129,7 +129,7 @@ export interface DisplayElement extends BaseElement {
 
 export interface DropdownElement extends BaseElement {
   type: typeof ELEMENT_DROPDOWN;
-  options: Array<string>;
+  options: Array<{ id: string; value: string }>;
   smartSelection?: boolean;
   children: [PlainText];
 }
