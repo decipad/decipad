@@ -7,7 +7,7 @@ hide_table_of_contents: true
 
 import {Stars, Hammer, FancyTitle} from '@site/src/components/FancyTitle';
 
-## <FancyTitle icon={Stars}>New Features</FancyTitle>
+### <FancyTitle icon={Stars}>New Features</FancyTitle>
 
 ![Data Views Demo](./img/DataViews.gif)
 * **Data Views** to create contextual summaries for your data!
