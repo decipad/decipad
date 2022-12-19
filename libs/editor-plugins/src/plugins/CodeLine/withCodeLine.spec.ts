@@ -142,4 +142,64 @@ describe('withCodeLine', () => {
       ]);
     });
   });
+
+  describe('when there is no space before "="', () => {
+    it('should insert space before', () => {
+      editor.children = [
+        codeLine('a='),
+        {
+          type: 'paragraph',
+          children: [{ text: '' }],
+        },
+      ] as any;
+
+      editor.selection = {
+        anchor: { path: [0, 0], offset: 0 },
+        focus: { path: [0, 0], offset: 0 },
+      };
+
+      setSelection(editor, {
+        anchor: { path: [1, 0], offset: 0 },
+        focus: { path: [1, 0], offset: 0 },
+      });
+
+      expect(editor.children).toEqual([
+        codeLine('a ='),
+        {
+          type: 'paragraph',
+          children: [{ text: '' }],
+        },
+      ]);
+    });
+  });
+
+  describe('when there is no space before/after "="', () => {
+    it('should insert space before/after', () => {
+      editor.children = [
+        codeLine('a=1'),
+        {
+          type: 'paragraph',
+          children: [{ text: '' }],
+        },
+      ] as any;
+
+      editor.selection = {
+        anchor: { path: [0, 0], offset: 0 },
+        focus: { path: [0, 0], offset: 0 },
+      };
+
+      setSelection(editor, {
+        anchor: { path: [1, 0], offset: 0 },
+        focus: { path: [1, 0], offset: 0 },
+      });
+
+      expect(editor.children).toEqual([
+        codeLine('a = 1'),
+        {
+          type: 'paragraph',
+          children: [{ text: '' }],
+        },
+      ]);
+    });
+  });
 });

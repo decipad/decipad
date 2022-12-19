@@ -10,7 +10,6 @@ import { assertElementType, normalizeSmartRefs } from '@decipad/editor-utils';
 import {
   deleteText,
   getNodeChildren,
-  getPointAfter,
   insertText,
   isDefined,
   isElement,
@@ -30,54 +29,8 @@ const normalizeCodeLine =
     // Code line
     const children = Array.from(getNodeChildren(editor, path));
 
-    let index = 0;
     for (const lineChild of children) {
       const [lineChildNode, lineChildPath] = lineChild;
-
-      // first text
-      if (!index) {
-        if (isText(lineChildNode)) {
-          const { text } = lineChildNode;
-          const equalIndex = text.indexOf('=');
-          if (equalIndex > 0) {
-            const charBefore = text[equalIndex - 1];
-
-            // if there is no space before =
-            if (charBefore !== ' ') {
-              // insert space before =
-              insertText(editor, ' ', {
-                at: {
-                  offset: equalIndex,
-                  path: lineChildPath,
-                },
-              });
-              return true;
-            }
-
-            const pointAfter = getPointAfter(editor, {
-              offset: equalIndex,
-              path: lineChildPath,
-            });
-            const charAfter = text[equalIndex + 1];
-
-            // if there is no space after =
-            if (
-              pointAfter &&
-              // Path.equals(pointAfter.path, lineChildPath) &&
-              charAfter !== ' '
-            ) {
-              // insert space after =
-              insertText(editor, ' ', {
-                at: {
-                  offset: equalIndex + 1,
-                  path: lineChildPath,
-                },
-              });
-              return true;
-            }
-          }
-        }
-      }
 
       if (isText(lineChildNode)) {
         const { text } = lineChildNode;
@@ -171,8 +124,6 @@ const normalizeCodeLine =
       ) {
         return true;
       }
-
-      index += 1;
     }
 
     return false;
