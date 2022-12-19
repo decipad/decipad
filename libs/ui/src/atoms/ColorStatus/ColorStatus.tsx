@@ -5,16 +5,10 @@ import { normalOpacity, transparency } from '../../primitives';
 import { baseSwatches } from '../../utils';
 import { ColorStatusCircle } from './ColorStatusCircle';
 
-export type TColorStatus =
-  | 'No Status'
-  | 'To Do'
-  | 'In Progress'
-  | 'Review'
-  | 'Done';
+export type TColorStatus = 'Draft' | 'In Progress' | 'Review' | 'Done';
 
 export const statusColors = {
-  'No Status': baseSwatches.Catskill,
-  'To Do': baseSwatches.Malibu,
+  Draft: baseSwatches.Malibu,
   'In Progress': baseSwatches.Perfume,
   Review: baseSwatches.Grapefruit,
   Done: baseSwatches.Sulu,
@@ -33,7 +27,7 @@ export type ColorStatusProps = {
 };
 
 export const ColorStatus = ({
-  name = 'No Status',
+  name = 'Draft',
   selected = false,
   onChangeStatus = noop,
   toggleActionsOpen = noop,

@@ -24,6 +24,7 @@ import {
   p14Medium,
   setCssVar,
   shortAnimationDuration,
+  smallestDesktop,
 } from '../../primitives';
 import { notebookList } from '../../styles';
 import { mainIconButtonStyles } from '../../styles/buttons';
@@ -32,8 +33,16 @@ import {
   AvailableSwatchColor,
   colorSwatches,
   DNDItemTypes,
+  NotebookQS,
   UserIconKey,
 } from '../../utils';
+import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
+
+export type PageInfo = {
+  type: 'archive' | 'section' | 'workspace';
+  search: NotebookQS;
+  sections: Section[];
+};
 
 function CustomDragLayer() {
   const {
@@ -62,11 +71,13 @@ function CustomDragLayer() {
             style={{
               ...setCssVar('currentTextColor', cssVar('iconColorDark')),
               backgroundColor: color.hex,
+              opacity: 1,
               color: cssVar('currentTextColor'),
               padding: 6,
               borderRadius: 6,
               display: 'inline-flex',
               gap: 4,
+              zIndex: 1000,
             }}
           >
             <span
@@ -111,8 +122,9 @@ type NotebookListItemProps = {
   readonly id: string;
   readonly name: string;
   readonly creationDate?: Date;
-  readonly archivePage?: boolean;
-
+  readonly page?: PageInfo;
+  readonly isPublic?: boolean;
+  readonly section?: Section;
   readonly actionsOpen?: boolean;
   readonly onExport?: () => void;
   readonly toggleActionsOpen?: () => void;
@@ -140,6 +152,8 @@ export const NotebookListItem = ({
   name,
   status,
   creationDate,
+  isPublic,
+  section,
   actionsOpen = false,
   toggleActionsOpen = noop,
   onDuplicate = noop,
@@ -151,7 +165,7 @@ export const NotebookListItem = ({
   onChangeStatus = noop,
   icon = 'Rocket',
   iconColor = 'Sulu',
-  archivePage,
+  page,
   otherWorkspaces,
 }: NotebookListItemProps): ReturnType<FC> => {
   const href = notebooks({}).notebook({ notebook: { id, name } }).$;
@@ -184,11 +198,47 @@ export const NotebookListItem = ({
         css={[wrapperStyles, isDragging && notebookIconGrabbingStyles]}
       >
         <Anchor href={href} css={anchorStyles}>
-          <NotebookIcon color={iconColor} status={feStatus} icon={icon} />
+          <NotebookIcon color={iconColor} icon={icon} />
 
           <strong css={[nameStyles, name || noNameNameStyles]}>
             {name || 'My notebook title'}
           </strong>
+          <div css={notebookListTagsStyles}>
+            <span css={notebookListInlineTags}>
+              <span css={tagStyle}>
+                <span css={tagInlineStyles}>
+                  <ColorStatusCircle name={feStatus} />
+                </span>
+                <span css={tagInlineStyles}>{feStatus}</span>
+              </span>
+              {isPublic ? (
+                <span css={tagStyle}>
+                  <span css={tagInlineStyles}>
+                    <icons.Globe />
+                  </span>
+                  <span css={tagInlineStyles}>Published</span>
+                </span>
+              ) : null}
+
+              {section?.name ? (
+                <span css={tagStyle}>
+                  <span css={tagInlineStyles}>
+                    <icons.Folder />
+                  </span>
+                  <span css={tagInlineStyles}>{section.name}</span>
+                </span>
+              ) : null}
+
+              {page?.type === 'archive' ? (
+                <span css={tagStyle}>
+                  <span css={tagInlineStyles}>
+                    <icons.Archive />
+                  </span>
+                  <span css={tagInlineStyles}>Archive</span>
+                </span>
+              ) : null}
+            </span>
+          </div>
           <div css={[menuActionsStyles]}>
             <MenuList
               root
@@ -253,7 +303,7 @@ export const NotebookListItem = ({
               >
                 Download
               </MenuItem>
-              {archivePage ? (
+              {page?.type === 'archive' ? (
                 <MenuItem
                   icon={<icons.FolderOpen />}
                   onSelect={() => {
@@ -265,13 +315,15 @@ export const NotebookListItem = ({
                 </MenuItem>
               ) : null}
               <MenuItem
-                icon={archivePage ? <icons.Trash /> : <icons.Archive />}
+                icon={
+                  page?.type === 'archive' ? <icons.Trash /> : <icons.Archive />
+                }
                 onSelect={() => {
                   onDelete();
                   toggleActionsOpen();
                 }}
               >
-                {archivePage ? 'Delete' : 'Archive'}
+                {page?.type === 'archive' ? 'Delete' : 'Archive'}
               </MenuItem>
               {isFlagEnabled('DASHBOARD_STATUS')
                 ? [
@@ -344,7 +396,7 @@ const anchorStyles = css(gridStyles, {
 
 const nameStyles = css({
   gridArea: 'title',
-  gridColumnEnd: 'emptycol',
+  gridColumnEnd: 'tags',
   alignSelf: 'center',
 
   overflowX: 'clip',
@@ -359,6 +411,20 @@ const nameStyles = css({
 
 const noNameNameStyles = css({
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+});
+
+const notebookListInlineTags = css({
+  display: 'flex',
+  gap: 16,
+});
+
+const notebookListTagsStyles = css({
+  gridArea: 'tags',
+  display: 'grid',
+  paddingLeft: 36,
+  [`@media (max-width: ${smallestDesktop.landscape.width}px)`]: {
+    display: 'none',
+  },
 });
 
 const menuActionsStyles = css({
@@ -429,3 +495,18 @@ function getDragLayerStyles(
     zIndex: '10',
   });
 }
+
+const tagStyle = css(p12Medium, {
+  border: `1px solid ${cssVar('strongerHighlightColor')}`,
+  padding: '4px',
+  borderRadius: '4px',
+  display: 'flex',
+  gap: '4px',
+  alignItems: 'center',
+});
+
+const tagInlineStyles = css({
+  display: 'inline-flex',
+  minHeight: '12px',
+  minWidth: '12px',
+});

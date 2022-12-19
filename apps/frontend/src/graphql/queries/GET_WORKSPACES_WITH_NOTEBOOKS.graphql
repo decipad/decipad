@@ -6,6 +6,10 @@ fragment WorkspaceNotebook on Pad {
   createdAt
   archived
   isPublic
+  section {
+    id
+    name
+  }
 }
 
 fragment WorkspaceSection on Section {

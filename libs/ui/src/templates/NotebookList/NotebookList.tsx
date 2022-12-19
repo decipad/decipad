@@ -9,7 +9,8 @@ import {
   EmptyWorkspaceCta,
   NotebookListItem,
 } from '../../organisms';
-import { cssVar, p15Medium, smallScreenQuery } from '../../primitives';
+import { PageInfo } from '../../organisms/NotebookListItem/NotebookListItem';
+import { smallScreenQuery } from '../../primitives';
 import { dashboard, notebookList } from '../../styles';
 
 const loadWorkspaceCta = () =>
@@ -32,8 +33,10 @@ type NotebookListProps = {
       ComponentProps<typeof NotebookListItem>,
       | 'id'
       | 'name'
+      | 'isPublic'
       | 'onExport'
       | 'icon'
+      | 'section'
       | 'iconColor'
       | 'creationDate'
       | 'status'
@@ -55,14 +58,9 @@ type NotebookListProps = {
   readonly onPointerEnter?: () => void;
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> & {
     readonly Heading: 'h1';
-    readonly page?: string;
+    readonly page?: PageInfo;
     readonly mainWorkspaceRoute?: boolean;
   };
-
-const listHeadingStyles = css(p15Medium, {
-  color: cssVar('weakerTextColor'),
-  marginBottom: '0.5rem',
-});
 
 export const NotebookList = ({
   notebooks,
@@ -74,17 +72,16 @@ export const NotebookList = ({
   onUnarchive = noop,
   showCTA = false,
   onCTADismiss = noop,
-  page = '',
+  page,
   mainWorkspaceRoute = false,
   onImport,
 
-  Heading,
   onCreateNotebook = noop,
   otherWorkspaces = [],
   onPointerEnter,
 }: NotebookListProps): ReturnType<React.FC> => {
   const [openActionsId, setOpenActionsId] = useState<string>();
-
+  console.log(notebooks);
   return (
     <div css={notebookListWrapperStyles} onPointerEnter={onPointerEnter}>
       <DragAndDropImportNotebook
@@ -97,7 +94,6 @@ export const NotebookList = ({
               onDismiss={onCTADismiss}
               canDismiss={notebooks.length > 5}
               onCreateNewNotebook={onCreateNotebook}
-              variant={page === 'published'} //fixme: doesnt work
             />
           </Suspense>
         )}
@@ -134,7 +130,7 @@ export const NotebookList = ({
                       onMoveToWorkspace(id, workspaceId)
                     }
                     onUnarchive={() => onUnarchive(id)}
-                    archivePage={page === 'archived'}
+                    page={page}
                     onExport={notebook.onExport}
                     onChangeStatus={(status: TColorStatus) => {
                       onChangeStatus(id, status as TColorStatus);

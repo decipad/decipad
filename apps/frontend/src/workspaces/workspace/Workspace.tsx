@@ -15,6 +15,7 @@ import {
   TopbarPlaceholder,
 } from '@decipad/ui';
 import { TColorStatus } from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
+import { PageInfo } from 'libs/ui/src/organisms/NotebookListItem/NotebookListItem';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
 import { FC, lazy, useCallback, useMemo, useState } from 'react';
@@ -88,7 +89,7 @@ export interface Notebook {
 const makeIcons = (notebook: Notebook) => {
   const { icon = 'Rocket', iconColor = 'Catskill' } =
     parseIconColorFromIdentifier(notebook?.icon);
-  const status: string = notebook?.status || 'No Status';
+  const status: string = notebook?.status || 'Draft';
   return {
     ...notebook,
     icon,
@@ -127,11 +128,9 @@ const Workspace: FC = () => {
   const sectionId = params?.sectionId;
   const { data: session } = useSession();
   const toast = useToast();
-
   // we shouldnt be duplicating the hook, but re-using
   // fixme: see WorkspaceNavigation for duplication
   const [notebookQS] = useQueryParam<NotebookQS>(keyQS, initialQS);
-
   const [userSettings, setUserSettings] = useState(false);
 
   const [name, setName] = useState(session?.user.name || '');
@@ -181,6 +180,12 @@ const Workspace: FC = () => {
     () => workspaceData?.workspaces.find((w) => w.id === workspaceId),
     [workspaceData?.workspaces, workspaceId]
   );
+
+  const pageInfo: PageInfo = {
+    type: notebookQS.archived ? 'archive' : sectionId ? 'section' : 'workspace',
+    search: notebookQS,
+    sections: currentWorkspace?.sections,
+  };
 
   const filterNotebooks = useMemo(() => filterPads(notebookQS), [notebookQS]);
 
@@ -328,7 +333,7 @@ const Workspace: FC = () => {
       <NotebookList
         Heading="h1"
         notebooks={showNotebooks}
-        page={maybeWorkspaceFolder}
+        page={pageInfo}
         mainWorkspaceRoute={!maybeWorkspaceFolder}
         onCreateNotebook={handleCreateNotebook}
         otherWorkspaces={allWorkspaces.filter(
@@ -344,19 +349,17 @@ const Workspace: FC = () => {
         }}
         onDelete={(id) => {
           const fn =
-            maybeWorkspaceFolder === 'archived'
-              ? finalDeleteNotebook
-              : deleteNotebook;
+            pageInfo.type === 'archive' ? finalDeleteNotebook : deleteNotebook;
           return fn({ id }).catch((err) => {
             console.error(
               `Failed to ${
-                maybeWorkspaceFolder === 'archived' ? 'delete' : 'archive'
+                pageInfo.type === 'archive' ? 'delete' : 'archive'
               } notebook. Error:`,
               err
             );
             toast(
               `Failed to ${
-                maybeWorkspaceFolder === 'archived' ? 'delete' : 'archive'
+                pageInfo.type === 'archive' ? 'delete' : 'archive'
               } notebook`,
               'error'
             );
