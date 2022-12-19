@@ -8,6 +8,7 @@ interface TableRowProps {
   readonly children?: ReactNode;
   readonly isFullWidth: boolean;
   readonly isBeforeFullWidthRow: boolean;
+  readonly global: boolean;
 }
 
 const dataViewRowStyles = css({
@@ -18,32 +19,20 @@ const dataViewRowStyles = css({
   },
 });
 
-const dataViewRowFullWidthStyles = css({
-  '& > *:first-of-type': {
-    fontWeight: '700',
-  },
-
-  borderTop: `1px solid ${cssVar('normalTextColor')}`,
-});
-
-const dataViewBeforeFullWidthRowStyles = css({
-  border: 'none',
+const dataViewRowGlobalStyles = css({
+  color: cssVar('weakTextColor'),
+  backgroundColor: cssVar('highlightColor'),
 });
 
 export const DataViewRow = ({
   attributes,
   children,
-  isFullWidth,
-  isBeforeFullWidthRow,
+  global = false,
 }: TableRowProps): ReturnType<FC> => {
   return (
     <tr
       {...attributes}
-      css={[
-        dataViewRowStyles,
-        isBeforeFullWidthRow ? dataViewBeforeFullWidthRowStyles : null,
-        isFullWidth ? dataViewRowFullWidthStyles : null,
-      ]}
+      css={[dataViewRowStyles, global && dataViewRowGlobalStyles]}
     >
       {children}
     </tr>
