@@ -23,8 +23,7 @@ export type TableCellType =
   | SerializedTypes.Anything
   | Readonly<{
       kind: 'dropdown';
-      name: string;
-      options: Array<{ id: string; value: string }>;
+      id: string;
     }>
   | Readonly<{ kind: 'table-formula' }>
   | Readonly<{ kind: 'series'; seriesType: SeriesType }>;

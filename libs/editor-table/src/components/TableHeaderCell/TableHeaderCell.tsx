@@ -49,9 +49,7 @@ export const TableHeaderCell: PlateComponent = ({
 
   const editorChanges = useContext(EditorChangeContext);
 
-  const [cols, setCols] = useState<Array<Array<{ id: string; value: string }>>>(
-    []
-  );
+  const [cols, setCols] = useState<Array<{ id: string; value: string }>>([]);
 
   useEffect(() => {
     const editorChanges$ = concat(of(undefined), editorChanges);
@@ -61,11 +59,7 @@ export const TableHeaderCell: PlateComponent = ({
       );
       const dropdownContent = dropdowns.map((d) => {
         assertElementType(d, ELEMENT_VARIABLE_DEF);
-        if (d.variant !== 'dropdown') return [];
-        return [
-          { id: '', value: d.children[0].children[0].text },
-          ...d.children[1].options,
-        ];
+        return { id: d.id, value: d.children[0].children[0].text };
       });
       setCols(dropdownContent);
     });

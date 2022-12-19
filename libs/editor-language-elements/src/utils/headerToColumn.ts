@@ -95,7 +95,6 @@ const seriesColumnToColumn = async ({
 };
 
 const dropdownColumnToColumn = async ({
-  computer,
   th,
   columnIndex,
   dataRows,
@@ -115,33 +114,11 @@ const dropdownColumnToColumn = async ({
     throw new Error('Dropdown column should have dropdown type');
   }
 
-  const dropdownResult = computer.getVarResult$.get(th.cellType.name);
-  const columnType = dropdownResult?.result?.type;
-
-  if (!columnType) {
-    throw new Error('TODO: Error handle if result or dropdown are undefined');
-  }
-
   const items = cellTexts.map((text): AST.Ref => {
-    // TODO: Fix types
     return {
       type: 'ref',
       args: [getExprRef(text)],
     };
-    /*
-      let parsed = await parseCell(computer, columnType, text);
-      if (!parsed) {
-        errors.push(simpleError(cellIds[index], `Invalid ${columnType.kind}`));
-      }
-      if (parsed instanceof Error) {
-        errors.push(simpleError(cellIds[index], parsed.message));
-        parsed = null;
-      }
-      if (!parsed) {
-        parsed = getNullReplacementValue(columnType);
-      }
-      return parsed;
-        */
   });
   const expression = astColumn(...items);
   return {

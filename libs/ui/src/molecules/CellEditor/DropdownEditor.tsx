@@ -1,6 +1,11 @@
 import { FC, ReactNode, useMemo, useState } from 'react';
-import { CellValueType } from '@decipad/editor-types';
+import {
+  CellValueType,
+  ELEMENT_VARIABLE_DEF,
+  useTEditorRef,
+} from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
+import { assertElementType } from '@decipad/editor-utils';
 import { CodeResult, DropdownMenu } from '../../organisms';
 
 export interface DropdownEditorPros {
@@ -19,12 +24,19 @@ export const DropdownEditor: FC<DropdownEditorPros> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const computer = useComputer();
+  const editor = useTEditorRef();
+
   const result = computer.getBlockIdResult$.use(value)?.result;
 
   const dropdownOptions = useMemo(() => {
     if (!type || type.kind !== 'dropdown') return [];
-    return type.options.map((v) => ({ item: v.value }));
-  }, [type]);
+
+    const dropdown = editor.children.find((child) => child.id === type.id);
+    assertElementType(dropdown, ELEMENT_VARIABLE_DEF);
+    if (dropdown.variant !== 'dropdown') return [];
+
+    return dropdown.children[1].options;
+  }, [type, editor.children]);
 
   return (
     <div contentEditable={false}>
@@ -32,15 +44,17 @@ export const DropdownEditor: FC<DropdownEditorPros> = ({
         open={open}
         isReadOnly={true}
         setOpen={setOpen}
-        items={dropdownOptions}
+        items={dropdownOptions.map((v) => ({ item: v.value }))}
         onExecute={(i) => {
-          onChangeValue(i);
+          const id = dropdownOptions.find((v) => v.value === i);
+          if (!id) return;
+          onChangeValue(id.id);
           setOpen(false);
         }}
       >
         <div
           onClick={() => setOpen(!open)}
-          css={{ textAlign: 'left', height: 24 }}
+          css={{ textAlign: 'left', minHeight: '16px' }}
         >
           {result && <CodeResult {...result} variant="inline" />}
           <div css={{ display: 'none' }}>{children}</div>

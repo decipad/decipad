@@ -131,9 +131,8 @@ export const TableCell: PlateComponent = ({
     (newValue: string | undefined) => {
       const path = findNodePath(editor, element);
       if (cellType?.kind === 'dropdown') {
-        const id = cellType.options.find((o) => o.value === newValue)?.id;
-        if (id) {
-          insertText(editor, id, { at: path });
+        if (newValue) {
+          insertText(editor, newValue, { at: path });
         }
       } else if (path && newValue) {
         insertText(editor, newValue, { at: path });
