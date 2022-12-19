@@ -1,7 +1,7 @@
 ---
 slug: number-catalog
 title: 'Number Catalogue'
-tags: [New, Fixes & Improvements, Beta]
+tags: [New Features, Fixes and Improvements, Beta]
 hide_table_of_contents: true
 ---
 

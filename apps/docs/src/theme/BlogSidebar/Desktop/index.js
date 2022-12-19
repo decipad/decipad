@@ -34,7 +34,7 @@ export default function DesktopWrapper(props) {
 
           <ul className={clsx(styles.sidebarItemList, 'clean-list')}>
             {props.sidebar.items
-              .filter((item) => item.tags[0].label === 'New')
+              .filter((item) => item.tags[0].label === 'New Features')
               .slice(0, maxPosts)
               .map((item) => (
                 <li key={item.permalink} className={styles.sidebarItem}>

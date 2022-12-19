@@ -1,7 +1,7 @@
 ---
 slug: explore-data-with-views
 title: 'Data Views'
-tags: [New, Fixes & Improvements, Beta]
+tags: [New Features, Fixes & Improvements, Beta]
 hide_table_of_contents: true
 ---
 
