@@ -5,18 +5,16 @@ tags: [New, Fixes & Improvements, Beta]
 hide_table_of_contents: true
 ---
 
-import {Stars, Hammer, FancyTitle} from '../../src/components/FancyTitle';
+import {Stars, Hammer, FancyTitle} from '@site/src/components/FancyTitle';
 
 ### <FancyTitle icon={Stars}>New Features</FancyTitle>
 
-* We’ve introduced a **catalog that showcases all numbers you’ve defined in your notebook**, making them accessible at a glance. 
-
 ![Number Catalogue and Dropdown Widget Demo](./img/NumberCatalogueandDropdownWidget.gif)
 
-&nbsp;&nbsp;&nbsp; This will help you: <br></br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ○&nbsp;&nbsp;See all numbers you have defined in one place <br></br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ○&nbsp;&nbsp;Quickly drag them from the catalog into your calculations or text <br></br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ○&nbsp;&nbsp;Navigate your notebook by sections
+* We’ve introduced a **catalog that showcases all numbers you’ve defined in your notebook**, making them accessible at a glance. This will help you:
+  * See all numbers you have defined in one place
+  * Quickly drag them from the catalog into your calculations or text
+  * Navigate your notebook by sections
 
 
 * **We have a new dropdown widget** that lets you create lists of values anyone can pick from. This widget is great for calculations where you don’t want to input new values, but instead, pick from a list.
