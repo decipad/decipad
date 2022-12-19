@@ -19,6 +19,7 @@ import {
   isCollapsed,
   isEditor,
   isElement,
+  moveSelection,
   setSelection,
 } from '@udecode/plate';
 import { BaseEditor, Editor, Location } from 'slate';
@@ -134,13 +135,11 @@ export const createEventInterceptionSuperHandlerPlugin: InterceptorPluginType =
                 return;
               }
               case 'Enter': {
-                const parentNode = getParentNode(editor, cursorPath);
+                let parentNode = getParentNode(editor, cursorPath);
                 if (!parentNode) return;
 
-                const [node] = parentNode;
+                let [node, path] = parentNode;
                 const nodeString = getNodeString(node);
-                const path = findNodePath(editor, node);
-                if (!path) return;
 
                 // When an element is not allowed to be entered on, we do two things.
                 // 1) Go to end of text in element IF we aren't there already. Or if we have an expanded.
@@ -155,7 +154,7 @@ export const createEventInterceptionSuperHandlerPlugin: InterceptorPluginType =
                     !isCollapsed(editor.selection) ||
                     nodeString.length === editor.selection?.anchor.offset
                   ) {
-                    const nextNode = getNextNode(editor, {
+                    let nextNode = getNextNode(editor, {
                       at: path,
                     });
 
@@ -172,18 +171,34 @@ export const createEventInterceptionSuperHandlerPlugin: InterceptorPluginType =
                         },
                       });
                     } else {
-                      // Get the next block
+                      // Get the next block above, do this until one is available or the parents path is the top level.
+                      // Could refactor code to include both of these branches.
+                      parentNode = getParentNode(editor, path);
+                      if (!parentNode) return;
+                      [node, path] = parentNode;
+
+                      nextNode = getNextNode(editor, {
+                        at: path,
+                      });
+
+                      if (!nextNode) return;
+                      const [, nextPath] = nextNode;
+                      setSelection(editor, {
+                        anchor: {
+                          offset: 0,
+                          path: nextPath,
+                        },
+                        focus: {
+                          offset: 0,
+                          path: nextPath,
+                        },
+                      });
                     }
                   } else {
-                    setSelection(editor, {
-                      anchor: {
-                        offset: nodeString.length,
-                        path,
-                      },
-                      focus: {
-                        offset: nodeString.length,
-                        path,
-                      },
+                    // If we are not at the end of text.
+                    moveSelection(editor, {
+                      distance: 1,
+                      unit: 'line',
                     });
                   }
                 }
