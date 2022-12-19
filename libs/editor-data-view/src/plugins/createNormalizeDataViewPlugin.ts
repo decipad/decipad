@@ -6,9 +6,15 @@ import {
   TableCaptionElement,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { insertNodes, removeNodes, setNodes } from '@udecode/plate';
+import {
+  getChildren,
+  insertNodes,
+  moveNodes,
+  removeNodes,
+  setNodes,
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { NodeEntry } from 'slate';
+import { NodeEntry, Path } from 'slate';
 import {
   ELEMENT_TABLE_CAPTION,
   ELEMENT_DATA_VIEW_TR,
@@ -78,6 +84,31 @@ const normalizeDataViewElement = (
   return false;
 };
 
+const normalizeDataViewHeaderRow = (
+  editor: MyEditor,
+  entry: NodeEntry<DataViewHeaderRowElement>
+): boolean => {
+  const headers = getChildren(entry);
+  const sortedHeaders = [...headers].sort((h1, h2) => {
+    const order1 = h1[0].ungrouped ? -1 : 1;
+    const order2 = h2[0].ungrouped ? -1 : 1;
+    return order2 - order1;
+  });
+  let headerIndex = -1;
+  for (const sortedHeader of sortedHeaders) {
+    headerIndex += 1;
+    const existingHeader = headers[headerIndex];
+    if (existingHeader[0].name !== sortedHeader[0].name) {
+      moveNodes(editor, {
+        at: existingHeader[1],
+        to: Path.next(existingHeader[1]),
+      });
+      return true;
+    }
+  }
+  return false;
+};
+
 const normalizeDataViewHeaders = (
   editor: MyEditor,
   entry: NodeEntry<DataViewElement>
@@ -87,6 +118,16 @@ const normalizeDataViewHeaders = (
     setNodes<DataViewHeaderRowElement>(editor, { children: [] }, { at: path });
     return true;
   }
+
+  if (
+    normalizeDataViewHeaderRow(
+      editor,
+      getChildren(entry)[1] as NodeEntry<DataViewHeaderRowElement>
+    )
+  ) {
+    return true;
+  }
+
   return true;
 };
 

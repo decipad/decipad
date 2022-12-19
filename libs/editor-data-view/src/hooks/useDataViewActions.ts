@@ -25,6 +25,7 @@ import { nanoid } from 'nanoid';
 import { dequal } from 'dequal';
 import { Observable, Subject } from 'rxjs';
 import { Path } from 'slate';
+import { defaultUngroupedColumn } from '../utils/defaultUngroupedColumn';
 
 interface Column {
   name: string;
@@ -156,6 +157,7 @@ export const useDataViewActions = (
               cellType: serializedType,
               name: columnName,
               children: [{ text: '' }],
+              ungrouped: defaultUngroupedColumn(serializedType),
             },
             { at: path }
           );
