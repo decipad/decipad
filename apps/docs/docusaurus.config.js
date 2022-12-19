@@ -8,11 +8,10 @@ const plugins = [
       showReadingTime: false,
       routeBasePath: '/release-notes',
       blogSidebarCount: 'ALL',
-      postsPerPage: 20,
+      postsPerPage: 5,
       blogTitle: 'Decipad Releases',
-      blogSidebarTitle: 'All Releases',
-      blogDescription:
-        'Keep yourself up-to-date about new features in every release',
+      blogSidebarTitle: 'Recent Releases',
+      blogDescription: 'Latest Decipad Releases',
       /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
     },
   ],
@@ -83,22 +82,7 @@ const config = {
 
   themes: ['./src/lib/deci-language-live-codeblock'],
 
-  plugins: [
-    [
-      './plugins/blog-plugin.js',
-      {
-        showReadingTime: false,
-        routeBasePath: '/release-notes',
-        blogSidebarCount: 'ALL',
-        postsPerPage: 5,
-        blogTitle: 'Decipad Releases',
-        blogSidebarTitle: 'Recent Releases',
-        blogDescription: 'Latest Decipad Releases',
-        /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
-      },
-    ],
-  ],
-
+  plugins: plugins,
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
