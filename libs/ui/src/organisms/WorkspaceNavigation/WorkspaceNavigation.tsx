@@ -114,16 +114,14 @@ export const WorkspaceNavigation = ({
             <NavigationList
               wrapperStyles={
                 // see why below
-                [
-                  css({ paddingTop: 6 }),
-                  sections.length > 5
-                    ? css({
-                        overflow: 'hidden',
-                        overflowY: 'auto',
-                        height: '185px', // about five items
-                      })
-                    : css({}),
-                ]
+                css([
+                  { paddingTop: 6 },
+                  sections.length > 5 && {
+                    overflow: 'hidden',
+                    overflowY: 'auto',
+                    height: '185px', // about five items
+                  },
+                ])
               }
               key={'sections-list'}
             >

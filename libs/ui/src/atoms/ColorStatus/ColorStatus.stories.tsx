@@ -3,7 +3,7 @@ import { ComponentProps } from 'react';
 import { ColorStatus } from './ColorStatus';
 
 const args: ComponentProps<typeof ColorStatus> = {
-  name: 'To Do',
+  name: 'Draft',
   selected: false,
 };
 

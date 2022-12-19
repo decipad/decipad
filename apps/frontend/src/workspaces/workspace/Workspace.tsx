@@ -184,7 +184,7 @@ const Workspace: FC = () => {
   const pageInfo: PageInfo = {
     type: notebookQS.archived ? 'archive' : sectionId ? 'section' : 'workspace',
     search: notebookQS,
-    sections: currentWorkspace?.sections,
+    sections: currentWorkspace?.sections || [],
   };
 
   const filterNotebooks = useMemo(() => filterPads(notebookQS), [notebookQS]);

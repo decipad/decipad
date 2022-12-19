@@ -1,3 +1,7 @@
+/* eslint-disable */
+/* eslint-disable no-return-assign */
+/* eslint-disable no-param-reassign */
+// @ts-nocheck
 import { TColorStatus } from '../atoms/ColorStatus/ColorStatus';
 
 export interface NotebookQS {
@@ -14,31 +18,35 @@ export const initialQS = {
   status: [], // empty means all
 };
 
-export const availableQS = Object.keys(initialQS);
+type QSKey = 'query' | 'archived' | 'visibility' | 'status';
+
+export const availableQS: QSKey[] = Object.keys(initialQS) as QSKey[];
 
 export const keyQS = 'filters';
 
-const getDifference = (a, b) =>
-  Object.entries(a).reduce(
+function getDifference<T>(a: T, b: T) {
+  return Object.entries(a).reduce(
     (ac, [k, v]) =>
       b[k] && b[k] !== v && b[k].length !== 0 ? ((ac[k] = b[k]), ac) : ac,
     {}
   );
+}
 
-export const fromQS = (srch: string, startingObj) => {
+export const fromQS = (srch: string, startingObj: NotebookQS) => {
   const tokens = srch.split(' ');
   const queryParams = tokens.reduce((previous, current) => {
     if (current.indexOf(':') !== -1) {
       const [key, value] = current.split(':');
-      if (availableQS.includes(key)) {
-        if (Array.isArray(previous[key])) {
-          if (previous[key].indexOf(',') !== -1) {
-            previous[key] = value.split(',');
+      if (availableQS.includes(key as QSKey)) {
+        let prev = previous[key as QSKey];
+        if (Array.isArray(prev)) {
+          if (prev.indexOf(',') !== -1) {
+            prev = value.split(',');
           } else {
-            previous[key].push(value);
+            prev.push(value);
           }
         } else {
-          previous[key] = value;
+          prev = value;
         }
       }
     } else {
@@ -50,9 +58,9 @@ export const fromQS = (srch: string, startingObj) => {
   return queryParams;
 };
 
-export const toQS = (notebookQS) => {
+export const toQS = (notebookQS: NotebookQS) => {
   const delta = getDifference(initialQS, notebookQS);
-  let qsbuilder = [];
+  const qsbuilder = [];
   for (const [key, value] of Object.entries(delta)) {
     if (Array.isArray(value)) {
       qsbuilder.push(`${key}:${value.join(',')}`);

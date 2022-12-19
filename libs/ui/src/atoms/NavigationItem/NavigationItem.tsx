@@ -162,7 +162,7 @@ export const NavigationItem = ({
             navigationItemButtonStyles(backgroundColor),
             { justifyContent: 'space-between' },
           ]}
-          activeStyles={isActive ? activeStyles(backgroundColor) : {}}
+          activeStyles={css([isActive && activeStyles(backgroundColor)])}
           href={href}
           exact={exact}
         >
