@@ -31,31 +31,35 @@ export default function DesktopWrapper(props) {
           <div className={clsx(styles.sidebarItemTitle, 'margin-bottom--md')}>
             {props.sidebar.title}
           </div>
+
           <ul className={clsx(styles.sidebarItemList, 'clean-list')}>
-            {props.sidebar.items.slice(0, maxPosts).map((item) => (
-              <li key={item.permalink} className={styles.sidebarItem}>
-                <Link
-                  isNavLink
-                  to={item.permalink}
-                  className={styles.sidebarItemLink}
-                  activeClassName={styles.sidebarItemLinkActive}
-                >
-                  {item.title}
-                  <br></br>
-                  <time
-                    dateTime={item.date}
-                    itemProp="datePublished"
-                    style={{
-                      color: 'darkgray',
-                      fontSize: '0.8em',
-                      fontWeight: '400',
-                    }}
+            {props.sidebar.items
+              .filter((item) => item.tags[0].label === 'New')
+              .slice(0, maxPosts)
+              .map((item) => (
+                <li key={item.permalink} className={styles.sidebarItem}>
+                  <Link
+                    isNavLink
+                    to={item.permalink}
+                    className={styles.sidebarItemLink}
+                    activeClassName={styles.sidebarItemLinkActive}
                   >
-                    {item.formattedDate}
-                  </time>
-                </Link>
-              </li>
-            ))}
+                    {item.title}
+                    <br></br>
+                    <time
+                      dateTime={item.date}
+                      itemProp="datePublished"
+                      style={{
+                        color: 'darkgray',
+                        fontSize: '0.8em',
+                        fontWeight: '400',
+                      }}
+                    >
+                      {item.formattedDate}
+                    </time>
+                  </Link>
+                </li>
+              ))}
           </ul>
         </nav>
       </aside>

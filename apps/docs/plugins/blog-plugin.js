@@ -113,7 +113,7 @@ function getSidebarPosts(allBlogPosts, metadata) {
     `blog-post-list-prop-relesse-notes.json`,
     JSON.stringify(
       {
-        title: "Recent Releases",
+        title: "Latest Releases",
         items: allBlogPosts.map((blogPost) => ({
           title: blogPost.metadata.title,
           permalink: blogPost.metadata.permalink,
@@ -213,7 +213,7 @@ async function blogPluginExtended(...pluginArgs) {
         `blog-post-list-prop-relesse-notes.json`,
         JSON.stringify(
           {
-            title: 'Recent Releases',
+            title: 'Latest Releases',
             items: allBlogPosts.map((blogPost) => ({
               title: blogPost.metadata.title,
               permalink: blogPost.metadata.permalink,

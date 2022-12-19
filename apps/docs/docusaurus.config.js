@@ -10,7 +10,7 @@ const plugins = [
       blogSidebarCount: 'ALL',
       postsPerPage: 5,
       blogTitle: 'Decipad Releases',
-      blogSidebarTitle: 'Recent Releases',
+      blogSidebarTitle: 'Latest Releases',
       blogDescription: 'Latest Decipad Releases',
       /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
     },
