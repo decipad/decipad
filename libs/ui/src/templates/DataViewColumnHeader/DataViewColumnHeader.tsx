@@ -33,6 +33,7 @@ export interface DataViewColumnHeaderProps {
   isOverCurrent?: boolean;
   alignRight?: boolean;
   global?: boolean;
+  ungrouped?: boolean;
 }
 
 export type Ref = HTMLTableCellElement;
@@ -83,6 +84,11 @@ const globalStyles = {
   backgroundColor: cssVar('highlightColor'),
 };
 
+const iconWrapperStyles = css({
+  height: '16px',
+  width: '16px',
+});
+
 export const DataViewColumnHeader = forwardRef<
   HTMLTableCellElement,
   DataViewColumnHeaderProps
@@ -103,6 +109,7 @@ export const DataViewColumnHeader = forwardRef<
     isOverCurrent,
     alignRight = false,
     global = false,
+    ungrouped = false,
   }: DataViewColumnHeaderProps,
   ref
 ): ReturnType<FC> {
@@ -201,6 +208,12 @@ export const DataViewColumnHeader = forwardRef<
             Remove column
           </MenuItem>
         </MenuList>
+
+        {!ungrouped && (
+          <span css={iconWrapperStyles}>
+            <Folder />
+          </span>
+        )}
 
         <div contentEditable={false}>{children}</div>
       </div>

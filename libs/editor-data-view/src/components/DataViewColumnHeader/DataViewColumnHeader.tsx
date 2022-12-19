@@ -78,6 +78,7 @@ export const DataViewColumnHeader: PlateComponent = ({
       selectedAggregation={element.aggregation}
       availableAggregations={availableAggregations}
       groupedByColumn={!!element.ungrouped}
+      ungrouped={!!element.ungrouped}
       onAggregationChange={onAggregationChange}
       onGroupByColumnChange={onGroupByColumnChange}
       onDeleteColumn={handleColumnDelete}

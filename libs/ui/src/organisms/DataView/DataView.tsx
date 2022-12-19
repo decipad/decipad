@@ -112,6 +112,7 @@ export const DataView: FC<DataViewProps> = ({
             selectedVariableName={variableName}
             onChangeVariableName={onChangeVariableName}
           />
+          <div css={tableCaptionWrapperStyles}>{caption}</div>
         </div>
         <div css={dataViewTableWrapperStyles} contentEditable={false}>
           <div css={dataViewTableOverflowStyles} contentEditable={false} />
