@@ -104,7 +104,13 @@ export const DashboardSidebar = ({
         <div css={{ gridRow: 'navigation', display: 'grid' }}>
           <WorkspaceNavigation {...props} />
         </div>
-        <div css={{ gridRow: 'switcher', display: 'grid' }}>
+        <div
+          css={{
+            gridRow: 'switcher',
+            display: 'grid',
+            gridTemplateColumns: 'minmax(150px, 100%)',
+          }}
+        >
           <WorkspaceOptions {...props} />
         </div>
       </div>

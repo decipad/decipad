@@ -102,7 +102,7 @@ export const NavigationItem = ({
       </MenuList>
     ) : null;
   const leftSide = (
-    <div css={leftSideStyles}>
+    <div aria-label="lefty" css={leftSideStyles}>
       {styledIcon}
       {children}
     </div>
@@ -177,6 +177,7 @@ export const NavigationItem = ({
 const containerStyles = css({
   display: 'grid',
   gridTemplateRows: 'minmax(32px, min-content)',
+  gridTemplateColumns: 'minmax(150px, 100%)',
 });
 
 const activeStyles = (backgroundColor: OpaqueColor | string) =>
@@ -208,6 +209,9 @@ const navigationItemButtonStyles = (backgroundColor: OpaqueColor | string) =>
 
 const leftSideStyles = css(p14Regular, {
   display: 'inline-flex',
+  overflow: 'hidden',
+
+  whiteSpace: 'nowrap',
   alignItems: 'center',
   gap: '10px',
 });

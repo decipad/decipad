@@ -7,7 +7,7 @@ import { ComponentProps, FC, useCallback, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link } from '../../atoms';
-import { Deci, LeftArrow, Sheet } from '../../icons';
+import { Deci, LeftArrow, Sparkles } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
 import { cssVar, p14Medium, smallScreenQuery } from '../../primitives';
@@ -163,9 +163,9 @@ export const NotebookTopbar = ({
                   }}
                 >
                   <span css={iconStyles}>
-                    <Sheet />
+                    <Sparkles />
                   </span>
-                  Gallery
+                  Templates
                 </span>
               </Anchor>
             </em>

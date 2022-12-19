@@ -6,7 +6,7 @@ import { css } from '@emotion/react';
 import { FC, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Divider, Dot, MenuItem, NavigationItem, Tooltip } from '../../atoms';
-import { Archive, Chat, Docs, Home, Plus, Settings } from '../../icons';
+import { Archive, Chat, Docs, Home, Plus, Sparkles } from '../../icons';
 import { NavigationList } from '../../molecules';
 import {
   cssVar,
@@ -37,6 +37,7 @@ const workspaceNavContainerStyles = (flagEnabled: boolean) =>
 const itemTextStyles = css({ padding: '8px 0' });
 const hrStyles = css({
   padding: '12px 0',
+  textOverflow: 'ellipsis',
   transform: 'translateX(-15px)',
   width: 'calc(100% + 30px)',
 });
@@ -144,7 +145,9 @@ export const WorkspaceNavigation = ({
                           }).$
                     }
                     iconStyles={css({ width: 12, height: 12 })}
-                    wrapperStyles={css({ paddingLeft: 16 })}
+                    wrapperStyles={css({
+                      'div[aria-label="lefty"]': { paddingLeft: 16 },
+                    })}
                     isActive={selected}
                     icon={
                       selected ? (
@@ -294,6 +297,18 @@ export const WorkspaceNavigation = ({
       <div key="div-empty-grid-spaces" role="presentation" />
       <NavigationList key={'navigation-footer-0'}>
         <NavigationItem
+          href={docs({}).page({ name: 'gallery' }).$}
+          key={'navfoot-docs-0'}
+          icon={<Sparkles />}
+        >
+          <span css={itemTextStyles}>Templates</span>
+        </NavigationItem>
+      </NavigationList>
+      <div key="div-1" role="presentation" css={hrStyles}>
+        <Divider />
+      </div>
+      <NavigationList key={'settings-0'}>
+        <NavigationItem
           href={docs({}).$}
           key={'navfoot-docs-0'}
           icon={<Docs />}
@@ -306,18 +321,6 @@ export const WorkspaceNavigation = ({
           icon={<Chat />}
         >
           <span css={itemTextStyles}>Feedback</span>
-        </NavigationItem>
-      </NavigationList>
-      <div key="div-1" role="presentation" css={hrStyles}>
-        <Divider />
-      </div>
-      <NavigationList key={'settings-0'}>
-        <NavigationItem
-          key={'navfoot-settings-2'}
-          href={activeWorkspaceRoute.edit({}).$}
-          icon={<Settings />}
-        >
-          <span css={itemTextStyles}>Workspace settings</span>
         </NavigationItem>
       </NavigationList>
       {openRenameMenu && (
