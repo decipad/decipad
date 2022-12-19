@@ -14,14 +14,14 @@ interface UseAggregationTypeProps {
   columnIndex: number;
 }
 
-const cellType = (column: TableColumn, result: Result.Result): TableColumn => {
-  if (result.type.kind === 'column') {
-    return {
-      ...column,
-      cellType: result.type.cellType as TableColumn['cellType'],
-    };
-  }
-  return column;
+const cellType = (
+  column: TableColumn,
+  result: Result.Result<'column'>
+): TableColumn => {
+  return {
+    ...column,
+    cellType: result.type.cellType,
+  };
 };
 
 export const useColumnAggregationTypes = ({
