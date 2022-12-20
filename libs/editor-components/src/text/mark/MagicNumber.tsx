@@ -33,21 +33,21 @@ export const MagicNumber: PlateComponent = ({
     result?.type?.kind === 'type-error' ||
     (result?.type?.kind === 'number' && result?.type?.unit?.[0].unit === exp);
 
-  const defBlockId = computer.getVarBlockId$.use(exp);
-
   const { editSource } = shadow;
 
   const onClick = useCallback(() => {
+    const defBlockId = computer.getVarBlockId$.get(exp);
+
     if (typeof defBlockId !== 'string') return;
 
     if (isFlagEnabled('SHADOW_CODE_LINES')) {
-      editSource(defBlockId);
+      editSource(defBlockId, text);
     } else {
       const el = document.getElementById(defBlockId);
       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el?.focus();
     }
-  }, [defBlockId, editSource]);
+  }, [computer, exp, text, editSource]);
 
   return (
     <span {...attributes}>
@@ -59,7 +59,7 @@ export const MagicNumber: PlateComponent = ({
           expression={exp}
           onClick={onClick}
           readOnly={readOnly}
-        ></UIMagicNumber>
+        />
         {shadow.portal}
       </span>
       <span contentEditable={false} css={css({ display: 'none' })}>

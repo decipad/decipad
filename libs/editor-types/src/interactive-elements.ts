@@ -123,12 +123,14 @@ export interface ExpressionElement extends BaseElement {
 export interface DisplayElement extends BaseElement {
   type: typeof ELEMENT_DISPLAY;
   blockId: string;
+  varName?: string;
   children: [EmptyText];
 }
 
 export interface DropdownElement extends BaseElement {
   type: typeof ELEMENT_DROPDOWN;
   options: Array<string>;
+  smartSelection?: boolean;
   children: [PlainText];
 }
 

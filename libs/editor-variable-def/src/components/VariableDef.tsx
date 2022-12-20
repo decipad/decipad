@@ -3,10 +3,12 @@ import {
   useTextTypeInference,
 } from '@decipad/editor-components';
 import {
+  CellValueType,
   ELEMENT_DISPLAY,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
   useTEditorRef,
+  VariableDropdownElement,
   VariableSliderElement,
 } from '@decipad/editor-types';
 import {
@@ -36,6 +38,7 @@ import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { ComponentProps, useCallback, useState } from 'react';
 import { Editor, Path } from 'slate';
+import { useTurnIntoProps } from '../utils/useTurnIntoProps';
 import { VariableEditorContextProvider } from './VariableEditorContext';
 
 export const VariableDef: PlateComponent = ({
@@ -80,12 +83,38 @@ export const VariableDef: PlateComponent = ({
     'step'
   );
 
+  const onChangeSmartSelection = useElementMutatorCallback(
+    editor,
+    (element as VariableDropdownElement).children[1],
+    'smartSelection'
+  );
+
   const inferredType = useTextTypeInference(element);
 
-  const onChangeType = useElementMutatorCallback(
+  const onChangeTypeMutator = useElementMutatorCallback(
     editor,
     element,
     'coerceToType'
+  );
+  const onChangeType = useCallback(
+    (type: CellValueType | 'smart-selection' | undefined) => {
+      // Used for dropdown widget
+      if (type === 'smart-selection') {
+        onChangeSmartSelection(
+          !(element as VariableDropdownElement).children[1].smartSelection
+        );
+        onChangeTypeMutator({
+          kind: 'number',
+        });
+      } else {
+        // When dropdown widget changes to text ot input, it is no longer a smart selection
+        if (element.variant === 'dropdown') {
+          onChangeSmartSelection(false);
+        }
+        onChangeTypeMutator(type);
+      }
+    },
+    [onChangeTypeMutator, onChangeSmartSelection, element]
   );
 
   const onChangeValue = useCallback(
@@ -148,6 +177,8 @@ export const VariableDef: PlateComponent = ({
 
   const { color: defaultColor } = useEditorStylesContext();
 
+  const turnIntoProps = useTurnIntoProps(element);
+
   if (deleted) {
     return <></>;
   }
@@ -166,6 +197,7 @@ export const VariableDef: PlateComponent = ({
       contentEditable={true}
       suppressContentEditableWarning
       id={element.id}
+      {...turnIntoProps}
       {...attributes}
     >
       <VariableEditorContextProvider
@@ -195,6 +227,11 @@ export const VariableDef: PlateComponent = ({
           onChangeType={onChangeType}
           value={getNodeString(element.children[1])}
           onChangeValue={onChangeValue}
+          smartSelection={
+            element.variant === 'dropdown'
+              ? element.children[1].smartSelection
+              : false
+          }
         >
           {children}
         </VariableEditor>

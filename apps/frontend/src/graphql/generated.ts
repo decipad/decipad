@@ -116,6 +116,7 @@ export type Mutation = {
   removeWorkspace?: Maybe<Scalars['Boolean']>;
   resendRegistrationMagicLinkEmail?: Maybe<Scalars['Boolean']>;
   setPadPublic: Pad;
+  setUsername: Scalars['Boolean'];
   shareExternalDataSourceWithEmail?: Maybe<Scalars['Boolean']>;
   shareExternalDataSourceWithRole?: Maybe<Scalars['Boolean']>;
   shareExternalDataSourceWithUser?: Maybe<Scalars['Boolean']>;
@@ -258,6 +259,11 @@ export type MutationResendRegistrationMagicLinkEmailArgs = {
 export type MutationSetPadPublicArgs = {
   id: Scalars['ID'];
   isPublic: Scalars['Boolean'];
+};
+
+
+export type MutationSetUsernameArgs = {
+  props: UsernameInput;
 };
 
 
@@ -627,6 +633,7 @@ export type TagRecord = {
 export type User = {
   __typename?: 'User';
   createdAt?: Maybe<Scalars['DateTime']>;
+  description?: Maybe<Scalars['String']>;
   email?: Maybe<Scalars['String']>;
   hideChecklist?: Maybe<Scalars['Boolean']>;
   id: Scalars['ID'];
@@ -642,8 +649,13 @@ export type UserAccess = {
 };
 
 export type UserInput = {
+  description?: InputMaybe<Scalars['String']>;
   hideChecklist?: InputMaybe<Scalars['Boolean']>;
   name?: InputMaybe<Scalars['String']>;
+};
+
+export type UsernameInput = {
+  username: Scalars['String'];
 };
 
 export type Workspace = {
@@ -757,6 +769,13 @@ export type SetNotebookPublicMutationVariables = Exact<{
 
 export type SetNotebookPublicMutation = { __typename?: 'Mutation', setPadPublic: { __typename?: 'Pad', id: string, isPublic?: boolean | null } };
 
+export type SetUsernameMutationVariables = Exact<{
+  props: UsernameInput;
+}>;
+
+
+export type SetUsernameMutation = { __typename?: 'Mutation', setUsername: boolean };
+
 export type ShareNotebookWithSecretMutationVariables = Exact<{
   id: Scalars['ID'];
   permissionType: PermissionType;
@@ -809,7 +828,7 @@ export type UpdateUserMutationVariables = Exact<{
 }>;
 
 
-export type UpdateUserMutation = { __typename?: 'Mutation', updateSelf: { __typename?: 'User', name: string, hideChecklist?: boolean | null } };
+export type UpdateUserMutation = { __typename?: 'Mutation', updateSelf: { __typename?: 'User', name: string, description?: string | null, hideChecklist?: boolean | null } };
 
 export type NotebookSnapshotFragment = { __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, data?: string | null, version?: string | null };
 
@@ -1039,6 +1058,15 @@ export const SetNotebookPublicDocument = gql`
 export function useSetNotebookPublicMutation() {
   return Urql.useMutation<SetNotebookPublicMutation, SetNotebookPublicMutationVariables>(SetNotebookPublicDocument);
 };
+export const SetUsernameDocument = gql`
+    mutation SetUsername($props: UsernameInput!) {
+  setUsername(props: $props)
+}
+    `;
+
+export function useSetUsernameMutation() {
+  return Urql.useMutation<SetUsernameMutation, SetUsernameMutationVariables>(SetUsernameDocument);
+};
 export const ShareNotebookWithSecretDocument = gql`
     mutation ShareNotebookWithSecret($id: ID!, $permissionType: PermissionType!, $canComment: Boolean!) {
   sharePadWithSecret(
@@ -1109,6 +1137,7 @@ export const UpdateUserDocument = gql`
     mutation UpdateUser($props: UserInput!) {
   updateSelf(props: $props) {
     name
+    description
     hideChecklist
   }
 }
@@ -1367,6 +1396,7 @@ export type GraphCacheResolvers = {
   },
   User?: {
     createdAt?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['DateTime'] | string>,
+    description?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['String'] | string>,
     email?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['String'] | string>,
     hideChecklist?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['Boolean'] | string>,
     id?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['ID'] | string>,
@@ -1418,6 +1448,7 @@ export type GraphCacheOptimisticUpdaters = {
   removeWorkspace?: GraphCacheOptimisticMutationResolver<MutationRemoveWorkspaceArgs, Maybe<Scalars['Boolean']>>,
   resendRegistrationMagicLinkEmail?: GraphCacheOptimisticMutationResolver<MutationResendRegistrationMagicLinkEmailArgs, Maybe<Scalars['Boolean']>>,
   setPadPublic?: GraphCacheOptimisticMutationResolver<MutationSetPadPublicArgs, WithTypename<Pad>>,
+  setUsername?: GraphCacheOptimisticMutationResolver<MutationSetUsernameArgs, Scalars['Boolean']>,
   shareExternalDataSourceWithEmail?: GraphCacheOptimisticMutationResolver<MutationShareExternalDataSourceWithEmailArgs, Maybe<Scalars['Boolean']>>,
   shareExternalDataSourceWithRole?: GraphCacheOptimisticMutationResolver<MutationShareExternalDataSourceWithRoleArgs, Maybe<Scalars['Boolean']>>,
   shareExternalDataSourceWithUser?: GraphCacheOptimisticMutationResolver<MutationShareExternalDataSourceWithUserArgs, Maybe<Scalars['Boolean']>>,
@@ -1462,6 +1493,7 @@ export type GraphCacheUpdaters = {
     removeWorkspace?: GraphCacheUpdateResolver<{ removeWorkspace: Maybe<Scalars['Boolean']> }, MutationRemoveWorkspaceArgs>,
     resendRegistrationMagicLinkEmail?: GraphCacheUpdateResolver<{ resendRegistrationMagicLinkEmail: Maybe<Scalars['Boolean']> }, MutationResendRegistrationMagicLinkEmailArgs>,
     setPadPublic?: GraphCacheUpdateResolver<{ setPadPublic: WithTypename<Pad> }, MutationSetPadPublicArgs>,
+    setUsername?: GraphCacheUpdateResolver<{ setUsername: Scalars['Boolean'] }, MutationSetUsernameArgs>,
     shareExternalDataSourceWithEmail?: GraphCacheUpdateResolver<{ shareExternalDataSourceWithEmail: Maybe<Scalars['Boolean']> }, MutationShareExternalDataSourceWithEmailArgs>,
     shareExternalDataSourceWithRole?: GraphCacheUpdateResolver<{ shareExternalDataSourceWithRole: Maybe<Scalars['Boolean']> }, MutationShareExternalDataSourceWithRoleArgs>,
     shareExternalDataSourceWithUser?: GraphCacheUpdateResolver<{ shareExternalDataSourceWithUser: Maybe<Scalars['Boolean']> }, MutationShareExternalDataSourceWithUserArgs>,

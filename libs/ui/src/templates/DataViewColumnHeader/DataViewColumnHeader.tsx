@@ -11,8 +11,9 @@ import { capitalize } from 'lodash';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { Caret, Code, Trash } from '../../icons';
-import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
+import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { useMergedRef } from '../../hooks';
+import { cssVar } from '../../primitives';
 
 export interface DataViewColumnHeaderProps {
   name: string;
@@ -29,6 +30,7 @@ export interface DataViewColumnHeaderProps {
   hoverDirection?: 'left' | 'right';
   isOverCurrent?: boolean;
   alignRight?: boolean;
+  global?: boolean;
 }
 
 export type Ref = HTMLTableCellElement;
@@ -43,6 +45,8 @@ const dataViewColumnHeaderStyles = css({
     position: 'absolute',
     top: 0,
   },
+  borderBottom: '1px solid',
+  borderBottomColor: cssVar('evenStrongerHighlightColor'),
 });
 
 const triggerStyles = css({
@@ -72,6 +76,11 @@ const alignRightStyles = css({
   justifyContent: 'flex-end',
 });
 
+const globalStyles = {
+  color: cssVar('weakTextColor'),
+  backgroundColor: cssVar('highlightColor'),
+};
+
 export const DataViewColumnHeader = forwardRef<
   HTMLTableCellElement,
   DataViewColumnHeaderProps
@@ -89,12 +98,13 @@ export const DataViewColumnHeader = forwardRef<
     hoverDirection,
     isOverCurrent,
     alignRight = false,
+    global = false,
   }: DataViewColumnHeaderProps,
   ref
 ): ReturnType<FC> {
   const [menuListOpened, setMenuListOpened] = useState(false);
 
-  const onTriggerClick = useMouseEventNoEffect(
+  const onTriggerClick = useEventNoEffect(
     useCallback(() => {
       setMenuListOpened(!menuListOpened);
     }, [menuListOpened])
@@ -122,6 +132,7 @@ export const DataViewColumnHeader = forwardRef<
         dataViewColumnHeaderStyles,
         isOverCurrent && hoverDirection === 'left' && borderLeftStyles,
         isOverCurrent && hoverDirection === 'right' && borderRightStyles,
+        global && globalStyles,
       ]}
       contentEditable={false}
       ref={refs}
