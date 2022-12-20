@@ -34,7 +34,7 @@ module.exports = {
             name: 'slate',
             importNames: ['Transforms'],
             message:
-              'Transforms should not be done directly, but through @decipad/editor-utils.',
+              'Transforms should not be done directly, but using @udecode/plate.',
           },
           {
             name: '@udecode/plate',
