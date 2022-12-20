@@ -3,9 +3,10 @@ import {
   ELEMENT_CODE_LINE,
   MyEditor,
 } from '@decipad/editor-types';
-import { deleteText, getEditorString, insertNodes } from '@udecode/plate';
+import { deleteText, getEditorString } from '@udecode/plate';
 import { Path } from 'slate';
 import {
+  insertNodes,
   requireBlockParentPath,
   requirePathBelowBlock,
 } from '@decipad/editor-utils';

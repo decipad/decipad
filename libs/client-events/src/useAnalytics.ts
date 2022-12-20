@@ -1,14 +1,15 @@
 /* eslint-disable no-console */
 import { AnalyticsBrowser } from '@segment/analytics-next';
-import { useState } from 'react';
+
+let globalAnalytics: AnalyticsBrowser | undefined;
 
 export const useAnalytics = (): AnalyticsBrowser | undefined => {
-  const [analytics] = useState<AnalyticsBrowser | undefined>(() => {
-    const writeKey = process.env.REACT_APP_ANALYTICS_WRITE_KEY;
-    if (writeKey) {
-      return AnalyticsBrowser.load({ writeKey });
-    }
-    return undefined;
-  });
-  return analytics;
+  if (globalAnalytics) {
+    return globalAnalytics;
+  }
+  const writeKey = process.env.REACT_APP_ANALYTICS_WRITE_KEY;
+  if (writeKey) {
+    globalAnalytics = AnalyticsBrowser.load({ writeKey });
+  }
+  return globalAnalytics;
 };

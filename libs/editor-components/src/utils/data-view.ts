@@ -5,8 +5,8 @@ import {
   ELEMENT_TABLE_VARIABLE_NAME,
   DataViewElement,
 } from '@decipad/editor-types';
-import { requirePathBelowBlock } from '@decipad/editor-utils';
-import { insertNodes, TEditor } from '@udecode/plate';
+import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
+import { TEditor } from '@udecode/plate';
 import { clone } from 'lodash';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';

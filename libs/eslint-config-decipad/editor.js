@@ -30,6 +30,18 @@ module.exports = {
             message:
               'We do not usually set the entire editor to readOnly. Import useIsEditorReadOnly instead.',
           },
+          {
+            name: 'slate',
+            importNames: ['Transforms'],
+            message:
+              'Transforms should not be done directly, but through @decipad/editor-utils.',
+          },
+          {
+            name: '@udecode/plate',
+            importNames: ['insertNodes'],
+            message:
+              'Node insertion should be done through @decipad/editor-utils',
+          },
         ],
       },
     ],

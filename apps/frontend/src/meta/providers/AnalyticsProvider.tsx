@@ -1,20 +1,12 @@
 /* eslint-disable no-console */
-import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
-import { AnalyticsBrowser } from '@segment/analytics-next';
+import {
+  ClientEvent,
+  ClientEventsContext,
+  useAnalytics,
+} from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
 import { ReactNode, useEffect, useState } from 'react';
 import * as Sentry from '@sentry/react';
-
-export const useAnalytics = (): AnalyticsBrowser | undefined => {
-  const [analytics] = useState<AnalyticsBrowser | undefined>(() => {
-    const writeKey = process.env.REACT_APP_ANALYTICS_WRITE_KEY;
-    if (writeKey) {
-      return AnalyticsBrowser.load({ writeKey });
-    }
-    return undefined;
-  });
-  return analytics;
-};
 
 const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
   children,
