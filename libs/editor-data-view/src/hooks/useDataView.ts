@@ -96,6 +96,9 @@ export const useDataView = ({
     result?.value,
   ]);
 
+  // const columns = computer.getAllColumns$.use(tableName ?? '');
+  // console.log('columns', columns);
+
   // sort column names and types according to user preferences
 
   const [sortedColumns, setSortedColumns] = useState<Columns | undefined>();
