@@ -12,8 +12,6 @@ import {
   CodeLineV2,
   CodeLineV2Varname,
 } from '@decipad/editor-components';
-import { onKeyDownCodeLine } from '../CodeLine/onKeyDownCodeLine';
-import { withCodeLine } from '../CodeLine/withCodeLine';
 import {
   createNormalizeCodeLineCodePlugin,
   createNormalizeCodeLineV2Plugin,
@@ -26,20 +24,16 @@ const createCodeLineVarnamePlugin = (_computer: Computer) => ({
   isElement: true,
   component: CodeLineV2Varname,
 });
-const createCodeLineCodeTextPlugin = (computer: Computer) => ({
+const createCodeLineCodeTextPlugin = (_computer: Computer) => ({
   key: ELEMENT_CODE_LINE_V2_CODE,
   isElement: true,
   component: CodeLineV2Code,
   decorate: decorateCode(ELEMENT_CODE_LINE_V2_CODE),
-  handlers: {
-    onKeyDown: onKeyDownCodeLine(computer),
-  },
 });
 const createCodeLineRootPlugin = (_computer: Computer) => ({
   key: ELEMENT_CODE_LINE_V2,
   isElement: true,
   component: CodeLineV2,
-  withOverrides: withCodeLine(ELEMENT_CODE_LINE_V2_CODE),
 });
 
 export const createCodeLineV2Plugin = (computer: Computer): MyPlatePlugin => ({
