@@ -57,13 +57,10 @@ import {
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
-  ELEMENT_CAPTION,
   ELEMENT_DRAW,
-  ELEMENT_EXPRESSION,
   ELEMENT_IMAGE,
   ELEMENT_MEDIA_EMBED,
   MyEditor,
-  MyElement,
   MyValue,
 } from '@decipad/editor-types';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
@@ -95,7 +92,6 @@ interface PluginOptions {
   interactions?: Subject<UserInteraction>;
 }
 
-const NOT_ALLOWED_ENTER = new Set([ELEMENT_CAPTION, ELEMENT_EXPRESSION]);
 export const plugins = ({
   computer,
   events,
@@ -229,7 +225,7 @@ export const plugins = ({
       createRemoteCursorsPlugin(),
 
       // event interception
-      createEventInterceptionSuperHandlerPlugin(NOT_ALLOWED_ENTER),
+      createEventInterceptionSuperHandlerPlugin(),
     ],
     {
       components: components(computer),
