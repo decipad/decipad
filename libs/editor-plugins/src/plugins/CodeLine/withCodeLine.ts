@@ -1,6 +1,6 @@
 import {
-  MyWithOverride,
   ELEMENT_CODE_LINE_V2_CODE,
+  MyWithOverride,
 } from '@decipad/editor-types';
 import {
   ELEMENT_CODE_LINE,
@@ -13,6 +13,7 @@ import {
   someNode,
 } from '@udecode/plate';
 import { normalizeInsertNodeText } from './normalizeInsertNodeText';
+import { applyCodeLineSelection } from './applyCodeLineSelection';
 
 export const withCodeLine =
   (
@@ -54,6 +55,8 @@ export const withCodeLine =
       if (op.type === 'insert_node' && !isVoid(editor, op.node)) {
         normalizeInsertNodeText(editor, op.node);
       }
+
+      applyCodeLineSelection(editor, op);
 
       apply(op);
     };
