@@ -19,6 +19,7 @@ import { PotentialFormulaHighlight as UIPotentialFormulaHighlight } from '@decip
 import { noop } from '@decipad/utils';
 import {
   findNodePath,
+  findNode,
   getEndPoint,
   getNodeString,
   insertNodes,
@@ -26,7 +27,7 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
-import { BaseRange, Path, Point } from 'slate';
+import { BaseEditor, Transforms, BaseRange, Path, Point } from 'slate';
 import { getExprRef } from '@decipad/computer';
 import {
   useEditorTeleportContext,
@@ -54,7 +55,20 @@ export const PotentialFormulaHighlight: PlateComponent<{
     const afterCommit = isFlagEnabled('SHADOW_CODE_LINES') ? openEditor : noop;
 
     // FIXME: Opt out to use inline numbers in ENG-1401
-    commitPotentialFormula(editor, path, leaf, 'magic', afterCommit);
+    commitPotentialFormula(editor, path, leaf, 'magic', (a) => {
+      afterCommit(a);
+
+      // Select our new thing
+      const { codeLineId } = a;
+      const node = findNode(editor, {
+        at: [],
+        match: { id: codeLineId },
+      });
+      const end = node && getEndPoint(editor, node[1]);
+      if (end) {
+        Transforms.select(editor as BaseEditor, end);
+      }
+    });
   }, [editor, text, leaf, openEditor]);
 
   useEffect(() => {
