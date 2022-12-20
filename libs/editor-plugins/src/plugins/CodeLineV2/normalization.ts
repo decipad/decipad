@@ -49,6 +49,12 @@ export const createNormalizeCodeLineV2Plugin = () =>
             return true;
           }
 
+          if (node.children[0].type !== ELEMENT_CODE_LINE_V2_VARNAME) {
+            removeNodes(editor, { at: [...path, 0] });
+
+            return true;
+          }
+
           if (node.children.length < 2) {
             insertNodes(
               editor,
@@ -59,6 +65,12 @@ export const createNormalizeCodeLineV2Plugin = () =>
               } as CodeLineV2ElementCode,
               { at: [...path, 1] }
             );
+
+            return true;
+          }
+
+          if (node.children[1].type !== ELEMENT_CODE_LINE_V2_CODE) {
+            removeNodes(editor, { at: [...path, 1] });
 
             return true;
           }
