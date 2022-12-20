@@ -199,7 +199,7 @@ export const TableCell: PlateComponent = ({
     return (
       <FormulaTableData
         result={<CodeResult {...formulaResult} />}
-        resultType={formulaResult.type?.kind}
+        resultType={formulaResult.type.kind}
         {...attributes}
         selected={selected}
         firstChildren={DropLine}
