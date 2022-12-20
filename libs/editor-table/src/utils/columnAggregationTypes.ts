@@ -1,4 +1,4 @@
-import { TableCellType } from '../../../editor-types/src/table';
+import { TableCellType } from '@decipad/editor-types';
 
 export interface AggregationType {
   name: string;
