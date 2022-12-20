@@ -126,6 +126,12 @@ export const createAutoFormatCodeLinePlugin = createOnKeyDownPluginFactory({
           commitPotentialFormula(editor, expressionRange, (ref) => {
             openEditor$.next(ref);
           });
+
+          // TODO: figure out event tracking in plugins...
+          // clientEvent({
+          //   type: 'action',
+          //   action: 'number created with =',
+          // });
         }
       } else if (!hasModifiers && event.key === 'Backspace') {
         const entry = getBlockAbove<CodeLineElement>(editor, {
