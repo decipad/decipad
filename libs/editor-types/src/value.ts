@@ -128,17 +128,14 @@ export interface CodeLineElement extends BaseElement {
 export interface CodeLineV2Element extends BaseElement {
   type: typeof ELEMENT_CODE_LINE_V2;
   children: [CodeLineV2ElementVarname, CodeLineV2ElementCode];
-  isUnpinned?: boolean;
 }
 export interface CodeLineV2ElementVarname extends BaseElement {
   type: typeof ELEMENT_CODE_LINE_V2_VARNAME;
   children: [PlainText];
-  isUnpinned?: boolean;
 }
 export interface CodeLineV2ElementCode extends BaseElement {
   type: typeof ELEMENT_CODE_LINE_V2_CODE;
   children: Array<PlainText | SmartRefElement>;
-  isUnpinned?: boolean;
 }
 export interface DeprecatedCodeBlockElement extends BaseElement {
   type: typeof DEPRECATED_ELEMENT_CODE_BLOCK;

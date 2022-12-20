@@ -113,10 +113,6 @@ export const CodeLineV2: PlateComponent = ({
 
   const teleport = editing?.codeLineId === element.id ? portal : undefined;
 
-  const draggableBlockStyle = element.isUnpinned
-    ? { display: 'none' }
-    : undefined;
-
   const turnIntoProps = useTurnIntoProps(element);
 
   const onTeleportDismiss = useCallback(() => {
@@ -137,7 +133,6 @@ export const CodeLineV2: PlateComponent = ({
       {...turnIntoProps}
       {...attributes}
       id={lineId}
-      css={[draggableBlockStyle]}
     >
       <CodeLineTeleport codeLine={teleport} onDismiss={onTeleportDismiss}>
         <UICodeLine
