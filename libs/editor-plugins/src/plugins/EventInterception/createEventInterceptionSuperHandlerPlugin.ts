@@ -9,8 +9,6 @@ import { getNode, isCollapsed, isEditor, isElement } from '@udecode/plate';
 import { BaseEditor, Editor, Location } from 'slate';
 import { findClosestBlockOrColumn } from './findClosestBlockOrColumn';
 
-const ALLOW_DELETE = new Set([ELEMENT_UL, ELEMENT_LI, ELEMENT_LIC, ELEMENT_OL]);
-
 /**
  * Prevents default slate/browser weird behavior through allowing to intercept events.
  * Interceptor functions are registered with `createEventInterceptorPluginFactory`
