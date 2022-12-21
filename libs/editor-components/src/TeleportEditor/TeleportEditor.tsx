@@ -6,7 +6,7 @@ import {
   ShadowCalcReference,
 } from '@decipad/react-contexts';
 import { findNodePath } from '@udecode/plate';
-import { ClientEventsContext } from '@decipad/client-events';
+import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 import {
   PropsWithChildren,
   useCallback,
@@ -22,6 +22,7 @@ import { useFocusControl } from './useFocusControl';
 type TeleportEditorProps = PropsWithChildren<{ editor: MyEditor }>;
 
 export const openEditor$ = new Subject<ShadowCalcReference>();
+export const editorAnalytics$ = new Subject<ClientEvent>();
 
 export const TeleportEditor: React.FC<TeleportEditorProps> = ({
   children,
@@ -65,7 +66,7 @@ export const TeleportEditor: React.FC<TeleportEditorProps> = ({
 
         clientEvent({
           type: 'action',
-          action: 'code line blurred',
+          action: 'code line teleported back',
         });
 
         return old;
@@ -93,6 +94,12 @@ export const TeleportEditor: React.FC<TeleportEditorProps> = ({
 
     return () => sub.unsubscribe();
   }, [openEditor]);
+
+  useEffect(() => {
+    const sub = editorAnalytics$.subscribe((event) => clientEvent(event));
+
+    return () => sub.unsubscribe();
+  }, [clientEvent]);
 
   const value = useMemo(
     () => ({
