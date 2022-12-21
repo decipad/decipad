@@ -15,7 +15,12 @@ import {
   useEditorTeleportContext,
 } from '@decipad/react-contexts';
 import { CodeLine as UICodeLine, CodeVariableDefinition } from '@decipad/ui';
-import { findNodePath, getNodeString, insertNodes } from '@udecode/plate';
+import {
+  findNodePath,
+  getNodeString,
+  insertNodes,
+  insertText,
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useSelected } from 'slate-react';
 import {
@@ -24,6 +29,8 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
+  useEffect,
 } from 'react';
 import { DraggableBlock } from '../block-management';
 import { getSyntaxError } from './getSyntaxError';
@@ -167,9 +174,35 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   assertElementType(props.element, ELEMENT_CODE_LINE_V2_VARNAME);
   const type = useContext(VarTypeContext);
 
-  const contents = getNodeString(props.element);
+  const editor = useTEditorRef();
 
-  const empty = contents.trim() === '';
+  const varNameString = getNodeString(props.element);
+  const varNameAtFocus = useRef(varNameString);
+
+  useOnSlateFocusBlur(
+    useCallback(() => {
+      varNameAtFocus.current = varNameString;
+    }, [varNameString]),
+    useCallback(() => {
+      // TODO validate whether the var exists
+      const validateVarName = (s: string) => s !== '';
+      const path = findNodePath(editor, props.element);
+
+      // Revert varname to previously good one
+      if (
+        validateVarName(varNameString) === false &&
+        validateVarName(varNameAtFocus.current) === true &&
+        path
+      ) {
+        // Insert text later so as to not mess with cursor
+        setTimeout(() => {
+          insertText(editor, varNameAtFocus.current, { at: path });
+        });
+      }
+    }, [editor, props.element, varNameString])
+  );
+
+  const empty = varNameString.trim() === '';
   return (
     <span {...props.attributes}>
       <CodeVariableDefinition empty={empty} type={type}>
@@ -178,6 +211,25 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
     </span>
   );
 };
+
+function useOnSlateFocusBlur(onFocus: () => void, onBlur: () => void) {
+  const selected = useSelected();
+  const previouslySelected = useRef(selected);
+
+  useEffect(() => {
+    if (selected === previouslySelected.current) {
+      return;
+    }
+
+    previouslySelected.current = selected;
+
+    if (selected === false) {
+      onBlur();
+    } else {
+      onFocus();
+    }
+  }, [selected, onBlur, onFocus]);
+}
 
 export const CodeLineV2Code: PlateComponent = (props) => {
   assertElementType(props.element, ELEMENT_CODE_LINE_V2_CODE);
