@@ -77,24 +77,3 @@ export const CodeLineTeleport: React.FC<
     </>
   );
 };
-
-// TODO: analytics
-
-/**
- * By moving the code line to the active number, we can make it easier to edit
- * the number. This is especially useful when the number is long and the user
- * needs to scroll to edit it.
- *
- * Analytics. The happy path is:
- *  - User clicks on a number
- * - Code line is moved to the number
- * - User edits the number
- * - User clicks on the code line to dismiss it
- * - Code line is moved back to the original position
- *
- * What we want to track:
- * - Converting a number to a code line
- * - Pressing = mid paragraph to create a new number
- * - Teleporting a code line
- * - Blurring teleported code line (by click or by pressing enter)
- */
