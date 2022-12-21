@@ -15,7 +15,7 @@ export const createCodeLinePlugin = (computer: Computer): MyPlatePlugin => ({
   deserializeHtml: deserializeCodeLineHtml,
   serializeHtml: serializeCodeLineHtml,
   decorate: decorateCode(ELEMENT_CODE_LINE),
-  withOverrides: withCodeLine(ELEMENT_CODE_LINE),
+  withOverrides: withCodeLine,
   handlers: {
     onDrop: onDropCodeLine,
     onKeyDown: onKeyDownCodeLine(computer),
