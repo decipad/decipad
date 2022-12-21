@@ -16,10 +16,7 @@ export type Flag =
 
 export type Flags = Partial<Record<Flag, boolean>>;
 
-const queryStringFlags: Flag[] = [
-  'SHADOW_CODE_LINES',
-  'CODE_LINE_NAME_SEPARATED',
-];
+const queryStringFlags: Flag[] = ['CODE_LINE_NAME_SEPARATED'];
 
 const getQueryStringOverrides = (): Flags => {
   const flags: Flags = {};
