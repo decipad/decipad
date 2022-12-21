@@ -1,8 +1,9 @@
 ---
 slug: explore-data-with-views
 title: 'Data Views'
-tags: [New Features, Fixes & Improvements, Beta]
+tags: [New Features, Fixes & Improvements]
 hide_table_of_contents: true
+draft: true
 ---
 
 import {Stars, Hammer, FancyTitle} from '@site/src/components/FancyTitle';
