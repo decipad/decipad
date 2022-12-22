@@ -42,7 +42,7 @@ const footerStyles = css(
     height: '32px',
     lineHeight: '24px',
     background: cssVar('highlightColor'),
-    boxShadow: `0px -1px 0px ${cssVar('strongHighlightColor')}`,
+    boxShadow: `0px -1px 0px ${cssVar('borderColor')}`,
     margin: '0px 0px',
     display: 'flex',
     alignItems: 'center',

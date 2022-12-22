@@ -49,7 +49,7 @@ const thumbStyles = css({
   boxShadow: `0px 2px 20px ${transparency(grey700, 0.04)},
   0px 2px 8px ${transparency(offBlack, 0.02)}`,
 
-  border: `${thumbBorderWidth}px solid ${cssVar('strongerHighlightColor')}`,
+  border: `${thumbBorderWidth}px solid ${cssVar('borderColor')}`,
   borderRadius: '8px',
 
   height: `${thumbSize}px`,
