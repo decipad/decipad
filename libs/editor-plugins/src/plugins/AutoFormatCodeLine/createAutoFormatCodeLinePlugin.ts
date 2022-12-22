@@ -1,4 +1,4 @@
-import { BaseRange, Point } from 'slate';
+import { BaseEditor, BaseRange, Point, Transforms } from 'slate';
 import {
   BlockElement,
   CodeLineElement,

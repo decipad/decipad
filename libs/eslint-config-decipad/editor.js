@@ -31,12 +31,6 @@ module.exports = {
               'We do not usually set the entire editor to readOnly. Import useIsEditorReadOnly instead.',
           },
           {
-            name: 'slate',
-            importNames: ['Transforms'],
-            message:
-              'Transforms should not be done directly, but using @udecode/plate.',
-          },
-          {
             name: '@udecode/plate',
             importNames: ['insertNodes'],
             message:

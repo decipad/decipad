@@ -3,7 +3,7 @@ import { AnalyticsBrowser } from '@segment/analytics-next';
 
 let globalAnalytics: AnalyticsBrowser | undefined;
 
-export const useAnalytics = (): AnalyticsBrowser | undefined => {
+export const getAnalytics = (): AnalyticsBrowser | undefined => {
   if (globalAnalytics) {
     return globalAnalytics;
   }

@@ -1,5 +1,5 @@
 import { insertNodes as plateInsertNodes } from '@udecode/plate-core';
-import { useAnalytics } from '@decipad/client-events';
+import { getAnalytics } from '@decipad/client-events';
 import { isElement, TElement } from '@udecode/plate';
 
 const elementsFrom = (n: unknown | unknown[]): TElement[] => {
@@ -13,7 +13,7 @@ export const insertNodes: typeof plateInsertNodes = (
   ...args
 ) => {
   setTimeout(() => {
-    const analytics = useAnalytics();
+    const analytics = getAnalytics();
     if (analytics) {
       for (const el of elementsFrom(options)) {
         analytics.track('create notebook element', { type: el.type });

@@ -2,7 +2,7 @@
 import {
   ClientEvent,
   ClientEventsContext,
-  useAnalytics,
+  getAnalytics,
 } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
 import { ReactNode, useEffect, useState } from 'react';
@@ -11,7 +11,7 @@ import * as Sentry from '@sentry/react';
 const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const analytics = useAnalytics();
+  const analytics = getAnalytics();
   const { data: session } = useSession();
   const [userId, setUserId] = useState<string | undefined>();
   const [userEmail, setUserEmail] = useState<string | undefined>();
@@ -46,7 +46,7 @@ const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
 const ClientEventsAnalytics: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const analytics = useAnalytics();
+  const analytics = getAnalytics();
 
   const handleClientEvent = (clientEvent: ClientEvent) => {
     if (!analytics) {
