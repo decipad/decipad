@@ -9,6 +9,10 @@ import {
   InlineNumberElement,
   MyEditor,
   MARK_MAGICNUMBER,
+  CodeLineV2Element,
+  ELEMENT_CODE_LINE_V2_VARNAME,
+  ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_CODE_LINE_V2,
 } from '@decipad/editor-types';
 import { getAboveNodeSafe, isElementOfType } from '@decipad/editor-utils';
 import { PotentialFormulaHighlight as UIPotentialFormulaHighlight } from '@decipad/ui';
@@ -21,9 +25,10 @@ import {
   toDOMNode,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useContext } from 'react';
 import { BaseRange, Path, Point } from 'slate';
 import { getExprRef } from '@decipad/computer';
+import { ClientEventsContext } from '@decipad/client-events';
 import {
   useEditorTeleportContext,
   ShadowCalcReference,
@@ -39,6 +44,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
   const selected = useIsPotentialFormulaSelected(editor, leaf);
 
   const { openEditor } = useEditorTeleportContext();
+  const clientEvent = useContext(ClientEventsContext);
 
   const onCommit = useCallback(() => {
     const path = text && findNodePath(editor, text);
@@ -51,7 +57,12 @@ export const PotentialFormulaHighlight: PlateComponent<{
 
     // FIXME: Opt out to use inline numbers in ENG-1401
     commitPotentialFormula(editor, path, leaf, 'magic', afterCommit);
-  }, [editor, text, leaf, openEditor]);
+
+    clientEvent({
+      type: 'action',
+      action: 'number converted to code line',
+    });
+  }, [editor, text, leaf, clientEvent, openEditor]);
 
   useEffect(() => {
     if (!selected) {
@@ -98,11 +109,30 @@ export const commitPotentialFormula = (
 
   if (!insertionPath) return;
 
-  const codeLineBelow: CodeLineElement = {
-    type: ELEMENT_CODE_LINE,
-    id,
-    children: [{ text: getNodeString(leaf as RichText) }],
-  };
+  const codeLineBelow: CodeLineElement | CodeLineV2Element = isFlagEnabled(
+    'CODE_LINE_NAME_SEPARATED'
+  )
+    ? {
+        type: ELEMENT_CODE_LINE_V2,
+        id,
+        children: [
+          {
+            type: ELEMENT_CODE_LINE_V2_VARNAME,
+            id: nanoid(),
+            children: [{ text: '' }],
+          },
+          {
+            type: ELEMENT_CODE_LINE_V2_CODE,
+            id: nanoid(),
+            children: [{ text: getNodeString(leaf as RichText) }],
+          },
+        ],
+      }
+    : {
+        type: ELEMENT_CODE_LINE,
+        id,
+        children: [{ text: getNodeString(leaf as RichText) }],
+      };
 
   const magicNumberInstead = {
     [MARK_MAGICNUMBER]: true,
