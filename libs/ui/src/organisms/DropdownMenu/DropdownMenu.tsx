@@ -1,8 +1,8 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
+import * as Popover from '@radix-ui/react-popover';
 import { nanoid } from 'nanoid';
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
-import * as Popover from '@radix-ui/react-popover';
 import { EditItemsOptions, SelectItems } from '../../atoms';
 import { Plus } from '../../icons';
 import { DropdownOption } from '../../molecules';
@@ -16,7 +16,7 @@ const styles = css({
   overflowX: 'hidden',
   marginTop: '8px',
   backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '12px',
   boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
   width: '100%',

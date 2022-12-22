@@ -50,6 +50,8 @@ export const theme: CssVariables = {
 
   errorColor: red500.rgb,
 
+  borderColor: grey200.rgb,
+
   notebookStateDangerLight: red100.rgb,
   notebookStateDangerHeavy: red300.rgb,
   notebookStateWarningLight: orange100.rgb,

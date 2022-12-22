@@ -111,7 +111,7 @@ export const Avatar = ({
           css={[
             { width: '100%', borderRadius: roundedSquare ? '8px' : '50%' },
             variant && {
-              border: `1px solid ${cssVar('strongHighlightColor')}`,
+              border: `1px solid ${cssVar('borderColor')}`,
             },
           ]}
         >

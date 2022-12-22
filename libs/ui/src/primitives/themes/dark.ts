@@ -9,6 +9,7 @@ import {
   brand500,
   brand600,
   brand700,
+  dark500,
   grey100,
   grey200,
   grey300,
@@ -52,6 +53,8 @@ export const theme: CssVariables = {
   cellDateSelected: brand500.rgb,
 
   errorColor: red500.rgb,
+
+  borderColor: dark500.rgb,
 
   notebookStateDangerLight: red300.rgb,
   notebookStateDangerHeavy: red100.rgb,

@@ -264,7 +264,7 @@ const iconStyles = css({
     width: '18px',
   },
 
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '4px',
   backgroundColor: cssVar('backgroundColor'),
   ...setCssVar('currentTextColor', cssVar('iconColorDark')),
@@ -316,7 +316,7 @@ const creationDateStyles = css(p12Medium, {
   paddingTop: '8px',
   lineHeight: '20px',
   backgroundColor: cssVar('highlightColor'),
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  border: `1px solid ${cssVar('borderColor')}`,
   color: cssVar('weakTextColor'),
   margin: '-7px',
   borderRadius: '0 0 8px 8px',

@@ -88,6 +88,7 @@ export interface CssVariables {
   readonly mutationAnimationColor: Property.Color;
   readonly offColor: Property.Color;
   readonly spoilerColor: Property.Color;
+  readonly borderColor: Property.Color;
 
   //
   // Background

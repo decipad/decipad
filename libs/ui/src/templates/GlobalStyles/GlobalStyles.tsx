@@ -220,11 +220,11 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
             backgroundColor: 'transparent',
           },
         '.excalidraw button.ToolIcon': {
-          border: `1px solid ${cssVar('strongHighlightColor')}`,
+          border: `1px solid ${cssVar('borderColor')}`,
         },
         '.excalidraw .Island.App-toolbar': {
           padding: '4px',
-          border: `1px solid ${cssVar('strongHighlightColor')}`,
+          border: `1px solid ${cssVar('borderColor')}`,
           boxShadow: `0px 2px 24px -4px ${mediumShadow}`,
           borderRadius: '8px',
         },

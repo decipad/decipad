@@ -69,7 +69,7 @@ const styles = (top: boolean) =>
     userSelect: 'none',
 
     backgroundColor: cssVar('backgroundColor'),
-    border: `1px solid ${cssVar('strongHighlightColor')}`,
+    border: `1px solid ${cssVar('borderColor')}`,
     borderRadius: '12px',
     boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
     position: 'absolute',
