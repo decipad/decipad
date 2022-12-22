@@ -10,15 +10,22 @@ import {
   DashboardSidebarPlaceholder,
   initialQS,
   keyQS,
+  NotebookListItem,
   NotebookListPlaceholder,
   NotebookQS,
   TopbarPlaceholder,
 } from '@decipad/ui';
 import { TColorStatus } from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
-import { PageInfo } from 'libs/ui/src/organisms/NotebookListItem/NotebookListItem';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
-import { FC, lazy, useCallback, useMemo, useState } from 'react';
+import {
+  ComponentProps,
+  FC,
+  lazy,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
 import {
   matchPath,
   Outlet,
@@ -48,8 +55,7 @@ import {
   useUpdateUserMutation,
 } from '../../graphql';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
-import { exportNotebook } from '../../utils/exportNotebook';
-import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
+import { filterPads, makeIcons, workspaceCtaDismissKey } from '../../utils';
 
 const loadTopbar = () =>
   import(/* webpackChunkName: "workspace-topbar" */ './Topbar');
@@ -73,45 +79,6 @@ const EditUserModal = lazy(loadEditUserModal);
 
 // prefetch
 loadTopbar().then(loadNotebookList).then(loadSidebar);
-
-const workspaceCtaDismissKey = 'workspace-cta-dismiss';
-
-export interface Notebook {
-  id: string;
-  title?: string;
-  icon?: string;
-  status?: TColorStatus;
-  createdAt: string;
-  archived?: boolean;
-  isPublic?: boolean;
-}
-
-const makeIcons = (notebook: Notebook) => {
-  const { icon = 'Rocket', iconColor = 'Catskill' } =
-    parseIconColorFromIdentifier(notebook?.icon);
-  const status: string = notebook?.status || 'Draft';
-  return {
-    ...notebook,
-    icon,
-    iconColor,
-    status,
-    onExport: exportNotebook(notebook.id),
-    creationDate: new Date(notebook.createdAt),
-  };
-};
-
-const filterPads = (query: NotebookQS) => (notebook: Notebook) => {
-  const { archived, visibility, status } = query;
-  return (
-    (!archived ? notebook.archived !== true : true) &&
-    (archived ? notebook.archived === true : true) &&
-    (visibility.includes('public') ? notebook.isPublic === true : true) &&
-    (visibility.includes('private') ? notebook.isPublic !== true : true) &&
-    (status.length > 0 && notebook.status
-      ? status.includes(notebook.status)
-      : true)
-  );
-};
 
 const Workspace: FC = () => {
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
@@ -181,7 +148,7 @@ const Workspace: FC = () => {
     [workspaceData?.workspaces, workspaceId]
   );
 
-  const pageInfo: PageInfo = {
+  const pageInfo: ComponentProps<typeof NotebookListItem>['page'] = {
     type: notebookQS.archived ? 'archive' : sectionId ? 'section' : 'workspace',
     search: notebookQS,
     sections: currentWorkspace?.sections || [],

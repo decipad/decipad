@@ -38,7 +38,7 @@ import {
 } from '../../utils';
 import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
 
-export type PageInfo = {
+type PageInfo = {
   type: 'archive' | 'section' | 'workspace';
   search: NotebookQS;
   sections: Section[];

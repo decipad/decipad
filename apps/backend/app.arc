@@ -157,7 +157,6 @@ sections
   color String
   workspace_id String
 
-
 tags
   id *String
   tag String
@@ -266,6 +265,7 @@ sections
 pads
   section_id *String
   name bySection
+
 permissions
   resource_uri *String
   name byResource
