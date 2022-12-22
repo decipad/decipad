@@ -22,7 +22,7 @@ import { useEventNoEffect } from '../../utils/useEventNoEffect';
 const { lineHeight } = codeBlock;
 
 const highlightedLineStyles = {
-  borderColor: cssVar('strongerHighlightColor'),
+  borderColor: cssVar('borderHighlightColor'),
 };
 
 const codeLineStyles = (

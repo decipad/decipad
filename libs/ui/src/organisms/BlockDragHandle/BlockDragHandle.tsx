@@ -13,7 +13,7 @@ import {
   Show,
 } from '../../icons';
 import { MenuList } from '../../molecules';
-import { cssVar, p12Medium, p12Regular, setCssVar } from '../../primitives';
+import { cssVar } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
@@ -32,7 +32,6 @@ const gridStyles = once(() =>
 
 const handleButtonStyle = css({
   borderRadius: '6px',
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
   ':hover': {
     background: cssVar('highlightColor'),
@@ -139,10 +138,8 @@ export const BlockDragHandle = ({
     <div css={[gridStyles(), hideOnPrint]}>
       {showAddBlock && (
         <Tooltip trigger={plusButton} side="bottom" hoverOnly>
-          <span
-            css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
-          >
-            <strong css={css(p12Medium)}>Click</strong> to add block below
+          <span css={css({ whiteSpace: 'nowrap', textAlign: 'center' })}>
+            <strong>Click</strong> to add block below
           </span>
         </Tooltip>
       )}
@@ -184,12 +181,10 @@ export const BlockDragHandle = ({
       )}
 
       <Tooltip trigger={menuButton} side="bottom" hoverOnly>
-        <span
-          css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
-        >
-          <strong css={css(p12Medium)}>Drag</strong> to move
+        <span css={css({ whiteSpace: 'nowrap', textAlign: 'center' })}>
+          <strong>Drag</strong> to move
           <br />
-          <strong css={css(p12Medium)}>Click</strong> for options
+          <strong>Click</strong> for options
         </span>
       </Tooltip>
     </div>

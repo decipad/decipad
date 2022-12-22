@@ -255,7 +255,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
           borderRadius: '8px',
         })}
       >
-        <div css={[p12Medium, { maxWidth: '200px' }]}>
+        <div css={[{ maxWidth: '200px' }]}>
           {getText(readOnly, saved, isOffline)}
         </div>
       </Tooltip>

@@ -72,6 +72,7 @@ export interface CssVariables {
   readonly strongSlashIconColor: Property.Color;
   readonly iconBackgroundColor: Property.Color;
   readonly iconColorDark: Property.Color;
+  readonly tooltipBackground: Property.Color;
 
   //
   // Buttons
@@ -110,6 +111,7 @@ export interface CssVariables {
   readonly offColor: Property.Color;
   readonly spoilerColor: Property.Color;
   readonly borderColor: Property.Color;
+  readonly borderHighlightColor: Property.Color;
 
   //
   // Background

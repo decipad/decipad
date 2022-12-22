@@ -53,6 +53,7 @@ export const theme: CssVariables = {
   errorColor: red500.rgb,
 
   borderColor: grey200.rgb,
+  borderHighlightColor: grey300.rgb,
 
   notebookStateDangerLight: red100.rgb,
   notebookStateDangerHeavy: red300.rgb,
@@ -80,6 +81,8 @@ export const theme: CssVariables = {
   strongTextColor: offBlack.rgb,
 
   iconColorDark: offBlack.rgb,
+
+  tooltipBackground: offBlack.rgb,
 
   // slash icons
   weakerSlashIconColor: blue100.rgb,

@@ -9,7 +9,7 @@ import {
   brand200,
   brand500,
   brand600,
-  brand700,
+  dark100,
   dark200,
   dark300,
   dark400,
@@ -18,7 +18,6 @@ import {
   dark700,
   grey100,
   grey200,
-  grey300,
   grey500,
   grey600,
   grey700,
@@ -60,6 +59,7 @@ export const theme: CssVariables = {
   errorColor: red500.rgb,
 
   borderColor: dark500.rgb,
+  borderHighlightColor: dark400.rgb,
 
   notebookStateDangerLight: red300.rgb,
   notebookStateDangerHeavy: red100.rgb,
@@ -84,12 +84,14 @@ export const theme: CssVariables = {
   strongerHighlightColor: dark400.rgb,
   evenStrongerHighlightColor: dark300.rgb,
 
-  weakerTextColor: grey300.rgb,
-  weakTextColor: grey200.rgb,
-  normalTextColor: grey100.rgb,
+  weakerTextColor: dark400.rgb,
+  weakTextColor: dark300.rgb,
+  normalTextColor: dark200.rgb,
   strongTextColor: white.rgb,
 
   iconColorDark: offBlack.rgb,
+
+  tooltipBackground: dark300.rgb,
 
   // slash icons
   weakerSlashIconColor: blue100.rgb,
@@ -97,8 +99,8 @@ export const theme: CssVariables = {
   strongSlashIconColor: blue500.rgb,
 
   buttonPrimaryText: dark700.rgb,
-  buttonPrimaryBackground: dark200.rgb,
-  buttonPrimaryHover: dark300.rgb,
+  buttonPrimaryBackground: dark400.rgb,
+  buttonPrimaryHover: dark500.rgb,
   buttonPrimaryDisabledText: dark700.rgb,
   buttonPrimaryDisabledBackground: grey200.rgb,
 
@@ -130,8 +132,8 @@ export const theme: CssVariables = {
 
   currentTextColor: cssVar('normalTextColor'),
 
-  variableHighlightColor: brand700.rgb,
-  variableHighlightTextColor: white.rgb,
+  variableHighlightColor: teal800.rgb,
+  variableHighlightTextColor: dark100.rgb,
 
   magicNumberTextColor: brand200.rgb,
 
