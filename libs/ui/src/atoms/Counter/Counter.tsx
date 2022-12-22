@@ -1,4 +1,3 @@
-import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import {
   black,
@@ -12,8 +11,7 @@ import {
 
 const counterWrapperStyles = (
   color: string | OpaqueColor | undefined,
-  variant: boolean,
-  darkTheme: boolean
+  variant: boolean
 ) =>
   css({
     padding: '4px 6px',
@@ -22,11 +20,8 @@ const counterWrapperStyles = (
       ? typeof color === 'string'
         ? color
         : transparency(color, variant ? normalOpacity : weakOpacity).rgba
-      : transparency(darkTheme ? white : black, weakOpacity).rgba,
-    color: transparency(
-      darkTheme ? white : black,
-      variant ? normalOpacity : strongOpacity
-    ).rgba,
+      : transparency(white, normalOpacity).rgba,
+    color: transparency(black, variant ? normalOpacity : strongOpacity).rgba,
     borderRadius: '6px',
   });
 
@@ -41,6 +36,5 @@ export const Counter: React.FC<CounterProps> = ({
   color,
   variant = false,
 }) => {
-  const [darkTheme] = useThemeFromStore();
-  return <span css={counterWrapperStyles(color, variant, darkTheme)}>{n}</span>;
+  return <span css={counterWrapperStyles(color, variant)}>{n}</span>;
 };

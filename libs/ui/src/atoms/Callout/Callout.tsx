@@ -7,7 +7,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import * as icons from '../../icons';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
-import { black, cssVar, setCssVar, transparency } from '../../primitives';
+import { cssVar, setCssVar, transparency } from '../../primitives';
 import { blockAlignment } from '../../styles';
 import { AvailableSwatchColor, swatchesThemed, UserIconKey } from '../../utils';
 
@@ -63,7 +63,7 @@ export const Callout = ({
         {
           backgroundColor: transparency(swatchesThemed(darkTheme)[color], 0.4)
             .rgba,
-          color: transparency(black, 0.5).rgba,
+          color: cssVar('weakTextColor'),
         },
       ]}
     >

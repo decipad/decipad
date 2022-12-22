@@ -9,6 +9,7 @@ import { Counter } from '../../atoms';
 import { Chevron } from '../../icons';
 import {
   black,
+  normalOpacity,
   p14Bold,
   smallestDesktop,
   strongOpacity,
@@ -16,11 +17,7 @@ import {
   white,
 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
-import {
-  AvailableSwatchColor,
-  colorSwatches,
-  swatchesThemed,
-} from '../../utils';
+import { AvailableSwatchColor, Swatch, swatchesThemed } from '../../utils';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
 
@@ -91,7 +88,10 @@ export const NumberCatalog = ({
       ]}
     >
       <div
-        css={numberCatalogMenuStyles(color as AvailableSwatchColor, darkTheme)}
+        css={numberCatalogMenuStyles(
+          color as AvailableSwatchColor,
+          baseSwatches
+        )}
       >
         <div
           css={[
@@ -106,9 +106,7 @@ export const NumberCatalog = ({
           onClick={handleCollapsedClick}
         >
           <div css={menuHeaderStyles}>
-            <span css={numberFontStyles(color as AvailableSwatchColor)}>
-              Numbers
-            </span>
+            <span css={numberFontStyles}>Numbers</span>
 
             <span
               css={css({
@@ -127,10 +125,8 @@ export const NumberCatalog = ({
               menuHeaderChevronStyles,
               {
                 'svg > path': {
-                  stroke:
-                    colorSwatches[color as AvailableSwatchColor].highlight.rgb,
-                  fill: colorSwatches[color as AvailableSwatchColor].highlight
-                    .rgb,
+                  stroke: baseSwatches[color as AvailableSwatchColor].rgb,
+                  fill: baseSwatches[color as AvailableSwatchColor].rgb,
                 },
               },
             ]}
@@ -173,14 +169,11 @@ const gridHeaderNumberCatStyles = css({
 
 const numberCatalogMenuStyles = (
   color: AvailableSwatchColor,
-  darkTheme: boolean
+  baseSwatches: Swatch
 ) =>
   css({
     borderRadius,
-    backgroundColor: (darkTheme
-      ? colorSwatches[color].dark
-      : colorSwatches[color].light
-    ).rgb,
+    backgroundColor: baseSwatches[color].rgb,
     padding: '8px',
     width: '300px',
     userSelect: 'none',
@@ -198,10 +191,9 @@ const menuHeaderChevronStyles = css({
   padding: '14.5px 12px',
 });
 
-const numberFontStyles = (color: AvailableSwatchColor) =>
-  css({
-    color: colorSwatches[color].highlight.rgb,
-  });
+const numberFontStyles = css({
+  color: transparency(black, normalOpacity).rgba,
+});
 
 const menuBodyStyles = (darkTheme: boolean) =>
   css({

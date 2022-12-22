@@ -32,6 +32,7 @@ import {
   purple300,
   purple500,
   purple600,
+  purple700,
   purple800,
   red100,
   red300,
@@ -59,7 +60,7 @@ export const theme: CssVariables = {
   errorColor: red500.rgb,
 
   borderColor: dark500.rgb,
-  borderHighlightColor: dark400.rgb,
+  borderHighlightColor: purple700.rgb,
 
   notebookStateDangerLight: red300.rgb,
   notebookStateDangerHeavy: red100.rgb,
