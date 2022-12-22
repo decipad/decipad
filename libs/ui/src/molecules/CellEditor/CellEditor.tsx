@@ -1,4 +1,5 @@
 import { CellValueType } from '@decipad/editor-types';
+import { Result } from '@decipad/computer';
 import { useWindowListener } from '@decipad/react-utils';
 import React, {
   FC,
@@ -40,6 +41,8 @@ interface CellEditorProps {
   onChangeValue: (
     value: string | undefined // only booleans for now
   ) => void;
+  dropdownOptions?: Array<{ id: string; value: string }>;
+  dropdownResult?: Result.Result;
 }
 
 export const CellEditor: FC<CellEditorProps> = ({
@@ -49,6 +52,8 @@ export const CellEditor: FC<CellEditorProps> = ({
   unit,
   onChangeValue: _onChangeValue,
   children,
+  dropdownOptions,
+  dropdownResult,
   parentType = 'input',
 }) => {
   const [opened, setOpened] = useState(false);
@@ -136,6 +141,8 @@ export const CellEditor: FC<CellEditorProps> = ({
         unit={unit}
         onChangeValue={onChangeValue}
         parentType={parentType}
+        dropdownOptions={dropdownOptions}
+        dropdownResult={dropdownResult}
       >
         {children}
       </EditorComponent>

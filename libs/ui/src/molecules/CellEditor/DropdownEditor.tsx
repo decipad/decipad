@@ -1,11 +1,6 @@
-import { FC, ReactNode, useMemo, useState } from 'react';
-import {
-  CellValueType,
-  ELEMENT_VARIABLE_DEF,
-  useTEditorRef,
-} from '@decipad/editor-types';
-import { useComputer } from '@decipad/react-contexts';
-import { assertElementType } from '@decipad/editor-utils';
+import { FC, ReactNode, useState } from 'react';
+import { CellValueType } from '@decipad/editor-types';
+import { Result } from '@decipad/computer';
 import { CodeResult, DropdownMenu } from '../../organisms';
 
 export interface DropdownEditorPros {
@@ -14,39 +9,26 @@ export interface DropdownEditorPros {
   type?: CellValueType;
   parentType?: 'table' | 'input';
   onChangeValue: (value: string | undefined) => void;
+  dropdownOptions?: Array<{ id: string; value: string }>;
+  dropdownResult?: Result.Result;
 }
 
 export const DropdownEditor: FC<DropdownEditorPros> = ({
   children,
   onChangeValue,
-  type,
-  value = '',
+  dropdownResult,
+  dropdownOptions,
 }) => {
   const [open, setOpen] = useState(false);
-  const computer = useComputer();
-  const editor = useTEditorRef();
-
-  const result = computer.getBlockIdResult$.use(value)?.result;
-
-  const dropdownOptions = useMemo(() => {
-    if (!type || type.kind !== 'dropdown') return [];
-
-    const dropdown = editor.children.find((child) => child.id === type.id);
-    assertElementType(dropdown, ELEMENT_VARIABLE_DEF);
-    if (dropdown.variant !== 'dropdown') return [];
-
-    return dropdown.children[1].options;
-  }, [type, editor.children]);
-
   return (
     <div contentEditable={false}>
       <DropdownMenu
         open={open}
         isReadOnly={true}
         setOpen={setOpen}
-        items={dropdownOptions.map((v) => ({ item: v.value }))}
+        items={dropdownOptions?.map((v) => ({ item: v.value })) || []}
         onExecute={(i) => {
-          const id = dropdownOptions.find((v) => v.value === i);
+          const id = dropdownOptions?.find((v) => v.value === i);
           if (!id) return;
           onChangeValue(id.id);
           setOpen(false);
@@ -56,7 +38,9 @@ export const DropdownEditor: FC<DropdownEditorPros> = ({
           onClick={() => setOpen(!open)}
           css={{ textAlign: 'left', minHeight: '16px' }}
         >
-          {result && <CodeResult {...result} variant="inline" />}
+          {dropdownResult && (
+            <CodeResult {...dropdownResult} variant="inline" />
+          )}
           <div css={{ display: 'none' }}>{children}</div>
         </div>
       </DropdownMenu>
