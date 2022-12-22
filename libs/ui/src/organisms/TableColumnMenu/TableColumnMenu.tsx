@@ -5,6 +5,7 @@ import type { CellValueType, TableCellType } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { useComputer, useEditorTableContext } from '@decipad/react-contexts';
 import { Unit, currencyUnits, UnitOfMeasure } from '@decipad/computer';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   All,
@@ -190,7 +191,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             Text
           </MenuItem>
 
-          {!isFirst && (
+          {!isFirst && isFlagEnabled('DROPDOWN_TABLES') && (
             <MenuList
               itemTrigger={
                 <TriggerMenuItem
