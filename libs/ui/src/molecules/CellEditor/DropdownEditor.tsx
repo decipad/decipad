@@ -21,7 +21,7 @@ export const DropdownEditor: FC<DropdownEditorPros> = ({
 }) => {
   const [open, setOpen] = useState(false);
   return (
-    <div contentEditable={false}>
+    <div contentEditable={false} data-testid="dropdown-editor">
       <DropdownMenu
         open={open}
         isReadOnly={true}

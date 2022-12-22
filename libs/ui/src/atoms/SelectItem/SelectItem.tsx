@@ -144,10 +144,14 @@ export const SelectItem: FC<SelectItemProps> = ({
       </div>
       {isEditAllowed && (
         <aside css={[iconWrapper]}>
-          <div css={iconStyles} onClick={onEdit}>
+          <div css={iconStyles} onClick={onEdit} data-testid="dropdown-edit">
             <Edit />
           </div>
-          <div css={[iconStyles, { width: 14, height: 14 }]} onClick={onRemove}>
+          <div
+            css={[iconStyles, { width: 14, height: 14 }]}
+            onClick={onRemove}
+            data-testid="dropdown-delete"
+          >
             <Trash />
           </div>
         </aside>

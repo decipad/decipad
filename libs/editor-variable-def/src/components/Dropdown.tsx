@@ -205,7 +205,12 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   }, [columns, selectedCol]);
 
   return (
-    <div {...attributes} contentEditable={false} id={element.id}>
+    <div
+      {...attributes}
+      contentEditable={false}
+      id={element.id}
+      data-testid="dropdown-open"
+    >
       <DropdownMenu
         open={dropdownOpen}
         setOpen={setDropdownOpen}
