@@ -3,7 +3,6 @@ import { useComputer } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, MouseEvent, ReactNode, useCallback } from 'react';
-import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
 import { Tooltip } from '../Tooltip/Tooltip';
@@ -122,12 +121,12 @@ export const MagicNumber = ({
                 paddingTop: '3px',
                 minHeight: '19px',
                 display: 'inline-block',
-                margin: 'auto',
-                '> svg': { height: '16px', display: 'block', margin: '0 auto' },
+                minWidth: '1.5rem',
+                borderRadius: '4px',
+                backgroundColor: cssVar('highlightColor'),
+                verticalAlign: 'middle',
               })}
-            >
-              <Loading />
-            </span>
+            />
           )}
         </IntrospectMagicNumber>
       </span>
