@@ -127,6 +127,13 @@ export interface DisplayElement extends BaseElement {
   children: [EmptyText];
 }
 
+/**
+ * Dropdown element defines the element that lives in a VariableDef
+ * to enable dropdown behavior.
+ *
+ * @extends BaseElement
+ * @field options
+ */
 export interface DropdownElement extends BaseElement {
   type: typeof ELEMENT_DROPDOWN;
   options: Array<string>;
