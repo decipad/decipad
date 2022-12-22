@@ -120,6 +120,14 @@ export interface ExpressionElement extends BaseElement {
   children: [PlainText];
 }
 
+/**
+ * Display Element is what we call the Result widget.
+ * It can display variables and calculations defined in the document
+ *
+ * @field blockId of the calculation/widget it is displaying
+ * @field varName the last known variable name of the result, this is here
+ * because calculating it is expensive, so we need to cache it.
+ */
 export interface DisplayElement extends BaseElement {
   type: typeof ELEMENT_DISPLAY;
   blockId: string;
