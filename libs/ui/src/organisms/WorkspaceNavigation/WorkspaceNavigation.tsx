@@ -32,6 +32,9 @@ const hrStyles = css({
   padding: '12px 0',
   transform: 'translateX(-15px)',
   width: 'calc(100% + 30px)',
+  hr: {
+    boxShadow: `0 0 0 0.5px ${cssVar('borderColor')}`,
+  },
 });
 
 interface WorkspaceNavigationProps {

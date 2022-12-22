@@ -106,7 +106,7 @@ export const NumberCatalog = ({
           onClick={handleCollapsedClick}
         >
           <div css={menuHeaderStyles}>
-            <span css={numberFontStyles}>Numbers</span>
+            <span css={numberFontStyles(darkTheme)}>Numbers</span>
 
             <span
               css={css({
@@ -116,7 +116,6 @@ export const NumberCatalog = ({
               <Counter
                 variant
                 n={items.filter((item) => item.type === 'var').length}
-                color={baseSwatches[color as AvailableSwatchColor]}
               ></Counter>
             </span>
           </div>
@@ -173,7 +172,8 @@ const numberCatalogMenuStyles = (
 ) =>
   css({
     borderRadius,
-    backgroundColor: baseSwatches[color].rgb,
+    backgroundColor: transparency(baseSwatches[color], 0.4).rgba,
+
     padding: '8px',
     width: '300px',
     userSelect: 'none',
@@ -191,14 +191,17 @@ const menuHeaderChevronStyles = css({
   padding: '14.5px 12px',
 });
 
-const numberFontStyles = css({
-  color: transparency(black, normalOpacity).rgba,
-});
+const numberFontStyles = (darkTheme: boolean) =>
+  css({
+    color: transparency(darkTheme ? white : black, normalOpacity).rgba,
+  });
 
 const menuBodyStyles = (darkTheme: boolean) =>
   css({
-    backgroundColor: transparency(darkTheme ? black : white, strongOpacity)
-      .rgba,
+    backgroundColor: transparency(
+      darkTheme ? black : white,
+      darkTheme ? normalOpacity : strongOpacity
+    ).rgba,
     borderRadius: '10px',
     maxHeight: '54vh',
     minHeight: '40px',

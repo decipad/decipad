@@ -114,7 +114,7 @@ export const swatchesThemed: (isDarkMode: boolean) => Swatch = (
   swatchNames.reduce((store, currentKey) => {
     if (isDarkMode) {
       // eslint-disable-next-line no-param-reassign
-      store[currentKey] = colorSwatches[currentKey].highlight;
+      store[currentKey] = colorSwatches[currentKey].dark;
     } else {
       // eslint-disable-next-line no-param-reassign
       store[currentKey] = colorSwatches[currentKey].base;

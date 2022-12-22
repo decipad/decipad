@@ -61,6 +61,7 @@ export const theme: CssVariables = {
 
   borderColor: dark500.rgb,
   borderHighlightColor: purple700.rgb,
+  borderTable: dark500.rgb,
 
   notebookStateDangerLight: red300.rgb,
   notebookStateDangerHeavy: red100.rgb,
@@ -91,6 +92,7 @@ export const theme: CssVariables = {
   strongTextColor: white.rgb,
 
   iconColorDark: offBlack.rgb,
+  iconColorLight: offWhite.rgb,
 
   tooltipBackground: dark300.rgb,
 
