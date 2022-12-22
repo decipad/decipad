@@ -23,7 +23,7 @@ There are two main parts for this repo: the `apps` and `libs` folders.
 
 ### front-end
 
-- TODO
+- `libs/computer`: Language runtime. Bridge between editor and language runtime.
 
 ### back-end
 
@@ -46,6 +46,7 @@ There are two main parts for this repo: the `apps` and `libs` folders.
 - `tables`: wrapper around Architect's tables API, which enhances it and gives it some typescript types.
 - `y-dynamodb`: back-end persistence Y.js plugin for notebook content sync.
 - `y-lambdawebsocket`: back-end communication Y.js plugin for content sync.
+- `config`: back-end configuration parameters (keys, timeouts, etc.)
 
 ### global
 
