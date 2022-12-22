@@ -1,15 +1,16 @@
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, InputHTMLAttributes } from 'react';
 import * as SliderUI from '@radix-ui/react-slider';
+import { FC, InputHTMLAttributes } from 'react';
 import {
-  offBlack,
+  brand400,
   cssVar,
   grey700,
+  offBlack,
   transparency,
-  brand400,
 } from '../../primitives';
-import { AvailableSwatchColor, baseSwatches } from '../../utils';
+import { AvailableSwatchColor, swatchesThemed } from '../../utils';
 
 const thumbBorderWidth = 1;
 const thumbSize = 20;
@@ -80,6 +81,8 @@ export const Slider = ({
   value = 0,
   color: colorName,
 }: SliderProps): ReturnType<FC> => {
+  const [darkTheme] = useThemeFromStore();
+  const baseSwatches = swatchesThemed(darkTheme);
   const color = baseSwatches[colorName || 'Sulu'];
   return (
     <div css={sliderWrapperStyles}>

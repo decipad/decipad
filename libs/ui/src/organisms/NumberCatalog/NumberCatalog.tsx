@@ -16,7 +16,11 @@ import {
   white,
 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
-import { AvailableSwatchColor, baseSwatches, colorSwatches } from '../../utils';
+import {
+  AvailableSwatchColor,
+  colorSwatches,
+  swatchesThemed,
+} from '../../utils';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
 
@@ -42,6 +46,7 @@ export const NumberCatalog = ({
   const [collapsed, setCollapsed] = useState(startCollapsed);
   const { color } = useEditorStylesContext();
   const [darkTheme] = useThemeFromStore();
+  const baseSwatches = swatchesThemed(darkTheme);
 
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType

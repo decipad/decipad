@@ -1,6 +1,6 @@
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { DragHandle, NestIndicator } from '../../icons';
@@ -14,7 +14,7 @@ import {
   weakOpacity,
   white,
 } from '../../primitives';
-import { AvailableSwatchColor, baseSwatches } from '../../utils';
+import { AvailableSwatchColor, swatchesThemed } from '../../utils';
 import { CodeResult } from '../CodeResult/CodeResult';
 
 interface NumberProps {
@@ -36,6 +36,8 @@ export const NumberCatalogItem = ({
     undebouncedResult,
     undebouncedResult?.result == null
   );
+  const [darkTheme] = useThemeFromStore();
+  const baseSwatches = swatchesThemed(darkTheme);
 
   if (!result?.result) {
     return null;

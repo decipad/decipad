@@ -1,4 +1,5 @@
 import { CellValueType } from '@decipad/editor-types';
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { noop } from 'lodash';
 import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
@@ -16,7 +17,7 @@ import {
   transparency,
   white,
 } from '../../primitives';
-import { AvailableSwatchColor, baseSwatches, getTypeIcon } from '../../utils';
+import { AvailableSwatchColor, getTypeIcon, swatchesThemed } from '../../utils';
 
 const leftBarSize = 6;
 
@@ -150,6 +151,8 @@ export const VariableEditor = ({
   ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
+  const [darkTheme] = useThemeFromStore();
+  const baseSwatches = swatchesThemed(darkTheme);
 
   const Icon = useMemo(
     () => (type && getTypeIcon(type, true)) ?? Virus,
