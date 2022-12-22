@@ -143,8 +143,9 @@ export const createVariableDefPlugin = (): MyPlatePlugin => ({
         ELEMENT_DROPDOWN,
       ],
       interceptor: (editor, entry, event) => {
-        if (event.type === 'on-enter' && entry[0].type === ELEMENT_DROPDOWN)
+        if (event.type === 'on-enter' && entry[0].type === ELEMENT_DROPDOWN) {
           return false;
+        }
         if (
           event.type !== 'on-enter' ||
           entry[0].type === ELEMENT_VARIABLE_DEF

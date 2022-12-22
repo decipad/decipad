@@ -48,10 +48,15 @@ export const createEventInterceptionSuperHandlerPlugin = (): MyPlatePlugin => {
             at: topLevel[1],
           });
 
+          // Input elements are used in elements such as:
+          // Slider (Max and min), and dropdown.
+          // Preventing backspace and other events in them causes
+          // strange behavior.
+          if (document.activeElement?.tagName === 'INPUT') return;
+
           switch (event.key) {
             case 'Backspace': {
               // Handle problematic delete (at start of text node)
-
               if (
                 leafNodeInCollapsedSelection() &&
                 editor.selection?.focus.offset === 0
