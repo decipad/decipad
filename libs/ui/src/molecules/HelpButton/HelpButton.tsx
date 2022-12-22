@@ -1,7 +1,13 @@
 import { css } from '@emotion/react';
-import { QuestionMark } from '../../icons';
-import { cssVar, p13Medium } from '../../primitives';
 import { Tooltip } from '../../atoms';
+import { QuestionMark } from '../../icons';
+import {
+  cssVar,
+  p13Medium,
+  strongOpacity,
+  sun500,
+  transparency,
+} from '../../primitives';
 
 const styles = css(p13Medium, {
   boxShadow: `0px 2px 24px -4px rgba(36, 36, 41, 0.06)`,
@@ -9,9 +15,13 @@ const styles = css(p13Medium, {
   borderRadius: '8px',
   padding: '4px',
 
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('highlightColor'),
 
   fontWeight: 900,
+
+  '&:hover': {
+    boxShadow: `1px -1px 1px ${transparency(sun500, strongOpacity).rgba}`,
+  },
 });
 
 const innerStyles = css({
@@ -22,10 +32,7 @@ const innerStyles = css({
   borderRadius: '6px',
   height: '32px',
   width: '32px',
-
-  'button:hover > &': {
-    backgroundColor: cssVar('highlightColor'),
-  },
+  backgroundColor: cssVar('highlightColor'),
 
   '> svg': {
     width: '16px',

@@ -8,6 +8,7 @@ import {
   MyDecorate,
   MyElementEntry,
   ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2_CODE,
   DECORATE_CODE_VARIABLE,
   ELEMENT_TABLE_COLUMN_FORMULA,
   ELEMENT_TABLE,
@@ -27,7 +28,7 @@ import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 import { isElementOfType } from './isElementOfType';
 import { filterDecorate } from './filterDecorate';
 import { getCodeLineSource } from './getCodeLineSource';
-import { memoizeDecorate } from './memoizeDecorate';
+import { memoizeDecorateWithSelection } from './memoizeDecorate';
 
 const isNotExpreRef = (range: RangeWithVariableInfo) =>
   !isExprRef(range.variableName);
@@ -79,10 +80,13 @@ export interface AutocompleteDecorationProps {
 }
 
 export const decorateCode = (
-  elementType: typeof ELEMENT_CODE_LINE | typeof ELEMENT_TABLE_COLUMN_FORMULA
+  elementType:
+    | typeof ELEMENT_CODE_LINE
+    | typeof ELEMENT_TABLE_COLUMN_FORMULA
+    | typeof ELEMENT_CODE_LINE_V2_CODE
 ): MyDecorate =>
   filterDecorate(
-    memoizeDecorate((editor: MyEditor): MyDecorateEntry => {
+    memoizeDecorateWithSelection((editor: MyEditor): MyDecorateEntry => {
       const syntaxErrorDecorations = (
         [, path]: MyElementEntry,
         source: string

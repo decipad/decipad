@@ -3,17 +3,15 @@ import { docs, workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
-import { ComponentProps, FC, useContext } from 'react';
+import { ComponentProps, FC, useCallback, useContext } from 'react';
 import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link } from '../../atoms';
 import { Deci, LeftArrow, Sheet } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
-import { cssVar, p14Medium, smallestDesktop } from '../../primitives';
+import { cssVar, p14Medium, smallScreenQuery } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
-
-const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 const wrapperStyles = css({
   display: 'flex',
@@ -102,6 +100,20 @@ export const NotebookTopbar = ({
   const { status: sessionStatus } = useSession();
   const isWriter = permission === 'ADMIN' || permission === 'WRITE';
   const clientEvent = useContext(ClientEventsContext);
+  const onGalleryClick = useCallback(
+    () =>
+      clientEvent({
+        type: 'action',
+        action: 'notebook get inspiration link clicked',
+      }),
+    [clientEvent]
+  );
+  const onTryDecipadClick = useCallback(() => {
+    clientEvent({
+      type: 'action',
+      action: 'try decipad',
+    });
+  }, [clientEvent]);
 
   return (
     <div css={wrapperStyles}>
@@ -140,12 +152,7 @@ export const NotebookTopbar = ({
               <Anchor
                 href={docs({}).page({ name: 'gallery' }).$}
                 // Analytics
-                onClick={() =>
-                  clientEvent({
-                    type: 'action',
-                    action: 'notebook get inspiration link clicked',
-                  })
-                }
+                onClick={onGalleryClick}
               >
                 <span
                   css={{
@@ -157,7 +164,7 @@ export const NotebookTopbar = ({
                 >
                   <span css={iconStyles}>
                     <Sheet />
-                  </span>{' '}
+                  </span>
                   Gallery
                 </span>
               </Anchor>
@@ -174,20 +181,13 @@ export const NotebookTopbar = ({
           isWriter ? (
             <NotebookPublishingPopUp notebook={notebook} {...sharingProps} />
           ) : (
-            <Button onClick={() => onDuplicateNotebook()}>
-              Duplicate notebook
-            </Button>
+            <Button onClick={onDuplicateNotebook}>Duplicate notebook</Button>
           )
         ) : (
           <Button
             href="/"
             // Analytics
-            onClick={() =>
-              clientEvent({
-                type: 'action',
-                action: 'try decipad',
-              })
-            }
+            onClick={onTryDecipadClick}
           >
             Try Decipad
           </Button>

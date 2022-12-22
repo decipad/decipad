@@ -1,9 +1,10 @@
 import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
 import {
+  DEPRECATED_ELEMENT_CODE_BLOCK,
+  DEPRECATED_ELEMENT_TABLE_INPUT,
   ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
-  DEPRECATED_ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_COLUMNS,
   ELEMENT_EVAL,
@@ -22,7 +23,6 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
   ELEMENT_TABLE,
-  DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
   EvalElement,
   InteractiveElement,
@@ -34,31 +34,39 @@ import {
   DataViewHeaderRowElement,
 } from './data-view';
 import {
-  ELEMENT_LIVE_CONNECTION,
-  ELEMENT_IMPORT,
+  ELEMENT_CODE_LINE_V2,
+  ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_CODE_LINE_V2_VARNAME,
   ELEMENT_DATA_VIEW,
-  ELEMENT_VARIABLE_DEF,
+  ELEMENT_DRAW,
+  ELEMENT_IMPORT,
+  ELEMENT_LIVE_CONNECTION,
   ELEMENT_SMART_REF,
+  ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
 import {
   CaptionElement,
   DisplayElement,
+  DropdownElement,
   ExpressionElement,
   LiveConnectionVarNameElement,
   SliderElement,
   VariableDefinitionElement,
 } from './interactive-elements';
 import {
+  DeprecatedTableInputElement,
   TableCaptionElement,
   TableCellElement,
   TableColumnFormulaElement,
   TableElement,
   TableHeaderElement,
   TableHeaderRowElement,
-  DeprecatedTableInputElement,
   TableRowElement,
   TableVariableNameElement,
 } from './table';
+import { DrawElement, DrawElements, DrawElementDescendant } from './draw';
+
+export type { DrawElement, DrawElements, DrawElementDescendant };
 
 // Defining specific elements
 
@@ -115,6 +123,18 @@ export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
 // Code
 export interface CodeLineElement extends BaseElement {
   type: typeof ELEMENT_CODE_LINE;
+  children: Array<PlainText | SmartRefElement>;
+}
+export interface CodeLineV2Element extends BaseElement {
+  type: typeof ELEMENT_CODE_LINE_V2;
+  children: [CodeLineV2ElementVarname, CodeLineV2ElementCode];
+}
+export interface CodeLineV2ElementVarname extends BaseElement {
+  type: typeof ELEMENT_CODE_LINE_V2_VARNAME;
+  children: [PlainText];
+}
+export interface CodeLineV2ElementCode extends BaseElement {
+  type: typeof ELEMENT_CODE_LINE_V2_CODE;
   children: Array<PlainText | SmartRefElement>;
 }
 export interface DeprecatedCodeBlockElement extends BaseElement {
@@ -194,9 +214,11 @@ export type BlockElement =
   // Media
   | ImageElement
   | MediaEmbedElement
+  | DrawElement
   // Code
   | DeprecatedCodeBlockElement
   | CodeLineElement
+  | CodeLineV2Element
   // Lists
   | UnorderedListElement
   | OrderedListElement
@@ -223,7 +245,10 @@ export type BlockElement =
   | DataViewElement
   | DataViewHeaderRowElement
   | DataViewHeader
-  | TableColumnFormulaElement;
+  | DropdownElement
+  | TableColumnFormulaElement
+  // Draw Elements
+  | DrawElementDescendant;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 
@@ -239,11 +264,12 @@ export type MyValue = [
     | SmartRefElement
     | CalloutElement
     | CodeLineElement
+    | CodeLineV2Element
     | DividerElement
     | EvalElement
     | ImageElement
     | MediaEmbedElement
-    | CodeLineElement
+    | DrawElement
     | DeprecatedCodeBlockElement
     | UnorderedListElement
     | OrderedListElement
@@ -262,7 +288,11 @@ type InlineDescendant = InlineElement | RichText;
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];
 
-export type AnyElement = BlockElement | InlineElement;
+export type AnyElement =
+  | BlockElement
+  | InlineElement
+  | CodeLineV2ElementCode
+  | CodeLineV2ElementVarname;
 
 export const topLevelBlockKinds: string[] = [
   ELEMENT_H1,
@@ -275,6 +305,7 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_IMAGE,
   DEPRECATED_ELEMENT_CODE_BLOCK, // Legacy
   ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2,
   ELEMENT_UL,
   ELEMENT_OL,
   DEPRECATED_ELEMENT_TABLE_INPUT,
@@ -287,4 +318,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_VARIABLE_DEF,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_IMPORT,
+  ELEMENT_DRAW,
 ];

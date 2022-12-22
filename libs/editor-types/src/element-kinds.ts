@@ -7,11 +7,11 @@ export {
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_IMAGE,
-  ELEMENT_MEDIA_EMBED,
   ELEMENT_LI,
   ELEMENT_LIC,
   // Inline
   ELEMENT_LINK,
+  ELEMENT_MEDIA_EMBED,
   ELEMENT_OL,
   // Text blocks
   ELEMENT_PARAGRAPH,
@@ -29,7 +29,11 @@ export const ELEMENT_FETCH = 'fetch-data';
 export const ELEMENT_IMPORT = 'import';
 export const ELEMENT_PLOT = 'plot';
 export const ELEMENT_VARIABLE_DEF = 'def';
+export const ELEMENT_CODE_LINE_V2 = 'code_line_v2';
+export const ELEMENT_CODE_LINE_V2_VARNAME = 'code_line_v2_varname';
+export const ELEMENT_CODE_LINE_V2_CODE = 'code_line_v2_code';
 export const ELEMENT_EXPRESSION = 'exp';
+export const ELEMENT_DROPDOWN = 'dropdown';
 export const ELEMENT_SLIDER = 'slider';
 
 export const ELEMENT_DISPLAY = 'display';
@@ -62,6 +66,18 @@ export const ELEMENT_LIVE_CONNECTION_VARIABLE_NAME = 'live-var-name';
 
 // smart refs
 export const ELEMENT_SMART_REF = 'smart-ref';
+
+// draws
+export const ELEMENT_DRAW = 'draw';
+export const ELEMENT_SELECTION = 'selection';
+export const ELEMENT_RECTANGLE = 'rectangle';
+export const ELEMENT_DIAMOND = 'diamond';
+export const ELEMENT_ELLIPSE = 'ellipse';
+export const ELEMENT_TEXT = 'text';
+export const ELEMENT_LINEAR = 'linear';
+export const ELEMENT_LINE = 'line';
+export const ELEMENT_FREEDRAW = 'freedraw';
+export const ELEMENT_DRAW_IMAGE = 'image';
 
 // others
 export const ELEMENT_CAPTION = 'caption';

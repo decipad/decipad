@@ -36,7 +36,7 @@ const config = {
   baseUrl: '/docs/',
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
-  favicon: '/img/deci-logo-brand.png',
+  favicon: '/img/favicon.png',
   organizationName: 'decipad', // Usually your GitHub org/user name.
   projectName: 'decipad', // Usually your repo name.
 
@@ -59,7 +59,14 @@ const config = {
           },
         },
         blog: {
-          showReadingTime: true,
+          showReadingTime: false,
+          routeBasePath: '/release-notes',
+          blogSidebarCount: 'ALL',
+          postsPerPage: 20,
+          blogTitle: 'Decipad Releases',
+          blogSidebarTitle: 'All Releases',
+          blogDescription:
+            'Keep yourself up-to-date about new features in every release',
           /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
         },
         theme: {
@@ -68,8 +75,6 @@ const config = {
       }),
     ],
   ],
-
-  plugins,
 
   themes: ['./src/lib/deci-language-live-codeblock'],
 
@@ -105,10 +110,14 @@ const config = {
             label: 'Gallery',
           },
           {
-            type: 'doc',
-            docId: 'help-and-support',
+            to: 'help',
             position: 'left',
             label: 'Support',
+          },
+          {
+            to: 'release-notes',
+            position: 'left',
+            label: 'Releases',
           },
         ],
       },

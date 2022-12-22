@@ -19,31 +19,30 @@ const outerBorderStyles = css({
 
 const outerWrapperStyles = css({
   display: 'grid',
-  justifyContent: 'center',
   justifyItems: 'center',
   alignContent: 'center',
+
+  padding: '16px',
 });
 
 const wrapperStyles = css({
-  display: 'grid',
-  width: '440px',
-  gridTemplateColumns: 'min(400px, 100%)',
+  display: 'flex',
+  flexDirection: 'column',
+  width: '100%',
+  maxWidth: '440px',
 
-  justifyContent: 'center',
-  justifyItems: 'center',
-  alignContent: 'center',
   gridGap: '12px',
 
   padding: '24px 12px',
 });
 
-export const VerifyEmail = (): ReturnType<FC> => {
+export const VerifyEmail = ({ email }: { email: string }): ReturnType<FC> => {
   return (
     <div css={outerWrapperStyles}>
       <div css={[wrapperStyles, outerBorderStyles]}>
         <AuthContent
           title="Check your inbox!"
-          description="We've sent you an email with a confirmation link"
+          description={`Open the link sent to ${email}`}
         />
 
         <div css={buttonWrapperStyles}>

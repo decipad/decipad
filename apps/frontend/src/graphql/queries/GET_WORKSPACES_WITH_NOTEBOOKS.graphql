@@ -2,7 +2,10 @@ fragment WorkspaceNotebook on Pad {
   id
   name
   icon
+  status
   createdAt
+  archived
+  isPublic
 }
 
 fragment DashboardWorkspace on Workspace {

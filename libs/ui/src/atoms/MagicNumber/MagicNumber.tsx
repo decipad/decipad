@@ -7,8 +7,10 @@ import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 type MagicNumberProps = {
+  readonly tempId?: string;
   readonly result?: Result.Result | undefined;
   readonly loadingState?: boolean;
   readOnly?: boolean;
@@ -69,6 +71,10 @@ const IntrospectMagicNumber: FC<ResultResultProps> = ({
   readOnly,
   children,
 }) => {
+  if (expression?.startsWith('exprRef_')) {
+    return <span>{children}</span>;
+  }
+
   return (
     <Tooltip trigger={<span>{children}</span>}>
       {expression?.startsWith('exprRef_') && !readOnly ? (
@@ -85,6 +91,7 @@ const IntrospectMagicNumber: FC<ResultResultProps> = ({
 };
 
 export const MagicNumber = ({
+  tempId,
   result,
   loadingState = false,
   readOnly = false,
@@ -92,8 +99,14 @@ export const MagicNumber = ({
   expression,
 }: MagicNumberProps): ReturnType<React.FC> => {
   const hasResult = !!result && !loadingState;
+
   return (
-    <span onClick={onClick} css={[wrapperStyles]}>
+    <span
+      onClick={useEventNoEffect(onClick)}
+      css={[wrapperStyles]}
+      data-number-id={tempId}
+      data-testid="magic-number"
+    >
       <span
         title={result ? result.value?.toString() : 'Loading'}
         contentEditable={false}
@@ -106,6 +119,9 @@ export const MagicNumber = ({
           ) : (
             <span
               css={css({
+                paddingTop: '3px',
+                minHeight: '19px',
+                display: 'inline-block',
                 margin: 'auto',
                 '> svg': { height: '16px', display: 'block', margin: '0 auto' },
               })}

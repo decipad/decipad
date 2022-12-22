@@ -2,6 +2,7 @@ import { nanoid } from 'nanoid';
 import {
   CaptionElement,
   ELEMENT_CAPTION,
+  ELEMENT_DROPDOWN,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
@@ -12,10 +13,16 @@ import {
   SliderElement,
 } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
-import { insertNodes, removeNodes, setNodes } from '@udecode/plate';
-import { isElementOfType } from '@decipad/editor-utils';
+import { removeNodes, setNodes } from '@udecode/plate';
+import { insertNodes, isElementOfType } from '@decipad/editor-utils';
 
-const allowableVariant = new Set(['expression', 'slider', 'toggle', 'date']);
+const allowableVariant = new Set([
+  'expression',
+  'slider',
+  'toggle',
+  'date',
+  'dropdown',
+]);
 
 const normalize =
   (editor: MyEditor) =>
@@ -63,7 +70,12 @@ const normalize =
       return true;
     }
 
-    if (node.children[1].type !== ELEMENT_EXPRESSION) {
+    if (
+      (node.children[1].type !== ELEMENT_EXPRESSION &&
+        node.variant !== 'dropdown') ||
+      (node.children[1].type !== ELEMENT_DROPDOWN &&
+        node.variant === 'dropdown')
+    ) {
       removeNodes(editor, {
         at: [...path, 1],
       });
@@ -96,13 +108,30 @@ const normalize =
       }
     }
 
+    const num = node.variant === 'slider' ? 3 : 2;
+    if (node.children.length > num) {
+      // HACK: This particular removal seems to always happen concurrently during a re-render that
+      // will then fail to get the node and break the app. Using a timeout fixes it. Unfortunately
+      // it cannot fix my pride.
+      setTimeout(() => {
+        removeNodes(editor, {
+          at: [...path, node.children.length - 1],
+        });
+      });
+    }
+
     return false;
   };
 
 export const createNormalizeVariableDefPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_VARIABLE_DEF_PLUGIN',
   elementType: ELEMENT_VARIABLE_DEF,
-  acceptableSubElements: [ELEMENT_CAPTION, ELEMENT_EXPRESSION, ELEMENT_SLIDER],
+  acceptableSubElements: [
+    ELEMENT_CAPTION,
+    ELEMENT_EXPRESSION,
+    ELEMENT_SLIDER,
+    ELEMENT_DROPDOWN,
+  ],
   acceptableElementProperties: [
     'variant',
     'max',

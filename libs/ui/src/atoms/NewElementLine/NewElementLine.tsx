@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC, useEffect, useState } from 'react';
+import { FC, HTMLAttributes, useEffect, useState } from 'react';
 import { cssVar } from '../../primitives';
 
 const parentWrapper = css({
@@ -7,10 +7,23 @@ const parentWrapper = css({
   width: '100%',
   height: 0,
   top: 0,
+  zIndex: 1,
 });
+
+const tableStyles = css({
+  left: 0,
+  top: -5,
+});
+
+const tableReverseStyles = css({
+  left: 0,
+  top: 'auto',
+  bottom: 5,
+});
+
 const addElementLineWrapper = css({
   width: '100%',
-  height: 20,
+  height: 10,
   paddingTop: 4,
   paddingBottom: 4,
   justifyContent: 'center',
@@ -25,18 +38,37 @@ const addElementLineWrapper = css({
 
 const addElementLine = css({
   width: '100%',
-  height: 3,
-  backgroundColor: cssVar('tableSelectionBackgroundColor'),
+  height: 2,
+  backgroundColor: cssVar('tableSelectionBackgroundColor'), // droplineColor too dark
 });
 
-interface NewElementLineProps {
+interface NewElementLineProps
+  extends Pick<
+    HTMLAttributes<HTMLDivElement>,
+    'onMouseEnter' | 'onMouseLeave' | 'onClick'
+  > {
   readonly onAdd: (() => void) | undefined;
   readonly show: boolean;
+
+  /**
+   * Default is for block insert. Set to true for table row insert.
+   */
+  readonly isTable?: boolean;
+
+  /**
+   * Default position is top. If true, set position at bottom.
+   */
+  readonly reverse?: boolean;
 }
 
 export const NewElementLine = ({
   onAdd,
   show = true,
+  isTable,
+  reverse,
+  onMouseLeave,
+  onMouseEnter,
+  onClick,
 }: NewElementLineProps): ReturnType<FC> => {
   const [clicked, setClicked] = useState<boolean>(false);
 
@@ -46,17 +78,25 @@ export const NewElementLine = ({
     }
   }, [clicked]);
 
-  if (!show) {
+  if (!show && !isTable) {
     return <></>;
   }
 
   return (
     <div
-      css={[parentWrapper, clicked ? { opacity: 0 } : {}]}
+      css={[
+        parentWrapper,
+        clicked ? { opacity: 0 } : {},
+        isTable && tableStyles,
+        reverse && tableReverseStyles,
+      ]}
       contentEditable={false}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      onClick={onClick}
     >
       <div
-        css={addElementLineWrapper}
+        css={[addElementLineWrapper, isTable && show && { opacity: 1 }]}
         onClick={() => {
           setClicked(true);
           if (onAdd !== undefined) onAdd();

@@ -22,7 +22,6 @@ const initialState: Omit<
   syncClientState: 'idle',
   editor: undefined,
   computer: undefined,
-  connected: false,
   loadedFromLocal: false,
   loadedFromRemote: false,
   timedOutLoadingFromRemote: false,
@@ -36,7 +35,7 @@ const createStore = () =>
     initComputer: () => {
       set({ computer: new Computer() });
     },
-    initEditor: (notebookId, { plugins, docsync }) => {
+    initEditor: (notebookId, { plugins, docsync }, getSession) => {
       // verify that if we have a matching connected docsync instance
       const { editor: oldEditor, syncClientState } = get();
       if (oldEditor) {
@@ -61,17 +60,16 @@ const createStore = () =>
       const loadTimeout = setTimeout(() => {
         set({ timedOutLoadingFromRemote: true });
       }, LOAD_TIMEOUT_MS);
-      const docSyncEditor = createDocSyncEditor(notebookId, {
-        ...docsync,
-        editor,
-        onError: captureException,
-      });
-      docSyncEditor.onConnected(() => {
-        set({ connected: true });
-      });
-      docSyncEditor.onDisconnected(() => {
-        set({ connected: false });
-      });
+      const docSyncEditor = createDocSyncEditor(
+        notebookId,
+        {
+          ...docsync,
+          editor,
+          onError: captureException,
+        },
+        getSession
+      );
+
       docSyncEditor.onLoaded((source) => {
         if (source === 'local') {
           set({ loadedFromLocal: true });
@@ -90,7 +88,6 @@ const createStore = () =>
         editor: docSyncEditor,
         notebookHref: window.location.pathname,
         syncClientState: 'created',
-        connected: false,
         loadedFromLocal: false,
         loadedFromRemote: false,
         timedOutLoadingFromRemote: false,

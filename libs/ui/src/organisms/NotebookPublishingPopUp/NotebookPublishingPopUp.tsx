@@ -5,7 +5,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { format } from 'date-fns';
 import { isEmpty } from 'lodash';
-import { FC, useContext, useState } from 'react';
+import { FC, MouseEvent, useCallback, useContext, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { Button, Dot, Toggle, Tooltip } from '../../atoms';
 import { Link } from '../../icons';
@@ -15,7 +15,7 @@ import {
   p13Regular,
   p14Medium,
   setCssVar,
-  smallestDesktop,
+  smallScreenQuery,
   transparency,
 } from '../../primitives';
 
@@ -23,8 +23,6 @@ const wrapperStyles = css({
   position: 'relative',
   zIndex: 3,
 });
-
-const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 /**
  * The parent div styles, this handles the position of the pop up relative to the button.
@@ -167,21 +165,24 @@ export const NotebookPublishingPopUp = ({
   };
 
   return (
-    <div css={wrapperStyles} onClick={(e) => e.stopPropagation()}>
+    <div
+      css={wrapperStyles}
+      onClick={useCallback((ev: MouseEvent) => ev.stopPropagation(), [])}
+    >
       {isPublished ? (
         hasUnpublishedChanges ? (
-          <Dot>
+          <Dot top={-5} right={-5}>
             <Button type="primaryBrand" {...buttonProps}>
-              Republish
+              Publish
             </Button>
           </Dot>
         ) : (
-          <Button type="primaryBrand" {...buttonProps}>
-            Published
+          <Button type="secondary" {...buttonProps}>
+            Publish
           </Button>
         )
       ) : (
-        <Button type="secondary" {...buttonProps}>
+        <Button type="primaryBrand" {...buttonProps}>
           Publish
         </Button>
       )}

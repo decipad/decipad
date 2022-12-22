@@ -21,6 +21,7 @@ export default {
 export const Normal: Story<typeof args> = ({ numberOfNotebooks }) => (
   <DndProvider backend={HTML5Backend}>
     <NotebookList
+      otherWorkspaces={[]}
       Heading="h1"
       notebooks={Array(numberOfNotebooks)
         .fill(null)
@@ -33,6 +34,7 @@ export const Normal: Story<typeof args> = ({ numberOfNotebooks }) => (
           description: 'A really cool notebook',
           icon: 'Rocket',
           iconColor: 'Sulu',
+          status: 'To Do',
         }))}
     />
   </DndProvider>

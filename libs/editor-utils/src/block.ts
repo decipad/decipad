@@ -13,13 +13,13 @@ import {
   getEndPoint,
   getNextNode,
   getNode,
-  insertNodes,
   setSelection,
   TDescendant,
   TElement,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import { insertNodes } from './insertNodes';
 import {
   getBlockParentPath,
   getNonTextParentPath,
@@ -100,7 +100,7 @@ export const getSelectionBubble = (
   if (element == null) return null;
   if (element.type !== ELEMENT_INLINE_NUMBER) return null;
 
-  return element;
+  return element as InlineNumberElement;
 };
 
 export const insertDividerBelow = (

@@ -1,11 +1,14 @@
 import { isElement } from '@udecode/plate';
 import {
   ELEMENT_CAPTION,
+  ELEMENT_DROPDOWN,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
   MyPlatePlugin,
 } from '@decipad/editor-types';
+import { createEventInterceptorPluginFactory } from '@decipad/editor-plugins';
+import { setSelectionNext } from '@decipad/editor-utils';
 import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
 import {
   Caption,
@@ -18,10 +21,10 @@ import { createNormalizeVariableDefPlugin } from './createNormalizeVariableDefPl
 import { createMigrateElementInputToVariableDefPlugin } from './createMigrateElementInputToVariableDefPlugin';
 import { createNormalizeCaptionPlugin } from './createNormalizeCaptionPlugin';
 import { createNormalizeExpressionPlugin } from './createNormalizeExpressionPlugin';
-import { createEnterOnExpressionPlugin } from './createEnterOnExpressionPlugin';
 import { decorateExpression } from '../utils/decorateExpression';
 import { createNormalizeSliderPlugin } from './createNormalizeSliderPlugin';
 import { createSliderExpressionSyncPlugin } from './createSliderExpressionSyncPlugin';
+import { Dropdown } from '../components/Dropdown';
 
 export const createVariableDefPlugin = (): MyPlatePlugin => ({
   key: ELEMENT_VARIABLE_DEF,
@@ -63,7 +66,7 @@ export const createVariableDefPlugin = (): MyPlatePlugin => ({
     createNormalizeVariableDefPlugin(),
     createNormalizeCaptionPlugin(),
     createNormalizeExpressionPlugin(),
-    createEnterOnExpressionPlugin(),
+    // createEnterOnExpressionPlugin(),
     {
       key: ELEMENT_CAPTION,
       isElement: true,
@@ -77,6 +80,22 @@ export const createVariableDefPlugin = (): MyPlatePlugin => ({
       key: ELEMENT_EXPRESSION,
       isElement: true,
       component: Expression,
+      deserializeHtml: {
+        rules: [
+          {
+            validNodeName: 'caption',
+            validAttribute: { 'data-type': 'expression' },
+          },
+        ],
+      },
+      serializeHtml: (props) => (
+        <div data-type="expression">{props.children}</div>
+      ),
+    },
+    {
+      key: ELEMENT_DROPDOWN,
+      isElement: true,
+      component: Dropdown,
       deserializeHtml: {
         rules: [
           {
@@ -115,5 +134,27 @@ export const createVariableDefPlugin = (): MyPlatePlugin => ({
     },
     createNormalizeSliderPlugin(),
     createSliderExpressionSyncPlugin(),
+    createEventInterceptorPluginFactory({
+      name: 'INTERCEPT_VAR_DEF',
+      elementTypes: [
+        ELEMENT_VARIABLE_DEF,
+        ELEMENT_CAPTION,
+        ELEMENT_EXPRESSION,
+        ELEMENT_DROPDOWN,
+      ],
+      interceptor: (editor, entry, event) => {
+        if (event.type === 'on-enter' && entry[0].type === ELEMENT_DROPDOWN) {
+          return false;
+        }
+        if (
+          event.type !== 'on-enter' ||
+          entry[0].type === ELEMENT_VARIABLE_DEF
+        ) {
+          return true;
+        }
+        setSelectionNext(editor, entry);
+        return true;
+      },
+    })(),
   ],
 });

@@ -12,6 +12,7 @@ import {
 import {
   ELEMENT_CAPTION,
   ELEMENT_DISPLAY,
+  ELEMENT_DROPDOWN,
   ELEMENT_EXPRESSION,
   ELEMENT_IMPORT,
   ELEMENT_LIVE_CONNECTION,
@@ -122,7 +123,15 @@ export interface ExpressionElement extends BaseElement {
 export interface DisplayElement extends BaseElement {
   type: typeof ELEMENT_DISPLAY;
   blockId: string;
+  varName?: string;
   children: [EmptyText];
+}
+
+export interface DropdownElement extends BaseElement {
+  type: typeof ELEMENT_DROPDOWN;
+  options: Array<string>;
+  smartSelection?: boolean;
+  children: [PlainText];
 }
 
 export interface SliderElement extends BaseElement {
@@ -139,6 +148,7 @@ export type ElementVariants =
   | 'toggle'
   | 'date'
   | 'slider'
+  | 'dropdown'
   | 'display';
 export interface VariableBaseElement<
   V extends ElementVariants,
@@ -165,6 +175,11 @@ export type VariableDateElement = VariableBaseElement<
   [ExpressionElement]
 >;
 
+export type VariableDropdownElement = VariableBaseElement<
+  'dropdown',
+  [DropdownElement]
+>;
+
 export type VariableSliderElement = VariableBaseElement<
   'slider',
   [ExpressionElement, SliderElement]
@@ -174,6 +189,7 @@ export type VariableDefinitionElement =
   | VariableToggleElement
   | VariableDateElement
   | VariableExpressionElement
+  | VariableDropdownElement
   | VariableSliderElement;
 
 export type InteractiveElement =

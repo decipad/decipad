@@ -28,7 +28,9 @@ export type Opacity =
   | 0.06
   | 0.08
   | 0.16
+  | 0.3
   | 0.4
+  | 0.5
   | 0.65
   | 0.8
   | 1;
@@ -85,8 +87,8 @@ export const purple400 = color(143, 135, 251);
 export const purple500 = color(115, 105, 250);
 export const purple600 = color(92, 84, 200);
 export const purple700 = color(69, 63, 150);
-export const purple800 = color(46, 42, 100);
-export const purple900 = color(23, 21, 50);
+export const purple800 = color(41, 40, 58);
+export const purple900 = color(27, 26, 40);
 
 //
 // blue
@@ -198,11 +200,17 @@ export const sun900 = color(77, 67, 15);
 export const lavender000 = color(95, 100, 134);
 
 //
+// gleb's colours
+//
+export const gleb700 = color(72, 122, 0);
+
+//
 // Opacity
 //
 export const weakOpacity: Opacity = 0.08;
 export const normalOpacity: Opacity = 0.4;
 export const strongOpacity: Opacity = 0.65;
+export const boldOpacity: Opacity = 0.8;
 
 //
 // shadows

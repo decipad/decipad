@@ -1,7 +1,7 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { once } from 'ramda';
-import { FC, useCallback, useState } from 'react';
+import { FC, ReactNode, useCallback, useState } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
 import {
   Delete,
@@ -13,9 +13,10 @@ import {
   Show,
 } from '../../icons';
 import { MenuList } from '../../molecules';
-import { cssVar, p12Bold, p12Regular, setCssVar } from '../../primitives';
+import { cssVar, p12Medium, p12Regular, setCssVar } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
+import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 const gridStyles = once(() =>
   css({
@@ -68,6 +69,7 @@ const plusStyle = css(handleButtonStyle, {
 });
 
 interface BlockDragHandleProps {
+  readonly children?: ReactNode;
   readonly menuOpen?: boolean;
   readonly onChangeMenuOpen?: (newMenuOpen: boolean) => void;
   readonly isHidden?: boolean;
@@ -81,6 +83,7 @@ interface BlockDragHandleProps {
 }
 
 export const BlockDragHandle = ({
+  children,
   menuOpen = false,
   isHidden = false,
   onShowHide = noop,
@@ -127,7 +130,7 @@ export const BlockDragHandle = ({
   );
 
   const plusButton = (
-    <button onClick={onPlus} css={plusStyle}>
+    <button onClick={useEventNoEffect(onPlus)} css={plusStyle}>
       <Plus />
     </button>
   );
@@ -139,7 +142,7 @@ export const BlockDragHandle = ({
           <span
             css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
           >
-            <strong css={css(p12Bold)}>Click</strong> to add block below
+            <strong css={css(p12Medium)}>Click</strong> to add block below
           </span>
         </Tooltip>
       )}
@@ -165,6 +168,8 @@ export const BlockDragHandle = ({
             </MenuItem>
           )}
 
+          {children}
+
           <MenuItem disabled>
             <hr css={{ color: cssVar('highlightColor') }} />
           </MenuItem>
@@ -182,9 +187,9 @@ export const BlockDragHandle = ({
         <span
           css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
         >
-          <strong css={css(p12Bold)}>Drag</strong> to move
+          <strong css={css(p12Medium)}>Drag</strong> to move
           <br />
-          <strong css={css(p12Bold)}>Click</strong> for options
+          <strong css={css(p12Medium)}>Click</strong> for options
         </span>
       </Tooltip>
     </div>

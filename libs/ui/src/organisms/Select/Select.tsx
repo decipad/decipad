@@ -5,6 +5,7 @@ import { Caret } from '../../icons';
 import { MenuList } from '../../molecules';
 import { p12Regular } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
+import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 const selectWrapperStyles = css({
   position: 'relative',
@@ -49,9 +50,11 @@ export function Select<T extends string>({
   clear = false,
 }: SelectProps<T>) {
   const [opened, setOpened] = useState(false);
-  const onTriggerClick = useCallback(() => {
-    setOpened(!opened);
-  }, [opened]);
+  const onTriggerClick = useEventNoEffect(
+    useCallback(() => {
+      setOpened((o) => !o);
+    }, [])
+  );
   return (
     <div css={selectWrapperStyles}>
       <div css={menuListWrapperStyles}>

@@ -1,26 +1,28 @@
+import { TeleportEditor, NumberCatalog } from '@decipad/editor-components';
+import { MyEditor, MyValue } from '@decipad/editor-types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   EditorBlockParentRefProvider,
   EditorChangeContextProvider,
   EditorReadOnlyContext,
   useChecklist,
 } from '@decipad/react-contexts';
+import { useWindowListener } from '@decipad/react-utils';
 import {
   EditorPlaceholder,
   LoadingFilter,
   StarterChecklist,
 } from '@decipad/ui';
-import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
 import { Plate } from '@udecode/plate';
-import { MyEditor, MyValue } from '@decipad/editor-types';
+import { EditorLayout } from 'libs/ui/src/atoms';
+import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import { EditorLayout } from 'libs/ui/src/atoms';
-import * as components from './components';
-import { useWriteLock } from './utils/useWriteLock';
-import { useAutoAnimate } from './hooks';
+import { Tooltip, CursorOverlay, RemoteAvatarOverlay } from './components';
 import { DndPreview } from './components/DndPreview/DndPreview';
 import { NotebookState } from './components/NotebookState/NotebookState';
+import { useAutoAnimate } from './hooks';
+import { useWriteLock } from './utils/useWriteLock';
 
 export interface EditorProps {
   notebookId: string;
@@ -34,14 +36,17 @@ export interface EditorProps {
 const InsidePlate = ({
   containerRef,
   children,
+  readOnly,
 }: EditorProps & {
   containerRef: RefObject<HTMLDivElement>;
 }) => {
   // upload / fetch data
   return (
     <>
-      <components.Tooltip />
-      <components.CursorOverlay containerRef={containerRef} />
+      <Tooltip />
+      <CursorOverlay containerRef={containerRef} />
+      <RemoteAvatarOverlay containerRef={containerRef} />
+      {readOnly ? null : <NumberCatalog />}
       <DndPreview />
       {children}
     </>
@@ -70,6 +75,18 @@ export const Editor = (props: EditorProps) => {
   const { onRefChange } = useAutoAnimate();
   const { checklist, hideChecklist } = useChecklist();
 
+  // When in read-mode, disallow any kind of drag & drop.
+  useWindowListener(
+    'dragstart',
+    (e) => {
+      if (readOnly) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    true
+  );
+
   if (!loaded || !editor) {
     return <EditorPlaceholder />;
   }
@@ -82,30 +99,32 @@ export const Editor = (props: EditorProps) => {
         <LoadingFilter loading={isWritingLocked}>
           <EditorBlockParentRefProvider onRefChange={onRefChange}>
             <EditorLayout ref={containerRef}>
-              <Plate<MyValue>
-                editor={editor}
-                onChange={onChange}
-                editableProps={{
-                  // Only respect write locks here and not the readOnly prop.
-                  // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
-                  // The rest are controlled via EditorReadOnlyContext.
-                  readOnly: isWritingLocked,
-                }}
-                disableCorePlugins={{
-                  history: true,
-                }}
-              >
-                {!checklist.hidden &&
-                  !readOnly &&
-                  isFlagEnabled('ONBOARDING_CHECKLIST') && (
-                    <StarterChecklist
-                      checklist={checklist}
-                      onHideChecklist={hideChecklist}
-                    />
-                  )}
-                <InsidePlate {...props} containerRef={containerRef} />
-                <NotebookState isSavedRemotely={isSavedRemotely} />
-              </Plate>
+              <TeleportEditor editor={editor}>
+                <Plate<MyValue>
+                  editor={editor}
+                  onChange={onChange}
+                  editableProps={{
+                    // Only respect write locks here and not the readOnly prop.
+                    // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
+                    // The rest are controlled via EditorReadOnlyContext.
+                    readOnly: isWritingLocked,
+                  }}
+                  disableCorePlugins={{
+                    history: true,
+                  }}
+                >
+                  {!checklist.hidden &&
+                    !readOnly &&
+                    isFlagEnabled('ONBOARDING_CHECKLIST') && (
+                      <StarterChecklist
+                        checklist={checklist}
+                        onHideChecklist={hideChecklist}
+                      />
+                    )}
+                  <InsidePlate {...props} containerRef={containerRef} />
+                  <NotebookState isSavedRemotely={isSavedRemotely} />
+                </Plate>
+              </TeleportEditor>
             </EditorLayout>
           </EditorBlockParentRefProvider>
         </LoadingFilter>

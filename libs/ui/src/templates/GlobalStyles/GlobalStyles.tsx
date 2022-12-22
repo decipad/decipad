@@ -1,42 +1,32 @@
 import { CSSReset as ChakraCssReset } from '@chakra-ui/css-reset';
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { Global } from '@emotion/react';
 import emotionNormalize from 'emotion-normalize';
 import emotionReset from 'emotion-reset';
 import { FC } from 'react';
-import { fromEvent } from 'rxjs';
-import { useObservable } from 'rxjs-hooks';
-import { delay, map } from 'rxjs/operators';
 import {
   cssVar,
   darkTheme,
   GlobalTextStyles,
+  mediumShadow,
   p12Medium,
   p13Medium,
-  p13SemiBold,
   p14Medium,
 } from '../../primitives';
-import { ALLOW_DARK_THEME_LOCAL_STORAGE_KEY } from '../../utils';
 
-const allowDarkTheme = () =>
-  window.localStorage.getItem(ALLOW_DARK_THEME_LOCAL_STORAGE_KEY) === 'true';
 const DarkThemeStyles = (): ReturnType<React.FC> => {
-  const darkThemeAllowed = useObservable(
-    () => fromEvent(window, 'storage').pipe(delay(0), map(allowDarkTheme)),
-    allowDarkTheme()
-  );
+  const [darkThemeAllowed] = useThemeFromStore();
   return darkThemeAllowed ? (
     <Global
       styles={{
-        '@media (prefers-color-scheme: dark)': {
-          ':root': darkTheme,
-        },
+        ':root': darkTheme,
       }}
     />
   ) : null;
 };
 
 const dateCellStyles = {
-  backgroundColor: cssVar('successColor'),
+  backgroundColor: cssVar('cellDateSelected'),
   color: 'black',
 };
 
@@ -152,7 +142,7 @@ const DatePickerStyles: FC = () => {
           },
         'div.react-datepicker__today-button': {
           border: 'none',
-          ...p13SemiBold,
+          ...p13Medium,
           backgroundColor: cssVar('backgroundColor'),
         },
       }}
@@ -206,7 +196,39 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
             display: 'none',
           },
         },
+        // excalidraw
 
+        '.excalidraw button[aria-label="Menu"], .excalidraw button[aria-label="Undo"], .excalidraw button[aria-label="Redo"], .excalidraw .popover ul, .excalidraw label.ToolIcon:has(.ToolIcon_lock, .ToolIcon_type_checkbox), .excalidraw label[title="Insert image — 9"], .excalidraw .ToolIcon__keybinding, .excalidraw label.color-input-container':
+          {
+            display: 'none',
+          },
+        '.excalidraw main': {
+          backgroundColor: cssVar('backgroundColor'),
+          width: '100%',
+          height: '100%',
+        },
+        '.excalidraw div .ToolIcon__icon': {
+          width: '32px',
+          height: '32px',
+          backgroundColor: cssVar('highlightColor'),
+          borderRadius: 6,
+        },
+        'div.App-bottom-bar > div.Island, div.App-bottom-bar > div.Island > footer.App-toolbar':
+          {
+            boxShadow: 'none',
+            border: '0',
+            backgroundColor: 'transparent',
+          },
+        '.excalidraw button.ToolIcon': {
+          border: `1px solid ${cssVar('strongHighlightColor')}`,
+        },
+        '.excalidraw .Island.App-toolbar': {
+          padding: '4px',
+          border: `1px solid ${cssVar('strongHighlightColor')}`,
+          boxShadow: `0px 2px 24px -4px ${mediumShadow}`,
+          borderRadius: '8px',
+        },
+        // other stuff
         'body>textarea + div': {
           zIndex: '100 !important',
         },

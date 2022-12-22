@@ -45,7 +45,7 @@ const importFromArray = (
       kind: 'column',
       indexedBy: null,
       cellType: results[0].type,
-      columnSize: results.length,
+      columnSize: 'unknown',
     },
     value: results.map((r) => r.value) as Result.Result<'column'>['value'],
   };
@@ -94,7 +94,6 @@ const importTableFromObject = (
         }
         return res.type;
       }),
-      tableLength: Math.max(...value.map((col) => col.length)),
       indexName: columnNames[0],
     },
     value,

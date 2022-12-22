@@ -1,15 +1,8 @@
 import { css } from '@emotion/react';
-import { useSession } from 'next-auth/react';
 import { FC } from 'react';
 import { Tooltip } from '../../atoms';
 import { CircularArrow, CurvedArrow } from '../../icons';
-import {
-  cssVar,
-  grey500,
-  mediumShadow,
-  p12Bold,
-  p12Medium,
-} from '../../primitives';
+import { cssVar, grey500, mediumShadow, p12Medium } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
 const wrapperStyles = css({
@@ -53,7 +46,7 @@ const activeButtonStyles = css({
 });
 
 const revertChangesStyles = css([
-  p12Bold,
+  p12Medium,
   {
     display: 'flex',
     justifyContent: 'center',
@@ -140,6 +133,7 @@ export interface NotebookStateProps {
   readOnly: boolean;
   saved: boolean;
   isOffline: boolean;
+  authed: boolean;
 }
 
 const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
@@ -192,8 +186,8 @@ export const NotebookState: FC<NotebookStateProps> = ({
   readOnly,
   saved,
   isOffline,
+  authed,
 }) => {
-  const session = useSession();
   const state = isOffline
     ? 'offline'
     : readOnly || !saved
@@ -205,8 +199,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
         wrapperStyles,
         hideOnPrint,
         {
-          right:
-            readOnly && session.status !== 'authenticated' ? '16px' : '64px',
+          right: readOnly && authed ? '16px' : '64px',
         },
       ]}
     >

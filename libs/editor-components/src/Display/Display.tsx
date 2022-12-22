@@ -4,6 +4,7 @@ import {
   ELEMENT_VARIABLE_DEF,
   MyElement,
   PlateComponent,
+  SmartRefElement,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { useFocused, useSelected } from 'slate-react';
@@ -47,6 +48,12 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const [openMenu, setOpenMenu] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
+  // Because we only calculate results when the dropdown is open,
+  // we must have the exception for this when the component hasn't yet rendered.
+  // Otherwise you get `Result: Name`, because the component doesn't actually know
+  // the name of the variable/result.
+  const [loaded, setLoaded] = useState(false);
+
   const selected = useSelected();
   const focused = useFocused();
 
@@ -61,6 +68,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
 
   const editor = useTEditorRef();
   const changeBlockId = useElementMutatorCallback(editor, element, 'blockId');
+  const changeVarName = useElementMutatorCallback(editor, element, 'varName');
+
   const res = useResult(element.blockId);
   const computer = useComputer();
 
@@ -78,9 +87,13 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     });
   }, [editor, element]);
 
+  // Results from computer are NOT calculated until the menu is actually open.
+  // Saving a lot of CPU when the editor is re-rendering when the user is busy
+  // doing other work.
   const codeLines = computer.results$
     .useWithSelector(({ blockResults }) =>
       Object.keys(blockResults).map((blockId) => {
+        if (!openMenu && loaded) return undefined;
         const kind = blockResults[blockId].result?.type.kind;
         if (
           kind === 'string' ||
@@ -106,7 +119,20 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
             };
           }
 
-          const text = getNodeString(node);
+          // Smart refs are used instead of variable names,
+          // and in order to display these properly, we need to get the
+          // smart ref name and create a string from this.
+          let text = '';
+          for (const c of node.children) {
+            if ((c as MyElement)?.type === 'smart-ref') {
+              const varName = computer.getSymbolDefinedInBlock(
+                (c as SmartRefElement).blockId
+              );
+              text += varName;
+            }
+            text += getNodeString(c);
+          }
+
           if (text.length === 0) return undefined;
 
           const computerParsed = parseStatement(text);
@@ -178,7 +204,28 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     [editor, element.id, isHorizontal, path]
   );
 
-  const selectedLine = codeLines.find((i) => i.id === element.blockId);
+  // Performance improvement: Because results are only calculated when
+  // menu is open, we no longer have access to them all the time. So we
+  // need to store a bit more information about it.
+  const changeResult = useCallback(
+    (blockId: string) => {
+      const newRes = codeLines.find((i) => i.id === blockId);
+      changeVarName(newRes?.text || '');
+      changeBlockId(blockId);
+      setOpenMenu(false);
+    },
+    [changeBlockId, changeVarName, codeLines]
+  );
+
+  // When the component is mounted, and the result has not yet been loaded,
+  // we set the result name and value, this only happens once.
+  useEffect(() => {
+    if (codeLines.length > 0 && !loaded) {
+      changeResult(element.blockId);
+      setLoaded(true);
+    }
+  }, [changeResult, element.blockId, codeLines.length, loaded]);
+
   const readOnly = useIsEditorReadOnly();
 
   if (deleted) return <></>;
@@ -205,9 +252,9 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
             openMenu={openMenu && focused && selected}
             onChangeOpen={setOpenMenu}
             selectedId={element.blockId}
-            setSelectedId={changeBlockId}
+            setSelectedId={changeResult}
             lineResult={res}
-            result={selectedLine ? selectedLine.text : null}
+            result={element.varName || 'Name'}
             readOnly={readOnly}
           >
             {children}

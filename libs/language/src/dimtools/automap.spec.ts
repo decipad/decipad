@@ -81,14 +81,6 @@ describe('automapTypes', () => {
     });
   });
 
-  it('errors with incompatible dims', () => {
-    const diffColLengths = automapTypes(
-      [t.column(num, 1), t.column(num, 2)],
-      typeId
-    );
-    expect(diffColLengths.errorCause).not.toBeNull();
-  });
-
   /* eslint-disable-next-line jest/no-disabled-tests */
   it.skip('can automap types', () => {
     const total = ([a]: Type[]) => a.reduced();
@@ -148,9 +140,7 @@ describe('automapTypes', () => {
     const indicesTwo = t.column(t.column(str, 1, 'Idx2d'), 5, 'Idx1');
     expect(automapTypes([indicesTwo], () => str)).toMatchObject({
       indexedBy: 'Idx1',
-      columnSize: 5,
       cellType: {
-        columnSize: 1,
         indexedBy: 'Idx2d',
       },
     });
@@ -208,7 +198,7 @@ describe('automapTypes', () => {
   });
 
   it('can take tables as arguments', () => {
-    const table = t.table({ columnNames: [], columnTypes: [], length: 123 });
+    const table = t.table({ columnNames: [], columnTypes: [] });
     const callee = jest.fn(([x]: Type[]) => x);
 
     expect(automapTypes([table], callee)).toEqual(table);
@@ -564,7 +554,6 @@ describe('automapValues', () => {
     const table = t.table({
       columnNames: ['Col'],
       columnTypes: [t.number()],
-      length: 123,
     });
     const tableVal = Values.Table.fromNamedColumns(
       [Values.fromJS([1])],
@@ -634,7 +623,6 @@ describe('automap for reducers', () => {
       const twoDeeType = t.column(t.column(t.number(), 1, 'X'), 2, 'Y');
 
       expect(automapTypesForReducer(twoDeeType, sumFunctor)).toMatchObject({
-        columnSize: 2,
         indexedBy: 'Y',
         cellType: {
           type: 'number',
@@ -649,7 +637,6 @@ describe('automap for reducers', () => {
         cellType: {
           type: 'number',
         },
-        columnSize: 1,
         indexedBy: 'Y',
       });
     });

@@ -1,5 +1,5 @@
-import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 
 /* Basic */
 
@@ -11,6 +11,7 @@ export type ID = string;
 export type User = {
   id: ID;
   name: string;
+  description?: string;
   email?: string | null;
   image?: string | null;
   createdAt?: number | Date;
@@ -21,6 +22,7 @@ export type User = {
 
 export interface UserInput {
   name: string;
+  description?: string;
   email?: string | null;
   image?: string | null;
   provider?: string;
@@ -119,6 +121,8 @@ export type PadSnapshot = {
 export type PadInput = {
   name: string;
   icon?: string;
+  status?: string;
+  archived?: boolean;
 };
 
 export type VerificationRequest = {
@@ -292,6 +296,7 @@ export interface PadRecord extends TableRecordBase {
   isPublic?: boolean;
   icon?: string;
   createdAt: number;
+  archived?: boolean;
 }
 
 export interface WorkspaceRecord extends TableRecordBase {
@@ -393,6 +398,7 @@ interface CollabRecord extends TableRecordBase {
 
 interface ConnectionRecord extends TableRecordBase {
   user_id?: ID;
+  client_id?: number;
   room?: string;
   secret?: string;
   authorizationType?: string;
@@ -419,6 +425,10 @@ export interface GoalFulfilmentInput {
   goalName: string;
 }
 
+export interface SetUsernameInput {
+  username: string;
+}
+
 export interface ExternalKeyRecord extends TableRecordBase {
   resource_uri: string;
   access_token: string;
@@ -438,7 +448,13 @@ export interface DataTable<T extends TableRecordBase> {
   ): Promise<void>;
   get(key: Record<string, string>): Promise<T | undefined>;
   create(doc: T, noEvents?: boolean): Promise<void>;
-  put(doc: T, noEvents?: boolean): Promise<void>;
+
+  /**
+   * Puts thew whole document (either creating or updating it).
+   * - eventProbability: if a number, the probability of itr creating an event into the queue,
+   *   to be handled by a `<tablename>-changes` lambda in libs/lambdas/src/queues
+   */
+  put(doc: T, eventProbability?: boolean | number): Promise<void>;
   query(params: DynamoDbQuery): Promise<{
     Items: Array<T>;
     Count: number;
@@ -527,8 +543,9 @@ export interface DynamoDbQuery {
   ExclusiveStartKey?: string;
   FilterExpression?: string;
   Limit?: number;
-  Select?: 'COUNT';
   ConsistentRead?: boolean;
+  Select?: 'COUNT' | 'SPECIFIC_ATTRIBUTES';
+  ProjectionExpression?: string;
 }
 
 /* Versioned table records */
@@ -550,7 +567,8 @@ export interface DocSyncUpdateRecord extends TableRecordBase {
 export interface DocSyncSnapshotRecord extends TableRecordBase {
   docsync_id: ID;
   snapshotName: string;
-  data: string;
+  data?: string;
+  data_file_path?: string;
   updatedAt: number;
   version: string;
 }

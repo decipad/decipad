@@ -19,7 +19,6 @@ import {
   sameAs,
   sharePercentage,
   withAtParentIndex,
-  withColumnSize,
   withMinimumColumnCount,
 } from './checks';
 import { InferError } from './InferError';
@@ -38,6 +37,7 @@ export class Type {
   type: PrimitiveTypeName | null = null;
   unit: Unit[] | null = null;
   numberFormat: AST.NumberFormat | null = null;
+  numberError: 'month-day-conversion' | null = null;
 
   date: Time.Specificity | null = null;
 
@@ -53,7 +53,6 @@ export class Type {
   atParentIndex: number | null = null;
 
   // Table
-  tableLength: number | 'unknown' | null = null;
   columnTypes: Type[] | null = null;
   columnNames: string[] | null = null;
 
@@ -159,10 +158,6 @@ export class Type {
 
   reducedToLowest(): Type {
     return reducedToLowest(this);
-  }
-
-  withColumnSize(columnSize: number | 'unknown' | null): Type {
-    return withColumnSize(this, columnSize);
   }
 
   withAtParentIndex(): Type {

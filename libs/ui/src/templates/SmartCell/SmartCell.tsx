@@ -27,6 +27,12 @@ const alignRightStyles = css({
   textAlign: 'right',
 });
 
+const globalStyles = css({
+  color: cssVar('weakTextColor'),
+  backgroundColor: cssVar('highlightColor'),
+  fontWeight: 'bold',
+});
+
 const draggableStyles = css({
   ':hover': {
     '.drag-handle': {
@@ -49,6 +55,7 @@ export interface SmartRowProps {
   onDragStart?: (e: DragEvent) => void;
   hover?: boolean;
   alignRight?: boolean;
+  global?: boolean;
 }
 
 export function SmartCell({
@@ -60,6 +67,7 @@ export function SmartCell({
   onHover = noop,
   hover = false,
   alignRight = false,
+  global = false,
 }: SmartRowProps): ReturnType<FC> {
   const onMouseOver = useCallback(() => onHover(true), [onHover]);
   const onMouseOut = useCallback(() => onHover(false), [onHover]);
@@ -78,6 +86,7 @@ export function SmartCell({
         onDragStart && draggableStyles,
         hover && hoverCellStyles,
         alignRight && alignRightStyles,
+        global && globalStyles,
       ]}
       rowSpan={rowSpan}
       colSpan={colSpan}

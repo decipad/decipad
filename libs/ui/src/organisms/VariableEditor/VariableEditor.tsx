@@ -1,25 +1,24 @@
-import { css } from '@emotion/react';
-import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { CellValueType } from '@decipad/editor-types';
+import { css } from '@emotion/react';
 import { noop } from 'lodash';
+import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { useSelected } from 'slate-react';
-import { CellEditor } from '../../molecules';
+import { VariableEditorMenu } from '..';
 import { Ellipsis, Virus } from '../../icons';
+import { CellEditor } from '../../molecules';
 import {
-  offBlack,
   cssVar,
   grey300,
   grey700,
+  offBlack,
   setCssVar,
+  smallScreenQuery,
   transparency,
   white,
-  smallestDesktop,
 } from '../../primitives';
-import { VariableEditorMenu } from '..';
 import { AvailableSwatchColor, baseSwatches, getTypeIcon } from '../../utils';
 
 const leftBarSize = 6;
-const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 type Variant = Pick<ComponentProps<typeof VariableEditorMenu>, 'variant'>;
 
@@ -62,7 +61,6 @@ const headerWrapperStyles = css({
   gridAutoColumns: 'auto',
   minWidth: 0,
   gap: '4px',
-  padding: '0 4px',
 });
 
 const iconWrapperStyles = ({ variant }: Variant) =>
@@ -133,11 +131,12 @@ interface VariableEditorProps
   color?: AvailableSwatchColor;
   readOnly?: boolean;
   type?: CellValueType;
-  onChangeType?: (type: CellValueType | undefined) => void;
+  onChangeType?: (type: CellValueType | 'smart-selection' | undefined) => void;
   value?: string;
   onChangeValue?: (
     value: string | undefined // only booleans for now
   ) => void;
+  smartSelection?: boolean;
 }
 
 export const VariableEditor = ({

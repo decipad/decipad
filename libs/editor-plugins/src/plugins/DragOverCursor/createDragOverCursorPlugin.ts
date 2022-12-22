@@ -1,7 +1,7 @@
-import { findEventRange } from '@udecode/plate';
 import { MyPlatePlugin } from '@decipad/editor-types';
-import { blue300 } from '@decipad/ui';
-import { cursorStore } from './cursorStore';
+import { cssVar } from '@decipad/ui';
+import { findEventRange } from '@udecode/plate';
+import { cursorStore } from '../../stores/cursorStore';
 
 export const createDragOverCursorPlugin = (): MyPlatePlugin => ({
   key: 'drag-over-cursor',
@@ -17,7 +17,7 @@ export const createDragOverCursorPlugin = (): MyPlatePlugin => ({
           key: 'drag',
           data: {
             style: {
-              backgroundColor: blue300.rgb,
+              backgroundColor: cssVar('droplineColor'),
               width: 2,
             },
           },

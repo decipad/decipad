@@ -46,22 +46,21 @@ it('can stringify a type', () => {
   `);
   expect(serializeType(t.column(t.number(), 2, 'Index')))
     .toMatchInlineSnapshot(`
-      Object {
-        "cellType": Object {
-          "kind": "number",
-          "unit": null,
-        },
-        "columnSize": 2,
-        "indexedBy": "Index",
-        "kind": "column",
-      }
-    `);
+    Object {
+      "cellType": Object {
+        "kind": "number",
+        "unit": null,
+      },
+      "columnSize": "unknown",
+      "indexedBy": "Index",
+      "kind": "column",
+    }
+  `);
 
   expect(
     serializeType(
       t.table({
         indexName: 'Idx',
-        length: 123,
         columnTypes: [t.number()],
         columnNames: ['hi'],
       })
@@ -79,7 +78,6 @@ it('can stringify a type', () => {
       ],
       "indexName": "Idx",
       "kind": "table",
-      "tableLength": 123,
     }
   `);
   expect(serializeType(t.row([t.number(), t.string()], ['Num', 'S'])))
@@ -176,7 +174,6 @@ it('can parse a type', () => {
       columnSize: 123,
     })
   ).toMatchObject({
-    columnSize: 123,
     cellType: {
       type: 'number',
     },
@@ -197,14 +194,12 @@ it('can parse a type', () => {
     testDeserialize({
       kind: 'table',
       indexName: null,
-      tableLength: 123,
       columnTypes: [unitlessNumber, unitlessNumber],
       columnNames: ['Hi', 'Hi2'],
     })
   ).toMatchObject({
     columnNames: ['Hi', 'Hi2'],
     columnTypes: [{ type: 'number' }, { type: 'number' }],
-    tableLength: 123,
   });
 
   expect(

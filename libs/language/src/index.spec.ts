@@ -135,7 +135,7 @@ describe('basic code', () => {
     `);
 
     expect(results).toMatchObject({
-      type: { columnSize: 4, cellType: { type: 'number' } },
+      type: { cellType: { type: 'number' } },
       value: [F(0), F(2), F(4), F(12)],
     });
   });
@@ -168,7 +168,7 @@ describe('basic code', () => {
     `);
 
     expect(results).toMatchObject({
-      type: { columnSize: 3 },
+      type: { columnSize: 'unknown' },
       value: [F(2), F(4), F(6)],
     });
 
@@ -178,7 +178,7 @@ describe('basic code', () => {
     `);
 
     expect(results2).toMatchObject({
-      type: { columnSize: 3 },
+      type: { columnSize: 'unknown' },
       value: [F(2), F(1), F(1, 2)],
     });
   });
@@ -190,7 +190,7 @@ describe('basic code', () => {
     `);
 
     expect(results).toMatchObject({
-      type: { columnSize: 3, cellType: { type: 'number' } },
+      type: { cellType: { type: 'number' } },
       value: [F(2), F(4), F(6)],
     });
   });
@@ -202,7 +202,7 @@ describe('basic code', () => {
     `);
 
     expect(results).toMatchObject({
-      type: { columnSize: 3, cellType: { type: 'number' } },
+      type: { cellType: { type: 'number' } },
       value: [F(1), F(4), F(0)],
     });
   });
@@ -256,7 +256,12 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (X.Col / 10)
       `)
     ).toMatchObject({
-      type: t.column(t.column(t.number(), 2, 'Y', 0), 3, 'X', 0),
+      type: t.column(
+        t.column(t.number(), 'unknown', 'Y', 0),
+        'unknown',
+        'X',
+        0
+      ),
       value: [
         [F(1011, 10), F(2011, 10)],
         [F(511, 5), F(1011, 5)],
@@ -272,7 +277,12 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (Y.Col / 1000)
       `)
     ).toMatchObject({
-      type: t.column(t.column(t.number(), 2, 'Y', 0), 3, 'X', 0),
+      type: t.column(
+        t.column(t.number(), 'unknown', 'Y', 0),
+        'unknown',
+        'X',
+        0
+      ),
       value: [
         [F(1011, 10), F(1006, 5)],
         [F(1021, 10), F(1011, 5)],
@@ -306,7 +316,6 @@ describe('Multidimensional operations', () => {
         cellType: {
           type: 'number',
         },
-        columnSize: 3,
       },
       value: [F(1100), F(2200), F(3300)],
     });
@@ -333,7 +342,7 @@ describe('Tables', () => {
         `Table = { Column1 = [1.1, 2.2, 3.3], Column2 = Column1 * 2 }`
       )
     ).toMatchObject({
-      type: objectToTableType('Table', 3, {
+      type: objectToTableType('Table', {
         Column1: t.number(),
         Column2: t.number(),
       }),
@@ -353,7 +362,7 @@ describe('Tables', () => {
         }
       `)
     ).toEqual({
-      type: objectToTableType('Table', 3, {
+      type: objectToTableType('Table', {
         Column1: t.number(),
         Column2: t.number(),
       }),
@@ -373,7 +382,7 @@ describe('Tables', () => {
         }
       `)
     ).toMatchObject({
-      type: { columnNames: ['Index', 'Cell'], tableLength: 4 },
+      type: { columnNames: ['Index', 'Cell'] },
       value: [
         [F(1), F(2), F(3), F(4)],
         [F(2), F(2), F(3), F(4)],
@@ -391,7 +400,7 @@ describe('Tables', () => {
         }
       `)
     ).toMatchObject({
-      type: objectToTableType('Table', 3, {
+      type: objectToTableType('Table', {
         Column1: t.number(),
         Column2: t.number(),
         Column3: t.boolean(),
@@ -414,7 +423,7 @@ describe('Tables', () => {
         Table.Col
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 3, 'Table', 0),
+      type: t.column(t.number(), 'unknown', 'Table', 0),
       value: [F(1), F(2), F(3)],
     });
   });
@@ -430,21 +439,7 @@ describe('Tables', () => {
         Table.Col2
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 3, 'Table', 1),
-      value: [F(1), F(1), F(1)],
-    });
-
-    expect(
-      await runCode(`
-        Table = {
-          Col = 1,
-          Col2 = [1, 2, 3]
-        }
-
-        Table.Col
-      `)
-    ).toMatchObject({
-      type: t.column(t.number(), 3, 'Table', 0),
+      type: t.column(t.number(), 'unknown', 'Table', 1),
       value: [F(1), F(1), F(1)],
     });
   });
@@ -466,42 +461,11 @@ describe('Tables', () => {
           { type: 'number' },
           { type: 'number' },
         ],
-        tableLength: 3,
       },
       value: [
         [F(1), F(2), F(3)],
         [F(1), F(1), F(1)],
         [F(1), F(0), F(0)],
-      ],
-    });
-  });
-
-  it('can be splitby() a 2d column', async () => {
-    expect(
-      await runCode(`
-        A = { B = [ 1, 2 ] }
-        X = { Y = [ 3, 4 ] }
-        Table = {
-          Names = ["First", "Second"]
-          Numbers = A.B * X.Y
-        }
-
-        splitby(Table, Table.Numbers)
-      `)
-    ).toMatchObject({
-      type: {
-        columnNames: ['Numbers', 'Values'],
-        columnTypes: [
-          { cellType: { type: 'number' }, columnSize: 2 },
-          { columnNames: ['Names'], columnTypes: [{ type: 'string' }] },
-        ],
-      },
-      value: [
-        [
-          [F(3), F(4)],
-          [F(6), F(8)],
-        ],
-        [[['First']], [['Second']]],
       ],
     });
   });
@@ -542,7 +506,6 @@ describe('Tables', () => {
           { type: 'number', unit: U('USD', { known: true }) },
           { type: 'number', unit: U('USD', { known: true }) },
         ],
-        tableLength: 3,
       },
       value: [
         [F(1), F(2), F(3)],
@@ -564,7 +527,6 @@ describe('Tables', () => {
       type: {
         columnNames: ['Column', 'CumulativeSum'],
         columnTypes: [{ type: 'number' }, { type: 'number' }],
-        tableLength: 7,
       },
       value: [
         [F(1), F(2), F(0), F(0), F(3), F(-3), F(-3)],
@@ -583,75 +545,6 @@ describe('Tables', () => {
     ).rejects.not.toBeNull();
   });
 
-  it('Can spread new tables', async () => {
-    expect(
-      await runCode(`
-        OldTable = { Idx = ["One", "Two"] }
-
-        NewTable = {
-          ...OldTable,
-          NewCol = Idx + " Apples"
-        }
-      `)
-    ).toMatchObject({
-      type: t.table({
-        length: 2,
-        indexName: 'OldTable',
-        columnNames: ['Idx', 'NewCol'],
-        columnTypes: [t.string(), t.string()],
-      }),
-      value: [
-        ['One', 'Two'],
-        ['One Apples', 'Two Apples'],
-      ],
-    });
-  });
-
-  it('can create a new table with a few columns', async () => {
-    expect(
-      await runCode(`
-        SourceTable = {
-          ThisOne = [1],
-          NotThisOne = ["No"]
-        }
-
-        select(SourceTable, ThisOne)
-      `)
-    ).toMatchObject({
-      type: {
-        columnNames: ['ThisOne'],
-        columnTypes: [{ type: 'number' }],
-        tableLength: 1,
-      },
-      value: [[F(1)]],
-    });
-  });
-
-  it('Can use a spread table to dictate the tables length', async () => {
-    expect(
-      await runCode(`
-        LengthDictator = {
-          Col = [1, 2, 3]
-        }
-
-        DictatedLength = {
-          ...LengthDictator,
-          Item = 1
-        }
-      `)
-    ).toMatchObject({
-      type: {
-        columnNames: ['Col', 'Item'],
-        columnTypes: [{ type: 'number' }, { type: 'number' }],
-        tableLength: 3,
-      },
-      value: [
-        [F(1), F(2), F(3)],
-        [F(1), F(1), F(1)],
-      ],
-    });
-  });
-
   it('can have multidimensional columns', async () => {
     const fuelTable = (costColumn = '') => `
       Cars = { Num = [100, 200] }
@@ -668,9 +561,9 @@ describe('Tables', () => {
         columnNames: ['Years', 'Cost'],
         columnTypes: [
           { type: 'number' },
-          { cellType: { type: 'number' }, columnSize: 2 },
+          { cellType: { type: 'number' }, indexedBy: 'Cars' },
         ],
-        tableLength: 3,
+        indexName: 'Fuel',
       },
       value: [
         [F(1), F(2), F(3)],
@@ -689,24 +582,17 @@ describe('Tables', () => {
       type: {
         columnNames: ['Years', 'Cost'],
         columnTypes: [
-          {
-            type: 'number',
-          },
-          {
-            cellType: {
-              type: 'number',
-            },
-            columnSize: 3,
-          },
+          { type: 'number' },
+          { cellType: { type: 'number' }, indexedBy: 'Cars' },
         ],
         indexName: 'Fuel',
-        tableLength: 3,
       },
       value: [
         [F(1), F(2), F(3)],
         [
-          [F(100), F(200), F(300)],
-          [F(200), F(400), F(600)],
+          [F(100), F(200)],
+          [F(200), F(400)],
+          [F(300), F(600)],
         ],
       ],
     });
@@ -722,24 +608,18 @@ describe('Tables', () => {
             type: 'number',
           },
           {
-            cellType: {
-              cellType: {
-                type: 'number',
-              },
-              columnSize: 1,
-            },
-            columnSize: 3,
-            indexedBy: 'Fuel',
+            cellType: { cellType: { type: 'number' }, indexedBy: null },
+            indexedBy: 'Cars',
           },
         ],
         indexName: 'Fuel',
-        tableLength: 3,
       },
       value: [
         [F(1), F(2), F(3)],
         [
-          [[F(100)], [F(200)], [F(300)]],
-          [[F(200)], [F(400)], [F(600)]],
+          [[F(100)], [F(200)]],
+          [[F(200)], [F(400)]],
+          [[F(300)], [F(600)]],
         ],
       ],
     });
@@ -755,59 +635,47 @@ describe('Tables', () => {
             type: 'number',
           },
           {
-            cellType: {
-              cellType: {
-                type: 'number',
-              },
-              columnSize: 3,
-              indexedBy: 'Fuel',
-            },
-            columnSize: 1,
+            cellType: { cellType: { type: 'number' }, indexedBy: null },
+            indexedBy: 'Cars',
           },
         ],
         indexName: 'Fuel',
-        tableLength: 3,
       },
       value: [
         [F(1), F(2), F(3)],
-        [[[F(100), F(200), F(300)]], [[F(200), F(400), F(600)]]],
+        [
+          [[F(100)], [F(200)]],
+          [[F(200)], [F(400)]],
+          [[F(300)], [F(600)]],
+        ],
       ],
     });
   });
 
-  it('Regression: splitby + lookup issue', async () => {
-    expect(
-      await runCode(`
-        Table = {
-          Name = ["Ava", "Eva", "Adam"],
-          Country = ["🇵🇹", "🇬🇧", "🇬🇧"]
-        }
-        Countries = splitby(Table, Table.Country)
-        lookup(Countries, Countries.Country == "🇬🇧")
-      `)
-    ).toMatchObject({
-      type: {
-        rowCellNames: ['Country', 'Values'],
-        rowCellTypes: [
-          {
-            type: 'string',
-          },
-          {
-            columnNames: ['Name'],
-            columnSize: null,
-            columnTypes: [
-              {
-                type: 'string',
-              },
-            ],
-            indexName: 'Table',
-            tableLength: 'unknown',
-          },
-        ],
-      },
-      value: ['🇬🇧', [['Eva', 'Adam']]],
-    });
-  });
+  /**
+   * TODO Test these examples
+   * > Table2 = { A = [ 1, 2, 3 ] }
+   * > Table.As = Table2.A
+   * > Table
+   * > Table.Bs = [1,2]
+   * > Table
+   * {
+   *   As = [ 1, 2, 3 ],
+   *   Bs = [ 1, 2 ]
+   * }
+   *
+   * ----
+   *
+   * > Table = {}
+   * > Table.A = 1
+   * > Table
+   *
+   * ----
+   *
+   * Table = {}
+   * Table.WithPrev = 1 + previous(0)
+   */
+  it.todo('empty table behavior');
 
   it('looked-up rows can be accessed', async () => {
     expect(
@@ -860,7 +728,6 @@ describe('Matrices', () => {
           type: 'number',
           unit: U('EUR', { known: true }),
         },
-        columnSize: 2,
         indexedBy: 'Cities',
       },
       value: [F(12, 10), F(12, 10)],
@@ -879,7 +746,6 @@ describe('Matrices', () => {
           type: 'number',
           unit: U('EUR', { known: true }),
         },
-        columnSize: 2,
       },
       value: [F(7, 10), F(12, 10)],
     });
@@ -898,7 +764,6 @@ describe('Matrices', () => {
           type: 'number',
           unit: U('EUR', { known: true }),
         },
-        columnSize: 'unknown',
         indexedBy: 'Cities',
       },
       value: [F(7, 10), F(12, 10)],
@@ -918,7 +783,6 @@ describe('Matrices', () => {
           type: 'number',
           unit: U('EUR', { known: true }),
         },
-        columnSize: 'unknown',
         indexedBy: 'Cities',
       },
       value: [F(12, 10)],
@@ -1046,7 +910,7 @@ describe('Units', () => {
         u('months', { known: true, exp: F(-1) }),
       ]),
     });
-    expect(value.valueOf()).toEqual(6000);
+    expect(value?.valueOf()).toEqual(6000);
   });
 });
 
@@ -1109,7 +973,6 @@ describe('Dates', () => {
             type: 'boolean',
           },
         ],
-        tableLength: 3,
       },
       value: [
         [1598918400000n, 1601510400000n, 1604188800000n],
@@ -1194,7 +1057,6 @@ describe('Dates', () => {
         cellType: {
           date: 'month',
         },
-        columnSize: 1,
       },
       value: [1609459200000n],
     });
@@ -1821,7 +1683,6 @@ describe('number units work together', () => {
       ],
       type: t.table({
         indexName: 'Fuel',
-        length: 2,
         columnTypes: [
           t.number(),
           t.number(),
@@ -1884,7 +1745,7 @@ describe('unit conversion', () => {
         F(2461375, 2950464),
         F(12306875, 5900928),
       ],
-      type: t.column(t.number(U('hours')), 3, 'Animals'),
+      type: t.column(t.number(U('hours')), 'unknown', 'Animals'),
     });
   });
 
@@ -1925,10 +1786,8 @@ describe('unit conversion', () => {
             type: 'number',
             unit: U('hours', { known: true }),
           },
-          columnSize: 2,
           indexedBy: 'Animals',
         },
-        columnSize: 3,
       },
       value: [
         [F(168, 100), F(83, 100)],
@@ -2041,6 +1900,15 @@ describe('type coercion', () => {
       value: [F(1, 100), F(2, 100)],
       type: t.column(t.number(U('grams', { multiplier: F(1, 100) })), 2),
     });
+  });
+
+  it('can coerce imprecise numbers', async () => {
+    expect(await runCode('(30 days in month) + 1')).toMatchInlineSnapshot(`
+      Object {
+        "type": ~month,
+        "value": Fraction(2),
+      }
+    `);
   });
 
   // eslint-disable-next-line jest/no-disabled-tests
@@ -2264,6 +2132,21 @@ describe('tiered function', () => {
       Object {
         "type": $,
         "value": Fraction(12),
+      }
+    `);
+  });
+});
+
+describe('grammar extensions', () => {
+  it('for is an alias for *', async () => {
+    const tiered = `
+    Cost = $100 per month
+    Yearly = Cost for 1 year
+    `;
+    expect(await runCode(tiered)).toMatchInlineSnapshot(`
+      Object {
+        "type": $,
+        "value": Fraction(1200),
       }
     `);
   });
