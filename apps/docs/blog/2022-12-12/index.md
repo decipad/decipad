@@ -1,7 +1,7 @@
 ---
 slug: explore-data-with-views
 title: 'Data Views'
-tags: [New, Fixed & Improved]
+tags: [New, Fixed and Improved]
 hide_table_of_contents: true
 draft: true
 ---
