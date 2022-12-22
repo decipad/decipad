@@ -75,7 +75,11 @@ export const DashboardTopbar = ({
           />
         </div>
         <div css={rightStyles}>
-          <Button type="primary" size="extraSlim" onClick={onCreateNotebook}>
+          <Button
+            type="primaryBrand"
+            size="extraSlim"
+            onClick={onCreateNotebook}
+          >
             Create Notebook
           </Button>
         </div>

@@ -95,7 +95,7 @@ const WorkspaceCTACard: FC<WorkspaceCTACardProps> = ({
           </p>
         ) : null}
         <div css={{ display: 'inline-flex', gap: '8px' }}>
-          <Button type="primaryBrand" onClick={onCreateNewNotebook}>
+          <Button type="primary" onClick={onCreateNewNotebook}>
             Start with new notebook
           </Button>
           <Button type="secondary" href={docs({}).page({ name: 'gallery' }).$}>

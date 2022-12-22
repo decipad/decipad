@@ -107,11 +107,11 @@ export const theme: CssVariables = {
   buttonPrimaryDisabledText: dark700.rgb,
   buttonPrimaryDisabledBackground: grey200.rgb,
 
-  buttonSecondaryText: dark500.rgb,
-  buttonSecondaryBackground: dark700.rgb,
+  buttonSecondaryText: dark300.rgb,
+  buttonSecondaryBackground: dark500.rgb,
   buttonSecondaryHover: black.rgb,
-  buttonSecondaryDisabledText: dark200.rgb,
-  buttonSecondaryDisabledBackground: dark500.rgb,
+  buttonSecondaryDisabledText: dark500.rgb,
+  buttonSecondaryDisabledBackground: dark600.rgb,
 
   buttonBrandText: offBlack.rgb,
   buttonBrandBackground: purple300.rgb,
