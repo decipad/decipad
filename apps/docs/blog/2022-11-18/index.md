@@ -1,7 +1,7 @@
 ---
 slug: detect-numbers-in-text
 title: 'Detect Numbers in Text'
-tags: [New Features, Fixes and Improvements]
+tags: [New, Fixed and Improved]
 hide_table_of_contents: true
 ---
 
