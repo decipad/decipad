@@ -13,6 +13,7 @@ import { findClosestBlockOrColumn } from './findClosestBlockOrColumn';
  * Prevents default slate/browser weird behavior through allowing to intercept events.
  * Interceptor functions are registered with `createEventInterceptorPluginFactory`
  *
+ * Currently the interceptor by default cancels: Backspace, Delete and Enter.
  * This plugin must be the first in the chain, because it has to be the first to see user events.
  */
 export const createEventInterceptionSuperHandlerPlugin = (): MyPlatePlugin => {

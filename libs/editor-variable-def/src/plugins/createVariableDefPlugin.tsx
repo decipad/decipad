@@ -136,8 +136,15 @@ export const createVariableDefPlugin = (): MyPlatePlugin => ({
     createSliderExpressionSyncPlugin(),
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_VAR_DEF',
-      elementTypes: [ELEMENT_VARIABLE_DEF, ELEMENT_CAPTION, ELEMENT_EXPRESSION],
+      elementTypes: [
+        ELEMENT_VARIABLE_DEF,
+        ELEMENT_CAPTION,
+        ELEMENT_EXPRESSION,
+        ELEMENT_DROPDOWN,
+      ],
       interceptor: (editor, entry, event) => {
+        if (event.type === 'on-enter' && entry[0].type === ELEMENT_DROPDOWN)
+          return false;
         if (
           event.type !== 'on-enter' ||
           entry[0].type === ELEMENT_VARIABLE_DEF
