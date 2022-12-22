@@ -54,105 +54,6 @@ function paginateBlogPosts({
   return pages;
 }
 
-function getMultipleRandomElement(arr, num) {
-  const shuffled = [...arr].sort(() => 0.5 - Math.random());
-
-  return shuffled.slice(0, num);
-}
-
-function getReletadPosts(allBlogPosts, metadata) {
-  const relatedPosts = allBlogPosts.filter(
-    (post) =>
-      post.metadata.frontMatter.tags?.some((tag) =>
-        metadata.frontMatter.tags?.includes(tag)
-      ) && post.metadata.title !== metadata.title
-  );
-
-  const randomThreeRelatedPosts = getMultipleRandomElement(relatedPosts, 3);
-
-  const filteredPostInfos = randomThreeRelatedPosts.map((post) => {
-    return {
-      title: post.metadata.title,
-      permalink: post.metadata.permalink,
-      formattedDate: post.metadata.formattedDate,
-      authors: post.metadata.authors,
-      readingTime: post.metadata.readingTime,
-      date: post.metadata.date,
-    };
-  });
-
-  return filteredPostInfos;
-}
-
-function getSidebarPosts(allBlogPosts, metadata) {
-  const relatedPosts = allBlogPosts.filter(
-    (post) =>
-      post.metadata.frontMatter.tags?.some((tag) =>
-        metadata.frontMatter.tags?.includes(tag)
-      ) && post.metadata.title !== metadata.title
-  );
-
-  const randomThreeRelatedPosts = getMultipleRandomElement(relatedPosts, 3);
-
-  const filteredPostInfos = randomThreeRelatedPosts.map((post) => {
-    return {
-      title: post.metadata.title,
-      permalink: post.metadata.permalink,
-      formattedDate: post.metadata.formattedDate,
-      authors: post.metadata.authors,
-      readingTime: post.metadata.readingTime,
-      date: post.metadata.date,
-    };
-  });
-
-  const { addRoute, createData } = actions;
-
-  const sidebarProp = createData(
-    // Note that this created data path must be in sync with
-    // metadataPath provided to mdx-loader.
-    `blog-post-list-prop-relesse-notes.json`,
-    JSON.stringify(
-      {
-        title: "Latest Releases",
-        items: allBlogPosts.map((blogPost) => ({
-          title: blogPost.metadata.title,
-          permalink: blogPost.metadata.permalink,
-          date: blogPost.metadata.date,
-          formattedDate: blogPost.metadata.formattedDate,
-          tags: blogPost.metadata.tags,
-        })),
-      },
-      null,
-      2
-    )
-  );
-
-  return sidebarProp;
-}
-
-function getAuthorPosts(allBlogPosts, metadata) {
-  const authorPosts = allBlogPosts.filter(
-    (post) =>
-      post.metadata.frontMatter.authors === metadata.frontMatter.authors &&
-      post.metadata.title !== metadata.title
-  );
-
-  const randomThreeAuthorPosts = getMultipleRandomElement(authorPosts, 3);
-
-  const filteredPostInfos = randomThreeAuthorPosts.map((post) => {
-    return {
-      title: post.metadata.title,
-      permalink: post.metadata.permalink,
-      formattedDate: post.metadata.formattedDate,
-      authors: post.metadata.authors,
-      readingTime: post.metadata.readingTime,
-      date: post.metadata.date,
-    };
-  });
-
-  return filteredPostInfos;
-}
-
 async function blogPluginExtended(...pluginArgs) {
   const blogPluginInstance = await defaultBlogPlugin(...pluginArgs);
 
@@ -232,15 +133,11 @@ async function blogPluginExtended(...pluginArgs) {
         allBlogPosts.map(async (blogPost) => {
           const { id, metadata } = blogPost;
 
-          const relatedPosts = getReletadPosts(allBlogPosts, metadata);
-
-          const authorPosts = getAuthorPosts(allBlogPosts, metadata);
-
           await createData(
             // Note that this created data path must be in sync with
             // metadataPath provided to mdx-loader.
             `${utils.docuHash(metadata.source)}.json`,
-            JSON.stringify({ ...metadata, relatedPosts, authorPosts }, null, 2)
+            JSON.stringify({ ...metadata }, null, 2)
           );
 
           addRoute({

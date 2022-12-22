@@ -8,7 +8,7 @@ function BlogSidebarMobileSecondaryMenu({ sidebar }: Props): JSX.Element {
   return (
     <ul className="menu__list">
       {sidebar.items
-        .filter((item) => item.tags[0].label === 'New Features')
+        .filter((item) => item.tags[0].label === 'New')
         .slice(0, maxPosts)
         .map((item) => (
           <li key={item.permalink} className="menu__list-item">
