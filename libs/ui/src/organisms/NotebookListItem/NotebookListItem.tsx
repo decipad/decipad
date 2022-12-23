@@ -1,4 +1,5 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -27,9 +28,9 @@ import { mainIconButtonStyles } from '../../styles/buttons';
 import {
   Anchor,
   AvailableSwatchColor,
-  colorSwatches,
   DNDItemTypes,
   NotebookQS,
+  swatchesThemed,
   UserIconKey,
 } from '../../utils';
 import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
@@ -56,16 +57,18 @@ function CustomDragLayer() {
     mousePosition: monitor.getDifferenceFromInitialOffset(),
     isDragging: monitor.isDragging(),
   }));
+  const [darkTheme] = useThemeFromStore();
+  const baseSwatches = swatchesThemed(darkTheme);
 
   const renderItem = () => {
-    const color = colorSwatches[item.color as AvailableSwatchColor].base;
+    const color = baseSwatches[item.color as AvailableSwatchColor];
     const Icon = icons[item.icon as UserIconKey];
+
     switch (itemType) {
       case DNDItemTypes.ICON:
         return (
           <div
             style={{
-              ...setCssVar('currentTextColor', cssVar('iconColorDark')),
               backgroundColor: color.hex,
               opacity: 1,
               color: cssVar('currentTextColor'),
