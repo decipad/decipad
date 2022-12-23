@@ -21,7 +21,6 @@ import {
   useEditorUserInteractionsContext,
 } from '../../react-contexts/src/editor-user-interactions';
 import { InitialSelection } from './InitialSelection';
-import { Undo } from './Undo';
 
 export interface NotebookConnectionParams {
   url: string;
@@ -189,7 +188,6 @@ const InsideNotebookState = ({
           readOnly={readOnly}
         >
           <InitialSelection loaded={loaded} editor={editor} />
-          <Undo />
         </Editor>
       </ComputerContextProvider>
     );

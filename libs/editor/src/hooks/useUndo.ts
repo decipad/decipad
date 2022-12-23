@@ -8,7 +8,7 @@ export const useUndo = () => {
     'keydown',
     useCallback(
       (event) => {
-        if (event.ctrlKey) {
+        if (event.metaKey || event.ctrlKey) {
           if (event.key === 'z' && !event.shiftKey) {
             event.preventDefault();
             event.stopPropagation();
