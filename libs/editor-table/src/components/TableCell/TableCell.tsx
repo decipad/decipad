@@ -13,7 +13,6 @@ import {
 import {
   assertElementType,
   isElementOfType,
-  useElementMutatorCallback,
   useSelection,
   useTableColumnFormulaResultForElement,
 } from '@decipad/editor-utils';
@@ -67,12 +66,6 @@ export const TableCell: PlateComponent = ({
   const setHoveredRowBottomId = useTableStore().set.hoveredRowBottomId();
   const table = useElement(ELEMENT_TABLE);
   const row = useElement<TableRowElement>(ELEMENT_TR);
-
-  const mutateDropdownRef = useElementMutatorCallback(
-    editor,
-    element!,
-    'dropdownRef'
-  );
 
   const isRowHovered = hoveredRowId === row.id;
   const isLastRow = table.children[table.children.length - 1] === row;
@@ -136,13 +129,15 @@ export const TableCell: PlateComponent = ({
   const onChangeValue = useCallback(
     (newValue: string | undefined) => {
       const path = findNodePath(editor, element);
-      if (cellType?.kind === 'dropdown' && newValue) {
-        mutateDropdownRef(newValue);
+      if (cellType?.kind === 'dropdown') {
+        if (newValue) {
+          insertText(editor, newValue, { at: path });
+        }
       } else if (path && newValue) {
         insertText(editor, newValue, { at: path });
       }
     },
-    [editor, element, cellType, mutateDropdownRef]
+    [editor, element, cellType]
   );
 
   // When I start editing and the cell type is anything, align right until I unfocus.
@@ -157,9 +152,7 @@ export const TableCell: PlateComponent = ({
     }
   }, [cellType?.kind, isColumnSelected, forceAlignRight]);
 
-  const dropdownResult = computer.getBlockIdResult$.use(
-    element.dropdownRef as string
-  )?.result;
+  const dropdownResult = computer.getBlockIdResult$.use(nodeText)?.result;
   const dropdownOptions = useMemo(() => {
     if (!cellType || cellType.kind !== 'dropdown') return [];
 
@@ -247,11 +240,7 @@ export const TableCell: PlateComponent = ({
       collapsed={collapsed}
       unit={unit}
       type={cellType}
-      value={
-        cellType?.kind === 'dropdown'
-          ? (element.dropdownRef as string)
-          : nodeText
-      }
+      value={nodeText}
       onChangeValue={onChangeValue}
       alignRight={forceAlignRight || isCellAlignRight(cellType)}
       parseError={showParseError ? parseErrorMessage : undefined}
