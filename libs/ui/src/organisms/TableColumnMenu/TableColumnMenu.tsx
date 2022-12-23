@@ -1,7 +1,11 @@
 import { ComponentProps, ReactNode, useState } from 'react';
 import { css } from '@emotion/react';
 import { ONE, toFraction } from '@decipad/fraction';
-import type { CellValueType, TableCellType } from '@decipad/editor-types';
+import type {
+  CellValueType,
+  ColumnMenuDropdown,
+  TableCellType,
+} from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { useComputer, useEditorTableContext } from '@decipad/react-contexts';
 import { Unit, currencyUnits, UnitOfMeasure } from '@decipad/computer';
@@ -50,7 +54,7 @@ interface TableColumnMenuProps
   readonly trigger: ReactNode;
   readonly type: CellValueType;
   readonly isForImportedColumn?: boolean;
-  readonly dropdownNames?: Array<{ id: string; value: string }>;
+  readonly dropdownNames?: ColumnMenuDropdown[];
 }
 
 const isCurrencyUnit = (unit?: Unit[]): boolean => {
@@ -211,6 +215,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                     onChangeColumnType({
                       kind: 'dropdown',
                       id: d.id,
+                      type: d.type,
                     })
                   }
                   selected={false}
