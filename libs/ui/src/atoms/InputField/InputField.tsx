@@ -54,7 +54,7 @@ export const InputField = ({
         inputStyles,
         type !== 'search'
           ? {
-              border: `1px solid ${cssVar('strongHighlightColor')}`,
+              border: `1px solid ${cssVar('borderColor')}`,
               borderRadius: '6px',
             }
           : { width: '100%' },

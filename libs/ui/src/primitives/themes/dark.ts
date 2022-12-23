@@ -1,4 +1,5 @@
 import {
+  black,
   blue100,
   blue200,
   blue300,
@@ -9,9 +10,15 @@ import {
   brand500,
   brand600,
   brand700,
+  dark100,
+  dark200,
+  dark300,
+  dark400,
+  dark500,
+  dark600,
+  dark700,
   grey100,
   grey200,
-  grey300,
   grey500,
   grey600,
   grey700,
@@ -23,11 +30,11 @@ import {
   orange600,
   orange700,
   purple200,
+  purple300,
   purple500,
   purple600,
   purple700,
   purple800,
-  purple900,
   red100,
   red300,
   red50,
@@ -54,6 +61,10 @@ export const theme: CssVariables = {
 
   errorColor: red500.hex,
 
+  borderColor: dark500.hex,
+  borderHighlightColor: purple700.hex,
+  borderTable: dark500.hex,
+
   notebookStateDangerLight: red300.hex,
   notebookStateDangerHeavy: red100.hex,
 
@@ -66,28 +77,49 @@ export const theme: CssVariables = {
   notebookStateDisabledLight: grey600.hex,
   notebookStateDisabledHeavy: grey100.hex,
 
-  backgroundColor: purple900.hex,
+  backgroundColor: dark700.hex,
   tintedBackgroundColor: grey700.hex,
   iconBackgroundColor: grey500.hex,
   offColor: grey600.hex,
   spoilerColor: offWhite.hex,
 
-  highlightColor: purple800.rgb,
-  strongHighlightColor: purple700.rgb,
-  strongerHighlightColor: purple600.rgb,
-  evenStrongerHighlightColor: purple500.rgb,
+  highlightColor: dark600.hex,
+  strongHighlightColor: dark500.hex,
+  strongerHighlightColor: dark400.hex,
+  evenStrongerHighlightColor: dark300.hex,
 
-  weakerTextColor: grey300.hex,
-  weakTextColor: grey200.hex,
-  normalTextColor: grey100.hex,
+  weakerTextColor: dark400.hex,
+  weakTextColor: dark300.hex,
+  normalTextColor: dark200.hex,
   strongTextColor: white.hex,
 
   iconColorDark: offBlack.hex,
+  iconColorLight: offWhite.hex,
+
+  tooltipBackground: dark300.hex,
 
   // slash icons
   weakerSlashIconColor: blue100.hex,
   weakSlashIconColor: blue200.hex,
   strongSlashIconColor: blue500.hex,
+
+  buttonPrimaryText: dark700.hex,
+  buttonPrimaryBackground: dark400.hex,
+  buttonPrimaryHover: dark500.hex,
+  buttonPrimaryDisabledText: dark700.hex,
+  buttonPrimaryDisabledBackground: grey200.hex,
+
+  buttonSecondaryText: dark300.hex,
+  buttonSecondaryBackground: dark500.hex,
+  buttonSecondaryHover: black.hex,
+  buttonSecondaryDisabledText: dark500.hex,
+  buttonSecondaryDisabledBackground: dark600.hex,
+
+  buttonBrandText: offBlack.hex,
+  buttonBrandBackground: purple300.hex,
+  buttonBrandHover: purple500.hex,
+  buttonBrandDisabledText: purple300.hex,
+  buttonBrandDisabledBackground: purple600.hex,
 
   // dropline
   droplineColor: blue300.hex,
@@ -96,7 +128,7 @@ export const theme: CssVariables = {
   errorBlockWarning: orange700.hex,
   errorBlockError: red700.hex,
 
-  errorPageGradientEnd: teal800.hex,
+  errorPageGradientEnd: dark500.hex,
 
   bubbleColor: teal200.hex,
   bubbleBackground: teal800.hex,
@@ -105,8 +137,8 @@ export const theme: CssVariables = {
 
   currentTextColor: cssVar('normalTextColor'),
 
-  variableHighlightColor: brand700.hex,
-  variableHighlightTextColor: white.hex,
+  variableHighlightColor: teal800.hex,
+  variableHighlightTextColor: dark100.hex,
 
   magicNumberTextColor: brand200.hex,
 

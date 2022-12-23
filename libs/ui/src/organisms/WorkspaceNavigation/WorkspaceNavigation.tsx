@@ -40,6 +40,9 @@ const hrStyles = css({
   textOverflow: 'ellipsis',
   transform: 'translateX(-15px)',
   width: 'calc(100% + 30px)',
+  hr: {
+    boxShadow: `0 0 0 0.5px ${cssVar('borderColor')}`,
+  },
 });
 
 export interface Section {

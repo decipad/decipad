@@ -4,7 +4,9 @@ import {
   blue300,
   blue500,
   brand100,
+  brand200,
   brand300,
+  brand500,
   brand600,
   gleb700,
   grey100,
@@ -50,6 +52,10 @@ export const theme: CssVariables = {
 
   errorColor: red500.hex,
 
+  borderColor: grey200.hex,
+  borderHighlightColor: grey300.hex,
+  borderTable: grey200.hex,
+
   notebookStateDangerLight: red100.hex,
   notebookStateDangerHeavy: red300.hex,
   notebookStateWarningLight: orange100.hex,
@@ -65,10 +71,10 @@ export const theme: CssVariables = {
   offColor: offWhite.hex,
   spoilerColor: offBlack.hex,
 
-  highlightColor: grey100.rgb,
-  strongHighlightColor: grey200.rgb,
-  strongerHighlightColor: grey300.rgb,
-  evenStrongerHighlightColor: grey400.rgb,
+  highlightColor: grey100.hex,
+  strongHighlightColor: grey200.hex,
+  strongerHighlightColor: grey300.hex,
+  evenStrongerHighlightColor: grey400.hex,
 
   weakerTextColor: grey400.hex,
   weakTextColor: grey500.hex,
@@ -76,11 +82,33 @@ export const theme: CssVariables = {
   strongTextColor: offBlack.hex,
 
   iconColorDark: offBlack.hex,
+  iconColorLight: offWhite.hex,
+
+  tooltipBackground: offBlack.hex,
 
   // slash icons
   weakerSlashIconColor: blue100.hex,
   weakSlashIconColor: blue200.hex,
   strongSlashIconColor: blue500.hex,
+
+  // buttons
+  buttonPrimaryText: white.hex,
+  buttonPrimaryBackground: offBlack.hex,
+  buttonPrimaryHover: grey600.hex,
+  buttonPrimaryDisabledText: grey500.hex,
+  buttonPrimaryDisabledBackground: offBlack.hex,
+
+  buttonBrandText: offBlack.hex,
+  buttonBrandBackground: brand500.hex,
+  buttonBrandHover: brand300.hex,
+  buttonBrandDisabledText: brand500.hex,
+  buttonBrandDisabledBackground: brand200.hex,
+
+  buttonSecondaryText: offBlack.hex,
+  buttonSecondaryBackground: grey300.hex,
+  buttonSecondaryHover: grey200.hex,
+  buttonSecondaryDisabledText: grey500.hex,
+  buttonSecondaryDisabledBackground: grey200.hex,
 
   // dropline
   droplineColor: blue300.hex,

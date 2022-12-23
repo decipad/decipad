@@ -202,48 +202,49 @@ export const NotebookListItem = ({
           </strong>
           <div css={notebookListTagsStyles}>
             <span css={notebookListInlineTags}>
-              <MenuList
-                root
-                dropdown
-                align="end"
-                side="bottom"
-                sideOffset={10}
-                open={statusOpen}
-                onChangeOpen={setStatusOpen}
-                trigger={
-                  <span css={tagStyle}>
-                    <span
-                      css={[tagInlineStyles, { transform: 'translateY(1px)' }]}
-                    >
-                      <ColorStatusCircle name={feStatus} />
+              {isFlagEnabled('DASHBOARD_STATUS') ? (
+                <MenuList
+                  root
+                  dropdown
+                  align="end"
+                  side="bottom"
+                  sideOffset={10}
+                  open={statusOpen}
+                  onChangeOpen={setStatusOpen}
+                  trigger={
+                    <span css={tagStyle}>
+                      <span
+                        css={[
+                          tagInlineStyles,
+                          { transform: 'translateY(1px)' },
+                        ]}
+                      >
+                        <ColorStatusCircle name={feStatus} />
+                      </span>
+                      <span
+                        css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}
+                      >
+                        {ColorStatusNames[feStatus]}
+                      </span>
                     </span>
-                    <span
-                      css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}
+                  }
+                >
+                  {AvailableColorStatus.map((label) => (
+                    <MenuItem
+                      key={label}
+                      icon={<ColorStatusCircle name={label} />}
+                      onSelect={() => {
+                        onChangeStatus(label);
+                        setFeStatus(label);
+                        setStatusOpen(!statusOpen);
+                      }}
+                      selected={feStatus === label}
                     >
-                      {ColorStatusNames[feStatus]}
-                    </span>
-                  </span>
-                }
-              >
-                {isFlagEnabled('DASHBOARD_STATUS')
-                  ? [
-                      AvailableColorStatus.map((label) => (
-                        <MenuItem
-                          key={label}
-                          icon={<ColorStatusCircle name={label} />}
-                          onSelect={() => {
-                            onChangeStatus(label);
-                            setFeStatus(label);
-                            setStatusOpen(!statusOpen);
-                          }}
-                          selected={feStatus === label}
-                        >
-                          <span>{ColorStatusNames[label]}</span>
-                        </MenuItem>
-                      )),
-                    ]
-                  : null}
-              </MenuList>
+                      <span>{ColorStatusNames[label]}</span>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+              ) : null}
 
               {isPublic ? (
                 <span css={tagStyle}>
@@ -458,7 +459,7 @@ const creationDateStyles = css(p12Medium, {
   paddingTop: '8px',
   lineHeight: '20px',
   backgroundColor: cssVar('highlightColor'),
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  border: `1px solid ${cssVar('borderColor')}`,
   color: cssVar('weakTextColor'),
   margin: '-7px',
   borderRadius: '0 0 8px 8px',

@@ -25,16 +25,6 @@ export const DashboardTopbar = ({
 
   const searchString = useMemo(() => {
     if (input === '') {
-      console.log(`
-      cleared or new:
-
-      input       was ${input}
-
-      notebookQS  was ${JSON.stringify(notebookQS)}
-
-      fromQS      was ${JSON.stringify(fromQS(input, notebookQS))}
-
-      `);
       return toQS(notebookQS);
     }
 
@@ -44,21 +34,6 @@ export const DashboardTopbar = ({
       );
     if (match) {
       const queryParams = fromQS(input, notebookQS);
-
-      console.log(`
-      matched:
-
-      input       was ${input}
-
-      notebookQS  was ${JSON.stringify(notebookQS)}
-
-      queryParams was ${JSON.stringify(queryParams)}
-
-      fromQS      was ${JSON.stringify(fromQS(input, notebookQS))}
-
-      toQS        was ${JSON.stringify(toQS(queryParams))}
-
-      `);
 
       const qs = toQS(queryParams);
       return qs;
@@ -102,7 +77,11 @@ export const DashboardTopbar = ({
           </div>
         </div>
         <div css={rightStyles}>
-          <Button type="primary" size="extraSlim" onClick={onCreateNotebook}>
+          <Button
+            type="primaryBrand"
+            size="extraSlim"
+            onClick={onCreateNotebook}
+          >
             <div
               css={{
                 display: 'inline-flex',
@@ -140,7 +119,7 @@ const dashboardTopbarWrapperStyles = css({
   flexWrap: 'wrap-reverse',
   rowGap: '32px',
   [smallScreenQuery]: {
-    borderTop: `1px solid ${cssVar('strongerHighlightColor')}`,
+    borderTop: `1px solid ${cssVar('borderColor')}`,
     borderTopLeftRadius: '20px',
     borderTopRightRadius: '20px',
     backgroundColor: cssVar('backgroundColor'),
