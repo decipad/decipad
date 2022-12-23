@@ -3,7 +3,7 @@ import { Dot } from '..';
 import { ColorStatusProps, statusColors } from './ColorStatus';
 
 export const ColorStatusCircle = ({
-  name = 'Draft',
+  name = 'draft',
 }: ColorStatusProps): ReturnType<FC> => {
   return <Dot color={statusColors[name]} variant />;
 };

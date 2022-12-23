@@ -6,7 +6,7 @@ import { NotebookIcon } from './NotebookIcon';
 const args = {
   icon: 'Car' as UserIconKey,
   color: 'Malibu' as AvailableSwatchColor,
-  status: 'Draft' as TColorStatus,
+  status: 'draft' as TColorStatus,
 };
 
 export default {

@@ -18,7 +18,7 @@ export interface NotebookIconProps {
 export const NotebookIcon = ({
   icon,
   color = 'Catskill',
-  status = 'Draft',
+  status = 'draft',
 }: NotebookIconProps): ReturnType<FC> => {
   const Icon = icons[icon];
 
@@ -29,7 +29,7 @@ export const NotebookIcon = ({
       <Dot
         left={26}
         top={12}
-        visible={status !== 'Draft'}
+        visible={status !== 'draft'}
         color={statusColors[status]}
       >
         <Icon />

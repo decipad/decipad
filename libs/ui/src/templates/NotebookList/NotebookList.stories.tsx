@@ -34,7 +34,7 @@ export const Normal: Story<typeof args> = ({ numberOfNotebooks }) => (
           description: 'A really cool notebook',
           icon: 'Rocket',
           iconColor: 'Sulu',
-          status: 'Draft',
+          status: 'draft',
         }))}
     />
   </DndProvider>

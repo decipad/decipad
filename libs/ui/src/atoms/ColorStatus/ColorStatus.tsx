@@ -5,13 +5,19 @@ import { normalOpacity, transparency } from '../../primitives';
 import { baseSwatches } from '../../utils';
 import { ColorStatusCircle } from './ColorStatusCircle';
 
-export type TColorStatus = 'Draft' | 'In Progress' | 'Review' | 'Done';
+export const colorStatusNames = {
+  draft: 'Draft',
+  review: 'Review',
+  approval: 'Approval',
+  done: 'Done',
+} as const;
+export type TColorStatus = keyof typeof colorStatusNames;
 
 export const statusColors = {
-  Draft: baseSwatches.Malibu,
-  'In Progress': baseSwatches.Perfume,
-  Review: baseSwatches.Grapefruit,
-  Done: baseSwatches.Sulu,
+  draft: baseSwatches.Malibu,
+  review: baseSwatches.Perfume,
+  approval: baseSwatches.Grapefruit,
+  done: baseSwatches.Sulu,
 };
 
 export const AvailableColorStatus: TColorStatus[] = Object.keys(
@@ -27,7 +33,7 @@ export type ColorStatusProps = {
 };
 
 export const ColorStatus = ({
-  name = 'Draft',
+  name = 'draft',
   selected = false,
   onChangeStatus = noop,
   toggleActionsOpen = noop,

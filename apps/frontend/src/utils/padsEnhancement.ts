@@ -16,7 +16,7 @@ export interface Notebook {
 export const makeIcons = (notebook: Notebook) => {
   const { icon = 'Rocket', iconColor = 'Catskill' } =
     parseIconColorFromIdentifier(notebook?.icon);
-  const status: string = notebook?.status || 'Draft';
+  const status: string = notebook?.status || 'draft';
   return {
     ...notebook,
     icon,
