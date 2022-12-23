@@ -1,11 +1,6 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Dot } from '../../atoms';
-import {
-  statusColors,
-  TColorStatus,
-} from '../../atoms/ColorStatus/ColorStatus';
 import * as icons from '../../icons';
 import { cssVar, offBlack, setCssVar, transparency } from '../../primitives';
 import { AvailableSwatchColor, swatchesThemed, UserIconKey } from '../../utils';
@@ -13,13 +8,11 @@ import { AvailableSwatchColor, swatchesThemed, UserIconKey } from '../../utils';
 export interface NotebookIconProps {
   readonly icon: UserIconKey;
   readonly color?: AvailableSwatchColor;
-  readonly status?: TColorStatus;
 }
 
 export const NotebookIcon = ({
   icon,
   color = 'Catskill',
-  status = 'draft',
 }: NotebookIconProps): ReturnType<FC> => {
   const [darkTheme] = useThemeFromStore();
   const baseSwatches = swatchesThemed(darkTheme);
@@ -29,14 +22,7 @@ export const NotebookIcon = ({
     <div
       css={[notebookIconStyles, { backgroundColor: baseSwatches[color].hex }]}
     >
-      <Dot
-        left={26}
-        top={12}
-        visible={status !== 'draft'}
-        color={statusColors[status]}
-      >
-        <Icon />
-      </Dot>
+      <Icon />
     </div>
   );
 };

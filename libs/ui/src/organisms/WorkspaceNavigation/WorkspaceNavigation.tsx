@@ -56,6 +56,7 @@ interface SectionRecord {
   color: string;
   workspaceId: string;
 }
+
 interface WorkspaceNavigationProps {
   readonly onDeleteSection: (sectionId: string) => void;
   readonly onCreateSection: (record: SectionRecord) => Promise<any>;
@@ -276,9 +277,6 @@ export const WorkspaceNavigation = ({
           ]
         : null}
 
-      <div key="div-0" role="presentation" css={hrStyles}>
-        <Divider />
-      </div>
       <NavigationList key={'workspace-nav-01'}>
         <NavigationItem
           key={'archive-3'}

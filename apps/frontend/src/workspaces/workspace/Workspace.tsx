@@ -95,8 +95,6 @@ const Workspace: FC = () => {
   const sectionId = params?.sectionId;
   const { data: session } = useSession();
   const toast = useToast();
-  // we shouldnt be duplicating the hook, but re-using
-  // fixme: see WorkspaceNavigation for duplication
   const [notebookQS] = useQueryParam<NotebookQS>(keyQS, initialQS);
   const [userSettings, setUserSettings] = useState(false);
 
