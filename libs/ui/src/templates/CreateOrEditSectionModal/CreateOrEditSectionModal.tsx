@@ -1,10 +1,11 @@
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { useSafeState } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { useState } from 'react';
 import { Button, ColorPicker, InputField } from '../../atoms';
 import { ClosableModal } from '../../organisms';
 import { OpaqueColor, p13Regular } from '../../primitives';
-import { AvailableSwatchColor, baseSwatches, swatchNames } from '../../utils';
+import { AvailableSwatchColor, swatchesThemed, swatchNames } from '../../utils';
 
 type CreateSectionModalProps = {
   readonly onClose: () => void;
@@ -26,6 +27,8 @@ export const CreateOrEditSectionModal = ({
   const [isSubmitting, setIsSubmitting] = useSafeState(false);
   const [color, setColor] = useState(placeholderColor);
   const term = op === 'create' ? 'Create' : 'Edit';
+  const [darkTheme] = useThemeFromStore();
+  const baseSwatches = swatchesThemed(darkTheme);
 
   return (
     <ClosableModal
