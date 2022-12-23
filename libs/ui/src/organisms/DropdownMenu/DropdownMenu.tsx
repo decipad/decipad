@@ -182,7 +182,6 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
                 key={nanoid()}
                 items={items}
                 onExecute={onExecute}
-                title="Variables"
                 onEditOption={onEditOption}
                 onRemoveOption={onRemoveOption}
                 isEditingAllowed={!isReadOnly}

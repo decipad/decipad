@@ -1,7 +1,18 @@
 import { FC, ReactNode, useState } from 'react';
+import { css } from '@emotion/react';
 import { CellValueType } from '@decipad/editor-types';
 import { Result } from '@decipad/computer';
 import { CodeResult, DropdownMenu } from '../../organisms';
+import { purple700 } from '../../primitives';
+
+const dropdownPill = css({
+  borderRadius: '16px',
+  borderWidth: '2px',
+  borderStyle: 'solid',
+  borderColor: purple700.rgb,
+  display: 'flex',
+  alignItems: 'center',
+});
 
 export interface DropdownEditorPros {
   children?: ReactNode;
@@ -36,7 +47,10 @@ export const DropdownEditor: FC<DropdownEditorPros> = ({
       >
         <div
           onClick={() => setOpen(!open)}
-          css={{ textAlign: 'left', minHeight: '16px' }}
+          css={[
+            { minHeight: '20px', paddingLeft: '8px' },
+            dropdownResult && dropdownPill,
+          ]}
         >
           {dropdownResult && (
             <CodeResult {...dropdownResult} variant="inline" />
