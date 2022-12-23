@@ -209,7 +209,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
       {...attributes}
       contentEditable={false}
       id={element.id}
-      data-testid="dropdown-open"
+      aria-roledescription="dropdown-open"
     >
       <DropdownMenu
         open={dropdownOpen}

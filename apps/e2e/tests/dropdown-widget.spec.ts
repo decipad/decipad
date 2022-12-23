@@ -48,7 +48,9 @@ test.describe('Dropdown widget', () => {
     await page.keyboard.type('50%');
     await page.keyboard.press('Enter');
 
-    const dropdownOptions = page.locator('[data-testid="dropdownOption"]');
+    const dropdownOptions = page.locator(
+      '[aria-roledescription="dropdownOption"]'
+    );
     expect(await dropdownOptions.count()).toBe(1);
   });
 
@@ -60,14 +62,18 @@ test.describe('Dropdown widget', () => {
     await page.keyboard.type('75%');
     await page.keyboard.press('Enter');
 
-    const dropdownOptions = page.locator('[data-testid="dropdownOption"]');
+    const dropdownOptions = page.locator(
+      '[aria-roledescription="dropdownOption"]'
+    );
     expect(await dropdownOptions.count()).toBe(2);
   });
 
   test('Select option', async () => {
     const textEl = page.locator('text=50%');
     await textEl.click();
-    const dropdownOptions = page.locator('[data-testid="dropdownOption"]');
+    const dropdownOptions = page.locator(
+      '[aria-roledescription="dropdownOption"]'
+    );
 
     // Dropdown should have hidden.
     expect(await dropdownOptions.count()).toBe(0);
@@ -88,13 +94,15 @@ test.describe('Dropdown widget', () => {
     await page.press('[role="menuitem"]:has-text("Dropdowns")', 'Enter');
     await page.press('[role="menuitem"]:has-text("Dropdown1")', 'Enter');
 
-    await page.waitForSelector('[data-testid="dropdown-editor"]');
+    await page.waitForSelector('[aria-roledescription="dropdown-editor"]');
     await clickCell(page, 1, 2);
 
-    const dropdownOptions = page.locator('[data-testid="dropdownOption"]');
+    const dropdownOptions = page.locator(
+      '[aria-roledescription="dropdownOption"]'
+    );
     expect(await dropdownOptions.count()).toBe(2);
 
-    await page.click('[data-testid="dropdownOption"]:has-text("50%")');
+    await page.click('[aria-roledescription="dropdownOption"]:has-text("50%")');
 
     expect(await dropdownOptions.isVisible()).toBeFalsy();
 
@@ -103,14 +111,14 @@ test.describe('Dropdown widget', () => {
   });
 
   test('Changing original dropdown value, also changes the cells value', async () => {
-    const dropdownOpen = page.locator('[data-testid="dropdown-open"]');
+    const dropdownOpen = page.locator('[aria-roledescription="dropdown-open"]');
     await dropdownOpen.click();
 
     await page
-      .locator('[data-testid="dropdownOption"]:has-text("50%")')
+      .locator('[aria-roledescription="dropdownOption"]:has-text("50%")')
       .hover();
     const dropdownOption = await page.waitForSelector(
-      '[data-testid="dropdown-edit"]'
+      '[aria-roledescription="dropdown-edit"]'
     );
     await dropdownOption.click();
 
@@ -118,7 +126,7 @@ test.describe('Dropdown widget', () => {
     await page.keyboard.insertText('0');
     await page.keyboard.press('Enter');
 
-    const dropdownCell = await page.waitForSelector(tableCellLocator(1, 2));
-    expect(await dropdownCell.textContent()).toContain('500%');
+    const dropdownCell = page.locator(tableCellLocator(1, 2));
+    await expect(dropdownCell).toHaveText(/500%/, { timeout: 5000 });
   });
 });
