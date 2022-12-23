@@ -126,7 +126,7 @@ export const theme: CssVariables = {
   errorBlockWarning: orange700.rgb,
   errorBlockError: red700.rgb,
 
-  errorPageGradientEnd: teal800.rgb,
+  errorPageGradientEnd: dark500.rgb,
 
   bubbleColor: teal200.rgb,
   bubbleBackground: teal800.rgb,
