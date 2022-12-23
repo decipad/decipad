@@ -1,5 +1,11 @@
-import { FC, useEffect, useMemo, useState } from 'react';
-import { DragEvent, FC, useCallback, useEffect, useState } from 'react';
+import {
+  DragEvent,
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { SmartCell as UISmartCell } from '@decipad/ui';
 import { useComputer } from '@decipad/react-contexts';
 import { Result } from '@decipad/computer';

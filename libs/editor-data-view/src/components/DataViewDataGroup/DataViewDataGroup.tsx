@@ -60,6 +60,8 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
     [element.selfHighlight$, selfHover]
   );
 
+  console.log(element);
+
   return element.elementType === 'group' ? (
     <Header
       type={element.type}
