@@ -72,8 +72,14 @@ export interface TableCaptionElement extends BaseElement {
   type: typeof ELEMENT_TABLE_CAPTION;
   children: [TableVariableNameElement, ...TableColumnFormulaElement[]];
 }
+
+/**
+ * @field dropdownRef is the id of the dropdown option. We can't keep it in text
+ * because when you change types the ugly ID would be displayed.
+ */
 export interface TableCellElement extends BaseElement {
   type: typeof ELEMENT_TD;
+  dropdownRef?: string;
   children: [Text];
 }
 
