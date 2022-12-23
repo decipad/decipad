@@ -1,3 +1,4 @@
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
@@ -25,6 +26,7 @@ export const PlotResult = ({
   data,
   onError = noop,
 }: PlotResultProps): ReturnType<FC> => {
+  const [dark] = useThemeFromStore();
   // For some reason, react-vega seems to add 10px to the width.
   const width = slimBlockWidth - 10;
   return (
@@ -37,6 +39,7 @@ export const PlotResult = ({
       height={width / GOLDEN_RATIO}
       onError={onError}
       actions={false}
+      theme={dark ? 'dark' : undefined}
     />
   );
 };
