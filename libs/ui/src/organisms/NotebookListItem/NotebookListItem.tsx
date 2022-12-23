@@ -6,12 +6,7 @@ import format from 'date-fns/format';
 import { FC, useEffect, useState } from 'react';
 import { useDrag, useDragLayer, XYCoord } from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
-import {
-  ColorStatusCircle,
-  Divider,
-  MenuItem,
-  TriggerMenuItem,
-} from '../../atoms';
+import { ColorStatusCircle, MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   AvailableColorStatus,
   ColorStatusNames,
@@ -171,6 +166,7 @@ export const NotebookListItem = ({
 }: NotebookListItemProps): ReturnType<FC> => {
   const href = notebooks({}).notebook({ notebook: { id, name } }).$;
   const [feStatus, setFeStatus] = useState<TColorStatus>(status);
+  const [statusOpen, setStatusOpen] = useState(false);
   const [{ isDragging }, drag, preview] = useDrag(() => ({
     type: DNDItemTypes.ICON,
     item: { id, title: name, icon, color: iconColor },
@@ -206,14 +202,49 @@ export const NotebookListItem = ({
           </strong>
           <div css={notebookListTagsStyles}>
             <span css={notebookListInlineTags}>
-              <span css={tagStyle}>
-                <span css={[tagInlineStyles, { transform: 'translateY(1px)' }]}>
-                  <ColorStatusCircle name={feStatus} />
-                </span>
-                <span css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}>
-                  {ColorStatusNames[feStatus]}
-                </span>
-              </span>
+              <MenuList
+                root
+                dropdown
+                align="end"
+                side="bottom"
+                sideOffset={10}
+                open={statusOpen}
+                onChangeOpen={setStatusOpen}
+                trigger={
+                  <span css={tagStyle}>
+                    <span
+                      css={[tagInlineStyles, { transform: 'translateY(1px)' }]}
+                    >
+                      <ColorStatusCircle name={feStatus} />
+                    </span>
+                    <span
+                      css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}
+                    >
+                      {ColorStatusNames[feStatus]}
+                    </span>
+                  </span>
+                }
+              >
+                {isFlagEnabled('DASHBOARD_STATUS')
+                  ? [
+                      AvailableColorStatus.map((label) => (
+                        <MenuItem
+                          key={label}
+                          icon={<ColorStatusCircle name={label} />}
+                          onSelect={() => {
+                            onChangeStatus(label);
+                            setFeStatus(label);
+                            setStatusOpen(!statusOpen);
+                          }}
+                          selected={feStatus === label}
+                        >
+                          <span>{ColorStatusNames[label]}</span>
+                        </MenuItem>
+                      )),
+                    ]
+                  : null}
+              </MenuList>
+
               {isPublic ? (
                 <span css={tagStyle}>
                   <span css={tagInlineStyles}>
@@ -334,27 +365,7 @@ export const NotebookListItem = ({
               >
                 {page?.type === 'archive' ? 'Delete' : 'Archive'}
               </MenuItem>
-              {isFlagEnabled('DASHBOARD_STATUS')
-                ? [
-                    <li css={menuActionHRStyles} key="divider">
-                      <Divider />
-                    </li>,
-                    AvailableColorStatus.map((label) => (
-                      <MenuItem
-                        key={label}
-                        icon={<ColorStatusCircle name={label} />}
-                        onSelect={() => {
-                          onChangeStatus(label);
-                          setFeStatus(label);
-                          toggleActionsOpen();
-                        }}
-                        selected={feStatus === label}
-                      >
-                        <span>{ColorStatusNames[label]}</span>
-                      </MenuItem>
-                    )),
-                  ]
-                : null}
+
               {creationDate && (
                 <li css={creationDateStyles}>
                   <span css={calendarIconStyles}>
@@ -370,20 +381,6 @@ export const NotebookListItem = ({
     </>
   );
 };
-
-const menuActionHRStyles = css(p14Medium, {
-  display: 'grid',
-  borderRadius: '8px',
-  '&:hover': {
-    backgroundColor: cssVar('highlightColor'),
-  },
-  '& button, & a button': {
-    ...p14Medium,
-    padding: '6px',
-    lineHeight: '20px',
-  },
-  margin: '4px 0',
-});
 
 const { gridStyles } = notebookList;
 
