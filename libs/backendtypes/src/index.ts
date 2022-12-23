@@ -320,11 +320,6 @@ export interface SectionRecord extends TableRecordBase {
   createdAt: number;
 }
 
-export interface SectionPadRecord {
-  pad_id: ID;
-  section_id: ID;
-}
-
 export interface WorkspaceRecord extends TableRecordBase {
   name: string;
   isPublic?: boolean;
