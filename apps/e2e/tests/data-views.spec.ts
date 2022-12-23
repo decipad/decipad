@@ -72,16 +72,16 @@ test.describe('Data views', () => {
   test('data view configuration', async () => {
     const dataViewContent = await page
       .locator('[aria-roledescription="data view data"]')
-      .innerHTML();
-    expect(dataViewContent).toMatchSnapshot('data-view-after-columns');
+      .screenshot();
+    expect(dataViewContent).toMatchSnapshot('data-view-after-columns.png');
   });
 
   test('expand data view group', async () => {
     await page.click('role=cell[name="a Folder"] >> span:has-text("Folder")');
     const dataViewContent = await page
       .locator('[aria-roledescription="data view data"]')
-      .innerHTML();
-    expect(dataViewContent).toMatchSnapshot('data-view-after-expansion');
+      .screenshot();
+    expect(dataViewContent).toMatchSnapshot('data-view-after-expansion.png');
   });
 
   test('set aggregations', async () => {
@@ -98,9 +98,9 @@ test.describe('Data views', () => {
     await page.click('text=Average');
     const dataViewContent = await page
       .locator('[aria-roledescription="data view data"]')
-      .innerHTML();
+      .screenshot();
     expect(dataViewContent).toMatchSnapshot(
-      'data-view-after-setting-aggregations'
+      'data-view-after-setting-aggregations.png'
     );
   });
 });
