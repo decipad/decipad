@@ -1,7 +1,7 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, lazy, Suspense, useState } from 'react';
-import { TColorStatus } from '../../atoms/ColorStatus/ColorStatus';
+import { ColorStatus } from '../../atoms';
 import { Generic } from '../../icons';
 import {
   DashboardDialogCTA,
@@ -9,7 +9,6 @@ import {
   EmptyWorkspaceCta,
   NotebookListItem,
 } from '../../organisms';
-import { PageInfo } from '../../organisms/NotebookListItem/NotebookListItem';
 import { smallScreenQuery } from '../../primitives';
 import { dashboard, notebookList } from '../../styles';
 
@@ -24,6 +23,8 @@ const notebookListWrapperStyles = css({
     paddingTop: '16px',
   },
 });
+
+type TColorStatus = ComponentProps<typeof ColorStatus>['name'];
 
 const listItemStyles = css({ position: 'relative' });
 
@@ -56,11 +57,10 @@ type NotebookListProps = {
   readonly onCreateNotebook?: () => void;
   readonly otherWorkspaces?: { id: string; name: string }[];
   readonly onPointerEnter?: () => void;
-} & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> & {
-    readonly Heading: 'h1';
-    readonly page?: PageInfo;
-    readonly mainWorkspaceRoute?: boolean;
-  };
+  readonly Heading: 'h1';
+  readonly mainWorkspaceRoute?: boolean;
+} & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> &
+  Pick<ComponentProps<typeof NotebookListItem>, 'page'>;
 
 export const NotebookList = ({
   notebooks,
@@ -132,7 +132,7 @@ export const NotebookList = ({
                     page={page}
                     onExport={notebook.onExport}
                     onChangeStatus={(status: TColorStatus) => {
-                      onChangeStatus(id, status as TColorStatus);
+                      onChangeStatus(id, status);
                     }}
                   />
                 </li>

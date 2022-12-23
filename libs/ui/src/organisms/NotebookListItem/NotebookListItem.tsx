@@ -34,7 +34,7 @@ import {
 } from '../../utils';
 import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
 
-export type PageInfo = {
+type PageInfo = {
   type: 'archive' | 'section' | 'workspace';
   search: NotebookQS;
   sections: Section[];
@@ -234,7 +234,7 @@ export const NotebookListItem = ({
                       key={label}
                       icon={<ColorStatusCircle name={label} />}
                       onSelect={() => {
-                        onChangeStatus(label);
+                        onChangeStatus(label as TColorStatus);
                         setFeStatus(label);
                         setStatusOpen(!statusOpen);
                       }}
