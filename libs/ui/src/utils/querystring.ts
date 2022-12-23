@@ -18,7 +18,7 @@ export const initialQS = {
   status: [], // empty means all
 };
 
-type QSKey = 'query' | 'archived' | 'visibility' | 'status';
+type QSKey = keyof typeof initialQS;
 
 export const availableQS: QSKey[] = Object.keys(initialQS) as QSKey[];
 

@@ -1,19 +1,8 @@
-import { ColorStatus, NotebookQS } from '@decipad/ui';
-import { ComponentProps } from 'react';
+import { NotebookQS } from '@decipad/ui';
 import { exportNotebook } from './exportNotebook';
 import { parseIconColorFromIdentifier } from './parseIconColorFromIdentifier';
 
-export interface Notebook {
-  id: string;
-  title?: string;
-  icon?: string;
-  status?: ComponentProps<typeof ColorStatus>['name'];
-  createdAt: string;
-  archived?: boolean;
-  isPublic?: boolean;
-}
-
-export const makeIcons = (notebook: Notebook) => {
+export const makeIcons = (notebook: any) => {
   const { icon = 'Rocket', iconColor = 'Catskill' } =
     parseIconColorFromIdentifier(notebook?.icon);
   const status: string = notebook?.status || 'draft';
@@ -27,8 +16,9 @@ export const makeIcons = (notebook: Notebook) => {
   };
 };
 
-export const filterPads = (query: NotebookQS) => (notebook: Notebook) => {
+export const filterPads = (query: NotebookQS) => (notebook: any) => {
   const { archived, visibility, status } = query;
+
   return (
     (!archived ? notebook.archived !== true : true) &&
     (archived ? notebook.archived === true : true) &&

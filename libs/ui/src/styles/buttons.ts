@@ -10,7 +10,6 @@ import {
 export const mainIconButtonStyles = css({
   display: 'inline-block',
   borderRadius: '100vmax',
-  backgroundColor: cssVar('strongHighlightColor'),
 
   ':hover, :focus': {
     backgroundColor: transparency(

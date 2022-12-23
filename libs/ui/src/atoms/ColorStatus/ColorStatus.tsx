@@ -5,13 +5,13 @@ import { normalOpacity, transparency } from '../../primitives';
 import { baseSwatches } from '../../utils';
 import { ColorStatusCircle } from './ColorStatusCircle';
 
-export const colorStatusNames = {
+export const ColorStatusNames = {
   draft: 'Draft',
   review: 'Review',
   approval: 'Approval',
   done: 'Done',
 } as const;
-export type TColorStatus = keyof typeof colorStatusNames;
+export type TColorStatus = keyof typeof ColorStatusNames;
 
 export const statusColors = {
   draft: baseSwatches.Malibu,

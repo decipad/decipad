@@ -14,6 +14,7 @@ import {
 } from '../../atoms';
 import {
   AvailableColorStatus,
+  ColorStatusNames,
   TColorStatus,
 } from '../../atoms/ColorStatus/ColorStatus';
 import * as icons from '../../icons';
@@ -206,17 +207,21 @@ export const NotebookListItem = ({
           <div css={notebookListTagsStyles}>
             <span css={notebookListInlineTags}>
               <span css={tagStyle}>
-                <span css={tagInlineStyles}>
+                <span css={[tagInlineStyles, { transform: 'translateY(1px)' }]}>
                   <ColorStatusCircle name={feStatus} />
                 </span>
-                <span css={tagInlineStyles}>{feStatus}</span>
+                <span css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}>
+                  {ColorStatusNames[feStatus]}
+                </span>
               </span>
               {isPublic ? (
                 <span css={tagStyle}>
                   <span css={tagInlineStyles}>
                     <icons.Globe />
                   </span>
-                  <span css={tagInlineStyles}>Published</span>
+                  <span css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}>
+                    Published
+                  </span>
                 </span>
               ) : null}
 
@@ -225,7 +230,9 @@ export const NotebookListItem = ({
                   <span css={tagInlineStyles}>
                     <icons.Folder />
                   </span>
-                  <span css={tagInlineStyles}>{section.name}</span>
+                  <span css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}>
+                    {section.name}
+                  </span>
                 </span>
               ) : null}
 
@@ -234,7 +241,9 @@ export const NotebookListItem = ({
                   <span css={tagInlineStyles}>
                     <icons.Archive />
                   </span>
-                  <span css={tagInlineStyles}>Archive</span>
+                  <span css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}>
+                    Archive
+                  </span>
                 </span>
               ) : null}
             </span>
@@ -341,7 +350,7 @@ export const NotebookListItem = ({
                         }}
                         selected={feStatus === label}
                       >
-                        <span>{label}</span>
+                        <span>{ColorStatusNames[label]}</span>
                       </MenuItem>
                     )),
                   ]
@@ -415,7 +424,7 @@ const noNameNameStyles = css({
 
 const notebookListInlineTags = css({
   display: 'flex',
-  gap: 16,
+  gap: 8,
 });
 
 const notebookListTagsStyles = css({
@@ -498,7 +507,7 @@ function getDragLayerStyles(
 
 const tagStyle = css(p12Medium, {
   border: `1px solid ${cssVar('strongerHighlightColor')}`,
-  padding: '4px',
+  padding: '2px 6px',
   borderRadius: '4px',
   display: 'flex',
   gap: '4px',
@@ -509,4 +518,8 @@ const tagInlineStyles = css({
   display: 'inline-flex',
   minHeight: '12px',
   minWidth: '12px',
+});
+
+const tagInlineTextAdjustmentForFont = css({
+  transform: 'translateY(1px)',
 });
