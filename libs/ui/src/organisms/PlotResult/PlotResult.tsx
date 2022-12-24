@@ -1,10 +1,10 @@
-import { useThemeFromStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { VegaLite } from 'react-vega';
 import type { VegaProps } from 'react-vega/lib/Vega';
 import { slimBlockWidth } from '../../styles/editor-layout';
+import { usePlotTheme } from './usePlotTheme';
 
 const styles = css({
   // Couldn't find another way to attach styles to the underlying SVG for responsiveness.
@@ -26,7 +26,6 @@ export const PlotResult = ({
   data,
   onError = noop,
 }: PlotResultProps): ReturnType<FC> => {
-  const [dark] = useThemeFromStore();
   // For some reason, react-vega seems to add 10px to the width.
   const width = slimBlockWidth - 10;
   return (
@@ -39,7 +38,7 @@ export const PlotResult = ({
       height={width / GOLDEN_RATIO}
       onError={onError}
       actions={false}
-      theme={dark ? 'dark' : undefined}
+      config={usePlotTheme()}
     />
   );
 };
