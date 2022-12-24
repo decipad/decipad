@@ -37,6 +37,7 @@ const draggableStyles = css({
   ':hover': {
     '.drag-handle': {
       display: 'block',
+      userSelect: 'auto',
     },
   },
 });
@@ -79,6 +80,7 @@ export function SmartCell({
       </td>
     );
   }
+
   return (
     <td
       css={[
@@ -95,6 +97,7 @@ export function SmartCell({
     >
       <>
         <div
+          contentEditable={false}
           draggable
           onDragStart={onDragStart}
           className={onDragStart && 'drag-handle'}
