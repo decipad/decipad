@@ -3,7 +3,7 @@ import { ComponentProps } from 'react';
 import { dark as darkTheme } from 'vega-themes';
 import { VegaLite } from 'react-vega';
 
-type PlotTheme = ComponentProps<typeof VegaLite>['theme'];
+type PlotTheme = ComponentProps<typeof VegaLite>['config'];
 
 const customDarkTheme = () => ({
   ...darkTheme,
@@ -13,5 +13,5 @@ const customDarkTheme = () => ({
 export const usePlotTheme = (): PlotTheme => {
   const [dark] = useThemeFromStore();
 
-  return (dark ? customDarkTheme() : undefined) as unknown as PlotTheme;
+  return dark ? customDarkTheme() : undefined;
 };
