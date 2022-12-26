@@ -5,7 +5,6 @@ import { noop } from '@decipad/utils';
 import { ErrorMessage } from '../../atoms';
 import { cssVar, p12Medium, p14Medium } from '../../primitives';
 import { CodeResult } from '../../organisms';
-import { DragHandle } from '../../icons/index';
 
 const smartCellStyles = css(p14Medium, {
   position: 'relative',
@@ -34,11 +33,10 @@ const globalStyles = css({
 });
 
 const draggableStyles = css({
-  ':hover': {
-    '.drag-handle': {
-      display: 'block',
-      userSelect: 'auto',
-    },
+  cursor: 'grab',
+
+  ':active': {
+    cursor: 'grabbing',
   },
 });
 
@@ -92,45 +90,15 @@ export function SmartCell({
       ]}
       rowSpan={rowSpan}
       colSpan={colSpan}
+      draggable
+      onDragStart={onDragStart}
       onMouseOver={onMouseOver}
       onMouseOut={onMouseOut}
     >
-      <>
-        <div
-          contentEditable={false}
-          draggable
-          onDragStart={onDragStart}
-          className={onDragStart && 'drag-handle'}
-          css={{
-            display: 'none',
-            position: 'absolute',
-            top: 0,
-            right: 0,
-            zIndex: 2,
-            height: 18,
-            width: 18,
-            borderRadius: 6,
-          }}
-        >
-          <button
-            css={{
-              width: '8px',
-              height: 9,
-              transform: 'translateY(50%)',
-              display: 'block',
-              margin: 'auto',
-              cursor: 'grab',
-            }}
-          >
-            <DragHandle />
-          </button>
-        </div>
-
-        <span css={labelStyles}>
-          {(aggregationType && `${aggregationType}: `) || null}
-        </span>
-        {result ? <CodeResult variant="inline" {...result} /> : null}
-      </>
+      <span css={labelStyles}>
+        {(aggregationType && `${aggregationType}: `) || null}
+      </span>
+      {result ? <CodeResult variant="inline" {...result} /> : null}
     </td>
   );
 }
