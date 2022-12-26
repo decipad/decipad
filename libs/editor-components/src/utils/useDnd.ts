@@ -301,7 +301,7 @@ export const defaultMoveNode = (
 
       const analytics = getAnalytics();
       if (analytics) {
-        analytics.track('move node');
+        analytics.track('move block');
       }
     });
   });
