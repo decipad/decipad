@@ -29,6 +29,12 @@ type Action =
   | { action: 'notebook help link clicked'; props?: undefined }
   | { action: 'notebook code error docs link clicked'; props?: undefined }
   | { action: 'slash command'; props: { command: string } }
+  | { action: 'block duplicated'; props: { blockType: string } }
+  | { action: 'copy block href'; props: { blockType: string } }
+  | { action: 'click +'; props: { blockType: string } }
+  | { action: 'block deleted'; props: { blockType: string } }
+  | { action: 'show block'; props: { blockType: string } }
+  | { action: 'hide block'; props: { blockType: string } }
   // Codeline actions
   | { action: 'number converted to code line'; props?: undefined }
   | { action: 'number created with ='; props?: undefined }
