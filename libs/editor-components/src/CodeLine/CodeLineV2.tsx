@@ -1,26 +1,25 @@
-import {
-  PlateComponent,
-  DisplayElement,
-  ELEMENT_DISPLAY,
-  useTEditorRef,
-  ELEMENT_CODE_LINE_V2,
-  ELEMENT_CODE_LINE_V2_VARNAME,
-  ELEMENT_CODE_LINE_V2_CODE,
-} from '@decipad/editor-types';
 import { Result, SerializedType } from '@decipad/computer';
-import { assertElementType, useNodeText } from '@decipad/editor-utils';
+import {
+  DisplayElement,
+  ELEMENT_CODE_LINE_V2,
+  ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_CODE_LINE_V2_VARNAME,
+  ELEMENT_DISPLAY,
+  PlateComponent,
+  useTEditorRef,
+} from '@decipad/editor-types';
+import {
+  assertElementType,
+  useNodeText,
+  insertNodes,
+} from '@decipad/editor-utils';
 import {
   useComputer,
   useIsEditorReadOnly,
   useEditorTeleportContext,
 } from '@decipad/react-contexts';
 import { CodeLine as UICodeLine, CodeVariableDefinition } from '@decipad/ui';
-import {
-  findNodePath,
-  getNodeString,
-  insertNodes,
-  insertText,
-} from '@udecode/plate';
+import { findNodePath, getNodeString, insertText } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useSelected } from 'slate-react';
 import {
@@ -28,18 +27,19 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
-  useEffect,
 } from 'react';
 import { DraggableBlock } from '../block-management';
+import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
+// TODO import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSiblingCodeLines } from './useSiblingCodeLines';
 import { useOnBlurNormalize } from '../hooks';
-import { useTurnIntoProps } from '../utils';
-import { CodeLineTeleport } from './CodeLineTeleport';
+import { useTurnIntoProps } from './useTurnIntoProps';
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -105,7 +105,7 @@ export const CodeLineV2: PlateComponent = ({
     [editor, isReadOnly]
   );
 
-  /* TODO
+  /*
   const handleDragStartInlineResult = useMemo(
     () =>
       isReadOnly ? undefined : onDragStartInlineResult(editor, { element }),
@@ -113,19 +113,23 @@ export const CodeLineV2: PlateComponent = ({
   );
   */
 
-  const { closeEditor, focusNumber, portal, editing, useWatchTeleported } =
-    useEditorTeleportContext();
+  const {
+    closeEditor,
+    focusNumber,
+    focusCodeLine,
+    portal,
+    editing,
+    useWatchTeleported,
+  } = useEditorTeleportContext();
 
   useWatchTeleported(lineId, element);
 
   const teleport = editing?.codeLineId === element.id ? portal : undefined;
 
-  const turnIntoProps = useTurnIntoProps(element);
+  const turnIntoProps = useTurnIntoProps(element, computer, lineId);
 
   const onTeleportDismiss = useCallback(() => {
-    closeEditor(element.id, () => {
-      focusNumber();
-    });
+    closeEditor(element.id, focusNumber);
   }, [focusNumber, closeEditor, element.id]);
 
   const childrenArray = Children.toArray(children);
@@ -141,7 +145,11 @@ export const CodeLineV2: PlateComponent = ({
       {...attributes}
       id={lineId}
     >
-      <CodeLineTeleport codeLine={teleport} onDismiss={onTeleportDismiss}>
+      <CodeLineTeleport
+        codeLine={teleport}
+        onDismiss={onTeleportDismiss}
+        onBringBack={focusCodeLine}
+      >
         <UICodeLine
           highlight={selected}
           result={lineResult}
