@@ -7,8 +7,6 @@ import { Subject } from 'rxjs';
 import { UserInteraction } from '@decipad/react-contexts';
 import { loadDoc } from './loadDoc';
 
-const noop = () => Promise.resolve();
-
 export const createEditor = (
   docPath?: string
 ): { editor: MyEditor; computer: Computer } => {
@@ -17,7 +15,7 @@ export const createEditor = (
   const readOnly = false;
 
   const editor = createPlateEditor({
-    plugins: plugins({ computer, events: noop, readOnly, interactions }),
+    plugins: plugins({ computer, readOnly, interactions }),
   });
   editor.children = getDefined(
     (docPath != null && loadDoc(docPath).children) || undefined
