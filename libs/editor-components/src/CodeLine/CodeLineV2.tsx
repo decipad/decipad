@@ -19,7 +19,11 @@ import {
   useEditorTeleportContext,
 } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
-import { CodeLine as UICodeLine, CodeVariableDefinition } from '@decipad/ui';
+import {
+  CodeLine as UICodeLine,
+  CodeVariableDefinition,
+  Tooltip,
+} from '@decipad/ui';
 import { findNodePath, getNodeString } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useSelected } from 'slate-react';
@@ -185,7 +189,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
 
   const varResult = useContext(VarResultContext);
 
-  useRevertBadVarNames(props.element, varResult?.id);
+  const errorMessage = useRevertBadVarNames(props.element, varResult?.id);
 
   const empty = getNodeString(props.element).trim() === '';
 
@@ -195,11 +199,18 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
       varResult?.result?.type?.kind === 'type-error'
   );
   return (
-    <span {...props.attributes}>
-      <CodeVariableDefinition empty={empty} type={delayedType}>
-        {props.children}
-      </CodeVariableDefinition>
-    </span>
+    <Tooltip
+      trigger={
+        <span {...props.attributes}>
+          <CodeVariableDefinition empty={empty} type={delayedType}>
+            {props.children}
+          </CodeVariableDefinition>
+        </span>
+      }
+      open={errorMessage != null}
+    >
+      {errorMessage}
+    </Tooltip>
   );
 };
 
