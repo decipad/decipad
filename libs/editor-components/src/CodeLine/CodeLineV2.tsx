@@ -198,7 +198,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   return (
     <Tooltip
       trigger={
-        <span {...props.attributes}>
+        <span {...props.attributes} data-testid="codeline-varname">
           <CodeVariableDefinition empty={empty} type={delayedType}>
             {props.children}
           </CodeVariableDefinition>
