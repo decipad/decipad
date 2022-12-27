@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BehaviorSubject, Observable, switchMap } from 'rxjs';
 import { useBehaviorSubject } from '@decipad/react-utils';
 import { timeout } from '@decipad/utils';
+import { identifierRegExpGlobal } from '@decipad/computer';
 
 /**
  * Reverts a CodeLineV2's variable name to the last one if the current one is invalid
@@ -77,6 +78,12 @@ export const getVariableValidationErrorMessage = ({
   varExists: boolean;
   oldVarExists: boolean;
 }): [shouldRevert: boolean, message: string | undefined] => {
+  const validIdentifierParts =
+    varName.match(new RegExp(identifierRegExpGlobal))?.join('') || '';
+  if (validIdentifierParts !== varName) {
+    return [true, variableValidationErrors.varInvalid];
+  }
+
   if (oldVarName === '') {
     return varExists
       ? [true, variableValidationErrors.varExists(varName)]

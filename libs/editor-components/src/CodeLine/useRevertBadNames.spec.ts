@@ -82,3 +82,14 @@ it('validates variable taking into account the old name', () => {
     })
   ).toEqual([true, variableValidationErrors.varExists('foo')]);
 });
+
+it('but first and foremost, checks if it is a valid identifier', () => {
+  expect(
+    getVariableValidationErrorMessage({
+      varName: 'foo bar',
+      oldVarName: 'bar',
+      varExists: false,
+      oldVarExists: false,
+    })
+  ).toEqual([true, variableValidationErrors.varInvalid]);
+});
