@@ -127,7 +127,7 @@ export function getCodeLines(page: Page) {
 }
 
 export function getCodeV2VarNames(page: Page) {
-  return getCodeLineBlockLocator(page).locator('[data-testid="varname"]');
+  return getCodeLineBlockLocator(page).locator('[data-testid=varname]');
 }
 
 export function getResults(page: Page) {
