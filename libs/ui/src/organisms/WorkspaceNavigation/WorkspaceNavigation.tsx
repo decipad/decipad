@@ -1,10 +1,10 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveElement } from '@decipad/react-utils';
-import { docs, useQueryParam, workspaces } from '@decipad/routing';
+import { docs, workspaces } from '@decipad/routing';
 
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Divider, Dot, MenuItem, NavigationItem, Tooltip } from '../../atoms';
 import { Archive, Chat, Docs, Home, Plus, Sparkles } from '../../icons';
 import { NavigationList } from '../../molecules';
@@ -20,9 +20,6 @@ import {
   colorSwatches,
   DNDItemTypes,
   hexBaseSwatches,
-  initialQS,
-  keyQS,
-  NotebookQS,
   swatchNames,
 } from '../../utils';
 
@@ -80,12 +77,10 @@ export const WorkspaceNavigation = ({
   const { sections } = activeWorkspace;
 
   const navigate = useNavigate();
-  const [notebookQS, setNotebookQS] = useQueryParam<NotebookQS>(
-    keyQS,
-    initialQS
-  );
-  const sectionsEnabled =
-    !notebookQS.archived && isFlagEnabled('COLOR_SIDEBAR');
+  const { '*': maybeWorkspaceFolder } = useParams();
+  const isArchivePage = maybeWorkspaceFolder === 'archived';
+
+  const sectionsEnabled = !isArchivePage && isFlagEnabled('COLOR_SIDEBAR');
 
   const [sectionStore, setSectionStore] = useState({
     name: 'My Section',
@@ -107,7 +102,7 @@ export const WorkspaceNavigation = ({
         <NavigationItem
           key={'folder-0'}
           href={activeWorkspaceRoute.$}
-          isActive={!notebookQS.archived}
+          isActive={!isArchivePage}
           icon={<Home />}
         >
           <span css={itemTextStyles}>My Notebooks</span>
@@ -281,13 +276,8 @@ export const WorkspaceNavigation = ({
         <NavigationItem
           key={'archive-3'}
           icon={<Archive />}
-          onClick={() =>
-            setNotebookQS(
-              { ...initialQS, ...notebookQS, ...{ archived: true } }, // fixme, this should be smarted cause setNotebookQS knows these
-              { replace: true }
-            )
-          }
-          isActive={notebookQS.archived}
+          href={activeWorkspaceRoute.archived({}).$}
+          isActive={isArchivePage}
         >
           <span css={itemTextStyles}>Archived</span>
         </NavigationItem>

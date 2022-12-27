@@ -93,6 +93,7 @@ const Workspace: FC = () => {
       `/${maybeWorkspaceFolder}`
     )) || { params: { sectionId: null } };
   const sectionId = params?.sectionId;
+  const isArchivePage = maybeWorkspaceFolder === 'archived';
   const { data: session } = useSession();
   const toast = useToast();
   const [notebookQS] = useQueryParam<NotebookQS>(keyQS, initialQS);
@@ -146,13 +147,18 @@ const Workspace: FC = () => {
     [workspaceData?.workspaces, workspaceId]
   );
 
-  const pageInfo: ComponentProps<typeof NotebookListItem>['page'] = {
-    type: notebookQS.archived ? 'archive' : sectionId ? 'section' : 'workspace',
-    search: notebookQS,
-    sections: currentWorkspace?.sections || [],
-  };
+  const pageInfo: ComponentProps<typeof NotebookListItem>['page'] =
+    useMemo(() => {
+      return {
+        type: isArchivePage ? 'archived' : sectionId ? 'section' : 'workspace',
+        sections: currentWorkspace?.sections || [],
+      };
+    }, [isArchivePage, sectionId, currentWorkspace]);
 
-  const filterNotebooks = useMemo(() => filterPads(notebookQS), [notebookQS]);
+  const filterNotebooks = useMemo(
+    () => filterPads(pageInfo.type, notebookQS),
+    [notebookQS, pageInfo]
+  );
 
   const allSectionNotebooks = useMemo(
     () =>
@@ -314,17 +320,17 @@ const Workspace: FC = () => {
         }}
         onDelete={(id) => {
           const fn =
-            pageInfo.type === 'archive' ? finalDeleteNotebook : deleteNotebook;
+            pageInfo.type === 'archived' ? finalDeleteNotebook : deleteNotebook;
           return fn({ id }).catch((err) => {
             console.error(
               `Failed to ${
-                pageInfo.type === 'archive' ? 'delete' : 'archive'
+                pageInfo.type === 'archived' ? 'delete' : 'archive'
               } notebook. Error:`,
               err
             );
             toast(
               `Failed to ${
-                pageInfo.type === 'archive' ? 'delete' : 'archive'
+                pageInfo.type === 'archived' ? 'delete' : 'archive'
               } notebook`,
               'error'
             );
@@ -403,6 +409,10 @@ const Workspace: FC = () => {
         >
           <Route
             path={currentWorkspaceRoute.section.templateWithQuery}
+            element={<></>}
+          />
+          <Route
+            path={currentWorkspaceRoute.archived.template}
             element={<></>}
           />
           <Route

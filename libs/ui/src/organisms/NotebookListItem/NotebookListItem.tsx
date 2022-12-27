@@ -29,15 +29,13 @@ import {
   Anchor,
   AvailableSwatchColor,
   DNDItemTypes,
-  NotebookQS,
   swatchesThemed,
   UserIconKey,
 } from '../../utils';
 import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
 
 type PageInfo = {
-  type: 'archive' | 'section' | 'workspace';
-  search: NotebookQS;
+  type: 'archived' | 'section' | 'workspace';
   sections: Section[];
 };
 
@@ -271,7 +269,7 @@ export const NotebookListItem = ({
                 </span>
               ) : null}
 
-              {page?.type === 'archive' ? (
+              {page?.type === 'archived' ? (
                 <span css={tagStyle}>
                   <span css={tagInlineStyles}>
                     <icons.Archive />
@@ -347,7 +345,7 @@ export const NotebookListItem = ({
               >
                 Download
               </MenuItem>
-              {page?.type === 'archive' ? (
+              {page?.type === 'archived' ? (
                 <MenuItem
                   icon={<icons.FolderOpen />}
                   onSelect={() => {
@@ -360,14 +358,18 @@ export const NotebookListItem = ({
               ) : null}
               <MenuItem
                 icon={
-                  page?.type === 'archive' ? <icons.Trash /> : <icons.Archive />
+                  page?.type === 'archived' ? (
+                    <icons.Trash />
+                  ) : (
+                    <icons.Archive />
+                  )
                 }
                 onSelect={() => {
                   onDelete();
                   toggleActionsOpen();
                 }}
               >
-                {page?.type === 'archive' ? 'Delete' : 'Archive'}
+                {page?.type === 'archived' ? 'Delete' : 'Archive'}
               </MenuItem>
 
               {creationDate && (

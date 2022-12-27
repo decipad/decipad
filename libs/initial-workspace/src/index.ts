@@ -22,7 +22,7 @@ export const initialWorkspace: InitialWorkspace = {
   sections: [
     {
       name: 'Personal',
-      color: '#ecf0f6',
+      color: '#c1c7f8',
     },
   ],
   notebooks: [

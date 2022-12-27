@@ -16,16 +16,19 @@ export const makeIcons = (notebook: any) => {
   };
 };
 
-export const filterPads = (query: NotebookQS) => (notebook: any) => {
-  const { archived, visibility, status } = query;
+export const filterPads =
+  (page: 'archived' | 'workspace' | 'section', query: NotebookQS) =>
+  (notebook: any) => {
+    const { visibility, status } = query;
+    const archived = page === 'archived';
 
-  return (
-    (!archived ? notebook.archived !== true : true) &&
-    (archived ? notebook.archived === true : true) &&
-    (visibility.includes('public') ? notebook.isPublic === true : true) &&
-    (visibility.includes('private') ? notebook.isPublic !== true : true) &&
-    (status.length > 0 && notebook.status
-      ? status.includes(notebook.status)
-      : true)
-  );
-};
+    return (
+      (!archived ? notebook.archived !== true : true) &&
+      (archived ? notebook.archived === true : true) &&
+      (visibility.includes('public') ? notebook.isPublic === true : true) &&
+      (visibility.includes('private') ? notebook.isPublic !== true : true) &&
+      (status.length > 0 && notebook.status
+        ? status.includes(notebook.status)
+        : true)
+    );
+  };

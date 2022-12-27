@@ -35,7 +35,7 @@ const styles = (
 
       backgroundColor: transform
         ? transparency(color, weakOpacity).rgba
-        : color.rgb,
+        : color.hex,
 
       content: '" "',
     },
