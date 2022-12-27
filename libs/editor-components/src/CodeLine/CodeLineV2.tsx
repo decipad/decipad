@@ -1,4 +1,4 @@
-import { Result, SerializedType } from '@decipad/computer';
+import { IdentifiedError, IdentifiedResult, Result } from '@decipad/computer';
 import {
   DisplayElement,
   ELEMENT_CODE_LINE_V2,
@@ -18,8 +18,9 @@ import {
   useIsEditorReadOnly,
   useEditorTeleportContext,
 } from '@decipad/react-contexts';
+import { useDelayedValue } from '@decipad/react-utils';
 import { CodeLine as UICodeLine, CodeVariableDefinition } from '@decipad/ui';
-import { findNodePath, getNodeString, insertText } from '@udecode/plate';
+import { findNodePath, getNodeString } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useSelected } from 'slate-react';
 import {
@@ -27,9 +28,7 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useRef,
 } from 'react';
 import { DraggableBlock } from '../block-management';
 import { CodeLineTeleport } from './CodeLineTeleport';
@@ -40,6 +39,7 @@ import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSiblingCodeLines } from './useSiblingCodeLines';
 import { useOnBlurNormalize } from '../hooks';
 import { useTurnIntoProps } from './useTurnIntoProps';
+import { useRevertBadVarNames } from './useRevertBadNames';
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -64,7 +64,7 @@ export const CodeLineV2: PlateComponent = ({
   const computer = useComputer();
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
-    (line) => [getSyntaxError(line), line?.result] as const,
+    (line) => [getSyntaxError(line), line] as const,
     lineId
   );
 
@@ -152,7 +152,7 @@ export const CodeLineV2: PlateComponent = ({
       >
         <UICodeLine
           highlight={selected}
-          result={lineResult}
+          result={lineResult?.result}
           placeholder="Distance = 60 km/h * Time"
           syntaxError={syntaxError}
           isEmpty={isEmpty}
@@ -162,9 +162,9 @@ export const CodeLineV2: PlateComponent = ({
           hasNextSibling={!teleport && siblingCodeLines?.hasNext}
           hasPreviousSibling={!teleport && siblingCodeLines?.hasPrevious}
         >
-          <VarTypeContext.Provider value={lineResult?.type}>
+          <VarResultContext.Provider value={lineResult}>
             <span>{childrenArray[0]}</span>
-          </VarTypeContext.Provider>
+          </VarResultContext.Provider>
 
           <span contentEditable={false} css={{ userSelect: 'none' }}>
             {' = '}
@@ -176,68 +176,32 @@ export const CodeLineV2: PlateComponent = ({
   );
 };
 
-const VarTypeContext = createContext<SerializedType | undefined>(undefined);
+const VarResultContext = createContext<
+  IdentifiedResult | IdentifiedError | undefined
+>(undefined);
 
 export const CodeLineV2Varname: PlateComponent = (props) => {
   assertElementType(props.element, ELEMENT_CODE_LINE_V2_VARNAME);
-  const type = useContext(VarTypeContext);
 
-  const editor = useTEditorRef();
+  const varResult = useContext(VarResultContext);
 
-  const varNameString = getNodeString(props.element);
-  const varNameAtFocus = useRef(varNameString);
+  useRevertBadVarNames(props.element, varResult?.id);
 
-  useOnSlateFocusBlur(
-    useCallback(() => {
-      varNameAtFocus.current = varNameString;
-    }, [varNameString]),
-    useCallback(() => {
-      // TODO validate whether the var exists
-      const validateVarName = (s: string) => s !== '';
-      const path = findNodePath(editor, props.element);
+  const empty = getNodeString(props.element).trim() === '';
 
-      // Revert varname to previously good one
-      if (
-        validateVarName(varNameString) === false &&
-        validateVarName(varNameAtFocus.current) === true &&
-        path
-      ) {
-        // Insert text later so as to not mess with cursor
-        setTimeout(() => {
-          insertText(editor, varNameAtFocus.current, { at: path });
-        });
-      }
-    }, [editor, props.element, varNameString])
+  const delayedType = useDelayedValue(
+    varResult?.result?.type,
+    varResult?.result?.type == null ||
+      varResult?.result?.type?.kind === 'type-error'
   );
-
-  const empty = varNameString.trim() === '';
   return (
     <span {...props.attributes}>
-      <CodeVariableDefinition empty={empty} type={type}>
+      <CodeVariableDefinition empty={empty} type={delayedType}>
         {props.children}
       </CodeVariableDefinition>
     </span>
   );
 };
-
-function useOnSlateFocusBlur(onFocus: () => void, onBlur: () => void) {
-  const selected = useSelected();
-  const previouslySelected = useRef(selected);
-
-  useEffect(() => {
-    if (selected === previouslySelected.current) {
-      return;
-    }
-
-    previouslySelected.current = selected;
-
-    if (selected === false) {
-      onBlur();
-    } else {
-      onFocus();
-    }
-  }, [selected, onBlur, onFocus]);
-}
 
 export const CodeLineV2Code: PlateComponent = (props) => {
   assertElementType(props.element, ELEMENT_CODE_LINE_V2_CODE);
