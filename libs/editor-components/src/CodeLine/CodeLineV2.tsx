@@ -62,9 +62,6 @@ export const CodeLineV2: PlateComponent = ({
 
   useCodeLineClickReference(editor, selected, codeLineContent);
 
-  // transform variable references into smart refs on blur
-  useOnBlurNormalize(editor, element);
-
   const computer = useComputer();
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
@@ -214,8 +211,17 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   );
 };
 
-export const CodeLineV2Code: PlateComponent = (props) => {
-  assertElementType(props.element, ELEMENT_CODE_LINE_V2_CODE);
+export const CodeLineV2Code: PlateComponent = ({
+  element,
+  attributes,
+  children,
+}) => {
+  assertElementType(element, ELEMENT_CODE_LINE_V2_CODE);
 
-  return <span {...props.attributes}>{props.children}</span>;
+  const editor = useTEditorRef();
+
+  // transform variable references into smart refs on blur
+  useOnBlurNormalize(editor, element);
+
+  return <span {...attributes}>{children}</span>;
 };
