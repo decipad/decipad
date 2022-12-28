@@ -505,7 +505,7 @@ export class Computer {
     ]);
     let num = start;
     const firstProposal = prefix;
-    if (existingVars.has(firstProposal)) {
+    if (!existingVars.has(firstProposal)) {
       return firstProposal;
     }
     const nextProposal = () => `${prefix}${num}`;
