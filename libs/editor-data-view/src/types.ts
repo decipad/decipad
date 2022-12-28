@@ -1,4 +1,5 @@
 import { Result, SerializedType } from '@decipad/computer';
+import { ColumnLike } from 'libs/language/src/result';
 import { Subject } from 'rxjs';
 
 // Row layout
@@ -54,6 +55,13 @@ export interface Column {
   blockId: string;
   type: SerializedType;
   value: Result.OneResult[];
+}
+
+export interface VirtualColumn {
+  name: string;
+  blockId: string;
+  type: SerializedType;
+  value: ColumnLike<Result.Comparable>;
 }
 
 // Aggregations

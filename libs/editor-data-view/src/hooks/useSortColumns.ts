@@ -24,11 +24,14 @@ export const useSortColumns = ({
       }
 
       const newSortedColumns = Result.ResultTransforms.applyMap(
-        availableColumns as unknown as Result.ColumnLike<Result.Comparable>,
+        Result.Column.fromValues(
+          availableColumns as unknown as Result.Comparable[]
+        ),
         columnMap
       )
         .getData()
         .filter(Boolean) as unknown as typeof availableColumns;
+
       if (!dequal(sortedColumns, newSortedColumns)) {
         setSortedColumns(newSortedColumns);
       }

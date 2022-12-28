@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useComputer, useResult } from '@decipad/react-contexts';
-import { Result } from '@decipad/computer';
+import { Result, SerializedType } from '@decipad/computer';
 import { dequal } from 'dequal';
 import { Column } from '../types';
+
+const getColumnType = (type: SerializedType): SerializedType => {
+  if (type.kind === 'column') {
+    return type.cellType;
+  }
+  return type;
+};
 
 export const useAvailableColumns = (blockId: string): Column[] | undefined => {
   const computer = useComputer();
@@ -22,7 +29,7 @@ export const useAvailableColumns = (blockId: string): Column[] | undefined => {
     return availableColumns.map((column) => ({
       name: column.columnName,
       blockId: column.blockId,
-      type: column.result.type,
+      type: getColumnType(column.result.type),
       value: column.result.value,
     }));
   }, [availableColumns, result]);

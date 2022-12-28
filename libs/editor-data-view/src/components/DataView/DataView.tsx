@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { DraggableBlock } from '@decipad/editor-components';
 import {
   ELEMENT_DATA_VIEW,
@@ -61,21 +61,6 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     onDelete();
   }, [onDelete]);
 
-  const columnNames = useMemo(
-    () => sortedColumns?.map((c) => c.name) ?? [],
-    [sortedColumns]
-  );
-
-  const columnValues = useMemo(
-    () => sortedColumns?.map((c) => c.value) ?? [],
-    [sortedColumns]
-  );
-
-  const columnTypes = useMemo(
-    () => sortedColumns?.map((c) => c.type) ?? [],
-    [sortedColumns]
-  );
-
   return !deleted ? (
     <DraggableBlock
       element={element}
@@ -95,9 +80,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
           (sortedColumns && tableName && (
             <DataViewData
               tableName={tableName}
-              columnNames={columnNames}
-              values={columnValues}
-              types={columnTypes}
+              columns={sortedColumns}
               aggregationTypes={selectedAggregationTypes}
               expandedGroups={element.expandedGroups}
               onChangeExpandedGroups={saveExpandedGroups}
