@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { DraggableBlock } from '@decipad/editor-components';
 import {
   ELEMENT_DATA_VIEW,
@@ -52,7 +52,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     element,
   });
 
-  const wideTable = (sortedColumns?.[0].length || 0) >= WIDE_MIN_COL_COUNT;
+  const wideTable = (sortedColumns?.length || 0) >= WIDE_MIN_COL_COUNT;
 
   const { color: defaultColor } = useEditorStylesContext();
 
@@ -60,6 +60,21 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     setDeleted(true);
     onDelete();
   }, [onDelete]);
+
+  const columnNames = useMemo(
+    () => sortedColumns?.map((c) => c.name) ?? [],
+    [sortedColumns]
+  );
+
+  const columnValues = useMemo(
+    () => sortedColumns?.map((c) => c.value) ?? [],
+    [sortedColumns]
+  );
+
+  const columnTypes = useMemo(
+    () => sortedColumns?.map((c) => c.type) ?? [],
+    [sortedColumns]
+  );
 
   return !deleted ? (
     <DraggableBlock
@@ -80,9 +95,9 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
           (sortedColumns && tableName && (
             <DataViewData
               tableName={tableName}
-              columnNames={sortedColumns[0]}
-              values={sortedColumns[2]}
-              types={sortedColumns[1]}
+              columnNames={columnNames}
+              values={columnValues}
+              types={columnTypes}
               aggregationTypes={selectedAggregationTypes}
               expandedGroups={element.expandedGroups}
               onChangeExpandedGroups={saveExpandedGroups}

@@ -19,6 +19,7 @@ import {
   columnAggregationTypes,
   isCellAlignRight,
 } from '@decipad/editor-table';
+import { useComputer } from '@decipad/react-contexts';
 import { useDataView, useDragColumn, useDropColumn } from '../../hooks';
 
 export const DataViewColumnHeader: PlateComponent = ({
@@ -72,9 +73,16 @@ export const DataViewColumnHeader: PlateComponent = ({
     }
   }, [onDeleteColumn, path]);
 
+  const computer = useComputer();
+  const columnName = computer.getColumnNameDefinedInBlock$.use(element.name);
+
+  if (!columnName) {
+    return null;
+  }
+
   return (
     <UIDataViewColumnHeader
-      name={element.name}
+      name={columnName}
       type={element.cellType}
       attributes={attributes}
       selectedAggregation={element.aggregation}

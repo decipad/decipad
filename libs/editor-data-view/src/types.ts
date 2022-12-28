@@ -1,4 +1,4 @@
-import { Result, SerializedType, Interpreter } from '@decipad/computer';
+import { Result, SerializedType } from '@decipad/computer';
 import { Subject } from 'rxjs';
 
 // Row layout
@@ -49,9 +49,12 @@ export type DataViewDataLayout = DataGroup[];
 
 // Data
 
-export type ColumnNames = string[];
-export type ColumnTypes = SerializedType[];
-export type Columns = [ColumnNames, ColumnTypes, Interpreter.ResultTable];
+export interface Column {
+  name: string;
+  blockId: string;
+  type: SerializedType;
+  value: Result.OneResult[];
+}
 
 // Aggregations
 

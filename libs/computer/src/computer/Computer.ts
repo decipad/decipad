@@ -308,12 +308,28 @@ export class Computer {
               tableName,
               columnName,
               result: b.result as Result.Result<'column'>,
+              blockId: b.id,
             },
           ];
         }
 
         return [];
       })
+  );
+
+  public getColumnNameDefinedInBlock$ = listenerHelper(
+    this.results,
+    (results, blockId: string): string | undefined => {
+      const block = results.blockResults[blockId];
+      if (block?.result?.type.kind === 'column') {
+        const statement = this.latestProgram.find((p) => p.id === block.id)
+          ?.block?.args[0];
+        if (statement?.type === 'table-column-assign') {
+          return getIdentifierString(statement.args[1]);
+        }
+      }
+      return undefined;
+    }
   );
 
   expressionResultFromText$(decilang: string) {
