@@ -1,7 +1,7 @@
 import { Path } from 'slate';
 import { useMemo } from 'react';
-import { Result } from '@decipad/computer';
 import { useTableColumnFormulaResultForColumn } from '@decipad/editor-utils';
+import { TableCellType } from '@decipad/editor-types';
 import {
   AggregationType,
   columnAggregationTypes,
@@ -14,16 +14,6 @@ interface UseAggregationTypeProps {
   columnIndex: number;
 }
 
-const cellType = (column: TableColumn, result: Result.Result): TableColumn => {
-  if (result.type.kind === 'column') {
-    return {
-      ...column,
-      cellType: result.type.cellType as TableColumn['cellType'],
-    };
-  }
-  return column;
-};
-
 export const useColumnAggregationTypes = ({
   column,
   columnIndex,
@@ -31,9 +21,11 @@ export const useColumnAggregationTypes = ({
   const formulaResult = useTableColumnFormulaResultForColumn(columnIndex);
   return useMemo(
     () =>
-      formulaResult
-        ? columnAggregationTypes(cellType(column, formulaResult))
-        : columnAggregationTypes(column),
+      columnAggregationTypes(
+        formulaResult
+          ? formulaResult.type.cellType as TableCellType
+          : (column.cellType as TableCellType)
+      ),
     [column, formulaResult]
   );
 };
