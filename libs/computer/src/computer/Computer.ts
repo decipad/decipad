@@ -97,6 +97,11 @@ export class Computer {
     this.computeRequests.next(req);
   }
 
+  /**
+   * Wire our computeRequests stream to the "results" stream.
+   * Timing is handled here too (debouncing, throttling)
+   * And the externalData stream (containing imports) is integrated here.
+   */
   private wireRequestsToResults() {
     this.computeRequests
       .pipe(

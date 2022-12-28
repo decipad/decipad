@@ -165,9 +165,9 @@ describe('caching', () => {
     ).toMatchInlineSnapshot(`
       Array [
         "block-0 -> [[\\"1\\"],[\\"2\\"]]",
-        "block-1 -> [[\\"1\\"]]",
+        "block-1 -> [\\"1\\"]",
         "block-3 -> 1",
-        "block-2 -> [[\\"1\\"],[\\"2\\"]]",
+        "block-2 -> [\\"2\\"]",
       ]
     `);
 
@@ -184,9 +184,9 @@ describe('caching', () => {
     ).toMatchInlineSnapshot(`
       Array [
         "block-0 -> [[\\"1\\"],[\\"3\\"]]",
-        "block-1 -> [[\\"1\\"]]",
+        "block-1 -> [\\"1\\"]",
         "block-3 -> 2",
-        "block-2 -> [[\\"1\\"],[\\"3\\"]]",
+        "block-2 -> [\\"3\\"]",
       ]
     `);
 
@@ -202,9 +202,9 @@ describe('caching', () => {
     ).toMatchInlineSnapshot(`
       Array [
         "block-0 -> [[\\"1\\"],[\\"4\\"]]",
-        "block-1 -> [[\\"1\\"]]",
+        "block-1 -> [\\"1\\"]",
         "block-3 -> 2",
-        "block-2 -> [[\\"1\\"],[\\"4\\"]]",
+        "block-2 -> [\\"4\\"]",
       ]
     `);
   });

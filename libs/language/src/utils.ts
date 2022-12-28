@@ -258,16 +258,6 @@ const statementTypesSet = new Set([
 export const isStatement = (value: unknown): value is AST.Statement =>
   isNode(value) && statementTypesSet.has(value.type);
 
-const assignmentTypesSet = new Set([
-  'assign',
-  'matrix-assign',
-  'function-definition',
-  'table-column-assign',
-]);
-
-export const isAssignment = (value: unknown): value is AST.GenericAssignment =>
-  isNode(value) && assignmentTypesSet.has(value.type);
-
 const identifierTypesSet = new Set([
   'ref',
   'catdef',

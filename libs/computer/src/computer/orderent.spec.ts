@@ -56,14 +56,18 @@ describe('computer is independent of block-order', () => {
       `T.B = ["4", "5", "6"]`,
       `T.C = A + B + HELLO`
     );
-    expect((await computeOnTestComputer({ program: blocks })).sort())
-      .toMatchInlineSnapshot(`
-      Array [
-        "block-0 -> \\"hello\\"",
-        "block-1 -> [[\\"1\\",\\"2\\",\\"3\\"],[\\"4\\",\\"5\\",\\"6\\"],[\\"14hello\\",\\"25hello\\",\\"36hello\\"]]",
-        "block-2 -> [\\"4\\",\\"5\\",\\"6\\"]",
-        "block-3 -> [\\"14hello\\",\\"25hello\\",\\"36hello\\"]",
-      ]
-    `);
+    for (const program of permutations(blocks).slice(0, 1000)) {
+      expect(
+        // eslint-disable-next-line no-await-in-loop
+        (await computeOnTestComputer({ program })).sort()
+      ).toMatchInlineSnapshot(`
+          Array [
+            "block-0 -> \\"hello\\"",
+            "block-1 -> [[\\"1\\",\\"2\\",\\"3\\"],[\\"4\\",\\"5\\",\\"6\\"],[\\"14hello\\",\\"25hello\\",\\"36hello\\"]]",
+            "block-2 -> [\\"4\\",\\"5\\",\\"6\\"]",
+            "block-3 -> [\\"14hello\\",\\"25hello\\",\\"36hello\\"]",
+          ]
+        `);
+    }
   });
 });
