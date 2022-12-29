@@ -1,10 +1,17 @@
 import { FC, useMemo } from 'react';
-import { SerializedType } from '@decipad/computer';
+import { Result, SerializedType } from '@decipad/computer';
 import { DataViewRow } from '@decipad/ui';
-import { AggregationKind, Column, ValueCell } from '../../types';
+import {
+  AggregationKind,
+  Column,
+  PreviousColumns,
+  ValueCell,
+} from '../../types';
 import { treeToTable } from '../../utils/treeToTable';
 import { useDataViewLayoutData } from '../../hooks';
 import { DataViewDataGroupElement } from '../DataViewDataGroup';
+import { DataViewHeader } from '..';
+import { SmartCell } from '../SmartCell';
 
 export interface HeaderProps {
   type?: SerializedType;
@@ -21,6 +28,24 @@ export interface HeaderProps {
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
   groupLength: number;
   index: number;
+  global?: boolean;
+}
+
+export interface SmartProps {
+  tableName: string;
+  column: {
+    type: SerializedType;
+    value: Result.ColumnLike<Result.Comparable>;
+    name: string;
+  };
+  columnIndex?: number;
+  aggregationType: AggregationKind | undefined;
+  rowSpan?: number;
+  colSpan?: number;
+  onHover: (hover: boolean) => void;
+  hover: boolean;
+  previousColumns: PreviousColumns;
+  alignRight?: boolean;
   global?: boolean;
 }
 
@@ -44,8 +69,6 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     aggregationTypes,
     expandedGroups
   );
-
-  console.log('groups:', groups);
 
   const table = useMemo(
     () =>
@@ -85,11 +108,16 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
             {row.map((element, elementIndex) => (
               <DataViewDataGroupElement
                 key={`${table.indexOf(row)}-${index}-${elementIndex}}`}
+                index={index}
                 tableName={tableName}
                 element={element}
                 aggregationType={aggregationTypes[element.columnIndex]}
+                Header={DataViewHeader}
+                SmartCell={SmartCell}
+                isFullWidthRow={row.length === maxCols}
                 expandedGroups={expandedGroups}
                 onChangeExpandedGroups={onChangeExpandedGroups}
+                groupLength={row.length}
               />
             ))}
           </DataViewRow>

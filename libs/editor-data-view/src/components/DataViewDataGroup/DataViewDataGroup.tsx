@@ -3,22 +3,33 @@ import { FC, useCallback, useEffect, useState } from 'react';
 import { Subscription } from 'rxjs';
 import { AggregationKind, DataGroup } from '../../types';
 import { Element as GroupElement } from '../../utils/treeToTable';
-import { DataViewTableHeader, SmartCell } from '..';
+import { HeaderProps, SmartProps } from '../DataViewDataLayout';
 
 interface DataViewDataGroupElementProps {
   tableName: string;
   element: GroupElement<DataGroup>;
+  Header: FC<HeaderProps>;
+  SmartCell: FC<SmartProps>;
   aggregationType: AggregationKind | undefined;
+  isFullWidthRow: boolean;
   expandedGroups: string[] | undefined;
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
+  groupLength: number;
+  index: number;
 }
 
 export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
   tableName,
   element,
+  Header,
+  SmartCell,
   aggregationType,
+  isFullWidthRow,
   expandedGroups,
   onChangeExpandedGroups,
+  groupLength,
+
+  index,
 }) => {
   const [parentHover, setParentHover] = useState(false);
   const [selfHover, setSelfHover] = useState(false);
@@ -50,7 +61,7 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
   );
 
   return element.elementType === 'group' ? (
-    <DataViewTableHeader
+    <Header
       type={element.type}
       value={element.value}
       rowSpan={element.rowspan}
@@ -59,9 +70,12 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
       onHover={onHover}
       hover={parentHover || selfHover}
       alignRight={isCellAlignRight(element.type)}
+      isFullWidthRow={isFullWidthRow}
       expandedGroups={expandedGroups}
       onChangeExpandedGroups={onChangeExpandedGroups}
       groupId={element.id || ''}
+      groupLength={groupLength}
+      index={index}
       global={element.global}
     />
   ) : (

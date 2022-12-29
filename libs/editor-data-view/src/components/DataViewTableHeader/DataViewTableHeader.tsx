@@ -31,7 +31,7 @@ interface DataViewTableHeaderProps {
   global?: boolean;
 }
 
-export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
+export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
   type,
   value,
   rowSpan = 1,
