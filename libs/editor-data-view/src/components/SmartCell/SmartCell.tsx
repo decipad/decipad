@@ -2,11 +2,13 @@ import { FC, useEffect, useMemo, useState } from 'react';
 import { SmartCell as UISmartCell } from '@decipad/ui';
 import { useComputer } from '@decipad/react-contexts';
 import { Result, SerializedType } from '@decipad/computer';
-import { EMPTY } from 'rxjs';
+import { debounceTime, EMPTY } from 'rxjs';
 import { css } from '@emotion/react';
 import { textify } from '@decipad/parse';
 import { maybeAggregate } from '../../utils/maybeAggregate';
 import { AggregationKind, PreviousColumns } from '../../types';
+
+const DEBOUNCE_RESULT_MS = 500;
 
 const emptyCellStyles = css({
   borderBottom: 0,
@@ -77,7 +79,9 @@ export const SmartCell: FC<SmartProps> = ({
     const sub = (
       (typeof expression === 'string' &&
         expression &&
-        computer.expressionResultFromText$(expression)) ||
+        computer
+          .expressionResultFromText$(expression)
+          .pipe(debounceTime(DEBOUNCE_RESULT_MS))) ||
       EMPTY
     ).subscribe(setResult);
     return () => sub.unsubscribe();
