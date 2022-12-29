@@ -49,15 +49,15 @@ export const DataViewColumnHeader: PlateComponent = ({
     'DataViewColumn'
   );
 
-  const availableAggregations = useMemo(
-    () =>
-      [''].concat(
-        columnAggregationTypes(element.cellType as TableCellType).map(
-          (agg) => agg.name
-        )
-      ),
-    [element.cellType]
-  );
+  const availableAggregations = useMemo(() => {
+    if (path[path.length - 1] === 0) {
+      // first column: do not present aggregation choices
+      return [];
+    }
+    return columnAggregationTypes(element.cellType as TableCellType).map(
+      (agg) => agg.name
+    );
+  }, [element.cellType, path]);
 
   const onAggregationChange = useElementMutatorCallback(
     editor,
