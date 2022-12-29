@@ -117,6 +117,14 @@ const groups = [
         extraSearchTerms: ['dropdown', 'droppy', 'select'],
       },
       {
+        command: 'structured_in',
+        title: 'Structured Input',
+        description: 'structured inputs',
+        icon: <Dropdown />,
+        enabled: true,
+        extraSearchTerms: ['dropdown', 'droppy', 'select'],
+      },
+      {
         command: 'eval',
         title: 'Javascript',
         icon: <CodeBlock />,

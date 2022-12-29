@@ -1,12 +1,15 @@
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
+  ELEMENT_CAPTION,
   ELEMENT_EVAL,
   ELEMENT_FETCH,
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_HR,
+  ELEMENT_STRUCTURED_IN,
   MyEditor,
+  StructuredInputElement,
 } from '@decipad/editor-types';
 import {
   focusAndSetSelection,
@@ -14,9 +17,11 @@ import {
   insertCodeLineBelow,
   insertDividerBelow,
   requireBlockParentPath,
+  insertNodes,
+  insertStructuredInput,
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
-import { deleteText } from '@udecode/plate';
+import { deleteText, nanoid } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { Location, Path } from 'slate';
 import { insertDataViewBelow } from './data-view';
@@ -73,6 +78,9 @@ export const execute = ({
       break;
     case 'dropdown':
       insertDropdownBelow(editor, path);
+      break;
+    case 'structured_in':
+      insertStructuredInput(editor, path);
       break;
     case 'table':
       insertTableBelow(editor, path, getAvailableIdentifier);

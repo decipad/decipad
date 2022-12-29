@@ -8,6 +8,8 @@ import {
   InlineNumberElement,
   MyEditor,
   MyElement,
+  ELEMENT_STRUCTURED_IN,
+  ELEMENT_CAPTION,
 } from '@decipad/editor-types';
 import {
   getEndPoint,
@@ -131,6 +133,34 @@ export const insertBlockOfTypeBelow = (
   insertNodes<TElement>(
     editor,
     { id: nanoid(), type, children: [{ text: '' }] },
+    { at: requirePathBelowBlock(editor, path) }
+  );
+};
+
+export const insertStructuredInput = (editor: MyEditor, path: Path): void => {
+  insertNodes<TElement>(
+    editor,
+    {
+      id: nanoid(),
+      type: ELEMENT_STRUCTURED_IN,
+      children: [
+        {
+          id: nanoid(),
+          type: ELEMENT_CAPTION,
+          children: [{ text: '' }],
+        },
+        {
+          id: nanoid(),
+          type: ELEMENT_CAPTION,
+          children: [{ text: '' }],
+        },
+        {
+          id: nanoid(),
+          type: ELEMENT_CAPTION,
+          children: [{ text: '' }],
+        },
+      ],
+    },
     { at: requirePathBelowBlock(editor, path) }
   );
 };
