@@ -57,7 +57,7 @@ export const InputField = ({
               border: `1px solid ${cssVar('borderColor')}`,
               borderRadius: '6px',
             }
-          : { width: '100%' },
+          : { width: '100%', padding: 0 },
       ]}
       type={type}
       required={required}

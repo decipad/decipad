@@ -1,13 +1,48 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
-import { FC, useState } from 'react';
+import { FC, useMemo } from 'react';
+import { useParams } from 'react-router-dom';
+import {
+  ArrayParam,
+  StringParam,
+  useQueryParam,
+  withDefault,
+} from 'use-query-params';
 import { InputField } from '../../atoms';
+import { AvailableColorStatus } from '../../atoms/ColorStatus/ColorStatus';
 import * as icons from '../../icons';
 
 export const SearchBar = (): ReturnType<FC> => {
-  const [input, setInput] = useState('');
-  const featureFlag = isFlagEnabled('DASHBOARD_SEARCH');
-  if (!featureFlag) {
+  const [search, setSearch] = useQueryParam(
+    'search',
+    withDefault(StringParam, '')
+  );
+  const [status, setStatus] = useQueryParam(
+    'status',
+    withDefault(ArrayParam, [])
+  );
+  const [visibility, setVisibility] = useQueryParam(
+    'visibility',
+    withDefault(StringParam, '')
+  );
+
+  function handleChange(event: React.ChangeEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    setStatus(formData.getAll('status') as string[]);
+    setVisibility(formData.get('visibility') as string);
+  }
+
+  const { '*': maybeWorkspaceFolder } = useParams();
+  const displaySearchBox =
+    isFlagEnabled('DASHBOARD_SEARCH') && maybeWorkspaceFolder === '';
+  const noNulls = useMemo(
+    () => status.filter((x) => x !== null) as string[],
+    [status]
+  );
+
+  if (!displaySearchBox) {
     return <div />;
   }
   return (
@@ -19,10 +54,42 @@ export const SearchBar = (): ReturnType<FC> => {
         <InputField
           type="search"
           placeholder="Search for notebooks, e.g. Cashflow review status:draft section:personal"
-          value={input}
-          onChange={setInput}
-        ></InputField>
+          value={search}
+          onChange={setSearch}
+        />
       </span>
+      <form onChange={handleChange}>
+        <label>
+          <input
+            defaultChecked={visibility === 'public'}
+            type="radio"
+            name="visibility"
+            value="public"
+          />
+          Public
+        </label>
+        <label>
+          <input
+            defaultChecked={visibility === 'private'}
+            type="radio"
+            name="visibility"
+            value="private"
+          />
+          Private
+        </label>
+        {AvailableColorStatus.map((label, i) => (
+          <label>
+            <input
+              key={`searchBox-Status-${i}`}
+              defaultChecked={noNulls.includes(label)}
+              type="checkbox"
+              name="status"
+              value={label}
+            />
+            {label}
+          </label>
+        ))}
+      </form>
     </div>
   );
 };

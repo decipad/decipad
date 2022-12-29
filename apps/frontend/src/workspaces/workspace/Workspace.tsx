@@ -160,10 +160,13 @@ const Workspace: FC = () => {
       };
     }, [isArchivePage, sectionId, currentWorkspace]);
 
+  const noNulls = useMemo(
+    () => status.filter((x) => x !== null) as string[],
+    [status]
+  );
   const filterNotebooks = useMemo(() => {
-    const noNulls = status.filter((x) => x !== null) as string[];
     return filterPads({ page: pageInfo.type, status: noNulls, visibility });
-  }, [status, visibility, pageInfo]);
+  }, [noNulls, visibility, pageInfo]);
 
   const allSectionNotebooks = useMemo(
     () =>
