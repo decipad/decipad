@@ -25,7 +25,7 @@ export interface SmartRowElement extends BaseElement {
   children: DataGroup[];
   column: SmartRowColumn;
   columnIndex: number;
-  subProperties: {
+  previousColumns: {
     type: SerializedType;
     value: Result.Comparable;
     name: string;
@@ -72,3 +72,9 @@ export type Aggregator = (params: {
   expressionFilter: string;
   columnType: string;
 }) => string | undefined;
+
+export type PreviousColumns = Array<{
+  type: SerializedType;
+  value: Result.Comparable;
+  name: string;
+}>;

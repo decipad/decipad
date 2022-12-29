@@ -1,16 +1,16 @@
-import { Result, SerializedType } from '@decipad/computer';
 import { BehaviorSubject } from 'rxjs';
-import { AggregationKind, DataGroup, VirtualColumn } from '../../types';
+import {
+  AggregationKind,
+  DataGroup,
+  PreviousColumns,
+  VirtualColumn,
+} from '../../types';
 
 export interface GenerateSmartRowProps {
   columns: VirtualColumn[];
   columnIndex: number;
   aggregationTypes: (AggregationKind | undefined)[];
-  subProperties: {
-    type: SerializedType;
-    value: Result.Comparable;
-    name: string;
-  }[];
+  previousColumns: PreviousColumns;
   parentHighlight$?: BehaviorSubject<boolean>;
   global?: boolean;
 }
@@ -19,11 +19,13 @@ export const generateSmartRow = ({
   columns,
   columnIndex,
   aggregationTypes,
-  subProperties,
+  previousColumns,
   parentHighlight$,
   global = false,
 }: GenerateSmartRowProps): DataGroup => {
   const [firstColumn, ...rest] = columns;
+
+  console.log('generateSmartRow: previousColumns', previousColumns);
 
   return {
     elementType: 'smartrow',
@@ -34,7 +36,7 @@ export const generateSmartRow = ({
               columns: rest,
               columnIndex: columnIndex + 1,
               aggregationTypes,
-              subProperties,
+              previousColumns,
               parentHighlight$,
               global,
             }),
@@ -42,7 +44,7 @@ export const generateSmartRow = ({
         : [],
     column: firstColumn,
     columnIndex,
-    subProperties,
+    previousColumns,
     parentHighlight$,
     global,
   };

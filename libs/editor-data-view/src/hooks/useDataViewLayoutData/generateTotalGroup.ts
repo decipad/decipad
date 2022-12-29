@@ -24,7 +24,7 @@ export const generateTotalGroup = ({
         columns,
         columnIndex: 1,
         aggregationTypes,
-        subProperties: [],
+        previousColumns: [],
         global: true,
       }),
     ],

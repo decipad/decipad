@@ -1,5 +1,5 @@
 import { FC, useMemo } from 'react';
-import { Result, SerializedType } from '@decipad/computer';
+import { SerializedType } from '@decipad/computer';
 import { DataViewRow } from '@decipad/ui';
 import { AggregationKind, Column, ValueCell } from '../../types';
 import { treeToTable } from '../../utils/treeToTable';
@@ -24,28 +24,6 @@ export interface HeaderProps {
   global?: boolean;
 }
 
-export interface SmartProps {
-  tableName: string;
-  column: {
-    type: SerializedType;
-    value: Result.ColumnLike<Result.Comparable>;
-    name: string;
-  };
-  columnIndex?: number;
-  aggregationType: AggregationKind | undefined;
-  rowSpan?: number;
-  colSpan?: number;
-  onHover: (hover: boolean) => void;
-  hover: boolean;
-  subProperties: {
-    type: SerializedType;
-    value: Result.Comparable;
-    name: string;
-  }[];
-  alignRight?: boolean;
-  global?: boolean;
-}
-
 export interface DataViewLayoutProps {
   tableName: string;
   columns: Column[];
@@ -66,6 +44,8 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     aggregationTypes,
     expandedGroups
   );
+
+  console.log('groups:', groups);
 
   const table = useMemo(
     () =>

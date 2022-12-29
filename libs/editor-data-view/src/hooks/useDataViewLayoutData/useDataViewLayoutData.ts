@@ -19,7 +19,7 @@ export const layoutPowerData = async (
     aggregationTypes,
     expandedGroups,
     columnIndex: 0,
-    subProperties: [],
+    previousColumns: [],
   });
 
   return Promise.all([

@@ -1,7 +1,12 @@
 import { BehaviorSubject } from 'rxjs';
 import { generateHash } from '@decipad/editor-utils';
-import { Result, SerializedType } from '@decipad/computer';
-import { AggregationKind, DataGroup, VirtualColumn } from '../../types';
+import { Result } from '@decipad/computer';
+import {
+  AggregationKind,
+  DataGroup,
+  PreviousColumns,
+  VirtualColumn,
+} from '../../types';
 import { generateSmartRow, GenerateSmartRowProps } from './generateSmartRow';
 import { sliceToGroup } from './sliceToGroup';
 
@@ -10,11 +15,7 @@ const { ResultTransforms } = Result;
 export interface GenerateGroupsProps {
   columns: VirtualColumn[];
   columnIndex: number;
-  subProperties: {
-    type: SerializedType;
-    value: Result.Comparable;
-    name: string;
-  }[];
+  previousColumns: PreviousColumns;
   parentGroupId?: string;
   parentHighlight$?: BehaviorSubject<boolean>;
 }
@@ -37,13 +38,14 @@ export const generateGroups = async ({
   aggregationTypes,
   expandedGroups = [],
   columnIndex,
-  subProperties,
+  previousColumns,
   parentHighlight$,
   parentGroupId,
 }: GenerateGroupsProps & {
   aggregationTypes: (AggregationKind | undefined)[];
   expandedGroups?: string[];
 }): Promise<DataGroup[]> => {
+  console.log('generateGroups, previousColumns:', previousColumns);
   if (columns.length < 1) {
     return [];
   }
@@ -83,7 +85,12 @@ export const generateGroups = async ({
     const hideSmartRow =
       !aggregationTypes || aggregationTypes.filter(Boolean).length === 0;
 
-    const sliceSubProperties = [...subProperties, { ...firstColumn, value }];
+    const slicepreviousColumns = [
+      ...previousColumns,
+      { ...firstColumn, value },
+    ];
+
+    console.log('slicepreviousColumns', slicepreviousColumns);
 
     return sliceToGroup({
       isExpanded,
@@ -94,7 +101,7 @@ export const generateGroups = async ({
       columnIndex,
       hideSmartRow,
       parentHighlight$,
-      subProperties: sliceSubProperties,
+      previousColumns: slicepreviousColumns,
       generateGroups: subGenerateGroups,
       generateSmartRow: subGenerateSmartRow,
     });

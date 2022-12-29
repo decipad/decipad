@@ -1,6 +1,6 @@
 import { Result, SerializedType } from '@decipad/computer';
 import { BehaviorSubject } from 'rxjs';
-import { DataGroup, VirtualColumn } from '../../types';
+import { DataGroup, PreviousColumns, VirtualColumn } from '../../types';
 import { GenerateGroups, GenerateSubSmartRow } from './generateGroups';
 
 interface SliceToGroupProps {
@@ -12,11 +12,7 @@ interface SliceToGroupProps {
   groupId: string;
   columnIndex: number;
   parentHighlight$?: BehaviorSubject<boolean>;
-  subProperties: {
-    type: SerializedType;
-    value: Result.Comparable;
-    name: string;
-  }[];
+  previousColumns: PreviousColumns;
   generateGroups: GenerateGroups;
   generateSmartRow: GenerateSubSmartRow;
 }
@@ -30,21 +26,24 @@ export const sliceToGroup = async ({
   groupId,
   columnIndex,
   parentHighlight$,
-  subProperties,
+  previousColumns,
   generateGroups,
   generateSmartRow,
 }: SliceToGroupProps): Promise<DataGroup> => {
+  console.log('sliceToGroup previousColumns', previousColumns);
   const selfHighlight$ = new BehaviorSubject<boolean>(false);
 
   const newGroups = await generateGroups({
     columns,
     columnIndex: columnIndex + 1,
-    subProperties,
+    previousColumns,
     parentHighlight$: selfHighlight$,
     parentGroupId: groupId,
   });
 
   const expandable = newGroups.length > 1;
+
+  console.log('sliceToGroup: columns.length', columns.length);
 
   const smartRow =
     (!hideSmartRow &&
@@ -53,7 +52,7 @@ export const sliceToGroup = async ({
       generateSmartRow({
         columns,
         columnIndex: columnIndex + 1,
-        subProperties,
+        previousColumns,
         parentHighlight$,
       })) ||
     null;
