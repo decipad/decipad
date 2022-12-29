@@ -19,8 +19,8 @@ test.describe('Duplicating a notebook', () => {
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    context = await page.context();
-    await setUp({ page, context }, { showChecklist: true });
+    context = page.context();
+    await setUp({ page, context }, { showChecklist: false });
     await waitForEditorToLoad(page, {
       showChecklist: true,
     });
