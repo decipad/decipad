@@ -202,5 +202,8 @@ export const getNullReplacementValue = (
   if (cellType.kind === 'boolean') {
     return astNode('literal', 'boolean', false);
   }
+  if (cellType.kind === 'dropdown' && cellType.type === 'number') {
+    return astNode('literal', 'number', ZERO);
+  }
   return astNode('literal', 'string', '');
 };

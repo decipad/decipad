@@ -98,6 +98,7 @@ const dropdownColumnToColumn = async ({
   th,
   columnIndex,
   dataRows,
+  computer,
 }: HeaderToColumnProps): Promise<ColumnParseReturn> => {
   const errors: IdentifiedError[] = [];
   const cellTexts: string[] = [];
@@ -114,11 +115,14 @@ const dropdownColumnToColumn = async ({
     throw new Error('Dropdown column should have dropdown type');
   }
 
-  const items = cellTexts.map((text): AST.Ref => {
-    return {
-      type: 'ref',
-      args: [getExprRef(text)],
-    };
+  const items = cellTexts.map((text): AST.Expression => {
+    if (computer.getBlockIdResult$.get(text)) {
+      return {
+        type: 'ref',
+        args: [getExprRef(text)],
+      };
+    }
+    return getNullReplacementValue(th.cellType);
   });
   const expression = astColumn(...items);
   return {
