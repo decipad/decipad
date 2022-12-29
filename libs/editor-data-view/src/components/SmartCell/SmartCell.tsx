@@ -84,9 +84,7 @@ export const SmartCell: FC<SmartProps> = ({
         expression &&
         computer.expressionResultFromText$(expression)) ||
       EMPTY
-    ).subscribe((r) => {
-      setResult(r);
-    });
+    ).subscribe(setResult);
     return () => sub.unsubscribe();
   }, [computer, expression]);
 

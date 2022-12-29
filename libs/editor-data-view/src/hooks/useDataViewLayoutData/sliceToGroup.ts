@@ -48,7 +48,6 @@ export const sliceToGroup = async ({
   const smartRow =
     (!hideSmartRow &&
       expandable &&
-      columnIndex + 1 < columns.length &&
       generateSmartRow({
         columns,
         columnIndex: columnIndex + 1,
