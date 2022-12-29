@@ -29,12 +29,6 @@ import {
   useNavigate,
   useParams,
 } from 'react-router-dom';
-import {
-  ArrayParam,
-  StringParam,
-  useQueryParam,
-  withDefault,
-} from 'use-query-params';
 import { loadNotebooks } from '../../App';
 import {
   useCreateNotebookMutation,
@@ -97,11 +91,7 @@ const Workspace: FC = () => {
   const isArchivePage = maybeWorkspaceFolder === 'archived';
   const { data: session } = useSession();
   const toast = useToast();
-  const [status] = useQueryParam('status', withDefault(ArrayParam, []));
-  const [visibility] = useQueryParam(
-    'visibility',
-    withDefault(StringParam, '')
-  );
+
   const [userSettings, setUserSettings] = useState(false);
 
   const [name, setName] = useState(session?.user.name || '');
@@ -160,13 +150,9 @@ const Workspace: FC = () => {
       };
     }, [isArchivePage, sectionId, currentWorkspace]);
 
-  const noNulls = useMemo(
-    () => status.filter((x) => x !== null) as string[],
-    [status]
-  );
   const filterNotebooks = useMemo(() => {
-    return filterPads({ page: pageInfo.type, status: noNulls, visibility });
-  }, [noNulls, visibility, pageInfo]);
+    return filterPads({ page: pageInfo.type });
+  }, [pageInfo]);
 
   const allSectionNotebooks = useMemo(
     () =>

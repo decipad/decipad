@@ -5,6 +5,7 @@ export * from './link';
 export * from './props';
 export * from './results';
 export * from './routing';
+export * from './search';
 export * from './svg';
 export * from './swatches';
 export * from './table';

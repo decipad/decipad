@@ -78,9 +78,8 @@ export const SearchBar = (): ReturnType<FC> => {
           Private
         </label>
         {AvailableColorStatus.map((label, i) => (
-          <label>
+          <label key={`searchBox-Status-${i}`}>
             <input
-              key={`searchBox-Status-${i}`}
               defaultChecked={noNulls.includes(label)}
               type="checkbox"
               name="status"

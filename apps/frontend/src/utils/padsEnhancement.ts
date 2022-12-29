@@ -16,25 +16,12 @@ export const makeIcons = (notebook: any) => {
 };
 
 export const filterPads =
-  ({
-    page,
-    visibility,
-    status,
-  }: {
-    page: 'archived' | 'workspace' | 'section';
-    visibility: string;
-    status: string[];
-  }) =>
+  ({ page }: { page: 'archived' | 'workspace' | 'section' }) =>
   (notebook: any) => {
     const archived = page === 'archived';
 
     return (
       (!archived ? notebook.archived !== true : true) &&
-      (archived ? notebook.archived === true : true) &&
-      (visibility === 'public' ? notebook.isPublic === true : true) &&
-      (visibility === 'private' ? notebook.isPublic !== true : true) &&
-      (status.length > 0 && notebook.status
-        ? status.includes(notebook.status)
-        : true)
+      (archived ? notebook.archived === true : true)
     );
   };
