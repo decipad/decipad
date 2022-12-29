@@ -1,21 +1,16 @@
-import {
-  notebooks,
-  useQueryParam,
-  useRouteParams,
-  workspaces,
-} from '@decipad/routing';
+import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
   Dashboard,
   DashboardSidebarPlaceholder,
-  initialQS,
-  keyQS,
   NotebookListItem,
   NotebookListPlaceholder,
-  NotebookQS,
   TopbarPlaceholder,
 } from '@decipad/ui';
-import { TColorStatus } from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
+import {
+  TColorKeys,
+  TColorStatus,
+} from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
 import {
@@ -34,6 +29,12 @@ import {
   useNavigate,
   useParams,
 } from 'react-router-dom';
+import {
+  ArrayParam,
+  StringParam,
+  useQueryParam,
+  withDefault,
+} from 'use-query-params';
 import { loadNotebooks } from '../../App';
 import {
   useCreateNotebookMutation,
@@ -96,7 +97,11 @@ const Workspace: FC = () => {
   const isArchivePage = maybeWorkspaceFolder === 'archived';
   const { data: session } = useSession();
   const toast = useToast();
-  const [notebookQS] = useQueryParam<NotebookQS>(keyQS, initialQS);
+  const [status] = useQueryParam('status', withDefault(ArrayParam, []));
+  const [visibility] = useQueryParam(
+    'visibility',
+    withDefault(StringParam, '')
+  );
   const [userSettings, setUserSettings] = useState(false);
 
   const [name, setName] = useState(session?.user.name || '');
@@ -155,10 +160,10 @@ const Workspace: FC = () => {
       };
     }, [isArchivePage, sectionId, currentWorkspace]);
 
-  const filterNotebooks = useMemo(
-    () => filterPads(pageInfo.type, notebookQS),
-    [notebookQS, pageInfo]
-  );
+  const filterNotebooks = useMemo(() => {
+    const noNulls = status.filter((x) => x !== null) as string[];
+    return filterPads({ page: pageInfo.type, status: noNulls, visibility });
+  }, [status, visibility, pageInfo]);
 
   const allSectionNotebooks = useMemo(
     () =>
@@ -361,14 +366,25 @@ const Workspace: FC = () => {
               });
             });
         }}
-        onChangeStatus={(id, status: TColorStatus) => {
-          changeNotebookStatus({
-            id,
-            status,
-          }).catch((err) => {
-            console.error('Failed to change status. Error:', err);
+        onChangeStatus={(id, st: TColorStatus) => {
+          if (TColorKeys.includes(st)) {
+            changeNotebookStatus({
+              id,
+              status: st,
+            }).catch((err) => {
+              console.error('Failed to change status. Error:', err);
+              toast('Failed to change notebook status', 'error');
+            });
+          } else {
+            console.error(
+              `Bad status. Error: ${st} is not valid ${JSON.stringify(
+                TColorKeys,
+                null,
+                2
+              )}`
+            );
             toast('Failed to change notebook status', 'error');
-          });
+          }
         }}
         onImport={(source) =>
           importNotebook({ workspaceId, source }).catch((err) => {

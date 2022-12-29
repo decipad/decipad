@@ -40,6 +40,7 @@ export { NotebookState } from './NotebookState/NotebookState';
 export { OrderedList } from './OrderedList/OrderedList';
 export { PotentialFormulaHighlight } from './PotentialFormulaHighlight/PotentialFormulaHighlight';
 export { RemoteAvatar } from './RemoteAvatar/RemoteAvatar';
+export { SearchBar } from './SearchBar/SearchBar';
 export { SignUpConditionsContent } from './SignupConditionsContent/SignupConditionsContent';
 export { SignUpContent } from './SignUpContent/SignUpContent';
 export { SyntaxErrorHighlight } from './SyntaxErrorHighlight/SyntaxErrorHighlight';

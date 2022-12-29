@@ -1,4 +1,3 @@
-import { NotebookQS } from '@decipad/ui';
 import { exportNotebook } from './exportNotebook';
 import { parseIconColorFromIdentifier } from './parseIconColorFromIdentifier';
 
@@ -17,16 +16,23 @@ export const makeIcons = (notebook: any) => {
 };
 
 export const filterPads =
-  (page: 'archived' | 'workspace' | 'section', query: NotebookQS) =>
+  ({
+    page,
+    visibility,
+    status,
+  }: {
+    page: 'archived' | 'workspace' | 'section';
+    visibility: string;
+    status: string[];
+  }) =>
   (notebook: any) => {
-    const { visibility, status } = query;
     const archived = page === 'archived';
 
     return (
       (!archived ? notebook.archived !== true : true) &&
       (archived ? notebook.archived === true : true) &&
-      (visibility.includes('public') ? notebook.isPublic === true : true) &&
-      (visibility.includes('private') ? notebook.isPublic !== true : true) &&
+      (visibility === 'public' ? notebook.isPublic === true : true) &&
+      (visibility === 'private' ? notebook.isPublic !== true : true) &&
       (status.length > 0 && notebook.status
         ? status.includes(notebook.status)
         : true)

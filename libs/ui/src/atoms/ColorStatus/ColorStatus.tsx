@@ -12,6 +12,7 @@ export const ColorStatusNames = {
   done: 'Done',
 } as const;
 export type TColorStatus = keyof typeof ColorStatusNames;
+export const TColorKeys = Object.keys(ColorStatusNames);
 
 export const statusColors = {
   draft: baseSwatches.Malibu,

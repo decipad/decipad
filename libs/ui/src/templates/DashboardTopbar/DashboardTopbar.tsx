@@ -1,12 +1,11 @@
-import { useQueryParam } from '@decipad/routing';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { useMemo, useState } from 'react';
-import { Button, InputField } from '../../atoms';
-import { Plus, Search } from '../../icons';
+import { Button } from '../../atoms';
+import { Plus } from '../../icons';
+import { SearchBar } from '../../molecules';
 import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard, notebookList } from '../../styles';
-import { fromQS, initialQS, keyQS, NotebookQS, toQS } from '../../utils';
 
 type DashboardTopbarProps = {
   readonly onCreateNotebook?: () => void;
@@ -19,28 +18,7 @@ export const DashboardTopbar = ({
 
   onPointerEnter,
 }: DashboardTopbarProps): ReturnType<React.FC> => {
-  const [notebookQS] = useQueryParam<NotebookQS>(keyQS, initialQS);
-
-  const [input, setInput] = useState('');
-
-  const searchString = useMemo(() => {
-    if (input === '') {
-      return toQS(notebookQS);
-    }
-
-    const match =
-      /^(\w+.*) (published:(public|private)|status:\w+|archived:(true|false))*$/.test(
-        input
-      );
-    if (match) {
-      const queryParams = fromQS(input, notebookQS);
-
-      const qs = toQS(queryParams);
-      return qs;
-    }
-    return input;
-  }, [input, notebookQS]);
-
+  const featureFlag = isFlagEnabled('DASHBOARD_SEARCH');
   return (
     <div
       css={css({
@@ -49,32 +27,17 @@ export const DashboardTopbar = ({
         },
       })}
     >
-      <div css={dashboardTopbarWrapperStyles} onPointerEnter={onPointerEnter}>
+      <div
+        css={[
+          dashboardTopbarWrapperStyles,
+          featureFlag && {
+            borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
+          },
+        ]}
+        onPointerEnter={onPointerEnter}
+      >
         <div css={leftStyles}>
-          <div
-            css={{
-              display: 'inline-flex',
-              gap: 8,
-              flexDirection: 'row',
-              flexWrap: 'nowrap',
-              alignItems: 'center',
-              alignContent: 'center',
-              justifyContent: 'center',
-              height: '100%',
-            }}
-          >
-            <span css={{ height: '18px', width: '18px' }}>
-              <Search />
-            </span>
-            <span>
-              <InputField
-                type="search"
-                placeholder="Search for notebooks, e.g. Cashflow review status:draft section:personal"
-                value={searchString}
-                onChange={setInput}
-              ></InputField>
-            </span>
-          </div>
+          <SearchBar />
         </div>
         <div css={rightStyles}>
           <Button
@@ -114,7 +77,6 @@ const dashboardTopbarWrapperStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
   columnGap: '32px',
-  borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
 
   flexWrap: 'wrap-reverse',
   rowGap: '32px',
