@@ -25,8 +25,6 @@ export const generateSmartRow = ({
 }: GenerateSmartRowProps): DataGroup => {
   const [firstColumn, ...rest] = columns;
 
-  console.log('generateSmartRow: previousColumns', previousColumns);
-
   return {
     elementType: 'smartrow',
     children:

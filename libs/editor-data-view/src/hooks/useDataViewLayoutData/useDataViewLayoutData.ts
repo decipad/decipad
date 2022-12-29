@@ -9,17 +9,17 @@ export const layoutPowerData = async (
   aggregationTypes: (AggregationKind | undefined)[],
   expandedGroups: string[] | undefined
 ): Promise<DataGroup[]> => {
-  const totalGroup = generateTotalGroup({
-    columns,
-    aggregationTypes,
-  });
-
   const rootGroups = await generateGroups({
     columns,
     aggregationTypes,
     expandedGroups,
     columnIndex: 0,
     previousColumns: [],
+  });
+
+  const totalGroup = generateTotalGroup({
+    columns,
+    aggregationTypes,
   });
 
   return Promise.all([

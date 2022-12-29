@@ -45,9 +45,6 @@ export const SmartCell: FC<SmartProps> = ({
   const computer = useComputer();
   const [result, setResult] = useState<Result.Result | null>(null);
 
-  console.log('SmartCell:column', column.name);
-  console.log('SmartCell:previousColumns', previousColumns);
-
   const expressionFilter = useMemo(() => {
     return (
       (column &&
@@ -63,8 +60,6 @@ export const SmartCell: FC<SmartProps> = ({
       tableName
     );
   }, [column, previousColumns, tableName]);
-
-  console.log('SmartCell:expressionFilter', expressionFilter);
 
   const expression = useMemo(() => {
     return (
@@ -88,7 +83,7 @@ export const SmartCell: FC<SmartProps> = ({
     return () => sub.unsubscribe();
   }, [computer, expression]);
 
-  return result === null || aggregationType === undefined ? (
+  return result == null || aggregationType == null ? (
     <td css={emptyCellStyles} />
   ) : (
     <UISmartCell

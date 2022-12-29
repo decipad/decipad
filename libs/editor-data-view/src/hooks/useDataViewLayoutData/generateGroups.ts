@@ -45,7 +45,6 @@ export const generateGroups = async ({
   aggregationTypes: (AggregationKind | undefined)[];
   expandedGroups?: string[];
 }): Promise<DataGroup[]> => {
-  console.log('generateGroups, previousColumns:', previousColumns);
   if (columns.length < 1) {
     return [];
   }
@@ -85,12 +84,10 @@ export const generateGroups = async ({
     const hideSmartRow =
       !aggregationTypes || aggregationTypes.filter(Boolean).length === 0;
 
-    const slicepreviousColumns = [
+    const slicePreviousColumns = [
       ...previousColumns,
       { ...firstColumn, value },
     ];
-
-    console.log('slicepreviousColumns', slicepreviousColumns);
 
     return sliceToGroup({
       isExpanded,
@@ -101,7 +98,7 @@ export const generateGroups = async ({
       columnIndex,
       hideSmartRow,
       parentHighlight$,
-      previousColumns: slicepreviousColumns,
+      previousColumns: slicePreviousColumns,
       generateGroups: subGenerateGroups,
       generateSmartRow: subGenerateSmartRow,
     });

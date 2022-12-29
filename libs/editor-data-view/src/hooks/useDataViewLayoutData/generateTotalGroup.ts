@@ -11,7 +11,7 @@ export const generateTotalGroup = ({
   columns,
   aggregationTypes,
 }: GenerateTotalGroupProps): DataGroupElement | undefined => {
-  if (!aggregationTypes.some(Boolean)) {
+  if (!aggregationTypes.slice(1).some(Boolean)) {
     return undefined;
   }
   return {
@@ -21,9 +21,9 @@ export const generateTotalGroup = ({
     value: 'Total' as Result.Comparable,
     children: [
       generateSmartRow({
-        columns,
+        columns: columns.slice(1),
         columnIndex: 1,
-        aggregationTypes,
+        aggregationTypes: aggregationTypes.slice(1),
         previousColumns: [],
         global: true,
       }),

@@ -30,7 +30,6 @@ export const sliceToGroup = async ({
   generateGroups,
   generateSmartRow,
 }: SliceToGroupProps): Promise<DataGroup> => {
-  console.log('sliceToGroup previousColumns', previousColumns);
   const selfHighlight$ = new BehaviorSubject<boolean>(false);
 
   const newGroups = await generateGroups({
@@ -42,8 +41,6 @@ export const sliceToGroup = async ({
   });
 
   const expandable = newGroups.length > 1;
-
-  console.log('sliceToGroup: columns.length', columns.length);
 
   const smartRow =
     (!hideSmartRow &&
