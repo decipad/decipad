@@ -312,9 +312,12 @@ export class Computer {
 
   public getAllColumns$ = listenerHelper(
     this.results,
-    (results, filterForTableName?: string): ColumnDesc[] => {
+    (results, filterForBlockId?: string): ColumnDesc[] => {
       return Object.values(results.blockResults).flatMap((b) => {
         if (b.result?.type.kind === 'table') {
+          if (filterForBlockId && b.id !== filterForBlockId) {
+            return [];
+          }
           // external data results in a single table
           if (this.latestExternalData.has(b.id)) {
             const extData = getDefined(this.latestExternalData.get(b.id));
@@ -345,8 +348,11 @@ export class Computer {
           }
 
           const tableName = getIdentifierString(statement.args[0]);
-          if (filterForTableName != null && filterForTableName !== tableName) {
-            return [];
+          if (filterForBlockId !== null) {
+            const blockId = this.getVarBlockId(tableName);
+            if (blockId !== filterForBlockId) {
+              return [];
+            }
           }
           const columnName = getIdentifierString(statement.args[1]);
           return [
