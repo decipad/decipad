@@ -21,7 +21,7 @@ import { formatResultPreview } from '@decipad/format';
 import { Table } from 'libs/ui/src/icons';
 import { concat, of, combineLatestWith, map, distinctUntilChanged } from 'rxjs';
 import { dequal } from 'dequal';
-import { Result, SerializedType } from '@decipad/computer';
+import { Result } from '@decipad/computer';
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_DROPDOWN) {
@@ -32,9 +32,10 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const [selectedCol, setSelectedCol] = useState<string | null>(null);
   const [columns, setColumns] = useState<
     Array<{
-      name: string;
-      colValues: Result.OneResult[];
-      type: SerializedType;
+      blockId: string;
+      columnName: string;
+      tableName: string;
+      result: Result.Result<'column'>;
     }>
   >([]);
 
@@ -53,10 +54,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
             computer.getAllColumns$.observeWithSelector((cols) => {
               if (!dropdownOpen || !element.smartSelection) return [];
               // STUB: Computer getAllColumns returns duplicates. There is a fix inbound.
-              return cols.filter(
-                (c, pos) =>
-                  cols.findIndex((i) => c.columnName === i.columnName) === pos
-              );
+              return cols;
             })
           )
         ),
@@ -178,14 +176,16 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   );
 
   const otherItems = useMemo(() => {
-    const colValues = columns.find((c) => c.name === selectedCol);
+    const colValues = columns.find(
+      (c) => `${c.tableName}.${c.columnName}` === selectedCol
+    );
     return [
       {
         title: 'Table category',
         items: columns.map((c) => ({
-          item: c.name,
+          item: `${c.tableName}.${c.columnName}`,
           type: 'column',
-          focused: selectedCol === c.name,
+          focused: selectedCol === c.columnName,
           icon: <Table />,
         })),
       },
@@ -193,10 +193,10 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         ? [
             {
               title: 'Values',
-              items: colValues.colValues.map((v) => ({
+              items: colValues.result.value.map((v) => ({
                 item: formatResultPreview({
                   value: v,
-                  type: colValues.type,
+                  type: colValues.result.type.cellType,
                 }),
               })),
             },
