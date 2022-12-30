@@ -53,6 +53,21 @@ export const changeColumnType = (
         }
       );
 
+      if (cellType.kind === 'dropdown') {
+        let counter = 2;
+        let entry = getNodeEntry(editor, [...path, counter, columnIndex]);
+        while (entry) {
+          entry = getNodeEntry(editor, [...path, counter, columnIndex]);
+          counter += 1;
+          if (!entry) continue;
+          assertElementType(entry[0], ELEMENT_TD);
+
+          insertText(editor, '', {
+            at: [...path, counter - 1, columnIndex, 0],
+          });
+        }
+      }
+
       if (node.cellType.kind === 'dropdown' && computer) {
         let counter = 2;
         let entry = getNodeEntry(editor, [...path, counter, columnIndex]);
@@ -62,7 +77,7 @@ export const changeColumnType = (
           if (!entry) continue;
           assertElementType(entry[0], ELEMENT_TD);
 
-          const result = computer.getBlockIdResult$.get(
+          const result = computer.getVarResult$.get(
             entry[0].children[0].text
           )?.result;
           if (!result) continue;

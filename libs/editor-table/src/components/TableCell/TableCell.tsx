@@ -152,7 +152,7 @@ export const TableCell: PlateComponent = ({
     }
   }, [cellType?.kind, isColumnSelected, forceAlignRight]);
 
-  const dropdownResult = computer.getBlockIdResult$.use(nodeText)?.result;
+  const dropdownResult = computer.getVarResult$.use(nodeText)?.result;
   const dropdownOptions = useMemo(() => {
     if (!cellType || cellType.kind !== 'dropdown') return [];
 

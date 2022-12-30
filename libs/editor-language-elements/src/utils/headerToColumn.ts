@@ -1,4 +1,4 @@
-import { AST, Computer, getExprRef, IdentifiedError } from '@decipad/computer';
+import { AST, Computer, IdentifiedError } from '@decipad/computer';
 import {
   ELEMENT_TABLE_COLUMN_FORMULA,
   TableElement,
@@ -98,7 +98,6 @@ const dropdownColumnToColumn = async ({
   th,
   columnIndex,
   dataRows,
-  computer,
 }: HeaderToColumnProps): Promise<ColumnParseReturn> => {
   const errors: IdentifiedError[] = [];
   const cellTexts: string[] = [];
@@ -116,14 +115,15 @@ const dropdownColumnToColumn = async ({
   }
 
   const items = cellTexts.map((text): AST.Expression => {
-    if (computer.getBlockIdResult$.get(text)) {
+    if (text) {
       return {
         type: 'ref',
-        args: [getExprRef(text)],
+        args: [text],
       };
     }
     return getNullReplacementValue(th.cellType);
   });
+
   const expression = astColumn(...items);
   return {
     expression,

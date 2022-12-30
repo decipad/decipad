@@ -3,7 +3,7 @@ import {
   ELEMENT_VARIABLE_DEF,
   MyEditor,
 } from '@decipad/editor-types';
-import { AST, Computer } from '@decipad/computer';
+import { AST, Computer, getExprRef } from '@decipad/computer';
 import { getNodeString } from '@udecode/plate';
 import { assertElementType } from '@decipad/editor-utils';
 import { inferType } from '@decipad/parse';
@@ -70,7 +70,7 @@ export const VariableDef: InteractiveLanguageElement = {
                 }
                 return parseElementAsVariableAssignment(
                   option.id,
-                  '',
+                  getExprRef(option.id),
                   dropdownExpression
                 );
               })

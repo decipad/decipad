@@ -1,7 +1,7 @@
 import { FC, ReactNode, useState } from 'react';
 import { css } from '@emotion/react';
 import { CellValueType } from '@decipad/editor-types';
-import { Result } from '@decipad/computer';
+import { getExprRef, Result } from '@decipad/computer';
 import { CodeResult, DropdownMenu } from '../../organisms';
 import { purple700 } from '../../primitives';
 
@@ -41,7 +41,7 @@ export const DropdownEditor: FC<DropdownEditorPros> = ({
         onExecute={(i) => {
           const id = dropdownOptions?.find((v) => v.value === i);
           if (!id) return;
-          onChangeValue(id.id);
+          onChangeValue(getExprRef(id.id));
           setOpen(false);
         }}
       >
