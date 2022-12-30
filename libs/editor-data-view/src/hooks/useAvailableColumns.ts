@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useComputer, useResult } from '@decipad/react-contexts';
-import { Result, SerializedType } from '@decipad/computer';
+import { useEffect, useState } from 'react';
+import { useComputer } from '@decipad/react-contexts';
+import { SerializedType } from '@decipad/computer';
 import { dequal } from 'dequal';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import { Column } from '../types';
 
 const getColumnType = (type: SerializedType): SerializedType => {
@@ -13,34 +14,30 @@ const getColumnType = (type: SerializedType): SerializedType => {
 
 export const useAvailableColumns = (blockId: string): Column[] | undefined => {
   const computer = useComputer();
-  const result = useResult(blockId || '')?.result as
-    | Result.Result<'table'>
-    | undefined;
-
   const tableName = computer.getSymbolDefinedInBlock$.use(blockId);
-  const availableColumns = computer.getAllColumns$.use(tableName ?? '');
 
-  // sort column names and types according to user preferences
-
-  const dataColumns = useMemo((): Column[] | undefined => {
-    if (!result) {
-      return undefined;
-    }
-    return availableColumns.map((column) => ({
-      name: column.columnName,
-      blockId: column.blockId,
-      type: getColumnType(column.result.type),
-      value: column.result.value,
-    }));
-  }, [availableColumns, result]);
-
-  const [stableDataColumns, setStableDataColumns] = useState(dataColumns);
+  const [availableColumns, setAvailableColumns] = useState<
+    Column[] | undefined
+  >();
 
   useEffect(() => {
-    if (dataColumns && !dequal(stableDataColumns, dataColumns)) {
-      setStableDataColumns(dataColumns);
-    }
-  }, [dataColumns, stableDataColumns]);
+    const sub = computer.getAllColumns$
+      .observe(tableName ?? '')
+      .pipe(
+        map((columns) => {
+          return columns.map((column) => ({
+            name: column.columnName,
+            blockId: column.blockId,
+            type: getColumnType(column.result.type),
+            value: column.result.value,
+          }));
+        }),
+        distinctUntilChanged(dequal)
+      )
+      .subscribe(setAvailableColumns);
 
-  return stableDataColumns;
+    return () => sub.unsubscribe();
+  }, [computer.getAllColumns$, tableName]);
+
+  return availableColumns;
 };
