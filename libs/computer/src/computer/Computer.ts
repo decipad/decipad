@@ -348,7 +348,7 @@ export class Computer {
           }
 
           const tableName = getIdentifierString(statement.args[0]);
-          if (filterForBlockId !== null) {
+          if (filterForBlockId) {
             const blockId = this.getVarBlockId(tableName);
             if (blockId !== filterForBlockId) {
               return [];
