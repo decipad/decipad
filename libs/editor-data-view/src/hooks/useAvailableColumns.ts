@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { useComputer } from '@decipad/react-contexts';
 import { SerializedType } from '@decipad/computer';
 import { dequal } from 'dequal';
-import { distinctUntilChanged, map } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import { Column } from '../types';
+
+const DEBOUNCE_RESULT_MS = 500;
 
 const getColumnType = (type: SerializedType): SerializedType => {
   if (type.kind === 'column') {
@@ -32,6 +34,7 @@ export const useAvailableColumns = (blockId: string): Column[] | undefined => {
             value: column.result.value,
           }));
         }),
+        debounceTime(DEBOUNCE_RESULT_MS),
         distinctUntilChanged(dequal)
       )
       .subscribe(setAvailableColumns);
