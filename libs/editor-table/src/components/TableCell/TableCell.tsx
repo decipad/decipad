@@ -129,15 +129,11 @@ export const TableCell: PlateComponent = ({
   const onChangeValue = useCallback(
     (newValue: string | undefined) => {
       const path = findNodePath(editor, element);
-      if (cellType?.kind === 'dropdown') {
-        if (newValue) {
-          insertText(editor, newValue, { at: path });
-        }
-      } else if (path && newValue) {
+      if (path && newValue) {
         insertText(editor, newValue, { at: path });
       }
     },
-    [editor, element, cellType]
+    [editor, element]
   );
 
   // When I start editing and the cell type is anything, align right until I unfocus.
