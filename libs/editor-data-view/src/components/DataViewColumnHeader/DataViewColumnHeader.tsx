@@ -12,7 +12,7 @@ import {
 } from '@decipad/editor-utils';
 import { DataViewColumnHeader as UIDataViewColumnHeader } from '@decipad/ui';
 import { Path } from 'slate';
-import { getNodeEntry } from '@udecode/plate';
+import { getNodeEntry, isFirstChild } from '@udecode/plate';
 import { useCallback, useMemo, useRef } from 'react';
 import { getDefined } from '@decipad/utils';
 import {
@@ -50,7 +50,7 @@ export const DataViewColumnHeader: PlateComponent = ({
   );
 
   const availableAggregations = useMemo(() => {
-    if (path[path.length - 1] === 0) {
+    if (isFirstChild(path)) {
       // first column: do not present aggregation choices
       return [];
     }
