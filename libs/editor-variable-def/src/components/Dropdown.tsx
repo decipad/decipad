@@ -4,7 +4,11 @@ import {
   PlateComponent,
   useTPlateEditorRef,
 } from '@decipad/editor-types';
-import { useElementMutatorCallback, useNodePath } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  useElementMutatorCallback,
+  useNodePath,
+} from '@decipad/editor-utils';
 import {
   DropdownMenu,
   SelectItems,
@@ -24,12 +28,13 @@ import { dequal } from 'dequal';
 import { Result } from '@decipad/computer';
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
-  if (element?.type !== ELEMENT_DROPDOWN) {
-    throw new Error('Dropdown is meant to render dropdown element');
-  }
+  assertElementType(element, ELEMENT_DROPDOWN);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [selectedCol, setSelectedCol] = useState<string | null>(null);
+  const [selectedCol, setSelectedCol] = useState(
+    element.selectedColumn ? element.selectedColumn : null
+  );
+
   const [columns, setColumns] = useState<
     Array<{
       blockId: string;
@@ -92,6 +97,12 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     editor,
     element,
     'options'
+  );
+
+  const elementChangeColumn = useElementMutatorCallback(
+    editor,
+    element,
+    'selectedColumn'
   );
 
   const addOption = useCallback(
@@ -160,8 +171,10 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
       if (type === 'column') {
         if (selectedCol === item) {
           setSelectedCol(null);
+          elementChangeColumn(null);
         } else {
           setSelectedCol(item);
+          elementChangeColumn(item);
         }
       } else {
         if (selected === item) {
@@ -172,7 +185,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         setDropdownOpen(false);
       }
     },
-    [changeOptions, selected, selectedCol]
+    [changeOptions, selected, selectedCol, elementChangeColumn]
   );
 
   const otherItems = useMemo(() => {
