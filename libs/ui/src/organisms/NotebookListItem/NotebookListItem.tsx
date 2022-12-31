@@ -14,7 +14,7 @@ import {
   TColorStatus,
 } from '../../atoms/ColorStatus/ColorStatus';
 import * as icons from '../../icons';
-import { MenuList, NotebookIcon } from '../../molecules';
+import { FilterBubbles, MenuList, NotebookIcon } from '../../molecules';
 import {
   cssVar,
   p12Medium,
@@ -213,21 +213,11 @@ export const NotebookListItem = ({
                   open={statusOpen}
                   onChangeOpen={setStatusOpen}
                   trigger={
-                    <span css={tagStyle}>
-                      <span
-                        css={[
-                          tagInlineStyles,
-                          { transform: 'translateY(1px)' },
-                        ]}
-                      >
-                        <ColorStatusCircle name={feStatus} />
-                      </span>
-                      <span
-                        css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}
-                      >
-                        {ColorStatusNames[feStatus]}
-                      </span>
-                    </span>
+                    <FilterBubbles
+                      description={ColorStatusNames[feStatus]}
+                      iconStyles={css({ transform: 'translateY(1px)' })}
+                      icon={<ColorStatusCircle name={feStatus} />}
+                    />
                   }
                 >
                   {AvailableColorStatus.map((label) => (
@@ -248,36 +238,18 @@ export const NotebookListItem = ({
               ) : null}
 
               {isPublic ? (
-                <span css={tagStyle}>
-                  <span css={tagInlineStyles}>
-                    <icons.Globe />
-                  </span>
-                  <span css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}>
-                    Published
-                  </span>
-                </span>
+                <FilterBubbles description="Published" icon={<icons.Globe />} />
               ) : null}
 
               {section?.name ? (
-                <span css={tagStyle}>
-                  <span css={tagInlineStyles}>
-                    <icons.Folder />
-                  </span>
-                  <span css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}>
-                    {section.name}
-                  </span>
-                </span>
+                <FilterBubbles
+                  description={section.name}
+                  icon={<icons.Folder />}
+                />
               ) : null}
 
               {page?.type === 'archived' ? (
-                <span css={tagStyle}>
-                  <span css={tagInlineStyles}>
-                    <icons.Archive />
-                  </span>
-                  <span css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}>
-                    Archive
-                  </span>
-                </span>
+                <FilterBubbles description="Archive" icon={<icons.Archive />} />
               ) : null}
             </span>
           </div>
@@ -507,22 +479,3 @@ function getDragLayerStyles(
     zIndex: '10',
   });
 }
-
-const tagStyle = css(p12Medium, {
-  border: `1px solid ${cssVar('strongerHighlightColor')}`,
-  padding: '2px 6px',
-  borderRadius: '4px',
-  display: 'flex',
-  gap: '4px',
-  alignItems: 'center',
-});
-
-const tagInlineStyles = css({
-  display: 'inline-flex',
-  minHeight: '12px',
-  minWidth: '12px',
-});
-
-const tagInlineTextAdjustmentForFont = css({
-  transform: 'translateY(1px)',
-});
