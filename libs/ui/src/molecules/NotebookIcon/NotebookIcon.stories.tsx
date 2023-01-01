@@ -1,6 +1,5 @@
 import { Meta, Story } from '@storybook/react';
-import { TColorStatus } from '../../atoms/ColorStatus/ColorStatus';
-import { AvailableSwatchColor, UserIconKey } from '../../utils';
+import { AvailableSwatchColor, TColorStatus, UserIconKey } from '../../utils';
 import { NotebookIcon } from './NotebookIcon';
 
 const args = {

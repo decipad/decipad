@@ -2,6 +2,7 @@ export * from './counter';
 export * from './dnd';
 export * from './heading';
 export * from './link';
+export * from './notebookStatus';
 export * from './props';
 export * from './results';
 export * from './routing';

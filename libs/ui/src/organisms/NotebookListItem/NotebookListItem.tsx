@@ -8,11 +8,6 @@ import { FC, useEffect, useState } from 'react';
 import { useDrag, useDragLayer, XYCoord } from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import { ColorStatusCircle, MenuItem, TriggerMenuItem } from '../../atoms';
-import {
-  AvailableColorStatus,
-  ColorStatusNames,
-  TColorStatus,
-} from '../../atoms/ColorStatus/ColorStatus';
 import * as icons from '../../icons';
 import { FilterBubbles, MenuList, NotebookIcon } from '../../molecules';
 import {
@@ -27,9 +22,12 @@ import { notebookList } from '../../styles';
 import { mainIconButtonStyles } from '../../styles/buttons';
 import {
   Anchor,
+  AvailableColorStatus,
   AvailableSwatchColor,
+  ColorStatusNames,
   DNDItemTypes,
   swatchesThemed,
+  TColorStatus,
   UserIconKey,
 } from '../../utils';
 import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';

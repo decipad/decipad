@@ -5,12 +5,10 @@ import {
   DashboardSidebarPlaceholder,
   NotebookListItem,
   NotebookListPlaceholder,
-  TopbarPlaceholder,
-} from '@decipad/ui';
-import {
   TColorKeys,
   TColorStatus,
-} from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
+  TopbarPlaceholder,
+} from '@decipad/ui';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
 import {

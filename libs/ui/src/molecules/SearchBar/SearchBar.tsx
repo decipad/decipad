@@ -10,12 +10,9 @@ import {
   withDefault,
 } from 'use-query-params';
 import { ColorStatusCircle, InputField, MenuItem } from '../../atoms';
-import {
-  AvailableColorStatus,
-  ColorStatusNames,
-} from '../../atoms/ColorStatus/ColorStatus';
 import * as icons from '../../icons';
 import { smallestDesktop } from '../../primitives';
+import { AvailableColorStatus, ColorStatusNames } from '../../utils';
 import { FilterBubbles } from '../FilterBubbles/FilterBubbles';
 import { MenuList } from '../MenuList/MenuList';
 

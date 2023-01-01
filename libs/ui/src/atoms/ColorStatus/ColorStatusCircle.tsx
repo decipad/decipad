@@ -1,6 +1,7 @@
 import { FC } from 'react';
 import { Dot } from '..';
-import { ColorStatusProps, statusColors } from './ColorStatus';
+import { statusColors } from '../../utils';
+import { ColorStatusProps } from './ColorStatus';
 
 export const ColorStatusCircle = ({
   name = 'draft',

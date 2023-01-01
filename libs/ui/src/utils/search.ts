@@ -1,6 +1,6 @@
 import Fuse from 'fuse.js';
 import searchQuery from 'search-query-parser';
-import { TColorKeys } from '../atoms/ColorStatus/ColorStatus';
+import { TColorKeys } from '.';
 
 const searchQueryOptions = {
   tokenize: true,
