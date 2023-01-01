@@ -1,21 +1,16 @@
-import {
-  notebooks,
-  useQueryParam,
-  useRouteParams,
-  workspaces,
-} from '@decipad/routing';
+import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
   Dashboard,
   DashboardSidebarPlaceholder,
-  initialQS,
-  keyQS,
   NotebookListItem,
   NotebookListPlaceholder,
-  NotebookQS,
   TopbarPlaceholder,
 } from '@decipad/ui';
-import { TColorStatus } from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
+import {
+  TColorKeys,
+  TColorStatus,
+} from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
 import {
@@ -93,9 +88,10 @@ const Workspace: FC = () => {
       `/${maybeWorkspaceFolder}`
     )) || { params: { sectionId: null } };
   const sectionId = params?.sectionId;
+  const isArchivePage = maybeWorkspaceFolder === 'archived';
   const { data: session } = useSession();
   const toast = useToast();
-  const [notebookQS] = useQueryParam<NotebookQS>(keyQS, initialQS);
+
   const [userSettings, setUserSettings] = useState(false);
 
   const [name, setName] = useState(session?.user.name || '');
@@ -146,13 +142,17 @@ const Workspace: FC = () => {
     [workspaceData?.workspaces, workspaceId]
   );
 
-  const pageInfo: ComponentProps<typeof NotebookListItem>['page'] = {
-    type: notebookQS.archived ? 'archive' : sectionId ? 'section' : 'workspace',
-    search: notebookQS,
-    sections: currentWorkspace?.sections || [],
-  };
+  const pageInfo: ComponentProps<typeof NotebookListItem>['page'] =
+    useMemo(() => {
+      return {
+        type: isArchivePage ? 'archived' : sectionId ? 'section' : 'workspace',
+        sections: currentWorkspace?.sections || [],
+      };
+    }, [isArchivePage, sectionId, currentWorkspace]);
 
-  const filterNotebooks = useMemo(() => filterPads(notebookQS), [notebookQS]);
+  const filterNotebooks = useMemo(() => {
+    return filterPads({ page: pageInfo.type });
+  }, [pageInfo]);
 
   const allSectionNotebooks = useMemo(
     () =>
@@ -314,17 +314,17 @@ const Workspace: FC = () => {
         }}
         onDelete={(id) => {
           const fn =
-            pageInfo.type === 'archive' ? finalDeleteNotebook : deleteNotebook;
+            pageInfo.type === 'archived' ? finalDeleteNotebook : deleteNotebook;
           return fn({ id }).catch((err) => {
             console.error(
               `Failed to ${
-                pageInfo.type === 'archive' ? 'delete' : 'archive'
+                pageInfo.type === 'archived' ? 'delete' : 'archive'
               } notebook. Error:`,
               err
             );
             toast(
               `Failed to ${
-                pageInfo.type === 'archive' ? 'delete' : 'archive'
+                pageInfo.type === 'archived' ? 'delete' : 'archive'
               } notebook`,
               'error'
             );
@@ -355,14 +355,25 @@ const Workspace: FC = () => {
               });
             });
         }}
-        onChangeStatus={(id, status: TColorStatus) => {
-          changeNotebookStatus({
-            id,
-            status,
-          }).catch((err) => {
-            console.error('Failed to change status. Error:', err);
+        onChangeStatus={(id, st: TColorStatus) => {
+          if (TColorKeys.includes(st)) {
+            changeNotebookStatus({
+              id,
+              status: st,
+            }).catch((err) => {
+              console.error('Failed to change status. Error:', err);
+              toast('Failed to change notebook status', 'error');
+            });
+          } else {
+            console.error(
+              `Bad status. Error: ${st} is not valid ${JSON.stringify(
+                TColorKeys,
+                null,
+                2
+              )}`
+            );
             toast('Failed to change notebook status', 'error');
-          });
+          }
         }}
         onImport={(source) =>
           importNotebook({ workspaceId, source }).catch((err) => {
@@ -403,6 +414,10 @@ const Workspace: FC = () => {
         >
           <Route
             path={currentWorkspaceRoute.section.templateWithQuery}
+            element={<></>}
+          />
+          <Route
+            path={currentWorkspaceRoute.archived.template}
             element={<></>}
           />
           <Route

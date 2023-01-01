@@ -17,6 +17,7 @@ export { EditableLiveDataCaption } from './EditableLiveDataCaption/EditableLiveD
 export { EditableTableCaption } from './EditableTableCaption/EditableTableCaption';
 export { EditorTitle } from './EditorTitle/EditorTitle';
 export { Expression } from './Expression/Expression';
+export { FilterBubbles } from './FilterBubbles/FilterBubbles';
 export { FloatingLink } from './FloatingLink/FloatingLink';
 export { FormulaTableData } from './FormulaTableData/FormulaTableData';
 export { HelpButton } from './HelpButton/HelpButton';
@@ -40,6 +41,7 @@ export { NotebookState } from './NotebookState/NotebookState';
 export { OrderedList } from './OrderedList/OrderedList';
 export { PotentialFormulaHighlight } from './PotentialFormulaHighlight/PotentialFormulaHighlight';
 export { RemoteAvatar } from './RemoteAvatar/RemoteAvatar';
+export { SearchBar } from './SearchBar/SearchBar';
 export { SignUpConditionsContent } from './SignupConditionsContent/SignupConditionsContent';
 export { SignUpContent } from './SignUpContent/SignUpContent';
 export { SyntaxErrorHighlight } from './SyntaxErrorHighlight/SyntaxErrorHighlight';

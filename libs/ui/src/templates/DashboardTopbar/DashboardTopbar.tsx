@@ -1,7 +1,10 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import { useParams } from 'react-router-dom';
 import { Button } from '../../atoms';
 import { Plus } from '../../icons';
+import { SearchBar } from '../../molecules';
 import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard, notebookList } from '../../styles';
 
@@ -16,6 +19,9 @@ export const DashboardTopbar = ({
 
   onPointerEnter,
 }: DashboardTopbarProps): ReturnType<React.FC> => {
+  const { '*': maybeWorkspaceFolder } = useParams();
+  const displaySearchBoxBorder =
+    isFlagEnabled('DASHBOARD_SEARCH') && maybeWorkspaceFolder === '';
   return (
     <div
       css={css({
@@ -24,8 +30,21 @@ export const DashboardTopbar = ({
         },
       })}
     >
-      <div css={dashboardTopbarWrapperStyles} onPointerEnter={onPointerEnter}>
-        <div css={leftStyles}></div>
+      <div
+        css={[
+          dashboardTopbarWrapperStyles,
+          displaySearchBoxBorder && {
+            borderBottom: `1px solid ${cssVar('borderColor')}`,
+            [smallScreenQuery]: {
+              borderBottom: 0,
+            },
+          },
+        ]}
+        onPointerEnter={onPointerEnter}
+      >
+        <div css={leftStyles}>
+          <SearchBar />
+        </div>
         <div css={rightStyles}>
           <Button
             type="primaryBrand"
@@ -76,6 +95,7 @@ const dashboardTopbarWrapperStyles = css({
 });
 const leftStyles = css({
   display: 'grid',
+  width: 'calc(100% - 180px)',
   alignItems: 'baseline',
   [smallScreenQuery]: {
     padding: '16px 16.5px',

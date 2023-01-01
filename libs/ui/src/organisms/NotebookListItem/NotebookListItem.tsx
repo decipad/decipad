@@ -14,7 +14,7 @@ import {
   TColorStatus,
 } from '../../atoms/ColorStatus/ColorStatus';
 import * as icons from '../../icons';
-import { MenuList, NotebookIcon } from '../../molecules';
+import { FilterBubbles, MenuList, NotebookIcon } from '../../molecules';
 import {
   cssVar,
   p12Medium,
@@ -29,15 +29,13 @@ import {
   Anchor,
   AvailableSwatchColor,
   DNDItemTypes,
-  NotebookQS,
   swatchesThemed,
   UserIconKey,
 } from '../../utils';
 import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
 
 type PageInfo = {
-  type: 'archive' | 'section' | 'workspace';
-  search: NotebookQS;
+  type: 'archived' | 'section' | 'workspace';
   sections: Section[];
 };
 
@@ -215,21 +213,13 @@ export const NotebookListItem = ({
                   open={statusOpen}
                   onChangeOpen={setStatusOpen}
                   trigger={
-                    <span css={tagStyle}>
-                      <span
-                        css={[
-                          tagInlineStyles,
-                          { transform: 'translateY(1px)' },
-                        ]}
-                      >
-                        <ColorStatusCircle name={feStatus} />
-                      </span>
-                      <span
-                        css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}
-                      >
-                        {ColorStatusNames[feStatus]}
-                      </span>
-                    </span>
+                    <div>
+                      <FilterBubbles
+                        description={ColorStatusNames[feStatus]}
+                        iconStyles={css({ transform: 'translateY(1px)' })}
+                        icon={<ColorStatusCircle name={feStatus} />}
+                      />
+                    </div>
                   }
                 >
                   {AvailableColorStatus.map((label) => (
@@ -250,36 +240,18 @@ export const NotebookListItem = ({
               ) : null}
 
               {isPublic ? (
-                <span css={tagStyle}>
-                  <span css={tagInlineStyles}>
-                    <icons.Globe />
-                  </span>
-                  <span css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}>
-                    Published
-                  </span>
-                </span>
+                <FilterBubbles description="Published" icon={<icons.Globe />} />
               ) : null}
 
               {section?.name ? (
-                <span css={tagStyle}>
-                  <span css={tagInlineStyles}>
-                    <icons.Folder />
-                  </span>
-                  <span css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}>
-                    {section.name}
-                  </span>
-                </span>
+                <FilterBubbles
+                  description={section.name}
+                  icon={<icons.Folder />}
+                />
               ) : null}
 
-              {page?.type === 'archive' ? (
-                <span css={tagStyle}>
-                  <span css={tagInlineStyles}>
-                    <icons.Archive />
-                  </span>
-                  <span css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}>
-                    Archive
-                  </span>
-                </span>
+              {page?.type === 'archived' ? (
+                <FilterBubbles description="Archive" icon={<icons.Archive />} />
               ) : null}
             </span>
           </div>
@@ -347,7 +319,7 @@ export const NotebookListItem = ({
               >
                 Download
               </MenuItem>
-              {page?.type === 'archive' ? (
+              {page?.type === 'archived' ? (
                 <MenuItem
                   icon={<icons.FolderOpen />}
                   onSelect={() => {
@@ -360,14 +332,18 @@ export const NotebookListItem = ({
               ) : null}
               <MenuItem
                 icon={
-                  page?.type === 'archive' ? <icons.Trash /> : <icons.Archive />
+                  page?.type === 'archived' ? (
+                    <icons.Trash />
+                  ) : (
+                    <icons.Archive />
+                  )
                 }
                 onSelect={() => {
                   onDelete();
                   toggleActionsOpen();
                 }}
               >
-                {page?.type === 'archive' ? 'Delete' : 'Archive'}
+                {page?.type === 'archived' ? 'Delete' : 'Archive'}
               </MenuItem>
 
               {creationDate && (
@@ -505,22 +481,3 @@ function getDragLayerStyles(
     zIndex: '10',
   });
 }
-
-const tagStyle = css(p12Medium, {
-  border: `1px solid ${cssVar('strongerHighlightColor')}`,
-  padding: '2px 6px',
-  borderRadius: '4px',
-  display: 'flex',
-  gap: '4px',
-  alignItems: 'center',
-});
-
-const tagInlineStyles = css({
-  display: 'inline-flex',
-  minHeight: '12px',
-  minWidth: '12px',
-});
-
-const tagInlineTextAdjustmentForFont = css({
-  transform: 'translateY(1px)',
-});

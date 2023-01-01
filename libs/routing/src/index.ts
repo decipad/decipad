@@ -5,7 +5,6 @@
 export { default as workspaces } from './workspaces';
 export { default as notebooks } from './notebooks';
 export { default as playground } from './playground';
-export { useQueryParam } from './shared/use-query-param';
 
 // server side routes
 
