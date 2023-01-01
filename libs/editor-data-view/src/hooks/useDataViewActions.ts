@@ -6,13 +6,16 @@ import {
   DataViewHeader,
   DataViewHeaderRowElement,
 } from '@decipad/editor-types';
-import { useElementMutatorCallback, withPath } from '@decipad/editor-utils';
+import {
+  useElementMutatorCallback,
+  withPath,
+  insertNodes,
+} from '@decipad/editor-utils';
 import { useCallback, useMemo } from 'react';
 import {
   deleteText,
   findNodePath,
   getNode,
-  insertNodes,
   isText,
   setNodes,
   withoutNormalizing,
@@ -25,11 +28,7 @@ import { nanoid } from 'nanoid';
 import { dequal } from 'dequal';
 import { Observable, Subject } from 'rxjs';
 import { Path } from 'slate';
-
-interface Column {
-  name: string;
-  type: SerializedType;
-}
+import { Column } from '../types';
 
 export interface TableActions {
   onDelete: () => void;
@@ -57,12 +56,6 @@ export const useDataViewActions = (
     [editor, element]
   );
 
-  const onVariableNameChange = useElementMutatorCallback(
-    editor,
-    element,
-    'varName'
-  );
-
   const setDataColumns = useCallback(
     (columns: Column[]) => {
       const headerRow: DataViewHeaderRowElement | null = element.children[1];
@@ -78,8 +71,10 @@ export const useDataViewActions = (
           return;
         }
         for (const existingColumn of existingColumns) {
-          const matchingDataColumn = columns.find(
-            (column) => column.name === existingColumn.name
+          const matchingDataColumn = columns.find((column) =>
+            column.blockId != null
+              ? column.blockId === existingColumn.name
+              : column.name === existingColumn.name
           );
           const columnPath = findNodePath(editor, existingColumn);
           // remove columns not present
@@ -103,6 +98,16 @@ export const useDataViewActions = (
       });
     },
     [editor, element.children]
+  );
+
+  const setVarName = useElementMutatorCallback(editor, element, 'varName');
+
+  const onVariableNameChange = useCallback(
+    (varName: string) => {
+      setDataColumns([]);
+      setVarName(varName);
+    },
+    [setDataColumns, setVarName]
   );
 
   const onMoveColumn = useCallback(
