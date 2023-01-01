@@ -148,7 +148,13 @@ export const SearchBar = (): ReturnType<FC> => {
               icon={<ColorStatusCircle name={label} />}
               onSelect={() => {
                 const statusCopy = status.slice();
-                statusCopy.push(label);
+                const i = statusCopy.indexOf(label);
+                if (i > -1) {
+                  statusCopy.splice(i, 1);
+                } else {
+                  statusCopy.push(label);
+                }
+
                 setStatus(statusCopy);
                 setStatusOpen(!statusOpen);
               }}
