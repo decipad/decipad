@@ -34,7 +34,10 @@ export const DashboardTopbar = ({
         css={[
           dashboardTopbarWrapperStyles,
           displaySearchBoxBorder && {
-            borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
+            borderBottom: `1px solid ${cssVar('borderColor')}`,
+            [smallScreenQuery]: {
+              borderBottom: 0,
+            },
           },
         ]}
         onPointerEnter={onPointerEnter}
@@ -92,6 +95,7 @@ const dashboardTopbarWrapperStyles = css({
 });
 const leftStyles = css({
   display: 'grid',
+  width: 'calc(100% - 180px)',
   alignItems: 'baseline',
   [smallScreenQuery]: {
     padding: '16px 16.5px',

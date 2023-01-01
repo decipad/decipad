@@ -213,11 +213,13 @@ export const NotebookListItem = ({
                   open={statusOpen}
                   onChangeOpen={setStatusOpen}
                   trigger={
-                    <FilterBubbles
-                      description={ColorStatusNames[feStatus]}
-                      iconStyles={css({ transform: 'translateY(1px)' })}
-                      icon={<ColorStatusCircle name={feStatus} />}
-                    />
+                    <div>
+                      <FilterBubbles
+                        description={ColorStatusNames[feStatus]}
+                        iconStyles={css({ transform: 'translateY(1px)' })}
+                        icon={<ColorStatusCircle name={feStatus} />}
+                      />
+                    </div>
                   }
                 >
                   {AvailableColorStatus.map((label) => (

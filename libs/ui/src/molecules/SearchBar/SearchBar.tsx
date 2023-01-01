@@ -1,6 +1,7 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
-import { FC, useMemo } from 'react';
+import { capitalize } from 'lodash';
+import { FC, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   ArrayParam,
@@ -8,9 +9,15 @@ import {
   useQueryParam,
   withDefault,
 } from 'use-query-params';
-import { InputField } from '../../atoms';
-import { AvailableColorStatus } from '../../atoms/ColorStatus/ColorStatus';
+import { ColorStatusCircle, InputField, MenuItem } from '../../atoms';
+import {
+  AvailableColorStatus,
+  ColorStatusNames,
+} from '../../atoms/ColorStatus/ColorStatus';
 import * as icons from '../../icons';
+import { smallestDesktop } from '../../primitives';
+import { FilterBubbles } from '../FilterBubbles/FilterBubbles';
+import { MenuList } from '../MenuList/MenuList';
 
 export const SearchBar = (): ReturnType<FC> => {
   const [search, setSearch] = useQueryParam(
@@ -25,14 +32,8 @@ export const SearchBar = (): ReturnType<FC> => {
     'visibility',
     withDefault(StringParam, '')
   );
-
-  function handleChange(event: React.ChangeEvent<HTMLFormElement>) {
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-
-    setStatus(formData.getAll('status') as string[]);
-    setVisibility(formData.get('visibility') as string);
-  }
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [visibilityOpen, setVisibilityOpen] = useState(false);
 
   const { '*': maybeWorkspaceFolder } = useParams();
   const displaySearchBox =
@@ -47,48 +48,120 @@ export const SearchBar = (): ReturnType<FC> => {
   }
   return (
     <div css={searchBarStyles}>
-      <span css={{ height: '18px', width: '18px' }}>
-        <icons.Search />
-      </span>
-      <span>
-        <InputField
-          type="search"
-          placeholder="Search for notebooks, e.g. Cashflow review status:draft section:personal"
-          value={search}
-          onChange={setSearch}
-        />
-      </span>
-      <form onChange={handleChange}>
-        <label>
-          <input
-            defaultChecked={visibility === 'public'}
-            type="radio"
-            name="visibility"
-            value="public"
+      <div css={css({ display: 'flex', gap: 12, width: 'calc(100% - 300px)' })}>
+        <span css={{ height: '18px', width: '18px' }}>
+          <icons.Search />
+        </span>
+        <span css={css({ width: '100%' })}>
+          <InputField
+            type="search"
+            placeholder="Search for notebooks, e.g. sales -qbr"
+            value={search}
+            onChange={setSearch}
           />
-          Public
-        </label>
-        <label>
-          <input
-            defaultChecked={visibility === 'private'}
-            type="radio"
-            name="visibility"
-            value="private"
-          />
-          Private
-        </label>
-        {AvailableColorStatus.map((label, i) => (
-          <label key={`searchBox-Status-${i}`}>
-            <input
-              defaultChecked={noNulls.includes(label)}
-              type="checkbox"
-              name="status"
-              value={label}
-            />
-            {label}
-          </label>
-        ))}
-      </form>
+        </span>
+      </div>
+      <div css={css({ display: 'inline-flex', gap: 8 })}>
+        <MenuList
+          root
+          dropdown
+          align="start"
+          side="bottom"
+          sideOffset={10}
+          open={visibilityOpen}
+          onChangeOpen={setVisibilityOpen}
+          trigger={
+            <div>
+              <FilterBubbles
+                description={
+                  visibility === ''
+                    ? 'Filter by visibility'
+                    : capitalize(visibility)
+                }
+                icon={<icons.Caret variant="down" />}
+              />
+            </div>
+          }
+        >
+          <MenuItem
+            key={'clear-status'}
+            icon={<icons.Close />}
+            onSelect={() => {
+              setVisibility('');
+              setVisibilityOpen(!visibilityOpen);
+            }}
+          >
+            <span>Clear</span>
+          </MenuItem>
+          <MenuItem
+            icon={<icons.Globe />}
+            onSelect={() => {
+              setVisibility('public');
+              setVisibilityOpen(!visibilityOpen);
+            }}
+            selected={visibility === 'public'}
+          >
+            <span>Public</span>
+          </MenuItem>
+          <MenuItem
+            icon={<icons.Hide />}
+            onSelect={() => {
+              setVisibility('private');
+              setVisibilityOpen(!visibilityOpen);
+            }}
+            selected={visibility === 'private'}
+          >
+            <span>Private</span>
+          </MenuItem>
+        </MenuList>
+        <MenuList
+          root
+          dropdown
+          align="start"
+          side="bottom"
+          sideOffset={10}
+          open={statusOpen}
+          onChangeOpen={setStatusOpen}
+          trigger={
+            <div>
+              <FilterBubbles
+                description={
+                  noNulls.length > 0
+                    ? noNulls.map((s) => capitalize(s)).join(', ')
+                    : 'Filter by status'
+                }
+                icon={<icons.Caret variant="down" />}
+              />
+            </div>
+          }
+        >
+          <MenuItem
+            key={'clear-status'}
+            icon={<icons.Close />}
+            onSelect={() => {
+              setStatus([]);
+              setStatusOpen(!statusOpen);
+            }}
+          >
+            <span>Clear</span>
+          </MenuItem>
+          {AvailableColorStatus.map((label) => (
+            <MenuItem
+              key={label}
+              icon={<ColorStatusCircle name={label} />}
+              onSelect={() => {
+                const statusCopy = status.slice();
+                statusCopy.push(label);
+                setStatus(statusCopy);
+                setStatusOpen(!statusOpen);
+              }}
+              selected={noNulls.includes(label)}
+            >
+              <span>{ColorStatusNames[label]}</span>
+            </MenuItem>
+          ))}
+        </MenuList>
+      </div>
     </div>
   );
 };
@@ -100,6 +173,9 @@ const searchBarStyles = css({
   flexWrap: 'nowrap',
   alignItems: 'center',
   alignContent: 'center',
-  justifyContent: 'center',
+  justifyContent: 'space-between',
   height: '100%',
+  [`@media (max-width: ${smallestDesktop.landscape.width}px)`]: {
+    display: 'none',
+  },
 });

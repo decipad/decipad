@@ -29,15 +29,18 @@ const tagStyle = css(p12Medium, {
   borderRadius: '4px',
   display: 'flex',
   gap: '4px',
+  maxWidth: 125,
   alignItems: 'center',
 });
 
 const tagInlineStyles = css({
-  display: 'inline-flex',
   minHeight: '12px',
   minWidth: '12px',
 });
 
 const tagInlineTextAdjustmentForFont = css({
   transform: 'translateY(1px)',
+  whiteSpace: 'nowrap',
+  textOverflow: 'ellipsis',
+  overflow: 'hidden',
 });
