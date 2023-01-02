@@ -1,3 +1,10 @@
+import { Computer } from '@decipad/computer';
+import {
+  ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_SMART_REF,
+} from '@decipad/editor-types';
+import { isElementOfType } from '@decipad/editor-utils';
 import {
   deleteText,
   getChildren,
@@ -5,11 +12,8 @@ import {
   getParentNode,
   moveSelection,
 } from '@udecode/plate';
-import { ELEMENT_CODE_LINE, ELEMENT_SMART_REF } from '@decipad/editor-types';
 import { Path, Range } from 'slate';
-import { isElementOfType } from '@decipad/editor-utils';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
-import { Computer } from '@decipad/computer';
 
 const pairs = [
   { start: '{', end: '}' },
@@ -32,7 +36,10 @@ export const createAutoPairsPlugin = (computer: Computer) =>
         if (parentEntry) {
           const [node] = parentEntry;
 
-          if (isElementOfType(node, ELEMENT_CODE_LINE)) {
+          if (
+            isElementOfType(node, ELEMENT_CODE_LINE) ||
+            isElementOfType(node, ELEMENT_CODE_LINE_V2_CODE)
+          ) {
             let cursorOffset = cursor.offset;
             cursorOffset =
               getChildren(parentEntry)
@@ -43,8 +50,8 @@ export const createAutoPairsPlugin = (computer: Computer) =>
                   (acc, [n]) =>
                     isElementOfType(n, ELEMENT_SMART_REF)
                       ? acc +
-                      (computer.getDefinedSymbolInBlock(n.blockId) || '')
-                        .length
+                        (computer.getSymbolDefinedInBlock(n.blockId) || '')
+                          .length
                       : acc + getNodeString(n).length,
                   0
                 ) + cursorOffset;
@@ -54,7 +61,7 @@ export const createAutoPairsPlugin = (computer: Computer) =>
             const nodeText = getChildren(parentEntry).reduce(
               (acc, [n]) =>
                 isElementOfType(n, ELEMENT_SMART_REF)
-                  ? acc + (computer.getDefinedSymbolInBlock(n.blockId) || '')
+                  ? acc + (computer.getSymbolDefinedInBlock(n.blockId) || '')
                   : acc + getNodeString(n),
               ''
             );
