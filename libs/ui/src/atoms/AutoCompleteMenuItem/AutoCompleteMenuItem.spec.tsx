@@ -1,3 +1,4 @@
+/* eslint-disable jest/no-disabled-tests */
 import { applyCssVars, findParentWithStyle } from '@decipad/dom-test-utils';
 import { mockConsoleWarn } from '@decipad/testutils';
 import { render, screen } from '@testing-library/react';

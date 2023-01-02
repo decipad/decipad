@@ -1,3 +1,4 @@
+/* eslint-disable jest/no-disabled-tests */
 import { render, screen } from '@testing-library/react';
 import { NotebookListHeader } from './NotebookListHeader';
 
