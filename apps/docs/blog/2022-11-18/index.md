@@ -6,6 +6,9 @@ hide_table_of_contents: true
 ---
 
 import {Stars, Hammer, FancyTitle} from '@site/src/components/FancyTitle';
+import {ReleasePost} from '@site/src/components/ReleasePost';
+
+<ReleasePost>
 
 ### <FancyTitle icon={Stars}>New Features</FancyTitle>
 
@@ -33,3 +36,5 @@ import {Stars, Hammer, FancyTitle} from '@site/src/components/FancyTitle';
 - More contrast on inline number colors.
 - Result widgets display correct variable names.
 - Result widget autocomplete display all available variables.
+
+</ReleasePost>

@@ -6,6 +6,9 @@ hide_table_of_contents: true
 ---
 
 import {Stars, Hammer, FancyTitle} from '@site/src/components/FancyTitle';
+import {ReleasePost} from '@site/src/components/ReleasePost';
+
+<ReleasePost>
 
 ### <FancyTitle icon={Stars}>New Features</FancyTitle>
 
@@ -30,3 +33,5 @@ We’ve introduced a **catalog that showcases all numbers you’ve defined in yo
 - When you create calculations with dates, these will keep your original units. (Calculations using days will have a result in days, for example)
 - We fixed an issue where images on public notebooks could be deleted by users with read-only access.
 - We fixed an issue where tables wouldn’t scroll all the way to the left.
+
+</ReleasePost>
