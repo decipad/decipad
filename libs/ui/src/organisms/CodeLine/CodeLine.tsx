@@ -1,7 +1,6 @@
 import { Result } from '@decipad/computer';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import React, { ComponentProps, ReactNode, useCallback, useState } from 'react';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
@@ -18,13 +17,12 @@ import {
 import { codeBlock } from '../../styles';
 import { CodeResultProps } from '../../types';
 import { isTabularType } from '../../utils';
-import { DrawingPin } from '../../icons';
-import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
+import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 const { lineHeight } = codeBlock;
 
 const highlightedLineStyles = {
-  borderColor: cssVar('strongerHighlightColor'),
+  borderColor: cssVar('borderHighlightColor'),
 };
 
 const codeLineStyles = (
@@ -35,7 +33,7 @@ const codeLineStyles = (
   css({
     ...(variant === 'standalone'
       ? {
-          border: `1px solid ${cssVar('strongHighlightColor')}`,
+          border: `1px solid ${cssVar('borderColor')}`,
 
           backgroundColor: cssVar('highlightColor'),
           padding: '6px 12px',
@@ -128,25 +126,13 @@ const inlineResultStyles = css(p14Regular, {
   padding: '2px 8px',
 
   backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '8px',
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
   [smallScreenQuery]: {
     width: '100%',
   },
-});
-
-const pinButtonStyles = css({
-  position: 'absolute',
-  top: '8px',
-  left: '-1.5rem',
-
-  width: '1.5rem',
-  height: '1.5rem',
-  display: 'inline-block',
-
-  cursor: 'pointer',
 });
 
 const expandedResultStyles = css(p14Medium, {
@@ -181,9 +167,6 @@ interface CodeLineProps {
   readonly result?: Result.Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
   readonly isEmpty?: boolean;
-  readonly isEditable?: boolean;
-  readonly isUnpinned?: boolean;
-  readonly onPinButtonClick?: () => void;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
   readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
   readonly onClickedResult?: (arg0: Result.Result) => void;
@@ -199,9 +182,6 @@ export const CodeLine = ({
   placeholder,
   syntaxError,
   isEmpty = false,
-  isEditable = true,
-  isUnpinned,
-  onPinButtonClick,
   onDragStartInlineResult,
   onDragStartCell,
   onClickedResult,
@@ -221,12 +201,6 @@ export const CodeLine = ({
     freshResult.errored === true
   );
 
-  const pinIcon = isFlagEnabled('SHADOW_CODE_LINES') ? (
-    <span css={pinButtonStyles} onClick={onPinButtonClick}>
-      <DrawingPin isOutline={isUnpinned} />
-    </span>
-  ) : null;
-
   return (
     <div
       css={[
@@ -235,10 +209,7 @@ export const CodeLine = ({
       ]}
       spellCheck={false}
     >
-      {pinIcon}
-      <code css={codeStyles} contentEditable={isEditable ? undefined : false}>
-        {children}
-      </code>
+      <code css={codeStyles}>{children}</code>
       {placeholder && isEmpty && (
         <span css={placeholderStyles} contentEditable={false}>
           {placeholder}
@@ -277,7 +248,7 @@ function PotentiallyExpandedResult({
   CodeLineProps,
   'result' | 'syntaxError' | 'onDragStartCell' | 'onClickedResult'
 >): { inline?: ReactNode; expanded?: ReactNode; errored?: boolean } {
-  const onOutputClick = useMouseEventNoEffect(
+  const onOutputClick = useEventNoEffect(
     useCallback(() => {
       if (onClickedResult && result) {
         onClickedResult(result);

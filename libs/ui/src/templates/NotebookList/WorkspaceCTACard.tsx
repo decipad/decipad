@@ -1,17 +1,23 @@
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Button } from '../../atoms';
 import { Close } from '../../icons';
-import { cssVar, grey100, p18Medium } from '../../primitives';
+import { cssVar, p18Medium } from '../../primitives';
 import { dashboard } from '../../styles';
-import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
+import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import backgroundDark from './dashboard-cta-card-dark.png';
 import backgroundPublish from './dashboard-cta-card-publish.png';
+
 import background from './dashboard-cta-card.png';
 
 const workspaceCTAScreenQuery = `@media (max-width: 1000px)`;
 
-const workspaceCTACardSuperWrapperStyles = (variant: boolean) =>
+const workspaceCTACardSuperWrapperStyles = (
+  variant: boolean,
+  darkTheme: boolean
+) =>
   css({
     marginBottom: '2rem',
     borderRadius: '12px',
@@ -20,8 +26,10 @@ const workspaceCTACardSuperWrapperStyles = (variant: boolean) =>
 
     position: 'relative',
 
-    backgroundColor: grey100.rgb,
-    backgroundImage: `url(${variant ? backgroundPublish : background})`,
+    backgroundColor: cssVar('highlightColor'),
+    backgroundImage: `url(${
+      variant ? backgroundPublish : darkTheme ? backgroundDark : background
+    })`,
     backgroundPosition: 'right 0px bottom',
     backgroundSize: '1057px 210px',
     backgroundRepeat: 'no-repeat',
@@ -64,9 +72,11 @@ const WorkspaceCTACard: FC<WorkspaceCTACardProps> = ({
   onCreateNewNotebook,
   variant = false,
 }) => {
-  const onDismissClick = useMouseEventNoEffect(onDismiss);
+  const onDismissClick = useEventNoEffect(onDismiss);
+  const [darkTheme] = useThemeFromStore();
+
   return (
-    <div css={workspaceCTACardSuperWrapperStyles(variant)}>
+    <div css={workspaceCTACardSuperWrapperStyles(variant, darkTheme)}>
       {canDismiss ? (
         <div css={dismissWrapperStyles} onClick={onDismissClick}>
           <Close />
@@ -85,7 +95,7 @@ const WorkspaceCTACard: FC<WorkspaceCTACardProps> = ({
           </p>
         ) : null}
         <div css={{ display: 'inline-flex', gap: '8px' }}>
-          <Button type="primaryBrand" onClick={onCreateNewNotebook}>
+          <Button type="primary" onClick={onCreateNewNotebook}>
             Start with new notebook
           </Button>
           <Button type="secondary" href={docs({}).page({ name: 'gallery' }).$}>

@@ -13,8 +13,8 @@ import {
   SliderElement,
 } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
-import { insertNodes, removeNodes, setNodes } from '@udecode/plate';
-import { isElementOfType } from '@decipad/editor-utils';
+import { removeNodes, setNodes } from '@udecode/plate';
+import { insertNodes, isElementOfType } from '@decipad/editor-utils';
 
 const allowableVariant = new Set([
   'expression',
@@ -82,6 +82,30 @@ const normalize =
       return true;
     }
 
+    // Dropdown options used to just be an array of strings.
+    // So we have to normalize them to be the objects they are now.
+    if (node.children[1].type === ELEMENT_DROPDOWN) {
+      const newOptions: Array<{ id: string; value: string }> = [];
+      let changed = false;
+      for (const op of node.children[1].options) {
+        if (typeof op === 'string') {
+          newOptions.push({
+            id: nanoid(),
+            value: op as string, // Safe casting, they used to be strings.
+          });
+          changed = true;
+          continue;
+        }
+        newOptions.push(op);
+      }
+      if (changed) {
+        setNodes(editor, { options: newOptions } as Partial<MyNode>, {
+          at: [...path, 1],
+        });
+        return true;
+      }
+    }
+
     if (node.variant === 'slider') {
       if (node.children.length < 3) {
         insertNodes<SliderElement>(
@@ -110,8 +134,13 @@ const normalize =
 
     const num = node.variant === 'slider' ? 3 : 2;
     if (node.children.length > num) {
-      removeNodes(editor, {
-        at: [...path, node.children.length - 1],
+      // HACK: This particular removal seems to always happen concurrently during a re-render that
+      // will then fail to get the node and break the app. Using a timeout fixes it. Unfortunately
+      // it cannot fix my pride.
+      setTimeout(() => {
+        removeNodes(editor, {
+          at: [...path, node.children.length - 1],
+        });
       });
     }
 

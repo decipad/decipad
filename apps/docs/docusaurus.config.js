@@ -1,7 +1,21 @@
 const lightCodeTheme = require('prism-react-renderer/themes/github').default;
 const darkCodeTheme = require('prism-react-renderer/themes/dracula').default;
 
-const plugins = [];
+const plugins = [
+  [
+    './plugins/blog-plugin.js',
+    {
+      showReadingTime: false,
+      routeBasePath: '/releases',
+      blogSidebarCount: 'ALL',
+      postsPerPage: 5,
+      blogTitle: 'Decipad Releases',
+      blogSidebarTitle: 'Recent Releases',
+      blogDescription: 'Decipad Releases',
+      /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
+    },
+  ],
+];
 
 // Reverse the sidebar items ordering (including nested category items)
 function removeAcceptanceTests(items) {
@@ -58,10 +72,7 @@ const config = {
             return removeAcceptanceTests(sidebarItems);
           },
         },
-        blog: {
-          showReadingTime: true,
-          /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
-        },
+        blog: false,
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
@@ -69,10 +80,9 @@ const config = {
     ],
   ],
 
-  plugins,
-
   themes: ['./src/lib/deci-language-live-codeblock'],
 
+  plugins: plugins,
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
@@ -105,10 +115,14 @@ const config = {
             label: 'Gallery',
           },
           {
-            type: 'doc',
-            docId: 'help-and-support',
+            to: 'help',
             position: 'left',
             label: 'Support',
+          },
+          {
+            to: 'releases',
+            position: 'left',
+            label: 'Releases',
           },
         ],
       },

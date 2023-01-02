@@ -1,10 +1,36 @@
-import { FC, useEffect, useState } from 'react';
+import { FC, useEffect, useMemo, useState } from 'react';
 import { SmartCell as UISmartCell } from '@decipad/ui';
 import { useComputer } from '@decipad/react-contexts';
-import { Result } from '@decipad/computer';
-import { EMPTY } from 'rxjs';
-import { SmartProps } from '../DataViewDataLayout';
+import { Result, SerializedType } from '@decipad/computer';
+import { debounceTime, EMPTY } from 'rxjs';
+import { css } from '@emotion/react';
+import { textify } from '@decipad/parse';
 import { maybeAggregate } from '../../utils/maybeAggregate';
+import { AggregationKind, PreviousColumns } from '../../types';
+
+const DEBOUNCE_RESULT_MS = 500;
+
+const emptyCellStyles = css({
+  borderBottom: 0,
+});
+
+interface SmartProps {
+  tableName: string;
+  column: {
+    type: SerializedType;
+    value: Result.ColumnLike<Result.Comparable>;
+    name: string;
+  };
+  columnIndex?: number;
+  aggregationType: AggregationKind | undefined;
+  rowSpan?: number;
+  colSpan?: number;
+  onHover: (hover: boolean) => void;
+  hover: boolean;
+  previousColumns: PreviousColumns;
+  alignRight?: boolean;
+  global?: boolean;
+}
 
 export const SmartCell: FC<SmartProps> = ({
   column,
@@ -15,43 +41,54 @@ export const SmartCell: FC<SmartProps> = ({
   onHover,
   hover,
   alignRight,
-  subproperties,
+  previousColumns,
+  global = false,
 }: SmartProps) => {
   const computer = useComputer();
   const [result, setResult] = useState<Result.Result | null>(null);
 
-  const expressionFilter = subproperties
-    .slice()
-    .reverse()
-    .reduce((previous, current) => {
-      const escapedValue =
-        typeof current.value === 'string'
-          ? JSON.stringify(current.value)
-          : current.value;
-      return previous === ``
-        ? `filter(${tableName}, ${tableName}.${current.name} == ${escapedValue})`
-        : `filter(${previous}, ${previous}.${current.name} == ${escapedValue})`;
-    }, ``);
+  const expressionFilter = useMemo(() => {
+    return (
+      (column &&
+        previousColumns.reduce((previous, current) => {
+          const escapedValue = textify({
+            type: current.type,
+            value: current.value as Result.Result['value'],
+          });
+          return previous === ``
+            ? `filter(${tableName}, ${tableName}.${current.name} == ${escapedValue})`
+            : `filter(${previous}, ${previous}.${current.name} == ${escapedValue})`;
+        }, '')) ||
+      tableName
+    );
+  }, [column, previousColumns, tableName]);
 
-  const expression = maybeAggregate(
-    `${expressionFilter}.${column.name}`,
-    column.type.kind,
-    aggregationType
-  );
+  const expression = useMemo(() => {
+    return (
+      column &&
+      expressionFilter &&
+      maybeAggregate(
+        `${expressionFilter}.${column.name}`,
+        column.type,
+        aggregationType
+      )
+    );
+  }, [aggregationType, column, expressionFilter]);
 
   useEffect(() => {
     const sub = (
       (typeof expression === 'string' &&
-        computer.expressionResultFromText$(expression)) ||
+        expression &&
+        computer
+          .expressionResultFromText$(expression)
+          .pipe(debounceTime(DEBOUNCE_RESULT_MS))) ||
       EMPTY
-    ).subscribe((r) => {
-      setResult(r);
-    });
+    ).subscribe(setResult);
     return () => sub.unsubscribe();
   }, [computer, expression]);
 
-  return result === null || aggregationType === undefined ? (
-    <td />
+  return result == null || aggregationType == null ? (
+    <td css={emptyCellStyles} />
   ) : (
     <UISmartCell
       aggregationType={aggregationType}
@@ -61,6 +98,7 @@ export const SmartCell: FC<SmartProps> = ({
       onHover={onHover}
       hover={hover}
       alignRight={alignRight}
+      global={global}
     ></UISmartCell>
   );
 };

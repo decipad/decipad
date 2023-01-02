@@ -3,15 +3,16 @@ import {
   STATEMENT_SEP_TOKEN_TYPE,
   tokenize,
 } from '@decipad/computer';
+import { getDefined } from '@decipad/utils';
 import {
-  ELEMENT_CODE_LINE,
   getBlockAbove,
   getChildren,
   getNodeString,
   isElement,
 } from '@udecode/plate';
 import {
-  CodeLineElement,
+  ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_CODE_LINE,
   ELEMENT_SMART_REF,
   MyEditor,
   MyNodeEntry,
@@ -30,9 +31,14 @@ export const filterStatementSeparator =
       return false;
     }
 
-    const codeLineEntry = getBlockAbove<CodeLineElement>(editor, {
-      match: (n) => isElement(n) && n.type === ELEMENT_CODE_LINE,
-    })!;
+    const codeLineEntry = getDefined(
+      getBlockAbove(editor, {
+        match: (n) =>
+          isElement(n) &&
+          (n.type === ELEMENT_CODE_LINE ||
+            n.type === ELEMENT_CODE_LINE_V2_CODE),
+      })
+    );
 
     // if there are smart refs in this code line we need to get text from all code line children, and adjust the cursortStart
     const children = getChildren(codeLineEntry);
@@ -40,7 +46,7 @@ export const filterStatementSeparator =
     const nText = children.reduce(
       (acc, [n]) =>
         isElement(n) && n.type === ELEMENT_SMART_REF
-          ? acc + (computer.getDefinedSymbolInBlock(n.blockId) || '')
+          ? acc + (computer.getSymbolDefinedInBlock(n.blockId) || '')
           : acc + getNodeString(n),
       ''
     );
@@ -53,7 +59,7 @@ export const filterStatementSeparator =
         .reduce(
           (acc, [n]) =>
             isElement(n) && n.type === ELEMENT_SMART_REF
-              ? acc + (computer.getDefinedSymbolInBlock(n.blockId) || '').length
+              ? acc + (computer.getSymbolDefinedInBlock(n.blockId) || '').length
               : acc + getNodeString(n).length,
           0
         ) + cursorStart;

@@ -57,13 +57,15 @@ export const PlotBlock = ({
           variant="heading"
         />
       </div>
-      {!readOnly && <PlotParams {...plotParams} />}
-      {errorMessage && <ErrorMessage message={errorMessage} />}
-      {result && (
-        <output css={plotStyles}>
-          <PlotResult {...result} />
-        </output>
-      )}
+      <>
+        {!readOnly && <PlotParams {...plotParams} />}
+        {errorMessage && <ErrorMessage message={errorMessage} />}
+        {result && (
+          <output css={plotStyles}>
+            <PlotResult {...result} />
+          </output>
+        )}
+      </>
     </section>
   );
 };

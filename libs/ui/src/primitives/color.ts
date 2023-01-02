@@ -87,8 +87,8 @@ export const purple400 = color(143, 135, 251);
 export const purple500 = color(115, 105, 250);
 export const purple600 = color(92, 84, 200);
 export const purple700 = color(69, 63, 150);
-export const purple800 = color(46, 42, 100);
-export const purple900 = color(23, 21, 50);
+export const purple800 = color(41, 40, 58);
+export const purple900 = color(27, 26, 40);
 
 //
 // blue
@@ -172,6 +172,17 @@ export const sulu900 = color(59, 97, 2);
 export const pink200 = color(251, 218, 225);
 export const pink700 = color(145, 102, 111);
 export const pink900 = color(78, 45, 52);
+
+//
+// dark shades
+//
+export const dark100 = color(242, 241, 248);
+export const dark200 = color(229, 228, 241);
+export const dark300 = color(198, 197, 221);
+export const dark400 = color(155, 154, 172);
+export const dark500 = color(106, 104, 133);
+export const dark600 = color(41, 40, 58);
+export const dark700 = color(27, 26, 40);
 
 //
 // perfume

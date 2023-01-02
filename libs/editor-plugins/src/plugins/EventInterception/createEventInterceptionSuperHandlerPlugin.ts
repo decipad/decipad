@@ -13,6 +13,7 @@ import { findClosestBlockOrColumn } from './findClosestBlockOrColumn';
  * Prevents default slate/browser weird behavior through allowing to intercept events.
  * Interceptor functions are registered with `createEventInterceptorPluginFactory`
  *
+ * Currently the interceptor by default cancels: Backspace, Delete and Enter.
  * This plugin must be the first in the chain, because it has to be the first to see user events.
  */
 export const createEventInterceptionSuperHandlerPlugin = (): MyPlatePlugin => {
@@ -47,10 +48,15 @@ export const createEventInterceptionSuperHandlerPlugin = (): MyPlatePlugin => {
             at: topLevel[1],
           });
 
+          // Input elements are used in elements such as:
+          // Slider (Max and min), and dropdown.
+          // Preventing backspace and other events in them causes
+          // strange behavior.
+          if (document.activeElement?.tagName === 'INPUT') return;
+
           switch (event.key) {
             case 'Backspace': {
               // Handle problematic delete (at start of text node)
-
               if (
                 leafNodeInCollapsedSelection() &&
                 editor.selection?.focus.offset === 0
@@ -60,11 +66,9 @@ export const createEventInterceptionSuperHandlerPlugin = (): MyPlatePlugin => {
                   { type: 'delete-text-start', event },
                   cursorPath
                 );
-
                 if (!wasHandled && prevBlock != null) {
                   // Didn't handle it locally!
                   // What does the block *before* me think about this?
-
                   bubbleCancelableEvent(
                     editor,
                     { type: 'delete-block', event },
@@ -104,6 +108,15 @@ export const createEventInterceptionSuperHandlerPlugin = (): MyPlatePlugin => {
               }
 
               // TODO handle problematic delete of whole selection
+              return;
+            }
+            case 'Enter': {
+              // Let the interceptor for this event handle the enter press
+              bubbleCancelableEvent(
+                editor,
+                { type: 'on-enter', event },
+                cursorPath
+              );
             }
           }
         }

@@ -12,9 +12,10 @@ import {
   AnyResult,
   BooleanResult,
   DateResult,
+  DefaultFunctionResult,
   NumberResult,
 } from '../../atoms';
-import { FunctionResult, InlineCodeError } from '../../molecules';
+import { InlineCodeError } from '../../molecules';
 import { CodeResultProps } from '../../types';
 
 // Simple result components
@@ -77,7 +78,7 @@ const getResultMatchers = (): ResultMatcher[] => [
     match: ({ type, variant }) => type.kind === 'row' && variant === 'inline',
   },
   {
-    component: FunctionResult,
+    component: DefaultFunctionResult,
     match: ({ type }) => type.kind === 'function',
   },
   {
@@ -98,8 +99,10 @@ const getResultMatchers = (): ResultMatcher[] => [
 function getResultComponent<T extends SerializedTypeKind>(
   props: CodeResultProps<T>
 ): CodeResultComponentType<T> {
-  return (getResultMatchers().find(({ match }) => match(props))?.component ??
-    DefaultResult) as CodeResultComponentType<T>;
+  return (
+    ((getResultMatchers().find(({ match }) => match(props))?.component ??
+      DefaultResult) as CodeResultComponentType<T>) || null
+  );
 }
 
 // Component

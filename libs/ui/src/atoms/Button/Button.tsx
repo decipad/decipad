@@ -1,28 +1,23 @@
+import { noop } from '@decipad/utils';
 import { css, CSSObject } from '@emotion/react';
-import { ReactNode } from 'react';
+import { MouseEvent, ReactNode, useCallback } from 'react';
 import {
+  cssVar,
+  grey400,
+  grey700,
   offBlack,
-  brand500,
+  orange300,
+  orange800,
   p13Bold,
+  red200,
+  red400,
+  red500,
+  red800,
+  setCssVar,
   transparency,
   white,
-  setCssVar,
-  red200,
-  grey700,
-  grey600,
-  grey400,
-  brand300,
-  brand200,
-  red500,
-  grey200,
-  grey100,
-  red400,
-  red800,
-  orange800,
-  orange300,
 } from '../../primitives';
 import { Anchor } from '../../utils';
-import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
 const styles = css(p13Bold, {
   flexGrow: 1,
@@ -41,41 +36,41 @@ const typeStyles: Record<
 > = {
   primary: {
     enabled: {
-      backgroundColor: offBlack.rgb,
-      ...setCssVar('currentTextColor', white.rgb),
+      backgroundColor: cssVar('buttonPrimaryBackground'),
+      ...setCssVar('currentTextColor', cssVar('buttonPrimaryText')),
       ':hover, :focus': {
-        backgroundColor: grey600.rgb,
+        backgroundColor: cssVar('buttonPrimaryHover'),
       },
     },
     disabled: {
-      backgroundColor: grey400.rgb,
-      ...setCssVar('currentTextColor', white.rgb),
+      backgroundColor: cssVar('buttonPrimaryDisabledBackground'),
+      ...setCssVar('currentTextColor', cssVar('buttonPrimaryDisabledText')),
     },
   },
   primaryBrand: {
     enabled: {
-      backgroundColor: brand500.rgb,
-      ...setCssVar('currentTextColor', offBlack.rgb),
+      backgroundColor: cssVar('buttonBrandBackground'),
+      ...setCssVar('currentTextColor', cssVar('buttonBrandText')),
       ':hover, :focus': {
-        backgroundColor: brand300.rgb,
+        backgroundColor: cssVar('buttonBrandHover'),
       },
     },
     disabled: {
-      backgroundColor: brand200.rgb,
-      ...setCssVar('currentTextColor', grey400.rgb),
+      backgroundColor: cssVar('buttonBrandDisabledBackground'),
+      ...setCssVar('currentTextColor', cssVar('buttonBrandDisabledText')),
     },
   },
   secondary: {
     enabled: {
-      backgroundColor: grey200.rgb,
-      ...setCssVar('currentTextColor', offBlack.rgb),
+      backgroundColor: cssVar('buttonSecondaryBackground'),
+      ...setCssVar('currentTextColor', cssVar('buttonSecondaryText')),
       ':hover, :focus': {
-        backgroundColor: grey100.rgb,
+        backgroundColor: cssVar('buttonSecondaryHover'),
       },
     },
     disabled: {
-      backgroundColor: grey200.rgb,
-      ...setCssVar('currentTextColor', grey400.rgb),
+      backgroundColor: cssVar('buttonSecondaryDisabledBackground'),
+      ...setCssVar('currentTextColor', cssVar('buttonSecondaryDisabledText')),
     },
   },
   danger: {
@@ -168,10 +163,17 @@ export const Button = ({
   disabled = false,
 
   children,
-  onClick,
+  onClick = noop,
   href,
 }: ButtonProps): ReturnType<React.FC> => {
-  const onButtonClick = useMouseEventNoEffect(onClick);
+  const onButtonClick = useCallback(
+    (ev: MouseEvent) => {
+      ev.stopPropagation();
+      ev.preventDefault();
+      onClick();
+    },
+    [onClick]
+  );
 
   return href ? (
     <Anchor

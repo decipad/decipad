@@ -10,6 +10,7 @@ export type {
   Time,
   Token,
   UnitOfMeasure,
+  ColumnLike,
 } from '@decipad/language';
 
 export {
@@ -52,9 +53,15 @@ export {
 
 export { unnestTableRows } from './tools';
 
-export type { AutocompleteName, ErrSpec } from '@decipad/language';
+export type {
+  AutocompleteName,
+  ErrSpec,
+  SliceRange,
+  SlicesMap,
+} from '@decipad/language';
 export * from './computer';
 
 export * from './reporting';
 
 export { getExprRef } from './exprRefs';
+export type { IdentifiedBlock } from './types';
