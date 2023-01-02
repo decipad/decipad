@@ -1,9 +1,24 @@
 import React from 'react';
+// eslint-disable-next-line import/no-unresolved
 import Link from '@docusaurus/Link';
 import { NavbarSecondaryMenuFiller } from '@docusaurus/theme-common';
-import type { Props } from '@theme/BlogSidebar/Mobile';
 
-function BlogSidebarMobileSecondaryMenu({ sidebar }: Props): JSX.Element {
+interface SidebarItem {
+  permalink: string;
+  date: string;
+  title: string;
+  formattedDate: string;
+}
+
+interface SidebarMobileSecondaryMenuProps {
+  sidebar: {
+    items: SidebarItem[];
+  };
+}
+
+function BlogSidebarMobileSecondaryMenu({
+  sidebar,
+}: SidebarMobileSecondaryMenuProps): JSX.Element {
   const maxPosts = 8;
   return (
     <ul className="menu__list">
@@ -13,7 +28,6 @@ function BlogSidebarMobileSecondaryMenu({ sidebar }: Props): JSX.Element {
             isNavLink
             to={item.permalink}
             className="menu__link"
-            activeClassName="menu__link--active"
             style={{
               flexDirection: 'column',
               alignItems: 'flex-start',
@@ -40,7 +54,7 @@ function BlogSidebarMobileSecondaryMenu({ sidebar }: Props): JSX.Element {
   );
 }
 
-export default function MobileWrapper(props) {
+export default function MobileWrapper(props: SidebarMobileSecondaryMenuProps) {
   return (
     <NavbarSecondaryMenuFiller
       component={BlogSidebarMobileSecondaryMenu}

@@ -1,7 +1,5 @@
 import { lazy, StrictMode, Suspense } from 'react';
-// React 18
-// import { createRoot } from 'react-dom/client';
-import { createRoot } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { GlobalStyles, LoadingLogo } from '@decipad/ui';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
@@ -32,8 +30,7 @@ if (container) {
   root.render(
     <StrictMode>
       <AppLoader />
-    </StrictMode>,
-    container
+    </StrictMode>
   );
 } else {
   document.body.innerHTML = 'Fatal error: Cannot find root container element.';
