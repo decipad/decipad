@@ -220,6 +220,7 @@ const iconStylez = css(
   setCssVar('currentTextColor', cssVar('normalTextColor')),
   {
     minHeight: '50%',
+    position: 'relative',
 
     display: 'flex',
     flexDirection: 'column',
