@@ -2,7 +2,7 @@
 // we need to also ensure a defined TZ for the tests here just in case of e.g. `yarn nx test ui`.
 process.env.TZ = process.env.TZ || 'America/Los_Angeles';
 
-const { presets, plugins } = require('./babel.config');
+const { presets, plugins } = require('./babel-web.config');
 
 module.exports = {
   collectCoverageFrom: ['<rootDir>/src/**'],
