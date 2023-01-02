@@ -71,7 +71,7 @@ const CustomMenuItem = ({
 interface HelpMenuProps {
   readonly discordUrl?: string;
   readonly docsUrl?: string;
-  readonly feedbackUrl?: string;
+  readonly onSelectFeedback?: () => void;
   readonly onSelectSupport?: () => void;
 }
 
@@ -79,7 +79,7 @@ export const HelpMenu = ({
   discordUrl,
   docsUrl,
   onSelectSupport,
-  feedbackUrl,
+  onSelectFeedback,
 }: HelpMenuProps) => {
   return (
     <MenuList
@@ -109,7 +109,9 @@ export const HelpMenu = ({
         description="Ask or share in the community"
       />
       <MenuSeparator />
-      <CustomMenuItem to={feedbackUrl} title="Share Feedback" />
+      <MenuItem onSelect={onSelectFeedback}>
+        <span css={p14Medium}>Share feedback</span>
+      </MenuItem>
     </MenuList>
   );
 };
