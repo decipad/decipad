@@ -7,18 +7,22 @@ draft: true
 ---
 
 import {Stars, Hammer, FancyTitle} from '@site/src/components/FancyTitle';
+import {ReleasePost} from '@site/src/components/ReleasePost';
+
+<ReleasePost>
 
 ### <FancyTitle icon={Stars}>New Features</FancyTitle>
 
 ![Data Views Demo](./img/DataViews.png)
+
 **Data Views** are a simple way to pivot your data!
   * Select the columns you want to showcase
   * Easily group your data by rows alike
   * Add quick calculations to highlight insights and drag into your notebook
 
-<br></br>
-
 ![New Workspaces Hero](./img/NewWorkspaces.png)
+
+
 **We've improved Workspaces**
   * Organize and move notebooks between workspaces
   * Easily find your published Notebooks
@@ -39,3 +43,5 @@ import {Stars, Hammer, FancyTitle} from '@site/src/components/FancyTitle';
 ### <FancyTitle icon={Hammer}>Fixes and Improvements</FancyTitle>
 
 * 
+
+</ReleasePost>
