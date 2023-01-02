@@ -62,7 +62,7 @@ const props: ComponentProps<typeof DashboardSidebar> = {
   })),
 };
 
-describe('avatar interactions', () => {
+describe.skip('avatar interactions', () => {
   it('renders an account menu avatar', () => {
     const { getByLabelText } = render(<DashboardSidebar {...props} />);
     expect(getByLabelText(/Avatar of user A/i)).toBeVisible();

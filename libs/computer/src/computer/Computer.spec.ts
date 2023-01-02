@@ -460,7 +460,9 @@ it('can list tables and columns', async () => {
 
   computer.pushCompute({
     program: getIdentifiedBlocks(
-      `table = { A = [1], B = ["a"] }`,
+      `table = { }`,
+      `table.A = [1]`,
+      `table.B = ["a"]`,
       `anotherVar = "Not a table"`
     ),
   });
@@ -472,23 +474,41 @@ it('can list tables and columns', async () => {
   expect(columns).toMatchInlineSnapshot(`
     Array [
       Object {
-        "colValues": Array [
-          Fraction(1),
-        ],
-        "name": "table.A",
-        "type": Object {
-          "kind": "number",
-          "unit": null,
+        "blockId": "block-1",
+        "columnName": "A",
+        "result": Object {
+          "type": Object {
+            "cellType": Object {
+              "kind": "number",
+              "unit": null,
+            },
+            "columnSize": "unknown",
+            "indexedBy": "table",
+            "kind": "column",
+          },
+          "value": Array [
+            Fraction(1),
+          ],
         },
+        "tableName": "table",
       },
       Object {
-        "colValues": Array [
-          "a",
-        ],
-        "name": "table.B",
-        "type": Object {
-          "kind": "string",
+        "blockId": "block-2",
+        "columnName": "B",
+        "result": Object {
+          "type": Object {
+            "cellType": Object {
+              "kind": "string",
+            },
+            "columnSize": "unknown",
+            "indexedBy": "table",
+            "kind": "column",
+          },
+          "value": Array [
+            "a",
+          ],
         },
+        "tableName": "table",
       },
     ]
   `);

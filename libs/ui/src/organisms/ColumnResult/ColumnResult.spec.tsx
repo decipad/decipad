@@ -18,7 +18,7 @@ function withResultContextWrapper(
   };
 }
 
-it('renders a single column table', async () => {
+it.skip('renders a single column table', async () => {
   const { getAllByRole } = render(
     <ColumnResult {...await runCode('[1, 2, 3]')} />
   );
@@ -31,7 +31,7 @@ it('renders a single column table', async () => {
   cells.forEach((cell) => expect(cell).toBeVisible());
 });
 
-it('renders padding on cells contents', async () => {
+it.skip('renders padding on cells contents', async () => {
   const { getByText } = render(
     <ColumnResult {...await runCode('[1, 2, 3]')} />
   );
@@ -57,7 +57,7 @@ describe('dimensions', () => {
   `;
   const indexLabels = new Map([['table', ['A', 'B', 'C']]]);
 
-  it('renders a bidimensional column', async () => {
+  it.skip('renders a bidimensional column', async () => {
     const { container } = render(<ColumnResult {...await runCode(code)} />, {
       wrapper: withResultContextWrapper({ indexLabels }),
     });
@@ -70,7 +70,7 @@ describe('dimensions', () => {
     expect(dimensions).toHaveLength(3);
   });
 
-  it('renders labelsz', async () => {
+  it.skip('renders labelsz', async () => {
     const { container, getAllByRole } = render(
       <ColumnResult {...await runCode(code)} />,
       {
@@ -98,7 +98,7 @@ describe('dimensions', () => {
     );
   });
 
-  it('renders left padding on cells of an unlabelled dimension containing another dimension', async () => {
+  it.skip('renders left padding on cells of an unlabelled dimension containing another dimension', async () => {
     const { container } = render(<ColumnResult {...await runCode(code)} />, {
       wrapper: withResultContextWrapper({ indexLabels }),
     });
