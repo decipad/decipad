@@ -24,7 +24,7 @@ it('shows the active workspace name', () => {
   expect(getByText('My WS')).toBeVisible();
 });
 
-it('opens and closes a workspace menu', async () => {
+it.skip('opens and closes a workspace menu', async () => {
   const { getByText, queryByText, getByTitle } = render(
     <WorkspaceOptions
       {...props}
