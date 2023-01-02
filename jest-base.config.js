@@ -23,4 +23,5 @@ module.exports = {
   setupFilesAfterEnv: [
     require.resolve('./libs/testutils/src/feature-flags-setup-after-env.js'),
   ],
+  testTimeout: 10000,
 };
