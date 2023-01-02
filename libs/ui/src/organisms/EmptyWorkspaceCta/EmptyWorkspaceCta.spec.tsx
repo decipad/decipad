@@ -8,12 +8,12 @@ it('renders a heading at given level', () => {
   expect(getByRole('heading').tagName).toBe('H1');
 });
 
-it.skip('renders a button to create a new notebook', async () => {
+it('renders a button to create a new notebook', async () => {
   const handleCreateNotebook = jest.fn();
   const { getByText } = render(
     <EmptyWorkspaceCta onCreateNotebook={handleCreateNotebook} />
   );
 
-  await userEvent.click(getByText(/create your first document/i));
+  await userEvent.click(getByText(/Create new notebook/i));
   expect(handleCreateNotebook).toHaveBeenCalled();
 });
