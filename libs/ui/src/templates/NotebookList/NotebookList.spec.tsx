@@ -113,41 +113,7 @@ it('renders an item with actions open on top', async () => {
   );
 });
 
-it.skip('only allows one open actions menu at a time', async () => {
-  const { getByText } = render(
-    <DndProvider backend={HTML5Backend}>
-      <NotebookList
-        {...props}
-        notebooks={[
-          {
-            id: '0',
-            name: 'First',
-            icon: 'Rocket',
-            iconColor: 'Catskill',
-            status: 'To Do',
-          },
-          {
-            id: '1',
-            name: 'Second',
-            icon: 'Rocket',
-            iconColor: 'Catskill',
-            status: 'To Do',
-          },
-        ]}
-      />
-    </DndProvider>
-  );
-  await userEvent.click(
-    getByTitle(getByText('Second').closest('li')!, /ellipsis/i)
-  );
-  await userEvent.click(
-    getByTitle(getByText('First').closest('li')!, /ellipsis/i)
-  );
-
-  expect(getByText('First').closest('li')).toContainElement(getByText(/dup/i));
-});
-
-it.skip('emits duplicate events', async () => {
+it('emits duplicate events', async () => {
   const handleDuplicate = jest.fn();
   const { getByText } = render(
     <DndProvider backend={HTML5Backend}>
@@ -177,39 +143,6 @@ it.skip('emits duplicate events', async () => {
   await userEvent.click(
     getByTitle(getByText('Second').closest('li')!, /ellipsis/i)
   );
-  await userEvent.click(getByText(/dup/i, { selector: 'button' }));
+  await userEvent.click(getByText(/dup/i, { selector: 'div' }));
   expect(handleDuplicate).toHaveBeenCalledWith('1');
-});
-it.skip('emits delete events', async () => {
-  const handleDelete = jest.fn();
-  const { getByText } = render(
-    <DndProvider backend={HTML5Backend}>
-      <NotebookList
-        {...props}
-        notebooks={[
-          {
-            id: '0',
-            name: 'First',
-            icon: 'Rocket',
-            iconColor: 'Catskill',
-            status: 'To Do',
-          },
-          {
-            id: '1',
-            name: 'Second',
-            icon: 'Rocket',
-            iconColor: 'Catskill',
-            status: 'To Do',
-          },
-        ]}
-        onDelete={handleDelete}
-      />
-    </DndProvider>
-  );
-
-  await userEvent.click(
-    getByTitle(getByText('Second').closest('li')!, /ellipsis/i)
-  );
-  await userEvent.click(getByText(/delete|remove/i, { selector: 'button' }));
-  expect(handleDelete).toHaveBeenCalledWith('1');
 });
