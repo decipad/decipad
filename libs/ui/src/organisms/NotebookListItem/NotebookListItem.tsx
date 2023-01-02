@@ -73,6 +73,7 @@ function CustomDragLayer() {
               display: 'inline-flex',
               gap: 4,
               zIndex: 1000,
+              transform: 'rotate(3deg)',
             }}
           >
             <span
