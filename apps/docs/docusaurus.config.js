@@ -6,12 +6,12 @@ const plugins = [
     './plugins/blog-plugin.js',
     {
       showReadingTime: false,
-      routeBasePath: '/release-notes',
+      routeBasePath: '/releases',
       blogSidebarCount: 'ALL',
       postsPerPage: 5,
       blogTitle: 'Decipad Releases',
-      blogSidebarTitle: 'Latest Releases',
-      blogDescription: 'Latest Decipad Releases',
+      blogSidebarTitle: 'Recent Releases',
+      blogDescription: 'Decipad Releases',
       /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
     },
   ],
@@ -120,7 +120,7 @@ const config = {
             label: 'Support',
           },
           {
-            to: 'release-notes',
+            to: 'releases',
             position: 'left',
             label: 'Releases',
           },

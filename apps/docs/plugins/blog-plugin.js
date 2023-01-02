@@ -102,7 +102,7 @@ async function blogPluginExtended(...pluginArgs) {
 
       const blogListPaginated = paginateBlogPosts({
         blogPosts,
-        basePageUrl: '/docs/release-notes',
+        basePageUrl: '/docs/releases',
         blogTitle,
         blogDescription,
         postsPerPageOption: postsPerPage,
@@ -114,7 +114,7 @@ async function blogPluginExtended(...pluginArgs) {
         `blog-post-list-prop-relesse-notes.json`,
         JSON.stringify(
           {
-            title: 'Latest Releases',
+            title: 'Recent Releases',
             items: allBlogPosts.map((blogPost) => ({
               title: blogPost.metadata.title,
               permalink: blogPost.metadata.permalink,
@@ -172,7 +172,7 @@ async function blogPluginExtended(...pluginArgs) {
             modules: {
               sidebar: aliasedSource(sidebarProp),
               items: blogPostItemsModule(
-                permalink === 'docs/release-notes'
+                permalink === 'docs/releases'
                   ? [...items, ...featuredBlogPosts.map((post) => post.id)]
                   : items
               ),
@@ -194,7 +194,7 @@ async function blogPluginExtended(...pluginArgs) {
 
         const authorListPaginated = paginateBlogPosts({
           blogPosts: authorPosts,
-          basePageUrl: `/docs/release-notes/author/${author}`,
+          basePageUrl: `/docs/releases/author/${author}`,
           blogTitle,
           blogDescription,
           postsPerPageOption: 'ALL',
