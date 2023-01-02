@@ -80,16 +80,19 @@ export const SearchBar = (): ReturnType<FC> => {
             </div>
           }
         >
-          <MenuItem
-            key={'clear-status'}
-            icon={<icons.Close />}
-            onSelect={() => {
-              setVisibility('');
-              setVisibilityOpen(!visibilityOpen);
-            }}
-          >
-            <span>Clear</span>
-          </MenuItem>
+          {visibility === '' ? null : (
+            <MenuItem
+              key={'clear-status'}
+              icon={<icons.Close />}
+              onSelect={() => {
+                setVisibility('');
+                setVisibilityOpen(!visibilityOpen);
+              }}
+            >
+              <span>Clear</span>
+            </MenuItem>
+          )}
+
           <MenuItem
             icon={<icons.Globe />}
             onSelect={() => {
@@ -132,16 +135,18 @@ export const SearchBar = (): ReturnType<FC> => {
             </div>
           }
         >
-          <MenuItem
-            key={'clear-status'}
-            icon={<icons.Close />}
-            onSelect={() => {
-              setStatus([]);
-              setStatusOpen(!statusOpen);
-            }}
-          >
-            <span>Clear</span>
-          </MenuItem>
+          {noNulls.length > 0 ? (
+            <MenuItem
+              key={'clear-status'}
+              icon={<icons.Close />}
+              onSelect={() => {
+                setStatus([]);
+                setStatusOpen(!statusOpen);
+              }}
+            >
+              <span>Clear</span>
+            </MenuItem>
+          ) : null}
           {AvailableColorStatus.map((label) => (
             <MenuItem
               key={label}
