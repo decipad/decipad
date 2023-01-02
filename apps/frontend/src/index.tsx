@@ -1,7 +1,7 @@
 import { lazy, StrictMode, Suspense } from 'react';
 // React 18
 // import { createRoot } from 'react-dom/client';
-import { render } from 'react-dom';
+import { createRoot } from 'react-dom';
 import { GlobalStyles, LoadingLogo } from '@decipad/ui';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
@@ -25,10 +25,11 @@ const AppLoader: React.FC = () => {
 
 const container = document.getElementById('root');
 if (container) {
+  const root = createRoot(container);
   // React 18
   // const root = createRoot(container);
   // root.render(
-  render(
+  root.render(
     <StrictMode>
       <AppLoader />
     </StrictMode>,
