@@ -1,6 +1,5 @@
 import {
   createTAutoformatPlugin,
-  ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_H2,
   ELEMENT_H3,
