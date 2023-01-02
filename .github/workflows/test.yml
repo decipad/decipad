@@ -46,7 +46,7 @@ jobs:
         run: yarn build:backend
 
       - name: Test
-        run: npx nx test --parallel=3 --ci --code-coverage
+        run: npx nx test --parallel=3 --ci --code-coverage --skip-nx-cache
 
   notify:
     name: Discord Notification
