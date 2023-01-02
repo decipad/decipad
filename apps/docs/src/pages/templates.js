@@ -1,6 +1,9 @@
 import React from 'react';
 import '../css/custom.css';
 
+import { RequestTemplate } from '@site/src/components/RequestTemplate';
+import { FeedbackRelease } from '@site/src/components/FeedbackRelease';
+
 /* Avatars */
 const avatarFabio = '/docs/img/avatars/fabio.jpeg';
 const avatarGiulia = '/docs/img/avatars/giulia.jpeg';
@@ -12,190 +15,6 @@ const avatarNuno = '/docs/img/avatars/nuno.jpeg';
 const avatarAnna = '/docs/img/avatars/anna.jpeg';
 
 const iconColor = '#000000';
-
-const requestTemplate = (
-  <form
-    style={{
-      marginTop: '25px',
-      display: 'flex',
-      flexDirection: 'row',
-      alignItems: 'flex-start',
-      gap: '0px',
-
-      position: 'relative',
-      maxWidth: '407px',
-      height: '45px',
-
-      background: '#FFFFFF',
-      border: '0.8px solid #DADFF2',
-      borderRadius: '8px',
-    }}
-  >
-    <input
-      type="text"
-      id="fname"
-      name="fname"
-      placeholder="Template Name"
-      style={{
-        width: '100%',
-        height: '45px',
-        paddingLeft: '10px',
-        paddingRight: '10px',
-        textAlign: 'left',
-
-        fontFamily: 'Inter',
-        fontStyle: 'normal',
-        fontWeight: '500',
-        fontSize: '14px',
-        lineHeight: '150%',
-        color: '#5F6486',
-        borderRadius: '8px',
-
-        opacity: '0.6',
-      }}
-    ></input>
-    <input
-      type="submit"
-      class="zoom"
-      value="Request Template"
-      style={{
-        alignSelf: 'center',
-        whiteSpace: 'nowrap',
-        cursor: 'pointer',
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'flex-end',
-        alignItems: 'center',
-        padding: '0px 20px',
-        gap: '6px',
-        marginRight: '2px',
-
-        height: '41px',
-
-        background: '#C1FA6B',
-        borderRadius: '6px',
-
-        flex: 'none',
-        order: '1',
-        flexGrow: '0',
-        fontFamily: 'Inter',
-        fontStyle: 'normal',
-        fontWeight: '600',
-        fontSize: '14px',
-        lineHeight: '150%',
-      }}
-    ></input>
-  </form>
-);
-
-const feedbackRelease = (
-  <div
-    style={{
-      marginTop: '55px',
-    }}
-  >
-    <h3>How would you rate this?</h3>
-    <form
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        height: '45px',
-        position: 'relative',
-        maxWidth: '407px',
-        height: '45px',
-      }}
-    >
-      <span
-        style={{
-          margin: 'auto',
-          cursor: 'pointer',
-          fontSize: '32px',
-        }}
-      >
-        <input
-        class="zoomRating"
-          type="heart"
-          value="💚"
-          style={{
-            width: '60px',
-          }}
-        ></input>
-        <input
-        class="zoomRating"
-          type="clap"
-          value="👏"
-          style={{
-            width: '60px',
-          }}
-        ></input>
-        <input
-        class="zoomRating"
-          type="heart-eyes"
-          value="😍"
-          style={{
-            width: '60px',
-          }}
-        ></input>
-        <input
-        class="zoomRating"
-          type="party"
-          value="🎉"
-          style={{
-            width: '60px',
-          }}
-        ></input>
-      </span>
-    </form>
-  </div>
-);
-
-const feedbackDocs = (
-  <div
-    style={{
-      marginTop: '55px',
-    }}
-  >
-    <h3>Was this article useful?</h3>
-    <form
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        height: '45px',
-        position: 'relative',
-        maxWidth: '407px',
-        height: '45px',
-      }}
-    >
-      <span
-        style={{
-          margin: 'auto',
-          cursor: 'pointer',
-          fontSize: '32px',
-        }}
-      >
-        <input
-        class="zoomRating"
-          type="heart"
-          value="👍"
-          style={{
-            width: '60px',
-          }}
-        ></input>
-        <input
-        class="zoomRating"
-          type="clap"
-          value="👎"
-          style={{
-            width: '60px',
-          }}
-        ></input>
-      </span>
-    </form>
-  </div>
-);
-
 
 /* Badges */
 const newNotebookBadge = (
@@ -2190,10 +2009,7 @@ export default function Templates() {
             <br></br>
             <center>
               <br></br>
-              <h1>Didn't find the right template?</h1>
-              {requestTemplate}
-              {feedbackDocs}
-              {feedbackRelease}
+              {RequestTemplate}
             </center>
           </div>
         </div>
