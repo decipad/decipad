@@ -53,7 +53,8 @@ test.describe('Data views', () => {
   });
 
   test('selects columns on data view', async () => {
-    const addButton = page.locator('role=button[name="Add"] >> nth=1');
+    const addButton = page.locator('button[aria-roledescription="Add column"]');
+    // await page.pause();
     await addButton.click();
     await page
       .locator('role=menuitem[name="Property1"] >> text=Property1')
@@ -106,6 +107,7 @@ test.describe('Data views', () => {
     const dataViewContent = await page
       .locator('[aria-roledescription="data view data"]')
       .screenshot();
+
     expect(dataViewContent).toMatchSnapshot(
       'data-view-after-setting-aggregations.png'
     );
