@@ -339,6 +339,31 @@ export class Computer {
                 result,
               };
             });
+          } else {
+            const statement = this.latestProgram.find((p) => p.id === b.id)
+              ?.block?.args[0];
+            if (
+              statement?.type !== 'assign' ||
+              !b.result?.value ||
+              !b.result?.type
+            ) {
+              return [];
+            }
+            const tableName = getIdentifierString(statement.args[0]);
+            return b.result.type.columnNames.map((columnName, columnIndex) => {
+              const result = {
+                type: (b.result.type as Result.Result<'table'>['type'])
+                  .columnTypes[columnIndex],
+                value: (b.result.value as Result.Result<'table'>['value'])[
+                  columnIndex
+                ],
+              } as Result.Result<'column'>;
+              return {
+                tableName,
+                columnName,
+                result,
+              };
+            });
           }
         } else if (b.result?.type.kind === 'column') {
           const statement = this.latestProgram.find((p) => p.id === b.id)?.block
