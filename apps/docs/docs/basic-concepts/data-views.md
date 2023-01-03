@@ -11,14 +11,16 @@ Data Views summarize full tables and help you find and present insights by group
 
 ## Create a new Data View
 
-- To **add an empty data view**, click the `+` button next to an empty line, and select `Data View` from the menu. Once placed, select a source table from the menu.
-- To **add a data view to a table**, click the `Create view` button on the top-right of your [table](/docs/quick-start/tables). <br></br> A new table view will be added and connected to your original table on the next line.
+Table Views are summaries of your data tables and are always up-to-date since they reflect all changes made to their source tables.
 
 ![Data Views Demo](./img/DataViews.gif)
 
-Table Views sync with their source tables. This means that all data views update each time their source tables update, to always reflect the new changes.
+- To **add a data view to a table**, click the `Create view` button on the top-right of your [table](/docs/quick-start/tables). <br></br> A new table view will be added and connected to your original table on the next line.
+
+Alternatively, to **add an empty data view**, click the `+` button next to an empty line, and select `Data View` from the menu. Once placed, select a source table from the menu.
 
 To **delete a data view**, hover over the Data View, click the **`⸬`** button that appears on the left, and then click `Delete`.
+
 
 ## Add Columns to a Data View
 
@@ -37,11 +39,11 @@ Hide row groups that you don't want to display.
 
 ## Add Data View Calculations
 
-Data View calculations on columns let you explore results from row groups.
+Data View calculations let you explore aggregate results from row groups for each column.
 
 - To **add calculations to a data view**, click the down triangle button from a column and select an operation from `Aggregate`. Check how each row group now has a new line with a result summary.
 
-The order in which columns are added to a data view affects row groups. This feature lets you explore different calculations.
+The order in which columns are added to a data view affects how row groups are organized. This feature lets you explore different combinations to get different insights.
 
 ## Reference Data View Calculations
 
