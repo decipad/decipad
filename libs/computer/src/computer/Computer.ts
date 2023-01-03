@@ -329,9 +329,11 @@ export class Computer {
               return b.result.type.columnNames.map(
                 (columnName, columnIndex) => {
                   const result = {
-                    type: (extData.type as SerializedTypes.Table).columnTypes[
-                      columnIndex
-                    ],
+                    type: {
+                      kind: 'column',
+                      cellType: (extData.type as SerializedTypes.Table)
+                        .columnTypes[columnIndex],
+                    },
                     value: (extData.value as Result.Result<'table'>['value'])[
                       columnIndex
                     ],
