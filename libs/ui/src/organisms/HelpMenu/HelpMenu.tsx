@@ -94,24 +94,24 @@ export const HelpMenu = ({
       sideOffset={8}
     >
       <CustomMenuItem
-        to={docsUrl}
-        title="Help Center"
-        description="Documentation and tutorials"
-      />
-      <CustomMenuItem
         onSelect={onSelectSupport}
-        title="Contact Support"
-        description="Chat with the team"
-      />
-      <CustomMenuItem
-        to={discordUrl}
-        title="Join us on Discord"
-        description="Ask or share in the community"
+        title="Contact Live Support"
+        description="Chat with our team"
       />
       <MenuSeparator />
+      <CustomMenuItem
+        to={docsUrl}
+        title="Docs & Example"
+        description="Documentation and tutorials"
+      />
       <MenuItem onSelect={onSelectFeedback}>
-        <span css={p14Medium}>Share feedback</span>
+        <span css={p14Medium}>Share Feedback</span>
       </MenuItem>
+      <CustomMenuItem
+        to={discordUrl}
+        title="Join Discord"
+        description="Ask or share in the community"
+      />
     </MenuList>
   );
 };

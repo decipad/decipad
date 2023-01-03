@@ -1,9 +1,9 @@
 import { css } from '@emotion/react';
 import { Tooltip } from '../../atoms';
 import { QuestionMark } from '../../icons';
-import { cssVar, p14Regular } from '../../primitives';
+import { cssVar, p14Medium } from '../../primitives';
 
-const styles = css(p14Regular, {
+const styles = css(p14Medium, {
   boxShadow: `0px 2px 24px -4px rgba(36, 36, 41, 0.06)`,
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '8px',
@@ -15,7 +15,7 @@ const styles = css(p14Regular, {
   fontWeight: 900,
 });
 
-const innerStyles = css(p14Regular, {
+const innerStyles = css(p14Medium, {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
