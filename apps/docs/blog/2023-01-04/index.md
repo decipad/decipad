@@ -17,7 +17,7 @@ import {ReleasePost} from '@site/src/components/ReleasePost';
 **Data Views** are a simple way to pivot your data!
   * Select the columns you want to showcase
   * Easily group your data by rows alike
-  * Add quick calculations to highlight insights and drag into your notebook
+  * Add calculations to highlight insights and to drag into your notebook
 
 ![New Workspaces Hero](./img/NewWorkspaces.png)
 
@@ -41,6 +41,6 @@ import {ReleasePost} from '@site/src/components/ReleasePost';
 
 ### <FancyTitle icon={Hammer}>Fixes and Improvements</FancyTitle>
 
-* 
+* Dark Mode styles refined
 
 </ReleasePost>
