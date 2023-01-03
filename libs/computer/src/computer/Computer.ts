@@ -564,14 +564,25 @@ export class Computer {
     return block?.args[0];
   }
 
-  getAvailableIdentifier(prefix: string, start: number): string {
+  /**
+   * Get a unique identifier that starts with `prefix` and is not already in use.
+   *
+   * If `attemptNumberless` is true, then the first proposal will be `prefix` and
+   * not `prefix1`.
+   */
+  getAvailableIdentifier(
+    prefix: string,
+    start: number,
+    attemptNumberless = false
+  ): string {
     const existingVars = new Set([
       ...this.computationRealm.inferContext.stack.globalVariables.keys(),
       ...this.computationRealm.inferContext.externalData.keys(),
+      ...this.latestProgram.map((block) => block.definesVariable),
     ]);
     let num = start;
     const firstProposal = prefix;
-    if (!existingVars.has(firstProposal)) {
+    if (attemptNumberless && !existingVars.has(firstProposal)) {
       return firstProposal;
     }
     const nextProposal = () => `${prefix}${num}`;
