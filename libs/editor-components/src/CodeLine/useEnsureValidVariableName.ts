@@ -1,4 +1,4 @@
-import { CodeLineV2ElementVarname, useTEditorRef } from '@decipad/editor-types';
+import { MyElement, PlainText, useTEditorRef } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { findNodePath, getNodeString, insertText } from '@udecode/plate';
 import { useSelected } from 'slate-react';
@@ -9,15 +9,18 @@ import { noop, timeout } from '@decipad/utils';
 import { identifierRegExpGlobal } from '@decipad/computer';
 
 /**
- * Makes sure a CodeLineV2's variable name is not empty or duplicate
+ * Makes sure a variable name is not empty or duplicate
  *
  * When that happens a new name is given to it
  *
  * Returns an error message meant to be placed in a tooltip.
  * Error message becomes undefined after a while
+ *
+ * useSelected() is called within this hook, so it should
+ * be called in a slate element component
  */
 export function useEnsureValidVariableName(
-  element: CodeLineV2ElementVarname,
+  element: MyElement & { children: [PlainText] },
   blockId?: string,
   defaultVarName = 'Name'
 ): string | undefined {
