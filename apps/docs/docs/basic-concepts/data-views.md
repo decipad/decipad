@@ -7,10 +7,14 @@ sidebar_class_name: new
 
 Data Views summarize full tables and help you find and present insights by grouping information.
 
+![Data Views Demo](./img/DataViews.png)
+
 ## Create a new Data View
 
 - To **add an empty data view**, click the `+` button next to an empty line, and select `Data View` from the menu. Once placed, select a source table from the menu.
 - To **add a data view to a table**, click the `Create view` button on the top-right of your [table](/docs/quick-start/tables). <br></br> A new table view will be added and connected to your original table on the next line.
+
+![Data Views Demo](./img/DataViews.gif)
 
 Table Views sync with their source tables. This means that all data views update each time their source tables update, to always reflect the new changes.
 
