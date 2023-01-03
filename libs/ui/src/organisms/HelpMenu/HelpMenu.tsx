@@ -7,9 +7,11 @@ import { hideOnPrint } from '../../styles/editor-layout';
 
 const menuItemWrapperStyles = css({
   display: 'flex',
-  flexDirection: 'column',
+  flexDirection: 'row',
   gap: '6px',
   textDecoration: 'none',
+  minWidth: '160px',
+  padding: '0px',
 });
 
 const menuItemSmallTextStyles = css(
@@ -22,6 +24,16 @@ const helpMenuStyles = css({
   bottom: '16px',
   right: '16px',
   zIndex: 2,
+});
+
+const statusIcon = css({
+  position: 'fixed',
+  marginLeft: '6px',
+  marginTop: '12px',
+  width: '5px',
+  height: '5px',
+  background: '#A5FE1F',
+  boxShadow: '0px 0px 0px 3px rgba(165, 254, 31, 0.2)',
 });
 
 const linkStyles = css({
@@ -40,6 +52,7 @@ const CustomMenuItem = ({
   onSelect,
   title,
   to,
+  chat,
 }: CustomMenuItemProps) => {
   const followLink = useCallback(() => {
     if (to) {
@@ -49,22 +62,40 @@ const CustomMenuItem = ({
 
   const children = (
     <div css={menuItemWrapperStyles}>
-      <span css={p14Medium}>{title}</span>
-      {description !== undefined && (
-        <small css={menuItemSmallTextStyles}>{description}</small>
-      )}
+      <span css={{ display: 'flex', flexDirection: 'column' }}>
+        <span css={p14Medium}>{title}</span>
+        {description !== undefined && (
+          <small css={menuItemSmallTextStyles}>{description}</small>
+        )}
+      </span>
     </div>
   );
   return (
-    <MenuItem onSelect={onSelect ?? followLink}>
-      {to !== undefined ? (
-        <Link css={linkStyles} href={to}>
-          {children}
-        </Link>
-      ) : (
-        children
-      )}
-    </MenuItem>
+    <div
+      css={
+        chat
+          ? {
+              marginLeft: '16px',
+              '*:first-child': {
+                paddingTop: '0px',
+                paddingBottom: '0px'
+              },
+            }
+          : {
+              marginLeft: '16px',
+            }
+      }
+    >
+      <MenuItem onSelect={onSelect ?? followLink}>
+        {to !== undefined ? (
+          <Link css={linkStyles} href={to}>
+            {children}
+          </Link>
+        ) : (
+          children
+        )}
+      </MenuItem>
+    </div>
   );
 };
 
@@ -93,25 +124,17 @@ export const HelpMenu = ({
       align="end"
       sideOffset={8}
     >
+      <div css={statusIcon}></div>
       <CustomMenuItem
         onSelect={onSelectSupport}
         title="Contact Live Support"
         description="Chat with our team"
+        chat
       />
       <MenuSeparator />
-      <CustomMenuItem
-        to={docsUrl}
-        title="Docs & Example"
-        description="Documentation and tutorials"
-      />
-      <MenuItem onSelect={onSelectFeedback}>
-        <span css={p14Medium}>Share Feedback</span>
-      </MenuItem>
-      <CustomMenuItem
-        to={discordUrl}
-        title="Join Discord"
-        description="Ask or share in the community"
-      />
+      <CustomMenuItem to={docsUrl} title="Docs & Examples" />
+      <CustomMenuItem onSelect={onSelectFeedback} title="Share Feedback" />
+      <CustomMenuItem to={discordUrl} title="Join Discord" />
     </MenuList>
   );
 };
