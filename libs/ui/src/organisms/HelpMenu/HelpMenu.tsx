@@ -27,13 +27,16 @@ const helpMenuStyles = css({
 });
 
 const statusIcon = css({
-  position: 'fixed',
-  marginLeft: '6px',
-  marginTop: '12px',
+  display: 'flex',
+  flexDirection: 'row',
+  marginLeft: '3px',
+  marginTop: '6px',
+  marginRight: '3px',
   width: '5px',
   height: '5px',
   background: '#A5FE1F',
   boxShadow: '0px 0px 0px 3px rgba(165, 254, 31, 0.2)',
+  borderRadius: '50%',
 });
 
 const linkStyles = css({
@@ -45,6 +48,7 @@ interface CustomMenuItemProps
   description?: string;
   title: string;
   to?: string;
+  chat?: boolean;
 }
 
 const CustomMenuItem = ({
@@ -62,6 +66,7 @@ const CustomMenuItem = ({
 
   const children = (
     <div css={menuItemWrapperStyles}>
+      {chat && <div css={statusIcon}></div>}
       <span css={{ display: 'flex', flexDirection: 'column' }}>
         <span css={p14Medium}>{title}</span>
         {description !== undefined && (
@@ -75,15 +80,12 @@ const CustomMenuItem = ({
       css={
         chat
           ? {
-              marginLeft: '16px',
               '*:first-child': {
                 paddingTop: '0px',
-                paddingBottom: '0px'
+                paddingBottom: '0px',
               },
             }
-          : {
-              marginLeft: '16px',
-            }
+          : { marginLeft: '16px'}
       }
     >
       <MenuItem onSelect={onSelect ?? followLink}>
@@ -124,7 +126,6 @@ export const HelpMenu = ({
       align="end"
       sideOffset={8}
     >
-      <div css={statusIcon}></div>
       <CustomMenuItem
         onSelect={onSelectSupport}
         title="Contact Live Support"

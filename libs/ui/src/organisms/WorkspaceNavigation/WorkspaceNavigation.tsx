@@ -124,11 +124,7 @@ export const WorkspaceNavigation = ({
         <NavigationItem href={docs({}).$} key={0} icon={<Docs />}>
           <span css={itemTextStyles}>Documentation</span>
         </NavigationItem>
-        <NavigationItem
-          href="https://feedback.decipad.com"
-          key={1}
-          icon={<Chat />}
-        >
+        <NavigationItem key={1} icon={<Chat />}>
           <span css={itemTextStyles}>Feedback</span>
         </NavigationItem>
       </NavigationList>

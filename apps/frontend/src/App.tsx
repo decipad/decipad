@@ -74,7 +74,6 @@ export const App: FC = () => {
           docsUrl={docs({}).$}
           onSelectSupport={show}
           onSelectFeedback={showFeedback}
-          feedbackUrl="https://feedback.decipad.com/"
         />
       )}
     </>

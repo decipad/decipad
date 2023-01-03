@@ -19,7 +19,7 @@ export type NavigationItemProps = {
   readonly ellipsisClick?: () => void;
 } & (
   | {
-      readonly href: string;
+      readonly href?: string;
       readonly exact?: boolean;
       readonly onClick?: undefined;
     }
