@@ -259,6 +259,10 @@ export class Computer {
         return false;
       }
 
+      if (p.definesVariable && p.definesVariable === name) {
+        return true;
+      }
+
       if (p.type === 'identified-block' && p.block.args.length > 0) {
         return getDefinedSymbol(p.block.args[0], false) === name;
       } else {

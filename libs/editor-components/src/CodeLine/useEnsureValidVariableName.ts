@@ -13,9 +13,10 @@ import { identifierRegExpGlobal } from '@decipad/computer';
  *
  * When that happens a new name is given to it
  *
- * TODO rename function
+ * Returns an error message meant to be placed in a tooltip.
+ * Error message becomes undefined after a while
  */
-export function useRevertBadVarNames(
+export function useEnsureValidVariableName(
   element: CodeLineV2ElementVarname,
   blockId?: string,
   defaultVarName = 'Name'

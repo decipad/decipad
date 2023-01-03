@@ -1,7 +1,7 @@
 import {
   getVariableValidationErrorMessage,
   variableValidationErrors,
-} from './useRevertBadNames';
+} from './useEnsureValidVariableName';
 
 it('validates variable taking into account the old name', () => {
   expect(
