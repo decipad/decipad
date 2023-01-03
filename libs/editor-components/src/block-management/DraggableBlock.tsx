@@ -71,7 +71,6 @@ const defaultOnDelete = (
   parentOnDelete?: OnDelete
 ): void => {
   const path = findNodePath(editor, element);
-
   const onDelete = () => {
     if (path) {
       removeNodes(editor, {
@@ -256,9 +255,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         previewRef={previewRef}
         dropLine={dropLine || undefined}
         isBeingDragged={isDragging || draggingIds.has(element.id)}
-        onDelete={
-          typeof parentOnDelete !== 'function' ? parentOnDelete : onDelete
-        }
+        onDelete={onDelete}
         onDuplicate={onDuplicate}
         onShowHide={onShowHide}
         onAdd={onAdd}
