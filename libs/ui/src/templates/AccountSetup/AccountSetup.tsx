@@ -15,9 +15,7 @@ const styles = css({
 
   overflow: 'hidden',
 
-  // background: `linear-gradient(5.43deg, ${cssVar('backgroundColor')} 31.4%, ${
-  //   transparency(white, 0).rgba
-  // } 107.35%)`,
+  background: cssVar('highlightColor'),
 
   [smallScreenQuery]: {
     gridTemplateColumns: '1fr',
@@ -26,9 +24,15 @@ const styles = css({
 
 const leftSideStyles = css({
   padding: '82px 64px',
+
+  background: `linear-gradient(to top, ${cssVar(
+    'backgroundColor'
+  )}, transparent)`,
 });
 const rightSideStyles = css({
-  background: cssVar('highlightColor'),
+  background: `center right 5% / 90% 50% no-repeat radial-gradient(farthest-side, ${cssVar(
+    'strongHighlightColor'
+  )}, ${cssVar('highlightColor')})`,
 
   [smallScreenQuery]: {
     display: 'none',

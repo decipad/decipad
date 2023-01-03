@@ -13,6 +13,7 @@ import {
   setCssVar,
 } from '../../primitives';
 import { AccountSetup } from '../../templates';
+import { backgroundStyles } from './styles';
 
 const groupStyles = css({
   display: 'flex',
@@ -72,44 +73,46 @@ const team = ['giulia@n1n.co', 'nuno@n1n.co', 'kelly@n1n.co', 'simao@n1n.co'];
 
 export const AccountSetupFlow1 = () => {
   return (
-    <AccountSetup
-      left={
-        <div>
-          <div css={groupStyles}>
-            <h2 css={h1}>Welcome to Decipad!</h2>
-            <p css={p16Regular}>
-              We’re excited to have you join our journey in building anything
-              you want using numbers.
-            </p>
-            <p css={p16Regular}>
-              This is the idea that brought our small team together and this is
-              just the beginning. We’ll be sharing more with you along the way,
-              hope to see you on Discord 👋
-            </p>
-          </div>
+    <div css={backgroundStyles}>
+      <AccountSetup
+        left={
           <div>
-            <p css={p14Medium}>
-              The Decipad Team{' '}
-              <span css={inlineLogoStyles}>
-                <Deci />
-              </span>
-            </p>
-            <div css={avatarStackStyles}>
-              {team.map((email, i) => (
-                <Gravatar
-                  key={i}
-                  css={avatarStyles}
-                  md5={md5(email, { encoding: 'binary' })}
-                  default={'blank'}
-                />
-              ))}
-              <div css={overflowAvatarStyles}>+12</div>
+            <div css={groupStyles}>
+              <h2 css={h1}>Welcome to Decipad!</h2>
+              <p css={p16Regular}>
+                We’re excited to have you join our journey in building anything
+                you want using numbers.
+              </p>
+              <p css={p16Regular}>
+                This is the idea that brought our small team together and this
+                is just the beginning. We’ll be sharing more with you along the
+                way, hope to see you on Discord 👋
+              </p>
             </div>
-            <Button type="primaryBrand">Get started</Button>
+            <div>
+              <p css={p14Medium}>
+                The Decipad Team{' '}
+                <span css={inlineLogoStyles}>
+                  <Deci />
+                </span>
+              </p>
+              <div css={avatarStackStyles}>
+                {team.map((email, i) => (
+                  <Gravatar
+                    key={i}
+                    css={avatarStyles}
+                    md5={md5(email, { encoding: 'binary' })}
+                    default={'blank'}
+                  />
+                ))}
+                <div css={overflowAvatarStyles}>+12</div>
+              </div>
+              <Button type="primaryBrand">Get started</Button>
+            </div>
           </div>
-        </div>
-      }
-      right={<span />}
-    />
+        }
+        right={<span />}
+      />
+    </div>
   );
 };

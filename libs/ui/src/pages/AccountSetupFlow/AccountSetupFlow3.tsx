@@ -20,6 +20,7 @@ import {
 import { AccountSetup } from '../../templates';
 import model3 from './model3.png';
 import { Date, Sheet } from '../../icons';
+import { backgroundStyles } from './styles';
 
 const leftStyles = css({
   display: 'flex',
@@ -48,6 +49,7 @@ const blueLinkStyles = css({
 const avatarStyles = css({
   position: 'relative',
 
+  boxShadow: `0px 2px 16px -4px rgba(0, 0, 0, 0.06)`,
   border: `1px solid ${cssVar('backgroundColor')}`,
   borderRadius: '8px',
 
@@ -227,91 +229,95 @@ export const AccountSetupFlow3 = ({
     </div>
   );
   return (
-    <AccountSetup
-      left={
-        <div css={leftStyles}>
-          <div css={groupStyles}>
-            <h2 css={h1}>Create a new Profile</h2>
-            <p css={p16Regular}>
-              Add your account image. If you use{' '}
-              <a
-                css={blueLinkStyles}
-                href="https://pt.gravatar.com/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                gravatar.com
-              </a>
-              , we'll take your image from there, or you can upload it here
-            </p>
-            {avatar}
-          </div>
-          <div css={compactGroupStyles}>
-            <label css={inputStyles}>
-              <span>To start, what's your name?</span>
-              <TextareaField
-                onChange={onChangeDescription}
-                value={description}
-                placeholder={placeholder}
-              />
-            </label>
-            <p css={termsAndPrivacyStyles}>
-              By continuing, you agreed to our{' '}
-              <a
-                css={linkStyles}
-                href={docs({}).page({ name: 'terms' }).$}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Terms of Service
-              </a>{' '}
-              &{' '}
-              <a
-                css={linkStyles}
-                href={docs({}).page({ name: 'privacy' }).$}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Privacy policy
-              </a>
-            </p>
-          </div>
-          <div css={bottomStyles}>
-            <Button type="primaryBrand">Create Profile</Button>
-            <Button type="secondary">Back</Button>
-            <span css={stepStyles}>02 of 02</span>
-          </div>
-        </div>
-      }
-      right={
-        <div css={rightStyles}>
-          <div css={backCardStyles}>
-            <p css={nameStyles}>Data story by: {name}</p>
-            <p css={usernameStyles}>{username}</p>
-            <div css={backCardAvatarStyles}>{avatar}</div>
-          </div>
-          <div css={frontCardStyles}>
-            <p css={nameStyles}>About author</p>
-            <div
-              css={isEmpty(description) ? placeholderStyles : descriptionStyles}
-            >
-              {isEmpty(description) ? placeholder : description}
+    <div css={backgroundStyles}>
+      <AccountSetup
+        left={
+          <div css={leftStyles}>
+            <div css={groupStyles}>
+              <h2 css={h1}>Create a new Profile</h2>
+              <p css={p16Regular}>
+                Add your account image. If you use{' '}
+                <a
+                  css={blueLinkStyles}
+                  href="https://pt.gravatar.com/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  gravatar.com
+                </a>
+                , we'll take your image from there, or you can upload it here
+              </p>
+              {avatar}
             </div>
-            <div css={frontCardBottomStyles}>
-              <span css={iconWrapperStyles}>
-                <Sheet />
-              </span>{' '}
-              Your published notebooks
+            <div css={compactGroupStyles}>
+              <label css={inputStyles}>
+                <span>To start, what's your name?</span>
+                <TextareaField
+                  onChange={onChangeDescription}
+                  value={description}
+                  placeholder={placeholder}
+                />
+              </label>
+              <p css={termsAndPrivacyStyles}>
+                By continuing, you agreed to our{' '}
+                <a
+                  css={linkStyles}
+                  href={docs({}).page({ name: 'terms' }).$}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Terms of Service
+                </a>{' '}
+                &{' '}
+                <a
+                  css={linkStyles}
+                  href={docs({}).page({ name: 'privacy' }).$}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Privacy policy
+                </a>
+              </p>
             </div>
-            <div css={frontCardBottomStyles}>
-              <span css={iconWrapperStyles}>
-                <Date />
-              </span>{' '}
-              Member since today 🎉
+            <div css={bottomStyles}>
+              <Button type="primaryBrand">Create Profile</Button>
+              <Button type="secondary">Back</Button>
+              <span css={stepStyles}>02 of 02</span>
             </div>
           </div>
-        </div>
-      }
-    />
+        }
+        right={
+          <div css={rightStyles}>
+            <div css={backCardStyles}>
+              <p css={nameStyles}>Data story by: {name}</p>
+              <p css={usernameStyles}>{username}</p>
+              <div css={backCardAvatarStyles}>{avatar}</div>
+            </div>
+            <div css={frontCardStyles}>
+              <p css={nameStyles}>About author</p>
+              <div
+                css={
+                  isEmpty(description) ? placeholderStyles : descriptionStyles
+                }
+              >
+                {isEmpty(description) ? placeholder : description}
+              </div>
+              <div css={frontCardBottomStyles}>
+                <span css={iconWrapperStyles}>
+                  <Sheet />
+                </span>{' '}
+                Your published notebooks
+              </div>
+              <div css={frontCardBottomStyles}>
+                <span css={iconWrapperStyles}>
+                  <Date />
+                </span>{' '}
+                Member since today 🎉
+              </div>
+            </div>
+          </div>
+        }
+      />
+    </div>
   );
 };

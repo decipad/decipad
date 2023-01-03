@@ -4,6 +4,7 @@ import { Button, InputField } from '../../atoms';
 import { h1, p12Medium, p16Regular, cssVar, setCssVar } from '../../primitives';
 import { AccountSetup } from '../../templates';
 import model2 from './model2.png';
+import { backgroundStyles } from './styles';
 
 const leftStyles = css({
   display: 'flex',
@@ -60,43 +61,46 @@ export const AccountSetupFlow2 = ({
   onChangeUsername = noop,
 }: AccountSetupFlow2Props) => {
   return (
-    <AccountSetup
-      left={
-        <div css={leftStyles}>
-          <div css={groupStyles}>
-            <h2 css={h1}>Create a new Profile</h2>
-            <p css={p16Regular}>
-              This is the info people will see on your public and shared
-              notebooks. At Decipad we focus on modelling, publishing, and also
-              networking. So please tell us about yourself in a few sentences
-            </p>
+    <div css={backgroundStyles}>
+      <AccountSetup
+        left={
+          <div css={leftStyles}>
+            <div css={groupStyles}>
+              <h2 css={h1}>Create a new Profile</h2>
+              <p css={p16Regular}>
+                This is the info people will see on your public and shared
+                notebooks. At Decipad we focus on modelling, publishing, and
+                also networking. So please tell us about yourself in a few
+                sentences
+              </p>
+            </div>
+            <div css={groupStyles}>
+              <label css={inputStyles}>
+                <span>To start, what's your name?</span>
+                <InputField
+                  onChange={onChangeName}
+                  value={name}
+                  placeholder="Enter your full name"
+                />
+              </label>
+              <label css={inputStyles}>
+                <span>Reserve your username</span>
+                <InputField
+                  onChange={onChangeUsername}
+                  value={username}
+                  placeholder="@username"
+                />
+              </label>
+            </div>
+            <div css={bottomStyles}>
+              <Button type="primaryBrand">Continue</Button>
+              <Button type="secondary">Back</Button>
+              <span css={stepStyles}>01 of 02</span>
+            </div>
           </div>
-          <div css={groupStyles}>
-            <label css={inputStyles}>
-              <span>To start, what's your name?</span>
-              <InputField
-                onChange={onChangeName}
-                value={name}
-                placeholder="Enter your full name"
-              />
-            </label>
-            <label css={inputStyles}>
-              <span>Reserve your username</span>
-              <InputField
-                onChange={onChangeUsername}
-                value={username}
-                placeholder="@username"
-              />
-            </label>
-          </div>
-          <div css={bottomStyles}>
-            <Button type="primaryBrand">Continue</Button>
-            <Button type="secondary">Back</Button>
-            <span css={stepStyles}>01 of 02</span>
-          </div>
-        </div>
-      }
-      right={<div css={rightStyles}></div>}
-    />
+        }
+        right={<div css={rightStyles}></div>}
+      />
+    </div>
   );
 };
