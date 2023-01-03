@@ -138,12 +138,18 @@ export const CodeLineV2: PlateComponent = ({
     throw new Error('panic: expected only 2 children');
   }
 
+  const isNameUsed = computer.getIsVariableUsed$.use(
+    element.id,
+    getNodeString(element.children[0])
+  );
+
   return (
     <DraggableBlock
       blockKind="codeLine"
       element={element}
       {...turnIntoProps}
       {...attributes}
+      onDelete={isNameUsed ? 'name-used' : undefined}
       id={lineId}
     >
       <CodeLineTeleport

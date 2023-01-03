@@ -52,7 +52,12 @@ import type {
   UserParseError,
   ProgramBlock,
 } from '../types';
-import { getDefinedSymbol, getGoodBlocks, getIdentifierString } from '../utils';
+import {
+  getDefinedSymbol,
+  getGoodBlocks,
+  getIdentifierString,
+  findSymbolsUsed,
+} from '../utils';
 import { ComputationRealm } from './ComputationRealm';
 import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
@@ -204,6 +209,22 @@ export class Computer {
       }
     }
     return undefined;
+  }
+
+  getIsVariableUsed$ = listenerHelper(
+    this.results,
+    (_, blockId: string, varName: string) =>
+      this.getIsVariableUsed(blockId, varName)
+  );
+
+  getIsVariableUsed(blockId: string, varName: string) {
+    const varNames = [getExprRef(blockId), varName];
+    return this.latestProgram.some((p) => {
+      const stat = p.block?.args.at(0);
+      return stat
+        ? findSymbolsUsed(stat).some((sym) => varNames.includes(sym))
+        : false;
+    });
   }
 
   getSymbolDefinedInBlock$ = listenerHelper(
