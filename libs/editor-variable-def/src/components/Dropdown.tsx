@@ -31,9 +31,6 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_DROPDOWN);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [selectedCol, setSelectedCol] = useState(
-    element.selectedColumn ? element.selectedColumn : null
-  );
 
   const [columns, setColumns] = useState<
     Array<{
@@ -58,7 +55,6 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
             of(undefined),
             computer.getAllColumns$.observeWithSelector((cols) => {
               if (!dropdownOpen || !element.smartSelection) return [];
-              // STUB: Computer getAllColumns returns duplicates. There is a fix inbound.
               return cols;
             })
           )
@@ -169,13 +165,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const onExecute = useCallback(
     (item: string, type?: SelectItemTypes) => {
       if (type === 'column') {
-        if (selectedCol === item) {
-          setSelectedCol(null);
-          elementChangeColumn(null);
-        } else {
-          setSelectedCol(item);
-          elementChangeColumn(item);
-        }
+        elementChangeColumn(element.selectedColumn === item ? null : item);
       } else {
         if (selected === item) {
           changeOptions('Select');
@@ -185,20 +175,19 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         setDropdownOpen(false);
       }
     },
-    [changeOptions, selected, selectedCol, elementChangeColumn]
+    [changeOptions, selected, elementChangeColumn, element.selectedColumn]
   );
 
   const otherItems = useMemo(() => {
-    const colValues = columns.find(
-      (c) => `${c.tableName}.${c.columnName}` === selectedCol
-    );
+    const colValues = columns.find((c) => c.blockId === element.selectedColumn);
     return [
       {
         title: 'Table category',
         items: columns.map((c) => ({
           item: `${c.tableName}.${c.columnName}`,
+          blockId: c.blockId,
           type: 'column',
-          focused: selectedCol === c.columnName,
+          focused: element.selectedColumn === c.columnName,
           icon: <Table />,
         })),
       },
@@ -216,7 +205,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
           ]
         : []),
     ];
-  }, [columns, selectedCol]);
+  }, [columns, element.selectedColumn]);
 
   return (
     <div
