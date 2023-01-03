@@ -53,17 +53,18 @@ test.describe('Data views', () => {
   });
 
   test('selects columns on data view', async () => {
-    await page.locator('role=button[name="Add"]').click();
+    const addButton = page.locator('role=button[name="Add"] >> nth=1');
+    await addButton.click();
     await page
       .locator('role=menuitem[name="Property1"] >> text=Property1')
       .click();
 
-    await page.locator('role=button[name="Add"]').click();
+    await addButton.click();
     await page
       .locator('role=menuitem[name="Property2"] >> text=Property2')
       .click();
 
-    await page.locator('role=button[name="Add"]').click();
+    await addButton.click();
     await page
       .locator('role=menuitem[name="Property3"] >> text=Property3')
       .click();
