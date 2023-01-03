@@ -255,7 +255,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         previewRef={previewRef}
         dropLine={dropLine || undefined}
         isBeingDragged={isDragging || draggingIds.has(element.id)}
-        onDelete={onDelete}
+        onDelete={
+          typeof parentOnDelete === 'string' ? parentOnDelete : onDelete
+        }
         onDuplicate={onDuplicate}
         onShowHide={onShowHide}
         onAdd={onAdd}
