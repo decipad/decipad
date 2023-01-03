@@ -1,10 +1,7 @@
 import { Computer } from '@decipad/computer';
-import { getNodeString } from '@udecode/plate';
 import {
   createTPlateEditor,
-  ELEMENT_CODE_LINE_V2,
-  ELEMENT_CODE_LINE_V2_CODE,
-  ELEMENT_CODE_LINE_V2_VARNAME,
+  ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
   MyEditor,
   MyElement,
@@ -33,15 +30,7 @@ const makeParagraph = (text: string): MyElement[] =>
   ] as MyElement[];
 
 const makeCodeLine = (text: string): MyElement[] =>
-  [
-    {
-      type: ELEMENT_CODE_LINE_V2,
-      children: [
-        { type: ELEMENT_CODE_LINE_V2_VARNAME, children: [{ text: '' }] },
-        { type: ELEMENT_CODE_LINE_V2_CODE, children: [{ text }] },
-      ],
-    },
-  ] as MyElement[];
+  [{ type: ELEMENT_CODE_LINE, children: [{ text }] }] as MyElement[];
 
 const renderEditorParagraph = (text: string) => {
   editor.children = makeParagraph(text) as never;
@@ -94,17 +83,13 @@ describe('Auto format code line plugin', () => {
   it('formats a paragraph to a code line when = is pressed at the start', () => {
     renderEditorParagraph('');
     pressKey('=');
-    expect(editor.children).toMatchObject(
-      makeCodeLine('').concat(makeParagraph(''))
-    );
+    expect(editor.children).toMatchObject(makeCodeLine(''));
   });
 
   it('formats a paragraph to a code line when = is pressed while holding shift on some keyboard layouts', () => {
     renderEditorParagraph('');
     pressKey('=', { shiftKey: true });
-    expect(editor.children).toMatchObject(
-      makeCodeLine('').concat(makeParagraph(''))
-    );
+    expect(editor.children).toMatchObject(makeCodeLine(''));
   });
 
   it('does not format a paragraph to a code line when holding modifier keys', () => {
@@ -113,35 +98,16 @@ describe('Auto format code line plugin', () => {
     expect(editor.children).toEqual(makeParagraph(''));
   });
 
-  it.skip('goes back to a paragraph when pressing equal and backspace', () => {
+  it('goes back to a paragraph when pressing equal and backspace', () => {
     renderEditorParagraph('');
     pressKey('=');
     pressKey('Backspace');
     expect(editor.children).toMatchObject(makeParagraph('='));
   });
 
-  it.skip('when removing a codeline it inserts a paragraph', () => {
+  it('when removing a codeline it inserts a paragraph', () => {
     renderEditorCodeLine('');
     pressKey('Backspace');
     expect(editor.children).toMatchObject(makeParagraph(''));
-  });
-
-  it.skip('does not format to code line when text is not plain', () => {
-    editor.children = [
-      {
-        type: ELEMENT_PARAGRAPH,
-        children: [{ text: 'a' }, { text: 'b ', bold: true }],
-      },
-    ] as never;
-
-    editor.selection = {
-      anchor: { path: [0, 1], offset: 'ab '.length },
-      focus: { path: [0, 1], offset: 'ab '.length },
-    };
-
-    pressKey('=');
-
-    expect(editor.children).toMatchObject([{ type: ELEMENT_PARAGRAPH }]);
-    expect(getNodeString(editor.children[0])).toEqual('ab =');
   });
 });
