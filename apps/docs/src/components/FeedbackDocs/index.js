@@ -25,7 +25,6 @@ export const feedbackDocs = (
       >
         <input
         class="zoomRating"
-          type="heart"
           value="👍"
           style={{
             width: '60px',
@@ -33,7 +32,6 @@ export const feedbackDocs = (
         ></input>
         <input
         class="zoomRating"
-          type="clap"
           value="👎"
           style={{
             width: '60px',

@@ -25,7 +25,6 @@ export const FeedbackRelease = (
       >
         <input
           class="zoomRating"
-          type="heart"
           value="💚"
           style={{
             width: '60px',
@@ -33,7 +32,6 @@ export const FeedbackRelease = (
         ></input>
         <input
           class="zoomRating"
-          type="clap"
           value="👏"
           style={{
             width: '60px',
@@ -41,7 +39,6 @@ export const FeedbackRelease = (
         ></input>
         <input
           class="zoomRating"
-          type="heart-eyes"
           value="😍"
           style={{
             width: '60px',
@@ -49,7 +46,6 @@ export const FeedbackRelease = (
         ></input>
         <input
           class="zoomRating"
-          type="party"
           value="🎉"
           style={{
             width: '60px',
