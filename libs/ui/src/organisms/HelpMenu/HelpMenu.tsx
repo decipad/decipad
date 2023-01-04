@@ -104,7 +104,7 @@ const CustomMenuItem = ({
 }: CustomMenuItemProps) => {
   const followLink = useCallback(() => {
     if (to) {
-      window.location.href = to;
+      window.open(to, '_blank');
     }
   }, [to]);
 
