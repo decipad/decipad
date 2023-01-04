@@ -154,17 +154,7 @@ export const WorkspaceNavigation = ({
         : null}
       <div></div>
       <NavigationList key={2}>
-        <NavigationItem
-          href={docs({}).$}
-          key={0}
-          icon={<Docs />}
-          onClick={() =>
-            clientEvent({
-              type: 'action',
-              action: 'visit docs',
-            })
-          }
-        >
+        <NavigationItem href={docs({}).$} key={0} icon={<Docs />}>
           <span css={itemTextStyles}>Documentation {iconLink}</span>
         </NavigationItem>
         <NavigationItem
