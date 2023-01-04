@@ -37,6 +37,35 @@ const hrStyles = css({
   },
 });
 
+const iconLink = (
+  <svg
+    css={{
+      float: 'right',
+      marginTop: '1px',
+      marginLeft: '1px',
+      '&:hover': {
+        visibility: 'hidden',
+      },
+    }}
+    width="15"
+    height="15"
+    viewBox="0 0 15 15"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M3.58057 12.6694L10.2981 5.95192"
+      stroke={cssVar('weakerTextColor')}
+      stroke-width="1.4"
+      stroke-linecap="round"
+    />
+    <path
+      d="M12.4194 4.43079V9.45333C12.4194 9.98787 11.7731 10.2556 11.3952 9.87759L6.37263 4.85505C5.99465 4.47707 6.26235 3.83079 6.79689 3.83079L11.8194 3.83079C12.1508 3.83079 12.4194 4.09942 12.4194 4.43079Z"
+      fill={cssVar('weakerTextColor')}
+    />
+  </svg>
+);
+
 interface WorkspaceNavigationProps {
   readonly activeWorkspace: { readonly id: string };
 }
@@ -125,7 +154,7 @@ export const WorkspaceNavigation = ({
           <span css={itemTextStyles}>Documentation</span>
         </NavigationItem>
         <NavigationItem key={1} icon={<Chat />}>
-          <span css={itemTextStyles}>Feedback</span>
+          <span css={itemTextStyles}>Feedback {iconLink}</span>
         </NavigationItem>
       </NavigationList>
       <div key="div-1" role="presentation" css={hrStyles}>

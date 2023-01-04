@@ -2,7 +2,7 @@ import { css, keyframes } from '@emotion/react';
 import { ComponentProps, useCallback } from 'react';
 import { Link, MenuItem, MenuSeparator } from '../../atoms';
 import { HelpButton, MenuList } from '../../molecules';
-import { p12Regular, p14Medium, setCssVar } from '../../primitives';
+import { p12Regular, p14Medium, setCssVar, cssVar } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
 const menuItemWrapperStyles = css({
@@ -17,6 +17,32 @@ const menuItemWrapperStyles = css({
 const menuItemSmallTextStyles = css(
   p12Regular,
   setCssVar('normalTextColor', 'weakerTextColor')
+);
+
+const iconLink = (
+  <svg
+    css={{
+      float: 'right',
+      marginTop: '1px',
+      marginLeft: '1px',
+    }}
+    width="15"
+    height="15"
+    viewBox="0 0 15 15"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M3.58057 12.6694L10.2981 5.95192"
+      stroke={cssVar('weakerTextColor')}
+      stroke-width="1.4"
+      stroke-linecap="round"
+    />
+    <path
+      d="M12.4194 4.43079V9.45333C12.4194 9.98787 11.7731 10.2556 11.3952 9.87759L6.37263 4.85505C5.99465 4.47707 6.26235 3.83079 6.79689 3.83079L11.8194 3.83079C12.1508 3.83079 12.4194 4.09942 12.4194 4.43079Z"
+      fill={cssVar('weakerTextColor')}
+    />
+  </svg>
 );
 
 const helpMenuStyles = css({
@@ -62,6 +88,7 @@ interface CustomMenuItemProps
   title: string;
   to?: string;
   chat?: boolean;
+  external?: boolean;
 }
 
 const CustomMenuItem = ({
@@ -70,6 +97,7 @@ const CustomMenuItem = ({
   title,
   to,
   chat,
+  external,
 }: CustomMenuItemProps) => {
   const followLink = useCallback(() => {
     if (to) {
@@ -81,7 +109,9 @@ const CustomMenuItem = ({
     <div css={menuItemWrapperStyles}>
       {chat && <div css={statusIcon}></div>}
       <span css={{ display: 'flex', flexDirection: 'column' }}>
-        <span css={p14Medium}>{title}</span>
+        <span css={p14Medium}>
+          {title} {external && iconLink}
+        </span>
         {description !== undefined && (
           <small css={menuItemSmallTextStyles}>{description}</small>
         )}
@@ -146,9 +176,9 @@ export const HelpMenu = ({
         chat
       />
       <MenuSeparator />
-      <CustomMenuItem to={docsUrl} title="Docs & Examples" />
+      <CustomMenuItem to={docsUrl} external title="Docs & Examples" />
       <CustomMenuItem onSelect={onSelectFeedback} title="Share Feedback" />
-      <CustomMenuItem to={discordUrl} title="Join Discord" />
+      <CustomMenuItem to={discordUrl} external title="Join Discord" />
     </MenuList>
   );
 };
