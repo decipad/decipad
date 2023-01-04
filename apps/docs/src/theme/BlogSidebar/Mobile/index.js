@@ -12,7 +12,7 @@ interface SidebarItem {
 
 interface SidebarMobileSecondaryMenuProps {
   sidebar: {
-    items: SidebarItem[];
+    items: SidebarItem[],
   };
 }
 
