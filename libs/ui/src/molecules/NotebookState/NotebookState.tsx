@@ -199,7 +199,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
         wrapperStyles,
         hideOnPrint,
         {
-          right: readOnly && authed ? '56px' : '104px',
+          right: !authed ? '14px' : '104px',
         },
       ]}
     >
