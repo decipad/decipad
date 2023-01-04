@@ -106,6 +106,8 @@ const navigationItemButtonStyles = (backgroundColor: OpaqueColor | string) =>
   css(p14Regular, {
     ...setCssVar('currentTextColor', cssVar('normalTextColor')),
 
+    cursor: 'pointer',
+
     display: 'flex',
     alignItems: 'center',
     columnGap: '4px',
