@@ -46,6 +46,7 @@ import {
   white,
   yellow200,
   yellow300,
+  yellow400,
   yellow500,
   yellow700,
 } from '../color';
@@ -136,6 +137,8 @@ export const theme: CssVariables = {
   mutationAnimationColor: yellow700.hex,
 
   currentTextColor: cssVar('normalTextColor'),
+
+  structuredCalculationVariableColor: yellow400.hex,
 
   variableHighlightColor: teal800.hex,
   variableHighlightTextColor: dark100.hex,

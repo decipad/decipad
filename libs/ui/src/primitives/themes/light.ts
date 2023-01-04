@@ -131,6 +131,8 @@ export const theme: CssVariables = {
   variableHighlightColor: grey200.hex,
   variableHighlightTextColor: teal600.hex,
 
+  structuredCalculationVariableColor: yellow400.hex,
+
   magicNumberTextColor: gleb700.hex,
 
   tableSelectionBackgroundColor: blue100.hex,
