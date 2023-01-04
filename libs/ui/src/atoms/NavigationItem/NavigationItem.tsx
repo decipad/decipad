@@ -10,6 +10,7 @@ import {
   transparency,
 } from '../../primitives';
 import { Anchor } from '../../utils';
+import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 export type NavigationItemProps = {
   readonly children: ReactNode;
@@ -42,8 +43,11 @@ export const NavigationItem = ({
   exact,
   ellipsisClick,
   backgroundColor = cssVar('highlightColor'),
+
+  onClick,
 }: NavigationItemProps): ReturnType<FC> => {
   const styledIcon = icon && <span css={iconStyles}>{icon}</span>;
+  const onButtonClick = useEventNoEffect(onClick);
   const ellipsisElement =
     typeof ellipsisClick === 'function' ? (
       <div css={workspaceColorActionsStyles}>
@@ -59,17 +63,28 @@ export const NavigationItem = ({
     ) : null;
   return (
     <div css={containerStyles}>
-      <Anchor
-        css={navigationItemButtonStyles(backgroundColor)}
-        activeStyles={activeStyles(backgroundColor)}
-        href={href}
-        exact={exact}
-      >
-        {styledIcon}
-        {children}
+      {onClick ? (
+        <button
+          css={navigationItemButtonStyles(backgroundColor)}
+          onClick={onButtonClick}
+        >
+          {styledIcon}
+          {children}
+          {ellipsisElement}
+        </button>
+      ) : (
+        <Anchor
+          css={navigationItemButtonStyles(backgroundColor)}
+          activeStyles={activeStyles(backgroundColor)}
+          href={href}
+          exact={exact}
+        >
+          {styledIcon}
+          {children}
 
-        {ellipsisElement}
-      </Anchor>
+          {ellipsisElement}
+        </Anchor>
+      )}
     </div>
   );
 };
