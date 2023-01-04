@@ -43,7 +43,8 @@ type Action =
   | { action: 'contact live support'; props?: undefined }
   | { action: 'send feedback'; props?: undefined }
   | { action: 'visit docs'; props?: undefined }
-  | { action: 'help button clicked'; props?: undefined };
+  | { action: 'help button clicked'; props?: undefined }
+  | { action: 'join discord'; props?: undefined };
 
 export type ActionEvent = {
   type: 'action';
