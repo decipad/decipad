@@ -1,15 +1,20 @@
-import { ComponentProps, ReactNode, useState } from 'react';
-import { css } from '@emotion/react';
-import { ONE, toFraction } from '@decipad/fraction';
+import { currencyUnits, Unit, UnitOfMeasure } from '@decipad/computer';
 import type {
   CellValueType,
   ColumnMenuDropdown,
   TableCellType,
 } from '@decipad/editor-types';
-import { noop } from '@decipad/utils';
-import { useComputer, useEditorTableContext } from '@decipad/react-contexts';
-import { Unit, currencyUnits, UnitOfMeasure } from '@decipad/computer';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { ONE, toFraction } from '@decipad/fraction';
+import {} from '@decipad/language';
+import {
+  useComputer,
+  useEditorTableContext,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
+import { noop } from '@decipad/utils';
+import { css } from '@emotion/react';
+import { ComponentProps, ReactNode, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   All,
@@ -28,11 +33,10 @@ import {
   getBooleanType,
   getDateType,
   getNumberType,
-  getStringType,
   getSeriesType,
+  getStringType,
 } from '../../utils';
 import { getFormulaType } from '../../utils/table';
-import {} from '@decipad/language';
 
 const tableColumnMenuStyles = css({
   marginLeft: 'auto',
@@ -93,7 +97,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   dropdownNames = [],
 }) => {
   const computer = useComputer();
-
+  const readOnly = useIsEditorReadOnly();
   const editorTableContext = useEditorTableContext();
   const { length } = editorTableContext.cellTypes;
 
@@ -107,7 +111,10 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   };
 
   return (
-    <div contentEditable={false} css={tableColumnMenuStyles}>
+    <div
+      contentEditable={false}
+      css={[tableColumnMenuStyles, readOnly && { display: 'none' }]}
+    >
       <MenuList
         root
         dropdown
@@ -195,36 +202,38 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             Text
           </MenuItem>
 
-          {!isFirst && isFlagEnabled('DROPDOWN_TABLES') && (
-            <MenuList
-              itemTrigger={
-                <TriggerMenuItem
-                  icon={<Calendar />}
-                  selected={type.kind === 'date'}
-                >
-                  <div css={{ minWidth: '116px' }}>Dropdowns</div>
-                </TriggerMenuItem>
-              }
-              open={currentOpen === 'dropdowns'}
-              onChangeOpen={() => onColumnExpand('dropdowns')}
-            >
-              {dropdownNames.map((d) => (
-                <MenuItem
-                  icon={<Calendar />}
-                  onSelect={() =>
-                    onChangeColumnType({
-                      kind: 'dropdown',
-                      id: d.id,
-                      type: d.type,
-                    })
-                  }
-                  selected={false}
-                >
-                  {d.value}
-                </MenuItem>
-              ))}
-            </MenuList>
-          )}
+          {!isFirst &&
+            isFlagEnabled('DROPDOWN_TABLES') &&
+            dropdownNames.length > 0 && (
+              <MenuList
+                itemTrigger={
+                  <TriggerMenuItem
+                    icon={<Calendar />}
+                    selected={type.kind === 'date'}
+                  >
+                    <div css={{ minWidth: '116px' }}>Select one</div>
+                  </TriggerMenuItem>
+                }
+                open={currentOpen === 'dropdowns'}
+                onChangeOpen={() => onColumnExpand('dropdowns')}
+              >
+                {dropdownNames.map((d) => (
+                  <MenuItem
+                    icon={<Calendar />}
+                    onSelect={() =>
+                      onChangeColumnType({
+                        kind: 'dropdown',
+                        id: d.id,
+                        type: d.type,
+                      })
+                    }
+                    selected={false}
+                  >
+                    {d.value}
+                  </MenuItem>
+                ))}
+              </MenuList>
+            )}
           <MenuList
             itemTrigger={
               <TriggerMenuItem
