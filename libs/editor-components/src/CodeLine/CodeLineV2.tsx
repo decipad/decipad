@@ -19,7 +19,6 @@ import {
   useIsEditorReadOnly,
   useEditorTeleportContext,
 } from '@decipad/react-contexts';
-import { useDelayedValue } from '@decipad/react-utils';
 import {
   CodeLineStructured,
   CodeVariableDefinition,
@@ -193,16 +192,14 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
 
   const empty = getNodeString(props.element).trim() === '';
 
-  const delayedType = useDelayedValue(
-    varResult?.result?.type,
-    varResult?.result?.type == null ||
-      varResult?.result?.type?.kind === 'type-error'
-  );
   return (
     <Tooltip
       trigger={
         <span {...props.attributes} data-testid="codeline-varname">
-          <CodeVariableDefinition empty={empty} type={delayedType}>
+          <CodeVariableDefinition
+            empty={empty}
+            type={{ kind: 'table-formula' }}
+          >
             {props.children}
           </CodeVariableDefinition>
         </span>
