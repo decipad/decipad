@@ -155,6 +155,18 @@ export const graphCacheConfig: GraphCacheConfig = {
             /* eslint-disable no-param-reassign */
             data.self.hideChecklist = true;
           }
+          if (args.props.onboarded && data?.self) {
+            /* eslint-disable no-param-reassign */
+            data.self.onboarded = args.props.onboarded;
+          }
+          if (args.props.name && data?.self) {
+            /* eslint-disable no-param-reassign */
+            data.self.name = args.props.name;
+          }
+          if (args.props.description && data?.self) {
+            /* eslint-disable no-param-reassign */
+            data.self.description = args.props.description;
+          }
           return data;
         });
       },

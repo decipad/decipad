@@ -9,6 +9,7 @@ export default gql`
     image: String
     createdAt: DateTime
     hideChecklist: Boolean
+    onboarded: Boolean
   }
 
   enum PermissionType {

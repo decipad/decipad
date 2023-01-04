@@ -1,6 +1,9 @@
 query User {
   self {
+    name
+    description
     hideChecklist
+    onboarded
   }
   selfFulfilledGoals
 }
