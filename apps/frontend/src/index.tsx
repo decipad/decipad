@@ -24,9 +24,6 @@ const AppLoader: React.FC = () => {
 const container = document.getElementById('root');
 if (container) {
   const root = createRoot(container);
-  // React 18
-  // const root = createRoot(container);
-  // root.render(
   root.render(
     <StrictMode>
       <AppLoader />
