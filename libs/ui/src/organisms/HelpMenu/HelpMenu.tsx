@@ -1,4 +1,4 @@
-import { css } from '@emotion/react';
+import { css, keyframes } from '@emotion/react';
 import { ComponentProps, useCallback } from 'react';
 import { Link, MenuItem, MenuSeparator } from '../../atoms';
 import { HelpButton, MenuList } from '../../molecules';
@@ -26,18 +26,31 @@ const helpMenuStyles = css({
   zIndex: 2,
 });
 
-const statusIcon = css({
-  display: 'flex',
-  flexDirection: 'row',
-  marginLeft: '3px',
-  marginTop: '6px',
-  marginRight: '3px',
-  width: '5px',
-  height: '5px',
-  background: '#A5FE1F',
-  boxShadow: '0px 0px 0px 3px rgba(165, 254, 31, 0.2)',
-  borderRadius: '50%',
-});
+const pulse = keyframes`
+  0% {
+    box-shadow: 0 0 0 0 rgba(165, 254, 31, 0.6);
+  }
+  70% {
+    box-shadow: 0 0 0 4px rgba(165, 254, 31, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0px rgba(165, 254, 31, 0);
+  }
+`;
+
+const statusIcon = css`
+  display: flex;
+  flex-direction: row;
+  margin-left: 3px;
+  margin-top: 6px;
+  margin-right: 3px;
+  width: 5px;
+  height: 5px;
+  background: #a5fe1f;
+  box-shadow: 0px 0px 0px 3px rgba(165, 254, 31, 0.2);
+  border-radius: 50%;
+  animation: ${pulse} 1.5s ease infinite;
+`;
 
 const linkStyles = css({
   textDecoration: 'none',
@@ -85,7 +98,7 @@ const CustomMenuItem = ({
                 paddingBottom: '0px',
               },
             }
-          : { marginLeft: '16px'}
+          : { marginLeft: '16px' }
       }
     >
       <MenuItem onSelect={onSelect ?? followLink}>
