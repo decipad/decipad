@@ -52,6 +52,8 @@ interface AccountSetupFlow2Props {
   username?: string;
   onChangeName?: (newName: string) => void;
   onChangeUsername?: (newUsername: string) => void;
+  next?: () => void;
+  previous?: () => void;
 }
 
 export const AccountSetupFlow2 = ({
@@ -59,6 +61,8 @@ export const AccountSetupFlow2 = ({
   username = '',
   onChangeName = noop,
   onChangeUsername = noop,
+  next = noop,
+  previous = noop,
 }: AccountSetupFlow2Props) => {
   return (
     <div css={backgroundStyles}>
@@ -93,8 +97,12 @@ export const AccountSetupFlow2 = ({
               </label>
             </div>
             <div css={bottomStyles}>
-              <Button type="primaryBrand">Continue</Button>
-              <Button type="secondary">Back</Button>
+              <Button type="primaryBrand" onClick={next}>
+                Continue
+              </Button>
+              <Button type="secondary" onClick={previous}>
+                Back
+              </Button>
               <span css={stepStyles}>01 of 02</span>
             </div>
           </div>

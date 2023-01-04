@@ -204,19 +204,23 @@ const iconWrapperStyles = css({
 });
 
 interface AccountSetupFlow2Props {
-  email: string;
+  email?: string;
   name?: string;
   username?: string;
   description?: string;
   onChangeDescription?: (newDescription: string) => void;
+  finish?: () => void;
+  previous?: () => void;
 }
 
 export const AccountSetupFlow3 = ({
-  email,
+  email = 'decipad@decipad.com',
   name = 'Your Name',
   username = '@username',
   description = '',
   onChangeDescription = noop,
+  finish = noop,
+  previous = noop,
 }: AccountSetupFlow2Props) => {
   const placeholder = 'Share something about yourself';
   const avatar = (
@@ -280,8 +284,12 @@ export const AccountSetupFlow3 = ({
               </p>
             </div>
             <div css={bottomStyles}>
-              <Button type="primaryBrand">Create Profile</Button>
-              <Button type="secondary">Back</Button>
+              <Button type="primaryBrand" onClick={finish}>
+                Create Profile
+              </Button>
+              <Button type="secondary" onClick={previous}>
+                Back
+              </Button>
               <span css={stepStyles}>02 of 02</span>
             </div>
           </div>

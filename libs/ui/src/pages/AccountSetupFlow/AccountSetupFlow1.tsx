@@ -1,3 +1,4 @@
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import md5 from 'md5';
 import Gravatar from 'react-gravatar';
@@ -71,7 +72,11 @@ const overflowAvatarStyles = css(
 
 const team = ['giulia@n1n.co', 'nuno@n1n.co', 'kelly@n1n.co', 'simao@n1n.co'];
 
-export const AccountSetupFlow1 = () => {
+interface AccountSetupFlow1Props {
+  next?: () => void;
+}
+
+export const AccountSetupFlow1 = ({ next = noop }: AccountSetupFlow1Props) => {
   return (
     <div css={backgroundStyles}>
       <AccountSetup
@@ -107,7 +112,9 @@ export const AccountSetupFlow1 = () => {
                 ))}
                 <div css={overflowAvatarStyles}>+12</div>
               </div>
-              <Button type="primaryBrand">Get started</Button>
+              <Button type="primaryBrand" onClick={next}>
+                Get started
+              </Button>
             </div>
           </div>
         }
