@@ -63,28 +63,17 @@ export const NavigationItem = ({
     ) : null;
   return (
     <div css={containerStyles}>
-      {onClick ? (
-        <button
-          css={navigationItemButtonStyles(backgroundColor)}
-          onClick={onButtonClick}
-        >
-          {styledIcon}
-          {children}
-          {ellipsisElement}
-        </button>
-      ) : (
-        <Anchor
-          css={navigationItemButtonStyles(backgroundColor)}
-          activeStyles={activeStyles(backgroundColor)}
-          href={href}
-          exact={exact}
-        >
-          {styledIcon}
-          {children}
+      <Anchor
+        css={navigationItemButtonStyles(backgroundColor)}
+        activeStyles={activeStyles(backgroundColor)}
+        href={href}
+        exact={exact}
+      >
+        {styledIcon}
+        {children}
 
-          {ellipsisElement}
-        </Anchor>
-      )}
+        {ellipsisElement}
+      </Anchor>
     </div>
   );
 };
