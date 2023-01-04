@@ -1,5 +1,6 @@
 import { css, keyframes } from '@emotion/react';
-import { ComponentProps, useCallback } from 'react';
+import { ComponentProps, useCallback, useContext } from 'react';
+import { ClientEventsContext } from '@decipad/client-events';
 import { Link, MenuItem, MenuSeparator } from '../../atoms';
 import { HelpButton, MenuList } from '../../molecules';
 import { p12Regular, p14Medium, setCssVar, cssVar } from '../../primitives';
@@ -89,6 +90,7 @@ interface CustomMenuItemProps
   to?: string;
   chat?: boolean;
   external?: boolean;
+  readonly onClick: () => void;
 }
 
 const CustomMenuItem = ({
@@ -98,6 +100,7 @@ const CustomMenuItem = ({
   to,
   chat,
   external,
+  onClick,
 }: CustomMenuItemProps) => {
   const followLink = useCallback(() => {
     if (to) {
@@ -133,7 +136,7 @@ const CustomMenuItem = ({
     >
       <MenuItem onSelect={onSelect ?? followLink}>
         {to !== undefined ? (
-          <Link css={linkStyles} href={to}>
+          <Link css={linkStyles} href={to} onClick={onClick}>
             {children}
           </Link>
         ) : (
@@ -157,6 +160,7 @@ export const HelpMenu = ({
   onSelectSupport,
   onSelectFeedback,
 }: HelpMenuProps) => {
+  const clientEvent = useContext(ClientEventsContext);
   return (
     <MenuList
       root
@@ -174,11 +178,46 @@ export const HelpMenu = ({
         title="Contact Live Support"
         description="Chat with our team"
         chat
+        onClick={() =>
+          clientEvent({
+            type: 'action',
+            action: 'contact live support',
+          })
+        }
       />
       <MenuSeparator />
-      <CustomMenuItem to={docsUrl} external title="Docs & Examples" />
-      <CustomMenuItem onSelect={onSelectFeedback} title="Share Feedback" />
-      <CustomMenuItem to={discordUrl} external title="Join Discord" />
+      <CustomMenuItem
+        to={docsUrl}
+        external
+        title="Docs & Examples"
+        onClick={() =>
+          clientEvent({
+            type: 'action',
+            action: 'visit docs',
+          })
+        }
+      />
+      <CustomMenuItem
+        onSelect={onSelectFeedback}
+        title="Share Feedback"
+        onClick={() =>
+          clientEvent({
+            type: 'action',
+            action: 'send feedback',
+          })
+        }
+      />
+      <CustomMenuItem
+        to={discordUrl}
+        external
+        title="Join Discord"
+        onClick={() =>
+          clientEvent({
+            type: 'action',
+            action: 'join discord',
+          })
+        }
+      />
     </MenuList>
   );
 };
