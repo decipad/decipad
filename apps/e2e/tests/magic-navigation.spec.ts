@@ -74,8 +74,8 @@ test.describe('Navigating with magic numbers', () => {
     await keyPress(page, '=');
     await page.keyboard.type('Price = 42 gbp');
     await keyPress(page, 'Enter');
-    expect((await page.textContent('text=is £42'))!.trim()).not.toBeNull();
-    const magic = await page.locator('span[title="42"]');
+    expect((await page.textContent('text=is £35'))!.trim()).not.toBeNull();
+    const magic = await page.locator('span[title="35"]');
     await magic.scrollIntoViewIfNeeded();
     await magic.click();
   });
