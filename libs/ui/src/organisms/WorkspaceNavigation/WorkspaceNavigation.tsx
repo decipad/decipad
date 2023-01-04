@@ -151,10 +151,10 @@ export const WorkspaceNavigation = ({
       <div></div>
       <NavigationList key={2}>
         <NavigationItem href={docs({}).$} key={0} icon={<Docs />}>
-          <span css={itemTextStyles}>Documentation</span>
+          <span css={itemTextStyles}>Documentation {iconLink}</span>
         </NavigationItem>
         <NavigationItem key={1} icon={<Chat />}>
-          <span css={itemTextStyles}>Feedback {iconLink}</span>
+          <span css={itemTextStyles}>Feedback</span>
         </NavigationItem>
       </NavigationList>
       <div key="div-1" role="presentation" css={hrStyles}>
