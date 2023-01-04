@@ -3,7 +3,8 @@ import { useThemeFromStore } from '@decipad/react-contexts';
 import { docs, workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useContext } from 'react';
+import { ClientEventsContext } from '@decipad/client-events';
 import { Divider, NavigationItem } from '../../atoms';
 import { Dot } from '../../atoms/Dot/Dot';
 import {
@@ -78,6 +79,9 @@ export const WorkspaceNavigation = ({
   const sectionsEnabled = isFlagEnabled('COLOR_SIDEBAR') && false;
   const [darkTheme] = useThemeFromStore();
   const baseSwatches = swatchesThemed(darkTheme);
+
+  const clientEvent = useContext(ClientEventsContext);
+
   return (
     <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
       <NavigationList key={0}>
@@ -150,10 +154,29 @@ export const WorkspaceNavigation = ({
         : null}
       <div></div>
       <NavigationList key={2}>
-        <NavigationItem href={docs({}).$} key={0} icon={<Docs />}>
+        <NavigationItem
+          href={docs({}).$}
+          key={0}
+          icon={<Docs />}
+          onClick={() =>
+            clientEvent({
+              type: 'action',
+              action: 'visit docs',
+            })
+          }
+        >
           <span css={itemTextStyles}>Documentation {iconLink}</span>
         </NavigationItem>
-        <NavigationItem key={1} icon={<Chat />}>
+        <NavigationItem
+          key={1}
+          icon={<Chat />}
+          onClick={() =>
+            clientEvent({
+              type: 'action',
+              action: 'send feedback',
+            })
+          }
+        >
           <span css={itemTextStyles}>Feedback</span>
         </NavigationItem>
       </NavigationList>
