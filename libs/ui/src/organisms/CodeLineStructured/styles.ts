@@ -22,11 +22,13 @@ export const codeLineStyles = css({
   display: 'grid',
   // `minmax(0, X)` prevents a grid blowout when code line is made out of huge consecutive text.
   gridTemplate: `
-    "fadeline-top-left top-border                top-border      top-border    fadeline-top-right" 0
-    ".                 varname-container         code            inline-res    .                 " 1fr
-    ".                 .                         expanded-res    expanded-res  .                 " auto
-    "fadeline-bot-left bot-border                bot-border      bot-border    fadeline-bot-right" 0
-    /0                 minmax(max-content, auto) minmax(0, 66%)  1fr           0
+    "fadeline-top-left top-border                top-border      top-border     fadeline-top-right" 0
+    ".                 varname-container         code            inline-res     .                 " 1fr
+    ".                 mobile-varname            mobile-varname  mobile-varname .                 " auto
+    ".                 mobile-code               mobile-code     mobile-code    .                 " auto
+    ".                 expanded-res              expanded-res    expanded-res   .                 " auto
+    "fadeline-bot-left bot-border                bot-border      bot-border     fadeline-bot-right" 0
+    /0                 minmax(max-content, auto) minmax(0, 66%)  1fr            0
   `,
 });
 
@@ -83,6 +85,11 @@ export const variableNameContainerStyles = css({
   display: 'flex',
   alignItems: 'center',
   paddingRight: '14px',
+  height: lineHeight,
+  [smallScreenQuery]: {
+    // When in mobile we want to use that extra right-space that usually belongs to inline results.
+    gridArea: 'mobile-varname',
+  },
 });
 
 export const codeContainerStyles = css(code, {
@@ -93,10 +100,11 @@ export const codeContainerStyles = css(code, {
 
   [smallScreenQuery]: {
     // When in mobile we want to use that extra right-space that usually belongs to inline results.
-    gridArea: '1 / span 2',
+    gridArea: 'mobile-code',
   },
 });
 
+// TODO never used I think
 export const placeholderStyles = css(codeContainerStyles, {
   opacity: 0.4,
   pointerEvents: 'none',
