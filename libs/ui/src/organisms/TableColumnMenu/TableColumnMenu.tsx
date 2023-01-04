@@ -21,10 +21,11 @@ import {
   Calendar,
   CheckboxSelected,
   DollarCircle,
+  Dropdown2,
   Formula,
-  Leaf,
   Number,
   Shapes,
+  Stairs,
   Text,
   Trash,
 } from '../../icons';
@@ -208,10 +209,10 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               <MenuList
                 itemTrigger={
                   <TriggerMenuItem
-                    icon={<Calendar />}
+                    icon={<Dropdown2 />}
                     selected={type.kind === 'date'}
                   >
-                    <div css={{ minWidth: '116px' }}>Select one</div>
+                    <div css={{ minWidth: '116px' }}>Select</div>
                   </TriggerMenuItem>
                 }
                 open={currentOpen === 'dropdowns'}
@@ -219,7 +220,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               >
                 {dropdownNames.map((d) => (
                   <MenuItem
-                    icon={<Calendar />}
+                    icon={<Dropdown2 />}
                     onSelect={() =>
                       onChangeColumnType({
                         kind: 'dropdown',
@@ -279,7 +280,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             <MenuList
               itemTrigger={
                 <TriggerMenuItem
-                  icon={<Leaf />}
+                  icon={<Stairs />}
                   selected={type.kind === 'series'}
                 >
                   <div css={{ minWidth: '116px' }}>Series</div>
