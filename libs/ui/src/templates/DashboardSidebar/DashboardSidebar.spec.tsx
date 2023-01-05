@@ -1,7 +1,9 @@
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
 import { ComponentProps } from 'react';
-
+import { BrowserRouter } from 'react-router-dom';
 import { DashboardSidebar } from './DashboardSidebar';
 
 const sampleWorkspace = {
@@ -48,12 +50,16 @@ const sampleWorkspace = {
 const aWorkspace = {
   ...sampleWorkspace,
   numberOfMembers: 1,
+  sections: [],
 };
 const props: ComponentProps<typeof DashboardSidebar> = {
   name: 'John Doe',
   email: 'john.doe@example.com',
   Heading: 'h1',
   onOpenSettings: noop,
+  onDeleteSection: noop,
+  onCreateSection: () => new Promise(noop),
+  onUpdateSection: () => new Promise(noop),
   activeWorkspace: aWorkspace,
   allWorkspaces: [aWorkspace].map((workspace) => ({
     ...workspace,
@@ -64,11 +70,23 @@ const props: ComponentProps<typeof DashboardSidebar> = {
 
 describe('avatar interactions', () => {
   it('renders an account menu avatar', () => {
-    const { getByLabelText } = render(<DashboardSidebar {...props} />);
-    expect(getByLabelText(/Avatar of user A/i)).toBeVisible();
+    const { getByLabelText } = render(
+      <BrowserRouter>
+        <DndProvider backend={HTML5Backend}>
+          <DashboardSidebar {...props} />
+        </DndProvider>
+      </BrowserRouter>
+    );
+    expect(getByLabelText(/Avatar of user/i)).toBeVisible();
   });
   it('opens and closes the account menu', async () => {
-    const { queryByText } = render(<DashboardSidebar {...props} />);
+    const { queryByText } = render(
+      <BrowserRouter>
+        <DndProvider backend={HTML5Backend}>
+          <DashboardSidebar {...props} />
+        </DndProvider>
+      </BrowserRouter>
+    );
     expect(queryByText(/log.*out/i)).not.toBeInTheDocument();
   });
 });
