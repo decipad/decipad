@@ -4,11 +4,13 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  useEnsureValidVariableName,
+} from '@decipad/editor-utils';
 import { Tooltip } from '@decipad/ui';
 import { findNodePath } from '@udecode/plate';
 import { FC, ReactNode, useContext } from 'react';
-import { useRevertBadVarNames } from '../CodeLine/useRevertBadNames';
 import { VarResultContext } from './StructuredInput';
 
 export const StructuredInputChildren: PlateComponent = ({
@@ -46,7 +48,7 @@ const StructuredInputVar: FC<{ children: ReactNode; element: MyElement }> = ({
   children,
 }) => {
   const varResult = useContext(VarResultContext);
-  const error = useRevertBadVarNames(element as any, varResult?.id);
+  const error = useEnsureValidVariableName(element as any, varResult?.id);
 
   return (
     <Tooltip
