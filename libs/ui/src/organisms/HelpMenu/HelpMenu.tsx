@@ -150,7 +150,6 @@ const CustomMenuItem = ({
 interface HelpMenuProps {
   readonly discordUrl?: string;
   readonly docsUrl?: string;
-  readonly onSelectFeedback?: () => void;
   readonly onSelectSupport?: () => void;
 }
 
@@ -158,7 +157,6 @@ export const HelpMenu = ({
   discordUrl,
   docsUrl,
   onSelectSupport,
-  onSelectFeedback,
 }: HelpMenuProps) => {
   const clientEvent = useContext(ClientEventsContext);
   return (

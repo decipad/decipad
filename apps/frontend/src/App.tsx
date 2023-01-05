@@ -1,7 +1,7 @@
 import { docs, notebooks, playground, workspaces } from '@decipad/routing';
 import { HelpMenu } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
-import { FC, lazy, useCallback } from 'react';
+import { FC, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useIntercom } from 'react-use-intercom';
 import { ErrorPage, LazyRoute, RequireSession, RouteEvents } from './meta';
@@ -18,13 +18,8 @@ export const loadPlayground = () =>
 const Playground = lazy(loadPlayground);
 
 export const App: FC = () => {
-  const { show, showNewMessages } = useIntercom();
+  const { show } = useIntercom();
   const session = useSession();
-
-  const showFeedback = useCallback(() => {
-    show();
-    showNewMessages();
-  }, [show, showNewMessages]);
 
   return (
     <>
@@ -73,7 +68,6 @@ export const App: FC = () => {
           discordUrl="https://discord.com/invite/HwDMqwbGmc"
           docsUrl={docs({}).$}
           onSelectSupport={show}
-          onSelectFeedback={showFeedback}
         />
       )}
     </>

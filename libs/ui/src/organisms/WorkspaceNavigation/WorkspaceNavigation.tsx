@@ -1,7 +1,6 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveElement } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
-import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC, useContext, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -21,7 +20,6 @@ import {
   colorSwatches,
   DNDItemTypes,
   hexBaseSwatches,
-  swatchesThemed,
   swatchNames,
 } from '../../utils';
 
