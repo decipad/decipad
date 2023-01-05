@@ -1,3 +1,5 @@
+import { AnyElement } from '@decipad/editor-types';
+
 type Action =
   // Notebook operations
   | { action: 'notebook duplicated'; props?: undefined }
@@ -39,7 +41,17 @@ type Action =
   | { action: 'number converted to code line'; props?: undefined }
   | { action: 'number created with ='; props?: undefined }
   | { action: 'code line teleported'; props?: undefined }
-  | { action: 'code line teleported back'; props?: undefined };
+  | { action: 'code line teleported back'; props?: undefined }
+  // Generic code actions
+  | {
+      action: 'user code error';
+      props: {
+        errorType: string;
+        message: string;
+        url: string;
+        elementType?: AnyElement['type'];
+      };
+    };
 
 export type ActionEvent = {
   type: 'action';

@@ -1,8 +1,7 @@
-import { FC, useEffect } from 'react';
+import { FC, useEffect, useContext } from 'react';
 import { InferError } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
-import { getAnalytics } from '@decipad/client-events';
-import { useSession } from 'next-auth/react';
+import { ClientEventsContext } from '@decipad/client-events';
 import { AnyElement } from '@decipad/editor-types';
 import { CodeError } from '../../atoms';
 import { CodeResultProps } from '../../types';
@@ -18,18 +17,20 @@ export const InlineCodeError: FC<InlineCodeErrorProps> = ({
   const computer = useComputer();
   const { url } = new InferError(type.errorCause);
   const message = computer.formatError(type.errorCause);
-  const analytics = getAnalytics();
-  const userId = (useSession()?.data?.user as undefined | { id: string })?.id;
+  const clientEvent = useContext(ClientEventsContext);
 
   useEffect(() => {
-    analytics?.track('user code error', {
-      errorType: type.errorCause.errType,
-      elementType: element?.type,
-      message,
-      url,
-      userId,
+    clientEvent({
+      type: 'action',
+      action: 'user code error',
+      props: {
+        errorType: type.errorCause.errType,
+        elementType: element?.type,
+        message,
+        url,
+      },
     });
-  }, [analytics, message, userId, url, type.errorCause.errType, element?.type]);
+  }, [clientEvent, element?.type, message, type.errorCause.errType, url]);
 
   return <CodeError message={message} url={url} />;
 };
