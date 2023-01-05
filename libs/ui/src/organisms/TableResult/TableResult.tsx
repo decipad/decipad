@@ -23,6 +23,12 @@ import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
 
 const recursiveRowCount = (r: Result.Result): number => {
   if (r.type.kind === 'table') {
+    if (
+      r.type.columnTypes.length !==
+      (r.value as Result.Result<'table'>['value']).length
+    ) {
+      return 0;
+    }
     const { type, value } = r as Result.Result<'table'>;
 
     const tableLength = Math.max(...value.map((v) => v.length));
@@ -67,12 +73,6 @@ export const TableResult = ({
 }: CodeResultProps<'table'>): ReturnType<FC> => {
   const [showAllRows, setShowAllRows] = useState(false);
   const { columnNames, columnTypes } = type;
-  if (value.length !== columnNames.length) {
-    throw new Error(
-      `There are ${columnNames.length} column names. Expected values for ${columnNames.length} columns, but received values for ${value.length} columns.`
-    );
-  }
-
   const handleSetShowALlRowsButtonPress = () => {
     setShowAllRows(true);
   };
@@ -100,6 +100,11 @@ export const TableResult = ({
     const proportionOfTableToHide = recursiveShowLength / tableRecursiveLength;
     return Math.floor(tableLength * proportionOfTableToHide);
   }, [isNested, tableLength, showAllRows, tableRecursiveLength]);
+
+  // mismatch between column type and value
+  if (value.length !== columnNames.length) {
+    return null;
+  }
 
   if (tableLength == null) {
     return null;

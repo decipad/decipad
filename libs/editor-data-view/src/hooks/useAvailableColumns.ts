@@ -14,6 +14,10 @@ const getColumnType = (type: SerializedType): SerializedType => {
   return type;
 };
 
+const isValidColumn = (column: Column): boolean => {
+  return !!column.value;
+};
+
 export const useAvailableColumns = (blockId: string): Column[] | undefined => {
   const computer = useComputer();
 
@@ -26,12 +30,14 @@ export const useAvailableColumns = (blockId: string): Column[] | undefined => {
       .observe(blockId)
       .pipe(
         map((columns) => {
-          return columns.map((column) => ({
-            name: column.columnName,
-            blockId: column.blockId,
-            type: getColumnType(column.result.type),
-            value: column.result.value,
-          }));
+          return columns
+            .map((column) => ({
+              name: column.columnName,
+              blockId: column.blockId,
+              type: getColumnType(column.result.type),
+              value: column.result.value,
+            }))
+            .filter(isValidColumn);
         }),
         debounceTime(DEBOUNCE_RESULT_MS),
         distinctUntilChanged(dequal)
