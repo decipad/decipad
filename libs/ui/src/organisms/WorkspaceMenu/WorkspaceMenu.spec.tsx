@@ -1,6 +1,8 @@
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
 
 import { WorkspaceMenu } from './WorkspaceMenu';
 
@@ -16,14 +18,20 @@ const props: ComponentProps<typeof WorkspaceMenu> = {
 };
 
 it('renders a heading at given level', () => {
-  const { getByRole } = render(<WorkspaceMenu {...props} Heading="h1" />);
+  const { getByRole } = render(
+    <DndProvider backend={HTML5Backend}>
+      <WorkspaceMenu {...props} Heading="h1" />
+    </DndProvider>
+  );
   expect(getByRole('heading').tagName).toBe('H1');
 });
 
 it('renders a button to create a workspace', async () => {
   const handleCreateWorkspace = jest.fn();
   const { getByTitle } = render(
-    <WorkspaceMenu {...props} onCreateWorkspace={handleCreateWorkspace} />
+    <DndProvider backend={HTML5Backend}>
+      <WorkspaceMenu {...props} onCreateWorkspace={handleCreateWorkspace} />
+    </DndProvider>
   );
 
   await userEvent.click(getByTitle(/create/i));
@@ -32,14 +40,16 @@ it('renders a button to create a workspace', async () => {
 
 it('links to the active workspace', () => {
   const { getByText } = render(
-    <WorkspaceMenu
-      {...props}
-      activeWorkspace={{
-        ...props.activeWorkspace,
-        id: '42',
-        name: 'Some Workspace',
-      }}
-    />
+    <DndProvider backend={HTML5Backend}>
+      <WorkspaceMenu
+        {...props}
+        activeWorkspace={{
+          ...props.activeWorkspace,
+          id: '42',
+          name: 'Some Workspace',
+        }}
+      />
+    </DndProvider>
   );
   expect(getByText('Some Workspace').closest('a')).toHaveAttribute(
     'href',
@@ -48,21 +58,23 @@ it('links to the active workspace', () => {
 });
 it('links to the other workspaces', () => {
   const { getByText } = render(
-    <WorkspaceMenu
-      {...props}
-      allWorkspaces={[
-        {
-          id: '42',
-          numberOfMembers: 2,
-          name: 'Some Workspace',
-        },
-        {
-          id: '1337',
-          numberOfMembers: 2,
-          name: 'Other Workspace',
-        },
-      ]}
-    />
+    <DndProvider backend={HTML5Backend}>
+      <WorkspaceMenu
+        {...props}
+        allWorkspaces={[
+          {
+            id: '42',
+            numberOfMembers: 2,
+            name: 'Some Workspace',
+          },
+          {
+            id: '1337',
+            numberOfMembers: 2,
+            name: 'Other Workspace',
+          },
+        ]}
+      />
+    </DndProvider>
   );
   expect(getByText('Some Workspace').closest('a')).toHaveAttribute(
     'href',
@@ -76,21 +88,25 @@ it('links to the other workspaces', () => {
 
 it('shows a separator if there are other workspaces', () => {
   const { getByRole, queryByRole, rerender } = render(
-    <WorkspaceMenu {...props} allWorkspaces={[]} />
+    <DndProvider backend={HTML5Backend}>
+      <WorkspaceMenu {...props} allWorkspaces={[]} />
+    </DndProvider>
   );
   expect(queryByRole('separator')).not.toBeInTheDocument();
 
   rerender(
-    <WorkspaceMenu
-      {...props}
-      allWorkspaces={[
-        {
-          id: '0',
-          numberOfMembers: 2,
-          name: 'Some Workspace',
-        },
-      ]}
-    />
+    <DndProvider backend={HTML5Backend}>
+      <WorkspaceMenu
+        {...props}
+        allWorkspaces={[
+          {
+            id: '0',
+            numberOfMembers: 2,
+            name: 'Some Workspace',
+          },
+        ]}
+      />
+    </DndProvider>
   );
   expect(getByRole('separator')).toBeVisible();
 });

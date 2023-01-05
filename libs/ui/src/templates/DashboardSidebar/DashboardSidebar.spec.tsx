@@ -1,3 +1,5 @@
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
 import { ComponentProps } from 'react';
@@ -68,7 +70,11 @@ const props: ComponentProps<typeof DashboardSidebar> = {
 
 describe('avatar interactions', () => {
   it('renders an account menu avatar', () => {
-    const { getByLabelText } = render(<DashboardSidebar {...props} />);
+    const { getByLabelText } = render(
+      <DndProvider backend={HTML5Backend}>
+        <DashboardSidebar {...props} />
+      </DndProvider>
+    );
     expect(getByLabelText(/Avatar of user/i)).toBeVisible();
   });
   it('opens and closes the account menu', async () => {
