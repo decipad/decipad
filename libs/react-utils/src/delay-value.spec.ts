@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react';
 import { useDelayedTrue, useDelayedValue } from './delay-value';
 
 it('can delay a `true` value, but go `false` instantly', async () => {
