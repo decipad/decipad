@@ -56,7 +56,7 @@ export interface SmartRowProps {
   hover?: boolean;
   alignRight?: boolean;
   global?: boolean;
-  element?: AnyElement;
+  element: AnyElement;
 }
 
 export function SmartCell({

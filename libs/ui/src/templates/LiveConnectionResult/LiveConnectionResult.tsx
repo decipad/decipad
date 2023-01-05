@@ -12,7 +12,7 @@ interface LiveConnectionResultProps {
   isFirstRowHeaderRow?: boolean;
   setIsFirstRowHeader?: (is: boolean) => void;
   onChangeColumnType?: (columnIndex: number, type: TableCellType) => void;
-  element?: AnyElement;
+  element: AnyElement;
 }
 
 export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
