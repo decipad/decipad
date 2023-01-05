@@ -2,7 +2,7 @@ import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
 import { ELEMENT_STRUCTURED_IN, PlateComponent } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
-import { brand500, DraggableBlock } from '@decipad/ui';
+import { brand500, CodeResult, DraggableBlock } from '@decipad/ui';
 import { Children, createContext } from 'react';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
 
@@ -80,6 +80,27 @@ export const StructuredInput: PlateComponent = ({
           }}
         >
           {childrenArray[2]}
+        </div>
+        <div
+          css={{
+            width: '100%',
+            display: 'flex',
+            justifyContent: 'end',
+            marginRight: '16px',
+          }}
+          contentEditable={false}
+        >
+          <div
+            css={{
+              minWidth: '32px',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            {lineResult?.result && (
+              <CodeResult variant="inline" {...lineResult.result} />
+            )}
+          </div>
         </div>
       </div>
     </DraggableBlock>
