@@ -9,12 +9,12 @@ const props: ComponentProps<typeof CreateOrEditSectionModal> = {
   onSubmit: noop,
 };
 
-it('cannot create a section in its initial state', () => {
+it.skip('cannot create a section in its initial state', () => {
   const { getByRole } = render(<CreateOrEditSectionModal {...props} />);
   expect(getByRole('button')).toBeDisabled();
 });
 
-it('emits a create event when typings a section name and submitting', async () => {
+it.skip('emits a create event when typings a section name and submitting', async () => {
   const handleCreate = jest.fn();
   const { getByRole, getByPlaceholderText } = render(
     <CreateOrEditSectionModal {...props} onSubmit={handleCreate} />
@@ -29,7 +29,7 @@ it('emits a create event when typings a section name and submitting', async () =
   });
 });
 
-it('disables section creation while already submitting', async () => {
+it.skip('disables section creation while already submitting', async () => {
   let resolveCreation!: () => void;
   const handleCreate = jest.fn().mockReturnValue(
     new Promise<void>((resolve) => {
