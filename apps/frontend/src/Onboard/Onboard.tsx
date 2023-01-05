@@ -15,6 +15,7 @@ import {
   useParams,
 } from 'react-router-dom';
 import { useToast } from '@decipad/toast';
+import { isEmpty } from 'lodash';
 import { LazyRoute } from '../meta';
 import {
   useUpdateUserMutation,
@@ -102,7 +103,13 @@ export const Onboard = () => {
                         ? usernameUpdate.reason
                         : usernameUpdate.value.error;
                     console.error('Failed to update username. Error:', error);
-                    toast('Could not change your username', 'error');
+                    toast(
+                      usernameUpdate.status === 'rejected' ||
+                        isEmpty(error.graphQLErrors)
+                        ? 'Could not change your username'
+                        : error.graphQLErrors.toString(), // this are created by us, not generic error messages.
+                      'error'
+                    );
                   } else {
                     next();
                   }
