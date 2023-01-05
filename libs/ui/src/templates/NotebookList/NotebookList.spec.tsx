@@ -57,14 +57,14 @@ it('renders a list of notebooks', () => {
             name: 'First',
             icon: 'Rocket',
             iconColor: 'Catskill',
-            status: 'To Do',
+            status: 'draft',
           },
           {
             id: '1',
             name: 'Second',
             icon: 'Rocket',
             iconColor: 'Catskill',
-            status: 'To Do',
+            status: 'draft',
           },
         ]}
       />
@@ -89,14 +89,14 @@ it('renders an item with actions open on top', async () => {
             name: 'First',
             icon: 'Rocket',
             iconColor: 'Catskill',
-            status: 'To Do',
+            status: 'draft',
           },
           {
             id: '1',
             name: 'Second',
             icon: 'Rocket',
             iconColor: 'Catskill',
-            status: 'To Do',
+            status: 'draft',
           },
         ]}
       />
@@ -113,6 +113,40 @@ it('renders an item with actions open on top', async () => {
   );
 });
 
+it('only allows one open actions menu at a time', async () => {
+  const { getByText } = render(
+    <DndProvider backend={HTML5Backend}>
+      <NotebookList
+        {...props}
+        notebooks={[
+          {
+            id: '0',
+            name: 'First',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
+            status: 'draft',
+          },
+          {
+            id: '1',
+            name: 'Second',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
+            status: 'draft',
+          },
+        ]}
+      />
+    </DndProvider>
+  );
+  await userEvent.click(
+    getByTitle(getByText('Second').closest('li')!, /ellipsis/i)
+  );
+  await userEvent.click(
+    getByTitle(getByText('First').closest('li')!, /ellipsis/i)
+  );
+
+  expect(getByText('First').closest('li')).toContainElement(getByText(/dup/i));
+});
+
 it('emits duplicate events', async () => {
   const handleDuplicate = jest.fn();
   const { getByText } = render(
@@ -125,14 +159,14 @@ it('emits duplicate events', async () => {
             name: 'First',
             icon: 'Rocket',
             iconColor: 'Catskill',
-            status: 'To Do',
+            status: 'review',
           },
           {
             id: '1',
             name: 'Second',
             icon: 'Rocket',
             iconColor: 'Catskill',
-            status: 'To Do',
+            status: 'done',
           },
         ]}
         onDuplicate={handleDuplicate}
@@ -145,4 +179,38 @@ it('emits duplicate events', async () => {
   );
   await userEvent.click(getByText(/dup/i, { selector: 'div' }));
   expect(handleDuplicate).toHaveBeenCalledWith('1');
+});
+
+it('emits delete events', async () => {
+  const handleDelete = jest.fn();
+  const { getByText } = render(
+    <DndProvider backend={HTML5Backend}>
+      <NotebookList
+        {...props}
+        notebooks={[
+          {
+            id: '0',
+            name: 'First',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
+            status: 'draft',
+          },
+          {
+            id: '1',
+            name: 'Second',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
+            status: 'draft',
+          },
+        ]}
+        onDelete={handleDelete}
+      />
+    </DndProvider>
+  );
+
+  await userEvent.click(
+    getByTitle(getByText('Second').closest('li')!, /ellipsis/i)
+  );
+  await userEvent.click(getByText(/delete|remove/i, { selector: 'button' }));
+  expect(handleDelete).toHaveBeenCalledWith('1');
 });
