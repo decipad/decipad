@@ -179,7 +179,11 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   );
 
   const otherItems = useMemo(() => {
-    const colValues = columns.find((c) => c.blockId === element.selectedColumn);
+    const colValues = columns.find((c) =>
+      c.blockId
+        ? c.blockId === element.selectedColumn
+        : `${c.tableName}.${c.columnName}` === element.selectedColumn
+    );
     return [
       {
         title: 'Table category',

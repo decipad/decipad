@@ -103,7 +103,7 @@ export const SelectItem: FC<SelectItemProps> = ({
 
   const onExecuteItem = useCallback(() => {
     if (item.type === 'column') {
-      onExecute(item.blockId || '', 'column');
+      onExecute(item.blockId || item.item, 'column');
     } else {
       onExecute(item.item);
     }
