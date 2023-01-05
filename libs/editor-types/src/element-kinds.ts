@@ -36,6 +36,7 @@ export const ELEMENT_EXPRESSION = 'exp';
 export const ELEMENT_DROPDOWN = 'dropdown';
 export const ELEMENT_SLIDER = 'slider';
 export const ELEMENT_STRUCTURED_IN = 'structured_input';
+export const ELEMENT_STRUCTURED_IN_CHILD = 'structured-input-child';
 
 export const ELEMENT_DISPLAY = 'display';
 

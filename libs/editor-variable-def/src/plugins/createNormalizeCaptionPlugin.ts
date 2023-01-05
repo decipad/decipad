@@ -38,9 +38,8 @@ const normalize =
       return true;
     }
 
-    // const [text] = getChildren(entry);
-    // return normalizeIdentifierElement(editor, text);
-    return false;
+    const [text] = getChildren(entry);
+    return normalizeIdentifierElement(editor, text);
   };
 
 export const createNormalizeCaptionPlugin = createNormalizerPluginFactory({

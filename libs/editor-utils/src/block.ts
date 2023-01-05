@@ -9,7 +9,7 @@ import {
   MyEditor,
   MyElement,
   ELEMENT_STRUCTURED_IN,
-  ELEMENT_CAPTION,
+  ELEMENT_STRUCTURED_IN_CHILD,
 } from '@decipad/editor-types';
 import {
   getEndPoint,
@@ -145,18 +145,18 @@ export const insertStructuredInput = (editor: MyEditor, path: Path): void => {
       type: ELEMENT_STRUCTURED_IN,
       children: [
         {
+          type: ELEMENT_STRUCTURED_IN_CHILD,
           id: nanoid(),
-          type: ELEMENT_CAPTION,
           children: [{ text: '' }],
         },
         {
+          type: ELEMENT_STRUCTURED_IN_CHILD,
           id: nanoid(),
-          type: ELEMENT_CAPTION,
           children: [{ text: '' }],
         },
         {
+          type: ELEMENT_STRUCTURED_IN_CHILD,
           id: nanoid(),
-          type: ELEMENT_CAPTION,
           children: [{ text: '' }],
         },
       ],
