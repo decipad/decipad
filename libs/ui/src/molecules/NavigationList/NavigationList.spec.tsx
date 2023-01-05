@@ -1,3 +1,5 @@
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
 import { mockConsoleError } from '@decipad/testutils';
 import { noop } from '@decipad/utils';
 import { render, screen } from '@testing-library/react';
@@ -8,21 +10,25 @@ mockConsoleError();
 
 it('renders a list', () => {
   render(
-    <NavigationList>
-      <NavigationItem onClick={noop}>Item 1</NavigationItem>
-    </NavigationList>
+    <DndProvider backend={HTML5Backend}>
+      <NavigationList>
+        <NavigationItem onClick={noop}>Item 1</NavigationItem>
+      </NavigationList>
+    </DndProvider>
   );
   expect(screen.getByRole('list')).toBeVisible();
 });
 
 it('renders each child as a list item', () => {
   render(
-    <NavigationList>
-      <NavigationItem onClick={noop}>Item 1</NavigationItem>
-      {null}
-      {undefined}
-      <NavigationItem onClick={noop}>Item 2</NavigationItem>
-    </NavigationList>
+    <DndProvider backend={HTML5Backend}>
+      <NavigationList>
+        <NavigationItem onClick={noop}>Item 1</NavigationItem>
+        {null}
+        {undefined}
+        <NavigationItem onClick={noop}>Item 2</NavigationItem>
+      </NavigationList>
+    </DndProvider>
   );
   expect(
     screen.getAllByRole('listitem').map(({ textContent }) => textContent)
