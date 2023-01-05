@@ -8,7 +8,7 @@ import {
   ELEMENT_TABLE,
   ELEMENT_VARIABLE_DEF,
   ElementKind,
-  ELEMENT_CODE_LINE_V2,
+  ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
 import { createCodeBlockPlugin } from '@udecode/plate';
 import { execute, SlashCommand } from './slashCommands';
@@ -18,7 +18,7 @@ const expectedTypes = {
   heading1: ELEMENT_H2,
   heading2: ELEMENT_H3,
   import: ELEMENT_FETCH,
-  'calculation-block': ELEMENT_CODE_LINE_V2,
+  'calculation-block': ELEMENT_CODE_LINE,
   plot: ELEMENT_PLOT,
   input: ELEMENT_VARIABLE_DEF,
 };

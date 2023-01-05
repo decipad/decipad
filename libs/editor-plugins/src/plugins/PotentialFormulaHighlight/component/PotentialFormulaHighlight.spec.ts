@@ -1,4 +1,3 @@
-/* eslint-disable jest/no-disabled-tests */
 import {
   createTPlateEditor,
   DECORATE_POTENTIAL_FORMULA,
@@ -16,6 +15,7 @@ beforeEach(() => {
   });
 });
 
+// eslint-disable-next-line jest/no-disabled-tests
 it.skip('turns a decoration into a magic number and a code line', () => {
   editor.children = [
     {

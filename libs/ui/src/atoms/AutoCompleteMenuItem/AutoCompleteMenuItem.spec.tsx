@@ -1,4 +1,3 @@
-/* eslint-disable jest/no-disabled-tests */
 import { applyCssVars, findParentWithStyle } from '@decipad/dom-test-utils';
 import { mockConsoleWarn } from '@decipad/testutils';
 import { render, screen } from '@testing-library/react';
@@ -16,6 +15,7 @@ mockConsoleWarn();
 let cleanup: undefined | (() => void);
 afterEach(() => cleanup?.());
 
+// eslint-disable-next-line jest/no-disabled-tests
 it.skip('shows a pseudo-focused state', async () => {
   const { rerender } = render(
     <AutoCompleteMenuItem {...props} focused={false} />
