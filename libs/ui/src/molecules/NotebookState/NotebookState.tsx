@@ -201,6 +201,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
         {
           right: !authed ? '14px' : '104px',
         },
+        !canUndo && readOnly && { display: 'none' },
       ]}
     >
       <div css={[buttonStyles, canUndo && activeButtonStyles]}>

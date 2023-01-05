@@ -44,7 +44,8 @@ type Action =
   | { action: 'send feedback'; props?: undefined }
   | { action: 'visit docs'; props?: undefined }
   | { action: 'help button clicked'; props?: undefined }
-  | { action: 'join discord'; props?: undefined };
+  | { action: 'join discord'; props?: undefined }
+  | { action: 'user code error'; props: { message: string; url: string } };
 
 export type ActionEvent = {
   type: 'action';
