@@ -125,6 +125,7 @@ export const WorkspaceNavigation = ({
   });
 
   const location = useLocation();
+  const clientEvent = useContext(ClientEventsContext);
 
   return (
     <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
@@ -332,12 +333,17 @@ export const WorkspaceNavigation = ({
           key={'navfoot-docs-0'}
           icon={<Docs />}
         >
-          <span css={itemTextStyles}>Documentation</span>
+          <span css={itemTextStyles}>Documentation {iconLink}</span>
         </NavigationItem>
         <NavigationItem
-          href="https://feedback.decipad.com"
           key={'navfoot-feedback-1'}
           icon={<Chat />}
+          onClick={() =>
+            clientEvent({
+              type: 'action',
+              action: 'send feedback',
+            })
+          }
         >
           <span css={itemTextStyles}>Feedback</span>
         </NavigationItem>

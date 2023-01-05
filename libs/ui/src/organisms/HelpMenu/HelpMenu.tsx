@@ -198,7 +198,6 @@ export const HelpMenu = ({
         }
       />
       <CustomMenuItem
-        onSelect={onSelectFeedback}
         title="Share Feedback"
         onClick={() =>
           clientEvent({
