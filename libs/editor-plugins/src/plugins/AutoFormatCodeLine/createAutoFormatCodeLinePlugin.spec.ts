@@ -42,8 +42,8 @@ const renderEditorParagraph = (text: string) => {
   };
 };
 
-const renderEditorCodeLine = (varName = '', code = '') => {
-  editor.children = makeCodeLine(varName, code) as never;
+const renderEditorCodeLine = (code = '') => {
+  editor.children = makeCodeLine(code) as never;
   const end = { path: [0, 1], offset: code.length };
   editor.selection = {
     anchor: end,

@@ -1,7 +1,7 @@
 import { Computer } from '@decipad/computer';
 import {
   createTAutoformatPlugin,
-  ELEMENT_CODE_LINE_V2,
+  ELEMENT_CODE_LINE,
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_HR,
@@ -78,7 +78,7 @@ describe('inserting a code block', () => {
         type: ELEMENT_PARAGRAPH,
         children: [{ text: 'text' }],
       },
-      { type: ELEMENT_CODE_LINE_V2 },
+      { type: ELEMENT_CODE_LINE },
     ]);
   });
 });
