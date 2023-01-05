@@ -85,8 +85,7 @@ describe('when editor is in readOnly mode', () => {
   });
 });
 
-// eslint-disable-next-line jest/no-disabled-tests
-it.skip('can delete the block', async () => {
+it('can delete the block', async () => {
   const { getByTitle, getAllByTitle, debug } = render(
     <Plate
       {...plateProps}
