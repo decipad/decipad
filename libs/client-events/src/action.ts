@@ -28,7 +28,6 @@ type Action =
   | { action: 'number field updated'; props: { isReadOnly: boolean } }
   | { action: 'notebook share link copied'; props?: undefined }
   | { action: 'notebook get inspiration link clicked'; props?: undefined }
-  | { action: 'notebook help link clicked'; props?: undefined }
   | { action: 'notebook code error docs link clicked'; props?: undefined }
   | { action: 'slash command'; props: { command: string } }
   | { action: 'block duplicated'; props: { blockType: string } }
@@ -51,7 +50,14 @@ type Action =
         url: string;
         elementType?: AnyElement['type'];
       };
-    };
+    }
+  // Customer Support
+  | { action: 'contact live support'; props?: undefined }
+  | { action: 'send feedback'; props?: undefined }
+  | { action: 'visit docs'; props?: undefined }
+  | { action: 'help button clicked'; props?: undefined }
+  | { action: 'join discord'; props?: undefined }
+  | { action: 'user code error'; props: { message: string; url: string } };
 
 export type ActionEvent = {
   type: 'action';
