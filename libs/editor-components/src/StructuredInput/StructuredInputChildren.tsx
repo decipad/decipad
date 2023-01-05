@@ -49,7 +49,20 @@ const StructuredInputVar: FC<{ children: ReactNode; element: MyElement }> = ({
   const error = useRevertBadVarNames(element as any, varResult?.id);
 
   return (
-    <Tooltip trigger={<>{children}</>} open={error != null}>
+    <Tooltip
+      trigger={
+        <div
+          css={{
+            height: 24,
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          {children}
+        </div>
+      }
+      open={error != null}
+    >
       {error}
     </Tooltip>
   );
