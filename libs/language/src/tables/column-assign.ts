@@ -73,7 +73,7 @@ export async function inferColumnAssign(
   ctx.stack.set(tableName, updatedTable, 'global');
   ctx.stack.set(`${tableName}.${colName}`, newColumn, 'global');
 
-  return updatedTable;
+  return newColumn;
 }
 
 export async function evaluateColumnAssign(
@@ -100,5 +100,5 @@ export async function evaluateColumnAssign(
   const newTable = Table.fromMapping(columns);
   realm.stack.set(tableName, newTable);
 
-  return newTable;
+  return newColumn;
 }

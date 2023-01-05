@@ -344,6 +344,26 @@ it('can get a expression from text in streaming mode', async () => {
   expect(firstTime?.value?.toString()).toBe('2');
 });
 
+it('regression: can describe tables correctly', async () => {
+  const res = await computeOnTestComputer({
+    program: getIdentifiedBlocks(
+      `Table = {}`,
+      `Table.One = ["A", "B"]`,
+      `Table.Two = ["c", "d"]`
+    ),
+  });
+
+  await timeout(100);
+
+  expect(res).toMatchInlineSnapshot(`
+    Array [
+      "block-0 -> [[\\"A\\",\\"B\\"],[\\"c\\",\\"d\\"]]",
+      "block-1 -> [\\"A\\",\\"B\\"]",
+      "block-2 -> [\\"c\\",\\"d\\"]",
+    ]
+  `);
+});
+
 it('getBlockIdResult$', async () => {
   computer.pushCompute({
     program: getIdentifiedBlocks('123'),
@@ -410,12 +430,38 @@ describe('getVarBlockId$', () => {
   });
 });
 
+describe('can retrieve columns indexed by a table', () => {
+  let computer: Computer;
+  beforeEach(async () => {
+    computer = new Computer({ requestDebounceMs: 0 });
+    computer.pushCompute({
+      program: getIdentifiedBlocks(
+        `Table = {  }`,
+        'Table.Xs = [10, 20, 30]',
+        `Table.Xs * 2`
+      ),
+    });
+    await timeout(0);
+  });
+
+  it('can get columns indexed by a table', () => {
+    expect(computer.getAllColumnsIndexedBy$.get('Table').map(({ id }) => id))
+      .toMatchInlineSnapshot(`
+        Array [
+          "block-1",
+          "block-2",
+        ]
+      `);
+  });
+});
+
 it('can list tables and columns', async () => {
   const computer = new Computer({ requestDebounceMs: 0 });
 
   computer.pushCompute({
     program: getIdentifiedBlocks(
       `table = { A = [1], B = ["a"] }`,
+      `table.C = [date(2020-01-01)]`,
       `anotherVar = "Not a table"`
     ),
   });
@@ -427,23 +473,54 @@ it('can list tables and columns', async () => {
   expect(columns).toMatchInlineSnapshot(`
     Array [
       Object {
-        "colValues": Array [
-          Fraction(1),
-        ],
-        "name": "table.A",
-        "type": Object {
-          "kind": "number",
-          "unit": null,
+        "columnName": "A",
+        "result": Object {
+          "type": Object {
+            "cellType": Object {
+              "kind": "number",
+              "unit": null,
+            },
+            "kind": "column",
+          },
+          "value": Array [
+            Fraction(1),
+          ],
         },
+        "tableName": "table",
       },
       Object {
-        "colValues": Array [
-          "a",
-        ],
-        "name": "table.B",
-        "type": Object {
-          "kind": "string",
+        "columnName": "B",
+        "result": Object {
+          "type": Object {
+            "cellType": Object {
+              "kind": "string",
+            },
+            "kind": "column",
+          },
+          "value": Array [
+            "a",
+          ],
         },
+        "tableName": "table",
+      },
+      Object {
+        "blockId": "block-1",
+        "columnName": "C",
+        "result": Object {
+          "type": Object {
+            "cellType": Object {
+              "date": "day",
+              "kind": "date",
+            },
+            "columnSize": "unknown",
+            "indexedBy": "table",
+            "kind": "column",
+          },
+          "value": Array [
+            1577836800000n,
+          ],
+        },
+        "tableName": "table",
       },
     ]
   `);

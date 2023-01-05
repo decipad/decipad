@@ -9,20 +9,13 @@ import {
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
 import { noop } from 'lodash';
 import { FC } from 'react';
-import {
-  cssVar,
-  darkTheme,
-  offBlack,
-  p12Medium,
-  setCssVar,
-  white,
-} from '../../primitives';
+import { cssVar, p12Medium } from '../../primitives';
 import { useIsDragging } from './useIsDragging';
 
 const contentWrapperStyles = css({
-  background: offBlack.rgb,
+  background: cssVar('tooltipBackground'),
 
-  outline: `1px solid ${white.rgb}`,
+  outline: `1px solid ${cssVar('currentTextColor')}`,
   borderRadius: '6px',
 
   maxWidth: '300px',
@@ -31,14 +24,21 @@ const contentWrapperStyles = css({
   zIndex: '1000',
 });
 
-const smallVariantStyles = css({
-  padding: '8px 12px',
-});
+const smallVariantStyles = (
+  side: 'top' | 'right' | 'bottom' | 'left' | undefined
+) =>
+  css([
+    {
+      padding: '8px 12px',
+    },
+    side === 'left' && { marginLeft: '-1px' },
+    side === 'top' && { marginTop: '-1px' },
+    side === 'right' && { marginRight: '-1px' },
+    side === 'bottom' && { marginBottom: '-1px' },
+  ]);
 
 const contentStyles = css(p12Medium, {
-  ...darkTheme,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
-
+  color: cssVar('backgroundColor'),
   display: 'flex',
   alignItems: 'center',
   flexDirection: 'column',
@@ -46,7 +46,7 @@ const contentStyles = css(p12Medium, {
 });
 
 const arrowStyles = css({
-  fill: cssVar('strongTextColor'),
+  fill: cssVar('tooltipBackground'),
 });
 
 const clickableStyles = css({
@@ -122,7 +122,7 @@ export const Tooltip = ({
           align={align}
           css={[
             contentWrapperStyles,
-            variant === 'small' && smallVariantStyles,
+            variant === 'small' && smallVariantStyles(side),
             onClick && clickableStyles,
             wrapperStyles,
           ]}
