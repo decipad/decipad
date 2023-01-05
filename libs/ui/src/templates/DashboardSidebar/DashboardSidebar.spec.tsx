@@ -1,10 +1,10 @@
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { DashboardSidebar } from './DashboardSidebar';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 
 const sampleWorkspace = {
   id: 'IoQ8F12AF1L6bAP5RSpjj',

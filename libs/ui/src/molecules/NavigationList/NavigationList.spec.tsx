@@ -1,9 +1,9 @@
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
 import { mockConsoleError } from '@decipad/testutils';
 import { noop } from '@decipad/utils';
 import { render, screen } from '@testing-library/react';
 import { FC, PropsWithChildren } from 'react';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 import { NavigationItem } from '../../atoms';
 import { NavigationList } from './NavigationList';
 
