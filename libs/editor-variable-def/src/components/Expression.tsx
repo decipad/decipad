@@ -1,16 +1,19 @@
 import { Expression as UIExpression } from '@decipad/ui';
 import {
   ELEMENT_EXPRESSION,
-  MyEditor,
   PlateComponent,
   VariableDefinitionElement,
+  useTEditorRef,
 } from '@decipad/editor-types';
 import type { SerializedType } from '@decipad/computer';
 import { useSelected } from 'slate-react';
 import { getNodeString, getParentNode } from '@udecode/plate';
 import { useNodePath } from '@decipad/editor-utils';
-import { useCallback, useState } from 'react';
-import { useEditorChange } from '@decipad/react-contexts';
+import { useMemo } from 'react';
+import { useComputer } from '@decipad/react-contexts';
+import { formatError } from '@decipad/format';
+import { docs } from '@decipad/routing';
+import { useDelayedTrue } from '@decipad/react-utils';
 
 const getPlaceHolder = (type: SerializedType | undefined) => {
   if (!type) return '1 km';
@@ -42,38 +45,49 @@ export const Expression: PlateComponent = ({
   if (element?.type !== ELEMENT_EXPRESSION) {
     throw new Error(`Expression is meant to render expression elements`);
   }
-  const [type, setType] = useState<SerializedType | undefined>(undefined);
+
+  const path = useNodePath(element);
+  const editor = useTEditorRef();
+  const parent = useMemo(
+    () => path && getParentNode<VariableDefinitionElement>(editor, path)?.[0],
+    [editor, path]
+  );
+
+  const computer = useComputer();
+  const [result, parseError] = computer.getBlockIdResult$.useWithSelector(
+    (r) => [r?.result, r?.error?.message],
+    parent?.id || ''
+  );
+  const showParseError = useDelayedTrue(Boolean(parseError));
+
+  const error =
+    parseError && showParseError
+      ? {
+          message: parseError,
+          url: docs({}).page({ name: 'errors' }).$,
+        }
+      : result?.type.kind === 'type-error'
+      ? {
+          message: formatError('en-US', result.type.errorCause),
+          url: docs({}).page({ name: 'errors' }).$,
+        }
+      : undefined;
 
   const focused = useSelected();
-  const path = useNodePath(element);
-
-  const widgetChange = useCallback(
-    (newParent: VariableDefinitionElement | undefined) => {
-      if (!newParent) return;
-      setType(newParent.coerceToType);
-    },
-    []
-  );
-  const getParent = useCallback(
-    (editor: MyEditor): VariableDefinitionElement | undefined => {
-      if (path) {
-        const parent = getParentNode<VariableDefinitionElement>(editor, path);
-        if (parent) {
-          return parent[0];
-        }
-      }
-      return undefined;
-    },
-    [path]
-  );
-  useEditorChange(widgetChange, getParent);
 
   return (
     <div {...attributes}>
       <UIExpression
-        type={type}
+        type={result?.type}
+        error={error}
         focused={focused}
-        placeholder={getNodeString(element) ? '' : getPlaceHolder(type)}
+        placeholder={
+          getNodeString(element)
+            ? ''
+            : result
+            ? getPlaceHolder(result?.type)
+            : ''
+        }
       >
         {children}
       </UIExpression>
