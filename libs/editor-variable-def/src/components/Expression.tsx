@@ -78,16 +78,20 @@ export const Expression: PlateComponent = ({
 
   // Not focused because we don't want to update everytime the user types,
   // just when they are done typing, which we assume is when they click away.
+  // Sliders can be spammy, so they are handled seperately.
   if (nodeText !== oldStr.current && !focused) {
     oldStr.current = getNodeString(element);
-    userEvents({
-      type: 'action',
-      action: 'widget value updated',
-      props: {
-        variant: getParent(ed)?.variant || 'expression',
-        isReadOnly,
-      },
-    });
+    const parent = getParent(ed);
+    if (parent && parent.variant !== 'slider') {
+      userEvents({
+        type: 'action',
+        action: 'widget value updated',
+        props: {
+          variant: parent.variant,
+          isReadOnly,
+        },
+      });
+    }
   }
 
   return (
