@@ -3,6 +3,7 @@ import Fraction, {
   isFractionLike,
   ZERO,
   F,
+  abs,
 } from '@decipad/fraction';
 import { NumeratorDenominator } from 'fraction.js/bigfraction';
 import {
@@ -56,6 +57,25 @@ const isDeciNumberInput = (n: unknown): n is DeciNumberInputWithNumerator => {
   );
 };
 
+const signal = <N extends number | bigint, D extends number | bigint | string>(
+  n: N,
+  d?: D
+): [N, number] => {
+  if (typeof n === 'number') {
+    if (Number.isFinite(n)) {
+      let signal = Math.sign(Number(n as number | bigint));
+      const tofD = typeof d;
+      if (tofD === 'number' || tofD === 'bigint') {
+        signal *= Math.sign(Number(d));
+      }
+      return [abs(n), signal];
+    } else {
+      return [Math.abs(n) as N, Math.sign(n)];
+    }
+  }
+  return [n, 1];
+};
+
 export const fromNumber = (
   n: unknown,
   d: number | bigint | string = 1
@@ -67,17 +87,17 @@ export const fromNumber = (
     return n.div(fromNumber(d));
   }
 
+  if (n == null) {
+    return new DeciNumber({});
+  }
+
   const tofN = typeof n;
   if (tofN === 'number' || tofN === 'bigint') {
-    let signal = Math.sign(Number(n as number | bigint));
-    const tofD = typeof d;
-    if (tofD === 'number' || tofD === 'bigint') {
-      signal *= Math.sign(Number(d));
-    }
+    const [newN, newS] = signal(n as number | bigint, d);
     return new DeciNumber({
-      n: n as number | bigint,
+      n: newN,
       d: 1,
-      s: signal || 1,
+      s: newS,
     }).div(
       new DeciNumber({
         n: d,
@@ -144,6 +164,12 @@ export default class DeciNumber {
   neg(): DeciNumber {
     if (isUndefined(this)) {
       return this;
+    }
+    if (isInfinite(this)) {
+      return new DeciNumber({
+        infinite: true,
+        s: -this.s,
+      });
     }
     return fromNumber(Fraction.prototype.neg.call(this));
   }

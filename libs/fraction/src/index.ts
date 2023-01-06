@@ -17,6 +17,16 @@ const isNumber = (n: unknown): n is number | bigint => {
   return tof === 'number' || tof === 'bigint';
 };
 
+export const abs = <N extends number | bigint>(n: N): N => {
+  if (typeof n === 'number') {
+    return Math.abs(n) as N;
+  }
+  if (n < 0n) {
+    return -n as N;
+  }
+  return n;
+};
+
 const from = (
   n: Fraction | FractionLike | number | string | bigint,
   d?: bigint | number

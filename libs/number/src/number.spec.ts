@@ -153,5 +153,312 @@ describe('Deci number', () => {
         "s": undefined,
       }
     `);
+
+    expect(fromNumber(undefined)).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": undefined,
+        "n": undefined,
+        "s": undefined,
+      }
+    `);
   });
+
+  test('abs', () => {
+    expect(fromNumber(-10).abs()).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": 1n,
+        "infinite": false,
+        "n": 10n,
+        "s": 1n,
+      }
+    `);
+    expect(fromNumber(undefined).abs()).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": undefined,
+        "n": undefined,
+        "s": undefined,
+      }
+    `);
+    expect(fromNumber(-Infinity).abs()).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": true,
+        "n": undefined,
+        "s": -1n,
+      }
+    `);
+  });
+
+  test('neg', () => {
+    expect(fromNumber(10).neg()).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": 1n,
+        "infinite": false,
+        "n": 10n,
+        "s": -1n,
+      }
+    `);
+
+    expect(fromNumber(-10).neg()).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": 1n,
+        "infinite": false,
+        "n": 10n,
+        "s": 1n,
+      }
+    `);
+
+    expect(fromNumber(undefined).neg()).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": undefined,
+        "n": undefined,
+        "s": undefined,
+      }
+    `);
+
+    expect(fromNumber(-Infinity).neg()).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": true,
+        "n": undefined,
+        "s": 1n,
+      }
+    `);
+
+    expect(fromNumber(Infinity).neg()).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": true,
+        "n": undefined,
+        "s": -1n,
+      }
+    `);
+  });
+
+  test('add', () => {
+    expect(fromNumber(10).add(fromNumber(5))).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": 1n,
+        "infinite": false,
+        "n": 15n,
+        "s": 1n,
+      }
+    `);
+
+    expect(fromNumber(undefined).add(fromNumber(5))).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": undefined,
+        "n": undefined,
+        "s": undefined,
+      }
+    `);
+
+    expect(fromNumber(undefined).add(fromNumber(Infinity)))
+      .toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": undefined,
+        "n": undefined,
+        "s": undefined,
+      }
+    `);
+
+    expect(fromNumber(-Infinity).add(fromNumber(Infinity)))
+      .toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": true,
+        "n": undefined,
+        "s": -1n,
+      }
+    `);
+
+    expect(fromNumber(undefined).add(fromNumber(undefined)))
+      .toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": undefined,
+        "n": undefined,
+        "s": undefined,
+      }
+    `);
+
+    expect(fromNumber(Infinity).add(fromNumber(undefined)))
+      .toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": true,
+        "n": undefined,
+        "s": 1n,
+      }
+    `);
+  });
+
+  test('sub', () => {
+    expect(fromNumber(10).sub(fromNumber(5))).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": 1n,
+        "infinite": false,
+        "n": 5n,
+        "s": 1n,
+      }
+    `);
+
+    expect(fromNumber(undefined).sub(fromNumber(5))).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": undefined,
+        "n": undefined,
+        "s": undefined,
+      }
+    `);
+
+    expect(fromNumber(undefined).sub(fromNumber(Infinity)))
+      .toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": undefined,
+        "n": undefined,
+        "s": undefined,
+      }
+    `);
+
+    expect(fromNumber(-Infinity).sub(fromNumber(Infinity)))
+      .toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": true,
+        "n": undefined,
+        "s": -1n,
+      }
+    `);
+
+    expect(fromNumber(undefined).sub(fromNumber(undefined)))
+      .toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": undefined,
+        "n": undefined,
+        "s": undefined,
+      }
+    `);
+
+    expect(fromNumber(Infinity).sub(fromNumber(undefined)))
+      .toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": true,
+        "n": undefined,
+        "s": 1n,
+      }
+    `);
+  });
+
+  test('mul', () => {
+    expect(fromNumber(10).mul(fromNumber(5))).toMatchInlineSnapshot(`
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 50n,
+          "s": 1n,
+        }
+      `);
+
+    expect(fromNumber(-10).mul(fromNumber(-5))).toMatchInlineSnapshot(`
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 50n,
+          "s": 1n,
+        }
+      `);
+
+    expect(fromNumber(10).mul(fromNumber(-5))).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": 1n,
+        "infinite": false,
+        "n": 50n,
+        "s": -1n,
+      }
+    `);
+
+    expect(fromNumber(undefined).mul(fromNumber(5))).toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": undefined,
+        "n": undefined,
+        "s": undefined,
+      }
+    `);
+
+    expect(fromNumber(undefined).mul(fromNumber(Infinity)))
+      .toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": undefined,
+        "n": undefined,
+        "s": undefined,
+      }
+    `);
+
+    expect(fromNumber(-Infinity).mul(fromNumber(Infinity)))
+      .toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": true,
+        "n": undefined,
+        "s": -1n,
+      }
+    `);
+
+    expect(fromNumber(undefined).mul(fromNumber(undefined)))
+      .toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": undefined,
+        "n": undefined,
+        "s": undefined,
+      }
+    `);
+
+    expect(fromNumber(Infinity).mul(fromNumber(undefined)))
+      .toMatchInlineSnapshot(`
+      DeciNumber {
+        "d": undefined,
+        "infinite": true,
+        "n": undefined,
+        "s": 1n,
+      }
+    `);
+  });
+
+  // div: DeciNumber;
+  // pow: DeciNumber;
+  // gcd: DeciNumber;
+  // lcm: DeciNumber;
+
+  // mod(n?: number | string | DeciNumber): DeciNumber;
+
+  // ceil(places?: number): DeciNumber;
+  // floor(places?: number): DeciNumber;
+  // round(places?: number): DeciNumber;
+
+  // inverse(): DeciNumber;
+
+  // simplify(eps?: number): DeciNumber;
+
+  // equals(n: number | string | DeciNumber): boolean;
+  // compare(n: number | string | DeciNumber): number;
+  // divisible(n: number | string | DeciNumber): boolean;
+
+  // valueOf(): number;
+  // toString(decimalPlaces?: number): string;
+  // toLatex(excludeWhole?: boolean): string;
+  // toDeciNumber(excludeWhole?: boolean): string;
+  // toContinued(): number[];
+  // clone(): DeciNumber;
 });
