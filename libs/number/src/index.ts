@@ -5,7 +5,6 @@ import Fraction, {
   F,
   abs,
 } from '@decipad/fraction';
-import { NumeratorDenominator } from 'fraction.js/bigfraction';
 import {
   FiniteNumber,
   InfiniteNumber,
@@ -42,7 +41,7 @@ const binOp = <B>(
   if (b instanceof DeciNumber && (isUndefined(b) || isInfinite(b))) {
     return b;
   }
-  const result = op.call(a as Fraction, b as B);
+  const result = op.call(a as unknown as Fraction, b as B);
   return fromNumber(result);
 };
 
@@ -124,6 +123,9 @@ export default class DeciNumber {
       return;
     }
     if (typeof f.n === 'number' && !Number.isFinite(f.n)) {
+      if (Number.isNaN(f.n)) {
+        return;
+      }
       if (Number.isFinite(f.d)) {
         this.infinite = true;
         this.s = f.s != null ? BigInt(f.s) : 1n;
@@ -227,7 +229,7 @@ export default class DeciNumber {
     return binOp(this, n, Fraction.prototype.pow);
   }
 
-  gcd(n: NumeratorDenominator): DeciNumber {
+  gcd(n: DeciNumber): DeciNumber {
     return binOp(this, n, Fraction.prototype.gcd);
   }
 
@@ -239,15 +241,15 @@ export default class DeciNumber {
     return binOp(this, n, Fraction.prototype.mod);
   }
 
-  ceil(n: number): DeciNumber {
+  ceil(n?: number): DeciNumber {
     return binOp(this, n, Fraction.prototype.ceil);
   }
 
-  floor(n: number): DeciNumber {
+  floor(n?: number): DeciNumber {
     return binOp(this, n, Fraction.prototype.floor);
   }
 
-  round(n: number): DeciNumber {
+  round(n?: number): DeciNumber {
     return binOp(this, n, Fraction.prototype.round);
   }
 
@@ -255,12 +257,18 @@ export default class DeciNumber {
     return binOp(this, undefined, Fraction.prototype.inverse);
   }
 
-  simplify(eps: number): DeciNumber {
+  simplify(eps?: number): DeciNumber {
     return binOp(this, eps, Fraction.prototype.simplify);
   }
 
   compare(that: DeciNumber): number {
-    const a = isFinite(this) ? this : ZERO;
+    const a = isFinite(this)
+      ? this
+      : ZERO.mul(
+          typeof this.s === 'number' || typeof this.s === 'bigint'
+            ? F(this.s)
+            : F(1)
+        );
     const b = isFinite(that) ? (that as Fraction) : ZERO;
 
     return Fraction.prototype.compare.call(a, b);
@@ -325,8 +333,11 @@ export default class DeciNumber {
   }
 
   toContinued(): number[] {
-    if (isUndefined(this) || isInfinite(this)) {
+    if (isUndefined(this)) {
       return [];
+    }
+    if (isInfinite(this)) {
+      return [Number(this.s) * Infinity, 1];
     }
     return Fraction.prototype.toContinued.call(this);
   }
