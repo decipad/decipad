@@ -25,7 +25,8 @@ import { formatResultPreview } from '@decipad/format';
 import { Table } from 'libs/ui/src/icons';
 import { concat, of, combineLatestWith, map, distinctUntilChanged } from 'rxjs';
 import { dequal } from 'dequal';
-import { Result } from '@decipad/computer';
+import { Result, SerializedType } from '@decipad/computer';
+import { ClientEventsContext } from '@decipad/client-events';
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_DROPDOWN);
@@ -85,6 +86,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const editor = useTPlateEditorRef();
   const path = useNodePath(element);
   const readOnly = useIsEditorReadOnly();
+  const userEvents = useContext(ClientEventsContext);
 
   // For the dropdown options to be permenant in the editor state,
   // I save to a field in the dropdown child, this array can be
@@ -172,10 +174,18 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         } else {
           changeOptions(item);
         }
+        userEvents({
+          type: 'action',
+          action: 'widget value updated',
+          props: {
+            variant: 'dropdown',
+            isReadOnly: readOnly,
+          },
+        });
         setDropdownOpen(false);
       }
     },
-    [changeOptions, selected, elementChangeColumn, element.selectedColumn]
+    [changeOptions, selected, elementChangeColumn, element.selectedColumn, userEvents, readOnly]
   );
 
   const otherItems = useMemo(() => {
