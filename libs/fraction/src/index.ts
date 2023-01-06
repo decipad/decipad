@@ -12,6 +12,11 @@ import { FractionLike, isFractionLike } from './isFractionLike';
     return `Fraction { ${options.stylize(this.toString(), 'number')} }`;
   };
 
+const isNumber = (n: unknown): n is number | bigint => {
+  const tof = typeof n;
+  return tof === 'number' || tof === 'bigint';
+};
+
 const from = (
   n: Fraction | FractionLike | number | string | bigint,
   d?: bigint | number
@@ -22,10 +27,18 @@ const from = (
   if (n instanceof Fraction) {
     return n;
   }
-  if (isFractionLike(n)) {
-    return new Fraction(n.s * n.n, n.d);
+  if (typeof n === 'string') {
+    return new Fraction(n);
   }
-  return new Fraction(n);
+  if (
+    isFractionLike(n) &&
+    isNumber(n.s) &&
+    isNumber(n.n) &&
+    (n.d === undefined || isNumber(n.d))
+  ) {
+    return new Fraction(BigInt(n.s) * BigInt(n.n), n.d);
+  }
+  return new Fraction(n as number | bigint | string);
 };
 
 export default Fraction;
