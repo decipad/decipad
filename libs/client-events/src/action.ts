@@ -55,7 +55,12 @@ type Action =
     }
   | {
       action: 'widget type changed';
-      props: { variant: ElementVariants; isReadOnly: boolean; newType: string };
+      props: {
+        variant: ElementVariants;
+        subVar?: string;
+        isReadOnly: boolean;
+        newType: string;
+      };
     }
   | {
       action: 'widget renamed';

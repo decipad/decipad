@@ -80,7 +80,7 @@ export const Expression: PlateComponent = ({
   // just when they are done typing, which we assume is when they click away.
   // Sliders can be spammy, so they are handled seperately.
   if (nodeText !== oldStr.current && !focused) {
-    oldStr.current = getNodeString(element);
+    oldStr.current = nodeText;
     const parent = getParent(ed);
     if (parent && parent.variant !== 'slider') {
       userEvents({

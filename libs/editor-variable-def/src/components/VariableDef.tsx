@@ -106,6 +106,10 @@ export const VariableDef: PlateComponent = ({
         action: 'widget type changed',
         props: {
           variant: element.variant,
+          ...(element.variant === 'date' &&
+            element.coerceToType?.kind === 'date' && {
+              subVar: element.coerceToType.date,
+            }),
           isReadOnly: readOnly,
           newType:
             type === 'smart-selection' ? 'smart-selection' : type?.kind || '',
