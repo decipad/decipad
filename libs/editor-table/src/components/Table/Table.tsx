@@ -12,11 +12,13 @@ import {
   EditorTableContextValue,
   useEditorStylesContext,
 } from '@decipad/react-contexts';
+import { findNodePath } from '@udecode/plate';
 import {
   MAX_UNCOLLAPSED_TABLE_ROWS,
   WIDE_MIN_COL_COUNT,
 } from '../../constants';
-import { useTable, useTableActions } from '../../hooks';
+import { useTable } from '../../hooks';
+import { useTableActions } from '../../hooks/tableActionsNew';
 import { useSelectedCells } from './useSelectedCells';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
 import { SmartRow } from '../SmartRow';
@@ -28,6 +30,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   const editor = useTEditorRef();
 
+  const path = findNodePath(editor, element);
   const {
     onDelete,
     onAddRow,
@@ -37,7 +40,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
     onSetHideFormulas,
     onSaveColor,
     onSaveIcon,
-  } = useTableActions(editor, element);
+  } = useTableActions(editor, path!);
   const selectedCells = useTableStore().get.selectedCells();
 
   useSelectedCells();

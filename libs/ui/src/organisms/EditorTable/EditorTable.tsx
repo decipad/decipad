@@ -226,6 +226,14 @@ export const EditorTable: FC<EditorTableProps> = ({
 
   const onAddColumnClick = useEventNoEffect(onAddColumn);
 
+  const buttonStylesMemo = useMemo(
+    () => [
+      tableAddColumnButtonStyles,
+      mouseOver && mouseOverAddColumnButtonStyles,
+    ],
+    [mouseOver]
+  );
+
   return (
     <TableStyleContext.Provider value={tableStyleContextValue}>
       <div css={wrapperStyles}>
@@ -264,10 +272,7 @@ export const EditorTable: FC<EditorTableProps> = ({
                 >
                   <button
                     onClick={onAddColumnClick}
-                    css={[
-                      tableAddColumnButtonStyles,
-                      mouseOver && mouseOverAddColumnButtonStyles,
-                    ]}
+                    css={buttonStylesMemo}
                     title="Add Column"
                   >
                     <Add />

@@ -1,4 +1,4 @@
-import { getNodeEntry, useDndNode } from '@udecode/plate';
+import { findNodePath, getNodeEntry, useDndNode } from '@udecode/plate';
 import { Path } from 'slate';
 import {
   TableHeaderRow,
@@ -9,12 +9,12 @@ import {
   ELEMENT_TR,
   PlateComponent,
   TableElement,
-  useTPlateEditorRef,
+  useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, useNodePath } from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
 import { getDefined } from '@decipad/utils';
-import { useContext, useEffect, useRef } from 'react';
-import { useTableActions } from '../../hooks';
+import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
+import { useTableActions } from '../../hooks/tableActionsNew';
 import { selectRow } from '../../utils/selectRow';
 import { MAX_UNCOLLAPSED_TABLE_ROWS } from '../../constants';
 import { useTableRowStore } from '../../contexts/tableStore';
@@ -23,16 +23,14 @@ const DRAG_ITEM_ROW = 'row';
 
 export const TableRow: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TR);
-  const editor = getDefined(useTPlateEditorRef());
-  const path = getDefined(useNodePath(element));
+  const editor = useTEditorRef();
+  const path = getDefined(findNodePath(editor, element));
 
-  const { isCollapsed } = useContext(TableStyleContext);
+  // const { isCollapsed } = useContext(TableStyleContext);
 
-  const isVisible =
-    !isCollapsed || path[path.length - 1] <= MAX_UNCOLLAPSED_TABLE_ROWS + 1;
-  const tablePath = Path.parent(path);
-  const [table] = getNodeEntry<TableElement>(editor, tablePath);
-  const { onRemoveRow } = useTableActions(editor, table);
+  // const isVisible = !isCollapsed || path[path.length - 1] <= MAX_UNCOLLAPSED_TABLE_ROWS + 1;
+  const tablePath = useMemo(() => Path.parent(path), [path]);
+  const { onRemoveRow } = useTableActions(editor, tablePath);
 
   const { id } = element;
   const trRef = useRef<HTMLTableRowElement>(null);
@@ -52,6 +50,14 @@ export const TableRow: PlateComponent = ({ attributes, children, element }) => {
     setDropLine(dropLine);
   }, [dropLine, setDropLine]);
 
+  const onRemove = useCallback(() => {
+    onRemoveRow(element.id);
+  }, [onRemoveRow, element.id]);
+
+  const onSelect = useCallback(() => {
+    selectRow(editor, path);
+  }, [editor, path]);
+
   const firstRow = path[path.length - 1] === 1;
   if (firstRow) {
     return (
@@ -64,13 +70,13 @@ export const TableRow: PlateComponent = ({ attributes, children, element }) => {
     <UITableRow
       attributes={attributes}
       readOnly={false}
-      onRemove={() => onRemoveRow(element.id)}
-      onSelect={() => selectRow(editor, path)}
+      onRemove={onRemove}
+      onSelect={onSelect}
       dragRef={dragRef}
       previewRef={previewRef}
       ref={trRef}
       isBeingDragged={isDragging}
-      isVisible={isVisible}
+      isVisible={true}
     >
       {children}
     </UITableRow>

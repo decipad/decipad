@@ -1,7 +1,7 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import pluralize from 'pluralize';
-import { FC, ReactNode, useCallback } from 'react';
+import { FC, ReactNode, useCallback, useMemo } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { TextAndIconButton } from '../../atoms';
 import { useAutoAnimate } from '../../hooks';
@@ -243,22 +243,27 @@ export const Table = ({
   const onMouseEnter = useCallback(() => onMouseOver(true), [onMouseOver]);
   const onMouseLeave = useCallback(() => onMouseOver(false), [onMouseOver]);
 
+  const tableMemoCss = useMemo(
+    () => [
+      tableBaseStyles,
+      b === 'all' &&
+        !isReadOnly && [
+          borderRadiusStyles,
+          allBorderStyles(border, regularBorder),
+        ],
+      tableWidth === 'WIDE' && wideTableStyles,
+      isSelectingCell && hiddenSelectionStyles,
+      isLiveResult && liveResultStyles,
+      b === 'inner' && nestedStyles,
+      isReadOnly && readOnlyTableStyles,
+    ],
+    [b, border, isLiveResult, tableWidth, isSelectingCell, isReadOnly]
+  );
+
   return (
     <table
       ref={dropRef}
-      css={[
-        tableBaseStyles,
-        b === 'all' &&
-          !isReadOnly && [
-            borderRadiusStyles,
-            allBorderStyles(border, regularBorder),
-          ],
-        tableWidth === 'WIDE' && wideTableStyles,
-        isSelectingCell && hiddenSelectionStyles,
-        isLiveResult && liveResultStyles,
-        b === 'inner' && nestedStyles,
-        isReadOnly && readOnlyTableStyles,
-      ]}
+      css={tableMemoCss}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
@@ -279,7 +284,7 @@ export const Table = ({
 
       <tfoot>
         {previewMode && (
-          <tr contentEditable={false} css={[css({ position: 'relative' })]}>
+          <tr contentEditable={false} css={{ position: 'relative' }}>
             {addTable}
             {smartRow}
           </tr>

@@ -43,7 +43,7 @@ interface TableRowProps extends TableCellControlsProps {
 }
 
 export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
-  (
+  function TableRowForwardRef(
     {
       attributes,
       children,
@@ -58,7 +58,7 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
       tableCellControls,
     },
     ref
-  ): ReturnType<FC> => {
+  ): ReturnType<FC> {
     const trRef = useMergedRef(attributes?.ref, ref, previewRef);
 
     return (

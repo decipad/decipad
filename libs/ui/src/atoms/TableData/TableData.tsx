@@ -7,6 +7,7 @@ import {
   FC,
   HTMLAttributes,
   ReactNode,
+  useMemo,
 } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { useMergedRef } from '../../hooks';
@@ -165,24 +166,38 @@ export const TableData = ({
   const tdRef = useMergedRef(existingRef, dropTarget);
   const additionalProps = isEditable ? {} : { contentEditable: false };
 
+  const cssArr = useMemo(
+    () => [
+      isUserContent && editableStyles,
+      tdBaseStyles,
+      tdGridStyles,
+      showPlaceholder && tdPlaceholderStyles,
+      disabled && tdDisabledStyles,
+      selected && selectedStyles,
+      focused && focusedStyles,
+      alignRight && alignRightStyles,
+      isLiveResult && liveResultStyles,
+      draggable && draggableStyles,
+    ],
+    [
+      alignRight,
+      disabled,
+      draggable,
+      focused,
+      isLiveResult,
+      selected,
+      isUserContent,
+      showPlaceholder,
+    ]
+  );
+
   return (
     <Component
       {...attributes}
       {...additionalProps}
       ref={tdRef}
       rowSpan={rowSpan}
-      css={[
-        isUserContent && editableStyles,
-        tdBaseStyles,
-        tdGridStyles,
-        showPlaceholder && tdPlaceholderStyles,
-        disabled && tdDisabledStyles,
-        selected && selectedStyles,
-        focused && focusedStyles,
-        alignRight && alignRightStyles,
-        isLiveResult && liveResultStyles,
-        draggable && draggableStyles,
-      ]}
+      css={cssArr}
       {...props}
     >
       {firstChildren}

@@ -57,8 +57,9 @@ export const TableCell: PlateComponent = ({
   const focused = useSelected();
   const collapsed = isCollapsed(useSelection());
   const selectedCells = useTableStore().get.selectedCells();
-  const dropLine = useTableRowStore().get.dropLine();
+  // const dropLine = useTableRowStore().get.dropLine();
 
+  /*
   const [, dropTarget] = useDropColumn(editor, element!);
   const direction = useColumnDropDirection(editor, element!);
   const hoveredRowId = useTableStore().get.hoveredRowId();
@@ -71,6 +72,7 @@ export const TableCell: PlateComponent = ({
   const isRowHovered = hoveredRowId === row.id;
   const isLastRow = table.children[table.children.length - 1] === row;
   const isLastRowHovered = hoveredRowBottomId === row.id && isLastRow;
+  */
 
   if (
     !isElementOfType(element, ELEMENT_TH) &&
@@ -163,6 +165,7 @@ export const TableCell: PlateComponent = ({
     }));
   }, [cellType, editor.children, nodeText]);
 
+  /*
   const DropLine = (
     <>
       {!dropLine && (
@@ -207,6 +210,7 @@ export const TableCell: PlateComponent = ({
       {dropLine === 'bottom' && <RowDropLine dropLine={dropLine} />}
     </>
   );
+  */
 
   if (formulaResult != null) {
     // IMPORTANT NOTE: do not remove the children elements from rendering.
@@ -220,7 +224,7 @@ export const TableCell: PlateComponent = ({
         resultType={formulaResult.type.kind}
         {...attributes}
         selected={selected}
-        firstChildren={DropLine}
+        firstChildren={<></>}
       >
         {children}
       </FormulaTableData>
@@ -234,7 +238,7 @@ export const TableCell: PlateComponent = ({
       isUserContent
       as="td"
       attributes={attributes}
-      dropTarget={dropTarget}
+      dropTarget={undefined}
       selected={selected}
       focused={selectedCells && selectedCells.length > 1 ? false : focused}
       collapsed={collapsed}
@@ -244,7 +248,7 @@ export const TableCell: PlateComponent = ({
       onChangeValue={onChangeValue}
       alignRight={forceAlignRight || isCellAlignRight(cellType)}
       parseError={showParseError ? parseErrorMessage : undefined}
-      firstChildren={DropLine}
+      firstChildren={undefined}
       dropdownOptions={{
         dropdownOptions,
         dropdownResult,
