@@ -490,7 +490,7 @@ const Workspace: FC = () => {
       </Routes>
       <div style={{ display: userSettings ? 'block' : 'none' }}>
         <EditUserModal
-          name={name !== session.user.email ? name : ''}
+          name={name}
           username={username}
           description={description}
           // closeHref={currentWorkspaceRoute.$}
