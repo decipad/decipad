@@ -107,8 +107,9 @@ export const VariableDef: PlateComponent = ({
         props: {
           variant: element.variant,
           ...(element.variant === 'date' &&
-            element.coerceToType?.kind === 'date' && {
-              subVar: element.coerceToType.date,
+            type !== 'smart-selection' &&
+            type?.kind === 'date' && {
+              subVar: type.date,
             }),
           isReadOnly: readOnly,
           newType:
