@@ -107,7 +107,7 @@ describe('formatNumber', () => {
         const { isPrecise, partsOf, asStringPrecise } = formatNumber(
           locale,
           null,
-          pow(F(1, 1337), N(-200))
+          N(1, 1337).pow(N(-200))
         );
         expect(partsOf).toEqual([
           {

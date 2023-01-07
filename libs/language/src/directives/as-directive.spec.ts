@@ -1,5 +1,6 @@
+import { N } from '@decipad/number';
 import { build as t } from '../type';
-import { c, col, l, U, u, ne, r, F, n } from '../utils';
+import { c, col, l, U, u, ne, r, n } from '../utils';
 import { date } from '../date';
 import { getType, getValue } from './as-directive';
 import { testGetType, testGetValue, directiveFor } from './testUtils';
@@ -45,7 +46,7 @@ describe('getType', () => {
     const ctx = makeContext();
     ctx.stack.set(
       'nuno',
-      t.number(U('g', { known: true, multiplier: F(1000) }))
+      t.number(U('g', { known: true, multiplier: N(1000) }))
     );
     const quantity = ne(2, 'ton');
     const ref = r('nuno');
@@ -57,7 +58,7 @@ describe('getType', () => {
     ).toMatchObject(
       t.number(
         U(
-          u('nuno', { known: false, aliasFor: U('g', { multiplier: F(1000) }) })
+          u('nuno', { known: false, aliasFor: U('g', { multiplier: N(1000) }) })
         )
       )
     );

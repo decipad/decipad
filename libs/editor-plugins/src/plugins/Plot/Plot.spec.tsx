@@ -9,16 +9,12 @@ import { Plate } from '@udecode/plate';
 import { createRef } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { toFraction } from '@decipad/fraction';
+import { N } from '@decipad/number';
 import Plot from './Plot';
 
 interface PlotWithProvidersParams {
   element?: Partial<PlotElement>;
   blockResults?: NotebookResults['blockResults'];
-}
-
-function F(n: number) {
-  return N(n);
 }
 
 const tableType: SerializedType = {

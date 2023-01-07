@@ -10,7 +10,7 @@ const textifyDate = (result: Result.Result<'date'>) =>
   coerceToDate(new Date(Number(result.value)), result.type.date);
 
 const textifyNumber = (result: Result.Result<'number'>) =>
-  `(${N(result.value).N()}) ${
+  `(${N(result.value).toFraction()}) ${
     result.type.unit ? simpleFormatUnit(result.type.unit) : ''
   }`;
 

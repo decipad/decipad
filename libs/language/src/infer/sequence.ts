@@ -1,4 +1,4 @@
-import DeciNumber, { N, ONE } from '@decipad/number';
+import DeciNumber, { N, ONE, ZERO } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 import { AST, Time, DateValue } from '..';
 import { getIdentifierString, getOfType } from '../utils';
@@ -26,9 +26,9 @@ export const getNumberSequenceError = (
   const diff = start.compare(end);
   if (diff === 0) {
     return undefined;
-  } else if (by.equals(0)) {
+  } else if (by.equals(ZERO)) {
     return InferError.sequenceStepZero();
-  } else if (Math.sign(diff) === by.compare(0)) {
+  } else if (Math.sign(diff) === by.compare(ZERO)) {
     return InferError.invalidSequenceStep(
       start.valueOf(),
       end.valueOf(),

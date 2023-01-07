@@ -1,6 +1,7 @@
+import { N } from '@decipad/number';
 import { runAST } from '..';
 import { build as T } from '../type';
-import { n, block, tiered, tieredDef, F, r, c } from '../utils';
+import { n, block, tiered, tieredDef, r, c } from '../utils';
 
 describe('evaluateTiered', () => {
   it('returns tier value if only one tier', async () => {
@@ -10,7 +11,7 @@ describe('evaluateTiered', () => {
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
-      value: F(3),
+      value: N(3),
     });
   });
 
@@ -22,7 +23,7 @@ describe('evaluateTiered', () => {
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
-      value: F(7),
+      value: N(7),
     });
   });
 
@@ -34,7 +35,7 @@ describe('evaluateTiered', () => {
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
-      value: F(7),
+      value: N(7),
     });
   });
 
@@ -47,7 +48,7 @@ describe('evaluateTiered', () => {
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
-      value: F(12), // 3 + 4 + 5
+      value: N(12), // 3 + 4 + 5
     });
   });
 
@@ -67,7 +68,7 @@ describe('evaluateTiered', () => {
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
-      value: F(28), // 6 + 12 + 10
+      value: N(28), // 6 + 12 + 10
     });
   });
 
@@ -78,7 +79,7 @@ describe('evaluateTiered', () => {
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
-      value: F(0),
+      value: N(0),
     });
   });
 
@@ -90,7 +91,7 @@ describe('evaluateTiered', () => {
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
-      value: F(2),
+      value: N(2),
     });
   });
 
@@ -102,7 +103,7 @@ describe('evaluateTiered', () => {
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
-      value: F(100),
+      value: N(100),
     });
   });
 
@@ -145,10 +146,10 @@ describe('evaluateTiered', () => {
     };
 
     // salesCommission(80k) = 10% 10k + 20% 50K + 40% 20K = 1K + 10K + 8K = 19K
-    expect(await run(80_000)).toEqual(F(17_000));
-    expect(await run(0)).toEqual(F(3_000));
-    expect(await run(10_000)).toEqual(F(3_000));
-    expect(await run(500_000)).toEqual(F(50_000));
+    expect(await run(80_000)).toEqual(N(17_000));
+    expect(await run(0)).toEqual(N(3_000));
+    expect(await run(10_000)).toEqual(N(3_000));
+    expect(await run(500_000)).toEqual(N(50_000));
   });
 
   it('zeroes when all tiers are zero except for the bigger than the argument ones', async () => {
@@ -161,7 +162,7 @@ describe('evaluateTiered', () => {
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
-      value: F(0),
+      value: N(0),
     });
   });
 
@@ -175,7 +176,7 @@ describe('evaluateTiered', () => {
     );
     expect(await runAST(block(t))).toMatchObject({
       type: T.number(),
-      value: F(70),
+      value: N(70),
     });
   });
 

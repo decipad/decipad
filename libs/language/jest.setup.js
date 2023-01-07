@@ -2,7 +2,7 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import isoFetch from 'isomorphic-fetch';
 import parseDataUrl from 'data-urls';
-import Fraction from '@decipad/fraction';
+import DeciNumber from '@decipad/number';
 /* eslint-enable import/no-extraneous-dependencies */
 import { DateValue } from './src/value/Value';
 import { stringifyDate } from './src/date';
@@ -56,7 +56,7 @@ expect.addSnapshotSerializer({
 });
 
 expect.addSnapshotSerializer({
-  test: (v) => v instanceof Fraction,
+  test: (v) => v instanceof DeciNumber,
   print: (f) => `Fraction(${f.toString()})`,
 });
 

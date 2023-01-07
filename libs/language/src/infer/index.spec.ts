@@ -1,9 +1,9 @@
 import { dequal } from 'dequal';
 
+import { ONE } from '@decipad/number';
 import { AST, inferBlock, Unit } from '..';
 import { InferError, build as t } from '../type';
 import {
-  F,
   l,
   c,
   n,
@@ -30,8 +30,8 @@ import { makeContext } from './context';
 let nilCtx = makeContext();
 const degC: Unit = {
   unit: 'celsius',
-  exp: F(1),
-  multiplier: F(1),
+  exp: ONE,
+  multiplier: ONE,
   known: true,
 };
 expect.addSnapshotSerializer(typeSnapshotSerializer);

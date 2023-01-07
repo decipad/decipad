@@ -1,8 +1,9 @@
 import { makeContext } from '@decipad/language';
+import { N } from '@decipad/number';
 import { Column, Table, DateValue, fromJS } from '../../value';
 import { build as t, Type } from '../../type';
 import { tableOperators as operators } from './table-operators';
-import { F, U } from '../../utils';
+import { U } from '../../utils';
 import { Realm, RuntimeError } from '../../interpreter';
 
 describe('table operators', () => {
@@ -66,7 +67,7 @@ describe('table operators', () => {
     });
     expect(fnValues?.([tableValue, fromJS('The Thing')]).getData()).toEqual([
       'The Thing',
-      F(12345),
+      N(12345),
     ]);
     expect(() =>
       fnValues?.([tableValue, fromJS('Not found')])
@@ -174,7 +175,7 @@ describe('table operators', () => {
     });
     expect(fnValues?.([tableValue, conditionColumnValue]).getData()).toEqual([
       'b',
-      F(2),
+      N(2),
     ]);
   });
 

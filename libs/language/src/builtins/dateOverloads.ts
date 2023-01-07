@@ -1,3 +1,4 @@
+import { N } from '@decipad/number';
 import { DateValue, NumberValue } from '../value';
 import {
   addTime,
@@ -7,7 +8,7 @@ import {
   Time,
   timeUnitFromUnits,
 } from '../date';
-import { F, getDefined, getInstanceof } from '../utils';
+import { getDefined, getInstanceof } from '../utils';
 import { Type, build as t, InferError } from '../type';
 import { OverloadedBuiltinSpec } from './overloadBuiltin';
 
@@ -52,8 +53,8 @@ export const subtractDatesFunctor = ([t1, t2]: Type[]) => {
     t.number([
       {
         unit: d1Specificity,
-        exp: F(1),
-        multiplier: F(1),
+        exp: N(1),
+        multiplier: N(1),
         known: true,
       },
     ])

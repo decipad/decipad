@@ -1,12 +1,10 @@
-import { F as FF } from '../utils';
+import { N } from '@decipad/number';
 import { Column } from './Column';
 import { sort, unique, slice } from './ResultTransforms';
 
-const F = (n: number) => FF(n);
-
 describe('column value', () => {
   it('can be constructed from values', () => {
-    const column = Column.fromValues([1, 2, 3].map(F));
+    const column = Column.fromValues([1, 2, 3].map(N));
     expect(column.rowCount).toBe(3);
     expect(column.getData()).toMatchInlineSnapshot(`
       Array [
@@ -18,7 +16,7 @@ describe('column value', () => {
   });
 
   it('can be sorted', () => {
-    const originalColumn = Column.fromValues([3, 1, 2].map(F));
+    const originalColumn = Column.fromValues([3, 1, 2].map(N));
     const sortedColumn = sort(originalColumn);
     expect(originalColumn.getData()).toMatchInlineSnapshot(`
       Array [
@@ -38,7 +36,7 @@ describe('column value', () => {
 
   it('can derive a column with unique values', () => {
     const originalColumn = Column.fromValues(
-      [3, 1, 2, 3, 3, 5, 1, 2, 3, 0].map(F)
+      [3, 1, 2, 3, 3, 5, 1, 2, 3, 0].map(N)
     ) as Column;
     const uniqueValuesColumn = unique(originalColumn);
     expect(originalColumn.getData()).toMatchInlineSnapshot(`
@@ -69,7 +67,7 @@ describe('column value', () => {
 
   it('a column can be sliced', () => {
     const originalColumn = Column.fromValues(
-      [1, 2, 3, 4, 5, 6, 7, 8, 9].map(F)
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].map(N)
     );
     const slice1 = slice(originalColumn, 3, 7);
     const slice2 = slice(originalColumn, 7, 9);

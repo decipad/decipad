@@ -51,7 +51,7 @@ export function l(value: LitType): AST.Literal {
 }
 
 export function num(
-  num: Fraction | number | bigint,
+  num: DeciNumber | number | bigint,
   format?: AST.NumberFormat
 ) {
   const numberFrac = N(num);
@@ -436,19 +436,19 @@ export function ne(n: number, unit: string): AST.Expression {
 
 export function multiplyMultipliers(
   units: Unit[] | undefined | null,
-  start: Fraction = F(1)
-): Fraction {
+  start: DeciNumber = ONE
+): DeciNumber {
   if (!units) {
     return start;
   }
   let acc = start;
   for (const unit of units) {
-    acc = acc.mul(pow(unit.multiplier, unit.exp));
+    acc = acc.mul(unit.multiplier.pow(unit.exp));
   }
   return acc;
 }
 
-export function safeNumberForPrecision(n: Fraction): [number, number] {
+export function safeNumberForPrecision(n: DeciNumber): [number, number] {
   const rounded = n.round(MAX_PRECISION).valueOf();
   const precise = n.valueOf();
   return [

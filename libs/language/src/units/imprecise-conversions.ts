@@ -11,7 +11,7 @@ export const impreciseConversions: ImpreciseConversions = {
     second: monthInSeconds,
   },
   second: {
-    month: F(1).div(monthInSeconds),
+    month: N(1).div(monthInSeconds),
   },
 };
 

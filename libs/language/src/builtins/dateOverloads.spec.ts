@@ -1,3 +1,4 @@
+import { ONE } from '@decipad/number';
 import { build as t } from '../type';
 import { DateValue as IDate, NumberValue } from '../value';
 import { parseUTCDate, Time } from '../date';
@@ -7,7 +8,7 @@ import {
   dateAndTimeQuantityFunctor,
   addDateAndTimeQuantity,
 } from './dateOverloads';
-import { F, U } from '../utils';
+import { U } from '../utils';
 
 const plus = overloadBuiltin('+', 2, dateOverloads['+']);
 const minus = overloadBuiltin('-', 2, dateOverloads['-']);
@@ -87,7 +88,7 @@ it('date + number', () => {
           BigInt(Number(new Date('2020-01-01'))),
           'day'
         ),
-        new NumberValue(F(1)),
+        new NumberValue(ONE),
       ],
       [t.date('day'), t.number(U('month'))]
     )

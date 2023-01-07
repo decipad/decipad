@@ -1,15 +1,14 @@
 import { N } from '@decipad/number';
 import { once } from 'ramda';
 import { Type, build as t } from '../../type';
-import { F } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
 
 const radian = once(() =>
   t.number([
     {
       unit: 'radian',
-      exp: F(1),
-      multiplier: F(1),
+      exp: N(1),
+      multiplier: N(1),
       known: true,
     },
   ])

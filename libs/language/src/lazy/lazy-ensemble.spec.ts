@@ -1,3 +1,4 @@
+import { ONE } from '@decipad/number';
 import { ConcatenatedColumn, createLazyOperation } from '.';
 import { OneResult } from '../interpreter/interpreter-types';
 import {
@@ -17,7 +18,7 @@ import { jsCol } from './testUtils';
 import { OperationFunction } from './types';
 
 const addOne: OperationFunction = ([x]) =>
-  fromJS((x as NumberValue).value.add(1));
+  fromJS((x as NumberValue).value.add(ONE));
 const testLazyOp = (...args: Parameters<typeof createLazyOperation>) =>
   getColumnLike(createLazyOperation(...args));
 

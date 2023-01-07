@@ -1,4 +1,4 @@
-import DeciNumber from '@decipad/number';
+import DeciNumber, { N } from '@decipad/number';
 import * as Values from '../value';
 import { Type, build as t } from '../type';
 import {
@@ -7,7 +7,6 @@ import {
   automapValues,
   automapValuesForReducer,
 } from './automap';
-import { F } from '../utils';
 
 // needed because JSON.stringify(BigInt) does not work
 (BigInt.prototype as unknown as { toJSON: () => string }).toJSON =
@@ -317,7 +316,7 @@ describe('automapValues', () => {
         [2]
       );
 
-      expect(result.getData()).toEqual(F(7));
+      expect(result.getData()).toEqual(N(7));
     });
 
     /* eslint-disable-next-line jest/no-disabled-tests */

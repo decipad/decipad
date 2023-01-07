@@ -1,4 +1,5 @@
 import { buildType, Result, serializeType } from '@decipad/language';
+import { N } from '@decipad/number';
 import { unnestTableRows } from './unnestTableRows';
 
 it('unnests table rows', () => {

@@ -1,5 +1,5 @@
+import { N } from '@decipad/number';
 import {
-  F,
   c,
   l,
   n,
@@ -40,15 +40,15 @@ it('can return multiple results', async () => {
   );
 
   expect(await run([multipleResults], ['Variable', [0, 1]])).toEqual([
-    F(1),
-    F(3),
+    N(1),
+    N(3),
   ]);
 });
 
 it('evaluates conditions', async () => {
   const condition = c('if', l(true), l(1), l(0));
 
-  expect(await runOne(condition)).toEqual(F(1));
+  expect(await runOne(condition)).toEqual(N(1));
 });
 
 describe('ranges', () => {
@@ -96,19 +96,19 @@ describe('ranges', () => {
 describe('sequences', () => {
   it('can be evaluated', async () => {
     expect(await runOne(seq(l(1), l(5), l(1)))).toEqual([
-      F(1),
-      F(2),
-      F(3),
-      F(4),
-      F(5),
+      N(1),
+      N(2),
+      N(3),
+      N(4),
+      N(5),
     ]);
 
     expect(await runOne(seq(l(5), l(1), l(-1)))).toEqual([
-      F(5),
-      F(4),
-      F(3),
-      F(2),
-      F(1),
+      N(5),
+      N(4),
+      N(3),
+      N(2),
+      N(1),
     ]);
 
     expect(
@@ -194,21 +194,21 @@ describe('columns', () => {
 
   it('can perform calculations between columns and single numbers', async () => {
     expect(await runOne(c('*', col(1, 2, 3), l(2)))).toEqual([
-      F(2),
-      F(4),
-      F(6),
+      N(2),
+      N(4),
+      N(6),
     ]);
 
     expect(await runOne(c('/', col(1, 2, 3), l(2)))).toEqual([
-      F(1, 2),
-      F(1),
-      F(3, 2),
+      N(1, 2),
+      N(1),
+      N(3, 2),
     ]);
 
     expect(await runOne(c('+', l(1), col(1, 2, 3)))).toEqual([
-      F(2),
-      F(3),
-      F(4),
+      N(2),
+      N(3),
+      N(4),
     ]);
   });
 

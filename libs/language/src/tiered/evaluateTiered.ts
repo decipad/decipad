@@ -1,8 +1,6 @@
 /* eslint-disable no-loop-func */
 /* eslint-disable no-await-in-loop */
-// eslint-disable-next-line no-restricted-imports
-import { min, max } from '@decipad/fraction';
-import DeciNumber, { ZERO } from '@decipad/number';
+import DeciNumber, { min, max, ZERO } from '@decipad/number';
 import { NumberValue, Value } from '../value';
 import { evaluate, Realm, RuntimeError } from '../interpreter';
 import { AST } from '../parser';
@@ -138,7 +136,7 @@ export const evaluateTiered = async (
   const [initial, ...tierDefs] = node.args;
   const initialNumber = getInstanceof(
     (await evaluate(realm, initial)).getData(),
-    FFraction
+    DeciNumber
   );
   const tierSizeType = getDefined(realm.inferContext.nodeTypes.get(initial));
   const resultType = getDefined(realm.inferContext.nodeTypes.get(node));
@@ -184,7 +182,7 @@ export const evaluateTiered = async (
     const minimumValue = maybeConvertBetweenUnits(
       getInstanceof(
         (await evaluate(realm, predicates.min)).getData(),
-        FFraction
+        DeciNumber
       ),
       minType.unit,
       resultType.unit
@@ -199,7 +197,7 @@ export const evaluateTiered = async (
     const maximumValue = maybeConvertBetweenUnits(
       getInstanceof(
         (await evaluate(realm, predicates.max)).getData(),
-        FFraction
+        DeciNumber
       ),
       maxType.unit,
       resultType.unit

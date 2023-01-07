@@ -1,4 +1,4 @@
-import DeciNumber from '@decipad/number';
+import DeciNumber, { N } from '@decipad/number';
 import produce from 'immer';
 import { getDefined } from '@decipad/utils';
 import { RuntimeError } from '../interpreter';
@@ -15,7 +15,7 @@ import {
 import { matchUnitArrays } from '../type/units';
 import { areUnitsConvertible, convertBetweenUnits, parseUnit } from '../units';
 import type { GetTypeCtx, GetValueCtx, Directive } from './types';
-import { F, getIdentifierString, getInstanceof, U } from '../utils';
+import { getIdentifierString, getInstanceof, U } from '../utils';
 
 function isUserUnit(exp: AST.Expression, targetUnit: Unit[]) {
   if (exp.type !== 'ref') {
@@ -28,7 +28,7 @@ function isUserUnit(exp: AST.Expression, targetUnit: Unit[]) {
 function multiplyUnitMultipliers(units: Unit[] | null | undefined): DeciNumber {
   return (units || []).reduce(
     (acc, unit) => acc.mul(unit.multiplier.pow(unit.exp)),
-    F(1)
+    N(1)
   );
 }
 
@@ -38,7 +38,7 @@ function multiplyUnitMultipliersIfNeedsEnforcing(
   return (units || []).reduce(
     (acc, unit) =>
       unit.enforceMultiplier ? acc.mul(unit.multiplier.pow(unit.exp)) : acc,
-    F(1)
+    N(1)
   );
 }
 
@@ -143,7 +143,7 @@ export async function getValue(
   const targetUnitsEvalResult = await evaluate(unitsExpression);
   const targetUnitsData = getInstanceof(
     targetUnitsEvalResult.getData(),
-    Fraction,
+    DeciNumber,
     `units needs to be a number`
   );
 

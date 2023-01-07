@@ -8,6 +8,7 @@ import {
   MyEditor,
 } from '@decipad/editor-types';
 import { astNode } from '@decipad/editor-utils';
+import { N } from '@decipad/number';
 import { createPlateEditor } from '@udecode/plate';
 import { VariableDef } from './VariableDef';
 

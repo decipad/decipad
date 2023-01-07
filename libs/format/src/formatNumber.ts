@@ -380,11 +380,11 @@ export function formatNumber(
   number: DeciNumber,
   numberFormat: AST.NumberFormat | null = undefined,
   imprecise = false
-): DeciNumber {
+): DeciNumberRep {
   const fraction = N(number);
 
   if (numberFormat === 'percentage') {
-    const mulFraction = fraction.mul(100);
+    const mulFraction = fraction.mul(N(100));
     const formatted = formatNumber(locale, null, mulFraction);
     const partsOf: DeciNumberPart[] = [
       ...formatted.partsOf,

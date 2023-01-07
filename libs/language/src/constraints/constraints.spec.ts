@@ -1,4 +1,5 @@
 /* eslint-disable camelcase */
+import { N } from '@decipad/number';
 import {
   or,
   and,
@@ -13,7 +14,6 @@ import {
   implies,
   fail,
 } from '.';
-import { F } from '../utils';
 
 describe('constraints', () => {
   it('can equal a var to a number', () => {
@@ -63,7 +63,7 @@ describe('constraints', () => {
     const y = lvar('Y');
 
     const g = and(
-      and(lessEqual(x, N(84, 10)), lessEqual(F(32, 10), x)),
+      and(lessEqual(x, N(84, 10)), lessEqual(N(32, 10), x)),
       add(x, N(1001, 10), y)
     );
     // (x <= 8.4 and x > 3.2) and (y = x + 100.1)

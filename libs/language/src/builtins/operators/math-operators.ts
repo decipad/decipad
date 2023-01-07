@@ -1,9 +1,9 @@
 /* eslint-disable no-underscore-dangle */
 import produce from 'immer';
-import DeciNumber, { N, ZERO, ONE } from '@decipad/number';
+import DeciNumber, { N, ZERO, ONE, TWO } from '@decipad/number';
 import { getDefined, zip } from '@decipad/utils';
 import { RuntimeError, Realm } from '../../interpreter';
-import { F, getInstanceof, multiplyMultipliers } from '../../utils';
+import { getInstanceof, multiplyMultipliers } from '../../utils';
 import { InferError, Type, build as t } from '../../type';
 import {
   fromJS,
@@ -51,7 +51,7 @@ const exponentiationFunctor = (
     return binopFunctor([a, removeUnit(b)]).mapType(
       produce((arg1) => {
         for (const unit of arg1.unit ?? []) {
-          unit.exp = (unit.exp || F(1)).mul(u);
+          unit.exp = (unit.exp || N(1)).mul(u);
         }
       })
     );
@@ -134,7 +134,7 @@ const average = ([value]: Value[]): Value => {
     throw new RuntimeError('average needs at least one element');
   }
   return fromJS(
-    fractions.reduce((acc, n) => acc.add(n), ZERO).div(fractions.length)
+    fractions.reduce((acc, n) => acc.add(n), ZERO).div(N(fractions.length))
   );
 };
 
@@ -151,7 +151,7 @@ const median = ([value]: Value[]): Value => {
     return fromJS(rightCenter);
   }
   const leftCenter = sortedValues[rightCenterPos - 1];
-  return fromJS(leftCenter.add(rightCenter).div(2));
+  return fromJS(leftCenter.add(rightCenter).div(TWO));
 };
 
 const secondArgIsPercentage = (types?: Type[]) =>
@@ -230,12 +230,12 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         );
       }
 
-      let count = 0;
+      let count = ZERO;
       let sum = N(0);
 
       for (const [bool, num] of zip(bools, numbers)) {
         if (bool) {
-          count++;
+          count = count.add(ONE);
           sum = sum.add(num);
         }
       }
@@ -262,7 +262,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     fn: ([n]) => {
       let result: DeciNumber | undefined;
       try {
-        result = getInstanceof(n, DeciNumber).pow(F(1, 2));
+        result = getInstanceof(n, DeciNumber).pow(N(1, 2));
       } catch (err) {
         console.error(err);
       }
@@ -295,17 +295,17 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       return ([n]) => {
         const frac = getInstanceof(n.getData(), DeciNumber);
 
-        if (frac.compare(0) < 0) {
+        if (frac.compare(ZERO) < 0) {
           throw new RuntimeError(
             'factorial() requires a positive number or zero'
           );
         }
 
-        if (frac.compare(100000) > 0) {
+        if (frac.compare(N(100000)) > 0) {
           throw new RuntimeError('factorial() number too large');
         }
 
-        if (frac.compare(2) < 0) {
+        if (frac.compare(TWO) < 0) {
           return new NumberValue(ONE);
         }
 
@@ -340,7 +340,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
           if (secondArgIsPercentage(types)) {
             return Scalar.fromValue(
               (n1.getData() as DeciNumber).mul(
-                (n2.getData() as DeciNumber).add(1)
+                (n2.getData() as DeciNumber).add(ONE)
               )
             );
           }

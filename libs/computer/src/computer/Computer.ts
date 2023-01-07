@@ -1,4 +1,9 @@
-import { formatError, formatNumber, formatUnit } from '@decipad/format';
+import {
+  DeciNumberRep,
+  formatError,
+  formatNumber,
+  formatUnit,
+} from '@decipad/format';
 import Queue from 'queue';
 import DeciNumber from '@decipad/number';
 import {
@@ -702,7 +707,7 @@ export class Computer {
     this.locale = locale;
   }
 
-  formatNumber(type: SerializedTypes.Number, value: DeciNumber): DeciNumber {
+  formatNumber(type: SerializedTypes.Number, value: DeciNumber): DeciNumberRep {
     return formatNumber(
       this.locale,
       type.unit,
