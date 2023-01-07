@@ -1,4 +1,9 @@
-import { ELEMENT_CODE_LINE, MyAutoformatRule } from '@decipad/editor-types';
+import { Computer } from '@decipad/computer';
+import {
+  ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2_CODE,
+  MyAutoformatRule,
+} from '@decipad/editor-types';
 import {
   autoformatArrow,
   autoformatPunctuation,
@@ -14,9 +19,14 @@ import { autoformatMarks } from './autoformatMarks';
 /** Prevent arrow rules to be applied in codelines,
  * like <= becoming ⇐ */
 function disableCodelineFormatting(editor: TEditor) {
-  return !someNode(editor, {
-    match: { type: ELEMENT_CODE_LINE },
-  });
+  return (
+    !someNode(editor, {
+      match: { type: ELEMENT_CODE_LINE },
+    }) &&
+    !someNode(editor, {
+      match: { type: ELEMENT_CODE_LINE_V2_CODE },
+    })
+  );
 }
 
 const rulesForbiddenInCodeLines = [
@@ -27,11 +37,12 @@ const rulesForbiddenInCodeLines = [
   query: disableCodelineFormatting,
 }));
 
-export const autoformatRules = [
-  ...autoformatBlocks,
-  ...autoformatLists,
-  ...autoformatMarks,
-  ...autoformatLinks,
-  ...autoformatImages,
-  ...rulesForbiddenInCodeLines,
-] as MyAutoformatRule[];
+export const autoformatRules = (computer: Computer) =>
+  [
+    ...autoformatBlocks(computer),
+    ...autoformatLists,
+    ...autoformatMarks,
+    ...autoformatLinks,
+    ...autoformatImages,
+    ...rulesForbiddenInCodeLines,
+  ] as MyAutoformatRule[];

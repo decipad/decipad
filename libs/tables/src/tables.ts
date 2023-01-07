@@ -1,24 +1,24 @@
 /* eslint-disable no-underscore-dangle */
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import arc from '@architect/functions';
 import {
   ConcreteDataTable,
   ConcreteRecord,
   DataTable,
   DataTables,
-  EnhancedDataTables,
   EnhancedDataTable,
+  EnhancedDataTables,
+  TableName,
   TableRecordIdentifier,
   VersionedDataTable,
-  VersionedTableRecord,
   VersionedDataTables,
-  TableName,
+  VersionedTableRecord,
 } from '@decipad/backendtypes';
 import { withLock, WithLockUserFunction } from '@decipad/dynamodb-lock';
-import assert from 'assert';
-import { timestamp } from './timestamp';
 import { unique } from '@decipad/utils';
+import assert from 'assert';
+import { DocumentClient } from 'aws-sdk/clients/dynamodb';
+import { timestamp } from './timestamp';
 
 interface ArcServices {
   tables: Record<TableName, string>;
@@ -35,6 +35,7 @@ const enhancedTables: (keyof EnhancedDataTables)[] = [
   'permissions',
   'workspaces',
   'pads',
+  'sections',
   'workspaceroles',
   'invites',
   'futurefileattachments',
@@ -110,16 +111,25 @@ function observe(
   table.delete = deleteReplacer(table, tableName, table.delete, userId);
 }
 
+function randomPublish(eventProbability: number): boolean {
+  return Math.random() >= eventProbability;
+}
+
 function putReplacer<T extends ConcreteRecord>(
   table: DataTable<T>,
   tableName: keyof DataTables,
   method: (doc: T) => Promise<void>,
   userId?: string
-): (doc: T, noEvents?: boolean) => Promise<void> {
-  return async function replacePut(args: T, noEvents = false) {
+): (doc: T, eventProbability?: boolean | number) => Promise<void> {
+  return async function replacePut(args: T, eventProbability = false) {
     const ret = await method.call(table, args);
 
-    if (!noEvents) {
+    const publishEvent =
+      typeof eventProbability === 'boolean'
+        ? eventProbability
+        : randomPublish(eventProbability);
+
+    if (publishEvent) {
       await arc.queues.publish({
         name: `${tableName}-changes`,
         payload: {

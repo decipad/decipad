@@ -8,7 +8,8 @@ import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
 } from '@decipad/editor-types';
-import { insertNodes, TEditor } from '@udecode/plate';
+import { insertNodes } from '@decipad/editor-utils';
+import { TEditor } from '@udecode/plate';
 import { ChecklistEvent } from 'libs/client-events/src/checklist';
 import { nanoid } from 'nanoid';
 import { createUserEventPlugin } from './createUserEventPlugin';
@@ -18,6 +19,7 @@ let mockClientEvent: ChecklistEvent | null;
 const mockEvents: ClientEventContextType = jest.fn((event) => {
   // Casting is safe because plugin does not return anything except action events.
   mockClientEvent = event as ChecklistEvent;
+  return Promise.resolve();
 });
 
 beforeEach(() => {

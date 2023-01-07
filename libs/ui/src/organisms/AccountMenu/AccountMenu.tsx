@@ -15,7 +15,7 @@ const styles = css({
   paddingBottom: '8px',
 
   backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '8px',
   boxShadow: `3px 3px 24px ${cssVar('highlightColor')}`,
 
@@ -54,7 +54,7 @@ export const AccountMenu = ({
           Account Settings
         </NavigationItem>
         <NavigationItem icon={<Logout />} onClick={onLogout}>
-          Log out
+          <span data-test-id="log out">Log out</span>
         </NavigationItem>
       </NavigationList>
     </nav>

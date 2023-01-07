@@ -22,7 +22,7 @@ import { useEventNoEffect } from '../../utils/useEventNoEffect';
 const { lineHeight } = codeBlock;
 
 const highlightedLineStyles = {
-  borderColor: cssVar('strongerHighlightColor'),
+  borderColor: cssVar('borderHighlightColor'),
 };
 
 const codeLineStyles = (
@@ -33,7 +33,7 @@ const codeLineStyles = (
   css({
     ...(variant === 'standalone'
       ? {
-          border: `1px solid ${cssVar('strongHighlightColor')}`,
+          border: `1px solid ${cssVar('borderColor')}`,
 
           backgroundColor: cssVar('highlightColor'),
           padding: '6px 12px',
@@ -126,7 +126,7 @@ const inlineResultStyles = css(p14Regular, {
   padding: '2px 8px',
 
   backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '8px',
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
@@ -190,7 +190,7 @@ export const CodeLine = ({
 }: CodeLineProps): ReturnType<React.FC> => {
   const [grabbing, setGrabbing] = useState(false);
 
-  const freshResult = PotentiallyExpandedResult({
+  const freshResult = useResultInfo({
     result,
     syntaxError,
     onDragStartCell,
@@ -239,7 +239,7 @@ export const CodeLine = ({
   );
 };
 
-function PotentiallyExpandedResult({
+export function useResultInfo({
   result,
   syntaxError,
   onDragStartCell,
@@ -258,6 +258,16 @@ function PotentiallyExpandedResult({
 
   // Return early when syntax errors
   if (syntaxError) {
+    if (syntaxError.isEmptyExpressionError) {
+      return {
+        inline: (
+          <output css={inlineResultStyles}>
+            <CodeError {...syntaxError} message="There is an empty variable" />
+          </output>
+        ),
+        errored: true,
+      };
+    }
     return {
       inline: (
         <output css={inlineResultStyles}>
