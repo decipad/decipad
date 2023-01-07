@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import Fraction, {
   lessThanOrEqualTo as lessThanOrEqualToF,
   lessThan as lessThanF,

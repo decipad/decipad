@@ -18,7 +18,7 @@ interface PlotWithProvidersParams {
 }
 
 function F(n: number) {
-  return toFraction(n);
+  return N(n);
 }
 
 const tableType: SerializedType = {
@@ -57,7 +57,7 @@ const tableData = [
   [100n, 200n, 300n], // date-minute
   [100n, 200n, 300n], // date-second
   [100n, 200n, 300n], // date-millisecond
-  [F(1), F(2), F(3)], // simple-number
+  [N(1), N(2), N(3)], // simple-number
 ];
 
 const PlotWithProviders = ({

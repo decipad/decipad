@@ -1,5 +1,5 @@
 import { build as t } from '../type';
-import { DateValue as IDate, FractionValue } from '../value';
+import { DateValue as IDate, NumberValue } from '../value';
 import { parseUTCDate, Time } from '../date';
 import { overloadBuiltin } from './overloadBuiltin';
 import {
@@ -87,7 +87,7 @@ it('date + number', () => {
           BigInt(Number(new Date('2020-01-01'))),
           'day'
         ),
-        new FractionValue(F(1)),
+        new NumberValue(F(1)),
       ],
       [t.date('day'), t.number(U('month'))]
     )
@@ -107,7 +107,7 @@ it('date - number', () => {
           'minute'
         ),
 
-        FractionValue.fromValue(60),
+        NumberValue.fromValue(60),
       ],
 
       [t.date('minute'), t.number(U('minute'))]
@@ -149,7 +149,7 @@ it('date - date => time-quantity', () => {
       minus.fnValues?.([
         IDate.fromDateAndSpecificity(parseUTCDate(date1), date1Specificity),
         IDate.fromDateAndSpecificity(parseUTCDate(date2), date2Specificity),
-      ]) as FractionValue
+      ]) as NumberValue
     ).value;
 
   expect(

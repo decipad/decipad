@@ -18,7 +18,7 @@ import { F } from '../utils';
 describe('constraints', () => {
   it('can equal a var to a number', () => {
     const x = lvar('X');
-    const g = eq(x, F(3));
+    const g = eq(x, N(3));
     expect(run(g, x)).toMatchInlineSnapshot(`
       Array [
         Array [
@@ -31,7 +31,7 @@ describe('constraints', () => {
   it('solves a simple equation', () => {
     const x = lvar('X');
 
-    const g = add(x, F(3), F(8)); // x + 3 = 8
+    const g = add(x, N(3), N(8)); // x + 3 = 8
     expect(run(g, [x])).toMatchInlineSnapshot(`
       Array [
         Array [
@@ -45,8 +45,8 @@ describe('constraints', () => {
     const x = lvar('X');
     const y = lvar('Y');
 
-    const g1 = add(x, F(8), y); // y = x + 8
-    const g2 = eq(x, F(10)); // x = 10
+    const g1 = add(x, N(8), y); // y = x + 8
+    const g2 = eq(x, N(10)); // x = 10
     const g = and(g1, g2);
     expect(run(g, [x, y])).toMatchInlineSnapshot(`
       Array [
@@ -63,8 +63,8 @@ describe('constraints', () => {
     const y = lvar('Y');
 
     const g = and(
-      and(lessEqual(x, F(84, 10)), lessEqual(F(32, 10), x)),
-      add(x, F(1001, 10), y)
+      and(lessEqual(x, N(84, 10)), lessEqual(F(32, 10), x)),
+      add(x, N(1001, 10), y)
     );
     // (x <= 8.4 and x > 3.2) and (y = x + 100.1)
     expect(run(g, [x, y])).toMatchInlineSnapshot(`
@@ -91,7 +91,7 @@ describe('constraints', () => {
     const z = lvar('Y');
 
     // z = x + 1 and x = 2
-    const g1 = and(mul(x, F(2.5), z), eq(x, F(2)));
+    const g1 = and(mul(x, N(2.5), z), eq(x, N(2)));
     expect(run(g1, [x, y, z])).toMatchInlineSnapshot(`
       Array [
         Array [
@@ -106,8 +106,8 @@ describe('constraints', () => {
 
     // ((z = x / 3) and (x = 1)) or ((z = x / y) and (x = 2 and z = 3))
     const g2 = or(
-      and(div(x, F(3), z), eq(x, F(1))),
-      and(div(x, y, z), and(eq(x, F(2)), eq(z, F(3))))
+      and(div(x, N(3), z), eq(x, N(1))),
+      and(div(x, y, z), and(eq(x, N(2)), eq(z, N(3))))
     );
     expect(run(g2, [x, y, z])).toMatchInlineSnapshot(`
       Array [
@@ -155,7 +155,7 @@ describe('constraints', () => {
     const y = lvar('Y');
     const z = lvar('Y');
 
-    const g1 = and(add(x, F(1), z), eq(x, F(2)));
+    const g1 = and(add(x, N(1), z), eq(x, N(2)));
 
     expect(run(g1, [x, z])).toMatchInlineSnapshot(`
       Array [
@@ -166,7 +166,7 @@ describe('constraints', () => {
       ]
     `);
 
-    const g2 = and(add(x, F(1), z), eq(z, F(2)));
+    const g2 = and(add(x, N(1), z), eq(z, N(2)));
     expect(run(g2, [x, y, z])).toMatchInlineSnapshot(`
       Array [
         Array [
@@ -178,10 +178,10 @@ describe('constraints', () => {
     `);
 
     const g3 = or(
-      and(add(x, F(1), z), eq(x, F(2))),
+      and(add(x, N(1), z), eq(x, N(2))),
       or(
-        and(sub(x, F(1), z), eq(x, F(2))),
-        and(sub(x, y, z), and(eq(x, F(2)), eq(y, F(3))))
+        and(sub(x, N(1), z), eq(x, N(2))),
+        and(sub(x, y, z), and(eq(x, N(2)), eq(y, N(3))))
       )
     );
     // solutions: [ [ 2, undefined, 3 ], [ 2, undefined, 1 ], [ 2, 3, -1 ] ]
@@ -210,9 +210,9 @@ describe('constraints', () => {
     const x = lvar('X');
     const y = lvar('Y');
 
-    const g1 = eq(x, F(0));
-    const g2 = eq(y, F(1));
-    const g3 = eq(y, F(2));
+    const g1 = eq(x, N(0));
+    const g2 = eq(y, N(1));
+    const g3 = eq(y, N(2));
 
     expect(run(implies(g1, g2, g3), [x, y])).toMatchInlineSnapshot(`
       Array [

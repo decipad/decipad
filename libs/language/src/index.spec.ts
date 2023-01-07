@@ -1,5 +1,5 @@
 // E2e tests
-import { toFraction } from '@decipad/fraction';
+import { N } from '@decipad/number';
 import { date, parseUTCDate } from './date';
 import { runCode } from './run';
 import {
@@ -33,7 +33,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { cellType: { type: 'number' } },
-      value: [F(2), F(-1), F(1), F(101, 100), F(1), F(1), F(1, 4), F(16), F(4)],
+      value: [N(2), N(-1), N(1), N(101, 100), N(1), N(1), N(1, 4), N(16), N(4)],
     });
   });
 
@@ -136,7 +136,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { cellType: { type: 'number' } },
-      value: [F(0), F(2), F(4), F(12)],
+      value: [N(0), N(2), N(4), N(12)],
     });
   });
 
@@ -169,7 +169,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { columnSize: 'unknown' },
-      value: [F(2), F(4), F(6)],
+      value: [N(2), N(4), N(6)],
     });
 
     const results2 = await runCode(`
@@ -179,7 +179,7 @@ describe('basic code', () => {
 
     expect(results2).toMatchObject({
       type: { columnSize: 'unknown' },
-      value: [F(2), F(1), F(1, 2)],
+      value: [N(2), N(1), N(1, 2)],
     });
   });
 
@@ -191,7 +191,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { cellType: { type: 'number' } },
-      value: [F(2), F(4), F(6)],
+      value: [N(2), N(4), N(6)],
     });
   });
 
@@ -203,7 +203,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { cellType: { type: 'number' } },
-      value: [F(1), F(4), F(0)],
+      value: [N(1), N(4), N(0)],
     });
   });
 
@@ -263,9 +263,9 @@ describe('Multidimensional operations', () => {
         0
       ),
       value: [
-        [F(1011, 10), F(2011, 10)],
-        [F(511, 5), F(1011, 5)],
-        [F(1033, 10), F(2033, 10)],
+        [N(1011, 10), N(2011, 10)],
+        [N(511, 5), N(1011, 5)],
+        [N(1033, 10), N(2033, 10)],
       ],
     });
 
@@ -284,9 +284,9 @@ describe('Multidimensional operations', () => {
         0
       ),
       value: [
-        [F(1011, 10), F(1006, 5)],
-        [F(1021, 10), F(1011, 5)],
-        [F(1031, 10), F(1016, 5)],
+        [N(1011, 10), N(1006, 5)],
+        [N(1021, 10), N(1011, 5)],
+        [N(1031, 10), N(1016, 5)],
       ],
     });
   });
@@ -303,7 +303,7 @@ describe('Multidimensional operations', () => {
           type: 'number',
         },
       },
-      value: [F(600), F(6000)],
+      value: [N(600), N(6000)],
     });
 
     expect(
@@ -317,7 +317,7 @@ describe('Multidimensional operations', () => {
           type: 'number',
         },
       },
-      value: [F(1100), F(2200), F(3300)],
+      value: [N(1100), N(2200), N(3300)],
     });
   });
 
@@ -347,8 +347,8 @@ describe('Tables', () => {
         Column2: t.number(),
       }),
       value: objectToTableValue({
-        Column1: [F(11, 10), F(22, 10), F(33, 10)],
-        Column2: [F(22, 10), F(44, 10), F(66, 10)],
+        Column1: [N(11, 10), N(22, 10), N(33, 10)],
+        Column2: [N(22, 10), N(44, 10), N(66, 10)],
       }),
     });
   });
@@ -367,8 +367,8 @@ describe('Tables', () => {
         Column2: t.number(),
       }),
       value: objectToTableValue({
-        Column1: [F(11, 10), F(22, 10), F(33, 10)],
-        Column2: [F(11, 10), F(33, 10), F(66, 10)],
+        Column1: [N(11, 10), N(22, 10), N(33, 10)],
+        Column2: [N(11, 10), N(33, 10), N(66, 10)],
       }),
     });
   });
@@ -384,8 +384,8 @@ describe('Tables', () => {
     ).toMatchObject({
       type: { columnNames: ['Index', 'Cell'] },
       value: [
-        [F(1), F(2), F(3), F(4)],
-        [F(2), F(2), F(3), F(4)],
+        [N(1), N(2), N(3), N(4)],
+        [N(2), N(2), N(3), N(4)],
       ],
     });
   });
@@ -406,8 +406,8 @@ describe('Tables', () => {
         Column3: t.boolean(),
       }),
       value: objectToTableValue({
-        Column1: [F(1), F(2), F(3)],
-        Column2: [toFraction(1, 2), 1n, toFraction(3, 2)],
+        Column1: [N(1), N(2), N(3)],
+        Column2: [N(1, 2), 1n, N(3, 2)],
         Column3: [false, false, true],
       }),
     });
@@ -424,7 +424,7 @@ describe('Tables', () => {
       `)
     ).toMatchObject({
       type: t.column(t.number(), 'unknown', 'Table', 0),
-      value: [F(1), F(2), F(3)],
+      value: [N(1), N(2), N(3)],
     });
   });
 
@@ -440,7 +440,7 @@ describe('Tables', () => {
       `)
     ).toMatchObject({
       type: t.column(t.number(), 'unknown', 'Table', 1),
-      value: [F(1), F(1), F(1)],
+      value: [N(1), N(1), N(1)],
     });
   });
 
@@ -463,9 +463,9 @@ describe('Tables', () => {
         ],
       },
       value: [
-        [F(1), F(2), F(3)],
-        [F(1), F(1), F(1)],
-        [F(1), F(0), F(0)],
+        [N(1), N(2), N(3)],
+        [N(1), N(1), N(1)],
+        [N(1), N(0), N(0)],
       ],
     });
   });
@@ -485,7 +485,7 @@ describe('Tables', () => {
         },
         indexedBy: 'C',
       },
-      value: [[[F(1), F(2), F(3)]]],
+      value: [[[N(1), N(2), N(3)]]],
     });
   });
 
@@ -508,9 +508,9 @@ describe('Tables', () => {
         ],
       },
       value: [
-        [F(1), F(2), F(3)],
-        [F(500), F(1000), F(1500)],
-        [F(500), F(500), F(500)],
+        [N(1), N(2), N(3)],
+        [N(500), N(1000), N(1500)],
+        [N(500), N(500), N(500)],
       ],
     });
   });
@@ -529,8 +529,8 @@ describe('Tables', () => {
         columnTypes: [{ type: 'number' }, { type: 'number' }],
       },
       value: [
-        [F(1), F(2), F(0), F(0), F(3), F(-3), F(-3)],
-        [F(1), F(3), F(3), F(3), F(6), F(3), F(0)],
+        [N(1), N(2), N(0), N(0), N(3), N(-3), N(-3)],
+        [N(1), N(3), N(3), N(3), N(6), N(3), N(0)],
       ],
     });
 
@@ -566,11 +566,11 @@ describe('Tables', () => {
         indexName: 'Fuel',
       },
       value: [
-        [F(1), F(2), F(3)],
+        [N(1), N(2), N(3)],
         [
-          [F(100), F(200)],
-          [F(200), F(400)],
-          [F(300), F(600)],
+          [N(100), N(200)],
+          [N(200), N(400)],
+          [N(300), N(600)],
         ],
       ],
     });
@@ -588,11 +588,11 @@ describe('Tables', () => {
         indexName: 'Fuel',
       },
       value: [
-        [F(1), F(2), F(3)],
+        [N(1), N(2), N(3)],
         [
-          [F(100), F(200)],
-          [F(200), F(400)],
-          [F(300), F(600)],
+          [N(100), N(200)],
+          [N(200), N(400)],
+          [N(300), N(600)],
         ],
       ],
     });
@@ -615,11 +615,11 @@ describe('Tables', () => {
         indexName: 'Fuel',
       },
       value: [
-        [F(1), F(2), F(3)],
+        [N(1), N(2), N(3)],
         [
-          [[F(100)], [F(200)]],
-          [[F(200)], [F(400)]],
-          [[F(300)], [F(600)]],
+          [[N(100)], [N(200)]],
+          [[N(200)], [N(400)]],
+          [[N(300)], [N(600)]],
         ],
       ],
     });
@@ -642,11 +642,11 @@ describe('Tables', () => {
         indexName: 'Fuel',
       },
       value: [
-        [F(1), F(2), F(3)],
+        [N(1), N(2), N(3)],
         [
-          [[F(100)], [F(200)]],
-          [[F(200)], [F(400)]],
-          [[F(300)], [F(600)]],
+          [[N(100)], [N(200)]],
+          [[N(200)], [N(400)]],
+          [[N(300)], [N(600)]],
         ],
       ],
     });
@@ -730,7 +730,7 @@ describe('Matrices', () => {
         },
         indexedBy: 'Cities',
       },
-      value: [F(12, 10), F(12, 10)],
+      value: [N(12, 10), N(12, 10)],
     });
   });
 
@@ -747,7 +747,7 @@ describe('Matrices', () => {
           unit: U('EUR', { known: true }),
         },
       },
-      value: [F(7, 10), F(12, 10)],
+      value: [N(7, 10), N(12, 10)],
     });
   });
 
@@ -766,7 +766,7 @@ describe('Matrices', () => {
         },
         indexedBy: 'Cities',
       },
-      value: [F(7, 10), F(12, 10)],
+      value: [N(7, 10), N(12, 10)],
     });
   });
 
@@ -785,7 +785,7 @@ describe('Matrices', () => {
         },
         indexedBy: 'Cities',
       },
-      value: [F(12, 10)],
+      value: [N(12, 10)],
     });
   });
 });
@@ -802,13 +802,13 @@ describe('Units', () => {
           {
             exp: F(1),
             known: true,
-            multiplier: toFraction(1),
+            multiplier: N(1),
             unit: 'meters',
           },
           {
             exp: F(-1),
             known: true,
-            multiplier: toFraction(1),
+            multiplier: N(1),
             unit: 'seconds',
           },
         ],
@@ -832,13 +832,13 @@ describe('Units', () => {
           {
             exp: F(1),
             known: true,
-            multiplier: toFraction(1),
+            multiplier: N(1),
             unit: 'meters',
           },
           {
             exp: F(-1),
             known: true,
-            multiplier: toFraction(1),
+            multiplier: N(1),
             unit: 'seconds',
           },
         ],
@@ -860,7 +860,7 @@ describe('Units', () => {
           {
             exp: F(1),
             known: true,
-            multiplier: toFraction(1),
+            multiplier: N(1),
             unit: 'meters',
           },
         ],
@@ -882,7 +882,7 @@ describe('Units', () => {
           {
             exp: F(-1),
             known: true,
-            multiplier: toFraction(1),
+            multiplier: N(1),
             unit: 'seconds',
           },
         ],
@@ -1104,7 +1104,7 @@ describe('number units work together', () => {
         {
           unit: 'bananas',
           exp: F(1),
-          multiplier: toFraction(1),
+          multiplier: N(1),
           known: false,
         },
       ]),
@@ -1118,7 +1118,7 @@ describe('number units work together', () => {
         {
           unit: 'meters',
           exp: F(1),
-          multiplier: toFraction(1),
+          multiplier: N(1),
           known: true,
         },
       ]),
@@ -1158,7 +1158,7 @@ describe('number units work together', () => {
         {
           unit: 'meters',
           exp: F(1),
-          multiplier: toFraction(0.01),
+          multiplier: N(0.01),
           known: true,
         },
       ]),
@@ -1183,7 +1183,7 @@ describe('number units work together', () => {
         {
           unit: 'meters',
           exp: F(2),
-          multiplier: toFraction(1),
+          multiplier: N(1),
           known: true,
         },
       ]),
@@ -1222,7 +1222,7 @@ describe('number units work together', () => {
         {
           unit: 'miles',
           exp: F(1),
-          multiplier: toFraction(1),
+          multiplier: N(1),
           known: true,
         },
       ]),
@@ -1247,7 +1247,7 @@ describe('number units work together', () => {
 
   it('calculates date difference', async () => {
     expect(await runCode(`date(2021) - date(2020)`)).toMatchObject({
-      value: toFraction(1),
+      value: N(1),
       type: t.number(U('year')),
     });
   });
@@ -1369,7 +1369,7 @@ describe('number units work together', () => {
           F(531441, 390625),
           F(14348907, 9765625),
         ],
-        [F(4), F(108, 25), F(467, 100), F(126, 25), F(136, 25), F(147, 25)],
+        [N(4), N(108, 25), N(467, 100), N(126, 25), N(136, 25), N(147, 25)],
       ],
     });
   });
@@ -1419,10 +1419,7 @@ describe('number units work together', () => {
     ).toMatchObject({
       value: F(209216129000, 16129),
       type: t.number(
-        U([
-          u('g', { multiplier: toFraction(1000) }),
-          u('seconds', { exp: F(-2) }),
-        ])
+        U([u('g', { multiplier: N(1000) }), u('seconds', { exp: F(-2) })])
       ),
     });
   });
@@ -1486,7 +1483,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1000),
-      type: t.number(U([u('w', { multiplier: toFraction(1000) }), u('h')])),
+      type: t.number(U([u('w', { multiplier: N(1000) }), u('h')])),
     });
   });
 
@@ -1495,7 +1492,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 100),
-      type: t.number(U([u('m', { multiplier: toFraction(0.001) })])),
+      type: t.number(U([u('m', { multiplier: N(0.001) })])),
     });
   });
 
@@ -1504,7 +1501,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 10),
-      type: t.number(U([u('metre', { multiplier: toFraction(0.01) })])),
+      type: t.number(U([u('metre', { multiplier: N(0.01) })])),
     });
   });
 
@@ -1513,7 +1510,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 100),
-      type: t.number(U([u('metre', { multiplier: toFraction(1, 1000) })])),
+      type: t.number(U([u('metre', { multiplier: N(1, 1000) })])),
     });
   });
 
@@ -1522,7 +1519,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 1000),
-      type: t.number(U([u('m', { multiplier: toFraction(1, 1_000_000_000) })])),
+      type: t.number(U([u('m', { multiplier: N(1, 1_000_000_000) })])),
     });
   });
 
@@ -1531,7 +1528,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(1, 1000),
-      type: t.number(U([u('m', { multiplier: toFraction(0.000001) })])),
+      type: t.number(U([u('m', { multiplier: N(0.000001) })])),
     });
   });
 
@@ -1540,7 +1537,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(2, 100),
-      type: t.number(U([u('F', { multiplier: toFraction(1, 100) })])),
+      type: t.number(U([u('F', { multiplier: N(1, 100) })])),
     });
   });
 
@@ -1549,7 +1546,7 @@ describe('number units work together', () => {
 
     expect(run).toMatchObject({
       value: F(2, 100),
-      type: t.number(U([u('farads', { multiplier: toFraction(1, 100) })])),
+      type: t.number(U([u('farads', { multiplier: N(1, 100) })])),
     });
   });
 
@@ -1677,9 +1674,9 @@ describe('number units work together', () => {
       `)
     ).toMatchObject({
       value: [
-        [F(0), F(1)], // YearSeq
-        [F(1), F(27, 25)], // InterestRate
-        [F(4), F(432, 100)], // Price
+        [N(0), N(1)], // YearSeq
+        [N(1), N(27, 25)], // InterestRate
+        [N(4), N(432, 100)], // Price
       ],
       type: t.table({
         indexName: 'Fuel',
@@ -1719,7 +1716,7 @@ describe('unit conversion', () => {
         [1, 2, 3] as watts
       `)
     ).toMatchObject({
-      value: [F(1), F(2), F(3)],
+      value: [N(1), N(2), N(3)],
       type: t.column(t.number(U('watts')), 3),
     });
   });
@@ -1790,9 +1787,9 @@ describe('unit conversion', () => {
         },
       },
       value: [
-        [F(168, 100), F(83, 100)],
-        [F(168, 100), F(83, 100)],
-        [F(168, 100), F(83, 100)],
+        [N(168, 100), N(83, 100)],
+        [N(168, 100), N(83, 100)],
+        [N(168, 100), N(83, 100)],
       ],
     });
   });
@@ -1897,7 +1894,7 @@ describe('len', () => {
 describe('type coercion', () => {
   it('can type coerce column cells to the same unit', async () => {
     expect(await runCode(`[1 centigram, 2]`)).toMatchObject({
-      value: [F(1, 100), F(2, 100)],
+      value: [N(1, 100), N(2, 100)],
       type: t.column(t.number(U('grams', { multiplier: F(1, 100) })), 2),
     });
   });
@@ -1946,7 +1943,7 @@ describe('unit qualities', () => {
 
   it('applies to multi-dimensional values', async () => {
     expect(await runCode('[1, 2, 3] grams of sugar')).toMatchObject({
-      value: [F(1), F(2), F(3)],
+      value: [N(1), N(2), N(3)],
       type: t.column(t.number(U('grams', { quality: 'sugar' })), 3),
     });
   });

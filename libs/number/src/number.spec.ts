@@ -1190,12 +1190,10 @@ describe('Deci number', () => {
   });
 
   test('toFraction', () => {
-    expect(fromNumber(-10, 15).toFraction()).toMatchInlineSnapshot(`"-2/3"`);
-    expect(fromNumber(undefined).toFraction()).toMatchInlineSnapshot(
-      `"undefined"`
-    );
-    expect(fromNumber(Infinity).toFraction()).toMatchInlineSnapshot(`"∞"`);
-    expect(fromNumber(-Infinity).toFraction()).toMatchInlineSnapshot(`"-∞"`);
+    expect(fromNumber(-10, 15).N()).toMatchInlineSnapshot(`"-2/3"`);
+    expect(fromNumber(undefined).N()).toMatchInlineSnapshot(`"undefined"`);
+    expect(fromNumber(Infinity).N()).toMatchInlineSnapshot(`"∞"`);
+    expect(fromNumber(-Infinity).N()).toMatchInlineSnapshot(`"-∞"`);
   });
 
   test('toContinued', () => {

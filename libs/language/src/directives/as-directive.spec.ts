@@ -74,7 +74,7 @@ describe('getValue', () => {
   it('converts number to number', async () => {
     expect(await testGetValue(getValue, ne(2.5, 'hours'), ne(1, 'minutes')))
       .toMatchInlineSnapshot(`
-        FractionValue {
+        NumberValue {
           "value": Fraction(150),
         }
       `);
@@ -89,7 +89,7 @@ describe('getValue', () => {
 
     expect(await testGetValue(getValue, subtractDates, ne(1, 'year')))
       .toMatchInlineSnapshot(`
-        FractionValue {
+        NumberValue {
           "value": Fraction(2),
         }
       `);
@@ -111,7 +111,7 @@ describe('getValue', () => {
 
   it('converts to percent', async () => {
     const quantity = col(
-      c('implicit*', n('literal', 'number', F(0.1)), r('kilometer'))
+      c('implicit*', n('literal', 'number', N(0.1)), r('kilometer'))
     );
 
     expect(

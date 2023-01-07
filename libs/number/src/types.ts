@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import Fraction, { FractionLike } from '@decipad/fraction';
 
 export interface DeciNumberBase {

@@ -35,7 +35,7 @@ runTests({
                 type: 'literal',
               },
               {
-                args: ['number', F(1)],
+                args: ['number', N(1)],
                 type: 'literal',
               },
             ],
@@ -63,7 +63,7 @@ runTests({
               },
               {
                 type: 'literal',
-                args: ['number', F(1)],
+                args: ['number', N(1)],
               },
             ],
           },
@@ -86,7 +86,7 @@ runTests({
                       },
                       {
                         type: 'literal',
-                        args: ['number', F(1)],
+                        args: ['number', N(1)],
                       },
                     ],
                   },

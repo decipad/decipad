@@ -20,6 +20,7 @@
     { "path": "../editor-components" },
     { "path": "../editor-language-elements" },
     { "path": "../import" },
-    { "path": "../slate-yjs" }
+    { "path": "../slate-yjs" },
+    { "path": "../number" }
   ]
 }

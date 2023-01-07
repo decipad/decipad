@@ -13,7 +13,7 @@ describe('layoutPowerData', () => {
       {
         name: 'columnName',
         blockId: 'A',
-        value: Result.Column.fromValues([F(1)]),
+        value: Result.Column.fromValues([N(1)]),
         type: { kind: 'number', unit: null },
       },
     ];
@@ -38,7 +38,7 @@ describe('layoutPowerData', () => {
       {
         name: 'columnName',
         blockId: 'A',
-        value: Result.Column.fromValues([F(1), F(2), F(3)]),
+        value: Result.Column.fromValues([N(1), N(2), N(3)]),
         type: { kind: 'number', unit: null },
       },
     ];
@@ -85,7 +85,7 @@ describe('layoutPowerData', () => {
       {
         name: 'columnName',
         blockId: 'A',
-        value: Result.Column.fromValues([F(1), F(2), F(1)]),
+        value: Result.Column.fromValues([N(1), N(2), N(1)]),
         type: { kind: 'number', unit: null },
       },
     ];
@@ -120,13 +120,13 @@ describe('layoutPowerData', () => {
       {
         name: 'Column1',
         blockId: 'A',
-        value: Result.Column.fromValues([F(1), F(2), F(3)]),
+        value: Result.Column.fromValues([N(1), N(2), N(3)]),
         type: { kind: 'number', unit: null },
       },
       {
         name: 'Column2',
         blockId: 'A',
-        value: Result.Column.fromValues([F(4), F(5), F(6)]),
+        value: Result.Column.fromValues([N(4), N(5), N(6)]),
         type: { kind: 'number', unit: null },
       },
     ];
@@ -209,13 +209,13 @@ describe('layoutPowerData', () => {
       {
         name: 'Column1',
         blockId: 'A',
-        value: Result.Column.fromValues([F(1), F(2), F(1)]),
+        value: Result.Column.fromValues([N(1), N(2), N(1)]),
         type: { kind: 'number', unit: null },
       },
       {
         name: 'Column2',
         blockId: 'A',
-        value: Result.Column.fromValues([F(4), F(5), F(6)]),
+        value: Result.Column.fromValues([N(4), N(5), N(6)]),
         type: { kind: 'number', unit: null },
       },
     ];

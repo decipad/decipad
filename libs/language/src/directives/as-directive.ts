@@ -1,10 +1,9 @@
-import Fraction, { pow } from '@decipad/fraction';
-
+import DeciNumber from '@decipad/number';
 import produce from 'immer';
 import { getDefined } from '@decipad/utils';
 import { RuntimeError } from '../interpreter';
 import { automapTypes, automapValues } from '../dimtools';
-import { FractionValue, fromJS, Value } from '../value';
+import { NumberValue, fromJS, Value } from '../value';
 import { AST } from '../parser';
 import {
   build as t,
@@ -26,19 +25,19 @@ function isUserUnit(exp: AST.Expression, targetUnit: Unit[]) {
   return !matchUnitArrays(unit, targetUnit);
 }
 
-function multiplyUnitMultipliers(units: Unit[] | null | undefined): Fraction {
+function multiplyUnitMultipliers(units: Unit[] | null | undefined): DeciNumber {
   return (units || []).reduce(
-    (acc, unit) => acc.mul(pow(unit.multiplier, unit.exp)),
+    (acc, unit) => acc.mul(unit.multiplier.pow(unit.exp)),
     F(1)
   );
 }
 
 function multiplyUnitMultipliersIfNeedsEnforcing(
   units: Unit[] | null | undefined
-): Fraction {
+): DeciNumber {
   return (units || []).reduce(
     (acc, unit) =>
-      unit.enforceMultiplier ? acc.mul(pow(unit.multiplier, unit.exp)) : acc,
+      unit.enforceMultiplier ? acc.mul(unit.multiplier.pow(unit.exp)) : acc,
     F(1)
   );
 }
@@ -133,10 +132,10 @@ export async function getValue(
       [expressionValue],
       ([value], [type]) => {
         const noMultiplier = convertToMultiplierUnit(
-          getInstanceof(value, FractionValue).value,
+          getInstanceof(value, NumberValue).value,
           type.unit
         );
-        return FractionValue.fromValue(noMultiplier);
+        return NumberValue.fromValue(noMultiplier);
       }
     );
   }
@@ -164,7 +163,7 @@ export async function getValue(
   const conversionRate = targetMultiplierConversionRate.mul(returnTypeDivider);
 
   return automapValues([expressionType], [expressionValue], ([value]) => {
-    if (value instanceof FractionValue) {
+    if (value instanceof NumberValue) {
       if (!targetUnits || !sourceUnits || sourceUnits.length < 1) {
         return fromJS(value.getData().div(conversionRate));
       }

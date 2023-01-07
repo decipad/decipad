@@ -23,7 +23,7 @@ describe('getValue', () => {
   it('returns left side value', async () => {
     expect(await testGetValue(getValue, l(1), genericIdent('flour')))
       .toMatchInlineSnapshot(`
-      FractionValue {
+      NumberValue {
         "value": Fraction(1),
       }
     `);

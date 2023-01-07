@@ -1,4 +1,4 @@
-import Fraction from '@decipad/fraction';
+import DeciNumber from '@decipad/number';
 import * as Values from '../value';
 import { Type, build as t } from '../type';
 import {
@@ -231,7 +231,7 @@ describe('automapValues', () => {
       ([v1, v2]) => {
         calledOnValues.push(Values.Column.fromValues([v1, v2]));
         return Values.fromJS(
-          (v1.getData() as Fraction).mul(v2.getData() as Fraction)
+          (v1.getData() as DeciNumber).mul(v2.getData() as DeciNumber)
         );
       }
     );
@@ -286,7 +286,7 @@ describe('automapValues', () => {
 
   describe('automapping', () => {
     const sumOne = ([val]: Values.Value[]) =>
-      Values.fromJS((val.getData() as Fraction[]).reduce((a, b) => a.add(b)));
+      Values.fromJS((val.getData() as DeciNumber[]).reduce((a, b) => a.add(b)));
 
     const combine = (values: Values.Value[]) =>
       Values.fromJS(
@@ -346,8 +346,8 @@ describe('automapValues', () => {
         [t.column(t.number(), 2), t.column(t.number(), 3)],
         args,
         ([a1, a2]: Values.Value[]) => {
-          const v1 = a1.getData() as Fraction;
-          const v2 = a2.getData() as Fraction[];
+          const v1 = a1.getData() as DeciNumber;
+          const v2 = a2.getData() as DeciNumber[];
 
           calls.push([v1, v2]);
 
@@ -607,7 +607,7 @@ describe('automapValues', () => {
 
 describe('automap for reducers', () => {
   const sum = ([value]: Values.Value[]) =>
-    Values.fromJS((value.getData() as Fraction[]).reduce((a, b) => a.add(b)));
+    Values.fromJS((value.getData() as DeciNumber[]).reduce((a, b) => a.add(b)));
   const sumFunctor = ([type]: Type[]) => type.reduced().isScalar('number');
 
   describe('automapTypesForReducer', () => {

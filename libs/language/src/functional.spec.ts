@@ -245,8 +245,8 @@ describe('more models', () => {
         InitialCashFlow: F(1, 100),
         Years: years,
         GrowthRate: F(1, 4),
-        CashFlows: [F(1, 100), F(1, 80), F(1, 64), F(5, 256)],
-        YearlyCashFlows: [F(1, 125), F(1, 100), F(1, 80), F(1, 64)],
+        CashFlows: [N(1, 100), N(1, 80), N(1, 64), N(5, 256)],
+        YearlyCashFlows: [N(1, 125), N(1, 100), N(1, 80), N(1, 64)],
       },
       types: {
         InitialCashFlow: {
@@ -282,7 +282,7 @@ describe('more models', () => {
         `
       )
     ).toMatchObject({
-      value: [years, [F(5200), F(5404), F(140302, 25)]],
+      value: [years, [N(5200), N(5404), N(140302, 25)]],
       type: {
         columnNames: ['Years', 'Value'],
         columnTypes: [
@@ -462,8 +462,8 @@ ${'' /* Get capital needed */}
       )
     ).toMatchObject({
       value: [
-        [F(101), F(102)],
-        [F(201), F(202)],
+        [N(101), N(102)],
+        [N(201), N(202)],
       ],
       type: {
         indexedBy: 'Cars',

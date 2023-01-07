@@ -1,9 +1,10 @@
+// eslint-disable-next-line no-restricted-imports
 import Fraction, {
   FractionLike,
   isFractionLike,
-  ZERO,
   F,
   abs,
+  pow,
 } from '@decipad/fraction';
 import {
   FiniteNumber,
@@ -12,6 +13,8 @@ import {
   UndefinableOrInfiniteOrFractionLike,
   DeciNumberInputWithNumerator,
 } from './types';
+
+export type { DeciNumberInputWithNumerator };
 
 const isUndefined = (n: unknown): n is UndefinedNumber => {
   return n instanceof DeciNumber && n.n == null && n.d == null && n.s == null;
@@ -45,7 +48,9 @@ const binOp = <B>(
   return fromNumber(result);
 };
 
-const isDeciNumberInput = (n: unknown): n is DeciNumberInputWithNumerator => {
+export const isDeciNumberInput = (
+  n: unknown
+): n is DeciNumberInputWithNumerator => {
   return (
     typeof n === 'object' &&
     n != null &&
@@ -111,6 +116,8 @@ export const fromNumber = (
 
   throw new Error(`Could not convert ${n} to number`);
 };
+
+export const N = fromNumber;
 
 export default class DeciNumber {
   public n?: FractionLike['n'];
@@ -217,7 +224,7 @@ export default class DeciNumber {
     }
     if (isInfinite(d)) {
       if (isFinite(this)) {
-        return new DeciNumber(ZERO);
+        return ZERO;
       } else {
         return new DeciNumber({});
       }
@@ -225,8 +232,12 @@ export default class DeciNumber {
     return binOp(this, d, Fraction.prototype.div);
   }
 
+  private fractionPow(n: Fraction): Fraction {
+    return pow(this as unknown as Fraction, n);
+  }
+
   pow(n: DeciNumber): DeciNumber {
-    return binOp(this, n, Fraction.prototype.pow);
+    return binOp(this, n, DeciNumber.prototype.fractionPow);
   }
 
   gcd(n: DeciNumber): DeciNumber {
@@ -266,10 +277,12 @@ export default class DeciNumber {
       ? this
       : ZERO.mul(
           typeof this.s === 'number' || typeof this.s === 'bigint'
-            ? F(this.s)
-            : F(1)
+            ? N(this.s)
+            : N(1)
         );
-    const b = isFinite(that) ? (that as Fraction) : ZERO;
+    const b = isFinite(that)
+      ? (that as Fraction)
+      : (ZERO as unknown as Fraction);
 
     return Fraction.prototype.compare.call(a, b);
   }
@@ -284,7 +297,7 @@ export default class DeciNumber {
         false
       );
     }
-    return Fraction.prototype.equals.call(this, that as FiniteNumber);
+    return Fraction.prototype.equals.call(this, that as unknown as Fraction);
   }
 
   divisible(that: DeciNumber): boolean {
@@ -345,4 +358,12 @@ export default class DeciNumber {
   clone(): DeciNumber {
     return new DeciNumber(this);
   }
+
+  isZero(): boolean {
+    return this.equals(ZERO);
+  }
 }
+
+export const ZERO = N(0);
+export const ONE = N(1);
+export const TWO = N(2);

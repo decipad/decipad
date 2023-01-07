@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import Fraction from '@decipad/fraction';
 import { inf, minusInf } from './consts';
 import { Domain, getDomain, intersection, makeDomain } from './Domain';

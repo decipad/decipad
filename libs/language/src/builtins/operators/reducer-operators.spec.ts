@@ -18,7 +18,7 @@ describe('reducer operators', () => {
         fromJS([true, false, true]),
       ])
     ).toMatchInlineSnapshot(`
-      FractionValue {
+      NumberValue {
         "value": Fraction(4),
       }
     `);

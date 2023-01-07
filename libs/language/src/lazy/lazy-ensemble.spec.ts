@@ -3,7 +3,7 @@ import { OneResult } from '../interpreter/interpreter-types';
 import {
   Column,
   ColumnLike,
-  FractionValue,
+  NumberValue,
   fromJS,
   getColumnLike,
   isColumnLike,
@@ -17,7 +17,7 @@ import { jsCol } from './testUtils';
 import { OperationFunction } from './types';
 
 const addOne: OperationFunction = ([x]) =>
-  fromJS((x as FractionValue).value.add(1));
+  fromJS((x as NumberValue).value.add(1));
 const testLazyOp = (...args: Parameters<typeof createLazyOperation>) =>
   getColumnLike(createLazyOperation(...args));
 
@@ -91,7 +91,7 @@ describe.each(
 
   it('contains .values', () => {
     const numericValues = lazyThing.values.map((value) =>
-      (value as FractionValue).value.valueOf()
+      (value as NumberValue).value.valueOf()
     );
     expect(numericValues).toEqual([1, 2, 3]);
   });
@@ -100,10 +100,7 @@ describe.each(
 const nums = (values: OneResult | Value): unknown => {
   if (Array.isArray(values)) {
     return values.map(nums);
-  } else if (
-    values instanceof FractionValue ||
-    isColumnLike(values as Column)
-  ) {
+  } else if (values instanceof NumberValue || isColumnLike(values as Column)) {
     return nums((values as Value).getData());
   } else {
     return values.valueOf();
