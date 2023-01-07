@@ -1,12 +1,13 @@
 import {
   ELEMENT_DATA_VIEW,
   ELEMENT_DATA_VIEW_TR,
-  ELEMENT_TABLE_CAPTION,
-  ELEMENT_TABLE_VARIABLE_NAME,
   DataViewElement,
+  MyEditor,
+  ELEMENT_DATA_VIEW_CAPTION,
+  ELEMENT_DATA_VIEW_NAME,
 } from '@decipad/editor-types';
-import { requirePathBelowBlock } from '@decipad/editor-utils';
-import { insertNodes, TEditor } from '@udecode/plate';
+import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
+import { findNode, focusEditor, TEditor } from '@udecode/plate';
 import { clone } from 'lodash';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
@@ -23,11 +24,11 @@ const getInitialDataViewElement = (
     children: [
       {
         id: nanoid(),
-        type: ELEMENT_TABLE_CAPTION,
+        type: ELEMENT_DATA_VIEW_CAPTION,
         children: [
           {
             id: nanoid(),
-            type: ELEMENT_TABLE_VARIABLE_NAME,
+            type: ELEMENT_DATA_VIEW_NAME,
             children: [
               { text: `Data view${varName ? ` for ${varName}` : ''}` },
             ],
@@ -52,7 +53,19 @@ export const insertDataViewBelow = (
   const dataView = clone(
     getInitialDataViewElement(blockId, varName)
   ) as unknown as DataViewElement;
+  const newPath = requirePathBelowBlock(editor, path);
   insertNodes(editor, dataView, {
-    at: requirePathBelowBlock(editor, path),
+    at: newPath,
   });
+  setTimeout(() => {
+    const findPath = [...newPath, 0];
+    const node = findNode(editor, {
+      at: findPath,
+      block: true,
+      match: (_e, p) => Path.equals(findPath, p),
+    });
+    if (node) {
+      focusEditor(editor as MyEditor, { path: findPath, offset: 0 });
+    }
+  }, 0);
 };

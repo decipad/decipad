@@ -1,6 +1,7 @@
 import { ClientEventContextType } from '@decipad/client-events';
 import type { Computer } from '@decipad/computer';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
+import { noopPromise } from '@decipad/editor-utils';
 import {
   createAutoCompleteMenuPlugin,
   createAutoFormatCodeLinePlugin,
@@ -8,6 +9,7 @@ import {
   createBlockSelectionPlugin,
   createCalloutPlugin,
   createCodeLinePlugin,
+  createCodeLineV2Plugin,
   createCodeVariableHighlightPlugin,
   createDisplayPlugin,
   createDividerPlugin,
@@ -85,7 +87,7 @@ import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
 interface PluginOptions {
   computer: Computer;
-  events: ClientEventContextType;
+  events?: ClientEventContextType;
   readOnly: boolean;
   notebookTitle?: string;
   onNotebookTitleChange?: (newTitle: string) => void;
@@ -94,7 +96,7 @@ interface PluginOptions {
 
 export const plugins = ({
   computer,
-  events,
+  events = noopPromise,
   readOnly,
   notebookTitle,
   onNotebookTitleChange,
@@ -169,9 +171,9 @@ export const plugins = ({
       createImagePlugin(),
       createMediaEmbedPlugin(),
       createTAutoformatPlugin({
-        options: { rules: autoformatRules },
+        options: { rules: autoformatRules(computer) },
       }),
-      createAutoFormatCodeLinePlugin(),
+      createAutoFormatCodeLinePlugin(computer)(),
       createImportPlugin(interactions),
       createLiveConnectionPlugin(),
 
@@ -186,6 +188,7 @@ export const plugins = ({
       // language
       ...createEvalPlugin(computer),
       createCodeLinePlugin(computer),
+      createCodeLineV2Plugin(computer),
       createUpdateComputerPlugin(computer),
       createVariableDefPlugin(),
       createPotentialFormulaHighlightPlugin(readOnly),

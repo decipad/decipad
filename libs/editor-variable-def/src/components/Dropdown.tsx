@@ -11,7 +11,7 @@ import {
   SelectItemTypes,
   WidgetDisplay,
 } from '@decipad/ui';
-import { getNodeString, insertText } from '@udecode/plate';
+import { getNodeString, insertText, nanoid } from '@udecode/plate';
 import {
   EditorChangeContext,
   useComputer,
@@ -22,6 +22,7 @@ import { Table } from 'libs/ui/src/icons';
 import { concat, of, combineLatestWith, map, distinctUntilChanged } from 'rxjs';
 import { dequal } from 'dequal';
 import { Result, SerializedType } from '@decipad/computer';
+import { ClientEventsContext } from '@decipad/client-events';
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_DROPDOWN) {
@@ -54,7 +55,8 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
               if (!dropdownOpen || !element.smartSelection) return [];
               // STUB: Computer getAllColumns returns duplicates. There is a fix inbound.
               return cols.filter(
-                (c, pos) => cols.findIndex((i) => c.name === i.name) === pos
+                (c, pos) =>
+                  cols.findIndex((i) => c.columnName === i.columnName) === pos
               );
             })
           )
@@ -76,8 +78,8 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const dropdownIds: SelectItems[] = useMemo(
     () =>
       element.options.map((n) => ({
-        item: n,
-        focused: n === selected,
+        item: n.value,
+        focused: n.value === selected,
       })),
     [element.options, selected]
   );
@@ -85,6 +87,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const editor = useTPlateEditorRef();
   const path = useNodePath(element);
   const readOnly = useIsEditorReadOnly();
+  const userEvents = useContext(ClientEventsContext);
 
   // For the dropdown options to be permenant in the editor state,
   // I save to a field in the dropdown child, this array can be
@@ -97,7 +100,13 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
 
   const addOption = useCallback(
     (newOption: string) => {
-      elementChangeOptions([...element.options, newOption]);
+      elementChangeOptions([
+        ...element.options,
+        {
+          id: nanoid(),
+          value: newOption,
+        },
+      ]);
     },
     [element.options, elementChangeOptions]
   );
@@ -113,7 +122,9 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
 
   const removeOption = useCallback(
     (removeOptionn: string) => {
-      elementChangeOptions(element.options.filter((n) => n !== removeOptionn));
+      elementChangeOptions(
+        element.options.filter((n) => n.value !== removeOptionn)
+      );
       if (removeOptionn === selected) {
         insertText(editor, 'Select', {
           at: path,
@@ -127,14 +138,14 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const onEditOption = useCallback(
     (old: string, newV: string): boolean => {
       if (old === newV) return true;
-      const exists = element.options.some((v) => v === newV);
+      const exists = element.options.some((v) => v.value === newV);
 
       // If there already exists an option, we don't want duplicates.
       if (exists) return false;
 
       const newOps = element.options.map((e) => {
-        if (e === old) {
-          return newV;
+        if (e.value === old) {
+          return { id: e.id, value: newV };
         }
         return e;
       });
@@ -162,10 +173,18 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         } else {
           changeOptions(item);
         }
+        userEvents({
+          type: 'action',
+          action: 'widget value updated',
+          props: {
+            variant: 'dropdown',
+            isReadOnly: readOnly,
+          },
+        });
         setDropdownOpen(false);
       }
     },
-    [changeOptions, selected, selectedCol]
+    [changeOptions, selected, selectedCol, userEvents, readOnly]
   );
 
   const otherItems = useMemo(() => {
@@ -197,7 +216,12 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   }, [columns, selectedCol]);
 
   return (
-    <div {...attributes} contentEditable={false} id={element.id}>
+    <div
+      {...attributes}
+      contentEditable={false}
+      id={element.id}
+      aria-roledescription="dropdown-open"
+    >
       <DropdownMenu
         open={dropdownOpen}
         setOpen={setDropdownOpen}

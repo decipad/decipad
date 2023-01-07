@@ -32,7 +32,6 @@ const gridStyles = once(() =>
 
 const handleButtonStyle = css({
   borderRadius: '6px',
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
   ':hover': {
     background: cssVar('highlightColor'),
@@ -76,7 +75,7 @@ interface BlockDragHandleProps {
   readonly showEyeLabel?: boolean;
   readonly showAddBlock?: boolean;
   readonly onPlus?: () => void;
-  readonly onDelete?: (() => void) | false;
+  readonly onDelete?: (() => void) | 'none' | 'name-used';
   readonly onDuplicate?: () => void;
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onCopyHref?: () => void;
@@ -103,7 +102,7 @@ export const BlockDragHandle = ({
   const setNotHovered = useCallback(() => setIsHovered(false), [setIsHovered]);
 
   const onClick = useCallback(() => {
-    onDelete !== false && onChangeMenuOpen(!menuOpen);
+    onDelete !== 'none' && onChangeMenuOpen(!menuOpen);
   }, [menuOpen, onChangeMenuOpen, onDelete]);
 
   const showHidden = showEyeLabel && !isHovered;
@@ -139,10 +138,8 @@ export const BlockDragHandle = ({
     <div css={[gridStyles(), hideOnPrint]}>
       {showAddBlock && (
         <Tooltip trigger={plusButton} side="bottom" hoverOnly>
-          <span
-            css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
-          >
-            <strong css={css(p12Medium)}>Click</strong> to add block below
+          <span css={css({ whiteSpace: 'nowrap', textAlign: 'center' })}>
+            <strong>Click</strong> to add block below
           </span>
         </Tooltip>
       )}
@@ -174,22 +171,52 @@ export const BlockDragHandle = ({
             <hr css={{ color: cssVar('highlightColor') }} />
           </MenuItem>
 
-          {/* onDelete is only false when disabled by the parent component */}
-          {onDelete !== false && (
+          {/* onDelete can be disabled by the parent component */}
+          {typeof onDelete === 'function' ? (
             <MenuItem icon={<Delete />} onSelect={onDelete}>
               Delete
             </MenuItem>
-          )}
+          ) : onDelete === 'name-used' ? (
+            <MenuItem icon={<Delete />} disabled onSelect={noop}>
+              <Tooltip
+                trigger={
+                  <div css={{ color: cssVar('weakTextColor') }}>Delete</div>
+                }
+              >
+                Cannot delete because this name is used elsewhere
+              </Tooltip>
+            </MenuItem>
+          ) : null}
         </MenuList>
       )}
 
       <Tooltip trigger={menuButton} side="bottom" hoverOnly>
         <span
-          css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
+          css={css([
+            p12Regular,
+            setCssVar('currentTextColor', cssVar('backgroundColor')),
+            { whiteSpace: 'nowrap', textAlign: 'center' },
+          ])}
         >
-          <strong css={css(p12Medium)}>Drag</strong> to move
+          <strong
+            css={css([
+              p12Medium,
+              setCssVar('currentTextColor', cssVar('backgroundColor')),
+            ])}
+          >
+            Drag
+          </strong>{' '}
+          to move
           <br />
-          <strong css={css(p12Medium)}>Click</strong> for options
+          <strong
+            css={css([
+              p12Medium,
+              setCssVar('currentTextColor', cssVar('backgroundColor')),
+            ])}
+          >
+            Click
+          </strong>{' '}
+          for options
         </span>
       </Tooltip>
     </div>
