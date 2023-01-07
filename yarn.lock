@@ -26816,10 +26816,10 @@ react-dnd-html5-backend@15.1.3:
   dependencies:
     dnd-core "15.1.2"
 
-react-dnd-preview@7.1.1:
-  version "7.1.1"
-  resolved "https://registry.yarnpkg.com/react-dnd-preview/-/react-dnd-preview-7.1.1.tgz#2d9316c670f623b4ed2c1a977bf10520671b3265"
-  integrity sha512-MFEiNF2YpI7MZOUt2ZyuO3eRZn5vPP0MfKGS43JDj1KzHXWgW3Z2iuOqR7Vxk46OmP0uSFU1OV+0jDyhhiEo5A==
+react-dnd-preview@8.0.0:
+  version "8.0.0"
+  resolved "https://registry.yarnpkg.com/react-dnd-preview/-/react-dnd-preview-8.0.0.tgz#5b90b1c934e3087e357f0c00714f9ea8429a20ac"
+  integrity sha512-pKDpJxaGya00tqPqswGHN6d1lmXe26gGkiXSb9xsDGEXMS+efjz4YAid9tKyaKNWJMU8hJOcUmJWTQpdi22P2g==
 
 react-dnd-test-backend@15.1.2:
   version "15.1.2"
