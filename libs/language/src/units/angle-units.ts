@@ -2,7 +2,7 @@ import DeciNumber, { N } from '@decipad/number';
 import { identity, invert } from '../utils';
 import { UnitOfMeasure } from './known-units';
 
-const PI = N(Math.PI);
+const PI = N(3141592653589793, 10 ** 15);
 
 const degreeToRadian = (deg: DeciNumber): DeciNumber => deg.mul(PI).div(N(180));
 

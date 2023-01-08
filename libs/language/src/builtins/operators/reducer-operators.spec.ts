@@ -19,7 +19,7 @@ describe('reducer operators', () => {
       ])
     ).toMatchInlineSnapshot(`
       NumberValue {
-        "value": Fraction(4),
+        "value": DeciNumber(4),
       }
     `);
   });

@@ -627,28 +627,28 @@ describe('imprecise conversions', () => {
 
   it('converts months to days', () => {
     expect(loose(-1, U('month'), U('day'))).toMatchInlineSnapshot(
-      `Fraction(-30)`
+      `DeciNumber(-30)`
     );
     expect(loose(1, U('month'), U('day'))).toMatchInlineSnapshot(
-      `Fraction(30)`
+      `DeciNumber(30)`
     );
     expect(loose(1.5, U('month'), U('day'))).toMatchInlineSnapshot(
-      `Fraction(45)`
+      `DeciNumber(45)`
     );
     expect(loose(2, U('month'), U('day'))).toMatchInlineSnapshot(
-      `Fraction(60)`
+      `DeciNumber(60)`
     );
     expect(loose(1, U('month'), U('second'))).toMatchInlineSnapshot(
-      `Fraction(2592000)`
+      `DeciNumber(2592000)`
     );
   });
 
   it('converts days to months', () => {
     expect(loose(30, U('day'), U('month'))).toMatchInlineSnapshot(
-      `Fraction(1)`
+      `DeciNumber(1)`
     );
     expect(loose(15, U('day'), U('month'))).toMatchInlineSnapshot(
-      `Fraction(0.5)`
+      `DeciNumber(0.5)`
     );
   });
 });

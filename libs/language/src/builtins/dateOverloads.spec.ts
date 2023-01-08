@@ -121,9 +121,9 @@ it('date - date => time-quantity', () => {
     .toMatchInlineSnapshot(`
     Array [
       Object {
-        "exp": Fraction(1),
+        "exp": DeciNumber(1),
         "known": true,
-        "multiplier": Fraction(1),
+        "multiplier": DeciNumber(1),
         "unit": "day",
       },
     ]
@@ -132,9 +132,9 @@ it('date - date => time-quantity', () => {
     .toMatchInlineSnapshot(`
     Array [
       Object {
-        "exp": Fraction(1),
+        "exp": DeciNumber(1),
         "known": true,
-        "multiplier": Fraction(1),
+        "multiplier": DeciNumber(1),
         "unit": "minute",
       },
     ]
@@ -155,27 +155,27 @@ it('date - date => time-quantity', () => {
 
   expect(
     testDateMinus('2021-01', 'year', '2021-01', 'year')
-  ).toMatchInlineSnapshot(`Fraction(0)`);
+  ).toMatchInlineSnapshot(`DeciNumber(0)`);
 
   expect(
     testDateMinus('2022-01', 'year', '2021-01', 'year')
-  ).toMatchInlineSnapshot(`Fraction(12)`);
+  ).toMatchInlineSnapshot(`DeciNumber(12)`);
 
   expect(
     testDateMinus('2021-02', 'month', '2021-01', 'month')
-  ).toMatchInlineSnapshot(`Fraction(1)`);
+  ).toMatchInlineSnapshot(`DeciNumber(1)`);
 
   expect(
     testDateMinus('2022-02', 'month', '2021-01', 'month')
-  ).toMatchInlineSnapshot(`Fraction(13)`);
+  ).toMatchInlineSnapshot(`DeciNumber(13)`);
 
   expect(
     testDateMinus('2021-02-01', 'day', '2021-01-01', 'day')
-  ).toMatchInlineSnapshot(`Fraction(2678400)`);
+  ).toMatchInlineSnapshot(`DeciNumber(2678400)`);
 
   expect(
     testDateMinus('2021-02-01', 'day', '2022-01-01', 'day')
-  ).toMatchInlineSnapshot(`Fraction(-28857600)`);
+  ).toMatchInlineSnapshot(`DeciNumber(-28857600)`);
 
   expect(
     testDateMinus(
@@ -184,5 +184,5 @@ it('date - date => time-quantity', () => {
       '2021-02-01T10:31',
       'millisecond'
     )
-  ).toMatchInlineSnapshot(`Fraction(-60)`);
+  ).toMatchInlineSnapshot(`DeciNumber(-60)`);
 });

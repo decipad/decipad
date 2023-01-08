@@ -1,4 +1,5 @@
-import { F, c, l, num, n, col } from '../../utils';
+import { N } from '@decipad/number';
+import { c, l, num, n, col } from '../../utils';
 import { runTests } from '../run-tests';
 
 runTests({

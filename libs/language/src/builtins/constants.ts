@@ -11,12 +11,12 @@ export interface Constant {
 const builtinConstants = once((): Record<string, Constant> => {
   const pi = {
     type: t.number(),
-    value: fromJS(N(Math.PI)),
+    value: fromJS(N(3141592653589793, 10 ** 15)),
   };
   return {
     e: {
       type: t.number(),
-      value: fromJS(N(Math.E)),
+      value: fromJS(N(2718281828459045, 10 ** 15)),
     },
     pi,
     π: pi,

@@ -58,7 +58,7 @@ describe('Deci number', () => {
     expect(fromNumber(Infinity, Infinity)).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -85,7 +85,7 @@ describe('Deci number', () => {
     expect(fromNumber({ n: Infinity })).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -94,34 +94,34 @@ describe('Deci number', () => {
     expect(fromNumber({ n: 1, d: Infinity })).toMatchInlineSnapshot(`
       DeciNumber {
         "d": 1n,
-        "infinite": undefined,
+        "infinite": false,
         "n": 0n,
-        "s": 1,
+        "s": 1n,
       }
     `);
 
     expect(fromNumber({ n: 1, d: -Infinity })).toMatchInlineSnapshot(`
       DeciNumber {
         "d": 1n,
-        "infinite": undefined,
+        "infinite": false,
         "n": 0n,
-        "s": -1,
+        "s": -1n,
       }
     `);
 
     expect(fromNumber({ n: -1, d: -Infinity })).toMatchInlineSnapshot(`
       DeciNumber {
         "d": 1n,
-        "infinite": undefined,
+        "infinite": false,
         "n": 0n,
-        "s": 1,
+        "s": 1n,
       }
     `);
 
     expect(fromNumber({ n: Infinity, d: Infinity })).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -130,7 +130,7 @@ describe('Deci number', () => {
     expect(fromNumber(0, 0)).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -139,7 +139,7 @@ describe('Deci number', () => {
     expect(fromNumber({ n: 0, d: 0 })).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -148,7 +148,7 @@ describe('Deci number', () => {
     expect(fromNumber({ n: 0, d: 0, s: 1 })).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -157,7 +157,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined)).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -166,7 +166,7 @@ describe('Deci number', () => {
     expect(fromNumber(NaN)).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -185,7 +185,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).abs()).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -222,7 +222,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).neg()).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -260,7 +260,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).add(fromNumber(5))).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -270,7 +270,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -290,7 +290,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -320,7 +320,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).sub(fromNumber(5))).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -330,7 +330,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -350,7 +350,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -398,7 +398,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).mul(fromNumber(5))).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -408,7 +408,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -428,7 +428,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -476,7 +476,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).div(fromNumber(5))).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -486,7 +486,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -496,7 +496,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -506,7 +506,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -554,7 +554,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).pow(fromNumber(5))).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -564,7 +564,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -584,7 +584,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -632,7 +632,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).gcd(fromNumber(5))).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -642,7 +642,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -662,7 +662,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -710,7 +710,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).lcm(fromNumber(5))).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -720,7 +720,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -740,7 +740,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -788,7 +788,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).mod(fromNumber(5))).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -798,7 +798,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -818,7 +818,7 @@ describe('Deci number', () => {
       .toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -866,7 +866,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).ceil(0)).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -884,7 +884,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).ceil(0)).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -931,7 +931,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).floor(0)).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -949,7 +949,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).floor(0)).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -996,7 +996,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).round(0)).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -1014,7 +1014,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).round(0)).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -1042,7 +1042,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).inverse()).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -1077,7 +1077,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).simplify(0)).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }
@@ -1235,7 +1235,7 @@ describe('Deci number', () => {
     expect(fromNumber(undefined).clone()).toMatchInlineSnapshot(`
       DeciNumber {
         "d": undefined,
-        "infinite": undefined,
+        "infinite": false,
         "n": undefined,
         "s": undefined,
       }

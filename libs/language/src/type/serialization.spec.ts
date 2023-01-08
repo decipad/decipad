@@ -23,9 +23,9 @@ it('can stringify a type', () => {
       "kind": "number",
       "unit": Array [
         Object {
-          "exp": Fraction(1),
+          "exp": DeciNumber(1),
           "known": true,
-          "multiplier": Fraction(1),
+          "multiplier": DeciNumber(1),
           "unit": "meter",
         },
       ],

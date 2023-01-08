@@ -88,7 +88,7 @@ const produceExp = (unit: Unit, makePositive = false): Unit => {
 };
 
 const isInteger = (f: DeciNumber): boolean => {
-  return Number(f.d) === 1;
+  return f.d === 1n;
 };
 
 export function prettyENumbers(
@@ -178,12 +178,13 @@ const stringifyUnit = (
 
   const { exp } = unit;
 
-  if (exp.equals(ONE)) {
+  if (!exp.equals(ONE)) {
     const strExp = isInteger(exp)
       ? exp.toString()
       : `${[Math.sign(Number(exp.s)) === -1 && '-', exp.n, '/', exp.d]
           .filter(Boolean)
           .join('')}`;
+
     const prettyExp = prettyENumbers(strExp);
 
     //

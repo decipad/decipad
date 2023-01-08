@@ -22,7 +22,7 @@ describe('constraints', () => {
     expect(run(g, x)).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(3),
+          DeciNumber(3),
         ],
       ]
     `);
@@ -35,7 +35,7 @@ describe('constraints', () => {
     expect(run(g, [x])).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(5),
+          DeciNumber(5),
         ],
       ]
     `);
@@ -51,8 +51,8 @@ describe('constraints', () => {
     expect(run(g, [x, y])).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(10),
-          Fraction(18),
+          DeciNumber(10),
+          DeciNumber(18),
         ],
       ]
     `);
@@ -71,13 +71,13 @@ describe('constraints', () => {
       Array [
         Array [
           Domain {
-            "max": Fraction(8.4),
-            "min": Fraction(3.2),
+            "max": DeciNumber(8.4),
+            "min": DeciNumber(3.2),
             "type": "domain",
           },
           Domain {
-            "max": Fraction(108.5),
-            "min": Fraction(103.3),
+            "max": DeciNumber(108.5),
+            "min": DeciNumber(103.3),
             "type": "domain",
           },
         ],
@@ -95,9 +95,9 @@ describe('constraints', () => {
     expect(run(g1, [x, y, z])).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(2),
+          DeciNumber(2),
           undefined,
-          Fraction(5),
+          DeciNumber(5),
         ],
       ]
     `);
@@ -112,14 +112,14 @@ describe('constraints', () => {
     expect(run(g2, [x, y, z])).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(1),
+          DeciNumber(1),
           undefined,
-          Fraction(0.(3)),
+          DeciNumber(0.(3)),
         ],
         Array [
-          Fraction(2),
-          Fraction(0.(6)),
-          Fraction(3),
+          DeciNumber(2),
+          DeciNumber(0.(6)),
+          DeciNumber(3),
         ],
       ]
     `);
@@ -130,19 +130,19 @@ describe('constraints', () => {
     expect(run(g, [x, y, z])).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(2),
+          DeciNumber(2),
           undefined,
-          Fraction(5),
+          DeciNumber(5),
         ],
         Array [
-          Fraction(1),
+          DeciNumber(1),
           undefined,
-          Fraction(0.(3)),
+          DeciNumber(0.(3)),
         ],
         Array [
-          Fraction(2),
-          Fraction(0.(6)),
-          Fraction(3),
+          DeciNumber(2),
+          DeciNumber(0.(6)),
+          DeciNumber(3),
         ],
       ]
     `);
@@ -160,8 +160,8 @@ describe('constraints', () => {
     expect(run(g1, [x, z])).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(2),
-          Fraction(3),
+          DeciNumber(2),
+          DeciNumber(3),
         ],
       ]
     `);
@@ -170,9 +170,9 @@ describe('constraints', () => {
     expect(run(g2, [x, y, z])).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(1),
+          DeciNumber(1),
           undefined,
-          Fraction(2),
+          DeciNumber(2),
         ],
       ]
     `);
@@ -188,19 +188,19 @@ describe('constraints', () => {
     expect(run(g3, [x, y, z])).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(2),
+          DeciNumber(2),
           undefined,
-          Fraction(3),
+          DeciNumber(3),
         ],
         Array [
-          Fraction(2),
+          DeciNumber(2),
           undefined,
-          Fraction(1),
+          DeciNumber(1),
         ],
         Array [
-          Fraction(2),
-          Fraction(3),
-          Fraction(-1),
+          DeciNumber(2),
+          DeciNumber(3),
+          DeciNumber(-1),
         ],
       ]
     `);
@@ -217,8 +217,8 @@ describe('constraints', () => {
     expect(run(implies(g1, g2, g3), [x, y])).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(0),
-          Fraction(1),
+          DeciNumber(0),
+          DeciNumber(1),
         ],
       ]
     `);
@@ -226,15 +226,15 @@ describe('constraints', () => {
       Array [
         Array [
           undefined,
-          Fraction(2),
+          DeciNumber(2),
         ],
       ]
     `);
     expect(run(implies(g1, g2), [x, y])).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(0),
-          Fraction(1),
+          DeciNumber(0),
+          DeciNumber(1),
         ],
       ]
     `);

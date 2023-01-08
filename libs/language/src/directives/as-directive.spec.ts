@@ -75,10 +75,10 @@ describe('getValue', () => {
   it('converts number to number', async () => {
     expect(await testGetValue(getValue, ne(2.5, 'hours'), ne(1, 'minutes')))
       .toMatchInlineSnapshot(`
-        NumberValue {
-          "value": Fraction(150),
-        }
-      `);
+      NumberValue {
+        "value": DeciNumber(150),
+      }
+    `);
   });
 
   it('converts time quantity to number', async () => {
@@ -90,10 +90,10 @@ describe('getValue', () => {
 
     expect(await testGetValue(getValue, subtractDates, ne(1, 'year')))
       .toMatchInlineSnapshot(`
-        NumberValue {
-          "value": Fraction(2),
-        }
-      `);
+      NumberValue {
+        "value": DeciNumber(2),
+      }
+    `);
   });
 
   it('works on a unit-less column', async () => {
@@ -103,16 +103,16 @@ describe('getValue', () => {
       await (await testGetValue(getValue, quantity, ne(1, 'watts'))).getData()
     ).toMatchInlineSnapshot(`
       Array [
-        Fraction(1),
-        Fraction(2),
-        Fraction(3),
+        DeciNumber(1),
+        DeciNumber(2),
+        DeciNumber(3),
       ]
     `);
   });
 
   it('converts to percent', async () => {
     const quantity = col(
-      c('implicit*', n('literal', 'number', N(0.1)), r('kilometer'))
+      c('implicit*', n('literal', 'number', N(1, 10)), r('kilometer'))
     );
 
     expect(
@@ -129,14 +129,14 @@ describe('getValue', () => {
       ).getData()
     ).toMatchInlineSnapshot(`
       Array [
-        Fraction(0.1),
+        DeciNumber(0.1),
       ]
     `);
     expect(
       (
         await testGetValue(getValue, l(10), n('generic-identifier', '%'))
       ).getData()
-    ).toMatchInlineSnapshot(`Fraction(10)`);
+    ).toMatchInlineSnapshot(`DeciNumber(10)`);
   });
 
   it('works on a unitful column', async () => {
@@ -145,9 +145,9 @@ describe('getValue', () => {
     expect((await testGetValue(getValue, quantity, ne(1, 'miles'))).getData())
       .toMatchInlineSnapshot(`
       Array [
-        Fraction(0.6(213711922373339696174341843633182215859381)),
-        Fraction(1.(242742384474667939234868368726636443171876)),
-        Fraction(1.8(641135767120019088523025530899546647578143)),
+        DeciNumber(0.6(213711922373339696174341843633182215859381)),
+        DeciNumber(1.(242742384474667939234868368726636443171876)),
+        DeciNumber(1.8(641135767120019088523025530899546647578143)),
       ]
     `);
   });
@@ -155,6 +155,6 @@ describe('getValue', () => {
   it('converts imprecisely', async () => {
     expect(
       (await testGetValue(getValue, ne(30, 'days'), ne(1, 'months'))).getData()
-    ).toMatchInlineSnapshot(`Fraction(1)`);
+    ).toMatchInlineSnapshot(`DeciNumber(1)`);
   });
 });

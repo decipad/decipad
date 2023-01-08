@@ -25,10 +25,10 @@ describe('table operators', () => {
     ).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(1),
-          Fraction(2),
-          Fraction(3),
-          Fraction(4),
+          DeciNumber(1),
+          DeciNumber(2),
+          DeciNumber(3),
+          DeciNumber(4),
         ],
         Array [
           "Hello",
@@ -196,14 +196,14 @@ describe('table operators', () => {
       .toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(2),
-          Fraction(3),
-          Fraction(1),
+          DeciNumber(2),
+          DeciNumber(3),
+          DeciNumber(1),
         ],
         Array [
-          Fraction(4),
-          Fraction(5),
-          Fraction(6),
+          DeciNumber(4),
+          DeciNumber(5),
+          DeciNumber(6),
         ],
       ]
     `);
@@ -235,9 +235,9 @@ describe('table operators', () => {
     ).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(2),
-          Fraction(3),
-          Fraction(6),
+          DeciNumber(2),
+          DeciNumber(3),
+          DeciNumber(6),
         ],
         Array [
           true,

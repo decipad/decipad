@@ -12,7 +12,7 @@ const oneWeek = oneDay.mul(N(7));
 const oneYear = N(12);
 const oneDecade = oneYear.mul(N_10);
 const oneCentury = oneDecade.mul(N_10);
-const oneMillennium = oneDecade.mul(N_10);
+const oneMillennium = oneCentury.mul(N_10);
 
 type Converter = UnitOfMeasure['toBaseQuantity'];
 // base: second

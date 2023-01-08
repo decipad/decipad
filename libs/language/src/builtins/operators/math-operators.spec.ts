@@ -67,7 +67,7 @@ describe('math operators', () => {
       ])
     ).toMatchInlineSnapshot(`
       NumberValue {
-        "value": Fraction(2),
+        "value": DeciNumber(2),
       }
     `);
   });

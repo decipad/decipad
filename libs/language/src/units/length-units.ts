@@ -2,7 +2,7 @@ import { N } from '@decipad/number';
 import { UnitOfMeasure } from './known-units';
 import { identity, invert } from '../utils';
 
-export const oneInch = N(0.0254);
+export const oneInch = N(254, 10 ** 4);
 export const oneFoot = oneInch.mul(N(12));
 export const oneYard = oneFoot.mul(N(3));
 export const oneMile = oneYard.mul(N(1_760));

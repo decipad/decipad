@@ -46,9 +46,9 @@ describe('nesting', () => {
     expect(nested3.lowLevelGet(0).getData()).toEqual(N(101));
     expect(nested3.getData()).toMatchInlineSnapshot(`
       Array [
-        Fraction(101),
-        Fraction(202),
-        Fraction(303),
+        DeciNumber(101),
+        DeciNumber(202),
+        DeciNumber(303),
       ]
     `);
   });
@@ -78,9 +78,9 @@ it('can operate with one column', () => {
 
   expect(operateWithOneD.getData()).toMatchInlineSnapshot(`
     Array [
-      Fraction(101),
-      Fraction(102),
-      Fraction(103),
+      DeciNumber(101),
+      DeciNumber(102),
+      DeciNumber(103),
     ]
   `);
 
@@ -92,9 +92,9 @@ it('can operate with one column', () => {
 
   expect(operateWithOneDReversed.getData()).toMatchInlineSnapshot(`
     Array [
-      Fraction(101),
-      Fraction(102),
-      Fraction(103),
+      DeciNumber(101),
+      DeciNumber(102),
+      DeciNumber(103),
     ]
   `);
 });

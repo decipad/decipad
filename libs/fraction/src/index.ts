@@ -60,7 +60,8 @@ export { from, toFraction };
 export const ZERO = from(0);
 export const ONE = from(1);
 
-export const F = (n: number | bigint | FractionLike): Fraction => from(n);
+export const F = (n: number | bigint | FractionLike | string): Fraction =>
+  from(n);
 
 export * from './utils';
 export * from './isFractionLike';

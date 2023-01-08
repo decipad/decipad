@@ -61,60 +61,60 @@ describe('use of funds document', () => {
           1638316800000n,
         ],
         Array [
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
         ],
         Array [
-          Fraction(0),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
+          DeciNumber(0),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
         ],
         Array [
-          Fraction(0),
-          Fraction(0),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
+          DeciNumber(0),
+          DeciNumber(0),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
         ],
         Array [
-          Fraction(0),
-          Fraction(0),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
+          DeciNumber(0),
+          DeciNumber(0),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
         ],
       ]
     `);
@@ -625,7 +625,7 @@ ${'' /* Get capital needed */}
       A: {
         // A = pi * (D/2) ^2 in m^2
         type: { type: 'number', unit: U('m', { exp: N(2) }) },
-        value: N(71929846962599n, 149022617187500000n), // 0,000482677383595 ✓
+        value: N(188545852972178898996137n, 390625000000000000000000000n),
       },
       rho: {
         // rho = 1.2 kg / (m^3)
@@ -646,7 +646,7 @@ ${'' /* Get capital needed */}
           type: 'number',
           unit: U([u('g', { multiplier: N(1000) }), u('m', { exp: N(-1) })]),
         },
-        value: N(647368622663391n, 2980452343750000000n), // 0,000217204822618 ✓
+        value: N(1696912676749610090965233n, 7812500000000000000000000000n),
       },
       I: {
         // I = 9 N s
@@ -700,7 +700,10 @@ ${'' /* Get capital needed */}
             u('m', { exp: N(-1, 2) }),
           ]),
         },
-        value: N(245709949309097056130500083n, 192379014834774879311093750n), // = 2 * 0,000217204822618 * 158,707871354863318 / 0,05398 = 1,277218045413614 ✓
+        value: N(
+          4508464254098342209754082899502352203n,
+          3529909611149692187500000000000000000n
+        ), // = 2 * 0,000217204822618 * 158,707871354863318 / 0,05398 = 1,277218045413614 ✓
       },
       temp1: {
         // -x * t
@@ -713,7 +716,10 @@ ${'' /* Get capital needed */}
             u('s'),
           ]),
         },
-        value: N(-737129847927291168391500249n, 384758029669549758622187500n), // = -x * t = -1,277218045413614 * 1,5 =  = -1,915827068120421 ☑️
+        value: N(
+          -13525392762295026629262248698507056609n,
+          7059819222299384375000000000000000000n
+        ), // = -x * t = -1,277218045413614 * 1,5 =  = -1,915827068120421 ☑️
       },
       temp2: {
         // e ** temp1

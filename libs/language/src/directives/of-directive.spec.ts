@@ -25,7 +25,7 @@ describe('getValue', () => {
     expect(await testGetValue(getValue, l(1), genericIdent('flour')))
       .toMatchInlineSnapshot(`
       NumberValue {
-        "value": Fraction(1),
+        "value": DeciNumber(1),
       }
     `);
   });

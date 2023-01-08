@@ -1,5 +1,5 @@
 import { CellValueType, TableCellType } from '@decipad/editor-types';
-import DeciNumber, { ZERO, N } from '@decipad/number';
+import DeciNumber, { ZERO, N, UNDEFINED } from '@decipad/number';
 import {
   AST,
   Computer,
@@ -197,7 +197,7 @@ export const getNullReplacementValue = (
     return dateToAST(cellType, new Date('2020-01-01'));
   }
   if (cellType.kind === 'number') {
-    return astNode('literal', 'number', ZERO);
+    return astNode('literal', 'number', UNDEFINED);
   }
   if (cellType.kind === 'boolean') {
     return astNode('literal', 'boolean', false);

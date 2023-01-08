@@ -1,5 +1,5 @@
 import { getDefined, identity } from '@decipad/utils';
-import { N } from '@decipad/number';
+import { ONE } from '@decipad/number';
 import { Converter } from '.';
 import { expandUnits } from './expand-units';
 import { Unit } from '../../type';
@@ -10,7 +10,7 @@ function scalarInversion(convert: Converter): Converter {
     if (n.isZero()) {
       return n;
     }
-    const div = convert(N(1));
+    const div = convert(ONE);
     return n.div(div);
   };
 }

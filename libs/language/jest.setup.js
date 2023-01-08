@@ -57,7 +57,7 @@ expect.addSnapshotSerializer({
 
 expect.addSnapshotSerializer({
   test: (v) => v instanceof DeciNumber,
-  print: (f) => `Fraction(${f.toString()})`,
+  print: (f) => `DeciNumber(${f.toString()})`,
 });
 
 function fetch(resource, init) {
@@ -77,8 +77,3 @@ function fetch(resource, init) {
 }
 
 global.fetch = fetch;
-
-// eslint-disable-next-line no-undef
-BigInt.prototype.toJSON = function toJSON() {
-  return this.toString();
-};

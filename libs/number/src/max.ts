@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import { min as minFraction } from '@decipad/fraction';
+import { max as maxFraction } from '@decipad/fraction';
 import DeciNumber, { isFinite, isInfinite, isUndefined, N } from '.';
 import { FiniteNumber } from './types';
 
@@ -14,5 +14,5 @@ export const max = (...ns: DeciNumber[]): DeciNumber => {
       return DeciNumber.infinite();
     }
   }
-  return N(minFraction(...(ns.filter(isFinite) as unknown as FiniteNumber[])));
+  return N(maxFraction(...(ns.filter(isFinite) as unknown as FiniteNumber[])));
 };

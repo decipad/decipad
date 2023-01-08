@@ -239,16 +239,16 @@ describe('automapValues', () => {
       Array [
         Array [
           Array [
-            Fraction(4),
-            Fraction(8),
+            DeciNumber(4),
+            DeciNumber(8),
           ],
           Array [
-            Fraction(16),
-            Fraction(32),
+            DeciNumber(16),
+            DeciNumber(32),
           ],
           Array [
-            Fraction(64),
-            Fraction(128),
+            DeciNumber(64),
+            DeciNumber(128),
           ],
         ],
       ]
@@ -256,28 +256,28 @@ describe('automapValues', () => {
     expect(calledOnValues.map((v) => v.getData())).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(2),
-          Fraction(2),
+          DeciNumber(2),
+          DeciNumber(2),
         ],
         Array [
-          Fraction(4),
-          Fraction(2),
+          DeciNumber(4),
+          DeciNumber(2),
         ],
         Array [
-          Fraction(8),
-          Fraction(2),
+          DeciNumber(8),
+          DeciNumber(2),
         ],
         Array [
-          Fraction(16),
-          Fraction(2),
+          DeciNumber(16),
+          DeciNumber(2),
         ],
         Array [
-          Fraction(32),
-          Fraction(2),
+          DeciNumber(32),
+          DeciNumber(2),
         ],
         Array [
-          Fraction(64),
-          Fraction(2),
+          DeciNumber(64),
+          DeciNumber(2),
         ],
       ]
     `);
@@ -660,7 +660,7 @@ describe('automap for reducers', () => {
           oneDeeValue as Values.Column,
           sum
         )?.getData()
-      ).toMatchInlineSnapshot(`Fraction(3)`);
+      ).toMatchInlineSnapshot(`DeciNumber(3)`);
     });
 
     it('automapValuesForReducer can reduce', () => {
@@ -675,8 +675,8 @@ describe('automap for reducers', () => {
         )?.getData()
       ).toMatchInlineSnapshot(`
         Array [
-          Fraction(1),
-          Fraction(2),
+          DeciNumber(1),
+          DeciNumber(2),
         ]
       `);
     });
@@ -693,7 +693,7 @@ describe('automap for reducers', () => {
         )?.getData()
       ).toMatchInlineSnapshot(`
         Array [
-          Fraction(3),
+          DeciNumber(3),
         ]
       `);
     });

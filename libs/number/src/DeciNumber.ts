@@ -1,11 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import Fraction, {
-  FractionLike,
-  isFractionLike,
-  F,
-  abs,
-  pow,
-} from '@decipad/fraction';
+import Fraction, { isFractionLike, F, pow } from '@decipad/fraction';
 import {
   FiniteNumber,
   InfiniteNumber,
@@ -61,29 +55,13 @@ export const isDeciNumberInput = (
   );
 };
 
-const signal = <N extends number | bigint, D extends number | bigint | string>(
-  n: N,
-  d?: D
-): [N, number] => {
-  if (typeof n === 'number') {
-    if (Number.isFinite(n)) {
-      let signal = Math.sign(Number(n as number | bigint));
-      const tofD = typeof d;
-      if (tofD === 'number' || tofD === 'bigint') {
-        signal *= Math.sign(Number(d));
-      }
-      return [abs(n), signal];
-    } else {
-      return [Math.abs(n) as N, Math.sign(n)];
-    }
-  }
-  return [n, 1];
-};
-
 export const fromNumber = (
   n: unknown,
-  d: number | bigint | string = 1
+  d?: number | bigint | string
 ): DeciNumber => {
+  if (n == null) {
+    return new DeciNumber({});
+  }
   if (n instanceof DeciNumber) {
     if (d == null) {
       return n;
@@ -91,42 +69,57 @@ export const fromNumber = (
     return n.div(fromNumber(d));
   }
 
-  if (n == null) {
-    return new DeciNumber({});
-  }
-
   const tofN = typeof n;
-  if (tofN === 'number' || tofN === 'bigint') {
-    const [newN, newS] = signal(n as number | bigint, d);
-    return new DeciNumber({
-      n: newN,
-      d: 1,
-      s: newS,
-    }).div(
-      new DeciNumber({
-        n: d,
-        d: 1,
-        s: 1,
-      })
-    );
+  if (tofN === 'number' || tofN === 'bigint' || tofN === 'string') {
+    if (d == null) {
+      return new DeciNumber(n);
+    } else {
+      return fromNumber(n).div(fromNumber(d));
+    }
   }
   if (isFractionLike(n) || isDeciNumberInput(n)) {
     return new DeciNumber(n);
   }
 
-  throw new Error(`Could not convert ${n} to number`);
+  throw new Error(`Could not convert ${n} of type ${typeof n} to number`);
 };
 
 export const N = fromNumber;
 
 export class DeciNumber {
-  public readonly n?: FractionLike['n'];
-  public readonly d?: FractionLike['d'];
-  public readonly s?: FractionLike['s'];
-  public infinite?: boolean;
+  public readonly n?: bigint;
+  public readonly d?: bigint;
+  public readonly s?: bigint;
+  public infinite = false;
 
-  constructor(f?: UndefinableOrInfiniteOrFractionLike) {
-    if (f == null || (f.d == null && f.n == null && !f.infinite)) {
+  constructor(
+    f?: UndefinableOrInfiniteOrFractionLike | string | bigint | number
+  ) {
+    if (f == null) {
+      return;
+    }
+    if (
+      typeof f === 'string' ||
+      typeof f === 'bigint' ||
+      typeof f === 'number'
+    ) {
+      if (typeof f === 'number') {
+        if (Number.isNaN(f)) {
+          return;
+        }
+        if (!Number.isFinite(f)) {
+          this.s = BigInt(Math.sign(f));
+          this.infinite = true;
+          return;
+        }
+      }
+      const n = F(f);
+      this.n = n.n;
+      this.d = n.d;
+      this.s = n.s;
+      return;
+    }
+    if (f.d == null && f.n == null && !f.infinite) {
       return;
     }
     if (typeof f.n === 'number' && !Number.isFinite(f.n)) {
@@ -142,25 +135,29 @@ export class DeciNumber {
     if (typeof f.d === 'number' && !Number.isFinite(f.d)) {
       this.n = 0n;
       this.d = 1n;
-      this.s = Math.sign(Number(f.n)) * Math.sign(Number(f.d));
+      this.s = BigInt(Math.sign(Number(f.n)) * Math.sign(Number(f.d)));
       return;
     }
 
     if (!f.d) {
       if (f.n) {
         this.infinite = true;
-        this.s = Math.sign(Number(f.n)) * Math.sign(Number(f.d));
+        this.s = BigInt(Math.sign(Number(f.n)) * Math.sign(Number(f.d)));
         return;
       } else if (!f.infinite) {
         return;
       }
     }
 
-    const fraction = isFractionLike(f) ? F(f) : undefined;
-    this.n = fraction ? fraction.n : f.n;
-    this.d = fraction ? fraction.d : f.d;
-    this.s = fraction ? fraction.s : f.s;
-    this.infinite = !!f.infinite;
+    if (isFractionLike(f)) {
+      const fraction = F(f);
+      this.n = fraction.n;
+      this.d = fraction.d;
+      this.s = fraction.s;
+    } else {
+      this.s = BigInt(Number(f.s ?? 1));
+      this.infinite = !!f.infinite;
+    }
   }
 
   public abs(): DeciNumber {
@@ -356,7 +353,7 @@ export class DeciNumber {
   }
 
   clone(): DeciNumber {
-    return new DeciNumber(this);
+    return fromNumber(this);
   }
 
   isZero(): boolean {
@@ -364,7 +361,7 @@ export class DeciNumber {
   }
 
   static undefined() {
-    return N(undefined);
+    return UNDEFINED;
   }
 
   static infinite(s: -1 | 1 = 1) {
@@ -372,6 +369,7 @@ export class DeciNumber {
   }
 }
 
+export const UNDEFINED = N(undefined);
 export const ZERO = N(0);
 export const ONE = N(1);
 export const TWO = N(2);

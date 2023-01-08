@@ -705,7 +705,7 @@ describe('Tables', () => {
     ).toMatchInlineSnapshot(`
       Object {
         "type": number,
-        "value": Fraction(15),
+        "value": DeciNumber(15),
       }
     `);
   });
@@ -1903,7 +1903,7 @@ describe('type coercion', () => {
     expect(await runCode('(30 days in month) + 1')).toMatchInlineSnapshot(`
       Object {
         "type": ~month,
-        "value": Fraction(2),
+        "value": DeciNumber(2),
       }
     `);
   });
@@ -1984,26 +1984,26 @@ describe('percentages', () => {
     expect(await runCode('3% + 2')).toMatchInlineSnapshot(`
       Object {
         "type": number,
-        "value": Fraction(2.03),
+        "value": DeciNumber(2.03),
       }
     `);
     expect(await runCode('2 + 3%')).toMatchInlineSnapshot(`
       Object {
         "type": number,
-        "value": Fraction(2.06),
+        "value": DeciNumber(2.06),
       }
     `);
     expect(await runCode('3% + 1%')).toMatchInlineSnapshot(`
       Object {
         "type": percentage,
-        "value": Fraction(0.04),
+        "value": DeciNumber(0.04),
       }
     `);
 
     expect(await runCode('100 - 10%')).toMatchInlineSnapshot(`
       Object {
         "type": number,
-        "value": Fraction(90),
+        "value": DeciNumber(90),
       }
     `);
   });
@@ -2061,7 +2061,7 @@ describe('percentages', () => {
     expect(await runCode('0.1 in %')).toMatchInlineSnapshot(`
       Object {
         "type": percentage,
-        "value": Fraction(0.1),
+        "value": DeciNumber(0.1),
       }
     `);
   });
@@ -2080,7 +2080,7 @@ describe('tiered function', () => {
     expect(await runCode(tiered)).toMatchInlineSnapshot(`
       Object {
         "type": number,
-        "value": Fraction(104),
+        "value": DeciNumber(104),
       }
     `);
   });
@@ -2097,7 +2097,7 @@ describe('tiered function', () => {
     expect(await runCode(tiered)).toMatchInlineSnapshot(`
       Object {
         "type": EUR,
-        "value": Fraction(104),
+        "value": DeciNumber(104),
       }
     `);
   });
@@ -2114,7 +2114,7 @@ describe('tiered function', () => {
     expect(await runCode(tiered)).toMatchInlineSnapshot(`
       Object {
         "type": EUR,
-        "value": Fraction(104),
+        "value": DeciNumber(104),
       }
     `);
   });
@@ -2128,7 +2128,7 @@ describe('tiered function', () => {
     expect(await runCode(tiered)).toMatchInlineSnapshot(`
       Object {
         "type": $,
-        "value": Fraction(12),
+        "value": DeciNumber(12),
       }
     `);
   });
@@ -2143,7 +2143,7 @@ describe('grammar extensions', () => {
     expect(await runCode(tiered)).toMatchInlineSnapshot(`
       Object {
         "type": $,
-        "value": Fraction(1200),
+        "value": DeciNumber(1200),
       }
     `);
   });
