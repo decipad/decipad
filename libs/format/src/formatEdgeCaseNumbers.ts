@@ -12,7 +12,7 @@ export const isEdgeCaseNumber = (
   if (abs.compare(large) >= 0) {
     return 'large';
   }
-  if (abs.equals(ZERO) && abs.compare(small) <= 0) {
+  if (!abs.equals(ZERO) && abs.compare(small) <= 0) {
     return 'small';
   }
   return undefined;
