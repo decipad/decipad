@@ -1,6 +1,6 @@
 import { FC, ReactNode, useState } from 'react';
 import { css } from '@emotion/react';
-import { CellValueType } from '@decipad/editor-types';
+import { AnyElement, CellValueType } from '@decipad/editor-types';
 import { getExprRef, Result } from '@decipad/computer';
 import { CodeResult, DropdownMenu } from '../../organisms';
 import { purple700 } from '../../primitives';
@@ -14,21 +14,23 @@ const dropdownPill = css({
   alignItems: 'center',
 });
 
-export interface DropdownEditorPros {
+export interface DropdownEditorProps {
   children?: ReactNode;
   value?: string;
   type?: CellValueType;
   parentType?: 'table' | 'input';
   onChangeValue: (value: string | undefined) => void;
-  dropdownOptions?: Array<{ id: string; value: string }>;
+  dropdownOptions?: Array<{ id: string; value: string; focused?: boolean }>;
   dropdownResult?: Result.Result;
+  element?: AnyElement;
 }
 
-export const DropdownEditor: FC<DropdownEditorPros> = ({
+export const DropdownEditor: FC<DropdownEditorProps> = ({
   children,
   onChangeValue,
   dropdownResult,
   dropdownOptions,
+  element,
 }) => {
   const [open, setOpen] = useState(false);
   return (
@@ -37,7 +39,12 @@ export const DropdownEditor: FC<DropdownEditorPros> = ({
         open={open}
         isReadOnly={true}
         setOpen={setOpen}
-        items={dropdownOptions?.map((v) => ({ item: v.value })) || []}
+        items={
+          dropdownOptions?.map((v) => ({
+            item: v.value,
+            focused: v.focused,
+          })) || []
+        }
         onExecute={(i) => {
           const id = dropdownOptions?.find((v) => v.value === i);
           if (!id) return;
@@ -53,7 +60,11 @@ export const DropdownEditor: FC<DropdownEditorPros> = ({
           ]}
         >
           {dropdownResult && (
-            <CodeResult {...dropdownResult} variant="inline" />
+            <CodeResult
+              {...dropdownResult}
+              variant="inline"
+              element={element}
+            />
           )}
           <div css={{ display: 'none' }}>{children}</div>
         </div>
