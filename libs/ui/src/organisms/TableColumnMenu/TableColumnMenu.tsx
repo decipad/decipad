@@ -12,6 +12,7 @@ import { Unit, currencyUnits, UnitOfMeasure } from '@decipad/computer';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
+  AddToWorkspace,
   All,
   Calendar,
   CheckboxSelected,
@@ -199,10 +200,10 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             <MenuList
               itemTrigger={
                 <TriggerMenuItem
-                  icon={<Calendar />}
+                  icon={<AddToWorkspace />}
                   selected={type.kind === 'date'}
                 >
-                  <div css={{ minWidth: '116px' }}>Dropdowns</div>
+                  <div css={{ minWidth: '116px' }}>Categories</div>
                 </TriggerMenuItem>
               }
               open={currentOpen === 'dropdowns'}
@@ -210,7 +211,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             >
               {dropdownNames.map((d) => (
                 <MenuItem
-                  icon={<Calendar />}
+                  icon={<AddToWorkspace />}
                   onSelect={() =>
                     onChangeColumnType({
                       kind: 'dropdown',
