@@ -17,6 +17,12 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
     return t.impossible(InferError.duplicatedName(tableName));
   }
 
+  if (table.args.some((a) => a.type === 'table-spread')) {
+    const ret = t.impossible(InferError.retiredFeature('table-spread'));
+    ctx.stack.set(tableName, ret, 'function');
+    return ret;
+  }
+
   return pushStackAndPrevious(ctx, async () => {
     ctx.stack.createNamespace(tableName, 'function');
 
@@ -31,8 +37,6 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
 
         // Bail on error
         if (type.errorCause) return type;
-      } else if (tableItem.type === 'table-spread') {
-        return t.impossible(InferError.retiredFeature('table-spread'));
       } else {
         throw new Error('panic: unreachable');
       }
