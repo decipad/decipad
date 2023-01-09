@@ -2,18 +2,19 @@ import { Expression as UIExpression } from '@decipad/ui';
 import {
   ELEMENT_EXPRESSION,
   PlateComponent,
-  VariableDefinitionElement,
   useTEditorRef,
+  VariableDefinitionElement,
 } from '@decipad/editor-types';
 import type { SerializedType } from '@decipad/computer';
 import { useSelected } from 'slate-react';
 import { getNodeString, getParentNode } from '@udecode/plate';
 import { useNodePath } from '@decipad/editor-utils';
-import { useMemo } from 'react';
-import { useComputer } from '@decipad/react-contexts';
+import { useContext, useRef, useEffect, useMemo } from 'react';
+import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { formatError } from '@decipad/format';
 import { docs } from '@decipad/routing';
 import { useDelayedTrue } from '@decipad/react-utils';
+import { ClientEventsContext } from '@decipad/client-events';
 
 const getPlaceHolder = (type: SerializedType | undefined) => {
   if (!type) return '1 km';
@@ -52,6 +53,8 @@ export const Expression: PlateComponent = ({
     () => path && getParentNode<VariableDefinitionElement>(editor, path)?.[0],
     [editor, path]
   );
+  const userEvents = useContext(ClientEventsContext);
+  const isReadOnly = useIsEditorReadOnly();
 
   const computer = useComputer();
   const [result, parseError] = computer.getBlockIdResult$.useWithSelector(
@@ -74,6 +77,28 @@ export const Expression: PlateComponent = ({
       : undefined;
 
   const focused = useSelected();
+
+  const nodeText = getNodeString(element);
+  const oldStr = useRef(nodeText);
+
+  // Not focused because we don't want to update every time the user types,
+  // just when they are done typing, which we assume is when they click away.
+  // Sliders can be spammy, so they are handled separately.
+  useEffect(() => {
+    if (nodeText !== oldStr.current && !focused) {
+      oldStr.current = nodeText;
+      if (parent && parent.variant !== 'slider') {
+        userEvents({
+          type: 'action',
+          action: 'widget value updated',
+          props: {
+            variant: parent.variant,
+            isReadOnly,
+          },
+        });
+      }
+    }
+  }, [focused, isReadOnly, nodeText, parent, userEvents]);
 
   return (
     <div {...attributes}>
