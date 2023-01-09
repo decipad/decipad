@@ -1,16 +1,34 @@
-import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
-import { ELEMENT_STRUCTURED_IN, PlateComponent } from '@decipad/editor-types';
+import {
+  currencyUnits,
+  IdentifiedError,
+  IdentifiedResult,
+} from '@decipad/computer';
+import {
+  ELEMENT_STRUCTURED_IN,
+  PlateComponent,
+  useTEditorRef,
+} from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import {
+    brand500,
   CodeResult,
   cssVar,
   DraggableBlock,
+  MenuItem,
+  MenuList,
   StructuredInputLines,
+  TriggerMenuItem,
 } from '@decipad/ui';
+import { findNodePath, insertText, setNodes } from '@udecode/plate';
+import { DollarCircle, Number } from 'libs/ui/src/icons';
 import { variableNameContainerStyles } from 'libs/ui/src/organisms/CodeLineStructured/styles';
-import { Children, createContext } from 'react';
+import { Children, createContext, useCallback, useState } from 'react';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
+
+const presentableCurrencyUnits = currencyUnits.filter((f) => {
+  return !!f.pretty && f.pretty.length <= 3;
+});
 
 export const VarResultContext = createContext<
   IdentifiedResult | IdentifiedError | undefined
@@ -23,7 +41,10 @@ export const StructuredInput: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_STRUCTURED_IN);
 
+  const [open, setOpen] = useState(false);
+
   const computer = useComputer();
+  const editor = useTEditorRef();
 
   const childrenArray = Children.toArray(children);
 
@@ -31,6 +52,20 @@ export const StructuredInput: PlateComponent = ({
   const [, lineResult] = computer.getBlockIdResult$.useWithSelector(
     (line) => [getSyntaxError(line), line] as const,
     lineId
+  );
+
+  const changeType = useCallback(
+    (s: string) => {
+      const path = findNodePath(editor, element);
+      if (!path) return;
+      insertText(editor, '', {
+        at: [...path, 2],
+      });
+      insertText(editor, s, {
+        at: [...path, 2],
+      });
+    },
+    [editor, element]
   );
 
   return (
@@ -63,13 +98,72 @@ export const StructuredInput: PlateComponent = ({
           <div
             css={{
               minWidth: '64px',
-              padding: '4px',
+              padding: '6px',
               display: 'flex',
               alignItems: 'center',
               borderRight: `1px solid ${cssVar('borderColor')}`,
             }}
+            contentEditable={false}
           >
-            {childrenArray[2]}
+            <MenuList
+              root
+              dropdown
+              open={open}
+              onChangeOpen={setOpen}
+              trigger={
+                <div
+                  css={{
+                    minWidth: '100%',
+                    height: '100%',
+                    backgroundColor: brand500.rgb,
+                    borderRadius: '16px',
+                    display: 'flex',
+                    justifyContent: 'center',
+                    padding: "4px",
+                    alignItems: 'center',
+                  }}
+                >
+                  {childrenArray[2]}
+                </div>
+              }
+            >
+              <MenuItem icon={<Number />} onSelect={() => changeType('')}>
+                Number
+              </MenuItem>
+              {/*
+              <MenuList
+                itemTrigger={
+                  <TriggerMenuItem icon={<DollarCircle />}>
+                    <div>Currency</div>
+                  </TriggerMenuItem>
+                }
+              >
+                {presentableCurrencyUnits.map((u, i) => (
+                  <MenuItem key={i} icon={<span>{u.pretty ?? u.name}</span>}>
+                    {u.baseQuantity}
+                  </MenuItem>
+                ))}
+              </MenuList>
+                 */}
+              <MenuList
+                itemTrigger={
+                  <TriggerMenuItem icon={<Number />}>Distance</TriggerMenuItem>
+                }
+              >
+                <MenuItem onSelect={() => changeType('km')}>
+                  Kilometers
+                </MenuItem>
+                <MenuItem onSelect={() => changeType('m')}>Meters</MenuItem>
+                <MenuItem onSelect={() => changeType('cm')}>
+                  Centimeters
+                </MenuItem>
+                <MenuItem onSelect={() => changeType('miles')}>Miles</MenuItem>
+                <MenuItem onSelect={() => changeType('yards')}>Yards</MenuItem>
+                <MenuItem onSelect={() => changeType('inches')}>
+                  Inches
+                </MenuItem>
+              </MenuList>
+            </MenuList>
           </div>
           <div
             css={{
