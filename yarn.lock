@@ -10719,6 +10719,15 @@
     "@viselect/vanilla" "^3.1.0"
     copy-to-clipboard "^3.3.2"
 
+"@udecode/plate-selection@18.14.3":
+  version "18.14.3"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-selection/-/plate-selection-18.14.3.tgz#0e02e0b53035522bb07b1fc51115f846f3de1ace"
+  integrity sha512-bOiyqoVDqqkEvkoFK/Xjd1gBtdslKgH7nCk+5mozbudZfKXD1wyqW91yntSHLkMrWBd81+kBfaBDhocrOld6Ug==
+  dependencies:
+    "@udecode/plate-core" "18.13.0"
+    "@viselect/vanilla" "^3.1.0"
+    copy-to-clipboard "^3.3.2"
+
 "@udecode/plate-serializer-csv@18.13.0":
   version "18.13.0"
   resolved "https://registry.yarnpkg.com/@udecode/plate-serializer-csv/-/plate-serializer-csv-18.13.0.tgz#7704636c9d0b26357e9813733332346d8c63c8dd"
@@ -26818,10 +26827,10 @@ react-dnd-html5-backend@15.1.3:
   dependencies:
     dnd-core "15.1.2"
 
-react-dnd-preview@7.1.1:
-  version "7.1.1"
-  resolved "https://registry.yarnpkg.com/react-dnd-preview/-/react-dnd-preview-7.1.1.tgz#2d9316c670f623b4ed2c1a977bf10520671b3265"
-  integrity sha512-MFEiNF2YpI7MZOUt2ZyuO3eRZn5vPP0MfKGS43JDj1KzHXWgW3Z2iuOqR7Vxk46OmP0uSFU1OV+0jDyhhiEo5A==
+react-dnd-preview@8.0.0:
+  version "8.0.0"
+  resolved "https://registry.yarnpkg.com/react-dnd-preview/-/react-dnd-preview-8.0.0.tgz#5b90b1c934e3087e357f0c00714f9ea8429a20ac"
+  integrity sha512-pKDpJxaGya00tqPqswGHN6d1lmXe26gGkiXSb9xsDGEXMS+efjz4YAid9tKyaKNWJMU8hJOcUmJWTQpdi22P2g==
 
 react-dnd-test-backend@15.1.2:
   version "15.1.2"
