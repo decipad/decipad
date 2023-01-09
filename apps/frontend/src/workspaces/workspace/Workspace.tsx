@@ -31,6 +31,7 @@ import { useIntercom } from 'react-use-intercom';
 import { loadNotebooks } from '../../App';
 import {
   useCreateNotebookMutation,
+  useCreateRoleMutation,
   useCreateSectionMutation,
   useCreateWorkspaceMutation,
   useDeleteNotebookMutation,
@@ -39,6 +40,7 @@ import {
   useDuplicateNotebookMutation,
   useGetWorkspacesQuery,
   useImportNotebookMutation,
+  useInviteWorkspaceMutation,
   useRenameWorkspaceMutation,
   useSetUsernameMutation,
   useUnarchiveNotebookMutation,
@@ -288,12 +290,31 @@ const Workspace: FC = () => {
     </Frame>
   );
 
+  const createRole = useCreateRoleMutation()[1];
+  const inviteToWorkspace = useInviteWorkspaceMutation()[1];
+
   const topBarWrapper = (
     <Frame Heading="h1" title={null} suspenseFallback={<TopbarPlaceholder />}>
       <Topbar
         onCreateNotebook={handleCreateNotebook}
         onPointerEnter={loadNotebooks}
       />
+      <button
+        onClick={() => {
+          createRole({ role: { name: 'Co-worker', workspaceId } }).then((r) => {
+            if (r.error) {
+              throw r.error;
+            }
+            inviteToWorkspace({
+              roleId: r.data?.createRole.id,
+              permission: 'WRITE',
+              userId: '7fjMZX0LqcPksOia5uQXF',
+            });
+          });
+        }}
+      >
+        Invite user
+      </button>
     </Frame>
   );
 

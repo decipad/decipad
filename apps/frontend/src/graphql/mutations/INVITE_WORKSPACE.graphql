@@ -1,0 +1,9 @@
+mutation InviteWorkspace(
+  $roleId: ID!
+  $userId: ID!
+  $permission: PermissionType!
+) {
+  inviteUserToRole(roleId: $roleId, userId: $userId, permission: $permission) {
+    id
+  }
+}

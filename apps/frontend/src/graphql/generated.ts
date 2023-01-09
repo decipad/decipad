@@ -763,6 +763,13 @@ export type CreateNotebookMutationVariables = Exact<{
 
 export type CreateNotebookMutation = { __typename?: 'Mutation', createPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, isPublic?: boolean | null, initialState?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string, email?: string | null } }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, data?: string | null, version?: string | null }>, section?: { __typename?: 'Section', id: string, name: string } | null } };
 
+export type CreateRoleMutationVariables = Exact<{
+  role?: InputMaybe<RoleInput>;
+}>;
+
+
+export type CreateRoleMutation = { __typename?: 'Mutation', createRole: { __typename?: 'Role', id: string, name: string, createdAt?: any | null, workspace: { __typename?: 'Workspace', id: string }, users: Array<{ __typename?: 'User', id: string, name: string }> } };
+
 export type CreateSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID'];
   name: Scalars['String'];
@@ -832,6 +839,15 @@ export type ImportNotebookMutationVariables = Exact<{
 
 
 export type ImportNotebookMutation = { __typename?: 'Mutation', importPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, isPublic?: boolean | null, initialState?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string, email?: string | null } }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, data?: string | null, version?: string | null }>, section?: { __typename?: 'Section', id: string, name: string } | null } };
+
+export type InviteWorkspaceMutationVariables = Exact<{
+  roleId: Scalars['ID'];
+  userId: Scalars['ID'];
+  permission: PermissionType;
+}>;
+
+
+export type InviteWorkspaceMutation = { __typename?: 'Mutation', inviteUserToRole: Array<{ __typename?: 'RoleInvitation', id: string }> };
 
 export type RenameNotebookMutationVariables = Exact<{
   id: Scalars['ID'];
@@ -1071,6 +1087,26 @@ ${WorkspaceNotebookFragmentDoc}`;
 export function useCreateNotebookMutation() {
   return Urql.useMutation<CreateNotebookMutation, CreateNotebookMutationVariables>(CreateNotebookDocument);
 };
+export const CreateRoleDocument = gql`
+    mutation CreateRole($role: RoleInput) {
+  createRole(role: $role) {
+    id
+    name
+    workspace {
+      id
+    }
+    users {
+      id
+      name
+    }
+    createdAt
+  }
+}
+    `;
+
+export function useCreateRoleMutation() {
+  return Urql.useMutation<CreateRoleMutation, CreateRoleMutationVariables>(CreateRoleDocument);
+};
 export const CreateSectionDocument = gql`
     mutation CreateSection($workspaceId: ID!, $name: String!, $color: String!) {
   addSectionToWorkspace(
@@ -1174,6 +1210,17 @@ ${WorkspaceNotebookFragmentDoc}`;
 
 export function useImportNotebookMutation() {
   return Urql.useMutation<ImportNotebookMutation, ImportNotebookMutationVariables>(ImportNotebookDocument);
+};
+export const InviteWorkspaceDocument = gql`
+    mutation InviteWorkspace($roleId: ID!, $userId: ID!, $permission: PermissionType!) {
+  inviteUserToRole(roleId: $roleId, userId: $userId, permission: $permission) {
+    id
+  }
+}
+    `;
+
+export function useInviteWorkspaceMutation() {
+  return Urql.useMutation<InviteWorkspaceMutation, InviteWorkspaceMutationVariables>(InviteWorkspaceDocument);
 };
 export const RenameNotebookDocument = gql`
     mutation RenameNotebook($id: ID!, $name: String!) {
