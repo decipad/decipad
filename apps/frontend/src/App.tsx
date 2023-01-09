@@ -13,7 +13,6 @@ import { useIntercom } from 'react-use-intercom';
 import { ErrorPage, LazyRoute, RequireSession, RouteEvents } from './meta';
 import { Onboard } from './Onboard/Onboard';
 import { RequireOnboard } from './Onboard/RequireOnboard';
-import { useIsOnboarded } from './Onboard/useIsOnboarded';
 import { NotebookRedirect, WorkspaceRedirect } from './url-compat';
 
 export const loadWorkspaces = () =>
@@ -29,7 +28,6 @@ const Playground = lazy(loadPlayground);
 export const App: FC = () => {
   const { show } = useIntercom();
   const session = useSession();
-  const isOnboarded = useIsOnboarded();
 
   return (
     <>
@@ -74,18 +72,17 @@ export const App: FC = () => {
             </RouteEvents>
           }
         />
-        {!isOnboarded && (
-          <Route
-            path={`${onboard.template}/*`}
-            element={
-              <RequireSession>
-                <LazyRoute>
-                  <Onboard />
-                </LazyRoute>
-              </RequireSession>
-            }
-          />
-        )}
+
+        <Route
+          path={`${onboard.template}/*`}
+          element={
+            <RequireSession>
+              <LazyRoute>
+                <Onboard />
+              </LazyRoute>
+            </RequireSession>
+          }
+        />
         <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
       </Routes>
 

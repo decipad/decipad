@@ -22,6 +22,7 @@ import {
   useSetUsernameMutation,
   useUserQuery,
 } from '../graphql';
+import { useIsOnboarded } from './useIsOnboarded';
 
 export const Onboard = () => {
   const navigate = useNavigate();
@@ -49,6 +50,11 @@ export const Onboard = () => {
   const previous = useCallback(() => {
     navigate(onboard({}).step({ step: Number(step) - 1 }).$);
   }, [navigate, step]);
+
+  const isOnboarded = useIsOnboarded();
+  if (isOnboarded) {
+    return <Navigate replace to="/" />;
+  }
 
   return (
     <Routes>
