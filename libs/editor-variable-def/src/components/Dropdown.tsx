@@ -25,7 +25,7 @@ import { formatResultPreview } from '@decipad/format';
 import { Table } from 'libs/ui/src/icons';
 import { concat, of, combineLatestWith, map, distinctUntilChanged } from 'rxjs';
 import { dequal } from 'dequal';
-import { Result, SerializedType } from '@decipad/computer';
+import { Result } from '@decipad/computer';
 import { ClientEventsContext } from '@decipad/client-events';
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
@@ -185,7 +185,14 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         setDropdownOpen(false);
       }
     },
-    [changeOptions, selected, elementChangeColumn, element.selectedColumn, userEvents, readOnly]
+    [
+      changeOptions,
+      selected,
+      elementChangeColumn,
+      element.selectedColumn,
+      userEvents,
+      readOnly,
+    ]
   );
 
   const otherItems = useMemo(() => {
