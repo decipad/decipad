@@ -1,0 +1,14 @@
+mutation CreateRole($role: RoleInput) {
+  createRole(role: $role) {
+    id
+    name
+    workspace {
+      id
+    }
+    users {
+      id
+      name
+    }
+    createdAt
+  }
+}
