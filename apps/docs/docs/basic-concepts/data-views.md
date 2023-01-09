@@ -13,9 +13,9 @@ Data Views summarize full tables and help you find and present insights by group
 
 ![Data Views Demo](./img/DataViews.gif)
 
-Table Views are summaries of your data tables and are always up-to-date since they reflect all changes made to their source tables.
+Data Views are summaries of your data tables and are always up-to-date since they reflect all changes made to their source tables.
 
-- To **add a data view to a table**, click the `Create view` button on the top-right of your [table](/docs/quick-start/tables). <br></br> A new table view will be added and connected to your original table on the next line.
+- To **add a data view to a table**, click the `Create view` button on the top-right of your [table](/docs/quick-start/tables). <br></br> A new data view will be added and connected to your original table on the next line.
 
 Alternatively, to **add an empty data view**, click the `+` button next to an empty line, and select `Data View` from the menu. Once placed, select a source table from the menu.
 
