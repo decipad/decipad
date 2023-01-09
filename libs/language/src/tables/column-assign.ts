@@ -30,7 +30,7 @@ export const inferColumnAssign = async (
     return t.impossible(InferError.duplicateTableColumn(columnName));
   }
 
-  const newColumnAtParentIndex = getDefined(table.columnNames).length
+  const newColumnAtParentIndex = getDefined(table.columnNames).length;
 
   const newColumn = await inferTableColumn(ctx, {
     columnAst: assign,
@@ -42,12 +42,7 @@ export const inferColumnAssign = async (
     return newColumn;
   }
 
-  return t.column(
-    newColumn,
-    'unknown',
-    tableName,
-    newColumnAtParentIndex
-  );
+  return t.column(newColumn, 'unknown', tableName, newColumnAtParentIndex);
 };
 
 export async function evaluateColumnAssign(
@@ -73,5 +68,7 @@ export async function evaluateColumnAssign(
 
   realm.stack.setNamespaced([tableName, columnName], newColumn, 'function');
 
-  return getDefined(realm.stack.getNamespaced([tableName, columnName], 'function'));
+  return getDefined(
+    realm.stack.getNamespaced([tableName, columnName], 'function')
+  );
 }

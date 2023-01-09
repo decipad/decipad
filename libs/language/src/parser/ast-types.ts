@@ -406,6 +406,7 @@ export const nodeTypes: Record<Node['type'], true> = {
   noop: true,
   directive: true,
   def: true,
+  tabledef: true,
   tablepartialdef: true,
   catdef: true,
   ref: true,
