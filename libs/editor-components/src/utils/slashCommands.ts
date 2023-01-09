@@ -76,7 +76,7 @@ export const execute = ({
       insertDropdownBelow(editor, path);
       break;
     case 'structured_in':
-      insertStructuredInput(editor, path);
+      insertStructuredInput(editor, path, getAvailableIdentifier);
       break;
     case 'table':
       insertTableBelow(editor, path, getAvailableIdentifier);

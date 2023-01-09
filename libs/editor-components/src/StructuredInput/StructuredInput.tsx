@@ -2,7 +2,13 @@ import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
 import { ELEMENT_STRUCTURED_IN, PlateComponent } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
-import { brand500, CodeResult, DraggableBlock } from '@decipad/ui';
+import {
+  CodeResult,
+  cssVar,
+  DraggableBlock,
+  StructuredInputLines,
+} from '@decipad/ui';
+import { variableNameContainerStyles } from 'libs/ui/src/organisms/CodeLineStructured/styles';
 import { Children, createContext } from 'react';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
 
@@ -29,80 +35,65 @@ export const StructuredInput: PlateComponent = ({
 
   return (
     <DraggableBlock blockKind="codeLine">
-      <div
-        {...attributes}
-        id={element.id}
-        css={{
-          borderTop: '1px solid #dadada',
-          borderBottom: '1px solid #dadada',
-          display: 'flex',
-          height: 36,
-        }}
-      >
+      <StructuredInputLines>
         <div
+          {...attributes}
+          id={element.id}
           css={{
-            minWidth: '64px',
-            margin: '4px',
-            backgroundColor: brand500.rgb,
-            borderRadius: '8px',
-            color: '#323232',
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingLeft: '6px',
-            paddingRight: '6px',
+            height: 36,
           }}
         >
           <VarResultContext.Provider value={lineResult}>
-            <div>{childrenArray[0]}</div>
+            <code css={variableNameContainerStyles}>{childrenArray[0]}</code>
           </VarResultContext.Provider>
-        </div>
-        <div
-          css={{
-            minWidth: '96px',
-            borderLeft: '1px solid #dadada',
-            borderRight: '1px solid #dadada',
-            padding: '4px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'end',
-          }}
-        >
-          <div>{childrenArray[1]}</div>
-        </div>
-        <div
-          css={{
-            minWidth: '64px',
-            padding: '4px',
-            display: 'flex',
-            alignItems: 'center',
-            borderRight: '1px solid #dadada',
-          }}
-        >
-          {childrenArray[2]}
-        </div>
-        <div
-          css={{
-            width: '100%',
-            display: 'flex',
-            justifyContent: 'end',
-            marginRight: '16px',
-          }}
-          contentEditable={false}
-        >
           <div
             css={{
-              minWidth: '32px',
+              minWidth: '96px',
+              borderRight: `1px solid ${cssVar('borderColor')}`,
+              borderLeft: `1px solid ${cssVar('borderColor')}`,
+              padding: '4px',
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'end',
             }}
           >
-            {lineResult?.result && (
-              <CodeResult variant="inline" {...lineResult.result} />
-            )}
+            <div>{childrenArray[1]}</div>
+          </div>
+          <div
+            css={{
+              minWidth: '64px',
+              padding: '4px',
+              display: 'flex',
+              alignItems: 'center',
+              borderRight: `1px solid ${cssVar('borderColor')}`,
+            }}
+          >
+            {childrenArray[2]}
+          </div>
+          <div
+            css={{
+              width: '100%',
+              display: 'flex',
+              justifyContent: 'end',
+              marginRight: '16px',
+            }}
+            contentEditable={false}
+          >
+            <div
+              css={{
+                minWidth: '32px',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              {lineResult?.result && (
+                <CodeResult variant="inline" {...lineResult.result} />
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </StructuredInputLines>
     </DraggableBlock>
   );
 };

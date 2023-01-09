@@ -1,3 +1,4 @@
+import { Computer } from '@decipad/computer';
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_IMAGE,
@@ -10,6 +11,7 @@ import {
   MyElement,
   ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_IN_CHILD,
+  ELEMENT_CODE_LINE_V2_VARNAME,
 } from '@decipad/editor-types';
 import {
   getEndPoint,
@@ -137,7 +139,11 @@ export const insertBlockOfTypeBelow = (
   );
 };
 
-export const insertStructuredInput = (editor: MyEditor, path: Path): void => {
+export const insertStructuredInput = (
+  editor: MyEditor,
+  path: Path,
+  getAvailableIdentifier: Computer['getAvailableIdentifier']
+): void => {
   insertNodes<TElement>(
     editor,
     {
@@ -145,9 +151,9 @@ export const insertStructuredInput = (editor: MyEditor, path: Path): void => {
       type: ELEMENT_STRUCTURED_IN,
       children: [
         {
-          type: ELEMENT_STRUCTURED_IN_CHILD,
+          type: ELEMENT_CODE_LINE_V2_VARNAME,
           id: nanoid(),
-          children: [{ text: '' }],
+          children: [{ text: getAvailableIdentifier('Name', 1) }],
         },
         {
           type: ELEMENT_STRUCTURED_IN_CHILD,
