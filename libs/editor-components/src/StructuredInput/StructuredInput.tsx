@@ -11,7 +11,7 @@ import {
 import { assertElementType } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import {
-    brand500,
+  brand500,
   CodeResult,
   cssVar,
   DraggableBlock,
@@ -21,7 +21,7 @@ import {
   TriggerMenuItem,
 } from '@decipad/ui';
 import { findNodePath, insertText, setNodes } from '@udecode/plate';
-import { DollarCircle, Number } from 'libs/ui/src/icons';
+import { Caret, DollarCircle, Number } from 'libs/ui/src/icons';
 import { variableNameContainerStyles } from 'libs/ui/src/organisms/CodeLineStructured/styles';
 import { Children, createContext, useCallback, useState } from 'react';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
@@ -115,15 +115,25 @@ export const StructuredInput: PlateComponent = ({
                   css={{
                     minWidth: '100%',
                     height: '100%',
-                    backgroundColor: brand500.rgb,
                     borderRadius: '16px',
                     display: 'flex',
                     justifyContent: 'center',
-                    padding: "4px",
+                    padding: '4px',
                     alignItems: 'center',
                   }}
                 >
+                  {element.children[2].children[0].text.length === 0 && '-'}
                   {childrenArray[2]}
+                  <div
+                    css={{
+                      width: 24,
+                      height: 24,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Caret variant="down" />
+                  </div>
                 </div>
               }
             >
