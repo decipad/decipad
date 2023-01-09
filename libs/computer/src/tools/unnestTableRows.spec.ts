@@ -33,7 +33,7 @@ it('unnests table rows', () => {
             "kind": "number",
             "unit": null,
           },
-          "value": Fraction(1),
+          "value": DeciNumber(1),
         },
       },
       Object {
@@ -52,7 +52,7 @@ it('unnests table rows', () => {
             "kind": "number",
             "unit": null,
           },
-          "value": Fraction(2),
+          "value": DeciNumber(2),
         },
       },
     ]

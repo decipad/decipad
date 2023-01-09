@@ -2,7 +2,6 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import isoFetch from 'isomorphic-fetch';
 import parseDataUrl from 'data-urls';
-import DeciNumber from '@decipad/number';
 /* eslint-enable import/no-extraneous-dependencies */
 import { DateValue } from './src/value/Value';
 import { stringifyDate } from './src/date';
@@ -53,11 +52,6 @@ expect.addSnapshotSerializer({
       return `ErrSpec:${errType}(${errDataString})`;
     }
   },
-});
-
-expect.addSnapshotSerializer({
-  test: (v) => v instanceof DeciNumber,
-  print: (f) => `DeciNumber(${f.toString()})`,
 });
 
 function fetch(resource, init) {

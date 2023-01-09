@@ -320,7 +320,7 @@ export class DeciNumber {
 
   toString(decimalPlaces?: number): string {
     if (isUndefined(this)) {
-      return 'undefined';
+      return '?';
     }
     if (isInfinite(this)) {
       return `${this.s < 0 ? '-' : ''}∞`;

@@ -483,7 +483,7 @@ it('can list tables and columns', async () => {
             "kind": "column",
           },
           "value": Array [
-            Fraction(1),
+            DeciNumber(1),
           ],
         },
         "tableName": "table",

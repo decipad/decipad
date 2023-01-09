@@ -57,7 +57,7 @@ it('formats cell value according to the column type', () => {
           },
         ],
       },
-      'text'
+      'invalid text'
     )
-  ).toBe('0 bananas');
+  ).toBe('? bananas');
 });
