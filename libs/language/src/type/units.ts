@@ -178,7 +178,7 @@ export const simplifyUnits = (units: Unit[]): Unit[] =>
         return [...units, unit];
       }
     }, [])
-    .filter((unit) => unit.exp.compare(ZERO) !== 0) as Unit[];
+    .filter((unit) => N(unit.exp).compare(ZERO) !== 0) as Unit[];
 
 export const normalizeUnitName = (unit: Unit): Unit => {
   const symbolUnit = getUnitByName(unit.unit);

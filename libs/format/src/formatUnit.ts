@@ -176,7 +176,7 @@ const stringifyUnit = (
     });
   }
 
-  const { exp } = unit;
+  const exp = N(unit.exp);
 
   if (!exp.equals(ONE)) {
     const strExp = isInteger(exp)
