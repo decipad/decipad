@@ -322,7 +322,7 @@ describe('tables', () => {
             Col1: prop(r('MissingVar'), 'nosuchprop'),
           })
         )
-      ).errorCause?.spec.errType
+      ).columnTypes?.[0].errorCause?.spec.errType
     ).toBe('expected-but-got');
   });
 

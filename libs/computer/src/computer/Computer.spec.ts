@@ -418,6 +418,26 @@ it('regression: can describe tables correctly', async () => {
   `);
 });
 
+it('regression: can describe partially good tables', async () => {
+  const res = await computeOnTestComputer({
+    program: getIdentifiedBlocks(
+      `Table = {}`,
+      `Table.One = 1 + "a"`,
+      `Table.Two = ["c", "d"]`
+    ),
+  });
+
+  await timeout(100);
+
+  expect(res).toMatchInlineSnapshot(`
+    Array [
+      "block-0 -> [[\\"c\\",\\"d\\"]]",
+      "block-1 -> The function + cannot be called with (number, string)",
+      "block-2 -> [\\"c\\",\\"d\\"]",
+    ]
+  `);
+});
+
 it('getBlockIdResult$', async () => {
   computer.pushCompute({
     program: getIdentifiedBlocks('123'),

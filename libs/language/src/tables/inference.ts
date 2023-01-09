@@ -23,20 +23,17 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
     return ret;
   }
 
-  return pushStackAndPrevious(ctx, async () => {
+  const tableType = pushStackAndPrevious(ctx, async () => {
     ctx.stack.createNamespace(tableName, 'function');
 
     for (const tableItem of table.args.slice(1)) {
       if (tableItem.type === 'table-column') {
         // eslint-disable-next-line no-await-in-loop
-        const type = await inferTableColumn(ctx, {
+        await inferTableColumn(ctx, {
           tableName,
           columnAst: tableItem,
           columnName: getIdentifierString(tableItem.args[0]),
         });
-
-        // Bail on error
-        if (type.errorCause) return type;
       } else {
         throw new Error('panic: unreachable');
       }
@@ -44,6 +41,8 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
 
     return getDefined(ctx.stack.get(tableName, 'function'));
   });
+
+  return tableType;
 };
 
 export async function inferTableColumn(

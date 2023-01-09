@@ -533,16 +533,6 @@ describe('Tables', () => {
         [F(1), F(3), F(3), F(3), F(6), F(3), F(0)],
       ],
     });
-
-    await expect(
-      runCode(`
-        Table = {
-          Index = [1,2,3]
-          CannotAccessNextCol = NotYet + 1 meter
-          NotYet = [1, 2, 3]
-        }
-      `)
-    ).rejects.not.toBeNull();
   });
 
   it('can have multidimensional columns', async () => {
@@ -706,6 +696,61 @@ describe('Tables', () => {
       Object {
         "type": number,
         "value": Fraction(15),
+      }
+    `);
+  });
+
+  it('can be partially errors', async () => {
+    expect(
+      await runCode(`
+        Table = { A = 1 meter + 1 second, B = 2 }
+      `)
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": table<A = InferError expected-unit, B = number>,
+        "value": Array [
+          Array [
+            Fraction(2),
+          ],
+          Array [
+            Fraction(2),
+          ],
+        ],
+      }
+    `);
+    expect(
+      await runCode(`
+        Table = {}
+        Table.Index = 1 meter + 1 second
+        Table.Formula = 3
+      `)
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": column<number, indexed by Table>,
+        "value": Array [
+          Fraction(3),
+        ],
+      }
+    `);
+
+    expect(
+      await runCode(`
+        Table = {}
+        Table.Index = 1 meter + 1 second
+        Table.Formula = 3
+        Table
+      `)
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": table<Index = InferError expected-unit, Formula = number>,
+        "value": Array [
+          Array [
+            Fraction(2),
+          ],
+          Array [
+            Fraction(3),
+          ],
+        ],
       }
     `);
   });
