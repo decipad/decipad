@@ -66,78 +66,77 @@ export const StructuredInput: PlateComponent = ({
   );
 
   return (
-    <DraggableBlock blockKind="codeLine">
-      <StructuredInputLines>
+    <StructuredInputLines>
+      <div
+        {...attributes}
+        id={element.id}
+        css={{
+          display: 'flex',
+          height: 36,
+        }}
+      >
+        <VarResultContext.Provider value={lineResult}>
+          <code css={variableNameContainerStyles}>{childrenArray[0]}</code>
+        </VarResultContext.Provider>
         <div
-          {...attributes}
-          id={element.id}
           css={{
+            minWidth: '96px',
+            borderRight: `1px solid ${cssVar('borderColor')}`,
+            borderLeft: `1px solid ${cssVar('borderColor')}`,
+            padding: '4px',
             display: 'flex',
-            height: 36,
+            alignItems: 'center',
+            justifyContent: 'end',
           }}
         >
-          <VarResultContext.Provider value={lineResult}>
-            <code css={variableNameContainerStyles}>{childrenArray[0]}</code>
-          </VarResultContext.Provider>
-          <div
-            css={{
-              minWidth: '96px',
-              borderRight: `1px solid ${cssVar('borderColor')}`,
-              borderLeft: `1px solid ${cssVar('borderColor')}`,
-              padding: '4px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'end',
-            }}
-          >
-            <div>{childrenArray[1]}</div>
-          </div>
-          <div
-            css={{
-              minWidth: '64px',
-              padding: '6px',
-              display: 'flex',
-              alignItems: 'center',
-              borderRight: `1px solid ${cssVar('borderColor')}`,
-            }}
-            contentEditable={false}
-          >
-            <MenuList
-              root
-              dropdown
-              open={open}
-              onChangeOpen={setOpen}
-              trigger={
+          <div>{childrenArray[1]}</div>
+        </div>
+        <div
+          css={{
+            minWidth: '64px',
+            padding: '6px',
+            display: 'flex',
+            alignItems: 'center',
+            borderRight: `1px solid ${cssVar('borderColor')}`,
+          }}
+          contentEditable={false}
+        >
+          <MenuList
+            root
+            dropdown
+            open={open}
+            onChangeOpen={setOpen}
+            trigger={
+              <div
+                css={{
+                  minWidth: '100%',
+                  height: '100%',
+                  borderRadius: '16px',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  padding: '4px',
+                  alignItems: 'center',
+                }}
+              >
+                {element.children[2].children[0].text.length === 0 && '-'}
+                {childrenArray[2]}
                 <div
                   css={{
-                    minWidth: '100%',
-                    height: '100%',
-                    borderRadius: '16px',
+                    width: 24,
+                    height: 24,
                     display: 'flex',
-                    justifyContent: 'center',
-                    padding: '4px',
                     alignItems: 'center',
                   }}
                 >
-                  {element.children[2].children[0].text.length === 0 && '-'}
-                  {childrenArray[2]}
-                  <div
-                    css={{
-                      width: 24,
-                      height: 24,
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Caret variant="down" />
-                  </div>
+                  <Caret variant="down" />
                 </div>
-              }
-            >
-              <MenuItem icon={<Number />} onSelect={() => changeType('')}>
-                Number
-              </MenuItem>
-              {/*
+              </div>
+            }
+          >
+            <MenuItem icon={<Number />} onSelect={() => changeType('')}>
+              Number
+            </MenuItem>
+            {/*
               <MenuList
                 itemTrigger={
                   <TriggerMenuItem icon={<DollarCircle />}>
@@ -152,49 +151,42 @@ export const StructuredInput: PlateComponent = ({
                 ))}
               </MenuList>
                  */}
-              <MenuList
-                itemTrigger={
-                  <TriggerMenuItem icon={<Number />}>Distance</TriggerMenuItem>
-                }
-              >
-                <MenuItem onSelect={() => changeType('km')}>
-                  Kilometers
-                </MenuItem>
-                <MenuItem onSelect={() => changeType('m')}>Meters</MenuItem>
-                <MenuItem onSelect={() => changeType('cm')}>
-                  Centimeters
-                </MenuItem>
-                <MenuItem onSelect={() => changeType('miles')}>Miles</MenuItem>
-                <MenuItem onSelect={() => changeType('yards')}>Yards</MenuItem>
-                <MenuItem onSelect={() => changeType('inches')}>
-                  Inches
-                </MenuItem>
-              </MenuList>
+            <MenuList
+              itemTrigger={
+                <TriggerMenuItem icon={<Number />}>Distance</TriggerMenuItem>
+              }
+            >
+              <MenuItem onSelect={() => changeType('km')}>Kilometers</MenuItem>
+              <MenuItem onSelect={() => changeType('m')}>Meters</MenuItem>
+              <MenuItem onSelect={() => changeType('cm')}>Centimeters</MenuItem>
+              <MenuItem onSelect={() => changeType('miles')}>Miles</MenuItem>
+              <MenuItem onSelect={() => changeType('yards')}>Yards</MenuItem>
+              <MenuItem onSelect={() => changeType('inches')}>Inches</MenuItem>
             </MenuList>
-          </div>
+          </MenuList>
+        </div>
+        <div
+          css={{
+            width: '100%',
+            display: 'flex',
+            justifyContent: 'end',
+            marginRight: '16px',
+          }}
+          contentEditable={false}
+        >
           <div
             css={{
-              width: '100%',
+              minWidth: '32px',
               display: 'flex',
-              justifyContent: 'end',
-              marginRight: '16px',
+              alignItems: 'center',
             }}
-            contentEditable={false}
           >
-            <div
-              css={{
-                minWidth: '32px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              {lineResult?.result && (
-                <CodeResult variant="inline" {...lineResult.result} />
-              )}
-            </div>
+            {lineResult?.result && (
+              <CodeResult variant="inline" {...lineResult.result} />
+            )}
           </div>
         </div>
-      </StructuredInputLines>
-    </DraggableBlock>
+      </div>
+    </StructuredInputLines>
   );
 };

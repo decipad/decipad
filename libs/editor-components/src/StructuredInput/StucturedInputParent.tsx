@@ -4,6 +4,9 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
+import { useComputer } from '@decipad/react-contexts';
+import { useTurnIntoProps } from '../utils';
+import { DraggableBlock } from '../block-management';
 
 export const StructuredInputParent: PlateComponent = ({
   attributes,
@@ -17,7 +20,9 @@ export const StructuredInputParent: PlateComponent = ({
 
   return (
     <div {...attributes} css={{ display: 'flex', flexDirection: 'column' }}>
-      {children}
+      <DraggableBlock element={element} blockKind="codeLine">
+        {children}
+      </DraggableBlock>
     </div>
   );
 };
