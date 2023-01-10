@@ -35,6 +35,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
 import { NewElementLine } from '@decipad/ui/src/atoms/NewElementLine/NewElementLine';
+import { getExprRef } from '@decipad/computer';
 import {
   addRowFromCell,
   useCellType,
@@ -60,14 +61,11 @@ export const TableCell: PlateComponent = ({
 
   const [, dropTarget] = useDropColumn(editor, element!);
   const direction = useColumnDropDirection(editor, element!);
-  const hoveredRowId = useTableStore().get.hoveredRowId();
-  const setHoveredRowId = useTableStore().set.hoveredRowId();
   const hoveredRowBottomId = useTableStore().get.hoveredRowBottomId();
   const setHoveredRowBottomId = useTableStore().set.hoveredRowBottomId();
   const table = useElement(ELEMENT_TABLE);
   const row = useElement<TableRowElement>(ELEMENT_TR);
 
-  const isRowHovered = hoveredRowId === row.id;
   const isLastRow = table.children[table.children.length - 1] === row;
   const isLastRowHovered = hoveredRowBottomId === row.id && isLastRow;
 
@@ -156,26 +154,14 @@ export const TableCell: PlateComponent = ({
     assertElementType(dropdown, ELEMENT_VARIABLE_DEF);
     if (dropdown.variant !== 'dropdown') return [];
 
-    return dropdown.children[1].options;
-  }, [cellType, editor.children]);
+    return dropdown.children[1].options.map((o) => ({
+      ...o,
+      focused: nodeText === getExprRef(o.id),
+    }));
+  }, [cellType, editor.children, nodeText]);
 
   const DropLine = (
     <>
-      {!dropLine && (
-        <NewElementLine
-          onMouseEnter={() => setHoveredRowId(row.id)}
-          onMouseLeave={() => setHoveredRowId(null)}
-          onClick={() => setHoveredRowId(null)}
-          onAdd={() =>
-            addRowFromCell(editor, {
-              cellElement: element as TableCellElement,
-            })
-          }
-          show={isRowHovered}
-          isTable
-        />
-      )}
-
       {!dropLine && isLastRow && (
         <NewElementLine
           onMouseEnter={() => {
@@ -212,7 +198,7 @@ export const TableCell: PlateComponent = ({
     // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
     return (
       <FormulaTableData
-        result={<CodeResult {...formulaResult} />}
+        result={<CodeResult {...formulaResult} element={element} />}
         resultType={formulaResult.type.kind}
         {...attributes}
         selected={selected}
@@ -245,6 +231,7 @@ export const TableCell: PlateComponent = ({
         dropdownOptions,
         dropdownResult,
       }}
+      element={element}
     >
       {children}
     </TableData>

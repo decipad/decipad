@@ -1,4 +1,4 @@
-import Fraction from '@decipad/fraction';
+import DeciNumber from '@decipad/number';
 import { Time } from '..';
 
 export interface Pos {
@@ -86,7 +86,7 @@ export type Identifier =
 
 export type NumberFormat = undefined | 'percentage';
 type LitArgs =
-  | ['number', Fraction, NumberFormat?]
+  | ['number', DeciNumber, NumberFormat?]
   | ['boolean', boolean]
   | ['string', string];
 
@@ -398,3 +398,43 @@ export interface TypeToNode {
   tiered: Tiered;
   'tiered-def': TieredDef;
 }
+
+export const nodeTypes: Record<Node['type'], true> = {
+  noop: true,
+  directive: true,
+  def: true,
+  tablepartialdef: true,
+  catdef: true,
+  ref: true,
+  externalref: true,
+  'generic-identifier': true,
+  funcref: true,
+  funcdef: true,
+  coldef: true,
+  literal: true,
+  'argument-list': true,
+  'function-call': true,
+  range: true,
+  sequence: true,
+  date: true,
+  'column-items': true,
+  column: true,
+  'generic-list': true,
+  'table-column': true,
+  'table-spread': true,
+  table: true,
+  'property-access': true,
+  'table-column-assign': true,
+  'matrix-ref': true,
+  'matrix-assign': true,
+  'matrix-matchers': true,
+  categories: true,
+  assign: true,
+  'argument-names': true,
+  'function-definition': true,
+  block: true,
+  match: true,
+  matchdef: true,
+  tiered: true,
+  'tiered-def': true,
+};
