@@ -1,4 +1,4 @@
-import { inferExpression, inferStatement, makeContext } from '../infer';
+import { inferStatement, makeContext } from '../infer';
 import { build as t } from '../type';
 import { c, col, l, r, tableColAssign } from '../utils';
 import { typeSnapshotSerializer } from '../testUtils';
