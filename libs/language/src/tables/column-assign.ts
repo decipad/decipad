@@ -4,9 +4,10 @@ import { Context } from '../infer';
 import { build as t, InferError } from '../type';
 import { getDefined, getIdentifierString, getInstanceof } from '../utils';
 import { Realm } from '../interpreter';
-import { Table, Value } from '../value';
+import { Table, UnknownValue, Value } from '../value';
 import { inferTableColumn } from './inference';
 import { evaluateTableColumn } from './evaluate';
+import { shouldEvaluate } from './shouldEvaluate';
 
 export const inferColumnAssign = async (
   ctx: Context,
@@ -53,6 +54,10 @@ export async function evaluateColumnAssign(
 
   const tableName = getIdentifierString(tableNameAst);
   const columnName = getIdentifierString(tableColAst);
+
+  if (!shouldEvaluate(realm, tableName, columnName)) {
+    return UnknownValue;
+  }
 
   const table = getInstanceof(getDefined(realm.stack.get(tableName)), Table);
 

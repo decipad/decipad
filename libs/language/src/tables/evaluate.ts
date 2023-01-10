@@ -11,6 +11,7 @@ import {
 } from '../utils';
 import { Realm, evaluate } from '../interpreter';
 import { coerceTableColumnIndices } from './dimensionCoersion';
+import { shouldEvaluate } from './shouldEvaluate';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -104,6 +105,12 @@ export const evaluateTable = async (
       if (item.type === 'table-column') {
         const [def, column] = item.args;
         const colName = getIdentifierString(def);
+
+        if (!shouldEvaluate(realm, tableName, colName)) {
+          // Avoid differing type and value
+          continue;
+        }
+
         // eslint-disable-next-line no-await-in-loop
         const columnData = await evaluateTableColumn(
           realm,

@@ -4,7 +4,7 @@ import { c, col, l, r, tableColAssign } from '../utils';
 import { typeSnapshotSerializer } from '../testUtils';
 import { evaluateColumnAssign, inferColumnAssign } from './column-assign';
 import { Realm } from '../interpreter';
-import { AST, Table } from '..';
+import { AST, parseExpressionOrThrow, Table } from '..';
 import { jsCol } from '../lazy/testUtils';
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
@@ -107,8 +107,9 @@ describe('Column assignment evaluation', () => {
   });
 
   const testColumnAssign = async (column: AST.Expression) => {
-    await inferExpression(realm.inferContext, column);
-    return evaluateColumnAssign(realm, tableColAssign('Table', 'Col2', column));
+    const colAssign = tableColAssign('Table', 'Col2', column);
+    await inferColumnAssign(realm.inferContext, colAssign);
+    return evaluateColumnAssign(realm, colAssign);
   };
   const getColNames = () =>
     (realm.stack.globalVariables.get('Table') as Table).columnNames;
@@ -135,5 +136,15 @@ describe('Column assignment evaluation', () => {
     const assigned = await testColumnAssign(columnFormulaWithPrevious);
     expect(assigned.getData().toString()).toMatchInlineSnapshot(`"3,4"`);
     expect(getColNames()).toEqual(['Col1', 'Col2']);
+  });
+
+  it('can add errors', async () => {
+    const assigned = await testColumnAssign(parseExpressionOrThrow('1m + 1s'));
+    expect(assigned).toMatchInlineSnapshot(`
+      Object {
+        "getData": [Function],
+      }
+    `);
+    expect(getColNames()).toEqual(['Col1']);
   });
 });

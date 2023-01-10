@@ -71,6 +71,10 @@ export async function inferTableColumn(
 
   linkToAST(ctx, columnAst, type);
 
+  if (type.errorCause) {
+    return type;
+  }
+
   ctx.stack.setNamespaced([tableName, columnName], type, 'function');
 
   return type;

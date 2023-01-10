@@ -1,6 +1,6 @@
 import { dequal } from 'dequal';
 
-import { AST, inferBlock, Unit } from '..';
+import { AST, inferBlock, parseExpressionOrThrow, Unit } from '..';
 import { InferError, build as t } from '../type';
 import {
   F,
@@ -17,6 +17,7 @@ import {
   prop,
   assign,
   block,
+  tableColAssign,
 } from '../utils';
 import {
   objectToMap,
@@ -26,6 +27,7 @@ import {
 
 import { inferStatement, inferExpression, inferProgram } from './index';
 import { makeContext } from './context';
+import { getDefined } from '@decipad/utils';
 
 let nilCtx = makeContext();
 const degC: Unit = {
@@ -313,17 +315,37 @@ describe('tables', () => {
     );
   });
 
-  it('Propagates errors in its items', async () => {
+  it('Errors cause the column to not be present', async () => {
     expect(
-      (
-        await inferStatement(
-          makeContext(),
-          tableDef('Table', {
-            Col1: prop(r('MissingVar'), 'nosuchprop'),
-          })
-        )
-      ).columnTypes?.[0].errorCause?.spec.errType
-    ).toBe('expected-but-got');
+      getDefined(
+        (
+          await inferStatement(
+            makeContext(),
+            tableDef('Table', {
+              Col1: prop(r('MissingVar'), 'nosuchprop'),
+            })
+          )
+        ).columnTypes
+      )[0]
+    ).toBe(undefined);
+
+    expect(
+      getDefined(
+        (
+          await inferBlock(
+            block(
+              tableDef('Table', {}),
+              tableColAssign(
+                'Table',
+                'NoColumnHere',
+                parseExpressionOrThrow('1 meter + 1 second')
+              ),
+              r('Table')
+            )
+          )
+        ).columnTypes
+      )[0]
+    ).toBe(undefined);
   });
 
   it('tracks the index through columns', async () => {

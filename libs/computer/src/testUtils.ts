@@ -1,6 +1,11 @@
 import { formatError } from '@decipad/format';
 import Fraction from '@decipad/fraction';
-import { astNode, parseBlock, parseStatementOrThrow } from '@decipad/language';
+import {
+  astNode,
+  parseBlock,
+  parseStatementOrThrow,
+  validateResult,
+} from '@decipad/language';
 import { getOnly } from '@decipad/utils';
 import { AST, prettyPrintAST } from '.';
 import {
@@ -93,6 +98,7 @@ export const simplifyInBlockResults = (results: IdentifiedResult[]) => {
     id: blockId,
     result: { type, value },
   } of results) {
+    validateResult(type, value);
     const prefix = `${blockId} -> `;
 
     if (type.kind === 'type-error') {

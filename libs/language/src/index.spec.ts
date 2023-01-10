@@ -707,11 +707,8 @@ describe('Tables', () => {
       `)
     ).toMatchInlineSnapshot(`
       Object {
-        "type": table<A = InferError expected-unit, B = number>,
+        "type": table<B = number>,
         "value": Array [
-          Array [
-            Fraction(2),
-          ],
           Array [
             Fraction(2),
           ],
@@ -742,11 +739,8 @@ describe('Tables', () => {
       `)
     ).toMatchInlineSnapshot(`
       Object {
-        "type": table<Index = InferError expected-unit, Formula = number>,
+        "type": table<Formula = number>,
         "value": Array [
-          Array [
-            Fraction(2),
-          ],
           Array [
             Fraction(3),
           ],
