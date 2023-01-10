@@ -6,7 +6,11 @@
   },
   "include": ["src", "types"],
   "references": [
-    { "path": "../../libs/utils" },
-    { "path": "../../libs/number" }
+    {
+      "path": "../../libs/utils"
+    },
+    {
+      "path": "../../libs/number"
+    }
   ]
 }

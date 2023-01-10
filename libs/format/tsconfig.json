@@ -5,8 +5,14 @@
   },
   "include": ["src"],
   "references": [
-    { "path": "../number" },
-    { "path": "../language" },
-    { "path": "../utils" }
+    {
+      "path": "../number"
+    },
+    {
+      "path": "../language"
+    },
+    {
+      "path": "../utils"
+    }
   ]
 }
