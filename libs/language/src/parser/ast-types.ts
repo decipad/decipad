@@ -319,6 +319,13 @@ export interface Block {
   end?: Pos;
 }
 
+export type GenericAssignment =
+  | Assign
+  | Table
+  | MatrixAssign
+  | FunctionDefinition
+  | TableColumnAssign;
+
 export type Expression =
   | Noop
   | FunctionCall
