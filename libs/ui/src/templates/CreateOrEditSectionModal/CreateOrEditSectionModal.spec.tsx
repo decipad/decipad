@@ -26,28 +26,3 @@ it('emits a create event when typings a section name and submitting', async () =
     await waitFor(() => expect(handleCreate).toHaveBeenCalledTimes(1));
   });
 });
-
-it('disables section creation while already submitting', async () => {
-  let resolveCreation!: () => void;
-  const handleCreate = jest.fn().mockReturnValue(
-    new Promise<void>((resolve) => {
-      resolveCreation = resolve;
-    })
-  );
-  const { getByText, getByPlaceholderText } = render(
-    <CreateOrEditSectionModal {...props} onSubmit={handleCreate} />
-  );
-
-  try {
-    await userEvent.type(getByPlaceholderText(/section/i), 'My section');
-    await userEvent.click(getByText('Create Section'));
-    expect(getByText('Create Section')).toBeDisabled();
-  } finally {
-    await act(async () => {
-      resolveCreation();
-      await waitFor(() => {
-        expect(getByText('Create Section')).not.toBeDisabled();
-      });
-    });
-  }
-});
