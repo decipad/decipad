@@ -68,6 +68,7 @@ export type {
 export * from './units';
 export {
   DEFAULT_PRECISION,
+  isAssignment,
   isExpression,
   isIdentifier,
   MAX_PRECISION,
