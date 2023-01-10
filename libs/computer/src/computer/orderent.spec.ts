@@ -1,4 +1,3 @@
-import permutations from 'just-permutations';
 import { simplifyComputeResponse, getIdentifiedBlocks } from '../testUtils';
 import { Computer } from './Computer';
 import { ComputeRequest } from '../types';
@@ -7,6 +6,36 @@ let computer: Computer;
 beforeEach(() => {
   computer = new Computer();
 });
+
+let shuffles: <T extends unknown[]>(list: T) => Iterable<T>
+beforeEach(() => {
+  // Linear congruential generator
+  let seed = 4 /* Chosen by fair dice roll. Guaranteed to be random. */
+  const m = 2**32
+  const a = 1664525
+  const c = 1013904223
+
+  const rand = (max: number) => {
+    seed = (a * seed + c) % m
+    return seed % max
+  }
+
+  // Fisher-yates shuffle
+  const shuffle = <T extends unknown[]>(list: T): T => {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = rand(i);
+      ([list[i], list[j]] = [list[j], list[i]])
+    }
+    return list
+  }
+
+  shuffles = function* threeHundredDifferentShuffles(list) {
+    for (let i = 0; i < 300; i++) {
+      shuffle(list)
+      yield list
+    }
+  }
+})
 
 const computeOnTestComputer = async (req: ComputeRequest) => {
   const res = await computer.computeRequest(req);
@@ -29,7 +58,7 @@ describe('computer is independent of block-order', () => {
   it('can sort blocks and still arrive at the same solution', async () => {
     // const program = blocks;
     // console.log(permutations(blocks).length);
-    for (const program of permutations(blocks).slice(0, 1000)) {
+    for (const program of shuffles(blocks)) {
       expect(
         // eslint-disable-next-line no-await-in-loop
         (await computeOnTestComputer({ program })).sort()
@@ -56,14 +85,19 @@ describe('computer is independent of block-order', () => {
       `T.B = ["4", "5", "6"]`,
       `T.C = A + B + HELLO`
     );
-    expect((await computeOnTestComputer({ program: blocks })).sort())
-      .toMatchInlineSnapshot(`
-      Array [
-        "block-0 -> \\"hello\\"",
-        "block-1 -> [[\\"1\\",\\"2\\",\\"3\\"],[\\"4\\",\\"5\\",\\"6\\"],[\\"14hello\\",\\"25hello\\",\\"36hello\\"]]",
-        "block-2 -> [\\"4\\",\\"5\\",\\"6\\"]",
-        "block-3 -> [\\"14hello\\",\\"25hello\\",\\"36hello\\"]",
-      ]
-    `);
+
+    for (const program of shuffles(blocks)) {
+      expect(
+        // eslint-disable-next-line no-await-in-loop
+        (await computeOnTestComputer({ program })).sort()
+      ).toMatchInlineSnapshot(`
+        Array [
+          "block-0 -> \\"hello\\"",
+          "block-1 -> [[\\"1\\",\\"2\\",\\"3\\"],[\\"4\\",\\"5\\",\\"6\\"],[\\"14hello\\",\\"25hello\\",\\"36hello\\"]]",
+          "block-2 -> [\\"4\\",\\"5\\",\\"6\\"]",
+          "block-3 -> [\\"14hello\\",\\"25hello\\",\\"36hello\\"]",
+        ]
+      `);
+    }
   });
 });
