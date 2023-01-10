@@ -23,9 +23,11 @@ import {
 import { findNodePath, insertText, setNodes } from '@udecode/plate';
 import { Caret, DollarCircle, Number } from 'libs/ui/src/icons';
 import { variableNameContainerStyles } from 'libs/ui/src/organisms/CodeLineStructured/styles';
-import { Children, useCallback, useState } from 'react';
+import { parseInt } from 'lodash';
+import { Children, useCallback, useEffect, useRef, useState } from 'react';
 import { VarResultContext } from '../CodeLine';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
+import { useStructuredInput } from './StucturedInputParent';
 
 const presentableCurrencyUnits = currencyUnits.filter((f) => {
   return !!f.pretty && f.pretty.length <= 3;
@@ -38,10 +40,31 @@ export const StructuredInput: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_STRUCTURED_IN);
 
+  const editor = useTEditorRef();
+  const parent = useStructuredInput();
+
+  const [width, setWidth] = useState(120);
+
+  const varRef = useRef<HTMLElement>(null);
+  if (varRef.current) {
+    const computed = window
+      .getComputedStyle(varRef.current!)
+      .getPropertyValue('width');
+
+    const number = parseInt(computed.slice(0, -2));
+    parent.changeStyle(element.id, number);
+  }
+
+  useEffect(() => {
+    const sub = parent.style.subscribe(setWidth);
+    return () => {
+      sub.unsubscribe();
+    };
+  }, [parent]);
+
   const [open, setOpen] = useState(false);
 
   const computer = useComputer();
-  const editor = useTEditorRef();
 
   const childrenArray = Children.toArray(children);
 
@@ -76,7 +99,11 @@ export const StructuredInput: PlateComponent = ({
         }}
       >
         <VarResultContext.Provider value={lineResult}>
-          <code css={variableNameContainerStyles}>{childrenArray[0]}</code>
+          <div css={{minWidth: width + 10, display: 'flex'}}>
+          <code css={[variableNameContainerStyles]} ref={varRef}>
+            {childrenArray[0]}
+          </code>
+          </div>
         </VarResultContext.Provider>
         <div
           css={{
