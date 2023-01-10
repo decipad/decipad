@@ -46,6 +46,7 @@ import {
   ELEMENT_SMART_REF,
   ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_IN_CHILD,
+  ELEMENT_STRUCTURED_IN_PARENT,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
 import {
@@ -144,6 +145,11 @@ export interface CodeLineV2ElementCode extends BaseElement {
 export interface DeprecatedCodeBlockElement extends BaseElement {
   type: typeof DEPRECATED_ELEMENT_CODE_BLOCK;
   children: Array<CodeLineElement>;
+}
+
+export interface StructuredInputParentElement extends BaseElement {
+  type: typeof ELEMENT_STRUCTURED_IN_PARENT;
+  children: Array<StructuredInputElement>;
 }
 
 export interface StructuredInputElement extends BaseElement {
@@ -285,6 +291,7 @@ export type MyValue = [
     | CalloutElement
     | CodeLineElement
     | CodeLineV2Element
+    | StructuredInputParentElement
     | StructuredInputElement
     | StructuredInputElementChildren
     | DividerElement
@@ -343,5 +350,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_IMPORT,
   ELEMENT_DRAW,
-  ELEMENT_STRUCTURED_IN,
+  ELEMENT_STRUCTURED_IN_PARENT,
 ];

@@ -53,6 +53,7 @@ export const StructuredInput: PlateComponent = ({
     (line) => [getSyntaxError(line), line] as const,
     lineId
   );
+  console.log(lineResult);
 
   const changeType = useCallback(
     (s: string) => {

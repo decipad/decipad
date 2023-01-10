@@ -12,11 +12,16 @@ import {
   ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_IN_CHILD,
   ELEMENT_CODE_LINE_V2_VARNAME,
+  ELEMENT_STRUCTURED_IN_PARENT,
+  StructuredInputParentElement,
+  StructuredInputElement,
 } from '@decipad/editor-types';
 import {
+  findNode,
   getEndPoint,
   getNextNode,
   getNode,
+  getNodeEntry,
   setSelection,
   TDescendant,
   TElement,
@@ -144,31 +149,66 @@ export const insertStructuredInput = (
   path: Path,
   getAvailableIdentifier: Computer['getAvailableIdentifier']
 ): void => {
-  insertNodes<TElement>(
-    editor,
-    {
-      id: nanoid(),
-      type: ELEMENT_STRUCTURED_IN,
-      children: [
-        {
-          type: ELEMENT_CODE_LINE_V2_VARNAME,
-          id: nanoid(),
-          children: [{ text: getAvailableIdentifier('Name', 1) }],
-        },
-        {
-          type: ELEMENT_STRUCTURED_IN_CHILD,
-          id: nanoid(),
-          children: [{ text: '' }],
-        },
-        {
-          type: ELEMENT_STRUCTURED_IN_CHILD,
-          id: nanoid(),
-          children: [{ text: '' }],
-        },
-      ],
-    },
-    { at: requirePathBelowBlock(editor, path) }
-  );
+  const [node] = getNodeEntry(editor, [path[0] - 1]);
+  if (node && (node as MyElement).type === ELEMENT_STRUCTURED_IN_PARENT) {
+    insertNodes<TElement>(
+      editor,
+      {
+        id: nanoid(),
+        type: ELEMENT_STRUCTURED_IN,
+        children: [
+          {
+            type: ELEMENT_CODE_LINE_V2_VARNAME,
+            id: nanoid(),
+            children: [{ text: getAvailableIdentifier('Name', 1) }],
+          },
+          {
+            type: ELEMENT_STRUCTURED_IN_CHILD,
+            id: nanoid(),
+            children: [{ text: '' }],
+          },
+          {
+            type: ELEMENT_STRUCTURED_IN_CHILD,
+            id: nanoid(),
+            children: [{ text: '' }],
+          },
+        ],
+      } as StructuredInputElement,
+      { at: [path[0] - 1, 1] }
+    );
+  } else {
+    insertNodes<TElement>(
+      editor,
+      {
+        id: nanoid(),
+        type: ELEMENT_STRUCTURED_IN_PARENT,
+        children: [
+          {
+            id: nanoid(),
+            type: ELEMENT_STRUCTURED_IN,
+            children: [
+              {
+                type: ELEMENT_CODE_LINE_V2_VARNAME,
+                id: nanoid(),
+                children: [{ text: getAvailableIdentifier('Name', 1) }],
+              },
+              {
+                type: ELEMENT_STRUCTURED_IN_CHILD,
+                id: nanoid(),
+                children: [{ text: '' }],
+              },
+              {
+                type: ELEMENT_STRUCTURED_IN_CHILD,
+                id: nanoid(),
+                children: [{ text: '' }],
+              },
+            ],
+          },
+        ],
+      } as StructuredInputParentElement,
+      { at: requirePathBelowBlock(editor, path) }
+    );
+  }
 };
 
 export const insertImageBelow = (

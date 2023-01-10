@@ -50,8 +50,7 @@ import {
   createSelectionShortcutPlugin,
   createSmartRefPlugin,
   createSoftBreakPlugin,
-  createStructuredInput,
-  createStructuredInputChildren,
+  createStructuredInputPlugin,
   createSyntaxErrorHighlightPlugin,
   createTrailingParagraphPlugin,
   createUpdateComputerPlugin,
@@ -116,8 +115,7 @@ export const plugins = ({
       createDividerPlugin(),
 
       createDisplayPlugin(),
-      createStructuredInput(),
-      createStructuredInputChildren(),
+      createStructuredInputPlugin(),
 
       createNotebookTitlePlugin({
         readOnly,
