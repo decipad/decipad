@@ -335,13 +335,11 @@ export class DeciNumber {
     return Fraction.prototype.toLatex.call(this, excludeWhole);
   }
 
-  toFraction(): string {
+  toFraction(excludeWhole?: boolean): string {
     if (isUndefined(this) || isInfinite(this)) {
       return this.toString();
     }
-    return `${
-      this.s != null && this.s < 0n ? '-' : ''
-    }${this.n?.toString()}/${this.d?.toString()}`;
+    return Fraction.prototype.toFraction.call(this, excludeWhole);
   }
 
   toContinued(): number[] {

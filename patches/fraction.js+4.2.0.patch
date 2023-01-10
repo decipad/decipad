@@ -58,7 +58,7 @@ index 0000000..020409d
 +  valueOf(): number;
 +  toString(decimalPlaces?: number): string;
 +  toLatex(excludeWhole?: boolean): string;
-+  N(excludeWhole?: boolean): string;
++  toFraction(excludeWhole?: boolean): string;
 +  toContinued(): number[];
 +  clone(): Fraction;
 +}
