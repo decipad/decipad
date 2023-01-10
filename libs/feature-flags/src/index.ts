@@ -47,6 +47,7 @@ export const isFlagEnabled = (flag: Flag): boolean =>
   queryStringOverrides[flag] ??
   envDefaults[process.env.NODE_ENV ?? 'production'] ??
   ('location' in globalThis &&
+    !navigator.webdriver &&
     /localhost|.*dev.decipad.com/.test(globalThis.location.hostname));
 
 export const getOverrides = (): Flags => overrides;
