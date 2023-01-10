@@ -1,11 +1,11 @@
 import { formatError } from '@decipad/format';
-import Fraction from '@decipad/fraction';
 import {
   astNode,
   parseBlock,
   parseStatementOrThrow,
   validateResult,
 } from '@decipad/language';
+import DeciNumber from '@decipad/number';
 import { getOnly } from '@decipad/utils';
 import { AST, prettyPrintAST } from '.';
 import {
@@ -105,12 +105,7 @@ export const simplifyInBlockResults = (results: IdentifiedResult[]) => {
       simpleUpdates.push(`${prefix}${formatError('en-us', type.errorCause)}`);
     } else {
       const asString =
-        value instanceof Fraction
-          ? value.toString()
-          : JSON.stringify(value, (_, val) => {
-              if (val instanceof Fraction) return val.toString();
-              return val;
-            });
+        value instanceof DeciNumber ? value.toString() : JSON.stringify(value);
       simpleUpdates.push(prefix + asString);
     }
   }
