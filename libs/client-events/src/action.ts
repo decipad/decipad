@@ -1,3 +1,5 @@
+import { AnyElement, ElementVariants } from '@decipad/editor-types';
+
 type Action =
   // Notebook operations
   | { action: 'notebook duplicated'; props?: undefined }
@@ -39,13 +41,41 @@ type Action =
   | { action: 'number created with ='; props?: undefined }
   | { action: 'code line teleported'; props?: undefined }
   | { action: 'code line teleported back'; props?: undefined }
+  // Generic code actions
+  | {
+      action: 'user code error';
+      props: {
+        errorType: string;
+        message: string;
+        url: string;
+        elementType?: AnyElement['type'];
+      };
+    }
   // Customer Support
   | { action: 'contact live support'; props?: undefined }
   | { action: 'send feedback'; props?: undefined }
   | { action: 'visit docs'; props?: undefined }
   | { action: 'help button clicked'; props?: undefined }
   | { action: 'join discord'; props?: undefined }
-  | { action: 'user code error'; props: { message: string; url: string } };
+  | { action: 'user code error'; props: { message: string; url: string } }
+  // Widget actions
+  | {
+      action: 'widget value updated';
+      props: { variant: ElementVariants; isReadOnly: boolean };
+    }
+  | {
+      action: 'widget type changed';
+      props: {
+        variant: ElementVariants;
+        subVar?: string;
+        isReadOnly: boolean;
+        newType: string;
+      };
+    }
+  | {
+      action: 'widget renamed';
+      props: { variant: ElementVariants };
+    };
 
 export type ActionEvent = {
   type: 'action';

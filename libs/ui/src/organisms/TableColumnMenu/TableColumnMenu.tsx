@@ -1,6 +1,6 @@
 import { ComponentProps, ReactNode, useState } from 'react';
 import { css } from '@emotion/react';
-import { ONE, toFraction } from '@decipad/fraction';
+import { ONE, N } from '@decipad/number';
 import type {
   CellValueType,
   ColumnMenuDropdown,
@@ -12,6 +12,7 @@ import { Unit, currencyUnits, UnitOfMeasure } from '@decipad/computer';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
+  AddToWorkspace,
   All,
   Calendar,
   CheckboxSelected,
@@ -51,6 +52,7 @@ interface TableColumnMenuProps
   readonly onChangeColumnType?: (type: TableCellType) => void;
   readonly onRemoveColumn?: () => void;
   readonly isFirst?: boolean;
+  readonly isReadOnly?: boolean;
   readonly trigger: ReactNode;
   readonly type: CellValueType;
   readonly isForImportedColumn?: boolean;
@@ -74,8 +76,8 @@ const sameUnits = (
   const u = unit[0];
   return (
     u.unit === um.name &&
-    toFraction(u.exp).equals(ONE) &&
-    toFraction(u.multiplier).equals(ONE) &&
+    N(u.exp).equals(ONE) &&
+    N(u.multiplier).equals(ONE) &&
     u.baseSuperQuantity === um.superBaseQuantity
   );
 };
@@ -126,7 +128,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             type.unit != null &&
             !isCurrencyUnit(type.unit) && (
               <MenuItem icon={<All />} selected>
-                {computer.formatUnit(type.unit, toFraction(1))}
+                {computer.formatUnit(type.unit, N(1))}
               </MenuItem>
             )}
           <MenuItem
@@ -195,36 +197,38 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             Text
           </MenuItem>
 
-          {!isFirst && isFlagEnabled('DROPDOWN_TABLES') && (
-            <MenuList
-              itemTrigger={
-                <TriggerMenuItem
-                  icon={<Calendar />}
-                  selected={type.kind === 'date'}
-                >
-                  <div css={{ minWidth: '116px' }}>Dropdowns</div>
-                </TriggerMenuItem>
-              }
-              open={currentOpen === 'dropdowns'}
-              onChangeOpen={() => onColumnExpand('dropdowns')}
-            >
-              {dropdownNames.map((d) => (
-                <MenuItem
-                  icon={<Calendar />}
-                  onSelect={() =>
-                    onChangeColumnType({
-                      kind: 'dropdown',
-                      id: d.id,
-                      type: d.type,
-                    })
-                  }
-                  selected={false}
-                >
-                  {d.value}
-                </MenuItem>
-              ))}
-            </MenuList>
-          )}
+          {!isFirst &&
+            isFlagEnabled('DROPDOWN_TABLES') &&
+            dropdownNames.length > 0 && (
+              <MenuList
+                itemTrigger={
+                  <TriggerMenuItem
+                    icon={<AddToWorkspace />}
+                    selected={type.kind === 'date'}
+                  >
+                    <div css={{ minWidth: '116px' }}>Categories</div>
+                  </TriggerMenuItem>
+                }
+                open={currentOpen === 'dropdowns'}
+                onChangeOpen={() => onColumnExpand('dropdowns')}
+              >
+                {dropdownNames.map((d) => (
+                  <MenuItem
+                    icon={<AddToWorkspace />}
+                    onSelect={() =>
+                      onChangeColumnType({
+                        kind: 'dropdown',
+                        id: d.id,
+                        type: d.type,
+                      })
+                    }
+                    selected={false}
+                  >
+                    {d.value}
+                  </MenuItem>
+                ))}
+              </MenuList>
+            )}
           <MenuList
             itemTrigger={
               <TriggerMenuItem
