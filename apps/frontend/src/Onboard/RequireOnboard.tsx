@@ -13,7 +13,7 @@ export const RequireOnboard: FC<RequireOnboardProps> = ({ children }) => {
 
   return !isOnboarded &&
     isFlagEnabled('ONBOARDING_ACCOUNT_SETUP') &&
-    navigator.webdriver ? (
+    !navigator.webdriver ? (
     <Navigate replace to={onboard({}).$} />
   ) : (
     <>{children}</>
