@@ -179,7 +179,7 @@ export const CodeLineV2: PlateComponent = ({
   );
 };
 
-const VarResultContext = createContext<
+export const VarResultContext = createContext<
   IdentifiedResult | IdentifiedError | undefined
 >(undefined);
 

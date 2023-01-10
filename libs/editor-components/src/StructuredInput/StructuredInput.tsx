@@ -23,16 +23,13 @@ import {
 import { findNodePath, insertText, setNodes } from '@udecode/plate';
 import { Caret, DollarCircle, Number } from 'libs/ui/src/icons';
 import { variableNameContainerStyles } from 'libs/ui/src/organisms/CodeLineStructured/styles';
-import { Children, createContext, useCallback, useState } from 'react';
+import { Children, useCallback, useState } from 'react';
+import { VarResultContext } from '../CodeLine';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
 
 const presentableCurrencyUnits = currencyUnits.filter((f) => {
   return !!f.pretty && f.pretty.length <= 3;
 });
-
-export const VarResultContext = createContext<
-  IdentifiedResult | IdentifiedError | undefined
->(undefined);
 
 export const StructuredInput: PlateComponent = ({
   attributes,
@@ -53,7 +50,6 @@ export const StructuredInput: PlateComponent = ({
     (line) => [getSyntaxError(line), line] as const,
     lineId
   );
-  console.log(lineResult);
 
   const changeType = useCallback(
     (s: string) => {

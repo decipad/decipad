@@ -36,7 +36,6 @@ export const StructuredInput: InteractiveLanguageElement = {
       assertElementType(element, ELEMENT_STRUCTURED_IN_PARENT);
       const assignments = element.children.flatMap((e) => {
         const text = `${e.children[1].children[0].text} ${e.children[2].children[0].text}`;
-        console.log(text.length === 0);
         if (text.length === 0) return [];
         return parseElementAsVariableAssignment(
           e.id,

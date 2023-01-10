@@ -4,7 +4,6 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
 
 export const StructuredInputParent: PlateComponent = ({
   attributes,
@@ -12,11 +11,8 @@ export const StructuredInputParent: PlateComponent = ({
   children,
 }) => {
   assertElementType(element, ELEMENT_STRUCTURED_IN_PARENT);
-  const editor = useTEditorRef();
-  const computer = useComputer();
-  const sub = computer.results$.use();
 
-  console.log(sub);
+  const editor = useTEditorRef();
   console.log(editor.children);
 
   return (

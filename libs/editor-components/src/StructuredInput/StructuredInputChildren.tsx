@@ -1,17 +1,10 @@
 import {
   ELEMENT_STRUCTURED_IN_CHILD,
-  MyElement,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  useEnsureValidVariableName,
-} from '@decipad/editor-utils';
-import { Tooltip } from '@decipad/ui';
+import { assertElementType } from '@decipad/editor-utils';
 import { findNodePath } from '@udecode/plate';
-import { FC, ReactNode, useContext } from 'react';
-import { VarResultContext } from './StructuredInput';
 
 export const StructuredInputChildren: PlateComponent = ({
   attributes,
@@ -34,38 +27,7 @@ export const StructuredInputChildren: PlateComponent = ({
         alignItems: 'center',
       }}
     >
-      {path[1] === 0 ? (
-        <StructuredInputVar element={element}>{children}</StructuredInputVar>
-      ) : (
-        <>{children}</>
-      )}
+      {children}
     </div>
-  );
-};
-
-const StructuredInputVar: FC<{ children: ReactNode; element: MyElement }> = ({
-  element,
-  children,
-}) => {
-  const varResult = useContext(VarResultContext);
-  const error = useEnsureValidVariableName(element as any, varResult?.id);
-
-  return (
-    <Tooltip
-      trigger={
-        <div
-          css={{
-            height: 24,
-            display: 'flex',
-            alignItems: 'center',
-          }}
-        >
-          {children}
-        </div>
-      }
-      open={error != null}
-    >
-      {error}
-    </Tooltip>
   );
 };
