@@ -115,7 +115,9 @@ export const plugins = ({
       createDividerPlugin(),
 
       createDisplayPlugin(),
-      createStructuredInputPlugin(),
+      createStructuredInputPlugin(
+        computer.getAvailableIdentifier.bind(computer)
+      ),
 
       createNotebookTitlePlugin({
         readOnly,
