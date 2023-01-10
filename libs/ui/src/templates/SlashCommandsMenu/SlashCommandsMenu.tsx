@@ -22,6 +22,14 @@ import { InlineMenu } from '../../organisms';
 
 const dataItems = [
   {
+    command: 'structured_in',
+    title: 'Define a Number',
+    description: 'A structured way of entiring data into decipad.',
+    icon: <Calculations />,
+    enabled: true,
+    extraSearchTerms: ['dropdown', 'droppy', 'select'],
+  },
+  {
     command: 'calculation-block',
     title: 'Calculations',
     description: 'Use formulas to derive insight',
@@ -112,14 +120,6 @@ const groups = [
         command: 'dropdown',
         title: 'Dropdown',
         description: 'Specify and select from a set of values',
-        icon: <Dropdown />,
-        enabled: true,
-        extraSearchTerms: ['dropdown', 'droppy', 'select'],
-      },
-      {
-        command: 'structured_in',
-        title: 'Structured Input',
-        description: 'structured inputs',
         icon: <Dropdown />,
         enabled: true,
         extraSearchTerms: ['dropdown', 'droppy', 'select'],

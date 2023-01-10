@@ -21,12 +21,14 @@ import {
   getNextNode,
   getNode,
   getNodeEntry,
+  getStartPoint,
   setSelection,
   TDescendant,
   TElement,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import { assertElementType } from './assertElementType';
 import { insertNodes } from './insertNodes';
 import {
   getBlockParentPath,
@@ -150,6 +152,7 @@ export const insertStructuredInput = (
 ): void => {
   const [node] = getNodeEntry(editor, [path[0] - 1]);
   if (node && (node as MyElement).type === ELEMENT_STRUCTURED_IN_PARENT) {
+    assertElementType(node, ELEMENT_STRUCTURED_IN_PARENT);
     insertNodes<TElement>(
       editor,
       {
@@ -164,18 +167,23 @@ export const insertStructuredInput = (
           {
             type: ELEMENT_STRUCTURED_IN_CHILD,
             id: nanoid(),
-            children: [{ text: '' }],
+            children: [{ text: '100' }],
           },
           {
             type: ELEMENT_STRUCTURED_IN_CHILD,
             id: nanoid(),
-            children: [{ text: '' }],
+            children: [{ text: '$' }],
           },
         ],
       } as StructuredInputElement,
-      { at: [path[0] - 1, 1] }
+      { at: [path[0] - 1, node.children.length] }
     );
+    const valuePath = [path[0] - 1, node.children.length, 1];
+    const valueEnd = getEndPoint(editor, valuePath);
+    const valueStart = getStartPoint(editor, valuePath);
+    setSelection(editor, { anchor: valueStart, focus: valueEnd });
   } else {
+    const insertPath = requirePathBelowBlock(editor, path);
     insertNodes<TElement>(
       editor,
       {
@@ -194,19 +202,23 @@ export const insertStructuredInput = (
               {
                 type: ELEMENT_STRUCTURED_IN_CHILD,
                 id: nanoid(),
-                children: [{ text: '' }],
+                children: [{ text: '100' }],
               },
               {
                 type: ELEMENT_STRUCTURED_IN_CHILD,
                 id: nanoid(),
-                children: [{ text: '' }],
+                children: [{ text: '$' }],
               },
             ],
           },
         ],
       } as StructuredInputParentElement,
-      { at: requirePathBelowBlock(editor, path) }
+      { at: insertPath }
     );
+    const valuePath = [...insertPath, 0, 1];
+    const valueEnd = getEndPoint(editor, valuePath);
+    const valueStart = getStartPoint(editor, valuePath);
+    setSelection(editor, { anchor: valueStart, focus: valueEnd });
   }
 };
 
