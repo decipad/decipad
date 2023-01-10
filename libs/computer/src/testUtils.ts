@@ -7,6 +7,7 @@ import {
 } from '@decipad/language';
 import DeciNumber from '@decipad/number';
 import { getOnly } from '@decipad/utils';
+import { Result } from 'libs/language/src/result';
 import { AST, prettyPrintAST } from '.';
 import {
   IdentifiedBlock,
@@ -93,6 +94,13 @@ export function getIdentifiedBlock(
 }
 
 export const simplifyInBlockResults = (results: IdentifiedResult[]) => {
+  const numberToString = (value: Result['value']): string => {
+    if (Array.isArray(value))
+      return `[${value.map(numberToString).join(', ')}]`;
+    return value instanceof DeciNumber
+      ? value.toString()
+      : JSON.stringify(value);
+  };
   const simpleUpdates = [];
   for (const {
     id: blockId,
@@ -104,9 +112,7 @@ export const simplifyInBlockResults = (results: IdentifiedResult[]) => {
     if (type.kind === 'type-error') {
       simpleUpdates.push(`${prefix}${formatError('en-us', type.errorCause)}`);
     } else {
-      const asString =
-        value instanceof DeciNumber ? value.toString() : JSON.stringify(value);
-      simpleUpdates.push(prefix + asString);
+      simpleUpdates.push(prefix + numberToString(value));
     }
   }
   return simpleUpdates;

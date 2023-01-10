@@ -710,7 +710,7 @@ describe('Tables', () => {
         "type": table<B = number>,
         "value": Array [
           Array [
-            Fraction(2),
+            DeciNumber(2),
           ],
         ],
       }
@@ -725,7 +725,7 @@ describe('Tables', () => {
       Object {
         "type": column<number, indexed by Table>,
         "value": Array [
-          Fraction(3),
+          DeciNumber(3),
         ],
       }
     `);
@@ -742,7 +742,7 @@ describe('Tables', () => {
         "type": table<Formula = number>,
         "value": Array [
           Array [
-            Fraction(3),
+            DeciNumber(3),
           ],
         ],
       }

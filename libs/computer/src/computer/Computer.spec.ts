@@ -164,10 +164,10 @@ describe('caching', () => {
       })
     ).toMatchInlineSnapshot(`
       Array [
-        "block-0 -> [[\\"1\\"],[\\"2\\"]]",
-        "block-1 -> [\\"1\\"]",
+        "block-0 -> [[1], [2]]",
+        "block-1 -> [1]",
         "block-3 -> 1",
-        "block-2 -> [\\"2\\"]",
+        "block-2 -> [2]",
       ]
     `);
 
@@ -183,10 +183,10 @@ describe('caching', () => {
       })
     ).toMatchInlineSnapshot(`
       Array [
-        "block-0 -> [[\\"1\\"],[\\"3\\"]]",
-        "block-1 -> [\\"1\\"]",
+        "block-0 -> [[1], [3]]",
+        "block-1 -> [1]",
         "block-3 -> 2",
-        "block-2 -> [\\"3\\"]",
+        "block-2 -> [3]",
       ]
     `);
 
@@ -201,10 +201,10 @@ describe('caching', () => {
       })
     ).toMatchInlineSnapshot(`
       Array [
-        "block-0 -> [[\\"1\\"],[\\"4\\"]]",
-        "block-1 -> [\\"1\\"]",
+        "block-0 -> [[1], [4]]",
+        "block-1 -> [1]",
         "block-3 -> 2",
-        "block-2 -> [\\"4\\"]",
+        "block-2 -> [4]",
       ]
     `);
   });
@@ -318,8 +318,8 @@ it('can pass on injected data', async () => {
     })
   ).toMatchInlineSnapshot(`
     Array [
-      "injectblock -> [\\"Hello\\",\\"World\\"]",
-      "block-0 -> [\\"Hello\\",\\"World\\"]",
+      "injectblock -> [\\"Hello\\", \\"World\\"]",
+      "block-0 -> [\\"Hello\\", \\"World\\"]",
     ]
   `);
 });
@@ -411,9 +411,9 @@ it('regression: can describe tables correctly', async () => {
 
   expect(res).toMatchInlineSnapshot(`
     Array [
-      "block-0 -> [[\\"A\\",\\"B\\"],[\\"c\\",\\"d\\"]]",
-      "block-1 -> [\\"A\\",\\"B\\"]",
-      "block-2 -> [\\"c\\",\\"d\\"]",
+      "block-0 -> [[\\"A\\", \\"B\\"], [\\"c\\", \\"d\\"]]",
+      "block-1 -> [\\"A\\", \\"B\\"]",
+      "block-2 -> [\\"c\\", \\"d\\"]",
     ]
   `);
 });
@@ -431,9 +431,9 @@ it('regression: can describe partially good tables', async () => {
 
   expect(res).toMatchInlineSnapshot(`
     Array [
-      "block-0 -> [[\\"c\\",\\"d\\"]]",
+      "block-0 -> [[\\"c\\", \\"d\\"]]",
       "block-1 -> The function + cannot be called with (number, string)",
-      "block-2 -> [\\"c\\",\\"d\\"]",
+      "block-2 -> [\\"c\\", \\"d\\"]",
     ]
   `);
 });
