@@ -646,7 +646,7 @@ export default function Templates() {
               <p>
                 We can help you build it! Talk to us on{' '}
                 <u>
-                  <a href="https://discord.com/invite/HwDMqwbGmc">Discord</a>
+                  <a href="https://discord.gg/decipad-772871439837036594">Discord</a>
                 </u>
                 , or via email{' '}
                 <u>
