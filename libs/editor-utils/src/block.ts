@@ -17,7 +17,6 @@ import {
   StructuredInputElement,
 } from '@decipad/editor-types';
 import {
-  findNode,
   getEndPoint,
   getNextNode,
   getNode,

@@ -270,6 +270,7 @@ export type BlockElement =
   | DataViewHeaderRowElement
   | DataViewHeader
   | DropdownElement
+  | StructuredInputParentElement
   | StructuredInputElement
   | StructuredInputElementChildren
   | TableColumnFormulaElement

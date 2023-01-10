@@ -4,15 +4,21 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { BehaviorSubject } from 'rxjs';
-import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+} from 'react';
 import { DraggableBlock } from '../block-management';
 
 export type StructuredInputStyleType = Record<string, number>; // Id to width;
 
 export const StructuredInputStyle = createContext<{
-  style: BehaviorSubject<number>,
-  changeStyle: (id: string, w: number) => void
-}>(null);
+  style: BehaviorSubject<number>;
+  changeStyle: (id: string, w: number) => void;
+}>(null as any);
 
 export const useStructuredInput = () => useContext(StructuredInputStyle);
 
@@ -27,13 +33,16 @@ export const StructuredInputParent: PlateComponent = ({
 
   const elMap = useRef<StructuredInputStyleType>({});
 
-  const newWidth = useCallback((id: string, w: number) => {
-    elMap.current[id] = w;
-    const mapMax = Math.max(...Object.values(elMap.current));
-    if (mapMax !== style.value) {
-      style.next(mapMax);
-    }
-  }, []);
+  const newWidth = useCallback(
+    (id: string, w: number) => {
+      elMap.current[id] = w;
+      const mapMax = Math.max(...Object.values(elMap.current));
+      if (mapMax !== style.value) {
+        style.next(mapMax);
+      }
+    },
+    [style]
+  );
 
   return (
     <div
