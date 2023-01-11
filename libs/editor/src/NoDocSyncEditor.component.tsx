@@ -7,8 +7,8 @@ import {
   useComputer,
   useEditorUserInteractionsContext,
 } from '@decipad/react-contexts';
-import { Plate, createPlateEditor } from '@udecode/plate';
-import { FC, useCallback, useContext, useMemo, useState, useRef } from 'react';
+import { createPlateEditor, Plate } from '@udecode/plate';
+import { FC, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { MyValue } from '@decipad/editor-types';
 import {
   TeleportEditor,
@@ -73,9 +73,7 @@ export const NoDocSyncEditorInternal: FC = () => {
                       ? introNotebook()
                       : emptyNotebook()
                   }
-                  editableProps={{
-                    readOnly: isWritingLocked,
-                  }}
+                  readOnly={isWritingLocked}
                 >
                   <NumberCatalog />
                   <Tooltip />
