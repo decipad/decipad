@@ -221,9 +221,10 @@ export const StructuredInput: PlateComponent = ({
               alignItems: 'center',
             }}
           >
-            {lineResult?.result && (
-              <CodeResult variant="inline" {...lineResult.result} />
-            )}
+            {lineResult?.result &&
+              lineResult.result.type.kind !== 'type-error' && (
+                <CodeResult variant="inline" {...lineResult.result} />
+              )}
           </div>
         </div>
       </div>
