@@ -421,9 +421,12 @@ describe('Property access', () => {
     expect(
       (await inferExpression(scopeWithTable, prop('MissingVar', 'Col')))
         .errorCause?.spec
-    ).toMatchInlineSnapshot(
-      `ErrSpec:expected-but-got("expectedButGot" => ["table or row",{"node":null,"errorCause":null,"type":"number","unit":[{"unit":"MissingVar","exp":{"infinite":false,"n":"1","d":"1","s":"1"},"multiplier":{"infinite":false,"n":"1","d":"1","s":"1"},"known":false}],"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"columnSize":null,"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"nothingness":false,"anythingness":false,"symbol":null}])`
-    );
+    ).toMatchInlineSnapshot(`
+      ErrSpec:expected-but-got("expectedButGot" => Array [
+        "table or row",
+        MissingVar,
+      ])
+    `);
   });
 });
 
