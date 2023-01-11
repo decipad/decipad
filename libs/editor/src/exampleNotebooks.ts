@@ -267,7 +267,7 @@ export const introNotebook = (): MyValue => [
                 ],
                 type: 'a',
                 id: nanoid(),
-                url: 'https://discord.gg/decipad-772871439837036594',
+                url: 'https://discord.com/invite/HwDMqwbGmc',
               },
               {
                 text: '',

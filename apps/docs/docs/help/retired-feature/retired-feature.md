@@ -60,4 +60,4 @@ You can achieve the same result with data views.
 
 - **Via Chat:** Click the **?** on the bottom right of your notebook to talk to the team
 - **Via Email:** support@decipad.com
-- **On Discord:** Join our discord [here](https://discord.gg/decipad-772871439837036594)
+- **On Discord:** Join our discord [here](https://discord.com/invite/HwDMqwbGmc)
