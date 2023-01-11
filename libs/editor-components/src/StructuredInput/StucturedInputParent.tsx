@@ -17,7 +17,9 @@ export type StructuredInputStyleType = Record<string, number>; // Id to width;
 
 export const StructuredInputStyle = createContext<{
   style: BehaviorSubject<number>;
+  valueStyle: BehaviorSubject<number>;
   changeStyle: (id: string, w: number) => void;
+  changeValueStyle: (id: string, w: number) => void;
 }>(null as any);
 
 export const useStructuredInput = () => useContext(StructuredInputStyle);
@@ -30,8 +32,10 @@ export const StructuredInputParent: PlateComponent = ({
   assertElementType(element, ELEMENT_STRUCTURED_IN_PARENT);
 
   const [style] = useState(new BehaviorSubject<number>(120));
+  const [valueStyle] = useState(new BehaviorSubject<number>(120));
 
   const elMap = useRef<StructuredInputStyleType>({});
+  const valueElMap = useRef<StructuredInputStyleType>({});
 
   const newWidth = useCallback(
     (id: string, w: number) => {
@@ -44,6 +48,17 @@ export const StructuredInputParent: PlateComponent = ({
     [style]
   );
 
+  const newValueWidth = useCallback(
+    (id: string, w: number) => {
+      valueElMap.current[id] = w;
+      const mapMax = Math.max(...Object.values(valueElMap.current));
+      if (mapMax !== valueStyle.value) {
+        valueStyle.next(mapMax);
+      }
+    },
+    [valueStyle]
+  );
+
   return (
     <div
       {...attributes}
@@ -52,7 +67,14 @@ export const StructuredInputParent: PlateComponent = ({
         flexDirection: 'column',
       }}
     >
-      <StructuredInputStyle.Provider value={{ style, changeStyle: newWidth }}>
+      <StructuredInputStyle.Provider
+        value={{
+          style,
+          valueStyle,
+          changeStyle: newWidth,
+          changeValueStyle: newValueWidth,
+        }}
+      >
         <DraggableBlock element={element} blockKind="codeLine">
           {children}
         </DraggableBlock>

@@ -40,25 +40,35 @@ export const StructuredInput: PlateComponent = ({
   const parent = useStructuredInput();
 
   const [width, setWidth] = useState(120);
+  const [valueWidth, setValueWidth] = useState(120);
 
   const varRef = useRef<HTMLElement>(null);
+  const valueRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (varRef.current) {
+    if (varRef.current && valueRef.current) {
       const computed = window
-        .getComputedStyle(varRef.current!)
+        .getComputedStyle(varRef.current)
+        .getPropertyValue('width');
+
+      const valueComputed = window
+        .getComputedStyle(valueRef.current)
         .getPropertyValue('width');
 
       const number = parseInt(computed.slice(0, -2));
+      const valueParseWidth = parseInt(valueComputed.slice(0, -2));
       parent.changeStyle(element.id, number);
+      parent.changeValueStyle(element.id, valueParseWidth);
     }
   }, [element.id, parent]);
 
   useEffect(() => {
     const sub = parent.style.subscribe(setWidth);
+    const sub2 = parent.valueStyle.subscribe(setValueWidth);
     return () => {
       sub.unsubscribe();
+      sub2.unsubscribe();
     };
-  }, [parent.style]);
+  }, [parent.style, parent.valueStyle]);
 
   const [open, setOpen] = useState(false);
 
@@ -114,16 +124,15 @@ export const StructuredInput: PlateComponent = ({
         </VarResultContext.Provider>
         <div
           css={{
-            minWidth: '96px',
+            minWidth: valueWidth + 10,
             borderRight: `1px solid ${cssVar('borderColor')}`,
             borderLeft: `1px solid ${cssVar('borderColor')}`,
             padding: '4px',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'end',
           }}
         >
-          <div>{childrenArray[1]}</div>
+          <span ref={valueRef}>{childrenArray[1]}</span>
         </div>
         <div
           css={{
