@@ -90,6 +90,7 @@ test.describe('Calculation Blocks', () => {
     const clCount = (await page.$$('code')).length;
 
     await keyPress(page, 'Shift+Enter');
+    lineNo += 1;
 
     const newCLCount = (await page.$$('code')).length;
 
@@ -97,7 +98,7 @@ test.describe('Calculation Blocks', () => {
   });
 
   test('Alt+Enter adds a line break to current code line', async () => {
-    const lineText = 'a = 10';
+    const lineText = 'a = 20';
     await keyPress(page, 'ArrowDown');
     await createCalculationBlockBelow(page, lineText);
 
