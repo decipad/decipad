@@ -11,7 +11,7 @@ import {
   MyPlatePlugin,
 } from '@decipad/editor-types';
 import { insertStructuredInput } from '@decipad/editor-utils';
-import { getEndPoint } from '@udecode/plate';
+import { getEndPoint, getNextNode } from '@udecode/plate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import { setSelection } from '../NormalizeCodeBlock/utils';
 
@@ -76,6 +76,18 @@ export const createStructuredInputPlugin = (
                 [path[0] + 1],
                 getAvailableIdentifier
               );
+            }
+          } else if (event.key === 'ArrowDown') {
+            if (!name && node.children.length - 1 === oldPath[1]) {
+              event.preventDefault();
+              event.stopPropagation();
+              const nextPath = getNextNode(editor, { at: [oldPath[0]] });
+              if (!nextPath) return;
+
+              setSelection(editor, {
+                anchor: { offset: 0, path: nextPath[1] },
+                focus: { offset: 0, path: nextPath[1] },
+              });
             }
           }
         },

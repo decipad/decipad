@@ -42,21 +42,23 @@ export const StructuredInput: PlateComponent = ({
   const [width, setWidth] = useState(120);
 
   const varRef = useRef<HTMLElement>(null);
-  if (varRef.current) {
-    const computed = window
-      .getComputedStyle(varRef.current!)
-      .getPropertyValue('width');
+  useEffect(() => {
+    if (varRef.current) {
+      const computed = window
+        .getComputedStyle(varRef.current!)
+        .getPropertyValue('width');
 
-    const number = parseInt(computed.slice(0, -2));
-    parent.changeStyle(element.id, number);
-  }
+      const number = parseInt(computed.slice(0, -2));
+      parent.changeStyle(element.id, number);
+    }
+  }, [element.id, parent]);
 
   useEffect(() => {
     const sub = parent.style.subscribe(setWidth);
     return () => {
       sub.unsubscribe();
     };
-  }, [parent]);
+  }, [parent.style]);
 
   const [open, setOpen] = useState(false);
 
