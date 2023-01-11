@@ -1,5 +1,7 @@
 export * from './block-management';
 export * from './BlockErrorBoundary';
+export * from './NameLengthSynchronization/NameLengthSynchronizationProvider';
+export * from './NameLengthSynchronization/NameLengthSynchronizationReceiver';
 export * from './BlockSelection/BlockSelectable';
 export * from './TeleportEditor';
 export * from './CodeLine';

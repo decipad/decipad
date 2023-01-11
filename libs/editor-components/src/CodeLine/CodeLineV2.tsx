@@ -43,6 +43,7 @@ import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSiblingCodeLines } from './useSiblingCodeLines';
 import { useOnBlurNormalize } from '../hooks';
 import { useTurnIntoProps } from './useTurnIntoProps';
+import { NameLengthSynchronizationReceiver } from '../NameLengthSynchronization/NameLengthSynchronizationReceiver';
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -200,7 +201,9 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
             empty={empty}
             type={{ kind: 'table-formula' }}
           >
-            {props.children}
+            <NameLengthSynchronizationReceiver topLevelBlockId={varResult?.id}>
+              {props.children}
+            </NameLengthSynchronizationReceiver>
           </CodeVariableDefinition>
         </span>
       }

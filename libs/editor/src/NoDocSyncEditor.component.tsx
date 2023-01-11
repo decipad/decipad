@@ -10,7 +10,11 @@ import {
 import { Plate, createPlateEditor } from '@udecode/plate';
 import { FC, useCallback, useContext, useMemo, useState, useRef } from 'react';
 import { MyValue } from '@decipad/editor-types';
-import { TeleportEditor, NumberCatalog } from '@decipad/editor-components';
+import {
+  TeleportEditor,
+  NumberCatalog,
+  NameLengthSynchronizationProvider,
+} from '@decipad/editor-components';
 import { ClientEventsContext } from '@decipad/client-events';
 import { Subject } from 'rxjs';
 import { Tooltip } from './components';
@@ -59,23 +63,25 @@ export const NoDocSyncEditorInternal: FC = () => {
       >
         <LoadingFilter loading={isWritingLocked}>
           <EditorLayout ref={containerRef}>
-            <TeleportEditor editor={editor}>
-              <Plate<MyValue>
-                editor={editor}
-                onChange={onChange}
-                initialValue={
-                  window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
-                    ? introNotebook()
-                    : emptyNotebook()
-                }
-                editableProps={{
-                  readOnly: isWritingLocked,
-                }}
-              >
-                <NumberCatalog />
-                <Tooltip />
-              </Plate>
-            </TeleportEditor>
+            <NameLengthSynchronizationProvider editor={editor}>
+              <TeleportEditor editor={editor}>
+                <Plate<MyValue>
+                  editor={editor}
+                  onChange={onChange}
+                  initialValue={
+                    window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
+                      ? introNotebook()
+                      : emptyNotebook()
+                  }
+                  editableProps={{
+                    readOnly: isWritingLocked,
+                  }}
+                >
+                  <NumberCatalog />
+                  <Tooltip />
+                </Plate>
+              </TeleportEditor>
+            </NameLengthSynchronizationProvider>
           </EditorLayout>
         </LoadingFilter>
       </EditorReadOnlyContext.Provider>
