@@ -23,7 +23,8 @@ const queryStringFlags: Flag[] = ['CODE_LINE_NAME_SEPARATED'];
 
 export const getQueryStringOverrides = (): Flags => {
   const flags: Flags = {};
-  const search = 'location' in globalThis ? globalThis.location.search : '';
+  const location = 'location' in globalThis ? globalThis.location : undefined;
+  const search = location?.search ?? '';
   const params = new URLSearchParams(search);
 
   for (const key of queryStringFlags) {
@@ -42,11 +43,14 @@ const envDefaults: Record<string, boolean> = {
   development: true,
 };
 
+const inE2E = 'navigator' in globalThis && navigator.webdriver;
+
 export const isFlagEnabled = (flag: Flag): boolean =>
   overrides[flag] ??
   queryStringOverrides[flag] ??
   envDefaults[process.env.NODE_ENV ?? 'production'] ??
-  ('location' in globalThis &&
+  (!inE2E &&
+    'location' in globalThis &&
     /localhost|.*dev.decipad.com/.test(globalThis.location.hostname));
 
 export const getOverrides = (): Flags => overrides;
