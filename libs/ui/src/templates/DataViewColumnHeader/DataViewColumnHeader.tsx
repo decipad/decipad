@@ -13,6 +13,7 @@ import { MenuList } from '../../molecules';
 import { Caret, Code, Trash } from '../../icons';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { useMergedRef } from '../../hooks';
+import { cssVar } from '../../primitives';
 
 export interface DataViewColumnHeaderProps {
   name: string;
@@ -22,13 +23,14 @@ export interface DataViewColumnHeaderProps {
   selectedAggregation?: string;
   availableAggregations: Array<string>;
   onAggregationChange: (aggregation: string | undefined) => void;
-  onDeleteColumn: (columnName: string) => void;
+  onDeleteColumn: () => void;
   connectDragSource?: ConnectDragSource;
   connectDragPreview?: ConnectDragPreview;
   connectDropTarget?: ConnectDropTarget;
   hoverDirection?: 'left' | 'right';
   isOverCurrent?: boolean;
   alignRight?: boolean;
+  global?: boolean;
 }
 
 export type Ref = HTMLTableCellElement;
@@ -43,6 +45,8 @@ const dataViewColumnHeaderStyles = css({
     position: 'absolute',
     top: 0,
   },
+  borderBottom: '1px solid',
+  borderBottomColor: cssVar('evenStrongerHighlightColor'),
 });
 
 const triggerStyles = css({
@@ -72,6 +76,11 @@ const alignRightStyles = css({
   justifyContent: 'flex-end',
 });
 
+const globalStyles = {
+  color: cssVar('weakTextColor'),
+  backgroundColor: cssVar('highlightColor'),
+};
+
 export const DataViewColumnHeader = forwardRef<
   HTMLTableCellElement,
   DataViewColumnHeaderProps
@@ -89,6 +98,7 @@ export const DataViewColumnHeader = forwardRef<
     hoverDirection,
     isOverCurrent,
     alignRight = false,
+    global = false,
   }: DataViewColumnHeaderProps,
   ref
 ): ReturnType<FC> {
@@ -122,6 +132,7 @@ export const DataViewColumnHeader = forwardRef<
         dataViewColumnHeaderStyles,
         isOverCurrent && hoverDirection === 'left' && borderLeftStyles,
         isOverCurrent && hoverDirection === 'right' && borderRightStyles,
+        global && globalStyles,
       ]}
       contentEditable={false}
       ref={refs}
@@ -147,10 +158,10 @@ export const DataViewColumnHeader = forwardRef<
             </button>
           }
         >
-          <MenuItem onSelect={() => onDeleteColumn(name)} icon={<Trash />}>
+          <MenuItem onSelect={() => onDeleteColumn()} icon={<Trash />}>
             Remove column
           </MenuItem>
-          {availableAggregations.length > 1 ? (
+          {availableAggregations.length > 0 ? (
             <MenuList
               itemTrigger={
                 <TriggerMenuItem icon={<Code />}>Aggregate</TriggerMenuItem>
@@ -162,19 +173,17 @@ export const DataViewColumnHeader = forwardRef<
               >
                 None
               </MenuItem>
-              {availableAggregations
-                .filter((n) => n)
-                .map((availableAggregation, index) => {
-                  return (
-                    <MenuItem
-                      onSelect={() => onAggregationChange(availableAggregation)}
-                      selected={availableAggregation === selectedAggregation}
-                      key={index}
-                    >
-                      {capitalize(availableAggregation)}
-                    </MenuItem>
-                  );
-                })}
+              {availableAggregations.map((availableAggregation, index) => {
+                return (
+                  <MenuItem
+                    onSelect={() => onAggregationChange(availableAggregation)}
+                    selected={availableAggregation === selectedAggregation}
+                    key={index}
+                  >
+                    {capitalize(availableAggregation)}
+                  </MenuItem>
+                );
+              })}
             </MenuList>
           ) : null}
         </MenuList>

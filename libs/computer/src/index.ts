@@ -10,6 +10,7 @@ export type {
   Time,
   Token,
   UnitOfMeasure,
+  ColumnLike,
 } from '@decipad/language';
 
 export {
@@ -40,6 +41,7 @@ export {
   getUnitByName,
   currencyUnits,
   isStatement,
+  nodeTypes,
 } from '@decipad/language';
 
 export {
@@ -63,3 +65,4 @@ export * from './computer';
 export * from './reporting';
 
 export { getExprRef } from './exprRefs';
+export type { IdentifiedBlock } from './types';

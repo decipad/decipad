@@ -1,12 +1,17 @@
 import { FC, useMemo } from 'react';
-import { Interpreter, Result, SerializedType } from '@decipad/computer';
+import { Result, SerializedType } from '@decipad/computer';
 import { DataViewRow } from '@decipad/ui';
-import { AggregationKind, ValueCell } from '../../types';
-import { DataViewHeader } from '..';
+import {
+  AggregationKind,
+  Column,
+  PreviousColumns,
+  ValueCell,
+} from '../../types';
 import { treeToTable } from '../../utils/treeToTable';
 import { useDataViewLayoutData } from '../../hooks';
-import { SmartCell } from '../SmartCell';
 import { DataViewDataGroupElement } from '../DataViewDataGroup';
+import { DataViewHeader } from '..';
+import { SmartCell } from '../SmartCell';
 
 export interface HeaderProps {
   type?: SerializedType;
@@ -19,10 +24,11 @@ export interface HeaderProps {
   alignRight?: boolean;
   isFullWidthRow: boolean;
   groupId: string;
-  collapsedGroups: string[] | undefined;
-  onChangeCollapsedGroups: (collapsedGroups: string[]) => void;
+  expandedGroups: string[] | undefined;
+  onChangeExpandedGroups: (expandedGroups: string[]) => void;
   groupLength: number;
   index: number;
+  global?: boolean;
 }
 
 export interface SmartProps {
@@ -38,39 +44,30 @@ export interface SmartProps {
   colSpan?: number;
   onHover: (hover: boolean) => void;
   hover: boolean;
-  subProperties: {
-    type: SerializedType;
-    value: Result.Comparable;
-    name: string;
-  }[];
+  previousColumns: PreviousColumns;
   alignRight?: boolean;
+  global?: boolean;
 }
 
 export interface DataViewLayoutProps {
   tableName: string;
-  columnNames: string[];
-  values: Interpreter.ResultTable;
-  types: SerializedType[];
+  columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
-  collapsedGroups: string[] | undefined;
-  onChangeCollapsedGroups: (collapsedGroups: string[]) => void;
+  expandedGroups: string[] | undefined;
+  onChangeExpandedGroups: (expandedGroups: string[]) => void;
 }
 
 export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   tableName,
-  columnNames,
-  values,
-  types,
+  columns,
   aggregationTypes,
-  collapsedGroups = [],
-  onChangeCollapsedGroups,
+  expandedGroups = [],
+  onChangeExpandedGroups,
 }: DataViewLayoutProps) => {
   const groups = useDataViewLayoutData(
-    columnNames,
-    values,
-    types,
+    columns,
     aggregationTypes,
-    collapsedGroups
+    expandedGroups
   );
 
   const table = useMemo(
@@ -106,6 +103,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
             isBeforeFullWidthRow={
               table[index + 1] && table[index + 1].length === maxCols
             }
+            global={row.some((r) => r.global)}
           >
             {row.map((element, elementIndex) => (
               <DataViewDataGroupElement
@@ -117,8 +115,8 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
                 Header={DataViewHeader}
                 SmartCell={SmartCell}
                 isFullWidthRow={row.length === maxCols}
-                collapsedGroups={collapsedGroups}
-                onChangeCollapsedGroups={onChangeCollapsedGroups}
+                expandedGroups={expandedGroups}
+                onChangeExpandedGroups={onChangeExpandedGroups}
                 groupLength={row.length}
               />
             ))}

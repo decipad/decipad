@@ -7,12 +7,11 @@ import {
   useTEditorRef,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
-import { requirePathBelowBlock } from '@decipad/editor-utils';
+import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
 import {
   findNodePath,
   focusEditor,
   getNodeString,
-  insertNodes,
   removeNodes,
   withoutNormalizing,
 } from '@udecode/plate';
@@ -25,7 +24,7 @@ export const useTurnIntoProps = (
 ) => {
   const editor = useTEditorRef();
 
-  const symbol = computer.getDefinedSymbolInBlock$.use(lineId);
+  const symbol = computer.getSymbolDefinedInBlock$.use(lineId);
   const parseableType = computer.getParseableTypeInBlock$.use(lineId);
 
   const onTurnInto = useCallback(

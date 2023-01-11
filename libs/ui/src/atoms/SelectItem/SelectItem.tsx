@@ -50,6 +50,7 @@ const iconStyles = css({
 export type SelectItemTypes = 'column';
 export interface SelectItems {
   item: string;
+  blockId?: string;
   type?: SelectItemTypes;
   focused?: boolean;
   itemValue?: Result.Result;
@@ -101,8 +102,12 @@ export const SelectItem: FC<SelectItemProps> = ({
   useWindowListener('keydown', keydown, true);
 
   const onExecuteItem = useCallback(() => {
-    onExecute(item.item, item.type);
-  }, [onExecute, item.item, item.type]);
+    if (item.type === 'column') {
+      onExecute(item.blockId || item.item, 'column');
+    } else {
+      onExecute(item.item);
+    }
+  }, [onExecute, item.item, item.type, item.blockId]);
 
   const onEdit = useEventNoEffect(
     useCallback(() => {
@@ -136,7 +141,7 @@ export const SelectItem: FC<SelectItemProps> = ({
         },
       ]}
       onClick={onExecuteItem}
-      data-testid="dropdownOption"
+      aria-roledescription="dropdownOption"
     >
       <div css={{ display: 'flex', gap: '4px', maxWidth: '100%' }}>
         {item.icon && <div css={{ width: 16, height: 16 }}>{item.icon}</div>}
@@ -144,10 +149,18 @@ export const SelectItem: FC<SelectItemProps> = ({
       </div>
       {isEditAllowed && (
         <aside css={[iconWrapper]}>
-          <div css={iconStyles} onClick={onEdit}>
+          <div
+            css={iconStyles}
+            onClick={onEdit}
+            aria-roledescription="dropdown-edit"
+          >
             <Edit />
           </div>
-          <div css={[iconStyles, { width: 14, height: 14 }]} onClick={onRemove}>
+          <div
+            css={[iconStyles, { width: 14, height: 14 }]}
+            onClick={onRemove}
+            aria-roledescription="dropdown-delete"
+          >
             <Trash />
           </div>
         </aside>

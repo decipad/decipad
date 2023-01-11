@@ -31,10 +31,11 @@ export type UndoManager = {
 };
 export type UndoEditor = {
   undoManager?: UndoManager;
+  withoutCapturingUndo?: (cb: () => void) => void;
 };
 export type MyEditor = PlateEditor<MyValue> & {
   isDragging?: boolean;
-  interceptEvent?: EventInterceptor
+  interceptEvent?: EventInterceptor;
 } & UndoEditor;
 export type MyReactEditor = TReactEditor<MyValue>;
 

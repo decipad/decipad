@@ -1,4 +1,8 @@
-import { CellValueType, PlateComponentAttributes } from '@decipad/editor-types';
+import {
+  AnyElement,
+  CellValueType,
+  PlateComponentAttributes,
+} from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import {
@@ -127,6 +131,11 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   parseError?: string;
   firstChildren?: ReactNode;
   lastBeforeMoreRowsHidden?: boolean;
+  dropdownOptions?: Pick<
+    ComponentProps<typeof CellEditor>,
+    'dropdownOptions' | 'dropdownResult'
+  >;
+  element?: AnyElement;
 }
 
 export const TableData = ({
@@ -153,6 +162,8 @@ export const TableData = ({
   children,
   parseError,
   firstChildren,
+  dropdownOptions,
+  element,
   ...props
 }: TableDataProps): ReturnType<FC> => {
   const existingRef =
@@ -189,6 +200,8 @@ export const TableData = ({
         unit={unit}
         onChangeValue={onChangeValue}
         parentType="table"
+        element={element}
+        {...dropdownOptions}
       >
         <SyntaxErrorHighlight
           variant="custom"

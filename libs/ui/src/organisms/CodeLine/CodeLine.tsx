@@ -1,4 +1,5 @@
 import { Result } from '@decipad/computer';
+import { AnyElement } from '@decipad/editor-types';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import React, { ComponentProps, ReactNode, useCallback, useState } from 'react';
@@ -22,7 +23,7 @@ import { useEventNoEffect } from '../../utils/useEventNoEffect';
 const { lineHeight } = codeBlock;
 
 const highlightedLineStyles = {
-  borderColor: cssVar('strongerHighlightColor'),
+  borderColor: cssVar('borderHighlightColor'),
 };
 
 const codeLineStyles = (
@@ -33,7 +34,7 @@ const codeLineStyles = (
   css({
     ...(variant === 'standalone'
       ? {
-          border: `1px solid ${cssVar('strongHighlightColor')}`,
+          border: `1px solid ${cssVar('borderColor')}`,
 
           backgroundColor: cssVar('highlightColor'),
           padding: '6px 12px',
@@ -126,7 +127,7 @@ const inlineResultStyles = css(p14Regular, {
   padding: '2px 8px',
 
   backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '8px',
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
@@ -172,6 +173,7 @@ interface CodeLineProps {
   readonly onClickedResult?: (arg0: Result.Result) => void;
   readonly hasNextSibling?: boolean;
   readonly hasPreviousSibling?: boolean;
+  readonly element?: AnyElement;
 }
 
 export const CodeLine = ({
@@ -187,14 +189,16 @@ export const CodeLine = ({
   onClickedResult,
   hasNextSibling,
   hasPreviousSibling,
+  element,
 }: CodeLineProps): ReturnType<React.FC> => {
   const [grabbing, setGrabbing] = useState(false);
 
-  const freshResult = PotentiallyExpandedResult({
+  const freshResult = useResultInfo({
     result,
     syntaxError,
     onDragStartCell,
     onClickedResult,
+    element,
   });
   const { inline, expanded } = useDelayedValue(
     freshResult,
@@ -239,14 +243,15 @@ export const CodeLine = ({
   );
 };
 
-function PotentiallyExpandedResult({
+export function useResultInfo({
   result,
   syntaxError,
   onDragStartCell,
   onClickedResult,
+  element,
 }: Pick<
   CodeLineProps,
-  'result' | 'syntaxError' | 'onDragStartCell' | 'onClickedResult'
+  'result' | 'syntaxError' | 'onDragStartCell' | 'onClickedResult' | 'element'
 >): { inline?: ReactNode; expanded?: ReactNode; errored?: boolean } {
   const onOutputClick = useEventNoEffect(
     useCallback(() => {
@@ -258,6 +263,16 @@ function PotentiallyExpandedResult({
 
   // Return early when syntax errors
   if (syntaxError) {
+    if (syntaxError.isEmptyExpressionError) {
+      return {
+        inline: (
+          <output css={inlineResultStyles}>
+            <CodeError {...syntaxError} message="There is an empty variable" />
+          </output>
+        ),
+        errored: true,
+      };
+    }
     return {
       inline: (
         <output css={inlineResultStyles}>
@@ -281,6 +296,7 @@ function PotentiallyExpandedResult({
             {...result}
             variant="block"
             onDragStartCell={onDragStartCell}
+            element={element}
           />
         </output>
       ),
@@ -291,7 +307,7 @@ function PotentiallyExpandedResult({
   return {
     inline: (
       <output css={inlineResultStyles} onClick={onOutputClick}>
-        <CodeResult {...result} variant="inline" />
+        <CodeResult {...result} variant="inline" element={element} />
       </output>
     ),
     errored: result.type.kind === 'type-error',

@@ -20,6 +20,7 @@ const rowLabelStyles = css(cellLeftPaddingStyles, {
 export const ColumnResult = ({
   type,
   value,
+  element,
 }: CodeResultProps<'column'>): ReturnType<FC> => {
   const computer = useComputer();
 
@@ -32,15 +33,17 @@ export const ColumnResult = ({
       body={
         <>
           {Array.from(unnestTableRows(labels, { type, value })).map(
-            (matrixValue) => {
+            (matrixValue, index) => {
               return (
-                <TableRow readOnly>
-                  {matrixValue.labelInfo.map((labelInfo) => {
+                <TableRow readOnly key={index}>
+                  {matrixValue.labelInfo.map((labelInfo, i) => {
                     return labelInfo.indexesOfRemainingLengthsAreZero ? (
                       <TableData
+                        key={i}
                         as="td"
                         rowSpan={labelInfo.productOfRemainingLengths}
                         showPlaceholder={false}
+                        element={element}
                       >
                         <span
                           css={[
@@ -58,11 +61,12 @@ export const ColumnResult = ({
                       </TableData>
                     ) : null;
                   })}
-                  <TableData as="td" showPlaceholder={false}>
+                  <TableData as="td" showPlaceholder={false} element={element}>
                     <span css={rowLabelStyles}>
                       <CodeResult
                         type={matrixValue.result.type}
                         value={matrixValue.result.value}
+                        element={element}
                       />
                     </span>
                   </TableData>

@@ -1,4 +1,4 @@
-import { PlateComponent, RichText, MyElement } from '@decipad/editor-types';
+import { MyElement, PlateComponent, RichText } from '@decipad/editor-types';
 import {
   useComputer,
   useEditorSelector,
@@ -11,12 +11,13 @@ import { css } from '@emotion/react';
 import { Element } from 'slate';
 import { findNodePath, getNodeString } from '@udecode/plate';
 import { useCallback } from 'react';
-import { magicNumberId, getAboveNodeSafe } from '@decipad/editor-utils';
+import { getAboveNodeSafe, magicNumberId } from '@decipad/editor-utils';
 import { getDefined } from '@decipad/utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const MagicNumber: PlateComponent = ({
   attributes,
+  element,
   text: _text,
   children,
 }) => {
@@ -33,11 +34,11 @@ export const MagicNumber: PlateComponent = ({
     result?.type?.kind === 'type-error' ||
     (result?.type?.kind === 'number' && result?.type?.unit?.[0].unit === exp);
 
-  const defBlockId = computer.getVarBlockId$.use(exp);
-
   const { editSource } = shadow;
 
   const onClick = useCallback(() => {
+    const defBlockId = computer.getVarBlockId$.get(exp);
+
     if (typeof defBlockId !== 'string') return;
 
     if (isFlagEnabled('SHADOW_CODE_LINES')) {
@@ -47,7 +48,7 @@ export const MagicNumber: PlateComponent = ({
       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el?.focus();
     }
-  }, [text, defBlockId, editSource]);
+  }, [computer, exp, text, editSource]);
 
   return (
     <span {...attributes}>
@@ -59,7 +60,8 @@ export const MagicNumber: PlateComponent = ({
           expression={exp}
           onClick={onClick}
           readOnly={readOnly}
-        ></UIMagicNumber>
+          element={element}
+        />
         {shadow.portal}
       </span>
       <span contentEditable={false} css={css({ display: 'none' })}>

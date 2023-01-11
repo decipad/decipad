@@ -2,6 +2,7 @@ export type Flag =
   | 'INPUT_COPY'
   | 'INLINE_BUBBLES'
   | 'SHADOW_CODE_LINES'
+  | 'CODE_LINE_NAME_SEPARATED'
   | 'UNSAFE_JS_EVAL'
   | 'SKETCH'
   | 'COPY_HREF'
@@ -11,13 +12,16 @@ export type Flag =
   | 'ONBOARDING_CHECKLIST'
   | 'COLOR_SIDEBAR'
   | 'DASHBOARD_STATUS'
-  | 'FEATURE_REQUEST';
+  | 'DASHBOARD_SEARCH'
+  | 'DROPDOWN_TABLES'
+  | 'FEATURE_REQUEST'
+  | 'ONBOARDING_ACCOUNT_SETUP';
 
 export type Flags = Partial<Record<Flag, boolean>>;
 
-const queryStringFlags: Flag[] = ['SHADOW_CODE_LINES'];
+const queryStringFlags: Flag[] = ['CODE_LINE_NAME_SEPARATED'];
 
-const getQueryStringOverrides = (): Flags => {
+export const getQueryStringOverrides = (): Flags => {
   const flags: Flags = {};
   const search = 'location' in globalThis ? globalThis.location.search : '';
   const params = new URLSearchParams(search);
@@ -29,19 +33,23 @@ const getQueryStringOverrides = (): Flags => {
   return flags;
 };
 
-let overrides: Flags = {
-  ...getQueryStringOverrides(),
-};
+let overrides: Flags = {};
+
+const queryStringOverrides: Flags = getQueryStringOverrides();
 
 const envDefaults: Record<string, boolean> = {
   test: true,
   development: true,
 };
 
+const inE2E = 'navigator' in globalThis && navigator.webdriver;
+
 export const isFlagEnabled = (flag: Flag): boolean =>
   overrides[flag] ??
+  queryStringOverrides[flag] ??
   envDefaults[process.env.NODE_ENV ?? 'production'] ??
-  ('location' in globalThis &&
+  (!inE2E &&
+    'location' in globalThis &&
     /localhost|.*dev.decipad.com/.test(globalThis.location.hostname));
 
 export const getOverrides = (): Flags => overrides;

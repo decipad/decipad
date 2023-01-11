@@ -84,8 +84,8 @@ test.describe('Adding tables with keyboard (and more)', () => {
 
   test('can change column type to a formula', async () => {
     await openColumnMenu(page, 2);
-    await page.press('[role="menuitem"]:has-text("Change type")', 'Enter');
-    await page.press('[role="menuitem"]:has-text("Formula")', 'Enter');
+    await page.click('[role="menuitem"]:has-text("Change type")');
+    await page.click('[role="menuitem"]:has-text("Formula")');
 
     const codeBlock = await page.waitForSelector('section:has-text("=")');
 
@@ -95,9 +95,7 @@ test.describe('Adding tables with keyboard (and more)', () => {
   test('formula produced desired output', async () => {
     await page.keyboard.type('1 + 1');
 
-    const codeBlock = await page.waitForSelector(
-      'section:has-text("="):first-child'
-    );
+    const codeBlock = await page.waitForSelector('section:has-text("=")');
     const codeBlockText = await codeBlock.innerText();
     // splitting on new line removes the text from auto-complete menu
     expect(codeBlockText.split('\n')[0]).toBe('Property3 =  1 + 1');
@@ -108,8 +106,8 @@ test.describe('Adding tables with keyboard (and more)', () => {
 
   test('add some numbers', async () => {
     await openColumnMenu(page, 3);
-    await page.press('[role="menuitem"]:has-text("Change type")', 'Enter');
-    await page.press('[role="menuitem"]:has-text("Number")', 'Enter');
+    await page.click('[role="menuitem"]:has-text("Change type")');
+    await page.click('[role="menuitem"]:has-text("Number")');
 
     await writeInTable(page, '1', 1, 3);
     await writeInTable(page, '2', 2, 3);
@@ -123,8 +121,8 @@ test.describe('Adding tables with keyboard (and more)', () => {
   test('can add a formula on those numbers', async () => {
     await addColumn(page);
     await openColumnMenu(page, 4);
-    await page.press('[role="menuitem"]:has-text("Change type")', 'Enter');
-    await page.press('[role="menuitem"]:has-text("Formula")', 'Enter');
+    await page.click('[role="menuitem"]:has-text("Change type")');
+    await page.click('[role="menuitem"]:has-text("Formula")');
     const codeBlock = await page.waitForSelector(
       'section:has-text("Property5 =")'
     );

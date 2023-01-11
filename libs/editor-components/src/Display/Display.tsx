@@ -1,4 +1,10 @@
-import { ComponentProps, useCallback, useEffect, useState } from 'react';
+import {
+  ComponentProps,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import {
   ELEMENT_DISPLAY,
   ELEMENT_VARIABLE_DEF,
@@ -33,6 +39,7 @@ import {
 } from '@decipad/editor-utils';
 import { Editor, Path } from 'slate';
 import copy from 'copy-to-clipboard';
+import { ClientEventsContext } from '@decipad/client-events';
 import { defaultMoveNode } from '../utils/useDnd';
 
 interface DropdownWidgetOptions {
@@ -48,8 +55,16 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const [openMenu, setOpenMenu] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
+  // Because we only calculate results when the dropdown is open,
+  // we must have the exception for this when the component hasn't yet rendered.
+  // Otherwise you get `Result: Name`, because the component doesn't actually know
+  // the name of the variable/result.
+  const [loaded, setLoaded] = useState(false);
+
   const selected = useSelected();
   const focused = useFocused();
+  const userEvents = useContext(ClientEventsContext);
+  const readOnly = useIsEditorReadOnly();
 
   // Avoids flickers, if the user clicked away when menu is open,
   // the state still thinks it is open, so if the user clicked again,
@@ -87,7 +102,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const codeLines = computer.results$
     .useWithSelector(({ blockResults }) =>
       Object.keys(blockResults).map((blockId) => {
-        if (!openMenu) return undefined;
+        if (!openMenu && loaded) return undefined;
         const kind = blockResults[blockId].result?.type.kind;
         if (
           kind === 'string' ||
@@ -119,7 +134,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           let text = '';
           for (const c of node.children) {
             if ((c as MyElement)?.type === 'smart-ref') {
-              const varName = computer.getDefinedSymbolInBlock(
+              const varName = computer.getSymbolDefinedInBlock(
                 (c as SmartRefElement).blockId
               );
               text += varName;
@@ -207,11 +222,28 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
       changeVarName(newRes?.text || '');
       changeBlockId(blockId);
       setOpenMenu(false);
+
+      // Analytics
+      userEvents({
+        type: 'action',
+        action: 'widget value updated',
+        props: {
+          variant: 'display',
+          isReadOnly: readOnly,
+        },
+      });
     },
-    [changeBlockId, changeVarName, codeLines]
+    [changeBlockId, changeVarName, codeLines, readOnly, userEvents]
   );
 
-  const readOnly = useIsEditorReadOnly();
+  // When the component is mounted, and the result has not yet been loaded,
+  // we set the result name and value, this only happens once.
+  useEffect(() => {
+    if (codeLines.length > 0 && !loaded) {
+      changeResult(element.blockId);
+      setLoaded(true);
+    }
+  }, [changeResult, element.blockId, codeLines.length, loaded]);
 
   if (deleted) return <></>;
 
@@ -231,6 +263,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           onCopy={onCopy}
           onDelete={onDelete}
           readOnly={readOnly}
+          element={element}
         >
           <DisplayWidget
             dropdownContent={codeLines}

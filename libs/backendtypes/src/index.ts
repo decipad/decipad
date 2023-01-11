@@ -18,6 +18,7 @@ export type User = {
   last_login?: number;
   first_login?: number;
   hideChecklist?: boolean;
+  onboarded?: boolean;
 };
 
 export interface UserInput {
@@ -30,6 +31,7 @@ export interface UserInput {
   last_login?: number;
   first_login?: number;
   hideChecklist?: boolean;
+  onboarded?: boolean;
 }
 
 export interface GithubUser extends UserInput {
@@ -109,6 +111,13 @@ export type Pad = {
   attachments?: Attachment[];
 };
 
+export type Section = {
+  id: ID;
+  name: string;
+  color: string;
+  workspace_id: ID;
+};
+
 export type PadSnapshot = {
   id: ID;
   snapshotName: string;
@@ -122,7 +131,13 @@ export type PadInput = {
   name: string;
   icon?: string;
   status?: string;
+  section_id?: string;
   archived?: boolean;
+};
+
+export type SectionInput = {
+  name: string;
+  color: string;
 };
 
 export type VerificationRequest = {
@@ -296,7 +311,15 @@ export interface PadRecord extends TableRecordBase {
   isPublic?: boolean;
   icon?: string;
   createdAt: number;
+  section_id?: string;
   archived?: boolean;
+}
+
+export interface SectionRecord extends TableRecordBase {
+  name: string;
+  color: string;
+  workspace_id: ID;
+  createdAt: number;
 }
 
 export interface WorkspaceRecord extends TableRecordBase {
@@ -315,7 +338,6 @@ export interface UserTaggedResourceRecord extends TableRecordBase {
   workspace_id: ID;
   resource_uri: string;
 }
-
 export interface UserTagRecord extends TableRecordBase {
   workspace_id: ID;
   user_id: ID;
@@ -448,7 +470,13 @@ export interface DataTable<T extends TableRecordBase> {
   ): Promise<void>;
   get(key: Record<string, string>): Promise<T | undefined>;
   create(doc: T, noEvents?: boolean): Promise<void>;
-  put(doc: T, noEvents?: boolean): Promise<void>;
+
+  /**
+   * Puts thew whole document (either creating or updating it).
+   * - eventProbability: if a number, the probability of itr creating an event into the queue,
+   *   to be handled by a `<tablename>-changes` lambda in libs/lambdas/src/queues
+   */
+  put(doc: T, eventProbability?: boolean | number): Promise<void>;
   query(params: DynamoDbQuery): Promise<{
     Items: Array<T>;
     Count: number;
@@ -474,6 +502,7 @@ export interface EnhancedDataTables {
   permissions: EnhancedDataTable<PermissionRecord>;
   workspaces: EnhancedDataTable<WorkspaceRecord>;
   pads: EnhancedDataTable<PadRecord>;
+  sections: EnhancedDataTable<SectionRecord>;
   workspaceroles: EnhancedDataTable<RoleRecord>;
   invites: EnhancedDataTable<InviteRecord>;
   futurefileattachments: EnhancedDataTable<FutureFileAttachmentRecord>;
@@ -507,6 +536,7 @@ export type ConcreteRecord =
   | UserKeyRecord
   | PermissionRecord
   | WorkspaceRecord
+  | SectionRecord
   | PadRecord
   | RoleRecord
   | InviteRecord

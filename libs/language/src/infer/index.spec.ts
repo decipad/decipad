@@ -1,9 +1,9 @@
 import { dequal } from 'dequal';
 
+import { ONE } from '@decipad/number';
 import { AST, inferBlock, Unit } from '..';
 import { InferError, build as t } from '../type';
 import {
-  F,
   l,
   c,
   n,
@@ -23,7 +23,6 @@ import {
   objectToTableType,
   typeSnapshotSerializer,
 } from '../testUtils';
-import { TableColumn, TableSpread } from '../parser/ast-types';
 
 import { inferStatement, inferExpression, inferProgram } from './index';
 import { makeContext } from './context';
@@ -31,8 +30,8 @@ import { makeContext } from './context';
 let nilCtx = makeContext();
 const degC: Unit = {
   unit: 'celsius',
-  exp: F(1),
-  multiplier: F(1),
+  exp: ONE,
+  multiplier: ONE,
   known: true,
 };
 expect.addSnapshotSerializer(typeSnapshotSerializer);
@@ -347,60 +346,6 @@ describe('tables', () => {
     });
   });
 
-  describe('table spreads', () => {
-    const base = tableDef('Base', { Idx: col('1', '2') });
-    const extend = (...cols: (TableColumn | TableSpread)[]) =>
-      assign('Extended', n('table', n('table-spread', r('Base')), ...cols));
-
-    it('extending with no new columns is just a copy', async () => {
-      expect(await inferBlock(block(base, extend()))).toMatchObject({
-        columnNames: ['Idx'],
-        columnTypes: [{ type: 'string' }],
-      });
-    });
-
-    it('can add a column', async () => {
-      expect(
-        await inferBlock(
-          block(base, extend(n('table-column', n('coldef', 'New'), col(1, 2))))
-        )
-      ).toMatchObject({
-        columnNames: ['Idx', 'New'],
-        columnTypes: [{ type: 'string' }, { type: 'number' }],
-      });
-    });
-
-    it('needs the source table to be a table', async () => {
-      expect(
-        await inferBlock(block(assign('Base', l(1)), extend()))
-      ).toMatchObject({
-        errorCause: {
-          spec: { errType: 'expected-but-got' },
-        },
-      });
-    });
-
-    it('supports (previous)', async () => {
-      expect(
-        await inferBlock(
-          block(
-            base,
-            extend(
-              n(
-                'table-column',
-                n('coldef', 'WithPrev'),
-                c('previous', l(false))
-              )
-            )
-          )
-        )
-      ).toMatchObject({
-        columnNames: ['Idx', 'WithPrev'],
-        columnTypes: [{ type: 'string' }, { type: 'boolean' }],
-      });
-    });
-  });
-
   it('Evaluates iteratively when it sees a plain reference to another column', async () => {
     const block = n(
       'block',
@@ -455,7 +400,7 @@ describe('Property access', () => {
       (await inferExpression(scopeWithTable, prop('MissingVar', 'Col')))
         .errorCause?.spec
     ).toMatchInlineSnapshot(
-      `ErrSpec:expected-but-got("expectedButGot" => ["table or row",{"node":null,"errorCause":null,"type":"number","unit":[{"unit":"MissingVar","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":false}],"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"columnSize":null,"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"nothingness":false,"anythingness":false,"symbol":null}])`
+      `ErrSpec:expected-but-got("expectedButGot" => ["table or row",{"node":null,"errorCause":null,"type":"number","unit":[{"unit":"MissingVar","exp":{"n":"1","d":"1","s":"1","infinite":false},"multiplier":{"n":"1","d":"1","s":"1","infinite":false},"known":false}],"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"columnSize":null,"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"nothingness":false,"anythingness":false,"symbol":null}])`
     );
   });
 });

@@ -16,7 +16,11 @@ import { dashboard } from '../../styles';
 
 type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
-  ComponentProps<typeof AccountMenu> & {
+  ComponentProps<typeof AccountMenu> &
+  Pick<
+    ComponentProps<typeof WorkspaceNavigation>,
+    'onDeleteSection' | 'onCreateSection' | 'onUpdateSection'
+  > & {
     readonly onPointerEnter?: () => void;
   };
 
@@ -29,7 +33,6 @@ export const DashboardSidebar = ({
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
   const [darkTheme, setDarkTheme] = useThemeFromStore();
-
   const [openMenu, setOpenMenu] = useState(false);
 
   const ref = useActiveElement(() => {
@@ -60,6 +63,7 @@ export const DashboardSidebar = ({
                 <AccountAvatar
                   menuOpen={openMenu}
                   name={name}
+                  email={email}
                   onClick={() => setOpenMenu(!openMenu)}
                 />
                 {openMenu && (
@@ -101,7 +105,13 @@ export const DashboardSidebar = ({
         <div css={{ gridRow: 'navigation', display: 'grid' }}>
           <WorkspaceNavigation {...props} />
         </div>
-        <div css={{ gridRow: 'switcher', display: 'grid' }}>
+        <div
+          css={{
+            gridRow: 'switcher',
+            display: 'grid',
+            gridTemplateColumns: 'minmax(150px, 100%)',
+          }}
+        >
           <WorkspaceOptions {...props} />
         </div>
       </div>
@@ -123,7 +133,7 @@ const dashboardSidebarStyles = css({
   display: 'grid',
   gridTemplateRows: '[switcher] auto [navigation] 1fr',
   rowGap: '20px',
-  borderLeft: `1px solid ${cssVar('strongerHighlightColor')}`,
+  borderLeft: `1px solid ${cssVar('borderColor')}`,
   borderTopLeftRadius: '20px',
   borderBottomLeftRadius: '20px',
   backgroundColor: cssVar('backgroundColor'),

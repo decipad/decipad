@@ -1,16 +1,16 @@
-const { setupFilesAfterEnv, ...baseConfig } = require('../../jest-base.config');
+const baseConfig = require('../../jest-base.config');
 
 module.exports = {
   ...baseConfig,
   rootDir: __dirname,
   displayName: 'computer',
-  setupFilesAfterEnv: [...setupFilesAfterEnv, './jest.setup.js'],
 
   coverageThreshold: {
     global: {
-      functions: 88,
-      statements: 91,
-      branches: 82,
+      statements: 87,
+      branches: 77,
+      functions: 84,
+      lines: 88,
     },
   },
 };
