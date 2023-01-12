@@ -1,5 +1,6 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 import {
+  ControlPlus,
   focusOnBody,
   keyPress,
   setUp,
@@ -9,7 +10,7 @@ import { Timeouts, withTestUser } from '../utils/src';
 
 const someText = 'Some text to show in the editor';
 const moreText = 'Should work even with some delay';
-
+const justOneMore = 'One more time we gonna celibate';
 test.describe('Simple does publish work test', () => {
   test.describe.configure({ mode: 'serial' });
 
@@ -18,11 +19,13 @@ test.describe('Simple does publish work test', () => {
   let context: BrowserContext;
   let incognito: BrowserContext;
   let randomUser: BrowserContext;
+  let incognitoPage: Page;
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
     context = await page.context();
     incognito = await browser.newContext();
     randomUser = await browser.newContext();
+    incognitoPage = await incognito.newPage();
 
     await setUp({ page, context });
     await waitForEditorToLoad(page, { showChecklist: false });
@@ -66,12 +69,9 @@ test.describe('Simple does publish work test', () => {
   test('it can copy paste the url from the shared notebook', async ({
     baseURL,
   }) => {
-    const platform = await page.evaluate(() => navigator.platform);
-    const isMac = platform.indexOf('Mac') === 0 || platform === 'iPhone';
-    const modifier = isMac ? 'Meta' : 'Control';
     const locatorOfUrl = '[data-slate-editor] p >> nth=2';
     const fourthParagraph = await page.waitForSelector(locatorOfUrl);
-    await page.keyboard.press(`${modifier}+KeyV`);
+    await ControlPlus(page, 'v');
     await focusOnBody(page);
     await page.waitForTimeout(Timeouts.typing);
     sharedPageLocation = (await fourthParagraph.textContent()) || '';
@@ -87,7 +87,6 @@ test.describe('Simple does publish work test', () => {
   });
 
   test('[incognito] navigates to published notebook link', async () => {
-    const incognitoPage = await incognito.newPage();
     await incognitoPage.goto(sharedPageLocation);
     await waitForEditorToLoad(incognitoPage);
     const firstParagraph = await incognitoPage.waitForSelector(
@@ -112,6 +111,40 @@ test.describe('Simple does publish work test', () => {
       '[data-slate-editor] p >> nth=0'
     );
     expect(await firstParagraph.textContent()).toBe(someText);
+    const thirdParagraph = await randomPage.waitForSelector(
+      '[data-slate-editor] p >> nth=1'
+    );
+    expect(await thirdParagraph.textContent()).toBe(moreText);
     await randomPage.waitForSelector('text=Duplicate');
+  });
+
+  test('can write one more paragraph', async () => {
+    await focusOnBody(page);
+    await keyPress(page, 'Enter');
+    await page.keyboard.type(justOneMore);
+    const secondParagraph = await page.waitForSelector(
+      '[data-slate-editor] p >> nth=1'
+    );
+    expect(await secondParagraph.textContent()).toBe(justOneMore);
+    await keyPress(page, 'Enter');
+  });
+
+  test('it can re-publish', async () => {
+    await page.getByRole('button', { name: 'Publish' }).click();
+    await page.locator('text=Publish New Changes').click();
+    await page.waitForTimeout(Timeouts.syncDelay);
+  });
+
+  test('[incognito] see the republished state', async () => {
+    await incognitoPage.goto(sharedPageLocation);
+    await waitForEditorToLoad(incognitoPage);
+    const secondParagraph = await page.waitForSelector(
+      '[data-slate-editor] p >> nth=1'
+    );
+    expect(await secondParagraph.textContent()).toBe(justOneMore);
+  });
+
+  test('it shouldnt ask people to republish if no changes exist', async () => {
+    expect(await page.locator('text=Publish New Changes').count()).toEqual(0);
   });
 });
