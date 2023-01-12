@@ -42,5 +42,8 @@ import {ReleasePost} from '@site/src/components/ReleasePost';
 ### <FancyTitle icon={Hammer}>Fixes and Improvements</FancyTitle>
 
 * Dark Mode styles refined
+* Help Button improved for visibility
+* Tags to easily identify notebooks that are public in the workspace
+* Dropdown now closes when you click out
 
 </ReleasePost>
