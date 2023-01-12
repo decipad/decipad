@@ -51,6 +51,8 @@ test.describe('Simple does publish work test', () => {
     );
     expect(await thirdParagraph.textContent()).toBe(moreText);
     await keyPress(page, 'Enter');
+
+    await page.waitForTimeout(Timeouts.syncDelay);
   });
 
   test('it can share', async () => {
