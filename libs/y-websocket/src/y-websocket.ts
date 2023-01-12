@@ -10,6 +10,7 @@ import { debounce } from 'lodash';
 import * as awarenessProtocol from 'y-protocols/awareness';
 import * as syncProtocol from 'y-protocols/sync';
 import { Doc as YDoc, mergeUpdates } from 'yjs';
+import { concatMessages } from './concatMessages';
 import { messageHandlers } from './messageHandlers';
 import {
   messageAwareness,
@@ -64,40 +65,16 @@ const isAcceptableMessage = (buf: string | Buffer | Uint8Array): boolean => {
 
 export const readMessage = (
   provider: TWebSocketProvider,
-  buf: string | Uint8Array,
-  emitSynced: boolean,
-  isBase64Encoded = false
+  buf: Uint8Array,
+  emitSynced: boolean
 ): undefined | encoding.Encoder => {
   if (!isAcceptableMessage(buf)) {
+    // eslint-disable-next-line no-console
+    console.warn('message is unnacceptable', buf);
     return;
   }
-  if (isBase64Encoded && typeof buf !== 'string') {
-    // be extremely defensive about the encoding in these messages
-    try {
-      return readMessage(
-        provider,
-        Buffer.from(buf).toString('utf-8'),
-        emitSynced,
-        isBase64Encoded
-      );
-    } catch (err) {
-      return readMessage(
-        provider,
-        Buffer.from(buf).toString('base64'),
-        emitSynced,
-        isBase64Encoded
-      );
-    }
-  }
-  if (typeof buf === 'string') {
-    try {
-      buf = JSON.parse(buf);
-    } catch (err) {
-      // do nothing
-    }
-  }
   try {
-    const message = Buffer.from(buf as string, 'base64');
+    const message = Buffer.from(buf);
     const decoder = decoding.createDecoder(message);
     const encoder = encoding.createEncoder();
     const messageType = decoding.readVarUint(decoder);
@@ -163,13 +140,20 @@ const setupWS = async (provider: TWebSocketProvider) => {
         // do nothing
       };
 
-      websocket.onmessage = (event) => {
-        if (provider.destroyed || !event.data) {
+      let messages: unknown[] = [];
+
+      const debouncedReadMessage = debounce(() => {
+        if (messages.length < 1) {
           return;
         }
-        provider.wsLastMessageReceived = time.getUnixTime();
+        console.log(`processing ${messages.length} messages`);
+        const pendingMessages = messages;
+        messages = [];
+        const bigMessage = concatMessages(
+          pendingMessages as Array<string | Uint8Array>
+        );
         try {
-          const encoder = readMessage(provider, event.data, true, true);
+          const encoder = readMessage(provider, bigMessage, true, true);
           if (!provider.readOnly && encoder && encoding.length(encoder) > 1) {
             const message = encoding.toUint8Array(encoder);
             provider.send(message);
@@ -183,6 +167,15 @@ const setupWS = async (provider: TWebSocketProvider) => {
           console.error(err);
           provider.onError?.(err as Error);
         }
+      }, 0);
+
+      websocket.onmessage = (event) => {
+        if (provider.destroyed || !event.data) {
+          return;
+        }
+        provider.wsLastMessageReceived = time.getUnixTime();
+        messages.push(event.data);
+        debouncedReadMessage();
       };
 
       websocket.onclose = () => {
