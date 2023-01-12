@@ -1,5 +1,5 @@
 ---
-slug: data-with
+slug: data-views
 title: 'Data Views'
 tags: [New, Fixed and Improved]
 hide_table_of_contents: true
