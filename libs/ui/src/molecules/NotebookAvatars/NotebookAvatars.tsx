@@ -11,6 +11,7 @@ interface NotebookAvatar {
     email?: string | null;
   };
   permission: PermissionType;
+  onClick?: () => void;
 }
 
 const genRole = (permission: PermissionType) => {
@@ -36,6 +37,10 @@ const avatarStyles = css({
   marginLeft: '-6px',
 });
 
+const plusAvatarStyles = css(avatarStyles, {
+  cursor: 'pointer',
+});
+
 const tooltipNameStyles = css({
   ...p13Medium,
   ...setCssVar('currentTextColor', cssVar('backgroundColor')),
@@ -50,14 +55,23 @@ const tooltipRoleStyles = css({
 export interface NotebookAvatarsProps {
   isWriter?: boolean;
   usersWithAccess?: NotebookAvatar[] | null;
+  allowInvitation?: boolean;
+  onInvite?: () => void;
 }
 
 export const NotebookAvatars = ({
   isWriter,
   usersWithAccess,
+  allowInvitation,
+  onInvite,
 }: NotebookAvatarsProps): ReturnType<FC> => {
   return (
     <div css={avatarsWrapperStyles}>
+      {allowInvitation && (
+        <div key="invite" css={plusAvatarStyles} onClick={onInvite}>
+          <Avatar name={'+'} greyedOut={true} />
+        </div>
+      )}
       {usersWithAccess?.map((avatar, index) => {
         const email = avatar.user.email || avatar.user.name;
         return isWriter ? (
@@ -69,6 +83,7 @@ export const NotebookAvatars = ({
                   name={avatar.user.name}
                   email={email}
                   greyedOut={avatar.permission !== 'ADMIN'}
+                  onClick={avatar.onClick}
                 />
               </div>
             }

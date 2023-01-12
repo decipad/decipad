@@ -1,0 +1,13 @@
+mutation sharePadWithEmail(
+  $padId: ID!
+  $email: String!
+  $permissionType: PermissionType!
+  $canComment: Boolean!
+) {
+  sharePadWithEmail(
+    id: $padId
+    email: $email
+    permissionType: $permissionType
+    canComment: $canComment
+  )
+}

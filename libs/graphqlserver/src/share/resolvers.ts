@@ -220,6 +220,7 @@ const resolvers = {
       },
       context: GraphqlContext
     ) {
+      console.log('inviteToShareWithEmail', resource, email, permissionType);
       const actingUser = await checkAdminAccessToResource(resource, context);
 
       const data = await tables();

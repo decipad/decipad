@@ -41,6 +41,16 @@ export async function create(args: ICreateInviteArguments) {
   const { urlBase } = appConfig();
 
   const inviteAcceptLink = `${urlBase}/api/invites/${newInvite.id}/accept`;
+
+  console.log('publishing sendemail', {
+    template: 'generic-invite',
+    from: args.invitedByUser,
+    to: args.user,
+    resource,
+    inviteAcceptLink,
+    resourceName: args.resourceName,
+  });
+
   await queues.publish({
     name: 'sendemail',
     payload: {

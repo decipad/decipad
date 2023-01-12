@@ -34,6 +34,8 @@ export function shareWithEmail<
 >(
   resourceType: Resource<RecordT, GraphqlT, CreateInputT, UpdateInputT>
 ): (shareWithUser: ShareWithUserFunction) => ShareWithEmailFunction {
+  console.log('shareWithEmail called');
+
   return (shareWithUser: ShareWithUserFunction) =>
     async function (_: any, args: ShareWithEmailArgs, context: GraphqlContext) {
       const resource = `/${resourceType.resourceTypeName}/${args.id}`;
@@ -50,7 +52,7 @@ export function shareWithEmail<
       const { userkeys } = await tables();
       const emailKey = await userkeys.get({ id: emailKeyId });
       if (emailKey) {
-        return await shareWithUser(
+        return shareWithUser(
           _,
           {
             id: args.id,

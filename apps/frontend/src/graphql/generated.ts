@@ -889,6 +889,16 @@ export type ShareNotebookWithSecretMutationVariables = Exact<{
 
 export type ShareNotebookWithSecretMutation = { __typename?: 'Mutation', sharePadWithSecret: string };
 
+export type SharePadWithEmailMutationVariables = Exact<{
+  padId: Scalars['ID'];
+  email: Scalars['String'];
+  permissionType: PermissionType;
+  canComment: Scalars['Boolean'];
+}>;
+
+
+export type SharePadWithEmailMutation = { __typename?: 'Mutation', sharePadWithEmail?: boolean | null };
+
 export type UnarchiveNotebookMutationVariables = Exact<{
   id: Scalars['ID'];
 }>;
@@ -1279,6 +1289,20 @@ export const ShareNotebookWithSecretDocument = gql`
 
 export function useShareNotebookWithSecretMutation() {
   return Urql.useMutation<ShareNotebookWithSecretMutation, ShareNotebookWithSecretMutationVariables>(ShareNotebookWithSecretDocument);
+};
+export const SharePadWithEmailDocument = gql`
+    mutation sharePadWithEmail($padId: ID!, $email: String!, $permissionType: PermissionType!, $canComment: Boolean!) {
+  sharePadWithEmail(
+    id: $padId
+    email: $email
+    permissionType: $permissionType
+    canComment: $canComment
+  )
+}
+    `;
+
+export function useSharePadWithEmailMutation() {
+  return Urql.useMutation<SharePadWithEmailMutation, SharePadWithEmailMutationVariables>(SharePadWithEmailDocument);
 };
 export const UnarchiveNotebookDocument = gql`
     mutation UnarchiveNotebook($id: ID!) {
