@@ -19,7 +19,7 @@ type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   ComponentProps<typeof AccountMenu> &
   Pick<
     ComponentProps<typeof WorkspaceNavigation>,
-    'onDeleteSection' | 'onCreateSection' | 'onUpdateSection'
+    'onDeleteSection' | 'onCreateSection' | 'onUpdateSection' | 'showFeedback'
   > & {
     readonly onPointerEnter?: () => void;
   };
@@ -63,6 +63,7 @@ export const DashboardSidebar = ({
                 <AccountAvatar
                   menuOpen={openMenu}
                   name={name}
+                  email={email}
                   onClick={() => setOpenMenu(!openMenu)}
                 />
                 {openMenu && (

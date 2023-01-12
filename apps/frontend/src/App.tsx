@@ -1,10 +1,18 @@
-import { docs, notebooks, playground, workspaces } from '@decipad/routing';
+import {
+  docs,
+  notebooks,
+  onboard,
+  playground,
+  workspaces,
+} from '@decipad/routing';
 import { HelpMenu } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
-import { FC, lazy } from 'react';
+import { FC, lazy, useCallback } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useIntercom } from 'react-use-intercom';
 import { ErrorPage, LazyRoute, RequireSession, RouteEvents } from './meta';
+import { Onboard } from './Onboard/Onboard';
+import { RequireOnboard } from './Onboard/RequireOnboard';
 import { NotebookRedirect, WorkspaceRedirect } from './url-compat';
 
 export const loadWorkspaces = () =>
@@ -18,8 +26,13 @@ export const loadPlayground = () =>
 const Playground = lazy(loadPlayground);
 
 export const App: FC = () => {
-  const { show } = useIntercom();
+  const { show, showNewMessages } = useIntercom();
   const session = useSession();
+
+  const showFeedback = useCallback(() => {
+    show();
+    showNewMessages();
+  }, [show, showNewMessages]);
 
   return (
     <>
@@ -36,7 +49,9 @@ export const App: FC = () => {
             <RequireSession>
               <RouteEvents category="workspace">
                 <LazyRoute>
-                  <Workspaces />
+                  <RequireOnboard>
+                    <Workspaces />
+                  </RequireOnboard>
                 </LazyRoute>
               </RouteEvents>
             </RequireSession>
@@ -46,7 +61,9 @@ export const App: FC = () => {
           path={`${notebooks.template}/*`}
           element={
             <LazyRoute>
-              <Notebooks />
+              <RequireOnboard>
+                <Notebooks />
+              </RequireOnboard>
             </LazyRoute>
           }
         />
@@ -60,14 +77,26 @@ export const App: FC = () => {
             </RouteEvents>
           }
         />
+
+        <Route
+          path={`${onboard.template}/*`}
+          element={
+            <RequireSession>
+              <LazyRoute>
+                <Onboard />
+              </LazyRoute>
+            </RequireSession>
+          }
+        />
         <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
       </Routes>
 
       {session.status === 'authenticated' && (
         <HelpMenu
-          discordUrl="https://discord.com/invite/HwDMqwbGmc"
+          discordUrl="https://discord.gg/CUtKEd3rBn"
           docsUrl={docs({}).$}
           onSelectSupport={show}
+          onSelectFeedback={showFeedback}
         />
       )}
     </>

@@ -7,9 +7,6 @@ sidebar_class_name: new
 
 Data Views are summarized snapshots of a table to help you present meaningful insights. 
 
-
-
-
 ## 1. How to create a Data View
 
 ![Data Views Demo](./img/DataView1.png)
