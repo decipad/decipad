@@ -6,7 +6,7 @@ import { useSession } from 'next-auth/react';
 import { ComponentProps, FC, useCallback, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
-import { Button, IconButton, Link, ExternalHrefIcon } from '../../atoms';
+import { Button, IconButton, Link } from '../../atoms';
 import { Deci, LeftArrow, Sparkles } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
@@ -173,7 +173,7 @@ export const NotebookTopbar = ({
                   <span css={iconStyles}>
                     <Sparkles />
                   </span>
-                  Templates <ExternalHrefIcon />
+                  Templates
                 </span>
               </Anchor>
             </em>
