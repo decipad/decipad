@@ -62,7 +62,7 @@ export const FeatureFlagsSwitcher = () => {
       <h2 css={h2}>Feature Flags</h2>
       <div css={flagsStyles}>
         {availableFlags.map((flag) => (
-          <div css={flagStyles}>
+          <label css={flagStyles}>
             <input
               type="checkbox"
               checked={flags[flag] != null ? flags[flag] : isFlagEnabled(flag)}
@@ -74,7 +74,7 @@ export const FeatureFlagsSwitcher = () => {
               }}
             />
             {flag}
-          </div>
+          </label>
         ))}
       </div>
       <Button
