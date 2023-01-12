@@ -130,9 +130,9 @@ test.describe('Simple does publish work test', () => {
   });
 
   test('it can re-publish', async () => {
+    await page.waitForTimeout(Timeouts.syncDelay);
     await page.getByRole('button', { name: 'Publish' }).click();
     await page.locator('text=Publish New Changes').click();
-    await page.waitForTimeout(Timeouts.syncDelay);
   });
 
   test('[incognito] see the republished state', async () => {
