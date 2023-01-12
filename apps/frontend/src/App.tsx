@@ -5,9 +5,10 @@ import {
   playground,
   workspaces,
 } from '@decipad/routing';
-import { HelpMenu } from '@decipad/ui';
+import { FeatureFlagsSwitcher, HelpMenu } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
 import { FC, lazy } from 'react';
+import { createPortal } from 'react-dom';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useIntercom } from 'react-use-intercom';
 import { ErrorPage, LazyRoute, RequireSession, RouteEvents } from './meta';
@@ -93,6 +94,7 @@ export const App: FC = () => {
           onSelectSupport={show}
         />
       )}
+      {createPortal(<FeatureFlagsSwitcher />, document.body)}
     </>
   );
 };
