@@ -16,6 +16,7 @@ export const availableFlags = [
   'DROPDOWN_TABLES',
   'FEATURE_REQUEST',
   'ONBOARDING_ACCOUNT_SETUP',
+  'FEATURE_FLAG_SWITCHER',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

@@ -65,6 +65,7 @@ export const FeatureFlagsSwitcher = () => {
           <label css={flagStyles}>
             <input
               type="checkbox"
+              disabled={flag === 'FEATURE_FLAG_SWITCHER'} // So you cannot disable the switcher itself
               checked={flags[flag] != null ? flags[flag] : isFlagEnabled(flag)}
               onChange={(e) => {
                 setFlags((prevFlags) => ({

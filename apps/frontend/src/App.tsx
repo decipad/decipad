@@ -1,3 +1,4 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   docs,
   notebooks,
@@ -100,7 +101,10 @@ export const App: FC = () => {
           onSelectFeedback={showFeedback}
         />
       )}
-      {createPortal(<FeatureFlagsSwitcher />, document.body)}
+      {/* Feature flagging the feature flag switcher makes it unreacheable in 
+      production, even if you press the shortcut, unless you know how */}
+      {isFlagEnabled('FEATURE_FLAG_SWITCHER') &&
+        createPortal(<FeatureFlagsSwitcher />, document.body)}
     </>
   );
 };
