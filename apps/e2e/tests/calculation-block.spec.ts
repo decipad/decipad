@@ -96,24 +96,4 @@ test.describe('Calculation Blocks', () => {
 
     expect(newCLCount).toBe(clCount + 1);
   });
-
-  test('Alt+Enter adds a line break to current code line', async () => {
-    const lineText = 'a = 20';
-    await keyPress(page, 'ArrowDown');
-    await createCalculationBlockBelow(page, lineText);
-
-    lineNo += 1;
-
-    const lineBefore = await getCodeLineContent(page, lineNo);
-    expect(lineBefore).toBe(lineText);
-
-    await keyPress(page, 'ArrowLeft');
-    await keyPress(page, 'ArrowLeft');
-    await keyPress(page, 'Alt+Enter');
-
-    const [left, right] = [lineText.slice(0, -2), lineText.slice(-2)];
-    const brokenLine = `${left}\n${right}`;
-    const lineAfter = await getCodeLineContent(page, lineNo);
-    expect(lineAfter).toBe(brokenLine);
-  });
 });

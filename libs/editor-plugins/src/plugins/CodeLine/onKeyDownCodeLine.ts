@@ -60,7 +60,7 @@ export const onKeyDownCodeLine =
           return;
         }
 
-        const shouldSoftBreak = event.altKey || filterStatementSeparator(editor)(
+        const shouldSoftBreak = filterStatementSeparator(editor)(
           codeLine,
           computer
         );
