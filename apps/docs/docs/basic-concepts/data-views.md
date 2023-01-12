@@ -11,7 +11,7 @@ Data Views are summarized snapshots of a table to help you present meaningful in
 
 ![Data Views Demo](./img/DataView1.png)
 
-**To add a data view from a table** click the `Create view` button on the top right of any table and a data view will be added onto the next line. 
+**To add a data view from a table**, click the `Create view` button on the top right of any table and a data view will be added onto the next line. 
 
 **You can also create a data view manually** by typing `/data` on a new line and selecting `Data View`. Once a data view has been placed, use the `Source` menu to pick any table to connect.
 
