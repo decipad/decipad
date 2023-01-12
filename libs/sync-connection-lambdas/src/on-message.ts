@@ -1,13 +1,13 @@
 /* eslint-disable no-underscore-dangle */
 import { Doc as YDoc } from 'yjs';
 import { nanoid } from 'nanoid';
-import { ws } from '@architect/functions';
 import Boom from '@hapi/boom';
 import tables from '@decipad/tables';
 import { DynamodbPersistence } from '@decipad/y-dynamodb';
 import {
   LambdaWebsocketProvider,
   messageSync,
+  send,
 } from '@decipad/y-lambdawebsocket';
 import * as decoding from 'lib0/decoding';
 import { getDefined } from '@decipad/utils';
@@ -22,11 +22,6 @@ import { captureException } from '@decipad/backend-trace';
 type ErrorWithCode = Error & {
   code: string;
 };
-
-async function send(connId: string, message: Uint8Array): Promise<void> {
-  const payload = Buffer.from(message).toString('base64');
-  await ws.send({ id: connId, payload });
-}
 
 async function trySend(connId: string, payload: Uint8Array): Promise<void> {
   try {

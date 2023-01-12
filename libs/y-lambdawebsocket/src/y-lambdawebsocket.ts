@@ -1,5 +1,4 @@
 /* eslint-disable no-param-reassign */
-import { Buffer } from 'buffer';
 import { Doc as YDoc } from 'yjs';
 import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
@@ -7,10 +6,10 @@ import * as syncProtocol from 'y-protocols/sync';
 import * as authProtocol from 'y-protocols/auth';
 import * as awarenessProtocol from 'y-protocols/awareness';
 import { Observable } from 'lib0/observable';
-import arc from '@architect/functions';
 import tables from '@decipad/tables';
 import { fnQueue } from '@decipad/fnqueue';
 import { noop } from '@decipad/utils';
+import { send } from './send';
 
 interface Options {
   awareness?: awarenessProtocol.Awareness;
@@ -164,11 +163,6 @@ const broadcastMessage = async (
         return trySend(conn.id, message);
       })
   );
-};
-
-const send = async (connId: string, message: Uint8Array): Promise<void> => {
-  const payload = Buffer.from(message).toString('base64');
-  await arc.ws.send({ id: connId, payload });
 };
 
 const isSeriousError = (err: Error) => {
