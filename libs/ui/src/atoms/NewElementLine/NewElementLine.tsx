@@ -1,6 +1,8 @@
 import { css } from '@emotion/react';
 import { FC, HTMLAttributes, useEffect, useState } from 'react';
-import { cssVar } from '../../primitives';
+import { Create } from '../../icons';
+import { cssVar, p13Medium } from '../../primitives';
+import { table } from '../../styles';
 
 const parentWrapper = css({
   position: 'absolute',
@@ -34,12 +36,30 @@ const addElementLineWrapper = css({
   '&:hover': {
     opacity: 1,
   },
+  position: 'relative',
 });
 
 const addElementLine = css({
   width: '100%',
   height: 2,
-  backgroundColor: cssVar('tableSelectionBackgroundColor'), // droplineColor too dark
+  backgroundColor: cssVar('droplineGreyColor'),
+});
+
+const buttonStyles = css(p13Medium, {
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '6px',
+  padding: `6px ${table.tdHorizontalPadding}`,
+  marginTop: `${table.smartRowHorizontalPadding}`,
+  borderRadius: '6px',
+  backgroundColor: cssVar('highlightColor'),
+  border: `1px solid ${cssVar('strongHighlightColor')}`,
+});
+
+const iconWrapperStyles = css({
+  height: '16px',
+  width: '16px',
 });
 
 interface NewElementLineProps
@@ -95,13 +115,19 @@ export const NewElementLine = ({
       onMouseLeave={onMouseLeave}
       onClick={onClick}
     >
-      <div
-        css={[addElementLineWrapper, isTable && show && { opacity: 1 }]}
-        onClick={() => {
-          setClicked(true);
-          if (onAdd !== undefined) onAdd();
-        }}
-      >
+      <div css={[addElementLineWrapper, isTable && show && { opacity: 1 }]}>
+        <span css={addElementLine} />
+        <button
+          css={buttonStyles}
+          onClick={() => {
+            setClicked(true);
+            if (onAdd !== undefined) onAdd();
+          }}
+        >
+          <span css={iconWrapperStyles}>
+            <Create />
+          </span>
+        </button>
         <span css={addElementLine} />
       </div>
     </div>
