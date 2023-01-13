@@ -68,7 +68,10 @@ export const useDataViewActions = (
         headerRow.children.filter((node) => !isText(node));
 
       withoutNormalizing(editor, () => {
-        getDefined(editor.withoutCapturingUndo)(() => {
+        if (!editor.withoutCapturingUndo) {
+          return;
+        }
+        editor.withoutCapturingUndo(() => {
           if (!existingColumns) {
             return;
           }
