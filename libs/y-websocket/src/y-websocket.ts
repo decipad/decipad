@@ -34,6 +34,7 @@ export interface Options {
   WebSocketPolyfill?: typeof WebSocket;
   resyncInterval?: number;
   protocol?: string;
+  protocolVersion: number;
   beforeConnect?: (provider: TWebSocketProvider) => Promise<void> | void;
   onError?: (err: Error | Event) => void;
 }
@@ -268,6 +269,7 @@ class WebsocketProvider
 {
   doc: YDoc;
   protocol: string | undefined;
+  protocolVersion: number;
   beforeConnect: Options['beforeConnect'];
   _WS: typeof WebSocket;
   awareness: awarenessProtocol.Awareness;
@@ -299,7 +301,7 @@ class WebsocketProvider
   private _resyncInterval: 0 | ReturnType<typeof setInterval> = 0;
   private _checkInterval: ReturnType<typeof setInterval> | undefined;
 
-  constructor(doc: YDoc, options: Options = {}) {
+  constructor(doc: YDoc, options: Options = { protocolVersion: 1 }) {
     super();
     const {
       readOnly = false,
@@ -310,6 +312,7 @@ class WebsocketProvider
       protocol,
       beforeConnect,
       onError,
+      protocolVersion,
     } = options;
 
     this.readOnly = readOnly;
@@ -318,6 +321,7 @@ class WebsocketProvider
     this.beforeConnect = beforeConnect;
     this._WS = WebSocketPolyfill;
     this.onError = onError;
+    this.protocolVersion = protocolVersion;
 
     if (!awareness) {
       this.awareness = new awarenessProtocol.Awareness(doc);
@@ -543,7 +547,7 @@ class WebsocketProvider
 
 export const createWebsocketProvider = (
   doc: YDoc,
-  options: Options = {}
+  options: Options = { protocolVersion: 1 }
 ): TWebSocketProvider => {
   return new WebsocketProvider(doc, options);
 };

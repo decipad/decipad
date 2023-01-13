@@ -1,5 +1,5 @@
 {
-  "name": "meta",
+  "name": "message-packer",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/message-packer/src",
   "projectType": "library",

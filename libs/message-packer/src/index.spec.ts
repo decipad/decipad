@@ -1,7 +1,6 @@
 import { shuffle } from 'lodash';
 import { nanoid } from 'nanoid';
-import { Receiver } from './receiver';
-import { Sender } from './sender';
+import { Receiver, Sender } from '.';
 
 const randomMessage = (length: number) => (): Buffer => {
   const buf = Buffer.allocUnsafe(length);

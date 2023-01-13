@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "lib": ["esnext"]
+    "lib": ["esnext", "dom"]
   },
   "include": ["src"],
   "references": [{ "path": "../utils" }]
