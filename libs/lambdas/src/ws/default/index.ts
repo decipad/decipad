@@ -23,9 +23,9 @@ export const handler: APIGatewayProxyHandlerV2 = trace(
 
     const { body } = event;
     if (
-      !(body instanceof Uint8Array) ||
-      Buffer.isBuffer(body) ||
-      typeof body === 'string'
+      !(body instanceof Uint8Array) &&
+      !Buffer.isBuffer(body) &&
+      typeof body !== 'string'
     ) {
       throw new Error(`Unsupported body type ${typeof body}`);
     }
