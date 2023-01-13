@@ -51,7 +51,6 @@ test.describe('Loading and snapshot of big notebook', () => {
     await navigateToNotebook(page, notebookId);
     // some time for the notebook to render
     await waitForEditorToLoad(page);
-    await page.pause();
     expect(await getPadName(page)).toBe('Everything, everywhere, all at once');
 
     expect(
@@ -92,8 +91,6 @@ test.describe('Loading and snapshot of big notebook', () => {
     await publishedNotebookPage.waitForSelector(
       'text="Everything, everywhere, all at once"'
     );
-
-    await page.pause();
 
     expect(
       (await publishedNotebookPage.$$('[data-slate-editor] p')).length
