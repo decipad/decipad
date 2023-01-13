@@ -48,7 +48,6 @@ const addElementLine = css({
 const buttonStyles = css(p13Medium, {
   cursor: 'pointer',
   display: 'flex',
-  alignItems: 'center',
   gap: '6px',
   padding: `6px ${table.tdHorizontalPadding}`,
   marginTop: `${table.smartRowHorizontalPadding}`,
@@ -79,18 +78,30 @@ interface NewElementLineProps
    * Default position is top. If true, set position at bottom.
    */
   readonly reverse?: boolean;
+  /* to be used when isTable is true */
+  readonly tableAdditionalProps?: {
+    isLastColumn: boolean;
+    rowWidth: number;
+  };
 }
 
 export const NewElementLine = ({
   onAdd,
   show = true,
   isTable,
+  tableAdditionalProps,
   reverse,
   onMouseLeave,
   onMouseEnter,
   onClick,
 }: NewElementLineProps): ReturnType<FC> => {
   const [clicked, setClicked] = useState<boolean>(false);
+  /* In order to center the + button , we need to consider half of the button width:
+   * 16px from the icon size
+   * 24px from the button padding (12px + 12px)
+   * 2px from the button border (1px + 1px)
+   */
+  const buttonWidth = 42;
 
   useEffect(() => {
     if (clicked) {
@@ -116,19 +127,37 @@ export const NewElementLine = ({
       onClick={onClick}
     >
       <div css={[addElementLineWrapper, isTable && show && { opacity: 1 }]}>
-        <span css={addElementLine} />
-        <button
-          css={buttonStyles}
-          onClick={() => {
-            setClicked(true);
-            if (onAdd !== undefined) onAdd();
-          }}
-        >
-          <span css={iconWrapperStyles}>
-            <Create />
-          </span>
-        </button>
-        <span css={addElementLine} />
+        {(!isTable || (isTable && tableAdditionalProps?.isLastColumn)) && (
+          <>
+            <span css={addElementLine} />
+            <button
+              style={
+                tableAdditionalProps && {
+                  position: 'absolute',
+                  right: `${
+                    Math.round(
+                      (tableAdditionalProps.rowWidth - buttonWidth) / 2
+                    ) - 20
+                  }px`,
+                }
+              }
+              css={buttonStyles}
+              onClick={() => {
+                setClicked(true);
+                if (onAdd !== undefined) onAdd();
+              }}
+            >
+              <span css={iconWrapperStyles}>
+                <Create />
+              </span>
+            </button>
+            <span css={addElementLine} />
+          </>
+        )}
+        {isTable && tableAdditionalProps?.isLastColumn !== true && (
+          <span css={addElementLine} />
+        )}
+        <span></span>
       </div>
     </div>
   );

@@ -47,10 +47,13 @@ export const TableRow: PlateComponent = ({ attributes, children, element }) => {
   });
 
   const setDropLine = useTableRowStore().set.dropLine();
+  const setRowRef = useTableRowStore().set.rowRef();
 
   useEffect(() => {
     setDropLine(dropLine);
-  }, [dropLine, setDropLine]);
+    // we need to calculate and store the width of the current row for the '+' button
+    setRowRef(trRef);
+  }, [dropLine, setDropLine, setRowRef]);
 
   const firstRow = path[path.length - 1] === 1;
   if (firstRow) {
