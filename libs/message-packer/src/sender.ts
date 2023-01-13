@@ -3,16 +3,22 @@ import { Subject } from 'rxjs';
 import {
   Encoder,
   writeVarString,
-  writeBigUint64,
+  writeUint16,
   writeUint8Array,
   toUint8Array,
 } from 'lib0/encoding';
 
+const OVERHEAD_BYTES = 28; //
+
 const slicer = (maxLength: number) => {
+  const max = maxLength - OVERHEAD_BYTES;
+  if (max < 1) {
+    throw new Error(`max lenght of message is not achievable: ${maxLength}`);
+  }
   const slice = (message: Uint8Array): Uint8Array[] => {
-    if (message.byteLength > maxLength) {
-      const first = message.slice(0, maxLength);
-      const rest = slice(message.slice(maxLength));
+    if (message.byteLength > max) {
+      const first = message.slice(0, max);
+      const rest = slice(message.slice(max));
       return [first, ...rest];
     }
     return [message];
@@ -25,15 +31,15 @@ const encoder =
   (message: Uint8Array, messageCount: number, pos: number): Uint8Array => {
     const enc = new Encoder();
     writeVarString(enc, messageId);
-    writeBigUint64(enc, BigInt(messageCount));
-    writeBigUint64(enc, BigInt(pos));
-    writeBigUint64(enc, BigInt(message.length));
+    writeUint16(enc, messageCount);
+    writeUint16(enc, pos);
+    writeUint16(enc, message.length);
     writeUint8Array(enc, message);
     return toUint8Array(enc);
   };
 
 export class Sender {
-  public readonly messages = new Subject();
+  public readonly messages = new Subject<Buffer>();
   private readonly slice: (message: Uint8Array) => Uint8Array[];
 
   constructor(maxMessageSize: number) {
@@ -44,7 +50,7 @@ export class Sender {
     const encode = encoder(nanoid());
     const slices = this.slice(message);
     for (const slice of slices.map((m, pos) => encode(m, slices.length, pos))) {
-      this.messages.next(slice);
+      this.messages.next(Buffer.from(slice));
     }
   }
 }

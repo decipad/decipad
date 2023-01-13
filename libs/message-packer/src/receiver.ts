@@ -2,7 +2,7 @@ import { Subject } from 'rxjs';
 import {
   Decoder,
   readVarString,
-  readBigUint64,
+  readUint16,
   readUint8Array,
 } from 'lib0/decoding';
 
@@ -17,7 +17,7 @@ class MessagePrep {
 }
 
 export class Receiver {
-  public readonly messages = new Subject<Uint8Array>();
+  public readonly messages = new Subject<Buffer>();
   private pendingMessages = new Map<string, MessagePrep>();
 
   private maybeFinalizeMessage(messageId: string) {
@@ -39,23 +39,21 @@ export class Receiver {
     if (!messages?.pendingMessages.length) {
       return;
     }
-    for (const m of messages.pendingMessages) {
-      this.messages.next(m);
-    }
+    this.messages.next(Buffer.concat(messages.pendingMessages));
     this.pendingMessages.delete(messageId);
   }
 
   public receive(message: Uint8Array) {
     const decoder = new Decoder(message);
     const messageId = readVarString(decoder);
-    const messageCount = readBigUint64(decoder);
+    const messageCount = readUint16(decoder);
     let prep = this.pendingMessages.get(messageId);
     if (!prep) {
       prep = new MessagePrep(messageCount);
       this.pendingMessages.set(messageId, prep);
     }
-    const pos = readBigUint64(decoder);
-    const len = readBigUint64(decoder);
+    const pos = readUint16(decoder);
+    const len = readUint16(decoder);
     prep.pendingMessages[pos] = readUint8Array(decoder, len);
 
     this.maybeFinalizeMessage(messageId);

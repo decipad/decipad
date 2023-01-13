@@ -146,14 +146,13 @@ const setupWS = async (provider: TWebSocketProvider) => {
         if (messages.length < 1) {
           return;
         }
+        // eslint-disable-next-line no-console
         console.log(`processing ${messages.length} messages`);
         const pendingMessages = messages;
         messages = [];
-        const bigMessage = concatMessages(
-          pendingMessages as Array<string | Uint8Array>
-        );
+        const bigMessage = concatMessages(pendingMessages as Array<Uint8Array>);
         try {
-          const encoder = readMessage(provider, bigMessage, true, true);
+          const encoder = readMessage(provider, bigMessage, true);
           if (!provider.readOnly && encoder && encoding.length(encoder) > 1) {
             const message = encoding.toUint8Array(encoder);
             provider.send(message);
