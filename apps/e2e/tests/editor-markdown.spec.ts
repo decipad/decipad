@@ -22,7 +22,7 @@ test.describe('Editor markdown marks', () => {
     await page.keyboard.type('The sentence meaning of life.');
     await page.waitForSelector('[data-slate-editor] h2');
     const krillin = page.locator('[data-type="heading1"] div button >> nth=1');
-    krillin.click();
+    await krillin.click();
     const hideFromReader = page.locator(
       '[role="menuitem"] >> text=Hide from reader'
     );
