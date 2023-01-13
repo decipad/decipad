@@ -30,6 +30,8 @@ const numberToSubOrSuperscript: Record<string, string[]> = {
 };
 
 export type AvailablePrefixes =
+  | 1e30
+  | 1e27
   | 1e24
   | 1e21
   | 1_000_000_000_000_000_000
@@ -48,9 +50,17 @@ export type AvailablePrefixes =
   | 1e-9
   | 1e-12
   | 1e-15
-  | 1e-18;
+  | 1e-18
+  | 1e-21
+  | 1e-24
+  | 1e-27
+  | 1e-30;
 
 const multipliersToPrefixes: Record<AvailablePrefixes, string[]> = {
+  1e-30: ['q', 'quecto'],
+  1e-27: ['r', 'ronto'],
+  1e-24: ['y', 'yocto'],
+  1e-21: ['z', 'zepto'],
   1e-18: ['a', 'atto'],
   1e-15: ['f', 'femto'],
   1e-12: ['p', 'pico'],
@@ -70,6 +80,8 @@ const multipliersToPrefixes: Record<AvailablePrefixes, string[]> = {
   1000000000000000000: ['E', 'exa'], // 1e18
   1e21: ['Z', 'zetta'],
   1e24: ['Y', 'yotta'],
+  1e27: ['R', 'ronna'],
+  1e30: ['Q', 'quetta'],
 };
 
 function scriptFromNumber(n: string): string {
