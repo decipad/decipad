@@ -10,7 +10,7 @@ import { debounce } from 'lodash';
 import * as awarenessProtocol from 'y-protocols/awareness';
 import * as syncProtocol from 'y-protocols/sync';
 import { Doc as YDoc, mergeUpdates } from 'yjs';
-import { concatMessages } from './concatMessages';
+import { receiver } from './receive';
 import { messageHandlers } from './messageHandlers';
 import {
   messageAwareness,
@@ -54,6 +54,13 @@ const messageReconnectTimeout = 30000;
 const debounceBroadcast = 1000;
 
 const encodeMessage = (message: Uint8Array): Buffer => Buffer.from(message);
+
+const decodeMessage = (message: string | Uint8Array): Buffer => {
+  if (typeof message === 'string') {
+    return decodeMessage(Buffer.from(message, 'base64'));
+  }
+  return Buffer.from(message);
+};
 
 const isAcceptableMessage = (buf: string | Buffer | Uint8Array): boolean => {
   return (
@@ -138,22 +145,13 @@ const setupWS = async (provider: TWebSocketProvider) => {
         // do nothing
       };
 
-      let messages: unknown[] = [];
-
-      const debouncedReadMessage = debounce(() => {
-        if (messages.length < 1) {
-          return;
-        }
-        // eslint-disable-next-line no-console
-        console.log(`processing ${messages.length} messages`);
-        const pendingMessages = messages;
-        messages = [];
-        const bigMessage = concatMessages(pendingMessages as Array<Uint8Array>);
+      const { message, receive } = receiver(provider.protocolVersion);
+      const messageSubscription = message.subscribe((m) => {
         try {
-          const encoder = readMessage(provider, bigMessage, true);
+          const encoder = readMessage(provider, m, true);
           if (!provider.readOnly && encoder && encoding.length(encoder) > 1) {
-            const message = encoding.toUint8Array(encoder);
-            provider.send(message);
+            const reply = encoding.toUint8Array(encoder);
+            provider.send(reply);
           }
         } catch (err) {
           // eslint-disable-next-line no-console
@@ -164,18 +162,18 @@ const setupWS = async (provider: TWebSocketProvider) => {
           console.error(err);
           provider.onError?.(err as Error);
         }
-      }, 0);
+      });
 
       websocket.onmessage = (event) => {
         if (provider.destroyed || !event.data) {
           return;
         }
         provider.wsLastMessageReceived = time.getUnixTime();
-        messages.push(event.data);
-        debouncedReadMessage();
+        receive(decodeMessage(event.data));
       };
 
       websocket.onclose = () => {
+        messageSubscription.unsubscribe();
         provider.ws = undefined;
         provider.wsconnecting = false;
         if (!provider.destroyed && provider.wsconnected) {
