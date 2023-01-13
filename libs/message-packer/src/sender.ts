@@ -13,7 +13,7 @@ const OVERHEAD_BYTES = 28; //
 const slicer = (maxLength: number) => {
   const max = maxLength - OVERHEAD_BYTES;
   if (max < 1) {
-    throw new Error(`max lenght of message is not achievable: ${maxLength}`);
+    throw new Error(`max length of message is not achievable: ${maxLength}`);
   }
   const slice = (message: Uint8Array): Uint8Array[] => {
     if (message.byteLength > max) {
