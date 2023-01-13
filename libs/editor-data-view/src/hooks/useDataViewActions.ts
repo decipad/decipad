@@ -84,7 +84,11 @@ export const useDataViewActions = (
               columnPath &&
               hasNode(editor, columnPath)
             ) {
-              if (!dequal(existingColumn.cellType, matchingDataColumn.type)) {
+              if (
+                existingColumn.cellType.kind !== 'anything' &&
+                existingColumn.cellType.kind !== 'type-error' &&
+                !dequal(existingColumn.cellType, matchingDataColumn.type)
+              ) {
                 setNodes<DataViewHeader>(
                   editor,
                   {
