@@ -10,6 +10,9 @@ const randomMessage = (length: number) => (): Buffer => {
 };
 
 describe('message packer', () => {
+  it('cannot be instantiated with max message size below overhead', () => {
+    expect(() => new Sender(28)).toThrow();
+  });
   it('sends randomly and receives in order', () => {
     const messages = Array.from({ length: 100 }).map(randomMessage(3_156));
     const sender = new Sender(40);
@@ -35,6 +38,7 @@ describe('message packer', () => {
     }
     receiverSub.unsubscribe();
 
+    expect(receivedMessages.length).toBe(100);
     expect(receivedMessages.sort()).toMatchObject(messages.sort());
   });
 });

@@ -5,6 +5,7 @@ import {
   readUint16,
   readUint8Array,
 } from 'lib0/decoding';
+import { getDefined } from '@decipad/utils';
 
 class MessagePrep {
   public readonly pendingMessages: Array<Uint8Array>;
@@ -21,10 +22,7 @@ export class Receiver {
   private pendingMessages = new Map<string, MessagePrep>();
 
   private maybeFinalizeMessage(messageId: string) {
-    const messages = this.pendingMessages.get(messageId);
-    if (!messages?.pendingMessages.length) {
-      return;
-    }
+    const messages = getDefined(this.pendingMessages.get(messageId));
 
     if (
       messages.pendingMessages.filter((m) => m != null).length ===
@@ -35,10 +33,7 @@ export class Receiver {
   }
 
   private release(messageId: string) {
-    const messages = this.pendingMessages.get(messageId);
-    if (!messages?.pendingMessages.length) {
-      return;
-    }
+    const messages = getDefined(this.pendingMessages.get(messageId));
     this.messages.next(Buffer.concat(messages.pendingMessages));
     this.pendingMessages.delete(messageId);
   }

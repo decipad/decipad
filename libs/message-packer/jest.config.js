@@ -6,10 +6,10 @@ module.exports = {
   displayName: 'message-packer',
   coverageThreshold: {
     global: {
-      statements: 74,
-      branches: 59,
-      functions: 75,
-      lines: 72,
+      statements: 100,
+      branches: 100,
+      functions: 100,
+      lines: 100,
     },
   },
 };

@@ -16,6 +16,13 @@
       "options": {
         "command": "yarn tsc -b libs/message-packer"
       }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/message-packer"],
+      "options": {
+        "jestConfig": "libs/message-packer/jest.config.js"
+      }
     }
   },
   "tags": []
