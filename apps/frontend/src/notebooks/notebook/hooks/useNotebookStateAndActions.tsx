@@ -281,15 +281,14 @@ export const useNotebookStateAndActions = ({
 
   const inviteEditorByEmail = useCallback(
     (email: string) => {
-      shareNotebookWithEmail({
+      // eslint-disable-next-line no-console
+      console.log('inviteEditorByEmail', email);
+      return shareNotebookWithEmail({
         padId: notebookId,
         email,
         canComment: true,
         permissionType: PermissionType.Write,
       });
-
-      // eslint-disable-next-line no-console
-      console.log('inviteEditorByEmail', email);
     },
     [notebookId, shareNotebookWithEmail]
   );

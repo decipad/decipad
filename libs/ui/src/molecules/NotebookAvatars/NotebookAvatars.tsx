@@ -1,6 +1,8 @@
+import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { ComponentProps, FC, useState } from 'react';
 import { Avatar, Tooltip } from '../../atoms';
+import { NotebookInvitationPopUp } from '../../organisms';
 import { cssVar, p12Regular, p13Medium, setCssVar } from '../../primitives';
 import { PermissionType } from '../../types';
 
@@ -26,9 +28,16 @@ const genRole = (permission: PermissionType) => {
 };
 
 const avatarsWrapperStyles = css({
+  position: 'relative',
   display: 'flex',
   alignItems: 'center',
   marginLeft: '6px',
+});
+
+const popupWrapperStyles = css({
+  position: 'absolute',
+  top: '150%',
+  left: '-235%',
 });
 
 const avatarStyles = css({
@@ -52,24 +61,36 @@ const tooltipRoleStyles = css({
   ...setCssVar('currentTextColor', cssVar('highlightColor')),
 });
 
-export interface NotebookAvatarsProps {
+export type NotebookAvatarsProps = ComponentProps<
+  typeof NotebookInvitationPopUp
+> & {
   isWriter?: boolean;
   usersWithAccess?: NotebookAvatar[] | null;
   allowInvitation?: boolean;
-  onInvite?: () => void;
-}
+};
 
 export const NotebookAvatars = ({
   isWriter,
   usersWithAccess,
   allowInvitation,
-  onInvite,
+  ...sharingProps
 }: NotebookAvatarsProps): ReturnType<FC> => {
+  const [showInvitePopup, setShowInvitePopup] = useState<boolean>(false);
+
+  const handleClickOutside = () => {
+    setShowInvitePopup(false);
+  };
+  useWindowListener('click', handleClickOutside);
+
   return (
-    <div css={avatarsWrapperStyles}>
+    <div css={avatarsWrapperStyles} onClick={(e) => e.stopPropagation()}>
       {allowInvitation && (
-        <div key="invite" css={plusAvatarStyles} onClick={onInvite}>
-          <Avatar name={'+'} greyedOut={true} />
+        <div
+          key="invite"
+          css={plusAvatarStyles}
+          onClick={() => setShowInvitePopup((show) => !show)}
+        >
+          <Avatar name={showInvitePopup ? '×' : '+'} greyedOut={true} />
         </div>
       )}
       {usersWithAccess?.map((avatar, index) => {
@@ -103,6 +124,11 @@ export const NotebookAvatars = ({
           </div>
         );
       })}
+      {showInvitePopup && (
+        <div css={popupWrapperStyles}>
+          <NotebookInvitationPopUp {...sharingProps} />
+        </div>
+      )}
     </div>
   );
 };

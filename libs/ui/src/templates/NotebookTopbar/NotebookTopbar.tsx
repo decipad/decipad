@@ -9,10 +9,7 @@ import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link } from '../../atoms';
 import { Deci, LeftArrow, Sparkles } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
-import {
-  NotebookPublishingPopUp,
-  NotebookInvitationPopUp,
-} from '../../organisms';
+import { NotebookPublishingPopUp } from '../../organisms';
 import { cssVar, p14Medium, smallScreenQuery } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
@@ -186,19 +183,11 @@ export const NotebookTopbar = ({
         {isWriter && <VerticalDivider />}
         <NotebookAvatars
           allowInvitation={isWriter}
-          // TODO: open invitation popup
-          // onInvite={...}
           isWriter={isWriter}
           usersWithAccess={usersWithAccess}
+          notebook={notebook}
+          {...sharingProps}
         />
-
-        {sessionStatus === 'authenticated' && isWriter && (
-          <NotebookInvitationPopUp
-            notebook={notebook}
-            onInvite={sharingProps.onInvite}
-            {...sharingProps}
-          />
-        )}
 
         {sessionStatus === 'authenticated' ? (
           isWriter ? (
