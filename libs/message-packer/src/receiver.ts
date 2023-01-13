@@ -53,4 +53,8 @@ export class Receiver {
 
     this.maybeFinalizeMessage(messageId);
   }
+
+  public get pending() {
+    return this.pendingMessages.size;
+  }
 }

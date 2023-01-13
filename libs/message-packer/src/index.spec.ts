@@ -40,5 +40,6 @@ describe('message packer', () => {
 
     expect(receivedMessages.length).toBe(100);
     expect(receivedMessages.sort()).toMatchObject(messages.sort());
+    expect(receiver.pending).toBe(0);
   });
 });
