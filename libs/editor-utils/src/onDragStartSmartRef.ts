@@ -1,12 +1,19 @@
-import { MyEditor } from '@decipad/editor-types';
-import React from 'react';
+import {
+  CodeLineElement,
+  CodeLineV2Element,
+  MyEditor,
+} from '@decipad/editor-types';
+import React, { RefObject } from 'react';
+import { findNodePath, getNodeString } from '@udecode/plate';
+import { getVariableRanges } from './getVariableRanges';
 
 export const DRAG_SMART_REF = 'smart-ref';
 export const DRAG_BLOCK_ID_CONTENT_TYPE = 'text/x-block-id';
 
 export type SmartRefDragCallback = (opts: {
-  blockId: string;
+  element: CodeLineElement | CodeLineV2Element;
   asText: string;
+  previewRef?: RefObject<HTMLDivElement>;
 }) => (e: React.DragEvent) => void;
 
 /**
@@ -16,24 +23,28 @@ export type SmartRefDragCallback = (opts: {
  */
 export const onDragStartSmartRef =
   (editor: MyEditor): SmartRefDragCallback =>
-  ({ blockId, asText }) =>
+  ({ element, asText, previewRef }) =>
   (e: React.DragEvent) => {
     // eslint-disable-next-line no-param-reassign
     editor.dragging = DRAG_SMART_REF;
 
+    const variableRanges = getVariableRanges(
+      getNodeString(element),
+      findNodePath(editor, element)!,
+      element.id
+    );
+
+    const variable = variableRanges.find((item) => item.isDeclaration);
+
     e.dataTransfer.dropEffect = 'link';
 
-    e.dataTransfer.setDragImage(getDragImage(), 1, 1);
+    if (previewRef?.current && variable?.variableName) {
+      // eslint-disable-next-line no-param-reassign
+      previewRef.current.textContent = variable.variableName;
 
-    e.dataTransfer.setData(DRAG_BLOCK_ID_CONTENT_TYPE, blockId);
+      e.dataTransfer.setDragImage(previewRef.current, 0, 0);
+    }
+
+    e.dataTransfer.setData(DRAG_BLOCK_ID_CONTENT_TYPE, element.id);
     e.dataTransfer.setData('text/plain', asText);
   };
-
-/** spacer.gif */
-const transparentPixel =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
-const getDragImage = () => {
-  const elm = document.createElement('img');
-  elm.src = transparentPixel;
-  return elm;
-};

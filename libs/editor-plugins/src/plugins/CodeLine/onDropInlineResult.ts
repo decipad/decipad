@@ -85,6 +85,8 @@ export const onDropInlineResult =
                 }
               }
 
+              console.log(variable.variableName);
+
               filteredFragment.push({ text: variable.variableName });
 
               const pointAfter = getPointAfter(editor, selection);
