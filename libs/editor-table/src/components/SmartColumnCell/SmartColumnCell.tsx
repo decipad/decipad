@@ -101,33 +101,31 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
   const showMenu = availableAggregationTypes?.length > 0;
 
   return (
-    <>
-      <UISmartColumnCell
-        onDragStart={onDragExpressionStart}
-        result={result || undefined}
-        aggregationTypeMenu={
-          showMenu && (
-            <Select
-              key="selectaggregation"
-              variant="transparent"
-              caretColor="weak"
-              label={
-                <span key="name">
-                  {(selectedAggregationType &&
-                    (selectedAggregationType.shortName ||
-                      selectedAggregationType.name)) ||
-                    'Calculate'}
-                </span>
-              }
-              options={availableAggregationTypes?.map((agg) => agg.name) ?? []}
-              value={selectedAggregationType?.name}
-              clear={!!selectedAggregationType}
-              onChange={onAggregationTypeNameChange}
-            ></Select>
-          )
-        }
-        element={element}
-      />
-    </>
+    <UISmartColumnCell
+      onDragStart={onDragExpressionStart}
+      result={result || undefined}
+      aggregationTypeMenu={
+        showMenu && (
+          <Select
+            key="selectaggregation"
+            variant="transparent"
+            caretColor="weak"
+            label={
+              <span key="name">
+                {(selectedAggregationType &&
+                  (selectedAggregationType.shortName ||
+                    selectedAggregationType.name)) ||
+                  'Calculate'}
+              </span>
+            }
+            options={availableAggregationTypes?.map((agg) => agg.name) ?? []}
+            value={selectedAggregationType?.name}
+            clear={!!selectedAggregationType}
+            onChange={onAggregationTypeNameChange}
+          ></Select>
+        )
+      }
+      element={element}
+    />
   );
 };
