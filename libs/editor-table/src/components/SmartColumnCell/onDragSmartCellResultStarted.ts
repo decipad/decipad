@@ -20,6 +20,5 @@ export const onDragSmartCellResultStarted =
       e.dataTransfer.setDragImage(editor.previewRef.current, 0, 0);
     }
 
-    e.dataTransfer.dropEffect = 'link';
     editor.setFragmentData(e.dataTransfer, 'drag');
   };
