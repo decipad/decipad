@@ -117,11 +117,11 @@ export const TableResult = ({
     colIndex: number;
     rowIndex: number;
   }) => {
-    const ref = useRef<Element>(null);
+    const previewRef = useRef<Element>(null);
 
     return (
       <TableData
-        ref={ref}
+        ref={previewRef}
         key={colIndex}
         as="td"
         isEditable={false}
@@ -143,7 +143,7 @@ export const TableResult = ({
                   columnName: columnNames[colIndex],
                   cellValue: value[0][rowIndex] as string,
                 },
-                { ref }
+                { previewRef }
               )(e);
             }}
             className={onDragStartCell && 'drag-handle'}

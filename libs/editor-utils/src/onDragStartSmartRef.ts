@@ -11,7 +11,8 @@ export const DRAG_SMART_REF = 'smart-ref';
 export const DRAG_BLOCK_ID_CONTENT_TYPE = 'text/x-block-id';
 
 export type SmartRefDragCallback = (opts: {
-  element: CodeLineElement | CodeLineV2Element;
+  blockId?: string;
+  element?: CodeLineElement | CodeLineV2Element;
   asText: string;
   previewRef?: RefObject<HTMLDivElement>;
 }) => (e: React.DragEvent) => void;
@@ -23,28 +24,30 @@ export type SmartRefDragCallback = (opts: {
  */
 export const onDragStartSmartRef =
   (editor: MyEditor): SmartRefDragCallback =>
-  ({ element, asText, previewRef }) =>
+  ({ blockId, element, asText, previewRef }) =>
   (e: React.DragEvent) => {
     // eslint-disable-next-line no-param-reassign
     editor.dragging = DRAG_SMART_REF;
 
-    const variableRanges = getVariableRanges(
-      getNodeString(element),
-      findNodePath(editor, element)!,
-      element.id
-    );
+    if (element) {
+      const variableRanges = getVariableRanges(
+        getNodeString(element),
+        findNodePath(editor, element)!,
+        element.id
+      );
 
-    const variable = variableRanges.find((item) => item.isDeclaration);
+      const variable = variableRanges.find((item) => item.isDeclaration);
+
+      if (previewRef?.current && variable?.variableName) {
+        // eslint-disable-next-line no-param-reassign
+        previewRef.current.textContent = variable.variableName;
+
+        e.dataTransfer.setDragImage(previewRef.current, 0, 0);
+      }
+    }
 
     e.dataTransfer.dropEffect = 'link';
 
-    if (previewRef?.current && variable?.variableName) {
-      // eslint-disable-next-line no-param-reassign
-      previewRef.current.textContent = variable.variableName;
-
-      e.dataTransfer.setDragImage(previewRef.current, 0, 0);
-    }
-
-    e.dataTransfer.setData(DRAG_BLOCK_ID_CONTENT_TYPE, element.id);
+    e.dataTransfer.setData(DRAG_BLOCK_ID_CONTENT_TYPE, element?.id ?? blockId!);
     e.dataTransfer.setData('text/plain', asText);
   };
