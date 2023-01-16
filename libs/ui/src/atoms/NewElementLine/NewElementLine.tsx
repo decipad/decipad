@@ -2,7 +2,6 @@ import { css } from '@emotion/react';
 import { FC, HTMLAttributes, useEffect, useState } from 'react';
 import { Create } from '../../icons';
 import { cssVar, p13Medium } from '../../primitives';
-import { table } from '../../styles';
 
 const parentWrapper = css({
   position: 'absolute',
@@ -49,7 +48,7 @@ const buttonStyles = css(p13Medium, {
   cursor: 'pointer',
   display: 'flex',
   gap: '6px',
-  padding: `6px ${table.tdHorizontalPadding}`,
+  padding: `7px`,
   borderRadius: '6px',
   backgroundColor: cssVar('highlightColor'),
   border: `1px solid ${cssVar('strongHighlightColor')}`,
