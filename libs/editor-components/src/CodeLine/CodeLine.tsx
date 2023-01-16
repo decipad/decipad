@@ -6,14 +6,18 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, useNodeText } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  insertNodes,
+  useNodeText,
+} from '@decipad/editor-utils';
 import {
   useComputer,
   useIsEditorReadOnly,
   useEditorTeleportContext,
 } from '@decipad/react-contexts';
 import { CodeLine as UICodeLine } from '@decipad/ui';
-import { findNodePath, insertNodes } from '@udecode/plate';
+import { findNodePath } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useSelected } from 'slate-react';
 import { useCallback, useMemo } from 'react';
