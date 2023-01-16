@@ -12,15 +12,12 @@ import {
   ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_IN_CHILD,
   ELEMENT_CODE_LINE_V2_VARNAME,
-  ELEMENT_STRUCTURED_IN_PARENT,
-  StructuredInputParentElement,
   StructuredInputElement,
 } from '@decipad/editor-types';
 import {
   getEndPoint,
   getNextNode,
   getNode,
-  getNodeEntry,
   getStartPoint,
   setSelection,
   TDescendant,
@@ -28,7 +25,6 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
-import { assertElementType } from './assertElementType';
 import { insertNodes } from './insertNodes';
 import {
   getBlockParentPath,
@@ -150,76 +146,36 @@ export const insertStructuredInput = (
   path: Path,
   getAvailableIdentifier: Computer['getAvailableIdentifier']
 ): void => {
-  const [node] = getNodeEntry(editor, [path[0] - 1]);
-  if (node && (node as MyElement).type === ELEMENT_STRUCTURED_IN_PARENT) {
-    assertElementType(node, ELEMENT_STRUCTURED_IN_PARENT);
-    insertNodes<TElement>(
-      editor,
-      {
-        id: nanoid(),
-        type: ELEMENT_STRUCTURED_IN,
-        children: [
-          {
-            type: ELEMENT_CODE_LINE_V2_VARNAME,
-            id: nanoid(),
-            children: [{ text: getAvailableIdentifier('Name', 1) }],
-          },
-          {
-            type: ELEMENT_STRUCTURED_IN_CHILD,
-            id: nanoid(),
-            children: [{ text: '100' }],
-          },
-          {
-            type: ELEMENT_STRUCTURED_IN_CHILD,
-            id: nanoid(),
-            children: [{ text: '$' }],
-          },
-        ],
-      } as StructuredInputElement,
-      { at: [path[0] - 1, node.children.length] }
-    );
-    const valuePath = [path[0] - 1, node.children.length, 1];
-    const valueEnd = getEndPoint(editor, valuePath);
-    const valueStart = getStartPoint(editor, valuePath);
-    setSelection(editor, { anchor: valueStart, focus: valueEnd });
-  } else {
-    const insertPath = requirePathBelowBlock(editor, path);
-    insertNodes<TElement>(
-      editor,
-      {
-        id: nanoid(),
-        type: ELEMENT_STRUCTURED_IN_PARENT,
-        children: [
-          {
-            id: nanoid(),
-            type: ELEMENT_STRUCTURED_IN,
-            children: [
-              {
-                type: ELEMENT_CODE_LINE_V2_VARNAME,
-                id: nanoid(),
-                children: [{ text: getAvailableIdentifier('Name', 1) }],
-              },
-              {
-                type: ELEMENT_STRUCTURED_IN_CHILD,
-                id: nanoid(),
-                children: [{ text: '100' }],
-              },
-              {
-                type: ELEMENT_STRUCTURED_IN_CHILD,
-                id: nanoid(),
-                children: [{ text: '$' }],
-              },
-            ],
-          },
-        ],
-      } as StructuredInputParentElement,
-      { at: insertPath }
-    );
-    const valuePath = [...insertPath, 0, 1];
-    const valueEnd = getEndPoint(editor, valuePath);
-    const valueStart = getStartPoint(editor, valuePath);
-    setSelection(editor, { anchor: valueStart, focus: valueEnd });
-  }
+  const insertPath = requirePathBelowBlock(editor, path);
+  insertNodes<TElement>(
+    editor,
+    {
+      id: nanoid(),
+      type: ELEMENT_STRUCTURED_IN,
+      children: [
+        {
+          type: ELEMENT_CODE_LINE_V2_VARNAME,
+          id: nanoid(),
+          children: [{ text: getAvailableIdentifier('Name', 1) }],
+        },
+        {
+          type: ELEMENT_STRUCTURED_IN_CHILD,
+          id: nanoid(),
+          children: [{ text: '100' }],
+        },
+        {
+          type: ELEMENT_STRUCTURED_IN_CHILD,
+          id: nanoid(),
+          children: [{ text: '$' }],
+        },
+      ],
+    } as StructuredInputElement,
+    { at: insertPath }
+  );
+  const valuePath = [...insertPath, 1];
+  const valueEnd = getEndPoint(editor, valuePath);
+  const valueStart = getStartPoint(editor, valuePath);
+  setSelection(editor, { anchor: valueStart, focus: valueEnd });
 };
 
 export const insertImageBelow = (

@@ -1,6 +1,6 @@
 import {
   ELEMENT_CODE_LINE,
-  ELEMENT_STRUCTURED_IN_PARENT,
+  ELEMENT_STRUCTURED_IN,
   MyEditor,
   MyElement,
 } from '@decipad/editor-types';
@@ -30,20 +30,15 @@ export const CodeLine: InteractiveLanguageElement = {
 };
 
 export const StructuredInput: InteractiveLanguageElement = {
-  type: ELEMENT_STRUCTURED_IN_PARENT,
+  type: ELEMENT_STRUCTURED_IN,
   getParsedBlockFromElement: weakMapMemoizeInteractiveElementOutput(
-    async (_editor, _computer, element): Promise<Program> => {
-      assertElementType(element, ELEMENT_STRUCTURED_IN_PARENT);
-      const assignments = element.children.flatMap((e) => {
-        const text = `${e.children[1].children[0].text} ${e.children[2].children[0].text}`;
-        if (text.length === 0) return [];
-        return parseElementAsVariableAssignment(
-          e.id,
-          e.children[0].children[0].text,
-          text
-        );
-      });
-      return [...assignments];
+    async (_editor, _computer, e): Promise<Program> => {
+      assertElementType(e, ELEMENT_STRUCTURED_IN);
+      return parseElementAsVariableAssignment(
+        e.id,
+        e.children[0].children[0].text,
+        e.children[1].children[0].text
+      );
     }
   ),
 };

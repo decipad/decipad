@@ -2,12 +2,10 @@ import { Computer } from '@decipad/computer';
 import {
   StructuredInput,
   StructuredInputChildren,
-  StructuredInputParent,
 } from '@decipad/editor-components';
 import {
   ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_IN_CHILD,
-  ELEMENT_STRUCTURED_IN_PARENT,
   MyPlatePlugin,
 } from '@decipad/editor-types';
 import { insertStructuredInput } from '@decipad/editor-utils';
@@ -18,17 +16,11 @@ import { setSelection } from '../NormalizeCodeBlock/utils';
 export const createStructuredInputPlugin = (
   getAvailableIdentifier: Computer['getAvailableIdentifier']
 ): MyPlatePlugin => ({
-  key: ELEMENT_STRUCTURED_IN_PARENT,
+  key: ELEMENT_STRUCTURED_IN,
   isElement: true,
   isVoid: false,
-  component: StructuredInputParent,
+  component: StructuredInput,
   plugins: [
-    {
-      key: ELEMENT_STRUCTURED_IN,
-      isElement: true,
-      isVoid: false,
-      component: StructuredInput,
-    },
     {
       key: ELEMENT_STRUCTURED_IN_CHILD,
       isElement: true,
@@ -45,7 +37,7 @@ export const createStructuredInputPlugin = (
           const name = oldPath.at(2) === 0;
 
           const node = editor.children[oldPath[0]];
-          if (node.type !== ELEMENT_STRUCTURED_IN_PARENT) return;
+          if (node.type !== ELEMENT_STRUCTURED_IN) return;
 
           if (event.key === 'Tab') {
             event.preventDefault();
