@@ -99,10 +99,10 @@ export const NewElementLine = ({
   const [clicked, setClicked] = useState<boolean>(false);
   /** In order to center the + button , we need to consider the button width:
    * 16px from the icon size
-   * 24px from the button padding (12px + 12px)
+   * 12px from the button padding (6px + 6px)
    * 2px from the button border (1px + 1px)
    */
-  const buttonWidth = 42;
+  const buttonWidth = 32;
 
   useEffect(() => {
     if (clicked) {
