@@ -14,8 +14,8 @@ export const onDragSmartCellResultStarted =
     setSlateFragment(e.dataTransfer, [expression]);
 
     if (editor.previewRef?.current) {
-      // eslint-disable-next-line no-param-reassign
-      editor.previewRef.current.textContent = expression;
+      const el = editor.previewRef.current.firstChild as HTMLElement;
+      el.innerHTML = `${expression}`;
 
       e.dataTransfer.setDragImage(editor.previewRef.current, 0, 0);
     }

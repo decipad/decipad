@@ -17,8 +17,13 @@ export const onDragStartTableCellResult =
     setSlateFragment(e.dataTransfer, [data]);
     editor.setFragmentData(e.dataTransfer, 'drag');
 
-    if (previewRef?.current) {
-      e.dataTransfer.setDragImage(previewRef.current, 0, 0);
+    if (editor.previewRef?.current && previewRef?.current) {
+      const previewClone = previewRef.current?.cloneNode(true) as HTMLElement;
+      // eslint-disable-next-line no-param-reassign
+      (editor.previewRef.current.firstChild as HTMLElement).innerHTML =
+        previewClone.outerHTML;
+
+      e.dataTransfer.setDragImage(editor.previewRef.current, 0, 0);
     }
 
     // This is needed to make it draggable.

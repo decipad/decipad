@@ -30,7 +30,13 @@ export const DndPreview = () => {
           left: -9999,
           zIndex: 1000,
         }}
-      />
+      >
+        <div
+          style={{
+            transform: 'rotate(3deg)',
+          }}
+        />
+      </div>
     </>
   );
 };

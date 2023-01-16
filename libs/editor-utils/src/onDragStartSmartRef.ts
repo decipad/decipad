@@ -39,8 +39,8 @@ export const onDragStartSmartRef =
       const variable = variableRanges.find((item) => item.isDeclaration);
 
       if (previewRef?.current && variable?.variableName) {
-        // eslint-disable-next-line no-param-reassign
-        previewRef.current.textContent = variable.variableName;
+        const el = previewRef.current.firstChild as HTMLElement;
+        el.innerHTML = `${variable.variableName}`;
 
         e.dataTransfer.setDragImage(previewRef.current, 0, 0);
       }
