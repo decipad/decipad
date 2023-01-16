@@ -93,9 +93,9 @@ describe('computer is independent of block-order', () => {
       ).toMatchInlineSnapshot(`
         Array [
           "block-0 -> \\"hello\\"",
-          "block-1 -> [[\\"1\\",\\"2\\",\\"3\\"],[\\"4\\",\\"5\\",\\"6\\"],[\\"14hello\\",\\"25hello\\",\\"36hello\\"]]",
-          "block-2 -> [\\"4\\",\\"5\\",\\"6\\"]",
-          "block-3 -> [\\"14hello\\",\\"25hello\\",\\"36hello\\"]",
+          "block-1 -> [[\\"1\\", \\"2\\", \\"3\\"], [\\"4\\", \\"5\\", \\"6\\"], [\\"14hello\\", \\"25hello\\", \\"36hello\\"]]",
+          "block-2 -> [\\"4\\", \\"5\\", \\"6\\"]",
+          "block-3 -> [\\"14hello\\", \\"25hello\\", \\"36hello\\"]",
         ]
       `);
     }
