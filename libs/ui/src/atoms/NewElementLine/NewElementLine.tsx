@@ -144,7 +144,7 @@ export const NewElementLine = ({
                   right: `${
                     Math.round(
                       (tableAdditionalProps.rowWidth - buttonWidth) / 2
-                    ) - 20
+                    ) - 20 // this magic number comes from the width of the menu on the left side of the row
                   }px`,
                 }
               }
