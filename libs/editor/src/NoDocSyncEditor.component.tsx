@@ -13,7 +13,7 @@ import { MyValue } from '@decipad/editor-types';
 import {
   TeleportEditor,
   NumberCatalog,
-  NameLengthSynchronizationProvider,
+  BlockLengthSynchronizationProvider,
 } from '@decipad/editor-components';
 import { ClientEventsContext } from '@decipad/client-events';
 import { Subject } from 'rxjs';
@@ -63,7 +63,7 @@ export const NoDocSyncEditorInternal: FC = () => {
       >
         <LoadingFilter loading={isWritingLocked}>
           <EditorLayout ref={containerRef}>
-            <NameLengthSynchronizationProvider editor={editor}>
+            <BlockLengthSynchronizationProvider editor={editor}>
               <TeleportEditor editor={editor}>
                 <Plate<MyValue>
                   editor={editor}
@@ -79,7 +79,7 @@ export const NoDocSyncEditorInternal: FC = () => {
                   <Tooltip />
                 </Plate>
               </TeleportEditor>
-            </NameLengthSynchronizationProvider>
+            </BlockLengthSynchronizationProvider>
           </EditorLayout>
         </LoadingFilter>
       </EditorReadOnlyContext.Provider>

@@ -1,7 +1,7 @@
 import {
   TeleportEditor,
   NumberCatalog,
-  NameLengthSynchronizationProvider,
+  BlockLengthSynchronizationProvider,
 } from '@decipad/editor-components';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -107,7 +107,7 @@ export const Editor = (props: EditorProps) => {
         <LoadingFilter loading={isWritingLocked}>
           <EditorBlockParentRefProvider onRefChange={onRefChange}>
             <EditorLayout ref={containerRef}>
-              <NameLengthSynchronizationProvider editor={editor}>
+              <BlockLengthSynchronizationProvider editor={editor}>
                 <TeleportEditor editor={editor}>
                   <Plate<MyValue>
                     editor={editor}
@@ -134,7 +134,7 @@ export const Editor = (props: EditorProps) => {
                     <NotebookState isSavedRemotely={isSavedRemotely} />
                   </Plate>
                 </TeleportEditor>
-              </NameLengthSynchronizationProvider>
+              </BlockLengthSynchronizationProvider>
             </EditorLayout>
           </EditorBlockParentRefProvider>
         </LoadingFilter>
