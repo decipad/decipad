@@ -119,6 +119,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       {...turnIntoProps}
       {...attributes}
       id={lineId}
+      hasPreviousSibling={siblingCodeLines?.hasPrevious}
     >
       <CodeLineTeleport
         codeLine={teleport}

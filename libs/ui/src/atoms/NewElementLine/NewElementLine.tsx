@@ -50,7 +50,6 @@ const buttonStyles = css(p13Medium, {
   display: 'flex',
   gap: '6px',
   padding: `6px ${table.tdHorizontalPadding}`,
-  marginTop: `${table.smartRowHorizontalPadding}`,
   borderRadius: '6px',
   backgroundColor: cssVar('highlightColor'),
   border: `1px solid ${cssVar('strongHighlightColor')}`,
@@ -83,6 +82,8 @@ interface NewElementLineProps
     isLastColumn: boolean;
     rowWidth: number;
   };
+
+  readonly hasPreviousSibling?: boolean;
 }
 
 export const NewElementLine = ({
@@ -94,9 +95,10 @@ export const NewElementLine = ({
   onMouseLeave,
   onMouseEnter,
   onClick,
+  hasPreviousSibling,
 }: NewElementLineProps): ReturnType<FC> => {
   const [clicked, setClicked] = useState<boolean>(false);
-  /* In order to center the + button , we need to consider half of the button width:
+  /** In order to center the + button , we need to consider the button width:
    * 16px from the icon size
    * 24px from the button padding (12px + 12px)
    * 2px from the button border (1px + 1px)
@@ -126,7 +128,13 @@ export const NewElementLine = ({
       onMouseLeave={onMouseLeave}
       onClick={onClick}
     >
-      <div css={[addElementLineWrapper, isTable && show && { opacity: 1 }]}>
+      <div
+        css={[
+          addElementLineWrapper,
+          isTable && show && { opacity: 1 },
+          hasPreviousSibling && { marginTop: '-4px' },
+        ]}
+      >
         {(!isTable || (isTable && tableAdditionalProps?.isLastColumn)) && (
           <>
             <span css={addElementLine} />
