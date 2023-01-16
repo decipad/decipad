@@ -214,28 +214,6 @@ export const StructuredInput: PlateComponent = ({
             </MenuList>
           </MenuList>
         </div>
-        <div
-          css={{
-            width: '100%',
-            display: 'flex',
-            justifyContent: 'end',
-            marginRight: '16px',
-          }}
-          contentEditable={false}
-        >
-          <div
-            css={{
-              minWidth: '32px',
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
-            {lineResult?.result &&
-              lineResult.result.type.kind !== 'type-error' && (
-                <CodeResult variant="inline" {...lineResult.result} />
-              )}
-          </div>
-        </div>
       </div>
     </StructuredInputLines>
   );
