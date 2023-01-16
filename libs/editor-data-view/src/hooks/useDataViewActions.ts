@@ -68,10 +68,7 @@ export const useDataViewActions = (
         headerRow.children.filter((node) => !isText(node));
 
       withoutNormalizing(editor, () => {
-        if (!editor.withoutCapturingUndo) {
-          return;
-        }
-        editor.withoutCapturingUndo(() => {
+        const setColumnTypes = () => {
           if (!existingColumns) {
             return;
           }
@@ -88,8 +85,8 @@ export const useDataViewActions = (
               hasNode(editor, columnPath)
             ) {
               if (
-                existingColumn.cellType.kind !== 'anything' &&
-                existingColumn.cellType.kind !== 'type-error' &&
+                matchingDataColumn.type.kind !== 'anything' &&
+                matchingDataColumn.type.kind !== 'type-error' &&
                 !dequal(existingColumn.cellType, matchingDataColumn.type)
               ) {
                 setNodes<DataViewHeader>(
@@ -103,7 +100,12 @@ export const useDataViewActions = (
               }
             }
           }
-        });
+        };
+        if (editor.withoutCapturingUndo) {
+          editor.withoutCapturingUndo(setColumnTypes);
+        } else {
+          setColumnTypes();
+        }
       });
     },
     [editor, element.children]
