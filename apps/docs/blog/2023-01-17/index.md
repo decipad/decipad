@@ -20,6 +20,9 @@ import {ReleasePost} from '@site/src/components/ReleasePost';
   * Easily group your data by rows alike
   * Add calculations to highlight insights and to drag into your notebook
 
+[Learn more about Data View →](/docs/basic-concepts/data-views)
+
+<br />
 
 ### Keep your notebooks organized
 
