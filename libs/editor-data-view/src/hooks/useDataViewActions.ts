@@ -25,7 +25,6 @@ import {
 } from '@udecode/plate';
 import { SerializedType } from '@decipad/computer';
 import { nanoid } from 'nanoid';
-import { dequal } from 'dequal';
 import { Observable, Subject } from 'rxjs';
 import { Path } from 'slate';
 import { getDefined } from '@decipad/utils';
@@ -87,7 +86,7 @@ export const useDataViewActions = (
               if (
                 matchingDataColumn.type.kind !== 'anything' &&
                 matchingDataColumn.type.kind !== 'type-error' &&
-                !dequal(existingColumn.cellType, matchingDataColumn.type)
+                existingColumn.cellType.kind !== matchingDataColumn.type.kind
               ) {
                 setNodes<DataViewHeader>(
                   editor,
