@@ -20,6 +20,7 @@ export const DndPreview = () => {
     <>
       <div
         ref={previewRef}
+        data-testid="preview-ref"
         style={{
           position: 'absolute',
           top: -9999,
