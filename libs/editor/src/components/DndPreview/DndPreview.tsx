@@ -18,6 +18,9 @@ export const DndPreview = () => {
 
   return (
     <>
+      {display && preview.itemType === DRAG_ITEM_COLUMN && (
+        <DndColumnPreview {...preview} />
+      )}
       <div
         ref={previewRef}
         data-testid="preview-ref"
@@ -28,9 +31,6 @@ export const DndPreview = () => {
           zIndex: 1000,
         }}
       />
-      {display && preview.itemType === DRAG_ITEM_COLUMN && (
-        <DndColumnPreview {...preview} />
-      )}
     </>
   );
 };
