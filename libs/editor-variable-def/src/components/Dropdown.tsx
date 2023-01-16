@@ -76,12 +76,10 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
 
   const dropdownIds: SelectItems[] = useMemo(
     () =>
-      Array.isArray(element)
-        ? element.options.map((n) => ({
-            item: n.value,
-            focused: n.value === selected,
-          }))
-        : [],
+      element.options.map((n) => ({
+        item: n.value,
+        focused: n.value === selected,
+      })),
     [element, selected]
   );
 
