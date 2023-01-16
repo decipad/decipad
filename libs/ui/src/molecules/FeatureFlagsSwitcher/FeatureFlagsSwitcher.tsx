@@ -50,7 +50,7 @@ export const FeatureFlagsSwitcher = () => {
   useWindowListener(
     'keydown',
     (event: KeyboardEvent) => {
-      if (event.metaKey && event.shiftKey && event.key === 'f') {
+      if ((event.metaKey || event.controlKey) && event.shiftKey && event.key === 'f') {
         setShow((prevShow) => !prevShow);
       }
     },
