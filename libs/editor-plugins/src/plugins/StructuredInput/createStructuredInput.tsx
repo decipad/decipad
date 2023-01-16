@@ -6,10 +6,11 @@ import {
 import {
   ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_IN_CHILD,
+  MyElement,
   MyPlatePlugin,
 } from '@decipad/editor-types';
 import { insertStructuredInput } from '@decipad/editor-utils';
-import { getEndPoint, getNextNode } from '@udecode/plate';
+import { getEndPoint, getNextNode, getNode } from '@udecode/plate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import { setSelection } from '../NormalizeCodeBlock/utils';
 
@@ -34,7 +35,7 @@ export const createStructuredInputPlugin = (
           const { selection } = editor;
           if (!selection) return false;
           const oldPath = selection.anchor.path;
-          const name = oldPath.at(2) === 0;
+          const name = oldPath.at(1) === 0;
 
           const node = editor.children[oldPath[0]];
           if (node.type !== ELEMENT_STRUCTURED_IN) return;
@@ -43,8 +44,9 @@ export const createStructuredInputPlugin = (
             event.preventDefault();
             event.stopPropagation();
             const path = [...selection.anchor.path];
+            const nextNode = getNode(editor, [path[0] + 1]);
             if (name) {
-              path[2] = 1;
+              path[1] = 1;
               setSelection(editor, {
                 anchor: {
                   offset: 0,
@@ -52,9 +54,12 @@ export const createStructuredInputPlugin = (
                 },
                 focus: getEndPoint(editor, path),
               });
-            } else if (node.children.length - 1 > oldPath[1]) {
-              path[1] += 1;
-              path[2] = 0;
+            } else if (
+              nextNode &&
+              (nextNode as MyElement).type === ELEMENT_STRUCTURED_IN
+            ) {
+              path[0] += 1;
+              path[1] = 0;
               setSelection(editor, {
                 anchor: {
                   offset: 0,
@@ -62,12 +67,8 @@ export const createStructuredInputPlugin = (
                 },
                 focus: getEndPoint(editor, path),
               });
-            } else {
-              insertStructuredInput(
-                editor,
-                [path[0] + 1],
-                getAvailableIdentifier
-              );
+            } else if (event.shiftKey) {
+              insertStructuredInput(editor, [path[0]], getAvailableIdentifier);
             }
           } else if (event.key === 'ArrowDown') {
             if (!name && node.children.length - 1 === oldPath[1]) {
