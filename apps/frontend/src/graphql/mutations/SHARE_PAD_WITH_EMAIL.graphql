@@ -9,5 +9,21 @@ mutation sharePadWithEmail(
     email: $email
     permissionType: $permissionType
     canComment: $canComment
-  )
+  ) {
+    id
+    name
+    access {
+      users {
+        permission
+        canComment
+        user {
+          id
+          image
+          name
+          email
+          username
+        }
+      }
+    }
+  }
 }
