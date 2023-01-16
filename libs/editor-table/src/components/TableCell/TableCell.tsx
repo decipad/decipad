@@ -158,12 +158,10 @@ export const TableCell: PlateComponent = ({
     if (dropdown.variant !== 'dropdown') return [];
     const { options } = dropdown.children[1];
 
-    return Array.isArray(options)
-      ? options.map((o) => ({
-          ...o,
-          focused: nodeText === getExprRef(o.id),
-        }))
-      : [];
+    return options.map((o) => ({
+      ...o,
+      focused: nodeText === getExprRef(o.id),
+    }));
   }, [cellType, editor.children, nodeText]);
 
   const DropLine = (
