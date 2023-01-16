@@ -131,7 +131,7 @@ export const NewElementLine = ({
         css={[
           addElementLineWrapper,
           isTable && show && { opacity: 1 },
-          hasPreviousSibling && { marginTop: '-4px' },
+          hasPreviousSibling && { marginTop: '-5px' },
         ]}
       >
         {(!isTable || (isTable && tableAdditionalProps?.isLastColumn)) && (

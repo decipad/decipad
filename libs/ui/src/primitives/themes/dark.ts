@@ -19,7 +19,6 @@ import {
   dark700,
   grey100,
   grey200,
-  grey400,
   grey500,
   grey600,
   grey700,
@@ -125,7 +124,7 @@ export const theme: CssVariables = {
 
   // dropline
   droplineColor: blue300.hex,
-  droplineGreyColor: grey400.hex,
+  droplineGreyColor: purple600.hex,
 
   errorBlockColor: red50.hex,
   errorBlockWarning: orange700.hex,
