@@ -9,7 +9,9 @@ describe('onDragSmartCellResultStarted', () => {
   beforeEach(() => {
     editorMock = {
       dragging: null,
-      previewRef: { current: document.createElement('div') },
+      previewRef: {
+        current: { firstChild: { innerHTML: '2 + 2' } },
+      },
       setFragmentData: jest.fn(),
     };
     dragEventMock = {
@@ -41,7 +43,7 @@ describe('onDragSmartCellResultStarted', () => {
     onDragSmartCellResultStarted(editorMock)({
       expression: 'test expression',
     })(dragEventMock);
-    expect(editorMock.previewRef.current.textContent).toEqual(
+    expect(editorMock.previewRef.current.firstChild.innerHTML).toEqual(
       'test expression'
     );
     expect(dragEventMock.dataTransfer.setDragImage).toHaveBeenCalledWith(
