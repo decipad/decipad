@@ -36,23 +36,22 @@ test.describe('Simple does publish work test', () => {
   });
 
   test('starts empty', async () => {
-    const paragraph = '[data-testid=paragraph-content]';
-    expect((await page.textContent(paragraph))!.trim()).toBe('');
+    await expect(page.locator('[data-testid=paragraph-content]')).toHaveText(
+      ''
+    );
   });
 
   test('can write some stuff', async () => {
     await focusOnBody(page);
     await page.keyboard.type(someText);
-    const firstParagraph = await page.waitForSelector(
-      '[data-slate-editor] p >> nth=0'
+    await expect(page.locator('[data-slate-editor] p >> nth=0')).toHaveText(
+      someText
     );
-    expect(await firstParagraph.textContent()).toBe(someText);
     await keyPress(page, 'Enter');
     await page.keyboard.type(moreText);
-    const thirdParagraph = await page.waitForSelector(
-      '[data-slate-editor] p >> nth=1'
+    await expect(page.locator('[data-slate-editor] p >> nth=1')).toHaveText(
+      moreText
     );
-    expect(await thirdParagraph.textContent()).toBe(moreText);
     await keyPress(page, 'Enter');
 
     await page.waitForTimeout(Timeouts.syncDelay);
@@ -89,14 +88,12 @@ test.describe('Simple does publish work test', () => {
   test('[incognito] navigates to published notebook link', async () => {
     await incognitoPage.goto(sharedPageLocation);
     await waitForEditorToLoad(incognitoPage);
-    const firstParagraph = await incognitoPage.waitForSelector(
-      '[data-slate-editor] p >> nth=0'
-    );
-    expect(await firstParagraph.textContent()).toBe(someText);
-    const thirdParagraph = await incognitoPage.waitForSelector(
-      '[data-slate-editor] p >> nth=1'
-    );
-    expect(await thirdParagraph.textContent()).toBe(moreText);
+    await expect(
+      incognitoPage.locator('[data-slate-editor] p >> nth=0')
+    ).toHaveText(someText);
+    await expect(
+      incognitoPage.locator('[data-slate-editor] p >> nth=1')
+    ).toHaveText(moreText);
     await incognitoPage.waitForSelector('text=Try Decipad');
   });
 
@@ -107,14 +104,12 @@ test.describe('Simple does publish work test', () => {
     await randomPage.goto(sharedPageLocation);
 
     await waitForEditorToLoad(randomPage);
-    const firstParagraph = await randomPage.waitForSelector(
-      '[data-slate-editor] p >> nth=0'
-    );
-    expect(await firstParagraph.textContent()).toBe(someText);
-    const thirdParagraph = await randomPage.waitForSelector(
-      '[data-slate-editor] p >> nth=1'
-    );
-    expect(await thirdParagraph.textContent()).toBe(moreText);
+    await expect(
+      randomPage.locator('[data-slate-editor] p >> nth=0')
+    ).toHaveText(someText);
+    await expect(
+      randomPage.locator('[data-slate-editor] p >> nth=1')
+    ).toHaveText(moreText);
     await randomPage.waitForSelector('text=Duplicate');
   });
 
@@ -122,10 +117,9 @@ test.describe('Simple does publish work test', () => {
     await focusOnBody(page);
     await keyPress(page, 'Enter');
     await page.keyboard.type(justOneMore);
-    const secondParagraph = await page.waitForSelector(
-      '[data-slate-editor] p >> nth=1'
+    await expect(page.locator('[data-slate-editor] p >> nth=1')).toHaveText(
+      justOneMore
     );
-    expect(await secondParagraph.textContent()).toBe(justOneMore);
     await keyPress(page, 'Enter');
   });
 
@@ -133,18 +127,18 @@ test.describe('Simple does publish work test', () => {
     await page.waitForTimeout(Timeouts.syncDelay);
     await page.getByRole('button', { name: 'Publish' }).click();
     await page.locator('text=Publish New Changes').click();
+    await page.waitForTimeout(Timeouts.syncDelay);
   });
 
   test('[incognito] see the republished state', async () => {
     await incognitoPage.goto(sharedPageLocation);
     await waitForEditorToLoad(incognitoPage);
-    const secondParagraph = await page.waitForSelector(
-      '[data-slate-editor] p >> nth=1'
+    await expect(page.locator('[data-slate-editor] p >> nth=1')).toHaveText(
+      justOneMore
     );
-    expect(await secondParagraph.textContent()).toBe(justOneMore);
   });
 
   test('it shouldnt ask people to republish if no changes exist', async () => {
-    expect(await page.locator('text=Publish New Changes').count()).toEqual(0);
+    await expect(await page.locator('text=Publish New Changes')).toHaveCount(0);
   });
 });
