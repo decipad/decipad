@@ -196,11 +196,12 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   return (
     <Tooltip
       trigger={
-        <span {...props.attributes} data-testid="codeline-varname">
-          <CodeVariableDefinition
-            empty={empty}
-            type={{ kind: 'table-formula' }}
-          >
+        <span
+          {...props.attributes}
+          data-testid="codeline-varname"
+          spellCheck={false}
+        >
+          <CodeVariableDefinition empty={empty} type={varResult?.result?.type}>
             <BlockLengthSynchronizationReceiver
               syncGroupName="variableNameColumn"
               topLevelBlockId={varResult?.id}

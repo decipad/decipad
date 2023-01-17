@@ -79,7 +79,7 @@ export const StructuredInput: PlateComponent = ({
             css={{
               borderRight: `1px solid ${cssVar('borderColor')}`,
               borderLeft: `1px solid ${cssVar('borderColor')}`,
-              padding: '4px',
+              padding: '8px',
               display: 'flex',
               justifyContent: 'end',
               alignItems: 'center',
@@ -120,11 +120,24 @@ export const StructuredInput: PlateComponent = ({
                     alignItems: 'center',
                   }}
                 >
-                  {element.unit ?? '-'}
+                  {element.unit && element.unit.length > 0 ? (
+                    element.unit
+                  ) : (
+                    <div
+                      css={{
+                        width: 18,
+                        height: 18,
+                        display: 'flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Number />
+                    </div>
+                  )}
                   <div
                     css={{
-                      width: 24,
-                      height: 24,
+                      width: 18,
+                      height: 18,
                       display: 'flex',
                       alignItems: 'center',
                     }}
