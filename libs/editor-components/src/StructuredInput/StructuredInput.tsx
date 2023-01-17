@@ -117,7 +117,6 @@ export const StructuredInput: PlateComponent = ({
                     height: '100%',
                     borderRadius: '16px',
                     display: 'flex',
-                    justifyContent: 'center',
                     padding: '4px',
                     alignItems: 'center',
                   }}
