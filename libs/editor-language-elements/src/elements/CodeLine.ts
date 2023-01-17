@@ -37,7 +37,7 @@ export const StructuredInput: InteractiveLanguageElement = {
       return parseElementAsVariableAssignment(
         e.id,
         e.children[0].children[0].text,
-        `${e.children[1].children[0].text} ${e.children[2].children[0].text}`
+        `${e.children[1].children[0].text} ${e.unit ?? ''}`
       );
     }
   ),

@@ -163,11 +163,6 @@ export const insertStructuredInput = (
           id: nanoid(),
           children: [{ text: '100' }],
         },
-        {
-          type: ELEMENT_STRUCTURED_IN_CHILD,
-          id: nanoid(),
-          children: [{ text: '$' }],
-        },
       ],
     } as StructuredInputElement,
     { at: insertPath }

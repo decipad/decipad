@@ -148,11 +148,8 @@ export interface DeprecatedCodeBlockElement extends BaseElement {
 
 export interface StructuredInputElement extends BaseElement {
   type: typeof ELEMENT_STRUCTURED_IN;
-  children: [
-    CodeLineV2ElementVarname,
-    StructuredInputElementChildren,
-    StructuredInputElementChildren
-  ];
+  unit?: string;
+  children: [CodeLineV2ElementVarname, StructuredInputElementChildren];
 }
 
 export interface StructuredInputElementChildren extends BaseElement {

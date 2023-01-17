@@ -4,7 +4,10 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  useElementMutatorCallback,
+} from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import {
   cssVar,
@@ -13,10 +16,9 @@ import {
   StructuredInputLines,
   TriggerMenuItem,
 } from '@decipad/ui';
-import { findNodePath, insertText } from '@udecode/plate';
 import { Caret, DollarCircle, Number } from 'libs/ui/src/icons';
 import { variableNameContainerStyles } from 'libs/ui/src/organisms/CodeLineStructured/styles';
-import { Children, useCallback, useState } from 'react';
+import { Children, useState } from 'react';
 import { DraggableBlock } from '../block-management';
 import { VarResultContext } from '../CodeLine';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
@@ -47,19 +49,7 @@ export const StructuredInput: PlateComponent = ({
     lineId
   );
 
-  const changeType = useCallback(
-    (s: string) => {
-      const path = findNodePath(editor, element);
-      if (!path) return;
-      insertText(editor, '', {
-        at: [...path, 2],
-      });
-      insertText(editor, s, {
-        at: [...path, 2],
-      });
-    },
-    [editor, element]
-  );
+  const changeType = useElementMutatorCallback(editor, element, 'unit');
 
   const [currentOpen, setCurrentOpen] = useState<ExpandableColumns>(null);
   const onColumnExpand = (current: ExpandableColumns) => {
@@ -90,7 +80,9 @@ export const StructuredInput: PlateComponent = ({
               borderLeft: `1px solid ${cssVar('borderColor')}`,
               padding: '4px',
               display: 'flex',
+              justifyContent: 'end',
               alignItems: 'center',
+              minWidth: '100px',
             }}
           >
             <span>{childrenArray[1]}</span>
@@ -104,7 +96,6 @@ export const StructuredInput: PlateComponent = ({
               borderRight: `1px solid ${cssVar('borderColor')}`,
             }}
           >
-            {childrenArray[2]}
             <MenuList
               root
               dropdown
@@ -113,15 +104,16 @@ export const StructuredInput: PlateComponent = ({
               trigger={
                 <div
                   css={{
-                    minWidth: '100%',
+                    width: '100%',
                     height: '100%',
                     borderRadius: '16px',
                     display: 'flex',
                     padding: '4px',
+                    justifyContent: 'space-between',
                     alignItems: 'center',
                   }}
                 >
-                  {element.children[2].children[0].text.length === 0 && '-'}
+                  {element.unit ?? '-'}
                   <div
                     css={{
                       width: 24,
