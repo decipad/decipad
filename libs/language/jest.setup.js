@@ -2,7 +2,6 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import isoFetch from 'isomorphic-fetch';
 import parseDataUrl from 'data-urls';
-import Fraction from '@decipad/fraction';
 /* eslint-enable import/no-extraneous-dependencies */
 import { DateValue } from './src/value/Value';
 import { stringifyDate } from './src/date';
@@ -42,22 +41,17 @@ expect.addSnapshotSerializer({
 
 expect.addSnapshotSerializer({
   test: (v) => v != null && typeof v.errType === 'string',
-  print: ({ errType, ...errData }) => {
+  print: ({ errType, ...errData }, print) => {
     if (errData[errType] != null && Object.keys(errData).length === 1) {
-      return `ErrSpec:${errType}(${JSON.stringify(errData[errType])})`;
+      return `ErrSpec:${errType}(${print(errData[errType])})`;
     } else {
       const errDataString = Object.entries(errData)
-        .map(([key, value]) => `"${key}" => ${JSON.stringify(value)}`)
+        .map(([key, value]) => `"${key}" => ${print(value)}`)
         .join(', ');
 
       return `ErrSpec:${errType}(${errDataString})`;
     }
   },
-});
-
-expect.addSnapshotSerializer({
-  test: (v) => v instanceof Fraction,
-  print: (f) => `Fraction(${f.toString()})`,
 });
 
 function fetch(resource, init) {
@@ -77,8 +71,3 @@ function fetch(resource, init) {
 }
 
 global.fetch = fetch;
-
-// eslint-disable-next-line no-undef
-BigInt.prototype.toJSON = function toJSON() {
-  return this.toString();
-};

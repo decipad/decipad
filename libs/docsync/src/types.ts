@@ -19,6 +19,7 @@ export type OnDisconnectedCallback = () => void;
 export type DocSyncEditor = MyEditor &
   YjsEditor &
   CursorEditor & {
+    isReadOnly?: boolean;
     onLoaded: (cb: OnLoadedCallback) => void;
     offLoaded: (cb: OnLoadedCallback) => void;
     onSaved: (cb: OnSavedCallback) => void;
@@ -32,6 +33,7 @@ export type DocSyncEditor = MyEditor &
     setLoadedRemotely: () => void;
     removeLocalChanges: () => Promise<void>;
     isDocSyncEnabled: boolean;
+    destroyed: boolean;
     markVersion: (version: string) => Promise<void>;
     sameVersion: (version: string) => Promise<boolean>;
     equals: (data: string) => boolean;

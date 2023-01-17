@@ -1,17 +1,16 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { onboard } from '@decipad/routing';
 import { FC, ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useIsOnboarded } from './useIsOnboarded';
+import { useRequiresOnboarding } from './useRequiresOnboarding';
 
 interface RequireOnboardProps {
   readonly children: ReactNode;
 }
 
 export const RequireOnboard: FC<RequireOnboardProps> = ({ children }) => {
-  const isOnboarded = useIsOnboarded();
+  const requiresOnboarding = useRequiresOnboarding();
 
-  return !isOnboarded && isFlagEnabled('ONBOARDING_ACCOUNT_SETUP') ? (
+  return requiresOnboarding && !navigator.webdriver ? (
     <Navigate replace to={onboard({}).$} />
   ) : (
     <>{children}</>
