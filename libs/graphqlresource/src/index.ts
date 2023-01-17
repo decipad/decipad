@@ -4,7 +4,6 @@ import {
   GraphqlContext,
   GraphqlObjectType,
   ID,
-  PadRecord,
   PermissionType,
 } from '@decipad/backendtypes';
 import { access, Access } from './access';
@@ -94,7 +93,7 @@ export interface ResourceResolvers<DataT, GraphqlT, CreateT, UpdateT> {
     _: unknown,
     args: ShareWithEmailArgs,
     context: GraphqlContext
-  ) => Promise<PadRecord>;
+  ) => Promise<GraphqlT>;
   shareWithSecret: (
     _: unknown,
     args: ShareWithSecretArgs,

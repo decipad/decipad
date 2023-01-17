@@ -1842,8 +1842,8 @@
               }
             ],
             "type": {
-              "kind": "SCALAR",
-              "name": "Boolean",
+              "kind": "OBJECT",
+              "name": "ExternalDataSource",
               "ofType": null
             },
             "isDeprecated": false,
