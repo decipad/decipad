@@ -31,16 +31,20 @@ test.describe('Duplicating a notebook', () => {
   });
 
   test('Makes up a notebook', async () => {
+    await page.waitForTimeout(Timeouts.typing);
     await page.keyboard.type('pad title here');
     await page.keyboard.press('Enter');
+    await page.waitForTimeout(Timeouts.typing);
     await page.keyboard.type('this is the first paragraph');
     await page.keyboard.press('Enter');
+    await page.waitForTimeout(Timeouts.typing);
     await page.keyboard.type('this is the second paragraph');
     await page.keyboard.press('Enter');
     await page.keyboard.type('this is the third paragraph');
+    await page.waitForTimeout(Timeouts.typing);
 
     await page.waitForSelector('text=this is the third paragraph');
-    await page.waitForTimeout(Timeouts.syncDelay);
+    await page.waitForTimeout(Timeouts.syncDelay * 2);
   });
 
   test('Can reload', async () => {
@@ -55,6 +59,7 @@ test.describe('Duplicating a notebook', () => {
 
   test('Check if notebook has 4 paragraphs', async () => {
     await page.waitForSelector('text=My notebook titlepad title here');
+
     await page.click('text=My notebook titlepad title here');
     await expect(
       page.locator('text=this is the third paragraph')
