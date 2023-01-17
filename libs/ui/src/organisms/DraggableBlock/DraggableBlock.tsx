@@ -75,6 +75,11 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly children: ReactNode;
 
   readonly disableDrag?: boolean;
+
+  /** Should the icons on the left be centered?
+   * Tables for example shouldnt be
+   */
+  readonly isCentered?: boolean;
 }
 export const DraggableBlock = ({
   isSelected = false,
@@ -103,6 +108,7 @@ export const DraggableBlock = ({
   children,
 
   disableDrag = false,
+  isCentered = false,
 
   ...props
 }: DraggableBlockProps): ReturnType<FC> => {
@@ -170,6 +176,12 @@ export const DraggableBlock = ({
 
               // Draw over following blocks instead of increasing the current block's height
               height: 0,
+            },
+            isCentered && {
+              display: 'flex',
+              alignItems: 'center',
+              height: '100%',
+              marginLeft: '-32px',
             },
             draggableCss,
           ]}
