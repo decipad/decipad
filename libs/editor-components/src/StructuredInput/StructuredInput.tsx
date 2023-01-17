@@ -20,6 +20,7 @@ import { Caret, DollarCircle, Number } from 'libs/ui/src/icons';
 import { variableNameContainerStyles } from 'libs/ui/src/organisms/CodeLineStructured/styles';
 import { Children, useState } from 'react';
 import { DraggableBlock } from '../block-management';
+import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 import { VarResultContext } from '../CodeLine';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
 
@@ -85,7 +86,12 @@ export const StructuredInput: PlateComponent = ({
               minWidth: '100px',
             }}
           >
-            {childrenArray[1]}
+            <BlockLengthSynchronizationReceiver
+              syncGroupName="resultColumn"
+              topLevelBlockId={element.id}
+            >
+              {childrenArray[1]}
+            </BlockLengthSynchronizationReceiver>
           </div>
           <div
             css={{
