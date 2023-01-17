@@ -21,19 +21,52 @@ import {
 import { InlineMenu } from '../../organisms';
 
 const dataItems = [
-  {
-    command: 'calculation-block',
-    title: 'Calculations',
-    description: 'Use formulas to derive insight',
-    icon: <Calculations />,
-    enabled: true,
-    extraSearchTerms: [
-      'deci language',
-      'calculation block',
-      'language block',
-      'model block',
-    ],
-  },
+  ...(isFlagEnabled('CODE_LINE_NAME_SEPARATED')
+    ? [
+        {
+          command: 'structured-code-line',
+          title: 'Do A Calculation',
+          description:
+            'Use basic calculations to establish relationships between numbers',
+          icon: <Calculations />,
+          enabled: true,
+          extraSearchTerms: [
+            'formula',
+            'value',
+            'define',
+            'code',
+            'calculation',
+          ],
+        },
+        {
+          command: 'calculation-block',
+          title: 'Decipad Code Block',
+          description: 'Use advanced formulas to derive insight',
+          icon: <Calculations />,
+          enabled: true,
+          extraSearchTerms: [
+            'deci language',
+            'calculation block',
+            'language block',
+            'model block',
+          ],
+        },
+      ]
+    : [
+        {
+          command: 'calculation-block',
+          title: 'Calculations',
+          description: 'Use formulas to derive insight',
+          icon: <Calculations />,
+          enabled: true,
+          extraSearchTerms: [
+            'deci language',
+            'calculation block',
+            'language block',
+            'model block',
+          ],
+        },
+      ]),
   {
     command: 'table',
     title: 'Table',
