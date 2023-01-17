@@ -72,7 +72,7 @@ export const StructuredInput: PlateComponent = ({
           }}
         >
           <VarResultContext.Provider value={lineResult}>
-            <code css={[variableNameContainerStyles]}>{childrenArray[0]}</code>
+            <code css={variableNameContainerStyles}>{childrenArray[0]}</code>
           </VarResultContext.Provider>
           <div
             css={{
@@ -85,7 +85,7 @@ export const StructuredInput: PlateComponent = ({
               minWidth: '100px',
             }}
           >
-            <span>{childrenArray[1]}</span>
+            {childrenArray[1]}
           </div>
           <div
             css={{

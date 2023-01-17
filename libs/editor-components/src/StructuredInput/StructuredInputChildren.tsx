@@ -18,15 +18,8 @@ export const StructuredInputChildren: PlateComponent = ({
   if (!path) return null;
 
   return (
-    <div
-      {...attributes}
-      id={element.id}
-      css={{
-        display: 'flex',
-        alignItems: 'center',
-      }}
-    >
+    <span {...attributes} id={element.id}>
       {children}
-    </div>
+    </span>
   );
 };
