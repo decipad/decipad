@@ -1,6 +1,5 @@
 import { createAtomStore, TElement } from '@udecode/plate';
 import { ELEMENT_TABLE, ELEMENT_TR } from '@decipad/editor-types';
-import { RefObject } from 'react';
 
 export const { useTableStore } = createAtomStore(
   {
@@ -15,7 +14,7 @@ export const { useTableRowStore } = createAtomStore(
   {
     // Drop line direction for rows (horizontal)
     dropLine: '',
-    rowRef: null as RefObject<HTMLTableRowElement> | null,
+    rowWidth: null as number | null,
   },
   { name: 'tableRow', scope: ELEMENT_TR }
 );

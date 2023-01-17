@@ -71,7 +71,7 @@ export const TableCell: PlateComponent = ({
   const isLastRowHovered = hoveredRowBottomId === row.id && isLastRow;
   const isLastColumnPerRow =
     row.children[row.children.length - 1].id === element?.id;
-  const rowWidth = useTableRowStore().get.rowRef()?.current?.offsetWidth || 0;
+  const rowWidth = useTableRowStore().get.rowWidth() || 0;
 
   if (
     !isElementOfType(element, ELEMENT_TH) &&
