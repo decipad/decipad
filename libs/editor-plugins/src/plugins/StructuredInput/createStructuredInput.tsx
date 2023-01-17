@@ -42,7 +42,13 @@ export const createStructuredInputPlugin = (
           const node = editor.children[oldPath[0]];
           if (node.type !== ELEMENT_STRUCTURED_IN) return;
 
-          if (event.key === 'Tab') {
+          if (
+            event.key === 'Tab' ||
+            (event.key === 'ArrowRight' &&
+              node.children[oldPath[1]].children[0].text.length ===
+                selection.anchor.offset) ||
+            event.key === 'ArrowDown'
+          ) {
             event.preventDefault();
             event.stopPropagation();
             const nextNode = getNode(editor, [path[0] + 1]);
