@@ -3,14 +3,14 @@ import {
   ID,
   GraphqlContext,
   ConcreteRecord,
-  GraphqlObjectType,
   PermissionType,
+  GraphqlObjectType,
 } from '@decipad/backendtypes';
 import { create as createInvite } from '@decipad/services/invites';
 import { create as createUser } from '@decipad/services/users';
 import tables from '@decipad/tables';
 import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
-import { Resource } from './';
+import { Resource } from '.';
 import { ShareWithUserFunction } from './share-with-user';
 
 export type ShareWithEmailArgs = {
@@ -20,22 +20,28 @@ export type ShareWithEmailArgs = {
   canComment?: boolean;
 };
 
-export type ShareWithEmailFunction = (
-  _: any,
+export type ShareWithEmailFunction<RecordT extends ConcreteRecord> = (
+  _: unknown,
   args: ShareWithEmailArgs,
   context: GraphqlContext
-) => Promise<void>;
+) => Promise<RecordT>;
 
-export function shareWithEmail<
+export const shareWithEmail = <
   RecordT extends ConcreteRecord,
   GraphqlT extends GraphqlObjectType,
   CreateInputT,
   UpdateInputT
 >(
   resourceType: Resource<RecordT, GraphqlT, CreateInputT, UpdateInputT>
-): (shareWithUser: ShareWithUserFunction) => ShareWithEmailFunction {
+): ((
+  shareWithUser: ShareWithUserFunction
+) => ShareWithEmailFunction<RecordT>) => {
   return (shareWithUser: ShareWithUserFunction) =>
-    async function (_: any, args: ShareWithEmailArgs, context: GraphqlContext) {
+    async (
+      _: unknown,
+      args: ShareWithEmailArgs,
+      context: GraphqlContext
+    ): Promise<RecordT> => {
       const resource = `/${resourceType.resourceTypeName}/${args.id}`;
       await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
       const actingUser = requireUser(context);
@@ -50,7 +56,7 @@ export function shareWithEmail<
       const { userkeys } = await tables();
       const emailKey = await userkeys.get({ id: emailKeyId });
       if (emailKey) {
-        return await shareWithUser(
+        await shareWithUser(
           _,
           {
             id: args.id,
@@ -60,6 +66,8 @@ export function shareWithEmail<
           },
           context
         );
+
+        return record;
       }
 
       const newUser = (
@@ -84,5 +92,7 @@ export function shareWithEmail<
           resourceType.parentResourceUriFromRecord(record);
       }
       await createInvite(invite);
+
+      return record;
     };
-}
+};
