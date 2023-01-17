@@ -53,7 +53,7 @@ export const CodeVariableDefinition = ({
   return (
     <span
       css={[
-        varStyles(type?.kind === 'function' ? 'formula' : 'simple'),
+        varStyles(type?.kind === 'table-formula' ? 'formula' : 'simple'),
         empty && emptyStyles,
       ]}
     >
