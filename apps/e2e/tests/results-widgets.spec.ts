@@ -58,6 +58,7 @@ test.describe('Results widgets', () => {
     await page.locator('text=Hello = 5 + 1').click();
     await keyPress(page, 'End');
     await page.keyboard.type(' + 4');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.typing);
 
     await expect(

@@ -93,24 +93,22 @@ test.describe('Writing in the editor', () => {
 
   test('allows to create a new paragraph', async () => {
     await keyPress(page, 'Enter');
-    expect(await page.$$('[data-slate-editor] p')).toHaveLength(3);
+    await expect(page.locator('[data-slate-editor] p')).toHaveCount(3);
   });
   test('allows to type in the second paragraph', async () => {
     await page.keyboard.type('this is the content for the second paragraph');
-    const [, p2] = await page.$$('[data-slate-editor] p');
-    expect(await p2.textContent()).toBe(
+    await expect(page.locator('[data-slate-editor] p >> nth=1')).toHaveText(
       'this is the content for the second paragraph'
     );
   });
 
   test('allows to create even another new paragraph', async () => {
     await keyPress(page, 'Enter');
-    expect(await page.$$('[data-slate-editor] p')).toHaveLength(4);
+    await expect(page.locator('[data-slate-editor] p')).toHaveCount(4);
   });
   test('allows to type in the third paragraph', async () => {
     await page.keyboard.type('this is the content for the third paragraph');
-    const [, , p3] = await page.$$('[data-slate-editor] p');
-    expect(await p3.textContent()).toBe(
+    await expect(page.locator('[data-slate-editor] p >> nth=2')).toHaveText(
       'this is the content for the third paragraph'
     );
   });

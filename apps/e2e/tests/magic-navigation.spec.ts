@@ -62,10 +62,7 @@ test.describe('Navigating with magic numbers', () => {
   });
 
   test('works even when the variable is re-declared', async () => {
-    const allDraggable = await page.$$('[data-testid=drag-handle]');
-    const nrDraggable = allDraggable.length;
-    const toDelete = allDraggable[nrDraggable - 2];
-    await toDelete.click();
+    await page.locator('[data-testid=drag-handle] >> nth=-2').click();
     await page.locator(`:nth-match(:text("Delete"), 2)`).click();
     await page.locator('[data-slate-editor] p').nth(1).click();
     await keyPress(page, 'Enter');

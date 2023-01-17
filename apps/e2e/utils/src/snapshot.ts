@@ -15,6 +15,7 @@ export const snapshot = async (
   }
   snapshotsTaken.add(name);
   await page.waitForLoadState('networkidle');
+  // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(PAGE_SETTLE_TIMEOUT_BEFORE_SNAPSHOT_MS);
 
   try {

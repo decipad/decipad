@@ -14,7 +14,7 @@ const justOneMore = 'One more time we gonna celibate';
 test.describe('Simple does publish work test', () => {
   test.describe.configure({ mode: 'serial' });
 
-  let sharedPageLocation: string;
+  let sharedPageLocation: string | null;
   let page: Page;
   let context: BrowserContext;
   let incognito: BrowserContext;
@@ -54,6 +54,7 @@ test.describe('Simple does publish work test', () => {
     );
     await keyPress(page, 'Enter');
 
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay);
   });
 
@@ -72,12 +73,13 @@ test.describe('Simple does publish work test', () => {
     const fourthParagraph = await page.waitForSelector(locatorOfUrl);
     await ControlPlus(page, 'v');
     await focusOnBody(page);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.typing);
-    sharedPageLocation = (await fourthParagraph.textContent()) || '';
+    sharedPageLocation = await fourthParagraph.textContent();
     sharedPageLocation = (
       baseURL
-        ? `/${sharedPageLocation.replace(baseURL, '')}`
-        : sharedPageLocation
+        ? `/${sharedPageLocation?.replace(baseURL, '')}`
+        : sharedPageLocation!
     ).replace(/\ufeff/gi, '');
     expect(sharedPageLocation).toContain('My-notebook-title');
     expect(sharedPageLocation).toContain('/n/');
@@ -86,7 +88,7 @@ test.describe('Simple does publish work test', () => {
   });
 
   test('[incognito] navigates to published notebook link', async () => {
-    await incognitoPage.goto(sharedPageLocation);
+    await incognitoPage.goto(sharedPageLocation!);
     await waitForEditorToLoad(incognitoPage);
     await expect(
       incognitoPage.locator('[data-slate-editor] p >> nth=0')
@@ -101,7 +103,7 @@ test.describe('Simple does publish work test', () => {
     const randomPage = await randomUser.newPage();
     await withTestUser({ context: randomUser, page: randomPage });
 
-    await randomPage.goto(sharedPageLocation);
+    await randomPage.goto(sharedPageLocation!);
 
     await waitForEditorToLoad(randomPage);
     await expect(
@@ -124,14 +126,16 @@ test.describe('Simple does publish work test', () => {
   });
 
   test('it can re-publish', async () => {
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay);
     await page.getByRole('button', { name: 'Publish' }).click();
     await page.locator('text=Publish New Changes').click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay);
   });
 
   test('[incognito] see the republished state', async () => {
-    await incognitoPage.goto(sharedPageLocation);
+    await incognitoPage.goto(sharedPageLocation!);
     await waitForEditorToLoad(incognitoPage);
     await expect(page.locator('[data-slate-editor] p >> nth=1')).toHaveText(
       justOneMore

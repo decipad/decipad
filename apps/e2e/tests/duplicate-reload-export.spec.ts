@@ -31,19 +31,24 @@ test.describe('Duplicating a notebook', () => {
   });
 
   test('Makes up a notebook', async () => {
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.typing);
     await page.keyboard.type('pad title here');
     await page.keyboard.press('Enter');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.typing);
     await page.keyboard.type('this is the first paragraph');
     await page.keyboard.press('Enter');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.typing);
     await page.keyboard.type('this is the second paragraph');
     await page.keyboard.press('Enter');
     await page.keyboard.type('this is the third paragraph');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.typing);
 
     await page.waitForSelector('text=this is the third paragraph');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay * 2);
   });
 

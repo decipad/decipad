@@ -25,7 +25,7 @@ test.describe('Authentication flow', () => {
   test('should show confirmation email on login attempt', async ({ page }) => {
     await page.click('text=/continue/i');
     await page.type('input', 'johndoe123@gmail.com');
-    page.click('text=/submit/i');
+    await page.click('text=/submit/i');
     await expect(page.locator('text=/open.+link/i')).toBeVisible();
     await snapshot(page as Page, 'Auth: Magic Link Email Sent');
   });

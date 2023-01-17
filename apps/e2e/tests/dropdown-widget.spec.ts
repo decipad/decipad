@@ -104,7 +104,7 @@ test.describe('Dropdown widget', () => {
 
     await page.click('[aria-roledescription="dropdownOption"]:has-text("50%")');
 
-    await expect(dropdownOptions).not.toBeVisible();
+    await expect(dropdownOptions).toBeHidden();
     await expect(page.locator(tableCellLocator(1, 2))).toContainText('50%');
   });
 

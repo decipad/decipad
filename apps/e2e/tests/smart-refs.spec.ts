@@ -31,8 +31,6 @@ test.describe('SmartRefs simple case', () => {
   });
 
   test('does not replace variable name with smart ref if selected', async () => {
-    const srCount = (await page.$$('span[data-slate-node="element"]')).length;
-    expect(srCount).toBe(1); // from previous test
     await createCalculationBlockBelow(page, 'y = var');
     // no new smart refs
     await expect(page.locator('span[data-slate-node="element"]')).toHaveCount(
@@ -114,13 +112,11 @@ test.describe('Deleting SmartRefs', () => {
   });
 
   test('selects, then deletes smart ref on Delete', async () => {
-    const srCount = (await page.$$('span[data-slate-node="element"]')).length;
-
     await createCalculationBlockBelow(page, 'var2 = 10');
     await keyPress(page, 'Enter');
     await createCalculationBlockBelow(page, 'var2 ');
     await expect(page.locator('span[data-slate-node="element"]')).toHaveCount(
-      srCount + 1
+      1
     );
 
     await keyPress(page, 'ArrowUp');
@@ -129,14 +125,14 @@ test.describe('Deleting SmartRefs', () => {
 
     // did not delete
     await expect(page.locator('span[data-slate-node="element"]')).toHaveCount(
-      srCount + 1
+      1
     );
 
     await keyPress(page, 'Backspace');
     await keyPress(page, 'Backspace');
     // delete smart ref
     await expect(page.locator('span[data-slate-node="element"]')).toHaveCount(
-      srCount
+      0
     );
   });
 });

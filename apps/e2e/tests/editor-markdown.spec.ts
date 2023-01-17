@@ -28,13 +28,8 @@ test.describe('Editor markdown marks', () => {
   test('inserts a link using markdown syntax', async ({ page }) => {
     await focusOnBody(page);
     await page.keyboard.type('[text](https://example.com/)');
-    const textElement = await page.getByText('text');
-    const linkElement = await textElement.evaluateHandle(
-      (text: HTMLElement) => text.closest('a')!
-    );
-    expect(await linkElement.asElement()?.getAttribute('href')).toEqual(
-      'https://example.com/'
-    );
+    const locator = page.locator('a').filter({ hasText: 'text' });
+    await expect(locator).toHaveAttribute('href', 'https://example.com/');
   });
 
   test('inserts a magic number', async ({ page }) => {
