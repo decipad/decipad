@@ -19,7 +19,7 @@ export const StructuredInputChildren: PlateComponent = ({
 
   return (
     <div
-      {...(path[1] === 2 ? { contentEditable: false } : attributes)}
+      {...attributes}
       id={element.id}
       css={{
         display: 'flex',

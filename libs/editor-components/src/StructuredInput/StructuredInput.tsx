@@ -103,8 +103,8 @@ export const StructuredInput: PlateComponent = ({
               alignItems: 'center',
               borderRight: `1px solid ${cssVar('borderColor')}`,
             }}
-            contentEditable={false}
           >
+            {childrenArray[2]}
             <MenuList
               root
               dropdown
@@ -123,7 +123,6 @@ export const StructuredInput: PlateComponent = ({
                   }}
                 >
                   {element.children[2].children[0].text.length === 0 && '-'}
-                  {childrenArray[2]}
                   <div
                     css={{
                       width: 24,

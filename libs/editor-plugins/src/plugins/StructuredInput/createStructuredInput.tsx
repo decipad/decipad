@@ -36,21 +36,6 @@ export const createStructuredInputPlugin = (
           if (!selection) return false;
           const path = [...selection.anchor.path];
 
-          if (path.at(1) === 2) {
-            path[1] = 1;
-            setSelection(editor, {
-              anchor: {
-                offset: 0,
-                path,
-              },
-              focus: {
-                offset: 0,
-                path,
-              },
-            });
-            return true;
-          }
-
           const oldPath = selection.anchor.path;
           const name = oldPath.at(1) === 0;
 
