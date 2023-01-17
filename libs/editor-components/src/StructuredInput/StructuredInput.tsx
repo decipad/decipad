@@ -101,6 +101,7 @@ export const StructuredInput: PlateComponent = ({
               alignItems: 'center',
               borderRight: `1px solid ${cssVar('borderColor')}`,
             }}
+            contentEditable={false}
           >
             <MenuList
               root
