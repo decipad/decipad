@@ -92,9 +92,7 @@ test.describe('Loading and snapshot of big notebook', () => {
       'text="Everything, everywhere, all at once"'
     );
 
-    expect(
-      (await publishedNotebookPage.$$('[data-slate-editor] p')).length
-    ).toBeGreaterThanOrEqual(28);
+    await expect(page.locator('[data-slate-editor] p')).toHaveCount(28);
   });
 
   test('navigates to published notebook link incognito', async () => {
