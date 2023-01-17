@@ -11,6 +11,7 @@ import {
   PlateEditor,
   TReactEditor,
 } from '@udecode/plate';
+import { RefObject } from 'react';
 import { EventInterceptor } from './event-interception';
 import { MyValue } from './value';
 
@@ -31,10 +32,12 @@ export type UndoManager = {
 };
 export type UndoEditor = {
   undoManager?: UndoManager;
+  withoutCapturingUndo?: (cb: () => void) => void;
 };
 export type MyEditor = PlateEditor<MyValue> & {
   isDragging?: boolean;
   interceptEvent?: EventInterceptor;
+  previewRef?: RefObject<HTMLDivElement>;
 } & UndoEditor;
 export type MyReactEditor = TReactEditor<MyValue>;
 

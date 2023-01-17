@@ -1,12 +1,14 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { docs, workspaces } from '@decipad/routing';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { docs } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { ComponentProps, FC, useCallback, useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link } from '../../atoms';
-import { Deci, LeftArrow, Sheet } from '../../icons';
+import { Deci, LeftArrow, Sparkles } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
 import { cssVar, p14Medium, smallScreenQuery } from '../../primitives';
@@ -84,6 +86,7 @@ export type NotebookTopbarProps = Pick<
     workspace?: { id: string; name: string } | null;
     onDuplicateNotebook?: () => void;
     onRevertChanges?: () => void;
+    onInvite?: (email: string) => Promise<void>;
     hasLocalChanges?: BehaviorSubject<boolean>;
   };
 
@@ -99,6 +102,9 @@ export const NotebookTopbar = ({
 }: NotebookTopbarProps): ReturnType<FC> => {
   const { status: sessionStatus } = useSession();
   const isWriter = permission === 'ADMIN' || permission === 'WRITE';
+  const allowInvitation =
+    permission === 'ADMIN' && isFlagEnabled('SHARE_PAD_WITH_EMAIL');
+
   const clientEvent = useContext(ClientEventsContext);
   const onGalleryClick = useCallback(
     () =>
@@ -115,15 +121,22 @@ export const NotebookTopbar = ({
     });
   }, [clientEvent]);
 
+  const navigate = useNavigate();
+  const onBack = useCallback(() => {
+    if (global.history.length) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  }, [navigate]);
+
   return (
     <div css={wrapperStyles}>
       {/* Left side */}
       <div css={leftSideStyles}>
         {isWriter && workspace ? (
           <div css={{ width: '32px', display: 'grid' }}>
-            <IconButton
-              href={workspaces({}).workspace({ workspaceId: workspace.id }).$}
-            >
+            <IconButton onClick={onBack}>
               <LeftArrow />
             </IconButton>
           </div>
@@ -163,9 +176,9 @@ export const NotebookTopbar = ({
                   }}
                 >
                   <span css={iconStyles}>
-                    <Sheet />
+                    <Sparkles />
                   </span>
-                  Gallery
+                  Templates
                 </span>
               </Anchor>
             </em>
@@ -173,8 +186,11 @@ export const NotebookTopbar = ({
         )}
         {isWriter && <VerticalDivider />}
         <NotebookAvatars
+          allowInvitation={allowInvitation}
           isWriter={isWriter}
           usersWithAccess={usersWithAccess}
+          notebook={notebook}
+          {...sharingProps}
         />
 
         {sessionStatus === 'authenticated' ? (

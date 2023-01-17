@@ -46,14 +46,17 @@ export const applyCodeLineSelection = (editor: MyEditor, op: TOperation) => {
 
   const children = Array.from(getNodeChildren(editor, path));
 
-  const index = 0;
+  let index = -1;
   for (const lineChild of children) {
+    index += 1;
+
     const [lineChildNode, lineChildPath] = lineChild;
 
     if (!index && isText(lineChildNode)) {
       const { text } = lineChildNode;
       const equalIndex = text.indexOf('=');
-      if (equalIndex > 0) {
+      const doubleEquals = text.indexOf('==');
+      if (equalIndex > 0 && equalIndex !== doubleEquals) {
         const charBefore = text[equalIndex - 1];
 
         // if there is no space before =

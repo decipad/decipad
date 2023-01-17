@@ -12,15 +12,15 @@ import {
   assertElementType,
   useNodeText,
   insertNodes,
+  useEnsureValidVariableName,
 } from '@decipad/editor-utils';
 import {
   useComputer,
   useIsEditorReadOnly,
   useEditorTeleportContext,
 } from '@decipad/react-contexts';
-import { useDelayedValue } from '@decipad/react-utils';
 import {
-  CodeLine as UICodeLine,
+  CodeLineStructured,
   CodeVariableDefinition,
   Tooltip,
 } from '@decipad/ui';
@@ -37,13 +37,13 @@ import {
 import { DraggableBlock } from '../block-management';
 import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
-// TODO import { onDragStartInlineResult } from './onDragStartInlineResult';
+import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSiblingCodeLines } from './useSiblingCodeLines';
 import { useOnBlurNormalize } from '../hooks';
 import { useTurnIntoProps } from './useTurnIntoProps';
-import { useRevertBadVarNames } from './useRevertBadNames';
+import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -61,6 +61,9 @@ export const CodeLineV2: PlateComponent = ({
   const editor = useTEditorRef();
 
   useCodeLineClickReference(editor, selected, codeLineContent);
+
+  // transform variable references into smart refs on blur
+  useOnBlurNormalize(editor, element);
 
   const computer = useComputer();
   const { id: lineId } = element;
@@ -106,13 +109,11 @@ export const CodeLineV2: PlateComponent = ({
     [editor, isReadOnly]
   );
 
-  /*
   const handleDragStartInlineResult = useMemo(
     () =>
       isReadOnly ? undefined : onDragStartInlineResult(editor, { element }),
     [editor, element, isReadOnly]
   );
-  */
 
   const {
     closeEditor,
@@ -138,12 +139,18 @@ export const CodeLineV2: PlateComponent = ({
     throw new Error('panic: expected only 2 children');
   }
 
+  const isNameUsed = computer.getIsVariableUsed$.use(
+    element.id,
+    getNodeString(element.children[0])
+  );
+
   return (
     <DraggableBlock
       blockKind="codeLine"
       element={element}
       {...turnIntoProps}
       {...attributes}
+      onDelete={isNameUsed ? 'name-used' : undefined}
       id={lineId}
     >
       <CodeLineTeleport
@@ -151,27 +158,23 @@ export const CodeLineV2: PlateComponent = ({
         onDismiss={onTeleportDismiss}
         onBringBack={focusCodeLine}
       >
-        <UICodeLine
+        <CodeLineStructured
           highlight={selected}
           result={lineResult?.result}
           placeholder="Distance = 60 km/h * Time"
           syntaxError={syntaxError}
           isEmpty={isEmpty}
-          /* onDragStartInlineResult={handleDragStartInlineResult} */
+          onDragStartInlineResult={handleDragStartInlineResult}
           onDragStartCell={handleDragStartCell}
           onClickedResult={isReadOnly ? undefined : onClickedResult}
           hasNextSibling={!teleport && siblingCodeLines?.hasNext}
-          hasPreviousSibling={!teleport && siblingCodeLines?.hasPrevious}
-        >
-          <VarResultContext.Provider value={lineResult}>
-            <span>{childrenArray[0]}</span>
-          </VarResultContext.Provider>
-
-          <span contentEditable={false} css={{ userSelect: 'none' }}>
-            {' = '}
-          </span>
-          <span>{childrenArray[1]}</span>
-        </UICodeLine>
+          variableNameChild={
+            <VarResultContext.Provider value={lineResult}>
+              {childrenArray[0]}
+            </VarResultContext.Provider>
+          }
+          codeChild={childrenArray[1]}
+        />
       </CodeLineTeleport>
     </DraggableBlock>
   );
@@ -186,21 +189,24 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
 
   const varResult = useContext(VarResultContext);
 
-  const errorMessage = useRevertBadVarNames(props.element, varResult?.id);
+  const errorMessage = useEnsureValidVariableName(props.element, varResult?.id);
 
   const empty = getNodeString(props.element).trim() === '';
 
-  const delayedType = useDelayedValue(
-    varResult?.result?.type,
-    varResult?.result?.type == null ||
-      varResult?.result?.type?.kind === 'type-error'
-  );
   return (
     <Tooltip
       trigger={
         <span {...props.attributes} data-testid="codeline-varname">
-          <CodeVariableDefinition empty={empty} type={delayedType}>
-            {props.children}
+          <CodeVariableDefinition
+            empty={empty}
+            type={{ kind: 'table-formula' }}
+          >
+            <BlockLengthSynchronizationReceiver
+              syncGroupName="variableNameColumn"
+              topLevelBlockId={varResult?.id}
+            >
+              {props.children}
+            </BlockLengthSynchronizationReceiver>
           </CodeVariableDefinition>
         </span>
       }

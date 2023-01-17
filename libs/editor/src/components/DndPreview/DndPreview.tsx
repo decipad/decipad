@@ -1,19 +1,42 @@
 import { usePreview } from 'react-dnd-preview';
-import { usePreviewStateFull } from 'react-dnd-preview/dist/cjs/usePreview';
 import { DRAG_ITEM_COLUMN, DragColumnItem } from '@decipad/editor-table';
+import { useEditorRef } from '@udecode/plate';
+import { useEffect, useRef } from 'react';
 import { DndColumnPreview } from './DndColumnPreview';
 
 export const DndPreview = () => {
-  const preview = usePreview() as usePreviewStateFull<DragColumnItem>;
-  const { display, itemType } = preview;
+  const editor = useEditorRef();
 
-  if (!display) {
-    return null;
-  }
+  const previewRef = useRef(null);
+  const preview = usePreview<DragColumnItem>();
+  const { display } = preview;
 
-  if (itemType === DRAG_ITEM_COLUMN) {
-    return <DndColumnPreview {...preview} />;
-  }
+  useEffect(() => {
+    // eslint-disable-next-line no-param-reassign
+    editor.previewRef = previewRef;
+  }, [editor]);
 
-  return null;
+  return (
+    <>
+      {display && preview.itemType === DRAG_ITEM_COLUMN && (
+        <DndColumnPreview {...preview} />
+      )}
+      <div
+        ref={previewRef}
+        data-testid="preview-ref"
+        style={{
+          position: 'absolute',
+          top: -9999,
+          left: -9999,
+          zIndex: 1000,
+        }}
+      >
+        <div
+          style={{
+            transform: 'rotate(3deg)',
+          }}
+        />
+      </div>
+    </>
+  );
 };

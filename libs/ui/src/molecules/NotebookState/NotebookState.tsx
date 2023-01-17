@@ -143,7 +143,8 @@ const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
         <p>Play with this notebook 🕹️</p>
         <p>
           <span css={{ color: grey500.rgb }}>
-            Duplicate if you have an account. Or sign up for early access.
+            Duplicate if you have an account. <br /> Or sign up for early
+            access.
           </span>
         </p>
       </>
@@ -199,8 +200,9 @@ export const NotebookState: FC<NotebookStateProps> = ({
         wrapperStyles,
         hideOnPrint,
         {
-          right: readOnly && authed ? '16px' : '64px',
+          right: !authed ? '14px' : '104px',
         },
+        !canUndo && readOnly && { display: 'none' },
       ]}
     >
       <div css={[buttonStyles, canUndo && activeButtonStyles]}>

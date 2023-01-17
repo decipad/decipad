@@ -57,13 +57,14 @@ type DraggableBlockProps = {
   readonly children: ReactNode;
   readonly [key: string]: unknown; // For organisms.DraggableBlock
   readonly onceDeleted?: () => void;
+  readonly hasPreviousSibling?: boolean; // used for code line blocks
 } & Pick<
   ComponentProps<typeof UIDraggableBlock>,
   'blockKind' | 'disableDrag' | 'onDelete' | 'onTurnInto' | 'turnInto'
 > &
   Pick<UseDndNodeOptions, 'accept' | 'getAxis' | 'onDrop'>;
 
-type OnDelete = (() => void) | false | undefined;
+type OnDelete = (() => void) | 'name-used' | 'none' | undefined;
 
 const defaultOnDelete = (
   editor: MyReactEditor,
@@ -71,7 +72,6 @@ const defaultOnDelete = (
   parentOnDelete?: OnDelete
 ): void => {
   const path = findNodePath(editor, element);
-
   const onDelete = () => {
     if (path) {
       removeNodes(editor, {
@@ -105,6 +105,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       accept,
       getAxis,
       onDrop,
+      hasPreviousSibling,
       ...props
     },
     forwardedRef
@@ -147,7 +148,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const onDuplicate = useCallback(() => {
       const path = findNodePath(editor, element);
       if (path) {
-        const newEl = clone(computer, element);
+        const newEl = clone(computer)(element);
         insertElements(editor, newEl, {
           at: requirePathBelowBlock(editor, path),
         });
@@ -256,13 +257,16 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         previewRef={previewRef}
         dropLine={dropLine || undefined}
         isBeingDragged={isDragging || draggingIds.has(element.id)}
-        onDelete={parentOnDelete === false ? false : onDelete}
+        onDelete={
+          typeof parentOnDelete === 'string' ? parentOnDelete : onDelete
+        }
         onDuplicate={onDuplicate}
         onShowHide={onShowHide}
         onAdd={onAdd}
         onPlus={onPlus}
         onCopyHref={isFlagEnabled('COPY_HREF') ? onCopyHref : undefined}
         showLine={showLine}
+        hasPreviousSibling={hasPreviousSibling}
       >
         <BlockSelectable element={element}>
           <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
