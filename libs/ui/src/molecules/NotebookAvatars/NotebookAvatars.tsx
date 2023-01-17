@@ -36,8 +36,8 @@ const avatarsWrapperStyles = css({
 
 const popupWrapperStyles = css({
   position: 'absolute',
-  top: '150%',
-  left: '-235%',
+  top: '42px',
+  right: '-88px',
 });
 
 const avatarStyles = css({

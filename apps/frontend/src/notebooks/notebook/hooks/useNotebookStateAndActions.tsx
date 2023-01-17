@@ -59,7 +59,7 @@ interface UseNotebookStateAndActionsResult {
   setNotebookPublic: (isPublic: boolean) => void;
   publishNotebook: () => void;
   unpublishNotebook: () => void;
-  inviteEditorByEmail: (email: string) => void;
+  inviteEditorByEmail: (email: string) => Promise<void>;
 }
 
 const SNAPSHOT_NAME = 'Published 1';
@@ -280,9 +280,9 @@ export const useNotebookStateAndActions = ({
   }, [event, notebookId, setNotebookPublic]);
 
   const inviteEditorByEmail = useCallback(
-    (email: string) => {
-      // eslint-disable-next-line no-console
-      console.log('inviteEditorByEmail', email);
+    (email: string): Promise<void> => {
+      // TODO: return a correct type instead of void
+      // @ts-ignore
       return shareNotebookWithEmail({
         padId: notebookId,
         email,

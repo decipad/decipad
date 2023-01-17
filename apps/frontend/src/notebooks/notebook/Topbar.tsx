@@ -10,7 +10,7 @@ type TopbarProps = {
   readonly hasUnpublishedChanges: boolean;
   readonly duplicateNotebook?: () => void;
   readonly removeLocalChanges?: () => void;
-  readonly inviteEditorByEmail?: (email: string) => void;
+  readonly inviteEditorByEmail?: (email: string) => Promise<void>;
   readonly publishNotebook?: () => void;
   readonly unpublishNotebook?: () => void;
 };
@@ -23,7 +23,7 @@ const Topbar: FC<TopbarProps> = ({
   removeLocalChanges,
   publishNotebook = noop,
   unpublishNotebook = noop,
-  inviteEditorByEmail = noop,
+  inviteEditorByEmail = () => Promise.resolve(),
 }) => {
   if (!notebook) {
     return null;
