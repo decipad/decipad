@@ -36,7 +36,7 @@ const createStore = () =>
       set({ computer: new Computer() });
     },
     initEditor: (notebookId, { plugins, docsync }, getSession) => {
-      if (!docsync.initialState && !docsync.readOnly) {
+      if (!docsync.initialState) {
         // do not accept initializations without initial state
         return;
       }
