@@ -80,6 +80,7 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
    * Tables for example shouldnt be
    */
   readonly isCentered?: boolean;
+  readonly hasPreviousSibling?: boolean;
 }
 export const DraggableBlock = ({
   isSelected = false,
@@ -109,6 +110,7 @@ export const DraggableBlock = ({
 
   disableDrag = false,
   isCentered = false,
+  hasPreviousSibling,
 
   ...props
 }: DraggableBlockProps): ReturnType<FC> => {
@@ -231,8 +233,11 @@ export const DraggableBlock = ({
           ref={previewRef}
         >
           {(dropLine === 'top' || dropLine === 'left') && dropLineEl}
-
-          <NewElementLine onAdd={onAdd} show={showLine} />
+          <NewElementLine
+            onAdd={onAdd}
+            show={showLine}
+            hasPreviousSibling={hasPreviousSibling}
+          />
           <BlockActiveProvider>{children}</BlockActiveProvider>
           {(dropLine === 'bottom' || dropLine === 'right') && dropLineEl}
         </div>
