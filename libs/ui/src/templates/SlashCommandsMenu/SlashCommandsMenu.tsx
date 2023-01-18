@@ -23,10 +23,10 @@ import { InlineMenu } from '../../organisms';
 const dataItems = [
   {
     command: 'structured_in',
-    title: 'Define a Number',
-    description: 'A structured way of entiring data into decipad.',
+    title: 'Define a Value',
+    description: 'A structured way of entering data into decipad.',
     icon: <Calculations />,
-    enabled: true,
+    enabled: isFlagEnabled('STRUCTURED_INPUT'),
     extraSearchTerms: ['dropdown', 'droppy', 'select'],
   },
   {
