@@ -233,7 +233,7 @@
     "tslib": "2.4.0",
     "tweetnacl": "1.0.3",
     "typesafe-routes": "9.0.1",
-    "unified": "9.2.2",
+    "unified": "10.1.2",
     "unist-util-visit": "2.0.3",
     "urql": "3.0.3",
     "use-debounce": "^9.0.2",
