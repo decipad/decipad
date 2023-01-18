@@ -87,12 +87,12 @@ test.describe('Calculation Blocks', () => {
 
     lineNo += 1;
 
-    const clCount = (await page.$$('code')).length;
+    const clCount = (await page.locator('code').all()).length;
 
     await keyPress(page, 'Shift+Enter');
     lineNo += 1;
 
-    const newCLCount = (await page.$$('code')).length;
+    const newCLCount = (await page.locator('code').all()).length;
 
     expect(newCLCount).toBe(clCount + 1);
   });
