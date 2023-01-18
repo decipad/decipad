@@ -1,5 +1,5 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { ComponentProps, FC } from 'react';
+import { ComponentProps, FC, useMemo } from 'react';
 import {
   Blockquote,
   Calculations,
@@ -20,7 +20,7 @@ import {
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
 
-const dataItems = [
+const dataItems = () => [
   ...(isFlagEnabled('CODE_LINE_NAME_SEPARATED')
     ? [
         {
@@ -105,10 +105,10 @@ const dataItems = [
   },
 ];
 
-const groups = [
+const groups = () => [
   {
     title: 'Numbers',
-    items: dataItems,
+    items: dataItems(),
   },
   {
     title: 'Widgets',
@@ -232,5 +232,7 @@ type SlashCommandsMenuProps = Pick<
 >;
 
 export const SlashCommandsMenu: FC<SlashCommandsMenuProps> = (props) => {
-  return <InlineMenu {...props} groups={groups} />;
+  // It's a function because feature flags can change for each test.
+  const menuGroups = useMemo(() => groups(), []);
+  return <InlineMenu {...props} groups={menuGroups} />;
 };

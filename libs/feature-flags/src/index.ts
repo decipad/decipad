@@ -94,6 +94,10 @@ export const getOverrides = (): Flags => overrides;
 export const disable = (flag: Flag): void => {
   overrides = { ...overrides, [flag]: false };
 };
+/** Enable a feature flag */
+export const enable = (flag: Flag): void => {
+  overrides = { ...overrides, [flag]: true };
+};
 export const reset = (): void => {
   overrides = {};
 };
