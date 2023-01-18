@@ -44,32 +44,37 @@ const findCodeLineParentEntry = (editor: MyEditor) => {
 
 export const onKeyDownCodeLine =
   (computer: Computer) =>
-    (editor: MyEditor) =>
-      (event: React.KeyboardEvent<Element>) => {
-        if (event.key !== 'Enter') return;
+  (editor: MyEditor) =>
+  (event: React.KeyboardEvent<Element>) => {
+    if (event.key !== 'Enter') return;
 
-        const codeLine = findCodeLineParentEntry(editor);
-        if (!codeLine) return;
-        const path = codeLine[1];
+    const codeLine = findCodeLineParentEntry(editor);
+    if (!codeLine) return;
+    const path = codeLine[1];
 
-        if (event.shiftKey) {
-          event.preventDefault();
-          insertCodeLineBelow(editor, path, true, computer.getAvailableIdentifier.bind(computer));
-          const nextBlock = [path[0] + 1, 0];
-          focusAndSetSelection(editor, nextBlock);
-          return;
-        }
+    if (event.shiftKey) {
+      event.preventDefault();
+      insertCodeLineBelow(
+        editor,
+        path,
+        true,
+        computer.getAvailableIdentifier.bind(computer)
+      );
+      const nextBlock = [path[0] + 1, 0];
+      focusAndSetSelection(editor, nextBlock);
+      return;
+    }
 
-        const shouldSoftBreak = filterStatementSeparator(editor)(
-          codeLine,
-          computer
-        );
+    const shouldSoftBreak = filterStatementSeparator(editor)(
+      codeLine,
+      computer
+    );
 
-        if (shouldSoftBreak) {
-          event.preventDefault();
-          editor.insertText('\n');
-        } else {
-          event.preventDefault();
-          jumpToCodeLineEnd(editor, codeLine);
-        }
-      };
+    if (shouldSoftBreak) {
+      event.preventDefault();
+      editor.insertText('\n');
+    } else {
+      event.preventDefault();
+      jumpToCodeLineEnd(editor, codeLine);
+    }
+  };
