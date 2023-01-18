@@ -214,7 +214,7 @@
     "react-use-intercom": "^2.0.0",
     "react-vega": "7.6.0",
     "reflect-metadata": "0.1.13",
-    "remark-parse": "9.0.0",
+    "remark-parse": "10.0.1",
     "run-parallel-limit": "1.1.0",
     "rxjs": "7.8.0",
     "rxjs-hooks": "0.7.0",
