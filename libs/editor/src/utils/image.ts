@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import type { Image, Root } from 'mdast';
+import type { Root } from 'mdast';
 import remarkParse from 'remark-parse';
 import unified from 'unified';
-import visit from 'unist-util-visit';
+import { visit, CONTINUE, EXIT } from 'unist-util-visit';
 
 interface TrailingImage {
   readonly startOffset: number;
@@ -18,12 +18,12 @@ export const getTrailingImage = (
   const root = unified()
     .use(remarkParse)
     .parse(textPotentiallyEndingWithImage) as Root;
-  visit<Image>(root, 'image', (image) => {
+  visit(root, 'image', (image) => {
     const startOffset = image.position!.start.offset!;
     const endOffset = image.position!.end.offset!;
 
     if (endOffset !== textPotentiallyEndingWithImage.length) {
-      return visit.CONTINUE;
+      return CONTINUE;
     }
 
     result = {
@@ -31,7 +31,7 @@ export const getTrailingImage = (
       url: image.url,
       alt: image.alt || undefined,
     };
-    return visit.EXIT;
+    return EXIT;
   });
 
   return result;
