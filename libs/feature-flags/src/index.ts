@@ -7,7 +7,6 @@ export const availableFlags = [
   'SKETCH',
   'COPY_HREF',
   'PERSISTENT_EXAMPLE',
-  'DATA_VIEW',
   'EXPR_REFS',
   'ONBOARDING_CHECKLIST',
   'COLOR_SIDEBAR',
@@ -16,6 +15,7 @@ export const availableFlags = [
   'DROPDOWN_TABLES',
   'FEATURE_REQUEST',
   'ONBOARDING_ACCOUNT_SETUP',
+  'SHARE_PAD_WITH_EMAIL',
   'FEATURE_FLAG_SWITCHER',
 ] as const;
 
@@ -33,6 +33,7 @@ const getItem =
 export const getLocalStorageOverrides = (): Flags => {
   try {
     const rawFlags = getItem(FEATURE_FLAGS_KEY);
+    if (rawFlags == null) return {};
     if (typeof rawFlags !== 'string') {
       console.error('Unknown value type for localStorage.deciFeatureFlags');
       throw new Error('Unknown value type for localStorage.deciFeatureFlags');
