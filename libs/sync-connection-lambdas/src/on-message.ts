@@ -88,13 +88,15 @@ async function maybeStoreMessage(
 async function processMessage(
   resource: string,
   message: Uint8Array,
-  connId: string,
+  conn: ConnectionRecord,
   version: string | undefined,
   readOnly: boolean
 ): Promise<void> {
   const doc = new YDoc();
   const persistence = new DynamodbPersistence(resource, doc, version, readOnly);
-  const comms = new LambdaWebsocketProvider(resource, connId, doc);
+  const comms = new LambdaWebsocketProvider(resource, conn.id, doc, {
+    protocolVersion: conn.protocol,
+  });
   await persistence.flush();
 
   await comms.receive(message);
@@ -135,7 +137,7 @@ export async function _onMessage(
 
   const resource = getDefined(conn.room, 'no room in connection');
   const ops = [
-    processMessage(resource, message, connId, conn.versionName, !!canRead),
+    processMessage(resource, message, conn, conn.versionName, !!canRead),
   ];
   if (canWrite) {
     ops.push(broadcast(resource, Buffer.from(message), connId));
