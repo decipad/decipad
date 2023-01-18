@@ -45,7 +45,10 @@ export const getLocalStorageOverrides = (): Flags => {
   }
 };
 
-const queryStringFlags: Flag[] = ['CODE_LINE_NAME_SEPARATED'];
+const queryStringFlags: Flag[] = [
+  'CODE_LINE_NAME_SEPARATED',
+  'STRUCTURED_INPUT',
+];
 
 export const getQueryStringOverrides = (): Flags => {
   const flags: Flags = {};
