@@ -47,7 +47,7 @@ it('turns a decoration into a magic number and a code line', () => {
     Object {
       "children": Array [
         Object {
-          "text": "1 + 1",
+          "text": "Name1 = 1 + 1",
         },
       ],
       "id": "id-of-thingy",
