@@ -154,7 +154,7 @@
     "fraction.js": "4.2.0",
     "framer-motion": "8.4.0",
     "fuse.js": "^6.6.2",
-    "get-port": "5.1.1",
+    "get-port": "6.1.2",
     "globby": "11.1.0",
     "graphql": "16.6.0",
     "graphql-scalars": "1.20.0",
