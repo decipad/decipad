@@ -40,7 +40,7 @@ export class Stack<T> {
   private namespaceJoiner: StackNamespaceJoiner<T>;
   private namespaceSplitter: StackNamespaceSplitter<T>;
 
-  private idMap = new Map<string, readonly [string, string]>()
+  private idMap = new Map<string, readonly [string, string]>();
 
   constructor(
     initialGlobalScope: AnyMapping<T> | undefined,
@@ -150,7 +150,7 @@ export class Stack<T> {
         throw new Error('panic: cannot set id in a non-global scope');
       }
 
-      this.idMap.set(id, [ns, name])
+      this.idMap.set(id, [ns, name]);
     }
 
     const map = this.getAssignmentScope(varGroup);
@@ -195,7 +195,7 @@ export class Stack<T> {
   getNamespaced(
     [ns, name]: readonly [namespace: string, name: string],
     varGroup: VarGroup
-  ): T | null  {
+  ): T | null {
     const idMap = ns === '' && this.idMap.get(name);
     if (idMap) {
       return this.getNamespaced(idMap, varGroup);
