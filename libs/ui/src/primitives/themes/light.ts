@@ -6,6 +6,7 @@ import {
   brand100,
   brand200,
   brand300,
+  brand400,
   brand500,
   brand600,
   gleb700,
@@ -112,6 +113,7 @@ export const theme: CssVariables = {
 
   // dropline
   droplineColor: blue300.hex,
+  droplineGreyColor: grey300.hex,
 
   errorBlockColor: orange700.hex,
   errorBlockWarning: orange50.hex,
@@ -132,6 +134,7 @@ export const theme: CssVariables = {
   variableHighlightTextColor: teal600.hex,
 
   structuredCalculationVariableColor: yellow400.hex,
+  structuredCalculationSimpleColor: brand400.hex,
 
   magicNumberTextColor: gleb700.hex,
 
