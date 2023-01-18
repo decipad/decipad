@@ -234,7 +234,7 @@
     "tweetnacl": "1.0.3",
     "typesafe-routes": "9.0.1",
     "unified": "9.2.2",
-    "unist-util-visit": "2.0.3",
+    "unist-util-visit": "4.1.1",
     "urql": "3.0.3",
     "use-debounce": "^9.0.2",
     "use-query-params": "^2.1.2",
