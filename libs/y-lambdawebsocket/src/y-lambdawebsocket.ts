@@ -201,6 +201,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
   wsUnsuccessfulReconnects = 0;
   messageHandlers: MessageHandler[];
   mux = fnQueue();
+  sendQueue = fnQueue();
 
   sender = new Sender(MAX_MESSAGE_BYTES);
   senderSubscription: Subscription;
@@ -249,7 +250,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
     if (this.destroyed) {
       return;
     }
-    await trySend(to, message);
+    this.sendQueue.push(() => trySend(to, message));
   }
 
   private send(message: Buffer) {
@@ -348,7 +349,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
   }
 
   flush(): Promise<void> {
-    return this.mux.flush().then(noop);
+    return Promise.all([this.mux.flush(), this.sendQueue.flush()]).then(noop);
   }
 
   destroy(): void {
