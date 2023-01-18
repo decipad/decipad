@@ -53,15 +53,12 @@ const fetchSnapshot = async (
 export const getNotebookInitialState = async (
   padId: string,
   version?: string
-): Promise<Uint8Array | undefined> => {
+): Promise<Uint8Array> => {
   const id = `/pads/${padId}`;
 
   const updates = await (version
     ? fetchSnapshot(padId, version)
     : fetchUpdates(id));
 
-  if (updates.length) {
-    return mergeUpdates(updates);
-  }
-  return undefined;
+  return mergeUpdates(updates);
 };

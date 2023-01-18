@@ -214,9 +214,7 @@ const resolvers = {
         pad.id,
         context.snapshotName // Defined in `getPadById` query
       );
-      return initialState
-        ? Buffer.from(initialState).toString('base64')
-        : undefined;
+      return Buffer.from(initialState).toString('base64');
     },
 
     async snapshots(pad: PadRecord) {
