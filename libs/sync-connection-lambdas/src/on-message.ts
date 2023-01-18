@@ -8,7 +8,7 @@ import {
   LambdaWebsocketProvider,
   messageSync,
   trySend,
-  MAX_MESSAGE_BYTES,
+  sender,
 } from '@decipad/y-lambdawebsocket';
 import * as decoding from 'lib0/decoding';
 import { getDefined } from '@decipad/utils';
@@ -19,7 +19,22 @@ import {
 } from '@decipad/services/authorization';
 import { APIGatewayProxyResultV2 } from 'aws-lambda';
 import { captureException } from '@decipad/backend-trace';
-import { Sender } from '@decipad/message-packer';
+import { ConnectionRecord } from '@decipad/backendtypes';
+
+const send = async (conn: ConnectionRecord, message: Buffer) => {
+  const messages: string[] = [];
+  const s = sender(conn.protocol ?? 1);
+  const sub = s.message.subscribe((m) => {
+    messages.push(m);
+  });
+  s.send(message);
+  sub.unsubscribe();
+
+  for (const m of messages) {
+    // eslint-disable-next-line no-await-in-loop
+    await trySend(conn.id, m);
+  }
+};
 
 async function broadcast(
   room: string,
@@ -37,24 +52,9 @@ async function broadcast(
     })
   ).Items;
 
-  const messages: Buffer[] = [];
-  const sender = new Sender(MAX_MESSAGE_BYTES);
-  const sub = sender.messages.subscribe((m) => {
-    messages.push(m);
-  });
-  sender.send(message);
-  sub.unsubscribe();
-
-  for (const m of messages) {
-    // eslint-disable-next-line no-await-in-loop
-    await Promise.all(
-      conns
-        .filter((conn) => conn.id !== from)
-        .map((conn) => {
-          return trySend(conn.id, m);
-        })
-    );
-  }
+  await Promise.all(
+    conns.filter((conn) => conn.id !== from).map((conn) => send(conn, message))
+  );
 }
 
 async function maybeStoreMessage(

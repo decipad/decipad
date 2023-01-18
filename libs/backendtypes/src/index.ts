@@ -418,7 +418,7 @@ interface CollabRecord extends TableRecordBase {
   conn: string;
 }
 
-interface ConnectionRecord extends TableRecordBase {
+export interface ConnectionRecord extends TableRecordBase {
   user_id?: ID;
   client_id?: number;
   room?: string;
