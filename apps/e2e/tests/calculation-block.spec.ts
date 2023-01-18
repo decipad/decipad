@@ -92,8 +92,6 @@ test.describe('Calculation Blocks', () => {
     await keyPress(page, 'Shift+Enter');
     lineNo += 1;
 
-    const newCLCount = (await page.locator('code').all()).length;
-
-    expect(newCLCount).toBe(clCount + 1);
+    await expect(page.locator('code')).toHaveCount(clCount + 1);
   });
 });
