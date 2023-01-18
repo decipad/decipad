@@ -349,7 +349,10 @@ export class LambdaWebsocketProvider extends Observable<string> {
   }
 
   flush(): Promise<void> {
-    return Promise.all([this.mux.flush(), this.sendQueue.flush()]).then(noop);
+    return this.mux
+      .flush()
+      .then(() => this.sendQueue.flush())
+      .then(noop);
   }
 
   destroy(): void {
