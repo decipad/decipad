@@ -51,6 +51,7 @@ export interface CssVariables {
   // Drag&Drop: Dropline
   //
   readonly droplineColor: Property.Color;
+  readonly droplineGreyColor: Property.Color;
 
   //
   // Notebook state
@@ -105,6 +106,7 @@ export interface CssVariables {
   readonly variableHighlightTextColor: Property.Color;
   readonly variableHighlightColor: Property.Color;
 
+  readonly structuredCalculationSimpleColor: Property.Color;
   readonly structuredCalculationVariableColor: Property.Color;
 
   //

@@ -22,6 +22,14 @@ import { InlineMenu } from '../../organisms';
 
 const dataItems = [
   {
+    command: 'structured_in',
+    title: 'Define a Value',
+    description: 'A structured way of entering data into decipad.',
+    icon: <Calculations />,
+    enabled: isFlagEnabled('STRUCTURED_INPUT'),
+    extraSearchTerms: ['number', 'decinumber', 'johnisverycool'],
+  },
+  {
     command: 'calculation-block',
     title: 'Calculations',
     description: 'Use formulas to derive insight',
@@ -47,8 +55,8 @@ const dataItems = [
     title: 'Data View',
     description: 'Analyze, sort and group data using a table',
     icon: <TableSlash />,
-    enabled: isFlagEnabled('DATA_VIEW'),
-    extraSearchTerms: ['group', 'sort', 'analyze'],
+    enabled: true,
+    extraSearchTerms: ['group', 'sort', 'analyze', 'pivot'],
   },
   {
     command: 'plot',
