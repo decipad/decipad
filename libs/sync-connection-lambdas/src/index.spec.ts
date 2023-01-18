@@ -73,7 +73,7 @@ test('connection', (ctx) => {
         protocolVersion: 2,
         beforeConnect: (p) => {
           // eslint-disable-next-line no-param-reassign
-          p.serverUrl = `${ctx.websocketURL()}?doc=${pad.id}`;
+          p.serverUrl = `${ctx.websocketURL()}?doc=${pad.id}&protocol=2`;
         },
       });
 
