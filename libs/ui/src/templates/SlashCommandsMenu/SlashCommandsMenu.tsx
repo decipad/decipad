@@ -27,7 +27,7 @@ const dataItems = [
     description: 'A structured way of entering data into decipad.',
     icon: <Calculations />,
     enabled: isFlagEnabled('STRUCTURED_INPUT'),
-    extraSearchTerms: ['dropdown', 'droppy', 'select'],
+    extraSearchTerms: ['number', 'decinumber', 'johnisverycool'],
   },
   {
     command: 'calculation-block',
