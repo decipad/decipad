@@ -54,11 +54,7 @@ export const onKeyDownCodeLine =
 
         if (event.shiftKey) {
           event.preventDefault();
-          insertCodeLineBelow(
-            editor,
-            path,
-            true,
-          );
+          insertCodeLineBelow(editor, path, true);
           const nextBlock = [path[0] + 1, 0];
           focusAndSetSelection(editor, nextBlock);
           return;
