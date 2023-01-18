@@ -63,7 +63,7 @@ export const execute = ({
       );
       break;
     case 'calculation-block':
-      insertCodeLineBelow(editor, path, false, getAvailableIdentifier);
+      insertCodeLineBelow(editor, path, false);
       break;
     case 'input':
       insertInputBelow(editor, path);

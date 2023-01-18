@@ -12,12 +12,9 @@ import { createStructuredCodeLine, createCodeLine } from './createCodeLine';
 export const insertCodeLineBelow = (
   editor: MyEditor,
   path: Path,
-  select: boolean,
-  getAvailableIdentifier: Computer['getAvailableIdentifier']
+  select: boolean
 ) => {
-  const elm = createCodeLine({
-    varName: getAvailableIdentifier('Name', 1),
-  });
+  const elm = createCodeLine({ code: '' });
 
   insertNodes(editor, elm, {
     at: requirePathBelowBlock(editor, path),
