@@ -18,7 +18,7 @@ import {
 } from '@decipad/ui';
 import { Caret, DollarCircle, Number } from 'libs/ui/src/icons';
 import { variableNameContainerStyles } from 'libs/ui/src/organisms/CodeLineStructured/styles';
-import { Children, useState } from 'react';
+import { Children, useCallback, useState } from 'react';
 import { DraggableBlock } from '../block-management';
 import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 import { VarResultContext } from '../CodeLine';
@@ -39,27 +39,23 @@ export const StructuredInput: PlateComponent = ({
 
   const editor = useTEditorRef();
   const computer = useComputer();
-
-  const [open, setOpen] = useState(false);
-
+  const changeType = useElementMutatorCallback(editor, element, 'unit');
   const childrenArray = Children.toArray(children);
 
-  const { id: lineId } = element;
+  const [open, setOpen] = useState(false);
+  const [currentOpen, setCurrentOpen] = useState<ExpandableColumns>(null);
+
   const [, lineResult] = computer.getBlockIdResult$.useWithSelector(
     (line) => [getSyntaxError(line), line] as const,
-    lineId
+    element.id
   );
 
-  const changeType = useElementMutatorCallback(editor, element, 'unit');
-
-  const [currentOpen, setCurrentOpen] = useState<ExpandableColumns>(null);
-  const onColumnExpand = (current: ExpandableColumns) => {
-    if (current === currentOpen) {
-      setCurrentOpen(null);
-    } else {
-      setCurrentOpen(current);
-    }
-  };
+  const onColumnExpand = useCallback(
+    (current: ExpandableColumns) => {
+      setCurrentOpen(current === currentOpen ? null : current);
+    },
+    [currentOpen]
+  );
 
   return (
     <DraggableBlock element={element} blockKind="codeLine">

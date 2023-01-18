@@ -39,11 +39,11 @@ export const createStructuredInputPlugin = (
           const oldPath = selection.anchor.path;
           const name = oldPath.at(1) === 0;
 
-          const node = editor.children[oldPath[0]];
-          if (node.type !== ELEMENT_STRUCTURED_IN) return;
+          const node = getNode(editor, [oldPath[0]]) as MyElement;
+          if (node.type !== ELEMENT_STRUCTURED_IN || !node) return;
 
           if (
-            event.key === 'Tab' ||
+            (event.key === 'Tab' && !event.shiftKey) ||
             (event.key === 'ArrowRight' &&
               node.children[oldPath[1]].children[0].text.length ===
                 selection.anchor.offset) ||
@@ -74,9 +74,38 @@ export const createStructuredInputPlugin = (
                 },
                 focus: getEndPoint(editor, path),
               });
-            } else if (event.shiftKey) {
-              insertStructuredInput(editor, [path[0]], getAvailableIdentifier);
             }
+          } else if (
+            (event.key === 'Tab' && event.shiftKey) ||
+            event.key === 'ArrowUp'
+          ) {
+            event.preventDefault();
+            event.stopPropagation();
+            const prevNode = getNode(editor, [path[0] - 1]) as MyElement;
+            if (!name) {
+              path[1] = 0;
+              setSelection(editor, {
+                anchor: {
+                  offset: 0,
+                  path,
+                },
+                focus: getEndPoint(editor, path),
+              });
+            } else if (prevNode && prevNode.type === ELEMENT_STRUCTURED_IN) {
+              path[0] -= 1;
+              path[1] = 1;
+              setSelection(editor, {
+                anchor: {
+                  offset: 0,
+                  path,
+                },
+                focus: getEndPoint(editor, path),
+              });
+            }
+          } else if (event.key === 'Enter' && event.ctrlKey) {
+            event.preventDefault();
+            event.stopPropagation();
+            insertStructuredInput(editor, [path[0]], getAvailableIdentifier);
           }
         },
     })(),
