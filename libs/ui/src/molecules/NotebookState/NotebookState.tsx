@@ -160,7 +160,7 @@ const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
         <p>
           <span css={{ color: grey500.rgb }}>
             We're saving your work and your changes will sync when you are back
-            online. If you think something is wrong contact support.
+            online. <br /> If you think something is wrong contact support.
           </span>
         </p>
       </>
@@ -178,7 +178,7 @@ const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
       </>
     );
   }
-  return <p>Saved</p>;
+  return <p>Notebook Saved</p>;
 };
 
 export const NotebookState: FC<NotebookStateProps> = ({
