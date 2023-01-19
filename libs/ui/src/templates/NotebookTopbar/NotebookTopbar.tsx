@@ -119,7 +119,7 @@ export const NotebookTopbar = ({
     () =>
       clientEvent({
         type: 'action',
-        action: 'notebook get inspiration link clicked',
+        action: 'notebook templates clicked',
       }),
     [clientEvent]
   );
