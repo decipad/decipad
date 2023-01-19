@@ -43,7 +43,7 @@ const leftSideStyles = css({
 const rightSideStyles = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '0.8em',
+  gap: '1em',
 });
 
 const hideForSmallScreenStyles = css({
@@ -186,7 +186,7 @@ export const NotebookTopbar = ({
                     css={{
                       display: 'grid',
                       gridTemplateColumns: '1fr auto',
-                      gap: '4px',
+                      gap: '8px',
                       alignItems: 'center',
                     }}
                   >
