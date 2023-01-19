@@ -112,6 +112,7 @@ export const theme: CssVariables = {
 
   // hover ui buttons
   buttonHoverBackground: grey200.hex,
+  buttonHoverBackgroundHover: grey300.hex,
 
   // dropline
   droplineColor: blue300.hex,

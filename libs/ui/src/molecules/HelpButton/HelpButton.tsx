@@ -11,6 +11,9 @@ const styles = css(p13Bold, {
   padding: '0px 8px 0px 10px',
 
   backgroundColor: cssVar('buttonHoverBackground'),
+  ':hover': {
+    backgroundColor: cssVar('buttonHoverBackgroundHover'),
+  },
 
   fontWeight: 900,
 });

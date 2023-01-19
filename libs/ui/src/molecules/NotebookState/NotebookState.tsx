@@ -37,9 +37,9 @@ const activeStyles = {
 };
 
 const activeButtonStyles = css({
-  transition: 'all 1.25s ease-in-out',
+  backgroundColor: cssVar('buttonHoverBackground'),
   ':hover': {
-    border: `1px solid ${cssVar('borderColor')}`,
+    backgroundColor: cssVar('buttonHoverBackgroundHover'),
   },
 });
 
@@ -56,13 +56,16 @@ const revertChangesStyles = css([
     height: '32px',
     color: cssVar('weakerTextColor'),
     backgroundColor: cssVar('buttonHoverBackground'),
+    ':hover': {
+      backgroundColor: cssVar('buttonHoverBackgroundHover'),
+    },
   },
 ]);
 
 const activeRevertChangesStyles = css({
   color: cssVar('normalTextColor'),
   ':hover': {
-    backgroundColor: cssVar('highlightColor'),
+    backgroundColor: cssVar('buttonHoverBackgroundHover'),
   },
 });
 

@@ -122,6 +122,7 @@ export interface CssVariables {
   // Hover UI Buttons
   //
   readonly buttonHoverBackground: Property.Color;
+  readonly buttonHoverBackgroundHover: Property.Color;
 
   //
   // Background
