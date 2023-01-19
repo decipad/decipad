@@ -10,6 +10,7 @@ export const LightBulb = (): ReturnType<FC> => (
       strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
+      fill="pink"
     />
   </svg>
 );
