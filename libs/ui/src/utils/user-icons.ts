@@ -6,6 +6,7 @@ export const userIconKeys = [
   'Heart',
   'Pin',
   'ShoppingCart',
+  'Cards',
   'Coffee',
   'World',
   'Table',

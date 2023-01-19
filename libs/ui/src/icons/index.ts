@@ -22,6 +22,7 @@ export { Calendar } from './Calendar/Calendar';
 export { Callout } from './Callout/Callout';
 export { Car } from './Car/Car';
 export { Card } from './Card/Card';
+export { Cards } from './Cards/Cards';
 export { Caret } from './Caret/Caret';
 export { Chart } from './Chart/Chart';
 export { Chat } from './Chat/Chat';
