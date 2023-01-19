@@ -110,6 +110,9 @@ export const theme: CssVariables = {
   buttonSecondaryDisabledText: grey500.hex,
   buttonSecondaryDisabledBackground: grey200.hex,
 
+  // hover ui buttons
+  buttonHoverBackground: grey200.hex,
+
   // dropline
   droplineColor: blue300.hex,
   droplineGreyColor: grey300.hex,

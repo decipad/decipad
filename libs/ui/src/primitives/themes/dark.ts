@@ -121,6 +121,9 @@ export const theme: CssVariables = {
   buttonBrandDisabledText: purple300.hex,
   buttonBrandDisabledBackground: purple600.hex,
 
+  // hover ui buttons
+  buttonHoverBackground: dark600.hex,
+
   // dropline
   droplineColor: blue300.hex,
   droplineGreyColor: purple600.hex,

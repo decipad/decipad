@@ -119,6 +119,11 @@ export interface CssVariables {
   readonly borderTable: Property.Color;
 
   //
+  // Hover UI Buttons
+  //
+  readonly buttonHoverBackground: Property.Color;
+
+  //
   // Background
   //
   readonly backgroundColor: Property.Color;

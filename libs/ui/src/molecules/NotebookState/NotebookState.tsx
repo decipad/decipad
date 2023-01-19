@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Tooltip } from '../../atoms';
 import { CircularArrow, CurvedArrow } from '../../icons';
-import { cssVar, grey500, mediumShadow, p12Medium } from '../../primitives';
+import { cssVar, grey500, mediumShadow, p13Bold } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
 const wrapperStyles = css({
@@ -12,18 +12,16 @@ const wrapperStyles = css({
   gap: '4px',
   position: 'fixed',
   height: '42px',
-  backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('borderColor')}`,
   boxShadow: `0px 2px 24px -4px ${mediumShadow}`,
   borderRadius: '8px',
-  bottom: '16px',
+  bottom: '11px',
   zIndex: 2,
 });
 
 const buttonStyles = css({
   width: '32px',
   height: '32px',
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('buttonHoverBackground'),
   borderRadius: 6,
   display: 'flex',
   justifyContent: 'center',
@@ -46,7 +44,7 @@ const activeButtonStyles = css({
 });
 
 const revertChangesStyles = css([
-  p12Medium,
+  p13Bold,
   {
     display: 'flex',
     justifyContent: 'center',
@@ -57,6 +55,7 @@ const revertChangesStyles = css([
     borderRadius: '6px',
     height: '32px',
     color: cssVar('weakerTextColor'),
+    backgroundColor: cssVar('buttonHoverBackground'),
   },
 ]);
 
@@ -111,6 +110,7 @@ const stateStyles = (state: State) => {
     justifyContent: 'center',
     alignItems: 'center',
     transition: 'all 0.2s ease-in-out',
+    backgroundColor: cssVar('buttonHoverBackground'),
     ':hover': {
       backgroundColor: colours.background,
     },
@@ -200,7 +200,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
         wrapperStyles,
         hideOnPrint,
         {
-          right: !authed ? '14px' : '104px',
+          right: !authed ? '14px' : '80px',
         },
         !canUndo && readOnly && { display: 'none' },
       ]}
