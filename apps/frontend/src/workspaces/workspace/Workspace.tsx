@@ -303,7 +303,6 @@ const Workspace: FC = () => {
       title={null}
       suspenseFallback={<NotebookListPlaceholder />}
     >
-      <h1>Pedro was here</h1>
       <NotebookList
         Heading="h1"
         notebooks={showNotebooks}
