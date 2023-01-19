@@ -12,6 +12,7 @@ export { Battery } from './Battery/Battery';
 export { Beach } from './Beach/Beach';
 export { Blockquote } from './Blockquote/Blockquote';
 export { Bold } from './Bold/Bold';
+export { Bell } from './Bell/Bell';
 export { Bolt } from './Bolt/Bolt';
 export { BooleanCheckboxSelected } from './BooleanCheckboxSelected/BooleanCheckboxSelected';
 export { BooleanCheckboxUnselected } from './BooleanCheckboxUnselected/BooleanCheckboxUnselected';

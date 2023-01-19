@@ -56,7 +56,10 @@ const linksStyles = css({
   display: 'flex',
   gap: '12px',
   height: '32px',
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('buttonHoverBackground'),
+  ':hover': {
+    backgroundColor: cssVar('buttonHoverBackgroundHover'),
+  },
   borderRadius: 6,
   justifyContent: 'center',
   alignItems: 'center',
@@ -172,21 +175,6 @@ export const NotebookTopbar = ({
               gap: '5px',
             }}
           >
-            <div css={[linksStyles, hideForSmallScreenStyles]}>
-              <em css={helpLinkStyles}>
-                <Anchor
-                  href={docs({}).page({ name: 'gallery' }).$}
-                  // Analytics
-                  onClick={onGalleryClick}
-                >
-                  <span>
-                    <span css={iconStyles}>
-                      <Cards />
-                    </span>
-                  </span>
-                </Anchor>
-              </em>
-            </div>
             <div css={[linksStyles, hideForSmallScreenStyles]}>
               <em css={helpLinkStyles}>
                 <Anchor

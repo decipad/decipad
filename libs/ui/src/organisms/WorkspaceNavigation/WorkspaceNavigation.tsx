@@ -13,7 +13,7 @@ import {
   NavigationItem,
   Tooltip,
 } from '../../atoms';
-import { Archive, Chat, Docs, Home, Plus, Cards } from '../../icons';
+import { Archive, Chat, Docs, Home, Plus, Sparkles } from '../../icons';
 import { NavigationList } from '../../molecules';
 import {
   cssVar,
@@ -298,7 +298,7 @@ export const WorkspaceNavigation = ({
         <NavigationItem
           href={docs({}).page({ name: 'gallery' }).$}
           key={'navfoot-docs-0'}
-          icon={<Cards />}
+          icon={<Sparkles />}
         >
           <span css={itemTextStyles}>
             Templates <ExternalHrefIcon />
