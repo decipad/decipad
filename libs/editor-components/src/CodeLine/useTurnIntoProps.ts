@@ -48,7 +48,8 @@ export const useTurnIntoProps = (
       const expression =
         parseableType.kind === 'date'
           ? parseableType.dateStr
-          : getNodeString(element).split('=')[1].trim();
+          : getNodeString(element).split('=')[1]?.trim() ??
+            getNodeString(element);
 
       withoutNormalizing(editor, () => {
         insertNodes(
