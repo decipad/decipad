@@ -6,9 +6,7 @@ export interface CircularArrowProps {
 }
 
 export const CircularArrow: FC<CircularArrowProps> = ({ active }) => {
-  const strokeTop = active
-    ? cssVar('weakTextColor')
-    : cssVar('weakTextColor');
+  const strokeTop = active ? cssVar('weakTextColor') : cssVar('weakTextColor');
   const strokeBottom = active
     ? cssVar('normalTextColor')
     : cssVar('normalTextColor');
