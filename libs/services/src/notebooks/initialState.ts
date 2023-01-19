@@ -47,6 +47,10 @@ const fetchSnapshot = async (
       }
     }
   }
+  if (updates.length < 1) {
+    // notebook is public but snapshot hasn't been created (old publish version)
+    return fetchUpdates(padId);
+  }
   return updates;
 };
 
