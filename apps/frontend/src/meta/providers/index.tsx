@@ -17,22 +17,23 @@ const backendForDND = 'ontouchstart' in window ? TouchBackend : HTML5Backend;
 export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <SessionProvider>
-      <BrowserRouter>
-        <QueryParamProvider adapter={ReactRouter6Adapter}>
-          <GraphqlProvider>
-            <AnalyticsProvider>
-              <IntercomProvider>
-                <DndProvider backend={backendForDND}>
-                  <ToastDisplay>
-                    <GlobalStyles>{children}</GlobalStyles>
-                    <UpdatesHandler />
-                  </ToastDisplay>
-                </DndProvider>
-              </IntercomProvider>
-            </AnalyticsProvider>
-          </GraphqlProvider>
-        </QueryParamProvider>
-      </BrowserRouter>
+      <UpdatesHandler>
+        <BrowserRouter>
+          <QueryParamProvider adapter={ReactRouter6Adapter}>
+            <GraphqlProvider>
+              <AnalyticsProvider>
+                <IntercomProvider>
+                  <DndProvider backend={backendForDND}>
+                    <ToastDisplay>
+                      <GlobalStyles>{children}</GlobalStyles>
+                    </ToastDisplay>
+                  </DndProvider>
+                </IntercomProvider>
+              </AnalyticsProvider>
+            </GraphqlProvider>
+          </QueryParamProvider>
+        </BrowserRouter>
+      </UpdatesHandler>
     </SessionProvider>
   );
 };
