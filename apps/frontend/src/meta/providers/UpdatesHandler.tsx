@@ -1,5 +1,5 @@
 import { useToast } from '@decipad/toast';
-import { toastTransitionDelay, UpdatePrompt } from '@decipad/ui';
+import { UpdatePrompt } from '@decipad/ui';
 import {
   FC,
   PropsWithChildren,
@@ -26,7 +26,6 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
       toast(<UpdatePrompt onReload={onReload} />, 'info', {
         autoDismiss: true,
       });
-      setTimeout(onReload, toastTransitionDelay);
     }
   }, [foundUpdate, onReload, toast]);
 
