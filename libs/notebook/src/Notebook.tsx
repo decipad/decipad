@@ -124,15 +124,11 @@ const InsideNotebookState = ({
     session,
   ]);
 
-  useEffect(() => {
-    if (editor && editor.id !== notebookId) {
-      destroy();
-    }
-  }, [destroy, editor, notebookId]);
+  const location = useLocation();
 
   useEffect(() => {
-    return destroy; // always destroy the editor on unmount
-  }, [destroy]);
+    destroy();
+  }, [destroy, location]);
 
   // docSync
 
