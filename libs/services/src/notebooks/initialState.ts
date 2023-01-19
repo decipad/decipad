@@ -48,6 +48,8 @@ const fetchSnapshot = async (
     }
   }
   if (updates.length < 1) {
+    // eslint-disable-next-line no-console
+    console.warn(`Notebook with id ${padId} had no snapshot updates`);
     // notebook is public but snapshot hasn't been created (old publish version)
     return fetchUpdates(padId);
   }

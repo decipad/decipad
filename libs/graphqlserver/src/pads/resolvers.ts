@@ -209,11 +209,22 @@ const resolvers = {
       };
     },
 
-    async initialState(pad: PadRecord, __: unknown, context: GraphqlContext) {
-      const initialState = await getNotebookInitialState(
-        pad.id,
-        context.snapshotName // Defined in `getPadById` query
+    async initialState(
+      pad: PadRecord,
+      params: unknown,
+      context: GraphqlContext
+    ) {
+      const permissionType = await padResource.myPermissionType(
+        pad,
+        params,
+        context
       );
+      const snapshotName =
+        (permissionType == null || permissionType === 'READ') &&
+        !context.snapshotName
+          ? 'Published 1'
+          : context.snapshotName;
+      const initialState = await getNotebookInitialState(pad.id, snapshotName);
       return Buffer.from(initialState).toString('base64');
     },
 
