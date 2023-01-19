@@ -1,6 +1,6 @@
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 import { ReactNode, FC, useContext, useEffect } from 'react';
-import { useLocation, useNavigation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { hasUpdate } from './providers/UpdatesProvider';
 
 type PageEvent = ClientEvent & { type: 'page' };
@@ -15,17 +15,15 @@ export function RouteEvents({
   children,
   category,
 }: RouteEventsProps): ReturnType<FC> {
-  const { state: navigationState } = useNavigation();
   const clientEvent = useContext(ClientEventsContext);
-
   const { pathname: url } = useLocation();
 
   useEffect(() => {
-    // reload on updates
-    if (navigationState === 'loading' && hasUpdate()) {
+    // reload on location changes
+    if (hasUpdate()) {
       global.location.reload();
     }
-  }, [navigationState]);
+  }, [url]);
 
   useEffect(() => {
     clientEvent({ type: 'page', category, url });
