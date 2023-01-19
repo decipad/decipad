@@ -92,7 +92,6 @@ export const useNotebookStateAndActions = ({
   const [getNotebookResult] = useGetNotebookByIdQuery({
     variables: {
       id: notebookId,
-      snapshotName: isReadOnly ? SNAPSHOT_NAME : undefined,
     },
   });
   const [remoteDuplicateNotebook] = useDuplicateNotebook({
