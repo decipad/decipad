@@ -1,4 +1,4 @@
-import Fraction from '@decipad/fraction';
+import DeciNumber from '@decipad/number';
 import { AST } from '..';
 import { getIdentifierString, isNode, isStatement } from '../utils';
 
@@ -11,7 +11,7 @@ const prettyPrint = (node: AST.Node, indent: number): string => {
   switch (node.type) {
     case 'literal': {
       const [, value] = node.args;
-      return value instanceof Fraction
+      return value instanceof DeciNumber
         ? value.toString()
         : JSON.stringify(value);
     }
@@ -27,8 +27,9 @@ const prettyPrint = (node: AST.Node, indent: number): string => {
       break;
     }
     case 'table': {
-      fname = 'table';
-      printedArgs = Array.from(node.args, (item) => {
+      const [tName, ...colItems] = node.args;
+      fname = `table ${tName.args[0]}`;
+      printedArgs = Array.from(colItems, (item) => {
         if (item.type === 'table-column') {
           const [colName, val] = item.args;
           return `${colName.args[0]} ${prettyPrint(val, indent + 1)}`;

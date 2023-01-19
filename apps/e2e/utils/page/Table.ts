@@ -1,3 +1,4 @@
+/* eslint-disable playwright/no-force-option */
 import { Page } from 'playwright';
 
 export async function createTable(page: Page) {
@@ -72,6 +73,7 @@ export function addRow(page: Page) {
 }
 
 export async function addColumn(page: Page) {
+  // eslint-disable-next-line playwright/no-force-option
   await page.locator('button[title="Add Column"]').click({ force: true });
 }
 
