@@ -174,8 +174,8 @@ const setupWS = async (provider: TWebSocketProvider) => {
         receive(decodeMessage(event.data));
       };
 
-      websocket.onclose = () => {
-        console.log('WS closed');
+      websocket.onclose = (ev) => {
+        console.log('WS closed', ev);
         messageSubscription.unsubscribe();
         provider.ws = undefined;
         provider.wsconnecting = false;
