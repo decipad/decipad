@@ -116,6 +116,7 @@ export async function _onMessage(
   const data = await tables();
   const conn = await data.connections.get({ id: connId });
   if (!conn) {
+    console.log('no resource');
     throw Boom.resourceGone();
   }
 
@@ -124,11 +125,13 @@ export async function _onMessage(
   // that doesn't have that permission.
   const type = conn.authorizationType;
   if (!type) {
+    console.log('no auth');
     return { statusCode: 401 };
   }
   const permissions = [{ type: parsePermissionType(type) }];
   const canRead = hasMinimumPermission('READ')(permissions);
   if (!canRead) {
+    console.log('cannot read');
     return { statusCode: 401 };
   }
 
@@ -144,6 +147,8 @@ export async function _onMessage(
     ops.push(maybeStoreMessage(resource, message));
   }
   await Promise.all(ops);
+
+  console.log('ALL GOOD');
 
   return { statusCode: 200 };
 }
