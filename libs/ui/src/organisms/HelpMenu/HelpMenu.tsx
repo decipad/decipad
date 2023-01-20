@@ -61,7 +61,7 @@ const statusIconStyles = css`
   animation: ${pulse} 1.5s ease infinite;
 `;
 const statusIcon = (
-  <div css={{ alignSelf: 'start', height: '28px'}}>
+  <div css={{ alignSelf: 'start', height: '28px' }}>
     <div css={statusIconStyles}></div>
   </div>
 );
