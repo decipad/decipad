@@ -235,6 +235,7 @@ const setupWS = async (provider: TWebSocketProvider) => {
       };
     }
   } catch (err) {
+    console.error(err);
     if (provider.ws && provider.ws.readyState === provider.ws.OPEN) {
       provider.ws.close();
     }
