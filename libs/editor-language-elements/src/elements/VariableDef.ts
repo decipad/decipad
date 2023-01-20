@@ -52,7 +52,7 @@ export const VariableDef: InteractiveLanguageElement = {
           // TODO: Refactor this part into function.
           const dropdownOptions = (
             await Promise.all(
-              element.children[1].options.map(async (option) => {
+              element.children[1].options?.map(async (option) => {
                 let dropdownExpression: string | AST.Expression;
                 const dropdownType = await inferType(computer, option.value, {
                   type: element.coerceToType,
