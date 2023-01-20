@@ -125,6 +125,7 @@ const setupWS = async (provider: TWebSocketProvider) => {
         await provider.beforeConnect(provider);
       }
 
+      console.log('WS: connecting');
       provider.emit('status', [
         {
           status: 'connecting',
@@ -141,8 +142,9 @@ const setupWS = async (provider: TWebSocketProvider) => {
       provider.wsconnected = false;
       provider.synced = false;
 
-      websocket.onerror = () => {
+      websocket.onerror = (err) => {
         // do nothing
+        console.warn('Error caught on websocket:', err);
       };
 
       const { message, receive } = receiver(provider.protocolVersion);
@@ -173,6 +175,7 @@ const setupWS = async (provider: TWebSocketProvider) => {
       };
 
       websocket.onclose = () => {
+        console.log('WS closed');
         messageSubscription.unsubscribe();
         provider.ws = undefined;
         provider.wsconnecting = false;
@@ -202,6 +205,7 @@ const setupWS = async (provider: TWebSocketProvider) => {
       };
 
       websocket.onopen = () => {
+        console.log('WS: opened');
         provider.wsLastMessageReceived = time.getUnixTime();
         provider.wsconnecting = false;
         provider.wsconnected = true;
