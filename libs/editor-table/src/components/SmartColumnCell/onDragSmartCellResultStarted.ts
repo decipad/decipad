@@ -3,6 +3,7 @@ import { setSlateFragment } from '@decipad/editor-utils';
 import { DragEvent } from 'react';
 import { Computer, Result, SerializedTypes } from '@decipad/computer';
 import { DeciNumber } from '@decipad/number';
+import { dndPreviewActions } from '@decipad/react-contexts';
 
 export const DRAG_SMART_CELL_RESULT = 'smart-cell-result';
 
@@ -29,8 +30,7 @@ export const onDragSmartCellResultStarted =
         result.value as DeciNumber
       );
 
-      const el = editor.previewRef.current.firstChild as HTMLElement;
-      el.innerHTML = formatted.asString;
+      dndPreviewActions.previewText(formatted.asString);
 
       e.dataTransfer.setDragImage(editor.previewRef.current, 0, 0);
     }

@@ -87,8 +87,13 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const isReadOnly = useIsEditorReadOnly();
 
   const handleDragStartCell = useMemo(
-    () => (isReadOnly ? undefined : onDragStartTableCellResult(editor)),
-    [editor, isReadOnly]
+    () =>
+      isReadOnly
+        ? undefined
+        : onDragStartTableCellResult(editor, {
+            computer,
+          }),
+    [computer, editor, isReadOnly]
   );
 
   const handleDragStartInlineResult = useMemo(

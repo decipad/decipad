@@ -4,6 +4,7 @@ import { DragEvent } from 'react';
 import { DRAG_SMART_CELL } from '@decipad/editor-plugins';
 import { DeciNumber } from '@decipad/number';
 import { Computer, Result } from '@decipad/computer';
+import { dndPreviewActions } from '@decipad/react-contexts';
 
 export const onDragStartSmartCell =
   (editor: MyEditor) =>
@@ -28,8 +29,7 @@ export const onDragStartSmartCell =
         result.value as DeciNumber
       );
 
-      const el = editor.previewRef.current.firstChild as HTMLElement;
-      el.innerHTML = formatted.asString;
+      dndPreviewActions.previewText(formatted.asString);
 
       e.dataTransfer.setDragImage(editor.previewRef.current, 0, 0);
     }

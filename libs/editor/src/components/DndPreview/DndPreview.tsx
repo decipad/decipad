@@ -4,10 +4,13 @@ import { useEditorRef } from '@udecode/plate';
 import { useEffect, useRef } from 'react';
 import { cssVar, setCssVar } from '@decipad/ui';
 import { varStyles } from '@decipad/ui/src/styles/code-block';
+import { useDndPreviewSelectors } from '@decipad/react-contexts';
 import { DndColumnPreview } from './DndColumnPreview';
 
 export const DndPreview = () => {
   const editor = useEditorRef();
+
+  const previewText = useDndPreviewSelectors().previewText();
 
   const previewRef = useRef(null);
   const preview = usePreview<DragColumnItem>();
@@ -52,7 +55,9 @@ export const DndPreview = () => {
               transform: 'rotate(3deg)',
             },
           ]}
-        />
+        >
+          {previewText}
+        </div>
       </div>
     </>
   );
