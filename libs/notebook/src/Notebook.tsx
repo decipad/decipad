@@ -127,7 +127,7 @@ const InsideNotebookState = ({
   const location = useLocation();
 
   useEffect(() => {
-    destroy();
+    return destroy; // always destroy the editor on unmount
   }, [destroy, location]);
 
   // docSync
