@@ -165,7 +165,7 @@ const mouseOverAddColumnButtonStyles = css({
 });
 
 interface EditorTableProps {
-  readonly id: string;
+  readonly id?: string;
   readonly icon: UserIconKey;
   readonly color: AvailableSwatchColor;
   readonly isCollapsed?: boolean;
