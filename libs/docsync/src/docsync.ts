@@ -95,7 +95,7 @@ export function createDocSyncEditor(
   let wsp: TWebSocketProvider | undefined;
   let awareness: Awareness | undefined;
 
-  const startWebsocket = ws && (!readOnly || !initialState);
+  const startWebsocket = ws && (!readOnly || initialState == null);
   if (startWebsocket) {
     wsp = createWebsocketProvider(doc, {
       WebSocketPolyfill,
@@ -126,7 +126,7 @@ export function createDocSyncEditor(
     }
     synced = true;
     if (connect && !destroyed) {
-      if (initialState) {
+      if (initialState != null) {
         try {
           const update = Buffer.from(initialState, 'base64');
           applyUpdate(doc, update);
@@ -161,7 +161,12 @@ export function createDocSyncEditor(
   let loadedRemotely = false;
 
   const onLoaded = (source: 'remote' | 'local') => {
-    if (!loadedRemotely && (!ws || source === 'remote')) {
+    if (
+      !readOnly &&
+      !destroyed &&
+      !loadedRemotely &&
+      (!ws || source === 'remote')
+    ) {
       ensureInitialDocument(editor);
     }
     if (source === 'remote') {

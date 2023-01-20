@@ -10,11 +10,12 @@ import { Observable } from 'lib0/observable';
 import tables from '@decipad/tables';
 import { fnQueue } from '@decipad/fnqueue';
 import { noop } from '@decipad/utils';
-import { Sender } from '@decipad/message-packer';
 import { Subscription } from 'rxjs';
+import { MessageSender, sender } from './send';
 
 interface Options {
   awareness?: awarenessProtocol.Awareness;
+  protocolVersion?: number;
 }
 
 type ErrorWithCode = Error & {
@@ -137,7 +138,7 @@ export const MAX_MESSAGE_BYTES = 80_000;
 
 const broadcastMessage = async (
   provider: LambdaWebsocketProvider,
-  message: Buffer
+  message: string
 ) => {
   if (provider.destroyed) {
     return;
@@ -178,10 +179,10 @@ const isSeriousError = (err: Error) => {
 
 export const trySend = async (
   connId: string,
-  payload: Buffer
+  payload: string
 ): Promise<void> => {
   try {
-    await ws.send({ id: connId, payload: payload.toString('base64') });
+    await ws.send({ id: connId, payload });
   } catch (err) {
     if (err instanceof Error && isSeriousError(err)) {
       throw err;
@@ -192,6 +193,7 @@ export const trySend = async (
 export class LambdaWebsocketProvider extends Observable<string> {
   name: string;
   connId: string;
+  protocolVersion: number;
   doc: YDoc;
   awareness: awarenessProtocol.Awareness;
   wsconnected = false;
@@ -203,8 +205,8 @@ export class LambdaWebsocketProvider extends Observable<string> {
   mux = fnQueue();
   sendQueue = fnQueue();
 
-  sender = new Sender(MAX_MESSAGE_BYTES);
   senderSubscription: Subscription;
+  sender: MessageSender;
 
   public destroyed = false;
 
@@ -215,7 +217,8 @@ export class LambdaWebsocketProvider extends Observable<string> {
     super();
     this.name = name;
     this.connId = connId;
-    const { awareness } = options;
+    const { awareness, protocolVersion } = options;
+    this.protocolVersion = protocolVersion ?? 1;
 
     this.doc = doc;
 
@@ -241,12 +244,13 @@ export class LambdaWebsocketProvider extends Observable<string> {
     }
     this.awareness.on('update', this._awarenessUpdateHandler);
 
-    this.senderSubscription = this.sender.messages.subscribe(
+    this.sender = sender(this.protocolVersion);
+    this.senderSubscription = this.sender.message.subscribe(
       this.lowLevelSend.bind(this)
     );
   }
 
-  private async lowLevelSend(message: Buffer, to = this.connId): Promise<void> {
+  private async lowLevelSend(message: string, to = this.connId): Promise<void> {
     if (this.destroyed) {
       return;
     }
@@ -258,11 +262,11 @@ export class LambdaWebsocketProvider extends Observable<string> {
   }
 
   private broadcast(message: Buffer) {
-    const sender = new Sender(MAX_MESSAGE_BYTES);
-    const sub = sender.messages.subscribe((m) => {
+    const s = sender(this.protocolVersion);
+    const sub = s.message.subscribe((m) => {
       broadcastMessage(this, m);
     });
-    sender.send(message);
+    s.send(message);
     sub.unsubscribe();
   }
 

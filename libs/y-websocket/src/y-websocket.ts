@@ -53,7 +53,8 @@ const maxReconnectTimeout = 5000;
 const messageReconnectTimeout = 30000;
 const debounceBroadcast = 1000;
 
-const encodeMessage = (message: Uint8Array): Buffer => Buffer.from(message);
+const encodeMessage = (message: Uint8Array): string =>
+  Buffer.from(message).toString('base64');
 
 const decodeMessage = (message: string | Uint8Array): Buffer => {
   if (typeof message === 'string') {
@@ -141,8 +142,10 @@ const setupWS = async (provider: TWebSocketProvider) => {
       provider.wsconnected = false;
       provider.synced = false;
 
-      websocket.onerror = () => {
+      websocket.onerror = (err) => {
         // do nothing
+        // eslint-disable-next-line no-console
+        console.warn('Error caught on websocket:', err);
       };
 
       const { message, receive } = receiver(provider.protocolVersion);
@@ -172,7 +175,9 @@ const setupWS = async (provider: TWebSocketProvider) => {
         receive(decodeMessage(event.data));
       };
 
-      websocket.onclose = () => {
+      websocket.onclose = (ev) => {
+        // eslint-disable-next-line no-console
+        console.info('WS closed', ev);
         messageSubscription.unsubscribe();
         provider.ws = undefined;
         provider.wsconnecting = false;
@@ -202,6 +207,8 @@ const setupWS = async (provider: TWebSocketProvider) => {
       };
 
       websocket.onopen = () => {
+        // eslint-disable-next-line no-console
+        console.info('WS: opened');
         provider.wsLastMessageReceived = time.getUnixTime();
         provider.wsconnecting = false;
         provider.wsconnected = true;
@@ -231,6 +238,8 @@ const setupWS = async (provider: TWebSocketProvider) => {
       };
     }
   } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error(err);
     if (provider.ws && provider.ws.readyState === provider.ws.OPEN) {
       provider.ws.close();
     }
@@ -463,6 +472,8 @@ class WebsocketProvider
     if (!navigator.onLine && this.ws && (this.ws.CONNECTING || this.ws?.OPEN)) {
       this.shouldConnect = true;
       try {
+        // eslint-disable-next-line no-console
+        console.info('WS: closing websocket because offline');
         this.ws.close();
       } catch (err) {
         // eslint-disable-next-line no-console

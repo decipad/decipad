@@ -25,12 +25,12 @@ export const handler: APIGatewayProxyHandlerV2 = trace(async function ws(
     if (!docId) {
       throw Boom.notAcceptable('no doc id');
     }
-    const versionName = docIdFromPath(qs.version || '');
-    const resource = `/pads/${docId}`;
     const protocol = qs.protocol ? Number(qs.protocol) : 1;
     if (Number.isNaN(protocol) || protocol < 1 || protocol > 2) {
       throw new Error(`Invalid protocol version ${protocol}`);
     }
+    const resource = `/pads/${docId}`;
+    const versionName = qs.version;
     await onConnect({
       connId,
       resource,
@@ -42,6 +42,8 @@ export const handler: APIGatewayProxyHandlerV2 = trace(async function ws(
     const wsProtocol =
       event.headers['sec-websocket-protocol'] ||
       event.headers['Sec-WebSocket-Protocol'];
+
+    console.log('RETURNING 200');
     return {
       statusCode: 200,
       headers: wsProtocol
