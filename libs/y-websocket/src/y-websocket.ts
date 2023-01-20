@@ -53,7 +53,8 @@ const maxReconnectTimeout = 5000;
 const messageReconnectTimeout = 30000;
 const debounceBroadcast = 1000;
 
-const encodeMessage = (message: Uint8Array): Buffer => Buffer.from(message);
+const encodeMessage = (message: Uint8Array): string =>
+  Buffer.from(message).toString('base64');
 
 const decodeMessage = (message: string | Uint8Array): Buffer => {
   if (typeof message === 'string') {
