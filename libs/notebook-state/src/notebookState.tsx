@@ -112,6 +112,7 @@ const createStore = () =>
     destroy: () => {
       const { syncClientState, editor } = get();
       if (syncClientState === 'created') {
+        console.log('destroy');
         editor?.disconnect();
         editor?.destroy();
         set(initialState);

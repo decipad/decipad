@@ -484,6 +484,7 @@ class WebsocketProvider
   }
 
   destroy(): void {
+    console.log('WS: destroy');
     this.destroyed = true;
     if (this._resyncInterval !== 0) {
       clearInterval(this._resyncInterval);
