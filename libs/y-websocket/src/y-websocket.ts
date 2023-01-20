@@ -468,6 +468,7 @@ class WebsocketProvider
     if (!navigator.onLine && this.ws && (this.ws.CONNECTING || this.ws?.OPEN)) {
       this.shouldConnect = true;
       try {
+        console.log('WS: closing websocket because offline');
         this.ws.close();
       } catch (err) {
         // eslint-disable-next-line no-console
@@ -520,6 +521,7 @@ class WebsocketProvider
   }
 
   disconnect(): void {
+    console.log('WS: disconnect');
     if (this.wsconnected) {
       this.broadcastPendingUpdateMessages();
     }
