@@ -1,3 +1,5 @@
+import { Computer } from '@decipad/computer';
+import { result } from 'lodash';
 import {
   DRAG_SMART_CELL_RESULT,
   onDragSmartCellResultStarted,
@@ -6,7 +8,9 @@ import {
 describe('onDragSmartCellResultStarted', () => {
   let editorMock: any;
   let dragEventMock: any;
+  let computer: Computer;
   beforeEach(() => {
+    computer = new Computer({ requestDebounceMs: 0 });
     editorMock = {
       dragging: null,
       previewRef: {
@@ -25,6 +29,8 @@ describe('onDragSmartCellResultStarted', () => {
   it('should set the editor.dragging property to DRAG_SMART_CELL_RESULT', () => {
     onDragSmartCellResultStarted(editorMock)({
       expression: 'test expression',
+      computer,
+      result,
     })(dragEventMock);
     expect(editorMock.dragging).toEqual(DRAG_SMART_CELL_RESULT);
   });
