@@ -23,6 +23,8 @@ import { decorateExpression } from '../utils/decorateExpression';
 import { createNormalizeSliderPlugin } from './createNormalizeSliderPlugin';
 import { createSliderExpressionSyncPlugin } from './createSliderExpressionSyncPlugin';
 import { Dropdown } from '../components/Dropdown';
+import { createNormalizeCaptionPlugin } from './createNormalizeCaptionPlugin';
+import { createNormalizeExpressionPlugin } from './createNormalizeExpressionPlugin';
 
 export const createVariableDefPlugin = (): MyPlatePlugin => ({
   key: ELEMENT_VARIABLE_DEF,
@@ -62,8 +64,8 @@ export const createVariableDefPlugin = (): MyPlatePlugin => ({
   plugins: [
     createMigrateElementInputToVariableDefPlugin(),
     createNormalizeVariableDefPlugin(),
-    // createNormalizeCaptionPlugin(),
-    // createNormalizeExpressionPlugin(),
+    createNormalizeCaptionPlugin(),
+    createNormalizeExpressionPlugin(),
     // createEnterOnExpressionPlugin(),
     {
       key: ELEMENT_CAPTION,
