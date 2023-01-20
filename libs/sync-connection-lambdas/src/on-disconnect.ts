@@ -15,7 +15,6 @@ export async function onDisconnect(
     throw Boom.resourceGone();
   }
 
-  console.log('removing conn', conn);
   await data.connections.delete({ id: connId });
 
   const resource = getDefined(conn.room, 'no room in connection');

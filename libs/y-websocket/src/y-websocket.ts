@@ -126,7 +126,6 @@ const setupWS = async (provider: TWebSocketProvider) => {
         await provider.beforeConnect(provider);
       }
 
-      console.log('WS: connecting');
       provider.emit('status', [
         {
           status: 'connecting',
@@ -145,6 +144,7 @@ const setupWS = async (provider: TWebSocketProvider) => {
 
       websocket.onerror = (err) => {
         // do nothing
+        // eslint-disable-next-line no-console
         console.warn('Error caught on websocket:', err);
       };
 
@@ -176,7 +176,8 @@ const setupWS = async (provider: TWebSocketProvider) => {
       };
 
       websocket.onclose = (ev) => {
-        console.log('WS closed', ev);
+        // eslint-disable-next-line no-console
+        console.info('WS closed', ev);
         messageSubscription.unsubscribe();
         provider.ws = undefined;
         provider.wsconnecting = false;
@@ -206,7 +207,8 @@ const setupWS = async (provider: TWebSocketProvider) => {
       };
 
       websocket.onopen = () => {
-        console.log('WS: opened');
+        // eslint-disable-next-line no-console
+        console.info('WS: opened');
         provider.wsLastMessageReceived = time.getUnixTime();
         provider.wsconnecting = false;
         provider.wsconnected = true;
@@ -236,6 +238,7 @@ const setupWS = async (provider: TWebSocketProvider) => {
       };
     }
   } catch (err) {
+    // eslint-disable-next-line no-console
     console.error(err);
     if (provider.ws && provider.ws.readyState === provider.ws.OPEN) {
       provider.ws.close();
@@ -469,7 +472,8 @@ class WebsocketProvider
     if (!navigator.onLine && this.ws && (this.ws.CONNECTING || this.ws?.OPEN)) {
       this.shouldConnect = true;
       try {
-        console.log('WS: closing websocket because offline');
+        // eslint-disable-next-line no-console
+        console.info('WS: closing websocket because offline');
         this.ws.close();
       } catch (err) {
         // eslint-disable-next-line no-console
@@ -491,7 +495,6 @@ class WebsocketProvider
   }
 
   destroy(): void {
-    console.log('WS: destroy');
     this.destroyed = true;
     if (this._resyncInterval !== 0) {
       clearInterval(this._resyncInterval);
@@ -522,7 +525,6 @@ class WebsocketProvider
   }
 
   disconnect(): void {
-    console.log('WS: disconnect');
     if (this.wsconnected) {
       this.broadcastPendingUpdateMessages();
     }

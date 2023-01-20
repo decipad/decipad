@@ -77,7 +77,6 @@ export async function onConnect({
     versionName,
     protocol,
   };
-  console.log('creating conn', conn);
   await data.connections.put(conn);
 
   await queues.publish({
