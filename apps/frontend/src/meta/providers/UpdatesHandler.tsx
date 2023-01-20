@@ -21,7 +21,7 @@ export const UpdatesHandler: FC<PropsWithChildren> = ({ children }) => {
   const reloading = useRef(false);
 
   useEffect(() => {
-    if (foundUpdate) {
+    if (foundUpdate && !reloading.current) {
       reloading.current = true;
       toast(<UpdatePrompt onReload={onReload} />, 'info', {
         autoDismiss: true,
