@@ -28,4 +28,44 @@ The file [`apps/backend/app.arc`](../apps/backend/app.arc) contains a high-level
 
 ## Building
 
+Before you can run the back-end,you'll have to build it by running `yarn backend:build`.
+
+This compiles the back-end code for the lambda functions (in [`libs/lambdas`](../libs/lambdas/))and deploys it in [`apps/backend/src`](../apps/backend/src/).
+
+> We use [esbuild](https://esbuild.github.io) for building the back-end.
+
+### Watch-building
+
+You can also, on a separate terminal, start a watch that builds the back-end every time there's a file change:
+
+```bash
+yarn build:backend:watch
+```
+
+> If you're running a server through `yarn serve:backend` or `yarn serve:all`, this will already run a watch that compiles and reloads the lambda functions every time a file changes.
+
+## The local sandbox
+
+You can start the back-end server using `yarn serve:backend` or, altogether with the front-end server, with `yarn serve:all`.
+
+This will use [Architect](https://arc.codes) to run a local sandbox that emulates some parts of the AWS infra-structure, namely:
+
+- API gateway
+- Lambda runtime
+- DynamoDB tables (which are not persistent, so if you stop the server, the data will be gone).
+- SQS queues
+- S3 buckets (through a plugin of our authoring)
+
+It's not a perfect replica that emulates every small aspect of the AWS behavior (there are some pretty gnarly differences, which were hard learnings - like the AWS max size for table records, the max size of Websocket messages or even the fact that API Gateway does not support binary-encoded Websocket streams), but it's probably good enough for local development.
+
+### Auto-reload
+
+The server auto-reloads the lambda functions that change, and it also recompiles the lambdas for which dependencies have changed.
+
+## HTTP end-points
+
+## Back-end tests
+
+## Typescript types
+
 ## PR deploys
