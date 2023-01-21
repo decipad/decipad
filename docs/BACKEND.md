@@ -73,8 +73,26 @@ There are two important groups of end-points:
 - /api/auth/\* - deals with everything authentication-related
 - /graphql - the entire Deci GraphQL service
 
-## Back-end tests
+## DynamoDB tables
+
+The Dynamo tables and their indexes are also briefly described in the [`app.arc`](../apps/backend/app.arc) file.
+
+We use them thruoghout our lambda functions by using the `libs/tables` library, which in turn wraps the `@architect/functions` database implementation with some nice goodies.
+
+### Nice goodies
+
+Since Architect didn't implement DynamoDB change streams, we had to create our own poor-mans version of it.
+
+The goal here is to add some asynchronous processes triggered by changes in the database.
+
+For this we use SQS, which then automatically triggers the corresponding `changes-*` queue.
+
+Queue processing entry points are implemented in [`libs/lambdas/src/queues`](../libs/lambdas/src/queues/).
+
+The `libs/tables` library also adds some utilities, like a `table.create(...)` and a `table.batchGet(...)`.
 
 ## Typescript types
+
+## Back-end tests
 
 ## PR deploys
