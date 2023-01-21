@@ -64,6 +64,15 @@ The server auto-reloads the lambda functions that change, and it also recompiles
 
 ## HTTP end-points
 
+The HTTP endpoints are described in the [`app.arc`](../apps/backend/app.arc) file their Lambda function entry points are in [`libs/lambdas`](../libs/lambdas/).
+
+All API endpoints (except for the GraphQL one) are prefixed with `/api/` (because we wanted to avoid the overhead and bugginess surrounding CORS).
+
+There are two important groups of end-points:
+
+- /api/auth/\* - deals with everything authentication-related
+- /graphql - the entire Deci GraphQL service
+
 ## Back-end tests
 
 ## Typescript types
