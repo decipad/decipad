@@ -109,4 +109,14 @@ Some of them use the generic [`libs/graphqlresource`](../libs/graphqlresource/) 
 
 ## Back-end tests
 
+Back-end tests are implemented in [`apps/backend/tests`](../apps/backend/tests/) and spaws several sandboxes for running the tests against.
+
 ## PR deploys
+
+Each Deci pull-request on Github spawns an independent stack that contains a complete replica of our production stack (minus the CDN).
+
+We use some scripts over [Architect](https://arc.codes) to achieve this.
+
+## Dev and production deploys
+
+Same as above
