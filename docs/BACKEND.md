@@ -89,9 +89,23 @@ For this we use SQS, which then automatically triggers the corresponding `change
 
 Queue processing entry points are implemented in [`libs/lambdas/src/queues`](../libs/lambdas/src/queues/).
 
-The `libs/tables` library also adds some utilities, like a `table.create(...)` and a `table.batchGet(...)`.
+Also, the `libs/tables` library also adds some utilities, like a `table.create(...)` and a `table.batchGet(...)`.
 
 ## Typescript types
+
+The tables and some GraphQL objects are stronly typed in Typescript, inside the [`libs/backendtypes`](../libs/backendtypes/) library.
+
+## GraphQL server
+
+Besides authentication, the front-end mainly interacts with out back-end via a GraphQL API, which has its entry point in [`libs/lambdas/src/http/any-graphql`](../libs/lambdas/src/http/any-graphql/) and uses the [`libs/graphqlserver`](../libs/graphqlserver/) library for its implementation.
+
+Inside this last library, the source files are divided by realm (users, pads (notebooks), workspaces, etc).
+
+Some of them use the generic [`libs/graphqlresource`](../libs/graphqlresource/) library, which is a generic resource implementation that provides:
+
+- some basic authentication and authorization verifications
+- create, getById, update, remove
+- manage permissions, sharing and unsharing
 
 ## Back-end tests
 
