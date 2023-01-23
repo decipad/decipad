@@ -100,55 +100,46 @@ const WithDataViewHook: FC<WithDataViewHookProps> = ({
 
 interface RunTestProps {
   callbackCount?: number;
-  onDataViewResultChange: (result: ReturnType<typeof useDataView>) => void;
 }
 
-const runTest = ({
-  callbackCount = 1,
-  onDataViewResultChange,
-}: RunTestProps) => {
-  let count = callbackCount;
-  const computer = new Computer();
-  const editor = createEditor();
-  const dataViewElement = editor.children[1] as DataViewElement;
+const runTest = ({ callbackCount = 1 }: RunTestProps) => {
+  return new Promise<ReturnType<typeof useDataView>>((resolve, reject) => {
+    try {
+      let count = callbackCount;
+      const computer = new Computer();
+      const editor = createEditor();
+      const dataViewElement = editor.children[1] as DataViewElement;
 
-  const onChange = (r: ReturnType<typeof useDataView>) => {
-    count -= 1;
-    expect(count).toBeGreaterThanOrEqual(0);
-    if (count === 0) {
-      onDataViewResultChange(r);
+      const onChange = (r: ReturnType<typeof useDataView>) => {
+        count -= 1;
+        expect(count).toBeGreaterThanOrEqual(0);
+        if (count === 0) {
+          resolve(r);
+        }
+      };
+
+      render(
+        <WithProviders computer={computer} editor={editor}>
+          <WithDataViewHook
+            element={dataViewElement}
+            onDataViewResultChange={onChange}
+          />
+        </WithProviders>
+      );
+    } catch (err) {
+      reject(err);
     }
-  };
-
-  return render(
-    <WithProviders computer={computer} editor={editor}>
-      <WithDataViewHook
-        element={dataViewElement}
-        onDataViewResultChange={onChange}
-      />
-    </WithProviders>
-  );
+  });
 };
 
 describe('useDataView hook performance', () => {
-  it('works on an empty computer', () => {
-    return new Promise<void>((resolve, reject) => {
-      try {
-        const onDataViewResultChange: WithDataViewHookProps['onDataViewResultChange'] =
-          (result) => {
-            expect(result).toMatchObject({
-              availableColumns: undefined,
-              selectedAggregationTypes: [undefined],
-              sortedColumns: undefined,
-              tableName: undefined,
-              variableNames: [],
-            });
-            resolve();
-          };
-        runTest({ onDataViewResultChange, callbackCount: 2 });
-      } catch (err) {
-        reject(err);
-      }
+  it('works on an empty computer', async () => {
+    expect(await runTest({ callbackCount: 2 })).toMatchObject({
+      availableColumns: undefined,
+      selectedAggregationTypes: [undefined],
+      sortedColumns: undefined,
+      tableName: undefined,
+      variableNames: [],
     });
   });
 });
