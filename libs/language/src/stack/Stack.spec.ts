@@ -217,5 +217,5 @@ describe('can set with an ID', () => {
 
     stack.deleteNamespaced(['', 'A'], 'global');
     expect(stack.get('AId')).toEqual(null);
-  })
+  });
 });
