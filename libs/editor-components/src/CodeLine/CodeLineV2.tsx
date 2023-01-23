@@ -14,6 +14,7 @@ import {
   insertNodes,
   useEnsureValidVariableName,
   getAboveNodeSafe,
+  useNodeText,
 } from '@decipad/editor-utils';
 import {
   useComputer,
