@@ -5,19 +5,21 @@ import {
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_CODE_LINE_V2_VARNAME,
   ELEMENT_DISPLAY,
+  ELEMENT_STRUCTURED_IN,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  useNodeText,
   insertNodes,
   useEnsureValidVariableName,
+  getAboveNodeSafe,
+  useNodeText,
 } from '@decipad/editor-utils';
 import {
   useComputer,
-  useIsEditorReadOnly,
   useEditorTeleportContext,
+  useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import {
   CodeLineStructured,
@@ -105,14 +107,21 @@ export const CodeLineV2: PlateComponent = ({
   const isReadOnly = useIsEditorReadOnly();
 
   const handleDragStartCell = useMemo(
-    () => (isReadOnly ? undefined : onDragStartTableCellResult(editor)),
-    [editor, isReadOnly]
+    () =>
+      isReadOnly ? undefined : onDragStartTableCellResult(editor, { computer }),
+    [computer, editor, isReadOnly]
   );
 
   const handleDragStartInlineResult = useMemo(
     () =>
-      isReadOnly ? undefined : onDragStartInlineResult(editor, { element }),
-    [editor, element, isReadOnly]
+      isReadOnly
+        ? undefined
+        : onDragStartInlineResult(editor, {
+            element,
+            computer,
+            result: lineResult as any,
+          }),
+    [computer, editor, element, isReadOnly, lineResult]
   );
 
   const {
@@ -180,7 +189,7 @@ export const CodeLineV2: PlateComponent = ({
   );
 };
 
-const VarResultContext = createContext<
+export const VarResultContext = createContext<
   IdentifiedResult | IdentifiedError | undefined
 >(undefined);
 
@@ -191,15 +200,30 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
 
   const errorMessage = useEnsureValidVariableName(props.element, varResult?.id);
 
+  const editor = useTEditorRef();
+  const path = findNodePath(editor, props.element);
+  const structuredInputParent = getAboveNodeSafe(editor, {
+    at: path,
+    match: (e) => e.type === ELEMENT_STRUCTURED_IN,
+  });
+
   const empty = getNodeString(props.element).trim() === '';
 
   return (
     <Tooltip
       trigger={
-        <span {...props.attributes} data-testid="codeline-varname">
+        <span
+          {...props.attributes}
+          data-testid="codeline-varname"
+          spellCheck={false}
+        >
           <CodeVariableDefinition
             empty={empty}
-            type={{ kind: 'table-formula' }}
+            type={
+              structuredInputParent
+                ? varResult?.result?.type
+                : { kind: 'table-formula' }
+            }
           >
             <BlockLengthSynchronizationReceiver
               syncGroupName="variableNameColumn"
