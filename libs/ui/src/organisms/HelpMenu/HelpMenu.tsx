@@ -3,7 +3,7 @@ import { css, keyframes } from '@emotion/react';
 import { ComponentProps, useCallback, useContext } from 'react';
 import { Link, MenuItem, MenuSeparator } from '../../atoms';
 import { HelpButton, MenuList } from '../../molecules';
-import { p12Regular, p14Medium, setCssVar } from '../../primitives';
+import { p12Regular, p14Medium, setCssVar, cssVar } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import {
   ArrowDiagonalTopRight,
@@ -109,7 +109,7 @@ const CustomMenuItem = ({
                 display: 'flex',
                 alignItems: 'center',
                 float: 'right',
-                backgroundColor: 'pink',
+                backgroundColor: cssVar('highlightColor'),
                 borderRadius: '4px',
                 height: '20px',
                 width: '20px',
