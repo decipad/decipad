@@ -1,5 +1,6 @@
 import {
   ELEMENT_STRUCTURED_IN,
+  MyElement,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
@@ -9,6 +10,7 @@ import {
 } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { StructuredInputLines, StructuredInputUnits } from '@decipad/ui';
+import { findNodePath, getPreviousNode } from '@udecode/plate';
 import { variableNameContainerStyles } from 'libs/ui/src/organisms/CodeLineStructured/styles';
 import { Children } from 'react';
 import { DraggableBlock } from '../block-management';
@@ -24,6 +26,8 @@ export const StructuredInput: PlateComponent = ({
 
   const editor = useTEditorRef();
   const computer = useComputer();
+  const path = findNodePath(editor, element);
+
   const onChangeUnit = useElementMutatorCallback(editor, element, 'unit');
   const childrenArray = Children.toArray(children);
 
@@ -32,8 +36,14 @@ export const StructuredInput: PlateComponent = ({
     element.id
   );
 
+  const prevElement = getPreviousNode<MyElement>(editor, { at: path });
+
   return (
-    <DraggableBlock element={element} blockKind="codeLine">
+    <DraggableBlock
+      element={element}
+      blockKind="codeLine"
+      hasPreviousSibling={prevElement?.[0].type === ELEMENT_STRUCTURED_IN}
+    >
       <StructuredInputLines>
         <div
           {...attributes}
