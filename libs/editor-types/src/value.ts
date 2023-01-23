@@ -283,7 +283,6 @@ export type MyValue = [
     | CodeLineElement
     | CodeLineV2Element
     | StructuredInputElement
-    | StructuredInputElementChildren
     | DividerElement
     | EvalElement
     | ImageElement

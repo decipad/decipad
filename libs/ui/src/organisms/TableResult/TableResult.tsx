@@ -143,7 +143,13 @@ export const TableResult = ({
                   columnName: columnNames[colIndex],
                   cellValue: value[0][rowIndex] as string,
                 },
-                { previewRef }
+                {
+                  previewRef,
+                  result: {
+                    type: columnTypes[colIndex],
+                    value: cellValue,
+                  },
+                }
               )(e);
             }}
             className={onDragStartCell && 'drag-handle'}
@@ -264,6 +270,7 @@ export const TableResult = ({
                 )}
                 {value.map((column, colIndex) => (
                   <Cell
+                    key={colIndex}
                     cellValue={column[rowIndex]}
                     rowIndex={rowIndex}
                     colIndex={colIndex}

@@ -3,8 +3,21 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
+import { assertElementType, getAboveNodeSafe } from '@decipad/editor-utils';
+import { cssVar, p14Medium } from '@decipad/ui';
+import { css } from '@emotion/react';
 import { findNodePath } from '@udecode/plate';
+import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
+
+const structuredInputChildrenStyles = css({
+  borderRight: `1px solid ${cssVar('borderColor')}`,
+  borderLeft: `1px solid ${cssVar('borderColor')}`,
+  padding: '8px',
+  display: 'flex',
+  justifyContent: 'end',
+  alignItems: 'center',
+  minWidth: '100px',
+});
 
 export const StructuredInputChildren: PlateComponent = ({
   attributes,
@@ -13,13 +26,27 @@ export const StructuredInputChildren: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_STRUCTURED_IN_CHILD);
   const editor = useTEditorRef();
-
   const path = findNodePath(editor, element);
-  if (!path) return null;
+  const parent = getAboveNodeSafe(editor, { at: path });
 
   return (
-    <span {...attributes} id={element.id}>
-      {children}
-    </span>
+    <div css={structuredInputChildrenStyles}>
+      <BlockLengthSynchronizationReceiver
+        syncGroupName="resultColumn"
+        topLevelBlockId={parent ? parent[0].id : ''}
+      >
+        <span
+          {...attributes}
+          id={element.id}
+          css={{
+            display: 'block',
+            textAlign: 'end',
+            fontSize: p14Medium.fontSize,
+          }}
+        >
+          {children}
+        </span>
+      </BlockLengthSynchronizationReceiver>
+    </div>
   );
 };
