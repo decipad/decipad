@@ -6,7 +6,7 @@ We use, underneath it all, a mathematical principle called Conflict-free Replica
 
 We implement these using a neat library named [Y.js](https://yjs.dev) and some sauce on top of it.
 
-The libararies that are envolved in this synchronization business on the client are:
+The libraries that are envolved in this synchronization business on the client are:
 
 - [`libs/docsync`](../libs/docsync/) - editor setup and some hooks
 - [`libs/slate-yjs`](../libs/slate-yjs/)
