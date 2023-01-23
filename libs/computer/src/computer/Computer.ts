@@ -332,6 +332,7 @@ export class Computer {
     (results, filterForBlockId?: string): ColumnDesc[] => {
       return Object.values(results.blockResults)
         .flatMap((b) => {
+          console.log('b', b);
           if (b.result?.type.kind === 'table') {
             if (filterForBlockId && b.id !== filterForBlockId) {
               return [];
