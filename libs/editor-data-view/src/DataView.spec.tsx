@@ -100,13 +100,16 @@ const WithDataViewHook: FC<WithDataViewHookProps> = ({
 
 interface RunTestProps {
   callbackCount?: number;
+  computer?: Computer;
 }
 
-const runTest = ({ callbackCount = 1 }: RunTestProps) => {
+const runTest = ({
+  callbackCount = 1,
+  computer = new Computer(),
+}: RunTestProps) => {
   return new Promise<ReturnType<typeof useDataView>>((resolve, reject) => {
     try {
       let count = callbackCount;
-      const computer = new Computer();
       const editor = createEditor();
       const dataViewElement = editor.children[1] as DataViewElement;
 
@@ -134,6 +137,16 @@ const runTest = ({ callbackCount = 1 }: RunTestProps) => {
 
 describe('useDataView hook performance', () => {
   it('works on an empty computer', async () => {
+    expect(await runTest({ callbackCount: 2 })).toMatchObject({
+      availableColumns: undefined,
+      selectedAggregationTypes: [undefined],
+      sortedColumns: undefined,
+      tableName: undefined,
+      variableNames: [],
+    });
+  });
+
+  it('works on a small table', async () => {
     expect(await runTest({ callbackCount: 2 })).toMatchObject({
       availableColumns: undefined,
       selectedAggregationTypes: [undefined],
