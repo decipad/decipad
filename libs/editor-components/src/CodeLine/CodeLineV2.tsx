@@ -10,14 +10,14 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  useNodeText,
   insertNodes,
   useEnsureValidVariableName,
+  useNodeText,
 } from '@decipad/editor-utils';
 import {
   useComputer,
-  useIsEditorReadOnly,
   useEditorTeleportContext,
+  useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import {
   CodeLineStructured,
@@ -43,6 +43,7 @@ import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSiblingCodeLines } from './useSiblingCodeLines';
 import { useOnBlurNormalize } from '../hooks';
 import { useTurnIntoProps } from './useTurnIntoProps';
+import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -104,14 +105,21 @@ export const CodeLineV2: PlateComponent = ({
   const isReadOnly = useIsEditorReadOnly();
 
   const handleDragStartCell = useMemo(
-    () => (isReadOnly ? undefined : onDragStartTableCellResult(editor)),
-    [editor, isReadOnly]
+    () =>
+      isReadOnly ? undefined : onDragStartTableCellResult(editor, { computer }),
+    [computer, editor, isReadOnly]
   );
 
   const handleDragStartInlineResult = useMemo(
     () =>
-      isReadOnly ? undefined : onDragStartInlineResult(editor, { element }),
-    [editor, element, isReadOnly]
+      isReadOnly
+        ? undefined
+        : onDragStartInlineResult(editor, {
+            element,
+            computer,
+            result: lineResult as any,
+          }),
+    [computer, editor, element, isReadOnly, lineResult]
   );
 
   const {
@@ -200,7 +208,12 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
             empty={empty}
             type={{ kind: 'table-formula' }}
           >
-            {props.children}
+            <BlockLengthSynchronizationReceiver
+              syncGroupName="variableNameColumn"
+              topLevelBlockId={varResult?.id}
+            >
+              {props.children}
+            </BlockLengthSynchronizationReceiver>
           </CodeVariableDefinition>
         </span>
       }

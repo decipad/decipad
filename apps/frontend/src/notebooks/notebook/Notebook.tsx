@@ -58,6 +58,7 @@ const Notebook: FC = () => {
     removeLocalChanges,
     publishNotebook,
     unpublishNotebook,
+    inviteEditorByEmail,
   } = useNotebookStateAndActions({
     notebookId,
     editor,
@@ -127,6 +128,7 @@ const Notebook: FC = () => {
               suspenseFallback={<EditorPlaceholder />}
             >
               <Editor
+                notebookMetaLoaded={notebook != null}
                 notebookTitle={notebook?.name ?? ''}
                 onNotebookTitleChange={onNotebookTitleChange}
                 notebookId={notebookId}
@@ -170,6 +172,7 @@ const Notebook: FC = () => {
                 removeLocalChanges={removeLocalChanges}
                 publishNotebook={publishNotebookWithMetrics}
                 unpublishNotebook={unpublishNotebook}
+                inviteEditorByEmail={inviteEditorByEmail}
               />
             </Frame>
           }

@@ -6,14 +6,18 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, useNodeText } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  insertNodes,
+  useNodeText,
+} from '@decipad/editor-utils';
 import {
   useComputer,
-  useIsEditorReadOnly,
   useEditorTeleportContext,
+  useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { CodeLine as UICodeLine } from '@decipad/ui';
-import { findNodePath, insertNodes } from '@udecode/plate';
+import { findNodePath } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useSelected } from 'slate-react';
 import { useCallback, useMemo } from 'react';
@@ -83,14 +87,25 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const isReadOnly = useIsEditorReadOnly();
 
   const handleDragStartCell = useMemo(
-    () => (isReadOnly ? undefined : onDragStartTableCellResult(editor)),
-    [editor, isReadOnly]
+    () =>
+      isReadOnly
+        ? undefined
+        : onDragStartTableCellResult(editor, {
+            computer,
+          }),
+    [computer, editor, isReadOnly]
   );
 
   const handleDragStartInlineResult = useMemo(
     () =>
-      isReadOnly ? undefined : onDragStartInlineResult(editor, { element }),
-    [editor, element, isReadOnly]
+      isReadOnly
+        ? undefined
+        : onDragStartInlineResult(editor, {
+            element,
+            computer,
+            result: lineResult as Result.Result,
+          }),
+    [computer, editor, element, isReadOnly, lineResult]
   );
 
   const {
@@ -119,6 +134,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       {...turnIntoProps}
       {...attributes}
       id={lineId}
+      hasPreviousSibling={siblingCodeLines?.hasPrevious}
     >
       <CodeLineTeleport
         codeLine={teleport}
