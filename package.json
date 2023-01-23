@@ -74,7 +74,7 @@
   },
   "dependencies": {
     "@apollo/client": "3.7.0",
-    "@architect/architect": "10.8.0",
+    "@architect/architect": "10.9.1",
     "@architect/asap": "5.0.1",
     "@architect/destroy": "3.0.7",
     "@architect/functions": "5.2.2",
@@ -192,7 +192,7 @@
     "react-simple-code-editor": "0.13.1",
     "react-titled": "2.0.0",
     "react-toast-notifications": "2.5.1",
-    "react-use-intercom": "^2.0.0",
+    "react-use-intercom": "^2.1.0",
     "react-vega": "7.6.0",
     "remark-parse": "9.0.0",
     "run-parallel-limit": "1.1.0",
@@ -231,7 +231,7 @@
   },
   "devDependencies": {
     "@architect/deploy": "4.2.3",
-    "@architect/inventory": "3.3.0",
+    "@architect/inventory": "3.4.0",
     "@architect/sandbox": "5.4.0",
     "@babel/core": "7.20.2",
     "@babel/node": "7.20.0",
