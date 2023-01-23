@@ -10,9 +10,53 @@ import {
   MyPlatePlugin,
 } from '@decipad/editor-types';
 import { insertStructuredInput } from '@decipad/editor-utils';
-import { getEndPoint, getNode } from '@udecode/plate';
+import {
+  getEndPoint,
+  getNode,
+  getNodeString,
+  getStartPoint,
+} from '@udecode/plate';
+import { KeyboardEvent } from 'react';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import { setSelection } from '../NormalizeCodeBlock/utils';
+
+type Shortcuts =
+  | 'move-right'
+  | 'move-left'
+  | 'move-up'
+  | 'move-down'
+  | 'new-element';
+
+// In the future this function could be used by all elements to get shortcuts.
+function getShortcut(event: KeyboardEvent): Shortcuts | undefined {
+  switch (true) {
+    case event.key === 'Tab' && !event.shiftKey:
+      return 'move-right';
+    case event.key === 'Tab' && event.shiftKey:
+      return 'move-left';
+    case event.key === 'ArrowUp':
+      return 'move-up';
+    case event.key === 'ArrowDown':
+      return 'move-down';
+    case event.key === 'Enter' && event.shiftKey:
+      return 'new-element';
+  }
+  return undefined;
+}
+
+function getAlignedOffset(
+  offset: number,
+  text: string,
+  nextText: string,
+  aligned: 'left' | 'right'
+): number {
+  if (aligned === 'left') {
+    return offset > nextText.length ? nextText.length : offset;
+  }
+  return text.length - offset > nextText.length
+    ? 0
+    : nextText.length - (text.length - offset);
+}
 
 export const createStructuredInputPlugin = (
   getAvailableIdentifier: Computer['getAvailableIdentifier']
@@ -31,82 +75,78 @@ export const createStructuredInputPlugin = (
       name: 'STRUCTURED_INPUT_KEYBOARD',
       plugin:
         (editor) =>
-        (event): boolean | void => {
+        (event): boolean => {
           const { selection } = editor;
           if (!selection) return false;
-          const path = [...selection.anchor.path];
+          const anchor = { ...selection.anchor };
 
-          const oldPath = selection.anchor.path;
-          const name = oldPath.at(1) === 0;
+          const node = getNode<MyElement>(editor, [anchor.path[0]]);
+          if (!node || node.type !== ELEMENT_STRUCTURED_IN) return false;
+          const shortcut = getShortcut(event);
+          const nodeText = getNodeString(node.children[anchor.path[1]]);
 
-          const node = getNode(editor, [oldPath[0]]) as MyElement;
-          if (node.type !== ELEMENT_STRUCTURED_IN || !node) return;
-
-          if (
-            (event.key === 'Tab' && !event.shiftKey) ||
-            (event.key === 'ArrowRight' &&
-              node.children[oldPath[1]].children[0].text.length ===
-                selection.anchor.offset) ||
-            event.key === 'ArrowDown'
-          ) {
+          if (shortcut === 'move-right' || shortcut === 'move-left') {
             event.preventDefault();
             event.stopPropagation();
-            const nextNode = getNode(editor, [path[0] + 1]);
-            if (name) {
-              path[1] = 1;
-              setSelection(editor, {
-                anchor: {
-                  offset: 0,
-                  path,
-                },
-                focus: getEndPoint(editor, path),
-              });
-            } else if (
-              nextNode &&
-              (nextNode as MyElement).type === ELEMENT_STRUCTURED_IN
+
+            // Selection is on the var name, so we have a next node.
+            if (
+              (anchor.path[1] === 0 && shortcut === 'move-right') ||
+              (anchor.path[1] === 1 && shortcut === 'move-left')
             ) {
-              path[0] += 1;
-              path[1] = 0;
+              anchor.path[1] = shortcut === 'move-right' ? 1 : 0;
               setSelection(editor, {
-                anchor: {
-                  offset: 0,
-                  path,
-                },
-                focus: getEndPoint(editor, path),
+                anchor: getStartPoint(editor, anchor.path),
+                focus: getEndPoint(editor, anchor.path),
+              });
+              return true;
+            }
+
+            const c = shortcut === 'move-right' ? 1 : -1;
+            // Else, we are on the value, and must check if we can move downwards
+            const nextNode = getNode<MyElement>(editor, [anchor.path[0] + c]);
+            if (nextNode && nextNode.type === ELEMENT_STRUCTURED_IN) {
+              anchor.path[0] += c;
+              anchor.path[1] = shortcut === 'move-right' ? 0 : 1;
+              setSelection(editor, {
+                anchor: getStartPoint(editor, anchor.path),
+                focus: getEndPoint(editor, anchor.path),
               });
             }
-          } else if (
-            (event.key === 'Tab' && event.shiftKey) ||
-            event.key === 'ArrowUp'
-          ) {
+          } else if (shortcut === 'move-up' || shortcut === 'move-down') {
             event.preventDefault();
             event.stopPropagation();
-            const prevNode = getNode(editor, [path[0] - 1]) as MyElement;
-            if (!name) {
-              path[1] = 0;
+            const change = shortcut === 'move-up' ? -1 : 1;
+            const nextNode = getNode<MyElement>(editor, [
+              anchor.path[0] + change,
+            ]);
+            if (nextNode && nextNode.type === ELEMENT_STRUCTURED_IN) {
+              const nextText = getNodeString(nextNode.children[anchor.path[1]]);
+              const newRange = {
+                offset: getAlignedOffset(
+                  anchor.offset,
+                  nodeText,
+                  nextText,
+                  anchor.path[1] === 0 ? 'left' : 'right'
+                ),
+                path: [anchor.path[0] + change, anchor.path[1], 0],
+              };
               setSelection(editor, {
-                anchor: {
-                  offset: 0,
-                  path,
-                },
-                focus: getEndPoint(editor, path),
+                anchor: newRange,
+                focus: newRange,
               });
-            } else if (prevNode && prevNode.type === ELEMENT_STRUCTURED_IN) {
-              path[0] -= 1;
-              path[1] = 1;
-              setSelection(editor, {
-                anchor: {
-                  offset: 0,
-                  path,
-                },
-                focus: getEndPoint(editor, path),
-              });
+              return true;
             }
-          } else if (event.key === 'Enter' && event.ctrlKey) {
+          } else if (shortcut === 'new-element') {
             event.preventDefault();
             event.stopPropagation();
-            insertStructuredInput(editor, [path[0]], getAvailableIdentifier);
+            insertStructuredInput(
+              editor,
+              [anchor.path[0]],
+              getAvailableIdentifier
+            );
           }
+          return false;
         },
     })(),
   ],
