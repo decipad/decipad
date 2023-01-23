@@ -5,6 +5,17 @@ import tables from '@decipad/tables';
 import { auth as authConfig, app as appConfig } from '@decipad/config';
 import timestamp from '../utils/timestamp';
 
+export interface INotifyInviteArguments {
+  user: User;
+  invitedByUser: User;
+  isRegistered: boolean;
+  email: string;
+
+  resourceType: { humanName: string };
+  resourceName: string;
+  resourceLink: string;
+}
+
 export interface ICreateInviteArguments {
   resourceType: string;
   resourceId: ID;
@@ -58,6 +69,27 @@ export async function create(args: ICreateInviteArguments) {
       resource,
       inviteAcceptLink,
       resourceName: args.resourceName,
+    },
+  });
+}
+
+export async function notify(args: INotifyInviteArguments) {
+  console.log('someone invited you to collaborate', args);
+
+  const acceptLink = args.isRegistered
+    ? args.resourceLink
+    : 'http://deci.example/magic-link?redirect=' +
+      encodeURIComponent(args.resourceLink);
+
+  await queues.publish({
+    name: 'sendemail',
+    payload: {
+      template: 'generic-invite',
+      from: args.invitedByUser,
+      to: args.user,
+      resource: args.resourceType,
+      resourceName: args.resourceName,
+      inviteAcceptLink: acceptLink,
     },
   });
 }

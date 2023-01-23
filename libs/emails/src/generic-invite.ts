@@ -4,7 +4,7 @@ import { EmailGenerator } from './types';
 const genericInvite: EmailGenerator<{
   from: User;
   to: User;
-  resource: { type: string };
+  resource: { type: string; humanName: string };
   resourceName: string;
   inviteAcceptLink: string;
 }> = ({ from, resource, resourceName, inviteAcceptLink }) => ({
