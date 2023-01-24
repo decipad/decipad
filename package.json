@@ -301,8 +301,8 @@
     "@types/slug": "5.0.3",
     "@types/use-sync-external-store": "0.0.3",
     "@types/webpack": "5.28.0",
-    "@typescript-eslint/eslint-plugin": "5.48.0",
-    "@typescript-eslint/parser": "5.48.0",
+    "@typescript-eslint/eslint-plugin": "5.49.0",
+    "@typescript-eslint/parser": "5.49.0",
     "apollo-server-plugin-base": "3.7.1",
     "ascii-table": "^0.0.9",
     "babel-eslint": "10.1.0",
@@ -326,7 +326,7 @@
     "eslint-plugin-prettier": "4.2.1",
     "eslint-plugin-react": "7.32.0",
     "eslint-plugin-react-hooks": "4.6.0",
-    "eslint-plugin-testing-library": "5.9.0",
+    "eslint-plugin-testing-library": "5.10.0",
     "fake-indexeddb": "4.0.0",
     "fast-check": "3.6.0",
     "geometry-polyfill": "1.0.7",
@@ -364,6 +364,6 @@
     "@types/react": "18.0.21",
     "react-dnd": "16.0.1",
     "react-dnd-html5-backend": "16.0.1",
-    "@typescript-eslint/eslint-plugin": "5.48.0"
+    "@typescript-eslint/eslint-plugin": "5.49.0"
   }
 }
