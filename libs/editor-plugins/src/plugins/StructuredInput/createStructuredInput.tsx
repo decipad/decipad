@@ -19,6 +19,7 @@ import {
 import { KeyboardEvent } from 'react';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import { setSelection } from '../NormalizeCodeBlock/utils';
+import { createNormalizeStructuredInput } from './createNormalizeStructuredInput';
 
 type Shortcuts =
   | 'move-right'
@@ -72,6 +73,7 @@ export const createStructuredInputPlugin = (
       component: StructuredInputChildren,
     },
     onStructuredInputKeyDownPlugin(getAvailableIdentifier),
+    createNormalizeStructuredInput(getAvailableIdentifier),
   ],
 });
 
