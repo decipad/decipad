@@ -3,7 +3,7 @@ import { css, keyframes } from '@emotion/react';
 import { ComponentProps, useCallback, useContext } from 'react';
 import { Link, MenuItem, MenuSeparator } from '../../atoms';
 import { HelpButton, MenuList } from '../../molecules';
-import { p12Regular, p14Medium, setCssVar, cssVar } from '../../primitives';
+import { p12Regular, p14Medium, setCssVar, transparency, weakOpacity, offBlack } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import {
   ArrowDiagonalTopRight,
@@ -18,7 +18,7 @@ const menuItemWrapperStyles = css({
   flexDirection: 'row',
   gap: '6px',
   textDecoration: 'none',
-  minWidth: '150px',
+  minWidth: '170px',
   padding: '0px',
   alignItems: 'center',
 });
@@ -109,7 +109,7 @@ const CustomMenuItem = ({
                 display: 'flex',
                 alignItems: 'center',
                 float: 'right',
-                backgroundColor: cssVar('highlightColor'),
+                backgroundColor: transparency(offBlack, weakOpacity).rgba,
                 borderRadius: '4px',
                 height: '20px',
                 width: '20px',
@@ -196,7 +196,7 @@ export const HelpMenu = ({
         to={releaseUrl}
         external
         title="What's New"
-        icon={<LightBulb />}
+        icon={<LightBulb background />}
         onClick={() =>
           clientEvent({
             type: 'action',
