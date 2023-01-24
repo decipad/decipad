@@ -115,6 +115,14 @@ const CustomMenuItem = ({
                 width: '20px',
                 padding: '5px',
                 marginLeft: 'auto',
+                opacity: '0',
+                '*:hover > &': {
+                  opacity: '1',
+                },
+                svg: {
+                  width: '16px',
+                  height: '16px',
+                },
               }}
             >
               <ArrowDiagonalTopRight />
