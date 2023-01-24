@@ -57,7 +57,6 @@ export const useDataView = ({
   console.log('tableName', tableName);
 
   const availableColumns = useAvailableColumns(element.varName ?? '');
-  console.log('availableColumns', availableColumns);
 
   const [sortedColumns, setSortedColumns] = useState<Column[] | undefined>();
 

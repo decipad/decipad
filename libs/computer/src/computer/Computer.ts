@@ -330,20 +330,24 @@ export class Computer {
   public getAllColumns$ = listenerHelper(
     this.results,
     (results, filterForBlockId?: string): ColumnDesc[] => {
+      console.log('getAllColumns$', results.blockResults);
       return Object.values(results.blockResults)
         .flatMap((b) => {
           console.log('b', b);
           if (b.result?.type.kind === 'table') {
+            console.log('YEAH 1');
             if (filterForBlockId && b.id !== filterForBlockId) {
               return [];
             }
+            console.log('YEAH 2');
             // external data results in a single table
             if (this.latestExternalData.has(b.id)) {
-              console.log('YEAH');
+              console.log('YEAH 3');
               const extData = getDefined(this.latestExternalData.get(b.id));
               if (extData.type.kind !== 'table') {
                 return [];
               }
+              console.log('YEAH 4', b.result.type.columnNames);
               return b.result.type.columnNames.map(
                 (columnName, columnIndex) => {
                   const result = {
