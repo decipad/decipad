@@ -68,7 +68,7 @@ export async function onConnect({
   }
 
   const data = await tables();
-  await data.connections.put({
+  const conn = {
     id: connId,
     user_id: userFromAny(auth)?.id,
     room: resource,
@@ -76,7 +76,8 @@ export async function onConnect({
     secret: secretFromAny(auth),
     versionName,
     protocol,
-  });
+  };
+  await data.connections.put(conn);
 
   await queues.publish({
     name: 'sync-after-connect',

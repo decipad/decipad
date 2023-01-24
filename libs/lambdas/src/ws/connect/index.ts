@@ -42,6 +42,8 @@ export const handler: APIGatewayProxyHandlerV2 = trace(async function ws(
     const wsProtocol =
       event.headers['sec-websocket-protocol'] ||
       event.headers['Sec-WebSocket-Protocol'];
+
+    console.log('RETURNING 200');
     return {
       statusCode: 200,
       headers: wsProtocol
