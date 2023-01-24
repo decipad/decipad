@@ -228,12 +228,12 @@ export const HelpMenu = ({
         onSelect={onSelectFeedback}
         title="Share Feedback"
         icon={<Chat />}
-        onClick={() =>
+        onClick={() => {
           clientEvent({
             type: 'action',
             action: 'send feedback',
-          })
-        }
+          });
+        }}
       />
       <CustomMenuItem
         to={discordUrl}
