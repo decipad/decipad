@@ -23,6 +23,7 @@ export const createDeduplicateElementIdsPlugin = createTPluginFactory({
     const { apply, normalizeNode } = editor;
 
     const insertNeedsDeduping = (id: string, element: Element) => {
+      console.info('needs deduping', id);
       if (needsDeduping.has(id)) {
         getDefined(needsDeduping.get(id)).push(element);
       } else {
@@ -44,15 +45,23 @@ export const createDeduplicateElementIdsPlugin = createTPluginFactory({
       apply(op);
       if (op.type === 'insert_node' && isElement(op.node)) {
         const el = op.node as AnyElement;
-        if (seenIds.has(el.id)) {
+        if (el.id && seenIds.has(el.id)) {
           insertNeedsDeduping(el.id, op.node);
         }
         seenIds.add(el.id);
-      } else if (op.type === 'set_node' && 'id' in op.newProperties) {
+      } else if (
+        op.type === 'set_node' &&
+        'id' in op.newProperties &&
+        op.newProperties.id
+      ) {
         seenIds.delete(op.newProperties.id as string);
-      } else if (op.type === 'remove_node' && 'id' in op.node) {
+      } else if (op.type === 'remove_node' && 'id' in op.node && op.node.id) {
         seenIds.delete(op.node.id as string);
-      } else if (op.type === 'split_node' && 'id' in op.properties) {
+      } else if (
+        op.type === 'split_node' &&
+        'id' in op.properties &&
+        op.properties.id
+      ) {
         const lookForId = op.properties.id;
         const entry = findNode(editor, {
           match: (n) => isElement(n) && n.id === lookForId,
@@ -73,6 +82,7 @@ export const createDeduplicateElementIdsPlugin = createTPluginFactory({
       const elementsNeedingDedup = needsDeduping.get((n as AnyElement).id);
       if (elementsNeedingDedup) {
         if (elementsNeedingDedup.includes(n)) {
+          console.info('fixing deduping', n.id);
           setNodes(editor, { id: nanoid() }, { at: path });
           removeNeedsDeduping((n as AnyElement).id, n);
         }
