@@ -33,7 +33,7 @@ function getShortcut(event: KeyboardEvent): Shortcuts | undefined {
   switch (true) {
     case (event.key === 'Tab' || event.key === 'Enter') && !event.shiftKey:
       return 'move-right';
-    case (event.key === 'Tab' || event.key === 'Enter') && event.shiftKey:
+    case event.key === 'Tab' && event.shiftKey:
       return 'move-left';
     case event.key === 'ArrowUp':
       return 'move-up';
