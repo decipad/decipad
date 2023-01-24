@@ -1,7 +1,7 @@
 import { currencyUnits } from '@decipad/language';
 import { FC, useCallback, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
-import { Caret, DollarCircle, Number } from '../../icons';
+import { Caret, DollarCircle, Number, Percentage, Trophy } from '../../icons';
 import { cssVar } from '../../primitives';
 import { MenuList } from '../MenuList/MenuList';
 
@@ -10,7 +10,7 @@ export interface StructuredInputUnitsProps {
   readonly onChangeUnit: (newType: string) => void;
 }
 
-type ExpandableColumns = 'distance' | 'currency' | null;
+type ExpandableColumns = 'distance' | 'currency' | 'weight' | null;
 
 const presentableCurrencyUnits = currencyUnits.filter((f) => {
   return !!f.pretty && f.pretty.length <= 3;
@@ -88,6 +88,9 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
         <MenuItem icon={<Number />} onSelect={() => onChangeUnit('')}>
           Number
         </MenuItem>
+        <MenuItem icon={<Percentage />} onSelect={() => onChangeUnit('%')}>
+          Percentage
+        </MenuItem>
         <MenuList
           itemTrigger={
             <TriggerMenuItem icon={<DollarCircle />}>
@@ -120,6 +123,19 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           <MenuItem onSelect={() => onChangeUnit('miles')}>Miles</MenuItem>
           <MenuItem onSelect={() => onChangeUnit('yards')}>Yards</MenuItem>
           <MenuItem onSelect={() => onChangeUnit('inches')}>Inches</MenuItem>
+        </MenuList>
+        <MenuList
+          itemTrigger={
+            <TriggerMenuItem icon={<Trophy />}>Weight</TriggerMenuItem>
+          }
+          onChangeOpen={() => onColumnExpand('weight')}
+          open={currentOpen === 'weight'}
+        >
+          <MenuItem onSelect={() => onChangeUnit('g')}>Grams</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit('kg')}>Kilograms</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit('ounces')}>Ounces</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit('pounds')}>Pounds</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit('ton')}>Ton</MenuItem>
         </MenuList>
       </MenuList>
     </div>
