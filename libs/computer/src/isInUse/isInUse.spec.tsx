@@ -17,6 +17,7 @@ it("tracks tables' usage", async () => {
   expect(computer.isInUse('block-0')).toBe(true);
   expect(computer.isInUse('block-1')).toBe(true);
   expect(computer.isInUse('block-2')).toBe(false);
+  expect(computer.isInUse('block-3')).toBe(false);
 });
 
 it("tracks tables' usage (2)", async () => {
@@ -36,5 +37,11 @@ it("tracks functions' usage", async () => {
     'f(1)'
   );
   expect(computer.isInUse('block-0')).toBe(true);
+  expect(computer.isInUse('block-1')).toBe(false);
+});
+
+it('ignores errored blocks while tracking', async () => {
+  const computer = await computerWithBlocks('x = 1', 'x + "typeerror"');
+  expect(computer.isInUse('block-0')).toBe(false);
   expect(computer.isInUse('block-1')).toBe(false);
 });
