@@ -15,6 +15,16 @@ const plugins = [
       /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
     },
   ],
+  [
+    '@docusaurus/plugin-content-docs',
+    {
+      id: 'guides',
+      path: 'guides',
+      routeBasePath: 'guides',
+      sidebarPath: require.resolve('./sidebars.js'),
+      // ... other options
+    },
+  ],
 ];
 
 // Reverse the sidebar items ordering (including nested category items)
@@ -109,20 +119,25 @@ const config = {
             label: 'Getting started',
           },
           {
+            to: 'guides',
+            position: 'left',
+            label: 'Step-by-step Guides',
+          },
+          {
             type: 'doc',
             docId: 'gallery',
             position: 'left',
             label: 'Gallery',
           },
           {
-            to: 'help',
-            position: 'left',
-            label: 'Support',
-          },
-          {
             to: 'releases',
             position: 'left',
             label: 'Releases',
+          },
+          {
+            to: 'help',
+            position: 'left',
+            label: 'Support',
           },
         ],
       },
