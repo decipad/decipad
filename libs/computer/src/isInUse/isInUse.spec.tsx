@@ -16,7 +16,16 @@ it("tracks tables' usage", async () => {
   );
   expect(computer.isInUse('block-0')).toBe(true);
   expect(computer.isInUse('block-1')).toBe(true);
-  // TODO
+  expect(computer.isInUse('block-2')).toBe(false);
+});
+
+it("tracks tables' usage (2)", async () => {
+  const computer = await computerWithBlocks(
+    'table = {}',
+    'table.x = 1',
+    'renamedtable = table',
+    'renamedtable'
+  );
   expect(computer.isInUse('block-2')).toBe(true);
 });
 
