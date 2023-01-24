@@ -339,6 +339,7 @@ export class Computer {
             }
             // external data results in a single table
             if (this.latestExternalData.has(b.id)) {
+              console.log('YEAH');
               const extData = getDefined(this.latestExternalData.get(b.id));
               if (extData.type.kind !== 'table') {
                 return [];

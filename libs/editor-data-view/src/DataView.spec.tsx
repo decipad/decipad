@@ -132,8 +132,8 @@ const loadAndPushBigTable = async (computer: Computer): Promise<void> => {
       : new URL(file, `http://${address.address}:${address.port}/`);
   const table = await tryImport(computer, url);
   expect(table).toHaveLength(1);
-  computer.pushExternalDataUpdate('external-data', table[0].result);
-  computer.pushCompute({
+  console.log('pushing compute request');
+  computer.computeRequest({
     program: [
       {
         type: 'identified-block',
@@ -150,6 +150,9 @@ const loadAndPushBigTable = async (computer: Computer): Promise<void> => {
         },
       },
     ],
+    externalData: {
+      'external-data': table[0].result,
+    },
   });
   await server.close();
 };
@@ -159,36 +162,40 @@ interface RunTestProps {
   computer?: Computer;
 }
 
-const runTest = ({
+const runTest = async ({
   waitForCallbackCount = 1,
   computer = new Computer(),
 }: RunTestProps) => {
-  return new Promise<ReturnType<typeof useDataView>>((resolve, reject) => {
-    try {
-      let count = waitForCallbackCount;
-      const editor = createEditor();
-      const dataViewElement = editor.children[1];
+  const promise = new Promise<ReturnType<typeof useDataView>>(
+    (resolve, reject) => {
+      try {
+        let count = waitForCallbackCount;
+        const editor = createEditor();
+        const dataViewElement = editor.children[1];
 
-      const onChange = (r: ReturnType<typeof useDataView>) => {
-        count -= 1;
-        expect(count).toBeGreaterThanOrEqual(0);
-        if (count === 0) {
-          resolve(r);
-        }
-      };
+        const onChange = (r: ReturnType<typeof useDataView>) => {
+          count -= 1;
+          expect(count).toBeGreaterThanOrEqual(0);
+          if (count === 0) {
+            resolve(r);
+          }
+        };
 
-      render(
-        <WithProviders computer={computer} editor={editor}>
-          <WithDataViewHook
-            element={dataViewElement}
-            onDataViewResultChange={onChange}
-          />
-        </WithProviders>
-      );
-    } catch (err) {
-      reject(err);
+        render(
+          <WithProviders computer={computer} editor={editor}>
+            <WithDataViewHook
+              element={dataViewElement}
+              onDataViewResultChange={onChange}
+            />
+          </WithProviders>
+        );
+      } catch (err) {
+        reject(err);
+      }
     }
-  });
+  );
+
+  return act(() => promise);
 };
 
 const createStaticServer = async () => {
@@ -208,36 +215,24 @@ const createStaticServer = async () => {
 
 describe('useDataView hook performance', () => {
   it('works on an empty computer', async () => {
-    const promise = runTest({ waitForCallbackCount: 2 });
-    await Promise.all([
-      act(() => promise),
-      promise.then((r) => {
-        expect(r).toMatchObject({
-          availableColumns: undefined,
-          selectedAggregationTypes: ['sum', 'max'],
-          sortedColumns: undefined,
-          tableName: undefined,
-          variableNames: [],
-        });
-      }),
-    ]);
+    expect(await runTest({ waitForCallbackCount: 2 })).toMatchObject({
+      availableColumns: undefined,
+      selectedAggregationTypes: ['sum', 'max'],
+      sortedColumns: undefined,
+      tableName: undefined,
+      variableNames: [],
+    });
   });
 
   it.only('works on a big table', async () => {
     const computer = new Computer();
     await loadAndPushBigTable(computer);
-    const promise = runTest({ waitForCallbackCount: 3, computer });
-    await Promise.all([
-      act(() => promise),
-      promise.then((r) => {
-        expect(r).toMatchObject({
-          availableColumns: [],
-          selectedAggregationTypes: ['sum', 'max'],
-          sortedColumns: [],
-          tableName: undefined,
-          variableNames: [],
-        });
-      }),
-    ]);
+    expect(await runTest({ waitForCallbackCount: 3, computer })).toMatchObject({
+      availableColumns: [],
+      selectedAggregationTypes: ['sum', 'max'],
+      sortedColumns: [],
+      tableName: undefined,
+      variableNames: [],
+    });
   }, 60_000);
 });
