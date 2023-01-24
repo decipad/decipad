@@ -3,7 +3,7 @@ import {
   DisplayElement,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
-  ELEMENT_CODE_LINE_V2_VARNAME,
+  ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_DISPLAY,
   ELEMENT_STRUCTURED_IN,
   PlateComponent,
@@ -194,7 +194,7 @@ export const VarResultContext = createContext<
 >(undefined);
 
 export const CodeLineV2Varname: PlateComponent = (props) => {
-  assertElementType(props.element, ELEMENT_CODE_LINE_V2_VARNAME);
+  assertElementType(props.element, ELEMENT_STRUCTURED_VARNAME);
 
   const varResult = useContext(VarResultContext);
 
@@ -217,21 +217,23 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
           data-testid="codeline-varname"
           spellCheck={false}
         >
-          <CodeVariableDefinition
-            empty={empty}
-            type={
-              structuredInputParent
-                ? varResult?.result?.type
-                : { kind: 'table-formula' }
-            }
+          <BlockLengthSynchronizationReceiver
+            syncGroupName="variableNameColumn"
+            topLevelBlockId={varResult?.id}
           >
-            <BlockLengthSynchronizationReceiver
-              syncGroupName="variableNameColumn"
-              topLevelBlockId={varResult?.id}
+            <CodeVariableDefinition
+              empty={empty}
+              type={
+                structuredInputParent
+                  ? varResult?.type === 'identified-error'
+                    ? { kind: 'number', unit: null }
+                    : varResult?.result.type
+                  : { kind: 'table-formula' }
+              }
             >
               {props.children}
-            </BlockLengthSynchronizationReceiver>
-          </CodeVariableDefinition>
+            </CodeVariableDefinition>
+          </BlockLengthSynchronizationReceiver>
         </span>
       }
       open={errorMessage != null}
