@@ -42,7 +42,7 @@ export interface IdentifiedResult {
   result: Result.Result;
   visibleVariables?: VisibleVariables;
   /** What names were retrieved while evaluating this result? */
-  usedNames: (readonly [string, string])[];
+  usedNames?: (readonly [string, string])[];
   // So we can use it interchangeably with IdentifiedError
   error?: undefined;
 }
