@@ -25,14 +25,12 @@ const computeStatement = async (
   program: AST.Block[],
   blockId: string,
   realm: ComputationRealm
-): Promise<
-  [IdentifiedResult, Value | undefined, (readonly [string, string])[]]
-> => {
+): Promise<[IdentifiedResult, Value | undefined]> => {
   const cachedResult = realm.getFromCache(blockId);
   let value: Value | undefined;
 
   if (cachedResult) {
-    return [getDefined(cachedResult.result), cachedResult.value, []];
+    return [getDefined(cachedResult.result), cachedResult.value];
   }
 
   const statement = getStatement(program, blockId);
@@ -74,7 +72,7 @@ const computeStatement = async (
     },
     usedNames,
   };
-  return [result, value, usedNames];
+  return [result, value];
 };
 
 export const resultFromError = (
@@ -148,9 +146,6 @@ const inferWhileRetrievingNames = async (
     ctx.usedNames = [];
     const valueType = await inferStatement(ctx, statement);
     const { usedNames } = ctx;
-    /* if (valueType.errorCause != null) {
-      usedNames = []
-    } */
     return [valueType, usedNames] as const;
   } finally {
     ctx.usedNames = undefined;
