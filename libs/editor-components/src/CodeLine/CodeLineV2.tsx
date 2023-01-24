@@ -221,7 +221,9 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
             empty={empty}
             type={
               structuredInputParent
-                ? varResult?.result?.type
+                ? varResult?.type === 'identified-error'
+                  ? { kind: 'number', unit: null }
+                  : varResult?.result.type
                 : { kind: 'table-formula' }
             }
           >
