@@ -162,7 +162,7 @@ export const DataView: FC<DataViewProps> = ({
       }}
     >
       <div css={dataViewWrapperStyles} aria-roledescription="data view">
-        <div css={[dataViewControlsStyles]}>
+        <div css={dataViewControlsStyles}>
           <div css={tableCaptionWrapperStyles}>{caption}</div>
           <VariableNameSelector
             label="Source"
