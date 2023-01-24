@@ -192,12 +192,12 @@ export const HelpMenu = ({
         title="Contact Live Support"
         description="Chat with our team"
         icon={statusIcon}
-        onClick={() =>
+        onClick={() => {
           clientEvent({
             type: 'action',
             action: 'contact live support',
-          })
-        }
+          });
+        }}
       />
       <MenuSeparator />
       <CustomMenuItem
