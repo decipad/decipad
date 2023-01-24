@@ -16,7 +16,6 @@ const varStyles = (type: 'simple' | 'formula') =>
         : cssVar('structuredCalculationSimpleColor'),
     display: 'flex',
     alignItems: 'center',
-    width: 'fit-content',
   });
 
 const iconStyles = css({
@@ -61,7 +60,7 @@ export const CodeVariableDefinition = ({
       <span css={Icon && iconStyles} contentEditable={false}>
         {Icon && <Icon />}
       </span>
-      <span css={{ flexGrow: 0 }}>{children}</span>
+      <span>{children}</span>
     </span>
   );
 };
