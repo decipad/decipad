@@ -11,9 +11,11 @@ import {
 import {
   focusAndSetSelection,
   insertBlockOfTypeBelow,
+  insertStructuredCodeLineBelow,
   insertCodeLineBelow,
   insertDividerBelow,
   requireBlockParentPath,
+  insertStructuredInput,
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
@@ -53,8 +55,16 @@ export const execute = ({
   deleteFragment,
 }: ExecuteProps): void => {
   switch (command) {
+    case 'structured-code-line':
+      insertStructuredCodeLineBelow(
+        editor,
+        path,
+        false,
+        getAvailableIdentifier
+      );
+      break;
     case 'calculation-block':
-      insertCodeLineBelow(editor, path, false, getAvailableIdentifier);
+      insertCodeLineBelow(editor, path, false);
       break;
     case 'input':
       insertInputBelow(editor, path);
@@ -73,6 +83,9 @@ export const execute = ({
       break;
     case 'dropdown':
       insertDropdownBelow(editor, path);
+      break;
+    case 'structured_in':
+      insertStructuredInput(editor, path, getAvailableIdentifier);
       break;
     case 'table':
       insertTableBelow(editor, path, getAvailableIdentifier);

@@ -1,5 +1,13 @@
 import { BlockIsActiveProvider } from '@decipad/react-contexts';
-import { ComponentProps, FC, Fragment, ReactNode, Ref, useState } from 'react';
+import {
+  ComponentProps,
+  FC,
+  Fragment,
+  HTMLProps,
+  ReactNode,
+  Ref,
+  useState,
+} from 'react';
 import { ConnectDragSource } from 'react-dnd';
 import { css, SerializedStyles } from '@emotion/react';
 import { BlockDragHandle } from '..';
@@ -61,6 +69,7 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
 
   readonly draggableCss?: SerializedStyles;
 
+  readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onDelete?: (() => void) | 'name-used' | 'none';
   readonly onDuplicate?: () => void;
@@ -75,6 +84,12 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly children: ReactNode;
 
   readonly disableDrag?: boolean;
+
+  /** Should the icons on the left be centered?
+   * Tables for example shouldnt be
+   */
+  readonly isCentered?: boolean;
+  readonly hasPreviousSibling?: boolean;
 }
 export const DraggableBlock = ({
   isSelected = false,
@@ -88,6 +103,7 @@ export const DraggableBlock = ({
 
   draggableCss,
 
+  onMouseDown,
   onDelete,
   onDuplicate,
   onAdd,
@@ -103,6 +119,8 @@ export const DraggableBlock = ({
   children,
 
   disableDrag = false,
+  isCentered = false,
+  hasPreviousSibling,
 
   ...props
 }: DraggableBlockProps): ReturnType<FC> => {
@@ -171,6 +189,12 @@ export const DraggableBlock = ({
               // Draw over following blocks instead of increasing the current block's height
               height: 0,
             },
+            isCentered && {
+              display: 'flex',
+              alignItems: 'center',
+              height: '100%',
+              marginLeft: '-32px',
+            },
             draggableCss,
           ]}
         >
@@ -178,6 +202,7 @@ export const DraggableBlock = ({
             <BlockDragHandle
               menuOpen={menuOpen}
               isHidden={isHidden}
+              onMouseDown={onMouseDown}
               onChangeMenuOpen={setMenuOpen}
               onPlus={onPlus}
               onDelete={onDelete}
@@ -219,8 +244,11 @@ export const DraggableBlock = ({
           ref={previewRef}
         >
           {(dropLine === 'top' || dropLine === 'left') && dropLineEl}
-
-          <NewElementLine onAdd={onAdd} show={showLine} />
+          <NewElementLine
+            onAdd={onAdd}
+            show={showLine}
+            hasPreviousSibling={hasPreviousSibling}
+          />
           <BlockActiveProvider>{children}</BlockActiveProvider>
           {(dropLine === 'bottom' || dropLine === 'right') && dropLineEl}
         </div>

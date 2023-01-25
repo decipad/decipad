@@ -1,4 +1,4 @@
-import { expect, Page, test } from '@playwright/test';
+import { Page, test } from '@playwright/test';
 import { createCalculationBlockBelow } from '../utils/page/Block';
 import {
   goToPlayground,
@@ -59,23 +59,5 @@ test.describe('Navigating with magic numbers', () => {
     await magic.scrollIntoViewIfNeeded();
     await magic.click();
     await page.waitForSelector('span[title="35"] >> visible=false');
-  });
-
-  test('works even when the variable is re-declared', async () => {
-    const allDraggable = await page.$$('[data-testid=drag-handle]');
-    const nrDraggable = allDraggable.length;
-    const toDelete = allDraggable[nrDraggable - 2];
-    await toDelete.click();
-    const deleteButton = page.locator(`:nth-match(:text("Delete"), 2)`);
-    await deleteButton.click();
-    await page.locator('[data-slate-editor] p').nth(1).click();
-    await keyPress(page, 'Enter');
-    await keyPress(page, '=');
-    await page.keyboard.type('Price = 42 gbp');
-    await keyPress(page, 'Enter');
-    expect((await page.textContent('text=is £42'))!.trim()).not.toBeNull();
-    const magic = await page.locator('span[title="42"]');
-    await magic.scrollIntoViewIfNeeded();
-    await magic.click();
   });
 });

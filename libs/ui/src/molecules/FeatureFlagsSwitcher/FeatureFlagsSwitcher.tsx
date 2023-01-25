@@ -50,7 +50,11 @@ export const FeatureFlagsSwitcher = () => {
   useWindowListener(
     'keydown',
     (event: KeyboardEvent) => {
-      if (event.metaKey && event.shiftKey && event.key === 'f') {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.shiftKey &&
+        event.key?.toLowerCase() === 'f'
+      ) {
         setShow((prevShow) => !prevShow);
       }
     },
@@ -62,7 +66,7 @@ export const FeatureFlagsSwitcher = () => {
       <h2 css={h2}>Feature Flags</h2>
       <div css={flagsStyles}>
         {availableFlags.map((flag) => (
-          <label css={flagStyles}>
+          <label key={flag} css={flagStyles}>
             <input
               type="checkbox"
               disabled={flag === 'FEATURE_FLAG_SWITCHER'} // So you cannot disable the switcher itself
