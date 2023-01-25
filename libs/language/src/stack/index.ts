@@ -138,8 +138,13 @@ export class Stack<T> {
     if (!scope.has(ns)) scope.set(ns, new Map());
   }
 
-  set(varName: string, value: T, varGroup: VarGroup = 'lexical') {
-    return this.setNamespaced(['', varName], value, varGroup);
+  set(
+    varName: string,
+    value: T,
+    varGroup: VarGroup = 'lexical',
+    id: string | undefined = undefined
+  ) {
+    return this.setNamespaced(['', varName], value, varGroup, id);
   }
 
   setNamespaced(
