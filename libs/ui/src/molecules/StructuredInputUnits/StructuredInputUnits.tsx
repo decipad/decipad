@@ -84,7 +84,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
                 css={{
                   width: 18,
                   height: 18,
-                  display: 'flex',
+                  display: 'grid',
                   alignItems: 'center',
                 }}
               >
