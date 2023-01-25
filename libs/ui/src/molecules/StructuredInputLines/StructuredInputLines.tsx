@@ -25,9 +25,9 @@ export const StructuredInputLines = ({
 
       <div css={childrenStyles}>{children}</div>
 
-      <span css={fadeLineBotLeftStyles}></span>
-      <span css={borderBotStyles}></span>
-      <span css={fadeLineBotRightStyles}></span>
+      <span css={fadeLineBotLeftStyles} contentEditable={false}></span>
+      <span css={borderBotStyles} contentEditable={false}></span>
+      <span css={fadeLineBotRightStyles} contentEditable={false}></span>
     </div>
   );
 };
