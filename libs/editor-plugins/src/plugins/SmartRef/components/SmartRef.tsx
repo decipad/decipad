@@ -14,7 +14,9 @@ import {
   isElement,
   isText,
 } from '@udecode/plate';
+import { getSymbolsDefinedInBlocks } from 'libs/computer/src/utils';
 import { useEffect } from 'react';
+import { debounceTime } from 'rxjs';
 import { ReactEditor, useSelected } from 'slate-react';
 
 export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
@@ -71,10 +73,15 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
   const isSelected = useSelected();
 
   useEffect(() => {
-    if (symbolName) {
-      mutateLastSeen(symbolName);
-    }
-  }, [symbolName]);
+    const symbolName$ = computer.getSymbolDefinedInBlock$.observe(element.blockId).pipe(debounceTime(5000));
+
+    const sub = symbolName$.subscribe((debouncedSymbolName) => {
+      mutateLastSeen(debouncedSymbolName);
+    });
+
+    return () => sub.unsubscribe();
+
+  }, [symbolName, computer, element.blockId]);
 
   return (
     <span {...attributes}>
