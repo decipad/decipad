@@ -91,16 +91,15 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
                 <Number />
               </div>
             )}
-            <div
+            <button
               css={{
                 width: 18,
                 height: 18,
-                display: 'flex',
-                alignItems: 'center',
+                display: 'grid',
               }}
             >
               <Caret variant="down" />
-            </div>
+            </button>
           </div>
         }
       >
