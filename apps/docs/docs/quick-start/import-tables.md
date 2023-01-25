@@ -5,7 +5,7 @@ sidebar_position: 10
 # Importing Data into Decipad
 
 :::caution `Experimental Feature`
-Importing Data is in development and its features are very limited.<br />
+Importing Data is in development and its features are very limited. <br /> <b>Decipad only supports integrations with Google Sheets</b><br />
 Share your ideas and needs to help us improve data importing [here](mailto:support@decipad.com).
 :::
 
