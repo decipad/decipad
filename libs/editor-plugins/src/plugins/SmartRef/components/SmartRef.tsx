@@ -2,8 +2,9 @@ import {
   ELEMENT_SMART_REF,
   MyElement,
   PlateComponent,
+  useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
+import { assertElementType, useElementMutatorCallback } from '@decipad/editor-utils';
 import { useComputer, useEditorChangeState } from '@decipad/react-contexts';
 import { SmartRef as UISmartRef } from '@decipad/ui';
 import {
@@ -13,7 +14,7 @@ import {
   isElement,
   isText,
 } from '@udecode/plate';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ReactEditor, useSelected } from 'slate-react';
 
 export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
@@ -55,13 +56,15 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
     { hasNext: false, hasPrevious: false }
   );
 
+  const editor = useTEditorRef();
+  const mutateLastSeen = useElementMutatorCallback(editor, element, 'lastSeenVariableName');
+
   const computer = useComputer();
   const symbolName = computer.getSymbolDefinedInBlock$.use(element.blockId);
-  const [lastVariableName, setLastVariableName] = useState(() => symbolName);
+
   const errorMessage =
     (symbolName == null &&
-      `The variable ${
-        (lastVariableName != null && `"${lastVariableName}"`) || ''
+      `The variable ${(element.lastSeenVariableName != null && `"${element.lastSeenVariableName}"`) || ''
       } is no longer defined`) ||
     undefined;
 
@@ -69,7 +72,7 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
 
   useEffect(() => {
     if (symbolName) {
-      setLastVariableName(symbolName);
+      mutateLastSeen(symbolName);
     }
   }, [symbolName]);
 
@@ -78,7 +81,7 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
       <span contentEditable={false}>{'\u2060'}</span>
       <UISmartRef
         defBlockId={element.blockId}
-        symbolName={symbolName ?? lastVariableName}
+        symbolName={symbolName ?? element.lastSeenVariableName}
         errorMessage={errorMessage}
         isSelected={isSelected}
         hasPreviousContent={siblingContent?.hasPrevious}
