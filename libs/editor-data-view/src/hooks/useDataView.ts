@@ -52,9 +52,7 @@ export const useDataView = ({
 
   const computer = useComputer();
   const blockId = element.varName || '';
-  console.log('blockId', blockId);
   const tableName = computer.getSymbolDefinedInBlock$.use(blockId);
-  console.log('tableName', tableName);
 
   const availableColumns = useAvailableColumns(element.varName ?? '');
 

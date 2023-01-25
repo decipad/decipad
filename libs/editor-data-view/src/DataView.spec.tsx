@@ -26,9 +26,9 @@ import handler from 'serve-handler';
 import getPort from 'get-port';
 import { tryImport } from '@decipad/import';
 import { getDefined } from '@decipad/utils';
-import { N } from '@decipad/number';
 import { createDataViewPlugin } from './plugins';
-import { useDataView } from './hooks';
+import { useDataView, useDataViewLayoutData } from './hooks';
+import { Column, AggregationKind } from './types';
 
 type TestValue = [H1Element, DataViewElement];
 type TestEditor = PlateEditor<TestValue>;
@@ -37,11 +37,6 @@ const createEditor = (): TestEditor => {
   const editor = createPlateEditor<TestValue>({
     plugins: [createDataViewPlugin()],
   });
-  const { apply } = editor;
-  editor.apply = (op) => {
-    apply(op);
-    console.log('APPLY', op);
-  };
   editor.children = [
     {
       type: ELEMENT_H1,
@@ -135,7 +130,6 @@ const loadAndPushTable = async (
       : new URL(fileName, `http://${address.address}:${address.port}/`);
   const table = await tryImport(computer, url);
   expect(table).toHaveLength(1);
-  console.log('pushing compute request');
   await act(() => {
     computer.pushExternalDataUpdate('data-source', table[0].result);
 
@@ -167,35 +161,99 @@ interface RunTestProps {
   computer?: Computer;
 }
 
-const runTest = async ({
+const runWithDataView = async ({
   waitForCallbackCount = 1,
   computer = new Computer(),
 }: RunTestProps) => {
-  return new Promise<ReturnType<typeof useDataView>>((resolve, reject) => {
-    try {
-      let count = waitForCallbackCount;
-      const editor = createEditor();
-      const dataViewElement = editor.children[1];
+  return new Promise<[ReturnType<typeof useDataView>, TestEditor, Computer]>(
+    (resolve, reject) => {
+      try {
+        let count = waitForCallbackCount;
+        const editor = createEditor();
+        const dataViewElement = editor.children[1];
 
-      const onChange = (r: ReturnType<typeof useDataView>) => {
-        count -= 1;
-        expect(count).toBeGreaterThanOrEqual(0);
-        if (count === 0) {
-          resolve(r);
-        }
-      };
+        const onChange = (r: ReturnType<typeof useDataView>) => {
+          count -= 1;
+          expect(count).toBeGreaterThanOrEqual(0);
+          if (count === 0) {
+            resolve([r, editor, computer]);
+          }
+        };
 
-      render(
-        <WithProviders computer={computer} editor={editor}>
-          <WithDataViewHook
-            element={dataViewElement}
-            onDataViewResultChange={onChange}
-          />
-        </WithProviders>
-      );
-    } catch (err) {
-      reject(err);
+        render(
+          <WithProviders computer={computer} editor={editor}>
+            <WithDataViewHook
+              element={dataViewElement}
+              onDataViewResultChange={onChange}
+            />
+          </WithProviders>
+        );
+      } catch (err) {
+        reject(err);
+      }
     }
+  );
+};
+
+interface WithLayoutDataHookProps {
+  columns: Column[];
+  aggregationTypes: (AggregationKind | undefined)[];
+  expandedGroups: string[] | undefined;
+  onLayoutDataResultChange: (
+    result: ReturnType<typeof useDataViewLayoutData>
+  ) => void;
+}
+
+const WithLayoutDataHook: FC<WithLayoutDataHookProps> = ({
+  columns,
+  aggregationTypes,
+  expandedGroups,
+  onLayoutDataResultChange,
+}) => {
+  const results = useDataViewLayoutData(
+    columns,
+    aggregationTypes,
+    expandedGroups
+  );
+  useEffect(() => {
+    onLayoutDataResultChange(results);
+  }, [onLayoutDataResultChange, results]);
+
+  return null;
+};
+
+const runWithLayoutData = async ({
+  waitForCallbackCount,
+  computer,
+  editor,
+  columns,
+  aggregationTypes,
+  expandedGroups,
+}: {
+  waitForCallbackCount: number;
+  computer: Computer;
+  editor: TestEditor;
+  columns: Column[];
+  aggregationTypes: (AggregationKind | undefined)[];
+  expandedGroups: string[] | undefined;
+}) => {
+  return new Promise<ReturnType<typeof useDataViewLayoutData>>((resolve) => {
+    let count = waitForCallbackCount;
+    render(
+      <WithProviders computer={computer} editor={editor}>
+        <WithLayoutDataHook
+          columns={columns}
+          aggregationTypes={aggregationTypes}
+          expandedGroups={expandedGroups}
+          onLayoutDataResultChange={(r) => {
+            count -= 1;
+            if (count === 0) {
+              resolve(r);
+            }
+          }}
+        ></WithLayoutDataHook>
+      </WithProviders>
+    );
   });
 };
 
@@ -216,7 +274,9 @@ const createStaticServer = async () => {
 
 describe('useDataView hook performance', () => {
   it('works on an empty computer', async () => {
-    expect(await runTest({ waitForCallbackCount: 2 })).toMatchObject({
+    expect(
+      (await runWithDataView({ waitForCallbackCount: 2 }))[0]
+    ).toMatchObject({
       availableColumns: undefined,
       selectedAggregationTypes: ['sum', 'max'],
       sortedColumns: undefined,
@@ -227,84 +287,49 @@ describe('useDataView hook performance', () => {
 
   it('works on a small table', async () => {
     const computer = new Computer();
-    const [, testResult] = await Promise.all([
-      loadAndPushTable(computer, '/small1.csv'),
-      runTest({ waitForCallbackCount: 4, computer }),
-    ]);
-    expect(testResult.availableColumns).toMatchSnapshot();
-    expect(testResult).toMatchObject({
-      selectedAggregationTypes: ['sum', 'max'],
-      sortedColumns: [
-        {
-          name: 'A',
-          type: {
-            kind: 'number',
-            unit: null,
-          },
-          value: [
-            N(1370044800),
-            N(1370045100),
-            N(1370045400),
-            N(1370045700),
-            N(1370046000),
-            N(1370046300),
-            N(1370046600),
-            N(1370046900),
-            N(1370047200),
-            N(1370047500),
-            N(1370047800),
-            N(1370048100),
-            N(1370048400),
-            N(1370048700),
-            N(1370049000),
-            N(1370049300),
-          ],
-        },
-        {
-          blockId: undefined,
-          name: 'B',
-          type: {
-            kind: 'number',
-            unit: null,
-          },
-          value: [
-            N(4819440062, 1000),
-            N(486904481, 100),
-            N(4824754919, 1000),
-            N(4849769046, 1000),
-            N(4838199888, 1000),
-            N(4874408563, 1000),
-            N(4881519006, 1000),
-            N(4882975358, 1000),
-            N(492082482, 100),
-            N(4901630492, 1000),
-            N(4873154819, 1000),
-            N(4893390571, 1000),
-            N(4879048085, 1000),
-            N(488996069, 100),
-            N(122806246, 25),
-            N(4900453621, 1000),
-          ],
-        },
-      ],
-
-      tableName: undefined,
-      variableNames: [],
+    await loadAndPushTable(computer, '/small1.csv');
+    const [testResult, editor] = await runWithDataView({
+      waitForCallbackCount: 4,
+      computer,
     });
+    expect(testResult).toMatchSnapshot();
+
+    const layoutDataResult = await runWithLayoutData({
+      waitForCallbackCount: 2,
+      computer,
+      editor,
+      columns: getDefined(testResult.sortedColumns),
+      aggregationTypes: getDefined(testResult.selectedAggregationTypes),
+      expandedGroups: [],
+    });
+
+    expect(layoutDataResult).toMatchSnapshot();
   });
 
   it('works on a big table', async () => {
     const computer = new Computer();
-    const [, testResult] = await Promise.all([
-      loadAndPushTable(computer, '/big1.csv'),
-      runTest({ waitForCallbackCount: 4, computer }),
-    ]);
-    expect(testResult.availableColumns).toMatchSnapshot();
-    expect(testResult).toMatchObject({
-      selectedAggregationTypes: ['sum', 'max'],
-      sortedColumns: [],
-      tableName: undefined,
-      variableNames: [],
+    await loadAndPushTable(computer, '/big1.csv');
+    let startTime = Date.now();
+    const [testResult, editor] = await runWithDataView({
+      waitForCallbackCount: 4,
+      computer,
     });
+    let elapsed = Date.now() - startTime;
+    expect(elapsed).toBeLessThanOrEqual(5_000);
+    expect(testResult).toMatchSnapshot();
+
+    startTime = Date.now();
+    const layoutDataResult = await runWithLayoutData({
+      waitForCallbackCount: 2,
+      computer,
+      editor,
+      columns: getDefined(testResult.sortedColumns),
+      aggregationTypes: getDefined(testResult.selectedAggregationTypes),
+      expandedGroups: [],
+    });
+    elapsed = Date.now() - startTime;
+    expect(elapsed).toBeLessThanOrEqual(5_000);
+
+    expect(layoutDataResult).toMatchSnapshot();
   }, 120_000);
 });
