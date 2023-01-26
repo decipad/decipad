@@ -25,7 +25,6 @@ interface CodeLineStructuredProps {
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
   readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
   readonly onClickedResult?: (arg0: Result.Result) => void;
-  readonly hasNextSibling?: boolean;
   readonly variableNameChild: ReactNode;
   readonly codeChild: ReactNode;
 }
@@ -39,7 +38,6 @@ export const CodeLineStructured = ({
   onDragStartInlineResult,
   onDragStartCell,
   onClickedResult,
-  hasNextSibling,
   variableNameChild,
   codeChild,
 }: CodeLineStructuredProps): ReturnType<React.FC> => {
@@ -57,13 +55,17 @@ export const CodeLineStructured = ({
   );
 
   return (
-    <StructuredInputLines hasNextSibling={hasNextSibling}>
+    <StructuredInputLines>
       <div
         css={[codeLineStyles, highlight && highlightedLineStyles]}
         spellCheck={false}
       >
-        <code css={variableNameContainerStyles}>{variableNameChild}</code>
-        <code css={codeContainerStyles}>{codeChild}</code>
+        <code contentEditable={true} css={variableNameContainerStyles}>
+          {variableNameChild}
+        </code>
+        <code contentEditable={true} css={codeContainerStyles}>
+          {codeChild}
+        </code>
         {placeholder && isEmpty && (
           <span css={placeholderStyles} contentEditable={false}>
             {placeholder}
