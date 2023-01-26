@@ -14,7 +14,6 @@ import {
   isElement,
   isText,
 } from '@udecode/plate';
-import { getSymbolsDefinedInBlocks } from 'libs/computer/src/utils';
 import { useEffect } from 'react';
 import { debounceTime } from 'rxjs';
 import { ReactEditor, useSelected } from 'slate-react';
