@@ -14,8 +14,8 @@ import {
   isElement,
   isText,
 } from '@udecode/plate';
-import { useEffect } from 'react';
 import { debounceTime, filter } from 'rxjs';
+import { useEffect } from 'react';
 import { ReactEditor, useSelected } from 'slate-react';
 
 export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
@@ -83,7 +83,6 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
     });
 
     return () => sub.unsubscribe();
-
   }, [computer, element.blockId]);
 
   return (
