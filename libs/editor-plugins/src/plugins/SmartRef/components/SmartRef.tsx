@@ -15,7 +15,7 @@ import {
   isText,
 } from '@udecode/plate';
 import { useEffect } from 'react';
-import { debounceTime } from 'rxjs';
+import { debounceTime, filter } from 'rxjs';
 import { ReactEditor, useSelected } from 'slate-react';
 
 export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
@@ -72,12 +72,14 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
   const isSelected = useSelected();
 
   useEffect(() => {
-    const symbolName$ = computer.getSymbolDefinedInBlock$.observe(element.blockId).pipe(debounceTime(5000));
+    const symbolName$ = computer
+      .getSymbolDefinedInBlock$
+      .observe(element.blockId)
+      .pipe(debounceTime(5000))
+      .pipe(filter(name => !!name));
 
     const sub = symbolName$.subscribe((debouncedSymbolName) => {
-      if (debouncedSymbolName) {
-        mutateLastSeen(debouncedSymbolName);
-      }
+      mutateLastSeen(debouncedSymbolName);
     });
 
     return () => sub.unsubscribe();
