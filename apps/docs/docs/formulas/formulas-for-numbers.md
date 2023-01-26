@@ -4,70 +4,51 @@ sidebar_position: 10
 
 # Formulas for Numbers
 
-Decipad provides formulas that help you work with numbers.
+Decipad provides formulas that help you work with numbers. You can use these formulas with [tables](/docs/quick-start/tables) and [Decipad code blocks](/docs/quick-start/calculations).
 
-## abs
+## Get the absolute number - abs()
 
-The `abs()` formula gives you the absolute value of a number. If your number is positive or zero, it stays the same. If it's negative, it removes the negative sign.
+The `abs()` formula gives you the absolute value of a number. <br/> It is useful when you need to remove the negative sign from a number.
+If your number is positive or zero, it stays the same. If it's negative, it removes the negative sign.
 
 **Syntax:** `abs( Number )`
 
-![abs formula](./img/ABS.png)
-
-
-## ln
-
-The `ln ()` formula gives you [the natural logarithmic of a number](https://en.wikipedia.org/wiki/Natural_logarithm).
-
-**Syntax:** `ln( Number )`
+Take a look at this example, `20$` is the absolute value of `-$20`.
 
 ![abs formula](./img/ABS.png)
 
-```deci live
-ln(12)
-==> 2.4849
-```
+Take a look at this practical example, where you check how much money you would need to get a positive balance back.
 
-## sqrt
+![abs formula](./img/ABS2.png)
+
+## Get the square root - sqrt() 
 
 The `sqrt()` formula gives you the square root of your number.
 
 **Syntax:** `sqrt( Number )`
 
-![abs formula](./img/ABS.png)
+Take a look at this example, `3 feet` is the square root of `9 square feet`.
 
-```deci live
-sqrt(9 meters^2)
-==> 3 meters
-```
+![sqroot formula](./img/SQROOT.png)
 
-## round
+## Rounding Numbers
+
+### Round to the nearest number - round()
 
 The `round()` formula gives you a rounded version of a number, with the specified number of decimals.
 
-**Syntax:** `round( Number, Optional Decimals )`
+**Syntax:** `round( Number, Optional Decimal Precision)`
 
-![abs formula](./img/ABS.png)
+![round formula](./img/Round.png)
 
-```deci live
-round(5.76543, 2)
-==> 5.77
-```
 
-You can also leave out the number of decimals, and it will round to the units.
-
-```deci live
-round(5.76543)
-==> 6
-```
-
-## roundup / ceil
+### Round a number up - roundup() / ceil()
 
 Rounds the number to the nearest largest integer or number with the given decimal places.
 
-**Syntax:** `roundup( Number, Optional Decimals )`
+**Syntax:** `roundup( Number, Optional Decimal Precision )`
 
-**Alternative Syntax:** `ceil( Number, Optional Decimals )`
+**Alternative Syntax:** `ceil( Number, Optional Decimal Precision )`
 
 ```deci live
 roundup(2.3)
@@ -79,13 +60,13 @@ roundup(5.2345, 2)
 ==> 5.24
 ```
 
-## rounddown / floor
+### Round a number down - rounddown() / floor()
 
 Rounds the number to the nearest smallest integer or number with the given decimal places.
 
-**Syntax:** `roundown( Number, Optional Decimals )`
+**Syntax:** `roundown( Number, Optional Decimal Precision )`
 
-**Alternative Syntax:** `floor( Number, Optional Decimals )`
+**Alternative Syntax:** `floor( Number, Optional Decimal Precision )`
 
 ```deci live
 rounddown(2.9)
@@ -98,7 +79,7 @@ rounddown(5.789, 2)
 ```
 
 
-## Trignometric
+## Trignometric formulas
 
 You must remember our friend Pythagoras; close. Trigonometric formulas relate an angle of a righ-angled triangle with the ratios of two side lengths. By default, they use radians, but you can also play with degrees.
 
@@ -145,6 +126,19 @@ You can compute factorials with the `factorial()` formula. For example `5!`.
 ```deci live
 factorial(5)
 ==> 120
+```
+
+## ln
+
+The `ln()` formula gives you [the natural logarithmic of a number](https://en.wikipedia.org/wiki/Natural_logarithm).
+
+**Syntax:** `ln( Number )`
+
+![abs formula](./img/ABS.png)
+
+```deci live
+ln(12)
+==> 2.4849
 ```
 
 <br />
