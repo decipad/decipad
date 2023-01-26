@@ -79,7 +79,9 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
       .pipe(filter(name => !!name));
 
     const sub = symbolName$.subscribe((debouncedSymbolName) => {
-      mutateLastSeen(debouncedSymbolName);
+      if (debouncedSymbolName !== element.lastSeenVariableName) {
+        mutateLastSeen(debouncedSymbolName);
+      }
     });
 
     return () => sub.unsubscribe();
