@@ -105,7 +105,7 @@ reverse([1 duck, 2 ducks, 3 ducks])
 ==> [ 3 ducks, 2 ducks, 1 ducks ]
 ```
 
-## Transpose
+## transpose
 
 Transpose a list:
 

@@ -4,29 +4,37 @@ sidebar_position: 10
 
 # Formulas for Numbers
 
-Our built-in formulas that operate on numbers:
+Decipad provides formulas that help you work with numbers.
 
 ## abs
 
-This formula gives you the absolute value of a number. If the given number is positive or zero, it gives you that number. If it's negative, it gives you the number multiplied by `-1`.
+The `abs()` formula gives you the absolute value of a number. If your number is positive or zero, it stays the same. If it's negative, it removes the negative sign.
 
-```deci live
-abs(-10 days)
-==> 10 days
-```
+**Syntax:** `abs( Number )`
+
+![abs formula](./img/ABS.png)
+
 
 ## ln
 
-`ln (number)` gives you [the natural logarithmic of a number](https://en.wikipedia.org/wiki/Natural_logarithm):
+The `ln ()` formula gives you [the natural logarithmic of a number](https://en.wikipedia.org/wiki/Natural_logarithm).
+
+**Syntax:** `ln( Number )`
+
+![abs formula](./img/ABS.png)
 
 ```deci live
-ln(12 steps)
-==> 2.4849 steps
+ln(12)
+==> 2.4849
 ```
 
 ## sqrt
 
-This formula gives you the square root of a number:
+The `sqrt()` formula gives you the square root of your number.
+
+**Syntax:** `sqrt( Number )`
+
+![abs formula](./img/ABS.png)
 
 ```deci live
 sqrt(9 meters^2)
@@ -35,14 +43,18 @@ sqrt(9 meters^2)
 
 ## round
 
-This formula gives you a rounded version of a number, with the specified number of decimals:
+The `round()` formula gives you a rounded version of a number, with the specified number of decimals.
+
+**Syntax:** `round( Number, Optional Decimals )`
+
+![abs formula](./img/ABS.png)
 
 ```deci live
 round(5.76543, 2)
 ==> 5.77
 ```
 
-You can also leave out the number of decimals, and it will round to the units:
+You can also leave out the number of decimals, and it will round to the units.
 
 ```deci live
 round(5.76543)
@@ -51,7 +63,11 @@ round(5.76543)
 
 ## roundup / ceil
 
-Rounds the number to the nearest largest integer or number with the given decimal places:
+Rounds the number to the nearest largest integer or number with the given decimal places.
+
+**Syntax:** `roundup( Number, Optional Decimals )`
+
+**Alternative Syntax:** `ceil( Number, Optional Decimals )`
 
 ```deci live
 roundup(2.3)
@@ -65,7 +81,11 @@ roundup(5.2345, 2)
 
 ## rounddown / floor
 
-Rounds the number to the nearest smallest integer or number with the given decimal places:
+Rounds the number to the nearest smallest integer or number with the given decimal places.
+
+**Syntax:** `roundown( Number, Optional Decimals )`
+
+**Alternative Syntax:** `floor( Number, Optional Decimals )`
 
 ```deci live
 rounddown(2.9)
@@ -76,6 +96,60 @@ rounddown(2.9)
 rounddown(5.789, 2)
 ==> 5.78
 ```
+
+
+## Trignometric
+
+You must remember our friend Pythagoras; close. Trigonometric formulas relate an angle of a righ-angled triangle with the ratios of two side lengths. By default, they use radians, but you can also play with degrees.
+
+### sin / asin
+
+```deci live
+sin(90degrees)
+==> 1
+```
+
+```deci live
+asin(1) in degrees
+==> 90.0000 °
+```
+
+### cos / acos
+
+```deci live
+cos(2*pi)
+==> 1
+```
+
+```deci live
+acos(1)
+==> 0 rad
+```
+
+### tan / atan
+
+```deci live
+tan(45degrees)
+==> 1
+```
+
+```deci live
+round(atan(1) in degrees)
+==> 45 °
+```
+
+## Factorial
+
+You can compute factorials with the `factorial()` formula. For example `5!`.
+
+```deci live
+factorial(5)
+==> 120
+```
+
+<br />
+
+# Formulas for lists of numbers
 
 ## max
 
@@ -157,51 +231,6 @@ stepgrowth(BooksRead.Total)
 ==> [ 15, -3, 13, -5 ]
 ```
 
-## Trignometric
+## Notebook Examples
 
-You must remember our friend Pythagoras; close. Trigonometric formulas relate an angle of a righ-angled triangle with the ratios of two side lengths. By default, they use radians, but you can also play with degrees.
-
-### sin / asin
-
-```deci live
-sin(90degrees)
-==> 1
-```
-
-```deci live
-asin(1) in degrees
-==> 90.0000 °
-```
-
-### cos / acos
-
-```deci live
-cos(2*pi)
-==> 1
-```
-
-```deci live
-acos(1)
-==> 0 rad
-```
-
-### tan / atan
-
-```deci live
-tan(45degrees)
-==> 1
-```
-
-```deci live
-round(atan(1) in degrees)
-==> 45 °
-```
-
-### Factorial
-
-You can compute factorials with the `factorial()` formula. For example `5!`.
-
-```deci live
-factorial(5)
-==> 120
-```
+Explore Notebooks that take advantage of Data Views to present quick insights.
