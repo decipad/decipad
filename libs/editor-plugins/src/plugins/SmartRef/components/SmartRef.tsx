@@ -75,7 +75,9 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
     const symbolName$ = computer.getSymbolDefinedInBlock$.observe(element.blockId).pipe(debounceTime(5000));
 
     const sub = symbolName$.subscribe((debouncedSymbolName) => {
-      mutateLastSeen(debouncedSymbolName);
+      if (debouncedSymbolName) {
+        mutateLastSeen(debouncedSymbolName);
+      }
     });
 
     return () => sub.unsubscribe();
