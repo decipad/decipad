@@ -1,4 +1,6 @@
 import { User } from '@decipad/interfaces';
+import { render } from '@react-email/render';
+import { GenericInvite } from '@decipad/email-templates';
 import { EmailGenerator } from './types';
 
 const genericInvite: EmailGenerator<{
@@ -7,9 +9,21 @@ const genericInvite: EmailGenerator<{
   resource: { type: string; humanName: string };
   resourceName: string;
   inviteAcceptLink: string;
-}> = ({ from, resource, resourceName, inviteAcceptLink }) => ({
+}> = ({ from, to, resource, resourceName, inviteAcceptLink }) => ({
   subject: `Decipad: ${from.name} invites you to a ${resource.type}`,
-  body: `
+
+  body: render(
+    <GenericInvite
+      resourceType="notebook"
+      resourceName={resourceName}
+      resourceUrl={inviteAcceptLink}
+      inviterName={from.name}
+      inviterEmail={from.email}
+      inviteeName={to.name}
+      inviteeEmail={to.email}
+    />
+  ),
+  oldBody: `
   <!doctype html>
   <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 
@@ -153,7 +167,7 @@ const genericInvite: EmailGenerator<{
                                           <td align="left" style="font-size:0px;padding:20px 25px 0px 25px;word-break:break-word;">
                                             <div style="font-family:Arial;font-size:15px;line-height:1.8;text-align:left;color:#5f5c5c;">
                                               <div>
-                                                <h1 class="css-1tdyela" style="border: 0px; box-sizing: border-box; font-size: 1.5rem; margin: 0px; padding: 0px 0px 6px; font-family: Inter, sans-serif; font-stretch: inherit; line-height: 1; vertical-align: baseline; color: var(--deci-currentTextColor, var(--deci-normalTextColor, rgb(77, 86, 100))); font-feature-settings: unset; --deci-currentTextColor: var(--deci-strongTextColor, rgb(22, 31, 44));">${from.name} has shared a ${resource.type} named "${resourceName}"</h1>
+                                                <h1 class="css-1tdyela" style="border: 0px; box-sizing: border-box; font-size: 1.5rem; margin: 0px; padding: 0px 0px 6px; font-family: Inter, sans-serif; font-stretch: inherit; line-height: 1; vertical-align: baseline; color: var(--deci-currentTextColor, var(--deci-normalTextColor, rgb(77, 86, 100))); font-feature-settings: unset; --deci-currentTextColor: var(--deci-strongTextColor, rgb(22, 31, 44));">${from.name} has shared a ${resource.humanName} named "${resourceName}"</h1>
                                               </div>
                                             </div>
                                           </td>
