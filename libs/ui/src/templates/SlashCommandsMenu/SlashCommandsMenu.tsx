@@ -6,8 +6,11 @@ import {
   Callout,
   Chart,
   CodeBlock,
+  DataView,
   DatePicker,
   Divider,
+  Dropdown,
+  FormulaSlash,
   Heading1,
   Heading2,
   Input,
@@ -16,69 +19,42 @@ import {
   Slider,
   TableSlash,
   Toggle,
-  Dropdown,
+  Value,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
 
 const dataItems = () => [
-  ...(isFlagEnabled('STRUCTURED_INPUT')
-    ? [
-        {
-          command: 'structured_in',
-          title: 'Define a Value',
-          description: 'A structured way of entering data into decipad.',
-          icon: <Calculations />,
-          enabled: true,
-          extraSearchTerms: ['number', 'decinumber', 'johnisverycool'],
-        },
-      ]
-    : []),
-  ...(isFlagEnabled('CODE_LINE_NAME_SEPARATED')
-    ? [
-        {
-          command: 'structured-code-line',
-          title: 'Do A Calculation',
-          description:
-            'Use basic calculations to establish relationships between numbers',
-          icon: <Calculations />,
-          enabled: true,
-          extraSearchTerms: [
-            'formula',
-            'value',
-            'define',
-            'code',
-            'calculation',
-          ],
-        },
-        {
-          command: 'calculation-block',
-          title: 'Decipad Code Block',
-          description: 'Use advanced formulas to derive insight',
-          icon: <Calculations />,
-          enabled: true,
-          extraSearchTerms: [
-            'deci language',
-            'calculation block',
-            'language block',
-            'model block',
-          ],
-        },
-      ]
-    : [
-        {
-          command: 'calculation-block',
-          title: 'Calculations',
-          description: 'Use formulas to derive insight',
-          icon: <Calculations />,
-          enabled: true,
-          extraSearchTerms: [
-            'deci language',
-            'calculation block',
-            'language block',
-            'model block',
-          ],
-        },
-      ]),
+  {
+    command: 'structured_in',
+    title: 'Define a value',
+    description: 'A structured way of entering data into decipad.',
+    icon: <Value />,
+    enabled: isFlagEnabled('STRUCTURED_INPUT'),
+    extraSearchTerms: ['number', 'decinumber', 'johnisverycool'],
+  },
+
+  {
+    command: 'structured-code-line',
+    title: 'Insert a formula',
+    description:
+      'Use basic calculations to establish relationships between numbers',
+    icon: <FormulaSlash />,
+    enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
+    extraSearchTerms: ['formula', 'value', 'define', 'code', 'calculation'],
+  },
+  {
+    command: 'calculation-block',
+    title: 'Custom formula',
+    description: 'Use advanced formulas to derive insight',
+    icon: <Calculations />,
+    enabled: true,
+    extraSearchTerms: [
+      'deci language',
+      'calculation block',
+      'language block',
+      'model block',
+    ],
+  },
   {
     command: 'table',
     title: 'Table',
@@ -89,9 +65,9 @@ const dataItems = () => [
   },
   {
     command: 'data-view',
-    title: 'Data View',
+    title: 'Data view',
     description: 'Analyze, sort and group data using a table',
-    icon: <TableSlash />,
+    icon: <DataView />,
     enabled: true,
     extraSearchTerms: ['group', 'sort', 'analyze', 'pivot'],
   },
