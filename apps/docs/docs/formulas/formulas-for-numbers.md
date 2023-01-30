@@ -39,7 +39,7 @@ The `round()` formula gives you a rounded version of a number, with the specifie
 
 **Syntax:** `round( Number, Optional Decimal Precision)`
 
-![round formula](./img/Round.png)
+![round formula](./img/ROUND.png)
 
 
 ### Round a number up - roundup() / ceil()
