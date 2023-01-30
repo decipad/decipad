@@ -7,7 +7,13 @@ import {
   StructuredInputElementChildren,
   StructuredVarnameElement,
 } from '@decipad/editor-types';
-import { isElement, nanoid, removeNodes, unwrapNodes } from '@udecode/plate';
+import {
+  insertText,
+  isElement,
+  nanoid,
+  removeNodes,
+  unwrapNodes,
+} from '@udecode/plate';
 import { insertNodes } from '@decipad/editor-utils';
 import { Computer } from '@decipad/computer';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
@@ -61,6 +67,17 @@ export const createNormalizeStructuredInput = (
             },
             { at: [...path, 0] }
           );
+          return true;
+        }
+
+        // Only numbers should be allowed
+        const text = node.children[1].children[0].text.replaceAll(
+          /[^0-9]/g,
+          ''
+        );
+
+        if (text !== node.children[1].children[0].text) {
+          insertText(editor, text, { at: [...path, 1] });
           return true;
         }
 
