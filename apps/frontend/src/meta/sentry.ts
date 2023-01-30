@@ -20,13 +20,13 @@ const analytics = (): AnalyticsBrowser | undefined => {
   return undefined;
 };
 
-let sentryinitialised = false;
+let sentryInitialised = false;
 
 export const initSentry = () => {
-  if (sentryinitialised) {
+  if (sentryInitialised) {
     return;
   }
-  sentryinitialised = true;
+  sentryInitialised = true;
   Sentry.init({
     beforeSend: (event: Sentry.Event) => {
       event.exception?.values?.forEach((error) => {
