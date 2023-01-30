@@ -1,14 +1,14 @@
-import { FC, MouseEvent, ReactNode, useCallback } from 'react';
 import { Result } from '@decipad/computer';
+import { AnyElement } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { AnyElement } from '@decipad/editor-types';
+import { FC, MouseEvent, ReactNode, useCallback } from 'react';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
-import { cssVar } from '../../primitives';
-import { Tooltip } from '../Tooltip/Tooltip';
+import { cssVar, orange50 } from '../../primitives';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { Tooltip } from '../Tooltip/Tooltip';
 
 type MagicNumberProps = {
   readonly tempId?: string;
@@ -116,7 +116,28 @@ export const MagicNumber = ({
       >
         <IntrospectMagicNumber expression={expression} readOnly={readOnly}>
           {hasResult ? (
-            <span css={!readOnly && highlightStyles}>
+            <span
+              css={
+                readOnly
+                  ? css([
+                      highlightStyles,
+                      {
+                        borderRadius: 6,
+                        color: cssVar('magicNumberTextColor'),
+                        borderBottom: `1px dashed ${cssVar(
+                          'magicNumberTextColor'
+                        )}`,
+                        backgroundColor: orange50.rgb,
+                        padding: 2,
+                        '@media print': {
+                          backgroundColor: 'unset',
+                          padding: 0,
+                        },
+                      },
+                    ])
+                  : highlightStyles
+              }
+            >
               <CodeResult
                 tooltip={false}
                 variant="inline"
