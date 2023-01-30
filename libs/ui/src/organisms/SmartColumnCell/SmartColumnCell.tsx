@@ -42,6 +42,7 @@ const inlineResultStyles = css({
 
   backgroundColor: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('borderColor')}`,
+  filter: `drop-shadow(0px 2px 0px ${cssVar('borderColor')})`,
   borderRadius: '8px',
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 });
