@@ -1,6 +1,6 @@
 import { promisify } from 'util';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { DocumentClient } from 'aws-sdk/clients/dynamodb';
+import { DynamoDB } from '@aws-sdk/client-dynamodb';
 import { tables } from '@architect/functions';
 import {
   VersionedDataTables,
@@ -21,11 +21,11 @@ interface ErrorWithCode extends Error {
 }
 
 export function withLock<RecordType extends VersionedTableRecord>(
-  docs: DocumentClient,
+  docs: DynamoDB,
   tableName: string & keyof VersionedDataTables
 ): WithLock<RecordType> {
-  const getDoc = promisify(docs.get.bind(docs));
-  const putDoc = promisify(docs.put.bind(docs));
+  const getDoc = promisify(docs.getItem.bind(docs));
+  const putDoc = promisify(docs.putItem.bind(docs));
 
   return async function _withLock(
     id: string,

@@ -1,4 +1,6 @@
 import { Buffer } from 'buffer';
+import { S3ClientConfig } from '@aws-sdk/client-s3';
+import { EndpointV2 } from '@aws-sdk/types';
 import { defaultEnv, SupportedEnvKey } from './default';
 
 export { defaultEnv };
@@ -94,39 +96,33 @@ function env(name: SupportedEnvKey): string {
   }
 }
 
-const defaultPort = () => (process.env.NODE_ENV === 'production' ? 443 : 80);
-
-const awsEndpoint = (_url: string) => {
+const awsEndpoint = (_url: string): EndpointV2 => {
   let url = _url;
   if (!url.startsWith('http')) {
     url =
       (process.env.NODE_ENV === 'production' ? 'https://' : 'http://') + url;
   }
   const parsed = new URL(url);
-  const href = parsed.href.endsWith('/')
-    ? parsed.href.slice(0, -1)
-    : parsed.href;
-  const port = Number(parsed.port);
   return {
-    host: parsed.host,
-    hostname: parsed.hostname,
-    href,
-    protocol: parsed.protocol,
-    port: Number.isNaN(port) ? defaultPort() : port,
+    url: parsed,
   };
 };
 
-export function s3() {
-  return {
-    endpoint: awsEndpoint(env('DECI_S3_ENDPOINT')),
+type S3Config = S3ClientConfig & {
+  buckets: Record<string, string>;
+};
+
+export const s3 = (): S3Config => ({
+  endpoint: awsEndpoint(env('DECI_S3_ENDPOINT')),
+  credentials: {
     accessKeyId: env('DECI_S3_ACCESS_KEY_ID'),
     secretAccessKey: env('DECI_S3_SECRET_ACCESS_KEY'),
-    buckets: {
-      pads: env('DECI_S3_PADS_BUCKET'),
-      attachments: env('DECI_S3_ATTACHMENTS_BUCKET'),
-    },
-  };
-}
+  },
+  buckets: {
+    pads: env('DECI_S3_PADS_BUCKET'),
+    attachments: env('DECI_S3_ATTACHMENTS_BUCKET'),
+  },
+});
 
 export function monitor() {
   return {

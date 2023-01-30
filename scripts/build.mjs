@@ -73,7 +73,7 @@ async function esBuildOptions(env) {
     target: 'node16',
     platform: 'node',
     format: 'cjs',
-    external: ['aws-sdk', '@vue/compiler-sfc'],
+    external: ['aws-sdk', '@aws-sdk/*', '@vue/compiler-sfc'],
     legalComments: 'none',
     sourcemap: true,
     outdir: 'apps/backend/src',
@@ -93,7 +93,7 @@ console.log('');
 
   if (watch) {
     console.log('Now watching for changes...');
-    const ctx = await esbuild.context({...buildOptions,});
+    const ctx = await esbuild.context({ ...buildOptions });
     await ctx.watch();
   } else {
     // console.log('esbuild options: ', buildOptions);

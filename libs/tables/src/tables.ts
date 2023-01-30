@@ -17,7 +17,7 @@ import {
 import { withLock, WithLockUserFunction } from '@decipad/dynamodb-lock';
 import { unique } from '@decipad/utils';
 import assert from 'assert';
-import { DocumentClient } from 'aws-sdk/clients/dynamodb';
+import { DynamoDB } from '@aws-sdk/client-dynamodb';
 import { timestamp } from './timestamp';
 import { debug } from './debug';
 
@@ -187,7 +187,7 @@ function deleteReplacer<T extends ConcreteRecord>(
 function enhance(
   dataTables: DataTables,
   tableName: TableName,
-  db: DocumentClient,
+  db: DynamoDB,
   services: ArcServices
 ): EnhancedDataTable<any> {
   const table = dataTables[
@@ -220,15 +220,14 @@ function enhance(
     if (uniqueIds.length < 1) {
       return [];
     }
-    const query = {
-      RequestItems: {
-        [realTableName]: { Keys: uniqueIds.map((id) => ({ id })) },
-      },
+    const items: Record<string, { Keys: { id: string }[] }> = {
+      [realTableName]: { Keys: uniqueIds.map((id) => ({ id })) },
     };
-    return db
-      .batchGet(query)
-      .promise()
-      .then((data) => data.Responses?.[realTableName] ?? []);
+    const query: Parameters<typeof db.batchGetItem>[0] = {
+      RequestItems: items,
+    };
+    const resp = await db.batchGetItem(query);
+    return resp.Responses?.[realTableName] ?? [];
   };
 
   return table;
@@ -236,7 +235,7 @@ function enhance(
 
 function withWithVersion(
   dataTables: DataTables,
-  db: DocumentClient,
+  db: DynamoDB,
   tableName: keyof VersionedDataTables
 ): VersionedDataTable<VersionedTableRecord> {
   assert(db, 'need a db');
