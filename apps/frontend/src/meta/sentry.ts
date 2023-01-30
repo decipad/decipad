@@ -8,7 +8,7 @@ import {
   useNavigationType,
 } from 'react-router-dom';
 import { AnalyticsBrowser } from '@segment/analytics-next';
-import { GlobalHandlers } from '@sentry/react';
+import { isSupportedBrowser } from '@decipad/support';
 
 const sentryDsn = process.env.REACT_APP_SENTRY_DSN;
 
@@ -29,6 +29,9 @@ export const initSentry = () => {
   sentryInitialised = true;
   Sentry.init({
     beforeSend: (event: Sentry.Event) => {
+      if (!isSupportedBrowser()) {
+        return null;
+      }
       event.exception?.values?.forEach((error) => {
         analytics()?.track('error', {
           type: error.type,
@@ -51,10 +54,6 @@ export const initSentry = () => {
           createRoutesFromChildren,
           matchRoutes
         ),
-      }),
-      new GlobalHandlers({
-        onerror: false,
-        onunhandledrejection: false,
       }),
     ],
     tracesSampleRate: 0.1,
