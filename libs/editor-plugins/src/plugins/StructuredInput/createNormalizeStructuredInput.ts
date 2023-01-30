@@ -8,6 +8,7 @@ import {
   StructuredVarnameElement,
 } from '@decipad/editor-types';
 import {
+  getNodeString,
   insertText,
   isElement,
   nanoid,
@@ -70,13 +71,12 @@ export const createNormalizeStructuredInput = (
           return true;
         }
 
-        // Only numbers should be allowed
-        const text = node.children[1].children[0].text.replaceAll(
-          /[^0-9]/g,
-          ''
-        );
+        const [, value] = node.children;
 
-        if (text !== node.children[1].children[0].text) {
+        // Only numbers should be allowed
+        const text = getNodeString(value).replaceAll(/[^0-9]/g, '');
+
+        if (text !== getNodeString(value)) {
           insertText(editor, text, { at: [...path, 1] });
           return true;
         }
