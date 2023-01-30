@@ -8,6 +8,7 @@ import {
   useNavigationType,
 } from 'react-router-dom';
 import { AnalyticsBrowser } from '@segment/analytics-next';
+import { GlobalHandlers } from '@sentry/react';
 
 const sentryDsn = process.env.REACT_APP_SENTRY_DSN;
 
@@ -19,7 +20,13 @@ const analytics = (): AnalyticsBrowser | undefined => {
   return undefined;
 };
 
-export const initSentry = () =>
+let sentryinitialised = false;
+
+export const initSentry = () => {
+  if (sentryinitialised) {
+    return;
+  }
+  sentryinitialised = true;
   Sentry.init({
     beforeSend: (event: Sentry.Event) => {
       event.exception?.values?.forEach((error) => {
@@ -45,6 +52,11 @@ export const initSentry = () =>
           matchRoutes
         ),
       }),
+      new GlobalHandlers({
+        onerror: false,
+        onunhandledrejection: false,
+      }),
     ],
     tracesSampleRate: 0.1,
   });
+};
