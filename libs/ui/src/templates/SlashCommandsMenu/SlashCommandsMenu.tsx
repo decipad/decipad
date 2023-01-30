@@ -99,7 +99,7 @@ const groups = () => [
         description: 'Enter a value that others can interact with',
         icon: <Input />,
         enabled: true,
-        extraSearchTerms: ['input', 'number', 'units', 'text'],
+        extraSearchTerms: ['input', 'number', 'units', 'string'],
       },
       {
         command: 'toggle',

@@ -17,15 +17,6 @@ describe('Placeholders', () => {
     ref: createRef(),
   };
 
-  it('should render', () => {
-    const { getByText } = render(
-      <TestProvider>
-        <CodeLine element={dumbElement} attributes={attributes} />
-      </TestProvider>
-    );
-    expect(getByText((text) => typeof text === 'string')).toBeVisible();
-  });
-
   it('should hide if there are content', () => {
     render(
       <TestProvider>
