@@ -10,7 +10,7 @@ import NextAuth, { NextAuthOptions } from 'next-auth';
 import adaptReqRes from './adapt-req-res';
 import { adapter } from './db-adapter';
 import { signInEmail } from './email';
-import { Email } from './providers';
+import { Email, EmailInviteProvider } from './providers';
 
 const {
   // providers: { github: githubConfig }, // uncommment this when enabling Github logins
@@ -21,6 +21,7 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
   const providers = [
     // Github(githubConfig), // uncommment this when enabling Github logins
     Email(),
+    EmailInviteProvider(),
   ];
 
   const callbacks: NextAuthOptions['callbacks'] = {
@@ -37,6 +38,9 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
         }
         return true;
       }
+
+      // console.log('signIn', { user, account });
+
       return false;
     },
 

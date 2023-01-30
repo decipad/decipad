@@ -74,12 +74,13 @@ export async function create(args: ICreateInviteArguments) {
 }
 
 export async function notify(args: INotifyInviteArguments) {
-  console.log('someone invited you to collaborate', args);
+  // console.log('someone invited you to collaborate', args);
 
   const acceptLink = args.isRegistered
     ? args.resourceLink
-    : 'http://deci.example/magic-link?redirect=' +
-      encodeURIComponent(args.resourceLink);
+    : `http://deci.example/magic-link?redirect=${encodeURIComponent(
+        args.resourceLink
+      )}`;
 
   await queues.publish({
     name: 'sendemail',
@@ -93,3 +94,15 @@ export async function notify(args: INotifyInviteArguments) {
     },
   });
 }
+
+// async function generateAuthLink() {
+//   const { urlBase } = appConfig();
+//   const token = nanoid();
+//   const email = '...';
+//   const callbackUrl = '...';
+//   const inviteAcceptLink = `${urlBase}/api/auth/callback/email?token=${token}&email=${email}&callbackUrl=${encodeURIComponent(
+//     callbackUrl
+//   )}`;
+
+//   signInEmail({ user: { email }, account: {} });
+// }
