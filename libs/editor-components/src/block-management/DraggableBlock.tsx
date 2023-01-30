@@ -193,7 +193,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         {
           id: nanoid(),
           type:
-            prevNode?.type === ELEMENT_CODE_LINE
+            prevNode && (prevNode as MyElement).type === ELEMENT_CODE_LINE
               ? ELEMENT_CODE_LINE
               : ELEMENT_PARAGRAPH,
           children: [{ text: '' }],
