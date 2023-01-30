@@ -176,11 +176,8 @@ export class Stack<T> {
       return;
     }
 
-    if (id) {
-      if (this.functionScope || this.temporaryScopes.length) {
-        throw new Error('panic: cannot set id in a non-global scope');
-      }
-
+    if (id && !this.isInGlobalScope && !this.temporaryScopes.length) {
+      // Only set the ID if we're not in a global scope
       this.idMap.set(id, [ns, name]);
     }
 
