@@ -357,7 +357,7 @@ const Workspace: FC = () => {
               toast('Failed to move notebook to workspace.', 'error');
             })
             .then(() => {
-              finalDeleteNotebook({ id }).catch((err) => {
+              deleteNotebook({ id }).catch((err) => {
                 console.error('Failed to delete notebook. Error:', err);
                 toast('Failed to move notebook to workspace.', 'error');
               });
