@@ -6,7 +6,7 @@ import { css } from '@emotion/react';
 import { FC, MouseEvent, ReactNode, useCallback } from 'react';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
-import { cssVar, orange50 } from '../../primitives';
+import { cssVar } from '../../primitives';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { Tooltip } from '../Tooltip/Tooltip';
 
@@ -28,6 +28,7 @@ const wrapperStyles = css({
 
 const highlightStyles = css({
   color: cssVar('magicNumberTextColor'),
+  display: 'inline-block',
   borderBottom: `1px dashed ${cssVar('magicNumberTextColor')}`,
 });
 
@@ -124,13 +125,14 @@ export const MagicNumber = ({
                       {
                         borderRadius: 6,
                         color: cssVar('magicNumberTextColor'),
-                        borderBottom: `1px dashed ${cssVar(
-                          'magicNumberTextColor'
-                        )}`,
-                        backgroundColor: orange50.rgb,
+                        border: '1px solid hsla(0, 0%, 0%, 0.1)',
+                        backgroundColor: cssVar('backgroundColor'),
+                        filter: 'drop-shadow(0px 2px 0px rgba(0, 0, 0, 0.1))',
                         padding: 2,
                         '@media print': {
                           backgroundColor: 'unset',
+                          color: 'unset',
+                          borderBottom: 'unset',
                           padding: 0,
                         },
                       },
