@@ -8,7 +8,6 @@ export const movePad = async (
   { id, workspaceId }: { id: ID; workspaceId: ID },
   context: GraphqlContext
 ): Promise<Pad> => {
-  const resource = `/pads/${id}`;
   const data = await tables();
   const pad = await data.pads.get({ id });
 
@@ -16,12 +15,12 @@ export const movePad = async (
     throw new UserInputError('No such pad');
   }
 
-  if (!pad.isPublic) {
-    await isAuthenticatedAndAuthorized(resource, context, 'READ');
-  }
-
-  const workspaceResource = `/workspaces/${workspaceId}`;
-  await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
+  await isAuthenticatedAndAuthorized(`/pads/${id}`, context, 'WRITE');
+  await isAuthenticatedAndAuthorized(
+    `/workspaces/${workspaceId}`,
+    context,
+    'WRITE'
+  );
 
   pad.workspace_id = workspaceId;
   await data.pads.put(pad);
