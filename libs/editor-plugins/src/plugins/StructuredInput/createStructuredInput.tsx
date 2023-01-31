@@ -4,12 +4,16 @@ import {
   StructuredInputChildren,
 } from '@decipad/editor-components';
 import {
+  ELEMENT_CODE_LINE_V2,
   ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_IN_CHILD,
   MyElement,
   MyPlatePlugin,
 } from '@decipad/editor-types';
-import { insertStructuredInput } from '@decipad/editor-utils';
+import {
+  insertStructuredCodeLineBelow,
+  insertStructuredInput,
+} from '@decipad/editor-utils';
 import {
   getEndPoint,
   getNode,
@@ -92,7 +96,7 @@ export function onStructuredInputKeyDownPlugin(
         const anchor = { ...selection.anchor };
 
         const node = getNode<MyElement>(editor, [anchor.path[0]]);
-        if (!node || node.type !== ELEMENT_STRUCTURED_IN) return false;
+        if (!node) return false;
         const shortcut = getShortcut(event);
         const nodeText = getNodeString(node.children[anchor.path[1]]);
 
@@ -117,7 +121,7 @@ export function onStructuredInputKeyDownPlugin(
           const c = shortcut === 'move-right' ? 1 : -1;
           // Else, we are on the value, and must check if we can move downwards
           const nextNode = getNode<MyElement>(editor, [anchor.path[0] + c]);
-          if (nextNode && nextNode.type === ELEMENT_STRUCTURED_IN) {
+          if (nextNode) {
             anchor.path[0] += c;
             anchor.path[1] = shortcut === 'move-right' ? 0 : 1;
             setSelection(editor, {
@@ -132,14 +136,16 @@ export function onStructuredInputKeyDownPlugin(
           const nextNode = getNode<MyElement>(editor, [
             anchor.path[0] + change,
           ]);
-          if (nextNode && nextNode.type === ELEMENT_STRUCTURED_IN) {
+          if (nextNode) {
             const nextText = getNodeString(nextNode.children[anchor.path[1]]);
             const newRange = {
               offset: getAlignedOffset(
                 anchor.offset,
                 nodeText,
                 nextText,
-                anchor.path[1] === 0 ? 'left' : 'right'
+                anchor.path[1] === 0 || node.type === ELEMENT_CODE_LINE_V2
+                  ? 'left'
+                  : 'right'
               ),
               path: [anchor.path[0] + change, anchor.path[1], 0],
             };
@@ -152,11 +158,21 @@ export function onStructuredInputKeyDownPlugin(
         } else if (shortcut === 'new-element') {
           event.preventDefault();
           event.stopPropagation();
-          insertStructuredInput(
+          if (node.type === ELEMENT_STRUCTURED_IN) {
+            insertStructuredInput(
+              editor,
+              [anchor.path[0]],
+              getAvailableIdentifier
+            );
+            return true;
+          }
+          insertStructuredCodeLineBelow(
             editor,
             [anchor.path[0]],
+            false,
             getAvailableIdentifier
           );
+          return true;
         }
         return false;
       },
