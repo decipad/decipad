@@ -1,5 +1,5 @@
 import { GraphqlContext, ID, Pad } from '@decipad/backendtypes';
-import tables from '@decipad/tables';
+import tables, { allPages } from '@decipad/tables';
 import { UserInputError } from 'apollo-server-lambda';
 import { isAuthenticatedAndAuthorized } from '../authorization';
 
@@ -15,14 +15,33 @@ export const movePad = async (
     throw new UserInputError('No such pad');
   }
 
-  await isAuthenticatedAndAuthorized(`/pads/${id}`, context, 'ADMIN');
-  await isAuthenticatedAndAuthorized(
-    `/workspaces/${workspaceId}`,
-    context,
-    'WRITE'
-  );
+  const padResource = `/pads/${id}`;
+  await isAuthenticatedAndAuthorized(padResource, context, 'ADMIN');
+  const workspaceResource = `/workspaces/${workspaceId}`;
+  await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
 
   pad.workspace_id = workspaceId;
   await data.pads.put(pad);
+
+  const query = {
+    IndexName: 'byResource',
+    KeyConditionExpression: 'resource_uri = :resource',
+    ExpressionAttributeValues: {
+      ':resource': padResource,
+    },
+  };
+
+  const allPermissions = await allPages(data.permissions, query);
+
+  for await (const permission of allPermissions) {
+    if (!permission) {
+      continue;
+    }
+    if (permission.parent_resource_uri !== workspaceResource) {
+      permission.parent_resource_uri = workspaceResource;
+      await data.permissions.put(permission);
+    }
+  }
+
   return pad;
 };
