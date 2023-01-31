@@ -15,7 +15,7 @@ export const movePad = async (
     throw new UserInputError('No such pad');
   }
 
-  await isAuthenticatedAndAuthorized(`/pads/${id}`, context, 'WRITE');
+  await isAuthenticatedAndAuthorized(`/pads/${id}`, context, 'ADMIN');
   await isAuthenticatedAndAuthorized(
     `/workspaces/${workspaceId}`,
     context,
