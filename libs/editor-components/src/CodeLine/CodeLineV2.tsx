@@ -58,7 +58,6 @@ export const CodeLineV2: PlateComponent = ({
 
   const selected = useSelected();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
-  const isEmpty = !codeLineContent.trim() && element.children.length <= 1;
 
   const editor = useTEditorRef();
 
@@ -174,7 +173,6 @@ export const CodeLineV2: PlateComponent = ({
           result={lineResult?.result}
           placeholder={placeholderForCalculationLine()}
           syntaxError={syntaxError}
-          isEmpty={isEmpty}
           onDragStartInlineResult={handleDragStartInlineResult}
           onDragStartCell={handleDragStartCell}
           onClickedResult={isReadOnly ? undefined : onClickedResult}
