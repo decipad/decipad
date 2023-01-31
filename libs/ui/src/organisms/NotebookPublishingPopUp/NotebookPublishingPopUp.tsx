@@ -128,6 +128,7 @@ interface NotebookSharingPopUpProps {
   hasUnpublishedChanges?: boolean;
   isPublished?: boolean;
   onPublish?: () => void;
+  isPublishing?: boolean;
   onRestore?: () => void;
   onUnpublish?: () => void;
 }
@@ -141,6 +142,7 @@ export const NotebookPublishingPopUp = ({
   notebook,
   hasUnpublishedChanges = false,
   isPublished = false,
+  isPublishing = false,
   onPublish = noop,
   // onRestore = noop,
   onUnpublish = noop,
@@ -271,8 +273,12 @@ export const NotebookPublishingPopUp = ({
                       {/* <Button type="secondary" onClick={onRestore}>
                         Restore
                       </Button> */}
-                      <Button type="primaryBrand" onClick={onPublish}>
-                        Publish New Changes
+                      <Button
+                        type="primaryBrand"
+                        onClick={onPublish}
+                        disabled={isPublishing}
+                      >
+                        {isPublishing ? 'Publishing...' : 'Publish New Changes'}
                       </Button>
                     </div>
                   </div>
