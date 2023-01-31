@@ -306,12 +306,11 @@ describe('Normalizing structured inputs', () => {
   });
 
   it('doesnt do anything if structured input only has numbers', () => {
-    const structuredInput = editor.children[1];
-    assertElementType(structuredInput, ELEMENT_STRUCTURED_IN);
-    structuredInput.children[1].children[0].text = '123';
+    assertElementType(editor.children[1], ELEMENT_STRUCTURED_IN);
+    editor.children[1].children[1].children[0].text = '123';
 
     normalizeEditor(editor, { force: true });
-    expect(structuredInput.children[1].children[0].text).toBe('123');
+    expect(editor.children[1].children[1].children[0].text).toBe('123');
   });
 
   it('removes non numeric characters', () => {
@@ -320,5 +319,46 @@ describe('Normalizing structured inputs', () => {
 
     normalizeEditor(editor, { force: true });
     expect(editor.children[1].children[1].children[0].text).toBe('12');
+  });
+
+  it('Allows for negative numbers', () => {
+    assertElementType(editor.children[1], ELEMENT_STRUCTURED_IN);
+    editor.children[1].children[1].children[0].text = '-10';
+
+    normalizeEditor(editor, { force: true });
+    expect(editor.children[1].children[1].children[0].text).toBe('-10');
+  });
+
+  it('Allows for decimal numbers', () => {
+    assertElementType(editor.children[1], ELEMENT_STRUCTURED_IN);
+    editor.children[1].children[1].children[0].text = '-10.2342321';
+
+    normalizeEditor(editor, { force: true });
+    expect(editor.children[1].children[1].children[0].text).toBe('-10.2342321');
+  });
+
+  it('Removes leading dashes', () => {
+    assertElementType(editor.children[1], ELEMENT_STRUCTURED_IN);
+    editor.children[1].children[1].children[0].text = '-----10';
+
+    normalizeEditor(editor, { force: true });
+    expect(editor.children[1].children[1].children[0].text).toBe('-10');
+  });
+
+  it('Removes extra dots', () => {
+    assertElementType(editor.children[1], ELEMENT_STRUCTURED_IN);
+    editor.children[1].children[1].children[0].text = '----10..321';
+
+    normalizeEditor(editor, { force: true });
+    expect(editor.children[1].children[1].children[0].text).toBe('-10.321');
+  });
+
+  it('Formats completely bogus number', () => {
+    assertElementType(editor.children[1], ELEMENT_STRUCTURED_IN);
+    editor.children[1].children[1].children[0].text =
+      '-dsanujdsayu321.sda23.....;./.,2';
+
+    normalizeEditor(editor, { force: true });
+    expect(editor.children[1].children[1].children[0].text).toBe('-321.232');
   });
 });
