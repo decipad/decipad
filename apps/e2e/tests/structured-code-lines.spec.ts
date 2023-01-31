@@ -138,4 +138,33 @@ test.describe('Calculation Blocks v2', () => {
       page.locator('p [data-testid="number-result:555"]')
     ).toBeVisible();
   });
+
+  test('appears as a CodeLineFloat when pressing = in the middle of a line', async () => {
+    await page.locator('[data-slate-editor] p >> nth=-1').click();
+
+    await page.keyboard.type('The tax rate is =');
+    lineNo += 1;
+
+    await expect(page.locator('[data-testid="code-line-float"]')).toBeVisible();
+
+    await page.keyboard.type('30%');
+    await keyPress(page, 'Enter');
+
+    await expect(page.locator('[data-testid="code-line-float"]')).toBeHidden();
+    await expect(
+      page.locator('p [data-testid="number-result:30%"]')
+    ).toBeVisible();
+    await expect(getCodeV2CodeContainers(page).nth(lineNo)).toBeVisible();
+  });
+
+  test('appears as a CodeLineFloat when using the number detector', async () => {
+    await page.locator('[data-slate-editor] p >> nth=-1').click();
+
+    await page.keyboard.type('I love the number 3');
+    await page.locator('[data-testid="activate-potential-formula"]').click();
+
+    await expect(page.locator('[data-testid="code-line-float"]')).toHaveText(
+      /3/
+    );
+  });
 });

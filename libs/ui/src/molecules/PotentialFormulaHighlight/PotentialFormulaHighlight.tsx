@@ -58,8 +58,13 @@ export const PotentialFormulaHighlight = forwardRef<
           open={tooltipOpen}
         >
           <span css={tooltipContentStyles}>
-            <button css={activateStyles}>Click to activate</button> (or use{' '}
-            <kbd css={tabKeyStyles}>TAB</kbd>)
+            <button
+              css={activateStyles}
+              data-testid="activate-potential-formula"
+            >
+              Click to activate
+            </button>{' '}
+            (or use <kbd css={tabKeyStyles}>TAB</kbd>)
           </span>
         </Tooltip>
       </span>
