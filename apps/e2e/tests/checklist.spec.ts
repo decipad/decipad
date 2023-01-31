@@ -24,7 +24,7 @@ test.describe('Starter list', () => {
     await page.waitForSelector('text=👋 Welcome to Decipad!');
     await focusOnBody(page);
     await page.keyboard.type('/');
-    await page.locator('text=Advanced').click();
+    await page.locator('[data-testid=menu-item-calculation-block]').click();
 
     await page.waitForSelector('text=Create your first calculation');
     const goal = await page
