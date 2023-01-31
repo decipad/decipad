@@ -7,6 +7,7 @@ import { FC, MouseEvent, ReactNode, useCallback } from 'react';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
+import { resultBubbleStyles } from '../../styles/results';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { Tooltip } from '../Tooltip/Tooltip';
 
@@ -26,10 +27,13 @@ const wrapperStyles = css({
   cursor: 'pointer',
 });
 
-const highlightStyles = css({
-  color: cssVar('magicNumberTextColor'),
+const highlightStyles = css(resultBubbleStyles, {
   display: 'inline-block',
-  borderBottom: `1px dashed ${cssVar('magicNumberTextColor')}`,
+  color: cssVar('magicNumberTextColor'),
+  padding: 2,
+  '@media print': {
+    color: 'unset',
+  },
 });
 
 interface ExprRefLinkProps {
@@ -117,29 +121,7 @@ export const MagicNumber = ({
       >
         <IntrospectMagicNumber expression={expression} readOnly={readOnly}>
           {hasResult ? (
-            <span
-              css={
-                readOnly
-                  ? css([
-                      highlightStyles,
-                      {
-                        borderRadius: 6,
-                        color: cssVar('magicNumberTextColor'),
-                        border: '1px solid hsla(0, 0%, 0%, 0.1)',
-                        backgroundColor: cssVar('backgroundColor'),
-                        filter: 'drop-shadow(0px 2px 0px rgba(0, 0, 0, 0.1))',
-                        padding: 2,
-                        '@media print': {
-                          backgroundColor: 'unset',
-                          color: 'unset',
-                          borderBottom: 'unset',
-                          padding: 0,
-                        },
-                      },
-                    ])
-                  : highlightStyles
-              }
-            >
+            <span css={highlightStyles}>
               <CodeResult
                 tooltip={false}
                 variant="inline"
