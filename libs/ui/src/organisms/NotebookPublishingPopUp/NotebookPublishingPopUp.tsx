@@ -127,6 +127,7 @@ interface NotebookSharingPopUpProps {
   notebook: { id: string; name: string; snapshots?: { createdAt?: string }[] };
   hasUnpublishedChanges?: boolean;
   isPublished?: boolean;
+  isPublishing?: boolean;
   onPublish?: () => void;
   onRestore?: () => void;
   onUnpublish?: () => void;
@@ -141,8 +142,8 @@ export const NotebookPublishingPopUp = ({
   notebook,
   hasUnpublishedChanges = false,
   isPublished = false,
+  isPublishing = false,
   onPublish = noop,
-  // onRestore = noop,
   onUnpublish = noop,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
@@ -271,8 +272,12 @@ export const NotebookPublishingPopUp = ({
                       {/* <Button type="secondary" onClick={onRestore}>
                         Restore
                       </Button> */}
-                      <Button type="primaryBrand" onClick={onPublish}>
-                        Publish New Changes
+                      <Button
+                        type="primaryBrand"
+                        onClick={onPublish}
+                        disabled={isPublishing}
+                      >
+                        {isPublishing ? 'Publishing...' : 'Publish New Changes'}
                       </Button>
                     </div>
                   </div>
