@@ -66,6 +66,7 @@ test.describe('Structured Inputs', () => {
     await page.locator('[data-testid="menu-item-display"]').click();
 
     await page.locator('[data-testid="result-widget"]').click();
+    await page.waitForSelector('[role="menuitem"]:has-text("AnotherName")');
     await page.locator('[role="menuitem"]:has-text("AnotherName")').click();
 
     await page.waitForSelector(
@@ -77,6 +78,7 @@ test.describe('Structured Inputs', () => {
     ).toBeVisible();
 
     await page.locator('[data-testid="result-widget"]').click();
+    await page.waitForSelector('[role="menuitem"]:has-text("SecondName")');
     await page.locator('[role="menuitem"]:has-text("SecondName")').click();
 
     await expect(
