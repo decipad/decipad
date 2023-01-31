@@ -17,11 +17,7 @@ import {
 import { textify } from '@decipad/parse';
 import { Path } from 'slate';
 import { useMemo } from 'react';
-import {
-  createStructuredCodeLine,
-  insertNodes,
-  requirePathBelowBlock,
-} from '@decipad/editor-utils';
+import { createStructuredCodeLine, insertNodes } from '@decipad/editor-utils';
 
 export const defaultWidgetConversions: { title: string; value: string }[] = [
   { title: 'Input', value: 'expression' },
@@ -54,7 +50,7 @@ export const defaultConvertInto =
 
       removeNodes(editor, { at });
       insertNodes(editor, createStructuredCodeLine({ id, varName, code }), {
-        at: requirePathBelowBlock(editor, at),
+        at,
       });
     }
 
