@@ -63,9 +63,14 @@ test.describe('Structured Inputs', () => {
   test('Expect the results to show up on the editor (using a result widget)', async () => {
     await page.locator('[data-slate-editor] p >> nth=-1').click();
     await page.keyboard.type('/result');
-    await page.locator('[role="menuitem"] >> span >> svg').click();
+    await page.locator('[data-testid="menu-item-display"]').click();
+
     await page.locator('[data-testid="result-widget"]').click();
     await page.locator('[role="menuitem"]:has-text("AnotherName")').click();
+
+    await page.waitForSelector(
+      '[data-testid="result-widget"]:has-text("60 thousand")'
+    );
 
     await expect(
       page.locator('[data-testid="result-widget"]:has-text("60 thousand")')

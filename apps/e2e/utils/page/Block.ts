@@ -127,14 +127,12 @@ export async function createStructuredInputBelow(
 ) {
   await page.click('[data-slate-editor] p >> nth=-1');
 
-  await page.waitForSelector(
-    'p:has-text("Type / for new blocks = to start calculation")'
-  );
-  await page.click(
-    'p:has-text("Type / for new blocks = to start calculation")'
-  );
+  await page
+    .locator('p:has-text("Type / for new blocks = to start calculation")')
+    .click();
+
   await page.keyboard.type('/structured');
-  await page.locator('[role="menuitem"] >> span >> svg').click();
+  await page.locator('[data-testid="menu-item-structured_in"]').click();
   await page.dblclick(
     '[data-slate-editor] [data-testid="codeline-varname"] >> nth=-1'
   );
