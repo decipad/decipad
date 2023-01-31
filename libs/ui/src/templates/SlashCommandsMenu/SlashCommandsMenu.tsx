@@ -145,7 +145,7 @@ const groups = () => [
         command: 'eval',
         title: 'Javascript',
         icon: <CodeBlock />,
-        description: 'Allow users to rungit code',
+        description: 'Allow users to run JavaScript code',
         enabled: isFlagEnabled('UNSAFE_JS_EVAL'),
         extraSearchTerms: ['eval', 'javascript', 'js', 'code', 'python'],
       },

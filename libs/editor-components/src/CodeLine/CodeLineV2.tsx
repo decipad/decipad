@@ -15,7 +15,6 @@ import {
   getAboveNodeSafe,
   insertNodes,
   isStructuredElement,
-  placeholderForCalculationLine,
   useEnsureValidVariableName,
   useNodeText,
 } from '@decipad/editor-utils';
@@ -171,7 +170,6 @@ export const CodeLineV2: PlateComponent = ({
         <CodeLineStructured
           highlight={selected}
           result={lineResult?.result}
-          placeholder={placeholderForCalculationLine()}
           syntaxError={syntaxError}
           onDragStartInlineResult={handleDragStartInlineResult}
           onDragStartCell={handleDragStartCell}

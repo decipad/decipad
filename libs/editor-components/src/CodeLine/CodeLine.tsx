@@ -20,7 +20,7 @@ import {
 import { CodeLine as UICodeLine } from '@decipad/ui';
 import { findNodePath } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { useOnBlurNormalize } from '../hooks';
@@ -129,6 +129,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   }, [focusNumber, closeEditor, element.id]);
 
   const isNameUsed = computer.isInUse$.use(lineId);
+  const [aPlaceholder] = useState(placeholderForCalculationLine());
 
   return (
     <DraggableBlock
@@ -148,7 +149,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         <UICodeLine
           highlight={selected}
           result={lineResult}
-          placeholder={placeholderForCalculationLine()}
+          placeholder={aPlaceholder}
           syntaxError={syntaxError}
           isEmpty={isEmpty}
           onDragStartInlineResult={handleDragStartInlineResult}

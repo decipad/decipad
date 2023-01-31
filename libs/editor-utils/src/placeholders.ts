@@ -1,9 +1,9 @@
 const CLPlaceholders = [
-  'Distance = 60 km/h * Time',
-  'Profit = Revenue - Cost',
+  '60 km/h * Time',
+  'Revenue - Cost',
   '10 minutes per kilometer in miles per hour',
-  'SalaryForThreeMonths = Salary * 3 months',
-  'Expenses = sum(Budget.Costs)',
+  'Salary * 3 months',
+  'sum(Budget.Costs)',
 ];
 
 export const placeholderForCalculationLine = () => {
