@@ -77,12 +77,12 @@ const EditUserModal = lazy(loadEditUserModal);
 loadTopbar().then(loadNotebookList).then(loadSidebar);
 
 const Workspace: FC = () => {
-  const { show, showNewMessage } = useIntercom();
+  const { show, showNewMessages } = useIntercom();
 
   const showFeedback = useCallback(() => {
     show();
-    showNewMessage();
-  }, [show, showNewMessage]);
+    showNewMessages();
+  }, [show, showNewMessages]);
 
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
   const currentWorkspaceRoute = workspaces({}).workspace({

@@ -180,17 +180,21 @@ export const NotebookPublishingPopUp = ({
       {isPublished ? (
         hasUnpublishedChanges ? (
           <Dot top={-5} right={-5}>
-            <Button type="primaryBrand" {...buttonProps}>
+            <Button
+              type="primaryBrand"
+              {...buttonProps}
+              testId="publish-button"
+            >
               Publish
             </Button>
           </Dot>
         ) : (
-          <Button type="secondary" {...buttonProps}>
+          <Button type="secondary" {...buttonProps} testId="publish-button">
             Publish
           </Button>
         )
       ) : (
-        <Button type="primaryBrand" {...buttonProps}>
+        <Button type="primaryBrand" {...buttonProps} testId="publish-button">
           Publish
         </Button>
       )}
@@ -276,6 +280,7 @@ export const NotebookPublishingPopUp = ({
                         type="primaryBrand"
                         onClick={onPublish}
                         disabled={isPublishing}
+                        testId="publish-changes"
                       >
                         {isPublishing ? 'Publishing...' : 'Publish New Changes'}
                       </Button>

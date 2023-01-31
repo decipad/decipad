@@ -28,13 +28,13 @@ export const loadPlayground = () =>
 const Playground = lazy(loadPlayground);
 
 export const App: FC = () => {
-  const { show, showNewMessage } = useIntercom();
+  const { show, showNewMessages } = useIntercom();
   const session = useSession();
 
   const showFeedback = useCallback(() => {
     show();
-    showNewMessage();
-  }, [show, showNewMessage]);
+    showNewMessages();
+  }, [show, showNewMessages]);
 
   return (
     <>
