@@ -39,6 +39,7 @@ export const StructuredInputChildren: PlateComponent = ({
           textAlign: 'end',
           fontSize: p14Medium.fontSize,
         }}
+        data-testid="structured-input-children"
       >
         <BlockLengthSynchronizationReceiver
           syncGroupName="resultColumn"

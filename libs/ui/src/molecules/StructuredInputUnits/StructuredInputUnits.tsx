@@ -72,6 +72,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
               justifyContent: 'space-between',
               alignItems: 'center',
             }}
+            data-testid="structured-input-units-trigger"
           >
             {unit && unit.length > 0 ? (
               typeof unit === 'string' ? (
@@ -106,7 +107,11 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
         <MenuItem icon={<Number />} onSelect={() => onChangeUnit('')}>
           Number
         </MenuItem>
-        <MenuItem icon={<Percentage />} onSelect={() => onChangeUnit('%')}>
+        <MenuItem
+          data-testid="structured-input-unit-percentage"
+          icon={<Percentage />}
+          onSelect={() => onChangeUnit('%')}
+        >
           Percentage
         </MenuItem>
         <MenuList

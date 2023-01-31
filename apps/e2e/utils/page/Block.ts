@@ -120,6 +120,39 @@ export async function createCodeLineV2Below(
   await page.waitForSelector('[data-slate-editor] code >> nth=-1');
 }
 
+export async function createStructuredInputBelow(
+  page: Page,
+  variableName: string,
+  value: string
+) {
+  await page.click('[data-slate-editor] p >> nth=-1');
+
+  await page.waitForSelector(
+    'p:has-text("Type / for new blocks = to start calculation")'
+  );
+  await page.click(
+    'p:has-text("Type / for new blocks = to start calculation")'
+  );
+
+  // Slash command
+  await page.keyboard.type('/structured');
+  await page.locator('[data-testid="menu-item-structured_in"]').click();
+
+  // Waaaait for it
+  await page.waitForSelector('[data-testid="codeline-varname"] >> nth=-1');
+
+  // Rewrite varname
+  await page.locator('[data-testid="codeline-varname"] >> nth=-1').dblclick();
+  await keyPress(page, 'Backspace');
+  await page.keyboard.type(variableName);
+
+  // Rewrite value
+  await page
+    .locator('[data-testid="structured-input-children"] >> nth=-1')
+    .dblclick();
+  await page.keyboard.type(value);
+}
+
 export function getCodeLineBlockLocator(page: Page) {
   return page.locator('//*[@data-slate-editor][//code]') as Locator;
 }
@@ -128,7 +161,7 @@ export function getCodeLines(page: Page) {
   return getCodeLineBlockLocator(page).locator('code');
 }
 
-export function getCodeV2VarNames(page: Page) {
+export function getStructuredVarNames(page: Page) {
   return getCodeLineBlockLocator(page).locator(
     '[data-testid=codeline-varname]'
   );
@@ -150,7 +183,7 @@ export async function getCodeLineContent(page: Page, n: number) {
 }
 
 export function getCodeLineV2VarName(page: Page, n: number) {
-  return getCodeV2VarNames(page).nth(n);
+  return getStructuredVarNames(page).nth(n);
 }
 
 export async function getResult(page: Page, n: number) {

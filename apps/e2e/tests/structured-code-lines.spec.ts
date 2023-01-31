@@ -1,7 +1,7 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 import {
   createCodeLineV2Below,
-  getCodeLineV2VarName,
+  getStructuredVarNames,
   getCodeV2CodeContainers,
   getResult,
   getResults,
@@ -45,7 +45,7 @@ test.describe('Calculation Blocks v2', () => {
         expect.stringMatching(/2/i),
       ]);
 
-      await expect(getCodeLineV2VarName(page, lineNo)).toHaveText(/Name1/);
+      await expect(getStructuredVarNames(page).nth(lineNo)).toHaveText(/Name1/);
     }).toPass();
   });
 
@@ -53,7 +53,7 @@ test.describe('Calculation Blocks v2', () => {
     await createCodeLineV2Below(page, 'Name2', '1 + 1');
     lineNo += 1;
 
-    await expect(getCodeLineV2VarName(page, lineNo)).toHaveText(/Name2/);
+    await expect(getStructuredVarNames(page).nth(lineNo)).toHaveText(/Name2/);
 
     await page.click(
       '[data-slate-editor] [data-testid="codeline-varname"] >> nth=-1'
@@ -63,26 +63,28 @@ test.describe('Calculation Blocks v2', () => {
     await page.keyboard.type('1');
 
     // Not done editing, name is invalid and it's "Name1"
-    await expect(getCodeLineV2VarName(page, lineNo)).toHaveText(/Name1/);
+    await expect(getStructuredVarNames(page).nth(lineNo)).toHaveText(/Name1/);
 
     // Blur the variable name to make it realize the name is bad
     await keyPress(page, 'ArrowDown');
 
-    await expect(getCodeLineV2VarName(page, lineNo)).toHaveText(/Name2/);
+    await expect(getStructuredVarNames(page).nth(lineNo)).toHaveText(/Name2/);
   });
 
   test('Ensures variable name is not empty', async () => {
-    await expect(getCodeLineV2VarName(page, lineNo)).toHaveText(/Name2/);
+    await expect(getStructuredVarNames(page).nth(lineNo)).toHaveText(/Name2/);
 
-    await getCodeLineV2VarName(page, lineNo).dblclick();
+    await getStructuredVarNames(page).nth(lineNo).dblclick();
     await keyPress(page, 'Backspace');
 
-    await expect(getCodeLineV2VarName(page, lineNo)).not.toHaveText(/Name2/);
+    await expect(getStructuredVarNames(page).nth(lineNo)).not.toHaveText(
+      /Name2/
+    );
 
     // Blur it so it auto-fills some name into it
     await keyPress(page, 'ArrowDown');
 
-    await expect(getCodeLineV2VarName(page, lineNo)).toHaveText(/Name2/);
+    await expect(getStructuredVarNames(page).nth(lineNo)).toHaveText(/Name2/);
   });
 
   test('supports smartrefs', async () => {
