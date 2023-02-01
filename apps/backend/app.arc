@@ -20,11 +20,19 @@ any /graphql
 
 get /api/version
 
-post /api/auth/signin/:provider
-get /api/auth/callback/:provider
 get /api/auth/token
-post /api/auth/signout
-get /api/auth/*
+/api/auth
+  method any
+  src src/http/any-api-auth-catchall
+/api/auth/*
+  method any
+  src src/http/any-api-auth-catchall
+/api/auth/signin/:provider
+  method any
+  src src/http/any-api-auth-catchall
+/api/auth/callback/:provider
+  method get
+  src src/http/any-api-auth-catchall
 
 get /api/invites/:inviteid/accept
 get /api/userkeyvalidations/:userkeyvalidationid/validate
