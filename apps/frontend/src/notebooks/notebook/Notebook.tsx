@@ -91,10 +91,19 @@ const Notebook: FC = () => {
 
   const onNotebookTitleChange = useCallback(
     (newName: string) => {
+      const nameTrimmed = newName.trim();
       renameNotebook({
         id: notebookId,
-        name: newName,
+        name: nameTrimmed,
       });
+      // review me: alternatives?
+      window.history.pushState(
+        {},
+        nameTrimmed,
+        notebooks({}).notebook({
+          notebook: { id: notebookId, name: nameTrimmed },
+        }).$
+      );
     },
     [notebookId, renameNotebook]
   );
