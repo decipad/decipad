@@ -83,6 +83,8 @@ export const createStructuredInputPlugin = (
   ],
 });
 
+const ALLOWED_ELEMENTS = new Set([ELEMENT_STRUCTURED_IN, ELEMENT_CODE_LINE_V2]);
+
 export function onStructuredInputKeyDownPlugin(
   getAvailableIdentifier: Computer['getAvailableIdentifier']
 ) {
@@ -96,7 +98,7 @@ export function onStructuredInputKeyDownPlugin(
         const anchor = { ...selection.anchor };
 
         const node = getNode<MyElement>(editor, [anchor.path[0]]);
-        if (!node) return false;
+        if (!node || !ALLOWED_ELEMENTS.has(node.type)) return false;
         const shortcut = getShortcut(event);
         const nodeText = getNodeString(node.children[anchor.path[1]]);
 
