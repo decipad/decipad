@@ -176,7 +176,7 @@ export class Stack<T> {
       return;
     }
 
-    if (id && !this.isInGlobalScope && !this.temporaryScopes.length) {
+    if (id && this.isInGlobalScope && !this.temporaryScopes.length) {
       // Only set the ID if we're not in a global scope
       this.idMap.set(id, [ns, name]);
     }
