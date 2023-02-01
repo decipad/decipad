@@ -298,7 +298,7 @@
     "@types/mkdirp": "1.0.2",
     "@types/moo": "0.5.5",
     "@types/nearley": "2.11.2",
-    "@types/node": "16.11.7",
+    "@types/node": "16.11.68",
     "@types/oauth": "0.9.1",
     "@types/pluralize": "0.0.29",
     "@types/ramda": "0.28.15",

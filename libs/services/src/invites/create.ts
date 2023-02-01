@@ -4,6 +4,7 @@ import { queues } from '@architect/functions';
 import tables from '@decipad/tables';
 import { auth as authConfig, app as appConfig } from '@decipad/config';
 import timestamp from '../utils/timestamp';
+import { createVerifier } from '../authentication';
 
 export interface INotifyInviteArguments {
   user: User;
@@ -53,13 +54,6 @@ export async function create(args: ICreateInviteArguments) {
 
   const inviteAcceptLink = `${urlBase}/api/invites/${newInvite.id}/accept`;
 
-  const isLocal = urlBase === 'http://localhost:3000';
-
-  if (isLocal) {
-    // eslint-disable-next-line no-console
-    console.info('Invite link:', inviteAcceptLink);
-  }
-
   await queues.publish({
     name: 'sendemail',
     payload: {
@@ -74,13 +68,9 @@ export async function create(args: ICreateInviteArguments) {
 }
 
 export async function notify(args: INotifyInviteArguments) {
-  // console.log('someone invited you to collaborate', args);
-
   const acceptLink = args.isRegistered
     ? args.resourceLink
-    : `http://deci.example/magic-link?redirect=${encodeURIComponent(
-        args.resourceLink
-      )}`;
+    : await generateAuthLink(args);
 
   await queues.publish({
     name: 'sendemail',
@@ -95,14 +85,20 @@ export async function notify(args: INotifyInviteArguments) {
   });
 }
 
-// async function generateAuthLink() {
-//   const { urlBase } = appConfig();
-//   const token = nanoid();
-//   const email = '...';
-//   const callbackUrl = '...';
-//   const inviteAcceptLink = `${urlBase}/api/auth/callback/email?token=${token}&email=${email}&callbackUrl=${encodeURIComponent(
-//     callbackUrl
-//   )}`;
+async function generateAuthLink(args: INotifyInviteArguments) {
+  const { jwt: jwtConfig, inviteExpirationSeconds } = authConfig();
+  const { urlBase } = appConfig();
 
-//   signInEmail({ user: { email }, account: {} });
-// }
+  const verifier = createVerifier({
+    secret: jwtConfig.secret,
+    baseUrl: urlBase,
+  });
+
+  const { loginLink } = await verifier.createStandaloneVerificationToken({
+    email: args.email,
+    resourceLink: args.resourceLink,
+    expirationSeconds: inviteExpirationSeconds,
+  });
+
+  return loginLink;
+}
