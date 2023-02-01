@@ -123,6 +123,7 @@
     "apollo-server-lambda": "3.11.1",
     "aws-lambda": "1.0.7",
     "aws-sdk": "2.1227.0",
+    "bowser": "^2.11.0",
     "buffer": "6.0.3",
     "caniuse-lite": "1.0.30001414",
     "canvas-confetti": "^1.6.0",
@@ -177,7 +178,7 @@
     "raw-body": "2.5.1",
     "react": "18.2.0",
     "react-copy-to-clipboard": "5.1.0",
-    "react-datepicker": "4.9.0",
+    "react-datepicker": "4.10.0",
     "react-dnd": "16.0.1",
     "react-dnd-html5-backend": "16.0.1",
     "react-dnd-preview": "8.0.0",
@@ -192,7 +193,7 @@
     "react-simple-code-editor": "0.13.1",
     "react-titled": "2.0.0",
     "react-toast-notifications": "2.5.1",
-    "react-use-intercom": "^2.1.0",
+    "react-use-intercom": "^3.0.0",
     "react-vega": "7.6.0",
     "remark-parse": "9.0.0",
     "run-parallel-limit": "1.1.0",
@@ -203,7 +204,7 @@
     "slate": "0.88.1",
     "slate-history": "0.86.0",
     "slate-hyperscript": "0.77.0",
-    "slate-react": "0.88.0",
+    "slate-react": "0.89.0",
     "slug": "8.2.2",
     "storybook-dark-mode": "2.0.4",
     "stream-browserify": "3.0.0",
@@ -301,8 +302,8 @@
     "@types/slug": "5.0.3",
     "@types/use-sync-external-store": "0.0.3",
     "@types/webpack": "5.28.0",
-    "@typescript-eslint/eslint-plugin": "5.49.0",
-    "@typescript-eslint/parser": "5.49.0",
+    "@typescript-eslint/eslint-plugin": "5.50.0",
+    "@typescript-eslint/parser": "5.50.0",
     "apollo-server-plugin-base": "3.7.1",
     "ascii-table": "^0.0.9",
     "babel-eslint": "10.1.0",
@@ -365,6 +366,6 @@
     "@types/react": "18.0.21",
     "react-dnd": "16.0.1",
     "react-dnd-html5-backend": "16.0.1",
-    "@typescript-eslint/eslint-plugin": "5.49.0"
+    "@typescript-eslint/eslint-plugin": "5.50.0"
   }
 }
