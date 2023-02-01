@@ -13,7 +13,7 @@ export async function createInputBelow(
 
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
-  await page.click('text=InputInputA value that others can interact with');
+  await page.click('[data-testid="menu-item-input"]');
 
   await (await page.waitForSelector('text=/Input[0-9]+/ >> nth=-1')).dblclick();
   await keyPress(page, 'Backspace');
@@ -21,6 +21,7 @@ export async function createInputBelow(
   await page.keyboard.type(identifier);
 
   await page.click('div [data-testid="input-widget-name"]');
+  await keyPress(page, 'ArrowDown');
   await keyPress(page, 'ArrowDown');
   // erase 100$, then focus goes to title, we come back down
   await keyPress(page, 'End');
@@ -118,6 +119,30 @@ export async function createCodeLineV2Below(
   await page.keyboard.type(decilang);
 
   await page.waitForSelector('[data-slate-editor] code >> nth=-1');
+}
+
+export async function createStructuredInputBelow(
+  page: Page,
+  variableName: string,
+  value: string
+) {
+  await page.click('[data-slate-editor] p >> nth=-1');
+
+  await page
+    .locator('p:has-text("Type / for new blocks = to start calculation")')
+    .click();
+
+  await page.keyboard.type('/structured');
+  await page.locator('[data-testid="menu-item-structured_in"]').click();
+  await page.dblclick(
+    '[data-slate-editor] [data-testid="codeline-varname"] >> nth=-1'
+  );
+  await page.keyboard.type(variableName);
+  await page.keyboard.press('ArrowRight');
+  await page.dblclick(
+    '[data-slate-editor] [data-testid="structured-input-value"] >> nth=-1'
+  );
+  await page.keyboard.type(value);
 }
 
 export function getCodeLineBlockLocator(page: Page) {
