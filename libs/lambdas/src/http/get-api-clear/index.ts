@@ -8,6 +8,6 @@ export const handler = handle(async (): Promise<HttpResponse> => {
       'Clear-Site-Data': '"cache", "cookies", "storage", "executionContexts"',
       'Content-Type': 'text/html',
     },
-    body: '<p>Cache cleared.</p><p><a href="/">Click here to continue</a></p>',
+    body: '<p>Cache, cookies, storage and execution contexts cleared.</p><p><a href="/">Click here to continue</a></p>',
   };
 });
