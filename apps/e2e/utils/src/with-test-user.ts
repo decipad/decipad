@@ -1,6 +1,6 @@
 import { app, auth } from '@decipad/config';
 import { BrowserContext, Page } from 'playwright';
-import { randomEmail, Timeouts } from '.';
+import { randomEmail } from '.';
 
 interface WithTestUserProps {
   context: BrowserContext;
@@ -23,8 +23,7 @@ export async function withTestUser({
     auth().testUserSecret
   }?email=${encodeURIComponent(email)}`;
   await page.goto(loginUrl);
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.redirect);
+  await page.waitForURL(/\/w\//);
 
   return { email };
 }
