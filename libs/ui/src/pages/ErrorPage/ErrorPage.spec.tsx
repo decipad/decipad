@@ -5,13 +5,15 @@ import { ErrorPage } from './ErrorPage';
 const props: ComponentProps<typeof ErrorPage> = { Heading: 'h1' };
 
 it('changes the back link if the user is authenticated', () => {
-  const { getByRole, rerender } = render(
+  const { getByTestId, rerender } = render(
     <ErrorPage {...props} authenticated={false} />
   );
-  const unauthenticatedBackLink = getByRole('link').getAttribute('href');
+  const unauthenticatedBackLink =
+    getByTestId('errorPageBacklink').getAttribute('href');
 
   rerender(<ErrorPage {...props} authenticated />);
-  const authenticatedBackLink = getByRole('link').getAttribute('href');
+  const authenticatedBackLink =
+    getByTestId('errorPageBacklink').getAttribute('href');
 
   expect(authenticatedBackLink).not.toEqual(unauthenticatedBackLink);
 });

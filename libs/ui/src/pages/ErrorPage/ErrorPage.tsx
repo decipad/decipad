@@ -121,7 +121,7 @@ export const ErrorPage = ({
           )}
         </>
       )}
-      <div css={buttonStyles}>
+      <div css={buttonStyles} data-testid="errorPageBacklink">
         <Button
           type="primaryBrand"
           size="extraLarge"
@@ -135,7 +135,7 @@ export const ErrorPage = ({
           size="extraLarge"
           href={'mailto:support@decipad.com'}
         >
-          Contact Support
+          Contact support
         </Button>
       </div>
     </main>
