@@ -254,19 +254,19 @@
   dependencies:
     xss "^1.0.8"
 
-"@architect/architect@10.9.1":
-  version "10.9.1"
-  resolved "https://registry.yarnpkg.com/@architect/architect/-/architect-10.9.1.tgz#b75c078b124c710d9e738ca6f935966b1af5e101"
-  integrity sha512-SVwoIWD+0bZyz9mUVyiAxMFOhF01c5t4UAW39habkV/iPUmec01AtK6S3AABDEV/KGSMI3oxPLCyq0hnwf1+iA==
+"@architect/architect@10.10.0":
+  version "10.10.0"
+  resolved "https://registry.yarnpkg.com/@architect/architect/-/architect-10.10.0.tgz#48db0e1848b94cbfbc007c8c37b29ebcee337c3a"
+  integrity sha512-PywBzYj2hd/UXrlxJ7qsdO/OZNwfrQMZfZ9igFSuE49sEA/IjYZ8m29iWu25cj1wm2o+xVfx6amJ8fpoyERuYQ==
   dependencies:
     "@architect/create" "4.1.4"
-    "@architect/deploy" "4.2.11"
+    "@architect/deploy" "4.3.0"
     "@architect/destroy" "3.0.9"
     "@architect/env" "3.0.8"
     "@architect/hydrate" "3.1.10"
-    "@architect/inventory" "~3.4.0"
+    "@architect/inventory" "~3.4.1"
     "@architect/logs" "4.0.6"
-    "@architect/sandbox" "5.4.2"
+    "@architect/sandbox" "5.5.0"
     "@architect/utils" "~3.1.2"
     "@aws-sdk/client-apigatewaymanagementapi" "3.188.0"
     "@aws-sdk/client-dynamodb" "3.188.0"
@@ -289,17 +289,12 @@
   resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-4.0.0.tgz#c1eda5708447472ad0c32d4868812508d8197331"
   integrity sha512-+nsSVPT1+rEJN625UKuX63h3bfJQ/ZyWaeOTwe2dw9Lft0FeNXB/r+SQUw+GZkOQT1KzhHTkMATgPGqQQOhPVw==
 
-"@architect/asap@~5.0.2":
-  version "5.0.2"
-  resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-5.0.2.tgz#476016458a604ac4ebe03617c47dab62566ce7f2"
-  integrity sha512-Ma4CdHNjH+W6p4xGl5Vu/HFwTVAtj9FVqGeUqIRAVYrOgCuvmcVHntW43ZcEJzjo4b3kFlrPPvqE6nzH7EVZlA==
-
 "@architect/asap@~5.1.0", "@architect/asap@~5.1.1":
   version "5.1.1"
   resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-5.1.1.tgz#e6f48cad399858730bb21904abf82b63993ae827"
   integrity sha512-62ShtlCh28+a8fBP0pvnxlqhsYbBJW24h/IIwmY0f/yDQuG4qhonbZyYEwdJDQENbi9bCU1m5HQbsiyGU1JKZw==
 
-"@architect/create@4.1.4", "@architect/create@~4.1.2", "@architect/create@~4.1.4":
+"@architect/create@4.1.4", "@architect/create@~4.1.4":
   version "4.1.4"
   resolved "https://registry.yarnpkg.com/@architect/create/-/create-4.1.4.tgz#a59488404815722ea4bb6ef5e9b50aba74970eaf"
   integrity sha512-K/OWk7/4GOqVeyOF724uBBbXYD87tLCIaKZIT7GDkoHW3rzcsJ4ng7vbBlNuXvG89x1qnRJT3Zjbq/OEt66UwA==
@@ -309,29 +304,6 @@
     chalk "4.1.2"
     lambda-runtimes "~1.1.3"
     minimist "~1.2.7"
-
-"@architect/deploy@4.2.11":
-  version "4.2.11"
-  resolved "https://registry.yarnpkg.com/@architect/deploy/-/deploy-4.2.11.tgz#b9fc01a3fbb34553d2dc1dbbd6d1e2bdb91b9c2f"
-  integrity sha512-Zvf+w9RKBG2euXLy7u3oYz6ZKpl1uEko3q12khW81DqeL+Li2oCdTmfUiqHT4NIzdnECFxBIVcEO7+KbhG8XzA==
-  dependencies:
-    "@architect/create" "~4.1.4"
-    "@architect/hydrate" "~3.1.10"
-    "@architect/inventory" "~3.4.0"
-    "@architect/package" "~8.4.0"
-    "@architect/utils" "~3.1.2"
-    chalk "4.1.2"
-    fs-extra "~11.1.0"
-    get-folder-size "2.0.1"
-    glob "~8.1.0"
-    mime-types "~2.1.35"
-    minimist "~1.2.7"
-    path-sort "~0.1.0"
-    run-parallel "~1.2.0"
-    run-series "~1.1.9"
-    run-waterfall "~1.1.7"
-    zip-dir "~2.0.0"
-    zipit "~2.0.0"
 
 "@architect/deploy@4.3.0":
   version "4.3.0"
@@ -420,7 +392,7 @@
     run-waterfall "^1.1.7"
     uid-safe "^2.1.5"
 
-"@architect/hydrate@3.1.10", "@architect/hydrate@~3.1.10", "@architect/hydrate@~3.1.4":
+"@architect/hydrate@3.1.10", "@architect/hydrate@~3.1.10":
   version "3.1.10"
   resolved "https://registry.yarnpkg.com/@architect/hydrate/-/hydrate-3.1.10.tgz#c60c06ff7896204405eda9c09827020b2f739e87"
   integrity sha512-16ZvsBl6r+lTe8tPxmPC09H5Yfl6NNRsKIwp4QvoX9WcvvX8yRBirMmn9T8DQEmO0hDQ9qX04jmZBVDKcM7b4w==
@@ -436,7 +408,7 @@
     run-series "~1.1.9"
     symlink-or-copy "~1.3.1"
 
-"@architect/inventory@3.4.0", "@architect/inventory@~3.4.0":
+"@architect/inventory@3.4.0":
   version "3.4.0"
   resolved "https://registry.yarnpkg.com/@architect/inventory/-/inventory-3.4.0.tgz#3a5280906cbbc4bfe727a885a25cfeb4cc7c2582"
   integrity sha512-xmJ6AsbicMGWDH0t865ixmw4QpWTV6hCau/yUaHD2q4twg6FONGAGdPZvPZDNfVw/BmoC00L9ke0kNF2u7W/iA==
@@ -456,12 +428,22 @@
     "@architect/parser" "~5.0.0"
     "@architect/utils" "~3.0.2"
 
-"@architect/inventory@~3.3.0", "@architect/inventory@~3.3.2":
+"@architect/inventory@~3.3.0":
   version "3.3.4"
   resolved "https://registry.yarnpkg.com/@architect/inventory/-/inventory-3.3.4.tgz#ffa090de3631c838ff57184e6e95ad6971e9df7c"
   integrity sha512-wFzMG1XH/3SxwUiAbYi1VBLWs8SoFL1bwJXmM/thDTV8Wzd2/tMvHFJ7Cax4KzPyvcd8Ukt2YkQaa8OxTG2lvg==
   dependencies:
     "@architect/asap" "~5.1.0"
+    "@architect/parser" "~6.0.2"
+    "@architect/utils" "~3.1.2"
+    lambda-runtimes "~1.1.3"
+
+"@architect/inventory@~3.4.0", "@architect/inventory@~3.4.1":
+  version "3.4.1"
+  resolved "https://registry.yarnpkg.com/@architect/inventory/-/inventory-3.4.1.tgz#8f23c91d80196c40333920ecd6a505bd92a65166"
+  integrity sha512-zzWZyxUAKcYJBWh+fr6NLCLqp0ZGcFTbbfqvxMLb2wb2BTMtS7+VVGQhWHXpBpecnKZT6Uh/yxLItR9mguFGCw==
+  dependencies:
+    "@architect/asap" "~5.1.1"
     "@architect/parser" "~6.0.2"
     "@architect/utils" "~3.1.2"
     lambda-runtimes "~1.1.3"
@@ -498,16 +480,23 @@
   resolved "https://registry.yarnpkg.com/@architect/parser/-/parser-6.0.2.tgz#f75f667ab1dfc49503f0816fbcacfcecb463b394"
   integrity sha512-VYTOP9MkQG5gTCnrnhHmD7290ozNWTtU7kZ/exGvrHA8VikWTHdbhR2vBHvINoebR/VmFG+r7btYjeN87wxYDA==
 
-"@architect/sandbox@5.4.0":
-  version "5.4.0"
-  resolved "https://registry.yarnpkg.com/@architect/sandbox/-/sandbox-5.4.0.tgz#0e1ffad94893068080a0fbb42cdef7a5e97b0744"
-  integrity sha512-cUkggmjGd68fiw6NVLo2V/t1dZUM8niy7SpKv3v7crkum01FDpchj8mDjb0AjelsdNKu9Mha5s4CU8FEYYTV5w==
+"@architect/sandbox@5.4.2":
+  version "5.4.2"
+  resolved "https://registry.yarnpkg.com/@architect/sandbox/-/sandbox-5.4.2.tgz#440a0f176c04d30a5a886653ecbfac6f1974f307"
+  integrity sha512-TloKLMspKj2ucXMq2cYxclgIGapnYMJqvSgkY/1LhexI7rROyw8ZvCh8cmM0xM/+AlJtIJoBKZFCoTySV92J7w==
   dependencies:
-    "@architect/asap" "~5.0.2"
-    "@architect/create" "~4.1.2"
-    "@architect/hydrate" "~3.1.4"
-    "@architect/inventory" "~3.3.2"
+    "@architect/asap" "~5.1.1"
+    "@architect/create" "~4.1.4"
+    "@architect/hydrate" "~3.1.10"
+    "@architect/inventory" "~3.4.0"
     "@architect/utils" "~3.1.2"
+    "@aws-sdk/client-apigatewaymanagementapi" "3.188.0"
+    "@aws-sdk/client-dynamodb" "3.188.0"
+    "@aws-sdk/client-s3" "3.188.0"
+    "@aws-sdk/client-sns" "3.188.0"
+    "@aws-sdk/client-sqs" "3.188.0"
+    "@aws-sdk/client-ssm" "3.188.0"
+    "@aws-sdk/lib-dynamodb" "3.188.0"
     "@begin/hashid" "~1.0.0"
     aws-sdk "2.1055.0"
     chalk "4.1.2"
@@ -515,9 +504,9 @@
     depstatus "~1.1.1"
     dynalite "~3.2.2"
     finalhandler "~1.2.0"
-    glob "~8.0.3"
+    glob "~8.1.0"
     http-proxy "~1.18.1"
-    lambda-runtimes "~1.1.2"
+    lambda-runtimes "~1.1.3"
     minimist "~1.2.7"
     router "~1.3.7"
     run-parallel "~1.2.0"
@@ -526,12 +515,12 @@
     server-destroy "~1.0.1"
     tree-kill "~1.2.2"
     update-notifier-cjs "~5.1.6"
-    ws "~8.11.0"
+    ws "~8.12.0"
 
-"@architect/sandbox@5.4.2":
-  version "5.4.2"
-  resolved "https://registry.yarnpkg.com/@architect/sandbox/-/sandbox-5.4.2.tgz#440a0f176c04d30a5a886653ecbfac6f1974f307"
-  integrity sha512-TloKLMspKj2ucXMq2cYxclgIGapnYMJqvSgkY/1LhexI7rROyw8ZvCh8cmM0xM/+AlJtIJoBKZFCoTySV92J7w==
+"@architect/sandbox@5.5.0":
+  version "5.5.0"
+  resolved "https://registry.yarnpkg.com/@architect/sandbox/-/sandbox-5.5.0.tgz#a7e9b616c337680670a0e6a0b640f90e2d4e7d98"
+  integrity sha512-i+dXVqJRZeZVJ1yihHbC2xSV0hFCHcbnti8lyLCyB7AJ2odcPBph+ySGZtBQN3pQqA5Q1fLVUPMB3nGLas2pjQ==
   dependencies:
     "@architect/asap" "~5.1.1"
     "@architect/create" "~4.1.4"
@@ -6643,15 +6632,15 @@
     dset "^3.1.1"
     tiny-hashes "^1.0.1"
 
-"@sentry/browser@7.34.0":
-  version "7.34.0"
-  resolved "https://registry.yarnpkg.com/@sentry/browser/-/browser-7.34.0.tgz#6a521c5d95d535e6e89cf4eae85153f90c37d17a"
-  integrity sha512-5Jmjj0DLxx+31o12T+VH4U+gO7wz3L+ftjuTxcQaC8GeFVe5qCyXZoDmWKNV9NEyREiZ3azV62bJc5wojZrIIg==
+"@sentry/browser@7.35.0":
+  version "7.35.0"
+  resolved "https://registry.yarnpkg.com/@sentry/browser/-/browser-7.35.0.tgz#fdc5f25706acfb49c2635e2cad9eccf997991e15"
+  integrity sha512-2uoBNVsO26aa+Ln9h0K2MklDg6OAt4S0upZcYF9EoPf3ryUNmv0GCX8MG0kQ7+WQfO/jrlKv9zJggyYWGutSZQ==
   dependencies:
-    "@sentry/core" "7.34.0"
-    "@sentry/replay" "7.34.0"
-    "@sentry/types" "7.34.0"
-    "@sentry/utils" "7.34.0"
+    "@sentry/core" "7.35.0"
+    "@sentry/replay" "7.35.0"
+    "@sentry/types" "7.35.0"
+    "@sentry/utils" "7.35.0"
     tslib "^1.9.3"
 
 "@sentry/cli@^1.74.6":
@@ -6667,82 +6656,82 @@
     proxy-from-env "^1.1.0"
     which "^2.0.2"
 
-"@sentry/core@7.34.0":
-  version "7.34.0"
-  resolved "https://registry.yarnpkg.com/@sentry/core/-/core-7.34.0.tgz#bfda8d386cf7343200aa9fb7a7a26e99b839fc0c"
-  integrity sha512-J1oxsYZX1N0tkEcaHt/uuDqk6zOnaivyampp+EvBsUMCdemjg7rwKvawlRB0ZtBEQu3HAhi8zecm03mlpWfCDw==
+"@sentry/core@7.35.0":
+  version "7.35.0"
+  resolved "https://registry.yarnpkg.com/@sentry/core/-/core-7.35.0.tgz#2d6d3ebb3224bd3a1321da3afa4a7e2900b9bb1a"
+  integrity sha512-j+UJaWDUyLCWOTKMrDFivy/rH5QuSvPK9TsOmYOIFctSKfp+e9Ap0cPRPXNObwim2YTpN4wpl7TqDGDANTKhuQ==
   dependencies:
-    "@sentry/types" "7.34.0"
-    "@sentry/utils" "7.34.0"
+    "@sentry/types" "7.35.0"
+    "@sentry/utils" "7.35.0"
     tslib "^1.9.3"
 
-"@sentry/node@7.34.0":
-  version "7.34.0"
-  resolved "https://registry.yarnpkg.com/@sentry/node/-/node-7.34.0.tgz#acf51e40b1ecbd91d7bf2df55c47ae1b30c39b40"
-  integrity sha512-VM4XeydRdgeaNTRe8kwqYg2oNPddVyY74PlCFEFnPEN1NccycNuwiFno68kNrApeqxxLlTTmzkJy0BWo16x2Yg==
+"@sentry/node@7.35.0":
+  version "7.35.0"
+  resolved "https://registry.yarnpkg.com/@sentry/node/-/node-7.35.0.tgz#5ba48d4c4271c0304f65f0a94d429bfea49e01c2"
+  integrity sha512-uenomjlwSk1zX4gyNV6DdJFQXgDzzdLUcTCFWoO2D3sDqCGiJO6fmRXX+kVVanYcRXfKg14ko5uelfCj6pq9BQ==
   dependencies:
-    "@sentry/core" "7.34.0"
-    "@sentry/types" "7.34.0"
-    "@sentry/utils" "7.34.0"
+    "@sentry/core" "7.35.0"
+    "@sentry/types" "7.35.0"
+    "@sentry/utils" "7.35.0"
     cookie "^0.4.1"
     https-proxy-agent "^5.0.0"
     lru_map "^0.3.3"
     tslib "^1.9.3"
 
-"@sentry/react@7.34.0":
-  version "7.34.0"
-  resolved "https://registry.yarnpkg.com/@sentry/react/-/react-7.34.0.tgz#8d69d3957736fe2692cd5547ad2d2f6f307e5590"
-  integrity sha512-vdonnZK9R8xyEBDaXNofHyoqy9biNRvlKrQXZp4x8WlYcBCwbU46qxZlSVsxa89pm7yUYS+KHq8cYL801+weqg==
+"@sentry/react@7.35.0":
+  version "7.35.0"
+  resolved "https://registry.yarnpkg.com/@sentry/react/-/react-7.35.0.tgz#88710500ab47af582e648df28c35207cb651ced1"
+  integrity sha512-iyLCc1ahiccuiH5/GtkymSiYLDZxPZuvx3sAMf0lKBPyzJL2LONj8fxoDKjQrymPe3rtiIFRUtJ0CyHgJy8m/w==
   dependencies:
-    "@sentry/browser" "7.34.0"
-    "@sentry/types" "7.34.0"
-    "@sentry/utils" "7.34.0"
+    "@sentry/browser" "7.35.0"
+    "@sentry/types" "7.35.0"
+    "@sentry/utils" "7.35.0"
     hoist-non-react-statics "^3.3.2"
     tslib "^1.9.3"
 
-"@sentry/replay@7.34.0":
-  version "7.34.0"
-  resolved "https://registry.yarnpkg.com/@sentry/replay/-/replay-7.34.0.tgz#66d63b1e04d7e8068cac0c623a607f470d000751"
-  integrity sha512-4L4YZfWt8mcVNcI99RxHORPb308URI1R9xsFj97fagk0ATjexLKr5QCA2ApnKaSn8Q0q1Zdzd4XmFtW9anU45Q==
+"@sentry/replay@7.35.0":
+  version "7.35.0"
+  resolved "https://registry.yarnpkg.com/@sentry/replay/-/replay-7.35.0.tgz#7f55e86a662a0e35a323152895185cd0527b3bcd"
+  integrity sha512-msD76vT4yc5JvxcCVk21YkH8BP9unJ6xRmtCyaCHi7bDsfdu7RcQD+jIAOyS0534uHQLn6BZ2wAW8O4mpTk+7g==
   dependencies:
-    "@sentry/core" "7.34.0"
-    "@sentry/types" "7.34.0"
-    "@sentry/utils" "7.34.0"
+    "@sentry/core" "7.35.0"
+    "@sentry/types" "7.35.0"
+    "@sentry/utils" "7.35.0"
 
-"@sentry/serverless@7.34.0":
-  version "7.34.0"
-  resolved "https://registry.yarnpkg.com/@sentry/serverless/-/serverless-7.34.0.tgz#892bad6dcba4c6eb82de12b4a04cf7cbc8ed821a"
-  integrity sha512-i7Y/Q0b2iyiNkQu6YO1uOdZRfZyuDEOtpDImhJm8JKEjmv3aoEUlJJlqDow5kRtr0BVJTwnrP1kGs/VxtL5avw==
+"@sentry/serverless@7.35.0":
+  version "7.35.0"
+  resolved "https://registry.yarnpkg.com/@sentry/serverless/-/serverless-7.35.0.tgz#274ad8d3b1a9320b1555e0fb931325d8caa58b37"
+  integrity sha512-BNLdYhwUOj11VbX4wOG1F66SDV1wJbN7HzwxpOBuVAsmhfK2eoGK47S0UdgAm5Ya9Fp93OfNZMcBYlt2EA6Bvw==
   dependencies:
-    "@sentry/node" "7.34.0"
-    "@sentry/tracing" "7.34.0"
-    "@sentry/types" "7.34.0"
-    "@sentry/utils" "7.34.0"
+    "@sentry/node" "7.35.0"
+    "@sentry/tracing" "7.35.0"
+    "@sentry/types" "7.35.0"
+    "@sentry/utils" "7.35.0"
     "@types/aws-lambda" "^8.10.62"
     "@types/express" "^4.17.14"
     tslib "^1.9.3"
 
-"@sentry/tracing@7.34.0":
-  version "7.34.0"
-  resolved "https://registry.yarnpkg.com/@sentry/tracing/-/tracing-7.34.0.tgz#bc084389cad4f1e8520311ac195b070eced72b40"
-  integrity sha512-JtfSWBfcWslfIujcpGEPF5oOiAOCd5shMoWYrdTvCfruHhYjp4w5kv/ndkvq2EpFkcQYhdmtQEytXEO8IJIqRw==
+"@sentry/tracing@7.35.0":
+  version "7.35.0"
+  resolved "https://registry.yarnpkg.com/@sentry/tracing/-/tracing-7.35.0.tgz#5d579325042eebb6bb41a739384ec46d2af96438"
+  integrity sha512-+mXydQjsoX1Lyjil1IR51hVKsm6vYYCYaKZXo/BzUsjKS0INK1GsfanqHzu2So9bBS5dPLo78lq5YuFsIsAAkw==
   dependencies:
-    "@sentry/core" "7.34.0"
-    "@sentry/types" "7.34.0"
-    "@sentry/utils" "7.34.0"
+    "@sentry/core" "7.35.0"
+    "@sentry/types" "7.35.0"
+    "@sentry/utils" "7.35.0"
     tslib "^1.9.3"
 
-"@sentry/types@7.34.0":
-  version "7.34.0"
-  resolved "https://registry.yarnpkg.com/@sentry/types/-/types-7.34.0.tgz#e0dc6a927dd13e4cacbca7bfee67a088885e8309"
-  integrity sha512-K+OeHIrl35PSYn6Zwqe4b8WWyAJQoI5NeWxHVkM7oQTGJ1YLG4BvLsR+UiUXnKdR5krE4EDtEA5jLsDlBEyPvw==
+"@sentry/types@7.35.0":
+  version "7.35.0"
+  resolved "https://registry.yarnpkg.com/@sentry/types/-/types-7.35.0.tgz#08bd28b03dcecdb52928c604da9b2160702926b5"
+  integrity sha512-gy1PhwYvER/F80N+ZI06PjMk55xAZ4P+r3jomsMnOXQBWzx2VEEpc2fS/3B21wymxSl+mjh+5sUlk/JpxxOQvQ==
 
-"@sentry/utils@7.34.0":
-  version "7.34.0"
-  resolved "https://registry.yarnpkg.com/@sentry/utils/-/utils-7.34.0.tgz#32fb6db8b352477d219ddff8200372959c68b445"
-  integrity sha512-VIHHXEBw0htzqxnU8A7WkXKvmsG2pZVqHlAn0H9W/yyFQtXMuP1j1i0NsjADB/3JXUKK83kTNWGzScXvp0o+Jg==
+"@sentry/utils@7.35.0":
+  version "7.35.0"
+  resolved "https://registry.yarnpkg.com/@sentry/utils/-/utils-7.35.0.tgz#e139e2edc0a11c3b7ff429159412782e9ae0a0f3"
+  integrity sha512-xB/uVNXrfSwQj5fZsYOHr70ORq9qNT+9FAoUGffAQUyVjRhXG27KxsstK1Rv2yt+FBCHY06e3vE4K9B4zwSe7Q==
   dependencies:
-    "@sentry/types" "7.34.0"
+    "@sentry/types" "7.35.0"
     tslib "^1.9.3"
 
 "@sentry/webpack-plugin@^1.20.0":
@@ -17548,17 +17537,6 @@ glob@^7.0.0, glob@^7.1.1, glob@^7.1.2, glob@^7.1.3, glob@^7.1.4, glob@^7.1.6, gl
     once "^1.3.0"
     path-is-absolute "^1.0.0"
 
-glob@~8.0.3:
-  version "8.0.3"
-  resolved "https://registry.yarnpkg.com/glob/-/glob-8.0.3.tgz#415c6eb2deed9e502c68fa44a272e6da6eeca42e"
-  integrity sha512-ull455NHSHI/Y1FqGaaYFaLGkNMMJbavMrEGFXG/PGrg6y7sutWHUHrz6gy6WEBH6akM1M414dWKCNs+IhKdiQ==
-  dependencies:
-    fs.realpath "^1.0.0"
-    inflight "^1.0.4"
-    inherits "2"
-    minimatch "^5.0.1"
-    once "^1.3.0"
-
 glob@~8.1.0:
   version "8.1.0"
   resolved "https://registry.yarnpkg.com/glob/-/glob-8.1.0.tgz#d388f656593ef708ee3e34640fdfb99a9fd1c33e"
@@ -21013,7 +20991,7 @@ kuler@^2.0.0:
   resolved "https://registry.yarnpkg.com/kuler/-/kuler-2.0.0.tgz#e2c570a3800388fb44407e851531c1d670b061b3"
   integrity sha512-Xq9nH7KlWZmXAtodXDDRE7vs6DU1gTU8zYDHDiWLSip45Egwq3plLHzPn27NgvzL2r1LMPC1vdqh98sQxtqj4A==
 
-lambda-runtimes@~1.1.2, lambda-runtimes@~1.1.3:
+lambda-runtimes@~1.1.3:
   version "1.1.3"
   resolved "https://registry.yarnpkg.com/lambda-runtimes/-/lambda-runtimes-1.1.3.tgz#7bea251df5d0a391a218cbdb090685f215f7b593"
   integrity sha512-IZBXsb78ia/gRB32VUIisiG1SW2Y9mvQepMHosNiqcksLgM1c1dWZ9LDSbA/DUPUdzVTvpUj5IyBl+E0BfIr7g==
@@ -30927,11 +30905,6 @@ ws@^7.3.1, ws@^7.4.6:
   version "7.5.8"
   resolved "https://registry.yarnpkg.com/ws/-/ws-7.5.8.tgz#ac2729881ab9e7cbaf8787fe3469a48c5c7f636a"
   integrity sha512-ri1Id1WinAX5Jqn9HejiGb8crfRio0Qgu8+MtL36rlTA6RLsMdWt1Az/19A2Qij6uSHUMphEFaTKa4WG+UNHNw==
-
-ws@~8.11.0:
-  version "8.11.0"
-  resolved "https://registry.yarnpkg.com/ws/-/ws-8.11.0.tgz#6a0d36b8edfd9f96d8b25683db2f8d7de6e8e143"
-  integrity sha512-HPG3wQd9sNQoT9xHyNCXoDUa+Xw/VevmY9FoHyQ+g+rrMn4j6FB4np7Z0OhdTgjx6MgQLK7jwSy1YecU1+4Asg==
 
 x-default-browser@^0.4.0:
   version "0.4.0"
