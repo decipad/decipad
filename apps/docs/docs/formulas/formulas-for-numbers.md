@@ -4,13 +4,13 @@ sidebar_position: 10
 
 # Formulas for Numbers
 
-Decipad provides formulas that help you work with numbers. You can use these formulas with [tables](/docs/quick-start/tables) and [Decipad code blocks](/docs/quick-start/calculations).
+Decipad has a collection pre-built formulas that help you work with numbers. <br /> You can use these formulas with [tables](/docs/quick-start/tables) and [Decipad code blocks](/docs/quick-start/calculations).
 
 ## Rounding numbers
 
-### Round to the nearest number - round()
+### Round a number - round()
 
-The `round()` formula gives you a rounded version of a number, with the specified number of decimals.
+The `round()` formula gives you a rounded version of a number. Optionally, you can specify the number of decimal places.
 
 **Syntax:** `round( Number, Optional Decimal Precision)`
 
@@ -82,7 +82,7 @@ Take a look at this practical example, where you check how much money you would 
 
 ## Trignometric formulas
 
-You must remember our friend Pythagoras; close. Trigonometric formulas relate an angle of a righ-angled triangle with the ratios of two side lengths. By default, they use radians, but you can also play with degrees.
+[Trigonometric formulas](https://en.wikipedia.org/wiki/List_of_trigonometric_identities) relate an angle of a righ-angled triangle with the ratios of two side lengths. Decipad supports adians and degrees. These can be used to triangulate distances for example.
 
 ### sin() / asin()
 
@@ -122,7 +122,7 @@ round(atan(1) in degrees)
 
 ## Calculate a factorial - factorial()
 
-You can compute factorials with the `factorial()` formula. For example `5!`.
+Compute factorials with the `factorial()` formula. Factorials are commonly used with probabilities.
 
 ```deci live
 factorial(5)
