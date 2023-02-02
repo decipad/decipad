@@ -8,6 +8,7 @@ import {
 } from '@decipad/backendtypes';
 import { notify as notifyInvitee } from '@decipad/services/invites';
 import { create as createUser } from '@decipad/services/users';
+import { app } from '@decipad/config';
 import tables from '@decipad/tables';
 import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
 import { Resource } from '.';
@@ -83,16 +84,27 @@ export const shareWithEmail = <
         context
       );
 
-      notifyInvitee({
+      await notifyInvitee({
         user,
         email: args.email,
         invitedByUser: actingUser,
         isRegistered: registeredUserId != null,
-        resourceType: resourceType,
-        resourceName: '<some day you will see an actual name here :p>',
-        resourceLink: 'https://deci.example.com/n/1234567890',
+        resourceType,
+        resourceLink: getResourceUrl(resourceType.resourceTypeName, args.id),
+        resourceName:
+          'name' in record ? record.name : `<Random ${resourceType.humanName}>`,
       });
 
       return record;
     };
 };
+
+function getResourceUrl(resourceTypeName: string, resourceId: string) {
+  if (resourceTypeName === 'pads') {
+    return `${app().urlBase}/n/${resourceId}`;
+  }
+
+  throw new Error(
+    `getResourceUrl got unknown resource type ${resourceTypeName}`
+  );
+}

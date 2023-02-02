@@ -33,11 +33,7 @@ export const Login: FC = () => {
         <LoginPage
           onSubmit={async (email) => {
             try {
-              // TODO: remove me before merging, this is only for testing
-              const resp = await signIn('email-invite', {
-                email,
-                redirect: false,
-              });
+              const resp = await signIn('email', { email, redirect: false });
               if (!resp) {
                 setStatus({ kind: 'error', error: 'No response' });
               } else if (resp.ok) {

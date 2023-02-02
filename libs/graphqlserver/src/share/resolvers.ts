@@ -265,18 +265,6 @@ const resolvers = {
 
       const inviteAcceptLink = `${urlBase}/api/invites/${newInvite.id}/accept`;
 
-      console.log({
-        name: 'sendemail',
-        payload: {
-          template: 'generic-invite',
-          from: actingUser,
-          to: newUser,
-          resource,
-          inviteAcceptLink,
-          resourceName,
-        },
-      });
-
       await arc.queues.publish({
         name: 'sendemail',
         payload: {
