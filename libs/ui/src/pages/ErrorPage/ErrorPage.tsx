@@ -58,7 +58,7 @@ const message = (errorCode: ErrorPageProps['wellKnown']): string => {
     case '403':
       return 'Forbidden';
     case '404':
-      return 'The requestes URL was not found';
+      return 'The requested URL was not found';
     default:
       return 'Sorry, we did something wrong';
   }
