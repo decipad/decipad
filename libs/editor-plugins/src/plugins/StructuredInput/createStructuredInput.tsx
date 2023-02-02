@@ -144,19 +144,17 @@ export function onStructuredInputKeyDownPlugin(
             return true;
           case 'move-up':
           case 'move-down':
-            event.preventDefault();
-            event.stopPropagation();
-
             anchorPath[0] += shortcut === 'move-up' ? -1 : 1;
             const isNextSame = ALLOWED_ELEMENTS.has(
               getNode<MyElement>(editor, [anchorPath[0]])?.type || ''
             );
 
+            if (!isNextSame) return false;
+            event.preventDefault();
+            event.stopPropagation();
+
             const currentNodeText = getNodeString(node.children[anchorPath[1]]);
-            const [nextNode, nextNodePath] = getFirstNode(
-              editor,
-              isNextSame ? anchorPath : [anchorPath[0]]
-            );
+            const [nextNode] = getFirstNode(editor, anchorPath);
             const nextNodeText = getNodeString(nextNode);
 
             const newRange = {
@@ -168,7 +166,7 @@ export function onStructuredInputKeyDownPlugin(
                   ? 'left'
                   : 'right'
               ),
-              path: isNextSame ? anchorPath : nextNodePath,
+              path: anchorPath,
             };
             setSelection(editor, {
               anchor: newRange,
