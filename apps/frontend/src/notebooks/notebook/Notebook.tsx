@@ -98,7 +98,7 @@ const Notebook: FC = () => {
         name: nameTrimmed,
       });
       // review me: alternatives?
-      window.history.pushState(
+      window.history.replaceState(
         {},
         nameTrimmed,
         notebooks({}).notebook({
