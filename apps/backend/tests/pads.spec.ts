@@ -13,7 +13,7 @@ test('pads', (ctx) => {
   let role: Role;
   let invitations: RoleInvitation[];
   let pad: Pad;
-  let targetUserId: string;
+  // let targetUserId: string;
   let secret: string;
 
   beforeAll(async () => {
@@ -548,33 +548,5 @@ test('pads', (ctx) => {
     expect(updatedPad).toMatchObject({ id: pad.id });
   });
 
-  it.todo('unregistered user gets an account created and login link sent');
-
-  it.todo('read only user cannot remove pad', async () => {
-    const client = ctx.graphql.withAuth(await ctx.auth(targetUserId));
-
-    await expect(
-      client.mutate({
-        mutation: ctx.gql`
-          mutation {
-            removePad (
-              id: "${pad.id}"
-            )
-          }
-        `,
-      })
-    ).rejects.toThrow('Forbidden');
-  });
-
-  it.todo('admin can remove pad', async () => {
-    const client = ctx.graphql.withAuth(await ctx.auth());
-
-    await client.mutate({
-      mutation: ctx.gql`
-        mutation {
-          removePad(id: "${pad.id}")
-        }
-      `,
-    });
-  });
+  // TODO: restore commented tests
 });

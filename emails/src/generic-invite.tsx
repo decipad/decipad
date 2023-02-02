@@ -30,9 +30,8 @@ export default function GenericInvite({
   resourceName,
   resourceUrl,
 }: GenericInviteProps) {
-  const baseUrl = 'https://react-email-demo-anci3ob47-resend.vercel.app';
-
   const preview = `Join ${inviterName} on ${serviceName}`;
+  const logoUrl = `https://uploads-ssl.webflow.com/61dda5267f2552f1a1c52b1f/622257a785a56d257a078fa0_Logomark.svg`;
 
   return (
     <Html>
@@ -42,9 +41,9 @@ export default function GenericInvite({
         <Container style={container}>
           <Section style={{ marginTop: '32px' }}>
             <Img
-              src={`${baseUrl}/static/vercel-logo.png`}
-              width="40"
-              height="37"
+              src={logoUrl}
+              height="42"
+              width="42"
               alt="Vercel"
               style={logo}
             />
@@ -54,49 +53,11 @@ export default function GenericInvite({
           </Text>
           <Text style={text}>Hello {inviteeName},</Text>
           <Text style={text}>
-            <strong>{inviterName}</strong> (
-            {inviterEmail && (
-              <Link href={`mailto:${inviterEmail}`} style={link}>
-                {inviterEmail}
-              </Link>
-            )}
-            ) has invited you to the <strong>{resourceName}</strong> team on{' '}
+            Your friend,{' '}
+            <Inviter inviterEmail={inviterEmail} inviterName={inviterEmail} />{' '}
+            has invited you to the <strong>{resourceName}</strong> team on{' '}
             <strong>{serviceName}</strong>.
           </Text>
-          <table
-            style={spacing}
-            border={0}
-            cellPadding="0"
-            cellSpacing="10"
-            align="center"
-          >
-            <tr>
-              <td style={center} align="left" valign="middle">
-                <Img
-                  style={avatar}
-                  src={`${baseUrl}/static/vercel-user.png`}
-                  width="64"
-                  height="64"
-                />
-              </td>
-              <td style={center} align="left" valign="middle">
-                <Img
-                  src={`${baseUrl}/static/vercel-arrow.png`}
-                  width="12"
-                  height="9"
-                  alt="invited you to"
-                />
-              </td>
-              <td style={center} align="left" valign="middle">
-                <Img
-                  style={avatar}
-                  src={`${baseUrl}/static/vercel-team.png`}
-                  width="64"
-                  height="64"
-                />
-              </td>
-            </tr>
-          </table>
           <Section style={{ textAlign: 'center' }}>
             <Button pX={20} pY={12} style={btn} href={resourceUrl}>
               View the {resourceType}
@@ -118,9 +79,7 @@ export default function GenericInvite({
           <Text style={footer}>
             This invitation was intended for{' '}
             <span style={black}>{inviteeName}</span>. If you were not expecting
-            this invitation, you can ignore this email. If you are concerned
-            about your account's safety, please reply to this email to get in
-            touch with us.
+            this invitation, you can ignore this email.
           </Text>
         </Container>
       </Section>
@@ -128,21 +87,47 @@ export default function GenericInvite({
   );
 }
 
-const main = {
-  backgroundColor: '#ffffff',
+const Inviter: React.FC<{ inviterName?: string; inviterEmail?: string }> = ({
+  inviterName,
+  inviterEmail,
+}) => {
+  const inviterHasRealName = inviterName !== inviterEmail;
+
+  const inviterEmailEl = (
+    <Link href={`mailto:${inviterEmail}`} style={link}>
+      {inviterEmail}
+    </Link>
+  );
+
+  if (!inviterHasRealName) {
+    return inviterEmailEl;
+  }
+
+  return (
+    <>
+      <strong>{inviterName}</strong> ({inviterEmail && inviterEmailEl})
+    </>
+  );
+};
+
+const main: React.CSSProperties = {
+  backgroundColor: '#f5f7Fa',
   margin: '0 auto',
+  padding: 0,
 };
 
 const container = {
-  border: '1px solid #eaeaea',
-  borderRadius: '5px',
+  backgroundColor: '#fff',
+  borderRadius: '24px',
   margin: '40px auto',
   padding: '20px',
   width: '465px',
 };
 
-const logo = {
+const logo: React.CSSProperties = {
   margin: '0 auto',
+  objectPosition: 'left',
+  objectFit: 'cover',
 };
 
 const h1 = {
@@ -156,17 +141,14 @@ const h1 = {
   padding: '0',
 };
 
-const avatar = {
-  borderRadius: '100%',
-};
-
-const link = {
+const link: React.CSSProperties = {
   color: '#067df7',
   textDecoration: 'none',
+  wordWrap: 'break-word',
 };
 
 const text = {
-  color: '#000',
+  color: '#323B49',
   fontFamily:
     "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
   fontSize: '14px',
@@ -177,25 +159,17 @@ const black = {
   color: 'black',
 };
 
-const center = {
-  verticalAlign: 'middle',
-};
-
 const btn = {
-  backgroundColor: '#000',
-  borderRadius: '5px',
-  color: '#fff',
+  backgroundColor: '#c1fa6b',
+  borderRadius: '6px',
+  color: '#161f2c',
   fontFamily:
     "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
-  fontSize: '12px',
+  fontSize: '16px',
   fontWeight: 500,
-  lineHeight: '50px',
+  lineHeight: '40px',
   textDecoration: 'none',
   textAlign: 'center' as const,
-};
-
-const spacing = {
-  marginBottom: '26px',
 };
 
 const hr = {

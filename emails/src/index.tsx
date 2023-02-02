@@ -16,5 +16,4 @@ export default function Email() {
   );
 }
 
-export { default as VercelExample } from './vercel-example';
 export { default as GenericInvite } from './generic-invite';
