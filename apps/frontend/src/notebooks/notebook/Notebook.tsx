@@ -97,7 +97,6 @@ const Notebook: FC = () => {
         id: notebookId,
         name: nameTrimmed,
       });
-      // review me: alternatives?
       window.history.replaceState(
         {},
         nameTrimmed,
