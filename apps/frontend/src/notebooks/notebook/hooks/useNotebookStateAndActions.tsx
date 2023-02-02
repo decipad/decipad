@@ -7,10 +7,9 @@ import {
   useState,
 } from 'react';
 import { BehaviorSubject } from 'rxjs';
-import { DocSyncEditor } from '@decipad/docsync';
+import { DocSyncEditor, SyncSource } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
-import { isEmpty } from 'lodash';
 import { ClientEventsContext } from '@decipad/client-events';
 import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
 import {
@@ -222,17 +221,16 @@ export const useNotebookStateAndActions = ({
       return;
     }
 
-    const onSavedChanges = () =>
-      setHasUnpublishedChanges(
-        !(snapshot?.version && docsync.equals(snapshot?.version))
-      );
-
-    // Trigger one initial run for good measure.
-    if (!isEmpty(docsync.children)) {
-      onSavedChanges();
-    }
+    const onSavedChanges = (source: SyncSource) => {
+      if (source === 'remote') {
+        setHasUnpublishedChanges(
+          !(snapshot?.version && docsync.equals(snapshot?.version))
+        );
+      }
+    };
 
     docsync.onSaved(onSavedChanges);
+    onSavedChanges('remote');
     return () => docsync?.offSaved(onSavedChanges);
   }, [docsync, isPublic, snapshot, setHasUnpublishedChanges]);
 
