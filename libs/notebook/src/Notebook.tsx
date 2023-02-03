@@ -40,7 +40,7 @@ export interface NotebookProps {
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
   getAttachmentForm: (file: File) => Promise<[URL, FormData, string]>;
-  onAttached: (handle: string) => Promise<void>;
+  onAttached: (handle: string) => Promise<{ url: URL }>;
 }
 
 type NotebookStarterChecklistProps = {

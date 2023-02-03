@@ -17,7 +17,7 @@ import {
 
 type EditorAttachmentsHandlerProps = PropsWithChildren<{
   getAttachmentForm: (file: File) => Promise<[URL, FormData, string]>;
-  onAttached: (handle: string) => Promise<void>;
+  onAttached: (handle: string) => Promise<{ url: URL }>;
 }>;
 
 export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
@@ -62,7 +62,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
             );
           },
         });
-        await onAttached(handle);
+        const { url } = await onAttached(handle);
 
         setAttachments(
           produce(attachments, (att) => {
@@ -73,7 +73,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
           })
         );
 
-        insertLiveConnection({ computer, editor, url: target.toString() });
+        insertLiveConnection({ computer, editor, url: url.toString() });
       } catch (err) {
         console.error(err);
         toast('Error uploading file', 'error');

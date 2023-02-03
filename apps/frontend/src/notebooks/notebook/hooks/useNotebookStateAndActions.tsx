@@ -11,7 +11,7 @@ import { DocSyncEditor, SyncSource } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { ClientEventsContext } from '@decipad/client-events';
-import { getDefined, noop } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
 import {
   GetNotebookByIdQuery,
@@ -65,7 +65,7 @@ interface UseNotebookStateAndActionsResult {
   inviteEditorByEmail: (email: string) => Promise<void>;
 
   getAttachmentForm: (file: File) => Promise<[URL, FormData, string]>;
-  onAttached: (handle: string) => Promise<void>;
+  onAttached: (handle: string) => Promise<{ url: URL }>;
 }
 
 const SNAPSHOT_NAME = 'Published 1';
@@ -133,7 +133,16 @@ export const useNotebookStateAndActions = ({
   );
   const [, attachFileToNotebook] = useAttachFileToNotebookMutation();
   const onAttached = useCallback(
-    (handle: string) => attachFileToNotebook({ handle }).then(noop),
+    async (handle: string) => {
+      const resp = await attachFileToNotebook({ handle });
+      if (resp.error) {
+        throw new Error(resp.error.message);
+      }
+      const url = new URL(getDefined(resp.data?.attachFileToPad?.url));
+      return {
+        url,
+      };
+    },
     [attachFileToNotebook]
   );
 
