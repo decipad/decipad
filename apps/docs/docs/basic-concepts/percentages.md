@@ -6,7 +6,7 @@ draft: true
 # Percentages
 
 ## Define any number as a percentage
-On decipad you can define percentages by simply adding `%` to any number.
+On decipad you can define percentages by simply adding `%` to any number anywhere
 
 ## Use Percentages on Calculations
 Percentages work natively with any operation without extra steps. 
