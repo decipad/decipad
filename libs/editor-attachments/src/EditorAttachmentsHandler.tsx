@@ -128,6 +128,10 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
     },
   });
 
+  if (process.env.REACT_APP_E2E) {
+    return <>{children}</>;
+  }
+
   return (
     <>
       <DropZoneDetector connectDropTarget={connectDropTarget} isOver={isOver} />
