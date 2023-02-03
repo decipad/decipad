@@ -17,7 +17,12 @@ const Bucket = buckets.attachments;
 const s3 = new S3(options);
 
 const fixURL = (url: string): string => {
-  if (process.env.NODE_ENV === 'production' && url.startsWith('http:')) {
+  if (
+    process.env.NODE_ENV &&
+    // @ts-expect-error Architect uses env name testing instead of the conventional test
+    process.env.NODE_ENV !== 'testing' &&
+    url.startsWith('http:')
+  ) {
     return `https:${url.substring(url.indexOf('http:'))}`;
   }
   return url;
@@ -53,7 +58,6 @@ export async function getCreateAttachmentForm(
           if (err) {
             reject(err);
           } else {
-            fixURL(url);
             resolve({
               ...data,
               url: fixURL(url),
