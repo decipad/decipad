@@ -3,14 +3,20 @@ import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
 import { produce } from 'immer';
 import axios from 'axios';
-import { css } from '@emotion/react';
 import { useToast } from '@decipad/toast';
 import { UploadProgressModal } from '@decipad/ui';
 import { insertLiveConnection } from '@decipad/editor-components';
 import { useComputer } from '@decipad/react-contexts';
 import { useNotebookState } from '@decipad/notebook-state';
+import {
+  focusEditor,
+  getStartPoint,
+  isCollapsed,
+  withoutNormalizing,
+} from '@udecode/plate';
 import { validateItemAndGetFile } from './validateItemAndGetFile';
 import { defaultEditorAttachmentsContextValue } from './EditorAttachmentsContext';
+import { DropZoneDetector } from './DropZoneDetector';
 
 type EditorAttachmentsHandlerProps = PropsWithChildren<{
   getAttachmentForm: (file: File) => Promise<[URL, FormData, string]>;
@@ -70,7 +76,14 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
           })
         );
 
-        insertLiveConnection({ computer, editor, url: url.toString() });
+        withoutNormalizing(editor, () => {
+          if (!editor.selection || !isCollapsed(editor.selection)) {
+            const point = getStartPoint(editor, [editor.children.length - 1]);
+            focusEditor(editor, point);
+          }
+
+          insertLiveConnection({ computer, editor, url: url.toString() });
+        });
       } catch (err) {
         console.error(err);
         toast('Error uploading file', 'error');
@@ -79,7 +92,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
     [attachments, computer, editor, getAttachmentForm, onAttached, toast]
   );
 
-  const [{ isOver, canDrop }, dropTarget] = useDrop({
+  const [{ isOver }, connectDropTarget] = useDrop({
     accept: [NativeTypes.FILE],
     drop: (data: DataTransfer) => {
       const items = data?.items || [];
@@ -111,22 +124,13 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
     collect: (monitor: DropTargetMonitor) => {
       return {
         isOver: monitor.isOver(),
-        canDrop: monitor.canDrop(),
       };
     },
   });
 
   return (
-    <div
-      ref={dropTarget}
-      css={css({
-        border: canDrop ? '1px solid red' : '1px solid yellow',
-        position: 'absolute',
-        height: '100%',
-        width: '100%',
-        zIndex: isOver || canDrop ? 3 : undefined,
-      })}
-    >
+    <>
+      <DropZoneDetector connectDropTarget={connectDropTarget} isOver={isOver} />
       {children}
       {attachments.uploading.length > 0 ? (
         <UploadProgressModal
@@ -136,6 +140,6 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
           }))}
         />
       ) : null}
-    </div>
+    </>
   );
 };
