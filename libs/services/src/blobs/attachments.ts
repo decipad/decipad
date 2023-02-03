@@ -3,6 +3,7 @@ import { CreateAttachmentFormResult } from '@decipad/backendtypes';
 import S3 from 'aws-sdk/clients/s3';
 import { nanoid } from 'nanoid';
 import { s3 as s3Config, app as appConfig } from '@decipad/config';
+import { URL } from 'url';
 
 const { buckets, ...config } = s3Config();
 const options = {
@@ -16,16 +17,12 @@ const options = {
 const Bucket = buckets.attachments;
 const s3 = new S3(options);
 
-const fixURL = (url: string): string => {
-  if (
-    process.env.NODE_ENV &&
-    // @ts-expect-error Architect uses env name testing instead of the conventional test
-    process.env.NODE_ENV !== 'testing' &&
-    url.startsWith('http:')
-  ) {
-    return `https:${url.substring(url.indexOf('http:'))}`;
+const fixURL = (urlString: string): string => {
+  const url = new URL(urlString);
+  if (url.hostname.endsWith('amazonaws.com') && url.protocol === 'http') {
+    url.protocol = 'https';
   }
-  return url;
+  return url.toString();
 };
 
 const {
