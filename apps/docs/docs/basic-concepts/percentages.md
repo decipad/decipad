@@ -6,23 +6,23 @@ draft: true
 # Percentages
 
 ## Define any number as a percentage
-On decipad you can define percentages by simply adding `%` to any number anywhere
+On decipad you can define percentages by simply adding `%` a number anywhere, calculation, tables and widgets.
 
 ## Use Percentages on Calculations
-Percentages work natively with any operation without extra steps. 
+Percentages work natively with any operation
 
-* **Add a percentage**
+1. **Add a percentage**
 
 5*10%
 
-* **Subtract a percentage**
+2. **Subtract a percentage**
 5-10%
 
-* **Apply a percentage**
+3. **Apply a percentage**
 
 5*10%
 
-* **Combine percentages**
+4. **Combine percentages**
 
 10% + 100%
 10% +1 
@@ -37,6 +37,8 @@ NumberActiveUser / TotalUsers in %
 
 ## Percentage on Tables
 
-### Set a Column as percentages
+### Create a column with percentages
 
-### Percentage of total
+### Calculate the percentage for each item in a column
+
+
