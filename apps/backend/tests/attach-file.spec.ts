@@ -69,9 +69,9 @@ test('attach files', (ctx) => {
       const client = ctx.graphql.withoutAuth();
 
       await expect(
-        client.query({
-          query: ctx.gql`
-            query {
+        client.mutate({
+          mutation: ctx.gql`
+          mutation {
               getCreateAttachmentForm(padId: "${pad.id}", fileName: "filename", fileType: "text/csv") {
                 url
                 fields {
@@ -92,7 +92,7 @@ test('attach files', (ctx) => {
     await expect(
       client.mutate({
         mutation: ctx.gql`
-          query {
+          mutation {
             getCreateAttachmentForm(padId: "${pad.id}", fileName: "filename", fileType: "text/csv") {
               url
               fields {
