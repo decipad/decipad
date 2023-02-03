@@ -100,11 +100,13 @@ export async function getURL(fileName: string): Promise<string> {
   if (fileName.startsWith('/')) {
     fileName = fileName.substring(1);
   }
-  return s3.getSignedUrlPromise('getObject', {
-    Bucket,
-    Key: fileName,
-    Expires: maxAttachmentDownloadTokenExpirationSeconds,
-  });
+  return s3
+    .getSignedUrlPromise('getObject', {
+      Bucket,
+      Key: fileName,
+      Expires: maxAttachmentDownloadTokenExpirationSeconds,
+    })
+    .then(fixURL);
 }
 
 export async function remove(fileName: string) {
