@@ -5,6 +5,9 @@ import { produce } from 'immer';
 import axios from 'axios';
 import { useToast } from '@decipad/toast';
 import { UploadProgressModal } from '@decipad/ui';
+import { insertLiveConnection } from '@decipad/editor-components';
+import { useComputer } from '@decipad/react-contexts';
+import { useTEditorRef } from '@decipad/editor-types';
 import { validateItemAndGetFile } from './validateItemAndGetFile';
 import {
   EditorAttachmentsContext,
@@ -22,6 +25,9 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
   children,
 }) => {
   const toast = useToast();
+  const computer = useComputer();
+  const editor = useTEditorRef();
+
   const [attachments, setAttachments] = useState(
     defaultEditorAttachmentsContextValue
   );
@@ -62,12 +68,14 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
             }
           })
         );
+
+        insertLiveConnection({ computer, editor, url: target.toString() });
       } catch (err) {
         console.error(err);
         toast('Error uploading file', 'error');
       }
     },
-    [attachments, getAttachmentForm, onAttached, toast]
+    [attachments, computer, editor, getAttachmentForm, onAttached, toast]
   );
 
   const [, drop] = useDrop({

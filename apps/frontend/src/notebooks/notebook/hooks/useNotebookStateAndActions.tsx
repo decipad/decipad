@@ -11,7 +11,7 @@ import { DocSyncEditor, SyncSource } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { ClientEventsContext } from '@decipad/client-events';
-import { getDefined } from '@decipad/utils';
+import { getDefined, noop } from '@decipad/utils';
 import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
 import {
   GetNotebookByIdQuery,
@@ -133,10 +133,7 @@ export const useNotebookStateAndActions = ({
   );
   const [, attachFileToNotebook] = useAttachFileToNotebookMutation();
   const onAttached = useCallback(
-    async (handle: string) => {
-      const result = await attachFileToNotebook({ handle });
-      const url = getDefined(result.data?.attachFileToPad.url);
-    },
+    (handle: string) => attachFileToNotebook({ handle }).then(noop),
     [attachFileToNotebook]
   );
 

@@ -12,6 +12,9 @@
     },
     {
       "path": "../ui"
+    },
+    {
+      "path": "../editor-components"
     }
   ]
 }
