@@ -1,0 +1,121 @@
+import { FC, PropsWithChildren, useCallback, useState } from 'react';
+import { DropTargetMonitor, useDrop } from 'react-dnd';
+import { NativeTypes } from 'react-dnd-html5-backend';
+import { produce } from 'immer';
+import axios from 'axios';
+import { useToast } from '@decipad/toast';
+import { UploadProgressModal } from '@decipad/ui';
+import { validateItemAndGetFile } from './validateItemAndGetFile';
+import {
+  EditorAttachmentsContext,
+  defaultEditorAttachmentsContextValue,
+} from './EditorAttachmentsContext';
+
+type EditorAttachmentsHandlerProps = PropsWithChildren<{
+  getAttachmentForm: (file: File) => Promise<[URL, FormData, string]>;
+  onAttached: (handle: string) => Promise<void>;
+}>;
+
+export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
+  getAttachmentForm,
+  onAttached,
+  children,
+}) => {
+  const toast = useToast();
+  const [attachments, setAttachments] = useState(
+    defaultEditorAttachmentsContextValue
+  );
+
+  const onAttach = useCallback(
+    async (file: File) => {
+      setAttachments(
+        produce(attachments, (att) => {
+          att.uploading.push({
+            file,
+            progress: 0,
+          });
+        })
+      );
+      try {
+        const [target, form, handle] = await getAttachmentForm(file);
+        form.append('file', file);
+        await axios.post(target.toString(), form, {
+          onUploadProgress: (progressEvent) => {
+            setAttachments(
+              produce(attachments, (att) => {
+                const desc = att.uploading.find((f) => f.file === file);
+                if (desc) {
+                  desc.progress =
+                    progressEvent.loaded / (progressEvent.total ?? file.size);
+                }
+              })
+            );
+          },
+        });
+        await onAttached(handle);
+
+        setAttachments(
+          produce(attachments, (att) => {
+            const index = att.uploading.findIndex((f) => f.file === file);
+            if (index >= 0) {
+              att.uploading.splice(index, 1);
+            }
+          })
+        );
+      } catch (err) {
+        console.error(err);
+        toast('Error uploading file', 'error');
+      }
+    },
+    [attachments, getAttachmentForm, onAttached, toast]
+  );
+
+  const [, drop] = useDrop({
+    accept: [NativeTypes.FILE],
+    drop: (data: DataTransfer) => {
+      const items = data?.items || [];
+      Array.from(items).forEach(async (item) => {
+        // Async fire and forget
+        try {
+          const file = validateItemAndGetFile(item);
+          onAttach(file);
+        } catch (err) {
+          console.warn('Did not import invalid item', item);
+        }
+      });
+    },
+    canDrop: (data: DataTransfer) => {
+      const items = data?.items || [];
+      return Array.from(items).some((item) => {
+        try {
+          validateItemAndGetFile(item);
+          return true;
+        } catch {
+          return false;
+        }
+      });
+    },
+    collect: (monitor: DropTargetMonitor) => {
+      return {
+        isOver: monitor.isOver(),
+        canDrop: monitor.canDrop(),
+      };
+    },
+  });
+
+  return (
+    <div ref={drop}>
+      <EditorAttachmentsContext.Provider value={attachments}>
+        {children}
+        {attachments.uploading.length > 0 ? (
+          <UploadProgressModal
+            files={attachments.uploading.map((f) => ({
+              name: f.file.name,
+              progress: f.progress,
+            }))}
+          />
+        ) : null}
+      </EditorAttachmentsContext.Provider>
+    </div>
+  );
+};
