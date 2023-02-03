@@ -29,8 +29,10 @@ Percentages work natively with any operation without extra steps.
 
 
 
-### Transform a result into a percentage
+### Turn a caulculation result into a percentage
 Setup any number as a percentage using **in percent**
+
+NumberActiveUser / TotalUsers in %
 
 
 ## Percentage on Tables
