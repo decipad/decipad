@@ -3,11 +3,12 @@ import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
 import { produce } from 'immer';
 import axios from 'axios';
+import { css } from '@emotion/react';
 import { useToast } from '@decipad/toast';
 import { UploadProgressModal } from '@decipad/ui';
 import { insertLiveConnection } from '@decipad/editor-components';
 import { useComputer } from '@decipad/react-contexts';
-import { useTEditorRef } from '@decipad/editor-types';
+import { useNotebookState } from '@decipad/notebook-state';
 import { validateItemAndGetFile } from './validateItemAndGetFile';
 import {
   EditorAttachmentsContext,
@@ -26,7 +27,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
 }) => {
   const toast = useToast();
   const computer = useComputer();
-  const editor = useTEditorRef();
+  const { editor } = useNotebookState();
 
   const [attachments, setAttachments] = useState(
     defaultEditorAttachmentsContextValue
@@ -34,6 +35,9 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
 
   const onAttach = useCallback(
     async (file: File) => {
+      if (!editor) {
+        return;
+      }
       setAttachments(
         produce(attachments, (att) => {
           att.uploading.push({
@@ -78,7 +82,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
     [attachments, computer, editor, getAttachmentForm, onAttached, toast]
   );
 
-  const [, drop] = useDrop({
+  const [{ isOver, canDrop }, drop] = useDrop({
     accept: [NativeTypes.FILE],
     drop: (data: DataTransfer) => {
       const items = data?.items || [];
@@ -86,7 +90,9 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
         // Async fire and forget
         try {
           const file = validateItemAndGetFile(item);
-          onAttach(file);
+          if (file instanceof File) {
+            onAttach(file);
+          }
         } catch (err) {
           console.warn('Did not import invalid item', item);
         }
@@ -96,11 +102,13 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
       const items = data?.items || [];
       return Array.from(items).some((item) => {
         try {
-          validateItemAndGetFile(item);
-          return true;
+          if (validateItemAndGetFile(item)) {
+            return true;
+          }
         } catch {
-          return false;
+          // do nothing
         }
+        return false;
       });
     },
     collect: (monitor: DropTargetMonitor) => {
@@ -112,7 +120,15 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
   });
 
   return (
-    <div ref={drop}>
+    <div
+      ref={drop}
+      css={css({
+        position: 'absolute',
+        height: '100%',
+        width: '100%',
+        zIndex: isOver || canDrop ? 2 : undefined,
+      })}
+    >
       <EditorAttachmentsContext.Provider value={attachments}>
         {children}
         {attachments.uploading.length > 0 ? (

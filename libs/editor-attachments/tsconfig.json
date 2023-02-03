@@ -15,6 +15,9 @@
     },
     {
       "path": "../editor-components"
+    },
+    {
+      "path": "../notebook-state"
     }
   ]
 }

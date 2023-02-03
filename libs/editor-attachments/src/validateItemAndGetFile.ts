@@ -1,11 +1,13 @@
 const acceptableFileTypes = ['text/csv', 'application/json'];
 const maxFileSizeBytes = 1_000_000;
 
-export const validateItemAndGetFile = (item: DataTransferItem): File => {
+export const validateItemAndGetFile = (item: DataTransferItem): File | true => {
   const file = item.getAsFile();
   if (!file) {
-    console.warn('Expected item to be a file but received item', item);
-    throw new Error('Received an item that is not a file');
+    if (!acceptableFileTypes.includes(item.type)) {
+      throw new Error(`Cannot import file of type ${item.type}`);
+    }
+    return true;
   }
 
   if (!acceptableFileTypes.includes(file.type)) {
