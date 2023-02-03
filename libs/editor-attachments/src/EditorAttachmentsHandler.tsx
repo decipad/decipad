@@ -10,10 +10,7 @@ import { insertLiveConnection } from '@decipad/editor-components';
 import { useComputer } from '@decipad/react-contexts';
 import { useNotebookState } from '@decipad/notebook-state';
 import { validateItemAndGetFile } from './validateItemAndGetFile';
-import {
-  EditorAttachmentsContext,
-  defaultEditorAttachmentsContextValue,
-} from './EditorAttachmentsContext';
+import { defaultEditorAttachmentsContextValue } from './EditorAttachmentsContext';
 
 type EditorAttachmentsHandlerProps = PropsWithChildren<{
   getAttachmentForm: (file: File) => Promise<[URL, FormData, string]>;
@@ -82,7 +79,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
     [attachments, computer, editor, getAttachmentForm, onAttached, toast]
   );
 
-  const [{ isOver, canDrop }, drop] = useDrop({
+  const [{ isOver, canDrop }, dropTarget] = useDrop({
     accept: [NativeTypes.FILE],
     drop: (data: DataTransfer) => {
       const items = data?.items || [];
@@ -121,25 +118,24 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
 
   return (
     <div
-      ref={drop}
+      ref={dropTarget}
       css={css({
+        border: canDrop ? '1px solid red' : '1px solid yellow',
         position: 'absolute',
         height: '100%',
         width: '100%',
-        zIndex: isOver || canDrop ? 2 : undefined,
+        zIndex: isOver || canDrop ? 3 : undefined,
       })}
     >
-      <EditorAttachmentsContext.Provider value={attachments}>
-        {children}
-        {attachments.uploading.length > 0 ? (
-          <UploadProgressModal
-            files={attachments.uploading.map((f) => ({
-              name: f.file.name,
-              progress: f.progress,
-            }))}
-          />
-        ) : null}
-      </EditorAttachmentsContext.Provider>
+      {children}
+      {attachments.uploading.length > 0 ? (
+        <UploadProgressModal
+          files={attachments.uploading.map((f) => ({
+            name: f.file.name,
+            progress: f.progress,
+          }))}
+        />
+      ) : null}
     </div>
   );
 };

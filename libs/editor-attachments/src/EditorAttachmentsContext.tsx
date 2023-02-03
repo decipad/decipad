@@ -1,5 +1,3 @@
-import { createContext } from 'react';
-
 interface UploadingAttachment {
   file: File;
   progress: number;
@@ -13,8 +11,3 @@ export const defaultEditorAttachmentsContextValue =
   (): EditorAttachmentsContextValue => ({
     uploading: [],
   });
-
-export const EditorAttachmentsContext =
-  createContext<EditorAttachmentsContextValue>(
-    defaultEditorAttachmentsContextValue()
-  );
