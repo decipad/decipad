@@ -1,15 +1,15 @@
-import { ComponentProps, ReactNode, useState } from 'react';
-import { css } from '@emotion/react';
-import { ONE, N } from '@decipad/number';
+import { currencyUnits, Unit, UnitOfMeasure } from '@decipad/computer';
 import type {
   CellValueType,
   ColumnMenuDropdown,
   TableCellType,
 } from '@decipad/editor-types';
-import { noop } from '@decipad/utils';
+import {} from '@decipad/language';
+import { N, ONE } from '@decipad/number';
 import { useComputer, useEditorTableContext } from '@decipad/react-contexts';
-import { Unit, currencyUnits, UnitOfMeasure } from '@decipad/computer';
-import { isFlagEnabled } from '@decipad/feature-flags';
+import { noop } from '@decipad/utils';
+import { css } from '@emotion/react';
+import { ComponentProps, ReactNode, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   AddToWorkspace,
@@ -29,11 +29,10 @@ import {
   getBooleanType,
   getDateType,
   getNumberType,
-  getStringType,
   getSeriesType,
+  getStringType,
 } from '../../utils';
 import { getFormulaType } from '../../utils/table';
-import {} from '@decipad/language';
 
 const tableColumnMenuStyles = css({
   marginLeft: 'auto',
@@ -127,11 +126,12 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           {type.kind === 'number' &&
             type.unit != null &&
             !isCurrencyUnit(type.unit) && (
-              <MenuItem icon={<All />} selected>
+              <MenuItem key="all" icon={<All />} selected>
                 {computer.formatUnit(type.unit, N(1))}
               </MenuItem>
             )}
           <MenuItem
+            key="number"
             icon={<Number />}
             onSelect={() => onChangeColumnType(getNumberType())}
             selected={type.kind === 'number' && type.unit == null}
@@ -139,6 +139,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             Number
           </MenuItem>
           <MenuList
+            key="currency"
             itemTrigger={
               <TriggerMenuItem icon={<DollarCircle />}>
                 <div css={{ minWidth: '132px' }}>Currency</div>
@@ -175,6 +176,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
 
           {!isForImportedColumn && !isFirst && (
             <MenuItem
+              key="table-formula"
               icon={<Formula />}
               onSelect={() => onChangeColumnType(getFormulaType())}
               selected={type.kind === 'table-formula'}
@@ -183,6 +185,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             </MenuItem>
           )}
           <MenuItem
+            key="boolean"
             icon={<CheckboxSelected />}
             onSelect={() => onChangeColumnType(getBooleanType())}
             selected={type.kind === 'boolean'}
@@ -190,6 +193,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             Checkbox
           </MenuItem>
           <MenuItem
+            key="string"
             icon={<Text />}
             onSelect={() => onChangeColumnType(getStringType())}
             selected={type.kind === 'string'}
@@ -197,39 +201,40 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             Text
           </MenuItem>
 
-          {!isFirst &&
-            isFlagEnabled('DROPDOWN_TABLES') &&
-            dropdownNames.length > 0 && (
-              <MenuList
-                itemTrigger={
-                  <TriggerMenuItem
-                    icon={<AddToWorkspace />}
-                    selected={type.kind === 'date'}
-                  >
-                    <div css={{ minWidth: '116px' }}>Categories</div>
-                  </TriggerMenuItem>
-                }
-                open={currentOpen === 'dropdowns'}
-                onChangeOpen={() => onColumnExpand('dropdowns')}
-              >
-                {dropdownNames.map((d) => (
-                  <MenuItem
-                    icon={<AddToWorkspace />}
-                    onSelect={() =>
-                      onChangeColumnType({
-                        kind: 'dropdown',
-                        id: d.id,
-                        type: d.type,
-                      })
-                    }
-                    selected={false}
-                  >
-                    {d.value}
-                  </MenuItem>
-                ))}
-              </MenuList>
-            )}
+          {!isFirst && dropdownNames.length > 0 && (
+            <MenuList
+              key="dropdown-tables"
+              itemTrigger={
+                <TriggerMenuItem
+                  icon={<AddToWorkspace />}
+                  selected={type.kind === 'date'}
+                >
+                  <div css={{ minWidth: '116px' }}>Categories</div>
+                </TriggerMenuItem>
+              }
+              open={currentOpen === 'dropdowns'}
+              onChangeOpen={() => onColumnExpand('dropdowns')}
+            >
+              {dropdownNames.map((d, index) => (
+                <MenuItem
+                  key={index}
+                  icon={<AddToWorkspace />}
+                  onSelect={() =>
+                    onChangeColumnType({
+                      kind: 'dropdown',
+                      id: d.id,
+                      type: d.type,
+                    })
+                  }
+                  selected={false}
+                >
+                  {d.value}
+                </MenuItem>
+              ))}
+            </MenuList>
+          )}
           <MenuList
+            key="dates"
             itemTrigger={
               <TriggerMenuItem
                 icon={<Calendar />}
@@ -242,6 +247,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             onChangeOpen={() => onColumnExpand('date')}
           >
             <MenuItem
+              key="year"
               icon={<Calendar />}
               onSelect={() => onChangeColumnType(getDateType('year'))}
               selected={type.kind === 'date' && type.date === 'year'}
@@ -249,6 +255,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               Year
             </MenuItem>
             <MenuItem
+              key="month"
               icon={<Calendar />}
               onSelect={() => onChangeColumnType(getDateType('month'))}
               selected={type.kind === 'date' && type.date === 'month'}
@@ -256,6 +263,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               Month
             </MenuItem>
             <MenuItem
+              key="day"
               icon={<Calendar />}
               onSelect={() => onChangeColumnType(getDateType('day'))}
               selected={type.kind === 'date' && type.date === 'day'}
@@ -263,6 +271,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               Day
             </MenuItem>
             <MenuItem
+              key="minute"
               icon={<Calendar />}
               onSelect={() => onChangeColumnType(getDateType('minute'))}
               selected={type.kind === 'date' && type.date === 'minute'}
@@ -272,6 +281,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           </MenuList>
           {!isForImportedColumn && (
             <MenuList
+              key="series"
               itemTrigger={
                 <TriggerMenuItem
                   icon={<Leaf />}
@@ -301,7 +311,11 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           />
         </MenuList>
         {length > 1 ? (
-          <MenuItem icon={<Trash />} onSelect={() => onRemoveColumn()}>
+          <MenuItem
+            key="delete column"
+            icon={<Trash />}
+            onSelect={() => onRemoveColumn()}
+          >
             Delete column
           </MenuItem>
         ) : null}

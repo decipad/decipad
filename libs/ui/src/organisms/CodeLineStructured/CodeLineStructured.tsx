@@ -12,20 +12,16 @@ import {
   grabbingStyles,
   highlightedLineStyles,
   inlineStyles,
-  placeholderStyles,
   variableNameContainerStyles,
 } from './styles';
 
 interface CodeLineStructuredProps {
   readonly highlight?: boolean;
-  readonly placeholder?: string;
   readonly result?: Result.Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
-  readonly isEmpty?: boolean;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
   readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
   readonly onClickedResult?: (arg0: Result.Result) => void;
-  readonly hasNextSibling?: boolean;
   readonly variableNameChild: ReactNode;
   readonly codeChild: ReactNode;
 }
@@ -33,13 +29,10 @@ interface CodeLineStructuredProps {
 export const CodeLineStructured = ({
   highlight = false,
   result,
-  placeholder,
   syntaxError,
-  isEmpty = false,
   onDragStartInlineResult,
   onDragStartCell,
   onClickedResult,
-  hasNextSibling,
   variableNameChild,
   codeChild,
 }: CodeLineStructuredProps): ReturnType<React.FC> => {
@@ -57,38 +50,39 @@ export const CodeLineStructured = ({
   );
 
   return (
-    <StructuredInputLines hasNextSibling={hasNextSibling}>
+    <StructuredInputLines>
       <div
         css={[codeLineStyles, highlight && highlightedLineStyles]}
         spellCheck={false}
       >
-        <code css={variableNameContainerStyles}>{variableNameChild}</code>
-        <code css={codeContainerStyles}>{codeChild}</code>
-        {placeholder && isEmpty && (
-          <span css={placeholderStyles} contentEditable={false}>
-            {placeholder}
-          </span>
-        )}
-        {!isEmpty && (
-          <div
-            css={[
-              inlineStyles,
-              (onDragStartInlineResult || onDragStartCell || onClickedResult) &&
-                canGrabStyles,
-              grabbing && grabbingStyles,
-            ]}
-            contentEditable={false}
-            draggable
-            onDragStart={(e) => {
-              onDragStartInlineResult?.(e);
-              setGrabbing(true);
-            }}
-            onDragEnd={() => setGrabbing(false)}
-          >
-            {inline}
-          </div>
-        )}
-        {!isEmpty && expanded}
+        <code contentEditable={true} css={variableNameContainerStyles}>
+          {variableNameChild}
+        </code>
+        <code
+          data-testid="codeline-code"
+          contentEditable={true}
+          css={codeContainerStyles}
+        >
+          {codeChild}
+        </code>
+        <div
+          css={[
+            inlineStyles,
+            (onDragStartInlineResult || onDragStartCell || onClickedResult) &&
+              canGrabStyles,
+            grabbing && grabbingStyles,
+          ]}
+          contentEditable={false}
+          draggable
+          onDragStart={(e) => {
+            onDragStartInlineResult?.(e);
+            setGrabbing(true);
+          }}
+          onDragEnd={() => setGrabbing(false)}
+        >
+          {inline}
+        </div>
+        {expanded}
       </div>
     </StructuredInputLines>
   );

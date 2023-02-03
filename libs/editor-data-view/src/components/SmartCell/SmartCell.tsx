@@ -80,10 +80,13 @@ export const SmartCell: FC<SmartProps> = ({
       maybeAggregate(
         `${expressionFilter}.${column.name}`,
         column.type,
-        aggregationType
+        aggregationType,
+        {
+          sum: `sum(${tableName}.${column.name})`,
+        }
       )
     );
-  }, [aggregationType, column, expressionFilter]);
+  }, [aggregationType, column, expressionFilter, tableName]);
 
   useEffect(() => {
     const sub = (
@@ -100,10 +103,11 @@ export const SmartCell: FC<SmartProps> = ({
   const onDragStart = useCallback(
     (ev: DragEvent) => {
       expression &&
+        result &&
         typeof expression === 'string' &&
-        onDragStartSmartCell(editor)(expression)(ev);
+        onDragStartSmartCell(editor)({ computer, expression, result })(ev);
     },
-    [editor, expression]
+    [computer, editor, expression, result]
   );
 
   return result == null || aggregationType == null ? (
@@ -119,6 +123,6 @@ export const SmartCell: FC<SmartProps> = ({
       alignRight={alignRight}
       global={global}
       onDragStart={onDragStart}
-    ></UISmartCell>
+    />
   );
 };

@@ -8,7 +8,7 @@ beforeEach(() => {
   // TODO: This is a feature flag that is disabled by default
   // and affects this test
   enable('CODE_LINE_NAME_SEPARATED');
-  // enable('STRUCTURED_INPUT');
+  enable('STRUCTURED_INPUT');
 });
 
 it('renders menuitems triggering different commands', async () => {
@@ -104,7 +104,7 @@ describe('search', () => {
   it('affects arrow key selection', async () => {
     const handleExecute = jest.fn();
     const { getAllByRole } = render(
-      <SlashCommandsMenu search="advanced formulas" onExecute={handleExecute} />
+      <SlashCommandsMenu search="advanced formula" onExecute={handleExecute} />
     );
 
     expect(getAllByRole('menuitem')).toHaveLength(1);

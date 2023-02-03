@@ -9,6 +9,7 @@ import {
 import {
   assertElementType,
   insertNodes,
+  placeholderForCalculationLine,
   useNodeText,
 } from '@decipad/editor-utils';
 import {
@@ -19,17 +20,16 @@ import {
 import { CodeLine as UICodeLine } from '@decipad/ui';
 import { findNodePath } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { useCallback, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
-import { useCallback, useMemo, useRef } from 'react';
-import { varStyles } from '@decipad/ui/src/styles/code-block';
 import { DraggableBlock } from '../block-management';
+import { useOnBlurNormalize } from '../hooks';
 import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSiblingCodeLines } from './useSiblingCodeLines';
-import { useOnBlurNormalize } from '../hooks';
 import { useTurnIntoProps } from './useTurnIntoProps';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
@@ -88,18 +88,25 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const isReadOnly = useIsEditorReadOnly();
 
   const handleDragStartCell = useMemo(
-    () => (isReadOnly ? undefined : onDragStartTableCellResult(editor)),
-    [editor, isReadOnly]
+    () =>
+      isReadOnly
+        ? undefined
+        : onDragStartTableCellResult(editor, {
+            computer,
+          }),
+    [computer, editor, isReadOnly]
   );
-
-  const previewRef = useRef(null);
 
   const handleDragStartInlineResult = useMemo(
     () =>
       isReadOnly
         ? undefined
-        : onDragStartInlineResult(editor, { element, previewRef }),
-    [editor, element, isReadOnly]
+        : onDragStartInlineResult(editor, {
+            element,
+            computer,
+            result: lineResult as Result.Result,
+          }),
+    [computer, editor, element, isReadOnly, lineResult]
   );
 
   const {
@@ -121,34 +128,19 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     closeEditor(element.id, focusNumber);
   }, [focusNumber, closeEditor, element.id]);
 
+  const isNameUsed = computer.isInUse$.use(lineId);
+  const [aPlaceholder] = useState(placeholderForCalculationLine());
+
   return (
     <DraggableBlock
       blockKind="codeLine"
       element={element}
       {...turnIntoProps}
       {...attributes}
+      onDelete={isNameUsed ? 'name-used' : undefined}
       id={lineId}
       hasPreviousSibling={siblingCodeLines?.hasPrevious}
     >
-      <div
-        ref={previewRef}
-        style={{
-          position: 'absolute',
-          top: -9999,
-          left: -9999,
-          zIndex: 9999,
-        }}
-      >
-        <div
-          css={[
-            varStyles,
-            {
-              transform: 'rotate(3deg)',
-            },
-          ]}
-        />
-      </div>
-
       <CodeLineTeleport
         codeLine={teleport}
         onDismiss={onTeleportDismiss}
@@ -157,7 +149,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         <UICodeLine
           highlight={selected}
           result={lineResult}
-          placeholder="Distance = 60 km/h * Time"
+          placeholder={aPlaceholder}
           syntaxError={syntaxError}
           isEmpty={isEmpty}
           onDragStartInlineResult={handleDragStartInlineResult}

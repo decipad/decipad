@@ -68,7 +68,9 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
   const expression = useMemo(() => {
     if (column.name) {
       const columnRef = `${tableName}.${column.name}`;
-      return selectedAggregationType?.expression(columnRef);
+      return selectedAggregationType?.expression(columnRef, {
+        sum: `sum(${tableName}.${column.name})`,
+      });
     }
     return undefined;
   }, [column.name, selectedAggregationType, tableName]);
@@ -91,11 +93,14 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
   const onDragExpressionStart = useCallback(
     (ev: DragEvent) => {
       expression &&
+        result &&
         onDragSmartCellResultStarted(editor)({
+          computer,
+          result,
           expression,
         })(ev);
     },
-    [editor, expression]
+    [computer, editor, expression, result]
   );
 
   const showMenu = availableAggregationTypes?.length > 0;

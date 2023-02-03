@@ -1,4 +1,5 @@
 import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
+import { Unit } from '@decipad/language';
 import {
   DEPRECATED_ELEMENT_CODE_BLOCK,
   DEPRECATED_ELEMENT_TABLE_INPUT,
@@ -38,12 +39,14 @@ import {
 import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
-  ELEMENT_CODE_LINE_V2_VARNAME,
+  ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_DATA_VIEW,
   ELEMENT_DRAW,
   ELEMENT_IMPORT,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_SMART_REF,
+  ELEMENT_STRUCTURED_IN,
+  ELEMENT_STRUCTURED_IN_CHILD,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
 import {
@@ -129,10 +132,10 @@ export interface CodeLineElement extends BaseElement {
 }
 export interface CodeLineV2Element extends BaseElement {
   type: typeof ELEMENT_CODE_LINE_V2;
-  children: [CodeLineV2ElementVarname, CodeLineV2ElementCode];
+  children: [StructuredVarnameElement, CodeLineV2ElementCode];
 }
-export interface CodeLineV2ElementVarname extends BaseElement {
-  type: typeof ELEMENT_CODE_LINE_V2_VARNAME;
+export interface StructuredVarnameElement extends BaseElement {
+  type: typeof ELEMENT_STRUCTURED_VARNAME;
   children: [PlainText];
 }
 export interface CodeLineV2ElementCode extends BaseElement {
@@ -142,6 +145,17 @@ export interface CodeLineV2ElementCode extends BaseElement {
 export interface DeprecatedCodeBlockElement extends BaseElement {
   type: typeof DEPRECATED_ELEMENT_CODE_BLOCK;
   children: Array<CodeLineElement>;
+}
+
+export interface StructuredInputElement extends BaseElement {
+  type: typeof ELEMENT_STRUCTURED_IN;
+  unit?: string | Unit[];
+  children: [StructuredVarnameElement, StructuredInputElementChildren];
+}
+
+export interface StructuredInputElementChildren extends BaseElement {
+  type: typeof ELEMENT_STRUCTURED_IN_CHILD;
+  children: [PlainText];
 }
 
 // Lists
@@ -180,6 +194,7 @@ export interface InlineNumberElement extends BaseElement {
 
 export interface SmartRefElement extends BaseElement {
   type: typeof ELEMENT_SMART_REF;
+  lastSeenVariableName?: string;
   blockId: string;
   children: [PlainText];
 }
@@ -248,6 +263,8 @@ export type BlockElement =
   | DataViewHeaderRowElement
   | DataViewHeader
   | DropdownElement
+  | StructuredInputElement
+  | StructuredInputElementChildren
   | TableColumnFormulaElement
   // Draw Elements
   | DrawElementDescendant;
@@ -267,6 +284,7 @@ export type MyValue = [
     | CalloutElement
     | CodeLineElement
     | CodeLineV2Element
+    | StructuredInputElement
     | DividerElement
     | EvalElement
     | ImageElement
@@ -294,7 +312,7 @@ export type AnyElement =
   | BlockElement
   | InlineElement
   | CodeLineV2ElementCode
-  | CodeLineV2ElementVarname
+  | StructuredVarnameElement
   | DataViewCaptionElement
   | DataViewNameElement;
 
@@ -310,6 +328,7 @@ export const topLevelBlockKinds: string[] = [
   DEPRECATED_ELEMENT_CODE_BLOCK, // Legacy
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
+  ELEMENT_STRUCTURED_IN,
   ELEMENT_UL,
   ELEMENT_OL,
   DEPRECATED_ELEMENT_TABLE_INPUT,

@@ -1,9 +1,11 @@
 import { SerializedType } from '@decipad/language';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactElement, useState } from 'react';
 import { MenuItem } from '../../atoms';
 import { Add } from '../../icons';
 import { cssVar } from '../../primitives';
+import { hideOnPrint } from '../../styles/editor-layout';
 import { MenuList } from '../MenuList/MenuList';
 
 // Data
@@ -46,18 +48,20 @@ export const DataViewMenu = ({
   const handleMenuClick = () => {
     setMenuIsOpen(!menuIsOpen);
   };
+  const readOnly = useIsEditorReadOnly();
 
   return (
-    <div css={{}}>
-      {menuIsOpen ? null : (
-        <button
-          aria-roledescription="Add column"
-          onClick={() => handleMenuClick()}
-          css={menuButtonStyles}
-        >
-          <Add />
-        </button>
-      )}
+    <div>
+      {!readOnly &&
+        (menuIsOpen ? null : (
+          <button
+            aria-roledescription="Add column"
+            onClick={() => handleMenuClick()}
+            css={[menuButtonStyles, hideOnPrint]}
+          >
+            <Add />
+          </button>
+        ))}
       <div css={dataViewMenuWrapperStyles}>
         <MenuList
           root

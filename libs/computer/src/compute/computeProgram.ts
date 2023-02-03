@@ -1,6 +1,7 @@
 import {
   AST,
   buildType as t,
+  Context,
   evaluateStatement,
   inferStatement,
   RuntimeError,
@@ -14,6 +15,7 @@ import { IdentifiedResult } from '../types';
 import { getStatement } from '../utils';
 import { CacheContents, ComputationRealm } from '../computer/ComputationRealm';
 import { getVisibleVariables } from '../computer/getVisibleVariables';
+import { getExprRef } from '../exprRefs';
 
 /*
  - Skip cached stuff
@@ -33,13 +35,15 @@ const computeStatement = async (
   }
 
   const statement = getStatement(program, blockId);
-  const valueType = await inferStatement(
+
+  realm.inferContext.statementId = getExprRef(blockId);
+  const [valueType, usedNames] = await inferWhileRetrievingNames(
     realm.inferContext,
-    statement,
-    undefined
+    statement
   );
 
   if (!(valueType.errorCause != null && !valueType.functionness)) {
+    realm.interpreterRealm.statementId = getExprRef(blockId);
     value = await evaluateStatement(realm.interpreterRealm, statement);
   }
 
@@ -70,6 +74,7 @@ const computeStatement = async (
     get visibleVariables() {
       return getVisibleVariables(program, blockId, realm.inferContext);
     },
+    usedNames,
   };
   return [result, value];
 };
@@ -92,6 +97,7 @@ export const resultFromError = (
     type: 'computer-result',
     id: blockId,
     result: serializeResult(t.impossible(message), null),
+    usedNames: [],
   };
 };
 
@@ -134,4 +140,18 @@ export const computeProgram = async (
   }
   // same here:
   return resultsToCache.map((resultToCache) => resultToCache.result);
+};
+
+const inferWhileRetrievingNames = async (
+  ctx: Context,
+  statement: AST.Statement
+) => {
+  try {
+    ctx.usedNames = [];
+    const valueType = await inferStatement(ctx, statement);
+    const { usedNames } = ctx;
+    return [valueType, usedNames] as const;
+  } finally {
+    ctx.usedNames = undefined;
+  }
 };

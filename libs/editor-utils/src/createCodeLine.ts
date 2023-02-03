@@ -5,7 +5,7 @@ import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
-  ELEMENT_CODE_LINE_V2_VARNAME,
+  ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
@@ -17,17 +17,17 @@ export interface CreateCodeLineOptions {
 }
 
 export const createCodeLine = ({
-  id = nanoid(),
+  id,
   varName = '',
   code = '',
 }: CreateCodeLineOptions): CodeLineElement => ({
-  id,
+  id: id ?? nanoid(),
   type: ELEMENT_CODE_LINE,
   children: [{ text: varName ? `${varName} = ${code}` : code }],
 });
 
 export const createStructuredCodeLine = ({
-  id = nanoid(),
+  id,
   varName = '',
   code = '',
 }: CreateCodeLineOptions): CodeLineElement | CodeLineV2Element => {
@@ -36,11 +36,11 @@ export const createStructuredCodeLine = ({
   }
 
   return {
-    id,
+    id: id ?? nanoid(),
     type: ELEMENT_CODE_LINE_V2,
     children: [
       {
-        type: ELEMENT_CODE_LINE_V2_VARNAME,
+        type: ELEMENT_STRUCTURED_VARNAME,
         id: nanoid(),
         children: [{ text: varName }],
       },
