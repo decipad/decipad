@@ -1,4 +1,5 @@
 import { Buffer } from 'buffer';
+import { config } from 'aws-sdk';
 import { defaultEnv, SupportedEnvKey } from './default';
 
 export { defaultEnv };
@@ -117,6 +118,9 @@ const awsEndpoint = (_url: string) => {
 };
 
 export function s3() {
+  config.update({
+    sslEnabled: process.env.NODE_ENV !== 'testing',
+  });
   return {
     endpoint: awsEndpoint(env('DECI_S3_ENDPOINT')),
     accessKeyId: env('DECI_S3_ACCESS_KEY_ID'),

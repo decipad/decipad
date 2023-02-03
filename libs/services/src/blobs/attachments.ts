@@ -94,8 +94,6 @@ export async function getURL(fileName: string): Promise<string> {
     Bucket,
     Key: fileName,
     Expires: maxAttachmentDownloadTokenExpirationSeconds,
-    // @ts-expect-error Architect uses env name testing instead of the conventional test
-    sslEnabled: process.env.NODE_ENV !== 'testing',
   });
 }
 

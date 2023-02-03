@@ -87,6 +87,14 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
       } catch (err) {
         console.error(err);
         toast('Error uploading file', 'error');
+        setAttachments(
+          produce(attachments, (att) => {
+            const index = att.uploading.findIndex((f) => f.file === file);
+            if (index >= 0) {
+              att.uploading.splice(index, 1);
+            }
+          })
+        );
       }
     },
     [attachments, computer, editor, getAttachmentForm, onAttached, toast]
