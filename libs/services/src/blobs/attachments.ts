@@ -16,6 +16,13 @@ const options = {
 const Bucket = buckets.attachments;
 const s3 = new S3(options);
 
+const fixURL = (url: string): string => {
+  if (process.env.NODE_ENV === 'production' && url.startsWith('http:')) {
+    return `https:${url.substring(url.indexOf('http:'))}`;
+  }
+  return url;
+};
+
 const {
   limits: {
     maxAttachmentSize,
@@ -42,12 +49,14 @@ export async function getCreateAttachmentForm(
           Expires: maxAttachmentUploadTokenExpirationSeconds,
           Conditions: [['content-length-range', 0, maxAttachmentSize]],
         },
-        (err, data) => {
+        (err, { url, ...data }) => {
           if (err) {
             reject(err);
           } else {
+            fixURL(url);
             resolve({
               ...data,
+              url: fixURL(url),
               fileName: key,
               fileType,
             });
