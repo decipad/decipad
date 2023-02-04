@@ -3,35 +3,60 @@ import { Computer } from '../computer/Computer';
 import { getExprRef } from '../exprRefs';
 import { Program } from '../types';
 
+export interface BlocksInUseInformation {
+  varName: string;
+  usedInBlockId: string;
+  inBlockId?: string;
+}
+
+export const blocksInUse = (
+  computer: Computer,
+  program: Program,
+  ...blockIds: string[]
+): BlocksInUseInformation[] => {
+  const varNames = new Map<string, string>();
+  blockIds.flatMap((id) => {
+    const result = computer.getBlockIdResult$.get(id);
+    const block = program.find((p) => p.id === id)?.block;
+    if (!(result?.type !== 'computer-result' || !block)) {
+      const blockSymbols = getDefinedSymbols(block);
+      blockSymbols.forEach((symbol) => {
+        if (symbol !== '') {
+          varNames.set(symbol, id);
+        }
+      });
+    }
+  });
+
+  return program
+    .map((p) => {
+      const usedInBlockId = p.id;
+      const stat = p.block?.args.at(0);
+      const result = computer.getBlockIdResult$.get(p.id);
+      if (!stat || result?.type !== 'computer-result') {
+        return [];
+      }
+
+      return (
+        result.usedNames
+          ?.map(([ns, name]) => (ns ? `${ns}.${name}` : name))
+          ?.filter((varName) => varNames.has(varName))
+          ?.map((varName: string) => {
+            const inBlockId = varNames.get(varName);
+            return { varName, inBlockId, usedInBlockId };
+          }) || []
+      );
+    })
+    .flatMap((a) => a);
+};
+
 export const isInUse = (
   computer: Computer,
   program: Program,
   ...blockIds: string[]
 ): boolean => {
-  const varNames = new Set(
-    blockIds.flatMap((id) => {
-      const result = computer.getBlockIdResult$.get(id);
-      const block = program.find((p) => p.id === id)?.block;
-
-      if (result?.type !== 'computer-result' || !block) {
-        return [];
-      } else {
-        return getDefinedSymbols(block);
-      }
-    })
-  );
-
-  return program.some((p) => {
-    const stat = p.block?.args.at(0);
-    const result = computer.getBlockIdResult$.get(p.id);
-    if (!stat || result?.type !== 'computer-result') {
-      return false;
-    }
-
-    return result.usedNames
-      ?.map(([ns, name]) => (ns ? `${ns}.${name}` : name))
-      ?.some((sym) => varNames.has(sym));
-  });
+  const blocksInUseForBlockIds = blocksInUse(computer, program, ...blockIds);
+  return blocksInUseForBlockIds.length !== 0;
 };
 
 const getDefinedSymbols = (block: AST.Block) =>
