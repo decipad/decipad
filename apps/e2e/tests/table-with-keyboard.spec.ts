@@ -147,6 +147,8 @@ test.describe('Adding tables with keyboard (and more)', () => {
     await page.click('[data-testid="table-button-showformulas-hideformulas"]');
     expect(await getFromTable(page, 1, 3)).toEqual('1');
     await writeInTable(page, '=', 1, 5);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.typing);
     await page.keyboard.type('5 + 4');
     const codeBlock = await page.waitForSelector('section:has-text("=")');
     const codeBlockText = await codeBlock.innerText();
