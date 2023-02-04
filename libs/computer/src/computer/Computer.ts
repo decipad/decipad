@@ -210,6 +210,10 @@ export class Computer {
     return isInUse(this, this.latestProgram, ...blockIds);
   }
 
+  blocksInUse$ = listenerHelper(this.results, (_, ...blockIds: string[]) =>
+    this.blocksInUse(...blockIds)
+  );
+
   blocksInUse(...blockIds: string[]) {
     return blocksInUse(this, this.latestProgram, ...blockIds);
   }
