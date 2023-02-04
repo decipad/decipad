@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { css } from '@emotion/react';
 import { ConnectDropTarget } from 'react-dnd';
 import { useDelayedTrue } from '@decipad/react-utils';
@@ -60,9 +60,22 @@ export const DropZoneDetector: FC<DropZoneProps> = ({
   isOver,
 }) => {
   const isNotOver = useDelayedTrue(!isOver);
+  const [initializing, setInitializing] = useState(true);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setInitializing(false);
+    }, 2_000);
+
+    return () => clearTimeout(timeout);
+  }, [isNotOver]);
+
   return (
     <div
-      css={[dropZoneWrapperStyles, !isNotOver && isOverDropZoneStyles]}
+      css={[
+        dropZoneWrapperStyles,
+        !initializing && !isNotOver && isOverDropZoneStyles,
+      ]}
       ref={connectDropTarget}
     >
       <div css={dropZoneTopBorderDetectorTop} ref={connectDropTarget}></div>
