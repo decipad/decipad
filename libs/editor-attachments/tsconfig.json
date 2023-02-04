@@ -18,6 +18,9 @@
     },
     {
       "path": "../notebook-state"
+    },
+    {
+      "path": "../react-utils"
     }
   ]
 }

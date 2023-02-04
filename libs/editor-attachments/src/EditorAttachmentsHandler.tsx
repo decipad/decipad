@@ -14,9 +14,15 @@ import {
   isCollapsed,
   withoutNormalizing,
 } from '@udecode/plate';
+import { css } from '@emotion/react';
+import { useDelayedTrue } from '@decipad/react-utils';
 import { validateItemAndGetFile } from './validateItemAndGetFile';
 import { defaultEditorAttachmentsContextValue } from './EditorAttachmentsContext';
 import { DropZoneDetector } from './DropZoneDetector';
+
+const uploadProgressWrapperStyles = css({
+  zIndex: 3,
+});
 
 type EditorAttachmentsHandlerProps = PropsWithChildren<{
   getAttachmentForm: (file: File) => Promise<[URL, FormData, string]>;
@@ -59,7 +65,9 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
                 const desc = att.uploading.find((f) => f.file === file);
                 if (desc) {
                   desc.progress =
-                    progressEvent.loaded / (progressEvent.total ?? file.size);
+                    (progressEvent.loaded /
+                      (progressEvent.total ?? file.size)) *
+                    100;
                 }
               })
             );
@@ -136,6 +144,8 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
     },
   });
 
+  const showUploading = useDelayedTrue(attachments.uploading.length > 0);
+
   if (process.env.REACT_APP_E2E) {
     return <>{children}</>;
   }
@@ -144,13 +154,15 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
     <>
       <DropZoneDetector connectDropTarget={connectDropTarget} isOver={isOver} />
       {children}
-      {attachments.uploading.length > 0 ? (
-        <UploadProgressModal
-          files={attachments.uploading.map((f) => ({
-            name: f.file.name,
-            progress: f.progress,
-          }))}
-        />
+      {showUploading ? (
+        <div css={uploadProgressWrapperStyles}>
+          <UploadProgressModal
+            files={attachments.uploading.map((f) => ({
+              name: f.file.name,
+              progress: f.progress,
+            }))}
+          />
+        </div>
       ) : null}
     </>
   );
