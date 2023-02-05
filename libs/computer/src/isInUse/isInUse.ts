@@ -1,13 +1,7 @@
 import { AST } from '..';
 import { Computer } from '../computer/Computer';
 import { getExprRef } from '../exprRefs';
-import { Program } from '../types';
-
-export interface BlocksInUseInformation {
-  varName: string;
-  usedInBlockId: string[];
-  inBlockId?: string;
-}
+import { BlocksInUseInformation, Program } from '../types';
 
 export const blocksInUse = (
   computer: Computer,
