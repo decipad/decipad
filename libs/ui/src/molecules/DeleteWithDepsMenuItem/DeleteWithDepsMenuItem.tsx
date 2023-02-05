@@ -23,7 +23,7 @@ export const DeleteWithDepsMenuItem: FC<DeleteWithDepsMenuItemProps> = ({
   const blocksAffected = blockInfo.usedInBlockId.length;
 
   const onClick = useCallback(
-    (ev: MouseEvent) => {
+    (ev: any) => {
       const scaleUp = [
         {
           boxShadow: `inset 0 0 0 10px ${cssVar(
