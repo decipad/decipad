@@ -1,6 +1,7 @@
 /* eslint-disable import/no-import-module-exports */
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { expectAuthorized } from '@decipad/services/authorization';
+import { attachmentUrl } from '@decipad/services/blobs/attachments';
 import { createImageAttachment } from '@decipad/services/images';
 import { getDefined } from '@decipad/utils';
 
@@ -17,8 +18,13 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   const resource = `/pads/${padId}`;
   await expectAuthorized({ resource, user, permissionType: 'WRITE' });
 
-  return createImageAttachment(user.id, padId, {
+  const attachment = await createImageAttachment(user.id, padId, {
     headers: event.headers,
     body: getDefined(event.body),
   });
+
+  return {
+    statusCode: 200,
+    body: attachmentUrl(padId, attachment.id),
+  };
 });
