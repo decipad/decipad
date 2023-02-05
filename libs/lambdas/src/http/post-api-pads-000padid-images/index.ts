@@ -26,5 +26,8 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   return {
     statusCode: 200,
     body: attachmentUrl(padId, attachment.id),
+    headers: {
+      'content-type': 'text/plain',
+    },
   };
 });

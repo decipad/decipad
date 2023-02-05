@@ -76,10 +76,11 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
   const attachImage = useCallback(
     async (file: File): Promise<{ url: string }> => {
       const targetURL = `/api/pads/${editor?.id}/images`;
-      await axios.post(targetURL, file, {
+      const response = await axios.post(targetURL, file, {
         onUploadProgress: onUploadProgress(file),
       });
-      return { url: targetURL };
+      const url = response.data;
+      return { url };
     },
     [editor?.id, onUploadProgress]
   );
@@ -123,6 +124,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
         })
       );
       try {
+        console.log('onAttach', file);
         const { url } = await (file.type.startsWith('image/')
           ? attachImage(file)
           : attachGeneric(file));
