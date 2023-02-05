@@ -1,4 +1,6 @@
+import { BlocksInUseInformation } from '@decipad/computer';
 import { BlockIsActiveProvider } from '@decipad/react-contexts';
+import { css, SerializedStyles } from '@emotion/react';
 import {
   ComponentProps,
   FC,
@@ -9,19 +11,18 @@ import {
   useState,
 } from 'react';
 import { ConnectDragSource } from 'react-dnd';
-import { css, SerializedStyles } from '@emotion/react';
 import { BlockDragHandle } from '..';
 import { DropLine, EditorBlock, MenuItem, TriggerMenuItem } from '../../atoms';
+import { NewElementLine } from '../../atoms/NewElementLine/NewElementLine';
+import { CircularArrow } from '../../icons';
+import { MenuList } from '../../molecules';
 import {
   mouseMovingOverTransitionDelay,
   Opacity,
   shortAnimationDuration,
 } from '../../primitives';
 import { blockAlignment, editorLayout } from '../../styles';
-import { NewElementLine } from '../../atoms/NewElementLine/NewElementLine';
 import { slimBlockWidth } from '../../styles/editor-layout';
-import { MenuList } from '../../molecules';
-import { CircularArrow } from '../../icons';
 
 const handleWidth = 16;
 const totalSpaceWithGap = handleWidth + editorLayout.gutterGap;
@@ -71,7 +72,7 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
 
   readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onShowHide?: (action: 'show' | 'hide') => void;
-  readonly onDelete?: (() => void) | 'name-used' | 'none';
+  readonly onDelete?: (() => void) | BlocksInUseInformation[] | 'none';
   readonly onDuplicate?: () => void;
   readonly onAdd?: () => void;
   readonly onPlus?: () => void;

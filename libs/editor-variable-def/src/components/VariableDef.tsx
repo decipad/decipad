@@ -13,13 +13,13 @@ import {
   VariableSliderElement,
 } from '@decipad/editor-types';
 import {
-  hasLayoutAncestor,
   assertElementType,
+  hasLayoutAncestor,
+  mutateText,
   safeDelete,
   useElementMutatorCallback,
-  wrapIntoColumns,
-  mutateText,
   useNodePath,
+  wrapIntoColumns,
 } from '@decipad/editor-utils';
 import {
   useComputer,
@@ -30,8 +30,8 @@ import { VariableEditor } from '@decipad/ui';
 import {
   findNode,
   findNodePath,
-  moveNodes,
   getNodeString,
+  moveNodes,
   PlateEditor,
   serializeHtml,
 } from '@udecode/plate';
@@ -198,7 +198,9 @@ export const VariableDef: PlateComponent = ({
 
   const { color: defaultColor } = useEditorStylesContext();
 
-  const inUse = computer.isInUse$.use(element.id);
+  const blocksInUse = computer.blocksInUse$.use(element.id);
+  const inUse = Array.isArray(blocksInUse) && blocksInUse.length !== 0;
+
   const turnIntoProps = useTurnIntoProps(element);
 
   if (deleted) {
@@ -210,7 +212,7 @@ export const VariableDef: PlateComponent = ({
     <DraggableBlock
       blockKind="interactive"
       element={element}
-      onDelete={inUse ? 'name-used' : onDelete}
+      onDelete={inUse ? blocksInUse : onDelete}
       accept={
         isHorizontal ? [ELEMENT_VARIABLE_DEF, ELEMENT_DISPLAY] : undefined
       }

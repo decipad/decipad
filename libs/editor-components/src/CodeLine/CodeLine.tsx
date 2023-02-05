@@ -128,7 +128,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     closeEditor(element.id, focusNumber);
   }, [focusNumber, closeEditor, element.id]);
 
-  const isNameUsed = computer.isInUse$.use(lineId);
+  const blocksInUse = computer.blocksInUse$.use(lineId);
+  const isNameUsed = Array.isArray(blocksInUse) && blocksInUse.length !== 0;
   const [aPlaceholder] = useState(placeholderForCalculationLine());
 
   return (
@@ -137,7 +138,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       element={element}
       {...turnIntoProps}
       {...attributes}
-      onDelete={isNameUsed ? 'name-used' : undefined}
+      onDelete={isNameUsed ? blocksInUse : undefined}
       id={lineId}
       hasPreviousSibling={siblingCodeLines?.hasPrevious}
     >

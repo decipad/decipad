@@ -1,4 +1,5 @@
 import { ClientEventsContext } from '@decipad/client-events';
+import { BlocksInUseInformation } from '@decipad/computer';
 import {
   alwaysWritableElementTypes,
   ELEMENT_PARAGRAPH,
@@ -77,7 +78,7 @@ type DraggableBlockProps = {
 > &
   Pick<UseDndNodeOptions, 'accept' | 'getAxis' | 'onDrop'>;
 
-type OnDelete = (() => void) | 'name-used' | 'none' | undefined;
+type OnDelete = (() => void) | BlocksInUseInformation[] | 'none' | undefined;
 
 const defaultOnDelete = (
   editor: MyReactEditor,
@@ -292,9 +293,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         dropLine={dropLine || undefined}
         isBeingDragged={isDragging || draggingIds.has(element.id)}
         onMouseDown={onMouseDown}
-        onDelete={
-          typeof parentOnDelete === 'string' ? parentOnDelete : onDelete
-        }
+        onDelete={Array.isArray(parentOnDelete) ? parentOnDelete : onDelete}
         onDuplicate={onDuplicate}
         onShowHide={onShowHide}
         onAdd={onAdd}

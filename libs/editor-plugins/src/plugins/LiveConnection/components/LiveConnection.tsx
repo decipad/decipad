@@ -162,7 +162,8 @@ const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
   const [deleted, setDeleted] = useState(false);
   const onceDeleted = useCallback(() => setDeleted(true), []);
 
-  const inUse = computer.isInUse$.use(element.id);
+  const blocksInUse = computer.blocksInUse$.use(element.id);
+  const inUse = Array.isArray(blocksInUse) && blocksInUse.length !== 0;
 
   return (
     <DraggableBlock
@@ -170,7 +171,7 @@ const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
       element={element}
       {...attributes}
       onceDeleted={onceDeleted}
-      onDelete={inUse ? 'name-used' : undefined}
+      onDelete={inUse ? blocksInUse : undefined}
     >
       <BlockErrorBoundary element={element}>
         {children}

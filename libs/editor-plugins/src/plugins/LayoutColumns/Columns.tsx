@@ -1,7 +1,7 @@
-import { EditorColumns } from '@decipad/ui';
-import { ELEMENT_COLUMNS, PlateComponent } from '@decipad/editor-types';
 import { DraggableBlock } from '@decipad/editor-components';
+import { ELEMENT_COLUMNS, PlateComponent } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
+import { EditorColumns } from '@decipad/ui';
 
 export const Columns: PlateComponent = ({ attributes, children, element }) => {
   if (!element || element.type !== ELEMENT_COLUMNS) {
@@ -13,14 +13,16 @@ export const Columns: PlateComponent = ({ attributes, children, element }) => {
 
   const computer = useComputer();
   const childrenIds = element.children.map((child) => child.id);
-  const inUse = computer.isInUse$.use(...childrenIds);
+
+  const blocksInUse = computer.blocksInUse$.use(...childrenIds);
+  const inUse = Array.isArray(blocksInUse) && blocksInUse.length !== 0;
 
   return (
     <DraggableBlock
       blockKind="columns"
       element={element}
       disableDrag
-      onDelete={inUse ? 'name-used' : undefined}
+      onDelete={inUse ? blocksInUse : undefined}
       {...attributes}
     >
       <EditorColumns>{children}</EditorColumns>

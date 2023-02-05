@@ -1,3 +1,4 @@
+import { BlocksInUseInformation } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { once } from 'ramda';
@@ -76,7 +77,7 @@ interface BlockDragHandleProps {
   readonly showEyeLabel?: boolean;
   readonly showAddBlock?: boolean;
   readonly onPlus?: () => void;
-  readonly onDelete?: (() => void) | 'none' | 'name-used';
+  readonly onDelete?: (() => void) | BlocksInUseInformation[] | 'none';
   readonly onDuplicate?: () => void;
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onCopyHref?: () => void;
@@ -178,15 +179,40 @@ export const BlockDragHandle = ({
             <MenuItem icon={<Delete />} onSelect={onDelete}>
               Delete
             </MenuItem>
-          ) : onDelete === 'name-used' ? (
+          ) : Array.isArray(onDelete) ? ( // dependency graph
             <MenuItem icon={<Delete color="weak" />} disabled onSelect={noop}>
-              <Tooltip
-                trigger={
-                  <div css={{ color: cssVar('weakerTextColor') }}>Delete</div>
-                }
+              <div
+                css={{
+                  color: cssVar('weakerTextColor'),
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
               >
-                Cannot delete because this name is used elsewhere
-              </Tooltip>
+                <span>Delete</span>
+                <Tooltip
+                  trigger={
+                    <span
+                      css={css(p12Medium, {
+                        borderRadius: 9999,
+                        backgroundColor: cssVar('notebookStateDangerLight'),
+                        color: cssVar('notebookStateDangerHeavy'),
+                        border: `1px solid ${cssVar(
+                          'notebookStateDangerHeavy'
+                        )}`,
+                        width: 17,
+                        height: 17,
+                        textAlign: 'center',
+                      })}
+                    >
+                      {onDelete.length}
+                    </span>
+                  }
+                >
+                  Cannot delete because this value <br />
+                  is used in {onDelete.length} other places.
+                </Tooltip>
+              </div>
             </MenuItem>
           ) : null}
         </MenuList>

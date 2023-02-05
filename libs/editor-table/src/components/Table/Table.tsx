@@ -5,23 +5,23 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, useNodePath } from '@decipad/editor-utils';
-import { AvailableSwatchColor, EditorTable, UserIconKey } from '@decipad/ui';
-import { useMemo, useState } from 'react';
 import {
   EditorTableContext,
   EditorTableContextValue,
   useComputer,
   useEditorStylesContext,
 } from '@decipad/react-contexts';
+import { AvailableSwatchColor, EditorTable, UserIconKey } from '@decipad/ui';
+import { useMemo, useState } from 'react';
 import {
   MAX_UNCOLLAPSED_TABLE_ROWS,
   WIDE_MIN_COL_COUNT,
 } from '../../constants';
-import { useTable, useTableActions } from '../../hooks';
-import { useSelectedCells } from './useSelectedCells';
-import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
-import { SmartRow } from '../SmartRow';
 import { useTableStore } from '../../contexts/tableStore';
+import { useTable, useTableActions } from '../../hooks';
+import { SmartRow } from '../SmartRow';
+import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
+import { useSelectedCells } from './useSelectedCells';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
@@ -66,7 +66,8 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   const { color: defaultColor } = useEditorStylesContext();
 
-  const isNameUsed = computer.isInUse$.use(element.id);
+  const blocksInUse = computer.blocksInUse$.use(element.id);
+  const isNameUsed = Array.isArray(blocksInUse) && blocksInUse.length !== 0;
 
   return (
     (!deleted && (
@@ -75,7 +76,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
         blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
         onDelete={
           isNameUsed
-            ? 'name-used'
+            ? blocksInUse
             : () => {
                 setDeleted(true);
                 onDelete();
