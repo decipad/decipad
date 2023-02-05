@@ -205,12 +205,12 @@ export const BlockDragHandle = ({
                         textAlign: 'center',
                       })}
                     >
-                      {onDelete.length}
+                      {onDelete[0].usedInBlockId.length}
                     </span>
                   }
                 >
                   Cannot delete because this value <br />
-                  is used in {onDelete.length} other places.
+                  is used in {onDelete[0].usedInBlockId.length} other places.
                 </Tooltip>
               </div>
             </MenuItem>
