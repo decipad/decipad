@@ -112,7 +112,7 @@ const config = {
             type: 'doc',
             docId: 'gallery',
             position: 'left',
-            label: 'Gallery',
+            label: 'Templates',
           },
           {
             to: 'help',
