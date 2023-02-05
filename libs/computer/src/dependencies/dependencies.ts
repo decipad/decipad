@@ -3,7 +3,7 @@ import { Computer } from '../computer/Computer';
 import { getExprRef } from '../exprRefs';
 import { BlocksInUseInformation, Program } from '../types';
 
-export const blocksInUse = (
+export const programDependencies = (
   computer: Computer,
   program: Program,
   ...blockIds: string[]
@@ -66,17 +66,27 @@ export const blocksInUse = (
   });
 };
 
+export const blocksInUse = (
+  computer: Computer,
+  program: Program,
+  ...blockIds: string[]
+): BlocksInUseInformation[] => {
+  const blocksInUseForBlockIds = programDependencies(
+    computer,
+    program,
+    ...blockIds
+  );
+  return blocksInUseForBlockIds.filter(
+    (blockInfo) => blockInfo.usedInBlockId.length !== 0
+  );
+};
+
 export const isInUse = (
   computer: Computer,
   program: Program,
   ...blockIds: string[]
 ): boolean => {
-  const blocksInUseForBlockIds = blocksInUse(computer, program, ...blockIds);
-  return (
-    blocksInUseForBlockIds.filter(
-      (blockInfo) => blockInfo.usedInBlockId.length !== 0
-    ).length !== 0
-  );
+  return blocksInUse(computer, program, ...blockIds).length !== 0;
 };
 
 const getDefinedSymbols = (block: AST.Block) =>

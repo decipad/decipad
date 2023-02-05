@@ -38,9 +38,13 @@ import {
 } from 'rxjs/operators';
 import { findNames } from '../autocomplete/findNames';
 import { computeProgram } from '../compute/computeProgram';
+import {
+  blocksInUse,
+  isInUse,
+  programDependencies,
+} from '../dependencies/dependencies';
 import { getExprRef, makeNamesFromIds } from '../exprRefs';
 import { listenerHelper } from '../hooks';
-import { blocksInUse, isInUse } from '../isInUse/isInUse';
 import { captureException } from '../reporting';
 import { dropWhileComputing } from '../tools/dropWhileComputing';
 import type {
@@ -210,12 +214,22 @@ export class Computer {
     return isInUse(this, this.latestProgram, ...blockIds);
   }
 
+  /** Information about block usage */
   blocksInUse$ = listenerHelper(this.results, (_, ...blockIds: string[]) =>
     this.blocksInUse(...blockIds)
   );
 
   blocksInUse(...blockIds: string[]) {
     return blocksInUse(this, this.latestProgram, ...blockIds);
+  }
+
+  programDependencies$ = listenerHelper(
+    this.results,
+    (_, ...blockIds: string[]) => this.programDependencies(...blockIds)
+  );
+
+  programDependencies(...blockIds: string[]) {
+    return programDependencies(this, this.latestProgram, ...blockIds);
   }
 
   getSymbolDefinedInBlock$ = listenerHelper(
