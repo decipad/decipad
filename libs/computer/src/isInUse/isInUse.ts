@@ -5,7 +5,7 @@ import { Program } from '../types';
 
 export interface BlocksInUseInformation {
   varName: string;
-  usedInBlockId: string;
+  usedInBlockId: string[];
   inBlockId?: string;
 }
 
@@ -14,6 +14,7 @@ export const blocksInUse = (
   program: Program,
   ...blockIds: string[]
 ): BlocksInUseInformation[] => {
+  const allVarNames: string[] = [];
   const varNames = new Map<string, string>();
   blockIds.flatMap((id) => {
     const result = computer.getBlockIdResult$.get(id);
@@ -22,13 +23,16 @@ export const blocksInUse = (
       const blockSymbols = getDefinedSymbols(block);
       blockSymbols.forEach((symbol) => {
         if (symbol !== '') {
+          if (!symbol.startsWith('exprRef_')) {
+            allVarNames.push(symbol);
+          }
           varNames.set(symbol, id);
         }
       });
     }
   });
 
-  return program
+  const programDependencyGraph = program
     .map((p) => {
       const usedInBlockId = p.id;
       const stat = p.block?.args.at(0);
@@ -48,6 +52,24 @@ export const blocksInUse = (
       );
     })
     .flatMap((a) => a);
+
+  return allVarNames.flatMap((currentName) => {
+    const allMatchingVarName = programDependencyGraph.filter(
+      (obj) => obj.varName === currentName
+    );
+    if (allMatchingVarName && allMatchingVarName.length !== 0) {
+      const { varName, inBlockId } = allMatchingVarName[0];
+      return {
+        varName,
+        inBlockId,
+        usedInBlockId: allMatchingVarName.map(
+          (blockInfo) => blockInfo.usedInBlockId
+        ),
+      };
+    } else {
+      return { varName: currentName, usedInBlockId: [] };
+    }
+  });
 };
 
 export const isInUse = (
@@ -56,7 +78,11 @@ export const isInUse = (
   ...blockIds: string[]
 ): boolean => {
   const blocksInUseForBlockIds = blocksInUse(computer, program, ...blockIds);
-  return blocksInUseForBlockIds.length !== 0;
+  return (
+    blocksInUseForBlockIds.filter(
+      (blockInfo) => blockInfo.usedInBlockId.length !== 0
+    ).length !== 0
+  );
 };
 
 const getDefinedSymbols = (block: AST.Block) =>

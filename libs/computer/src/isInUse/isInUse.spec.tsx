@@ -10,9 +10,26 @@ it('tracks variable usage when used', async () => {
   expect(computer.isInUse('block-0')).toBe(true);
 });
 
-it('tracks variable usage when not used', async () => {
+it('tracks variable usage when not used without deps', async () => {
   const computer = await computerWithBlocks('x = 1', 'y = 2', 'x');
   expect(computer.isInUse('block-1')).toBe(false);
+});
+
+it('tracks variable usage when not used with dep graph', async () => {
+  const computer = await computerWithBlocks('x = 1', 'y = 2', 'x');
+  expect(computer.blocksInUse('block-0')).toStrictEqual([
+    {
+      inBlockId: 'block-0',
+      usedInBlockId: ['block-2'],
+      varName: 'x',
+    },
+  ]);
+  expect(computer.blocksInUse('block-1')).toStrictEqual([
+    {
+      usedInBlockId: [],
+      varName: 'y',
+    },
+  ]);
 });
 
 it('tracks variable usage in more than a place', async () => {
@@ -29,26 +46,50 @@ it('can get meta data about everywhere a block is used', async () => {
   expect(computer.blocksInUse('block-0')).toStrictEqual([
     {
       inBlockId: 'block-0',
-      usedInBlockId: 'block-2',
-      varName: 'x',
-    },
-    {
-      inBlockId: 'block-0',
-      usedInBlockId: 'block-3',
+      usedInBlockId: ['block-2', 'block-3'],
       varName: 'x',
     },
   ]);
   expect(computer.blocksInUse('block-1')).toStrictEqual([
     {
       inBlockId: 'block-1',
-      usedInBlockId: 'block-4',
+      usedInBlockId: ['block-4'],
       varName: 'y',
     },
   ]);
-  expect(computer.blocksInUse('block-2')).toStrictEqual([]);
+  expect(computer.blocksInUse('block-2')).toStrictEqual([
+    {
+      usedInBlockId: [],
+      varName: 'Value_1',
+    },
+  ]);
 });
 
-it("tracks tables' usage", async () => {
+it('works for blocks that use two variables', async () => {
+  const computer = await computerWithBlocks('x = 1', 'y = 2', 'x + y');
+  expect(computer.blocksInUse('block-0')).toStrictEqual([
+    {
+      inBlockId: 'block-0',
+      usedInBlockId: ['block-2'],
+      varName: 'x',
+    },
+  ]);
+  expect(computer.blocksInUse('block-1')).toStrictEqual([
+    {
+      inBlockId: 'block-1',
+      usedInBlockId: ['block-2'],
+      varName: 'y',
+    },
+  ]);
+  expect(computer.blocksInUse('block-2')).toStrictEqual([
+    {
+      usedInBlockId: [],
+      varName: 'Value_1',
+    },
+  ]);
+});
+
+it("tracks tables' usage without meta stuff", async () => {
   const computer = await computerWithBlocks(
     'table = {}',
     'table.x = 1',
@@ -71,19 +112,23 @@ it("tracks tables' usage and knows the block ids", async () => {
   expect(computer.blocksInUse('block-0')).toStrictEqual([
     {
       inBlockId: 'block-0',
-      usedInBlockId: 'block-3',
+      usedInBlockId: ['block-3'],
       varName: 'table',
     },
   ]);
   expect(computer.blocksInUse('block-1')).toStrictEqual([
     {
       inBlockId: 'block-1',
-      usedInBlockId: 'block-3',
+      usedInBlockId: ['block-3'],
       varName: 'table.x',
     },
   ]);
-  expect(computer.blocksInUse('block-2')).toStrictEqual([]);
-  expect(computer.blocksInUse('block-3')).toStrictEqual([]);
+  expect(computer.blocksInUse('block-2')).toStrictEqual([
+    {
+      usedInBlockId: [],
+      varName: 'table.y',
+    },
+  ]);
 });
 
 it("tracks tables' usage (2)", async () => {
