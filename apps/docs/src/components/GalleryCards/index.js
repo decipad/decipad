@@ -1335,31 +1335,37 @@ export const Card = ({
             >
               {title}
             </h2>
-            <span
-              style={{
-                display: 'flex',
-                marginTop: '5px',
-              }}
-            >
-              <img
-                alt="Author Avatar"
-                style={{
-                  width: '24px',
-                  height: '24px',
-                  marginRight: '5px',
-                  borderRadius: '50%',
-                }}
-                src={avatar}
-              ></img>
+            {author && (
               <span
                 style={{
-                  color: '#777E89',
-                  fontSize: '13px',
+                  display: 'flex',
+                  marginTop: '5px',
                 }}
               >
-                by {author}
+                {avatar && (
+                  <img
+                    alt="Author Avatar"
+                    style={{
+                      width: '24px',
+                      height: '24px',
+                      marginRight: '5px',
+                      borderRadius: '50%',
+                    }}
+                    src={avatar}
+                  ></img>
+                )}
+                {author && (
+                  <span
+                    style={{
+                      color: '#777E89',
+                      fontSize: '13px',
+                    }}
+                  >
+                    by {author}
+                  </span>
+                )}
               </span>
-            </span>
+            )}
             <span
               style={{
                 marginTop: '16px',
@@ -1376,29 +1382,31 @@ export const Card = ({
               display: 'flex',
             }}
           >
-            <div
-              style={{
-                display: 'flex',
-                marginTop: '15px',
-                width: '24px',
-                height: '24px',
-                background: `var(${cardColor})`,
-                borderRadius: '4px',
-                textAlign: 'center',
-                justifyContent: 'center',
-                alignItems: 'center',
-                fontSize: '12px',
-              }}
-            >
+            {icon && (
               <div
                 style={{
-                  width: '16px',
-                  height: '16px',
+                  display: 'flex',
+                  marginTop: '15px',
+                  width: '24px',
+                  height: '24px',
+                  background: `var(${cardColor})`,
+                  borderRadius: '4px',
+                  textAlign: 'center',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  fontSize: '12px',
                 }}
               >
-                {icon}
+                <div
+                  style={{
+                    width: '16px',
+                    height: '16px',
+                  }}
+                >
+                  {icon}
+                </div>
               </div>
-            </div>
+            )}
             {newNotebook && newNotebookBadge}
 
             {template && templateBadge}
