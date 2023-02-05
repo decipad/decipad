@@ -13,7 +13,7 @@ import {
   Plus,
   Show,
 } from '../../icons';
-import { MenuList } from '../../molecules';
+import { DeleteWithDepsMenuItem, MenuList } from '../../molecules';
 import { cssVar, p12Medium, p12Regular, setCssVar } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
@@ -180,40 +180,7 @@ export const BlockDragHandle = ({
               Delete
             </MenuItem>
           ) : Array.isArray(onDelete) ? ( // dependency graph
-            <MenuItem icon={<Delete color="weak" />} disabled onSelect={noop}>
-              <div
-                css={{
-                  color: cssVar('weakerTextColor'),
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <span>Delete</span>
-                <Tooltip
-                  trigger={
-                    <span
-                      css={css(p12Medium, {
-                        borderRadius: 9999,
-                        backgroundColor: cssVar('notebookStateDangerLight'),
-                        color: cssVar('notebookStateDangerHeavy'),
-                        border: `1px solid ${cssVar(
-                          'notebookStateDangerHeavy'
-                        )}`,
-                        width: 17,
-                        height: 17,
-                        textAlign: 'center',
-                      })}
-                    >
-                      {onDelete[0].usedInBlockId.length}
-                    </span>
-                  }
-                >
-                  Cannot delete because this value <br />
-                  is used in {onDelete[0].usedInBlockId.length} other places.
-                </Tooltip>
-              </div>
-            </MenuItem>
+            <DeleteWithDepsMenuItem blockInfo={onDelete[0]} />
           ) : null}
         </MenuList>
       )}
