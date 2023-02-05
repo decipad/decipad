@@ -1,5 +1,10 @@
 import { computerWithBlocks } from '../testUtils';
 
+it('tracks variable on empty computer', async () => {
+  const computer = await computerWithBlocks();
+  expect(computer.isInUse('block-0')).toBe(false);
+});
+
 it('tracks variable usage when used', async () => {
   const computer = await computerWithBlocks('x = 1', 'y = 2', 'x');
   expect(computer.isInUse('block-0')).toBe(true);
