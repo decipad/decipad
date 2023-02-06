@@ -80,7 +80,7 @@ async function esBuildOptions(env) {
     target: 'node16',
     platform: 'node',
     format: 'cjs',
-    external: ['aws-sdk', '@vue/compiler-sfc'],
+    external: ['aws-sdk', 'sharp', '@vue/compiler-sfc'],
     legalComments: 'none',
     sourcemap: true,
     outdir: 'apps/backend/src',
