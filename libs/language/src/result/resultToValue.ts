@@ -1,6 +1,6 @@
 import { N } from '@decipad/number';
 import { Result, Value, Table, Column, SerializedTypes } from '..';
-import { fromJS, Range, Row, Scalar } from '../value';
+import { Range, Row, Scalar } from '../value';
 import {
   ResultBoolean,
   ResultColumn,
