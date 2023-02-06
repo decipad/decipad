@@ -2,16 +2,18 @@ import {
   AutocompleteName,
   getBuiltinsForAutocomplete,
 } from '@decipad/computer';
-import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
+import {
+  MyElement,
+  PlateComponent,
+  useTEditorRef,
+} from '@decipad/editor-types';
 import type { AutocompleteDecorationProps } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { AutoCompleteMenu as UIAutoCompleteMenu } from '@decipad/ui';
-import { insertText } from '@udecode/plate';
-import type { ComponentProps } from 'react';
-import { useCallback, useState } from 'react';
-import { BaseEditor, Transforms } from 'slate';
+import { ComponentProps, useCallback, useMemo, useState } from 'react';
 import { useFocused, useSelected } from 'slate-react';
+import { commitAutocompleteItem } from './commitAutocompleteItem';
 
 const compareNames = (a: AutocompleteName, b: AutocompleteName) => {
   const aScore = a.isLocal ? 1 : 0;
@@ -36,7 +38,7 @@ const selectNames = (
   );
 };
 
-type MenuItem = Parameters<
+export type MenuItem = Parameters<
   NonNullable<ComponentProps<typeof UIAutoCompleteMenu>['onExecuteItem']>
 >[0];
 
@@ -48,6 +50,16 @@ export const AutoCompleteMenu: PlateComponent<{
   const selected = useSelected();
   const focused = useFocused();
   const editor = useTEditorRef();
+
+  const blockIdAbove = useMemo(() => {
+    if (!editor || !variableInfo) return null;
+
+    const topLevelIndex = variableInfo?.anchor?.path?.at(0);
+
+    const node = topLevelIndex != null ? editor.children[topLevelIndex] : null;
+
+    return (node as MyElement)?.id;
+  }, [editor, variableInfo]);
 
   const [menuSuppressed, setMenuSuppressed] = useState(false);
   const showAutoComplete = selected && focused && word && !menuSuppressed;
@@ -70,15 +82,9 @@ export const AutoCompleteMenu: PlateComponent<{
 
   const onExecuteItem = useCallback(
     (item: MenuItem) => {
-      if (showAutoComplete) {
-        Transforms.select(editor as BaseEditor, variableInfo);
-        Transforms.delete(editor as BaseEditor);
-      }
-      insertText(editor, item.identifier);
+      if (!showAutoComplete || !variableInfo) return;
 
-      if (item.kind !== 'function') {
-        insertText(editor, ' ');
-      }
+      commitAutocompleteItem(editor, variableInfo, item);
     },
     [editor, showAutoComplete, variableInfo]
   );
@@ -88,7 +94,7 @@ export const AutoCompleteMenu: PlateComponent<{
       <span {...attributes}>
         <AutoCompleteWrapper
           search={word}
-          blockId={variableInfo.blockId}
+          blockId={blockIdAbove ?? ''}
           onExecuteItem={onExecuteItem}
         />
         {children}
