@@ -497,6 +497,7 @@ const Workspace: FC = () => {
                   });
                   if (success) {
                     toast('Workspace deleted.', 'success');
+                    navigate('/');
                   }
                 }}
               />
