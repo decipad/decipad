@@ -1,4 +1,5 @@
 import { BlocksInUseInformation } from '@decipad/computer';
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
@@ -8,7 +9,10 @@ import {
   animationTwoColours,
   antiwiggle,
   cssVar,
+  grey300,
+  grey700,
   p12Medium,
+  transparency,
   wiggle,
 } from '../../primitives';
 
@@ -21,36 +25,40 @@ export const DeleteWithDepsMenuItem: FC<DeleteWithDepsMenuItemProps> = ({
 }) => {
   const nextBlockIdToFix = blockInfo.usedInBlockId[0];
   const blocksAffected = blockInfo.usedInBlockId.length;
+  const [isDarkMode] = useThemeFromStore();
+  const selectedColor = isDarkMode ? grey700 : grey300;
 
   const onClick = useCallback(
     (ev: any) => {
       const scaleUp = [
         {
-          boxShadow: `inset 0 0 0 10px ${cssVar(
-            'mutationAnimationColor'
-          )}, 0 0 0 10px ${cssVar('mutationAnimationColor')}`,
+          boxShadow: `${transparency(selectedColor, 0.4).rgba} 0px 5px, ${
+            transparency(selectedColor, 0.3).rgba
+          } 0px 10px, ${transparency(selectedColor, 0.2).rgba} 0px 15px, ${
+            transparency(selectedColor, 0.1).rgba
+          } 0px 20px, ${transparency(selectedColor, 0.04).rgba} 0px 25px`,
           zIndex: 999,
         },
         {
-          boxShadow: undefined,
+          boxShadow: `unset`,
           zIndex: 1,
         },
         { zIndex: 'unset' },
       ];
       const scaleTime = {
-        duration: 1500,
+        duration: 2000,
         iterations: 1,
       };
       if (typeof nextBlockIdToFix === 'string') {
         const el = document.getElementById(nextBlockIdToFix);
-        el?.animate(scaleUp, scaleTime);
         el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         el?.focus();
+        setTimeout(() => el?.animate(scaleUp, scaleTime), 1000);
         ev.preventDefault();
         ev.stopPropagation();
       }
     },
-    [nextBlockIdToFix]
+    [nextBlockIdToFix, selectedColor]
   );
 
   return (
