@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable no-await-in-loop */
 /* eslint-disable no-underscore-dangle */
 import { join, dirname } from 'path';
 import { promisify } from 'util';
@@ -8,6 +9,8 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+const pExec = promisify(exec);
+
 const lambdasRequiringInstall = ['post-api-pads-000padid-images'];
 
 const installLambdaDependencies = async () => {
@@ -15,8 +18,11 @@ const installLambdaDependencies = async () => {
 
   for (const lambda of lambdasRequiringInstall) {
     process.chdir(join(__dirname, '..', 'src', 'http', lambda));
-    // eslint-disable-next-line no-await-in-loop
-    await promisify(exec)('yarn');
+    await pExec('npm install');
+    await pExec('rm -rf node_modules/sharp');
+    await pExec(
+      'SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm install --arch=x64 --platform=linux --libc=glibc sharp'
+    );
   }
   process.chdir(dir);
 };
