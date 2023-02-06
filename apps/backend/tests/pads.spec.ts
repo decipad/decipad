@@ -3,6 +3,7 @@
 // existing sequential tests very granular
 /* eslint-disable jest/expect-expect */
 
+import arc from '@architect/functions';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import { Pad, Role, RoleInvitation, Workspace } from '@decipad/backendtypes';
 import { timeout } from './utils/timeout';
@@ -13,7 +14,7 @@ test('pads', (ctx) => {
   let role: Role;
   let invitations: RoleInvitation[];
   let pad: Pad;
-  // let targetUserId: string;
+  let targetUserId: string;
   let secret: string;
 
   beforeAll(async () => {
@@ -548,5 +549,40 @@ test('pads', (ctx) => {
     expect(updatedPad).toMatchObject({ id: pad.id });
   });
 
-  // TODO: restore commented tests
+  it('newly registered user appears in userkeys table', async () => {
+    const data = await arc.tables();
+
+    const key = await data.userkeys.get({ id: `email:test100@decipad.com` });
+    expect(key).toBeDefined();
+
+    targetUserId = key.user_id;
+  });
+
+  it('read only user cannot remove pad', async () => {
+    const client = ctx.graphql.withAuth(await ctx.auth(targetUserId));
+
+    await expect(
+      client.mutate({
+        mutation: ctx.gql`
+          mutation {
+            removePad (
+              id: "${pad.id}"
+            )
+          }
+        `,
+      })
+    ).rejects.toThrow('Forbidden');
+  });
+
+  it('admin can remove pad', async () => {
+    const client = ctx.graphql.withAuth(await ctx.auth());
+
+    await client.mutate({
+      mutation: ctx.gql`
+        mutation {
+          removePad(id: "${pad.id}")
+        }
+      `,
+    });
+  });
 });
