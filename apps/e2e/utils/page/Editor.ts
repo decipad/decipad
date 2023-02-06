@@ -41,7 +41,6 @@ function isOnNotebook(page: Page | URL): boolean {
   return url.pathname.match(/n/) !== null;
 }
 
-
 export async function setUp(
   { page, context }: SetupProps,
   options: SetupOptions = {}
@@ -51,10 +50,7 @@ export async function setUp(
   const newUser = await withTestUser({ page, context });
   await navigateToWorkspacePage(page);
   if (createAndNavigateToNewPad) {
-    await Promise.all([
-      page.waitForNavigation({ url: isOnNotebook }),
-      clickNewPadButton(page),
-    ]);
+    await Promise.all([page.waitForURL(isOnNotebook), clickNewPadButton(page)]);
     await waitForEditorToLoad(page, options);
   }
   if (featureFlags) {
