@@ -30,8 +30,6 @@ export async function isAuthorized(
   const user = loadUser(context);
   const secret = loadSecret(context);
 
-  console.log('isAuthorized', { resource, user, secret, permissionType });
-
   return isAuthorizedBase({
     resource,
     user,
