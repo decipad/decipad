@@ -18,7 +18,7 @@ import { DraggableBlock } from './DraggableBlock';
 
 const DraggableParagraph: PlateComponent = ({ element, children }) => (
   <DraggableBlock blockKind="paragraph" element={element!}>
-    <p>{children}</p>
+    <div>{children}</div>
   </DraggableBlock>
 );
 
