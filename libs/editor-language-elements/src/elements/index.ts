@@ -1,5 +1,6 @@
 export * from './CodeLine';
 export * from './CodeLineV2';
+export * from './DataSet';
 export * from './Eval';
 export * from './TextElements';
 export * from './Table';
