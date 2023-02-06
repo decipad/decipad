@@ -6,8 +6,8 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  useElementMutatorCallback,
   isStructuredElement,
+  useElementMutatorCallback,
 } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { StructuredInputLines, StructuredInputUnits } from '@decipad/ui';
@@ -49,10 +49,14 @@ export const StructuredInput: PlateComponent = ({
 
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
 
+  const blocksInUse = computer.blocksInUse$.use(element.id);
+  const isNameUsed = Array.isArray(blocksInUse) && blocksInUse.length !== 0;
+
   return (
     <DraggableBlock
       element={element}
       blockKind="structured"
+      onDelete={isNameUsed ? blocksInUse : undefined}
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
       isCentered={true}
     >
