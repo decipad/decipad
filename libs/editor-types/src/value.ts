@@ -214,12 +214,14 @@ export interface ColumnsElement extends BaseElement {
 // -- Data set elements -- //
 export interface DataSetElement extends BaseElement {
   type: typeof ELEMENT_DATA_SET;
+  source?: string;
   children: [StructuredVarnameElement, ...Array<DataSetRowElement>];
 }
 
 export interface DataSetRowElement extends BaseElement {
   type: typeof ELEMENT_DATA_SET_ROW;
-  children: [PlainText];
+  sourceColumn: string | null;
+  children: [StructuredVarnameElement];
 }
 
 // Overall node types

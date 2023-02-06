@@ -1,21 +1,34 @@
 import {
   ELEMENT_DATA_SET,
   ELEMENT_DATA_SET_ROW,
+  ELEMENT_STRUCTURED_VARNAME,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, insertNodes } from '@decipad/editor-utils';
-import { Button, StructuredInputLines } from '@decipad/ui';
+import {
+  assertElementType,
+  insertNodes,
+  useElementMutatorCallback,
+} from '@decipad/editor-utils';
+import { useComputer } from '@decipad/react-contexts';
+import { Button, MenuItem, MenuList, StructuredInputLines } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { findNodePath, nanoid } from '@udecode/plate';
-import { Children, useCallback } from 'react';
+import { Number } from 'libs/ui/src/icons';
+import { Children, useCallback, useState } from 'react';
 import { DraggableBlock } from '../block-management';
+import { triggerStyles } from './DataSetRow';
 
 export const DataSet: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_DATA_SET);
 
+  const [open, setOpen] = useState(false);
+
   const childrenArray = Children.toArray(children);
   const editor = useTEditorRef();
+  const computer = useComputer();
+  const changeSource = useElementMutatorCallback(editor, element, 'source');
+  const tables = computer.getAllTables$.use();
 
   const addMapping = useCallback(() => {
     const path = findNodePath(editor, element);
@@ -26,7 +39,14 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
       {
         id: nanoid(),
         type: ELEMENT_DATA_SET_ROW,
-        children: [{ text: '' }],
+        sourceColumn: null,
+        children: [
+          {
+            id: nanoid(),
+            type: ELEMENT_STRUCTURED_VARNAME,
+            children: [{ text: `Column${element.children.length}` }],
+          },
+        ],
       },
       {
         at: [...path, element.children.length],
@@ -40,11 +60,38 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
         <div css={parentStyles}>
           <div css={nameStyles}>{childrenArray[0]}</div>
           <div css={contentStyles}>
-            <div>Options will go here</div>
+            <div contentEditable={false}>
+              <MenuList
+                root
+                dropdown
+                open={open}
+                onChangeOpen={setOpen}
+                trigger={
+                  <div css={triggerStyles}>
+                    {
+                      tables.find((table) => table.id === element.source)
+                        ?.tableName
+                    }
+                  </div>
+                }
+              >
+                {tables.map((table) => (
+                  <MenuItem
+                    icon={<Number />}
+                    key={nanoid()}
+                    onSelect={() => changeSource(table.id)}
+                  >
+                    {table.tableName}
+                  </MenuItem>
+                ))}
+              </MenuList>
+            </div>
             {childrenArray.slice(1).map((c) => (
-              <div css={childStyles}>{c}</div>
+              <div css={childStyles} key={nanoid()}>
+                {c}
+              </div>
             ))}
-            <div>
+            <div contentEditable={false}>
               <Button type="secondary" onClick={addMapping}>
                 + Add Mapping
               </Button>

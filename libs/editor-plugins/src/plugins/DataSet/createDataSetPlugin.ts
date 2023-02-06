@@ -4,6 +4,7 @@ import {
   ELEMENT_DATA_SET_ROW,
   MyPlatePlugin,
 } from '@decipad/editor-types';
+import { createEventInterceptorPluginFactory } from '../../pluginFactories';
 
 export const createDataSetPlugin = (): MyPlatePlugin => ({
   key: ELEMENT_DATA_SET,
@@ -17,5 +18,12 @@ export const createDataSetPlugin = (): MyPlatePlugin => ({
       isVoid: false,
       component: DataSetRow,
     },
+    createEventInterceptorPluginFactory({
+      name: 'INTERCEPT_DATA_SET',
+      elementTypes: [ELEMENT_DATA_SET, ELEMENT_DATA_SET_ROW],
+      interceptor: () => {
+        return true;
+      },
+    })(),
   ],
 });
