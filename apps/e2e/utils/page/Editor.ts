@@ -38,7 +38,7 @@ interface SetupProps {
 
 function isOnNotebook(page: Page | URL): boolean {
   const url = page instanceof URL ? page : new URL(page.url());
-  return url.pathname.match(/n/) !== null;
+  return url.pathname.match(/\/n\//) !== null;
 }
 
 export async function setUp(
