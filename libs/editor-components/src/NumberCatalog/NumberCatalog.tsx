@@ -4,7 +4,6 @@ import { EditorChangeContext, useComputer } from '@decipad/react-contexts';
 import { NumberCatalog as UINumberCatalog } from '@decipad/ui';
 import {
   ComponentProps,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -20,19 +19,17 @@ import {
   map,
   of,
 } from 'rxjs';
-import { dndStore } from '@udecode/plate-ui-dnd';
 import { selectCatalogNames } from './selectCatalogNames';
 import { catalogItems } from './catalogItems';
 import { toVar } from './toVar';
+import { useOnDragEnd } from '../utils/useDnd';
 
 const debounceEditorChangesMs = 1_000;
 
 export function NumberCatalog() {
   const editor = useTEditorRef();
   const onDragStart = useMemo(() => onDragStartSmartRef(editor), [editor]);
-  const onDragEnd = useCallback(() => {
-    dndStore.set.isDragging(false);
-  }, []);
+  const onDragEnd = useOnDragEnd();
 
   const computer = useComputer();
 

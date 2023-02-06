@@ -1,0 +1,9 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SmartCell should render with all props 1`] = `
+<div>
+  <td
+    class="css-1q6lczl--SmartCell--emptyCellStyles"
+  />
+</div>
+`;

@@ -22,7 +22,6 @@ import { findNodePath } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useCallback, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
-import { dndStore } from '@udecode/plate-ui-dnd';
 import { DraggableBlock } from '../block-management';
 import { useOnBlurNormalize } from '../hooks';
 import { CodeLineTeleport } from './CodeLineTeleport';
@@ -32,6 +31,7 @@ import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSiblingCodeLines } from './useSiblingCodeLines';
 import { useTurnIntoProps } from './useTurnIntoProps';
+import { useOnDragEnd } from '../utils/useDnd';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE);
@@ -110,9 +110,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     [computer, editor, element, isReadOnly, lineResult]
   );
 
-  const onDragEnd = useCallback(() => {
-    dndStore.set.isDragging(false);
-  }, []);
+  const onDragEnd = useOnDragEnd();
 
   const {
     closeEditor,
