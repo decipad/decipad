@@ -40,9 +40,6 @@ export const resultToValue = (result: Result.Result): Value => {
 
     case 'column': {
       const columnValue = value as ResultColumn;
-      if (columnValue == null) {
-        return Column.fromValues([fromJS(0)]);
-      }
       const columnType = type as SerializedTypes.Column;
       return Column.fromValues(
         columnValue.map((cell) =>
