@@ -144,12 +144,12 @@ const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
     return (
       <>
         <p>Play with this notebook 🕹️</p>
-        <div>
+        <p>
           <span css={{ color: grey500.rgb }}>
             Duplicate if you have an account. <br /> Or sign up for early
             access.
           </span>
-        </div>
+        </p>
       </>
     );
   }
@@ -157,12 +157,12 @@ const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
     return (
       <>
         <p>Offline 🌐</p>
-        <div>
+        <p>
           <span css={{ color: grey500.rgb }}>
             We're saving your work and your changes will sync when you are back
             online. <br /> If you think something is wrong contact support.
           </span>
-        </div>
+        </p>
       </>
     );
   }
@@ -170,11 +170,11 @@ const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
     return (
       <>
         <p>Changes not synced</p>
-        <div>
+        <p>
           <span css={{ color: grey500.rgb }}>
             If this error persists contact support.
           </span>
-        </div>
+        </p>
       </>
     );
   }
