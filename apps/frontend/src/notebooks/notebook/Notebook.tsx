@@ -50,6 +50,7 @@ const Notebook: FC = () => {
     hasUnpublishedChanges,
     isReadOnly,
     isPublic,
+    isPublishing,
     icon,
     iconColor,
     updateIcon,
@@ -91,10 +92,18 @@ const Notebook: FC = () => {
 
   const onNotebookTitleChange = useCallback(
     (newName: string) => {
+      const nameTrimmed = newName.trim();
       renameNotebook({
         id: notebookId,
-        name: newName,
+        name: nameTrimmed,
       });
+      window.history.replaceState(
+        {},
+        nameTrimmed,
+        notebooks({}).notebook({
+          notebook: { id: notebookId, name: nameTrimmed },
+        }).$
+      );
     },
     [notebookId, renameNotebook]
   );
@@ -168,6 +177,7 @@ const Notebook: FC = () => {
                 notebook={notebook}
                 hasLocalChanges={hasLocalChanges}
                 hasUnpublishedChanges={hasUnpublishedChanges}
+                isPublishing={isPublishing}
                 duplicateNotebook={duplicateNotebook}
                 removeLocalChanges={removeLocalChanges}
                 publishNotebook={publishNotebookWithMetrics}
