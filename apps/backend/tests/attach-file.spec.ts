@@ -71,7 +71,7 @@ test('attach files', (ctx) => {
       await expect(
         client.mutate({
           mutation: ctx.gql`
-          mutation {
+            mutation {
               getCreateAttachmentForm(padId: "${pad.id}", fileName: "filename", fileType: "text/csv") {
                 url
                 fields {
