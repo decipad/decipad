@@ -99,6 +99,7 @@ export const shareWithEmail = <
       await track({
         event: 'share with email',
         properties: {
+          userId: actingUser.id,
           resourceType: resourceType.humanName,
           email: args.email,
           permissionType: args.permissionType,
