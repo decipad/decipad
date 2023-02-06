@@ -48,6 +48,8 @@ import {
   ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_IN_CHILD,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_DATA_SET,
+  ELEMENT_DATA_SET_ROW,
 } from './element-kinds';
 import {
   CaptionElement,
@@ -209,6 +211,17 @@ export interface ColumnsElement extends BaseElement {
   ];
 }
 
+// -- Data set elements -- //
+export interface DataSetElement extends BaseElement {
+  type: typeof ELEMENT_DATA_SET;
+  children: [StructuredVarnameElement, ...Array<DataSetRowElement>];
+}
+
+export interface DataSetRowElement extends BaseElement {
+  type: typeof ELEMENT_DATA_SET_ROW;
+  children: [PlainText];
+}
+
 // Overall node types
 
 export type EmptyText = {
@@ -267,7 +280,9 @@ export type BlockElement =
   | StructuredInputElementChildren
   | TableColumnFormulaElement
   // Draw Elements
-  | DrawElementDescendant;
+  | DrawElementDescendant
+  | DataSetElement
+  | DataSetRowElement;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 
@@ -296,6 +311,7 @@ export type MyValue = [
     | ColumnsElement
     | InteractiveElement
     | DataViewElement
+    | DataSetElement
   >
 ];
 
@@ -342,4 +358,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_IMPORT,
   ELEMENT_DRAW,
+  ELEMENT_DATA_SET,
 ];

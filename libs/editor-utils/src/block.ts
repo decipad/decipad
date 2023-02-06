@@ -1,8 +1,11 @@
 import { Computer } from '@decipad/computer';
 import {
+  DataSetElement,
   ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
+  ELEMENT_DATA_SET,
+  ELEMENT_DATA_SET_ROW,
   ELEMENT_IMAGE,
   ELEMENT_INLINE_NUMBER,
   ELEMENT_LIC,
@@ -173,6 +176,34 @@ export const insertStructuredInput = (
   const valueEnd = getEndPoint(editor, valuePath);
   const valueStart = getStartPoint(editor, valuePath);
   setSelection(editor, { anchor: valueStart, focus: valueEnd });
+};
+
+export const insertDataSet = (
+  editor: MyEditor,
+  path: Path,
+  getAvailableIdentifier: Computer['getAvailableIdentifier']
+) => {
+  const insertPath = requirePathBelowBlock(editor, path);
+  insertNodes<TElement>(
+    editor,
+    {
+      id: nanoid(),
+      type: ELEMENT_DATA_SET,
+      children: [
+        {
+          type: ELEMENT_STRUCTURED_VARNAME,
+          id: nanoid(),
+          children: [{ text: getAvailableIdentifier('DataSet', 1) }],
+        },
+        {
+          type: ELEMENT_DATA_SET_ROW,
+          id: nanoid(),
+          children: [{ text: '' }],
+        },
+      ],
+    } as DataSetElement,
+    { at: insertPath }
+  );
 };
 
 export const insertImageBelow = (

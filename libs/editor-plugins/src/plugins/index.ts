@@ -6,6 +6,7 @@ export * from './Callout';
 export * from './CodeLine';
 export * from './CodeLineV2';
 export * from './CodeVariableHighlight';
+export * from './DataSet';
 export * from './Divider';
 export * from './DndSmartRef';
 export * from './DragOverCursor';

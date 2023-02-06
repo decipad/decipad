@@ -59,6 +59,14 @@ const dataItems = () => [
     extraSearchTerms: [],
   },
   {
+    command: 'data_set',
+    title: 'Data set',
+    description: 'A data set',
+    icon: <TableSlash />,
+    enabled: true,
+    extraSearchTerms: [],
+  },
+  {
     command: 'data-view',
     title: 'Data view',
     description: 'Pivot table for data analysis, filtering, and grouping',

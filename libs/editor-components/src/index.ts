@@ -5,6 +5,7 @@ export * from './BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 export * from './BlockSelection/BlockSelectable';
 export * from './TeleportEditor';
 export * from './CodeLine';
+export * from './DataSet';
 export * from './Display';
 export * from './StructuredInput';
 export * from './hooks';
