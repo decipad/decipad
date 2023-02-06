@@ -104,6 +104,10 @@ function getResourceUrl(resourceTypeName: string, resourceId: string) {
     return `${app().urlBase}/n/${resourceId}`;
   }
 
+  if (resourceTypeName === 'externaldatasources') {
+    return `${app().urlBase}/d/${resourceId}`;
+  }
+
   throw new Error(
     `getResourceUrl got unknown resource type ${resourceTypeName}`
   );
