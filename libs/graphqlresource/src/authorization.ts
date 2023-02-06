@@ -29,6 +29,9 @@ export async function isAuthorized(
 ): Promise<PermissionType | null> {
   const user = loadUser(context);
   const secret = loadSecret(context);
+
+  console.log('isAuthorized', { resource, user, secret, permissionType });
+
   return isAuthorizedBase({
     resource,
     user,

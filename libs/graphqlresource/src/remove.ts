@@ -36,6 +36,8 @@ export function remove<
       removeAllPermissionsFor(resource),
     ]);
 
+    console.log('DELETED THE PAD!!!');
+
     await track(
       {
         userId: context.user?.id,
