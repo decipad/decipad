@@ -29,7 +29,7 @@ Percentages work natively with any operation
 
 
 
-### Turn a caulculation result into a percentage
+### Turn a calculations result into a percentage
 Setup any number as a percentage using **in percent**
 
 NumberActiveUser / TotalUsers in %
