@@ -13,6 +13,7 @@ import { debounceTime, EMPTY } from 'rxjs';
 import { css } from '@emotion/react';
 import { textify } from '@decipad/parse';
 import { useTEditorRef } from '@decipad/editor-types';
+import { dndStore } from '@udecode/plate-ui-dnd';
 import { maybeAggregate } from '../../utils/maybeAggregate';
 import { onDragStartSmartCell } from './onDragStartSmartCell';
 import { AggregationKind, PreviousColumns } from '../../types';
@@ -110,6 +111,10 @@ export const SmartCell: FC<SmartProps> = ({
     [computer, editor, expression, result]
   );
 
+  const onDragEnd = useCallback(() => {
+    dndStore.set.isDragging(false);
+  }, []);
+
   return result == null || aggregationType == null ? (
     <td css={emptyCellStyles} />
   ) : (
@@ -123,6 +128,7 @@ export const SmartCell: FC<SmartProps> = ({
       alignRight={alignRight}
       global={global}
       onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
     />
   );
 };

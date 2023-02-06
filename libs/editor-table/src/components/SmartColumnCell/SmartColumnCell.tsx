@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { EMPTY } from 'rxjs';
 import { Path } from 'slate';
+import { dndStore } from '@udecode/plate-ui-dnd';
 import { TableColumn, useColumnAggregationTypes } from '../../hooks';
 import { AggregationType } from '../../utils';
 import { onDragSmartCellResultStarted } from './onDragSmartCellResultStarted';
@@ -103,11 +104,16 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
     [computer, editor, expression, result]
   );
 
+  const onDragEnd = useCallback(() => {
+    dndStore.set.isDragging(false);
+  }, []);
+
   const showMenu = availableAggregationTypes?.length > 0;
 
   return (
     <UISmartColumnCell
       onDragStart={onDragExpressionStart}
+      onDragEnd={onDragEnd}
       result={result || undefined}
       aggregationTypeMenu={
         showMenu && (
