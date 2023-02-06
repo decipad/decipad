@@ -135,24 +135,19 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
       assertElementType(n, ELEMENT_CODE_LINE);
       const codelineResult = computer.getBlockIdResult$.get(n.id);
       const kind = codelineResult?.result?.type.kind;
-      if (
-        (kind === 'string' ||
-          kind === 'number' ||
-          kind === 'boolean' ||
-          kind === 'type-error') &&
+      return (
+        (kind === 'string' || kind === 'number' || kind === 'boolean') &&
         codelineResult?.type !== 'identified-error'
-      ) {
-        return n;
-      }
-      return undefined;
+      );
     })
-    .map((codeline): DropdownWidgetOptions => {
+    .map((codeline): DropdownWidgetOptions | undefined => {
       assertElementType(codeline, ELEMENT_CODE_LINE);
       let text = '';
       for (const c of codeline.children) {
         if ((c as SmartRefElement)?.type === 'smart-ref') {
           assertElementType(c, ELEMENT_SMART_REF);
           const varName = computer.getSymbolDefinedInBlock(c.blockId);
+          if (!varName) return undefined;
           text += varName;
         }
         text += getNodeString(c);
@@ -162,7 +157,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         text,
         id: codeline.id,
       };
-    });
+    })
+    .filter((n): n is DropdownWidgetOptions => n !== undefined);
 
   const allResults = useMemo(
     () => [...namesDefined, ...resultsWithNoName],
