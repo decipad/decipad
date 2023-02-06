@@ -83,17 +83,27 @@ export const DeleteWithDepsMenuItem: FC<DeleteWithDepsMenuItemProps> = ({
             </a>
           }
         >
-          <p>
-            Cannot delete because this value <br /> is used in {blocksAffected}{' '}
-            other places.
+          <p
+            css={{
+              textAlign: 'center',
+              maxWidth: '170px',
+            }}
+          >
+            Cannot delete because this value is used in {blocksAffected} other
+            places.
           </p>
-          <p css={css({ display: 'inline-flex', marginRight: 'auto' })}>
-            <span>Click on</span>
-            <span css={[deleteWithDepsMenuItemStyles, { margin: '0 4px' }]}>
+          <div>
+            Click on{' '}
+            <div
+              css={[
+                deleteWithDepsMenuItemStyles,
+                { margin: '0 4px', display: 'inline-block' },
+              ]}
+            >
               {blocksAffected}
-            </span>
-            <span>to fix &rarr;</span>
-          </p>
+            </div>{' '}
+            to fix it.
+          </div>
         </Tooltip>
       </div>
     </MenuItem>
