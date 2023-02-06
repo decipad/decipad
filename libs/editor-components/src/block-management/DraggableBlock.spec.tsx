@@ -18,7 +18,7 @@ import { DraggableBlock } from './DraggableBlock';
 
 const DraggableParagraph: PlateComponent = ({ element, children }) => (
   <DraggableBlock blockKind="paragraph" element={element!}>
-    <div>{children}</div>
+    <div data-testid="draggable">{children}</div>
   </DraggableBlock>
 );
 
@@ -48,10 +48,10 @@ beforeEach(() => {
 });
 
 it('renders the main block', async () => {
-  const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
+  const { getByTestId } = render(<Plate {...plateProps} editor={editor} />, {
     wrapper,
   });
-  expect(getByText('text').closest('p')).toBeVisible();
+  expect(getByTestId('draggable')).toBeVisible();
 });
 
 it('renders a drag handle', async () => {

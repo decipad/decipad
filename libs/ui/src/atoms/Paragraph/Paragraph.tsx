@@ -49,7 +49,10 @@ export const Paragraph = ({
   const isBlockActive = useIsBlockActive();
 
   return (
-    <div css={[styles, isBlockActive && activeStyles]}>
+    <div
+      css={[styles, isBlockActive && activeStyles]}
+      data-testid="paragraph-wrapper"
+    >
       <label data-testid="paragraph-placeholder" contentEditable={false}>
         {placeholder}
       </label>
