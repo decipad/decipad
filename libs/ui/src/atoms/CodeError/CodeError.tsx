@@ -90,7 +90,7 @@ export const CodeError = ({
         {defaultDocsMessage}
       </Anchor>
       {session.status === 'authenticated' && (
-        <Anchor css={urlStyles} href={url}>
+        <Anchor css={urlStyles} href={'mailto:support@decipad.com'}>
           Contact support
         </Anchor>
       )}
