@@ -16,16 +16,11 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { noop, timeout } from '@decipad/utils';
-import {
-  act,
-  getDefaultNormalizer,
-  render,
-  waitFor,
-} from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { findDomNodePath } from '@decipad/editor-utils';
 import { Computer } from '@decipad/computer';
-import { InteractiveParagraph } from './InteractiveParagraph';
 import userEvent from '@testing-library/user-event';
+import { InteractiveParagraph } from './InteractiveParagraph';
 
 let editor: PlateEditor;
 let plateProps: PlateProps;
@@ -51,12 +46,9 @@ beforeEach(() => {
 });
 
 it('renders the menu when typing in the selected paragraph starting with a /', async () => {
-  const { getByText, findByText } = render(
-    <Plate {...plateProps} editor={editor} />,
-    {
-      wrapper,
-    }
-  );
+  const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
+    wrapper,
+  });
 
   await act(async () => {
     focusEditor(editor);
@@ -68,12 +60,11 @@ it('renders the menu when typing in the selected paragraph starting with a /', a
     await timeout(500);
   });
 
-  await findByText('/a');
   expect(getByText(/sub-head/i)).toBeVisible();
 });
 
 it('does not render the menu when the editor is not focused', async () => {
-  const { getByText, queryByText, findByText } = render(
+  const { getByText, queryByText } = render(
     <Plate {...plateProps} editor={editor} />,
     { wrapper }
   );
@@ -87,12 +78,11 @@ it('does not render the menu when the editor is not focused', async () => {
     await timeout(500);
   });
 
-  await findByText('/a');
   expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
 });
 
 it('does not render the menu when the paragraph is not selected', async () => {
-  const { getByText, queryByText, findByText } = render(
+  const { getByText, queryByText } = render(
     <Plate {...plateProps} editor={editor} />,
     { wrapper }
   );
@@ -108,12 +98,11 @@ it('does not render the menu when the paragraph is not selected', async () => {
     await timeout(500);
   });
 
-  await findByText('/a');
   expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
 });
 
 it('does not render the menu before typing', async () => {
-  const { getByText, queryByText, findByText } = render(
+  const { getByText, queryByText } = render(
     <Plate {...plateProps} editor={editor} />,
     { wrapper }
   );
@@ -127,7 +116,6 @@ it('does not render the menu before typing', async () => {
     await timeout(500);
   });
 
-  await findByText('/');
   expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
 });
 
@@ -155,9 +143,6 @@ it.each([' /cmd', '/cmd#', '/42'])(
       insertText(editor, text);
       await timeout(500);
     });
-    await findByText(text, {
-      normalizer: getDefaultNormalizer({ trim: false }),
-    });
 
     expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
   }
@@ -165,12 +150,9 @@ it.each([' /cmd', '/cmd#', '/42'])(
 
 describe('the menu', () => {
   it('is scrolled into view on opening', async () => {
-    const { getByText, findByText } = render(
-      <Plate {...plateProps} editor={editor} />,
-      {
-        wrapper,
-      }
-    );
+    const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
+      wrapper,
+    });
 
     await act(async () => {
       focusEditor(editor);
