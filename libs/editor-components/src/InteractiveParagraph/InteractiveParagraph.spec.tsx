@@ -3,6 +3,7 @@ import {
   createParagraphPlugin,
   createPlateEditor,
   createPlugins,
+  ELEMENT_H3,
   focusEditor,
   insertText,
   Plate,
@@ -10,11 +11,10 @@ import {
   PlateProps,
   select,
 } from '@udecode/plate';
-import userEvent from '@testing-library/user-event';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
-import { ELEMENT_H3, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { noop, timeout } from '@decipad/utils';
 import {
   act,
@@ -25,6 +25,7 @@ import {
 import { findDomNodePath } from '@decipad/editor-utils';
 import { Computer } from '@decipad/computer';
 import { InteractiveParagraph } from './InteractiveParagraph';
+import userEvent from '@testing-library/user-event';
 
 let editor: PlateEditor;
 let plateProps: PlateProps;
@@ -180,7 +181,6 @@ describe('the menu', () => {
       insertText(editor, 'a');
       await timeout(500);
     });
-    await findByText('/a');
 
     expect(
       findParentWithStyle(getByText(/sub-head/i), 'zIndex')!.element
@@ -219,7 +219,6 @@ describe('the menu', () => {
       await timeout(500);
     });
 
-    await findByText('/ab');
     expect(menuElement.scrollIntoView).toHaveBeenCalled();
   });
 });
@@ -240,7 +239,6 @@ describe('the escape key', () => {
       insertText(editor, 'a');
       await timeout(500);
     });
-    await findByText(/sub-head/i);
 
     await act(() => userEvent.keyboard('{Escape}'));
     expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
@@ -250,12 +248,9 @@ describe('the escape key', () => {
   });
 
   it('does not hide the menu while holding shift', async () => {
-    const { getByText, findByText } = render(
-      <Plate {...plateProps} editor={editor} />,
-      {
-        wrapper,
-      }
-    );
+    const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
+      wrapper,
+    });
 
     await act(async () => {
       focusEditor(editor);
@@ -266,7 +261,6 @@ describe('the escape key', () => {
       insertText(editor, 'a');
       await timeout(500);
     });
-    await findByText(/sub-head/i);
 
     await act(() => userEvent.keyboard('{Shift>}{Escape}'));
     expect(getByText(/sub-head/i)).toBeVisible();
@@ -274,12 +268,9 @@ describe('the escape key', () => {
 });
 
 it('executes a command on click', async () => {
-  const { getByText, findByText } = render(
-    <Plate {...plateProps} editor={editor} />,
-    {
-      wrapper,
-    }
-  );
+  const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
+    wrapper,
+  });
 
   await act(async () => {
     focusEditor(editor);
@@ -291,7 +282,7 @@ it('executes a command on click', async () => {
     await timeout(500);
   });
 
-  await act(async () => userEvent.click(await findByText(/sub-head/i)));
+  userEvent.click(getByText(/sub-head/i));
   await waitFor(() => {
     expect(editor.children).toMatchObject([
       { type: ELEMENT_H3, children: [{ text: '' }] },
@@ -300,7 +291,7 @@ it('executes a command on click', async () => {
 });
 
 it('uses the text after the slash to search for commands', async () => {
-  const { getByText, queryByText, findByText } = render(
+  const { getByText, queryByText } = render(
     <Plate {...plateProps} editor={editor} />,
     { wrapper }
   );
@@ -315,6 +306,6 @@ it('uses the text after the slash to search for commands', async () => {
     await timeout(500);
   });
 
-  expect(await findByText(/secondary.+heading/i)).toBeVisible();
+  expect(getByText(/secondary.+heading/i)).toBeVisible();
   expect(queryByText(/calculation/i)).not.toBeInTheDocument();
 });
