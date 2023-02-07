@@ -94,7 +94,7 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
     });
 
     return () => sub.unsubscribe();
-  }, [computer, element.blockId]);
+  }, [computer, element.blockId, element.lastSeenVariableName, mutateLastSeen]);
 
   return (
     <span {...attributes}>
