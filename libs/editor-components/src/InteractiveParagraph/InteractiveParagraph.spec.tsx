@@ -122,7 +122,7 @@ it('does not render the menu before typing', async () => {
 it.each([' /cmd', '/cmd#', '/42'])(
   'does not render the menu for the non-command text "%s"',
   async (text) => {
-    const { getByText, queryByText, findByText } = render(
+    const { getByText, queryByText } = render(
       <Plate {...plateProps} editor={editor} />,
       { wrapper }
     );
