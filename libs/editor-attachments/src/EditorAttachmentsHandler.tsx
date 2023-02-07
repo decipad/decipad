@@ -3,6 +3,7 @@ import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
 import { produce } from 'immer';
 import axios, { AxiosProgressEvent } from 'axios';
+import { dndStore } from '@udecode/plate-ui-dnd';
 import { useToast } from '@decipad/toast';
 import { UploadProgressModal } from '@decipad/ui';
 import { insertLiveConnection } from '@decipad/editor-components';
@@ -124,7 +125,6 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
         })
       );
       try {
-        console.log('onAttach', file);
         const { url } = await (file.type.startsWith('image/')
           ? attachImage(file)
           : attachGeneric(file));
@@ -164,6 +164,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
   const [{ isOver }, connectDropTarget] = useDrop({
     accept: [NativeTypes.FILE],
     drop: (data: DataTransfer) => {
+      dndStore.set.isDragging(false);
       const items = data?.items || [];
       Array.from(items).forEach(async (item) => {
         // Async fire and forget
