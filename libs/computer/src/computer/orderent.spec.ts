@@ -7,35 +7,35 @@ beforeEach(() => {
   computer = new Computer();
 });
 
-let shuffles: <T extends unknown[]>(list: T) => Iterable<T>
+let shuffles: <T extends unknown[]>(list: T) => Iterable<T>;
 beforeEach(() => {
   // Linear congruential generator
-  let seed = 4 /* Chosen by fair dice roll. Guaranteed to be random. */
-  const m = 2**32
-  const a = 1664525
-  const c = 1013904223
+  let seed = 4; /* Chosen by fair dice roll. Guaranteed to be random. */
+  const m = 2 ** 32;
+  const a = 1664525;
+  const c = 1013904223;
 
   const rand = (max: number) => {
-    seed = (a * seed + c) % m
-    return seed % max
-  }
+    seed = (a * seed + c) % m;
+    return seed % max;
+  };
 
   // Fisher-yates shuffle
   const shuffle = <T extends unknown[]>(list: T): T => {
     for (let i = list.length - 1; i > 0; i--) {
       const j = rand(i);
-      ([list[i], list[j]] = [list[j], list[i]])
+      [list[i], list[j]] = [list[j], list[i]];
     }
-    return list
-  }
+    return list;
+  };
 
   shuffles = function* threeHundredDifferentShuffles(list) {
     for (let i = 0; i < 300; i++) {
-      shuffle(list)
-      yield list
+      shuffle(list);
+      yield list;
     }
-  }
-})
+  };
+});
 
 const computeOnTestComputer = async (req: ComputeRequest) => {
   const res = await computer.computeRequest(req);
