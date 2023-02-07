@@ -14,7 +14,7 @@ const justOneMore = 'One more time we gonna celibate';
 test.describe('Simple does publish work test', () => {
   test.describe.configure({ mode: 'serial' });
 
-  let sharedPageLocation: string;
+  let sharedPageLocation: string | null;
   let page: Page;
   let context: BrowserContext;
   let incognito: BrowserContext;
@@ -36,25 +36,25 @@ test.describe('Simple does publish work test', () => {
   });
 
   test('starts empty', async () => {
-    const paragraph = '[data-testid=paragraph-content]';
-    expect((await page.textContent(paragraph))!.trim()).toBe('');
+    await expect(page.locator('[data-testid=paragraph-content]')).toHaveText(
+      ''
+    );
   });
 
   test('can write some stuff', async () => {
     await focusOnBody(page);
     await page.keyboard.type(someText);
-    const firstParagraph = await page.waitForSelector(
-      '[data-slate-editor] p >> nth=0'
-    );
-    expect(await firstParagraph.textContent()).toBe(someText);
+    await expect(
+      page.locator('[data-testid="paragraph-wrapper"] >> nth=0')
+    ).toHaveText(someText);
     await keyPress(page, 'Enter');
     await page.keyboard.type(moreText);
-    const thirdParagraph = await page.waitForSelector(
-      '[data-slate-editor] p >> nth=1'
-    );
-    expect(await thirdParagraph.textContent()).toBe(moreText);
+    await expect(
+      page.locator('[data-testid="paragraph-wrapper"] >> nth=1')
+    ).toHaveText(moreText);
     await keyPress(page, 'Enter');
 
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay);
   });
 
@@ -69,16 +69,17 @@ test.describe('Simple does publish work test', () => {
   test('it can copy paste the url from the shared notebook', async ({
     baseURL,
   }) => {
-    const locatorOfUrl = '[data-slate-editor] p >> nth=2';
+    const locatorOfUrl = '[data-testid="paragraph-wrapper"] >> nth=2';
     const fourthParagraph = await page.waitForSelector(locatorOfUrl);
     await ControlPlus(page, 'v');
     await focusOnBody(page);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.typing);
-    sharedPageLocation = (await fourthParagraph.textContent()) || '';
+    sharedPageLocation = await fourthParagraph.textContent();
     sharedPageLocation = (
       baseURL
-        ? `/${sharedPageLocation.replace(baseURL, '')}`
-        : sharedPageLocation
+        ? `/${sharedPageLocation?.replace(baseURL, '')}`
+        : sharedPageLocation!
     ).replace(/\ufeff/gi, '');
     expect(sharedPageLocation).toContain('My-notebook-title');
     expect(sharedPageLocation).toContain('/n/');
@@ -87,16 +88,14 @@ test.describe('Simple does publish work test', () => {
   });
 
   test('[incognito] navigates to published notebook link', async () => {
-    await incognitoPage.goto(sharedPageLocation);
+    await incognitoPage.goto(sharedPageLocation!);
     await waitForEditorToLoad(incognitoPage);
-    const firstParagraph = await incognitoPage.waitForSelector(
-      '[data-slate-editor] p >> nth=0'
-    );
-    expect(await firstParagraph.textContent()).toBe(someText);
-    const thirdParagraph = await incognitoPage.waitForSelector(
-      '[data-slate-editor] p >> nth=1'
-    );
-    expect(await thirdParagraph.textContent()).toBe(moreText);
+    await expect(
+      incognitoPage.locator('[data-testid="paragraph-wrapper"] >> nth=0')
+    ).toHaveText(someText);
+    await expect(
+      incognitoPage.locator('[data-testid="paragraph-wrapper"] >> nth=1')
+    ).toHaveText(moreText);
     await incognitoPage.waitForSelector('text=Try Decipad');
   });
 
@@ -104,17 +103,15 @@ test.describe('Simple does publish work test', () => {
     const randomPage = await randomUser.newPage();
     await withTestUser({ context: randomUser, page: randomPage });
 
-    await randomPage.goto(sharedPageLocation);
+    await randomPage.goto(sharedPageLocation!);
 
     await waitForEditorToLoad(randomPage);
-    const firstParagraph = await randomPage.waitForSelector(
-      '[data-slate-editor] p >> nth=0'
-    );
-    expect(await firstParagraph.textContent()).toBe(someText);
-    const thirdParagraph = await randomPage.waitForSelector(
-      '[data-slate-editor] p >> nth=1'
-    );
-    expect(await thirdParagraph.textContent()).toBe(moreText);
+    await expect(
+      randomPage.locator('[data-testid="paragraph-wrapper"] >> nth=0')
+    ).toHaveText(someText);
+    await expect(
+      randomPage.locator('[data-testid="paragraph-wrapper"] >> nth=1')
+    ).toHaveText(moreText);
     await randomPage.waitForSelector('text=Duplicate');
   });
 
@@ -122,29 +119,30 @@ test.describe('Simple does publish work test', () => {
     await focusOnBody(page);
     await keyPress(page, 'Enter');
     await page.keyboard.type(justOneMore);
-    const secondParagraph = await page.waitForSelector(
-      '[data-slate-editor] p >> nth=1'
-    );
-    expect(await secondParagraph.textContent()).toBe(justOneMore);
+    await expect(
+      page.locator('[data-testid="paragraph-wrapper"] >> nth=1')
+    ).toHaveText(justOneMore);
     await keyPress(page, 'Enter');
   });
 
   test('it can re-publish', async () => {
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay);
     await page.getByRole('button', { name: 'Publish' }).click();
     await page.locator('text=Publish New Changes').click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.syncDelay);
   });
 
   test('[incognito] see the republished state', async () => {
-    await incognitoPage.goto(sharedPageLocation);
+    await incognitoPage.goto(sharedPageLocation!);
     await waitForEditorToLoad(incognitoPage);
-    const secondParagraph = await page.waitForSelector(
-      '[data-slate-editor] p >> nth=1'
-    );
-    expect(await secondParagraph.textContent()).toBe(justOneMore);
+    await expect(
+      page.locator('[data-testid="paragraph-wrapper"] >> nth=1')
+    ).toHaveText(justOneMore);
   });
 
-  test('it shouldnt ask people to republish if no changes exist', async () => {
-    expect(await page.locator('text=Publish New Changes').count()).toEqual(0);
+  test("it shouldn't ask people to republish if no changes exist", async () => {
+    await expect(await page.locator('text=Publish New Changes')).toHaveCount(0);
   });
 });

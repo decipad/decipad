@@ -97,7 +97,7 @@ export type Mutation = {
   addTagToPad?: Maybe<Scalars['Boolean']>;
   attachFileToPad?: Maybe<Attachment>;
   createExternalDataSource?: Maybe<ExternalDataSource>;
-  createOrUpdateSnapshot: Pad;
+  createOrUpdateSnapshot: Scalars['Boolean'];
   createPad: Pad;
   createRole: Role;
   createUserViaMagicLink: User;
@@ -105,8 +105,10 @@ export type Mutation = {
   doNothing?: Maybe<Scalars['Boolean']>;
   duplicatePad: Pad;
   fulfilGoal: Scalars['Boolean'];
+  getCreateAttachmentForm: CreateAttachmentForm;
   importPad: Pad;
   inviteUserToRole: Array<RoleInvitation>;
+  movePad: Pad;
   pretendUser?: Maybe<Scalars['Boolean']>;
   removeAttachmentFromPad?: Maybe<Scalars['Boolean']>;
   removeExternalDataSource?: Maybe<Scalars['Boolean']>;
@@ -118,12 +120,12 @@ export type Mutation = {
   removeUserFromRole?: Maybe<Scalars['Boolean']>;
   removeWorkspace?: Maybe<Scalars['Boolean']>;
   resendRegistrationMagicLinkEmail?: Maybe<Scalars['Boolean']>;
-  setPadPublic: Pad;
+  setPadPublic: Scalars['Boolean'];
   setUsername: Scalars['Boolean'];
-  shareExternalDataSourceWithEmail?: Maybe<Scalars['Boolean']>;
+  shareExternalDataSourceWithEmail?: Maybe<ExternalDataSource>;
   shareExternalDataSourceWithRole?: Maybe<Scalars['Boolean']>;
   shareExternalDataSourceWithUser?: Maybe<Scalars['Boolean']>;
-  sharePadWithEmail?: Maybe<Scalars['Boolean']>;
+  sharePadWithEmail: Pad;
   sharePadWithRole?: Maybe<Scalars['Boolean']>;
   sharePadWithSecret: Scalars['String'];
   sharePadWithUser?: Maybe<Scalars['Boolean']>;
@@ -208,6 +210,13 @@ export type MutationFulfilGoalArgs = {
 };
 
 
+export type MutationGetCreateAttachmentFormArgs = {
+  fileName: Scalars['String'];
+  fileType: Scalars['String'];
+  padId: Scalars['ID'];
+};
+
+
 export type MutationImportPadArgs = {
   source: Scalars['String'];
   workspaceId: Scalars['ID'];
@@ -218,6 +227,12 @@ export type MutationInviteUserToRoleArgs = {
   permission: PermissionType;
   roleId: Scalars['ID'];
   userId: Scalars['ID'];
+};
+
+
+export type MutationMovePadArgs = {
+  id: Scalars['ID'];
+  workspaceId: Scalars['ID'];
 };
 
 
@@ -501,7 +516,6 @@ export enum PermissionType {
 
 export type Query = {
   __typename?: 'Query';
-  getCreateAttachmentForm: CreateAttachmentForm;
   getExternalDataSource: ExternalDataSource;
   getExternalDataSources: PagedResult;
   getPadById?: Maybe<Pad>;
@@ -515,13 +529,6 @@ export type Query = {
   tags: Array<Scalars['String']>;
   version?: Maybe<Scalars['String']>;
   workspaces: Array<Workspace>;
-};
-
-
-export type QueryGetCreateAttachmentFormArgs = {
-  fileName: Scalars['String'];
-  fileType: Scalars['String'];
-  padId: Scalars['ID'];
 };
 
 
@@ -754,6 +761,13 @@ export type WorkspacesChanges = {
   updated: Array<Workspace>;
 };
 
+export type AttachFileToNotebookMutationVariables = Exact<{
+  handle: Scalars['ID'];
+}>;
+
+
+export type AttachFileToNotebookMutation = { __typename?: 'Mutation', attachFileToPad?: { __typename?: 'Attachment', url: string } | null };
+
 export type CreateNotebookMutationVariables = Exact<{
   workspaceId: Scalars['ID'];
   name: Scalars['String'];
@@ -778,7 +792,7 @@ export type CreateOrUpdateNotebookSnapshotMutationVariables = Exact<{
 }>;
 
 
-export type CreateOrUpdateNotebookSnapshotMutation = { __typename?: 'Mutation', createOrUpdateSnapshot: { __typename?: 'Pad', id: string, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, data?: string | null, version?: string | null }> } };
+export type CreateOrUpdateNotebookSnapshotMutation = { __typename?: 'Mutation', createOrUpdateSnapshot: boolean };
 
 export type CreateWorkspaceMutationVariables = Exact<{
   name: Scalars['String'];
@@ -825,6 +839,15 @@ export type FulfilGoalMutationVariables = Exact<{
 
 export type FulfilGoalMutation = { __typename?: 'Mutation', fulfilGoal: boolean };
 
+export type GetCreateAttachmentFormMutationVariables = Exact<{
+  notebookId: Scalars['ID'];
+  fileName: Scalars['String'];
+  fileType: Scalars['String'];
+}>;
+
+
+export type GetCreateAttachmentFormMutation = { __typename?: 'Mutation', getCreateAttachmentForm: { __typename?: 'CreateAttachmentForm', url: string, handle: string, fields: Array<{ __typename?: 'KeyValue', key: string, value: string }> } };
+
 export type ImportNotebookMutationVariables = Exact<{
   workspaceId: Scalars['ID'];
   source: Scalars['String'];
@@ -832,6 +855,14 @@ export type ImportNotebookMutationVariables = Exact<{
 
 
 export type ImportNotebookMutation = { __typename?: 'Mutation', importPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, isPublic?: boolean | null, initialState?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string, email?: string | null } }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, data?: string | null, version?: string | null }>, section?: { __typename?: 'Section', id: string, name: string } | null } };
+
+export type MoveNotebookMutationVariables = Exact<{
+  id: Scalars['ID'];
+  workspaceId: Scalars['ID'];
+}>;
+
+
+export type MoveNotebookMutation = { __typename?: 'Mutation', movePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, isPublic?: boolean | null, initialState?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string, email?: string | null } }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, data?: string | null, version?: string | null }>, section?: { __typename?: 'Section', id: string, name: string } | null } };
 
 export type RenameNotebookMutationVariables = Exact<{
   id: Scalars['ID'];
@@ -855,7 +886,7 @@ export type SetNotebookPublicMutationVariables = Exact<{
 }>;
 
 
-export type SetNotebookPublicMutation = { __typename?: 'Mutation', setPadPublic: { __typename?: 'Pad', id: string, isPublic?: boolean | null } };
+export type SetNotebookPublicMutation = { __typename?: 'Mutation', setPadPublic: boolean };
 
 export type SetUsernameMutationVariables = Exact<{
   props: UsernameInput;
@@ -872,6 +903,16 @@ export type ShareNotebookWithSecretMutationVariables = Exact<{
 
 
 export type ShareNotebookWithSecretMutation = { __typename?: 'Mutation', sharePadWithSecret: string };
+
+export type SharePadWithEmailMutationVariables = Exact<{
+  padId: Scalars['ID'];
+  email: Scalars['String'];
+  permissionType: PermissionType;
+  canComment: Scalars['Boolean'];
+}>;
+
+
+export type SharePadWithEmailMutation = { __typename?: 'Mutation', sharePadWithEmail: { __typename?: 'Pad', id: string, name: string, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user: { __typename?: 'User', id: string, image?: string | null, name: string, email?: string | null, username?: string | null } }> | null } } };
 
 export type UnarchiveNotebookMutationVariables = Exact<{
   id: Scalars['ID'];
@@ -1058,6 +1099,17 @@ export const DashboardWorkspaceFragmentDoc = gql`
 }
     ${WorkspaceNotebookFragmentDoc}
 ${WorkspaceSectionFragmentDoc}`;
+export const AttachFileToNotebookDocument = gql`
+    mutation AttachFileToNotebook($handle: ID!) {
+  attachFileToPad(handle: $handle) {
+    url
+  }
+}
+    `;
+
+export function useAttachFileToNotebookMutation() {
+  return Urql.useMutation<AttachFileToNotebookMutation, AttachFileToNotebookMutationVariables>(AttachFileToNotebookDocument);
+};
 export const CreateNotebookDocument = gql`
     mutation CreateNotebook($workspaceId: ID!, $name: String!, $sectionId: ID) {
   createPad(workspaceId: $workspaceId, pad: {name: $name}, sectionId: $sectionId) {
@@ -1090,14 +1142,9 @@ export function useCreateSectionMutation() {
 };
 export const CreateOrUpdateNotebookSnapshotDocument = gql`
     mutation CreateOrUpdateNotebookSnapshot($notebookId: ID!, $snapshotName: String!) {
-  createOrUpdateSnapshot(notebookId: $notebookId, snapshotName: $snapshotName) {
-    id
-    snapshots {
-      ...NotebookSnapshot
-    }
-  }
+  createOrUpdateSnapshot(notebookId: $notebookId, snapshotName: $snapshotName)
 }
-    ${NotebookSnapshotFragmentDoc}`;
+    `;
 
 export function useCreateOrUpdateNotebookSnapshotMutation() {
   return Urql.useMutation<CreateOrUpdateNotebookSnapshotMutation, CreateOrUpdateNotebookSnapshotMutationVariables>(CreateOrUpdateNotebookSnapshotDocument);
@@ -1162,6 +1209,26 @@ export const FulfilGoalDocument = gql`
 export function useFulfilGoalMutation() {
   return Urql.useMutation<FulfilGoalMutation, FulfilGoalMutationVariables>(FulfilGoalDocument);
 };
+export const GetCreateAttachmentFormDocument = gql`
+    mutation GetCreateAttachmentForm($notebookId: ID!, $fileName: String!, $fileType: String!) {
+  getCreateAttachmentForm(
+    padId: $notebookId
+    fileName: $fileName
+    fileType: $fileType
+  ) {
+    url
+    handle
+    fields {
+      key
+      value
+    }
+  }
+}
+    `;
+
+export function useGetCreateAttachmentFormMutation() {
+  return Urql.useMutation<GetCreateAttachmentFormMutation, GetCreateAttachmentFormMutationVariables>(GetCreateAttachmentFormDocument);
+};
 export const ImportNotebookDocument = gql`
     mutation ImportNotebook($workspaceId: ID!, $source: String!) {
   importPad(workspaceId: $workspaceId, source: $source) {
@@ -1174,6 +1241,19 @@ ${WorkspaceNotebookFragmentDoc}`;
 
 export function useImportNotebookMutation() {
   return Urql.useMutation<ImportNotebookMutation, ImportNotebookMutationVariables>(ImportNotebookDocument);
+};
+export const MoveNotebookDocument = gql`
+    mutation MoveNotebook($id: ID!, $workspaceId: ID!) {
+  movePad(id: $id, workspaceId: $workspaceId) {
+    ...EditorNotebook
+    ...WorkspaceNotebook
+  }
+}
+    ${EditorNotebookFragmentDoc}
+${WorkspaceNotebookFragmentDoc}`;
+
+export function useMoveNotebookMutation() {
+  return Urql.useMutation<MoveNotebookMutation, MoveNotebookMutationVariables>(MoveNotebookDocument);
 };
 export const RenameNotebookDocument = gql`
     mutation RenameNotebook($id: ID!, $name: String!) {
@@ -1201,10 +1281,7 @@ export function useRenameWorkspaceMutation() {
 };
 export const SetNotebookPublicDocument = gql`
     mutation setNotebookPublic($id: ID!, $isPublic: Boolean!) {
-  setPadPublic(id: $id, isPublic: $isPublic) {
-    id
-    isPublic
-  }
+  setPadPublic(id: $id, isPublic: $isPublic)
 }
     `;
 
@@ -1232,6 +1309,36 @@ export const ShareNotebookWithSecretDocument = gql`
 
 export function useShareNotebookWithSecretMutation() {
   return Urql.useMutation<ShareNotebookWithSecretMutation, ShareNotebookWithSecretMutationVariables>(ShareNotebookWithSecretDocument);
+};
+export const SharePadWithEmailDocument = gql`
+    mutation sharePadWithEmail($padId: ID!, $email: String!, $permissionType: PermissionType!, $canComment: Boolean!) {
+  sharePadWithEmail(
+    id: $padId
+    email: $email
+    permissionType: $permissionType
+    canComment: $canComment
+  ) {
+    id
+    name
+    access {
+      users {
+        permission
+        canComment
+        user {
+          id
+          image
+          name
+          email
+          username
+        }
+      }
+    }
+  }
+}
+    `;
+
+export function useSharePadWithEmailMutation() {
+  return Urql.useMutation<SharePadWithEmailMutation, SharePadWithEmailMutationVariables>(SharePadWithEmailDocument);
 };
 export const UnarchiveNotebookDocument = gql`
     mutation UnarchiveNotebook($id: ID!) {
@@ -1409,7 +1516,6 @@ export type GraphCacheKeysConfig = {
 
 export type GraphCacheResolvers = {
   Query?: {
-    getCreateAttachmentForm?: GraphCacheResolver<WithTypename<Query>, QueryGetCreateAttachmentFormArgs, WithTypename<CreateAttachmentForm> | string>,
     getExternalDataSource?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourceArgs, WithTypename<ExternalDataSource> | string>,
     getExternalDataSources?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourcesArgs, WithTypename<PagedResult> | string>,
     getPadById?: GraphCacheResolver<WithTypename<Query>, QueryGetPadByIdArgs, WithTypename<Pad> | string>,
@@ -1629,7 +1735,7 @@ export type GraphCacheOptimisticUpdaters = {
   addTagToPad?: GraphCacheOptimisticMutationResolver<MutationAddTagToPadArgs, Maybe<Scalars['Boolean']>>,
   attachFileToPad?: GraphCacheOptimisticMutationResolver<MutationAttachFileToPadArgs, Maybe<WithTypename<Attachment>>>,
   createExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationCreateExternalDataSourceArgs, Maybe<WithTypename<ExternalDataSource>>>,
-  createOrUpdateSnapshot?: GraphCacheOptimisticMutationResolver<MutationCreateOrUpdateSnapshotArgs, WithTypename<Pad>>,
+  createOrUpdateSnapshot?: GraphCacheOptimisticMutationResolver<MutationCreateOrUpdateSnapshotArgs, Scalars['Boolean']>,
   createPad?: GraphCacheOptimisticMutationResolver<MutationCreatePadArgs, WithTypename<Pad>>,
   createRole?: GraphCacheOptimisticMutationResolver<MutationCreateRoleArgs, WithTypename<Role>>,
   createUserViaMagicLink?: GraphCacheOptimisticMutationResolver<MutationCreateUserViaMagicLinkArgs, WithTypename<User>>,
@@ -1637,8 +1743,10 @@ export type GraphCacheOptimisticUpdaters = {
   doNothing?: GraphCacheOptimisticMutationResolver<Record<string, never>, Maybe<Scalars['Boolean']>>,
   duplicatePad?: GraphCacheOptimisticMutationResolver<MutationDuplicatePadArgs, WithTypename<Pad>>,
   fulfilGoal?: GraphCacheOptimisticMutationResolver<MutationFulfilGoalArgs, Scalars['Boolean']>,
+  getCreateAttachmentForm?: GraphCacheOptimisticMutationResolver<MutationGetCreateAttachmentFormArgs, WithTypename<CreateAttachmentForm>>,
   importPad?: GraphCacheOptimisticMutationResolver<MutationImportPadArgs, WithTypename<Pad>>,
   inviteUserToRole?: GraphCacheOptimisticMutationResolver<MutationInviteUserToRoleArgs, Array<WithTypename<RoleInvitation>>>,
+  movePad?: GraphCacheOptimisticMutationResolver<MutationMovePadArgs, WithTypename<Pad>>,
   pretendUser?: GraphCacheOptimisticMutationResolver<MutationPretendUserArgs, Maybe<Scalars['Boolean']>>,
   removeAttachmentFromPad?: GraphCacheOptimisticMutationResolver<MutationRemoveAttachmentFromPadArgs, Maybe<Scalars['Boolean']>>,
   removeExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationRemoveExternalDataSourceArgs, Maybe<Scalars['Boolean']>>,
@@ -1650,12 +1758,12 @@ export type GraphCacheOptimisticUpdaters = {
   removeUserFromRole?: GraphCacheOptimisticMutationResolver<MutationRemoveUserFromRoleArgs, Maybe<Scalars['Boolean']>>,
   removeWorkspace?: GraphCacheOptimisticMutationResolver<MutationRemoveWorkspaceArgs, Maybe<Scalars['Boolean']>>,
   resendRegistrationMagicLinkEmail?: GraphCacheOptimisticMutationResolver<MutationResendRegistrationMagicLinkEmailArgs, Maybe<Scalars['Boolean']>>,
-  setPadPublic?: GraphCacheOptimisticMutationResolver<MutationSetPadPublicArgs, WithTypename<Pad>>,
+  setPadPublic?: GraphCacheOptimisticMutationResolver<MutationSetPadPublicArgs, Scalars['Boolean']>,
   setUsername?: GraphCacheOptimisticMutationResolver<MutationSetUsernameArgs, Scalars['Boolean']>,
-  shareExternalDataSourceWithEmail?: GraphCacheOptimisticMutationResolver<MutationShareExternalDataSourceWithEmailArgs, Maybe<Scalars['Boolean']>>,
+  shareExternalDataSourceWithEmail?: GraphCacheOptimisticMutationResolver<MutationShareExternalDataSourceWithEmailArgs, Maybe<WithTypename<ExternalDataSource>>>,
   shareExternalDataSourceWithRole?: GraphCacheOptimisticMutationResolver<MutationShareExternalDataSourceWithRoleArgs, Maybe<Scalars['Boolean']>>,
   shareExternalDataSourceWithUser?: GraphCacheOptimisticMutationResolver<MutationShareExternalDataSourceWithUserArgs, Maybe<Scalars['Boolean']>>,
-  sharePadWithEmail?: GraphCacheOptimisticMutationResolver<MutationSharePadWithEmailArgs, Maybe<Scalars['Boolean']>>,
+  sharePadWithEmail?: GraphCacheOptimisticMutationResolver<MutationSharePadWithEmailArgs, WithTypename<Pad>>,
   sharePadWithRole?: GraphCacheOptimisticMutationResolver<MutationSharePadWithRoleArgs, Maybe<Scalars['Boolean']>>,
   sharePadWithSecret?: GraphCacheOptimisticMutationResolver<MutationSharePadWithSecretArgs, Scalars['String']>,
   sharePadWithUser?: GraphCacheOptimisticMutationResolver<MutationSharePadWithUserArgs, Maybe<Scalars['Boolean']>>,
@@ -1678,7 +1786,7 @@ export type GraphCacheUpdaters = {
     addTagToPad?: GraphCacheUpdateResolver<{ addTagToPad: Maybe<Scalars['Boolean']> }, MutationAddTagToPadArgs>,
     attachFileToPad?: GraphCacheUpdateResolver<{ attachFileToPad: Maybe<WithTypename<Attachment>> }, MutationAttachFileToPadArgs>,
     createExternalDataSource?: GraphCacheUpdateResolver<{ createExternalDataSource: Maybe<WithTypename<ExternalDataSource>> }, MutationCreateExternalDataSourceArgs>,
-    createOrUpdateSnapshot?: GraphCacheUpdateResolver<{ createOrUpdateSnapshot: WithTypename<Pad> }, MutationCreateOrUpdateSnapshotArgs>,
+    createOrUpdateSnapshot?: GraphCacheUpdateResolver<{ createOrUpdateSnapshot: Scalars['Boolean'] }, MutationCreateOrUpdateSnapshotArgs>,
     createPad?: GraphCacheUpdateResolver<{ createPad: WithTypename<Pad> }, MutationCreatePadArgs>,
     createRole?: GraphCacheUpdateResolver<{ createRole: WithTypename<Role> }, MutationCreateRoleArgs>,
     createUserViaMagicLink?: GraphCacheUpdateResolver<{ createUserViaMagicLink: WithTypename<User> }, MutationCreateUserViaMagicLinkArgs>,
@@ -1686,8 +1794,10 @@ export type GraphCacheUpdaters = {
     doNothing?: GraphCacheUpdateResolver<{ doNothing: Maybe<Scalars['Boolean']> }, Record<string, never>>,
     duplicatePad?: GraphCacheUpdateResolver<{ duplicatePad: WithTypename<Pad> }, MutationDuplicatePadArgs>,
     fulfilGoal?: GraphCacheUpdateResolver<{ fulfilGoal: Scalars['Boolean'] }, MutationFulfilGoalArgs>,
+    getCreateAttachmentForm?: GraphCacheUpdateResolver<{ getCreateAttachmentForm: WithTypename<CreateAttachmentForm> }, MutationGetCreateAttachmentFormArgs>,
     importPad?: GraphCacheUpdateResolver<{ importPad: WithTypename<Pad> }, MutationImportPadArgs>,
     inviteUserToRole?: GraphCacheUpdateResolver<{ inviteUserToRole: Array<WithTypename<RoleInvitation>> }, MutationInviteUserToRoleArgs>,
+    movePad?: GraphCacheUpdateResolver<{ movePad: WithTypename<Pad> }, MutationMovePadArgs>,
     pretendUser?: GraphCacheUpdateResolver<{ pretendUser: Maybe<Scalars['Boolean']> }, MutationPretendUserArgs>,
     removeAttachmentFromPad?: GraphCacheUpdateResolver<{ removeAttachmentFromPad: Maybe<Scalars['Boolean']> }, MutationRemoveAttachmentFromPadArgs>,
     removeExternalDataSource?: GraphCacheUpdateResolver<{ removeExternalDataSource: Maybe<Scalars['Boolean']> }, MutationRemoveExternalDataSourceArgs>,
@@ -1699,12 +1809,12 @@ export type GraphCacheUpdaters = {
     removeUserFromRole?: GraphCacheUpdateResolver<{ removeUserFromRole: Maybe<Scalars['Boolean']> }, MutationRemoveUserFromRoleArgs>,
     removeWorkspace?: GraphCacheUpdateResolver<{ removeWorkspace: Maybe<Scalars['Boolean']> }, MutationRemoveWorkspaceArgs>,
     resendRegistrationMagicLinkEmail?: GraphCacheUpdateResolver<{ resendRegistrationMagicLinkEmail: Maybe<Scalars['Boolean']> }, MutationResendRegistrationMagicLinkEmailArgs>,
-    setPadPublic?: GraphCacheUpdateResolver<{ setPadPublic: WithTypename<Pad> }, MutationSetPadPublicArgs>,
+    setPadPublic?: GraphCacheUpdateResolver<{ setPadPublic: Scalars['Boolean'] }, MutationSetPadPublicArgs>,
     setUsername?: GraphCacheUpdateResolver<{ setUsername: Scalars['Boolean'] }, MutationSetUsernameArgs>,
-    shareExternalDataSourceWithEmail?: GraphCacheUpdateResolver<{ shareExternalDataSourceWithEmail: Maybe<Scalars['Boolean']> }, MutationShareExternalDataSourceWithEmailArgs>,
+    shareExternalDataSourceWithEmail?: GraphCacheUpdateResolver<{ shareExternalDataSourceWithEmail: Maybe<WithTypename<ExternalDataSource>> }, MutationShareExternalDataSourceWithEmailArgs>,
     shareExternalDataSourceWithRole?: GraphCacheUpdateResolver<{ shareExternalDataSourceWithRole: Maybe<Scalars['Boolean']> }, MutationShareExternalDataSourceWithRoleArgs>,
     shareExternalDataSourceWithUser?: GraphCacheUpdateResolver<{ shareExternalDataSourceWithUser: Maybe<Scalars['Boolean']> }, MutationShareExternalDataSourceWithUserArgs>,
-    sharePadWithEmail?: GraphCacheUpdateResolver<{ sharePadWithEmail: Maybe<Scalars['Boolean']> }, MutationSharePadWithEmailArgs>,
+    sharePadWithEmail?: GraphCacheUpdateResolver<{ sharePadWithEmail: WithTypename<Pad> }, MutationSharePadWithEmailArgs>,
     sharePadWithRole?: GraphCacheUpdateResolver<{ sharePadWithRole: Maybe<Scalars['Boolean']> }, MutationSharePadWithRoleArgs>,
     sharePadWithSecret?: GraphCacheUpdateResolver<{ sharePadWithSecret: Scalars['String'] }, MutationSharePadWithSecretArgs>,
     sharePadWithUser?: GraphCacheUpdateResolver<{ sharePadWithUser: Maybe<Scalars['Boolean']> }, MutationSharePadWithUserArgs>,

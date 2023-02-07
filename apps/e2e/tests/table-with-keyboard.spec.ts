@@ -33,7 +33,7 @@ test.describe('Adding tables with keyboard (and more)', () => {
   });
 
   test('creates a table', async () => {
-    expect(await page.$('[data-slate-editor] table')).toBe(null);
+    await expect(page.locator('[data-slate-editor] table')).toBeHidden();
 
     await focusOnBody(page);
     await page.keyboard.insertText('This is some text.');
@@ -100,6 +100,7 @@ test.describe('Adding tables with keyboard (and more)', () => {
     // splitting on new line removes the text from auto-complete menu
     expect(codeBlockText.split('\n')[0]).toBe('Property3 =  1 + 1');
 
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
     expect((await getFromTable(page, 1, 2, true))?.trim()).toBe('2');
   });
@@ -136,5 +137,23 @@ test.describe('Adding tables with keyboard (and more)', () => {
   test('get any value from the table, to make sure it has not crashed', async () => {
     await addRow(page);
     expect(await getFromTable(page, 1, 3)).toEqual('1');
+  });
+
+  test('doesnt add multiple formula blocks for same column', async () => {
+    await addColumn(page);
+    await page.click('[data-testid="table-button-showformulas-hideformulas"]');
+    await writeInTable(page, '=', 1, 5);
+    await writeInTable(page, '=', 1, 5);
+    await page.click('[data-testid="table-button-showformulas-hideformulas"]');
+    expect(await getFromTable(page, 1, 3)).toEqual('1');
+    await writeInTable(page, '=', 1, 5);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.typing);
+    await page.keyboard.type('5 + 4');
+    const codeBlock = await page.waitForSelector('section:has-text("=")');
+    const codeBlockText = await codeBlock.innerText();
+    expect(codeBlockText).toBe(`Property3 =  1 + 1
+Property5 =  2 / Property4
+Property6 =  5 + 4`);
   });
 });

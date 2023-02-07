@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
+import { getExprRef } from '@decipad/computer';
 import {
   ELEMENT_TABLE,
   ELEMENT_TD,
@@ -25,6 +26,7 @@ import {
   RowDropLine,
   TableData,
 } from '@decipad/ui';
+import { NewElementLine } from '@decipad/ui/src/atoms/NewElementLine/NewElementLine';
 import {
   findNodePath,
   getNodeString,
@@ -34,8 +36,7 @@ import {
 } from '@udecode/plate';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
-import { NewElementLine } from '@decipad/ui/src/atoms/NewElementLine/NewElementLine';
-import { getExprRef } from '@decipad/computer';
+import { useTableRowStore, useTableStore } from '../../contexts/tableStore';
 import {
   addRowFromCell,
   useCellType,
@@ -45,7 +46,6 @@ import {
   useIsColumnSelected,
 } from '../../hooks';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
-import { useTableRowStore, useTableStore } from '../../contexts/tableStore';
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -58,7 +58,6 @@ export const TableCell: PlateComponent = ({
   const collapsed = isCollapsed(useSelection());
   const selectedCells = useTableStore().get.selectedCells();
   const dropLine = useTableRowStore().get.dropLine();
-
   const [, dropTarget] = useDropColumn(editor, element!);
   const direction = useColumnDropDirection(editor, element!);
   const hoveredRowId = useTableStore().get.hoveredRowId();
@@ -67,10 +66,12 @@ export const TableCell: PlateComponent = ({
   const setHoveredRowBottomId = useTableStore().set.hoveredRowBottomId();
   const table = useElement(ELEMENT_TABLE);
   const row = useElement<TableRowElement>(ELEMENT_TR);
-
   const isRowHovered = hoveredRowId === row.id;
   const isLastRow = table.children[table.children.length - 1] === row;
   const isLastRowHovered = hoveredRowBottomId === row.id && isLastRow;
+  const isLastColumnPerRow =
+    row.children[row.children.length - 1].id === element?.id;
+  const rowWidth = useTableRowStore().get.rowWidth() || 0;
 
   if (
     !isElementOfType(element, ELEMENT_TH) &&
@@ -154,10 +155,14 @@ export const TableCell: PlateComponent = ({
     if (!cellType || cellType.kind !== 'dropdown') return [];
 
     const dropdown = editor.children.find((child) => child.id === cellType.id);
+    if (!dropdown) {
+      return [];
+    }
     assertElementType(dropdown, ELEMENT_VARIABLE_DEF);
     if (dropdown.variant !== 'dropdown') return [];
+    const { options } = dropdown.children[1];
 
-    return dropdown.children[1].options.map((o) => ({
+    return options.map((o) => ({
       ...o,
       focused: nodeText === getExprRef(o.id),
     }));
@@ -177,6 +182,10 @@ export const TableCell: PlateComponent = ({
           }
           show={isRowHovered}
           isTable
+          tableAdditionalProps={{
+            isLastColumn: isLastColumnPerRow,
+            rowWidth,
+          }}
         />
       )}
 
@@ -197,6 +206,10 @@ export const TableCell: PlateComponent = ({
           }
           show={isLastRowHovered}
           isTable
+          tableAdditionalProps={{
+            isLastColumn: isLastColumnPerRow,
+            rowWidth,
+          }}
           reverse
         />
       )}

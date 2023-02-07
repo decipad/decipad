@@ -4,19 +4,20 @@ import {
   useTEditorRef,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
+import { Result } from '@decipad/computer';
+import { useComputer } from '@decipad/react-contexts';
 import {
   setNodes,
   findNodePath,
   getNodeEntry,
-  ELEMENT_CODE_LINE,
   getNodeString,
   removeNodes,
   focusEditor,
 } from '@udecode/plate';
+import { textify } from '@decipad/parse';
 import { Path } from 'slate';
 import { useMemo } from 'react';
-import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
-import { nanoid } from 'nanoid';
+import { createStructuredCodeLine, insertNodes } from '@decipad/editor-utils';
 
 export const defaultWidgetConversions: { title: string; value: string }[] = [
   { title: 'Input', value: 'expression' },
@@ -27,36 +28,30 @@ export const defaultWidgetConversions: { title: string; value: string }[] = [
 ];
 
 export const defaultConvertInto =
-  (editor: MyEditor, at?: Path) => (value: string) => {
+  (editor: MyEditor, at?: Path, result?: Result.Result) => (value: string) => {
     if (!at) {
       return;
     }
 
-    if (value === 'calculation') {
-      const [node] = getNodeEntry<VariableDefinitionElement>(editor, at);
-      const [caption, expression] = node.children;
-      const symbol = getNodeString(caption);
-      const code =
-        node.variant === 'date'
-          ? `date(${getNodeString(expression)})`
-          : getNodeString(expression);
+    if (value === 'calculation' && result) {
+      let code: string;
+      try {
+        code = textify(result);
+      } catch {
+        return;
+      }
 
-      insertNodes(
-        editor,
-        {
-          id: nanoid(),
-          type: ELEMENT_CODE_LINE,
-          children: [
-            {
-              text: `${symbol} = ${code}`,
-            },
-          ],
-        },
-        { at: requirePathBelowBlock(editor, at) }
-      );
-      setTimeout(() => {
-        removeNodes(editor, { at });
-      }, 0);
+      const [node] = getNodeEntry<VariableDefinitionElement>(editor, at);
+      const {
+        id,
+        children: [caption],
+      } = node;
+      const varName = getNodeString(caption);
+
+      removeNodes(editor, { at });
+      insertNodes(editor, createStructuredCodeLine({ id, varName, code }), {
+        at,
+      });
     }
 
     const coercedKind =
@@ -78,19 +73,25 @@ export const defaultConvertInto =
 
 export const useTurnIntoProps = (element: MyElement) => {
   const editor = useTEditorRef();
+  const computer = useComputer();
+
+  const result = computer.getBlockIdResult$.useWithSelector(
+    (r) => r?.result,
+    element.id
+  );
 
   const onTurnInto = useMemo(
-    () => defaultConvertInto(editor, findNodePath(editor, element)),
-    [editor, element]
+    () => defaultConvertInto(editor, findNodePath(editor, element), result),
+    [editor, element, result]
   );
   const turnInto = useMemo(
     () => [
-      { title: 'Calculation', value: 'calculation' },
+      ...(result ? [{ title: 'Calculation', value: 'calculation' }] : []),
       ...defaultWidgetConversions.filter(
         ({ value }) => value !== element.variant
       ),
     ],
-    [element]
+    [element, result]
   );
 
   return {

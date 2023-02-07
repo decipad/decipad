@@ -12,7 +12,8 @@ import {
   StarterChecklistStateChange,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
-import { insertLiveConnection } from 'libs/editor-components/src/InteractiveParagraph/insertLiveConnection';
+import { insertLiveConnection } from '@decipad/editor-components';
+import { EditorAttachmentsHandler } from '@decipad/editor-attachments';
 import { useSession } from 'next-auth/react';
 import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -29,6 +30,7 @@ export interface NotebookConnectionParams {
 
 export interface NotebookProps {
   notebookId: string;
+  notebookMetaLoaded: boolean;
   notebookTitle: string;
   onNotebookTitleChange: (newValue: string) => void;
   readOnly: boolean;
@@ -37,6 +39,8 @@ export interface NotebookProps {
   initialState?: string;
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
+  getAttachmentForm: (file: File) => Promise<[URL, FormData, string]>;
+  onAttached: (handle: string) => Promise<{ url: URL }>;
 }
 
 type NotebookStarterChecklistProps = {
@@ -44,8 +48,14 @@ type NotebookStarterChecklistProps = {
   onChecklistStateChange: (props: StarterChecklistStateChange) => void;
 };
 
+type InsideNodebookStateProps = Omit<
+  NotebookProps,
+  'getAttachmentForm' | 'onAttached'
+>;
+
 const InsideNotebookState = ({
   notebookId,
+  notebookMetaLoaded,
   notebookTitle,
   onNotebookTitleChange,
   readOnly,
@@ -54,7 +64,7 @@ const InsideNotebookState = ({
   initialState,
   onEditor,
   onDocsync,
-}: NotebookProps) => {
+}: InsideNodebookStateProps) => {
   // User warning
   const toast = useToast();
   const { data: session } = useSession();
@@ -91,7 +101,7 @@ const InsideNotebookState = ({
   useEffect(() => {
     if (!computer) {
       initComputer();
-    } else if (plugins) {
+    } else if (notebookMetaLoaded && plugins) {
       initEditor(
         notebookId,
         {
@@ -101,6 +111,7 @@ const InsideNotebookState = ({
             authSecret: secret,
             connectionParams,
             initialState,
+            protocolVersion: 2,
           },
         },
         () => session ?? undefined
@@ -114,21 +125,18 @@ const InsideNotebookState = ({
     initEditor,
     initialState,
     notebookId,
+    notebookMetaLoaded,
     plugins,
     readOnly,
     secret,
     session,
   ]);
 
-  useEffect(() => {
-    if (editor && editor.id !== notebookId) {
-      destroy();
-    }
-  }, [destroy, editor, notebookId]);
+  const location = useLocation();
 
   useEffect(() => {
     return destroy; // always destroy the editor on unmount
-  }, [destroy]);
+  }, [destroy, location]);
 
   // docSync
 
@@ -198,7 +206,13 @@ const InsideNotebookState = ({
 export const Notebook: FC<NotebookStarterChecklistProps & NotebookProps> = (
   props
 ) => {
-  const { checklistState, onChecklistStateChange, ...rest } = props;
+  const {
+    checklistState,
+    onChecklistStateChange,
+    getAttachmentForm,
+    onAttached,
+    ...rest
+  } = props;
   return (
     <NotebookStateProvider>
       <EditorUserInteractionsProvider>
@@ -206,6 +220,10 @@ export const Notebook: FC<NotebookStarterChecklistProps & NotebookProps> = (
           checklistState={checklistState}
           onChecklistStateChange={onChecklistStateChange}
         >
+          <EditorAttachmentsHandler
+            getAttachmentForm={getAttachmentForm}
+            onAttached={onAttached}
+          />
           <InsideNotebookState {...rest} />
         </NotebookWithChecklist>
       </EditorUserInteractionsProvider>

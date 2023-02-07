@@ -89,7 +89,13 @@ export const graphCacheConfig: GraphCacheConfig = {
       updatePad: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Pad', id: args.id });
       },
+      setPadPublic: (_result, args, cache) => {
+        cache.invalidate({ __typename: 'Pad', id: args.id });
+      },
       removePad: (_result, args, cache) => {
+        cache.invalidate({ __typename: 'Pad', id: args.id });
+      },
+      movePad: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Pad', id: args.id });
       },
       addSectionToWorkspace: (result, args, cache) => {
@@ -98,6 +104,9 @@ export const graphCacheConfig: GraphCacheConfig = {
           result.addSectionToWorkspace as Section,
           args.workspaceId
         );
+      },
+      createOrUpdateSnapshot: (_result, args, cache) => {
+        cache.invalidate({ __typename: 'Pad', id: args.notebookId });
       },
       updateSectionInWorkspace: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Section', id: args.sectionId });

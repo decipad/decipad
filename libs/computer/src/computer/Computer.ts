@@ -4,28 +4,28 @@ import {
   formatNumber,
   formatUnit,
 } from '@decipad/format';
-import Queue from 'queue';
-import DeciNumber from '@decipad/number';
 import {
   AST,
   AutocompleteName,
+  deserializeType,
   ErrSpec,
   evaluateStatement,
   ExternalDataMap,
   inferExpression,
+  linearizeType,
+  parseExpression,
   parseExpressionOrThrow,
   Result,
+  SerializedType,
   SerializedTypes,
   serializeType,
   Unit,
-  SerializedType,
-  parseExpression,
-  deserializeType,
-  linearizeType,
 } from '@decipad/language';
+import DeciNumber from '@decipad/number';
 import { anyMappingToMap, getDefined, identity, zip } from '@decipad/utils';
 import { dequal } from 'dequal';
 import produce from 'immer';
+import Queue from 'queue';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
   combineLatestWith,
@@ -36,33 +36,33 @@ import {
   switchMap,
   throttleTime,
 } from 'rxjs/operators';
-import { astToParseable } from './astToParseable';
 import { findNames } from '../autocomplete/findNames';
 import { computeProgram } from '../compute/computeProgram';
+import {
+  blocksInUse,
+  isInUse,
+  programDependencies,
+} from '../dependencies/dependencies';
 import { getExprRef, makeNamesFromIds } from '../exprRefs';
 import { listenerHelper } from '../hooks';
 import { captureException } from '../reporting';
+import { dropWhileComputing } from '../tools/dropWhileComputing';
 import type {
   ComputeRequest,
   ComputeRequestWithExternalData,
   IdentifiedError,
   IdentifiedResult,
   NotebookResults,
-  UserParseError,
   ProgramBlock,
+  UserParseError,
 } from '../types';
-import {
-  getDefinedSymbol,
-  getGoodBlocks,
-  getIdentifierString,
-  findSymbolsUsed,
-} from '../utils';
-import { dropWhileComputing } from '../tools/dropWhileComputing';
+import { getDefinedSymbol, getGoodBlocks, getIdentifierString } from '../utils';
+import { astToParseable } from './astToParseable';
 import { ComputationRealm } from './ComputationRealm';
+import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
-import { deduplicateColumnResults } from './deduplicateColumnResults';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 
@@ -199,24 +199,37 @@ export class Computer {
           }
         }
       }
+    } else if (parsed?.type === 'identified-error') {
+      return parsed.definesVariable;
     }
     return undefined;
   }
 
-  getIsVariableUsed$ = listenerHelper(
-    this.results,
-    (_, blockId: string, varName: string) =>
-      this.getIsVariableUsed(blockId, varName)
+  isInUse$ = listenerHelper(this.results, (_, ...blockIds: string[]) =>
+    this.isInUse(...blockIds)
   );
 
-  getIsVariableUsed(blockId: string, varName: string) {
-    const varNames = [getExprRef(blockId), varName];
-    return this.latestProgram.some((p) => {
-      const stat = p.block?.args.at(0);
-      return stat
-        ? findSymbolsUsed(stat).some((sym) => varNames.includes(sym))
-        : false;
-    });
+  /** Is this blockId used in some expression elsewhere? */
+  isInUse(...blockIds: string[]) {
+    return isInUse(this, this.latestProgram, ...blockIds);
+  }
+
+  /** Information about block usage */
+  blocksInUse$ = listenerHelper(this.results, (_, ...blockIds: string[]) =>
+    this.blocksInUse(...blockIds)
+  );
+
+  blocksInUse(...blockIds: string[]) {
+    return blocksInUse(this, this.latestProgram, ...blockIds);
+  }
+
+  programDependencies$ = listenerHelper(
+    this.results,
+    (_, ...blockIds: string[]) => this.programDependencies(...blockIds)
+  );
+
+  programDependencies(...blockIds: string[]) {
+    return programDependencies(this, this.latestProgram, ...blockIds);
   }
 
   getSymbolDefinedInBlock$ = listenerHelper(
@@ -648,7 +661,15 @@ export class Computer {
     return proposal;
   }
 
+  /**
+   * Parses a unit from text.
+   * NOTE: Don't use with '%', percentages are NOT units. I will crash
+   */
   async getUnitFromText(text: string): Promise<Unit[] | null> {
+    if (text.trim() === '%') {
+      throw new Error('% is not a unit!');
+    }
+
     const ast = parseExpression(text).solution;
     if (!ast) {
       return null;

@@ -4,7 +4,6 @@ import { nanoid } from 'nanoid';
 import os from 'os';
 import path from 'path';
 import { BrowserContext, ElementHandle, Page } from 'playwright';
-import { URL } from 'url';
 import { withTestUser } from '../src/with-test-user';
 
 interface Pad {
@@ -15,20 +14,14 @@ interface Pad {
 
 type PadList = Pad[];
 
-function isOnWorkspacePage(page: Page | URL): boolean {
-  const url = page instanceof URL ? page : new URL(page.url());
-  return url.pathname.match(/^\/w\/[^/]+$/) !== null;
+function isOnWorkspacePage(page: Page): boolean {
+  const url = page.url();
+  return url.match(/\/w\//) !== null;
 }
 
 export async function navigateToWorkspacePage(page: Page) {
-  if (!isOnWorkspacePage(page as Page)) {
+  if (!isOnWorkspacePage(page)) {
     await page.goto('/');
-
-    if (!isOnWorkspacePage(page as Page)) {
-      await page.waitForNavigation({
-        url: isOnWorkspacePage,
-      });
-    }
   }
   await page.waitForSelector('.notebookList > li');
 }
@@ -48,6 +41,7 @@ export async function getPadList(page: Page): Promise<PadList> {
   // wait for notebooks to show up
   await page.waitForSelector('//main//li//a//strong');
 
+  // eslint-disable-next-line playwright/no-element-handle
   const names = await page.$$('//main//li//a//strong');
   const pads: PadList = [];
   for (const name of names) {
@@ -91,15 +85,15 @@ export const ellipsisSelector = (n: number): string => {
 
 export async function removePad(page: Page, index = 0) {
   await page.click(ellipsisSelector(index));
-  const removeButton = (await page.$(
+  const removeButton = await page.waitForSelector(
     'div[role="menuitem"] span:has-text("Archive")'
-  ))!;
+  );
   await Promise.all([page.waitForRequest('/graphql'), removeButton.click()]);
 }
 
 export async function duplicatePad(page: Page, index = 0) {
   await page.click(ellipsisSelector(index));
-  const duplicateButton = (await page.$(
+  const duplicateButton = (await page.waitForSelector(
     'div[role="menuitem"] span:has-text("Duplicate")'
   ))!;
   await Promise.all([page.waitForRequest('/graphql'), duplicateButton.click()]);
@@ -107,7 +101,7 @@ export async function duplicatePad(page: Page, index = 0) {
 
 export async function exportPad(page: Page, index = 0): Promise<string> {
   await page.click(ellipsisSelector(index));
-  const exportButton = (await page.$(
+  const exportButton = (await page.waitForSelector(
     'div[role="menuitem"] span:has-text("Download")'
   ))!;
   const [fileContent] = await Promise.all([

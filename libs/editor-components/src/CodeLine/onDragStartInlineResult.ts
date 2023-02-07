@@ -6,6 +6,7 @@ import {
 import { onDragStartSmartRef, setSlateFragment } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import React from 'react';
+import { Computer, Result } from '@decipad/computer';
 
 export const DRAG_INLINE_RESULT = 'inline-result';
 
@@ -15,13 +16,22 @@ export const onDragStartInlineResult =
     {
       element,
       asText = '',
-    }: { element: CodeLineElement | CodeLineV2Element; asText?: string }
+      computer,
+      result,
+    }: {
+      element: CodeLineElement | CodeLineV2Element;
+      asText?: string;
+      computer: Computer;
+      result: Result.Result;
+    }
   ) =>
   (e: React.DragEvent) => {
     if (isFlagEnabled('EXPR_REFS')) {
       onDragStartSmartRef(editor)({
-        blockId: element.id,
+        element,
         asText,
+        result,
+        computer,
       })(e);
     } else {
       // eslint-disable-next-line no-param-reassign

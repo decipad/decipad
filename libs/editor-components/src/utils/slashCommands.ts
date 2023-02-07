@@ -11,9 +11,11 @@ import {
 import {
   focusAndSetSelection,
   insertBlockOfTypeBelow,
+  insertStructuredCodeLineBelow,
   insertCodeLineBelow,
   insertDividerBelow,
   requireBlockParentPath,
+  insertStructuredInput,
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
@@ -53,26 +55,37 @@ export const execute = ({
   deleteFragment,
 }: ExecuteProps): void => {
   switch (command) {
+    case 'structured-code-line':
+      insertStructuredCodeLineBelow(
+        editor,
+        path,
+        false,
+        getAvailableIdentifier
+      );
+      break;
     case 'calculation-block':
-      insertCodeLineBelow(editor, path, false, getAvailableIdentifier);
+      insertCodeLineBelow(editor, path, false);
       break;
     case 'input':
-      insertInputBelow(editor, path);
+      insertInputBelow(editor, path, 'number', getAvailableIdentifier);
       break;
     case 'toggle':
-      insertInputBelow(editor, path, 'boolean');
+      insertInputBelow(editor, path, 'boolean', getAvailableIdentifier);
       break;
     case 'datepicker':
-      insertInputBelow(editor, path, 'date');
+      insertInputBelow(editor, path, 'date', getAvailableIdentifier);
       break;
     case 'slider':
-      insertSliderInputBelow(editor, path);
+      insertSliderInputBelow(editor, path, getAvailableIdentifier);
       break;
     case 'display':
       insertDisplayBelow(editor, path);
       break;
     case 'dropdown':
-      insertDropdownBelow(editor, path);
+      insertDropdownBelow(editor, path, getAvailableIdentifier);
+      break;
+    case 'structured_in':
+      insertStructuredInput(editor, path, getAvailableIdentifier);
       break;
     case 'table':
       insertTableBelow(editor, path, getAvailableIdentifier);

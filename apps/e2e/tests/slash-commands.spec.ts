@@ -23,12 +23,10 @@ test.describe('Slash commands', () => {
     await keyPress(page, 'Enter');
     await page.keyboard.type('/');
 
-    const linkSelector = 'text=Calculations';
-
-    const calculations = await page.$(linkSelector);
-    expect(calculations).toBeTruthy();
-
-    expect(await page.$$('[data-slate-editor] p')).toHaveLength(3);
+    await expect(page.locator('[data-testid="menu-item-table"]')).toBeVisible();
+    await expect(page.locator('[data-testid="paragraph-wrapper"]')).toHaveCount(
+      3
+    );
 
     await snapshot(page as Page, 'Notebook: Slash Command');
 

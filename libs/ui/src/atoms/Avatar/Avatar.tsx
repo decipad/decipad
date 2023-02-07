@@ -68,7 +68,6 @@ const initialBackgroundStyles = ({
 const initialTextStyles = css({
   dominantBaseline: 'central',
   textAnchor: 'middle',
-  textTransform: 'uppercase',
   fontSize: '1.2em',
 });
 
@@ -81,6 +80,7 @@ interface AvatarProps {
   readonly backgroundColor?: OpaqueColor;
   readonly variant?: boolean;
   readonly title?: string;
+  readonly onClick?: () => void;
 }
 
 export const Avatar = ({
@@ -91,6 +91,7 @@ export const Avatar = ({
   greyedOut = false,
   backgroundColor,
   variant = false,
+  onClick,
   title,
 }: AvatarProps): ReturnType<FC> => {
   const hashString = name
@@ -104,6 +105,7 @@ export const Avatar = ({
       role="img"
       aria-label={title ?? `Avatar of user ${name[0]}`}
       css={containerStyles(variant)}
+      onClick={onClick}
     >
       <div css={{ display: 'flex', height: '100%', width: '100%' }}>
         <div
@@ -143,7 +145,8 @@ export const Avatar = ({
                   : { fill: cssVar('iconColorDark') },
               ])}
             >
-              {name[0]}
+              {name[0].toUpperCase()}
+              {name[1] && name[1].toLocaleLowerCase()}
             </text>
           </svg>
         </div>

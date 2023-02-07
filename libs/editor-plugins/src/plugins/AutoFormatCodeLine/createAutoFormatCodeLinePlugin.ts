@@ -8,16 +8,13 @@ import {
   RichText,
   MyEditor,
   MARK_MAGICNUMBER,
-  ELEMENT_CODE_LINE_V2,
-  CodeLineV2Element,
-  ELEMENT_CODE_LINE_V2_VARNAME,
-  ELEMENT_CODE_LINE_V2_CODE,
 } from '@decipad/editor-types';
 import {
   pluginStore,
   getAboveNodeSafe,
   isElementOfType,
   insertNodes,
+  createStructuredCodeLine,
 } from '@decipad/editor-utils';
 import {
   getBlockAbove,
@@ -29,7 +26,6 @@ import {
   toDOMNode,
   insertText,
 } from '@udecode/plate';
-import { nanoid } from 'nanoid';
 import { Computer, getExprRef } from '@decipad/computer';
 import { ShadowCalcReference } from '@decipad/react-contexts';
 import { editorAnalytics$, openEditor$ } from '@decipad/editor-components';
@@ -92,23 +88,10 @@ export const createAutoFormatCodeLinePlugin = (computer: Computer) =>
 
             if (isFlagEnabled('CODE_LINE_NAME_SEPARATED')) {
               const autoVarName = computer.getAvailableIdentifier('Name', 1);
-              // Normalizer will do the rest
-              const newCodeLine: CodeLineV2Element = {
-                type: ELEMENT_CODE_LINE_V2,
-                id: nanoid(),
-                children: [
-                  {
-                    type: ELEMENT_CODE_LINE_V2_VARNAME,
-                    id: nanoid(),
-                    children: [{ text: autoVarName }],
-                  },
-                  {
-                    type: ELEMENT_CODE_LINE_V2_CODE,
-                    id: nanoid(),
-                    children: [{ text: '' }],
-                  },
-                ],
-              };
+              const newCodeLine = createStructuredCodeLine({
+                varName: autoVarName,
+              });
+
               insertNodes(editor, newCodeLine, { at: paragraphPath });
               const codeTextPath = [...paragraphPath, 1];
               Transforms.select(editor as BaseEditor, codeTextPath);
@@ -132,7 +115,7 @@ export const createAutoFormatCodeLinePlugin = (computer: Computer) =>
               focus: { path, offset },
             };
 
-            commitPotentialFormula(editor, expressionRange, (ref) => {
+            commitPotentialFormula(editor, computer, expressionRange, (ref) => {
               openEditor$.next(ref);
               editorAnalytics$.next({
                 type: 'action',
@@ -179,9 +162,10 @@ export const createAutoFormatCodeLinePlugin = (computer: Computer) =>
 
 const commitPotentialFormula = (
   editor: MyEditor,
+  computer: Computer,
   expressionRange: BaseRange,
   onCommit: (ref: ShadowCalcReference) => void,
-  id = nanoid()
+  id?: string
 ) => {
   const insertionPath = getAboveNodeSafe(editor as MyEditor, {
     at: expressionRange,
@@ -190,15 +174,14 @@ const commitPotentialFormula = (
 
   if (!insertionPath) return;
 
-  const codeLineBelow: CodeLineElement = {
-    type: ELEMENT_CODE_LINE,
+  const codeLineBelow = createStructuredCodeLine({
     id,
-    children: [{ text: '' }],
-  };
+    varName: computer.getAvailableIdentifier('Name', 1),
+  });
 
   const magicNumberInstead = {
     [MARK_MAGICNUMBER]: true,
-    text: getExprRef(id),
+    text: getExprRef(codeLineBelow.id),
   };
 
   const viewInstead = magicNumberInstead;
