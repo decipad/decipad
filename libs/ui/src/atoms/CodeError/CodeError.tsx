@@ -2,6 +2,7 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { BracketError } from '@decipad/computer';
 import { css } from '@emotion/react';
 import { FC, useContext } from 'react';
+import { useSession } from 'next-auth/react';
 import { Tooltip } from '..';
 import { Warning } from '../../icons';
 import { red100, red500, setCssVar } from '../../primitives';
@@ -61,6 +62,7 @@ export const CodeError = ({
   defaultDocsMessage = 'Check our docs',
 }: CodeErrorProps): ReturnType<FC> => {
   const clientEvent = useContext(ClientEventsContext);
+  const session = useSession();
   return (
     <Tooltip
       trigger={
@@ -87,6 +89,11 @@ export const CodeError = ({
       >
         {defaultDocsMessage}
       </Anchor>
+      {session.status === 'authenticated' && (
+        <Anchor css={urlStyles} href={url}>
+          Contact support
+        </Anchor>
+      )}
     </Tooltip>
   );
 };
