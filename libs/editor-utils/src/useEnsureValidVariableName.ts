@@ -22,7 +22,8 @@ import { Computer, identifierRegExpGlobal } from '@decipad/computer';
 export function useEnsureValidVariableName(
   element: MyElement & { children: [PlainText] },
   blockId?: string,
-  defaultVarName = 'Name'
+  defaultVarName = 'Name',
+  additionalConflictingNames: string[] = []
 ): string | undefined {
   const editor = useTEditorRef();
   const computer = useComputer();
@@ -37,7 +38,9 @@ export function useEnsureValidVariableName(
       const path = findNodePath(editor, element);
       const currentVarName = getNodeString(element);
 
-      const varExists = computer.variableExists(currentVarName, blockId);
+      const varExists =
+        computer.variableExists(currentVarName, blockId) ||
+        additionalConflictingNames.includes(currentVarName);
 
       const message = getVariableValidationErrorMessage({
         varName: currentVarName,
@@ -54,11 +57,24 @@ export function useEnsureValidVariableName(
             /\d+$/,
             ''
           ) || defaultVarName;
-        const newName = computer.getAvailableIdentifier(tentativeNewName, 2);
+        const newName = computer.getAvailableIdentifier(
+          tentativeNewName,
+          2,
+          false,
+          additionalConflictingNames
+        );
 
         insertText(editor, newName, { at: path });
       }
-    }, [editor, element, blockId, validationMessage$, defaultVarName, computer])
+    }, [
+      editor,
+      element,
+      blockId,
+      validationMessage$,
+      defaultVarName,
+      computer,
+      additionalConflictingNames,
+    ])
   );
 
   return useBehaviorSubject(validationMessage$, hideMessageLater);
