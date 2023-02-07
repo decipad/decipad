@@ -109,6 +109,11 @@ const config = {
             label: 'Getting started',
           },
           {
+            to: 'videos',
+            position: 'left',
+            label: 'Videos',
+          },
+          {
             type: 'doc',
             docId: 'gallery',
             position: 'left',

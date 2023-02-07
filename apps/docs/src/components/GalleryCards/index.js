@@ -1239,6 +1239,7 @@ export const Card = ({
   title,
   description,
   img,
+  img2,
   notebook,
   icon,
   author,
@@ -1273,6 +1274,15 @@ export const Card = ({
           height: '100%',
         }}
       >
+        {img2 && (
+          <img
+            alt="Author Avatar"
+            style={{
+              width: '100%',
+            }}
+            src={img2}
+          ></img>
+        )}
         {/*
         <div
           style={{
