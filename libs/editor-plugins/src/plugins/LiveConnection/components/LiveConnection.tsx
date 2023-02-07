@@ -157,13 +157,8 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({
 
 const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION);
-  const computer = useComputer();
-
   const [deleted, setDeleted] = useState(false);
   const onceDeleted = useCallback(() => setDeleted(true), []);
-
-  const blocksInUse = computer.blocksInUse$.use(element.id);
-  const inUse = Array.isArray(blocksInUse) && blocksInUse.length !== 0;
 
   return (
     <DraggableBlock
@@ -171,7 +166,7 @@ const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
       element={element}
       {...attributes}
       onceDeleted={onceDeleted}
-      onDelete={inUse ? blocksInUse : undefined}
+      dependencyId={element.id}
     >
       <BlockErrorBoundary element={element}>
         {children}

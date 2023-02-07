@@ -67,12 +67,13 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly dragSource?: ConnectDragSource;
   readonly blockRef?: Ref<HTMLDivElement>;
   readonly previewRef?: Ref<HTMLDivElement>;
+  readonly dependenciesForBlock?: BlocksInUseInformation[];
 
   readonly draggableCss?: SerializedStyles;
 
   readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onShowHide?: (action: 'show' | 'hide') => void;
-  readonly onDelete?: (() => void) | BlocksInUseInformation[] | 'none';
+  readonly onDelete?: (() => void) | 'none';
   readonly onDuplicate?: () => void;
   readonly onAdd?: () => void;
   readonly onPlus?: () => void;
@@ -112,6 +113,8 @@ export const DraggableBlock = ({
   showLine = true,
   onShowHide,
   onCopyHref,
+
+  dependenciesForBlock,
 
   onTurnInto,
   turnInto,
@@ -203,6 +206,7 @@ export const DraggableBlock = ({
             <BlockDragHandle
               menuOpen={menuOpen}
               isHidden={isHidden}
+              dependenciesForBlock={dependenciesForBlock}
               onMouseDown={onMouseDown}
               onChangeMenuOpen={setMenuOpen}
               onPlus={onPlus}

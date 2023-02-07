@@ -66,25 +66,19 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   const { color: defaultColor } = useEditorStylesContext();
 
-  const blocksInUse = computer.blocksInUse$.use(element.id);
-  const isNameUsed = Array.isArray(blocksInUse) && blocksInUse.length !== 0;
-
   return (
     (!deleted && (
       <DraggableBlock
         element={element}
         blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
-        onDelete={
-          isNameUsed
-            ? blocksInUse
-            : () => {
-                setDeleted(true);
-                onDelete();
-              }
-        }
+        onDelete={() => {
+          setDeleted(true);
+          onDelete();
+        }}
         {...attributes}
         suppressContentEditableWarning
         id={blockId}
+        dependencyId={blockId}
       >
         <EditorTableContext.Provider value={contextValue}>
           <TableDndProvider editor={editor} table={element}>

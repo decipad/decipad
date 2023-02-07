@@ -146,9 +146,6 @@ export const CodeLineV2: PlateComponent = ({
     throw new Error('panic: expected only 2 children');
   }
 
-  const blocksInUse = computer.blocksInUse$.use(lineId);
-  const isNameUsed = Array.isArray(blocksInUse) && blocksInUse.length !== 0;
-
   const path = findNodePath(editor, element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
 
@@ -158,7 +155,7 @@ export const CodeLineV2: PlateComponent = ({
       element={element}
       {...turnIntoProps}
       {...attributes}
-      onDelete={isNameUsed ? blocksInUse : undefined}
+      dependencyId={lineId}
       id={lineId}
       isCentered={true}
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}

@@ -4,7 +4,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
-import { Delete } from '../../icons';
+import { Warning } from '../../icons';
 import {
   animationTwoColours,
   antiwiggle,
@@ -18,10 +18,12 @@ import {
 
 interface DeleteWithDepsMenuItemProps {
   readonly blockInfo: BlocksInUseInformation;
+  readonly onSelect?: () => void;
 }
 
 export const DeleteWithDepsMenuItem: FC<DeleteWithDepsMenuItemProps> = ({
   blockInfo,
+  onSelect = noop,
 }) => {
   const nextBlockIdToFix = blockInfo.usedInBlockId[0];
   const blocksAffected = blockInfo.usedInBlockId.length;
@@ -69,11 +71,11 @@ export const DeleteWithDepsMenuItem: FC<DeleteWithDepsMenuItemProps> = ({
   );
 
   return (
-    <MenuItem icon={<Delete color="weak" />} disabled onSelect={noop}>
-      <div css={deleteWithDepsWrapperStyles}>
-        <span>Delete</span>
-        <Tooltip
-          trigger={
+    <MenuItem icon={<Warning />} onSelect={onSelect}>
+      <Tooltip
+        trigger={
+          <div css={deleteWithDepsWrapperStyles}>
+            <span>Delete</span>
             <a
               href={`#${nextBlockIdToFix}`}
               css={deleteWithDepsMenuItemStyles}
@@ -81,31 +83,35 @@ export const DeleteWithDepsMenuItem: FC<DeleteWithDepsMenuItemProps> = ({
             >
               {blocksAffected}
             </a>
-          }
-        >
-          <p
-            css={{
-              textAlign: 'center',
-              maxWidth: '170px',
-            }}
-          >
-            Cannot delete because this value is used in {blocksAffected} other
-            places.
-          </p>
-          <div>
-            Click on{' '}
-            <div
-              css={[
-                deleteWithDepsMenuItemStyles,
-                { margin: '0 4px', display: 'inline-block' },
-              ]}
-            >
-              {blocksAffected}
-            </div>{' '}
-            to fix it.
           </div>
-        </Tooltip>
-      </div>
+        }
+      >
+        <p
+          css={css({
+            textAlign: 'center',
+            maxWidth: '170px',
+          })}
+        >
+          Deleting this block will affect {blocksAffected} other places. 😢
+        </p>
+        <p
+          css={css({
+            textAlign: 'center',
+            maxWidth: '170px',
+          })}
+        >
+          Remove references before deleting by clicking the
+          <div
+            css={[
+              deleteWithDepsMenuItemStyles,
+              { margin: '0 4px', display: 'inline-block' },
+            ]}
+          >
+            {blocksAffected}
+          </div>
+          .
+        </p>
+      </Tooltip>
     </MenuItem>
   );
 };

@@ -49,15 +49,12 @@ export const StructuredInput: PlateComponent = ({
 
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
 
-  const blocksInUse = computer.blocksInUse$.use(element.id);
-  const isNameUsed = Array.isArray(blocksInUse) && blocksInUse.length !== 0;
-
   return (
     <DraggableBlock
       element={element}
       blockKind="structured"
-      onDelete={isNameUsed ? blocksInUse : undefined}
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
+      dependencyId={element.id}
       isCentered={true}
     >
       <StructuredInputLines>

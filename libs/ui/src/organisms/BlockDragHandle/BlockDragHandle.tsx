@@ -71,13 +71,14 @@ const plusStyle = css(handleButtonStyle, {
 interface BlockDragHandleProps {
   readonly children?: ReactNode;
   readonly menuOpen?: boolean;
+  readonly dependenciesForBlock?: BlocksInUseInformation[];
   readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onChangeMenuOpen?: (newMenuOpen: boolean) => void;
   readonly isHidden?: boolean;
   readonly showEyeLabel?: boolean;
   readonly showAddBlock?: boolean;
   readonly onPlus?: () => void;
-  readonly onDelete?: (() => void) | BlocksInUseInformation[] | 'none';
+  readonly onDelete?: (() => void) | 'none';
   readonly onDuplicate?: () => void;
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onCopyHref?: () => void;
@@ -96,6 +97,7 @@ export const BlockDragHandle = ({
   onDelete = noop,
   onDuplicate = noop,
   onCopyHref,
+  dependenciesForBlock,
 }: BlockDragHandleProps): ReturnType<FC> => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -107,6 +109,9 @@ export const BlockDragHandle = ({
   const onClick = useCallback(() => {
     onDelete !== 'none' && onChangeMenuOpen(!menuOpen);
   }, [menuOpen, onChangeMenuOpen, onDelete]);
+
+  const isThisBlockUsedInCalculations =
+    Array.isArray(dependenciesForBlock) && dependenciesForBlock.length !== 0;
 
   const showHidden = showEyeLabel && !isHovered;
   const menuButton = (
@@ -157,30 +162,28 @@ export const BlockDragHandle = ({
           side="left"
         >
           {showHideButton}
-
           <MenuItem icon={<Duplicate />} onSelect={onDuplicate}>
             Duplicate
           </MenuItem>
-
           {onCopyHref && (
             <MenuItem icon={<Link />} onSelect={onCopyHref}>
               Copy reference
             </MenuItem>
           )}
-
           {children}
-
           <MenuItem disabled>
             <hr css={{ color: cssVar('highlightColor') }} />
           </MenuItem>
-
           {/* onDelete can be disabled by the parent component */}
-          {typeof onDelete === 'function' ? (
+          {isThisBlockUsedInCalculations ? (
+            <DeleteWithDepsMenuItem
+              blockInfo={dependenciesForBlock[0]}
+              onSelect={typeof onDelete === 'function' ? onDelete : noop}
+            />
+          ) : typeof onDelete === 'function' ? ( // dependency graph
             <MenuItem icon={<Delete />} onSelect={onDelete}>
               Delete
             </MenuItem>
-          ) : Array.isArray(onDelete) ? ( // dependency graph
-            <DeleteWithDepsMenuItem blockInfo={onDelete[0]} />
           ) : null}
         </MenuList>
       )}

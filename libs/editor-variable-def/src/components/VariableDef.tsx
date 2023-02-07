@@ -198,9 +198,6 @@ export const VariableDef: PlateComponent = ({
 
   const { color: defaultColor } = useEditorStylesContext();
 
-  const blocksInUse = computer.blocksInUse$.use(element.id);
-  const inUse = Array.isArray(blocksInUse) && blocksInUse.length !== 0;
-
   const turnIntoProps = useTurnIntoProps(element);
 
   if (deleted) {
@@ -212,7 +209,6 @@ export const VariableDef: PlateComponent = ({
     <DraggableBlock
       blockKind="interactive"
       element={element}
-      onDelete={inUse ? blocksInUse : onDelete}
       accept={
         isHorizontal ? [ELEMENT_VARIABLE_DEF, ELEMENT_DISPLAY] : undefined
       }
@@ -221,6 +217,7 @@ export const VariableDef: PlateComponent = ({
       contentEditable={true}
       suppressContentEditableWarning
       id={element.id}
+      dependencyId={element.id}
       {...turnIntoProps}
       {...attributes}
     >
