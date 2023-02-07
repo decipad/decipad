@@ -16,6 +16,7 @@ import {
   grey100,
   MenuItem,
   MenuList,
+  p12Medium,
   p13Bold,
   StructuredInputLines,
 } from '@decipad/ui';
@@ -33,8 +34,23 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
   const childrenArray = Children.toArray(children);
   const editor = useTEditorRef();
   const computer = useComputer();
+
   const changeSource = useElementMutatorCallback(editor, element, 'source');
+  const changeSourceType = useElementMutatorCallback(
+    editor,
+    element,
+    'sourceType'
+  );
+
   const tables = computer.getAllTables$.use();
+  const deciTables = tables.filter((t) => t.tableName.length > 0);
+  const liveTables = tables
+    .filter((t) => t.tableName.length === 0)
+    .map((t) => ({
+      id: t.id,
+      tableName: computer.getSymbolDefinedInBlock(t.id),
+    }));
+
   const tableColumns = computer.getAllColumns$.use(element.source);
   const datasetName = getNodeString(element.children[0]);
 
@@ -62,6 +78,13 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
     );
   }, [editor, element]);
 
+  const sourceName =
+    element.sourceType === 'notebook-table'
+      ? deciTables.find((t) => t.id === element.source)?.tableName
+      : element.sourceType === 'live-connection'
+      ? liveTables.find((t) => t.id === element.source)?.tableName
+      : '----';
+
   return (
     <DraggableBlock element={element} blockKind="structured" {...attributes}>
       <StructuredInputLines>
@@ -75,25 +98,35 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
                 open={open}
                 onChangeOpen={setOpen}
                 trigger={
-                  <div css={triggerStyles}>
-                    {
-                      tables.find((table) => table.id === element.source)
-                        ?.tableName
-                    }
-                  </div>
+                  <div css={[triggerStyles, p12Medium]}>{sourceName}</div>
                 }
               >
-                {tables
+                {deciTables
                   .filter((table) => table.tableName !== datasetName)
                   .map((table) => (
                     <MenuItem
                       icon={<Number />}
                       key={nanoid()}
-                      onSelect={() => changeSource(table.id)}
+                      onSelect={() => {
+                        changeSourceType('notebook-table');
+                        changeSource(table.id);
+                      }}
                     >
                       {table.tableName}
                     </MenuItem>
                   ))}
+                {liveTables.map((table) => (
+                  <MenuItem
+                    icon={<Number />}
+                    key={nanoid()}
+                    onSelect={() => {
+                      changeSourceType('live-connection');
+                      changeSource(table.id);
+                    }}
+                  >
+                    {table.tableName}
+                  </MenuItem>
+                ))}
               </MenuList>
               <div css={{ width: 16, height: 16 }}>
                 <FolderOpen />

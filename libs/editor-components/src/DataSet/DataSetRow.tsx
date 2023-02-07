@@ -38,9 +38,10 @@ export const DataSetRow: PlateComponent = ({
   }, [editor, path]);
 
   const columns = computer.getAllColumns$.use(parent.source);
-
-  const selectedColumn = columns.find(
-    (c) => c.blockId === element.sourceColumn
+  const selectedColumn = columns.find((c) =>
+    parent.sourceType === 'notebook-table'
+      ? c.blockId === element.sourceColumn
+      : c.columnName === element.sourceColumn
   );
 
   return (
@@ -77,7 +78,13 @@ export const DataSetRow: PlateComponent = ({
             columns.map((column) => (
               <MenuItem
                 icon={<Number />}
-                onSelect={() => changeSourceColumn(column.blockId!)}
+                onSelect={() => {
+                  changeSourceColumn(
+                    parent.sourceType === 'notebook-table'
+                      ? column.blockId!
+                      : column.columnName
+                  );
+                }}
               >
                 <div css={{ minWidth: '120px' }}>{column.columnName}</div>
               </MenuItem>
