@@ -95,10 +95,10 @@ export async function createCodeLineV2Below(
   await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
   await page.waitForSelector(
-    'p:has-text("Type / for new blocks = to start calculation")'
+    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks = to start calculation")'
   );
   await page.click(
-    'p:has-text("Type / for new blocks = to start calculation")'
+    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks = to start calculation")'
   );
 
   await keyPress(page, '=');
@@ -129,7 +129,9 @@ export async function createStructuredInputBelow(
   await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
   await page
-    .locator('p:has-text("Type / for new blocks = to start calculation")')
+    .locator(
+      '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks = to start calculation")'
+    )
     .click();
 
   await page.keyboard.type('/structured');
