@@ -1,6 +1,8 @@
 /* eslint-disable no-param-reassign */
 import { Computer } from '@decipad/computer';
 import {
+  CodeLineElement,
+  CodeLineV2ElementCode,
   ELEMENT_CODE_LINE,
   ELEMENT_SMART_REF,
   MyEditor,
@@ -14,6 +16,7 @@ import {
   isDefined,
   isElement,
   isText,
+  TNodeEntry,
   unwrapNodes,
   withoutNormalizing,
 } from '@udecode/plate';
@@ -23,7 +26,7 @@ import { normalizeExcessProperties } from '../../utils/normalize';
 export const normalizeCodeChildren = (
   computer: Computer,
   editor: MyEditor,
-  [_node, path]: MyNodeEntry
+  [_node, path]: TNodeEntry<CodeLineElement | CodeLineV2ElementCode>
 ) => {
   const children = Array.from(getNodeChildren(editor, path));
   for (const lineChild of children) {
@@ -124,14 +127,11 @@ export const normalizeCodeChildren = (
 };
 
 const normalizeCodeLine =
-  (computer: Computer) => (editor: MyEditor) => (entry: MyNodeEntry) => {
-    assertElementType(entry[0], ELEMENT_CODE_LINE);
-
-    if (normalizeCodeChildren(computer, editor, entry)) {
-      return true;
-    }
-
-    return false;
+  (computer: Computer) =>
+  (editor: MyEditor) =>
+  ([node, path]: MyNodeEntry) => {
+    assertElementType(node, ELEMENT_CODE_LINE);
+    return normalizeCodeChildren(computer, editor, [node, path]);
   };
 
 export const createNormalizeCodeLinePlugin = (computer: Computer) =>

@@ -98,12 +98,14 @@ export const createNormalizeCodeLineCodePlugin = (computer: Computer) =>
     name: 'NORMALIZE_CODE_LINE_V2_CODE',
     elementType: ELEMENT_CODE_LINE_V2_CODE,
     acceptableSubElements: [],
-    plugin: (editor) => (entry) => {
-      if (isElementOfType(entry[0], ELEMENT_CODE_LINE_V2_CODE)) {
-        return normalizeCodeChildren(computer, editor, entry);
-      }
-      return false;
-    },
+    plugin:
+      (editor) =>
+      ([node, path]) => {
+        if (isElementOfType(node, ELEMENT_CODE_LINE_V2_CODE)) {
+          return normalizeCodeChildren(computer, editor, [node, path]);
+        }
+        return false;
+      },
   });
 
 export const createNormalizeCodeLineVarnamePlugin = () =>
