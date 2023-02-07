@@ -2,16 +2,12 @@ import {
   AutocompleteName,
   getBuiltinsForAutocomplete,
 } from '@decipad/computer';
-import {
-  MyElement,
-  PlateComponent,
-  useTEditorRef,
-} from '@decipad/editor-types';
+import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
 import type { AutocompleteDecorationProps } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { AutoCompleteMenu as UIAutoCompleteMenu } from '@decipad/ui';
-import { ComponentProps, useCallback, useMemo, useState } from 'react';
+import { ComponentProps, useCallback, useState } from 'react';
 import { useFocused, useSelected } from 'slate-react';
 import { commitAutocompleteItem } from './commitAutocompleteItem';
 
@@ -51,16 +47,6 @@ export const AutoCompleteMenu: PlateComponent<{
   const focused = useFocused();
   const editor = useTEditorRef();
 
-  const blockIdAbove = useMemo(() => {
-    if (!editor || !variableInfo) return null;
-
-    const topLevelIndex = variableInfo?.anchor?.path?.at(0);
-
-    const node = topLevelIndex != null ? editor.children[topLevelIndex] : null;
-
-    return (node as MyElement)?.id;
-  }, [editor, variableInfo]);
-
   const [menuSuppressed, setMenuSuppressed] = useState(false);
   const showAutoComplete = selected && focused && word && !menuSuppressed;
 
@@ -94,7 +80,7 @@ export const AutoCompleteMenu: PlateComponent<{
       <span {...attributes}>
         <AutoCompleteWrapper
           search={word}
-          blockId={blockIdAbove ?? ''}
+          blockId={variableInfo?.blockId ?? ''}
           onExecuteItem={onExecuteItem}
         />
         {children}
