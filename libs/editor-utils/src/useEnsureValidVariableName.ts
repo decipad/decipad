@@ -22,8 +22,7 @@ import { Computer, identifierRegExpGlobal } from '@decipad/computer';
 export function useEnsureValidVariableName(
   element: MyElement & { children: [PlainText] },
   blockId?: string,
-  defaultVarName = 'Name',
-  additionalConflictingNames: string[] = []
+  defaultVarName = 'Name'
 ): string | undefined {
   const editor = useTEditorRef();
   const computer = useComputer();
@@ -36,16 +35,11 @@ export function useEnsureValidVariableName(
     computer,
     useCallback(() => {
       const path = findNodePath(editor, element);
-      const currentVarName = getNodeString(element);
+      const varName = getNodeString(element);
 
-      const varExists =
-        computer.variableExists(currentVarName, blockId) ||
-        additionalConflictingNames.includes(currentVarName);
+      const varExists = computer.variableExists(varName, blockId);
 
-      const message = getVariableValidationErrorMessage({
-        varName: currentVarName,
-        varExists,
-      });
+      const message = getVariableValidationErrorMessage({ varName, varExists });
       const shouldRename = message != null;
 
       validationMessage$.next(message);
@@ -53,28 +47,13 @@ export function useEnsureValidVariableName(
       // Get next available and valid name
       if (shouldRename && path) {
         const tentativeNewName =
-          stripOffInvalidIdentifierCharacters(currentVarName).replace(
-            /\d+$/,
-            ''
-          ) || defaultVarName;
-        const newName = computer.getAvailableIdentifier(
-          tentativeNewName,
-          2,
-          false,
-          additionalConflictingNames
-        );
+          stripOffInvalidIdentifierCharacters(varName).replace(/\d+$/, '') ||
+          defaultVarName;
+        const newName = computer.getAvailableIdentifier(tentativeNewName, 2);
 
         insertText(editor, newName, { at: path });
       }
-    }, [
-      editor,
-      element,
-      blockId,
-      validationMessage$,
-      defaultVarName,
-      computer,
-      additionalConflictingNames,
-    ])
+    }, [editor, element, blockId, validationMessage$, defaultVarName, computer])
   );
 
   return useBehaviorSubject(validationMessage$, hideMessageLater);

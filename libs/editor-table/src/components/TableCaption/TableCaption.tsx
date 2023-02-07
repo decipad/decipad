@@ -43,16 +43,7 @@ export const TableCaption: PlateComponent = ({
 
   // ensure name is unique
   const varNameElement = element.children[0];
-  const headerRowElement = parent?.[0].children[1];
-  const columnNames = headerRowElement?.children.map((child) =>
-    getNodeString(child)
-  );
-  const tooltip = useEnsureValidVariableName(
-    varNameElement,
-    parent?.[0].id,
-    'Table',
-    columnNames
-  );
+  const tooltip = useEnsureValidVariableName(varNameElement, parent?.[0].id);
 
   const onAddDataViewButtonPress = useCallback(() => {
     if (!parent) {

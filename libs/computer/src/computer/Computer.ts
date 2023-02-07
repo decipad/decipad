@@ -289,6 +289,10 @@ export class Computer {
         return true;
       }
 
+      if (p.definesTableColumn && p.definesTableColumn[1] === name) {
+        return true;
+      }
+
       if (p.type === 'identified-block' && p.block.args.length > 0) {
         return getDefinedSymbol(p.block.args[0], false) === name;
       } else {
@@ -640,17 +644,16 @@ export class Computer {
   getAvailableIdentifier(
     prefix: string,
     start: number,
-    attemptNumberless = false,
-    forbiddenNames: string[] = []
+    attemptNumberless = false
   ): string {
     const existingVars = new Set([
       ...this.computationRealm.inferContext.stack.globalVariables.keys(),
       ...this.computationRealm.inferContext.externalData.keys(),
       ...this.latestProgram.map((block) => block.definesVariable),
+      ...this.latestProgram.flatMap((block) => block.definesTableColumn),
     ]);
 
-    const exists = (name: string) =>
-      existingVars.has(name) || forbiddenNames.includes(name);
+    const exists = (name: string) => existingVars.has(name);
 
     let num = start;
     const firstProposal = prefix;

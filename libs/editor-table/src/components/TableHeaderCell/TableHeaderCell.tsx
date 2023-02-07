@@ -46,12 +46,9 @@ export const TableHeaderCell: PlateComponent = ({
   const nThChild = path[path.length - 1];
   const tablePath = Path.parent(Path.parent(path));
   const table = getDefined(getNode<TableElement>(editor, tablePath));
-  const [tableCaption, tableHeaderRow] = table.children;
   const { onChangeColumnType, onRemoveColumn } = useTableActions(editor, table);
   const focused = useSelected();
   const readOnly = useIsEditorReadOnly();
-
-  const tableName = getNodeString(tableCaption.children[0]);
 
   const { dragSource, isDragging } = useDragColumn(editor, element);
   const [{ isOver }, dropTarget] = useDropColumn(editor, element);
@@ -126,14 +123,10 @@ export const TableHeaderCell: PlateComponent = ({
 
   const { type: inferredType } = useColumnInferredType(element);
 
-  const otherColumnNames = tableHeaderRow.children.flatMap((th, i) =>
-    i === nThChild ? [] : getNodeString(th)
-  );
   const invalidNameError = useEnsureValidVariableName(
     element,
     element.id,
-    'Property',
-    [tableName, ...otherColumnNames]
+    'Property'
   );
 
   const header = (
