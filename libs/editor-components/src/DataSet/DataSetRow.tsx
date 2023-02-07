@@ -11,9 +11,9 @@ import {
 import { useComputer } from '@decipad/react-contexts';
 import { cssVar, MenuItem, MenuList } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { findNodePath, getParentNode } from '@udecode/plate';
-import { Caret, Number } from 'libs/ui/src/icons';
-import { useState } from 'react';
+import { findNodePath, getParentNode, removeNodes } from '@udecode/plate';
+import { Caret, Number, Trash } from 'libs/ui/src/icons';
+import { useCallback, useState } from 'react';
 
 export const DataSetRow: PlateComponent = ({
   attributes,
@@ -32,6 +32,10 @@ export const DataSetRow: PlateComponent = ({
     element,
     'sourceColumn'
   );
+
+  const onDelete = useCallback(() => {
+    removeNodes(editor, { at: path });
+  }, [editor, path]);
 
   const columns = computer.getAllColumns$.use(parent.source);
 
@@ -86,6 +90,21 @@ export const DataSetRow: PlateComponent = ({
           <Caret variant="down" />
         </div>
       </div>
+      <aside
+        contentEditable={false}
+        css={{
+          justifyContent: 'center',
+          alignItems: 'center',
+          paddingLeft: '8px',
+          display: 'flex',
+          cursor: 'pointer',
+        }}
+        onClick={onDelete}
+      >
+        <div css={{ width: 16, height: 16 }}>
+          <Trash />
+        </div>
+      </aside>
     </div>
   );
 };
@@ -93,6 +112,12 @@ export const DataSetRow: PlateComponent = ({
 const styles = css({
   display: 'flex',
   width: '100%',
+  aside: {
+    visibility: 'hidden',
+  },
+  ':hover aside': {
+    visibility: 'visible',
+  },
 });
 
 const columnTriggerStyles = css({
