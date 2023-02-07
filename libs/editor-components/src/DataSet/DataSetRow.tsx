@@ -9,10 +9,10 @@ import {
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
-import { grey100, MenuItem, MenuList } from '@decipad/ui';
+import { cssVar, MenuItem, MenuList } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { findNodePath, getParentNode } from '@udecode/plate';
-import { Number } from 'libs/ui/src/icons';
+import { Caret, Number } from 'libs/ui/src/icons';
 import { useState } from 'react';
 
 export const DataSetRow: PlateComponent = ({
@@ -35,22 +35,37 @@ export const DataSetRow: PlateComponent = ({
 
   const columns = computer.getAllColumns$.use(parent.source);
 
+  const selectedColumn = columns.find(
+    (c) => c.blockId === element.sourceColumn
+  );
+
   return (
     <div {...attributes} css={styles}>
-      {children}
-      <div contentEditable={false}>
+      <div
+        css={{
+          display: 'flex',
+          alignItems: 'center',
+          marginRight: '8px',
+          minWidth: '120px',
+        }}
+      >
+        {children}
+      </div>
+      <div
+        contentEditable={false}
+        css={{ width: '100%', display: 'flex', alignItems: 'center', flex: 3 }}
+      >
         <MenuList
           root
           dropdown
           open={open}
           onChangeOpen={setOpen}
           trigger={
-            <div css={triggerStyles}>
-              {
-                columns.find(
-                  (column) => column.blockId === element.sourceColumn
-                )?.columnName
-              }
+            <div css={columnTriggerStyles}>
+              {selectedColumn?.columnName ?? <>Select column</>}
+              <div css={{ width: 16, height: 16 }}>
+                <Caret variant="down" />
+              </div>
             </div>
           }
         >
@@ -60,10 +75,16 @@ export const DataSetRow: PlateComponent = ({
                 icon={<Number />}
                 onSelect={() => changeSourceColumn(column.blockId!)}
               >
-                {column.columnName}
+                <div css={{ minWidth: '120px' }}>{column.columnName}</div>
               </MenuItem>
             ))}
         </MenuList>
+      </div>
+      <div css={typeStyles} contentEditable={false}>
+        Type
+        <div css={{ width: 16, height: 16 }}>
+          <Caret variant="down" />
+        </div>
       </div>
     </div>
   );
@@ -71,16 +92,25 @@ export const DataSetRow: PlateComponent = ({
 
 const styles = css({
   display: 'flex',
-  gap: '8px',
+  width: '100%',
 });
 
-export const triggerStyles = css({
+const columnTriggerStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  padding: '4px',
-  borderRadius: '4px',
-  minWidth: '120px',
-  height: '100%',
-  backgroundColor: grey100.rgb,
+  width: '100%',
+  gap: '4px',
+  padding: '8px 4px 8px 4px',
+  border: `1px solid ${cssVar('borderColor')}`,
+});
+
+const typeStyles = css({
+  flex: 2,
+  width: '100%',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '8px 4px 8px 4px',
+  border: `1px solid ${cssVar('borderColor')}`,
 });

@@ -11,13 +11,19 @@ import {
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
-import { Button, MenuItem, MenuList, StructuredInputLines } from '@decipad/ui';
+import {
+  Button,
+  grey100,
+  MenuItem,
+  MenuList,
+  p13Bold,
+  StructuredInputLines,
+} from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Children, useCallback, useState } from 'react';
-import { findNodePath, nanoid } from '@udecode/plate';
-import { Number } from 'libs/ui/src/icons';
+import { findNodePath, getNodeString, nanoid } from '@udecode/plate';
+import { FolderOpen, Number } from 'libs/ui/src/icons';
 import { DraggableBlock } from '../block-management';
-import { triggerStyles } from './DataSetRow';
 
 export const DataSet: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_DATA_SET);
@@ -29,6 +35,8 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
   const computer = useComputer();
   const changeSource = useElementMutatorCallback(editor, element, 'source');
   const tables = computer.getAllTables$.use();
+  const tableColumns = computer.getAllColumns$.use(element.source);
+  const datasetName = getNodeString(element.children[0]);
 
   const addMapping = useCallback(() => {
     const path = findNodePath(editor, element);
@@ -60,7 +68,7 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
         <div css={parentStyles}>
           <div css={nameStyles}>{childrenArray[0]}</div>
           <div css={contentStyles}>
-            <div contentEditable={false}>
+            <div contentEditable={false} css={topRowStyles}>
               <MenuList
                 root
                 dropdown
@@ -75,23 +83,31 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
                   </div>
                 }
               >
-                {tables.map((table) => (
-                  <MenuItem
-                    icon={<Number />}
-                    key={nanoid()}
-                    onSelect={() => changeSource(table.id)}
-                  >
-                    {table.tableName}
-                  </MenuItem>
-                ))}
+                {tables
+                  .filter((table) => table.tableName !== datasetName)
+                  .map((table) => (
+                    <MenuItem
+                      icon={<Number />}
+                      key={nanoid()}
+                      onSelect={() => changeSource(table.id)}
+                    >
+                      {table.tableName}
+                    </MenuItem>
+                  ))}
               </MenuList>
+              <div css={{ width: 16, height: 16 }}>
+                <FolderOpen />
+              </div>
+              <span css={p13Bold}>
+                {element.source && <>{tableColumns.length} Columns</>}
+              </span>
             </div>
             {childrenArray.slice(1).map((c) => (
               <div css={childStyles} key={nanoid()}>
                 {c}
               </div>
             ))}
-            <div contentEditable={false}>
+            <div contentEditable={false} css={{ marginTop: '4px' }}>
               <Button type="secondary" onClick={addMapping}>
                 + Add Mapping
               </Button>
@@ -103,25 +119,44 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
   );
 };
 
+const triggerStyles = css({
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  padding: '6px',
+  borderRadius: '4px',
+  minWidth: '80px',
+  width: 'min-content',
+  height: '100%',
+  backgroundColor: grey100.rgb,
+});
+
 const parentStyles = css({
   display: 'flex',
+  paddingTop: '4px',
+  paddingBottom: '4px',
 });
 
 const nameStyles = css({
   display: 'flex',
   width: 'min-content',
-  border: '1px solid red',
+  marginRight: '12px',
+});
+
+const topRowStyles = css({
+  display: 'flex',
+  justifyContent: 'start',
+  alignItems: 'center',
+  gap: '4px',
 });
 
 const contentStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  border: '1px solid red',
   width: '100%',
 });
 
 const childStyles = css({
   display: 'flex',
-  padding: '4px',
-  border: '1px solid red',
+  width: '100%',
 });
