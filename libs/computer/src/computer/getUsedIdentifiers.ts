@@ -1,4 +1,4 @@
-import { tokenize } from '@decipad/language';
+import { Token, tokenize } from '@decipad/language';
 
 interface TokenPos {
   text: string;
@@ -7,11 +7,13 @@ interface TokenPos {
   end: number;
 }
 
-const endOf = (tok: moo.Token) => tok.offset + tok.text.length;
+const endOf = (tok: Token) => tok.offset + tok.text.length;
+
+const isWhiteSpace = (tok: Token) => tok.type !== 'ws';
 
 export const getUsedIdentifiers = (code: string): TokenPos[] => {
   const identifiers: TokenPos[] = [];
-  const tokens = tokenize(code).filter((tok) => tok.type !== 'ws');
+  const tokens = tokenize(code).filter(isWhiteSpace);
 
   let inBrackets = 0;
 
