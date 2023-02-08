@@ -1,10 +1,11 @@
 import { tokenize } from '@decipad/language';
 
-interface TokenPos {
+export interface TokenPos {
   text: string;
   isDeclaration: boolean;
   start: number;
   end: number;
+  tableColumn?: [string, string];
 }
 
 const endOf = (tok: moo.Token) => tok.offset + tok.text.length;
@@ -46,12 +47,13 @@ export const getUsedIdentifiers = (code: string): TokenPos[] => {
       tokens[i + 1]?.type === 'dot' && tokens[i + 2]?.type === 'identifier';
 
     if (identDotIdent) {
-      // TableName.ColumnName = ...
+      // TableName.ColumnName
       identifiers.push({
         text: `${currentTok.text}.${tokens[i + 2].text}`,
         start: currentTok.offset,
         end: endOf(tokens[i + 2]),
         isDeclaration: tokens[i + 3]?.type === 'equalSign',
+        tableColumn: [currentTok.text, tokens[i + 2].text],
       });
 
       // Skip anyway so this doesn't get interpreted as other kinds of constructs
