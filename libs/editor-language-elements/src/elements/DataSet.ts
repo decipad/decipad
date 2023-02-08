@@ -1,44 +1,53 @@
 import { getExprRef, Program } from '@decipad/computer';
 import { ELEMENT_DATA_SET, ELEMENT_DATA_SET_ROW } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
+import { assertElementType, astNode } from '@decipad/editor-utils';
+import { getNodeString } from '@udecode/plate';
+import { TableColumn } from 'libs/language/src/parser/ast-types';
 import { InteractiveLanguageElement } from '../types';
-import { parseElementAsSourceCode } from '../utils/parseElementAsSourceCode';
+import { statementToIdentifiedBlock } from '../utils/statementToIdentifiedBlock';
 
 export const DataSet: InteractiveLanguageElement = {
   type: ELEMENT_DATA_SET,
   getParsedBlockFromElement: async (
     _editor,
-    computer,
+    _computer,
     element
   ): Promise<Program> => {
     assertElementType(element, ELEMENT_DATA_SET);
 
-    const columns = computer.getAllColumns$.get(element.source);
     const columnReassign = element.children
       .slice(1)
-      .map((col) => {
+      .map((col): TableColumn | undefined => {
         assertElementType(col, ELEMENT_DATA_SET_ROW);
-        if (!col.sourceColumn || !element.source) return '';
+        if (!col.sourceColumn || !element.source) return undefined;
 
         const dataSetColumnName = col.children[0].children[0].text;
         if (element.sourceType === 'notebook-table') {
-          return `${dataSetColumnName}=${getExprRef(col.sourceColumn)}`;
+          return astNode(
+            'table-column',
+            astNode('coldef', dataSetColumnName),
+            astNode('ref', getExprRef(col.sourceColumn))
+          );
         }
 
         if (element.sourceType === 'live-connection') {
-          return `${dataSetColumnName}=${getExprRef(element.source)}.${
-            columns.find((c) => c.columnName === col.sourceColumn)?.columnName
-          }`;
+          return astNode(
+            'table-column',
+            astNode('coldef', dataSetColumnName),
+            astNode('ref', getExprRef(col.sourceColumn))
+          );
         }
-
-        return '';
+        return undefined;
       })
-      .filter((n) => n.length > 0)
-      .map((n) => `${n}\n`);
+      .filter((n): n is TableColumn => n !== undefined);
 
-    if (columnReassign.length === 0) return [];
-
-    const text = `${element.children[0].children[0].text}={${columnReassign}}`;
-    return parseElementAsSourceCode(element.id, text);
+    const datasetName = getNodeString(element.children[0]);
+    const ast = astNode(
+      'table',
+      astNode('tabledef', datasetName),
+      ...columnReassign
+    );
+    const stat = statementToIdentifiedBlock(element.id, ast, datasetName);
+    return [stat];
   },
 };
