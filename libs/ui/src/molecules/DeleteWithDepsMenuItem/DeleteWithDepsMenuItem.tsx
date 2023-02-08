@@ -141,7 +141,6 @@ ${animationTwoColours(
 });
 
 const deleteWithDepsWrapperStyles = css({
-  color: cssVar('weakerTextColor'),
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',

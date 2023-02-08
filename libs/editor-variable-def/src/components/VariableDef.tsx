@@ -22,7 +22,6 @@ import {
   wrapIntoColumns,
 } from '@decipad/editor-utils';
 import {
-  useComputer,
   useEditorStylesContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
@@ -52,7 +51,6 @@ export const VariableDef: PlateComponent = ({
   const [deleted, setDeleted] = useState(false);
 
   const editor = useTEditorRef();
-  const computer = useComputer();
   const readOnly = useIsEditorReadOnly();
   const userEvents = useContext(ClientEventsContext);
 

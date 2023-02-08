@@ -8,7 +8,6 @@ import { assertElementType, useNodePath } from '@decipad/editor-utils';
 import {
   EditorTableContext,
   EditorTableContextValue,
-  useComputer,
   useEditorStylesContext,
 } from '@decipad/react-contexts';
 import { AvailableSwatchColor, EditorTable, UserIconKey } from '@decipad/ui';
@@ -28,7 +27,6 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   const [deleted, setDeleted] = useState(false);
 
   const editor = useTEditorRef();
-  const computer = useComputer();
 
   const {
     onDelete,
