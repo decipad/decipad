@@ -19,21 +19,24 @@ export const DataSet: InteractiveLanguageElement = {
       .map((col) => {
         assertElementType(col, ELEMENT_DATA_SET_ROW);
         if (!col.sourceColumn || !element.source) return '';
-        return `${col.children[0].children[0].text}=${getExprRef(
-          element.source
-        )}.${
-          columns.find(
-            (column) =>
-              (element.sourceType === 'notebook-table'
-                ? column.blockId
-                : column.columnName) === col.sourceColumn
-          )?.columnName
-        }`;
+
+        const dataSetColumnName = col.children[0].children[0].text;
+        if (element.sourceType === 'notebook-table') {
+          return `${dataSetColumnName}=${getExprRef(col.sourceColumn)}`;
+        }
+
+        if (element.sourceType === 'live-connection') {
+          return `${dataSetColumnName}=${getExprRef(element.source)}.${
+            columns.find((c) => c.columnName === col.sourceColumn)?.columnName
+          }`;
+        }
+
+        return '';
       })
       .filter((n) => n.length > 0)
       .map((n) => `${n}\n`);
 
-    if (columns.length === 0 || columnReassign.length === 0) return [];
+    if (columnReassign.length === 0) return [];
 
     const text = `${element.children[0].children[0].text}={${columnReassign}}`;
     return parseElementAsSourceCode(element.id, text);
