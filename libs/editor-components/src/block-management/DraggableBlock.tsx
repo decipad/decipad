@@ -132,13 +132,13 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const readOnly = useIsEditorReadOnly();
     const computer = useComputer();
 
-    let dependenciesForBlock: BlocksInUseInformation[] = [];
+    const dependencyArray = Array.isArray(dependencyId)
+      ? dependencyId
+      : typeof dependencyId === 'string'
+      ? [dependencyId]
+      : [];
 
-    if (Array.isArray(dependencyId)) {
-      dependenciesForBlock = computer.blocksInUse$.use(...dependencyId);
-    } else if (dependencyId) {
-      dependenciesForBlock = computer.blocksInUse$.use(dependencyId);
-    }
+    const dependenciesForBlock = computer.blocksInUse$.use(...dependencyArray);
     const selected = useSelected();
     const setIsHidden = useElementMutatorCallback(editor, element, 'isHidden');
 
