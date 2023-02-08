@@ -1,5 +1,5 @@
-import { offBlack, normalOpacity, transparency } from '../../primitives';
 import { SVGProps } from 'react';
+import { offBlack, normalOpacity, transparency } from '../../primitives';
 
 export const Check = (
   props: Partial<SVGProps<SVGSVGElement>> = {}
