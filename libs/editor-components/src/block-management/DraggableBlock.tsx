@@ -1,5 +1,4 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { BlocksInUseInformation } from '@decipad/computer';
 import {
   alwaysWritableElementTypes,
   ELEMENT_PARAGRAPH,
