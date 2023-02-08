@@ -13,7 +13,7 @@ This sometimes means, retiring old features to make space for new and better one
 
 Tables and variable names / columns no longer can share the same name.
 
-Fix a notebook where you share the same name on tables and variables by updating one of the names, so they are different. Make sure you update the calculations where you use these variable names accordingly.
+To fix an old notebook where you share the same name on tables and variables, update any of the names, so they are different. Make sure you also update the calculations where you use these variable names accordingly.
 
 ## Expanding Tables
 
