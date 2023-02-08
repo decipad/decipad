@@ -11,27 +11,19 @@ import { ComponentProps, useCallback, useState } from 'react';
 import { useFocused, useSelected } from 'slate-react';
 import { commitAutocompleteItem } from './commitAutocompleteItem';
 
-const compareNames = (a: AutocompleteName, b: AutocompleteName) => {
-  const aScore = a.isLocal ? 1 : 0;
-  const bScore = b.isLocal ? 1 : 0;
-
-  return aScore - bScore;
-};
-
-const localNamesFirst = (names: AutocompleteName[]): AutocompleteName[] =>
-  names.sort(compareNames);
-
 const selectNames = (
   names: AutocompleteName[]
 ): ComponentProps<typeof UIAutoCompleteMenu>['identifiers'] => {
-  return [...localNamesFirst(names), ...getBuiltinsForAutocomplete()].map(
-    (n) => ({
-      kind:
-        n.kind === 'variable' ? ('variable' as const) : ('function' as const),
-      identifier: n.kind === 'function' ? `${n.name}(` : n.name,
-      type: n.type.kind,
-      blockId: n.blockId,
-    })
+  return [...names, ...getBuiltinsForAutocomplete()].flatMap(
+    (n) => (n.type.kind === 'table'
+      ? []
+      : {
+          kind: n.kind,
+          identifier: n.name,
+          inTable: n.inTable,
+          type: n.type.kind,
+          blockId: n.blockId,
+        })
   );
 };
 
@@ -105,6 +97,9 @@ const AutoCompleteWrapper = ({
     selectNames,
     blockId
   );
+  const isInTable = useComputer().getAllColumns$.useWithSelector(
+    (cols) => cols.find((t) => t.blockId === blockId)?.tableName
+  );
 
   if (!identifiers.length) {
     return null;
@@ -112,6 +107,7 @@ const AutoCompleteWrapper = ({
 
   return (
     <UIAutoCompleteMenu
+      isInTable={isInTable}
       search={search}
       identifiers={identifiers}
       onExecuteItem={onExecuteItem}

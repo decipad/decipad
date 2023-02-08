@@ -5,7 +5,7 @@ import { FormulasDrawer } from './FormulasDrawer';
 it('renders children', async () => {
   const { getByText } = render(
     <FormulasDrawer>
-      <CodeLine variant="table">42 + 1337</CodeLine>
+      <CodeLine>42 + 1337</CodeLine>
     </FormulasDrawer>
   );
 

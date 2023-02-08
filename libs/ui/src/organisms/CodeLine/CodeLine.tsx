@@ -27,22 +27,12 @@ const highlightedLineStyles = {
   borderColor: cssVar('borderHighlightColor'),
 };
 
-const codeLineStyles = (
-  variant: CodeLineProps['variant'],
-  hasNext?: boolean,
-  hasPrevious?: boolean
-) =>
+const codeLineStyles = (hasNext?: boolean, hasPrevious?: boolean) =>
   css({
-    ...(variant === 'standalone'
-      ? {
-          border: `1px solid ${cssVar('borderColor')}`,
+    border: `1px solid ${cssVar('borderColor')}`,
 
-          backgroundColor: cssVar('highlightColor'),
-          padding: '6px 12px',
-        }
-      : {
-          padding: '0px 12px',
-        }),
+    backgroundColor: cssVar('highlightColor'),
+    padding: '6px 12px',
 
     // Think this couldn't be done with CSS since one cannot query the next element to influence
     // the current one, as it would be needed for the effect given by `hasNext`.
@@ -59,23 +49,14 @@ const codeLineStyles = (
     ':hover': highlightedLineStyles,
     position: 'relative',
 
-    ...(variant === 'standalone'
-      ? {
-          display: 'grid',
-          gridGap: '0 16px',
-          // `minmax(0, X)` prevents a grid blowout when code line is made out of huge consecutive text.
-          gridTemplate: `
-  "code            inline-res  " 1fr
-  "expanded-res    expanded-res" auto
-  /minmax(0, 66%) 1fr
-`,
-        }
-      : {
-          display: 'grid',
-          gridGap: '0 16px',
-          gridTemplateAreas: `"code inline-res"`,
-          gridTemplateColumns: 'minmax(0, 90%) 1fr',
-        }),
+    display: 'grid',
+    gridGap: '0 16px',
+    // `minmax(0, X)` prevents a grid blowout when code line is made out of huge consecutive text.
+    gridTemplate: `
+      "code            inline-res  " 1fr
+      "expanded-res    expanded-res" auto
+      /minmax(0, 66%) 1fr
+    `,
   });
 
 const inlineStyles = css({
@@ -118,28 +99,21 @@ const placeholderStyles = css(codeStyles, {
   },
 });
 
-const inlineResultStyles = (bubble: boolean) =>
-  css(p14Regular, bubble && resultBubbleStyles, {
-    ':empty': { display: 'none' },
+const inlineResultStyles = css(p14Regular, resultBubbleStyles, {
+  ':empty': { display: 'none' },
 
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
 
-    padding: '2px 8px',
+  padding: '2px 8px',
 
-    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
-    ...(!bubble && {
-      paddingTop: '4px',
-      display: 'flex',
-      alignItems: 'center',
-    }),
-
-    [smallScreenQuery]: {
-      width: '100%',
-    },
-  });
+  [smallScreenQuery]: {
+    width: '100%',
+  },
+});
 
 const expandedResultStyles = css(p14Medium, {
   gridArea: 'expanded-res',
@@ -166,7 +140,6 @@ const grabbingStyles = css({
 });
 
 interface CodeLineProps {
-  readonly variant?: 'table' | 'standalone' | 'inline';
   readonly children: ReactNode;
   readonly highlight?: boolean;
   readonly placeholder?: string;
@@ -183,7 +156,6 @@ interface CodeLineProps {
 }
 
 export const CodeLine = ({
-  variant = 'standalone',
   children,
   highlight = false,
   result,
@@ -215,7 +187,7 @@ export const CodeLine = ({
   return (
     <div
       css={[
-        codeLineStyles(variant, hasNextSibling, hasPreviousSibling),
+        codeLineStyles(hasNextSibling, hasPreviousSibling),
         highlight && highlightedLineStyles,
       ]}
       spellCheck={false}
@@ -255,7 +227,6 @@ export const CodeLine = ({
 };
 
 export function useResultInfo({
-  variant,
   result,
   syntaxError,
   onDragStartCell,
@@ -264,7 +235,6 @@ export function useResultInfo({
   element,
 }: Pick<
   CodeLineProps,
-  | 'variant'
   | 'result'
   | 'syntaxError'
   | 'onDragStartCell'
@@ -285,7 +255,7 @@ export function useResultInfo({
     if (syntaxError.isEmptyExpressionError) {
       return {
         inline: (
-          <output css={inlineResultStyles(variant !== 'inline')}>
+          <output css={inlineResultStyles}>
             <CodeError {...syntaxError} message="There is an empty variable" />
           </output>
         ),
@@ -294,7 +264,7 @@ export function useResultInfo({
     }
     return {
       inline: (
-        <output css={inlineResultStyles(variant !== 'inline')}>
+        <output css={inlineResultStyles}>
           <CodeError {...syntaxError} />
         </output>
       ),
@@ -326,10 +296,7 @@ export function useResultInfo({
   // Any other result
   return {
     inline: (
-      <output
-        css={inlineResultStyles(variant !== 'inline')}
-        onClick={onOutputClick}
-      >
+      <output css={inlineResultStyles} onClick={onOutputClick}>
         <CodeResult {...result} variant="inline" element={element} />
       </output>
     ),

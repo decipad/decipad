@@ -1,4 +1,4 @@
-import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
+import { IdentifiedError, IdentifiedResult, Result } from '@decipad/computer';
 import { useOnBlurNormalize } from '@decipad/editor-components';
 import {
   ELEMENT_TABLE_COLUMN_FORMULA,
@@ -8,7 +8,10 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType, isElementOfType } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
-import { CodeLine, CodeVariable } from '@decipad/ui';
+import {
+  TableColumnFormula as UITableColumnFormula,
+  CodeVariable,
+} from '@decipad/ui';
 import { ELEMENT_TABLE, findNodePath, getAboveNode } from '@udecode/plate';
 import { Node } from 'slate';
 import { useTableColumnHeaderOfTableAbove } from '../../hooks';
@@ -32,7 +35,7 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
   useOnBlurNormalize(editor, element, tableEntry[0]);
 
   return (
-    <CodeLine variant="table" result={typeErrorResult} element={element}>
+    <UITableColumnFormula result={typeErrorResult} element={element}>
       <span contentEditable={false}>
         <CodeVariable type={{ kind: 'table-formula' }} showTooltip={false}>
           {header && Node.string(header)}
@@ -40,13 +43,13 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
         ={' '}
       </span>
       {children}
-    </CodeLine>
+    </UITableColumnFormula>
   );
 };
 
 const selectTypeErrors = (blockResult?: IdentifiedResult | IdentifiedError) => {
   if (blockResult?.result?.type.kind === 'type-error') {
-    return blockResult.result;
+    return blockResult.result as Result.Result<'type-error'>;
   }
   return undefined;
 };

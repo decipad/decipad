@@ -1,6 +1,5 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { dequal } from 'dequal';
 import {
   ComponentProps,
   FC,
@@ -12,8 +11,9 @@ import {
 import { AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
+import { groupIdentifiers } from './groupIdentifiers';
 
-type AutoCompleteGroup = Omit<
+export type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
   'children'
 > & {
@@ -84,15 +84,17 @@ const mainStyles = css({
 });
 
 export type Identifier = {
-  kind: 'variable' | 'function';
+  kind: 'variable' | 'function' | 'column';
   identifier: string;
   blockId?: string;
   type: string;
+  inTable?: string;
   editing?: boolean;
   focused?: boolean;
 };
 
 export interface AutoCompleteMenuProps {
+  readonly isInTable?: string;
   readonly identifiers: Identifier[];
   readonly search?: string;
   readonly onExecuteItem?: (identifier: Identifier) => void;
@@ -116,6 +118,7 @@ const matchBlockIdOrIdentifier = (
 };
 
 export const AutoCompleteMenu = ({
+  isInTable = '',
   search = '',
   identifiers,
   onExecuteItem,
@@ -123,54 +126,28 @@ export const AutoCompleteMenu = ({
   result = '',
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const isResult = result !== '';
-  const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(
-    () => [
-      {
-        title: 'Variables',
-        items: identifiers
-          .filter((i) => i.kind === 'variable' || i.kind === 'function')
-          .map((i) => ({
-            identifier: i.identifier,
-            blockId: i.blockId,
-            kind: 'variable' as const,
-            type: i.type,
-            focused:
-              isResult && i.kind === 'variable' && i.identifier === result,
-          })),
-      },
-    ],
-    [identifiers, isResult, result]
-  );
+  const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(() => {
+    return groupIdentifiers(identifiers, isResult, result, isInTable);
+  }, [identifiers, isResult, result, isInTable]);
+
   const groupsWithItemsFiltered = useMemo(
     () =>
-      groups.map(({ items, title, ...group }) => {
+      groups.flatMap(({ items, ...group }) => {
         const matchingItems = items.filter(({ identifier }) =>
-          [identifier].some((term) => {
-            return term.toLowerCase().includes(search.toLowerCase());
-          })
+          identifier.toLowerCase().includes(search.toLowerCase())
         );
-        return groups.length === 1
-          ? { ...group, matchingItems }
-          : { ...group, title, matchingItems };
+        return matchingItems.length === 0 ? [] : [{ matchingItems, ...group }];
       }),
     [search, groups]
   );
 
-  const [matchingIdentifiers, setMathingIdentifiers] = useState(
-    groupsWithItemsFiltered
-      .flatMap(({ matchingItems }) => matchingItems)
-      .map(({ identifier, blockId }) => ({ identifier, blockId }))
-  );
-
-  useEffect(() => {
-    setMathingIdentifiers((old) => {
-      const newMatching = groupsWithItemsFiltered
+  const matchingIdentifiers = useMemo(
+    () =>
+      groupsWithItemsFiltered
         .flatMap(({ matchingItems }) => matchingItems)
-        .map(({ identifier, blockId }) => ({ identifier, blockId }));
-      if (dequal(old, newMatching)) return old;
-      return newMatching;
-    });
-  }, [search, groupsWithItemsFiltered]);
+        .map(({ identifier, blockId }) => ({ identifier, blockId })),
+    [groupsWithItemsFiltered]
+  );
 
   // AutoCompleteMenuItems do not use real browser focus, see their docs
   const [focusedItem, setFocusedItem] = useState<ItemBlockId>();
@@ -240,7 +217,11 @@ export const AutoCompleteMenu = ({
         >
           {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
             matchingItems.length ? (
-              <AutoCompleteMenuGroup key={i} {...group}>
+              <AutoCompleteMenuGroup
+                key={i}
+                {...group}
+                isOnlyGroup={groupsWithItemsFiltered.length === 1}
+              >
                 {matchingItems.map(({ ...item }) => (
                   <AutoCompleteMenuItem
                     {...item}
