@@ -14,6 +14,8 @@ import { css } from '@emotion/react';
 import { findNodePath, getParentNode, removeNodes } from '@udecode/plate';
 import { Caret, Number, Trash } from 'libs/ui/src/icons';
 import { useCallback, useState } from 'react';
+import { VarResultContext } from '../CodeLine';
+import { getSyntaxError } from '../CodeLine/getSyntaxError';
 
 export const DataSetRow: PlateComponent = ({
   attributes,
@@ -31,6 +33,11 @@ export const DataSetRow: PlateComponent = ({
     editor,
     element,
     'sourceColumn'
+  );
+
+  const [, lineResult] = computer.getBlockIdResult$.useWithSelector(
+    (line) => [getSyntaxError(line), line] as const,
+    element.id
   );
 
   const onDelete = useCallback(() => {
@@ -54,7 +61,9 @@ export const DataSetRow: PlateComponent = ({
           minWidth: '120px',
         }}
       >
-        {children}
+        <VarResultContext.Provider value={lineResult}>
+          {children}
+        </VarResultContext.Provider>
       </div>
       <div
         contentEditable={false}

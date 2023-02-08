@@ -25,6 +25,8 @@ import { Children, useCallback, useState } from 'react';
 import { findNodePath, getNodeString, nanoid } from '@udecode/plate';
 import { FolderOpen, Number } from 'libs/ui/src/icons';
 import { DraggableBlock } from '../block-management';
+import { getSyntaxError } from '../CodeLine/getSyntaxError';
+import { VarResultContext } from '../CodeLine';
 
 export const DataSet: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_DATA_SET);
@@ -53,6 +55,11 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
 
   const tableColumns = computer.getAllColumns$.use(element.source);
   const datasetName = getNodeString(element.children[0]);
+
+  const [, lineResult] = computer.getBlockIdResult$.useWithSelector(
+    (line) => [getSyntaxError(line), line] as const,
+    element.id
+  );
 
   const addMapping = useCallback(() => {
     const path = findNodePath(editor, element);
@@ -89,7 +96,9 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
     <DraggableBlock element={element} blockKind="structured" {...attributes}>
       <StructuredInputLines>
         <div css={parentStyles}>
-          <div css={nameStyles}>{childrenArray[0]}</div>
+          <VarResultContext.Provider value={lineResult}>
+            <div css={nameStyles}>{childrenArray[0]}</div>
+          </VarResultContext.Provider>
           <div css={contentStyles}>
             <div contentEditable={false} css={topRowStyles}>
               <MenuList
