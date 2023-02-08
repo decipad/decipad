@@ -6,6 +6,7 @@ export interface TokenPos {
   start: number;
   end: number;
   tableColumn?: [string, string];
+  isBeforeDot?: boolean;
 }
 
 const endOf = (tok: moo.Token) => tok.offset + tok.text.length;
@@ -17,6 +18,8 @@ export const getUsedIdentifiers = (code: string): TokenPos[] => {
   let inBrackets = 0;
 
   for (let i = 0; i < tokens.length; i += 1) {
+    let isBeforeDot = false;
+
     const currentTok = tokens[i];
 
     // Count curly brackets to see if we're in table
@@ -61,6 +64,11 @@ export const getUsedIdentifiers = (code: string): TokenPos[] => {
       continue;
     }
 
+    // Table.
+    if (tokens[i + 1]?.type === 'dot') {
+      isBeforeDot = true;
+    }
+
     // Skip column definitions inside tables
     if (inBrackets > 0 && tokens[i + 1]?.type === 'equalSign') {
       continue;
@@ -72,6 +80,7 @@ export const getUsedIdentifiers = (code: string): TokenPos[] => {
       start: currentTok.offset,
       end: endOf(currentTok),
       isDeclaration: tokens[i + 1]?.type === 'equalSign',
+      isBeforeDot
     });
   }
 
