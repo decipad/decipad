@@ -14,7 +14,7 @@ export interface NotebookAvatar {
     email?: string | null;
     image?: string | null;
     username?: string | null;
-    onboarded?: boolean;
+    onboarded?: boolean | null;
   };
   permission: PermissionType;
   onClick?: () => void;
