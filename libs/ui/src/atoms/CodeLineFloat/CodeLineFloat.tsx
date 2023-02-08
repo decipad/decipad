@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import { PropsWithChildren, useEffect, useState } from 'react';
 import { cssVar, mediumShadow } from '../../primitives';
+import { KeyboardKey } from '../KeyboardKey/KeyboardKey';
 
 export const CodeLineFloat: React.FC<
   PropsWithChildren<{ offsetTop: number }>
@@ -22,7 +23,10 @@ export const CodeLineFloat: React.FC<
 
       <div css={instructionsStyle}>
         <div css={{ width: '1.5rem' }}></div>
-        <div>Close with ESC or ENTER</div>
+        <div>
+          <KeyboardKey>ESC</KeyboardKey> or <KeyboardKey>ENTER</KeyboardKey> to
+          dismiss
+        </div>
       </div>
     </div>
   );
@@ -36,13 +40,15 @@ const wrapperStyle = (offsetTop: number) =>
     width: '100%',
     zIndex: 10,
     marginTop: '2px',
+    padding: '8px 8px 0px 8px',
 
     cursor: 'initial',
 
     transition: 'opacity 60ms ease-in, transform 60ms ease-in',
 
     borderRadius: '12px',
-    backgroundColor: cssVar('backgroundColor'),
+    border: `1px solid ${cssVar('borderHighlightColor')}`,
+    backgroundColor: cssVar('highlightColor'),
 
     boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
   });
@@ -65,5 +71,5 @@ const instructionsStyle = css({
   alignItems: 'center',
   justifyContent: 'space-between',
 
-  padding: '0 12px',
+  padding: 0,
 });

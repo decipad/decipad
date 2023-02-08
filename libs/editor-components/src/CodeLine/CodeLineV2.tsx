@@ -26,6 +26,7 @@ import {
 import {
   CodeLineStructured,
   CodeVariableDefinition,
+  ParagraphFormulaEditor,
   Tooltip,
 } from '@decipad/ui';
 import { findNodePath, getNodeString, getPreviousNode } from '@udecode/plate';
@@ -151,6 +152,8 @@ export const CodeLineV2: PlateComponent = ({
   const path = findNodePath(editor, element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
 
+  const isPortalVisible = teleport != null && portal != null;
+
   return (
     <DraggableBlock
       blockKind="structured"
@@ -167,20 +170,24 @@ export const CodeLineV2: PlateComponent = ({
         onDismiss={onTeleportDismiss}
         onBringBack={focusCodeLine}
       >
-        <CodeLineStructured
-          highlight={selected}
-          result={lineResult?.result}
-          syntaxError={syntaxError}
-          onDragStartInlineResult={handleDragStartInlineResult}
-          onDragStartCell={handleDragStartCell}
-          onClickedResult={isReadOnly ? undefined : onClickedResult}
-          variableNameChild={
-            <VarResultContext.Provider value={lineResult}>
-              {childrenArray[0]}
-            </VarResultContext.Provider>
-          }
-          codeChild={childrenArray[1]}
-        />
+        {isPortalVisible ? (
+          <ParagraphFormulaEditor formula={childrenArray[1]} />
+        ) : (
+          <CodeLineStructured
+            highlight={selected}
+            result={lineResult?.result}
+            syntaxError={syntaxError}
+            onDragStartInlineResult={handleDragStartInlineResult}
+            onDragStartCell={handleDragStartCell}
+            onClickedResult={isReadOnly ? undefined : onClickedResult}
+            variableNameChild={
+              <VarResultContext.Provider value={lineResult}>
+                {childrenArray[0]}
+              </VarResultContext.Provider>
+            }
+            codeChild={childrenArray[1]}
+          />
+        )}
       </CodeLineTeleport>
     </DraggableBlock>
   );
