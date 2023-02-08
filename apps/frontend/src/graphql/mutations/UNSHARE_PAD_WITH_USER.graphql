@@ -7,11 +7,7 @@ mutation unsharePadWithUser($padId: ID!, $userId: ID!) {
         permission
         canComment
         user {
-          id
-          image
-          name
-          email
-          username
+          ...Collaborator
         }
       }
     }

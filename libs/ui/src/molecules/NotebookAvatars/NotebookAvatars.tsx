@@ -12,6 +12,9 @@ export interface NotebookAvatar {
     id: string;
     name: string;
     email?: string | null;
+    image?: string | null;
+    username?: string | null;
+    onboarded?: boolean;
   };
   permission: PermissionType;
   onClick?: () => void;
@@ -123,7 +126,7 @@ export const NotebookAvatars = ({
       )}
       {usersWithAccess?.map((avatar, index) => {
         const email = avatar.user.email || avatar.user.name;
-        const isActiveUser = avatar.user.name !== avatar.user.email;
+        const isActiveUser = avatar.user.onboarded;
         const isOwner = avatar.permission === 'ADMIN';
 
         if (!isActiveUser && !isOwner) return null;
