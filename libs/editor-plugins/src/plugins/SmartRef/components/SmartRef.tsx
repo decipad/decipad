@@ -81,7 +81,7 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
   const isSelected = useSelected();
 
   useEffect(() => {
-    const symbolName$ = computer.getSymbolDefinedInBlock$
+    const symbolName$ = computer.getSymbolOrColumnName$
       .observe(element.blockId)
       .pipe(debounceTime(5000))
       .pipe(filter((name) => !!name));
