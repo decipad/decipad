@@ -1,7 +1,6 @@
 import { css } from '@emotion/react';
 import { PropsWithChildren, useEffect, useState } from 'react';
 import { cssVar, mediumShadow } from '../../primitives';
-import { KeyboardKey } from '../KeyboardKey/KeyboardKey';
 
 export const CodeLineFloat: React.FC<
   PropsWithChildren<{ offsetTop: number }>
@@ -19,14 +18,6 @@ export const CodeLineFloat: React.FC<
     >
       <div data-testid="code-line-float" css={codeLineStyle}>
         {children}
-      </div>
-
-      <div css={instructionsStyle}>
-        <div css={{ width: '1.5rem' }}></div>
-        <div>
-          <KeyboardKey>ESC</KeyboardKey> or <KeyboardKey>ENTER</KeyboardKey> to
-          dismiss
-        </div>
       </div>
     </div>
   );
@@ -60,16 +51,4 @@ const appearStyle = css({
 
 const codeLineStyle = css({
   pointerEvents: 'all',
-});
-
-const instructionsStyle = css({
-  height: '36px',
-  fontSize: '12px',
-  fontWeight: 500,
-
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-
-  padding: 0,
 });

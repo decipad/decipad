@@ -171,7 +171,11 @@ export const CodeLineV2: PlateComponent = ({
         onBringBack={focusCodeLine}
       >
         {isPortalVisible ? (
-          <ParagraphFormulaEditor formula={childrenArray[1]} />
+          <ParagraphFormulaEditor
+            type="formula"
+            varName={childrenArray[0]}
+            formula={childrenArray[1]}
+          />
         ) : (
           <CodeLineStructured
             highlight={selected}

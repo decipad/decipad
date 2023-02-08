@@ -6,16 +6,21 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  useElementMutatorCallback,
   isStructuredElement,
+  useElementMutatorCallback,
 } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
-import { StructuredInputLines, StructuredInputUnits } from '@decipad/ui';
+import { useComputer, useEditorTeleportContext } from '@decipad/react-contexts';
+import {
+  ParagraphFormulaEditor,
+  StructuredInputLines,
+  StructuredInputUnits,
+} from '@decipad/ui';
 import { findNodePath, getPreviousNode } from '@udecode/plate';
 import { variableNameContainerStyles } from 'libs/ui/src/organisms/CodeLineStructured/styles';
-import { Children, useMemo } from 'react';
+import { Children, useCallback, useMemo } from 'react';
 import { DraggableBlock } from '../block-management';
 import { VarResultContext } from '../CodeLine';
+import { CodeLineTeleport } from '../CodeLine/CodeLineTeleport';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
 
 export const StructuredInput: PlateComponent = ({
@@ -37,6 +42,23 @@ export const StructuredInput: PlateComponent = ({
     element.id
   );
 
+  const {
+    focusCodeLine,
+    portal,
+    editing,
+    closeEditor,
+    focusNumber,
+    useWatchTeleported,
+  } = useEditorTeleportContext();
+
+  useWatchTeleported(element.id, element);
+
+  const teleport = editing?.codeLineId === element.id ? portal : undefined;
+
+  const onTeleportDismiss = useCallback(() => {
+    closeEditor(element.id, focusNumber);
+  }, [focusNumber, closeEditor, element.id]);
+
   const parseUnit = useMemo(
     () => computer.getUnitFromText.bind(computer),
     [computer]
@@ -49,6 +71,8 @@ export const StructuredInput: PlateComponent = ({
 
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
 
+  const isPortalVisible = teleport != null && portal != null;
+
   return (
     <DraggableBlock
       element={element}
@@ -56,28 +80,51 @@ export const StructuredInput: PlateComponent = ({
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
       isCentered={true}
     >
-      <StructuredInputLines>
-        <div
-          {...attributes}
-          contentEditable={true}
-          id={element.id}
-          css={{
-            display: 'flex',
-            minHeight: 36,
-          }}
-        >
-          <VarResultContext.Provider value={lineResult}>
-            <code css={variableNameContainerStyles}>{childrenArray[0]}</code>
-          </VarResultContext.Provider>
-          {childrenArray[1]}
-          <StructuredInputUnits
-            unit={element.unit ?? ''}
-            onChangeUnit={onChangeUnit}
-            onParseUnit={parseUnit}
-            formatUnit={formatUnit}
+      <CodeLineTeleport
+        codeLine={teleport}
+        onDismiss={onTeleportDismiss}
+        onBringBack={focusCodeLine}
+      >
+        {isPortalVisible ? (
+          <ParagraphFormulaEditor
+            varName={childrenArray[0]}
+            formula={childrenArray[1]}
+            units={
+              <StructuredInputUnits
+                unit={element.unit ?? ''}
+                onChangeUnit={onChangeUnit}
+                onParseUnit={parseUnit}
+                formatUnit={formatUnit}
+              />
+            }
           />
-        </div>
-      </StructuredInputLines>
+        ) : (
+          <StructuredInputLines>
+            <div
+              {...attributes}
+              contentEditable={true}
+              id={element.id}
+              css={{
+                display: 'flex',
+                minHeight: 36,
+              }}
+            >
+              <VarResultContext.Provider value={lineResult}>
+                <code css={variableNameContainerStyles}>
+                  {childrenArray[0]}
+                </code>
+              </VarResultContext.Provider>
+              {childrenArray[1]}
+              <StructuredInputUnits
+                unit={element.unit ?? ''}
+                onChangeUnit={onChangeUnit}
+                onParseUnit={parseUnit}
+                formatUnit={formatUnit}
+              />
+            </div>
+          </StructuredInputLines>
+        )}
+      </CodeLineTeleport>
     </DraggableBlock>
   );
 };
