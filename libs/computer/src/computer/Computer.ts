@@ -209,7 +209,7 @@ export class Computer {
 
   getSymbolOrColumnName$ = listenerHelper(this.results, (_, blockId: string) => {
     const programBlock = this.latestProgram.find((p) => p.id === blockId)
-    return programBlock?.definesVariable || programBlock?.definesTableColumn?.join('.') || this.getSymbolDefinedInBlock(blockId);
+    return programBlock?.definesTableColumn?.join('.') || programBlock?.definesVariable || this.getSymbolDefinedInBlock(blockId);
   })
 
   isInUse$ = listenerHelper(this.results, (_, ...blockIds: string[]) =>
