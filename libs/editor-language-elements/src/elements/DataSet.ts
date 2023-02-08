@@ -34,7 +34,11 @@ export const DataSet: InteractiveLanguageElement = {
           return astNode(
             'table-column',
             astNode('coldef', dataSetColumnName),
-            astNode('ref', getExprRef(col.sourceColumn))
+            astNode(
+              'property-access',
+              astNode('ref', getExprRef(element.source)),
+              col.sourceColumn
+            )
           );
         }
         return undefined;
