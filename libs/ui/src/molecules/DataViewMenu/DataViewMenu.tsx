@@ -7,6 +7,7 @@ import { Add } from '../../icons';
 import { cssVar } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { MenuList } from '../MenuList/MenuList';
+import { getTypeIcon } from '../../utils/table';
 
 // Data
 
@@ -36,6 +37,16 @@ const menuButtonStyles = css({
   '& svg': {
     width: '1rem',
     height: '1rem',
+  },
+});
+
+const iconTypeStyles = css({
+  display: 'inline-block',
+  marginRight: '10px',
+  verticalAlign: 'middle',
+  svg: {
+    width: '16px',
+    height: '16px',
   },
 });
 
@@ -72,6 +83,8 @@ export const DataViewMenu = ({
         >
           {availableColumns &&
             availableColumns.map((availableColumn, index) => {
+              const Icon = getTypeIcon(availableColumn.type);
+
               return (
                 <MenuItem
                   key={index}
@@ -82,6 +95,12 @@ export const DataViewMenu = ({
                     )
                   }
                 >
+                  {availableColumn.type.kind !== 'anything' && (
+                    <div css={iconTypeStyles}>
+                      {' '}
+                      <Icon />
+                    </div>
+                  )}
                   {availableColumn.name}
                 </MenuItem>
               );
