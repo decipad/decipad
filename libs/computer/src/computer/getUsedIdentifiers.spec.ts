@@ -28,12 +28,24 @@ it('finds variable declarations', () => {
 
 it('finds column usage', () => {
   expect(getUsedIdentifiers('A.B')).toStrictEqual([
-    { text: 'A.B', start: 0, end: 3, isDeclaration: false, tableColumn: ["A", "B"] },
+    {
+      text: 'A.B',
+      start: 0,
+      end: 3,
+      isDeclaration: false,
+      tableColumn: ['A', 'B'],
+    },
   ]);
 });
 
 it('finds table column assignments', () => {
   expect(getUsedIdentifiers('Table.Hewwo = 1')).toStrictEqual([
-    { text: 'Table.Hewwo', start: 0, end: 11, isDeclaration: true, tableColumn: ["Table", "Hewwo"] },
+    {
+      text: 'Table.Hewwo',
+      start: 0,
+      end: 11,
+      isDeclaration: true,
+      tableColumn: ['Table', 'Hewwo'],
+    },
   ]);
 });
