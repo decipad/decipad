@@ -1,3 +1,4 @@
+import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 import { MyEditor } from '@decipad/editor-types';
 import { focusAndSetSelection } from '@decipad/editor-utils';
 import {
@@ -6,16 +7,16 @@ import {
   ShadowCalcReference,
 } from '@decipad/react-contexts';
 import { findNodePath } from '@udecode/plate';
-import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 import {
   PropsWithChildren,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useState,
-  useContext,
 } from 'react';
 import { Subject } from 'rxjs';
+import { DISMISS_KEYS } from '../CodeLine/CodeLineTeleport';
 import { ensureSelectionHack } from './ensureSelectionHack';
 import { useFocusControl } from './useFocusControl';
 
@@ -52,16 +53,25 @@ export const TeleportEditor: React.FC<TeleportEditorProps> = ({
   }, [editor, editing?.codeLineNode]);
 
   const closeEditor = useCallback(
-    (codeLineId?: string, onClose?: () => void) =>
+    (codeLineId?: string, onClose?: () => void, key?: string) =>
       setEditing((old) => {
         const anyCodeLine = codeLineId == null;
         const matchingCodeLine = old?.codeLineId === codeLineId;
+        const isStructuredInput =
+          old?.codeLineNode?.type === 'structured_input';
+
+        if (typeof key === 'string' && DISMISS_KEYS.includes(key)) {
+          onClose?.();
+          return;
+        }
+
+        if (isStructuredInput) return old;
 
         const shouldClose = anyCodeLine || matchingCodeLine;
 
         if (shouldClose) {
           onClose?.();
-          return undefined;
+          return;
         }
 
         clientEvent({

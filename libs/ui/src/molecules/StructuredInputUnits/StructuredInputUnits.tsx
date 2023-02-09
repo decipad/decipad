@@ -1,7 +1,7 @@
+import { Computer } from '@decipad/computer';
+import { StructuredInputElement } from '@decipad/editor-types';
 import { currencyUnits } from '@decipad/language';
 import { FC, useCallback, useState } from 'react';
-import { StructuredInputElement } from '@decipad/editor-types';
-import { Computer } from '@decipad/computer';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   Caret,
@@ -72,6 +72,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
               padding: '4px',
               justifyContent: 'space-between',
               alignItems: 'center',
+              cursor: 'pointer',
             }}
           >
             {unit && unit.length > 0 ? (

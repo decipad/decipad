@@ -55,9 +55,12 @@ export const StructuredInput: PlateComponent = ({
 
   const teleport = editing?.codeLineId === element.id ? portal : undefined;
 
-  const onTeleportDismiss = useCallback(() => {
-    closeEditor(element.id, focusNumber);
-  }, [focusNumber, closeEditor, element.id]);
+  const onTeleportDismiss = useCallback(
+    (key: string) => {
+      closeEditor(element.id, focusNumber, key);
+    },
+    [focusNumber, closeEditor, element.id]
+  );
 
   const parseUnit = useMemo(
     () => computer.getUnitFromText.bind(computer),
