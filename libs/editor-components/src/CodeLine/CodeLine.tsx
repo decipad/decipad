@@ -18,7 +18,10 @@ import {
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { CodeLine as UICodeLine, ParagraphFormulaEditor } from '@decipad/ui';
+import { css } from '@emotion/react';
 import { findNodePath } from '@udecode/plate';
+import { Formula } from 'libs/ui/src/icons';
+import { codeBlock } from 'libs/ui/src/styles';
 import { nanoid } from 'nanoid';
 import { useCallback, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
@@ -154,7 +157,14 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         {isPortalVisible ? (
           <ParagraphFormulaEditor
             formula={children}
-            varName={<Calculations />}
+            varName={
+              <div css={pAdvCalcStyles}>
+                <span css={pIconStyles}>
+                  <Formula />
+                </span>
+                <span>Formula</span>
+              </div>
+            }
           />
         ) : (
           <UICodeLine
@@ -177,3 +187,21 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     </DraggableBlock>
   );
 };
+
+const pAdvCalcStyles = css(codeBlock.structuredVariableStyles, {
+  padding: '4px 8px',
+  borderRadius: '6px',
+  display: 'flex',
+  alignItems: 'center',
+  width: 'fit-content',
+});
+
+const pIconStyles = css({
+  display: 'inline-flex',
+  verticalAlign: 'text-top',
+  height: '16px',
+  width: '16px',
+  marginRight: '4px',
+  pointerEvents: 'none',
+  userSelect: 'none',
+});
