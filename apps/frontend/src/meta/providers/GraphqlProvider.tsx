@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 import { devtoolsExchange } from '@urql/devtools';
 import { cacheExchange } from '@urql/exchange-graphcache';
 import produce from 'immer';
@@ -9,8 +10,26 @@ import {
   fetchExchange,
   Provider as UrqlProvider,
   ClientOptions,
+  ssrExchange as createSsrExchange,
 } from 'urql';
 import { graphCacheConfig } from '../../graphql/cacheConfig';
+
+const isServerSide = typeof window === 'undefined';
+
+type SSRData =
+  | NonNullable<Parameters<typeof createSsrExchange>[0]>['initialState']
+  | undefined;
+
+type WindowWithSSRData = typeof globalThis['window'] & {
+  __URQL_DATA__: SSRData;
+};
+
+const ssrExchange = createSsrExchange({
+  isClient: !isServerSide,
+  initialState: !isServerSide
+    ? (window as WindowWithSSRData).__URQL_DATA__
+    : undefined,
+});
 
 const defaultClientOpts = {
   url: new URL(`/graphql`, window.location.origin).toString(),
@@ -23,6 +42,7 @@ const defaultClientOpts = {
     devtoolsExchange,
     dedupExchange,
     cacheExchange(graphCacheConfig),
+    ssrExchange,
     fetchExchange,
   ],
 };
