@@ -26,7 +26,7 @@ export const normalizeSmartRefs = (
 ) => {
   const names = computer
     .getNamesDefined()
-    .filter(n => !!n.blockId)
+    .filter((n) => !!n.blockId)
     .filter((n) => n.kind === 'variable' || n.kind === 'column')
     .map((n) => [n.name, n.blockId]);
   const namesToIds: { [name: string]: string } = Object.fromEntries(names);

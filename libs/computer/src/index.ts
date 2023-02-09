@@ -50,7 +50,7 @@ export {
   hasBracketError,
   identifiedErrorToMessage,
   isTypeError,
-  getDefinedSymbol
+  getDefinedSymbol,
 } from './utils';
 
 export { unnestTableRows } from './tools';

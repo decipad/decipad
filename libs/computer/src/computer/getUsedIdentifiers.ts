@@ -80,7 +80,7 @@ export const getUsedIdentifiers = (code: string): TokenPos[] => {
       start: currentTok.offset,
       end: endOf(currentTok),
       isDeclaration: tokens[i + 1]?.type === 'equalSign',
-      isBeforeDot
+      isBeforeDot,
     });
   }
 

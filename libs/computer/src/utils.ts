@@ -54,10 +54,11 @@ export const getDefinedSymbol = (
   }
 };
 
-export const getColumnNameFromTableColumnAssign = (colAss: TableColumnAssign) => {
+export const getColumnNameFromTableColumnAssign = (
+  colAss: TableColumnAssign
+) => {
   return getIdentifierString(colAss.args[1]);
-}
-
+};
 
 export const getGoodBlocks = (parsed: ProgramBlock[]) =>
   parsed.flatMap((b) => {
@@ -133,8 +134,8 @@ export const isTypeError = (
 } => {
   return Boolean(
     error &&
-    error.type === 'computer-result' &&
-    error.result.type.kind === 'type-error'
+      error.type === 'computer-result' &&
+      error.result.type.kind === 'type-error'
   );
 };
 
