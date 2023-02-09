@@ -152,7 +152,10 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         onBringBack={focusCodeLine}
       >
         {isPortalVisible ? (
-          <ParagraphFormulaEditor formula={children} />
+          <ParagraphFormulaEditor
+            formula={children}
+            varName={<Calculations />}
+          />
         ) : (
           <UICodeLine
             highlight={selected}

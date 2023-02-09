@@ -39,12 +39,18 @@ export const ParagraphFormulaEditor = ({
 
 const pUnitsStyle = css({
   boxSizing: 'border-box',
-  width: '64px',
-  height: '46px',
-  maxHeight: '46px',
+  maxHeight: '42px',
   background: '#F3FEE1',
   border: '1px solid #E5E9F0',
   borderRadius: '6px',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  verticalAlign: 'middle',
+  whiteSpace: 'nowrap',
+  '>span': {
+    height: '100%',
+    padding: '4px 0 4px 6px',
+  },
 });
 
 const pParaEditStyles = css({
@@ -54,20 +60,16 @@ const pParaEditStyles = css({
 });
 const pFormulaEditStyles = css({
   boxSizing: 'border-box',
-  display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
   padding: '8px 12px',
-  maxHeight: '46px',
+  maxHeight: '42px',
   background: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('strongerHighlightColor')}`,
   borderRadius: '6px',
   flex: 'none',
   order: 0,
   flexGrow: 1,
-  '>div': {
-    border: 'unset',
-  },
 });
 const instructionsStyle = css({
   height: '36px',

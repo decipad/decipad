@@ -16,7 +16,6 @@ const keyboardKeyStyles = css({
   display: 'inline',
   boxSizing: 'border-box',
   textAlign: 'center',
-  backgroundColor: cssVar('backgroundColor'),
   cursor: 'pointer',
   padding: 4,
   border: `1px solid ${cssVar('strongerHighlightColor')}`,

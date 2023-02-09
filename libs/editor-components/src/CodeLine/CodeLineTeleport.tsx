@@ -1,9 +1,9 @@
-import { createPortal } from 'react-dom';
-import { PropsWithChildren, useEffect, useRef, useState } from 'react';
-import { noop } from 'lodash';
-import { useWindowListener } from '@decipad/react-utils';
 import { ShadowCalcPortal } from '@decipad/react-contexts';
-import { CodeLinePlaceholder, CodeLineFloat } from '@decipad/ui';
+import { useWindowListener } from '@decipad/react-utils';
+import { CodeLineFloat, CodeLinePlaceholder } from '@decipad/ui';
+import { noop } from 'lodash';
+import { PropsWithChildren, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 const DISMISS_KEYS = ['Escape', 'Enter'];
 

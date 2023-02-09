@@ -73,6 +73,15 @@ export const StructuredInput: PlateComponent = ({
 
   const isPortalVisible = teleport != null && portal != null;
 
+  const units = (
+    <StructuredInputUnits
+      unit={element.unit ?? ''}
+      onChangeUnit={onChangeUnit}
+      onParseUnit={parseUnit}
+      formatUnit={formatUnit}
+    />
+  );
+
   return (
     <DraggableBlock
       element={element}
@@ -87,16 +96,27 @@ export const StructuredInput: PlateComponent = ({
       >
         {isPortalVisible ? (
           <ParagraphFormulaEditor
-            varName={childrenArray[0]}
-            formula={childrenArray[1]}
-            units={
-              <StructuredInputUnits
-                unit={element.unit ?? ''}
-                onChangeUnit={onChangeUnit}
-                onParseUnit={parseUnit}
-                formatUnit={formatUnit}
-              />
+            varName={
+              <VarResultContext.Provider value={lineResult}>
+                <code css={variableNameContainerStyles}>
+                  {childrenArray[0]}
+                </code>
+              </VarResultContext.Provider>
             }
+            formula={
+              <span
+                css={{
+                  '> div': {
+                    justifyContent: 'start',
+                    border: 'unset',
+                    padding: 0,
+                  },
+                }}
+              >
+                {childrenArray[1]}
+              </span>
+            }
+            units={units}
           />
         ) : (
           <StructuredInputLines>
@@ -115,12 +135,7 @@ export const StructuredInput: PlateComponent = ({
                 </code>
               </VarResultContext.Provider>
               {childrenArray[1]}
-              <StructuredInputUnits
-                unit={element.unit ?? ''}
-                onChangeUnit={onChangeUnit}
-                onParseUnit={parseUnit}
-                formatUnit={formatUnit}
-              />
+              {units}
             </div>
           </StructuredInputLines>
         )}
