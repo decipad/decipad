@@ -7,7 +7,8 @@ import {
   brand300,
   brand400,
   brand500,
-  brand600, grey100,
+  brand600,
+  grey100,
   grey200,
   grey300,
   grey400,
@@ -36,7 +37,7 @@ import {
   yellow500,
   yellow600,
   yellow700,
-  yellow800
+  yellow800,
 } from '../color';
 import { cssVar, CssVariables } from '../var';
 
