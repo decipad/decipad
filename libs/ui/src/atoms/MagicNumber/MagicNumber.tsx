@@ -55,7 +55,15 @@ const IntrospectMagicNumber: FC<ResultResultProps> = ({
       ) : (
         // legacy magic numbers catch
         <span>
-          Formula: <pre>{expression}</pre>
+          Formula:{' '}
+          <pre
+            css={css({
+              whiteSpace: 'pre-wrap',
+              wordWrap: 'break-word',
+            })}
+          >
+            {expression}
+          </pre>
         </span>
       )}
     </Tooltip>

@@ -7,9 +7,7 @@ import {
   brand300,
   brand400,
   brand500,
-  brand600,
-  gleb700,
-  grey100,
+  brand600, grey100,
   grey200,
   grey300,
   grey400,
@@ -38,7 +36,7 @@ import {
   yellow500,
   yellow600,
   yellow700,
-  yellow800,
+  yellow800
 } from '../color';
 import { cssVar, CssVariables } from '../var';
 
@@ -139,7 +137,7 @@ export const theme: CssVariables = {
   structuredCalculationVariableColor: yellow400.hex,
   structuredCalculationSimpleColor: brand400.hex,
 
-  magicNumberTextColor: gleb700.hex,
+  magicNumberTextColor: teal600.hex,
 
   tableSelectionBackgroundColor: blue100.hex,
   tableFocusColor: blue300.hex,
