@@ -5,6 +5,7 @@ import {
   keyPress,
   waitForEditorToLoad,
 } from '../utils/page/Editor';
+import { createTable } from '../utils/page/Table';
 
 test.describe('SmartRefs simple case', () => {
   test.describe.configure({ mode: 'serial' });
@@ -37,7 +38,37 @@ test.describe('SmartRefs simple case', () => {
       1
     );
   });
+
 });
+
+test.describe('SmartRefs in low code tables', () => {
+  test.describe.configure({ mode: 'serial' });
+
+  let page: Page;
+
+  test.beforeAll(async ({ browser }) => {
+    page = await browser.newPage();
+    await goToPlayground(page);
+    await waitForEditorToLoad(page);
+  });
+
+  test.afterAll(async () => {
+    await page.close();
+  });
+
+
+  test('replaces low code table column name with smart ref', async () => {
+    await page.keyboard.press('Enter');
+    await createTable(page);
+    await page.keyboard.press('Enter');
+    await createCalculationBlockBelow(page, 'x = Table1.Property1');
+    await page.keyboard.press('Enter');
+    let text = await page.locator('span[data-slate-node="element"]').textContent();
+    expect(text).toBe('Table1.Property1');
+  });
+});
+
+
 
 test.describe('SmartRefs in code tables', () => {
   test.describe.configure({ mode: 'serial' });
