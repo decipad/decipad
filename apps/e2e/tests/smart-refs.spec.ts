@@ -6,6 +6,7 @@ import {
   waitForEditorToLoad,
 } from '../utils/page/Editor';
 import { createTable } from '../utils/page/Table';
+import { cleanText } from '../utils/src';
 
 test.describe('SmartRefs simple case', () => {
   test.describe.configure({ mode: 'serial' });
@@ -64,7 +65,7 @@ test.describe('SmartRefs in low code tables', () => {
     const text = await page
       .locator('span[data-slate-node="element"]')
       .textContent();
-    expect(text).toBe('Table1.Property1');
+    expect(cleanText(text)).toBe('Table1.Property1');
   });
 });
 
