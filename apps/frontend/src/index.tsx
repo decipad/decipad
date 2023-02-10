@@ -1,25 +1,11 @@
-import { lazy, StrictMode, Suspense } from 'react';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { GlobalStyles, LoadingLogo } from '@decipad/ui';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
 import { serviceWorker } from './serviceWorker';
+import AppLoader from './AppLoader';
 
 suppressWarnings();
-
-const AppWithMeta = lazy(
-  () => import(/* webpackChunkName: "app-with-meta" */ './AppWithMeta')
-);
-
-const AppLoader: React.FC = () => {
-  return (
-    <GlobalStyles>
-      <Suspense fallback={<LoadingLogo />}>
-        <AppWithMeta />
-      </Suspense>
-    </GlobalStyles>
-  );
-};
 
 const container = document.getElementById('root');
 if (container) {

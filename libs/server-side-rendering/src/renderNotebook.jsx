@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-pascal-case */
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import prepass from 'react-ssr-prepass';
@@ -14,17 +15,11 @@ import {
 
 import { setupDOMExtensions } from './setupDOMExtensions';
 
-interface RenderNotebookProps {
-  notebookId: string;
-}
-
-export const renderNotebook = async ({
-  notebookId,
-}: RenderNotebookProps): Promise<string> => {
+export const renderNotebook = async ({ notebookId }) => {
   await setupDOMExtensions();
+  global.React = React;
 
   console.log(' renderNotebook', notebookId);
-  const App = await import('@decipad/frontend');
   const ssrExchange = createSsrExchange({ isClient: false });
 
   const client = createClient({
@@ -33,11 +28,15 @@ export const renderNotebook = async ({
     exchanges: [dedupExchange, cacheExchange, ssrExchange, fetchExchange],
   });
 
-  console.log(!!React);
+  console.log(global.Element);
+
+  // eslint-disable-next-line import/no-relative-packages
+  const App = await import('../../../apps/frontend/src/AppLoader');
+  console.log('APP:', App);
 
   const element = (
     <GraphqlProvider value={client}>
-      <App />
+      <App.default />
     </GraphqlProvider>
   );
 

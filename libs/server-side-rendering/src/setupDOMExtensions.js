@@ -20,11 +20,11 @@ export const setupDOMExtensions = async () => {
   });
 
   global.window = window;
-  for (const [key, value] of Object.entries(window)) {
-    if (!excludeWindowKeys.has(key)) {
-      global[key] = value;
-    }
-  }
+  // for (const [key, value] of Object.entries(window)) {
+  //   if (!excludeWindowKeys.has(key)) {
+  //     global[key] = value;
+  //   }
+  // }
 
   // Text{En,De}coder
   if (!global.TextEncoder) {
@@ -117,6 +117,31 @@ export const setupDOMExtensions = async () => {
   });
 
   window.matchMedia = noop;
+
+  Object.defineProperty(window.HTMLCanvasElement.prototype, 'getContext', {
+    configurable: true,
+    enumerable: true,
+    get() {
+      return function () {
+        return {
+          fillText: noop,
+          getImageData: function () {
+            return {
+              data: '',
+            };
+          },
+        };
+      };
+    },
+  });
+
+  global.document = window.document;
+  global.navigator = window.navigator;
+  global.Element = window.Element;
+  global.MutationObserver = window.MutationObserver;
+  global.ResizeObserver = window.ResizeObserver;
+  global.devicePixelRatio = window.devicePixelRatio;
+  global.DOMException = window.DOMException;
 
   setupDone = true;
   console.log('SSR DOM Setup is done');
