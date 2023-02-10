@@ -66,6 +66,7 @@ export const DataViewMenu = ({
       {!readOnly &&
         (menuIsOpen ? null : (
           <button
+            data-testid="add-data-view-column-button"
             aria-roledescription="Add column"
             onClick={() => handleMenuClick()}
             css={[menuButtonStyles, hideOnPrint]}
