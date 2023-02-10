@@ -33,7 +33,7 @@ const highlightStyles = css(resultBubbleStyles, {
   '@media print': {
     color: 'unset',
   },
-})
+});
 
 interface ResultResultProps {
   children?: ReactNode;
