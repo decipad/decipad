@@ -91,6 +91,9 @@
       "@decipad/react-contexts": ["libs/react-contexts/src/index.ts"],
       "@decipad/react-utils": ["libs/react-utils/src/index.ts"],
       "@decipad/routing": ["libs/routing/src/index.ts"],
+      "@decipad/server-side-rendering": [
+        "libs/server-side-rendering/src/index.ts"
+      ],
       "@decipad/services": ["libs/services/src/index.ts"],
       "@decipad/services/authentication": ["libs/services/src/authentication"],
       "@decipad/services/authorization": ["libs/services/src/authorization"],

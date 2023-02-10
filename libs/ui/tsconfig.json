@@ -8,9 +8,6 @@
   "include": ["src", "storybook"],
   "references": [
     {
-      "path": "../dom-test-utils"
-    },
-    {
       "path": "../computer"
     },
     {
@@ -21,9 +18,6 @@
     },
     {
       "path": "../routing"
-    },
-    {
-      "path": "../testutils"
     },
     {
       "path": "../utils"
