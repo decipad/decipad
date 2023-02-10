@@ -3,6 +3,8 @@ import { getUnitByName, knowsUnit, unitUsesPrefixes } from '.';
 import { Unit } from '..';
 
 const abbreviatedPrefixes = {
+  q: 'quecto',
+  r: 'ronto',
   y: 'yocto',
   z: 'zepto',
   a: 'atto',
@@ -23,9 +25,13 @@ const abbreviatedPrefixes = {
   E: 'exa',
   Z: 'zetta',
   Y: 'yotta',
+  R: 'ronna',
+  Q: 'quetta',
 };
 
 const multiplierPrefixToFraction = {
+  quecto: N(1, 1_000_000_000_000_000_000_000_000_000_000), // 1e-30,
+  ronto: N(1, 1_000_000_000_000_000_000_000_000_000), // 1e-27,
   yocto: N(1, 1_000_000_000_000_000_000_000_000), // 1e-24,
   zepto: N(1, 1_000_000_000_000_000_000_000), // 1e-21,
   atto: N(1, 1_000_000_000_000_000_000), // 1e-18,
@@ -46,6 +52,8 @@ const multiplierPrefixToFraction = {
   exa: N(1_000_000_000_000_000_000), // 1e18,
   zetta: N(1_000_000_000_000_000_000_000), // 1e21,
   yotta: N(1_000_000_000_000_000_000_000_000), // 1e24,
+  ronna: N(1_000_000_000_000_000_000_000_000_000), // 1e27,
+  quetta: N(1_000_000_000_000_000_000_000_000_000_000), // 1e30,
 };
 
 const multiplierPrefixes = Object.keys(multiplierPrefixToFraction);
