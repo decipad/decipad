@@ -27,9 +27,14 @@ const abbreviatedPrefixes = {
   Y: 'yotta',
   R: 'ronna',
   Q: 'quetta',
-};
+} as const;
 
-const multiplierPrefixToFraction = {
+type AbbreviatedPrefixes = typeof abbreviatedPrefixes;
+
+type MultiplierPrefixToFraction = {
+  [P in AbbreviatedPrefixes[keyof AbbreviatedPrefixes]]: DeciNumber;
+};
+const multiplierPrefixToFraction: MultiplierPrefixToFraction = {
   quecto: N(1, 1_000_000_000_000_000_000_000_000_000_000n), // 1e-30,
   ronto: N(1, 1_000_000_000_000_000_000_000_000_000n), // 1e-27,
   yocto: N(1, 1_000_000_000_000_000_000_000_000n), // 1e-24,
