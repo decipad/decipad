@@ -33,7 +33,7 @@ const highlightStyles = css(resultBubbleStyles, {
   '@media print': {
     color: 'unset',
   },
-});
+})
 
 interface ResultResultProps {
   children?: ReactNode;
@@ -69,6 +69,7 @@ export const MagicNumber = ({
       onClick={readOnly ? noop : noEffectOnClick}
       css={[wrapperStyles]}
       data-number-id={tempId}
+      id={tempId}
       data-testid="magic-number"
     >
       <span

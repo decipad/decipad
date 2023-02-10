@@ -133,7 +133,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     closeEditor(element.id, focusNumber);
   }, [focusNumber, closeEditor, element.id]);
 
-  const isNameUsed = computer.isInUse$.use(lineId);
   const [aPlaceholder] = useState(placeholderForCalculationLine());
 
   const isPortalVisible = teleport != null && portal != null;
@@ -144,7 +143,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       element={element}
       {...turnIntoProps}
       {...attributes}
-      onDelete={isNameUsed ? 'name-used' : undefined}
+      dependencyId={lineId}
       id={lineId}
       hasPreviousSibling={siblingCodeLines?.hasPrevious}
     >

@@ -90,6 +90,7 @@ export const StructuredInput: PlateComponent = ({
       element={element}
       blockKind="structured"
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
+      dependencyId={element.id}
       isCentered={true}
     >
       <CodeLineTeleport
