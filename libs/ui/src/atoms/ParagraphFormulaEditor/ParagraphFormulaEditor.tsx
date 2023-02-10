@@ -8,17 +8,29 @@ type ParagraphFormulaEditorProps = {
   readonly units?: ReactNode;
   readonly type?: 'formula' | 'input';
   readonly varName?: ReactNode;
+  readonly disabled?: boolean;
 };
 
 export const ParagraphFormulaEditor = ({
   formula,
   varName,
   units,
+  disabled = false,
 }: ParagraphFormulaEditorProps) => {
   return (
     <>
       <div css={pParaEditStyles} data-test-id={'inline-formula-editor'}>
-        <span css={pFormulaEditStyles}>{formula || 'tbd'}</span>
+        <span
+          css={[
+            pFormulaEditStyles,
+            disabled && {
+              backgroundColor: cssVar('strongerHighlightColor'),
+              cursor: 'not-allowed',
+            },
+          ]}
+        >
+          {formula || 'tbd'}
+        </span>
         {units && <span css={pUnitsStyle}>{units}</span>}
       </div>
       <div css={instructionsStyle}>

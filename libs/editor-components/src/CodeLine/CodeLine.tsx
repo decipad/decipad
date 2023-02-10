@@ -18,7 +18,6 @@ import {
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { CodeLine as UICodeLine, ParagraphFormulaEditor } from '@decipad/ui';
-import { css } from '@emotion/react';
 import { findNodePath } from '@udecode/plate';
 import { Formula } from 'libs/ui/src/icons';
 import { codeBlock } from 'libs/ui/src/styles';
@@ -158,8 +157,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           <ParagraphFormulaEditor
             formula={children}
             varName={
-              <div css={pAdvCalcStyles}>
-                <span css={pIconStyles}>
+              <div css={codeBlock.pAdvCalcStyles}>
+                <span css={codeBlock.pIconStyles}>
                   <Formula />
                 </span>
                 <span>Formula</span>
@@ -187,21 +186,3 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     </DraggableBlock>
   );
 };
-
-const pAdvCalcStyles = css(codeBlock.structuredVariableStyles, {
-  padding: '4px 8px',
-  borderRadius: '6px',
-  display: 'flex',
-  alignItems: 'center',
-  width: 'fit-content',
-});
-
-const pIconStyles = css({
-  display: 'inline-flex',
-  verticalAlign: 'text-top',
-  height: '16px',
-  width: '16px',
-  marginRight: '4px',
-  pointerEvents: 'none',
-  userSelect: 'none',
-});

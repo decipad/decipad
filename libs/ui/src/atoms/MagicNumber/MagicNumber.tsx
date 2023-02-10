@@ -42,22 +42,12 @@ interface ResultResultProps {
 }
 
 const IntrospectMagicNumber: FC<ResultResultProps> = ({
-  expression,
   readOnly,
   children,
 }) => {
   return (
     <Tooltip trigger={<span>{children}</span>}>
-      {expression?.startsWith('exprRef_') && !readOnly ? (
-        <p>Click to edit</p>
-      ) : readOnly ? (
-        `Live Result`
-      ) : (
-        // legacy magic numbers catch
-        <span>
-          Formula: <pre>{expression}</pre>
-        </span>
-      )}
+      {readOnly ? 'Live result' : <p>Click to edit</p>}
     </Tooltip>
   );
 };

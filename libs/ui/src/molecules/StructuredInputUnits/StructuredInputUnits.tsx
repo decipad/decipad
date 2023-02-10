@@ -65,7 +65,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           <div
             css={{
               width: '100%',
-              height: '100%',
+              height: '40px',
               borderRadius: '16px',
               display: 'flex',
               padding: '6px 0 6px 4px',

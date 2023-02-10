@@ -3,15 +3,15 @@ import { PropsWithChildren, useEffect, useState } from 'react';
 import { cssVar, mediumShadow } from '../../primitives';
 
 export const CodeLineFloat: React.FC<
-  PropsWithChildren<{ offsetTop: number }>
-> = ({ children, offsetTop }) => {
+  PropsWithChildren<{ offsetTop: number; offsetLeft?: number }>
+> = ({ children, offsetTop, offsetLeft = 0 }) => {
   const [cssAnim, setCssAnim] = useState(appearStyle);
 
   useEffect(() => setCssAnim(css({})), []);
 
   return (
     <div
-      css={[wrapperStyle(offsetTop), cssAnim]}
+      css={[wrapperStyle(offsetTop, offsetLeft), cssAnim]}
       onClick={(ev) => {
         ev.stopPropagation();
       }}
@@ -23,11 +23,11 @@ export const CodeLineFloat: React.FC<
   );
 };
 
-const wrapperStyle = (offsetTop: number) =>
+const wrapperStyle = (offsetTop: number, offsetLeft: number) =>
   css({
     position: 'absolute',
-    left: 0,
-    top: `${offsetTop}px`,
+    left: offsetLeft,
+    top: offsetTop,
     width: '375px',
     zIndex: 10,
     marginTop: '2px',
