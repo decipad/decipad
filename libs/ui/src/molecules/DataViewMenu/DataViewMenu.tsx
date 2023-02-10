@@ -88,6 +88,7 @@ export const DataViewMenu = ({
 
               return (
                 <MenuItem
+                  testid={`data-view-menu-item-${availableColumn.name}`}
                   key={index}
                   onSelect={() =>
                     onInsertColumn(

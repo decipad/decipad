@@ -55,13 +55,13 @@ test.describe('Data views', () => {
   test('selects columns on data view', async () => {
     const addButton = page.getByTestId('add-data-view-column-button');
     await addButton.click();
-    await page.getByRole('menuitem', { name: 'Text Property1' }).click();
+    await page.getByTestId('data-view-menu-item-Property1').click();
 
     await addButton.click();
-    await page.getByRole('menuitem', { name: 'Number Property2' }).click();
+    await page.getByTestId('data-view-menu-item-Property2').click();
 
     await addButton.click();
-    await page.getByRole('menuitem', { name: 'Number Property3' }).click();
+    await page.getByTestId('data-view-menu-item-Property3').click();
   });
 
   test('data view configuration', async () => {
