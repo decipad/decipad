@@ -5,7 +5,7 @@ import {
   shortAnimationDurationMs as defaultDuration,
 } from '../primitives';
 
-const supportsAnimation = 'IntersectionObserver' in global;
+const supportsAnimation = process.browser && 'IntersectionObserver' in global;
 
 /**
  * AutoAnimate hook for adding dead-simple transitions and animations to react.

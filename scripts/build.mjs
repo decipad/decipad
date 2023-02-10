@@ -73,6 +73,7 @@ async function esBuildOptions(env) {
     bundle: true,
     entryPoints: await globby([
       'libs/lambdas/src/http/*/index.ts',
+      'libs/lambdas/src/http/get-n-000notebookid/index.tsx',
       'libs/lambdas/src/http/*/index.js',
       'libs/lambdas/src/queues/*/index.ts',
       'libs/lambdas/src/ws/*/index.ts',
@@ -80,7 +81,7 @@ async function esBuildOptions(env) {
     target: 'node16',
     platform: 'node',
     format: 'cjs',
-    external: ['aws-sdk', 'sharp', '@vue/compiler-sfc'],
+    external: ['aws-sdk', 'sharp', 'canvas', 'jsdom', '@vue/compiler-sfc'],
     legalComments: 'none',
     sourcemap: true,
     outdir: 'apps/backend/src',
@@ -88,6 +89,12 @@ async function esBuildOptions(env) {
     define: envVarDefines(env),
     minify: !process.env.DEBUG && !!process.env.MINIFY,
     watch,
+    loader: {
+      '.woff': 'file',
+      '.woff2': 'file',
+      '.svg': 'file',
+      '.png': 'file',
+    },
   };
 }
 

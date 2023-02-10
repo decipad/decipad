@@ -39,3 +39,5 @@ if (container) {
 reportWebVitals();
 
 serviceWorker();
+
+export default AppLoader;

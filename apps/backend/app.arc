@@ -40,6 +40,8 @@ get /api/ws
 get /api/import/url
 get /api/clear
 
+get /n/:notebookid
+
 @static
 folder public
 

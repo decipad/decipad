@@ -138,7 +138,7 @@ export function monitor() {
 
 export function app() {
   return {
-    urlBase: env('DECI_APP_URL_BASE'),
+    urlBase: `${env('DECI_APP_URL_BASE')}/graphql`,
     apiPathBase: `/api`,
     limits: {
       maxAttachmentSize: Number(env('DECI_MAX_ATTACHMENT_SIZE')),
