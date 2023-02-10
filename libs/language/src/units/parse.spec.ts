@@ -10,43 +10,43 @@ describe('parses units', () => {
   it('parses multiplier prefixes in unknown quantities', () => {
     expect(parseUnit('yoctobananas')).toMatchObject(
       u('bananas', {
-        multiplier: N(1, 1_000_000_000_000_000_000_000_000),
+        multiplier: N(1, 1_000_000_000_000_000_000_000_000n),
         known: false,
       })
     );
     expect(parseUnit('zeptobananas')).toMatchObject(
       u('bananas', {
-        multiplier: N(1, 1_000_000_000_000_000_000_000),
+        multiplier: N(1, 1_000_000_000_000_000_000_000n),
         known: false,
       })
     );
     expect(parseUnit('attobananas')).toMatchObject(
       u('bananas', {
-        multiplier: N(1, 1_000_000_000_000_000_000),
+        multiplier: N(1, 1_000_000_000_000_000_000n),
         known: false,
       })
     );
     expect(parseUnit('femtobananas')).toMatchObject(
       u('bananas', {
-        multiplier: N(1, 1_000_000_000_000_000),
+        multiplier: N(1, 1_000_000_000_000_000n),
         known: false,
       })
     );
     expect(parseUnit('picobananas')).toMatchObject(
       u('bananas', {
-        multiplier: N(1, 1_000_000_000_000),
+        multiplier: N(1, 1_000_000_000_000n),
         known: false,
       })
     );
     expect(parseUnit('microbananas')).toMatchObject(
       u('bananas', {
-        multiplier: N(1, 1_000_000),
+        multiplier: N(1, 1_000_000n),
         known: false,
       })
     );
     expect(parseUnit('millibananas')).toMatchObject(
       u('bananas', {
-        multiplier: N(1, 1_000),
+        multiplier: N(1, 1_000n),
         known: false,
       })
     );
@@ -78,29 +78,29 @@ describe('parses units', () => {
       u('bananas', { multiplier: N(1000), known: false })
     );
     expect(parseUnit('megabananas')).toMatchObject(
-      u('bananas', { multiplier: N(1_000_000), known: false })
+      u('bananas', { multiplier: N(1_000_000n), known: false })
     );
     expect(parseUnit('gigabananas')).toMatchObject(
-      u('bananas', { multiplier: N(1_000_000_000), known: false })
+      u('bananas', { multiplier: N(1_000_000_000n), known: false })
     );
     expect(parseUnit('terabananas')).toMatchObject(
-      u('bananas', { multiplier: N(1_000_000_000_000), known: false })
+      u('bananas', { multiplier: N(1_000_000_000_000n), known: false })
     );
     expect(parseUnit('petabananas')).toMatchObject(
-      u('bananas', { multiplier: N(1_000_000_000_000_000), known: false })
+      u('bananas', { multiplier: N(1_000_000_000_000_000n), known: false })
     );
     expect(parseUnit('exabananas')).toMatchObject(
-      u('bananas', { multiplier: N(1_000_000_000_000_000_000), known: false })
+      u('bananas', { multiplier: N(1_000_000_000_000_000_000n), known: false })
     );
     expect(parseUnit('zettabananas')).toMatchObject(
       u('bananas', {
-        multiplier: N(1_000_000_000_000_000_000_000),
+        multiplier: N(1_000_000_000_000_000_000_000n),
         known: false,
       })
     );
     expect(parseUnit('yottabananas')).toMatchObject(
       u('bananas', {
-        multiplier: N(1_000_000_000_000_000_000_000_000),
+        multiplier: N(1_000_000_000_000_000_000_000_000n),
         known: false,
       })
     );
