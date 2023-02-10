@@ -50,7 +50,6 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
     <div
       css={{
         minWidth: '64px',
-        padding: '6px',
         display: 'flex',
         alignItems: 'center',
         borderRight: `1px solid ${cssVar('borderColor')}`,
@@ -69,8 +68,8 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
               height: '100%',
               borderRadius: '16px',
               display: 'flex',
-              padding: '4px',
-              justifyContent: 'space-between',
+              padding: '6px 0 6px 4px',
+              justifyContent: 'flex-end',
               alignItems: 'center',
               cursor: 'pointer',
             }}

@@ -6,6 +6,7 @@ import {
   brand200,
   brand300,
   brand400,
+  brand50,
   brand500,
   brand600,
   gleb700,
@@ -49,6 +50,8 @@ export const theme: CssVariables = {
   toastWarning: yellow600.hex,
 
   cellDateSelected: brand300.hex,
+
+  formulaUnitBackground: brand50.hex,
 
   errorColor: red500.hex,
 

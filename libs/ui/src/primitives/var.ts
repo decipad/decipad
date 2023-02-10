@@ -151,6 +151,11 @@ export interface CssVariables {
   // Change text color
   //
   readonly currentTextColor: Property.Color;
+
+  //
+  // Formula Editor
+  //
+  readonly formulaUnitBackground: Property.Color;
 }
 
 const defaults: CssVariables = lightTheme;
