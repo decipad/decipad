@@ -26183,10 +26183,10 @@ react-universal-interface@^0.6.2:
   resolved "https://registry.yarnpkg.com/react-universal-interface/-/react-universal-interface-0.6.2.tgz#5e8d438a01729a4dbbcbeeceb0b86be146fe2b3b"
   integrity sha512-dg8yXdcQmvgR13RIlZbTRQOoUrDciFVoSBZILwjE2LFISxZZ8loVJKAkuzswl5js8BHda79bIb2b84ehU8IjXw==
 
-react-use-intercom@^3.0.0:
-  version "3.0.2"
-  resolved "https://registry.yarnpkg.com/react-use-intercom/-/react-use-intercom-3.0.2.tgz#55ffb76ea63ca59b800c8c21ea0442e78b29cf9c"
-  integrity sha512-1zp97bK3Hx9W6NJZS2wO6gA+eGlWZf1J+nj8+P22a8ORsnWiUYpZ12Kzco8vv9Qn+0Gbb6eX9lkkrLXf5noXyg==
+react-use-intercom@^4.0.0:
+  version "4.0.0"
+  resolved "https://registry.yarnpkg.com/react-use-intercom/-/react-use-intercom-4.0.0.tgz#b2d16d1ccfee914ade8edaf7c2563a9c95d0de1d"
+  integrity sha512-JTMRQ2BiMt8HfHzcW9uoU8gMHXKvz4tsRt+SkeFR0/tm+gWpUF1kMEQJKA1BfTXb2AgFA1pINwmAbuDa5efmYw==
 
 react-use@^17.3.2:
   version "17.4.0"
