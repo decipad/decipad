@@ -995,6 +995,16 @@
               ],
               "type": "table-var-name",
               "id": "bi4l-GjITVj1T5465oWWq"
+            },
+            {
+              "children": [
+                {
+                  "text": " Column5 * 10"
+                }
+              ],
+              "id": "MJ5IrxKydDa7mtZtasGOv",
+              "type": "table-column-formula",
+              "columnId": "0m2gN-9JtZM2d72NsLSdw"
             }
           ],
           "type": "table-caption",
@@ -1063,6 +1073,18 @@
                 "kind": "number",
                 "unit": null
               }
+            },
+            {
+              "children": [
+                {
+                  "text": "Property6"
+                }
+              ],
+              "id": "0m2gN-9JtZM2d72NsLSdw",
+              "type": "th",
+              "cellType": {
+                "kind": "table-formula"
+              }
             }
           ],
           "type": "tr",
@@ -1120,6 +1142,15 @@
               "cellType": {
                 "kind": "string"
               }
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "ekMnIWp_1qN7vVJl61tby",
+              "type": "td"
             }
           ],
           "type": "tr",
@@ -1177,6 +1208,15 @@
               "cellType": {
                 "kind": "string"
               }
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "KV_OKgaGfgyj_nkxIMdzc",
+              "type": "td"
             }
           ],
           "type": "tr",
@@ -1234,6 +1274,15 @@
               "cellType": {
                 "kind": "string"
               }
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "9UtPA2I_k5yivnwuYDJFf",
+              "type": "td"
             }
           ],
           "type": "tr",
@@ -1284,6 +1333,15 @@
                 }
               ],
               "id": "YvPLiXPFKGfKIiuCv3MRf",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "99oXBTWdj_V4hT4PBbNpc",
               "type": "td"
             }
           ],
@@ -1336,6 +1394,15 @@
               ],
               "id": "tYkgMBd0CRNt0dZD6a72N",
               "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "PVVNp8CvpnLxY8ns6je4A",
+              "type": "td"
             }
           ],
           "id": "9m9sVe0Idv1pBOFTC0CiA",
@@ -1386,6 +1453,15 @@
                 }
               ],
               "id": "P3i3nWUGQyoSyh2GR-XzF",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "i-Z7MlKlolG13ujFhbDe2",
               "type": "td"
             }
           ],
@@ -1438,6 +1514,15 @@
               ],
               "id": "KVZ2wyRLXmrkwNzAWIk3i",
               "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "ae6fda8s0bYHNtgv-LsU6",
+              "type": "td"
             }
           ],
           "id": "S7I42woX7-6UzeE1kHo0r",
@@ -1488,6 +1573,15 @@
                 }
               ],
               "id": "fTKlyhZdNwAcD0vEFiynn",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "Zrc-_XblR1V7YhXgzYzW-",
               "type": "td"
             }
           ],
@@ -1540,6 +1634,15 @@
               ],
               "id": "3bzueA_70jhi_-S6Gvlj_",
               "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "gtItgVzAd-AMKzFZhhvFq",
+              "type": "td"
             }
           ],
           "id": "anwRpNIx-HkVxWxBIwn6z",
@@ -1591,6 +1694,15 @@
               ],
               "id": "VFVLJjGNQJbuTnhGwrUim",
               "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "Q1CjPb-K-CunFZNOmwvDo",
+              "type": "td"
             }
           ],
           "id": "3retXN5zf6t6EyRUNUj-r",
@@ -1599,7 +1711,68 @@
       ],
       "type": "table",
       "color": "Perfume",
-      "id": "xXsaBPgqRXdE1DCd6r5qE"
+      "id": "xXsaBPgqRXdE1DCd6r5qE",
+      "hideFormulas": false
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Data view for Table2"
+                }
+              ],
+              "id": "RO5Am0I5ywMqDW-IoN4sC",
+              "type": "data-view-name"
+            }
+          ],
+          "id": "1IVfy934VlbgZAsQuohdc",
+          "type": "data-view-caption"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "bee--QafD9tCRAacO2xTY",
+              "type": "data-view-th",
+              "cellType": {
+                "kind": "date",
+                "date": "month"
+              },
+              "name": "djgmohMbnxbQnwgKgq-ev"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "sQJYLYNM3_IMHxTDDWrBJ",
+              "type": "data-view-th",
+              "cellType": {
+                "kind": "number",
+                "unit": null
+              },
+              "name": "MJ5IrxKydDa7mtZtasGOv",
+              "aggregation": "Sum"
+            }
+          ],
+          "id": "9XkyL7oAAqvwxWPMOegwF",
+          "type": "data-view-tr"
+        }
+      ],
+      "id": "rJ9EpfmCTvkXfCOR59bBQ",
+      "type": "data-view",
+      "expandedGroups": [
+        "25e37b5ac63a7ecbac6e0f2d53756972b353986e333493ef08b295a2563d64c0"
+      ],
+      "varName": "xXsaBPgqRXdE1DCd6r5qE"
     },
     {
       "children": [
@@ -1614,7 +1787,8 @@
           ],
           "id": "TZKJ-9lcWNjx4XPGTt-F4",
           "type": "smart-ref",
-          "blockId": "xXsaBPgqRXdE1DCd6r5qE"
+          "blockId": "xXsaBPgqRXdE1DCd6r5qE",
+          "lastSeenVariableName": "Table2"
         },
         {
           "text": ""
@@ -1636,7 +1810,8 @@
           ],
           "id": "dCHJ-IPYmv3MuvK79LODy",
           "type": "smart-ref",
-          "blockId": "g92Vy36vArwOwDp6LXnFo"
+          "blockId": "g92Vy36vArwOwDp6LXnFo",
+          "lastSeenVariableName": "🔥"
         },
         {
           "text": ""
@@ -1658,7 +1833,8 @@
           ],
           "id": "Cj-lkawdsyQ2BS5hr78f_",
           "type": "smart-ref",
-          "blockId": "lGrDooXmfNEIZcbGLb26v"
+          "blockId": "lGrDooXmfNEIZcbGLb26v",
+          "lastSeenVariableName": "Table3"
         },
         {
           "text": ""
@@ -2210,23 +2386,23 @@
     {
       "children": [
         {
-          "varName": "Positions",
           "children": [
             {
               "text": ""
             }
           ],
+          "varName": "Positions",
           "id": "UDshOVUEjKlRNSMg_7Z1l",
           "blockId": "raa5P2mcs31Gucz53wPyC",
           "type": "display"
         },
         {
-          "varName": "variable2",
           "children": [
             {
               "text": ""
             }
           ],
+          "varName": "variable2",
           "id": "rROdjvSDEgws60WiOHuiq",
           "blockId": "yefTkLRP9UcbATNZBZGPJ",
           "type": "display"
