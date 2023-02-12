@@ -60,6 +60,9 @@ const Notebook: FC = () => {
     publishNotebook,
     unpublishNotebook,
     inviteEditorByEmail,
+    removeEditorById,
+    getAttachmentForm,
+    onAttached,
   } = useNotebookStateAndActions({
     notebookId,
     editor,
@@ -149,6 +152,8 @@ const Notebook: FC = () => {
                 onDocsync={setDocsync}
                 checklistState={checklistState}
                 onChecklistStateChange={handleChecklistStateChange}
+                getAttachmentForm={getAttachmentForm}
+                onAttached={onAttached}
               />
             </Frame>
           }
@@ -183,6 +188,7 @@ const Notebook: FC = () => {
                 publishNotebook={publishNotebookWithMetrics}
                 unpublishNotebook={unpublishNotebook}
                 inviteEditorByEmail={inviteEditorByEmail}
+                removeEditorById={removeEditorById}
               />
             </Frame>
           }

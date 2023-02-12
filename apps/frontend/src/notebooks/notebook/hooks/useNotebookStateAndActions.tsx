@@ -11,6 +11,7 @@ import { DocSyncEditor, SyncSource } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { ClientEventsContext } from '@decipad/client-events';
+import { getDefined } from '@decipad/utils';
 import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
 import {
   GetNotebookByIdQuery,
@@ -18,11 +19,16 @@ import {
   useGetNotebookByIdQuery,
   useSetNotebookPublicMutation,
   useUpdateNotebookIconMutation,
+  useAttachFileToNotebookMutation,
+  useGetCreateAttachmentFormMutation,
   useSharePadWithEmailMutation,
 } from '../../../graphql';
 import { useDuplicateNotebook } from './useDuplicateNotebook';
 import EditorIcon from '../EditorIcon';
-import { PermissionType } from '../../../graphql/generated';
+import {
+  PermissionType,
+  useUnsharePadWithUserMutation,
+} from '../../../graphql/generated';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
@@ -60,6 +66,9 @@ interface UseNotebookStateAndActionsResult {
   publishNotebook: () => void;
   unpublishNotebook: () => void;
   inviteEditorByEmail: (email: string) => Promise<void>;
+  removeEditorById: (id: string) => Promise<void>;
+  getAttachmentForm: (file: File) => Promise<[URL, FormData, string]>;
+  onAttached: (handle: string) => Promise<{ url: URL }>;
 }
 
 const SNAPSHOT_NAME = 'Published 1';
@@ -101,9 +110,45 @@ export const useNotebookStateAndActions = ({
   const [, remoteUpdateNotebookIcon] = useUpdateNotebookIconMutation();
   const [, remoteUpdateNotebookIsPublic] = useSetNotebookPublicMutation();
   const [, shareNotebookWithEmail] = useSharePadWithEmailMutation();
+  const [, unsharePadWithUser] = useUnsharePadWithUserMutation();
 
   const [, createOrUpdateSnapshot] =
     useCreateOrUpdateNotebookSnapshotMutation();
+
+  // ------- attachments -------
+  const [, getCreateAttachmentForm] = useGetCreateAttachmentFormMutation();
+  const getAttachmentForm = useCallback(
+    async (file: File): Promise<[URL, FormData, string]> => {
+      const result = await getCreateAttachmentForm({
+        notebookId,
+        fileName: file.name,
+        fileType: file.type,
+      });
+
+      const form = getDefined(result.data?.getCreateAttachmentForm);
+      const url = new URL(form.url);
+      const formData = new FormData();
+      for (const { key, value } of form.fields) {
+        formData.set(key, value);
+      }
+      return [url, formData, form.handle];
+    },
+    [getCreateAttachmentForm, notebookId]
+  );
+  const [, attachFileToNotebook] = useAttachFileToNotebookMutation();
+  const onAttached = useCallback(
+    async (handle: string) => {
+      const resp = await attachFileToNotebook({ handle });
+      if (resp.error) {
+        throw new Error(resp.error.message);
+      }
+      const url = new URL(getDefined(resp.data?.attachFileToPad?.url));
+      return {
+        url,
+      };
+    },
+    [attachFileToNotebook]
+  );
 
   // ------- analytics -------
   const event = useContext(ClientEventsContext);
@@ -297,6 +342,18 @@ export const useNotebookStateAndActions = ({
     [notebookId, shareNotebookWithEmail]
   );
 
+  const removeEditorById = useCallback(
+    (userId: string): Promise<void> => {
+      // TODO: return a correct type instead of void
+      // @ts-ignore
+      return unsharePadWithUser({
+        userId,
+        padId: notebookId,
+      });
+    },
+    [notebookId, unsharePadWithUser]
+  );
+
   return {
     error,
     notebook,
@@ -320,5 +377,8 @@ export const useNotebookStateAndActions = ({
     publishNotebook,
     unpublishNotebook,
     inviteEditorByEmail,
+    removeEditorById,
+    getAttachmentForm,
+    onAttached,
   };
 };

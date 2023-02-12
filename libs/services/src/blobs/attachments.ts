@@ -2,7 +2,8 @@ import { CreateAttachmentFormResult } from '@decipad/backendtypes';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import S3 from 'aws-sdk/clients/s3';
 import { nanoid } from 'nanoid';
-import { s3 as s3Config, app as appConfig } from '@decipad/config';
+import { s3 as s3Config, app as getAppConfig } from '@decipad/config';
+import { URL } from 'url';
 
 const { buckets, ...config } = s3Config();
 const options = {
@@ -16,13 +17,32 @@ const options = {
 const Bucket = buckets.attachments;
 const s3 = new S3(options);
 
+const fixURL = (urlString: string): string => {
+  const url = new URL(urlString);
+  if (url.hostname.endsWith('amazonaws.com') && url.protocol === 'http:') {
+    url.protocol = 'https';
+  }
+  return url.toString();
+};
+
 const {
   limits: {
     maxAttachmentSize,
     maxAttachmentUploadTokenExpirationSeconds,
     maxAttachmentDownloadTokenExpirationSeconds,
   },
-} = appConfig();
+} = getAppConfig();
+
+export const attachmentFilePath = (
+  padId: string,
+  fileName: string,
+  attachmentId: string
+): string => `pads/${padId}/${fileName}/${attachmentId}`;
+
+export const attachmentUrl = (padId: string, attachmentId: string): string => {
+  const appConfig = getAppConfig();
+  return `${appConfig.urlBase}${appConfig.apiPathBase}/pads/${padId}/attachments/${attachmentId}`;
+};
 
 export async function getCreateAttachmentForm(
   padId: string,
@@ -30,7 +50,7 @@ export async function getCreateAttachmentForm(
   fileType: string
 ): Promise<CreateAttachmentFormResult> {
   return new Promise((resolve, reject) => {
-    const key = `pads/${padId}/${fileName}/${nanoid()}`;
+    const key = attachmentFilePath(padId, fileName, nanoid());
     try {
       s3.createPresignedPost(
         {
@@ -42,12 +62,13 @@ export async function getCreateAttachmentForm(
           Expires: maxAttachmentUploadTokenExpirationSeconds,
           Conditions: [['content-length-range', 0, maxAttachmentSize]],
         },
-        (err, data) => {
+        (err, { url, ...data }) => {
           if (err) {
             reject(err);
           } else {
             resolve({
               ...data,
+              url: fixURL(url),
               fileName: key,
               fileType,
             });
@@ -90,11 +111,13 @@ export async function getURL(fileName: string): Promise<string> {
   if (fileName.startsWith('/')) {
     fileName = fileName.substring(1);
   }
-  return s3.getSignedUrlPromise('getObject', {
-    Bucket,
-    Key: fileName,
-    Expires: maxAttachmentDownloadTokenExpirationSeconds,
-  });
+  return s3
+    .getSignedUrlPromise('getObject', {
+      Bucket,
+      Key: fileName,
+      Expires: maxAttachmentDownloadTokenExpirationSeconds,
+    })
+    .then(fixURL);
 }
 
 export async function remove(fileName: string) {
