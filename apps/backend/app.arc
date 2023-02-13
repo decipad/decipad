@@ -390,5 +390,5 @@ custom-domain
 
 @aws
 region eu-west-2
-timeout 30
+timeout 60
 runtime nodejs16.x
