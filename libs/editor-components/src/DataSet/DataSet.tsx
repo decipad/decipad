@@ -144,11 +144,7 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
                 {element.source && <>{tableColumns.length} Columns</>}
               </span>
             </div>
-            {childrenArray.slice(1).map((c) => (
-              <div css={childStyles} key={nanoid()}>
-                {c}
-              </div>
-            ))}
+            {childrenArray.slice(1)}
             <div contentEditable={false} css={{ marginTop: '4px' }}>
               <Button type="secondary" onClick={addMapping}>
                 + Add Mapping
@@ -195,10 +191,5 @@ const topRowStyles = css({
 const contentStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  width: '100%',
-});
-
-const childStyles = css({
-  display: 'flex',
   width: '100%',
 });
