@@ -110,6 +110,8 @@ export const WorkspaceNavigation = ({
   const location = useLocation();
   const clientEvent = useContext(ClientEventsContext);
 
+  const isSharedSectionEnabled = isFlagEnabled('SHARE_PAD_WITH_EMAIL');
+
   return (
     <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
       <NavigationList key={'workspace-nav-0'}>
@@ -286,16 +288,18 @@ export const WorkspaceNavigation = ({
           ]
         : null}
 
-      <NavigationList key={'workspace-nav-S'}>
-        <NavigationItem
-          key={'folder-0'}
-          href={activeWorkspaceRoute.shared({}).$}
-          isActive={isSharedPage}
-          icon={<People />}
-        >
-          <span css={itemTextStyles}>Shared with me</span>
-        </NavigationItem>
-      </NavigationList>
+      {isSharedSectionEnabled && (
+        <NavigationList key={'workspace-nav-S'}>
+          <NavigationItem
+            key={'folder-0'}
+            href={activeWorkspaceRoute.shared({}).$}
+            isActive={isSharedPage}
+            icon={<People />}
+          >
+            <span css={itemTextStyles}>Shared with me</span>
+          </NavigationItem>
+        </NavigationList>
+      )}
 
       <NavigationList key={'workspace-nav-01'}>
         <NavigationItem
