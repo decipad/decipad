@@ -22,10 +22,8 @@ const fetchBackupSnapshots = async (
   return backupSnapshots;
 };
 
-const byCreationDateReversed = (
-  a: DocSyncSnapshotRecord,
-  b: DocSyncSnapshotRecord
-) => (b.createdAt ?? 0) - (a.createdAt ?? 0);
+const byCreationDate = (a: DocSyncSnapshotRecord, b: DocSyncSnapshotRecord) =>
+  (a.createdAt ?? 0) - (b.createdAt ?? 0);
 
 const snapshotsNeedingRemoval = async (
   notebookId: string
@@ -36,7 +34,7 @@ const snapshotsNeedingRemoval = async (
   }
 
   return [...allBackupSnapshots]
-    .sort(byCreationDateReversed)
+    .sort(byCreationDate)
     .slice(0, allBackupSnapshots.length - MAX_BACKUPS_PER_NOTEBOOK)
     .map((s) => s.id);
 };

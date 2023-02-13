@@ -47,7 +47,7 @@ const snapshotFromDbSnapshot = async (
   return {
     name: snapshot.snapshotName,
     data: Buffer.from(
-      JSON.stringify(toSlateDoc(doc.getArray()), serialize),
+      JSON.stringify({ children: toSlateDoc(doc.getArray()) }, serialize, '\t'),
       'utf-8'
     ),
   };
@@ -67,7 +67,7 @@ const exportPadBackups = async (notebookId: string): Promise<string> => {
     if (!s) {
       continue;
     }
-    zip.addFile(s.name, s.data);
+    zip.addFile(`${s.name}.json`, s.data);
   }
   return zip.toBuffer().toString('base64');
 };
