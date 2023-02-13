@@ -35,10 +35,10 @@ Percentages work natively with any operation.
 
 
 ### Define percentages on a column
-**To define a column with percentages**, change the column type and specify `%` on its custom field.
+**To define a column with percentages**, change the column type and specify `%` in its custom field.
 ![Percentages](./img/Percentages8.png)
 
-On this example, we are using the column **Amount** to specify the **Budget** as a percentage.
+On this example, we are using the column `Amount` to specify the `Budget` as a percentage.
 
 
 ### Calculate the percentage for each item in a column
@@ -46,4 +46,4 @@ On this example, we are using the column **Amount** to specify the **Budget** as
 
 ![Percentages](./img/Percentages7.png)
 
-On this example, we are using the column **Percent** to check the percentage of each **Expense**.
+On this example, we are using the column `Percent` to check the percentage of each `Expense`.
