@@ -93,9 +93,9 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
       : '----';
 
   return (
-    <DraggableBlock element={element} blockKind="structured" {...attributes}>
+    <DraggableBlock element={element} blockKind="structured">
       <StructuredInputLines>
-        <div css={parentStyles}>
+        <div css={parentStyles} {...attributes}>
           <VarResultContext.Provider value={lineResult}>
             <div css={nameStyles}>{childrenArray[0]}</div>
           </VarResultContext.Provider>
