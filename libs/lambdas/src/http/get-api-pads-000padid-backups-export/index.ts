@@ -63,7 +63,7 @@ const snapshotFromDbSnapshot = async (
 
 const exportPadBackups = async (notebookId: string): Promise<string> => {
   const data = await tables();
-  const snapshots: Snapshot[] = [];
+  const zip = new Zip();
   for await (const snapshot of allPages(data.docsyncsnapshots, {
     IndexName: 'byDocsyncId',
     KeyConditionExpression: 'docsync_id = :docsync_id',
@@ -71,15 +71,13 @@ const exportPadBackups = async (notebookId: string): Promise<string> => {
       ':docsync_id': notebookId,
     },
   })) {
-    if (!snapshot) {
+    const s = snapshot && (await snapshotFromDbSnapshot(snapshot));
+    if (!s) {
       continue;
     }
-    const s = await snapshotFromDbSnapshot(snapshot);
-    if (s) {
-      snapshots.push(s);
-    }
+    zip.addFile(s.name, s.data);
   }
-  return zipSnapshots(snapshots);
+  return zip.toBuffer().toString('base64');
 };
 
 export const handler = handle(async (event) => {
