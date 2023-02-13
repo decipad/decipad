@@ -1,11 +1,13 @@
 import { format } from 'date-fns';
 import tables from '@decipad/tables';
-import { snapshot } from '@decipad/services/notebooks';
+import {
+  snapshot,
+  snapshotFilePath,
+  storeSnapshotDataAsFile,
+} from '@decipad/services/notebooks';
 import { nanoid } from 'nanoid';
 import { DocSyncSnapshotRecord } from '@decipad/backendtypes';
-import timestamp from '../../graphqlserver/src/utils/timestamp';
-import { storeFileData } from '../../graphqlserver/src/pads/fileDataStore';
-import { snapshotFilePath } from '../../graphqlserver/src/pads/snapshotFilePath';
+import { timestamp } from '@decipad/services/utils';
 
 const MAX_DATA_SIZE_BYTES = 100_000;
 
@@ -47,7 +49,8 @@ const backup = async (snapshotName: string, notebookId: string) => {
 
   if (data.length > MAX_DATA_SIZE_BYTES) {
     const path = snapshotFilePath(notebookId, snapshotName);
-    await storeFileData(path, data);
+    await storeSnapshotDataAsFile(path, data);
+
     newSnapshot.data_file_path = path;
   } else {
     newSnapshot.data = data.toString('base64');
