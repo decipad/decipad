@@ -16,6 +16,7 @@ import {
   FC,
   lazy,
   useCallback,
+  useEffect,
   useMemo,
   useState,
 } from 'react';
@@ -107,7 +108,9 @@ const Workspace: FC = () => {
   const [name, setName] = useState(user?.self?.name || '');
   const [username, setUsername] = useState(user?.self?.username || '');
   const [description, setDescription] = useState(user?.self?.description || '');
-  const [result] = useGetWorkspacesQuery();
+  const [result, refetch] = useGetWorkspacesQuery({
+    requestPolicy: 'network-only',
+  });
 
   const createNotebook = useCreateNotebookMutation()[1];
   const deleteNotebook = useUpdateNotebookArchiveMutation()[1]; // soft delete
@@ -162,6 +165,12 @@ const Workspace: FC = () => {
   const filterNotebooks = useMemo(() => {
     return filterPads({ page: pageInfo.type });
   }, [pageInfo]);
+
+  useEffect(() => {
+    if (!isSharedPage) return;
+
+    refetch();
+  }, [refetch, isSharedPage]);
 
   const allSectionNotebooks = useMemo(
     () =>
