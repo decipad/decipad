@@ -7,10 +7,8 @@ draft: true
 Percentages work with calculation, tables and widgets.
 
 ## Define any number as a percentage
-Define percentages by adding `%` to a number anywhere. 
+Use the `%` symbol with any number to tell Decipad that number is a percentage.
 ![Percentages](./img/Percentages6.png)
-
-For example, if you type **10%**, Decipad will work with that number as a percentage. 
 
 ## Turn a calculation result into a percentage
 Transform any result into a percentage using **in %**
@@ -22,7 +20,7 @@ On this example, we are checking how much of the budget was spent and getting th
 ## Use Percentages on Calculations
 Percentages work natively with any operation.
 
-**Apply percentages** with multiplication. **10%** of **5** is **0.5**.
+**Apply a percentage** with multiplication. **10%** of **5** is **0.5**.
 ![Percentages](./img/Percentages1.png)
 
 **Add a percentage** with addition. Increasing **5**, **10%** is **5.5**.
@@ -31,13 +29,13 @@ Percentages work natively with any operation.
 **Subtract a percentage** with subtraction. Reducing **5**, **10%** is **4.5**.
 ![Percentages](./img/Percentages3.png)
 
-**Combining percentages** with addition or subtraction.
+**Combine percentages** with addition or subtraction.
 
 ![Percentages](./img/Percentages4.png)
 
 
 ### Define percentages on a column
-**To define a column with percentages**, change the column type and define and type **%** on the custom field.
+**To define a column with percentages**, change the column type and specify `%` on its custom field.
 ![Percentages](./img/Percentages8.png)
 
 On this example, we are using the column **Amount** to specify the **Budget** as a percentage.
