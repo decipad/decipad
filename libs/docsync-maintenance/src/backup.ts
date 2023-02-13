@@ -37,6 +37,7 @@ const backup = async (snapshotName: string, notebookId: string) => {
 
   const newSnapshot: DocSyncSnapshotRecord = {
     id: nanoid(),
+    isBackup: true,
     createdAt: timestamp(),
     updatedAt: timestamp(),
     docsync_id: notebookId,

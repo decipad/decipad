@@ -31,14 +31,6 @@ interface Snapshot {
   data: Buffer;
 }
 
-const zipSnapshots = (snapshots: Snapshot[]): string => {
-  const zip = new Zip();
-  for (const snapshot of snapshots) {
-    zip.addFile(snapshot.name, snapshot.data);
-  }
-  return zip.toBuffer().toString('base64');
-};
-
 const snapshotFromDbSnapshot = async (
   snapshot: DocSyncSnapshotRecord
 ): Promise<Snapshot | undefined> => {
