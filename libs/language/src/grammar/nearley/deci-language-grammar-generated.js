@@ -1556,8 +1556,41 @@ let ParserRules = [
     symbols: ['matchDefSep$subexpression$1'],
     postprocess: id,
   },
+  {
+    name: 'assumingExp',
+    symbols: ['identifier', '_', { literal: 'assuming' }, '_', 'assumptions'],
+    postprocess: (d) => {
+      return addArrayLoc(
+        {
+          type: 'directive',
+          args: ['assuming', d[0].name, ...d[4]],
+        },
+        d
+      );
+    },
+  },
+  { name: 'assumptions', symbols: ['assumption'], postprocess: (d) => [d[0]] },
+  {
+    name: 'assumptions',
+    symbols: ['assumptions', '_', { literal: ',' }, '_', 'assumption'],
+    postprocess: (d) => d[0].concat([d[4]]),
+  },
+  {
+    name: 'assumption',
+    symbols: ['identifier', '_', { literal: '=' }, '_', 'expression'],
+    postprocess: (d) => {
+      return addArrayLoc(
+        {
+          type: 'directive',
+          args: ['assumption', d[0].name, d[4]],
+        },
+        d
+      );
+    },
+  },
   { name: 'expression', symbols: ['tiered'], postprocess: id },
   { name: 'expression', symbols: ['match'], postprocess: id },
+  { name: 'expression', symbols: ['assumingExp'], postprocess: id },
   { name: 'expression', symbols: ['overExp'], postprocess: id },
   { name: 'overExp', symbols: ['asExp'], postprocess: id },
   {

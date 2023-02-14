@@ -74,6 +74,8 @@ const powHandler = (d, _l, reject) => {
 
 expression    -> tiered                                 {% id %}
 expression    -> match                                  {% id %}
+expression    -> assumingExp                            {% id %}
+
 expression    -> overExp                                {% id %}
 
 overExp       -> asExp                                  {% id %}

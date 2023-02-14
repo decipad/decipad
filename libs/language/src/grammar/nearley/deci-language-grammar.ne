@@ -25,6 +25,7 @@ import { tokenizer } from '../tokenizer'
 @include "./tiered.ne"
 @include "./select.ne"
 @include "./match.ne"
+@include "./assuming.ne"
 @include "./expression.ne"
 @include "./range.ne"
 @include "./sequence.ne"

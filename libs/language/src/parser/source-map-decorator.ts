@@ -41,6 +41,8 @@ export function sourceMapDecorator(
   return (block: ParserNode) => decorateNode(block) as AST.Block;
 
   function decorateNode(node: ParserNode): AST.Node {
+    if (node == null || typeof node !== 'object') return node;
+
     const line = findBorder(locationToLine, node.start as unknown as number);
     const column =
       (node.start as unknown as number) - findBorder(lineToLocation, line) + 1;

@@ -50,6 +50,8 @@ export const runAST = async (
     throwOnError,
   }: RunAstOptions = {}
 ): Promise<RunAstResult> => {
+  ctx.copyOfProgram = [block];
+
   const type = await inferBlock(block, ctx);
 
   const erroredType = type.errorCause != null ? type : null;

@@ -19,6 +19,7 @@ import { inferFunctionDefinition, inferFunctionCall } from './functions';
 import { getConstantByName } from '../builtins';
 import { inferMatch } from '../match/inferMatch';
 import { inferTiered } from '../tiered/inferTiered';
+import { inferAssuming } from '../assuming/assuming';
 
 export { makeContext, logRetrievedName };
 export type { Context };
@@ -213,6 +214,9 @@ export const inferExpression = wrap(
       }
       case 'directive': {
         const [name, ...args] = expr.args;
+        if (name === 'assuming') {
+          return inferAssuming(ctx, expr);
+        }
         return expandDirectiveToType(expr, ctx, name, args);
       }
       case 'match':
@@ -291,6 +295,10 @@ export const inferBlock = async (
   block: AST.Block,
   ctx = makeContext()
 ): Promise<Type> => {
+  if (block.args.length === 1) {
+    ctx.statementId = block.id;
+  }
+
   let last;
   for (const stmt of block.args) {
     // eslint-disable-next-line no-await-in-loop

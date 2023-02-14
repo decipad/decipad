@@ -31,6 +31,7 @@ import { evaluateMatch } from '../match/evaluateMatch';
 import { evaluateTiered } from '../tiered/evaluateTiered';
 import { RuntimeError } from '.';
 import { resultToValue } from '../result';
+import { evaluateAssuming } from '../assuming/assuming';
 
 // Gets a single value from an expanded AST.
 
@@ -214,6 +215,9 @@ export async function evaluate(
     }
     case 'directive': {
       const [name, ...args] = node.args;
+      if (name === 'assuming') {
+        return evaluateAssuming(realm, node);
+      }
       return expandDirectiveToValue(node, realm, name, args);
     }
     case 'match': {
@@ -237,6 +241,10 @@ export async function evaluateBlock(
   realm: Realm,
   block: AST.Block
 ): Promise<Value> {
+  if (block.args.length === 1) {
+    realm.statementId = block.id;
+  }
+
   let previous;
   for (const statement of block.args) {
     // eslint-disable-next-line no-await-in-loop

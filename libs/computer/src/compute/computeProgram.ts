@@ -107,6 +107,7 @@ export const computeProgram = async (
 ): Promise<IdentifiedResult[]> => {
   realm.inferContext.previousStatement = undefined;
   realm.interpreterRealm.previousStatementValue = undefined;
+  realm.inferContext.copyOfProgram = program;
 
   // console.log('compute program', program.map(prettyPrintAST));
 

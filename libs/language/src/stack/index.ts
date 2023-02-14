@@ -145,7 +145,7 @@ export class Stack<T> {
   }
 
   getNsNameFromId(id: string) {
-    return this.idMap.get(id);
+    return this.idMap.get(getSmartRef(id));
   }
 
   createNamespace(ns: string, varGroup: VarGroup = 'lexical') {
@@ -182,7 +182,7 @@ export class Stack<T> {
 
     if (id && this.isInGlobalScope && !this.temporaryScopes.length) {
       // Only set the ID if we're not in a global scope
-      this.idMap.set(id, [ns, name]);
+      this.idMap.set(getSmartRef(id), [ns, name]);
     }
 
     const map = this.getAssignmentScope(varGroup);
@@ -228,7 +228,7 @@ export class Stack<T> {
     [ns, name]: readonly [namespace: string, name: string],
     varGroup: VarGroup
   ): T | null {
-    const foundWithId = ns === '' && this.idMap.get(name);
+    const foundWithId = ns === '' && this.idMap.get(getSmartRef(name));
     if (foundWithId) {
       return this.getNamespaced(foundWithId, varGroup);
     }
@@ -298,3 +298,9 @@ export class Stack<T> {
     }
   }
 }
+
+// TODO: duplicate of exprRef() in computer package
+const getSmartRef = (blockId: string) =>
+  blockId.startsWith('exprRef_')
+    ? blockId
+    : `exprRef_${blockId.replace(/[^a-zA-Z0-9]/g, '_')}`;
