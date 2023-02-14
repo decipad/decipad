@@ -1,5 +1,5 @@
+/* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable react/jsx-pascal-case */
-import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import prepass from 'react-ssr-prepass';
@@ -18,7 +18,6 @@ import { setupDOMExtensions } from './setupDOMExtensions';
 
 export const renderNotebook = async ({ notebookId }) => {
   await setupDOMExtensions();
-  global.React = React;
 
   console.log(' renderNotebook', notebookId);
   const ssrExchange = createSsrExchange({ isClient: false });
@@ -31,11 +30,8 @@ export const renderNotebook = async ({ notebookId }) => {
     exchanges: [dedupExchange, cacheExchange, ssrExchange, fetchExchange],
   });
 
-  console.log(global.Element);
-
   // eslint-disable-next-line import/no-relative-packages
   const App = await import('../../../apps/frontend/src/AppLoader');
-  console.log('APP:', App);
 
   const element = (
     <StaticRouter location={`${urlBase}/n/${notebookId}`}>
