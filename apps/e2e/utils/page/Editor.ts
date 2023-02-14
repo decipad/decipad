@@ -15,7 +15,8 @@ export async function waitForEditorToLoad(
   page: Page,
   options: SetupOptions = { showChecklist: false }
 ) {
-  await page.waitForSelector('[data-slate-editor] h1', {
+  await page.locator('[data-slate-editor] h1').waitFor({
+    state: 'visible',
     timeout: 30_000,
   });
 
@@ -28,6 +29,11 @@ export async function waitForEditorToLoad(
     }
   }
 
+  (
+    await page.locator('[data-slate-editor] h1').elementHandle()
+  )?.waitForElementState('stable');
+
+  await page.locator('[data-slate-editor] h1').scrollIntoViewIfNeeded();
   await page.locator('[data-slate-editor] h1').click();
 }
 
