@@ -4,7 +4,6 @@ import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import prepass from 'react-ssr-prepass';
 import { app } from '@decipad/config';
-
 import {
   createClient,
   dedupExchange,
@@ -13,19 +12,23 @@ import {
   ssrExchange as createSsrExchange,
   Provider as GraphqlProvider,
 } from 'urql';
-
 import { setupDOMExtensions } from './setupDOMExtensions';
+import { cookieToSetCookieHeader } from './utils/cookieToSetCookieHeader';
 
-export const renderNotebook = async ({ notebookId }) => {
+export const renderNotebook = async ({ notebookId, cookies }) => {
   await setupDOMExtensions();
 
-  console.log(' renderNotebook', notebookId);
+  console.log(' renderNotebook', { notebookId, cookies });
   const ssrExchange = createSsrExchange({ isClient: false });
 
   const { urlBase } = app();
 
   const client = createClient({
     url: `${urlBase}/graphql`,
+    fetchOptions: {
+      credentials: 'same-origin',
+      headers: (cookies ?? []).map(cookieToSetCookieHeader),
+    },
     suspense: true, // This activates urql's Suspense mode on the server-side
     exchanges: [dedupExchange, cacheExchange, ssrExchange, fetchExchange],
   });
@@ -45,7 +48,7 @@ export const renderNotebook = async ({ notebookId }) => {
   const markup = renderToString(element);
   const data = JSON.stringify(ssrExchange.extractData());
 
-  console.log('DATA:', typeof data);
+  console.log('DATA:', data);
 
   return `
     <html>

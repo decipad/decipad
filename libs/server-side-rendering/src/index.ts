@@ -14,7 +14,7 @@ export const handler: Handler = async (req) => {
   const notebookId = (req.pathParameters ?? {}).notebookid;
   return {
     statusCode: 200,
-    body: await renderNotebook({ notebookId }),
+    body: await renderNotebook({ notebookId, cookies: req.cookies }),
     headers: {
       'content-type': 'text/html',
     },
