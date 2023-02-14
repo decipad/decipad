@@ -86,7 +86,6 @@ test.describe('Loading and snapshot of big notebook', () => {
   });
 
   test('a random user can duplicate', async () => {
-    await waitForEditorToLoad(publishedNotebookPage);
     await publishedNotebookPage.click('text=Duplicate notebook');
 
     await waitForEditorToLoad(publishedNotebookPage);

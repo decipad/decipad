@@ -32,7 +32,6 @@ export async function waitForEditorToLoad(
   (
     await page.locator('[data-slate-editor] h1').elementHandle()
   )?.waitForElementState('stable');
-
   await page.locator('[data-slate-editor] h1').scrollIntoViewIfNeeded();
   await page.locator('[data-slate-editor] h1').click();
 }
