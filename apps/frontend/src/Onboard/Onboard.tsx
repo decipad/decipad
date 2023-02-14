@@ -23,6 +23,7 @@ import {
   useUserQuery,
 } from '../graphql';
 import { useRequiresOnboarding } from './useRequiresOnboarding';
+import { PreOnboardingPath } from './RequireOnboard';
 
 export const Onboard = () => {
   const navigate = useNavigate();
@@ -60,8 +61,10 @@ export const Onboard = () => {
   }, [navigate, step]);
 
   const requiresOnboarding = useRequiresOnboarding();
+  const redirectPath = PreOnboardingPath.value;
+
   if (!requiresOnboarding) {
-    return <Navigate replace to="/" />;
+    return <Navigate replace to={redirectPath} />;
   }
 
   return (
@@ -176,7 +179,7 @@ export const Onboard = () => {
                         'error'
                       );
                     } else {
-                      navigate('/');
+                      navigate(redirectPath);
                     }
                   })
                   .finally(() => {

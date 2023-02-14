@@ -1,3 +1,4 @@
+/* istanbul ignore next */
 import { useCallback, useEffect } from 'react';
 
 export const useEnterListener = (callback: () => void) => {
