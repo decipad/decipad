@@ -1,6 +1,7 @@
-import { getExprRef, Program } from '@decipad/computer';
+import { AST, getExprRef, Program } from '@decipad/computer';
 import { ELEMENT_DATA_SET, ELEMENT_DATA_SET_ROW } from '@decipad/editor-types';
 import { assertElementType, astNode } from '@decipad/editor-utils';
+import DeciNumber from '@decipad/number';
 import { getNodeString } from '@udecode/plate';
 import { TableColumn } from 'libs/language/src/parser/ast-types';
 import { InteractiveLanguageElement } from '../types';
@@ -21,27 +22,37 @@ export const DataSet: InteractiveLanguageElement = {
         assertElementType(col, ELEMENT_DATA_SET_ROW);
         if (!col.sourceColumn || !element.source) return undefined;
 
+        let sourceColumn: AST.Expression | undefined;
+
         const dataSetColumnName = col.children[0].children[0].text;
         if (element.sourceType === 'notebook-table') {
-          return astNode(
-            'table-column',
-            astNode('coldef', dataSetColumnName),
-            astNode('ref', getExprRef(col.sourceColumn))
-          );
+          sourceColumn = astNode('ref', getExprRef(col.sourceColumn));
         }
 
         if (element.sourceType === 'live-connection') {
-          return astNode(
-            'table-column',
-            astNode('coldef', dataSetColumnName),
-            astNode(
-              'property-access',
-              astNode('ref', getExprRef(element.source)),
-              col.sourceColumn
-            )
+          sourceColumn = astNode(
+            'property-access',
+            astNode('ref', getExprRef(element.source)),
+            col.sourceColumn
           );
         }
-        return undefined;
+        if (!sourceColumn) return undefined;
+
+        sourceColumn = astNode(
+          'function-call',
+          astNode('funcref', '+'),
+          astNode(
+            'argument-list',
+            sourceColumn,
+            astNode('literal', 'number', new DeciNumber('420'))
+          )
+        );
+
+        return astNode(
+          'table-column',
+          astNode('coldef', dataSetColumnName),
+          sourceColumn
+        );
       })
       .filter((n): n is TableColumn => n !== undefined);
 
