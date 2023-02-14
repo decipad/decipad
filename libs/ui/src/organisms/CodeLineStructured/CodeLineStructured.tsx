@@ -46,6 +46,7 @@ export const CodeLineStructured = ({
     syntaxError,
     onDragStartCell,
     onClickedResult,
+    variant: 'inline',
   });
   const { inline, expanded } = useDelayedValue(
     freshResult,
