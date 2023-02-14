@@ -4,7 +4,6 @@ import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DISPLAY,
-  ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_VARNAME,
   MyElement,
   PlateComponent,
@@ -12,7 +11,6 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  getAboveNodeSafe,
   insertNodes,
   isStructuredElement,
   useEnsureValidVariableName,
@@ -192,16 +190,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   assertElementType(props.element, ELEMENT_STRUCTURED_VARNAME);
 
   const varResult = useContext(VarResultContext);
-
   const errorMessage = useEnsureValidVariableName(props.element, varResult?.id);
-
-  const editor = useTEditorRef();
-  const path = findNodePath(editor, props.element);
-  const structuredInputParent = getAboveNodeSafe(editor, {
-    at: path,
-    match: (e) => e.type === ELEMENT_STRUCTURED_IN,
-  });
-
   const empty = getNodeString(props.element).trim() === '';
 
   return (
@@ -219,11 +208,9 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
             <CodeVariableDefinition
               empty={empty}
               type={
-                structuredInputParent
-                  ? varResult?.type === 'identified-error'
-                    ? { kind: 'number', unit: null }
-                    : varResult?.result.type
-                  : { kind: 'table-formula' }
+                varResult?.type === 'identified-error'
+                  ? { kind: 'number', unit: null }
+                  : varResult?.result.type
               }
             >
               {props.children}
