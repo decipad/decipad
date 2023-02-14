@@ -57,6 +57,7 @@ import {
   createUserEventPlugin,
   createWithDocSyncHistoryPlugin,
   createDeduplicateElementIdsPlugin,
+  createMigrateStructuredInputs,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -235,6 +236,9 @@ export const plugins = ({
 
       // event interception
       createEventInterceptionSuperHandlerPlugin(),
+
+      // Migrations
+      createMigrateStructuredInputs(),
     ],
     {
       components: components(computer),
