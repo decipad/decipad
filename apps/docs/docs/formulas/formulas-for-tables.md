@@ -4,45 +4,40 @@ sidebar_position: 11
 
 # Formulas for Tables
 
-Built-in functions that operate on tables:
+Built-in functions that operate on tables.
 
 
-## Formulas for Table Lookups
+## Table lookups - lookup()
 
-### Getting a Table column
+The `lookup()` formula lets you access parts of your table to inspect or to reuse on calculations.
 
-### Getting a Table row
+**Syntax:** `lookup( Table, Table.Column Condition )`
 
-If you have a table index, you can extract a given row by using the `lookup` function like this:
+* **Table** where you specify which table you want to look up.
+* **Table Column Condition** where you select a column to search based on any condition.
 
-```deci live
-Flights = {
-  Number = ["TP123", "BA456", "EJ789"]
-  PassengerCount = [100, 150, 200]
-}
 
-lookup(Flights, "TP123")
-==> {
-  Number = 'TP123',
-  PassengerCount = 100
-}
-```
+### 1. Getting a Table column
 
-### Getting a Table cell
+To get a table column, just type the table name, folowed by a `.` and the column name. 
 
-If you have a table index, you can extract a value by using the `lookup` function and specifying the column name in which said value is located:
+![lookup](./img/lookup1.png)
 
-```deci live
-Flights = {
-  Number = ["TP123", "BA456", "EJ789"]
-  PassengerCount = [100, 150, 200]
-}
+On this example, we are selecting the column `Amount` from the table `Expenses`.
 
-lookup(Flights, "BA456").PassengerCount
-==> 150
-```
+### 2. Getting a Table row
 
-## filter()
+If you have a table index, you can extract a given row by using the `lookup` formula.
+
+![lookup](./img/lookup2.png)
+
+### 3. Getting a Table value
+
+You can extract a value by using the `lookup` function and specifying the column name in which said value is located.
+
+![lookup](./img/lookup3.png)
+
+## Filtering a table - filter()
 
 You can select the elements from a table based on a condition:
 
