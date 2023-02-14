@@ -15,10 +15,11 @@ const shouldIncludePlugin = (plugin) => {
 
 const configureWebpack = (_config) => {
   const config = frontendDefaultConfigureWebpack(_config);
-  config.entry = path.resolve(path.join(__dirname, 'src', 'index.ts'));
+  config.entry = path.resolve(path.join(__dirname, 'src'));
   config.output = {
     ...config.output,
     filename: 'index.js',
+    libraryTarget: 'commonjs',
   };
 
   config.target = 'node';
@@ -38,7 +39,11 @@ const configureWebpack = (_config) => {
     },
   };
 
-  config.plugins = [...config.plugins.filter(shouldIncludePlugin)];
+  config.plugins = config.plugins.filter(shouldIncludePlugin);
+
+  config.mode = 'development';
+  config.optimization = {};
+
   console.log(config);
   return config;
 };

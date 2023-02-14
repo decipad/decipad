@@ -15,5 +15,8 @@ export const handler: Handler = async (req) => {
   return {
     statusCode: 200,
     body: await renderNotebook({ notebookId }),
+    headers: {
+      'content-type': 'text/html',
+    },
   };
 };

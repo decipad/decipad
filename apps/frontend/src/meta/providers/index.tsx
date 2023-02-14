@@ -4,7 +4,6 @@ import { FC, ReactNode } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { TouchBackend } from 'react-dnd-touch-backend';
-import { BrowserRouter } from 'react-router-dom';
 import { QueryParamProvider } from 'use-query-params';
 import { ReactRouter6Adapter } from 'use-query-params/adapters/react-router-6';
 import { AnalyticsProvider } from './AnalyticsProvider';
@@ -19,19 +18,17 @@ export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
     <ToastDisplay>
       <SessionProvider>
         <UpdatesHandler>
-          <BrowserRouter>
-            <QueryParamProvider adapter={ReactRouter6Adapter}>
-              <GraphqlProvider>
-                <AnalyticsProvider>
-                  <IntercomProvider>
-                    <DndProvider backend={backendForDND}>
-                      <GlobalStyles>{children}</GlobalStyles>
-                    </DndProvider>
-                  </IntercomProvider>
-                </AnalyticsProvider>
-              </GraphqlProvider>
-            </QueryParamProvider>
-          </BrowserRouter>
+          <QueryParamProvider adapter={ReactRouter6Adapter}>
+            <GraphqlProvider>
+              <AnalyticsProvider>
+                <IntercomProvider>
+                  <DndProvider backend={backendForDND}>
+                    <GlobalStyles>{children}</GlobalStyles>
+                  </DndProvider>
+                </IntercomProvider>
+              </AnalyticsProvider>
+            </GraphqlProvider>
+          </QueryParamProvider>
         </UpdatesHandler>
       </SessionProvider>
     </ToastDisplay>

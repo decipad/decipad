@@ -1,6 +1,7 @@
 /* eslint-disable react/jsx-pascal-case */
 import React from 'react';
 import { renderToString } from 'react-dom/server';
+import { StaticRouter } from 'react-router-dom/server';
 import prepass from 'react-ssr-prepass';
 import { app } from '@decipad/config';
 
@@ -22,8 +23,10 @@ export const renderNotebook = async ({ notebookId }) => {
   console.log(' renderNotebook', notebookId);
   const ssrExchange = createSsrExchange({ isClient: false });
 
+  const { urlBase } = app();
+
   const client = createClient({
-    url: app().urlBase,
+    url: `${urlBase}/graphql`,
     suspense: true, // This activates urql's Suspense mode on the server-side
     exchanges: [dedupExchange, cacheExchange, ssrExchange, fetchExchange],
   });
@@ -35,21 +38,25 @@ export const renderNotebook = async ({ notebookId }) => {
   console.log('APP:', App);
 
   const element = (
-    <GraphqlProvider value={client}>
-      <App.default />
-    </GraphqlProvider>
+    <StaticRouter location={`${urlBase}/n/${notebookId}`}>
+      <GraphqlProvider value={client}>
+        <App.default />
+      </GraphqlProvider>
+    </StaticRouter>
   );
 
   await prepass(element);
   const markup = renderToString(element);
   const data = JSON.stringify(ssrExchange.extractData());
 
+  console.log('DATA:', typeof data);
+
   return `
     <html>
       <body>
         <div id="root">${markup}</div>
         <script>
-          window.__URQL_DATA__ = JSON.parse(${data});
+          window.__URQL_DATA__ = JSON.parse(${JSON.stringify(data)});
         </script>
       </body>
     </html>
