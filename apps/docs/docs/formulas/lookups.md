@@ -3,6 +3,8 @@ sidebar_position: 13
 draft: true
 ---
 
+https://app.decipad.com/n/Cashflow-positive-for-the-month-%3A4tOWuPdwbNCGThNP9VwqE
+
 ## Cashflow positive for the month
 
 For Financial planning and analysis models you often need to:
