@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
@@ -10,14 +10,20 @@ suppressWarnings();
 
 const container = document.getElementById('root');
 if (container) {
-  const root = createRoot(container);
-  root.render(
+  const app = (
     <StrictMode>
       <BrowserRouter>
         <AppLoader />
       </BrowserRouter>
     </StrictMode>
   );
+  // eslint-disable-next-line no-underscore-dangle
+  if ((window as { __REQUIRE_HYDRATION__?: boolean }).__REQUIRE_HYDRATION__) {
+    hydrateRoot(container, app);
+  } else {
+    const root = createRoot(container);
+    root.render(app);
+  }
 } else {
   document.body.innerHTML = 'Fatal error: Cannot find root container element.';
 }
@@ -28,3 +34,5 @@ if (container) {
 reportWebVitals();
 
 serviceWorker();
+
+export default AppLoader;
