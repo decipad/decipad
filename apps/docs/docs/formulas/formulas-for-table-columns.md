@@ -1,12 +1,12 @@
 ---
-sidebar_position: 190
+sidebar_position: 12
 ---
 
 # Formulas for Table Columns
 
 You may want to reduce the number of columns to a given value.
 
-## count
+## count()
 
 You may simply want to count number of entries on a list or column:
 
@@ -17,7 +17,7 @@ count(Errands)
 ==> 3
 ```
 
-## countif
+## countif()
 
 You may simply want to count the number of entries that respect a certain condition:
 
@@ -32,7 +32,7 @@ countif(Flights.PassengerCount > 100)
 ==> 2
 ```
 
-## sum / total
+## sum() / total()
 
 You may want to sum up an entire column:
 
@@ -48,7 +48,7 @@ sum(Flights.PassengerCount)
 
 > `total` is the name of the function that does exactly the same as `sum`, so you can use that instead.
 
-## sumif
+## sumif()
 
 You may want to sum up an entire column only for the elements that respect a certain condition:
 

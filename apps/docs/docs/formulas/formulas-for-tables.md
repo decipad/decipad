@@ -1,14 +1,46 @@
 ---
-sidebar_position: 180
+sidebar_position: 11
 ---
 
 # Formulas for Tables
 
 Built-in functions that operate on tables:
 
-## lookup()
 
-[Here is documentation on the lookup function](/docs/formulas/lookups).
+## Formulas for Table Lookups
+
+### Getting a Table column
+
+### Getting a Table row
+
+If you have a table index, you can extract a given row by using the `lookup` function like this:
+
+```deci live
+Flights = {
+  Number = ["TP123", "BA456", "EJ789"]
+  PassengerCount = [100, 150, 200]
+}
+
+lookup(Flights, "TP123")
+==> {
+  Number = 'TP123',
+  PassengerCount = 100
+}
+```
+
+### Getting a Table cell
+
+If you have a table index, you can extract a value by using the `lookup` function and specifying the column name in which said value is located:
+
+```deci live
+Flights = {
+  Number = ["TP123", "BA456", "EJ789"]
+  PassengerCount = [100, 150, 200]
+}
+
+lookup(Flights, "BA456").PassengerCount
+==> 150
+```
 
 ## filter()
 
