@@ -21,6 +21,8 @@
     { "path": "../y-dynamodb" },
     { "path": "../backend-trace" },
     { "path": "../backend-analytics" },
-    { "path": "../server-side-rendering" }
+    { "path": "../server-side-rendering" },
+    { "path": "../docsync-maintenance" },
+    { "path": "../slate-yjs" }
   ]
 }
