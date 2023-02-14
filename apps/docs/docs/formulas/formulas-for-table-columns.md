@@ -6,6 +6,14 @@ sidebar_position: 12
 
 You may want to reduce the number of columns to a given value.
 
+### Get a Table column
+
+To select a table column, just type the table name on a calculation, folowed by a `.` and the column name. 
+
+![lookup](./img/lookup1.png)
+
+On this example, we are selecting the column `Amount` from the table `Expenses`.
+
 ## count()
 
 You may simply want to count number of entries on a list or column:
