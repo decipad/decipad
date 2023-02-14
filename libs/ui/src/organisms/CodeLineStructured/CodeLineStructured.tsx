@@ -3,6 +3,7 @@ import { useDelayedValue } from '@decipad/react-utils';
 import React, { ComponentProps, ReactNode, useState } from 'react';
 import { CodeError } from '../../atoms';
 import { StructuredInputLines } from '../../molecules';
+import { grey400 } from '../../primitives';
 import { CodeResultProps } from '../../types';
 import { useResultInfo } from '../CodeLine/CodeLine';
 import {
@@ -65,6 +66,9 @@ export const CodeLineStructured = ({
           contentEditable={true}
           css={codeContainerStyles}
         >
+          <var contentEditable={false} css={{ color: grey400.rgb }}>
+            ={' '}
+          </var>
           {codeChild}
         </code>
         <div
