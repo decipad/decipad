@@ -1,9 +1,10 @@
-import { AST, getExprRef, Program } from '@decipad/computer';
+import { AST, getExprRef, Program, Unit } from '@decipad/computer';
 import { ELEMENT_DATA_SET, ELEMENT_DATA_SET_ROW } from '@decipad/editor-types';
 import { assertElementType, astNode } from '@decipad/editor-utils';
 import DeciNumber from '@decipad/number';
 import { getNodeString } from '@udecode/plate';
 import { TableColumn } from 'libs/language/src/parser/ast-types';
+import { unitToAST } from 'libs/parse/src/utils/unitToAST';
 import { InteractiveLanguageElement } from '../types';
 import { statementToIdentifiedBlock } from '../utils/statementToIdentifiedBlock';
 
@@ -11,7 +12,7 @@ export const DataSet: InteractiveLanguageElement = {
   type: ELEMENT_DATA_SET,
   getParsedBlockFromElement: async (
     _editor,
-    _computer,
+    computer,
     element
   ): Promise<Program> => {
     assertElementType(element, ELEMENT_DATA_SET);
@@ -38,15 +39,41 @@ export const DataSet: InteractiveLanguageElement = {
         }
         if (!sourceColumn) return undefined;
 
+        // If we have a new unit.
+        const newUnit = unitToAST([
+          {
+            unit: 'john',
+            known: false,
+            exp: new DeciNumber(1),
+            multiplier: new DeciNumber(1),
+          },
+        ]);
+
+        if (newUnit) {
+          sourceColumn = astNode('directive', 'as', sourceColumn, newUnit);
+        }
+
+        // if percentage
+        if (false) {
+          sourceColumn = astNode(
+            'directive',
+            'as',
+            sourceColumn,
+            astNode('generic-identifier', '%')
+          );
+        }
+
+        /*
         sourceColumn = astNode(
           'function-call',
-          astNode('funcref', '+'),
+          astNode('funcref', '*'),
           astNode(
             'argument-list',
             sourceColumn,
-            astNode('literal', 'number', new DeciNumber('420'))
+            astNode('literal', 'number', new DeciNumber('1'))
           )
         );
+      */
 
         return astNode(
           'table-column',
